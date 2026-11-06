@@ -1,0 +1,78 @@
+name: Feature request
+description: Suggest a change or an addition.
+title: "feat: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Describe the problem first; a proposed solution is welcome but comes
+        second. A new backend adapter is a larger piece of work: say which
+        backend, and what its launch, readiness and telemetry look like.
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What are you trying to do, and what stops you today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What you would like
+      description: The behaviour you expect, as a command, a screen, a control API route or a catalog field. Say what happens in the cases that are not the happy path.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you considered
+      description: Workarounds you use now, or other designs.
+    validations:
+      required: false
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Desktop app
+        - Tray app
+        - Terminal dashboard (ib tui)
+        - ib command line
+        - Daemon, lifecycle or readiness
+        - Control API or the public inference port
+        - GPU leases
+        - Backend adapter or installer
+        - Packaging or installer
+        - Documentation
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Platform you need it on
+      options:
+        - Linux
+        - Windows (preview)
+        - Both
+    validations:
+      required: true
+  - type: dropdown
+    id: contribute
+    attributes:
+      label: Would you work on it?
+      description: See CONTRIBUTING.md. Agree the direction in this issue before you write a larger change.
+      options:
+        - "Yes, I would send a pull request"
+        - "Maybe, with guidance"
+        - "No, I am only asking"
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Before you submit
+      options:
+        - label: I removed personal paths, user names, host names and tokens from everything I pasted.
+          required: true

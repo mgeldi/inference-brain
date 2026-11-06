@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/mgeldi/inference-brain/security/advisories/new
+    about: Do not open a public issue for a vulnerability. Use GitHub's private vulnerability reporting; SECURITY.md says what to include.
+  - name: Read the operation guide first
+    url: https://github.com/mgeldi/inference-brain/blob/main/docs/operation.md
+    about: How the daemon, the desktop app and the tray start, where the logs and data live, and how to recover.

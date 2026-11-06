@@ -10,6 +10,13 @@ runtime. Backend downloads require an explicit setup action, and a backend
 install never downloads model weights. Backend-specific compatibility and
 hardware requirements still apply.
 
+**Platforms and status.** Linux is the primary platform. Windows 10 and 11
+(x86-64) is a preview: an unsigned installer that has had no native acceptance
+run yet (see [Install on Windows (preview)](#install-on-windows-preview)). The
+project is pre-1.0. It is licensed under either the Apache License 2.0 or the
+MIT license, at your option ([License](#license)). Contributions are welcome:
+see [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## What it does
 
 - Launches and supervises configured models with llama.cpp, vLLM, NInfer,
@@ -257,6 +264,19 @@ policy. See [hibernation and cache limits](docs/hibernation.md) and
 Logs and native snapshots can contain private prompts or inference state. Keep
 machine configuration, runtime data, and captured logs outside version control.
 
+## Contributing
+
+Bug reports, fixes and documentation corrections are welcome. How to build, run
+the local gate (`scripts/check.sh`), follow the style rules, update the docs
+with a behaviour change and word a commit is in [CONTRIBUTING.md](CONTRIBUTING.md).
+Issue forms and a pull request template guide the details.
+
+## Security
+
+Report a vulnerability privately through GitHub's "Report a vulnerability" on
+the repository's Security tab, not in a public issue. Supported versions, what to
+include and what is in scope are in [SECURITY.md](SECURITY.md).
+
 ## License
 
 Licensed under either of
@@ -273,3 +293,5 @@ at your option.
 Unless you explicitly state otherwise, any contribution intentionally submitted
 for inclusion in the work by you, as defined in the Apache-2.0 license, shall be
 dual licensed as above, without any additional terms or conditions.
+
+See [CONTRIBUTING.md](CONTRIBUTING.md#licence-of-contributions).
