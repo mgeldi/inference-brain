@@ -880,7 +880,8 @@ the `app.toml` or the daemon: a catalog you typed (`--config`) or the one in the
 current directory is not announced there.
 
 `ib status`, `stop`, `switch` and the other control commands load no catalog; they
-need only the socket.
+need only the socket. `ib version` (also `ib --version`, `-V`) prints the version and
+needs neither: it is how a fresh install is checked before any catalog exists.
 
 ### Migrating a catalog
 

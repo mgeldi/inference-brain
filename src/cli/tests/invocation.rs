@@ -32,3 +32,10 @@ fn telemetry_cli_read_and_help_are_explicit() {
     assert_eq!(control_read_path("stats"), Some("/stats"));
     assert!(HELP_TEXT.contains("ib telemetry"));
 }
+
+#[test]
+fn version_args_print_the_version_and_read_no_catalog() {
+    for arg in ["version", "--version", "-V"] {
+        assert_eq!(invocation_mode(&[arg.to_string()]), InvocationMode::Version);
+    }
+}

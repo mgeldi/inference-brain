@@ -92,6 +92,12 @@ fn run() -> Result<(), CliError> {
             print_help();
             Ok(())
         }
+        // The version reads no catalog: it is what a fresh install is checked with, before any
+        // catalog exists (the Windows installer makes none; the setup's first write does).
+        InvocationMode::Version => {
+            println!("ib {}", env!("CARGO_PKG_VERSION"));
+            Ok(())
+        }
         InvocationMode::OneShotTui => {
             let catalog = request.resolve(None);
             run_one_shot_tui_session(Config::load(&catalog.path)?, catalog.path)
@@ -222,6 +228,7 @@ fn control_read_path(command: &str) -> Option<&'static str> {
 enum InvocationMode {
     OneShotTui,
     Help,
+    Version,
     Command,
 }
 
@@ -229,6 +236,7 @@ fn invocation_mode(args: &[String]) -> InvocationMode {
     match args.first().map(String::as_str) {
         None => InvocationMode::OneShotTui,
         Some("help" | "--help" | "-h") => InvocationMode::Help,
+        Some("version" | "--version" | "-V") => InvocationMode::Version,
         Some(_) => InvocationMode::Command,
     }
 }

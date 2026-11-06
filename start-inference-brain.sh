@@ -73,6 +73,7 @@ Usage:
   $SCRIPT_NAME --doctor --inventory         # informational catalog inventory
   $SCRIPT_NAME health                       # show daemon/model/GPU/fallback health
   $SCRIPT_NAME --print-env                  # print resolved environment
+  $SCRIPT_NAME --version                    # print the version of ib; reads no catalog
   $SCRIPT_NAME --dry-run [--effective] [opts] <model>  # print the resolved backend command (--effective: as spawned behind the gateway, without the cache and request-log options); start nothing
   $SCRIPT_NAME [opts] <model> [server args] # launch configured model
   $SCRIPT_NAME migrate (--out PATH | --in-place) [opts]  # rewrite the catalog as schema 2 (paths are the caller's; --in-place keeps a .v1.bak; --rename runtime_mode_profile:OLD=NEW; --overlay PATH)
@@ -262,6 +263,9 @@ case "${1:-}" in
     ;;
   --help|-h)
     usage
+    ;;
+  --version|-V)
+    "${control_cmd[@]}" --version
     ;;
   migrate)
     # Not through run_control: --out and --overlay name the caller's files, so the working

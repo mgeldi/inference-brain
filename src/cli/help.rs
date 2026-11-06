@@ -9,6 +9,7 @@ pub(super) const HELP_TEXT: &str = "Usage:
   ib performance-run [--application-id ID] [--reason TEXT] -- COMMAND [ARGS...]   # no --config: reads no catalog
   ib dry-run [--effective] [--preset NAME] [--port PORT] <model> [server args]   # --effective: as the daemon spawns it behind the gateway (private port, metrics flag); options that need daemon state (cache paths, request log) are not shown
   ib daemon [--idle] [--socket PATH] [--last-model-file PATH] [--log-dir PATH] [--release-stderr]   # --release-stderr: once serving, point standard error at the null device (the app that pipes it to read a start failure passes it)
+  ib version                     # prints the version (also --version, -V); reads no catalog
   ib status
   ib hibernation [settings]   # status or custom machine policy editor
   ib telemetry
