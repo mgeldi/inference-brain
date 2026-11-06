@@ -1,0 +1,259 @@
+{
+  "default_model": "llama-pool-test",
+  "history_persistence": {
+    "status": "memory-only",
+    "path": null,
+    "last_saved_ms": null,
+    "dirty": false,
+    "error": null
+  },
+  "models": [
+    {
+      "key": "llama-pool-test",
+      "display_name": "llama-pool-test",
+      "file": "pool.gguf",
+      "model_ref": null,
+      "alias": "llama-pool-test",
+      "purpose": "test",
+      "context": 65536,
+      "parallel_slots": 4,
+      "slot_context": 16384,
+      "effective_slots": 4,
+      "slot_policy": "split_evenly",
+      "quant": "Q4",
+      "kv": "q8_0",
+      "backend": "llama-cpp",
+      "backend_kind": "llama-cpp",
+      "engine_family": "llama-cpp",
+      "backend_runtime": "llama-cpp",
+      "backend_program": "<tmp>/bin/backend-0",
+      "prompt_cache_enabled": false,
+      "hint": "Synthetic worker-pool fixture",
+      "traits": [],
+      "capabilities": [],
+      "routing_status": "manual",
+      "preferred_roles": [
+        "swarm"
+      ],
+      "task_horizons": [],
+      "architecture": "",
+      "active_parameters_b": null,
+      "speed_tier": "unknown",
+      "availability": "available",
+      "available": true,
+      "artifact_available": true,
+      "backend_executable": true,
+      "local_path": "<tmp>/models/pool.gguf",
+      "artifact_bytes": 7,
+      "offloads_weights": false,
+      "vram_estimate_mib": 3072,
+      "fit": {
+        "verdict": "unknown",
+        "split": null
+      },
+      "runtime_mode_profile": null,
+      "performance_history": {
+        "model": "llama-pool-test",
+        "status": "unmeasured",
+        "profile": {
+          "id": "<id>",
+          "label": "llama-cpp · ctx 65536",
+          "source": "configured-default"
+        },
+        "history": null,
+        "peak_vram_mib": null,
+        "electricity": null,
+        "other_profiles": 0,
+        "error": null
+      }
+    },
+    {
+      "key": "ninfer-pool-test",
+      "display_name": "ninfer-pool-test",
+      "file": "pool.ninfer",
+      "model_ref": null,
+      "alias": "ninfer-pool-test",
+      "purpose": "test",
+      "context": 32768,
+      "parallel_slots": 4,
+      "slot_context": 32768,
+      "effective_slots": 4,
+      "slot_policy": "shared_pool",
+      "quant": "NVFP4",
+      "kv": "NVFP4",
+      "backend": "ninfer",
+      "backend_kind": "ninfer",
+      "engine_family": "ninfer",
+      "backend_runtime": "ninfer",
+      "backend_program": "<tmp>/bin/backend-1",
+      "prompt_cache_enabled": false,
+      "hint": "Synthetic worker-pool fixture",
+      "traits": [],
+      "capabilities": [],
+      "routing_status": "manual",
+      "preferred_roles": [
+        "swarm"
+      ],
+      "task_horizons": [],
+      "architecture": "",
+      "active_parameters_b": null,
+      "speed_tier": "unknown",
+      "availability": "available",
+      "available": true,
+      "artifact_available": true,
+      "backend_executable": true,
+      "local_path": "<tmp>/models/pool.ninfer",
+      "artifact_bytes": 7,
+      "offloads_weights": false,
+      "vram_estimate_mib": 6144,
+      "fit": {
+        "verdict": "unknown",
+        "split": null
+      },
+      "runtime_mode_profile": null,
+      "performance_history": {
+        "model": "ninfer-pool-test",
+        "status": "unmeasured",
+        "profile": {
+          "id": "<id>",
+          "label": "ninfer · ctx 32768",
+          "source": "configured-default"
+        },
+        "history": null,
+        "peak_vram_mib": null,
+        "electricity": null,
+        "other_profiles": 0,
+        "error": null
+      }
+    },
+    {
+      "key": "strata-single-test",
+      "display_name": "strata-single-test",
+      "file": "single.gguf",
+      "model_ref": null,
+      "alias": "strata-single-test",
+      "purpose": "test",
+      "context": 32768,
+      "parallel_slots": 1,
+      "slot_context": 32768,
+      "effective_slots": 1,
+      "slot_policy": "replicated",
+      "quant": "backend-defined",
+      "kv": "int8",
+      "backend": "strata",
+      "backend_kind": "strata",
+      "engine_family": "strata",
+      "backend_runtime": "strata",
+      "backend_program": "<tmp>/bin/backend-2",
+      "prompt_cache_enabled": true,
+      "hint": "Synthetic single-slot fixture",
+      "traits": [],
+      "capabilities": [],
+      "routing_status": "manual",
+      "preferred_roles": [],
+      "task_horizons": [],
+      "architecture": "",
+      "active_parameters_b": null,
+      "speed_tier": "unknown",
+      "availability": "available",
+      "available": true,
+      "artifact_available": true,
+      "backend_executable": true,
+      "local_path": "<tmp>/models/single.gguf",
+      "artifact_bytes": 7,
+      "offloads_weights": false,
+      "vram_estimate_mib": null,
+      "fit": {
+        "verdict": "unknown",
+        "split": null
+      },
+      "runtime_mode_profile": null,
+      "performance_history": {
+        "model": "strata-single-test",
+        "status": "unavailable",
+        "profile": null,
+        "history": null,
+        "peak_vram_mib": null,
+        "other_profiles": 0,
+        "error": {
+          "code": "history_profile_unavailable",
+          "message": "Strata requires `--pack`"
+        }
+      }
+    },
+    {
+      "key": "llama-unified-test",
+      "display_name": "llama-unified-test",
+      "file": "unified.gguf",
+      "model_ref": null,
+      "alias": "llama-unified-test",
+      "purpose": "test",
+      "context": 65536,
+      "parallel_slots": 4,
+      "slot_context": null,
+      "effective_slots": 4,
+      "slot_policy": "shared_pool",
+      "quant": "Q4",
+      "kv": "q8_0",
+      "backend": "llama-cpp",
+      "backend_kind": "llama-cpp",
+      "engine_family": "llama-cpp",
+      "backend_runtime": "llama-cpp",
+      "backend_program": "<tmp>/bin/backend-0",
+      "prompt_cache_enabled": false,
+      "hint": "Synthetic worker-pool fixture",
+      "traits": [],
+      "capabilities": [],
+      "routing_status": "manual",
+      "preferred_roles": [
+        "swarm"
+      ],
+      "task_horizons": [],
+      "architecture": "",
+      "active_parameters_b": null,
+      "speed_tier": "unknown",
+      "availability": "missing",
+      "available": false,
+      "artifact_available": false,
+      "backend_executable": true,
+      "local_path": "<tmp>/models/unified.gguf",
+      "artifact_bytes": null,
+      "offloads_weights": false,
+      "vram_estimate_mib": null,
+      "fit": {
+        "verdict": "unknown",
+        "split": null
+      },
+      "runtime_mode_profile": "qwen38",
+      "performance_history": {
+        "model": "llama-unified-test",
+        "status": "unmeasured",
+        "profile": {
+          "id": "<id>",
+          "label": "llama-cpp · ctx 65536",
+          "source": "configured-default"
+        },
+        "history": null,
+        "peak_vram_mib": null,
+        "electricity": null,
+        "other_profiles": 0,
+        "error": null
+      }
+    }
+  ],
+  "roles": {
+    "pool-coder": {
+      "model": "llama-pool-test",
+      "mode": null
+    },
+    "unified-thinker": {
+      "model": "llama-unified-test",
+      "mode": "thinking"
+    }
+  },
+  "fit_machine": {
+    "gpu_budget_mib": null,
+    "gpu_total_mib": null,
+    "gpu_held_by_model_mib": null
+  }
+}

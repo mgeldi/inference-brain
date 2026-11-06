@@ -1,0 +1,21 @@
+// Whether the engine that is set up can start a model file the wizard adds: a file handed to an engine
+// that does not read it as it is (a GGUF file for an engine that needs a prepared pack, or its own
+// format) would fail at Loading, so the model step says so first. A model that is already a row of the
+// catalog is never judged by its extension: it was configured for its engine, with whatever that engine
+// needs (Strata's pack among them). Pure, no words.
+import type { ProductSnapshot } from '../../api';
+import { readsFormat } from '../models/addModel';
+
+/** The format of the files the wizard adds and offers: GGUF. */
+export const GGUF = 'gguf';
+
+/**
+ * The engine a file of `format` that the wizard adds would be handed to, when it cannot read it as it
+ * is: `runtimeFor` takes the first engine that is set up when none reads the format. `null` when no
+ * engine is set up (the step says that another way) or when one of them reads the format.
+ */
+export function unreadingEngine(product: ProductSnapshot, format: string = GGUF): string | null {
+  const first = product.runtimes[0];
+  if (first === undefined) return null;
+  return product.runtimes.some((runtime) => readsFormat(product.support, runtime.backend, format)) ? null : first.backend;
+}

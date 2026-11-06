@@ -1,0 +1,672 @@
+//! The Pack rule's verdicts: Strata and PolyStrata rows, judged by the dense part on the card,
+//! the KV window the engine keeps there, the reserve it leaves free, the draft head, and the
+//! routed experts in its cache or in system memory (T-09G3).
+//!
+//! The figures come from a **resolved plan** (the row's placement flags, read the way the
+//! estimate reads the cache types) and a synthetic GGUF on disk whose tensor-info names the
+//! routed experts, the per-layer table and their types. The machine is a 32768 MiB card with
+//! 30000 MiB free and 65536 MiB of system memory. Each test states the engine's own words (the
+//! quotes are in `backend_kind::fit_rules`) that its case rests on.
+//!
+//! The arithmetic the tests state, over the fixture file's own dimensions (8 layers of 8
+//! key/value heads of 128 key and 128 value fields): 16384 values a token, which at the `int8`
+//! the row states (64 codes and a half-float scale in 66 bytes) are 16.5 KiB a token — a
+//! `--kv-resident 4096` window is 66 MiB, the whole 16384-token cache 264 MiB. PolyStrata names no cache type, so it caches at f16: 32 KiB a
+//! token, and it names no window: the whole 16384-token context of it, 512 MiB, stands on the
+//! card. The draft head of a Strata row is 256 MiB (`tests::write_draft_head`).
+
+use super::pack;
+use super::tests::{
+    self, DRAFT_MIB, MIB, Model, Q2_0_EXPERT_MIB, catalog, parts, roomy, verdict_of, write_gguf,
+};
+use crate::backend_kind::BackendKind;
+use crate::backend_kind::fit_rules::{ExpertCache, ExpertHold, PleIo};
+use crate::config::Config;
+use crate::launcher::preflight::{Holding, MemoryFacts};
+use crate::protocol::models::{FitVerdict, ModelRowDto};
+use crate::testkit::TempDir;
+
+/// The fixture's model: 8192 MiB of dense part and 4096 MiB of routed experts, in the tensor-info
+/// of the file the row loads.
+const DENSE_MIB: u64 = 8_192;
+const EXPERT_MIB: u64 = 4_096;
+/// The `--kv-resident 4096` window of the Strata rows, at the file's own dimensions and int8.
+const WINDOW_MIB: u64 = 66;
+/// The whole 16384-token cache at int8, which the engine pins in RAM while it streams the window.
+const PINNED_MIB: u64 = 264;
+/// What the Strata launch's card part costs beside its experts: dense, window, reserve, draft
+/// head and the allowance of 2048.
+const CARD_MIN: u64 = DENSE_MIB + WINDOW_MIB + 512 + DRAFT_MIB + 2_048;
+
+/// The catalog row `key` with its draft directory on disk, over a model file of `model`.
+fn row_of(temp: &TempDir, key: &str, model: Model) -> (Config, ModelRowDto) {
+    let config = catalog(temp, key, &[]);
+    tests::write_draft_head(&config);
+    model.write(&tests::artifact(&config, key), 64 * MIB);
+    let row = tests::figures_of(&config, key).0;
+    (config, row)
+}
+
+/// The row of the fixture `key`, over a model file of `dense` MiB of dense part and `expert` MiB
+/// of routed experts.
+fn strata(temp: &TempDir, key: &str, dense: u64, expert: u64) -> ModelRowDto {
+    row_of(temp, key, Model::new(dense, expert)).1
+}
+
+/// A machine of `free` MiB free on a 32768 MiB card and `ram` MiB of system memory.
+fn host(free: u64, ram: u64) -> MemoryFacts {
+    tests::machine(Some(32_768), Some(free), Holding::Absent, Some(ram))
+}
+
+#[test]
+fn a_strata_launch_the_card_holds_whole_verdicts_gpu() {
+    // The card's part is 11074 MiB and the launch needs 15170 of the 30000 it will have: every
+    // part of the launch, the routed experts included, stands on the card.
+    let temp = TempDir::new("fit-pack");
+    let row = strata(&temp, "strata-auto", DENSE_MIB, EXPERT_MIB);
+    let fit = verdict_of(&row, &roomy());
+
+    assert_eq!(fit.verdict, FitVerdict::Gpu);
+    let split = parts(&fit);
+    assert_eq!(
+        split.weights_gpu_mib,
+        Some(DENSE_MIB + EXPERT_MIB),
+        "the dense part and, on a `gpu` row, every expert the card's cache holds"
+    );
+    assert_eq!(
+        split.weights_ram_mib,
+        Some(0),
+        "no expert is left for system memory"
+    );
+    assert_eq!(
+        split.kv_mib,
+        Some(WINDOW_MIB),
+        "the `--kv-resident` window at int8"
+    );
+    assert_eq!(
+        split.projector_mib,
+        Some(0),
+        "a launch with no vision projector"
+    );
+    assert_eq!(
+        split.overhead_mib,
+        Some(2_048 + 512 + DRAFT_MIB),
+        "the allowance, the reserve and the draft head"
+    );
+    assert_eq!(CARD_MIN, 11_074, "the card part the comment states");
+    assert!(
+        row.vram_estimate_mib.is_none(),
+        "the card's share of a pack launch is no figure the daemon has: the row states its parts"
+    );
+}
+
+#[test]
+fn a_strata_launch_whose_experts_the_card_cannot_hold_verdicts_system_memory() {
+    // The engine caches on the card the 18926 MiB the launch leaves there; system memory holds
+    // the other 13842 of the 32768 MiB of experts.
+    let temp = TempDir::new("fit-pack");
+    let row = strata(&temp, "strata-auto", DENSE_MIB, 32_768);
+    let fit = verdict_of(&row, &roomy());
+    assert_eq!(fit.verdict, FitVerdict::SystemMemory);
+    let split = parts(&fit);
+    assert_eq!(
+        split.weights_gpu_mib,
+        Some(DENSE_MIB + 18_926),
+        "the cache holds the card's leftover"
+    );
+    assert_eq!(split.weights_ram_mib, Some(32_768 - 18_926));
+}
+
+#[test]
+fn the_default_arena_has_a_hard_ram_gate_and_the_two_opt_outs_have_none() {
+    // `strata --help`: "--mmap-experts R2.1: opt OUT of the resident expert arena" and
+    // "--resident-experts … plain mmap if it does not fit". The engine's own refusal for the
+    // default: "the expert arena needs %.2f GiB of RAM but %.2f GiB is available". 40000 MiB of
+    // experts over a card that leaves 18926 for them put 21074 MiB in RAM, on a host of 8192
+    // (4096 usable).
+    let temp = TempDir::new("fit-pack");
+    let small_ram = host(30_000, 8_192);
+    for (key, verdict) in [
+        ("strata-auto", FitVerdict::DoesNotFit),
+        ("strata-mmap", FitVerdict::SystemMemory),
+        ("strata-resident", FitVerdict::SystemMemory),
+    ] {
+        let row = strata(&temp, key, DENSE_MIB, 40_000);
+        assert_eq!(verdict_of(&row, &small_ram).verdict, verdict, "{key}");
+    }
+}
+
+#[test]
+fn a_resident_experts_launch_reads_gpu_when_the_card_holds_everything() {
+    // The owner's low-RAM rows pass `--resident-experts`; it was read as "the whole expert set in
+    // RAM", so such a row could never read `gpu`, however large the card.
+    let temp = TempDir::new("fit-pack");
+    let row = strata(&temp, "strata-resident", DENSE_MIB, EXPERT_MIB);
+    assert_eq!(verdict_of(&row, &roomy()).verdict, FitVerdict::Gpu);
+    let huge_card = tests::machine(Some(65_536), Some(65_536), Holding::Absent, Some(2_048));
+    assert_eq!(
+        verdict_of(&row, &huge_card).verdict,
+        FitVerdict::DoesNotFit,
+        "the 264 MiB the engine pins for the streamed KV do not fit a host of 2048 (usable: none)"
+    );
+}
+
+#[test]
+fn an_owner_like_strata_row_reads_system_memory() {
+    // The shape of a real pack on a 32 GB card: 4400 MiB of dense part, the experts in a GPU cache
+    // plus system memory (45000 MiB at half floats, 1152 MiB at Q2_0), and a per-layer
+    // token-embedding table of 28800 MiB the engine reads from the SSD. Counted as dense weight
+    // the table puts the card's part at 36082 MiB over 30000: `does_not_fit`, for a row that
+    // runs every day.
+    let temp = TempDir::new("fit-pack");
+    let model = Model::new(4_400, 45_000)
+        .q2_0_experts()
+        .table(28_800)
+        .expert_count(512);
+    let (_, row) = row_of(&temp, "strata-resident", model);
+
+    let fit = verdict_of(&row, &roomy());
+    assert_eq!(fit.verdict, FitVerdict::SystemMemory);
+    let split = parts(&fit);
+    // card_min = 4400 + 66 + 512 + 256 + 2048 = 7282; the cache holds the other 22718.
+    assert_eq!(split.weights_gpu_mib, Some(4_400 + 22_718));
+    assert_eq!(
+        split.weights_ram_mib,
+        Some(45_000 + Q2_0_EXPERT_MIB - 22_718),
+        "the table is in neither"
+    );
+}
+
+#[test]
+fn a_q2_0_expert_is_weighed_and_an_unnamed_type_leaves_the_row_unknown() {
+    // Q2_0 (type 42) is 64 values in 18 bytes; without the table row the whole split was `None`
+    // and the file was read as dense. A tensor of a type the table does not name still leaves
+    // the split unknown — never the other tensors' sum, never "all dense".
+    let temp = TempDir::new("fit-pack");
+    let (_, named) = row_of(
+        &temp,
+        "strata-auto",
+        Model::new(DENSE_MIB, 0).q2_0_experts(),
+    );
+    let fit = verdict_of(&named, &roomy());
+    assert_eq!(fit.verdict, FitVerdict::Gpu);
+    assert_eq!(
+        parts(&fit).weights_gpu_mib,
+        Some(DENSE_MIB + Q2_0_EXPERT_MIB),
+        "the Q2_0 experts are the cache's"
+    );
+
+    let (_, unnamed) = row_of(
+        &temp,
+        "strata-auto",
+        Model::new(DENSE_MIB, EXPERT_MIB).unnamed_type_expert(),
+    );
+    let fit = verdict_of(&unnamed, &roomy());
+    assert_eq!(fit.verdict, FitVerdict::Unknown);
+    assert!(fit.split.is_none(), "{fit:?}");
+}
+
+#[test]
+fn a_dense_only_gguf_that_states_experts_is_unknown() {
+    // `<arch>.expert_count` 512 and no `_exps` tensor: the experts are in another file (a
+    // ready-made pack's `experts.bin`). The dense part alone is not the model.
+    let temp = TempDir::new("fit-pack");
+    let (_, row) = row_of(
+        &temp,
+        "strata-auto",
+        Model::new(DENSE_MIB, 0).expert_count(512),
+    );
+    let fit = verdict_of(&row, &roomy());
+    assert_eq!(fit.verdict, FitVerdict::Unknown);
+    assert!(fit.split.is_none(), "{fit:?}");
+}
+
+#[test]
+fn a_ready_made_pack_row_is_unknown_whatever_its_gguf_says() {
+    // strata_adapter.py: "Ready-made NVFP4 pack: the experts are the pack's experts.bin and
+    // --model is only the dense GGUF". The row with `--ple-file` and `--embd-file` was `gpu`
+    // with its experts never weighed.
+    let temp = TempDir::new("fit-pack");
+    let row = strata(&temp, "strata-ready-made", DENSE_MIB, 0);
+    let fit = verdict_of(&row, &roomy());
+    assert_eq!(fit.verdict, FitVerdict::Unknown);
+    assert!(fit.split.is_none(), "{fit:?}");
+}
+
+#[test]
+fn the_per_layer_table_is_never_on_the_card_and_ple_io_ram_locks_it_in_ram() {
+    // `strata --help`: "--ple-io direct|mmap|ram … direct (default): unbuffered SSD reads, the
+    // table never enters RAM or the file cache; mmap: A/B arm; ram: the whole table locked in
+    // RAM at start". 28800 MiB of table.
+    let temp = TempDir::new("fit-pack");
+    let table = Model::new(DENSE_MIB, EXPERT_MIB).table(28_800);
+    let (_, direct) = row_of(&temp, "strata-auto", table);
+    let fit = verdict_of(&direct, &roomy());
+    assert_eq!(fit.verdict, FitVerdict::Gpu, "the table is on no card");
+    assert_eq!(parts(&fit).weights_ram_mib, Some(0), "and in no RAM");
+
+    let (_, locked) = row_of(&temp, "strata-ple-ram", table);
+    let fit = verdict_of(&locked, &roomy());
+    assert_eq!(fit.verdict, FitVerdict::Gpu);
+    assert_eq!(
+        parts(&fit).weights_ram_mib,
+        Some(28_800),
+        "`ram` puts the table in system memory"
+    );
+    // 28800 + 264 pinned MiB do not fit a host of 20000 (15904 usable), `direct` does.
+    let small_ram = host(30_000, 20_000);
+    assert_eq!(verdict_of(&direct, &small_ram).verdict, FitVerdict::Gpu);
+    assert_eq!(
+        verdict_of(&locked, &small_ram).verdict,
+        FitVerdict::DoesNotFit
+    );
+}
+
+#[test]
+fn ple_io_mmap_and_direct_state_the_same_ram() {
+    // The words as the engine's help defines them: neither locks the table. Stated, not default.
+    let temp = TempDir::new("fit-pack");
+    for word in ["direct", "mmap"] {
+        let config = catalog(
+            &temp,
+            "strata-auto",
+            &[
+                "--pack",
+                "/pack",
+                "--mtp",
+                "/mtp",
+                "--expert-cache",
+                "auto",
+                "--kv-resident",
+                "4096",
+                "--vram-reserve-mib",
+                "512",
+                "--ple-io",
+                word,
+            ],
+        );
+        let plan = tests::plan(&config, "strata-auto");
+        let facts = tests::facts(&plan, None, None);
+        assert_eq!(
+            facts.flags.ple_io,
+            Some(if word == "direct" {
+                PleIo::Direct
+            } else {
+                PleIo::Mmap
+            })
+        );
+    }
+}
+
+#[test]
+fn the_streamed_kv_is_pinned_in_system_memory() {
+    // `--kv-resident N`: "keep N cells of each QSA layer in VRAM and the whole K/V in pinned
+    // RAM". The 4096-token window of a 16384-token launch pins its whole 264 MiB; a window
+    // that covers the context is not streamed.
+    let temp = TempDir::new("fit-pack");
+    let streamed = strata(&temp, "strata-mmap", DENSE_MIB, EXPERT_MIB);
+    let whole = strata(&temp, "strata-whole-kv", DENSE_MIB, EXPERT_MIB);
+    // A host with 4096 + 200 MiB: 200 usable, under the 264 pinned.
+    let tight = host(30_000, 4_096 + 200);
+    assert_eq!(
+        verdict_of(&streamed, &tight).verdict,
+        FitVerdict::DoesNotFit
+    );
+    let fit = verdict_of(&whole, &tight);
+    assert_eq!(fit.verdict, FitVerdict::Gpu, "nothing is pinned");
+    assert_eq!(
+        parts(&fit).kv_mib,
+        Some(PINNED_MIB),
+        "the whole cache stands on the card"
+    );
+}
+
+#[test]
+fn the_draft_head_is_on_the_card_and_a_missing_one_is_unknown() {
+    // The engine's log: "expert cache auto: %.2f GiB free, %d MiB reserved (+%lld MiB for the
+    // draft head)". At 15000 MiB free the launch needs 11074 + 4096 = 15170: the 256 MiB of the
+    // head move the last experts to RAM.
+    let temp = TempDir::new("fit-pack");
+    let row = strata(&temp, "strata-resident", DENSE_MIB, EXPERT_MIB);
+    let fit = verdict_of(&row, &host(15_000, 65_536));
+    assert_eq!(fit.verdict, FitVerdict::SystemMemory);
+    assert_eq!(
+        verdict_of(&row, &host(15_170, 65_536)).verdict,
+        FitVerdict::Gpu
+    );
+
+    // The same row with no `--mtp` directory on disk: the head is not weighed.
+    let config = catalog(&temp, "strata-resident", &[]);
+    std::fs::remove_dir_all(config.settings.model_dir.join("strata/mtp")).expect("remove");
+    let unweighed = tests::figures_of(&config, "strata-resident").0;
+    assert_eq!(
+        verdict_of(&unweighed, &roomy()).verdict,
+        FitVerdict::Unknown,
+        "a draft head not weighed is no zero"
+    );
+}
+
+#[test]
+fn a_relative_mtp_directory_is_unknown_and_an_engine_with_none_has_no_draft_head() {
+    // The engine resolves a relative path against its own working directory, which the daemon
+    // does not know. PolyStrata names no draft directory: its draft block is a tensor of the
+    // model file, counted in the dense part.
+    let temp = TempDir::new("fit-pack");
+    let config = catalog(
+        &temp,
+        "strata-auto",
+        &[
+            "--pack",
+            "/pack",
+            "--mtp",
+            "relative/mtp",
+            "--expert-cache",
+            "auto",
+            "--kv-resident",
+            "4096",
+            "--vram-reserve-mib",
+            "512",
+        ],
+    );
+    let plan = tests::plan(&config, "strata-auto");
+    assert_eq!(
+        super::draft::draft_head_bytes(&plan),
+        super::draft::DraftHead::Unknown
+    );
+    let poly = catalog(&temp, "polystrata-test", &[]);
+    assert_eq!(
+        super::draft::draft_head_bytes(&tests::plan(&poly, "polystrata-test")),
+        super::draft::DraftHead::Absent
+    );
+}
+
+#[test]
+fn a_strata_launch_the_card_and_the_host_together_cannot_hold_verdicts_does_not_fit() {
+    let temp = TempDir::new("fit-pack");
+    // The experts past the card's leftover and past the host: 40000 MiB of experts over a card
+    // that leaves 18926 MiB for them and a host of 8000 MiB (3904 usable).
+    let row = strata(&temp, "strata-auto", DENSE_MIB, 40_000);
+    assert_eq!(
+        verdict_of(&row, &host(30_000, 8_000)).verdict,
+        FitVerdict::DoesNotFit,
+        "the experts stand nowhere"
+    );
+
+    // The dense part alone past the card: whatever happens to the experts, the launch cannot
+    // start on this machine.
+    let oversize = strata(&temp, "strata-auto", 31_000, EXPERT_MIB);
+    assert_eq!(
+        verdict_of(&oversize, &roomy()).verdict,
+        FitVerdict::DoesNotFit,
+        "31000 MiB of dense part, 66 of window, 512 of reserve, 256 of draft head and 2048 of \
+         allowance over 30000"
+    );
+}
+
+#[test]
+fn a_strata_launch_that_states_no_expert_cache_verdicts_unknown() {
+    // The adapter writes no placement flag of its own: a row that states none places its experts
+    // nowhere the daemon can see, and the rule says nothing. The parts it does know stay stated.
+    let temp = TempDir::new("fit-pack");
+    let row = strata(&temp, "strata-bare", DENSE_MIB, EXPERT_MIB);
+    let fit = verdict_of(&row, &roomy());
+    assert_eq!(fit.verdict, FitVerdict::Unknown);
+    assert_eq!(
+        fit.split.map(|split| split.weights_gpu_mib),
+        Some(Some(DENSE_MIB)),
+        "the dense part is a fact of the file, whatever the row says about the experts"
+    );
+}
+
+#[test]
+fn a_strata_expert_cache_that_states_a_count_verdicts_unknown() {
+    // `--expert-cache 64`: a number of experts, and no figure for the bytes of 64 experts of this
+    // model. Documented in `docs/control-api.md` as one of the flags whose figures the daemon
+    // does not have.
+    let temp = TempDir::new("fit-pack");
+    let row = strata(&temp, "strata-count", DENSE_MIB, EXPERT_MIB);
+    assert_eq!(verdict_of(&row, &roomy()).verdict, FitVerdict::Unknown);
+}
+
+#[test]
+fn a_strata_launch_that_states_no_window_verdicts_unknown() {
+    let temp = TempDir::new("fit-pack");
+    let row = strata(&temp, "strata-no-window", DENSE_MIB, EXPERT_MIB);
+    assert_eq!(
+        verdict_of(&row, &roomy()).verdict,
+        FitVerdict::Unknown,
+        "`--kv-resident` unstated: no figure for what the card keeps of the cache"
+    );
+}
+
+#[test]
+fn a_strata_launch_with_no_artifact_verdicts_unknown_and_no_split() {
+    // No file on disk: no split of the model, and a launch the daemon has nothing to place.
+    let temp = TempDir::new("fit-pack");
+    let config = catalog(&temp, "strata-auto", &[]);
+    let row = tests::figures_of(&config, "strata-auto").0;
+    let fit = verdict_of(&row, &roomy());
+    assert_eq!(fit.verdict, FitVerdict::Unknown);
+    assert!(fit.split.is_none(), "{fit:?}");
+}
+
+#[test]
+fn a_strata_launch_with_no_board_verdicts_unknown() {
+    let temp = TempDir::new("fit-pack");
+    let row = strata(&temp, "strata-auto", DENSE_MIB, EXPERT_MIB);
+    let no_board = tests::machine(None, None, Holding::Absent, Some(65_536));
+    assert_eq!(verdict_of(&row, &no_board).verdict, FitVerdict::Unknown);
+    // The host's memory is a figure the Pack rule needs beside the card: without it the
+    // placement of the experts is unknown, never a launch assumed to fit.
+    let no_ram = tests::machine(Some(32_768), Some(30_000), Holding::Absent, None);
+    assert_eq!(verdict_of(&row, &no_ram).verdict, FitVerdict::Unknown);
+}
+
+/// The `strata-vision` row over the model file the Pack tests use and a projector of 2 MiB.
+fn vision_row(temp: &TempDir) -> ModelRowDto {
+    let config = catalog(temp, "strata-vision", &[]);
+    let models = config.settings.model_dir.clone();
+    std::fs::create_dir_all(models.join("strata")).expect("the model folder");
+    std::fs::File::create(models.join("strata/mmproj.gguf"))
+        .and_then(|file| file.set_len(2 * MIB))
+        .expect("size the projector");
+    tests::write_draft_head(&config);
+    write_gguf(
+        &tests::artifact(&config, "strata-vision"),
+        DENSE_MIB,
+        EXPERT_MIB,
+        (DENSE_MIB + EXPERT_MIB) * MIB,
+    );
+    tests::figures_of(&config, "strata-vision").0
+}
+
+#[test]
+fn a_strata_vision_launch_counts_the_projector_its_command_names() {
+    // R-14: `--vision` needs the row's projector, the image bound and the reserve, and the
+    // adapter writes `--mmproj <path>` on the command from the row's `mmproj` key. Strata
+    // declares **no** `Vision` field for that path, so the projector is read by the flag the
+    // engine's artifact table names it by (`launch::projector`), off the built command. The file
+    // the row names is 2 MiB, and the card part of the launch is 11076 MiB.
+    let temp = TempDir::new("fit-pack");
+    let row = vision_row(&temp);
+
+    let fit = verdict_of(&row, &roomy());
+    assert_eq!(fit.verdict, FitVerdict::Gpu);
+    assert_eq!(
+        parts(&fit).projector_mib,
+        Some(2),
+        "the projector of a Strata vision launch stands on the card beside the dense part"
+    );
+    // The reserve the vision row must state is in the overhead, and a card that cannot hold the
+    // launch's own parts says so.
+    assert_eq!(parts(&fit).overhead_mib, Some(2_048 + 512 + DRAFT_MIB));
+    let tight = tests::machine(Some(32_768), Some(10_000), Holding::Absent, Some(65_536));
+    assert_eq!(verdict_of(&row, &tight).verdict, FitVerdict::DoesNotFit);
+}
+
+#[test]
+fn a_strata_vision_launch_whose_projector_file_is_not_there_verdicts_unknown() {
+    // The one part of the card's share the row cannot weigh: the Pack rule says nothing, and
+    // never counts a projector the launch is given as zero. The parts the file does state stay on
+    // the row beside the unknown.
+    let temp = TempDir::new("fit-pack");
+    let config = catalog(&temp, "strata-vision", &[]);
+    tests::write_draft_head(&config);
+    write_gguf(
+        &tests::artifact(&config, "strata-vision"),
+        DENSE_MIB,
+        EXPERT_MIB,
+        (DENSE_MIB + EXPERT_MIB) * MIB,
+    );
+    let row = tests::figures_of(&config, "strata-vision").0;
+
+    let fit = verdict_of(&row, &roomy());
+    assert_eq!(fit.verdict, FitVerdict::Unknown);
+    assert_eq!(
+        parts(&fit).projector_mib,
+        None,
+        "the file is not there: no figure, never a zero"
+    );
+    assert_eq!(parts(&fit).weights_gpu_mib, Some(DENSE_MIB));
+}
+
+#[test]
+fn a_batch_strata_launch_counts_the_context_once_per_slot() {
+    // `--batch 4`: every slot decodes with the whole context, so the resident KV window is one
+    // per slot: four of them, not one divided four ways.
+    let temp = TempDir::new("fit-pack");
+    let row = strata(&temp, "strata-batch", DENSE_MIB, EXPERT_MIB);
+    assert_eq!(
+        parts(&verdict_of(&row, &roomy())).kv_mib,
+        Some(4 * WINDOW_MIB),
+        "4 slots of a 4096-token window at int8"
+    );
+}
+
+/// The `polystrata-test` row over a model of `model` and the PolyStrata fixtures' reserve.
+fn poly(temp: &TempDir, key: &str, model: Model) -> ModelRowDto {
+    let config = catalog(temp, key, &[]);
+    model.write(&tests::artifact(&config, key), 12 * MIB);
+    tests::figures_of(&config, key).0
+}
+
+#[test]
+fn a_polystrata_launch_caches_experts_on_the_card_and_reads_the_rest_through_the_file_cache() {
+    // `strata-poly`: "%d of %d routed experts in VRAM", and when the files do not fit the RAM,
+    // "the file cache cannot hold them …, so answers will read experts from the disk": a speed
+    // question, no gate. The whole cache of the context, at the f16 it caches at (its table
+    // names no type), stands on the card: 512 MiB, beside the dense part, the reserve and the
+    // allowance: 11264 MiB.
+    let temp = TempDir::new("fit-pack");
+    let row = poly(&temp, "polystrata-test", Model::new(DENSE_MIB, EXPERT_MIB));
+    let fit = verdict_of(&row, &roomy());
+    assert_eq!(
+        fit.verdict,
+        FitVerdict::Gpu,
+        "the engine's cache holds every expert"
+    );
+    let split = parts(&fit);
+    assert_eq!(split.weights_gpu_mib, Some(DENSE_MIB + EXPERT_MIB));
+    assert_eq!(
+        split.kv_mib,
+        Some(512),
+        "16384 tokens of 8 layers of 8 heads of 128+128 values at f16"
+    );
+    assert_eq!(split.overhead_mib, Some(2_048 + 512));
+
+    // 40000 MiB of experts: the card's cache holds 18736, the file cache the other 21264, and a
+    // host of 8192 MiB has no gate to refuse them.
+    let big = poly(&temp, "polystrata-test", Model::new(DENSE_MIB, 40_000));
+    let small_ram = host(30_000, 8_192);
+    let fit = verdict_of(&big, &small_ram);
+    assert_eq!(fit.verdict, FitVerdict::SystemMemory);
+    assert_eq!(parts(&fit).weights_gpu_mib, Some(DENSE_MIB + 18_736));
+    assert_eq!(parts(&fit).weights_ram_mib, Some(40_000 - 18_736));
+}
+
+#[test]
+fn a_polystrata_launch_whose_weights_are_not_all_in_the_model_file_is_unknown() {
+    // A draft block from a file of its own (`--draft-model`), and a per-layer table on an engine
+    // that names no `--ple-io`: the model file is not the whole launch, or the table stands
+    // somewhere nothing says.
+    let temp = TempDir::new("fit-pack");
+    let drafted = poly(
+        &temp,
+        "polystrata-draft-model",
+        Model::new(DENSE_MIB, EXPERT_MIB),
+    );
+    assert_eq!(verdict_of(&drafted, &roomy()).verdict, FitVerdict::Unknown);
+    let tabled = poly(
+        &temp,
+        "polystrata-test",
+        Model::new(DENSE_MIB, EXPERT_MIB).table(900),
+    );
+    assert_eq!(verdict_of(&tabled, &roomy()).verdict, FitVerdict::Unknown);
+}
+
+#[test]
+fn a_polystrata_launch_that_states_no_reserve_verdicts_unknown() {
+    let temp = TempDir::new("fit-pack");
+    let row = poly(
+        &temp,
+        "polystrata-no-reserve",
+        Model::new(DENSE_MIB, EXPERT_MIB),
+    );
+    assert_eq!(
+        verdict_of(&row, &roomy()).verdict,
+        FitVerdict::Unknown,
+        "`--vram-reserve-mib` unstated: the engine's default is a function of the card and the \
+         PC's free RAM, no figure of the row"
+    );
+}
+
+#[test]
+fn a_model_with_no_routed_expert_is_placed_wholly_on_the_card() {
+    // A tensor-info table that names no expert tensor and no expert count: the whole artifact is
+    // the dense part, there is nothing to move, and the launch fits the card as a whole.
+    let temp = TempDir::new("fit-pack");
+    let row = strata(&temp, "strata-dense", DENSE_MIB, 0);
+    let fit = verdict_of(&row, &roomy());
+    assert_eq!(fit.verdict, FitVerdict::Gpu);
+    let split = parts(&fit);
+    assert_eq!(split.weights_gpu_mib, Some(DENSE_MIB));
+    assert_eq!(split.weights_ram_mib, Some(0));
+}
+
+#[test]
+fn the_pack_figures_read_the_window_within_the_footprint_and_the_engine_owns_the_rest() {
+    // The rule's own arithmetic, stated where no row carries it: an engine that names no window
+    // keeps the whole cache on the card and pins nothing, and PolyStrata's cache is the engine's.
+    let temp = TempDir::new("fit-pack");
+    let config = catalog(&temp, "polystrata-test", &[]);
+    let plan = tests::plan(&config, "polystrata-test");
+    let facts = tests::facts(&plan, None, None);
+    let rule = BackendKind::PolyStrata
+        .capabilities()
+        .fit
+        .as_pack()
+        .expect("PolyStrata's rule is a Pack rule");
+    let figures = pack::figures(rule, &facts, Some(DENSE_MIB * MIB));
+
+    assert_eq!(
+        figures.kv_window_mib,
+        facts.kv_mib(facts.tokens),
+        "no `--kv-resident` flag on this engine: the whole cache of the context"
+    );
+    assert_eq!(
+        figures.kv_pinned_mib,
+        Some(0),
+        "and none of it pinned in RAM"
+    );
+    assert_eq!(figures.expert_cache, Some(ExpertCache::Own));
+    assert_eq!(
+        figures.hold,
+        ExpertHold::FileCache,
+        "PolyStrata has no arena"
+    );
+    assert_eq!(figures.reserve_mib, Some(512), "the row states the reserve");
+    assert_eq!(
+        figures.allowance_mib, 2_048,
+        "the same allowance the estimate counts"
+    );
+}

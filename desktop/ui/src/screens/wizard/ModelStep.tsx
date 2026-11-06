@@ -1,0 +1,342 @@
+// Step four: the model. At most six cards: the suggestions (recipes with the fit worked out for this
+// PC) and the models already here, each with the bar every model of the app has. "Choose a file"
+// adds any GGUF file in place; it works without a single suggestion, and it is the way to use one
+// whose file is not here yet. The Hugging Face search of a later step gets its place beside it.
+import { File, Search } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+
+import type { ModelRow, ProductSnapshot } from '../../api';
+import { useApi, useAppState } from '../../app/AppContext';
+import { liveStateOf } from '../../app/liveState';
+import { ModelCard } from '../../components/domain/ModelCard';
+import { Button } from '../../components/ui/Button';
+import { Card } from '../../components/ui/Card';
+import { Icon } from '../../components/ui/Icon';
+import { Note } from '../../components/ui/Note';
+import { Skeleton } from '../../components/ui/Skeleton';
+import { Tag } from '../../components/ui/Tag';
+import { useI18n } from '../../i18n/react';
+import { SPACE } from '../../lib/symbols';
+import type { Recipe } from '../../api/recipes';
+import { useHuggingFace } from '../huggingface/useHuggingFace';
+import { DEFAULT_CONTEXT, draftOf, extensionOf, nameFrom, runtimeFor } from '../models/addModel';
+import { buildItems, machineOf, type ModelItem } from '../models/items';
+import { useRunAction } from '../models/jobs';
+import { Legend } from '../models/Legend';
+import { barLabel, sizeText, tagsOf, verdictOf } from '../models/words';
+import { RecipeFacts } from '../recipes/parts';
+import { sizeWords, summaryOf } from '../recipes/words';
+import { suggestionVerdict } from './cards';
+import { entriesOf, firstChoice, leftOut, type Entry } from './choices';
+import { modelsFound } from './found';
+import { HuggingFaceCard } from './HuggingFaceCard';
+import type { Nav } from './nav';
+import { backendName } from './engineWords';
+import { GGUF, unreadingEngine } from './readers';
+import { StepHead, StepShell } from './StepShell';
+import { useSuggestions } from './useWizardData';
+import { WaitFailure } from './WaitFailure';
+import { useWaitLimit } from './waitLimit';
+
+const FALLBACK_MARK_GB = 32;
+const MIB_PER_GIB = 1024;
+
+interface CardProps {
+  readonly entry: Entry;
+  readonly item: ModelItem | undefined;
+  readonly selected: boolean;
+  readonly markGb: number;
+  /** The memory of this PC's card in MiB, when the page knows it. */
+  readonly gpuMib: number | null;
+  readonly onSelect: (key: string) => void;
+  /** Starts the download of a suggestion that is not on this PC; `null` while no engine is set up that reads it. */
+  readonly onGet: ((recipe: Recipe) => void) | null;
+  /** Why `onGet` is `null`. */
+  readonly getWhy: string;
+}
+
+/** The suggestion's way to get its file: the Hugging Face search, already looking for its repository. */
+function GetFile({ recipe, onGet, why }: { readonly recipe: Recipe; readonly onGet: ((recipe: Recipe) => void) | null; readonly why: string }) {
+  const { t } = useI18n();
+  return (
+    <div className="relative z-1 grid justify-items-start gap-1">
+      <Button
+        size="sm"
+        icon={Search}
+        aria-label={t('hf.wizard.getNamed', { model: recipe.label })}
+        disabled={onGet === null}
+        aria-describedby={onGet === null ? `get-${recipe.id}-why` : undefined}
+        onClick={() => {
+          onGet?.(recipe);
+        }}
+      >
+        {t('hf.wizard.get')}
+      </Button>
+      {onGet === null ? (
+        <span id={`get-${recipe.id}-why`} className="text-fg-3">
+          {why}
+        </span>
+      ) : null}
+    </div>
+  );
+}
+
+function EntryCard({ entry, item, selected, markGb, gpuMib, onSelect, onGet, getWhy }: CardProps) {
+  const i18n = useI18n();
+  const { t } = i18n;
+  const { recipe, row } = entry;
+  const name = item?.name ?? recipe?.label ?? entry.id;
+  const verdict = item === undefined ? (recipe === null ? { tone: 'idle' as const, label: t('wizard.model.verdict.unknown') } : suggestionVerdict(recipe, entry.fit, i18n)) : verdictOf(item, i18n);
+  // The file's size: the served row's where the weights are here, else the recipe's own (unknown when it states none).
+  const size = item === undefined ? (recipe === null ? undefined : (sizeWords(recipe, i18n) ?? undefined)) : sizeText(item, i18n);
+  const description =
+    recipe === null ? undefined : (
+      <div className="grid gap-1.5">
+        <p className="m-0">{summaryOf(recipe, i18n)}</p>
+        {row === null ? <p className="m-0 text-fg-2">{t('wizard.model.notHereBody')}</p> : null}
+        {row === null ? <GetFile recipe={recipe} onGet={onGet} why={getWhy} /> : null}
+        <RecipeFacts recipe={recipe} fit={entry.fit} thisMib={gpuMib} />
+      </div>
+    );
+  return (
+    <ModelCard
+      className="h-full"
+      state={item === undefined ? 'none' : item.glyph}
+      name={name}
+      repo={item?.repo ?? recipe?.model ?? ''}
+      stateLabel={t(row === null ? 'wizard.model.notHere' : 'wizard.model.here')}
+      fit={{
+        gpuGb: item?.fit.gpuGb ?? 0,
+        ramGb: item?.fit.ramGb ?? 0,
+        doesNotFit: item?.fit.doesNotFit ?? false,
+        markGb,
+        label: item === undefined ? t('wizard.model.barNone') : barLabel(item, i18n),
+      }}
+      verdict={verdict}
+      {...(size === undefined ? {} : { sizeText: size })}
+      tags={item === undefined || description !== undefined ? [] : tagsOf(item, i18n)}
+      {...(description === undefined ? {} : { description })}
+      selected={selected}
+      action={
+        entry.recommended ? <Tag>{t('wizard.model.recommended')}</Tag> : row === null ? undefined : <Tag>{t('wizard.model.here')}</Tag>
+      }
+      {...(row === null
+        ? {}
+        : {
+            onOpen: () => {
+              onSelect(row.key);
+            },
+          })}
+    />
+  );
+}
+
+/** The row that adds a file in place, and tells what was found on this PC. */
+function ChooseFile({ product, found, onAdded }: { readonly product: ProductSnapshot; readonly found: number; readonly onAdded: (key: string) => void }) {
+  const i18n = useI18n();
+  const { t, tn } = i18n;
+  const api = useApi();
+  const run = useRunAction();
+  const [busy, setBusy] = useState(false);
+  const [failure, setFailure] = useState<string | null>(null);
+  const mounted = useRef(true);
+  const alive = (): boolean => mounted.current;
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+  const noEngine = product.runtimes.length === 0;
+  const body = [t('wizard.model.choose.body'), ...(found === 0 ? [] : [tn('wizard.model.choose.found', found)]), ...(noEngine ? [t('wizard.model.choose.noEngine')] : [])].join(SPACE);
+
+  const choose = async (): Promise<void> => {
+    const path = await api.pickPath('file').catch(() => null);
+    if (path === null || !alive()) return;
+    // A file is handed to the engine that is set up: one that cannot start it as it is is told now, not at Loading.
+    const format = extensionOf(path);
+    const unreading = format === null ? null : unreadingEngine(product, format);
+    if (unreading !== null) {
+      setFailure(t('wizard.model.cannotRead', { engine: backendName(i18n, unreading) }));
+      return;
+    }
+    const name = nameFrom(path);
+    const form = { path, name, runtimeId: runtimeFor(path, product.runtimes, product.support) ?? '', context: DEFAULT_CONTEXT };
+    const draft = draftOf(form, product.runtimes, new Set(product.catalog.models.map((model) => model.key)));
+    if (draft === null) {
+      setFailure(t('wizard.model.choose.failedNone'));
+      return;
+    }
+    setBusy(true);
+    setFailure(null);
+    const outcome = await run({ action: 'register_model', draft });
+    if (!alive()) return;
+    setBusy(false);
+    if (outcome.ok) onAdded(draft.key);
+    else setFailure(outcome.words === '' ? t('wizard.model.choose.failedNone') : t('wizard.model.choose.failed', { words: outcome.words }));
+  };
+  return (
+    <Card className="mt-4 grid grid-cols-[16px_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-4 py-3.5">
+      <Icon icon={File} className="text-fg-2" />
+      <b className="font-medium">{t('wizard.model.choose.title')}</b>
+      <Button
+        className="row-span-2"
+        icon={File}
+        busy={busy}
+        disabled={noEngine}
+        onClick={() => {
+          if (!busy) void choose();
+        }}
+      >
+        {busy ? t('wizard.model.choose.busy') : t('wizard.model.choose.button')}
+      </Button>
+      <span className="col-start-2 text-xs leading-[18px] text-fg-3">{body}</span>
+      {failure === null ? null : <p role="alert" className="col-[2/4] m-0 mt-1 text-xs text-bad-fg">{failure}</p>}
+    </Card>
+  );
+}
+
+interface CardsProps {
+  readonly entries: readonly Entry[];
+  readonly selected: string | null;
+  readonly product: ProductSnapshot;
+  readonly onSelect: (key: string) => void;
+  readonly onGet: ((recipe: Recipe) => void) | null;
+  readonly getWhy: string;
+}
+
+function Cards({ entries, selected, product, onSelect, onGet, getWhy }: CardsProps) {
+  const { tn } = useI18n();
+  const dashboard = useAppState((state) => state.dashboard);
+  const connection = useAppState((state) => state.connection);
+  const items = useMemo(() => {
+    if (dashboard === null) return new Map<string, ModelItem>();
+    const live = liveStateOf({ connection, dashboard, product });
+    return new Map(buildItems({ dashboard, product, live }).map((item) => [item.key, item]));
+  }, [dashboard, connection, product]);
+  const gpuMib = dashboard === null ? null : machineOf(dashboard, product).gpuMib;
+  const markGb = (gpuMib ?? FALLBACK_MARK_GB * MIB_PER_GIB) / MIB_PER_GIB;
+  const hidden = leftOut(entries, dashboard?.models.models ?? []);
+  return (
+    <>
+      <ul className="m-0 grid list-none grid-cols-2 gap-4 p-0 max-[719px]:grid-cols-1">
+        {entries.map((entry) => (
+          <li key={entry.id} className="min-w-0">
+            <EntryCard
+              entry={entry}
+              item={entry.row === null ? undefined : items.get(entry.row.key)}
+              selected={entry.row !== null && entry.row.key === selected}
+              markGb={markGb}
+              gpuMib={gpuMib}
+              onSelect={onSelect}
+              onGet={onGet}
+              getWhy={getWhy}
+            />
+          </li>
+        ))}
+      </ul>
+      <Legend markGb={markGb} className="mt-3" />
+      {hidden === 0 ? null : <Note className="mt-3">{tn('wizard.model.more', hidden)}</Note>}
+    </>
+  );
+}
+
+/** Step four: choose a model. */
+export function ModelStep({ product, nav }: { readonly product: ProductSnapshot; readonly nav: Nav }) {
+  const i18n = useI18n();
+  const { t } = i18n;
+  const dashboard = useAppState((state) => state.dashboard);
+  const connection = useAppState((state) => state.connection);
+  const suggestions = useSuggestions();
+  const [pending, setPending] = useState<string | null>(null);
+  const [searching, setSearching] = useState(false);
+  const [reveal, setReveal] = useState(0);
+  const panel = useRef<HTMLDivElement>(null);
+  // A verified download is a model of the catalog; like a chosen file it is taken as soon as the list has it.
+  const hf = useHuggingFace({
+    onAdded: ({ key }) => {
+      setPending(key);
+    },
+  });
+  const rows = useMemo<readonly ModelRow[]>(() => dashboard?.models.models ?? [], [dashboard]);
+  const { chooseModel } = nav;
+  // A file that was just added is chosen as soon as the list has it.
+  useEffect(() => {
+    if (pending !== null && rows.some((row) => row.key === pending)) {
+      chooseModel(pending);
+      setPending(null);
+    }
+  }, [pending, rows, chooseModel]);
+  const entries = useMemo(
+    () => (suggestions.state === 'ready' ? entriesOf(suggestions.recipes, suggestions.fits, rows) : entriesOf([], {}, rows)),
+    [suggestions, rows],
+  );
+  const selected = entries.some((entry) => entry.row?.key === nav.modelKey) ? nav.modelKey : firstChoice(entries);
+  const found = nav.scan.state === 'ready' ? modelsFound(nav.scan.installs) : 0;
+  const hasEngine = product.runtimes.length > 0;
+  // A suggestion that is not here opens the search already looking for its repository.
+  const get = (recipe: Recipe): void => {
+    setSearching(true);
+    setReveal((count) => count + 1);
+    hf.seek({ repo: recipe.model, file: recipe.file });
+  };
+  // The panel is below the cards; whatever opened it brings it to the top of the page.
+  useEffect(() => {
+    if (reveal > 0) panel.current?.scrollIntoView({ block: 'start' });
+  }, [reveal]);
+  // Files the wizard adds are handed to the engine that is set up: say so when it cannot start them as they are.
+  const unreading = unreadingEngine(product, GGUF);
+  const reason = pending === null ? t('wizard.model.needChoice') : t('wizard.model.appearing');
+  // A row that was added is listed by the background service, which starts by itself with the first
+  // model; the wait for it has an end.
+  const wait = useWaitLimit(pending !== null, undefined, pending);
+  return (
+    <StepShell
+      step="model"
+      onGo={nav.go}
+      onBack={nav.back}
+      primary={{
+        label: t('wizard.model.take'),
+        disabled: selected === null,
+        onClick: () => {
+          if (selected === null) return;
+          nav.chooseModel(selected);
+          nav.next();
+        },
+        ...(selected === null ? { reason } : {}),
+      }}
+    >
+      <StepHead title={t('wizard.model.title')} lead={t('wizard.model.lead')} />
+      {wait.expired ? <WaitFailure words={connection === 'connected' ? 'wizard.wait.modelUnlisted' : 'wizard.wait.model'} onRetried={wait.again} /> : null}
+      {unreading === null ? null : (
+        <div role="alert" className="mb-4">
+          <Note>{t('wizard.model.cannotRead', { engine: backendName(i18n, unreading) })}</Note>
+        </div>
+      )}
+      {suggestions.state === 'loading' ? (
+        <Skeleton aria-busy="true" className="h-44 w-full" />
+      ) : entries.length === 0 ? (
+        <Note>{t('wizard.model.noSuggestions')}</Note>
+      ) : (
+        <Cards
+          entries={entries}
+          selected={selected}
+          product={product}
+          onSelect={nav.chooseModel}
+          onGet={hasEngine && unreading === null ? get : null}
+          getWhy={unreading === null ? t('hf.wizard.noEngine') : t('wizard.model.cannotRead', { engine: backendName(i18n, unreading) })}
+        />
+      )}
+      <HuggingFaceCard
+        hf={hf}
+        open={searching}
+        onOpenChange={(open) => {
+          setSearching(open);
+          if (open) setReveal((count) => count + 1);
+        }}
+        frame={panel}
+      />
+      <ChooseFile product={product} found={found} onAdded={setPending} />
+    </StepShell>
+  );
+}

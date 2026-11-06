@@ -1,0 +1,479 @@
+{
+  "installs": [
+    {
+      "kind": "lm-studio-models",
+      "path": "~/found/lm-studio-models",
+      "engine_hint": "llama-cpp",
+      "model_count": 4,
+      "bytes": 51539607552
+    },
+    {
+      "kind": "lm-studio-runtime",
+      "path": "~/found/lm-studio-runtime",
+      "engine_hint": "llama-cpp",
+      "model_count": 0,
+      "bytes": 0
+    },
+    {
+      "kind": "huggingface-cache",
+      "path": "~/found/huggingface-cache",
+      "engine_hint": "llama-cpp",
+      "model_count": 1,
+      "bytes": 4402341478
+    },
+    {
+      "kind": "llama-server-path",
+      "path": "~/found/llama-server-path",
+      "engine_hint": "llama-cpp",
+      "model_count": 0,
+      "bytes": 0
+    },
+    {
+      "kind": "huggingface-cache",
+      "path": "~/found/no-engine",
+      "engine_hint": null,
+      "model_count": 1,
+      "bytes": 1
+    }
+  ],
+  "recipes": [
+    {
+      "id": "example-coding-fast",
+      "label": "Fast coding replies",
+      "summary": "An example recipe: the values are invented to show the format, not measured.",
+      "summary_de": "Ein Beispiel-Rezept: Die Werte sind erfunden, um das Format zu zeigen, nicht gemessen.",
+      "status": "example",
+      "model": "example-org/Example-8B-Instruct-GGUF",
+      "file": "Example-8B-Instruct-Q4_K_M.gguf",
+      "quant": "Q4_K_M",
+      "size_bytes": 5027782752,
+      "backend": "llama-cpp",
+      "build": "b11574",
+      "flavour": "vulkan",
+      "knobs": [
+        {
+          "key": "context",
+          "value": "8192"
+        },
+        {
+          "key": "gpu_layers",
+          "value": "all"
+        },
+        {
+          "key": "parallel",
+          "value": "2"
+        },
+        {
+          "key": "batch",
+          "value": "512"
+        },
+        {
+          "key": "threads",
+          "value": "8"
+        },
+        {
+          "key": "kv_cache",
+          "value": "q8_0"
+        },
+        {
+          "key": "reasoning_budget",
+          "value": "0"
+        },
+        {
+          "key": "temperature",
+          "value": "0.6"
+        },
+        {
+          "key": "top_p",
+          "value": "0.95"
+        }
+      ],
+      "provenance": {
+        "measured_on": "2026-10-12",
+        "hardware": "one 32 GB GPU and 64 GiB of system memory",
+        "backend_revision": "llama.cpp b11574",
+        "method": "example: the numbers are invented. A real recipe names the prompt, the runs and what was taken from them.",
+        "vram_mib": 32768,
+        "gpu_count": 1,
+        "ram_mib": 65536,
+        "line": "2026-10-12 · one 32 GB GPU and 64 GiB of system memory · llama.cpp b11574 · example: the numbers are invented. A real recipe names the prompt, the runs and what was taken from them."
+      },
+      "measurement": {
+        "kind": "example",
+        "label": "example values, not a measurement",
+        "guaranteed": false
+      },
+      "requires": []
+    },
+    {
+      "id": "example-long-context",
+      "label": "Long context, one slot",
+      "summary": "An example recipe: the values are invented to show the format, not measured.",
+      "summary_de": "Ein Beispiel-Rezept: Die Werte sind erfunden, um das Format zu zeigen, nicht gemessen.",
+      "status": "example",
+      "model": "example-org/Example-14B-LongContext-GGUF",
+      "file": "Example-14B-LongContext-Q4_K_S.gguf",
+      "quant": "Q4_K_S",
+      "size_bytes": 8573157376,
+      "backend": "llama-cpp",
+      "build": "b11574",
+      "flavour": "vulkan",
+      "knobs": [
+        {
+          "key": "context",
+          "value": "32768"
+        },
+        {
+          "key": "gpu_layers",
+          "value": "24"
+        },
+        {
+          "key": "parallel",
+          "value": "1"
+        },
+        {
+          "key": "batch",
+          "value": "1024"
+        },
+        {
+          "key": "threads",
+          "value": "12"
+        },
+        {
+          "key": "kv_cache",
+          "value": "tq"
+        },
+        {
+          "key": "reasoning_budget",
+          "value": "4096"
+        },
+        {
+          "key": "temperature",
+          "value": "0.5"
+        },
+        {
+          "key": "top_p",
+          "value": "0.9"
+        }
+      ],
+      "provenance": {
+        "measured_on": "2026-10-19",
+        "hardware": "one 32 GB GPU and 64 GiB of system memory",
+        "backend_revision": "llama.cpp b11574 (example turboquant branch)",
+        "method": "example: the numbers are invented. A real recipe names the prompt, the runs and what was taken from them.",
+        "vram_mib": 32768,
+        "gpu_count": 1,
+        "ram_mib": 65536,
+        "line": "2026-10-19 · one 32 GB GPU and 64 GiB of system memory · llama.cpp b11574 (example turboquant branch) · example: the numbers are invented. A real recipe names the prompt, the runs and what was taken from them."
+      },
+      "measurement": {
+        "kind": "example",
+        "label": "example values, not a measurement",
+        "guaranteed": false
+      },
+      "requires": [
+        {
+          "build": "example-turboquant",
+          "reason": "the KV quantisation `tq` is only in the example turboquant build",
+          "fallback_available": true,
+          "fallback": [
+            {
+              "key": "context",
+              "value": "16384"
+            },
+            {
+              "key": "gpu_layers",
+              "value": "20"
+            },
+            {
+              "key": "kv_cache",
+              "value": "q8_0"
+            }
+          ],
+          "words": "needs the example-turboquant build · upstream fallback available (the KV quantisation `tq` is only in the example turboquant build)"
+        }
+      ]
+    },
+    {
+      "id": "bare-example",
+      "label": "",
+      "summary": "An example of the format.",
+      "summary_de": "",
+      "status": "example",
+      "model": "example-org/Example-8B-GGUF",
+      "file": "Example-8B-Q4_K_M.gguf",
+      "quant": "",
+      "size_bytes": null,
+      "backend": "llama-cpp",
+      "build": "b11574",
+      "flavour": "",
+      "knobs": [],
+      "provenance": {
+        "measured_on": "2026-10-12",
+        "hardware": "one 32 GB GPU",
+        "backend_revision": "llama.cpp b11574",
+        "method": "example: the numbers are invented",
+        "vram_mib": null,
+        "gpu_count": null,
+        "ram_mib": null,
+        "line": "2026-10-12 · one 32 GB GPU · llama.cpp b11574 · example: the numbers are invented"
+      },
+      "measurement": {
+        "kind": "example",
+        "label": "example values, not a measurement",
+        "guaranteed": false
+      },
+      "requires": []
+    }
+  ],
+  "fits": [
+    {
+      "id": "example-coding-fast",
+      "card_mib": 16384,
+      "fit": {
+        "fitted": true,
+        "context": 4096,
+        "knobs": {
+          "context": 4096,
+          "gpu_layers": "all",
+          "parallel": 1,
+          "batch": 512,
+          "threads": 8,
+          "kv_cache": "q8_0",
+          "reasoning_budget": 0,
+          "temperature": "0.6",
+          "top_p": "0.95",
+          "top_k": null,
+          "min_p": null
+        },
+        "lowered": [
+          {
+            "key": "context",
+            "from": "8192",
+            "to": "4096",
+            "why": "a context of 8192 tokens was measured on 32768 Mib; 16384 Mib fits 4096"
+          },
+          {
+            "key": "parallel",
+            "from": "2",
+            "to": "1",
+            "why": "16384 Mib is less than half the 32768 Mib the recipe was measured on, so the card holds one slot"
+          }
+        ],
+        "notes": [
+          "the recipe was measured on 32768 Mib of device memory; this machine has 16384 Mib",
+          "context 8192 -> 4096: a context of 8192 tokens was measured on 32768 Mib; 16384 Mib fits 4096",
+          "parallel 2 -> 1: 16384 Mib is less than half the 32768 Mib the recipe was measured on, so the card holds one slot"
+        ]
+      }
+    },
+    {
+      "id": "example-coding-fast",
+      "card_mib": 49152,
+      "fit": {
+        "fitted": true,
+        "context": 8192,
+        "knobs": {
+          "context": 8192,
+          "gpu_layers": "all",
+          "parallel": 2,
+          "batch": 512,
+          "threads": 8,
+          "kv_cache": "q8_0",
+          "reasoning_budget": 0,
+          "temperature": "0.6",
+          "top_p": "0.95",
+          "top_k": null,
+          "min_p": null
+        },
+        "lowered": [],
+        "notes": [
+          "the recipe was measured on 32768 Mib of device memory; this machine has 49152 Mib: nothing is lowered"
+        ]
+      }
+    },
+    {
+      "id": "example-coding-fast",
+      "card_mib": null,
+      "fit": {
+        "fitted": false,
+        "context": null,
+        "knobs": {
+          "context": 8192,
+          "gpu_layers": "all",
+          "parallel": 2,
+          "batch": 512,
+          "threads": 8,
+          "kv_cache": "q8_0",
+          "reasoning_budget": 0,
+          "temperature": "0.6",
+          "top_p": "0.95",
+          "top_k": null,
+          "min_p": null
+        },
+        "lowered": [],
+        "notes": [
+          "this machine states no device memory, so the recipe is not auto-fitted onto it"
+        ]
+      }
+    },
+    {
+      "id": "example-long-context",
+      "card_mib": 16384,
+      "fit": {
+        "fitted": true,
+        "context": 16384,
+        "knobs": {
+          "context": 16384,
+          "gpu_layers": 24,
+          "parallel": 1,
+          "batch": 1024,
+          "threads": 12,
+          "kv_cache": "tq",
+          "reasoning_budget": 4096,
+          "temperature": "0.5",
+          "top_p": "0.9",
+          "top_k": null,
+          "min_p": null
+        },
+        "lowered": [
+          {
+            "key": "context",
+            "from": "32768",
+            "to": "16384",
+            "why": "a context of 32768 tokens was measured on 32768 Mib; 16384 Mib fits 16384"
+          }
+        ],
+        "notes": [
+          "the recipe was measured on 32768 Mib of device memory; this machine has 16384 Mib",
+          "context 32768 -> 16384: a context of 32768 tokens was measured on 32768 Mib; 16384 Mib fits 16384"
+        ]
+      }
+    },
+    {
+      "id": "example-long-context",
+      "card_mib": 49152,
+      "fit": {
+        "fitted": true,
+        "context": 32768,
+        "knobs": {
+          "context": 32768,
+          "gpu_layers": 24,
+          "parallel": 1,
+          "batch": 1024,
+          "threads": 12,
+          "kv_cache": "tq",
+          "reasoning_budget": 4096,
+          "temperature": "0.5",
+          "top_p": "0.9",
+          "top_k": null,
+          "min_p": null
+        },
+        "lowered": [],
+        "notes": [
+          "the recipe was measured on 32768 Mib of device memory; this machine has 49152 Mib: nothing is lowered"
+        ]
+      }
+    },
+    {
+      "id": "example-long-context",
+      "card_mib": null,
+      "fit": {
+        "fitted": false,
+        "context": null,
+        "knobs": {
+          "context": 32768,
+          "gpu_layers": 24,
+          "parallel": 1,
+          "batch": 1024,
+          "threads": 12,
+          "kv_cache": "tq",
+          "reasoning_budget": 4096,
+          "temperature": "0.5",
+          "top_p": "0.9",
+          "top_k": null,
+          "min_p": null
+        },
+        "lowered": [],
+        "notes": [
+          "this machine states no device memory, so the recipe is not auto-fitted onto it"
+        ]
+      }
+    },
+    {
+      "id": "bare-example",
+      "card_mib": 16384,
+      "fit": {
+        "fitted": false,
+        "context": null,
+        "knobs": {
+          "context": null,
+          "gpu_layers": null,
+          "parallel": null,
+          "batch": null,
+          "threads": null,
+          "kv_cache": null,
+          "reasoning_budget": null,
+          "temperature": null,
+          "top_p": null,
+          "top_k": null,
+          "min_p": null
+        },
+        "lowered": [],
+        "notes": [
+          "the recipe states no measured card, so it is not auto-fitted onto this machine"
+        ]
+      }
+    },
+    {
+      "id": "bare-example",
+      "card_mib": 49152,
+      "fit": {
+        "fitted": false,
+        "context": null,
+        "knobs": {
+          "context": null,
+          "gpu_layers": null,
+          "parallel": null,
+          "batch": null,
+          "threads": null,
+          "kv_cache": null,
+          "reasoning_budget": null,
+          "temperature": null,
+          "top_p": null,
+          "top_k": null,
+          "min_p": null
+        },
+        "lowered": [],
+        "notes": [
+          "the recipe states no measured card, so it is not auto-fitted onto this machine"
+        ]
+      }
+    },
+    {
+      "id": "bare-example",
+      "card_mib": null,
+      "fit": {
+        "fitted": false,
+        "context": null,
+        "knobs": {
+          "context": null,
+          "gpu_layers": null,
+          "parallel": null,
+          "batch": null,
+          "threads": null,
+          "kv_cache": null,
+          "reasoning_budget": null,
+          "temperature": null,
+          "top_p": null,
+          "top_k": null,
+          "min_p": null
+        },
+        "lowered": [],
+        "notes": [
+          "the recipe states no measured card, so it is not auto-fitted onto this machine"
+        ]
+      }
+    }
+  ]
+}

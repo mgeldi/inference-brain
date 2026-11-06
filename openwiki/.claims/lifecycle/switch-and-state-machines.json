@@ -1,0 +1,174 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:5f7092cdc388cc33c5d007b5b61dca638e1ab1d1db51757624a4b4ebbb14f0a2",
+  "claims": [
+    {
+      "id": "claim_afac77c8ed3b468fbc765e68e1f08aed",
+      "statement": "Routes that replace the running model call credentials_before_lock, which snapshots the catalog under a short Supervisor lock, resolves the plan and reads the plan's @credential: values with no lock held, falling back to BeforeStop when the lifecycle is unavailable or the request does not resolve.",
+      "evidence": [
+        {
+          "resource": "repo://src/control_protocol/mod.rs#L176-L206",
+          "version": "repo-lines-v1:sha256:13e683af8220e0a4dfc05396d5a3cdab89c3d055e019ae502eb847ac1ebdf3f4:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ3MjliMTMxMmEyNzQ4OWY1Njk4OTZhZDcwNTMxODI1MWU0OGRiMTg3MzQ5NGRiNzhmYzgwYjZjNTcyYjdmOGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVmYzRjNWQ0ZTcwNTliZTlkYjlhODkxY2IwNDgzNWI2MDU4YmNkNjEwNzdiMDA5NjVjMjgyNGQ4MjMxMjU1Y2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYzYjA1OGI2Mjk3ODE0MWYwMGMzM2I1Y2VhOGY1ZGJmMTc0NGFiODE1Zjg0MjliOWE3OTUzYWVmNjljMDc0ZGEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_32f5fb757418468baca8bb35c9b0ac3b",
+      "statement": "start_plan runs in order: admit_launch (daemon active, LaunchPlan::check, reconfirm staged release, backend port free), read_before_stop, bind_gateway, acquire the host performance hold, replace_running_model (stop the old model and wait for the GPU), prepare_launch, spawn_primary and install_primary, and finally publishes the routing view to the gateway (a failed step publishes nothing).",
+      "evidence": [
+        {
+          "resource": "repo://src/supervisor/start.rs#L279-L306",
+          "version": "repo-lines-v1:sha256:3748ca6b46533f31e2adc19b416dd21d984ffe5edd69686e382b73df267ddecc:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhMDE0ODg2ZWJmZmYyNGE3MmFhMjllMWM5NjU5ZjYzNTdiYjRiZTA0MzhjMDliYzE1NmI5MjIzMzFhNGYzMzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUwNzFjNmU5MjJkNjRlM2MyZDEyZDFiNDAwODRjMzFjYzRlNzgwN2ZiNDJlN2Y3MjI5Y2M4ODYwNWU3ZmM4YjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZmMGQ3NTk1MGRmMGZmOWEzZWU5NjYzOWRjYzhmZjVlYWVkYjQwZDY4MmJlYTkyNjIyYjUyMGRkODg3ZDkzZTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU1ZmE0YmRkMzdiMmQ0ZGVhZjFiZmM2OTc2YTUxZDQ0NDRkYWY2YmRkOGI1N2NlNmI4ZTUyNDI0MTc3NzNmMjcifQ"
+        },
+        {
+          "resource": "repo://src/supervisor/start.rs#L338-L362",
+          "version": "repo-lines-v1:sha256:e88637e4d5ed8d01c1f91c1206ea2baf5644f9376885a90181203a3c212a9ac1:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM3NmM3YWRlYTE3ODk5M2FkYzVhYjZkNjQxM2VhYjRhMzhiMGNkMGM3NjdiMmE0ZWUwYmVmNDJiYjY5NzY3YmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZhMTM4NTQwYWQ3NzZlNDI5NzA3MzU0MDgzZDFiMGQ1ZTcxNmE3MDViYjE3MmU5Nzc4MDlmNDA0MDZmMDMyZWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZlODNkMTA3OWU1NDkyNTQzMGFjY2RlYmVhZmJlMDdlYjkzZGQ5NzBiZmU2ZDRlZTM3MGE1YWEzZTEyNjQ1ODMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_041c7d62f46b45da9e172424999e9971",
+      "statement": "replace_running_model increments transition.generation, runs the pre-start hooks, marks hibernation Loading, stops the running model with restart intent, marks the stop point as passed, finishes a pending prompt-cache write when enabled, and awaits the GPU release.",
+      "evidence": [
+        {
+          "resource": "repo://src/supervisor/start.rs#L385-L427",
+          "version": "repo-lines-v1:sha256:280c179104ce0d06dc9ee81d176d5b1336195b6c74c573bacb13bbaf799e136b:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3Y2NiZDFiZThmODhmMDBkNjM4NDVlNjRjOGY2NjBkYmNjNjRiMTU0NzI1YjVkODQwZjJjYWVjZDY0NTUxZGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU3ZjI3YjhlOTk5ODlhMzJkNTA3MjJhM2Q2ZTBhYjJhYmVjNWY0OGNiNGI1MmEyNGRlYjI1YzVlZjk4ZmVkOWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBjYzI0MDAxNWFkOWU1MmQ4NjY3Mzk4OWEyOWU1ZmU4MWUxNDk5YzdlYzI4MGY1M2RmNGYwNDRiY2U5NzI5YmQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b5107abea9144ac1999cfb5ed2f3601b",
+      "statement": "stop_child publishes saving_cache, saves the prompt cache unless it is a hibernation stop, waits for a restore in flight (the last way a stop can fail), publishes stopping, cancels readiness, terminates the process group and takes the kept secrets; await_gpu_release publishes releasing_gpu.",
+      "evidence": [
+        {
+          "resource": "repo://src/supervisor/stop.rs#L149-L168",
+          "version": "repo-lines-v1:sha256:5da2fd218a6064a39865f6030d35903e57b03c096caa760dd445ad6ecd582890:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNkZWZiMjUyOThjY2UzMzIwZDBjMTg5NGUxNTc0YThmNjZjYWRjNDEyYzc3MjNiZDk2MTg4ZDkyMjkzYzJlYzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQwNTZkNzlhMWQ2Y2FjMGRiOTJkZTFjYWJiMmEzNGM0MDBmMDBiOTBkZjUzODU0ODAzNmZjZTM1ZjhhY2E5OGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE0MWYyMWVjMGEwZGZmZmZmZTBmZDExYmI1ODM4MjMzODAwNjYxMDllYjc2OWQ2ZjUzNGQxODU1ZmIyODA2ZWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJkZDRhMDM5MTllZTMyNzg3MTdkMGRlNWRiNGFiOWY5ODVjMTM1NmE0M2I4MTJjOTM1MzVmMTE4MjUyZjEwZjkifQ"
+        },
+        {
+          "resource": "repo://src/supervisor/stop.rs#L265-L328",
+          "version": "repo-lines-v1:sha256:1dfabd6b879ae71db80eb0f73edc2dfcf82d25d09ae06ed79d7a791bb6132c08:eyJzZWxlY3RlZExpbmVDb3VudCI6NjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3ZGU1MjMyNjRkMDdkMmRhZWM1OTNjYWRhYjg3OGE0OWZjYmE1ZTc3ZDcxZWExZjA2YmIwMDgwODAwNDQ1MmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjViMDQxODA1ZDcyODU3NzMxNzNhNTFkMWFlNGNiOTJjZTVhMjMxOWVlYjc2MWM1OGU0ZGUxYjBjMTlhNmU5YzYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZkNzBmZjY2NDM4ZWFmNmU2ZTk3ZjNlZmVkY2VmMWRlYmVlMDcwN2QwM2ZkYjA3ODcwNDNiODBkMjBkZTBjNjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNjMGMzNzg2NzBlNTZlZDA0NDc1N2YzMzNhZGE5MDhkOGJlMDQ1ZDVmMjgzNWViZWM1MDkzODhkODdkY2UyOTkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_84159961f2104b979ae41a8139ab8e21",
+      "statement": "Transition phases are published as spawning when the primary is spawned and loading after the child is spawned, with failed published on spawn error, and TransitionPhase::is_moving covers spawning, loading, restoring_cache, stopping, saving_cache and releasing_gpu.",
+      "evidence": [
+        {
+          "resource": "repo://src/protocol/status.rs#L102-L130",
+          "version": "repo-lines-v1:sha256:752ed7854be11ad4d6f50f55a8ddcce2f1212f38016a045a5be46b0b3aaa66e6:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEyNDQ4NjRlNTE5ZDJhYjNiODI5ZjUwYzEwOTliOGU1MGIzZTg3N2M5YWQxZjA5N2RlY2NmMGE1NjFhOGMwZmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRiOTdmYWZmYzAzNzY1NmJhNzU3NjNlZjk2MzgzOTBjYjYyZWFjNjE4YTFmNTBjMmJkM2I0MzQ2M2FmOGFjZTkifQ"
+        },
+        {
+          "resource": "repo://src/supervisor/start.rs#L590-L620",
+          "version": "repo-lines-v1:sha256:048ec5a2d59df2eb5cff2c737f351f85383c0b9785d80bf433c506433dbfad4d:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMwYmEyZGMxZjk0NzgzM2M5MDQ2YzI1NTg3YjRmOTFjYTZiMDE5NTA0YWEwNmQwODljNTFjMTkwNjMzNGUzOTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQyZTJjMmJhOTA5MjY5OGMwOTQ5ZmJlMzVmOGIxMWFhNzYxOGMzZGVlZDA5YjlhNzkwNjg2MjM5MTBkZTIwY2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFjNDk5ZDY4ZjU4ODY5ZTA2NmU3ZmFlOWNkNDdiZjM4Y2Q4YjcwYWIzMTA0ZjE2YzE1ZWMyY2U1ODJmMmE0MjgifQ"
+        },
+        {
+          "resource": "repo://src/supervisor/start.rs#L805-L820",
+          "version": "repo-lines-v1:sha256:08cf564ad7183057a29b0b75ff04a6762090db3bea8343be259ea125dc469b01:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUyMWM2YmFlMzc5YTE1OWU2MmYxOWViYmFmZDJhMzg4NzY5MjJlMzQwN2VjZDJiMjk1N2M3ZDcwMWNhMzBkOTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUzMWMxMTIyYmNlYzUzM2Q4MWRkYjRmOTdkZmYzNmY2YWM2MGM5YjgyOTQzYmQ5MDJhNTFmZTIyNjk1YmM2OGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU0ZTYyZDdkN2UyZjcwMjRjYmE1MmY1MzE1NWE1MTAyMzhhNGQwZTFlOTY1ZTAyZGYyYWY0ODEzNmE2ZTMwOTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJlNzY3NzZkZDgzYjY4OTZhN2UyMjRkZThkZWYzZGQxNWUxZTdiZDQ0NTQxZDE0ZGYwM2ZmOTlmNzc4MjdmNDYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d0de49ed710d4ee1a7d1e38fb5cb3df5",
+      "statement": "switch_prepared runs the memory preflight before anything stops; after the stop point has passed, any start failure starts the fallback model (unless the requested model is the fallback) and returns an outcome with active_model set to the fallback and fallback_cause, recording a start_failure recovery with action fallback; an unresolved staged release instead returns the error without loading anything.",
+      "evidence": [
+        {
+          "resource": "repo://src/supervisor/lifecycle.rs#L248-L315",
+          "version": "repo-lines-v1:sha256:2dec26b048ef28df56568433624445be0ce6ee55a7c1f36e9f2b0257586efd3a:eyJzZWxlY3RlZExpbmVDb3VudCI6NjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MjJjNDJjZDE5YzZkMDNkODA4YzQ1MjcyMDU1MjgyNWI3ZWExYzViNDkxYjIxODUxMWNhYzc0MTVjZjlkOWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNlYmQ2OWZkZWFkZjkxNTQ1YmQ1NjI5ZTAyMmUyY2QxMzY3MGE5ZjAwYzMwODdkOTA3ZWJhYTAxYjAxNjZiMzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcxNGI2YjIyYjFiYmI2MDUzN2YwNmIwMmUwY2IyOTA2ZDIwMjU3NjAyZWE1YjhhNWU5NDMzNDljY2NiY2JiZmIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_498657156e534cdb98328911b4da3439",
+      "statement": "recover_exited_model reaps an unexpectedly exited child and, with the default stay_stopped policy, leaves the model stopped, while the fallback policy switches to the fallback model delayed by a 30 second backoff and forgets the last-model file.",
+      "evidence": [
+        {
+          "resource": "repo://src/supervisor/recovery.rs#L437-L458",
+          "version": "repo-lines-v1:sha256:a09905b4cdf7328e697eaddfe07f9dd75b541ae1b34f4e63c1609cd2436e18c2:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3NzJhYzA0YmJhYTQyZmNmZjkyZGVhMzM0ZTQ0NDNhZTAwZGMwYmI4MTczNGYxODM3YTdlZDAxMzQyY2EyMmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5OWJkZWZlZWFjYTYzNDBlMDI5MGRjODZlODg5Yzg5ZDVlMTg5YWE1YmE0NGI1ODViM2I3MDczNGY0YTYyZDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg5NDY4ZTg3ZTNjZTAxZmQ4NjI5NTk5OWU5NjQ3YTg2OWI5ZDM3ZWU3MzlkYTE0YzY2NjYxMGRkYmFkYmYzNzYifQ"
+        },
+        {
+          "resource": "repo://src/supervisor/recovery.rs#L45-L50",
+          "version": "repo-lines-v1:sha256:c65946de3b482976dd6ef275339946eadcbcd570607e17777696edd2d2ace503:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWY3MmQzYmU5MzFmOGVjYmFlMTIyZTkzMGI1OGMyYmVhMjdjYTNiZTM3OWFjMWU5ZjRlNjlmN2JlYWIzOTc2YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2FkMGNlZmQ3NDk2ZDljMGU4YjA2YmFjYWNiMmE2ZTk1YTk1N2Q3MTc1NDc1Y2FjYzI1MjRjNWNjNDY0YmJjYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWZjZDY4MTA4MTFkNjc4YzlmNDU3ZWI4Y2VmOTc0MjQ3NjQ4ZTM0YjE2MmQwNjU5YTg3OTk2OTI3YzJmMzZmNyJ9"
+        },
+        {
+          "resource": "repo://src/supervisor/recovery.rs#L480-L515",
+          "version": "repo-lines-v1:sha256:2f96d29cb0e9c327b7caa88146c72ba63c1de134762fbc5a65a2b4435a41d51b:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImViZjZmMzhmZDJkYmQ2MmUxNWM5Yjc3NGYzZmM2YTE3YWNlMjE2ZmQ2ZjZmMmQyOGU4YzljMjcyMjEwZGU3N2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlZWI4NWMyOWE2ZWQyNjg4MzdhODQxOWZhMTA5NmI3NzNhNjRhZDllYzAxNWNkZWEwODMxZmM2YjNhNTg1NzgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAwYWFhZDI2ZjA2YmM3Njg2MGJlMGI2NjMyM2FjNWQ5ZDhkODQ5ZjQwZjQ3MGU4YTAxZGE2ODI2MjRkMDg3ZTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk5OWJkZWZlZWFjYTYzNDBlMDI5MGRjODZlODg5Yzg5ZDVlMTg5YWE1YmE0NGI1ODViM2I3MDczNGY0YTYyZDgifQ"
+        },
+        {
+          "resource": "repo://src/supervisor/recovery.rs#L630-L640",
+          "version": "repo-lines-v1:sha256:0cd8d08a1f817e60d2629b1d86af5fae36db1cbaf250ac19e509ff916d60ab32:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0ZGQ4ZmE5NDMzODJlM2NhMmVlNDJjZmI4ZDhhM2JiNzk4ZmUxYjFmOGVmYTAwYjU2YjE2MmJiMGNmZWI0ZWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhlNGQ4ZWU3NDQ1NmFkODYzZGVlMmIwNzJlMzZmNDczMWZmN2I5YWFmYTE2NGU5YTg3MTRkNWM3ZDlkMzQ0YjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM2MjE3MTJmZGEyY2U0NjMxNWU2N2NjNDYyZDJiMDI0MWUwZTNkNzBiMTk0NzA5YWQ5ODMxMzBlZmFmZjBhZjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVmZDhiMzkwYmY3NjUxMzE4ZWU5YTFlMjYxMmZkYzMwODhkZTY4OTM2ZWMxYmEwNGZkZmQ5OTQxZDczMmQ5ZjUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_54a00436f1b443cd9b6c60856e120a84",
+      "statement": "Reaping an unexpectedly exited primary cancels its startup, publishes the failed phase, records the exit and a crash bundle, and drops the secrets that launch kept because the process may have died from a rotated or revoked credential.",
+      "evidence": [
+        {
+          "resource": "repo://src/supervisor/recovery.rs#L588-L680",
+          "version": "repo-lines-v1:sha256:a8875615b8c1d6cd5ad68addc87b643794b6a356c8a64e8590087d0a470e4bc0:eyJzZWxlY3RlZExpbmVDb3VudCI6OTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU3OGJiYWZmOTYzNTdmNDhlYzYyOWI1ODhmMDNiMTk2M2RkYzI5ZjdmY2JkZDJlYWRlYjZlMWFlMmM4Y2RiMjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJkMzQzN2M1ZTQwNjI4ZDgzNzljYmI0YTQ1NmNmN2Q1NjcyMzZhNDE0M2NmZDUyZWU2ODJlZDI1ZTEyMmJjN2YiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjEzMzcwYTY1ODVhMTBjNTdkNTQ2NDNhZGRiOWJlNjFmMGMyMTQ4OWY5MjFhYTZlYWYzZjNiNDkzN2VmMjJiZGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZjMGRmY2RlMTVmM2Q1NWM3MTBjZjIyMWUxMWFmOTdjNThlNzJmMTYxNjk1ZDNlMDcyZmFiNjg0MmM0NzJkMmUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_1ede406f34aa408a87b82252a8cfe7e1",
+      "statement": "startup.state is derived from recorded facts by StartupProgress::snapshot, not stored, checking cancelled, unavailable, failed (no ready time and a timeout), restoring_cache, ready, main_loop and starting in that order.",
+      "evidence": [
+        {
+          "resource": "repo://src/protocol/status.rs#L73-L100",
+          "version": "repo-lines-v1:sha256:774ca5ec54013f808a9ac8de59c9177d5fb2e7598fc0e54d259463820d3e0c68:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEyNDQ4NjRlNTE5ZDJhYjNiODI5ZjUwYzEwOTliOGU1MGIzZTg3N2M5YWQxZjA5N2RlY2NmMGE1NjFhOGMwZmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlkZmE5ODM0YzQ4YWNlOTA5NDE2ZGYyNDcyNjFkZmY2MzRjMzViOTcwODVmNjlmYzQ5MjVlZGE1YTUzZWM1MTMifQ"
+        },
+        {
+          "resource": "repo://src/readiness.rs#L965-L982",
+          "version": "repo-lines-v1:sha256:46be8d35789c5d621eed18e54af77365158eaddc0d5d9f3380f13c1908e62366:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI2MzkyMDM2NDVhZjJiY2IyZTE1NmU2YTRhNGYzYTM0MjYzYzMzMzYzZThlZTAwODk3ZjIwYjQwNzhmYmU4MTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM1Y2RlZjgwODVhZTc0YWI2MzZkNjQ1OWY1YzZkNWZiZmIwZGIyNjRmMWIwZDc1YmFjNTE5YzliM2Y2NzE3YWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg2NmQwMDUxZGU5NmU3ZmUzOTU3MDNhZGJjYzA1YmU0ZjJiMDk0MTYyMmQ2YWMyZGRhMTc4OTNmODQ5NTI0YTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRkNmQ4MTM2YTI5YTJkNjNiZWVjMzI5ZTc1NzRmOGQzM2YyNWE5MWRlMmZiM2QyYzYyNmMwYTViMzkxMjA2OTEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_faca71d3e07f45318716aeb2202345f0",
+      "statement": "A readiness timeout records failed and publishes the failed phase but kills nothing; the deadline is the model's readiness_timeout_ms, else the setting, else the backend spec default; exactly one watcher claims the single cache restore of a launch under the progress lock.",
+      "evidence": [
+        {
+          "resource": "repo://src/readiness.rs#L815-L840",
+          "version": "repo-lines-v1:sha256:9a9a8682fb2303d2e525e32ae0a442386be831c52b2537766397e9c50c598d30:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYwNmM1ZDIzMDU3ZjM4ZjczYTUxYjIwODRiNWQ3ZDI1M2JhNGYwY2ZlYTUxOTI4OTZiMDI4MDA1NWI3OTc4YWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ0ZGY0YzA1YzcwZDRjOGFlMGM3NzRiM2VlNTBiOTI1YjJlN2YyNDJkMjNiZGVhZGYzMTAyODQ2ZGVmNTkyNDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJjMmJhMWE2NjZhOGVjMDUwZTBhYjA3Yjg2MDY1ODFjZDM0OWQ0Njk2ZjgzMmEyZDYzMWQ5Yjk2NzExMDdkNjYifQ"
+        },
+        {
+          "resource": "repo://src/readiness.rs#L950-L964",
+          "version": "repo-lines-v1:sha256:b85fe6bb926f15b829a06f3cf0b79464dfa3dbd6ceef11e7d6b3dd63baff9dbb:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE4YWI1MmM1YmZlMThkYWFlM2MzMDI0ZTU5N2IxYWEwNWVlNDE3M2EzNjI2MWZmMGQ4MmFmZTEyN2Y5ZDBhNjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY2YWE4MDE5OGJhZDI3ZDBiYTBiMGIzMzdmMjBkZjUxMmRmZmFhMzhlZDI0Njg1MjA5MWJlNjk1MDIyZmY3NTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgwYTk0M2UxZDIyMGQxZGJmNGJjZTRjODhjNTVmN2MzY2JlZjRhYTUwMTFkMmRiNzQyMTRiOTU0NDA1YmEzMDAifQ"
+        },
+        {
+          "resource": "repo://src/supervisor/start.rs#L948-L962",
+          "version": "repo-lines-v1:sha256:6cc6e5a1a9efec35bdd118c9e9386a0eacd252b56636eef6fe854d92cd21df8c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAwZjMwYmM4YWU2YmM1ZGQ3YjkxMTRjMjAwZTFhMjQ1ZTcwYTViODZkNjMwNzAxYzgwZjQwMzVjZDQ0N2QyNTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFmYWRhZmRiMTFjNDNjY2Y3NDc5Nzc3ZDY1YzcyZTgwYzc3MDIyMDQxZjM2OTg1OTZjODYxY2E3MWU5M2ZmN2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFjMzMxZDE1NjYzNWI1MDQ5MDA1MGI5N2MzODFiM2FmMjk4MDg2NTcxMmRkZmU0NmNmYTdiNmFjOTM1NjE3NmMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_49a3eefd6add428bad4b2c2186adc2d9",
+      "statement": "StartupProgress::publish writes the transition phase only while transition.generation still equals the generation it attached to, so a stale launch cannot overwrite a newer launch's phase.",
+      "evidence": [
+        {
+          "resource": "repo://src/readiness.rs#L930-L944",
+          "version": "repo-lines-v1:sha256:5e18a81223a3b99111498d96c54310b170394f93392299c3f7b30e7acc61d8a1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEwZGM1ZTBjMjBlNzQxOTY2ZmZlMDEyNzc2NTRiZjk4ZmM5OGIxZTg5NGFlN2E5YWI1ZmZkMmRkY2UzYWQwYjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlkYmUwZDM3MTg4OTY3YTVjYWI5MmRhZDg5ZmJjMzlmZTc3NTlhNWRlOWZiZDg0YTlkZTM5MjUwYzJiNDU0MGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgxZDBhODkyMmE4MTIwOGNmMWFlNWI0ZDU3MjYzNzRiYzI4YzIwZTQ4MGUzYzVlMThhMjhiMTdkNzViOWE4NzgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6d9dc5975ff44609a4d8f5b1cd8cf9ee",
+      "statement": "A lifecycle switch is one SwitchAsk (request, credentials, preflight, event and the runtime mode); the mode rides the LaunchAsk into install_primary so the routing view, the hibernation target and a later wake all name the same model and mode, and the gateway's routed switch enters through switch_selected_model_ask.",
+      "evidence": [
+        {
+          "resource": "repo://src/supervisor/lifecycle.rs#L1-L45",
+          "version": "repo-lines-v1:sha256:deac55414acaf9f3c8cc64f3e44d98db9608f5d65351ae3a1e6354a33e45d388:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMzMGNiNzk4ZmZhNzEwYmI0ODI5NzdkNDY2YzJiZTZiZGExOGYxMDYwNjk1NDRhYmQ1OTg0MzkyMWNkOTY1ZTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc1ZWQyNDljNWE2ZjZkY2IxZmZhODJhYzIyY2E3MDYxYzUxNzZkZDUxYmNiZGZjZjQ3NDU4ZDJlZmI0Nzg4MmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFjYjAxM2I0MWViYTEwOGQ1NjIzMTM1YTE4M2NjOGE2MzI1MDZiMTk3ZWE5OTUwNTBmMjVjMjkxZTgyY2JlMTcifQ"
+        },
+        {
+          "resource": "repo://src/supervisor/lifecycle.rs#L198-L250",
+          "version": "repo-lines-v1:sha256:7b0d7f7b0e3ddbf946cb5d6bf1dfa44a4a4a60f5f76f96094d929b2f620335d5:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVhNWUzOTFhZGRkYjgzN2IzZGNjMzMxNjY1Yzg4MGFlNGYzZWE3NGE1NzM0YzIxMzUxNDc2OWU5ZmU0ZmRlZjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE3MjdmM2VjYTYxZWY4YzU5NTA2ODg5MGViZGQ2NjlmNTJmYTI4MmYzZDI4YWM3ZDk0ZGFiMzYzM2E2OTIzNTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRlYzUzZWM4ZGQwMmE1NTQ0Y2Q5OGFhMzA3NDE3NWI1MDNjNzk2MTRlYzg0ZjgyMzkwMWY4OTkxOGJlOGY4NDMifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.6.1",
+    "at": "2026-10-29T10:32:43.265Z"
+  }
+}

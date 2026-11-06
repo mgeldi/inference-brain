@@ -1,0 +1,633 @@
+# Backend installation recipes
+
+This document describes the recipes currently shipped in the desktop product.
+Recipe availability means that setup can stage and validate the runtime; it
+does not qualify a model, GPU driver, throughput or inference result. Model
+weights are never downloaded as part of these recipes.
+
+## Verified binary recipes
+
+The llama.cpp recipe is pinned to release `b11960` (the build of the stable release
+v0.8.0). Each artifact is downloaded
+over HTTPS, checked against the upstream SHA-256 value, extracted into an
+isolated version directory, then checked with `llama-server --version` before
+the runtime registration is published.
+
+| System | Variant | Artifact | SHA-256 | Download |
+| --- | --- | --- | --- | ---: |
+| Linux x86-64 | CPU | `llama-b11960-bin-ubuntu-x64.tar.gz` | `31cc3a6bc638ac6c48dc4b1b74888f1eaadf3d14227c1e5f67daf9a49541d97a` | 21.6 MB |
+| Linux x86-64 | Vulkan | `llama-b11960-bin-ubuntu-vulkan-x64.tar.gz` | `164199e978304bb32a8a6c24b8efa015528ddf286821596eab676c90b375feac` | 33.8 MB |
+| Linux x86-64 | CUDA 12.8 (`cuda-12.8`) | `llama-b11960-bin-ubuntu-cuda-12.8-x64.tar.gz` | `64d57beb9abb637c177c6afb313760a0c0782224cac71e74869eed5b8f9a1ea4` | 174.1 MB |
+| Linux x86-64 | CUDA 13.4 (`cuda-13.4`) | `llama-b11960-bin-ubuntu-cuda-13.4-x64.tar.gz` | `0cf758b28483593a5a15e0d2c9b686c40840d1f8be9b5bb2417f04a053113907` | 156.4 MB |
+| Linux x86-64 | ROCm 10.0 (`rocm-10.0`, named only) | `llama-b11960-bin-ubuntu-rocm-10.0-x64.tar.gz` | `63546b0175840c75b261bcb55e75cce49852c6d632eee352edbfa62c3bf120e3` | 239.9 MB |
+| Windows x86-64 | CPU | `llama-b11960-bin-win-cpu-x64.zip` | `73f962f82850d244db47eaacb9d913637027b82399124324298576d58c5f4287` | 23.3 MB |
+| Windows x86-64 | Vulkan | `llama-b11960-bin-win-vulkan-x64.zip` | `bac6914b5e83523eb008c6789eaa12669f93fbc196c3b9e8237b6672323b33e9` | 35.6 MB |
+
+The digests are the ones the GitHub release API states for each asset, and the sizes are the
+byte counts it states, shown the way the window shows them: binary units labelled MB (1 MB is
+1,048,576 bytes). The pins in `src/product/recipes.rs` hold the byte counts.
+The release has no other
+Linux x86-64 asset that runs llama.cpp without more files: the OpenVINO and SYCL builds are for
+Intel hardware, and the two `cudart-llama-b11960-bin-ubuntu-cuda-*` archives (566.8 MB for CUDA 12.8,
+419.8 MB for CUDA 13.4, in the same units) hold only the CUDA runtime libraries the CUDA builds need. The installer
+extracts one archive, so the CUDA builds are installed only on a PC that has those libraries
+already (see [Which build is installed](#which-build-is-installed)).
+
+The upstream Linux archive has a versioned top-level folder and internal
+relative shared-library symlinks. Setup removes the single folder prefix and
+keeps a relative symlink only when its target stays inside the runtime
+([symbolic links](#symbolic-links-in-an-archive)). The Windows archive is flat and contains
+the server executable and DLLs together. These layouts were inspected from the
+release assets; setup never executes an archive before checksum verification.
+See the [upstream llama.cpp release](https://github.com/ggml-org/llama.cpp/releases/tag/b11960).
+
+These recipes do not install drivers, system libraries or alter system-wide files.
+
+## Which build is installed
+
+The setup installs the llama.cpp build that suits the PC, and says which build and why on the
+engine card of the wizard and in the install decision of the Engines screen, with the real size of
+the file. A caller of `FindInstallPlan` that names a build (`cpu`, `vulkan`, `cuda-12.8`,
+`cuda-13.4`, `rocm-10.0`; Windows has `cpu` and `vulkan`) gets that build as named, with the reason
+`requested`. With none named the choice is `recipes::llama_build::choose`, a pure function of the
+hardware inventory (the cards, their memory and their driver: the rows of `nvidia-smi`, and on
+Linux the AMD and Intel cards of `sysfs` behind them) and of what the
+libraries of the PC offer (`recipes::gpu_stack`):
+
+| The PC (Linux) | Build | Reason code |
+| --- | --- | --- |
+| no graphics card | CPU | `no_card` |
+| NVIDIA card (Turing, compute capability 7.5, or newer), driver 580 or newer, CUDA 13 libraries installed in version 13.4 or newer (the version the build links against) | CUDA 13.4 | `nvidia_cuda` |
+| NVIDIA card, driver 525 or newer, CUDA 12 libraries installed in version 12.8 or newer (the version the build links against; CUDA 13 not usable) | CUDA 12.8 | `nvidia_cuda` |
+| NVIDIA card, no CUDA libraries; Vulkan loader and an NVIDIA driver for it | Vulkan | `nvidia_no_cuda` |
+| NVIDIA card, the CUDA runtimes installed but older than 12.8 (CUDA 12) or 13.4 (CUDA 13), or stating no version; Vulkan there | Vulkan | `nvidia_old_cuda` |
+| NVIDIA card, a CUDA runtime installed but the driver is older than its build needs; Vulkan there | Vulkan | `nvidia_old_driver` |
+| NVIDIA card before Turing and only the CUDA 13 libraries; Vulkan there | Vulkan | `nvidia_old_card` |
+| NVIDIA card with a CUDA runtime installed whose driver version `nvidia-smi` does not state | Vulkan | `nvidia_driver_unknown` |
+| AMD or Intel card of the Linux inventory; Vulkan loader and a driver for the maker | Vulkan | `card_vulkan` |
+| a card, no Vulkan loader | CPU | `no_vulkan_library` |
+| a card, the loader but no Vulkan driver for the card's maker | CPU | `no_vulkan_driver` |
+
+On Windows every card is driven through Vulkan (`card_vulkan`) and a PC without a card gets the CPU
+build: the Vulkan loader ships with the graphics driver, and the CUDA runtime would be a second
+archive there. The NVIDIA card decides when a PC has cards of several makers, and with several NVIDIA
+cards the oldest driver counts.
+
+How the facts are found, on Linux and without starting a program:
+
+- **A library is there** when the lookup of the exact name the build asks the dynamic linker for
+  ends at a file, **a 64-bit ELF file** (a `lib32` directory is on the linker's list on many
+  systems, and a 32-bit library of the same name is none this build can load), the way the linker
+  looks it up: a file of `LD_LIBRARY_PATH`, then the file the linker's binary cache
+  (`/etc/ld.so.cache`) resolves the name to, then a system library directory: `libvulkan.so.1` for
+  Vulkan; `libcudart.so.<N>` together with `libcublas.so.<N>` for CUDA `<N>` (12 or 13), and for a
+  CUDA runtime the versions the libraries state (the names their links end at) are at least the
+  ones the build links against. `/etc/ld.so.conf` is read by `ldconfig`, which builds the cache,
+  not by the linker: a directory the conf lists that has not yet reached the cache is not
+  searched, and the conf's directories stand in for the cache only when the cache is not there to
+  read. The cache is read in place and only in the format glibc 2.32 and later write (`glibc-ld.so.cache1.1`);
+  the "compat" file `ldconfig` wrote before that (Debian 11, Ubuntu 20.04, RHEL 8) is refused, and the PC
+  is then judged by the conf's directories. An entry counts only when its flags are those of a library
+  of this target's ABI, as the linker takes it (a `libx32` or 32-bit entry of the same name does not).
+  The CUDA builds link these two libraries from the system
+  (`readelf -d libggml-cuda.so`) and the archive does not carry them. A CUDA build on a PC
+  without them still **starts** and passes `--version`: `llama-server` loads its backend library
+  (`libggml-cuda.so`) when it starts, and a library that does not load is skipped without a word in
+  a release build, so the build **runs on the processor only**. That is why the libraries are
+  checked before the build is chosen, and why the install asks the build afterwards (see
+  [After the install](#after-the-install)).
+- **Vulkan has a driver for a maker** when a driver manifest in a place the Vulkan loader reads —
+  the files `VK_ADD_DRIVER_FILES` names, the `vulkan/icd.d` of the person's config directory
+  (`XDG_CONFIG_HOME`) and of the directories `XDG_CONFIG_DIRS` names, `/etc/vulkan/icd.d`,
+  `/usr/local/etc/vulkan/icd.d`, the `vulkan/icd.d` of the person's data directory and of the
+  directories `XDG_DATA_DIRS` names (`VK_DRIVER_FILES` or `VK_ICD_FILENAMES` replace those places,
+  as they do for the loader) — parses, names a library and is named for the maker:
+  `nvidia_icd.json`, `radeon_icd.json` or `amd_*`, `intel_icd.json`.
+- **The driver version and the card** are the ones `nvidia-smi` reports (the driver version and the
+  compute capability). The driver floors are those of the toolkits' minor-version compatibility:
+  525 for CUDA 12, 580 for CUDA 13. The CUDA 13.4 archive carries machine code for compute
+  capability 7.5 (Turing) and newer and no PTX, so a card before Turing gets CUDA 12.8 where its
+  libraries are there, else Vulkan (`nvidia_old_card`). A card that states no capability is not
+  judged by one.
+
+A PC with a graphics card but without what its build needs is **not refused**: the plan is the CPU
+build, and the card says why ("CPU for now. The graphics card needs the Vulkan library, which is not
+installed. ...") and what to install. A setup that stopped there would leave a person with no engine
+at all, and the CPU build is a working engine; what the CPU build is not is silent about the card,
+which is what the earlier fixed default of the CPU build was. Once the library is installed, the
+Engines screen and the wizard offer the build that uses the card
+([Switching builds](#switching-builds)).
+
+Known limits of the choice: on Linux the hardware inventory lists the AMD and Intel cards of
+`sysfs` behind `nvidia-smi`'s rows, so such a PC is read as the card it has; on Windows the
+inventory lists only the cards `nvidia-smi` reports, so an AMD or Intel card is not seen there and
+such a PC is read as having no card. A graphics unit built into the processor is left out of the
+inventory on both (the AMD driver's `gpu_metrics` header says it, and Intel's integrated graphics
+sits at one fixed PCI address), because no model runs on it. A system that keeps its libraries
+outside the places listed (NixOS, a container with its own prefix) is read as not having them.
+
+ROCm is never chosen. Its build needs the ROCm 7 runtime (`libamdhip64.so.7`, `libhipblas.so.3`,
+`librocblas.so.5`) and an AMD card ROCm supports, which no inventory of this product states: the
+files of a Linux host name a card, its memory and its driver, never what ROCm supports, while
+Vulkan runs on the AMD cards Mesa or AMD's driver support. It is pinned so that it can be named.
+
+## After the install
+
+A GPU build of llama.cpp that cannot load its backend runs on the processor and says nothing, so the
+install asks the build once, right after it is staged and before it is published: `llama-server
+--list-devices`, through the builds' probe host (an owned child started without a shell, a 15 second
+deadline, its output capped, killed with its group at the deadline; `product::device_check`). The
+devices it lists (`CUDA0`, `Vulkan0`) are kept in the build's folder as `.device-check.json`
+(written atomically, readable by this user only). It is never run while a model serves, because it
+makes a CUDA context and takes video memory for a moment: the desktop core answers the question
+from its newest dashboard, and a service nobody told assumes a model serves. A program that does not
+know the option, fails, does not finish or prints no listing leaves no file, and the build reads as
+unchecked. **The install succeeds whatever the check found**; the finding is for the person:
+
+- the engine's facts (`compute` of the Engines facts, `engine_facts::compute`) say where a llama.cpp
+  build the product installed runs: `gpu`, or `processor` with the reason (`cpu_build`,
+  `missing_cuda_libraries` for CUDA libraries that are not on the PC, `old_cuda_libraries` for ones
+  that are there but do not reach the version the build links against, `missing_vulkan_loader`,
+  `missing_vulkan_driver`, `backend_not_loaded`) and, when this PC can run a build that uses the card now, the build to switch to;
+- a folder with no GPU backend library in it (`libggml-cuda.so`, `libggml-vulkan.so`,
+  `libggml-hip.so`, the `ggml-*.dll` of Windows) is the processor build, which needs no check to say
+  so; a GPU build nobody asked says nothing;
+- the Engines row says "Runs on the processor here" with the reason, and the wizard's card of the
+  installed engine says the same. An adopted build is the owner's: it is not asked.
+
+The check is a hint about this PC at the time of the install. It is not repeated: a library installed
+later does not change what it says, but the switch below is offered from what the PC offers **now**.
+
+## Switching builds
+
+The folder of an install carries the build: `runtimes/llama-cpp/b11960` for the processor build (the
+folder every install had before builds had folders, so an installed one keeps working) and
+`b11960-vulkan`, `b11960-cuda-12.8`, `b11960-cuda-13.4` for the others (`InstallPlan::folder`, from
+the plan's `variant`). Two builds of one release therefore sit beside each other, and installing the
+build the PC offers over one that runs on the processor is an ordinary install of the same engine:
+the registration moves to the new folder and the old one stays as the revision a roll back returns
+to, until the person removes the engine. The version stays the one that was tried (`b11960`), so the
+build is still "tested".
+
+When the installed build runs on the processor and the PC could use its card, the Engines row and
+the wizard offer "Switch to the CUDA build" (or Vulkan); the plan dialog names exactly that build
+and its size, and says that the current build is kept. Installing the same build of the same
+version again is still refused while it is registered, in the registration's kept revisions
+included. So after a roll back from the CUDA build the offer is not an install: when the build the
+PC offers is the newest revision the registration kept, the offer reads "Roll back to the CUDA
+build" and is the ordinary roll back (`compute.switch.kept`); a kept revision a roll back does not
+reach (an older one) is no offer at all, because both ways would fail.
+
+## Downloads
+
+A package is fetched by the downloader that the Hugging Face client shares (`product::fetch`), so a
+runtime of several hundred megabytes does not depend on one unbroken connection:
+
+- **Resume.** A connection that drops, or that stays silent, ends one round of the transfer; the
+  next round asks for the rest with `Range: bytes=N-`. A server that answers a `Range` with the
+  whole file, or with a `416`, starts the file over. A round that moved the file forward past the
+  furthest byte it had reached does not count against the transfer; four rounds in a row that moved
+  nothing end it with an error, and a job takes at most 256 rounds. Between two rounds the transfer
+  waits 2 seconds after a round that moved and doubles the wait after every round that moved
+  nothing; a cancel ends the wait.
+- **One version.** The resume asks for the rest of the version the part holds: `If-Range` carries
+  the strong `ETag` (else the `Last-Modified`) that the first answer named. A server whose file
+  changed answers with the whole new file and the download starts over; a `206` that names another
+  version is dropped the same way. A server that names no version cannot be resumed safely, so its
+  file is fetched again from its first byte. The version and the size are kept in `<file>.meta`
+  beside the part, so a part a call left behind is continued only when the server still has that
+  version; a part without such a record starts over. Two versions of a file are never spliced.
+- **Idle timeout, no total one.** The longest a server may stay silent is 60 seconds (20 seconds to
+  connect). There is no limit on how long the whole download takes: a slow line that keeps
+  delivering bytes finishes, and one that stops delivering them is given up on.
+- **One writer.** The part is held under an exclusive lock for as long as the transfer runs, so a
+  second download of the same file — in the same job, or in another install of the same file that
+  starts while one runs — is refused instead of interleaving its bytes with the first. The lock is
+  released when the transfer ends, before the checksum is taken, and two jobs never write one part.
+- **Bounded size.** A package larger than 2 GiB is refused, whether the server announces its size
+  or only streams it.
+- **Cancel.** A cancel is looked for before every chunk (128 KiB), before every round and during the
+  pause between two rounds. While the server is silent it takes effect when the idle timeout runs
+  out. The lock goes with the transfer.
+- **Why it gave up.** A download that cannot be made says why, in the words of the install error
+  (`read runtime download: cannot reach the server: ...`): the host name could not be resolved, the
+  connection was refused, the connection timed out, or the TLS handshake failed. A failed handshake
+  is not tried again (the same certificate fails the same way); the other causes are tried for four
+  rounds first. A transfer that began and stopped says that the server stopped sending data or that
+  the connection ended early. None of these words says what became of the bytes.
+- **Checked as a whole, and kept between jobs.** Resumed bytes are never trusted: the SHA-256 of the
+  whole file is compared with the pin before a single byte is extracted, and the comparison happens
+  in the **download cache**. An archive is downloaded to `downloads/<pinned SHA-256>.download` under
+  the product's data root, with the version record of it beside it as above, and only the file whose
+  digest matched moves into the job's staging folder for extraction. The cache outlives the job, so a
+  cancel at 50 % and a line that drops cost the missing half and not the whole download: a cancelled
+  install, and a transfer that stopped, keep their bytes, and the next install of the same file asks
+  for the rest of them. What is deleted, and when: a verified file is moved out of the cache by the
+  install that uses it, so a completed install leaves no entry; the complete file of a digest that
+  did not match is deleted, because nothing continues from bytes that are wrong; and entries no
+  install has touched for 7 days are removed when the next install starts. The name of an entry is
+  the digest the plan pins, so two plans of one file share one entry, a plan of a different file
+  never continues from it, and the cache never holds more than one partial of a file.
+  The window says so: the plan dialog of a download that takes half a minute or more at the
+  reference line (100 Mbit/s, the one the recommended pairs use) states that a cancelled or
+  interrupted download continues where it stopped on the next try, and so does the toast of a
+  cancelled install.
+
+## Several archives in one runtime
+
+A plan can name several release archives that end in one tree (`InstallSource::Archives`; the
+single-archive plan, `kind: "archive"`, reads and installs as it always did). The first user is
+Strata, whose release is a Control bundle with its own Python and a per-GPU engine package that
+unpacks into the bundle's `engine/` folder. Each part has its own `url`, `sha256`, `format`,
+`strip_components` (default 0), `dest` (the folder of the runtime it is unpacked into, default the
+runtime root), `include` (when not empty, only entries at or below one of these paths, as named
+after the strip, are unpacked) and optionally `bytes` (the size the release states: a download
+that goes past it is refused). A plan holds at most eight parts, none of them a raw executable.
+
+- **In turn, under one payload.** The parts are staged below one `payload` folder of the job's
+  staging directory, strictly one after the other: download into the part's entry of the
+  [download cache](#downloads) (resumable, and the entry outlives the job), SHA-256 of the whole
+  file against the part's own pin there, the verified file moved into the staging directory, unpack,
+  delete that copy, next part. A part is unpacked only after its own digest matched; a part that was
+  cancelled keeps its bytes in the cache, and the next install of the plan continues them. The transfer's
+  progress (bytes and fraction) restarts at 0 for each archive, and the messages of the other steps
+  ("Checking release checksum 1 of 2", "Extracting verified runtime 2 of 2") say which archive it is.
+- **Nothing is published unless everything verified.** The runtime is moved to
+  `runtimes/<id>/<version>` and registered `Managed` (`runtime_dir` = that folder, `source` and
+  `integrity` listing every URL and `sha256:` digest, in order) only after all parts are in, the
+  links of the finished tree are checked, the program and `required_files` exist and every check
+  passed. A bad digest on the second archive, a failed check or a cancel between the archives
+  removes the staging directory and registers nothing (the entry of the archive a cancel stopped
+  keeps its bytes in the download cache, for the next install); a runtime installed before stays as it was
+  and a [rollback](#update-rollback-and-removal) still restores the previous revision. An error of
+  one archive names it ("archive 2 of 2 (name.tar.gz): SHA-256 mismatch ...").
+- **One set of hostile-archive rules.** Every part is held to the rules of a single archive: a
+  name that is absolute, climbs out (`..`) or has a Windows drive is refused, members are private
+  to their owner (an owner-execute bit is kept, group and other bits, setuid and setgid are not),
+  entries and unpacked bytes are limited (the unpacked bytes of all parts count against one 12 GiB
+  limit) and a member never replaces a file or link that is already there, so a later part cannot
+  overwrite an earlier part's file.
+- **Checks.** The plan lists the checks to run against the staged tree, in order, at least one,
+  each one program of the tree (a path relative to the runtime root) with its arguments and a
+  label for the error ("check \"the engine\" failed: ..."). A check is a version or help check or
+  an import line, never inference and never a model; each may run for 60 seconds. For Strata the
+  checks are the import line with the bundled interpreter, `python/bin/python3 -I -c "import
+  numpy, jinja2, regex, yaml, psutil, requests, PIL"`, and the engine's `engine/strata
+  --version`. Two traps of the real release layout (v0.2.9, unchanged in v0.2.11) shaped that
+  choice: `python/bin/python3` is a small `sh` stub that `exec`s `python3.12` beside it (so it is run as the program, and the
+  registration keeps its path), and `import strata_cli` fails under `-I` because that package sits
+  beside `strata.py`, not in `site-packages`, so the Strata layer is proved by running
+  `bin/strata --version` instead of by an import.
+
+### Symbolic links in an archive
+
+A tar archive's symbolic link is kept on Unix **exactly when its target, followed from the link's
+own place, stays inside the runtime**. The Control bundle holds about a thousand relative links,
+three hundred of them `../x/name` terminfo entries, and all of them are fine. Refused, with the
+install: an absolute target, a target that climbs out of the runtime (`..` at the root), a link
+that gets out through another link, a loop, a hard link (always refused, whatever it names), and
+any other special file.
+
+"Followed" is what the system does when it opens a path, not a text fold of `..`: after `a/b -> ..`
+the target `a/b/../..` looks like the root as text and leaves the runtime in fact. So the walk
+replaces every link it meets by its target before it goes on, and three checks use it. Before an
+entry is written, the folder it goes into must resolve inside the runtime, so a link an earlier
+entry (or part) made can never redirect a later file or folder out of it. Before a link is made,
+its target must resolve inside. After the last part (after the archive, for a plan of one) the links of the whole tree are checked again,
+because a later entry can change where an earlier link leads. A file or link whose name is taken
+(by a link included) is never written over: the symbolic link `lib/alias` made first and a file
+`lib/alias` later is refused and the link's target keeps its bytes.
+
+The walk **fails closed**. Only "there is nothing at this name" (or a file in the way of the
+folders below it) means no link; any other answer of the file system (permission denied, an
+input/output error, a name too long, a link that cannot be read) refuses the entry, with the
+entry and the path it could not examine named ("runtime archive entry d/e/f could not be checked
+against symbolic links (...)"). The path being followed is also bounded, at 3072 bytes including
+the staging path, far below the system's 4096-byte limit and far above the Strata bundles (a few
+hundred bytes below a payload path of about a hundred): an entry or a link that would reach
+further, written or followed, is refused ("a path too long to be checked"), so a hostile archive
+cannot reach a place the check is unable to look at.
+
+**Windows** keeps refusing every symbolic link of a tar archive ("symbolic links in runtime TAR
+archives are not supported on Windows"), and a ZIP archive's links are refused everywhere.
+
+### What the host must provide
+
+A plan can state what the host has to have, judged before a single byte is downloaded.
+`glibcxx` is the only kind so far: the engine of a prebuilt Linux release is linked against the
+C++ runtime of the compiler that built it and fails to start when the system's `libstdc++.so.6`
+is older. Strata's engine needs symbol version `GLIBCXX_3.4.30` (GCC 12 or newer). The install
+reads the versions the library defines from its ELF file (`.gnu.version_d`), **without running
+anything**, in `LD_LIBRARY_PATH` (a Linux variable, always split at `:`) and then the usual folders of the distributions (`/usr/lib64`,
+`/lib64`, the multiarch folder, `/usr/lib`, `/lib`, `/usr/local/lib64`, `/usr/local/lib`); the
+install goes on when any library found is new enough. Otherwise it stops with plain words ("This
+system's libstdc++ is too old for the engine: ... defines GLIBCXX_3.4.29 at most and the engine
+needs GLIBCXX_3.4.30. Update the system's C++ runtime library ..."), and likewise when none is
+found. The check is made on Linux only and skipped on any other host; the reader itself is portable code, tested on every target. The engine's own `--version` check after
+unpacking is the backstop for a library the search did not find or the loader would not choose.
+
+## Pinned Python recipes
+
+On Linux x86-64 the setup app creates an isolated Python environment for FreeToken (`freetoken==0.1.3`,
+with its `[accel]` extra) and for vLLM (`vllm==0.29.0`). An environment is installed from a **hash
+lock**, not from the name of the package: every package of the closure (113 for FreeToken, 224 for
+vLLM) at one version, with the SHA-256 of its files. Nothing the package index might offer instead is
+taken, and a package that is not in the lock is not installed.
+
+### Where the pins and the locks come from
+
+| File | What it is |
+| --- | --- |
+| `python-locks/spec.toml` | The one place a version is chosen: engine, package, version, extras, the CPython range and the platforms. |
+| `python-locks/<engine>/<platform>/pyproject.toml` | The requirement as a uv project locked for that platform only. Generated. |
+| `python-locks/<engine>/<platform>/uv.lock` | uv's lockfile: the closure with the hashes of the files of each package (its wheels and its source release). Generated. |
+| `python-locks/<engine>/<platform>/requirements.txt` | The same closure as `name==version ; marker` lines with `--hash=sha256:` lines (`uv export`). The installer feeds this to pip. Generated. |
+| `src/product/recipes/python_lock_data.rs` | The requirements embedded in the binary, with the pin and the CPython range. Generated. |
+
+`scripts/generate-python-locks.py` writes the generated files (it needs `uv` and the network), and
+`scripts/generate-python-locks.py --check`, a step of the gate, reads them without the network and fails
+when a file differs from the spec, a requirement has no hash or is not pinned with `==`, the engine is
+not at the spec's version, `uv.lock` and `requirements.txt` hold different packages, the hashes of a
+package in `requirements.txt` are not exactly the hashes of its files in `uv.lock` (so an edited digest
+in the file the binary embeds fails), or a locked package has no wheel (the installer never builds from
+source). With `uv` installed it also compares every requirement, marker and hashes, with `uv export
+--frozen --offline` of the `uv.lock` beside it (a marker decides which of two pins of a package a
+Python takes); without `uv` it says so in a note and compares the rest. `--check --online` also asks
+uv whether `uv.lock` still holds. The hashes of a package are those of every file `uv.lock` has for it
+(its wheels and its source release), which for a few packages includes wheels for musl systems that
+no Linux x86-64 PC with glibc takes: harmless, since pip takes the file that fits and checks it. To move an engine: edit its version in `spec.toml`, run the script, read the
+diff of `requirements.txt`, and run the install once (`product::service::python_live_tests`, see
+[Ignored tests](development.md#ignored-tests)). `--upgrade` moves every transitive pin to its newest
+release without touching the engine's own version. The recipe reads the pin back from the generated
+module (`recipes::python_lock`), so the version in the plan, the label, the lock reference and the
+"tested version" shown in the window cannot differ.
+
+A plan carries the id and the SHA-256 of its lock (`source.lock`); the installer refuses a plan whose
+lock this release does not have, so a plan made by an older build is never run against newer pins.
+The registration keeps the digest (`integrity: lock:sha256:...`) and the environment keeps the text it
+was installed from (`ib-requirements.lock` in its folder).
+
+### Why these versions
+
+- **FreeToken 0.1.3** is the release the adapter's option table was written against
+  (`ft serve --model --served-model-name --host --port --max-seq-len-override --num-tokens --gpu`; the
+  `freetoken` package's `freetoken.cli.main` is the entry point the adapter calls). 0.2.1 is the
+  newest and has the same options plus more; it has not been tried with the adapter's knobs, so it
+  is offered as a newer version that was not tried, not pinned. Its wheels exist for CPython 3.10 to
+  3.13 on manylinux x86-64 only. The install failure of 2026-11-01 ("FreeToken 0.1.3 does not
+  exist") was this: on CPython 3.14, which the PC's default `python3` was, pip sees no wheel for
+  0.1.3 and lists only the source release 0.1.1, so it cannot resolve the pin. The version exists;
+  the interpreter was the wrong one. The recipe now picks a Python the wheels exist for and refuses
+  one they do not before anything is downloaded.
+- **vLLM 0.29.0** is the version of the previous recipe and it exists (wheels `cp38-abi3`
+  manylinux x86-64, 301.3 MB in the same units; 0.32.0 is the newest). Its wheels are built for **CUDA 13** (it pins
+  torch 2.13.0, whose Linux wheel needs the CUDA 13.0 toolkit packages), the CUDA generation the product
+  already supports (the CUDA 13 build of llama.cpp wants driver 580 or newer): the plan says "NVIDIA
+  graphics card with driver 580 or newer". FreeToken's `[accel]` extra is CUDA 13 as well
+  (`flashinfer-python[cu13]`).
+
+### Which Python
+
+Both engines are locked for CPython 3.10 to 3.13: the lock fixes every package, the range fixes the
+interpreter's minor version, and the patch version is whatever the PC has. The product does not
+download, install or manage a Python and does not run `uv`. Without a named interpreter the recipe
+tries `python3.13`, `python3.12`, `python3.11`, `python3.10`, then `python3` and `python` on `PATH`; the
+version is read from the file name (`python3.14`, which a `python3` link resolves to), because making a
+plan runs nothing. A named interpreter (the `variant` of `find_install_plan`; the window names none)
+is taken as it is. A name that states no version is accepted at that point and asked at install time:
+the installer runs it once (`python -I -c "import sys; ..."`) and refuses a version outside the range
+before it makes anything.
+
+- **A PC with Python 3.10 to 3.13 on `PATH`** (a distribution's `python3.12`, or a uv-managed one that
+  uv linked into `~/.local/bin`, as `uv python install 3.13` does): the newest of them is used. On the
+  PC of the measurements the search finds `~/.local/bin/python3.13`, which is uv's managed CPython
+  3.13.14, and both engines were installed and launched on it.
+- **A PC with only Python 3.14 and no uv**, like a current Arch or Fedora with nothing else: the plan
+  dialog says "Python 3.14 cannot run this engine. It needs Python 3.10 to 3.13. Install one and try
+  again." (`python_unsupported`), nothing is downloaded, and nothing is installed. The person installs a
+  `python3.12` or `python3.13` from the distribution (or `uv python install 3.13`) and presses Install
+  again. With no Python at all: "No Python 3.10 to 3.13 was found on this PC" (`python_not_found`).
+- The environment records the interpreter it was made with (`home` in its `pyvenv.cfg`) and keeps
+  using it. A system Python keeps its path across updates. A uv-managed one lives in a folder named
+  after its patch version (`cpython-3.13.14-...`), which `uv python upgrade` may replace; the engine
+  then fails to start, and installing it again repairs it.
+
+### What the install runs
+
+1. `python -I -c ...` to ask the version (above).
+2. `python -I -m venv <staging>`. Every tool of the install runs with `TMPDIR` (and `TEMP`, `TMP`) set
+   to `.tmp` inside the staging folder, on the data disk: pip unpacks each wheel into a temporary
+   folder, a wheel of the CUDA libraries is several hundred megabytes, and a small or full system
+   `/tmp` (a tmpfs, or one that a cleaner empties) must not break an engine install. A failed install
+   removes the folder with the staging folder; a finished one removes it before the environment is
+   moved into place.
+3. The lock is written into the environment (`ib-requirements.lock`).
+4. `python -I -m pip install --disable-pip-version-check --no-input --no-cache-dir --progress-bar off
+   --require-hashes --no-deps --only-binary=:all: -r ib-requirements.lock`, with a limit of one hour.
+   pip refuses a file whose hash is not in the lock, a package the lock does not list, and any build
+   from source. pip's cache is off on purpose: the person cannot see or clean it, and the packages
+   are several gigabytes.
+5. The scripts of `bin/` are made relocatable (below), then the plan's check:
+   `python -I -c "import <engine>; ..."` (up to five minutes; the first import compiles thousands of
+   files). No model is loaded and no GPU is used.
+
+The environment is built where it is staged and moved into place afterwards. `venv` does not mind the
+move (the interpreter finds `pyvenv.cfg` from the path it is started by), but pip writes every console
+script with the staged interpreter's path in its first line, which is a folder that is gone after the
+move ("bad interpreter"). So between the install and the check the installer rewrites each script of
+`bin/` that names the staged interpreter into the form `uv venv --relocatable` writes: a `/bin/sh`
+header that starts the `python` beside the script, from wherever the environment is
+(`archive::relocate`; the file mode is kept, 40 scripts for FreeToken and 52 for vLLM). pip writes the
+interpreter's path three ways and all are rewritten: `#!<path>`, and for a path of more than 127 bytes
+(a staging folder under a long data root, such as a models drive under `/run/media/<user>/...`) or
+with a space the `/bin/sh` form, with the path bare when it has no space and in double quotes when it
+has. The scripts of pip itself (`bin/pip`, `pip3`) name `python3` and are included. A script for another
+interpreter, a binary and a link are left alone.
+
+The registration runs the program the engine's adapter launches, which the plan names from the
+adapter's own declaration (`ProgramSpec::names`): **`bin/vllm`** for vLLM (the adapter runs
+`vllm serve ...`) and **`bin/python`** for FreeToken (the adapter runs `python -c <entry point> serve
+...`). Both were started from their registered path after the move, in the sandbox, with no model and no
+card visible (`CUDA_VISIBLE_DEVICES` empty): `vllm --help` and `vllm --version` (0.29.0), and FreeToken's
+`python -c <entry point> --help`, `serve --help` and `--version` (0.1.3) all exit 0. The ignored live
+test does this after each install (`launch_registered`). An environment installed by an earlier build
+registered `bin/python` for vLLM and cannot be launched: install it again.
+
+### The job log and the error words
+
+Every install job keeps what its tools wrote, with a line of the installer's own for each step
+(`== installing 113 packages from the lock`), in the job's log file: `jobs/<job name>.log` below the
+product's log folder (the `log_path` of the job in the product snapshot). In the desktop app the
+product's log folder is the app's own, the folder "Open logs" shows, so the install's log sits beside
+the daemon's and the shell's. The file is private to its owner and starts afresh for each run of the
+same job name.
+
+When a step fails, the installer reads the end of that log once (`archive::install_fault`) and names the
+cause. The error reads "Installing the packages failed: this version was not found in the package
+index"; no path and no "exit status" are in it. The failed job carries a stable `error_code` in its
+`result`, and the window words it in English and German (`engines.fault.*`):
+
+| `error_code` | Meaning (English words of the window) |
+| --- | --- |
+| `package_not_found` | This version was not found in the package index. |
+| `download_interrupted` | The download was interrupted. |
+| `disk_full` | Not enough disk space. |
+| `checksum_mismatch` | A downloaded file did not match its checksum and was not used. |
+| `permission_denied` | Inference Brain may not write to its install folder. |
+| `python_venv_missing` | This Python cannot make an environment (Debian and Ubuntu: `python3-venv`). |
+| `python_unsupported` | Python `found` cannot run the engine; it needs Python `wanted` (the result also carries `found` and `wanted`). |
+| `python_not_found` | No Python `wanted` was found on this PC; install one and try again. |
+| `python_missing` | The Python chosen for this install is not there any more. |
+| `install_timeout` | The installation took too long and was stopped. |
+| `check_failed` | The engine was installed but did not pass its start-up check. |
+| `installer_failed` | The installer stopped with an error (anything else; the log has it). |
+
+A failed install shows a toast with the cause and an "Open logs" button.
+
+### Measured
+
+Installed through the product's install action on one PC (Linux x86-64, a fast connection, `/tmp` on
+tmpfs), 2026-11-01: on CPython 3.12.16, FreeToken 0.1.3 in 65 s and 7,082 MiB, vLLM 0.29.0 in 79 s and
+8,006 MiB; on the interpreter the recipe picks by itself (uv-managed CPython 3.13.14), FreeToken in 74 s
+and 7,081 MiB, vLLM in 76 s and 8,004 MiB. The download is several gigabytes (torch and the CUDA 13 libraries); on a slow line
+the hour limit is the bound. Both ended with a successful import check; no model was loaded.
+
+## Strata on Linux with an NVIDIA card
+
+Strata installs by itself on Linux x86-64 when the PC has an NVIDIA card (recipe
+`src/product/recipes/strata.rs`). Upstream's own installer (`setup`, `strata launch`, `strata install`)
+also downloads and starts a model, so it is never run; the release ships the runtime as two separate,
+signed archives, and the recipe installs exactly those, through the
+[several-archives machinery](#several-archives-in-one-runtime). Nothing is a model, a compiler or a
+CUDA toolkit; the runtime brings its own Python 3.12 with the hash-locked packages, so no system
+Python, `pip` or package index is involved.
+
+The pins are release `v0.2.11` (a tag folder, never `latest`) of `Niko1221/Strata`, Control and engine
+version **0.1.57**; the digests are the ones the downloaded files hash to and the release's
+`SHA256SUMS.txt` and its signed feed (sequence 121) list, and the unpacked sizes are the feed's:
+
+| Part | Archive | SHA-256 | Download | Unpacked |
+| --- | --- | --- | ---: | ---: |
+| Control bundle, at the runtime root | `strata-control-0.1.57-linux-x86_64.tar.gz` | `2ac78cffee4a638b4f32d3020d5a85da8bd1d32a2b12705d8c4fb706b6094d08` | 99,944,994 B | 335,557,257 B |
+| engine `cuda13`, into `engine/` | `strata-engine-0.1.57-linux-x86_64-cuda-cuda13.tar.gz` | `cc58226bffc12216a5a2e6019dfdbf4896042500df132cc3fa3c72a2388a228b` | 720,473,300 B | 1,183,061,759 B |
+| engine `cuda12`, into `engine/` | `strata-engine-0.1.57-linux-x86_64-cuda-cuda12.tar.gz` | `4c8877c5dd49f75758f667eee64160d186b55fc6eafd4db4e1f6de0836a35b49` | 946,360,848 B | 1,581,632,104 B |
+
+Neither archive has a top folder (`strip_components` 0), no directory entries, and both hold only
+files and relative links; the Control bundle has 7,536 entries, 1,047 of them links, 300 of them the
+`../x/name` terminfo links that the extractor accepts because they stay inside the runtime. The
+digests and the layout were read from the real v0.2.11 archives (the v0.2.9 ones also by the real
+install, see below); `BUNDLE.json` inside the Control bundle describes another archive and is not a pin.
+
+- **Which engine.** `recipes::strata_variant` chooses it from the driver and the compute capability
+  of the NVIDIA cards in the hardware inventory, with no network round trip: `cuda13` for a driver of
+  580.65 or newer and a card it holds code for (7.5, 8.6 and newer, 12.0 and newer), else `cuda12` for
+  575.51 or newer and any card of 6.0 or newer. With several cards the build is one that runs on all:
+  `cuda12` as soon as one card needs it (it holds code for every card of 6.0 and newer). A caller's
+  `variant` is ignored for Strata; the build follows the PC. Upstream's own `strata update` is the way
+  for a card this refuses.
+- **Refusals.** A PC with no NVIDIA card, a driver below 575.51, a card below compute capability 6.0,
+  and a driver or card that did not state its figure are refused before anything is downloaded, each
+  in its own words ("the NVIDIA driver 570.86 is older than 575.51 ...; existing installations can
+  still be adopted") and with a code the window words in English and German
+  (`strata_no_card`, `strata_driver_old`, `strata_card_old`, `strata_figures_unknown`). A system
+  whose C++ library is older than GCC 12 (`GLIBCXX_3.4.30`) is refused by
+  [the host check](#what-the-host-must-provide) with the plan's other requirements, before the first
+  byte.
+- **The checks.** After both archives are in, and before anything is published, three programs of
+  the staged tree are run, none of which loads a model: the bundled interpreter with `-I -c "import
+  numpy, jinja2, regex, yaml, psutil, requests, PIL"`, `bin/strata --version` (the Strata layer;
+  `import strata_cli` fails under `-I`) and `engine/strata --version`. The files `bin/strata`,
+  `serve/server.py`, `data/expert-profile.bin`, `engine/strata` and `engine/BUILD.json` must exist.
+- **In the window.** The Engines page and the setup's engine step offer "Install" for Strata like for
+  llama.cpp. The plan dialog shows the sum of the two archives (about 712 MB for `cuda13`, 987 MB for
+  `cuda12`) with the time at 100 Mbit/s, the host they come from and the plan's requirement sentences; the install
+  shows one bar over both archives (the daemon reports each download on its own, so the window adds
+  up the sizes the plan states) with Cancel, and a cancel leaves nothing registered. A refusal is worded
+  from its code in both languages: the driver found and the one needed for `strata_driver_old`, the
+  card's capability for `strata_card_old`. A cancelled install starts over from the first byte
+  ([Downloads](#downloads)).
+- **Where it ends up.** `runtimes/strata/0.1.57-cuda13` (or `-cuda12`), registered `Managed` as runtime
+  `strata` with `version` 0.1.57 (the version `engine/BUILD.json` states, which is also what an adopted
+  Strata reports, and the `tested_version` the ranking shows), `program` `python/bin/python3` (a small
+  `sh` stub that `exec`s the interpreter beside it) and `runtime_dir` the folder. The adapter needs no
+  change for this layout: it reads `<runtime_dir>/engine/strata`, `serve/server.py` and
+  `data/expert-profile.bin`, and the Control bundle and the engine package supply exactly those.
+- **What is not installed.** A model. A Strata row still needs the pack (`--pack`) and MTP
+  (`--mtp`) folders that upstream's preparation tools make from a GGUF; the support row says so. The
+  Control bundle carries those tools (`tools/iq_pack.py`, `mtp_fetch.py`, `mtp_pack.py`, `mtp_rt.py`),
+  and running them is a later step of the install route.
+
+Verification is synthetic and says so. The recipe's own plan is run against a synthetic copy of the
+real layout (no top folders, the interpreter stub, the terminfo links, the engine's nine files;
+`product::service::strata_managed_tests`): it installs, registers, passes the adapter's member checks
+(`validate_launch`), is rendered by `ib doctor`, and a launch with `prompt_cache_writeback` keeps the
+synchronous save. The real release was installed once with `product::service::strata_live_tests`
+(ignored, [Ignored tests](development.md#ignored-tests)) into a scratch folder: the gate is only the
+synthetic part. **No model was loaded and no engine served a request**, so nothing here qualifies a
+model, a driver or a speed.
+
+**`prompt_cache_writeback` on a managed Strata falls back, and says why.** The staged capture is
+qualified by the FNV digests of five engine sources (`include/strata/...`, `src/core/...`); a release
+bundle holds none of them. The rule reads "unknown", the launch is not refused, and the stage is not
+made: the event says "unqualified Strata serializer revision; keeping synchronous SAVE". For the same
+reason the build is `unverified`, never `tested`, on the Engines screen until an identity check of the
+engine package (its signed `engine-component.json`) and a lease run exist.
+
+## Adopt-only adapters
+
+All existing adapters remain present: llama.cpp, vLLM, NInfer, FreeToken,
+Strata and PolyStrata. For backends without a managed recipe (Strata off Linux, PolyStrata, NInfer), users can register an existing
+runtime by selecting its folder: the product finds the server program in it (the file names
+each adapter declares, at most three folders deep, never through a link that leaves the folder). The
+program of a Python engine is the interpreter of a Python environment of its own, which the product
+recognises by a `pyvenv.cfg` (venv and uv) or a `conda-meta` folder (conda) beside its `bin` folder; a
+checkout of Strata or PolyStrata is accepted with or without its build record (`engine/BUILD.json`), and a
+picked file is also accepted where the folder three levels above it carries that record (the managed bundle's
+`python/bin/python3`). A Strata or PolyStrata program that no environment and no build record holds, such as a
+system interpreter (`/usr/bin/python3`), is left out of the folder search and, picked as a file, is not offered
+and is named in the window's own words in both languages. The runtime directory it registers is the
+environment itself (vLLM, FreeToken; for a program outside any environment, its own folder) or the folder that
+holds the environment (Strata, PolyStrata), and never `/` or the home folder. It
+reads the version of every engine, files first and a program second (`product::engine_version`):
+Strata and PolyStrata state it in the checkout's build record (`engine/BUILD.json`, `/version`); llama.cpp
+in the `common/build-info.cpp` of its build tree; vLLM, FreeToken and NInfer in the metadata of their package
+in the program's Python environment (`site-packages/<package>-<version>.dist-info/METADATA`); NInfer and other
+source builds in the `project(... VERSION)` of the `CMakeLists.txt` around the program, or, for a git checkout,
+in the commit the files of `.git` name (a tag, else the short hash; `git` is not run). Only when no file states a
+version is a program run, and only two are: llama.cpp's server once with `--version` (`version: 11960 (abc)` reads
+as `b11960`) and the interpreter of FreeToken's environment in isolated mode (`python -I -c "import
+importlib.metadata as m; print(m.version('freetoken'))"`). That run is an owned child without a shell, with a
+deadline of at most five seconds and a cap on its output, never while a model serves, and only for a program under
+the name the adapter declares (an interpreter only in an environment of its own). **NInfer and vLLM are never
+started for a version**: `ninfer-serve` takes any first argument but `--help` for the model to serve and binds its
+port and starts the CUDA runtime for it, and vLLM imports its GPU libraries. A version that is still not found is
+left empty and the engine is adopted with the version unknown; the person may type one.
+Selecting the program file itself stays possible, where it sits in an environment as above. Adoption records the program's path and the
+version label without moving or changing the external installation.
+
+- **NInfer:** its version is read from the `project(... VERSION)` or the git checkout of its source tree, never by
+  starting `ninfer-serve` (see above). The official upstream describes a source build for selected
+  Linux/NVIDIA hardware and does not publish a packaged binary release. The
+  product does not run an unqualified CUDA source build as a generic setup
+  action. See [NInfer upstream](https://github.com/Neroued/ninfer).
+- **Strata:** installs by itself on Linux with an NVIDIA card, see
+  [Strata on Linux](#strata-on-linux-with-an-nvidia-card). On Windows (the Control bundle is a zip
+  there, with other link and path-length rules) and elsewhere an existing installation is adopted;
+  the refusal says so ("strata has no verified automatic installer for Windows yet; existing
+  installations can still be adopted"). Upstream's own setup also fetches and starts a model, so it
+  is never run as a backend-only install.
+- **PolyStrata:** a Strata derivative whose own `strata-poly` engine runs
+  single-file models behind Strata's HTTP server. Its upstream setup also
+  detects hardware, downloads a model and starts it, so no model-free managed
+  recipe is offered. The adapter targets the Linux engine layout
+  (`engine-poly/strata-poly`); a Windows route is qualified separately. See
+  [PolyStrata upstream](https://github.com/VecSzn/PolyStrata).
+
+## Update, rollback and removal
+
+Each managed install is staged beside the runtime directory, validated, then
+published into a version-specific folder. Existing versions and registrations
+remain available for rollback. The active model is not stopped for an install
+or update. Removing a registration leaves files in place; deleting managed
+runtime files is a separate choice. Adopted runtimes cannot be deleted by
+Inference Brain.

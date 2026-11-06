@@ -1,0 +1,1698 @@
+{
+ "scenario": "borrower",
+ "summary": "The GPU is lent to a coordinator whose children hold the memory; the last model asked for is not loaded.",
+ "connection": "connected",
+ "dashboard": {
+  "status": {
+   "state": "stopped",
+   "model": null,
+   "preset": null,
+   "port": null,
+   "backend_port": null,
+   "hibernation": {
+    "policy": {
+     "enabled": false,
+     "idle_minutes": 10,
+     "max_contexts": 4,
+     "max_cache_bytes": 68719476736,
+     "unsupported_backend": "unload"
+    },
+    "state": "leased",
+    "remembered_model": null,
+    "public_port": null,
+    "restore_mode": "none",
+    "queued_requests": 0,
+    "running_requests": 0,
+    "admitted_requests": 0,
+    "idle_ms": 0,
+    "cache_usage": {
+     "contexts": 0,
+     "bytes": 0
+    },
+    "blocked_reason": null
+   },
+   "backend": null,
+   "pid": null,
+   "pid_start_time": null,
+   "process_generation": null,
+   "approval": {
+    "state": "disabled",
+    "model": null,
+    "port": null,
+    "backend": null,
+    "pid": null,
+    "startup": null
+   },
+   "fallback_model": "gale-code-24b",
+   "recovery": null,
+   "lease": {
+    "holders": [
+     {
+      "id": "l1",
+      "holder": "voice-agent",
+      "pid": 5000,
+      "reason": "synthetic voice session",
+      "since_ms": 1893498600000
+     }
+    ],
+    "resume": null
+   },
+   "last_event": "gpu_lease_acquired",
+   "log_dir": "/var/log/inference-brain/logs",
+   "last_crash_log_dir": null,
+   "startup": null,
+   "request_telemetry": {
+    "model": null,
+    "source": null,
+    "gap": null,
+    "gateway": {
+     "started": 0,
+     "finished": 0,
+     "failed": 0,
+     "in_flight": 0,
+     "usage_answers": 0,
+     "prompt_tokens": 0,
+     "completion_tokens": 0,
+     "started_1m": 0,
+     "started_10m": 0,
+     "started_1h": 0
+    }
+   },
+   "configuration": {
+    "generation": 2,
+    "last_error": null,
+    "pending": false,
+    "catalog_path": "/etc/inference-brain/inference-brain.models.toml",
+    "local_config_path": "/etc/inference-brain/inference-brain.local.toml",
+    "user_catalog_path": "/etc/xdg/inference-brain/catalog.toml"
+   },
+   "transition": {
+    "generation": 3,
+    "phase": "idle",
+    "requested_model": "aster-35b-a3b",
+    "active_model": "aster-35b-a3b",
+    "error": null,
+    "state": "idle",
+    "action": "aster-35b-a3b"
+   },
+   "degraded": null
+  },
+  "models": {
+   "default_model": "aster-35b-a3b",
+   "models": [
+    {
+     "key": "aster-35b-a3b",
+     "display_name": "Aster 35B-A3B",
+     "file": "aster-35b-a3b/aster-35b-a3b.gguf",
+     "model_ref": "acme-labs/Aster-35B-A3B-GGUF",
+     "alias": "aster-35b-a3b",
+     "purpose": "general",
+     "context": 262144,
+     "quant": "Q4_K_XL",
+     "kv": "K=q8_0,V=q8_0",
+     "backend": "llama.cpp",
+     "backend_kind": "llama-cpp",
+     "backend_runtime": "llama-cpp",
+     "backend_program": "~/.local/share/inference-brain/runtimes/llama-cpp/bin/server",
+     "hint": "Synthetic model for the desktop fixtures.",
+     "traits": [
+      "moe"
+     ],
+     "capabilities": [
+      "vision",
+      "reasoning"
+     ],
+     "routing_status": "manual",
+     "preferred_roles": [],
+     "task_horizons": [],
+     "architecture": "moe",
+     "active_parameters_b": 3,
+     "speed_tier": "very-fast",
+     "availability": "available",
+     "available": true,
+     "artifact_available": true,
+     "backend_executable": true,
+     "local_path": "~/models/aster-35b-a3b/aster-35b-a3b.gguf",
+     "engine_family": "llama-cpp",
+     "parallel_slots": null,
+     "slot_context": null,
+     "artifact_bytes": 22978075034,
+     "offloads_weights": false,
+     "vram_estimate_mib": 23552,
+     "effective_slots": 1,
+     "slot_policy": "split_evenly",
+     "prompt_cache_enabled": false,
+     "fit": {
+      "verdict": "does_not_fit",
+      "split": {
+       "weights_gpu_mib": 21913,
+       "weights_ram_mib": 0,
+       "kv_mib": 4096,
+       "projector_mib": 0,
+       "overhead_mib": 2048
+      }
+     },
+     "runtime_mode_profile": "qwen38",
+     "performance_history": {
+      "model": "aster-35b-a3b",
+      "status": "measured",
+      "profile": {
+       "id": "00000000000000000000000000000001",
+       "label": "llama-cpp · ctx 262144 · synthetic profile 1",
+       "source": "active"
+      },
+      "history": {
+       "prompt_tps": 2048,
+       "decode_tps": 128,
+       "prompt_tokens": 204800,
+       "decode_tokens": 12800,
+       "prompt_seconds": 100.0,
+       "decode_seconds": 100.0,
+       "sessions": 1,
+       "last_used_ms": 1893499200000
+      },
+      "peak_vram_mib": 16384,
+      "electricity": null,
+      "other_profiles": 1,
+      "error": null
+     },
+     "total_parameters_b": 35.0
+    },
+    {
+     "key": "borealis-27b",
+     "display_name": "Borealis 27B",
+     "file": "borealis-27b/borealis-27b.gguf",
+     "model_ref": "acme-labs/borealis-27b-it-GGUF",
+     "alias": "borealis-27b",
+     "purpose": "general",
+     "context": 131072,
+     "quant": "Q4_K_M",
+     "kv": "K=q8_0,V=q8_0",
+     "backend": "FreeToken",
+     "backend_kind": "freetoken",
+     "backend_runtime": "freetoken",
+     "backend_program": "~/.local/share/inference-brain/runtimes/freetoken/bin/server",
+     "hint": "Synthetic model for the desktop fixtures.",
+     "traits": [],
+     "capabilities": [
+      "vision"
+     ],
+     "routing_status": "manual",
+     "preferred_roles": [],
+     "task_horizons": [],
+     "architecture": "dense",
+     "active_parameters_b": null,
+     "speed_tier": "fast",
+     "availability": "available",
+     "available": true,
+     "artifact_available": true,
+     "backend_executable": true,
+     "local_path": "~/models/borealis-27b/borealis-27b.gguf",
+     "engine_family": "freetoken",
+     "parallel_slots": null,
+     "slot_context": null,
+     "artifact_bytes": 17716740096,
+     "offloads_weights": false,
+     "vram_estimate_mib": 18432,
+     "effective_slots": 1,
+     "slot_policy": "split_evenly",
+     "prompt_cache_enabled": false,
+     "fit": {
+      "verdict": "unknown",
+      "split": null
+     },
+     "runtime_mode_profile": null,
+     "performance_history": {
+      "model": "borealis-27b",
+      "status": "unmeasured",
+      "profile": {
+       "id": "00000000000000000000000000000006",
+       "label": "llama-cpp · ctx 262144 · synthetic profile 6",
+       "source": "configured-default"
+      },
+      "history": null,
+      "peak_vram_mib": null,
+      "electricity": null,
+      "other_profiles": 0,
+      "error": null
+     }
+    },
+    {
+     "key": "cinder-27b-awq",
+     "display_name": "Cinder 27B",
+     "file": "cinder-27b/cinder-27b-awq.gguf",
+     "model_ref": "acme-labs/Cinder-27B-AWQ",
+     "alias": "cinder-27b-awq",
+     "purpose": "general",
+     "context": 131072,
+     "quant": "AWQ 4-bit",
+     "kv": "K=q8_0,V=q8_0",
+     "backend": "vLLM",
+     "backend_kind": "vllm",
+     "backend_runtime": "vllm",
+     "backend_program": null,
+     "hint": "Synthetic model for the desktop fixtures.",
+     "traits": [],
+     "capabilities": [],
+     "routing_status": "manual",
+     "preferred_roles": [],
+     "task_horizons": [],
+     "architecture": "dense",
+     "active_parameters_b": null,
+     "speed_tier": "fast",
+     "availability": "backend-missing",
+     "available": false,
+     "artifact_available": true,
+     "backend_executable": false,
+     "local_path": "~/models/cinder-27b/cinder-27b-awq.gguf",
+     "engine_family": "vllm",
+     "parallel_slots": null,
+     "slot_context": null,
+     "artifact_bytes": 18468359373,
+     "offloads_weights": false,
+     "vram_estimate_mib": 19456,
+     "effective_slots": 1,
+     "slot_policy": "split_evenly",
+     "prompt_cache_enabled": false,
+     "fit": {
+      "verdict": "does_not_fit",
+      "split": {
+       "weights_gpu_mib": 17612,
+       "weights_ram_mib": 0,
+       "kv_mib": null,
+       "projector_mib": 0,
+       "overhead_mib": 2048
+      }
+     },
+     "runtime_mode_profile": null,
+     "performance_history": {
+      "model": "cinder-27b-awq",
+      "status": "unmeasured",
+      "profile": {
+       "id": "00000000000000000000000000000006",
+       "label": "llama-cpp · ctx 262144 · synthetic profile 6",
+       "source": "configured-default"
+      },
+      "history": null,
+      "peak_vram_mib": null,
+      "electricity": null,
+      "other_profiles": 0,
+      "error": null
+     }
+    },
+    {
+     "key": "dune-scout-17b",
+     "display_name": "Dune Scout 17B-16E",
+     "file": "dune-scout-17b-16e/dune-scout-17b.gguf",
+     "model_ref": "acme-labs/Dune-Scout-17B-16E-Instruct-GGUF",
+     "alias": "dune-scout-17b",
+     "purpose": "general",
+     "context": 65536,
+     "quant": "Q4_K_M",
+     "kv": "K=q8_0,V=q8_0",
+     "backend": "llama.cpp",
+     "backend_kind": "llama-cpp",
+     "backend_runtime": "llama-cpp",
+     "backend_program": "~/.local/share/inference-brain/runtimes/llama-cpp/bin/server",
+     "hint": "Synthetic model for the desktop fixtures.",
+     "traits": [
+      "moe"
+     ],
+     "capabilities": [],
+     "routing_status": "manual",
+     "preferred_roles": [],
+     "task_horizons": [],
+     "architecture": "moe",
+     "active_parameters_b": 17,
+     "speed_tier": "medium",
+     "availability": "available",
+     "available": true,
+     "artifact_available": true,
+     "backend_executable": true,
+     "local_path": "~/models/dune-scout-17b-16e/dune-scout-17b.gguf",
+     "engine_family": "llama-cpp",
+     "parallel_slots": null,
+     "slot_context": null,
+     "artifact_bytes": 70222715290,
+     "offloads_weights": true,
+     "vram_estimate_mib": null,
+     "effective_slots": 1,
+     "slot_policy": "split_evenly",
+     "prompt_cache_enabled": false,
+     "fit": {
+      "verdict": "system_memory",
+      "split": {
+       "weights_gpu_mib": null,
+       "weights_ram_mib": 66969,
+       "kv_mib": 1024,
+       "projector_mib": 0,
+       "overhead_mib": 2048
+      }
+     },
+     "runtime_mode_profile": null,
+     "performance_history": {
+      "model": "dune-scout-17b",
+      "status": "unmeasured",
+      "profile": {
+       "id": "00000000000000000000000000000006",
+       "label": "llama-cpp · ctx 262144 · synthetic profile 6",
+       "source": "configured-default"
+      },
+      "history": null,
+      "peak_vram_mib": null,
+      "electricity": null,
+      "other_profiles": 0,
+      "error": null
+     },
+     "total_parameters_b": 109.0
+    },
+    {
+     "key": "ember-flash",
+     "display_name": "Ember Flash",
+     "file": "ember-flash/ember-flash.gguf",
+     "model_ref": "acme-labs/Ember-Flash-GGUF",
+     "alias": "ember-flash",
+     "purpose": "general",
+     "context": 65536,
+     "quant": "IQ2_S",
+     "kv": "K=q8_0,V=q8_0",
+     "backend": "PolyStrata",
+     "backend_kind": "polystrata",
+     "backend_runtime": "polystrata",
+     "backend_program": "~/.local/share/inference-brain/runtimes/polystrata/bin/server",
+     "hint": "Synthetic model for the desktop fixtures.",
+     "traits": [
+      "moe"
+     ],
+     "capabilities": [],
+     "routing_status": "manual",
+     "preferred_roles": [],
+     "task_horizons": [],
+     "architecture": "moe",
+     "active_parameters_b": 12,
+     "speed_tier": "medium",
+     "availability": "available",
+     "available": true,
+     "artifact_available": true,
+     "backend_executable": true,
+     "local_path": "~/models/ember-flash/ember-flash.gguf",
+     "engine_family": "strata",
+     "parallel_slots": null,
+     "slot_context": null,
+     "artifact_bytes": 107374182400,
+     "offloads_weights": true,
+     "vram_estimate_mib": null,
+     "effective_slots": 1,
+     "slot_policy": "split_evenly",
+     "prompt_cache_enabled": false,
+     "fit": {
+      "verdict": "system_memory",
+      "split": {
+       "weights_gpu_mib": 16384,
+       "weights_ram_mib": 86016,
+       "kv_mib": 1024,
+       "projector_mib": 0,
+       "overhead_mib": 6144
+      }
+     },
+     "runtime_mode_profile": null,
+     "performance_history": {
+      "model": "ember-flash",
+      "status": "unmeasured",
+      "profile": {
+       "id": "00000000000000000000000000000006",
+       "label": "llama-cpp · ctx 262144 · synthetic profile 6",
+       "source": "configured-default"
+      },
+      "history": null,
+      "peak_vram_mib": null,
+      "electricity": null,
+      "other_profiles": 0,
+      "error": null
+     },
+     "total_parameters_b": 235.0
+    },
+    {
+     "key": "fjord-120b",
+     "display_name": "Fjord 120B",
+     "file": "fjord-120b/fjord-120b.gguf",
+     "model_ref": "acme-labs/fjord-120b",
+     "alias": "fjord-120b",
+     "purpose": "general",
+     "context": 65536,
+     "quant": "MXFP4",
+     "kv": "K=q8_0,V=q8_0",
+     "backend": "vLLM",
+     "backend_kind": "vllm",
+     "backend_runtime": "vllm",
+     "backend_program": null,
+     "hint": "Synthetic model for the desktop fixtures.",
+     "traits": [
+      "moe"
+     ],
+     "capabilities": [],
+     "routing_status": "manual",
+     "preferred_roles": [],
+     "task_horizons": [],
+     "architecture": "moe",
+     "active_parameters_b": 5,
+     "speed_tier": "fast",
+     "availability": "backend-missing",
+     "available": false,
+     "artifact_available": true,
+     "backend_executable": false,
+     "local_path": "~/models/fjord-120b/fjord-120b.gguf",
+     "engine_family": "vllm",
+     "parallel_slots": null,
+     "slot_context": null,
+     "artifact_bytes": 68075231642,
+     "offloads_weights": false,
+     "vram_estimate_mib": 64921,
+     "effective_slots": 1,
+     "slot_policy": "split_evenly",
+     "prompt_cache_enabled": false,
+     "fit": {
+      "verdict": "does_not_fit",
+      "split": {
+       "weights_gpu_mib": 64921,
+       "weights_ram_mib": 0,
+       "kv_mib": null,
+       "projector_mib": 0,
+       "overhead_mib": 2048
+      }
+     },
+     "runtime_mode_profile": null,
+     "performance_history": {
+      "model": "fjord-120b",
+      "status": "unmeasured",
+      "profile": {
+       "id": "00000000000000000000000000000006",
+       "label": "llama-cpp · ctx 262144 · synthetic profile 6",
+       "source": "configured-default"
+      },
+      "history": null,
+      "peak_vram_mib": null,
+      "electricity": null,
+      "other_profiles": 0,
+      "error": null
+     }
+    },
+    {
+     "key": "gale-code-24b",
+     "display_name": "Gale Code 24B",
+     "file": "gale-code-24b/gale-code-24b.gguf",
+     "model_ref": "acme-labs/Gale-Code-24B-GGUF",
+     "alias": "gale-code-24b",
+     "purpose": "general",
+     "context": 131072,
+     "quant": "Q5_K_M",
+     "kv": "K=q8_0,V=q8_0",
+     "backend": "llama.cpp",
+     "backend_kind": "llama-cpp",
+     "backend_runtime": "llama-cpp",
+     "backend_program": "~/.local/share/inference-brain/runtimes/llama-cpp/bin/server",
+     "hint": "Synthetic model for the desktop fixtures.",
+     "traits": [],
+     "capabilities": [],
+     "routing_status": "manual",
+     "preferred_roles": [],
+     "task_horizons": [],
+     "architecture": "dense",
+     "active_parameters_b": null,
+     "speed_tier": "fast",
+     "availability": "missing",
+     "available": false,
+     "artifact_available": false,
+     "backend_executable": true,
+     "local_path": null,
+     "engine_family": "llama-cpp",
+     "parallel_slots": null,
+     "slot_context": null,
+     "artifact_bytes": null,
+     "offloads_weights": false,
+     "vram_estimate_mib": 18944,
+     "effective_slots": 1,
+     "slot_policy": "split_evenly",
+     "prompt_cache_enabled": false,
+     "fit": {
+      "verdict": "unknown",
+      "split": null
+     },
+     "runtime_mode_profile": "qwen38",
+     "performance_history": {
+      "model": "gale-code-24b",
+      "status": "unmeasured",
+      "profile": {
+       "id": "00000000000000000000000000000006",
+       "label": "llama-cpp · ctx 262144 · synthetic profile 6",
+       "source": "configured-default"
+      },
+      "history": null,
+      "peak_vram_mib": null,
+      "electricity": null,
+      "other_profiles": 0,
+      "error": null
+     }
+    },
+    {
+     "key": "halo-e4b",
+     "display_name": "Halo E4B",
+     "file": "halo-e4b/halo-e4b.gguf",
+     "model_ref": "acme-labs/halo-e4b-it-GGUF",
+     "alias": "halo-e4b",
+     "purpose": "general",
+     "context": 32768,
+     "quant": "Q8_0",
+     "kv": "K=q8_0,V=q8_0",
+     "backend": "FreeToken",
+     "backend_kind": "freetoken",
+     "backend_runtime": "freetoken",
+     "backend_program": "~/.local/share/inference-brain/runtimes/freetoken/bin/server",
+     "hint": "Synthetic model for the desktop fixtures.",
+     "traits": [],
+     "capabilities": [],
+     "routing_status": "manual",
+     "preferred_roles": [],
+     "task_horizons": [],
+     "architecture": "dense",
+     "active_parameters_b": null,
+     "speed_tier": "fast",
+     "availability": "available",
+     "available": true,
+     "artifact_available": true,
+     "backend_executable": true,
+     "local_path": "~/models/halo-e4b/halo-e4b.gguf",
+     "engine_family": "freetoken",
+     "parallel_slots": null,
+     "slot_context": null,
+     "artifact_bytes": 4402341478,
+     "offloads_weights": true,
+     "vram_estimate_mib": null,
+     "effective_slots": 1,
+     "slot_policy": "split_evenly",
+     "prompt_cache_enabled": false,
+     "fit": {
+      "verdict": "unknown",
+      "split": null
+     },
+     "runtime_mode_profile": null,
+     "performance_history": {
+      "model": "halo-e4b",
+      "status": "unmeasured",
+      "profile": {
+       "id": "00000000000000000000000000000006",
+       "label": "llama-cpp · ctx 262144 · synthetic profile 6",
+       "source": "configured-default"
+      },
+      "history": null,
+      "peak_vram_mib": null,
+      "electricity": null,
+      "other_profiles": 0,
+      "error": null
+     }
+    }
+   ],
+   "history_persistence": {
+    "status": "writable",
+    "path": "/var/log/inference-brain/logs/telemetry/model-speeds.json",
+    "last_saved_ms": 1893499195000,
+    "dirty": false,
+    "error": null
+   },
+   "roles": {
+    "approval": {
+     "model": "halo-e4b",
+     "mode": null
+    },
+    "coder": {
+     "model": "gale-code-24b",
+     "mode": "thinking"
+    },
+    "orchestrator": {
+     "model": "aster-35b-a3b",
+     "mode": "deep"
+    },
+    "swarm": {
+     "model": "borealis-27b",
+     "mode": null
+    },
+    "worker": {
+     "model": "aster-35b-a3b",
+     "mode": "instruct"
+    }
+   },
+   "fit_machine": {
+    "gpu_budget_mib": 23552,
+    "gpu_total_mib": 32768,
+    "gpu_held_by_model_mib": null
+   }
+  },
+  "models_revision": 2,
+  "runtime": {
+   "primary": {
+    "state": "stopped",
+    "model": null,
+    "preset": null,
+    "mode": null,
+    "backend": null,
+    "pid": null,
+    "port": null,
+    "program": null,
+    "args": [],
+    "launch_params": {}
+   },
+   "approval": {
+    "state": "stopped",
+    "model": null,
+    "preset": "balanced",
+    "mode": null,
+    "backend": null,
+    "pid": null,
+    "port": 8091,
+    "program": null,
+    "args": [],
+    "launch_params": {}
+   },
+   "slots": [],
+   "slots_error": "model is not running"
+  },
+  "events": {
+   "events": [
+    {
+     "id": 1,
+     "timestamp_ms": 1893492000000,
+     "kind": "daemon_started_idle",
+     "severity": "info",
+     "message": "daemon started without a model",
+     "model": null,
+     "pid": null,
+     "duration_ms": null
+    },
+    {
+     "id": 2,
+     "timestamp_ms": 1893495600000,
+     "kind": "switched",
+     "severity": "info",
+     "message": "started model=aster-35b-a3b preset=balanced port=8081 pid=4242",
+     "model": "aster-35b-a3b",
+     "pid": 4242,
+     "duration_ms": null
+    },
+    {
+     "id": 3,
+     "timestamp_ms": 1893498600000,
+     "kind": "model_stopped",
+     "severity": "info",
+     "message": "stopped synthetic model",
+     "model": "aster-35b-a3b",
+     "pid": 4242,
+     "duration_ms": 3000000
+    },
+    {
+     "id": 4,
+     "timestamp_ms": 1893498600000,
+     "kind": "gpu_lease_acquired",
+     "severity": "info",
+     "message": "GPU lent to synthetic render-job",
+     "model": null,
+     "pid": 5000,
+     "duration_ms": null
+    }
+   ]
+  },
+  "telemetry": {
+   "available": false,
+   "stale": false,
+   "source": "stopped",
+   "model": null,
+   "pid": null,
+   "lifecycle_generation": null,
+   "uptime_ms": null,
+   "current": {
+    "phase": null,
+    "processing_requests": null,
+    "queued_requests": null,
+    "prompt_tps": null,
+    "decode_tps": null
+   },
+   "totals": {
+    "evaluated_prompt_tokens": null,
+    "cached_prompt_tokens": null,
+    "generated_tokens": null,
+    "decode_work_tokens": null,
+    "prompt_seconds": null,
+    "decode_seconds": null,
+    "context_peak_tokens": null,
+    "drafted_tokens": null,
+    "accepted_draft_tokens": null,
+    "draft_backend": null
+   },
+   "averages": {
+    "prompt_tps": null,
+    "decode_tps": null,
+    "cache_reuse_ratio": null,
+    "mtp_acceptance_ratio": null
+   },
+   "error": {
+    "code": "model_not_running",
+    "message": "model is not running"
+   }
+  },
+  "gpu": {
+   "available": true,
+   "cached": true,
+   "index": 0,
+   "name": "Synthetic test GPU",
+   "gpu_utilization_pct": 0,
+   "memory_utilization_pct": 0,
+   "memory_total_mib": 32768,
+   "memory_used_mib": 27978,
+   "memory_free_mib": 4790,
+   "temperature_c": 35,
+   "power_draw_w": 30.0,
+   "power_limit_w": 200.0,
+   "model_pid": null,
+   "model_memory_mib": null,
+   "model_rss_mib": null,
+   "model_mapped_mib": null,
+   "model_disk_only_mib": null,
+   "approval_pid": null,
+   "approval_memory_mib": null,
+   "graphics_clock_mhz": 1500,
+   "memory_clock_mhz": 8000,
+   "throttle": [
+    "idle"
+   ],
+   "energy_mj": 0,
+   "processes": [
+    {
+     "pid": 5003,
+     "name": "llm-engine",
+     "used_mib": 21268,
+     "is_model": false,
+     "lease_holder": "voice-agent"
+    },
+    {
+     "pid": 5002,
+     "name": "speech-synth",
+     "used_mib": 5686,
+     "is_model": false,
+     "lease_holder": "voice-agent"
+    },
+    {
+     "pid": 100,
+     "name": "compositor",
+     "used_mib": 512,
+     "is_model": false
+    },
+    {
+     "pid": 101,
+     "name": "browser-gpu",
+     "used_mib": 256,
+     "is_model": false
+    },
+    {
+     "pid": 102,
+     "name": "shell",
+     "used_mib": 256,
+     "is_model": false
+    }
+   ]
+  },
+  "fit_machine": {
+   "gpu_budget_mib": 23552,
+   "gpu_total_mib": 32768,
+   "gpu_held_by_model_mib": null
+  },
+  "context_probe": {
+   "active": null,
+   "last_estimate": null,
+   "last_result": null,
+   "output_root": "/var/log/inference-brain/logs/context-probes"
+  },
+  "host": {
+   "memory_total_mib": 94208,
+   "memory_used_mib": 56422
+  },
+  "energy": {
+   "tariff": {
+    "per_kwh": 0.32,
+    "currency": "EUR",
+    "since_ms": 0
+   },
+   "sources": {
+    "cpu": "hwmon",
+    "gpu": "counter"
+   },
+   "persistence": {
+    "status": "writable",
+    "error": null
+   },
+   "recorded_since_ms": 1893412800000
+  },
+  "generation": null,
+  "revision": 10,
+  "sampled_at_ms": 1893499200000,
+  "configuration": {
+   "generation": 2,
+   "last_error": null,
+   "pending": false,
+   "catalog_path": "/etc/inference-brain/inference-brain.models.toml",
+   "local_config_path": "/etc/inference-brain/inference-brain.local.toml",
+   "user_catalog_path": "/etc/xdg/inference-brain/catalog.toml"
+  },
+  "transition": {
+   "generation": 3,
+   "phase": "idle",
+   "requested_model": "aster-35b-a3b",
+   "active_model": "aster-35b-a3b",
+   "error": null,
+   "state": "idle",
+   "action": "aster-35b-a3b"
+  }
+ },
+ "gateway": {
+  "listening": true,
+  "address": "127.0.0.1",
+  "port": 8081,
+  "auth": "token",
+  "lan_exposed": false
+ },
+ "telemetry_history": {
+  "interval_ms": 5000,
+  "generation": 3,
+  "samples": []
+ },
+ "request_history": {
+  "generation": null,
+  "kept": 0,
+  "requests": []
+ },
+ "product": {
+  "paths": {
+   "root": "~/.local/share/inference-brain",
+   "catalog": "~/.local/share/inference-brain/inference-brain.models.toml",
+   "state": "~/.local/share/inference-brain/product-state.json",
+   "credentials": "~/.local/share/inference-brain/credentials.json",
+   "runtimes": "~/.local/share/inference-brain/runtimes",
+   "models": "~/.local/share/inference-brain/models",
+   "staging": "~/.local/share/inference-brain/staging",
+   "downloads": "~/.local/share/inference-brain/downloads",
+   "logs": "~/.local/share/inference-brain/logs",
+   "feeds": "~/.local/share/inference-brain/feeds",
+   "socket": "$XDG_RUNTIME_DIR/inference-brain/control.sock"
+  },
+  "catalog": {
+   "toml": "# Synthetic catalog for the desktop fixtures.\n[settings]\ndefault_model = \"aster-35b-a3b\"\ndefault_preset = \"balanced\"\ndefault_port = 8081\ngateway_routing = \"route\"\nmodel_dir = \"~/models\"\n\n[[models]]\nkey = \"aster-35b-a3b\"\ndisplay_name = \"Aster 35B-A3B\"\nfile = \"aster-35b-a3b/aster-35b-a3b.gguf\"\nbackend = \"llama-cpp\"\ncontext = 262144\n\n[[models]]\nkey = \"borealis-27b\"\ndisplay_name = \"Borealis 27B\"\nfile = \"borealis-27b/borealis-27b.gguf\"\nbackend = \"freetoken\"\ncontext = 131072\n\n[[models]]\nkey = \"cinder-27b-awq\"\ndisplay_name = \"Cinder 27B\"\nfile = \"cinder-27b/cinder-27b-awq.gguf\"\nbackend = \"vllm\"\ncontext = 131072\n",
+   "settings": {
+    "default_port": 8081,
+    "gateway_auth": "token",
+    "gateway_routing": "route"
+   },
+   "models": [
+    {
+     "key": "aster-35b-a3b",
+     "display_name": "Aster 35B-A3B",
+     "backend": "llama-cpp",
+     "runtime_id": "llama-cpp-b11960",
+     "artifact": "~/models/aster-35b-a3b/aster-35b-a3b.gguf",
+     "model_ref": "acme-labs/Aster-35B-A3B-GGUF",
+     "context": 262144,
+     "available": true,
+     "fields": {
+      "quant": "Q4_K_XL",
+      "kv": "K=q8_0,V=q8_0"
+     },
+     "artifact_modified_ms": 1736121600000
+    },
+    {
+     "key": "borealis-27b",
+     "display_name": "Borealis 27B",
+     "backend": "freetoken",
+     "runtime_id": "freetoken-0.4.1",
+     "artifact": "~/models/borealis-27b/borealis-27b.gguf",
+     "model_ref": "acme-labs/borealis-27b-it-GGUF",
+     "context": 131072,
+     "available": true,
+     "fields": {
+      "quant": "Q4_K_M",
+      "kv": "K=q8_0,V=q8_0"
+     },
+     "artifact_modified_ms": 1740182400000
+    },
+    {
+     "key": "cinder-27b-awq",
+     "display_name": "Cinder 27B",
+     "backend": "vllm",
+     "runtime_id": "vllm-0.29.0",
+     "artifact": "~/models/cinder-27b/cinder-27b-awq.gguf",
+     "model_ref": "acme-labs/Cinder-27B-AWQ",
+     "context": 131072,
+     "available": false,
+     "fields": {
+      "quant": "AWQ 4-bit",
+      "kv": "K=q8_0,V=q8_0"
+     },
+     "artifact_modified_ms": null
+    },
+    {
+     "key": "dune-scout-17b",
+     "display_name": "Dune Scout 17B-16E",
+     "backend": "llama-cpp",
+     "runtime_id": "llama-cpp-b11960",
+     "artifact": "~/models/dune-scout-17b-16e/dune-scout-17b.gguf",
+     "model_ref": "acme-labs/Dune-Scout-17B-16E-Instruct-GGUF",
+     "context": 65536,
+     "available": true,
+     "fields": {
+      "quant": "Q4_K_M",
+      "kv": "K=q8_0,V=q8_0"
+     },
+     "artifact_modified_ms": 1744243200000
+    },
+    {
+     "key": "ember-flash",
+     "display_name": "Ember Flash",
+     "backend": "polystrata",
+     "runtime_id": "polystrata-0.9.2",
+     "artifact": "~/models/ember-flash/ember-flash.gguf",
+     "model_ref": "acme-labs/Ember-Flash-GGUF",
+     "context": 65536,
+     "available": true,
+     "fields": {
+      "quant": "IQ2_S",
+      "kv": "K=q8_0,V=q8_0"
+     },
+     "artifact_modified_ms": 1748304000000
+    },
+    {
+     "key": "fjord-120b",
+     "display_name": "Fjord 120B",
+     "backend": "vllm",
+     "runtime_id": "vllm-0.29.0",
+     "artifact": "~/models/fjord-120b/fjord-120b.gguf",
+     "model_ref": "acme-labs/fjord-120b",
+     "context": 65536,
+     "available": false,
+     "fields": {
+      "quant": "MXFP4",
+      "kv": "K=q8_0,V=q8_0"
+     },
+     "artifact_modified_ms": null
+    },
+    {
+     "key": "gale-code-24b",
+     "display_name": "Gale Code 24B",
+     "backend": "llama-cpp",
+     "runtime_id": "llama-cpp-b11960",
+     "artifact": "",
+     "model_ref": "acme-labs/Gale-Code-24B-GGUF",
+     "context": 131072,
+     "available": false,
+     "fields": {
+      "quant": "Q5_K_M",
+      "kv": "K=q8_0,V=q8_0"
+     },
+     "artifact_modified_ms": null
+    },
+    {
+     "key": "halo-e4b",
+     "display_name": "Halo E4B",
+     "backend": "freetoken",
+     "runtime_id": "freetoken-0.4.1",
+     "artifact": "~/models/halo-e4b/halo-e4b.gguf",
+     "model_ref": "acme-labs/halo-e4b-it-GGUF",
+     "context": 32768,
+     "available": true,
+     "fields": {
+      "quant": "Q8_0",
+      "kv": "K=q8_0,V=q8_0"
+     },
+     "artifact_modified_ms": 1752364800000
+    }
+   ],
+   "configured": true
+  },
+  "runtimes": [
+   {
+    "id": "llama-cpp-b11960",
+    "backend": "llama-cpp",
+    "label": "llama.cpp (b11960)",
+    "version": "b11960",
+    "program": "~/.local/share/inference-brain/runtimes/llama-cpp-b11960/bin/server",
+    "runtime_dir": "~/.local/share/inference-brain/runtimes/llama-cpp-b11960",
+    "ownership": "managed",
+    "source": "archive:llama-cpp/b11960",
+    "integrity": "0000000000000000000000000000000000000000000000000000000000000000",
+    "previous": [
+     {
+      "version": "b6702",
+      "program": "~/.local/share/inference-brain/runtimes/llama-cpp-b6702/bin/server",
+      "runtime_dir": "~/.local/share/inference-brain/runtimes/llama-cpp-b6702",
+      "source": "archive:llama-cpp/b6702",
+      "integrity": "0000000000000000000000000000000000000000000000000000000000000000"
+     }
+    ]
+   },
+   {
+    "id": "llama-cpp-tq-0.3.1",
+    "backend": "llama-cpp",
+    "label": "llama.cpp turboquant (tq-0.3.1)",
+    "version": "tq-0.3.1",
+    "program": "~/.local/share/inference-brain/runtimes/llama-cpp-tq-0.3.1/bin/server",
+    "runtime_dir": "~/.local/share/inference-brain/runtimes/llama-cpp-tq-0.3.1",
+    "ownership": "managed",
+    "source": "archive:llama-cpp/tq-0.3.1",
+    "integrity": "0000000000000000000000000000000000000000000000000000000000000000",
+    "previous": []
+   },
+   {
+    "id": "llama-cpp-turboquant",
+    "backend": "llama-cpp",
+    "label": "llama.cpp turboquant fork",
+    "version": "turboquant",
+    "program": "~/.local/share/inference-brain/runtimes/llama-cpp-turboquant/bin/server",
+    "runtime_dir": "~/.local/share/inference-brain/runtimes/llama-cpp-turboquant",
+    "ownership": "configured",
+    "source": null,
+    "integrity": null,
+    "previous": []
+   },
+   {
+    "id": "llama-cpp-b11574",
+    "backend": "llama-cpp",
+    "label": "llama.cpp (b11574)",
+    "version": "b11574",
+    "program": "~/.local/share/inference-brain/runtimes/llama-cpp-b11574/bin/server",
+    "runtime_dir": "~/.local/share/inference-brain/runtimes/llama-cpp-b11574",
+    "ownership": "adopted",
+    "source": null,
+    "integrity": null,
+    "previous": []
+   },
+   {
+    "id": "llama-cpp-mtp-fix",
+    "backend": "llama-cpp",
+    "label": "Own build",
+    "version": "mtp-fix",
+    "program": "~/.local/share/inference-brain/runtimes/llama-cpp-mtp-fix/bin/server",
+    "runtime_dir": "~/.local/share/inference-brain/runtimes/llama-cpp-mtp-fix",
+    "ownership": "adopted",
+    "source": null,
+    "integrity": null,
+    "previous": []
+   },
+   {
+    "id": "strata-0.9.2",
+    "backend": "strata",
+    "label": "Strata",
+    "version": "0.9.2",
+    "program": "~/.local/share/inference-brain/runtimes/strata-0.9.2/bin/server",
+    "runtime_dir": "~/.local/share/inference-brain/runtimes/strata-0.9.2",
+    "ownership": "adopted",
+    "source": null,
+    "integrity": null,
+    "previous": []
+   },
+   {
+    "id": "polystrata-0.9.2",
+    "backend": "polystrata",
+    "label": "PolyStrata",
+    "version": "0.9.2",
+    "program": "~/.local/share/inference-brain/runtimes/polystrata-0.9.2/bin/server",
+    "runtime_dir": "~/.local/share/inference-brain/runtimes/polystrata-0.9.2",
+    "ownership": "adopted",
+    "source": null,
+    "integrity": null,
+    "previous": []
+   },
+   {
+    "id": "ninfer-0.7.0",
+    "backend": "ninfer",
+    "label": "NInfer (0.7.0)",
+    "version": "0.7.0",
+    "program": "~/.local/share/inference-brain/runtimes/ninfer-0.7.0/bin/server",
+    "runtime_dir": "~/.local/share/inference-brain/runtimes/ninfer-0.7.0",
+    "ownership": "adopted",
+    "source": null,
+    "integrity": null,
+    "previous": []
+   },
+   {
+    "id": "ninfer-0.7.0-gsq",
+    "backend": "ninfer",
+    "label": "GSQ-RCO",
+    "version": "0.7.0-gsq",
+    "program": "~/.local/share/inference-brain/runtimes/ninfer-0.7.0-gsq/bin/server",
+    "runtime_dir": "~/.local/share/inference-brain/runtimes/ninfer-0.7.0-gsq",
+    "ownership": "adopted",
+    "source": null,
+    "integrity": null,
+    "previous": []
+   },
+   {
+    "id": "freetoken-0.4.1",
+    "backend": "freetoken",
+    "label": "FreeToken",
+    "version": "0.4.1",
+    "program": "~/.local/share/inference-brain/runtimes/freetoken-0.4.1/bin/server",
+    "runtime_dir": "~/.local/share/inference-brain/runtimes/freetoken-0.4.1",
+    "ownership": "managed",
+    "source": "archive:freetoken/0.4.1",
+    "integrity": "0000000000000000000000000000000000000000000000000000000000000000",
+    "previous": []
+   }
+  ],
+  "hardware": {
+   "os": "linux",
+   "architecture": "x86_64",
+   "cpu_threads": 32,
+   "cpu_name": "Synthetic test CPU",
+   "memory_bytes": 98784247808,
+   "gpu": [
+    {
+     "name": "Synthetic test GPU",
+     "memory_mib": 32768,
+     "driver": "000.00",
+     "compute_cap": "0.0"
+    }
+   ],
+   "tools": [
+    {
+     "name": "git",
+     "path": "/usr/bin/git"
+    },
+    {
+     "name": "python3",
+     "path": "/usr/bin/python3"
+    }
+   ],
+   "notes": []
+  },
+  "support": [
+   {
+    "backend": "llama-cpp",
+    "platform": "linux",
+    "adapter_present": true,
+    "native_supported": true,
+    "install_available": true,
+    "locally_qualified": true,
+    "model_formats": [
+     "gguf"
+    ],
+    "requirements": [],
+    "limitations": [],
+    "request_telemetry": {
+     "source": "llama-cpp-metrics",
+     "gap": null
+    }
+   },
+   {
+    "backend": "strata",
+    "platform": "linux",
+    "adapter_present": true,
+    "native_supported": true,
+    "install_available": true,
+    "locally_qualified": true,
+    "model_formats": [
+     "gguf_pack"
+    ],
+    "requirements": [
+     "Linux on a 64-bit PC and an NVIDIA graphics card with driver 575.51 or newer."
+    ],
+    "limitations": [
+     "Inference Brain installs Strata and its engine, but no model. A model still has to be prepared for Strata before it can run."
+    ],
+    "request_telemetry": {
+     "source": "strata-metrics",
+     "gap": null
+    }
+   },
+   {
+    "backend": "polystrata",
+    "platform": "linux",
+    "adapter_present": true,
+    "native_supported": true,
+    "install_available": false,
+    "locally_qualified": true,
+    "model_formats": [
+     "gguf_single"
+    ],
+    "requirements": [
+     "A prepared PolyStrata checkout with its server and `strata-poly` engine, and a Python interpreter for the server."
+    ],
+    "limitations": [
+     "PolyStrata’s own installer also downloads and starts a model, so Inference Brain does not run it. If PolyStrata is already on this PC, adopt it."
+    ],
+    "request_telemetry": {
+     "source": "strata-metrics",
+     "gap": null
+    }
+   },
+   {
+    "backend": "ninfer",
+    "platform": "linux",
+    "adapter_present": true,
+    "native_supported": true,
+    "install_available": false,
+    "locally_qualified": true,
+    "model_formats": [
+     "ninfer_artifact"
+    ],
+    "requirements": [
+     "Official upstream build currently targets selected Linux/NVIDIA combinations."
+    ],
+    "limitations": [],
+    "request_telemetry": {
+     "source": "ninfer-request-log",
+     "gap": null
+    }
+   },
+   {
+    "backend": "vllm",
+    "platform": "linux",
+    "adapter_present": true,
+    "native_supported": true,
+    "install_available": true,
+    "locally_qualified": true,
+    "model_formats": [
+     "hf_directory"
+    ],
+    "requirements": [
+     "Linux on a 64-bit PC and an NVIDIA graphics card with driver 580 or newer."
+    ],
+    "limitations": [
+     "vLLM has no Windows version of its own; on Windows it runs inside WSL2."
+    ],
+    "request_telemetry": {
+     "source": null,
+     "gap": {
+      "code": "not_read",
+      "reason": "Inference Brain does not read this engine's request figures yet; only the public port's own request counts exist."
+     }
+    }
+   },
+   {
+    "backend": "freetoken",
+    "platform": "linux",
+    "adapter_present": true,
+    "native_supported": true,
+    "install_available": true,
+    "locally_qualified": true,
+    "model_formats": [
+     "ftw_directory"
+    ],
+    "requirements": [
+     "Linux on a 64-bit PC and an NVIDIA graphics card with driver 580 or newer."
+    ],
+    "limitations": [],
+    "request_telemetry": {
+     "source": "freetoken-stats",
+     "gap": null
+    }
+   }
+  ],
+  "jobs": [],
+  "status": {
+   "state": "stopped",
+   "model": null,
+   "preset": null,
+   "port": null,
+   "backend_port": null,
+   "hibernation": {
+    "policy": {
+     "enabled": false,
+     "idle_minutes": 10,
+     "max_contexts": 4,
+     "max_cache_bytes": 68719476736,
+     "unsupported_backend": "unload"
+    },
+    "state": "leased",
+    "remembered_model": null,
+    "public_port": null,
+    "restore_mode": "none",
+    "queued_requests": 0,
+    "running_requests": 0,
+    "admitted_requests": 0,
+    "idle_ms": 0,
+    "cache_usage": {
+     "contexts": 0,
+     "bytes": 0
+    },
+    "blocked_reason": null
+   },
+   "backend": null,
+   "pid": null,
+   "pid_start_time": null,
+   "process_generation": null,
+   "approval": {
+    "state": "disabled",
+    "model": null,
+    "port": null,
+    "backend": null,
+    "pid": null,
+    "startup": null
+   },
+   "fallback_model": "gale-code-24b",
+   "recovery": null,
+   "lease": {
+    "holders": [
+     {
+      "id": "l1",
+      "holder": "voice-agent",
+      "pid": 5000,
+      "reason": "synthetic voice session",
+      "since_ms": 1893498600000
+     }
+    ],
+    "resume": null
+   },
+   "last_event": "gpu_lease_acquired",
+   "log_dir": "/var/log/inference-brain/logs",
+   "last_crash_log_dir": null,
+   "startup": null,
+   "request_telemetry": {
+    "model": null,
+    "source": null,
+    "gap": null,
+    "gateway": {
+     "started": 0,
+     "finished": 0,
+     "failed": 0,
+     "in_flight": 0,
+     "usage_answers": 0,
+     "prompt_tokens": 0,
+     "completion_tokens": 0,
+     "started_1m": 0,
+     "started_10m": 0,
+     "started_1h": 0
+    }
+   },
+   "configuration": {
+    "generation": 2,
+    "last_error": null,
+    "pending": false,
+    "catalog_path": "/etc/inference-brain/inference-brain.models.toml",
+    "local_config_path": "/etc/inference-brain/inference-brain.local.toml",
+    "user_catalog_path": "/etc/xdg/inference-brain/catalog.toml"
+   },
+   "transition": {
+    "generation": 3,
+    "phase": "idle",
+    "requested_model": "aster-35b-a3b",
+    "active_model": "aster-35b-a3b",
+    "error": null,
+    "state": "idle",
+    "action": "aster-35b-a3b"
+   },
+   "degraded": null
+  },
+  "doctor": {
+   "valid": true,
+   "checks": [
+    {
+     "name": "catalog",
+     "passed": true,
+     "detail": "catalog loaded"
+    }
+   ],
+   "output": "",
+   "issues": []
+  },
+  "last_error": null,
+  "owns_supervisor": false,
+  "attached_lifecycle_allowed": true,
+  "autostart_enabled": false,
+  "autostart_issue": null,
+  "autostart_manual": null,
+  "catalog_state": {
+   "state": "present"
+  },
+  "engine_ranking": {
+   "basis": "declared",
+   "engines": [
+    {
+     "backend": "strata",
+     "place": 1,
+     "recommended": true,
+     "route": {
+      "kind": "automatic"
+     },
+     "reasons": [
+      {
+       "code": "moe_offload"
+      }
+     ],
+     "cautions": [
+      {
+       "code": "prepared_models"
+      }
+     ]
+    },
+    {
+     "backend": "polystrata",
+     "place": 2,
+     "recommended": false,
+     "route": {
+      "kind": "adopt"
+     },
+     "reasons": [
+      {
+       "code": "moe_offload"
+      }
+     ],
+     "cautions": [
+      {
+       "code": "prepared_models"
+      }
+     ]
+    },
+    {
+     "backend": "ninfer",
+     "place": 3,
+     "recommended": false,
+     "route": {
+      "kind": "adopt"
+     },
+     "reasons": [
+      {
+       "code": "single_card"
+      }
+     ],
+     "cautions": [
+      {
+       "code": "own_model_format"
+      }
+     ]
+    },
+    {
+     "backend": "llama-cpp",
+     "place": 4,
+     "recommended": false,
+     "route": {
+      "kind": "automatic"
+     },
+     "reasons": [
+      {
+       "code": "reads_most_models"
+      }
+     ],
+     "cautions": []
+    },
+    {
+     "backend": "vllm",
+     "place": 5,
+     "recommended": false,
+     "route": {
+      "kind": "automatic"
+     },
+     "reasons": [
+      {
+       "code": "many_requests"
+      }
+     ],
+     "cautions": [
+      {
+       "code": "own_model_format"
+      }
+     ]
+    },
+    {
+     "backend": "freetoken",
+     "place": 6,
+     "recommended": false,
+     "route": {
+      "kind": "automatic"
+     },
+     "reasons": [
+      {
+       "code": "frugal"
+      }
+     ],
+     "cautions": [
+      {
+       "code": "own_model_format"
+      }
+     ]
+    }
+   ]
+  },
+  "pairs": {
+   "basis": "estimated",
+   "machine": null,
+   "lists": []
+  }
+ },
+ "preview": {
+  "model": "aster-35b-a3b",
+  "catalog_revision": "62fd4c8190e432596bc5a86c1ff7a1b0d9b10413f25ccb7e710909de227448c2",
+  "engine": "llama-cpp",
+  "estimate": {
+   "weights_mib": 21913,
+   "kv_mib": 4096,
+   "projector_mib": 0,
+   "engine_mib": 2048,
+   "other_mib": 0,
+   "total_mib": 28057
+  },
+  "max_context": null,
+  "gpu": {
+   "total_mib": 32768,
+   "free_mib": 32768,
+   "held_by_model_mib": 0
+  },
+  "ram": {
+   "total_mib": 94208,
+   "free_mib": 86016
+  },
+  "verdict": {
+   "state": "fits",
+   "free_mib": 32768
+  },
+  "knobs": [
+   {
+    "name": "context_per_slot",
+    "knob": "slots",
+    "fields": [
+     "context"
+    ],
+    "value": "262144",
+    "source": "row",
+    "takes": "a whole number of at least 1 and below the context",
+    "gate": {
+     "state": "editable"
+    }
+   },
+   {
+    "name": "slots",
+    "knob": "slots",
+    "fields": [
+     "count"
+    ],
+    "value": "1",
+    "source": "row",
+    "takes": "a whole number of at least 1",
+    "gate": {
+     "state": "editable"
+    }
+   },
+   {
+    "name": "placement.gpu_layers",
+    "knob": "placement",
+    "fields": [
+     "gpu_layers"
+    ],
+    "value": "all",
+    "source": "raw",
+    "takes": "a whole number, `auto` or `all`",
+    "gate": {
+     "state": "set_by_raw",
+     "arg": "-ngl"
+    }
+   },
+   {
+    "name": "placement.offload_rules",
+    "knob": "placement",
+    "fields": [
+     "tensor_overrides"
+    ],
+    "value": null,
+    "source": "row",
+    "takes": "any text",
+    "gate": {
+     "state": "locked",
+     "reason": "`tensor_overrides` cannot be written in the order its options have in `args` (the first rule that matches a tensor decides): edit `args`",
+     "code": "order_not_representable",
+     "field": "tensor_overrides",
+     "link": "raw-args"
+    }
+   },
+   {
+    "name": "sampling.temperature",
+    "knob": "sampling",
+    "fields": [
+     "temperature"
+    ],
+    "value": null,
+    "source": null,
+    "takes": "a decimal number from 0 to 2",
+    "gate": {
+     "state": "editable"
+    }
+   }
+  ],
+  "effective_args": [
+   {
+    "text": "-m",
+    "source": "row",
+    "struck": false,
+    "added": true
+   },
+   {
+    "text": "~/models/aster-35b-a3b/aster-35b-a3b.gguf",
+    "source": "row",
+    "struck": false,
+    "added": true
+   },
+   {
+    "text": "-c 262144",
+    "source": "row",
+    "struck": false,
+    "added": true
+   },
+   {
+    "text": "-ngl 99",
+    "source": "raw",
+    "struck": false,
+    "added": false
+   },
+   {
+    "text": "--jinja",
+    "source": "raw",
+    "struck": false,
+    "added": false
+   }
+  ],
+  "precedence": [
+   {
+    "knob": "slots",
+    "field": "context",
+    "value": "262144",
+    "source": "row",
+    "counts": true,
+    "note": null
+   },
+   {
+    "knob": "placement",
+    "field": "tensor_overrides",
+    "value": "",
+    "source": "raw",
+    "counts": false,
+    "note": "the row's raw arguments state a placement option that its typed profile states too: the raw one comes later in the command"
+   }
+  ],
+  "warnings": [],
+  "lift_required": null,
+  "identity_change": null
+ }
+}

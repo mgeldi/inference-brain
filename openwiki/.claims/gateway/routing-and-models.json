@@ -1,0 +1,152 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:325755e061cee28daa1e588fbeadfc6e553b4e8e65050b602e7e961e1b8e8893",
+  "claims": [
+    {
+      "id": "claim_a0d087fe6165400f9bbe88163c9a4518",
+      "statement": "The gateway reads the catalog's knowledge of its models only through a typed RoutingView that supervisor::views builds and the supervisor publishes into the gateway's leaf cache (routing/view_cache) when the gateway is configured, a launch is installed, a catalog reload replaces the config, or the running model stops, exits or is reaped; the cache never takes a view of a lower version than it holds.",
+      "evidence": [
+        {
+          "resource": "repo://src/inference_gateway/routing/view_cache.rs#L1-L12",
+          "version": "repo-lines-v1:sha256:abe0c20cd8ce9b07eaa6867ea5cc3c6b8711c689c58ad108a5f37c5ef98622d9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc5ZjM0NjMzMjQ5NjJhZjQ2OTVjN2EzYjlkNjllMGNmZjkyMzgzNzNiMTFjODJhZmM3NWU1NjJhYmQ0NDQ3NmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBmODM3MjU3Y2FmNzUwNzQxMTVhZWQ3ZmZhNzIxOGQwMWMyMjliZTI3Yjg5OGM2MTAzOTBiNWU2ZjMwNmQxY2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJhOGY2NWFiMDQ0ZDQwZGI3Njc2ZDlmNmQwNmU3YjYxYmZkNzUzYWUzNzYzYTBkNmQ5ZWIwNmIyMjBjOWE5ZTkifQ"
+        },
+        {
+          "resource": "repo://src/inference_gateway/routing/view_cache.rs#L75-L92",
+          "version": "repo-lines-v1:sha256:cc8e9c2a3bf35c674f28d87743ecc2483d2184d0b5676905d50053c59666d0c4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlkZmIzM2VmZTk3YjRjNjk4MjljMDkwZGEwYzg1NzY3MDUzODBkODQ3NTYwODgwYzEwZDYwYjNjNmQyZmJhYjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZhMWM0YjRkMWU4ZDk2ZTYwNmMyOTgxZjhlYTRiZTEyZThmNjUwMzdlMzJlMDVmYjMzNjVlN2RkZTQ1Njk2YmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUzOTk1OGQxNjk3MDAzZDg2Njc3ZjNkYzM1MDFjMjFlOWU5MTQ4NDBiMmVmMmQ4NmJiOWNlOGE0YzVmY2JhMmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZjYjEyZTg0NmU2NjBhM2JkZTNkNDE2OWYxODlkNmVhN2Q2MDFlZDMxYmY3MDEyNTU5N2Y4MDBkNjE2ZDFjZWEifQ"
+        },
+        {
+          "resource": "repo://src/supervisor/hibernation.rs#L744-L790",
+          "version": "repo-lines-v1:sha256:d9b0f2f9e0abbdbd06e3e86b15d4029a42fc7f3ac5994fd6891143c166fa91b1:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE1ZmU1M2ZlMzYyOTE1OWQ2OTdmNDlhYTU3NzQxNTUwYWQ3YWIzYmZhNTYxOWM3YjNjMzVkOGRhNGU4NjE3NjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRjNjFhN2E3ZGI1ODVhYWVmZGY2NGY2Y2M3NjUwZmU4OWIzYWFmYjY0YzE3MTExNzIwOTYyZTkxOTI2NjlhYTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlkNmYxZDM1OTVjOTJiMjkyNDZjYzJjOTc1MjljN2Q1MmNiNmI5NDljOTdhMTFmNzA1YjAwYWZmYzRiYjJmYTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVmZTE4ZmJjMjJkM2U4NjhhNjQ1MzNiNjkxZDVlNmEwY2E1NDQ3Njk3OTZmOTU0N2UyMTUyODcyZGU2MzgyODIifQ"
+        },
+        {
+          "resource": "repo://src/supervisor/mod.rs#L358-L375",
+          "version": "repo-lines-v1:sha256:714d05f38ce9354a21ca9d25a455eb674cec53af404c4ce7afaf759bc09cec77:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhZmMyN2NiNGM4ZDQ3MTU1M2I4ZjA2YTczNTdjOWYyMTE3MzZiNGJkYzVjZTdiMGFhOWMwMmU2OGY5YjdhYWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBkZTUxZGEyNTliMGIxNGE5MDViNzZiN2I0YjYyYWViZGM1YjgwYWFmMGNjNWY2NjMxYWFiNzJjY2ZkM2Q5ODgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk2ZWFmNzMwZTI4MTMwOTcxMDE2NGE4MTAwMWE0YTJmMzI5ODEyYTQ1NjRjZDE3ODFjYWE1YmUzOTEzN2JlYjYifQ"
+        },
+        {
+          "resource": "repo://src/supervisor/views.rs#L697-L735",
+          "version": "repo-lines-v1:sha256:e8b4d5443a2e807783ab27a3b40e7f9481f01d1c20a33bf05e5d9f1d0b2f9cde:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5OWY2Yjg4MTc0ZjA5N2E2MmFmMjRmZDQ1NDRkNzNhNDUwZmIzMGY0YjFmZjMwODI2MjIwMGNiMDU3MWJhZDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5YjE5ODJlOGRkNzQ4MTE4MTQ2YjM5YTJkMDA2MmY0MDgxZTM0Nzc5Yjg2NzVjMjM0YzRmYjEyNGRjMzkzOTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEyNjkwZDU5ZDI3ZmE1NDYzZWYzNzY1MTc1OTlhNzYwNjI2ZDRmNTNlN2M5ZWVjYWZiMDRhZWVkNjM2NTg5M2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE3NTI3ZWI1NTczMGMzNmNhMzU4ZDkzYjZjYTBiMTIxYzJlYjhhNmI1OTRkMzdiMTU4OTliNjc2MjE5MjFjMGQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_33daa2ce14114d468153f7472e825f81",
+      "statement": "A request's model is resolved in tiers, case-sensitively: the catalog key, an alias, the served id, then a role name; a role is the last tier and carries the mode the role asks.",
+      "evidence": [
+        {
+          "resource": "repo://src/config/roles.rs#L1-L25",
+          "version": "repo-lines-v1:sha256:1e9a726edf3639c50cbaed7776ea01b69a1cd6fe4cde934563f5ae91b8022f6d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZjZTUxMTQxNWUxNTQ2OTFiMTQ5YWY4OTg4NDM4NzM4NmJlYjhlNmNkNmIzMGQzY2ZmMzMxZWIzYTgzODM1NGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhkNGQ2N2Q4OTA2Njc4NzU1MjE1ODRlODY3MmZlZTQ5ZGFjNTVmYmUyZTAzNDcxNWRlMDVhNWZhZGI4YjczNGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg3YzhhMWEzNDQ0ZDNkZDE1NGM0ODBmZTk2NTI0NGI2NTY0Yjc3YTRkNzgxZWIzMmQ4NDJmYWI5MTk3NDE5NzMifQ"
+        },
+        {
+          "resource": "repo://src/protocol/routing.rs#L124-L190",
+          "version": "repo-lines-v1:sha256:a12db8b031e9c5c0979e43ccf3e54916265e7e8466b724b471963de569bd1aa8:eyJzZWxlY3RlZExpbmVDb3VudCI6NjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2ZTdjMTZiZDA4ODYyYWFmODU4YWM4YjVmYzYyZWI4NTJmNWNjYTBhZjJmZWZhOTJlMTI4ZGExNDJkZmViOTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZhOTA4Zjk5MDE0MGRjMzM3NmNjMWM0MThkYzY4OWRmOWQ2YTAwOTUyZDNjNzIyMTlhMjI1ZTBhZTIwYTk4ZmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZiYzQ4NTQ2YzJlOWNiYjM2MTIwOGY2YjUxZjViNmYwYzVmY2JmMDE4YjE0MDcyOTNkNDExN2RkNTY4ODM2NmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYxNGRjNWZiNWFlMzVjYTMxNmZkMzQ1MDMxYWI4NTJhMjA1NzM2YjQxZTk1YzkzN2MwYWYzNmUyNGNmMTFmMjYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_cc9e4346eb8846b787b4d58a0784d06a",
+      "statement": "A served id shared by several rows is a family name: the request is forwarded without a switch or mode change when the model that runs belongs to the family; while a stranger runs it goes to the family's preferred member (the row that also aliases the id), else to the catalog default if that shares the id, else it is a 404.",
+      "evidence": [
+        {
+          "resource": "repo://src/inference_gateway/routing/decide.rs#L158-L215",
+          "version": "repo-lines-v1:sha256:0b67afabafe08fc8da78380ff7685ddd9a8ee672acec21798666a6a6a948226d:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUzYmEwNDhjYmEzM2E2NTkyMWM3YmRkNTk3ODFhOTUwNmE5ZTg2ZmQ0NGU4MDYzYTkyYmZiOWMyMTRkM2E5NTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgzMzQ2YTZjNzA4NjFkOWM0YWMyN2QwYmZlZTViNTE3YzRkZmFlYTVmZjdlZTcyZWU5N2EyYWRmNGE0MjI5ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI3YTM1MDI4NmU2NDY0MmZkYWI4ZDVmYTAxYzA2NjRmYTI0NGM0NzEwYzI1ZmJjY2Q0OGUyNjljNjU0N2FkY2UifQ"
+        },
+        {
+          "resource": "repo://src/protocol/routing.rs#L185-L215",
+          "version": "repo-lines-v1:sha256:8a26ffaf2f0c314bb3ef33539c4be8f4bef838649f7c0d334c16f87877eb129e:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIyODhhMmY1NjA1Y2JhODE1Y2E1ZTc2ZTMzODA3MTcyMTQ3NWM4ODViZTEyOGUwYjFiY2EyN2YwMmQ4ZTAzNTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA1ZTM3MmU4YjBkZmJhZmEwNTk3NTQ4ZTM3NTlmMmFmZTZmNDEwMGNkMWE4NzQ3NTZmNDhlYjI0MDdiOTMxNTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjllMTU3NmQzMmU0OTdmY2U5NjI3YTY1MzI5NGZhMWVjMGE4YzRiODYwNDVlNzA1NzEzNzYwYTRjYWU5NjNlNTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY4OWRmN2Y2MjQzZjc5MDlmMzczYmQ0NjI4Mjg5OWJlODM1ZTM0NTc5M2YyYjMxYWNmMDE5YjYxYWVhMjExM2QifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_80118226a53a4b4e94bd0be4bec18e3c",
+      "statement": "The routing table forwards a name the port answers for, switches to a routable model or mode it does not answer for (a role's mode rides the switch), answers 409 mode_not_applied before fencing anything for a mode the model cannot apply, 404 model_not_found with the public list for an unknown name, and 400 for duplicate top-level model members or an unreadable JSON top level; a body with no model means the model the port answers for.",
+      "evidence": [
+        {
+          "resource": "repo://src/inference_gateway/routing/decide.rs#L36-L157",
+          "version": "repo-lines-v1:sha256:0ac395652cc0d09c6b3d24e249b48a72cee174d23a26616aaccf0b1f81f6ab6d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI3Njg1NjlmNTAwZTJhZTBhYzQ2Zjk4NDAwZDFmZDRjNDkwZTkwMTU4OTk2YWM4OWZjZjg2ZTk3NzA3N2Q5MGJiIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJmNjY4YmYzMzlhNDQxMjNmNDZjOTFhYWZhMzAxMzQ5ODJjM2JkY2E2NmJiYWZjMjVkMTM5MTRhZWFmM2MyOWY0In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_38e231da8ad14df88ad7d9f979e2dd5f",
+      "statement": "The gateway scans only the top level of a JSON body for model, stream and id_slot and reads every other value past without building a tree; a body is JSON when its Content-Type is application/json or an application +json structured type, or has no Content-Type and opens as an object, and any other body names no model.",
+      "evidence": [
+        {
+          "resource": "repo://src/inference_gateway/routing/scan.rs#L1-L12",
+          "version": "repo-lines-v1:sha256:55e34a5762c419626d939eec083f96f8cf77f83f0168b6b89cf443decf70cd62:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM0Njg5YzI5ZTFlZGIxMTJhNjBjODJiMGM1ODk1ZjkxMTlkMGFjY2ZjYmNhNDJlYWM1YmNkNmEyYjA1MTdmZGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRjZTE0YWM5NDFkNjEwMmY2YTFiOGUxNGRhNGMyZWE3MjJhZDU2NDc3Mjk2ZDQxZmQyODBiYTc0MWJjMjc5YzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNmZDVlYTUwZjI0ODU2YmUzZGMxZjBhMDczMjY5NzMzYTc1YjZiNzUyYTYyMTZiNzAzNzc4ODYwNTQ1YzM2NDQifQ"
+        },
+        {
+          "resource": "repo://src/inference_gateway/routing/scan.rs#L405-L457",
+          "version": "repo-lines-v1:sha256:6034cde83074229f0ac24acfd315bdab33f17bc375ce0fb69db4e4c37eaee7b4:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkxMWU4YjYyZTMzYmM0ODQxYzg2YTUyYmJmZDQyNGFlNDFlMGJiZWE4MjQyMmQxMGUwZDIwYjlmMzA1ZmI0MGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYzMWJlNTVjZDEzYWE2MDRiNzEwMmRiNzIzZjFkNzM5NGU4NTRmZWFjZTRkMjhjNDU5ZDMwNWU3YzZmNWFkM2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_99d54e162d7b4816bc08a9548caa8373",
+      "statement": "The routed model id is spliced into the client's bytes as body[..start] + id + body[end..] over the span the scan recorded, with Content-Length put in step; the copy is charged to the body budget before a byte is allocated and made on a blocking thread, and the port injects no request field.",
+      "evidence": [
+        {
+          "resource": "repo://src/inference_gateway/routing.rs#L475-L600",
+          "version": "repo-lines-v1:sha256:b297a7eb1bacd4ba28a6b1ab591ef9a50cbcf52c975c5ec11bab4a6155a5765d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTI2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlYjI4OGZlN2M2ZGU4YjZlOGFhODllZjBjOWE2MjBlOWUwMmFkODY1OTQ2NWIxM2RhODhiMGYwYWZjNmE0ZTllIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTc3YTI4MzlkZDU4ZmUwYWY3ZWE3ODkyY2RiZGViOWQwOGY1ZmM1YzM3YWNlY2RhYTBlOTU3NjlkNDVkN2NmIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI4MGYwMDg0ZGIwNTQ0MTExMDgyNTk3ZmQxMDk1ZmQwNzNkZjEzZmY1Mzk0Y2MyNDRjYjAyYzU3Y2Q0YWY4ZmZjIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJkZmYzNGYyMWY5MDVmYTEwMjE2ZjQzZTI2NjNlMThiZGRmYmRjNTEwOTk4MjFjMmYwOTg2NTMwZDQ3ZWQyM2M5In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_4f134c81f00143e08e449ce62c769566",
+      "statement": "An answer of a routed request that did not ask for a stream and declares a JSON length of at most 4 MiB is read whole and its model verified against the routed id; a mismatch is 502 identity_mismatch, while streams and answers of no declared length are relayed unverified.",
+      "evidence": [
+        {
+          "resource": "repo://src/inference_gateway/limits.rs#L95-L102",
+          "version": "repo-lines-v1:sha256:592a3facd9fd1b599424c6d418507a1c30f67479f1295d89a835adb2743625e3:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDk2ZGVhZmMzOGU2Mzk3MTM5ZTU3ODdlMWIyNTRlMGZkZjk2NTYxNmMwY2U0MDM4OWU3MTIwYjZmOWU4MzA2OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDk0MjQ1YmQzMjg4ZjU3OWQzNzE4NWE5MjA2NGI2NmViOTBjMGFjZGI0MGI5YWU3ZTBiMDJlMGZhNjZiOGU4YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjc1OTJlOWFjYmM3ZGVkMmYxNjMwZjg5Y2M0ZDU3YmI4YmIyZDZjN2MyZDhmODBjOTZmMDk5YjdlZGMxNjFmOCJ9"
+        },
+        {
+          "resource": "repo://src/inference_gateway/routing.rs#L180-L200",
+          "version": "repo-lines-v1:sha256:45f240282d14782ac29a53dd7e886d726367f525e41e1206f8e51201fc6baf10:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI5MmZiMGE1ZTcwN2NjMWMxMzkzMDQzMjVkNzliNjExMjhmN2I2NjIzYzhhNGZhZTc3YjY4NjEwNjM3ZmQ2YWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFiY2U0OTY5NDQxZmM4ODI4OTU0OGVhYTBlOGZlYmFiYzVlZDg0ZGQxMTZkNTFhOWQ1ODllMzNmZWEyOTlhMDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMxMTc1NDRhMTNjZDljNDdkNTUzNjczNjgwNmMxODkwYTNmOThiM2ExYWQ0ZWQxMGIzYTIxMjcyNDk1YjEwMTYifQ"
+        },
+        {
+          "resource": "repo://src/inference_gateway/routing.rs#L596-L700",
+          "version": "repo-lines-v1:sha256:9481ed5c9660073519b3c614cccd7777502df4118cda643e483d96845959587f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwYzAwNTlkZTI2OGFjYzUzZjU1Mjk2ZGRjMzI0Y2UzYjg4YzRhN2Q3OGZlYTU4YzhjNGZhOGMzZTlhNmRkNDRiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MzkwMmE4MTYyYzU1ZmE3NDA2ZDEzODRmNTgzYTcxMjNmZjJlODkyNjEzOTZhZGFhM2Y4ZmFlYWRiODhlZmM5IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIxOWU3NjM1NWNmMTE5OTQ4MGMzZjk5ODM2YjE0ODZjODQxZDg5MWZhYWQ5MDRjNjA4ZTA5MzAyMmQzNzU3YWVlIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlOWUwOGIwMzIzMjcxZGEzM2Y0ZWI2NTg0OGZjZDliMmM5MTA1NzU3OTdjOGZlNDY5NmYzNjA4NzU2MzcxNTQ2In0"
+        },
+        {
+          "resource": "repo://src/inference_gateway/routing/decide.rs#L245-L281",
+          "version": "repo-lines-v1:sha256:d66fdfb040638dec35292c13924d770ea279449cc0de588aa9f29ba2e7e9ea95:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI2MmYxMzcyODY0YzlhYmFmZWQzMDMwYzkwMjJjMjZhYzkzMGJiMGY1ZGIxY2MxYzU1NWQ2Mjc1ODczNjFlYWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA5NTEzNmEyYjAzOWJlNmUxZTc4YzJjNjdkOGJjMDM0OWQzYjM1YjhiODg2MDY0NDI5NGYwYWEwOWYzODMwMTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_745d43f09a844537b723c9d75b931415",
+      "statement": "GET /v1/models and everything strictly below it are answered by the gateway itself from the routing cache in every phase, without a queue place, a wake, a backend dial or a wait on the lifecycle lock; GET /v1/models/{id} answers that row, any other request of the subtree or unknown name is the 404 with the list, and nothing below /v1/models/ reaches a backend.",
+      "evidence": [
+        {
+          "resource": "repo://src/inference_gateway.rs#L694-L698",
+          "version": "repo-lines-v1:sha256:1004bfac7e132334e1792f3ae0036b1618de7d0fcf2df549d3a8bc58fd8d4c0a:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2U5ZmNjOTc4NWNjNmRjNjdjNzU4YmYwMzg4YTUyNDg5ZjAzMmUwNjA1Y2JkODVhMmZjOGFmZDhhYWM2MzhjYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjczY2RkYWQ4Njk3OGIxNjNkYTFlYzI5OGU4MmEwYTgzZDIyZWU1Y2EyZTQ4OTRiZWNiMDFmOTg3MDY3MmRhMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWRjZGMxNDhjNDFiNGQ0MGUzYjRlNTFkOTNjMjgxNzUzYjAzZDgzYzc1NGJiOWYwOGZjYzYwODE3NzY1ODBjZSJ9"
+        },
+        {
+          "resource": "repo://src/inference_gateway/model_list.rs#L1-L50",
+          "version": "repo-lines-v1:sha256:497a9273ac83eb3a4752c79a1e5f8cea1e3c1ba93840e44011af8d8bce5cd436:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgxOTllMjJiNWE4MDRkODg3MzQxNTRkYzkyYjc0MDM4NWFhYzVjMzkzM2VkZGQxYjFkZGE3NTgzYWRhYzk1YjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcwOGUwZDMxYjQ4NjI0MDYxMjNlZjdmZTU0YTBmZWM3ZDZkZWEzNmIxODQ4ZjEyZWMyNTc4Y2M1OGEzOWU0YTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAxZmM5ZjEyYzhhNDk0ZDEwNmE0ZWZjYzZkNjg1MDc5ODlkMTAxNmU0MDIwNTliMzUxNWZkNTFiMmViMzdjYTIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b06973b680dd44b8b0b7dbf4ade93dec",
+      "statement": "A public model row is derived by PublicModelRow::of from a RoutingModel and has fourteen keys; the private catalog keys local_path, file, backend_program, hint, performance_history and model_ref have no field, so no answer of the port can carry them; worker_pool requires the pool token and a stated count of two or more slots, and slot_admission is pinned, count, emulated or unbounded.",
+      "evidence": [
+        {
+          "resource": "repo://src/protocol/routing.rs#L1-L45",
+          "version": "repo-lines-v1:sha256:7f2c8a88f70fb625f43a22fb5f661a3e96ed1c231ff32e788d719c4506d8c4b6:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZlZTFjMWI1MmYyOWUxOWFjN2VlYmY5ZTE5NDQ3ZTQzMWY3NjFiNzdhZTVmOWQzMTA5MTFkYmE1M2RjMzJiMjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ1ZGE5OGM2ZTFjODViZTgwZDFkYWRjN2VmYzQ5OWJiNmZmMTdiNzk5NTY3N2NmZGRmOTc1Y2MwMzZiNzQ3MzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjExMWVkZDBmNTg3MzczMWNiZDM2MWFlOTUzYTcxNGQ2YTU4ZTg2MGJhNDc4MzAzZDhkOWYxNGU0YjA2MWY3NTkifQ"
+        },
+        {
+          "resource": "repo://src/protocol/routing.rs#L312-L360",
+          "version": "repo-lines-v1:sha256:209a8198546cc6426a4654e3e81953b4bc0116185ea18700a8026012642a3802:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkYjAwYmIwZTQ4Njk2MzE0OGU1YzA5ZjNhZGVhYTJkNWIwMjhmYTlhNjM1MzQ2MDczNzU1NTMwZTNmMzU3MmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJiODAzNjcyN2RkNzZkNDE4MmVmOTViZGExYjAyMTVjODRlYjcyZGNlNzhkYWU2YmQxNDQ1MTcxZGNiMDJiNWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRhN2I3N2FkMDQzNmM5ZWE2NzQ1MDQ2OGI4MGEyMWFmNGVmZDVlMWEzMDc1MmNkMTJkYjRiNWRkNWYyNzI5ZGUifQ"
+        },
+        {
+          "resource": "repo://src/protocol/routing.rs#L465-L537",
+          "version": "repo-lines-v1:sha256:e8c826fc152c1f436d01d56a9969b449bc1ff3be5fdf87bd352aea08b052d875:eyJzZWxlY3RlZExpbmVDb3VudCI6NzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk5NDI4NDVkNzM4YTNkNTk3M2Y3ZDViNTljNzVjMmFhMDI3ZjlhN2JiNDM1NTM3MTdiZjA3YzgwMjk0ZTliNTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJhODdiMTlmNGQwNWRiMzliY2FmZTUzNzU0MWM0N2M1MDg4OThhNzQ3ZDdhMWMzMmViYTNjY2JlNzNhNDZkOGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.6.1",
+    "at": "2026-10-29T10:53:08.940Z"
+  }
+}

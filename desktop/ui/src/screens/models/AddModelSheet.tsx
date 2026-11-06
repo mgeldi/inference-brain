@@ -1,0 +1,304 @@
+// "Add a model": the side panel that registers a model already on this PC. The path comes from the
+// native picker (a file or a folder) or is pasted, the name becomes the key, the engine is one of
+// the installed ones. Nothing is copied or moved; the product service checks the path against the
+// disk, and a job that fails says why inside the panel. The mockups draw no such panel, so it is
+// the design system's side panel with its field rows.
+import { FolderOpen, File } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
+import { useNavigate } from 'react-router';
+
+import { useApi, useAppState, useStore } from '../../app/AppContext';
+import { modelPath } from '../../app/routes';
+import { Button } from '../../components/ui/Button';
+import { Field, FieldMessage, Input } from '../../components/ui/Field';
+import { Select } from '../../components/ui/Select';
+import { Sheet, SheetContent, SheetFooter } from '../../components/ui/Sheet';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../components/ui/Tabs';
+import { useI18n } from '../../i18n/react';
+import { HuggingFacePanel } from '../huggingface/HuggingFacePanel';
+import { OfferButton, OfferSummary } from '../huggingface/Offer';
+import { useHuggingFace, type Target } from '../huggingface/useHuggingFace';
+import { DEFAULT_CONTEXT, draftOf, errorsOf, nameFrom, runtimeChoice, runtimeFor, type AddForm } from './addModel';
+import { useRunAction } from './jobs';
+
+interface AddModelSheetProps {
+  readonly open: boolean;
+  readonly onOpenChange: (open: boolean) => void;
+  /** The model keys the catalog has: a new key is made unique against them. */
+  readonly taken: ReadonlySet<string>;
+  /** What had the focus when the panel opened: it gets it back when the panel closes. */
+  readonly opener: RefObject<HTMLElement | null>;
+  /**
+   * Where to open: on the Hugging Face tab, searching for a suggestion's own repository (`target`)
+   * or for nothing yet. `null` opens on the tab of this PC, as it always has.
+   */
+  readonly start?: HubStart | null;
+}
+
+/** A way to open the panel on the Hugging Face tab: for a suggestion's repository, or for a search of the person's own. */
+export interface HubStart {
+  readonly target: Target | null;
+}
+
+const EMPTY: AddForm = { path: '', name: '', runtimeId: '', context: DEFAULT_CONTEXT };
+
+/** Where the model comes from: a file already on this PC, or the Hugging Face hub. */
+type Source = 'pc' | 'hub';
+
+export function AddModelSheet({ open, onOpenChange, taken, opener, start = null }: AddModelSheetProps) {
+  const { t, dynamic } = useI18n();
+  const api = useApi();
+  const store = useStore();
+  const navigate = useNavigate();
+  const run = useRunAction();
+  const runtimes = useAppState((state) => state.product?.runtimes);
+  const support = useAppState((state) => state.product?.support);
+  const installed = useMemo(() => runtimes ?? [], [runtimes]);
+  const [form, setForm] = useState<AddForm>(EMPTY);
+  const [tried, setTried] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [refusal, setRefusal] = useState<string | null>(null);
+  const [source, setSource] = useState<Source>('pc');
+  const opened = useRef(open);
+  opened.current = open;
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+  // A verified download is a model of the catalog, and the person is taken to it (F9): the panel
+  // says so in place, and leaving the panel opens that model's page. A panel that was closed
+  // meanwhile gets the toast the other way of adding a model has, and the toast offers "Open".
+  const added = useRef<string | null>(null);
+  const hf = useHuggingFace({
+    visible: open,
+    onAdded: ({ key, name }) => {
+      if (!opened.current) {
+        store.dispatch({
+          kind: 'toast',
+          toast: { kind: 'good', title: 'models.added', values: { model: name }, action: 'openModel', modelKey: key },
+        });
+        return;
+      }
+      added.current = key;
+    },
+  });
+  const { active, leaveRun, seek } = hf;
+  // Each time the panel opens it starts empty, with the first installed engine chosen. A download
+  // that is still running is where the person left it (the Hugging Face tab); one that has ended
+  // has been read, and the tab starts from its results.
+  useEffect(() => {
+    if (!open) return;
+    added.current = null;
+    setForm({ ...EMPTY, runtimeId: installed[0]?.id ?? '' });
+    setTried(false);
+    setBusy(false);
+    setRefusal(null);
+    setSource(active || start !== null ? 'hub' : 'pc');
+    if (!active) leaveRun();
+    if (start?.target != null && !active) seek(start.target);
+    // Only the opening resets the form: a runtime list that changes under it must not.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+
+  const errors = errorsOf(form, installed);
+  const shown = tried ? errors : {};
+  const set = (change: Partial<AddForm>): void => {
+    setForm((current) => ({ ...current, ...change }));
+  };
+
+  const choose = async (kind: 'file' | 'folder'): Promise<void> => {
+    const path = await api.pickPath(kind).catch(() => null);
+    if (path === null || !mounted.current) return;
+    setForm((current) => ({
+      ...current,
+      path,
+      name: current.name.trim() === '' ? nameFrom(path) : current.name,
+      runtimeId: runtimeFor(path, installed, support ?? []) ?? current.runtimeId,
+    }));
+  };
+
+  const submit = async (): Promise<void> => {
+    setTried(true);
+    setRefusal(null);
+    const draft = Object.keys(errors).length === 0 ? draftOf(form, installed, taken) : null;
+    if (draft === null) return;
+    setBusy(true);
+    const outcome = await run({ action: 'register_model', draft });
+    if (!mounted.current) return;
+    setBusy(false);
+    if (!outcome.ok) {
+      setRefusal(outcome.words === '' ? t('models.addSheet.failedNone') : t('models.addSheet.failed', { reason: outcome.words }));
+      return;
+    }
+    onOpenChange(false);
+    store.dispatch({ kind: 'toast', toast: { kind: 'good', title: 'models.added', values: { model: draft.display_name } } });
+  };
+
+  const close = (): void => {
+    onOpenChange(false);
+  };
+  /**
+   * The way out of the panel. A download that wrote its row while the panel was open ends on that
+   * model's page: the person read the panel's "added" line, and the model they asked for is what
+   * the window shows them next.
+   */
+  const leave = (): void => {
+    const key = added.current;
+    added.current = null;
+    onOpenChange(false);
+    if (key !== null) void navigate(modelPath(key));
+  };
+
+  return (
+    <Sheet
+      open={open}
+      onOpenChange={(next) => {
+        if (next) onOpenChange(true);
+        else leave();
+      }}
+    >
+      <Tabs
+        value={source}
+        onValueChange={(next) => {
+          setSource(next === 'hub' ? 'hub' : 'pc');
+        }}
+        className="contents"
+      >
+        <SheetContent
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            opener.current?.focus();
+          }}
+          title={t('models.addSheet.title')}
+          closeLabel={t('models.addSheet.close')}
+          tabs={
+            <TabsList aria-label={t('hf.tab.label')}>
+              <TabsTrigger value="pc">{t('hf.tab.pc')}</TabsTrigger>
+              <TabsTrigger value="hub">{t('hf.tab.hub')}</TabsTrigger>
+            </TabsList>
+          }
+          footer={
+            source === 'hub' ? (
+              hf.open !== null && hf.run === null ? (
+                <SheetFooter summary={<OfferSummary hf={hf} id="hf-offer" />}>
+                  <Button onClick={leave}>{t('models.addSheet.close')}</Button>
+                  <OfferButton hf={hf} describedBy="hf-offer" />
+                </SheetFooter>
+              ) : (
+                <SheetFooter>
+                  <Button onClick={leave}>{t('models.addSheet.close')}</Button>
+                </SheetFooter>
+              )
+            ) : (
+              <SheetFooter>
+                <Button onClick={close}>{t('models.addSheet.cancel')}</Button>
+                <Button
+                  variant="primary"
+                  busy={busy}
+                  disabled={busy}
+                  onClick={() => {
+                    void submit();
+                  }}
+                >
+                  {busy ? t('models.addSheet.submitting') : t('models.addSheet.submit')}
+                </Button>
+              </SheetFooter>
+            )
+          }
+        >
+          <TabsContent value="hub" className="outline-none">
+            <HuggingFacePanel hf={hf} onDone={leave} offer="elsewhere" />
+          </TabsContent>
+          <TabsContent value="pc" className="grid gap-6 outline-none">
+            <p className="m-0 text-fg-2">{t('models.addSheet.lede')}</p>
+            <Field label={t('models.addSheet.path')} hint={t('models.addSheet.pathHint')} message={shown.path === undefined ? undefined : dynamic(shown.path)} tone="error">
+              {(control) => (
+                <>
+                  <Input
+                    {...control}
+                    mono
+                    value={form.path}
+                    autoComplete="off"
+                    spellCheck={false}
+                    onChange={(event) => {
+                      set({ path: event.target.value });
+                    }}
+                  />
+                  <div className="flex flex-wrap gap-1.5">
+                    <Button
+                      size="sm"
+                      icon={File}
+                      onClick={() => {
+                        void choose('file');
+                      }}
+                    >
+                      {t('models.addSheet.chooseFile')}
+                    </Button>
+                    <Button
+                      size="sm"
+                      icon={FolderOpen}
+                      onClick={() => {
+                        void choose('folder');
+                      }}
+                    >
+                      {t('models.addSheet.chooseFolder')}
+                    </Button>
+                  </div>
+                </>
+              )}
+            </Field>
+            <Field label={t('models.addSheet.name')} hint={t('models.addSheet.nameHint')} message={shown.name === undefined ? undefined : dynamic(shown.name)} tone="error">
+              {(control) => (
+                <Input
+                  {...control}
+                  value={form.name}
+                  autoComplete="off"
+                  onChange={(event) => {
+                    set({ name: event.target.value });
+                  }}
+                />
+              )}
+            </Field>
+            <Field label={t('models.addSheet.engine')} message={installed.length === 0 ? t('models.addSheet.engineNone') : shown.engine === undefined ? undefined : dynamic(shown.engine)} tone={installed.length === 0 || shown.engine !== undefined ? 'error' : 'neutral'}>
+              {(control) => (
+                <Select
+                  id={control.id}
+                  label={t('models.addSheet.engine')}
+                  value={form.runtimeId}
+                  onValueChange={(runtimeId) => {
+                    set({ runtimeId });
+                  }}
+                  disabled={installed.length === 0}
+                  entries={installed.map((runtime) => ({ value: runtime.id, label: runtimeChoice(runtime) }))}
+                  className="w-full"
+                />
+              )}
+            </Field>
+            <Field label={t('models.addSheet.context')} hint={t('models.addSheet.contextHint')} message={shown.context === undefined ? undefined : dynamic(shown.context)} tone="error">
+              {(control) => (
+                <Input
+                  {...control}
+                  numeric
+                  inputMode="numeric"
+                  value={form.context}
+                  autoComplete="off"
+                  onChange={(event) => {
+                    set({ context: event.target.value });
+                  }}
+                />
+              )}
+            </Field>
+            {refusal === null ? null : (
+              <div role="alert">
+                <FieldMessage tone="error">{refusal}</FieldMessage>
+              </div>
+            )}
+          </TabsContent>
+        </SheetContent>
+      </Tabs>
+    </Sheet>
+  );
+}

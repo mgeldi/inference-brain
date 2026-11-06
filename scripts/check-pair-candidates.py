@@ -1,0 +1,262 @@
+#!/usr/bin/env python3
+"""Check the figures of pairs/candidates.toml against the Hugging Face hub and the GGUF headers.
+
+    python3 -B scripts/check-pair-candidates.py [--file pairs/candidates.toml]
+
+Needs the network and Python 3.11 (`tomllib`); stdlib only. It is NOT a step of scripts/check.sh,
+because the gate runs offline: a curator runs it when a candidate is added or changed, and before a
+release. For each candidate it checks
+
+1. the hub's model info: the repository is not gated, and its licence is the one the file states;
+2. the hub's file listing: the size and the SHA-256 (the LFS object id) of the file;
+3. the GGUF header, read with a ranged request so that no weights are downloaded: the context
+   length, the layers, the heads, the head sizes, the sliding window, the latent rank, the experts,
+   and `dense_bytes`, the bytes of the tensors that are not routed experts (their names do not
+   contain `_exps`).
+
+On a mismatch it prints `id: field stated X, hub/header says Y` and exits 1. It never writes the
+file: the curator edits it. Exit 2 means the check itself could not run (network, a header that
+does not parse).
+"""
+
+import argparse
+import json
+import struct
+import sys
+import tomllib
+import urllib.error
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+HUB = "https://huggingface.co"
+FIRST_RANGE = 8 * 1024 * 1024
+MAX_RANGE = 256 * 1024 * 1024
+DEFAULT_ALIGNMENT = 32
+TIMEOUT_SECONDS = 60
+
+# GGUF value types: name -> (struct format, size) for the fixed-size ones.
+FIXED = {0: ("<B", 1), 1: ("<b", 1), 2: ("<H", 2), 3: ("<h", 2), 4: ("<I", 4), 5: ("<i", 4),
+         6: ("<f", 4), 7: ("<?", 1), 10: ("<Q", 8), 11: ("<q", 8), 12: ("<d", 8)}
+STRING, ARRAY = 8, 9
+
+# The header keys that carry the figures of a candidate, after `<arch>.`, and the key of the file's
+# `[candidate.header]` table each one is compared with.
+HEADER_KEYS = {
+    "context_length": "context_length",
+    "block_count": "block_count",
+    "attention.head_count": "head_count",
+    "attention.head_count_kv": "head_count_kv",
+    "attention.key_length": "key_length",
+    "attention.value_length": "value_length",
+    "attention.sliding_window": "sliding_window",
+    "attention.kv_lora_rank": "kv_lora_rank",
+    "expert_count": "expert_count",
+    "expert_used_count": "expert_used_count",
+}
+
+
+class NeedMore(Exception):
+    """The bytes read so far end inside the header: ask for more."""
+
+
+class Unreadable(Exception):
+    """The bytes are not a GGUF header."""
+
+
+class Reader:
+    def __init__(self, data):
+        self.data = data
+        self.at = 0
+
+    def take(self, count):
+        end = self.at + count
+        if end > len(self.data):
+            raise NeedMore()
+        chunk = self.data[self.at:end]
+        self.at = end
+        return chunk
+
+    def unpack(self, fmt, size):
+        return struct.unpack(fmt, self.take(size))[0]
+
+    def string(self):
+        return self.take(self.unpack("<Q", 8)).decode("utf-8", errors="replace")
+
+    def skip(self, count):
+        self.take(count)
+
+
+def read_value(reader, kind):
+    if kind in FIXED:
+        fmt, size = FIXED[kind]
+        return reader.unpack(fmt, size)
+    if kind == STRING:
+        return reader.string()
+    if kind == ARRAY:
+        item = reader.unpack("<I", 4)
+        count = reader.unpack("<Q", 8)
+        if item in FIXED:
+            fmt, size = FIXED[item]
+            raw = reader.take(size * count)
+            return list(struct.unpack(f"<{count}{fmt[1]}", raw)) if count <= 4096 else []
+        values = [read_value(reader, item) for _ in range(count)]
+        return values if count <= 4096 else []
+    raise Unreadable(f"unknown value type {kind}")
+
+
+def parse_gguf(data):
+    """(metadata, tensors, data_start) of a GGUF header in `data`; NeedMore when it is cut off.
+
+    `tensors` is a list of (name, offset) in file order; sizes come from the offsets.
+    """
+    reader = Reader(data)
+    if reader.take(4) != b"GGUF":
+        raise Unreadable("not a GGUF file")
+    version = reader.unpack("<I", 4)
+    if version < 2:
+        raise Unreadable(f"GGUF version {version} is not read")
+    tensor_count = reader.unpack("<Q", 8)
+    kv_count = reader.unpack("<Q", 8)
+    metadata = {}
+    for _ in range(kv_count):
+        key = reader.string()
+        kind = reader.unpack("<I", 4)
+        metadata[key] = read_value(reader, kind)
+    tensors = []
+    for _ in range(tensor_count):
+        name = reader.string()
+        dims = reader.unpack("<I", 4)
+        reader.skip(8 * dims)
+        reader.skip(4)  # the tensor type
+        tensors.append((name, reader.unpack("<Q", 8)))
+    alignment = int(metadata.get("general.alignment", DEFAULT_ALIGNMENT)) or DEFAULT_ALIGNMENT
+    data_start = -(-reader.at // alignment) * alignment
+    return metadata, tensors, data_start
+
+
+def tensor_bytes(tensors, data_end):
+    """[(name, bytes)]: a tensor runs to the next offset, the last one to `data_end`."""
+    ordered = sorted(tensors, key=lambda tensor: tensor[1])
+    ends = [offset for _, offset in ordered[1:]] + [data_end]
+    return [(name, end - offset) for (name, offset), end in zip(ordered, ends)]
+
+
+def header_figures(metadata, tensors, data_start, size_bytes):
+    """The figures of a candidate's `[candidate.header]` that the header states."""
+    arch = metadata.get("general.architecture", "")
+    figures = {}
+    for key, name in HEADER_KEYS.items():
+        value = metadata.get(f"{arch}.{key}")
+        if value is not None:
+            figures[name] = value
+    sizes = tensor_bytes(tensors, size_bytes - data_start)
+    figures["dense_bytes"] = sum(size for name, size in sizes if "_exps" not in name)
+    return figures
+
+
+class Hub:
+    """The few requests the check makes. A test puts its own in this place."""
+
+    def get(self, url, headers=None, limit=None):
+        """(body, headers). With a `limit`, at most that many bytes are read, whatever the server
+        sends: a mirror that ignores `Range` and answers 200 must not stream a whole model."""
+        request = urllib.request.Request(url, headers=headers or {})
+        with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:
+            return response.read(limit), dict(response.headers)
+
+    def json(self, url):
+        body, _ = self.get(url)
+        return json.loads(body)
+
+    def tree(self, repo):
+        """Every file entry of the repository's main branch, following the listing's pages."""
+        entries, url = [], f"{HUB}/api/models/{repo}/tree/main"
+        while url:
+            body, headers = self.get(url)
+            entries.extend(json.loads(body))
+            url = next_page(headers.get("Link", ""))
+        return entries
+
+    def head(self, repo, file, count):
+        url = f"{HUB}/{repo}/resolve/main/{urllib.parse.quote(file)}"
+        body, _ = self.get(url, {"Range": f"bytes=0-{count - 1}"}, limit=count)
+        return body
+
+
+def next_page(link):
+    """The URL of rel="next" in a Link header, or None."""
+    for part in link.split(","):
+        pieces = part.split(";")
+        if len(pieces) > 1 and 'rel="next"' in pieces[1]:
+            return pieces[0].strip().strip("<>")
+    return None
+
+
+def read_header(hub, repo, file, size_bytes):
+    """The parsed header, asking for twice as many bytes each time it is cut off."""
+    count = FIRST_RANGE
+    while True:
+        data = hub.head(repo, file, count)
+        try:
+            return header_figures(*parse_gguf(data), size_bytes)
+        except NeedMore:
+            if count >= MAX_RANGE or len(data) < count:
+                raise Unreadable(f"the header of {file} is longer than {MAX_RANGE} bytes")
+            count *= 2
+
+
+def check_candidate(hub, candidate):
+    """[(field, stated, found)] for one candidate: every mismatch, in the order of the file."""
+    model, header = candidate["model"], candidate.get("header", {})
+    problems = []
+    info = hub.json(f"{HUB}/api/models/{model['repo']}")
+    if info.get("gated"):
+        problems.append(("gated", False, info.get("gated")))
+    licence = (info.get("cardData") or {}).get("license")
+    if licence != model["licence"]:
+        problems.append(("model.licence", model["licence"], licence))
+    entry = next((e for e in hub.tree(model["repo"]) if e.get("path") == model["file"]), None)
+    if entry is None:
+        return problems + [("model.file", model["file"], None)]
+    if entry.get("size") != model.get("size_bytes"):
+        problems.append(("model.size_bytes", model.get("size_bytes"), entry.get("size")))
+    digest = (entry.get("lfs") or {}).get("oid")
+    if digest != model.get("sha256"):
+        problems.append(("model.sha256", model.get("sha256"), digest))
+    found = read_header(hub, model["repo"], model["file"], entry.get("size") or 0)
+    for field, value in found.items():
+        if header.get(field) != value:
+            problems.append((f"header.{field}", header.get(field), value))
+    for field in sorted(header.keys() - found.keys()):
+        problems.append((f"header.{field}", header[field], None))
+    return problems
+
+
+def run(path, hub):
+    candidates = tomllib.loads(Path(path).read_text(encoding="utf-8")).get("candidate", [])
+    failed = False
+    for candidate in candidates:
+        problems = check_candidate(hub, candidate)
+        for field, stated, found in problems:
+            print(f"{candidate['id']}: {field} stated {stated}, hub/header says {found}")
+        failed = failed or bool(problems)
+        if not problems:
+            print(f"{candidate['id']}: ok")
+    return 1 if failed else 0
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser.add_argument("--file", default=str(ROOT / "pairs" / "candidates.toml"))
+    arguments = parser.parse_args(argv)
+    try:
+        return run(arguments.file, Hub())
+    except (urllib.error.URLError, OSError, Unreadable) as error:
+        print(f"check-pair-candidates: could not check: {error}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

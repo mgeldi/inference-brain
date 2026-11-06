@@ -1,0 +1,129 @@
+// The wire shapes of the Hugging Face actions (T-058a): what `SearchModels` answers and what
+// `DownloadModel` ends with, as the job's `result`. The Rust half of each is named beside it:
+// `SearchHits`, `RepoHit`, `HubFile`, `QuantFit` and `FileRole` of `src/product/service/hf/`
+// (search.rs, files.rs), and the JSON `done` of `hf/publish.rs` for the download.
+//
+// The window never talks to the hub: it sends the two actions through `IbApi.dispatch` and reads
+// the job's `result` with these schemas. The reader is tolerant the way `schemas.ts` is and repeats
+// its private helpers: a key that is missing, or `null` where the Rust type has no `Option`, reads
+// as its default; a key this build does not know is ignored; a file role this build does not know
+// reads as `unknown` (which no download is offered for). A value of the wrong type is an error, and
+// every reader of these documents goes through the schemas below.
+//
+// The one credential of the feature is `huggingface-token` (`TOKEN_CREDENTIAL` of hf.rs): stored
+// through the `store_credential` action like every other, read only by the Rust side.
+import { z } from 'zod';
+
+const text = z
+  .string()
+  .nullish()
+  .transform((value) => value ?? '');
+const count = z
+  .number()
+  .nullish()
+  .transform((value) => value ?? 0);
+const flag = z
+  .boolean()
+  .nullish()
+  .transform((value) => value ?? false);
+
+/** An `Option<T>` of the Rust types: absent and `null` both read as `null`. */
+function maybe<T extends z.ZodType>(schema: T) {
+  return schema.nullish().transform((value) => value ?? null);
+}
+
+/** A `Vec<T>`: absent and `null` read as the empty list. */
+function list<T extends z.ZodType>(item: T) {
+  return z
+    .array(item)
+    .nullish()
+    .transform((value) => value ?? []);
+}
+
+/** A closed set of words: any other word is `unknown`. */
+function word<const W extends readonly [string, ...string[]]>(words: W) {
+  return z
+    .string()
+    .nullish()
+    .transform((value): W[number] | 'unknown' => words.find((candidate) => candidate === value) ?? 'unknown');
+}
+
+/** `FileRole` of files.rs: what a GGUF file of a repository is, as far as its name says. */
+export const FILE_ROLES = ['model', 'shard', 'projector', 'importance_matrix'] as const;
+
+/** The name of the credential the hub client reads (`TOKEN_CREDENTIAL`). */
+export const HF_TOKEN_CREDENTIAL = 'huggingface-token';
+
+/** `HubFile` of files.rs: one file of a repository. */
+export const HubFileSchema = z.object({
+  /** The path inside the repository, exactly as the hub names it. */
+  path: z.string(),
+  /** The quantisation its name states (`Q4_K_M`), when it states one. */
+  quant: maybe(z.string()),
+  role: word(FILE_ROLES),
+  /** Its published size in bytes. */
+  bytes: count,
+  /** The SHA-256 the hub publishes for it; `null` when it publishes none (then it is not downloaded). */
+  sha256: maybe(z.string()),
+});
+
+/** `QuantFit` of files.rs: the file this machine's memory fits, with the words that say why. */
+export const QuantFitSchema = z.object({
+  chosen: maybe(HubFileSchema),
+  /** The library's own sentence: the budget, the choice and what was left out. Shown as it stands. */
+  reason: text,
+});
+
+/** `RepoHit` of search.rs: one repository of a search. */
+export const RepoHitSchema = z.object({
+  /** `owner/name`. */
+  repo: z.string(),
+  downloads: count,
+  likes: count,
+  /** Serving its files asks for an account that was given access. */
+  gated: flag,
+  /** The licence its card records, in the author's word; `null` when none is recorded. */
+  licence: maybe(z.string()),
+  /** Its GGUF files, smallest first. Empty when the repository would not answer (`note`). */
+  files: list(HubFileSchema),
+  fit: maybe(QuantFitSchema),
+  /** What the hub said when the repository would not answer. */
+  note: maybe(z.string()),
+});
+
+/** `SearchHits` of search.rs: a whole search answer. */
+export const SearchHitsSchema = z.object({
+  query: text,
+  repos: list(RepoHitSchema),
+  token_credential: text,
+  /** What to say about the token when the keyring could not be read. */
+  token_note: maybe(z.string()),
+});
+
+/** The row a download added to the catalog (`added` of `hf/register.rs`): the key it took and the name it shows. */
+export const AddedRowSchema = z.object({ key: z.string(), name: text });
+
+/**
+ * The result of a finished `DownloadModel` job: the verified file and where it is. A download that was
+ * asked to add the row ends with `added` (the row it wrote) or with `add_error` (why it could not: the
+ * file is in the models folder all the same); one that was not asked states neither.
+ */
+export const DownloadResultSchema = z.object({
+  repo: z.string(),
+  file: z.string(),
+  /** Where the file is, in the product's models folder. */
+  path: z.string(),
+  bytes: count,
+  /** The digest the hub published, which the file was verified against. */
+  sha256: z.string(),
+  licence: text,
+  added: maybe(AddedRowSchema),
+  add_error: maybe(z.string()),
+});
+
+export type HubFile = z.output<typeof HubFileSchema>;
+export type QuantFit = z.output<typeof QuantFitSchema>;
+export type RepoHit = z.output<typeof RepoHitSchema>;
+export type SearchHits = z.output<typeof SearchHitsSchema>;
+export type DownloadResult = z.output<typeof DownloadResultSchema>;
+export type AddedRow = z.output<typeof AddedRowSchema>;

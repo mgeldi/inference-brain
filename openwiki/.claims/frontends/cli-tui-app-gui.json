@@ -1,0 +1,156 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:4c6bf68df620421d67b0da78c5a39fe4a29f7e3f7efcb5a0a3bc2b2170ae2db8",
+  "claims": [
+    {
+      "id": "claim_73b114bd2c184bac95ffd0fcfec7f8cb",
+      "statement": "ib's main function disables core dumps, takes performance-run as a special first argument that reads no catalog, takes --config before or after the command, and selects between a one-shot TUI session (no command), help, and a command.",
+      "evidence": [
+        {
+          "resource": "repo://src/cli/mod.rs#L35-L82",
+          "version": "repo-lines-v1:sha256:5c22930f09870a9a90db6011fb8e80ba1df5a0bf53560c8e929a5620ca67e3e9:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYyMGZlMDY1NjQ2YjNjZGE4OTc2MjdiMDlhYzgwY2Q3MmM3M2UzMzEzMmZiZGUzZjVhYjIwMzcwMGU5YTQ2YmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI1YWIzYzhkNjU2NDNiMmFiZGE0NTAyNjg1ZTJhNGE2ZTExMTlhM2RjZGYwYTNjMGE0ZDc5YjM5MjRhZWZlZTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgzOGE2NzQzYjAzZDc0NmNhMGRmZTVkZjNlMDdjNDZiZWIxMTg5NWMxZDYwZjhkOGZiOTMwMTk4NzZiYjFiZjkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_43d67b8ee6ea4a4fbeb96b031f790765",
+      "statement": "run_command answers app, migrate, profile, gateway, hibernation settings, tui, the plain read commands, switch, mode and the plain post commands (stop, fallback, restart, shutdown, unload, start) before any catalog is loaded, and only daemon, launch, dry-run, models, doctor, health and print-env load the catalog.",
+      "evidence": [
+        {
+          "resource": "repo://src/cli/mod.rs#L96-L168",
+          "version": "repo-lines-v1:sha256:7cb64ad631e9a83e55678a1bf93eabb382e38a9d41d6d2602b61b532f13171e7:eyJzZWxlY3RlZExpbmVDb3VudCI6NzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyMWUzOTM0NDJhOWRhMmY0NzFjZWE2ZjMxOWUwOGY0MWM4MDZlMjRiMmY4YjE1ZjE2ZGE3MzM5ZjAxMDRkYzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY5YjcyNGViNTM0ODZjMzE3MzY1YWUzODZhMDQxYWE4NGFjNjU2Mjc5YTBkMTY1ZDQyNDk3N2NlMTY4MDUwZWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE5ZWQwMWEyODlhOTFkNTg2YmFiNGE3YjNiNDY0NGNjN2Q2YjBlOGQ0MDA0ZWIwZmVjZjM4MThiNTkyYTNhMDYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_8faca6c6112642338add1addb021912f",
+      "statement": "HELP_TEXT in src/cli/help.rs is the command list that tests/test_docs_drift.py checks against documentation, so a command change must update it in the same commit.",
+      "evidence": [
+        {
+          "resource": "repo://src/cli/help.rs#L1-L12",
+          "version": "repo-lines-v1:sha256:3b76483ce6c844e32f27f88d97a798fc7a729e90571165359ed3c44016139201:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyNzcxYzkyNTE3NTY3ZmE4YTQzYTYzYTA2NGRhZmEyNjAwYzM1YTMzZDk1ZjhkYjEyNTFhYjhjODYxODY0M2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNiZTFlZDA4ODliMDI4ZTg4YWJlNTk2NDIxNGQ5OWJhNzgwZDY1ZGRlYjQxZGM2Y2Y3MzE3NWRjMThmMDhjMjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA4NzNjMmU1M2UwM2Q1YjNjNWQ0ZTliZGU3OGM3ZDYwZjYyOGNjMjlkZWFmMTQ1ZWEzZDVkNjg0ODczMWNlMzkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a6025cff8905493c9f77cc1a518d4cee",
+      "statement": "ControlClient makes one request per call on a fresh connection, with a 3 second read timeout and a 120 second mutation timeout, and an optional client header that the TUI sets to tui-poll for its background polls.",
+      "evidence": [
+        {
+          "resource": "repo://src/protocol/client.rs#L20-L60",
+          "version": "repo-lines-v1:sha256:fbdd1fc763ff9e4cbbf051cf24d27727b8b36b543f5d66594ecf1321e624f781:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhMzFmMzdmYTNiNTRlMGY2ZTdmZTVlOWVlMjQxOGExM2IzYzdmYzFmNmFiOGU4NTYxODVmNDEyMjFhZTQ2YWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFhMjIxYWYwOThmNWQwYTgwMWMxMDI2YWI1OTg4NjU0MDRmOTY5N2RkZTE1ZjA2MThiMjg4MDBhZTgxOWJiMTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBhMWNjZDY0NjNmNGJkZjAxM2Y4ODc0MThjOWVkOWRlODM0YjM5NTUzNjYzNzgxOWM4ZTM4YTg4ODc1ZGFjMGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg5OTMxOTk4NWI2NTc1YjE5MjJhNmYyNjcyMzQwMTdhZTRhMGNhNTY3YjRmYjMxMWMzM2UzZmI0YmQ4NWFiOWYifQ"
+        },
+        {
+          "resource": "repo://src/tui/mod.rs#L119-L119",
+          "version": "repo-lines-v1:sha256:c0a3d70255987a12ad49273c809f2fc4a520862c5ebe02ba1c6ca22c1ed7913d:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzBhM2Q3MDI1NTk4N2ExMmFkNDkyNzNjODA5ZjJmYzRhNTIwODYyYzVlYmUwMmJhMWM2Y2EyMmMxZWQ3OTEzZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzBhM2Q3MDI1NTk4N2ExMmFkNDkyNzNjODA5ZjJmYzRhNTIwODYyYzVlYmUwMmJhMWM2Y2EyMmMxZWQ3OTEzZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTVmZjVjZjgwNDJkNTYyYTg4MjEyZTQxZTQzMTFhZWM0Y2UxZjk3MWY2MzhkYmZiNzUzYjE1M2IwNDk5N2QxMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjE5YTU0MjYxYmZmNTJjN2IxYThhMDgxNWY4NzA1YmJmNDExOGY3MzVhNjI0YjEzOGNiNDNkMzc1YjUzOTRhMyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_a23ca8b4817f444db616ab062ed2caa9",
+      "statement": "ib with no arguments attaches to a running daemon or hosts one on a thread for the session; the TUI polls /dashboard on its own thread with models_rev to avoid resending an unchanged model list, and sends mutations as PendingActions one at a time through an ActionWorker.",
+      "evidence": [
+        {
+          "resource": "repo://src/cli/session.rs#L1-L35",
+          "version": "repo-lines-v1:sha256:9146cfbe0872f9082589f79e0b9805315e09f36293230de7e27be9b2291a4ca2:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyOTM1OWY1YzMxNmI3NjFkY2Y4MjkxZjNjZDRlZWUxODMzZDQzMThjY2E2YzAwMWZiYzUwNDQyMGIxODc5MTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRjYTNjYTM2NDMwZDYyOTVmY2VhMmJjNGM3NmUxOWMxN2UxODAzMjUyNjU3OWNhZjNmZjc2ZjdhZWVmMDg5NTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU0MjVhMDc0M2RiMTUzYzU4ZjVjZDg5MzAxMjc5OTJjYTY1YWFiMjMyNzQ4MjBlZjU0OGIxNTViNzAzYTM4MzYifQ"
+        },
+        {
+          "resource": "repo://src/tui/dashboard.rs#L150-L165",
+          "version": "repo-lines-v1:sha256:2706fc64ea55d73afd95d13a674b595cc79d8e12902575f9f2439fa925db236b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhNWFhZDc3OWIwOTEyMWNmMzYxYmQzMWRmYzNlOTUzOGMwNWVkM2RlNjBmYmM5MWVhYTQwYTI4NjZjMzczNjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM2NmVhNGFhMTYzNzhjN2RjNDc1ZTY3ZmE2YjY4OTczM2FiMWRhZGQxYzYxYzVlOTk5YzFjMTA0MDM3YzY4MjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRmNzcxNzYyNGE0NmMxMzAxZDE0MDc2ZWNlYjIxMDhlNWZlNzYxOTgxNDJlNGE4MGQxY2U3ODU2YjI4YTk1MzYifQ"
+        },
+        {
+          "resource": "repo://src/tui/mod.rs#L1-L22",
+          "version": "repo-lines-v1:sha256:3353b6686243005d239362ae0f25311520cece322ac5ab15e9fa99d1c85db197:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRjYTQ5ODg1MjJmZTUzNDE2MzViZGNhY2IyMjc4MzFkNWIwZTMwOTMwMGRjMDA2NzhlYjJhNTQ2NjU2MzNkZDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ0YTQ3YTVlOWVhZjFjM2E4NjJhYzU3OWI1NzUzY2ZlMDFkMjE3YTJlYmZiNGEwNGVmODQ3YWU4OWM5MDcxYjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVlZmNhZDBiMjZjYzQ5Y2I5YTNiYjRkZWYzNzk5ZmU1MjczNTI4OWY1ZDBmYWU4ZmEwMzU2YmIzOGNiOTM0MDcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_440de0e3851e4714a377b2cde53e1a8a",
+      "statement": "The tray app run_app loads app.toml, supports --check-config without starting anything, exits at once for --autostart when the Start at login toggle is off, takes a per-user app lock, and starts the daemon as a child that dies with the app; with the tray feature on Unix it runs the D-Bus tray, otherwise a headless loop polling status every second.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/mod.rs#L1-L30",
+          "version": "repo-lines-v1:sha256:0e2ad14cce12863dfa1e136e6d151cb8bf9de55bbee2a212ec00de056903d03e:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFmYTc0NDcyMDc0YWQ1OTRlZTQ2ZDNlZTdlM2FmY2Y4MDY5NjVjNzJmM2VjYmNlMDZjMWJhMzg3YjM3OTY4NWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU4ODQ3MDYxM2I0OGIyNDIyZjA5NjgwZDQzMGQ3Y2VlODQ2NmM5ZTcwMTZhYmNiYjljZWU0MzFiZDI2NjA4N2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc5OGNiNmRhNzZlNjJiMDM4ZjI0ODEzMzI4MDhkYjc2NDg4ZTMwNWRjZGYzOTY3NGI4MmY5MmVmOWY1MmQ2ZjMifQ"
+        },
+        {
+          "resource": "repo://src/app/mod.rs#L58-L140",
+          "version": "repo-lines-v1:sha256:c8ee894684fe2554297024cae922c1fd3a6b498fb951f2fa709c2faecd9dbc82:eyJzZWxlY3RlZExpbmVDb3VudCI6ODMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5YTQ5YmY3Y2NmY2Q3MWViM2I4MTFhMDkxZTc3NjYzMjk4NjM5NTY3NzhkM2I3NzdmMGM4YTA0ZDFiNGZmNzYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQwNjYyNjAyOTFjODc0OWM5M2Y5MGEwNTk2ODAyMzk3NjM0ZTUwZDg5NDM4N2M3ZTEyYWQ0Mjc2MWU3M2RjMDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7489491bd57d4388b7d0cc4550f56f08",
+      "statement": "DaemonChild::quit asks the daemon to shut down over the control client and waits until the deadline for an owned child (killing a daemon that ignores shutdown), or only waits for the socket to disappear for an attached daemon.",
+      "evidence": [
+        {
+          "resource": "repo://src/app/daemon_child.rs#L215-L260",
+          "version": "repo-lines-v1:sha256:dc21d3be7678bc1b798a27b39926c1bec94efd5cee6f6058b8b39aeb33da5e8b:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkYWUyYThkNTk2OTUxZTg2ZWViYjBhNzdjYTZkYzZjZjQ1NjY2NjMzNDNiYWIxYjdjYjVhNGY4MzI2M2NjOTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAyOTRmODIxYTFiN2M5ZDlmOGViZDFhNDlhZmI3MzE4YTY5M2Q2NmE5M2UzNmE5N2MyNjVhNWU2YTdkNGVlNjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRjMzZiNzU1NWI4MjQ4MzYyZDdkOTUxNTA4NDk5MDBlZWFjNzg5NjI5ZjliNDMzMWIyZTM2NzJhMzNkMzUyZTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI0YTM2NWE5MGVjMTFlOTA0MzI3NTJjZjkzNzZlYzVlZDM2YjgwYmE1ZThlNjg1NGZjZjk4OTcwZDMwNDQ0NjkifQ"
+        },
+        {
+          "resource": "repo://src/app/daemon_child.rs#L290-L306",
+          "version": "repo-lines-v1:sha256:32c7c73e568d2e24ba0397ee1b7d202106b8a0bb4ede5c8514d877ceee875c14:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1OGM4M2Q1MjEzOWFmODM0OTk3ODJhYmUzM2ViZTZlMTIxYTgzNGQ3NmU0NDA5N2I3MzFlM2Y1Mjc5ZGIzN2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEwMGRiMDQwZjI5MDliZjk3OGZmMGE5NTZhNTVlODNjNjUzNDE4ZGU2YmI2OGY4MDQxZGE5NzZmOGQzZDIyNzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk3NDI1NGQ1OGMwMDljYjk2MzVhODVkYjJkMzk4ZjZhNzRiZmI2NzZmODUxNjhlYWQ0NWVmZjk1OTBlZTkxMGIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b587d0a5f22f4766b8c94f6f1291e79c",
+      "statement": "ProductService makes every change a ProductAction job on its own thread returning a job id at once, writes a catalog with models only after a validator (by default the in-process doctor) accepts it, never starts a model by being opened, and owns a supervisor it started, killing its process group at the shutdown deadline.",
+      "evidence": [
+        {
+          "resource": "repo://src/product/service.rs#L1-L25",
+          "version": "repo-lines-v1:sha256:ee428d80b3e9dbd9c2ae4bf62e90b0ee3c7c47b9f3b303c148274c6432397d92:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwZDExYzU5OTZiMDBmZWY1MDY1ZWI1YTZmY2YwYWI4NWUxYWU4MTM0ZmMzNjA0MTk3ZDg1NTBjMWY5YjhmY2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhMWQxYTYzMzkwMjI5Yzc5ODM0N2U4M2EwNDA1NDQxYzk0MDAwMzUyODRhZDE2OGMxYmY2Y2RmMWQ3MGEzNzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAyODEyYjZhY2RkMDhkYjg0MDM4MmEzMTllODUyMmQ0ZjAwNGQ0MjFhNGU3MjQwYjlhZDNmNTdlYWVlYTM3OTQifQ"
+        },
+        {
+          "resource": "repo://src/product/types.rs#L274-L314",
+          "version": "repo-lines-v1:sha256:425c7ed0584e2c182b60dc249044a675660c477089de3365e2882739e7c1cd22:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI1MTI5Mjg0YTA4ODAyNTRhYjJlMGFhMTExNjkyNzkyMWU1NmEwMzBlY2RjM2NkYWY1ODUyMDc5NDhhN2IyNjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmMGNkYjk3MmE3YmZiN2VkMjQ2ZjlmZjY3MjM4NWU1NWY0OTY4ZmMxMTA0M2RjNWI2ODRkNTFkZmEzMWRiY2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI3MjFmOWEwYWZhYWMwNjAyYTI0MjNiMmM0YjYwMzljMmRmYTQ4ZDc5YTE4YjVlZTdhODc0M2MyODkxYjdiNGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhhNTBlNmM1ZTNiNmYyZTY3NzJkZjc2MDU0OTdkYTBmMTQ4M2Q5OTZhNmMyNDMxZWM3OTViZjc3NjAyZTRiNjEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_8498ee41621c4b7798ef83d1b9264c43",
+      "statement": "The egui GUI is a front end over ProductService with screens for overview, setup, models, backends, operations, settings, diagnostics and privacy; its header says it is being replaced by another desktop app and is frozen to edits needed by compile errors.",
+      "evidence": [
+        {
+          "resource": "repo://src/bin/inference-brain.rs#L1-L8",
+          "version": "repo-lines-v1:sha256:6e42ee09d689a9119d07c58664d098dd031cbcb7e8bcca903e47feadf2687356:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDZjYjVjNTBiYzMwNWQwNDJlMjE0ZGJiNmM4ZGMyOTUzNTMzOGZmNjE5MGFjYWRiNDVhZTQ0Y2QxOTg0NTNkNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDViNGIyZjM3MTI0YjU2MjAxYmNlNzI4MzQ0MzQyNjIzMDk5N2RhMThiMjkwMzgyNGM4NzdhZmMyZDVjNGRkMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTk5MWViYmQ3NTk5YTk1NTk0YjljN2FkZTQyYWYzYzM3NDZlZGI4ZWQ4ZWQ2NDEwYjdkMzBhNmNiN2M1Y2QyOSJ9"
+        },
+        {
+          "resource": "repo://src/gui/mod.rs#L1-L14",
+          "version": "repo-lines-v1:sha256:703db69287c91c2d1c71fafb08f6427707e8ab45b17fec9af96545ae08bd6e6d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQwYzUxNTE1OGVlZDBjNzdhNjYwZDM1YTJjOGQxY2NhYjUxZjY4ZmI1YzU3NzExMmZjOTFkODIwZGQzNDAxODUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI5Mzk5NzA0Y2IyMGFkZGNjOWVlYmQ5OGExN2UwNWNkMzRkMTYzY2E1MzRhYzc3NTYwODJmNmUwN2RiY2YzOGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJlYWIyODAxMjFlMGM5MGQ0OTZkODdmNDM0NTU1NGU4NmMyOTBiYTQ5MGUwNDk1YWFiMzZkOGI1YjM1YmQ3NmQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4f535df7c3e5479bbb55002bd8a33f36",
+      "statement": "start-inference-brain.sh runs ib with the checkout's catalog, preferring target/release/ib then target/debug/ib then cargo run, uses XDG state and cache directories by default, disables core dumps, and does not forward start, unload, shutdown and gateway token.",
+      "evidence": [
+        {
+          "resource": "repo://start-inference-brain.sh#L1-L80",
+          "version": "repo-lines-v1:sha256:8d73d1ec4dd953951bdcb556f676dc4bc71a7cb996009e79c0ea7361c0422d46:eyJzZWxlY3RlZExpbmVDb3VudCI6ODAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFkOTVmYzA0YTgwYzk1MmY0OWNlNDE4ODYyN2M1M2IwZmJlOGM0NDA0MWI5NTJkNTkyYWNkMWRlOTk4NjE0NjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY3MmY1MDhiNzBjZDc0YmEwNWYyMGM1ODQ3OTA0ZTRmNDY5ODllOGM2N2ViOGMyZjMzOGMzZDUwNmJjOTU3YmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhjMDgyNDMyMjNhYjEwYzMyNmUxOTMyYTQ5YjEyZTE5Y2M4OTJhYWExYzBkZDQzYWFhYjZmMzJkNTA5OGJkM2EifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_917e2264c9cf4568a2a082f935b1779b",
+      "statement": "ib gateway token prints the public port's bearer token from the OS keyring to the operator's terminal without contacting the daemon or loading the catalog; an empty keyring prints nothing and fails with CliError::NoGatewayToken.",
+      "evidence": [
+        {
+          "resource": "repo://src/cli/error.rs#L58-L64",
+          "version": "repo-lines-v1:sha256:23c87eeeb6e8965bd19db62b30eb662ef48e8059287063d39e0d16daccaad43c:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDBjN2VhMTJlMzlhNmVjMDBlZTU1NjI1NmNjMWQ4Y2YyMDU3ZmQ1NjdmMWZiOWZjMTRjZDYxMGViNjI0NTlmOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGVmMGQ2MTA2NWFmMDFhNzM5MmUwNTFkMDY5MDhhYjUxYjIzMWYyZTljNGUzODkxYWY2MzAyNmI2NzZlNjVhMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDBhYTcwNjBkZjhmYmI2OTg5NWE2ODgyYWJjZGU0YTMwNjEzYTIyOGJkMzljMTc4Zjk5MGFjYmFlODI3ZmQ0ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGNlMTJiMGYyNDdlZjEyNjI4MWNkNzEwNWI1MzgwMWI4OTkxNTk3ZTMwMjczOTc3YWVkMDNhMjUzYjZkZTA3MCJ9"
+        },
+        {
+          "resource": "repo://src/cli/gateway.rs#L1-L40",
+          "version": "repo-lines-v1:sha256:c1123242f224a660856975a81c1ec99766d85f91829986a7ee0d42ac55b94c1d:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA5N2NjOTUwOGFkNmVhNzJiNzgxMmM2N2NiZWRjMjg1YjlmMzMyYzAzNTQ4NWRhYjlhNWY2MmU2NWE3NmM5MmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFiOWJkODY2ZWQyNmQxZjUzZTNiMWJjNmZmMmM3ZjEyZTRiMTI5M2RkYTg4NDM5MjZlOTA2ODY3YThiNjRkNmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE0Yzg5YzYzMGViODA2N2M5YWY1ODlmNDhlNjc4ZGE4YTc4ODFjZjMxZmU0YWZmZTkyY2M3NjAxOTgyMjFlZmYifQ"
+        },
+        {
+          "resource": "repo://src/cli/mod.rs#L109-L112",
+          "version": "repo-lines-v1:sha256:40f6a4775d5c6f610d4381947a5cd2f4e8e1dc5ab2dab7b33f92473f931ffb8b:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTg0YzhjMTViODQ3OTg5NDg5Y2RiZTYxZDY2NmU5ZDBkNTE4M2RhOWEwYTBhOGI5YzAxMzlmOWEyNjM3NjVlMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjA2YmU1NGJiMWJjMWY1OTYxMGIwOGIzYWRlMWQwYjI4YWY4YTNhYTUwMTgyZWQ2ODA2MWY0NGE2OWNjNTAxNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmExODM5MTMwMTYwOTk2MDhlMTFhOTMxNzgzMDdhMGE0OWFlOWIxNDhlMjU4YzA0NTIzM2U1NTE0ZGZlNDY4ZiJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.6.1",
+    "at": "2026-10-29T10:32:43.265Z"
+  }
+}

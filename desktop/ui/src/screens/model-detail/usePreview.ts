@@ -1,0 +1,108 @@
+// The preview of a model with some edits staged, as the page needs it: the answer that belongs to
+// the edits as they are now (an answer that arrives late for older edits is dropped), kept in view
+// while the next one is on its way so that the rail does not blink, and refreshed when what the
+// preview reads has changed (the catalog row, the model that runs).
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+
+import { IbError } from '../../api';
+import type { KnobEdit, ProfilePreview } from '../../api/preview';
+import { useApi } from '../../app/AppContext';
+import { BROWSER_TIMERS, PREVIEW_DEBOUNCE_MS, debounced } from './debounce';
+
+export interface PreviewState {
+  readonly preview: ProfilePreview | null;
+  /** A preview is being asked for or is on its way. */
+  readonly pending: boolean;
+  /** The words of the last refusal, or `null` when the last ask was answered. */
+  readonly error: string | null;
+}
+
+const FIRST: PreviewState = { preview: null, pending: true, error: null };
+
+/** The words of a failed preview: the shell's own sentence, empty when it said none. */
+export function wordsOfPreviewFailure(failure: unknown): string {
+  return (failure instanceof IbError || failure instanceof Error ? failure.message : '').trim();
+}
+
+export interface UsePreview {
+  readonly state: PreviewState;
+  /** Asks now for what is waiting for the rest of the debounce (the pointer let go of the slider). */
+  readonly flush: () => void;
+}
+
+/** What the preview is asked for: the typed edits and, when raw arguments are being typed, their tokens. */
+interface Wanted {
+  readonly edits: readonly KnobEdit[];
+  readonly args: readonly string[] | null;
+}
+
+/**
+ * `edits` staged on `modelKey`. `refreshKey` changes when what the preview reads has changed.
+ * `enabled` false asks for nothing and keeps what was answered. `args` are the raw arguments being
+ * typed, not saved: a daemon that can preview them (`api.expert`) answers for them, any other
+ * answers for the saved row and the page says so.
+ */
+export function useProfilePreview(
+  modelKey: string,
+  edits: readonly KnobEdit[],
+  refreshKey: string,
+  enabled = true,
+  args: readonly string[] | null = null,
+): UsePreview {
+  const api = useApi();
+  const [state, setState] = useState<PreviewState>(FIRST);
+  const sequence = useRef(0);
+  const signature = JSON.stringify([edits, args]);
+  const latest = useRef<Wanted>({ edits, args });
+  latest.current = { edits, args };
+
+  const ask = useMemo(
+    () =>
+      debounced<Wanted>(
+        (wanted) => {
+          sequence.current += 1;
+          const mine = sequence.current;
+          setState((before) => ({ ...before, pending: true }));
+          const answer =
+            wanted.args !== null && api.expert !== undefined
+              ? api.expert.previewArgs(modelKey, wanted.edits, wanted.args)
+              : api.preview(modelKey, wanted.edits);
+          answer.then(
+            (preview) => {
+              if (mine === sequence.current) setState({ preview, pending: false, error: null });
+            },
+            (failure: unknown) => {
+              if (mine === sequence.current) setState((before) => ({ ...before, pending: false, error: wordsOfPreviewFailure(failure) }));
+            },
+          );
+        },
+        PREVIEW_DEBOUNCE_MS,
+        BROWSER_TIMERS,
+      ),
+    [api, modelKey],
+  );
+
+  const empty = edits.length === 0 && args === null;
+  useEffect(() => {
+    if (!enabled) return undefined;
+    ask.ask(latest.current);
+    // The first look and a look after a refresh need no rest; an edit does, because more are coming.
+    if (empty) ask.flush();
+    return () => {
+      ask.cancel();
+    };
+  }, [ask, signature, refreshKey, enabled, empty]);
+
+  useEffect(
+    () => () => {
+      // A page that is left answers nothing: the next answer to arrive is dropped.
+      sequence.current += 1;
+    },
+    [],
+  );
+
+  const flush = useCallback(() => {
+    ask.flush();
+  }, [ask]);
+  return { state, flush };
+}

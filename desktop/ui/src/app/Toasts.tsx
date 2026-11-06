@@ -1,0 +1,101 @@
+// The toasts: what the store describes, in the window's language, bottom right, newest on top.
+import { useMemo } from 'react';
+import { useLocation, useNavigate } from 'react-router';
+
+import { Toaster, type ToastData } from '../components/ui/Toast';
+import type { Dashboard, IbApi } from '../api';
+import type { I18n } from '../i18n';
+import { useI18n } from '../i18n/react';
+import { useApi, useAppState, useStore } from './AppContext';
+import { crashAccessOf } from './crashGate';
+import { WIZARD, modelPath } from './routes';
+import { wordsOfToast } from './toastWords';
+import type { AppStore, ToastEntry } from './store';
+
+/**
+ * The one thing a toast offers, taken where the window stands: a toast of a model stopped outside
+ * asks "Why?" only with a crash folder this shell can read (`app/crashGate.ts`), and the answer is the
+ * window's one crash dialog, not a second copy of it. The toast of a download that wrote its row asks
+ * "Open", and opens that model's page — where the person was heading when the bytes came down. Every
+ * other toast that offers something opens the logs, as it always did.
+ */
+function actionOf(
+  entry: ToastEntry,
+  dashboard: Dashboard | null,
+  i18n: I18n,
+  api: IbApi,
+  store: AppStore,
+  openModel: (key: string) => void,
+): ToastData['action'] {
+  if (entry.action === undefined) return undefined;
+  if (entry.action === 'whyCrash') {
+    const crash = crashAccessOf(dashboard, api);
+    if (crash === null) return undefined;
+    return {
+      label: i18n.t('crash.why'),
+      onSelect: () => {
+        store.dispatch({ kind: 'show-crash', path: crash.path });
+      },
+    };
+  }
+  if (entry.action === 'openModel') {
+    // The key the toast was raised with, read where it stands: no key, no offer.
+    const key = entry.modelKey ?? '';
+    if (key === '' || !dashboard?.models.models.some((row) => row.key === key)) return undefined;
+    return {
+      label: i18n.t('notice.open'),
+      onSelect: () => {
+        store.dispatch({ kind: 'dismiss', id: entry.id });
+        openModel(key);
+      },
+    };
+  }
+  return {
+    label: i18n.t('notice.openLogs'),
+    onSelect: () => {
+      void api.shell.openLogs();
+    },
+  };
+}
+
+/** The toast region of the window. */
+export function Toasts() {
+  const i18n = useI18n();
+  const { t } = i18n;
+  const store = useStore();
+  const api = useApi();
+  const navigate = useNavigate();
+  // The wizard has a bar of its own along the bottom edge, with its one primary action: the toasts stand above it.
+  const aboveBar = useLocation().pathname === WIZARD.path;
+  const entries = useAppState((state) => state.toasts);
+  const dashboard = useAppState((state) => state.dashboard);
+  const toasts = useMemo(
+    () =>
+      entries.flatMap((entry): ToastData[] => {
+        // A model's key reads as its name where the catalog knows it.
+        const model = typeof entry.values?.model === 'string' ? entry.values.model : null;
+        const shown = model === null ? null : (dashboard?.models.models.find((row) => row.key === model)?.display_name ?? null);
+        const values = shown === null || shown === '' ? entry.values : { ...entry.values, model: shown };
+        const toast = wordsOfToast(entry, values, i18n);
+        if (toast === null) return [];
+        const action = actionOf(entry, dashboard, i18n, api, store, (key) => {
+          void navigate(modelPath(key));
+        });
+        return action === undefined ? [toast] : [{ ...toast, action }];
+      }),
+    // A toast's words and its one action, read next to the dashboard it was raised under.
+    [entries, dashboard, i18n, api, store, navigate],
+  );
+
+  return (
+    <Toaster
+      toasts={toasts}
+      dismissLabel={t('notice.dismiss')}
+      regionLabel={t('notice.region')}
+      onDismiss={(id) => {
+        store.dispatch({ kind: 'dismiss', id });
+      }}
+      className={aboveBar ? 'right-6! bottom-24!' : 'right-6! bottom-6!'}
+    />
+  );
+}

@@ -1,0 +1,690 @@
+{
+ "scenario": "empty",
+ "summary": "Not set up: no catalog, no engine, no model.",
+ "connection": "connected",
+ "dashboard": {
+  "status": {
+   "state": "stopped",
+   "model": null,
+   "preset": null,
+   "port": null,
+   "backend_port": null,
+   "hibernation": {
+    "policy": {
+     "enabled": false,
+     "idle_minutes": 10,
+     "max_contexts": 4,
+     "max_cache_bytes": 68719476736,
+     "unsupported_backend": "unload"
+    },
+    "state": "stopped",
+    "remembered_model": null,
+    "public_port": null,
+    "restore_mode": "none",
+    "queued_requests": 0,
+    "running_requests": 0,
+    "admitted_requests": 0,
+    "idle_ms": 0,
+    "cache_usage": {
+     "contexts": 0,
+     "bytes": 0
+    },
+    "blocked_reason": null
+   },
+   "backend": null,
+   "pid": null,
+   "pid_start_time": null,
+   "process_generation": null,
+   "approval": {
+    "state": "disabled",
+    "model": null,
+    "port": null,
+    "backend": null,
+    "pid": null,
+    "startup": null
+   },
+   "fallback_model": "",
+   "recovery": null,
+   "lease": {
+    "holders": [],
+    "resume": null
+   },
+   "last_event": "model_stopped",
+   "log_dir": "/var/log/inference-brain/logs",
+   "last_crash_log_dir": null,
+   "startup": null,
+   "request_telemetry": {
+    "model": null,
+    "source": null,
+    "gap": null,
+    "gateway": {
+     "started": 0,
+     "finished": 0,
+     "failed": 0,
+     "in_flight": 0,
+     "usage_answers": 0,
+     "prompt_tokens": 0,
+     "completion_tokens": 0,
+     "started_1m": 0,
+     "started_10m": 0,
+     "started_1h": 0
+    }
+   },
+   "configuration": {
+    "generation": 2,
+    "last_error": null,
+    "pending": false,
+    "catalog_path": "/etc/inference-brain/inference-brain.models.toml",
+    "local_config_path": "/etc/inference-brain/inference-brain.local.toml",
+    "user_catalog_path": "/etc/xdg/inference-brain/catalog.toml"
+   },
+   "transition": {
+    "generation": 3,
+    "phase": "idle",
+    "requested_model": null,
+    "active_model": null,
+    "error": null,
+    "state": "idle",
+    "action": null
+   },
+   "degraded": null
+  },
+  "models": {
+   "default_model": "",
+   "models": [],
+   "history_persistence": {
+    "status": "writable",
+    "path": "/var/log/inference-brain/logs/telemetry/model-speeds.json",
+    "last_saved_ms": 1893499195000,
+    "dirty": false,
+    "error": null
+   },
+   "roles": {},
+   "fit_machine": {
+    "gpu_budget_mib": 31744,
+    "gpu_total_mib": 32768,
+    "gpu_held_by_model_mib": null
+   }
+  },
+  "models_revision": 2,
+  "runtime": {
+   "primary": {
+    "state": "stopped",
+    "model": null,
+    "preset": null,
+    "mode": null,
+    "backend": null,
+    "pid": null,
+    "port": null,
+    "program": null,
+    "args": [],
+    "launch_params": {}
+   },
+   "approval": {
+    "state": "stopped",
+    "model": null,
+    "preset": "balanced",
+    "mode": null,
+    "backend": null,
+    "pid": null,
+    "port": 8091,
+    "program": null,
+    "args": [],
+    "launch_params": {}
+   },
+   "slots": [],
+   "slots_error": "model is not running"
+  },
+  "events": {
+   "events": []
+  },
+  "telemetry": {
+   "available": false,
+   "stale": false,
+   "source": "stopped",
+   "model": null,
+   "pid": null,
+   "lifecycle_generation": null,
+   "uptime_ms": null,
+   "current": {
+    "phase": null,
+    "processing_requests": null,
+    "queued_requests": null,
+    "prompt_tps": null,
+    "decode_tps": null
+   },
+   "totals": {
+    "evaluated_prompt_tokens": null,
+    "cached_prompt_tokens": null,
+    "generated_tokens": null,
+    "decode_work_tokens": null,
+    "prompt_seconds": null,
+    "decode_seconds": null,
+    "context_peak_tokens": null,
+    "drafted_tokens": null,
+    "accepted_draft_tokens": null,
+    "draft_backend": null
+   },
+   "averages": {
+    "prompt_tps": null,
+    "decode_tps": null,
+    "cache_reuse_ratio": null,
+    "mtp_acceptance_ratio": null
+   },
+   "error": {
+    "code": "model_not_running",
+    "message": "model is not running"
+   }
+  },
+  "gpu": {
+   "available": true,
+   "cached": true,
+   "index": 0,
+   "name": "Synthetic test GPU",
+   "gpu_utilization_pct": 0,
+   "memory_utilization_pct": 0,
+   "memory_total_mib": 32768,
+   "memory_used_mib": 1024,
+   "memory_free_mib": 31744,
+   "temperature_c": 35,
+   "power_draw_w": 30.0,
+   "power_limit_w": 200.0,
+   "model_pid": null,
+   "model_memory_mib": null,
+   "model_rss_mib": null,
+   "model_mapped_mib": null,
+   "model_disk_only_mib": null,
+   "approval_pid": null,
+   "approval_memory_mib": null,
+   "graphics_clock_mhz": 1500,
+   "memory_clock_mhz": 8000,
+   "throttle": [
+    "idle"
+   ],
+   "energy_mj": 0,
+   "processes": [
+    {
+     "pid": 100,
+     "name": "compositor",
+     "used_mib": 512,
+     "is_model": false
+    },
+    {
+     "pid": 101,
+     "name": "browser-gpu",
+     "used_mib": 256,
+     "is_model": false
+    },
+    {
+     "pid": 102,
+     "name": "shell",
+     "used_mib": 256,
+     "is_model": false
+    }
+   ]
+  },
+  "fit_machine": {
+   "gpu_budget_mib": 31744,
+   "gpu_total_mib": 32768,
+   "gpu_held_by_model_mib": null
+  },
+  "context_probe": {
+   "active": null,
+   "last_estimate": null,
+   "last_result": null,
+   "output_root": "/var/log/inference-brain/logs/context-probes"
+  },
+  "host": {
+   "memory_total_mib": 94208,
+   "memory_used_mib": 56422
+  },
+  "energy": {
+   "tariff": {
+    "per_kwh": 0.32,
+    "currency": "EUR",
+    "since_ms": 0
+   },
+   "sources": {
+    "cpu": "hwmon",
+    "gpu": "counter"
+   },
+   "persistence": {
+    "status": "writable",
+    "error": null
+   },
+   "recorded_since_ms": 1893412800000
+  },
+  "generation": null,
+  "revision": 10,
+  "sampled_at_ms": 1893499200000,
+  "configuration": {
+   "generation": 2,
+   "last_error": null,
+   "pending": false,
+   "catalog_path": "/etc/inference-brain/inference-brain.models.toml",
+   "local_config_path": "/etc/inference-brain/inference-brain.local.toml",
+   "user_catalog_path": "/etc/xdg/inference-brain/catalog.toml"
+  },
+  "transition": {
+   "generation": 3,
+   "phase": "idle",
+   "requested_model": null,
+   "active_model": null,
+   "error": null,
+   "state": "idle",
+   "action": null
+  }
+ },
+ "gateway": {
+  "listening": true,
+  "address": "127.0.0.1",
+  "port": 8081,
+  "auth": "token",
+  "lan_exposed": false
+ },
+ "telemetry_history": {
+  "interval_ms": 5000,
+  "generation": 3,
+  "samples": []
+ },
+ "request_history": {
+  "generation": null,
+  "kept": 0,
+  "requests": []
+ },
+ "product": {
+  "paths": {
+   "root": "~/.local/share/inference-brain",
+   "catalog": "~/.local/share/inference-brain/inference-brain.models.toml",
+   "state": "~/.local/share/inference-brain/product-state.json",
+   "credentials": "~/.local/share/inference-brain/credentials.json",
+   "runtimes": "~/.local/share/inference-brain/runtimes",
+   "models": "~/.local/share/inference-brain/models",
+   "staging": "~/.local/share/inference-brain/staging",
+   "downloads": "~/.local/share/inference-brain/downloads",
+   "logs": "~/.local/share/inference-brain/logs",
+   "feeds": "~/.local/share/inference-brain/feeds",
+   "socket": "$XDG_RUNTIME_DIR/inference-brain/control.sock"
+  },
+  "catalog": {
+   "toml": "",
+   "settings": {},
+   "models": [],
+   "configured": false
+  },
+  "runtimes": [],
+  "hardware": {
+   "os": "linux",
+   "architecture": "x86_64",
+   "cpu_threads": 32,
+   "cpu_name": "Synthetic test CPU",
+   "memory_bytes": 98784247808,
+   "gpu": [
+    {
+     "name": "Synthetic test GPU",
+     "memory_mib": 32768,
+     "driver": "000.00",
+     "compute_cap": "0.0"
+    }
+   ],
+   "tools": [
+    {
+     "name": "git",
+     "path": "/usr/bin/git"
+    },
+    {
+     "name": "python3",
+     "path": "/usr/bin/python3"
+    }
+   ],
+   "notes": []
+  },
+  "support": [
+   {
+    "backend": "llama-cpp",
+    "platform": "linux",
+    "adapter_present": true,
+    "native_supported": true,
+    "install_available": true,
+    "locally_qualified": true,
+    "model_formats": [
+     "gguf"
+    ],
+    "requirements": [],
+    "limitations": [],
+    "request_telemetry": {
+     "source": "llama-cpp-metrics",
+     "gap": null
+    }
+   },
+   {
+    "backend": "strata",
+    "platform": "linux",
+    "adapter_present": true,
+    "native_supported": true,
+    "install_available": true,
+    "locally_qualified": true,
+    "model_formats": [
+     "gguf_pack"
+    ],
+    "requirements": [
+     "Linux on a 64-bit PC and an NVIDIA graphics card with driver 575.51 or newer."
+    ],
+    "limitations": [
+     "Inference Brain installs Strata and its engine, but no model. A model still has to be prepared for Strata before it can run."
+    ],
+    "request_telemetry": {
+     "source": "strata-metrics",
+     "gap": null
+    }
+   },
+   {
+    "backend": "polystrata",
+    "platform": "linux",
+    "adapter_present": true,
+    "native_supported": true,
+    "install_available": false,
+    "locally_qualified": true,
+    "model_formats": [
+     "gguf_single"
+    ],
+    "requirements": [
+     "A prepared PolyStrata checkout with its server and `strata-poly` engine, and a Python interpreter for the server."
+    ],
+    "limitations": [
+     "PolyStrata’s own installer also downloads and starts a model, so Inference Brain does not run it. If PolyStrata is already on this PC, adopt it."
+    ],
+    "request_telemetry": {
+     "source": "strata-metrics",
+     "gap": null
+    }
+   },
+   {
+    "backend": "ninfer",
+    "platform": "linux",
+    "adapter_present": true,
+    "native_supported": true,
+    "install_available": false,
+    "locally_qualified": true,
+    "model_formats": [
+     "ninfer_artifact"
+    ],
+    "requirements": [
+     "Official upstream build currently targets selected Linux/NVIDIA combinations."
+    ],
+    "limitations": [],
+    "request_telemetry": {
+     "source": "ninfer-request-log",
+     "gap": null
+    }
+   },
+   {
+    "backend": "vllm",
+    "platform": "linux",
+    "adapter_present": true,
+    "native_supported": true,
+    "install_available": true,
+    "locally_qualified": true,
+    "model_formats": [
+     "hf_directory"
+    ],
+    "requirements": [
+     "Linux on a 64-bit PC and an NVIDIA graphics card with driver 580 or newer."
+    ],
+    "limitations": [
+     "vLLM has no Windows version of its own; on Windows it runs inside WSL2."
+    ],
+    "request_telemetry": {
+     "source": null,
+     "gap": {
+      "code": "not_read",
+      "reason": "Inference Brain does not read this engine's request figures yet; only the public port's own request counts exist."
+     }
+    }
+   },
+   {
+    "backend": "freetoken",
+    "platform": "linux",
+    "adapter_present": true,
+    "native_supported": true,
+    "install_available": true,
+    "locally_qualified": true,
+    "model_formats": [
+     "ftw_directory"
+    ],
+    "requirements": [
+     "Linux on a 64-bit PC and an NVIDIA graphics card with driver 580 or newer."
+    ],
+    "limitations": [],
+    "request_telemetry": {
+     "source": "freetoken-stats",
+     "gap": null
+    }
+   }
+  ],
+  "jobs": [],
+  "status": {
+   "state": "stopped",
+   "model": null,
+   "preset": null,
+   "port": null,
+   "backend_port": null,
+   "hibernation": {
+    "policy": {
+     "enabled": false,
+     "idle_minutes": 10,
+     "max_contexts": 4,
+     "max_cache_bytes": 68719476736,
+     "unsupported_backend": "unload"
+    },
+    "state": "stopped",
+    "remembered_model": null,
+    "public_port": null,
+    "restore_mode": "none",
+    "queued_requests": 0,
+    "running_requests": 0,
+    "admitted_requests": 0,
+    "idle_ms": 0,
+    "cache_usage": {
+     "contexts": 0,
+     "bytes": 0
+    },
+    "blocked_reason": null
+   },
+   "backend": null,
+   "pid": null,
+   "pid_start_time": null,
+   "process_generation": null,
+   "approval": {
+    "state": "disabled",
+    "model": null,
+    "port": null,
+    "backend": null,
+    "pid": null,
+    "startup": null
+   },
+   "fallback_model": "",
+   "recovery": null,
+   "lease": {
+    "holders": [],
+    "resume": null
+   },
+   "last_event": "model_stopped",
+   "log_dir": "/var/log/inference-brain/logs",
+   "last_crash_log_dir": null,
+   "startup": null,
+   "request_telemetry": {
+    "model": null,
+    "source": null,
+    "gap": null,
+    "gateway": {
+     "started": 0,
+     "finished": 0,
+     "failed": 0,
+     "in_flight": 0,
+     "usage_answers": 0,
+     "prompt_tokens": 0,
+     "completion_tokens": 0,
+     "started_1m": 0,
+     "started_10m": 0,
+     "started_1h": 0
+    }
+   },
+   "configuration": {
+    "generation": 2,
+    "last_error": null,
+    "pending": false,
+    "catalog_path": "/etc/inference-brain/inference-brain.models.toml",
+    "local_config_path": "/etc/inference-brain/inference-brain.local.toml",
+    "user_catalog_path": "/etc/xdg/inference-brain/catalog.toml"
+   },
+   "transition": {
+    "generation": 3,
+    "phase": "idle",
+    "requested_model": null,
+    "active_model": null,
+    "error": null,
+    "state": "idle",
+    "action": null
+   },
+   "degraded": null
+  },
+  "doctor": {
+   "valid": false,
+   "checks": [
+    {
+     "name": "catalog",
+     "passed": false,
+     "detail": "no catalog yet"
+    }
+   ],
+   "output": "",
+   "issues": []
+  },
+  "last_error": null,
+  "owns_supervisor": false,
+  "attached_lifecycle_allowed": true,
+  "autostart_enabled": false,
+  "autostart_issue": null,
+  "autostart_manual": null,
+  "catalog_state": {
+   "state": "missing",
+   "path": "~/.local/share/inference-brain/inference-brain.models.toml"
+  },
+  "engine_ranking": {
+   "basis": "declared",
+   "engines": [
+    {
+     "backend": "strata",
+     "place": 1,
+     "recommended": true,
+     "route": {
+      "kind": "automatic"
+     },
+     "reasons": [
+      {
+       "code": "moe_offload"
+      }
+     ],
+     "cautions": [
+      {
+       "code": "prepared_models"
+      }
+     ]
+    },
+    {
+     "backend": "polystrata",
+     "place": 2,
+     "recommended": false,
+     "route": {
+      "kind": "adopt"
+     },
+     "reasons": [
+      {
+       "code": "moe_offload"
+      }
+     ],
+     "cautions": [
+      {
+       "code": "prepared_models"
+      }
+     ]
+    },
+    {
+     "backend": "ninfer",
+     "place": 3,
+     "recommended": false,
+     "route": {
+      "kind": "adopt"
+     },
+     "reasons": [
+      {
+       "code": "single_card"
+      }
+     ],
+     "cautions": [
+      {
+       "code": "own_model_format"
+      }
+     ]
+    },
+    {
+     "backend": "llama-cpp",
+     "place": 4,
+     "recommended": false,
+     "route": {
+      "kind": "automatic"
+     },
+     "reasons": [
+      {
+       "code": "reads_most_models"
+      }
+     ],
+     "cautions": []
+    },
+    {
+     "backend": "vllm",
+     "place": 5,
+     "recommended": false,
+     "route": {
+      "kind": "automatic"
+     },
+     "reasons": [
+      {
+       "code": "many_requests"
+      }
+     ],
+     "cautions": [
+      {
+       "code": "own_model_format"
+      }
+     ]
+    },
+    {
+     "backend": "freetoken",
+     "place": 6,
+     "recommended": false,
+     "route": {
+      "kind": "automatic"
+     },
+     "reasons": [
+      {
+       "code": "frugal"
+      }
+     ],
+     "cautions": [
+      {
+       "code": "own_model_format"
+      }
+     ]
+    }
+   ]
+  },
+  "pairs": {
+   "basis": "estimated",
+   "machine": null,
+   "lists": []
+  }
+ },
+ "preview": null
+}

@@ -1,0 +1,562 @@
+# Synthetic rows for the per-engine fit rules (T-09G3): Strata, PolyStrata, vLLM and FreeToken
+# launches whose placement flags the fit reads. The tests point `model_dir` at a temporary
+# directory and write a synthetic artifact there; nothing here names a real model, checkout or
+# machine path, and nothing launches.
+[settings]
+default_model = "strata-auto"
+default_preset = "balanced"
+default_port = 8081
+model_dir = "/tmp/inference-test-models"
+
+[backends.strata]
+kind = "strata"
+program = "/bin/true"
+runtime_dir = "/tmp/inference-test-strata-runtime"
+
+[backends.polystrata]
+kind = "polystrata"
+program = "/bin/true"
+runtime_dir = "/tmp/inference-test-strata-runtime"
+
+[backends.vllm]
+kind = "vllm"
+program = "/bin/true"
+
+[backends.freetoken]
+kind = "freetoken"
+program = "/bin/true"
+
+[presets.balanced]
+args = []
+
+# ---- Strata: the adapter requires `--pack` and `--mtp` on every row ----
+
+# The full placement row: a GPU expert cache the engine sizes, a resident KV window, the reserve
+# the engine leaves free, and a cache type the engine's table names.
+[[models]]
+key = "strata-auto"
+file = "strata/model.gguf"
+alias = "strata-auto"
+purpose = "test"
+context = 16384
+quant = "backend-defined"
+kv = "int8"
+backend = "Strata"
+backend_kind = "strata"
+backend_runtime = "strata"
+hint = "Synthetic fixture"
+args = [
+    "--pack", "${model_dir}/strata/pack",
+    "--mtp", "${model_dir}/strata/mtp",
+    "--expert-cache", "auto",
+    "--kv", "int8",
+    "--kv-resident", "4096",
+    "--vram-reserve-mib", "512",
+]
+
+# The low-RAM resident mode (`--resident-experts`): the experts the card does not hold are copied
+# into RAM when they fit and mapped from the files when they do not. The shape of a row that runs
+# on a 32 GB card with the experts mostly in RAM.
+[[models]]
+key = "strata-resident"
+file = "strata/model.gguf"
+alias = "strata-resident"
+purpose = "test"
+context = 16384
+quant = "backend-defined"
+kv = "int8"
+backend = "Strata"
+backend_kind = "strata"
+backend_runtime = "strata"
+hint = "Synthetic fixture"
+args = [
+    "--pack", "${model_dir}/strata/pack",
+    "--mtp", "${model_dir}/strata/mtp",
+    "--expert-cache", "auto",
+    "--resident-experts",
+    "--kv", "int8",
+    "--kv-resident", "4096",
+    "--vram-reserve-mib", "512",
+]
+
+# The mapped mode (`--mmap-experts`): opts out of the resident arena; the OS file cache holds
+# the experts the card does not.
+[[models]]
+key = "strata-mmap"
+file = "strata/model.gguf"
+alias = "strata-mmap"
+purpose = "test"
+context = 16384
+quant = "backend-defined"
+kv = "int8"
+backend = "Strata"
+backend_kind = "strata"
+backend_runtime = "strata"
+hint = "Synthetic fixture"
+args = [
+    "--pack", "${model_dir}/strata/pack",
+    "--mtp", "${model_dir}/strata/mtp",
+    "--expert-cache", "auto",
+    "--mmap-experts",
+    "--kv", "int8",
+    "--kv-resident", "4096",
+    "--vram-reserve-mib", "512",
+]
+
+# A ready-made NVFP4 pack: the model file is only the dense GGUF, the experts are the pack's
+# `experts.bin`, and the n-gram table and the token embedding are files of their own.
+[[models]]
+key = "strata-ready-made"
+file = "strata/model.gguf"
+alias = "strata-ready-made"
+purpose = "test"
+context = 16384
+quant = "backend-defined"
+kv = "int8"
+backend = "Strata"
+backend_kind = "strata"
+backend_runtime = "strata"
+hint = "Synthetic fixture"
+args = [
+    "--pack", "${model_dir}/strata/pack",
+    "--mtp", "${model_dir}/strata/mtp",
+    "--ple-file", "${model_dir}/strata/ple.gguf",
+    "--embd-file", "${model_dir}/strata/embd.gguf",
+    "--expert-cache", "auto",
+    "--kv", "int8",
+    "--kv-resident", "4096",
+    "--vram-reserve-mib", "512",
+]
+
+# A window that covers the context: the engine does not stream, the whole cache stands on the card.
+[[models]]
+key = "strata-whole-kv"
+file = "strata/model.gguf"
+alias = "strata-whole-kv"
+purpose = "test"
+context = 16384
+quant = "backend-defined"
+kv = "int8"
+backend = "Strata"
+backend_kind = "strata"
+backend_runtime = "strata"
+hint = "Synthetic fixture"
+args = [
+    "--pack", "${model_dir}/strata/pack",
+    "--mtp", "${model_dir}/strata/mtp",
+    "--expert-cache", "auto",
+    "--kv", "int8",
+    "--kv-resident", "16384",
+    "--vram-reserve-mib", "512",
+]
+
+# `--expert-cache 64`: experts counted, not weighed. No figure for their bytes.
+[[models]]
+key = "strata-count"
+file = "strata/model.gguf"
+alias = "strata-count"
+purpose = "test"
+context = 16384
+quant = "backend-defined"
+kv = "int8"
+backend = "Strata"
+backend_kind = "strata"
+backend_runtime = "strata"
+hint = "Synthetic fixture"
+args = [
+    "--pack", "${model_dir}/strata/pack",
+    "--mtp", "${model_dir}/strata/mtp",
+    "--expert-cache", "64",
+    "--kv-resident", "4096",
+    "--vram-reserve-mib", "512",
+]
+
+# No placement flag at all: the adapter adds none, so the row states no placement.
+[[models]]
+key = "strata-bare"
+file = "strata/model.gguf"
+alias = "strata-bare"
+purpose = "test"
+context = 16384
+quant = "backend-defined"
+kv = "backend-defined"
+backend = "Strata"
+backend_kind = "strata"
+backend_runtime = "strata"
+hint = "Synthetic fixture"
+args = [
+    "--pack", "${model_dir}/strata/pack",
+    "--mtp", "${model_dir}/strata/mtp",
+]
+
+# The window unstated, the cache type stated: no figure for what the card keeps.
+[[models]]
+key = "strata-no-window"
+file = "strata/model.gguf"
+alias = "strata-no-window"
+purpose = "test"
+context = 16384
+quant = "backend-defined"
+kv = "int8"
+backend = "Strata"
+backend_kind = "strata"
+backend_runtime = "strata"
+hint = "Synthetic fixture"
+args = [
+    "--pack", "${model_dir}/strata/pack",
+    "--mtp", "${model_dir}/strata/mtp",
+    "--expert-cache", "auto",
+    "--kv", "int8",
+    "--vram-reserve-mib", "512",
+]
+
+# A cache type the engine's table names no block for: the estimate cannot size the cache.
+[[models]]
+key = "strata-plain-cache"
+file = "strata/model.gguf"
+alias = "strata-plain-cache"
+purpose = "test"
+context = 16384
+quant = "backend-defined"
+kv = "backend-defined"
+backend = "Strata"
+backend_kind = "strata"
+backend_runtime = "strata"
+hint = "Synthetic fixture"
+args = [
+    "--pack", "${model_dir}/strata/pack",
+    "--mtp", "${model_dir}/strata/mtp",
+    "--expert-cache", "auto",
+    "--kv-resident", "4096",
+    "--vram-reserve-mib", "512",
+]
+
+# Batch slots: every slot holds the whole context, so the cache counts once per slot.
+[[models]]
+key = "strata-batch"
+file = "strata/model.gguf"
+alias = "strata-batch"
+purpose = "test"
+context = 16384
+quant = "backend-defined"
+kv = "int8"
+backend = "Strata"
+backend_kind = "strata"
+backend_runtime = "strata"
+hint = "Synthetic fixture"
+args = [
+    "--pack", "${model_dir}/strata/pack",
+    "--mtp", "${model_dir}/strata/mtp",
+    "--expert-cache", "auto",
+    "--kv", "int8",
+    "--kv-resident", "4096",
+    "--vram-reserve-mib", "512",
+    "--batch", "4",
+]
+
+# A vision launch: R-14 requires the reserve and the image bound beside `--vision`, and the
+# projector the card holds is part of the launch.
+[[models]]
+key = "strata-vision"
+file = "strata/model.gguf"
+alias = "strata-vision"
+purpose = "test"
+context = 16384
+quant = "backend-defined"
+kv = "int8"
+backend = "Strata"
+backend_kind = "strata"
+backend_runtime = "strata"
+mmproj = "strata/mmproj.gguf"
+hint = "Synthetic fixture"
+args = [
+    "--pack", "${model_dir}/strata/pack",
+    "--mtp", "${model_dir}/strata/mtp",
+    "--expert-cache", "auto",
+    "--kv", "int8",
+    "--kv-resident", "4096",
+    "--vram-reserve-mib", "512",
+    "--image-max-tokens", "1024",
+    "--vision",
+]
+
+# The all-in-RAM arena of the process-local embeddings.
+[[models]]
+key = "strata-ple-ram"
+file = "strata/model.gguf"
+alias = "strata-ple-ram"
+purpose = "test"
+context = 16384
+quant = "backend-defined"
+kv = "int8"
+backend = "Strata"
+backend_kind = "strata"
+backend_runtime = "strata"
+hint = "Synthetic fixture"
+args = [
+    "--pack", "${model_dir}/strata/pack",
+    "--mtp", "${model_dir}/strata/mtp",
+    "--expert-cache", "auto",
+    "--kv", "int8",
+    "--kv-resident", "4096",
+    "--vram-reserve-mib", "512",
+    "--ple-io", "ram",
+]
+
+# A dense model: the tensor-info names no routed expert, so the whole artifact is on the card.
+[[models]]
+key = "strata-dense"
+file = "strata/dense.gguf"
+alias = "strata-dense"
+purpose = "test"
+context = 16384
+quant = "backend-defined"
+kv = "int8"
+backend = "Strata"
+backend_kind = "strata"
+backend_runtime = "strata"
+hint = "Synthetic fixture"
+args = [
+    "--pack", "${model_dir}/strata/pack",
+    "--mtp", "${model_dir}/strata/mtp",
+    "--expert-cache", "auto",
+    "--kv", "int8",
+    "--kv-resident", "4096",
+    "--vram-reserve-mib", "512",
+]
+
+# ---- PolyStrata: a tokenizer, the reserve, and no expert cache, no window, no cache type ----
+
+[[models]]
+key = "polystrata-test"
+file = "poly/model.gguf"
+alias = "polystrata-test"
+purpose = "test"
+context = 16384
+quant = "backend-defined"
+kv = "backend-defined"
+backend = "PolyStrata"
+backend_kind = "polystrata"
+backend_runtime = "polystrata"
+hint = "Synthetic fixture"
+args = [
+    "--tokenizer", "${model_dir}/poly/tokenizer",
+    "--expert-profile-seed", "data/expert-profile-test.txt",
+    "--no-draft",
+    "--vram-reserve-mib", "512",
+]
+
+# The reserve unstated: the engine names the flag and the row states nothing.
+[[models]]
+key = "polystrata-no-reserve"
+file = "poly/model.gguf"
+alias = "polystrata-no-reserve"
+purpose = "test"
+context = 16384
+quant = "backend-defined"
+kv = "backend-defined"
+backend = "PolyStrata"
+backend_kind = "polystrata"
+backend_runtime = "polystrata"
+hint = "Synthetic fixture"
+args = [
+    "--tokenizer", "${model_dir}/poly/tokenizer",
+    "--expert-profile-seed", "data/expert-profile-test.txt",
+    "--no-draft",
+]
+
+# A draft block from a file of its own: weights the model file does not hold.
+[[models]]
+key = "polystrata-draft-model"
+file = "poly/model.gguf"
+alias = "polystrata-draft-model"
+purpose = "test"
+context = 16384
+quant = "backend-defined"
+kv = "backend-defined"
+backend = "PolyStrata"
+backend_kind = "polystrata"
+backend_runtime = "polystrata"
+hint = "Synthetic fixture"
+args = [
+    "--tokenizer", "${model_dir}/poly/tokenizer",
+    "--expert-profile-seed", "data/expert-profile-test.txt",
+    "--draft-model", "${model_dir}/poly/draft.gguf",
+    "--vram-reserve-mib", "512",
+]
+
+# ---- vLLM: the share and the offload, both raw arguments of the row ----
+
+[[models]]
+key = "vllm-share"
+file = "vllm/model"
+alias = "vllm-share"
+purpose = "test"
+context = 4096
+quant = "backend-defined"
+kv = "backend-defined"
+backend = "vLLM"
+backend_kind = "vllm"
+backend_runtime = "vllm"
+hint = "Synthetic fixture"
+args = ["--dtype", "auto", "--gpu-memory-utilization", "0.90"]
+
+# The inline spelling, as a row writes it.
+[[models]]
+key = "vllm-inline"
+file = "vllm/model"
+alias = "vllm-inline"
+purpose = "test"
+context = 4096
+quant = "backend-defined"
+kv = "backend-defined"
+backend = "vLLM"
+backend_kind = "vllm"
+backend_runtime = "vllm"
+hint = "Synthetic fixture"
+args = ["--gpu-memory-utilization=0.85"]
+
+# Weights the launch keeps part of in system memory.
+[[models]]
+key = "vllm-offload"
+file = "vllm/model"
+alias = "vllm-offload"
+purpose = "test"
+context = 4096
+quant = "backend-defined"
+kv = "backend-defined"
+backend = "vLLM"
+backend_kind = "vllm"
+backend_runtime = "vllm"
+hint = "Synthetic fixture"
+args = ["--gpu-memory-utilization", "0.90", "--cpu-offload-gb", "12"]
+
+# No utilization stated: the daemon assumes the engine's own default share.
+[[models]]
+key = "vllm-default"
+file = "vllm/model"
+alias = "vllm-default"
+purpose = "test"
+context = 4096
+quant = "backend-defined"
+kv = "backend-defined"
+backend = "vLLM"
+backend_kind = "vllm"
+backend_runtime = "vllm"
+hint = "Synthetic fixture"
+args = []
+
+# A cache type of an engine that declares no table: the estimate has no block to size it by.
+[[models]]
+key = "vllm-kv-dtype"
+file = "vllm/model"
+alias = "vllm-kv-dtype"
+purpose = "test"
+context = 4096
+quant = "backend-defined"
+kv = "backend-defined"
+backend = "vLLM"
+backend_kind = "vllm"
+backend_runtime = "vllm"
+hint = "Synthetic fixture"
+args = ["--gpu-memory-utilization", "0.90", "--kv-cache-dtype", "fp8"]
+
+# A model the backend fetches: no artifact of its own, no weight figure.
+[[models]]
+key = "vllm-remote"
+file = "vllm/unused"
+model_ref = "example/model"
+alias = "vllm-remote"
+purpose = "test"
+context = 4096
+quant = "backend-defined"
+kv = "backend-defined"
+backend = "vLLM"
+backend_kind = "vllm"
+backend_runtime = "vllm"
+hint = "Synthetic fixture"
+args = ["--gpu-memory-utilization", "0.90"]
+
+# ---- FreeToken: `--gpu` is a device index; the placement knobs say where weights stand ----
+
+# `--gpu 0` alone: the launch stands on the card.
+[[models]]
+key = "freetoken-gpu"
+file = "freetoken/model"
+alias = "freetoken-gpu"
+purpose = "test"
+context = 4096
+quant = "backend-defined"
+kv = "backend-defined"
+backend = "FreeToken"
+backend_kind = "freetoken"
+backend_runtime = "freetoken"
+hint = "Synthetic fixture"
+args = ["--gpu", "0"]
+
+# The owner's shape: an offloading mixture-of-experts launch. `--gpu` is the device index and
+# the rest moves weights, by a rule no source in this repository gives.
+[[models]]
+key = "freetoken-offload"
+file = "freetoken/model"
+alias = "freetoken-offload"
+purpose = "test"
+context = 4096
+quant = "backend-defined"
+kv = "backend-defined"
+backend = "FreeToken"
+backend_kind = "freetoken"
+backend_runtime = "freetoken"
+hint = "Synthetic fixture"
+args = [
+    "--gpu", "0",
+    "--memory-ratio", "0.85",
+    "--moe-strategy", "offload",
+    "--moe-cache-size", "2048",
+    "--ple-backend", "disk",
+]
+
+# `--device cpu` beside `--gpu`: an option no source documents for this engine.
+[[models]]
+key = "freetoken-device"
+file = "freetoken/model"
+alias = "freetoken-device"
+purpose = "test"
+context = 4096
+quant = "backend-defined"
+kv = "backend-defined"
+backend = "FreeToken"
+backend_kind = "freetoken"
+backend_runtime = "freetoken"
+hint = "Synthetic fixture"
+args = ["--gpu", "0", "--device", "cpu"]
+
+# The abbreviation the engine reads as its own option.
+[[models]]
+key = "freetoken-abbrev"
+file = "freetoken/model"
+alias = "freetoken-abbrev"
+purpose = "test"
+context = 4096
+quant = "backend-defined"
+kv = "backend-defined"
+backend = "FreeToken"
+backend_kind = "freetoken"
+backend_runtime = "freetoken"
+hint = "Synthetic fixture"
+args = ["--gp", "0"]
+
+# No `--gpu`, and the host names no GPU: the row states no card.
+[[models]]
+key = "freetoken-bare"
+file = "freetoken/model"
+alias = "freetoken-bare"
+purpose = "test"
+context = 4096
+quant = "backend-defined"
+kv = "backend-defined"
+backend = "FreeToken"
+backend_kind = "freetoken"
+backend_runtime = "freetoken"
+hint = "Synthetic fixture"
+args = []

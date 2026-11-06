@@ -1,0 +1,102 @@
+//! Shared desktop/CLI product services. Opening the service never starts a model.
+mod archive;
+mod catalog;
+mod catalog_error;
+mod configured_runtimes;
+mod device_check;
+mod engine_facts;
+mod engine_recommendation;
+mod engine_version;
+mod error;
+mod fetch;
+mod glibcxx;
+mod gpu_facts;
+mod gpu_sysfs;
+mod hibernation_edit;
+mod jobs;
+mod locate_runtime;
+mod pairs;
+mod paths;
+mod rankings;
+pub mod recipes;
+mod registered_quant;
+mod registered_reasoning;
+mod service;
+mod storage;
+mod storage_error;
+mod tariff_edit;
+mod telemetry_support;
+mod types;
+
+pub use crate::backends::builds::ProbeHold;
+pub use crate::control_error::Cause;
+pub use crate::ident::IdentError;
+pub use archive::{ArchiveError, InstallFault, PythonStep};
+pub use catalog_error::CatalogError;
+pub use engine_facts::{
+    BuildCompute, BuildHealth, BuildSwitch, ComputeOn, EngineBackendFact, EngineBuildFact,
+    EngineFacts, GuidedSetup, GuidedStep, NewerVersion, ProcessorWhy, RepairCode, StepId,
+    Verification,
+};
+pub use engine_recommendation::{
+    EngineRank, EngineRanking, InstallRoute, RankingBasis, Reason, Unavailable,
+};
+pub use error::{Cancelled, ProductError};
+pub use glibcxx::GlibcxxError;
+pub use gpu_facts::{ComputeCap, DriverVersion, GpuFactError};
+pub use hibernation_edit::HibernationEdit;
+pub use locate_runtime::{
+    Expects, LocateError, LocatedRuntime, Picked, RuntimeCandidate, RuntimeDirError,
+    VersionHeldReason, locate_runtime,
+};
+pub(crate) use pairs::SetupDoor;
+pub use pairs::{
+    FailBecause, JudgedOn, LeftOut, ManualBecause, NothingFits, Pair, PairBasis, PairLead,
+    PairMachine, PairRecommendation, PairRole, PairSetupRequest, PairSpeed, PartState, Placement,
+    PlacementKind, Pool, ProcessorBecause, Purpose, PurposeList, QualityTier, SetupError,
+    SetupPart, SetupProgress, SetupRoute, SkipBecause, SpeedClass,
+};
+pub use paths::{ProductPaths, models_dir_of};
+pub use recipes::RecipeError;
+pub use recipes::TuningError;
+pub use service::hf::HfError;
+pub(crate) use service::hf::TOKEN_CREDENTIAL as HUGGING_FACE_CREDENTIAL;
+#[cfg(test)]
+pub(crate) use service::idle_supervisor_command;
+pub use service::move_models::{KeptModel, KeptReason};
+pub use service::refusal::PreflightRefusal;
+#[cfg(all(test, unix))]
+pub(crate) use service::sample::over_port as sample_over_port;
+pub(crate) use service::scrub::scrub_line;
+pub(crate) use service::{CatalogBinding, UserCatalog};
+pub use service::{CatalogValidator, InProcessValidator, ProductService};
+pub use storage_error::StorageError;
+pub use tariff_edit::{TariffApplies, TariffEdit};
+pub use telemetry_support::{RequestTelemetryGap, RequestTelemetrySupport};
+pub use types::*;
+
+/// Whether the text of a catalog holds a model row (what a window calls a configured catalog), or
+/// `None` when it does not parse: the desktop's gate for starting a daemon, which cannot load a
+/// catalog without a model.
+pub(crate) fn catalog_holds_a_model(text: &str) -> Option<bool> {
+    catalog::document(text)
+        .ok()
+        .map(|document| document.configured)
+}
+
+#[cfg(test)]
+mod catalog_load_tests;
+#[cfg(test)]
+mod catalog_tests;
+#[cfg(test)]
+mod jobs_tests;
+#[cfg(all(test, unix))]
+mod locate_runtime_python_tests;
+#[cfg(test)]
+mod locate_runtime_tests;
+#[cfg(test)]
+mod locate_runtime_wire_tests;
+#[cfg(test)]
+mod storage_tests;
+#[cfg(test)]
+mod telemetry_support_tests;

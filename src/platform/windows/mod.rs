@@ -1,0 +1,12 @@
+//! What only Windows has: the Credential Manager, the registry's `Run` key, the owning kernel
+//! handle and the current user's SID. Each module is a safe wrapper over the `windows-sys`
+//! calls, with the same behaviour the calling code had when it made them itself. The code is
+//! checked by the Windows clippy run on every change; its tests run on Windows only.
+
+pub(crate) mod credentials;
+mod handle;
+pub(crate) mod registry;
+mod token;
+
+pub(crate) use handle::OwnedHandle;
+pub(crate) use token::CurrentUser;

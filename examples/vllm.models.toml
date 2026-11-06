@@ -1,0 +1,30 @@
+# Copy to the checkout root before use; all paths are relative to this catalog.
+[settings]
+default_model = "example-vllm"
+fallback_model = "example-vllm"
+default_preset = "balanced"
+default_port = 8081
+model_dir = "models"
+prompt_cache = false
+
+[backends.vllm]
+kind = "vllm"
+program = "runtimes/vllm/bin/vllm"
+
+[presets.balanced]
+args = []
+
+[[models]]
+key = "example-vllm"
+display_name = "Example vLLM model"
+file = "example-hf-model"
+alias = "default"
+purpose = "general"
+context = 8192
+quant = "backend-defined"
+kv = "backend-defined"
+backend = "vLLM"
+backend_kind = "vllm"
+backend_runtime = "vllm"
+hint = "Replace with a supported local model directory."
+args = []

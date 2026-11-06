@@ -1,0 +1,736 @@
+{
+  "status": {
+    "state": "running",
+    "model": "example-27b-awq",
+    "preset": "balanced",
+    "port": 8081,
+    "backend": "raw llama.cpp checkpoints draft-dflash2",
+    "pid": 4242,
+    "approval": {
+      "state": "disabled",
+      "model": null,
+      "port": null,
+      "backend": null,
+      "pid": null,
+      "startup": null
+    },
+    "fallback_model": "example-35b-a3b",
+    "recovery": null,
+    "lease": {
+      "holders": [],
+      "resume": null
+    },
+    "last_event": "switched",
+    "log_dir": "/var/log/inference-brain/logs",
+    "last_crash_log_dir": null,
+    "startup": {
+      "state": "ready",
+      "elapsed_ms": 8000,
+      "main_loop_ms": 6000,
+      "slots_idle_ms": 8000,
+      "ready_ms": 8000,
+      "last_marker": "srv  update_slots: all slots are idle",
+      "last_error": null,
+      "deadline_exceeded": false,
+      "prompt_cache": {
+        "state": "restored",
+        "bytes": 1048576,
+        "duration_ms": 100,
+        "detail": null
+      }
+    },
+    "configuration": {
+      "generation": 2,
+      "last_error": null,
+      "pending": false
+    },
+    "transition": {
+      "generation": 3,
+      "phase": "ready",
+      "requested_model": "example-27b-awq",
+      "active_model": "example-27b-awq",
+      "error": null,
+      "state": "idle",
+      "action": "example-27b-awq"
+    },
+    "degraded": null
+  },
+  "models": {
+    "default_model": "example-35b-a3b",
+    "models": [
+      {
+        "key": "example-27b-awq",
+        "display_name": "Example 27B AWQ · 262k",
+        "file": "Example-27B-AWQ/example-27b-awq.gguf",
+        "model_ref": null,
+        "alias": "example-27b-awq,example-27b",
+        "purpose": "long-context",
+        "context": 262144,
+        "quant": "AWQ",
+        "kv": "K=q8_0,V=q8_0,draft K=q8_0,V=q8_0",
+        "backend": "raw llama.cpp checkpoints draft-dflash2",
+        "backend_kind": "llama-cpp",
+        "backend_runtime": "llama-cpp-checkpoints",
+        "backend_program": "/opt/inference/llama-cpp-checkpoints/bin/llama-server",
+        "hint": "Synthetic model configuration for dashboard regression tests.",
+        "traits": [
+          "high-throughput",
+          "long-context"
+        ],
+        "capabilities": [
+          "coding",
+          "reasoning",
+          "vision"
+        ],
+        "routing_status": "qualified",
+        "preferred_roles": [
+          "implementer"
+        ],
+        "task_horizons": [
+          "medium",
+          "long"
+        ],
+        "architecture": "dense",
+        "active_parameters_b": 27,
+        "speed_tier": "very-fast",
+        "availability": "available",
+        "available": true,
+        "artifact_available": true,
+        "backend_executable": true,
+        "local_path": "/models/Example-27B-AWQ/example-27b-awq.gguf",
+        "performance_history": {
+          "model": "example-27b-awq",
+          "status": "measured",
+          "profile": {
+            "id": "00000000000000000000000000000001",
+            "label": "llama-cpp · ctx 262144 · synthetic profile 1",
+            "source": "active"
+          },
+          "history": {
+            "prompt_tps": 2048,
+            "decode_tps": 128,
+            "prompt_tokens": 204800,
+            "decode_tokens": 12800,
+            "prompt_seconds": 100.0,
+            "decode_seconds": 100.0,
+            "sessions": 1,
+            "last_used_ms": 1893499200000
+          },
+          "other_profiles": 1,
+          "error": null
+        }
+      },
+      {
+        "key": "example-27b-mtp",
+        "display_name": "Example 27B MTP5 · 200k",
+        "file": "Example-27B-MTP/example-27b-mtp5-q5.gguf",
+        "model_ref": null,
+        "alias": "example-27b-mtp",
+        "purpose": "speed-mtp5",
+        "context": 200000,
+        "quant": "Q5_K+MTP",
+        "kv": "K=q8_0,V=turbo3,draft K=q8_0,V=turbo3",
+        "backend": "raw llama.cpp native draft-mtp",
+        "backend_kind": "llama-cpp",
+        "backend_runtime": "llama-cpp",
+        "backend_program": "/opt/inference/llama-cpp/bin/llama-server",
+        "hint": "Synthetic model configuration for dashboard regression tests.",
+        "traits": [
+          "high-throughput"
+        ],
+        "capabilities": [
+          "coding",
+          "reasoning"
+        ],
+        "routing_status": "qualified",
+        "preferred_roles": [
+          "implementer"
+        ],
+        "task_horizons": [
+          "medium",
+          "long"
+        ],
+        "architecture": "dense",
+        "active_parameters_b": 27,
+        "speed_tier": "fast",
+        "availability": "available",
+        "available": true,
+        "artifact_available": true,
+        "backend_executable": true,
+        "local_path": "/models/Example-27B-MTP/example-27b-mtp5-q5.gguf",
+        "performance_history": {
+          "model": "example-27b-mtp",
+          "status": "measured",
+          "profile": {
+            "id": "00000000000000000000000000000002",
+            "label": "llama-cpp · ctx 200000 · synthetic profile 2",
+            "source": "configured-default"
+          },
+          "history": {
+            "prompt_tps": 1536,
+            "decode_tps": 96,
+            "prompt_tokens": 153600,
+            "decode_tokens": 9600,
+            "prompt_seconds": 100.0,
+            "decode_seconds": 100.0,
+            "sessions": 2,
+            "last_used_ms": 1893499140000
+          },
+          "other_profiles": 0,
+          "error": null
+        }
+      },
+      {
+        "key": "example-flash-262k",
+        "display_name": "Example Flash · IQ4 · 262k · Vision",
+        "file": "Example-Flash-IQ4/example-flash-iq4-xs.gguf",
+        "model_ref": null,
+        "alias": "example-flash-262k,example-flash",
+        "purpose": "flash-full-context",
+        "context": 262144,
+        "quant": "IQ4_XS",
+        "kv": "K=q8_0,V=q8_0",
+        "backend": "raw llama.cpp checkpoints",
+        "backend_kind": "llama-cpp",
+        "backend_runtime": "llama-cpp-checkpoints",
+        "backend_program": "/opt/inference/llama-cpp-checkpoints/bin/llama-server",
+        "hint": "Synthetic model configuration for dashboard regression tests.",
+        "traits": [
+          "high-throughput",
+          "long-context"
+        ],
+        "capabilities": [
+          "coding",
+          "reasoning",
+          "vision"
+        ],
+        "routing_status": "experimental",
+        "preferred_roles": [
+          "implementer"
+        ],
+        "task_horizons": [
+          "medium",
+          "long"
+        ],
+        "architecture": "moe",
+        "active_parameters_b": 6,
+        "speed_tier": "very-fast",
+        "availability": "available",
+        "available": true,
+        "artifact_available": true,
+        "backend_executable": true,
+        "local_path": "/models/Example-Flash-IQ4/example-flash-iq4-xs.gguf",
+        "performance_history": {
+          "model": "example-flash-262k",
+          "status": "measured",
+          "profile": {
+            "id": "00000000000000000000000000000003",
+            "label": "llama-cpp · ctx 262144 · synthetic profile 3",
+            "source": "configured-default"
+          },
+          "history": {
+            "prompt_tps": 1024,
+            "decode_tps": 80,
+            "prompt_tokens": 102400,
+            "decode_tokens": 8000,
+            "prompt_seconds": 100.0,
+            "decode_seconds": 100.0,
+            "sessions": 3,
+            "last_used_ms": 1893499080000
+          },
+          "other_profiles": 0,
+          "error": null
+        }
+      },
+      {
+        "key": "example-35b-a3b",
+        "display_name": "Example 35B-A3B · APEX-MTP · 128k",
+        "file": "Example-35B-A3B/example-35b-a3b-apex-mtp.gguf",
+        "model_ref": null,
+        "alias": "example-35b-a3b,example-fallback",
+        "purpose": "35b-fallback-default",
+        "context": 131072,
+        "quant": "APEX-MTP",
+        "kv": "K=q8_0,V=q8_0,draft K=q8_0,V=q8_0",
+        "backend": "raw llama.cpp checkpoints moe draft-mtp",
+        "backend_kind": "llama-cpp",
+        "backend_runtime": "llama-cpp-checkpoints",
+        "backend_program": "/opt/inference/llama-cpp-checkpoints/bin/llama-server",
+        "hint": "Synthetic model configuration for dashboard regression tests.",
+        "traits": [
+          "high-throughput"
+        ],
+        "capabilities": [
+          "coding",
+          "reasoning",
+          "vision"
+        ],
+        "routing_status": "qualified",
+        "preferred_roles": [
+          "scout",
+          "implementer"
+        ],
+        "task_horizons": [
+          "short",
+          "medium"
+        ],
+        "architecture": "moe",
+        "active_parameters_b": 3,
+        "speed_tier": "very-fast",
+        "availability": "available",
+        "available": true,
+        "artifact_available": true,
+        "backend_executable": true,
+        "local_path": "/models/Example-35B-A3B/example-35b-a3b-apex-mtp.gguf",
+        "performance_history": {
+          "model": "example-35b-a3b",
+          "status": "measured",
+          "profile": {
+            "id": "00000000000000000000000000000004",
+            "label": "llama-cpp · ctx 131072 · synthetic profile 4",
+            "source": "configured-default"
+          },
+          "history": {
+            "prompt_tps": 4096,
+            "decode_tps": 112,
+            "prompt_tokens": 409600,
+            "decode_tokens": 11200,
+            "prompt_seconds": 100.0,
+            "decode_seconds": 100.0,
+            "sessions": 4,
+            "last_used_ms": 1893499020000
+          },
+          "other_profiles": 0,
+          "error": null
+        }
+      },
+      {
+        "key": "example-27b-vllm",
+        "display_name": "Example 27B · AWQ · vLLM · 128k",
+        "file": "example-27b-awq-vllm",
+        "model_ref": "example-org/example-27b-awq",
+        "alias": "example-27b-vllm",
+        "purpose": "vllm-remote-quality",
+        "context": 131072,
+        "quant": "AWQ",
+        "kv": "fp8",
+        "backend": "vLLM AWQ",
+        "backend_kind": "vllm",
+        "backend_runtime": "vllm",
+        "backend_program": "/opt/inference/vllm/bin/vllm",
+        "hint": "Synthetic model configuration for dashboard regression tests.",
+        "traits": [],
+        "capabilities": [
+          "coding",
+          "reasoning"
+        ],
+        "routing_status": "experimental",
+        "preferred_roles": [
+          "implementer"
+        ],
+        "task_horizons": [
+          "medium"
+        ],
+        "architecture": "dense",
+        "active_parameters_b": 27,
+        "speed_tier": "medium",
+        "availability": "remote",
+        "available": true,
+        "artifact_available": true,
+        "backend_executable": true,
+        "local_path": null,
+        "performance_history": {
+          "model": "example-27b-vllm",
+          "status": "unavailable",
+          "profile": {
+            "id": "00000000000000000000000000000005",
+            "label": "vllm · ctx 131072 · synthetic profile 5",
+            "source": "configured-default"
+          },
+          "history": null,
+          "other_profiles": 0,
+          "error": {
+            "code": "telemetry_unsupported_backend",
+            "message": "This backend does not expose supported speed measurements."
+          }
+        }
+      },
+      {
+        "key": "example-27b-nvfp4-mtp",
+        "display_name": "Example 27B NVFP4 · MTP · 262k",
+        "file": "Example-27B-NVFP4-MTP/example-27b-nvfp4-mtp.gguf",
+        "model_ref": null,
+        "alias": "example-27b-nvfp4-mtp",
+        "purpose": "native-nvfp4-mtp-speed",
+        "context": 262144,
+        "quant": "NVFP4+MTP",
+        "kv": "K=q8_0,V=turbo3,draft K=q8_0,V=turbo3",
+        "backend": "raw llama.cpp native nvfp4 draft-mtp",
+        "backend_kind": "llama-cpp",
+        "backend_runtime": "llama-cpp",
+        "backend_program": "/opt/inference/llama-cpp/bin/llama-server",
+        "hint": "Synthetic model configuration for dashboard regression tests.",
+        "traits": [
+          "high-throughput"
+        ],
+        "capabilities": [
+          "coding",
+          "reasoning",
+          "vision"
+        ],
+        "routing_status": "qualified",
+        "preferred_roles": [
+          "implementer"
+        ],
+        "task_horizons": [
+          "medium",
+          "long"
+        ],
+        "architecture": "dense",
+        "active_parameters_b": 27,
+        "speed_tier": "fast",
+        "availability": "missing",
+        "available": false,
+        "artifact_available": false,
+        "backend_executable": true,
+        "local_path": "/models/Example-27B-NVFP4-MTP/example-27b-nvfp4-mtp.gguf",
+        "performance_history": {
+          "model": "example-27b-nvfp4-mtp",
+          "status": "unmeasured",
+          "profile": {
+            "id": "00000000000000000000000000000006",
+            "label": "llama-cpp · ctx 262144 · synthetic profile 6",
+            "source": "configured-default"
+          },
+          "history": null,
+          "other_profiles": 0,
+          "error": null
+        }
+      },
+      {
+        "key": "example-40b-iq4",
+        "display_name": "Example 40B · IQ4_NL · 192k",
+        "file": "Example-40B-IQ4/example-40b-iq4-nl.gguf",
+        "model_ref": null,
+        "alias": "example-40b-iq4",
+        "purpose": "long-context",
+        "context": 196608,
+        "quant": "IQ4_NL",
+        "kv": "K=q8_0,V=turbo3",
+        "backend": "raw llama.cpp native",
+        "backend_kind": "llama-cpp",
+        "backend_runtime": "llama-cpp",
+        "backend_program": "/opt/inference/llama-cpp/bin/llama-server",
+        "hint": "Synthetic model configuration for dashboard regression tests.",
+        "traits": [
+          "long-context"
+        ],
+        "capabilities": [
+          "coding",
+          "reasoning"
+        ],
+        "routing_status": "experimental",
+        "preferred_roles": [
+          "implementer"
+        ],
+        "task_horizons": [
+          "long"
+        ],
+        "architecture": "dense",
+        "active_parameters_b": 40,
+        "speed_tier": "slow",
+        "availability": "missing",
+        "available": false,
+        "artifact_available": false,
+        "backend_executable": true,
+        "local_path": "/models/Example-40B-IQ4/example-40b-iq4-nl.gguf",
+        "performance_history": {
+          "model": "example-40b-iq4",
+          "status": "profile-changed",
+          "profile": {
+            "id": "00000000000000000000000000000007",
+            "label": "llama-cpp · ctx 196608 · synthetic profile 7",
+            "source": "configured-default"
+          },
+          "history": null,
+          "other_profiles": 2,
+          "error": null
+        }
+      },
+      {
+        "key": "example-flash-128k-turbo",
+        "display_name": "Example Flash · 128k · TurboQuant",
+        "file": "Example-Flash-IQ4/example-flash-iq4-xs.gguf",
+        "model_ref": null,
+        "alias": "example-flash-128k-turbo",
+        "purpose": "flash-128k",
+        "context": 131072,
+        "quant": "IQ4_XS",
+        "kv": "K=q8_0,V=turbo4",
+        "backend": "raw llama.cpp turboquant",
+        "backend_kind": "llama-cpp",
+        "backend_runtime": "llama-cpp",
+        "backend_program": "/opt/inference/llama-cpp/bin/llama-server",
+        "hint": "Synthetic model configuration for dashboard regression tests.",
+        "traits": [
+          "high-throughput"
+        ],
+        "capabilities": [
+          "coding",
+          "reasoning"
+        ],
+        "routing_status": "experimental",
+        "preferred_roles": [
+          "scout"
+        ],
+        "task_horizons": [
+          "short"
+        ],
+        "architecture": "moe",
+        "active_parameters_b": 6,
+        "speed_tier": "very-fast",
+        "availability": "missing",
+        "available": false,
+        "artifact_available": false,
+        "backend_executable": true,
+        "local_path": "/models/Example-Flash-IQ4/example-flash-iq4-xs.gguf",
+        "performance_history": {
+          "model": "example-flash-128k-turbo",
+          "status": "unmeasured",
+          "profile": {
+            "id": "00000000000000000000000000000008",
+            "label": "llama-cpp · ctx 131072 · synthetic profile 8",
+            "source": "configured-default"
+          },
+          "history": null,
+          "other_profiles": 0,
+          "error": null
+        }
+      }
+    ],
+    "history_persistence": {
+      "status": "writable",
+      "path": "/var/log/inference-brain/logs/telemetry/model-speeds.json",
+      "last_saved_ms": 1893499195000,
+      "dirty": false,
+      "error": null
+    }
+  },
+  "runtime": {
+    "primary": {
+      "state": "running",
+      "model": "example-27b-awq",
+      "preset": "balanced",
+      "mode": "deep",
+      "backend": "raw llama.cpp checkpoints draft-dflash2",
+      "pid": 4242,
+      "port": 8081,
+      "program": "/opt/inference/llama-cpp-checkpoints/bin/llama-server",
+      "args": [
+        "-m",
+        "/models/Example-27B-AWQ/example-27b-awq.gguf",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "8081",
+        "--ctx-size",
+        "262144",
+        "--parallel",
+        "1",
+        "--reasoning",
+        "on",
+        "--reasoning-preserve",
+        "--chat-template-kwargs",
+        "{\"preserve_thinking\":true,\"reasoning_effort\":\"xhigh\"}",
+        "--temp",
+        "1.0",
+        "--top-k",
+        "20",
+        "--top-p",
+        "0.95",
+        "--min-p",
+        "0.0",
+        "--repeat-penalty",
+        "1.0",
+        "--presence-penalty",
+        "0.0",
+        "--frequency-penalty",
+        "0.0",
+        "--dry-multiplier",
+        "0.0",
+        "--mirostat",
+        "0"
+      ],
+      "launch_params": {
+        "context": "262144",
+        "parallel": "1",
+        "reasoning": "on",
+        "temperature": "1.0",
+        "top_k": "20",
+        "top_p": "0.95",
+        "min_p": "0.0",
+        "repeat_penalty": "1.0",
+        "presence_penalty": "0.0",
+        "frequency_penalty": "0.0",
+        "dry_multiplier": "0.0",
+        "mirostat": "0",
+        "chat_template_kwargs": "{\"preserve_thinking\":true,\"reasoning_effort\":\"xhigh\"}"
+      }
+    },
+    "approval": {
+      "state": "stopped",
+      "model": null,
+      "preset": "balanced",
+      "mode": null,
+      "backend": null,
+      "pid": null,
+      "port": 8091,
+      "program": null,
+      "args": [],
+      "launch_params": {}
+    },
+    "slots": [
+      {
+        "id": 0,
+        "n_ctx": 262144,
+        "speculative": true,
+        "is_processing": true,
+        "id_task": 42,
+        "n_prompt_tokens": 8192,
+        "n_prompt_tokens_processed": 2048,
+        "n_prompt_tokens_cache": 6144,
+        "params": {
+          "max_tokens": 8192
+        },
+        "next_token": [
+          {
+            "n_remain": 8128,
+            "n_decoded": 64
+          }
+        ]
+      }
+    ],
+    "slots_error": null
+  },
+  "events": {
+    "events": [
+      {
+        "id": 1,
+        "timestamp_ms": 1893492000000,
+        "kind": "daemon_started_idle",
+        "severity": "info",
+        "message": "daemon started without a model",
+        "model": null,
+        "pid": null,
+        "duration_ms": null
+      },
+      {
+        "id": 2,
+        "timestamp_ms": 1893492200000,
+        "kind": "switched",
+        "severity": "info",
+        "message": "started synthetic previous model",
+        "model": "example-27b-mtp",
+        "pid": 4000,
+        "duration_ms": null
+      },
+      {
+        "id": 3,
+        "timestamp_ms": 1893495540000,
+        "kind": "model_stopped",
+        "severity": "info",
+        "message": "stopped synthetic previous model",
+        "model": "example-27b-mtp",
+        "pid": 4000,
+        "duration_ms": 3340000
+      },
+      {
+        "id": 4,
+        "timestamp_ms": 1893495600000,
+        "kind": "switched",
+        "severity": "info",
+        "message": "started model=example-27b-awq preset=balanced port=8081 pid=4242",
+        "model": "example-27b-awq",
+        "pid": 4242,
+        "duration_ms": null
+      }
+    ]
+  },
+  "telemetry": {
+    "available": true,
+    "stale": false,
+    "source": "llama-cpp-metrics",
+    "model": "example-27b-awq",
+    "pid": 4242,
+    "lifecycle_generation": 3,
+    "uptime_ms": 3600000,
+    "current": {
+      "phase": "processing",
+      "processing_requests": 1,
+      "queued_requests": 0,
+      "prompt_tps": null,
+      "decode_tps": null
+    },
+    "totals": {
+      "evaluated_prompt_tokens": 1228800,
+      "cached_prompt_tokens": 3686400,
+      "generated_tokens": 153216,
+      "decode_work_tokens": 153216,
+      "prompt_seconds": 600.0,
+      "decode_seconds": 1197.0,
+      "context_peak_tokens": 8192,
+      "drafted_tokens": 306432,
+      "accepted_draft_tokens": 153216,
+      "draft_backend": null
+    },
+    "averages": {
+      "prompt_tps": 2048.0,
+      "decode_tps": 128.0,
+      "cache_reuse_ratio": 0.75,
+      "mtp_acceptance_ratio": 0.5
+    },
+    "error": null
+  },
+  "gpu": {
+    "available": true,
+    "cached": true,
+    "index": 0,
+    "name": "Synthetic test GPU",
+    "gpu_utilization_pct": 80,
+    "memory_utilization_pct": 50,
+    "memory_total_mib": 32768,
+    "memory_used_mib": 17408,
+    "memory_free_mib": 15360,
+    "temperature_c": 50,
+    "power_draw_w": 180.0,
+    "power_limit_w": 200.0,
+    "model_pid": 4242,
+    "model_memory_mib": 16384,
+    "model_rss_mib": 2048,
+    "approval_pid": null,
+    "approval_memory_mib": null
+  },
+  "context_probe": {
+    "active": null,
+    "last_estimate": null,
+    "last_result": null,
+    "output_root": "/var/log/inference-brain/logs/context-probes"
+  },
+  "generation": 3,
+  "revision": 10,
+  "sampled_at_ms": 1893499200000,
+  "configuration": {
+    "generation": 2,
+    "last_error": null,
+    "pending": false
+  },
+  "transition": {
+    "generation": 3,
+    "phase": "ready",
+    "requested_model": "example-27b-awq",
+    "active_model": "example-27b-awq",
+    "error": null,
+    "state": "idle",
+    "action": "example-27b-awq"
+  }
+}

@@ -1,0 +1,366 @@
+// The Engines screen (engines.html): every engine the product knows, as a group with its builds
+// beneath, how far each is tested, and what can be done about it with the actions that exist:
+// install the tested version, adopt one that is already on the PC, update, repair, roll back,
+// remove. What it shows is what the daemon serves: the registered runtimes and the support matrix
+// from the product snapshot, which engines run from the dashboard, and, when the daemon has them,
+// the engine facts (tested, broken, pinned, offers). Nothing here works on a file itself.
+import { Cpu } from 'lucide-react';
+import { useCallback, useMemo, useState } from 'react';
+
+import type { InstallPlan, JobSnapshot } from '../../api';
+import { useApi, useAppState } from '../../app/AppContext';
+import { EmptyState } from '../../components/ui/EmptyState';
+import { Note } from '../../components/ui/Note';
+import { Skeleton } from '../../components/ui/Skeleton';
+import { useI18n } from '../../i18n/react';
+import { AdoptDialog, type AdoptTarget } from './AdoptDialog';
+import { BuildTable } from './BuildTable';
+import { copyText } from './clipboard';
+import { useControl } from './control';
+import { EnginesHead } from './EnginesHead';
+import { LAYOUT } from './layout';
+import {
+  displayNames,
+  familyOf,
+  overview as overviewOf,
+  runningInstall,
+  type Build,
+  type Missing,
+  type Overview,
+  type Row,
+} from './model';
+import { MoveDialog } from './MoveDialog';
+import { moveTarget } from './moveModels';
+import { PlanDialog, type PlanRequest } from './PlanDialog';
+import { offersOf, offersState, type OffersState } from './offers';
+import { RemoveDialog } from './RemoveDialog';
+import { repairByReinstall, type PrimaryKind } from './rowActions';
+import { SidePanel } from './SidePanel';
+import { useFacts } from './useFacts';
+import { familyName, pinnedVersionOf } from './words';
+
+/** The row the side panel shows when none was chosen: what needs a hand first, else the first. */
+function firstToShow(overview: Overview): Row | null {
+  const rows = overview.families.flatMap((family) => family.rows);
+  return (
+    rows.find((row) => row.kind === 'build' && row.status === 'broken') ??
+    rows.find((row) => row.kind === 'missing') ??
+    rows[0] ??
+    null
+  );
+}
+
+function Skeletons() {
+  return (
+    <div aria-hidden="true" className={LAYOUT}>
+      <div className="grid gap-px overflow-hidden rounded-xl border border-line bg-surface p-4">
+        {[0, 1, 2, 3, 4, 5].map((index) => (
+          <Skeleton key={index} className="my-2 h-8 w-full" />
+        ))}
+      </div>
+      <Skeleton className="h-[320px] w-full rounded-xl" />
+    </div>
+  );
+}
+
+/** What a row is called in a dialog or a toast: the engine's name. */
+function engineOf(row: Row, name: (family: Row['family']) => string): string {
+  return row.kind === 'build' ? row.runtime.label : name(row.family);
+}
+
+export function EnginesScreen() {
+  const i18n = useI18n();
+  const { t } = i18n;
+  const api = useApi();
+  const product = useAppState((state) => state.product);
+  const dashboard = useAppState((state) => state.dashboard);
+  const connection = useAppState((state) => state.connection);
+  const control = useControl();
+  // A build installed beside another of the same version (a switch) changes the folder, not the version.
+  const watch = useMemo(() => (product?.runtimes ?? []).map((runtime) => `${runtime.id}@${runtime.version}@${runtime.program}`).join(' '), [product?.runtimes]);
+  const { facts, reload, available, loaded, readAtMs } = useFacts(api, watch);
+  const [selected, setSelected] = useState<string | null>(null);
+  /** A write of the offers setting and the read of the facts that follows it: the card says it is looking. */
+  const [checking, setChecking] = useState(false);
+  const [planning, setPlanning] = useState<PlanRequest | null>(null);
+  const [removing, setRemoving] = useState<Build | null>(null);
+  /** EN5: the models of `from` move onto `to`, the build whose card asked; the dialog confirms first. */
+  const [moving, setMoving] = useState<{ readonly from: Build; readonly to: Build } | null>(null);
+  const [adopting, setAdopting] = useState<{ readonly backend: string | null } | null>(null);
+
+  const overview = useMemo(() => (product === null ? null : overviewOf({ product, dashboard, facts })), [product, dashboard, facts]);
+  const rows = useMemo(() => overview?.families.flatMap((family) => family.rows) ?? [], [overview]);
+  // What the rows of the running configuration are called: a refusal of the product service names them
+  // by their key, and the window answers with the name it knows.
+  const modelNames = useMemo(() => displayNames(dashboard), [dashboard]);
+  const builds = useMemo(() => rows.filter((row): row is Build => row.kind === 'build'), [rows]);
+  const shown = useMemo(() => rows.find((row) => row.key === selected) ?? (overview === null ? null : firstToShow(overview)), [rows, selected, overview]);
+  const nameOf = useCallback((id: Row['family']) => familyName(i18n, id), [i18n]);
+
+  // What the Versions card says of the switch: the engines it applies to and what the feed found,
+  // from the same facts the rows are drawn from, and the time the window read them.
+  const offers = useMemo<OffersState>(() => {
+    if (overview === null) return { state: 'off' };
+    const { applies, found } = offersOf(overview);
+    return offersState({ enabled: overview.offersEnabled, checking, applies, offers: found, checkedAtMs: readAtMs });
+  }, [overview, checking, readAtMs]);
+
+  const jobOf = useCallback(
+    (key: string): JobSnapshot | null => {
+      const own = control.jobOf(key);
+      if (own !== null) return own;
+      // An install started before the page was opened again: told by what the job says of itself.
+      const row = rows.find((candidate) => candidate.key === key);
+      if (row?.kind !== 'missing') return null;
+      return runningInstall(product?.jobs ?? [], [nameOf(row.family)]);
+    },
+    [control, rows, product?.jobs, nameOf],
+  );
+
+  const focusRow = useCallback((key: string) => {
+    return (event: Event): void => {
+      event.preventDefault();
+      document.querySelector<HTMLElement>(`[data-row="${CSS.escape(key)}"] button`)?.focus();
+    };
+  }, []);
+
+  const targets = useMemo<readonly AdoptTarget[]>(
+    () =>
+      (product?.support ?? []).flatMap((entry) => {
+        const family = familyOf(entry.backend);
+        return family === null ? [] : [{ backend: entry.backend, family: family.id }];
+      }),
+    [product],
+  );
+
+  const ask = useCallback(
+    (request: Omit<PlanRequest, 'engine'> & { engine?: string }) => {
+      const row = rows.find((candidate) => candidate.key === request.rowKey);
+      setSelected(request.rowKey);
+      setPlanning({ ...request, engine: request.engine ?? (row === undefined ? request.backend : engineOf(row, nameOf)) });
+    },
+    [rows, nameOf],
+  );
+
+  /** Asks for the build that would use the graphics card, in place of the one that runs on the processor. */
+  const startSwitch = useCallback(
+    (build: Build): void => {
+      const offer = build.compute?.switch ?? null;
+      if (offer === null) return;
+      if (offer.kept) {
+        // The build is the revision the registration kept: going to it is the roll back, which needs no dialog and is undone by one.
+        void control.restore(build.runtime.id, nameOf(build.family), build.previous ?? '');
+        return;
+      }
+      ask({
+        intent: 'switch',
+        backend: build.runtime.backend,
+        rowKey: build.key,
+        offer: null,
+        current: build.runtime.version,
+        engine: nameOf(build.family),
+        switchTo: offer,
+      });
+    },
+    [ask, control, nameOf],
+  );
+
+  const onPrimary = useCallback(
+    (kind: PrimaryKind, row: Row): void => {
+      if (kind === 'cancel') {
+        const job = jobOf(row.key);
+        if (job !== null) control.cancel(job.id);
+      } else if (kind === 'setUp') {
+        setSelected(row.key);
+      } else if (kind === 'adopt' && row.kind === 'missing') {
+        setAdopting({ backend: row.backend });
+      } else if (kind === 'install' && row.kind === 'missing') {
+        ask({ intent: 'install', backend: row.backend, rowKey: row.key, offer: null, current: null, engine: nameOf(row.family) });
+      } else if (kind === 'update' && row.kind === 'build' && row.update !== null) {
+        ask({
+          intent: 'update',
+          backend: row.runtime.backend,
+          rowKey: row.key,
+          offer: row.update.kind === 'offer' ? row.update.newer : null,
+          current: row.runtime.version,
+          engine: nameOf(row.family),
+        });
+      } else if (kind === 'switch' && row.kind === 'build') {
+        startSwitch(row);
+      } else if (kind === 'repair' && row.kind === 'build') {
+        if (repairByReinstall(row)) ask({ intent: 'repair', backend: row.runtime.backend, rowKey: row.key, offer: null, current: row.runtime.version, engine: nameOf(row.family) });
+        else setSelected(row.key);
+      }
+    },
+    [ask, control, jobOf, nameOf, startSwitch],
+  );
+
+  const confirm = useCallback(
+    (plan: InstallPlan, request: PlanRequest): void => {
+      setPlanning(null);
+      void control.install(plan, request.rowKey, request.engine);
+    },
+    [control],
+  );
+
+  // The switch writes the setting only where something can be offered: a product with no source of
+  // newer versions holds it back with its reason (the facts say so), and so does one with no facts.
+  // After the write the facts are read again, and the card answers with what that read found.
+  const onOffers = available && api.engines !== undefined && overview?.offersAvailable === true
+    ? (enabled: boolean): void => {
+        setChecking(true);
+        void (async (): Promise<void> => {
+          try {
+            await api.engines?.setOffers(enabled);
+            await reload();
+          } catch {
+            // A refusal of the setting leaves the card as it stands: the switch keeps the state the
+            // product has, and the read that follows says what the feed found.
+          } finally {
+            setChecking(false);
+          }
+        })();
+      }
+    : null;
+
+  const header = overview === null || !loaded ? null : <EnginesHead overview={overview} onAdopt={() => { setAdopting({ backend: null }); }} />;
+  const shownJob = shown === null ? null : jobOf(shown.key);
+
+  return (
+    <div className="ib-page-frame pt-(--ib-content-pad-top) pb-12">
+      {header ?? (
+        <div className="mb-6">
+          <h1 className="m-0 text-xl font-semibold">{t('engines.title')}</h1>
+        </div>
+      )}
+      {overview?.configurationUnreadable === true && loaded ? (
+        <Note className="mb-4" lead={t('engines.configUnreadable.lead')}>
+          {t('engines.configUnreadable.body')}
+        </Note>
+      ) : null}
+      {product === null || overview === null || !loaded ? (
+        (connection === 'gone' || connection === 'lost') && product === null ? (
+          <EmptyState icon={Cpu} title={t('engines.title')} description={t('engines.waiting')} />
+        ) : (
+          <div aria-busy="true">
+            <span className="sr-only">{t('engines.loading')}</span>
+            <Skeletons />
+          </div>
+        )
+      ) : overview.families.length === 0 ? (
+        <EmptyState icon={Cpu} title={t('engines.none.title')} description={t('engines.none.body')} />
+      ) : (
+        <div className={LAYOUT}>
+          <BuildTable
+            overview={overview}
+            selected={shown?.key ?? null}
+            jobOf={jobOf}
+            onSelect={setSelected}
+            onPrimary={onPrimary}
+            onRollback={(build) => {
+              void control.rollback(build, nameOf(build.family));
+            }}
+            onReinstall={(build) => {
+              ask({ intent: 'install', backend: build.runtime.backend, rowKey: build.key, offer: null, current: build.runtime.version, engine: nameOf(build.family) });
+            }}
+            onCopyPath={(build) => {
+              void copyText(build.runtime.program).catch(() => undefined);
+            }}
+            onRemove={setRemoving}
+          />
+          <SidePanel
+            row={shown}
+            overview={overview}
+            product={product}
+            family={shown === null ? '' : nameOf(shown.family)}
+            engine={shown === null ? '' : nameOf(shown.family)}
+            job={shownJob}
+            onOffers={onOffers}
+            offersState={offers}
+            engineName={nameOf}
+            onRepair={(build) => {
+              ask({ intent: 'repair', backend: build.runtime.backend, rowKey: build.key, offer: null, current: build.runtime.version, engine: nameOf(build.family) });
+            }}
+            onSwitch={startSwitch}
+            onCheckAgain={() => {
+              // The snapshot reads the catalog and the overlay again first (a file edited by hand), then the facts.
+              void api.dispatch({ action: 'refresh' }).catch(() => undefined);
+              void reload();
+            }}
+            onCancel={(job) => {
+              control.cancel(job.id);
+            }}
+            onInstall={(row: Missing) => {
+              ask({ intent: 'install', backend: row.backend, rowKey: row.key, offer: null, current: null, engine: nameOf(row.family) });
+            }}
+            onAdopt={(row: Missing) => {
+              setAdopting({ backend: row.backend });
+            }}
+            onRemove={setRemoving}
+            onMove={(from, to) => {
+              setSelected(to.key);
+              setMoving({ from, to });
+            }}
+          />
+        </div>
+      )}
+      {planning === null ? null : (
+        <PlanDialog
+          request={planning}
+          find={control.findPlan}
+          onConfirm={confirm}
+          onAdopt={(backend) => {
+            setPlanning(null);
+            setAdopting({ backend });
+          }}
+          onClose={() => {
+            setPlanning(null);
+          }}
+          onCloseAutoFocus={focusRow(planning.rowKey)}
+        />
+      )}
+      {removing === null ? null : (
+        <RemoveDialog
+          build={removing}
+          family={nameOf(removing.family)}
+          modelNames={modelNames}
+          onRemove={control.remove}
+          moveTo={moveTarget(removing, builds)}
+          onMove={(to, target) => control.moveModels(removing, to, target)}
+          onClose={() => {
+            setRemoving(null);
+          }}
+          onCloseAutoFocus={focusRow(removing.key)}
+        />
+      )}
+      {moving === null ? null : (
+        <MoveDialog
+          from={moving.from}
+          to={moving.to}
+          family={nameOf(moving.to.family)}
+          modelNames={modelNames}
+          onMove={control.moveModels}
+          onClose={() => {
+            setMoving(null);
+          }}
+          onCloseAutoFocus={focusRow(moving.to.key)}
+        />
+      )}
+      {adopting === null ? null : (
+        <AdoptDialog
+          targets={targets}
+          backend={adopting.backend}
+          pinnedVersion={(backend) => pinnedVersionOf(facts, backend)}
+          onAdopt={control.adopt}
+          onClose={() => {
+            setAdopting(null);
+          }}
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            document.querySelector<HTMLElement>('main button')?.focus();
+          }}
+        />
+      )}
+    </div>
+  );
+}

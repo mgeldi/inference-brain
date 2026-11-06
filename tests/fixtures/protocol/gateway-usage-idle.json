@@ -1,0 +1,11 @@
+{
+  "requests": {},
+  "requests_total": {},
+  "switches": {
+    "today": 0,
+    "since_start": 0,
+    "last": null,
+    "refused": 0,
+    "refused_since_start": 0
+  }
+}

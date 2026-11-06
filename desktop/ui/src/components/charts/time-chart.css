@@ -1,0 +1,130 @@
+/* The uPlot skin of the Activity time charts (bundled with the Activity chunk only).
+   The card owns the legend and the labels under the axis; uPlot brings the plot, the
+   grid, the right-edge ticks, the crosshair, the drag band and the cursor tooltip. */
+
+.ib-uplot-host {
+  position: relative;
+  min-height: 180px;
+  overflow: hidden;
+  border-radius: 6px;
+}
+
+.ib-uplot-host:focus-visible {
+  outline: var(--ib-focus-width) solid var(--ib-focus-color);
+  outline-offset: var(--ib-focus-offset);
+}
+
+.ib-uplot-host .uplot .u-over {
+  cursor: crosshair;
+}
+
+/* the grab hand: Shift is held over a zoomed plot, and the window follows the pointer */
+.ib-uplot-host[data-pan-cursor='grab'] .uplot .u-over {
+  cursor: grab;
+}
+
+.ib-uplot-host[data-pan-cursor='grabbing'] .uplot .u-over {
+  cursor: grabbing;
+}
+
+/* the chart's own zoom toolbar: the card's top-right corner, above the plot and over no data —
+   the span it shows, the quiet word on how to move it, and ‹ ⊖ › ✕ at its right end. */
+.ib-zoom-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+  min-height: 22px;
+  margin-bottom: 2px;
+}
+
+.ib-zoom-span {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ib-fg-2);
+  white-space: nowrap;
+}
+
+.ib-zoom-hint {
+  flex: 1 1 90px;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 11px;
+  color: var(--ib-fg-3);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* the quiet line under a chart, before the first zoom: it keeps its line, so the card does not
+   jump when the pointer comes; the component fades it in on hover and on focus */
+.ib-chart-hint {
+  height: 16px;
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--ib-fg-3);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* the drag band: the iris soft wash, like a selected row */
+.ib-uplot-host .uplot .u-select {
+  background: color-mix(in srgb, var(--ib-iris-soft) 70%, transparent);
+  border-color: var(--ib-iris);
+}
+
+/* the crosshair: a 1 px solid hairline in line-strong, as the SVG chart draws it */
+.ib-uplot-host .uplot .u-cursor-x {
+  border-right: 1px solid var(--ib-line-strong);
+}
+
+/* the dot on the line under the cursor: r 4 with a 2 px ring in the card surface */
+.ib-chart-dot {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--ib-surface);
+}
+
+/* the cursor tooltip: the same floating surface as the SVG chart's */
+.ib-chart-tip {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+  border-radius: 6px;
+  background: var(--ib-surface-2);
+  box-shadow: var(--ib-shadow-pop);
+  padding: 6px 8px;
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+  color: var(--ib-fg);
+}
+
+.ib-chart-tip b {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.ib-chart-tip .ib-chart-tip-time {
+  color: var(--ib-fg-3);
+}
+
+.ib-chart-tip .ib-chart-tip-row {
+  display: block;
+  margin-top: 2px;
+  color: var(--ib-fg-2);
+}
+
+/* the labels under the axis, at its ends */
+.ib-chart-ends {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 2px;
+  font-size: 11px;
+  color: var(--ib-fg-3);
+}

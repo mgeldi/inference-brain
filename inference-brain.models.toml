@@ -1,0 +1,33 @@
+# Portable starter catalog. Replace the example model file with your own GGUF.
+# Machine-specific paths belong in inference-brain.local.toml.
+schema = 2
+
+[settings]
+default_model = "example-gguf"
+fallback_model = "example-gguf"
+default_preset = "balanced"
+default_port = 8081
+model_dir = "models"
+prompt_cache = false
+
+[backends.llama-cpp]
+kind = "llama-cpp"
+program = "runtimes/llama-cpp/bin/llama-server"
+
+[presets.balanced]
+args = []
+
+[[models]]
+key = "example-gguf"
+display_name = "Example GGUF model"
+file = "example.gguf"
+alias = "default"
+purpose = "local-inference"
+quant = "unspecified"
+kv = "backend-default"
+backend = "llama-cpp"
+backend_kind = "llama-cpp"
+hint = ""
+backend_runtime = "llama-cpp"
+context = 8192
+args = []

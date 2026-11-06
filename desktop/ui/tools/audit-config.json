@@ -1,0 +1,74 @@
+{
+  "budget": {
+    "initialJsGzipBytes": 409600,
+    "totalBytes": 2621440
+  },
+  "requiredFonts": [
+    "InterVariable",
+    "GeistMono-Variable"
+  ],
+  "allowedUrls": [
+    {
+      "prefix": "http://www.w3.org/2000/svg",
+      "reason": "XML namespace of SVG elements, never fetched"
+    },
+    {
+      "prefix": "http://www.w3.org/1999/xhtml",
+      "reason": "XML namespace, never fetched"
+    },
+    {
+      "prefix": "http://www.w3.org/1998/Math/MathML",
+      "reason": "XML namespace, never fetched"
+    },
+    {
+      "prefix": "http://www.w3.org/1999/xlink",
+      "reason": "XML namespace, never fetched"
+    },
+    {
+      "prefix": "http://www.w3.org/XML/1998/namespace",
+      "reason": "XML namespace, never fetched"
+    },
+    {
+      "prefix": "http://www.w3.org/2000/xmlns/",
+      "reason": "XML namespace, never fetched"
+    },
+    {
+      "prefix": "https://react.dev/errors/",
+      "reason": "React's production error text names its decoder page; the string is shown, never fetched"
+    },
+    {
+      "prefix": "https://tailwindcss.com",
+      "reason": "licence banner comment at the top of the Tailwind output, never fetched"
+    },
+    {
+      "prefix": "http://localhost",
+      "reason": "the base react-router resolves relative paths against (new URL(path, 'http://localhost')), never fetched"
+    },
+    {
+      "prefix": "https://reactrouter.com/",
+      "reason": "react-router's warning text names its documentation page; the string is shown, never fetched"
+    },
+    {
+      "prefix": "http://[${e}]",
+      "reason": "template literal of zod's IPv6 address check (new URL(`http://[${e}]`)), never fetched"
+    },
+    {
+      "prefix": "https://json-schema.org/draft/2020-12/schema",
+      "reason": "vocabulary string of zod's JSON Schema converter, never fetched"
+    },
+    {
+      "prefix": "http://json-schema.org/draft-07/schema#",
+      "reason": "vocabulary string of zod's JSON Schema converter, never fetched"
+    },
+    {
+      "prefix": "http://json-schema.org/draft-04/schema#",
+      "reason": "vocabulary string of zod's JSON Schema converter, never fetched"
+    }
+  ],
+  "forbiddenStrings": [
+    {
+      "text": "ib-fixture-api-sentinel",
+      "reason": "marks the in-browser fixture API; the production bundle must not contain it"
+    }
+  ]
+}

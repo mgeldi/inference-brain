@@ -1,0 +1,32 @@
+# Copy to the checkout root before use; all paths are relative to this catalog.
+[settings]
+default_model = "example-freetoken"
+fallback_model = "example-freetoken"
+default_preset = "balanced"
+default_port = 8081
+model_dir = "models"
+prompt_cache = false
+
+[backends.freetoken]
+kind = "freetoken"
+# Select the interpreter in the virtualenv where FreeToken is installed.
+program = "runtimes/freetoken/.venv/bin/python"
+
+[presets.balanced]
+args = []
+
+[[models]]
+key = "example-freetoken"
+display_name = "Example FreeToken model"
+file = "example.ftw"
+alias = "default"
+served_model_id = "default"
+purpose = "general"
+context = 8192
+quant = "backend-defined"
+kv = "backend-defined"
+backend = "FreeToken"
+backend_kind = "freetoken"
+backend_runtime = "freetoken"
+hint = "The artifact is a supported model directory, not one weight file."
+args = []

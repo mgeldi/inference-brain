@@ -1,0 +1,92 @@
+// The one place a start goes through, for every screen of the window. A screen calls `start(request)`
+// and learns how it ended; when the daemon's memory check refuses the start with its figures, this
+// provider opens the modal (one instance, for the whole window), and the modal's own ways out
+// start the model again through the same function. A warning of a start that went ahead is a toast
+// with the daemon's sentence and nothing else.
+import { createContext, useCallback, useContext, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
+
+import { useApi, useStore } from '../../app/AppContext';
+import { PreflightDialog } from './PreflightDialog';
+import { runStart, type Session, type StartEnd, type StartRequest, type StartResult } from './startFlow';
+
+type Start = (request: StartRequest) => Promise<StartResult>;
+
+const Context = createContext<Start | null>(null);
+
+/** `start(request)`: starts the model and says how it ended. Never rejects. */
+export function useStartModel(): Start {
+  const start = useContext(Context);
+  if (start === null) throw new Error('the memory check is missing: render inside <PreflightProvider>');
+  return start;
+}
+
+function focusedElement(): HTMLElement | null {
+  const active = document.activeElement;
+  return active instanceof HTMLElement && active !== document.body ? active : null;
+}
+
+interface Held {
+  readonly session: Session;
+  readonly open: boolean;
+}
+
+/** Holds the memory-check modal for the whole window and the function every screen starts a model with. */
+export function PreflightProvider({ children }: { readonly children: ReactNode }) {
+  const api = useApi();
+  const store = useStore();
+  const [held, setHeld] = useState<Held | null>(null);
+  const counter = useRef(0);
+  const latest = useRef<Held | null>(null);
+  latest.current = held;
+
+  const settle = useCallback(
+    (request: StartRequest, end: StartEnd, opener: HTMLElement | null): StartResult => {
+      if (end.kind === 'started') {
+        if (end.warning !== null) {
+          store.dispatch({ kind: 'toast', toast: { kind: 'warn', title: 'preflight.warning', values: { sentence: end.warning } } });
+        }
+        return { kind: 'started' };
+      }
+      if (end.kind === 'blocked') {
+        counter.current += 1;
+        setHeld({ open: true, session: { id: counter.current, request, block: end.block, measuredAt: Date.now(), opener } });
+        return { kind: 'blocked', words: end.block.words };
+      }
+      return { kind: 'refused', words: end.words };
+    },
+    [store],
+  );
+
+  const start = useCallback<Start>(
+    async (request) => {
+      const opener = request.opener ?? focusedElement();
+      return settle(request, await runStart(api, store, request), opener);
+    },
+    [api, store, settle],
+  );
+
+  /** The modal's own start: the modal closes when the model starts, and shows the new figures when the check refuses again. */
+  const attempt = useCallback<Start>(
+    async (request) => {
+      const result = settle(request, await runStart(api, store, request), latest.current?.session.opener ?? null);
+      if (result.kind === 'started') {
+        setHeld((before) => (before === null ? null : { ...before, open: false }));
+        request.onStarted?.();
+      }
+      return result;
+    },
+    [api, store, settle],
+  );
+
+  const close = useCallback(() => {
+    setHeld((before) => (before === null ? null : { ...before, open: false }));
+  }, []);
+
+  return (
+    <Context.Provider value={start}>
+      {children}
+      {held === null ? null : <PreflightDialog open={held.open} session={held.session} onCancel={close} attempt={attempt} />}
+    </Context.Provider>
+  );
+}

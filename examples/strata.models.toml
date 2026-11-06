@@ -1,0 +1,37 @@
+# Copy to the checkout root before use; all paths are relative to this catalog.
+# This is an adapter template, not a generic GGUF compatibility claim.
+[settings]
+default_model = "example-strata"
+fallback_model = "example-strata"
+default_preset = "balanced"
+default_port = 8081
+model_dir = "models"
+prompt_cache = false
+
+[backends.strata]
+kind = "strata"
+program = "runtimes/strata/.venv/bin/python"
+runtime_dir = "runtimes/strata"
+
+[presets.balanced]
+args = []
+
+[[models]]
+key = "example-strata"
+display_name = "Example Strata model"
+file = "example-strata/model.gguf"
+alias = "default"
+served_model_id = "default"
+purpose = "general"
+context = 8192
+quant = "backend-defined"
+kv = "int8"
+backend = "Strata"
+backend_kind = "strata"
+backend_runtime = "strata"
+hint = "Requires model-specific pack, MTP files, tokenizer, and runtime engine."
+args = [
+  "--pack", "${model_dir}/example-strata/pack",
+  "--mtp", "${model_dir}/example-strata/mtp",
+  "--kv", "int8",
+]

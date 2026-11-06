@@ -1,0 +1,28 @@
+# Machine paths of the launch harness: invented, absolute, and never opened by a dry run.
+[settings]
+model_dir = "/srv/harness/models"
+prompt_cache_dir = "/srv/harness/slot-cache"
+# Host settings: the thread counts llama.cpp rows get when they carry none. Pinned, so that the
+# snapshot does not depend on the cores of the machine that takes it.
+threads = 15
+threads_batch = 15
+
+[backends.llama-cpp]
+program = "/srv/harness/runtimes/llama-cpp/bin/llama-server"
+
+[backends.vllm]
+program = "/srv/harness/runtimes/vllm/bin/vllm"
+
+[backends.ninfer]
+program = "/srv/harness/runtimes/ninfer/bin/ninfer-serve"
+
+[backends.freetoken]
+program = "/srv/harness/runtimes/freetoken/.venv/bin/python"
+
+[backends.strata]
+program = "/srv/harness/runtimes/strata/.venv/bin/python"
+runtime_dir = "/srv/harness/runtimes/strata"
+
+[backends.polystrata]
+program = "/srv/harness/runtimes/polystrata/.venv/bin/python"
+runtime_dir = "/srv/harness/runtimes/polystrata"

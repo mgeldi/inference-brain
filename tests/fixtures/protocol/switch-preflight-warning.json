@@ -1,0 +1,15 @@
+{
+  "requested_model": "example-gguf",
+  "active_model": "example-gguf",
+  "fallback_cause": null,
+  "preflight": "model example-gguf may not fit: it needs about 45000 MiB of VRAM and 32000 MiB are available to it",
+  "preflight_facts": {
+    "model": "example-gguf",
+    "estimate_mib": 45000,
+    "available_mib": 32000,
+    "weights_mib": 40000,
+    "vram_total_mib": 32768,
+    "ram_total_mib": 65536
+  },
+  "ok": true
+}

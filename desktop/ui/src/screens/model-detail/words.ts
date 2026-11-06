@@ -1,0 +1,117 @@
+// The words of the model page that are put together from numbers: the sizes, the memory, the
+// consequence in the bar, the reasons a control is not offered. Every sentence comes from the catalog
+// (`i18n`); a component holds none, and a test can read the English and the German of a state
+// without drawing it.
+import type { I18n } from '../../i18n';
+import { NBSP } from '../../i18n';
+import { MIDDLE_DOT } from '../../lib/symbols';
+import type { PresetId, ThinkingId } from './choices';
+import type { Offer } from './choices';
+import { K_SUFFIX, TOKENS_PER_K } from './context';
+import { liftSentence } from './liftWords';
+import type { ChangeKind } from './staging';
+import type { Restart } from './restart';
+
+const MIB_PER_GIB = 1024;
+
+/** A size of memory the way the rail says it: `28.1 GB`, and `32 GB` for a whole number, from MiB. */
+export function gbText(i18n: I18n, mib: number): string {
+  const gb = mib / MIB_PER_GIB;
+  return `${i18n.format.number(gb, Number.isInteger(gb) ? 0 : 1)}${NBSP}${i18n.t('unit.gigabyte')}`;
+}
+
+/** A context as a "K" figure: 204,800 tokens is `200K`. */
+export function kText(i18n: I18n, tokens: number): string {
+  return `${i18n.format.number(Math.round(tokens / TOKENS_PER_K))}${K_SUFFIX}`;
+}
+
+export function presetName(i18n: I18n, id: PresetId): string {
+  return i18n.t(`modelDetail.preset.${id}`);
+}
+
+/**
+ * The line under the chosen preset: what it does to the launch, in the words for a model whose file
+ * says `mtpHead` of it. A file that carries the MTP head is told the preset looks ahead with it; a
+ * file without one, and a file the library could not read, get the words of the cache alone, which
+ * is all such a bundle sets. The page says separately when the file has no head.
+ */
+export function presetHelper(i18n: I18n, id: PresetId, mtpHead: boolean | null): string {
+  return i18n.t(`modelDetail.preset.${id}Helper${mtpHead === true ? '' : 'NoMtp'}`);
+}
+
+export function thinkingName(i18n: I18n, id: ThinkingId): string {
+  return i18n.t(`modelDetail.thinking.${id}`);
+}
+
+const SETTINGS = ['context', 'kv', 'speculative', 'reasoning', 'vision', 'placement'] as const;
+
+/** A profile field as a person calls it: `kv.k` is the memory-cache precision. A field of no known group is its own name. */
+export function settingName(i18n: I18n, field: string): string {
+  const group = field.split('.')[0] ?? field;
+  const known = SETTINGS.find((name) => name === group || (name === 'context' && group === 'context_per_slot'));
+  return known === undefined ? field : i18n.t(`modelDetail.setting.${known}`);
+}
+
+/** Why a choice is not offered: the window's words for the code of a locked knob (the library's
+ * sentence behind a lead for a code it has none for), ours for the other two. */
+export function whyNot(i18n: I18n, offer: Offer, kind: 'preset' | 'thinking' | 'vision' | 'context'): string | null {
+  if (offer.ok) return null;
+  const { why, knob } = offer;
+  if (why.kind === 'locked') return liftSentence(i18n, why);
+  const setting = settingName(i18n, knob);
+  if (why.kind === 'raw') return i18n.t(`modelDetail.${kind}.byRaw`, { arg: why.arg, setting });
+  return kind === 'vision' || kind === 'context' ? i18n.t(`modelDetail.${kind}.absent`) : i18n.t(`modelDetail.${kind}.absent`, { setting });
+}
+
+/** The summary of a pending change, one phrase each. */
+export interface ChangeWords {
+  readonly kind: ChangeKind;
+  /** The memory shown from where it was, when it was known. */
+  readonly from: string | null;
+  readonly to: string;
+  readonly preset: PresetId | null;
+  readonly thinking: ThinkingId | null;
+  readonly vision: boolean | null;
+  /** How many settings of the Expert view changed (for the `expert` kind). */
+  readonly count?: number;
+  /** The name or the names for apps it changes to (for the `name` and `alias` kinds). */
+  readonly value?: string;
+}
+
+export function changeText(i18n: I18n, change: ChangeWords): string {
+  const { t } = i18n;
+  switch (change.kind) {
+    case 'context':
+      return change.from === null ? t('modelDetail.change.contextTo', { to: change.to }) : t('modelDetail.change.context', { from: change.from, to: change.to });
+    case 'preset':
+      return change.preset === null ? t('modelDetail.change.presetCustom') : t('modelDetail.change.preset', { name: presetName(i18n, change.preset) });
+    case 'vision':
+      return change.vision === false ? t('modelDetail.change.visionOff') : t('modelDetail.change.visionOn');
+    case 'thinking':
+      return change.thinking === null ? t('modelDetail.change.thinkingCustom') : t('modelDetail.change.thinking', { name: thinkingName(i18n, change.thinking) });
+    case 'placement':
+      return t('modelDetail.change.placement');
+    case 'expert':
+      return i18n.tn('modelExpert.change.settings', change.count ?? 0);
+    case 'raw':
+      return t('modelExpert.change.raw');
+    case 'name':
+      return t('modelDetail.change.name', { name: change.value ?? '' });
+    case 'alias':
+      return t('modelDetail.change.alias', { name: change.value ?? '' });
+  }
+}
+
+/** What an apply costs, from the daemon's own measure of a start. */
+export function restartText(i18n: I18n, restart: Restart, savesConversation: boolean): string {
+  const { t, format } = i18n;
+  const saved = savesConversation && restart.kind !== 'next-start' ? ` ${MIDDLE_DOT} ${t('modelDetail.bar.savedFirst')}` : '';
+  switch (restart.kind) {
+    case 'next-start':
+      return t('modelDetail.bar.nextStart');
+    case 'known':
+      return `${t('modelDetail.bar.restart', { time: format.duration(restart.ms) })}${saved}`;
+    case 'unknown':
+      return `${t('modelDetail.bar.restartUnknown')}${saved}`;
+  }
+}

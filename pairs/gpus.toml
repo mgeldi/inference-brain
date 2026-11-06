@@ -1,0 +1,155 @@
+# The memory bandwidth of graphics cards, GB/s, from the makers' published specifications.
+# The pair speed estimate (src/product/pairs/speed.rs) reads it by the card's name; a card
+# that is not listed falls back to a class by its memory size. The longest matching pattern wins.
+schema = 1
+
+[[gpu]]
+pattern = "RTX 5090"
+bandwidth_gbps = 1792
+[[gpu]]
+pattern = "RTX 5080"
+bandwidth_gbps = 960
+[[gpu]]
+pattern = "RTX 5070 Ti"
+bandwidth_gbps = 896
+[[gpu]]
+pattern = "RTX 5070"
+bandwidth_gbps = 672
+[[gpu]]
+pattern = "RTX 5060 Ti"
+bandwidth_gbps = 448
+[[gpu]]
+pattern = "RTX 5060"
+bandwidth_gbps = 448
+[[gpu]]
+pattern = "RTX 4090"
+bandwidth_gbps = 1008
+[[gpu]]
+pattern = "RTX 4080 SUPER"
+bandwidth_gbps = 736
+[[gpu]]
+pattern = "RTX 4080"
+bandwidth_gbps = 717
+[[gpu]]
+pattern = "RTX 4070 Ti SUPER"
+bandwidth_gbps = 672
+[[gpu]]
+pattern = "RTX 4070 Ti"
+bandwidth_gbps = 504
+[[gpu]]
+pattern = "RTX 4070 SUPER"
+bandwidth_gbps = 504
+[[gpu]]
+pattern = "RTX 4070"
+bandwidth_gbps = 504
+[[gpu]]
+pattern = "RTX 4060 Ti"
+bandwidth_gbps = 288
+[[gpu]]
+pattern = "RTX 4060"
+bandwidth_gbps = 272
+[[gpu]]
+pattern = "RTX 3090 Ti"
+bandwidth_gbps = 1008
+[[gpu]]
+pattern = "RTX 3090"
+bandwidth_gbps = 936
+[[gpu]]
+pattern = "RTX 3080 Ti"
+bandwidth_gbps = 912
+[[gpu]]
+pattern = "RTX 3080"
+bandwidth_gbps = 760
+[[gpu]]
+pattern = "RTX 3070 Ti"
+bandwidth_gbps = 608
+[[gpu]]
+pattern = "RTX 3070"
+bandwidth_gbps = 448
+[[gpu]]
+pattern = "RTX 3060 Ti"
+bandwidth_gbps = 448
+[[gpu]]
+pattern = "RTX 3060"
+bandwidth_gbps = 360
+[[gpu]]
+pattern = "RTX 2080 Ti"
+bandwidth_gbps = 616
+[[gpu]]
+pattern = "RTX 2080"
+bandwidth_gbps = 448
+[[gpu]]
+pattern = "RTX 2070"
+bandwidth_gbps = 448
+[[gpu]]
+pattern = "RTX 2060"
+bandwidth_gbps = 336
+[[gpu]]
+pattern = "GTX 1080 Ti"
+bandwidth_gbps = 484
+[[gpu]]
+pattern = "GTX 1080"
+bandwidth_gbps = 320
+[[gpu]]
+pattern = "GTX 1070"
+bandwidth_gbps = 256
+[[gpu]]
+pattern = "RTX PRO 6000"
+bandwidth_gbps = 1792
+[[gpu]]
+pattern = "RTX 6000 Ada"
+bandwidth_gbps = 960
+[[gpu]]
+pattern = "RTX A6000"
+bandwidth_gbps = 768
+[[gpu]]
+pattern = "A100 80GB"
+bandwidth_gbps = 1935
+[[gpu]]
+pattern = "A100-SXM4-80GB"
+bandwidth_gbps = 2039
+[[gpu]]
+pattern = "A100-SXM4-40GB"
+bandwidth_gbps = 1555
+[[gpu]]
+pattern = "A100-PCIE-40GB"
+bandwidth_gbps = 1555
+[[gpu]]
+pattern = "H100"
+bandwidth_gbps = 2000
+[[gpu]]
+pattern = "L40S"
+bandwidth_gbps = 864
+[[gpu]]
+pattern = "Tesla V100"
+bandwidth_gbps = 900
+[[gpu]]
+pattern = "Tesla T4"
+bandwidth_gbps = 320
+[[gpu]]
+pattern = "RTX 5090 Laptop"
+bandwidth_gbps = 896
+[[gpu]]
+pattern = "RTX 4090 Laptop"
+bandwidth_gbps = 576
+[[gpu]]
+pattern = "RTX 4080 Laptop"
+bandwidth_gbps = 432
+[[gpu]]
+pattern = "RTX 4070 Laptop"
+bandwidth_gbps = 256
+[[gpu]]
+pattern = "RTX 4060 Laptop"
+bandwidth_gbps = 256
+[[gpu]]
+pattern = "Radeon RX 7900 XTX"
+bandwidth_gbps = 960
+[[gpu]]
+pattern = "Radeon RX 7900 XT"
+bandwidth_gbps = 800
+[[gpu]]
+pattern = "Radeon RX 9070 XT"
+bandwidth_gbps = 640
+[[gpu]]
+pattern = "Radeon RX 7800 XT"
+bandwidth_gbps = 624

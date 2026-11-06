@@ -1,0 +1,172 @@
+{
+  "channels": [
+    "ib://dashboard",
+    "ib://product",
+    "ib://connection",
+    "ib://window",
+    "ib://notice"
+  ],
+  "connection": [
+    "connected",
+    "lost",
+    "gone"
+  ],
+  "window": [
+    {
+      "visible": true,
+      "focused": true
+    },
+    {
+      "visible": true,
+      "focused": false
+    },
+    {
+      "visible": false,
+      "focused": false
+    }
+  ],
+  "notices": [
+    {
+      "kind": "model_stopped_from_outside",
+      "model": "aster-35b-a3b"
+    },
+    {
+      "kind": "model_reloaded",
+      "model": "aster-35b-a3b"
+    },
+    {
+      "kind": "resume_gave_up",
+      "model": "aster-35b-a3b"
+    },
+    {
+      "kind": "daemon_gone"
+    },
+    {
+      "kind": "daemon_stopped_by_user"
+    },
+    {
+      "kind": "prefs_restored",
+      "path": "~/.config/inference-brain/ui.toml"
+    },
+    {
+      "kind": "token_regenerated"
+    },
+    {
+      "kind": "poll_failed",
+      "message": "the daemon did not answer"
+    },
+    {
+      "kind": "download_not_added",
+      "job": "job-7",
+      "file": "borealis-27b.gguf"
+    },
+    {
+      "kind": "daemon_start_failed",
+      "message": "the daemon did not answer within 10 s"
+    }
+  ],
+  "prefs": [
+    {
+      "language": "auto",
+      "theme": "system",
+      "contrast": "normal",
+      "mode": "simple",
+      "models_view": "cards",
+      "models_sort": "recommended",
+      "ui_size": "standard",
+      "reduced_motion": false,
+      "wizard_done": false,
+      "energy_price": null,
+      "energy_currency": "EUR"
+    },
+    {
+      "language": "de",
+      "theme": "light",
+      "contrast": "high",
+      "mode": "expert",
+      "models_view": "list",
+      "models_sort": "newest",
+      "ui_size": "large",
+      "reduced_motion": true,
+      "wizard_done": true,
+      "energy_price": 0.32,
+      "energy_currency": "USD"
+    }
+  ],
+  "credentials": [
+    {
+      "keyring": "available",
+      "entries": [
+        {
+          "name": "huggingface-token",
+          "stored": true
+        },
+        {
+          "name": "voice-key",
+          "stored": false
+        }
+      ]
+    },
+    {
+      "keyring": "unavailable",
+      "entries": [
+        {
+          "name": "huggingface-token",
+          "stored": null
+        }
+      ]
+    }
+  ],
+  "catalog_state": [
+    {
+      "state": "present"
+    },
+    {
+      "state": "missing",
+      "path": "/home/user/typo/inference-brain.models.toml"
+    }
+  ],
+  "gateway": [
+    {
+      "listening": true,
+      "address": "127.0.0.1",
+      "port": 18080,
+      "auth": "token",
+      "lan_exposed": false
+    },
+    {
+      "listening": true,
+      "address": "0.0.0.0",
+      "port": 18080,
+      "auth": "off",
+      "lan_exposed": true
+    },
+    {
+      "listening": false,
+      "address": "",
+      "port": 0,
+      "auth": "unknown",
+      "lan_exposed": false
+    }
+  ],
+  "events": [
+    {
+      "channel": "ib://connection",
+      "payload": "lost"
+    },
+    {
+      "channel": "ib://window",
+      "payload": {
+        "visible": true,
+        "focused": true
+      }
+    },
+    {
+      "channel": "ib://notice",
+      "payload": {
+        "kind": "model_reloaded",
+        "model": "aster-35b-a3b"
+      }
+    }
+  ]
+}

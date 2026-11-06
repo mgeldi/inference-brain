@@ -1,0 +1,238 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:06e3fe98b05f8250e2893ce98aa6fa294d3eac49a77fad40cb30849cd58e0906",
+  "claims": [
+    {
+      "id": "claim_de023cb8abcf458fac0ca92c9711f56d",
+      "statement": "Config::load layers configuration with this precedence, lowest first: the catalog, the user catalog (whole values by key), the machine-local overlay (INFERENCE_BRAIN_LOCAL_CONFIG, which must exist when named), then environment variables; ${model_dir} and ${config_dir} are expanded and roles checked last.",
+      "evidence": [
+        {
+          "resource": "repo://src/host_config.rs#L1-L20",
+          "version": "repo-lines-v1:sha256:9af1682015b5c257cdeb6938909f920e9a54c3a7500c820a58ce32074bb1672c:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkyOWZhNWI4NDRhYWRiYjgzOTM2ZTM4YmZiMjA2YjEwNjYwNTk3NjdkOWI2NzYxYjI2ZmVhYmZmZTQ3MmVjYzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhMWQxYTYzMzkwMjI5Yzc5ODM0N2U4M2EwNDA1NDQxYzk0MDAwMzUyODRhZDE2OGMxYmY2Y2RmMWQ3MGEzNzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM1Mzk5MWRiZjEyMmUwOTZiYmYzMDQ5MmI0ODZjY2E2MmUzOTllZWQxOGFhOTk0MTU1Y2EyZjUyNjNmMzM5YzUifQ"
+        },
+        {
+          "resource": "repo://src/host_config.rs#L165-L200",
+          "version": "repo-lines-v1:sha256:f97c7a6cfa0b3f51671a5eda1ae68ecd5dd3e042e896dc35c2940d7149d8e7d2:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcyNTYxNDQ4ZGJhMTBlMWY0YjQ0N2NiYThkZDBiMjY4OWRiY2QzNDM5ZmMwM2FmZWMyZDE3MDk0NDRlOTllZGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU1OTE5NjMwYjNmMDZmMDIyNWM2OWEzYmIxNzczNDZiOWE2OWMyYThhZjhkNGQ4YmQzNTczYzlmNWZmM2FkZjQifQ"
+        },
+        {
+          "resource": "repo://src/host_config.rs#L585-L630",
+          "version": "repo-lines-v1:sha256:01ce3bb3661db0270e2b6291f7a79e6eda3107f8481236be74d68f5a1d487283:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRjN2M5MTFjYWNiZTdmYWIwNjk3YTllYzg1ZDA3NDg5YzYxNzhiNTdhN2Y2MzYxZWZlYjk4NzIxYTE1OWI2YWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdmNDJlOWQ1Yjg1YTMzZTJmOGJjODhmNDQ4YTJiY2JiNDcyYzQ5MjNiYWYwODdmZWZkMWUwZGQ5NDM0YTYxMGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVlZjU1MDQzZjVlN2ViMGJhMzU4MjEzOGYxYmY2ODBmZTU4NjU5Zjg3YmExOTRkNDMwZTg5ZGIwMjA5ZTk3N2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZhMmQzY2U5ZDM4MDU1NThkM2M5YTM5M2UzNWRhMzZkYzQ1OTQ3OWFlMDdiZTg0NmJhNjU2ZDQ0NjI3MWE2NzcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_bfe87d8efdaf42a98628843868c659bf",
+      "statement": "The user catalog layers by replacing whole values by key (rows, presets, backend tables, roles) and replaces the [settings] table as a whole, never merging fields, so a one-knob lift cannot straddle two files.",
+      "evidence": [
+        {
+          "resource": "repo://src/config/user_catalog.rs#L1-L12",
+          "version": "repo-lines-v1:sha256:314bb10b445e620cc44bf6926c9cab090080b15e9ef0582ae0cec8488ffbf650:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZlYjc4MGQ0MjZlMTAxYWIwYjkyOWJjMDA1ODg2ZDUyZDk2ZGI4N2M2ZWUyYjZjOTA2MTc4OTBmODQ4NzdlNTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZkODk5ZjAyY2VkMjM0ZGE3YzRlN2UyNjU2NGQ2Y2YxOTcxMDdhMmQzZTEwZGM0OTRlYTVjODM0Y2Y2OWQ2NGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU4MDJiNDgyNDNlY2JmYzBiZTRlZDM3YjExZjYwMjM1MzI3NjRjOTdmNWM3NWU4YjI2OGJmNTEwM2ZjNWFlYmUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_81d4fb596b234a3995767cab3d087d3a",
+      "statement": "The user catalog path comes from XDG_CONFIG_HOME or HOME/.config; an empty or relative variable counts as unset so the file is never looked for beside the current directory, and on Windows it is under APPDATA.",
+      "evidence": [
+        {
+          "resource": "repo://src/platform/paths.rs#L70-L110",
+          "version": "repo-lines-v1:sha256:8562f39320d1c1cf0e48d3b295d3e9deaefef180c42befb9dabeac18494f4742:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2MDZkZjA4ZWQ0ZTNmYzYyNjFhYzdkZGJmOGIyMGJmZWZlNWFjOWFmYzk1MDhmN2Q4MzM5NGNiNzllNzg1ZDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhlNzA5Y2M2NGU2YWM0ZGIxMTYzZTdlNjNiOGYyYTE3MzIwOWU1ODUwZWY4MTBkOGExYzQxNzRkYmY5YzIzMWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk0Njc2ODc1NTBiYzA5MjhjYWFlYjI1NDk5YzYzZjgzYTYwNzQyYzZjMTYwMGRmZTBiYmI4YmIxMjc0MjU1OTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEwYTRmNTlhMjMwMjU5OGU3Y2Y2YmZlZDg3N2M2MjFjZDJmNWUzZGI1NDdjZDIwOWJmOWQ0ZWNiYzk2MWMxMTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_13a077d175b949c794d7a863f23a298c",
+      "statement": "The overlay may set only the model and cache directories, host settings (gpu, threads, threads_batch) and the program and runtime_dir of runtimes the catalogs already declare; tables of the catalog and overlay reject unknown keys.",
+      "evidence": [
+        {
+          "resource": "repo://docs/configuration.md#L836-L860",
+          "version": "repo-lines-v1:sha256:9d443e3c896c99542f083275aa6850dcbe383a39f3a27d54d11088417cf6f094:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1M2Y5ODhhZDlkY2JhYTNlMTM5ZmRlZTRjMWE1MzQ2YmRjNDc0MTllNDkyNDQwMmFlYWZhNWQwZmJkNjM2MDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM2MzVmZThhYTg0ODA4NzNmZTdiOGE4ZDFhNTNlZmNiYjBhYTgzZTVkNzliOGFjZWMyYTc3NWM5ODc4ZGZhN2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIxMWIzODYxNzliYzYyNjI4ZGY2NDliN2FiZDg2YzA3NjUwNjE1NzYwODBiNzk3NTViZGNkYWFkZTBlNDM4MTcifQ"
+        },
+        {
+          "resource": "repo://src/config/host_settings.rs#L1-L12",
+          "version": "repo-lines-v1:sha256:7756ecb94b687acb58caa67fd34fb8d7a9205ce56676a4ae3fc86c7e39164a76:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYxZjg0YmNhYjc5ZjE5ZmJkODAxMjAyNWE2MjdkYmI0YTE3ZGE1ODI0ZjBkNjM3Nzg0ZmY4NjU4MWEwZTExM2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIzNGQ3NGE2OWE3MWEwNmQwZWY0YWQ2ZTA1NzkyYmJkNGY0NDMyZjRjOWFlOGZkNjcxYjJlMTM0NjY2OGVlMTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkxNDcwODBlMTk5ZjJlOTUwZTk3MjcwZmY5ODhmYTE1MTEzY2VjMWQ1ZjhlNzZkNzRlNjBlOWUwOGM5OTk4MmQifQ"
+        },
+        {
+          "resource": "repo://src/host_config.rs#L1-L20",
+          "version": "repo-lines-v1:sha256:9af1682015b5c257cdeb6938909f920e9a54c3a7500c820a58ce32074bb1672c:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkyOWZhNWI4NDRhYWRiYjgzOTM2ZTM4YmZiMjA2YjEwNjYwNTk3NjdkOWI2NzYxYjI2ZmVhYmZmZTQ3MmVjYzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhMWQxYTYzMzkwMjI5Yzc5ODM0N2U4M2EwNDA1NDQxYzk0MDAwMzUyODRhZDE2OGMxYmY2Y2RmMWQ3MGEzNzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM1Mzk5MWRiZjEyMmUwOTZiYmYzMDQ5MmI0ODZjY2E2MmUzOTllZWQxOGFhOTk0MTU1Y2EyZjUyNjNmMzM5YzUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c2d3c5ce126849158abc01dac750695f",
+      "statement": "parse_config works in three stages: raw rows, migration of legacy runtime settings into [backends] entries, and whole-catalog validation (runtimes, model identities, pre-start hooks, default, fallback and approval models, preset names); Config::resolve_model takes a key first, then an alias, model_ref or file name, and refuses an ambiguous match.",
+      "evidence": [
+        {
+          "resource": "repo://src/config/mod.rs#L1-L22",
+          "version": "repo-lines-v1:sha256:53461c63010e4b1c4e1ae17faf9ef707df2642e8fb21b38476c4a4f640c3d7fd:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIzNGZmYjc3ZjJmYjZhMjJmMTI0ZjQyYTNjZmY0ZTg1ZDcxYmI4OWYxMDEwMzM4YjJmZmQxMzk0YjE5ZmZmN2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEyZmI2MWRlOWNiOWQ2ZDE1OGUyOWYyNjZjMjliOWFkNTYzYTMxOTY4NDg1ZTNjMGUxMWViZTk4MTJjZGVkM2YiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJhZGEyZmI3YTA3Mzg2ZDczYzcxNzU0OWE0MTlmM2Q0ZmQ1YmU1ZmNlMzI2NTU4YzY0NGVlNmQwOTFjYmFiZDUifQ"
+        },
+        {
+          "resource": "repo://src/config/mod.rs#L251-L296",
+          "version": "repo-lines-v1:sha256:7e99fe66a940cac1ab401dfb83a1bc3f0c506cb7834c086b2f720dcf42458a89:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMzOWQ1MDk1Zjg2MDkyMTE2OWQ0YTI4MWEwZjI4Y2I0NDgzOWFkNTNhNTk1MjhiNmU1ZTUwZTVjMTU0ZWYzMzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImExODkwMjYyMmViNmMyNDUzMDY3ZmIzMzlkNTY4NzljZWY2YjA3ZjdiYWVhMzA1NGUwMjdiNGVmMjRkZGVmYzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIyNmJkNzI5ODcyM2I3MDAxMmRiZWRmZmIxN2EyMGVjNDZlZGE5ZGJkMGZiNTc4NDQxNDM2OTE0MmU4NjdlOTIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_8cb8dc84876344498efdc5dab7af4725",
+      "statement": "Schema 2 is the only accepted schema version, is read first and on its own so a newer file is refused by number, and allows a typed [models.profile] table plus context_per_slot; a file without schema reads as the original form and refuses a profile.",
+      "evidence": [
+        {
+          "resource": "repo://src/config/schema_v2.rs#L1-L37",
+          "version": "repo-lines-v1:sha256:51198ab59ea6c5b44e545714fa9e18d8e146af915c2005f947f7cfe48fb4822a:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2ZTBjZmIyYmIyYmI0M2E3MTU5ZTllM2Q5YjE2ODAxZWFhNjM0YWZhOWVkNzhiNThmNjM4ZTc1NjY2NzM4MzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFiN2JhYTM4YzI5NzYxMGVlM2ZiMWZlYjAyNzE3ZjQyOGE0NWFiZDM2M2YwYWU0YmQ1YzYzMTAyMmJkNjBhYmIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ecaa73e863884055be90238197e833f5",
+      "statement": "A schema 2 profile holds only optional typed knobs, an unset knob is never written into the launch command, and ModelConfig.context stays the number a v1 row would carry, computed by row_context from the typed fields.",
+      "evidence": [
+        {
+          "resource": "repo://docs/configuration.md#L480-L509",
+          "version": "repo-lines-v1:sha256:c1d48920d69283b015a0bc7a0acaacf2f0f6a0bd72eefa53d5db63f6fe11b8cd:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjljZDYzNTFhNmE2NzgyZmRmY2Q3ZjdlOTkzOTFhYTlmM2VhMWQ2ZDg1OTNlNDRkYWM2MzJhMTRkMWNmYjUyNWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5YTJhODNlYzFlZTM2ODQ0MmY5ZjBiZDJkMmQxYTA1Mzk2ZGYyZjk2MGQ2NDdjYjVjYTJkMTE4ZTA0MTY2YjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlkNTMzYTRlYjdiNjYyNzNiMWM1NzM0OGRmMjg2NjEyMjdhMzE1ZTcyNDI1MGYzYTU5MmZjOGUzOWNmMGM5MjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImViNTJlNTczYWM1ZjdhNTIzYjg4Nzg0M2U5ZWUzNmZmMTk5YzEwMWU4OGNjZmUwMjNjOGQ0OTkwYjdiOTRlMDEifQ"
+        },
+        {
+          "resource": "repo://src/config/schema_v2.rs#L1-L22",
+          "version": "repo-lines-v1:sha256:89e742b3cd8ca5e000697b93e8d8ca9829f93bec7c93fb27cf8f6170a242b1fe:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2ZTBjZmIyYmIyYmI0M2E3MTU5ZTllM2Q5YjE2ODAxZWFhNjM0YWZhOWVkNzhiNThmNjM4ZTc1NjY2NzM4MzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlYzQxZGI1NjZkMTkxNWM1ZGZiYzJiNjI5NzAzYzNkNTA1YjVjNmYzYjVjZGRiOGQ0NDc5Yjk2YzUwZjEwYWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEwZjU2YTc5Mzk2ZTE4ZDQ2NDk0ZjdjZDk2ZjQ2NzlkYzkxMWY2NTUxZTkxOWNmZjQzNWM5N2M2NTY3ODI2ODIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2393b0529ad24739a11cf033688bdda3",
+      "statement": "Roles map a name to a model key and optional runtime mode and are validated after layering; the public inference port dispatches on them: a role name in a request's model resolves to its model and the role's mode rides the switch.",
+      "evidence": [
+        {
+          "resource": "repo://src/config/roles.rs#L1-L25",
+          "version": "repo-lines-v1:sha256:1e9a726edf3639c50cbaed7776ea01b69a1cd6fe4cde934563f5ae91b8022f6d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZjZTUxMTQxNWUxNTQ2OTFiMTQ5YWY4OTg4NDM4NzM4NmJlYjhlNmNkNmIzMGQzY2ZmMzMxZWIzYTgzODM1NGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhkNGQ2N2Q4OTA2Njc4NzU1MjE1ODRlODY3MmZlZTQ5ZGFjNTVmYmUyZTAzNDcxNWRlMDVhNWZhZGI4YjczNGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg3YzhhMWEzNDQ0ZDNkZDE1NGM0ODBmZTk2NTI0NGI2NTY0Yjc3YTRkNzgxZWIzMmQ4NDJmYWI5MTk3NDE5NzMifQ"
+        },
+        {
+          "resource": "repo://src/config/roles.rs#L66-L74",
+          "version": "repo-lines-v1:sha256:3e6ca0c633a6ac936cf25cdb5963d004d8fdfaede34a7848e5d0ac6097f2cd35:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTQxNWY3OWVkZjVhNzI2OWUxNzgzYzk5MTgzODg3N2IxNGM4MDUxNGYwNmY0N2Y5OTA4MDc2YmI3ZTM2NjBlOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmIzMDUxNGVmZTM4MDFjYjNlMDJhZWMzNzM2YWE3ODRmNmJmYjUyNmRiY2QwOGZiYWQ4NTRjN2VkZmRiMDZjMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTU5ZmUyZTBhM2M0NzY5MjMyNjNkMzFlYWVmYjg2NmJkNzFlM2E0YzI5NTBjNjVlOWQ2NmQ3OTE0MmM0N2FiMCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_437254e166754469a5a6ba0fa1a1e7bc",
+      "statement": "ControlPlane::reload_config stamps the file identities of the catalog, overlay and user catalog, parses once per observed stamp, stages a valid parse, installs it under the Supervisor and configuration locks via replace_config, and reports an unparsable file only through configuration.last_error while the running config stays authoritative.",
+      "evidence": [
+        {
+          "resource": "repo://src/control_plane/mod.rs#L146-L178",
+          "version": "repo-lines-v1:sha256:2c9a01c434f83f3bf630528b3651f9ba0c1d3b70a584e46d5e3f7852e9c36854:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5YjE5ODJlOGRkNzQ4MTE4MTQ2YjM5YTJkMDA2MmY0MDgxZTM0Nzc5Yjg2NzVjMjM0YzRmYjEyNGRjMzkzOTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MjJjNDJjZDE5YzZkMDNkODA4YzQ1MjcyMDU1MjgyNWI3ZWExYzViNDkxYjIxODUxMWNhYzc0MTVjZjlkOWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBjOGJmOGJiNDliMWFkN2E5MmFlMWMwMmVlMTAyZmU2NGE4YjRjODE0NjM1YjM1OTBmNTc0Yjc1ZjVhMDFlZjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI0YTM2NWE5MGVjMTFlOTA0MzI3NTJjZjkzNzZlYzVlZDM2YjgwYmE1ZThlNjg1NGZjZjk4OTcwZDMwNDQ0NjkifQ"
+        },
+        {
+          "resource": "repo://src/control_plane/mod.rs#L803-L880",
+          "version": "repo-lines-v1:sha256:769e1940df89998f6fbb6b782b48c80df185cf2015c93e071ed5b15df7ae9150:eyJzZWxlY3RlZExpbmVDb3VudCI6NzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAzMDg5YTU4MGE0YTdhMGRiZWM5NjAwNzgzMTRmMTljNWY2Y2Q4MGRlZWU0OTFmZThiOGY4YzIxOTRlOGMwY2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1MDJmZGQxZjNjN2E5ZDUxNmNkM2U4NzhiZWI3MjQ0MDBlMGE1OTdmZDU1YjI5ODY5ZDY3M2YxZGEyZDc4MDUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc5ZDg5MjMyZTBhOGQxOGRiNTI0MTVjNzEyYjFlNGNlMTdjNmM4NzNmMGNiYmIxZTY5OTdlMzZiYTJjNTYyMjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM4Y2I3NmQxNDI5ODUxYmMzZDliY2Q4YTQzN2U4ZmQ2OWY1MDZhMTM4ZjQ2NDc4YjllN2YxZWE4NGFmZTJiMWEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_bcaa5b0c8f0b42a5bc4fa91670d75a6f",
+      "statement": "Replacing the supervisor's configuration forgets all kept secrets because the values were read for a catalog that is gone, and publishes a new routing view so the public port's knowledge of models, names and roles moves with the catalog.",
+      "evidence": [
+        {
+          "resource": "repo://src/supervisor/mod.rs#L358-L389",
+          "version": "repo-lines-v1:sha256:710def01a21b78265cf8bfe90e94690a32b5c5a67a4bc4580e9e2e5ebf3d1e96:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhZmMyN2NiNGM4ZDQ3MTU1M2I4ZjA2YTczNTdjOWYyMTE3MzZiNGJkYzVjZTdiMGFhOWMwMmU2OGY5YjdhYWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBkZTUxZGEyNTliMGIxNGE5MDViNzZiN2I0YjYyYWViZGM1YjgwYWFmMGNjNWY2NjMxYWFiNzJjY2ZkM2Q5ODgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE4YWRhNWQ1ZGQ4MjQzYTIyMjM4ZGFjNTY1MzlkZDUyY2E3ZWNiZjViNDI2ZTBjNzM5ZjQ3YjAxMmEzYTE4MTEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_18f91cea253a440cb0c4a6af1401a50a",
+      "statement": "PreparedConfigEdit::commit publishes atomically after comparing the file's version and full text with what was read as the last step before the rename, refuses an edit made by someone else meanwhile, and keeps the original file's permissions.",
+      "evidence": [
+        {
+          "resource": "repo://src/config_edit.rs#L1-L6",
+          "version": "repo-lines-v1:sha256:4cc7871aafcc3016a21c4934c3c803249bbe8c2414d9b75a7620642225b5877b:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTA1NTk1Y2E5ZjU4MmE1MTNkOWE3MmVjNmZlYWQ3OGRkYTc4YWFkZjA2ZDAxM2I0ZDExODMwMTM0NzM2NDAzYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODVjMzRjOGZhYmNiNWNlM2VlNmRmNjU0OWQ1NTMyY2NmYjI1ZDQxZjI1MzYyNmM5YWEwMDhjYTZjZWY0ODc0NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjM4ZmE3OTYyMDVjYmVmZWUxZjIyNjNjZmM1ZTQzYTJlOWMwYjRmZWU2MTRkZWEzZDhlOTc4ZWIyMjk2NTQ5MSJ9"
+        },
+        {
+          "resource": "repo://src/config_edit.rs#L240-L302",
+          "version": "repo-lines-v1:sha256:909301bffd98853611c51849f25bcb7dd342e1fccce74202a336b8f87eaa6b8c:eyJzZWxlY3RlZExpbmVDb3VudCI6NjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRjZTI3YWU5ZmE0MzZkZTlkZGI5M2E4ZmIxZWQwOWZjNjg3NTA2MzM2NmI1ZmFjMzcwNmE5YjFlMWMxYzEzOGIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIxYWFjYzUwNzMyZDM1ZDZkZDdlODk2MzNiZWJhNjkzNDExMzk1ZmExNmY2MWQzNDYxNGU1N2M2YWM1MDI5YmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFmZWMyOWEzZTNlOGJhMDBhOWE5NTFkZmRmNjExOGNiYTA0Mzc1ZWUxOTU4ODNmYWYyMjViYTQzYmVlNjUxODgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_42688ce781694691a38ccfe5cb2bc230",
+      "statement": "Catalog text edits replace one value by position and leave every other byte unchanged, and config::text::survives_a_render lets a writer refuse files (such as mixed line endings) that cannot be re-rendered byte for byte before inserting keys.",
+      "evidence": [
+        {
+          "resource": "repo://src/config/migrate.rs#L1-L12",
+          "version": "repo-lines-v1:sha256:e11fb536404194cb14b54d7c6bdacc23b15a3eaae5bdc7604a795f728dcd7a84:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY0MTAzYWUxNmYzNjA5YTg3YTNlYzhjYzZlNmZiYWJmNjQwZTQyMzdhMWZkNzA4NzY2ZDQzNGZhMDhhZTczYzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJiNTgwZTlhYWI0Y2U4Y2I3NTc2NGM2NzAzNDc3MjhiNTlhYzZhNjJiYjliMzBhMmNjY2NiZDg2M2QwMzBmZjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhmZTNkMzdkZjA0NGNiMGQzN2I2ZDFlMjI4ZTc2OWYyNmM4YTkwYjQxZDZhMTk5MjZjMDFkYzA0ZGIyZjg1MGIifQ"
+        },
+        {
+          "resource": "repo://src/config/text.rs#L1-L12",
+          "version": "repo-lines-v1:sha256:e4c56d4ddc5748a83072a04193ade2ccc8756ab02adcfaac19c20a23365cb845:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY4MDY3ZDZmMjY3MjZmNDcwYmFmN2IwZmJiNmQ2YTE1OTVmOWYzMDg0YTgzNzAwYmM1MDE0NThjYWJjNTQyODYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1ZjBhODM0YjllNDYxYzI3ZDE3MTNjZjE0YzgyMmEzNTNjNTI5OGQwMWY4NmVmNDExOWExNzJkMTRjMDkxNjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNlYjUxZjM3YjIzZTU2OTRiMTYyMjExOTM4ZDc1ZDA0ZDhkZWJhZmFiNGU0MmNkMmQyYmQyYjFjYzQ5Mjg0YTAifQ"
+        },
+        {
+          "resource": "repo://src/config_edit.rs#L1-L6",
+          "version": "repo-lines-v1:sha256:4cc7871aafcc3016a21c4934c3c803249bbe8c2414d9b75a7620642225b5877b:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTA1NTk1Y2E5ZjU4MmE1MTNkOWE3MmVjNmZlYWQ3OGRkYTc4YWFkZjA2ZDAxM2I0ZDExODMwMTM0NzM2NDAzYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODVjMzRjOGZhYmNiNWNlM2VlNmRmNjU0OWQ1NTMyY2NmYjI1ZDQxZjI1MzYyNmM5YWEwMDhjYTZjZWY0ODc0NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjM4ZmE3OTYyMDVjYmVmZWUxZjIyNjNjZmM1ZTQzYTJlOWMwYjRmZWU2MTRkZWEzZDhlOTc4ZWIyMjk2NTQ5MSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_92669f5b46aa407abddc8958431edabd",
+      "statement": "ib doctor builds the launch of each gated model (the fallback plus the default or the named model, every row with --strict), reports notes on stderr that never fail the run, and starts no inference.",
+      "evidence": [
+        {
+          "resource": "repo://docs/configuration.md#L914-L957",
+          "version": "repo-lines-v1:sha256:b2156eeeef16f62bcc06cc76f1cd799559f11f76de5c70b223d3cdf4ed0e4733:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1Mjk4NDgzNzg0NmVlNGI1NmI2MTJlMWE0YmYxNzJlZWYwNzRiYTJhOTc0NWFjMzNhYmNmY2Q4NGMxYjViNzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEyMmE3ZGM0NTI5MmViODI4ZDVmNWFkODVlMzVjNDg0ZmNiZTE5Yzc3YzRmZDlkYjMxMjA5MTM3NTdjNTZlMTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY5NmQ0MjhjNGQzNjU0YmRlNWUxMTc4MDMwMWNmMzQ1NDlkMmVkZDIzMGM0MzJlMDBmNmJkYTkzOGRmZTI5NzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNiYWNmYzcxMmRlNTNiODE0NWU0N2E0N2E0NTA2YjFhZWViNDgxNGQ4ZTlhNGY2NGRlYWY2ZDcwNTBlYzVjN2YifQ"
+        },
+        {
+          "resource": "repo://src/doctor.rs#L1-L8",
+          "version": "repo-lines-v1:sha256:b56ed4148f27695824a4ec430018e6dbec4e7e3c2e272a952cfcaf16368fab7c:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzIzZTZiOTc4NTI4NGNjMjdhOWMyNWRiYjRkYWVhMzQxYTc5ZTgwOTdmMTNmNzE2MmU4NmQ3MTViYTkyZTM3MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDgyYWMyNjk4ZDA5MGU3YTk0NzQ2NmYyNDE4MGY2OThkY2EyNTllZmYzMmI4M2NjOTVjMzRhMGFkZGIxMjVmZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWQ5OTIwZjE1YWI0MjIyZjE1ZTlhMjYzNGIyM2Y0MjkxNjI3NmI0OTgzOGVlZGFhOTYxYjI5NTg3YmE4NzIzNCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_9959d32eccbe4ef38b1c650ac6a1d11b",
+      "statement": "Doctor holds every worker-pool row (preferred_roles contains swarm) to rules: an explicit slot count of at least 2, no single-slot option, and prompt_cache = false.",
+      "evidence": [
+        {
+          "resource": "repo://docs/configuration.md#L959-L977",
+          "version": "repo-lines-v1:sha256:872fb9b142d2b7cfd1461fd72325e6b78148ca797bf3f7594dd6c5fe7c75c1e4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxNTc2NzIwZTQxMzZjY2E5YjExYWY4ZTQ1OGQ3NGY4NTQ3ZWI2MWY5NWY0MGVhODk2ZmZiNzEzZjFjMTYzNDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4ZTdlOGUxNWIzYmNmYTdhODUzMDA0MThjMzhjMjNmZDRkZjMzODdkZDcyY2EyYjdjMTU2ODY1ZTRhNjdjNWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE4NTc4ZjBjMjkyZmQzZDQ1OWJmYmU5NDZlMTU4YjUzMDY0OTQ0MjYzNDY1YjA5YWZlMTQ3OTZkZTU1NGNjNjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_625d48cd90024348b8f87ace1f30106d",
+      "statement": "A served model id carried by several rows is a family name: the catalog loads, resolve_model refuses it with SharedServedModelId (id and row count) unless exactly one row of the family also aliases the id, which is then the preferred member; a key equal to a shared id is refused in either row order.",
+      "evidence": [
+        {
+          "resource": "repo://docs/configuration.md#L446-L447",
+          "version": "repo-lines-v1:sha256:64af4cfd14807a581e5981ce77e86238bba1988b2b0b5a52fd1a342c40eabf77:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmZhYjUxN2U0NWYwNWI5NzQwMGQyZmJjODNiMTk0MThhNTlmYzMzYjk3NWM1MGFlN2RjNmE2ZTlmOTA4OTlkOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTkwYTgxMWFmODFmYTcxMjMyMGU3YjM1NzI5YWUyZTI3YjkwODU2YWQ1MTU4ZDgwZmE2NmY1NjU3ZWM4MTVhNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzYzYjJkNTQ1Y2E0YjQ1NzFkNTE5ODRlMzM0ZDUxYmZhYThjYTI0MWI5NmUzOTRkODI2Y2I2NTMxZDNhYzU2MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjFkYzcxYmQ5MWVjYmVhYjgwNjBiZDhjNDAxODgyMWE3Mjg5YjIzZDU1NzgyMzFmMzJjOGZlNTQyYjViMDA3YyJ9"
+        },
+        {
+          "resource": "repo://src/config/error.rs#L49-L82",
+          "version": "repo-lines-v1:sha256:ac2c1ac65713d2108d1bcce3d2e4a607f201661c85fa6d2a50d35521f2c650c6:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1ZmVhOGFjOTQwYzdkYmI3NTRlMTIxYjM1YjIyYmZlZTg0MzdiMWI2YzNjNzYwMWQyZTQ5ZDUxMjUzNTdkNzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3ZGE3NTZlYzRjY2UzOGM2ODAyYTQ2ZjI0YTkwNDkyYzQyZjUzNDZjNjRmN2JiNzUzYmFkZTkxMWVkNGFiZWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc2NDM0OTZkMDgxODU5Zjk3NjQ2MDg3M2I2NGEwMWQxYmFiOTBjNGQ1YmI4MzNmZmZmYWIyMzQ3NTIwM2VmMGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM1YjcwMDVjZWRiZDIyMzllOTIwNjI0MmYyMzI5YjQ2NDUyMzA0YmZlZGM0ZmYwYjNjMDUzNjgyNTZiNTY5NzYifQ"
+        },
+        {
+          "resource": "repo://src/config/mod.rs#L251-L330",
+          "version": "repo-lines-v1:sha256:cf7a901c5a0c21535b82b82aa26ce386db9c1d248a80dce657893b167c8ee027:eyJzZWxlY3RlZExpbmVDb3VudCI6ODAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMzOWQ1MDk1Zjg2MDkyMTE2OWQ0YTI4MWEwZjI4Y2I0NDgzOWFkNTNhNTk1MjhiNmU1ZTUwZTVjMTU0ZWYzMzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImExODkwMjYyMmViNmMyNDUzMDY3ZmIzMzlkNTY4NzljZWY2YjA3ZjdiYWVhMzA1NGUwMjdiNGVmMjRkZGVmYzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjExZWZlMzhmMDhlZWRmYmNiMzdhZjg0YmY3NWI3ZjZhM2QwODc3ZTQ2ZWRkN2M3NWUwZWYxNWQ1MTk0ODQ3ODIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f66891534b284281b7e0d3de278b81e7",
+      "statement": "The gateway reads six [settings] keys at daemon start: gateway_max_body_mib (default 64), gateway_auth (token or off, default token), gateway_allowed_hosts (default empty), gateway_switch_dwell_secs (default 30), gateway_switch_max_per_minute (default 6, 0 is no limit) and gateway_switch_deadline_secs (default 600, 0 refused).",
+      "evidence": [
+        {
+          "resource": "repo://docs/configuration.md#L344-L349",
+          "version": "repo-lines-v1:sha256:03b1b5b3468ccdaea1a14e02821c83c020f18030d86ce34772d666755b43b091:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2UzZmRlYzYyMmJkZTQ3MTkyMWNmM2FiZjNiMzlmMGI2ZmY1Y2U0NDI4ZWIwMmNiYTJiNmY2NTJiNjQ4MmMwZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmNmMWZmNWI2YTk3OTM0M2Y4NTc0MjNmNjE4ZDRiYTlkOGExZWQ0ZmZkYmJmZDFiZTY1YjliMDNiMDk4MjgxZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDA0MGEwZWU4Njk4Y2JhMGE3YTU3NjgzNjg5ZjE3NzI0YzdlZTRiMzk1MTAzZWI5NzY4MWJlOTc3OGU4YTg3NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDg2YmM2NDdiNWFkN2RhN2VkZjJkYzI4NmY3MDVmYjcxMGU3ZTc5YjI5M2IxYzQ3ZDhmNDk5OGEzYzhiMWVmOSJ9"
+        },
+        {
+          "resource": "repo://src/config/mod.rs#L406-L420",
+          "version": "repo-lines-v1:sha256:1d13ebc167028cf78a81857e11ea71394ea765514861ef990594428583c3e9b3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEwMTY3M2ZkM2VkYzhmOTZjY2JjNzljOWEyMjc4NGFiZWMxMmViZTQ4NmY4ZWE5Mjk3ZjRlYWY0Y2JjNmFlYjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQzODI3NmNiOGY3YWFlMTBlM2FhMWQwYzg4NjAwYmZhZDY3OGMyNWFmODYwOTg0NGU4ZDkzZGMzZmY3ZDQ3NDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE3NjUxYjIxNzM3ZTFiMzhhZTYwYWI0ZTcyNjI4ZDI4ODdlMDc4YTcyYTk0NTUwNGY5NjkyNzY2ZTg0OTY0ZTQifQ"
+        },
+        {
+          "resource": "repo://src/config/mod.rs#L609-L634",
+          "version": "repo-lines-v1:sha256:638abd61a2f0fe89eac7e42ac0e16680c15f3dca8d0b7fe703147a7e5f3101a8:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNkNWZkNDZlM2IwMzYwZDJiNmVjMjliODJjMGIzMzgzYjUzNWUzNDM1MDIxYjVkZDMxNjIzMzU2YzNlMDkwYWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MGE3MDNmZDU5Y2Y1NmUyMmYzYjI0NDVlMmNmODA4M2I4NWMxOTU2Y2MwZDAwYzIyNzQ5ZmEwYzliZjI2NzQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJlNmExOTE3YzBiOTg1ZWE0YmRjMGY5NTYwODEzYThlNDA3ODVhNjg4NTY5ODg3OGM5MTNiMTYxYzNiN2RhMWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMwZGIwODZiNmZlZjY2ZWQzZTlhMmI5MzFjYTA1YjFmZjE2MmQ3OTZjNDExNGRmNDA5NDhlOTFiNmIyMWNhNmIifQ"
+        },
+        {
+          "resource": "repo://src/config/mod.rs#L81-L108",
+          "version": "repo-lines-v1:sha256:3ed631da22884f3c68ac1701192ab141fa7e26d9d6c7c77e76c39956adbf0c15:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY0NTZhOGE2MjYwYTI1YzdlNWFhZGZjZDhkMWRlYzhjMTgzZjAyMzdmZGJhM2ViOGZmNjk3NWM0OWZjN2RjZmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgwOWZjMGQzN2YzZTc2Njg3YmJhYWY2MzE4ZTkwNDkwODZkZmQ1MWMxODQ1MWIwY2FmNDYxNjhiN2UxYzNlMDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQzYjBlZDhmZjU4YTA1YzI1MGE2MDAyM2E4YmNlMGYyNjY1YmY5MzkxZDNiZGJhZDA4NTBhYjU5OWM5YjE1MmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU3OTUzZjc2MDc2ODAyYjMwYjkxMzc0MWM1YWU4ZTc0OWM5YWViNDYzN2M2OTQxYmQ2YWUwOWMwNmFiMGUyYmYifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.6.1",
+    "at": "2026-10-29T10:32:43.265Z"
+  }
+}

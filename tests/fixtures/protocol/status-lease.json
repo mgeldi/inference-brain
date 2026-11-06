@@ -1,0 +1,105 @@
+{
+  "state": "stopped",
+  "model": null,
+  "preset": null,
+  "port": null,
+  "backend_port": null,
+  "hibernation": {
+    "policy": {
+      "enabled": false,
+      "idle_minutes": 10,
+      "max_contexts": 4,
+      "max_cache_bytes": 68719476736,
+      "unsupported_backend": "unload"
+    },
+    "state": "leased",
+    "remembered_model": "vision-test",
+    "public_port": 0,
+    "restore_mode": "none",
+    "queued_requests": 0,
+    "running_requests": 0,
+    "admitted_requests": 0,
+    "idle_ms": 0,
+    "cache_usage": {
+      "contexts": 0,
+      "bytes": 0
+    },
+    "blocked_reason": "GPU lease is active"
+  },
+  "backend": null,
+  "pid": null,
+  "pid_start_time": null,
+  "process_generation": null,
+  "approval": {
+    "state": "disabled",
+    "model": null,
+    "port": null,
+    "backend": null,
+    "pid": null,
+    "startup": null
+  },
+  "fallback_model": "inference-brain",
+  "recovery": null,
+  "lease": {
+    "holders": [
+      {
+        "id": "l1",
+        "holder": "render",
+        "pid": 0,
+        "reason": null,
+        "since_ms": 0
+      }
+    ],
+    "resume": null,
+    "restores": "vision-test"
+  },
+  "last_event": "gpu_lease_acquired",
+  "log_dir": null,
+  "last_crash_log_dir": null,
+  "startup": {
+    "state": "cancelled",
+    "elapsed_ms": 0,
+    "main_loop_ms": 0,
+    "slots_idle_ms": 0,
+    "ready_ms": 0,
+    "last_marker": "srv  update_slots: all slots are idle",
+    "last_error": null,
+    "deadline_exceeded": false,
+    "prompt_cache": null
+  },
+  "request_telemetry": {
+    "model": null,
+    "source": null,
+    "gap": null,
+    "gateway": {
+      "started": 0,
+      "finished": 0,
+      "failed": 0,
+      "in_flight": 0,
+      "usage_answers": 0,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "started_1m": 0,
+      "started_10m": 0,
+      "started_1h": 0
+    }
+  },
+  "configuration": {
+    "generation": 1,
+    "last_error": null,
+    "pending": false,
+    "catalog_path": "<catalog_path>",
+    "local_config_path": "<local_config_path>",
+    "user_catalog_path": "<user_catalog_path>"
+  },
+  "transition": {
+    "generation": 1,
+    "phase": "idle",
+    "requested_model": "vision-test",
+    "active_model": "vision-test",
+    "error": null,
+    "state": "idle",
+    "action": "vision-test"
+  },
+  "degraded": null
+}

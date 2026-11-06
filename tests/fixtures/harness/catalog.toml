@@ -1,0 +1,434 @@
+# Synthetic catalog of the launch harness (scripts/launch-harness.py). Every name, option and
+# value here is invented; nothing is a real model, a real path or a real tuning. The rows carry
+# the awkward shapes of a launch argument list (several option orders, a repeated flag,
+# `--opt=value`, `0.80` next to `0.8`, `-ngl all` next to `99`, `--spec-type none`, a draft model,
+# a vLLM row, and one row per other backend) so that a change of the launch code shows as a diff.
+# Paths are portable placeholders; overlay.toml supplies the absolute (equally invented) ones.
+[settings]
+default_model = "harness-llama-order-a"
+fallback_model = "harness-llama-order-a"
+default_preset = "balanced"
+default_port = 8081
+model_dir = "models"
+prompt_cache = true
+
+[backends.llama-cpp]
+kind = "llama-cpp"
+program = "runtimes/llama-cpp/bin/llama-server"
+
+[backends.vllm]
+kind = "vllm"
+program = "runtimes/vllm/bin/vllm"
+
+[backends.ninfer]
+kind = "ninfer"
+program = "runtimes/ninfer/bin/ninfer-serve"
+
+[backends.freetoken]
+kind = "freetoken"
+program = "runtimes/freetoken/.venv/bin/python"
+
+[backends.strata]
+kind = "strata"
+program = "runtimes/strata/.venv/bin/python"
+runtime_dir = "runtimes/strata"
+
+[backends.polystrata]
+kind = "polystrata"
+program = "runtimes/polystrata/.venv/bin/python"
+runtime_dir = "runtimes/polystrata"
+
+[presets.balanced]
+args = []
+
+# Presets for the llama.cpp rows.
+[presets.fast]
+args = ["-b", "4096", "-ub", "1024", "--spec-type", "ngram-mod", "--spec-draft-n-max", "16"]
+
+[presets.low-vram]
+args = ["-ctk", "q4_0", "-ctv", "q4_0", "-ngl", "20", "--cache-ram", "0"]
+
+# Only `--temp`: any non-empty preset drops the row's -n, -b and -ub (D1).
+[presets.sampling-only]
+args = ["--temp", "0.5"]
+
+# A context that does not parse is ignored and the row's context stays (D6).
+[presets.ctx-bogus]
+args = ["-c", "notanumber"]
+
+# Policy options that Strata and PolyStrata both accept.
+[presets.policy-sampling]
+args = ["--temperature", "0.7", "--top-p", "0.9"]
+
+# ---- llama.cpp: the same options in three orders (H2) ----
+
+[[models]]
+key = "harness-llama-order-a"
+display_name = "Harness llama.cpp, order A"
+file = "example-llama/model-a.gguf"
+alias = "harness-order-a"
+purpose = "harness"
+context = 65536
+quant = "Q4_K_M"
+kv = "K=q8_0,V=q8_0"
+backend = "llama.cpp"
+backend_kind = "llama-cpp"
+backend_runtime = "llama-cpp"
+hint = "Synthetic row; no real weights."
+args = [
+  "-n", "8192", "-b", "2048", "-ub", "512",
+  "-fa", "on", "-ctk", "q8_0", "-ctv", "q8_0",
+  "--jinja", "--no-context-shift", "--cache-ram", "8192",
+  "--temp", "0.8", "--top-p", "0.95", "--top-k", "40",
+]
+
+[[models]]
+key = "harness-llama-order-b"
+display_name = "Harness llama.cpp, order B"
+file = "example-llama/model-a.gguf"
+alias = "harness-order-b"
+purpose = "harness"
+context = 65536
+quant = "Q4_K_M"
+kv = "K=q8_0,V=q8_0"
+backend = "llama.cpp"
+backend_kind = "llama-cpp"
+backend_runtime = "llama-cpp"
+hint = "Synthetic row; the options of order A, last to first."
+args = [
+  "--top-k", "40", "--top-p", "0.95", "--temp", "0.8",
+  "--cache-ram", "8192", "--no-context-shift", "--jinja",
+  "-ctv", "q8_0", "-ctk", "q8_0", "-fa", "on",
+  "-ub", "512", "-b", "2048", "-n", "8192",
+]
+
+[[models]]
+key = "harness-llama-order-c"
+display_name = "Harness llama.cpp, order C"
+file = "example-llama/model-a.gguf"
+alias = "harness-order-c"
+purpose = "harness"
+context = 65536
+quant = "Q4_K_M"
+kv = "K=q8_0,V=q8_0"
+backend = "llama.cpp"
+backend_kind = "llama-cpp"
+backend_runtime = "llama-cpp"
+hint = "Synthetic row; the options of order A, shuffled."
+args = [
+  "--jinja", "-ub", "512", "--temp", "0.8",
+  "-ctk", "q8_0", "--top-k", "40", "-n", "8192",
+  "--no-context-shift", "-fa", "on", "--top-p", "0.95",
+  "-ctv", "q8_0", "--cache-ram", "8192", "-b", "2048",
+]
+
+# ---- llama.cpp: one awkward shape per row ----
+
+# A repeated flag: `-ot` accumulates, `--temp` is last-wins, and `--n-cpu-moe` follows `-ot`.
+[[models]]
+key = "harness-llama-repeat"
+display_name = "Harness llama.cpp, repeated flags"
+file = "example-llama/model-moe.gguf"
+alias = "harness-repeat"
+purpose = "harness"
+context = 32768
+quant = "Q4_K_M"
+kv = "K=q8_0,V=q8_0"
+backend = "llama.cpp"
+backend_kind = "llama-cpp"
+backend_runtime = "llama-cpp"
+hint = "Synthetic row."
+args = [
+  "-n", "4096", "-b", "1024", "-ub", "256",
+  "-ot", "blk.1.ffn=CPU", "-ot", "blk.2.ffn=CPU", "--n-cpu-moe", "4",
+  "--temp", "0.8", "--temp", "0.6",
+  "-t", "8", "-tb", "8",
+]
+
+# `--opt=value` forms. `--ctx-size=` is a context option and is dropped; `--threads=` and
+# `--slot-save-path=` count as set, so the adapter adds neither of its defaults.
+[[models]]
+key = "harness-llama-inline"
+display_name = "Harness llama.cpp, inline forms"
+file = "example-llama/model-a.gguf"
+alias = "harness-inline"
+purpose = "harness"
+context = 16384
+quant = "Q4_K_M"
+kv = "K=q8_0,V=q8_0"
+backend = "llama.cpp"
+backend_kind = "llama-cpp"
+backend_runtime = "llama-cpp"
+hint = "Synthetic row."
+args = [
+  "--ctx-size=2048", "--temp=0.8", "--top-k=40", "--batch-size=1024",
+  "--threads=6", "--slot-save-path=/srv/harness/own-slots", "-fa", "on",
+]
+
+# `-ngl all` and `-ngl 99` mean the same; `-fit off` and `--fit off` are twins.
+[[models]]
+key = "harness-llama-ngl-all"
+display_name = "Harness llama.cpp, every layer by word"
+file = "example-llama/model-a.gguf"
+alias = "harness-ngl-all"
+purpose = "harness"
+context = 32768
+quant = "Q4_K_M"
+kv = "K=q8_0,V=q8_0"
+backend = "llama.cpp"
+backend_kind = "llama-cpp"
+backend_runtime = "llama-cpp"
+hint = "Synthetic row."
+args = ["-ngl", "all", "-fit", "off", "-fa", "on", "--cache-ram", "0"]
+
+[[models]]
+key = "harness-llama-ngl-99"
+display_name = "Harness llama.cpp, every layer by number"
+file = "example-llama/model-a.gguf"
+alias = "harness-ngl-99"
+purpose = "harness"
+context = 32768
+quant = "Q4_K_M"
+kv = "K=q8_0,V=q8_0"
+backend = "llama.cpp"
+backend_kind = "llama-cpp"
+backend_runtime = "llama-cpp"
+hint = "Synthetic row."
+args = ["-ngl", "99", "--fit", "off", "-fa", "on", "--cache-ram", "0"]
+
+# An explicit "no speculation" differs from an absent one.
+[[models]]
+key = "harness-llama-spec-none"
+display_name = "Harness llama.cpp, speculation off"
+file = "example-llama/model-a.gguf"
+alias = "harness-spec-none"
+purpose = "harness"
+context = 32768
+quant = "Q4_K_M"
+kv = "K=q8_0,V=q8_0"
+backend = "llama.cpp"
+backend_kind = "llama-cpp"
+backend_runtime = "llama-cpp"
+hint = "Synthetic row."
+args = ["--spec-type", "none", "-fa", "on", "--no-mmproj"]
+
+# A draft model and a template file behind `${model_dir}`, a comma list, and a JSON blob.
+[[models]]
+key = "harness-llama-draft"
+display_name = "Harness llama.cpp, draft model"
+file = "example-llama/model-a.gguf"
+alias = "harness-draft"
+purpose = "harness"
+context = 32768
+quant = "Q4_K_M"
+kv = "K=q8_0,V=q8_0"
+backend = "llama.cpp"
+backend_kind = "llama-cpp"
+backend_runtime = "llama-cpp"
+hint = "Synthetic row."
+args = [
+  "-md", "${model_dir}/example-llama/draft.gguf",
+  "--spec-type", "draft-mtp,ngram-mod", "--spec-draft-n-max", "8",
+  "--chat-template-kwargs", '{"enable_thinking":false}',
+  "--chat-template-file", "${model_dir}/example-llama/template.jinja",
+  "--override-kv", "example.key=int:3,example.other=bool:true",
+]
+
+# `0.80` next to `0.8`, and the `1.0` and `0.0` spellings.
+[[models]]
+key = "harness-llama-spelling"
+display_name = "Harness llama.cpp, number spellings"
+file = "example-llama/model-a.gguf"
+alias = "harness-spelling"
+purpose = "harness"
+context = 32768
+quant = "Q4_K_M"
+kv = "K=q8_0,V=q8_0"
+backend = "llama.cpp"
+backend_kind = "llama-cpp"
+backend_runtime = "llama-cpp"
+hint = "Synthetic row."
+args = [
+  "--top-p", "0.80", "--min-p", "0.8", "--temp", "1.0",
+  "--repeat-penalty", "1.0", "--presence-penalty", "0.0",
+]
+
+# The prompt cache is off for this row, so no `--slot-save-path`. A projector, an environment, a
+# public host (the gateway owns the real bind address) and a redundant `--metrics`.
+[[models]]
+key = "harness-llama-gateway"
+display_name = "Harness llama.cpp, host and projector"
+file = "example-llama/model-vision.gguf"
+mmproj = "example-llama/mmproj.gguf"
+alias = "harness-gateway, harness-gateway-short"
+purpose = "harness"
+context = 24576
+quant = "Q8_0"
+kv = "backend-default"
+backend = "llama.cpp"
+backend_kind = "llama-cpp"
+backend_runtime = "llama-cpp"
+hint = "Synthetic row."
+prompt_cache = false
+env = ["HARNESS_FLAG=1", "HARNESS_NOTE=two words"]
+args = ["--host", "0.0.0.0", "--metrics", "-np", "2", "--kv-unified"]
+
+# ---- llama.cpp rows with a runtime-mode profile ----
+# Each carries options the modes set, so that a mode deletes them and re-appends its own.
+
+[[models]]
+key = "harness-llama-qwen"
+display_name = "Harness llama.cpp, qwen modes"
+file = "example-llama/model-modes.gguf"
+alias = "harness-qwen"
+purpose = "harness"
+context = 49152
+quant = "Q4_K_M"
+kv = "K=q8_0,V=q8_0"
+backend = "llama.cpp"
+backend_kind = "llama-cpp"
+backend_runtime = "llama-cpp"
+hint = "Synthetic row."
+runtime_mode_profile = "qwen"
+args = [
+  "-fa", "on", "--jinja", "--reasoning", "on", "--reasoning-preserve",
+  "--chat-template-kwargs", '{"preserve_thinking":true}',
+  "--temp", "0.6", "--top-k", "20", "--top-p", "0.95", "--min-p", "0.0",
+  "--presence-penalty", "0.0", "--reasoning-budget", "2048",
+]
+
+[[models]]
+key = "harness-llama-qwen38"
+display_name = "Harness llama.cpp, qwen38 modes"
+file = "example-llama/model-modes.gguf"
+alias = "harness-qwen38"
+purpose = "harness"
+context = 49152
+quant = "Q4_K_M"
+kv = "K=q8_0,V=q8_0"
+backend = "llama.cpp"
+backend_kind = "llama-cpp"
+backend_runtime = "llama-cpp"
+hint = "Synthetic row."
+runtime_mode_profile = "qwen38"
+args = [
+  "-fa", "on", "--jinja", "--reasoning", "off", "--no-reasoning-preserve",
+  "--chat-template-kwargs", '{"preserve_thinking":false,"reasoning_effort":"low"}',
+  "--temp", "0.7", "--top-p", "0.80", "--repeat-penalty", "1.0",
+]
+
+[[models]]
+key = "harness-llama-qwen40b"
+display_name = "Harness llama.cpp, qwen40b modes"
+file = "example-llama/model-modes.gguf"
+alias = "harness-qwen40b"
+purpose = "harness"
+context = 49152
+quant = "Q4_K_M"
+kv = "K=q8_0,V=q8_0"
+backend = "llama.cpp"
+backend_kind = "llama-cpp"
+backend_runtime = "llama-cpp"
+hint = "Synthetic row."
+runtime_mode_profile = "qwen40b"
+args = [
+  "-fa", "on", "--jinja", "--reasoning", "on",
+  "--temp", "1.0", "--top-k", "20", "--top-p", "0.95", "--presence-penalty", "1.5",
+  "--reasoning-budget", "4096", "--reasoning-budget-message", "Answer now.",
+]
+
+# ---- one row per other backend ----
+
+# vLLM: a served-model-name from every alias, a context of its own, the preset is not passed on.
+[[models]]
+key = "harness-vllm"
+display_name = "Harness vLLM"
+file = "example-hf-model"
+alias = "harness-vllm, harness-vllm-short"
+purpose = "harness"
+context = 16384
+quant = "backend-defined"
+kv = "backend-defined"
+backend = "vLLM"
+backend_kind = "vllm"
+backend_runtime = "vllm"
+hint = "Synthetic row."
+args = ["--dtype", "auto", "--max-num-seqs", "4", "--gpu-memory-utilization=0.85"]
+
+# NInfer: the context and the KV capacity are placed in the prefix.
+[[models]]
+key = "harness-ninfer"
+display_name = "Harness NInfer"
+file = "example.ninfer"
+alias = "harness-ninfer"
+served_model_id = "harness-ninfer-id"
+purpose = "harness"
+context = 32768
+quant = "backend-defined"
+kv = "backend-defined"
+backend = "NInfer"
+backend_kind = "ninfer"
+backend_runtime = "ninfer"
+hint = "Synthetic row."
+env = ["HARNESS_FLAG=1"]
+args = ["--max-batch", "4", "--kv-capacity", "65536", "--spec", "mtp"]
+
+# FreeToken: a fixed prefix, then the arguments as written.
+[[models]]
+key = "harness-freetoken"
+display_name = "Harness FreeToken"
+file = "example.ftw"
+alias = "harness-freetoken"
+purpose = "harness"
+context = 24576
+quant = "backend-defined"
+kv = "backend-defined"
+backend = "FreeToken"
+backend_kind = "freetoken"
+backend_runtime = "freetoken"
+hint = "Synthetic row."
+args = ["--max-batch", "2", "--temperature", "0.7"]
+
+# Strata: the adapter source in argv[1], the identity block, the slot-cache pair, and the policy
+# options after them. `--expert-profile-kind` is hoisted before the identity block.
+[[models]]
+key = "harness-strata"
+display_name = "Harness Strata"
+file = "example-strata/model.gguf"
+alias = "harness-strata"
+served_model_id = "harness-strata-id"
+purpose = "harness"
+context = 131072
+quant = "backend-defined"
+kv = "int8"
+backend = "Strata"
+backend_kind = "strata"
+backend_runtime = "strata"
+hint = "Synthetic row."
+args = [
+  "--pack", "${model_dir}/example-strata/pack",
+  "--mtp", "${model_dir}/example-strata/mtp",
+  "--expert-profile-kind", "coder",
+  "--kv", "int8", "--spec", "4",
+  "--temperature", "1.0", "--top-p", "0.95",
+]
+
+# PolyStrata: a tokenizer directory, a relative seed that resolves inside the runtime checkout.
+[[models]]
+key = "harness-polystrata"
+display_name = "Harness PolyStrata"
+file = "example-polystrata/model.gguf"
+alias = "harness-polystrata"
+purpose = "harness"
+context = 65536
+quant = "backend-defined"
+kv = "backend-defined"
+backend = "PolyStrata"
+backend_kind = "polystrata"
+backend_runtime = "polystrata"
+hint = "Synthetic row."
+args = [
+  "--tokenizer", "${model_dir}/example-polystrata/tokenizer",
+  "--expert-profile-seed", "data/example-seed.bin",
+  "--no-draft", "--expert-swaps", "8", "--temperature", "1.0",
+]

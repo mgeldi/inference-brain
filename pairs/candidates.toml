@@ -1,0 +1,325 @@
+# The model + engine pairs the setup recommends (T-09Z3). Public data only: each value is the
+# Hugging Face hub's (repo, file, size, SHA-256, licence) or the GGUF header's own figures, checked
+# by `scripts/check-pair-candidates.py` (needs the network; not a gate step). `quality` is the
+# curator's judgement — by size within a family and by the model cards' own benchmark tables across
+# families — an order within this list, not a measurement. Speeds are not stated here: a measured
+# speed is a tuning recipe (`pairs/measured/`, Task 29), an estimated one is worked out per PC.
+schema = 1
+
+[[candidate]]
+id = "qwen3-0.6b"
+label = "Qwen3 0.6B"
+summary = "A tiny model for simple questions and quick tests that runs on almost any PC."
+summary_de = "Ein winziges Modell für einfache Fragen und schnelle Tests, das auf fast jedem PC läuft."
+backend = "llama-cpp"
+quality = "basic"
+purposes = ["general"]
+context = 32768
+min_context = 4096
+
+[candidate.model]
+repo = "Qwen/Qwen3-0.6B-GGUF"
+file = "Qwen3-0.6B-Q8_0.gguf"
+quant = "Q8_0"
+licence = "apache-2.0"
+size_bytes = 639446688
+sha256 = "9465e63a22add5354d9bb4b99e90117043c7124007664907259bd16d043bb031"
+
+[candidate.header]
+context_length = 40960
+block_count = 28
+head_count = 16
+head_count_kv = 8
+key_length = 128
+value_length = 128
+dense_bytes = 633495552
+
+[[candidate]]
+id = "qwen3-1.7b"
+label = "Qwen3 1.7B"
+summary = "A small model for short answers and simple writing on modest PCs."
+summary_de = "Ein kleines Modell für kurze Antworten und einfache Texte auf bescheidenen PCs."
+backend = "llama-cpp"
+quality = "basic"
+purposes = ["general"]
+context = 32768
+min_context = 4096
+
+[candidate.model]
+repo = "Qwen/Qwen3-1.7B-GGUF"
+file = "Qwen3-1.7B-Q8_0.gguf"
+quant = "Q8_0"
+licence = "apache-2.0"
+size_bytes = 1834426016
+sha256 = "061b54daade076b5d3362dac252678d17da8c68f07560be70818cace6590cb1a"
+
+[candidate.header]
+context_length = 40960
+block_count = 28
+head_count = 16
+head_count_kv = 8
+key_length = 128
+value_length = 128
+dense_bytes = 1828474880
+
+[[candidate]]
+id = "qwen3-4b"
+label = "Qwen3 4B"
+summary = "A compact model for chat, writing and simple code that runs on most PCs."
+summary_de = "Ein kompaktes Modell für Chat, Texte und einfachen Code, das auf den meisten PCs läuft."
+backend = "llama-cpp"
+quality = "good"
+purposes = ["general", "coding"]
+context = 32768
+min_context = 8192
+
+[candidate.model]
+repo = "Qwen/Qwen3-4B-GGUF"
+file = "Qwen3-4B-Q4_K_M.gguf"
+quant = "Q4_K_M"
+licence = "apache-2.0"
+size_bytes = 2497280256
+sha256 = "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5"
+
+[candidate.header]
+context_length = 40960
+block_count = 36
+head_count = 32
+head_count_kv = 8
+key_length = 128
+value_length = 128
+dense_bytes = 2491323904
+
+[[candidate]]
+id = "qwen3-8b"
+label = "Qwen3 8B"
+summary = "A capable all-rounder for chat, writing and code."
+summary_de = "Ein fähiger Allrounder für Chat, Texte und Code."
+backend = "llama-cpp"
+quality = "good"
+purposes = ["general", "coding"]
+context = 32768
+min_context = 8192
+
+[candidate.model]
+repo = "Qwen/Qwen3-8B-GGUF"
+file = "Qwen3-8B-Q4_K_M.gguf"
+quant = "Q4_K_M"
+licence = "apache-2.0"
+size_bytes = 5027783488
+sha256 = "d98cdcbd03e17ce47681435b5150e34c1417f50b5c0019dd560e4882c5745785"
+
+[candidate.header]
+context_length = 40960
+block_count = 36
+head_count = 32
+head_count_kv = 8
+key_length = 128
+value_length = 128
+dense_bytes = 5021827072
+
+[[candidate]]
+id = "qwen3-14b"
+label = "Qwen3 14B"
+summary = "A stronger model for longer texts, reasoning and code."
+summary_de = "Ein stärkeres Modell für längere Texte, Schlussfolgern und Code."
+backend = "llama-cpp"
+quality = "strong"
+purposes = ["general", "coding"]
+context = 32768
+min_context = 8192
+
+[candidate.model]
+repo = "Qwen/Qwen3-14B-GGUF"
+file = "Qwen3-14B-Q4_K_M.gguf"
+quant = "Q4_K_M"
+licence = "apache-2.0"
+size_bytes = 9001752960
+sha256 = "500a8806e85ee9c83f3ae08420295592451379b4f8cf2d0f41c15dffeb6b81f0"
+
+[candidate.header]
+context_length = 40960
+block_count = 40
+head_count = 40
+head_count_kv = 8
+key_length = 128
+value_length = 128
+dense_bytes = 8995793920
+
+[[candidate]]
+id = "qwen3-32b"
+label = "Qwen3 32B"
+summary = "The largest dense model of the Qwen3 family, for demanding writing, reasoning and code."
+summary_de = "Das größte dichte Modell der Qwen3-Familie, für anspruchsvolle Texte, Schlussfolgern und Code."
+backend = "llama-cpp"
+quality = "very_strong"
+purposes = ["general", "coding"]
+context = 32768
+min_context = 8192
+
+[candidate.model]
+repo = "Qwen/Qwen3-32B-GGUF"
+file = "Qwen3-32B-Q4_K_M.gguf"
+quant = "Q4_K_M"
+licence = "apache-2.0"
+size_bytes = 19762149024
+sha256 = "efd971561896866f0e910cce52761ca77b1b138090c7f15fe284676d57d1f689"
+
+[candidate.header]
+context_length = 40960
+block_count = 64
+head_count = 64
+head_count_kv = 8
+key_length = 128
+value_length = 128
+dense_bytes = 19756174336
+
+[[candidate]]
+id = "qwen3-30b-a3b-instruct-2507"
+label = "Qwen3 30B-A3B Instruct 2507"
+summary = "A mixture-of-experts model with 30 billion parameters in total and about 3 billion active for each token, so it answers quickly for its size."
+summary_de = "Ein Mixture-of-Experts-Modell mit 30 Milliarden Parametern, von denen je Token etwa 3 Milliarden arbeiten; es antwortet für seine Größe schnell."
+backend = "llama-cpp"
+quality = "strong"
+purposes = ["general"]
+context = 32768
+min_context = 8192
+
+[candidate.model]
+repo = "unsloth/Qwen3-30B-A3B-Instruct-2507-GGUF"
+file = "Qwen3-30B-A3B-Instruct-2507-Q4_K_M.gguf"
+quant = "Q4_K_M"
+licence = "apache-2.0"
+size_bytes = 18556686752
+sha256 = "6c997b8af17debdfb01d890214400ccbab00db6acc0ba8da5de1cc906c4774d0"
+
+[candidate.header]
+context_length = 262144
+block_count = 48
+head_count = 32
+head_count_kv = 4
+key_length = 128
+value_length = 128
+dense_bytes = 997554176
+expert_count = 128
+expert_used_count = 8
+
+[[candidate]]
+id = "qwen3-coder-30b-a3b"
+label = "Qwen3 Coder 30B-A3B"
+summary = "A mixture-of-experts model made for programming: 30 billion parameters in total, about 3 billion active for each token."
+summary_de = "Ein Mixture-of-Experts-Modell fürs Programmieren: 30 Milliarden Parameter, von denen je Token etwa 3 Milliarden arbeiten."
+backend = "llama-cpp"
+quality = "strong"
+purposes = ["coding"]
+context = 32768
+min_context = 8192
+
+[candidate.model]
+repo = "unsloth/Qwen3-Coder-30B-A3B-Instruct-GGUF"
+file = "Qwen3-Coder-30B-A3B-Instruct-Q4_K_M.gguf"
+quant = "Q4_K_M"
+licence = "apache-2.0"
+size_bytes = 18556689568
+sha256 = "fadc3e5f8d42bf7e894a785b05082e47daee4df26680389817e2093056f088ad"
+
+[candidate.header]
+context_length = 262144
+block_count = 48
+head_count = 32
+head_count_kv = 4
+key_length = 128
+value_length = 128
+dense_bytes = 997554176
+expert_count = 128
+expert_used_count = 8
+
+[[candidate]]
+id = "gpt-oss-20b"
+label = "gpt-oss 20B"
+summary = "An open-weight mixture-of-experts model for reasoning, chat and code, in which only a few experts work on each token."
+summary_de = "Ein Mixture-of-Experts-Modell mit offenen Gewichten für Schlussfolgern, Chat und Code, bei dem je Token nur wenige Experten arbeiten."
+backend = "llama-cpp"
+quality = "strong"
+purposes = ["general", "coding"]
+context = 32768
+min_context = 8192
+
+[candidate.model]
+repo = "ggml-org/gpt-oss-20b-GGUF"
+file = "gpt-oss-20b-MXFP4.gguf"
+quant = "MXFP4"
+licence = "apache-2.0"
+size_bytes = 12109566624
+sha256 = "27cd6c432c7672cb812a92f611cf3ba7bbc35928262bb1e1253ff4ee6ae35901"
+
+[candidate.header]
+context_length = 131072
+block_count = 24
+head_count = 64
+head_count_kv = 8
+key_length = 64
+value_length = 64
+dense_bytes = 1917670656
+expert_count = 32
+expert_used_count = 4
+sliding_window = 128
+
+[[candidate]]
+id = "gpt-oss-120b"
+label = "gpt-oss 120B"
+summary = "The larger open-weight mixture-of-experts model of the gpt-oss family, for demanding reasoning and code."
+summary_de = "Das größere Mixture-of-Experts-Modell der gpt-oss-Familie mit offenen Gewichten, für anspruchsvolles Schlussfolgern und Code."
+backend = "llama-cpp"
+quality = "very_strong"
+purposes = ["general", "coding"]
+context = 32768
+min_context = 8192
+
+[candidate.model]
+repo = "ggml-org/gpt-oss-120b-GGUF"
+file = "gpt-oss-120b-MXFP4.gguf"
+quant = "MXFP4"
+licence = "apache-2.0"
+size_bytes = 63387346208
+sha256 = "582bd40f6886200101f4c4ed9f25f3fe80cc14c86e9e2b37746cd8904a0c622d"
+
+[candidate.header]
+context_length = 131072
+block_count = 36
+head_count = 64
+head_count_kv = 8
+key_length = 64
+value_length = 64
+dense_bytes = 2300997888
+expert_count = 128
+expert_used_count = 4
+sliding_window = 128
+
+[[candidate]]
+id = "mistral-small-3.2-24b"
+label = "Mistral Small 3.2 24B"
+summary = "A model with 24 billion parameters from Mistral AI for chat, writing and code."
+summary_de = "Ein Modell von Mistral AI mit 24 Milliarden Parametern für Chat, Texte und Code."
+backend = "llama-cpp"
+quality = "strong"
+purposes = ["general"]
+context = 32768
+min_context = 8192
+
+[candidate.model]
+repo = "bartowski/mistralai_Mistral-Small-3.2-24B-Instruct-2506-GGUF"
+file = "mistralai_Mistral-Small-3.2-24B-Instruct-2506-Q4_K_M.gguf"
+quant = "Q4_K_M"
+licence = "apache-2.0"
+size_bytes = 14333915264
+sha256 = "80f5bda68f156f12650ca03a0a2dbfae06a215ac41caa773b8631a479f82415e"
+
+[candidate.header]
+context_length = 131072
+block_count = 40
+head_count = 32
+head_count_kv = 8
+key_length = 128
+value_length = 128
+dense_bytes = 14326026240

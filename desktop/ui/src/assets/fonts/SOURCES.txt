@@ -1,0 +1,30 @@
+Fonts bundled with the app (no font is loaded from the network; DESIGN: docs/development/design-system.md).
+
+Both families are licensed under the SIL Open Font License 1.1. The licence texts sit beside the
+files: OFL-Inter.txt and OFL-Geist.txt. The files are the unmodified variable web fonts of the
+official release archives. They were fetched once; nothing downloads them at build time.
+
+InterVariable.woff2
+  family   Inter (variable, weights 100-900; the UI uses 400-600), upright
+  origin   https://github.com/rsms/inter/releases/download/v4.1/Inter-4.1.zip  (release v4.1, 2024-11-16)
+  archive  sha256 9883fdd4a49d4fb66bd8177ba6625ef9a64aa45899767dde3d36aa425756b11e
+  member   web/InterVariable.woff2
+  file     sha256 693b77d4f32ee9b8bfc995589b5fad5e99adf2832738661f5402f9978429a8e3  (352240 bytes)
+  licence  LICENSE.txt of the archive, kept as OFL-Inter.txt
+           sha256 262481e844521b326f5ecd053e59b98c8b2da78c8ee1bdbb6e8174305e54935a
+
+GeistMono-Variable.woff2
+  family   Geist Mono (variable, weights 100-900; the UI uses 400-500), upright
+  origin   https://github.com/vercel/geist-font/releases/download/v1.7.2/geist-font-v1.7.2.zip  (release v1.7.2, 2026-06-01)
+  archive  sha256 7fc800d2ac6b92844895196e5041aca55d814c15db70c44f79b3b83ab82b04e2
+  member   geist-font/GeistMono/webfonts/GeistMono[wght].woff2  (renamed: brackets are awkward in paths)
+  file     sha256 fba8f577f38a2bbcbe818efa6348dd58f36303a10b8737c42fefad275be563ab  (71368 bytes)
+  licence  geist-font/OFL.txt of the archive, kept as OFL-Geist.txt
+           sha256 c683bfbcc7e087f5d37a54ef628f10387c451a83ddc459b151403a164ac46c90
+
+Why Geist v1.7.2 and not the newest release: v1.8.1 to v1.9.0 were published between 2026-10-16 and
+2026-10-30, the day this was fetched; the newest release with a few months of age was taken.
+
+To update a font: fetch the new archive, replace the file, and replace the origin, the sha256 lines
+and the date above in the same change. tools/audit-dist.mjs fails the build when a woff2 is missing
+from dist/.

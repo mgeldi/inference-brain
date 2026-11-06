@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Pre-commit hook for inference-brain: fast checks only (formatting and the privacy gate).
+# The privacy gate scans what is staged (`--staged`: the blob each staged path will commit),
+# not the working tree, so a staged leak cannot hide behind a clean working copy.
+# The full gate is `scripts/check.sh`; run it before handing work over.
+#
+# Enable once per clone:
+#   git config core.hooksPath .githooks
+#
+# Skip for a single commit with: git commit --no-verify
+set -euo pipefail
+
+cd "$(git rev-parse --show-toplevel)"
+
+cargo fmt --check
+scripts/privacy-gate.sh --staged

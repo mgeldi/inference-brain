@@ -1,0 +1,26 @@
+// What the wizard hands to each of its steps: where to go, the model the person chose, and what the
+// scan and the start have said. One object, so a step takes two props and no more.
+import type { JobId } from '../../api';
+import type { SetupMemory } from './setupJob';
+import type { StepId } from './steps';
+import type { Scan, Starter } from './useWizardData';
+
+/** What the wizard remembers of the one-button setups of this window, across its steps (`setupJob.ts`). */
+export interface SetupLedger extends SetupMemory {
+  /** The setup this window started: its end is shown to the person who started it. */
+  readonly track: (id: JobId) => void;
+  /** The end of a setup has been dealt with: the step shows the choice again. */
+  readonly dismiss: (id: JobId) => void;
+}
+
+export interface Nav {
+  readonly go: (step: StepId) => void;
+  readonly back: () => void;
+  readonly next: () => void;
+  /** The catalog key of the model the setup is about, or `null` before one is chosen or found. */
+  readonly modelKey: string | null;
+  readonly chooseModel: (key: string) => void;
+  readonly scan: Scan;
+  readonly starter: Starter;
+  readonly setup: SetupLedger;
+}

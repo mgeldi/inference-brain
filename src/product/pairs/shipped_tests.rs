@@ -1,0 +1,152 @@
+//! The candidates and measurements the build ships: the embedded file loads and validates, holds the
+//! eleven candidates of the brief, and each of them is what one button needs.
+
+use super::check;
+use super::shipped::{CANDIDATES, FILE, MEASURED, candidates};
+use crate::backend_kind::BackendKind;
+use crate::launch::kv_shape::Basis;
+use crate::product::recipes::tuning::{self, RecipeStatus};
+use std::collections::BTreeSet;
+use std::path::Path;
+
+const IDS: [&str; 11] = [
+    "qwen3-0.6b",
+    "qwen3-1.7b",
+    "qwen3-4b",
+    "qwen3-8b",
+    "qwen3-14b",
+    "qwen3-32b",
+    "qwen3-30b-a3b-instruct-2507",
+    "qwen3-coder-30b-a3b",
+    "gpt-oss-20b",
+    "gpt-oss-120b",
+    "mistral-small-3.2-24b",
+];
+
+#[test]
+fn the_embedded_file_parses_and_validates() {
+    let parsed = check::parse(FILE, CANDIDATES).expect("the shipped candidates are valid");
+    assert_eq!(parsed.len(), IDS.len());
+    // `candidates` answers the same list: an empty answer would be a build that failed to parse.
+    assert_eq!(candidates(), parsed.as_slice());
+}
+
+#[test]
+fn it_holds_the_eleven_candidates_in_order_with_one_per_model_and_engine() {
+    let ids = candidates()
+        .iter()
+        .map(|offer| offer.id.as_str())
+        .collect::<Vec<_>>();
+    assert_eq!(ids, IDS);
+    let models = candidates()
+        .iter()
+        .map(|offer| (offer.repo.as_str(), offer.backend.as_str()))
+        .collect::<BTreeSet<_>>();
+    assert_eq!(models.len(), IDS.len());
+    let digests = candidates()
+        .iter()
+        .filter_map(|offer| offer.sha256.as_deref())
+        .collect::<BTreeSet<_>>();
+    assert_eq!(digests.len(), IDS.len());
+}
+
+#[test]
+fn every_candidate_is_ungated_apache_on_llama_cpp_with_a_32k_context() {
+    for offer in candidates() {
+        assert_eq!(offer.backend, BackendKind::LlamaCpp, "{}", offer.id);
+        assert_eq!(offer.licence, "apache-2.0", "{}", offer.id);
+        assert_eq!(offer.context, 32_768, "{}", offer.id);
+        assert!(offer.min_context <= offer.context, "{}", offer.id);
+        assert!(!offer.summary.is_empty() && !offer.summary_de.is_empty());
+    }
+}
+
+#[test]
+fn every_header_sizes_the_cache_of_its_model_and_every_candidate_is_one_button() {
+    for offer in candidates() {
+        let shape = offer.shape().expect("the header states a shape");
+        assert_eq!(shape.basis, Basis::Model, "{}", offer.id);
+        assert!(offer.kv().is_some(), "{}", offer.id);
+        assert!(offer.has_download_facts(), "{}", offer.id);
+        let (size, dense) = (offer.size_bytes.expect("a size"), offer.header.dense_bytes);
+        assert!(dense.expect("dense bytes") <= size, "{}", offer.id);
+    }
+}
+
+#[test]
+fn the_mixture_of_experts_models_state_their_experts() {
+    let with_experts = candidates()
+        .iter()
+        .filter(|offer| offer.experts().is_some())
+        .map(|offer| offer.id.as_str())
+        .collect::<Vec<_>>();
+    assert_eq!(
+        with_experts,
+        [
+            "qwen3-30b-a3b-instruct-2507",
+            "qwen3-coder-30b-a3b",
+            "gpt-oss-20b",
+            "gpt-oss-120b"
+        ]
+    );
+}
+
+#[test]
+fn every_shipped_measurement_parses_as_a_measured_tuning_recipe() {
+    // The ids of the five shipped measurements, in file-name order, as `MEASURED` lists them.
+    const RECIPE_IDS: [&str; 5] = [
+        "measured-gpt-oss-20b-rtx5090-b11960",
+        "measured-qwen3-14b-rtx5090-b11960",
+        "measured-qwen3-30b-a3b-instruct-2507-rtx5090-b11960",
+        "measured-qwen3-4b-rtx5090-b11960",
+        "measured-qwen3-8b-rtx5090-b11960",
+    ];
+    // The same loader the engine ranking reads `<data root>/recipes` with.
+    let recipes = MEASURED
+        .iter()
+        .map(|text| tuning::parse(text).expect("a shipped measurement parses as a tuning recipe"))
+        .collect::<Vec<_>>();
+    assert_eq!(recipes.len(), RECIPE_IDS.len());
+    let ids = recipes
+        .iter()
+        .map(|recipe| recipe.id.as_str())
+        .collect::<Vec<_>>();
+    assert_eq!(ids, RECIPE_IDS);
+    for recipe in &recipes {
+        assert_eq!(recipe.status, RecipeStatus::Measured, "{}", recipe.id);
+        assert!(recipe.throughput.is_some(), "{}", recipe.id);
+        assert!(recipe.model.size_bytes.is_some(), "{}", recipe.id);
+    }
+}
+
+#[test]
+fn the_shipped_measurements_are_the_files_of_the_directory() {
+    let directory = Path::new(env!("CARGO_MANIFEST_DIR")).join("pairs/measured");
+    if directory.is_dir() {
+        let mut files = std::fs::read_dir(&directory)
+            .expect("read pairs/measured")
+            .filter_map(Result::ok)
+            .map(|entry| entry.path())
+            .filter(|path| path.extension().is_some_and(|ext| ext == "toml"))
+            .collect::<Vec<_>>();
+        files.sort();
+        let texts = files
+            .iter()
+            .map(|path| std::fs::read_to_string(path).expect("read a measured recipe"))
+            .collect::<Vec<_>>();
+        assert_eq!(
+            texts,
+            MEASURED
+                .iter()
+                .map(|text| (*text).to_owned())
+                .collect::<Vec<_>>(),
+            "MEASURED in src/product/pairs/shipped.rs is not the files of pairs/measured"
+        );
+    }
+    // Every shipped measurement is a measured tuning recipe that states a throughput.
+    for text in MEASURED {
+        let recipe = tuning::parse(text).expect("a shipped measurement parses");
+        assert_eq!(recipe.status, RecipeStatus::Measured);
+        assert!(recipe.throughput.is_some());
+    }
+}

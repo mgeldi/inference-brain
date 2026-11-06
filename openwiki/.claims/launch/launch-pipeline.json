@@ -1,0 +1,214 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:985ee49ada0cfc71dcfda8b5d594fd26651e0101c5a3d233392cbc903fd2e21c",
+  "claims": [
+    {
+      "id": "claim_0883be43af744618954fba39345be91a",
+      "statement": "LaunchPlan carries a launch through the stages Built (the command exactly as the adapter rendered it), Decorated and Physical, holding the EngineSpec, the engine build, the LaunchRole (Preview, Primary, Foreground, Sidecar, Probe) and the PlanFacts read off the built command once.",
+      "evidence": [
+        {
+          "resource": "repo://src/launch/plan.rs#L1-L60",
+          "version": "repo-lines-v1:sha256:5b34fe00ac62b4b5841034964ff1b7d37c0ffe15813c48ff9dc212b912ca2c77:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNlZDUwNjQ1M2ViYjY4ZThiNWI0NTUwNmYwODZjMDliOTM2MmMzNmE3NmE1ZGQwYjY0ODVkOWIwYzUxMTVmNDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyZWFjNTc2OTg1YzM0NGUyMTM0MzVjZjc0NzUxODA2NWI1NmNlMGZmYjQ2NzExNmU2YTJhNDBmMDk0OGE2NzciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcxNjljZjE1ZmM2NzgzYTYwZDUxNjUzZTdhZDQ1ZjRhZTVhMjZmMmUzM2MxZTdhYjhlZWQ0NTdlOGZkYmY2NjgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7677a971d589481e9d43ed2b775878a0",
+      "statement": "LaunchPlan::resolve resolves the model in the catalog, picks the adapter and engine build of its backend kind, renders the typed profile plus raw arguments through the adapter, records knob provenance and reads PlanFacts from the built command; it is pure and takes only the EngineBuilds leaf lookup, so it is safe under any lock.",
+      "evidence": [
+        {
+          "resource": "repo://src/launcher/plan.rs#L28-L75",
+          "version": "repo-lines-v1:sha256:5bc40d8362516a05293e1e0985a2ea31d46cda8c441f22441d1f791a17ecdd50:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE1ZjgxNTM1NWU5MzdmNDg4MTg5YTUzZjE5MTM0NTk0NjAwODUwMDg4N2Y1YzUzMGE2YjAyNWRiOTNjNTkwY2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY1MmJkZWYzMzNhMjM5NTA2NzBlZjdkNzc2Y2YyM2NmZDNmODMzZGU2ODI3N2E5NjAxNjNhYzVlYzc2YTdlZTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE5YTdkMGZiNGU3NWQzNTM1YzM5NmJkZGQ2Yjc1ZTA0MzYwNDUyMjljZDI5ZjZiODBjYzQ5Nzc5YWE0M2RiODgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_79533018b7bd4489b30ca7d3bf611ecf",
+      "statement": "LaunchPlan::from_built enters the pipeline with a command built earlier (restarts after a lease, probe or wake) without rendering again, so a catalog edited meanwhile changes the facts but not the arguments; launcher::build_command is a Preview resolve returning the built command.",
+      "evidence": [
+        {
+          "resource": "repo://src/launcher.rs#L41-L55",
+          "version": "repo-lines-v1:sha256:6545833f3f8610809b78a2cea6d5391403d94bc60e9c845e9282753cb0cdaa58:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMxZGExMjg4MzE1ZWY0MGVhMjM2OTQ4MjY3NzhjOWQ5YTgwZjQ2NmFlZjM3NTA2OTlkODM4NzNjMzc5MjYyM2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI2M2UwZDRiYjY1OWQxYTc3ZDU1OGMyNTkwNzc3NjEwMzk0ZGU0ZmQ5NjVhNjNjMzhhMjkzYjAxNjkxYzRkYWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU5MDE1MTNmZmQ3MTU2YmE2ZTU2M2YyN2ZlZmNlZDdlYWZmNzlhZTA0NzllMjI5MDQ4OGUxNGNmMGNjM2M4ODEifQ"
+        },
+        {
+          "resource": "repo://src/launcher/plan.rs#L60-L90",
+          "version": "repo-lines-v1:sha256:0a61b8b76d6e39e0e51596f38c59c7c495bda5b95cccf8e105f4bab8ca0b7e38:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ3MGVhZGYwYjMxZmQ3ODI3MmRmM2Y0ODYxNmFjYzA3ZmRhNWU2ZDcxNGY5ODQ1YjljMmVmMjk2MWFjODliMTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk0MmYzYzA4OTg3MTVlYWIzN2JjZjJiYjJiZmI1MjA3Njk1NDNmNzgxNzdjMGVjMzE1NzRiMjI2NTJiZjJlODEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVjMzUzNGMyYzJkOTEzZTNlMjZiYmQ2NDBkZDE2YTE3NTYyZWIxNmFmOTA0YzEzZWY4ZjVhNWY2ZDc4MTEyYWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRhMWM5ZTVkMTRiM2UwYjhmM2FiODgzY2UwMGI2ZmFiNjcwMWZlNzg2ZDAxM2YxNTU5OTBlMTYyMmE3MGFiMDMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c6e54bdbbd4d457980dcecd8ef19ce8e",
+      "statement": "LaunchPlan::decorate applies the decorations of Primary and Foreground plans always starting from the built command: drop the staging transport, add the conversation slot path, enable the metrics flag (Primary only), strip slot-cache options when the directory is unusable, and add the staging directory; other roles come back unchanged.",
+      "evidence": [
+        {
+          "resource": "repo://src/launcher/decorate.rs#L1-L70",
+          "version": "repo-lines-v1:sha256:e3aadbc667714464124e688f56c120e2738e9c5da07fc01370ada9c7f70db109:eyJzZWxlY3RlZExpbmVDb3VudCI6NzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYxZjVkMWM1MDI4MjkxZWNlNDNmNzBmYTQ3ZGE4YmI3MWQ3ZDQ1MGJjMjk4YWIwMmIxOGE2M2MyM2NkYzJlODkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEzYmNlMmIyMjRhMzhjZjM1ZjhiZDM4NjNjMGM2NDI5MmYwOTFlNmFiOWQ5NmE2OTMwZmMwYjZhNDY0ZjVhMGYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_270fe870ebe5403e8de962f85a62c10d",
+      "statement": "LaunchPlan::physical replaces the engine's host and port options wherever they stand with 127.0.0.1 and the gateway's private port appended at the end, sets the command's port, and is idempotent while Listen keeps naming the public side.",
+      "evidence": [
+        {
+          "resource": "repo://src/launch/plan.rs#L100-L125",
+          "version": "repo-lines-v1:sha256:372477c36c4b32f47a4d8ff95f6c9d468dec20e92614a04efc8ff331b9952cf1:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZiZGNhYWFhNGI0ZjQwODZjNzc1YmMyZTc5MmYzYTJjNmJkMDVlY2RkY2E1MjE2NjkxOTJjZThiNTUyMWViNTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkN2E3MzY5MjU4ZmJkN2Q5MWVmMmFlY2E2YTM2NTk3YmI1ZmI5ZGZlYmE0YTYyNGQ2MjZmMmU1OTdhYzllZGIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU4NmQyZTczZTk2MzJlOWUzY2Y5NmM3OGRkOTM2MGFmYzIyNjgxMzViMWRhZmZhNzE1ODhjYWQ4MjRmYTlkZDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVkODk2NGNhM2JiMjE1ODg4ZWU0NDg5NTcwZTk5MjQxYzI0NTExZmQ4MDFhYzc5MjFiMDQzNDdiNmFlYjUzMzMifQ"
+        },
+        {
+          "resource": "repo://src/launcher/decorate.rs#L72-L95",
+          "version": "repo-lines-v1:sha256:d1ca6ed72497dcdd9792932855ba286306010f66f12ce2c73d684b59ac8d285c:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNhNjRhMDgxZDE5OTMzNTBiYjk5ZGViNTRjNjU3MzFlOWZlMzA0YzNiZmNlYzA4ZDZkODU0ODBkNDgzOGY3NDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ5Njk3M2Q0MTQ0ZmY2N2QzMTBjMmRlMzNkMjBhYjAxNjNjMTUxY2FiZWUwYTJhYmI4YjA3ODNkMmRkNjViYzciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI4NTE5ZWViYzM5Yjg5YzdiODgwM2Y0MTY5MDAxMzQ3YWNkNDY1MWExNzEwNmU0MjEzZWQwMjQwODM1MjQyYTYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_8e76cdf205784f5eb7f5870ce812c777",
+      "statement": "The supervisor decorates the plan twice from the same built command: first to prepare the prompt cache, then again with what that decided, after which the adapter's prepare_telemetry hook (S3) edits the decorated plan before the spawn.",
+      "evidence": [
+        {
+          "resource": "repo://src/launcher/decorate.rs#L20-L38",
+          "version": "repo-lines-v1:sha256:53229616a73456660122ad55fed817571f35b6c4250f76a33288375869aa02db:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdiZTliMzJlNjBlMWI3Yzg4NWE0MGQxNTkxMjkwYTU2Yzk3ZTA4OGExNWNiYWM2ZjJhMTBhZThkOGEwYmE0YmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2ZjFkMmRkYjU2MGFkYmRiYjEwYjFjMzc5NjNiMjRlZGZkOTg2NDQxOWUzMDM5NjMxOGI5ZWZkZjkxZjE0NTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFjZWU1M2E0ZDkyMDgyNmIwNGFmNzdlYzhhYmNhYmYzYWIxYTQwYzRjNTY5MjI0MGM1OGY2MTdmYzgwZDk2YjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMxNzBmMjY0OGNlY2Y2NWNkMjU5MDU4MmI4MzhjZWUzZjBmYjkwZTU5YmY0Nzk0NTAyYzM2YjU1ZTcyOThlOTYifQ"
+        },
+        {
+          "resource": "repo://src/supervisor/start.rs#L430-L477",
+          "version": "repo-lines-v1:sha256:4473a06011a6d81f34c5834f5fe728c199d0e8beddf42b491c7cf72ff38428fe:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY1NGUwNGU5NzkxMThlMTMwOTdiYTZiN2JiMjFkNTk3YjdlNDhhZjI5ODRkNDY5ZmE3MGVjMmJhMTA4ZDc1YjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNlNTljMTFjNGMwYTUzMTA0ZGY5NzAwYTNkYTljY2RiOWU4ZTRmZGU0ZmZhYjY2ZThkM2VhNDIwZjAyNDQyOTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk3MTY2ZWZlOGQ2NzVhMzZiNWI1NzBhZTZhOTNkOWE4YzQ1OTEzYWY0M2Q3NTIyYTdiYWIwOTRjNzkyMjk4N2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQyYTg0MWM4MDNkNjRhMjQ3ZjRhMjg0M2NlMDRmNDEyMjU1ZDBlZDQzOWU1ZGQ1MGJmNmY4YjczZDc2ZGNmYzIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_50617fccd9384ac79d480c0ce0bfd462",
+      "statement": "LaunchPlan::materialize is the only place a resolved secret comes into being: a plan naming no credential reads nothing, otherwise it reads the keyring into a SecretEnv, which process_lifecycle::backend_process puts into the child's environment.",
+      "evidence": [
+        {
+          "resource": "repo://src/launcher/materialize.rs#L1-L25",
+          "version": "repo-lines-v1:sha256:e974608120f2536dfc5cc0136cf7f61cca52612fcbebef3b16a3a0974841d9e3:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI0NzQyMTBiMDY1MTM4ZmUzNjY2Y2U4Y2QyMGVmOWEwNDg1OTM5NjE1MDg2MmZmOTJiMThiY2U3M2Q5NzZmYzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_822fcdc2cf3140468683c277f88c307b",
+      "statement": "The speed-history profile id is hashed from the built command and the prompt-cache identity from the decorated command, and identity_diff compares them across two plans so ib profile set can say whether an edit starts a new history or invalidates saved prompt state.",
+      "evidence": [
+        {
+          "resource": "repo://src/launcher/identity.rs#L1-L98",
+          "version": "repo-lines-v1:sha256:b01be521372e868587b9ff6ff33470a65c6e4e4e512851e77ec71cb7b6fd4ca0:eyJzZWxlY3RlZExpbmVDb3VudCI6OTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIzOGEzZjBiZDM4NGNlOWY3MmFlNjIxYjhmYjg1NDU3M2RhMGRkNmVhNWIyZmM1YWFlNDViZTZiNTEzMWEwMjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_afa8f943a9dd486ba158f60d804381da",
+      "statement": "A knob is a group of flags declared as data (KnobDecl with spellings, Precedence, ValueRule, words and ordered), reading a launch's arguments against the declarations never refuses or rewrites an argument, and flags no declaration lists stay in the raw tail.",
+      "evidence": [
+        {
+          "resource": "repo://src/backend_kind/knobs.rs#L1-L22",
+          "version": "repo-lines-v1:sha256:ee39837b6c7bc23202c52f3503e252878ef4102191a1f90f39b22a0871f9a7fb:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyOWU2ZDJjMmM4OGIwOWZlNDIxMzk0MzQ1NjFlNWJjZDg0YTVhOGQzMmM3ZTA1NzE1NzdlYjRjYjhjZDM5NGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM0YTY5ZTNkODZmYjA4MmQxMTMwYmRmODUyZmNiYTg3M2M0MGFjOTMwOTdkMTQ0ZjcwNWIxZjJlZTRkODE1MWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZjYTY2MjEzZWMzMTdjNTdiNWI1YjQxOWMwM2QxM2M5ODdlYTQyZGQ0ODEwOTNlZWNiYmI2YmYyOGExOWY3MDQifQ"
+        },
+        {
+          "resource": "repo://src/launch/knobs.rs#L1-L25",
+          "version": "repo-lines-v1:sha256:82032f66ba92be2a30ba732f9167936d7b631f5570ee57e0862cc8a18929d01f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMxMGNkZTkwYzgwMDA3NDdiNTBlODI4NjY1ZTY4OWM2MTA2MjdlMmEwYzBkZDVmM2U1ZjJlZGQ3OWJkMTIyYWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhODg5NzBjMGIzZjUzMTNjZmJjODU3OTVmYzE1ZWEyODUxZTZiZDQ4NzkxMmU3ZGZlMGViYTg0MTQxYTNmZDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg3ZjgyMGU4MzZkODg5MWQzYTI2YjZiM2E4NGI0ODBiNzkzNTQ2NjE0ZDY1Yjc1MzY0ZTdkOWRkMTFmMDVmN2YifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_32cf1a8df239434e84dd086dd936453f",
+      "statement": "launch::resolve renders the typed profile into an engine's arguments through a table of cells, refuses by name a typed knob the engine has no field for, and judges the engine's rules as a warning finding when raw arguments break them and a refusal when a typed knob does.",
+      "evidence": [
+        {
+          "resource": "repo://src/backend_kind/knobs.rs#L12-L20",
+          "version": "repo-lines-v1:sha256:7ca4ad0df2d78676305c5210f8bb6ac68cdf4b1c31d15d412f5ce09f7583dbfd:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTZmNTc5YzBjZDc3YjA2YzU2ODNiZmNjNzM1YmNiNzU1NDRjNzg3MzczZWVhYmE0ZWQ4MmI5ODM0NDVmNjQ0MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTAxODNkZGY0NjliYjg2ZGQ0ZWE1ZmYyYjVkYzk0ODAyYTVhMWM3YTBiMjgwZmY1YTJjNjQzMzc1ZDQwM2NlYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTkyNjE4ODE0MjhjMTJlYTNhNGU0MzhhYmZkNDlkYzI1NGMzYTk5NmZmZmYxZTIwMzhkM2QzZWJjODcyYTZiMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTUzODQxNzEyMGU1YTU5ZmRkMTc1Yjc4NzYxNTg5MGJkMWM4NmIxZTFlYmMwMTE3ZGE0MGJmNWUzYWUzNjhmYyJ9"
+        },
+        {
+          "resource": "repo://src/launch/resolve.rs#L1-L20",
+          "version": "repo-lines-v1:sha256:6c8886e3c5a611550d6bde883e104b4cb36b9897cca4fc7c56b7d584856912e1:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI2NDJlMDQ1ODNhNTg3ZWUzOTA2NzBhNzJmMDYzYmRmYjVkOWMyMDIyNmRhZTM2NmFiODJjNzY0YTY1ZWM0MjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA3YzliNjQ1NzFmZjY1ZDNmY2NmNGRjM2JjMjFkOWY1MGNmMjAxMGRlYzk2OWQ1NjEyYzA3OTI1YmY4NjFjNGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM5ODZjMzQzN2FhNmJhMTU1M2RlOTI4YmNkZDhkODVjY2FhMWVjMzFmYzJjNWRkYzRkNzIxOTc5NDc0NWY3OGEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_62ca5688404c4a30acc36a9789990d71",
+      "statement": "launch::lift moves a field's whole closure out of a row's args into its typed profile, leaves every other token in place, changes only the spelling of a row, and refuses where it cannot show the engine behaviour is unchanged (ordered fields or carriers); it writes nothing.",
+      "evidence": [
+        {
+          "resource": "repo://src/launch/lift.rs#L1-L20",
+          "version": "repo-lines-v1:sha256:a6a3d8b5e31e6137026b1512cda7dde1d35b55daeeabcb59dd86505d35e69ea8:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRiNTQ4NWIzMGNhMWU2OWJhOTNlNThkNGY5N2FiNmUyYjZjZmRkNTBlNzQ4M2YyZWI0NmQ0MWFlNjkzMzVkZjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU3OTdhZDYzMmQ2YTAyMTkyYTI1YTg2MzVhNTFiMTE4NjQyMjU4Zjk0ZWI4ZTFlNzgzYjFjMmZjMTMyM2ZkNTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA1MzVmNjMzZDg1YTUwNmVlNDFhM2RkNDAwZmVjMDhmOGU1NGZlNmI1ZDFkMzU4YTk1NjUxZmY0OTBlNDljMDMifQ"
+        },
+        {
+          "resource": "repo://src/launch/lift.rs#L785-L815",
+          "version": "repo-lines-v1:sha256:10e6eacdec7c2a6f55795cb8f050214354ae153dcd9fee7c9d9248ed5ebebcb7:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNiNDBmMDhjMGEyZGRkNmEwMGNiY2NkZDg5NjQ3NzIzYmIyMzg3YjI5MGQ5NTc1MTlhY2Y1OTI5NWJjZDQ1YjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdlM2MyOWQ3NmE3NDEwZjg3MzdjYzU4YjczY2ExODUzYjFhMmQxM2JlYTM4MWY0ZGQ1YWFkMGVkMGM4NmY2YzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJiNzQ0YWNmYjZhZGViMGNjZjY2YmI5ZDUzODVhMTM0ZWQzMTJmYTJmMzE3OTliNGU4ODU4MmQzZTA2NGVkMGEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_89dbf84f8e8e4dd686aa14ad55851c3a",
+      "statement": "ib profile set lifts one knob on the file's own text without expanding model_dir or config_dir, prints the launch command and both identities before and after, and writes the catalog through config_edit only with --write.",
+      "evidence": [
+        {
+          "resource": "repo://src/cli/profile.rs#L1-L30",
+          "version": "repo-lines-v1:sha256:315c826f73cecf88c2f4c71f049db4c659459a397761e2d315c110001944d0f4:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc2MDQ4MTEwNGYwOWEzODc3ODE5N2U1NjIxNGQ4Yjk0MThkYmZiNDRlMWFiNjFhZDJhNWQxOGM4OWQzMzQ2MTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBiMGYxY2VmOWQ1YTQxNTgyMDY4OThlZDdjNGM4NDQ0MjE3MTFiZTczOWU1Zjc3MDU3YmZhMzZhYTlhZDBhYzYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhmNDUyMjNhZTExZjc0ODhjYzdiNmU3MzhiMGM4OTBhZjcyZTUyMDc1ZDBlMDM3OTgzNTkxNTJjZDhmMGMwNmMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_afd1162877cc4142abc4794983786a10",
+      "statement": "ib migrate rewrites a v1 catalog to schema 2 by text position through config::migrate, writes through config_edit, touches the input only with --in-place after writing a backup, and never rewrites relative paths.",
+      "evidence": [
+        {
+          "resource": "repo://src/cli/migrate.rs#L1-L14",
+          "version": "repo-lines-v1:sha256:c1aee74175e11673d50d7b260af4ba1de518b226dbde31aeb81aeab14f7b95c3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2MDMxYjliMGU0ZTJkNjA2MmM1NDIxMTViMThhNmYwYzU2Y2FmM2Q5ZjkzM2E3YjA4NWU4NmRmZGNlNzI0NTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM4NWEyZTZiZDFmNDliMTk4MDQ1NmI1OWUyNGUzZTUwMDQ5MWJkYmY2MTMyOGI5ZDFlMWM5ZmEzYjdmMTRiNjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhjMjUzNGRkNjYzYjEwNjA2NGVlOGNlY2I2N2EyNTE4NTQwZjdmNWE4NjQwYTg3YzM1OWMzM2NmNThjNDUzN2QifQ"
+        },
+        {
+          "resource": "repo://src/config/migrate.rs#L1-L12",
+          "version": "repo-lines-v1:sha256:e11fb536404194cb14b54d7c6bdacc23b15a3eaae5bdc7604a795f728dcd7a84:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY0MTAzYWUxNmYzNjA5YTg3YTNlYzhjYzZlNmZiYWJmNjQwZTQyMzdhMWZkNzA4NzY2ZDQzNGZhMDhhZTczYzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJiNTgwZTlhYWI0Y2U4Y2I3NTc2NGM2NzAzNDc3MjhiNTlhYzZhNjJiYjliMzBhMmNjY2NiZDg2M2QwMzBmZjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhmZTNkMzdkZjA0NGNiMGQzN2I2ZDFlMjI4ZTc2OWYyNmM4YTkwYjQxZDZhMTk5MjZjMDFkYzA0ZGIyZjg1MGIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e52526e62e0641cb818818b7fbbe41ce",
+      "statement": "A routed switch to a role that asks a mode builds its LaunchRequest with the default preset, the public port the request came in on and the mode's arguments read off the row's own mode table as extra_args; a mode the model cannot apply is refused before any lock, keyring read or stop.",
+      "evidence": [
+        {
+          "resource": "repo://src/supervisor/gateway_host.rs#L266-L330",
+          "version": "repo-lines-v1:sha256:cbbbce104a737c364cd3cb6cf2a141077ff032306fab9be7cd674c8a754f6251:eyJzZWxlY3RlZExpbmVDb3VudCI6NjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIzMTBjMjRiMzVjMjU1ODQ5OWEwNjQ5YzJhZjhmMzZkMDhkZDE5NGQzY2E1M2IzOGJjNmUxMjhmZDBjYTA0NDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVmNjA3ODI4ZDQxZDU5YjhjM2Y0YmZmOWQ0ZWQyZDRkODYyMzRlOGZmOGE4M2U5OTQ4OGYyMjhjNWQzMzMzZWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b20c0b0f12a347998ccb512e4c64989c",
+      "statement": "An adapter refuses, in the row, the preset and the request, a start argument that would fix a field the engine reads on the request (vLLM's thinking_token_budget) with LaunchError::RequestFieldArgument, and such a field has no row in the launch parameters the status views report.",
+      "evidence": [
+        {
+          "resource": "repo://src/backends/common.rs#L246-L298",
+          "version": "repo-lines-v1:sha256:5eb7921d93185f1b586a55b1defcc7d073cf564d29e12409228f805230f0586d:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjZDZjMmI1N2I0YzQ5YzVjODhlY2QyZjQxM2UzNzg2NDUxNmI1OGRiN2MxZjk2NWEwOWJkOGFhMWJiMzc3NzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJlZjI1NzBmOWEzNzEzY2RhYTZkZDE0MjQwMTc1NWE3Mjk4ZjFiYWY1ZjRhYWJlODNjZjE0YmYxNTJlM2EyMTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg2YWU1NDdjZTc1YTQ4ZTdiZTQyZGI4NzJhMGE1MWQxN2ZlNGI0MTk3ZTVhNjI4MDU4MGQwMDEyZmU1OTg3YWQifQ"
+        },
+        {
+          "resource": "repo://src/launch/error.rs#L70-L86",
+          "version": "repo-lines-v1:sha256:2962b1af2a0d2798681b1cd936fa081936bae72e767e65ff30b016560000cd81:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIyNmNiYWUzY2E4YjlkNTQ2YmEwM2QxMzUwYTkzOTVmMWVmNzI1OWI1ODQ5OTgyYzQ2NDBhMjBhNzMzZmJhOTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY0Yzk5MTM5ZGViNDA3N2M4ZTYyZGFhMDJjNjliZmE2MjgyMTdhNGQ5ZWU0NjRjZjFjOGMwNTc5ODdlNTllZDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc2ZGM5MTc2OWFmMzY4ZGJmYWQ3NDA4YjViYTAyYTMxYTQ3MGMwZWVhODY5Mjc2OThkMTdhNjRjZDI0YWIxMWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQxMWVlZTUzMjk5NzU4ODcyYzRjYmFjMjU2YTJkMzZjMzU4ZDlmNjU4YzMwZDUwNmY1OGM3MzE5ZTE4ZjZjNGIifQ"
+        },
+        {
+          "resource": "repo://src/launch/params.rs#L1-L12",
+          "version": "repo-lines-v1:sha256:398d6d2edebf0a36ebd743f80c56f06b8a6d1cd2f6635b0e52f1f9b9f6668fd7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQwOWM5MWZmMDRjMDllMDc2NzJmN2JmMWE3MDQzMTEyMDNjYWZjZjJlZDc2YTZiMGY0NTg4MGRkOTMzMDgxNTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlmMzgwNmI1M2I4ZWRiNWUyNTc4ZmVhODM2MWU5MGFiZDFlYjE3OGJkY2RkZGYxZjFiOTUxYTM4MGM0MmM3ZTcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a8535783832b4de9a09ecbaf1819f559",
+      "statement": "launch::json_keys is a pub(crate) leaf whose value_at and set_member walk a JSON object by its bytes without decoding keys into strings, building values or a member table, which is how the gateway splices the routed model id and pins id_slot into a client's body.",
+      "evidence": [
+        {
+          "resource": "repo://src/launch/json_keys.rs#L1-L14",
+          "version": "repo-lines-v1:sha256:22e5b7db46a3f2b347b3d623e036cb2e47034e068190ccfec728d64a73ec924f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmMThmY2NmMDlhZmVkZGVhYzgzNjE5MGJkYTIyMzBlOTlhOTYxNjRiZjdjOGNhYjU2YzA3YmQ2ZDU0NDBkYWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA0NTBmNjA5YTliMTJhNmU0NDRkYTYxNjRkZmY0MDI2M2E3NTZjZGQ4YjE1Mjk5OTY0NmJhMzUxYjliZWE3OWMifQ"
+        },
+        {
+          "resource": "repo://src/launch/json_keys.rs#L125-L150",
+          "version": "repo-lines-v1:sha256:c90a6e7711c1a0f03811b4f025f5c83f00e9bbb83f583fa1678c5e389b62e3e2:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAzM2NkNzM5MTMxNjJkMjQ1YWMyYjFhNDZiMzkyODllNzViNmM5ODMzMDRhZjEzMzQwZmJhMGE1Yjk5MGEwMmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIyNmUzNzY1MjEzNTQ4NDMxMmVjYTllOWVhNjg5M2NhY2ZlODJiMTQ1YWUwMTFjYzRlNjVjN2M5MGZkMGRiMWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYzYWMwMmQyZDg1NTc3ZjJkMWRkZjEyMWYyYzZkZjc4NWVlNjdlZWExMmY4MzFmZmMzZjUwNzY3MzQ5ZmQ1YWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUifQ"
+        },
+        {
+          "resource": "repo://src/launch/mod.rs#L1-L16",
+          "version": "repo-lines-v1:sha256:9cfa6c3c24274507963e752a8e1c3eaadafc5ca56239c9872215044352b0d630:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI4N2Y1ZDA1YjhmNDE4MTM5N2UyMTgwM2M3ZjdjNzY0ODU5NGZmODUyMGU1ZGIyMmM3NDVjZDM5NjdiYTk5ZWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk4MThkNDUwNDZkNDY2MGVhZDU3MTQ0M2JkZGU3MDM5YWU2NDk2NDVhNjdjNWY4NDU0NmJiMjE2ZDU0Njg3MmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEwODEyZjVmZjhhZjUzZmU2YzA5NTFlZDE3NWVmYjgzODY1ZDA2OWE3NjEwMzM5NjkyNGZmMmE1MmY0Y2MxNTAifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.6.1",
+    "at": "2026-10-29T10:32:43.265Z"
+  }
+}

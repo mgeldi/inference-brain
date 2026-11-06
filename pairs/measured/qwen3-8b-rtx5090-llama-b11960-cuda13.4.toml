@@ -1,0 +1,36 @@
+# Measured, not a guarantee: one machine, one day, the method below.
+id = "measured-qwen3-8b-rtx5090-b11960"
+label = "Qwen3 8B on a 32 GB card"
+summary = "Measured: Qwen3 8B Q4_K_M with every layer on one 32 GB card."
+summary_de = "Gemessen: Qwen3 8B Q4_K_M mit allen Schichten auf einer 32-GB-Karte."
+status = "measured"
+
+[model]
+repo = "Qwen/Qwen3-8B-GGUF"
+file = "Qwen3-8B-Q4_K_M.gguf"
+quant = "Q4_K_M"
+size_bytes = 5027783488
+
+[engine]
+backend = "llama-cpp"
+build = "b11960"
+flavour = "cuda-13.4"
+
+[knobs]
+context = 4096
+gpu_layers = "all"
+parallel = 1
+batch = 512
+threads = 8
+
+[throughput]
+decode_tokens_per_second = 281.4
+
+[provenance]
+measured_on = "2026-11-03"
+hardware = "one 32 GB GPU (GeForce RTX 5090), an 8-core desktop processor and 91 GiB of system memory"
+vram_mib = 32607
+gpu_count = 1
+ram_mib = 93184
+backend_revision = "llama.cpp b11960 ubuntu-cuda-13.4-x64"
+method = "llama-bench -ngl 99 -fa on -p 512 -n 128 -r 3: the mean of three runs of 128 generated tokens on an empty context."

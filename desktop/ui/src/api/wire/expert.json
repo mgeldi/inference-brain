@@ -1,0 +1,840 @@
+{
+  "facts": {
+    "alpha": {
+      "model": "alpha",
+      "layers": 48,
+      "options": [
+        {
+          "field": "slot_policy",
+          "value": "shared_pool",
+          "lock": null
+        },
+        {
+          "field": "slot_policy",
+          "value": "split_evenly",
+          "lock": null
+        },
+        {
+          "field": "placement.mode",
+          "value": "fit",
+          "lock": null
+        },
+        {
+          "field": "placement.mode",
+          "value": "manual",
+          "lock": null
+        },
+        {
+          "field": "kv.k",
+          "value": "f32",
+          "lock": null
+        },
+        {
+          "field": "kv.k",
+          "value": "f16",
+          "lock": null
+        },
+        {
+          "field": "kv.k",
+          "value": "bf16",
+          "lock": null
+        },
+        {
+          "field": "kv.k",
+          "value": "q8_0",
+          "lock": null
+        },
+        {
+          "field": "kv.k",
+          "value": "q4_0",
+          "lock": null
+        },
+        {
+          "field": "kv.k",
+          "value": "q4_1",
+          "lock": null
+        },
+        {
+          "field": "kv.k",
+          "value": "iq4_nl",
+          "lock": null
+        },
+        {
+          "field": "kv.k",
+          "value": "q5_0",
+          "lock": null
+        },
+        {
+          "field": "kv.k",
+          "value": "q5_1",
+          "lock": null
+        },
+        {
+          "field": "kv.k",
+          "value": "turbo2",
+          "lock": {
+            "code": "needs_build",
+            "build": "turbo"
+          }
+        },
+        {
+          "field": "kv.k",
+          "value": "turbo3",
+          "lock": {
+            "code": "needs_build",
+            "build": "turbo"
+          }
+        },
+        {
+          "field": "kv.k",
+          "value": "turbo4",
+          "lock": {
+            "code": "needs_build",
+            "build": "turbo"
+          }
+        },
+        {
+          "field": "kv.v",
+          "value": "f32",
+          "lock": null
+        },
+        {
+          "field": "kv.v",
+          "value": "f16",
+          "lock": null
+        },
+        {
+          "field": "kv.v",
+          "value": "bf16",
+          "lock": null
+        },
+        {
+          "field": "kv.v",
+          "value": "q8_0",
+          "lock": null
+        },
+        {
+          "field": "kv.v",
+          "value": "q4_0",
+          "lock": null
+        },
+        {
+          "field": "kv.v",
+          "value": "q4_1",
+          "lock": null
+        },
+        {
+          "field": "kv.v",
+          "value": "iq4_nl",
+          "lock": null
+        },
+        {
+          "field": "kv.v",
+          "value": "q5_0",
+          "lock": null
+        },
+        {
+          "field": "kv.v",
+          "value": "q5_1",
+          "lock": null
+        },
+        {
+          "field": "kv.v",
+          "value": "turbo2",
+          "lock": {
+            "code": "needs_build",
+            "build": "turbo"
+          }
+        },
+        {
+          "field": "kv.v",
+          "value": "turbo3",
+          "lock": {
+            "code": "needs_build",
+            "build": "turbo"
+          }
+        },
+        {
+          "field": "kv.v",
+          "value": "turbo4",
+          "lock": {
+            "code": "needs_build",
+            "build": "turbo"
+          }
+        },
+        {
+          "field": "speculative.mode",
+          "value": "off",
+          "lock": null
+        },
+        {
+          "field": "speculative.mode",
+          "value": "mtp",
+          "lock": null
+        },
+        {
+          "field": "speculative.mode",
+          "value": "draft",
+          "lock": null
+        },
+        {
+          "field": "speculative.mode",
+          "value": "ngram",
+          "lock": null
+        },
+        {
+          "field": "reasoning.budget",
+          "value": "unlimited",
+          "lock": null
+        },
+        {
+          "field": "max_output_tokens",
+          "value": "unlimited",
+          "lock": null
+        },
+        {
+          "field": "rope.scaling",
+          "value": "off",
+          "lock": null
+        }
+      ],
+      "draft_model": {
+        "code": "unknown"
+      },
+      "mtp_head": true,
+      "thinks": true,
+      "sampling_sets": [
+        {
+          "id": "qwen-coding",
+          "label": "qwen-coding",
+          "values": [
+            {
+              "name": "temperature",
+              "value": "0.6"
+            },
+            {
+              "name": "top_k",
+              "value": "20"
+            },
+            {
+              "name": "top_p",
+              "value": "0.95"
+            },
+            {
+              "name": "min_p",
+              "value": "0.0"
+            },
+            {
+              "name": "repeat_penalty",
+              "value": "1.0"
+            },
+            {
+              "name": "presence_penalty",
+              "value": "0.0"
+            },
+            {
+              "name": "frequency_penalty",
+              "value": "0.0"
+            }
+          ]
+        },
+        {
+          "id": "qwen-thinking",
+          "label": "qwen-thinking",
+          "values": [
+            {
+              "name": "temperature",
+              "value": "1.0"
+            },
+            {
+              "name": "top_k",
+              "value": "20"
+            },
+            {
+              "name": "top_p",
+              "value": "0.95"
+            },
+            {
+              "name": "min_p",
+              "value": "0.0"
+            },
+            {
+              "name": "repeat_penalty",
+              "value": "1.0"
+            },
+            {
+              "name": "presence_penalty",
+              "value": "1.5"
+            },
+            {
+              "name": "frequency_penalty",
+              "value": "0.0"
+            }
+          ]
+        },
+        {
+          "id": "qwen-deep",
+          "label": "qwen-deep",
+          "values": [
+            {
+              "name": "temperature",
+              "value": "1.0"
+            },
+            {
+              "name": "top_k",
+              "value": "20"
+            },
+            {
+              "name": "top_p",
+              "value": "0.95"
+            },
+            {
+              "name": "min_p",
+              "value": "0.0"
+            },
+            {
+              "name": "repeat_penalty",
+              "value": "1.0"
+            },
+            {
+              "name": "presence_penalty",
+              "value": "1.5"
+            },
+            {
+              "name": "frequency_penalty",
+              "value": "0.0"
+            }
+          ]
+        },
+        {
+          "id": "qwen-instruct",
+          "label": "qwen-instruct",
+          "values": [
+            {
+              "name": "temperature",
+              "value": "0.7"
+            },
+            {
+              "name": "top_k",
+              "value": "20"
+            },
+            {
+              "name": "top_p",
+              "value": "0.80"
+            },
+            {
+              "name": "min_p",
+              "value": "0.0"
+            },
+            {
+              "name": "repeat_penalty",
+              "value": "1.0"
+            },
+            {
+              "name": "presence_penalty",
+              "value": "1.5"
+            },
+            {
+              "name": "frequency_penalty",
+              "value": "0.0"
+            }
+          ]
+        },
+        {
+          "id": "qwen-fast",
+          "label": "qwen-fast",
+          "values": [
+            {
+              "name": "temperature",
+              "value": "0.7"
+            },
+            {
+              "name": "top_k",
+              "value": "20"
+            },
+            {
+              "name": "top_p",
+              "value": "0.80"
+            },
+            {
+              "name": "min_p",
+              "value": "0.0"
+            },
+            {
+              "name": "repeat_penalty",
+              "value": "1.0"
+            },
+            {
+              "name": "presence_penalty",
+              "value": "1.5"
+            },
+            {
+              "name": "frequency_penalty",
+              "value": "0.0"
+            }
+          ]
+        }
+      ],
+      "projector": {
+        "file": "mmproj.gguf",
+        "size_mib": 2
+      }
+    },
+    "small": {
+      "model": "small",
+      "layers": 12,
+      "options": [
+        {
+          "field": "slot_policy",
+          "value": "shared_pool",
+          "lock": null
+        },
+        {
+          "field": "slot_policy",
+          "value": "split_evenly",
+          "lock": null
+        },
+        {
+          "field": "placement.mode",
+          "value": "fit",
+          "lock": null
+        },
+        {
+          "field": "placement.mode",
+          "value": "manual",
+          "lock": null
+        },
+        {
+          "field": "kv.k",
+          "value": "f32",
+          "lock": null
+        },
+        {
+          "field": "kv.k",
+          "value": "f16",
+          "lock": null
+        },
+        {
+          "field": "kv.k",
+          "value": "bf16",
+          "lock": null
+        },
+        {
+          "field": "kv.k",
+          "value": "q8_0",
+          "lock": null
+        },
+        {
+          "field": "kv.k",
+          "value": "q4_0",
+          "lock": null
+        },
+        {
+          "field": "kv.k",
+          "value": "q4_1",
+          "lock": null
+        },
+        {
+          "field": "kv.k",
+          "value": "iq4_nl",
+          "lock": null
+        },
+        {
+          "field": "kv.k",
+          "value": "q5_0",
+          "lock": null
+        },
+        {
+          "field": "kv.k",
+          "value": "q5_1",
+          "lock": null
+        },
+        {
+          "field": "kv.k",
+          "value": "turbo2",
+          "lock": {
+            "code": "needs_build",
+            "build": "turbo"
+          }
+        },
+        {
+          "field": "kv.k",
+          "value": "turbo3",
+          "lock": {
+            "code": "needs_build",
+            "build": "turbo"
+          }
+        },
+        {
+          "field": "kv.k",
+          "value": "turbo4",
+          "lock": {
+            "code": "needs_build",
+            "build": "turbo"
+          }
+        },
+        {
+          "field": "kv.v",
+          "value": "f32",
+          "lock": null
+        },
+        {
+          "field": "kv.v",
+          "value": "f16",
+          "lock": null
+        },
+        {
+          "field": "kv.v",
+          "value": "bf16",
+          "lock": null
+        },
+        {
+          "field": "kv.v",
+          "value": "q8_0",
+          "lock": null
+        },
+        {
+          "field": "kv.v",
+          "value": "q4_0",
+          "lock": null
+        },
+        {
+          "field": "kv.v",
+          "value": "q4_1",
+          "lock": null
+        },
+        {
+          "field": "kv.v",
+          "value": "iq4_nl",
+          "lock": null
+        },
+        {
+          "field": "kv.v",
+          "value": "q5_0",
+          "lock": null
+        },
+        {
+          "field": "kv.v",
+          "value": "q5_1",
+          "lock": null
+        },
+        {
+          "field": "kv.v",
+          "value": "turbo2",
+          "lock": {
+            "code": "needs_build",
+            "build": "turbo"
+          }
+        },
+        {
+          "field": "kv.v",
+          "value": "turbo3",
+          "lock": {
+            "code": "needs_build",
+            "build": "turbo"
+          }
+        },
+        {
+          "field": "kv.v",
+          "value": "turbo4",
+          "lock": {
+            "code": "needs_build",
+            "build": "turbo"
+          }
+        },
+        {
+          "field": "speculative.mode",
+          "value": "off",
+          "lock": null
+        },
+        {
+          "field": "speculative.mode",
+          "value": "mtp",
+          "lock": null
+        },
+        {
+          "field": "speculative.mode",
+          "value": "draft",
+          "lock": null
+        },
+        {
+          "field": "speculative.mode",
+          "value": "ngram",
+          "lock": null
+        },
+        {
+          "field": "reasoning.budget",
+          "value": "unlimited",
+          "lock": null
+        },
+        {
+          "field": "max_output_tokens",
+          "value": "unlimited",
+          "lock": null
+        },
+        {
+          "field": "rope.scaling",
+          "value": "off",
+          "lock": null
+        }
+      ],
+      "draft_model": {
+        "code": "no_draft_model"
+      },
+      "mtp_head": false,
+      "thinks": false,
+      "sampling_sets": [],
+      "projector": null
+    },
+    "lost": {
+      "model": "alpha",
+      "layers": 12,
+      "options": [
+        {
+          "field": "slot_policy",
+          "value": "shared_pool",
+          "lock": null
+        },
+        {
+          "field": "slot_policy",
+          "value": "split_evenly",
+          "lock": null
+        },
+        {
+          "field": "placement.mode",
+          "value": "fit",
+          "lock": null
+        },
+        {
+          "field": "placement.mode",
+          "value": "manual",
+          "lock": null
+        },
+        {
+          "field": "kv.k",
+          "value": "f32",
+          "lock": null
+        },
+        {
+          "field": "kv.k",
+          "value": "f16",
+          "lock": null
+        },
+        {
+          "field": "kv.k",
+          "value": "bf16",
+          "lock": null
+        },
+        {
+          "field": "kv.k",
+          "value": "q8_0",
+          "lock": null
+        },
+        {
+          "field": "kv.k",
+          "value": "q4_0",
+          "lock": null
+        },
+        {
+          "field": "kv.k",
+          "value": "q4_1",
+          "lock": null
+        },
+        {
+          "field": "kv.k",
+          "value": "iq4_nl",
+          "lock": null
+        },
+        {
+          "field": "kv.k",
+          "value": "q5_0",
+          "lock": null
+        },
+        {
+          "field": "kv.k",
+          "value": "q5_1",
+          "lock": null
+        },
+        {
+          "field": "kv.k",
+          "value": "turbo2",
+          "lock": {
+            "code": "unknown"
+          }
+        },
+        {
+          "field": "kv.k",
+          "value": "turbo3",
+          "lock": {
+            "code": "unknown"
+          }
+        },
+        {
+          "field": "kv.k",
+          "value": "turbo4",
+          "lock": {
+            "code": "unknown"
+          }
+        },
+        {
+          "field": "kv.v",
+          "value": "f32",
+          "lock": null
+        },
+        {
+          "field": "kv.v",
+          "value": "f16",
+          "lock": null
+        },
+        {
+          "field": "kv.v",
+          "value": "bf16",
+          "lock": null
+        },
+        {
+          "field": "kv.v",
+          "value": "q8_0",
+          "lock": null
+        },
+        {
+          "field": "kv.v",
+          "value": "q4_0",
+          "lock": null
+        },
+        {
+          "field": "kv.v",
+          "value": "q4_1",
+          "lock": null
+        },
+        {
+          "field": "kv.v",
+          "value": "iq4_nl",
+          "lock": null
+        },
+        {
+          "field": "kv.v",
+          "value": "q5_0",
+          "lock": null
+        },
+        {
+          "field": "kv.v",
+          "value": "q5_1",
+          "lock": null
+        },
+        {
+          "field": "kv.v",
+          "value": "turbo2",
+          "lock": {
+            "code": "unknown"
+          }
+        },
+        {
+          "field": "kv.v",
+          "value": "turbo3",
+          "lock": {
+            "code": "unknown"
+          }
+        },
+        {
+          "field": "kv.v",
+          "value": "turbo4",
+          "lock": {
+            "code": "unknown"
+          }
+        },
+        {
+          "field": "speculative.mode",
+          "value": "off",
+          "lock": null
+        },
+        {
+          "field": "speculative.mode",
+          "value": "mtp",
+          "lock": null
+        },
+        {
+          "field": "speculative.mode",
+          "value": "draft",
+          "lock": null
+        },
+        {
+          "field": "speculative.mode",
+          "value": "ngram",
+          "lock": null
+        },
+        {
+          "field": "reasoning.budget",
+          "value": "unlimited",
+          "lock": null
+        },
+        {
+          "field": "max_output_tokens",
+          "value": "unlimited",
+          "lock": null
+        },
+        {
+          "field": "rope.scaling",
+          "value": "off",
+          "lock": null
+        }
+      ],
+      "draft_model": {
+        "code": "no_draft_model"
+      },
+      "mtp_head": false,
+      "thinks": null,
+      "sampling_sets": [],
+      "projector": null
+    }
+  },
+  "preview": {
+    "saved_untyped_args": [],
+    "typed_args": [
+      "-ngl",
+      "99",
+      "-ctk",
+      "q8_0",
+      "--jinja",
+      "--chat-template-file",
+      "qwen.jinja"
+    ],
+    "edits": [
+      {
+        "field": "kv.k",
+        "value": "q4_0"
+      }
+    ],
+    "untyped_args": [
+      "--jinja",
+      "--chat-template-file qwen.jinja"
+    ],
+    "lift_required": {
+      "from": [
+        "-ngl",
+        "99",
+        "-ctk",
+        "q8_0",
+        "--jinja",
+        "--chat-template-file",
+        "qwen.jinja"
+      ],
+      "to": [
+        "-ngl",
+        "99",
+        "--jinja",
+        "--chat-template-file",
+        "qwen.jinja"
+      ],
+      "lifted": [
+        "-ctk q8_0"
+      ]
+    },
+    "warnings": [
+      {
+        "rule": "R-02",
+        "detail": "head size 80 is not a multiple of q4_0's block of 32",
+        "why": "the block of a quantised K/V cache type must divide the attention head size"
+      }
+    ]
+  }
+}

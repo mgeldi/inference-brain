@@ -1,0 +1,78 @@
+# Stable synthetic inputs for behavior tests. Catalog policy has separate tests.
+[settings]
+default_model = "llama-test"
+default_preset = "balanced"
+default_port = 8081
+model_dir = "/tmp/inference-test-models"
+
+[backends.llama-cpp]
+kind = "llama-cpp"
+program = "/bin/true"
+[backends.ninfer]
+kind = "ninfer"
+program = "/bin/true"
+[backends.vllm]
+kind = "vllm"
+program = "/bin/true"
+[backends.freetoken]
+kind = "freetoken"
+program = "/bin/true"
+
+[presets.balanced]
+args = []
+[presets.fast]
+args = ["-c", "65536", "-n", "32768", "-b", "1024", "-ub", "1024"]
+
+[[models]]
+key = "llama-test"
+file = "test.gguf"
+alias = "llama-test"
+purpose = "test"
+context = 153600
+quant = "Q4"
+kv = "K=q8_0,V=q8_0"
+backend = "llama-cpp"
+backend_kind = "llama-cpp"
+runtime_mode_profile = "qwen38"
+hint = "Synthetic fixture"
+args = ["-n", "32768", "-b", "2048", "-ub", "1024", "-ctk", "q8_0", "-ctv", "q8_0"]
+
+[[models]]
+key = "ninfer-test"
+file = "test.ninfer"
+alias = "ninfer-test"
+purpose = "test"
+context = 4096
+quant = "NVFP4"
+kv = "FP8"
+backend = "ninfer"
+backend_kind = "ninfer"
+hint = "Synthetic fixture"
+args = []
+
+[[models]]
+key = "vllm-test"
+file = "unused.gguf"
+model_ref = "example/model"
+alias = "vllm-test"
+purpose = "test"
+context = 4096
+quant = "Q4"
+kv = "auto"
+backend = "vllm"
+backend_kind = "vllm"
+hint = "Synthetic fixture"
+args = []
+
+[[models]]
+key = "freetoken-test"
+file = "test.ftw"
+alias = "freetoken-test"
+purpose = "test"
+context = 4096
+quant = "NVFP4"
+kv = "native"
+backend = "freetoken"
+backend_kind = "freetoken"
+hint = "Synthetic fixture"
+args = []

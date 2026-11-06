@@ -1,0 +1,484 @@
+//! The format of a candidates file: one refusal per rule, each naming the candidate and the field,
+//! and the machine's own directory of them (`library`): a file that cannot be used is skipped by
+//! name, the shipped list stays authoritative, and a directory that is not there is no failure.
+
+use super::check;
+use super::error::PairsError;
+use super::library::{Library, MAX_FILE_BYTES, MAX_OFFERS};
+use super::synthetic::{STRATA, Spec, file_of};
+use crate::testkit::TempDir;
+
+const A: &str = "example-a";
+const REPO: &str = "example-org/Example-A-GGUF";
+
+fn base() -> String {
+    file_of(&[Spec::new(A, REPO)])
+}
+
+/// The words of the refusal of `text`.
+fn refusal(text: &str) -> String {
+    check::parse("c.toml", text)
+        .expect_err("the file is refused")
+        .to_string()
+}
+
+/// `base()` with `from` replaced by `to`, refused: the words.
+fn refused_with(from: &str, to: &str) -> String {
+    let text = base();
+    assert!(text.contains(from), "the base has no {from:?}");
+    refusal(&text.replacen(from, to, 1))
+}
+
+/// Refused with the candidate and the field named.
+fn names(from: &str, to: &str, field: &str) {
+    let words = refused_with(from, to);
+    assert!(
+        words.starts_with("c.toml: candidate \"example-a\""),
+        "{words}"
+    );
+    assert!(words.contains(field), "{field} is not in {words}");
+}
+
+#[test]
+fn the_base_candidate_is_valid() {
+    let offers = check::parse("c.toml", &base()).expect("valid");
+    assert_eq!(offers.len(), 1);
+    assert_eq!(offers[0].id, A);
+    assert_eq!(offers[0].context, 32_768);
+}
+
+#[test]
+fn the_file_itself_is_checked_first() {
+    assert!(refused_with("schema = 1", "schema = 2").contains("schema = 2"));
+    assert!(refusal("schema = 1\ncandidate = []\n").contains("has no candidate"));
+    assert!(refusal("this is not toml").starts_with("c.toml: "));
+    // A key the format does not have is the parser's refusal, not an ignored key.
+    let words = refused_with("label = ", "colour = \"red\"\nlabel = ");
+    assert!(words.contains("colour"), "{words}");
+    let words = refused_with("quant = ", "extra = 1\nquant = ");
+    assert!(words.contains("extra"), "{words}");
+    let words = refused_with("key_length = 128", "key_length = 128\nextra = 1");
+    assert!(words.contains("extra"), "{words}");
+}
+
+#[test]
+fn the_id_is_a_catalog_key_and_every_text_is_public() {
+    let words = refused_with("id = \"example-a\"", "id = \"bad id\"");
+    assert!(
+        words.starts_with("c.toml: candidate \"bad id\": id: "),
+        "{words}"
+    );
+    // A private id is not repeated in the name of the refusal.
+    let words = refused_with("id = \"example-a\"", "id = \"me@example.org\"");
+    assert!(words.starts_with("c.toml: candidate #1"), "{words}");
+    names(
+        "label = \"Example example-a\"",
+        "label = \" \"",
+        "label is empty",
+    );
+    names(
+        "summary = \"An invented model for the tests.\"",
+        "summary = \"\"",
+        "summary is empty",
+    );
+    let long = "x".repeat(241);
+    names(
+        "An invented model for the tests.",
+        &long,
+        "summary is longer than 240 characters",
+    );
+    names(
+        "An invented model for the tests.",
+        "See http://example.org/model",
+        "summary",
+    );
+    names(
+        "label = \"Example example-a\"",
+        "label = \"me@example.org\"",
+        "label",
+    );
+    names(
+        "label = \"Example example-a\"",
+        "label = \"/home/someone/x\"",
+        "is a path",
+    );
+    names(
+        "licence = \"apache-2.0\"",
+        "licence = \"\"",
+        "model.licence is empty",
+    );
+}
+
+#[test]
+fn the_backend_the_words_and_the_purposes_are_known() {
+    names(
+        "backend = \"llama-cpp\"",
+        "backend = \"nope\"",
+        "unknown backend `nope`",
+    );
+    names(
+        "quality = \"good\"",
+        "quality = \"great\"",
+        "quality = \"great\"",
+    );
+    names(
+        "purposes = [\"general\", \"coding\"]",
+        "purposes = []",
+        "purposes is empty",
+    );
+    names(
+        "purposes = [\"general\", \"coding\"]",
+        "purposes = [\"chat\"]",
+        "purposes = \"chat\"",
+    );
+    names(
+        "purposes = [\"general\", \"coding\"]",
+        "purposes = [\"general\", \"general\"]",
+        "purposes names \"general\" twice",
+    );
+}
+
+#[test]
+fn the_contexts_are_in_range_in_order_and_within_the_model() {
+    names(
+        "context = 32768",
+        "context = 512",
+        "context = 512 is outside 1024..=1048576",
+    );
+    names(
+        "context = 32768",
+        "context = 2000000",
+        "context = 2000000 is outside",
+    );
+    names(
+        "min_context = 8192",
+        "min_context = 100",
+        "min_context = 100 is outside",
+    );
+    names(
+        "min_context = 8192",
+        "min_context = 65536",
+        "min_context = 65536 is more than context = 32768",
+    );
+    names(
+        "context = 32768",
+        "context = 65536",
+        "context = 65536 is more than the model's header.context_length = 40960",
+    );
+}
+
+#[test]
+fn the_model_is_a_public_repository_and_a_bare_gguf_file() {
+    names(
+        "repo = \"example-org/Example-A-GGUF\"",
+        "repo = \"solo\"",
+        "model.repo = \"solo\"",
+    );
+    names(
+        "repo = \"example-org/Example-A-GGUF\"",
+        "repo = \"a/b/c\"",
+        "model.repo = \"a/b/c\"",
+    );
+    names(
+        "repo = \"example-org/Example-A-GGUF\"",
+        "repo = \"a b/c\"",
+        "model.repo",
+    );
+    names(
+        "file = \"Example-Q4_K_M.gguf\"",
+        "file = \"Example.bin\"",
+        "model.file = \"Example.bin\"",
+    );
+    names(
+        "file = \"Example-Q4_K_M.gguf\"",
+        "file = \"dir/Example.gguf\"",
+        "model.file",
+    );
+    names(
+        "file = \"Example-Q4_K_M.gguf\"",
+        "file = \"/tmp/Example.gguf\"",
+        "is a path",
+    );
+    names("quant = \"Q4_K_M\"", "quant = \"Q4 K M\"", "model.quant");
+}
+
+#[test]
+fn what_one_button_needs_is_required_of_a_gguf_engine() {
+    let digest = "d98cdcbd03e17ce47681435b5150e34c1417f50b5c0019dd560e4882c5745785";
+    names(
+        "size_bytes = 5027783488",
+        "size_bytes = 0",
+        "model.size_bytes = 0 is outside",
+    );
+    names(
+        "size_bytes = 5027783488",
+        "size_bytes = 2000000000000",
+        "model.size_bytes = 2000000000000 is outside",
+    );
+    let sha = format!("sha256 = \"{digest}\"\n");
+    names(&sha, "", "model.sha256 is required");
+    names(&sha, "sha256 = \"abc\"\n", "model.sha256 = \"abc\"");
+    names(
+        &sha,
+        &format!("sha256 = \"{}\"\n", digest.to_uppercase()),
+        "is not 64 lowercase hexadecimal digits",
+    );
+    let size = "size_bytes = 5027783488\n";
+    names(size, "", "model.size_bytes is required");
+    // A header that sizes no cache is refused, so the fit never falls back to the calibration.
+    names("block_count = 36\n", "", "the header states too little");
+    names("head_count_kv = 8\n", "", "the header states too little");
+    names("key_length = 128\n", "", "the header states too little");
+    let bare = base();
+    let header_at = bare.find("[candidate.header]").expect("a header");
+    assert!(refusal(&bare[..header_at]).contains("the header states too little"));
+}
+
+#[test]
+fn the_header_figures_are_in_range_and_the_experts_come_together() {
+    names(
+        "dense_bytes = 5027783488",
+        "dense_bytes = 5027783489",
+        "header.dense_bytes = 5027783489",
+    );
+    names(
+        "block_count = 36",
+        "block_count = 0",
+        "header.block_count = 0 is outside",
+    );
+    names(
+        "dense_bytes = 5027783488",
+        "dense_bytes = 5027783488\nexpert_count = 8",
+        "header.expert_count and header.expert_used_count",
+    );
+    names(
+        "dense_bytes = 5027783488",
+        "expert_count = 8\nexpert_used_count = 2",
+        "header.expert_count and header.expert_used_count",
+    );
+    names(
+        "dense_bytes = 5027783488",
+        "dense_bytes = 5027783488\nexpert_count = 8\nexpert_used_count = 9",
+        "header.expert_used_count = 9 is outside 1..=8",
+    );
+    // All three together are the experts of a mixture of experts.
+    let moe = base().replacen(
+        "dense_bytes = 5027783488",
+        "dense_bytes = 1000000000\nexpert_count = 8\nexpert_used_count = 2",
+        1,
+    );
+    let offers = check::parse("c.toml", &moe).expect("valid");
+    assert!(offers[0].experts().is_some());
+}
+
+#[test]
+fn an_id_or_a_model_is_listed_once() {
+    let twice = file_of(&[
+        Spec::new(A, REPO),
+        Spec::new(A, "example-org/Example-B-GGUF"),
+    ]);
+    let words = refusal(&twice);
+    assert!(words.contains("candidate \"example-a\"") && words.contains("which is already listed"));
+    let same_model = file_of(&[Spec::new(A, REPO), Spec::new("example-b", REPO)]);
+    let words = refusal(&same_model);
+    assert!(words.contains("candidate \"example-b\""), "{words}");
+    assert!(
+        words.contains("llama-cpp is also listed as example-a"),
+        "{words}"
+    );
+    // The same repository on another engine is another pair.
+    let other_engine = file_of(&[
+        Spec::new(A, REPO),
+        Spec {
+            backend: "vllm",
+            ..Spec::new("example-b", REPO)
+        },
+    ]);
+    assert_eq!(
+        check::parse("c.toml", &other_engine).expect("valid").len(),
+        2
+    );
+}
+
+#[test]
+fn an_engine_that_needs_preparation_states_only_what_it_knows() {
+    let offers = check::parse("strata.toml", STRATA).expect("valid");
+    assert_eq!(offers.len(), 1);
+    assert!(!offers[0].has_download_facts());
+    assert!(offers[0].shape().is_none());
+    // An engine with its own format does not read a GGUF file by name.
+    let vllm = file_of(&[Spec {
+        backend: "vllm",
+        ..Spec::new(A, REPO)
+    }])
+    .replacen("Example-Q4_K_M.gguf", "model-folder", 1);
+    assert_eq!(check::parse("v.toml", &vllm).expect("valid").len(), 1);
+}
+
+fn library_dir() -> (TempDir, std::path::PathBuf) {
+    let temp = TempDir::new("pairs-library");
+    let dir = temp.join("pairs");
+    (temp, dir)
+}
+
+#[test]
+fn a_directory_that_is_not_there_has_no_candidates_and_no_failure() {
+    let (_temp, dir) = library_dir();
+    let loaded = Library::default().read(&dir);
+    assert!(loaded.offers.is_empty() && loaded.skipped.is_empty());
+}
+
+#[test]
+fn the_files_of_the_directory_add_candidates_and_a_broken_file_is_named_and_left_out() {
+    let (temp, dir) = library_dir();
+    temp.write(
+        "pairs/b-good.toml",
+        file_of(&[Spec::new("example-b", "example-org/Example-B-GGUF")]),
+    );
+    temp.write("pairs/a-good.toml", file_of(&[Spec::new(A, REPO)]));
+    temp.write("pairs/broken.toml", "this is not a candidates file");
+    temp.write("pairs/bytes.toml", [0xff_u8, 0xfe, 0x00]);
+    temp.write("pairs/notes.txt", "ignored: not a toml file");
+    let loaded = Library::default().read(&dir);
+    assert_eq!(
+        loaded
+            .offers
+            .iter()
+            .map(|offer| offer.id.as_str())
+            .collect::<Vec<_>>(),
+        [A, "example-b"]
+    );
+    assert_eq!(loaded.skipped, ["broken.toml", "bytes.toml"]);
+}
+
+#[test]
+fn the_shipped_list_stays_authoritative_and_an_earlier_file_wins() {
+    let (temp, dir) = library_dir();
+    // The id of a shipped candidate, and the model of one on the same engine.
+    temp.write(
+        "pairs/a-id.toml",
+        file_of(&[Spec::new("qwen3-8b", "example-org/Example-A-GGUF")]),
+    );
+    temp.write(
+        "pairs/b-model.toml",
+        file_of(&[Spec::new("example-b", "Qwen/Qwen3-8B-GGUF")]),
+    );
+    temp.write(
+        "pairs/c-first.toml",
+        file_of(&[Spec::new("example-c", "example-org/Example-C-GGUF")]),
+    );
+    temp.write(
+        "pairs/d-again.toml",
+        file_of(&[Spec::new("example-c", "example-org/Example-D-GGUF")]),
+    );
+    let loaded = Library::default().read(&dir);
+    assert_eq!(
+        loaded
+            .offers
+            .iter()
+            .map(|offer| offer.id.as_str())
+            .collect::<Vec<_>>(),
+        ["example-c"]
+    );
+    assert_eq!(
+        loaded.skipped,
+        ["a-id.toml", "b-model.toml", "d-again.toml"]
+    );
+}
+
+#[test]
+fn the_look_is_kept_until_the_directory_changes() {
+    let (temp, dir) = library_dir();
+    let library = Library::default();
+    temp.write("pairs/a.toml", file_of(&[Spec::new(A, REPO)]));
+    assert_eq!(library.read(&dir).offers.len(), 1);
+    assert_eq!(library.read(&dir).offers.len(), 1);
+    temp.write(
+        "pairs/b.toml",
+        file_of(&[Spec::new("example-b", "example-org/Example-B-GGUF")]),
+    );
+    assert_eq!(library.read(&dir).offers.len(), 2);
+    std::fs::remove_file(dir.join("a.toml")).expect("remove a file");
+    assert_eq!(library.read(&dir).offers.len(), 1);
+}
+
+#[test]
+fn a_directory_that_cannot_be_read_is_named() {
+    let temp = TempDir::new("pairs-library-file");
+    temp.write("pairs", "a file where a directory should be");
+    let loaded = Library::default().read(&temp.join("pairs"));
+    assert!(loaded.offers.is_empty());
+    assert_eq!(loaded.skipped, ["pairs"]);
+}
+
+#[test]
+fn a_file_larger_than_the_bound_is_not_read_and_is_skipped_by_name() {
+    let (temp, dir) = library_dir();
+    let valid = file_of(&[Spec::new(A, REPO)]);
+    let bound = usize::try_from(MAX_FILE_BYTES).expect("the bound fits");
+    let padded = |length: usize| format!("{valid}{}", "#".repeat(length - valid.len()));
+    // A file of exactly the bound is read; one byte more is not.
+    temp.write("pairs/a-exact.toml", padded(bound));
+    temp.write(
+        "pairs/b-large.toml",
+        padded(bound + 1)
+            .replace(A, "example-b")
+            .replace(REPO, "example-org/Example-B-GGUF"),
+    );
+    let loaded = Library::default().read(&dir);
+    assert_eq!(
+        loaded
+            .offers
+            .iter()
+            .map(|offer| offer.id.as_str())
+            .collect::<Vec<_>>(),
+        [A]
+    );
+    assert_eq!(loaded.skipped, ["b-large.toml"]);
+}
+
+#[test]
+fn the_candidates_of_a_machine_are_bounded_and_the_file_that_passes_the_bound_is_skipped() {
+    let (temp, dir) = library_dir();
+    let ids = (0..=MAX_OFFERS)
+        .map(|n| format!("example-{n}"))
+        .collect::<Vec<_>>();
+    let repos = (0..=MAX_OFFERS)
+        .map(|n| format!("example-org/Example-{n}-GGUF"))
+        .collect::<Vec<_>>();
+    let specs = |range: std::ops::Range<usize>| {
+        range
+            .map(|n| Spec::new(&ids[n], &repos[n]))
+            .collect::<Vec<_>>()
+    };
+    temp.write("pairs/a-full.toml", file_of(&specs(0..MAX_OFFERS)));
+    temp.write(
+        "pairs/b-one-more.toml",
+        file_of(&specs(MAX_OFFERS..MAX_OFFERS + 1)),
+    );
+    let loaded = Library::default().read(&dir);
+    assert_eq!(loaded.offers.len(), MAX_OFFERS);
+    assert_eq!(loaded.skipped, ["b-one-more.toml"]);
+}
+
+fn error_of(from: &str, to: &str) -> PairsError {
+    check::parse("c.toml", &base().replacen(from, to, 1)).expect_err("the file is refused")
+}
+
+#[test]
+fn a_refusal_for_a_log_names_the_field_and_never_repeats_a_private_value() {
+    let label = "label = \"Example example-a\"";
+    let mail = error_of(label, "label = \"me@example.org\"").words();
+    assert!(
+        mail.contains("label") && !mail.contains("me@example.org"),
+        "{mail}"
+    );
+    let path = error_of(label, "label = \"/home/someone/x\"").words();
+    assert!(
+        path.contains("label") && !path.contains("someone"),
+        "{path}"
+    );
+    // Any other refusal is its own words.
+    let other = error_of("quality = \"good\"", "quality = \"great\"");
+    assert_eq!(other.words(), other.to_string());
+}

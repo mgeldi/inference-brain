@@ -1,0 +1,132 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:cda052732d2975c5f80a46d346678a892f559032630df159534782e4a1b2b406",
+  "claims": [
+    {
+      "id": "claim_9882c35f452841dfbf85246ed3a9527b",
+      "statement": "The context probe has an estimate from GGUF metadata and current VRAM and a measured search that stops the primary model, runs a private backend at growing contexts and restores the primary afterwards; it is available only for backends whose capabilities declare context_probe (only llama.cpp does), which probe_target_model enforces.",
+      "evidence": [
+        {
+          "resource": "repo://src/backend_kind/capabilities.rs#L286-L292",
+          "version": "repo-lines-v1:sha256:52038f3d8ee3862b7dabeaf13b7d6213e12648b5b52d8e74b1d6bff826a46e69:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYThhNTMxM2MzNGI1NjkwZGIxODVlYmYwZWNmZjc2ODIwODExNjNhN2E2ZDZjNDZlMzUzOGRkNTZkMzhlZDI0MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTg0OTM2NTg1ZTQ2MzBmZjI3NzIxMTAyYjE2Mjc2NDljODg1OTlkMjVlYjAwMTlkODY5NDgwN2Q4ZjcwN2ZkNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTcyYzllOTcxZmNkZjVlMTQwMDc3ZGQ2NjdlYmY3ZjdhMjgxZmNlNGU2Yjc0OWFiMGY3NTVhNTdiZjA1NTg4YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzgyY2E2NWFjYTFkN2NlZTg2Y2E1MTZhNTE0YjBlNDk0NWJhN2QyNTNlMmViNjUyZTNjYzFkNDE4MmNiYTBmZSJ9"
+        },
+        {
+          "resource": "repo://src/backend_kind/capabilities.rs#L388-L395",
+          "version": "repo-lines-v1:sha256:61164c5ade045b6fa1877adb37367bdd8d7f8cdd278faaeff9171264ec181962:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzYzZDUzNWNlMzgwNjNkNmI0YzUxZDhjMzg2YTdmOWIzZTU4MGExNGExMGMwN2IxOThkZmFmMTljOTNhM2JmZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWYyYWIxYWNmNTUxOTU2MmFhYWQ2YjMzZTVmZDE1YjA1NDMyOGVjZGMxZTZmZjQwZmQwNDcwZmM2YjI5MjBiOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTQ5MTE3NDBhZjI5OWIwNTI0OWViMWRjYjU5NzQ0OWFhNjZhMjgxNGE5NTY4ZTYyODM3ZTc5MTgwNjMzODY3NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzk2N2M3YjZhMTAxZjY5MGM2M2I0MmRmMjFkMzNjNTU4YWZjNTEzZjljNWNlOTA5ZjE0NmUyZWU2OTYzNmVhNCJ9"
+        },
+        {
+          "resource": "repo://src/context_probe.rs#L1-L12",
+          "version": "repo-lines-v1:sha256:d5b7c10bf63e1b46cdcb196f3a3b4d5ae2901dd20d38742e3d11d80b75c71caf:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNlYzNlYjU5YTA2Y2M3MDFhYTAyNTE0OWZiMWM0NDVkZTgyYzQyZjBhMTkzZGQzMTk5M2Y5YjExNjc0ZTllOWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI4ODkxYTllZTdmYmJlOTBhNzhiYzcyZTI1NGMzYzU0ZDdlOTQ3ZTM1ZWU2NDNhZDhjOTJkMjAwYTQ0YTkyOTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc4MmYyODdlMjNkOThkMDFjYWM3M2IyZTc5YmQzOTQ4ZGMwNjIxNjQ3MzRlZjE0M2U3OGE3NjNkMGIyZmIxNjQifQ"
+        },
+        {
+          "resource": "repo://src/context_probe.rs#L680-L720",
+          "version": "repo-lines-v1:sha256:9e1e70b0e1348fd9fadc06f6148cb43e62769e5902b327c03eda8af2dca896db:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA4ZGFiMTM4ZWM5ODI2ZjEyOGIzZjY1Zjg2MmFiNzA3N2Q3NzVmODIwZTM2NWFhMzJiZTY1YjVjNjMxZDJjYjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEwZThjZjc2OGQwMTdlYzNlMWJmMjgwZTA1Nzg3NDlhZTRhZGEyOGNjNjI2MTBlMmUwYjE3NGI3YjAxYjFkNTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc0ZTlhYTgzNDFkZDNlODgyNDBmNjJiMWQ1NGFkN2Q0ZDJhMTUzMDc4MWNiNDEwMTJkZmFhOTQ4NDY1ZGM4N2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQwMzM4ODYwMDEzNjkwMmM4NDAyM2I2MTAwNWJhNDhmMTRhOTIxODZjOTZiNDVjNWFmMzBmMjNhN2IyY2E5MmYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_14932aa0d6bb4d9893ba5adc43867836",
+      "statement": "The probe's lock order is ContextProbeManager::state first, then the Supervisor mutex; starting, finishing (restore versus release decided under state), shutdown and applying a recommendation all follow it so a probe and a configuration edit win or lose as one step.",
+      "evidence": [
+        {
+          "resource": "repo://src/context_probe.rs#L10-L16",
+          "version": "repo-lines-v1:sha256:1f29f79489af49b0e243248a07d0c5f9beb19986dc756aeafc2557c1dfd89759:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTZhNGU3NDcxOTc4NjQ1OTc0NjMzNDBjYjQ1NzJkYjJkYmM0ZWE3NmExY2UxZWFjMTUwM2M2YWY4NmIwOGE5ZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzlkOTMwNmIyOGU5MjlkOGEyNjIzZTZkMzg5YzA0NjAyYTFlM2ZlZjZjZTBkZmIxYmI4ZDI0ZWY5MjI0YzhjNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzg0MDVlNDYwNzMxZTRkMDIxNzlkOWE1NDAzYmMyYzBkYmQ0MjdmYzQ5ZGNiMjBhNWZlNjczNGMxOGY5NGFkNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWRkYjBlN2I4Y2UyMjRmNGU3YWU2M2Y1MjEyZThlYzk3MjU1OTg2YjA0NzBkNjMyNWRhMTNiOWFkZDNkNWQxMiJ9"
+        },
+        {
+          "resource": "repo://src/context_probe.rs#L359-L380",
+          "version": "repo-lines-v1:sha256:168a3a1c18f4fa5657e7ba46bbef9798548965d014dbb9f273484b28bb82688d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIwMjNmODEyMGVjOTU4ZjAzMDJlNjFjMjgyZGI3NDUyOGNhYjFlZmZjMzk2YjM3ZmM0MjhjMjMwM2JjZjQ4YjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5NDFlNjVhYzdhYjdkMjg1YWRjNjczYzcxYjVlNjgyMWQ5MDE0NGNlMDdkNzg1YzZjNmUyMjVjMTFlNThkNWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJmMGI3ODYxMGZiMjlhYTlkZDliNzQxZGQ3YWE2OTg1YzA2ZTZkNjVkZDk0ZDU4ZDRkMmRkODNiOGMwYzYzNDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk4N2Y2YmJjNDIxOGUzODJhYjJmMTRiNTZkZjY2YzhkNDNjMzJmYzI2ZWY5Yzk5YzAzZjQ5MTkzNjQ4NmMyNmQifQ"
+        },
+        {
+          "resource": "repo://src/context_probe.rs#L445-L470",
+          "version": "repo-lines-v1:sha256:e9fd093facbd201859f2c0433ba5d5f825e397be0367329c21e8a8c137487c90:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2MTAxNTcxYzk1YTc4NDE5YWYwNDQ0MDU5MmVjNjg4MDkzZWM2Y2JiZmE4MjlkYjgzZDk0MzE1ZTZkMzUwNjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYxNzI2ZDIxMzg2ZDU5Mzc4ZGE4MzFlNzU3MDRkOWM1MzhiZWMyMjA2Nzk3ZDgxZmM4OGRlYzM4MTNjOWNiNGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE2MmVlNTdlNDFhOGMyMGFlMDE2NGRmMjYxNDM5ZGNjNDk5ZDM1MjA4MzQxNTE1MTZkMDQ3ZThkZWFlOGE0NjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNjMGZiY2MzNTU1NzFiOWZkMTEwYjg3YzZhMTJjODY2MTM1OWQxYzNhMWUwMTQ4MTU2YjFlMGIyNDQ2MDRiODEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7b40a502da754de5bfa3f8db7f9bd76a",
+      "statement": "Starting a probe preflights the preset, artifact and executable and then, under the Supervisor lock, acquires a ContextProbeLease that reserves the primary lifecycle and captures its launch state, so an invalid request leaves the primary running and a concurrent switch gets a conflict.",
+      "evidence": [
+        {
+          "resource": "repo://src/context_probe.rs#L564-L586",
+          "version": "repo-lines-v1:sha256:c6b6e3006f70443c9fe5cb20d8f2c895a17d1bd67bec68e43019ea61cb1781f3:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhlMDk5MmNlZTRkZWRhNjViNGUzOTQyMjJjYWEwMTc3MDZiYjJmZjMzNGZkZjY3YjI2NGU3ZThhNGUzYTdmYWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM1ZjZmNDY2ZTU5Y2ZjMzA3MDNjNDVmNzJhZjY1ZGU1NGFjMzYzZDM1NGNjMWEzMzMwMzUwYWNkNDUyNDM0YzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA4ZWNkZjk1NzNjYWZjMzc3M2RjYzA0ZDY2NjM1OGM4YzY5NTdjZDJlMzI1MWVkMGEzZWRmMTMwNTI4NGU1ZWYifQ"
+        },
+        {
+          "resource": "repo://src/supervisor/lease.rs#L518-L530",
+          "version": "repo-lines-v1:sha256:1b00d2063af616770e24eba3c2e99b0444f262bf000434e391e1ae63e2290901:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc5NjYwZDg5MzRkMGY5MzhkMDg2Y2MyNmNhNTcxNzIxZjM0MjBhYWQ4MGJhYzI2MTA3NDJkYjYyMzFhZWM3MWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJmM2UzN2Y2NzljZDY2NzAyYjcxZjNmOThkN2IyYjYyZTAwMGEzM2FkYjQ4OTE1NDdjNjZhOTJkNDEyNGIxNzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJlZTJjYzMxZmNjODkyYWVlNjgzMjkyZTVmNWM3ZWZhZjhlYjEwOWJiMjEzNTNiYTdmOWI4ZWZmMjliZTlmZDAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_83d552a2a9f7457dab0cf2c02a5cf299",
+      "statement": "stop_primary_for_probe stops the primary with restart intent and parks its kept secrets, and restore_primary_after_probe restarts the captured built launch with those secrets, then releases the lifecycle and forgets the parked secrets.",
+      "evidence": [
+        {
+          "resource": "repo://src/supervisor/lease.rs#L530-L565",
+          "version": "repo-lines-v1:sha256:25f45cb6e17ab2a4d801b5383c574bfaa9600e106934559ba8d7bcaf72905327:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc5NjYwZDg5MzRkMGY5MzhkMDg2Y2MyNmNhNTcxNzIxZjM0MjBhYWQ4MGJhYzI2MTA3NDJkYjYyMzFhZWM3MWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImViOWEwOGJjMjlmNmViZWJlOWE1ZjAxOTAzZDk4NDVkYmNiNTg0MmE0NTVmMDdkNWY0MDAyZGFjMzJhNWM2MDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_5acf8da1275943a184889ef17f56246d",
+      "statement": "ProbeLifecycleGuard finishes a run even when the worker panics (via Drop): unless the daemon is shutting down it restores the primary, otherwise it only releases the lease, appends any lifecycle failure to the run status and records the last result.",
+      "evidence": [
+        {
+          "resource": "repo://src/context_probe.rs#L217-L290",
+          "version": "repo-lines-v1:sha256:b6a6559c120786b64d1c2a0e63937a64edb0735138837ac8b4c4edf988b33767:eyJzZWxlY3RlZExpbmVDb3VudCI6NzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRmNDgxZjdlNTEyZjQ0NzI2MTU2MjQ1YWNhNmIxNThmN2U3OWZiZjNhNTM3OTdjZDYzZGU5MzY0MTdhYjhhNTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI0YTM2NWE5MGVjMTFlOTA0MzI3NTJjZjkzNzZlYzVlZDM2YjgwYmE1ZThlNjg1NGZjZjk4OTcwZDMwNDQ0NjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFmNzhkMDNkMjBjN2E5ZjFjYjExMGEwNDU1Mjk4MzJhODk1NTNkODkwYzc5NDM3ZWM3NjZkMTUyOGFiMmJhNWYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e711e04e913d4a83b934e895c4f93269",
+      "statement": "The quick profile tries the configured context and, when the estimate is higher, the estimate and values 8,192 tokens below and above it within the metadata maximum; the deep profile bisects between the highest passing and lowest failing contexts in steps of 8,192 tokens; the recommendation is the highest passing case.",
+      "evidence": [
+        {
+          "resource": "repo://src/context_probe/estimate.rs#L105-L175",
+          "version": "repo-lines-v1:sha256:c5e2a0b3dc457aed80808a779338df73c4f8cfbedb95dad35af5c96d3364d27d:eyJzZWxlY3RlZExpbmVDb3VudCI6NzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjViZTg5MTgxMGU1OTFhNzI2NjE0MjhlMTZiZTQwNDVkMzcwMWZmOGU5MTJhNTc4ODExNjUwNjE4YTA0OWFhM2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc4ZmY5Mzg1OGVkZGEzYmU1ZGI4ZTJmZTQzZmNhNDNmZDhmMTcwZDY1MjMzOTIwMDIyMjNhZjVkMThhNTNkMWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRmNTgyYzY1NjUwMzM5YzRjY2Q5ZDdiNGRmNzE1YmZiYzgxNDg0MDAyZGMxNTJlMjExY2U2ODJhZjZkZTcwNTYifQ"
+        },
+        {
+          "resource": "repo://src/context_probe/runner.rs#L205-L225",
+          "version": "repo-lines-v1:sha256:bc8c75ef1057d68719c557bd7405e96731f56be5c4bbb6db53fac2e105e3dc36:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhjMjJjZjRhNDg1NWMwNWExNWVmYTEwNTE5NmIzODUxZjdkYjI5ZDRhNGI1NjQ2N2I2Zjk0OWY2OTk1OTMzOGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYzODg0YThlNTVjYzRmMGJjMDJlMWViYWQxMjg0MTEzMThjZDI1MmU4MGY2OGNmOGNjYzFmYzY2NzM2MGVkMWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRiODU0OWNhZWEwMWMyNjhjMmU0ODc4MDc0MjRhMWUxNzA5MzgyNjk2ODgxMDVlNThjNjU2MzU0MjRmZTRmMTEifQ"
+        },
+        {
+          "resource": "repo://src/context_probe/runner.rs#L300-L320",
+          "version": "repo-lines-v1:sha256:1601aa41285976252e6d320fa50659346738a70c884745fabc2e2a851071db18:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNiODZlY2FlNzNkOTk3NmQ1OThiODExZTIxOWYwYTZmOGVlYTlmMWVlYTI0Zjc3ZWEyMzJlNTUwNzgyNWU4NDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZjMjg1MjU1MjdmOWU4NzZlMGU2ZTAwMWI5NzM5NjZlYWU4ZWEzOGFiNDMyNTIyMDJmNTU4NjM2ZmFkM2JkNTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcxZDk2YjRhZjI3YzYwYzk2NjhiNzJmMGUwNThkYmQwMDFkNGNhYzVlYTdmM2ZmNjM1MTM2OGFiYjVjNmQxYzEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e861eca671bc48a0b09479c6e4b6038f",
+      "statement": "Each probe case runs a backend started like the primary through process_lifecycle in its own process group where the backend asks, killed with the daemon, torn down as a group when the case ends.",
+      "evidence": [
+        {
+          "resource": "repo://src/context_probe/child.rs#L1-L5",
+          "version": "repo-lines-v1:sha256:a80c94a2bfc81aca158f64600530840aec1d7861b4c6e1d63a627d4833d3c972:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWUyZDJlYmE0ZDQwNTI3NTBiMGU0MGZhMjA2NTFhNjg1M2MzYTViMjljYzQ2NjE4MDhkOGJiMWNmNDYxMTg0ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODE4NTVkODk3YjI2NmViNDU2N2FjYzRjMmQwOWJlMGUwMWZiNTM3ODE0M2I5MzZlZmQ3ZWQ4NzgzNjYyZGM3MSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_bd0b99f436614073886f6fa12a191c76",
+      "statement": "GGUF metadata is parsed from untrusted bytes with every malformed case a GgufError rather than a panic, and KV MiB per token is derived from the attention dimensions and the catalog's kv label.",
+      "evidence": [
+        {
+          "resource": "repo://src/context_probe/gguf.rs#L1-L10",
+          "version": "repo-lines-v1:sha256:bbb02d6c134509986b07dbce0fbff22238da86139ac11a16bade87cfd8d28778:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxZTFkOGQ5YmJiYzEzNWZmNDRhNjM2NThjNTgzNmM0NWNmZTVmOGU3ZTQzNTY1ZmRkNzQ4MmIwNTNmZTNhNTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRjZThkYzA1NTY5ZjkwYTU4ZmEzYmM0ZTkwMDJmZTU1ZGFjNDVkZjYxM2YwNTAzZmZmYWRmNGJiOThlMjMyMWQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_863b6c603be54467b26d3fd78e86f52b",
+      "statement": "apply_last_recommendation_json refuses while a probe is active, with nothing to apply, for a run that did not complete or without a recommendation; it validates a candidate catalog edit, replaces the supervisor config, commits atomically and restores the previous config if commit fails before publication, replying with applied_context and restart_required true.",
+      "evidence": [
+        {
+          "resource": "repo://src/context_probe.rs#L445-L505",
+          "version": "repo-lines-v1:sha256:d83949790a717df5aa9a5ff2ddcaff5ba29658b9928b4b3d9236cd35ffdd7688:eyJzZWxlY3RlZExpbmVDb3VudCI6NjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2MTAxNTcxYzk1YTc4NDE5YWYwNDQ0MDU5MmVjNjg4MDkzZWM2Y2JiZmE4MjlkYjgzZDk0MzE1ZTZkMzUwNjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE2MmVlNTdlNDFhOGMyMGFlMDE2NGRmMjYxNDM5ZGNjNDk5ZDM1MjA4MzQxNTE1MTZkMDQ3ZThkZWFlOGE0NjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBmZGYyODE5MzJmYjIxNGJkMDI5ZGNlNDE3MjdlYTMzYzJiMzg5YzI2ZjEwM2RmYWY0NGU2YzRlMTc0NGQ3ZGEifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.6.1",
+    "at": "2026-10-29T10:32:43.265Z"
+  }
+}

@@ -1,0 +1,190 @@
+//! The search a person starts: one query, the repositories that answer it, and for each of them
+//! the files the hub publishes and the quant this machine fits.
+//!
+//! The hub's search answers with repositories, not with weights: `GET /api/models` with `gguf` as
+//! the filter, ordered by what people download. Each hit is then asked for its files — the one call
+//! `files` describes — because the licence, the size of a quant and the SHA-256 the hub publishes
+//! for a file are only in the repository's own answer. A hit that will not answer (a gated
+//! repository, one that went away between the two calls) is **kept in the listing** with what the
+//! search itself said about it, and its refusal as a note: a window that shows six of eight is
+//! better served by a page that says which two it could not read than by a search that fails.
+//!
+//! The query never reaches a URL by itself: it goes through the request's own query encoding, and
+//! the request is guard-checked like every other one. A hit whose id is not a repository name
+//! (`owner/name` of the characters a download accepts) is dropped: the id becomes a path of the
+//! next request, and the hub's answer is not trusted to keep a path out of it. Nothing is written
+//! to disk here, and no token is needed to search: a keyring that cannot be read is a note on the
+//! answer, not a failure of it.
+
+use super::Endpoint;
+use super::download::is_repository;
+use super::files::{FitBudget, Gated, HubFile, QuantFit, RepoFiles, budget_of, licence_of_tags};
+use super::text::plain_text;
+use super::{HfError, Hub, MAX_LISTED_FILES, MAX_QUERY_BYTES, MAX_SEARCH_REPOS, TOKEN_CREDENTIAL};
+use crate::product::ProductError;
+use crate::product::ProductService;
+use crate::product::jobs::JobHandle;
+use crate::product::service::actions::ActionResult;
+use crate::product::types::JobStage;
+use serde::{Deserialize, Serialize};
+
+/// One repository, as the search answers it.
+#[derive(Clone, Debug, Serialize)]
+pub(super) struct RepoHit {
+    /// `owner/name`, as the hub names it.
+    pub(super) repo: String,
+    /// What the hub reports for it.
+    pub(super) downloads: u64,
+    pub(super) likes: u64,
+    /// Whether serving its files asks for an account that was given access.
+    pub(super) gated: bool,
+    /// The licence its card records, when one is recorded.
+    pub(super) licence: Option<String>,
+    /// Its GGUF files, smallest first, at most [`MAX_LISTED_FILES`] of them. The fit read them all.
+    /// Empty when the repository would not answer.
+    pub(super) files: Vec<HubFile>,
+    /// The quant this machine fits, with the reason. `None` when the machine states no memory, or
+    /// when the repository's files could not be read.
+    pub(super) fit: Option<QuantFit>,
+    /// What the hub said when the repository would not answer, in its words, on one line.
+    pub(super) note: Option<String>,
+}
+
+/// A whole search answer, as a window reads it.
+#[derive(Clone, Debug, Serialize)]
+pub(super) struct SearchHits {
+    /// The query, as it was accepted.
+    pub(super) query: String,
+    /// The repositories, in the hub's own order.
+    pub(super) repos: Vec<RepoHit>,
+    /// The credential a person stores to read a gated repository, named in the listing so a window
+    /// can say what to do about one without inventing the words.
+    pub(super) token_credential: String,
+    /// What a window says about the token when the keyring could not be read, or `None`.
+    pub(super) token_note: Option<String>,
+}
+
+/// The search of `ProductAction::SearchModels`: the hub, the repositories, and the fit of each for
+/// this machine.
+pub(in crate::product::service) fn search_models(
+    service: &ProductService,
+    query: &str,
+    job: &JobHandle,
+) -> ActionResult {
+    let query = accepted_query(query)?;
+    let snapshot = service.snapshot();
+    let hub = Hub::open(&service.inner.keyring, &service.inner.hf_endpoint)
+        .map_err(ProductError::from)?
+        .for_job(job);
+    job.running(
+        JobStage::Preflight,
+        format!("Searching Hugging Face for `{query}`"),
+    );
+    let hits = hub
+        .json::<Vec<HubHit>>(Endpoint::search_path(), &search_query(&query))
+        .map_err(ProductError::from)?;
+    let budget = budget_of(&snapshot.hardware);
+    let repos = hits
+        .into_iter()
+        .filter(|hit| is_repository(&hit.id))
+        .take(MAX_SEARCH_REPOS)
+        .map(|hit| one(hit, &hub, budget.as_ref()))
+        .collect::<Result<Vec<_>, _>>()?;
+    let listed = repos.len();
+    let answer = SearchHits {
+        query,
+        repos,
+        token_credential: TOKEN_CREDENTIAL.to_owned(),
+        token_note: hub.token_note(),
+    };
+    Ok((
+        serde_json::to_value(answer).map_err(ProductError::Json)?,
+        format!("Searched Hugging Face: {listed} repositories listed; nothing was downloaded"),
+    ))
+}
+
+/// One repository of a search, asked for its files. The search's own words about it are kept when
+/// its files will not be read, and the refusal becomes the note the window shows.
+/// A cancelled search ends; every other refusal of one repository stays a note.
+fn one(hit: HubHit, hub: &Hub, budget: Option<&FitBudget>) -> Result<RepoHit, ProductError> {
+    let (files, note) = match RepoFiles::list(hub, &hit.id) {
+        Ok(files) => (files, None),
+        Err(error @ HfError::Cancelled(_)) => return Err(ProductError::from(error)),
+        Err(error) => (
+            RepoFiles {
+                repo: hit.id.clone(),
+                gated: hit.gated.as_ref().is_some_and(Gated::is_gated),
+                licence: licence_of_tags(&hit.tags),
+                // The search's own tags state a word or none; a link is only in the repository's
+                // card, which is the call that failed.
+                licence_link_only: false,
+                revision: None,
+                files: Vec::new(),
+            },
+            Some(words_of(&error)),
+        ),
+    };
+    let fit = budget.map(|budget| files.fit(budget));
+    let mut listed = files.files;
+    listed.truncate(MAX_LISTED_FILES);
+    Ok(RepoHit {
+        repo: hit.id,
+        downloads: hit.downloads,
+        likes: hit.likes,
+        gated: files.gated,
+        licence: files.licence,
+        files: listed,
+        fit,
+        note,
+    })
+}
+
+/// The hub's search answer for one repository, in the fields this client reads.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct HubHit {
+    id: String,
+    #[serde(default)]
+    downloads: u64,
+    #[serde(default)]
+    likes: u64,
+    #[serde(default)]
+    gated: Option<super::files::Gated>,
+    #[serde(default)]
+    tags: Vec<String>,
+}
+
+/// The query pairs of one search: the GGUF filter, the hub's own ordering, and the page size.
+fn search_query(query: &str) -> Vec<(&'static str, String)> {
+    vec![
+        ("search", query.to_owned()),
+        ("filter", "gguf".to_owned()),
+        ("sort", "downloads".to_owned()),
+        ("direction", "-1".to_owned()),
+        ("full", "true".to_owned()),
+        ("limit", MAX_SEARCH_REPOS.to_string()),
+    ]
+}
+
+/// The query as it is accepted: trimmed, not empty, without a control character, and short. A long
+/// query is refused with words a person can act on, not cut down.
+fn accepted_query(query: &str) -> Result<String, ProductError> {
+    let trimmed = query.trim();
+    if trimmed.is_empty() {
+        return Err(ProductError::from(HfError::QueryEmpty));
+    }
+    if trimmed.chars().any(char::is_control) {
+        return Err(ProductError::from(HfError::QueryShape));
+    }
+    if trimmed.len() > MAX_QUERY_BYTES {
+        return Err(ProductError::from(HfError::QueryTooLong {
+            limit: MAX_QUERY_BYTES,
+        }));
+    }
+    Ok(trimmed.to_owned())
+}
+
+/// The words of a refusal, as a listing carries them: one short line, and never a URL.
+fn words_of(error: &HfError) -> String {
+    plain_text(&error.to_string(), 200)
+}

@@ -1,0 +1,319 @@
+//! What each [`ProductAction`] does once `dispatch` has made it a job: one method per action,
+//! with `run_pinned` choosing among them. The runtime and the supervisor actions are in
+//! `runtime_actions` and `control_actions`, the two role actions delegate to `roles`, which writes
+//! the user catalog and not the product's catalog file, and the two Hugging Face actions delegate
+//! to `hf`, which writes a verified weights file into the models folder and, only for a download
+//! that carries the row to add (`DownloadModel::add`), the model's row in the catalog.
+//!
+//! An action that changes a catalog begins an `Operation` on the binding it is pinned to
+//! (`binding`): it reads the text it edits through the operation and writes through it, so one
+//! change reads and writes one file, and a service that moved meanwhile refuses the write.
+use super::autostart::set_autostart;
+use super::hf::download::{Request, download_model};
+use super::hf::search::search_models;
+use super::{CatalogBinding, ProductService, remove_artifact_explicitly, write_export};
+use crate::backend_kind::BackendKind;
+use crate::platform::fs::Mode;
+use crate::product::jobs::JobHandle;
+use crate::product::registered_quant::with_file_quant;
+use crate::product::types::{ModelDraft, ProductAction};
+use crate::product::{Cause, ProductError, catalog, recipes, storage};
+use crate::sync::LockExt;
+use serde_json::{Value, json};
+use std::path::{Path, PathBuf};
+
+/// What an action reports: the value a client reads and the line the job ends with.
+pub(super) type ActionResult = Result<(Value, String), ProductError>;
+
+impl ProductService {
+    /// [`ProductService::run_pinned`] for the binding the service has now.
+    #[cfg(test)]
+    pub(super) fn run_action(&self, action: ProductAction, job: &JobHandle) -> ActionResult {
+        self.run_pinned(action, job, &self.binding())
+    }
+
+    /// One action, run to its end for a change made on `pin`.
+    pub(super) fn run_pinned(
+        &self,
+        action: ProductAction,
+        job: &JobHandle,
+        pin: &CatalogBinding,
+    ) -> ActionResult {
+        match action {
+            ProductAction::Refresh => self.refresh(),
+            ProductAction::FindInstallPlan { backend, variant } => {
+                self.find_install_plan(&backend, variant.as_deref())
+            }
+            ProductAction::SearchModels { query } => search_models(self, &query, job),
+            ProductAction::DownloadModel {
+                repo,
+                file,
+                expected_sha256,
+                add,
+            } => download_model(
+                self,
+                pin,
+                &Request::new(repo, file, expected_sha256, add),
+                job,
+            ),
+            ProductAction::SampleInference { model, prompt } => self.sample(&model, &prompt, job),
+            ProductAction::Preflight { model, strict } => {
+                self.check_configuration(model.as_deref(), strict)
+            }
+            ProductAction::SaveCatalog { toml } => self.save_catalog_text(pin, &toml),
+            ProductAction::SaveSettings { settings } => self.save_settings(pin, &settings),
+            ProductAction::SavePreset { name, args } => self.save_preset(pin, &name, &args),
+            ProductAction::RegisterModel { draft } => self.register_model(pin, &draft),
+            ProductAction::EditModel { key, fields } => self.edit_model(pin, &key, &fields),
+            ProductAction::ApplyProfileEdits(request) => self.apply_profile_edits(pin, &request),
+            ProductAction::SetModelEngine { key, runtime } => self.set_engine(pin, &key, &runtime),
+            ProductAction::MoveModels { from, to } => self.move_models(pin, &from, &to),
+            ProductAction::SetDefaultModel { key } => self.set_default_model(pin, &key),
+            ProductAction::RemoveModel {
+                key,
+                delete_artifact,
+            } => self.remove_model(pin, &key, delete_artifact),
+            ProductAction::ArchiveModel { key, source } => self.archive(pin, &key, source.as_ref()),
+            ProductAction::ArchiveModels { keys } => self.archive_models(pin, &keys),
+            ProductAction::UnarchiveModel { key } => self.unarchive_model(pin, &key),
+            ProductAction::SetRole { name, model, mode } => {
+                super::roles::set_role(self, pin, &name, &model, mode.as_deref())
+            }
+            ProductAction::ClearRole { name } => super::roles::clear_role(self, pin, &name),
+            ProductAction::AdoptRuntime { registration } => self.adopt_runtime(pin, registration),
+            ProductAction::InstallRuntime { plan } => self.install_runtime(pin, &plan, job),
+            ProductAction::RollbackRuntime { id } => self.rollback_runtime(pin, &id),
+            ProductAction::RemoveRuntime { id, delete_files } => {
+                self.remove_runtime(pin, &id, delete_files)
+            }
+            ProductAction::StoreCredential { name, value } => store_credential(&name, &value),
+            ProductAction::RemoveCredential { name } => remove_credential(&name),
+            ProductAction::SetAutostart { enabled } => self.set_autostart_action(enabled),
+            ProductAction::ExportCatalog { destination } => self.export_catalog(&destination),
+            action @ ProductAction::ExportDiagnostics { .. } => {
+                super::diagnostics::export_action(self, action)
+            }
+            ProductAction::Control { command } => self.control_action(command, job),
+        }
+    }
+
+    /// The recipe for `backend`. Without a named build, the build of llama.cpp follows this PC: its
+    /// cards from the inventory the service holds, and the libraries found on disk now — the scan
+    /// of the libraries runs only for that backend, the others do not read the PC's libraries.
+    fn find_install_plan(&self, backend: &str, variant: Option<&str>) -> ActionResult {
+        let stack = stack_for(backend, recipes::GpuStack::read);
+        self.find_install_plan_with(backend, variant, &stack)
+    }
+
+    /// [`Self::find_install_plan`] for a PC whose libraries are `stack`.
+    pub(super) fn find_install_plan_with(
+        &self,
+        backend: &str,
+        variant: Option<&str>,
+        stack: &recipes::GpuStack,
+    ) -> ActionResult {
+        let hardware = self.inner.snapshot.lock_recover().hardware.clone();
+        let facts = recipes::PcFacts {
+            hardware: &hardware,
+            stack,
+        };
+        let plan = recipes::find(backend, variant, &facts)?;
+        Ok((
+            serde_json::to_value(plan).map_err(ProductError::Json)?,
+            "Verified install recipe selected".into(),
+        ))
+    }
+
+    fn refresh(&self) -> ActionResult {
+        self.refresh_snapshot()?;
+        Ok((json!({"refreshed": true}), "State refreshed".into()))
+    }
+
+    fn check_configuration(&self, model: Option<&str>, strict: bool) -> ActionResult {
+        let report = self.preflight(model, strict)?;
+        self.inner.snapshot.lock_recover().doctor = Some(report.clone());
+        if !report.valid {
+            return Err(ProductError::PreflightFailed {
+                output: report.output,
+            });
+        }
+        Ok((
+            serde_json::to_value(report).map_err(ProductError::Json)?,
+            "Configuration and inventory checks passed".into(),
+        ))
+    }
+
+    fn save_catalog_text(&self, pin: &CatalogBinding, toml: &str) -> ActionResult {
+        let mut operation = self.begin(pin)?;
+        // the whole text is replaced, but only over the file this change was made for as it is now
+        operation.hold()?;
+        operation.save(toml)?;
+        Ok((json!({"saved": true}), "Catalog saved and validated".into()))
+    }
+
+    fn save_settings(&self, pin: &CatalogBinding, settings: &Value) -> ActionResult {
+        let mut operation = self.begin(pin)?;
+        let candidate = catalog::save_settings(&operation.text()?, settings)?;
+        operation.save(&candidate)?;
+        Ok((json!({"saved": true}), "Settings saved".into()))
+    }
+
+    fn save_preset(&self, pin: &CatalogBinding, name: &str, args: &[String]) -> ActionResult {
+        let mut operation = self.begin(pin)?;
+        let candidate = catalog::save_preset(&operation.text()?, name, args)?;
+        operation.save(&candidate)?;
+        Ok((json!({"saved": true}), format!("Preset `{name}` saved")))
+    }
+
+    fn register_model(&self, pin: &CatalogBinding, draft: &ModelDraft) -> ActionResult {
+        let mut operation = self.begin(pin)?;
+        self.require_runtime(&draft.runtime_id)?;
+        if draft.model_ref.is_none() && !draft.artifact.exists() {
+            return Err(ProductError::ArtifactMissing {
+                path: draft.artifact.clone(),
+            });
+        }
+        // The row says what the file says it is: its quantisation is in its header.
+        let draft = with_file_quant(draft.clone());
+        let candidate = catalog::upsert_model(&operation.text()?, &draft)?;
+        operation.save(&candidate)?;
+        Ok((
+            json!({"model": draft.key}),
+            format!("Model `{}` registered", draft.key),
+        ))
+    }
+
+    fn edit_model(&self, pin: &CatalogBinding, key: &str, fields: &Value) -> ActionResult {
+        let mut operation = self.begin(pin)?;
+        let candidate = catalog::edit_model(&operation.text()?, key, fields)?;
+        operation.save(&candidate)?;
+        Ok((json!({"model": key}), "Model profile updated".into()))
+    }
+
+    fn set_default_model(&self, pin: &CatalogBinding, key: &str) -> ActionResult {
+        let mut operation = self.begin(pin)?;
+        let candidate = catalog::set_default(&operation.text()?, key)?;
+        operation.save(&candidate)?;
+        Ok((
+            json!({"default_model": key}),
+            "Default model updated".into(),
+        ))
+    }
+
+    fn remove_model(&self, pin: &CatalogBinding, key: &str, delete_artifact: bool) -> ActionResult {
+        let mut operation = self.begin(pin)?;
+        let current = operation.text()?;
+        let artifact = registered_artifact(&current, key);
+        let candidate = catalog::remove_model(&current, key)?;
+        operation.save(&candidate)?;
+        if delete_artifact {
+            let artifact = artifact.ok_or(ProductError::ArtifactPathUnknown)?;
+            remove_artifact_explicitly(&artifact)?;
+        }
+        Ok((
+            json!({"removed": key, "artifact_deleted": delete_artifact}),
+            "Model registration removed".into(),
+        ))
+    }
+
+    /// A job that is done the moment it is made, for an action another owner carried out itself:
+    /// the desktop core writes the "Start at login" toggle with the tray's own code, and the window
+    /// still follows an id to its end.
+    pub fn finished_job(
+        &self,
+        action: &ProductAction,
+        result: Value,
+        message: &str,
+    ) -> crate::product::JobId {
+        let label = super::action_label(action);
+        let log = self
+            .inner
+            .paths
+            .logs
+            .join("jobs")
+            .join(format!("{}.log", super::job_slug(&label)));
+        let handle = self.inner.jobs.create(label, log);
+        handle.succeed(result, message);
+        handle.id().to_owned()
+    }
+
+    fn set_autostart_action(&self, enabled: bool) -> ActionResult {
+        let _guard = self.lock_operations();
+        set_autostart(self.inner.autostart_dir.as_deref(), enabled)?;
+        let _state = self.lock_state();
+        let mut state = self.persisted_state()?;
+        state.autostart_enabled = enabled;
+        storage::write_json_atomic(&self.inner.paths.state, &state)?;
+        self.inner.snapshot.lock_recover().autostart_enabled = enabled;
+        let message = if enabled {
+            "Autostart enabled for this user"
+        } else {
+            "Autostart disabled for this user"
+        };
+        Ok((json!({"enabled": enabled}), message.into()))
+    }
+
+    fn export_catalog(&self, destination: &Path) -> ActionResult {
+        let portable = catalog::portable_export(&self.catalog_text()?)?;
+        // Shared: a portable catalog is made to be handed on, so it gets any new file's mode.
+        let warning = write_export(destination, portable.as_bytes(), Mode::Shared)?;
+        let exported =
+            "A portable catalog without private paths or environment values was exported";
+        let message = match warning {
+            Some(warning) => format!("{exported}. Warning: {warning}"),
+            None => exported.into(),
+        };
+        Ok((json!({"destination": destination}), message))
+    }
+}
+
+fn store_credential(name: &str, value: &str) -> ActionResult {
+    crate::credentials::store(name, value)
+        .map_err(|error| ProductError::Credential(Cause::new(error)))?;
+    Ok((
+        json!({"credential": name}),
+        "Credential saved in the operating-system credential store".into(),
+    ))
+}
+
+fn remove_credential(name: &str) -> ActionResult {
+    crate::credentials::remove(name)
+        .map_err(|error| ProductError::Credential(Cause::new(error)))?;
+    Ok((
+        json!({"credential": name}),
+        "Credential removed from the operating-system credential store".into(),
+    ))
+}
+
+/// The weights file the catalog `text` registers for model `key`: its `file`, under the
+/// settings' `model_dir` when that is not absolute. `None` when the catalog does not parse or
+/// does not name all of that, so a removal that must delete the file can say it cannot.
+pub(super) fn registered_artifact(text: &str, key: &str) -> Option<PathBuf> {
+    let root = text.parse::<toml::Table>().ok()?;
+    let model_dir = root.get("settings")?.get("model_dir")?.as_str()?;
+    let file = root
+        .get("models")?
+        .as_array()?
+        .iter()
+        .find(|row| row.get("key").and_then(toml::Value::as_str) == Some(key))?
+        .get("file")?
+        .as_str()?;
+    let artifact = PathBuf::from(file);
+    Some(if artifact.is_absolute() {
+        artifact
+    } else {
+        PathBuf::from(model_dir).join(artifact)
+    })
+}
+
+/// The libraries of the PC as the plan of `backend` reads them: `read` scans them for llama.cpp,
+/// whose build follows them; no other engine looks at them, so none of those pays for the scan.
+pub(super) fn stack_for(
+    backend: &str,
+    read: impl FnOnce() -> recipes::GpuStack,
+) -> recipes::GpuStack {
+    match backend.parse::<BackendKind>() {
+        Ok(BackendKind::LlamaCpp) => read(),
+        _ => recipes::GpuStack::default(),
+    }
+}

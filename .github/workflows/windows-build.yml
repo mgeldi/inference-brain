@@ -1,0 +1,216 @@
+# Windows packages of Inference Brain: an NSIS installer, a portable zip and their checksums.
+#
+# This is a packaging step, not a gate. The only quality gate is `scripts/check.sh`, run locally
+# (docs/development.md, "Hosted Windows build"). Nothing here runs tests; it builds what a person
+# installs on a Windows PC. Start it from the Actions tab or with `gh workflow run windows-build.yml`;
+# a pushed tag `v*` also builds and puts the files in a draft prerelease.
+name: Windows build
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+# The default token only reads. Only the release job below raises it, and only for its own run.
+permissions:
+  contents: read
+
+# A newer run of the same ref replaces a running one, except for a tag: a release build finishes.
+concurrency:
+  group: windows-build-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_TARGET: x86_64-pc-windows-msvc
+  # The Tauri CLI that bundles the installer. Keep its major.minor equal to the `tauri` crate in
+  # Cargo.lock: the "Check the Tauri CLI pin" step fails when they differ.
+  TAURI_CLI_VERSION: "2.12.4"
+  # Name of the one artifact the build uploads and the release job downloads.
+  ARTIFACT_NAME: inference-brain-windows-x64
+
+jobs:
+  build:
+    name: Windows x64 installer
+    runs-on: windows-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+    steps:
+      # Keep line endings as committed: the runner's Git would turn LF into CRLF on checkout.
+      - name: Keep LF line endings
+        run: git config --global core.autocrlf false
+
+      # Fetch the source; the build job never pushes, so it keeps no credentials.
+      - name: Check out the source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Install the toolchain rust-toolchain.toml pins, for the MSVC target.
+      - name: Install the pinned Rust toolchain
+        run: |
+          channel=$(sed -n 's/^channel *= *"\(.*\)"/\1/p' rust-toolchain.toml | tr -d '\r')
+          test -n "$channel" || { echo "::error::no channel in rust-toolchain.toml"; exit 1; }
+          rustup toolchain install "$channel" --profile minimal --target "$RUST_TARGET" --no-self-update
+          rustc -Vv
+          cargo -V
+
+      # Restore and save the cargo registry, build outputs and installed cargo tools.
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: tauri-cli-${{ env.TAURI_CLI_VERSION }}
+          cache-on-failure: true
+
+      # The CLI and the `tauri` crate are released together; a bump of one without the other fails here.
+      - name: Check the Tauri CLI pin
+        run: |
+          crate=$(awk '/^name = "tauri"$/ { getline; gsub(/[^0-9.]/, "", $3); print $3; exit }' Cargo.lock)
+          echo "tauri crate in Cargo.lock: $crate; Tauri CLI: $TAURI_CLI_VERSION"
+          test -n "$crate" || { echo "::error::no tauri package in Cargo.lock"; exit 1; }
+          if [ "${crate%.*}" != "${TAURI_CLI_VERSION%.*}" ]; then
+            echo "::error::TAURI_CLI_VERSION ($TAURI_CLI_VERSION) and the tauri crate ($crate) differ in major.minor"
+            exit 1
+          fi
+
+      # Compile the Tauri CLI once; the cache keeps it in the cargo bin directory for later runs.
+      - name: Install the Tauri CLI
+        run: |
+          if cargo tauri --version 2>/dev/null | grep -qF "tauri-cli $TAURI_CLI_VERSION"; then
+            echo "tauri-cli $TAURI_CLI_VERSION is cached"
+          else
+            cargo install tauri-cli --version "=$TAURI_CLI_VERSION" --locked --force
+          fi
+          cargo tauri --version
+
+      # pnpm 12.16.1 is the version desktop/ui/package.json pins in "packageManager".
+      - name: Set up pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 12.16.1
+
+      # Node 24 is the LTS line the front end needs (engines: node >= 24).
+      - name: Set up Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: desktop/ui/pnpm-lock.yaml
+
+      # Install the front end from the lock file, exactly.
+      - name: Install the front end dependencies
+        run: pnpm --dir desktop/ui install --frozen-lockfile
+
+      # Build desktop/ui/dist, which the desktop binary embeds (feature custom-protocol).
+      - name: Build the front end
+        run: pnpm --dir desktop/ui run build
+
+      # The daemon and command line, `ib.exe`, in the plain release profile.
+      - name: Build ib
+        run: cargo build --locked --release --bin ib
+
+      # The Tauri bundler ships `binaries/ib-<target triple>.exe` as `ib.exe` beside the app: the
+      # place the app looks first when it starts its daemon (src/desktop/start.rs, control_binary).
+      - name: Stage ib.exe as the Tauri sidecar
+        run: |
+          host=$(rustc -vV | sed -n 's/^host: //p' | tr -d '\r')
+          test "$host" = "$RUST_TARGET" || { echo "::error::host is $host, expected $RUST_TARGET"; exit 1; }
+          mkdir -p desktop/src-tauri/binaries
+          cp target/release/ib.exe "desktop/src-tauri/binaries/ib-$host.exe"
+          ls -l desktop/src-tauri/binaries
+
+      # Build inference-brain.exe in the desktop-release profile and bundle the NSIS installer;
+      # the overlay turns bundling on for this build only (tauri.conf.json keeps it off).
+      - name: Build the desktop app and the NSIS installer
+        working-directory: desktop/src-tauri
+        run: |
+          cargo tauri build --bundles nsis --config ../../packaging/windows/tauri-nsis.conf.json \
+            -- --locked --profile desktop-release --features custom-protocol
+
+      # Collect the installer, a zip of the two executables and the licences, and their SHA-256 sums.
+      - name: Collect the files
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1 | tr -d '\r')
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "${GITHUB_REF_NAME#v}" != "$version" ]; then
+            echo "::warning::tag $GITHUB_REF_NAME does not match the crate version $version"
+          fi
+          shopt -s nullglob
+          installers=(target/desktop-release/bundle/nsis/*-setup.exe)
+          test "${#installers[@]}" -eq 1 || { echo "::error::expected one NSIS installer, found ${#installers[@]}"; exit 1; }
+          mkdir -p dist
+          cp "${installers[0]}" "dist/inference-brain-$version-x86_64-windows-setup.exe"
+          test -f target/release/ib.exe
+          test -f target/desktop-release/inference-brain.exe
+
+      # Read the file list of the installer with 7-Zip: ib.exe has to be in it beside the app.
+      - name: Check that ib.exe is inside the installer
+        run: |
+          if ! command -v 7z > /dev/null; then echo "::warning::7z not found, installer content not checked"; exit 0; fi
+          listing=$(7z l -ba "dist/inference-brain-$VERSION-x86_64-windows-setup.exe") || { echo "::warning::7z could not list the installer"; exit 0; }
+          echo "$listing"
+          if ! grep -Eq '(^|[ \\/])inference-brain\.exe[[:space:]]*$' <<< "$listing"; then
+            echo "::warning::inference-brain.exe is not in the listing, installer content not checked"; exit 0
+          fi
+          grep -Eq '(^|[ \\/])ib\.exe[[:space:]]*$' <<< "$listing" || { echo "::error::ib.exe is not in the installer"; exit 1; }
+
+      # Zip ib.exe and inference-brain.exe side by side: a copy that needs no installer.
+      - name: Zip the executables
+        shell: pwsh
+        run: |
+          $name = "inference-brain-$env:VERSION-x86_64-windows"
+          $stage = Join-Path $env:RUNNER_TEMP $name
+          New-Item -ItemType Directory -Force -Path $stage | Out-Null
+          Copy-Item target/release/ib.exe, target/desktop-release/inference-brain.exe, LICENSE-APACHE, LICENSE-MIT -Destination $stage
+          Compress-Archive -Path $stage -DestinationPath "dist/$name-portable.zip"
+
+      # One SHA256SUMS.txt in the format of `sha256sum -c`, with LF line endings.
+      - name: Write the checksums
+        working-directory: dist
+        run: |
+          sha256sum -- *.exe *.zip | tee SHA256SUMS.txt
+          ls -l
+
+      # Keep the three files as one artifact of the run (Actions, the run, Artifacts).
+      - name: Upload the files
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ env.ARTIFACT_NAME }}
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 30
+
+  release:
+    name: Draft prerelease
+    # Only a pushed tag makes a release; a manual run ends with the artifact.
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # The one place with write access: it creates the draft release and attaches the files.
+    permissions:
+      contents: write
+    steps:
+      # Fetch the files the build job uploaded.
+      - name: Download the files
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ${{ env.ARTIFACT_NAME }}
+          path: dist
+
+      # Create the release as a draft prerelease, or add the files to the draft of an earlier run.
+      - name: Create the draft prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls -l dist
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" \
+              --draft --prerelease --verify-tag \
+              --title "Inference Brain $GITHUB_REF_NAME (Windows preview)" \
+              --notes "Unsigned Windows preview build of $GITHUB_REF_NAME: the NSIS installer, a portable zip and SHA256SUMS.txt. Windows SmartScreen warns about an unsigned installer. See the README, section Install on Windows (preview)."
+          fi

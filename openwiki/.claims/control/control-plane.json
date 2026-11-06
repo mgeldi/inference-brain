@@ -1,0 +1,180 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:40e6b460cbf74f3675bcd87778dd40855837163d47ba5c51181542013a433500",
+  "claims": [
+    {
+      "id": "claim_d6165626e43045b5bcd32c60d030c31d",
+      "statement": "prepare_daemon_listener creates a missing runtime directory with mode 0700, checks ownership and forces 0700 for a directory it created and the default /tmp/inference-brain, refuses a link, takes the daemon lock, refuses to start when the socket still accepts connections, removes only a stale socket owned by the current user, binds and sets the socket to 0600.",
+      "evidence": [
+        {
+          "resource": "repo://src/daemon/listener.rs#L20-L90",
+          "version": "repo-lines-v1:sha256:645d868f48f83c977199abf417b1c8c7542a3c161550e284354d1723ade402ca:eyJzZWxlY3RlZExpbmVDb3VudCI6NzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM1YmY2ZDJkOGRiNDJmNTM3NDIwYjVkYmUxZTg0YzQwNGVhOWI5MWVhMjQxMmU5YThhOTYxMDNmMmJlY2NlYTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2N2YyOTdmYmQ0OWIyYjQyZjliNDVjNTE1YTNlNWNhOWUxNzE1OGQ2MTI1OTQ1MDIwYzY1Yjc0OWEwYWYwODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIwNDdhZTM0OWE2NWVkNjY4NDIwM2IzNjhhNWY2OWI0YWQ1ZDYxNzZhZDYxMzViM2NhYTM3Njg4NDFhODUxNDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a3c0f92ec5ad4f649d82cc8769341a6a",
+      "statement": "The daemon accepts control connections non-blocking with a 50 ms pause, runs one handler thread per connection capped at 64, and answers 503 to connections beyond the cap.",
+      "evidence": [
+        {
+          "resource": "repo://src/daemon/connections.rs#L17-L17",
+          "version": "repo-lines-v1:sha256:fc39085ed3b778e2d49bea9bed3b5d4ccc726aac43e42b003e0e621fde3c9954:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmMzOTA4NWVkM2I3NzhlMmQ0OWJlYTliZWQzYjVkNGNjYzcyNmFhYzQzZTQyYjAwM2UwZTYyMWZkZTNjOTk1NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZmMzOTA4NWVkM2I3NzhlMmQ0OWJlYTliZWQzYjVkNGNjYzcyNmFhYzQzZTQyYjAwM2UwZTYyMWZkZTNjOTk1NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjIxOWEzN2M0NzYwMjhkMTNiNDk5YTQ5ODc2ZGE4MzY0MGQ0YTM5ZDdmOWJjYjdhNWY0ODhlMDQ0OTdkYzY5YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzc0MGYyMDYxMTM1OGJkMDM3ZTU1NzQ1NDcwYTQ3ZTk0MDdkM2EzOTA5YjEyMDJiZjg0NDY2YzVlYmE0MGVlZiJ9"
+        },
+        {
+          "resource": "repo://src/daemon/connections.rs#L94-L114",
+          "version": "repo-lines-v1:sha256:2133c2d5214828e87b5513039ee11f8a3bfab46fc77666642354b905de3d66e5:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmNzczZTM0ZGRiYzI5YTZmNDdkOGRmMjlmMDJkZGJiOTgxNDg5NjBlYzhhNGEzOGE4NTA5NTQzNjFjMTM3ZmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNkMTE5NGRiZmUwZDI3OTBiMDY3MzA2NTY3OTBjY2U0MDkxMWI1ZmFhMmJjMDE2NTc4NWRkM2Y2MDQ3NTkxYTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/daemon/mod.rs#L248-L278",
+          "version": "repo-lines-v1:sha256:a0e5be9df327a4defd4633af34b2e4f3c80e39f52a00bbd8adda97da8a31ebf1:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM0YjYyMjI5ZmM3YjRlNWVmMDU3ODNiMzE0NzI0YWFkZmNhZTJlYWNhYTNkZTI4YTNiYTI3ZDNkNjBlMDdiMTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRhOTdmNGFlMWQ4M2RiMWYzNDU4NDNkZjhkYjE4ODczOGNkNGRmYzUzOTQ3M2NkZmVmMWYyYTJkNTk5MDUwZmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjEyZjY1ZDRhZDRmMGZjMjQ2ZmEyZGZmMTNhZWZkNTA5ZDBlNWIzMTQ5OGNkM2Y4ZTNiNWQ2NTFkNTBhMGYxYWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNjNDQ4NjE3MGJlODIxZjE1MTU4YzRmYjc4MDI5YWY2MTFhYWJjNjY1ZjZiZjFiZjg4YjhhMjBjZjY0YjQ4ZWYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b9bff67bc5574558a03f57eb315e1794",
+      "statement": "The exit watchdog runs every second under the Supervisor lock (recovering a poisoned lock) calling recover_exited_model, maintain_gpu_lease, maintain_approval_sidecar and maintain_hibernation.",
+      "evidence": [
+        {
+          "resource": "repo://src/supervisor/mod.rs#L632-L653",
+          "version": "repo-lines-v1:sha256:faebcd8fc809c0882f35c579a7612dcc871802506d4bea12b9e036048e12d3f0:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI2MWQyYmMzOTE5Y2VlMDczMmFjMjIwMzI0Nzc2ZWM2NzcxZjE1YmQxNDBhNzhjZjZiMWY5ZjMyYTlhMjdmNDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU3NmMxMjc0MDQ3YWE5ZDM1ZjdlYWExMjM4ZTYwMzI3YjRiOGY1OWMxODFkOWUxYjc1NThhMTcwMjFhNWNmY2MifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_5bebb1e61a0b454396d115ca01a3f62d",
+      "statement": "ControlPlane::start performs one refresh (reload and publish) before serving reads, then spawns the lifecycle worker and the snapshot refresher thread.",
+      "evidence": [
+        {
+          "resource": "repo://src/control_plane/mod.rs#L676-L695",
+          "version": "repo-lines-v1:sha256:84b817205f7c18a81245bdc3045612041a81379ce9c4eb08b92a859b4ebd5ecd:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJjMDUwZGQ2ZTkyZDAyZmRkMGU5NzdkM2FmYTBiYjc2OTYxZGIwNGYwYjlmNzYyYTg3YzlhYTc4YjEyN2Q5YWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRlN2E1NWE2ZTE2YjQ5Mjk1YzUzMmFkNmNiMGVmMDU0OTQxMWYwY2NlMGIxYWI4ZDhjNjBmNjIyZjg5NWIxZjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEzOGFmMTVkNGU5MzM0Y2Q1OTgzMGUwYmM1OTE4ZTViNWI1ZjZmZTljYTkwYzdmYzdlMzQ4NzgyYzdlZjBhMTkifQ"
+        },
+        {
+          "resource": "repo://src/control_plane/mod.rs#L749-L775",
+          "version": "repo-lines-v1:sha256:a0c2e22f91537f465f391e47a93b3f8c235600ab66da1998c6958544e4173874:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYzNDg4M2FlMTBiOGJhYjhmN2E0NmQ3YTdjODA5MDc0YmQ0MzhhY2I3MGFlNzg4MmRkMzhiZTQ0ZWZkNjRkYTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYxNzc4MzU0ZjkyOGJjOGY5ZTgxZTNhOTU0NjNlZDY0NTEyMzhmMWZhZDg4OWVmMjFkYWFjN2ExZjdlNTMxMDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQyODhlMGUzYjI3YzI4NjBjODlhM2MwNjBmNTM3NWNkYjk5ZGNhMzE5YWNmZGVhNzc3OTBkMjk5MWQ2OTRlZDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhlN2ZjNWU0MmIwNzkxMmZmYjg3MWY1NGU1ZGZjODViYzYyNzZjMjgwMjZkYTkwZThlZjljNTJlOTRhM2FlMWYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_9352a12aa2d54d379ca59bff85f33502",
+      "statement": "ControlPlane::submit enqueues a job on a sync channel of capacity 8, answering 503 when the queue is full or the worker is gone, and after waiting 120 seconds for the reply marks the command abandoned and answers 503 saying the operation may still be running.",
+      "evidence": [
+        {
+          "resource": "repo://src/control_plane/error.rs#L1-L40",
+          "version": "repo-lines-v1:sha256:42a93ab6cbb5b2b60e8599477de99baa826feb7963592fcf0322241219340825:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE5ODE4MjE5M2NhMWE2MjNkNTBlMTc3OGY1YWRhMGUzM2ExNWFhNmE1NjhkYzMxZWY2OTNkNTU0NWI4YTgxMGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxZDIxYzZkZjc0MjJjNTA5NzI0YTNiYjkzZmMzZjIzYjRmMTNkNzMwYTA4NTdlNTM4ODljYzRiMDI2OTBiYWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIwNGQ5MWFiOTYyYzcxNzlmZWNlMzAxNjNmZWEyOTA3YzJkYWQyNGEwOTdlNzZiZDFmMTMxMmQzMGVmNjljYzcifQ"
+        },
+        {
+          "resource": "repo://src/control_plane/mod.rs#L937-L960",
+          "version": "repo-lines-v1:sha256:614697b3b1701be14416d8f7a039453f4f598af474218dbff6cc85846101bb09:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY0YTBkYjFkZjFmOWU3N2Y0ZGNmNjM2MzIyMWZhNjEzODg0OTk4MTFiYzcwNzNmMGI4YjZmMDFhZDEyMjlmOGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY2ZDdjZDFiNDE1NjFhNTAyY2JlMjdmNmI5YTk5YjM2MGY5NWNiMjk0ZjNlMmQxMTYzNmUyNmYzNmUxOThmYzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFhMGI2NDJmZjhlNGIxYjFlMjczN2UwZWRiODZjZDU3M2M1NmM1NGZiZDEwZjBiYTJiMzIwMDZmYWE5Y2ZhMjIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b07d58dda87c4726a823baaf09da4a1c",
+      "statement": "The single lifecycle worker runs commands one at a time, skips abandoned ones, answers ShuttingDown once shutdown is set, and runs each job under catch_unwind so a panic becomes a 500 reply, an event and a degraded counter in /status.",
+      "evidence": [
+        {
+          "resource": "repo://src/control_plane/mod.rs#L112-L148",
+          "version": "repo-lines-v1:sha256:606e689fb692d30cac8ddbcb01e941de18077e6f5c66a43706dbd502c7499428:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1MjYxZTljNjU2NjY5NzRlYzRiODcxY2UyZGQ4YjJkODhlNDdmZTNlOGE2OGFhYWNiOTcyZDI2Y2JjMGVjODUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhiOTAxOGY3Zjc0YWFiNjFkZjczZjE5YjZmNGFiNmUyOGEwOGU2M2U1MzRhZjA0Y2U4NTRkYjRhNWZlMDcwYzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFkNDliZDJmMTJkMDZiMTk2MWQxNWYyYmY1ODM4MDM2NDJkYWU1ZGRhNzc5MGYzZjNmZDYwZmZmMjdhMjgzMWUifQ"
+        },
+        {
+          "resource": "repo://src/control_plane/mod.rs#L204-L260",
+          "version": "repo-lines-v1:sha256:76707fdc483037c7292201f87895062fa474ec6f8e6779a92bc82e54e45c2d6a:eyJzZWxlY3RlZExpbmVDb3VudCI6NTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUwYzRhZGExYjQ1MmNhZGNjNWNlYWVlZGJkZDQ5YTc3ZDhmNDY3YmMyNzE3YzE5MTQ1NDc0YjZkNTAzM2ZjZDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJiZGMyZjZmOTQxMGI5ODI0ZDFkOTBiOTgyNzZmODUwMDY2YjJhODJiYjgxNDYzNGZkYmM5MGM1ZjVhMjYyMGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE0YTk1YTZiZDk4ZTQwZWY5OWIxMzVmMjcyYWY0OGFjM2I3Nzg0ZDdlYzRmZjIyZjFkNTJhODgzNDA3ZmNkZjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZmMjZiODg2MDMwZmI1NDZkMDNkOGJhMzc0OWU2MGUwZTA5ZjgzNzljNmYwMDllM2ZiMTRhNDliZWMwNTk0YTEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_627993f8edf04fc1803b0dfafdf7da96",
+      "statement": "PublishedSnapshot is one typed value (status, models and models_revision, runtime, stats, events and telemetry documents, gpu, host, context_probe, the gateway read, generation, revision, sampled_at_ms) that a publish fills once and each read route serializes a part of; telemetry and events remain documents.",
+      "evidence": [
+        {
+          "resource": "repo://src/control_plane/snapshot.rs#L1-L30",
+          "version": "repo-lines-v1:sha256:cd1a7f11ed19fb720215f8cd8cbc973c701acaf973cc57f573bc8dc234311cf3:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIwNmVhYTUzYzcxNWJjNmUyYWYyMTdhNDQxMDM0MjlhOTQ2ODFjZTAwNzhjYjgyODYxZGU4YjVjMTY1N2I1YTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZjZTU2NzYwYzZjNzExMDg1ODM0YmRmZDBhZjI2Y2E3YzZjYjcwN2JlNGIzNDZlMGNmMjEwZDgxOWUyZjFjZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU5ZTZmZWY4M2ZmY2Y1YWQyZjllNDM2NGI1NjdkNDU5ZTgwZTYwYTc3ODk4NTAxOTdkYzc4NjUzMDEwZGY1NjQifQ"
+        },
+        {
+          "resource": "repo://src/control_plane/snapshot.rs#L65-L135",
+          "version": "repo-lines-v1:sha256:a0aa91dae3678887007da07c51b0c6368d194812af9b39b7c49a82365237aa60:eyJzZWxlY3RlZExpbmVDb3VudCI6NzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc2ZTI1NGE0NWMxN2ZkMTNmZThlMGQ4OTkwOGZjZGMyNjNlYzA3Y2ZiN2M5ZDg4MjhlZTJkMjI0MTRiNjA0YWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY2OTU2Y2EyNzljMDk0ZjBkYzhlYjlhYjQ5YjFkYWU4MWY1NmI4NTJiYzVjMTE2MGE1NmUyYzUwZTg1OGU3OGIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMyNzM0NzE5NjMwNWYxY2VlYTA2NmZkNTJlMDZmMjg0ZjA0NTdkYTI4NmFiZjBlNzBiMGE5Mzc3YzhkNDExNGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVlMzA5ZDFlZmYxYmViMWYzOTg0YzExNzBhMDYyMWUzZTNhNjcwMmE5ZDk0YWI1ODRjYjNjZGQ0NjdjNWRhYmQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f5820d0e7cf74c31a7d60dddc59fbc9f",
+      "statement": "ControlPlane::publish takes the supervisor's parts under the Supervisor lock, keeps the observer's slots, board and load progress only while they describe the same process, resets the board to pending otherwise, and increments the revision counter.",
+      "evidence": [
+        {
+          "resource": "repo://src/control_plane/mod.rs#L962-L1017",
+          "version": "repo-lines-v1:sha256:71f36125516b06c717428628c45e7caff1091b9f3cd487f4e11588f4fe034f0c:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyODg3NjBhZjRjZGUxMWJhMjM5ZDRmMDJlNjFhNmE0YWQ3MTgzYzc2NDQ3NDMwZTU0MjFjY2I0Y2Q2MjAzNWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ3M2I5ZTc3NzViMDUxMTM5ZmZjMmEyN2QzZmUyMDkxZDI5OTRmMTdmMjFlMzBiMTg1MWUzMTg1ODE3Njc0MGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMxYTY2ZTFkMjkwZDgyZDViZmRkODQ4OWExYWY3NWIzNWMzODVmNDA1NjEzZTIzNzBjZGM2NmJkNGFlY2MwNmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMwZjc4OTcxZjVhZDhiYWM3Y2IwYTY0ODZkNTY1NTMwN2MxODkxNjkxYzk5NzNiOWMwODIxNWIyOGM2ZjE5M2YifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3705db538d9c43119358dade8ec53cd8",
+      "statement": "The refresher re-publishes and runs the backend observer every 250 ms until shutdown.",
+      "evidence": [
+        {
+          "resource": "repo://src/control_plane/mod.rs#L237-L251",
+          "version": "repo-lines-v1:sha256:9d37aadeb9941cb817580227d433148d71e1f600a9417fa4ae1b4e3276f98a85:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQyZWFjZmUwNDgwYzNmZTVmNTQyNDgzZWM5ZWQ5MGRhZTBlOTYwOWRjYzgxN2E1MDZkMWVlYjE1MzU2YjJjMGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhjZjcwZjM2YjAwNjcyYTg5MWJlOTlkN2RmMjFiMTRhNGYwNmEyZmM0MDJjMWZjMzRjMDA4MTlmZjViYjFjYzEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_26d94e85bf3b46aab3b0764b3b0e3de0",
+      "statement": "/status and /dashboard are the only documents assembled at read time, taking the configuration and transition locks before reading the snapshot, assembling under the locks and serializing after release; /dashboard with models_rev returns an unchanged marker for models while the revision still matches.",
+      "evidence": [
+        {
+          "resource": "repo://src/control_plane/mod.rs#L1087-L1112",
+          "version": "repo-lines-v1:sha256:c486de0663412804bd5544b6dfb2b7b5176bdeb7bc84dda410264ca59a72158b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjllYzk1MjJkYjA1YzBhNWU1ZTFiMTEyNTRmZjEzNjA5ODRiNjFkZTU4Nzg0OWYzOWE0NGM3Y2EzZmUxOTQzNWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE0N2FjY2Y1OWM1NjA3ODc3OTQyMGNhMTVlMjJlNmQyYzE5MjAxZDY1Yzc5NGU0ZGRhZmQ5ZmFkNGRiYTgwNzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUifQ"
+        },
+        {
+          "resource": "repo://src/control_plane/snapshot.rs#L16-L30",
+          "version": "repo-lines-v1:sha256:33bd945e4ec333717149026dcf0df1de5e65af3dcdc0d0eec7ee251687b9587d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUxZGY4NjhiMDMwODA0MjEwMDk0ODlkZTY0MmMzNDMzNzRiZDdkNWRlMzFiMWZiY2ZlMDVlMTg0OTM2Mzc5NjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZjZTU2NzYwYzZjNzExMDg1ODM0YmRmZDBhZjI2Y2E3YzZjYjcwN2JlNGIzNDZlMGNmMjEwZDgxOWUyZjFjZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNjNzI0YWQ2OTRkNjFjZDg5MmYxZTliYmNmMGE2MjZiOTZkNTg5NTg3ZjllNThiYWJiNmZhY2I3MDk2YmY3YmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU5ZTZmZWY4M2ZmY2Y1YWQyZjllNDM2NGI1NjdkNDU5ZTgwZTYwYTc3ODk4NTAxOTdkYzc4NjUzMDEwZGY1NjQifQ"
+        },
+        {
+          "resource": "repo://src/control_plane/snapshot.rs#L210-L282",
+          "version": "repo-lines-v1:sha256:63b3bc6030cbc3486551cec0151df4abd48ecbbd3363189eab76d2c13b325f6d:eyJzZWxlY3RlZExpbmVDb3VudCI6NzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRjZWEzZTRmMGVhMjNlM2Y2YTFkZDAzYjM2YTE0YTU3OGUxNTQxMDg0NzIxN2MyYTYwNDhmMjYwNWNmNmJmNzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiOGYxYmEwYTJmM2JjMTE3ZjMxMDYzMWYyYzIyMGQ4NzUzMmEwYzY2YzYxN2YxNGNlZTBiMDk5ZmMwNjhlYTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_92be4974d5554833b55633d05bcf89ef",
+      "statement": "The backend observer reads slots, the GPU board and energy counters with injected sensor closures, skips its tick when the Supervisor lock is busy, and writes into the snapshot only if the observed process still runs and is the published one.",
+      "evidence": [
+        {
+          "resource": "repo://src/control_plane/observation.rs#L1-L5",
+          "version": "repo-lines-v1:sha256:260624adfdd29c907271e12065ff18dcd6ea87628a5bd09ce8f4716cb22fbe99:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmRiMGQ2YTIwYjUwZWYyMGFlMWE3OGE0OTlmMmJjNjgxMTRhYTM4MDEzY2M2ZGYzNWY4MWQ4YTcyZTVkZWYxYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiN2E5MDNhODkyYzQ0ZmE1NjEwYTU1YWQzYzdkOWU2NjYwMmJiNDI0MTk0MWNiNGQ1MmIxNTNhMThhMWJkMzE0MyJ9"
+        },
+        {
+          "resource": "repo://src/control_plane/observation.rs#L215-L255",
+          "version": "repo-lines-v1:sha256:6d0aec95bb2ac2c4dd246c5fe4164f6abe15e1b0af9415b7cb6589095d4c8ef1:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZmN2VmYmQzMTQ4ZGY5YWViY2UwOGI2NmQ1NTQ2ZGE1ZmVlNDVmZmJiZTM4M2M3NjMxNjZjMzVjNDdiYTEzN2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYyZDgyOGEwMzdhYzFjODE1MzViMWQ1NTAwODMyMzIzYmZiYjg2NmEzYTNmODdlN2E2OGMxM2EyYmFlNTZmZmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRiNjc4ZGE1YjZmZjVmNjU3MTVkNzJjMjM2OTg2NGI5NmYyOTE1NTlhYjZjODI2MGU5ZmFjZTViMWY2ZWJhNGYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d622e41b0a2041089a93ba5352cd449a",
+      "statement": "The control plane lock order is the Supervisor mutex, then configuration, then transition; and the Supervisor mutex, then published, then llama_requests, telemetry_history and active_energy, then model history locks; a read never takes the Supervisor lock and every lock uses recover methods.",
+      "evidence": [
+        {
+          "resource": "repo://src/control_plane/mod.rs#L1-L17",
+          "version": "repo-lines-v1:sha256:7472b53c1b0047a1b4904da45593208431b3bb9073ebf638f8a47b356f6454f6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZjODBjMjk3MzAwMGM2NWY5Y2JmYWIxYjg3NzljNGUyMDliNGY1ODUxMjA4NTYxMjZkZDE4NGZmODJmYWNlMWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJiZDgzMzJkYzcxODNjNGFmYmE1ZjQzYTI2YmY4MjhjOGNkMjQ0NTRkYjQ2M2I5Njg3NjNmZThkMzhjYmRjMTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkwMzI3NDkyZGViM2Q4YjliMmNjY2Y2NzE2YTA4ZTY1YjUzMWNhODIwYjkxZjIwYzRjYTllMDBkMTczZTVhYzcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_06b0f1ee37294378b390acbaa8529ef8",
+      "statement": "At construction the plane gives the supervisor's performance state an electricity checkpoint closure holding only a Weak reference to the plane, so the supervisor can take a launch's final energy readings without depending on the control plane.",
+      "evidence": [
+        {
+          "resource": "repo://src/control_plane/mod.rs#L740-L748",
+          "version": "repo-lines-v1:sha256:02764217c4c043b6e78ee98725bad104b6a8b9de4f8483241a4464d1fe06086a:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDNhYTVkMDMwNDljM2Q2MjdlZWM3M2VhMTU3YmNmMjdjNWQ3NTliMTRhYmIyNjg0YjcwNmJjZjk3Mzk0ZDJmNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjlmNjQyZDg3ZTI0MmRhOGJjNDJmYzU1ZTFlZDc2MWJjZGZhMjIzYjgxMDE5YzQzZmFkZTEzNjlkOTI3ZTQxMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2Q3NzM3MTA3YjFkMDdiOTVmNWFmODM0YjI3NDQwYjI1NWM0ODgzZDUyM2JjM2Y4MGY3ZmNkM2RjNTQ5NWU3ZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTg2ZmIzOWFjOGY0ODUwNTY5ZTNhYWJlMmQ0MzZlNmE0YmFlZDZmNGNhOGEwOTVhOWJjMGQ5MDAwOTJlNDkyYSJ9"
+        },
+        {
+          "resource": "repo://src/control_plane/mod.rs#L86-L108",
+          "version": "repo-lines-v1:sha256:c8380a13ea377f1dfa14f245f1aadd4fd4d18ccb87046f1e53802f49ecd5bae4:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQzZjMzYzU5NTUxNjgzMTY2ZTQ1MzQ4ZmIwMmJkYjcwYmEyN2NjZDBiZDMwZWI2NGJhODc2ZjY3Yzg4MGZkODkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhiOTAxOGY3Zjc0YWFiNjFkZjczZjE5YjZmNGFiNmUyOGEwOGU2M2U1MzRhZjA0Y2U4NTRkYjRhNWZlMDcwYzEifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.6.1",
+    "at": "2026-10-29T10:32:43.265Z"
+  }
+}

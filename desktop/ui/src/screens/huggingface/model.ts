@@ -1,0 +1,260 @@
+// The Hugging Face search as data: which files of a repository a person can choose from, which is
+// chosen for this PC, what stops a download before it starts, how a download job reads (its stage,
+// its percent, how it ended) and the draft a verified file becomes. Pure and without words: the
+// panel puts a catalog key to each of these, so a test can read every rule without drawing it.
+//
+// Nothing here decides what the library decides. The licence rule, the checksum rule, the gated
+// rule and the size rules are the library's (`src/product/service/hf/`) and it enforces them again
+// whatever the window does; the window only says them first, in words, and does not offer a
+// download it knows will be refused.
+import type { HubFile, RepoHit, SearchHits } from '../../api/huggingface';
+import type { DownloadAdd, JobSnapshot, ModelDraft, RuntimeRegistration } from '../../api';
+import type { MessageKey } from '../../i18n';
+import { DEFAULT_CONTEXT, draftOf, nameFrom, runtimeFor, type FormatSupport } from '../models/addModel';
+
+/** The last path component, lower case: how a suggestion's file name is compared with a listing. */
+export function leaf(path: string): string {
+  return (path.split(/[\\/]/).pop() ?? '').toLowerCase();
+}
+
+/** The files a download is for: complete models, not shards, projectors or importance matrices. */
+export function modelFiles(repo: RepoHit): readonly HubFile[] {
+  return repo.files.filter((file) => file.role === 'model');
+}
+
+/** How many listed files are not a complete model (shown as one line, so that a person knows). */
+export function setAside(repo: RepoHit): number {
+  return repo.files.length - modelFiles(repo).length;
+}
+
+/** The repository `id` of a search, however its case was typed. */
+export function repoOf(hits: SearchHits, id: string): RepoHit | null {
+  const wanted = id.toLowerCase();
+  return hits.repos.find((repo) => repo.repo.toLowerCase() === wanted) ?? null;
+}
+
+/** The file of `repo` whose path or last component is `wanted`, else `null`. */
+export function fileOf(repo: RepoHit, wanted: string): HubFile | null {
+  const name = leaf(wanted);
+  return modelFiles(repo).find((file) => file.path === wanted || leaf(file.path) === name) ?? null;
+}
+
+/**
+ * The file to start on: the one a suggestion names when the repository has it, else the quant the
+ * library chose for this PC, else none (nothing fits: the person decides, knowing that).
+ */
+export function startFile(repo: RepoHit, wanted: string | null): HubFile | null {
+  const named = wanted === null ? null : fileOf(repo, wanted);
+  if (named !== null) return named;
+  const chosen = repo.fit?.chosen ?? null;
+  return chosen === null ? null : (fileOf(repo, chosen.path) ?? null);
+}
+
+/** The quantisation of a file in words a person knows, else the file's own name. */
+export function quantOf(file: HubFile): string {
+  return file.quant ?? file.path.replace(/\.gguf$/i, '');
+}
+
+/** What stops a download of `file` before it starts; `null` when nothing does. */
+export type Block = 'noEngine' | 'noLicence' | 'noChecksum';
+
+export const BLOCK_KEY: Readonly<Record<Block, MessageKey>> = {
+  noEngine: 'hf.block.noEngine',
+  noLicence: 'hf.block.noLicence',
+  noChecksum: 'hf.block.noChecksum',
+};
+
+/**
+ * The reason a download is not offered: the card records no licence (the library refuses it with
+ * words), the hub publishes no checksum for the file (it could not be verified), or no engine is
+ * installed to register the file with afterwards. A gated repository is not a block: whether a
+ * token that was given access is stored is the keyring's to say, and the refusal arrives in words.
+ */
+export function blockOf(repo: RepoHit, file: HubFile | null, hasEngine: boolean): Block | null {
+  if (repo.licence === null || repo.licence.trim() === '') return 'noLicence';
+  if (file !== null && (file.sha256 === null || file.sha256 === '')) return 'noChecksum';
+  if (!hasEngine) return 'noEngine';
+  return null;
+}
+
+/** The files that cannot be chosen, each with its own reason: a file with no published checksum. */
+export function fileBlock(file: HubFile): Block | null {
+  return file.sha256 === null || file.sha256 === '' ? 'noChecksum' : null;
+}
+
+// --- a download job -------------------------------------------------------------------------------
+
+export type Stage = 'starting' | 'downloading' | 'verifying' | 'publishing';
+
+const RUNNING: readonly JobSnapshot['status'][] = ['queued', 'running'];
+
+/** Whether the job has not ended. */
+export function isRunning(job: JobSnapshot): boolean {
+  return RUNNING.includes(job.status);
+}
+
+/** Where a running (or failed) download is: the library's stages, folded to the four a person sees. */
+export function stageOf(job: JobSnapshot): Stage {
+  switch (job.stage) {
+    case 'downloading':
+      return 'downloading';
+    case 'verifying':
+      return 'verifying';
+    case 'publishing':
+    case 'complete':
+      return 'publishing';
+    default:
+      return 'starting';
+  }
+}
+
+/** 0 to 100, or `null` while the size is not known. */
+export function percentOf(job: JobSnapshot): number | null {
+  if (job.progress === null) return null;
+  return Math.min(100, Math.max(0, Math.round(job.progress * 100)));
+}
+
+/** How a download that did not succeed ended. The deletion claims follow the library's own stages. */
+export type Ending =
+  /** The person cancelled: the partial is deleted. */
+  | 'cancelled'
+  /** The bytes arrived and failed the check (or it could not be run): the file was deleted. */
+  | 'checksum'
+  /** The file is verified and could not be moved to its place: it is kept, and the words say where. */
+  | 'placing'
+  /** The transfer stopped: dropped connection, no room, a size that disagreed. */
+  | 'transfer'
+  /** Nothing was asked for: no licence, gated, the name is taken, a path the system will not open. */
+  | 'refused';
+
+export function endingOf(job: JobSnapshot): Ending {
+  if (job.status === 'cancelled') return 'cancelled';
+  switch (stageOf(job)) {
+    case 'verifying':
+      return 'checksum';
+    case 'publishing':
+      return 'placing';
+    case 'downloading':
+      return 'transfer';
+    case 'starting':
+      return 'refused';
+  }
+}
+
+/** The words a failed job carries: its error, else its message. */
+export function jobWords(job: JobSnapshot): string {
+  return (job.error ?? job.message).trim();
+}
+
+/**
+ * The repository and the file a download job is for, read from its label (`Download <file> of
+ * <repo>`, the library's own). Only used to name a download the window did not start itself, one
+ * that is still running when the panel is opened again.
+ */
+export function labelParts(label: string): { readonly file: string; readonly repo: string } | null {
+  const match = /^Download (\S+) of (\S+)$/.exec(label.trim());
+  const file = match?.[1];
+  const repo = match?.[2];
+  return file === undefined || repo === undefined ? null : { file, repo };
+}
+
+/** The newest download that is still running: what a panel that was closed picks up again. */
+export function runningDownload(jobs: readonly JobSnapshot[]): JobSnapshot | null {
+  return jobs.find((job) => isRunning(job) && labelParts(job.label) !== null) ?? null;
+}
+
+// --- the file becomes a model ---------------------------------------------------------------------
+
+/** What the engine picker and the catalog need to register a verified file. */
+export interface RegisterInput {
+  readonly path: string;
+  readonly repo: string;
+  readonly runtimes: readonly RuntimeRegistration[];
+  readonly support: readonly FormatSupport[];
+  readonly taken: ReadonlySet<string>;
+}
+
+/** What the row of a download needs: the file as the hub names it, the engines and the keys that are taken. */
+export interface AddInput {
+  /** The file's path inside the repository, as the listing names it. */
+  readonly file: string;
+  readonly runtimes: readonly RuntimeRegistration[];
+  readonly support: readonly FormatSupport[];
+  readonly taken: ReadonlySet<string>;
+}
+
+/**
+ * The row a download asks the library to add once the file is in place (`DownloadAdd`): the file's own
+ * name, an engine that reads it, the default memory, and a key no row has now. `null` when no engine is
+ * installed to write the row with; the panel does not offer a download it could not add.
+ */
+export function addDraft(input: AddInput): DownloadAdd | null {
+  const name = nameFrom(input.file);
+  const runtimeId = runtimeFor(input.file, input.runtimes, input.support) ?? '';
+  const draft = draftOf({ path: input.file, name, runtimeId, context: DEFAULT_CONTEXT }, input.runtimes, input.taken);
+  if (draft === null) return null;
+  return { key: draft.key, display_name: draft.display_name, backend: draft.backend, runtime_id: draft.runtime_id, context: draft.context, fields: {} };
+}
+
+/** The draft of `register_model` for a downloaded file: its own name, this repository, in place. */
+export function registerDraft(input: RegisterInput): ModelDraft | null {
+  const name = nameFrom(input.path);
+  const runtimeId = runtimeFor(input.path, input.runtimes, input.support) ?? '';
+  const form = { path: input.path, name, runtimeId, context: DEFAULT_CONTEXT };
+  const draft = draftOf(form, input.runtimes, input.taken);
+  return draft === null ? null : { ...draft, model_ref: input.repo };
+}
+
+// --- how a repository sits on this PC ---------------------------------------------------------------
+
+const BYTES_PER_GIB = 1024 ** 3;
+
+export type FitKind =
+  /** The chosen quant fits the card. */
+  | 'gpu'
+  /** The chosen quant fits only because system memory is counted (no card, or one the file outgrows). */
+  | 'system'
+  /** Nothing the repository publishes fits. */
+  | 'none'
+  /** The search did not say what this PC holds, so no quant was chosen. */
+  | 'unknown'
+  /** The repository would not answer, so there are no files to judge. */
+  | 'unread';
+
+export interface RepoFit {
+  readonly kind: FitKind;
+  /** The bar in GB: the chosen (or, when nothing fits, the smallest) file, placed on the card first. */
+  readonly gpuGb: number;
+  readonly ramGb: number;
+  readonly doesNotFit: boolean;
+  /** The file the verdict is about. */
+  readonly file: HubFile | null;
+}
+
+/**
+ * Where the chosen quant of a repository sits next to the card. The library chose it (the largest
+ * quant under the memory the inventory states, with room kept for the cache); this only draws that
+ * choice against the card the dashboard reports, and does not judge again.
+ */
+export function repoFit(repo: RepoHit, gpuGb: number | null): RepoFit {
+  const models = modelFiles(repo);
+  if (models.length === 0) return { kind: 'unread', gpuGb: 0, ramGb: 0, doesNotFit: false, file: null };
+  if (repo.fit === null) return { kind: 'unknown', gpuGb: 0, ramGb: 0, doesNotFit: false, file: null };
+  const chosen = repo.fit.chosen;
+  if (chosen !== null) {
+    const sizeGb = chosen.bytes / BYTES_PER_GIB;
+    if (gpuGb !== null && sizeGb <= gpuGb) return { kind: 'gpu', gpuGb: sizeGb, ramGb: 0, doesNotFit: false, file: chosen };
+    const onCard = gpuGb ?? 0;
+    return { kind: 'system', gpuGb: onCard, ramGb: Math.max(0, sizeGb - onCard), doesNotFit: false, file: chosen };
+  }
+  const smallest = models.reduce((least, file) => (file.bytes < least.bytes ? file : least));
+  const sizeGb = smallest.bytes / BYTES_PER_GIB;
+  const onCard = Math.min(gpuGb ?? 0, sizeGb);
+  return { kind: 'none', gpuGb: onCard, ramGb: Math.max(0, sizeGb - onCard), doesNotFit: true, file: smallest };
+}
+
+/** The card's size in GB from what the dashboard or the hardware probe reports; `null` when neither does. */
+export function gpuGbOf(dashboardMib: number | null | undefined, probeMib: number | null | undefined): number | null {
+  const mib = dashboardMib ?? probeMib ?? null;
+  return mib === null ? null : mib / 1024;
+}

@@ -1,0 +1,142 @@
+//! Why a candidates file was refused. Every variant is one rule of the format, and its `Display`
+//! text is what a person reads: it names the file or candidate, the field, and the value found.
+//! `candidate_tests` pins each one.
+
+use crate::backend_kind::UnknownBackend;
+use crate::ident::IdentError;
+use std::path::PathBuf;
+
+#[derive(Debug, thiserror::Error)]
+pub(crate) enum PairsError {
+    #[error("cannot read {path}: {source}")]
+    Read {
+        path: PathBuf,
+        #[source]
+        source: std::io::Error,
+    },
+    #[error("{name}: {source}")]
+    Parse {
+        name: String,
+        #[source]
+        source: toml::de::Error,
+    },
+    #[error("{name}: schema = {found}, but this build reads schema 1")]
+    Schema { name: String, found: u32 },
+    #[error("{name}: has no candidate")]
+    NoCandidate { name: String },
+    #[error("{name}: is larger than {max} bytes")]
+    FileTooLarge { name: String, max: u64 },
+    #[error("{name}: would make more than {max} candidates of this machine")]
+    TooManyCandidates { name: String, max: usize },
+    #[error("{name}: {field}: {source}")]
+    Ident {
+        name: String,
+        field: String,
+        #[source]
+        source: IdentError,
+    },
+    #[error("{name}: {field} is empty")]
+    Empty { name: String, field: String },
+    #[error("{name}: {field} is longer than {max} characters")]
+    TooLong {
+        name: String,
+        field: String,
+        max: usize,
+    },
+    #[error(
+        "{name}: {field} = {value:?} is a path. A candidate names a public model and a file \
+         inside a repository, never a file of this machine."
+    )]
+    LocalPath {
+        name: String,
+        field: String,
+        value: String,
+    },
+    #[error(
+        "{name}: {field} = {value:?} names a private place. A candidate is public data: no \
+         account, no mail address, no host, no URL."
+    )]
+    PrivateName {
+        name: String,
+        field: String,
+        value: String,
+    },
+    #[error("{name}: {source}")]
+    Backend {
+        name: String,
+        #[source]
+        source: UnknownBackend,
+    },
+    #[error("{name}: {field} = {value:?} is not one of {allowed}")]
+    Word {
+        name: String,
+        field: String,
+        value: String,
+        allowed: &'static str,
+    },
+    #[error("{name}: purposes names {value:?} twice")]
+    PurposeRepeated { name: String, value: String },
+    #[error("{name}: {field} = {value} is outside {least}..={most}")]
+    OutOfRange {
+        name: String,
+        field: String,
+        value: u64,
+        least: u64,
+        most: u64,
+    },
+    #[error("{name}: min_context = {min} is more than context = {context}")]
+    ContextOrder {
+        name: String,
+        min: u64,
+        context: u64,
+    },
+    #[error("{name}: context = {context} is more than the model's header.context_length = {limit}")]
+    ContextBeyondModel {
+        name: String,
+        context: u64,
+        limit: u64,
+    },
+    #[error("{name}: model.repo = {value:?} is not a public `owner/name` model reference")]
+    ModelRepo { name: String, value: String },
+    #[error("{name}: model.file = {value:?} is not a bare name that ends in .gguf")]
+    ModelFile { name: String, value: String },
+    #[error("{name}: model.sha256 = {value:?} is not 64 lowercase hexadecimal digits")]
+    Digest { name: String, value: String },
+    #[error("{name}: {field} is required for an engine that is set up with one button")]
+    Missing { name: String, field: String },
+    #[error(
+        "{name}: the header states too little to size the cache of the model: it needs \
+         block_count, head_count_kv and the size of a key head and of a value head"
+    )]
+    HeaderShape { name: String },
+    #[error("{name}: header.dense_bytes = {dense} is more than model.size_bytes = {size}")]
+    DenseTooBig { name: String, dense: u64, size: u64 },
+    #[error(
+        "{name}: header.expert_count and header.expert_used_count are stated together, with \
+         header.dense_bytes beside them, or not at all"
+    )]
+    ExpertsHalf { name: String },
+    #[error("{name}: id is the id of {other}, which is already listed")]
+    DuplicateId { name: String, other: String },
+    #[error("{name}: {repo} on {backend} is also listed as {other}")]
+    DuplicateModel {
+        name: String,
+        repo: String,
+        backend: &'static str,
+        other: String,
+    },
+}
+
+impl PairsError {
+    /// The refusal for a log: its `Display`, except that a value which names a private place or a
+    /// path is left out (the field is enough to find it), so that a log never repeats it.
+    pub(crate) fn words(&self) -> String {
+        match self {
+            Self::PrivateName { name, field, .. } => {
+                format!("{name}: {field} names a private place")
+            }
+            Self::LocalPath { name, field, .. } => format!("{name}: {field} is a path"),
+            other => other.to_string(),
+        }
+    }
+}

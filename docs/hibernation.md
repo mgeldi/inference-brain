@@ -1,0 +1,207 @@
+# Hibernation and context cache
+
+Inference Brain can unload an unused model while keeping its inference endpoint
+reachable. Hibernation is opt-in. Initial preferences are disabled, with a
+ten-minute idle timeout, four saved conversations, and a 64 GiB archive limit.
+
+## Enable deliberately
+
+The tray's **Hibernation** menu controls idle unload, timeout, retained
+conversation count, archive size, and the policy for backends without native
+export. The CLI provides `hibernation` and `hibernation settings`.
+
+Preferences live in `$XDG_CONFIG_HOME/inference-brain/hibernation.json`
+(default `~/.config/inference-brain/hibernation.json`).
+`INFERENCE_BRAIN_HIBERNATION_FILE` selects another private preferences file.
+The control API provides GET/POST `/hibernation`.
+
+Enabling the policy does not restart an already running model. An exporter that
+must be prepared at launch can remain blocked until the next explicit start or
+switch. A sleeping model is unloaded, not ready. Wake loads the exact selection
+and waits for available state restoration before forwarding inference.
+
+## Activity and wake
+
+The timer follows actual inference admission, pending work, and response/SSE
+lifetimes. Health, discovery, tray, and telemetry reads do not wake a model or
+reset its timer. GPU utilization alone does not establish inference activity.
+
+When enabled, an owned gateway keeps the configured public endpoint alive and
+forwards to a separate private loopback backend port. Requests arriving during
+sleep share one wake operation. GPU leases, manual stop, failed startup, and
+shutdown retain authority; a request does not override them.
+
+Model weights still need loading after sleep. A native context restore can
+avoid repeated prefix processing; it does not make loading instantaneous.
+
+## What can be saved
+
+| Adapter | Context across unload |
+| --- | --- |
+| llama.cpp | Matching native slot state, with a compatible single-slot launch |
+| Strata | Matching native KV/recurrent state with compatible engine/export support and a safe slot configuration |
+| vLLM, NInfer, FreeToken, PolyStrata | No native exporter in these adapters; reload and prefill, or keep loaded according to policy |
+
+llama.cpp hybrid/recurrent prefix reuse can require the supplied checkpoint
+patch. An API reporting a successful slot restore does not itself prove that
+the next request avoids full prefix processing. See
+[the external patch notes](../patches/README.md).
+
+Warm reuse requires matching effective launch arguments, model identity, and
+validated prompt-prefix identity. Parallel/batch configurations without a safe
+mapping remain loaded rather than claiming preserved conversations. A launch
+that states more than one slot (a worker pool: llama.cpp `-np` or `--parallel`
+above 1, Strata `--batch` or `--slots` above 1) is never given a slot save path
+and is not snapshotted when it is switched away: a snapshot covers one slot, and
+saving a wide pool was slow and large for state nothing can restore. Its switch
+cache is off as well: it neither saves nor restores slot state and is not
+staged, and no event says so at every switch. A launch that states no count,
+one slot, or llama.cpp's auto spelling (`-np -1`) keeps all of it, so a llama.cpp
+row without `-np` saves slot 0 of its four automatic slots on a switch. Unknown
+conversation formats, failed exports, and oversize state are reported as limits.
+Native validation may still require processing a new suffix. Exporting KV state
+does not persist process-local HTTP response/session IDs.
+
+## Parallel streams and the slot ledger
+
+The gateway admits the streams of a multi-slot launch one slot at a time
+([the inference endpoint](control-api.md#parallel-streams-the-slot-ledger)). That
+is an admission count and nothing else: it advances no epoch, keeps no fence, and
+leaves the gate's counters the lifecycle authority, so an idle unload, a manual
+unload and a routed switch see every request the ledger is holding, and the
+serial rule of a native-cache launch (`hibernation`) is untouched by it. A
+request takes its place in the ledger's line only **after** the gate has given it
+its turn (R-M3-49): the ledger numbers no slot for a request the gate has not
+started, the gate's serial rule therefore never waits on a place the ledger is
+holding back, and a request that waits for a slot is one the gate counts as
+running, which is what the fence and the `uncertain` accounting read.
+
+**The losses of a launch that states several slots survive the ledger.** Such a
+launch has no slot-save path, no snapshot when it is switched away, no switch
+cache and no prompt cache; the ledger admits requests to its slots and restores
+none of that. What the port asks the host to prepare for a request of such a
+launch is prepared from the launch's own facts, which is why nothing is written
+to the archive.
+
+**The port writes a slot number where the archive is not living.** A launch the
+port pins is one that **states** two slots or more (R-M3-41), and a launch that
+states several slots has no conversation cache at all: it is given no slot-save
+path, is not snapshotted, and the archive is never asked for its requests. So the
+number the port splices — into a body of a pinned launch that named no slot, wrote
+`-1` or wrote `null` — rides a request the host prepares, and the preparation of
+such a launch answers `None` before the archive's own rules are read. The spliced
+number is not nothing: it stands in the body the request key is built from, and
+`id_slot` is one of the sampling options that key is built **without**
+(`conversation_cache.rs`, `SAMPLING_OPTIONS`), so a request pinned to slot 0 keeps
+the identity of the same request with no pin.
+
+**No room in the body budget is a refusal, not a skipped preparation** — and only
+a preparation that is going to happen can be refused. The conversation identity of
+a request is parsed out of its body, and the peak of that parse is charged —
+counted from the body's shape, not estimated from its length — to the gateway's
+body budget, on top of the body's bytes (BC-13). The host asks for that room
+**after** its launch and caching decision: hibernation on, the export prepared, the
+quota in force, a backend whose conversations are prepared, the slot proven idle
+(R-M3-54). A request the archive does not serve — and the default policy is
+**off**, so that is the ordinary request — is charged as its body and nothing
+more, and is forwarded: no tree, no tree room, no refusal.
+
+**A body the count refuses is answered before any of that, as a body the
+archive cannot parse** (C-N1): the count pass reads the same thing the parse
+would read — the one JSON value, and the blank space behind it — and a body
+that fails that read is not counted, so there is no counted peak to ask room
+for. The preparation asks no room and runs no parse, and the request is
+forwarded as an unparseable body; its identity cannot be built, so the
+endpoint's activity is declared unknown, as for a body the archive cannot
+parse.
+
+For a tree the host **is** about to build, a budget with no room for the counted
+peak takes nothing and answers the client the 503 of a full buffer with
+`Retry-After: 1` (`body_buffer_full`, or `body_share_full` for a remote address):
+the request is not forwarded, the archive is never asked, no conversation is
+prepared, and the endpoint's activity is **not** declared unknown. Warm
+hibernation is left alone, because the condition is a capacity that is soon free
+and not a fact about the request's identity; the budget's own event is the record
+(R-M3-53). The launch admits nothing of a request that is never forwarded: the
+flag that says an inference request reached the backend is set only after the
+room, where the preparation knows the request will be (M-O2). The causes that
+**do** record `unknown_activity` are the shape of the request itself: no
+restart-safe native prompt identity — a path that generates nothing, a body that
+continues a stored response, a body whose identity cannot be built, and a body
+the count refuses — and a client's own `id_slot` above 0 on a launch admitted by
+count (`SlotNotZero`), listed below.
+
+**The archive's live context shares its identity, and is charged for as long as it
+lives.** The request's completion and the archive's live context hold **one**
+`RequestContext` behind an `Arc`, and every clone of the archive's live entry —
+the capture of a predecessor, the retirement into `suspended`, the park of a
+legacy write — copies that pointer, never the digest chain or a kept prompt text
+(R-M3-56). The room the gateway's body budget holds for it is therefore the room
+of the memory, and it is long-lived: the charge stands while the context is the
+live one, while it is retired into `suspended` through a whole hibernation sleep
+(`discard_live` clears only the live entry), and while a legacy SAVE waits in
+`pending_legacy` for its import (M-N4). A big prompt keeps its retained part of
+the budget for that whole time, by design: it is resident for that whole time.
+
+**What reaches the archive's refusal is a client's own `id_slot`.** A launch that
+states one slot, and a pin-capable launch that states none, are admitted **by
+count**: the port writes nothing into their bodies, and their conversation cache is
+live. A client that writes an `id_slot` above 0 into a request of such a launch
+gets it forwarded as it wrote it, the host prepares no conversation for it, and the
+endpoint's activity is recorded as **unknown** (`SlotNotZero`), which blocks
+automatic warm hibernation until a validated generation request or an explicit
+launch. That is the agreement between the engine and its client, not the port's
+invention: the port never writes a number into a launch of one slot, and a pool is
+never pinned at all.
+
+## Conversation identity and privacy
+
+Clients can supply `X-Inference-Brain-Conversation-ID`; otherwise validated
+request-prefix identity is used when possible. Metadata stores digests rather
+than message text or caller IDs. Native snapshots still contain private
+inference state; treat them like the original conversation.
+
+For a native single-slot backend, switching conversation requires capturing the
+displaced state before another conversation overwrites it. Saving only at idle
+timeout cannot recover earlier overwritten context.
+
+## Storage and bounds
+
+`[settings].prompt_cache_dir` selects the native export/archive directory.
+Hibernation needs private persistent storage, with directory mode 0700. The
+ordinary prompt-cache default under `/tmp` is temporary and may be tmpfs;
+choose a persistent directory before relying on durable hibernation snapshots.
+Set the path through your private configuration or keep a relative directory
+ignored by Git.
+
+For example, the ignored local overlay can contain:
+
+```toml
+[settings]
+prompt_cache_dir = "~/.local/state/inference-brain/context-cache"
+```
+
+Enable `prompt_cache` in the catalog for a compatible native-export launch;
+the starter and optional example catalogs leave it disabled. A qualified launch
+and successful exporter checks are still required before warm preservation is
+available.
+
+Conversation count and byte limits both apply. Accounting includes companion
+files, pending captures/writes, and owned legacy entries. Least recently used
+eligible snapshots are removed; active state and a protected sleeping context
+cannot be discarded as ordinary old cache files. A smaller quota that cannot
+retain protected state is rejected. Failed preference publication leaves the
+effective policy intact; failed cleanup is reported as pending enforcement.
+
+The separate switch cache is controlled by `prompt_cache`,
+`prompt_cache_timeout_ms`, `prompt_cache_max_entries`, and
+`prompt_cache_max_bytes`. A model can opt out with `prompt_cache = false`.
+Native cache availability is backend-dependent. Errors are recorded and
+normally fall back to cold serving instead of preventing a switch. Strata
+restore uncertainty retains the readiness barrier until native idle state is
+confirmed.
+
+Strata writeback staging is a separate, opt-in pipeline. It requires compatible
+serializer geometry and enough temporary RAM; durable metadata is published
+only after native state has been written safely. Ordinary hibernation archives
+must remain on persistent storage.

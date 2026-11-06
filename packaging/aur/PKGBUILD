@@ -1,0 +1,85 @@
+# Maintainer: the Inference Brain project — put the account that submits this recipe here
+# (https://github.com/mgeldi/inference-brain).
+#
+# The Linux release package of Inference Brain, built from the release tarball of
+# `scripts/package-linux.sh`: the tray app, its desktop window and the `ib` command, with no
+# compile step. The source URL is a placeholder until a GitHub release carries the tarball: set
+# `_source` to the file you built and the recipe works today.
+#
+#   makepkg -si                                        # from a release
+#   _source=file:///path/to/inference-brain-0.1.0-x86_64-linux.tar.gz makepkg -si
+#
+# The engines (llama.cpp, vLLM, FreeToken, …) are not in this package and are not downloaded by
+# it: the app's recipes install them, and `optdepends` names what the app asks the desktop for.
+
+_pkgname=inference-brain
+pkgname=inference-brain-bin
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='Local model supervisor for multiple inference backends: the tray app, its window, the ib command'
+# `namcap` warns that a reference to x86_64 should be `$CARCH`: it is right in general and
+# wrong here — the release tarball is built for x86_64 Linux and is named `-x86_64-linux`,
+# so the recipe is x86_64-only by its source, not by the building machine.
+arch=('x86_64')
+url='https://github.com/mgeldi/inference-brain'
+license=('Apache-2.0' 'MIT')
+# The libraries the two binaries name, plus the tray host and the credential helper they reach at
+# run time: `readelf -d` of the release binaries gives the first list (libc, libm, libgcc_s,
+# gtk3, gdk-pixbuf, cairo, glib2, dbus, webkit2gtk-4.1, javascriptcoregtk, libsoup3), the
+# StatusNotifier tray and `secret-tool` are loaded when the app runs.
+depends=(
+  'glibc'
+  'gcc-libs'
+  'gtk3'
+  'gdk-pixbuf2'
+  'cairo'
+  'glib2'
+  'pango'
+  'dbus'
+  'dbus-broker'
+  'webkit2gtk-4.1'
+  'libsoup3'
+  'libayatana-appindicator'
+  'libsecret'
+  'xdg-utils'
+)
+optdepends=(
+  'nvidia-utils: the memory, temperature and utilisation of the card, for the meter (nvidia-smi)'
+  'systemd: each backend in its own transient scope (the default; without it a process stays where it starts)'
+  'xterm: the terminal the tray opens for the dashboard (kitty, alacritty, …: any of them)'
+  'python: the vLLM and FreeToken recipes of the setup (their own virtual environments)'
+  'polkit: a privilege elevation prompt, for an install that asks for one'
+)
+provides=('inference-brain')
+conflicts=('inference-brain' 'inference-brain-git')
+
+# The release tarball, named for the version and the platform. A placeholder until the release
+# exists: `_source=https://example.com/inference-brain-$pkgver-x86_64-linux.tar.gz` (a `file://`
+# URL of the built tarball works too), and `_pkgrel` moves the recipe without a new version.
+_default_source="https://github.com/mgeldi/inference-brain/releases/download/v${pkgver}/${_pkgname}-${pkgver}-x86_64-linux.tar.gz"
+source=("${_source:-$_default_source}")
+sha256sums=('d921e71de90f0d159919fef2f53e658c39550ed9b98356b30c324bdb97792029')
+
+package() {
+  cd "$srcdir/$_pkgname-$pkgver-x86_64-linux"
+  install -Dm755 bin/ib "$pkgdir/usr/bin/ib"
+  install -Dm755 bin/inference-brain "$pkgdir/usr/bin/inference-brain"
+
+  # The launcher entries, with the paths this package installs to. The name of the window's entry
+  # is its application identifier, which is what the window reports to the desktop.
+  install -Dm644 -t "$pkgdir/usr/share/applications" \
+    <(sed 's|@EXEC@|/usr/bin/ib|' share/applications/inference-brain.desktop.in)
+  install -Dm644 -t "$pkgdir/usr/share/applications" \
+    <(sed 's|@EXEC@|/usr/bin/inference-brain|' share/applications/io.github.mgeldi.inference-brain.desktop.in)
+
+  install -Dm644 share/icons/hicolor/scalable/apps/inference-brain.svg \
+    "$pkgdir/usr/share/icons/hicolor/scalable/apps/inference-brain.svg"
+  for size in 16 22 24 32 48 64; do
+    install -Dm644 "share/icons/hicolor/${size}x${size}/apps/inference-brain.png" \
+      "$pkgdir/usr/share/icons/hicolor/${size}x${size}/apps/inference-brain.png"
+  done
+
+  install -Dm644 LICENSE-APACHE "$pkgdir/usr/share/licenses/$pkgname/LICENSE-APACHE"
+  install -Dm644 LICENSE-MIT "$pkgdir/usr/share/licenses/$pkgname/LICENSE-MIT"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/$pkgname/README.md"
+}

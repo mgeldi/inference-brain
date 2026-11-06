@@ -1,0 +1,40 @@
+# An example of the tuning recipe format, in the shape of a real one. The model, the hardware and
+# every number in it are invented: nothing here was measured, and no recipe is a guarantee.
+# A person who wants these files offers them to the programs that read them by copying them into
+# the `recipes` directory of the product data root: docs/configuration.md, "Tuning recipes".
+id = "example-coding-fast"
+label = "Fast coding replies"
+summary = "An example recipe: the values are invented to show the format, not measured."
+summary_de = "Ein Beispiel-Rezept: Die Werte sind erfunden, um das Format zu zeigen, nicht gemessen."
+status = "example"
+
+[model]
+repo = "example-org/Example-8B-Instruct-GGUF"
+file = "Example-8B-Instruct-Q4_K_M.gguf"
+quant = "Q4_K_M"
+size_bytes = 5027782752
+
+[engine]
+backend = "llama-cpp"
+build = "b11574"
+flavour = "vulkan"
+
+[knobs]
+context = 8192
+gpu_layers = "all"
+parallel = 2
+batch = 512
+threads = 8
+kv_cache = "q8_0"
+reasoning_budget = 0
+temperature = "0.6"
+top_p = "0.95"
+
+[provenance]
+measured_on = "2026-10-12"
+hardware = "one 32 GB GPU and 64 GiB of system memory"
+vram_mib = 32768
+gpu_count = 1
+ram_mib = 65536
+backend_revision = "llama.cpp b11574"
+method = "example: the numbers are invented. A real recipe names the prompt, the runs and what was taken from them."

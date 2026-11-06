@@ -1,0 +1,29 @@
+# Clippy thresholds and the disallowed-method list. The lint levels live in
+# Cargo.toml [lints]; the rules, the ramp and the exceptions are in docs/development/style.md.
+
+# Tests may unwrap and expect: a failed unwrap is the test failing.
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+
+# Rule 10: at most 60 lines, 5 parameters (clippy counts `self`), 1 `bool`
+# parameter and 3 levels of nesting inside a free function. Clippy counts the
+# function's own block (and an `impl` block around a method) as a level, so
+# that is threshold 4: a method gets one level less.
+too-many-lines-threshold = 60
+too-many-arguments-threshold = 5
+max-fn-params-bools = 1
+excessive-nesting-threshold = 4
+
+# Rule 2: one lock policy. Poisoning is recovered, never unwrapped.
+disallowed-methods = [
+    { path = "std::sync::Mutex::lock", reason = "use sync::LockExt / RwLockExt" },
+    { path = "std::sync::Mutex::try_lock", reason = "use sync::LockExt / RwLockExt" },
+    { path = "std::sync::RwLock::read", reason = "use sync::LockExt / RwLockExt" },
+    { path = "std::sync::RwLock::write", reason = "use sync::LockExt / RwLockExt" },
+    { path = "std::sync::RwLock::try_read", reason = "use sync::LockExt / RwLockExt" },
+    { path = "std::sync::RwLock::try_write", reason = "use sync::LockExt / RwLockExt" },
+    { path = "std::sync::Condvar::wait", reason = "use sync::CondvarExt" },
+    { path = "std::sync::Condvar::wait_timeout", reason = "use sync::CondvarExt" },
+    { path = "std::sync::Condvar::wait_while", reason = "use sync::CondvarExt" },
+    { path = "std::sync::Condvar::wait_timeout_while", reason = "use sync::CondvarExt" },
+]

@@ -1,0 +1,30 @@
+# Copy to the checkout root before use; all paths are relative to this catalog.
+[settings]
+default_model = "example-ninfer"
+fallback_model = "example-ninfer"
+default_preset = "balanced"
+default_port = 8081
+model_dir = "models"
+prompt_cache = false
+
+[backends.ninfer]
+kind = "ninfer"
+program = "runtimes/ninfer/bin/ninfer-serve"
+
+[presets.balanced]
+args = []
+
+[[models]]
+key = "example-ninfer"
+display_name = "Example NInfer model"
+file = "example.ninfer"
+alias = "default"
+purpose = "general"
+context = 8192
+quant = "backend-defined"
+kv = "backend-defined"
+backend = "NInfer"
+backend_kind = "ninfer"
+backend_runtime = "ninfer"
+hint = "Requires an artifact supported by your NInfer build."
+args = []

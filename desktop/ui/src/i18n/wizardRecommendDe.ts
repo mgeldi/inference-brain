@@ -1,0 +1,192 @@
+// Die Texte des Empfehlungsschritts auf Deutsch. Dieselben Schlüssel und Platzhalter wie
+// `wizardRecommendEn.ts` (der Compiler und ein Test prüfen das). Alltagswort zuerst, Fachwort in
+// Klammern, niemand wird angesprochen. Das Tempo ist „geschätzt“, solange keine Messung auf einem
+// PC dieser Klasse etwas anderes sagt, und der Satz sagt, welches von beiden es ist.
+import type { Catalog } from './en';
+
+export const recommendDe: Catalog['wizard']['recommend'] = {
+  title: 'Empfehlung für diesen PC',
+  lead: 'Ein Modell und eine Engine, die zu diesem PC passen. Ein Knopf richtet beides ein und startet das Modell.',
+  purpose: {
+    label: 'Vor allem für',
+    general: 'Alltag',
+    coding: 'Programmieren',
+  },
+  group: 'Empfohlene Modelle',
+  role: {
+    recommended: 'Empfohlen',
+    better_answers: 'Bessere Antworten',
+    faster: 'Schneller',
+    longer_memory: 'Längeres Gedächtnis',
+    smaller_download: 'Kleinerer Download',
+    also_good: 'Passt auch gut',
+    manual_setup: 'Von Hand einrichten',
+  },
+  fact: {
+    answers: 'Antworten',
+    speed: 'Antworttempo',
+    memory: 'Gedächtnis (Kontext)',
+    runsOn: 'Läuft auf',
+    download: 'Download',
+    engine: 'Engine',
+    licence: 'Lizenz',
+    why: 'Warum',
+  },
+  quality: {
+    basic: 'Einfach',
+    good: 'Gut',
+    strong: 'Stark',
+    very_strong: 'Sehr stark',
+  },
+  speed: {
+    fast: 'Schnell · geschätzt',
+    smooth: 'Flüssig · geschätzt',
+    slow: 'Langsam · geschätzt',
+    fastShort: 'Schnell',
+    smoothShort: 'Flüssig',
+    slowShort: 'Langsam',
+    measured: '{rate} Tokens/s · gemessen auf {machine}',
+    measuredOtherBuild: '{rate} Tokens/s · gemessen auf {machine}, Build {build}',
+    measuredShort: '{rate} Tokens/s',
+    machineUnknown: 'einem ähnlichen PC',
+  },
+  runsOn: {
+    card: 'Grafikkarte · {used} von {card}',
+    experts: 'Grafikkarte und Arbeitsspeicher · {card} + {ram}',
+    processor: 'Prozessor · {used} von {ram} Arbeitsspeicher',
+  },
+  memory: {
+    tokens: '{tokens} Tokens',
+    lowered: '{tokens} Tokens · von {from} gesenkt, damit es passt',
+  },
+  download: {
+    size: '{size} · etwa {time} bei {mbit} Mbit/s',
+    here: 'Keiner · das Modell ist schon auf diesem PC',
+  },
+  engineRoute: {
+    automatic: '{engine} · installiert sich selbst',
+    installed: '{engine} {version} · installiert',
+    installedNoVersion: '{engine} · installiert',
+    cpuBuild: 'Nutzt den Prozessor: {why}',
+  },
+  compact: '{quality} · {speed} · {memory} · {size}',
+  why: {
+    best_balance: 'Die besten Antworten bei angenehmem Tempo, die auf diesen PC passen.',
+    best_but_slow: 'Die besten Antworten, die auf diesen PC passen; auf diesem PC kommen sie langsam.',
+    only_fit: 'Das einzige Modell der Liste, das auf diesen PC passt.',
+  },
+  basis: {
+    estimated: 'Das Tempo ist geschätzt: Auf einem PC wie diesem wurde noch nichts gemessen. Die Reihenfolge wägt Antwortqualität, Tempo und Gedächtnis ab.',
+    measured: 'Wo auf einem PC wie diesem ein Tempo gemessen wurde, zählt die Messung statt der Schätzung.',
+  },
+  judged: {
+    noCard:
+      'Keine Grafikkarte gefunden: Modelle laufen auf dem Prozessor, die Liste zeigt daher kleinere Modelle. Eine im Prozessor eingebaute Grafikeinheit zählt nicht; unter Windows werden bisher nur NVIDIA-Karten erkannt.',
+    cardMemoryUnknown: 'Der Speicher der Grafikkarte ließ sich nicht lesen; die Liste ist daher so bewertet, als liefen die Modelle auf dem Prozessor.',
+    largestCard: 'Bewertet nach der größten Grafikkarte.',
+  },
+  leftOut: {
+    tooBig: {
+      one: '{count} Modell der Liste braucht mehr Speicher, als dieser PC hat.',
+      other: '{count} Modelle der Liste brauchen mehr Speicher, als dieser PC hat.',
+    },
+    diskShort: {
+      one: '{count} Modell braucht mehr freien Speicherplatz als die vorhandenen {free}.',
+      other: '{count} Modelle brauchen mehr freien Speicherplatz als die vorhandenen {free}.',
+    },
+    tooSlow: {
+      one: '{count} Modell würde hier zu langsam antworten.',
+      other: '{count} Modelle würden hier zu langsam antworten.',
+    },
+    engineUnavailable: {
+      one: '{count} Modell braucht eine Engine, die auf diesem PC nicht läuft.',
+      other: '{count} Modelle brauchen eine Engine, die auf diesem PC nicht läuft.',
+    },
+  },
+  manual: {
+    title: 'Auch möglich, von Hand eingerichtet',
+    needs_prepared_model: '{engine} braucht das Modell erst vorbereitet; das kann Inference Brain noch nicht selbst. „Selbst wählen“ führt dorthin.',
+    engine_guided: '{engine} wird auf diesem PC von Hand eingerichtet; der Bildschirm „Engines“ führt durch. „Selbst wählen“ führt dorthin.',
+    engine_adopt: '{engine} wird dort genutzt, wo es schon installiert ist. „Selbst wählen“ führt dorthin.',
+  },
+  nothing: {
+    title: 'Kein Modell der Liste passt auf diesen PC',
+    tooSmallCard: 'Das kleinste, {model}, braucht etwa {needs} GPU-Speicher; dieser PC hat {have} für Modelle.',
+    tooSmallSystem: 'Das kleinste, {model}, braucht etwa {needs} Arbeitsspeicher; dieser PC hat {have} für Modelle.',
+    diskShort: 'Zu wenig freier Speicherplatz: {model} braucht {needed}, frei sind {free}.',
+    memoryUnread: 'Der Speicher dieses PCs ließ sich nicht lesen.',
+    noCandidates: 'Dieser Build hat für diesen Zweck keine Empfehlung.',
+    next: '„Selbst wählen“ fügt eine eigene Modelldatei hinzu oder sucht auf Hugging Face.',
+  },
+  setUp: 'Einrichten und starten',
+  chooseManually: 'Selbst wählen',
+  unavailable: 'Das selbstständige Einrichten gibt es in diesem Build noch nicht.',
+  reason: {
+    byHand: 'Dieses Paar wird von Hand eingerichtet; „Selbst wählen“ führt dorthin.',
+    placeUnknown: 'Dieser Build kann nicht sagen, wo dieses Paar läuft, und richtet es daher nicht selbst ein.',
+  },
+  // --- die Einrichtung mit einem Knopf: Fortschritt, Fehler, Abbruch, fertig (T-09Z3 c) ---
+  progress: {
+    title: '{model} wird eingerichtet',
+    lead: 'Erst die Engine, dann das Modell, dann der Start. Das Fenster zu schließen hält nichts an.',
+    group: 'Fortschritt der Einrichtung',
+    part: {
+      engine: 'Engine',
+      model: 'Modell',
+      start: 'Start',
+    },
+    waitEngine: 'Wartet auf die Engine',
+    waitModel: 'Wartet auf das Modell',
+    downloading: 'Wird heruntergeladen · {done} von {total} · {percent}',
+    checking: 'Dateien werden geprüft',
+    installing: 'Wird installiert',
+    testing: 'Engine wird getestet',
+    adding: 'Modell wird hinzugefügt',
+    starting: 'Wird gestartet',
+    engineDone: '{engine} {version} · installiert',
+    engineDoneNoVersion: '{engine} · installiert',
+    engineHere: '{engine} {version} · schon installiert',
+    engineHereNoVersion: '{engine} · schon installiert',
+    modelDone: 'Heruntergeladen und hinzugefügt',
+    modelHere: 'Schon auf diesem PC',
+    modelFound: 'Im Modellordner gefunden und hinzugefügt',
+    startDone: 'Start angefordert',
+    anotherModel: 'Nicht gestartet: Ein anderes Modell läuft',
+    notStarted: 'Nicht gestartet',
+    cancelled: 'Abgebrochen',
+    working: 'In Arbeit',
+  },
+  fail: {
+    install: 'Die Engine ließ sich nicht installieren. Details stehen in den Logs.',
+    download: 'Das Modell ließ sich nicht herunterladen. Details stehen in den Logs.',
+    add_row: 'Das Modell wurde heruntergeladen, ließ sich aber nicht hinzufügen. Details stehen in den Logs.',
+    add_found: 'Die Modelldatei wurde im Modellordner gefunden, ließ sich aber nicht hinzufügen. Details stehen in den Logs.',
+    old_catalog: 'Der Katalog liegt in einem älteren Format vor, das nicht sagen kann, wo dieses Modell läuft. Es wurde nichts heruntergeladen. „ib migrate“ aktualisiert den Katalog, oder „Selbst wählen“ fügt ein Modell auf dem üblichen Weg hinzu.',
+    other_file_there: 'Im Modellordner liegt schon eine andere Datei dieses Namens. Details stehen in den Logs.',
+    start: 'Das Modell ließ sich nicht starten. Details stehen in den Logs.',
+    memory_check: 'Die Speicherprüfung hat den Start angehalten. Ein kleineres Gedächtnis (Kontext) hilft.',
+    unknown: 'Ein Fehler ist aufgetreten. Details stehen in den Logs.',
+  },
+  failed: {
+    title: '{model} ist noch nicht eingerichtet',
+    lead: 'Was fertig ist, bleibt. „Erneut versuchen“ macht dort weiter, wo es stehen blieb.',
+  },
+  cancelled: {
+    title: 'Einrichtung abgebrochen',
+  },
+  cancelNote: 'Abbrechen löscht den bisher geladenen Teil des Modells.',
+  cancel: 'Einrichtung abbrechen',
+  settingUp: 'Wird eingerichtet',
+  tryAgain: 'Erneut versuchen',
+  lowerMemory: 'Gedächtnis senken',
+  continue: 'Weiter',
+  confirm: {
+    title: 'Einrichtung abbrechen?',
+    body: 'Der bisher geladene Teil des Modells ({size}) wird gelöscht. Die Engine bleibt installiert.',
+    keep: 'Weiter einrichten',
+  },
+  done: {
+    title: '{model} ist eingerichtet',
+    anotherModel: 'Ein anderes Modell läuft, daher wurde es nicht gestartet. „Modelle“ startet es.',
+  },
+};

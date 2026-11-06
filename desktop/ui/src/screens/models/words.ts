@@ -1,0 +1,285 @@
+// The words of a model row: every sentence and number of the Models screen is put together here,
+// from the catalog (`i18n`) and the served figures, so that a component holds none and a test can
+// read the English and the German of a row without drawing it. The archived card's line and the
+// lines of the archive dialog live here for the same reason: the dialog draws what these say.
+import type { LiveState } from '../../app/liveState';
+import type { FitTone } from '../../components/state/FitLabel';
+import type { GlyphName } from '../../components/state/glyphs';
+import type { I18n, MessageKey } from '../../i18n';
+import { NBSP } from '../../i18n';
+import { FIT_SCALE_GB, GPU_MARK_GB } from '../../components/domain/memory';
+import { MIDDLE_DOT, SPACE } from '../../lib/symbols';
+import type { ModelRow } from '../../api';
+import type { ArchivePlan, KeptFile, PlanFile } from './archive';
+import { planBytes } from './archive';
+import type { ModelItem } from './items';
+import { measurable, measuredOf } from './measured';
+
+/** The fit verdict in words, with the tone that draws it. */
+export interface Verdict {
+  readonly tone: FitTone;
+  readonly label: string;
+}
+
+const TONE: Readonly<Record<ModelItem['fit']['kind'], FitTone>> = {
+  gpu: 'good',
+  system: 'half',
+  'too-big': 'no',
+  'engine-missing': 'missing',
+  'not-here': 'idle',
+  remote: 'idle',
+  unknown: 'idle',
+};
+
+/** A size in GB the way a person reads it: `21.4 GB`, and `100 GB` without a fraction of nothing. */
+export function gbText(i18n: I18n, gb: number): string {
+  const digits = Number.isInteger(gb) || gb >= 100 ? 0 : 1;
+  return `${i18n.format.number(gb, digits)}${NBSP}${i18n.t('unit.gigabyte')}`;
+}
+
+/** The engine's name as the row shows it. */
+export function engineOf(item: ModelItem): string {
+  return item.row.backend === '' ? item.row.engine_family : item.row.backend;
+}
+
+export function verdictOf(item: ModelItem, i18n: I18n): Verdict {
+  const { fit } = item;
+  const tone = TONE[fit.kind];
+  switch (fit.kind) {
+    case 'gpu':
+      return { tone, label: i18n.t('models.fit.gpu') };
+    case 'system':
+      return { tone, label: i18n.t('models.fit.system') };
+    case 'too-big':
+      return { tone, label: fit.overGb === null ? i18n.t('models.fit.noFit') : i18n.t('models.fit.tooBig', { over: gbText(i18n, fit.overGb) }) };
+    case 'engine-missing':
+      return { tone, label: i18n.t('models.fit.engineMissing', { engine: engineOf(item) }) };
+    case 'not-here':
+      return { tone, label: i18n.t('models.fit.notHere') };
+    case 'remote':
+      return { tone, label: i18n.t('models.fit.remote') };
+    case 'unknown':
+      return { tone, label: i18n.t('models.fit.unknown') };
+  }
+}
+
+/** What the bar reads out: the numbers behind it, or why there is no split to read. */
+export function barLabel(item: ModelItem, i18n: I18n): string {
+  const { fit } = item;
+  if (fit.placed && fit.doesNotFit && fit.overGb !== null) {
+    return i18n.t('models.bar.over', { gpu: gbText(i18n, fit.gpuGb), over: gbText(i18n, fit.overGb) });
+  }
+  if (fit.placed) return i18n.t('models.bar.placed', { gpu: gbText(i18n, fit.gpuGb), ram: gbText(i18n, fit.ramGb) });
+  if (fit.sizeBytes !== null) return i18n.t('models.bar.loose', { size: bytesText(fit.sizeBytes, i18n) });
+  return i18n.t('models.bar.none');
+}
+
+const BYTES_PER_GIB = 1024 ** 3;
+
+/** A size on disk: gigabytes from one gigabyte up (`21.4 GB`, `100 GB`), the plain unit below. */
+export function bytesText(bytes: number, i18n: I18n): string {
+  return bytes >= BYTES_PER_GIB ? gbText(i18n, bytes / BYTES_PER_GIB) : i18n.format.bytes(bytes);
+}
+
+/** The size on disk, or `undefined` where the daemon does not say (the weights are not here). */
+export function sizeText(item: ModelItem, i18n: I18n): string | undefined {
+  const bytes = item.fit.sizeBytes ?? item.row.artifact_bytes ?? item.download?.job.total_bytes ?? null;
+  return bytes === null ? undefined : bytesText(bytes, i18n);
+}
+
+/** `256K` for 262,144 tokens: the context the way people say it. */
+export function contextText(tokens: number, i18n: I18n): string {
+  if (tokens <= 0) return '';
+  return i18n.t('models.contextK', { count: i18n.format.number(Math.round(tokens / 1024)) });
+}
+
+/** The default model's tag, or `undefined`: the list shows it beside the name, the card at the head of its tags. */
+export function defaultTagOf(item: ModelItem, i18n: I18n): string | undefined {
+  return item.isDefault ? i18n.t('models.tag.default') : undefined;
+}
+
+/** Quant, MoE, vision and the engine; an engine that is not installed is the dashed tag. */
+export function tagsOf(item: ModelItem, i18n: I18n): readonly (string | { readonly label: string; readonly missing: true })[] {
+  const { row } = item;
+  const tags: (string | { readonly label: string; readonly missing: true })[] = [];
+  if (row.quant !== '') tags.push(row.quant);
+  if (row.traits.includes('moe') || row.architecture === 'moe') {
+    tags.push(
+      row.active_parameters_b === null
+        ? i18n.t('models.tag.moe')
+        : i18n.t('models.tag.moeActive', { active: i18n.format.number(row.active_parameters_b) }),
+    );
+  }
+  if (row.capabilities.includes('vision')) tags.push(i18n.t('models.tag.vision'));
+  const engine = engineOf(item);
+  if (engine !== '') tags.push(row.availability === 'backend-missing' ? { label: engine, missing: true } : engine);
+  return tags;
+}
+
+/** A card's tags: the default model's first, then the row's own. */
+export function cardTagsOf(item: ModelItem, i18n: I18n): ReturnType<typeof tagsOf> {
+  const mark = defaultTagOf(item, i18n);
+  return mark === undefined ? tagsOf(item, i18n) : [mark, ...tagsOf(item, i18n)];
+}
+
+/** A speed in tokens per second the way a person reads it: whole from ten up (`3,635`), a tenth below (`8,4`). */
+function speedText(tps: number, i18n: I18n): string {
+  return tps >= 10 ? i18n.format.number(Math.round(tps)) : i18n.format.number(tps, 1);
+}
+
+/** The quiet line under a model, and the words behind it (its tooltip). */
+export interface MeasuredLine {
+  /** The whole line, with the sessions behind the averages: what a card draws. */
+  readonly text: string;
+  /** The line without the sessions: what a list row has room for, under its verdict. */
+  readonly brief: string;
+  readonly hint: string;
+}
+
+/**
+ * What this PC measured of the row, in one line: `⌀ 173 t/s decode · 3,635 t/s prompt · 26 sessions`
+ * (the German `⌀ 173 t/s Decode · 3.635 t/s Prompt · 26 Sitzungen`), the averages over every session
+ * of the model, or `Not measured yet`. A row whose backend exposes no speed measurements, and an
+ * archived card, have no line: nothing will ever be measured of them, or it is no model to judge.
+ */
+export function measuredLineOf(item: ModelItem, i18n: I18n): MeasuredLine | undefined {
+  if (item.archived || !measurable(item.row)) return undefined;
+  const hint = i18n.t('models.measured.hint');
+  const measured = measuredOf(item.row);
+  if (measured === null) {
+    const none = i18n.t('models.measured.none');
+    return { text: none, brief: none, hint };
+  }
+  const speeds = [
+    measured.decode === null ? null : i18n.t('models.measured.decode', { rate: speedText(measured.decode, i18n) }),
+    measured.prompt === null ? null : i18n.t('models.measured.prompt', { rate: speedText(measured.prompt, i18n) }),
+  ];
+  const sessions = measured.sessions > 0 ? i18n.tn('models.measured.sessions', measured.sessions) : null;
+  return {
+    text: i18n.t('models.measured.line', { figures: parts(...speeds, sessions) }),
+    brief: i18n.t('models.measured.line', { figures: parts(...speeds) }),
+    hint,
+  };
+}
+
+/** What a card's action is: a state it is in, or something to press. */
+export type RowAction =
+  | { readonly kind: 'state'; readonly glyph: GlyphName; readonly label: MessageKey; readonly progress?: number }
+  | { readonly kind: 'load'; readonly label: 'load' | 'switch' | 'retry'; readonly blocked: boolean }
+  | { readonly kind: 'set-up'; readonly engine: string }
+  | { readonly kind: 'none' };
+
+const BUSY_KINDS: readonly LiveState['kind'][] = ['ready', 'loading', 'restoring', 'sleeping'];
+
+/** The one action of a row, from where it stands. */
+export function actionOf(item: ModelItem, live: LiveState): RowAction {
+  // An archived card cannot start: no Load / Switch; its way back is in its menu.
+  if (item.archived) return { kind: 'none' };
+  if (item.live !== null && item.live.kind !== 'failed') return { kind: 'state', glyph: item.live.glyph, label: item.live.label };
+  if (item.approval) return { kind: 'state', glyph: 'ready', label: 'models.approval' };
+  if (item.download !== null) {
+    const progress = item.download.percent;
+    return { kind: 'state', glyph: 'dl', label: 'models.download.label', ...(progress === null ? {} : { progress }) };
+  }
+  switch (item.fit.kind) {
+    case 'engine-missing':
+      return { kind: 'set-up', engine: engineOf(item) };
+    case 'not-here':
+    case 'remote':
+      return { kind: 'none' };
+    // A verdict refuses nothing: the daemon's `does_not_fit` also covers the preflight's warning case, so the
+    // switch goes ahead and the memory preflight (the modal) decides.
+    default: {
+      if (item.live?.kind === 'failed') return { kind: 'load', label: 'retry', blocked: false };
+      const another = live.model !== null && BUSY_KINDS.includes(live.kind);
+      return { kind: 'load', label: another ? 'switch' : 'load', blocked: false };
+    }
+  }
+}
+
+/** The state of a row in words, for assistive technology. */
+export function stateWords(item: ModelItem, i18n: I18n): string {
+  if (item.live !== null) return i18n.dynamic(item.live.label);
+  if (item.download !== null) return i18n.t('models.download.label');
+  return i18n.dynamic(item.fit.kind === 'not-here' ? 'models.fit.notHere' : 'state.stopped');
+}
+
+/** The scale of every bar, for the legend. */
+export const SCALE = { max: FIT_SCALE_GB, mark: GPU_MARK_GB } as const;
+
+// --- the archive: the line of an archived card, and the lines of the dialog -----------------------
+
+/** The parts of a line, joined the way this screen joins a line: ` · `. */
+function parts(...pieces: readonly (string | null)[]): string {
+  return pieces.filter((piece) => piece !== null && piece !== '').join(`${SPACE}${MIDDLE_DOT}${SPACE}`);
+}
+
+/**
+ * The date an archive names (`archived_at`, UTC RFC 3339) in the UI language: `Nov 4, 2026` in
+ * English, `4. Nov. 2026` in German. A word that is not a timestamp is shown as it stands — the
+ * catalog wrote it, and the window does not invent a date for it.
+ */
+export function archivedDate(at: string, locale: string): string {
+  const stamp = Date.parse(at);
+  return Number.isNaN(stamp) ? at : new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(new Date(stamp));
+}
+
+/** The line of an archived card, from its served row: when its data went and what that freed. */
+export function archivedWords(row: ModelRow, i18n: I18n): string {
+  const at = row.archived_at ?? '';
+  if (at === '') return i18n.t('models.archived.tag');
+  const date = archivedDate(at, i18n.locale);
+  const freed = row.freed_bytes;
+  // Nothing freed (the file was already gone, or another card still uses it): the date alone.
+  return freed === null || freed === 0
+    ? i18n.t('models.archived.lineNoSize', { date })
+    : i18n.t('models.archived.line', { date, size: bytesText(freed, i18n) });
+}
+
+/** The line of an archived card, of the row on a Models screen item. */
+export function archivedLine(item: ModelItem, i18n: I18n): string {
+  return archivedWords(item.row, i18n);
+}
+
+/** One file of the plan, as the dialog lists it: its name and its size, when the catalog says one. */
+function fileText(file: PlanFile | KeptFile, i18n: I18n): string {
+  return parts(file.path, file.bytes === null ? null : bytesText(file.bytes, i18n));
+}
+
+/** The words of one kept file: why it stays, and the cards that use it (D1). */
+function keptText(kept: KeptFile, i18n: I18n): string {
+  const why =
+    kept.why === 'shared'
+      ? i18n.t('models.archive.keptShared', { cards: i18n.format.list(kept.cards) })
+      : i18n.t(kept.why === 'outside' ? 'models.archive.keptOutside' : 'models.archive.keptGone');
+  return parts(fileText(kept, i18n), why);
+}
+
+/** The dialog's lines of what the archive deletes. */
+export function planLines(plan: ArchivePlan, i18n: I18n): readonly string[] {
+  return plan.delete.map((file) => fileText(file, i18n));
+}
+
+/** The dialog's lines of what the archive leaves where it is, each with its reason. */
+export function keepLines(plan: ArchivePlan, i18n: I18n): readonly string[] {
+  return plan.keep.map((kept) => keptText(kept, i18n));
+}
+
+/** The dialog's summary line: how many files go and what that frees, or that nothing is freed. */
+export function planSummary(plan: ArchivePlan, i18n: I18n): string {
+  const bytes = planBytes(plan);
+  if (plan.delete.length === 0 || bytes === null || bytes === 0) return i18n.t('models.archive.nothingFreed');
+  return i18n.tn('models.archive.total', plan.delete.length, { size: bytesText(bytes, i18n) });
+}
+
+/**
+ * The sentence under "Deleted" when the plan deletes nothing, said by the **reason** the plan keeps
+ * the file: the file is gone, another card uses it, or it lies outside the model folder. The plan has
+ * one file per row (the daemon's size of the row's artifact), so one reason answers for it.
+ */
+export function planNothing(plan: ArchivePlan, i18n: I18n): string {
+  const why = plan.keep.length > 0 ? plan.keep[0]?.why : undefined;
+  if (why === 'shared') return i18n.t('models.archive.nothingShared');
+  if (why === 'outside') return i18n.t('models.archive.nothingOutside');
+  return i18n.t('models.archive.nothing');
+}

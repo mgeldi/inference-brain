@@ -1,0 +1,1225 @@
+//! The Strata adapter: the launch command of the Strata runtime, a Python HTTP server over a native
+//! engine that serves a model from a pack directory (`--pack`) with an MTP directory (`--mtp`).
+//!
+//! The command runs the embedded `strata_adapter.py` (`include_str!`) with paths in the runtime
+//! directory that `common::strata_launch` resolves. The row's typed knobs, its arguments, the
+//! preset and the request, in that order, may carry only the options the Strata knob rows declare
+//! (`backend_kind::strata_knobs`), each value judged by the rule of its row; any other option, and
+//! those the adapter sets itself (the spec's `reserved`), is refused with a typed `LaunchError`.
+//! `--pack` and `--mtp` are required, `--ple-file` goes with `--embd-file`, `--vision` needs the
+//! row's projector, `--image-max-tokens` and `--vram-reserve-mib`. `--expert-profile-kind` and the
+//! vision paths the adapter adds come before the policy.
+//!
+//! With the prompt cache enabled it adds the slot save path and a per-model expert-profile save
+//! file. It sets the engine's SM120 performance switches (`STRATA_SM120_PERF` and six more) to `0`
+//! unless the catalog sets one, so no inherited variable turns one on. Start at `build_command`.
+
+use crate::backend_kind::BackendKind;
+use crate::backend_kind::engine::EngineSpec;
+use crate::backend_kind::strata_knobs::{ENGINE_BUILD_PATH, ENGINE_BUILD_POINTER};
+use crate::backends::adapter::{
+    EngineAdapter, PassedOn, RenderInput, ResolveInput, typed_passed_on,
+};
+use crate::backends::common::{
+    CommandParts, assemble_command, parse_policy, push_path_options, push_server_identity,
+    required_value, resolve_preset, strata_env, strata_launch, typed_launch_sources,
+};
+use crate::backends::program::{Hosting, ProgramSpec, RuntimeDir, VersionFile, VersionRead};
+use crate::config::{Config, ModelConfig};
+use crate::launch::argv::filter_options;
+use crate::launch::resolve::TypedRow;
+use crate::launch::{LaunchCommand, LaunchError, LaunchRequest};
+use std::collections::BTreeMap;
+use std::path::Path;
+
+pub(crate) use crate::backend_kind::artifacts::{
+    STRATA_MTP_FILES as MTP_FILES, STRATA_PACK_FILES as PACK_FILES,
+    STRATA_TOKENIZER_FILES as TOKENIZER_FILES,
+};
+
+const PYTHON_ENTRYPOINT: &str = include_str!("strata_adapter.py");
+
+/// The interpreter of the Python environment Strata is installed in (`.venv/bin/python` of its
+/// checkout). The checkout, the folder that holds the environment, is the runtime directory: the engine, its sources and the build record
+/// the feature rules read are below it. Strata is used from its checkout and installs no package of
+/// its own, so the interpreter is not asked: the version is the one the build record states
+/// (`engine/BUILD.json`, the rule of `ENGINE_BUILD`), read from the file, else the commit of the
+/// checkout.
+const PROGRAM: ProgramSpec = ProgramSpec {
+    names: &["python"],
+    hosting: Hosting::PythonEnvironment,
+    runtime_dir: RuntimeDir::EnvironmentHolder,
+    files: &[
+        VersionFile::Record {
+            path: ENGINE_BUILD_PATH,
+            pointer: ENGINE_BUILD_POINTER,
+        },
+        VersionFile::GitCheckout,
+    ],
+    version: VersionRead::Unread,
+};
+
+/// The adapter of the Strata runtime's Python HTTP server.
+pub(crate) struct StrataAdapter;
+
+impl EngineAdapter for StrataAdapter {
+    fn spec(&self) -> &'static EngineSpec {
+        BackendKind::Strata.spec()
+    }
+
+    fn program(&self) -> &'static ProgramSpec {
+        &PROGRAM
+    }
+
+    fn render(&self, input: &RenderInput<'_>) -> Result<LaunchCommand, LaunchError> {
+        let (row, typed) = input.typed(self.spec())?;
+        let resolve = &input.resolve;
+        build_command(resolve.config, resolve.request, &row, &typed)
+    }
+
+    /// The typed knobs of the row are a source of their own (`Row`), below the row's raw
+    /// arguments; every argument of the three sources is passed on whole.
+    fn passed_on(&self, input: &ResolveInput<'_>) -> PassedOn {
+        typed_passed_on(self.spec(), input)
+    }
+}
+
+/// The launch of the row `model` (as it is rendered: its profile, arguments and context): the
+/// typed knobs first, then the raw arguments, the preset's and the request's, all through the
+/// option parser of the Strata rows.
+fn build_command(
+    config: &Config,
+    request: &LaunchRequest,
+    model: &ModelConfig,
+    typed: &TypedRow,
+) -> Result<LaunchCommand, LaunchError> {
+    let context = model.context;
+    let preset_args = resolve_preset(config, request)?;
+    let spec = BackendKind::Strata.spec();
+    let mut policy = Vec::new();
+    let mut values = BTreeMap::new();
+    let mut vision = false;
+    for (source, arguments) in
+        typed_launch_sources((&typed.args, &model.args), preset_args, request)
+    {
+        let flags = parse_policy(spec, source, arguments, &mut values, context)?;
+        vision |= flags.contains("--vision");
+        policy.extend(filter_options(arguments, &["--expert-profile-kind"]));
+    }
+    let pack = required_value("Strata", &values, "--pack")?;
+    required_value("Strata", &values, "--mtp")?;
+    // A ready-made pack (NVFP4) keeps its n-gram table and token embedding in
+    // files of their own; the adapter needs both or neither.
+    if values.contains_key("--ple-file") != values.contains_key("--embd-file") {
+        return Err(LaunchError::PleWithoutEmbedding);
+    }
+    let launch = strata_launch("Strata", config, model, request)?;
+    let root = launch.root;
+    let coder = values.get("--expert-profile-kind") == Some(&"coder");
+    let mut args = runtime_args(config, model, (root, pack), coder);
+    push_server_identity(&mut args, &launch, context);
+    if config.prompt_cache_enabled(model) {
+        args.extend(slot_cache_args(config, model));
+    }
+    if vision {
+        args.extend(vision_args(config, model, root, &values)?);
+    }
+    args.extend(policy);
+    assemble_command(
+        config,
+        model,
+        BackendKind::Strata,
+        CommandParts {
+            port: launch.port,
+            args,
+            env: environment(model),
+        },
+    )
+}
+
+/// The options that open the command: the adapter source, the runtime and the model, the
+/// tokenizer of the pack and, for the coder profile, the family the adapter must carry on. They
+/// are hoisted before the identity and the policy.
+fn runtime_args(
+    config: &Config,
+    model: &ModelConfig,
+    (root, pack): (&Path, &str),
+    coder: bool,
+) -> Vec<String> {
+    let expert_profile = if coder {
+        "data/expert-profile-coder.bin"
+    } else {
+        "data/expert-profile.bin"
+    };
+    let mut args = vec!["-c".to_string(), PYTHON_ENTRYPOINT.to_string()];
+    push_path_options(
+        &mut args,
+        [
+            ("--runtime-dir", root.to_path_buf()),
+            ("--server-script", root.join("serve/server.py")),
+            ("--engine-exe", root.join("engine/strata")),
+            ("--expert-profile", root.join(expert_profile)),
+            ("--model", config.settings.model_dir.join(&model.file)),
+            ("--tokenizer", Path::new(pack).join("tokenizer")),
+        ],
+    );
+    if coder {
+        // Coder's PLE table lives in shard 2. Carry the effective owned family
+        // so the adapter can leave its selection to the native split loader.
+        args.extend(["--expert-profile-kind".into(), "coder".into()]);
+    }
+    args
+}
+
+/// The slot cache and the expert profile the engine learns, both owned by Inference Brain.
+fn slot_cache_args(config: &Config, model: &ModelConfig) -> [String; 4] {
+    let dir = &config.settings.prompt_cache_dir;
+    [
+        "--slot-save-path".into(),
+        dir.display().to_string(),
+        "--expert-profile-save".into(),
+        dir.join("expert-profiles")
+            .join(crate::identity::learned_profile_file_name(&model.key))
+            .display()
+            .to_string(),
+    ]
+}
+
+fn vision_args(
+    config: &Config,
+    model: &ModelConfig,
+    root: &Path,
+    values: &BTreeMap<&str, &str>,
+) -> Result<[String; 4], LaunchError> {
+    let projector = model
+        .mmproj_path(&config.settings.model_dir)
+        .ok_or_else(|| LaunchError::VisionWithoutProjector {
+            model: model.key.clone(),
+        })?;
+    required_value("Strata", values, "--image-max-tokens")?;
+    required_value("Strata", values, "--vram-reserve-mib")?;
+    Ok([
+        "--vision-exe".into(),
+        root.join("engine/strata-vision").display().to_string(),
+        "--mmproj".into(),
+        projector.display().to_string(),
+    ])
+}
+
+/// The supervised catalog owns policy, including explicit performance opt-ins.
+/// Do not inherit beta's new SM120 defaults from the desktop environment.
+fn environment(model: &ModelConfig) -> Vec<(String, String)> {
+    let mut env = strata_env(model);
+    // Individual switches override STRATA_SM120_PERF in the native engine.
+    // Pin them too so an inherited desktop variable cannot bypass this policy.
+    // A future catalog opt-in must therefore set each desired switch explicitly;
+    // setting only STRATA_SM120_PERF=1 leaves these conservative overrides intact.
+    for name in [
+        "STRATA_SM120_PERF",
+        "STRATA_PF_FUSED",
+        "STRATA_GU_SWIGLU",
+        "STRATA_SIDE_MIXER",
+        "STRATA_ATTN_DAILY",
+        "STRATA_GR_UP75",
+        "STRATA_GR_DOWN_TG",
+    ] {
+        env.entry(name.into()).or_insert_with(|| "0".into());
+    }
+    env.into_iter().collect()
+}
+
+#[cfg(test)]
+pub(crate) fn install_test_runtime(config: &mut Config, target: &str, root: &std::path::Path) {
+    use crate::config::BackendRuntime;
+    let program = config
+        .backend_program(config.model(target).unwrap())
+        .unwrap();
+    let mut runtime = BackendRuntime::declared(BackendKind::Strata, program);
+    runtime.runtime_dir = Some(root.to_path_buf());
+    config.backends.insert("strata".into(), runtime);
+    for relative in crate::backend_kind::artifacts::STRATA_RUNTIME_FILES
+        .iter()
+        .copied()
+        .chain([
+            "engine/strata",
+            "engine/strata-vision",
+            "data/expert-profile.bin",
+            "pack/index.txt",
+            "pack/dense.bin",
+            "pack/native_experts.txt",
+            "pack/tokenizer/vocab.json",
+            "pack/tokenizer/merges.txt",
+            "pack/tokenizer/token_type.json",
+            "pack/tokenizer/chat_template.jinja",
+            "mtp/dense.txt",
+            "mtp/dense.bin",
+            "mtp/experts.bin",
+            "mtp/draft_vocab.bin",
+        ])
+    {
+        let path = root.join(relative);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(&path, b"fixture").unwrap();
+        #[cfg(unix)]
+        if relative.starts_with("engine/") {
+            use std::os::unix::fs::PermissionsExt;
+            std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o755)).unwrap();
+        }
+    }
+    let artifact_dir = config.settings.model_dir.join("strata-fixture");
+    std::fs::create_dir_all(&artifact_dir).unwrap();
+    for file in [
+        "model-00001-of-00002.gguf",
+        "model-00002-of-00002.gguf",
+        "mmproj.gguf",
+    ] {
+        std::fs::write(artifact_dir.join(file), b"gguf fixture").unwrap();
+    }
+    let model = config
+        .models
+        .iter_mut()
+        .find(|model| model.key == target)
+        .unwrap();
+    model.backend_kind = BackendKind::Strata;
+    model.backend_runtime = "strata".into();
+    model.file = "strata-fixture/model-00001-of-00002.gguf".into();
+    model.mmproj = Some("strata-fixture/mmproj.gguf".into());
+    model.served_model_id = Some("inference-brain".into());
+    model.context = 262_144;
+    model.args = [
+        "--pack".into(),
+        root.join("pack").display().to_string(),
+        "--mtp".into(),
+        root.join("mtp").display().to_string(),
+        "--expert-cache".into(),
+        "auto".into(),
+        "--prefill".into(),
+        "auto".into(),
+        "--spec".into(),
+        "4".into(),
+        "--spec-min-p".into(),
+        "0.5".into(),
+        "--kv".into(),
+        "int8".into(),
+        "--kv-resident".into(),
+        "32768".into(),
+        "--vision".into(),
+        "--vram-reserve-mib".into(),
+        "700".into(),
+        "--image-max-tokens".into(),
+        "1024".into(),
+        "--temperature".into(),
+        "1.0".into(),
+        "--top-p".into(),
+        "0.95".into(),
+        "--top-k".into(),
+        "20".into(),
+        "--reasoning-effort".into(),
+        "xhigh".into(),
+        "--default-max-tokens".into(),
+        "100000".into(),
+    ]
+    .to_vec();
+}
+
+#[cfg(all(test, unix))]
+mod tests {
+    use super::*;
+    use crate::launch::params::launch_params_json;
+    use crate::launch::{ArgSource, LaunchRequest};
+    use crate::launcher::{build_command, validate_launch};
+    use crate::testkit::TempDir;
+    use crate::testkit::backend::isolate_cache_dirs;
+    use crate::units::Port;
+    use std::path::PathBuf;
+
+    struct Fixture {
+        root: TempDir,
+        config: Config,
+        request: LaunchRequest,
+    }
+    impl Fixture {
+        fn new() -> Self {
+            let root = TempDir::new("strata-test");
+            let mut config =
+                crate::config::parse_config(include_str!("../../tests/fixtures/catalog.toml"))
+                    .unwrap();
+            config.settings.model_dir = root.join("models");
+            isolate_cache_dirs(&mut config, &root);
+            let target = "llama-test";
+            config.backends.get_mut("llama-cpp").unwrap().program =
+                PathBuf::from("/usr/bin/python3");
+            install_test_runtime(&mut config, target, &root.join("runtime"));
+            Self {
+                root,
+                config,
+                request: LaunchRequest {
+                    model: target.into(),
+                    preset: "balanced".into(),
+                    port: Some(Port::from(18082)),
+                    extra_args: vec![],
+                },
+            }
+        }
+        fn model_mut(&mut self) -> &mut ModelConfig {
+            self.config
+                .models
+                .iter_mut()
+                .find(|m| m.key == self.request.model)
+                .unwrap()
+        }
+    }
+    #[test]
+    fn strata_environment_blocks_saved_presets_and_defaults_to_conservative_kernels() {
+        let mut f = Fixture::new();
+        f.model_mut().env.clear();
+        let performance_flags = [
+            "STRATA_SM120_PERF",
+            "STRATA_PF_FUSED",
+            "STRATA_GU_SWIGLU",
+            "STRATA_SIDE_MIXER",
+            "STRATA_ATTN_DAILY",
+            "STRATA_GR_UP75",
+            "STRATA_GR_DOWN_TG",
+        ];
+        let c = build_command(&f.config, &f.request).unwrap();
+        let env: BTreeMap<_, _> = c.env.iter().cloned().collect();
+        assert_eq!(env.get("STRATA_NO_PRESET").map(String::as_str), Some("1"));
+        for name in performance_flags {
+            assert_eq!(env.get(name).map(String::as_str), Some("0"), "{name}");
+        }
+        std::fs::write(
+            f.root.join("runtime/serve/server.py"),
+            format!("import json, os\ndef main():\n    print(json.dumps({{name: os.environ[name] for name in ['STRATA_NO_PRESET'] + {}}}))\n", serde_json::to_string(&performance_flags).unwrap()),
+        )
+        .unwrap();
+        let output = std::process::Command::new(&c.program)
+            .args(&c.args)
+            .env("STRATA_NO_PRESET", "0")
+            .envs(performance_flags.iter().map(|name| (name, "1")))
+            .env("STRATA_SIDE_MIXER", "2")
+            .env("INFERENCE_BRAIN_LOG_DIR", f.root.join("logs"))
+            .envs(c.env.iter().cloned())
+            .output()
+            .unwrap();
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        let observed: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+        let expected: BTreeMap<_, _> = performance_flags
+            .iter()
+            .map(|name| (*name, "0"))
+            .chain([("STRATA_NO_PRESET", "1")])
+            .collect();
+        assert_eq!(observed, serde_json::to_value(expected).unwrap());
+        f.model_mut().env.extend(
+            performance_flags
+                .iter()
+                .map(|name| (name.to_string(), "1".into())),
+        );
+        f.model_mut().env.extend([
+            ("STRATA_NO_PRESET".into(), "0".into()),
+            ("STRATA_PREFILL_AUTO_MAX".into(), "16384".into()),
+        ]);
+        let c = build_command(&f.config, &f.request).unwrap();
+        let env: BTreeMap<_, _> = c.env.iter().cloned().collect();
+        assert_eq!(env["STRATA_NO_PRESET"], "1");
+        for name in performance_flags {
+            assert_eq!(env[name], "1", "{name}");
+        }
+        assert_eq!(env["STRATA_PREFILL_AUTO_MAX"], "16384");
+    }
+
+    #[test]
+    fn strata_command_owns_identity_context_vision_and_native_policy() {
+        let f = Fixture::new();
+        let c = build_command(&f.config, &f.request).unwrap();
+        assert_eq!(c.backend, BackendKind::Strata);
+        assert_eq!(c.args[0], "-c");
+        assert!(c.args[1].contains("importlib.util.spec_from_file_location"));
+        validate_launch(&f.config, &c).unwrap();
+        let params = launch_params_json(&c.args);
+        assert_eq!(params["context"], "262144");
+        assert_eq!(params["default_max_tokens"], "100000");
+        assert_eq!(params["reasoning_effort"], "xhigh");
+        assert_eq!(params["vision"], true);
+        assert_eq!(params["image_max_tokens"], "1024");
+        assert_eq!(params["kv_resident"], "32768");
+        let served = c
+            .args
+            .windows(2)
+            .find(|p| p[0] == "--served-model-name")
+            .unwrap();
+        assert_eq!(served[1], "inference-brain");
+    }
+
+    #[test]
+    fn strata_expert_profile_kind_preserves_the_default_command_fixture() {
+        let mut f = Fixture::new();
+        f.config.settings.prompt_cache = false;
+        f.config.presets.get_mut("balanced").unwrap().clear();
+        let baseline = build_command(&f.config, &f.request).unwrap();
+        let runtime = f.root.join("runtime");
+        let model = f.config.model(&f.request.model).unwrap();
+        let mut expected = vec!["-c".into(), PYTHON_ENTRYPOINT.into()];
+        for (name, value) in [
+            ("--runtime-dir", runtime.clone()),
+            ("--server-script", runtime.join("serve/server.py")),
+            ("--engine-exe", runtime.join("engine/strata")),
+            ("--expert-profile", runtime.join("data/expert-profile.bin")),
+            ("--model", f.config.settings.model_dir.join(&model.file)),
+            ("--tokenizer", runtime.join("pack/tokenizer")),
+        ] {
+            expected.extend([name.into(), value.display().to_string()]);
+        }
+        expected.extend(
+            [
+                "--served-model-name",
+                "inference-brain",
+                "--host",
+                "127.0.0.1",
+                "--port",
+                "18082",
+                "--max-context",
+                "262144",
+            ]
+            .map(str::to_string),
+        );
+        expected.extend([
+            "--vision-exe".into(),
+            runtime.join("engine/strata-vision").display().to_string(),
+            "--mmproj".into(),
+            f.config
+                .settings
+                .model_dir
+                .join(model.mmproj.as_ref().unwrap())
+                .display()
+                .to_string(),
+        ]);
+        expected.extend(model.args.clone());
+        assert_eq!(baseline.args, expected);
+        f.request.extra_args = vec!["--expert-profile-kind=standard".into()];
+        assert_eq!(
+            build_command(&f.config, &f.request).unwrap().args,
+            baseline.args
+        );
+    }
+
+    #[test]
+    fn strata_coder_profile_carries_only_its_effective_owned_ple_family() {
+        let mut f = Fixture::new();
+        f.model_mut()
+            .args
+            .push("--expert-profile-kind=coder".into());
+        let coder = build_command(&f.config, &f.request).unwrap();
+        assert_eq!(
+            coder
+                .args
+                .windows(2)
+                .find(|pair| pair[0] == "--expert-profile-kind")
+                .map(|pair| pair[1].as_str()),
+            Some("coder"),
+            "the adapter needs the effective family to discover Coder's PLE shard",
+        );
+        f.request
+            .extra_args
+            .extend(["--expert-profile-kind".into(), "standard".into()]);
+        let standard = build_command(&f.config, &f.request).unwrap();
+        assert!(
+            !standard
+                .args
+                .iter()
+                .any(|arg| arg.starts_with("--expert-profile-kind"))
+        );
+        assert!(standard.args.windows(2).any(|pair| {
+            pair[0] == "--expert-profile"
+                && pair[1]
+                    == f.root
+                        .join("runtime/data/expert-profile.bin")
+                        .display()
+                        .to_string()
+        }));
+    }
+
+    #[test]
+    fn strata_expert_profile_kind_is_owned_and_available_from_every_policy_source() {
+        for source in ["model", "preset", "request"] {
+            for option in [
+                vec!["--expert-profile-kind=coder"],
+                vec!["--expert-profile-kind", "coder"],
+            ] {
+                let mut f = Fixture::new();
+                let args = option.into_iter().map(str::to_string);
+                match source {
+                    "model" => f.model_mut().args.extend(args),
+                    "preset" => f.config.presets.get_mut("balanced").unwrap().extend(args),
+                    _ => f.request.extra_args.extend(args),
+                }
+                let command = build_command(&f.config, &f.request).unwrap();
+                assert_eq!(
+                    command
+                        .args
+                        .windows(2)
+                        .find(|p| p[0] == "--expert-profile")
+                        .unwrap()[1],
+                    f.root
+                        .join("runtime/data/expert-profile-coder.bin")
+                        .display()
+                        .to_string(),
+                );
+                assert_eq!(
+                    command
+                        .args
+                        .windows(2)
+                        .filter(|pair| pair[0] == "--expert-profile-kind")
+                        .map(|pair| pair[1].as_str())
+                        .collect::<Vec<_>>(),
+                    ["coder"],
+                    "only the final owned family reaches the adapter",
+                );
+            }
+        }
+        let mut f = Fixture::new();
+        f.model_mut()
+            .args
+            .push("--expert-profile-kind=coder".into());
+        f.config
+            .presets
+            .get_mut("balanced")
+            .unwrap()
+            .extend(["--expert-profile-kind".into(), "standard".into()]);
+        let standard = build_command(&f.config, &f.request).unwrap();
+        assert!(
+            standard
+                .args
+                .iter()
+                .any(|arg| arg.ends_with("/data/expert-profile.bin"))
+        );
+        f.request
+            .extra_args
+            .push("--expert-profile-kind=coder".into());
+        let coder = build_command(&f.config, &f.request).unwrap();
+        assert!(
+            coder
+                .args
+                .iter()
+                .any(|arg| arg.ends_with("/data/expert-profile-coder.bin"))
+        );
+    }
+
+    #[test]
+    fn strata_expert_profile_kind_rejects_unknown_choices_before_launch() {
+        for option in [
+            "--expert-profile-kind=unknown",
+            "--expert-profile-kind=/tmp/profile",
+            "--expert-profile-kind",
+            "--expert-profile-kind=",
+        ] {
+            for source in ["model", "preset", "request"] {
+                let mut f = Fixture::new();
+                match source {
+                    "model" => f.model_mut().args.push(option.into()),
+                    "preset" => f
+                        .config
+                        .presets
+                        .get_mut("balanced")
+                        .unwrap()
+                        .push(option.into()),
+                    _ => f.request.extra_args.push(option.into()),
+                }
+                let error = build_command(&f.config, &f.request)
+                    .unwrap_err()
+                    .to_string();
+                assert!(
+                    error.contains("invalid Strata") || error.contains("requires a value"),
+                    "{source}: {error}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn strata_expert_profile_kind_validates_the_selected_file() {
+        let mut f = Fixture::new();
+        f.request
+            .extra_args
+            .push("--expert-profile-kind=coder".into());
+        let command = build_command(&f.config, &f.request).unwrap();
+        let path = f.root.join("runtime/data/expert-profile-coder.bin");
+        let error = validate_launch(&f.config, &command)
+            .unwrap_err()
+            .to_string();
+        assert!(error.contains("expert-profile-coder.bin"), "{error}");
+        std::fs::write(path, b"coder ranking fixture").unwrap();
+        std::fs::remove_file(f.root.join("runtime/data/expert-profile.bin")).unwrap();
+        validate_launch(&f.config, &command).unwrap();
+    }
+
+    #[test]
+    fn strata_expert_memory_flags_are_opt_in_and_compatible() {
+        for source in ["model", "preset", "request"] {
+            for flags in [
+                vec!["--mmap-experts"],
+                vec!["--resident-experts"],
+                vec!["--mmap-experts", "--resident-experts"],
+            ] {
+                assert_expert_memory_flags_forwarded(source, &flags);
+            }
+        }
+    }
+
+    fn assert_expert_memory_flags_forwarded(source: &str, flags: &[&str]) {
+        let mut f = Fixture::new();
+        let baseline = build_command(&f.config, &f.request).unwrap();
+        for flag in ["--mmap-experts", "--resident-experts"] {
+            assert!(!baseline.args.iter().any(|arg| arg == flag));
+        }
+        let args = flags.iter().map(|flag| flag.to_string());
+        match source {
+            "model" => f.model_mut().args.extend(args),
+            "preset" => f.config.presets.get_mut("balanced").unwrap().extend(args),
+            _ => f.request.extra_args.extend(args),
+        }
+        let command = build_command(&f.config, &f.request).unwrap();
+        validate_launch(&f.config, &command).unwrap();
+        for flag in flags {
+            assert!(command.args.iter().any(|arg| arg == flag));
+        }
+    }
+
+    #[test]
+    fn strata_slot_cache_is_owned_by_inference_and_requires_global_and_model_opt_in() {
+        let mut f = Fixture::new();
+        let directory = f.root.join("private-slot-cache");
+        f.config.settings.prompt_cache_dir = directory.clone();
+        f.config.settings.prompt_cache = true;
+        f.model_mut().prompt_cache = Some(true);
+        let command = build_command(&f.config, &f.request).unwrap();
+        assert_eq!(
+            command
+                .args
+                .windows(2)
+                .find(|pair| pair[0] == "--slot-save-path")
+                .unwrap()[1],
+            directory.display().to_string()
+        );
+        let learned = command
+            .args
+            .windows(2)
+            .find(|pair| pair[0] == "--expert-profile-save")
+            .unwrap()[1]
+            .clone();
+        assert_eq!(
+            std::path::Path::new(&learned).parent(),
+            Some(directory.join("expert-profiles").as_path())
+        );
+        assert!(
+            std::path::Path::new(&learned)
+                .file_name()
+                .unwrap()
+                .to_string_lossy()
+                .starts_with("llama-test-")
+        );
+        assert!(learned.ends_with(".experts"));
+        assert_eq!(
+            command
+                .args
+                .windows(2)
+                .find(|pair| pair[0] == "--expert-profile")
+                .unwrap()[1],
+            f.root
+                .join("runtime/data/expert-profile.bin")
+                .display()
+                .to_string()
+        );
+        assert!(
+            !directory.exists(),
+            "building a launch must not mutate the filesystem"
+        );
+        for (global, model) in [(false, true), (true, false)] {
+            f.config.settings.prompt_cache = global;
+            f.model_mut().prompt_cache = Some(model);
+            let command = build_command(&f.config, &f.request).unwrap();
+            assert!(!command.args.iter().any(|arg| arg == "--slot-save-path"));
+            assert!(
+                !command
+                    .args
+                    .iter()
+                    .any(|arg| arg == "--expert-profile-save")
+            );
+        }
+        f.config.settings.prompt_cache = true;
+        f.model_mut().prompt_cache = Some(true);
+        f.model_mut().key = "another/../parent".into();
+        f.request.model = "another/../parent".into();
+        let command = build_command(&f.config, &f.request).unwrap();
+        let other = command
+            .args
+            .windows(2)
+            .find(|pair| pair[0] == "--expert-profile-save")
+            .unwrap()[1]
+            .clone();
+        assert_ne!(
+            learned, other,
+            "model identities must not share native learned profiles"
+        );
+        assert_eq!(
+            std::path::Path::new(&other).parent(),
+            Some(directory.join("expert-profiles").as_path())
+        );
+    }
+
+    #[test]
+    fn strata_session_disk_reserve_preserves_native_default_and_validates_range() {
+        let mut f = Fixture::new();
+        assert!(
+            !build_command(&f.config, &f.request)
+                .unwrap()
+                .args
+                .iter()
+                .any(|arg| arg == "--session-min-free-mib")
+        );
+        f.model_mut()
+            .args
+            .extend(["--session-min-free-mib".into(), "4096".into()]);
+        let command = build_command(&f.config, &f.request).unwrap();
+        assert_eq!(
+            command
+                .args
+                .windows(2)
+                .find(|pair| pair[0] == "--session-min-free-mib")
+                .unwrap()[1],
+            "4096"
+        );
+        for invalid in ["-1", "1.5", "oops", "8796093022208"] {
+            assert!(
+                parse_policy(
+                    BackendKind::Strata.spec(),
+                    ArgSource::Model,
+                    &[format!("--session-min-free-mib={invalid}")],
+                    &mut BTreeMap::new(),
+                    262_144
+                )
+                .is_err()
+            );
+        }
+    }
+
+    #[test]
+    fn strata_command_forwards_yarn_policy_for_extended_contexts() {
+        for (context, scale) in [(524_288, "2"), (1_048_576, "4")] {
+            let mut f = Fixture::new();
+            f.model_mut().context = context;
+            f.model_mut().args.extend(
+                [
+                    "--rope-scaling",
+                    "yarn",
+                    "--rope-scale",
+                    scale,
+                    "--yarn-orig-ctx",
+                    "262144",
+                ]
+                .map(str::to_string),
+            );
+            let command = build_command(&f.config, &f.request).unwrap();
+            validate_launch(&f.config, &command).unwrap();
+            for (name, expected) in [
+                ("--max-context", context.to_string()),
+                ("--rope-scaling", "yarn".into()),
+                ("--rope-scale", scale.into()),
+                ("--yarn-orig-ctx", "262144".into()),
+            ] {
+                let value = command
+                    .args
+                    .windows(2)
+                    .find(|pair| pair[0] == name)
+                    .unwrap();
+                assert_eq!(value[1], expected);
+            }
+        }
+    }
+
+    #[test]
+    fn strata_rope_policy_accepts_native_modes_and_rejects_invalid_values() {
+        for mode in ["none", "linear", "yarn"] {
+            let mut values = BTreeMap::new();
+            parse_policy(
+                BackendKind::Strata.spec(),
+                ArgSource::Model,
+                &[
+                    format!("--rope-scaling={mode}"),
+                    "--rope-scale=1".into(),
+                    "--yarn-orig-ctx=262144".into(),
+                ],
+                &mut values,
+                262_144,
+            )
+            .unwrap();
+        }
+        for (name, invalid) in [
+            ("--rope-scaling", "dynamic"),
+            ("--rope-scale", "0.5"),
+            ("--rope-scale", "0"),
+            ("--rope-scale", "-1"),
+            ("--rope-scale", "NaN"),
+            ("--rope-scale", "inf"),
+            ("--rope-scale", "-inf"),
+            ("--rope-scale", "oops"),
+            ("--yarn-orig-ctx", "0"),
+            ("--yarn-orig-ctx", "-1"),
+            ("--yarn-orig-ctx", "oops"),
+        ] {
+            let args = [format!("{name}={invalid}")];
+            let error = parse_policy(
+                BackendKind::Strata.spec(),
+                ArgSource::Model,
+                &args,
+                &mut BTreeMap::new(),
+                262_144,
+            )
+            .unwrap_err()
+            .to_string();
+            assert!(
+                error.contains("invalid Strata"),
+                "{name}={invalid}: {error}"
+            );
+        }
+        for name in ["--rope-scaling", "--rope-scale", "--yarn-orig-ctx"] {
+            let error = parse_policy(
+                BackendKind::Strata.spec(),
+                ArgSource::Model,
+                &[name.into()],
+                &mut BTreeMap::new(),
+                262_144,
+            )
+            .unwrap_err()
+            .to_string();
+            assert!(error.contains("requires a value"), "{name}: {error}");
+        }
+    }
+
+    #[test]
+    fn strata_rejects_reserved_unknown_abbreviated_and_malformed_arguments_before_launch() {
+        for option in [
+            "--max-context=32",
+            "--host=0.0.0.0",
+            "--served-model-name=other",
+            "--model=other",
+            "--expert-profile=/tmp/operator-profile",
+            "--mmap-experts=true",
+            "--resident-experts=1",
+            "--slot-save-path=/tmp/operator-cache",
+            "--slot-save-stage-path=/tmp/operator-stage",
+            "--expert-profile-save=/tmp/operator-experts",
+            "--max-cont=32",
+            "--before-load=exec",
+            "--idle-unload=5",
+            "--fit-max-tokens",
+        ] {
+            for source in ["model", "preset", "request"] {
+                let mut f = Fixture::new();
+                match source {
+                    "model" => f.model_mut().args.push(option.into()),
+                    "preset" => f
+                        .config
+                        .presets
+                        .get_mut("balanced")
+                        .unwrap()
+                        .push(option.into()),
+                    _ => f.request.extra_args.push(option.into()),
+                }
+                let error = build_command(&f.config, &f.request)
+                    .unwrap_err()
+                    .to_string();
+                assert!(error.contains(source), "{source}: {error}");
+            }
+        }
+        for pair in [
+            ["--spec", "oops"],
+            ["--image-max-tokens", "0"],
+            ["--top-p", "NaN"],
+            ["--kv", "bogus"],
+            ["--default-max-tokens", "262144"],
+        ] {
+            let mut f = Fixture::new();
+            f.model_mut().args.extend(pair.map(str::to_string));
+            assert!(
+                build_command(&f.config, &f.request)
+                    .unwrap_err()
+                    .to_string()
+                    .contains("invalid Strata")
+            );
+        }
+        let mut f = Fixture::new();
+        f.model_mut()
+            .args
+            .extend(["--spec".into(), "oops".into(), "--spec".into(), "4".into()]);
+        assert!(
+            build_command(&f.config, &f.request).is_err(),
+            "earlier invalid int must fail even if a later value is valid"
+        );
+    }
+
+    #[test]
+    fn strata_preflight_covers_old_and_beta_server_dependency_trees() {
+        let f = Fixture::new();
+        let c = build_command(&f.config, &f.request).unwrap();
+        let runtime = f.root.join("runtime");
+        let common = [
+            "serve/cache_drop.py",
+            "serve/cpu_affinity.py",
+            "serve/images.py",
+            "serve/keepawake.py",
+            "serve/logit_bias.py",
+            "serve/prometheus.py",
+            "serve/replicas.py",
+            "serve/responses.py",
+            "serve/runconfig.py",
+            "serve/session_save_retry.py",
+            "serve/structured.py",
+            "serve/telemetry.py",
+        ];
+        let beta = [
+            "serve/launch_identity.py",
+            "serve/lifeline.py",
+            "serve/loader_diag.py",
+            "serve/owner_guard.py",
+            "serve/ready.py",
+            "strata_control/acquisition.py",
+            "strata_control/engine_component.py",
+            "strata_control/offline.py",
+            "strata_control/paths.py",
+            "strata_control/private_files.py",
+            "strata_control/procs.py",
+            "strata_control/targets.py",
+            "strata_control/vision_reader.py",
+            "strata_cli/client.py",
+        ];
+        for member in common.iter().chain(&beta) {
+            let path = runtime.join(member);
+            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+            std::fs::write(path, "# dependency fixture").unwrap();
+        }
+        // The old server must remain valid with no beta-only modules installed.
+        std::fs::write(
+            runtime.join("serve/server.py"),
+            "from serve.winjob import contain\n",
+        )
+        .unwrap();
+        for member in beta {
+            std::fs::remove_file(runtime.join(member)).unwrap();
+        }
+        validate_launch(&f.config, &c).unwrap();
+        for member in common {
+            let path = runtime.join(member);
+            std::fs::remove_file(&path).unwrap();
+            assert!(
+                validate_launch(&f.config, &c).is_err(),
+                "old server needs {member}"
+            );
+            std::fs::write(path, "# dependency fixture").unwrap();
+        }
+        std::fs::write(
+            runtime.join("serve/server.py"),
+            "from strata_control import engine_component\n",
+        )
+        .unwrap();
+        for member in beta {
+            std::fs::write(runtime.join(member), "# beta dependency fixture").unwrap();
+        }
+        validate_launch(&f.config, &c).unwrap();
+        for member in beta {
+            let path = runtime.join(member);
+            std::fs::remove_file(&path).unwrap();
+            assert!(
+                validate_launch(&f.config, &c).is_err(),
+                "beta server needs {member}"
+            );
+            std::fs::write(path, "# beta dependency fixture").unwrap();
+        }
+    }
+
+    #[test]
+    fn strata_preflight_requires_split_weights_complete_pack_mtp_tokenizer_and_runtime() {
+        let f = Fixture::new();
+        let c = build_command(&f.config, &f.request).unwrap();
+        for path in [
+            f.config
+                .settings
+                .model_dir
+                .join("strata-fixture/model-00002-of-00002.gguf"),
+            f.config
+                .settings
+                .model_dir
+                .join("strata-fixture/mmproj.gguf"),
+            f.root.join("runtime/pack/dense.bin"),
+            f.root.join("runtime/mtp/draft_vocab.bin"),
+            f.root.join("runtime/pack/tokenizer/chat_template.jinja"),
+            f.root.join("runtime/engine/strata-vision"),
+            f.root.join("runtime/serve/server.py"),
+            f.root.join("runtime/data/expert-profile.bin"),
+        ] {
+            let hidden = path.with_extension("hidden");
+            crate::platform::fs::replace(&path, &hidden).unwrap();
+            assert!(
+                validate_launch(&f.config, &c).is_err(),
+                "{} must be required",
+                path.display()
+            );
+            crate::platform::fs::replace(&hidden, &path).unwrap();
+        }
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            std::fs::set_permissions(
+                f.root.join("runtime/engine/strata"),
+                std::fs::Permissions::from_mode(0o644),
+            )
+            .unwrap();
+            assert!(
+                validate_launch(&f.config, &c)
+                    .unwrap_err()
+                    .to_string()
+                    .contains("not executable")
+            );
+        }
+    }
+
+    #[test]
+    fn strata_pack_and_mtp_members_change_launch_fingerprints() {
+        let f = Fixture::new();
+        let c = build_command(&f.config, &f.request).unwrap();
+        let model = f.config.model(&f.request.model).unwrap();
+        let artifact = f.config.settings.model_dir.join(&model.file);
+        let before = crate::model_profile::from_launch(&c, &artifact, None);
+        std::fs::write(
+            f.root.join("runtime/mtp/dense.bin"),
+            b"changed fixture length",
+        )
+        .unwrap();
+        let after = crate::model_profile::from_launch(&c, &artifact, None);
+        assert_ne!(before.id, after.id);
+    }
+
+    fn ready_made_pack(f: &mut Fixture) -> (PathBuf, PathBuf) {
+        let table = f.root.join("models/ple-fp8.gguf");
+        let embedding = f.root.join("models/token-embd-bf16.gguf");
+        std::fs::create_dir_all(table.parent().unwrap()).unwrap();
+        for path in [&table, &embedding, &f.root.join("runtime/pack/experts.bin")] {
+            std::fs::write(path, b"ready-made fixture").unwrap();
+        }
+        f.model_mut().args.extend([
+            "--ple-file".into(),
+            table.display().to_string(),
+            "--embd-file".into(),
+            embedding.display().to_string(),
+            "--resident-experts".into(),
+        ]);
+        (table, embedding)
+    }
+
+    #[test]
+    fn strata_ready_made_pack_forwards_its_table_and_embedding_and_validates_both() {
+        let mut f = Fixture::new();
+        let (table, embedding) = ready_made_pack(&mut f);
+        let c = build_command(&f.config, &f.request).unwrap();
+        validate_launch(&f.config, &c).unwrap();
+        for (name, path) in [("--ple-file", &table), ("--embd-file", &embedding)] {
+            assert_eq!(
+                c.args.iter().filter(|arg| *arg == name).count(),
+                1,
+                "{name} reaches the adapter once"
+            );
+            assert!(
+                c.args
+                    .windows(2)
+                    .any(|pair| pair[0] == name && pair[1] == path.display().to_string())
+            );
+            crate::platform::fs::replace(path, &path.with_extension("hidden")).unwrap();
+            let label = if name == "--ple-file" {
+                "n-gram table"
+            } else {
+                "token embedding"
+            };
+            assert!(
+                validate_launch(&f.config, &c)
+                    .unwrap_err()
+                    .to_string()
+                    .contains(label),
+                "{name} must be required"
+            );
+            crate::platform::fs::replace(&path.with_extension("hidden"), path).unwrap();
+        }
+    }
+
+    #[test]
+    fn strata_ready_made_pack_options_come_as_a_pair_and_reject_empty_values() {
+        for option in ["--ple-file", "--embd-file"] {
+            for source in ["model", "preset", "request"] {
+                let mut f = Fixture::new();
+                let args = [option.to_string(), "/models/file.gguf".to_string()];
+                match source {
+                    "model" => f.model_mut().args.extend(args),
+                    "preset" => f.config.presets.get_mut("balanced").unwrap().extend(args),
+                    _ => f.request.extra_args.extend(args),
+                }
+                let error = build_command(&f.config, &f.request)
+                    .unwrap_err()
+                    .to_string();
+                assert!(error.contains("together"), "{source}: {error}");
+            }
+            let mut f = Fixture::new();
+            f.model_mut().args.push(format!("{option}="));
+            assert!(
+                build_command(&f.config, &f.request)
+                    .unwrap_err()
+                    .to_string()
+                    .contains("requires a value")
+            );
+        }
+    }
+
+    #[test]
+    fn strata_pack_identity_names_experts_bin_only_when_the_pack_has_one() {
+        let f = Fixture::new();
+        let artifact = f
+            .config
+            .settings
+            .model_dir
+            .join(&f.config.model(&f.request.model).unwrap().file);
+        let command = build_command(&f.config, &f.request).unwrap();
+        let before = crate::model_profile::from_launch(&command, &artifact, None);
+        let experts = f.root.join("runtime/pack/experts.bin");
+        std::fs::write(&experts, b"first experts").unwrap();
+        let first = crate::model_profile::from_launch(&command, &artifact, None);
+        assert_ne!(
+            before.id, first.id,
+            "an experts.bin the pack gained is identity"
+        );
+        std::fs::write(&experts, b"second experts, longer").unwrap();
+        let second = crate::model_profile::from_launch(&command, &artifact, None);
+        assert_ne!(first.id, second.id, "a changed experts.bin is identity");
+        std::fs::remove_file(&experts).unwrap();
+        let after = crate::model_profile::from_launch(&command, &artifact, None);
+        assert_eq!(
+            before.id, after.id,
+            "packs without experts.bin keep their identity"
+        );
+    }
+
+    #[test]
+    fn embedded_strata_adapter_cpu_contracts() {
+        let output = std::process::Command::new("python3")
+            .args(["-B", "src/backends/test_strata_adapter.py"])
+            .output()
+            .expect("Python3 is required for Strata adapter tests");
+        assert!(
+            output.status.success(),
+            "{}\n{}",
+            String::from_utf8_lossy(&output.stdout),
+            String::from_utf8_lossy(&output.stderr)
+        );
+    }
+}

@@ -1,0 +1,328 @@
+/* Entry stylesheet. Order matters: Tailwind first, then the design tokens (their base layer merges
+   into Tailwind's), then the token mapping Tailwind reads, then the fonts and the keyframes.
+   Tailwind looks for class names in src/ only, not in the tests, tools and specs beside it. */
+@import "tailwindcss" source("..");
+@import "./tokens.css";
+@import "./theme.css";
+@import "./fonts.css";
+
+/* Interaction states, one definition for every component. A disabled control never reacts, and
+   `data-ib-force` lets the specimen draw a state (hover, active, focus) without the pointer. */
+@custom-variant hover (&:is(:hover, [data-ib-force~="hover"]):not(:disabled, [aria-disabled="true"], [data-disabled]));
+@custom-variant active (&:is(:active, [data-ib-force~="active"]):not(:disabled, [aria-disabled="true"], [data-disabled]));
+@custom-variant focus-visible (&:is(:focus-visible, [data-ib-force~="focus"]));
+
+@keyframes ib-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes ib-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@keyframes ib-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes ib-drawer-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+/* Anything leaving: 160 ms ease-in (Radix keeps the element mounted until this ends). */
+@keyframes ib-leave {
+  to {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes ib-drawer-out {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes ib-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    margin: 0;
+    background: var(--ib-ground);
+    color: var(--ib-fg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="switch"]:not(:disabled),
+  [role="radio"]:not(:disabled),
+  [role="tab"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  :disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+
+  /* The specimen draws the focus state without moving focus. */
+  [data-ib-force~="focus"] {
+    outline: var(--ib-focus-width) solid var(--ib-focus-color);
+    outline-offset: var(--ib-focus-offset);
+  }
+}
+
+/* The frame of every page: the centred column and its side gutters. This is the column the app has
+   always drawn, and at a content area of 1500 px and over it grows to `--ib-content-max-wide`, the
+   gutters kept (F8: a full-screen window of ~2000 px left some 700 px of nothing on almost every
+   page). The container `page` is the shell's content area (`app/Shell.tsx`), so what counts is the
+   width a page really has, beside the sidebar. */
+.ib-page-frame {
+  margin-inline: auto;
+  max-width: var(--ib-content-max);
+  padding-inline: var(--ib-content-pad-x);
+}
+
+@container page (min-width: 1500px) {
+  .ib-page-frame {
+    max-width: var(--ib-content-max-wide);
+  }
+}
+
+/* The start page (F8): below a wide content area the page is what it has always been, a main column
+   and the rail of Memory, GPU lease and Recent under it. From a content area of 1500 px the rail
+   takes two columns — Memory and the lease in the first, Recent beside them — and the page reads as
+   three columns. The rail's cards name the areas they stand in, and a name no grid declares is
+   simply auto placement, so nothing below 1500 px moves. */
+@container page (min-width: 1500px) {
+  .ib-home-columns {
+    grid-template-columns: minmax(0, 1fr) calc(2 * var(--ib-rail-w) + var(--ib-gap));
+  }
+
+  .ib-home-rail {
+    grid-template-columns: var(--ib-rail-w) var(--ib-rail-w);
+    grid-template-rows: auto auto;
+  }
+
+  .ib-home-rail > :nth-child(1) {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .ib-home-rail > :nth-child(2) {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .ib-home-rail > :nth-child(3) {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+}
+
+/* The three grids that have a wide-screen shape of their own (F8). Each keeps its own classes for
+   the widths it always had; only a content area of 1500 px and over lays them out wider: the model
+   cards up to four in a row, the model's own page with its settings column at three fifths and its
+   side column at two, and the settings sections in one column of at most 1100 px, which stays
+   readable. */
+@container page (min-width: 1500px) {
+  .ib-model-cards {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .ib-detail-columns {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+
+  .ib-settings-columns {
+    grid-template-columns: 220px minmax(0, 1100px);
+  }
+}
+
+/* The strip of the running model (Task FT3): one card at the top of the start page, in place of the
+   page head. Its row is a wrapping flex line — the name, the state, the figures and the actions, in
+   that order — so that a long word in a long language moves the next group down instead of pushing
+   the card wider. From a card width of 1060 px everything stands in one line, as in the approved
+   mockup; below it the figures are a hairline row under the name, the state and the actions; under
+   640 px the state joins the figures' line. The measures are the mockup's: 20 px side padding,
+   20 px between the groups, 76 px as the least width of a figure, the name in xl, the figures in lg. */
+.ib-strip {
+  container: strip / inline-size;
+}
+
+.ib-strip-in {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 20px;
+  row-gap: 14px;
+  padding: 16px 20px;
+}
+
+.ib-strip-id {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.ib-strip-name {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  gap: 6px;
+  margin-left: -6px;
+  padding: 0 6px;
+  border-radius: var(--ib-radius-md);
+  color: var(--ib-fg);
+  font-size: var(--ib-text-xl);
+  line-height: 28px;
+  letter-spacing: var(--ib-text-xl--letter-spacing);
+  font-weight: 600;
+  text-align: left;
+  transition: background-color var(--ib-duration-fast);
+}
+
+.ib-strip-name > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ib-strip-name svg {
+  color: var(--ib-fg-3);
+  transition: color var(--ib-duration-fast);
+}
+
+button.ib-strip-name:hover:not(:disabled) {
+  background: var(--ib-hover);
+}
+
+button.ib-strip-name:hover:not(:disabled) svg {
+  color: var(--ib-fg-2);
+}
+
+.ib-strip-name.static {
+  cursor: default;
+}
+
+.ib-strip-sub {
+  overflow: hidden;
+  color: var(--ib-fg-3);
+  font-size: var(--ib-text-xs);
+  line-height: 18px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.ib-strip-pill {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.ib-strip-figs {
+  flex: 0 1 auto;
+  display: flex;
+  align-items: stretch;
+}
+
+.ib-strip-fig {
+  display: grid;
+  min-width: 76px;
+  align-content: center;
+  padding: 0 20px;
+  border-left: 1px solid var(--ib-line);
+}
+
+.ib-strip-fig:first-child {
+  border-left: 0;
+}
+
+.ib-strip-fig > span {
+  color: var(--ib-fg-3);
+  font-size: var(--ib-text-xs);
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+.ib-strip-fig > em {
+  color: var(--ib-fg-3);
+  font-size: var(--ib-text-2xs);
+  line-height: 14px;
+  font-style: normal;
+  white-space: nowrap;
+}
+
+.ib-strip-figure {
+  color: var(--ib-fg);
+  font-size: var(--ib-text-lg);
+  line-height: 24px;
+  letter-spacing: var(--ib-text-lg--letter-spacing);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ib-strip-acts {
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+
+/* The answer of the quick test, opened inside the card: the glyph, what the model said, the time,
+   the close button, and under them the message that was sent and the entry to "Your own text …". */
+.ib-strip-answer {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) auto auto;
+  gap: 10px;
+  align-items: start;
+  padding: 12px 20px;
+}
+
+@container strip (max-width: 1059px) {
+  /* The figures are a line of their own, under the name, the state and the actions: they follow in
+     the reading order and move last, which is where the mockup draws them. */
+  .ib-strip-figs {
+    flex: 1 1 100%;
+    order: 3;
+    padding-top: 14px;
+    border-top: 1px solid var(--ib-line);
+  }
+
+  .ib-strip-fig {
+    flex: 1;
+    min-width: 0;
+    padding: 0 20px;
+  }
+
+  .ib-strip-fig:first-child {
+    padding-left: 0;
+  }
+
+  .ib-strip-acts {
+    margin-left: 0;
+  }
+}
+
+@container strip (max-width: 639px) {
+  .ib-strip-pill {
+    flex: 1 1 100%;
+  }
+}

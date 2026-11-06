@@ -1,0 +1,176 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:ae83bcc396587e8b22f89cd8bc35c83431c3b188d6e442b0de9e35b4f5134acf",
+  "claims": [
+    {
+      "id": "claim_fdaef627113946938f565f25f4468ac2",
+      "statement": "There is no hosted CI: scripts/check.sh is the local gate, stopping at the first failing step; it runs rustfmt, clippy with warnings denied and the tests for default and no-default features, a per-feature cargo check matrix, Windows cross clippy and test compilation, optional cargo deny, Python checks and the privacy gate, with --release adding both release builds.",
+      "evidence": [
+        {
+          "resource": "repo://docs/development.md#L28-L75",
+          "version": "repo-lines-v1:sha256:39c88d8d7c4928003667e59b3cae43e44b346993906c7a1a9009d89a39707c43:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZTIxOWE2ZDU4NGNmMmZjYmRlNTk2OTUxZmE1NDZiMDM0ZmU0ZDYyZWZiMDY4MjhhYzQ1OWE0ODcxMDAxYWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVjM2YwODNjM2E3MjM1Mzc5YjQ5ZjVlZTMzZWY3MTFjYmM1NTliYjdlNTMxMTc0NzMxYTVhNWQxNTQ5YzA2YmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUyMzg3ZWU0Nzg5OTJiMjk2NWEzMDgyMjA3MTQ1M2E3Yjk2NWQzNDMwNmQyOTNmNjU5NWVhNWJlZDFkMGJhMjUifQ"
+        },
+        {
+          "resource": "repo://scripts/check.sh#L1-L60",
+          "version": "repo-lines-v1:sha256:360f504467cb3b7be6311164394b5c6c59b8c5b485cc16d8dde482e434941ba5:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFkOTVmYzA0YTgwYzk1MmY0OWNlNDE4ODYyN2M1M2IwZmJlOGM0NDA0MWI5NTJkNTkyYWNkMWRlOTk4NjE0NjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE0OTQ3NWU1YmMzMjYxMjM3OThkNTA5ODIxODQxYWY2OTMxNGVlZjI2YmRkMGE3NjYxY2M5ZmUzMGViZjVmYzQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNmYzZjZWFhOGQ4MDJlZTFlNzRkNzkyYmUyMWNiNTM3YTc1MjUzM2JiZWEyNjI2YTY0M2JhNmQyMDk5NThkMjkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_daa7a82abc364484a229fcd95677ac3e",
+      "statement": "Each cargo test step and each Python step of the gate runs with TMPDIR set to a fresh empty directory and fails if the tests leave anything in it, and the gate reports how many tests each step did not run, including tests that skipped themselves via testkit::skip.",
+      "evidence": [
+        {
+          "resource": "repo://docs/development.md#L113-L135",
+          "version": "repo-lines-v1:sha256:61a5b75e7b9a344153da39fd0c4e662f49588b98fcbecccd8a19ad8ff383f5ca:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEyNjI0YWJkMjk4MjFlODllZGVkY2Y2OTY4ZjhiOWY0ZTZkODY2ZTgyNTFiMjVhZGIxN2IzODRmZmRkYzJiNDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ3YzA2YzU2MWQ1YzMyNzM0MzY4NTI2OGE0NmIzMzkxZjM5OThlZWU4OTBkMmJlNTFmMGQyMWNjNGE1M2FlNmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk1NTBjMjFhZDk0YmM0YWJmN2Q4MjYxN2Y4YzU1MmVlZTA5ZjZlMDdkZmM3OTg2M2JlOThjMDMwYjBlODU1MmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI4NDM5YTc0ZWY0NDZhNTZmYzYwOGY1MDM4MGZiYzVjZDRjZjAyNDc3MjIyNmUxNTQyOTYxNjNjMjI4ODVlY2YifQ"
+        },
+        {
+          "resource": "repo://scripts/check.sh#L36-L50",
+          "version": "repo-lines-v1:sha256:8480c9a9109e88d89a1c6188913e17ae7777e69c7e2e49120bbec9ce6c8c82c5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMyYzQ4NThlMjJjYzJjOTY3YjQyMTUwZmE1NTA1NjJhMmM4MzljMmNlYmNhYWI5MWNhYmRmNmY0ZGEwMjAwMjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM1NGRjNzYxMDgzMzNhNzI5ZDdkNTc3OThkZTBhNDc3MDY3NWJkOTM5MGVkYjU2YjEzNGRlOGU0ODdiZmZlMGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY5MTU4ZmI5YTk5NjBhYjRjYWJhMDFlZDU1ZTI2ZjE1MjI0ZTNkZjJjNGZiZGJkOGNhY2VlM2U3MmNlYWJhMWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhhNjIxYmNmNDYwZGIwMTNiNmNlMjI5NGQ2N2NjODg5NTAzNTNiOWM2NGQ3YzRhYTVlNTBhYTMyMTE4MTljOGUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_9229ddec81c2436ca32a3f16fed548f9",
+      "statement": "The Windows part of the gate lints and compiles the tests for x86_64-pc-windows-gnu without running them, skips with a warning when the target or mingw linker is missing, and runs the library tests under wine only when CHECK_WINE=1 is set.",
+      "evidence": [
+        {
+          "resource": "repo://docs/development.md#L76-L112",
+          "version": "repo-lines-v1:sha256:3225f0c455d586f5796a575438e577727221f64e68f1c1ab7e37c3d2d8179ad5:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI2YmFlMDhhODc5MWM3MzNiZjZhZmM5MGY4YjY0ZWRhMWJkNTMzY2JmZmY0NjRjZWE5M2FmN2ZhMzlhYjVkNjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA0Y2M3Yzg4NWEzNjdiYzNkODBhZDA4NGRjN2FhMzc0Nzk4MTk1N2U2ZjBmMTdkZDU0NzIwODhlYWRkMDEyMTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRmZDA4NGI2ZWY1MGU2YmJkOTQwNTViNzY2ODI4ZDEyNWQ2NWQ3NmNlOGFjN2Q1NmVkZjgxYTNjNzI4NzUzOGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIyZTRhYmU5NTRkYzRiNzFjMzY0ODRhODA0MTEzZjNkNTQwMjMyZDIwOGQzOTI0MzA2NTRhY2ZhNzA1ODVkNjkifQ"
+        },
+        {
+          "resource": "repo://scripts/check.sh#L20-L36",
+          "version": "repo-lines-v1:sha256:807782813e0be7eef9e0e2124fe304df97a8f07cc919379df82eb628aadcf81a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEzMmJhZGVmYTJmMGYwOGI2MTJmM2NhZjU3OWYyZjlmYzA2NjhlYjgzNzY1NDNiMjBkMGQwNmZmNDU2NTY2MzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMyYzQ4NThlMjJjYzJjOTY3YjQyMTUwZmE1NTA1NjJhMmM4MzljMmNlYmNhYWI5MWNhYmRmNmY0ZGEwMjAwMjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ1Y2UyY2NlODQxMGY2OTM4NDhjYjRlZjkyMWUzY2NmOWVhNWYwYTE4NzgyNzRjNWJjYTczNmM1YTNiMGM2MGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjljOWM5ZWJjODRmY2JiZmFkMGZmYmNlMDRlYzk2MWZhODE4YjY5M2JjMDNmNmMwNzZiOGM5NGYyMWIzYTM0M2EifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_5019850a79f648b593b6afb7b0192fba",
+      "statement": "tests/test_architecture.py, tests/test_style_gate.py, tests/test_docs_drift.py and tests/test_error_display.py run as part of the Python unittest discovery step of the gate and enforce the module layers, the source-pattern style rules, documentation drift and error display conventions.",
+      "evidence": [
+        {
+          "resource": "repo://docs/development.md#L196-L235",
+          "version": "repo-lines-v1:sha256:43d2b1af1a1460845435f97276cf109a3dfc25aeb7df56b1687239e9b88130f2:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM3YWRiYTYwZTQyNDBjOGNhZTQzZTFjOWNkNDA2MTJkZDJiOThmM2ExMDdjYzFjMmY3NmUyNTU5NTZkYzZkOWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU5ZDcxNzdjODg3ZmFhNmUzMzlkMThjYzU5MjQ5YzIwZDYyZTc0MTIwOTMzMGUzMDA4MmQyOTU5YjkwMjdiY2EifQ"
+        },
+        {
+          "resource": "repo://tests/test_architecture.py#L1-L17",
+          "version": "repo-lines-v1:sha256:d9599b7d4e20f4a2197723b284f8c7528d2dd1ec2254d8136f58c6a3fb5ce930:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjYjQ1Njc3NTI1ZDhmODAwMTQyNmJiYmM3YzI2MTc2YzVjN2U4MTdiMzg1YjViODkzNzFjZmQxOTNmNzFlZjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEwMDUxZTYzMWY2ZDQyOWNkNGM5YjdiMTlmZjQ0NmM3ODI3YTg2MTcyY2M3MDJjMjk5ZGYwNDdjZjA3ZWJiZDUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVhNjQxOGQxYTU3MWVkZWQxOGFhZTlkMmZkOWRmZWVkMzhiYzg5MmU2MzYzZDhlZTgwZjk0OGY0OTIzYzBjMmYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2386cc8f3cd14fc2ad1a3e4f0747ab3b",
+      "statement": "tests/test_repository_boundary.py fails when versioned or untracked-unignored files include machine state or research directories, model weight suffixes, a local overlay file or a forbidden obsolete product namespace.",
+      "evidence": [
+        {
+          "resource": "repo://tests/test_repository_boundary.py#L1-L52",
+          "version": "repo-lines-v1:sha256:65b93072b85e4029fa7e02052a00e7d0565e3fc27503f33e71258479c48854f2:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNlZWIyZjA2MTM5MDM2MDU5MThjNDYxYmZkZjMzOTQ2MmNkZDQ4MTUwY2Y0ZGU0MmViZDlhZjU2NWVmNGEzYjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRlOTNkODkzOTA2ZWVhZjJjYWRjYzY1NTg1OTdiZDkzMzBlMmViNjlkZmI2MGE5YzgxNzUyMTg1MjdlNzI2ODEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4289bebee05a493cb178cb5bc72f7381",
+      "statement": "scripts/privacy-gate.sh scans every file git would version, including untracked unignored files and path names, for e-mail addresses, home-directory paths and secret tokens, exits 0 when clean, 1 with findings and 2 when it could not run, and prints matches masked as ***; the pre-commit hook runs it in staged mode with cargo fmt --check.",
+      "evidence": [
+        {
+          "resource": "repo://.githooks/pre-commit#L1-L16",
+          "version": "repo-lines-v1:sha256:77160eb04f4ea5178c06c9d4bef3dce93c2d9409bdbef21919b93b625d341702:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFkOTVmYzA0YTgwYzk1MmY0OWNlNDE4ODYyN2M1M2IwZmJlOGM0NDA0MWI5NTJkNTkyYWNkMWRlOTk4NjE0NjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIyNGU2OWM3Y2FkNmI4Njc1ZjUyNmQ5YjE2MTc0YzExNGFlYTVmZTg0MjFiZDY0ZWEwOTQzMDQzZGMxNjg1YjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://scripts/privacy-gate.sh#L1-L60",
+          "version": "repo-lines-v1:sha256:736e1a2e782138f025d0b16d0ab612f0bbf699c836495d3a05d77dd0123621bd:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFkOTVmYzA0YTgwYzk1MmY0OWNlNDE4ODYyN2M1M2IwZmJlOGM0NDA0MWI5NTJkNTkyYWNkMWRlOTk4NjE0NjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJhYjRjNjUxY2VlNzljMzU1ZTI3NjZiYjY4ZmIyMWZmY2Q1OWM5NmRlNDkyNjQ2Y2IwZDQ1YWEzODUzMzVhZGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlkMmEwOGJhZmU0MmU1ZjZjNzE2MDg2MTMzY2IxNTQ2ODE4YzBmYzkzZTI0Yzk1NDgwMWM4MTQ1NDJhZDgwZjIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e7cf62b5ef384e22ad2a4b1a98b8b558",
+      "statement": "Platform-neutral tests are plain cfg(test) and build on every target, a module is cfg(all(test, unix)) only when its subject is a process, Unix socket, signal, file permission or bash fake backend, and tests that compile on Windows but cannot pass there are ignored with a T-061 reason.",
+      "evidence": [
+        {
+          "resource": "repo://docs/development.md#L150-L172",
+          "version": "repo-lines-v1:sha256:0daae0c65c1d63c2fc5be27c2ecb5ec588ccc61320a4c0a8e842e12abc3e9808:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZlN2Y0YjM2YWM5Y2UwZDA2ZGNkNzJjY2MyNGViMjkwZWNjYTNkYWRjZWUzNmNkNjQxNjg5YTI4MDQ4Yzg1NDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliMTBkNjEyMTBhOGQyNjUyOTVlYWM4YTlmNDJiNzRjYThkZWVkMjc3MTJkMjJiMGY0Y2VlN2VlMTQ2MmFlZjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZlNjdjMzAyMzJiMTQzODI5NDlmZjg2ZWNhNGIxMGUyMDdhMjY4ZjE0OGE1ODRkNjc1ZDM1ZjJjNzVkM2VkMTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBmYjUyN2E4MDdlMTE1YTE4MjY3NWJkMjAwY2UzZGM1ODQwYWUxZWM0NDkxODY4OWQ3MGVkOTg0MDhhMDRhNDIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_15e7826919fe4b4ab214f0a8addde74c",
+      "statement": "testkit provides test-only helpers: TempDir removed on drop and panic, wait_until with a PATIENCE ceiling instead of sleeps, serve_once for canned loopback HTTP, fake backend catalogs, a fake secret-tool keyring, and lock poisoning helpers; its std-only parts are shared with the integration tests in tests/.",
+      "evidence": [
+        {
+          "resource": "repo://src/testkit/mod.rs#L1-L40",
+          "version": "repo-lines-v1:sha256:9fb5c0f97f1f0fe9f9c3c0431619e2f0a774524962fda3c12b569dfc890c4965:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhhNGRkYmQ3NWVjNDY3NjdmMDcxZDA4NDE0MzJkYmI5N2U2OGQxOTYxNzk3ZmUyNjAyMzExZWM0ZTBhYjE1MDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc0NjFjNDExMzg3ZWEyYzMwNjJlMDkxYTE3NTJjYWQ5MjI1YzYzMWUyZGE2YjMwNDg2Y2E4YWEzNDQ3ZjhjZDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFiNWM4ZmU2YTdkYjA4NjhlNGY3ZjlmODQ2ODYxZDY2MjllZDYwYjI2MDhjYzcwMmIxMmY4ZmNkY2VkY2I1MDkifQ"
+        },
+        {
+          "resource": "repo://src/testkit/mod.rs#L203-L220",
+          "version": "repo-lines-v1:sha256:15adba15e4b73301c8e69311de68c542683aef41c6dd172908165b3e7b2867f4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI1MDRiODM1MDFhZmI3OTYzNTcyMTk2NTZiNjk4OWEzMGZmOWE0M2Q2MGE2MzYwYzA3YzM1OTQxOGRjOTgxNmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxZmI4YmEwMDYzNzMxYWE3ODE1NGRlMmRmOTUwNjRmOTNlYzlkMDM4ODQ4YWVkNjYwYzhlY2E0MjcwMTk3NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJmZWE0MjU0MmRiMDRmYTk4YTEzZGVlZjMyZWZmNWZmYTVhOTM4MTlmNzRjMGQzM2EwMWZmZjI2Y2ZkZjgwNDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA2NTRkMDlkZmNmNGQ5NWEwM2QwNjhkMjkzMmY3MjBhOTNmMmI5YWI0NzA3YjM1ZWJmY2FlNDMyYzNiYTk4NGEifQ"
+        },
+        {
+          "resource": "repo://src/testkit/mod.rs#L96-L131",
+          "version": "repo-lines-v1:sha256:efdd81a09de41e22af8c32ef1c37bbc1887a37b9107e89ef02e16e15ddbb8cb1:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZkZjQ1N2E1ODk2MTFiOGE2ZmFiOWViODk5ZWQxM2IxMjFkZjdmOGVmZDQ1YjU1NTVhYTAwZTYzYjQyMDEwN2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU1NzU5ZWM2MzQyZmZmNDNmMzczMTAzMDhjNjM4NDA3MjM3ZDM0M2IxYTBlMGQ2MWU5Nzk2NDM2OTYyYTVmMWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVhYmJiMzY2ZjgwNDJhM2I5NGMxMTJmODJkZWM3Nzk0NzA3NzYxNjU4M2MzOWQ5MWM3YzM1YzRjYThmNjBhY2YifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_df70690a3ec945579064a5bb2467b29d",
+      "statement": "Golden control-API documents in tests/fixtures/protocol pin the wire bytes and are rewritten only by the ignored regenerate_protocol_goldens test; ignored tests (live GPU, real sysfs, timing, golden regeneration) are outside the gate and run with -- --ignored.",
+      "evidence": [
+        {
+          "resource": "repo://docs/development.md#L190-L230",
+          "version": "repo-lines-v1:sha256:f52317d9612c839bd6c118f26f03f1a2a3fed8e9ec85422074d558b343305fec:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlMDVkNGQ3M2NjYjFlYmEyM2JjNDNlNjBlOWViOTYxZDAyNWEzZTFkMjY3ZWQ3ZTEzYmNkNTU0OTZlZjNhMmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMzMDA4ZDFjZTQxZTljMDRkNWZhODUwYjg1ZWY4MDEyNGRiYTYwNTA3ZmY5NDQ1YTAyZjU0NTNiOWI4OTc1OWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM2OTI5YWZmZjdjY2E4MjliZmVkNDBiYzYwNTExZjlkNTdmMDBmZGMwNzE4ZDExMDA4NmU4NWE4ODUzZDY2YmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFjMTI2YWE1NjM4NTFjNzExNWI5MzI3ODdmMDM4YTFhNzBiMGQxNmU2ZTIwNzMwNjQxM2Q0OWNlODMxNDIxMTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6b422ed6e65043df9f250add8cd38344",
+      "statement": "Native checks such as optional Strata runtime inspection via INFERENCE_BRAIN_STRATA_TEST_RUNTIME, live model launches and GPU tests need explicit authorization; the gate itself downloads no weights and launches no native engine.",
+      "evidence": [
+        {
+          "resource": "repo://AGENTS.md#L72-L88",
+          "version": "repo-lines-v1:sha256:4f6abec06f1e31f4252e87f76709f605832660d256c940da9b29f2606ed284a3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJkMjMwNGRmMGJhN2VmNDdmYmZlY2M1MmU4MTZkODljOThhMGFmYzgwNDI1ODI3MjVmYTY0NjI1NTlkMzUwMTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRmYjE0YzJhOGM0YjlhYjNjMDJkNDkzMGEzN2Q3ODJlMzI2MDk4NWZkZmI3ZTIwNGFmOWFkNDcxNjY5OWYxZGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI5ZDBkMDEzNjgwNDNiYjBhY2ZmNmE4MDY4MTA3ODFlMzQ1OTZjYjgwNzk4NGZiNTg3MDhiNjc0NWFkZDU4OTYifQ"
+        },
+        {
+          "resource": "repo://docs/development.md#L208-L222",
+          "version": "repo-lines-v1:sha256:25fb10f8297e7ba2760fce5bd9fd73ac9091ab8920372311eca2b1d759539626:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4MzUzYzg3NGY5YTk0OTlkYzZkNTdkYzRkZmNiZWYwZjczZjllNTM4ZjU4OGU3MGYyNzdlMmExZTkyNjFiNzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhmMWNlN2JhNDRkYmRhN2RmOTY4ODMxZTVjNjM0ZWU2Y2E3OTk1OThiNmVmMmQ3NTgzNjVkZmNmMWQ0NWQ3ZWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhlNDIyMzFlODg2OWU2YzYzMjMzZjNhY2QyOWE3MzM5MDA3MDcxMGMxNGMxMzk5ODMzN2Q2ODY3OTM0NTIwYmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZjMDNkNjg2NDQxZTZlZWUxYzY3OWU0NmFjZTUwNjE2NTkwY2Y2Y2JmM2NlNGY1YzY2YmUwOTI1YzUzZDA2MDQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_5058ab9b7543470b861fdabbc2f35568",
+      "statement": "testkit::alloc is a counting allocator installed in test builds that tallies the requested Layout sizes on a thread-local window and reports the peak, so tests can assert that the counted parse charge is never below what the real parse allocates.",
+      "evidence": [
+        {
+          "resource": "repo://src/testkit/alloc.rs#L1-L40",
+          "version": "repo-lines-v1:sha256:ecb43e05fd899350a3c780190c240add8c60f5e0bb0baba807e523f053f014f8:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY2NDNjM2YzZmEwNTZiZjBlYmQ3YzI1MzViM2M4ZWI2Y2ZkMGZmZDA2YjUxYWE1ZTkyYWMzNzc2MDc5Zjg0MTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIzNGQ3NGE2OWE3MWEwNmQwZWY0YWQ2ZTA1NzkyYmJkNGY0NDMyZjRjOWFlOGZkNjcxYjJlMTM0NjY2OGVlMTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ5OTFmZmQ2NDdhNzAyNDM0ZmNkMjk2MzI3NzY1Nzk5ZDg2YzdjMjJjZThlOGQzYjE4M2E0YmIwZGYzNDU0NmQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_66ea929f1ad844c98c29dffeb9fc92af",
+      "statement": "testkit::gates stands a production step still so a test can read the body budget between the request tree being dropped and the archive being asked (park_the_archive).",
+      "evidence": [
+        {
+          "resource": "repo://src/testkit/gates.rs#L1-L44",
+          "version": "repo-lines-v1:sha256:e4826b274c3d20bdbd5a4b748e35b3b226c16355b80a2718c42e18ffa0703b80:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVmNDlhMjNkOTI3NzQ3NzRjNTM1ZThhNDljNzA5N2JkNTVjMzRmMDFlNDg3ZDc3ZDQ0NzNkZGZmMmJhMWZiMzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4eba0211c15b4b27b23497faa8147273",
+      "statement": "The test port pool marks every port it hands out so two draws of one process never share a number, and reserve_gateway_port_claimed draws a public port with the backend port derived from it from the band where both are pool ports.",
+      "evidence": [
+        {
+          "resource": "repo://src/test_ports.rs#L1-L60",
+          "version": "repo-lines-v1:sha256:2fc9a64a58d4bbc7114074e4f0c0919f50828485f5da43b24fa00b0d4457c654:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI4ZDkwNGQyZDAwNDI5YTU2ZjAxZDEzOWIwZmUzYTY4NjllMDljMmNkZGE1YjEzNjE3Y2RhZTM5ZThmMThkMDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI0NjQ1NWM3ZTcwZjZkNGMwNzdiNDM3MDE3YmZkNzVlN2FjZjdlMmZjZWQzM2VhNWExNzkyNzVhM2NiN2JjNDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZjMGViMjNkMzhiZDg5YTU0NGNlZGY1N2Y1NWY0MGZmMjU4NzVkMmZkM2VlYmM2ZTAwNGUyYTgzYWIzMzM5ZGUifQ"
+        },
+        {
+          "resource": "repo://src/test_ports.rs#L540-L617",
+          "version": "repo-lines-v1:sha256:34defd96b04a59f83b1541fa8d181c7a954f428c45730a0a6dacdeaeb0af334a:eyJzZWxlY3RlZExpbmVDb3VudCI6NzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFhZTAwMWFmOTMzYTBjOGMwOTJlZTQzZDMwYmYzOTU3OWRhNzQ0MjRiZjBiOTM1MTNjYTRjYWVhMzhkYzZiOTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUxMjE0YWY5ZmM4OTY5Yzg2ZDQ2YmQxYTc5Y2Y2MjNlYmJlOTNlZTJiMjEzZTQ0MjM0YmE5ZDM5MGIyNTJkYjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.6.1",
+    "at": "2026-10-29T10:32:43.265Z"
+  }
+}

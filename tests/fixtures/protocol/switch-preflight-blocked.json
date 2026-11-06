@@ -1,0 +1,13 @@
+{
+  "ok": false,
+  "error": "model example-gguf cannot fit: its weights alone are 100000 MiB and the machine has 92000 MiB of VRAM and RAM together; send \"override\": true (ib switch --override) to start it anyway",
+  "error_code": "preflight_blocked",
+  "preflight_facts": {
+    "model": "example-gguf",
+    "available_mib": 30000,
+    "weights_mib": 100000,
+    "vram_total_mib": 32000,
+    "ram_total_mib": 60000,
+    "engine_holds_mib": 2000
+  }
+}

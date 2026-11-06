@@ -1,0 +1,384 @@
+// The state of one Hugging Face panel and the jobs it follows. A search and a download are product
+// actions (`search_models`, `download_model`): the call returns a job id, the job's progress and
+// its end arrive as `product` events, and the page keeps no copy of either: it reads the job from
+// the store by its id. What the panel itself holds is the person's own state: the query, which
+// repository is open, which file is chosen, and which download is in view.
+//
+// A search never runs on typing: `search` is called by the button or by Enter, and by a suggestion
+// that asks for its own repository (the person pressed the button on it). The download is asked to add
+// the row itself (`add` of `download_model`, T-09Q): the library writes it when the file is in place,
+// so the model is there to load even when no panel is open at that moment, and the panel only reads
+// how that went (`added`, or `add_error` and its words). A row that was not written leaves the file in
+// the models folder, and the panel says so and offers "Add it again" (`register_model`), which is the
+// person's own action; the panel never writes the catalog on its own.
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+
+import type { JobId, JobSnapshot } from '../../api';
+import { DownloadResultSchema, SearchHitsSchema, type DownloadResult, type RepoHit, type SearchHits } from '../../api/huggingface';
+import { useApi, useAppState, useStore } from '../../app/AppContext';
+import { useRunAction, wordsOfRejection } from '../models/jobs';
+import { addDraft, fileOf, isRunning, labelParts, registerDraft, repoOf, runningDownload, startFile } from './model';
+import { useHubToken, type HubToken } from './useHubToken';
+
+/** What the person sees of a search. */
+export type SearchState =
+  | { readonly phase: 'idle' }
+  | { readonly phase: 'invalid' }
+  | { readonly phase: 'searching'; readonly jobId: JobId; readonly query: string }
+  | { readonly phase: 'done'; readonly hits: SearchHits }
+  | { readonly phase: 'cancelled'; readonly query: string }
+  | { readonly phase: 'failed'; readonly query: string; readonly words: string };
+
+/** What happened after the file was verified: the catalog gets a row for it. */
+export type AddState =
+  | { readonly phase: 'waiting' }
+  | { readonly phase: 'adding' }
+  | { readonly phase: 'added'; readonly key: string; readonly name: string }
+  | { readonly phase: 'failed'; readonly words: string };
+
+/** The download in view. `file` and `quant` are what it was asked for (empty for one picked up again). */
+export interface Run {
+  readonly jobId: JobId;
+  readonly repo: string;
+  readonly file: string;
+  readonly quant: string | null;
+  readonly add: AddState;
+  /** Cancel was pressed; the job ends at its next read. */
+  readonly cancelling: boolean;
+}
+
+/** A suggestion that names its own repository and file (the wizard's recipes). */
+export interface Target {
+  readonly repo: string;
+  readonly file: string;
+}
+
+export interface HuggingFace {
+  readonly query: string;
+  readonly setQuery: (query: string) => void;
+  /** The repository the person came back from: its row takes the focus when the results are drawn again. */
+  readonly returnTo: string | null;
+  readonly search: SearchState;
+  /** The field is busy: a search runs, or the cancel of one has not been answered. The Cancel button
+   *  stands for the whole of that time, and no submit runs in it. */
+  readonly busySearch: boolean;
+  /** Searches for the query as typed; the button and Enter call this and nothing else does. */
+  readonly runSearch: () => void;
+  readonly cancelSearch: () => void;
+  /** Searches for a suggestion's repository and opens it on its file. */
+  readonly seek: (target: Target) => void;
+  /** The repository that is open, and the file chosen in it. */
+  readonly open: RepoHit | null;
+  readonly chosen: string | null;
+  readonly openRepo: (repo: RepoHit) => void;
+  readonly closeRepo: () => void;
+  readonly choose: (path: string) => void;
+  /** An engine is installed to register a file with. */
+  readonly hasEngine: boolean;
+  readonly run: Run | null;
+  /** A download is under way (or just asked for): what must not be walked away from unseen. */
+  readonly active: boolean;
+  /** The job of `run`, as the store holds it. */
+  readonly job: JobSnapshot | null;
+  readonly result: DownloadResult | null;
+  readonly start: () => void;
+  /** The shell refused to start the download: its words, shown where the download would have been. */
+  readonly startWords: string | null;
+  readonly cancelRun: () => void;
+  readonly leaveRun: () => void;
+  readonly retryAdd: () => void;
+  readonly token: HubToken;
+}
+
+const SETTLED: readonly JobSnapshot['status'][] = ['succeeded', 'failed', 'cancelled'];
+
+function useJob(id: JobId | null): JobSnapshot | null {
+  return useAppState((state) => (id === null ? null : (state.product?.jobs.find((job) => job.id === id) ?? null)));
+}
+
+interface Options {
+  /** A verified file was added to the catalog as `key`. */
+  readonly onAdded?: (added: { readonly key: string; readonly name: string }) => void;
+  /**
+   * Whether the panel this hook serves is on screen. The hook can outlive its panel (the Models
+   * sheet keeps it while the sheet is closed), and a download that ends with a file and no row while
+   * the panel is not on screen is told by the window as a notification instead. Default: it is.
+   */
+  readonly visible?: boolean;
+}
+
+export function useHuggingFace({ onAdded, visible = true }: Options = {}): HuggingFace {
+  const api = useApi();
+  const store = useStore();
+  const runAction = useRunAction();
+  const product = useAppState((state) => state.product);
+  const jobs = useAppState((state) => state.product?.jobs);
+  const [query, setQuery] = useState('');
+  const [search, setSearch] = useState<SearchState>({ phase: 'idle' });
+  /**
+   * A cancel of the search that is in flight, held until its job is settled. The panel keeps its
+   * Cancel button over the field the whole time: the submit button and the cancel button share one
+   * place, so a submit button that took the cancel's place between the press and the release would
+   * start again the search the person has just stopped.
+   */
+  const [cancelling, setCancelling] = useState(false);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [returnTo, setReturnTo] = useState<string | null>(null);
+  const [chosen, setChosen] = useState<string | null>(null);
+  const [run, setRun] = useState<Run | null>(null);
+  const [startWords, setStartWords] = useState<string | null>(null);
+  const wanted = useRef<Target | null>(null);
+  const added = useRef(new Set<JobId>());
+  const mounted = useRef(true);
+  const alive = useCallback((): boolean => mounted.current, []);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+  const token = useHubToken();
+
+  // While the panel is on screen and follows a download it tells how it ended in place, so the store
+  // (which tells a download that ended with a file and no row to a person who has no panel in view)
+  // leaves it to us.
+  const followed = visible ? (run?.jobId ?? null) : null;
+  useEffect(() => {
+    if (followed === null) return;
+    store.dispatch({ kind: 'watch-job', id: followed });
+    return () => {
+      store.dispatch({ kind: 'unwatch-job', id: followed });
+    };
+  }, [store, followed]);
+
+  const searching = search.phase === 'searching' ? search.jobId : null;
+  const searchJob = useJob(searching);
+  const job = useJob(run?.jobId ?? null);
+
+  const hits = search.phase === 'done' ? search.hits : null;
+  const open = useMemo(() => (hits === null || openId === null ? null : repoOf(hits, openId)), [hits, openId]);
+  const hasEngine = (product?.runtimes.length ?? 0) > 0;
+  const taken = useMemo(() => new Set(product?.catalog.models.map((model) => model.key) ?? []), [product]);
+
+  const openRepo = useCallback((repo: RepoHit, file: string | null = null): void => {
+    setOpenId(repo.repo);
+    setReturnTo(null);
+    setChosen(startFile(repo, file)?.path ?? null);
+    setStartWords(null);
+  }, []);
+
+  // A search ends: its hits (and, for a suggestion, the repository it asked for), or its words.
+  useEffect(() => {
+    if (search.phase !== 'searching') return;
+    if (searchJob === null) {
+      // The store stopped naming the job (a daemon that forgot it): the cancel has nothing left to
+      // wait for, and the field must not stay shut.
+      setCancelling(false);
+      return;
+    }
+    if (!SETTLED.includes(searchJob.status)) return;
+    if (searchJob.status === 'cancelled') {
+      setSearch({ phase: 'cancelled', query: search.query });
+    } else {
+      const parsed = searchJob.status === 'succeeded' ? SearchHitsSchema.safeParse(searchJob.result) : null;
+      if (parsed?.success !== true) {
+        setSearch({ phase: 'failed', query: search.query, words: searchJob.status === 'failed' ? (searchJob.error ?? searchJob.message).trim() : '' });
+      } else {
+        setSearch({ phase: 'done', hits: parsed.data });
+        const target = wanted.current;
+        wanted.current = null;
+        const repo = target === null ? null : repoOf(parsed.data, target.repo);
+        if (target !== null && repo !== null) openRepo(repo, target.file);
+      }
+    }
+    if (!cancelling) return;
+    // The press and the release of the cancel's own click straddle the job's answer: the submit
+    // button that takes the Cancel's place must not stand in its spot for the release. It arrives a
+    // frame later, and one click is never both a cancel and a new search.
+    const frame = requestAnimationFrame(() => {
+      setCancelling(false);
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+    };
+  }, [searchJob, search, openRepo, cancelling]);
+
+  const send = useCallback(
+    async (term: string): Promise<void> => {
+      setOpenId(null);
+      setChosen(null);
+      try {
+        const jobId = await api.dispatch({ action: 'search_models', query: term });
+        if (alive()) setSearch({ phase: 'searching', jobId, query: term });
+      } catch (rejection) {
+        wanted.current = null;
+        if (alive()) setSearch({ phase: 'failed', query: term, words: wordsOfRejection(rejection) });
+      }
+    },
+    [api, alive],
+  );
+
+  const runSearch = useCallback((): void => {
+    const term = query.trim();
+    if (term === '') {
+      setSearch({ phase: 'invalid' });
+      return;
+    }
+    if (search.phase === 'searching' || cancelling) return;
+    wanted.current = null;
+    void send(term);
+  }, [query, search.phase, cancelling, send]);
+
+  const active = run !== null && (job === null || isRunning(job));
+  const seek = useCallback(
+    (target: Target): void => {
+      if (search.phase === 'searching' || cancelling) return;
+      // A download that has ended has been read: the new search shows, not the end of the old one.
+      if (!active) setRun(null);
+      wanted.current = target;
+      setQuery(target.repo);
+      void send(target.repo);
+    },
+    [search.phase, cancelling, send, active],
+  );
+
+  const cancelSearch = useCallback((): void => {
+    if (search.phase !== 'searching') return;
+    // The button stays the cancel until the job says it ended: see the state's comment.
+    setCancelling(true);
+    void api
+      .cancelJob(search.jobId)
+      .catch(() => {
+        setCancelling(false);
+      });
+  }, [api, search]);
+
+  // A download is in view: the one this panel started, or one still running that it finds again.
+  useEffect(() => {
+    if (run !== null || jobs === undefined) return;
+    const found = runningDownload(jobs);
+    const parts = found === null ? null : labelParts(found.label);
+    if (found === null || parts === null) return;
+    setRun({ jobId: found.id, repo: parts.repo, file: parts.file, quant: null, add: { phase: 'waiting' }, cancelling: false });
+  }, [run, jobs]);
+
+  const start = useCallback((): void => {
+    if (open === null || chosen === null) return;
+    const file = fileOf(open, chosen);
+    const sha256 = file?.sha256 ?? null;
+    if (file === null || sha256 === null) return;
+    const { repo } = open;
+    // The row the download adds when the file is in place: this panel said it would, and says so again.
+    const add = addDraft({ file: file.path, runtimes: product?.runtimes ?? [], support: product?.support ?? [], taken });
+    if (add === null) return;
+    setStartWords(null);
+    void (async () => {
+      try {
+        const jobId = await api.dispatch({ action: 'download_model', repo, file: file.path, expected_sha256: sha256, add });
+        if (alive()) setRun({ jobId, repo, file: file.path, quant: file.quant, add: { phase: 'waiting' }, cancelling: false });
+      } catch (rejection) {
+        // The shell refused to start it: nothing was asked of the hub.
+        if (alive()) setStartWords(wordsOfRejection(rejection));
+      }
+    })();
+  }, [api, alive, open, chosen, product, taken]);
+
+  const cancelRun = useCallback((): void => {
+    if (run === null) return;
+    setRun({ ...run, cancelling: true });
+    void api.cancelJob(run.jobId).catch(() => undefined);
+  }, [api, run]);
+
+  const leaveRun = useCallback((): void => {
+    setRun(null);
+  }, []);
+
+  const result = useMemo(() => {
+    const parsed = job?.status === 'succeeded' ? DownloadResultSchema.safeParse(job.result) : null;
+    return parsed?.success === true ? parsed.data : null;
+  }, [job]);
+
+  const say = useCallback(
+    (add: AddState): void => {
+      if (alive()) setRun((current) => (current === null ? current : { ...current, add }));
+    },
+    [alive],
+  );
+
+  // The person adds a file the library did not (or could not) add: the draft of `register_model`.
+  const register = useCallback(
+    async (finished: DownloadResult): Promise<void> => {
+      const draft = registerDraft({ path: finished.path, repo: finished.repo, runtimes: product?.runtimes ?? [], support: product?.support ?? [], taken });
+      if (draft === null) {
+        say({ phase: 'failed', words: '' });
+        return;
+      }
+      say({ phase: 'adding' });
+      const outcome = await runAction({ action: 'register_model', draft });
+      if (!outcome.ok) {
+        say({ phase: 'failed', words: outcome.words });
+        return;
+      }
+      say({ phase: 'added', key: draft.key, name: draft.display_name });
+      onAdded?.({ key: draft.key, name: draft.display_name });
+    },
+    [product, taken, runAction, say, onAdded],
+  );
+
+  // A verified file ends the job with the row the library added, or with the words why it did not (a
+  // job that states neither was not asked to add one): the panel reads that, once per job (the effect
+  // runs twice in development).
+  useEffect(() => {
+    if (run === null || result === null || run.add.phase !== 'waiting' || added.current.has(run.jobId)) return;
+    added.current.add(run.jobId);
+    if (result.added === null) {
+      say({ phase: 'failed', words: result.add_error ?? '' });
+      return;
+    }
+    say({ phase: 'added', key: result.added.key, name: result.added.name });
+    onAdded?.(result.added);
+  }, [run, result, say, onAdded]);
+
+  const retryAdd = useCallback((): void => {
+    if (run !== null && result !== null) void register(result);
+  }, [run, result, register]);
+
+  return {
+    query,
+    setQuery: (next) => {
+      setQuery(next);
+      // The message about an empty search is about what was sent; typing answers it.
+      setSearch((current) => (current.phase === 'invalid' ? { phase: 'idle' } : current));
+    },
+    returnTo,
+    search,
+    busySearch: search.phase === 'searching' || cancelling,
+    runSearch,
+    cancelSearch,
+    seek,
+    open,
+    chosen,
+    openRepo: (repo) => {
+      openRepo(repo);
+    },
+    closeRepo: () => {
+      setReturnTo(openId);
+      setOpenId(null);
+    },
+    choose: (path) => {
+      setChosen(path);
+      setStartWords(null);
+    },
+    hasEngine,
+    run,
+    active,
+    job,
+    result,
+    start,
+    startWords,
+    cancelRun,
+    leaveRun,
+    retryAdd,
+    token,
+  };
+}

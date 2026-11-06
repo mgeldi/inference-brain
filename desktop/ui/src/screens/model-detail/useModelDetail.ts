@@ -1,0 +1,324 @@
+// Everything the model page knows and does, in one place: the row and where it runs, the preview of
+// what is saved and of what is staged, the slider and the choices, the way out of a memory that does
+// not fit, and the apply. The components draw it and own nothing.
+import { useCallback, useMemo, useState } from 'react';
+
+import type { ModelRow } from '../../api';
+import type { ProfileFacts } from '../../api/expert';
+import type { KnobEdit, ProfilePreview } from '../../api/preview';
+import { useApi, useAppState } from '../../app/AppContext';
+import { fieldsFor, catalogRowOf, slotFactor } from './apply';
+import type { PresetId, ThinkingId } from './choices';
+import { runningContext } from './context';
+import { ceilingOf, checkExact, exactEntryOf, type ExactEntry } from './exact';
+import { bookOf, identityOf, savedIdentity, type IdentityState } from './identity';
+import { KNOB, type Availability } from './knobs';
+import { railOf, type RailModel } from './rail';
+import type { Reading } from './reading';
+import { followersOf, memoryNoteOf, shownOf, type Follower, type MemoryNote } from './shown';
+import { isRunning, restartOf, savesConversation, type Restart } from './restart';
+import { PRESET_FIELDS, THINKING_FIELDS, withExpertEdits, withoutFields } from './expert/profile';
+import { costCandidates } from './candidates';
+import { useOptionCosts, type CostPrices } from './useCosts';
+import { argsOfRow, sameArgs } from './expert/raw';
+import { useProfileFacts } from './expert/useProfileFacts';
+import { editsOf, NOTHING_STAGED, type Staged } from './staging';
+import { useApply, type UseApply } from './useApply';
+import { useMemoryFix } from './useMemoryFix';
+import { useProfilePreview } from './usePreview';
+
+export interface ModelDetail {
+  readonly row: ModelRow;
+  readonly name: string;
+  readonly running: boolean;
+  /** The memory the running launch has, when this model runs. */
+  readonly runningContext: number | null;
+  readonly stops: readonly number[];
+  /** The stop the slider is at: where the row's memory is, or where it was moved to. `null` for a row that states none, which the control says and does not draw as a stop. */
+  readonly contextIndex: number | null;
+  readonly contextAvailability: Availability;
+  /** The figures the memory bounds that the row states above the bound, as the staged launch carries them. */
+  readonly followers: readonly Follower[];
+  /** What the memory and the rope scaling of the row say of each other, when something. */
+  readonly memoryNote: MemoryNote | null;
+  /** What is saved, as the preview reads the catalog. */
+  readonly baseline: ProfilePreview | null;
+  /** The preview whose gates the controls follow: what is saved, or (while raw arguments are being typed) what they would make. */
+  readonly gated: ProfilePreview | null;
+  /** What the rail shows: the staged edits when there are any, else what is saved. */
+  readonly shown: ProfilePreview | null;
+  readonly rail: RailModel | null;
+  readonly pending: boolean;
+  readonly error: string | null;
+  readonly staged: Staged;
+  readonly edits: readonly KnobEdit[];
+  /** Something is staged that apply would save, or a typed entry is still open: typed edits, raw arguments that differ from the saved ones, a changed name. */
+  readonly dirty: boolean;
+  /** Something is staged for the launch (typed edits or raw arguments), as against only a name. */
+  readonly launchDirty: boolean;
+  /** An entry is typed that cannot be saved as it stands (a name for apps another row has, a memory size that is not a number), or has not been taken over yet. */
+  readonly held: boolean;
+  /** Whether applying restarts the model that runs: a new name alone does not need it. */
+  readonly restarts: boolean;
+  /** The exact memory size as the field shows it. */
+  readonly exact: ExactEntry;
+  /** The name and the names for apps, as drafted and as they would be written. */
+  readonly identity: IdentityState;
+  /** The raw arguments the catalog row has. */
+  readonly savedArgs: readonly string[];
+  /** Whether the daemon previews raw arguments that are not saved (else the preview shows what is saved). */
+  readonly previewsArgs: boolean
+  /** Whether the daemon can say what the model file and the engine build are (the read of the Expert view, taken once for the page). */
+  readonly factsKnown: boolean;
+  /** What the file and the build are: the layers, the MTP head, the cache types, the locks. `null` until the shell answers, or for a daemon that cannot say. */
+  readonly facts: ProfileFacts | null;
+  /** Whether the model file carries the MTP head; `null` when the library could not read it. The presets are built for it. */
+  readonly mtpHead: boolean | null;
+  /** Whether the model file's chat template asks the model to think; `null` when it says nothing. */
+  readonly thinks: boolean | null;
+  readonly preset: PresetId | null;
+  /** The picture reader as the row has it, or as it is staged; `unknown` when the engine does not say. */
+  readonly vision: Reading<boolean>;
+  /** The thinking as the row has it, or as it is staged; `known(null)` is a row that sets none, `unknown` an engine with no thinking setting. */
+  readonly thinking: Reading<ThinkingId | null>;
+  /** The price of each option the page draws, by the page's own id, from one read of the row:
+   * the preset cards, the placement and cache choices, the look-ahead (`useCosts.ts`). */
+  readonly costs: CostPrices;
+  readonly memoryFix: number | null;
+  readonly restart: Restart;
+  readonly savesConversation: boolean;
+  readonly apply: UseApply;
+  readonly setContextIndex: (index: number) => void;
+  /** The pointer let go of the slider: the preview of where it stopped is asked for now. */
+  readonly commitContext: () => void;
+  readonly setPreset: (id: PresetId) => void;
+  readonly setVision: (on: boolean) => void;
+  readonly setThinking: (id: ThinkingId) => void;
+  readonly toggleRest: () => void;
+  /** Stages typed edits of the Expert view; a field staged again takes the new value. */
+  readonly setExpert: (edits: readonly KnobEdit[]) => void;
+  /** Takes back the staged Expert edits of `fields`. */
+  readonly unsetExpert: (fields: readonly string[]) => void;
+  /** Stages the raw arguments (the tokens of the field). */
+  readonly setArgs: (args: readonly string[]) => void;
+  /** Puts the memory slider at `tokens` per slot and stages it; nothing is saved. */
+  readonly stageContext: (tokens: number) => void;
+  /** The exact memory size is being typed: the text is kept, and nothing of it is staged until it is settled. */
+  readonly typeContext: (text: string) => void;
+  /** Takes the typed exact size over as the memory when it is a number the page accepts. */
+  readonly settleContext: () => void;
+  readonly setName: (text: string) => void;
+  readonly setAlias: (text: string) => void;
+  readonly fixMemory: () => void;
+  readonly discard: () => void;
+  /**
+   * Saves what is staged (and restarts, when the model runs); the preview's one-time change of the
+   * arguments goes with it. Resolves true when it was saved and, when asked for, restarted.
+   */
+  readonly save: () => Promise<boolean>;
+}
+
+/** A small stable figure of a string, so that a changed catalog row is a changed key. */
+function hashOf(text: string): string {
+  let hash = 5381;
+  for (let index = 0; index < text.length; index += 1) hash = ((hash << 5) + hash + text.charCodeAt(index)) | 0;
+  return String(hash);
+}
+
+export function useModelDetail(row: ModelRow): ModelDetail {
+  const key = row.key;
+  const api = useApi();
+  const dashboard = useAppState((state) => state.dashboard);
+  const product = useAppState((state) => state.product);
+  const catalogRow = useMemo(() => catalogRowOf(product, key), [product, key]);
+  const running = isRunning(dashboard, key);
+  const launchMemory = runningContext(dashboard, key);
+  // What the preview reads: the catalog row, and whether the model runs (its memory is the card's to give back).
+  const phase = dashboard?.status.transition?.phase ?? null;
+  // The engine words (UI8): moving the row onto another runtime is a change the preview and the
+  // facts must follow, and the saved row's `fields` state no engine.
+  const refreshKey = useMemo(
+    () => hashOf(JSON.stringify([catalogRow, running, phase, row.engine_family, row.backend_runtime])),
+    [catalogRow, running, phase, row.engine_family, row.backend_runtime],
+  );
+
+  const savedArgs = useMemo(() => argsOfRow(catalogRow?.fields ?? null), [catalogRow]);
+  const baseline = useProfilePreview(key, [], refreshKey);
+  // What the model file and the engine build are: the presets of the Simple view are bundles the
+  // file can run (the MTP head), the thinking choice is a choice of a model that thinks, and the
+  // Expert view reads its rows from the same answer. The read is taken again when the page moves
+  // the row to another engine (UI8): what the file states to one build can read differently to
+  // another.
+  const read = useProfileFacts(key, `${row.engine_family} ${row.backend_runtime}`);
+  const mtpHead = read.facts?.mtpHead ?? null;
+  const thinks = read.facts?.thinks ?? null;
+  const [staged, setStaged] = useState<Staged>(NOTHING_STAGED);
+  const edits = useMemo(() => editsOf(staged, baseline.state.preview, mtpHead), [staged, baseline.state.preview, mtpHead]);
+  const launchDirty = edits.length > 0 || staged.args !== null;
+  const live = useProfilePreview(key, edits, refreshKey, launchDirty, staged.args);
+  const staging = launchDirty;
+  const shown = staging ? (live.state.preview ?? baseline.state.preview) : baseline.state.preview;
+  const pending = staging ? live.state.pending : baseline.state.pending;
+  const error = staging ? live.state.error : baseline.state.error;
+
+  const gated = staged.args === null ? baseline.state.preview : shown;
+  // What the controls read as their value: the staged preview once an Expert edit is in, else what is saved.
+  const reading = Object.keys(staged.expert).length > 0 ? shown : baseline.state.preview;
+  const { stops, shownContext, contextIndex, contextAvailability, preset, vision, thinking } = useMemo(
+    () => shownOf({ row, baseline: baseline.state.preview, gated, reading, staged, launchMemory, mtpHead }),
+    [row, baseline.state.preview, gated, reading, staged, launchMemory, mtpHead],
+  );
+
+  const saved = useMemo(() => savedIdentity(key, catalogRow, row), [key, catalogRow, row]);
+  const book = useMemo(() => bookOf(dashboard, product), [dashboard, product]);
+  const served = book.rows.find((candidate) => candidate.key === key)?.served ?? null;
+  const identity = useMemo(
+    () => identityOf({ nameText: staged.nameText, aliasText: staged.aliasText, saved, self: { key, served }, book }),
+    [staged.nameText, staged.aliasText, saved, key, served, book],
+  );
+  const modelMax = (shown ?? baseline.state.preview)?.max_context?.tokens ?? null;
+  const ceiling = ceilingOf(modelMax, slotFactor(row));
+  const exact = exactEntryOf({ draft: staged.contextText, shown: shownContext, max: ceiling, known: modelMax !== null });
+  const held = exact.open || identity.aliasProblem !== null;
+  const restarts = launchDirty || identity.alias !== null;
+  const dirty = launchDirty || identity.name !== null || identity.alias !== null || held;
+
+  const rail = useMemo(() => (shown === null ? null : railOf(shown)), [shown]);
+  // The options the page draws, as candidate launches of the same row: each is what is staged, with
+  // that option's knobs in place of the staged ones. The shell prices the whole list in one read.
+  const candidates = useMemo(
+    () => costCandidates({ preview: gated, edits, mtpHead, facts: read.facts, llama: row.engine_family === 'llama-cpp' }),
+    [gated, edits, mtpHead, read.facts, row.engine_family],
+  );
+  const costs = useOptionCosts(key, candidates, refreshKey, api.costs !== undefined);
+  const memoryFix = useMemoryFix({
+    modelKey: key,
+    nofit: !pending && rail?.verdict.kind === 'nofit',
+    context: shownContext,
+    stops,
+    others: edits.filter((edit) => edit.field !== KNOB.context),
+    refreshKey,
+  });
+
+  const discard = useCallback(() => {
+    setStaged(NOTHING_STAGED);
+  }, []);
+  const apply = useApply(discard);
+  const clearPhase = apply.clear;
+
+  // A memory staged by the slider (or a recipe) is the page's memory: what was being typed is done with.
+  const change = useCallback(
+    (next: Partial<Staged>) => {
+      clearPhase();
+      setStaged((before) => ({ ...before, ...(next.context === undefined ? {} : { contextText: null }), ...next }));
+    },
+    [clearPhase],
+  );
+
+  const patch = useCallback(
+    (next: (before: Staged) => Partial<Staged>) => {
+      clearPhase();
+      setStaged((before) => ({ ...before, ...next(before) }));
+    },
+    [clearPhase],
+  );
+
+  const save = useCallback(async (): Promise<boolean> => {
+    if (catalogRow === null || held || (launchDirty && shown === null)) return false;
+    const lift = launchDirty ? (shown?.lift_required ?? null) : null;
+    const fields = fieldsFor({ row, catalog: catalogRow, edits, lift, args: staged.args, names: identity });
+    return apply.apply({ key, name: identity.nameShown, fields, restart: running && restarts, nameOnly: !restarts });
+  }, [apply, catalogRow, edits, held, identity, key, launchDirty, restarts, row, running, shown, staged.args]);
+
+  return {
+    row,
+    name: saved.name,
+    running,
+    runningContext: launchMemory,
+    stops,
+    contextIndex,
+    contextAvailability,
+    followers: followersOf(shown),
+    memoryNote: memoryNoteOf(shown, shownContext),
+    baseline: baseline.state.preview,
+    gated,
+    shown,
+    rail,
+    pending,
+    error,
+    staged,
+    edits,
+    dirty,
+    launchDirty,
+    held,
+    restarts,
+    exact,
+    identity,
+    savedArgs,
+    previewsArgs: api.expert !== undefined,
+    factsKnown: read.known,
+    facts: read.facts,
+    mtpHead,
+    thinks,
+    preset,
+    vision,
+    thinking,
+    costs,
+    memoryFix,
+    restart: restartOf(dashboard, key),
+    savesConversation: savesConversation(product),
+    apply,
+    setContextIndex: (index) => {
+      const tokens = stops[index];
+      if (tokens !== undefined) change({ context: tokens });
+    },
+    commitContext: live.flush,
+    setPreset: (id) => {
+      patch((before) => ({ preset: id, expert: withoutFields(before.expert, PRESET_FIELDS) }));
+    },
+    setVision: (on) => {
+      change({ vision: on });
+    },
+    setThinking: (id) => {
+      patch((before) => ({ thinking: id, expert: withoutFields(before.expert, THINKING_FIELDS) }));
+    },
+    setExpert: (next) => {
+      patch((before) => ({ expert: withExpertEdits(before.expert, next) }));
+    },
+    unsetExpert: (fields) => {
+      patch((before) => ({ expert: withoutFields(before.expert, fields) }));
+    },
+    setArgs: (args) => {
+      patch(() => ({ args: sameArgs(args, savedArgs) ? null : args }));
+    },
+    stageContext: (tokens) => {
+      change({ context: tokens });
+    },
+    typeContext: (text) => {
+      patch(() => ({ contextText: text }));
+    },
+    settleContext: () => {
+      patch((before) => {
+        const check = before.contextText === null ? null : checkExact(before.contextText, ceiling);
+        return check?.kind === 'ok' ? { context: check.tokens, contextText: null } : {};
+      });
+    },
+    setName: (text) => {
+      patch(() => ({ nameText: text }));
+    },
+    setAlias: (text) => {
+      patch(() => ({ aliasText: text }));
+    },
+    toggleRest: () => {
+      change({ placeRest: !staged.placeRest });
+    },
+    fixMemory: () => {
+      if (memoryFix !== null) change({ context: memoryFix });
+    },
+    discard: () => {
+      clearPhase();
+      discard();
+    },
+    save,
+  };
+}

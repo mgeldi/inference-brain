@@ -1,0 +1,48 @@
+{
+  "cases": [
+    {
+      "id": "r02_cache_block_over_a_narrow_head",
+      "model": "narrow",
+      "edits": [
+        {
+          "field": "kv.k",
+          "value": "q8_0"
+        },
+        {
+          "field": "kv.v",
+          "value": "q8_0"
+        }
+      ],
+      "warnings": [
+        {
+          "rule": "R-02",
+          "detail": "head size 80 is not a multiple of q8_0's block of 32",
+          "why": "the block of a quantised K/V cache type must divide the attention head size"
+        }
+      ]
+    },
+    {
+      "id": "r10_mtp_from_a_file_with_no_head",
+      "model": "plain",
+      "edits": [
+        {
+          "field": "speculative.mode",
+          "value": "mtp"
+        }
+      ],
+      "warnings": [
+        {
+          "rule": "R-10",
+          "detail": "the file states no `nextn_predict_layers` and its tensors hold no `blk.N.nextn.*` head",
+          "why": "speculative decoding by MTP runs the MTP head of the weights; a file without one fails at start-up"
+        }
+      ]
+    },
+    {
+      "id": "no_edit_no_warning",
+      "model": "narrow",
+      "edits": [],
+      "warnings": []
+    }
+  ]
+}

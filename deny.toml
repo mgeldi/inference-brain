@@ -1,0 +1,78 @@
+# Supply-chain policy for `cargo deny check`, the optional advisory and licence step of
+# scripts/check.sh (skipped with a warning when cargo-deny is not installed).
+# Written for cargo-deny 0.18 and later. Reference: https://embarkstudios.github.io/cargo-deny/
+
+[graph]
+# Every target and every feature, so the Windows-only crates and the optional tray and
+# host-performance dependencies are held to the same policy as the default build.
+all-features = true
+
+[advisories]
+version = 2
+# A RustSec vulnerability fails the check; a yanked release is a warning.
+yanked = "warn"
+# An ignored advisory is listed by id with the reason and the date to look at it again.
+# Both entries come with the desktop shell (the Tauri tree, docs/adr/0005-desktop-shell.md).
+ignore = [
+    # glib 0.18 `VariantStrIter` is unsound before glib 0.20. The crate is a transitive dependency of
+    # tauri through wry and tao, which still use the GTK3 bindings (gtk 0.18, glib 0.18). The desktop
+    # shell now calls the glib-based `webkit2gtk` binding directly (one safe call,
+    # `terminate_web_process`, desktop/src-tauri/src/webkit.rs; the same crate and version wry links),
+    # but nothing in this repository calls `VariantStrIter`, and the fix needs the GTK4 bindings.
+    # Look again 2027-01-30, or when a Tauri release moves off gtk 0.18.
+    { id = "RUSTSEC-2024-0429", reason = "glib 0.18 under tauri/wry/tao and the shell's direct webkit2gtk call; VariantStrIter is not called by this repository; the fix needs gtk4. Re-check 2027-01-30" },
+    # proc-macro-error 1.0.4 is unmaintained. It is a build-time proc-macro dependency of the GTK3
+    # bindings, so it never runs in the shipped binary. Look again 2027-01-30.
+    { id = "RUSTSEC-2024-0370", reason = "proc-macro-error 1.0.4, a build-time macro crate of the GTK3 bindings under tauri. Re-check 2027-01-30" },
+]
+
+[licenses]
+version = 2
+# A crate passes when its SPDX expression is satisfied by this list: `MIT OR GPL-2.0-only`
+# passes through the MIT arm, `Apache-2.0 AND ISC` needs both. Copyleft-only licences are not
+# listed, so a crate that offers nothing else fails.
+allow = [
+    "MIT",
+    "Apache-2.0",
+    "Unicode-3.0",
+    "Zlib",
+    "ISC",
+    "BSL-1.0",
+]
+
+# Permissive licences that only a few crates use. Each is listed for its crate alone, so a new
+# crate under one of them is a decision to take, not a silent pass.
+exceptions = [
+    # Public-domain dedication; the StatusNotifierItem tray (feature `tray`).
+    { allow = ["Unlicense"], crate = "ksni" },
+    # Constant-time comparisons for the TLS stack.
+    { allow = ["BSD-3-Clause"], crate = "subtle" },
+    # The Mozilla root certificate list, as data.
+    { allow = ["CDLA-Permissive-2.0"], crate = "webpki-roots" },
+
+    # The desktop shell (Tauri). MPL-2.0 is file-level copyleft: the crates are used unmodified from
+    # crates.io, so their source stays available there. They come with tauri-utils (HTML and CSS
+    # handling of the embedded front end). Re-check 2027-01-30.
+    { allow = ["MPL-2.0"], crate = "cssparser" },
+    { allow = ["MPL-2.0"], crate = "cssparser-macros" },
+    { allow = ["MPL-2.0"], crate = "dtoa-short" },
+    { allow = ["MPL-2.0"], crate = "option-ext" },
+    { allow = ["MPL-2.0"], crate = "selectors" },
+    # The brotli stack of tauri-utils (compressed embedded assets): BSD-3-Clause, brotli itself
+    # BSD-3-Clause AND MIT.
+    { allow = ["BSD-3-Clause"], crate = "alloc-no-stdlib" },
+    { allow = ["BSD-3-Clause"], crate = "alloc-stdlib" },
+    { allow = ["BSD-3-Clause"], crate = "brotli" },
+]
+
+[bans]
+# The library's stack (reqwest, rustls, zbus, ratatui) and the Tauri stack of the desktop
+# shell bring a second copy of several crates; they stay visible as warnings and do not
+# fail the check.
+multiple-versions = "warn"
+wildcards = "allow"
+
+[sources]
+# Only crates.io: no other registry and no git dependency.
+unknown-registry = "deny"
+unknown-git = "deny"

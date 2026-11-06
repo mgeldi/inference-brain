@@ -1,0 +1,427 @@
+{
+  "context_probe": {
+    "active": {
+      "id": 4,
+      "model": "first-model",
+      "preset": "balanced",
+      "profile": "quick",
+      "status": "running",
+      "current_context": 131072,
+      "completed_cases": 2,
+      "ok_cases": 1,
+      "failed_cases": 1,
+      "last_case_context": 262144,
+      "last_reported_context": null,
+      "last_case_status": "load_failed",
+      "output_dir": null
+    },
+    "last_estimate": {
+      "model": "first-model",
+      "preset": "balanced",
+      "configured_context": 65536,
+      "metadata_context": 262144,
+      "estimated_context": 217088,
+      "confidence": "metadata",
+      "kv_mib_per_token": 0.11,
+      "safety_margin_mib": 1024
+    },
+    "last_result": {
+      "id": 3,
+      "model": "first-model",
+      "preset": "balanced",
+      "profile": "quick",
+      "status": "completed",
+      "output_dir": "probe/3",
+      "recommended_context": 217088,
+      "can_apply": true,
+      "rows": [
+        {
+          "requested_context": 217088,
+          "reported_context": 217088,
+          "status": "ok",
+          "ready_model_mib": 19000,
+          "after_model_mib": 19400,
+          "decode_tps": 61.4,
+          "draft_acceptance": null,
+          "log": "case-1.log"
+        }
+      ]
+    },
+    "output_root": "probe"
+  },
+  "status_lent": {
+    "state": "running",
+    "model": "first-model",
+    "preset": null,
+    "port": null,
+    "backend_port": null,
+    "hibernation": {
+      "policy": null,
+      "state": "unknown",
+      "remembered_model": null,
+      "public_port": null,
+      "restore_mode": "",
+      "queued_requests": 0,
+      "running_requests": 0,
+      "admitted_requests": 0,
+      "idle_ms": 0,
+      "cache_usage": null,
+      "blocked_reason": null
+    },
+    "backend": null,
+    "pid": null,
+    "pid_start_time": null,
+    "process_generation": null,
+    "approval": {
+      "state": "unknown",
+      "model": null,
+      "port": null,
+      "backend": null,
+      "pid": null,
+      "startup": null
+    },
+    "fallback_model": "",
+    "recovery": null,
+    "lease": {
+      "holders": [
+        {
+          "id": "lease-1",
+          "holder": "render-job",
+          "pid": 4242,
+          "reason": "rendering",
+          "since_ms": 1700000000000
+        }
+      ],
+      "resume": {
+        "model": "first-model",
+        "need_mib": 19000,
+        "free_mib": 2000,
+        "stable_ms": 0
+      }
+    },
+    "last_event": "",
+    "log_dir": null,
+    "last_crash_log_dir": null,
+    "startup": null,
+    "request_telemetry": {
+      "model": null,
+      "source": null,
+      "gap": null,
+      "gateway": {
+        "started": 0,
+        "finished": 0,
+        "failed": 0,
+        "in_flight": 0,
+        "usage_answers": 0,
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "started_1m": 0,
+        "started_10m": 0,
+        "started_1h": 0
+      }
+    },
+    "configuration": null,
+    "transition": null,
+    "degraded": null
+  },
+  "hook_events": {
+    "events": [
+      {
+        "id": 90,
+        "timestamp_ms": 1700000000000,
+        "kind": "pre_start_hook",
+        "severity": "info",
+        "message": "voice-assistant: HTTP 200 before starting alpha (switch)",
+        "model": "alpha",
+        "pid": null,
+        "duration_ms": null
+      },
+      {
+        "id": 91,
+        "timestamp_ms": 1700000100000,
+        "kind": "pre_start_hook_failed",
+        "severity": "warn",
+        "message": "image-unload: no answer within 15000 ms; starting alpha anyway (switch)",
+        "model": "alpha",
+        "pid": null,
+        "duration_ms": null
+      }
+    ]
+  },
+  "history": {
+    "interval_ms": 5000,
+    "generation": 3,
+    "samples": [
+      {
+        "t_ms": 1700000000000,
+        "prompt_tps": null,
+        "decode_tps": 61.0,
+        "prompt_s": null,
+        "decode_s": 0.0,
+        "gpu_util": 55,
+        "power_w": 312.0,
+        "energy_mj": 0,
+        "generated": 0
+      },
+      {
+        "t_ms": 1700000005000,
+        "prompt_tps": null,
+        "decode_tps": 61.0,
+        "prompt_s": null,
+        "decode_s": 5.0,
+        "gpu_util": 55,
+        "power_w": 312.0,
+        "energy_mj": 1560000,
+        "generated": 300
+      },
+      {
+        "t_ms": 1700000010000,
+        "prompt_tps": null,
+        "decode_tps": 61.0,
+        "prompt_s": null,
+        "decode_s": 10.0,
+        "gpu_util": 55,
+        "power_w": 312.0,
+        "energy_mj": 3120000,
+        "generated": 600
+      },
+      {
+        "t_ms": 1700000015000,
+        "prompt_tps": null,
+        "decode_tps": 61.0,
+        "prompt_s": null,
+        "decode_s": 15.0,
+        "gpu_util": 55,
+        "power_w": 312.0,
+        "energy_mj": 4680000,
+        "generated": 900
+      },
+      {
+        "t_ms": 1700000020000,
+        "prompt_tps": null,
+        "decode_tps": 61.0,
+        "prompt_s": null,
+        "decode_s": 20.0,
+        "gpu_util": 55,
+        "power_w": 312.0,
+        "energy_mj": 6240000,
+        "generated": 1200
+      },
+      {
+        "t_ms": 1700000025000,
+        "prompt_tps": null,
+        "decode_tps": 61.0,
+        "prompt_s": null,
+        "decode_s": 25.0,
+        "gpu_util": 55,
+        "power_w": 312.0,
+        "energy_mj": 7800000,
+        "generated": 1500
+      },
+      {
+        "t_ms": 1700000030000,
+        "prompt_tps": null,
+        "decode_tps": 61.0,
+        "prompt_s": null,
+        "decode_s": 30.0,
+        "gpu_util": 55,
+        "power_w": 312.0,
+        "energy_mj": 9360000,
+        "generated": 1800
+      },
+      {
+        "t_ms": 1700000035000,
+        "prompt_tps": null,
+        "decode_tps": 61.0,
+        "prompt_s": null,
+        "decode_s": 35.0,
+        "gpu_util": 55,
+        "power_w": 312.0,
+        "energy_mj": 10920000,
+        "generated": 2100
+      },
+      {
+        "t_ms": 1700000040000,
+        "prompt_tps": null,
+        "decode_tps": 61.0,
+        "prompt_s": null,
+        "decode_s": 40.0,
+        "gpu_util": 55,
+        "power_w": 312.0,
+        "energy_mj": 12480000,
+        "generated": 2400
+      },
+      {
+        "t_ms": 1700000045000,
+        "prompt_tps": null,
+        "decode_tps": 61.0,
+        "prompt_s": null,
+        "decode_s": 45.0,
+        "gpu_util": 55,
+        "power_w": 312.0,
+        "energy_mj": 14040000,
+        "generated": 2700
+      },
+      {
+        "t_ms": 1700000050000,
+        "prompt_tps": null,
+        "decode_tps": 61.0,
+        "prompt_s": null,
+        "decode_s": 50.0,
+        "gpu_util": 55,
+        "power_w": 312.0,
+        "energy_mj": 15600000,
+        "generated": 3000
+      },
+      {
+        "t_ms": 1700000055000,
+        "prompt_tps": null,
+        "decode_tps": 61.0,
+        "prompt_s": null,
+        "decode_s": 55.0,
+        "gpu_util": 55,
+        "power_w": 312.0,
+        "energy_mj": 17160000,
+        "generated": 3300
+      }
+    ]
+  },
+  "history_unreported": {
+    "interval_ms": 5000,
+    "generation": 3,
+    "samples": [
+      {
+        "t_ms": 1700000000000,
+        "prompt_tps": null,
+        "decode_tps": 61.0,
+        "prompt_s": null,
+        "decode_s": 0.0,
+        "gpu_util": 55,
+        "power_w": null,
+        "energy_mj": null,
+        "generated": 0
+      },
+      {
+        "t_ms": 1700000005000,
+        "prompt_tps": null,
+        "decode_tps": 61.0,
+        "prompt_s": null,
+        "decode_s": 5.0,
+        "gpu_util": 55,
+        "power_w": null,
+        "energy_mj": null,
+        "generated": 300
+      },
+      {
+        "t_ms": 1700000010000,
+        "prompt_tps": null,
+        "decode_tps": 61.0,
+        "prompt_s": null,
+        "decode_s": 10.0,
+        "gpu_util": 55,
+        "power_w": null,
+        "energy_mj": null,
+        "generated": 600
+      },
+      {
+        "t_ms": 1700000015000,
+        "prompt_tps": null,
+        "decode_tps": 61.0,
+        "prompt_s": null,
+        "decode_s": 15.0,
+        "gpu_util": 55,
+        "power_w": null,
+        "energy_mj": null,
+        "generated": 900
+      },
+      {
+        "t_ms": 1700000020000,
+        "prompt_tps": null,
+        "decode_tps": 61.0,
+        "prompt_s": null,
+        "decode_s": 20.0,
+        "gpu_util": 55,
+        "power_w": null,
+        "energy_mj": null,
+        "generated": 1200
+      },
+      {
+        "t_ms": 1700000025000,
+        "prompt_tps": null,
+        "decode_tps": 61.0,
+        "prompt_s": null,
+        "decode_s": 25.0,
+        "gpu_util": 55,
+        "power_w": null,
+        "energy_mj": null,
+        "generated": 1500
+      },
+      {
+        "t_ms": 1700000030000,
+        "prompt_tps": null,
+        "decode_tps": 61.0,
+        "prompt_s": null,
+        "decode_s": 30.0,
+        "gpu_util": 55,
+        "power_w": null,
+        "energy_mj": null,
+        "generated": 1800
+      },
+      {
+        "t_ms": 1700000035000,
+        "prompt_tps": null,
+        "decode_tps": 61.0,
+        "prompt_s": null,
+        "decode_s": 35.0,
+        "gpu_util": 55,
+        "power_w": null,
+        "energy_mj": null,
+        "generated": 2100
+      },
+      {
+        "t_ms": 1700000040000,
+        "prompt_tps": null,
+        "decode_tps": 61.0,
+        "prompt_s": null,
+        "decode_s": 40.0,
+        "gpu_util": 55,
+        "power_w": null,
+        "energy_mj": null,
+        "generated": 2400
+      },
+      {
+        "t_ms": 1700000045000,
+        "prompt_tps": null,
+        "decode_tps": 61.0,
+        "prompt_s": null,
+        "decode_s": 45.0,
+        "gpu_util": 55,
+        "power_w": null,
+        "energy_mj": null,
+        "generated": 2700
+      },
+      {
+        "t_ms": 1700000050000,
+        "prompt_tps": null,
+        "decode_tps": 61.0,
+        "prompt_s": null,
+        "decode_s": 50.0,
+        "gpu_util": 55,
+        "power_w": null,
+        "energy_mj": null,
+        "generated": 3000
+      },
+      {
+        "t_ms": 1700000055000,
+        "prompt_tps": null,
+        "decode_tps": 61.0,
+        "prompt_s": null,
+        "decode_s": 55.0,
+        "gpu_util": 55,
+        "power_w": null,
+        "energy_mj": null,
+        "generated": 3300
+      }
+    ]
+  }
+}

@@ -1,0 +1,238 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: mgeldi <mgeldi@users.noreply.github.com>
+Date: Mon, 28 Sep 2026 00:02:04 +0200
+Subject: [PATCH 2/2] fix(server): pair prefill work with completed timing
+
+The first timing patch counts prompt usage at admission but adds time only at
+first output. A poll spanning a completed request and the next admission can
+therefore pair future work with old time and permanently inflate speed history.
+
+Publish prefill_tokens_total (non-cached work) and prefill_cached_tokens_total
+only at first output, together with prefill_seconds_total. The latter now sums
+frontend admission-to-output intervals only when non-cached work is positive;
+cache-only requests contribute reuse, not a work-time interval. These are
+frontend observations, not GPU kernel timings. Existing admitted usage counters
+and decode telemetry remain unchanged. An error/abort before output discards
+pending work; combined admission/output replies record admission first.
+
+Apply after 0001-feat-server-publish-cumulative-prefill-and-decode-ti.patch.
+---
+diff --git a/python/freetoken/server/stats.py b/python/freetoken/server/stats.py
+--- a/python/freetoken/server/stats.py
++++ b/python/freetoken/server/stats.py
+@@ -36,10 +36,16 @@
+         # decode is the time between its later output replies, and decode_tokens_total counts
+         # only the tokens those replies carried.
+         self.cached_prompt_tokens_total = 0
++        # Unlike admitted prompt usage, these counters complete together at first
++        # output. Only a prefill with non-cached work contributes a time interval;
++        # cache-only requests still contribute completed prefix reuse.
++        self.prefill_tokens_total = 0
++        self.prefill_cached_tokens_total = 0
+         self.prefill_seconds_total = 0.0
+         self.decode_seconds_total = 0.0
+         self.decode_tokens_total = 0
+         self._admitted_at: dict[int, float] = {}
++        self._pending_prefill: dict[int, tuple[int, int]] = {}
+         self._last_output_at: dict[int, float] = {}
+         self.kv_used_pages = 0
+         self.kv_total_pages = 0
+@@ -62,6 +68,7 @@
+         self._inflight.add(uid)
+         self._aborting.discard(uid)
+         self._admitted_at[uid] = time.monotonic() if now is None else now
++        self._pending_prefill[uid] = (0, 0)
+ 
+     def on_abort(self, uid: int) -> None:
+         if uid in self._inflight:
+@@ -70,15 +77,22 @@
+     def observe(self, reply: Any, now: float | None = None) -> None:
+         t = time.monotonic() if now is None else now
+         uid = getattr(reply, "uid", None)
+-        if getattr(reply, "completion_tokens_delta", 0) > 0:
+-            self._decode.append((t, reply.completion_tokens_delta))
+-            self.completion_tokens_total += reply.completion_tokens_delta
+-            self._observe_output_timing(uid, reply.completion_tokens_delta, t)
+         if getattr(reply, "prompt_tokens_delta", 0) > 0:
+             self._prefill.append((t, reply.prompt_tokens_delta))
+             self.prompt_tokens_total += reply.prompt_tokens_delta
+         if getattr(reply, "cached_tokens", 0) > 0:
+             self.cached_prompt_tokens_total += reply.cached_tokens
++        if uid in self._pending_prefill:
++            prompt, cached = self._pending_prefill[uid]
++            self._pending_prefill[uid] = (
++                prompt + max(0, getattr(reply, "prompt_tokens_delta", 0)),
++                cached + max(0, getattr(reply, "cached_tokens", 0)),
++            )
++        # A combined prompt/output reply must account for admission before timing.
++        if getattr(reply, "completion_tokens_delta", 0) > 0:
++            self._decode.append((t, reply.completion_tokens_delta))
++            self.completion_tokens_total += reply.completion_tokens_delta
++            self._observe_output_timing(uid, reply.completion_tokens_delta, t)
+         if getattr(reply, "kv_total_pages", 0) > 0:  # ignore 0/0 (prompt reply, owned-KV)
+             self.kv_used_pages = reply.kv_used_pages
+             self.kv_total_pages = reply.kv_total_pages
+@@ -92,6 +106,7 @@
+             self.vram_bytes = reply.gpu_mem_bytes
+         if getattr(reply, "finished", False):
+             self._admitted_at.pop(uid, None)
++            self._pending_prefill.pop(uid, None)
+             self._last_output_at.pop(uid, None)
+             if uid in self._inflight:
+                 self._inflight.discard(uid)
+@@ -106,8 +121,13 @@
+             # The first output reply ends prefill. Tokens riding on it (overlap can deliver
+             # several) were measured by no decode interval, so they are not decode work.
+             admitted = self._admitted_at.pop(uid, None)
++            prompt, cached = self._pending_prefill.pop(uid, (0, 0))
+             if admitted is not None:
+-                self.prefill_seconds_total += max(0.0, t - admitted)
++                evaluated = max(0, prompt - cached)
++                self.prefill_cached_tokens_total += min(prompt, cached)
++                if evaluated > 0:
++                    self.prefill_tokens_total += evaluated
++                    self.prefill_seconds_total += max(0.0, t - admitted)
+         else:
+             self.decode_seconds_total += max(0.0, t - last)
+             self.decode_tokens_total += tokens
+@@ -204,6 +224,8 @@
+             "prompt_tokens_total": tr.prompt_tokens_total,
+             "completion_tokens_total": tr.completion_tokens_total,
+             "cached_prompt_tokens_total": tr.cached_prompt_tokens_total,
++            "prefill_tokens_total": tr.prefill_tokens_total,
++            "prefill_cached_tokens_total": tr.prefill_cached_tokens_total,
+             "decode_tokens_total": tr.decode_tokens_total,
+             "prefill_seconds_total": round(tr.prefill_seconds_total, 6),
+             "decode_seconds_total": round(tr.decode_seconds_total, 6),
+diff --git a/tests/server/test_stats_timing.py b/tests/server/test_stats_timing.py
+--- a/tests/server/test_stats_timing.py
++++ b/tests/server/test_stats_timing.py
+@@ -43,7 +43,7 @@
+     # measured them, so counting them would inflate the decode rate.
+     tr = StatsTracker()
+     tr.on_new_user(1, now=0.0)
+-    tr.observe(reply(1, completion=4), now=1.0)
++    tr.observe(reply(1, prompt=10, completion=4), now=1.0)
+     tr.observe(reply(1, completion=2, finished=True), now=1.5)
+ 
+     assert tr.prefill_seconds_total == pytest.approx(1.0)
+@@ -55,8 +55,8 @@
+     tr = StatsTracker()
+     tr.on_new_user(1, now=0.0)
+     tr.on_new_user(2, now=0.0)
+-    tr.observe(reply(1, completion=1), now=1.0)
+-    tr.observe(reply(2, completion=1), now=2.0)
++    tr.observe(reply(1, prompt=10, completion=1), now=1.0)
++    tr.observe(reply(2, prompt=20, completion=1), now=2.0)
+     tr.observe(reply(1, completion=1, finished=True), now=3.0)
+     tr.observe(reply(2, completion=1, finished=True), now=3.0)
+ 
+@@ -64,17 +64,18 @@
+     assert tr.decode_seconds_total == pytest.approx(3.0)
+     assert tr.decode_tokens_total == 2
+     assert tr.active == 0
+-    assert not tr._admitted_at and not tr._last_output_at
++    assert not tr._admitted_at and not tr._last_output_at and not tr._pending_prefill
+ 
+ 
+ def test_a_request_that_fails_before_output_adds_no_time():
+     tr = StatsTracker()
+     tr.on_new_user(3, now=0.0)
++    tr.observe(reply(3, prompt=500), now=0.1)
+     tr.observe(reply(3, finished=True), now=5.0)
+ 
+     assert tr.prefill_seconds_total == 0.0
+     assert tr.decode_seconds_total == 0.0
+-    assert not tr._admitted_at
++    assert not tr._admitted_at and not tr._pending_prefill
+ 
+ 
+ def test_stats_document_publishes_the_timing_totals():
+@@ -101,3 +102,85 @@
+     assert requests["decode_tokens_total"] == 1
+     assert requests["prefill_seconds_total"] == pytest.approx(0.25)
+     assert requests["decode_seconds_total"] == pytest.approx(0.5)
++
++
++def stats_requests(tr):
++    state = SimpleNamespace(
++        stats=tr,
++        config=SimpleNamespace(
++            served_model_name="m", max_seq_len=4096,
++            served_modalities=set(), model_config=SimpleNamespace(),
++        ),
++    )
++    return build_stats(state, p95_ms=0, ttft_mean_ms=0)["requests"]
++
++
++def test_prefill_work_is_published_only_with_its_completed_timing():
++    tr = StatsTracker()
++    tr.on_new_user(1, now=0.0)
++    tr.observe(reply(1, prompt=100), now=0.1)
++    tr.observe(reply(1, completion=1, finished=True), now=1.0)
++    tr.on_new_user(2, now=2.0)
++    tr.observe(reply(2, prompt=1000, cached=100), now=2.1)
++
++    admitted = stats_requests(tr)
++    assert admitted["prompt_tokens_total"] == 1100
++    assert admitted.get("prefill_tokens_total") == 100
++    assert admitted.get("prefill_cached_tokens_total") == 0
++    assert admitted["prefill_seconds_total"] == pytest.approx(1.0)
++
++    tr.observe(reply(2, completion=1, finished=True), now=11.0)
++    completed = stats_requests(tr)
++    assert completed["prefill_tokens_total"] == 1000
++    assert completed["prefill_cached_tokens_total"] == 100
++    assert completed["prefill_seconds_total"] == pytest.approx(10.0)
++
++
++def test_abort_before_output_does_not_publish_unpaired_prefill_work():
++    tr = StatsTracker()
++    tr.on_new_user(1, now=0.0)
++    tr.observe(reply(1, prompt=500, cached=200), now=0.1)
++    tr.on_abort(1)
++    tr.observe(reply(1, finished=True), now=5.0)
++    aborted = stats_requests(tr)
++    assert aborted["prompt_tokens_total"] == 500
++    assert aborted.get("prefill_tokens_total") == 0
++    assert aborted.get("prefill_cached_tokens_total") == 0
++    assert aborted["prefill_seconds_total"] == 0.0
++
++    # Reusing the uid cannot inherit abandoned work.
++    tr.on_new_user(1, now=6.0)
++    tr.observe(reply(1, prompt=100, cached=20), now=6.1)
++    tr.observe(reply(1, completion=1, finished=True), now=7.0)
++    completed = stats_requests(tr)
++    assert completed["prefill_tokens_total"] == 80
++    assert completed["prefill_cached_tokens_total"] == 20
++    assert completed["prefill_seconds_total"] == pytest.approx(1.0)
++
++
++def test_combined_prompt_and_first_output_publish_the_same_work():
++    tr = StatsTracker()
++    tr.on_new_user(1, now=0.0)
++    tr.observe(reply(1, prompt=100, cached=20, completion=1, finished=True), now=1.0)
++    done = stats_requests(tr)
++    assert done.get("prefill_tokens_total") == 80
++    assert done.get("prefill_cached_tokens_total") == 20
++    assert done["prefill_seconds_total"] == pytest.approx(1.0)
++
++
++def test_cache_only_prefill_tracks_reuse_without_a_work_time_interval():
++    tr = StatsTracker()
++    tr.on_new_user(1, now=0.0)
++    tr.observe(reply(1, prompt=100, cached=100), now=0.1)
++    tr.observe(reply(1, completion=1, finished=True), now=2.0)
++    cached = stats_requests(tr)
++    assert cached.get("prefill_tokens_total") == 0
++    assert cached.get("prefill_cached_tokens_total") == 100
++    assert cached["prefill_seconds_total"] == 0.0
++
++    tr.on_new_user(2, now=3.0)
++    tr.observe(reply(2, prompt=100, completion=1, finished=True), now=4.0)
++    completed = stats_requests(tr)
++    assert completed["prefill_tokens_total"] == 100
++    assert completed["prefill_cached_tokens_total"] == 100
++    assert completed["prefill_seconds_total"] == pytest.approx(1.0)
+-- 
+2.55.0

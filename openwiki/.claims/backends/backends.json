@@ -1,0 +1,242 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:3eefe97a60158cfebe3da99d4f8246f4d7bba9a6d7d58084b1994aa415999a42",
+  "claims": [
+    {
+      "id": "claim_b2d895b905aa43a894f98de113926ebe",
+      "statement": "BackendKind has six variants (llama-cpp, vllm, ninfer, freetoken, strata, polystrata) listed in BackendKind::ALL, whose serde names are the catalog's backend_kind values; call sites ask capabilities() or spec() instead of branching on the kind.",
+      "evidence": [
+        {
+          "resource": "repo://src/backend_kind/mod.rs#L1-L80",
+          "version": "repo-lines-v1:sha256:3612402e1021db8abb762b4c5052876545d50792c534925577b8f72e937c9048:eyJzZWxlY3RlZExpbmVDb3VudCI6ODAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU1YzgyY2YzOGQ3OTNlMjE2YTc2MmFiM2JlMmVhZmYxYzIwMDk2MDVlNzhmMGRkZmU1YWZkZjg4YTU0NjQyYjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE2MGI3YTgwODM1MjNiMjAwYTU4MjUyMzg0YzQ1YzE4MGYyOTI0MGEwZTZhYjUxYTQ4MzRiNDUzMWNjZWNlYTYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_48470cc4732743d5bdeea2111c7f7ac8",
+      "statement": "Each backend kind declares one BackendCapabilities constant and one EngineSpec static in backend_kind/capabilities.rs; the capabilities cover http shutdown, slots path, prompt and conversation cache, parallel slots, slot context policy, artifact policy, process group, restart modes, context probe, weights-in-VRAM, layer offload, the telemetry strategy and the request fields the engine reads for itself.",
+      "evidence": [
+        {
+          "resource": "repo://src/backend_kind/capabilities.rs#L252-L310",
+          "version": "repo-lines-v1:sha256:eddf5496091fb101a2fc2e816d60551763a8c162296e2cdd022613c771b5c0c7:eyJzZWxlY3RlZExpbmVDb3VudCI6NTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNiMmZlNWMzYzFkYzczMDVlMTA0MWQ5MzAwOGIyMzllOGUxYzM0MDhjNTIxOTYwMmU5YzQ2NWU1YjhiZDY1OWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhmNzc0Yjk1NWEyMDM0ZmJmNzI1MGYyMzc2NWExYTY3Mjc4Mzc3ZDRjODQ3MjMxOWE4OWMyYmMwNjYzZWJkMzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdlMzg5YmE3Yjk5ZmEzZjZkZjcyM2ZlMTFkNWEyMDg5YmM2OTM2ZWYzNmRhZjQwYTVlNzQzZDI5ZmJmYzVkNDUifQ"
+        },
+        {
+          "resource": "repo://src/backend_kind/capabilities.rs#L357-L402",
+          "version": "repo-lines-v1:sha256:90cef4ea4294d76891a095d1b971a188ee38a27e46749794c8243adba2632019:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJkYzhmNDQ1Zjg1OTViMjMwMTJmN2IzNTgwOGM2MWIxNDk5YjE2ODJkZGM5ZDA5YTQ2MzYwMWM2MDdiN2U5ZGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYzZWRjZDk4ODY0NjgyN2Q3YWMzYTNhYzRhNWEyODYzMWQ0MGJiYzdmNmE5Yjk4MjY2Y2E1ZWUxYTRjZTQ3ODMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVjMGIyY2Y2NjM3NjI5ODBlZjlkYmUzMTNmMGZjNWIzZDFiNzcwNGNmNDliZjNhNWM2NjI0ZWI1YWI0ZmQyZDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJiNGVhZWU4YjRlMzIzYjc4Y2JlNmFkMGYzMzk2NDJlOGZiNTViNzhlMDMyN2U3ZjJhZWViNTdlZDE1MWZlMjEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_71704523b5ca463cadc00d7e1b551875",
+      "statement": "llama.cpp readiness is read from log markers with an allowed start time of 1,800 seconds, and the daemon adds --metrics to its launch because llama.cpp serves /metrics only when asked.",
+      "evidence": [
+        {
+          "resource": "repo://src/backend_kind/capabilities.rs#L404-L442",
+          "version": "repo-lines-v1:sha256:c9ca1e836ac73ae77248dc85f6a6f95f3edaf10c978b813499785a72fa2985c1:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc1M2Y4MjkyOTczYzc4Y2YxZjVmYTEwNGIxZjEzNmU2NDBlYmIzMTViYTU2ZGIzMzBlOWNiMGRiNjkyN2UxMjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRkZDljZWI3ZjQ3MzkxYzM1ZmJkZjNiMTMzZmEzZGJhZmJhZDc2ZGVhY2FkYTYxNGY3ODFiMGFhZTk2MzEwOGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc3ZjcyNzU5OWEyNTg5ZDhkOGU1ZjhkOWQ0NmM5ZTgyNTQ1MWFiMzk2MGJlMTQ1ZmVjODcwNGEyYmEwNmI3NGIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_be4b12b005954afbbb10fd7eca9fa237",
+      "statement": "vLLM and NInfer are ready when GET /health answers within a 30 second window; vLLM declares no telemetry source, while NInfer telemetry comes from a JSONL request log the launch names, with a fixed list of accepted log schema versions.",
+      "evidence": [
+        {
+          "resource": "repo://src/backend_kind/capabilities.rs#L455-L555",
+          "version": "repo-lines-v1:sha256:4c209c9ffd893863be55aef828fa8d02ddcb891baf27c5dbc1b4b98b95692fa9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI4NGQ3YjkzYTU3MzhlMmE4YzRhYmUyNTcxOTVmMTg2Y2E2OWVjZWI3NmRjZWE0YzkzNGNjNTFhNjVlOGM2ODllIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI3NzE5NTM3NjNhMGQ3NDg5Zjg2NWM4NmI4YjUxY2VmMzBiMzhhZGRmNzZkNWI0M2M4MzRiMTVlOWM5MjNjMzdmIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIxZDBmMTQ2NDcyNDQ5MWUxMWMyMWJjZDE3NTEwNGExZDc1OTg5MDNjYTEzNmI3NzY5OTc5MjUzNzM1NDczMjhhIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIyODE0NGU1OGZiOTQ3MGVlY2E0OWNlNWY0YjJhZjdjMDgyYjgwZDhiOGM3YTkyNTBkMTJhOTVkYWQ4ZWE3NmNmIn0"
+        },
+        {
+          "resource": "repo://src/backend_kind/capabilities.rs#L562-L646",
+          "version": "repo-lines-v1:sha256:89e92017fbdc9cf87284985f0aa8884a277757ba1ad22a8deb70025209e5a2a2:eyJzZWxlY3RlZExpbmVDb3VudCI6ODUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU4M2MwZTgwYWRkZGE3ODg2YTM2M2M4NDAwYzVlYTQxYzUwODYwYTNjZjMwMWU0OGQyYjg4MWRjZDc0ZDU0MTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc4MTM2ZjJlOTc4OGMyNWNkZGM1NGQ4OTMzNzlmODYxYTVkMzkxYmVkYzcxYjM5NTFiNmFmMjRhN2RmZWYzN2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM4M2Y0OGY0ZWIyYmVkM2QwOTVkYTRiNzAxZWExYzQ5NWRkNzc2YTVkOTA5ZjNiYmY4OWYxOWNlMWNiNjY2YWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAxYzlhZmQxMjI3ZDQwY2E1NTIyNTE3MmI3M2YyMGU2NTdlYzBkYWI3YmI0MDZiMTg3ZTJkYmY3MzczYTMyMGYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_abae0cd8e519452baf2b8268a4583763",
+      "statement": "FreeToken readiness requires /health to report status ok and maintenance serving, and its telemetry strategy polls the backend's /v1/stats endpoint.",
+      "evidence": [
+        {
+          "resource": "repo://src/backend_kind/capabilities.rs#L649-L668",
+          "version": "repo-lines-v1:sha256:b99f00a52b1bf79eb74fe0ccb3d0906fbad87027092276118c8f369683f27bd1:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIzOGRmM2U2YTc3NzcxMzA0NmE2NjBkMTg1ZGE4MzgyN2ZiN2YyMDljM2I0ZTBjNDM1NzhlNWU4Y2M5MzQ1NDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhMWQxYTYzMzkwMjI5Yzc5ODM0N2U4M2EwNDA1NDQxYzk0MDAwMzUyODRhZDE2OGMxYmY2Y2RmMWQ3MGEzNzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM4M2Y0OGY0ZWIyYmVkM2QwOTVkYTRiNzAxZWExYzQ5NWRkNzc2YTVkOTA5ZjNiYmY4OWYxOWNlMWNiNjY2YWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJlODBlMjA4Mjk4M2JlMGY0NDVhYjRkNjVmOGExYjY1NmM4NWM1OWNmOGUyMjI4OTc2ZDdhNjM2NzUwMTc5MDMifQ"
+        },
+        {
+          "resource": "repo://src/backend_kind/capabilities.rs#L742-L765",
+          "version": "repo-lines-v1:sha256:f1f3a711f49c3a77a73ce4ea0941b144b120f96302fa1cfe84e82635c5a54634:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNlYzY3OTc3NTVmYjlkZjE2YTE1MmFmN2IxZTQxNGIwNjYwZmY0NzNmNmViZjBlOGVkMmNhNGNkNjRhZDdiNGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5ZmE4MDAyMDczNjExMmM4Y2ExNWQxMDczYjg5MDQ5OWQ5YjIzOTJkNmU5ZDExZDcxM2EyNTFiYjhlNTJkZGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUxZDYzNmRlMjJkMDgyMWE0YTIwZjg5YjA3NGI1Y2VmODFiMzE2NzExYzJiNjZhZjhmYTc0M2M2MDRlZmQ3YTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI1NzhjMWM0NGEwMTQwODJhMWQyYmEyOTQzMmIyMzk0OTllMTNlYzdjMzJkNWM5MDUyYTAzNjY3MzRlOGZiMGQifQ"
+        },
+        {
+          "resource": "repo://src/performance/mod.rs#L361-L364",
+          "version": "repo-lines-v1:sha256:3b656e2387d9c51f5b6bbdf8e40cb9db22ac5f899d900833bccf226d914098eb:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTRkOTYzMDI0NmI2NmNmZGU5N2IzMWY1N2JjNTc2MTU0YjgxZTMzYzgzMzhiNzVhYTI5M2Y5YWJlNzZjZDYyMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2FjNTk4ZTU2MzUwNGU5ZGM3MjQwY2M2ODJlMDExYTRmOGU0NGU0N2ViYTUzYTc4NDMyMmQ4MmYyMjI2YzlkYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGE4OGU0YzgwNjA5MGEwYTNkOTczYTcyMjk3N2QxMGFiY2NmNmNlYmE3YzkzZjM3MzcwZTlmMWMxNGJjNmE5NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODNiODhhMzZhODE2MDNiM2IwZmVmZWU3ZTRjNThiMWEzYWZmYThiMTQxNmU5MmU5MGFmZTE4ODIyMmJhN2VjZCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_d1d62d8f75d6493484a64199be775f08",
+      "statement": "Strata declares a native HTTP shutdown at /unload with a 25 second bound, is the only backend with prompt_cache_writeback, requires /health loaded and monitors it after ready, and waits for /status busy false before a cache restore counts as idle.",
+      "evidence": [
+        {
+          "resource": "repo://src/backend_kind/capabilities.rs#L771-L853",
+          "version": "repo-lines-v1:sha256:2c59b65b30921545da461f75696816a1d578f499b39904e3c4b6df385ca49c25:eyJzZWxlY3RlZExpbmVDb3VudCI6ODMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc0YzY2OWMwMTE5NWQyOGI3MjRhZjNjYWVhYWRhNWIzZGY5MzIzOTY2ODU4M2U4MGU0YzI0NTQ4MWI3NjhiNzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc1OWM4MjQwOWY1OWIwN2ExNjA0MTcwMzQ0ODYzZDRiZjZkYjNjNjBjYWU1Y2ZjYzUxMDQ2OThhZTI3M2I2MTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM4M2Y0OGY0ZWIyYmVkM2QwOTVkYTRiNzAxZWExYzQ5NWRkNzc2YTVkOTA5ZjNiYmY4OWYxOWNlMWNiNjY2YWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVmYjc2MmIxNzI5Mzk5NzQ0NjZlNzhlNGU2YjMyYTc2Njg5MDBhMzBlM2U3MWIyYjc2OTI4ZDEwMTcwOTQwNjYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6f1fd96828824c0da3384076fd4f5cb3",
+      "statement": "PolyStrata is the poly variant of the Strata engine family: it mirrors Strata's HTTP shutdown, health and slot flags (--batch/--slots, 0 to 8, replicated context) but declares no prompt cache or conversation cache, and keeps a runtime-written --expert-profile option out of weight identity.",
+      "evidence": [
+        {
+          "resource": "repo://src/backend_kind/capabilities.rs#L855-L923",
+          "version": "repo-lines-v1:sha256:cf8cdfa28d233973cbdbdd30eeb1f803c8ed8c855626b6b8d13a752f9361ed7c:eyJzZWxlY3RlZExpbmVDb3VudCI6NjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ2NDA2NDU1NDRmNTZjNDRhNWFlYjk2Y2NkODYwNjkxOTJhMjVlODM4ZWM1M2I0NmMxYWIzMDEzODIzY2FlMDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI1Y2Y1ZmMyM2YyYTZkMjNjM2VhNTFlNzJmNWU4OTZjNzU1NWZiYWEwNWNkNWIxZWExODJiZjk2MThhOGU4MWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJkYjM0Zjc2ZWJjNjk3NDczNDIwOWQ0MWY5YTdkZTI3YWUzMTNlODc2NzIyOTc3ZjY1OTg5ODZiNzlhNjBiOTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ5ZWMzYjNmYzljZWRmMDgyMDRiY2M0YWUwYTVmMTMwYzhkODEzYjgxNTQ0ZWQ0NGVhYWJjYTA4ODEzOTg2MzYifQ"
+        },
+        {
+          "resource": "repo://src/backend_kind/strata_knobs.rs#L396-L404",
+          "version": "repo-lines-v1:sha256:35056294726c00226cf921a09ec16d98d276d12dfc00684d70eca544a9515282:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmM1YmQ3ZjFmNWNlOWMzMjBkMGQ3OTI0MGY3YmZjYmRhMWYwYTM0YTA1Y2Y0ZjQyYmFlMjg5MmI2NjkxYjFiZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTkyZmExNTk1NjRhZGRjYTBlYzExYjM3ZDYyOTFhOWJiM2I5YjQ1ZWViNjE2ODQ4ZTg4NDZmYzg4ZjYwNjgwMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTU0NWMzNjk3NzU4MzcwZDE1NWY1ZjlmNzY4ZWZjNTNiZWU0ZWY0NjA3MzVmYzA4MWVlZDNhNTFlNWMyNzg1OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_adcd7ab6580f4298931c780d7bdb30d8",
+      "statement": "NInfer lanes are set by --max-concurrency (at most 8, default 1) over one shared KV pool, and an overloaded NInfer rejects with 429, whereas llama.cpp's automatic slot count is 4 with a forced unified KV cache.",
+      "evidence": [
+        {
+          "resource": "repo://src/backend_kind/capabilities.rs#L357-L380",
+          "version": "repo-lines-v1:sha256:f64bd0a1c87776b99295a461bc2d5a5a89ec48492bb83c00f2ca307fa9af8e8f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJkYzhmNDQ1Zjg1OTViMjMwMTJmN2IzNTgwOGM2MWIxNDk5YjE2ODJkZGM5ZDA5YTQ2MzYwMWM2MDdiN2U5ZGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlYjNjM2U3NTZhNWE1MzA3YWRkNjc4MzM3YTRiMWJkMDYzZjVlNDFlMGRiNzcyYzIwMTAyOGE1MTQ4MjhlYmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVjMGIyY2Y2NjM3NjI5ODBlZjlkYmUzMTNmMGZjNWIzZDFiNzcwNGNmNDliZjNhNWM2NjI0ZWI1YWI0ZmQyZDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUzY2RiNzQ3NDM3YTZlYjNkMjUxNGQ3MDYwMDRlNjEyMjViZDk2MTI5ZWUzMDQ2MjljNTU4ZWRmZTE3NWM3ODcifQ"
+        },
+        {
+          "resource": "repo://src/backend_kind/capabilities.rs#L562-L590",
+          "version": "repo-lines-v1:sha256:04aaafc2f1172aa22e01a5d5af33c2b23ab34c9a73435db1d801a6126475e646:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU4M2MwZTgwYWRkZGE3ODg2YTM2M2M4NDAwYzVlYTQxYzUwODYwYTNjZjMwMWU0OGQyYjg4MWRjZDc0ZDU0MTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVhNzhlNjI0MjA2NjY2ODM5MmEyMzYxNzkwMDFkZDNlNGJiMmQyNDRhZjA4ZGI2MGZlNDM5YTMwY2MzOTkwNTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM4M2Y0OGY0ZWIyYmVkM2QwOTVkYTRiNzAxZWExYzQ5NWRkNzc2YTVkOTA5ZjNiYmY4OWYxOWNlMWNiNjY2YWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzNGFhODg2YmFiMThkYTYzYmU4Y2I1NWMxM2VmM2M1NWI4ZDgyNjlhMmQ1YTY2YjQzYjNkYzJhYTA4ZjQzMzkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_17041acfea9d494691b57e0ac8a70866",
+      "statement": "Backend adapters live one per module under src/backends, are registered in backends::adapter as EngineAdapter types pairing an EngineSpec with render(), and building a command is pure: it creates no directory and starts no process.",
+      "evidence": [
+        {
+          "resource": "repo://src/backends/adapter.rs#L1-L12",
+          "version": "repo-lines-v1:sha256:89df31f3a0b80fcba3bea562c1b68a109dec0fcf4e14a3d75fc31316f060b496:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxMzZhNDM2YWM2ZWM5Mjc3MzI1YjdkYzFmNDFlYjQxOTk2YmI0ZmRlODAwZjZlZGJjODNhMmE3ZjgxNWRlNjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkzODQyOWI1NjNjMTk2NzYyZTc3YWY2YzEzM2IwNTNmYzM4NTNmYjAwNGUwYmU3NzJjM2NiZTc4ZTIzM2ZkODUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJiYmY1MWM1ZjZkYjdmZDRlNDhjMWQ5OWQzNTVkMzk4YzI3YmM2NDMwZGQzNWI2ODJiMzYzMTg1YWVmZjFkZmIifQ"
+        },
+        {
+          "resource": "repo://src/backends/mod.rs#L1-L17",
+          "version": "repo-lines-v1:sha256:074beb8934956c3989781cbf1198668ed2f15bcbe308d53ee436075967b18e23:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFmYjU3MDg1ZDM4ZDkxZTgxYWFlNWFmOGJiNjlmYmI5NWQwNTZiMDY0MTcyMmFmN2EwMTRlMjIwMGU5YWY4ODQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJhOGM2OGJmYTM0NDAzYmVhYTFkMTY5MDQyN2RiYjE3NzAzMjFhNGY5MmMxZGJjMzllN2UyYTBlYmY3ZjBhODkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE3NTVjZTQxOGIyMzBlZDQzM2M2MDhlODk1YmE0YTQyNTY4NWJhNjYwM2Y4N2U4NmNkOTM2NzQ0OTEwYTU0YTgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ffd7b3885c9b450590defda725f5e573",
+      "statement": "The NInfer adapter writes --max-context and --kv-capacity itself and removes them from every other source, and its telemetry hook prepares the request-log file through a directory descriptor with a pinned identity, never failing the launch when the log cannot be prepared.",
+      "evidence": [
+        {
+          "resource": "repo://src/backends/ninfer/mod.rs#L1-L16",
+          "version": "repo-lines-v1:sha256:1774d8c94090f186804db74dbe7bb1602e680dafb48d1b6fe04d8e206dc98a5b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM1MzQ5NjJiZTBlNTMyZjhmNWRmNTRhY2YwM2U1NzE5NjJlNjBmMDYxNDQ2MWRhZmExYWFmY2MyZjg0NmM2NzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUwYzgxNTFjOTg2MzI0NThhNGRlNjM4Mzg2NjZhMjY1ZGViMTlmZjI3NzM1N2EzOGY1ZGM2MjIwM2ZmM2U1OTMifQ"
+        },
+        {
+          "resource": "repo://src/backends/ninfer/request_log.rs#L1-L9",
+          "version": "repo-lines-v1:sha256:a2d624931d503c07d2221020fed3d050d9782046319f20e9da378e43f3760c9d:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTI4NjM0YzM3ODUwMGYzYjA2ZDUyZTYwZTg0Zjk0MzhlMTY4NDRhNjM3MzY2NDc1YjZkN2U2NjQyZWZkODA3NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDVlNGQ4MjM0OWE5NTEwOGQ0ZjI2MzAxNTVmODViMzRlOTc4ZjFiZGY0YjA0NmI0ODNkOTYwYzVkYzE4OWIxNyJ9"
+        },
+        {
+          "resource": "repo://src/backends/ninfer/telemetry.rs#L1-L12",
+          "version": "repo-lines-v1:sha256:f58f2278156c88f6c179145c9e42466147cddab2f04618b5329aa70a424d9541:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYzZGNkYjU5NGU5YzRkNTA5OTI4ZTIxZTk3YjM2NDEzOGJhNGNjMzkyYWRlMmY4NmRhNmFjMjljMTUxMWM5OGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJhMzMyZmIxY2VjMzQyOTQzZTFhYWI4NGZhZjVkYzZkMDBmMGUzNDc0YzJlN2YwNWFhYjIzNzkzMzU0ZmIxNDQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBkN2EyYmIyNjFmNWY5YWFlMTY4YTk1Mzk0NzAzMTIxMWM5M2QxZTkwNzI1ZjZjMjRlZTI5ZWE1NDY3NzJjYzQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_aa222f5c07f04d97ac765c234ca3c8c1",
+      "statement": "Strata and PolyStrata embed Python adapter scripts with include_str! and accept only options their knob rows declare; PolyStrata refuses --skip-weight and --tail-skip because they leave experts out and change answers.",
+      "evidence": [
+        {
+          "resource": "repo://src/backend_kind/polystrata_knobs.rs#L1-L45",
+          "version": "repo-lines-v1:sha256:0013a56f1047f2541f8ecca81659a68400e084220350ef1c642dc9216c266fd2:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmMGJmODMzYjM5ZDI5M2U3YzgyOWNkNTdhYWIxMWY1NDMwNTBlOGJiODU2ZTlmYzM2NjZmOWNhNjQ1NTBlNmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk4Yzg4YzNlZjY3NjM4Y2RjMjNmYzNkYmJjNDkzNmE5OWM1OWNiMGU4MDE1ZmRlODExZjk3NzdmMjE0NjEwMDYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ2NTgwMTM3MjgwM2FiZGVkNmU4N2YyNGM3YWM1YTRkMTM5ZGYyZGI2OTM3Nzg2YThkNWIwMmMwOWFiMTkwMGMifQ"
+        },
+        {
+          "resource": "repo://src/backends/polystrata.rs#L23-L23",
+          "version": "repo-lines-v1:sha256:fd44fb3da69a0a51d29db9ab57bd8e94f7a96dae39ee4c42b3eab4137540f9a9:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmQ0NGZiM2RhNjlhMGE1MWQyOWRiOWFiNTdiZDhlOTRmN2E5NmRhZTM5ZWU0YzQyYjNlYWI0MTM3NTQwZjlhOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZmQ0NGZiM2RhNjlhMGE1MWQyOWRiOWFiNTdiZDhlOTRmN2E5NmRhZTM5ZWU0YzQyYjNlYWI0MTM3NTQwZjlhOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzNiOWM1YTg2YWI0MDM4OTRjZDk0NzdmNGE2ODg5ZWFjMzI3OTIxZmQyYzVjN2JhZDJlNjQ5NmE2NGIzMDQyMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjExMDVjMmY1N2M2OTc2OTVjZWQ5ZGEwNjhhZWMzNzUwMTU3MjA0MGNlZTJjZWQ4ODk4NzcwYjIwNzU5N2VlNSJ9"
+        },
+        {
+          "resource": "repo://src/backends/strata.rs#L1-L22",
+          "version": "repo-lines-v1:sha256:9b4184765486245c95f6bb245312bca993ad10d3854cf6170c94b3447d6a5053:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ3NzAzN2Y1MzFmYzFjNTg1MmI1NThhNGQ4MjYxNTM4N2ZiYTJiMmQzYmM1MTA3ZDQ0MjY2OGIyNzNhZTAwMjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0YjdmMWYxODk0Y2I1NGMxZDEzODQxM2Q0MDZmODJhOWNiMzMyZGI3NjEzODcyOTc0OWM3ZDlkYWQ0ODJiNWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc1MGYzOTFkZTE5ZWYzZTM0NDdhYmFhZDVhNGFkYTgyZjIwMzNlNTc5MmMzOTQxYjgwMjk1YmMzYjBjMGU4ZDIifQ"
+        },
+        {
+          "resource": "repo://src/backends/strata.rs#L38-L38",
+          "version": "repo-lines-v1:sha256:6974ac3595ca4dda865125992c50a59b89956a1124f7d788a5061e526cf9df23:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjk3NGFjMzU5NWNhNGRkYTg2NTEyNTk5MmM1MGE1OWI4OTk1NmExMTI0ZjdkNzg4YTUwNjFlNTI2Y2Y5ZGYyMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjk3NGFjMzU5NWNhNGRkYTg2NTEyNTk5MmM1MGE1OWI4OTk1NmExMTI0ZjdkNzg4YTUwNjFlNTI2Y2Y5ZGYyMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzllZDNmMjc4NTcxMjMwZWI2NDY0ZDFlYjFmNzgzOTE5YzA2MDljZjkyMGEzOTQxY2YyNDU4NjgwYTg4MTE1YiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmE0ODA3YWQ0MzRlZmM0ZDkyZDI3NmI4ZTEyMmFlMDJlM2VmNWEyZWZiOTgwNjhmM2QyZGI4MDMwNmZmZDg3YSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_40f5b68c332949d496c04476af026cd3",
+      "statement": "Engine capabilities of an installed runtime are detected by evaluating declared FeatureDecl rules (file exists, file contains, program contains, JSON field, version output, source hashes) on a single background prober thread after a catalog load, never under the Supervisor lock; an unevaluable rule leaves the feature Unknown instead of missing.",
+      "evidence": [
+        {
+          "resource": "repo://src/backend_kind/features.rs#L1-L110",
+          "version": "repo-lines-v1:sha256:da6648364b361d5b2a373f9a03fab06a1e2fec5d372d5d4a89d32207832abb19:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI4OWY1ZTY4ZTAwZGZmY2IwNzg2NTY2MDQ1Y2NiZmVlNmFmODQ4YTQ0NGI0ZDk0MjViNzA5YjFmNTNmMjZlYjJlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJlYTlkZmM3Njg1MjE0ZDEzZTE5YzBkYzk2MGQ0M2MzMThjNzk4NDBmOTI4ZWUxOTNlMDZiNTdhNzUyNWU4NmMyIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI2MzVkNzA4YmU3MjJkZmVlOWU5MjAwOGZiNjg0ZmU2Mjg4MTQ5OTliNTY0MTNiZDAxMDYzNjg2N2RiZGNjNDRjIn0"
+        },
+        {
+          "resource": "repo://src/backends/builds.rs#L1-L60",
+          "version": "repo-lines-v1:sha256:4ec56961cf9e179c7b8050c7cdff2b52d92e495df9b4a1f9f05aaa8303e8d931:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlmNGZmZWZhNjJmYWEwMjIxZWRlZTY0Y2RmNWI2ZWJlYTIxY2M0NGRhODg5ZGYxNmY1OTBlZmMwOWJjMjRiZmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEyOTZmMTcwNzRiMWY3OTJiYTA4ZTI4OTk5MzExNWIxZWI0N2JmNmQ4ZTI5YTgzNmVkN2FmNTlhOWEwOTg4NDkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_22d86226839c4d3aa205261991920f42",
+      "statement": "A launch plan reads engine build features through EngineBuilds::build_for, which answers from memory and returns the static all-Unknown build for a runtime nothing has been read from, so it is safe under any lock; a Strata version outside the qualified list is an Untested warning.",
+      "evidence": [
+        {
+          "resource": "repo://src/backend_kind/strata_knobs.rs#L401-L404",
+          "version": "repo-lines-v1:sha256:b852e7a9bb228fb674ef290bd7af2efb9995fd2141ededdfdd057a9562372741:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzdkZmQ5YmUyMWI3MzZhN2Y3NWVhZGQ3MmQwN2IzMjIyZTU2OWZiMTkwOWNiOWU4ZTgyMzY2NTlhNWYzNjM2MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTkyZmExNTk1NjRhZGRjYTBlYzExYjM3ZDYyOTFhOWJiM2I5YjQ1ZWViNjE2ODQ4ZTg4NDZmYzg4ZjYwNjgwMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODE1ZGM2MDY5MWYwYmMxYTM5ZTM1OWVhM2I3ODcwOWRiNmIzN2Q5ZjVkNmQ2MGZkMzg3ZTQxODgyMjc0OTBmMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://src/backends/builds.rs#L1-L40",
+          "version": "repo-lines-v1:sha256:e6fb78d97a614eea12d290910aee693688e8a6643f99b1d6b03655435b52a51b:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlmNGZmZWZhNjJmYWEwMjIxZWRlZTY0Y2RmNWI2ZWJlYTIxY2M0NGRhODg5ZGYxNmY1OTBlZmMwOWJjMjRiZmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM5NjBlYzRmNjRlNzk5ZmQyMzMzMmQ2YjU4YTMxY2MzZTQ0MmNiNDc1NGRjMjk5YWI3MTk1ZWZlODlmMDdjNzciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYyNjI4YzRiZTIzMGQ0NWE3ZTYzMzRhMDgxOTU4OTcyMDQ5OTE3NDU1MGRiMDkyZWIyMDRkNDg3YTVkMzQxZmQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_36a04fb69183468da3bdba4d3cff635b",
+      "statement": "Managed install recipes in product::recipes exist only for llama.cpp, FreeToken and vLLM on x86_64; NInfer, Strata and PolyStrata are adopted from an existing executable, and a recipe does not qualify a model or driver.",
+      "evidence": [
+        {
+          "resource": "repo://docs/backend-installers.md#L1-L82",
+          "version": "repo-lines-v1:sha256:a9d37c4b3c8e98aaf33a6461f52215bcc3986b5c78f1faab5ff7f9f14c3d6347:eyJzZWxlY3RlZExpbmVDb3VudCI6ODIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYxNDA2YmQ5NmYzZGEzNTA4OTY3Y2E3ZGFlYThjMzI2MmJjOTc4ZDlkMzgyNTBiYzdjZGEzZjgwNTU4MDJiNWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM5MzRlNmU5MGVlNDMzZjM4ZDBhODAzN2MyODAxODJiMjYwNjIwZmZkNzI2OTZhZTZkNTY0OTA5M2MwYzVjY2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/product/recipes.rs#L1-L40",
+          "version": "repo-lines-v1:sha256:9f798b828ce77687fb1983123384aa01559e9d8ec1f46112810a103fa98fe43e:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjczNWEwZTA4N2E4MGRhMzZhZWVjNmY5NDZkZmI5YzcxNDA2MzMxNDQ5NTg4ZGUzZGI3ODE5ODgxNWU3ZjY1ZjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk0MThjNjQzZWQzOTUwMjYwYWIxNzc0MmMyN2QzOThkZWRkMDdiYTFkZDg2YTlmYjVkYTZhOWYxZDQyNzFkNjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU1NmM2M2Y4NTZjOGZlNThlYmY2ZjA1NDQ3ZjY5MTdlMjU5MWE0Y2I2YjYzNzU5MjIwZTNmN2RmZGRiN2EzMDMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_322f9f98b97d40cd8ca86601b821beca",
+      "statement": "vLLM declares the thinking_token_budget request field (spellings --thinking-token-budget and --thinking_token_budget); the adapter refuses a launch argument from the row, preset or request that would fix it (reject_request_fields), and every other backend declares none.",
+      "evidence": [
+        {
+          "resource": "repo://src/backend_kind/capabilities.rs#L250-L267",
+          "version": "repo-lines-v1:sha256:f5ae078cd9e7fe493c3744c097e2a80e2ee82fbdb9113bc324c5f4c6d29ae44b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc4ZDUxNTEyNDdkYmVjYmYwZjg3YWQzNjRhZTFkZjUyMjYyYWYxMzBhOWJmM2YzOGEyYzhmM2Q4YWI0YWVhMzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUwOTY0Y2QyM2E0ZTMwYzFkZWM3MDQ1ZDJjYzhmNDE3ZTM3OTIzMzgyNTJlODc1YTJhNGExYzFjOTZkNzY2ZDcifQ"
+        },
+        {
+          "resource": "repo://src/backend_kind/capabilities.rs#L444-L454",
+          "version": "repo-lines-v1:sha256:9bf62099f053633e0ccf063287db5096d441afa3cbc38686c57e2172353398b5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkxMWU4YjYyZTMzYmM0ODQxYzg2YTUyYmJmZDQyNGFlNDFlMGJiZWE4MjQyMmQxMGUwZDIwYjlmMzA1ZmI0MGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYwYTIxMDViODFlNTMyNTlmZGRjYjg2MGZjZGJjYTljNTYwODczYWE0MGYyMTQxNGNjNmMwMDFjZWMxZDg3NTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc3ZjcyNzU5OWEyNTg5ZDhkOGU1ZjhkOWQ0NmM5ZTgyNTQ1MWFiMzk2MGJlMTQ1ZmVjODcwNGEyYmEwNmI3NGIifQ"
+        },
+        {
+          "resource": "repo://src/backends/common.rs#L246-L298",
+          "version": "repo-lines-v1:sha256:5eb7921d93185f1b586a55b1defcc7d073cf564d29e12409228f805230f0586d:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjZDZjMmI1N2I0YzQ5YzVjODhlY2QyZjQxM2UzNzg2NDUxNmI1OGRiN2MxZjk2NWEwOWJkOGFhMWJiMzc3NzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJlZjI1NzBmOWEzNzEzY2RhYTZkZDE0MjQwMTc1NWE3Mjk4ZjFiYWY1ZjRhYWJlODNjZjE0YmYxNTJlM2EyMTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg2YWU1NDdjZTc1YTQ4ZTdiZTQyZGI4NzJhMGE1MWQxN2ZlNGI0MTk3ZTVhNjI4MDU4MGQwMDEyZmU1OTg3YWQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e8ecf88342de4ead95fa75d2bd07db8f",
+      "statement": "The pin flag of parallel_slots is declared only by llama.cpp; with a stated slot count of two or more it makes the gateway admit parallel streams by slot number (pinned), otherwise by count.",
+      "evidence": [
+        {
+          "resource": "repo://src/backend_kind/capabilities.rs#L357-L380",
+          "version": "repo-lines-v1:sha256:f64bd0a1c87776b99295a461bc2d5a5a89ec48492bb83c00f2ca307fa9af8e8f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJkYzhmNDQ1Zjg1OTViMjMwMTJmN2IzNTgwOGM2MWIxNDk5YjE2ODJkZGM5ZDA5YTQ2MzYwMWM2MDdiN2U5ZGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlYjNjM2U3NTZhNWE1MzA3YWRkNjc4MzM3YTRiMWJkMDYzZjVlNDFlMGRiNzcyYzIwMTAyOGE1MTQ4MjhlYmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVjMGIyY2Y2NjM3NjI5ODBlZjlkYmUzMTNmMGZjNWIzZDFiNzcwNGNmNDliZjNhNWM2NjI0ZWI1YWI0ZmQyZDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUzY2RiNzQ3NDM3YTZlYjNkMjUxNGQ3MDYwMDRlNjEyMjViZDk2MTI5ZWUzMDQ2MjljNTU4ZWRmZTE3NWM3ODcifQ"
+        },
+        {
+          "resource": "repo://src/inference_gateway/slots.rs#L1-L60",
+          "version": "repo-lines-v1:sha256:9099f0e3ead08bdce7075c0d041556f510f59fa2215f5b1d518112eab4dcd834:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxMDhiMWI5MWI5NzgzOTM1NTk3ZGQyYzM2NDU1NGE1MWNmYjEzNDU1MzQyYjRiYTFhMmY5MWJlYTlhNzY3M2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYwZGRhNWMzZjYzMGVlZmMyZGRhZjA2OGIwNjIwMzcyZjVmMGI3OWE2ODEzYmU5NTg4YjYzZjc5YWVjNTBkNzQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZjZjEwZjYzNDFkMDJiYWY2MWNjZTVhNmNhMWVlZjBiODAxMDViNzRlMTE1YTI1MjhjNmU0YjVjMjMzNWUyZmEifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.6.1",
+    "at": "2026-10-29T10:32:43.265Z"
+  }
+}

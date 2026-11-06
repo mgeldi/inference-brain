@@ -1,0 +1,69 @@
+// The words and figures of the Hugging Face panel, put together from the catalog and the library's
+// own data, so that a component holds no string. The library's sentences (the reason a quant was
+// chosen, a refusal of the hub) are shown as they stand: they are its words, in English.
+import type { HubFile, RepoHit } from '../../api/huggingface';
+import type { I18n } from '../../i18n';
+import type { Verdict } from '../models/words';
+import { bytesText } from '../models/words';
+import { SPACE, MIDDLE_DOT } from '../../lib/symbols';
+import type { RepoFit } from './model';
+import { quantOf } from './model';
+
+export { bytesText };
+
+/** `1.2M`, `340`, `12K`: a count of downloads or likes, in the language's own compact form. */
+export function compact(i18n: I18n, value: number): string {
+  return new Intl.NumberFormat(i18n.locale, { notation: 'compact', maximumFractionDigits: 1 }).format(value);
+}
+
+/** The repository's name without its owner. */
+export function nameOf(repo: RepoHit): string {
+  return repo.repo.split('/').slice(1).join('/') || repo.repo;
+}
+
+/** The repository's owner. */
+export function ownerOf(repo: RepoHit): string {
+  return repo.repo.split('/')[0] ?? '';
+}
+
+/** "owner · 1.2M downloads · 340 likes", the second line of a result. */
+export function popularity(repo: RepoHit, i18n: I18n): string {
+  const parts = [
+    i18n.t(repo.downloads === 1 ? 'hf.count.download' : 'hf.count.downloads', { shown: compact(i18n, repo.downloads) }),
+    i18n.t(repo.likes === 1 ? 'hf.count.like' : 'hf.count.likes', { shown: compact(i18n, repo.likes) }),
+  ];
+  return parts.join(`${SPACE}${MIDDLE_DOT}${SPACE}`);
+}
+
+/** The fit verdict of a result in words, with the tone that draws it. */
+export function fitVerdict(fit: RepoFit, i18n: I18n): Verdict {
+  switch (fit.kind) {
+    case 'gpu':
+      return { tone: 'good', label: i18n.t('hf.fit.gpu') };
+    case 'system':
+      return { tone: 'half', label: i18n.t('hf.fit.system') };
+    case 'none':
+      return { tone: 'no', label: i18n.t('hf.fit.none') };
+    case 'unknown':
+      return { tone: 'idle', label: i18n.t('hf.fit.unknown') };
+    case 'unread':
+      return { tone: 'idle', label: i18n.t('hf.fit.unread') };
+  }
+}
+
+/** What the bar reads out. */
+export function fitBarLabel(fit: RepoFit, i18n: I18n): string {
+  if (fit.file === null) return i18n.t('hf.bar.none');
+  const size = bytesText(fit.file.bytes, i18n);
+  return i18n.t(fit.kind === 'none' ? 'hf.bar.smallest' : 'hf.bar.chosen', { quant: quantOf(fit.file), size });
+}
+
+/** "Q5_K_M · 25.1 GB": the quant and the size a result offers. */
+export function quantSize(file: HubFile, i18n: I18n): string {
+  return `${quantOf(file)}${SPACE}${MIDDLE_DOT}${SPACE}${bytesText(file.bytes, i18n)}`;
+}
+
+/** The first digits of a SHA-256, enough to read it aloud; the whole value is its tooltip. */
+export function shortDigest(digest: string): string {
+  return digest.slice(0, 12);
+}

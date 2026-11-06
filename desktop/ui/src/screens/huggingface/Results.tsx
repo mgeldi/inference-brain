@@ -1,0 +1,133 @@
+// What a search found: the repositories in the hub's own order, each with its licence, how many
+// people take it, the quant chosen for this PC with its size, and a fit bar at the one scale every
+// bar of the app shares (a mark at the card's size). A repository that would not answer stays in
+// the list with the hub's words, and a search with no hits says so. A row is one button over its
+// whole width: it opens the repository.
+import { TriangleAlert } from 'lucide-react';
+import { useEffect, useRef } from 'react';
+
+import type { RepoHit } from '../../api/huggingface';
+import { FitBar } from '../../components/domain/FitBar';
+import { FitLabel } from '../../components/state/FitLabel';
+import { Icon } from '../../components/ui/Icon';
+import { InlineEmpty } from '../../components/ui/EmptyState';
+import { Tag } from '../../components/ui/Tag';
+import { useI18n } from '../../i18n/react';
+import { cn } from '../../lib/cn';
+import { MIDDLE_DOT } from '../../lib/symbols';
+import { Legend } from '../models/Legend';
+import { SCALE } from '../models/words';
+import { repoFit } from './model';
+import { fitBarLabel, fitVerdict, nameOf, ownerOf, popularity, quantSize } from './words';
+
+/** The name as the one button of a row: its hit area is the whole row, and the focus ring draws round it. */
+const OPEN_BUTTON =
+  "block max-w-full truncate text-left after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-iris";
+
+interface RowProps {
+  readonly repo: RepoHit;
+  /** This is the row the person came back from: it takes the focus once, as the list is drawn. */
+  readonly focusMe: boolean;
+  readonly gpuGb: number | null;
+  readonly markGb: number;
+  readonly onOpen: (repo: RepoHit) => void;
+}
+
+function LicenceTag({ licence }: { readonly licence: string | null }) {
+  const { t } = useI18n();
+  return licence === null ? (
+    <Tag missing>{t('hf.licence.none')}</Tag>
+  ) : (
+    <Tag title={t('hf.licence.tip')} className="max-w-[16ch] truncate">
+      {licence}
+    </Tag>
+  );
+}
+
+function ResultRow({ repo, focusMe, gpuGb, markGb, onOpen }: RowProps) {
+  const i18n = useI18n();
+  const button = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (focusMe) button.current?.focus();
+    // Once, when the list is drawn: a later change of the row must not take the focus again.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const { t } = i18n;
+  const fit = repoFit(repo, gpuGb);
+  const verdict = fitVerdict(fit, i18n);
+  return (
+    <li className="relative grid min-w-0 gap-1.5 px-4 py-3 transition-colors duration-(--ib-duration-fast) hover:bg-hover">
+      <div className="flex min-w-0 items-center gap-2">
+        <h3 className="m-0 min-w-0 flex-1 truncate text-md leading-5 font-medium" title={repo.repo}>
+          <button
+            ref={button}
+            type="button"
+            className={OPEN_BUTTON}
+            onClick={() => {
+              onOpen(repo);
+            }}
+          >
+            {nameOf(repo)}
+          </button>
+        </h3>
+        <div className="relative z-1 flex flex-none items-center gap-1.5">
+          {repo.gated ? <Tag title={t('hf.gated.tip')}>{t('hf.gated.tag')}</Tag> : null}
+          <LicenceTag licence={repo.licence} />
+        </div>
+      </div>
+      <p className="m-0 flex min-w-0 items-baseline gap-1.5 text-xs text-fg-3">
+        <span className="min-w-0 truncate font-mono text-code" title={repo.repo}>
+          {ownerOf(repo)}
+        </span>
+        <span aria-hidden="true">{MIDDLE_DOT}</span>
+        <span className="flex-none whitespace-nowrap tabular-nums">{popularity(repo, i18n)}</span>
+      </p>
+      <FitBar gpuGb={fit.gpuGb} ramGb={fit.ramGb} doesNotFit={fit.doesNotFit} markGb={markGb} label={fitBarLabel(fit, i18n)} />
+      <div className="flex min-w-0 items-center gap-2 tabular-nums">
+        <FitLabel tone={verdict.tone} label={verdict.label} className="min-w-0" />
+        {fit.file === null ? null : <span className="ml-auto whitespace-nowrap text-fg-2">{quantSize(fit.file, i18n)}</span>}
+      </div>
+      {repo.note === null ? null : (
+        <p className="m-0 flex items-start gap-1.5 text-xs leading-[18px] text-fg-3">
+          <Icon icon={TriangleAlert} size={14} className="mt-0.5 text-warn" />
+          <span className="min-w-0 [overflow-wrap:anywhere]">{t('hf.row.note', { words: repo.note })}</span>
+        </p>
+      )}
+    </li>
+  );
+}
+
+interface ResultsProps {
+  readonly query: string;
+  readonly returnTo: string | null;
+  readonly repos: readonly RepoHit[];
+  readonly gpuGb: number | null;
+  readonly markGb: number;
+  readonly onOpen: (repo: RepoHit) => void;
+  readonly className?: string;
+}
+
+export function Results({ query, returnTo, repos, gpuGb, markGb, onOpen, className }: ResultsProps) {
+  const { t, tn, format } = useI18n();
+  if (repos.length === 0) {
+    return (
+      <InlineEmpty className={cn('min-h-[120px] content-center gap-1', className)}>
+        <span>{t('hf.none.title', { query })}</span>
+        <span className="text-xs">{t('hf.none.body')}</span>
+      </InlineEmpty>
+    );
+  }
+  return (
+    <section aria-label={t('hf.results.label')} className={cn('grid gap-2.5', className)}>
+      <p role="status" className="m-0 text-xs text-fg-3">
+        {tn('hf.results.count', repos.length, { query })}
+      </p>
+      <ul className="m-0 grid list-none divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface p-0 shadow-hi">
+        {repos.map((repo) => (
+          <ResultRow key={repo.repo} repo={repo} focusMe={repo.repo === returnTo} gpuGb={gpuGb} markGb={markGb} onOpen={onOpen} />
+        ))}
+      </ul>
+      <Legend markGb={markGb} scale={t('hf.legend.scale', { max: format.number(SCALE.max) })} />
+    </section>
+  );
+}

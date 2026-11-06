@@ -1,0 +1,59 @@
+# Copy to the checkout root before use; all paths are relative to this catalog.
+# Schema 2: the version is the first key, and a row may carry a typed profile table next to
+# the v1 keys it already has. A row's `args` stay a row key and come before the profile table.
+# A file without `schema` is the v1 form and needs no change.
+schema = 2
+
+[settings]
+default_model = "example-single"
+fallback_model = "example-single"
+default_preset = "balanced"
+default_port = 8081
+model_dir = "models"
+prompt_cache = false
+
+[backends.llama-cpp]
+kind = "llama-cpp"
+program = "runtimes/llama-cpp/bin/llama-server"
+
+[presets.balanced]
+args = []
+
+# Eight slots of 76800 tokens each. llama.cpp divides `-c` by the slot count, so the context a
+# v1 row would state is 8 x 76800 = 614400; here the profile states the parts and the catalog
+# works the total out. The launch gets `-c 614400 -np 8` from the profile; `args` does not
+# repeat them.
+[[models]]
+key = "example-swarm"
+display_name = "Example eight-slot model"
+file = "example.gguf"
+alias = "swarm"
+purpose = "parallel workers"
+quant = "Q4_K_M"
+kv = "K=q8_0,V=q8_0"
+backend = "llama.cpp"
+backend_kind = "llama-cpp"
+backend_runtime = "llama-cpp"
+hint = "Replace with a model that fits eight slots of this size in memory."
+args = ["--jinja", "--no-context-shift"]
+
+[models.profile]
+context_per_slot = 76800
+slots = 8
+slot_policy = "split_evenly"
+
+# A row of a schema 2 file may keep the v1 `context` key and have no profile at all.
+[[models]]
+key = "example-single"
+display_name = "Example single-slot model"
+file = "example.gguf"
+alias = "default"
+purpose = "general"
+context = 32768
+quant = "Q4_K_M"
+kv = "backend-default"
+backend = "llama.cpp"
+backend_kind = "llama-cpp"
+backend_runtime = "llama-cpp"
+hint = "Replace with a model that fits this context."
+args = []

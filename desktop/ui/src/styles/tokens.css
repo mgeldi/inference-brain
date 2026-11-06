@@ -1,0 +1,460 @@
+/* =====================================================================
+   Inference Brain · Calm Pro · design tokens
+   Source of truth for colour, type, space, radius, elevation, focus,
+   motion and layout. Values are px on purpose: Tauri's webview applies
+   Windows display scaling (100-200 %) itself; UI zoom uses webview zoom.
+
+   Theming
+     :root                      dark (default)
+     [data-theme="light"]       light, forced by the app
+     prefers-color-scheme       light when the OS asks and the app has not
+                                forced dark. The app should still write the
+                                resolved theme to <html data-theme> at boot;
+                                the media query covers first paint.
+     prefers-contrast / [data-contrast="more"]   raised lines and text tiers
+     forced-colors              Windows contrast themes, see base layer
+
+   Naming
+     --ib-<role>                 canonical tokens (this file)
+     --background, --primary...  shadcn/ui bridge at the end of :root, so
+                                 stock shadcn components render in Calm Pro
+     Tailwind keys = token name without "--ib-" (see tailwind.tokens.ts).
+     The accent is called "iris" so it never collides with shadcn's
+     "accent", which means a hover surface there.
+
+   The two light blocks below are generated from one list and must stay
+   identical. Edit both or regenerate.
+   ===================================================================== */
+
+:root {
+  color-scheme: dark;
+
+  /* surfaces */
+  --ib-ground: #08090A;
+  --ib-panel: #0F1012;
+  --ib-surface: #141518;
+  --ib-surface-2: #1A1B1F;
+  --ib-field: #0B0C0E;
+  --ib-hover: rgb(255 255 255 / 0.035);
+  --ib-press: rgb(255 255 255 / 0.06);
+  --ib-scrim: rgb(0 0 0 / 0.45);
+  --ib-dimmer: rgb(8 9 10 / 0.35);
+  /* borders */
+  --ib-line: #1E1F23;
+  --ib-line-strong: #2A2B30;
+  --ib-line-hover: #4D4F56;
+  --ib-line-field: #313238;
+  /* text */
+  --ib-fg: #EDEEF0;
+  --ib-fg-2: #A1A3AB;
+  --ib-fg-3: #82858E;
+  /* accent */
+  --ib-iris: #8C9BFF;
+  --ib-iris-soft: rgb(140 155 255 / 0.14);
+  --ib-primary: #EDEEF0;
+  --ib-primary-hover: #D2D3D6;
+  --ib-on-primary: #0B0C0E;
+  /* semantic */
+  --ib-good: #4CC38A;
+  --ib-good-fg: #4CC38A;
+  --ib-good-soft: rgb(76 195 138 / 0.12);
+  --ib-warn: #E2AE4A;
+  --ib-warn-fg: #E2AE4A;
+  --ib-warn-soft: rgb(226 174 74 / 0.12);
+  --ib-bad: #EB5757;
+  --ib-bad-fg: #EB5757;
+  --ib-bad-soft: rgb(235 87 87 / 0.12);
+  --ib-info: #8C9BFF;
+  /* data series */
+  --ib-series-1: #6F82F2;
+  --ib-series-2: #BC7F35;
+  --ib-series-3: #1EA28F;
+  --ib-series-4: #A05FB2;
+  --ib-series-5: #8E9036;
+  /* memory */
+  --ib-mem-weights: #6F82F2;
+  --ib-mem-cache: #BC7F35;
+  --ib-mem-engine: #5A5D66;
+  --ib-mem-other: #3A3C43;
+  --ib-mem-offload: #8A8D96;
+  --ib-mem-free: #1C1D21;
+  --ib-mem-over: #EB5757;
+  --ib-mem-mark: #A1A3AB;
+
+  /* elevation */
+  --ib-hi: inset 0 1px 0 rgb(255 255 255 / 0.035);
+  --ib-shadow-seg: 0 0 0 1px var(--ib-line-strong), 0 1px 2px rgb(0 0 0 / 0.2);
+  --ib-shadow-thumb: 0 0 0 1px rgb(0 0 0 / 0.25), 0 1px 3px rgb(0 0 0 / 0.4);
+  --ib-shadow-drawer: -24px 0 48px -12px rgb(0 0 0 / 0.45);
+  --ib-shadow-pop: 0 0 0 1px var(--ib-line-strong), 0 16px 48px rgb(0 0 0 / 0.55), 0 4px 12px rgb(0 0 0 / 0.35);
+
+  /* ---------- theme-independent ---------- */
+
+  /* type families. Inter and Geist Mono are SIL OFL 1.1; bundle the
+     woff2 files with the app. Inter ships with default glyphs: the
+     approved mockup rendered without cv11/ss01, keep them off. */
+  --ib-font-sans: "Inter", "Inter Variable", ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
+  --ib-font-mono: "Geist Mono", ui-monospace, "Cascadia Mono", "DejaVu Sans Mono", monospace;
+  --ib-font-features: normal;
+
+  /* type scale: size, line-height, tracking (Tailwind v4 naming) */
+  --ib-text-2xs: 11px;  --ib-text-2xs--line-height: 16px;  --ib-text-2xs--letter-spacing: 0em;
+  --ib-text-xs: 12px;   --ib-text-xs--line-height: 18px;   --ib-text-xs--letter-spacing: 0em;
+  --ib-text-sm: 13px;   --ib-text-sm--line-height: 20px;   --ib-text-sm--letter-spacing: -0.003em;
+  --ib-text-md: 14px;   --ib-text-md--line-height: 20px;   --ib-text-md--letter-spacing: -0.006em;
+  --ib-text-lg: 16px;   --ib-text-lg--line-height: 24px;   --ib-text-lg--letter-spacing: -0.012em;
+  --ib-text-xl: 20px;   --ib-text-xl--line-height: 28px;   --ib-text-xl--letter-spacing: -0.018em;
+  --ib-text-display: 44px; --ib-text-display--line-height: 48px; --ib-text-display--letter-spacing: -0.035em;
+  --ib-text-code: 12px; --ib-text-code--line-height: 20px; --ib-text-code--letter-spacing: 0em;
+
+  --ib-weight-regular: 400;
+  --ib-weight-medium: 500;
+  --ib-weight-semibold: 600;
+
+  /* space: 4px grid; 2, 6 and 10 exist for tight intra-control gaps */
+  --ib-space-2: 2px;   --ib-space-4: 4px;   --ib-space-6: 6px;   --ib-space-8: 8px;
+  --ib-space-10: 10px; --ib-space-12: 12px; --ib-space-16: 16px; --ib-space-20: 20px;
+  --ib-space-24: 24px; --ib-space-28: 28px; --ib-space-32: 32px; --ib-space-40: 40px;
+  --ib-space-48: 48px; --ib-space-64: 64px;
+
+  /* radius (names match Tailwind's defaults and shadcn's --radius: 8px) */
+  --ib-radius-sm: 4px;    /* kbd, tags, badges, rail ends */
+  --ib-radius-md: 6px;    /* buttons, inputs, nav items, segment items, tooltips */
+  --ib-radius-lg: 8px;    /* segmented track, verdict, textarea, toast, small cards */
+  --ib-radius-xl: 12px;   /* the panel, cards, lists, drawer-less dialogs, palette */
+  --ib-radius-full: 9999px;
+
+  /* focus */
+  --ib-focus-color: var(--ib-iris);
+  --ib-focus-width: 2px;
+  --ib-focus-offset: 1px;
+  --ib-field-halo: 0 0 0 3px var(--ib-iris-soft);
+  --ib-field-halo-bad: 0 0 0 3px var(--ib-bad-soft);
+
+  /* motion */
+  --ib-duration-fast: 120ms;      /* hover, press, tooltip fade, icon swap */
+  --ib-duration-moderate: 220ms;  /* side panel, palette, toast enter */
+  --ib-duration-exit: 160ms;      /* anything leaving */
+  --ib-duration-spin: 1100ms;     /* one turn of a loading glyph */
+  --ib-duration-pulse: 1600ms;    /* skeleton */
+  --ib-hold-copied: 1400ms;       /* copied check stays before reverting */
+  --ib-hold-toast: 5000ms;        /* auto-dismiss for neutral/good toasts */
+  --ib-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ib-ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ib-ease-linear: linear;
+
+  /* icons: Lucide at an absolute 1.5px stroke */
+  --ib-icon-sm: 14px;
+  --ib-icon-md: 16px;
+  --ib-icon-lg: 20px;
+  --ib-icon-stroke: 1.5px;
+
+  /* controls and rows */
+  --ib-h-xs: 22px;        /* small segment item, pill */
+  --ib-h-sm: 26px;        /* small button, select in dense rows */
+  --ib-h-md: 30px;        /* default button, input, select, stepper */
+  --ib-h-lg: 36px;        /* large button (first-run), mode tabs */
+  --ib-row-nav: 30px;
+  --ib-row-head: 34px;    /* table header, group header */
+  --ib-row-kv: 44px;      /* key-value rows, card header */
+  --ib-row-list: 52px;    /* model rows */
+  --ib-disabled-opacity: 0.45;
+
+  /* layout */
+  --ib-sidebar-w: 240px;
+  --ib-sidebar-w-rail: 56px;
+  --ib-topbar-h: 48px;
+  --ib-panel-inset: 8px;
+  --ib-content-max: 1260px;
+  --ib-content-max-wide: 1680px;  /* the page column from a 1500 px content area up (F8) */
+  --ib-content-pad-x: 40px;
+  --ib-content-pad-top: 28px;
+  --ib-rail-w: 340px;     /* right column on Home */
+  --ib-gap: 20px;         /* between cards */
+  --ib-drawer-w: 560px;
+  --ib-palette-w: 680px;
+  --ib-toast-w: 360px;
+
+  /* charts */
+  --ib-chart-h: 176px;
+  --ib-chart-line: 2px;
+  --ib-chart-wash: 0.16;  /* area wash opacity at the top, fading to 0 */
+
+  /* layering */
+  --ib-z-sticky: 5;
+  --ib-z-dimmer: 9;
+  --ib-z-drawer: 10;
+  --ib-z-scrim: 30;
+  --ib-z-popover: 35;     /* above a dialog's scrim: a menu or a select always opens from the topmost layer, also inside a dialog */
+  --ib-z-toast: 40;
+  --ib-z-tooltip: 50;
+
+  /* ---------- shadcn/ui bridge ---------- */
+  --background: var(--ib-panel);            /* content canvas, not the window ground */
+  --foreground: var(--ib-fg);
+  --card: var(--ib-surface);
+  --card-foreground: var(--ib-fg);
+  --popover: var(--ib-surface-2);
+  --popover-foreground: var(--ib-fg);
+  --primary: var(--ib-primary);
+  --primary-foreground: var(--ib-on-primary);
+  --secondary: var(--ib-surface-2);
+  --secondary-foreground: var(--ib-fg);
+  --muted: var(--ib-surface-2);
+  --muted-foreground: var(--ib-fg-3);
+  --accent: var(--ib-hover);                /* shadcn "accent" = hover surface */
+  --accent-foreground: var(--ib-fg);
+  --destructive: var(--ib-bad);
+  --border: var(--ib-line);
+  --input: var(--ib-line-field);
+  --ring: var(--ib-iris);
+  --chart-1: var(--ib-series-1);
+  --chart-2: var(--ib-series-2);
+  --chart-3: var(--ib-series-3);
+  --chart-4: var(--ib-series-4);
+  --chart-5: var(--ib-series-5);
+  --sidebar: var(--ib-ground);
+  --sidebar-foreground: var(--ib-fg-2);
+  --sidebar-primary: var(--ib-primary);
+  --sidebar-primary-foreground: var(--ib-on-primary);
+  --sidebar-accent: var(--ib-surface-2);    /* current nav item */
+  --sidebar-accent-foreground: var(--ib-fg);
+  --sidebar-border: var(--ib-line);
+  --sidebar-ring: var(--ib-iris);
+  --radius: 8px;
+}
+
+/* light, OS preference (unless the app forced dark) */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    color-scheme: light;
+    /* surfaces */
+    --ib-ground: #F1F1F3;
+    --ib-panel: #FFFFFF;
+    --ib-surface: #FAFAFB;
+    --ib-surface-2: #F3F3F5;
+    --ib-field: #FFFFFF;
+    --ib-hover: rgb(17 17 19 / 0.035);
+    --ib-press: rgb(17 17 19 / 0.06);
+    --ib-scrim: rgb(17 17 19 / 0.28);
+    --ib-dimmer: rgb(241 241 243 / 0.35);
+    /* borders */
+    --ib-line: #E9E9EC;
+    --ib-line-strong: #DCDCE1;
+    --ib-line-hover: #AEAFB5;
+    --ib-line-field: #D3D4DA;
+    /* text */
+    --ib-fg: #111113;
+    --ib-fg-2: #4B4D56;
+    --ib-fg-3: #686B74;
+    /* accent */
+    --ib-iris: #4F63D9;
+    --ib-iris-soft: rgb(79 99 217 / 0.10);
+    --ib-primary: #18181B;
+    --ib-primary-hover: #323235;
+    --ib-on-primary: #FFFFFF;
+    /* semantic */
+    --ib-good: #1F9D62;
+    --ib-good-fg: #167A4B;
+    --ib-good-soft: rgb(31 157 98 / 0.10);
+    --ib-warn: #A87A0E;
+    --ib-warn-fg: #8A6200;
+    --ib-warn-soft: rgb(168 122 14 / 0.10);
+    --ib-bad: #D93F3F;
+    --ib-bad-fg: #C13030;
+    --ib-bad-soft: rgb(217 63 63 / 0.08);
+    --ib-info: #4F63D9;
+    /* data series */
+    --ib-series-1: #4F63D9;
+    --ib-series-2: #C27A1E;
+    --ib-series-3: #0F9B89;
+    --ib-series-4: #7D4D8C;
+    --ib-series-5: #7F8026;
+    /* memory */
+    --ib-mem-weights: #4F63D9;
+    --ib-mem-cache: #C27A1E;
+    --ib-mem-engine: #9C9EA6;
+    --ib-mem-other: #D4D5DA;
+    --ib-mem-offload: #7D808A;
+    --ib-mem-free: #EEEEF1;
+    --ib-mem-over: #D93F3F;
+    --ib-mem-mark: #4B4D56;
+    --ib-hi: inset 0 1px 0 rgb(255 255 255 / 0.6);
+    --ib-shadow-seg: 0 0 0 1px var(--ib-line-strong), 0 1px 2px rgb(17 17 19 / 0.06);
+    --ib-shadow-thumb: 0 0 0 1px rgb(17 17 19 / 0.14), 0 1px 3px rgb(17 17 19 / 0.18);
+    --ib-shadow-drawer: -24px 0 48px -12px rgb(17 17 19 / 0.12);
+    --ib-shadow-pop: 0 0 0 1px var(--ib-line-strong), 0 16px 40px rgb(17 17 19 / 0.12), 0 4px 10px rgb(17 17 19 / 0.06);
+  }
+}
+
+/* light, forced by the app */
+:root[data-theme="light"] {
+  color-scheme: light;
+  /* surfaces */
+  --ib-ground: #F1F1F3;
+  --ib-panel: #FFFFFF;
+  --ib-surface: #FAFAFB;
+  --ib-surface-2: #F3F3F5;
+  --ib-field: #FFFFFF;
+  --ib-hover: rgb(17 17 19 / 0.035);
+  --ib-press: rgb(17 17 19 / 0.06);
+  --ib-scrim: rgb(17 17 19 / 0.28);
+  --ib-dimmer: rgb(241 241 243 / 0.35);
+  /* borders */
+  --ib-line: #E9E9EC;
+  --ib-line-strong: #DCDCE1;
+  --ib-line-hover: #AEAFB5;
+  --ib-line-field: #D3D4DA;
+  /* text */
+  --ib-fg: #111113;
+  --ib-fg-2: #4B4D56;
+  --ib-fg-3: #686B74;
+  /* accent */
+  --ib-iris: #4F63D9;
+  --ib-iris-soft: rgb(79 99 217 / 0.10);
+  --ib-primary: #18181B;
+  --ib-primary-hover: #323235;
+  --ib-on-primary: #FFFFFF;
+  /* semantic */
+  --ib-good: #1F9D62;
+  --ib-good-fg: #167A4B;
+  --ib-good-soft: rgb(31 157 98 / 0.10);
+  --ib-warn: #A87A0E;
+  --ib-warn-fg: #8A6200;
+  --ib-warn-soft: rgb(168 122 14 / 0.10);
+  --ib-bad: #D93F3F;
+  --ib-bad-fg: #C13030;
+  --ib-bad-soft: rgb(217 63 63 / 0.08);
+  --ib-info: #4F63D9;
+  /* data series */
+  --ib-series-1: #4F63D9;
+  --ib-series-2: #C27A1E;
+  --ib-series-3: #0F9B89;
+  --ib-series-4: #7D4D8C;
+  --ib-series-5: #7F8026;
+  /* memory */
+  --ib-mem-weights: #4F63D9;
+  --ib-mem-cache: #C27A1E;
+  --ib-mem-engine: #9C9EA6;
+  --ib-mem-other: #D4D5DA;
+  --ib-mem-offload: #7D808A;
+  --ib-mem-free: #EEEEF1;
+  --ib-mem-over: #D93F3F;
+  --ib-mem-mark: #4B4D56;
+  --ib-hi: inset 0 1px 0 rgb(255 255 255 / 0.6);
+  --ib-shadow-seg: 0 0 0 1px var(--ib-line-strong), 0 1px 2px rgb(17 17 19 / 0.06);
+  --ib-shadow-thumb: 0 0 0 1px rgb(17 17 19 / 0.14), 0 1px 3px rgb(17 17 19 / 0.18);
+  --ib-shadow-drawer: -24px 0 48px -12px rgb(17 17 19 / 0.12);
+  --ib-shadow-pop: 0 0 0 1px var(--ib-line-strong), 0 16px 40px rgb(17 17 19 / 0.12), 0 4px 10px rgb(17 17 19 / 0.06);
+}
+
+/* responsive layout tokens (CSS px after display scaling) */
+@media (max-width: 1439px) {
+  :root { --ib-content-pad-x: 28px; --ib-content-pad-top: 24px; --ib-rail-w: 300px; }
+}
+@media (max-width: 1099px) {
+  :root { --ib-content-pad-x: 20px; --ib-content-pad-top: 20px; --ib-gap: 16px; }
+}
+@media (max-width: 959px) {
+  :root { --ib-sidebar-w: var(--ib-sidebar-w-rail); }
+}
+
+/* increased contrast: OS setting or the app's [data-contrast="more"] */
+@media (prefers-contrast: more) {
+  :root {
+    --ib-line: #34363C;
+    --ib-line-strong: #5A5D66;
+    --ib-line-field: #6A6D76;
+    --ib-fg-3: #A1A3AB;
+    --ib-fg-2: #C4C6CC;
+    --ib-mem-other: #4A4D55;
+  }
+}
+@media (prefers-contrast: more) and (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --ib-line: #C4C5CC;
+    --ib-line-strong: #8A8D96;
+    --ib-line-field: #7D808A;
+    --ib-fg-3: #4B4D56;
+    --ib-fg-2: #33353C;
+    --ib-mem-other: #B9BBC2;
+  }
+}
+@media (prefers-contrast: more) {
+  :root[data-theme="light"] {
+    --ib-line: #C4C5CC;
+    --ib-line-strong: #8A8D96;
+    --ib-line-field: #7D808A;
+    --ib-fg-3: #4B4D56;
+    --ib-fg-2: #33353C;
+    --ib-mem-other: #B9BBC2;
+  }
+}
+:root[data-contrast="more"] {
+    --ib-line: #34363C;
+    --ib-line-strong: #5A5D66;
+    --ib-line-field: #6A6D76;
+    --ib-fg-3: #A1A3AB;
+    --ib-fg-2: #C4C6CC;
+    --ib-mem-other: #4A4D55;
+}
+:root[data-theme="light"][data-contrast="more"] {
+    --ib-line: #C4C5CC;
+    --ib-line-strong: #8A8D96;
+    --ib-line-field: #7D808A;
+    --ib-fg-3: #4B4D56;
+    --ib-fg-2: #33353C;
+    --ib-mem-other: #B9BBC2;
+}
+
+/* reduced motion: OS setting or the app's [data-motion="reduce"] */
+@media (prefers-reduced-motion: reduce) {
+  :root { --ib-duration-fast: 0ms; --ib-duration-moderate: 0ms; --ib-duration-exit: 0ms; }
+}
+:root[data-motion="reduce"] { --ib-duration-fast: 0ms; --ib-duration-moderate: 0ms; --ib-duration-exit: 0ms; }
+
+/* =====================================================================
+   Base layer. Same layer name as Tailwind v4, so it merges.
+   ===================================================================== */
+@layer base {
+  html {
+    font-family: var(--ib-font-sans);
+    font-size: var(--ib-text-sm);
+    line-height: var(--ib-text-sm--line-height);
+    letter-spacing: var(--ib-text-sm--letter-spacing);
+    font-feature-settings: var(--ib-font-features);
+    color: var(--ib-fg);
+    background: var(--ib-ground);
+  }
+  ::selection { background: var(--ib-iris-soft); color: var(--ib-fg); }
+  :focus-visible {
+    outline: var(--ib-focus-width) solid var(--ib-focus-color);
+    outline-offset: var(--ib-focus-offset);
+  }
+  * { scrollbar-width: thin; scrollbar-color: var(--ib-line-strong) transparent; }
+  /* WebKitGTK (Linux) ignores scrollbar-color */
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-thumb { background: var(--ib-line-strong); border-radius: 10px; border: 3px solid transparent; background-clip: content-box; }
+  ::-webkit-scrollbar-track { background: transparent; }
+
+  /* Motion contract. Hyprland does not fire visibilitychange on a
+     workspace switch, so the app sets <html data-window="hidden"> itself
+     (window occluded, minimised, other workspace). Every CSS animation
+     pauses; JS loops (chart ticker, rAF) must read the same flag. */
+  :root[data-window="hidden"] *,
+  :root[data-window="hidden"] *::before,
+  :root[data-window="hidden"] *::after { animation-play-state: paused !important; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0ms !important; }
+  }
+  :root[data-motion="reduce"] *, :root[data-motion="reduce"] *::before, :root[data-motion="reduce"] *::after {
+    animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0ms !important;
+  }
+
+  /* Windows contrast themes: let the system colours through */
+  @media (forced-colors: active) {
+    :focus-visible { outline-color: Highlight; }
+    svg { forced-color-adjust: auto; }
+  }
+}

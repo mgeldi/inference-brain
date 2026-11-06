@@ -1,0 +1,216 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:505bf96e16c13f60d810437838fb0f111e4b767f425a4fa360a1790d3e343a9c",
+  "claims": [
+    {
+      "id": "claim_0003283e482c472abf3ac767b294d281",
+      "statement": "The gateway's head check (bearer token, Host, Origin) runs after the request head and before the body is read, so a refused peer never charges the body budget, takes a queue place or dials the backend.",
+      "evidence": [
+        {
+          "resource": "repo://src/inference_gateway.rs#L676-L693",
+          "version": "repo-lines-v1:sha256:79af916543a6b8c7e60bfc2619ed7eabb6cb1d4b8d69a6e36360928e95f6b67c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY1MWI4NDlhOWU5MDcxNDkyZTgzOTg0ZjYwY2I5M2FkMjg3ODQ4NzVlZmRjNTM5NTUyZDBhNDAzM2I0NTg0MjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZkYzE3MmRjODQxYTk4OGU4ZjE4YTM3MzIxZGVmNjc5YTJjZGQ1NTQ0MjRmM2YwNTFkNjVkZjZlZTQ1OWIwN2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI0YTM2NWE5MGVjMTFlOTA0MzI3NTJjZjkzNzZlYzVlZDM2YjgwYmE1ZThlNjg1NGZjZjk4OTcwZDMwNDQ0NjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJhODRmNDNiYzY3ZWNhMGRkNjRmMDg1N2Y4NGYzMDQ0ZjY3MDc3Mzc4MDJjMGRjMDQxMDM5N2U2ZTc3MGU2MTQifQ"
+        },
+        {
+          "resource": "repo://src/inference_gateway/auth.rs#L1-L30",
+          "version": "repo-lines-v1:sha256:4f6348792b32f6aae364d00b5f33a9b417173ba1b97d79364ecf1e4de56f6f31:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIzODkyNzQ3M2VjNmI2ODdhNTdkY2ViMDA5ODM5ZWNlMWE0MDBlYjNkMTE4Njc1ZjBjZDc1OTQ0NjI2YWQ0MTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUzZDliZmZjMjJhN2E2OTZlMjgwYThiYmExMjcyMzU2ZTczNjA0ZDM4OWU4N2E1MDRlYmE3OTBmMTNlZjhiNTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMxYTMyNjM0MjQ4ZTNhN2JkYzY3NTJiOGVjODExYzBmOGI4MzRmYWNhZTgwOGE5ZjBiZmYxZmU0Zjc1MWFjZWIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_14b33ce7a576457d9e61a89ddb0deccd",
+      "statement": "In token mode every peer, loopback included, must present Authorization: Bearer with the port's token, compared in constant time over the whole value, otherwise 401 not_authorised; exactly one Host value must name an address of the port (bound host, loopback name, host:port form, or a gateway_allowed_hosts entry) and at most one Origin is allowed and held to the same rule, otherwise 403 host_forbidden.",
+      "evidence": [
+        {
+          "resource": "repo://src/inference_gateway/auth.rs#L1-L30",
+          "version": "repo-lines-v1:sha256:4f6348792b32f6aae364d00b5f33a9b417173ba1b97d79364ecf1e4de56f6f31:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIzODkyNzQ3M2VjNmI2ODdhNTdkY2ViMDA5ODM5ZWNlMWE0MDBlYjNkMTE4Njc1ZjBjZDc1OTQ0NjI2YWQ0MTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUzZDliZmZjMjJhN2E2OTZlMjgwYThiYmExMjcyMzU2ZTczNjA0ZDM4OWU4N2E1MDRlYmE3OTBmMTNlZjhiNTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMxYTMyNjM0MjQ4ZTNhN2JkYzY3NTJiOGVjODExYzBmOGI4MzRmYWNhZTgwOGE5ZjBiZmYxZmU0Zjc1MWFjZWIifQ"
+        },
+        {
+          "resource": "repo://src/inference_gateway/auth.rs#L190-L236",
+          "version": "repo-lines-v1:sha256:cae285de66eb68f77a562edb4b505b7ccd60f9aca7afc1ebca56f6a7b609f61a:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmMGIwMmIyMDdjNGY4MTg0MmIwNmU4YTZjYzFmM2U2ZjFjM2Y5MTA4NGY1ZDlhOWFjMjMxODMwYTJlZDU0ZTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwZGVlOTg4ZDMzM2RkNjE2NzcwZTdlMGY3NDYwNjAyMThmYWNmZjg5NDY2Mzg1ZDFmMzEzYTBjMDk4NmIyYjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkyNTZiZmZhZDZjNzE1N2E4MGE1YTU3ZWE4NmJmNDExZjBhMWI0ZjgyYjBjYWMxNGJhYzBjZDYzYTBjMDQwNjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY4MWY0ZTU2NDhiN2Y1ODM3OGM0MWY0Y2M2NzQ3ZDk0ZTkyNTA4ZjhiY2Y2NTMxNmM3MDgwZmZkZGQzZGI4ODYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_0ee00f206a114a869abfd52c67a03495",
+      "statement": "gateway_auth off removes only the token requirement; the Host and Origin rules still hold, and Auth::can_publish lets a non-loopback bind through only in token mode, so an open port is published on the loopback only.",
+      "evidence": [
+        {
+          "resource": "repo://src/config/gateway.rs#L1-L16",
+          "version": "repo-lines-v1:sha256:850d4bb51b7573f5b9fa2d5f64b48043f43f5692ec45c237fb928bd064acab8e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA1OTJiMzdmYmE4MTU2OWE5NTZkNmVkMGFjMTJlYjU5MWU1ODc3MzA4ZDEzYzc2MTUwMDA2MmFhN2ZjNWU0MTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4MWU0NDFiNWU2MWE4NWUwNDQ4ZWM0YjJmNzZjOWE2MWNlNmM1M2ZjZWY5OWU2ZDNjNjA0ODhlMmI4YjQyMDUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU3MjY0Zjk1ODllZmRkZmQzMmZiMWExMjkzZDA2YTRmZWRlNmRlZTA4MWRkZWNlOGE4NWE2YjZjMGMwNDU5OTAifQ"
+        },
+        {
+          "resource": "repo://src/inference_gateway.rs#L333-L342",
+          "version": "repo-lines-v1:sha256:2987313d9e931cf1759a8b95f690be4e0553be6161daf554f8ca42eb18495d70:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliNWYyYTQyNzc3MzhkMjIzZThjNTczMGI0OWFkOGRjYzQ1MWZiN2EyY2YyZmY1ZTY5NGEzMDk4ZWNhNDllNmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJkMWE4ZWE1NjBhNDNkNmZmODhmNDM1MzRiNDUxOWFmMDJjMTJkYjc0NDBjZjM3NzNlNTZmZWY3YjVlOTlkOGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc4YzBkZjI5MWFmYTBjNzdkY2Q4ZWM0ZGUwYjU2NGJiMDU3MGFiMmQyYWQwMTFkYjgzMDg5Y2VjMDM1Y2RkOTgifQ"
+        },
+        {
+          "resource": "repo://src/inference_gateway/auth.rs#L184-L188",
+          "version": "repo-lines-v1:sha256:0628f6aba71e65990811b858b9893542d2afedf88d73ffbcd6bc13eacdc2b138:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTBiOTk0MzBiYjQ3MGZjZDQ1YjkzYWI4NGVkZTc5MzY0YTM5YmE5ZDE1NDM1ZTkyOTU0YzcxZTAwOWQ0NTdmMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTk5YmRlZmVlYWNhNjM0MGUwMjkwZGM4NmU4ODljODlkNWUxODlhYTViYTQ0YjU4NWIzYjcwNzM0ZjRhNjJkOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGQwNzQxOGI5ZGYwMTYyZDVjMGFlODE5Y2EzYzFhODk1OTI5OGU1OWEzZDY0YjFjZWFjMTI2MWE3ODcxMDAxYyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_45136671f47b4f62a2681721cef3b597",
+      "statement": "The gateway strips its own bearer value from Authorization before forwarding and forwards every other value and header unchanged; x-inference-brain-override is ignored on the public port.",
+      "evidence": [
+        {
+          "resource": "repo://src/inference_gateway/auth.rs#L237-L256",
+          "version": "repo-lines-v1:sha256:8c40de3a9d766b454bfe26f45ae969f26bdde497792134ba2aa81e2aede933f0:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3NmZhYTYxMTQ3Mzc5OWM2NTJhMDVlNjM4ODhiNDQzYTQ1ZmUzOGY1NmM0ZmZlMGRkMzU0ZjMzYWZhMzNjZGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlhNWUwNWM4OGJiODgyNDQ3NzY3OTgyZWRhOTlmNTA1ZjhiNTIxMmNlMzRlOTQyZDRhNDI1MTg5MDYxZGVlMDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY0NmRkMGZhMDlmMDFkNGZiZWIwOGNlNzNiZjkxZjI5NzUyZGExMzUzYjM4ZGJmMjRiZmU1ZGY1NTUxMDkwZmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU2MjhiN2NhNGVkNjcwMjU4MjU5NzI2ZDkzN2RhNmQ2NzdhMWMwZjNmOGM4OTdiNTZjYTE1ZWMwN2E5NmRhMWEifQ"
+        },
+        {
+          "resource": "repo://src/inference_gateway/auth.rs#L30-L48",
+          "version": "repo-lines-v1:sha256:ae74ac6dfda461eebfdec7e338b3481866b6f59cfa42bf2c1ed3957fdd07814b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUzZDliZmZjMjJhN2E2OTZlMjgwYThiYmExMjcyMzU2ZTczNjA0ZDM4OWU4N2E1MDRlYmE3OTBmMTNlZjhiNTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE0OTAyZjk3MzUxMmZkMmFlNGM1NGQ1ODQxYmQ1M2YzZmIyZWVkZjZiMjQyYTUyODUxMjMwMGYzOTY2ZjMwYmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI0MDk3OGUxYzI0N2JkY2EzOTcyNjk2OTkyNjA1NzhhYjNiNDQzODUyMTU3YmE5NDczNjI2YmNhMmYzMWMwNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgyMTQ4ZjdhZDZiMWQxOTUzN2RlMWJmZDZhY2FjNGI1MDk0OWY1MTUyOTZjMzg3ZTAyOWNiMWExMTgyOGI5MTkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_33cabea4d9a84dc0bf59c5ed7f777b0d",
+      "statement": "The gateway token is 32 OS random bytes written as 64 hex digits, stored in the OS keyring as the credential gateway-token; gateway_token::prepare reads it at daemon start, generates and stores one only when the keyring answers the narrow Missing (no such item), and for any other read error or a failed store generates and keeps nothing and builds the port in token mode with no token.",
+      "evidence": [
+        {
+          "resource": "repo://src/daemon/gateway_token.rs#L1-L40",
+          "version": "repo-lines-v1:sha256:59883a70b18f7172796d0d5e1e6b4ef77bb65474231cbafe09cb1ddf3e423866:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxY2U1N2I4N2RhNmQ3ODdmMmQ1MjhmMzg4YzhhM2ExZTIwZGFlY2Q4ZTIwOTdiMDI1OGI2NTJjNmRhNzQwMmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUwYjRjZDA1NWI3MTI4ZTJlM2ZjNjdjOGI0ZjY4MzA2ZmI3OTNhZjJjMmQwODQ4MjRlMTYwMjAyMjFlMTcwZWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNjZjJkNDE1MTQ4YmM2NjMzMzQyNWI1OTI2OTNiY2YwMWZmYmFiZTA1MjljN2U1Mzk0NjM0OWRhMDY1MzU4ZmMifQ"
+        },
+        {
+          "resource": "repo://src/daemon/gateway_token.rs#L86-L141",
+          "version": "repo-lines-v1:sha256:67217a52c0a816c486c55b523d4c82d850ca0cf80a1384f04f95bc2b1e243d90:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcyOTJjNWYzYjJhYjZhZWU0ZWUzZTRmMTc0NzJmZDUzZWNiOGJhOWQ4MDVjNjQ4ZmRlNTZlYzA4YzVkYzYyOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM4ZTBlNmE1MTY1NTA0MzMyZmE1YzQ1MDEzOGIwODZlOTJhZjI1MTE1N2ZhYTMzZTgzMjc5YjY1MjNkZWZmMTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRhM2YxZTQyOGMwM2U1ZDBjMjdjNmRmZGI2NjA4ZmIzMjMwYjE2Y2ZmMjhiMGI1ZmI1OGM3ZDQ1MDdhZDkyZTAifQ"
+        },
+        {
+          "resource": "repo://src/inference_gateway/auth.rs#L58-L100",
+          "version": "repo-lines-v1:sha256:450b501576c4b7a8b0c1457b012e7deb32befef41a509bbda5c9402771a7891a:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI0MTA3OGUzMGRjYzYyMjM2MTFkMTJiYzgzZDFmMzAyYWRlY2JlM2YwMzFjNzc5NWIyZmQyODNhMGY0ZmM0NDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ4Y2QxNGQ4MmVkMzMzYTk4ZDU0YTY3NThiZjQ4OWNlNGJlZmZhY2M2Mjk4NTc2YjFhYTYzMzg2NWVlMWE3ZWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg0YWE5YzZmNzg1MDMxNGNjZmFhNTJhNjM3YmViNjI1ODBlMmUyOGEzYjY2MjhhMDAwZWJiYmQxM2NiZThmMTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE2MWQxMzAwOTIwYTc5ODMxZjQ1OGNkZGNmYTI1YjlmMzE2YjEzMmUyNzIwZTA4NzQ0NDlkMTdmMDA5ZmEzMmYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_13404f900a7843788bfd4af28c6a03a2",
+      "statement": "A token-mode port holding no token (unreadable keyring or refused store) answers every request 503 gateway_token_unavailable with no Retry-After and no token text, and records one Error event of kind gateway_token_keyring; the way out is a readable keyring or gateway_auth off on a loopback bind.",
+      "evidence": [
+        {
+          "resource": "repo://src/daemon/gateway_token.rs#L60-L81",
+          "version": "repo-lines-v1:sha256:4c4859ba0aa4d684fa9dbdecca225f2edfadd56621fea3aa8062fe1575cb39a9:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxZjc5OTg3NDYxMWM1MzY5MDY4NjM4OGQxZmZjYzg0OTNkZGFlYTVjZGQwNDZkOTU1YzE4ZmI4MWVmOTRkMWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY5NmI1NTQ4M2M2MDAyZmYwMTk4OTE2MjFhYWU4NmQ2M2RlNmZlNmY5ZjdmOGVlZTc1NmEzZjk5ZDU1YmNjYTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRhMzk3M2ExOGQ0ODA3YTE5N2NjZGQwNDI0NDU2ZjIxZjY5MjU1ZmRiNjZjNTk3MGE3MTI2ZWExNjMwZTljY2QifQ"
+        },
+        {
+          "resource": "repo://src/inference_gateway/auth.rs#L12-L30",
+          "version": "repo-lines-v1:sha256:bf47669a36bd26cfeb423a72d71b8f3d0713e9666de4e17f1e7bfb0e84f4ee3f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA1ZTJmYzc5OTQ3ZWFhZDM2OGI4Y2MyYWRhMzdjNWM4MDNlYWVjMjA1ZDg2MzExMGY0NzRiZTdmZjAzMGUxNTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUzZDliZmZjMjJhN2E2OTZlMjgwYThiYmExMjcyMzU2ZTczNjA0ZDM4OWU4N2E1MDRlYmE3OTBmMTNlZjhiNTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM5NTcxODZiN2I2MjMwNmVjYmNlNDNkZDU2MzVkMzQxNDJhZWI1YWNkN2FiOWMxMGZkYjBhMzM4YmMzNDRjYzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMxYTMyNjM0MjQ4ZTNhN2JkYzY3NTJiOGVjODExYzBmOGI4MzRmYWNhZTgwOGE5ZjBiZmYxZmU0Zjc1MWFjZWIifQ"
+        },
+        {
+          "resource": "repo://src/telemetry/events.rs#L198-L198",
+          "version": "repo-lines-v1:sha256:92497e9f03232b0ab0fe2c5f574e823e41e58a5996c74a56634922ab0db1613d:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTI0OTdlOWYwMzIzMmIwYWIwZmUyYzVmNTc0ZTgyM2U0MWU1OGE1OTk2Yzc0YTU2NjM0OTIyYWIwZGIxNjEzZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTI0OTdlOWYwMzIzMmIwYWIwZmUyYzVmNTc0ZTgyM2U0MWU1OGE1OTk2Yzc0YTU2NjM0OTIyYWIwZGIxNjEzZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjIwYzQ1OGUyZTcwZWQzYWI2Zjg0ZGNkZjEzMmVmMTVmNTg3YmIyZGNkYzRiMjlmNGUxYjM2MzU2NzMyZWEyYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiN2I5ZmMxZGIxMDY4YWY1ODE5YTQ2M2VmYTg0YmUzODA3ZTExZmM5ZDM1MjNiMGFkNWI5NjJiMjMwNjQzNzczYyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_dae30b5082244eb58d26d7ddbb96623a",
+      "statement": "GET /gateway is built by GatewayPorts::dto from the gateway's own leaf: listening, the bound address, port, auth word and lan_exposed (any listener not on a loopback bind), with no token in any shape; the idle value reads listening false and auth token.",
+      "evidence": [
+        {
+          "resource": "repo://src/inference_gateway/catalog.rs#L75-L88",
+          "version": "repo-lines-v1:sha256:a0ae26c9ebe0dd1b083656dabbd4b7a1080eced6cdf1b7c858478300ebb22ebe:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMzNzQ4ZGRiNDA5MTQ4Y2U5OWJlYzgwY2IyNTM2NDBlYjk3OGI3MDBjMmYzY2EyYjdiNGRlMzVjNTE4YjM4MGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRmOGQ3YTQ1ZDY2ZGExMTIxMWQ4MDgzZTk5NTlkNDNlZTczOTQ1ODJlYmZjMThiOWYzMmRlYjA5ZTMyYzU4MjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/protocol/gateway.rs#L1-L26",
+          "version": "repo-lines-v1:sha256:ef6a64ab2c9c3785a527b826251c4b1dec4aaf0051410b3ac6dc368607490355:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2N2FhMTZmNGM4Yjc0NzA3ZjBiYzk1MDM3YTg1MTFlZjg4ZTMwMDc5Nzg5MDUwNWFjOWNiMzAwMjhlMWE2ZjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZiMmYyMmM5NGI0NWJlMGJjZjhjMTUxNTMyMjU3NGZmOTBjZTcyZWU0MDg2YmE2OThkM2ZjNjQ2N2JlYmI4YjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVjY2VmNjhlMmM5MDM1MDFiMWJmZjFhZGQ5NzUyYjI5NTA4MTZhZDVhMDY2NGUyZDRhNTljYjY4NGJkYWIyOGIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e8544db839694a1b8bb95f3a82371790",
+      "statement": "A request body is read whole before admission; its size limit is checked on the declared Content-Length before a byte is read and again on the bytes that arrive, with a 30 s idle and 300 s total timeout, and a client that disconnects mid-upload gets no reply.",
+      "evidence": [
+        {
+          "resource": "repo://src/inference_gateway/body.rs#L1-L16",
+          "version": "repo-lines-v1:sha256:9b265f44d7fc83476f2775129f300b461eb1fc732affda7ecc0eb7d57d462d00:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI3ZTQwN2I5MWEzMjc2NDNmYWUxYmQ3MWQwYzZkMWUwZDA5ZGQxMDhiMDYwYjc2MmFjYmRjNzYwMWJiODI0ODEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIxY2M3NTk4ZmZhZDNhMWRlZWRjMGNkZjUzZGYwYWYwYWQ1OTU0ODRkZTkwYmZhYmE0N2M2Yzg2NGI1NjBiY2YiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZiM2RhYjk4NTg2NGY5ODUyODBmYThmOWNjZTYwNTkyZDFmOTZkNDVlYTU4ZjQ2ZGFkNmVhNzMxNTg5OTQxMjMifQ"
+        },
+        {
+          "resource": "repo://src/inference_gateway/body.rs#L37-L75",
+          "version": "repo-lines-v1:sha256:2f6d9f1030c0a80a39e387f95f252ad9af5050e92cbafe118a984f6d0f05fd6b:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI4MDAwNTllZmRlMDZmNTVjZTI0Nzg4MmVjYWNkOGJjY2M4YWM5ZmU4ZGI0NWM0ODBjYjA5ZjcwMzlhZWNkYTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJhMjg5ODNkNTA2NzAzZmY0ZjdhODcwNWEyMzY0OTNhMGI0ZDcyYjUwZGJmNDY4MzQ2MmNiMGFkOTcyMzBkYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc0ZGEyNzY5NGYxZTA1NmQ5ZDQ5ODFhMmQ4YmVjNDNmOTZlOWZhNTllZmYwNmI1YmRlMzMwOTkwMjM2NjgzMjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE5MDllNjUzZjQyNDMyNTk3NWZmYWUzOGU5NjRiY2NkNTE3NzBmZTcwNDMyMDI4MTAwNDQ0NThmMzQ5MjViNTIifQ"
+        },
+        {
+          "resource": "repo://src/inference_gateway/limits.rs#L27-L44",
+          "version": "repo-lines-v1:sha256:cedc00b78fb0a7ad5b7b79fa3a36458856afbbcb06253a1567b4c80fd3d244f5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjljZmM1ZTk5MDBiYTk5MzhjNDgzNTY2Y2ZmOGNhN2UxNmFkZDczYzU1NGE4ZTNiZmYxNzU4YzMzZjk4YjY2NzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBlMzdjZDA4OTQyMDJjMDA5ZWUyMDIzYjdhNjEyNTU2NzY5M2QwMzc5NzY1ZmVhNDZiYTUyMDYxZmQ0NjQ5OTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYxM2I3Y2YzYzc0ZjA0NGM0Mjk0YzAzNDBkMWU2YzJkOGU4ODg4YWY3M2Q2NWY1NzEzZDUzMmQ5OWFiYjIwYzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNhOGY3MWIwYTI3MDNkYWZiMmY0MmMwNDdhNzBhN2Y0YThhNTFhZTNkZjNlYjhkNTQxMTQ4NGM1MmY2MzhiMzcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6ab6283f619f4841a15272bd9ff2a614",
+      "statement": "BodyBudget reserves a body's bytes before the first is read and gives them back when the body has left the gateway; at most 512 MiB are held in all and 128 MiB by one remote address (none for clients on this machine), a refusal is 503 body_buffer_full or body_share_full with Retry-After 1, and nothing waits for the budget.",
+      "evidence": [
+        {
+          "resource": "repo://src/inference_gateway/budget.rs#L1-L30",
+          "version": "repo-lines-v1:sha256:4578012fc8ba1a856fdfaffc9886eb8bcc1d7eb8a5b07bf3f7b4bb0fc194d063:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdiY2JjNDJkNDM5MzZlZWY4NTE2OWY4YWQwNGE3ZTI4NjlkYmE0OTgxMGEyNzU5ZGIzODk3NDRiYmMzYzJkMzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdhMzAxNTU5Yzk1ZjUzNTVkNWE5MGI2NjUxNzRhYTI3ZTBiYTJlNzc0NmVkNmU4YjA5YTc1OGYyZTU0MTI1MDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBmZDViYTcyZGU4M2YxNTIxZGRiYzY3NTRhM2JkYWI1YmU4ZjllNmU3MGU0MmVmNjUyNzA0ZjU3OTRhNWI2MDEifQ"
+        },
+        {
+          "resource": "repo://src/inference_gateway/budget.rs#L120-L190",
+          "version": "repo-lines-v1:sha256:79ab0b698ff99eefc6da09405a926529bd6dffcaba99c114d22e7016774c4a81:eyJzZWxlY3RlZExpbmVDb3VudCI6NzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM0NDhjMThjYWY1OWExMTM5OTRiNzhmMzY2MWM3ODVmYjQyMDgyNWZkMzg4NDgzMzQ1NDQ5NDYxYjllZGMwZDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEzY2Q3NGFhYWEwZTlkYzNhNWI1ZmMwYmQ1NGU4Yzk4ZTllYTM1M2VjMTVkNGIyMDljMmQ0MGI3NjE4YjkwOGQifQ"
+        },
+        {
+          "resource": "repo://src/inference_gateway/limits.rs#L44-L77",
+          "version": "repo-lines-v1:sha256:20bcf53385483ed8b1967ccc98a35bf3674d41a6ce5eb38cf6fdd7f3d7cd0137:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBlMzdjZDA4OTQyMDJjMDA5ZWUyMDIzYjdhNjEyNTU2NzY5M2QwMzc5NzY1ZmVhNDZiYTUyMDYxZmQ0NjQ5OTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE0NTUwMDk1OTljYjM1NDcyODdlYTcwNDBlYjE5YjViYmU3NDcyMGI5NzIzMzBiY2ZkNTlkYWMxNjM1NTA1YzEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNmYzU4NGM4ODIwYjJiMjk2YjJiZGU2YzQ1YzJhNWY1MWE1ZmVkNWIyYjVmNGIxNWMyMTExYWJiNDQ2NGU5ODUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRjZjk5MWMyZTEwZWE4NDlkMTAyMWI4MjM3Y2ZlOTdiZWVhOTk4NDZmMThjYWY5OGVmMDJjYmNiYmEwMmM0MjkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_9064a79939e94e08bf5d626837f7c707",
+      "statement": "Per-address caps read the peer's own canonical address first (::1 and a mapped ::ffff:127.0.0.1 are this machine), and a non-loopback IPv6 peer is keyed by its /64 so rotating temporary addresses buys no new allowance; open connections are capped at 256 in all and 32 per remote address.",
+      "evidence": [
+        {
+          "resource": "repo://src/inference_gateway/limits.rs#L60-L80",
+          "version": "repo-lines-v1:sha256:162155338beb1880e89d039df9f633848af039a1a8a5535f9c217603c9b5ef29:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1OTYyNDkxODBhOGFiYzRhMzRiN2IzNDc3MzViNjEyN2E4ZTNlYTIxMGEzYzc2ODdkNDA3ZDJjNzVjZDM0MGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE1ZmIzMzI4YTQ4YjI0ZWZkZTNmYzA1MmZkMDQ4ZGIxNmQ4ZGMxYzIwZWVjZmU0YWU1Y2U5ZDY4ZGExYWNmMzgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUxZjA4NGUyNGJlMjNlYzhjNWIyNjFhMTIxOTc0ZmUwZTI0Y2ZlY2I2ZGFkYzg2NTBlNjA4MGIyNzkzYjVmMGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI1ZTEzMjA5NDFkZGE2NGNjMzE0MDE1NDM1M2M5MGU5MDM0NzI5M2JlNzc1YTIxYjRlMmEzNzExZGU2NmQzYmUifQ"
+        },
+        {
+          "resource": "repo://src/inference_gateway/peers.rs#L1-L20",
+          "version": "repo-lines-v1:sha256:bdd482a320f0c2c6c52f0e907ed9f9a96fb689bf61dbc8d3a59166f52bb48fef:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxZTFiYTBjZDRlY2Y3MDY3MDk5MjM2MGNjNjJkYjhkNTc4ZGM2ZjkyMjFkODRkYjA5ODMwMjU5YjA5MmU5NWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlhYzhjMmFkZWQ5MmU0MzU4NTNjMjRmMTI3MGJmZWJlOTJjNzc1ZDQ4OTMzZmVjNTE5MDljNjJhNzRlY2E3ZWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBiNTk4NGE5NDcwOGVhYmMxOTk5ZGZkZmQ2MzAzZDU5NjJjOTFiYWM4M2E5ZjdhNzJiN2JlZGQ5MmFiMDgzNmIifQ"
+        },
+        {
+          "resource": "repo://src/inference_gateway/peers.rs#L98-L114",
+          "version": "repo-lines-v1:sha256:eeaaf4f467038367f123d63be8104094106e0053bb1fa0423ef8af1ba0e80cd0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM5MWJkNTc4Y2I2NjQ5NzkxYzY4ZTlmZjU1MmFkNzNlYWZlNDUwNWI1MmZkMGUxNTM2OWY3ODRkMmQ5NWFjMTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFiYTQ1NmU1OWY5NjMzNWZkNjdmMmJiYzJmMGJmZmQ0YmE5NWY3MWIzMDEzM2NjZmNiNTA0NWE5ODU1ZjZiOTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAxODNlY2MzZjVmNjJiNjI0MDM2YWY2OGYwNmEzYjlhYmNjOGVlMzJlMmFkYjkxNzY1MzlmZDNlYTdkYjI2OGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFlZDNiM2VhNjZmYmUwNDk5NTRhMzAxNDNmOWEyYTkxNjU0NjU4NmQzMmIyZGY1MzVjYzZlMmJkYjQ2YjZjYjQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_0ad4311699734c15ba6d1479a8deb8b6",
+      "statement": "The parse peak of a body is counted, not estimated: one serde-visitor pass builds no tree and counts values, elements, members, numbers, key and string bytes and nesting, a repeated key is charged for every occurrence, a number by an upper bound of its canonical text, and a body that is not one JSON document is refused by the count.",
+      "evidence": [
+        {
+          "resource": "repo://src/inference_gateway/budget/parse_cost.rs#L1-L50",
+          "version": "repo-lines-v1:sha256:b368aaba13330ac3336b6f6bb6758d2f6df2b5f505c9406fbacac5acda77be4c:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFhY2M5NzU5NzQ1NTFjMjRjMjAyYmRhMjI3N2M2NjI3Y2E4ZmRhZGRjNzQ1ZGMyMWVlZDMyMDc5ODUwMWQ2MjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjllMDk4YzlkNDNhNmQxOGQzYWJlNGI5YTA4NDc2Njc4NTVmZjFjNGY3MjU5NGM0NGVkNmUwNDBjNjI2NGE1OTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE4NTMxZjY2MmVhMjMxNGMxYjk4ZTE5OTQ5NTY1NmU4NTExODhkM2ZkY2Q5NGFjNDE1ODY0MDgwZDgzNjg0MGMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_8fffae72d81140fe9efefff8d7285a73",
+      "statement": "The counted peak is charged to the body's own reservation on top of its bytes, against the same cap and address share, and split into a ParseRoom of three ParseCharge guards (tree, completion, archive), each given back at the end of what it pays for.",
+      "evidence": [
+        {
+          "resource": "repo://src/inference_gateway/budget.rs#L14-L30",
+          "version": "repo-lines-v1:sha256:bf320b51a6d1a2a0e49d86d20a0abbc6737bc5c97ec1d6f2f19b80f4331b98b0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM3MDIzNDhjYzExMDhhMWNmYzUwNjgwNTU5ZmY5NTBjYTI1YjRlMDUzNjEyMGE2YzA1ZDc3MGQ0NDBjZDAyMTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdhMzAxNTU5Yzk1ZjUzNTVkNWE5MGI2NjUxNzRhYTI3ZTBiYTJlNzc0NmVkNmU4YjA5YTc1OGYyZTU0MTI1MDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBkMDlmMGNkZDVjOTUyOWI3YTAwMmI5M2YyZDA1YjhhMWY5ZjgxYThiMGIwZTc4YzgwOGRhYjQwMmIzMGMyZmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBmZDViYTcyZGU4M2YxNTIxZGRiYzY3NTRhM2JkYWI1YmU4ZjllNmU3MGU0MmVmNjUyNzA0ZjU3OTRhNWI2MDEifQ"
+        },
+        {
+          "resource": "repo://src/inference_gateway/budget.rs#L285-L330",
+          "version": "repo-lines-v1:sha256:a8efa79726a9f99e97990064659e3f35e8849cc8edd1fc7c8152e7ea8cf97492:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUwMTA0ZmZiM2ZlNjVmMDEyMGEyYWI0NGFkYjJiM2RkMmQxMzZlM2YyNzhjNzI1MzQ0OGM4ZDVkN2IyNzk3ZDUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY0YzQwYzkzYjBjMTRlMWFlMWFkZWQ5MWVkZGVhYTNhYmZjNzE0NWRmOWJlYTdhNjIyNWNiN2VmYjk4MzVjZDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU5ZjNjODc0YzZhM2ZmODFmM2MzY2M2M2JjYmM1OTAzNjM5YzdiMjgxOTRiMGQyNTZhMjk2MDU1YzQ4Mjk4YWYifQ"
+        },
+        {
+          "resource": "repo://src/inference_gateway/budget.rs#L420-L455",
+          "version": "repo-lines-v1:sha256:3c1924183b7d168a505f0f3e94eadff451f422b79f285079563de8a4e51f29f7:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxYjAzNGI0MzlmN2E0MjE0YmE2YWE4YWE5OWYwMGQ0ZmJjN2JhZWMxODk3ZTc5ZGJhOWJiZDFhNzJhZjIyNzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ3NzkwYjQyYjYzMTFiMzAzNWJhODk3MTM5OGE4ODViYjRiNGNhZjU4M2EzOGE5ZTRmZTFkMzIzZmI1ZjJhMDciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZhOTg1NDAwYzIxOGU5MmEyM2UxN2RhYzY3NWQwMzM2NjcxYThlMDI1ZWM1NThlZGQwNmY4ZGZjNGU2ODJlZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVmYTM1YjM4ODIzMTc5YmQyNWYzODlkYjgzZjFmOWNmMGQ4MTlkMmQ0YzU0OGYxZGZiZjgzNThhODllNDgzYWQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6e7f47709e5a45e0b14674fb83bcfa6d",
+      "statement": "The host asks for the parse room only where it will build a tree at all (after its launch and caching decision); a request the archive does not serve is charged as its body alone, while a tree that is to be built with no room is a 503 with Retry-After 1, is not forwarded, and does not mark the endpoint's activity unknown.",
+      "evidence": [
+        {
+          "resource": "repo://src/inference_gateway/context.rs#L1-L40",
+          "version": "repo-lines-v1:sha256:1cfaec00a7944de53d95feee54725cd50695577585e4a967cbc6c07c324a6f37:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODY5OTE0M2E2NmFiYTM5NjQwMjc3ZWEwYTUyNTNhMTllM2M3MmY4MGNhYTNjNmM5OWMxMzQ3MWE0OGJjMGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ2OTM5NGUyMDY0OTQ2OTVkOGNlMGRhZjU2OTU4YTdhMmZkZjg3YzY5YTVjMTkyODFkMjc3YWExY2FiZTA0ZDciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI0NmRiMjI2ODIyMzdmZWUzMmFjMjEwZGFkMWYyZjhjNjMxZTViMWNiNDE0YjlkMzU1NGQ4NGUyMjIzMjczYjUifQ"
+        },
+        {
+          "resource": "repo://src/supervisor/gateway_host.rs#L1-L32",
+          "version": "repo-lines-v1:sha256:2e67c4ddb1cacc9215c7b6d8fc3cd3af03b1fdadd4cd7c4abb112a158807f913:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhNTcxNjMzYmExZDBhMzk4Nzg4ZWFiODc0N2I5MGNjNDhkOGNmNzMwODMwMzEzMTAwZjY2NGNhMDcxMTQ3MTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ4YTdlZTVmODM2MjBjM2VlMWY0N2FhNzZiZjQwMWYxMjA1NjdmMmM2ZDdkNzdmZTM1ZDQ2NTUwNWEyOTFiZmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE0OWM3Yjc3MjcwZDJkOGU0MWFiNDY4MmY2ZmM0N2MzNzZmYTQ3YWJlYzVjYWFhMDJmNmI2ZTRiZjE1NmMzZmIifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.6.1",
+    "at": "2026-10-29T10:32:43.265Z"
+  }
+}

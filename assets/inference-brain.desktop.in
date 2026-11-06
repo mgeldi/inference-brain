@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Inference Brain
+GenericName=Local model supervisor
+Comment=Tray app that owns the local model supervisor
+Exec=@EXEC@ app
+Icon=inference-brain
+Terminal=false
+Categories=Utility;
+StartupNotify=false
+# The launcher shows one Inference Brain: the window's entry, which starts the service itself when
+# no tray runs. This entry is how autostart and a session start the tray; it stays out of menus.
+NoDisplay=true

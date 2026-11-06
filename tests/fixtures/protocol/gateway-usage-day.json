@@ -1,0 +1,26 @@
+{
+  "requests": {
+    "orchestrator": 1,
+    "vision-test": 1,
+    "worker": 2
+  },
+  "requests_total": {
+    "orchestrator": 1,
+    "vision-test": 1,
+    "worker": 2
+  },
+  "switches": {
+    "today": 1,
+    "since_start": 1,
+    "last": {
+      "at_ms": 0,
+      "from": "aster-7b",
+      "from_mode": null,
+      "to": "borealis-35b",
+      "to_mode": null,
+      "role": "orchestrator"
+    },
+    "refused": 1,
+    "refused_since_start": 1
+  }
+}

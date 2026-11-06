@@ -1,0 +1,98 @@
+# Synthetic worker-pool inputs for the slot-fact tests (src/model_slots/mod.rs,
+# src/model_slots/ninfer_tests.rs). One entry per way a backend states its slots.
+# Artifact bytes and backend executables are never read; nothing here launches.
+[settings]
+default_model = "llama-pool-test"
+default_preset = "balanced"
+default_port = 8081
+model_dir = "/tmp/inference-test-models"
+
+[backends.llama-cpp]
+kind = "llama-cpp"
+program = "/bin/true"
+[backends.ninfer]
+kind = "ninfer"
+program = "/bin/true"
+[backends.strata]
+kind = "strata"
+program = "/bin/true"
+runtime_dir = "/tmp/inference-test-models"
+
+[presets.balanced]
+args = []
+
+# llama.cpp divides `-c` evenly across `--parallel` slots: 65536 / 4 = 16384 per slot.
+[[models]]
+key = "llama-pool-test"
+file = "pool.gguf"
+alias = "llama-pool-test"
+purpose = "test"
+context = 65536
+quant = "Q4"
+kv = "q8_0"
+backend = "llama-cpp"
+backend_kind = "llama-cpp"
+hint = "Synthetic worker-pool fixture"
+preferred_roles = ["swarm"]
+prompt_cache = false
+args = ["--parallel", "4"]
+
+# NInfer shares one KV pool across its lanes: 262144 / 4 = 65536 per lane, capped at the entry's
+# 32768 per-request limit.
+[[models]]
+key = "ninfer-pool-test"
+file = "pool.ninfer"
+alias = "ninfer-pool-test"
+purpose = "test"
+context = 32768
+quant = "NVFP4"
+kv = "NVFP4"
+backend = "ninfer"
+backend_kind = "ninfer"
+backend_runtime = "ninfer"
+hint = "Synthetic worker-pool fixture"
+preferred_roles = ["swarm"]
+prompt_cache = false
+args = ["--max-concurrency", "4", "--kv-capacity", "262144"]
+
+# Strata spells one slot as `--batch 0` and never divides its context. This entry names no pack,
+# so supervised Strata refuses to build a launch for it and it is never launched: it exists
+# only to exercise the slot derivation (the unit tests of `src/model_slots/mod.rs`, `/models` rows
+# and the doctor inventory), which read the argument list without building a launch.
+[[models]]
+key = "strata-single-test"
+file = "single.gguf"
+alias = "strata-single-test"
+purpose = "test"
+context = 32768
+quant = "backend-defined"
+kv = "int8"
+backend = "strata"
+backend_kind = "strata"
+backend_runtime = "strata"
+hint = "Synthetic single-slot fixture"
+args = ["--batch", "0"]
+
+# A unified KV pool lets any slot use more than its share, so the per-slot context is unknown.
+[[models]]
+key = "llama-unified-test"
+file = "unified.gguf"
+alias = "llama-unified-test"
+purpose = "test"
+context = 65536
+quant = "Q4"
+kv = "q8_0"
+runtime_mode_profile = "qwen38"
+backend = "llama-cpp"
+backend_kind = "llama-cpp"
+hint = "Synthetic worker-pool fixture"
+preferred_roles = ["swarm"]
+prompt_cache = false
+args = ["--parallel", "4", "--kv-unified"]
+
+# Roles: the table the control socket publishes (BC-09) and the gateway routes by name (BC-08).
+# One role names its model alone; the other asks a mode of the row's runtime-mode profile. The
+# names are synthetic, and no role here is launched: this fixture is read, never run.
+[roles]
+pool-coder = { model = "llama-pool-test" }
+unified-thinker = { model = "llama-unified-test", mode = "thinking" }

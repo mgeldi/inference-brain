@@ -1,0 +1,330 @@
+//! Where a candidate runs on a machine, and with how much memory (context): the judge of the pair
+//! recommendation. Start at `place`.
+//!
+//! The arithmetic is the daemon's own, so that the recommendation and the later `/models` verdict of
+//! the same row agree. The weights are the file's size from the hub, the cache is the header's figures
+//! through `launch::kv_shape` and `launch::kv_size` at the engine's default precision, and the sum is
+//! `launch::estimate`'s (the weights, a fixed 2 GiB allowance and the cache); a card placement is
+//! judged by the resident rule of the fit (`launcher::fit::resident::verdict`) against the machine
+//! emptied, less a comfort reserve. What this module adds is the part no `/models` row can say before
+//! a file is on disk: two placements that only the recommendation uses, and the reserves.
+//!
+//! **Placements**, in the order they are tried, the first that fits wins:
+//! 1. `Card`: every weight on the card (the card with the most memory; several cards are judged on
+//!    the largest).
+//! 2. `ExpertsInMemory`: a mixture-of-experts model whose shared tensors, allowance and cache fit the
+//!    card and whose experts fit system memory. **This is a rule of the recommendation only**: the
+//!    shared offload verdict counts every weight in system memory and none on the card, so it cannot
+//!    judge this placement, and the row of the model gets `placement.moe_experts_in_ram` when it is
+//!    set up.
+//! 3. `Processor`: the whole model in system memory. It is the only placement of a PC with no card
+//!    whose memory is known, and the last one tried on a PC whose card cannot hold the model in
+//!    either of the other ways (a small card still has a processor and memory to run on). It carries
+//!    `gpu_layers = 0`, so that the row told to run it does not put layers on a card it does not fit.
+//!
+//! Partial offload of a dense model is never offered: llama.cpp's own `--fit` would run it, but it is
+//! too slow to recommend, and a person who wants it chooses it.
+//!
+//! **Context.** The ladder starts at the candidate's `context` and halves while the result stays at
+//! or above its `min_context`; the first rung that fits is the offer, and `Placement::lowered_from`
+//! says the candidate's own was lowered.
+//!
+//! **Reserves** are comfort rules of the recommendation, not fit rules. They keep the desktop, the
+//! browser and the rest of the system out of the models' way: a share of the card
+//! (`CARD_RESERVE_*`) and of system memory (`RAM_RESERVE_*`), each with a floor.
+
+use super::gpus;
+use super::offer::Offer;
+use super::types::{JudgedOn, Placement, PlacementKind, Pool, ProcessorBecause};
+use crate::launch::estimate::{EstimateInput, EstimateParts, FIXED_MIB};
+use crate::launch::kv_size::KvSize;
+use crate::launch::projector::ProjectorBytes;
+use crate::launcher::fit::resident;
+use crate::launcher::preflight::{Holding, MemoryFacts, MemoryReading};
+use crate::product::engine_recommendation::Machine;
+use crate::product::service::hf::SPACE_MARGIN_BYTES;
+use crate::protocol::models::FitVerdict;
+
+const MIB: u64 = 1_048_576;
+
+/// The least the card keeps for the desktop and the browser, in MiB. A comfort rule of the
+/// recommendation, not a fit rule.
+pub(crate) const CARD_RESERVE_MIN_MIB: u64 = 1_024;
+/// The card keeps this fraction of itself (1 in `CARD_RESERVE_DIVISOR`) when that is more than
+/// `CARD_RESERVE_MIN_MIB`. A comfort rule of the recommendation, not a fit rule.
+pub(crate) const CARD_RESERVE_DIVISOR: u64 = 16;
+/// The least system memory keeps for everything else on the PC, in MiB. A comfort rule of the
+/// recommendation, not a fit rule.
+pub(crate) const RAM_RESERVE_MIN_MIB: u64 = 4_096;
+/// System memory keeps this fraction of itself (1 in `RAM_RESERVE_DIVISOR`) when that is more than
+/// `RAM_RESERVE_MIN_MIB`. A comfort rule of the recommendation, not a fit rule.
+pub(crate) const RAM_RESERVE_DIVISOR: u64 = 4;
+/// What the engine needs beside the weights and the cache when it runs on the processor alone, in
+/// MiB: buffers and the runtime. A comfort rule of the recommendation, not a fit rule.
+pub(crate) const PROCESSOR_ALLOWANCE_MIB: u64 = 1_024;
+/// The layers a processor placement puts on the card: none. The setup writes it into the row
+/// (`placement.gpu_layers`), so that a PC with a card the model does not fit runs it on the
+/// processor all the same (`chain::fields_of`).
+pub(crate) const PROCESSOR_GPU_LAYERS: u32 = 0;
+/// The free disk space a download leaves, which a pair that does not fit there is left out for: the
+/// download's own margin.
+pub(crate) const DISK_MARGIN_BYTES: u64 = SPACE_MARGIN_BYTES;
+
+/// The memory of a machine as the judge reads it: the card with the most memory, its count, the
+/// system memory, the bandwidth of that card, and the bandwidth of that system memory. A figure of
+/// zero is as unknown as an absent one.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) struct Pools {
+    pub(crate) card_mib: Option<u64>,
+    pub(crate) cards: usize,
+    pub(crate) ram_mib: Option<u64>,
+    /// The memory bandwidth of the largest card, GB/s: `gpus` answers it by the card's name, and
+    /// the class of its memory size where the table carries no name (see [`Self::of`]). `None` for
+    /// a machine with no card whose memory is known, and for a rig that states no name at all (the
+    /// rig of a measurement), whose estimate falls back to the class of its memory.
+    pub(crate) card_gbps: Option<u32>,
+    /// The memory bandwidth of this PC's system memory, GB/s, **measured on it** (`membw`). `None`
+    /// while no figure of this PC is kept: the estimate then assumes
+    /// [`speed::SYSTEM_BANDWIDTH_GBPS`](super::speed::SYSTEM_BANDWIDTH_GBPS).
+    pub(crate) system_gbps: Option<f64>,
+}
+
+impl Pools {
+    pub(crate) fn of(machine: &Machine) -> Self {
+        let card_mib = machine.largest_card_mib().filter(|mib| *mib > 0);
+        Self {
+            card_gbps: card_mib.map(|mib| gpus::card_gbps(machine.largest_card_name(), mib)),
+            card_mib,
+            cards: machine.card_count(),
+            ram_mib: machine.ram_mib.filter(|mib| *mib > 0),
+            system_gbps: None,
+        }
+    }
+
+    /// What the list is judged on.
+    pub(crate) fn judged_on(&self) -> JudgedOn {
+        match (self.card_mib, self.ram_mib, self.cards) {
+            (None, None, _) => JudgedOn::Unknown,
+            (Some(_), _, _) => JudgedOn::Card,
+            (None, Some(_), 0) => JudgedOn::Processor {
+                because: ProcessorBecause::NoCard,
+            },
+            (None, Some(_), _) => JudgedOn::Processor {
+                because: ProcessorBecause::CardMemoryUnknown,
+            },
+        }
+    }
+
+    /// The card memory the models may use: the card less its reserve, MiB.
+    pub(crate) fn card_budget(&self) -> Option<u64> {
+        self.card_mib
+            .map(|card| card.saturating_sub(card_reserve(card)))
+    }
+
+    /// The system memory the models may use: the memory less its reserve, MiB.
+    pub(crate) fn ram_budget(&self) -> Option<u64> {
+        self.ram_mib.map(|ram| ram.saturating_sub(ram_reserve(ram)))
+    }
+
+    /// The budget of the pool, `None` when it was not read.
+    pub(crate) fn budget(&self, pool: Pool) -> Option<u64> {
+        match pool {
+            Pool::Card => self.card_budget(),
+            Pool::System => self.ram_budget(),
+        }
+    }
+}
+
+fn card_reserve(card_mib: u64) -> u64 {
+    CARD_RESERVE_MIN_MIB.max(card_mib / CARD_RESERVE_DIVISOR)
+}
+
+fn ram_reserve(ram_mib: u64) -> u64 {
+    RAM_RESERVE_MIN_MIB.max(ram_mib / RAM_RESERVE_DIVISOR)
+}
+
+/// The smallest total of a pool that leaves `demand_mib` after its reserve (`min_mib`, or 1 in
+/// `divisor` of the total, whichever is more).
+fn smallest_total(demand_mib: u64, min_mib: u64, divisor: u64) -> u64 {
+    let flat = demand_mib.saturating_add(min_mib);
+    // Up to `min_mib * divisor` the reserve is the floor, and the demand plus the floor is the answer.
+    if flat <= min_mib.saturating_mul(divisor) {
+        return flat;
+    }
+    let left = |total: u64| total.saturating_sub(total / divisor);
+    let mut total = demand_mib
+        .saturating_mul(divisor)
+        .div_ceil(divisor.saturating_sub(1).max(1));
+    while left(total) < demand_mib {
+        total += 1;
+    }
+    while total > 1 && left(total - 1) >= demand_mib {
+        total -= 1;
+    }
+    total
+}
+
+/// The contexts the candidate may be offered with, the largest first.
+fn ladder(offer: &Offer) -> impl Iterator<Item = u32> {
+    let least = offer.min_context;
+    std::iter::successors(Some(offer.context), |context| Some(context / 2))
+        .take_while(move |context| *context >= least)
+}
+
+/// The estimate of a launch that keeps every weight on the card, at `tokens` of context.
+fn resident_parts(offer: &Offer, kv: KvSize, tokens: u32) -> EstimateParts {
+    EstimateInput {
+        kind: offer.backend,
+        weights_bytes: offer.size_bytes,
+        offloads_weights: false,
+        weights_on_the_card: true,
+        tokens: u64::from(tokens),
+        copies: 1,
+        kv: Some(kv),
+        projector: ProjectorBytes::Absent,
+    }
+    .parts()
+}
+
+/// The machine as the fit judges it: the card emptied less its reserve, and the system memory.
+fn memory_of(card_mib: u64, ram_mib: Option<u64>) -> MemoryFacts {
+    MemoryFacts::of(&MemoryReading {
+        total_mib: Some(card_mib),
+        free_mib: Some(card_mib.saturating_sub(card_reserve(card_mib))),
+        ram_total_mib: ram_mib,
+        holding: Holding::Absent,
+    })
+}
+
+fn placement(
+    kind: PlacementKind,
+    offer: &Offer,
+    context: u32,
+    card_mib: Option<u64>,
+    ram_mib: Option<u64>,
+) -> Placement {
+    Placement {
+        kind,
+        context,
+        lowered_from: (context < offer.context).then_some(offer.context),
+        card_mib,
+        ram_mib,
+        gpu_layers: (kind == PlacementKind::Processor).then_some(PROCESSOR_GPU_LAYERS),
+    }
+}
+
+/// Where `offer` runs on a machine with `pools`, and with how much context; `None` when it does not
+/// fit anywhere the judge allows, or when the candidate states too little to size it.
+pub(crate) fn place(offer: &Offer, pools: &Pools) -> Option<Placement> {
+    let kv = offer.kv()?;
+    offer.size_bytes?;
+    let Some(card) = pools.card_mib else {
+        return on_processor(offer, kv, pools);
+    };
+    on_card(offer, kv, pools, card)
+        .or_else(|| with_experts(offer, kv, pools, card))
+        .or_else(|| on_processor(offer, kv, pools))
+}
+
+/// Every weight on the card: the resident rule of the fit, on the card less its reserve.
+fn on_card(offer: &Offer, kv: KvSize, pools: &Pools, card: u64) -> Option<Placement> {
+    let memory = memory_of(card, pools.ram_mib);
+    ladder(offer).find_map(|context| {
+        let parts = resident_parts(offer, kv, context);
+        let split = resident::resident_split(&parts);
+        (resident::verdict(&split, &memory) == FitVerdict::Gpu)
+            .then(|| placement(PlacementKind::Card, offer, context, parts.total_mib, None))
+    })
+}
+
+/// The shared tensors on the card, the experts of a mixture-of-experts model in system memory. A
+/// rule of the recommendation only (see the module header).
+fn with_experts(offer: &Offer, kv: KvSize, pools: &Pools, card: u64) -> Option<Placement> {
+    let experts = offer.experts()?;
+    let size = offer.size_bytes?;
+    let (card_budget, ram_budget) = (pools.card_budget()?, pools.ram_budget()?);
+    let memory = memory_of(card, pools.ram_mib);
+    let expert_mib = size.saturating_sub(experts.dense_bytes) / MIB;
+    ladder(offer).find_map(|context| {
+        let card_part = experts.dense_bytes / MIB + FIXED_MIB + kv.mib(u64::from(context), 1);
+        let fits = card_part <= card_budget
+            && expert_mib <= ram_budget
+            && memory.exceeded_by(size / MIB).is_none();
+        fits.then(|| {
+            placement(
+                PlacementKind::ExpertsInMemory,
+                offer,
+                context,
+                Some(card_part),
+                Some(expert_mib),
+            )
+        })
+    })
+}
+
+/// The whole model in system memory: the placement of a machine with no card whose memory is known,
+/// and the last resort of one whose card holds the model in no other way.
+fn on_processor(offer: &Offer, kv: KvSize, pools: &Pools) -> Option<Placement> {
+    let budget = pools.ram_budget()?;
+    let size = offer.size_bytes?;
+    ladder(offer).find_map(|context| {
+        let need = processor_need(size, kv, context);
+        (need <= budget)
+            .then(|| placement(PlacementKind::Processor, offer, context, None, Some(need)))
+    })
+}
+
+/// What the processor placement holds in system memory at `context`, MiB.
+fn processor_need(size_bytes: u64, kv: KvSize, context: u32) -> u64 {
+    size_bytes / MIB + PROCESSOR_ALLOWANCE_MIB + kv.mib(u64::from(context), 1)
+}
+
+/// The hardware class of a pair: the smallest card, and the smallest system memory, that hold it at
+/// its minimum context, each with its reserve added back.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) struct Needs {
+    /// As `Card`, every weight on the card.
+    pub(crate) card_mib: Option<u64>,
+    /// As `Processor`, the whole model in system memory.
+    pub(crate) ram_mib: Option<u64>,
+}
+
+pub(crate) fn needs(offer: &Offer) -> Needs {
+    let (Some(kv), Some(size)) = (offer.kv(), offer.size_bytes) else {
+        return Needs {
+            card_mib: None,
+            ram_mib: None,
+        };
+    };
+    let least = offer.min_context;
+    Needs {
+        card_mib: resident_parts(offer, kv, least)
+            .total_mib
+            .map(|demand| smallest_total(demand, CARD_RESERVE_MIN_MIB, CARD_RESERVE_DIVISOR)),
+        ram_mib: Some(smallest_total(
+            processor_need(size, kv, least),
+            RAM_RESERVE_MIN_MIB,
+            RAM_RESERVE_DIVISOR,
+        )),
+    }
+}
+
+/// What the candidate asks of `pool` at its minimum context, MiB, without the reserve: the figure to
+/// hold against the pool's budget. On the card it is the resident need (the card pool is judged on
+/// its own only when system memory was not read, and then no experts placement exists); in system
+/// memory it is the whole model, which is where the processor runs it.
+pub(crate) fn demand_mib(offer: &Offer, pool: Pool) -> Option<u64> {
+    let (kv, size) = (offer.kv()?, offer.size_bytes?);
+    let least = offer.min_context;
+    match pool {
+        Pool::System => Some(processor_need(size, kv, least)),
+        Pool::Card => resident_parts(offer, kv, least).total_mib,
+    }
+}
+
+/// Whether a download of `download_bytes` does not fit the free space `free_bytes`, with the
+/// margin the download keeps. Nothing to download never fills a disk.
+pub(crate) fn disk_short(download_bytes: u64, free_bytes: Option<u64>) -> bool {
+    download_bytes > 0
+        && free_bytes.is_some_and(|free| download_bytes.saturating_add(DISK_MARGIN_BYTES) > free)
+}

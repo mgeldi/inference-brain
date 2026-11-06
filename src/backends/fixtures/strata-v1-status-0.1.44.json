@@ -1,0 +1,75 @@
+{
+  "service": "strata",
+  "model": "inference-brain",
+  "loaded": true,
+  "auto_load": true,
+  "structured_output": {
+    "formats": [
+      "json_object",
+      "json_schema"
+    ],
+    "method": "prompt_and_validate",
+    "constrained_decoding": false,
+    "stream_buffered": true
+  },
+  "engine": "0.1.44",
+  "started": 1000,
+  "uptime_s": 8,
+  "cache_max_tokens": 1048576,
+  "context": {
+    "native": 1048576,
+    "max_positions": 1048576
+  },
+  "concurrency": {
+    "serving": 1,
+    "requested": 1
+  },
+  "dialects": [
+    "/v1/chat/completions",
+    "/v1/messages",
+    "/v1/responses"
+  ],
+  "vision": {
+    "enabled": true,
+    "available": true,
+    "error": null
+  },
+  "activity": {
+    "requests": 1,
+    "in_flight": 0,
+    "last_request_at": 1008
+  },
+  "last_timings": {
+    "cache_n": 512,
+    "prompt_n": 64,
+    "prompt_ms": 100,
+    "prompt_per_token_ms": 1.5625,
+    "prompt_per_second": 640,
+    "predicted_n": 16,
+    "predicted_ms": 200,
+    "predicted_per_token_ms": 12.5,
+    "predicted_per_second": 80,
+    "draft_n": 10,
+    "draft_n_accepted": 8,
+    "at": 1008
+  },
+  "vram": {
+    "elastic": false
+  },
+  "machine": {
+    "at": 1008,
+    "gpu": {
+      "name": "Example GPU",
+      "used_mib": 2048,
+      "total_mib": 8192,
+      "util_pct": 50,
+      "temp_c": 40,
+      "power_w": 100
+    },
+    "ram": {
+      "used_gib": 8,
+      "total_gib": 16
+    }
+  },
+  "provenance": "Synthetic backend API schema example."
+}

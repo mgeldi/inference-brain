@@ -1,0 +1,1154 @@
+{
+  "linux_offers_on": {
+    "offers_enabled": true,
+    "offers_available": true,
+    "builds": [
+      {
+        "runtime_id": "llama-cpp-cpu",
+        "verification": "tested",
+        "pinned_version": "b11960",
+        "newer": {
+          "version": "b11600",
+          "plan": {
+            "id": "llama-cpp-cpu",
+            "backend": "llama-cpp",
+            "label": "llama.cpp cpu (b11600)",
+            "version": "b11600",
+            "platform": "linux",
+            "architecture": "x86_64",
+            "source": {
+              "kind": "archive",
+              "url": "https://downloads.example.org/llama-b11600.tar.gz",
+              "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+              "format": "tar_gz",
+              "executable": "llama-server",
+              "required_files": [],
+              "strip_components": 1
+            },
+            "validation_args": [
+              "--version"
+            ],
+            "known_download_bytes": 31457280,
+            "requirements": [
+              "CPU inference is available."
+            ],
+            "build": {
+              "kind": "cpu",
+              "why": "no_card"
+            }
+          }
+        },
+        "health": {
+          "state": "ok"
+        },
+        "compute": {
+          "on": "processor",
+          "why": "cpu_build",
+          "switch": {
+            "kind": "cuda",
+            "variant": "cuda-13.4"
+          }
+        }
+      },
+      {
+        "runtime_id": "llama-cpp-cuda",
+        "verification": "tested",
+        "pinned_version": "b11960",
+        "newer": {
+          "version": "b11600",
+          "plan": {
+            "id": "llama-cpp-cuda",
+            "backend": "llama-cpp",
+            "label": "llama.cpp cpu (b11600)",
+            "version": "b11600",
+            "platform": "linux",
+            "architecture": "x86_64",
+            "source": {
+              "kind": "archive",
+              "url": "https://downloads.example.org/llama-b11600.tar.gz",
+              "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+              "format": "tar_gz",
+              "executable": "llama-server",
+              "required_files": [],
+              "strip_components": 1
+            },
+            "validation_args": [
+              "--version"
+            ],
+            "known_download_bytes": 31457280,
+            "requirements": [
+              "CPU inference is available."
+            ],
+            "build": {
+              "kind": "cpu",
+              "why": "no_card"
+            }
+          }
+        },
+        "health": {
+          "state": "ok"
+        },
+        "compute": {
+          "on": "processor",
+          "why": "backend_not_loaded"
+        }
+      },
+      {
+        "runtime_id": "llama-cpp-back",
+        "verification": "tested",
+        "pinned_version": "b11960",
+        "newer": {
+          "version": "b11600",
+          "plan": {
+            "id": "llama-cpp-back",
+            "backend": "llama-cpp",
+            "label": "llama.cpp cpu (b11600)",
+            "version": "b11600",
+            "platform": "linux",
+            "architecture": "x86_64",
+            "source": {
+              "kind": "archive",
+              "url": "https://downloads.example.org/llama-b11600.tar.gz",
+              "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+              "format": "tar_gz",
+              "executable": "llama-server",
+              "required_files": [],
+              "strip_components": 1
+            },
+            "validation_args": [
+              "--version"
+            ],
+            "known_download_bytes": 31457280,
+            "requirements": [
+              "CPU inference is available."
+            ],
+            "build": {
+              "kind": "cpu",
+              "why": "no_card"
+            }
+          }
+        },
+        "health": {
+          "state": "ok"
+        },
+        "compute": {
+          "on": "processor",
+          "why": "cpu_build",
+          "switch": {
+            "kind": "cuda",
+            "variant": "cuda-13.4",
+            "kept": true
+          }
+        }
+      },
+      {
+        "runtime_id": "llama-cpp",
+        "verification": "tested",
+        "pinned_version": "b11960",
+        "newer": {
+          "version": "b11600",
+          "plan": {
+            "id": "llama-cpp",
+            "backend": "llama-cpp",
+            "label": "llama.cpp cpu (b11600)",
+            "version": "b11600",
+            "platform": "linux",
+            "architecture": "x86_64",
+            "source": {
+              "kind": "archive",
+              "url": "https://downloads.example.org/llama-b11600.tar.gz",
+              "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+              "format": "tar_gz",
+              "executable": "llama-server",
+              "required_files": [],
+              "strip_components": 1
+            },
+            "validation_args": [
+              "--version"
+            ],
+            "known_download_bytes": 31457280,
+            "requirements": [
+              "CPU inference is available."
+            ],
+            "build": {
+              "kind": "cpu",
+              "why": "no_card"
+            }
+          }
+        },
+        "health": {
+          "state": "ok"
+        }
+      },
+      {
+        "runtime_id": "llama-cpp-old",
+        "verification": "untested",
+        "pinned_version": "b11960",
+        "newer": {
+          "version": "b11600",
+          "plan": {
+            "id": "llama-cpp-old",
+            "backend": "llama-cpp",
+            "label": "llama.cpp cpu (b11600)",
+            "version": "b11600",
+            "platform": "linux",
+            "architecture": "x86_64",
+            "source": {
+              "kind": "archive",
+              "url": "https://downloads.example.org/llama-b11600.tar.gz",
+              "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+              "format": "tar_gz",
+              "executable": "llama-server",
+              "required_files": [],
+              "strip_components": 1
+            },
+            "validation_args": [
+              "--version"
+            ],
+            "known_download_bytes": 31457280,
+            "requirements": [
+              "CPU inference is available."
+            ],
+            "build": {
+              "kind": "cpu",
+              "why": "no_card"
+            }
+          }
+        },
+        "health": {
+          "state": "ok"
+        }
+      },
+      {
+        "runtime_id": "llama-cpp-own",
+        "verification": "untested",
+        "pinned_version": "b11960",
+        "newer": null,
+        "health": {
+          "state": "ok"
+        }
+      },
+      {
+        "runtime_id": "llama-cpp-adopted",
+        "verification": "unverified",
+        "pinned_version": "b11960",
+        "newer": null,
+        "health": {
+          "state": "ok"
+        }
+      },
+      {
+        "runtime_id": "llama-cpp-lost",
+        "verification": "unverified",
+        "pinned_version": "b11960",
+        "newer": {
+          "version": "b11600",
+          "plan": {
+            "id": "llama-cpp-lost",
+            "backend": "llama-cpp",
+            "label": "llama.cpp cpu (b11600)",
+            "version": "b11600",
+            "platform": "linux",
+            "architecture": "x86_64",
+            "source": {
+              "kind": "archive",
+              "url": "https://downloads.example.org/llama-b11600.tar.gz",
+              "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+              "format": "tar_gz",
+              "executable": "llama-server",
+              "required_files": [],
+              "strip_components": 1
+            },
+            "validation_args": [
+              "--version"
+            ],
+            "known_download_bytes": 31457280,
+            "requirements": [
+              "CPU inference is available."
+            ],
+            "build": {
+              "kind": "cpu",
+              "why": "no_card"
+            }
+          }
+        },
+        "health": {
+          "state": "broken",
+          "code": "program_missing",
+          "subject": "/nonexistent/inference-brain/llama-server"
+        }
+      },
+      {
+        "runtime_id": "ninfer-0.7.0",
+        "verification": "unverified",
+        "pinned_version": null,
+        "newer": null,
+        "health": {
+          "state": "broken",
+          "code": "program_missing",
+          "subject": "/nonexistent/inference-brain/llama-server"
+        }
+      }
+    ],
+    "backends": [
+      {
+        "backend": "llama-cpp",
+        "pinned_version": "b11960",
+        "runs_on": [],
+        "guided": null
+      },
+      {
+        "backend": "vllm",
+        "pinned_version": "0.29.0",
+        "runs_on": [],
+        "guided": null
+      },
+      {
+        "backend": "ninfer",
+        "pinned_version": null,
+        "runs_on": [],
+        "guided": null
+      },
+      {
+        "backend": "freetoken",
+        "pinned_version": "0.1.3",
+        "runs_on": [],
+        "guided": null
+      },
+      {
+        "backend": "strata",
+        "pinned_version": "0.1.57",
+        "runs_on": [],
+        "guided": null
+      },
+      {
+        "backend": "polystrata",
+        "pinned_version": null,
+        "runs_on": [],
+        "guided": null
+      }
+    ]
+  },
+  "linux_offers_off": {
+    "offers_enabled": false,
+    "offers_available": true,
+    "builds": [
+      {
+        "runtime_id": "llama-cpp-cpu",
+        "verification": "tested",
+        "pinned_version": "b11960",
+        "newer": null,
+        "health": {
+          "state": "ok"
+        },
+        "compute": {
+          "on": "processor",
+          "why": "cpu_build",
+          "switch": {
+            "kind": "cuda",
+            "variant": "cuda-13.4"
+          }
+        }
+      },
+      {
+        "runtime_id": "llama-cpp-cuda",
+        "verification": "tested",
+        "pinned_version": "b11960",
+        "newer": null,
+        "health": {
+          "state": "ok"
+        },
+        "compute": {
+          "on": "processor",
+          "why": "backend_not_loaded"
+        }
+      },
+      {
+        "runtime_id": "llama-cpp-back",
+        "verification": "tested",
+        "pinned_version": "b11960",
+        "newer": null,
+        "health": {
+          "state": "ok"
+        },
+        "compute": {
+          "on": "processor",
+          "why": "cpu_build",
+          "switch": {
+            "kind": "cuda",
+            "variant": "cuda-13.4",
+            "kept": true
+          }
+        }
+      },
+      {
+        "runtime_id": "llama-cpp",
+        "verification": "tested",
+        "pinned_version": "b11960",
+        "newer": null,
+        "health": {
+          "state": "ok"
+        }
+      },
+      {
+        "runtime_id": "llama-cpp-old",
+        "verification": "untested",
+        "pinned_version": "b11960",
+        "newer": null,
+        "health": {
+          "state": "ok"
+        }
+      },
+      {
+        "runtime_id": "llama-cpp-own",
+        "verification": "untested",
+        "pinned_version": "b11960",
+        "newer": null,
+        "health": {
+          "state": "ok"
+        }
+      },
+      {
+        "runtime_id": "llama-cpp-adopted",
+        "verification": "unverified",
+        "pinned_version": "b11960",
+        "newer": null,
+        "health": {
+          "state": "ok"
+        }
+      },
+      {
+        "runtime_id": "llama-cpp-lost",
+        "verification": "unverified",
+        "pinned_version": "b11960",
+        "newer": null,
+        "health": {
+          "state": "broken",
+          "code": "program_missing",
+          "subject": "/nonexistent/inference-brain/llama-server"
+        }
+      },
+      {
+        "runtime_id": "ninfer-0.7.0",
+        "verification": "unverified",
+        "pinned_version": null,
+        "newer": null,
+        "health": {
+          "state": "broken",
+          "code": "program_missing",
+          "subject": "/nonexistent/inference-brain/llama-server"
+        }
+      }
+    ],
+    "backends": [
+      {
+        "backend": "llama-cpp",
+        "pinned_version": "b11960",
+        "runs_on": [],
+        "guided": null
+      },
+      {
+        "backend": "vllm",
+        "pinned_version": "0.29.0",
+        "runs_on": [],
+        "guided": null
+      },
+      {
+        "backend": "ninfer",
+        "pinned_version": null,
+        "runs_on": [],
+        "guided": null
+      },
+      {
+        "backend": "freetoken",
+        "pinned_version": "0.1.3",
+        "runs_on": [],
+        "guided": null
+      },
+      {
+        "backend": "strata",
+        "pinned_version": "0.1.57",
+        "runs_on": [],
+        "guided": null
+      },
+      {
+        "backend": "polystrata",
+        "pinned_version": null,
+        "runs_on": [],
+        "guided": null
+      }
+    ]
+  },
+  "linux_no_feed": {
+    "offers_enabled": true,
+    "offers_available": false,
+    "builds": [
+      {
+        "runtime_id": "llama-cpp-cpu",
+        "verification": "tested",
+        "pinned_version": "b11960",
+        "newer": null,
+        "health": {
+          "state": "ok"
+        },
+        "compute": {
+          "on": "processor",
+          "why": "cpu_build",
+          "switch": {
+            "kind": "cuda",
+            "variant": "cuda-13.4"
+          }
+        }
+      },
+      {
+        "runtime_id": "llama-cpp-cuda",
+        "verification": "tested",
+        "pinned_version": "b11960",
+        "newer": null,
+        "health": {
+          "state": "ok"
+        },
+        "compute": {
+          "on": "processor",
+          "why": "backend_not_loaded"
+        }
+      },
+      {
+        "runtime_id": "llama-cpp-back",
+        "verification": "tested",
+        "pinned_version": "b11960",
+        "newer": null,
+        "health": {
+          "state": "ok"
+        },
+        "compute": {
+          "on": "processor",
+          "why": "cpu_build",
+          "switch": {
+            "kind": "cuda",
+            "variant": "cuda-13.4",
+            "kept": true
+          }
+        }
+      },
+      {
+        "runtime_id": "llama-cpp",
+        "verification": "tested",
+        "pinned_version": "b11960",
+        "newer": null,
+        "health": {
+          "state": "ok"
+        }
+      },
+      {
+        "runtime_id": "llama-cpp-old",
+        "verification": "untested",
+        "pinned_version": "b11960",
+        "newer": null,
+        "health": {
+          "state": "ok"
+        }
+      },
+      {
+        "runtime_id": "llama-cpp-own",
+        "verification": "untested",
+        "pinned_version": "b11960",
+        "newer": null,
+        "health": {
+          "state": "ok"
+        }
+      },
+      {
+        "runtime_id": "llama-cpp-adopted",
+        "verification": "unverified",
+        "pinned_version": "b11960",
+        "newer": null,
+        "health": {
+          "state": "ok"
+        }
+      },
+      {
+        "runtime_id": "llama-cpp-lost",
+        "verification": "unverified",
+        "pinned_version": "b11960",
+        "newer": null,
+        "health": {
+          "state": "broken",
+          "code": "program_missing",
+          "subject": "/nonexistent/inference-brain/llama-server"
+        }
+      },
+      {
+        "runtime_id": "ninfer-0.7.0",
+        "verification": "unverified",
+        "pinned_version": null,
+        "newer": null,
+        "health": {
+          "state": "broken",
+          "code": "program_missing",
+          "subject": "/nonexistent/inference-brain/llama-server"
+        }
+      }
+    ],
+    "backends": [
+      {
+        "backend": "llama-cpp",
+        "pinned_version": "b11960",
+        "runs_on": [],
+        "guided": null
+      },
+      {
+        "backend": "vllm",
+        "pinned_version": "0.29.0",
+        "runs_on": [],
+        "guided": null
+      },
+      {
+        "backend": "ninfer",
+        "pinned_version": null,
+        "runs_on": [],
+        "guided": null
+      },
+      {
+        "backend": "freetoken",
+        "pinned_version": "0.1.3",
+        "runs_on": [],
+        "guided": null
+      },
+      {
+        "backend": "strata",
+        "pinned_version": "0.1.57",
+        "runs_on": [],
+        "guided": null
+      },
+      {
+        "backend": "polystrata",
+        "pinned_version": null,
+        "runs_on": [],
+        "guided": null
+      }
+    ]
+  },
+  "windows_ready": {
+    "offers_enabled": false,
+    "offers_available": false,
+    "builds": [
+      {
+        "runtime_id": "llama-cpp-cpu",
+        "verification": "tested",
+        "pinned_version": "b11960",
+        "newer": null,
+        "health": {
+          "state": "ok"
+        },
+        "compute": {
+          "on": "processor",
+          "why": "cpu_build",
+          "switch": {
+            "kind": "vulkan",
+            "variant": "vulkan"
+          }
+        }
+      },
+      {
+        "runtime_id": "llama-cpp-cuda",
+        "verification": "tested",
+        "pinned_version": "b11960",
+        "newer": null,
+        "health": {
+          "state": "ok"
+        },
+        "compute": {
+          "on": "processor",
+          "why": "backend_not_loaded",
+          "switch": {
+            "kind": "vulkan",
+            "variant": "vulkan"
+          }
+        }
+      },
+      {
+        "runtime_id": "llama-cpp-back",
+        "verification": "tested",
+        "pinned_version": "b11960",
+        "newer": null,
+        "health": {
+          "state": "ok"
+        },
+        "compute": {
+          "on": "processor",
+          "why": "cpu_build",
+          "switch": {
+            "kind": "vulkan",
+            "variant": "vulkan"
+          }
+        }
+      },
+      {
+        "runtime_id": "llama-cpp",
+        "verification": "tested",
+        "pinned_version": "b11960",
+        "newer": null,
+        "health": {
+          "state": "ok"
+        }
+      },
+      {
+        "runtime_id": "llama-cpp-old",
+        "verification": "untested",
+        "pinned_version": "b11960",
+        "newer": null,
+        "health": {
+          "state": "ok"
+        }
+      },
+      {
+        "runtime_id": "llama-cpp-own",
+        "verification": "untested",
+        "pinned_version": "b11960",
+        "newer": null,
+        "health": {
+          "state": "ok"
+        }
+      },
+      {
+        "runtime_id": "llama-cpp-adopted",
+        "verification": "unverified",
+        "pinned_version": "b11960",
+        "newer": null,
+        "health": {
+          "state": "ok"
+        }
+      },
+      {
+        "runtime_id": "llama-cpp-lost",
+        "verification": "unverified",
+        "pinned_version": "b11960",
+        "newer": null,
+        "health": {
+          "state": "broken",
+          "code": "program_missing",
+          "subject": "/nonexistent/inference-brain/llama-server"
+        }
+      },
+      {
+        "runtime_id": "ninfer-0.7.0",
+        "verification": "unverified",
+        "pinned_version": null,
+        "newer": null,
+        "health": {
+          "state": "broken",
+          "code": "program_missing",
+          "subject": "/nonexistent/inference-brain/llama-server"
+        }
+      }
+    ],
+    "backends": [
+      {
+        "backend": "llama-cpp",
+        "pinned_version": "b11960",
+        "runs_on": [],
+        "guided": null
+      },
+      {
+        "backend": "vllm",
+        "pinned_version": "0.29.0",
+        "runs_on": [
+          "WSL2"
+        ],
+        "guided": {
+          "steps": [
+            {
+              "id": "wsl",
+              "done": true,
+              "found": "WSL 2 with Ubuntu-24.04"
+            },
+            {
+              "id": "gpu",
+              "done": true,
+              "found": "NVIDIA GeForce RTX 5090, driver 581.42"
+            },
+            {
+              "id": "install",
+              "done": false,
+              "found": null
+            },
+            {
+              "id": "check",
+              "done": false,
+              "found": null
+            }
+          ],
+          "command": "pip install vllm==0.29.0"
+        }
+      },
+      {
+        "backend": "ninfer",
+        "pinned_version": null,
+        "runs_on": [],
+        "guided": null
+      },
+      {
+        "backend": "freetoken",
+        "pinned_version": null,
+        "runs_on": [],
+        "guided": null
+      },
+      {
+        "backend": "strata",
+        "pinned_version": null,
+        "runs_on": [],
+        "guided": null
+      },
+      {
+        "backend": "polystrata",
+        "pinned_version": null,
+        "runs_on": [],
+        "guided": null
+      }
+    ]
+  },
+  "windows_nothing": {
+    "offers_enabled": false,
+    "offers_available": false,
+    "builds": [
+      {
+        "runtime_id": "llama-cpp-cpu",
+        "verification": "tested",
+        "pinned_version": "b11960",
+        "newer": null,
+        "health": {
+          "state": "ok"
+        },
+        "compute": {
+          "on": "processor"
+        }
+      },
+      {
+        "runtime_id": "llama-cpp-cuda",
+        "verification": "tested",
+        "pinned_version": "b11960",
+        "newer": null,
+        "health": {
+          "state": "ok"
+        },
+        "compute": {
+          "on": "processor"
+        }
+      },
+      {
+        "runtime_id": "llama-cpp-back",
+        "verification": "tested",
+        "pinned_version": "b11960",
+        "newer": null,
+        "health": {
+          "state": "ok"
+        },
+        "compute": {
+          "on": "processor"
+        }
+      },
+      {
+        "runtime_id": "llama-cpp",
+        "verification": "tested",
+        "pinned_version": "b11960",
+        "newer": null,
+        "health": {
+          "state": "ok"
+        }
+      },
+      {
+        "runtime_id": "llama-cpp-old",
+        "verification": "untested",
+        "pinned_version": "b11960",
+        "newer": null,
+        "health": {
+          "state": "ok"
+        }
+      },
+      {
+        "runtime_id": "llama-cpp-own",
+        "verification": "untested",
+        "pinned_version": "b11960",
+        "newer": null,
+        "health": {
+          "state": "ok"
+        }
+      },
+      {
+        "runtime_id": "llama-cpp-adopted",
+        "verification": "unverified",
+        "pinned_version": "b11960",
+        "newer": null,
+        "health": {
+          "state": "ok"
+        }
+      },
+      {
+        "runtime_id": "llama-cpp-lost",
+        "verification": "unverified",
+        "pinned_version": "b11960",
+        "newer": null,
+        "health": {
+          "state": "broken",
+          "code": "program_missing",
+          "subject": "/nonexistent/inference-brain/llama-server"
+        }
+      },
+      {
+        "runtime_id": "ninfer-0.7.0",
+        "verification": "unverified",
+        "pinned_version": null,
+        "newer": null,
+        "health": {
+          "state": "broken",
+          "code": "program_missing",
+          "subject": "/nonexistent/inference-brain/llama-server"
+        }
+      }
+    ],
+    "backends": [
+      {
+        "backend": "llama-cpp",
+        "pinned_version": "b11960",
+        "runs_on": [],
+        "guided": null
+      },
+      {
+        "backend": "vllm",
+        "pinned_version": "0.29.0",
+        "runs_on": [
+          "WSL2"
+        ],
+        "guided": {
+          "steps": [
+            {
+              "id": "wsl",
+              "done": false,
+              "found": null
+            },
+            {
+              "id": "gpu",
+              "done": false,
+              "found": null
+            },
+            {
+              "id": "install",
+              "done": false,
+              "found": null
+            },
+            {
+              "id": "check",
+              "done": false,
+              "found": null
+            }
+          ],
+          "command": "pip install vllm==0.29.0"
+        }
+      },
+      {
+        "backend": "ninfer",
+        "pinned_version": null,
+        "runs_on": [],
+        "guided": null
+      },
+      {
+        "backend": "freetoken",
+        "pinned_version": null,
+        "runs_on": [],
+        "guided": null
+      },
+      {
+        "backend": "strata",
+        "pinned_version": null,
+        "runs_on": [],
+        "guided": null
+      },
+      {
+        "backend": "polystrata",
+        "pinned_version": null,
+        "runs_on": [],
+        "guided": null
+      }
+    ]
+  },
+  "windows_wsl_failed": {
+    "offers_enabled": false,
+    "offers_available": false,
+    "builds": [
+      {
+        "runtime_id": "llama-cpp-cpu",
+        "verification": "tested",
+        "pinned_version": "b11960",
+        "newer": null,
+        "health": {
+          "state": "ok"
+        },
+        "compute": {
+          "on": "processor",
+          "why": "cpu_build",
+          "switch": {
+            "kind": "vulkan",
+            "variant": "vulkan"
+          }
+        }
+      },
+      {
+        "runtime_id": "llama-cpp-cuda",
+        "verification": "tested",
+        "pinned_version": "b11960",
+        "newer": null,
+        "health": {
+          "state": "ok"
+        },
+        "compute": {
+          "on": "processor",
+          "why": "backend_not_loaded",
+          "switch": {
+            "kind": "vulkan",
+            "variant": "vulkan"
+          }
+        }
+      },
+      {
+        "runtime_id": "llama-cpp-back",
+        "verification": "tested",
+        "pinned_version": "b11960",
+        "newer": null,
+        "health": {
+          "state": "ok"
+        },
+        "compute": {
+          "on": "processor",
+          "why": "cpu_build",
+          "switch": {
+            "kind": "vulkan",
+            "variant": "vulkan"
+          }
+        }
+      },
+      {
+        "runtime_id": "llama-cpp",
+        "verification": "tested",
+        "pinned_version": "b11960",
+        "newer": null,
+        "health": {
+          "state": "ok"
+        }
+      },
+      {
+        "runtime_id": "llama-cpp-old",
+        "verification": "untested",
+        "pinned_version": "b11960",
+        "newer": null,
+        "health": {
+          "state": "ok"
+        }
+      },
+      {
+        "runtime_id": "llama-cpp-own",
+        "verification": "untested",
+        "pinned_version": "b11960",
+        "newer": null,
+        "health": {
+          "state": "ok"
+        }
+      },
+      {
+        "runtime_id": "llama-cpp-adopted",
+        "verification": "unverified",
+        "pinned_version": "b11960",
+        "newer": null,
+        "health": {
+          "state": "ok"
+        }
+      },
+      {
+        "runtime_id": "llama-cpp-lost",
+        "verification": "unverified",
+        "pinned_version": "b11960",
+        "newer": null,
+        "health": {
+          "state": "broken",
+          "code": "program_missing",
+          "subject": "/nonexistent/inference-brain/llama-server"
+        }
+      },
+      {
+        "runtime_id": "ninfer-0.7.0",
+        "verification": "unverified",
+        "pinned_version": null,
+        "newer": null,
+        "health": {
+          "state": "broken",
+          "code": "program_missing",
+          "subject": "/nonexistent/inference-brain/llama-server"
+        }
+      }
+    ],
+    "backends": [
+      {
+        "backend": "llama-cpp",
+        "pinned_version": "b11960",
+        "runs_on": [],
+        "guided": null
+      },
+      {
+        "backend": "vllm",
+        "pinned_version": "0.29.0",
+        "runs_on": [
+          "WSL2"
+        ],
+        "guided": {
+          "steps": [
+            {
+              "id": "wsl",
+              "done": false,
+              "found": null
+            },
+            {
+              "id": "gpu",
+              "done": true,
+              "found": "NVIDIA GeForce RTX 5090, driver 581.42"
+            },
+            {
+              "id": "install",
+              "done": false,
+              "found": null
+            },
+            {
+              "id": "check",
+              "done": false,
+              "found": null
+            }
+          ],
+          "command": "pip install vllm==0.29.0"
+        }
+      },
+      {
+        "backend": "ninfer",
+        "pinned_version": null,
+        "runs_on": [],
+        "guided": null
+      },
+      {
+        "backend": "freetoken",
+        "pinned_version": null,
+        "runs_on": [],
+        "guided": null
+      },
+      {
+        "backend": "strata",
+        "pinned_version": null,
+        "runs_on": [],
+        "guided": null
+      },
+      {
+        "backend": "polystrata",
+        "pinned_version": null,
+        "runs_on": [],
+        "guided": null
+      }
+    ]
+  }
+}

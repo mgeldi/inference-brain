@@ -1,0 +1,103 @@
+//! A candidate after `check` has accepted it: the typed facts the judge, the speed model and the
+//! ranking read. Nothing here reads a file or the machine; the cache of the model is sized from the
+//! header's own figures by the same code the daemon sizes a launch with (`launch::kv_shape`,
+//! `launch::kv_size`), which is what makes the recommendation and the later `/models` verdict of the
+//! same row agree.
+
+use super::candidate::CandidateHeader;
+use super::types::{Purpose, QualityTier};
+use crate::backend_kind::{BackendKind, ModelFormat};
+use crate::launch::kv_precision::StatedCache;
+use crate::launch::kv_shape::{Basis, KvShape};
+use crate::launch::kv_size::KvSize;
+use crate::model_file::gguf::{GgufFacts, LayerCounts};
+
+/// One model with one engine that the setup may offer.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct Offer {
+    pub(crate) id: String,
+    pub(crate) label: String,
+    pub(crate) summary: String,
+    pub(crate) summary_de: String,
+    pub(crate) backend: BackendKind,
+    pub(crate) quality: QualityTier,
+    pub(crate) purposes: Vec<Purpose>,
+    /// The memory (context) offered, in tokens.
+    pub(crate) context: u32,
+    /// Below this the pair is not offered.
+    pub(crate) min_context: u32,
+    pub(crate) repo: String,
+    pub(crate) file: String,
+    pub(crate) quant: String,
+    pub(crate) licence: String,
+    pub(crate) size_bytes: Option<u64>,
+    pub(crate) sha256: Option<String>,
+    pub(crate) header: CandidateHeader,
+}
+
+/// The split of a mixture-of-experts model's weights: the tensors every token uses, and the routed
+/// experts, `used` of `count` of which work on each token.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) struct Experts {
+    pub(crate) dense_bytes: u64,
+    pub(crate) count: u64,
+    pub(crate) used: u64,
+}
+
+impl Offer {
+    /// Whether the candidate lists `purpose`.
+    pub(crate) fn lists(&self, purpose: Purpose) -> bool {
+        self.purposes.contains(&purpose)
+    }
+
+    /// The model as a measurement names it: `owner/name/file`.
+    pub(crate) fn model_key(&self) -> String {
+        format!("{}/{}", self.repo, self.file)
+    }
+
+    /// What the engine reads.
+    pub(crate) fn format(&self) -> ModelFormat {
+        self.backend.capabilities().profile.models
+    }
+
+    /// Whether the candidate states what one button needs from the hub: the size and the digest.
+    pub(crate) fn has_download_facts(&self) -> bool {
+        self.size_bytes.is_some() && self.sha256.is_some()
+    }
+
+    /// The experts of a mixture-of-experts model, when the header states them.
+    pub(crate) fn experts(&self) -> Option<Experts> {
+        Some(Experts {
+            dense_bytes: self.header.dense_bytes?,
+            count: self.header.expert_count?,
+            used: self.header.expert_used_count?,
+        })
+    }
+
+    /// The cache of the model, from the header's figures, as the daemon sizes it at the engine's
+    /// default precision (f16). `None` when the header states too little for a shape.
+    pub(crate) fn shape(&self) -> Option<KvShape> {
+        KvShape::of(&self.facts()).filter(|shape| shape.basis != Basis::Calibration)
+    }
+
+    /// The size of that cache, for the shape of the header.
+    pub(crate) fn kv(&self) -> Option<KvSize> {
+        KvSize::of(&StatedCache::default(), &self.shape()?, 1)
+    }
+
+    /// The header as the facts a model file states.
+    fn facts(&self) -> GgufFacts {
+        let header = &self.header;
+        GgufFacts {
+            context_length: header.context_length,
+            block_count: header.block_count,
+            key_length: header.key_length,
+            value_length: header.value_length,
+            head_count: header.head_count.map(LayerCounts::Shared),
+            head_count_kv: header.head_count_kv.map(LayerCounts::Shared),
+            sliding_window: header.sliding_window,
+            kv_lora_rank: header.kv_lora_rank,
+            ..GgufFacts::default()
+        }
+    }
+}

@@ -1,0 +1,1056 @@
+{
+  "nvidia_linux": {
+    "basis": "declared",
+    "engines": [
+      {
+        "backend": "strata",
+        "place": 1,
+        "recommended": true,
+        "route": {
+          "kind": "automatic"
+        },
+        "reasons": [
+          {
+            "code": "moe_offload"
+          }
+        ],
+        "cautions": [
+          {
+            "code": "prepared_models"
+          }
+        ]
+      },
+      {
+        "backend": "polystrata",
+        "place": 2,
+        "recommended": false,
+        "route": {
+          "kind": "adopt"
+        },
+        "reasons": [
+          {
+            "code": "moe_offload"
+          }
+        ],
+        "cautions": [
+          {
+            "code": "prepared_models"
+          }
+        ]
+      },
+      {
+        "backend": "ninfer",
+        "place": 3,
+        "recommended": false,
+        "route": {
+          "kind": "adopt"
+        },
+        "reasons": [
+          {
+            "code": "single_card"
+          }
+        ],
+        "cautions": [
+          {
+            "code": "own_model_format"
+          }
+        ]
+      },
+      {
+        "backend": "llama-cpp",
+        "place": 4,
+        "recommended": false,
+        "route": {
+          "kind": "automatic"
+        },
+        "reasons": [
+          {
+            "code": "reads_most_models"
+          }
+        ],
+        "cautions": []
+      },
+      {
+        "backend": "vllm",
+        "place": 5,
+        "recommended": false,
+        "route": {
+          "kind": "automatic"
+        },
+        "reasons": [
+          {
+            "code": "many_requests"
+          }
+        ],
+        "cautions": [
+          {
+            "code": "own_model_format"
+          }
+        ]
+      },
+      {
+        "backend": "freetoken",
+        "place": 6,
+        "recommended": false,
+        "route": {
+          "kind": "automatic"
+        },
+        "reasons": [
+          {
+            "code": "frugal"
+          }
+        ],
+        "cautions": [
+          {
+            "code": "own_model_format"
+          }
+        ]
+      }
+    ]
+  },
+  "nvidia_linux_strata_measured_faster": {
+    "basis": "measured",
+    "engines": [
+      {
+        "backend": "strata",
+        "place": 1,
+        "recommended": true,
+        "route": {
+          "kind": "automatic"
+        },
+        "reasons": [
+          {
+            "code": "measured_fastest",
+            "build": "0.1.57",
+            "tokens_per_second": 100.0
+          },
+          {
+            "code": "moe_offload"
+          }
+        ],
+        "cautions": [
+          {
+            "code": "prepared_models"
+          }
+        ]
+      },
+      {
+        "backend": "polystrata",
+        "place": 2,
+        "recommended": false,
+        "route": {
+          "kind": "adopt"
+        },
+        "reasons": [
+          {
+            "code": "moe_offload"
+          }
+        ],
+        "cautions": [
+          {
+            "code": "prepared_models"
+          }
+        ]
+      },
+      {
+        "backend": "ninfer",
+        "place": 3,
+        "recommended": false,
+        "route": {
+          "kind": "adopt"
+        },
+        "reasons": [
+          {
+            "code": "single_card"
+          }
+        ],
+        "cautions": [
+          {
+            "code": "own_model_format"
+          }
+        ]
+      },
+      {
+        "backend": "llama-cpp",
+        "place": 4,
+        "recommended": false,
+        "route": {
+          "kind": "automatic"
+        },
+        "reasons": [
+          {
+            "code": "measured_slower",
+            "build": "b11960",
+            "tokens_per_second": 60.0,
+            "fastest": "strata"
+          },
+          {
+            "code": "reads_most_models"
+          }
+        ],
+        "cautions": []
+      },
+      {
+        "backend": "vllm",
+        "place": 5,
+        "recommended": false,
+        "route": {
+          "kind": "automatic"
+        },
+        "reasons": [
+          {
+            "code": "many_requests"
+          }
+        ],
+        "cautions": [
+          {
+            "code": "own_model_format"
+          }
+        ]
+      },
+      {
+        "backend": "freetoken",
+        "place": 6,
+        "recommended": false,
+        "route": {
+          "kind": "automatic"
+        },
+        "reasons": [
+          {
+            "code": "frugal"
+          }
+        ],
+        "cautions": [
+          {
+            "code": "own_model_format"
+          }
+        ]
+      }
+    ]
+  },
+  "nvidia_linux_llama_newer_build_faster": {
+    "basis": "measured",
+    "engines": [
+      {
+        "backend": "llama-cpp",
+        "place": 1,
+        "recommended": true,
+        "route": {
+          "kind": "automatic"
+        },
+        "reasons": [
+          {
+            "code": "measured_fastest",
+            "build": "b12000",
+            "tokens_per_second": 130.0,
+            "build_differs": true
+          },
+          {
+            "code": "reads_most_models"
+          }
+        ],
+        "cautions": []
+      },
+      {
+        "backend": "polystrata",
+        "place": 2,
+        "recommended": false,
+        "route": {
+          "kind": "adopt"
+        },
+        "reasons": [
+          {
+            "code": "moe_offload"
+          }
+        ],
+        "cautions": [
+          {
+            "code": "prepared_models"
+          }
+        ]
+      },
+      {
+        "backend": "ninfer",
+        "place": 3,
+        "recommended": false,
+        "route": {
+          "kind": "adopt"
+        },
+        "reasons": [
+          {
+            "code": "single_card"
+          }
+        ],
+        "cautions": [
+          {
+            "code": "own_model_format"
+          }
+        ]
+      },
+      {
+        "backend": "strata",
+        "place": 4,
+        "recommended": false,
+        "route": {
+          "kind": "automatic"
+        },
+        "reasons": [
+          {
+            "code": "measured_slower",
+            "build": "0.1.57",
+            "tokens_per_second": 100.0,
+            "fastest": "llama-cpp"
+          },
+          {
+            "code": "moe_offload"
+          }
+        ],
+        "cautions": [
+          {
+            "code": "prepared_models"
+          }
+        ]
+      },
+      {
+        "backend": "vllm",
+        "place": 5,
+        "recommended": false,
+        "route": {
+          "kind": "automatic"
+        },
+        "reasons": [
+          {
+            "code": "many_requests"
+          }
+        ],
+        "cautions": [
+          {
+            "code": "own_model_format"
+          }
+        ]
+      },
+      {
+        "backend": "freetoken",
+        "place": 6,
+        "recommended": false,
+        "route": {
+          "kind": "automatic"
+        },
+        "reasons": [
+          {
+            "code": "frugal"
+          }
+        ],
+        "cautions": [
+          {
+            "code": "own_model_format"
+          }
+        ]
+      }
+    ]
+  },
+  "nvidia_linux_llama_pinned_build_slower": {
+    "basis": "measured",
+    "engines": [
+      {
+        "backend": "strata",
+        "place": 1,
+        "recommended": true,
+        "route": {
+          "kind": "automatic"
+        },
+        "reasons": [
+          {
+            "code": "measured_fastest",
+            "build": "0.1.57",
+            "tokens_per_second": 100.0
+          },
+          {
+            "code": "moe_offload"
+          }
+        ],
+        "cautions": [
+          {
+            "code": "prepared_models"
+          }
+        ]
+      },
+      {
+        "backend": "polystrata",
+        "place": 2,
+        "recommended": false,
+        "route": {
+          "kind": "adopt"
+        },
+        "reasons": [
+          {
+            "code": "moe_offload"
+          }
+        ],
+        "cautions": [
+          {
+            "code": "prepared_models"
+          }
+        ]
+      },
+      {
+        "backend": "ninfer",
+        "place": 3,
+        "recommended": false,
+        "route": {
+          "kind": "adopt"
+        },
+        "reasons": [
+          {
+            "code": "single_card"
+          }
+        ],
+        "cautions": [
+          {
+            "code": "own_model_format"
+          }
+        ]
+      },
+      {
+        "backend": "llama-cpp",
+        "place": 4,
+        "recommended": false,
+        "route": {
+          "kind": "automatic"
+        },
+        "reasons": [
+          {
+            "code": "measured_slower",
+            "build": "b11960",
+            "tokens_per_second": 60.0,
+            "fastest": "strata"
+          },
+          {
+            "code": "reads_most_models"
+          }
+        ],
+        "cautions": []
+      },
+      {
+        "backend": "vllm",
+        "place": 5,
+        "recommended": false,
+        "route": {
+          "kind": "automatic"
+        },
+        "reasons": [
+          {
+            "code": "many_requests"
+          }
+        ],
+        "cautions": [
+          {
+            "code": "own_model_format"
+          }
+        ]
+      },
+      {
+        "backend": "freetoken",
+        "place": 6,
+        "recommended": false,
+        "route": {
+          "kind": "automatic"
+        },
+        "reasons": [
+          {
+            "code": "frugal"
+          }
+        ],
+        "cautions": [
+          {
+            "code": "own_model_format"
+          }
+        ]
+      }
+    ]
+  },
+  "nvidia_linux_measurements_unreadable": {
+    "basis": "unreadable",
+    "engines": [
+      {
+        "backend": "strata",
+        "place": 1,
+        "recommended": true,
+        "route": {
+          "kind": "automatic"
+        },
+        "reasons": [
+          {
+            "code": "moe_offload"
+          }
+        ],
+        "cautions": [
+          {
+            "code": "prepared_models"
+          }
+        ]
+      },
+      {
+        "backend": "polystrata",
+        "place": 2,
+        "recommended": false,
+        "route": {
+          "kind": "adopt"
+        },
+        "reasons": [
+          {
+            "code": "moe_offload"
+          }
+        ],
+        "cautions": [
+          {
+            "code": "prepared_models"
+          }
+        ]
+      },
+      {
+        "backend": "ninfer",
+        "place": 3,
+        "recommended": false,
+        "route": {
+          "kind": "adopt"
+        },
+        "reasons": [
+          {
+            "code": "single_card"
+          }
+        ],
+        "cautions": [
+          {
+            "code": "own_model_format"
+          }
+        ]
+      },
+      {
+        "backend": "llama-cpp",
+        "place": 4,
+        "recommended": false,
+        "route": {
+          "kind": "automatic"
+        },
+        "reasons": [
+          {
+            "code": "reads_most_models"
+          }
+        ],
+        "cautions": []
+      },
+      {
+        "backend": "vllm",
+        "place": 5,
+        "recommended": false,
+        "route": {
+          "kind": "automatic"
+        },
+        "reasons": [
+          {
+            "code": "many_requests"
+          }
+        ],
+        "cautions": [
+          {
+            "code": "own_model_format"
+          }
+        ]
+      },
+      {
+        "backend": "freetoken",
+        "place": 6,
+        "recommended": false,
+        "route": {
+          "kind": "automatic"
+        },
+        "reasons": [
+          {
+            "code": "frugal"
+          }
+        ],
+        "cautions": [
+          {
+            "code": "own_model_format"
+          }
+        ]
+      }
+    ]
+  },
+  "nvidia_linux_one_file_skipped": {
+    "basis": "declared",
+    "engines": [
+      {
+        "backend": "strata",
+        "place": 1,
+        "recommended": true,
+        "route": {
+          "kind": "automatic"
+        },
+        "reasons": [
+          {
+            "code": "moe_offload"
+          }
+        ],
+        "cautions": [
+          {
+            "code": "prepared_models"
+          }
+        ]
+      },
+      {
+        "backend": "polystrata",
+        "place": 2,
+        "recommended": false,
+        "route": {
+          "kind": "adopt"
+        },
+        "reasons": [
+          {
+            "code": "moe_offload"
+          }
+        ],
+        "cautions": [
+          {
+            "code": "prepared_models"
+          }
+        ]
+      },
+      {
+        "backend": "ninfer",
+        "place": 3,
+        "recommended": false,
+        "route": {
+          "kind": "adopt"
+        },
+        "reasons": [
+          {
+            "code": "single_card"
+          }
+        ],
+        "cautions": [
+          {
+            "code": "own_model_format"
+          }
+        ]
+      },
+      {
+        "backend": "llama-cpp",
+        "place": 4,
+        "recommended": false,
+        "route": {
+          "kind": "automatic"
+        },
+        "reasons": [
+          {
+            "code": "reads_most_models"
+          }
+        ],
+        "cautions": []
+      },
+      {
+        "backend": "vllm",
+        "place": 5,
+        "recommended": false,
+        "route": {
+          "kind": "automatic"
+        },
+        "reasons": [
+          {
+            "code": "many_requests"
+          }
+        ],
+        "cautions": [
+          {
+            "code": "own_model_format"
+          }
+        ]
+      },
+      {
+        "backend": "freetoken",
+        "place": 6,
+        "recommended": false,
+        "route": {
+          "kind": "automatic"
+        },
+        "reasons": [
+          {
+            "code": "frugal"
+          }
+        ],
+        "cautions": [
+          {
+            "code": "own_model_format"
+          }
+        ]
+      }
+    ],
+    "skipped": [
+      "broken.toml"
+    ]
+  },
+  "nvidia_windows": {
+    "basis": "declared",
+    "engines": [
+      {
+        "backend": "strata",
+        "place": 1,
+        "recommended": true,
+        "route": {
+          "kind": "adopt"
+        },
+        "reasons": [
+          {
+            "code": "moe_offload"
+          }
+        ],
+        "cautions": [
+          {
+            "code": "prepared_models"
+          }
+        ]
+      },
+      {
+        "backend": "llama-cpp",
+        "place": 2,
+        "recommended": false,
+        "route": {
+          "kind": "automatic"
+        },
+        "reasons": [
+          {
+            "code": "reads_most_models"
+          }
+        ],
+        "cautions": []
+      },
+      {
+        "backend": "vllm",
+        "place": 3,
+        "recommended": false,
+        "route": {
+          "kind": "guided",
+          "layer": "WSL2"
+        },
+        "reasons": [
+          {
+            "code": "many_requests"
+          }
+        ],
+        "cautions": [
+          {
+            "code": "own_model_format"
+          }
+        ]
+      },
+      {
+        "backend": "freetoken",
+        "place": 4,
+        "recommended": false,
+        "route": {
+          "kind": "adopt"
+        },
+        "reasons": [
+          {
+            "code": "frugal"
+          }
+        ],
+        "cautions": [
+          {
+            "code": "own_model_format"
+          }
+        ]
+      },
+      {
+        "backend": "ninfer",
+        "place": 5,
+        "recommended": false,
+        "route": {
+          "kind": "unavailable",
+          "because": "platform"
+        },
+        "reasons": [],
+        "cautions": []
+      },
+      {
+        "backend": "polystrata",
+        "place": 6,
+        "recommended": false,
+        "route": {
+          "kind": "unavailable",
+          "because": "platform"
+        },
+        "reasons": [],
+        "cautions": []
+      }
+    ]
+  },
+  "amd_linux": {
+    "basis": "declared",
+    "engines": [
+      {
+        "backend": "llama-cpp",
+        "place": 1,
+        "recommended": true,
+        "route": {
+          "kind": "automatic"
+        },
+        "reasons": [
+          {
+            "code": "reads_most_models"
+          }
+        ],
+        "cautions": []
+      },
+      {
+        "backend": "freetoken",
+        "place": 2,
+        "recommended": false,
+        "route": {
+          "kind": "automatic"
+        },
+        "reasons": [
+          {
+            "code": "frugal"
+          }
+        ],
+        "cautions": [
+          {
+            "code": "runs_on_processor"
+          },
+          {
+            "code": "own_model_format"
+          }
+        ]
+      },
+      {
+        "backend": "vllm",
+        "place": 3,
+        "recommended": false,
+        "route": {
+          "kind": "unavailable",
+          "because": "needs_gpu",
+          "vendors": [
+            "nvidia"
+          ]
+        },
+        "reasons": [],
+        "cautions": []
+      },
+      {
+        "backend": "ninfer",
+        "place": 4,
+        "recommended": false,
+        "route": {
+          "kind": "unavailable",
+          "because": "needs_gpu",
+          "vendors": [
+            "nvidia"
+          ]
+        },
+        "reasons": [],
+        "cautions": []
+      },
+      {
+        "backend": "strata",
+        "place": 5,
+        "recommended": false,
+        "route": {
+          "kind": "unavailable",
+          "because": "needs_gpu",
+          "vendors": [
+            "nvidia"
+          ]
+        },
+        "reasons": [],
+        "cautions": []
+      },
+      {
+        "backend": "polystrata",
+        "place": 6,
+        "recommended": false,
+        "route": {
+          "kind": "unavailable",
+          "because": "needs_gpu",
+          "vendors": [
+            "nvidia"
+          ]
+        },
+        "reasons": [],
+        "cautions": []
+      }
+    ]
+  },
+  "cpu_only_linux": {
+    "basis": "declared",
+    "engines": [
+      {
+        "backend": "llama-cpp",
+        "place": 1,
+        "recommended": true,
+        "route": {
+          "kind": "automatic"
+        },
+        "reasons": [
+          {
+            "code": "reads_most_models"
+          }
+        ],
+        "cautions": [
+          {
+            "code": "no_gpu_found"
+          }
+        ]
+      },
+      {
+        "backend": "freetoken",
+        "place": 2,
+        "recommended": false,
+        "route": {
+          "kind": "automatic"
+        },
+        "reasons": [
+          {
+            "code": "frugal"
+          }
+        ],
+        "cautions": [
+          {
+            "code": "no_gpu_found"
+          },
+          {
+            "code": "own_model_format"
+          }
+        ]
+      },
+      {
+        "backend": "vllm",
+        "place": 3,
+        "recommended": false,
+        "route": {
+          "kind": "unavailable",
+          "because": "needs_gpu",
+          "vendors": [
+            "nvidia"
+          ]
+        },
+        "reasons": [],
+        "cautions": []
+      },
+      {
+        "backend": "ninfer",
+        "place": 4,
+        "recommended": false,
+        "route": {
+          "kind": "unavailable",
+          "because": "needs_gpu",
+          "vendors": [
+            "nvidia"
+          ]
+        },
+        "reasons": [],
+        "cautions": []
+      },
+      {
+        "backend": "strata",
+        "place": 5,
+        "recommended": false,
+        "route": {
+          "kind": "unavailable",
+          "because": "needs_gpu",
+          "vendors": [
+            "nvidia"
+          ]
+        },
+        "reasons": [],
+        "cautions": []
+      },
+      {
+        "backend": "polystrata",
+        "place": 6,
+        "recommended": false,
+        "route": {
+          "kind": "unavailable",
+          "because": "needs_gpu",
+          "vendors": [
+            "nvidia"
+          ]
+        },
+        "reasons": [],
+        "cautions": []
+      }
+    ]
+  },
+  "mac": {
+    "basis": "declared",
+    "engines": [
+      {
+        "backend": "llama-cpp",
+        "place": 1,
+        "recommended": false,
+        "route": {
+          "kind": "unavailable",
+          "because": "platform"
+        },
+        "reasons": [],
+        "cautions": []
+      },
+      {
+        "backend": "vllm",
+        "place": 2,
+        "recommended": false,
+        "route": {
+          "kind": "unavailable",
+          "because": "platform"
+        },
+        "reasons": [],
+        "cautions": []
+      },
+      {
+        "backend": "ninfer",
+        "place": 3,
+        "recommended": false,
+        "route": {
+          "kind": "unavailable",
+          "because": "platform"
+        },
+        "reasons": [],
+        "cautions": []
+      },
+      {
+        "backend": "freetoken",
+        "place": 4,
+        "recommended": false,
+        "route": {
+          "kind": "unavailable",
+          "because": "platform"
+        },
+        "reasons": [],
+        "cautions": []
+      },
+      {
+        "backend": "strata",
+        "place": 5,
+        "recommended": false,
+        "route": {
+          "kind": "unavailable",
+          "because": "platform"
+        },
+        "reasons": [],
+        "cautions": []
+      },
+      {
+        "backend": "polystrata",
+        "place": 6,
+        "recommended": false,
+        "route": {
+          "kind": "unavailable",
+          "because": "platform"
+        },
+        "reasons": [],
+        "cautions": []
+      }
+    ]
+  }
+}

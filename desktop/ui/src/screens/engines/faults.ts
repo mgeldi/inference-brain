@@ -1,0 +1,53 @@
+// Why an install stopped, in the window's language. The product service puts a stable word in the
+// `result` of a failed job (`error_code`, with `found` and `wanted` for a Python that cannot run the
+// engine); the catalog words it (`engines.fault.*`). A job without a code, or with one this build has
+// no words for, says what the daemon said, in the daemon's English.
+import { z } from 'zod';
+
+import type { JobSnapshot } from '../../api';
+import type { MessageKey } from '../../i18n';
+
+const KEYS = {
+  package_not_found: 'engines.fault.package_not_found',
+  download_interrupted: 'engines.fault.download_interrupted',
+  disk_full: 'engines.fault.disk_full',
+  checksum_mismatch: 'engines.fault.checksum_mismatch',
+  permission_denied: 'engines.fault.permission_denied',
+  python_venv_missing: 'engines.fault.python_venv_missing',
+  python_unsupported: 'engines.fault.python_unsupported',
+  python_not_found: 'engines.fault.python_not_found',
+  python_missing: 'engines.fault.python_missing',
+  strata_no_card: 'engines.fault.strata_no_card',
+  strata_driver_old: 'engines.fault.strata_driver_old',
+  strata_card_old: 'engines.fault.strata_card_old',
+  strata_figures_unknown: 'engines.fault.strata_figures_unknown',
+  install_timeout: 'engines.fault.install_timeout',
+  check_failed: 'engines.fault.check_failed',
+  installer_failed: 'engines.fault.installer_failed',
+} as const satisfies Record<string, MessageKey>;
+
+/** The causes the window has words for. */
+export type FaultCode = keyof typeof KEYS;
+
+/** The fault's message and the values its placeholders take. */
+export interface Fault {
+  readonly code: FaultCode;
+  readonly key: (typeof KEYS)[FaultCode];
+  /** `found` and `wanted` are the Python the PC has and the range the engine needs, or the NVIDIA driver (or the card's capability) and the driver it needs; empty for the causes that do not name them. */
+  readonly values: { readonly found: string; readonly wanted: string };
+}
+
+const ResultSchema = z.object({ error_code: z.string(), found: z.string().optional(), wanted: z.string().optional() });
+
+function isCode(code: string): code is FaultCode {
+  return Object.hasOwn(KEYS, code);
+}
+
+/** The fault a failed job names, or `null` when it names none this build can word. */
+export function faultOf(job: JobSnapshot | null): Fault | null {
+  if (job === null || job.status === 'succeeded') return null;
+  const parsed = ResultSchema.safeParse(job.result);
+  if (!parsed.success || !isCode(parsed.data.error_code)) return null;
+  const { error_code: code, found, wanted } = parsed.data;
+  return { code, key: KEYS[code], values: { found: found ?? '', wanted: wanted ?? '' } };
+}

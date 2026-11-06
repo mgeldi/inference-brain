@@ -1,0 +1,450 @@
+// What the fixture does for the Hugging Face search and download: invented repositories in the wire
+// shape of `huggingface.ts`, a search that answers from them after a moment, and a download that
+// plays the library's stages (the bytes arrive, the checksum is read, the file is put in place) on
+// timers, with the refusals the library makes before a byte moves. FIXTURE-ONLY: nothing here is in
+// the production bundle. Every repository, file, digest and count is invented; no digest is the
+// digest of anything.
+//
+// The fit is the library's rule worked out here for the fixture machine (`fit` of files.rs): the
+// largest complete model that fits the largest card with 2 GiB kept free, and the sentence that
+// says why, in the library's shape. The download refuses the way the library does: no licence, no
+// checksum, a digest that is not the listing's, a gated repository without a token stored in this
+// session, a name that is taken. One repository (`CORRUPT_REPO`) plays a file whose bytes do not
+// match: it fails the check and says the file was deleted.
+//
+// Paces: the default is a download of about five seconds, so that a spec can see it and cancel it;
+// `?hf=fast` makes it about a second, for the specs that only need it to end, and `?hf=hold` stops
+// it for good at 43 % (until it is cancelled), for a shot of the middle of a download. A download that
+// carries the row to add (`add`, T-09Q) ends by adding it, as the library does; `?hfadd=refused` is the
+// catalog that moved while the bytes came down: the file is there, the row is not, and the result
+// says why (`add_error`).
+import {
+  DownloadResultSchema,
+  HF_TOKEN_CREDENTIAL,
+  SearchHitsSchema,
+  type DownloadResult,
+  type HubFile,
+  type RepoHit,
+  type SearchHits,
+} from './huggingface';
+import type { DownloadAdd, JobSnapshot, Notice, ProductAction, ProductSnapshot } from './types';
+
+const BYTES_PER_GIB = 1024 ** 3;
+const BYTES_PER_MIB = 1024 ** 2;
+/** What the library keeps free for the cache and the engine when it chooses a quant (`FIT_HEADROOM_BYTES`). */
+const HEADROOM_BYTES = 2 * BYTES_PER_GIB;
+
+/** The repository whose download passes the transfer and fails the check. */
+export const CORRUPT_REPO = 'acme-labs/Garnet-7B-GGUF';
+/** The repository that is gated: its download needs a token stored first. */
+export const GATED_REPO = 'northwind-ai/Cedar-14B-gated-GGUF';
+/** The repository whose card records no licence. */
+export const NO_LICENCE_REPO = 'northwind-ai/halo-e4b-it-GGUF';
+
+const WHERE = '~/.local/share/inference-brain/models';
+
+// --- the invented hub -------------------------------------------------------------------------------
+
+/** A digest-shaped string made from `seed`: 64 lowercase hex digits that stand for nothing. */
+function digestOf(seed: string): string {
+  let state = 2166136261;
+  let digits = '';
+  for (let round = 0; digits.length < 64; round += 1) {
+    for (const character of `${seed}:${String(round)}`) {
+      state = Math.imul(state ^ character.charCodeAt(0), 16777619) >>> 0;
+    }
+    digits += state.toString(16).padStart(8, '0');
+  }
+  return digits.slice(0, 64);
+}
+
+interface FileDraft {
+  readonly name: string;
+  readonly quant: string | null;
+  readonly gib: number;
+  readonly role?: HubFile['role'];
+  /** `false`: the hub publishes no checksum for it. */
+  readonly checksum?: boolean;
+}
+
+function fileOf(repo: string, draft: FileDraft): HubFile {
+  return {
+    path: draft.name,
+    quant: draft.quant,
+    role: draft.role ?? 'model',
+    bytes: Math.round(draft.gib * BYTES_PER_GIB),
+    sha256: draft.checksum === false ? null : digestOf(`${repo}/${draft.name}`),
+  };
+}
+
+interface RepoDraft {
+  readonly repo: string;
+  readonly downloads: number;
+  readonly likes: number;
+  readonly licence: string | null;
+  readonly gated?: boolean;
+  readonly files: readonly FileDraft[];
+}
+
+/** Smallest first, the way the library lists them. */
+function filesOf(draft: RepoDraft): HubFile[] {
+  return draft.files.map((file) => fileOf(draft.repo, file)).sort((a, b) => a.bytes - b.bytes);
+}
+
+const REPOS: readonly RepoDraft[] = [
+  {
+    repo: 'acme-labs/Aster-35B-A3B-GGUF',
+    downloads: 1_240_000,
+    likes: 910,
+    licence: 'apache-2.0',
+    files: [
+      { name: 'aster-35b-a3b.gguf', quant: 'Q4_K_XL', gib: 21.4 },
+      { name: 'aster-35b-a3b-Q2_K.gguf', quant: 'Q2_K', gib: 12.8 },
+      { name: 'aster-35b-a3b-Q5_K_M.gguf', quant: 'Q5_K_M', gib: 25.1 },
+      { name: 'aster-35b-a3b-Q6_K.gguf', quant: 'Q6_K', gib: 31.2 },
+      { name: 'aster-35b-a3b-Q8_0.gguf', quant: 'Q8_0', gib: 37.6 },
+      { name: 'mmproj-aster-F16.gguf', quant: 'F16', gib: 1.2, role: 'projector' },
+    ],
+  },
+  {
+    repo: 'acme-labs/Iron-9B-GGUF',
+    downloads: 148_000,
+    likes: 96,
+    licence: 'apache-2.0',
+    files: [
+      // The archived card `iron-9b` records this file and the hub's digest of it: "Download again"
+      // of the model card archive asks for exactly this pair.
+      { name: 'iron-9b.gguf', quant: 'Q4_K_M', gib: 12.8 },
+    ],
+  },
+  {
+    repo: 'acme-labs/borealis-27b-it-GGUF',
+    downloads: 612_000,
+    likes: 482,
+    licence: 'mit',
+    files: [
+      { name: 'borealis-27b.gguf', quant: 'Q4_K_M', gib: 16.5 },
+      { name: 'borealis-27b-Q3_K_M.gguf', quant: 'Q3_K_M', gib: 13.4 },
+      { name: 'borealis-27b-Q8_0.gguf', quant: 'Q8_0', gib: 28.7 },
+      { name: 'borealis-27b-imatrix.gguf', quant: null, gib: 0.2, role: 'importance_matrix' },
+    ],
+  },
+  {
+    repo: 'acme-labs/Cedar-14B-GGUF',
+    downloads: 88_400,
+    likes: 133,
+    licence: 'acme-community',
+    files: [
+      { name: 'cedar-14b.gguf', quant: 'Q5_K_M', gib: 10.5 },
+      { name: 'cedar-14b-Q4_K_M.gguf', quant: 'Q4_K_M', gib: 8.9 },
+      { name: 'cedar-14b-BF16.gguf', quant: 'BF16', gib: 27.9 },
+    ],
+  },
+  {
+    repo: 'acme-labs/Dune-Scout-17B-16E-Instruct-GGUF',
+    downloads: 41_200,
+    likes: 77,
+    licence: 'apache-2.0',
+    files: [
+      { name: 'dune-scout-17b-IQ2_S.gguf', quant: 'IQ2_S', gib: 40.2 },
+      { name: 'dune-scout-17b.gguf', quant: 'Q4_K_M', gib: 65.4 },
+    ],
+  },
+  {
+    repo: CORRUPT_REPO,
+    downloads: 9_640,
+    likes: 18,
+    licence: 'mit',
+    files: [
+      { name: 'garnet-7b-Q4_K_M.gguf', quant: 'Q4_K_M', gib: 4.4 },
+      { name: 'garnet-7b-Q8_0.gguf', quant: 'Q8_0', gib: 7.7, checksum: false },
+      { name: 'garnet-7b-F16.gguf', quant: 'F16', gib: 14.5 },
+    ],
+  },
+  {
+    repo: GATED_REPO,
+    downloads: 205_000,
+    likes: 340,
+    licence: 'cedar-community',
+    gated: true,
+    files: [
+      { name: 'cedar-14b-gated-Q4_K_M.gguf', quant: 'Q4_K_M', gib: 8.9 },
+      { name: 'cedar-14b-gated-Q8_0.gguf', quant: 'Q8_0', gib: 14.9 },
+    ],
+  },
+  {
+    repo: NO_LICENCE_REPO,
+    downloads: 1_320,
+    likes: 4,
+    licence: null,
+    files: [{ name: 'halo-e4b.gguf', quant: 'Q8_0', gib: 4.1 }],
+  },
+];
+
+// --- what the library would say about this machine --------------------------------------------------
+
+interface Budget {
+  readonly device: string;
+  readonly bytes: number;
+}
+
+/** The largest card, else the system memory (`budget_of`). `null` when the machine states neither. */
+function budgetOf(product: ProductSnapshot): Budget | null {
+  const cards = product.hardware.gpu.flatMap((card) => (card.memory_mib === null ? [] : [{ device: card.name, bytes: card.memory_mib * BYTES_PER_MIB }]));
+  const biggest = cards.sort((a, b) => b.bytes - a.bytes)[0];
+  if (biggest !== undefined) return biggest;
+  const memory = product.hardware.memory_bytes;
+  return memory === null ? null : { device: 'the system memory', bytes: memory };
+}
+
+/** `human::bytes` of the library, so that the reason reads as it would from the real thing. */
+function humanBytes(count: number): string {
+  const units = ['B', 'KiB', 'MiB', 'GiB'];
+  let value = count;
+  let unit = 0;
+  while (value >= 1024 && unit < units.length - 1) {
+    value /= 1024;
+    unit += 1;
+  }
+  return `${value.toFixed(1)} ${units[unit] ?? 'B'}`;
+}
+
+function labelOf(file: HubFile): string {
+  return `${file.quant ?? file.path} (${humanBytes(file.bytes)})`;
+}
+
+/** `fit` of files.rs for `files`: the largest complete model under the budget less the headroom, and the sentence. */
+function fitOf(repo: string, files: readonly HubFile[], budget: Budget): RepoHit['fit'] {
+  const models = files.filter((file) => file.role === 'model');
+  const usable = Math.max(0, budget.bytes - HEADROOM_BYTES);
+  const aside = files.length - models.length;
+  const asideWords = aside === 0 ? '' : ` (${String(aside)} listed file(s) are shards, projectors or importance matrices, which are no complete model on their own and were not considered)`;
+  const budgetWords = `${humanBytes(budget.bytes)} on ${budget.device} (${humanBytes(usable)} of it, with ${humanBytes(HEADROOM_BYTES)} kept free for the key/value cache and the engine)`;
+  if (models.length === 0) return { chosen: null, reason: `\`${repo}\` has no complete GGUF model to choose from${asideWords}.` };
+  const fitting = models.filter((file) => file.bytes <= usable).sort((a, b) => b.bytes - a.bytes)[0];
+  if (fitting === undefined) {
+    const smallest = [...models].sort((a, b) => a.bytes - b.bytes)[0];
+    const over = smallest === undefined ? 0 : Math.max(0, smallest.bytes - usable);
+    return {
+      chosen: null,
+      reason: `nothing of \`${repo}\` fits ${budgetWords}: the smallest is ${smallest === undefined ? '' : labelOf(smallest)}, which is ${humanBytes(over)} more than the free part${asideWords}.`,
+    };
+  }
+  const larger = models.filter((file) => file.bytes > fitting.bytes).length;
+  const largerWords = larger === 0 ? 'none is larger' : larger === 1 ? '1 of them is larger' : `${String(larger)} of them are larger`;
+  return {
+    chosen: fitting,
+    reason: `${labelOf(fitting)} is the largest of the ${String(models.length)} quantisations of \`${repo}\` that fits ${budgetWords}; ${largerWords}${asideWords}.`,
+  };
+}
+
+/** The listing of every repository for this machine. */
+function listing(product: ProductSnapshot): RepoHit[] {
+  const budget = budgetOf(product);
+  return REPOS.map((draft) => {
+    const files = filesOf(draft);
+    return {
+      repo: draft.repo,
+      downloads: draft.downloads,
+      likes: draft.likes,
+      gated: draft.gated ?? false,
+      licence: draft.licence,
+      files,
+      fit: budget === null ? null : fitOf(draft.repo, files, budget),
+      note: null,
+    };
+  });
+}
+
+/** The repositories whose name has every word of `query`, in the hub's order (most downloaded first). */
+export function searchHits(product: ProductSnapshot, query: string): SearchHits {
+  const words = query.toLowerCase().split(/\s+/).filter((word) => word !== '');
+  const repos = listing(product)
+    .filter((repo) => words.every((word) => repo.repo.toLowerCase().includes(word)))
+    .sort((a, b) => b.downloads - a.downloads);
+  return SearchHitsSchema.parse({ query: query.trim(), repos, token_credential: HF_TOKEN_CREDENTIAL, token_note: null });
+}
+
+// --- the jobs ---------------------------------------------------------------------------------------
+
+/** What the fixture lends the actions below. */
+export interface HubHost {
+  product(): ProductSnapshot;
+  newJob(label: string, status: JobSnapshot['status'], outcome?: { result?: unknown; error?: string }): JobSnapshot;
+  patchJob(id: string, patch: Partial<JobSnapshot>): void;
+  jobStatus(id: string): JobSnapshot['status'] | null;
+  later(milliseconds: number, work: () => void): void;
+  /** The scripted refusal of the next mutation, once; `null` when there is none. A rejection throws. */
+  refusal(): string | null;
+  /** The catalog gets the row of a download that carries one, as the library writes it (`register.rs`). */
+  addModel(add: DownloadAdd, repo: string, path: string): { readonly key: string; readonly name: string };
+  /**
+   * The file arrived: the archived card whose recorded source names this repository and file has its
+   * artifact on this PC again, which is all `UnarchiveModel` asks of it (`archiving.rs`).
+   */
+  markDownloaded(repo: string, file: string, bytes: number): void;
+  /** What the shell's core says to the window when a job ends a way a person should hear of (`events.rs`). */
+  tell(notice: Notice): void;
+}
+
+interface Pace {
+  readonly search: number;
+  readonly tick: number;
+  readonly check: number;
+  readonly place: number;
+  /** The tick after which the bytes stop coming, for good; `null` lets the download end. */
+  readonly holdAt: number | null;
+}
+
+const SLOW: Pace = { search: 500, tick: 150, check: 1100, place: 500, holdAt: null };
+const FAST: Pace = { search: 120, tick: 20, check: 120, place: 60, holdAt: null };
+const HOLD: Pace = { ...FAST, holdAt: 16 };
+/** Steps of a download: the percent it moves each tick is a fortieth of the file. */
+const TICKS = 40;
+
+/** What a download is about to put in place: the file, its licence and the row it was asked to add. */
+interface Landing {
+  readonly repo: string;
+  readonly file: HubFile;
+  readonly licence: string;
+  readonly add: DownloadAdd | null;
+}
+
+/** The words a download ends with, by what became of the row it was asked to add. */
+function downloadEnd(said: string, added: { readonly key: string } | null, addError: string | null): string {
+  if (addError !== null) return `${said}; the file is in the models folder, and it could not be added to your models: ${addError}`;
+  return added === null ? `${said}; no model was registered` : `${said}; added to your models as \`${added.key}\``;
+}
+
+function failedJob(host: HubHost, label: string, error: string, stage: JobSnapshot['stage'] = 'queued'): string {
+  const job = host.newJob(label, 'running');
+  host.patchJob(job.id, { status: 'failed', stage, error, message: error });
+  return job.id;
+}
+
+/** What the library says when the catalog moved while the file came down (`CatalogMoved`). */
+const ADD_REFUSED = 'the daemon runs ~/.config/inference-brain/other.models.toml now, and this window was showing ~/.config/inference-brain/inference-brain.models.toml: the window shows the new catalog now. Check it, and make the change again.';
+
+export class HubFixture {
+  private tokenSaved = false;
+  private readonly pace: Pace;
+  private readonly addRefused: boolean;
+
+  constructor(search: string = typeof location === 'undefined' ? '' : location.search) {
+    const query = new URLSearchParams(search);
+    const pace = query.get('hf');
+    this.pace = pace === 'fast' ? FAST : pace === 'hold' ? HOLD : SLOW;
+    this.addRefused = query.get('hfadd') === 'refused';
+  }
+
+  /** Plays the two actions of the hub, and notes a token stored for it; `null` for any other action. */
+  play(host: HubHost, action: ProductAction): string | null {
+    if (action.action === 'store_credential' && action.name === HF_TOKEN_CREDENTIAL) this.tokenSaved = true;
+    if (action.action === 'search_models') return this.search(host, action.query);
+    if (action.action === 'download_model') return this.download(host, action);
+    return null;
+  }
+
+  private search(host: HubHost, query: string): string {
+    const label = `Search Hugging Face for ${query}`;
+    const refused = host.refusal();
+    if (refused !== null) return failedJob(host, label, refused);
+    if (query.trim() === '') return failedJob(host, label, 'a search needs a word to search for');
+    const job = host.newJob(label, 'running');
+    host.patchJob(job.id, { stage: 'preflight', message: `Searching Hugging Face for \`${query.trim()}\`` });
+    host.later(this.pace.search, () => {
+      if (host.jobStatus(job.id) !== 'running') return;
+      const result = searchHits(host.product(), query);
+      host.patchJob(job.id, { status: 'succeeded', stage: 'complete', progress: 1, result, message: `Searched Hugging Face: ${String(result.repos.length)} repositories listed; nothing was downloaded` });
+    });
+    return job.id;
+  }
+
+  /** What the library refuses before a byte is asked for, in its words; `null` when the download may start. */
+  private refusal(host: HubHost, repo: string, file: string, digest: string): { file: HubFile; licence: string } | string {
+    const found = listing(host.product()).find((candidate) => candidate.repo === repo);
+    if (found === undefined) return `repository \`${repo}\` is not on the hub (or is not readable without a token)`;
+    const chosen = found.files.find((candidate) => candidate.path === file);
+    if (chosen === undefined) return `\`${file}\` is not a file of repository \`${repo}\``;
+    if (found.licence === null) {
+      return `repository \`${repo}\` records no licence on its card, so this program will not download it; ask the author to state one, and choose a model whose licence is recorded`;
+    }
+    if (chosen.sha256 === null) return `the hub publishes no SHA-256 for \`${file}\` of \`${repo}\`, so its bytes cannot be verified and it is not downloaded`;
+    if (chosen.sha256 !== digest) {
+      return `\`${file}\` of \`${repo}\` is published by the hub as SHA-256 ${chosen.sha256}, and the caller named ${digest}: nothing was downloaded`;
+    }
+    if (found.gated && !this.tokenSaved) {
+      return `repository \`${repo}\` is gated: it is only served to an account that was given access, and this program has no Hugging Face token to ask with. Store the credential \`${HF_TOKEN_CREDENTIAL}\` (Settings, Credentials) and start the download again.`;
+    }
+    const path = `${WHERE}/${repo}/${file}`;
+    if (host.product().catalog.models.some((model) => model.artifact === path)) {
+      return `the model file ${path} already exists; nothing was downloaded and nothing was overwritten`;
+    }
+    return { file: chosen, licence: found.licence };
+  }
+
+  private download(host: HubHost, action: Extract<ProductAction, { action: 'download_model' }>): string {
+    const { repo, file, expected_sha256: digest } = action;
+    const label = `Download ${file} of ${repo}`;
+    const scripted = host.refusal();
+    if (scripted !== null) return failedJob(host, label, scripted);
+    const checked = this.refusal(host, repo, file, digest);
+    if (typeof checked === 'string') return failedJob(host, label, checked);
+    const job = host.newJob(label, 'running');
+    this.transfer(host, job.id, { repo, file: checked.file, licence: checked.licence, add: action.add ?? null });
+    return job.id;
+  }
+
+  /** The bytes arrive, the file is checked, the file is put in place: the library's three stages. */
+  private transfer(host: HubHost, id: string, target: Landing): void {
+    const { repo, file } = target;
+    const total = file.bytes;
+    const alive = (): boolean => host.jobStatus(id) === 'running';
+    const step = (index: number): void => {
+      if (!alive()) return;
+      const done = Math.min(total, Math.round((total / TICKS) * index));
+      host.patchJob(id, { stage: 'downloading', downloaded_bytes: done, total_bytes: total, progress: done / total, message: `Downloaded ${humanBytes(done)}` });
+      if (index === this.pace.holdAt) return;
+      if (index < TICKS) host.later(this.pace.tick, () => { step(index + 1); });
+      else this.check(host, id, target);
+    };
+    host.patchJob(id, { stage: 'downloading', total_bytes: total, progress: 0, message: `Downloading ${file.path} of ${repo}` });
+    host.later(this.pace.tick, () => { step(1); });
+  }
+
+  private check(host: HubHost, id: string, target: Landing): void {
+    const { repo, file, licence, add } = target;
+    host.patchJob(id, { stage: 'verifying', message: 'Checking the SHA-256 the hub published' });
+    host.later(this.pace.check, () => {
+      if (host.jobStatus(id) !== 'running') return;
+      if (repo === CORRUPT_REPO) {
+        const actual = digestOf(`${file.path}:damaged`);
+        const error = `\`${file.path}\` arrived as SHA-256 ${actual} and the hub published ${file.sha256 ?? ''}: the file was deleted and nothing was written to the models folder`;
+        host.patchJob(id, { status: 'failed', stage: 'verifying', error, message: error });
+        return;
+      }
+      host.patchJob(id, { stage: 'publishing', message: 'Writing the file to the models folder' });
+      host.later(this.pace.place, () => {
+        if (host.jobStatus(id) !== 'running') return;
+        const path = `${WHERE}/${repo}/${file.path}`;
+        const said = `${file.path} of ${repo}: ${humanBytes(file.bytes)} written to the models folder and verified against the SHA-256 the hub publishes (licence ${licence})`;
+        // The library writes the row as the last step of the job, when the download carried one.
+        const refused = add !== null && this.addRefused;
+        const added = add === null || refused ? null : host.addModel(add, repo, path);
+        // The bytes are in the models folder: the archived card whose source names them can come back.
+        host.markDownloaded(repo, file.path, file.bytes);
+        const addError = refused ? ADD_REFUSED : null;
+        const result: DownloadResult = DownloadResultSchema.parse({ repo, file: file.path, path, bytes: file.bytes, sha256: file.sha256, licence, added, add_error: addError });
+        host.patchJob(id, {
+          status: 'succeeded',
+          stage: 'complete',
+          progress: 1,
+          result,
+          message: downloadEnd(said, added, addError),
+        });
+        // The core tells a download that left a file and no row once, after the product event of its end.
+        if (refused) host.tell({ kind: 'download_not_added', job: id, file: file.path.split('/').pop() ?? file.path });
+      });
+    });
+  }
+}

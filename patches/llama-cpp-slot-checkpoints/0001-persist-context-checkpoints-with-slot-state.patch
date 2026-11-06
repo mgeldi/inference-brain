@@ -1,0 +1,218 @@
+diff --git a/tools/server/server-context.cpp b/tools/server/server-context.cpp
+index fe068d3e9..0cded4c8a 100644
+--- a/tools/server/server-context.cpp
++++ b/tools/server/server-context.cpp
+@@ -27,6 +27,174 @@
+ #include <utility>
+ #include <fstream>
+ 
++
++// [SLOT_CKPT] -----------------------------------------------------------------
++// Persist a slot's context checkpoints beside its state file.
++//
++// For hybrid/recurrent models (e.g. a hybrid model) the recurrent state exists only at
++// its current position, so llama_memory_seq_pos_min() equals the end of the
++// stored prompt. update_slots() therefore refuses prefix reuse unless it finds a
++// context checkpoint to rewind through. llama_state_seq_save_file() stores only
++// the sequence KV blob, and SLOT_RESTORE clears server_prompt (checkpoints
++// included), so a restored slot always forced a full re-prefill. Saving the
++// checkpoints in a sidecar file and restoring them keeps the reuse decision
++// logic untouched and simply supplies the data it already expects.
++//
++// Format (little-endian, host order):
++//   magic "SCKP" | u32 version | u32 count
++//   per checkpoint: i64 n_tokens | i32 id_task | i32 pos_min | i32 pos_max
++//                   u64 n_tgt | bytes | u64 n_dft | bytes | u64 n_spec | bytes
++static const char   SLOT_CKPT_MAGIC[4] = { 'S', 'C', 'K', 'P' };
++static const uint32_t SLOT_CKPT_VERSION = 1;
++
++static std::string slot_ckpt_path(const std::string & filepath) {
++    return filepath + ".ckpt";
++}
++
++static bool slot_ckpt_write_blob(std::ofstream & out, const std::vector<uint8_t> & blob) {
++    const uint64_t n = blob.size();
++    out.write(reinterpret_cast<const char *>(&n), sizeof(n));
++    if (n > 0) {
++        out.write(reinterpret_cast<const char *>(blob.data()), n);
++    }
++    return out.good();
++}
++
++static bool slot_ckpt_read_blob(std::ifstream & in, std::vector<uint8_t> & blob, uint64_t limit) {
++    uint64_t n = 0;
++    in.read(reinterpret_cast<char *>(&n), sizeof(n));
++    if (!in.good() || n > limit) {
++        return false;
++    }
++    blob.resize(n);
++    if (n > 0) {
++        in.read(reinterpret_cast<char *>(blob.data()), n);
++    }
++    return in.good();
++}
++
++// Only the newest checkpoints are worth persisting: a resumed session appends to
++// its own history, so the rewind point is always near the end. Each checkpoint is
++// a full recurrent-state snapshot of constant size (~112 MiB for a hybrid model), so
++// keeping all 32 would cost gigabytes to buy rewind points no resume can use.
++static size_t slot_ckpt_persist_max() {
++    const char * env = getenv("LLAMA_SERVER_CKPT_PERSIST_MAX");
++    if (env == nullptr) {
++        return 2;
++    }
++    const int value = atoi(env);
++    return value <= 0 ? SIZE_MAX : (size_t) value;
++}
++
++static bool slot_ckpt_save(const std::string & filepath, const std::list<common_prompt_checkpoint> & checkpoints) {
++    if (checkpoints.empty()) {
++        // nothing to persist; remove a stale sidecar so a later restore cannot
++        // pair fresh KV data with checkpoints from an older save
++        std::error_code ec;
++        std::filesystem::remove(slot_ckpt_path(filepath), ec);
++        return true;
++    }
++
++    std::ofstream out(slot_ckpt_path(filepath), std::ios::binary | std::ios::trunc);
++    if (!out) {
++        return false;
++    }
++
++    const size_t keep  = std::min(slot_ckpt_persist_max(), checkpoints.size());
++    const uint32_t count = (uint32_t) keep;
++    out.write(SLOT_CKPT_MAGIC, sizeof(SLOT_CKPT_MAGIC));
++    out.write(reinterpret_cast<const char *>(&SLOT_CKPT_VERSION), sizeof(SLOT_CKPT_VERSION));
++    out.write(reinterpret_cast<const char *>(&count), sizeof(count));
++
++    auto first = checkpoints.begin();
++    std::advance(first, checkpoints.size() - keep);
++
++    for (auto it = first; it != checkpoints.end(); ++it) {
++        const auto & cur = *it;
++        const int64_t   n_tokens = cur.n_tokens;
++        const int32_t   id_task  = cur.id_task;
++        const int32_t   pos_min  = cur.pos_min;
++        const int32_t   pos_max  = cur.pos_max;
++
++        out.write(reinterpret_cast<const char *>(&n_tokens), sizeof(n_tokens));
++        out.write(reinterpret_cast<const char *>(&id_task),  sizeof(id_task));
++        out.write(reinterpret_cast<const char *>(&pos_min),  sizeof(pos_min));
++        out.write(reinterpret_cast<const char *>(&pos_max),  sizeof(pos_max));
++
++        if (!slot_ckpt_write_blob(out, cur.data_tgt) ||
++            !slot_ckpt_write_blob(out, cur.data_dft) ||
++            !slot_ckpt_write_blob(out, cur.data_spec)) {
++            return false;
++        }
++    }
++
++    out.flush();
++    return out.good();
++}
++
++static bool slot_ckpt_load(const std::string & filepath, std::list<common_prompt_checkpoint> & checkpoints) {
++    checkpoints.clear();
++
++    std::ifstream in(slot_ckpt_path(filepath), std::ios::binary);
++    if (!in) {
++        return false;
++    }
++
++    char     magic[4]  = { 0 };
++    uint32_t version   = 0;
++    uint32_t count     = 0;
++
++    in.read(magic, sizeof(magic));
++    in.read(reinterpret_cast<char *>(&version), sizeof(version));
++    in.read(reinterpret_cast<char *>(&count),   sizeof(count));
++
++    if (!in.good() ||
++        memcmp(magic, SLOT_CKPT_MAGIC, sizeof(magic)) != 0 ||
++        version != SLOT_CKPT_VERSION) {
++        return false;
++    }
++
++    // a checkpoint blob is bounded by the state file itself; keep a sane ceiling
++    // so a corrupt length cannot drive an unbounded allocation
++    const uint64_t blob_limit = 64ull * 1024 * 1024 * 1024;
++
++    for (uint32_t i = 0; i < count; ++i) {
++        common_prompt_checkpoint cur;
++
++        int64_t n_tokens = 0;
++        int32_t id_task  = -1;
++        int32_t pos_min  = 0;
++        int32_t pos_max  = 0;
++
++        in.read(reinterpret_cast<char *>(&n_tokens), sizeof(n_tokens));
++        in.read(reinterpret_cast<char *>(&id_task),  sizeof(id_task));
++        in.read(reinterpret_cast<char *>(&pos_min),  sizeof(pos_min));
++        in.read(reinterpret_cast<char *>(&pos_max),  sizeof(pos_max));
++
++        if (!in.good()) {
++            checkpoints.clear();
++            return false;
++        }
++
++        cur.n_tokens = n_tokens;
++        cur.id_task  = id_task;
++        cur.pos_min  = pos_min;
++        cur.pos_max  = pos_max;
++
++        if (!slot_ckpt_read_blob(in, cur.data_tgt,  blob_limit) ||
++            !slot_ckpt_read_blob(in, cur.data_dft,  blob_limit) ||
++            !slot_ckpt_read_blob(in, cur.data_spec, blob_limit)) {
++            checkpoints.clear();
++            return false;
++        }
++
++        checkpoints.push_back(std::move(cur));
++    }
++
++    return true;
++}
++// [SLOT_CKPT] end -------------------------------------------------------------
++
+ // fix problem with std::min and std::max
+ #if defined(_WIN32)
+ #define WIN32_LEAN_AND_MEAN
+@@ -2579,6 +2747,13 @@ private:
+                         break;
+                     }
+ 
++                    // [SLOT_CKPT] persist checkpoints so a restored slot can rewind
++                    // recurrent state; a sidecar failure must not fail the save itself
++                    if (!slot_ckpt_save(filepath, slot->prompt.checkpoints)) {
++                        SLT_WRN(*slot, "failed to save context checkpoints for '%s'; a restore of this file will re-process the prompt\n",
++                                filename.c_str());
++                    }
++
+                     const int64_t t_end = ggml_time_us();
+                     const double t_save_ms = (t_end - t_start) / 1000.0;
+ 
+@@ -2638,6 +2813,24 @@ private:
+ 
+                         slot->prompt.clear();
+                         slot->prompt.tokens = std::move(restored);
++
++                        // [SLOT_CKPT] without checkpoints a hybrid/recurrent model cannot
++                        // rewind and update_slots() would force a full re-prefill; drop any
++                        // checkpoint that does not fit the restored prompt
++                        std::list<common_prompt_checkpoint> checkpoints;
++                        if (slot_ckpt_load(filepath, checkpoints)) {
++                            const int64_t n_restored_tokens = (int64_t) slot->prompt.tokens.size();
++                            for (auto it = checkpoints.begin(); it != checkpoints.end();) {
++                                if (it->n_tokens > n_restored_tokens || it->pos_min > it->pos_max) {
++                                    it = checkpoints.erase(it);
++                                } else {
++                                    ++it;
++                                }
++                            }
++                            slot->prompt.checkpoints = std::move(checkpoints);
++                            SLT_INF(*slot, "restored %d context checkpoints from '%s'\n",
++                                    (int) slot->prompt.checkpoints.size(), filename.c_str());
++                        }
+                     } catch (const std::exception & err) {
+                         slot->prompt_clear();
+                         send_error(task, std::string("Unable to restore slot: ") + err.what(), ERROR_TYPE_INVALID_REQUEST);

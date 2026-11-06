@@ -1,0 +1,81 @@
+import { describe, expect, it } from 'vitest';
+
+import { engineFacts, withConfigured, withPlatform } from '../../../api/fixtureEngines';
+import { loadScenario } from '../../../api/fixtureData';
+import type { ProductSnapshot } from '../../../api/types';
+import { overview } from '../model';
+import { offersOf, offersState, versionsNote } from '../offers';
+
+// AA2 (owner finding 2026-11-05): "I toggle it on several backends, nothing happens." The switch of
+// the Versions card is the release feed's opt-in, and its result has to stand in the window: what the
+// feed found, that it is still looking, and which engines the switch applies to at all. The card is
+// pure logic here, so the states are proved without a browser.
+
+async function scene(platform: 'linux' | 'windows', options: { readonly offers?: boolean; readonly checking?: boolean; readonly feed?: boolean; readonly offersFound?: boolean; readonly configured?: boolean; readonly checkedAtMs?: number | null } = {}) {
+  const scenario = await loadScenario('ready');
+  const product: ProductSnapshot = withPlatform(scenario.product, platform);
+  const runtimes = options.configured === true ? withConfigured(product, 'configured') : product;
+  const facts = engineFacts(product, platform, options.offers ?? false, options.feed ?? true, false, false, options.offersFound ?? true);
+  const view = overview({ product: runtimes, dashboard: scenario.dashboard, facts });
+  const { applies, found } = offersOf(view);
+  return {
+    view,
+    applies,
+    found,
+    state: offersState({ enabled: facts.offers_enabled, checking: options.checking ?? false, applies, offers: found, checkedAtMs: options.checkedAtMs ?? null }),
+  };
+}
+
+describe('what the Versions card says of the switch', () => {
+  it('names the engines the switch applies to: the ones Inference Brain installed', async () => {
+    const off = await scene('linux');
+    expect(off.applies).toBeGreaterThan(0);
+    expect(off.found).toEqual([]);
+    // Off: nothing was asked of the feed, so the card says nothing of a result.
+    expect(off.state).toEqual({ state: 'off' });
+  });
+
+  it('shows the offer the feed found, named with its engine and its version', async () => {
+    const on = await scene('linux', { offers: true, checkedAtMs: 1_700_000_000_000 });
+    expect(on.found).toEqual([{ family: 'llama', version: 'b6912' }]);
+    expect(on.state).toEqual({ state: 'found', offers: [{ family: 'llama', version: 'b6912' }] });
+  });
+
+  it('says it is looking while the read of the facts is open, and takes the result once it is back', async () => {
+    const looking = await scene('linux', { offers: true, checking: true });
+    expect(looking.state).toEqual({ state: 'checking' });
+    // The moment of the press: the setting the last read left behind is still off, and the card of the
+    // person's action says it is looking.
+    const fromOff = await scene('linux', { offers: false, checking: true });
+    expect(fromOff.state).toEqual({ state: 'checking' });
+    const done = await scene('linux', { offers: true, checking: false, checkedAtMs: 1_700_000_000_000 });
+    expect(done.state.state).toBe('found');
+  });
+
+  it('says there is nothing newer, with the time it checked, when the feed found nothing', async () => {
+    const none = await scene('linux', { offers: true, offersFound: false, checkedAtMs: 1_700_000_000_000 });
+    expect(none.applies).toBeGreaterThan(0);
+    expect(none.found).toEqual([]);
+    expect(none.state).toEqual({ state: 'none', checkedAtMs: 1_700_000_000_000 });
+  });
+
+  it('says the switch applies to no engine here when the PC has none that Inference Brain installed', async () => {
+    const configured = await scene('linux', { offers: true, configured: true, checkedAtMs: 1_700_000_000_000 });
+    expect(configured.applies).toBe(0);
+    expect(configured.state).toEqual({ state: 'noEngines' });
+  });
+
+  it('says nothing of a result while the switch is held back with no source of newer versions', async () => {
+    const noFeed = await scene('linux', { offers: false, feed: false });
+    expect(noFeed.view.offersAvailable).toBe(false);
+    expect(noFeed.state).toEqual({ state: 'off' });
+  });
+});
+
+describe('the systems the card informs about', () => {
+  it('shows the Windows sentence on Windows only, and the Linux one on Linux only', () => {
+    expect(versionsNote('windows')).toBe('windows');
+    expect(versionsNote('linux')).toBe('linux');
+    expect(versionsNote('other')).toBeNull();
+  });
+});

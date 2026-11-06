@@ -1,0 +1,75 @@
+[package]
+name = "inference-brain-desktop"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+description = "Desktop shell for Inference Brain: a Tauri window around the React front end"
+license = "Apache-2.0 OR MIT"
+repository = "https://github.com/mgeldi/inference-brain"
+publish = false
+
+[lib]
+name = "inference_brain_desktop"
+
+# The bin is `inference-brain`: the egui binary of that name is gone (task T23), so the name is
+# free and the desktop app carries it (D-031). The crate stays `inference-brain-desktop`.
+[[bin]]
+name = "inference-brain"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "=2.7.4", features = [] }
+
+[dependencies]
+# `tray-icon` and `image-png` are for the tray of the shell task; they are on from the start so the
+# lock file and the licence list are final for it. The pins are the spike's, which built clean.
+tauri = { version = "=2.12.4", features = ["tray-icon", "image-png"] }
+# The shell is a thin wrapper over the library's desktop core: the headless build (no tray,
+# no D-Bus) is what the shell links, so a server install never pulls GTK in through here.
+inference-brain = { path = "../..", default-features = false }
+# The four plugins of the shell task, each for one thing the window must do and nothing else:
+#   notification  a Notice reaches the desktop's notification centre (AD-4, Task 3's tray section);
+#   single-instance  a second launch focuses the first window, the hard guard being app.lock (AD-4);
+#   clipboard-manager  `token_copy` writes the clipboard in Rust; the webview never sees the value
+#                      (AD-3's token door);
+#   dialog  the native file picker the screens that choose a folder use (AD-3's `dialog open`
+#           permission, Task 20 and 21).
+tauri-plugin-notification = "=2.8.0"
+tauri-plugin-single-instance = "=2.5.5"
+tauri-plugin-clipboard-manager = "=2.5.0"
+tauri-plugin-dialog = "=2.8.4"
+# The same versions the library pins, so one table of the wire types is compiled for both crates.
+serde = { version = "1.0.228", features = ["derive"] }
+serde_json = "1.0.150"
+thiserror = "2"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+# The webview's own handle (`tauri::webview::PlatformWebview::inner` is a `webkit2gtk::WebView`), to
+# end its web process before its window is destroyed: WebKitGTK keeps the web process of a closed
+# window for ever (measured, `docs/development.md`, "Memory in the tray"). The version is the one wry
+# links, so the type is the same one. Bump it with wry: a Tauri update that moves wry to another
+# webkit2gtk fails to resolve until this line follows (two copies cannot link: the -sys crate
+# sets `links = "web_kit2"`).
+webkit2gtk = { version = "=2.0.2", default-features = false, features = ["v2_34"] }
+# The `Notify` call of the desktop's notification service, made here so that the notification names
+# this program (`src/notify.rs`): the notification plugin sends the executable's file name. The
+# plugin links the same zbus, so this adds no package; the features are the ones the library's tray
+# uses.
+zbus = { version = "5", default-features = false, features = ["blocking-api", "async-io"] }
+
+[dev-dependencies]
+# `test` is the crate's own unit-test harness: `tauri::test::mock_builder()` and the mock runtime,
+# with which the command layer is tested without a window (the lane has no display).
+tauri = { version = "=2.12.4", features = ["test"] }
+# A test that looks in a folder gets one that goes away with the test.
+tempfile = "3"
+
+[features]
+# Embeds the built front end (`frontendDist`) instead of loading the dev server. Without it a
+# build is a dev build: clippy and the tests need no `desktop/ui/dist`. A binary that is meant to
+# run on its own is built with it, after `pnpm --dir desktop/ui build`:
+#   cargo build --locked -p inference-brain-desktop --profile desktop-release --features custom-protocol
+custom-protocol = ["tauri/custom-protocol"]
+
+[lints]
+workspace = true

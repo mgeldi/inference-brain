@@ -1,0 +1,134 @@
+[package]
+name = "inference-brain"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+description = "Local inference supervisor for multiple model backends"
+license = "Apache-2.0 OR MIT"
+repository = "https://github.com/mgeldi/inference-brain"
+readme = "README.md"
+
+[workspace]
+# The root stays the library package. `cargo test`, `cargo clippy` and every step of
+# scripts/check.sh build `default-members` only, so none of them needs WebKitGTK; the desktop
+# shell is built by name (`-p inference-brain-desktop`, scripts/check-desktop.sh).
+members = [".", "desktop/src-tauri"]
+default-members = ["."]
+
+[lib]
+name = "inference_brain"
+path = "src/lib.rs"
+
+[[bin]]
+name = "ib"
+path = "src/main.rs"
+
+[dependencies]
+crossterm = "0.29.0"
+libc = "0.2"
+hyper = { version = "1", features = ["client", "server", "http1"] }
+hyper-util = { version = "0.1", features = ["tokio"] }
+http-body-util = "0.1"
+tokio = { version = "1", features = ["rt-multi-thread", "net", "time", "sync"] }
+png = { version = "0.18", optional = true }
+ratatui = { version = "0.30.1", default-features = false, features = ["crossterm"] }
+serde = { version = "1.0.228", features = ["derive"] }
+serde_json = { version = "1.0.150", features = ["preserve_order"] }
+toml = "1.1.2"
+toml_edit = { version = "0.25.15", default-features = false, features = ["parse", "display"] }
+thiserror = "2"
+
+reqwest = { version = "0.12.24", default-features = false, features = ["blocking", "rustls-tls"] }
+sha2 = "0.10"
+zip = { version = "9.0.5", default-features = false, features = ["deflate"] }
+tar = "0.4"
+flate2 = "1"
+
+[target.'cfg(unix)'.dependencies]
+ksni = { version = "0.3", default-features = false, features = ["blocking", "async-io"], optional = true }
+zbus = { version = "5", default-features = false, features = ["blocking-api", "async-io"], optional = true }
+
+[target.'cfg(windows)'.dependencies]
+dunce = "1.0.5"
+uds_windows = "1.2.1"
+windows-sys = { version = "0.61.2", features = ["Win32_Foundation", "Win32_Security", "Win32_Security_Authorization", "Win32_Security_Credentials", "Win32_Security_Cryptography", "Win32_System_Threading", "Win32_System_JobObjects", "Win32_System_Console", "Win32_System_LibraryLoader", "Win32_Storage_FileSystem", "Win32_System_IO", "Win32_Networking_WinSock", "Win32_System_Diagnostics_ToolHelp", "Win32_System_Registry", "Win32_System_SystemInformation"] }
+
+[dev-dependencies]
+tempfile = "3"
+
+[target.'cfg(unix)'.dev-dependencies]
+# The wire tests of platform::scope serve a fake systemd manager over a direct connection, which
+# zbus offers behind `p2p`; the product reads and writes that connection itself.
+zbus = { version = "5", default-features = false, features = ["blocking-api", "async-io", "p2p"] }
+
+[features]
+default = ["tray", "host-performance", "systemd-scope"]
+# Tray app over D-Bus (StatusNotifierItem + notifications). A headless build drops it.
+# `png` decodes the tray's icons; it leaves with the tray.
+tray = ["dep:ksni", "dep:zbus", "dep:png"]
+
+# Backend-lifetime CPU protection, also available in headless builds.
+host-performance = ["dep:zbus"]
+
+# Each backend (and the daemon an app starts) in a transient systemd user scope of its own, asked of
+# the user manager over D-Bus (zbus encodes the call). A headless build drops it and every process
+# stays where it starts.
+systemd-scope = ["dep:zbus"]
+
+# Lint policy: docs/development/style.md. Thresholds live in clippy.toml. Every lint
+# is `deny` workspace-wide; the few `allow`s are for good and carry their reason here.
+# Both packages say `[lints] workspace = true`, so there is one table and no drift.
+[lints]
+workspace = true
+
+[workspace.lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+unreachable_pub = "deny" # rule 13: `pub` is public API (cli, product, backend_kind); internals are pub(crate)
+
+[workspace.lints.clippy]
+# Allowed for good: each contradicts a rule or only reshuffles code.
+redundant_pub_crate = "allow" # rule 13: internals are pub(crate), including in private modules
+use_self = "allow" # style churn without a defect behind it
+missing_const_for_fn = "allow" # noise: almost no call site needs a const fn
+cast_precision_loss = "allow" # telemetry rates and ratios are floats by design
+float_cmp = "allow" # telemetry maths compares sentinels and exact zero on purpose
+
+# Denied crate-wide (docs/development/style.md rule 2).
+disallowed_methods = "deny" # std lock methods: only sync::LockExt / RwLockExt may call them
+significant_drop_in_scrutinee = "deny" # bind the guard before the match, do not hold it across the arms
+
+# Denied crate-wide (rule 1).
+unwrap_used = "deny" # rule 1: no panics on runtime paths; test code is exempt (docs/development/style.md#ramp)
+expect_used = "deny" # rule 1: an unavoidable one is `#[allow(clippy::expect_used)] // INVARIANT: <why>`
+
+# Denied crate-wide (rules 3, 10 and 13, docs/development/style.md#ramp).
+wildcard_imports = "deny" # name what a module imports; `use super::*` stays in test modules
+redundant_clone = "deny" # a clone the value does not need is a copy of a buffer or a lock
+needless_pass_by_value = "deny" # take a reference, or consume the value
+needless_pass_by_ref_mut = "deny" # `&mut` that is never mutated hides a lock or a cache
+
+# Denied crate-wide (rule 14, docs/development/style.md#ramp). `cast_precision_loss` stays allowed above.
+unchecked_time_subtraction = "deny" # `Instant - Duration` panics near the clock origin: checked_sub / saturating_sub
+cast_possible_truncation = "deny" # a width change is `try_from` or a `units` helper; `as` only in a commented allow
+cast_sign_loss = "deny" # same: a negative number is a handled case, not a huge unsigned one
+cast_possible_wrap = "deny" # same: a large unsigned number is a handled case, not a negative one
+
+# Denied crate-wide (rule 4).
+undocumented_unsafe_blocks = "deny" # every `unsafe` block carries `// SAFETY:` naming the invariant it relies on
+
+# Denied crate-wide (rule 10, docs/development/style.md#ramp). Thresholds live in clippy.toml.
+too_many_lines = "deny" # 60 code lines; a data table or a linear render function is a row in style.md#exceptions
+too_many_arguments = "deny" # 5 parameters including `self`: more become a struct
+fn_params_excessive_bools = "deny" # 1 `bool` parameter: a behaviour switch is an enum
+excessive_nesting = "deny" # 3 levels inside a free function, 2 inside a method: a deep branch gets a name
+
+# Release profile of the desktop shell: small and link-time optimised, as the Tauri spike measured.
+# A custom profile, not `[profile.release]`: profile tables only count in the workspace root, so
+# `release` would change the `ib` binary and the library tests too. `ib` keeps the plain release.
+# Panics unwind (the default), because the lock policy (ADR 0002) relies on recovering from them.
+[profile.desktop-release]
+inherits = "release"
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true

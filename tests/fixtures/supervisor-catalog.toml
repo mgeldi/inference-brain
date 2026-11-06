@@ -1,0 +1,138 @@
+# Synthetic supervisor inputs; legacy keys remain to keep scenario names stable.
+# Only the seven models used by these tests are included. Artifact bytes and
+# backend executables are created in per-test temporary directories.
+[settings]
+default_model = "inference-brain"
+default_preset = "balanced"
+default_port = 8081
+model_dir = "models"
+prompt_cache_max_entries = 1
+
+[presets.balanced]
+args = []
+
+[backends.llama-cpp]
+kind = "llama-cpp"
+program = "runtimes/llama-cpp/test-server"
+
+[backends.llama-cpp-checkpoints]
+kind = "llama-cpp"
+program = "runtimes/llama-cpp-checkpoints/test-server"
+
+[backends.llama-moe-cache]
+kind = "llama-cpp"
+program = "runtimes/llama-moe-cache/test-server"
+
+[backends.vllm]
+kind = "vllm"
+program = "runtimes/vllm/test-server"
+
+[backends.ninfer]
+kind = "ninfer"
+program = "runtimes/ninfer/test-server"
+
+[backends.freetoken]
+kind = "freetoken"
+program = "runtimes/freetoken/test-server"
+
+[[models]]
+key = "vision-test"
+runtime_mode_profile = "qwen"
+file = "vision/model.gguf"
+mmproj = "vision/mmproj.gguf"
+backend_runtime = "llama-cpp-checkpoints"
+alias = "inference-brain,vision-alias"
+context = 131072
+purpose = "test"
+quant = "test"
+kv = "K=q8_0,V=q8_0"
+backend = "llama-cpp"
+hint = "Synthetic supervisor fixture"
+args = ["--reasoning", "on"]
+
+[[models]]
+key = "moe-test"
+runtime_mode_profile = "qwen"
+file = "moe.gguf"
+alias = "moe-alias,moe-test"
+context = 200000
+purpose = "test"
+quant = "test"
+kv = "K=q8_0,V=q8_0"
+backend = "llama-cpp"
+hint = "Synthetic supervisor fixture"
+display_name = "Synthetic MoE model"
+traits = ["high-throughput"]
+capabilities = ["scouting", "coding"]
+routing_status = "qualified"
+preferred_roles = ["scout"]
+task_horizons = ["short"]
+architecture = "moe"
+active_parameters_b = 3
+speed_tier = "fast"
+args = ["--reasoning", "on"]
+
+[[models]]
+key = "dense-reasoning-test"
+runtime_mode_profile = "qwen40b"
+file = "dense-reasoning.gguf"
+alias = "dense-reasoning-test,dense-reasoning-alias"
+context = 196608
+purpose = "test"
+quant = "test"
+kv = "K=q8_0,V=q8_0"
+backend = "llama-cpp"
+hint = "Synthetic supervisor fixture"
+args = ["--reasoning", "on", "--temp", "0.7"]
+
+[[models]]
+key = "dense-test"
+runtime_mode_profile = "qwen"
+file = "dense.gguf"
+alias = "dense-test"
+context = 153600
+purpose = "test"
+quant = "test"
+kv = "K=q8_0,V=q8_0"
+backend = "llama-cpp"
+hint = "Synthetic supervisor fixture"
+args = ["--reasoning", "on"]
+
+[[models]]
+key = "quantized-test"
+runtime_mode_profile = "qwen"
+file = "quantized.gguf"
+alias = "quantized-test"
+context = 98304
+purpose = "test"
+quant = "test"
+kv = "K=q8_0,V=q8_0"
+backend = "llama-cpp"
+hint = "Synthetic supervisor fixture"
+args = ["--reasoning", "on"]
+
+[[models]]
+key = "other-architecture-test"
+file = "other-architecture.gguf"
+alias = "other-architecture-test"
+context = 131072
+purpose = "test"
+quant = "test"
+kv = "K=q8_0,V=q8_0"
+backend = "llama-cpp"
+hint = "Synthetic supervisor fixture"
+args = ["--reasoning", "on"]
+
+[[models]]
+key = "cached-vision-test"
+runtime_mode_profile = "qwen38"
+file = "cached-vision/model.gguf"
+mmproj = "cached-vision/mmproj.gguf"
+alias = "cached-vision-test,cached-vision-alias,cached-vision-mode"
+context = 150000
+purpose = "test"
+quant = "test"
+kv = "K=q8_0,V=q8_0"
+backend = "llama-cpp"
+hint = "Synthetic supervisor fixture"
+args = ["--reasoning", "on", "--reasoning-preserve", "--chat-template-kwargs", "{\"preserve_thinking\":true,\"reasoning_effort\":\"xhigh\"}", "--spec-type", "none"]

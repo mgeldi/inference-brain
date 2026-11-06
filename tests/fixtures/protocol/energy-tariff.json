@@ -1,0 +1,18 @@
+{
+  "currency": "EUR",
+  "steps": [
+    {
+      "from_ms": 0,
+      "per_kwh": 0.3
+    },
+    {
+      "from_ms": 1793494800000,
+      "per_kwh": 0.32
+    }
+  ],
+  "current": {
+    "per_kwh": 0.32,
+    "since_ms": 1793494800000
+  },
+  "revision": 2
+}

@@ -1,0 +1,38 @@
+/target/
+/models/
+/runtimes/
+/inference-brain.local.toml
+/benchmark-results/
+/artifacts/
+/logs/
+/snapshots/
+/research/
+/experiments/
+/docs/research/
+/docs/plans/
+/.projectatlas/
+/.claude/
+/.codex/
+/.agents/
+/.worktrees/
+/.superpowers/
+/.venv/
+/.env
+/.env.*
+!.env.example
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Desktop app (desktop/): build outputs and tool state. Sources, pnpm-lock.yaml and the vendored
+# fonts are versioned. pnpm falls back to a .pnpm-store at the mount root when its home store is on
+# another file system.
+/desktop/ui/node_modules/
+/desktop/ui/dist/
+/desktop/ui/dist-fixture/
+/desktop/ui/playwright-report/
+/desktop/ui/test-results/
+/desktop/src-tauri/gen/
+.pnpm-store/
+# The `ib.exe` the Windows build stages as the Tauri sidecar (.github/workflows/windows-build.yml).
+/desktop/src-tauri/binaries/

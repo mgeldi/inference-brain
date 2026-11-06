@@ -1,0 +1,434 @@
+{
+  "requests": [
+    {
+      "id": "qwen3-8b",
+      "context": 32768,
+      "placement": "card"
+    },
+    {
+      "id": "qwen3-30b-a3b-instruct-2507",
+      "context": 16384,
+      "placement": "experts_in_memory"
+    },
+    {
+      "id": "qwen3-4b",
+      "context": 32768,
+      "placement": "processor"
+    }
+  ],
+  "jobs": {
+    "begin": {
+      "id": "1762080000000-4242-7",
+      "label": "Set up Qwen3 8B with llama-cpp",
+      "stage": "downloading",
+      "status": "running",
+      "progress": 0.5,
+      "downloaded_bytes": 2513891744,
+      "total_bytes": 5027783488,
+      "message": "Downloading Qwen3-8B-Q4_K_M.gguf",
+      "log_path": "logs/jobs/Set-up-Qwen3-8B-with-llama-cpp.log",
+      "error": null,
+      "result": null,
+      "setup": {
+        "pair": "qwen3-8b",
+        "label": "Qwen3 8B",
+        "now": "engine",
+        "engine": {
+          "state": "waiting"
+        },
+        "model": {
+          "state": "waiting"
+        },
+        "start": {
+          "state": "waiting"
+        }
+      }
+    },
+    "model_running": {
+      "id": "1762080000000-4242-7",
+      "label": "Set up Qwen3 8B with llama-cpp",
+      "stage": "downloading",
+      "status": "running",
+      "progress": 0.5,
+      "downloaded_bytes": 2513891744,
+      "total_bytes": 5027783488,
+      "message": "Downloading Qwen3-8B-Q4_K_M.gguf",
+      "log_path": "logs/jobs/Set-up-Qwen3-8B-with-llama-cpp.log",
+      "error": null,
+      "result": null,
+      "setup": {
+        "pair": "qwen3-8b",
+        "label": "Qwen3 8B",
+        "now": "model",
+        "engine": {
+          "state": "done"
+        },
+        "model": {
+          "state": "running"
+        },
+        "start": {
+          "state": "waiting"
+        },
+        "engine_version": "b11574"
+      }
+    },
+    "skips": {
+      "id": "1762080000000-4242-7",
+      "label": "Set up Qwen3 8B with llama-cpp",
+      "stage": "downloading",
+      "status": "succeeded",
+      "progress": 0.5,
+      "downloaded_bytes": 2513891744,
+      "total_bytes": 5027783488,
+      "message": "Downloading Qwen3-8B-Q4_K_M.gguf",
+      "log_path": "logs/jobs/Set-up-Qwen3-8B-with-llama-cpp.log",
+      "error": null,
+      "result": null,
+      "setup": {
+        "pair": "qwen3-8b",
+        "label": "Qwen3 8B",
+        "now": "start",
+        "engine": {
+          "state": "skipped",
+          "because": "already_installed"
+        },
+        "model": {
+          "state": "skipped",
+          "because": "already_here"
+        },
+        "start": {
+          "state": "skipped",
+          "because": "another_model_runs"
+        },
+        "model_key": "qwen3-8b",
+        "engine_version": "b11574"
+      }
+    },
+    "found_in_folder": {
+      "id": "1762080000000-4242-7",
+      "label": "Set up Qwen3 8B with llama-cpp",
+      "stage": "downloading",
+      "status": "succeeded",
+      "progress": 0.5,
+      "downloaded_bytes": 2513891744,
+      "total_bytes": 5027783488,
+      "message": "Downloading Qwen3-8B-Q4_K_M.gguf",
+      "log_path": "logs/jobs/Set-up-Qwen3-8B-with-llama-cpp.log",
+      "error": null,
+      "result": null,
+      "setup": {
+        "pair": "qwen3-8b",
+        "label": "Qwen3 8B",
+        "now": "start",
+        "engine": {
+          "state": "done"
+        },
+        "model": {
+          "state": "skipped",
+          "because": "found_in_models_folder"
+        },
+        "start": {
+          "state": "done"
+        },
+        "model_key": "qwen3-8b"
+      }
+    },
+    "done": {
+      "id": "1762080000000-4242-7",
+      "label": "Set up Qwen3 8B with llama-cpp",
+      "stage": "downloading",
+      "status": "succeeded",
+      "progress": 0.5,
+      "downloaded_bytes": 2513891744,
+      "total_bytes": 5027783488,
+      "message": "Downloading Qwen3-8B-Q4_K_M.gguf",
+      "log_path": "logs/jobs/Set-up-Qwen3-8B-with-llama-cpp.log",
+      "error": null,
+      "result": null,
+      "setup": {
+        "pair": "qwen3-8b",
+        "label": "Qwen3 8B",
+        "now": "start",
+        "engine": {
+          "state": "done"
+        },
+        "model": {
+          "state": "done"
+        },
+        "start": {
+          "state": "done"
+        },
+        "model_key": "qwen3-8b",
+        "engine_version": "b11574"
+      }
+    },
+    "cancelled": {
+      "id": "1762080000000-4242-7",
+      "label": "Set up Qwen3 8B with llama-cpp",
+      "stage": "downloading",
+      "status": "cancelled",
+      "progress": 0.5,
+      "downloaded_bytes": 2513891744,
+      "total_bytes": 5027783488,
+      "message": "Downloading Qwen3-8B-Q4_K_M.gguf",
+      "log_path": "logs/jobs/Set-up-Qwen3-8B-with-llama-cpp.log",
+      "error": null,
+      "result": null,
+      "setup": {
+        "pair": "qwen3-8b",
+        "label": "Qwen3 8B",
+        "now": "model",
+        "engine": {
+          "state": "done"
+        },
+        "model": {
+          "state": "cancelled"
+        },
+        "start": {
+          "state": "waiting"
+        }
+      }
+    },
+    "failed_install": {
+      "id": "1762080000000-4242-7",
+      "label": "Set up Qwen3 8B with llama-cpp",
+      "stage": "downloading",
+      "status": "failed",
+      "progress": 0.5,
+      "downloaded_bytes": 2513891744,
+      "total_bytes": 5027783488,
+      "message": "Downloading Qwen3-8B-Q4_K_M.gguf",
+      "log_path": "logs/jobs/Set-up-Qwen3-8B-with-llama-cpp.log",
+      "error": "huggingface.co answered 503 (Service Unavailable)",
+      "result": null,
+      "setup": {
+        "pair": "qwen3-8b",
+        "label": "Qwen3 8B",
+        "now": "engine",
+        "engine": {
+          "state": "failed",
+          "because": "install"
+        },
+        "model": {
+          "state": "waiting"
+        },
+        "start": {
+          "state": "waiting"
+        },
+        "engine_version": "b11574"
+      }
+    },
+    "failed_download": {
+      "id": "1762080000000-4242-7",
+      "label": "Set up Qwen3 8B with llama-cpp",
+      "stage": "downloading",
+      "status": "failed",
+      "progress": 0.5,
+      "downloaded_bytes": 2513891744,
+      "total_bytes": 5027783488,
+      "message": "Downloading Qwen3-8B-Q4_K_M.gguf",
+      "log_path": "logs/jobs/Set-up-Qwen3-8B-with-llama-cpp.log",
+      "error": "huggingface.co answered 503 (Service Unavailable)",
+      "result": null,
+      "setup": {
+        "pair": "qwen3-8b",
+        "label": "Qwen3 8B",
+        "now": "model",
+        "engine": {
+          "state": "skipped",
+          "because": "already_installed"
+        },
+        "model": {
+          "state": "failed",
+          "because": "download"
+        },
+        "start": {
+          "state": "waiting"
+        },
+        "engine_version": "b11574"
+      }
+    },
+    "failed_add_row": {
+      "id": "1762080000000-4242-7",
+      "label": "Set up Qwen3 8B with llama-cpp",
+      "stage": "downloading",
+      "status": "failed",
+      "progress": 0.5,
+      "downloaded_bytes": 2513891744,
+      "total_bytes": 5027783488,
+      "message": "Downloading Qwen3-8B-Q4_K_M.gguf",
+      "log_path": "logs/jobs/Set-up-Qwen3-8B-with-llama-cpp.log",
+      "error": "huggingface.co answered 503 (Service Unavailable)",
+      "result": null,
+      "setup": {
+        "pair": "qwen3-8b",
+        "label": "Qwen3 8B",
+        "now": "model",
+        "engine": {
+          "state": "skipped",
+          "because": "already_installed"
+        },
+        "model": {
+          "state": "failed",
+          "because": "add_row"
+        },
+        "start": {
+          "state": "waiting"
+        },
+        "engine_version": "b11574"
+      }
+    },
+    "failed_add_found": {
+      "id": "1762080000000-4242-7",
+      "label": "Set up Qwen3 8B with llama-cpp",
+      "stage": "downloading",
+      "status": "failed",
+      "progress": 0.5,
+      "downloaded_bytes": 2513891744,
+      "total_bytes": 5027783488,
+      "message": "Downloading Qwen3-8B-Q4_K_M.gguf",
+      "log_path": "logs/jobs/Set-up-Qwen3-8B-with-llama-cpp.log",
+      "error": "huggingface.co answered 503 (Service Unavailable)",
+      "result": null,
+      "setup": {
+        "pair": "qwen3-8b",
+        "label": "Qwen3 8B",
+        "now": "model",
+        "engine": {
+          "state": "skipped",
+          "because": "already_installed"
+        },
+        "model": {
+          "state": "failed",
+          "because": "add_found"
+        },
+        "start": {
+          "state": "waiting"
+        },
+        "engine_version": "b11574"
+      }
+    },
+    "failed_old_catalog": {
+      "id": "1762080000000-4242-7",
+      "label": "Set up Qwen3 8B with llama-cpp",
+      "stage": "downloading",
+      "status": "failed",
+      "progress": 0.5,
+      "downloaded_bytes": 2513891744,
+      "total_bytes": 5027783488,
+      "message": "Downloading Qwen3-8B-Q4_K_M.gguf",
+      "log_path": "logs/jobs/Set-up-Qwen3-8B-with-llama-cpp.log",
+      "error": "huggingface.co answered 503 (Service Unavailable)",
+      "result": null,
+      "setup": {
+        "pair": "qwen3-8b",
+        "label": "Qwen3 8B",
+        "now": "model",
+        "engine": {
+          "state": "skipped",
+          "because": "already_installed"
+        },
+        "model": {
+          "state": "failed",
+          "because": "old_catalog"
+        },
+        "start": {
+          "state": "waiting"
+        },
+        "engine_version": "b11574"
+      }
+    },
+    "failed_other_file_there": {
+      "id": "1762080000000-4242-7",
+      "label": "Set up Qwen3 8B with llama-cpp",
+      "stage": "downloading",
+      "status": "failed",
+      "progress": 0.5,
+      "downloaded_bytes": 2513891744,
+      "total_bytes": 5027783488,
+      "message": "Downloading Qwen3-8B-Q4_K_M.gguf",
+      "log_path": "logs/jobs/Set-up-Qwen3-8B-with-llama-cpp.log",
+      "error": "huggingface.co answered 503 (Service Unavailable)",
+      "result": null,
+      "setup": {
+        "pair": "qwen3-8b",
+        "label": "Qwen3 8B",
+        "now": "model",
+        "engine": {
+          "state": "skipped",
+          "because": "already_installed"
+        },
+        "model": {
+          "state": "failed",
+          "because": "other_file_there"
+        },
+        "start": {
+          "state": "waiting"
+        },
+        "engine_version": "b11574"
+      }
+    },
+    "failed_start": {
+      "id": "1762080000000-4242-7",
+      "label": "Set up Qwen3 8B with llama-cpp",
+      "stage": "downloading",
+      "status": "failed",
+      "progress": 0.5,
+      "downloaded_bytes": 2513891744,
+      "total_bytes": 5027783488,
+      "message": "Downloading Qwen3-8B-Q4_K_M.gguf",
+      "log_path": "logs/jobs/Set-up-Qwen3-8B-with-llama-cpp.log",
+      "error": "huggingface.co answered 503 (Service Unavailable)",
+      "result": null,
+      "setup": {
+        "pair": "qwen3-8b",
+        "label": "Qwen3 8B",
+        "now": "start",
+        "engine": {
+          "state": "skipped",
+          "because": "already_installed"
+        },
+        "model": {
+          "state": "done"
+        },
+        "start": {
+          "state": "failed",
+          "because": "start"
+        },
+        "model_key": "qwen3-8b",
+        "engine_version": "b11574"
+      }
+    },
+    "failed_memory_check": {
+      "id": "1762080000000-4242-7",
+      "label": "Set up Qwen3 8B with llama-cpp",
+      "stage": "downloading",
+      "status": "failed",
+      "progress": 0.5,
+      "downloaded_bytes": 2513891744,
+      "total_bytes": 5027783488,
+      "message": "Downloading Qwen3-8B-Q4_K_M.gguf",
+      "log_path": "logs/jobs/Set-up-Qwen3-8B-with-llama-cpp.log",
+      "error": "huggingface.co answered 503 (Service Unavailable)",
+      "result": null,
+      "setup": {
+        "pair": "qwen3-8b",
+        "label": "Qwen3 8B",
+        "now": "start",
+        "engine": {
+          "state": "skipped",
+          "because": "already_installed"
+        },
+        "model": {
+          "state": "done"
+        },
+        "start": {
+          "state": "failed",
+          "because": "memory_check"
+        },
+        "model_key": "qwen3-8b",
+        "engine_version": "b11574"
+      }
+    }
+  }
+}

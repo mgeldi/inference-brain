@@ -1,0 +1,298 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:7177adcbb1d19f2c250a550a47c803654aa89faf4cba03817b1b820947c58e07",
+  "claims": [
+    {
+      "id": "claim_a0a7714c5ff74dacbea8d75fbb4c058a",
+      "statement": "Hibernation admission has nine phases (Stopped, Loading, Loaded, Saving, Sleeping, Waking, Leased, Unavailable, Shutdown); admit refuses in Stopped, Leased, Unavailable and Shutdown or for a port other than the remembered target's, with the recorded block reason as the refusal text.",
+      "evidence": [
+        {
+          "resource": "repo://src/hibernation.rs#L298-L317",
+          "version": "repo-lines-v1:sha256:d48cb34625e0bd4e78e63af7c12f8f016a8f6411e40300d271c18771fe01a7ce:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI4YWM4YzRkZjZmMTcxOTc1YmY5OTI4NThlOWRkMmFlZmU5OTIzZjFmNWMyYjc4NTIwZDViYjIyZmFkOTY0NjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFhYzA4YjA1NmY5MzE4YTE4NjViMDI2YmYxNmUzYWMyMzFiY2M1ZjZhMmE5MmZlNTZlZWUzYjJiYmIyNTYwOTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhmNzEzYjlmOWIxM2UzMTY1MDMxZTZhOWZmZTczYmVhMDAxNTY3MDBhMTg2NTVjMmNhOTdmMzFmYWY2NWUyOTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA4NjVhYTkwZDliNjY2ODU1ZWJiNDg5YTdmNTQwYjMzOTBlZDE2MmI2OGVhZDAyOTA2YjBiN2YzOWY3MDA3ZGQifQ"
+        },
+        {
+          "resource": "repo://src/hibernation.rs#L585-L600",
+          "version": "repo-lines-v1:sha256:d18a95999028dd9fbc988f2894ba44551e572cc400b8e34a449d63ecc9a1f35b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNlOTM2M2Q3MjM5ZTA4MmI1OWRkZGFkN2Y5ZDY4YzBlZjkwNmU2YzYzNGRkZTRhZWI5NjQ3M2RjZDViZDk3YTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY2OTQwODc0MmY2OGE4NGU3NzBjMzEyMjY4NWQ2MzY1ODU2Mjk4ZmI4ZTAwMTFmNzc0MjdkNTU1MmYzNjEzNzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcyYzk4YzVkNWRkNDA0ZDQzNmQ3MTQ2ZWQ1NTg3OWFlZjlkNDZiZjAxZjFkYjNhNjE2MGI2ZTMzY2NiMjRhOGYifQ"
+        },
+        {
+          "resource": "repo://src/hibernation.rs#L84-L94",
+          "version": "repo-lines-v1:sha256:e116ee151b30ae9376e25ce22084a61de9d845122288e93e5b7d6dbd0c02c15d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJiNzhjYzk3MmJkMGY1NjM1MmY5YjA0M2Q2NDE5OWIyYmYyNTU2OTFiNzlmNDk4YTliODM5ZDg3ZjgxMjBmYWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ0Y2FkZDhhNTEzODU0N2NlZTA1ZTNhODI2ZTQ5MmRlMzAzMzZlZDc2NzdlMzI4YTc3NTExOThiZWI3NmJlYzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI2Njk3YmMzYWY4YzE4NTU1NzlmMzM0ZTU2ZTY4MTMzM2I3MmUwZGU5ZTQ3NmJmMTBiYTlmZTk1ZmMxOGRhYWEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6bdf72e3f61b4fde866be7a4aa270b53",
+      "statement": "Every admitted request holds a RequestPermit carrying the epoch it was admitted under; the epoch advances on loading, block and the manual-unload reservation, so permits from before a lifecycle change are cancelled (CancelledByAuthority) instead of reaching the new model; a routed switch's fence advances no epoch.",
+      "evidence": [
+        {
+          "resource": "repo://src/hibernation.rs#L262-L297",
+          "version": "repo-lines-v1:sha256:e6fff5b10630d38b810a10d5d3db688d00d91351d62ed85c76c724671f9477b3:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgxY2FmZTQ5MWI2MjY1YmVlMzRhYWQ1MTMxOGI2MGJkY2RlNGI1OGE4MzkzMzYwMGVmMzljMDE0ZDVmMzc5MTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIzNmViOTk5Mjc4M2EyYjYwNTEwYWQ1ODUyYmEyYWExYzM4YWVmZTc5YmU0OTAzMGNkMGQzY2UwNGQyY2FjOWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZjMDQ4OTVjYTlhZmJjYjM1Y2RlYWRiNDkyZWMwMmZkNjQ5ZGVlNjJjN2RiMWFkOTRkZDZmZTMwMTUwMTIwYzkifQ"
+        },
+        {
+          "resource": "repo://src/hibernation.rs#L327-L360",
+          "version": "repo-lines-v1:sha256:a9b71ca4528355fb6cc5eeb4e26c47d4e2175ee624d45f8b64afd32d81b68dda:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFiMDAzOTVlMzRjM2M2OWE2ODcxZTViN2JjMDdlZWQxMTkxNDMyOTIzZWViMWI1ZmQ5MTc2YzI2YWE5MjA1ZmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI1ZDMzYmEzNzUyOGU0YWQ3NjU0ODlkMTA2MjczZTE4Y2VhYjdlMmM1NTY2NTExOGE4YzhkMjg2Y2FlMGRhMDQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJiNTcxNDA2OWM1YmIwMzc3ZTMwZGY3Zjg2MzRiNjQzYTgwZTU4MzYxMGRkNjc2MDJmODgyMDhjNTA3NjAzYTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM5YmJiMWExMDA2MzI5NDIwY2Q5NzE5YmI4MDQzOTQ0MzBjZWZlNjI0ZjA3NTNkMmU4YTY2YjMxZWI5Y2E2OWEifQ"
+        },
+        {
+          "resource": "repo://src/hibernation.rs#L614-L647",
+          "version": "repo-lines-v1:sha256:2850ce43eb1a40c45f95ac99b5339e9276680b5a668ce23014cfc375ebb3b9fe:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIwNDIyMWEyN2MxZGUxNjY5M2Q3NjVlYWNjNTgxZTE3MjFlMWVmYWQ0OThhN2Q4N2Q2ZDhiYWExZDEyOWRjNjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNkOTc3YzIzZDAxNGVlNWIwZmZkOGU5ZjlmOWEwZDVhM2Y2ODc3Y2VkNmFhMThjZmRkNjk3ZWNhYjgyYzAxY2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY1NjYwZmI2ZGU0YTFiYjg3YWE5ZDhhYzhkOTI1NDg3NGFkN2I2ZDRkODhlYjRhODU4NjQwZGQ0OWYwNmRjNzkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_db62a9573afb4f72ad37db2644cb3216",
+      "statement": "The hibernation State mutex is the module's only lock; it is taken inside the Supervisor mutex and by the gateway without it, takes no other lock, and sections that write several fields compute first and assign after.",
+      "evidence": [
+        {
+          "resource": "repo://src/hibernation.rs#L1-L30",
+          "version": "repo-lines-v1:sha256:ff13e58476db3acb77322a87086c8984a50c4b97de903e3ed3f634e0353abda7:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUzZDkzYzlmM2IyNmUzOGEzYjQ0YWMxYjhmMGE0Yzk1MjQ3NjA5YjdjYWQ4OTVlZTFmM2I2NmM5NDhjOTc5NTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE0M2FhZmVkNTVhYzhhNThhZDkxYmFmOTJiNjYxODU3NzViMDRhYTBkNWRiMzVmNTg3YjIyOWVlNGQ1MGRhMWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE2N2Y0YTU4YTAwZDRiY2FjODYwMDljNjY0MmM3MDBlOTVlZWUzYWI2MzExYmE3M2U5MjQ0NTYwZjdmZTQ5ODMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_95a4eaae370a40df847fecc681727681",
+      "statement": "reserve_manual_unload checks that no request runs or waits and closes admission under the same lock, and refuses while unsafe activity is recorded, while a routed switch's fence stands, or while the phase is Loading, Saving, Waking, Leased or Shutdown.",
+      "evidence": [
+        {
+          "resource": "repo://src/hibernation.rs#L327-L360",
+          "version": "repo-lines-v1:sha256:a9b71ca4528355fb6cc5eeb4e26c47d4e2175ee624d45f8b64afd32d81b68dda:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFiMDAzOTVlMzRjM2M2OWE2ODcxZTViN2JjMDdlZWQxMTkxNDMyOTIzZWViMWI1ZmQ5MTc2YzI2YWE5MjA1ZmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI1ZDMzYmEzNzUyOGU0YWQ3NjU0ODlkMTA2MjczZTE4Y2VhYjdlMmM1NTY2NTExOGE4YzhkMjg2Y2FlMGRhMDQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJiNTcxNDA2OWM1YmIwMzc3ZTMwZGY3Zjg2MzRiNjQzYTgwZTU4MzYxMGRkNjc2MDJmODgyMDhjNTA3NjAzYTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM5YmJiMWExMDA2MzI5NDIwY2Q5NzE5YmI4MDQzOTQ0MzBjZWZlNjI0ZjA3NTNkMmU4YTY2YjMxZWI5Y2E2OWEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_49964c9ec2dc45f598771914dbd08834",
+      "statement": "The hibernation policy is a machine-local JSON file with unknown fields rejected, defaulting to disabled, 10 idle minutes, 4 saved contexts, a 64 GiB cache limit and the unsupported-backend policy unload.",
+      "evidence": [
+        {
+          "resource": "repo://src/hibernation_policy.rs#L50-L90",
+          "version": "repo-lines-v1:sha256:e3abf42ce7f651fb00545c9e4e7112f0ee89143a0d05952a87453ba8e3ed974d:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjczYTE0OGUyNGFiMWIxYmVmNjYzMjg4NWJkNjg3ZDBjOGJlYzk5ZTg3ZDc4OTk5MDVjNjA4MTIwOTYwM2FlNDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRlOTM5OTIwY2M2OTRiMThlNTkzNjUzODEwMjc3ZmFlYTY5ZDgyMDhkN2UyZDQxYTc0ZWMyMTJhOTYzMDEyODQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZkMWQ4M2QwZTljNWZmYzgxNDk5NWI0YjI0YjE1NmFlNTg1ZTc1M2YyNjAwMTJhODcyOTMyMzlmODQ1M2I3Y2MifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ccb550e8be9c4080b7998f12cf75ee0f",
+      "statement": "A model sleeps only when the policy is enabled, activity is not unsafe, the phase is Loaded, nothing runs or queues, the idle time reached idle_minutes, and the remembered restore mode can sleep; a ColdReload target under the keep_loaded policy stays loaded.",
+      "evidence": [
+        {
+          "resource": "repo://src/hibernation.rs#L366-L396",
+          "version": "repo-lines-v1:sha256:21199877ee7928457f97e19a25d236fe80b2338c278be30ffa12114f76b3b6b0:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ5ZjZmNWExMWRiZTNhZmM0N2JlNTZlNzYxOWIyNWM3NWRhZmNjMzA2ZDc2NzQ2M2ZhYzk5MDliZGEzNjhhYjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE1YWFiYWQ4NjUwMzEzMTAwYjQ4NWJkMzNkOGI2NDBkZTdlYTEyZjVlOWY0ZGM0NjNhNzQ0MGJhMjI5NzFiYTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdhNjdjNzhjMjVkZmFlMTFjMTNhMzY2ZjgxZmVhNTYxMzkwNzljMTBmNWY0ZTFkYjA3ODBiMjNmYjlmYWQ0NWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIxNzk3OTY4ZGY5NGFhNzg4M2E3YzVlMGZmY2JlM2E1MGMzODU3NjdlOTg0OTBhMmRmZDYxZDQ0YzNjMTY5ZDIifQ"
+        },
+        {
+          "resource": "repo://src/hibernation/words.rs#L1-L40",
+          "version": "repo-lines-v1:sha256:d18c926ae901913e6356a35b48f6450fe62256554628aa369b8737476c5b621e:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA1ZTM5ZGZiNWJiYThiMjZmZDk1YTI1NTkxYWY0NWZmNGM0YzJmNTMwMTViYmM1YjdhNWY0YzQ5YjIwNmFlOGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBiYTk1MDIxM2YyYTY5YzQ5OTRmYjQ0YWFiMTdiZGY2NmI5NmI3MjVkYTdhMWJhNjkxYjAwYjhmZmIxMGRiYzEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA3MGNiMTkyY2JmNTM2ZTc0ZTc2ZDIwMmMzZGQ1YTI3ZWU2OWZlMDJiNTdhNDQ1NWExOWFhODRiMDkwYzAzM2UifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_fb6cefc17e624919bed18f2de76b4dbb",
+      "statement": "Supervisor::maintain_hibernation does nothing without a gateway, refuses to sleep while an approval sidecar runs, a lifecycle is reserved or a GPU lease is held, and otherwise captures the native conversation (capture_for_sleep), then stops the primary with restart intent and parks its kept secrets for the wake; a failed capture returns the phase to Loaded and records HibernationBlocked.",
+      "evidence": [
+        {
+          "resource": "repo://src/hibernation.rs#L395-L416",
+          "version": "repo-lines-v1:sha256:f21be3725af5350894fdb7ae41a0f3c0168398f08a0b37f3cc34cbdf9c4390da:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNiZTZmZWVmZjc2MTYyODg1MDE1MWY1MTQ3MjIyODc2MDgxM2Y3MWI5ODM5YzljZmQ2ZDMzY2U3NWVhMjI0MjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg5MzdkNTM5ZGQ0MzUzYTNmOWE1ZjFiNGZlNzM0N2E4YTVkY2IwYzI0M2MwMTBkZGU4MjFhYzYxY2I2MjY1YTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY2MzI4OWI1MjdkZjlmYjU4MTE1ZjhiZmRkMGZlMDA5MmYxYzBkMTdlNzg1NGM1ZWY0ZTVlM2Y2NTE2OWFlZGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMzZGY3NzUzYTZjMmYxODIwYmZjYmY0NjRiMWQwMTEyZDBlODBlNDkyOGY0M2ViYTJlYjMwMjI5ZDI2NmZhOWUifQ"
+        },
+        {
+          "resource": "repo://src/supervisor/hibernation.rs#L1270-L1308",
+          "version": "repo-lines-v1:sha256:6fb01a1d821344bb61ea26e2f37b8e166bc2c2b7c29eea2022856c824d2a4a6f:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1YzAwOWFlYjA4ZjE4ZjlkMTczZjE4OTNjOGNiZDQ3MGIyMzllOWI2NmViNzU0MzQ5MzJmMDlkZTFiYTFhZDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEwYWFmOTc5ZDMwYmU5MWIyNWFmYzU2OTZlZjU5NjI3Yjk5ZjgyYmViZDkwMTQ5NzIzMzRmZTQ0OWQ3ZGRhNGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVmZTU4Yzc5ZjllZjU1NjhkMzc3MWI2YTFjYWE4NzY5ZThmNzljYTI3M2VlMDIzMTI5Yzc0MzcxYjVkYTBlNDAifQ"
+        },
+        {
+          "resource": "repo://src/supervisor/hibernation.rs#L1330-L1400",
+          "version": "repo-lines-v1:sha256:a0a1eaaa00d958f8ba6d631e3d261c587104ecbc487c81e4b5b7a9b0c2403656:eyJzZWxlY3RlZExpbmVDb3VudCI6NzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFkOWJlODVhZmFjNzZjODQ4ZDEwZWEyZGYwNmQ3NzY4MmYyZGVlMmNhNTFjMmJiM2U4ZGI2NGVlZjY2NWE3ODkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlNzVjNzBkOTQ2MzYyNWUxMDc5ZmQ4ZmM4ZWU2MmFkMmU5MmM0MmJlYWFiZmQ4NWI3OGQ4ZTBhNDk3OWI5NGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5OWJkZWZlZWFjYTYzNDBlMDI5MGRjODZlODg5Yzg5ZDVlMTg5YWE1YmE0NGI1ODViM2I3MDczNGY0YTYyZDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_0990d9b8fe404757b4a358c6e82a2750",
+      "statement": "A wake claims the Sleeping phase through RequestPermit::claim_wake, then Supervisor::wake_hibernated restarts the remembered launch with the secrets parked at sleep time; a failed wake marks the model Unavailable.",
+      "evidence": [
+        {
+          "resource": "repo://src/hibernation.rs#L509-L511",
+          "version": "repo-lines-v1:sha256:ce56c5876645e888042277b2a4ed49999103905379741161899a1477dd1f2c67:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmIyYjAzNzVmMWUzMTVlMDJlZjdhMDIzNzQ4NDA2MTAxYzlmYTg2NjcyZWFiOGVmYjU4NGU0YWQ4NDU2MjE2NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTE5YmFhMjc3YTA0ZTIxY2JkMzU5MGEzMDNlYjNjNzQ2MGI4ZjZkY2NkOGM4YzA3M2QwMzM5MTRhMjgyNTExZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmI3ZmRmYjZiMzgwMTcxODc0NWI0Y2RmN2IzMGRlMTczOTA5NTE0NzViY2E5MDExOTJmMTQzNmZhZjgzYjYxNyJ9"
+        },
+        {
+          "resource": "repo://src/hibernation.rs#L601-L613",
+          "version": "repo-lines-v1:sha256:d79f658b89c2a3fa67f9c927b8a23c7161edb2f55956ffad5baaf8bb5931645b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhiZDJjNzU3OWMwOTllMDJjYjZmODM3MDZlN2IxNGYxNjk2Nzg3YmU4NmY5NzgyNjNhZjNjYzJjYTRlNDI2ZTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRiODZiMmRlNTFkNTVlNzE5NjA0Zjg1ZDk1YTQ0NmRhYjJmZTEwMGJiMWM1YzBkYzhkZDU0YzQwODdhNWI0ZDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVmMWE3YjEzNDVmMTZlOTg4ZmQwMzBjNjZhMThjZmRmNzg1OTQ2YTgyMzY3OWI5ZTc0YjA2NmE0NzM4MTMwNGQifQ"
+        },
+        {
+          "resource": "repo://src/supervisor/hibernation.rs#L938-L964",
+          "version": "repo-lines-v1:sha256:c796eae4113261b37e74fe561b55f619301f46874db4bbcb0766b4346371edf2:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZmMjg5N2UxZmQzZDhlMDc2MGM5NTE0YjRiNGMzZTg4OTMwMDY4N2JhNDBiY2FlODY2ODdmNDU3MWRhZmIwZjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdlMDE4NTVlZTBiZjIxOTEyN2QyYWY0ZTVkMzQ2YTM4YWE2MDkyZDk1ZDIyNmIwYzU4NzVlNzE2MTcxMmVlYjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcxNmE2ZjdlZDQzZTk3YTg4YjkzYjI0MjFhMWJkMzdlMTg5N2QyN2FiYmUzOTM5YTg3NjUwNWRjMTdjZjM0NzMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d92aa4230a73438ca926f2cd32b390c6",
+      "statement": "A request without a restart-safe native prompt identity (a non-generation path, a stateful request, an unparseable context or a body the count refuses) is still forwarded but marks activity unknown, which blocks automatic warm hibernation until a validated generation request or an explicit launch; archive metadata stores digests, not message text or caller ids.",
+      "evidence": [
+        {
+          "resource": "repo://src/conversation_cache.rs#L1-L4",
+          "version": "repo-lines-v1:sha256:39265c19e7b25bc7304d134c1d5d1d38570842e16dddd9e3617175576c359170:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmU5ZmM2MDA5MTBkYWFjZjhkNDZhY2Y5YTUxOTA0OGRlNjA0OWEwN2Y3MmVmNWVjYmExZDUyZjcyOWEzYWIzMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWRhNjY5MjI4ZGMyZTU4YWY4N2Q5Zjc0NWI4MTUzMmVmMjQ0YjgzNzUyN2Q4MGNlYjM0YjRlYTlkYmQzYWJlMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYThkZWVlMTkwNmNhNWUzYmVkYjRkYzg2ZmZhNTFkNzI4MTQ4OGU1NmJkMGU2M2JhZGQ5MGNmNDFlNWM1ODM1NiJ9"
+        },
+        {
+          "resource": "repo://src/hibernation.rs#L457-L478",
+          "version": "repo-lines-v1:sha256:0daedb8ffb1c169825cab378cc0c45f51246856babd20456caae4b8bb5fb9045:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkxNzkxZWMxMjQ4NGRmYmZjYTBjOWNiZTM5Yjg0ZjYzNGYxYWM5YTI3Y2QwMWIwNzkxNWYzNDdmOGMwNmQ3ZWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRmZGMyMTA4MGQ5ZjUyOWU3MzIyYjgwZDc2NTFiYmNhZDVhZDUwNDVhNDE2ZDZlODU5YjlhZTA5NjNlMTU1ZjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY4YzI2OTk1NmM2MmUwNWI0YzA0ZTEwMmZjYjFiOTllNzc2MzYxNDVjODg0MjljYzRkZmNjZDA1N2Y5ZTRkZDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk4MmRmYTdiYTM0MTcyZmIxNzIzYWYyNzljOGY1YjhmZTUyODdkYjRiMjM0ZWJjZGFhNWFkYjNhMzg0Mjg2OGUifQ"
+        },
+        {
+          "resource": "repo://src/supervisor/hibernation.rs#L995-L1064",
+          "version": "repo-lines-v1:sha256:088d68032bd6022e8f93d3e911a0ba31bdea7a32676216c9409e62c9a03732ec:eyJzZWxlY3RlZExpbmVDb3VudCI6NzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE5ZmRiMGEyNDk2Y2U1NDhkYjA5YzFjZmRlODdkNGMyODUxZTIxNDYwMDQ4NGQ0MTE0NGNhOWJjNGVkNmNhNGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMxODkzMTViNDVkZDg4ZWQ1YjFmNjAzY2U0ZmMwMzkyNGJiN2Q0YmNiM2I5M2U1ZDQyYzEwZjQ4ZTZkZjBkZTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU0OTdkY2NhNzQwN2UyMTRjMmZmMDhhMWVlN2IwMDQ5ODM5M2VkNmVhNzI0NTRhNGRiZWQ1YTRhYjJiZGQ1NzUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_1f0b86cc0c314e38a15414467ca9d081",
+      "statement": "The prompt cache identity is a digest of the backend, runtime file identity, weight identities, normalised launch arguments and environment of the decorated plan, whereas the speed-history profile id is hashed from the built command.",
+      "evidence": [
+        {
+          "resource": "repo://src/launcher/identity.rs#L1-L60",
+          "version": "repo-lines-v1:sha256:81237c9602b1df19c77f73d38ae04d3bf116bf81ed57b44302d97553f478d1eb:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIzOGEzZjBiZDM4NGNlOWY3MmFlNjIxYjhmYjg1NDU3M2RhMGRkNmVhNWIyZmM1YWFlNDViZTZiNTEzMWEwMjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmODlkNDVlMmIxOWU2YTU1YTZkNWM3YWExNTU0ZTk2MDBlOWRjNWVkNjFlMTU1Njc5NjE4NTk3N2Q2N2U0N2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk1MDkwM2JkOTQ3NTY2NzEwMmY0YTIzMWNmODZmZGNjMTI4YTY1YWMxZDViYzMwOTgzNmE2MGZjMGI3ZGNhNzUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_fd9af6f0fc1d452799dd9436bcc2976f",
+      "statement": "save_launch posts the backend's slot save action under a per-model file name and publishes a .state.json sidecar with owner, model key, fingerprint, time and bytes; a state whose metadata cannot be written is dropped, and a launch with several slots on an engine that disables the slot cache is skipped.",
+      "evidence": [
+        {
+          "resource": "repo://src/prompt_cache/mod.rs#L283-L296",
+          "version": "repo-lines-v1:sha256:c2cc243df05c5e2d92f11baa6adab69003bca24d96befe10b42933e552cd5906:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJiNTkzMDdlMjA3MWViNGVlMThmNDAyZjE3MDQ4MGI1YTNjMThlYmMzYzYwZmJhZTA5ZWRmNjI2Yzc4MTI3ZDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ4ZGQyYTJmYzNkYzQ1YjA1Y2IzOTgwZGZjYWY2ZDQyODI5OTM0NWU5MzVmZWQ5M2M3MjU2MzNmZmFkYjEwNmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUzMGI0OTBiYjEyNzA5MDg4YjU5ZDc4MjJlNGU5YWQ3ODZlZjQxZmY3MjUzN2ZmYjA1NTU1ZjkzODRiYTVmM2EifQ"
+        },
+        {
+          "resource": "repo://src/prompt_cache/mod.rs#L333-L360",
+          "version": "repo-lines-v1:sha256:0772b0ee2705032fdf133055a6b5315e08fddddbbddbcb3297c2cd517df1605b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFkNDJhMWI2ODI4NjNlNTdmNTdlNTYxZWRjODg5MTI3NjA3ZTY1MWMxYzcyYjc5YjI2MDNhMGUxOGU2NjFjNWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE5ZTQzOTk3YmI5ZGYxZjk2ZWFkZmNlMDAxNDRjZDc3ZDQ2MmNhZmFjZDYzZjM1NDRiMTA5MGU2NmM4NGQ5MDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImViNzM0MjZmNjU0NDZkMDZjYzkyOWRlNDhhOGU3OTU0MDdkYWU5NDBkY2IwZWY4YWViNmU5ODQyY2UyNjlhOTMifQ"
+        },
+        {
+          "resource": "repo://src/prompt_cache/mod.rs#L719-L780",
+          "version": "repo-lines-v1:sha256:8ef6f9c320bfea9a2f620a36837d303cf4b5b7db0142bf635a0ce52bb1570c44:eyJzZWxlY3RlZExpbmVDb3VudCI6NjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdhOGVlZWRjMmFlOGRhNjEwMzEzZDZhOWViNWIwNjgwNmY3MjIxZjFkOWFlMmRmOTMwOWE2ZWRlMmVlNzRiYzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE0ODU3ZGI0YzZjMDEwNjhiNjM5OTRlMzQ1Y2FlNzQ3ZjA1YTE3YjlkM2RlNzcwNWQ2MjY2NzNjNjIwNTdkMWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkxNzUyZDg5NzNiZWFjNjViZWQ3ZjY0YTY0NTg5ZWE2ODUxODMwODY5ODAyMTRjNmJjMjFjMDdiMDVlYTdiMmEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c6177b403f414174b60cc8330d6d4d79",
+      "statement": "In the default prompt-cache directory every cache file is Inference Brain's to manage; in an operator's own slot-save-path only entries whose sidecar carries the owner marker are touched, and a state written under a different effective launch fingerprint is deleted rather than restored.",
+      "evidence": [
+        {
+          "resource": "repo://src/prompt_cache/mod.rs#L1-L22",
+          "version": "repo-lines-v1:sha256:b865bf5aa0de2d00c8a2e6722d8075e41c88f7eb254bd9263cdf85f8df8ff40e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAyZWEwNjg0MWZkNGMxNjdlYjFkYjExZjkxNThkZmQwOTUwY2Q3N2MxMmRhYzRmYjkwNTE0ZDcxZGE2Mzk5NDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI2Yjk4OTk1OTczYzgwZDUzNzFmNDJkOTdiNmRmMThmZGI0Y2MyZTIwM2ZmYjdhY2RhM2JjZDJjZWRiNDlhYjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhmNGU0ZTZhNDNhZGRjZTMzYzlkMzczNzkzN2QwY2ZhNmY5YmUwOTExMmE2MThmZjNmMzkzZjhiYWY4MzQ0NDQifQ"
+        },
+        {
+          "resource": "repo://src/prompt_cache/mod.rs#L96-L132",
+          "version": "repo-lines-v1:sha256:90a3101246ef0f096eaa1ad05f421d835123b477c493c6e6438ad8452bb3526d:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU1NzY1ZTk4MDI0MzU4NmRlNmIzNDM1MzQ4NWYzZmRkZmVmYWNkNDBkM2I2NjFhYTkwNzk4ZWY1YjgyZTQyMTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjViNmNhZTEwYTcyNmZlOTAyNGY1OTE2YWI3NjRhMmE3MTY1MjdhZWNhODBiZDlkMmYwNjk3NjE2Yzg5YTAwNGQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_55de60a9670047a2a4686ad4ae09c8fa",
+      "statement": "Strata's staged writeback qualifies only for --kv int8 with --spec 4, a context up to 1,048,576 that is a multiple of 256, prompt_cache_max_entries of 1, a runtime directory with pinned serializer sources and a known engine version; otherwise capture falls back to a synchronous save whose detail reads staging unavailable.",
+      "evidence": [
+        {
+          "resource": "repo://src/prompt_cache/staging.rs#L258-L262",
+          "version": "repo-lines-v1:sha256:8f74ae4dfefda60bc809a6cf0970fc158eda819275f1c9a692034acdf76d01d9:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWM1MmMzNDRlNTA0OTAzZGUxMjdjN2YzMGNiOGI5MWVmODU4OGE1Mjc3N2U5MjFmYmIyMjhjNzhiNDEyZjVlZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjA0N2FlMzQ5YTY1ZWQ2Njg0MjAzYjM2OGE1ZjY5YjRhZDVkNjE3NmFkNjEzNWIzY2FhMzc2ODg0MWE4NTE0NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmY4YTZkMDJjYzQzYzUwMGRhY2QyZmI5N2NmNjUyMzQ2ZjM0ZWJiM2UwZTVlYWUyYmIxOTJlZmE1YzQ5ZmYxMCJ9"
+        },
+        {
+          "resource": "repo://src/prompt_cache/staging.rs#L415-L448",
+          "version": "repo-lines-v1:sha256:c238475521c95f7d106981b6a502fd18a509ab34f7c3ed7f0a31781e92ba1f16:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJiMjQ4N2Y2MjFiNjI1ZTE1MzkyZWNiNDFhNDg5ZjkyMjc5MjIwM2Q3MzVlYjY3M2IyMTNmNWRkNzQyNWFjMTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5OTZhM2I5NGVlMzJhYjMyYjI2ZTIwMzJhYzYwZGIwNDM2ZGNlYWY2MzAwZTlmZGQ3ZTlkYzE4MTk3MmVjYmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI2YjhmY2Y0NzI3ZmMwYTgyNzVkNGQ1YWE4ZGQ5ZDQ2ZTY0NzZjYTMzMzdhZTBhYTdjNTljNzUzOTk5NGIwM2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAwN2VkZjRjOTg5YzM0N2ZlYTQzYWFiMjY4MGJkYzVlODM0NDFkM2IzMzUwZTA3YWQxZmNkNzAwYjBiMWQ4ZGUifQ"
+        },
+        {
+          "resource": "repo://src/prompt_cache/staging.rs#L578-L616",
+          "version": "repo-lines-v1:sha256:a3e29e5dbd594a9c4a37288e7da762eec63dbe1defb7fef66f2b38a8023456b0:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YWUwYTdjMjEyNjAyYTIyYmQ5MjI4OWYxMTBhYzIzODQ4N2ZmMmE1YTExODQ1YzMwZTg2ZTkyNWYxYmI0NzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2NGNiZWZiYWE3OWM0Yjc4NDNlMTE0NzU3NmJmNjI3MjM3NDdiNTc4NzQ0ZDYyMTUyNWE0NDRiNzg3Y2U2OTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVkZGMzYmI2ODhjYWM5ZDM0ODVkYzVjZGJhMTljYjkzOGZlZDYzZGRiOTcxMTRkN2M0MzViZjZhZjFmN2ZhYmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM0ZTE1ZmU2OTgwM2M0NGE4NDcwNmRkMmJlZjUxN2IxMzY1YTE0MjllMzUxNDc2ODczZDc3OGJkOWQzMDhkMDAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_81d0dc455c654886a007db63f03d5ba7",
+      "statement": "The conversation archive tracks an active and a suspended conversation, restores the best snapshot matching model key, fingerprint and context (longest prefix first), captures the old conversation when a different one arrives, and returns the states live, restored or cold.",
+      "evidence": [
+        {
+          "resource": "repo://src/conversation_cache.rs#L670-L718",
+          "version": "repo-lines-v1:sha256:c2f42b258c1a702d763a085055d37eac74e915ce5995487b51f3b625bcdbf0de:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRlZjYyZGNmNjBhZjNmZDkzY2EyZjcwNWFhZjlhOTY2MjJmNWIzMDc0MjdhNTM4NmUyMGI4MjBhMDBiNmE3ODQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVlODI1Yzg3YmZkN2U5ZDY0ZTgzODg2NmQ2MmMwMDg1NmFkYWUzMDcyNzFjNzAzODJiN2JlNDI1MTU4MDc3MzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ4YmQ0ZTBmM2JlNzVkMDYzOGEyOGM5OGExM2IyMjFkYzFhMDI5MjljYjc2M2RjY2EyMTFkOWU4YWMxYTQ5MjMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_577493d5263747aaa41916b32a8e42a6",
+      "statement": "Conversation archive eviction orders groups by least recent access, honours both the context-count and byte limits, skips pending or protected entries, and a limit change that fails is rolled back.",
+      "evidence": [
+        {
+          "resource": "repo://src/conversation_cache.rs#L1083-L1159",
+          "version": "repo-lines-v1:sha256:e4b471e2b76e1bae68dc01f83100a89fdb7f94ae16ead2655ad4cdad4d6ff2b4:eyJzZWxlY3RlZExpbmVDb3VudCI6NzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFmMWJhODljNmNmODJiMTgxMDlmZTlmMjgyN2NiYzMzMGNiMjRmZGE0NjExYjRkYjQzNGEwYzlkNTg5ZGY0NjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg3NDEyOTE1NWIzYTQwMjRiNjFiNWIyM2ViMDM4ZjYyZjNmZjQ0ZTYwZmUyMTI4OWRlNmMyZjljYjUzOTk5ZDYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEzNzliNzFiMTI5ZGRlNzhiNjFkZjBlMzY0MTgxNzJiMDkxNjRlNmNiNjE0Y2Q0NTU4ZTYxZTUzYWFhM2Q1ODIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY0ZGJhMThmNDhkYTUzMzJlMGZmOWI2YjQzNWQ5ZTE0YWI1MGRkZmVjYjYzZTliY2RmOTUxMmMzMDE2MmEyZGMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2743743ae7664ea6b0a525ac16261f6f",
+      "statement": "The conversation archive directory must be private (no group or other permission bits) and, on Linux, must not be on a RAM or tmpfs filesystem.",
+      "evidence": [
+        {
+          "resource": "repo://src/prompt_cache/error.rs#L118-L122",
+          "version": "repo-lines-v1:sha256:59a373893836627842dfbd4d5845c571180b354de770422dec2e9da812ddd68c:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDZmMWNmYzc1YmZjMTc1OTA0ODM1YWE1NjczNzE4OTZiMjliZDQwODg3ZTE4MjUwZTk2ZWNkMjg0NmZmODk3NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTI2M2Y3MTMxZjdkOTI0MjBkZGUxZWYyNmVkMWU2NDRhMWMzMzgzMWM3NDA0NzBmYzRkMmYxYzZhNzQzMzNhYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmZkN2JhYWQ0ZmQ4NmU5ODE3NjVlZGNlYzZlNmZjZDI4YWNjNTdmZmU1MmM3ZDFmN2ZiZTE0MzUxYTMzZWI1YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDdkZmJkNzEzOTAzOGE2NWY2NThjNWI3NTMyNTg5NjhkMjFjYjdlYmIxOTg3ZWQ2YmYyNTAwOTY4ZTZhYjk5YyJ9"
+        },
+        {
+          "resource": "repo://src/prompt_cache/mod.rs#L270-L296",
+          "version": "repo-lines-v1:sha256:1c0635082a32707eb724b002ca2e6ffe4db916d928239887acc5374e84aef4df:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY5YzQwN2I0OTQwZDc2MTIyZjIzNjEzMjY0YWE1ZjI2OTNhNmIzNGMwYjM0Y2MxODA0MWQwN2M1ZDdjNDgwMjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhjZTRhNWY5ZjA3Y2VlMTY4MTAyYTdlMTVhZjQ4YmEzMTg0MWJkZmE4YThlNzVlYWE5MTQxOWU5MjIzNDhiZGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUzMGI0OTBiYjEyNzA5MDg4YjU5ZDc4MjJlNGU5YWQ3ODZlZjQxZmY3MjUzN2ZmYjA1NTU1ZjkzODRiYTVmM2EifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_86a7aed133a24f6793617dc0d9e3e8e1",
+      "statement": "launcher::decorate adds the slot save path for engines that keep conversations (S1), strips slot-cache options when the cache directory is unusable (S4), adds the staging directory (S5), and each decoration starts from the built command so restarts do not stack arguments.",
+      "evidence": [
+        {
+          "resource": "repo://src/launcher/decorate.rs#L1-L40",
+          "version": "repo-lines-v1:sha256:1997095136393044a38842d2074df4c1c77eeac970e202d137caf4fd77ecc37c:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYxZjVkMWM1MDI4MjkxZWNlNDNmNzBmYTQ3ZGE4YmI3MWQ3ZDQ1MGJjMjk4YWIwMmIxOGE2M2MyM2NkYzJlODkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2YjFiMTZjOWYwNDVhYTNmMDFhNTg4YTYyODljMmRkZTgxNmVkZTE0MTBmNWZjMTRkYjc2ZDU0M2JhNmQwNDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVjYzVlZGUyODNkOTE3ZDY1YjljZTRkNzViM2M5MjI2OTYxMzgxNmFiZGY1YzIwZjNlMWQ2NzcyY2EyMTU2YWEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_fefae993d340457ca581d7b1e73ed848",
+      "statement": "The routed switch's fence lives in src/hibernation/fence.rs: reserve_switch checks the endpoint and closes admission under the one State lock (fence, then drain, then switch), answers Fenced, Waiting, Blocked, ActivityUnknown or Dwell, and switch_fenced_for reads the endpoint as Ready, Draining or Lost; the switch starts only from Ready.",
+      "evidence": [
+        {
+          "resource": "repo://src/hibernation/fence.rs#L1-L30",
+          "version": "repo-lines-v1:sha256:56c8d70cbe827939e13b85cd91c6e67091da9a0befd2405ec5b7302d98d44964:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2MmNkMThlMjAxNjhhNGRhM2Q1MzdhZDQ5OGQ2OGI5MGZlMmNhMjIyYmIzOTU0YTlmM2I5MzU1NjI2ZTViYTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjExNzM3ZjNlZDdiM2YyY2E1ZTIxN2U3NGNmNWNjN2Q1MGY1NzUyMzY4YjNhODQ2MGExNjU4ZmZlMDFjN2QxYTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcwNzE4MTFmYTY5MzdhZjY1Y2ExNGRmYTViYzA1ZDJiZTFkZmYyMjM4ODY2NGE5MzM3NzhjY2QxOWM0ZTk4OTMifQ"
+        },
+        {
+          "resource": "repo://src/hibernation/fence.rs#L290-L376",
+          "version": "repo-lines-v1:sha256:c2e0ce0c9af0e8fd3faedfbea5e4049c315c8603cef0bb738383f52a20d26fdd:eyJzZWxlY3RlZExpbmVDb3VudCI6ODcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYyNTdhOWUxZWNhOTI2Y2E4MmUwOTdjNDQyYzY0N2IxYTdhZjlkY2M1YmE3NzdkOTYxMmRkNmM5OWMzYWMxNmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVhYjJlNWQ0NWI1ODFiZmE0OWY4MzgzMGUzYzIxMjc3ZTQ4MDk3ZTFmMmNjZjRhM2JlMDg1ZTcyYTNkNjRkYjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFjNDRhZmVhMWZjMThmYjA4MGU5YmVlNjE0Yzk0YTBiZGM0OTNjMThlYWI3ZmUwNzg2Y2YxMzY1MGE0MjFlODQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMwNTQ5MDdiNTAwOTk0MjJhMTJlZTdiY2YwNzJmYzU1N2VkMGI1MzdmNjMwODMzOWFmOGI0OGQ0ZjNlNzdiMTQifQ"
+        },
+        {
+          "resource": "repo://src/hibernation/fence.rs#L92-L135",
+          "version": "repo-lines-v1:sha256:43f9d4f195c7694db9742d0c474baaeb06b9454bf3ad18b8d9165f4d5cd7dad6:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIwOGQ0MjEzNjFhMWNlMDI1YTFjOGQ3ZTUwZGI5Y2M1ZDY4MWQ2ZDY4OGU2MmZjMTQxYjRmYmNhZDJmYTRkODMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAyZGUxYzVhMjFjZWUyNGYxZjVkYjZiYjk5NjdiNTZlMTJjYjBjZDRjMGE4ZGRiNGEyODczODg0MjE3YmUzNmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNlNzhjMDZkMTM0ZmFkNzg3YWVlNGUxYTU3NjE5ZDc2ZDQ1YzE0ZDRiMzI5OGMyYmUzNTkzZDQxMWIxOThmZmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA1N2ExZjBhOGUwNmE4MWRjMTQxMmZkYWJmYWY5ZGVkMzQwOWEyNDljODJiYzFlYWEwMzFmZWZjMTVmYjUzNDYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b135ca27fe1f49f789b0455b80b1e831",
+      "statement": "A fence has an owner token (fence_owner, the id of the one SwitchReservation that took it); a writer that does not own the fence records its fact in fenced_fact, stamped with the fence id and applied only at the hand-back of that fence, while a writer that takes the endpoint over clears the token; a fence advances no epoch.",
+      "evidence": [
+        {
+          "resource": "repo://src/hibernation/fence.rs#L1-L58",
+          "version": "repo-lines-v1:sha256:1512370703a96e8f0ba1e11be1052cd167a4b3ece9adc901e997972d09f2567b:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2MmNkMThlMjAxNjhhNGRhM2Q1MzdhZDQ5OGQ2OGI5MGZlMmNhMjIyYmIzOTU0YTlmM2I5MzU1NjI2ZTViYTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNmZjQ0YmMxMTkyMzdkMWFlZDZjNzIxYzMxNTkxNzQ3OGU2MzQ2ZGU0ZmI0NDc1ZmEyOTA5MGQ5MzgzMjk5MDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBhNDhiYWZlODYyNTc2ZmM4MzQ2Njg3ZWE2Y2E2YmEyNDNjNzFhZTAzZGE5MzdhNjFlYzQwMWJhOWMzYjdiZWQifQ"
+        },
+        {
+          "resource": "repo://src/hibernation/fence.rs#L136-L227",
+          "version": "repo-lines-v1:sha256:64d836f86b8e3a35879159776552045ea14786f2c1ba36d30b9af7254306d5cf:eyJzZWxlY3RlZExpbmVDb3VudCI6OTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRhMGYwMGZkOTllMTRiODg4OTI0MjA3NGExZTEzY2FiZGY3ZjQzNzQxMjlmMDhmOGU2NDFmMWQ4ZDZkYmE2ZDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcyYWNiNmFkNWMyNTg1MjI3MjcxMDI4NmE5NDI0YWE0MGJiZmIwM2ZlMzE3M2U1ZjkzOTc2N2JiMjZiZWE3MjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU4NWY3YmEyNjFhMTkzZjI2NTRkMDU1MDBmNGY1MmU2NTE2OWYwNTExMGJjNGE5YzNkNjhiNTYyMDMxYmI0NzMifQ"
+        },
+        {
+          "resource": "repo://src/hibernation/fence.rs#L378-L420",
+          "version": "repo-lines-v1:sha256:b7b931c52424c331329cb33e7994fdc774c53a435647dc7ebdfe96508a79a30e:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVjYzI0OWY2YzlmOTMwMGRmMTA2ZTA1MWU2OWJlMzQxZTAxM2E1YTMwMjMzZDVkYjdmMGRhNzY5NzNjMzE4ZWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIzMWY2ZDFhMDg5OWZiOGJiNmViOWI2OTkzN2ZjNWEwZDk2M2ExZTVmMGNkM2NiY2I1OGQ4NDhjMzU0MDY0ODIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFiYWJiMmRjOWI4MTMzMjlhNzhjZDM2NzVmMGJhYjdhYWIzYzczYTFjMDkxM2RiMjUxODMwYTA2NzZiMDA3N2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc4Njk1ZTk2NTlmZTYwMTA0ODY2ZTczNmMxMGE2YjJmZjM1MWRhOGMxYjZmZGY4NzJlNGE3YTg2ZGY2ZjljYmMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_df6febe00985484ab061bd5935950014",
+      "statement": "When the gateway's body budget has no room for the counted peak of a tree the host is about to build, the request is answered 503 with Retry-After 1, is not forwarded, and the endpoint's activity is not declared unknown; a request the archive does not serve is charged as its body alone.",
+      "evidence": [
+        {
+          "resource": "repo://docs/hibernation.md#L65-L160",
+          "version": "repo-lines-v1:sha256:0f4eb8d5c2e5f3aa5d29a29c4019b54042c26cae12bf25a574769ec28fb07a79:eyJzZWxlY3RlZExpbmVDb3VudCI6OTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ5NjcyZDMwNzkwNmVjMGRjZjJkODFhZGE2YWMxNzliMmQ4M2NiZjI1MWMzYTNjZWMwZTIxMTRlMmI5MDRjZTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJhOThiNzcyNGZhNjc4ZjIxMDBlMjZkMGZlMGEyNGI1OGUzMmM5MGJlMzQ1ZmNlOWEwNDZlYzIxNzhiNzY2YjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAyZTczYTQyYjlkM2M4ZDdlODE3ODA1ODEzNjVlMTE3OWJlM2JlMTllOWFjMWE2Yjg1NWU5MWVhYzI0NWY3NzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRiZWNjNTZmY2JiMjA3ODQ4YmI1N2VhNjhlZDhhYzRjMmUyODhlMTM1MGY1NzMwM2I1NzBlMTIzNGUyZTE1MTgifQ"
+        },
+        {
+          "resource": "repo://src/supervisor/hibernation.rs#L966-L1034",
+          "version": "repo-lines-v1:sha256:8bb50cb9cfd455b15ba001776fe412e65e90bed520d3545b5fdfcb7b8eb345eb:eyJzZWxlY3RlZExpbmVDb3VudCI6NjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRmNjFlZjA4OTM4MzM1OWUzN2QxMmM3NTk1YzU1MzI1NmQ3OTNiOWQzNGQzZjhkZjQwYWVjMmVjNWVhMTYyNTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBmODJmOWNkYTU2NDllZDUyNmZlMzUyMThkNjdkN2UyOTNmNGZkODI5NmU3YjRjMWU1ZTVhY2Q2YjlkZjlmZDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZhZmFlYzg0NzU3NmJiZDc0ZTUwNTExMzMxNjc3MzdmZWQwMGIzZjFkMzFkYTdhMWRlODE1Mzg3Y2JmZTcwZTEifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.6.1",
+    "at": "2026-10-29T10:32:43.265Z"
+  }
+}

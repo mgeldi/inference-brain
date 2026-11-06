@@ -1,0 +1,194 @@
+// The words of the Hugging Face search and download (English, the shape its German twin must
+// match). A separate file only so that the panel's words stay in one place; `en.ts` mounts it as
+// `hf`. The panel is the same in "Add a model" (Models) and in the model step of the setup wizard.
+// The sentences of the library (why a quant was chosen, what the hub answered) are not here: they
+// are the library's own words and are shown as they stand.
+
+export const hf = {
+  tab: {
+    label: 'Where the model comes from',
+    pc: 'On this PC',
+    hub: 'Hugging Face',
+  },
+  panel: { label: 'Hugging Face' },
+  notice: {
+    lead: 'This contacts huggingface.co.',
+    body: 'Only when you press Search or Download. It sends your search words, the file you pick and, if saved, your token.',
+  },
+  search: {
+    label: 'Search Hugging Face',
+    hint: 'Press Enter or the button. Only repositories with GGUF files are listed.',
+    placeholder: 'Name of a model or an author',
+    submit: 'Search',
+    cancel: 'Cancel search',
+    needQuery: 'Enter a word to search for.',
+  },
+  token: {
+    toggle: 'Hugging Face token (optional)',
+    label: 'Token',
+    hint: 'Only models that ask for it (gated ones) need one. It goes straight to the system keyring and is not shown again. To remove it, use Settings, Credentials.',
+    placeholder: 'Paste a token',
+    save: 'Save token',
+    saved: 'Saved in the system keyring. It is not shown again.',
+    empty: 'Paste the token first.',
+    failed: 'The token was not saved: {words}',
+    failedNone: 'The token was not saved. Details are in the logs.',
+  },
+  searching: 'Searching Hugging Face',
+  cancelled: 'The search was cancelled.',
+  idle: {
+    title: 'Nothing searched yet',
+    body: 'Results appear here, each with the version that fits this PC.',
+  },
+  none: {
+    title: 'Nothing found for “{query}”',
+    body: 'Try fewer or other words.',
+  },
+  failed: {
+    none: 'The search failed. Details are in the logs.',
+    words: 'The search failed: {words}',
+    retry: 'Try again',
+  },
+  results: {
+    label: 'Search results',
+    count: {
+      one: '{count} repository for “{query}”, most downloaded first',
+      other: '{count} repositories for “{query}”, most downloaded first',
+    },
+  },
+  legend: { scale: 'All bars on one scale, 0 to {max} GB' },
+  count: {
+    download: '{shown} download',
+    downloads: '{shown} downloads',
+    like: '{shown} like',
+    likes: '{shown} likes',
+  },
+  fit: {
+    gpu: 'Fits the GPU',
+    system: 'Fits with system memory, slower',
+    none: 'Too big for this PC',
+    unknown: 'Fit not known',
+    unread: 'Files could not be read',
+  },
+  bar: {
+    none: 'No version to compare',
+    chosen: '{quant} ({size}) is chosen for this PC',
+    smallest: 'The smallest version, {quant} ({size}), does not fit this PC',
+  },
+  row: { note: 'Its files could not be read: {words}' },
+  licence: {
+    title: 'Licence',
+    none: 'No licence',
+    tip: 'The licence the author states on the model page',
+    missing:
+      'The model page records no licence, so this app will not download it. Ask the author to state one, or choose another model.',
+    body: 'This is the licence the author states on the model page. It says what you may do with the model; read it there before you use it.',
+  },
+  gated: {
+    tag: 'Gated',
+    tip: 'The author asks for an approved Hugging Face account',
+    body: 'This model is gated: Hugging Face serves it only to an account the author approved. Save a token of that account, then download.',
+    addToken: 'Add a token',
+  },
+  detail: { back: 'Back to results' },
+  files: {
+    title: 'Version (quant)',
+    label: 'Versions of this model',
+    none: 'This repository has no complete model file to download.',
+    chosen: 'Chosen for this PC',
+    aside: {
+      one: '{count} other listed file is not a complete model (a part, a projector or an importance matrix) and is left out.',
+      other: '{count} other listed files are not complete models (parts, projectors or importance matrices) and are left out.',
+    },
+  },
+  reason: {
+    title: 'Why this one',
+    none: 'Why none is chosen',
+  },
+  block: {
+    noEngine: 'No engine is set up yet, so a downloaded file could not be added. Set one up first under Engines.',
+    noLicence: 'No licence is recorded on the model page, so it is not downloaded.',
+    noChecksum: 'Hugging Face publishes no checksum for this file, so it could not be checked and is not downloaded.',
+  },
+  download: {
+    what: 'Contacts huggingface.co. Added once the checksum matches.',
+    button: 'Download',
+    buttonSize: 'Download {size}',
+    chooseFirst: 'Choose a version first.',
+    notStarted: 'The download did not start: {words}',
+    notStartedNone: 'The download did not start. Details are in the logs.',
+  },
+  run: {
+    label: 'Download progress',
+    amount: '{done} of {total}',
+    cancel: 'Cancel download',
+    cancelling: 'Cancelling',
+    starting: 'Starting the download',
+    unreadable: 'The download ended, but its result could not be read. Look in your models folder.',
+    stage: {
+      starting: 'Starting',
+      downloading: 'Downloading',
+      verifying: 'Checking the file',
+      publishing: 'Writing to the models folder',
+    },
+    hint: {
+      starting: 'Asking Hugging Face for the file list and checking the licence and the free disk space.',
+      downloading: 'The download goes on if this panel is closed. Cancelling deletes the partial file.',
+      verifying: 'Reading the whole file once and comparing it with the SHA-256 that Hugging Face publishes. A large file takes a minute.',
+      publishing: 'The checksum matched. Moving the file into place.',
+    },
+  },
+  done: {
+    title: 'Downloaded and checked',
+    checked: 'The file matches the checksum Hugging Face publishes ({digest}…). {size}, in your models folder:',
+    close: 'Done',
+    another: 'Back to results',
+  },
+  add: {
+    adding: 'Adding it to your models',
+    done: '{name} is added to your models.',
+    failed: 'The file is in your models folder, but it was not added to your models: {words}',
+    failedNone: 'The file is in your models folder, but it was not added to your models. Details are in the logs.',
+    retry: 'Add it again',
+  },
+  // A download that ends while no panel follows it, with the file in the models folder and no row
+  // for it: told once as a notification, by the core (`Notice::DownloadNotAdded`). The library's
+  // words can hold the catalog's path, so they stay in the panel and the job's log.
+  unadded: {
+    title: 'A downloaded model was not added',
+    body: '{file} is in your models folder, but not on your model list. To add it, use “Add model”, then “On this PC”.',
+  },
+  end: {
+    cancelled: {
+      title: 'Download cancelled',
+      body: 'The partial file was deleted. Nothing was written to your models folder.',
+    },
+    checksum: {
+      title: 'The checksum did not match',
+      body: 'The file was deleted. Nothing was written to your models folder. A damaged download or a file that changed on Hugging Face can cause this; try again later.',
+    },
+    placing: {
+      title: 'The file is checked but could not be placed',
+      body: 'Its checksum matched. It was not moved into your models folder; the details say where it is kept.',
+    },
+    transfer: {
+      title: 'The download stopped',
+      body: 'The file is not in your models folder. A partial file may be kept so that a new download continues where this one stopped.',
+    },
+    refused: {
+      title: 'The download did not start',
+      body: 'Nothing was downloaded.',
+    },
+    words: 'Details: {words}',
+    back: 'Back',
+  },
+  wizard: {
+    title: 'Get a model from Hugging Face',
+    body: 'Search for a model, see which version fits this PC and download it with its checksum verified. This contacts huggingface.co.',
+    open: 'Search Hugging Face',
+    close: 'Close the search',
+    get: 'Find on Hugging Face',
+    getNamed: 'Find on Hugging Face: {model}',
+    noEngine: 'Set up an engine first.',
+  },
+} as const;

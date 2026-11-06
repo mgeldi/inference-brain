@@ -1,0 +1,132 @@
+// The "Add a model" form as data: what the person typed, what is wrong with it, and the draft that
+// `register_model` takes. The shell checks the path against the disk (a job that fails says so in
+// its own words); this file only refuses what can be known before asking: an empty path, an empty
+// name, no engine, a context that is not a whole number above zero.
+import type { ModelDraft, RuntimeRegistration } from '../../api';
+import type { MessageKey } from '../../i18n';
+
+/** The context a new row starts with, in tokens; the model page changes it. The action needs a number. */
+export const DEFAULT_CONTEXT = '32768';
+
+/** The largest context the catalog's `u32` field holds. */
+const MAX_CONTEXT = 4_294_967_295;
+/** A catalog key may be this long (the daemon's limit is 96 bytes). */
+const MAX_KEY_LENGTH = 64;
+
+export interface AddForm {
+  readonly path: string;
+  readonly name: string;
+  readonly runtimeId: string;
+  readonly context: string;
+}
+
+export type AddField = 'path' | 'name' | 'engine' | 'context';
+export type AddErrors = Partial<Record<AddField, MessageKey>>;
+
+/** What a backend can read, by the words of the support table. */
+export interface FormatSupport {
+  readonly backend: string;
+  readonly model_formats: readonly string[];
+}
+
+/** The last part of a path, without its extension: a name to start from. */
+export function nameFrom(path: string): string {
+  const last = path.trim().replace(/[\\/]+$/, '').split(/[\\/]/).pop() ?? '';
+  const dot = last.lastIndexOf('.');
+  return dot > 0 ? last.slice(0, dot) : last;
+}
+
+/** A catalog key made from a name: lower case, letters and digits, single dashes; made unique with a number. */
+export function keyOf(name: string, taken: ReadonlySet<string>): string {
+  const base =
+    name
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, MAX_KEY_LENGTH)
+      .replace(/-+$/g, '') || 'model';
+  if (!taken.has(base)) return base;
+  for (let n = 2; ; n += 1) {
+    const candidate = `${base}-${String(n)}`;
+    if (!taken.has(candidate)) return candidate;
+  }
+}
+
+/** The extension of a file path (`gguf`), or `null` for a folder or a name without one. */
+export function extensionOf(path: string): string | null {
+  const last = path.trim().split(/[\\/]/).pop() ?? '';
+  const dot = last.lastIndexOf('.');
+  return dot > 0 && dot < last.length - 1 ? last.slice(dot + 1).toLowerCase() : null;
+}
+
+/**
+ * A runtime as the engine picker names it: its label, and the version after it unless the label
+ * already says it (the product service registers labels like `llama.cpp cuda (b11960)`).
+ */
+export function runtimeChoice(runtime: RuntimeRegistration): string {
+  if (runtime.version === '' || runtime.label.includes(runtime.version)) return runtime.label;
+  return `${runtime.label} ${runtime.version}`;
+}
+
+/**
+ * Whether `backend` reads files of `format` (an extension, `gguf`) as they are: one of the formats
+ * its support row names is that code (`gguf`, whatever the case of the extension). A row that is more
+ * than the code (`gguf_pack`: a GGUF with a compatible pack, MTP files, a tokenizer and an expert
+ * profile) names a format that needs more than the file.
+ */
+export function readsFormat(support: readonly FormatSupport[], backend: string, format: string): boolean {
+  return support.some((entry) => entry.backend === backend && entry.model_formats.some((code) => code === format.toLowerCase()));
+}
+
+/**
+ * The runtime to preselect for `path`: the first installed one whose backend reads the file's
+ * format, else the first installed one. `null` when none is installed.
+ */
+export function runtimeFor(
+  path: string,
+  runtimes: readonly RuntimeRegistration[],
+  support: readonly FormatSupport[],
+): string | null {
+  const format = extensionOf(path);
+  const readers = runtimes.filter((runtime) => format !== null && readsFormat(support, runtime.backend, format));
+  return readers[0]?.id ?? runtimes[0]?.id ?? null;
+}
+
+function contextOf(text: string): number | null {
+  const cleaned = text.replace(/[\s,_]/g, '');
+  if (!/^\d+$/.test(cleaned)) return null;
+  const value = Number(cleaned);
+  return value > 0 && value <= MAX_CONTEXT ? value : null;
+}
+
+/** What is wrong with the form, by field; an empty object is a form that can be sent. */
+export function errorsOf(form: AddForm, runtimes: readonly RuntimeRegistration[]): AddErrors {
+  return {
+    ...(form.path.trim() === '' ? { path: 'models.addSheet.needPath' as const } : {}),
+    ...(form.name.trim() === '' ? { name: 'models.addSheet.needName' as const } : {}),
+    ...(runtimes.some((runtime) => runtime.id === form.runtimeId) ? {} : { engine: 'models.addSheet.needEngine' as const }),
+    ...(contextOf(form.context) === null ? { context: 'models.addSheet.needContext' as const } : {}),
+  };
+}
+
+/** The action's draft for a form that has no errors; `null` for one that has. */
+export function draftOf(
+  form: AddForm,
+  runtimes: readonly RuntimeRegistration[],
+  taken: ReadonlySet<string>,
+): ModelDraft | null {
+  const runtime = runtimes.find((candidate) => candidate.id === form.runtimeId);
+  const context = contextOf(form.context);
+  const name = form.name.trim();
+  if (runtime === undefined || context === null || name === '' || form.path.trim() === '') return null;
+  return {
+    key: keyOf(name, taken),
+    display_name: name,
+    backend: runtime.backend,
+    runtime_id: runtime.id,
+    artifact: form.path.trim(),
+    model_ref: null,
+    context,
+    fields: {},
+  };
+}

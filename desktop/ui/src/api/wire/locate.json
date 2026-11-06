@@ -1,0 +1,171 @@
+{
+  "answers": [
+    {
+      "path": "/opt/engines/llama.cpp",
+      "picked": "folder",
+      "expects": "program",
+      "expected": [
+        "llama-server"
+      ],
+      "candidates": [
+        {
+          "program": "/opt/engines/llama.cpp/build/bin/llama-server",
+          "runtime_dir": "/opt/engines/llama.cpp/build/bin",
+          "version": "b6871"
+        },
+        {
+          "program": "/opt/engines/llama.cpp/bin/llama-server",
+          "runtime_dir": "/opt/engines/llama.cpp/bin",
+          "version": null
+        }
+      ],
+      "more": false,
+      "cut": false,
+      "blocked": false,
+      "outside_environment": false,
+      "version_held": null
+    },
+    {
+      "path": "/opt/engines/empty",
+      "picked": "folder",
+      "expects": "program",
+      "expected": [
+        "llama-server"
+      ],
+      "candidates": [],
+      "more": false,
+      "cut": false,
+      "blocked": false,
+      "outside_environment": false,
+      "version_held": null
+    },
+    {
+      "path": "/opt/engines/many",
+      "picked": "folder",
+      "expects": "program",
+      "expected": [
+        "llama-server"
+      ],
+      "candidates": [
+        {
+          "program": "/opt/engines/many/a/llama-server",
+          "runtime_dir": "/opt/engines/many/a",
+          "version": "b1"
+        }
+      ],
+      "more": true,
+      "cut": false,
+      "blocked": false,
+      "outside_environment": false,
+      "version_held": null
+    },
+    {
+      "path": "/opt/engines/custom/my-server",
+      "picked": "file",
+      "expects": "program",
+      "expected": [
+        "llama-server"
+      ],
+      "candidates": [
+        {
+          "program": "/opt/engines/custom/my-server",
+          "runtime_dir": "/opt/engines/custom",
+          "version": null
+        }
+      ],
+      "more": false,
+      "cut": false,
+      "blocked": false,
+      "outside_environment": false,
+      "version_held": null
+    },
+    {
+      "path": "/opt/engines/huge",
+      "picked": "folder",
+      "expects": "program",
+      "expected": [
+        "llama-server"
+      ],
+      "candidates": [],
+      "more": false,
+      "cut": true,
+      "blocked": true,
+      "outside_environment": false,
+      "version_held": null
+    },
+    {
+      "path": "/opt/engines/busy",
+      "picked": "folder",
+      "expects": "program",
+      "expected": [
+        "llama-server"
+      ],
+      "candidates": [
+        {
+          "program": "/opt/engines/busy/llama-server",
+          "runtime_dir": "/opt/engines/busy",
+          "version": null
+        }
+      ],
+      "more": false,
+      "cut": false,
+      "blocked": false,
+      "outside_environment": false,
+      "version_held": "model"
+    },
+    {
+      "path": "/opt/engines/waiting",
+      "picked": "folder",
+      "expects": "program",
+      "expected": [
+        "llama-server"
+      ],
+      "candidates": [
+        {
+          "program": "/opt/engines/waiting/llama-server",
+          "runtime_dir": "/opt/engines/waiting",
+          "version": null
+        }
+      ],
+      "more": false,
+      "cut": false,
+      "blocked": false,
+      "outside_environment": false,
+      "version_held": "waiting"
+    },
+    {
+      "path": "/opt/engines/bare/bin/python",
+      "picked": "file",
+      "expects": "environment",
+      "expected": [
+        "python"
+      ],
+      "candidates": [],
+      "more": false,
+      "cut": false,
+      "blocked": true,
+      "outside_environment": true,
+      "version_held": null
+    },
+    {
+      "path": "/opt/engines/strata",
+      "picked": "folder",
+      "expects": "environment",
+      "expected": [
+        "python"
+      ],
+      "candidates": [
+        {
+          "program": "/opt/engines/strata/.venv/bin/python",
+          "runtime_dir": "/opt/engines/strata",
+          "version": null
+        }
+      ],
+      "more": false,
+      "cut": false,
+      "blocked": false,
+      "outside_environment": false,
+      "version_held": null
+    }
+  ]
+}

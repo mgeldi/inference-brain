@@ -1,0 +1,110 @@
+// One pair of the recommendation step: a card of the radio group. The chosen card shows what the
+// library worked out for it as a short list of facts, each in words, and the bar that places it in
+// the memory it runs in; a card that is not chosen shows one line. Nothing in a card is a number the
+// person cannot trace to one of those facts, and no interactive element sits inside it.
+import type { Pair, PairMachine } from '../../api';
+import { OptionCard } from '../../components/domain/OptionCard';
+import { FitBar } from '../../components/domain/FitBar';
+import { Tag } from '../../components/ui/Tag';
+import type { I18n, MessageKey } from '../../i18n';
+import { useI18n } from '../../i18n/react';
+import { MIDDLE_DOT } from '../../lib/symbols';
+import { barOf } from './pairs';
+import {
+  compactWords,
+  downloadWords,
+  engineWords,
+  leadWords,
+  memoryWords,
+  qualityWords,
+  roleWords,
+  runsOnWords,
+  speedWords,
+} from './pairWords';
+
+interface Fact {
+  readonly key: string;
+  readonly label: string;
+  readonly value: string;
+}
+
+function Facts({ facts }: { readonly facts: readonly Fact[] }) {
+  return (
+    <span className="grid grid-cols-[minmax(112px,max-content)_minmax(0,1fr)] gap-x-4 gap-y-1">
+      {facts.map((fact) => (
+        <span key={fact.key} className="contents" data-fact={fact.key}>
+          <span className="text-fg-3">{fact.label}</span>
+          <span className="min-w-0 text-fg [overflow-wrap:anywhere]">{fact.value}</span>
+        </span>
+      ))}
+    </span>
+  );
+}
+
+/** The facts of a chosen pair, in the order of the design: the ones the library did not say are left out. */
+function factsOf(args: {
+  readonly pair: Pair;
+  readonly machine: PairMachine | null;
+  readonly top: boolean;
+  /** The plan of the engine uses the processor although a card was read: said beside the engine. */
+  readonly cpuBuild: string | null;
+  readonly i18n: I18n;
+}): readonly Fact[] {
+  const { pair, machine, top, cpuBuild, i18n } = args;
+  const engine = engineWords(i18n, pair);
+  const asked: readonly (readonly [string, MessageKey, string | null])[] = [
+    ['answers', 'wizard.recommend.fact.answers', qualityWords(i18n, pair)],
+    ['speed', 'wizard.recommend.fact.speed', speedWords(i18n, pair.speed)],
+    ['memory', 'wizard.recommend.fact.memory', memoryWords(i18n, pair.placement)],
+    ['runsOn', 'wizard.recommend.fact.runsOn', runsOnWords(i18n, pair.placement, machine)],
+    ['download', 'wizard.recommend.fact.download', downloadWords(i18n, pair)],
+    ['engine', 'wizard.recommend.fact.engine', cpuBuild === null ? engine : `${engine} ${MIDDLE_DOT} ${cpuBuild}`],
+    ['licence', 'wizard.recommend.fact.licence', pair.licence === '' ? null : pair.licence],
+    ['why', 'wizard.recommend.fact.why', top ? leadWords(i18n, pair) : null],
+  ];
+  return asked.flatMap(([key, label, value]) => (value === null ? [] : [{ key, label: i18n.dynamic(label), value }]));
+}
+
+/** The chosen card: the repository and the quantisation, the bar, then the facts. */
+function Chosen(props: { readonly pair: Pair; readonly machine: PairMachine | null; readonly top: boolean; readonly cpuBuild: string | null }) {
+  const i18n = useI18n();
+  const { pair, machine } = props;
+  const bar = barOf(pair.placement, machine);
+  const label = runsOnWords(i18n, pair.placement, machine);
+  return (
+    <span className="grid gap-2.5">
+      <span className="text-fg-3 [overflow-wrap:anywhere]">
+        {pair.repo} {MIDDLE_DOT} {pair.quant}
+      </span>
+      {bar === null || label === null ? null : (
+        <FitBar gpuGb={bar.gpuGb} ramGb={bar.ramGb} scaleGb={bar.scaleGb} markGb={bar.markGb} label={label} />
+      )}
+      <Facts facts={factsOf({ ...props, i18n })} />
+    </span>
+  );
+}
+
+/**
+ * A pair as a card of the radio group. `chosen` expands it; `top` adds the sentence that says why it
+ * is first; `cpuBuild` is the caution that the engine would run on the processor of a PC with a card.
+ */
+export function PairCard(props: {
+  readonly pair: Pair;
+  readonly machine: PairMachine | null;
+  readonly chosen: boolean;
+  readonly top: boolean;
+  readonly cpuBuild?: string | null;
+}) {
+  const i18n = useI18n();
+  const { pair, machine, chosen, top, cpuBuild = null } = props;
+  const role = roleWords(i18n, pair);
+  return (
+    <OptionCard
+      value={pair.id}
+      density="roomy"
+      title={pair.label}
+      aside={role === null ? undefined : <Tag data-role={pair.role} className={chosen ? 'border-line-hover!' : undefined}>{role}</Tag>}
+      description={chosen ? <Chosen pair={pair} machine={machine} top={top} cpuBuild={cpuBuild} /> : compactWords(i18n, pair)}
+    />
+  );
+}

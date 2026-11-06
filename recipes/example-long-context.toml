@@ -1,0 +1,50 @@
+# An example of the tuning recipe format, in the shape of a real one: this one also carries a
+# "needs build X" mark and the values that work on the upstream build. The model, the hardware and
+# every number in it are invented: nothing here was measured, and no recipe is a guarantee.
+# A person who wants these files offers them to the programs that read them by copying them into
+# the `recipes` directory of the product data root: docs/configuration.md, "Tuning recipes".
+id = "example-long-context"
+label = "Long context, one slot"
+summary = "An example recipe: the values are invented to show the format, not measured."
+summary_de = "Ein Beispiel-Rezept: Die Werte sind erfunden, um das Format zu zeigen, nicht gemessen."
+status = "example"
+
+[model]
+repo = "example-org/Example-14B-LongContext-GGUF"
+file = "Example-14B-LongContext-Q4_K_S.gguf"
+quant = "Q4_K_S"
+size_bytes = 8573157376
+
+[engine]
+backend = "llama-cpp"
+build = "b11574"
+flavour = "vulkan"
+
+[knobs]
+context = 32768
+gpu_layers = 24
+parallel = 1
+batch = 1024
+threads = 12
+kv_cache = "tq"
+reasoning_budget = 4096
+temperature = "0.5"
+top_p = "0.9"
+
+[[requires]]
+build = "example-turboquant"
+reason = "the KV quantisation `tq` is only in the example turboquant build"
+
+[requires.upstream_fallback]
+kv_cache = "q8_0"
+context = 16384
+gpu_layers = 20
+
+[provenance]
+measured_on = "2026-10-19"
+hardware = "one 32 GB GPU and 64 GiB of system memory"
+vram_mib = 32768
+gpu_count = 1
+ram_mib = 65536
+backend_revision = "llama.cpp b11574 (example turboquant branch)"
+method = "example: the numbers are invented. A real recipe names the prompt, the runs and what was taken from them."

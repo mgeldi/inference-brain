@@ -1,0 +1,417 @@
+//! The rules a candidates file must obey after it parses, so that a refusal can name the candidate
+//! and the field instead of the parser's offset. Start at `parse`.
+//!
+//! Three rules are the format's, as a tuning recipe's are: **public only** (no value may name a file
+//! of a machine or a private place; the helpers are the recipe loader's), **shape** (the id is a
+//! catalog key, the repository `owner/name`, the file a bare name, the words and the numbers in
+//! range), and **what one button needs**: a candidate whose engine reads the GGUF file as it comes
+//! from the hub must state the size, the SHA-256 and a header that sizes its cache, because the
+//! download refuses a file it cannot verify and the fit arithmetic needs the cache.
+//!
+//! The names themselves are the repository's privacy gate's, which reads every file a change adds.
+
+use super::candidate::{Candidate, CandidateHeader, CandidateModel, CandidatesFile};
+use super::error::PairsError;
+use super::offer::Offer;
+use super::types::{Purpose, QualityTier};
+use crate::backend_kind::{BackendKind, ModelFormat};
+use crate::ident::{self, IdentKind, MAX_KEY_BYTES};
+use crate::product::recipes::tuning::{
+    MAX_CONTEXT, MAX_FILE_BYTES, MAX_TEXT_CHARS, looks_like_path, looks_private,
+};
+
+/// The one version of the format this build reads.
+const SCHEMA: u32 = 1;
+/// The least context a candidate may offer or ask for, in tokens.
+const MIN_CONTEXT: u64 = 1_024;
+/// The largest figure a header may state: far past any model, so a typo is caught before it
+/// overflows an estimate.
+const MAX_HEADER_FIGURE: u64 = 1 << 32;
+/// The length of a SHA-256 digest in hexadecimal digits.
+const DIGEST_DIGITS: usize = 64;
+
+/// The candidates of one file, validated. `file` is what a refusal calls the file by.
+pub(crate) fn parse(file: &str, text: &str) -> Result<Vec<Offer>, PairsError> {
+    let raw: CandidatesFile = toml::from_str(text).map_err(|source| PairsError::Parse {
+        name: file.to_owned(),
+        source,
+    })?;
+    if raw.schema != SCHEMA {
+        return Err(PairsError::Schema {
+            name: file.to_owned(),
+            found: raw.schema,
+        });
+    }
+    if raw.candidate.is_empty() {
+        return Err(PairsError::NoCandidate {
+            name: file.to_owned(),
+        });
+    }
+    let mut offers = Vec::with_capacity(raw.candidate.len());
+    for (index, candidate) in raw.candidate.into_iter().enumerate() {
+        let offer = offer_of(&name_of(file, index, &candidate.id), candidate)?;
+        conflict(file, &offers, &offer)?;
+        offers.push(offer);
+    }
+    Ok(offers)
+}
+
+/// Refuses `offer` when `known` already lists its id, or its model on its engine: the shipped list
+/// stays authoritative, and the list never shows two quants of one model.
+pub(crate) fn conflict(file: &str, known: &[Offer], offer: &Offer) -> Result<(), PairsError> {
+    let name = name_of(file, 0, &offer.id);
+    if let Some(other) = known.iter().find(|other| other.id == offer.id) {
+        return Err(PairsError::DuplicateId {
+            name,
+            other: other.id.clone(),
+        });
+    }
+    match known
+        .iter()
+        .find(|other| other.repo == offer.repo && other.backend == offer.backend)
+    {
+        Some(other) => Err(PairsError::DuplicateModel {
+            name,
+            repo: offer.repo.clone(),
+            backend: offer.backend.as_str(),
+            other: other.id.clone(),
+        }),
+        None => Ok(()),
+    }
+}
+
+/// What a refusal calls a candidate by: the file and the id, or the place in the file when the id
+/// is itself a private name that a refusal must not repeat.
+fn name_of(file: &str, index: usize, id: &str) -> String {
+    if looks_private(id) || looks_like_path(id) {
+        format!("{file}: candidate #{}", index + 1)
+    } else {
+        format!("{file}: candidate {id:?}")
+    }
+}
+
+fn offer_of(name: &str, candidate: Candidate) -> Result<Offer, PairsError> {
+    check_public(name, &candidate)?;
+    check_identity(name, &candidate)?;
+    let backend =
+        candidate
+            .backend
+            .parse::<BackendKind>()
+            .map_err(|source| PairsError::Backend {
+                name: name.to_owned(),
+                source,
+            })?;
+    let quality = quality_of(name, &candidate.quality)?;
+    let purposes = purposes_of(name, &candidate.purposes)?;
+    let (context, min_context) = contexts_of(name, &candidate)?;
+    check_model(name, backend, &candidate.model)?;
+    check_header(name, &candidate)?;
+    let Candidate {
+        id,
+        label,
+        summary,
+        summary_de,
+        model,
+        header,
+        ..
+    } = candidate;
+    let offer = Offer {
+        id,
+        label,
+        summary,
+        summary_de,
+        backend,
+        quality,
+        purposes,
+        context,
+        min_context,
+        repo: model.repo,
+        file: model.file,
+        quant: model.quant,
+        licence: model.licence,
+        size_bytes: model.size_bytes,
+        sha256: model.sha256,
+        header,
+    };
+    check_one_button(name, &offer)?;
+    Ok(offer)
+}
+
+/// Every string a candidate states, with the field that holds it.
+fn strings(candidate: &Candidate) -> Vec<(String, &str)> {
+    let mut values = vec![
+        ("id".to_owned(), candidate.id.as_str()),
+        ("label".to_owned(), candidate.label.as_str()),
+        ("summary".to_owned(), candidate.summary.as_str()),
+        ("summary_de".to_owned(), candidate.summary_de.as_str()),
+        ("backend".to_owned(), candidate.backend.as_str()),
+        ("quality".to_owned(), candidate.quality.as_str()),
+        ("model.repo".to_owned(), candidate.model.repo.as_str()),
+        ("model.file".to_owned(), candidate.model.file.as_str()),
+        ("model.quant".to_owned(), candidate.model.quant.as_str()),
+        ("model.licence".to_owned(), candidate.model.licence.as_str()),
+    ];
+    for (index, purpose) in candidate.purposes.iter().enumerate() {
+        values.push((format!("purposes[{index}]"), purpose.as_str()));
+    }
+    if let Some(digest) = &candidate.model.sha256 {
+        values.push(("model.sha256".to_owned(), digest.as_str()));
+    }
+    values
+}
+
+/// A value is refused before its field: the words of a refusal repeat it, so a private name never
+/// reaches a log.
+fn check_public(name: &str, candidate: &Candidate) -> Result<(), PairsError> {
+    for (field, value) in strings(candidate) {
+        if looks_private(value) {
+            return Err(PairsError::PrivateName {
+                name: name.to_owned(),
+                field,
+                value: value.to_owned(),
+            });
+        }
+        if looks_like_path(value) {
+            return Err(PairsError::LocalPath {
+                name: name.to_owned(),
+                field,
+                value: value.to_owned(),
+            });
+        }
+        if value.chars().count() > MAX_TEXT_CHARS {
+            return Err(PairsError::TooLong {
+                name: name.to_owned(),
+                field,
+                max: MAX_TEXT_CHARS,
+            });
+        }
+    }
+    Ok(())
+}
+
+fn check_identity(name: &str, candidate: &Candidate) -> Result<(), PairsError> {
+    key(name, "id", &candidate.id)?;
+    key(name, "model.file", &candidate.model.file)?;
+    if !candidate.model.quant.is_empty() {
+        key(name, "model.quant", &candidate.model.quant)?;
+    }
+    for (field, value) in [
+        ("label", &candidate.label),
+        ("summary", &candidate.summary),
+        ("model.licence", &candidate.model.licence),
+    ] {
+        if value.trim().is_empty() {
+            return Err(PairsError::Empty {
+                name: name.to_owned(),
+                field: field.to_owned(),
+            });
+        }
+    }
+    let parts = candidate.model.repo.split('/').collect::<Vec<_>>();
+    if parts.len() != 2 {
+        return Err(PairsError::ModelRepo {
+            name: name.to_owned(),
+            value: candidate.model.repo.clone(),
+        });
+    }
+    parts
+        .into_iter()
+        .try_for_each(|part| key(name, "model.repo", part))
+}
+
+fn key(name: &str, field: &str, value: &str) -> Result<(), PairsError> {
+    ident::validate(IdentKind::Key(field), value, MAX_KEY_BYTES).map_err(|source| {
+        PairsError::Ident {
+            name: name.to_owned(),
+            field: field.to_owned(),
+            source,
+        }
+    })
+}
+
+fn quality_of(name: &str, word: &str) -> Result<QualityTier, PairsError> {
+    match word {
+        "basic" => Ok(QualityTier::Basic),
+        "good" => Ok(QualityTier::Good),
+        "strong" => Ok(QualityTier::Strong),
+        "very_strong" => Ok(QualityTier::VeryStrong),
+        other => Err(PairsError::Word {
+            name: name.to_owned(),
+            field: "quality".to_owned(),
+            value: other.to_owned(),
+            allowed: "basic, good, strong, very_strong",
+        }),
+    }
+}
+
+fn purposes_of(name: &str, words: &[String]) -> Result<Vec<Purpose>, PairsError> {
+    if words.is_empty() {
+        return Err(PairsError::Empty {
+            name: name.to_owned(),
+            field: "purposes".to_owned(),
+        });
+    }
+    let mut purposes = Vec::with_capacity(words.len());
+    for word in words {
+        let purpose = match word.as_str() {
+            "general" => Purpose::General,
+            "coding" => Purpose::Coding,
+            other => {
+                return Err(PairsError::Word {
+                    name: name.to_owned(),
+                    field: "purposes".to_owned(),
+                    value: other.to_owned(),
+                    allowed: "general, coding",
+                });
+            }
+        };
+        if purposes.contains(&purpose) {
+            return Err(PairsError::PurposeRepeated {
+                name: name.to_owned(),
+                value: word.clone(),
+            });
+        }
+        purposes.push(purpose);
+    }
+    Ok(purposes)
+}
+
+/// `context` and `min_context` in range, in order, and within what the model supports.
+fn contexts_of(name: &str, candidate: &Candidate) -> Result<(u32, u32), PairsError> {
+    let (context, min) = (candidate.context, candidate.min_context);
+    ranged(name, "context", context, MIN_CONTEXT, MAX_CONTEXT)?;
+    ranged(name, "min_context", min, MIN_CONTEXT, MAX_CONTEXT)?;
+    if min > context {
+        return Err(PairsError::ContextOrder {
+            name: name.to_owned(),
+            min,
+            context,
+        });
+    }
+    if let Some(limit) = candidate
+        .header
+        .context_length
+        .filter(|limit| context > *limit)
+    {
+        return Err(PairsError::ContextBeyondModel {
+            name: name.to_owned(),
+            context,
+            limit,
+        });
+    }
+    // The range check above keeps both inside u32.
+    Ok((
+        u32::try_from(context).unwrap_or(u32::MAX),
+        u32::try_from(min).unwrap_or(u32::MAX),
+    ))
+}
+
+fn ranged(name: &str, field: &str, value: u64, least: u64, most: u64) -> Result<(), PairsError> {
+    if (least..=most).contains(&value) {
+        return Ok(());
+    }
+    Err(PairsError::OutOfRange {
+        name: name.to_owned(),
+        field: field.to_owned(),
+        value,
+        least,
+        most,
+    })
+}
+
+/// The file, the size and the digest, as far as the engine's format makes them matter.
+fn check_model(name: &str, backend: BackendKind, model: &CandidateModel) -> Result<(), PairsError> {
+    let reads_gguf = backend.capabilities().profile.models != ModelFormat::Own;
+    if reads_gguf && !model.file.to_ascii_lowercase().ends_with(".gguf") {
+        return Err(PairsError::ModelFile {
+            name: name.to_owned(),
+            value: model.file.clone(),
+        });
+    }
+    if let Some(size) = model.size_bytes {
+        ranged(name, "model.size_bytes", size, 1, MAX_FILE_BYTES)?;
+    }
+    match &model.sha256 {
+        Some(digest) if !is_digest(digest) => Err(PairsError::Digest {
+            name: name.to_owned(),
+            value: digest.clone(),
+        }),
+        _ => Ok(()),
+    }
+}
+
+/// 64 lowercase hexadecimal digits.
+fn is_digest(text: &str) -> bool {
+    text.len() == DIGEST_DIGITS
+        && text
+            .bytes()
+            .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
+}
+
+/// The header's figures in range, the experts stated together, and the dense share within the file.
+fn check_header(name: &str, candidate: &Candidate) -> Result<(), PairsError> {
+    let header: &CandidateHeader = &candidate.header;
+    for (field, value) in [
+        ("header.context_length", header.context_length),
+        ("header.block_count", header.block_count),
+        ("header.head_count", header.head_count),
+        ("header.head_count_kv", header.head_count_kv),
+        ("header.key_length", header.key_length),
+        ("header.value_length", header.value_length),
+        ("header.sliding_window", header.sliding_window),
+        ("header.kv_lora_rank", header.kv_lora_rank),
+        ("header.expert_count", header.expert_count),
+    ] {
+        if let Some(value) = value {
+            ranged(name, field, value, 1, MAX_HEADER_FIGURE)?;
+        }
+    }
+    check_experts(name, header)?;
+    match (header.dense_bytes, candidate.model.size_bytes) {
+        (Some(dense), Some(size)) if dense > size => Err(PairsError::DenseTooBig {
+            name: name.to_owned(),
+            dense,
+            size,
+        }),
+        _ => Ok(()),
+    }
+}
+
+/// `expert_count`, `expert_used_count` and `dense_bytes` go together: the judge splits the weights
+/// of a mixture-of-experts model by them.
+fn check_experts(name: &str, header: &CandidateHeader) -> Result<(), PairsError> {
+    match (header.expert_count, header.expert_used_count) {
+        (None, None) => Ok(()),
+        (Some(count), Some(used)) if header.dense_bytes.is_some() => {
+            ranged(name, "header.expert_used_count", used, 1, count)
+        }
+        _ => Err(PairsError::ExpertsHalf {
+            name: name.to_owned(),
+        }),
+    }
+}
+
+/// A candidate whose engine reads the GGUF file as it comes from the hub must state what the
+/// button needs.
+fn check_one_button(name: &str, offer: &Offer) -> Result<(), PairsError> {
+    if offer.format() != ModelFormat::Gguf {
+        return Ok(());
+    }
+    for (field, stated) in [
+        ("model.size_bytes", offer.size_bytes.is_some()),
+        ("model.sha256", offer.sha256.is_some()),
+    ] {
+        if !stated {
+            return Err(PairsError::Missing {
+                name: name.to_owned(),
+                field: field.to_owned(),
+            });
+        }
+    }
+    match offer.shape() {
+        Some(_) => Ok(()),
+        None => Err(PairsError::HeaderShape {
+            name: name.to_owned(),
+        }),
+    }
+}

@@ -1,0 +1,293 @@
+//! The Pack rule: a model split over the card and system memory (Strata, PolyStrata).
+//!
+//! The Strata engines load the **dense** part of a mixture-of-experts model onto the card — the
+//! attention, the embeddings, the norms, the router and the shared expert, which every token runs
+//! through — and cache as many of the **routed experts** there as the card has left. What the
+//! card does not hold stands in system memory, and **how** it stands there is the engine's
+//! documented default or one of two opt-outs (`backend_kind::fit_rules` quotes the help):
+//!
+//! - **The resident arena** is the default. The experts are copied into RAM at start, the ones
+//!   the card holds handed back, and the engine refuses to start when the RAM is short ("the
+//!   expert arena needs %.2f GiB of RAM but %.2f GiB is available").
+//! - **`--mmap-experts`** opts out of it, back to a mapping of the files: the OS file cache holds
+//!   what the card does not, and there is no RAM gate. **`--resident-experts`** is the low-RAM
+//!   mode built on it — "plain mmap if it does not fit" — and gives "the same answers as
+//!   --mmap-experts for the same placement". PolyStrata reads every expert the card's cache
+//!   misses through the file cache, the same way.
+//!
+//! The card also holds the window of the KV cache the engine keeps there (`--kv-resident`; the
+//! whole K/V then stands in pinned RAM), the device memory the engine leaves free
+//! (`--vram-reserve-mib`), the vision projector its row loads, the MTP draft head
+//! (`launcher::fit::draft`) and the allowance a CUDA launch costs. The model's
+//! **per-layer token-embedding table** (`per_layer_token_embd.weight`, tens of GiB on a real
+//! pack) stands on the card in no case: `--ple-io direct` (the default) reads it from the SSD and
+//! `mmap` pages it through the file cache, so it is nowhere in the sums; `ram` locks the whole
+//! table in RAM at start.
+//!
+//! ```text
+//! card_min = dense + kv_window + reserve + projector + draft_head + allowance
+//! left     = budget − card_min                      (the engine's expert cache gets this)
+//! locked   = kv_pinned + (ple_table  iff  --ple-io ram)        (RAM the engine locks)
+//! in_ram   = expert − min(expert, left)             (what the cache does not hold)
+//! usable   = ram − 4 GiB                            (the engine's own headroom)
+//!
+//! does_not_fit   iff  card_min > budget  or  locked > usable
+//! gpu            iff  expert <= left
+//! system_memory  iff  the arena:  in_ram + locked <= usable
+//!                     the mapping: no gate beyond `locked`
+//! does_not_fit   otherwise
+//! ```
+//!
+//! The daemon reads the host's **total** memory, and the engine judges its arena against the
+//! memory *available*: the headroom stands in for what the operating system and other programs
+//! hold, and is the engine's own constant for its resident copy. A busy host can still refuse a
+//! launch this rule calls `system_memory`.
+//!
+//! The parts of the model are the bytes of its tensors as the GGUF's own tensor-info table names
+//! them (`model_file::gguf_weights`), summed over every shard and only when every shard weighed.
+//! A figure the file or the plan does not give leaves the row `unknown`:
+//!
+//! - a tensor of a quantisation type the table lacks, a shard that does not parse, a file that
+//!   states `<arch>.expert_count` experts and holds no routed-expert tensor, a row that names a
+//!   ready-made pack's own tables (`--ple-file`) or a draft model's file — the model file is then
+//!   not the model;
+//! - `--expert-cache` stated as a count of experts (no figure for their bytes) or not stated;
+//! - a `--vram-reserve-mib`, a `--kv-resident` window, a projector or a draft head not weighed;
+//! - a model that has a per-layer table on an engine that names no `--ple-io`.
+//!
+//! The reserve and the projector are two card parts, not one counted twice. The reserve is the
+//! room left for **other programs** ("keep more VRAM free than the default" for a card that
+//! drives a desktop, Strata's `docs/AMD_HIP.md`); the vision encoder is a process of its own whose
+//! "~1.4 GB of VRAM [are] taken from the expert cache" (`docs/DETAILS.md`, troubleshooting), that
+//! is, a card part like the dense one. Nothing in the engine's documents puts the encoder inside
+//! `--vram-reserve-mib`.
+//!
+//! The projector of a Strata launch is the row's `mmproj`, which the adapter puts on the command
+//! only for a launch that states `--vision` (R-14). Strata names no knob field for that path, so
+//! `launch::projector` reads it by the **flag** the engine's artifact table declares it under
+//! and the fit weighs that file.
+
+use super::super::preflight::{LaunchFacts, MemoryFacts};
+use crate::backend_kind::fit_rules::{ExpertCache, ExpertHold, PackFigures, PackRule, PleIo};
+use crate::launch::estimate::FIXED_MIB;
+use crate::model_file::gguf_weights::WeightBytes;
+use crate::protocol::models::{FitSplitDto, FitVerdict};
+
+const BYTES_PER_MIB: u64 = 1_048_576;
+/// The memory the engine keeps free of its resident copy: `--resident-experts` is documented with
+/// "4 GiB headroom" (`STRATA_RESIDENT_HEADROOM_GIB`). The rule keeps it free of every claim the
+/// engine makes on the host's RAM.
+const RAM_HEADROOM_MIB: u64 = 4_096;
+
+/// The Pack rule's figures for one launch: the split of its model file, the KV window the engine
+/// keeps on the card and the pinned copy of the whole cache, the reserve, the projector, the
+/// draft head and the allowance.
+pub(crate) fn figures(
+    rule: PackRule,
+    facts: &LaunchFacts,
+    weights_bytes: Option<u64>,
+) -> PackFigures {
+    let weights = split_of(facts, weights_bytes);
+    let (kv_window_mib, kv_pinned_mib) = kv_parts(rule, facts);
+    let mib = |part: fn(&WeightBytes) -> u64| {
+        weights
+            .as_ref()
+            .map(|weights| part(weights) / BYTES_PER_MIB)
+    };
+    PackFigures {
+        dense_mib: mib(|weights| weights.dense_bytes),
+        expert_mib: mib(|weights| weights.expert_bytes),
+        table_mib: mib(|weights| weights.table_bytes),
+        kv_window_mib,
+        kv_pinned_mib,
+        reserve_mib: facts.flags.reserve_mib,
+        projector_mib: facts.projector.mib(),
+        draft_mib: facts.draft_head.mib(),
+        expert_cache: facts.flags.expert_cache,
+        hold: facts.flags.hold.unwrap_or(ExpertHold::Arena),
+        ple_io: facts.flags.ple_io,
+        allowance_mib: FIXED_MIB,
+    }
+}
+
+/// The parts of the row, machine-independent: the dense part on the card, the experts and the
+/// table where the row's flags put them in system memory, the KV window with the reserve in the
+/// card's overhead. `None` for a row with no model to place. [`placed`] moves the share of the
+/// experts the card's cache holds once the machine is known.
+pub(crate) fn split(figures: PackFigures) -> Option<FitSplitDto> {
+    // Nothing to place without the dense part: a row whose artifact is not on disk, or whose
+    // file is not the whole model, has no split of it, and a table of nulls would read as parts
+    // the daemon worked out.
+    let dense = figures.dense_mib?;
+    Some(FitSplitDto {
+        weights_gpu_mib: Some(dense),
+        weights_ram_mib: figures
+            .expert_mib
+            .map(|experts| experts.saturating_add(table_in_ram(figures).unwrap_or(0))),
+        kv_mib: figures.kv_window_mib,
+        projector_mib: figures.projector_mib,
+        // What the engine itself takes beside the model: the reserve it leaves free, the draft
+        // head it loads and its allowance.
+        overhead_mib: figures
+            .reserve_mib
+            .zip(figures.draft_mib)
+            .map(|(reserve, draft)| {
+                reserve
+                    .saturating_add(draft)
+                    .saturating_add(figures.allowance_mib)
+            }),
+    })
+}
+
+/// The parts of the row as the verdict places them on `memory`: the experts the card's cache
+/// holds move from system memory to the card (`weights_gpu_mib`), so a `gpu` row has every
+/// expert on the card and a `system_memory` row only the rest in RAM. One meaning for
+/// `weights_ram_mib` for every rule: what system memory holds. A row with no verdict to place
+/// (unknown, or past the card) keeps the parts of the file.
+pub(crate) fn placed(
+    figures: PackFigures,
+    split: FitSplitDto,
+    memory: &MemoryFacts,
+) -> FitSplitDto {
+    let Placement {
+        verdict: FitVerdict::Gpu | FitVerdict::SystemMemory,
+        on_card: Some(on_card),
+    } = place(figures, memory)
+    else {
+        return split;
+    };
+    let (Some(dense), Some(expert)) = (figures.dense_mib, figures.expert_mib) else {
+        return split;
+    };
+    FitSplitDto {
+        weights_gpu_mib: Some(dense.saturating_add(on_card)),
+        weights_ram_mib: Some(
+            expert
+                .saturating_sub(on_card)
+                .saturating_add(table_in_ram(figures).unwrap_or(0)),
+        ),
+        ..split
+    }
+}
+
+/// The verdict on a Pack launch against `memory`, per the module header. A figure the row does
+/// not state, and a machine figure the host did not report, leave `unknown`.
+pub(crate) fn verdict(figures: PackFigures, memory: &MemoryFacts) -> FitVerdict {
+    place(figures, memory).verdict
+}
+
+/// The verdict and the share of the experts the card's cache holds.
+struct Placement {
+    verdict: FitVerdict,
+    on_card: Option<u64>,
+}
+
+impl Placement {
+    const UNKNOWN: Self = Self {
+        verdict: FitVerdict::Unknown,
+        on_card: None,
+    };
+}
+
+/// The one arithmetic behind the verdict and the placed parts.
+fn place(figures: PackFigures, memory: &MemoryFacts) -> Placement {
+    let (Some(budget), Some(ram), Some(dense), Some(expert), Some(window), Some(reserve)) = (
+        memory.vram_free_mib,
+        memory.ram_total_mib,
+        figures.dense_mib,
+        figures.expert_mib,
+        figures.kv_window_mib,
+        figures.reserve_mib,
+    ) else {
+        return Placement::UNKNOWN;
+    };
+    let (Some(projector), Some(draft), Some(pinned), Some(table)) = (
+        figures.projector_mib,
+        figures.draft_mib,
+        figures.kv_pinned_mib,
+        table_in_ram(figures),
+    ) else {
+        return Placement::UNKNOWN;
+    };
+    // A count states a number of experts and no figure for their bytes; an engine that names the
+    // flag while the launch states nothing places the experts nowhere the daemon can see.
+    if !matches!(
+        figures.expert_cache,
+        Some(ExpertCache::Auto | ExpertCache::Own)
+    ) {
+        return Placement::UNKNOWN;
+    }
+    let card_min = dense
+        .saturating_add(window)
+        .saturating_add(reserve)
+        .saturating_add(projector)
+        .saturating_add(draft)
+        .saturating_add(figures.allowance_mib);
+    let usable = ram.saturating_sub(RAM_HEADROOM_MIB);
+    let locked = pinned.saturating_add(table);
+    if card_min > budget || locked > usable {
+        return Placement {
+            verdict: FitVerdict::DoesNotFit,
+            on_card: None,
+        };
+    }
+    let left = budget - card_min;
+    let on_card = expert.min(left);
+    let in_ram = expert - on_card;
+    let verdict = if in_ram == 0 {
+        FitVerdict::Gpu
+    } else if figures.hold == ExpertHold::FileCache || in_ram.saturating_add(locked) <= usable {
+        FitVerdict::SystemMemory
+    } else {
+        FitVerdict::DoesNotFit
+    };
+    Placement {
+        verdict,
+        on_card: Some(on_card),
+    }
+}
+
+/// The MiB of the per-layer table that stand locked in RAM: all of it for `--ple-io ram`, none
+/// for `direct` and `mmap` (read from the SSD, paged through the file cache) and none for a
+/// model that has no table. `None` for a table on an engine that names no `--ple-io`, and for a
+/// word the daemon cannot read: where the table stands is unknown.
+fn table_in_ram(figures: PackFigures) -> Option<u64> {
+    let table = figures.table_mib?;
+    if table == 0 {
+        return Some(0);
+    }
+    match figures.ple_io? {
+        PleIo::Direct | PleIo::Mmap => Some(0),
+        PleIo::Ram => Some(table),
+        PleIo::NotNamed => None,
+    }
+}
+
+/// The KV the card holds, and the KV the engine pins in RAM, in MiB. The window of
+/// `--kv-resident` stands on the card and the **whole** cache of the launch (every slot's) in
+/// pinned RAM; `0` (the engine's default) and a window that covers the context are not streamed,
+/// and an engine that names no window keeps the whole cache on the card.
+fn kv_parts(rule: PackRule, facts: &LaunchFacts) -> (Option<u64>, Option<u64>) {
+    let whole = facts.kv_mib(facts.tokens);
+    if rule.kv_resident.is_none() {
+        return (whole, Some(0));
+    }
+    match facts.flags.kv_resident {
+        None => (None, None),
+        Some(window) if window == 0 || window >= facts.tokens => (whole, Some(0)),
+        Some(window) => (facts.kv_mib(window), whole),
+    }
+}
+
+/// The weights of the model file, split into dense, experts and table, when the file is the whole
+/// model: an artifact on disk over the 1 MiB floor (`fit::launch_figures` applies it once, for
+/// every rule), read in full, whose experts are in it, and a row that names no file of its own
+/// for what the model file lacks. Anything else leaves both parts unknown: the dense part of a
+/// file that cannot be read is not "all of it".
+fn split_of(facts: &LaunchFacts, weights_bytes: Option<u64>) -> Option<WeightBytes> {
+    weights_bytes?;
+    if facts.flags.unplaced {
+        return None;
+    }
+    facts.weights
+}

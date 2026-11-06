@@ -1,0 +1,145 @@
+//! The facts the ranking reads, gathered once: this machine, the engines of the product with the
+//! route and the build of each, what the catalog already holds, the free disk space, the measured
+//! evidence, and what those measurements say about an estimate on this PC (`calibrate`).
+//! `recommend_with` builds a world from a product snapshot and asks `World::calibrate` of it once; a
+//! test builds one by hand.
+//!
+//! Nothing here judges: `judge`, `speed` and `rank` do, over a `World`.
+
+use super::calibrate::{Calibration, factors};
+use super::judge::Pools;
+use super::offer::Offer;
+use crate::backend_kind::BackendKind;
+use crate::product::engine_recommendation::{
+    EngineRank, EngineRanking, Evidence, Machine, reference_build,
+};
+use crate::product::{
+    BackendSupport, CatalogState, ModelSummary, ProductPlatform, ProductSnapshot,
+};
+use std::path::Path;
+
+/// One engine as the pair recommendation sees it.
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) struct EngineFact {
+    pub(crate) kind: BackendKind,
+    /// The engine ranking's row: the place and the route.
+    pub(crate) rank: EngineRank,
+    /// The registered version, when the engine is installed in a catalog that is there. Empty when
+    /// the registration states none.
+    pub(crate) installed: Option<String>,
+    /// The build the person gets, which a measurement is compared against.
+    pub(crate) reference: Option<String>,
+}
+
+impl EngineFact {
+    /// Whether the product can have this engine on the PC: it is installed, or its route can be used.
+    pub(crate) fn usable(&self) -> bool {
+        self.installed.is_some() || self.rank.route.is_available()
+    }
+}
+
+/// Everything the ranking reads about this PC.
+pub(crate) struct World<'a> {
+    pub(crate) machine: &'a Machine,
+    pub(crate) pools: Pools,
+    pub(crate) engines: Vec<EngineFact>,
+    /// The rows of the catalog, for the models already here.
+    pub(crate) models: &'a [ModelSummary],
+    /// Free bytes of the disk the models folder is on; `None` when it could not be read.
+    pub(crate) free_disk_bytes: Option<u64>,
+    pub(crate) evidence: &'a [Evidence],
+    /// What this PC's own measured figures say an estimate is worth here, per placement kind
+    /// (`calibrate`). Asked once, by [`World::calibrate`], before the ranking reads a speed.
+    pub(crate) calibration: Calibration,
+}
+
+impl World<'_> {
+    pub(crate) fn engine(&self, kind: BackendKind) -> Option<&EngineFact> {
+        self.engines.iter().find(|engine| engine.kind == kind)
+    }
+
+    /// The factors the estimates of `offers` are multiplied by on this PC: the measured figures of
+    /// the candidates that have one, over the estimate each of them would be given here. Once per
+    /// recommendation, so that no candidate pays for the others' figures.
+    pub(crate) fn calibrate(&mut self, offers: &[&Offer]) {
+        self.calibration = factors(
+            offers,
+            self.machine,
+            &self.engines,
+            &self.pools,
+            self.evidence,
+        );
+    }
+
+    /// The key of an available catalog row that is this repository's file: nothing to download.
+    pub(crate) fn already_here(&self, repo: &str, file: &str) -> Option<String> {
+        self.models
+            .iter()
+            .find(|model| {
+                model.available
+                    && model.model_ref.as_deref() == Some(repo)
+                    && Path::new(&model.artifact)
+                        .file_name()
+                        .is_some_and(|name| name == file)
+            })
+            .map(|model| model.key.clone())
+    }
+}
+
+/// The engines of `ranking` with their installed version and reference build. `registered` is the
+/// engines the runtimes register (`engine_recommendation::registered_engines`); `catalog_present` is
+/// whether the catalog file is there: a registered runtime counts as installed only then.
+pub(crate) fn engine_facts(
+    ranking: &EngineRanking,
+    registered: &[(BackendKind, String)],
+    support: &[BackendSupport],
+    catalog_present: bool,
+) -> Vec<EngineFact> {
+    ranking
+        .engines
+        .iter()
+        .map(|rank| {
+            let platform = support
+                .iter()
+                .find(|row| row.backend == rank.backend.as_str())
+                .map_or(ProductPlatform::current(), |row| row.platform.clone());
+            EngineFact {
+                kind: rank.backend,
+                rank: rank.clone(),
+                installed: catalog_present
+                    .then(|| {
+                        registered
+                            .iter()
+                            .find(|(kind, _)| *kind == rank.backend)
+                            .map(|(_, version)| version.clone())
+                    })
+                    .flatten(),
+                reference: reference_build(rank.backend, registered, &rank.route, &platform),
+            }
+        })
+        .collect()
+}
+
+/// Whether the snapshot's catalog file is there.
+pub(crate) fn catalog_present(snapshot: &ProductSnapshot) -> bool {
+    snapshot.catalog_state == CatalogState::Present
+}
+
+/// The free disk space is reported in steps of this many bytes, rounded down. A reading that moved
+/// with every log line would make every poll of the window a new snapshot; a quarter of a GiB is
+/// within the margin the download keeps anyway, and it rounds towards the safe side.
+pub(crate) const DISK_STEP_BYTES: u64 = 256 * 1024 * 1024;
+
+/// `free` rounded down to a whole `DISK_STEP_BYTES`.
+pub(crate) fn rounded_down(free: u64) -> u64 {
+    free - free % DISK_STEP_BYTES
+}
+
+/// The free bytes of the disk `path` is on, rounded down to `DISK_STEP_BYTES`, asked of the nearest
+/// ancestor that exists (the models folder is made by the first download). `None` when none can be
+/// read.
+pub(crate) fn free_disk_bytes(path: &Path) -> Option<u64> {
+    path.ancestors()
+        .find_map(|ancestor| crate::platform::fs::free_bytes(ancestor).ok())
+        .map(rounded_down)
+}

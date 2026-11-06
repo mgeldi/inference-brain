@@ -1,0 +1,17 @@
+/* The two bundled families (src/assets/fonts/SOURCES.txt). No font is loaded from the network, and
+   font-display: block keeps text invisible for a moment instead of swapping the face under it. */
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: block;
+  src: url("../assets/fonts/InterVariable.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Geist Mono";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: block;
+  src: url("../assets/fonts/GeistMono-Variable.woff2") format("woff2");
+}

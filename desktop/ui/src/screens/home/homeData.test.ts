@@ -1,0 +1,204 @@
+import { describe, expect, it } from 'vitest';
+
+import { loadScenario } from '../../api/fixtureData';
+import type { GatewayInfo, TelemetryHistory } from '../../api';
+import {
+  RANGES,
+  addressOf,
+  availableRanges,
+  contextOf,
+  gbLabel,
+  gpuMemoryOf,
+  requestsIn,
+  rowOf,
+  servedNamesOf,
+  speedOf,
+  tokensShort,
+} from './homeData';
+import { createI18n } from '../../i18n';
+
+const format = createI18n('en').format;
+
+function history(samples: readonly { t: number; decode: number | null; prompt?: number | null }[]): TelemetryHistory {
+  return {
+    interval_ms: 5000,
+    generation: 1,
+    samples: samples.map((sample) => ({
+      t_ms: sample.t,
+      decode_tps: sample.decode,
+      prompt_tps: sample.prompt ?? null,
+      prompt_s: null,
+      decode_s: null,
+      gpu_util: null,
+      power_w: null,
+      energy_mj: null,
+      generated: null,
+    })),
+  };
+}
+
+describe('the public address an app types', () => {
+  const gateway = (address: string, port = 8081): GatewayInfo => ({ listening: true, address, port, auth: 'token', lan_exposed: false });
+
+  it('is the port on its host, with the OpenAI path', () => {
+    expect(addressOf(gateway('127.0.0.1'))).toBe('http://127.0.0.1:8081/v1');
+  });
+
+  it('answers on loopback when the port listens everywhere, and brackets an IPv6 host', () => {
+    expect(addressOf(gateway('0.0.0.0'))).toBe('http://127.0.0.1:8081/v1');
+    expect(addressOf(gateway('::'))).toBe('http://127.0.0.1:8081/v1');
+    expect(addressOf(gateway('::1', 9000))).toBe('http://[::1]:9000/v1');
+  });
+});
+
+describe('the GPU memory of the scenarios', () => {
+  it('splits the card into the model and the rest while a model runs', async () => {
+    const { dashboard } = await loadScenario('ready');
+    const memory = gpuMemoryOf(dashboard ?? failure());
+
+    expect(memory).toMatchObject({ totalMib: 32768, usedMib: 17408, modelMib: 16384, loans: [], othersMib: 1024 });
+  });
+
+  it('names the app that borrowed the card and counts what it holds apart from the others', async () => {
+    const { dashboard } = await loadScenario('lease');
+    const memory = gpuMemoryOf(dashboard ?? failure());
+
+    expect(memory?.loans).toEqual([{ holder: 'render-job', mib: 8192 }]);
+    expect(memory?.modelMib).toBe(0);
+    expect(memory?.othersMib).toBe(1024);
+  });
+
+  it('is unknown when the daemon could not read the card, never zero', async () => {
+    const { dashboard } = await loadScenario('ready');
+    const base = dashboard ?? failure();
+    const unreadable = { ...base, gpu: base.gpu === null ? null : { ...base.gpu, available: false } };
+
+    expect(gpuMemoryOf(unreadable)).toBeNull();
+    expect(gpuMemoryOf({ ...base, gpu: null })).toBeNull();
+  });
+
+  it('writes sizes as GB with a no-break space and no fraction for a whole number', () => {
+    expect(gbLabel(32768, format, 'GB')).toBe('32\u00A0GB');
+    expect(gbLabel(28160, format, 'GB')).toBe('27.5\u00A0GB');
+  });
+});
+
+describe('the context of a loaded model', () => {
+  it('is the window the model was started with and the highest use since', async () => {
+    const { dashboard } = await loadScenario('ready');
+    const base = dashboard ?? failure();
+
+    expect(contextOf(base, rowOf(base, 'aster-35b-a3b'))).toEqual({ peakTokens: 8192, totalTokens: 262144 });
+  });
+
+  it('does not invent a peak for an engine that reports none', async () => {
+    const { dashboard } = await loadScenario('notel');
+    const base = dashboard ?? failure();
+
+    expect(contextOf(base, rowOf(base, 'cinder-27b-awq')).peakTokens).toBeNull();
+  });
+
+  it('counts tokens in 1024s, as contexts are sold', () => {
+    expect(tokensShort(262144, format, 'K')).toBe('256K');
+    expect(tokensShort(131072, format, 'K')).toBe('128K');
+    expect(tokensShort(18432, format, 'K')).toBe('18K');
+    expect(tokensShort(8192, format, 'K')).toBe('8K');
+    expect(tokensShort(900, format, 'K')).toBe('900');
+    expect(tokensShort(1500, format, 'K')).toBe('1.5K');
+  });
+});
+
+describe('the speed of a time range', () => {
+  const start = 1_000_000_000_000;
+
+  it('offers the hour only once more than ten minutes of samples exist', () => {
+    const short = history(Array.from({ length: 100 }, (_, index) => ({ t: start + index * 5000, decode: 100 })));
+    const long = history(Array.from({ length: 200 }, (_, index) => ({ t: start + index * 5000, decode: 100 })));
+
+    expect(availableRanges(null)).toEqual(['m5']);
+    expect(availableRanges(short)).toEqual(['m5']);
+    expect(availableRanges(long)).toEqual(['m5', 'h1']);
+  });
+
+  it('turns idle samples into gaps, never into zeros, and reads average, peak and prompt from what was decoded', () => {
+    const view = speedOf(
+      history([
+        { t: start, decode: 100, prompt: 2000 },
+        { t: start + 5000, decode: 0, prompt: 0 },
+        { t: start + 10_000, decode: null },
+        { t: start + 15_000, decode: 140, prompt: 3000 },
+      ]),
+      RANGES.m5,
+    );
+
+    expect(view.values).toEqual([100, null, null, 140]);
+    expect(view.average).toBe(120);
+    expect(view.peak).toBe(140);
+    expect(view.promptAverage).toBe(2500);
+    expect(view.latest).toEqual({ value: 140, atMs: start + 15_000 });
+  });
+
+  it('keeps the last reading of the whole history when the range itself is idle', () => {
+    const samples = [
+      { t: start, decode: 90 },
+      ...Array.from({ length: 70 }, (_, index) => ({ t: start + 5000 * (index + 1), decode: null })),
+    ];
+    const view = speedOf(history(samples), RANGES.m5);
+
+    expect(view.values.every((value) => value === null)).toBe(true);
+    expect(view.average).toBeNull();
+    expect(view.latest).toEqual({ value: 90, atMs: start });
+  });
+
+  it('has nothing for a daemon with no history', () => {
+    const view = speedOf(null, RANGES.m5);
+
+    expect(view).toMatchObject({ values: [], latest: null, average: null, peak: null, endMs: null });
+  });
+
+  it('counts the recent requests of the range, and says when the list may have dropped some', () => {
+    const recent = [{ ended_ms: 100_000 }, { ended_ms: 90_000 }, { ended_ms: 10_000 }];
+
+    expect(requestsIn(recent, 100_000, 60_000, 32)).toEqual({ count: 2, capped: false });
+    expect(requestsIn(recent, 100_000, 60_000, 2)).toEqual({ count: 2, capped: false });
+    expect(requestsIn(recent, 100_000, 1_000_000, 3)).toEqual({ count: 3, capped: true });
+    expect(requestsIn([], 100_000, 60_000, 32)).toBeNull();
+    expect(requestsIn(undefined, 100_000, 60_000, 32)).toBeNull();
+  });
+});
+
+describe('the speed history of the ready scenario', () => {
+  it('has a continuous five minutes and an idle stretch in the older hour', async () => {
+    const scenario = await loadScenario('ready');
+    const full = scenario.telemetry_history;
+    const view = speedOf(full, RANGES.m5);
+    const hour = speedOf(full, RANGES.h1);
+
+    expect(view.values.every((value) => value !== null)).toBe(true);
+    expect(hour.values.some((value) => value === null)).toBe(true);
+    expect(view.latest?.value).toBe(128);
+  });
+});
+
+function failure(): never {
+  throw new Error('the scenario has no dashboard');
+}
+
+describe('the names a client sends (AA1)', () => {
+  it('takes the first served name out of an alias list and keeps the rest as extras', () => {
+    expect(servedNamesOf('swift-coder-1-5,swift-fast,swift-iq3-262k', 'swift-coder-1-5')).toEqual({
+      served: 'swift-coder-1-5',
+      extra: ['swift-fast', 'swift-iq3-262k'],
+    });
+  });
+
+  it('is the one name when the list holds one, and the key when it holds none', () => {
+    expect(servedNamesOf('aster-35b-a3b', 'aster-35b-a3b')).toEqual({ served: 'aster-35b-a3b', extra: [] });
+    expect(servedNamesOf('', 'aster-key')).toEqual({ served: 'aster-key', extra: [] });
+    expect(servedNamesOf(' , ', 'aster-key')).toEqual({ served: 'aster-key', extra: [] });
+  });
+
+  it('trims the spaces a list carries and drops its empty parts', () => {
+    expect(servedNamesOf(' first , second ,, third ', 'k')).toEqual({ served: 'first', extra: ['second', 'third'] });
+  });
+});

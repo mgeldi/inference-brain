@@ -1,0 +1,242 @@
+# The shell's own commands, one permission each (AD-3): a page can call only what the capability of
+# its window names. The identifiers are derived from the command names (`allow-` and the name with
+# `_` read as `-`), and `tests/test_desktop_config.py` compares the capability file with the
+# registry in `src/commands/core.rs`, so a command that is added to the table without a granted
+# permission answers "not allowed", and a permission that names no command fails the gate.
+#
+# The three doors of the token (`token_copy`, `token_reveal`, `token_regenerate`) are listed because
+# the page needs them; the value goes to the clipboard in Rust (and off it again after thirty
+# seconds) and to one component for thirty seconds. The Rust test of the command table runs every
+# command against a fake core that holds a planted token and pins that `token_reveal` alone carries
+# it; the library's `token_tests` do the same against the keyring door itself.
+#
+# The notification and clipboard plugins are not granted: the shell speaks to the desktop's
+# notification centre and writes the clipboard itself, from Rust.
+
+# The set of every command of the shell. A capability that names `default` is a bundle, and the main
+# window names its permissions one by one; this exists because tauri-build requires a default
+# permission in an application manifest, and because a screen task that needs the whole table has
+# one named set to ask for.
+[default]
+description = "Every command of the shell, as one set."
+permissions = [
+  "allow-app-info",
+  "allow-dashboard",
+  "allow-telemetry-history",
+  "allow-gateway",
+  "allow-role-usage",
+  "allow-credentials",
+  "allow-product-dispatch",
+  "allow-product-cancel",
+  "allow-product-snapshot",
+  "allow-profile-preview",
+  "allow-profile-costs",
+  "allow-profile-facts",
+  "allow-scan-installs",
+  "allow-recipes-list",
+  "allow-recipes-fit",
+  "allow-setup-pair",
+  "allow-engine-facts",
+  "allow-engine-offers-set",
+  "allow-token-copy",
+  "allow-token-reveal",
+  "allow-token-regenerate",
+  "allow-prefs-get",
+  "allow-prefs-set",
+  "allow-window-hide",
+  "allow-quit-app",
+  "allow-force-quit",
+  "allow-open-logs",
+  "allow-open-models-folder",
+  "allow-crash-summary",
+  "allow-open-crash-folder",
+  "allow-open-terminal-dashboard",
+  "allow-app-ready",
+  "allow-daemon-start",
+  "allow-lease-revoke",
+]
+
+[[permission]]
+identifier = "allow-app-info"
+description = "Lets the main window read the shell's own facts: its name, version, socket and start flags."
+commands.allow = ["app_info"]
+
+[[permission]]
+identifier = "allow-dashboard"
+description = "Lets the main window read the newest dashboard of the daemon."
+commands.allow = ["dashboard"]
+
+[[permission]]
+identifier = "allow-telemetry-history"
+description = "Lets the main window read the hour of chart samples the daemon keeps."
+commands.allow = ["telemetry_history"]
+
+[[permission]]
+identifier = "allow-telemetry-requests"
+description = "Lets the main window read the launch's finished requests past the last few, which the speed figures of a range over them are worked out of."
+commands.allow = ["telemetry_requests"]
+
+[[permission]]
+identifier = "allow-gateway"
+description = "Lets the main window read where the public inference port stands and how it guards itself; the read carries no token."
+commands.allow = ["gateway"]
+
+[[permission]]
+identifier = "allow-role-usage"
+description = "Lets the main window read what the public inference port counted of the day: the requests of each name it routed, and the routed switches. The read carries no token."
+commands.allow = ["role_usage"]
+
+[[permission]]
+identifier = "allow-energy-history"
+description = "Lets the main window read the energy of one range from the daemon's ledger: the CPU package and the GPU board, per bucket and in total, priced by the daemon's tariff. The read carries no token."
+commands.allow = ["energy_history"]
+
+[[permission]]
+identifier = "allow-credentials"
+description = "Lets the main window ask which credentials the product uses and whether the operating-system store holds each. The answer is names and a yes or a no, never a value."
+commands.allow = ["credentials"]
+
+[[permission]]
+identifier = "allow-product-dispatch"
+description = "Lets the main window send one product action as a job; the shell's allow-list refuses what a window may not ask for."
+commands.allow = ["product_dispatch"]
+
+[[permission]]
+identifier = "allow-product-cancel"
+description = "Lets the main window ask a running product job to stop."
+commands.allow = ["product_cancel"]
+
+[[permission]]
+identifier = "allow-product-snapshot"
+description = "Lets the main window read the product service's state: its jobs, the catalog, who owns the supervisor."
+commands.allow = ["product_snapshot"]
+
+[[permission]]
+identifier = "allow-profile-preview"
+description = "Lets the main window ask what a model row would be with the knob edits it stages: the estimate, the state of every knob, the effective command; the catalog and the weights file are read and nothing is written."
+commands.allow = ["profile_preview"]
+
+[[permission]]
+identifier = "allow-profile-costs"
+description = "Lets the main window ask what each option of a model row costs in memory, before anything is chosen: a bounded list of candidate launches, each the row's knob edits with one option in place, answered with the preview's estimate and verdict for that launch, where its weights stand and why an option cannot be priced. The catalog and the model file are read once for the whole list; nothing is written, started or switched."
+commands.allow = ["profile_costs"]
+
+[[permission]]
+identifier = "allow-profile-facts"
+description = "Lets the main window ask what stands behind the options of a model row's Expert view: which choice of each setting its engine, its build and the model allow or lock, and what the model file and this PC say (layers, an MTP head, the projector, the sampling sets, draft models). The catalog, the weights' metadata and the engine's files are read; nothing is written and no process starts."
+commands.allow = ["profile_facts"]
+
+[[permission]]
+identifier = "allow-scan-installs"
+description = "Lets the main window ask the setup wizard's read-only question: which installs of other programs (LM Studio's models and runtimes, a Hugging Face cache, a llama-server on PATH) are already on this machine. Nothing is written, copied or opened; a finding is a place to adopt in place."
+commands.allow = ["scan_installs"]
+
+[[permission]]
+identifier = "allow-locate-runtime"
+description = "Lets the main window ask where the server program of an engine is in a folder the person picked, and which version it reads as. The folder is read; only a file with the engine's own program name is run, once, with its version flag, and not while a model runs; a link that leaves the folder is not followed, and nothing is written."
+commands.allow = ["locate_runtime"]
+
+[[permission]]
+identifier = "allow-recipes-list"
+description = "Lets the main window read the tuning recipes of this machine: the validated files of the recipes directory in the product data root, as data. Nothing is written and the hub is not asked."
+commands.allow = ["recipes_list"]
+
+[[permission]]
+identifier = "allow-recipes-fit"
+description = "Lets the main window ask what one tuning recipe means on this machine's cards: the library's auto-fit of that recipe against the hardware inventory. Nothing is written."
+commands.allow = ["recipes_fit"]
+
+[[permission]]
+identifier = "allow-setup-pair"
+description = "Lets the main window start the recommended setup of a model and an engine pair: the shell installs the engine, downloads the model and starts it, one part after the other, through the same doors as the window's own actions, as one job whose progress the product snapshot carries. The engine comes from the verified recipe, the model from the hub's checked file, and nothing is started under a model that already runs. One setup runs at a time."
+commands.allow = ["setup_pair"]
+
+[[permission]]
+identifier = "allow-engine-facts"
+description = "Lets the main window read what the Engines screen needs beyond the product snapshot: how far each registered build is known, whether its program is still there, the version this release has tried for each engine, the steps of a guided setup that can be seen from here, and the opt-in for offers of newer versions. Regular files are read (4 GiB at most each) and, on Windows, `wsl.exe` is run once to list the distributions; no engine, model or daemon is started, and nothing is written or downloaded."
+commands.allow = ["engine_facts"]
+
+[[permission]]
+identifier = "allow-engine-offers-set"
+description = "Lets the main window turn the offers of newer, untested engine versions on or off; the one flag is kept in the product state file."
+commands.allow = ["engine_offers_set"]
+
+[[permission]]
+identifier = "allow-token-copy"
+description = "Lets the main window ask for the gateway token on the clipboard; the value is written in Rust and is in no reply."
+commands.allow = ["token_copy"]
+
+[[permission]]
+identifier = "allow-token-reveal"
+description = "Lets the main window show the gateway token for thirty seconds; the reply is the value, for that component alone."
+commands.allow = ["token_reveal"]
+
+[[permission]]
+identifier = "allow-token-regenerate"
+description = "Lets the main window draw and store a new gateway token; the value answers with nothing."
+commands.allow = ["token_regenerate"]
+
+[[permission]]
+identifier = "allow-prefs-get"
+description = "Lets the main window read the window preferences of `ui.toml`."
+commands.allow = ["prefs_get"]
+
+[[permission]]
+identifier = "allow-prefs-set"
+description = "Lets the main window write the window preferences of `ui.toml`."
+commands.allow = ["prefs_set"]
+
+[[permission]]
+identifier = "allow-window-hide"
+description = "Lets the main window hide itself to the tray; the daemon keeps running."
+commands.allow = ["window_hide"]
+
+[[permission]]
+identifier = "allow-quit-app"
+description = "Lets the main window stop the daemon and leave: the stop runs on a thread of its own and counts the seconds out."
+commands.allow = ["quit_app"]
+
+[[permission]]
+identifier = "allow-force-quit"
+description = "Lets the main window cut a stop that never finishes short: the way out of a daemon that will not die."
+commands.allow = ["force_quit"]
+
+[[permission]]
+identifier = "allow-open-logs"
+description = "Lets the main window open the folder of the logs in the desktop's file manager."
+commands.allow = ["open_logs"]
+
+[[permission]]
+identifier = "allow-open-models-folder"
+description = "Lets the main window open the models folder of this PC in the desktop's file manager. The core resolves the folder from the catalog it edits (its data root's `models` folder, or the absolute `model_dir` the catalog names); the window sends no path, nothing is created, and the daemon is never started from here."
+commands.allow = ["open_models_folder"]
+
+[[permission]]
+identifier = "allow-crash-summary"
+description = "Lets the main window read why a model stopped: the last twenty lines of the backend's standard error of one crash folder. The library opens only a folder the product wrote below its own log directory, only its `raw-logs.json`, bounded to 2 MiB; any other path is refused with the `crash_path` kind. It writes nothing and never starts a daemon."
+commands.allow = ["crash_summary"]
+
+[[permission]]
+identifier = "allow-open-crash-folder"
+description = "Lets the main window open one crash folder of this install in the desktop's file manager, through the same rule as the read: a folder the product wrote below its own log directory. The folder is the owner's window and outlives the shell; the daemon is never started from here."
+commands.allow = ["open_crash_folder"]
+
+[[permission]]
+identifier = "allow-open-terminal-dashboard"
+description = "Lets the main window open a terminal with the dashboard of the daemon."
+commands.allow = ["open_terminal_dashboard"]
+
+[[permission]]
+identifier = "allow-app-ready"
+description = "Lets the page report its first painting, which stands the blank-window watchdog down."
+commands.allow = ["app_ready"]
+
+[[permission]]
+identifier = "allow-daemon-start"
+description = "Lets the main window start the daemon again after it has gone: the shell's own start, which attaches to a daemon that answers and otherwise owns the one it spawns; it is refused while the app only attaches, once a quit has begun, and without a catalog to start it on."
+commands.allow = ["daemon_start"]
+
+[[permission]]
+identifier = "allow-lease-revoke"
+description = "Lets the main window take the GPU back from the app it is lent to: the owner's override that ends every lease and lets the model resume. The page asks for a confirmation first, because the lender loses the GPU."
+commands.allow = ["lease_revoke"]

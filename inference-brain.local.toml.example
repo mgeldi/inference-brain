@@ -1,0 +1,11 @@
+# Copy to inference-brain.local.toml beside your catalog; keep the copy private.
+# Relative paths resolve beside this file; ~/ uses the current user's home.
+# Environment variables override this overlay, which overrides the catalog.
+[settings]
+model_dir = "models"
+# gpu = 0   # the GPU index FreeToken runs on (--gpu); other backends ignore it
+# threads = 8         # llama.cpp -t; unset, one thread per physical core of this machine
+# threads_batch = 8   # llama.cpp -tb; unset, the same as threads
+
+[backends.llama-cpp]
+program = "runtimes/llama-cpp/bin/llama-server"

@@ -1,0 +1,204 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:906525dbcb8cb864e2c0325bba6800bad59733b682cc309fad9504761e917266",
+  "claims": [
+    {
+      "id": "claim_2894c3c30ffd4f038f274f8942535956",
+      "statement": "control_protocol::dispatch answers GET /requests from the daemon's request history and every other GET from ControlPlane::read's published snapshots, treating an unknown path or any method other than GET and POST as 404 not found.",
+      "evidence": [
+        {
+          "resource": "repo://src/control_plane/mod.rs#L1047-L1075",
+          "version": "repo-lines-v1:sha256:ec4ed1ab11b421a07f7bf5787cdccd468494838a8e886872c3125eee5259092d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJkMTM2ZWU0OTU1MGZmYTE1Zjk0NTVmYmQxYWYxNzRkYjhlNmYzOWJmZTQyMGRmMjkyZDgxNzUyOTY1MGQ2ZTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZhNDFmMDM0M2Y0NGJhNWFlNThmMzRiYjhjODQ1ZGNhOGIxOTI0OGM0ZjgzNjUxYTU2ZWU3MGMyODM4YTk2MjAifQ"
+        },
+        {
+          "resource": "repo://src/control_protocol/mod.rs#L75-L96",
+          "version": "repo-lines-v1:sha256:f2d88d722e09ccd2548a51b754554b173f1d02678fe7403b7d0182605a56a0b0:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYyZGNmYTBmZWMzNmQwYjc2ZWQ5YjkzMzJlMzdmZTg3NDdiYjNlZTA3NjM1NWVjNzc0Y2VkYTI3MWZiNTUyNGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYxNGYxNWI1Y2ZhYmJhNDI1YTliMzBkZmIzNTE2MDkxZDNkOWE0Y2ZiZmFmM2JjOTA3NTgyNTEzZjRkMWU4NmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMxOWVkMjIyZmU4ZTk1ZGU4NjI1YWU5MTJmZDYzYjI5MWI1NDQwNzY0NDVjZmE4M2RhNTIxNDdiNGE2M2Q1NzYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a3bec62e96014e3bb606fa7f8ddb81e7",
+      "statement": "POST /shutdown and POST /context-probe/cancel are answered without the lifecycle worker; /shutdown sets the shutdown flag and uses try_lock_recover on the supervisor so it cannot wait behind a long operation.",
+      "evidence": [
+        {
+          "resource": "repo://src/control_protocol/mod.rs#L93-L111",
+          "version": "repo-lines-v1:sha256:28a0fc0e40d5c59f53db67d69ace9b18e8e5e97dc125e11c2be2a33ff31a666e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE4ODg4OWJiN2I5ZjcxZjJmMjQ5ZThmNzI3MmJkODU0NmMxY2EzMGM0Y2M3MTdkMTdjMTI3ODg2MjgwYzgwYmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIzYjBmMDE3YmU3YjlkYTc4ZGRlZjBmMjA1MGNlZjRhNDIzOTk4NWFmMDE3NzNkMDJlMzVjNTdkMjU2N2U4ZDQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdmMzMyN2FiZGJiNmYwNmMwZGVjMjM4YmFiNjQzZGVhMjMwODZiNmY2MjU5MjFiYmMzYjQ0ODRhYmY1N2U2N2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ1Y2M1MzliNTNkYWE5MTA2YmY2YTAzZmMwZjUzOTU0MzNjNTAyOTAxNDJjYzM5YjdlYTZiNzI4MjY2YWM4YmQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6b6768f9425f4c6d8f7dcab3b7dd0a78",
+      "statement": "Every other POST mutation is submitted to the single lifecycle worker, which reloads the catalog, answers a 409 conflict for routes in needs_installed_config when a valid edit could not be installed, runs the route, and republishes the snapshots.",
+      "evidence": [
+        {
+          "resource": "repo://src/control_protocol/mod.rs#L111-L150",
+          "version": "repo-lines-v1:sha256:7c4d39c4f31019e66ed4e65235ba2c90b4e5a69714684753889be14ed9a8c946:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIzYjBmMDE3YmU3YjlkYTc4ZGRlZjBmMjA1MGNlZjRhNDIzOTk4NWFmMDE3NzNkMDJlMzVjNTdkMjU2N2U4ZDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ1M2YyZGUxNTNmMzkwZTFhODExZjU1YTgwNzA3MjJjNTI0YmViNzYzN2M5YTUxMGQ5ZDUzOTQ2ZmRiZTdjMWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg5ZGQ2MDI3MTcyZjIwNDk3MWI4NmI4YTM3ODNiYjQ5M2Y2ZmI3ZWFkOTkwOGZiOGJiNGE1OGY1YTU2Yjg2NTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVlOGFlN2Y2ZGY5NGQwZmQ3MWYxMDg1YzRiODI3YzAzOGU4YTgxZjY0NGZjNWZlYWNmYzliMjU4M2EyYmYyMzMifQ"
+        },
+        {
+          "resource": "repo://src/control_protocol/mod.rs#L40-L77",
+          "version": "repo-lines-v1:sha256:2ea3ef45dce9b611cdbd6a01008b527ec6b65f14633007178a0d46898691ce8b:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJkOGQzNGI3YjViZTA5Nzg2YjA1MDk4YzJlYTBhYzkwMGRkNTNjNTk3ZGY2ZTIwNzUzN2M0MWY0OTgyY2YyNDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVkZGQ2NGJmNGM1NzllN2QxNzhhYjdkOWFhZGJkNzQyOTQ1YTFhYTNhM2MzMDJiNjI0MzUyMTlmY2FjNjYyOTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg5YTA3MGM1YmE4MmM2MDg1ODc2YzhmZDY3OTM4ZjljNjY0OWMwNDVjMDcwOTNlYWUzOTUyYzFhMGY4YjkxMjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc2ODhmMDcyOGFhNmIxNDU5ZTg1MmIwYTM1MTllZjI1Mzc5Y2FjYjE2Y2VlNjU3YWQ1YzM0MmE5NTU4YTEwZGYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a10c3ccbd1884bc7a2d91671e87cbe8e",
+      "statement": "The mutation routes are /hibernation, /switch, /stop, /lease, /lease/release, /lease/revoke, /unload-if-current, /unload, /start, /fallback, /restart, /mode and the context-probe estimate, start and apply routes.",
+      "evidence": [
+        {
+          "resource": "repo://src/control_protocol/mod.rs#L130-L155",
+          "version": "repo-lines-v1:sha256:e4e21db1a91aa65108c8b58fe0e6a0edc42f3f0625c62fd6cdaa1175b569b500:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0MDM4MzUzOTBkMTczMTQwYjBmNWJhYmUyOWU1NWM1Mjk5Y2M4MTliZDJlZmNlZTllMTkwZWU3ZWVmMDMzMDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjViNjY3YjAzNDZhNWZmMzgyMzI1NWJlYTFhMzk4ODg3ZWMxYzZmYTQxMDY0OTEyZWE5ZjNiNWNkOGJjMTk4ZTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjliY2JkZmVmZjNhODAwM2JlN2VkMTJjNWNhMDNhZWE0OTQ3MzQ4NjRlY2RmNGNmNGEzYzA0Yjk5NDc2NGI1MDIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c7458332a1b34161ad41853a9c3f8255",
+      "statement": "Read-only routes served as published fields are /models, /runtime, /events, /stats, /gpu, /host, /telemetry and /context-probe; /logs, /telemetry/history, /gateway, /hibernation, /slots, /status and /dashboard have their own handling in ControlPlane::read.",
+      "evidence": [
+        {
+          "resource": "repo://src/control_plane/mod.rs#L1050-L1080",
+          "version": "repo-lines-v1:sha256:033a48e7012e05d96985a802832667f1f0f427ced8e4a6740d14908cb8d1167e:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMyZGIxY2ZhZDgzODU5ODNkMTZiYWIxNzRlNzkwYmZmZjE3YmI2ODI2ZjBkMmFmZGJkNmJmZGMyODAxMzY3MzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNhZGJjMTA0ZjU2Y2JiNjBlYmVhNDIwNTYzNzQ5ODlhMWFjYzdkZjhhODlkOTEwMDRjMGY4YjAxZDhiOTZhODMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM5NTU2OTMwNjE0YTQzNGU0MDdkYmYxNGZkN2NhMDAyZjNkZGVmNDk0OGRhNzA3MmJjMWRiZjMxMTlhZmZlMDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdmNTA2ZGNkMjllZTk0MGUyMDhiNzM4Y2Q1N2ZjNjVkYzc3ZjQ0MGFhMTE1ZmJkZTc0Yzc1NGJlOTU3ODM0ZDkifQ"
+        },
+        {
+          "resource": "repo://src/control_plane/mod.rs#L1116-L1129",
+          "version": "repo-lines-v1:sha256:c654c03b7e9983d3c128ed327f32bc8e5a037c3910770f43ae76232f113f0e7d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYxNjIzYmMyMmMwYTNmYTk1MjIxYTNjYTFiMDRkOGRjZDU0NWFjODBlMzIyMjJjZmE5MzU4NjQyMjg5MDU1YzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFlZTFmZDlhNGY2MWQ4N2UyMWM0YWI5NzBlZmVmNTU3MmI0ZTNmMWFjZDcyYjZmOWQyMjI5NjU4ZWQxNTdjNzEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_304e60ed3faf4fe7b722f73385d1bb89",
+      "statement": "GET /events/stream is handled in the connection loop: it writes an NDJSON header, a snapshot line with the current status, then one line per event until shutdown, a hangup or a write failure.",
+      "evidence": [
+        {
+          "resource": "repo://src/daemon/connection.rs#L137-L150",
+          "version": "repo-lines-v1:sha256:848e664fe4888a295e593ee78ce45ce3746d60e40e2328657c84a65751c0a81c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNjNDQ1ZDg3MzQyNGMzNzYwZjEzMWVjZDI5NDllMmZmNGMxMGE5MjkzZWQ4Mjc5NGNmMzMwYTJiMGU0MGU2MTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgzYWM3M2Y1ZTE3MGU1NjUyNmQzNGM1ZTg5MTlmNTBmNDM0NWExMjM2MTA3MDFiNTk3ZThlYmRjNTY1ZDhkMGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAxNzllOTcxZGYxMTM1NjIyZTk2MjM2MzdlMjY0N2Y1Y2FhOGNjNjRhNzk1Y2UyZjFhOTMxNTg2ZWFkN2MzMzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY4MGJlNmNkM2VmY2ZiZGU3ZjhhOTUzZWI4MmYyNjg1N2UxMWQ0Y2VjNTY1OGE4ZWNlOTM2YmIwN2MzNzkxNDYifQ"
+        },
+        {
+          "resource": "repo://src/daemon/connection.rs#L162-L195",
+          "version": "repo-lines-v1:sha256:ea221b7679df292a38ef4a9b4376d15e3af0aa244f43e1e6eb98bfef50c353af:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRjZjFmYTMyYTU2MjkwMTRiOGIzMDY2ZTgwMTIwYjBiNGYxOGU0YmQ1NmRkYzgwZmUyMzYwM2ZkNGEzMzJjZDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU5NmY4Y2IwODNmYTgwMGE0ZGNkMjk2OTcyMmQ3YjkyNjg2YWRkOWViZTM2NTU0OTJmYTY3MmIxYTdjZWQyNDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_922d0e904c14440a9e6b740b11affe9a",
+      "statement": "A control connection gets 10 second read and write timeouts, reads one bounded request (headers at most 64 KiB, body at most 1 MiB, with duplicate or invalid Content-Length and Transfer-Encoding refused), and a request with X-Inference-Brain-Client tui-poll is excluded from the request history.",
+      "evidence": [
+        {
+          "resource": "repo://src/control_http.rs#L1-L40",
+          "version": "repo-lines-v1:sha256:3d7ba22d21c136c62354770e8486d1f3c1f380b11b1978053dd3f79592034cde:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY4ZDZkM2IzZWUzNzgzODI0MGI5ZWE5MDc1ZTg4MDk2NzVlMjdiNDJkODhkODAxMjc5ZmY0MmUyNWIzODg1NTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYzZGMzNzJjODMwNDMyNjdkZDIxNmY1MTAzMzAyOTI0YWFlNDRkYjNmOGY0NTUyYjY4ODgxMjc4MjdkYWYyYTgifQ"
+        },
+        {
+          "resource": "repo://src/daemon/connection.rs#L110-L145",
+          "version": "repo-lines-v1:sha256:00b84c31e7d5ddd23b37c56a2386fbd0ae8fec3588afe42049ba976468fdb9e0:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyNjcwZTZmZjlmZTkyZjhlZTMwNzI3NjQ2MTE5NTQ0YjM4MzVkYjIwZDk1NGJmYjE0NTJiOTQzNTNkNWVhM2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJlMTZjZmY2OTZhN2RhNzZlZDdmZGViYmVkNDAwNWYzZWU1YjVhMmNkYTQ3ZTc4NGVmZTE4N2U0NjQ2NGM1OGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFiZWQzYWNhZDQ2ZmU4OGMzMTAxMjI0NGI2ODA2OTZmNDc0MzFlMzQ2ODMwYTMwM2Y5M2FmM2YwMjBmOGRjNDEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f12ce816b42e4e0db5f56b4edfc20fa7",
+      "statement": "ControlError has five categories mapped to statuses independent of message text: RequestValidation 400, LifecycleConflict 409, ShuttingDown 503, Launch 502, Io 500; the reply body is ok false plus the error text, and coded_reply adds an error_code.",
+      "evidence": [
+        {
+          "resource": "repo://src/control_error.rs#L1-L10",
+          "version": "repo-lines-v1:sha256:60a552d8495f1ddeb103037a994afe7fc140c817ee52225329b8527c4014fe2e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVjYzI4OTU4MGI5ZWJlOTY4MjQ0ZDIwN2Q0YjQxMDBlMTdhMTdjNWEyMDMxNjQxOWEzNTY5NDdmMmI0YWFkNzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ3NDYyODJmNmJmYzM3Y2NjMDBmNjk3YTBhZGFmYTUzNmI4NTNjMTRmMGJlY2YwYzQ5NTE3MWRmZjQwMDFhNDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNlNTFiZGUxMmRhNGYzNjRkYWRmMzE5YTk3NmQ4NGJiZDYzNjdiODI1Nzc1NWFkZjljODYzNzI1YTMzNTRlNzcifQ"
+        },
+        {
+          "resource": "repo://src/control_error.rs#L86-L118",
+          "version": "repo-lines-v1:sha256:2ef23ce89ed741b4881c9f0a4b583765d643b0b7cd85a4aac35091c41498ca79:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZmYzU0NzM3NTFlOWEzOTBlODUzMGUyMDc2YTY3ZTA2ZWM5YWU2MDA3ZjU3ZDBlNTAyNjZiNzk2YjM0ZjEyOWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdlMWY4MDkzZTdiODdjNjRhZDQ0ZWIzYTdlNzIzYjA3YjU3ZDEwNGNmM2QwN2FiZWM5ZTA5YjBkODQyYjg3YWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhlZjlhNDg5NzY5OTU1ZDk2YjM2MWJlMzBiNDEyYTAxMGIxYjFiY2I2YTJmN2EwMTc3MTZlZjRmN2IyYWM1YTcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7848a5289135417c9a9f3bb23001423c",
+      "statement": "The lifecycle worker's command queue holds 8 commands and a caller waits at most 120 seconds for the reply.",
+      "evidence": [
+        {
+          "resource": "repo://src/control_plane/mod.rs#L700-L705",
+          "version": "repo-lines-v1:sha256:074c957dc24848fd5e55d2d398a82141a8176708367e0e8df8d959c9c473ed1f:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWY4ZjkzNWFmNmZjZGI0Mzc5OWY5ODZkMGNiZDQyNmIwMmMxM2FkZTkwMTA1MGMxMDQ4YjFhZGQ3MDBiMTU1ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2QzZDQ4Yjc4YzY2Mzk2NzEwN2IwZGQ2MzcxMTAyY2M2ZWI1MDNjOTdlYzQ4MmJiOWE2YjkyN2NlNjA3YWJlZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTYxZGVjMjlmZTI4NDBhNGNiOTBhZWM0NGIyYTU2NDFhMTc1N2QxYjRlNjEyYjQyYzY2MDU2N2E3MjQ0MmE5YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiY2NmZGVmMDg0ZTk4NWFjZTg3YWIxNTExNDNhOGVmM2RmYWUyZmMzYmJkMmM3MjhlM2YyZjcyY2E5OTc1N2Q3NiJ9"
+        },
+        {
+          "resource": "repo://src/control_plane/mod.rs#L935-L957",
+          "version": "repo-lines-v1:sha256:27199b9d53c95092c9ed32d6cc0b20d1aacc6c8ba39916e234cb11e28644705a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MjJjNDJjZDE5YzZkMDNkODA4YzQ1MjcyMDU1MjgyNWI3ZWExYzViNDkxYjIxODUxMWNhYzc0MTVjZjlkOWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRiMWRkNTlmMzEwNzBjYzY0NDc5NjA5M2E5NzI4NTdkYTk1Y2Q4MDAxNWVkMjE0YWZjOTc4MWI4NDhiMWM5NjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk5OWJkZWZlZWFjYTYzNDBlMDI5MGRjODZlODg5Yzg5ZDVlMTg5YWE1YmE0NGI1ODViM2I3MDczNGY0YTYyZDgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_45737e04881f4dc0ad1e4a752f8dbcd0",
+      "statement": "POST /unload-if-current is a strict compare-and-swap unload: its body denies unknown fields, requires expected_pid as an integer or null, and each refusal maps to a code such as identity mismatch, approval active, resume pending, transition busy, inference busy or activity unknown.",
+      "evidence": [
+        {
+          "resource": "repo://src/control_protocol/conditional_unload.rs#L1-L75",
+          "version": "repo-lines-v1:sha256:18f63fefd14154a662ca21c1b98f3ef9a10b42017cc12d71e7af1823f6686106:eyJzZWxlY3RlZExpbmVDb3VudCI6NzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZkMWQxNWIzMmE2NTY4N2U4NDM5ZjZhMGJlNWY4OTI4Nzk0M2IxYzNmZGMyNGI3MThiODZmOGRmMTY5MjNmNDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIyMDZhYTdjNTMzMTMwYTZhYTQ2OWExZDAxM2JhMzU2ZmNiMDdjZjhkOGM5NTYwZWQ0OGMxY2EyODJhYTE3OTkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e1603f4bf8a9449b80a2c971b35e86fc",
+      "statement": "The /fallback route reads the fallback's credentials before taking the supervisor lock, whereas /stop stops the model on purpose and reads the fallback's credentials at spawn.",
+      "evidence": [
+        {
+          "resource": "repo://src/control_protocol/mod.rs#L234-L245",
+          "version": "repo-lines-v1:sha256:72fbe1d02ff542f1ce5ee429bf2801a673f41b238bd4208bbf26b91d50ec8854:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlkMDgwODAyNGMyYmNjZmZhNzE1YTAzZTk1NzBlYjViNjkxOTRiOWE0OWZiMTJkZmRhOTM2ZTAwNTM1OTE2ODIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVkZTBhNWU2ZmFkMTFkZjM5OTZjOTQxMTY4YWM1ZmIyNmY4M2FmNDI1ZWZhMmUxMzY4NTBmYTBjMjA2MWNmZGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY3YTVmNjQ4OTNmNTFmOTNjMDQzMmZkZjU1ZjlmOTRhYzQ1ZWRiNTAyYmZhMjdlODViNmQ0YjFhNGZjZmFjODQifQ"
+        },
+        {
+          "resource": "repo://src/supervisor/lifecycle.rs#L399-L414",
+          "version": "repo-lines-v1:sha256:8b80c038a3f8ac78c0b66f0e979ac7bdad0e73825e7b971e8b5f6d8ade2dacfb:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdiOTA1NTkyZWYyMGFlNGQ1YjA0ZjhiZjJhNDk3YzkwZjQ3ODdmYzcxZjE4YTQ1ZjQxNGJhNDdhYzZmMDhkNzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRkM2Y0NTQ1NTA5NGEyYjllMjdiZTc4ZjNjYzI3Yzc5Y2E3YWY4ZjIwN2MxMWIyNzYwY2ViZWFiNjg3ZDAwYjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhhYjI3MWQyMWQ2YWZmYmM4YmYzMzY2YjRhZjU4ODQ0Zjk2MTg0ZjU1ZDRmMjMxY2MyZjU1ODg5MzRmZThiY2UifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_0a1d49fedbf34730ae2178cf6c1fe849",
+      "statement": "The protocol module is a shared L1 contract of request bodies, status and models DTOs and ControlClient that depends on http_lite and nothing above it, with the /events and /requests bodies living in telemetry::wire; its gateway module names the code words of the public inference port's refusals.",
+      "evidence": [
+        {
+          "resource": "repo://src/protocol/mod.rs#L1-L16",
+          "version": "repo-lines-v1:sha256:7b4839448ab542662060de6899266c5408b5427f3df3465596cd65653fbc6f69:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFhZWRlODcwYWI4MDkwODIzMGZhNTYyOGYzMmI2NDQ2MzZkZmI4MjBjOWRmOTE1MmRiMzQzZGEzMGIyZDc0NDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhMDYwZjA2NWQxYTMzMThjNDAzN2JjNzc1Mzk3NTJhN2VhNjkzNWI4M2RkNzRmNjcwZmJkNDIwMjMyZTNkY2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFjMjM1ZDEyZWFmNmFiMDNjNzI5ZjA5NWU2NWE5NGZjZGViZTMxMzNkNTA2NzA0NTM0NDNjYjhlNDI5NzI4ZTkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7a787329e3be41a8acdfa8b780617571",
+      "statement": "The wire bytes of status and model documents are pinned by golden JSON files in tests/fixtures/protocol, including idle, loading, ready, failed, lease and approval situations.",
+      "evidence": [
+        {
+          "resource": "repo://docs/control-api.md#L134-L149",
+          "version": "repo-lines-v1:sha256:aa7794a8e2c9e4decd8921af69e60012e588fad5373cbfc7d1220bf5ec5a9074:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE4Y2U3ZGU5YTEwM2M4YWJhYzJjMmVhZDhlOTE1MzM4MzI0OGIwMmVjMTliYzY2ZjkyNjU2ZDM2ZTA3ZDM4YzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxMzVlYjMzNDA1YzEzZjlhMmQ3MDNmNGFiNTVlY2E5MDUwMGEzODhhZDJkZTkzZmNiMzIwNGRhODA2MTkwODgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI0YTJkYzlkZTg2YTljNWFiOTVjYWU3OWQzOTQyNmUwMTViNzBlZjVkZmMxZTdlODFmNTNiYWQwZTM4ZjFiOTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVkNjZhZTU2MDIwYjc2MTI2MDczZWJhOGZjN2MxNWVlNGEyMjZjODY3N2ZiNDIzMjhiYTU0MDdkNGZkY2U0YzIifQ"
+        },
+        {
+          "resource": "repo://tests/fixtures/protocol/status-ready.json#L1-L5",
+          "version": "repo-lines-v1:sha256:0927349b0486c57c0fa17543a63c07cc9efc2f3be3fbf58d05f6c3c3bc3c9b7b:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTZmYjA4ZmRhMWFjYjk1N2I2MTE2YmQzNzgxMWExZmU0MWEwMTYxMWMwNjMxZWRiZjc4NmQ2ODg5YTI3YTU1YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDQ2ZWZkMDRmMGZjNzYxNzUzZjRkYTg4ZWJhYjNkYTBjODM5YjZlYTJmNjliMmYxZDUzOGIwZmQxZDA0ZmZmMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGMwNGNkYjliZTY4NTVkYWQ1ZThlZDNjMzFkOGUxZDJiYjMzNmYyMDc0NTNlZDFmN2Q0ZWE1MDFkMDk3MjE3YSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_abd1cb51455d46e68579c6cae3b0d91a",
+      "statement": "GET /gateway reports where the public inference port stands (listening, address, port, auth mode, lan_exposed) and never the bearer token; ControlPlane::read serves it from the published gateway field.",
+      "evidence": [
+        {
+          "resource": "repo://docs/control-api.md#L32-L32",
+          "version": "repo-lines-v1:sha256:1923873b7bd8d195696a625ae61f07eca366f26dbfd88b5a14adfa031f8f82f8:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTkyMzg3M2I3YmQ4ZDE5NTY5NmE2MjVhZTYxZjA3ZWNhMzY2ZjI2ZGJmZDg4YjVhMTRhZGZhMDMxZjhmODJmOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTkyMzg3M2I3YmQ4ZDE5NTY5NmE2MjVhZTYxZjA3ZWNhMzY2ZjI2ZGJmZDg4YjVhMTRhZGZhMDMxZjhmODJmOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWQyOGI4ZGE4NWQ5YTJlNzQ3MzgwN2VmZjM1OTAxNDVlYTY0MmM1OTNhOTBkNTVkMzFhNDY2ODBlNmU1NmVhOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmEwMTllMzNlNTU5NTJkMzNhMmIxY2QzNDc0OWU2MTY2YjkwNTQ5NmJkMDZlMDdkMmIxZDFkN2I3MzEwYjlmZiJ9"
+        },
+        {
+          "resource": "repo://src/control_plane/mod.rs#L1059-L1065",
+          "version": "repo-lines-v1:sha256:56aab855ca7491132520906dfdb3a6c31745fee2a7bddf8f879ed910e41a0b63:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTAyN2E1N2I4M2U2M2FmYTYxMGNiZDc3NmYzM2QxNWQzNTQxOWFmYjE2ZWQ1YWEwYTdlYmY1NGUwYjY1ZTljNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTUyMmM0MmNkMTljNmQwM2Q4MDhjNDUyNzIwNTUyODI1YjdlYTFjNWI0OTFiMjE4NTExY2FjNzQxNWNmOWQ5YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDMxOWVjMzBhMmIzMjQ4ZTFjYzI0MjViM2QxZTQyNjgxMjUyODA3YmU5NTY1MGM4NTE3M2Q4NjVlMjczYWM0ZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiY2E0N2FkZmZlZTZlOTFlZWE1MDNmMTA1ODVlOWI4ZjY2ZDhiNWJmNWQ0NzNiYmY4MDVhZTdlNmQ5NTM4MmQ0YSJ9"
+        },
+        {
+          "resource": "repo://src/protocol/gateway.rs#L20-L26",
+          "version": "repo-lines-v1:sha256:539fb17ed6226666513b9c439becefb5f295adaa10957e6d60c0cde4e595b865:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDYyNmEzOGQ5MjgxYzNiODhmZmFiZTI4YTY1NzY3NzJlNTlmZjM5NTMxMDRlYjBkOTlmNGNhMDUwODk5OWY3ZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmIyZjIyYzk0YjQ1YmUwYmNmOGMxNTE1MzIyNTc0ZmY5MGNlNzJlZTQwODZiYTY5OGQzZmM2NDY3YmViYjhiMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOWM1YzAxNzA0Zjc3NDU2ZGVlYmY1ZWIwYjkwMDFkZTYxNzFlYjE2NDZkM2YxZjc5YmMwZGQ5NmNkZWI2MTg4NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWNjZWY2OGUyYzkwMzUwMWIxYmZmMWFkZDk3NTJiMjk1MDgxNmFkNWEwNjY0ZTJkNGE1OWNiNjg0YmRhYjI4YiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_ff9f7e22b49c44d99e3da684dffc831f",
+      "statement": "protocol::gateway::GatewayCode has one variant per code word of the public port's refusals (44 words in five groups: the model a request names, the state of the launch, who may ask, what the client sent, and the backend behind the gateway); a word is added, never renamed.",
+      "evidence": [
+        {
+          "resource": "repo://src/protocol/gateway.rs#L1-L103",
+          "version": "repo-lines-v1:sha256:e7754314ea3ce475b15c9b0f952585e0f279d96369aa4c491f6b2b8412ca39a8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJhNjdhYTE2ZjRjOGI3NDcwN2YwYmM5NTAzN2E4NTExZWY4OGUzMDA3OTc4OTA1MDVhYzljYjMwMDI4ZTFhNmY0IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwYmQzNDk3Y2Q4YzBmNjAzNmMzZWRjNDk4MGQ4ODhiOWQzNzhiYjdmMDg0OTFjYTdmMTBlODE2M2YxYzRmNjZjIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI3MTUwOTc4NDc0N2E2YjVkNGY0ZTk4MjY3ZTYwN2MzMzI3NGYxMjEyNDZkYmM4YjhjYjIxM2NlMTM2NGQzODljIn0"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.6.1",
+    "at": "2026-10-29T10:32:43.265Z"
+  }
+}

@@ -1,0 +1,483 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { argvParts } from '../../../components/domain/argvDiff';
+import { loadScenario, type Scenario } from '../../../api/fixtureData';
+import { modelPreview, editModelEffect, restartedDashboard } from '../../../api/fixtureModelDetail';
+import type { KnobEdit, ProfilePreview } from '../../../api/preview';
+import type { Dashboard, ModelRow } from '../../../api';
+import { createI18n } from '../../../i18n';
+import { argsAfterLift, fieldsFor, slotFactor } from '../apply';
+import { barOf } from '../bar';
+import { CHOICE_FIELDS, presetOf, presetOffer, presetsUnset, thinkingOf, thinkingOffer, visionOn } from '../choices';
+import { ANCHORS, LADDER, holdsOf, indexOfStop, runningContext, stopsFor, tokensOf, wordsOf } from '../context';
+import { SIMPLE_CONTROLS, controlId } from '../controls';
+import { PREVIEW_DEBOUNCE_MS, debounced, type Timers } from '../debounce';
+import { availability, KNOB, valueOf } from '../knobs';
+import { railOf } from '../rail';
+import { restartOf, savesConversation } from '../restart';
+import { NOTHING_STAGED, changeKinds, editsOf } from '../staging';
+import { settingName, whyNot, restartText } from '../words';
+
+let ready: Scenario;
+let document: ProfilePreview;
+let dashboard: Dashboard;
+
+beforeEach(async () => {
+  ready = await loadScenario('ready');
+  if (ready.preview === null || ready.dashboard === null) throw new Error('the ready scenario has no preview');
+  document = ready.preview;
+  dashboard = ready.dashboard;
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+function preview(modelKey: string, edits: readonly KnobEdit[] = [], search = ''): ProfilePreview {
+  return modelPreview(document, { modelKey, edits, product: ready.product, dashboard, search });
+}
+
+function row(key: string): ModelRow {
+  const found = dashboard.models.models.find((candidate) => candidate.key === key);
+  if (found === undefined) throw new Error(`no row ${key}`);
+  return found;
+}
+
+const en = createI18n('en');
+const de = createI18n('de');
+
+describe('slider_drag_uses_debounced_preview_and_commits_on_release', () => {
+  function fake() {
+    const waiting = new Map<number, { work: () => void; at: number }>();
+    let now = 0;
+    let next = 1;
+    const timers: Timers = {
+      set: (work, milliseconds) => {
+        waiting.set(next, { work, at: now + milliseconds });
+        return next++;
+      },
+      clear: (handle) => {
+        waiting.delete(handle);
+      },
+    };
+    const advance = (milliseconds: number): void => {
+      now += milliseconds;
+      for (const [handle, timer] of [...waiting]) {
+        if (timer.at <= now) {
+          waiting.delete(handle);
+          timer.work();
+        }
+      }
+    };
+    return { timers, advance };
+  }
+
+  it('asks once for a drag that keeps moving, with the value it rested on', () => {
+    const { timers, advance } = fake();
+    const asked: number[] = [];
+    const preview = debounced<number>((value) => asked.push(value), PREVIEW_DEBOUNCE_MS, timers);
+    for (let step = 1; step <= 10; step += 1) {
+      preview.ask(step);
+      advance(PREVIEW_DEBOUNCE_MS / 2);
+    }
+    expect(asked).toEqual([]);
+    advance(PREVIEW_DEBOUNCE_MS);
+    expect(asked).toEqual([10]);
+  });
+
+  it('commits at once when the pointer lets go, and a flush with nothing waiting asks nothing', () => {
+    const { timers, advance } = fake();
+    const asked: number[] = [];
+    const preview = debounced<number>((value) => asked.push(value), PREVIEW_DEBOUNCE_MS, timers);
+    preview.ask(3);
+    preview.flush();
+    expect(asked).toEqual([3]);
+    preview.flush();
+    advance(PREVIEW_DEBOUNCE_MS * 2);
+    expect(asked).toEqual([3]);
+  });
+
+  it('drops a waiting ask when cancelled', () => {
+    const { timers, advance } = fake();
+    const asked: number[] = [];
+    const preview = debounced<number>((value) => asked.push(value), PREVIEW_DEBOUNCE_MS, timers);
+    preview.ask(1);
+    preview.cancel();
+    advance(PREVIEW_DEBOUNCE_MS * 2);
+    expect(asked).toEqual([]);
+  });
+});
+
+describe('the memory slider', () => {
+  it('has the ladder, and adds the saved and the running value when they are not on it', () => {
+    expect(stopsFor([])).toEqual(LADDER);
+    const stops = stopsFor([100_000, 131_072, null, 0, -4]);
+    expect(stops).toContain(100_000);
+    expect(stops.filter((stop) => stop === 131_072)).toHaveLength(1);
+    expect([...stops].sort((a, b) => a - b)).toEqual(stops);
+  });
+
+  it('finds the stop of a value, or the nearest', () => {
+    expect(indexOfStop(LADDER, 8192)).toBe(1);
+    expect(indexOfStop(LADDER, 70_000)).toBe(indexOfStop(LADDER, 65_536));
+  });
+
+  it('anchors sit on stops of the ladder', () => {
+    for (const anchor of ANCHORS) expect(LADDER).toContain(anchor.tokens);
+  });
+
+  it('says what a context holds in words of the everyday', () => {
+    expect(wordsOf(204_800)).toBe(154_000);
+    expect(holdsOf(8192)).toBe('chat');
+    expect(holdsOf(32_768)).toBe('chapter');
+    expect(holdsOf(131_072)).toBe('report');
+    expect(holdsOf(204_800)).toBe('book');
+    expect(tokensOf('262144')).toBe(262_144);
+    expect(tokensOf('auto')).toBeNull();
+    expect(tokensOf(null)).toBeNull();
+  });
+
+  it('reads the memory the running launch has from its first slot, else from its launch', () => {
+    expect(runningContext(dashboard, 'aster-35b-a3b')).toBe(262_144);
+    expect(runningContext(dashboard, 'borealis-27b')).toBeNull();
+    expect(runningContext(null, 'aster-35b-a3b')).toBeNull();
+    const noSlots: Dashboard = {
+      ...dashboard,
+      runtime: dashboard.runtime === null ? null : { ...dashboard.runtime, slots: [], primary: { ...dashboard.runtime.primary, launch_params: { context: '131072', parallel: '2' } } },
+    };
+    expect(runningContext(noSlots, 'aster-35b-a3b')).toBe(65_536);
+  });
+});
+
+describe('rail_matches_the_preview_numbers', () => {
+  it('draws the parts of the estimate and says them in the verdict', () => {
+    const shown = preview('aster-35b-a3b');
+    const rail = railOf(shown);
+    expect(rail.parts.weights).toBe(shown.estimate.weights_mib);
+    expect(rail.parts.cache).toBe(shown.estimate.kv_mib);
+    expect(rail.parts.engine).toBe(shown.estimate.engine_mib);
+    expect(rail.totalMib).toBe(shown.estimate.total_mib);
+    expect(rail.capacityMib).toBe(32_768);
+    expect(rail.verdict.kind).toBe('fits');
+    if (rail.verdict.kind === 'fits') expect(rail.verdict.spareMib).toBe(32_768 - (shown.estimate.total_mib ?? 0) - rail.otherMib);
+  });
+
+  it('follows the memory staged: the cache and the total move, the weights do not', () => {
+    const small = railOf(preview('aster-35b-a3b', [{ field: KNOB.context, value: '65536' }]));
+    const large = railOf(preview('aster-35b-a3b', [{ field: KNOB.context, value: '262144' }]));
+    expect(small.parts.cache).toBe(1024);
+    expect(large.parts.cache).toBe(4096);
+    expect(small.parts.weights).toBe(large.parts.weights);
+    expect((large.totalMib ?? 0) - (small.totalMib ?? 0)).toBe(3072);
+  });
+
+  it('draws the part that does not fit out of the end of the estimate and keeps the true figures', () => {
+    const rail = railOf(preview('aster-35b-a3b', [], '?gpu=24'));
+    expect(rail.verdict.kind).toBe('nofit');
+    expect(rail.parts.over).toBeGreaterThan(0);
+    const drawn = Object.values(rail.drawn).reduce((sum, part) => sum + part, 0);
+    const parts = rail.parts.weights + rail.parts.cache + rail.parts.engine + rail.parts.other;
+    expect(drawn).toBe(parts);
+    expect(rail.drawn.over).toBe(rail.parts.over);
+    expect(rail.drawn.cache).toBeLessThan(rail.parts.cache);
+  });
+
+  it('says it cannot tell when the weights are not judged, and why', () => {
+    const offloaded = railOf(preview('dune-scout-17b'));
+    expect(offloaded.verdict).toEqual({ kind: 'unknown', why: 'no-estimate' });
+    expect(offloaded.totalMib).toBeNull();
+    const none: ProfilePreview = { ...preview('aster-35b-a3b'), gpu: { total_mib: null, free_mib: null, held_by_model_mib: null }, verdict: { state: 'unknown' } };
+    expect(railOf(none).verdict).toEqual({ kind: 'unknown', why: 'no-card' });
+  });
+
+  it('draws no figure for a cache the library could not size, and says it cannot tell', () => {
+    // A cache type the engine's table does not name: the library answers `kv_mib: null` and no
+    // total, and the rail neither guesses f16 nor draws a part.
+    const unknown: ProfilePreview = {
+      ...preview('aster-35b-a3b'),
+      estimate: { ...preview('aster-35b-a3b').estimate, kv_mib: null, total_mib: null },
+      verdict: { state: 'unknown' },
+    };
+    const rail = railOf(unknown);
+    expect(rail.totalMib).toBeNull();
+    expect(rail.parts.cache).toBe(0);
+    expect(rail.verdict.kind).toBe('unknown');
+  });
+
+  it('counts what other programs hold: the card, less what is free and less what the model holds', () => {
+    const shown: ProfilePreview = { ...preview('aster-35b-a3b'), gpu: { total_mib: 32_768, free_mib: 4000, held_by_model_mib: 20_000 } };
+    expect(railOf(shown).otherMib).toBe(8768);
+  });
+});
+
+describe('the knobs a model offers', () => {
+  it('llama.cpp has every knob of the Simple view; another engine has the memory and one KV type only', () => {
+    const llama = preview('aster-35b-a3b');
+    for (const field of CHOICE_FIELDS) expect(availability(llama, field).kind, field).toBe('editable');
+    const other = preview('cinder-27b-awq');
+    expect(availability(other, KNOB.context).kind).toBe('editable');
+    expect(availability(other, KNOB.speculativeMode).kind).toBe('absent');
+    expect(availability(other, KNOB.kvK).kind).toBe('absent');
+  });
+
+  it('reads the values the catalog row has saved', () => {
+    const saved = editModelEffect(ready.product, {
+      action: 'edit_model',
+      key: 'aster-35b-a3b',
+      fields: { profile: { kv: { k: 'q8_0', v: 'q8_0' }, speculative: { mode: 'mtp', depth: 3 }, reasoning: { mode: 'on', budget: 8192 }, vision: { projector: 'off' } } },
+    });
+    const shown = modelPreview(document, { modelKey: 'aster-35b-a3b', edits: [], product: saved.product, dashboard, search: '' });
+    // The file of this row has the MTP head, and a compact cache with a draft of 3 is Balanced.
+    expect(presetOf(shown, true)).toBe('balanced');
+    expect(thinkingOf(shown)).toBe('short');
+    expect(visionOn(shown)).toBe(false);
+  });
+});
+
+describe('the choices', () => {
+  it('a row with none of the values set has no preset, and says so apart from a custom one', () => {
+    const plain = preview('aster-35b-a3b');
+    expect(presetOf(plain, true)).toBeNull();
+    expect(presetsUnset(plain, true)).toBe(true);
+    const custom = preview('aster-35b-a3b', [{ field: KNOB.kvK, value: 'q4_0' }]);
+    expect(presetOf(custom, true)).toBeNull();
+    expect(presetsUnset(custom, true)).toBe(false);
+  });
+
+  it('a preset is offered only when every knob it states can take an edit, and says which cannot', () => {
+    expect(presetOffer(preview('aster-35b-a3b'), 'balanced', true).ok).toBe(true);
+    const offer = presetOffer(preview('cinder-27b-awq'), 'balanced', null);
+    expect(offer.ok).toBe(false);
+    if (!offer.ok) {
+      expect(offer.why.kind).toBe('absent');
+      // It names no setting: an engine that has a cache type of its own (Strata's one) is not told it has none.
+      expect(whyNot(en, offer, 'preset')).toBe('The presets set the memory cache and the look-ahead together. This engine does not offer them in that form, so the presets are not available here.');
+      expect(whyNot(de, offer, 'preset')).toContain('bietet sie nicht in dieser Form an');
+    }
+  });
+
+  it('a raw argument holds a knob: the choice is not offered and the argument is named', () => {
+    const held: ProfilePreview = {
+      ...preview('aster-35b-a3b'),
+      knobs: preview('aster-35b-a3b').knobs.map((knob) => (knob.name === KNOB.kvK ? { ...knob, gate: { state: 'set_by_raw' as const, arg: '-ctk' } } : knob)),
+    };
+    const offer = presetOffer(held, 'quality', true);
+    expect(offer.ok).toBe(false);
+    expect(whyNot(en, offer, 'preset')).toBe('The raw argument -ctk sets memory-cache precision. Change the arguments in Expert.');
+  });
+
+  it('a locked knob carries the library’s own reason', () => {
+    const locked: ProfilePreview = {
+      ...preview('aster-35b-a3b'),
+      knobs: preview('aster-35b-a3b').knobs.map((knob) => (knob.name === KNOB.reasoningMode ? { ...knob, gate: { state: 'locked' as const, reason: 'the engine does not take it', link: 'raw-args' } } : knob)),
+    };
+    const offer = thinkingOffer(locked, 'short');
+    expect(offer.ok).toBe(false);
+    // A gate that carries no code of its own keeps the library's sentence, marked as its words
+    // (PL1: the window never translates free text).
+    expect(whyNot(en, offer, 'thinking')).toBe('The engine says: the engine does not take it');
+  });
+
+  it('names a setting in the everyday word, and a field it does not know as itself', () => {
+    expect(settingName(en, 'kv.k')).toBe('memory-cache precision');
+    expect(settingName(en, 'context_per_slot')).toBe('memory');
+    expect(settingName(en, 'sampling.temperature')).toBe('sampling.temperature');
+  });
+});
+
+describe('what is staged becomes edits', () => {
+  it('only a change from what is saved is an edit', () => {
+    const saved = preview('aster-35b-a3b');
+    expect(editsOf(NOTHING_STAGED, saved, true)).toEqual([]);
+    expect(editsOf({ ...NOTHING_STAGED, context: 262_144 }, saved, true)).toEqual([]);
+    expect(editsOf({ ...NOTHING_STAGED, context: 131_072 }, saved, true)).toEqual([{ field: KNOB.context, value: '131072' }]);
+  });
+
+  it('a preset is its knobs, the picture reader is one switch, thinking is one or two knobs', () => {
+    const saved = preview('aster-35b-a3b');
+    // The file of this row has the MTP head: Speed is the compact cache and the longest draft.
+    const preset = editsOf({ ...NOTHING_STAGED, preset: 'speed' }, saved, true).map((edit) => `${edit.field}=${edit.value}`);
+    expect(preset).toEqual(['kv.k=q8_0', 'kv.v=q8_0', 'speculative.mode=mtp', 'speculative.depth=5']);
+    // A file without the head: the same preset names the compact cache and asks for no look-ahead.
+    const plain = editsOf({ ...NOTHING_STAGED, preset: 'speed' }, preview('dune-scout-17b'), false).map((edit) => `${edit.field}=${edit.value}`);
+    expect(plain).toEqual(['kv.k=q8_0', 'kv.v=q8_0', 'speculative.mode=off']);
+    expect(editsOf({ ...NOTHING_STAGED, vision: false }, saved, true)).toEqual([{ field: KNOB.vision, value: 'off' }]);
+    expect(editsOf({ ...NOTHING_STAGED, thinking: 'short' }, saved, true).map((edit) => edit.field)).toEqual([KNOB.reasoningMode, KNOB.reasoningBudget]);
+  });
+
+  it('a choice the engine cannot take stages nothing', () => {
+    expect(editsOf({ ...NOTHING_STAGED, preset: 'balanced' }, preview('cinder-27b-awq'), null)).toEqual([]);
+  });
+
+  it('lists the kinds of change in the order of the page, each once', () => {
+    const saved = preview('aster-35b-a3b');
+    const edits = editsOf({ ...NOTHING_STAGED, thinking: 'off', preset: 'quality', context: 65_536, placeRest: true }, saved, true);
+    expect(changeKinds(edits)).toEqual(['context', 'preset', 'thinking', 'placement']);
+  });
+});
+
+describe('nofit_disables_apply_and_names_why', () => {
+  const base = { running: true, changes: [{ kind: 'context' as const, from: '256K', to: '128K', preset: null, thinking: null, vision: null }], phase: { kind: 'idle' as const }, restart: { kind: 'known' as const, ms: 8000 }, savesConversation: true };
+
+  it('turns the line into the reason and takes the primary action away', () => {
+    const bar = barOf(en, { ...base, nofit: true });
+    expect(bar.tone).toBe('nofit');
+    expect(bar.canApply).toBe(false);
+    expect(bar.lead).toBe('Does not fit on the GPU.');
+    expect(bar.rest).toBe('Lower the memory or move parts to system memory.');
+    expect(barOf(de, { ...base, nofit: true }).lead).toBe('Passt nicht auf die GPU.');
+  });
+
+  it('a pending change names what changes and what the restart costs', () => {
+    const bar = barOf(en, { ...base, nofit: false });
+    expect(bar.canApply).toBe(true);
+    expect(bar.lead).toBe('Memory 256K → 128K');
+    expect(bar.rest).toBe('restart about 8 s · memory is saved first');
+    expect(bar.applyLabel).toBe('apply');
+  });
+
+  it('a model that does not run is saved, not restarted', () => {
+    const bar = barOf(en, { ...base, running: false, restart: { kind: 'next-start' }, nofit: false });
+    expect(bar.applyLabel).toBe('save');
+    expect(bar.rest).toBe('used at the next start of this model');
+  });
+
+  it('a refusal says its words and leaves apply possible; a refused restart says it was saved', () => {
+    const refused = barOf(en, { ...base, nofit: false, phase: { kind: 'save-failed', words: 'the catalog is read-only' } });
+    expect(refused.tone).toBe('failed');
+    expect(refused.rest).toBe('The settings were not saved: the catalog is read-only');
+    expect(refused.canApply).toBe(true);
+    const restart = barOf(en, { ...base, changes: [], nofit: false, phase: { kind: 'restart-failed', words: 'the GPU is lent' } });
+    expect(restart.rest).toBe('Saved, but the restart did not happen: the GPU is lent');
+    expect(restart.canApply).toBe(false);
+  });
+
+  it('a clean page says so, by whether the model runs', () => {
+    expect(barOf(en, { ...base, changes: [], nofit: false }).rest).toBe('Running with these settings');
+    expect(barOf(en, { ...base, changes: [], running: false, nofit: false }).rest).toBe('Nothing changed');
+  });
+});
+
+describe('restart_estimate_text_comes_from_the_daemon_not_a_constant', () => {
+  function withReady(readyMs: number | null): Dashboard {
+    const startup = dashboard.status.startup;
+    return { ...dashboard, status: { ...dashboard.status, startup: startup === null ? null : { ...startup, ready_ms: readyMs } } };
+  }
+
+  it('is how long the last start of the launch took to be ready', () => {
+    expect(restartOf(withReady(8000), 'aster-35b-a3b')).toEqual({ kind: 'known', ms: 8000 });
+    expect(restartOf(withReady(35_000), 'aster-35b-a3b')).toEqual({ kind: 'known', ms: 35_000 });
+    expect(restartText(en, restartOf(withReady(35_000), 'aster-35b-a3b'), true)).toContain('35 s');
+    expect(restartText(en, restartOf(withReady(8000), 'aster-35b-a3b'), true)).toContain('8 s');
+    expect(restartText(de, restartOf(withReady(8000), 'aster-35b-a3b'), true)).toContain('8 s');
+  });
+
+  it('says it cannot tell when the daemon has not said, and has none for a model that does not run', () => {
+    expect(restartOf(withReady(null), 'aster-35b-a3b')).toEqual({ kind: 'unknown' });
+    expect(restartText(en, { kind: 'unknown' }, false)).toBe('restart time not known yet');
+    expect(restartOf(dashboard, 'borealis-27b')).toEqual({ kind: 'next-start' });
+    expect(restartOf(null, 'aster-35b-a3b')).toEqual({ kind: 'next-start' });
+  });
+
+  it('says the memory is saved first only when the catalog saves it', () => {
+    expect(savesConversation(ready.product)).toBe(true);
+    const off = { ...ready.product, catalog: { ...ready.product.catalog, settings: { prompt_cache: false } } };
+    expect(savesConversation(off)).toBe(false);
+    expect(restartText(en, { kind: 'known', ms: 8000 }, false)).not.toContain('saved');
+  });
+});
+
+describe('what apply writes', () => {
+  let rowOf: ModelRow;
+  const catalog = { fields: {}, context: 262_144 };
+  beforeEach(() => {
+    rowOf = row('aster-35b-a3b');
+  });
+
+  it('writes the memory into the row’s own `context`, over its slots', () => {
+    expect(fieldsFor({ row: rowOf, catalog, edits: [{ field: KNOB.context, value: '131072' }], lift: null })).toEqual({ context: 131_072 });
+    expect(slotFactor({ slot_policy: 'split_evenly', effective_slots: 4 })).toBe(4);
+    expect(slotFactor({ slot_policy: 'shared_pool', effective_slots: 4 })).toBe(1);
+    expect(fieldsFor({ row: { ...rowOf, slot_policy: 'split_evenly', effective_slots: 2 }, catalog, edits: [{ field: KNOB.context, value: '65536' }], lift: null })).toEqual({ context: 131_072 });
+  });
+
+  it('writes a row that states `context_per_slot` there, and keeps the rest of its profile', () => {
+    const fields = fieldsFor({
+      row: rowOf,
+      catalog: { fields: { profile: { context_per_slot: 262_144, slots: 1, kv: 'q8_0' } }, context: 0 },
+      edits: [{ field: KNOB.context, value: '131072' }, { field: KNOB.kvK, value: 'f16' }, { field: KNOB.speculativeDepth, value: '5' }],
+      lift: null,
+    });
+    expect(fields).toEqual({ profile: { context_per_slot: 131_072, slots: 1, kv: { k: 'f16', v: 'q8_0' }, speculative: { depth: 5 } } });
+  });
+
+  it('writes counts as numbers and words as words', () => {
+    const fields = fieldsFor({
+      row: rowOf,
+      catalog,
+      edits: [{ field: KNOB.reasoningMode, value: 'on' }, { field: KNOB.reasoningBudget, value: '8192' }, { field: KNOB.vision, value: 'off' }],
+      lift: null,
+    });
+    expect(fields).toEqual({ profile: { reasoning: { mode: 'on', budget: 8192 }, vision: { projector: 'off' } } });
+    const unlimited = fieldsFor({ row: rowOf, catalog, edits: [{ field: KNOB.reasoningBudget, value: 'unlimited' }], lift: null });
+    expect(unlimited).toEqual({ profile: { reasoning: { budget: 'unlimited' } } });
+  });
+
+  it('takes the lifted arguments out of the row’s arguments, once each', () => {
+    expect(argsAfterLift(['--jinja', '-ctk', 'q8_0', '-ctv', 'q8_0'], ['-ctk q8_0', '-ctv q8_0'])).toEqual(['--jinja']);
+    expect(argsAfterLift(['-c', '1', '-c', '1'], ['-c 1'])).toEqual(['-c', '1']);
+    const fields = fieldsFor({
+      row: rowOf,
+      catalog,
+      edits: [{ field: KNOB.kvK, value: 'q8_0' }],
+      lift: { from: ['--jinja', '-ctk', 'q8_0'], to: ['/home/user/machine/path'], lifted: ['-ctk q8_0'] },
+    });
+    // The arguments written back are the file's own, never the expanded `to` of the diff.
+    expect(fields).toEqual({ profile: { kv: { k: 'q8_0' } }, args: ['--jinja'] });
+  });
+
+  it('the fixture merges what is written into the row, and refuses a model that is not there', () => {
+    const edited = editModelEffect(ready.product, { action: 'edit_model', key: 'aster-35b-a3b', fields: { context: 65_536 } });
+    expect(edited.error).toBeNull();
+    expect(edited.product.catalog.models.find((entry) => entry.key === 'aster-35b-a3b')?.context).toBe(65_536);
+    expect(editModelEffect(ready.product, { action: 'edit_model', key: 'nobody', fields: {} }).error).toContain('nobody');
+  });
+
+  it('a restart runs the memory the row has now', () => {
+    const edited = editModelEffect(ready.product, { action: 'edit_model', key: 'aster-35b-a3b', fields: { context: 65_536 } });
+    expect(runningContext(restartedDashboard(dashboard, edited.product), 'aster-35b-a3b')).toBe(65_536);
+  });
+});
+
+describe('the argument diff', () => {
+  it('strikes what the lift takes out, as one part per occurrence', () => {
+    expect(argvParts(['--jinja', '-ctk', 'q8_0', '-ctv', 'q8_0'], ['-ctk q8_0', '-ctv q8_0'])).toEqual([
+      { kind: 'plain', text: '--jinja' },
+      { kind: 'replaced', text: '-ctk q8_0' },
+      { kind: 'replaced', text: '-ctv q8_0' },
+    ]);
+    expect(argvParts(['a', 'b'], [])).toEqual([
+      { kind: 'plain', text: 'a' },
+      { kind: 'plain', text: 'b' },
+    ]);
+  });
+
+  it('the fixture lifts the cache precision of a row that has it as raw arguments, and the preview carries the diff', () => {
+    const lifted = preview('gale-code-24b', [{ field: KNOB.kvK, value: 'f16' }]);
+    expect(lifted.lift_required?.lifted).toEqual(['-ctk q8_0', '-ctv q8_0']);
+    expect(lifted.identity_change?.profile_id.changed).toBe(true);
+    expect(preview('gale-code-24b').lift_required).toBeNull();
+    expect(preview('aster-35b-a3b', [{ field: KNOB.kvK, value: 'f16' }]).lift_required).toBeNull();
+  });
+});
+
+describe('expert_adds_below_and_never_moves_simple_controls', () => {
+  it('the Simple controls are four, in the order of the page, with ids the Expert view keeps', () => {
+    expect(SIMPLE_CONTROLS).toEqual(['context', 'preset', 'vision', 'thinking']);
+    expect(SIMPLE_CONTROLS.map(controlId)).toEqual(['md-context', 'md-preset', 'md-vision', 'md-thinking']);
+  });
+
+  it('the values of a choice a person read back are the values of the preview', () => {
+    expect(valueOf(preview('aster-35b-a3b'), KNOB.context)).toBe('262144');
+  });
+});

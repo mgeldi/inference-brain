@@ -1,0 +1,245 @@
+import { describe, expect, it } from 'vitest';
+
+import { PAIR_SCENARIOS, fixturePairs, fixturePairsWire, pairScenario, withPairs } from '../fixturePairs';
+import { NO_PAIRS, PairRecommendationSchema, SnapshotPairsSchema, type Pair, type PairRecommendation } from '../pairs';
+import { loadScenario } from '../fixtureData';
+import { differences } from './deepWire';
+
+// T-09Z3: the recommendation of a model and an engine is the library's. `wire/pairs.json` is what the
+// Rust types write for `pairs` of the product snapshot (src/product/pairs/wire_tests.rs compares it with
+// the types and regenerates it), and the fixture writes the same shapes by hand for its scenarios
+// (`fixturePairs.ts`). The reader is tolerant and turns a word it does not know into `unknown`, and
+// drops a pair that does not read, either of which would hide a word the Rust side renamed. So each
+// test requires that nothing that was written reads as `unknown` and that no pair went missing.
+//
+// The file of the Rust side arrives when phase a merges; until then only the fixture's own wire is read.
+// Both are read by the same checks.
+
+const FILES = import.meta.glob<unknown>('../wire/pairs.json', { eager: true, import: 'default' });
+const RUST_WIRE = FILES['../wire/pairs.json'];
+
+interface Raw {
+  readonly lists?: readonly { readonly top: unknown; readonly alternatives?: readonly unknown[]; readonly manual?: readonly unknown[] }[];
+}
+
+/** The cases of the Rust file: one recommendation, or a map of named ones. */
+function rustCases(): readonly (readonly [string, unknown])[] {
+  if (RUST_WIRE === undefined) return [];
+  if (typeof RUST_WIRE === 'object' && RUST_WIRE !== null && 'lists' in RUST_WIRE) return [['pairs', RUST_WIRE]];
+  return Object.entries(RUST_WIRE as Record<string, unknown>);
+}
+
+function pairsOf(read: PairRecommendation): readonly Pair[] {
+  return read.lists.flatMap((list) => [...(list.top === null ? [] : [list.top]), ...list.alternatives, ...list.manual]);
+}
+
+/** What the reader turned into "unknown" or dropped, as a list of where; empty when nothing was lost. */
+function lost(name: string, raw: unknown): string[] {
+  const read = PairRecommendationSchema.parse(raw);
+  const found: string[] = [];
+  const written = (raw as Raw).lists ?? [];
+  if (read.basis === 'unknown') found.push(`${name}: basis`);
+  if (read.lists.length !== written.length) found.push(`${name}: a list was dropped`);
+  read.lists.forEach((list, index) => {
+    const at = `${name}/${list.purpose}`;
+    const source = written[index];
+    if (list.purpose === 'unknown') found.push(`${at}: purpose`);
+    if (source?.top != null && list.top === null) found.push(`${at}: the top was dropped`);
+    if ((source?.alternatives?.length ?? 0) !== list.alternatives.length) found.push(`${at}: an alternative was dropped`);
+    if ((source?.manual?.length ?? 0) !== list.manual.length) found.push(`${at}: a manual pair was dropped`);
+    if (list.nothing?.because === 'unknown') found.push(`${at}: nothing`);
+  });
+  if (read.machine?.judged_on.kind === 'processor' && read.machine.judged_on.because === 'unknown') found.push(`${name}: judged on`);
+  for (const pair of pairsOf(read)) {
+    const at = `${name}/${pair.id}`;
+    if (pair.role === 'unknown') found.push(`${at}: role`);
+    if (pair.quality === 'unknown') found.push(`${at}: quality`);
+    if (pair.engine_route.kind === 'unknown') found.push(`${at}: engine route`);
+    if (pair.setup.kind === 'unknown') found.push(`${at}: setup`);
+    if (pair.setup.kind === 'manual' && pair.setup.because === 'unknown') found.push(`${at}: why by hand`);
+    if (pair.lead === 'unknown') found.push(`${at}: lead`);
+    if (pair.purposes.includes('unknown')) found.push(`${at}: purposes`);
+    if (pair.placement?.kind === 'unknown') found.push(`${at}: placement`);
+    if (pair.speed?.kind === 'unknown') found.push(`${at}: speed`);
+    if (pair.speed?.kind === 'estimated' && pair.speed.class === 'unknown') found.push(`${at}: speed class`);
+  }
+  return found;
+}
+
+describe('what the shell writes for the pairs', () => {
+  it('reads every case of the Rust file with no word turning into "unknown" and no pair going missing', () => {
+    for (const [name, raw] of rustCases()) expect(lost(name, raw), name).toEqual([]);
+  });
+
+  it('reads every scenario of the fixture the same way', () => {
+    expect(PAIR_SCENARIOS.length).toBe(8);
+    for (const name of PAIR_SCENARIOS) expect(lost(name, fixturePairsWire(name)), name).toEqual([]);
+  });
+});
+
+// --- every key and every value -------------------------------------------------------------------------
+//
+// A word that goes missing is caught above; a number or a key that is renamed is not, because a tolerant
+// reader gives a missing number the value 0 or null and still passes. So every case of the Rust file is
+// read and compared with what the Rust types wrote, key by key and value by value: a key renamed on
+// either side fails here.
+
+/** Keys that Rust leaves out of the document when empty (`skip_serializing_if`), which the reader gives a default. */
+const LEFT_OUT_WHEN_EMPTY = new Set(['lead', 'lowered_from', 'nothing', 'skipped', 'build_differs', 'gpu_layers']);
+
+describe('every key and every value the shell writes for the pairs', () => {
+  it('arrives unchanged through the reader', () => {
+    expect(rustCases().length).toBeGreaterThanOrEqual(14);
+    for (const [name, raw] of rustCases()) {
+      const found: string[] = [];
+      differences(name, raw, PairRecommendationSchema.parse(raw), found, LEFT_OUT_WHEN_EMPTY);
+      expect(found, name).toEqual([]);
+    }
+  });
+
+  it('is the same for the fixture, so that its own wire is spelled as the Rust types spell it', () => {
+    for (const name of PAIR_SCENARIOS) {
+      const found: string[] = [];
+      const raw = fixturePairsWire(name);
+      differences(name, raw, PairRecommendationSchema.parse(raw), found, LEFT_OUT_WHEN_EMPTY);
+      expect(found, name).toEqual([]);
+    }
+  });
+
+  it('puts no 1 MiB between the figures of the fixture and the library for the machines they share', () => {
+    const rust = new Map<string, unknown>(rustCases());
+    const shared: readonly (readonly [string, string])[] = [
+      ['card24', 'card24'],
+      ['nocard', 'nocard_16'],
+    ];
+    const figures = (read: PairRecommendation) =>
+      read.lists.map((list) => [list.purpose, [list.top, ...list.alternatives].map((pair) => pair && [pair.id, pair.role, pair.placement, pair.speed, pair.needs_card_mib, pair.needs_ram_mib, pair.download_seconds])]);
+    for (const [fixture, name] of shared) {
+      const written = rust.get(name);
+      expect(written, name).toBeDefined();
+      expect(figures(fixturePairs(fixture as (typeof PAIR_SCENARIOS)[number])), fixture).toEqual(figures(PairRecommendationSchema.parse(written)));
+    }
+  });
+});
+
+describe('the lists of the fixture', () => {
+  it('has a top and three alternatives for each purpose on the 24 GB card, the roles in the order of the design', () => {
+    const { lists } = fixturePairs('card24');
+    expect(lists.map((list) => list.purpose)).toEqual(['general', 'coding']);
+    const [general, coding] = lists;
+    expect(general?.top).toMatchObject({ id: 'qwen3-30b-a3b-instruct-2507', role: 'recommended', lead: 'best_balance' });
+    expect(general?.alternatives.map((pair) => [pair.id, pair.role])).toEqual([
+      ['qwen3-32b', 'better_answers'],
+      ['qwen3-14b', 'smaller_download'],
+      ['gpt-oss-20b', 'also_good'],
+    ]);
+    expect(coding?.top?.id).toBe('qwen3-coder-30b-a3b');
+    expect(general?.left_out).toEqual({ too_big: 1, too_slow: 0, disk_short: 0, engine_unavailable: 0 });
+    // The judge lowered the memory of the 32B model to fit the card: it says from where.
+    expect(general?.alternatives[0]?.placement).toMatchObject({ kind: 'card', context: 8192, lowered_from: 32768 });
+    expect(general?.top?.placement).toMatchObject({ kind: 'card', context: 32768, lowered_from: null, card_mib: 22817 });
+  });
+
+  it('works the download time out at the reference line rate', () => {
+    const top = fixturePairs('card24').lists[0]?.top;
+    expect(top).toMatchObject({ size_bytes: 18556686752, download_bytes: 18556686752, reference_mbit: 100 });
+    expect(top?.download_seconds).toBe(Math.ceil((18556686752 * 8) / 100_000_000));
+  });
+
+  it('keeps the experts of a large model in system memory on the 8 GB card, and the processor for a PC without a card', () => {
+    expect(fixturePairs('card8').lists[0]?.top?.placement).toMatchObject({ kind: 'experts_in_memory', card_mib: 6071, ram_mib: 16745 });
+    const nocard = fixturePairs('nocard');
+    expect(nocard.machine?.judged_on).toEqual({ kind: 'processor', because: 'no_card' });
+    expect(nocard.lists[0]?.top?.placement).toMatchObject({ kind: 'processor', card_mib: null, ram_mib: 8013 });
+    expect(nocard.lists[0]?.top?.speed).toEqual({ kind: 'estimated', class: 'slow' });
+  });
+
+  it('says why nothing fits, with the figures', () => {
+    const [general, coding] = fixturePairs('none').lists;
+    expect(general?.top).toBeNull();
+    expect(general?.nothing).toEqual({ because: 'too_small', label: 'Qwen3 0.6B', pool: 'system', needs_mib: 2081, have_mib: 1024 });
+    expect(coding?.nothing).toMatchObject({ because: 'too_small', label: 'Qwen3 4B' });
+    const [disk] = fixturePairs('disk').lists;
+    expect(disk?.nothing).toMatchObject({ because: 'disk_short', label: 'Qwen3 30B-A3B Instruct 2507' });
+    expect(disk?.left_out.disk_short).toBe(9);
+  });
+
+  it('carries one measured speed, on another build, and a pair that is set up by hand', () => {
+    const measured = fixturePairs('measured');
+    expect(measured.basis).toBe('measured');
+    expect(measured.lists[0]?.top?.speed).toMatchObject({ kind: 'measured', tokens_per_second: 118.4, build: 'b11200', build_differs: true, vram_mib: 24576 });
+    const strata = fixturePairs('strata');
+    expect(strata.lists[0]?.manual[0]).toMatchObject({ role: 'manual_setup', backend: 'strata', placement: null, speed: null, setup: { kind: 'manual', because: 'needs_prepared_model' } });
+    expect(strata.lists[0]?.top?.setup).toEqual({ kind: 'one_button' });
+  });
+
+  it('has nothing at all when the library has no recommendation', () => {
+    expect(fixturePairs('off')).toEqual(NO_PAIRS);
+  });
+
+  it('is chosen by the address, and card24 is the default', () => {
+    expect(pairScenario('')).toBe('card24');
+    expect(pairScenario('?pairs=nocard')).toBe('nocard');
+    expect(pairScenario('?lang=de&pairs=strata')).toBe('strata');
+    expect(pairScenario('?pairs=telepathy')).toBe('card24');
+  });
+
+  it('names the registered version of the engine on a PC that has it, and none on one that has not', async () => {
+    const ready = await loadScenario('ready');
+    const here = withPairs(ready.product, '');
+    expect(here.pairs.lists[0]?.top?.engine_installed).toBe(ready.product.runtimes.find((runtime) => runtime.backend === 'llama-cpp')?.version);
+    const empty = await loadScenario('empty');
+    expect(withPairs(empty.product, '').pairs.lists[0]?.top?.engine_installed).toBeNull();
+  });
+});
+
+describe('a producer that says less or more than this build knows', () => {
+  it('reads an absent recommendation as an empty one', () => {
+    expect(SnapshotPairsSchema.parse(undefined)).toEqual(NO_PAIRS);
+    expect(SnapshotPairsSchema.parse(null)).toEqual(NO_PAIRS);
+    expect(NO_PAIRS.lists).toEqual([]);
+  });
+
+  it('drops a pair that does not read instead of failing the whole recommendation', () => {
+    const read = PairRecommendationSchema.parse({
+      basis: 'estimated',
+      lists: [
+        {
+          purpose: 'general',
+          top: { id: 'a', label: 'A', role: 'recommended', setup: { kind: 'one_button' } },
+          alternatives: [{ label: 'no id' }, 'not a pair', { id: 'b', label: 'B', role: 'faster', placement: 'nowhere', speed: 7 }],
+        },
+        'not a list',
+      ],
+    });
+    expect(read.lists).toHaveLength(1);
+    expect(read.lists[0]?.top?.id).toBe('a');
+    expect(read.lists[0]?.alternatives.map((pair) => pair.id)).toEqual(['b']);
+    // A part that does not read is an absent part, not an error.
+    expect(read.lists[0]?.alternatives[0]).toMatchObject({ placement: null, speed: null, download_bytes: 0, reference_mbit: 100 });
+  });
+
+  it('reads a word it does not know as "unknown" and keeps the rest', () => {
+    const read = PairRecommendationSchema.parse({
+      basis: 'telepathy',
+      machine: { judged_on: { kind: 'oracle' }, card_mib: 24576 },
+      lists: [
+        {
+          purpose: 'poetry',
+          top: { id: 'a', role: 'wizard', quality: 'divine', engine_route: { kind: 'teleport' }, setup: { kind: 'magic' }, speed: { kind: 'estimated', class: 'warp' } },
+          nothing: { because: 'weather' },
+        },
+      ],
+    });
+    expect(read.basis).toBe('unknown');
+    expect(read.machine).toMatchObject({ judged_on: { kind: 'unknown' }, card_mib: 24576, cards: 0 });
+    expect(read.lists[0]?.purpose).toBe('unknown');
+    expect(read.lists[0]?.top).toMatchObject({ role: 'unknown', quality: 'unknown', engine_route: { kind: 'unknown' }, setup: { kind: 'unknown' }, speed: { kind: 'estimated', class: 'unknown' } });
+    expect(read.lists[0]?.nothing).toEqual({ because: 'unknown' });
+  });
+
+  it('reads a measured speed without its figure as no speed', () => {
+    const read = PairRecommendationSchema.parse({ lists: [{ purpose: 'general', top: { id: 'a', speed: { kind: 'measured', build: 'b1' } } }] });
+    expect(read.lists[0]?.top?.speed).toEqual({ kind: 'unknown' });
+  });
+});

@@ -1,0 +1,233 @@
+From 1eb311e19018e8e8643d806a19c0a4ce94f8b549 Mon Sep 17 00:00:00 2001
+From: mgeldi <mgeldi@users.noreply.github.com>
+Date: Sat, 26 Sep 2026 00:40:36 +0200
+Subject: [PATCH] feat(server): publish cumulative prefill and decode timing on
+ /v1/stats
+
+/v1/stats exposes cumulative token counts and sliding-window rates, but no
+cumulative time, so a client polling it cannot turn two polls into a speed:
+the 5 s windows decay to zero between polls, and a buffered request never
+records a TTFT at all.
+
+StatsTracker now times every request at the frontend chokepoint that already
+feeds it: prefill runs from admission to the request's first output reply,
+decode is the time between its later output replies, and decode_tokens_total
+counts only the tokens those later replies carried, so tokens delivered on the
+first reply (overlap) never inflate the decode rate. Times are summed per
+request, the same shape as llama.cpp's prompt/predicted seconds counters.
+cached_prompt_tokens_total sums the prefix-cache hits so a poller can exclude
+tokens that were never forwarded.
+
+New fields under "requests": prefill_seconds_total, decode_seconds_total,
+decode_tokens_total, cached_prompt_tokens_total. Existing fields are unchanged.
+
+Co-Authored-By: Claude Opus 5.5 (1M context) <noreply@anthropic.com>
+---
+ python/freetoken/server/stats.py  |  38 ++++++++++-
+ tests/server/test_stats_timing.py | 103 ++++++++++++++++++++++++++++++
+ 2 files changed, 139 insertions(+), 2 deletions(-)
+ create mode 100644 tests/server/test_stats_timing.py
+
+diff --git a/python/freetoken/server/stats.py b/python/freetoken/server/stats.py
+index 1857d3d..265ad8d 100644
+--- a/python/freetoken/server/stats.py
++++ b/python/freetoken/server/stats.py
+@@ -30,6 +30,17 @@ class StatsTracker:
+         # "cost saved by running locally" accounting. Monotonic; resets when the process restarts.
+         self.prompt_tokens_total = 0
+         self.completion_tokens_total = 0
++        # Cumulative timing, summed per request like llama.cpp's prompt/predicted seconds, so a
++        # poller can diff consecutive polls into speeds; the sliding-window rates above decay
++        # to zero between polls. Prefill runs from admission to a request's first output reply;
++        # decode is the time between its later output replies, and decode_tokens_total counts
++        # only the tokens those replies carried.
++        self.cached_prompt_tokens_total = 0
++        self.prefill_seconds_total = 0.0
++        self.decode_seconds_total = 0.0
++        self.decode_tokens_total = 0
++        self._admitted_at: dict[int, float] = {}
++        self._last_output_at: dict[int, float] = {}
+         self.kv_used_pages = 0
+         self.kv_total_pages = 0
+         self.mamba_used_slots = 0
+@@ -47,9 +58,10 @@ class StatsTracker:
+         """Stable snapshot used by prepare-stop to abort every still-admitted request."""
+         return tuple(sorted(self._inflight))
+ 
+-    def on_new_user(self, uid: int) -> None:
++    def on_new_user(self, uid: int, now: float | None = None) -> None:
+         self._inflight.add(uid)
+         self._aborting.discard(uid)
++        self._admitted_at[uid] = time.monotonic() if now is None else now
+ 
+     def on_abort(self, uid: int) -> None:
+         if uid in self._inflight:
+@@ -57,12 +69,16 @@ class StatsTracker:
+ 
+     def observe(self, reply: Any, now: float | None = None) -> None:
+         t = time.monotonic() if now is None else now
++        uid = getattr(reply, "uid", None)
+         if getattr(reply, "completion_tokens_delta", 0) > 0:
+             self._decode.append((t, reply.completion_tokens_delta))
+             self.completion_tokens_total += reply.completion_tokens_delta
++            self._observe_output_timing(uid, reply.completion_tokens_delta, t)
+         if getattr(reply, "prompt_tokens_delta", 0) > 0:
+             self._prefill.append((t, reply.prompt_tokens_delta))
+             self.prompt_tokens_total += reply.prompt_tokens_delta
++        if getattr(reply, "cached_tokens", 0) > 0:
++            self.cached_prompt_tokens_total += reply.cached_tokens
+         if getattr(reply, "kv_total_pages", 0) > 0:  # ignore 0/0 (prompt reply, owned-KV)
+             self.kv_used_pages = reply.kv_used_pages
+             self.kv_total_pages = reply.kv_total_pages
+@@ -75,7 +91,8 @@ class StatsTracker:
+         if getattr(reply, "gpu_mem_bytes", 0) > 0:
+             self.vram_bytes = reply.gpu_mem_bytes
+         if getattr(reply, "finished", False):
+-            uid = getattr(reply, "uid", None)
++            self._admitted_at.pop(uid, None)
++            self._last_output_at.pop(uid, None)
+             if uid in self._inflight:
+                 self._inflight.discard(uid)
+                 if uid in self._aborting:
+@@ -83,6 +100,19 @@ class StatsTracker:
+                 else:
+                     self.completed += 1
+ 
++    def _observe_output_timing(self, uid: Any, tokens: int, t: float) -> None:
++        last = self._last_output_at.get(uid)
++        if last is None:
++            # The first output reply ends prefill. Tokens riding on it (overlap can deliver
++            # several) were measured by no decode interval, so they are not decode work.
++            admitted = self._admitted_at.pop(uid, None)
++            if admitted is not None:
++                self.prefill_seconds_total += max(0.0, t - admitted)
++        else:
++            self.decode_seconds_total += max(0.0, t - last)
++            self.decode_tokens_total += tokens
++        self._last_output_at[uid] = t
++
+     def _rate(self, window: "deque[tuple[float, int]]", now: float | None) -> float:
+         t = time.monotonic() if now is None else now
+         cutoff = t - self.window_s
+@@ -173,5 +203,9 @@ def build_stats(state: Any, p95_ms: int, ttft_mean_ms: int) -> dict:
+             "ttft_mean_ms": ttft_mean_ms,
+             "prompt_tokens_total": tr.prompt_tokens_total,
+             "completion_tokens_total": tr.completion_tokens_total,
++            "cached_prompt_tokens_total": tr.cached_prompt_tokens_total,
++            "decode_tokens_total": tr.decode_tokens_total,
++            "prefill_seconds_total": round(tr.prefill_seconds_total, 6),
++            "decode_seconds_total": round(tr.decode_seconds_total, 6),
+         },
+     }
+diff --git a/tests/server/test_stats_timing.py b/tests/server/test_stats_timing.py
+new file mode 100644
+index 0000000..2f978fc
+--- /dev/null
++++ b/tests/server/test_stats_timing.py
+@@ -0,0 +1,103 @@
++"""Cumulative prefill/decode timing on /v1/stats.
++
++The sliding-window rates decay to zero between polls, so an external poller cannot turn them
++into per-session speeds. These totals let it diff consecutive polls instead: tokens over the
++seconds that produced them, the same shape as llama.cpp's prompt/predicted seconds counters."""
++
++from types import SimpleNamespace
++
++import pytest
++
++from freetoken.server.stats import StatsTracker, build_stats
++
++
++def reply(uid, *, prompt=0, completion=0, cached=0, finished=False):
++    return SimpleNamespace(
++        uid=uid,
++        prompt_tokens_delta=prompt,
++        completion_tokens_delta=completion,
++        cached_tokens=cached,
++        finished=finished,
++    )
++
++
++def test_prefill_runs_from_admission_to_first_output_and_decode_from_there():
++    tr = StatsTracker()
++    tr.on_new_user(7, now=100.0)
++    tr.observe(reply(7, prompt=1000, cached=200), now=100.1)
++    tr.observe(reply(7, completion=1), now=102.0)  # first token: 2.0 s after admission
++    tr.observe(reply(7, completion=3), now=102.5)
++    tr.observe(reply(7, completion=2, finished=True), now=103.0)
++
++    assert tr.prefill_seconds_total == pytest.approx(2.0)
++    assert tr.decode_seconds_total == pytest.approx(1.0)
++    # The first token falls out of prefill; only tokens after it are decode work.
++    assert tr.decode_tokens_total == 5
++    assert tr.completion_tokens_total == 6
++    assert tr.prompt_tokens_total == 1000
++    assert tr.cached_prompt_tokens_total == 200
++
++
++def test_tokens_riding_on_the_first_output_reply_are_not_decode_work():
++    # Overlap scheduling can deliver several tokens on the first reply; no decode interval
++    # measured them, so counting them would inflate the decode rate.
++    tr = StatsTracker()
++    tr.on_new_user(1, now=0.0)
++    tr.observe(reply(1, completion=4), now=1.0)
++    tr.observe(reply(1, completion=2, finished=True), now=1.5)
++
++    assert tr.prefill_seconds_total == pytest.approx(1.0)
++    assert tr.decode_seconds_total == pytest.approx(0.5)
++    assert tr.decode_tokens_total == 2
++
++
++def test_timing_is_summed_per_request_and_state_is_released_on_finish():
++    tr = StatsTracker()
++    tr.on_new_user(1, now=0.0)
++    tr.on_new_user(2, now=0.0)
++    tr.observe(reply(1, completion=1), now=1.0)
++    tr.observe(reply(2, completion=1), now=2.0)
++    tr.observe(reply(1, completion=1, finished=True), now=3.0)
++    tr.observe(reply(2, completion=1, finished=True), now=3.0)
++
++    assert tr.prefill_seconds_total == pytest.approx(3.0)
++    assert tr.decode_seconds_total == pytest.approx(3.0)
++    assert tr.decode_tokens_total == 2
++    assert tr.active == 0
++    assert not tr._admitted_at and not tr._last_output_at
++
++
++def test_a_request_that_fails_before_output_adds_no_time():
++    tr = StatsTracker()
++    tr.on_new_user(3, now=0.0)
++    tr.observe(reply(3, finished=True), now=5.0)
++
++    assert tr.prefill_seconds_total == 0.0
++    assert tr.decode_seconds_total == 0.0
++    assert not tr._admitted_at
++
++
++def test_stats_document_publishes_the_timing_totals():
++    tr = StatsTracker()
++    tr.on_new_user(1, now=0.0)
++    tr.observe(reply(1, prompt=10, cached=4), now=0.1)
++    tr.observe(reply(1, completion=1), now=0.25)
++    tr.observe(reply(1, completion=1, finished=True), now=0.75)
++    state = SimpleNamespace(
++        stats=tr,
++        config=SimpleNamespace(
++            served_model_name="m",
++            max_seq_len=4096,
++            served_modalities=set(),
++            model_config=SimpleNamespace(),
++        ),
++    )
++
++    requests = build_stats(state, p95_ms=0, ttft_mean_ms=0)["requests"]
++
++    assert requests["prompt_tokens_total"] == 10
++    assert requests["cached_prompt_tokens_total"] == 4
++    assert requests["completion_tokens_total"] == 2
++    assert requests["decode_tokens_total"] == 1
++    assert requests["prefill_seconds_total"] == pytest.approx(0.25)
++    assert requests["decode_seconds_total"] == pytest.approx(0.5)
+-- 
+2.55.0
+

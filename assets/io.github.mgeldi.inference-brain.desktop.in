@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Inference Brain
+GenericName=Local model supervisor
+Comment=Window for the local model supervisor
+Exec=@EXEC@
+Icon=inference-brain
+Terminal=false
+Categories=Utility;
+StartupNotify=true
+StartupWMClass=io.github.mgeldi.inference-brain

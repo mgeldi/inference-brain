@@ -1,0 +1,36 @@
+# Synthetic input for the PolyStrata launch tests (src/backends/polystrata.rs). The test builds a
+# throwaway runtime and model tree under a temporary directory and repoints `model_dir` and the
+# runtime at it; nothing here names a real model, checkout or path, and nothing launches.
+[settings]
+default_model = "polystrata-test"
+default_preset = "balanced"
+default_port = 8081
+model_dir = "/tmp/inference-test-models"
+
+[backends.polystrata]
+kind = "polystrata"
+program = "/usr/bin/python3"
+runtime_dir = "/tmp/inference-test-polystrata-runtime"
+
+[presets.balanced]
+args = []
+
+# A single-file MoE model split into three GGUF shards, with its tokenizer directory beside it.
+# The seed is relative: it names a file of the runtime checkout.
+[[models]]
+key = "polystrata-test"
+file = "polystrata-test/weights/model-00001-of-00003.gguf"
+alias = "polystrata-test"
+purpose = "test"
+context = 131072
+quant = "backend-defined"
+kv = "backend-defined"
+backend = "polystrata"
+backend_kind = "polystrata"
+backend_runtime = "polystrata"
+hint = "Synthetic PolyStrata fixture"
+args = [
+    "--tokenizer", "${model_dir}/polystrata-test/tokenizer",
+    "--expert-profile-seed", "data/expert-profile-test.txt",
+    "--no-draft",
+]

@@ -1,0 +1,201 @@
+// The words of a recommended pair that are worked out from the library's codes and figures: its role,
+// the quality of its answers, the speed, the memory, where it runs, what it costs to download, the
+// engine, and the sentences around the list (what it was judged on, what was left out, why nothing
+// fits). Every sentence is a catalog key (`wizard.recommend.*`) and every number goes through the
+// formatters of the language, so a test reads the English and the German of any state without
+// drawing it. A code this build has no words for gives `null`, and the card leaves that line out
+// instead of showing a key or a made-up word.
+import type { Pair, PairMachine, PurposeList } from '../../api';
+import type { NothingFits, PairSpeed, Placement } from '../../api/pairs';
+import { NBSP, type I18n } from '../../i18n';
+import { downloadTime } from '../../lib/download';
+import { MIDDLE_DOT, SPACE } from '../../lib/symbols';
+import { hardwareWords } from '../recipes/words';
+import { kText } from '../model-detail/words';
+import { bytesText, gbText } from '../models/words';
+import { backendName } from './engineWords';
+
+const MIB_PER_GB = 1024;
+/** Stands for a part of the compact line that the library did not say. */
+const MISSING = '–';
+
+const gbOfMib = (i18n: I18n, mib: number): string => gbText(i18n, mib / MIB_PER_GB);
+
+/** Gigabytes with one decimal whatever the value, for two figures that stand in one sentence and are compared (`2.0 GB`, `1.0 GB`). */
+const gbCompared = (i18n: I18n, mib: number): string => `${i18n.format.number(mib / MIB_PER_GB, 1)}${NBSP}${i18n.t('unit.gigabyte')}`;
+
+/** The tag of a pair: why it is on the list. */
+export function roleWords(i18n: I18n, pair: Pick<Pair, 'role'>): string | null {
+  return pair.role === 'unknown' ? null : i18n.dynamic(`wizard.recommend.role.${pair.role}`);
+}
+
+/** How good the answers are, in the curator's four words. */
+export function qualityWords(i18n: I18n, pair: Pick<Pair, 'quality'>): string | null {
+  return pair.quality === 'unknown' ? null : i18n.dynamic(`wizard.recommend.quality.${pair.quality}`);
+}
+
+/**
+ * The machine a speed was measured on, in the window's language: the recipes screen's own words for
+ * a card count, its memory and the system memory, and "a similar PC" where the measurement does not
+ * state them.
+ */
+function measuredOn(i18n: I18n, speed: Extract<PairSpeed, { kind: 'measured' }>): string {
+  const words = hardwareWords({ provenance: { gpu_count: speed.gpu_count, vram_mib: speed.vram_mib, ram_mib: speed.ram_mib, hardware: '' } }, i18n);
+  return words === '' ? i18n.t('wizard.recommend.speed.machineUnknown') : words;
+}
+
+/**
+ * The speed of a pair. A measured figure is the number itself and the machine it was measured on
+ * (and the build, when it is not the one the person gets); an estimate is a class marked as an
+ * estimate, never a number. `short` is the compact line's form: the class alone, or the figure.
+ */
+export function speedWords(i18n: I18n, speed: PairSpeed | null, short = false): string | null {
+  if (speed === null || speed.kind === 'unknown') return null;
+  if (speed.kind === 'estimated') {
+    if (speed.class === 'unknown') return null;
+    const name = short ? (`${speed.class}Short` as const) : speed.class;
+    return i18n.dynamic(`wizard.recommend.speed.${name}`);
+  }
+  const rate = i18n.format.rate(speed.tokens_per_second);
+  if (short) return i18n.t('wizard.recommend.speed.measuredShort', { rate });
+  const machine = measuredOn(i18n, speed);
+  return speed.build_differs && speed.build !== ''
+    ? i18n.t('wizard.recommend.speed.measuredOtherBuild', { rate, machine, build: speed.build })
+    : i18n.t('wizard.recommend.speed.measured', { rate, machine });
+}
+
+/**
+ * The memory (context) a pair runs with, and the figure it was lowered from when it had to be. `short`
+ * is the compact line's form: the memory alone.
+ */
+export function memoryWords(i18n: I18n, placement: Placement | null, short = false): string | null {
+  if (placement === null || placement.context <= 0) return null;
+  const tokens = kText(i18n, placement.context);
+  return short || placement.lowered_from === null
+    ? i18n.t('wizard.recommend.memory.tokens', { tokens })
+    : i18n.t('wizard.recommend.memory.lowered', { tokens, from: kText(i18n, placement.lowered_from) });
+}
+
+/** Where a pair runs and how much of that memory it takes. */
+export function runsOnWords(i18n: I18n, placement: Placement | null, machine: PairMachine | null): string | null {
+  if (placement === null) return null;
+  const { card_mib: card, ram_mib: ram } = placement;
+  switch (placement.kind) {
+    case 'card':
+      if (card === null) return null;
+      return i18n.t('wizard.recommend.runsOn.card', { used: gbOfMib(i18n, card), card: gbOfMib(i18n, machine?.card_mib ?? card) });
+    case 'experts_in_memory':
+      if (card === null || ram === null) return null;
+      return i18n.t('wizard.recommend.runsOn.experts', { card: gbOfMib(i18n, card), ram: gbOfMib(i18n, ram) });
+    case 'processor':
+      if (ram === null) return null;
+      return i18n.t('wizard.recommend.runsOn.processor', { used: gbOfMib(i18n, ram), ram: gbOfMib(i18n, machine?.ram_mib ?? ram) });
+    default:
+      return null;
+  }
+}
+
+/** What is to download and how long it takes at the reference line rate; nothing when the file is already here. */
+export function downloadWords(i18n: I18n, pair: Pick<Pair, 'already_here' | 'size_bytes' | 'download_bytes' | 'download_seconds' | 'reference_mbit'>): string | null {
+  if (pair.already_here !== null) return i18n.t('wizard.recommend.download.here');
+  if (pair.size_bytes === null) return null;
+  return i18n.t('wizard.recommend.download.size', {
+    size: bytesText(pair.download_bytes, i18n),
+    time: downloadTime(i18n, pair.download_seconds),
+    mbit: pair.reference_mbit,
+  });
+}
+
+/** The engine and how it gets onto the PC: installed (with its version), or installed by the product itself. */
+export function engineWords(i18n: I18n, pair: Pick<Pair, 'backend' | 'engine_installed' | 'engine_route'>): string {
+  const engine = backendName(i18n, pair.backend);
+  if (pair.engine_installed !== null) {
+    return pair.engine_installed === ''
+      ? i18n.t('wizard.recommend.engineRoute.installedNoVersion', { engine })
+      : i18n.t('wizard.recommend.engineRoute.installed', { engine, version: pair.engine_installed });
+  }
+  return pair.engine_route.kind === 'automatic' ? i18n.t('wizard.recommend.engineRoute.automatic', { engine }) : engine;
+}
+
+/** The size in the compact line of a card that is not chosen: what the file weighs. */
+function sizeWords(i18n: I18n, pair: Pick<Pair, 'size_bytes'>): string {
+  return pair.size_bytes === null ? MISSING : bytesText(pair.size_bytes, i18n);
+}
+
+/** The one line of a pair that is not chosen: answers, speed, memory and size. */
+export function compactWords(i18n: I18n, pair: Pair): string {
+  return i18n.t('wizard.recommend.compact', {
+    quality: qualityWords(i18n, pair) ?? MISSING,
+    speed: speedWords(i18n, pair.speed, true) ?? MISSING,
+    memory: memoryWords(i18n, pair.placement, true) ?? MISSING,
+    size: sizeWords(i18n, pair),
+  });
+}
+
+/** The sentence under the top pair: why it is the top. */
+export function leadWords(i18n: I18n, pair: Pick<Pair, 'lead'>): string | null {
+  return pair.lead === null || pair.lead === 'unknown' ? null : i18n.dynamic(`wizard.recommend.why.${pair.lead}`);
+}
+
+/** What the speeds of the list rest on. */
+export function basisWords(i18n: I18n, basis: 'estimated' | 'measured' | 'unknown'): string {
+  return i18n.t(basis === 'measured' ? 'wizard.recommend.basis.measured' : 'wizard.recommend.basis.estimated');
+}
+
+/** What the list was judged on, when that is not simply the graphics card: the processor and why, or the largest of several cards. */
+export function judgedWords(i18n: I18n, machine: PairMachine | null): string | null {
+  if (machine === null) return null;
+  const { judged_on: judged } = machine;
+  if (judged.kind === 'processor') {
+    return i18n.t(judged.because === 'card_memory_unknown' ? 'wizard.recommend.judged.cardMemoryUnknown' : 'wizard.recommend.judged.noCard');
+  }
+  return judged.kind === 'card' && machine.cards > 1 ? i18n.t('wizard.recommend.judged.largestCard') : null;
+}
+
+/** The pairs set aside, one sentence per reason that applies. */
+export function leftOutWords(i18n: I18n, list: PurposeList, machine: PairMachine | null): readonly string[] {
+  const { too_big: big, disk_short: disk, too_slow: slow, engine_unavailable: engine } = list.left_out;
+  const lines: (string | null)[] = [
+    big > 0 ? i18n.tn('wizard.recommend.leftOut.tooBig', big) : null,
+    disk > 0 && machine?.free_disk_bytes != null ? i18n.tn('wizard.recommend.leftOut.diskShort', disk, { free: bytesText(machine.free_disk_bytes, i18n) }) : null,
+    slow > 0 ? i18n.tn('wizard.recommend.leftOut.tooSlow', slow) : null,
+    engine > 0 ? i18n.tn('wizard.recommend.leftOut.engineUnavailable', engine) : null,
+  ];
+  return lines.filter((line): line is string => line !== null);
+}
+
+/** Why no pair fits, with the figures; `null` for a cause this build does not know. */
+export function nothingWords(i18n: I18n, nothing: NothingFits | null): string | null {
+  if (nothing === null) return null;
+  switch (nothing.because) {
+    case 'memory_unread':
+      return i18n.t('wizard.recommend.nothing.memoryUnread');
+    case 'no_candidates':
+      return i18n.t('wizard.recommend.nothing.noCandidates');
+    case 'too_small':
+      return i18n.dynamic(nothing.pool === 'card' ? 'wizard.recommend.nothing.tooSmallCard' : 'wizard.recommend.nothing.tooSmallSystem', {
+        model: nothing.label,
+        needs: gbCompared(i18n, nothing.needs_mib),
+        have: gbCompared(i18n, nothing.have_mib),
+      });
+    case 'disk_short':
+      return i18n.t('wizard.recommend.nothing.diskShort', {
+        model: nothing.label,
+        needed: bytesText(nothing.needed_bytes, i18n),
+        free: bytesText(nothing.free_bytes, i18n),
+      });
+    default:
+      return null;
+  }
+}
+
+/** Why a pair is set up by hand, or `null` for a reason this build does not know. */
+export function manualWords(i18n: I18n, pair: Pick<Pair, 'setup' | 'backend'>): string | null {
+  if (pair.setup.kind !== 'manual' || pair.setup.because === 'unknown') return null;
+  return i18n.dynamic(`wizard.recommend.manual.${pair.setup.because}`, { engine: backendName(i18n, pair.backend) });
+}
+
+/** The name of a manual pair with its engine: "Example MoE · Strata". */
+export function manualName(i18n: I18n, pair: Pick<Pair, 'label' | 'backend'>): string {
+  return `${pair.label}${SPACE}${MIDDLE_DOT}${SPACE}${backendName(i18n, pair.backend)}`;
+}

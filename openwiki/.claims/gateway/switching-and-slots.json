@@ -1,0 +1,188 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:3f8b847aec4b91051489501630f7ea4e3f0cb8b5a9208092b688831e18504b96",
+  "claims": [
+    {
+      "id": "claim_8eba72ffff1944e0a79e54373b1f9085",
+      "statement": "A routed switch is one attempt per (endpoint, model, mode): the first request leads, concurrent requests naming the same target join it through a watch channel and ask the host and the rate limit nothing, and a settled attempt removes its own entry by Arc identity.",
+      "evidence": [
+        {
+          "resource": "repo://src/inference_gateway/switching.rs#L1-L40",
+          "version": "repo-lines-v1:sha256:807eee6ffd7444f70b0456ac87ab603d8cd4f0772ad15cd4cc2a2ec2699e36be:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQzNGYyOGZkODQ5ZmFhZjNhYzkwODhkODk0ZmFlZTFkNzcxN2FhN2QwNWY3NWUzOGE3OGM1MTEyZjFhMWNlMjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRkNGQ4MDdkYWVmNzU3Y2UyZWUzYTQ3NmMzZDM4YTk0NTA1NzA3Y2RlMDA2ODJjZGQwMTA1ZTc5MzA3Y2JkOGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI5NzA5M2RmMTgzMmU1YzlkZTdiZTNiMDFhZTQzNWJiM2NiYmJmNTI3OGNkZjkzMmViOGE1Y2RjZTdlMGJiMDcifQ"
+        },
+        {
+          "resource": "repo://src/inference_gateway/switching.rs#L190-L248",
+          "version": "repo-lines-v1:sha256:ff355e728440c2d3671314ba396e82b0ead15909433a6ceb318b329e7bb8fb3d:eyJzZWxlY3RlZExpbmVDb3VudCI6NTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU4OGZjYmYyNTcyN2IzNjVhYmNiZTZmM2ZiNjYxMTkyMjQ1MGI5Zjg0NjE4N2YxZmFhYjBhYWY3NzRkNWNhZTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgxMDRmMGFlM2Y1Njk3NjMyODAwYWVhNjYwZTJiOTUzYTgzNmJlMjc3ODgwZTY0YjRkYTNiZTgxM2U3MGIxZDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc2ZmU1MDc0OWY2NzVjOWU1ZTgzN2IxMzBjMjQ5MTUyZWI3Mzc4NzM5YTgwNDQyM2E4NmRiMmM1YTcyNTdmYzkifQ"
+        },
+        {
+          "resource": "repo://src/inference_gateway/switching.rs#L996-L1010",
+          "version": "repo-lines-v1:sha256:950d349fa92a46033c1be98d42016766456f825e2059ac4152bb4133164a97dc:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNjMjI3NDUwZmI2YjAzNDU1YmIzOTc2ZTVjYTViMzc1ZmJhYzU1YjQ3MjE1YjE5ZTAwZTRjZGRjZjFiNzc4MWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJjNzQyN2FkZTk2MGE5MjM1MjFmYmMzNTAzOGM4M2ZhNTcyNzVkYTYxOWQ5OGY3YjBmNTQ2ODYwNzZlZjE4NTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVmYmZjOTBlMDc0NjU5OTZlYjkyMjI1MDUyZTk5NWQwYzU3NmFjOTZjNzI4MWVlMzA3OTI4MTZjMzFlMGRiYzgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4dbad3d9034f475b9db9d7ae45e8b4c0",
+      "statement": "The fence is taken first over any running streams (Hibernation::reserve_switch checks the endpoint and closes admission under one State lock) and advances no epoch; the gateway then drains by leaf reads of switch_fenced_for polled every 20 ms for up to 60 s, and the host switch starts only from Ready, so a switch never cuts a stream.",
+      "evidence": [
+        {
+          "resource": "repo://src/hibernation/fence.rs#L1-L30",
+          "version": "repo-lines-v1:sha256:56c8d70cbe827939e13b85cd91c6e67091da9a0befd2405ec5b7302d98d44964:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2MmNkMThlMjAxNjhhNGRhM2Q1MzdhZDQ5OGQ2OGI5MGZlMmNhMjIyYmIzOTU0YTlmM2I5MzU1NjI2ZTViYTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjExNzM3ZjNlZDdiM2YyY2E1ZTIxN2U3NGNmNWNjN2Q1MGY1NzUyMzY4YjNhODQ2MGExNjU4ZmZlMDFjN2QxYTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcwNzE4MTFmYTY5MzdhZjY1Y2ExNGRmYTViYzA1ZDJiZTFkZmYyMjM4ODY2NGE5MzM3NzhjY2QxOWM0ZTk4OTMifQ"
+        },
+        {
+          "resource": "repo://src/hibernation/fence.rs#L290-L376",
+          "version": "repo-lines-v1:sha256:c2e0ce0c9af0e8fd3faedfbea5e4049c315c8603cef0bb738383f52a20d26fdd:eyJzZWxlY3RlZExpbmVDb3VudCI6ODcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYyNTdhOWUxZWNhOTI2Y2E4MmUwOTdjNDQyYzY0N2IxYTdhZjlkY2M1YmE3NzdkOTYxMmRkNmM5OWMzYWMxNmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVhYjJlNWQ0NWI1ODFiZmE0OWY4MzgzMGUzYzIxMjc3ZTQ4MDk3ZTFmMmNjZjRhM2JlMDg1ZTcyYTNkNjRkYjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFjNDRhZmVhMWZjMThmYjA4MGU5YmVlNjE0Yzk0YTBiZGM0OTNjMThlYWI3ZmUwNzg2Y2YxMzY1MGE0MjFlODQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMwNTQ5MDdiNTAwOTk0MjJhMTJlZTdiY2YwNzJmYzU1N2VkMGI1MzdmNjMwODMzOWFmOGI0OGQ0ZjNlNzdiMTQifQ"
+        },
+        {
+          "resource": "repo://src/inference_gateway/limits.rs#L120-L175",
+          "version": "repo-lines-v1:sha256:603f82fc069682d456328e4f36d0df52ed20e91d91a431d3f0e0add039ab2350:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNlMTdkMTg5MjBjNzgyYjU2YmUyNTc2MGQ2MWY5MGYyMGQ1MDgyYWQzZWU2NzA3ZTVlMWY0MDViMGMzNGU3YmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU4YWI5OTkzYzUxNDE3ZTM4NmQxMjdjNjEyZmM2Mzc0NGVkMzU4NGNmMDY1ZWQ5MDg1ZjkxMGU1NzNiMmQ2YjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY4MGQ1NTUwZjBhYmU0OWY5N2ZmMDE1NjMxYmRiZmQ2N2MxNmU2YTAzMWNjYjdjNTEwNzI0MmNmNWFmM2Q4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_5489141aacc34e39a1fda28253a9da5b",
+      "statement": "The host is called at most once per round on a blocking thread and answers Switched, Served or Waiting; a Waiting round is retried after 250 ms clamped to what the 60 s bound has left, and a switch that cannot start in the bound is 503 model_switching with Retry-After 30.",
+      "evidence": [
+        {
+          "resource": "repo://src/inference_gateway/switching.rs#L1-L60",
+          "version": "repo-lines-v1:sha256:c7696385c5e7569e708b5dad3c4a45130632ff4f31852d27644cb3cd0bf24b4a:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQzNGYyOGZkODQ5ZmFhZjNhYzkwODhkODk0ZmFlZTFkNzcxN2FhN2QwNWY3NWUzOGE3OGM1MTEyZjFhMWNlMjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBiOGFiMGVkZTVlZDA2NDAzYmE5OTMwMGQzNDZjOWI4NTYxYWNmOWJkNDVkMTNiOTMwMGQwZWIwMWFlNTEzN2UiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAyNDRlYTllMGM0Mzc2YWNhZTA1ZWI2YmY1Yzk5ZWE2YjY2M2I1NWYyYmEwNDM0OGQwZjQ5YzI1ZTU3OTFiYTYifQ"
+        },
+        {
+          "resource": "repo://src/protocol/routing.rs#L510-L527",
+          "version": "repo-lines-v1:sha256:1f7b5de97c8d2e43f901dbb3b1c0e14c9dda748abae669660f59a21f3570db34:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY3NWY0ZDg3MjI5MTZkZTAyOTBjY2FlNGYzYjUyODc2MmM0NTExNmNmYzVjNzI5ZWFlNjVjODE5NDBkOGNkMGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRiZTg0ZWY0MTU3Mzk4OGZmZTJlYTFhOGEzZjcwZWI0YmU5MWFiODc5OTk3MGNjOTU5MGU3ZGNlNmQ1ODBjMTQifQ"
+        },
+        {
+          "resource": "repo://src/supervisor/gateway_host.rs#L129-L199",
+          "version": "repo-lines-v1:sha256:f46b142c2f1ba20905b6d9e5b45d99243fa2c794ca18a718d3a374901a1d017b:eyJzZWxlY3RlZExpbmVDb3VudCI6NzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNjZWQ2Y2YwMmExYjljZDkxNjA5NzI5MTBmZGQwZDg2YjYzMzAzYTBiZjE5ZDIwNjE5NThkNzZlMmJjZDE5YmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJmNjYxMzQxNjFkYzI3MDcyMDkxMjExZTVlMmZjZGI1OTJkZjZkYThmNWIyNmE5ZGU0NDlhM2RjM2IzNWQzOGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZlMDVlYmZlODUyZjA2OWMxNWE5OWE3ZjEzOWFlMzcwZjg0NzRiYWQxZDFlODAwZTc4NmRlMzc4M2U4NWQ4NWIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a953e54397f046fabf3039acf32ef3c6",
+      "statement": "The host call has its own deadline, [settings].gateway_switch_deadline_secs (default 600, zero refused), armed beside the call; past it the waiters get 503 model_switching with Retry-After 30 and one error-level gateway_switch_failed event, while the call keeps the fence, the registry entry, the window place and the settlement until the host returns.",
+      "evidence": [
+        {
+          "resource": "repo://src/config/mod.rs#L100-L110",
+          "version": "repo-lines-v1:sha256:d817b8868e72087c2200a2bab12a031c48101f0e384bc072be3cb69ee12960e0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2NmUwM2UxYWQwZWI4OTkyNzU3MzY4OTIzNjI4OTgyZDIyNzNjY2Y3N2I1ZDE4OTZkZDY5OTVkMzczYjA4MDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1MTZhMTBhYWYwYzE2ODk1NWFhNjEwMWZmOTQ0YjhhMmYwMjE4ZjI5YTg2YTVlMjk4NTk5MTg4MjVkNzg5ODUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA2YjVjYmJlMzMyNzk3NjdiNjk2YzdlNTg3NmJkZTEyYzRlMzk1NGM0MzVhOWY3NTVhMzIxZTI1YjYwN2M4MGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRmNDZmOGNlMGE0ODA1NTY0NTA5MTFmNDg3MGY5ZDE5NjFhMzIyMDdlN2Y1NTViZmM1MjhlY2Y4MTlkYTI1ZjcifQ"
+        },
+        {
+          "resource": "repo://src/inference_gateway/limits.rs#L130-L145",
+          "version": "repo-lines-v1:sha256:33123154c078401e1321a8f637f2854b31cec4ab99dcb2b6a0c26771bc8ae766:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYxNmJjMmUxNGVhMDA3ZjJmOTQyMDMxMjY5NDhmZjBjZDU3ODZjNDYyNTIxY2FlMTM3MjgzMzNiM2VmZGFiNWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRhMWQ0Y2I5NjY2MTUxY2U5NWVkNmRmZDhkOWUwNWQ1YTFmYzY0ODE3ZjcyNzg3OWU0NmI5NjRmMjY2MGM4M2EiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJkZWQ4NjZhNTQyNWI4OTlhODFiOTJlMWZmMDViYWMzYTA3NWYwOTFlYzdjODRlZGU2YjJjZGY1ZTAyMjNlYjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZkZjE5NzhkNmM0ZDE4MGFkODE2NTVmOTQ2Nzg2MGJiNjVkODdhN2M0ZTcxOGE5MWRlZDQwNjk5ZTFmMDdkMDUifQ"
+        },
+        {
+          "resource": "repo://src/inference_gateway/switching.rs#L12-L40",
+          "version": "repo-lines-v1:sha256:2122b640809aa8e68e07ede54723c160f0b16fc0ff5b0b5bdaf43dedf0194892:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlNmQ3OGZkZjZjNzI4MDUyNjQ1OGI2MmZhM2ZiNTI3NGQ3NjZjYjI2ZDc3M2MwNGQ4NjlkNzUzZThlNTg3MTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRkNGQ4MDdkYWVmNzU3Y2UyZWUzYTQ3NmMzZDM4YTk0NTA1NzA3Y2RlMDA2ODJjZGQwMTA1ZTc5MzA3Y2JkOGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcyNmRhZWIwMDAzYTIyZDA2ZjZhOTkwZjk3ZDkzMDJlOGY3MzRhNWJhZGRlNWM3ZjkxYzE1YWE2ODYzNGEwZjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI5NzA5M2RmMTgzMmU1YzlkZTdiZTNiMDFhZTQzNWJiM2NiYmJmNTI3OGNkZjkzMmViOGE1Y2RjZTdlMGJiMDcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6552d2984c744f179ddbf9ca1196babe",
+      "statement": "The handoff between a leader's loop and the task that carries a switch attempt is one atomic state (ATTACHED, DETACHED, KEPT, moved only by compare-exchange), so exactly one side settles the attempt and no ghost attempt is left for later requests to join.",
+      "evidence": [
+        {
+          "resource": "repo://src/inference_gateway/switching.rs#L309-L360",
+          "version": "repo-lines-v1:sha256:b79969af9baff6ab13afb51183c058ba24f6ed0a721e01f3d0b2be202c7f87ac:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY0ZGRlZTg3MWFhODRlYmQ0NzFjNjI5YmJhMDE3MjA2MGY2NWM3ZmJhMDNlMjE0NzhhZGQxMjAzYzYxYTM5NzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQwMmYwZmNhMTVkNDMyNjVlM2YxNDE2ZWI1NzNlNDAzMmRiNjA0NTQyYzEwZmQxYWM0NDVkZTQ0NWEzY2YyMjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc5ZTlmMDgyN2EyZGQ0NzU1N2NjZjE0MGM4YzlmMzMxMzMyZGNlMDRkMDkxZmYzYWYzMDliMzg1NDJjOTVmYmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdkNzc1OTVhYmQ3ZDEwOWVjY2U5YTIyZjU5ZDc2MDAwMWE4YjBjYjY2NmQ2NWJkYWVmOWViZDhlNTcxNzFkODgifQ"
+        },
+        {
+          "resource": "repo://src/inference_gateway/switching.rs#L827-L860",
+          "version": "repo-lines-v1:sha256:4a046d326c35006844a1c2245db6d2526b7d4553bc3ae0d6e1ad5665ed19e1ea:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIxYjQ3MDRlODJkMDA2OGI5YWZkNzRmOTkzMGI2NzkxNzIxYjEwZTllZjM3MmY0MzE5MGEwOGI0MzdjMGE4OTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZjNWEzZDY2M2Y4YTkyMzVhMDYzMWUxMjlkOWZiNmNjNjY3ZTUyYjgwNDA1OWM3ZDM2YzRmNTEyNGZiY2Q3MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFhMDY3MTBiMTc5MDg4YTBmOTdlODVjMDRmYWZiOGZkNzkzMGU2M2I0NzFlNWY1Yjk0MTdjY2RhYWRmMWNhOTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVlZTE1YzI3NzFjZTMyYmNiNDllNWMyNmI2MjBhNGNlZmM3NmEyNzNlZGY3ZjE4ZmZmNzRkMjBiMTBkZWI5ZmIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7596aceef329422fb9471168d43f93dd",
+      "statement": "The switch rate limit takes one place per fresh attempt by a single reserve operation that checks and records under one lock before the fence; gateway_switch_max_per_minute defaults to 6 (0 is no limit), a refusal is 503 switch_rate_limited with a Retry-After rounded up to whole seconds (at least 1), and the place is kept when the endpoint moved and given back when the attempt started nothing.",
+      "evidence": [
+        {
+          "resource": "repo://src/config/mod.rs#L96-L100",
+          "version": "repo-lines-v1:sha256:e8f26c08f7d123d394303a216bf764570c7fca6d1ef62150c12258cd8bc0f0f0:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTIwMDZmNzcwMWJiMTM2NTA2ZTM4OWZhYWJmZjQwZWUyOGJjM2QzNjBiNTIyNTRmNmIzODY0ZGE4MzBlNmI3OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTY2ZTAzZTFhZDBlYjg5OTI3NTczNjg5MjM2Mjg5ODJkMjI3M2NjZjc3YjVkMTg5NmRkNjk5NWQzNzNiMDgwMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2Q5MGU4MTJmNmNhYTIyNjcxYTI1ZWNlNTY2M2U0NmU5NGMxYWM1NmM1M2U1MmI1OTNiNTMwYzNiMTY1ODg4OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWUwNjRlMDkxMGJhNmRjYjEzZmMwZjAwOGQwZDczN2QyZTJlYWY0YTJiZDJkMTExOTA3ODNjNzBiNmJhMWQ4ZiJ9"
+        },
+        {
+          "resource": "repo://src/inference_gateway/switch_limit.rs#L1-L60",
+          "version": "repo-lines-v1:sha256:863d3f48b1f7d473c191f9688b602ee97421fda1b698c09a004ca9f3722b1501:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUxMmZlNGE2NWI2NzllYmFkNmNmYTI0ZTgwNmM2NGZhN2I5NTI2NzlmODk2NTNjYjdmMjRlY2JlOTA3Y2EyMGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVlMGIyMmJkNDIzYzc2MWM2ZDBlMjMxYmZiMzMwYTY2Zjg5NWM5ZGFhM2RjNTQ5MzQ5NGFlMDhhYjgyNzdmZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIwNzBmOGMxZThlYWRjYzc1NDI3NTMzNDA3ZGU5NGQ1YWIwODY3NTJhZmM4OGRlM2JkMzVkNDEwZTgxYWIwZGQifQ"
+        },
+        {
+          "resource": "repo://src/inference_gateway/switch_limit.rs#L141-L180",
+          "version": "repo-lines-v1:sha256:88cdb4d5cc29f438e7dd56d7293b257aa17f0f41d31a603a623f5c40ff84a652:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM0MTVmOWU5YTRmOTczM2Y4OGRkY2E1MzUxNmFkNjY1YmUzMzQyMDZhN2NmYjI2MjRmZjUzNGMxOWUyZDhjOGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk4NmMzZWFjYzUzMGUwOTg5YzEzOWI1YTIwMmQwN2I4OTdhZmE1NDc2ZjQ0NmVlMDg3YmVmMDFkYTA5NDhiNGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUxMjY4ZDBmNWZiOGI4OTFkYmE1MTRmZTE2MjMyYWM0MmU4YzhiODVmNTk2M2Y1ODg3ZDYzYmY0MWE5NGY0ZmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY4NjUxMjlmOGViZmU1NzAxZTNkODZjNWVlNzM3YzRhOWYzMzAzZDk1MjNlMTU5YjVlMTNkNTQ2ZWFiNzM1ZGQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6c7e05cd7eae43428cf35a969f472c95",
+      "statement": "The dwell (default 30 s) refuses a switch away from a model that became ready less than that long ago and is not idle, reading the model and mode pair; the backoff refuses for 30 s a target whose switch failed, keyed by endpoint and model; a gate state such as a lease or stop arms no backoff.",
+      "evidence": [
+        {
+          "resource": "repo://src/config/mod.rs#L81-L96",
+          "version": "repo-lines-v1:sha256:0b6c3c5f27d27bf916a20adc5d7245722a5708e464a9dbaefcab671dec3c822e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY0NTZhOGE2MjYwYTI1YzdlNWFhZGZjZDhkMWRlYzhjMTgzZjAyMzdmZGJhM2ViOGZmNjk3NWM0OWZjN2RjZmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEyMDA2Zjc3MDFiYjEzNjUwNmUzODlmYWFiZmY0MGVlMjhiYzNkMzYwYjUyMjU0ZjZiMzg2NGRhODMwZTZiNzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQzYjBlZDhmZjU4YTA1YzI1MGE2MDAyM2E4YmNlMGYyNjY1YmY5MzkxZDNiZGJhZDA4NTBhYjU5OWM5YjE1MmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA2YjVjYmJlMzMyNzk3NjdiNjk2YzdlNTg3NmJkZTEyYzRlMzk1NGM0MzVhOWY3NTVhMzIxZTI1YjYwN2M4MGMifQ"
+        },
+        {
+          "resource": "repo://src/hibernation/fence.rs#L290-L376",
+          "version": "repo-lines-v1:sha256:c2e0ce0c9af0e8fd3faedfbea5e4049c315c8603cef0bb738383f52a20d26fdd:eyJzZWxlY3RlZExpbmVDb3VudCI6ODcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYyNTdhOWUxZWNhOTI2Y2E4MmUwOTdjNDQyYzY0N2IxYTdhZjlkY2M1YmE3NzdkOTYxMmRkNmM5OWMzYWMxNmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVhYjJlNWQ0NWI1ODFiZmE0OWY4MzgzMGUzYzIxMjc3ZTQ4MDk3ZTFmMmNjZjRhM2JlMDg1ZTcyYTNkNjRkYjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFjNDRhZmVhMWZjMThmYjA4MGU5YmVlNjE0Yzk0YTBiZGM0OTNjMThlYWI3ZmUwNzg2Y2YxMzY1MGE0MjFlODQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMwNTQ5MDdiNTAwOTk0MjJhMTJlZTdiY2YwNzJmYzU1N2VkMGI1MzdmNjMwODMzOWFmOGI0OGQ0ZjNlNzdiMTQifQ"
+        },
+        {
+          "resource": "repo://src/inference_gateway/switching.rs#L40-L110",
+          "version": "repo-lines-v1:sha256:6734cc1a27501fa585dad2973a7556599a893131e155bd2fb072ae9703cded7b:eyJzZWxlY3RlZExpbmVDb3VudCI6NzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRkNGQ4MDdkYWVmNzU3Y2UyZWUzYTQ3NmMzZDM4YTk0NTA1NzA3Y2RlMDA2ODJjZGQwMTA1ZTc5MzA3Y2JkOGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhMWQxYTYzMzkwMjI5Yzc5ODM0N2U4M2EwNDA1NDQxYzk0MDAwMzUyODRhZDE2OGMxYmY2Y2RmMWQ3MGEzNzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNkZjAxYjRjOGZhY2NhZjc1ODVmYmMzYjA4NWQ1Mzk4ZTI0YmZlNDMxNjRlNjc4NjA2ZWRhNzllNjc5MGMyMGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRlNjMxZWRhMDQyOTAwYjg1YTZlODE4NzMzNjUyYTUwZWZkY2YwYWUzYWU3Mzk3YTc4NDAwNzc3YmNhN2NkZTQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c95b9c92c57f43fabd154f2d79b2c08b",
+      "statement": "A host refusal of a routed switch reaches the client only as the status, code and sentence of a SwitchRefusal, never the host's paths, programs or sentences, which go to the event log; the x-inference-brain-override header is ignored on the public port.",
+      "evidence": [
+        {
+          "resource": "repo://src/inference_gateway/switching.rs#L100-L125",
+          "version": "repo-lines-v1:sha256:f8cb4de26ac92d81bd30f236cbd8737e77bf7d1cb8088194616e8752139d70ee:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyZDA4N2M4MDkxNWMxNzM0M2JlZWYwMGE5ZWQ5ZmNkOTViMDRiMmU2NWYxNjQyZjI5NjhjYzkyYTIyZTc4MzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk0NTE3NGNiNmFhZjE4YTk4YzMzNzUxYzY3ZTc4MDlkMjgzZjFhN2RjZWYxMmFiZjkwZTZkNzZiYWIwNTJhNTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhmNWQwMDU2MzE0OTQ2NzRiYjM4YWVjMGJiZWU3MjA3NTM5NjUzZmNhNTgxY2EyM2Q1YzU0MzIwZmIwMWEzZDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY0NzUxMDg4NzY3MzA0ZTRhYmFhNWVmNjUyOWU3ODBiYTZhNzA1Y2NiODRjY2EyZDIzNTU5MjI2ZTE2NzQyYmQifQ"
+        },
+        {
+          "resource": "repo://src/protocol/routing.rs#L528-L537",
+          "version": "repo-lines-v1:sha256:5efacc62bbc75e6f093e3c2d79be827a096e854745fe126295d815cb3fc542ad:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2MjNmYWU0YmVkZTMxNTQ5MDBhMThmMWY3M2M1Yzc4YTIwMjBiNTg0OTRjZDc2OGJmZmY5MzVjYmU2YWQxMjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY5YzY2YjM0YWIyOWFkZmUzZjMzNTk4ZTMxZTU0NGRjNDI0Nzk3MmRjYzRmNDgwNGYzNTEzODBmNWYyN2EzM2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7ffcc018b9f740d193b1c2b87615e73e",
+      "statement": "The slot ledger admits parallel streams in four shapes derived from the routing row: pinned (backend pin declaration and a stated count of two or more: the ledger hands out slot numbers and writes id_slot into a body that named none, -1 or null), count (admitted by number, bodies never rewritten), emulated (a worker pool admitted by the gateway's quota of 4) and unbounded (no ledger).",
+      "evidence": [
+        {
+          "resource": "repo://src/inference_gateway/slots.rs#L1-L100",
+          "version": "repo-lines-v1:sha256:31a3b0bc600640959d7613910910076491abf1022526ef506e15ab75c3a4f616:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwMTA4YjFiOTFiOTc4MzkzNTU5N2RkMmMzNjQ1NTRhNTFjZmIxMzQ1NTM0MmI0YmExYTJmOTFiZWE5YTc2NzNmIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIzMDgyNjkyZTdiYmQzMTE3MmYyMjgyMTc4YTNhOTYyZDMwNTBhMmIwZTY4NzA3MmFlZjk1ZGJhZDIyMjk4YWUyIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI4MTJlODNhMTVhMWU1NzYxYjZlNDdmNTFmOTE4NDhhMmZiZmJkNjI0MDdmM2ViZTRkNjAzYmRhZWRhMjQwM2Y4In0"
+        },
+        {
+          "resource": "repo://src/protocol/routing.rs#L332-L360",
+          "version": "repo-lines-v1:sha256:ca20d6e45d5aadd09e72c6369bfaf7892f1bba5b783ccdb35bd00df93d097bb4:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjViODJkMjg0OWM0NTI5MGU5OTg5NmRjZmIwODI2MWIxNTI2YzZlYTc5ZmQ5ZGY3OGQ0NzFmYTc5OWE0MzM0MDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjljNDE0NWY2YzQyMDM2NmRiYTMwMTFhMDc1NWRhZDk4OTY3MTIzZGM2NzliZDk0MTkwZGM1MzY4NTY2ZmNiMWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRhN2I3N2FkMDQzNmM5ZWE2NzQ1MDQ2OGI4MGEyMWFmNGVmZDVlMWEzMDc1MmNkMTJkYjRiNWRkNWYyNzI5ZGUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7a39d760f0f44039901cba98e7a9b3f7",
+      "statement": "A slot ledger place is an RAII guard released when its owner is dropped, the line is bounded at 64 (503 slots_full with Retry-After 1), it is entered only after the gate granted the turn and kept in the gate's ticket order, it is replaced only by a claim of a newer epoch (an older claim ends with stale_authority), and a slot is released at the backend's upstream EOF.",
+      "evidence": [
+        {
+          "resource": "repo://src/inference_gateway/limits.rs#L103-L112",
+          "version": "repo-lines-v1:sha256:4aa7710e7e65d7485dc1bb85a3fb0678efae23c2af1c3fa37548a2637f71755a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAyNzcwZTJmN2JlMmEwMzQ2YTUyZjdlY2Y4ZjYyODE2NDFhYzc0NGRlMjVhMWY3ZjE1Nzc1ZTIyOTM2YmI2YmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ2NzBjNTk3ODVjOTIyMGMxMWMxYTVkMzFiMjE4NDVlODEzOTcyY2NlYWQ4ZDc3MGJlMzA0NTQwNzA3NjhlNmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU0YjI2ZDRmODFhYjAyYjlkZDNlN2FkMzc5OTU2ODJiYmM0ZTFmZmNjNDEzZWE2NjUyMWM2OWNhMzU5MDliZmYifQ"
+        },
+        {
+          "resource": "repo://src/inference_gateway/slots.rs#L1-L60",
+          "version": "repo-lines-v1:sha256:9099f0e3ead08bdce7075c0d041556f510f59fa2215f5b1d518112eab4dcd834:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxMDhiMWI5MWI5NzgzOTM1NTk3ZGQyYzM2NDU1NGE1MWNmYjEzNDU1MzQyYjRiYTFhMmY5MWJlYTlhNzY3M2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYwZGRhNWMzZjYzMGVlZmMyZGRhZjA2OGIwNjIwMzcyZjVmMGI3OWE2ODEzYmU5NTg4YjYzZjc5YWVjNTBkNzQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZjZjEwZjYzNDFkMDJiYWY2MWNjZTVhNmNhMWVlZjBiODAxMDViNzRlMTE1YTI1MjhjNmU0YjVjMjMzNWUyZmEifQ"
+        },
+        {
+          "resource": "repo://src/inference_gateway/slots.rs#L463-L520",
+          "version": "repo-lines-v1:sha256:1be72cbce6ab0bd06e0d4bd8b87fbb29183c471549e4a4f6b2ef03e4bd4ede4f:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ0Y2JiMDIyOTM0MDQ0ZDU1MzE5MzhlZmIwMGFmOGU1MDE1YzU3ZmY0YTBiNjgxNTQ3YzQ3M2NhNjZkNDM2NDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUxNmQ4MTdhNjk4ZWY5ZTg5YmFiN2FlMDk5ZTBmOTRlNmIzYWVjZDc4MzQ1MThmYWI2NmRlYTAxYTFhMjhiNmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI2NTkzOTFkNDhiODZmNDgwMDViNzg3ZDIxYzZmMjU4MzgxY2YzMzFmMWU4ZmJlNGJiNjJlYzZjODVkMTRiZjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUwZmRlZDI3MDIwODU2MjBmM2JlOTM2ZGYyN2FhOGJhMTIzODc3MWNkZDRhY2VmOTU3YjJmNTc0MTY5M2U1MjcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_1579ae6ee81f4247ad5ac975fed395f3",
+      "statement": "pinning::write edits the body in place with a one-key writer and no member table, charges the copy to the body budget before it exists, and leaves every body that named its own slot, a foreign id_slot, a count launch or an emulated pool as the client wrote it; a body it cannot write into goes unchanged and is named once per launch in the event log.",
+      "evidence": [
+        {
+          "resource": "repo://src/inference_gateway/pinning.rs#L1-L60",
+          "version": "repo-lines-v1:sha256:0432147b4ccadd1e397e6033ac7f37281242b49506cbf2da99dbca51f2b9fbf0:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJkYjA1MTZjODUxODAxN2YxOTZjODE4OGZkMWRiZjcyMzRmNjZkMjlhY2JjOTkwYWJlMDEyNzhiMjM2M2QwNTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc2MTk2Y2ZjYTgyMWUwMzk0MjQwZjZlOWI1ZWJlODM2OWFmYjE3MWY5ZGM0MTNlODE4NWVlYWYyZDRkNjVlNWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk2ZWY1Yjg4YjNjZTg3MDlkMTdjYmJkMTY5NWYyZDI5YzA4M2Y1MzJmY2YzMWY0Mjg2MTZkZDBkYjMzYWE3ZWYifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.6.1",
+    "at": "2026-10-29T10:32:43.265Z"
+  }
+}

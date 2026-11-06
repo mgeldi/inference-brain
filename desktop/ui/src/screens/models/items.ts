@@ -1,0 +1,178 @@
+// The rows of the catalog as the Models screen lists them: each served row with the fit the daemon
+// judged for it on this machine, the state the live-model card already says about it, and the
+// download that is bringing its weights. Pure, so that a test can run it over every scenario file.
+// Nothing here has words: the screen puts a catalog key or a glyph to each of these.
+import type { Dashboard, JobSnapshot, ModelRow as CatalogRow, ProductSnapshot } from '../../api';
+import { borrowerHoldsGpu, type LiveKind, type LiveState } from '../../app/liveState';
+import type { GlyphName } from '../../components/state/glyphs';
+import type { MessageKey } from '../../i18n';
+import { defaultName, shownKey } from '../../lib/defaultModel';
+import { fitOf, type Fit, type Machine } from './fit';
+
+/** A running download of a row's weights, with how far it is. */
+export interface Download {
+  readonly job: JobSnapshot;
+  /** 0 to 100, or `null` while the size is not known. */
+  readonly percent: number | null;
+}
+
+/** The state of the model the app is about, on its own row. */
+export interface LiveBadge {
+  readonly kind: LiveKind;
+  readonly glyph: GlyphName;
+  readonly label: MessageKey;
+}
+
+/** The kinds of live state that belong to a model (the others are about the service). */
+const MODEL_KINDS: readonly LiveKind[] = ['ready', 'loading', 'restoring', 'sleeping', 'lent', 'failed'];
+
+/** The groups of the filter: a downloading model is in neither, as it is neither ready nor stuck. An
+ *  archived model is in none of the three: its card is in the Archive filter and in no other list. */
+export type Group = 'ready' | 'attention' | 'other' | 'archived';
+
+export interface ModelItem {
+  readonly key: string;
+  readonly name: string;
+  /** The repository, or the file when the row names none. */
+  readonly repo: string;
+  readonly row: CatalogRow;
+  readonly fit: Fit;
+  readonly live: LiveBadge | null;
+  /** The approval sidecar runs this model (its own small server, beside the main one). */
+  readonly approval: boolean;
+  /** The catalog's default model: what a start loads when nothing else is remembered. */
+  readonly isDefault: boolean;
+  /**
+   * The row is archived (`availability: 'archived'`): its card is kept as a reference and its
+   * model's data was deleted. Its card leaves the normal list, is drawn muted, and offers "Download
+   * again", "Choose file…" and "Delete card" (`archive.ts`).
+   */
+  readonly archived: boolean;
+  readonly download: Download | null;
+  /**
+   * The date this row's file arrived on the PC, in Unix milliseconds, read of the catalog row by
+   * the product service; `null` when the file is not here or has no readable time. The two date
+   * orders of the sort menu read it, and put a `null` last.
+   */
+  readonly addedMs: number | null;
+  readonly glyph: GlyphName;
+  readonly group: Group;
+  /** What a search reads, lower case. */
+  readonly haystack: string;
+}
+
+/**
+ * The card and the memory the machine reports. The card is the one the daemon judged the list
+ * against (`fit_machine`, served with every poll beside `gpu`, so it is current while the list is
+ * held back); a daemon that serves none leaves the dashboard's own reading, then the hardware probe.
+ * The memory is the probe's: the daemon publishes none.
+ */
+export function machineOf(dashboard: Dashboard, product: ProductSnapshot | null): Machine {
+  const served = dashboard.fit_machine;
+  return {
+    gpuMib: served?.gpu_total_mib ?? dashboard.gpu?.memory_total_mib ?? product?.hardware.gpu[0]?.memory_mib ?? null,
+    budgetMib: served?.gpu_budget_mib ?? null,
+    ramBytes: product?.hardware.memory_bytes ?? null,
+  };
+}
+
+const RUNNING: readonly JobSnapshot['status'][] = ['queued', 'running'];
+
+/**
+ * The download of `row`'s weights. A job carries a label and no model key, so the row is found by
+ * the repository the label names, or by ending in the row's name; only a row whose file is not
+ * here can be waiting for one.
+ */
+export function downloadOf(row: CatalogRow, jobs: readonly JobSnapshot[]): Download | null {
+  if (row.artifact_available) return null;
+  const repo = row.model_ref ?? '';
+  const name = row.display_name;
+  const job = jobs.find(
+    (candidate) =>
+      candidate.stage === 'downloading' &&
+      RUNNING.includes(candidate.status) &&
+      ((repo !== '' && candidate.label.includes(repo)) || (name !== '' && candidate.label.endsWith(name))),
+  );
+  if (job === undefined) return null;
+  const percent = job.progress === null ? null : Math.min(100, Math.max(0, Math.round(job.progress * 100)));
+  return { job, percent };
+}
+
+/**
+ * The state the app has on the row of `key`, or `null` when the row is not the model the state is
+ * about. While a borrower holds the card and none of the daemon's own models is loaded, no row is:
+ * `live.model` is only the model last requested (a stale record), and that row reads as what it is,
+ * a model that is not loaded — never "lent", "paused" or "running". A model that was loaded when the
+ * lease began (`lent.modelLoaded`) keeps the lent wording on its row.
+ */
+function badgeOf(live: LiveState, key: string): LiveBadge | null {
+  if (borrowerHoldsGpu(live) || live.model?.key !== key || !MODEL_KINDS.includes(live.kind)) return null;
+  return { kind: live.kind, glyph: live.glyph, label: live.label };
+}
+
+function glyphOf(fit: Fit, badge: LiveBadge | null, download: Download | null, archived: boolean): GlyphName {
+  if (badge !== null) return badge.glyph;
+  if (download !== null) return 'dl';
+  // An archived card is not a model this PC can start: the dashed "nothing here" glyph, muted.
+  if (archived) return 'none';
+  return fit.kind === 'not-here' ? 'none' : 'stopped';
+}
+
+function groupOf(fit: Fit, badge: LiveBadge | null, download: Download | null, available: boolean, archived: boolean): Group {
+  // The archived card is in no group of the normal list: the Archive filter holds it, alone.
+  if (archived) return 'archived';
+  if (download !== null) return 'other';
+  if (badge?.kind === 'failed') return 'attention';
+  if (fit.kind === 'engine-missing' || fit.kind === 'too-big' || fit.kind === 'not-here') return 'attention';
+  return available || badge !== null ? 'ready' : 'other';
+}
+
+function haystackOf(row: CatalogRow): string {
+  return [row.key, row.display_name, row.alias, row.model_ref ?? '', row.file].join('\n').toLowerCase();
+}
+
+/** The date each catalog row's file arrived, by key: the product service read it of the file. */
+function datesOf(product: ProductSnapshot | null): ReadonlyMap<string, number> {
+  const dates = new Map<string, number>();
+  for (const row of product?.catalog.models ?? []) {
+    if (row.artifact_modified_ms !== null) dates.set(row.key, row.artifact_modified_ms);
+  }
+  return dates;
+}
+
+/** One item per served row, in the catalog's order. */
+export function buildItems(input: {
+  readonly dashboard: Dashboard;
+  readonly product: ProductSnapshot | null;
+  readonly live: LiveState;
+}): readonly ModelItem[] {
+  const { dashboard, product, live } = input;
+  const machine = machineOf(dashboard, product);
+  const jobs = product?.jobs ?? [];
+  const dates = datesOf(product);
+  const approval = dashboard.status.approval;
+  // the saved catalog first: it is current as soon as a write ends, the daemon's own reading a poll later
+  const defaultKey = shownKey(defaultName(product?.catalog.settings ?? null, dashboard.models.default_model), dashboard.models.models);
+  return dashboard.models.models.map((row) => {
+    const download = downloadOf(row, jobs);
+    const fit = fitOf(row, machine, download !== null);
+    const badge = badgeOf(live, row.key);
+    const archived = row.availability === 'archived';
+    return {
+      key: row.key,
+      name: row.display_name === '' ? row.key : row.display_name,
+      repo: row.model_ref ?? row.file,
+      row,
+      fit,
+      live: badge,
+      approval: approval.state === 'running' && approval.model === row.key,
+      isDefault: row.key === defaultKey,
+      archived,
+      download,
+      addedMs: dates.get(row.key) ?? null,
+      glyph: glyphOf(fit, badge, download, archived),
+      group: groupOf(fit, badge, download, row.available, archived),
+      haystack: haystackOf(row),
+    };
+  });
+}
