@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { EnergyBucket, EnergyHistory } from '../../../api/energy';
 import { createI18n } from '../../../i18n';
 import type { TariffInForce } from '../../energy/tariff';
-import { effectivePart, energyCardView, hasGaps, partsAvailable, reportedPart, sourceNote, type Part } from '../energyCard';
+import { effectivePart, energyCardView, hasGaps, partsAvailable, reportedPart, sourceNote, type Part } from '../energyCardModel';
 import type { RangeId } from '../series';
 
 // Every state of the Energy card (design §5 and §6): total with a price, without one, one part

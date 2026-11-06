@@ -2,7 +2,7 @@
 // laid on an even time grid, so that a stretch with no samples is a gap in the line; the speed
 // figures of a range, from the engine's per-request figures where it has them and from those samples
 // where it has none; the ranges the data can fill; and the notes for the gaps a GPU lease leaves.
-// (The energy card is made from the daemon's ledger, `energyCard.ts`: this module does no energy
+// (The energy card is made from the daemon's ledger, `energyCardModel.ts`: this module does no energy
 // arithmetic, and the arithmetic of a per-request figure lives in `../speed/speedMath.ts`.) Pure, so
 // that a test can run it over the fixtures. A number that is not reported is `null` and the screen
 // says so, never a zero.

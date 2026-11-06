@@ -5,7 +5,7 @@
 // bars — one bar per bucket, in `series-3`: watts are a quantity that belongs to a period, and a
 // bucket with no bar is one nothing was measured in. The card shares the page's zoom and cursor
 // with the speed card. The card adds nothing up: every figure is a field of the ledger's answer
-// (`energyCard.ts`). A daemon that keeps no ledger (an older one) is told in a sentence, with no
+// (`energyCardModel.ts`). A daemon that keeps no ledger (an older one) is told in a sentence, with no
 // price to set; a read that failed is an error with a way to try again, and never the same words.
 import { ArrowRight, Info } from 'lucide-react';
 import { useMemo, useState } from 'react';
@@ -26,7 +26,7 @@ import { NBSP } from '../../i18n';
 import { priceText } from '../energy/format';
 import { useTariff } from '../energy/useTariff';
 import type { LedgerRead } from '../energy/useLedger';
-import { effectivePart, energyCardView, overWords, partWord, partsAvailable, PARTS, type Part } from './energyCard';
+import { effectivePart, energyCardView, overWords, partWord, partsAvailable, PARTS, type Part } from './energyCardModel';
 import { Figure, Figures, Legend } from './parts';
 import { type RangeId } from './series';
 import { RANGE_LABEL } from './SpeedCard';

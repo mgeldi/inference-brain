@@ -13,7 +13,7 @@ import { PlainPill } from '../../components/ui/Tag';
 import { useI18n } from '../../i18n/react';
 import type { I18n } from '../../i18n';
 import { EN_DASH } from '../../lib/symbols';
-import { reports, sourceNote, type Part } from '../activity/energyCard';
+import { reports, sourceNote, type Part } from '../activity/energyCardModel';
 import { energyText, money, priceText } from './format';
 import type { TariffInForce } from './tariff';
 import { periodLabel, type Period } from './period';

@@ -4,7 +4,7 @@
 // one), and the energy is the daemon's watt hours in kWh. Nothing is added up here except the pick
 // of the highest bucket for the summary.
 import type { EnergyBucket, EnergyHistory } from '../../api/energy';
-import type { Part } from '../activity/energyCard';
+import type { Part } from '../activity/energyCardModel';
 
 export type Unit = 'cost' | 'energy';
 

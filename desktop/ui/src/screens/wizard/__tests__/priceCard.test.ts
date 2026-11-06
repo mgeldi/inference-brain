@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { FIRST_CURRENCY, priceEdit, showsPriceCard } from '../priceCard';
+import { FIRST_CURRENCY, priceEdit, showsPriceCard } from '../priceCardModel';
 
 // The electricity price the setup asks for (F17): when the card stands on the last step, and what a
 // typed amount becomes. The price is the background service's, written by the action the Settings →

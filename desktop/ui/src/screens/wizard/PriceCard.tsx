@@ -10,7 +10,7 @@ import { Card, CardBody, CardHeader } from '../../components/ui/Card';
 import { Field, Input } from '../../components/ui/Field';
 import { useI18n } from '../../i18n/react';
 import { useTariff } from '../energy/useTariff';
-import { FIRST_CURRENCY, priceEdit, showsPriceCard } from './priceCard';
+import { FIRST_CURRENCY, priceEdit, showsPriceCard } from './priceCardModel';
 
 /** The card, or nothing where it has no question to ask. */
 export function PriceCard() {

@@ -11,7 +11,7 @@ import { SegmentedControl } from '../../components/ui/SegmentedControl';
 import { Skeleton } from '../../components/ui/Skeleton';
 import type { MessageKey } from '../../i18n';
 import { useI18n } from '../../i18n/react';
-import { effectivePart, partWord, partsAvailable, PARTS, reportedPart, type Part } from '../activity/energyCard';
+import { effectivePart, partWord, partsAvailable, PARTS, reportedPart, type Part } from '../activity/energyCardModel';
 import { begun, frameValues, highest, valueOf, type Unit } from './chartData';
 import { energyText, kwhText, money } from './format';
 import { bucketLabel, bucketStarts, periodLabel, type Period } from './period';
