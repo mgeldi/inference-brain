@@ -10,7 +10,7 @@
 //   - the initial JavaScript (the scripts index.html loads, gzip) or the whole directory over budget.
 // It prints the measured sizes either way. Start at `audit`.
 import { readFileSync, readdirSync, statSync } from 'node:fs';
-import { dirname, join, relative, resolve } from 'node:path';
+import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 
@@ -74,7 +74,8 @@ export function audit(root, config, { fixture }) {
 
   const fonts = files.filter((file) => extension(file) === '.woff2').map((file) => relative(root, file));
   for (const stem of config.requiredFonts) {
-    if (!fonts.some((font) => font.split('/').pop()?.startsWith(stem))) {
+    // basename, not a split on '/': on Windows `relative` answers with backslashes.
+    if (!fonts.some((font) => basename(font).startsWith(stem))) {
       findings.push(`missing font: no ${stem}*.woff2 in the build`);
     }
   }
