@@ -8,7 +8,7 @@ use super::curation::{Curated, CuratedRole, Curation, Leads, Standing};
 use super::offer::Offer;
 use super::rank::recommend;
 use super::synthetic::{Fixture, GIB, Spec, file_of, machine_mib, offers_of, shipped_offers};
-use super::types::{PairRecommendation, Purpose};
+use super::types::{PairRecommendation, PairSpeed, PickBasis, Purpose};
 use crate::backend_kind::BackendKind;
 use crate::product::engine_recommendation::{Evidence, Machine};
 use crate::product::{GpuDevice, HardwareInventory};
@@ -393,4 +393,41 @@ fn the_rig_of_a_figure_counts_every_card() {
         !figure.same_rig(&cards(&[32_607, 24_576]), true),
         "every card must match"
     );
+}
+
+#[test]
+fn a_pair_states_the_basis_it_rests_on_and_only_this_rig_makes_it_measured() {
+    let plain = pair_of_two("", "");
+    let curated = pair_of_two("", CURATED_32);
+    let figure = |card_gib: u64| Evidence {
+        backend: BackendKind::LlamaCpp,
+        build: "b1".to_owned(),
+        flavour: String::new(),
+        model: plain[0].model_key(),
+        tokens_per_second: 60.0,
+        measured_on: "2026-10-12".to_owned(),
+        card_mib: Some(card_gib * GIB),
+        gpu_count: Some(1),
+        ram_mib: Some(64 * GIB),
+    };
+    let top = |offers: &[Offer], card_gib: u64, evidence: Vec<Evidence>| {
+        let mut fixture = Fixture::new(Some(card_gib), 64);
+        fixture.evidence = evidence;
+        let refs = offers.iter().collect::<Vec<_>>();
+        let list = recommend(&fixture.world(), &refs).lists.remove(0);
+        list.top.expect("a top")
+    };
+    assert_eq!(top(&plain, 32, vec![]).basis, PickBasis::Estimated);
+    assert_eq!(top(&curated, 32, vec![]).basis, PickBasis::Curated);
+    assert_eq!(top(&plain, 32, vec![figure(32)]).basis, PickBasis::Measured);
+    assert_eq!(
+        top(&curated, 32, vec![figure(32)]).basis,
+        PickBasis::Measured
+    );
+    // A figure of a card of another size is the comparison speed of the pair, never its basis.
+    let other = top(&plain, 24, vec![figure(32)]);
+    assert!(matches!(other.speed, Some(PairSpeed::Measured { .. })));
+    assert_eq!(other.basis, PickBasis::Estimated);
+    // A statement for a class this PC does not reach states nothing.
+    assert_eq!(top(&curated, 24, vec![]).basis, PickBasis::Estimated);
 }

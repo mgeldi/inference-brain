@@ -53,9 +53,9 @@ pub use locate_runtime::{
 pub(crate) use pairs::SetupDoor;
 pub use pairs::{
     FailBecause, JudgedOn, LeftOut, ManualBecause, NothingFits, Pair, PairBasis, PairLead,
-    PairMachine, PairRecommendation, PairRole, PairSetupRequest, PairSpeed, PartState, Placement,
-    PlacementKind, Pool, ProcessorBecause, Purpose, PurposeList, QualityTier, SetupError,
-    SetupPart, SetupProgress, SetupRoute, SkipBecause, SpeedClass,
+    PairMachine, PairRecommendation, PairRole, PairSetupRequest, PairSpeed, PartState, PickBasis,
+    Placement, PlacementKind, Pool, ProcessorBecause, Purpose, PurposeList, QualityTier,
+    SetupError, SetupPart, SetupProgress, SetupRoute, SkipBecause, SpeedClass,
 };
 pub use paths::{ProductPaths, models_dir_of};
 pub use recipes::RecipeError;

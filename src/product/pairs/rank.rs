@@ -37,8 +37,8 @@ use super::offer::Offer;
 use super::speed::{self, COMFORT_TPS, TOO_SLOW_TPS};
 use super::types::{
     EngineList, JudgedOn, LeftOut, ManualBecause, NothingFits, Pair, PairBasis, PairLead,
-    PairMachine, PairRecommendation, PairRole, PairSpeed, Placement, Pool, Purpose, PurposeList,
-    QualityTier, SetupRoute, SpeedClass,
+    PairMachine, PairRecommendation, PairRole, PairSpeed, PickBasis, Placement, Pool, Purpose,
+    PurposeList, QualityTier, SetupRoute, SpeedClass,
 };
 use super::world::{EngineFact, World};
 use crate::backend_kind::{BackendKind, ModelFormat};
@@ -329,6 +329,11 @@ fn judge_one(world: &World<'_>, index: usize, offer: &Offer) -> Option<Scored> {
         Some((placement, rate.shown)),
     );
     pair.cautions = cautions;
+    pair.basis = match (measured, stated.is_empty()) {
+        (true, _) => PickBasis::Measured,
+        (false, false) => PickBasis::Curated,
+        (false, true) => PickBasis::Estimated,
+    };
     Some(Scored {
         legacy: offer.curation.standing == Standing::Legacy,
         may_lead: offer.curation.may_lead(measured || !stated.is_empty()),
@@ -397,6 +402,7 @@ fn pair_of(
         needs_card_mib: needs.card_mib,
         needs_ram_mib: needs.ram_mib,
         cautions: Vec::new(),
+        basis: PickBasis::default(),
     }
 }
 

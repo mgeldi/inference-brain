@@ -279,6 +279,7 @@ function wirePair(entry: Row, top: boolean, lead: Lead) {
     ...(top ? { lead } : {}),
     needs_card_mib: fact.needsCard,
     needs_ram_mib: fact.needsRam,
+    basis: typeof entry.speed === 'string' ? 'estimated' : 'measured',
   };
 }
 
@@ -309,6 +310,7 @@ function manualPair() {
     setup: { kind: 'manual', because: 'needs_prepared_model' },
     needs_card_mib: null,
     needs_ram_mib: null,
+    basis: 'estimated',
   };
 }
 

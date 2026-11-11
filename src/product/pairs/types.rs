@@ -205,6 +205,23 @@ pub struct Pair {
     /// What this PC's state speaks against, empty for a clean pair.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub cautions: Vec<PairCaution>,
+    /// What the recommendation of this pair rests on.
+    #[serde(default)]
+    pub basis: PickBasis,
+}
+
+/// What the recommendation of one pair rests on, the most honest first: a measurement on exactly
+/// this rig, else a statement of the maintainer for this class, else an estimate. A measurement on
+/// other hardware stays a comparison speed and never makes a pair `measured`.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum PickBasis {
+    /// Measured on this very rig (`Evidence::same_rig`).
+    Measured,
+    /// An applicable statement of the maintainer, no measurement on this rig.
+    Curated,
+    #[default]
+    Estimated,
 }
 
 /// How many pairs of the list were left out, by cause.

@@ -35,6 +35,11 @@ export const recommend = {
     licence: 'Licence',
     why: 'Why',
   },
+  ground: {
+    measured: 'Measured on this PC',
+    curated: "Maintainer's recommendation",
+    estimated: 'Estimated',
+  },
   quality: {
     basic: 'Basic',
     good: 'Good',

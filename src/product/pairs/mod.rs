@@ -118,8 +118,8 @@ pub(crate) use setup::{Resolved, SetupDoor, validate as validate_setup};
 pub(crate) use shipped::MEASURED;
 pub use types::{
     JudgedOn, LeftOut, ManualBecause, NothingFits, Pair, PairBasis, PairLead, PairMachine,
-    PairRecommendation, PairRole, PairSpeed, Placement, PlacementKind, Pool, ProcessorBecause,
-    Purpose, PurposeList, QualityTier, SetupRoute, SpeedClass,
+    PairRecommendation, PairRole, PairSpeed, PickBasis, Placement, PlacementKind, Pool,
+    ProcessorBecause, Purpose, PurposeList, QualityTier, SetupRoute, SpeedClass,
 };
 
 /// The directory of a machine's own candidates, under the product data root.

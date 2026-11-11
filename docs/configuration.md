@@ -1546,6 +1546,9 @@ the same kind the engine with the better place in the engine ranking stays.
   A pair is *backed* when it is curated for this class or measured on this very rig. "Measured on
   this rig" needs the memory of every card to be readable and equal to the measured one, and never
   holds for a PC with no card.
+  Each pair states its **basis** (`basis` on the wire): `measured` only when it is measured on this
+  very rig as above, else `curated` when a statement applies to this class, else `estimated`. A figure
+  from other hardware stays visible as the comparison speed of the pair and never makes it `measured`.
 - **Left out**, counted by cause: too big for the memory, too slow, not enough free disk space for
   the download and the 1 GiB the download leaves (the free space of the disk the models folder is on is read in steps of a quarter of a GiB, rounded down, so that the snapshot does not change with every write), and an engine that cannot be used on this PC. When
   nothing is left, the list says why: memory not read, the least demanding candidate needs more than

@@ -34,6 +34,11 @@ export const recommendDe: Catalog['wizard']['recommend'] = {
     licence: 'Lizenz',
     why: 'Warum',
   },
+  ground: {
+    measured: 'Gemessen auf diesem PC',
+    curated: 'Empfehlung des Maintainers',
+    estimated: 'Geschätzt',
+  },
   quality: {
     basic: 'Einfach',
     good: 'Gut',

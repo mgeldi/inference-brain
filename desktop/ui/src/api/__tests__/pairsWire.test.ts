@@ -58,6 +58,7 @@ function lost(name: string, raw: unknown): string[] {
     if (pair.setup.kind === 'unknown') found.push(`${at}: setup`);
     if (pair.setup.kind === 'manual' && pair.setup.because === 'unknown') found.push(`${at}: why by hand`);
     if (pair.lead === 'unknown') found.push(`${at}: lead`);
+    if (pair.basis === 'unknown') found.push(`${at}: basis of the pick`);
     if (pair.purposes.includes('unknown')) found.push(`${at}: purposes`);
     if (pair.placement?.kind === 'unknown') found.push(`${at}: placement`);
     if (pair.speed?.kind === 'unknown') found.push(`${at}: speed`);

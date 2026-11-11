@@ -51,6 +51,8 @@ export const POOLS = ['card', 'system'] as const;
 export const PROCESSOR_BECAUSE = ['no_card', 'card_memory_unknown'] as const;
 /** What the speeds of the list rest on (`PairBasis`). */
 export const PAIR_BASES = ['estimated', 'measured'] as const;
+/** What one pair's recommendation rests on (`PickBasis`): a measurement on this very PC, the maintainer's statement, or an estimate. */
+export const PICK_BASES = ['measured', 'curated', 'estimated'] as const;
 
 export type PurposeId = (typeof PURPOSES)[number];
 export type SetupPartId = (typeof SETUP_PARTS)[number];
@@ -62,6 +64,7 @@ export type RoleId = (typeof PAIR_ROLES)[number] | 'unknown';
 export type LeadId = (typeof PAIR_LEADS)[number] | 'unknown';
 export type SpeedClassId = (typeof SPEED_CLASSES)[number] | 'unknown';
 export type ManualBecauseId = (typeof MANUAL_BECAUSE)[number] | 'unknown';
+export type PickBasisId = (typeof PICK_BASES)[number] | 'unknown';
 export type PoolId = (typeof POOLS)[number] | 'unknown';
 export type ProcessorBecauseId = (typeof PROCESSOR_BECAUSE)[number] | 'unknown';
 
@@ -215,6 +218,8 @@ const PairSchema = z
     needs_ram_mib: maybe(z.number()),
     /** Absent reads as none; a caution of a kind this build does not know is dropped. */
     cautions: tolerantList(PairCautionSchema),
+    /** What the recommendation of this pair rests on; absent or unknown reads as an estimate in the words. */
+    basis: word(PICK_BASES),
   })
   .refine((pair) => pair.id !== '');
 
