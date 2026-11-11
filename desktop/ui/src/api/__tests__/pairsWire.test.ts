@@ -85,7 +85,7 @@ describe('what the shell writes for the pairs', () => {
 // either side fails here.
 
 /** Keys that Rust leaves out of the document when empty (`skip_serializing_if`), which the reader gives a default. */
-const LEFT_OUT_WHEN_EMPTY = new Set(['lead', 'lowered_from', 'nothing', 'skipped', 'build_differs', 'gpu_layers']);
+const LEFT_OUT_WHEN_EMPTY = new Set(['lead', 'lowered_from', 'nothing', 'skipped', 'build_differs', 'gpu_layers', 'cautions']);
 
 describe('every key and every value the shell writes for the pairs', () => {
   it('arrives unchanged through the reader', () => {
@@ -236,6 +236,14 @@ describe('a producer that says less or more than this build knows', () => {
     expect(read.lists[0]?.purpose).toBe('unknown');
     expect(read.lists[0]?.top).toMatchObject({ role: 'unknown', quality: 'unknown', engine_route: { kind: 'unknown' }, setup: { kind: 'unknown' }, speed: { kind: 'estimated', class: 'unknown' } });
     expect(read.lists[0]?.nothing).toEqual({ because: 'unknown' });
+  });
+
+  it('reads the cautions of a pair, none when absent, and leaves out a kind it does not know', () => {
+    const read = (cautions?: unknown) => PairRecommendationSchema.parse({ lists: [{ purpose: 'general', top: { id: 'a', ...(cautions === undefined ? {} : { cautions }) } }] }).lists[0]?.top?.cautions;
+    const tight = { kind: 'commit_tight', needs_mib: 78533, free_mib: 79462 };
+    expect(read([tight])).toEqual([tight]);
+    expect(read()).toEqual([]);
+    expect(read([{ kind: 'from_the_future', x: 1 }, tight])).toEqual([tight]);
   });
 
   it('reads a measured speed without its figure as no speed', () => {

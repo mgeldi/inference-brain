@@ -7,6 +7,7 @@ import { hardwareWords } from '../../recipes/words';
 import { choicesOf, listOf } from '../pairs';
 import {
   basisWords,
+  cautionWords,
   compactWords,
   downloadWords,
   engineWords,
@@ -229,6 +230,14 @@ describe('the sentences around the list', () => {
     expect(nothingWords(de, disk)).toMatch(/^Zu wenig freier Speicherplatz/);
     expect(nothingWords(en, { because: 'memory_unread' })).toBe('The memory of this PC could not be read.');
     expect(nothingWords(de, { because: 'no_candidates' })).toBe('Dieser Build hat für diesen Zweck keine Empfehlung.');
+  });
+
+  it('words a commit caution in whole GB, the need rounded up and the free part down', () => {
+    const pair: Pick<Pair, 'cautions'> = { cautions: [{ kind: 'commit_tight', needs_mib: 78533, free_mib: 79462 }] };
+    expect(cautionWords(en, pair)[0]).toContain('This model needs about 77 GB of Windows memory reservation (commit), and 77 GB are free right now. That is too tight.');
+    expect(cautionWords(de, pair)[0]).toContain('Dieses Modell braucht etwa 77 GB Windows-Speicherreservierung (Commit), aktuell sind 77 GB frei. Das ist zu knapp.');
+    expect(cautionWords(en, { cautions: [{ kind: 'commit_tight', needs_mib: 1025, free_mib: 2047 }] })[0]).toContain('needs about 2 GB');
+    expect(cautionWords(en, { cautions: [] })).toEqual([]);
   });
 
   it('names a pair set up by hand with its engine', () => {

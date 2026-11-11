@@ -174,6 +174,19 @@ for (const lang of ['en', 'de'] as const) {
       // The line "why" belongs to the top only.
       await expect(fact(second, 'why')).toHaveCount(0);
     });
+
+  test('shows the caution of a pair beside its card, which stays selectable', async ({ page }) => {
+    await open(page, 'pairs=strata', 'dark', lang);
+    const section = page.getByRole('region', { name: lang === 'de' ? 'Empfohlen je Engine' : 'Recommended per engine' });
+    const caution = section.locator('[data-caution="commit_tight"]');
+    await expect(caution).toHaveCount(1);
+    await expect(caution).toContainText(lang === 'de' ? 'braucht etwa 77 GB Windows-Speicherreservierung (Commit)' : 'needs about 77 GB of Windows memory reservation (commit)');
+    await expect(caution).toContainText(lang === 'de' ? 'andere Programme schließen' : 'close other programs');
+    const grouped = section.getByRole('radio');
+    await grouped.last().click();
+    await expect(grouped.last()).toBeChecked();
+    await expect(primary(page)).toBeEnabled();
+  });
   });
 }
 

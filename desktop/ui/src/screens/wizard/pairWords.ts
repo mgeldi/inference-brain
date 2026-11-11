@@ -140,6 +140,16 @@ export function compactWords(i18n: I18n, pair: Pair): string {
   });
 }
 
+/** The warnings of a pair as one text each: whole GB, the need rounded up and the free part down, so that the words never look better than the figures. */
+export function cautionWords(i18n: I18n, pair: Pick<Pair, 'cautions'>): readonly string[] {
+  return pair.cautions.map((caution) =>
+    i18n.t('wizard.recommend.caution.commitTight', {
+      needs: i18n.format.number(Math.ceil(caution.needs_mib / MIB_PER_GB)),
+      free: i18n.format.number(Math.floor(caution.free_mib / MIB_PER_GB)),
+    }),
+  );
+}
+
 /** The sentence under the top pair: why it is the top. */
 export function leadWords(i18n: I18n, pair: Pick<Pair, 'lead'>): string | null {
   return pair.lead === null || pair.lead === 'unknown' ? null : i18n.dynamic(`wizard.recommend.why.${pair.lead}`);

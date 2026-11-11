@@ -72,6 +72,11 @@ export const recommendDe: Catalog['wizard']['recommend'] = {
     installedNoVersion: '{engine} · installiert',
     cpuBuild: 'Nutzt den Prozessor: {why}',
   },
+  caution: {
+    commitTight:
+      'Dieses Modell braucht etwa {needs} GB Windows-Speicherreservierung (Commit), aktuell sind {free} GB frei. Das ist zu knapp. Ein Start kann scheitern oder andere Programme zum Absturz bringen.',
+    help: 'Das hilft: andere Programme schließen oder die Windows-Auslagerungsdatei vergrößern. Ist eine kleinere Variante aufgeführt, ist sie die sicherere Wahl.',
+  },
   compact: '{quality} · {speed} · {memory} · {size}',
   why: {
     best_balance: 'Die besten Antworten bei angenehmem Tempo, die auf diesen PC passen.',

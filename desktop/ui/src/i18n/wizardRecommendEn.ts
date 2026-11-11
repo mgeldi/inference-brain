@@ -73,6 +73,11 @@ export const recommend = {
     installedNoVersion: '{engine} · installed',
     cpuBuild: 'Uses the processor: {why}',
   },
+  caution: {
+    commitTight:
+      'This model needs about {needs} GB of Windows memory reservation (commit), and {free} GB are free right now. That is too tight. Starting it can fail or make other programs crash.',
+    help: 'What helps: close other programs, or enlarge the Windows page file. If a smaller variant is listed, it is the safer choice.',
+  },
   compact: '{quality} · {speed} · {memory} · {size}',
   why: {
     best_balance: 'The best answers at a comfortable speed that fit this PC.',

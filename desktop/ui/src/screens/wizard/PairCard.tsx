@@ -5,12 +5,14 @@
 import type { Pair, PairMachine } from '../../api';
 import { OptionCard } from '../../components/domain/OptionCard';
 import { FitBar } from '../../components/domain/FitBar';
+import { Note } from '../../components/ui/Note';
 import { Tag } from '../../components/ui/Tag';
 import type { I18n, MessageKey } from '../../i18n';
 import { useI18n } from '../../i18n/react';
 import { MIDDLE_DOT } from '../../lib/symbols';
 import { barOf } from './pairs';
 import {
+  cautionWords,
   compactWords,
   downloadWords,
   engineWords,
@@ -98,7 +100,8 @@ export function PairCard(props: {
   const i18n = useI18n();
   const { pair, machine, chosen, top, cpuBuild = null } = props;
   const role = roleWords(i18n, pair);
-  return (
+  const cautions = cautionWords(i18n, pair);
+  const card = (
     <OptionCard
       value={pair.id}
       density="roomy"
@@ -106,5 +109,19 @@ export function PairCard(props: {
       aside={role === null ? undefined : <Tag data-role={pair.role} className={chosen ? 'border-line-hover!' : undefined}>{role}</Tag>}
       description={chosen ? <Chosen pair={pair} machine={machine} top={top} cpuBuild={cpuBuild} /> : compactWords(i18n, pair)}
     />
+  );
+  if (cautions.length === 0) return card;
+  // Beside the card, not in it: the card is one radio, and a notice inside would become part of its name.
+  return (
+    <div className="grid gap-1.5">
+      {card}
+      {cautions.map((words) => (
+        <div key={words} role="status" data-caution="commit_tight" className="ml-[26px]">
+          <Note>
+            {words} {i18n.t('wizard.recommend.caution.help')}
+          </Note>
+        </div>
+      ))}
+    </div>
   );
 }

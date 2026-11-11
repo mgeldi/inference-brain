@@ -335,7 +335,7 @@ function wireByEngine(rows: readonly Row[], lead: Lead) {
   const onVllm = (entry: Row, isTop: boolean) => ({ ...wirePair(entry, isTop, lead), backend: 'vllm' });
   return [
     { backend: 'llama-cpp', top: wirePair(top, true, lead), alternatives: alternatives.map((entry) => wirePair(entry, false, lead)) },
-    { backend: 'vllm', top: onVllm(first, true), alternatives: [onVllm(second, false)] },
+    { backend: 'vllm', top: onVllm(first, true), alternatives: [{ ...onVllm(second, false), cautions: [{ kind: 'commit_tight', needs_mib: 78533, free_mib: 79462 }] }] },
   ];
 }
 

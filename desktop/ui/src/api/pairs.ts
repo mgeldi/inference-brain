@@ -168,6 +168,11 @@ const SetupRouteSchema = z
     }
   });
 
+/** `PairCaution`: what this PC's state speaks against a pair. A kind this build does not know is left out. */
+const PairCautionSchema = z.discriminatedUnion('kind', [z.object({ kind: z.literal('commit_tight'), needs_mib: z.number(), free_mib: z.number() })]);
+
+export type PairCaution = z.output<typeof PairCautionSchema>;
+
 // --- a pair ----------------------------------------------------------------------------------------
 
 /**
@@ -208,6 +213,8 @@ const PairSchema = z
     /** The smallest card (MiB) the pair fits at its smallest memory, and the system memory (MiB) it needs on the processor. */
     needs_card_mib: maybe(z.number()),
     needs_ram_mib: maybe(z.number()),
+    /** Absent reads as none; a caution of a kind this build does not know is dropped. */
+    cautions: tolerantList(PairCautionSchema),
   })
   .refine((pair) => pair.id !== '');
 
