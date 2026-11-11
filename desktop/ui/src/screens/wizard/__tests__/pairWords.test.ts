@@ -237,9 +237,9 @@ describe('the sentences around the list', () => {
 
   it('words a commit caution in whole GB, the need rounded up and the free part down', () => {
     const pair: Pick<Pair, 'cautions'> = { cautions: [{ kind: 'commit_tight', needs_mib: 78533, free_mib: 79462 }] };
-    expect(cautionWords(en, pair)[0]).toContain('This model needs about 77 GB of Windows memory reservation (commit), and 77 GB are free right now. That is too tight.');
-    expect(cautionWords(de, pair)[0]).toContain('Dieses Modell braucht etwa 77 GB Windows-Speicherreservierung (Commit), aktuell sind 77 GB frei. Das ist zu knapp.');
-    expect(cautionWords(en, { cautions: [{ kind: 'commit_tight', needs_mib: 1025, free_mib: 2047 }] })[0]).toContain('needs about 2 GB');
+    expect(cautionWords(en, pair)[0]).toContain('Needs about 77 GB of memory reservation (commit) from Windows, 77 GB are free.');
+    expect(cautionWords(de, pair)[0]).toContain('Braucht etwa 77 GB Speicherreservierung (Commit) von Windows, frei sind 77 GB.');
+    expect(cautionWords(en, { cautions: [{ kind: 'commit_tight', needs_mib: 1025, free_mib: 2047 }] })[0]).toContain('Needs about 2 GB');
     expect(cautionWords(en, { cautions: [] })).toEqual([]);
   });
 

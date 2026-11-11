@@ -166,10 +166,10 @@ describe('the words of a served verdict', () => {
     expect(item.fit.kind).toBe('system');
     const en = verdictOf(item, createI18n('en'));
     expect(en.tone).toBe('tight');
-    expect(en.label).toContain('needs about 77 GB of Windows memory reservation (commit), and 74 GB are free');
-    expect(en.label).toContain('enlarge the page file by itself');
-    expect(verdictOf(item, createI18n('de')).label).toContain('braucht etwa 77 GB Windows-Speicherreservierung (Commit), aktuell sind 74 GB frei');
-    expect(verdictOf(item, createI18n('de')).label).toContain('Auslagerungsdatei selbst vergrößern');
+    expect(en.label).toContain('Needs about 77 GB of memory reservation (commit) from Windows, 74 GB are free');
+    expect(en.label).toContain('Windows can enlarge the page file');
+    expect(verdictOf(item, createI18n('de')).label).toContain('Braucht etwa 77 GB Speicherreservierung (Commit) von Windows, frei sind 74 GB');
+    expect(verdictOf(item, createI18n('de')).label).toContain('Windows die Auslagerungsdatei vergrößern kann');
   });
 
   it('`does_not_fit` says by how much, in both languages, and the bar says the same', async () => {

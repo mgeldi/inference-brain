@@ -134,7 +134,7 @@ export function PairCard(props: {
       {card}
       {cautions.map((words) => (
         <div key={words} role="status" data-caution="commit_tight" className="ml-[26px]">
-          <Note>
+          <Note tone="warn" lead={i18n.t('wizard.recommend.caution.lead')}>
             {words} {i18n.t('wizard.recommend.caution.help')}
           </Note>
         </div>

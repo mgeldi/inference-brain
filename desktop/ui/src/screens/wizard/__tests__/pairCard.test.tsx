@@ -83,3 +83,17 @@ describe('the order of the chosen card', () => {
     expect(html({ ...base, licence: 'bsd-3' }, true)).toContain('bsd-3');
   });
 });
+
+describe('the commit caution beside a card', () => {
+  const cautious: Pair = { ...base, cautions: [{ kind: 'commit_tight', needs_mib: 78533, free_mib: 79462 }] };
+
+  it('is a warning with a lead, about the memory reservation and not about fitting, in both languages', () => {
+    const en = html(cautious, true);
+    expect(en).toContain('bg-warn-soft');
+    expect(en).toContain('Tight memory reservation.');
+    expect(en).toContain('Needs about 77 GB of memory reservation (commit) from Windows, 77 GB are free.');
+    expect(en.slice(en.indexOf('data-caution'))).not.toMatch(/fit|RAM/);
+    expect(html(cautious, true, 'de')).toContain('Knappe Speicherreservierung.');
+    expect(html(base, true)).not.toContain('bg-warn-soft');
+  });
+});

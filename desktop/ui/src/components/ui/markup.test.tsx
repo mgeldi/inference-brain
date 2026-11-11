@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { LineChart } from '../charts/LineChart';
 import { TokenField } from '../domain/TokenField';
+import { Note } from './Note';
 import { SegmentedControl } from './SegmentedControl';
 import { Switch } from './Switch';
 import { Tag } from './Tag';
@@ -25,6 +26,23 @@ describe('tag_is_neutral_unless_strong', () => {
     expect(strong).toContain('bg-primary');
     expect(strong).toContain('text-on-primary');
     expect(strong).not.toContain('border-line-strong');
+  });
+});
+
+describe('note_is_plain_unless_warn', () => {
+  it('is a plain line by default and a tinted block with the warning sign for a warning', () => {
+    const words = { plain: 'Plain', warn: 'Warn', lead: 'Careful.' };
+    const plain = renderToStaticMarkup(<Note>{words.plain}</Note>);
+    const warn = renderToStaticMarkup(
+      <Note tone="warn" lead={words.lead}>
+        {words.warn}
+      </Note>,
+    );
+
+    expect(plain).not.toContain('bg-warn-soft');
+    expect(warn).toContain('bg-warn-soft');
+    expect(warn).toContain('text-warn-fg');
+    expect(warn).toContain('Careful.');
   });
 });
 

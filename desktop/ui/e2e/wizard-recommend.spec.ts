@@ -180,7 +180,7 @@ for (const lang of ['en', 'de'] as const) {
     const section = page.getByRole('region', { name: lang === 'de' ? 'Weitere Engines' : 'Other engines' });
     const caution = section.locator('[data-caution="commit_tight"]');
     await expect(caution).toHaveCount(1);
-    await expect(caution).toContainText(lang === 'de' ? 'braucht etwa 77 GB Windows-Speicherreservierung (Commit)' : 'needs about 77 GB of Windows memory reservation (commit)');
+    await expect(caution).toContainText(lang === 'de' ? 'Braucht etwa 77 GB Speicherreservierung (Commit) von Windows' : 'Needs about 77 GB of memory reservation (commit) from Windows');
     await expect(caution).toContainText(lang === 'de' ? 'andere Programme schließen' : 'close other programs');
     const grouped = section.getByRole('radio');
     await grouped.last().click();
