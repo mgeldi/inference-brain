@@ -94,6 +94,21 @@ pub(crate) fn memory_total() -> Option<u64> {
     host_memory().map(|memory| memory.total_bytes)
 }
 
+/// One display adapter as the system lists it: the name of its driver, the hardware id that names
+/// its PCI vendor (`PCI\VEN_1002&DEV_744C...`) and its dedicated memory where the system states it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct DisplayAdapter {
+    pub(crate) name: String,
+    pub(crate) hardware_id: String,
+    pub(crate) memory_bytes: Option<u64>,
+}
+
+/// The display adapters this system lists, in its order; none where this build reads none (every
+/// system for now).
+pub(crate) fn display_adapters() -> Vec<DisplayAdapter> {
+    Vec::new()
+}
+
 /// The processor's own name as the system states it (`AMD Ryzen 7 9800X3D 8-Core Processor`);
 /// `None` where the system names none this build reads (Windows, a CPU whose `cpuinfo` has no
 /// `model name`). Never a guess: the window shows the thread count alone then.

@@ -110,3 +110,24 @@ fn the_capability_is_a_string_on_the_wire_and_an_absent_key_reads_as_not_stated(
     let read: GpuDevice = serde_json::from_value(written).unwrap();
     assert_eq!(read.compute_cap, Some(ComputeCap::new(12, 0)));
 }
+
+#[test]
+fn display_adapters_add_their_amd_cards_behind_the_other_sources() {
+    let adapter = |name: &str, bytes: u64| crate::platform::machine::DisplayAdapter {
+        name: name.into(),
+        hardware_id: r"PCI\VEN_1002&DEV_744C".into(),
+        memory_bytes: Some(bytes),
+    };
+    let facts = HostFacts {
+        path: std::ffi::OsString::new(),
+        sysfs: SysfsRoots::default(),
+        adapters: vec![
+            adapter("AMD Radeon(TM) Graphics", 2 << 30),
+            adapter("AMD Radeon RX 7900 XTX", 24 << 30),
+            adapter("AMD Radeon RX 6800", 16 << 30),
+        ],
+    };
+    let cards = inspect_hardware(&facts).gpu;
+    let names: Vec<&str> = cards.iter().map(|card| card.name.as_str()).collect();
+    assert_eq!(names, ["AMD Radeon RX 7900 XTX", "AMD Radeon RX 6800"]);
+}

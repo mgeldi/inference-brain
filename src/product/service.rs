@@ -517,6 +517,7 @@ impl ProductService {
             &HostFacts {
                 path: path.to_os_string(),
                 sysfs,
+                adapters: Vec::new(),
             },
         )
     }
@@ -1357,6 +1358,7 @@ fn inspect_hardware(facts: &HostFacts) -> HardwareInventory {
         .flat_map(query_gpus)
         .collect::<Vec<GpuDevice>>();
     gpu.extend(sysfs_cards(&facts.sysfs));
+    gpu.extend(super::gpu_adapters::amd_cards(&facts.adapters));
     let memory_bytes = crate::platform::machine::memory_total();
     let mut inventory = HardwareInventory {
         os: std::env::consts::OS.into(),
@@ -1386,6 +1388,8 @@ struct HostFacts {
     path: std::ffi::OsString,
     /// Where the kernel's cards are.
     sysfs: SysfsRoots,
+    /// The display adapters the system lists, where it lists them as text.
+    adapters: Vec<crate::platform::machine::DisplayAdapter>,
 }
 
 impl HostFacts {
@@ -1394,6 +1398,7 @@ impl HostFacts {
         Self {
             path: std::env::var_os("PATH").unwrap_or_default(),
             sysfs: SysfsRoots::of_this_system(),
+            adapters: crate::platform::machine::display_adapters(),
         }
     }
 }

@@ -10,6 +10,7 @@ mod engine_version;
 mod error;
 mod fetch;
 mod glibcxx;
+mod gpu_adapters;
 mod gpu_facts;
 mod gpu_sysfs;
 mod hibernation_edit;

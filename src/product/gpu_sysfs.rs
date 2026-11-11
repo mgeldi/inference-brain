@@ -31,7 +31,7 @@ use std::io::Read;
 use std::path::{Path, PathBuf};
 
 /// The PCI vendor of AMD's display devices, as ATI left them.
-const AMD: u16 = 0x1002;
+pub(super) const AMD: u16 = 0x1002;
 /// The PCI vendor of Intel's display devices.
 const INTEL: u16 = 0x8086;
 /// The PCI classes of a display device: VGA compatible, 3D controller, and the rest of the class.
