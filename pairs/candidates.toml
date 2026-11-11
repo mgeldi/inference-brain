@@ -532,6 +532,11 @@ key_length = 256
 value_length = 256
 expert_count = 512
 expert_used_count = 10
+full_attention_interval = 4
+ssm_conv_kernel = 4
+ssm_state_size = 128
+ssm_group_count = 16
+ssm_inner_size = 6144
 dense_bytes = 4640248320
 table_bytes = 28800138240
 
