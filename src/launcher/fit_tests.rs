@@ -177,7 +177,7 @@ fn a_model_whose_holding_the_host_did_not_report_leaves_the_budget_unknown() {
     // A 24 GiB model runs on a 32 GiB card with 7 GiB free, and the host does not attribute
     // device memory to processes (nvidia-smi on WDDM, WSL). What a restart has is unknown, as it
     // is for the preflight: no row is judged as if the model held nothing.
-    let memory = row_memory(&board(Some(4_242), None), Some(65_536 * MIB));
+    let memory = row_memory(&board(Some(4_242), None), Some(65_536 * MIB), None);
     assert_eq!(memory.vram_total_mib, Some(32_607));
     assert_eq!(
         memory.vram_free_mib, None,
@@ -204,7 +204,7 @@ fn a_model_whose_holding_the_host_did_not_report_leaves_the_budget_unknown() {
     assert_eq!(row_fit(&huge, &memory).verdict, FitVerdict::DoesNotFit);
 
     // The same card with the holding listed has its budget, and the big row fits it.
-    let listed = row_memory(&board(Some(4_242), Some(26_000)), Some(65_536 * MIB));
+    let listed = row_memory(&board(Some(4_242), Some(26_000)), Some(65_536 * MIB), None);
     assert_eq!(row_fit(&big, &listed).verdict, FitVerdict::Gpu);
 }
 
@@ -442,7 +442,7 @@ fn the_verdict_never_invents_a_share_of_the_weights_for_the_card_to_hold() {
 
 #[test]
 fn a_board_sample_becomes_the_machine_the_row_is_judged_against() {
-    let memory = row_memory(&board(Some(4_242), Some(12_000)), Some(65_536 * MIB));
+    let memory = row_memory(&board(Some(4_242), Some(12_000)), Some(65_536 * MIB), None);
     assert_eq!(memory.vram_total_mib, Some(32_607));
     assert_eq!(
         memory.vram_free_mib,
@@ -466,7 +466,7 @@ fn a_board_sample_becomes_the_machine_the_row_is_judged_against() {
     // weights, 8192 tokens: 29696 + 2048 + 128.
     let llama = row(BackendKind::LlamaCpp, Some(29 * GIB), 8_192, false);
     assert_eq!(row_fit(&llama, &memory).verdict, FitVerdict::Gpu);
-    let cold = row_memory(&board(None, None), Some(65_536 * MIB));
+    let cold = row_memory(&board(None, None), Some(65_536 * MIB), None);
     assert_eq!(
         row_fit(&llama, &cold).verdict,
         FitVerdict::DoesNotFit,
@@ -477,7 +477,7 @@ fn a_board_sample_becomes_the_machine_the_row_is_judged_against() {
 #[test]
 fn a_board_that_was_not_read_states_no_card() {
     for sample in [GpuDto::pending(), unavailable("no driver")] {
-        let memory = row_memory(&sample, Some(65_536 * MIB));
+        let memory = row_memory(&sample, Some(65_536 * MIB), None);
         assert_eq!(memory.vram_total_mib, None);
         assert_eq!(memory.vram_free_mib, None);
         assert_eq!(memory.engine_holds_mib, None);
@@ -492,7 +492,7 @@ fn a_board_that_was_not_read_states_no_card() {
 #[test]
 fn a_board_with_no_model_on_it_judges_against_the_free_figure() {
     // No process and no memory: a card with nothing on it, its free figure is the budget.
-    let memory = row_memory(&board(None, None), None);
+    let memory = row_memory(&board(None, None), None, None);
     assert_eq!(memory.vram_total_mib, Some(32_607));
     assert_eq!(memory.vram_free_mib, Some(30_317));
     assert_eq!(memory.engine_holds_mib, None);
@@ -500,6 +500,15 @@ fn a_board_with_no_model_on_it_judges_against_the_free_figure() {
         memory.ram_total_mib, None,
         "a host that did not report its memory says nothing"
     );
+}
+#[test]
+fn the_commit_the_host_reports_stands_in_the_facts_a_row_is_judged_against() {
+    let board = board(None, None);
+    assert_eq!(
+        row_memory(&board, None, Some(1_536)).commit_free_mib,
+        Some(1_536)
+    );
+    assert_eq!(row_memory(&board, None, None).commit_free_mib, None);
 }
 
 // The parity between the verdict a row carries and the OOM preflight of the launch it describes.

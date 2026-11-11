@@ -175,8 +175,8 @@ impl LaunchAsk {
     }
 
     /// Whether, and against what, the launch is judged.
-    pub(super) fn preflight(&self) -> PreflightAsk {
-        self.preflight
+    pub(super) fn preflight(&self) -> &PreflightAsk {
+        &self.preflight
     }
 }
 

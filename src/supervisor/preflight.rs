@@ -33,7 +33,7 @@ use crate::sync::LockExt;
 use std::sync::{Arc, Mutex};
 
 /// Whether a launch is checked against the memory of the machine, and with what.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(crate) enum PreflightAsk {
     /// The launch is not checked.
     #[default]
@@ -43,7 +43,7 @@ pub(crate) enum PreflightAsk {
     /// not read or states too little), is checked against `memory`; a block is refused unless
     /// `overridden`.
     Check {
-        memory: MemoryFacts,
+        memory: Box<MemoryFacts>,
         weights_bytes: u64,
         projector: ProjectorBytes,
         shape: Option<KvShape>,
@@ -74,7 +74,7 @@ pub(crate) fn ask_for_switch(
         return PreflightAsk::Skip;
     };
     PreflightAsk::Check {
-        memory: MemoryFacts::sample(&*gpu, outgoing),
+        memory: Box::new(MemoryFacts::sample(&*gpu, outgoing)),
         weights_bytes: files.weights_bytes,
         projector: files.projector,
         shape: files.shape,

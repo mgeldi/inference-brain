@@ -167,18 +167,25 @@ impl LaunchFigures {
 /// unknown. The holding of the model that runs is read as the preflight reads it: a board that
 /// lists the model's process memory has it, a board that names the process and lists no memory
 /// has an unreadable holding (the budget is unknown), and a card with no model has none.
-pub(crate) fn row_memory(gpu: &GpuDto, ram_total_bytes: Option<u64>) -> MemoryFacts {
+pub(crate) fn row_memory(
+    gpu: &GpuDto,
+    ram_total_bytes: Option<u64>,
+    commit_free_mib: Option<u64>,
+) -> MemoryFacts {
     let holding = match (gpu.model_memory_mib(), gpu.model_pid()) {
         (Some(held), _) => Holding::Known(u64::from(held)),
         (None, Some(_)) => Holding::Unreadable,
         (None, None) => Holding::Absent,
     };
-    MemoryFacts::of(&MemoryReading {
-        total_mib: gpu.memory_total_mib(),
-        free_mib: gpu.memory_free_mib(),
-        ram_total_mib: ram_total_bytes.map(|bytes| bytes / BYTES_PER_MIB),
-        holding,
-    })
+    MemoryFacts {
+        commit_free_mib,
+        ..MemoryFacts::of(&MemoryReading {
+            total_mib: gpu.memory_total_mib(),
+            free_mib: gpu.memory_free_mib(),
+            ram_total_mib: ram_total_bytes.map(|bytes| bytes / BYTES_PER_MIB),
+            holding,
+        })
+    }
 }
 
 /// The `fit_machine` object of a model list: the card the rows were judged against.

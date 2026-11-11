@@ -35,6 +35,7 @@ fn the_host_memory_is_total_and_available_in_bytes_of_one_bounded_read() {
         Some(HostMemory {
             total_bytes: 16_384 * 1024,
             available_bytes: Some(4_096 * 1024),
+            commit_available_bytes: None,
         })
     );
 }
@@ -51,6 +52,7 @@ fn a_kernel_that_names_no_available_line_says_nothing_of_it() {
         Some(HostMemory {
             total_bytes: 16_384 * 1024,
             available_bytes: None,
+            commit_available_bytes: None,
         })
     );
 }

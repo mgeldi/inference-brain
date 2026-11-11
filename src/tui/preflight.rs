@@ -200,6 +200,7 @@ mod tests {
             vram_total_mib: Some(32_768),
             vram_free_mib: Some(32_000),
             ram_total_mib: Some(65_536),
+            commit_free_mib: None,
             engine_holds_mib: None,
         }
     }
@@ -220,6 +221,7 @@ mod tests {
             vram_total_mib: Some(32_000),
             vram_free_mib: Some(30_000),
             ram_total_mib: Some(60_000),
+            commit_free_mib: None,
             engine_holds_mib: Some(2_000),
         }
     }

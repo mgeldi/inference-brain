@@ -150,6 +150,8 @@ pub(crate) struct MemoryFacts {
     /// The system memory of the host. Total, not available: a busy host (page cache, the model
     /// that is about to stop) must not make a launch look impossible.
     pub(crate) ram_total_mib: Option<u64>,
+    /// The commit charge the host can still grant; `None` where it does not say (Linux).
+    pub(crate) commit_free_mib: Option<u64>,
     /// The device memory the model that is about to stop holds on the card, as far as the host
     /// reported it: absent for a cold start (nothing runs) and for a process whose holding cannot
     /// be read. The same reading that makes [`Self::vram_free_mib`] known.
@@ -173,6 +175,7 @@ impl MemoryFacts {
             vram_free_mib: reading.free_after(),
             ram_total_mib: reading.ram_total_mib,
             engine_holds_mib: reading.holding.mib(),
+            commit_free_mib: None,
         }
     }
 

@@ -69,8 +69,12 @@ impl FitLedger {
 /// `ram_total_bytes` of system memory, and the card the list was judged against beside them. A row
 /// already carrying a `fit` gets it written again: the verdict is the current board's, and one row
 /// of one document never states two of them.
-pub(super) fn apply_fit(snapshot: &mut PublishedSnapshot, ram_total_bytes: Option<u64>) {
-    let memory = row_memory(&snapshot.gpu, ram_total_bytes);
+pub(super) fn apply_fit(
+    snapshot: &mut PublishedSnapshot,
+    ram_total_bytes: Option<u64>,
+    commit_free_mib: Option<u64>,
+) {
+    let memory = row_memory(&snapshot.gpu, ram_total_bytes, commit_free_mib);
     for row in &mut snapshot.models.models {
         let fit = row_fit(row, &memory);
         row.fit = Some(fit);

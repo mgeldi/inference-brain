@@ -61,6 +61,7 @@ pub(super) fn machine(ram: u64) -> MemoryFacts {
         vram_total_mib: Some(32_000),
         vram_free_mib: Some(100),
         ram_total_mib: Some(ram),
+        commit_free_mib: None,
         engine_holds_mib: None,
     }
     .emptied()

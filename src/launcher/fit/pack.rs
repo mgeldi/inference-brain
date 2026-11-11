@@ -36,7 +36,15 @@
 //! system_memory  iff  the arena:  in_ram + locked <= usable
 //!                     the mapping: no gate beyond `locked`
 //! does_not_fit   otherwise
+//!
+//! commit   = dense + kv_window + projector + draft_head + allowance + kv_pinned + table_in_ram
+//!            + (arena: expert  |  mapping: the experts the card holds)
+//! does_not_fit   also iff  the host reports its free commit and  commit > commit_free
 //! ```
+//!
+//! Windows grants memory against the commit limit, and under WDDM every allocation on the card is
+//! charged to the commit as well (Strata-Control `setup.py`, 0.1.57); a host with little free
+//! commit refuses a launch the sums above accept. Linux reports no commit and the rule is as above.
 //!
 //! The daemon reads the host's **total** memory, and the engine judges its arena against the
 //! memory *available*: the headroom stands in for what the operating system and other programs
@@ -152,7 +160,7 @@ pub(crate) fn placed(
     let Placement {
         verdict: FitVerdict::Gpu | FitVerdict::SystemMemory,
         on_card: Some(on_card),
-    } = place(figures, memory)
+    } = within_commit(place(figures, memory), figures, memory)
     else {
         return split;
     };
@@ -173,7 +181,7 @@ pub(crate) fn placed(
 /// The verdict on a Pack launch against `memory`, per the module header. A figure the row does
 /// not state, and a machine figure the host did not report, leave `unknown`.
 pub(crate) fn verdict(figures: PackFigures, memory: &MemoryFacts) -> FitVerdict {
-    place(figures, memory).verdict
+    within_commit(place(figures, memory), figures, memory).verdict
 }
 
 /// The verdict and the share of the experts the card's cache holds.
@@ -244,6 +252,44 @@ fn place(figures: PackFigures, memory: &MemoryFacts) -> Placement {
     Placement {
         verdict,
         on_card: Some(on_card),
+    }
+}
+
+/// What the launch charges the host's commit, per the module header: everything but the experts
+/// the card's cache holds, which the arena counts whole and the mapping counts as `on_card`
+/// (WDDM charges each card allocation to the commit as well). `None` where a part is unknown.
+fn commit_need(figures: PackFigures, on_card: u64) -> Option<u64> {
+    let experts = match figures.hold {
+        ExpertHold::Arena => figures.expert_mib?,
+        ExpertHold::FileCache => on_card,
+    };
+    Some(
+        figures
+            .dense_mib?
+            .saturating_add(figures.kv_window_mib?)
+            .saturating_add(figures.projector_mib?)
+            .saturating_add(figures.draft_mib?)
+            .saturating_add(figures.allowance_mib)
+            .saturating_add(figures.kv_pinned_mib?)
+            .saturating_add(table_in_ram(figures)?)
+            .saturating_add(experts),
+    )
+}
+
+/// `placement`, turned to `does_not_fit` when the host reports less free commit than the launch
+/// charges ([`commit_need`]); unchanged where the host reports none (Linux) or the row is not placed.
+fn within_commit(placement: Placement, figures: PackFigures, memory: &MemoryFacts) -> Placement {
+    let (FitVerdict::Gpu | FitVerdict::SystemMemory, Some(on_card), Some(free)) =
+        (placement.verdict, placement.on_card, memory.commit_free_mib)
+    else {
+        return placement;
+    };
+    match commit_need(figures, on_card) {
+        Some(need) if need > free => Placement {
+            verdict: FitVerdict::DoesNotFit,
+            on_card: None,
+        },
+        _ => placement,
     }
 }
 

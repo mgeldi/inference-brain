@@ -72,6 +72,7 @@ fn machine(free: u64, ram: u64) -> MemoryFacts {
         vram_total_mib: Some(32_000),
         vram_free_mib: Some(free),
         ram_total_mib: Some(ram),
+        commit_free_mib: None,
         engine_holds_mib: None,
     }
 }
@@ -416,6 +417,7 @@ fn a_finding_has_its_words_and_its_figures_together() {
         vram_total_mib: Some(32_000),
         vram_free_mib: None,
         ram_total_mib: Some(60_000),
+        commit_free_mib: None,
         engine_holds_mib: None,
     };
     let block = Preflight {

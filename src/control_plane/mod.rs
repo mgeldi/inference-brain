@@ -996,7 +996,7 @@ impl ControlPlane {
         published.gpu = gpu.unwrap_or_else(GpuDto::pending);
         // The rows of the list this publish serves are judged against the board of the same
         // publish (T-09G), so `/models` and the dashboard's model list answer one verdict per row.
-        model_fit::apply_fit(&mut published, self.ram_total_bytes);
+        model_fit::apply_fit(&mut published, self.ram_total_bytes, memory.commit_free_mib);
         if progress.is_some() {
             published.set_load_progress(progress);
         }

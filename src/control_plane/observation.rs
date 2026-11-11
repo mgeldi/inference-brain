@@ -172,6 +172,7 @@ fn publish_reads(
     reads: BackendReads,
     recorded_peak: Option<u64>,
     ram_total_bytes: Option<u64>,
+    commit_free_mib: Option<u64>,
 ) {
     published.runtime.slots = reads.slots;
     published.runtime.slots_error = reads.slots_error;
@@ -187,7 +188,7 @@ fn publish_reads(
     // The rows of the model list this pass serves are judged against the board it just wrote
     // (T-09G): the same figures `GET /gpu` answers with, so a card and the dashboard's rail
     // cannot disagree about what the launch will have.
-    model_fit::apply_fit(published, ram_total_bytes);
+    model_fit::apply_fit(published, ram_total_bytes, commit_free_mib);
 }
 
 /// What the board sample says for one point of the telemetry ring: the utilisation, the power and
@@ -276,6 +277,7 @@ impl ControlPlane {
             .lock_recover()
             .observe(process.generation, Instant::now());
         let reads = self.read_backend(&process, sensors);
+        let commit_free_mib = (self.host_memory)().commit_free_mib;
         let Some(guard) = supervisor.try_lock_recover() else {
             return;
         };
@@ -292,7 +294,13 @@ impl ControlPlane {
         self.follow_request_history(&published, process.generation);
         self.account_energy(&mut published, &process, &reads, &model_history);
         self.follow_telemetry_history(&published, &process, &reads, slot_speeds);
-        publish_reads(&mut published, reads, recorded_peak, self.ram_total_bytes);
+        publish_reads(
+            &mut published,
+            reads,
+            recorded_peak,
+            self.ram_total_bytes,
+            commit_free_mib,
+        );
         self.observed
             .store(true, std::sync::atomic::Ordering::Release);
     }

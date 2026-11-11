@@ -167,6 +167,8 @@ pub(crate) struct HostMemory {
     pub(crate) total_bytes: u64,
     /// Physical memory available now. Older Linux kernels may report only the total.
     pub(crate) available_bytes: Option<u64>,
+    /// Commit charge still available (Windows `ullAvailPageFile`); `None` elsewhere.
+    pub(crate) commit_available_bytes: Option<u64>,
 }
 
 /// The host's memory, from the file the kernel keeps it in; `None` where the system names none.
@@ -189,6 +191,9 @@ pub(crate) fn host_memory() -> Option<HostMemory> {
     (read != 0 && status.ullTotalPhys > 0).then_some(HostMemory {
         total_bytes: status.ullTotalPhys,
         available_bytes: Some(status.ullAvailPhys),
+        // The commit still available to this process: a system-managed page file that could grow
+        // is not counted, and a running model's charge is already taken out of it.
+        commit_available_bytes: Some(status.ullAvailPageFile),
     })
 }
 
@@ -200,6 +205,7 @@ fn host_memory_at(path: &Path) -> Option<HostMemory> {
     Some(HostMemory {
         total_bytes: meminfo_bytes(&text, "MemTotal")?,
         available_bytes: meminfo_bytes(&text, "MemAvailable"),
+        commit_available_bytes: None,
     })
 }
 

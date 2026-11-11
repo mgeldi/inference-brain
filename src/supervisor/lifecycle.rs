@@ -272,7 +272,7 @@ impl Supervisor {
     ) -> Result<SwitchOutcome, ControlError> {
         let requested_key = plan.built().model_key.clone();
         // Before anything stops: a launch that cannot fit leaves the old model serving.
-        let finding = self.preflight_launch(plan, &ask.preflight())?;
+        let finding = self.preflight_launch(plan, ask.preflight())?;
         let preflight = finding.as_ref().map(|finding| finding.line.clone());
         let preflight_facts = finding.map(|finding| finding.facts);
         match self.start_plan(plan, ask.with_secrets(secrets)) {

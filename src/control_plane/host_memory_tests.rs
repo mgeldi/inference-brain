@@ -1,7 +1,7 @@
 //! The host's memory figures, from a synthetic meminfo to the two numbers of the document, and
 //! what `fill` leaves alone.
 
-use crate::control_plane::host_memory::{figures, fill};
+use crate::control_plane::host_memory::{Figures, figures, fill};
 use crate::platform::machine::HostMemory;
 use crate::protocol::host::HostDto;
 use crate::protocol::to_value;
@@ -17,34 +17,59 @@ pub(super) fn fixed(
     total: Option<u64>,
     used: Option<u64>,
 ) -> crate::control_plane::host_memory::Reader {
-    Box::new(move || (total, used))
+    Box::new(move || Figures {
+        total_mib: total,
+        used_mib: used,
+        commit_free_mib: None,
+    })
 }
 
 fn host(total_gib: u64, available: Option<u64>) -> Option<HostMemory> {
     Some(HostMemory {
         total_bytes: total_gib * GIB,
         available_bytes: available.map(|gib| gib * GIB),
+        commit_available_bytes: None,
     })
 }
 
 #[test]
 fn the_two_lines_become_the_installed_size_and_the_use_in_mib() {
-    assert_eq!(figures(host(16, Some(4))), (Some(16_384), Some(12_288)));
+    assert_eq!(
+        figures(host(16, Some(4))),
+        Figures {
+            total_mib: Some(16_384),
+            used_mib: Some(12_288),
+            commit_free_mib: None,
+        }
+    );
 }
 
 #[test]
 fn a_kernel_that_names_no_available_figure_says_the_installed_size_alone() {
-    assert_eq!(figures(host(16, None)), (Some(16_384), None));
+    assert_eq!(
+        figures(host(16, None)),
+        Figures {
+            total_mib: Some(16_384),
+            ..Figures::default()
+        }
+    );
 }
 
 #[test]
 fn a_host_that_answers_nothing_says_neither_number() {
-    assert_eq!(figures(None), (None, None));
+    assert_eq!(figures(None), Figures::default());
 }
 
 #[test]
 fn an_available_figure_past_the_total_is_no_negative_use() {
-    assert_eq!(figures(host(16, Some(20))), (Some(16_384), Some(0)));
+    assert_eq!(
+        figures(host(16, Some(20))),
+        Figures {
+            total_mib: Some(16_384),
+            used_mib: Some(0),
+            commit_free_mib: None,
+        }
+    );
 }
 
 #[test]

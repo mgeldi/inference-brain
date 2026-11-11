@@ -142,7 +142,7 @@ fn switch_to(
 /// The memory a check was measured with.
 fn memory_of(ask: PreflightAsk) -> MemoryFacts {
     match ask {
-        PreflightAsk::Check { memory, .. } => memory,
+        PreflightAsk::Check { memory, .. } => *memory,
         PreflightAsk::Skip => panic!("the switch was not checked"),
     }
 }

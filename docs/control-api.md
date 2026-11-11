@@ -686,7 +686,12 @@ on the backend. Four rules, in the words the rows use:
   `--ple-io ram`, and under the arena the experts the card's cache does not hold) is judged against
   the host's **total** memory less the engine's own 4 GiB headroom; the engine itself judges
   against the memory *available*, so a busy host can still refuse a launch this rule calls
-  `system_memory`. The projector of these rows is read by the flag the engine's artifact table
+  `system_memory`. On Windows the daemon also reads the commit still free (`ullAvailPageFile`) and
+  charges the launch against it: the dense part, the KV window, the projector, the draft head,
+  the allowance, the pinned KV and a locked table, plus every expert under the arena or only the
+  experts the card holds under `--mmap-experts` (WDDM charges card allocations to the commit as
+  well); a launch past the free commit is `does_not_fit`, and a host that reports none (Linux)
+  leaves the rule as it is. The projector of these rows is read by the flag the engine's artifact table
   declares it under (`--mmproj`, which the Strata adapter writes for a `--vision` launch from the
   row's `mmproj`); Strata names no knob field for it, and an engine whose artifact table names no
   projector — PolyStrata among them — has none.
@@ -749,6 +754,9 @@ that draws the bar of a row against the budget reads that budget and states no f
 arithmetic of its own. The dashboard's copy is additive: a client that reads the card inside
 `models` keeps working, and an older daemon has no `fit_machine` part, which a client reads as "the
 daemon did not judge" and answers `unknown` for every row.
+
+The host's free commit is a figure of the same judging, and it stands in no object: the verdict of a
+Pack row that fails it is `does_not_fit`, with no field naming the reason.
 
 | Field | Meaning |
 | --- | --- |

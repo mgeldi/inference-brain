@@ -670,3 +670,55 @@ fn the_pack_figures_read_the_window_within_the_footprint_and_the_engine_owns_the
         "the same allowance the estimate counts"
     );
 }
+
+/// The roomy machine with `commit` MiB of free commit, as Windows reports it.
+fn with_commit(commit: Option<u64>) -> MemoryFacts {
+    MemoryFacts {
+        commit_free_mib: commit,
+        ..roomy()
+    }
+}
+
+#[test]
+fn a_host_that_reports_no_commit_leaves_the_verdict_as_it_was() {
+    let temp = TempDir::new("fit-pack");
+    let row = strata(&temp, "strata-auto", DENSE_MIB, 32_768);
+    let fit = verdict_of(&row, &with_commit(None));
+    assert_eq!(fit.verdict, FitVerdict::SystemMemory);
+    assert_eq!(parts(&fit).weights_gpu_mib, Some(DENSE_MIB + 18_926));
+}
+
+#[test]
+fn the_arena_charges_every_expert_to_the_commit_and_an_equal_figure_fits() {
+    // dense 8192 + window 66 + draft head 256 + allowance 2048 + pinned 264 + all 32768 experts.
+    let need = DENSE_MIB + WINDOW_MIB + DRAFT_MIB + 2_048 + PINNED_MIB + 32_768;
+    let temp = TempDir::new("fit-pack");
+    let row = strata(&temp, "strata-auto", DENSE_MIB, 32_768);
+    assert_eq!(
+        verdict_of(&row, &with_commit(Some(need))).verdict,
+        FitVerdict::SystemMemory
+    );
+    let fit = verdict_of(&row, &with_commit(Some(need - 1)));
+    assert_eq!(fit.verdict, FitVerdict::DoesNotFit);
+    assert_eq!(
+        fit.split.map(|split| split.weights_gpu_mib),
+        Some(Some(DENSE_MIB)),
+        "a row past the host keeps the parts of the file"
+    );
+}
+
+#[test]
+fn the_file_cache_charges_only_the_experts_the_card_holds() {
+    // `strata-mmap` keeps the other 13842 MiB in the file cache: the cache on the card is 18926.
+    let need = DENSE_MIB + WINDOW_MIB + DRAFT_MIB + 2_048 + PINNED_MIB + 18_926;
+    let temp = TempDir::new("fit-pack");
+    let row = strata(&temp, "strata-mmap", DENSE_MIB, 32_768);
+    assert_eq!(
+        verdict_of(&row, &with_commit(Some(need))).verdict,
+        FitVerdict::SystemMemory
+    );
+    assert_eq!(
+        verdict_of(&row, &with_commit(Some(need - 1))).verdict,
+        FitVerdict::DoesNotFit
+    );
+}
