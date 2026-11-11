@@ -777,6 +777,13 @@ impl ToolLog {
         Ok(Self(JobLog::open(job)?))
     }
 
+    /// Adds `line` to the log, marked as the installer's own; nothing when the job has no log.
+    pub(crate) fn note(&self, line: &str) {
+        if let Some(log) = &self.0 {
+            log.note(line);
+        }
+    }
+
     /// Runs `path` with `args` as an owned child that is given `timeout`; the log names the command.
     pub(crate) fn run(
         &self,

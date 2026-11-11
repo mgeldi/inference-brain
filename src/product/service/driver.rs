@@ -13,6 +13,7 @@
 use super::actions::ActionResult;
 use super::{CatalogBinding, ProductService, status_active_model};
 use crate::product::ProductError;
+use crate::product::archive::ToolLog;
 use crate::product::jobs::JobHandle;
 use crate::product::pairs::{
     PairSetupRequest, Resolved, SetupDoor, SetupError, engines_of, run_setup, validate_setup,
@@ -107,6 +108,11 @@ impl ProductService {
             .spawn(move || {
                 let unsettled = Unsettled::of(&handle);
                 handle.running(JobStage::Preflight, "Preparing the setup");
+                // The sub-jobs keep their own logs; this one is the setup's, created so that the path
+                // the job names exists. Best effort: a setup without a log still runs.
+                if let Ok(log) = ToolLog::open(&handle) {
+                    log.note("Setup started");
+                }
                 let result = run_setup(door.as_ref(), &resolved, &handle);
                 unsettled.settled();
                 service.settle(&handle, result);

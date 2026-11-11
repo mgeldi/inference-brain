@@ -47,6 +47,30 @@ fn request() -> PairSetupRequest {
 }
 
 #[test]
+fn the_log_a_setup_job_names_exists_once_the_setup_has_begun() {
+    let temp = TempDir::new("driver-log");
+    let service = service_in(&temp);
+    let resolved = service.resolve_pair(&request()).expect("a shipped pair");
+
+    let id = service
+        .start_pair_setup(Arc::new(Panicking), resolved)
+        .expect("the chain is started");
+
+    wait_until("the job ends", PATIENCE, || {
+        service
+            .job(&id)
+            .is_some_and(|job| job.status == JobStatus::Failed)
+    });
+    let log = service.job(&id).expect("the job").log_path;
+    assert!(log.starts_with(temp.join("app")), "{log:?}");
+    assert_eq!(
+        std::fs::read_to_string(&log).expect("the log exists"),
+        "== Setup started
+"
+    );
+}
+
+#[test]
 fn a_chain_that_panics_fails_its_job_and_the_next_setup_may_begin() {
     let temp = TempDir::new("driver-panic");
     let service = service_in(&temp);
