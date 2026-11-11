@@ -163,6 +163,7 @@ const NOTES = [
   'engines.note.untested',
   'engines.note.nvidiaCuda13',
   'engines.note.llamaWindowsCuda',
+  'engines.note.llamaWindowsRocm',
   'engines.note.vllmWindows',
   'engines.note.freetokenWindows',
   'engines.note.vllmWindowsCuda',

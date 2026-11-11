@@ -14,6 +14,11 @@ pub(super) const NVIDIA_CUDA13: &str =
 
 pub(super) const LLAMA_WINDOWS_CUDA: &str = "NVIDIA Turing or newer and an R615 or newer driver. Inference Brain installs the CUDA 13.4 runtime DLLs alongside llama.cpp.";
 
+/// What the Windows ROCm build of llama.cpp needs besides its download. The archive holds the HIP
+/// runtime DLLs and not rocBLAS or hipBLASLt (listing of the b11960 file); which AMD package gives
+/// those, and the driver it needs, is not checked.
+pub(super) const LLAMA_WINDOWS_ROCM: &str = "Offered, untested (no AMD hardware). The download holds the HIP runtime DLLs of llama.cpp but not the rocBLAS and hipBLASLt libraries, which are looked up on the PATH and come from an AMD install. Which AMD package that is, and which driver version it needs, has not been checked.";
+
 pub(super) const VLLM_WINDOWS_CUDA: &str = "The native Windows vLLM port needs an NVIDIA RTX 20, 30, 40 or 50 series card with driver 595.58 or newer.";
 pub(super) const FREETOKEN_WINDOWS_CUDA: &str = "FreeToken on Windows needs an NVIDIA RTX 20, 30, 40 or 50 series card with driver 580.88 or newer.";
 pub(super) const WINDOWS_PYTHON_BUNDLED: &str =

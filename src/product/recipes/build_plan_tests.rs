@@ -229,13 +229,13 @@ fn a_named_build_the_platform_has_no_file_for_is_refused() {
         ProductPlatform::Windows,
         "x86_64",
         "llama-cpp",
-        Some("rocm-10.0"),
+        Some("cuda-12.8"),
         &machine.facts(),
     )
     .unwrap_err();
     assert_eq!(
         error.to_string(),
-        "unsupported llama.cpp variant `rocm-10.0` for Windows"
+        "unsupported llama.cpp variant `cuda-12.8` for Windows"
     );
 }
 
@@ -294,7 +294,7 @@ fn the_cuda_floors_of_the_scan_are_the_versions_of_the_release_files() {
             "{} is not the CUDA {version} build",
             asset.name
         );
-        let need = llama_requirements(variant);
+        let need = llama_requirements(&ProductPlatform::Linux, variant);
         assert!(
             need[0].contains(&format!("CUDA {version} runtime libraries or newer")),
             "{need:?}"

@@ -36,6 +36,11 @@ fn each_platform_and_variant_has_its_own_release_file() {
             Variant::Vulkan,
             "win-vulkan-x64.zip",
         ),
+        (
+            ProductPlatform::Windows,
+            Variant::Rocm,
+            "win-rocm-10.0-x64.zip",
+        ),
     ];
     for (platform, variant, ends_with) in cases {
         let key = variant.key();
@@ -54,13 +59,7 @@ fn each_platform_and_variant_has_its_own_release_file() {
 
 #[test]
 fn a_variant_without_a_release_file_has_none() {
-    for variant in [Variant::Cuda12, Variant::Rocm] {
-        assert!(
-            llama_asset(&ProductPlatform::Windows, variant).is_none(),
-            "{}",
-            variant.key()
-        );
-    }
+    assert!(llama_asset(&ProductPlatform::Windows, Variant::Cuda12).is_none());
     // A name that is none of the variants is no variant at all; `cuda` alone does not say which.
     for key in ["cuda", "rocm", "", "CPU", "vulkan "] {
         assert!(Variant::from_key(key).is_none(), "{key:?}");

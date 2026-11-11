@@ -1125,6 +1125,7 @@ export const de: Catalog = {
       untested: 'Nicht jedes Modell wurde mit dieser Engine auf jedem PC ausprobiert.',
       nvidiaCuda13: 'Linux auf einem 64-Bit-PC und eine NVIDIA-Grafikkarte mit Treiber 580 oder neuer.',
       llamaWindowsCuda: 'NVIDIA Turing oder neuer und ein Treiber ab R615. Inference Brain installiert die CUDA-13.4-DLLs direkt neben llama.cpp.',
+      llamaWindowsRocm: 'Angeboten, ungetestet (keine AMD-Hardware). Das Paket enthält die HIP-DLLs von llama.cpp, aber nicht rocBLAS und hipBLASLt; sie werden über den PATH gesucht und stammen aus einer AMD-Installation. Welches AMD-Paket das ist und welchen Treiber es braucht, wurde nicht geprüft.',
       vllmWindows: 'vLLM gibt es nicht als Windows-Version; unter Windows läuft es in WSL2.',
       vllmWindowsCuda: 'Die native Windows-Version von vLLM braucht eine NVIDIA RTX der Serie 20, 30, 40 oder 50 mit Treiber 595.58 oder neuer.',
       freetokenWindowsCuda: 'FreeToken braucht unter Windows eine NVIDIA RTX der Serie 20, 30, 40 oder 50 mit Treiber 580.88 oder neuer.',

@@ -1128,6 +1128,7 @@ export const en = {
       untested: 'Not every model has been tried with this engine on every PC.',
       nvidiaCuda13: 'Linux on a 64-bit PC and an NVIDIA graphics card with driver 580 or newer.',
       llamaWindowsCuda: 'NVIDIA Turing or newer and an R615 or newer driver. Inference Brain installs the CUDA 13.4 runtime DLLs alongside llama.cpp.',
+      llamaWindowsRocm: 'Offered, untested (no AMD hardware). The download holds the HIP runtime DLLs of llama.cpp but not the rocBLAS and hipBLASLt libraries, which are looked up on the PATH and come from an AMD install. Which AMD package that is, and which driver version it needs, has not been checked.',
       vllmWindows: 'vLLM has no Windows version of its own; on Windows it runs inside WSL2.',
       freetokenWindows: 'FreeToken’s Python package installs on Linux only; on Windows, adopt an installation you already have.',
       vllmWindowsCuda: 'The native Windows vLLM port needs an NVIDIA RTX 20, 30, 40 or 50 series card with driver 595.58 or newer.',

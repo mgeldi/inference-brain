@@ -271,6 +271,13 @@ const WINDOWS_CUDA_DLLS: LlamaAsset = LlamaAsset {
     bytes: 423_535_356,
 };
 
+const WINDOWS_ROCM: LlamaAsset = LlamaAsset {
+    name: "llama-b11960-bin-win-rocm-10.0-x64.zip",
+    sha256: "7036a6008ea4b83229f5db5b0624f5c880a0c49c57aa38d904d0419ce74783b4",
+    format: ArchiveFormat::Zip,
+    bytes: 264_908_778,
+};
+
 /// The release file for `variant` on `platform`, `None` for a pair that has none.
 fn llama_asset(platform: &ProductPlatform, variant: Variant) -> Option<LlamaAsset> {
     let (name, sha256, format, bytes) = match (platform, variant) {
@@ -322,6 +329,7 @@ fn llama_asset(platform: &ProductPlatform, variant: Variant) -> Option<LlamaAsse
             ArchiveFormat::Zip,
             164_986_387,
         ),
+        (ProductPlatform::Windows, Variant::Rocm) => return Some(WINDOWS_ROCM),
         _ => return None,
     };
     Some(LlamaAsset {
@@ -451,11 +459,7 @@ pub(crate) fn llama_plan(
 ) -> Result<InstallPlan, RecipeError> {
     let (source, bytes) = llama_source(&venue.platform, variant, release, file, companion)?;
     let key = variant.key();
-    let requirements = if llama_companion_name(&venue.platform, variant).is_some() {
-        vec![notes::LLAMA_WINDOWS_CUDA.into()]
-    } else {
-        llama_requirements(variant)
-    };
+    let requirements = llama_requirements(&venue.platform, variant);
     Ok(InstallPlan {
         id: "llama-cpp".into(),
         backend: "llama-cpp".into(),
@@ -512,7 +516,14 @@ fn llama_source(
             sha256: file.sha256.clone(),
             format: asset.format,
             executable,
-            required_files: vec![server_impl.into()],
+            required_files: [server_impl]
+                .into_iter()
+                .chain(
+                    (variant == Variant::Rocm && *platform == ProductPlatform::Windows)
+                        .then_some("ggml-hip.dll"),
+                )
+                .map(PathBuf::from)
+                .collect(),
             strip_components: usize::from(*platform == ProductPlatform::Linux),
         },
         file.bytes,
@@ -575,9 +586,13 @@ fn cuda_requirement(driver: u32, major: u32) -> String {
 }
 
 /// What a build of llama.cpp needs on the PC besides its own files, as sentences for the plan.
-fn llama_requirements(variant: Variant) -> Vec<String> {
+fn llama_requirements(platform: &ProductPlatform, variant: Variant) -> Vec<String> {
     let need = |text: &str| vec![text.to_owned()];
+    if llama_companion_name(platform, variant).is_some() {
+        return need(notes::LLAMA_WINDOWS_CUDA);
+    }
     match variant {
+        Variant::Rocm if *platform == ProductPlatform::Windows => need(notes::LLAMA_WINDOWS_ROCM),
         Variant::Cpu => need("CPU inference is available; a GPU runtime may improve performance."),
         Variant::Vulkan => {
             need("Vulkan-capable GPU and installed Vulkan loader; check drivers separately.")
