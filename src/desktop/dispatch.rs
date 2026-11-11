@@ -37,6 +37,7 @@ pub(crate) fn allow(action: &ProductAction) -> Result<(), DesktopError> {
         | ProductAction::FindInstallPlan { .. }
         | ProductAction::SearchModels { .. }
         | ProductAction::DownloadModel { .. }
+        | ProductAction::PrepareModel(_)
         | ProductAction::SampleInference { .. }
         | ProductAction::Preflight { .. }
         | ProductAction::SaveCatalog { .. }
@@ -113,6 +114,7 @@ pub(crate) fn writes_catalog(action: &ProductAction) -> bool {
         | ProductAction::FindInstallPlan { .. }
         | ProductAction::SearchModels { .. }
         | ProductAction::DownloadModel { add: None, .. }
+        | ProductAction::PrepareModel(_)
         | ProductAction::SampleInference { .. }
         | ProductAction::Preflight { .. }
         | ProductAction::SetRole { .. }
@@ -163,6 +165,7 @@ pub(crate) fn writes_user_catalog(action: &ProductAction) -> bool {
         | ProductAction::FindInstallPlan { .. }
         | ProductAction::SearchModels { .. }
         | ProductAction::DownloadModel { .. }
+        | ProductAction::PrepareModel(_)
         | ProductAction::SampleInference { .. }
         | ProductAction::Preflight { .. }
         | ProductAction::SaveCatalog { .. }

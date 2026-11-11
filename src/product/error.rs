@@ -88,6 +88,10 @@ pub enum ProductError {
     /// part's own (`pairs::setup`).
     #[error(transparent)]
     PairSetup(#[from] SetupError),
+    /// A model could not be made ready for its engine (`service::prepare_model::PrepareError`),
+    /// kept whole; it names the step and the tool.
+    #[error(transparent)]
+    Prepare(Cause),
     /// The catalog validator refused the catalog, in its own words.
     #[error(transparent)]
     Validator(Cause),

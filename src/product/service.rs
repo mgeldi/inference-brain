@@ -1202,6 +1202,7 @@ fn action_label(action: &ProductAction) -> String {
         ProductAction::FindInstallPlan { backend, .. } => format!("Prepare {backend} recipe"),
         ProductAction::SearchModels { query } => format!("Search Hugging Face for {query}"),
         ProductAction::DownloadModel { repo, file, .. } => format!("Download {file} of {repo}"),
+        ProductAction::PrepareModel(_) => "Prepare model".into(),
         ProductAction::SampleInference { model, .. } => format!("Sample inference: {model}"),
         ProductAction::Preflight { .. } => "Check configuration".into(),
         ProductAction::SaveCatalog { .. } | ProductAction::SaveSettings { .. } => {
@@ -1841,6 +1842,7 @@ pub(super) mod hf;
 mod hibernation;
 pub(super) mod move_models;
 mod preflight;
+mod prepare_model;
 mod profile_apply;
 pub(super) mod refusal;
 mod remove_configured;

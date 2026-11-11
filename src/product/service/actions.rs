@@ -56,6 +56,7 @@ impl ProductService {
                 &Request::new(repo, file, expected_sha256, add),
                 job,
             ),
+            ProductAction::PrepareModel(request) => self.prepare_model(&request, job),
             ProductAction::SampleInference { model, prompt } => self.sample(&model, &prompt, job),
             ProductAction::Preflight { model, strict } => {
                 self.check_configuration(model.as_deref(), strict)

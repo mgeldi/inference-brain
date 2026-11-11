@@ -764,8 +764,18 @@ fn make_executable(path: &Path) -> Result<(), ArchiveError> {
 }
 
 fn validate_program(path: &Path, args: &[String], job: &JobHandle) -> Result<(), ArchiveError> {
-    let log = JobLog::open(job)?;
     let timeout = Duration::from_secs(if cfg!(windows) { 120 } else { 20 });
+    run_tool(path, args, timeout, job)
+}
+
+/// Runs `path` with `args` as an owned child that is given `timeout`; its output goes to the job's log.
+pub(crate) fn run_tool(
+    path: &Path,
+    args: &[String],
+    timeout: Duration,
+    job: &JobHandle,
+) -> Result<(), ArchiveError> {
+    let log = JobLog::open(job)?;
     run_validation(path, args, timeout, job, log.as_ref())
 }
 

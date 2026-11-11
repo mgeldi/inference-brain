@@ -768,6 +768,26 @@ pub struct ArchiveSource {
     pub sha256: Vec<String>,
 }
 
+/// What `ProductAction::PrepareModel` asks: the `runs` in order, with the Python of the installed
+/// `runtime`, in the folder `work` below the models folder.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PrepareRequest {
+    pub runtime: String,
+    pub work: PathBuf,
+    pub runs: Vec<PrepareRun>,
+}
+
+/// One step of a model's preparation with its placeholders expanded: a tool below the runtime's
+/// directory (`tools/...`), its arguments, and the file it makes (inside the work folder).
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PrepareRun {
+    pub tool: String,
+    pub args: Vec<String>,
+    pub makes: PathBuf,
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(tag = "action", rename_all = "snake_case")]
 pub enum ProductAction {
@@ -801,6 +821,9 @@ pub enum ProductAction {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         add: Option<DownloadAdd>,
     },
+    /// Make a downloaded model ready for its engine (WIN-02). A run is skipped when the file it
+    /// makes is there already. Writes no catalog row.
+    PrepareModel(PrepareRequest),
     SampleInference {
         model: String,
         prompt: String,
