@@ -30,7 +30,11 @@ export function EmptyState({ icon, title, description, actions, className }: Emp
   );
 }
 
-/** An empty card, chart or feed keeps its frame and says in one `fg-3` sentence why there is no data. */
+/** An empty card, chart or feed keeps its frame and says in one `fg-3` sentence why there is no data. The sentence sits on the card's own surface, so a gridline behind a chart does not run through it. */
 export function InlineEmpty({ children, className }: { readonly children: ReactNode; readonly className?: string }) {
-  return <p className={cn('m-0 grid place-items-center text-center text-fg-3', className)}>{children}</p>;
+  return (
+    <p className={cn('m-0 grid place-items-center text-center text-fg-3', className)}>
+      <span className="rounded-sm bg-surface px-2">{children}</span>
+    </p>
+  );
 }

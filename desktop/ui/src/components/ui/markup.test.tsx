@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { LineChart } from '../charts/LineChart';
 import { TokenField } from '../domain/TokenField';
+import { InlineEmpty } from './EmptyState';
 import { Note } from './Note';
 import { SegmentedControl } from './SegmentedControl';
 import { Switch } from './Switch';
@@ -43,6 +44,15 @@ describe('note_is_plain_unless_warn', () => {
     expect(warn).toContain('bg-warn-soft');
     expect(warn).toContain('text-warn-fg');
     expect(warn).toContain('Careful.');
+  });
+});
+
+describe('inline_empty_sits_on_the_surface', () => {
+  it('puts its sentence in a span of its own surface, so no gridline runs through it', () => {
+    const words = 'Paused while no model runs';
+    const html = renderToStaticMarkup(<InlineEmpty>{words}</InlineEmpty>);
+
+    expect(html).toContain(`<span class="rounded-sm bg-surface px-2">${words}</span>`);
   });
 });
 
