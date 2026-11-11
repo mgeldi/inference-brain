@@ -43,15 +43,31 @@ export function choicesOf(list: PurposeList): readonly Pair[] {
   return list.top === null ? [] : [list.top, ...list.alternatives];
 }
 
+/** One engine's pairs of the by-engine section: its top and alternatives, minus the pairs shown above it. */
+export interface EngineGroup {
+  readonly backend: string;
+  readonly pairs: readonly Pair[];
+}
+
+/** The by-engine groups, in the library's order; a list without `by_engine` has none, and an engine with nothing new is left out. */
+export function engineGroupsOf(list: PurposeList): readonly EngineGroup[] {
+  const shown = new Set(choicesOf(list).map((pair) => pair.id));
+  return (list.by_engine ?? []).flatMap((entry) => {
+    const pairs = [entry.top, ...entry.alternatives].filter((pair) => !shown.has(pair.id));
+    return pairs.length === 0 ? [] : [{ backend: entry.backend, pairs }];
+  });
+}
+
 /** The pair that is chosen before the person chooses: the top of the list. */
 export function initialChoice(list: PurposeList): string | null {
   return list.top?.id ?? null;
 }
 
-/** The chosen pair among the choices; the top when the id is not (or no longer) one of them. */
+/** The chosen pair among the choices and the engine groups; the top when the id is not (or no longer) one of them. */
 export function chosenPair(list: PurposeList, id: string | null): Pair | null {
   const choices = choicesOf(list);
-  return choices.find((pair) => pair.id === id) ?? choices[0] ?? null;
+  const grouped = engineGroupsOf(list).flatMap((group) => group.pairs);
+  return [...choices, ...grouped].find((pair) => pair.id === id) ?? choices[0] ?? null;
 }
 
 // --- the foot of the step ---------------------------------------------------------------------------

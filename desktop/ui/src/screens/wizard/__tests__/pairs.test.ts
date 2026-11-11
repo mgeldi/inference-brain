@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { fixturePairs } from '../../../api/fixturePairs';
 import { NO_PAIRS, type Pair, type PurposeList } from '../../../api/pairs';
-import { barOf, choicesOf, chosenPair, hasTopPair, initialChoice, listOf, primaryOf, requestOf, usesProcessor, wantsPlan } from '../pairs';
+import { barOf, choicesOf, chosenPair, engineGroupsOf, hasTopPair, initialChoice, listOf, primaryOf, requestOf, usesProcessor, wantsPlan } from '../pairs';
 
 // T-09Z3: what the recommendation step does with the library's lists. The lists come from the fixture,
 // which writes them the way the Rust types do (api/__tests__/pairsWire.test.ts reads them back).
@@ -152,5 +152,44 @@ describe('the build of the engine', () => {
     expect(usesProcessor({ kind: 'cpu', why: 'no_vulkan_library' })).toBe(true);
     expect(usesProcessor({ kind: 'cuda', why: 'nvidia_cuda' })).toBe(false);
     expect(usesProcessor(null)).toBe(false);
+  });
+});
+
+describe('the groups by engine', () => {
+  const general = (): PurposeList => listOf(snapshot('card24'), 'general');
+  const first = pairOf(general(), 'qwen3-30b-a3b-instruct-2507');
+  const second = pairOf(general(), 'qwen3-32b');
+  const third = pairOf(general(), 'qwen3-14b');
+  const engine = (backend: string, top: Pair, ...alternatives: Pair[]) => ({
+    backend,
+    top: { ...top, backend },
+    alternatives: alternatives.map((pair) => ({ ...pair, backend })),
+  });
+
+  it('has none for a list without them, or with an empty one', () => {
+    expect(engineGroupsOf(general())).toEqual([]);
+    expect(engineGroupsOf({ ...general(), by_engine: [] })).toEqual([]);
+  });
+
+  it('keeps the order of the library, and leaves out the pairs the list shows already', () => {
+    const list = {
+      ...general(),
+      by_engine: [engine('llama-cpp', first, second), engine('vllm', { ...third, id: 'v-top' }, { ...third, id: 'v-alt' }), engine('strata', { ...third, id: 's-top' })],
+    };
+    expect(engineGroupsOf(list).map((group) => [group.backend, group.pairs.map((pair) => pair.id)])).toEqual([
+      ['vllm', ['v-top', 'v-alt']],
+      ['strata', ['s-top']],
+    ]);
+  });
+
+  it('shows an engine whose top is above with only its other pairs', () => {
+    const list = { ...general(), by_engine: [engine('llama-cpp', first, { ...second, id: 'own' })] };
+    expect(engineGroupsOf(list).map((group) => group.pairs.map((pair) => pair.id))).toEqual([['own']]);
+  });
+
+  it('lets a pair of a group be the chosen one, and falls back to the top for an unknown id', () => {
+    const list = { ...general(), by_engine: [engine('vllm', { ...third, id: 'v-top' })] };
+    expect(chosenPair(list, 'v-top')?.backend).toBe('vllm');
+    expect(chosenPair(list, 'nope')?.id).toBe(first.id);
   });
 });

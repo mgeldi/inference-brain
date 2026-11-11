@@ -14,6 +14,7 @@ export const recommend = {
     general: 'Everyday use',
     coding: 'Coding',
   },
+  byEngine: { title: 'Recommended per engine', group: 'Models for {engine}' },
   group: 'Recommended models',
   role: {
     recommended: 'Recommended',

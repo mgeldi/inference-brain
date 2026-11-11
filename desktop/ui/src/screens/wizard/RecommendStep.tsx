@@ -15,8 +15,9 @@ import { useI18n } from '../../i18n/react';
 import { wordsOfRejection } from '../engines/jobs';
 import { planBuildWords } from '../engines/words';
 import type { Nav } from './nav';
+import { EngineGroups } from './EngineGroups';
 import { PairCard } from './PairCard';
-import { choicesOf, chosenPair, listOf, primaryOf, requestOf, usesProcessor } from './pairs';
+import { choicesOf, chosenPair, engineGroupsOf, listOf, primaryOf, requestOf, usesProcessor } from './pairs';
 import { judgedWords } from './pairWords';
 import { RecommendSetup } from './RecommendSetup';
 import { ByHand, Notes, NothingFits, Purposes } from './RecommendParts';
@@ -106,6 +107,14 @@ function RecommendChoice({ product, nav }: { readonly product: ProductSnapshot; 
               <PairCard key={pair.id} pair={pair} machine={machine} chosen={pair.id === chosen.id} top={pair.id === list.top?.id} cpuBuild={pair.id === chosen.id ? cpuBuild : null} />
             ))}
           </OptionGroup>
+          <EngineGroups
+            groups={engineGroupsOf(list)}
+            machine={machine}
+            chosen={chosen}
+            cpuBuild={cpuBuild}
+            projectUrl={(backend) => product.support.find((entry) => entry.backend === backend)?.project_url ?? null}
+            onChoose={setPicked}
+          />
           <ByHand pairs={list.manual} />
           <Notes list={list} basis={product.pairs.basis} machine={machine} />
         </>

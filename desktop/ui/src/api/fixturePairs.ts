@@ -11,7 +11,7 @@
 //   none      no card and 5 GB: nothing on the list fits, for want of memory
 //   disk      the 24 GB card, with 1.2 GB of disk space left: nothing fits, for want of disk space
 //   measured  card24, with one speed measured on a PC of this class, on another build of the engine
-//   strata    card24, with a pair of an engine that needs the model prepared first (set up by hand)
+//   strata    card24, with a pair of an engine that needs the model prepared first (set up by hand), and a second engine in the by-engine lists
 //   off       a build whose library has no recommendation at all
 import { NO_PAIRS, PairRecommendationSchema, type PairRecommendation } from './pairs';
 import type { ProductSnapshot } from './types';
@@ -322,6 +322,21 @@ interface Listing {
   /** The row after the top that is listed as set up by hand. */
   readonly manual?: boolean;
   readonly lead?: Lead;
+  /** The list also has lists by engine, with a second engine. */
+  readonly byEngine?: boolean;
+}
+
+/** The by-engine lists with a second engine: the rows of the list under llama-cpp, two other models under vllm. */
+function wireByEngine(rows: readonly Row[], lead: Lead) {
+  const [top, ...alternatives] = rows;
+  if (top === undefined) return [];
+  const first = row('qwen3-4b', 'recommended', 'card', CONTEXT, 6733, null, 'fast');
+  const second = row('qwen3-8b', 'smaller_download', 'card', CONTEXT, 10426, null, 'fast');
+  const onVllm = (entry: Row, isTop: boolean) => ({ ...wirePair(entry, isTop, lead), backend: 'vllm' });
+  return [
+    { backend: 'llama-cpp', top: wirePair(top, true, lead), alternatives: alternatives.map((entry) => wirePair(entry, false, lead)) },
+    { backend: 'vllm', top: onVllm(first, true), alternatives: [onVllm(second, false)] },
+  ];
 }
 
 function wireList(listing: Listing) {
@@ -332,6 +347,7 @@ function wireList(listing: Listing) {
     top: top === undefined ? null : wirePair(top, true, lead),
     alternatives: alternatives.map((entry) => wirePair(entry, false, lead)),
     manual: listing.manual === true ? [manualPair()] : [],
+    ...(listing.byEngine === true ? { by_engine: wireByEngine(listing.rows, lead) } : {}),
     left_out: { too_big: listing.tooBig, too_slow: listing.tooSlow ?? 0, disk_short: listing.diskShort ?? 0, engine_unavailable: 0 },
     ...(listing.nothing === undefined ? {} : { nothing: listing.nothing }),
   };
@@ -354,7 +370,7 @@ function card24(measured: boolean, manual: boolean) {
     basis: measured ? 'measured' : 'estimated',
     machine: { ...CARD, card_mib: 24 * 1024, cards: 1, ram_mib: 64 * 1024, free_disk_bytes: 500 * GIB },
     lists: [
-      wireList({ purpose: 'general', rows: [top('qwen3-30b-a3b-instruct-2507'), ...rest], tooBig: 1, manual }),
+      wireList({ purpose: 'general', rows: [top('qwen3-30b-a3b-instruct-2507'), ...rest], tooBig: 1, manual, byEngine: manual }),
       wireList({ purpose: 'coding', rows: [top('qwen3-coder-30b-a3b'), ...rest], tooBig: 1, manual }),
     ],
   };
@@ -498,6 +514,7 @@ export function withPairs(product: ProductSnapshot, search: string): ProductSnap
         ...list,
         top: list.top === null ? null : withEngine(list.top),
         alternatives: list.alternatives.map(withEngine),
+        by_engine: list.by_engine?.map((entry) => ({ ...entry, top: withEngine(entry.top), alternatives: entry.alternatives.map(withEngine) })),
         manual: list.manual.map(withEngine),
       })),
     },

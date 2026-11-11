@@ -13,6 +13,7 @@ export const recommendDe: Catalog['wizard']['recommend'] = {
     general: 'Alltag',
     coding: 'Programmieren',
   },
+  byEngine: { title: 'Empfohlen je Engine', group: 'Modelle für {engine}' },
   group: 'Empfohlene Modelle',
   role: {
     recommended: 'Empfohlen',

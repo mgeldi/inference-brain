@@ -265,6 +265,25 @@ test.describe('other machines', () => {
     await expect(cards(page)).toHaveCount(4);
   });
 
+  test('lists the other engines below, each with its models, and choosing one of them chooses it for the button', async ({ page }) => {
+    await open(page, 'pairs=strata');
+    const section = page.getByRole('region', { name: 'Recommended per engine' });
+    await expect(section.getByRole('heading', { level: 3 })).toHaveText(['vLLM']);
+    // llama.cpp owns the top pair above: everything it lists is shown there already, so it has no group of its own.
+    const grouped = section.getByRole('radiogroup', { name: 'Models for vLLM' }).getByRole('radio');
+    await expect(grouped).toHaveCount(2);
+    await expect(cards(page).first()).toBeChecked();
+    await grouped.last().click();
+    await expect(grouped.last()).toBeChecked();
+    await expect(cards(page).first()).not.toBeChecked();
+    await expect(primary(page)).toBeEnabled();
+  });
+
+  test('shows no section by engine when the lists have only one engine', async ({ page }) => {
+    await open(page);
+    await expect(page.getByRole('region', { name: 'Recommended per engine' })).toHaveCount(0);
+  });
+
   test('shows a measured speed as the figure, with the machine and the build it was measured on', async ({ page }) => {
     await open(page, 'pairs=measured');
     const top = cards(page).first();
