@@ -400,6 +400,18 @@ print(Path(sys.argv[sys.argv.index("--config") + 1]).read_text(), flush=True)
             "32768", "--vram-reserve-mib", "700", "--vision",
         ])
 
+    def test_without_mtp_the_engine_gets_no_draft_layer_option_and_keeps_spec(self):
+        # Upstream (strata_control/draft_layer.py) drops --mtp and --spec-min-p, keeps --spec.
+        args = arguments(Path("/runtime"))
+        del args[args.index("--mtp"):args.index("--mtp") + 2]
+        cfg, _ = adapter.configuration(adapter.parser().parse_args(args))
+        full, _ = adapter.configuration(adapter.parser().parse_args(arguments(Path("/runtime"))))
+        expected = list(full["args"])
+        for option in ("--mtp", "--spec-min-p"):
+            del expected[expected.index(option):expected.index(option) + 2]
+        self.assertEqual(cfg["args"], expected)
+        self.assertIn("--spec", cfg["args"])
+
     def test_coder_leaves_ple_shard_discovery_to_native_split_model_loader(self):
         root = Path("/runtime")
         parsed = adapter.parser().parse_args(arguments(root))

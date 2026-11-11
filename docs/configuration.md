@@ -273,7 +273,8 @@ They are templates, not promises that an arbitrary artifact will work.
 ### Strata models
 
 A Strata row names its split GGUF in `file` and states the pack directory
-(`--pack`) and the MTP directory (`--mtp`) in `args`. The pack holds `index.txt`,
+(`--pack`) and, optionally, the MTP directory (`--mtp`) in `args`; without `--mtp` the
+adapter leaves out `--spec-min-p` as well, as upstream does. The pack holds `index.txt`,
 `dense.bin` and either `native_experts.txt` or `experts.bin`. For a split GGUF with
 its PLE table in a later shard, such as the original Flash-Next Q2_0, name that
 shard with `--ple-shard`. For a ready-made pack with separate table and embedding

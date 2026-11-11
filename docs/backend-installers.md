@@ -580,8 +580,12 @@ install, see below); `BUNDLE.json` inside the Control bundle describes another a
   `sh` stub that `exec`s the interpreter beside it) and `runtime_dir` the folder. The adapter needs no
   change for this layout: it reads `<runtime_dir>/engine/strata`, `serve/server.py` and
   `data/expert-profile.bin`, and the Control bundle and the engine package supply exactly those.
-- **What is not installed.** A model. A Strata row still needs the pack (`--pack`) and MTP
-  (`--mtp`) folders that upstream's preparation tools make from a GGUF; the support row says so. The
+- **What is not installed.** A model. A Strata row still needs the pack (`--pack`) folder, and the MTP
+  (`--mtp`) folder if it wants the draft layer, that upstream's preparation tools make from a GGUF; the support row says so.
+  MTP is optional for the adapter: a row without `--mtp` starts the engine without the draft layer
+  (upstream's `--mtp off`, `strata_control/draft_layer.py`), which drops `--spec-min-p` too and keeps `--spec`;
+  decode is slower according to upstream (about half), not measured by us. The product cannot build the MTP
+  files yet (two upstream tools need llama.cpp's gguf-py). The
   Control bundle carries those tools (`tools/iq_pack.py`, `mtp_fetch.py`, `mtp_pack.py`, `mtp_rt.py`),
   and the one-button setup can run them from a candidate's prepare steps (`PrepareModel`); no shipped candidate states any yet, so this is not verified natively.
 

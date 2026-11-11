@@ -1,12 +1,12 @@
 //! The Strata adapter: the launch command of the Strata runtime, a Python HTTP server over a native
-//! engine that serves a model from a pack directory (`--pack`) with an MTP directory (`--mtp`).
+//! engine that serves a model from a pack directory (`--pack`), with an MTP directory (`--mtp`) if any.
 //!
 //! The command runs the embedded `strata_adapter.py` (`include_str!`) with paths in the runtime
 //! directory that `common::strata_launch` resolves. The row's typed knobs, its arguments, the
 //! preset and the request, in that order, may carry only the options the Strata knob rows declare
 //! (`backend_kind::strata_knobs`), each value judged by the rule of its row; any other option, and
 //! those the adapter sets itself (the spec's `reserved`), is refused with a typed `LaunchError`.
-//! `--pack` and `--mtp` are required. `--ple-shard` selects the PLE table's model shard;
+//! `--pack` is required; `--mtp` is optional (without it the adapter drops `--spec-min-p`, as upstream). `--ple-shard` selects the PLE table's model shard;
 //! `--ple-file` and `--embd-file` come as a pair for separate tables. `--vision` needs the
 //! row's projector, `--image-max-tokens` and `--vram-reserve-mib`. `--expert-profile-kind` and the
 //! vision paths the adapter adds come before the policy.
@@ -108,7 +108,6 @@ fn build_command(
         policy.extend(filter_options(arguments, &["--expert-profile-kind"]));
     }
     let pack = required_value("Strata", &values, "--pack")?;
-    required_value("Strata", &values, "--mtp")?;
     // A ready-made pack (NVFP4) keeps its n-gram table and token embedding in
     // files of their own; the adapter needs both or neither.
     if values.contains_key("--ple-file") != values.contains_key("--embd-file") {
@@ -465,6 +464,20 @@ mod tests {
             .find(|p| p[0] == "--served-model-name")
             .unwrap();
         assert_eq!(served[1], "inference-brain");
+    }
+
+    #[test]
+    fn strata_without_mtp_builds_a_command_with_no_mtp_option() {
+        let mut f = Fixture::new();
+        let with = build_command(&f.config, &f.request).unwrap();
+        assert!(with.args.contains(&"--mtp".to_string()));
+        let args = &mut f.model_mut().args;
+        let at = args.iter().position(|a| a == "--mtp").unwrap();
+        args.drain(at..at + 2);
+        let without = build_command(&f.config, &f.request).unwrap();
+        validate_launch(&f.config, &without).unwrap();
+        assert!(!without.args.contains(&"--mtp".to_string()));
+        assert_eq!(without.args.len(), with.args.len() - 2);
     }
 
     #[test]

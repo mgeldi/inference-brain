@@ -50,10 +50,10 @@ def batch_slots(value):
 def parser():
     ap = argparse.ArgumentParser(allow_abbrev=False)
     for name in ("runtime-dir", "server-script", "engine-exe", "expert-profile", "model",
-                 "tokenizer", "served-model-name", "host", "pack", "mtp"):
+                 "tokenizer", "served-model-name", "host", "pack"):
         ap.add_argument("--" + name, required=True)
     for name in ("vision-exe", "mmproj", "expert-cache", "prefill", "kv", "ple-file", "embd-file",
-                 "ple-shard"):
+                 "ple-shard", "mtp"):
         ap.add_argument("--" + name)
     ap.add_argument("--ple-io", choices=("direct", "mmap", "ram"))
     ap.add_argument("--rope-scaling", choices=("none", "linear", "yarn"))
@@ -97,8 +97,13 @@ def configuration(a):
             engine_args += ["--ple-gguf", engine_path(a.ple_shard) if a.ple_shard else model]
     # The native --native split loader discovers Coder's PLE table in shard 2
     # when no explicit PLE override is present. Swift retains its shard-1 path.
-    engine_args += ["--expert-profile", a.expert_profile, "--mtp", a.mtp,
-                    "--max-context", str(a.max_context)]
+    engine_args += ["--expert-profile", a.expert_profile]
+    if a.mtp:
+        engine_args += ["--mtp", a.mtp]
+    else:
+        # Without the draft layer upstream drops its confidence threshold; --spec stays.
+        a.spec_min_p = None
+    engine_args += ["--max-context", str(a.max_context)]
     for name in ("expert-cache", "prefill", "spec", "spec-min-p", "kv", "kv-resident",
                  "vram-reserve-mib", "ple-io", "rope-scaling", "rope-scale", "yarn-orig-ctx",
                  "session-min-free-mib"):
