@@ -38,13 +38,16 @@
 //! does_not_fit   otherwise
 //!
 //! commit   = dense + kv_window + projector + draft_head + allowance + kv_pinned + table_in_ram
-//!            + (arena: expert  |  mapping: the experts the card holds)
+//!            + (arena: expert + the experts the card holds  |  mapping: the experts the card holds)
 //! does_not_fit   also iff  the host reports its free commit and  commit > commit_free
 //! ```
 //!
 //! Windows grants memory against the commit limit, and under WDDM every allocation on the card is
 //! charged to the commit as well (Strata-Control `setup.py`, 0.1.57); a host with little free
-//! commit refuses a launch the sums above accept. Linux reports no commit and the rule is as above.
+//! commit refuses a launch the sums above accept. The arena stays whole in RAM beside the copies
+//! the card's cache holds (0.1.57 on an RTX 5090: "loaded 46.84 GiB", then "expert cache ... 22.18
+//! GiB of VRAM", 77.1 GiB of commit gone), so it counts the card's experts a second time; the
+//! mapping holds none in RAM. Linux reports no commit and the rule is as above.
 //!
 //! The daemon reads the host's **total** memory, and the engine judges its arena against the
 //! memory *available*: the headroom stands in for what the operating system and other programs
@@ -255,12 +258,13 @@ fn place(figures: PackFigures, memory: &MemoryFacts) -> Placement {
     }
 }
 
-/// What the launch charges the host's commit, per the module header: everything but the experts
-/// the card's cache holds, which the arena counts whole and the mapping counts as `on_card`
-/// (WDDM charges each card allocation to the commit as well). `None` where a part is unknown.
+/// What the launch charges the host's commit, per the module header: the arena counts every
+/// expert in RAM and, beside it, the `on_card` experts of the card's cache (WDDM charges each card
+/// allocation to the commit as well); the mapping counts only `on_card`. `None` where a part is
+/// unknown.
 fn commit_need(figures: PackFigures, on_card: u64) -> Option<u64> {
     let experts = match figures.hold {
-        ExpertHold::Arena => figures.expert_mib?,
+        ExpertHold::Arena => figures.expert_mib?.saturating_add(on_card),
         ExpertHold::FileCache => on_card,
     };
     Some(

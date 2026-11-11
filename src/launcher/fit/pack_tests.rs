@@ -20,7 +20,7 @@ use super::tests::{
     self, DRAFT_MIB, MIB, Model, Q2_0_EXPERT_MIB, catalog, parts, roomy, verdict_of, write_gguf,
 };
 use crate::backend_kind::BackendKind;
-use crate::backend_kind::fit_rules::{ExpertCache, ExpertHold, PleIo};
+use crate::backend_kind::fit_rules::{ExpertCache, ExpertHold, PackFigures, PleIo};
 use crate::config::Config;
 use crate::launcher::preflight::{Holding, MemoryFacts};
 use crate::protocol::models::{FitVerdict, ModelRowDto};
@@ -689,9 +689,10 @@ fn a_host_that_reports_no_commit_leaves_the_verdict_as_it_was() {
 }
 
 #[test]
-fn the_arena_charges_every_expert_to_the_commit_and_an_equal_figure_fits() {
-    // dense 8192 + window 66 + draft head 256 + allowance 2048 + pinned 264 + all 32768 experts.
-    let need = DENSE_MIB + WINDOW_MIB + DRAFT_MIB + 2_048 + PINNED_MIB + 32_768;
+fn the_arena_charges_every_expert_and_the_cards_cache_to_the_commit_and_an_equal_figure_fits() {
+    // dense 8192 + window 66 + draft head 256 + allowance 2048 + pinned 264 + all 32768 experts
+    // in RAM + the 18926 the card's cache holds besides.
+    let need = DENSE_MIB + WINDOW_MIB + DRAFT_MIB + 2_048 + PINNED_MIB + 32_768 + 18_926;
     let temp = TempDir::new("fit-pack");
     let row = strata(&temp, "strata-auto", DENSE_MIB, 32_768);
     assert_eq!(
@@ -720,5 +721,65 @@ fn the_file_cache_charges_only_the_experts_the_card_holds() {
     assert_eq!(
         verdict_of(&row, &with_commit(Some(need - 1))).verdict,
         FitVerdict::DoesNotFit
+    );
+}
+
+/// ONE measurement on ONE machine, not a law: Strata 0.1.57 (cuda13) running Swift 1.5 IQ3_S with
+/// MTP on an RTX 5090 (32607 MiB, driver 621.14) and 93.6 GiB of RAM, Windows 11, 2026-11-11.
+/// The free commit fell from 77.6 GiB to 0.5 GiB (engine log), so the launch took 77.1 GiB. The
+/// figures are the ones the notes (`docs/plans/WIN-02-05-B3-native.md`) and the engine log give:
+/// dense 4425 MiB, experts 47962 MiB (the arena, "loaded 46.84 GiB"), no table in RAM, reserve
+/// 2037 MiB, draft head 840 MiB, the card 30580 MiB free. The KV window (256 MiB) is assumed: the
+/// notes could not derive it, and the need does not depend on it (it moves the cache by as much).
+/// The old rule counted the experts once: 55531 MiB, "fits"; the card's cache is the rest.
+#[test]
+fn the_arena_commit_of_a_measured_strata_launch_lands_within_four_gib_of_it() {
+    const MEASURED_MIB: u64 = 78_950;
+    const FREE_BEFORE_MIB: u64 = 79_462;
+    let figures = PackFigures {
+        dense_mib: Some(4_425),
+        expert_mib: Some(47_962),
+        table_mib: Some(0),
+        kv_window_mib: Some(256),
+        kv_pinned_mib: Some(0),
+        reserve_mib: Some(2_037),
+        projector_mib: Some(0),
+        draft_mib: Some(840),
+        expert_cache: Some(ExpertCache::Auto),
+        hold: ExpertHold::Arena,
+        ple_io: Some(PleIo::Direct),
+        allowance_mib: 2_048,
+    };
+    let host = |commit| MemoryFacts {
+        vram_total_mib: Some(32_607),
+        vram_free_mib: Some(30_580),
+        ram_total_mib: Some(95_846),
+        commit_free_mib: Some(commit),
+        ..roomy()
+    };
+    // The cache holds 30580 - (4425 + 256 + 2037 + 840 + 2048) = 20974 MiB; the need is the
+    // card's 30580 less the reserve, plus all 47962 experts in RAM.
+    let need = 30_580 - 2_037 + 47_962;
+    assert_eq!(
+        pack::verdict(figures, &host(need)),
+        FitVerdict::SystemMemory
+    );
+    assert_eq!(
+        pack::verdict(figures, &host(need - 1)),
+        FitVerdict::DoesNotFit
+    );
+    assert!(
+        need.abs_diff(MEASURED_MIB) <= 4_096,
+        "within the plan's tolerance"
+    );
+    // The rule has no headroom of its own: the host as it was fits to the MiB, and it is the
+    // judge's 4 GiB of headroom (plan B3, P6) that turns this host away.
+    assert_eq!(
+        pack::verdict(figures, &host(FREE_BEFORE_MIB)),
+        FitVerdict::SystemMemory
+    );
+    assert!(
+        need + 4_096 > FREE_BEFORE_MIB,
+        "the judge's headroom refuses it"
     );
 }
