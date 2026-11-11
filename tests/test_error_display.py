@@ -105,7 +105,7 @@ def cause_field(chunk: str) -> str | None:
 
 def causes(path: Path):
     """Each variant that wraps a cause: (enum name, variant chunk, cause field)."""
-    text = without_comment_lines(path.read_text())
+    text = without_comment_lines(path.read_text(encoding="utf-8"))
     for header in ENUM_HEADER.finditer(text):
         open_at = header.end() - 1
         body = text[open_at + 1 : matching(text, open_at) - 1]

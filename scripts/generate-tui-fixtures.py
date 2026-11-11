@@ -805,8 +805,8 @@ def main():
         path=ROOT/"tests"/"fixtures"/"tui"/name
         content=json.dumps(data,indent=2,ensure_ascii=False)+"\n"
         if args.check:
-            if not path.exists() or path.read_text()!=content: changed.append(name)
-        else: path.write_text(content)
+            if not path.exists() or path.read_text(encoding="utf-8")!=content: changed.append(name)
+        else: path.write_text(content,encoding="utf-8",newline="\n")
     if changed:
         parser.exit(1,"Fixtures differ from deterministic generation: "+", ".join(changed)+"\n")
     print(f"{'Verified' if args.check else 'Generated'} {len(fixtures)} synthetic fixtures (720 history samples)")

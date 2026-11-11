@@ -17,6 +17,10 @@ adapter = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(adapter)
 
 
+def native(path):
+    return str(Path(path))
+
+
 def arguments(root, *extra):
     out = []
     for name, value in {
@@ -38,9 +42,9 @@ class ConfigurationTests(unittest.TestCase):
         cfg, shared = adapter.configuration(a, engine_options)
         self.assertEqual(
             cfg["args"],
-            ["--model", "/runtime/model.gguf", "--max-context", "131072",
-             "--expert-profile", "/runtime/profile/experts", "--threads", "8", "--no-draft"])
-        self.assertEqual(cfg["exe"], "/runtime/engine")
+            ["--model", native("/runtime/model.gguf"), "--max-context", "131072",
+             "--expert-profile", native("/runtime/profile/experts"), "--threads", "8", "--no-draft"])
+        self.assertEqual(cfg["exe"], native("/runtime/engine"))
         self.assertEqual(cfg["model_name"], "polystrata-test")
         self.assertEqual(shared, {})
         self.assertNotIn("sampling", cfg)

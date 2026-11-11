@@ -29,7 +29,7 @@ def is_test_file(path):
 
 
 def mentions(path, needle):
-    return needle in path.read_text()
+    return needle in path.read_text(encoding="utf-8")
 
 
 class ShellLogPathTests(unittest.TestCase):
@@ -37,7 +37,7 @@ class ShellLogPathTests(unittest.TestCase):
         callers = [path for path in sources(SHELL) if mentions(path, "shell_log::start(")]
 
         self.assertEqual([path.name for path in callers], ["lib.rs"], callers)
-        lib = (SHELL / "lib.rs").read_text()
+        lib = (SHELL / "lib.rs").read_text(encoding="utf-8")
         boot = lib[lib.index("fn boot("):]
         self.assertIn("shell_log::start(", boot, "in `boot`, after the core is up")
 
@@ -54,7 +54,7 @@ class ShellLogPathTests(unittest.TestCase):
         ]
 
         self.assertEqual(touching, ["src/desktop/shell_log_tests.rs"])
-        test = (LIBRARY / "desktop" / "shell_log_tests.rs").read_text()
+        test = (LIBRARY / "desktop" / "shell_log_tests.rs").read_text(encoding="utf-8")
         self.assertIn('TempDir::new("shell-log-global")', test, "on a folder of the testkit that is removed")
 
 

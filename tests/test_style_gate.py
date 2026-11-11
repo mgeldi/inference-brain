@@ -457,13 +457,13 @@ def located(path: Path, lines: list[int]) -> list[str]:
 
 
 def scan_lock_unwraps(src: Path) -> list[str]:
-    return [site for path in all_files(src) for site in located(path, lock_unwraps(path.read_text()))]
+    return [site for path in all_files(src) for site in located(path, lock_unwraps(path.read_text(encoding="utf-8")))]
 
 
 def scan_unexplained_discards(src: Path) -> dict[str, list[int]]:
     found = {}
     for path in production_files(src):
-        lines = unexplained_discards(path.read_text())
+        lines = unexplained_discards(path.read_text(encoding="utf-8"))
         if lines:
             found[relative(path)] = lines
     return found
@@ -472,15 +472,15 @@ def scan_unexplained_discards(src: Path) -> dict[str, list[int]]:
 def scan_blanket_and_includes(src: Path, tests: Path) -> list[str]:
     problems = []
     for path in all_files(src):
-        text = path.read_text()
+        text = path.read_text(encoding="utf-8")
         problems += [f"{site}: include!" for site in located(path, include_macros(text))]
         problems += [f"{site}: #[path]" for site in located(path, path_attributes(text, True))]
         problems += [f"{site}: #[path]" for site in located(path, path_attributes(text, False))]
     for path in all_files(tests):
-        text = path.read_text()
+        text = path.read_text(encoding="utf-8")
         problems += [f"{site}: #[path]" for site in located(path, path_attributes(text, False))]
     for path in all_files(src) + all_files(tests):
-        text = path.read_text()
+        text = path.read_text(encoding="utf-8")
         problems += [
             f"{site}: unconditional allow(dead_code)"
             for site in located(path, blanket_dead_code_allows(text))
@@ -496,7 +496,7 @@ def scan_counts(files: list[Path], count) -> dict[str, int]:
     """Per-file number of findings of `count`, files without any left out."""
     found = {}
     for path in files:
-        number = len(count(path.read_text()))
+        number = len(count(path.read_text(encoding="utf-8")))
         if number:
             found[relative(path)] = number
     return found
@@ -514,12 +514,12 @@ def scan_undocumented_unsafe(*roots: Path) -> list[str]:
         site
         for root in roots
         for path in all_files(root)
-        for site in located(path, unsafe_without_safety(path.read_text()))
+        for site in located(path, unsafe_without_safety(path.read_text(encoding="utf-8")))
     ]
 
 
 def scan_missing_module_doc(src: Path) -> set[str]:
-    return {relative(path) for path in production_files(src) if lacks_module_doc(path.read_text())}
+    return {relative(path) for path in production_files(src) if lacks_module_doc(path.read_text(encoding="utf-8"))}
 
 
 def scan_string_errors(src: Path) -> dict[str, int]:
@@ -942,7 +942,7 @@ def scan_bare_process_calls(src: Path) -> dict[str, int]:
     because a command is built in one module and run in another."""
     builders: set[str] = set()
     for path in production_files(src):
-        builders |= command_builders(path.read_text())
+        builders |= command_builders(path.read_text(encoding="utf-8"))
     return scan_outside_platform(src, lambda text: bare_process_calls(text, builders))
 
 

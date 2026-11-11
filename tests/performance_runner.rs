@@ -13,6 +13,15 @@ use common::tempdir::TempDir;
 #[cfg(target_os = "linux")]
 use common::wait::{PATIENCE, wait_for_describing, wait_until};
 
+/// The POSIX tools a child runs: fixed paths on Unix, names on `PATH` on Windows, where the gate
+/// runs under Git Bash and provides them.
+const PRINTF: &str = if cfg!(windows) {
+    "printf"
+} else {
+    "/usr/bin/printf"
+};
+const SH: &str = if cfg!(windows) { "sh" } else { "/bin/sh" };
+
 #[test]
 fn performance_run_preserves_arguments_and_needs_no_catalog() {
     let directory = TempDir::new("performance-cli");
@@ -25,8 +34,9 @@ fn performance_run_preserves_arguments_and_needs_no_catalog() {
             "--reason",
             "CLI test",
             "--",
-            "/usr/bin/printf",
-            "%s\n",
+            PRINTF,
+            // The MSYS runtime on Windows splits an argument holding a literal newline; printf expands the escape.
+            if cfg!(unix) { "%s\n" } else { "%s\\n" },
             "--config",
             "child config with spaces",
             "--",
@@ -46,7 +56,7 @@ fn performance_run_preserves_arguments_and_needs_no_catalog() {
 #[test]
 fn performance_run_preserves_child_failure_status() {
     let output = Command::new(env!("CARGO_BIN_EXE_ib"))
-        .args(["performance-run", "--", "/bin/sh", "-c", "exit 37"])
+        .args(["performance-run", "--", SH, "-c", "exit 37"])
         .output()
         .unwrap();
     assert_eq!(output.status.code(), Some(37));

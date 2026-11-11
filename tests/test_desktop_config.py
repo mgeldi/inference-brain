@@ -46,13 +46,13 @@ TAURI = ROOT / "desktop" / "src-tauri"
 UI = ROOT / "desktop" / "ui"
 FONTS = UI / "src" / "assets" / "fonts"
 
-TAURI_CONF = json.loads((TAURI / "tauri.conf.json").read_text())
-PACKAGE = json.loads((UI / "package.json").read_text())
-ROOT_CARGO = tomllib.loads((ROOT / "Cargo.toml").read_text())
-DESKTOP_CARGO = tomllib.loads((TAURI / "Cargo.toml").read_text())
-CHECK_SH = (ROOT / "scripts" / "check.sh").read_text()
-CHECK_DESKTOP_SH = (ROOT / "scripts" / "check-desktop.sh").read_text()
-DEVELOPMENT_MD = (ROOT / "docs" / "development.md").read_text()
+TAURI_CONF = json.loads((TAURI / "tauri.conf.json").read_text(encoding="utf-8"))
+PACKAGE = json.loads((UI / "package.json").read_text(encoding="utf-8"))
+ROOT_CARGO = tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))
+DESKTOP_CARGO = tomllib.loads((TAURI / "Cargo.toml").read_text(encoding="utf-8"))
+CHECK_SH = (ROOT / "scripts" / "check.sh").read_text(encoding="utf-8")
+CHECK_DESKTOP_SH = (ROOT / "scripts" / "check-desktop.sh").read_text(encoding="utf-8")
+DEVELOPMENT_MD = (ROOT / "docs" / "development.md").read_text(encoding="utf-8")
 
 EXACT_NPM = re.compile(r"^\d+\.\d+\.\d+$")
 EXACT_CARGO = re.compile(r"^=\d+\.\d+\.\d+$")
@@ -96,10 +96,10 @@ def read_capability(path):
     """One capability file as a dict. JSON5 is refused: this test cannot read it, and a file it
     cannot read is a file it cannot pin."""
     if path.suffix == ".toml":
-        return tomllib.loads(path.read_text())
+        return tomllib.loads(path.read_text(encoding="utf-8"))
     if path.suffix == ".json5":
         raise AssertionError(f"{path.name}: .json5 capabilities are not read by this gate")
-    return json.loads(path.read_text())
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def git_ignored(path):
@@ -202,7 +202,7 @@ class ContentSecurityPolicyTest(unittest.TestCase):
         not pin, so the shell keeps every capability in a file and the configuration names none.
         """
         security = TAURI_CONF["app"]["security"]
-        conf = (TAURI / "tauri.conf.json").read_text()
+        conf = (TAURI / "tauri.conf.json").read_text(encoding="utf-8")
 
         self.assertNotIn("capabilities", security, "an inline capability escapes this gate")
         self.assertIsNone(
@@ -244,9 +244,9 @@ class PinningTest(unittest.TestCase):
 
     def test_package_manager_is_pinned_and_lockfile_present(self):
         self.assertRegex(PACKAGE["packageManager"], r"^pnpm@\d+\.\d+\.\d+$")
-        self.assertIn("save-exact=true", (UI / ".npmrc").read_text().split())
+        self.assertIn("save-exact=true", (UI / ".npmrc").read_text(encoding="utf-8").split())
         # pnpm 12 writes two YAML documents: its own lock first, the project's second.
-        lock = (UI / "pnpm-lock.yaml").read_text().split("\n---\n")[-1]
+        lock = (UI / "pnpm-lock.yaml").read_text(encoding="utf-8").split("\n---\n")[-1]
         importers = lock.split("\npackages:\n", 1)[0]
         for table in ("dependencies", "devDependencies"):
             for name, version in PACKAGE[table].items():
@@ -352,26 +352,26 @@ class GateTest(unittest.TestCase):
 
 class FrontEndAssetsTest(unittest.TestCase):
     def test_vendored_fonts_match_the_checksums_in_sources_txt(self):
-        sources = (FONTS / "SOURCES.txt").read_text()
+        sources = (FONTS / "SOURCES.txt").read_text(encoding="utf-8")
         files = ["InterVariable.woff2", "GeistMono-Variable.woff2", "OFL-Inter.txt", "OFL-Geist.txt"]
 
         for name in files:
             digest = hashlib.sha256((FONTS / name).read_bytes()).hexdigest()
             self.assertIn(digest, sources, f"{name} changed without SOURCES.txt")
         for licence in ("OFL-Inter.txt", "OFL-Geist.txt"):
-            self.assertIn("SIL OPEN FONT LICENSE Version 1.1", (FONTS / licence).read_text())
+            self.assertIn("SIL OPEN FONT LICENSE Version 1.1", (FONTS / licence).read_text(encoding="utf-8"))
         for name in files[:2]:
             self.assertEqual((FONTS / name).read_bytes()[:4], b"wOF2", f"{name} is not a woff2 file")
 
     def test_index_html_names_no_remote_host_and_boots_the_theme(self):
-        html = (UI / "index.html").read_text()
+        html = (UI / "index.html").read_text(encoding="utf-8")
 
         self.assertNotRegex(html, r"https?://", "no link to a font host or CDN")
         self.assertIn("data-theme", html)
         self.assertIn('src="/src/main.tsx"', html)
 
     def test_font_face_rules_use_local_files_and_block(self):
-        css = (UI / "src" / "styles" / "fonts.css").read_text()
+        css = (UI / "src" / "styles" / "fonts.css").read_text(encoding="utf-8")
 
         self.assertEqual(css.count("@font-face"), 2)
         self.assertEqual(css.count("font-display: block;"), 2)
@@ -382,7 +382,7 @@ class FixtureHarnessTest(unittest.TestCase):
     API = UI / "src" / "api"
 
     def scenario_names(self):
-        options = (self.API / "fixtureOptions.ts").read_text()
+        options = (self.API / "fixtureOptions.ts").read_text(encoding="utf-8")
         block = re.search(r"SCENARIO_NAMES = \[(.*?)\] as const", options, re.S)
         assert block, "fixtureOptions.ts lists SCENARIO_NAMES"
         return re.findall(r"'([a-z-]+)'", block.group(1))
@@ -390,7 +390,7 @@ class FixtureHarnessTest(unittest.TestCase):
     def test_the_scenario_names_are_the_files_and_the_rust_contract_test_names_the_same(self):
         names = self.scenario_names()
         files = sorted(path.stem for path in (self.API / "scenarios").glob("*.json"))
-        rust = (ROOT / "src" / "desktop" / "fixture_contract_tests.rs").read_text()
+        rust = (ROOT / "src" / "desktop" / "fixture_contract_tests.rs").read_text(encoding="utf-8")
         listed = re.search(r"const NAMES: \[&str; (\d+)\] = \[(.*?)\];", rust, re.S)
         assert listed, "the Rust test has a NAMES list"
         in_rust = re.findall(r'"([a-z-]+)"', listed.group(2))
@@ -400,34 +400,34 @@ class FixtureHarnessTest(unittest.TestCase):
         self.assertEqual(len(names), len(set(names)))
 
     def test_the_dist_audit_forbids_the_string_that_marks_the_fixture_api(self):
-        sentinel = re.search(r"FIXTURE_SENTINEL = '([^']+)'", (self.API / "fixtureOptions.ts").read_text())
+        sentinel = re.search(r"FIXTURE_SENTINEL = '([^']+)'", (self.API / "fixtureOptions.ts").read_text(encoding="utf-8"))
         assert sentinel, "fixtureOptions.ts names the sentinel"
-        config = json.loads((UI / "tools" / "audit-config.json").read_text())
+        config = json.loads((UI / "tools" / "audit-config.json").read_text(encoding="utf-8"))
         self.assertEqual([entry["text"] for entry in config["forbiddenStrings"]], [sentinel.group(1)])
 
     def test_only_one_module_chooses_the_api_and_the_fixture_is_a_dynamic_import_behind_the_build_constant(self):
-        index = (self.API / "index.ts").read_text()
+        index = (self.API / "index.ts").read_text(encoding="utf-8")
         self.assertIn("import.meta.env.VITE_IB_API === 'fixture'", index)
         self.assertIn("await import('./fixtureApi')", index)
         for path in sorted((UI / "src").rglob("*.ts*")):
-            text = path.read_text()
+            text = path.read_text(encoding="utf-8")
             if path == self.API / "index.ts" or path.name.startswith("fixture") or "__tests__" in path.parts:
                 continue
             self.assertNotIn("fixtureApi", text, f"{path.relative_to(ROOT)} must not name the fixture API")
-        self.assertIn("'fixture' : 'tauri'", (UI / "vite.config.ts").read_text())
+        self.assertIn("'fixture' : 'tauri'", (UI / "vite.config.ts").read_text(encoding="utf-8"))
 
     def test_the_webview_code_calls_no_network_api(self):
         for path in sorted((UI / "src").rglob("*.ts*")):
             if "__tests__" in path.parts or path.name.endswith((".test.ts", ".test.tsx")):
                 continue
-            text = path.read_text()
+            text = path.read_text(encoding="utf-8")
             self.assertIsNone(
                 re.search(r"\b(fetch|XMLHttpRequest|WebSocket|EventSource)\s*\(", text),
                 f"{path.relative_to(ROOT)} calls a network API",
             )
 
     def test_the_commands_the_front_end_calls_are_listed_once_in_the_tauri_api(self):
-        tauri = (self.API / "tauriApi.ts").read_text()
+        tauri = (self.API / "tauriApi.ts").read_text(encoding="utf-8")
         commands = re.findall(r"^  \w+: '([a-z_]+)',$", tauri.split("const COMMAND = {")[1].split("} as const")[0], re.M)
         self.assertEqual(len(commands), len(set(commands)))
         self.assertEqual(
@@ -458,13 +458,13 @@ class ShellCommandListTest(unittest.TestCase):
     SHELL_API = UI / "src" / "api" / "tauriApi.ts"
 
     def rust_commands(self):
-        text = self.REGISTRY.read_text()
+        text = self.REGISTRY.read_text(encoding="utf-8")
         block = re.search(r"^registry!\[(.*?)\];", text, re.S | re.M)
         assert block, "commands/core.rs builds its table with one registry![..] call"
         return re.findall(r"[a-z][a-z_]*", block.group(1))
 
     def rust_channels(self):
-        text = self.EVENTS.read_text()
+        text = self.EVENTS.read_text(encoding="utf-8")
         block = re.search(r"pub const CHANNELS: \[&'static str; (\d+)\] = \[(.*?)\];", text, re.S)
         assert block, "desktop::DesktopEvent names its channels once"
         names = re.findall(r'"([^"]+)"', block.group(2))
@@ -472,7 +472,7 @@ class ShellCommandListTest(unittest.TestCase):
         return names
 
     def typescript_table(self, block_name):
-        text = self.SHELL_API.read_text()
+        text = self.SHELL_API.read_text(encoding="utf-8")
         block = re.search(rf"const {block_name} = \{{(.*?)\}} as const;", text, re.S)
         assert block, f"tauriApi.ts names its {block_name} table once"
         return re.findall(r": '([^']+)',", block.group(1))
@@ -510,7 +510,7 @@ class ShellCommandListTest(unittest.TestCase):
         # shell's access list refuses a command the window was not granted.
         declared = set()
         for path in sorted((TAURI / "permissions").glob("*.toml")):
-            declared |= set(re.findall(r'^identifier = "(allow-[a-z-]+)"', path.read_text(), re.M))
+            declared |= set(re.findall(r'^identifier = "(allow-[a-z-]+)"', path.read_text(encoding="utf-8"), re.M))
         self.assertTrue(declared, "the app declares one permission per command")
 
         granted = set()
@@ -535,7 +535,7 @@ class ShellCommandListTest(unittest.TestCase):
         )
 
     def test_every_command_runs_off_the_toolkits_main_thread(self):
-        lines = self.REGISTRY.read_text().splitlines()
+        lines = self.REGISTRY.read_text(encoding="utf-8").splitlines()
         declared = [
             lines[at + 1].strip()
             for at, line in enumerate(lines)
@@ -550,7 +550,7 @@ class ShellCommandListTest(unittest.TestCase):
             )
 
     def test_a_release_build_without_the_embedded_front_end_does_not_compile(self):
-        text = (TAURI / "src" / "lib.rs").read_text()
+        text = (TAURI / "src" / "lib.rs").read_text(encoding="utf-8")
 
         self.assertRegex(
             text,
@@ -645,7 +645,7 @@ class PnpmStoreTest(unittest.TestCase):
                 [shutil.which("bash"), str(ROOT / "scripts" / "check-desktop.sh")],
                 env=env, text=True, capture_output=True, timeout=30, check=False,
             )
-            arguments = record.read_text().replace("\\", "/") if record.exists() else ""
+            arguments = record.read_text(encoding="utf-8").replace("\\", "/") if record.exists() else ""
         return result.returncode, result.stderr, arguments
 
     def test_the_install_names_a_store_outside_the_repository(self):
@@ -689,18 +689,18 @@ class TelemetryGapReasonTest(unittest.TestCase):
     WINDOW = UI / "src" / "screens" / "home" / "gapReason.ts"
 
     def test_every_gap_code_of_the_daemon_has_a_sentence_in_both_catalogs(self):
-        daemon = self.DAEMON.read_text()
+        daemon = self.DAEMON.read_text(encoding="utf-8")
         code_fn = re.search(r"pub const fn code\(self\).*?\n    }\n", daemon, re.S)
         assert code_fn, "TelemetryGap::code is where the stable words are written"
         codes = re.findall(r'Self::\w+ => "([a-z_]+)",', code_fn.group(0))
         self.assertTrue(codes, "the daemon declares at least one reason")
 
-        mapped = dict(re.findall(r"^\s+(\w+): '(home\.gap\.\w+)',$", self.WINDOW.read_text(), re.M))
+        mapped = dict(re.findall(r"^\s+(\w+): '(home\.gap\.\w+)',$", self.WINDOW.read_text(encoding="utf-8"), re.M))
         self.assertEqual(sorted(mapped), sorted(codes), "the window knows exactly the codes the daemon declares")
         for key in mapped.values():
             leaf = key.split(".")[-1]
             for catalog in ("en.ts", "de.ts"):
-                text = (UI / "src" / "i18n" / catalog).read_text()
+                text = (UI / "src" / "i18n" / catalog).read_text(encoding="utf-8")
                 self.assertRegex(text, rf"\b{leaf}: ", f"{catalog} has {key}")
 
 

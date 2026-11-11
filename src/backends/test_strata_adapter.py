@@ -43,6 +43,10 @@ def arguments(root):
 SYNTHETIC_RUNTIME = Path(__file__).with_name("fixtures") / "synthetic-strata"
 
 
+def native(path):
+    return str(Path(path))
+
+
 _ENVIRONMENT = None
 _LOGS = None
 
@@ -156,6 +160,7 @@ def main():
                                     capture_output=True, text=True, timeout=10)
             self.assertEqual(result.returncode, 7)
 
+    @unittest.skipUnless(os.name == "posix", "SAVE staging belongs to the Unix-only prompt-cache write-back and checks the owner")
     def test_save_staging_preserves_stock_restore_and_shares_fifo_status_and_idle_clock(self):
         self.assertTrue(callable(getattr(adapter, "load_server", None)), "staging loader missing")
         module = installed_server(self)
@@ -203,6 +208,7 @@ def main():
             finally:
                 module.Service.slot_action = original
 
+    @unittest.skipUnless(os.name == "posix", "SAVE staging belongs to the Unix-only prompt-cache write-back and checks the owner")
     def test_save_staging_refuses_nonprivate_or_symlink_directory(self):
         self.assertTrue(callable(getattr(adapter, "install_save_staging", None)), "SAVE staging missing")
         with tempfile.TemporaryDirectory() as directory:
@@ -335,7 +341,7 @@ print(Path(sys.argv[sys.argv.index("--config") + 1]).read_text(), flush=True)
     def test_native_and_vision_configuration(self):
         cfg, shared = adapter.configuration(adapter.parser().parse_args(arguments(Path("/runtime"))))
         self.assertEqual(cfg["model_name"], "inference-brain")
-        self.assertEqual(cfg["cwd"], "/runtime")
+        self.assertEqual(cfg["cwd"], native("/runtime"))
         self.assertEqual(cfg["gpu"], 0)
         self.assertTrue(cfg["gpus_asked"])
         self.assertEqual(cfg["sampling"], {"temperature": 1.0, "top_p": 0.95, "top_k": 20})
@@ -344,8 +350,8 @@ print(Path(sys.argv[sys.argv.index("--config") + 1]).read_text(), flush=True)
         self.assertIn("--ple-gguf", cfg["args"])
         self.assertIn("--vision", cfg["args"])
         self.assertEqual(cfg["args"][cfg["args"].index("--max-context") + 1], "262144")
-        self.assertEqual(cfg["vision"], {"exe": "/runtime/vision", "model": "/runtime/model.gguf",
-                                        "mmproj": "/runtime/mmproj.gguf", "gpu": True, "max_tokens": 1024})
+        self.assertEqual(cfg["vision"], {"exe": native("/runtime/vision"), "model": native("/runtime/model.gguf"),
+                                        "mmproj": native("/runtime/mmproj.gguf"), "gpu": True, "max_tokens": 1024})
         self.assertIs(cfg["fit_max_tokens"], False)
         for forbidden in ("before_load", "idle_unload_s", "mcp_servers",
                           "reasoning_budget_tokens", "experimental_speed_projection"):
@@ -358,17 +364,17 @@ print(Path(sys.argv[sys.argv.index("--config") + 1]).read_text(), flush=True)
         cfg, _ = adapter.configuration(adapter.parser().parse_args(arguments(root) + extra))
         args = cfg["args"]
         self.assertEqual(args[:10], [
-            "--pack", "/runtime/pack", "--native", "/runtime/model.gguf",
-            "--native-dense-gguf", "/runtime/model.gguf",
-            "--ple-gguf", "/models/ple-fp8.gguf",
-            "--embd-gguf", "/models/token-embd-bf16.gguf"])
+            "--pack", native("/runtime/pack"), "--native", native("/runtime/model.gguf"),
+            "--native-dense-gguf", native("/runtime/model.gguf"),
+            "--ple-gguf", native("/models/ple-fp8.gguf"),
+            "--embd-gguf", native("/models/token-embd-bf16.gguf")])
         self.assertEqual(args.count("--ple-gguf"), 1)
-        self.assertEqual(cfg["vision"]["model"], "/runtime/model.gguf")
+        self.assertEqual(cfg["vision"]["model"], native("/runtime/model.gguf"))
         plain, _ = adapter.configuration(adapter.parser().parse_args(arguments(root)))
         self.assertNotIn("--native-dense-gguf", plain["args"])
         self.assertNotIn("--embd-gguf", plain["args"])
-        self.assertEqual(plain["args"][:4], ["--pack", "/runtime/pack", "--native", "/runtime/model.gguf"])
-        self.assertEqual(plain["args"][4:6], ["--ple-gguf", "/runtime/model.gguf"])
+        self.assertEqual(plain["args"][:4], ["--pack", native("/runtime/pack"), "--native", native("/runtime/model.gguf")])
+        self.assertEqual(plain["args"][4:6], ["--ple-gguf", native("/runtime/model.gguf")])
 
     def test_ready_made_pack_options_come_as_a_pair(self):
         for extra in (["--ple-file", "/models/ple-fp8.gguf"], ["--embd-file", "/models/token-embd-bf16.gguf"]):
@@ -387,9 +393,9 @@ print(Path(sys.argv[sys.argv.index("--config") + 1]).read_text(), flush=True)
     def test_default_native_args_keep_the_existing_fixture_without_expert_memory_flags(self):
         cfg, _ = adapter.configuration(adapter.parser().parse_args(arguments(Path("/runtime"))))
         self.assertEqual(cfg["args"], [
-            "--pack", "/runtime/pack", "--native", "/runtime/model.gguf", "--ple-gguf",
-            "/runtime/model.gguf", "--expert-profile", "/runtime/profile.bin", "--mtp",
-            "/runtime/mtp", "--max-context", "262144", "--expert-cache", "auto", "--prefill",
+            "--pack", native("/runtime/pack"), "--native", native("/runtime/model.gguf"), "--ple-gguf",
+            native("/runtime/model.gguf"), "--expert-profile", native("/runtime/profile.bin"), "--mtp",
+            native("/runtime/mtp"), "--max-context", "262144", "--expert-cache", "auto", "--prefill",
             "auto", "--spec", "4", "--spec-min-p", "0.5", "--kv", "int8", "--kv-resident",
             "32768", "--vram-reserve-mib", "700", "--vision",
         ])
@@ -492,7 +498,8 @@ print(json.dumps({"path": str(p), "cfg": json.loads(p.read_text()),
             done = subprocess.run([sys.executable, "-c", SOURCE.read_text()] + arguments(root),
                                   text=True, capture_output=True, timeout=10, check=True)
             result = json.loads(done.stdout)
-            self.assertEqual(result["mode"], 0o700)
+            if os.name == "posix":
+                self.assertEqual(result["mode"], 0o700)
             self.assertEqual(result["cwd"], str(root))
             self.assertEqual(result["shared"]["max_tokens"], 100000)
             self.assertFalse(Path(result["path"]).parent.exists())

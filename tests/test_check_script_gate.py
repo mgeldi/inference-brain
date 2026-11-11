@@ -335,7 +335,7 @@ class WineStepTest(unittest.TestCase):
         self.assertIn("overrides=mscoree,mshtml=d;winemenubuilder.exe=d debug=-all", report)
         value = re.search(r"^prefix=(.*)$", report, re.MULTILINE).group(1)
         if os.name == "nt":
-            value = re.sub(r"^/([A-Za-z])/", r"\1:/", value)
+            value = subprocess.run(["cygpath", "-m", value], capture_output=True, text=True, check=True).stdout.strip()
         prefix = Path(value)
         self.assertEqual(prefix.parent, self.tmpdir)
         self.assertTrue(prefix.name.startswith("inference-brain-wine."))

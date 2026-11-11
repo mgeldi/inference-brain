@@ -18,12 +18,12 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-TAURI_CONF = json.loads((ROOT / "desktop" / "src-tauri" / "tauri.conf.json").read_text())
-RENDER = (ROOT / "src" / "platform" / "render.rs").read_text()
-CONFIGURATION = (ROOT / "docs" / "configuration.md").read_text()
-OPERATION = (ROOT / "docs" / "operation.md").read_text()
-WEBVIEW = (ROOT / "desktop" / "src-tauri" / "src" / "webview.rs").read_text()
-WEBKIT = (ROOT / "desktop" / "src-tauri" / "src" / "webkit.rs").read_text()
+TAURI_CONF = json.loads((ROOT / "desktop" / "src-tauri" / "tauri.conf.json").read_text(encoding="utf-8"))
+RENDER = (ROOT / "src" / "platform" / "render.rs").read_text(encoding="utf-8")
+CONFIGURATION = (ROOT / "docs" / "configuration.md").read_text(encoding="utf-8")
+OPERATION = (ROOT / "docs" / "operation.md").read_text(encoding="utf-8")
+WEBVIEW = (ROOT / "desktop" / "src-tauri" / "src" / "webview.rs").read_text(encoding="utf-8")
+WEBKIT = (ROOT / "desktop" / "src-tauri" / "src" / "webkit.rs").read_text(encoding="utf-8")
 
 
 def env_rows(name):
