@@ -1,42 +1,82 @@
 # Inference Brain
 
-A local multi-backend inference manager with a native desktop setup and control
-app. Install or adopt backend runtimes, register models, manage lifecycle and
-inspect local health from the GUI, CLI or terminal dashboard.
+One local endpoint for many inference engines: a manager that installs, starts and switches your
+models, whichever engine runs them.
 
-Inference Brain manages backend processes; inference is performed by the
-backend you install. The repository includes no model weights or inference
-runtime. Backend downloads require an explicit setup action, and a backend
-install never downloads model weights. Backend-specific compatibility and
-hardware requirements still apply.
+Most local inference tools are built around one engine. Inference Brain is the layer in between:
+you register each model on the engine that serves it best (llama.cpp, Strata, PolyStrata, NInfer,
+vLLM or FreeToken), and every client talks to one address. A request names the model it wants; if
+that model is not loaded, Inference Brain stops the one that runs, starts the right engine and
+forwards the request once it is ready. The setup wizard looks at your RAM and graphics memory,
+recommends an engine and a model that fit, and installs and starts them when you confirm. Each
+engine sits behind a small adapter, so adding another engine does not touch the rest of the code.
 
-**Platforms and status.** Linux is the primary platform. Windows 10 and 11
-(x86-64) is a preview: an unsigned installer that has had no native acceptance
-run yet (see [Install on Windows (preview)](#install-on-windows-preview)). The
-project is pre-1.0. It is licensed under either the Apache License 2.0 or the
-MIT license, at your option ([License](#license)). Contributions are welcome:
-see [CONTRIBUTING.md](CONTRIBUTING.md).
+Inference Brain manages engine processes; inference is performed by the engine you install. The
+repository includes no model weights or inference runtime. Engine downloads require an explicit
+setup action, and an engine install never downloads model weights. Engine-specific compatibility
+and hardware requirements still apply.
 
-## What it does
+**Platforms and status.** Linux is the primary platform. Windows 10 and 11 (x86-64) is a preview
+that is being brought to release readiness: the installer is unsigned, the Windows work has been
+tested natively on one machine (RTX 5090 32 GB, NVIDIA driver 621.14), and a native acceptance run
+of the installer is still to come (see [Install on Windows (preview)](#install-on-windows-preview)).
+The project is pre-1.0. It is licensed under either the Apache License 2.0 or the MIT license, at
+your option ([License](#license)). Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).
 
-- Launches and supervises configured models with llama.cpp, vLLM, NInfer,
-  FreeToken, Strata, and PolyStrata adapters.
-- Provides a native desktop app, terminal dashboard, Linux tray app, and a local
-  HTTP control API on a Unix socket. On Linux the default path is per user
-  (in `XDG_RUNTIME_DIR`, else `/tmp/inference-brain-<uid>`) and the socket is
-  private through file modes (directory 0700, socket 0600); on Windows the path is derived from the user's account.
-  `INFERENCE_BRAIN_SOCKET` and `ib daemon --socket` choose another path.
-- Tracks lifecycle, readiness, logs, and the telemetry each backend exposes.
-- Coordinates temporary GPU leases with automatic model resume.
-- Supports opt-in idle hibernation and native context preservation where the
-  backend and launch configuration can export compatible state.
+<!--
+Screenshots go here; none exist yet, they will be taken from the real app. Views worth showing:
+1. the setup wizard's recommendation step, with the overall pick and the per-engine groups below it
+2. the Engines screen, with an installed engine, its build and its project link
+3. the Models screen (or Home with a running model)
+4. the tray menu (notification area on Windows, StatusNotifierItem on Linux)
+-->
 
-Linux and native Windows are product targets. The Windows build uses native
-process supervision, private local IPC, user data paths, Credential Manager and
-the desktop GUI; individual backend recipes remain platform-specific. A
-cross-build is not a native Windows acceptance test. Linux tray integration
-uses D-Bus and a desktop session with StatusNotifierItem support. A headless
-build is available.
+## What you can do with it
+
+- **Get a working setup without knowing the engines.** The wizard reads the machine's RAM and
+  graphics memory, recommends an engine and a model for it, and lists a recommended model for each
+  other engine. On Windows it warns when a model would leave too little memory reservation (commit)
+  free. With your go-ahead it installs the engine, downloads the model and starts it.
+- **Point every client at one address.** Chat apps, SDKs and agent harnesses use one OpenAI-style
+  base URL (`http://<address>:<port>/v1`), by default protected by a token kept in the OS keyring. Which
+  routes and request fields work is still the running engine's; see
+  [client integrations](docs/integrations/README.md).
+- **Switch models on the fly.** A request that names another registered model switches the
+  endpoint to it: requests already running finish, the old server stops, the new one starts, and
+  the request is answered when it is ready. Switching from the app, the tray, the terminal
+  dashboard or `ib switch` works too.
+- **Mix engines in one workflow.** An agent harness can send its orchestrator to a model on Strata
+  and a subagent to a 27B model on NInfer through the same address. One model server runs at a time
+  on one GPU, so the two take turns: each change of model costs a stop and a load.
+- **Watch and control it.** A desktop app, a tray app, a terminal dashboard and the `ib` command
+  line show lifecycle, readiness, logs and the telemetry each engine exposes. Temporary GPU leases
+  let another program borrow the card and resume the model afterwards; opt-in idle hibernation
+  frees the card and, where the engine can export it, keeps the context.
+
+## Supported engines
+
+| Engine | Good for | Linux | Windows (x86-64) | On Windows so far |
+| --- | --- | --- | --- | --- |
+| [llama.cpp](https://github.com/ggml-org/llama.cpp) | GGUF models on CPU, Vulkan or CUDA | installer (CPU, Vulkan, CUDA) | installer (CPU, Vulkan, CUDA; ROCm opt-in) | Natively exercised in an earlier build: install, CUDA build, a model answered. ROCm: offered, untested (no AMD hardware) |
+| [Strata](https://github.com/Niko1221/Strata) | large GGUF models with a prepared pack, using RAM beside the card | installer (NVIDIA) | installer (NVIDIA) | Natively exercised: one-button model setup, ready after 52 s, 112 to 126 tokens/s on five short prompts, without MTP |
+| [PolyStrata](https://github.com/simplexai-labs/PolyStrata) | single-file GGUF models behind Strata's server | adopt an existing install | installer (NVIDIA RTX 20 to 50) | Installer checks passed natively; no model run yet |
+| [NInfer](https://github.com/Neroued/ninfer) | `.ninfer` model artifacts on selected NVIDIA cards | adopt an existing install | installer (Windows 11, RTX 5090) | Installed natively and a model reached readiness; a visible answer is not yet confirmed |
+| [vLLM](https://github.com/vllm-project/vllm) | models from a local path or a model ID | installer (isolated Python) | installer (community port, NVIDIA) | Installed natively, import check passed; no model run yet |
+| [FreeToken](https://github.com/FlashML-org/FreeToken) | models in a local directory | installer (isolated Python) | installer (NVIDIA) | Natively exercised: install, a model answered, a start refused for a model whose kernels are not shipped |
+
+The native Windows results come from one machine (RTX 5090 32 GB, driver 621.14). An installer that
+passes its checks qualifies the runtime, not a model, a driver or a speed. Windows setup installs
+per user, brings each engine's own CUDA libraries and needs only the NVIDIA driver; see
+[Windows CUDA policy](docs/backend-installers.md#windows-cuda-policy). Every engine, its builds and
+its limits: [backend installers](docs/backend-installers.md).
+
+## Get started
+
+- **Windows:** download the installer and run it, as described in
+  [Install on Windows (preview)](#install-on-windows-preview). The app opens on the setup.
+- **Linux:** unpack and install the release package, as described in [Install](#install), then
+  start "Inference Brain" from your desktop's launcher. To build from source instead, see
+  [Build and configure](#build-and-configure).
 
 ## Install
 
@@ -118,11 +158,14 @@ in the app if you had it on, then delete the folder.
 
 - SmartScreen warns about the unsigned installer and the unsigned `.exe` files.
 - Engines offers Windows installers for llama.cpp, Strata, PolyStrata, NInfer, vLLM and FreeToken.
-  llama.cpp can use CPU, Vulkan or CUDA; for an AMD card Vulkan is the default and ROCm is a
-  separate choice, offered, untested (no AMD hardware). The other installers require supported NVIDIA hardware and
-  a compatible driver. NInfer targets the RTX 5090. The vLLM installer uses a native community port.
-  Installation checks the runtime. Model qualification is tracked separately.
-  See [backend installers](docs/backend-installers.md).
+  llama.cpp can use CPU, Vulkan or CUDA; for an AMD card Vulkan is the default and llama.cpp's ROCm
+  build is an opt-in: offered, untested (no AMD hardware). The other installers require supported
+  NVIDIA hardware and a compatible driver. NInfer targets the RTX 5090. The vLLM installer uses a
+  native community port. Installation checks the runtime. Model qualification is tracked
+  separately; the table in [Supported engines](#supported-engines) says what has run natively.
+- FreeToken starts only models whose kernels its prebuilt cache holds, unless a CUDA Toolkit and
+  the C++ build tools are present; the setup installs neither, and a start that certainly cannot
+  get its kernels is refused before the engine is launched.
 - This is a Windows preview. Report issues with the log files in `%LOCALAPPDATA%\InferenceBrain\logs`.
 
 ### Build from source on Windows
@@ -162,13 +205,11 @@ pnpm --dir desktop/ui build
 cargo run --release -p inference-brain-desktop --features custom-protocol
 ```
 
-The first launch opens the setup app with an empty catalog. Choose a backend
+The first launch opens the setup app with an empty catalog. Choose an engine
 recipe or adopt an existing installation by its folder, then register model files from their
-current location. The managed recipes cover llama.cpp on Linux (the CUDA,
-Vulkan or CPU build the card and the libraries choose) and on Windows (CPU and Vulkan),
-isolated Linux Python installs for vLLM and FreeToken, and Strata's
-runtime and engine on Linux with an NVIDIA card (no model is downloaded or started
-by any of them). NInfer and PolyStrata, and Strata elsewhere, can be adopted.
+current location or let the wizard set up a recommended model. The engines, their installers per
+platform and what each needs are in [Supported engines](#supported-engines) and
+[backend installers](docs/backend-installers.md); no engine installer downloads or starts a model.
 
 Then validate the resolved configuration without loading a model:
 
@@ -230,7 +271,23 @@ name, `~/.local/bin/inference-brain-desktop`, when it finds one). Use the deskto
 setup and model controls. See
 [operation](docs/operation.md) for ownership, recovery, leases, and headless use.
 
-## Backend differences
+The control API runs on a private local socket: on Linux a Unix socket in `XDG_RUNTIME_DIR`
+(else `/tmp/inference-brain-<uid>`, directory 0700, socket 0600), on Windows a path derived from
+the user's account. `INFERENCE_BRAIN_SOCKET` and `ib daemon --socket` choose another path. Linux
+tray integration uses D-Bus and a desktop session with StatusNotifierItem support; a headless build
+is available.
+
+## How it works
+
+A daemon supervises the model servers, one at a time on a GPU. The gateway is the public endpoint clients use; it
+reads the model a request names and, when that model is not the one loaded, asks the supervisor to
+switch. The supervisor starts and stops engine processes, holds GPU leases and waits for readiness;
+an adapter per engine turns a catalog row into that engine's launch command and says how to tell it
+is ready. The desktop app, tray, terminal dashboard and `ib` talk to the daemon over the control
+API. To find your way in the code, start with
+[The idea in five minutes](docs/architecture.md#the-idea-in-five-minutes).
+
+### Backend differences
 
 | Adapter | Model input | Native context export through this adapter | Telemetry |
 | --- | --- | --- | --- |
@@ -269,7 +326,8 @@ machine configuration, runtime data, and captured logs outside version control.
 Bug reports, fixes and documentation corrections are welcome. How to build, run
 the local gate (`scripts/check.sh`), follow the style rules, update the docs
 with a behaviour change and word a commit is in [CONTRIBUTING.md](CONTRIBUTING.md).
-Issue forms and a pull request template guide the details.
+Issue forms and a pull request template guide the details. For the code's shape and where
+to start, read [The idea in five minutes](docs/architecture.md#the-idea-in-five-minutes).
 
 ## Security
 
