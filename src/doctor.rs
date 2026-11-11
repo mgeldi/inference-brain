@@ -218,6 +218,11 @@ fn check(
         push_model_inventory(out, config, model)?;
         push_worker_pool_inventory(out, config, model);
         findings.notes.extend(variant_note(config, model));
+        let jit =
+            crate::launcher::kernel_jit::note(model.backend_kind(), &|name| std::env::var_os(name));
+        findings
+            .notes
+            .extend(jit.filter(|note| !findings.notes.contains(note)));
         if findings.reads_files {
             findings.notes.extend(file_rule_notes(config, model));
         }

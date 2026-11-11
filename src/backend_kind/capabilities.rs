@@ -14,6 +14,7 @@ use super::engine::{
 use super::fit_rules::{
     FIT_FREETOKEN, FIT_LLAMA_CPP, FIT_NINFER, FIT_POLYSTRATA, FIT_STRATA, FIT_VLLM, FitRule,
 };
+use super::kernel_jit::{FREETOKEN_JIT, KernelJit};
 use super::knobs::{Knob, KnobDecl, KvEngineRules, RowKey, ValueRule};
 use super::profile::{
     EngineProfile, FREETOKEN_PROFILE, LLAMA_CPP_PROFILE, NINFER_PROFILE, POLYSTRATA_PROFILE,
@@ -303,6 +304,9 @@ pub struct BackendCapabilities {
     /// What the kind declares for the choice of an engine on a machine (R2-1): the cards it can
     /// use, what it is built to be fast at, which models it reads.
     pub profile: EngineProfile,
+    /// The tools the engine needs to build a kernel its prebuilt cache lacks, for a start
+    /// precondition (`launcher::kernel_jit`). `None` for an engine with no such fallback.
+    pub kernel_jit: Option<&'static KernelJit>,
 }
 
 impl BackendCapabilities {
@@ -400,6 +404,7 @@ const LLAMA_CPP_CAPABILITIES: BackendCapabilities = BackendCapabilities {
     telemetry: TelemetryStrategy::LlamaCppMetrics,
     request_fields: &[],
     profile: LLAMA_CPP_PROFILE,
+    kernel_jit: None,
 };
 
 /// The lines `llama-server` writes when it is up, and the longest a start may take: a large model
@@ -484,6 +489,7 @@ const VLLM_CAPABILITIES: BackendCapabilities = BackendCapabilities {
     telemetry: TelemetryStrategy::Unavailable(TelemetryGap::NotRead),
     request_fields: VLLM_REQUEST_FIELDS,
     profile: VLLM_PROFILE,
+    kernel_jit: None,
 };
 
 /// The vLLM options that are knobs. vLLM's argument parser reads `_` for `-` in a long option, so
@@ -617,6 +623,7 @@ const NINFER_CAPABILITIES: BackendCapabilities = BackendCapabilities {
     telemetry: TelemetryStrategy::NinferRequestLog,
     request_fields: &[],
     profile: NINFER_PROFILE,
+    kernel_jit: None,
 };
 
 /// The request-log schemas NInfer's performance session reads, a union of the numbers the engine
@@ -692,6 +699,7 @@ const FREETOKEN_CAPABILITIES: BackendCapabilities = BackendCapabilities {
     telemetry: TelemetryStrategy::FreeTokenStats,
     request_fields: &[],
     profile: FREETOKEN_PROFILE,
+    kernel_jit: Some(&FREETOKEN_JIT),
 };
 
 /// The FreeToken options that are knobs, as its `argparse` CLI reads them (0.1.3): `--flag value`
@@ -841,6 +849,7 @@ const STRATA_CAPABILITIES: BackendCapabilities = BackendCapabilities {
     telemetry: TelemetryStrategy::StrataMetrics,
     request_fields: &[],
     profile: STRATA_PROFILE,
+    kernel_jit: None,
 };
 
 pub(super) static STRATA_SPEC: EngineSpec = EngineSpec {
@@ -929,6 +938,7 @@ const POLYSTRATA_CAPABILITIES: BackendCapabilities = BackendCapabilities {
     telemetry: TelemetryStrategy::StrataMetrics,
     request_fields: &[],
     profile: POLYSTRATA_PROFILE,
+    kernel_jit: None,
 };
 
 /// PolyStrata keeps its own wire and catalog id and runs as the `poly` variant of the Strata family.

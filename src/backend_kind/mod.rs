@@ -24,6 +24,7 @@ pub(crate) mod capabilities;
 pub(crate) mod engine;
 pub(crate) mod features;
 pub(crate) mod fit_rules;
+pub(crate) mod kernel_jit;
 pub(crate) mod knobs;
 mod llama_cpp_knobs;
 mod ninfer_knobs;

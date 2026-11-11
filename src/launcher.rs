@@ -37,6 +37,7 @@ mod fit_auto_tests;
 #[cfg(test)]
 mod fit_tests;
 pub(crate) mod identity;
+pub(crate) mod kernel_jit;
 mod materialize;
 pub(crate) mod plan;
 pub(crate) mod preflight;

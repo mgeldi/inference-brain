@@ -689,7 +689,9 @@ shape may require a matching CUDA Toolkit and Windows C++ build tools for JIT;
 the runtime import check does not qualify a model's kernels. A normal NVIDIA
 driver is enough only for shapes covered by the matching cache. Keep runtime
 and cache at the same source revision and qualify actual model inference before
-describing that combination as tested. See the [upstream cache contract](https://github.com/FlashML-org/FreeToken/blob/main/freetoken-kernel-cache/README.md).
+describing that combination as tested. `ib doctor` notes when the JIT tools (`nvcc`, the MSVC
+host compiler `cl` and `ninja`) are not found on Windows; models whose kernels are prebuilt start
+without them, and a tool whose place cannot be ruled out is not reported. See the [upstream cache contract](https://github.com/FlashML-org/FreeToken/blob/main/freetoken-kernel-cache/README.md).
 
 ## Update, rollback and removal
 
