@@ -194,6 +194,8 @@ test.describe('the wizard installs Strata the same way', () => {
   for (const lang of ['en', 'de'] as const) {
     test(`the card says the size and the time, in ${lang}`, async ({ page }) => {
       await engineStep(page, `scenario=empty&lang=${lang}`);
+      // Choosing by hand starts on the engine of the recommended pair (llama.cpp), so Strata is chosen on purpose.
+      await strata(page).click();
       await expect(strata(page)).toBeChecked();
       const words = (await strata(page).innerText()).replaceAll(' ', ' ');
       expect(words).toMatch(lang === 'en' ? /782\.4 MB · about 2 min at 100 Mbit\/s/ : /782,4 MB · etwa 2 Min\. bei 100 Mbit\/s/);
@@ -204,6 +206,9 @@ test.describe('the wizard installs Strata the same way', () => {
       // On the card itself, where the person is looking, and not as a note below the whole list.
       await expect(strata(page).locator('[data-refused="strata"]')).toContainText(WORDS[lang].driver);
       await expect(strata(page).getByText(lang === 'en' ? 'Installs automatically' : 'Wird automatisch installiert')).toHaveCount(0);
+      // The card can be chosen (the step starts on llama.cpp), and then the primary button is off.
+      await strata(page).click();
+      await expect(strata(page)).toBeChecked();
       await expect(primary(page)).toBeDisabled();
       expect(await page.locator('main').innerText()).not.toMatch(/The installation could not start|Die Installation konnte nicht gestartet werden/);
     });
@@ -212,6 +217,7 @@ test.describe('the wizard installs Strata the same way', () => {
   test('a cancel at about half stops the install and keeps the step where it is', async ({ page }) => {
     await page.clock.install();
     await engineStep(page, 'scenario=empty&lang=en');
+    await strata(page).click();
     await page.clock.pauseAt(new Date(Date.now() + 2_000));
     await primary(page).click();
     const bar = page.getByRole('progressbar');

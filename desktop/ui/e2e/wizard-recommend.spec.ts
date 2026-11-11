@@ -135,7 +135,7 @@ for (const lang of ['en', 'de'] as const) {
       tags: ['Empfohlen', 'Kleinerer Download', 'Passt auch gut', 'Passt auch gut'],
       facts: { answers: 'Stark', speed: 'Schnell · geschätzt', memory: '32K Tokens', runsOn: 'Grafikkarte · 14,8 GB von 32 GB', download: '11,3 GB · etwa 17 Min. bei 100 Mbit/s', engine: 'llama.cpp · installiert sich selbst', licence: 'Apache 2.0', why: 'Die besten Antworten bei angenehmem Tempo, die auf diesen PC passen.' },
       compact: 'Gut · Schnell · 32K Tokens · 2,6 GB',
-      basis: 'Das Tempo ist geschätzt: Auf einem PC wie diesem wurde noch nichts gemessen. Die Reihenfolge wägt Antwortqualität, Tempo und Gedächtnis ab.',
+      basis: 'Das Tempo ist geschätzt: Auf gleicher Hardware wurde noch nichts gemessen. Die Reihenfolge wägt Antwortqualität, Tempo und Gedächtnis ab.',
       tooBig: '1 Modell der Liste braucht mehr Speicher, als dieser PC hat.',
     },
   } as const;
@@ -220,9 +220,9 @@ test.describe('other machines', () => {
     await expect(top).toContainText('Qwen3.5 4B');
     await expect(fact(top, 'runsOn')).toContainText('Processor · 7.6 GB of 16 GB system memory');
     await expect(fact(top, 'speed')).toContainText('Slow · estimated');
-    await expect(tags(page)).toHaveText(['Recommended', 'Also a good fit']);
+    await expect(tags(page)).toHaveText(['Recommended', 'Faster', 'Also a good fit']);
     // A slow pair says so; it is never hidden behind a number.
-    await expect(cards(page).nth(1)).toContainText('Slow');
+    await expect(cards(page).nth(2)).toContainText('Slow');
   });
 
   test('the experts of a large model stay in system memory on a small card, and the list says where each pair runs', async ({ page }) => {

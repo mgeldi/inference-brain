@@ -182,6 +182,11 @@ describe('the groups by engine', () => {
     ]);
   });
 
+  it('lists both models of the second engine of the strata scenario, none of them shown above', () => {
+    const groups = engineGroupsOf(listOf(snapshot('strata'), 'general'));
+    expect(groups.map((group) => [group.backend, group.pairs.length])).toEqual([['vllm', 2]]);
+  });
+
   it('shows an engine whose top is above with only its other pairs', () => {
     const list = { ...general(), by_engine: [engine('llama-cpp', first, { ...second, id: 'own' })] };
     expect(engineGroupsOf(list).map((group) => group.pairs.map((pair) => pair.id))).toEqual([['own']]);

@@ -385,7 +385,7 @@ interface Listing {
 function wireByEngine(rows: readonly Row[], lead: Lead) {
   const [top, ...alternatives] = rows;
   if (top === undefined) return [];
-  const first = row('qwen3.5-4b', 'recommended', 'card', CONTEXT, 8757, null, 'fast');
+  const first = row('qwen3.5-2b', 'recommended', 'card', CONTEXT, 6725, null, 'fast');
   const second = row('qwen3.5-9b', 'smaller_download', 'card', CONTEXT, 11561, null, 'fast');
   const onVllm = (entry: Row, isTop: boolean) => ({ ...wirePair(entry, isTop, lead), backend: 'vllm' });
   return [

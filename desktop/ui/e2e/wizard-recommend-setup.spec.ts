@@ -89,7 +89,7 @@ test.describe('the chain runs to its end', () => {
     await expect(row(page, 'model')).toContainText('Waits for the engine');
     await expect(row(page, 'engine')).toContainText('llama.cpp b11960 · installed');
     // The model downloads with its bytes and its percent, and a bar; the note says what a cancel does.
-    await downloaded(page, /Downloading · \d+(\.\d)? of 17\.3\u00a0GB · 38%/);
+    await downloaded(page, /Downloading · \d+(\.\d)? of 11.3\u00a0GB · 38%/);
     await expect(row(page, 'model').getByRole('progressbar')).toHaveAttribute('aria-valuenow', '38');
     await expect(page.getByText('Cancelling deletes the part of the model downloaded so far.')).toBeVisible();
     await expect(row(page, 'start')).toContainText('Waits for the model');
@@ -114,7 +114,7 @@ test.describe('the chain runs to its end', () => {
     await expect(heading(page)).toHaveText(`${TOP} wird eingerichtet`);
     await expect(page.getByText('Erst die Engine, dann das Modell, dann der Start. Das Fenster zu schließen hält nichts an.')).toBeVisible();
     await expect(row(page, 'engine')).toContainText('llama.cpp b11960 · installiert');
-    await downloaded(page, /Wird heruntergeladen · \d+(,\d)? von 17,3\u00a0GB · 38\u00a0%/);
+    await downloaded(page, /Wird heruntergeladen · \d+(,\d)? von 11,3\u00a0GB · 38\u00a0%/);
     await expect(page.getByText('Abbrechen löscht den bisher geladenen Teil des Modells.')).toBeVisible();
     await expect(row(page, 'start')).toContainText('Wartet auf das Modell');
     await shot(page, 'running-de');
@@ -225,7 +225,7 @@ test.describe('a cancel', () => {
 
     const dialog = page.getByRole('dialog', { name: 'Cancel the setup?' });
     await expect(dialog).toBeVisible();
-    await expect(dialog).toContainText('(17.3\u00a0GB) is deleted. The engine stays installed.');
+    await expect(dialog).toContainText('(11.3\u00a0GB) is deleted. The engine stays installed.');
     await shot(page, 'cancel-verifying-en');
     await dialog.getByRole('button', { name: 'Keep setting up' }).click();
     await expect(dialog).toBeHidden();

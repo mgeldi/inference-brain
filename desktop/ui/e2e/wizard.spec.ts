@@ -192,7 +192,7 @@ test.describe('a_finished_engine_step_is_skipped_on_resume', () => {
     await expect.poll(() => stepNumber(page)).toBe(6);
     await open(page, 'scenario=ready&lang=en');
     await expect.poll(() => stepNumber(page)).toBe(7);
-    await expect(heading(page)).toContainText('Ready');
+    await expect(heading(page)).toContainText('is running');
   });
 });
 
