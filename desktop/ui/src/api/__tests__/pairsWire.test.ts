@@ -172,6 +172,23 @@ describe('the lists of the fixture', () => {
     expect(strata.lists[0]?.top?.setup).toEqual({ kind: 'one_button' });
   });
 
+  it('gives a pair the basis measured only for a measurement on the rig of the scenario, as the library does (same_rig)', () => {
+    for (const name of PAIR_SCENARIOS) {
+      const { machine, lists } = fixturePairs(name);
+      const pairs = lists.flatMap((list) => [list.top, ...list.alternatives, ...(list.by_engine ?? []).flatMap((entry) => [entry.top, ...entry.alternatives])]);
+      for (const pair of pairs) {
+        if (pair === null || pair.speed?.kind !== 'measured') continue;
+        const { speed } = pair;
+        const sameRig =
+          machine !== null &&
+          machine.cards === (speed.gpu_count ?? 1) &&
+          machine.card_mib === speed.vram_mib &&
+          (machine.ram_mib ?? 0) * 16 >= (speed.ram_mib ?? Infinity) * 15;
+        expect(pair.basis === 'measured', name + ': ' + pair.id).toBe(sameRig);
+      }
+    }
+  });
+
   it('has nothing at all when the library has no recommendation', () => {
     expect(fixturePairs('off')).toEqual(NO_PAIRS);
   });

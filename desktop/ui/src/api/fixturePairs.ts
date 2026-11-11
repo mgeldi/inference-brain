@@ -10,7 +10,7 @@
 //   nocard    no graphics card read, 16 GB of system memory: every model runs on the processor
 //   none      no card and 5 GB: nothing on the list fits, for want of memory
 //   disk      the 24 GB card, with 1.2 GB of disk space left: nothing fits, for want of disk space
-//   measured  card24, with one speed measured on a PC of this class, on another build of the engine
+//   measured  card24, with one speed measured on the same rig (this card memory and system memory), on another build of the engine
 //   strata    card24, with a pair of an engine that needs the model prepared first (set up by hand), and a second engine in the by-engine lists
 //   off       a build whose library has no recommendation at all
 import { NO_PAIRS, PairRecommendationSchema, type PairRecommendation } from './pairs';
@@ -257,7 +257,7 @@ type Role = 'recommended' | 'balanced' | 'better_answers' | 'faster' | 'longer_m
 type Kind = 'card' | 'experts_in_memory' | 'processor';
 type Class = 'fast' | 'smooth' | 'slow';
 
-/** One measured figure: another build than the one the product installs, on a PC of this class. */
+/** One measured figure: another build than the one the product installs, on the rig of the card24 machine (a basis of measured needs that). */
 const MEASURED = {
   kind: 'measured',
   tokens_per_second: 118.4,

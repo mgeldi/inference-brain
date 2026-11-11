@@ -127,7 +127,7 @@ for (const lang of ['en', 'de'] as const) {
       tags: ['Recommended', 'Smaller download', 'Also a good fit', 'Also a good fit'],
       facts: { answers: 'Strong', speed: 'Fast · estimated', memory: '32K tokens', runsOn: 'Graphics card · 14.8 GB of 24 GB', download: '11.3 GB · about 17 min at 100 Mbit/s', engine: 'llama.cpp · installs by itself', licence: 'Apache 2.0', why: 'The best answers at a comfortable speed that fit this PC.' },
       compact: 'Good · Fast · 32K tokens · 2.6 GB',
-      basis: 'Speeds are estimated: none was measured on a PC like this yet. The order weighs answer quality, speed and memory.',
+      basis: 'Speeds are estimated: none was measured on the same hardware yet. The order weighs answer quality, speed and memory.',
       tooBig: '1 model of the list needs more memory than this PC has.',
     },
     de: {
@@ -301,7 +301,7 @@ test.describe('other machines', () => {
     await open(page, 'pairs=measured');
     const top = cards(page).first();
     await expect(fact(top, 'speed')).toContainText('118.4 tokens/s · measured on one 24 GB GPU and 64 GB of system memory, build b11200');
-    await expect(page.locator('[data-note="basis"]')).toContainText('Where a speed was measured on a PC like this, the measurement counts instead of the estimate.');
+    await expect(page.locator('[data-note="basis"]')).toContainText('Where a speed was measured on the same hardware, the measurement counts instead of the estimate.');
     // The pairs that were not measured keep their estimate, marked as one.
     await expect(cards(page).nth(1)).toContainText('Fast');
     await top.click();

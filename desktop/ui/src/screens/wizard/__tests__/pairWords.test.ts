@@ -107,7 +107,7 @@ describe('the speed', () => {
     const machine = hardwareWords({ provenance: { gpu_count: 1, vram_mib: 24576, ram_mib: 65536, hardware: '' } }, en);
     expect(machine).toBe(`one 24${NBSP}GB GPU and 64${NBSP}GB of system memory`);
     expect(speedWords(en, { ...measured, build_differs: false })).toBe(`118.4 tokens/s · measured on ${machine}`);
-    expect(speedWords(de, { ...measured, build_differs: false })).toBe(`118,4 Tokens/s · gemessen auf ${hardwareWords({ provenance: { gpu_count: 1, vram_mib: 24576, ram_mib: 65536, hardware: '' } }, de)}`);
+    expect(speedWords(de, { ...measured, build_differs: false })).toBe(`118,4 Tokens/s · Messung: ${hardwareWords({ provenance: { gpu_count: 1, vram_mib: 24576, ram_mib: 65536, hardware: '' } }, de)}`);
   });
 
   it('names the build when the figure is not for the one the person gets', () => {
@@ -117,7 +117,7 @@ describe('the speed', () => {
 
   it('says a similar PC where the measurement does not state its machine, and the figure alone in the compact line', () => {
     expect(speedWords(en, { ...measured, gpu_count: null, vram_mib: null, ram_mib: null, build_differs: false })).toBe('118.4 tokens/s · measured on a similar PC');
-    expect(speedWords(de, { ...measured, gpu_count: null, vram_mib: null, ram_mib: null, build_differs: false })).toBe('118,4 Tokens/s · gemessen auf einem ähnlichen PC');
+    expect(speedWords(de, { ...measured, gpu_count: null, vram_mib: null, ram_mib: null, build_differs: false })).toBe('118,4 Tokens/s · Messung: ein ähnlicher PC');
     expect(speedWords(en, measured, true)).toBe('118.4 tokens/s · comparison measurement with build b11200');
     expect(speedWords(en, { ...measured, tokens_per_second: 96, build_differs: false }, true)).toBe('96 tokens/s · comparison measurement');
   });
@@ -255,7 +255,8 @@ describe('the sentences around the list', () => {
 describe('the basis of a pair', () => {
   it('words each basis in both languages, and reads an unknown one as an estimate', () => {
     expect(groundWords(en, { basis: 'curated' })).toBe('Maintainer’s recommendation');
-    expect(groundWords(de, { basis: 'measured' })).toBe('Gemessen auf diesem PC');
+    expect(groundWords(de, { basis: 'measured' })).toBe('Gemessen auf gleicher Hardware');
+    expect(groundWords(en, { basis: 'measured' })).toBe('Measured on the same hardware');
     expect(groundWords(en, { basis: 'unknown' })).toBe('Estimated');
   });
 

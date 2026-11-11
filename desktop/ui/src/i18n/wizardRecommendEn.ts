@@ -2,8 +2,8 @@
 // engine pair this PC suits, each with its role, its facts and the sentence that says why the first one
 // is first. `wizardEn.ts` mounts it as `wizard.recommend`. The facts, the speeds and the order are the
 // library's (`pairs` of the product snapshot); every number in a sentence is a `{placeholder}` that
-// `pairWords.ts` fills through the formatters. A speed is "estimated" unless a measurement on a PC of
-// this class says otherwise, and the sentence says which.
+// `pairWords.ts` fills through the formatters. A speed is "estimated" unless a measurement on the same
+// hardware says otherwise, and the sentence says which.
 
 export const recommend = {
   title: 'Recommended for this PC',
@@ -38,7 +38,7 @@ export const recommend = {
   },
   licence: { other: 'The provider’s own licence' },
   ground: {
-    measured: 'Measured on this PC',
+    measured: 'Measured on the same hardware',
     curated: 'Maintainer’s recommendation',
     estimated: 'Estimated',
   },
@@ -92,8 +92,8 @@ export const recommend = {
     only_fit: 'The only model on the list that fits this PC.',
   },
   basis: {
-    estimated: 'Speeds are estimated: none was measured on a PC like this yet. The order weighs answer quality, speed and memory.',
-    measured: 'Where a speed was measured on a PC like this, the measurement counts instead of the estimate.',
+    estimated: 'Speeds are estimated: none was measured on the same hardware yet. The order weighs answer quality, speed and memory.',
+    measured: 'Where a speed was measured on the same hardware, the measurement counts instead of the estimate.',
   },
   judged: {
     noCard:

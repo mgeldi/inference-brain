@@ -37,7 +37,7 @@ export const recommendDe: Catalog['wizard']['recommend'] = {
   },
   licence: { other: 'Eigene Lizenz des Anbieters' },
   ground: {
-    measured: 'Gemessen auf diesem PC',
+    measured: 'Gemessen auf gleicher Hardware',
     curated: 'Empfehlung des Maintainers',
     estimated: 'Geschätzt',
   },
@@ -54,11 +54,11 @@ export const recommendDe: Catalog['wizard']['recommend'] = {
     fastShort: 'Schnell',
     smoothShort: 'Flüssig',
     slowShort: 'Langsam',
-    measured: '{rate} Tokens/s · gemessen auf {machine}',
-    measuredOtherBuild: '{rate} Tokens/s · gemessen auf {machine}, Build {build}',
+    measured: '{rate} Tokens/s · Messung: {machine}',
+    measuredOtherBuild: '{rate} Tokens/s · Messung: {machine}, Build {build}',
     measuredShort: '{rate} Tokens/s · Vergleichsmessung',
     measuredShortOtherBuild: '{rate} Tokens/s · Vergleichsmessung mit Build {build}',
-    machineUnknown: 'einem ähnlichen PC',
+    machineUnknown: 'ein ähnlicher PC',
   },
   runsOn: {
     card: 'Grafikkarte · {used} von {card}',
@@ -91,8 +91,8 @@ export const recommendDe: Catalog['wizard']['recommend'] = {
     only_fit: 'Das einzige Modell der Liste, das auf diesen PC passt.',
   },
   basis: {
-    estimated: 'Das Tempo ist geschätzt: Auf einem PC wie diesem wurde noch nichts gemessen. Die Reihenfolge wägt Antwortqualität, Tempo und Gedächtnis ab.',
-    measured: 'Wo auf einem PC wie diesem ein Tempo gemessen wurde, zählt die Messung statt der Schätzung.',
+    estimated: 'Das Tempo ist geschätzt: Auf gleicher Hardware wurde noch nichts gemessen. Die Reihenfolge wägt Antwortqualität, Tempo und Gedächtnis ab.',
+    measured: 'Wo auf gleicher Hardware ein Tempo gemessen wurde, zählt die Messung statt der Schätzung.',
   },
   judged: {
     noCard:

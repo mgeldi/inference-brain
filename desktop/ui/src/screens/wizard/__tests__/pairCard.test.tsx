@@ -36,7 +36,7 @@ function html(pair: Pair, top: boolean, language: 'en' | 'de' = 'en'): string {
 
 describe('the basis of a pair in its card', () => {
   it('shows the label of each basis as a fact, in both languages', () => {
-    const words = { measured: ['Measured on this PC', 'Gemessen auf diesem PC'], curated: ['Maintainer’s recommendation', 'Empfehlung des Maintainers'], estimated: ['Estimated', 'Geschätzt'] } as const;
+    const words = { measured: ['Measured on the same hardware', 'Gemessen auf gleicher Hardware'], curated: ['Maintainer’s recommendation', 'Empfehlung des Maintainers'], estimated: ['Estimated', 'Geschätzt'] } as const;
     for (const basis of ['measured', 'curated', 'estimated'] as const) {
       expect(html({ ...base, basis }, true)).toContain(`data-fact="basis"`);
       expect(html({ ...base, basis }, true)).toContain(words[basis][0]);
