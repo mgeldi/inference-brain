@@ -56,7 +56,18 @@ fn tiny(placement: PlacementKind) -> Resolved {
         size_bytes: BYTES,
         ..Spec::new("tiny-model", REPO)
     }]);
-    validated(&request("tiny-model", 32_768, placement), &offers).expect("a valid request")
+    let mut resolved =
+        validated(&request("tiny-model", 32_768, placement), &offers).expect("a valid request");
+    resolved.sha256 = zeros_digest(BYTES);
+    resolved
+}
+
+/// The SHA-256 of `length` zero bytes: what `put_the_file` writes.
+fn zeros_digest(length: u64) -> String {
+    use std::io::Read;
+    crate::product::archive::digest_of(std::io::repeat(0).take(length), || false)
+        .expect("a read of memory")
+        .expect("not stopped")
 }
 
 /// A mixture-of-experts candidate (the shipped one) whose file weighs 1000 bytes here.
@@ -72,6 +83,7 @@ fn tiny_experts() -> Resolved {
     )
     .expect("a valid request");
     resolved.size_bytes = BYTES;
+    resolved.sha256 = zeros_digest(BYTES);
     resolved
 }
 
@@ -783,6 +795,24 @@ fn a_file_of_the_name_with_another_size_stops_the_part_and_nothing_is_queued() {
     );
     assert_eq!(progress.start, PartState::Waiting);
     assert!(door.queued().is_empty(), "no download, no registration");
+}
+
+#[test]
+fn a_file_of_the_right_size_with_another_digest_stops_the_part_and_is_left_alone() {
+    let temp = TempDir::new("pairs-setup-model-digest");
+    let product = with_engine(&temp, "b1");
+    let target = product.paths.models.join(REPO).join(FILE);
+    std::fs::create_dir_all(target.parent().expect("a parent")).expect("the models folder");
+    std::fs::write(&target, vec![1_u8; 1_000]).expect("the file");
+    let door = Scripted::new(product, Vec::new());
+
+    let ran = drive(&door, &tiny(PlacementKind::Card));
+
+    assert!(failure_words(ran.result).contains("not this model"));
+    let because = FailBecause::OtherFileThere;
+    assert_eq!(ran.driver.progress().model, PartState::Failed { because });
+    assert!(door.queued().is_empty(), "no download, no registration");
+    assert_eq!(std::fs::read(&target).expect("kept"), vec![1_u8; 1_000]);
 }
 
 #[test]

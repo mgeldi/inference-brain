@@ -37,6 +37,15 @@ fn prepared() -> Resolved {
     // `validate` takes the size from the offer, so the two say the same.
     resolved.size_bytes = 1_000;
     resolved.offer.size_bytes = Some(1_000);
+    // the files `put_files` writes are zeros
+    let zeros = crate::product::archive::digest_of(&[0_u8; 1_000][..], || false)
+        .expect("a read of memory")
+        .expect("not stopped");
+    resolved.sha256.clone_from(&zeros);
+    resolved.offer.sha256 = Some(zeros.clone());
+    for extra in &mut resolved.offer.extra {
+        extra.sha256.clone_from(&zeros);
+    }
     resolved
 }
 
@@ -164,6 +173,24 @@ fn a_failed_preparation_registers_nothing_and_a_retry_goes_on_at_the_preparation
     assert!(result.is_ok(), "{result:?}");
     assert_eq!(door.names(), ["prepare_model", "control"]);
     assert_eq!(door.registered().len(), 1);
+}
+
+#[test]
+fn a_file_of_the_right_size_with_another_digest_stops_the_part_and_is_left_alone() {
+    let temp = TempDir::new("pairs-chain-prepared-digest");
+    let facts = with_engine(&temp);
+    put_files(&facts, &["draft.gguf"]);
+    let model = facts.paths.models.join(REPO).join(FILE);
+    std::fs::write(&model, vec![7_u8; 1_000]).expect("a file");
+    let door = Scripted::new(facts, Vec::new());
+
+    let (result, progress) = drive(&door, &prepared());
+
+    assert!(result.is_err());
+    let because = FailBecause::OtherFileThere;
+    assert_eq!(progress.model, PartState::Failed { because });
+    assert!(door.queued().is_empty());
+    assert_eq!(std::fs::read(&model).expect("kept"), vec![7_u8; 1_000]);
 }
 
 #[test]

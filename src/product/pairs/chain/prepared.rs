@@ -56,7 +56,9 @@ impl Chain<'_> {
         let target = model_target(&facts.paths, &repo, file)
             .map_err(|error| self.fail(part, FailBecause::Download, error.to_string()))?;
         match std::fs::metadata(&target) {
-            Ok(found) if found.len() == size => return Ok(()),
+            Ok(found) if found.len() == size && self.holds(&target, size, sha256)? => {
+                return Ok(());
+            }
             Ok(_) => {
                 let words = format!(
                     "a file named {file} is in the models folder, and it is not this model"

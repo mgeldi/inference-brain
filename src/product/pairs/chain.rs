@@ -14,7 +14,8 @@
 //!   (`Skipped{AlreadyHere}`). A whole file of the same name and size in the models folder is registered
 //!   (`Skipped{FoundInModelsFolder}`: the part downloaded nothing; a part that did is `Done`) under the key
 //!   the catalog has free at the moment of the write, which the door numbers inside the write and gives
-//!   back; a file of another size stops the part (`OtherFileThere`). Otherwise the file is downloaded and
+//!   back; a file of another size, or of another SHA-256 than the hub's (`verify`), stops the part and is
+//!   left as it is (`OtherFileThere`). Otherwise the file is downloaded and
 //!   its row is added by the download itself (`AddRow` when it cannot be). A catalog of the older format
 //!   cannot hold the place of a model that is not wholly on the card, and says so before anything is
 //!   downloaded (`OldCatalog`).
@@ -35,6 +36,7 @@
 //! adds its sentence for the part. Results of sub-jobs are read once, into the typed structs below.
 
 mod prepared;
+mod verify;
 
 use super::judge::PROCESSOR_GPU_LAYERS;
 use super::progress::{FailBecause, PartState, SetupPart, SetupProgress, SkipBecause};
@@ -411,7 +413,7 @@ impl Chain<'_> {
     /// back, is the one that is started.
     fn found(&mut self, runtime: &str, target: &Path, length: u64) -> Result<String, ProductError> {
         let resolved = self.resolved;
-        if length != resolved.size_bytes {
+        if length != resolved.size_bytes || !self.holds(target, length, &resolved.sha256)? {
             let words = "a file of this name is in the models folder, and it is not this model";
             return Err(self.fail(SetupPart::Model, FailBecause::OtherFileThere, words.into()));
         }
