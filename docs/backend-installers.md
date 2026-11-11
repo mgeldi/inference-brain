@@ -167,7 +167,7 @@ unchecked. **The install succeeds whatever the check found**; the finding is for
   build the product installed runs: `gpu`, or `processor` with the reason (`cpu_build`,
   `missing_cuda_libraries` for CUDA libraries that are not on the PC, `old_cuda_libraries` for ones
   that are there but do not reach the version the build links against, `missing_vulkan_loader`,
-  `missing_vulkan_driver`, `backend_not_loaded`) and, when this PC can run a build that uses the card now, the build to switch to;
+  `missing_vulkan_driver`, `backend_not_loaded`, `rocm_not_loaded` for the Windows ROCm build) and, when this PC can run a build that uses the card now, the build to switch to;
 - a folder with no GPU backend library in it (`libggml-cuda.so`, `libggml-vulkan.so`,
   `libggml-hip.so`, the `ggml-*.dll` of Windows) is the processor build, which needs no check to say
   so; a GPU build nobody asked says nothing;

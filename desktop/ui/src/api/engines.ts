@@ -120,7 +120,7 @@ export const InstallPlanSchema = z.object({
 /** Where a build runs, or that no device check was saved (`ComputeOn`). */
 export const COMPUTE_ONS = ['gpu', 'processor', 'unknown'] as const;
 /** Why a build that could use the card does not (`ProcessorWhy`); the window has the sentence for each. */
-export const PROCESSOR_WHYS = ['cpu_build', 'missing_cuda_libraries', 'old_cuda_libraries', 'old_cuda_libraries_other_major_fits', 'missing_vulkan_loader', 'missing_vulkan_driver', 'backend_not_loaded'] as const;
+export const PROCESSOR_WHYS = ['cpu_build', 'missing_cuda_libraries', 'old_cuda_libraries', 'old_cuda_libraries_other_major_fits', 'missing_vulkan_loader', 'missing_vulkan_driver', 'backend_not_loaded', 'rocm_not_loaded'] as const;
 
 /** A build the PC can go to (`BuildSwitch`); `kept` when it is the revision the registration kept, so that going to it is the roll back. */
 const BuildSwitchSchema = z.object({ kind: word(BUILD_KINDS), variant: str, kept: flag });

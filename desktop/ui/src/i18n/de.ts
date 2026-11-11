@@ -934,6 +934,8 @@ export const de: Catalog = {
         missing_vulkan_loader: 'Die Vulkan-Bibliothek (unter Linux libvulkan.so.1) ist nicht installiert, die Grafikkarte wird also nicht genutzt.',
         missing_vulkan_driver: 'Vulkan ist installiert, hat aber keinen Treiber für die Grafikkarte, die Karte wird also nicht genutzt.',
         backend_not_loaded: 'Der Teil dieser Variante, der die Grafikkarte ansteuert, wurde nicht geladen.',
+        rocm_not_loaded:
+          'Die ROCm-Variante hat keine nutzbare Grafikkarte gefunden. Wahrscheinliche Ursachen: Der AMD-Treiber oder die ROCm-Laufzeit (HIP SDK) passt nicht zu dieser Variante, die für ROCm 10.0 gebaut ist, oder ROCm unter Windows unterstützt diese Karte nicht. Die Vulkan-Variante ist der Ausweg.',
         unknown: 'Die Grafikkarte wird von dieser Variante nicht genutzt.',
       },
       switchHint: 'Die jetzige Variante bleibt erhalten; „Zurücksetzen“ stellt sie wieder her.',

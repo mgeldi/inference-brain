@@ -68,6 +68,9 @@ pub enum ProcessorWhy {
     MissingVulkanDriver,
     /// Its GPU backend did not load, and nothing found says why.
     BackendNotLoaded,
+    /// The Windows ROCm build found no device: its pinned ROCm 10.0 libraries may not match the AMD
+    /// driver, or ROCm on Windows may not support the card.
+    RocmNotLoaded,
 }
 
 /// The build to switch to: what the PC gets now, which is not the installed one.
@@ -249,6 +252,7 @@ fn why(
         BuildKind::Cuda => cuda_why(installed.variant, chosen.variant, stack),
         BuildKind::Vulkan if !stack.vulkan_loader => ProcessorWhy::MissingVulkanLoader,
         BuildKind::Vulkan if !has_driver(facts) => ProcessorWhy::MissingVulkanDriver,
+        BuildKind::Rocm if *platform == ProductPlatform::Windows => ProcessorWhy::RocmNotLoaded,
         BuildKind::Vulkan | BuildKind::Rocm => ProcessorWhy::BackendNotLoaded,
     }
 }

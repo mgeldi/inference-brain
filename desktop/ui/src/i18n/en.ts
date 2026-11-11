@@ -936,6 +936,8 @@ export const en = {
         missing_vulkan_loader: 'The Vulkan library (libvulkan.so.1 on Linux) is not installed, so the graphics card is not used.',
         missing_vulkan_driver: 'Vulkan is installed but has no driver for the graphics card, so the card is not used.',
         backend_not_loaded: 'The part of this build that drives the graphics card did not load.',
+        rocm_not_loaded:
+          'The ROCm build found no usable graphics card. Likely causes: the AMD driver or the ROCm runtime (HIP SDK) does not match this build, which is made for ROCm 10.0, or ROCm on Windows does not support this card. The Vulkan build is the fallback.',
         unknown: 'The graphics card is not used by this build.',
       },
       switchHint: 'The current build is kept; Roll back restores it.',

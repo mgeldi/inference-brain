@@ -558,6 +558,26 @@ fn rocm_is_not_offered_when_it_is_installed_or_there_is_no_amd_card_on_windows()
 }
 
 #[test]
+fn the_windows_rocm_build_that_finds_no_device_gets_its_own_reason() {
+    let rocm = build(BuildKind::Rocm, Some(Variant::Rocm));
+    let pc = TestPc {
+        hardware: radeons(1),
+        stack: stack(true, &[GpuVendor::Amd], &[]),
+    };
+    let found = decide(
+        rocm,
+        Some(&check(false)),
+        &ProductPlatform::Windows,
+        &pc.facts(),
+        &[],
+    );
+    assert_eq!(
+        found.map(|found| found.why),
+        Some(Some(ProcessorWhy::RocmNotLoaded))
+    );
+}
+
+#[test]
 fn the_optional_build_is_on_the_wire_only_when_there_is_one() {
     let offered = BuildCompute {
         on: ComputeOn::Gpu,
