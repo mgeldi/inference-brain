@@ -963,7 +963,8 @@ before it is integrated: [Qualifying an engine build](development/backend-qualif
 ### Measuring the candidates on your hardware
 
 A measured speed is a tuning recipe in `pairs/measured/`: one candidate, one card, one engine build,
-with its provenance. The five files the build ships were measured on one 32 GB card by hand;
+with its provenance. Five of the six files the build ships were measured on one 32 GB card by hand (llama.cpp), the sixth
+(Swift 1.5 IQ3_S on Strata) by a run of the product's one-button setup;
 `scripts/measure-candidates.py` is that method as one reproducible run, so anyone with a card can
 contribute the figures of their own:
 

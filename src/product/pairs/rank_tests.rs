@@ -6,18 +6,20 @@ use super::offer::Offer;
 use super::rank::{REFERENCE_MBIT, recommend};
 use super::speed;
 use super::synthetic::{
-    Fixture, GIB, PREPARED_TAIL, STRATA, Spec, figure, machine, offers_of, prepared_file,
-    sharded_file, shipped_offer, shipped_offers, tested,
+    Fixture, GIB, PREPARED_TAIL, STRATA, Spec, figure, llama_cpp_offers, machine, machine_mib,
+    offers_of, prepared_file, sharded_file, shipped_offer, shipped_offers, tested,
 };
 use super::types::{
-    JudgedOn, LeftOut, ManualBecause, NothingFits, Pair, PairBasis, PairLead, PairRecommendation,
-    PairRole, PairSpeed, PlacementKind, Pool, Purpose, PurposeList, SetupRoute, SpeedClass,
+    JudgedOn, LeftOut, ManualBecause, NothingFits, Pair, PairBasis, PairCaution, PairLead,
+    PairRecommendation, PairRole, PairSpeed, PlacementKind, Pool, Purpose, PurposeList, SetupRoute,
+    SpeedClass,
 };
 use super::world::engine_facts;
 use super::{check, shipped};
 use crate::backend_kind::BackendKind;
 use crate::product::engine_recommendation::{Evidence, Machine, recommend as rank_engines};
 use crate::product::recipes::support_matrix_for;
+use crate::product::recipes::tuning;
 use crate::product::{GpuDevice, HardwareInventory, InstallRoute, ProductPlatform};
 
 fn list(recommendation: &PairRecommendation, purpose: Purpose) -> &PurposeList {
@@ -219,7 +221,7 @@ fn a_longer_memory_is_offered_when_the_top_had_to_lower_its_own() {
 #[test]
 fn what_is_left_out_is_counted_by_cause() {
     let fixture = Fixture::new(None, 32);
-    let recommendation = recommended(&fixture, &shipped_offers());
+    let recommendation = recommended(&fixture, &llama_cpp_offers());
     // The 120B model does not fit; the 32B and the 24B models would answer too slowly.
     assert_eq!(
         list(&recommendation, Purpose::General).left_out,
@@ -232,7 +234,7 @@ fn what_is_left_out_is_counted_by_cause() {
     );
     // An 8 GiB card with 16 GiB of memory runs the 8B and 14B models on the processor; the 32B, the
     // 30B-A3B, the 120B and the 24B models are too big for it.
-    let small = recommended(&Fixture::new(Some(8), 16), &shipped_offers());
+    let small = recommended(&Fixture::new(Some(8), 16), &llama_cpp_offers());
     assert_eq!(
         list(&small, Purpose::General).left_out,
         LeftOut {
@@ -250,7 +252,7 @@ fn an_engine_that_cannot_be_used_leaves_its_pairs_out_and_counts_them() {
         ..Spec::new("example-vllm", "example-org/Example-Vllm-GGUF")
     };
     let extra = offers_of(&[vllm]);
-    let mut offers = shipped_offers();
+    let mut offers = llama_cpp_offers();
     offers.extend(&extra);
     let recommendation = recommended(&Fixture::new(None, 16), &offers);
     for purpose in [Purpose::General, Purpose::Coding] {
@@ -269,7 +271,7 @@ fn an_engine_that_cannot_be_used_leaves_its_pairs_out_and_counts_them() {
 #[test]
 fn a_pair_that_needs_a_prepared_model_is_listed_by_hand_and_never_judged() {
     let strata = check::parse("strata.toml", STRATA).expect("valid");
-    let mut offers = shipped_offers();
+    let mut offers = llama_cpp_offers();
     offers.extend(&strata);
     let recommendation = recommended(&Fixture::new(Some(24), 64), &offers);
     let general = list(&recommendation, Purpose::General);
@@ -629,7 +631,7 @@ fn a_single_slow_fit_stays_the_only_fit() {
 #[test]
 fn memory_that_was_not_read_is_the_first_cause() {
     let unread = Machine::of(&HardwareInventory::default());
-    let recommendation = recommended(&Fixture::on(unread), &shipped_offers());
+    let recommendation = recommended(&Fixture::on(unread), &llama_cpp_offers());
     for purpose in [Purpose::General, Purpose::Coding] {
         assert_eq!(
             list(&recommendation, purpose).nothing,
@@ -824,5 +826,114 @@ fn an_engine_is_installed_only_in_a_catalog_that_is_there() {
     assert_eq!(installed(true).as_deref(), Some("b1"));
     assert_eq!(installed(false), None);
     // The shipped list is the one the ranking reads.
-    assert_eq!(shipped::candidates().len(), 11);
+    assert_eq!(shipped::candidates().len(), 12);
+    assert_eq!(llama_cpp_offers().len(), 11);
+}
+
+/// The shipped list on a PC of `card_mib` and `ram_mib` with Strata registered, the six shipped
+/// measurements as evidence and `commit_free_mib` of free Windows commit.
+fn on_swift_pc(card_mib: u64, ram_mib: u64, commit_free_mib: u64) -> PairRecommendation {
+    let mut fixture = Fixture::on(machine_mib(card_mib, ram_mib));
+    fixture.registered = vec![(BackendKind::Strata, "0.1.57".to_owned())];
+    fixture.evidence = shipped::MEASURED
+        .iter()
+        .filter_map(|text| tuning::parse(text).ok())
+        .filter_map(|recipe| Evidence::of(&recipe))
+        .collect();
+    let mut world = fixture.world();
+    world.pools.commit_free_mib = Some(commit_free_mib);
+    recommend(&world, &shipped_offers())
+}
+
+fn strata_pick(list: &PurposeList) -> Option<&Pair> {
+    let group = list.by_engine.iter();
+    group
+        .filter(|group| group.backend == BackendKind::Strata)
+        .map(|group| &group.top)
+        .next()
+}
+
+#[test]
+fn swift_is_the_pick_of_strata_on_the_pc_of_the_native_run_when_the_commit_is_ample() {
+    // 32 GB card, about 94 GiB of memory, 90 GiB of free commit: the machine of the native run.
+    let recommendation = on_swift_pc(32_607, 95_862, 90 * GIB);
+    for purpose in [Purpose::General, Purpose::Coding] {
+        let list = list(&recommendation, purpose);
+        let pick = strata_pick(list).expect("Strata keeps its group");
+        assert_eq!(pick.id, "strata-swift-1-5-iq3-s");
+        assert!(pick.cautions.is_empty());
+        assert!(matches!(pick.speed, Some(PairSpeed::Measured { .. })));
+        println!(
+            "SWIFTPROBE top={} alts={:?}",
+            top(list).id,
+            ids(&list.alternatives)
+        );
+    }
+}
+
+#[test]
+fn swift_carries_the_caution_and_ranks_below_clean_pairs_when_the_commit_is_tight() {
+    // The free commit of the native run before the start: 75776 MiB against 78592 MiB needed.
+    let recommendation = on_swift_pc(32_607, 95_862, 75_776);
+    for purpose in [Purpose::General, Purpose::Coding] {
+        let list = list(&recommendation, purpose);
+        assert_eq!(top(list).id, "qwen3-32b");
+        let pick = strata_pick(list).expect("Strata keeps its group");
+        assert_eq!(pick.id, "strata-swift-1-5-iq3-s");
+        assert_eq!(
+            pick.cautions,
+            [PairCaution::CommitTight {
+                needs_mib: 78_592,
+                free_mib: 75_776
+            }]
+        );
+        assert!(!ids(&list.alternatives).contains(&"strata-swift-1-5-iq3-s"));
+    }
+}
+
+#[test]
+fn swift_is_not_offered_below_its_memory_floor() {
+    // A 16 GB card with 32 GB of memory is under the 62 GB of RAM the engine's own table asks for.
+    let recommendation = on_swift_pc(16_384, 32_768, 90 * GIB);
+    for purpose in [Purpose::General, Purpose::Coding] {
+        let list = list(&recommendation, purpose);
+        let shown = list
+            .top
+            .iter()
+            .chain(&list.alternatives)
+            .chain(&list.manual);
+        assert!(
+            shown
+                .clone()
+                .all(|pair| pair.id != "strata-swift-1-5-iq3-s")
+        );
+        assert!(strata_pick(list).is_none());
+        assert!(list.left_out.too_big >= 1);
+    }
+}
+
+#[test]
+fn the_overall_top_of_every_fixture_machine_is_the_same_with_and_without_swift() {
+    // The property, not a table: a later change of the data must not put the candidate, which was
+    // measured on one PC, ahead of the pick of any machine the simulation covers.
+    for (card, ram, _, _) in TOPS {
+        let fixture = Fixture::new(card, ram);
+        let (with, without) = (
+            recommended(&fixture, &shipped_offers()),
+            recommended(&fixture, &llama_cpp_offers()),
+        );
+        for purpose in [Purpose::General, Purpose::Coding] {
+            let found = |recommendation| {
+                list(recommendation, purpose)
+                    .top
+                    .as_ref()
+                    .map(|pair| pair.id.as_str())
+            };
+            assert_eq!(
+                found(&with),
+                found(&without),
+                "{card:?} GiB card, {ram} GiB, {purpose:?}"
+            );
+        }
+    }
 }

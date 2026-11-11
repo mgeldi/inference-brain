@@ -479,8 +479,15 @@ fn a_model_in_two_files_is_as_big_as_both_and_a_single_file_as_it_states() {
         "{words}"
     );
     for offer in shipped_offers() {
-        assert_eq!(offer.total_bytes(), offer.size_bytes, "{}", offer.id);
+        if offer.extra.is_empty() {
+            assert_eq!(offer.total_bytes(), offer.size_bytes, "{}", offer.id);
+        }
     }
+    // The shipped Swift 1.5 IQ3_S is two files of the Hub: 44900816736 + 38842920384 bytes.
+    assert_eq!(
+        shipped_offer("strata-swift-1-5-iq3-s").total_bytes(),
+        Some(83_743_737_120)
+    );
 }
 
 #[test]

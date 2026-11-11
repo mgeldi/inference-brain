@@ -90,7 +90,10 @@ fn enough_free_commit_a_host_that_reports_none_and_the_boundary_are_not_cautione
 
 #[test]
 fn a_pair_that_is_not_a_pack_is_never_cautioned() {
-    for offer in shipped_offers() {
+    for offer in shipped_offers()
+        .into_iter()
+        .filter(|offer| !offer.prepares())
+    {
         let pools = pools(Some(1));
         if let Some(placement) = judge::place(offer, &pools) {
             assert!(judge::cautions(offer, &placement, &pools).is_empty());

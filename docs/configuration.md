@@ -1444,7 +1444,8 @@ the same kind the engine with the better place in the engine ranking stays.
 - **The route.** A pair is set up with **one button** when its engine reads the GGUF file as it
   comes, the candidate states its size and digest, and the engine is installed or installs by itself.
   Otherwise it is set up by hand, is listed (one such pair at most, never judged) and is explained by
-  its cause: the engine needs the model prepared for it (Strata does), or its route is a guided walk
+  its cause: the engine needs the model prepared for it (Strata does, unless the candidate states
+  `prepare` steps, which the one button runs: the shipped Swift 1.5 IQ3_S does), or its route is a guided walk
   or adopt-only.
 - **The placement and the context.** The judge starts at `context` and halves while the result
   stays at or above `min_context`; the first context that fits is the offer. It tries, in order,

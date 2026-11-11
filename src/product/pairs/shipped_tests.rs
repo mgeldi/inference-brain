@@ -1,5 +1,5 @@
 //! The candidates and measurements the build ships: the embedded file loads and validates, holds the
-//! eleven candidates of the brief, and each of them is what one button needs.
+//! eleven candidates of the brief and the Strata one, and each of them is what one button needs.
 
 use super::check;
 use super::shipped::{CANDIDATES, FILE, MEASURED, candidates};
@@ -9,7 +9,7 @@ use crate::product::recipes::tuning::{self, RecipeStatus};
 use std::collections::BTreeSet;
 use std::path::Path;
 
-const IDS: [&str; 11] = [
+const IDS: [&str; 12] = [
     "qwen3-0.6b",
     "qwen3-1.7b",
     "qwen3-4b",
@@ -21,6 +21,7 @@ const IDS: [&str; 11] = [
     "gpt-oss-20b",
     "gpt-oss-120b",
     "mistral-small-3.2-24b",
+    "strata-swift-1-5-iq3-s",
 ];
 
 #[test]
@@ -51,10 +52,19 @@ fn it_holds_the_eleven_candidates_in_order_with_one_per_model_and_engine() {
 }
 
 #[test]
-fn every_candidate_is_ungated_apache_on_llama_cpp_with_a_32k_context() {
+fn every_candidate_is_ungated_with_a_32k_context_and_all_but_one_are_apache_on_llama_cpp() {
     for offer in candidates() {
-        assert_eq!(offer.backend, BackendKind::LlamaCpp, "{}", offer.id);
-        assert_eq!(offer.licence, "apache-2.0", "{}", offer.id);
+        // The Strata candidate's Hub licence field says "other"; its summary names both licences.
+        let strata = offer.id == "strata-swift-1-5-iq3-s";
+        let (backend, licence) = if strata {
+            (BackendKind::Strata, "other")
+        } else {
+            (BackendKind::LlamaCpp, "apache-2.0")
+        };
+        assert_eq!(offer.backend, backend, "{}", offer.id);
+        assert_eq!(offer.licence, licence, "{}", offer.id);
+        let says = |text: &str| offer.summary.contains(text) && offer.summary_de.contains(text);
+        assert!(!strata || says("Swift Open License 1.0") && says("Qwen Community License"));
         assert_eq!(offer.context, 32_768, "{}", offer.id);
         assert!(offer.min_context <= offer.context, "{}", offer.id);
         assert!(!offer.summary.is_empty() && !offer.summary_de.is_empty());
@@ -86,20 +96,22 @@ fn the_mixture_of_experts_models_state_their_experts() {
             "qwen3-30b-a3b-instruct-2507",
             "qwen3-coder-30b-a3b",
             "gpt-oss-20b",
-            "gpt-oss-120b"
+            "gpt-oss-120b",
+            "strata-swift-1-5-iq3-s"
         ]
     );
 }
 
 #[test]
 fn every_shipped_measurement_parses_as_a_measured_tuning_recipe() {
-    // The ids of the five shipped measurements, in file-name order, as `MEASURED` lists them.
-    const RECIPE_IDS: [&str; 5] = [
+    // The ids of the six shipped measurements, in file-name order, as `MEASURED` lists them.
+    const RECIPE_IDS: [&str; 6] = [
         "measured-gpt-oss-20b-rtx5090-b11960",
         "measured-qwen3-14b-rtx5090-b11960",
         "measured-qwen3-30b-a3b-instruct-2507-rtx5090-b11960",
         "measured-qwen3-4b-rtx5090-b11960",
         "measured-qwen3-8b-rtx5090-b11960",
+        "measured-strata-swift-1-5-iq3-s-rtx5090-strata-0.1.57",
     ];
     // The same loader the engine ranking reads `<data root>/recipes` with.
     let recipes = MEASURED

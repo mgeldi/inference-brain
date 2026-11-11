@@ -444,8 +444,20 @@ there; the old build is kept, and Roll back restores it. The rules and the files
 install decision name the engine that suits the graphics card (the CUDA 13 engine for a driver of 580.65
 or newer and a card it holds code for, else the CUDA 12 engine for 575.51 or newer), the download (about
 0.75 GB, or 1 GB for the CUDA 12 engine) and what is needed, in the window's language. Strata's runtime
-and engine are installed and checked; **no model is downloaded or started**, and a model still has to be
-prepared for Strata (a pack and an MTP folder) before it can run (the one-button setup can run a candidate's prepare tools, but no shipped candidate states any yet and it is not verified natively). A PC with no NVIDIA card, a driver
+and engine are installed and checked; **no model is downloaded or started** by that card. A model is set
+up by the wizard's one button. Strata's recommended model, on hardware that meets its floor, is the shipped candidate Swift 1.5 IQ3_S
+(`strata-swift-1-5-iq3-s`, about 84 GB in two files, 62 GB of RAM and 67 GB of RAM plus card memory at
+the least). It is shown as Strata's pick; the overall top pick is the same with and without it on every machine the tests cover. The one button takes over files already in the models folder by their size (not their digest), makes the pack
+with `tools/iq_pack.py` (no download, a few seconds), registers the row and starts it, with no manual
+step, and it runs **without MTP** (`--spec 4` is accepted without it; no draft layer is prepared). The
+card names both licences: Swift Open License 1.0 (commercial use only up to 1 million USD annual revenue)
+and, for the base model, the Qwen Community License. **Verified natively once, on one PC** (RTX 5090 with
+32 GB, driver 621.14, about 94 GiB of RAM, Windows, Strata 0.1.57 cuda13, 2026-11-11): ready after 52 s,
+112 to 126 tokens per second in five short chat prompts (the measurement `pairs/measured/` ships),
+the engine used 78.8 GiB of Windows commit (the pair judge says 76.75), the free commit fell from 74.2
+GiB to 0.45 GiB, and the system-managed page file had to grow by itself (limit 99.6 to 105.7 GiB). With
+less free commit than that the pair carries the `commit_tight` caution and ranks below clean pairs. Not
+verified on other NVIDIA cards or with other quantizations. A PC with no NVIDIA card, a driver
 below 575.51 or a card below compute capability 6.0 is told so before anything is downloaded and can
 adopt an existing Strata instead. The build reads as unverified rather than tested on the Engines screen,
 and `prompt_cache_writeback` keeps the synchronous save, until the release's engine can be recognised

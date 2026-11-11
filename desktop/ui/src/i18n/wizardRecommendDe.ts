@@ -7,7 +7,6 @@ import type { Catalog } from './en';
 export const recommendDe: Catalog['wizard']['recommend'] = {
   title: 'Empfehlung für diesen PC',
   lead: 'Ein Modell und eine Engine, die zu diesem PC passen. Ein Knopf richtet beides ein und startet das Modell.',
-  strataPrepared: 'Für große Modelle mit Experten in GPU und RAM empfiehlt sich Strata. Die Engine lässt sich unter „{manual}“ installieren. Qwen3.8 Flash-Next braucht ein separat vorbereitetes Modellpaket.',
   purpose: {
     label: 'Vor allem für',
     general: 'Alltag',

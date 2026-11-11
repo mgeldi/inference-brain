@@ -11,7 +11,7 @@
 
 use super::check;
 use super::rank::recommend;
-use super::synthetic::{Fixture, STRATA, Spec, figure, offers_of, shipped_offers, tested};
+use super::synthetic::{Fixture, STRATA, Spec, figure, llama_cpp_offers, offers_of, tested};
 use super::types::{ManualBecause, PairRecommendation, SetupRoute};
 use crate::product::engine_recommendation::Machine;
 use crate::product::{HardwareInventory, InstallRoute};
@@ -27,7 +27,7 @@ fn as_json(recommendation: &PairRecommendation) -> Value {
 }
 
 fn on(fixture: &Fixture) -> PairRecommendation {
-    recommend(&fixture.world(), &shipped_offers())
+    recommend(&fixture.world(), &llama_cpp_offers())
 }
 
 /// The machine of a PC with `card` GiB and `ram` GiB, ranked over the shipped candidates.
@@ -88,7 +88,7 @@ fn longer_memory() -> PairRecommendation {
 /// states them on a pair by hand.
 fn by_hand() -> PairRecommendation {
     let strata = check::parse("strata.toml", STRATA).expect("valid");
-    let mut offers = shipped_offers();
+    let mut offers = llama_cpp_offers();
     offers.extend(&strata);
     let mut recommendation = recommend(&Fixture::new(Some(24), 64).world(), &offers);
     let mut guided = recommendation.lists[0].manual[0].clone();

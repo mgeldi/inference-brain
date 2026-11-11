@@ -241,8 +241,8 @@ fn the_shipped_five_calibrate_the_estimate_of_a_candidate_nobody_measured() {
     let figures = figures_of_the_measured(&world);
     assert_eq!(
         figures.len(),
-        5,
-        "the five shipped candidates, every one on the rig's card"
+        6,
+        "the six shipped measurements: five on the rig's card, the Strata one with its experts in memory"
     );
     let median = factor(PlacementKind::Card, figures.iter().copied()).expect("five figures");
     assert!(

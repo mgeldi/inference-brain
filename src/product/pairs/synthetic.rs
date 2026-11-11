@@ -71,6 +71,14 @@ pub(super) fn shipped_offers() -> Vec<&'static Offer> {
     shipped::candidates().iter().collect()
 }
 
+/// The eleven llama.cpp candidates of the shipped list: the list the ranking tests and the wire
+/// document were written for, before the Strata candidate (their machines for it are in `rank_tests`).
+pub(super) fn llama_cpp_offers() -> Vec<&'static Offer> {
+    let mut offers = shipped_offers();
+    offers.retain(|offer| offer.backend == BackendKind::LlamaCpp);
+    offers
+}
+
 /// One shipped candidate by id.
 pub(super) fn shipped_offer(id: &str) -> &'static Offer {
     shipped::candidates()

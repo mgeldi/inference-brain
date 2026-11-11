@@ -1,0 +1,36 @@
+# Measured, not a guarantee: one machine, one day, the method below.
+# Row: --pack <pack> --expert-cache auto --prefill auto --spec 4 --kv int8 --vram-reserve-mib 2037, no --mtp.
+# The engine held 78.8 GiB of Windows commit and the page file grew while it loaded. Not measured
+# on other cards or with other quantizations.
+id = "measured-strata-swift-1-5-iq3-s-rtx5090-strata-0.1.57"
+label = "Swift 1.5 IQ3_S on a 32 GB card, without MTP"
+summary = "Measured: Swift 1.5 IQ3_S on Strata, one 32 GB card with the experts in system memory, without the draft layers (MTP)."
+summary_de = "Gemessen: Swift 1.5 IQ3_S auf Strata, eine 32-GB-Karte mit den Experten im Arbeitsspeicher, ohne die Entwurfsschichten (MTP)."
+status = "measured"
+
+[model]
+repo = "ukisai/Swift-1.5-Qwen3.8-Flash-Next-GSQ-RCO-GGUF"
+file = "Swift-Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00001-of-00002.gguf"
+quant = "IQ3_S"
+size_bytes = 44900816736
+
+[engine]
+backend = "strata"
+build = "0.1.57"
+flavour = "cuda13"
+
+[knobs]
+context = 32768
+kv_cache = "int8"
+
+[throughput]
+decode_tokens_per_second = 118.7
+
+[provenance]
+measured_on = "2026-11-11"
+hardware = "one 32 GB GPU (GeForce RTX 5090, driver 621.14), Windows 11 and 94 GiB of system memory"
+vram_mib = 32607
+gpu_count = 1
+ram_mib = 95862
+backend_revision = "Strata 0.1.57 cuda13"
+method = "One-button setup, no MTP; --spec 4 --kv int8, context 32768. Five short chat prompts via the backend port; the engine's decode rate of each: 121.4, 112.3, 112.1, 121.5, 126.4 tokens/s. The figure is their mean (median 121.4)."

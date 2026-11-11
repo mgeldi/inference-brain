@@ -587,7 +587,9 @@ install, see below); `BUNDLE.json` inside the Control bundle describes another a
   decode is slower according to upstream (about half), not measured by us. The product cannot build the MTP
   files yet (two upstream tools need llama.cpp's gguf-py). The
   Control bundle carries those tools (`tools/iq_pack.py`, `mtp_fetch.py`, `mtp_pack.py`, `mtp_rt.py`),
-  and the one-button setup can run them from a candidate's prepare steps (`PrepareModel`); no shipped candidate states any yet, so this is not verified natively.
+  and the one-button setup runs them from a candidate's prepare steps (`PrepareModel`). The shipped
+  candidate Swift 1.5 IQ3_S states one (`tools/iq_pack.py`, no MTP); it was set up natively once, on
+  Windows ([Strata on Windows](#strata-on-windows-with-an-nvidia-card)), and not on Linux.
 
 Verification is synthetic and says so. The recipe's own plan is run against a synthetic copy of the
 real layout (no top folders, the interpreter stub, the terminfo links, the engine's nine files;
@@ -694,7 +696,7 @@ interpreter into `python/` and the engine and its CUDA DLLs into `engine/`. It v
 Python imports and `strata.exe --version` before publishing the runtime. No separate CUDA Toolkit
 is needed for this route. The NVIDIA driver must be at least 580.65 for CUDA 13 or 576.02 for CUDA
 12. The recipe checks the driver version and the GPU's compute capability before downloading.
-This route installs the runtime. A prepared model pack and its launch configuration are separate: a candidate's prepare steps make the pack after the model download, but none is shipped yet and it is not verified natively.
+This route installs the runtime. A prepared model pack and its launch configuration are separate: a candidate's prepare steps make the pack after the model download. One is shipped, Swift 1.5 IQ3_S, and the wizard set it up with one click on one PC (RTX 5090 32 GB, driver 621.14, Strata 0.1.57 cuda13, 2026-11-11): files already present were taken over by size, `tools/iq_pack.py` took about 4 s, no step by hand, no MTP. It decoded 112 to 126 tokens per second; the engine held 78.8 GiB of commit and the system-managed page file grew by itself while it loaded. Not verified on other NVIDIA cards or with other quantizations.
 
 On Windows, the version and import checks for managed archives allow up to 120 seconds each.
 The install job log records check output, elapsed time and the outcome.
