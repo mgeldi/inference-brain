@@ -27,7 +27,7 @@ use check::validate;
 use error::name_of;
 
 pub(crate) use check::{
-    MAX_CONTEXT, MAX_FILE_BYTES, MAX_TEXT_CHARS, looks_like_path, looks_private,
+    MAX_CONTEXT, MAX_FILE_BYTES, MAX_TEXT_CHARS, is_date, looks_like_path, looks_private,
 };
 pub use error::TuningError;
 pub use fit::{AutoFit, Lowering};

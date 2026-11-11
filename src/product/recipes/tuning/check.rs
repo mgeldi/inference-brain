@@ -408,9 +408,9 @@ pub(crate) fn looks_private(value: &str) -> bool {
     .any(|needle| lower.contains(needle))
 }
 
-/// `YYYY-MM-DD`, the one date shape a provenance takes: four digits, a month and a day. The
+/// `YYYY-MM-DD`, the one date shape a provenance (or a curated statement) takes: four digits, a month and a day. The
 /// calendar is not checked beyond the ranges, so 31 April passes and `last Tuesday` does not.
-fn is_date(text: &str) -> bool {
+pub(crate) fn is_date(text: &str) -> bool {
     let parts = text.split('-').collect::<Vec<_>>();
     let [year, month, day] = parts.as_slice() else {
         return false;
