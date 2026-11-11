@@ -74,6 +74,13 @@ impl Offer {
         !self.prepare.is_empty()
     }
 
+    /// The size of the model: its first file and every further file (the other shards), in bytes.
+    pub(crate) fn total_bytes(&self) -> Option<u64> {
+        let extras =
+            (self.extra.iter()).fold(0, |sum: u64, extra| sum.saturating_add(extra.size_bytes));
+        self.size_bytes.map(|size| size.saturating_add(extras))
+    }
+
     /// The experts of a mixture-of-experts model, when the header states them.
     pub(crate) fn experts(&self) -> Option<Experts> {
         Some(Experts {

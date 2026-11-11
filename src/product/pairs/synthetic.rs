@@ -244,7 +244,7 @@ pub(super) fn offers_of(specs: &[Spec<'_>]) -> Vec<Offer> {
 /// The preparation of the prepared candidate: one extra file, one step, and a floor.
 pub(crate) const PREPARED_TAIL: &str = r#"
 [[candidate.extra]]
-file = "draft.bin"
+file = "draft.gguf"
 size_bytes = 1000
 sha256 = "d98cdcbd03e17ce47681435b5150e34c1417f50b5c0019dd560e4882c5745785"
 
@@ -282,6 +282,16 @@ expert_used_count = 4",
             1,
         );
     format!("{head}{tail}")
+}
+
+/// The prepared candidate with its model in two files: the second is 40 GiB (the first 5027783488
+/// bytes), and 30 GiB of the whole is a table that is neither dense nor an expert.
+pub(crate) fn sharded_file() -> String {
+    let table = "dense_bytes = 1073741824
+table_bytes = 32212254720";
+    prepared_file(PREPARED_TAIL)
+        .replacen("size_bytes = 1000", "size_bytes = 42949672960", 1)
+        .replacen("dense_bytes = 1073741824", table, 1)
 }
 
 /// An invented model for Strata, which reads a model prepared for it: no size, digest or header.

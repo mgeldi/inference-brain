@@ -7,7 +7,7 @@ use super::rank::{REFERENCE_MBIT, recommend};
 use super::speed;
 use super::synthetic::{
     Fixture, GIB, PREPARED_TAIL, STRATA, Spec, figure, machine, offers_of, prepared_file,
-    shipped_offer, shipped_offers, tested,
+    sharded_file, shipped_offer, shipped_offers, tested,
 };
 use super::types::{
     JudgedOn, LeftOut, ManualBecause, NothingFits, Pair, PairBasis, PairLead, PairRecommendation,
@@ -443,6 +443,22 @@ fn a_model_already_in_the_catalog_costs_no_download_and_needs_no_free_disk() {
     assert_eq!(top(general).id, key.id);
     assert!(general.alternatives.is_empty());
     assert!(general.left_out.disk_short >= 1);
+}
+
+#[test]
+fn a_model_in_shards_shows_and_downloads_and_needs_disk_for_all_its_files() {
+    let offers = check::parse("s.toml", &sharded_file()).expect("valid");
+    let total = offers[0].total_bytes().expect("a size");
+    let mut fixture = Fixture::new(Some(24), 64);
+    fixture.registered = vec![(BackendKind::Strata, "0.1.55".to_owned())];
+    let recommendation = recommended(&fixture, &[&offers[0]]);
+    let best = top(list(&recommendation, Purpose::General));
+    assert_eq!((best.size_bytes, best.download_bytes), (Some(total), total));
+    fixture.free_disk_bytes = Some(total + DISK_MARGIN_BYTES - 1);
+    let short = recommended(&fixture, &[&offers[0]]);
+    let general = list(&short, Purpose::General);
+    assert!(general.top.is_none());
+    assert_eq!(general.left_out.disk_short, 1);
 }
 
 #[test]

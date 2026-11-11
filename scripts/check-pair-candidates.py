@@ -12,7 +12,9 @@ release. For each candidate it checks
 3. the GGUF header, read with a ranged request so that no weights are downloaded: the context
    length, the layers, the heads, the head sizes, the sliding window, the latent rank, the experts,
    and `dense_bytes`, the bytes of the tensors that are not routed experts (their names do not
-   contain `_exps`).
+   contain `_exps`) and not a table, and `table_bytes`, the bytes of a per-layer embedding table.
+   A model in shards (`model` the first, the others in `[[candidate.extra]]`) is checked file by
+   file, and the two byte figures are summed over the shards.
 
 On a mismatch it prints `id: field stated X, hub/header says Y` and exits 1. It never writes the
 file: the curator edits it. Exit 2 means the check itself could not run (network, a header that
@@ -40,6 +42,11 @@ TIMEOUT_SECONDS = 60
 FIXED = {0: ("<B", 1), 1: ("<b", 1), 2: ("<H", 2), 3: ("<h", 2), 4: ("<I", 4), 5: ("<i", 4),
          6: ("<f", 4), 7: ("<?", 1), 10: ("<Q", 8), 11: ("<q", 8), 12: ("<d", 8)}
 STRING, ARRAY = 8, 9
+
+# The tensor names that make a table (a per-layer embedding table), and the figures that add up
+# over the shards of a model.
+TABLE_MARK = "per_layer_token_embd"
+SUMMED = ("dense_bytes", "table_bytes")
 
 # The header keys that carry the figures of a candidate, after `<arch>.`, and the key of the file's
 # `[candidate.header]` table each one is compared with.
@@ -152,7 +159,10 @@ def header_figures(metadata, tensors, data_start, size_bytes):
         if value is not None:
             figures[name] = value
     sizes = tensor_bytes(tensors, size_bytes - data_start)
-    figures["dense_bytes"] = sum(size for name, size in sizes if "_exps" not in name)
+    tables = sum(size for name, size in sizes if TABLE_MARK in name)
+    figures["dense_bytes"] = sum(size for name, size in sizes if "_exps" not in name) - tables
+    if tables:
+        figures["table_bytes"] = tables
     return figures
 
 
@@ -217,15 +227,20 @@ def check_candidate(hub, candidate):
     licence = (info.get("cardData") or {}).get("license")
     if licence != model["licence"]:
         problems.append(("model.licence", model["licence"], licence))
-    entry = next((e for e in hub.tree(model["repo"]) if e.get("path") == model["file"]), None)
-    if entry is None:
-        return problems + [("model.file", model["file"], None)]
-    if entry.get("size") != model.get("size_bytes"):
-        problems.append(("model.size_bytes", model.get("size_bytes"), entry.get("size")))
-    digest = (entry.get("lfs") or {}).get("oid")
-    if digest != model.get("sha256"):
-        problems.append(("model.sha256", model.get("sha256"), digest))
-    found = read_header(hub, model["repo"], model["file"], entry.get("size") or 0)
+    tree = hub.tree(model["repo"])
+    found = {}
+    for prefix, part in [("model", model)] + [("extra", e) for e in candidate.get("extra", [])]:
+        entry = next((e for e in tree if e.get("path") == part["file"]), None)
+        if entry is None:
+            return problems + [(f"{prefix}.file", part["file"], None)]
+        if entry.get("size") != part.get("size_bytes"):
+            problems.append((f"{prefix}.size_bytes", part.get("size_bytes"), entry.get("size")))
+        digest = (entry.get("lfs") or {}).get("oid")
+        if digest != part.get("sha256"):
+            problems.append((f"{prefix}.sha256", part.get("sha256"), digest))
+        shard = read_header(hub, model["repo"], part["file"], entry.get("size") or 0)
+        for field, value in shard.items():
+            found[field] = found.get(field, 0) + value if field in SUMMED else found.get(field, value)
     for field, value in found.items():
         if header.get(field) != value:
             problems.append((f"header.{field}", header.get(field), value))

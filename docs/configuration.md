@@ -1429,8 +1429,9 @@ and `purposes` are known words without a repeat, `1024 <= min_context <= context
 candidate whose engine reads the GGUF file as it comes from the hub (`ModelFormat::Gguf`) must state
 `model.size_bytes` (1 to 1 TiB), `model.sha256` (64 lowercase hexadecimal digits) and a `[candidate.header]`
 that sizes its cache, because the download refuses a file it cannot verify and the fit arithmetic
-needs the cache. For the other engines those are optional. Beyond that: `header.dense_bytes` is at
-most `model.size_bytes`; `header.expert_count`, `header.expert_used_count` and `header.dense_bytes`
+needs the cache. For the other engines those are optional. Beyond that: `header.dense_bytes` and
+`header.table_bytes` together are at most the size of the model's files (`model.size_bytes` plus
+every `extra.size_bytes`); `header.expert_count`, `header.expert_used_count` and `header.dense_bytes`
 are stated together or not at all, with `1 <= expert_used_count <= expert_count`; a GGUF engine's
 `model.file` ends in `.gguf`; and one `(model.repo, model.file, backend)` is listed once across the
 shipped list and the directory. Several quantisations of one repository are separate candidates (one
@@ -1551,7 +1552,7 @@ the same kind the engine with the better place in the engine ranking stays.
 | `min_context` | integer | yes | none | Below this the pair is not offered, 1024 up to `context`. |
 | `model` | table | yes | none | The model file on the hub; see [`[candidate.model]`](#candidatemodel). |
 | `header` | table | no | empty | The figures of the GGUF header; see [`[candidate.header]`](#candidateheader). Required in effect for a one-button candidate. |
-| `extra` | array of tables | no | empty | Further files of a prepared model, read by its preparation as `{extra0}`, `{extra1}`, ...; see [`[candidate.extra]`](#candidateextra). Only for an engine whose models are prepared (Strata). |
+| `extra` | array of tables | no | empty | Further files of a prepared model, read by its preparation as `{extra0}`, `{extra1}`, ...; see [`[candidate.extra]`](#candidateextra). A model that comes in several GGUF shards names the first in `model` and the others here. Only for an engine whose models are prepared (Strata). |
 | `prepare` | array of tables | no | empty | The tool steps that make the downloaded model ready for its engine; see [`[candidate.prepare]`](#candidateprepare). Only for a prepared engine. A candidate with a step is set up by one button, and must state `floor`, the size and digest, and the experts in `header`. |
 | `row_args` | array of strings | no | empty | Arguments of the model's row, with the placeholders `{model}`, `{work}`, `{extraN}` and `{reserve}` (the engine's memory reserve on the largest card, in MiB, so the option that takes it is spelled by the candidate). Only for a prepared engine. |
 | `floor` | table | no | none | The memory the pair needs at the least (required when `prepare` has a step); see [`[candidate.floor]`](#candidatefloor). Only for a prepared engine. |
@@ -1560,7 +1561,7 @@ the same kind the engine with the better place in the engine ranking stays.
 
 | Key | Type | Required | Default | Meaning |
 | --- | --- | --- | --- | --- |
-| `file` | string | yes | none | The file's name inside the model's repository. |
+| `file` | string | yes | none | The file's name inside the model's repository: a bare name that ends in `.gguf`, the only kind the downloader fetches. |
 | `size_bytes` | integer | yes | none | Its size in bytes, as the hub lists it. |
 | `sha256` | string | yes | none | Its SHA-256 as the hub lists it. |
 
@@ -1595,7 +1596,7 @@ pair's hardware class (`needs_ram_mib`, `needs_card_mib`) follows the floor.
 | `file` | string | yes | none | The file's name inside that repository: a bare name, never a path; it ends in `.gguf` for an engine that reads GGUF files. |
 | `quant` | string | no | empty | The quantisation, as the file's name states it (`Q4_K_M`). |
 | `licence` | string | yes | none | The licence the hub states for the repository (`apache-2.0`). Not empty. |
-| `size_bytes` | integer | no | none | The size of the file in bytes, as the hub lists it, 1 to 1 TiB. Required in effect for a one-button candidate. |
+| `size_bytes` | integer | no | none | The size of the file in bytes, as the hub lists it, 1 to 1 TiB. Required in effect for a one-button candidate. For a model in shards this is the first shard, which `model.file` names; the size the window shows, downloads and checks the disk for, and the judge places, is that of all the files (this and every `extra`). |
 | `sha256` | string | no | none | The SHA-256 of the file as the hub lists it (the LFS object id): 64 lowercase hexadecimal digits. The download is refused when the file does not match, so a one-button candidate needs it. |
 
 ### `[candidate.header]`
@@ -1613,7 +1614,8 @@ and `value_length`). Each stated figure is a whole number from 1 to 4294967296.
 | `head_count_kv` | integer | no | none | The key/value heads of a layer. |
 | `key_length` | integer | no | none | The size of a key head. |
 | `value_length` | integer | no | none | The size of a value head. |
-| `dense_bytes` | integer | no | none | The bytes of the tensors that are not routed experts (all of a dense model's), at most `model.size_bytes`. |
+| `dense_bytes` | integer | no | none | The bytes of the tensors that are not routed experts and not a table (all of a dense model's), summed over every shard. The judge puts this on the card. |
+| `table_bytes` | integer | no | none | The bytes of a lookup table that is neither dense nor an expert (a per-layer embedding table), summed over every shard; none when the model has no table. It stays in system memory and a token reads one row of it, so the speed estimate leaves it out. With `dense_bytes` it is at most the size of all the files. |
 | `expert_count` | integer | no | none | The routed experts of a mixture-of-experts model; stated with `expert_used_count` and `dense_bytes`. |
 | `expert_used_count` | integer | no | none | The experts that work on each token, 1 up to `expert_count`. |
 | `sliding_window` | integer | no | none | The window of the sliding-window layers, where the file states it. Without the pattern that says which layers slide, every layer is counted at the full context, as the daemon counts it. |

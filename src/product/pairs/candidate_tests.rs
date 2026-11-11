@@ -5,7 +5,10 @@
 use super::check;
 use super::error::PairsError;
 use super::library::{Library, MAX_FILE_BYTES, MAX_OFFERS};
-use super::synthetic::{PREPARED_TAIL, STRATA, Spec, file_of, prepared_file, shipped_offer};
+use super::synthetic::{
+    PREPARED_TAIL, STRATA, Spec, file_of, prepared_file, sharded_file, shipped_offer,
+    shipped_offers,
+};
 use crate::testkit::TempDir;
 
 const A: &str = "example-a";
@@ -320,7 +323,7 @@ fn the_preparation_fields_of_a_prepared_engine_parse() {
     let offers = check::parse("p.toml", &prepared_file(PREPARED_TAIL)).expect("valid");
     let offer = &offers[0];
     assert!(offer.prepares() && offer.has_download_facts());
-    assert_eq!(offer.extra[0].file, "draft.bin");
+    assert_eq!(offer.extra[0].file, "draft.gguf");
     assert_eq!(offer.prepare[0].tool, "tools/pack.py");
     assert_eq!(offer.prepare[0].args.len(), 3);
     assert_eq!(offer.row_args, ["--model", "{model}"]);
@@ -464,10 +467,34 @@ fn an_argument_with_a_path_separator_starts_with_a_placeholder() {
 }
 
 #[test]
+fn a_model_in_two_files_is_as_big_as_both_and_a_single_file_as_it_states() {
+    let offer = &check::parse("s.toml", &sharded_file()).expect("valid")[0];
+    assert_eq!(offer.size_bytes, Some(5_027_783_488));
+    assert_eq!(offer.total_bytes(), Some(5_027_783_488 + 42_949_672_960));
+    // The dense tensors and the table must fit the files together, not the first file alone.
+    let table = "table_bytes = 32212254720";
+    let words = refusal(&sharded_file().replacen(table, "table_bytes = 47977456448", 1));
+    assert!(
+        words.contains("header.table_bytes = 47977456448"),
+        "{words}"
+    );
+    for offer in shipped_offers() {
+        assert_eq!(offer.total_bytes(), offer.size_bytes, "{}", offer.id);
+    }
+}
+
+#[test]
+fn an_extra_file_must_be_a_gguf() {
+    let words = refusal(&prepared_file(PREPARED_TAIL).replacen("draft.gguf", "draft.bin", 1));
+    assert!(words.contains("extra.file = \"draft.bin\""), "{words}");
+    assert!(words.contains("ends in .gguf"), "{words}");
+}
+
+#[test]
 fn the_extra_files_state_a_bare_name_a_size_and_a_digest() {
     let with = |from: &str, to: &str| refusal(&prepared_file(PREPARED_TAIL).replacen(from, to, 1));
-    assert!(with("draft.bin", "../../x").contains("extra.file"));
-    assert!(with("draft.bin", "C:\\\\x").contains("extra.file"));
+    assert!(with("draft.gguf", "../../x").contains("extra.file"));
+    assert!(with("draft.gguf", "C:\\\\x").contains("extra.file"));
     assert!(with("size_bytes = 1000", "size_bytes = 0").contains("extra.size_bytes"));
     let digest = "sha256 = \"d98cdcbd03e17ce47681435b5150e34c1417f50b5c0019dd560e4882c5745785\"";
     let bad = PREPARED_TAIL.replacen(digest, "sha256 = \"0\"", 1);

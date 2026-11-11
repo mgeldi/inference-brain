@@ -3,7 +3,9 @@
 
 use super::judge::{self, DISK_MARGIN_BYTES, Needs, Pools};
 use super::offer::Offer;
-use super::synthetic::{GIB, PREPARED_TAIL, machine, machine_mib, prepared_file, shipped_offer};
+use super::synthetic::{
+    GIB, PREPARED_TAIL, machine, machine_mib, prepared_file, sharded_file, shipped_offer,
+};
 use super::types::{JudgedOn, PlacementKind, Pool, ProcessorBecause};
 use crate::launch::estimate::{EstimateInput, FIXED_MIB};
 use crate::launch::projector::ProjectorBytes;
@@ -123,6 +125,22 @@ fn a_prepared_model_is_placed_with_its_experts_in_memory_above_its_floor_only() 
     assert!(at(14_000, 48_000).is_some());
     // Prepared candidates are never placed on a machine with no card.
     assert!(at(0, 128 * GIB).is_none());
+}
+
+#[test]
+fn a_model_in_shards_puts_its_dense_bytes_on_the_card_and_all_the_rest_in_memory() {
+    let offer = &super::check::parse("s.toml", &sharded_file()).expect("valid")[0];
+    let total = offer.total_bytes().expect("a size");
+    let dense = offer.header.dense_bytes.expect("dense bytes");
+    let table = offer.header.table_bytes.expect("a table");
+    let placed = judge::place(offer, &Pools::of(&machine_mib(16 * GIB, 64 * GIB)))
+        .expect("the dense bytes fit the card");
+    assert_eq!(placed.kind, PlacementKind::ExpertsInMemory);
+    // The card holds the dense bytes alone: with the table in it, the model would not be placed.
+    assert_eq!(placed.card_mib, Some(estimate_total(offer, dense, 32_768)));
+    assert!(dense + table > 16 * GIB * MIB);
+    // System memory holds the other shard and the table, which the first file's size does not show.
+    assert_eq!(placed.ram_mib, Some((total - dense) / MIB));
 }
 
 #[test]

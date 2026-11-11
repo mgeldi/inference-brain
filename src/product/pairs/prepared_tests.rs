@@ -14,12 +14,12 @@ fn offer() -> Offer {
     let tail = format!(
         r#"
 [[candidate.extra]]
-file = "draft.bin"
+file = "draft.gguf"
 size_bytes = 1000
 sha256 = "{DIGEST}"
 
 [[candidate.extra]]
-file = "vocab.bin"
+file = "vocab.gguf"
 size_bytes = 2000
 sha256 = "{DIGEST}"
 
@@ -60,11 +60,11 @@ fn every_placeholder_is_replaced_by_its_place() {
     );
     assert_eq!(
         expand("a={extra0}", &places),
-        Ok(format!("a={}", text(folder.join("draft.bin"))))
+        Ok(format!("a={}", text(folder.join("draft.gguf"))))
     );
     assert_eq!(
         expand("{extra1}", &places),
-        Ok(text(folder.join("vocab.bin")))
+        Ok(text(folder.join("vocab.gguf")))
     );
     assert_eq!(expand("no place", &places), Ok("no place".to_owned()));
     assert_eq!(places.work(), folder.join("m.prepared"));
@@ -107,8 +107,8 @@ fn runs_fill_every_step_in_order() {
     assert_eq!(
         steps[1].args,
         [
-            format!("--draft={}", text("draft.bin")),
-            text("vocab.bin"),
+            format!("--draft={}", text("draft.gguf")),
+            text("vocab.gguf"),
             format!("{}/split", text("m.prepared")),
         ]
     );

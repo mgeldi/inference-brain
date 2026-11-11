@@ -165,7 +165,11 @@ fn split_repository(repo: &str) -> Result<(&str, &str), ProductError> {
 /// `file` as a leaf GGUF name that stays inside its folder.
 fn check_file(file: &str) -> Result<(), ProductError> {
     if file.contains('/') || !file.ends_with(".gguf") || file.len() <= ".gguf".len() {
-        return Err(unsafe_name("model file", file));
+        return Err(ProductError::from(HfError::UnsafeName {
+            name: format!("model file `{file}`"),
+            detail: "only a GGUF file is downloaded, by a bare file name that ends in .gguf"
+                .to_owned(),
+        }));
     }
     ident::validate(IdentKind::Key("model file name"), file, MAX_NAME_BYTES)?;
     portable("model file", file)

@@ -142,6 +142,7 @@ fn offer_of(name: &str, candidate: Candidate) -> Result<Offer, PairsError> {
         row_args,
         floor,
     };
+    check_shares(name, &offer)?;
     check_one_button(name, &offer)?;
     Ok(offer)
 }
@@ -352,6 +353,7 @@ fn check_model(name: &str, backend: BackendKind, model: &CandidateModel) -> Resu
     if reads_gguf && !model.file.to_ascii_lowercase().ends_with(".gguf") {
         return Err(PairsError::ModelFile {
             name: name.to_owned(),
+            field: "model.file",
             value: model.file.clone(),
         });
     }
@@ -375,7 +377,7 @@ fn is_digest(text: &str) -> bool {
             .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
 }
 
-/// The header's figures in range, the experts stated together, and the dense share within the file.
+/// The header's figures in range and the experts stated together.
 fn check_header(name: &str, candidate: &Candidate) -> Result<(), PairsError> {
     let header: &CandidateHeader = &candidate.header;
     for (field, value) in [
@@ -393,14 +395,23 @@ fn check_header(name: &str, candidate: &Candidate) -> Result<(), PairsError> {
             ranged(name, field, value, 1, MAX_HEADER_FIGURE)?;
         }
     }
-    check_experts(name, header)?;
-    match (header.dense_bytes, candidate.model.size_bytes) {
-        (Some(dense), Some(size)) if dense > size => Err(PairsError::DenseTooBig {
+    check_experts(name, header)
+}
+
+/// The dense tensors and the table together are within the files of the model.
+fn check_shares(name: &str, offer: &Offer) -> Result<(), PairsError> {
+    let (Some(dense), Some(size)) = (offer.header.dense_bytes, offer.total_bytes()) else {
+        return Ok(());
+    };
+    let table = offer.header.table_bytes.unwrap_or(0);
+    match dense.saturating_add(table) > size {
+        true => Err(PairsError::DenseTooBig {
             name: name.to_owned(),
             dense,
+            table,
             size,
         }),
-        _ => Ok(()),
+        false => Ok(()),
     }
 }
 
@@ -442,6 +453,13 @@ fn check_prepared(
     }
     for extra in &candidate.extra {
         key(name, "extra.file", &extra.file)?;
+        if !extra.file.to_ascii_lowercase().ends_with(".gguf") {
+            return Err(PairsError::ModelFile {
+                name: name.to_owned(),
+                field: "extra.file",
+                value: extra.file.clone(),
+            });
+        }
         ranged(
             name,
             "extra.size_bytes",

@@ -10,7 +10,9 @@ use super::speed::{
     CARD_EFFICIENCY, PER_TOKEN_SECONDS, SYSTEM_BANDWIDTH_GBPS, SYSTEM_EFFICIENCY,
     WORKING_DEPTH_TOKENS, active_bytes, class_of, estimated_tps, estimated_tps_at, speed_of,
 };
-use super::synthetic::{Fixture, GIB, figure, machine, machine_mib, rig, shipped_offer, tested};
+use super::synthetic::{
+    Fixture, GIB, figure, machine, machine_mib, rig, sharded_file, shipped_offer, tested,
+};
 use super::types::{PairSpeed, Placement, PlacementKind, SpeedClass};
 use crate::product::engine_recommendation::{Library, Machine};
 use crate::product::{GpuDevice, HardwareInventory};
@@ -104,6 +106,18 @@ fn a_dense_model_reads_its_whole_file_and_a_mixture_of_experts_only_the_experts_
     assert_eq!(
         active_bytes(moe),
         Some(dense_bytes + (size - dense_bytes) * 8 / 128)
+    );
+}
+
+#[test]
+fn a_token_reads_the_dense_bytes_and_its_experts_of_every_shard_but_not_the_table() {
+    let offer = &super::check::parse("s.toml", &sharded_file()).expect("valid")[0];
+    let (total, dense) = (5_027_783_488 + 42_949_672_960, 1_073_741_824);
+    let table = offer.header.table_bytes.expect("a table");
+    // 4 of 64 experts work on each token.
+    assert_eq!(
+        active_bytes(offer),
+        Some(dense + (total - dense - table) * 4 / 64)
     );
 }
 

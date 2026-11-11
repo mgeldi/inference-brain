@@ -99,6 +99,9 @@ pub(crate) struct CandidateHeader {
     pub(crate) key_length: Option<u64>,
     pub(crate) value_length: Option<u64>,
     pub(crate) dense_bytes: Option<u64>,
+    /// The bytes of a lookup table that is neither dense nor an expert (a per-layer embedding
+    /// table): it sits in system memory and costs a token one row.
+    pub(crate) table_bytes: Option<u64>,
     pub(crate) expert_count: Option<u64>,
     pub(crate) expert_used_count: Option<u64>,
     pub(crate) sliding_window: Option<u64>,

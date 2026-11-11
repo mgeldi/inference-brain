@@ -98,8 +98,12 @@ pub(crate) enum PairsError {
     },
     #[error("{name}: model.repo = {value:?} is not a public `owner/name` model reference")]
     ModelRepo { name: String, value: String },
-    #[error("{name}: model.file = {value:?} is not a bare name that ends in .gguf")]
-    ModelFile { name: String, value: String },
+    #[error("{name}: {field} = {value:?} is not a bare name that ends in .gguf")]
+    ModelFile {
+        name: String,
+        field: &'static str,
+        value: String,
+    },
     #[error("{name}: model.sha256 = {value:?} is not 64 lowercase hexadecimal digits")]
     Digest { name: String, value: String },
     #[error("{name}: {field} is required for an engine that is set up with one button")]
@@ -109,8 +113,15 @@ pub(crate) enum PairsError {
          block_count, head_count_kv and the size of a key head and of a value head"
     )]
     HeaderShape { name: String },
-    #[error("{name}: header.dense_bytes = {dense} is more than model.size_bytes = {size}")]
-    DenseTooBig { name: String, dense: u64, size: u64 },
+    #[error(
+        "{name}: header.dense_bytes = {dense} with header.table_bytes = {table} is more than the          files of the model, {size} bytes"
+    )]
+    DenseTooBig {
+        name: String,
+        dense: u64,
+        table: u64,
+        size: u64,
+    },
     #[error(
         "{name}: header.expert_count and header.expert_used_count are stated together, with \
          header.dense_bytes beside them, or not at all"

@@ -83,11 +83,12 @@ pub(crate) fn class_of(tokens_per_second: f64) -> SpeedClass {
 /// The bytes each token reads: the dense tensors and the `used` of `count` experts of a mixture of
 /// experts, or the whole file of a dense model.
 pub(crate) fn active_bytes(offer: &Offer) -> Option<u64> {
-    let size = offer.size_bytes?;
+    let size = offer.total_bytes()?;
     let Some(experts) = offer.experts() else {
         return Some(size);
     };
-    let routed = u128::from(size.saturating_sub(experts.dense_bytes));
+    let table = offer.header.table_bytes.unwrap_or(0);
+    let routed = u128::from(size.saturating_sub(experts.dense_bytes.saturating_add(table)));
     let active = routed * u128::from(experts.used) / u128::from(experts.count.max(1));
     Some(
         experts

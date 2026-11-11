@@ -69,6 +69,20 @@ def synthetic_model():
     return data, len(data), figures
 
 
+def synthetic_shard():
+    """(file bytes, size): the second file of a model, without the model's keys: a dense tensor of
+    64 bytes and a table of 192."""
+    u32 = lambda value: struct.pack("<I", value)
+    metadata = [gguf_kv("general.alignment", 4, u32(32))]
+    tensors = [("blk.1.attn_q.weight", 0), ("per_layer_token_embd.weight", 64)]
+    header = b"GGUF" + u32(3) + struct.pack("<QQ", len(tensors), len(metadata)) + b"".join(metadata)
+    for name, offset in tensors:
+        header += gguf_string(name) + u32(1) + struct.pack("<Q", 8) + u32(0) + struct.pack("<Q", offset)
+    start = -(-len(header) // 32) * 32
+    data = header + b"\0" * (start - len(header)) + b"\0" * 256
+    return data, len(data)
+
+
 class FakeHub:
     """Answers the requests of the check from a table; `head` honours the byte count asked for."""
 
@@ -199,6 +213,23 @@ class ComparisonTests(unittest.TestCase):
         hub.entries = []
         self.assertEqual(self.problems(hub=hub), [("model.file", "Example.gguf", None)])
 
+    def test_the_shards_of_a_model_are_summed_and_its_table_is_left_out_of_the_dense_bytes(self):
+        shard, shard_size = synthetic_shard()
+        candidate = candidate_for(self.data, self.size)
+        candidate["extra"] = [{"file": "Example-2.gguf", "size_bytes": shard_size, "sha256": "cd" * 32}]
+        candidate["header"].update({"dense_bytes": 128 + 64, "table_bytes": 192})
+        hub = hub_for(self.data, self.size)
+        hub.entries.append({"path": "Example-2.gguf", "size": shard_size, "lfs": {"oid": "cd" * 32}})
+        hub.head = lambda repo, file, count: (shard if file == "Example-2.gguf" else self.data)[:count]
+        self.assertEqual(self.problems(candidate, hub), [])
+        # The first shard's figures alone are a wrong sum, and the digest of a shard is compared too.
+        candidate["header"].update({"dense_bytes": 128, "table_bytes": 0})
+        candidate["extra"][0]["sha256"] = "ef" * 32
+        found = {field: (stated, says) for field, stated, says in self.problems(candidate, hub)}
+        self.assertEqual(found["header.dense_bytes"], (128, 192))
+        self.assertEqual(found["header.table_bytes"], (0, 192))
+        self.assertEqual(found["extra.sha256"], ("ef" * 32, "cd" * 32))
+
     def test_the_report_names_the_candidate_and_the_exit_code_says_it_failed(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "candidates.toml"
@@ -221,7 +252,7 @@ class ComparisonTests(unittest.TestCase):
 class ShippedFileMatchesTheScriptTests(unittest.TestCase):
     def test_every_header_key_of_the_file_is_one_the_script_compares(self):
         script = load_script()
-        compared = set(script.HEADER_KEYS.values()) | {"dense_bytes"}
+        compared = set(script.HEADER_KEYS.values()) | set(script.SUMMED)
         data = tomllib.loads((ROOT / "pairs" / "candidates.toml").read_text(encoding="utf-8"))
         for candidate in data["candidate"]:
             extra = set(candidate["header"]) - compared

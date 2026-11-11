@@ -296,7 +296,7 @@ fn pair_of(
     let download_bytes = if already_here.is_some() {
         0
     } else {
-        offer.size_bytes.unwrap_or(0)
+        offer.total_bytes().unwrap_or(0)
     };
     let needs = judge::needs(offer);
     let (placement, speed) = judged.unzip();
@@ -315,7 +315,7 @@ fn pair_of(
         file: offer.file.clone(),
         quant: offer.quant.clone(),
         licence: offer.licence.clone(),
-        size_bytes: offer.size_bytes,
+        size_bytes: offer.total_bytes(),
         already_here,
         quality: offer.quality,
         purposes: offer.purposes.clone(),

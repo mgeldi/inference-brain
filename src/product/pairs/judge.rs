@@ -176,7 +176,7 @@ fn ladder(offer: &Offer) -> impl Iterator<Item = u32> {
 fn resident_parts(offer: &Offer, kv: KvSize, tokens: u32) -> EstimateParts {
     EstimateInput {
         kind: offer.backend,
-        weights_bytes: offer.size_bytes,
+        weights_bytes: offer.total_bytes(),
         offloads_weights: false,
         weights_on_the_card: true,
         tokens: u64::from(tokens),
@@ -218,7 +218,7 @@ fn placement(
 /// fit anywhere the judge allows, or when the candidate states too little to size it.
 pub(crate) fn place(offer: &Offer, pools: &Pools) -> Option<Placement> {
     let kv = offer.kv()?;
-    offer.size_bytes?;
+    offer.total_bytes()?;
     if offer.prepares() {
         return with_experts(offer, kv, pools, pools.card_mib?);
     }
@@ -247,7 +247,7 @@ fn on_card(offer: &Offer, kv: KvSize, pools: &Pools, card: u64) -> Option<Placem
 /// engine also caches experts on the card.
 fn with_experts(offer: &Offer, kv: KvSize, pools: &Pools, card: u64) -> Option<Placement> {
     let experts = offer.experts()?;
-    let size = offer.size_bytes?;
+    let size = offer.total_bytes()?;
     let (card_budget, ram_budget) = (pools.card_budget()?, pools.ram_budget()?);
     let memory = memory_of(card, pools.ram_mib);
     let expert_mib = size.saturating_sub(experts.dense_bytes) / MIB;
@@ -279,7 +279,7 @@ fn card_part(experts: Experts, kv: KvSize, context: u32) -> u64 {
 /// and the last resort of one whose card holds the model in no other way.
 fn on_processor(offer: &Offer, kv: KvSize, pools: &Pools) -> Option<Placement> {
     let budget = pools.ram_budget()?;
-    let size = offer.size_bytes?;
+    let size = offer.total_bytes()?;
     ladder(offer).find_map(|context| {
         let need = processor_need(size, kv, context);
         (need <= budget)
@@ -303,7 +303,7 @@ pub(crate) struct Needs {
 }
 
 pub(crate) fn needs(offer: &Offer) -> Needs {
-    let (Some(kv), Some(size)) = (offer.kv(), offer.size_bytes) else {
+    let (Some(kv), Some(size)) = (offer.kv(), offer.total_bytes()) else {
         return Needs {
             card_mib: None,
             ram_mib: None,
@@ -345,7 +345,7 @@ fn prepared(offer: &Offer) -> Option<(CandidateFloor, Experts)> {
 /// memory it is the whole model, which is where the processor runs it. A prepared
 /// model asks its floor of system memory and its shared tensors of the card.
 pub(crate) fn demand_mib(offer: &Offer, pool: Pool) -> Option<u64> {
-    let (kv, size) = (offer.kv()?, offer.size_bytes?);
+    let (kv, size) = (offer.kv()?, offer.total_bytes()?);
     let least = offer.min_context;
     if let Some((floor, experts)) = prepared(offer) {
         return Some(match pool {
