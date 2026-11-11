@@ -102,7 +102,7 @@ pub(crate) fn validate_launch(config: &Config, command: &LaunchCommand) -> Resul
         capabilities.artifact_policy,
         &model.key,
     )?;
-    Ok(())
+    kernel_jit::check(command, &|name| std::env::var_os(name))
 }
 
 pub(crate) fn model_summary(model: &ModelConfig) -> String {

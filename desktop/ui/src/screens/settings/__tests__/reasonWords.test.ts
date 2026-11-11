@@ -60,6 +60,13 @@ describe('the strict check’s rows in the window’s language', () => {
     expect(reasonWords(de, file)).not.toContain('requires a model file');
   });
 
+  it('words the missing-kernel refusal in both languages', () => {
+    const kernels = row(issuesOf(report([{ model: 'ember', code: 'kernels_not_cached', path: null, text: 'model `ember`: this engine version ships no prebuilt kernel for this model (k), and it cannot build one' }], VERDICT)), 0);
+
+    expect(reasonWords(en, kernels)).toContain('ships no prebuilt kernel for this model');
+    expect(reasonWords(de, kernels)).toContain('vorkompilierten GPU-Kernel');
+  });
+
   it('leads a reason it has no words for, in both languages', () => {
     const pool = row(issuesOf(report(ROWS, VERDICT)), 2);
 

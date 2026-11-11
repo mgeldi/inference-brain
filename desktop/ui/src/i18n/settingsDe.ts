@@ -341,6 +341,7 @@ export const settingsDe: Catalog['settings'] = {
         model_file_missing: 'Eine Modelldatei wird gebraucht',
         model_directory_missing: 'Ein Modellordner wird gebraucht',
         no_model_artifact: 'Der Start nennt keine Modelldatei',
+        kernels_not_cached: 'Für dieses Modell gibt es keine vorkompilierten GPU-Kernel, und die Werkzeuge zum Nachbauen fehlen. Wähle ein abgedecktes Modell oder installiere CUDA Toolkit 13 mit MSVC-Build-Tools und ninja',
       },
       said: 'Meldung der Prüfung: {sentence}',
       // D2: Eine Karte mit fehlender Datei hört auf, ein Problem zu sein, wenn sie ins Archiv geht.

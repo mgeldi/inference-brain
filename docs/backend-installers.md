@@ -23,6 +23,7 @@ the runtime registration is published.
 | Windows x86-64 | CPU | `llama-b11960-bin-win-cpu-x64.zip` | `73f962f82850d244db47eaacb9d913637027b82399124324298576d58c5f4287` | 23.3 MB |
 | Windows x86-64 | Vulkan | `llama-b11960-bin-win-vulkan-x64.zip` | `bac6914b5e83523eb008c6789eaa12669f93fbc196c3b9e8237b6672323b33e9` | 35.6 MB |
 | Windows x86-64 | CUDA 13.4 (`cuda-13.4`) | `llama-b11960-bin-win-cuda-13.4-x64.zip` | `31c75ea62b80f0816c855ea783ef68757bc2d48028edaa57d904e4982bddea4a` | 157.3 MB |
+| Windows x86-64 | ROCm 10.0 (`rocm-10.0`, named only; offered, untested, no AMD hardware) | `llama-b11960-bin-win-rocm-10.0-x64.zip` | `7036a6008ea4b83229f5db5b0624f5c880a0c49c57aa38d904d0419ce74783b4` | 252.6 MB |
 | Windows x86-64 | CUDA 13.4 runtime DLLs | `cudart-llama-bin-win-cuda-13.4-x64.zip` | `738f8c251ac22b70c3ae6f83a10cf222725df0395246a2cf58f32bdb85fbe668` | 403.9 MB |
 
 The digests are the ones the GitHub release API states for each asset, and the sizes are the
@@ -135,6 +136,12 @@ ROCm is never chosen. Its build needs the ROCm 7 runtime (`libamdhip64.so.7`, `l
 `librocblas.so.5`) and an AMD card ROCm supports, which no inventory of this product states: the
 files of a Linux host name a card, its memory and its driver, never what ROCm supports, while
 Vulkan runs on the AMD cards Mesa or AMD's driver support. It is pinned so that it can be named.
+
+On Windows the ROCm build is pinned the same way and is named only: offered, untested (no AMD
+hardware). Its ZIP holds `ggml-hip.dll`, `amdhip64_7.dll`, `amd_comgr.dll` and `rocm_kpack.dll`
+beside the llama.cpp files, and not rocBLAS or hipBLASLt, which the release workflow leaves to be
+found on the `PATH`; which AMD package supplies them, and which driver version it needs, has not
+been checked.
 
 ## After the install
 
@@ -691,7 +698,11 @@ driver is enough only for shapes covered by the matching cache. Keep runtime
 and cache at the same source revision and qualify actual model inference before
 describing that combination as tested. `ib doctor` notes when the JIT tools (`nvcc`, the MSVC
 host compiler `cl` and `ninja`) are not found on Windows; models whose kernels are prebuilt start
-without them, and a tool whose place cannot be ruled out is not reported. See the [upstream cache contract](https://github.com/FlashML-org/FreeToken/blob/main/freetoken-kernel-cache/README.md).
+without them, and a tool whose place cannot be ruled out is not reported. A start is refused with
+`kernels_not_cached` only when the model's `config.json` (dense Llama, Mistral, Qwen2 or Qwen3
+layout) names an index or store kernel that the pinned runtime's `jit_cache` lacks and the engine
+cannot build it: a tool is certainly missing, or the row sets `FREETOKEN_DISABLE_JIT`. Any unknown
+lets the start go on. See the [upstream cache contract](https://github.com/FlashML-org/FreeToken/blob/main/freetoken-kernel-cache/README.md).
 
 ## Update, rollback and removal
 

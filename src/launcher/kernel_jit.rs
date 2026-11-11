@@ -5,12 +5,19 @@
 //! ruled out (a variable names it, or a launcher the check does not run may supply it) is
 //! unknown, and an unknown tool is never reported as missing. The note is information: models
 //! whose kernels are prebuilt start without the tools.
+//!
+//! [`check`] refuses a start that is certain to fail: the model needs a kernel the engine's
+//! prebuilt cache lacks and the engine cannot build it, because a tool is certainly missing or
+//! the row turns the build off. Any unknown (no `config.json`, an architecture or engine version
+//! the rule is not confirmed for, a cache that cannot be listed) lets the start go on.
 
 use crate::backend_kind::BackendKind;
-use crate::backend_kind::kernel_jit::{JitTool, KernelJit};
+use crate::backend_kind::kernel_jit::{JitTool, KernelCache, KernelJit};
+use crate::launch::{LaunchCommand, LaunchError};
 use crate::platform::exec::{find_executable_on_path, is_executable_file};
+use std::collections::HashSet;
 use std::ffi::{OsStr, OsString};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 /// The labels of the tools of `need` that are certainly not on this machine.
 pub(crate) fn missing_tools(
@@ -65,6 +72,86 @@ pub(crate) fn note(kind: BackendKind, var: &impl Fn(&str) -> Option<OsString>) -
     })
 }
 
+/// The kernels `config` needs that `cached` lacks; `None` when the rule is not confirmed for it.
+fn absent_kernels(
+    cache: &KernelCache,
+    config: &serde_json::Value,
+    cached: &HashSet<String>,
+) -> Option<Vec<String>> {
+    let text = |key: &str| config.get(key)?.as_str();
+    let architecture = config.get("architectures")?.get(0)?.as_str()?;
+    if !cache.architectures.contains(&architecture) || !cache.dtypes.contains(&text("torch_dtype")?)
+    {
+        return None;
+    }
+    let needed = cache
+        .kernels
+        .iter()
+        .map(|family| family.name(config))
+        .collect::<Option<Vec<_>>>()?;
+    Some(
+        needed
+            .into_iter()
+            .filter(|name| !cached.contains(name))
+            .collect(),
+    )
+}
+
+/// Refuses a launch whose model needs a kernel that the engine can be certain not to have.
+pub(crate) fn check(
+    command: &LaunchCommand,
+    var: &impl Fn(&str) -> Option<OsString>,
+) -> Result<(), LaunchError> {
+    let kind = command.backend;
+    match kind
+        .capabilities()
+        .kernel_jit
+        .and_then(|need| refusal(need, command, var))
+    {
+        Some(error) => Err(error),
+        None => Ok(()),
+    }
+}
+
+fn refusal(
+    need: &'static KernelJit,
+    command: &LaunchCommand,
+    var: &impl Fn(&str) -> Option<OsString>,
+) -> Option<LaunchError> {
+    let cache = need.cache?;
+    let model = command
+        .backend
+        .spec()
+        .artifacts
+        .model_artifact(&command.args)
+        .ok()??;
+    let config = std::fs::read(Path::new(model).join("config.json")).ok()?;
+    let packages = command.program.parent()?.join(cache.site_packages);
+    if !packages.join(cache.pin).is_dir() {
+        return None;
+    }
+    let directory = packages.join(cache.dir);
+    let cached: HashSet<String> = std::fs::read_dir(&directory)
+        .ok()?
+        .filter_map(|entry| entry.ok()?.file_name().into_string().ok())
+        .collect();
+    let missing = absent_kernels(cache, &serde_json::from_slice(&config).ok()?, &cached)?;
+    let jit_off = command
+        .env
+        .iter()
+        .any(|(name, value)| name == need.disable_env && !matches!(value.as_str(), "" | "0"));
+    let certain = !cached.is_empty() && !missing.is_empty();
+    (certain && (jit_off || !missing_tools(need, var).is_empty())).then(|| {
+        LaunchError::KernelsNotCached {
+            model: command.model_key.clone(),
+            missing,
+            need,
+            jit_off,
+            cache: directory,
+        }
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -98,6 +185,9 @@ mod tests {
                 launcher: Some(("Root", "vswhere")),
             },
         ],
+        install_hint: "",
+        disable_env: "",
+        cache: None,
     };
 
     fn missing(env: &[(&str, &OsStr)]) -> Vec<&'static str> {
@@ -146,5 +236,141 @@ mod tests {
         let text = note(BackendKind::FreeToken, &nothing);
         // The tools of the other platforms are not established: nothing is said there.
         assert_eq!(text.is_some(), cfg!(windows), "{text:?}");
+    }
+
+    use crate::backend_kind::BackendKind;
+    use crate::backend_kind::kernel_jit::KernelFamily;
+    use crate::units::Port;
+
+    const CACHE: KernelCache = KernelCache {
+        site_packages: "Lib/site-packages",
+        pin: "pin.dist-info",
+        dir: "cache",
+        architectures: &["Qwen3ForCausalLM"],
+        dtypes: &["bfloat16"],
+        kernels: &[KernelFamily::Index, KernelFamily::Store],
+    };
+    const JIT: KernelJit = KernelJit {
+        tools: NEED.tools,
+        install_hint: "the toolkit",
+        disable_env: "OFF",
+        cache: Some(&CACHE),
+    };
+    const INDEX_06B: &str = "freetoken__index_2048_4_128_1_false";
+    const STORE: &str = "freetoken__store_2048_128_1_false";
+
+    fn config(hidden: u64) -> String {
+        format!(
+            r#"{{"architectures":["Qwen3ForCausalLM"],"torch_dtype":"bfloat16","hidden_size":{hidden},
+            "num_key_value_heads":8,"head_dim":128}}"#
+        )
+    }
+
+    /// An install holding `cached` kernels and a model with `config.json` text `config`.
+    fn launch(cached: &[&str], config: &str, env: &[(&str, &str)]) -> (TempDir, LaunchCommand) {
+        let root = TempDir::new("kernel-jit-launch");
+        let packages = root.join("python/Lib/site-packages");
+        std::fs::create_dir_all(packages.join("pin.dist-info")).unwrap();
+        std::fs::create_dir_all(packages.join("cache")).unwrap();
+        for name in cached {
+            std::fs::create_dir(packages.join("cache").join(name)).unwrap();
+        }
+        std::fs::create_dir(root.join("model")).unwrap();
+        std::fs::write(root.join("model/config.json"), config).unwrap();
+        let command = LaunchCommand {
+            program: root.join("python/python.exe"),
+            args: vec![
+                "--model".to_owned(),
+                root.join("model").display().to_string(),
+            ],
+            env: env
+                .iter()
+                .map(|(k, v)| ((*k).to_owned(), (*v).to_owned()))
+                .collect(),
+            model_key: "m".to_owned(),
+            port: Port::from(8081),
+            backend: BackendKind::FreeToken,
+            backend_label: String::new(),
+        };
+        (root, command)
+    }
+
+    fn refused(command: &LaunchCommand, env: &[(&str, &OsStr)]) -> Option<LaunchError> {
+        let env: HashMap<_, _> = env.iter().map(|(k, v)| (*k, (*v).to_owned())).collect();
+        refusal(&JIT, command, &|name| env.get(name).cloned())
+    }
+
+    #[test]
+    fn the_names_of_the_observed_models_are_computed() {
+        let names = |hidden| {
+            let config = serde_json::from_str(&config(hidden)).unwrap();
+            CACHE
+                .kernels
+                .iter()
+                .map(|family| family.name(&config))
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(
+            names(1024),
+            [Some(INDEX_06B.to_owned()), Some(STORE.to_owned())]
+        );
+        let four_b = names(2560);
+        assert_eq!(
+            four_b[0].as_deref(),
+            Some("freetoken__index_5120_2_128_1_false")
+        );
+    }
+
+    #[test]
+    fn a_missing_kernel_without_a_toolchain_or_with_the_build_off_is_refused() {
+        let (_root, command) = launch(&[STORE], &config(1024), &[]);
+        let error = refused(&command, &[]).unwrap();
+        assert_eq!(error.code(), "kernels_not_cached");
+        assert!(error.to_string().contains(INDEX_06B), "{error}");
+        let (_root, off) = launch(&[STORE], &config(1024), &[("OFF", "1")]);
+        let home = TempDir::new("kernel-jit-tools");
+        tool_file(home.path(), "bin", "nvcc");
+        tool_file(home.path(), "bin", "cl");
+        let path = home.join("bin");
+        let tools = [("PATH", path.as_os_str())];
+        assert!(
+            refused(&command, &tools).is_none(),
+            "a complete toolchain lifts the block"
+        );
+        assert!(
+            refused(&off, &tools).is_some(),
+            "the build is off whatever the tools are"
+        );
+    }
+
+    #[test]
+    fn a_covered_model_and_every_unknown_start() {
+        let (_root, covered) = launch(&[STORE, INDEX_06B], &config(1024), &[("OFF", "1")]);
+        assert!(refused(&covered, &[]).is_none());
+        for text in [
+            "not json",
+            r#"{"architectures":["Other"],"torch_dtype":"bfloat16"}"#,
+        ] {
+            let (_root, unknown) = launch(&[STORE], text, &[]);
+            assert!(refused(&unknown, &[]).is_none(), "{text}");
+        }
+        let (root, drifted) = launch(&[STORE], &config(1024), &[]);
+        std::fs::remove_dir(root.join("python/Lib/site-packages/pin.dist-info")).unwrap();
+        assert!(refused(&drifted, &[]).is_none(), "another engine version");
+        let (root, unlisted) = launch(&[STORE], &config(1024), &[]);
+        std::fs::remove_dir_all(root.join("python/Lib/site-packages/cache")).unwrap();
+        assert!(
+            refused(&unlisted, &[]).is_none(),
+            "a cache that cannot be listed"
+        );
+        let (_root, other) = launch(&[], &config(1024), &[]);
+        let other = LaunchCommand {
+            backend: BackendKind::LlamaCpp,
+            ..other
+        };
+        assert!(
+            check(&other, &|_| None).is_ok(),
+            "an engine without a build fallback"
+        );
     }
 }

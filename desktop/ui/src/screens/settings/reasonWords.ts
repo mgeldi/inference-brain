@@ -13,6 +13,7 @@ export const REASON_KEYS = {
   model_file_missing: 'settings.diagnostics.check.reason.model_file_missing',
   model_directory_missing: 'settings.diagnostics.check.reason.model_directory_missing',
   no_model_artifact: 'settings.diagnostics.check.reason.no_model_artifact',
+  kernels_not_cached: 'settings.diagnostics.check.reason.kernels_not_cached',
 } as const satisfies Record<string, MessageKey>;
 
 /** The kinds the window has words for: the reasons whose sentence names no word of its own. */

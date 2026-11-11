@@ -3,6 +3,7 @@
 //! `launch::error::tests::error_text_is_unchanged` pins every variant, and the tables in
 //! `backends::tests::errors` pin the refusals of each adapter through `build_command`.
 use crate::backend_kind::artifacts::ArtifactError;
+use crate::backend_kind::kernel_jit::KernelJit;
 use crate::config::ConfigError;
 use std::fmt;
 use std::path::PathBuf;
@@ -131,6 +132,21 @@ pub(crate) enum LaunchError {
     NInferKvTooSmall { capacity: u32, context: u32 },
     #[error("model `{model}` backend executable missing or not executable: {}", .program.display())]
     ExecutableMissing { model: String, program: PathBuf },
+    /// The engine ships no prebuilt kernel for the model and cannot build one: the tools are
+    /// missing, or the row turns the build off (`jit_off`).
+    #[error(
+        "model `{model}`: this engine version ships no prebuilt kernel for this model ({}), and it cannot build one. Choose a model that is covered, or {}install {}",
+        .missing.join(", "),
+        if *.jit_off { format!("remove `{}` and ", .need.disable_env) } else { String::new() },
+        .need.install_hint
+    )]
+    KernelsNotCached {
+        model: String,
+        missing: Vec<String>,
+        need: &'static KernelJit,
+        jit_off: bool,
+        cache: PathBuf,
+    },
     /// A typed knob of the row has no option in the engine, or no spelling the engine reads.
     #[error("model `{model}`: {family} has no option for the typed knob `{field}`")]
     TypedKnobUnsupported {
@@ -202,6 +218,7 @@ impl LaunchError {
             Self::Config(_) => "config",
             Self::Artifact(error) => error.code(),
             Self::ExecutableMissing { .. } => "executable_missing",
+            Self::KernelsNotCached { .. } => "kernels_not_cached",
             _ => "other",
         }
     }
@@ -212,6 +229,7 @@ impl LaunchError {
         match self {
             Self::Artifact(error) => error.path(),
             Self::ExecutableMissing { program, .. } => Some(program.display().to_string()),
+            Self::KernelsNotCached { cache, .. } => Some(cache.display().to_string()),
             _ => None,
         }
     }
@@ -378,6 +396,19 @@ mod tests {
                     program: PathBuf::from("/bin/ghost"),
                 },
                 "model `m` backend executable missing or not executable: /bin/ghost",
+            ),
+            (
+                LaunchError::KernelsNotCached {
+                    model: text("m"),
+                    missing: vec![text("k1"), text("k2")],
+                    need: crate::backend_kind::BackendKind::FreeToken
+                        .capabilities()
+                        .kernel_jit
+                        .unwrap(),
+                    jit_off: false,
+                    cache: PathBuf::from("/c"),
+                },
+                "model `m`: this engine version ships no prebuilt kernel for this model (k1, k2), and it cannot build one. Choose a model that is covered, or install the CUDA Toolkit 13 with the MSVC build tools and ninja",
             ),
             (
                 LaunchError::TypedKnobUnsupported {
