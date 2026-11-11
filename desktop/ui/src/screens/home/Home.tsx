@@ -220,6 +220,7 @@ function HomeView({ dashboard, product, live, gateway, actions, daemonStopped }:
     />
   );
 
+  // With no model the card with the one action ("set up") comes first, ahead of the address nothing answers on yet.
   const speed =
     kind === 'none' ? (
       <SetupCard />
@@ -316,8 +317,8 @@ function HomeView({ dashboard, product, live, gateway, actions, daemonStopped }:
       <Columns
         main={
           <>
-            {connect}
-            {speed}
+            {kind === 'none' ? speed : connect}
+            {kind === 'none' ? connect : speed}
           </>
         }
         rail={rail}

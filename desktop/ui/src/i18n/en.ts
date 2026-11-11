@@ -684,7 +684,7 @@ export const en = {
     },
     setup: {
       title: 'Set up your first model',
-      body: 'Setup checks this PC, suggests suitable models and loads one. After that the address, model and key above are ready.',
+      body: 'Setup checks this PC, suggests suitable models and loads one. After that the address, model and key are ready.',
       start: 'Start setup',
       models: 'See models',
     },

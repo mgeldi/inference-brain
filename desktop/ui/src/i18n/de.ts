@@ -680,7 +680,7 @@ export const de: Catalog = {
     },
     setup: {
       title: 'Erstes Modell einrichten',
-      body: 'Die Einrichtung prüft den PC, schlägt passende Modelle vor und lädt eines. Danach stehen Adresse, Modell und Schlüssel oben bereit.',
+      body: 'Die Einrichtung prüft den PC, schlägt passende Modelle vor und lädt eines. Danach stehen Adresse, Modell und Schlüssel bereit.',
       start: 'Einrichtung starten',
       models: 'Modelle ansehen',
     },

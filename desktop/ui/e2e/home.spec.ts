@@ -295,6 +295,10 @@ test.describe('the states', () => {
     await expect(head(page)).toHaveText('No model yet');
     await expect(page.getByText('Not set up yet').first()).toBeVisible();
     await expect(connect(page).getByText('appears as soon as a model is loaded')).toBeVisible();
+    // The one action comes before the Connect card.
+    const above = await page.getByRole('button', { name: 'Start setup' }).boundingBox();
+    const below = await connect(page).boundingBox();
+    expect(above?.y ?? 0).toBeLessThan(below?.y ?? 0);
     await expect(page.getByText('Nothing has happened yet.')).toBeVisible();
     await page.getByRole('button', { name: 'Start setup' }).click();
     expect(await page.evaluate(() => window.location.hash)).toBe('#/wizard');
