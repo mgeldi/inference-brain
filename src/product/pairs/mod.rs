@@ -63,6 +63,8 @@ mod candidate_tests;
 #[cfg(test)]
 mod chain_prepared_tests;
 #[cfg(test)]
+mod engine_lists_tests;
+#[cfg(test)]
 mod gpus_tests;
 #[cfg(test)]
 mod judge_tests;

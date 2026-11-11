@@ -1387,7 +1387,10 @@ not available on the upstream build.
 The setup recommends a **pair**: one model file in one quantisation, run by one engine, with the
 answer quality it is known for, what it is for, and the memory (context) it is offered with. The
 code is `src/product/pairs/` and the window's half is `desktop/ui/src/api/pairs.ts`.
-`ProductSnapshot::pairs` carries the result as codes and figures; the window words them. Nothing
+`ProductSnapshot::pairs` carries the result as codes and figures; the window words them. Each purpose list carries
+the overall top and its alternatives, and `by_engine`: for each engine with a pair that fits, that
+engine's recommended pair and its alternatives, from the same ranking (the overall top heads the
+first group). Nothing
 in it calls the Hugging Face hub, starts a process or writes a file, the one measurement of this
 PC's memory bandwidth ([below](#the-measured-bandwidth-of-this-pc)) excepted, which writes its
 figure to a file of its own: the size and the SHA-256 of a file are the hub's, as a curator
@@ -1428,10 +1431,11 @@ that sizes its cache, because the download refuses a file it cannot verify and t
 needs the cache. For the other engines those are optional. Beyond that: `header.dense_bytes` is at
 most `model.size_bytes`; `header.expert_count`, `header.expert_used_count` and `header.dense_bytes`
 are stated together or not at all, with `1 <= expert_used_count <= expert_count`; a GGUF engine's
-`model.file` ends in `.gguf`; and one `(model.repo, backend)` is listed once across the shipped list
-and the directory. Two candidates of one repository on different engines are both offered when one is
-set up by one button and the other by hand; of two of the same kind the engine with the better place
-in the engine ranking stays.
+`model.file` ends in `.gguf`; and one `(model.repo, model.file, backend)` is listed once across the
+shipped list and the directory. Several quantisations of one repository are separate candidates (one
+file each); the list still shows at most one of a repository. Two candidates of one model file on
+different engines are both offered when one is set up by one button and the other by hand; of two of
+the same kind the engine with the better place in the engine ranking stays.
 
 ### What is derived and never stated
 
@@ -1574,7 +1578,8 @@ that are catalog keys, when `makes` is not `{work}/` and then such names, when a
 ### `[candidate.floor]`
 
 The recommendation places a prepared model with its shared tensors on the card and the rest in system
-memory (`experts_in_memory`), when both thresholds are reached; without a floor there is none.
+memory (`experts_in_memory`), when both thresholds are reached; without a floor there is none. The
+pair's hardware class (`needs_ram_mib`, `needs_card_mib`) follows the floor.
 
 | Key | Type | Required | Default | Meaning |
 | --- | --- | --- | --- | --- |

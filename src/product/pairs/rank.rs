@@ -4,7 +4,7 @@
 //! Per purpose, over the candidates that list it:
 //!
 //! 1. **The engine must be usable**: installed, or its route available. Else the pair is counted
-//!    `engine_unavailable`. Two candidates of one repository on different engines and of the same
+//!    `engine_unavailable`. Two candidates of one model file on different engines and of the same
 //!    route (both by one button, or both by hand) keep the one whose engine has the better place in
 //!    the engine ranking; a pair by hand never takes the place of the pair by one button. The
 //!    engine's rank is a filter, a tie-break and the words of the route; it is never a multiplier.
@@ -29,9 +29,9 @@ use super::judge::{self, DISK_MARGIN_BYTES};
 use super::offer::Offer;
 use super::speed::{self, COMFORT_TPS, TOO_SLOW_TPS};
 use super::types::{
-    JudgedOn, LeftOut, ManualBecause, NothingFits, Pair, PairBasis, PairLead, PairMachine,
-    PairRecommendation, PairRole, PairSpeed, Placement, Pool, Purpose, PurposeList, QualityTier,
-    SetupRoute, SpeedClass,
+    EngineList, JudgedOn, LeftOut, ManualBecause, NothingFits, Pair, PairBasis, PairLead,
+    PairMachine, PairRecommendation, PairRole, PairSpeed, Placement, Pool, Purpose, PurposeList,
+    QualityTier, SetupRoute, SpeedClass,
 };
 use super::world::{EngineFact, World};
 use crate::backend_kind::ModelFormat;
@@ -53,6 +53,7 @@ const ROLES: [PairRole; 4] = [
 const FASTER_FACTOR: f64 = 1.5;
 
 /// A pair that was judged, with the figures the order is made of.
+#[derive(Clone)]
 struct Scored {
     pair: Pair,
     /// The place in the candidate list: the last tie-break.
@@ -119,7 +120,9 @@ fn list_for(world: &World<'_>, offers: &[&Offer], purpose: Purpose) -> PurposeLi
     } else {
         judge_all(world, &one_button, &mut left_out)
     };
-    let (top, alternatives) = pick(trim_slow(judged.fits, &mut left_out));
+    let fits = trim_slow(judged.fits, &mut left_out);
+    let by_engine = engine_lists(&fits);
+    let (top, alternatives) = pick(fits);
     let nothing = top
         .is_none()
         .then(|| nothing_fits(world, &one_button, &judged.short));
@@ -127,13 +130,39 @@ fn list_for(world: &World<'_>, offers: &[&Offer], purpose: Purpose) -> PurposeLi
         purpose,
         top,
         alternatives,
+        by_engine,
         manual,
         left_out,
         nothing,
     }
 }
 
-/// The candidates of `purpose` whose engine can be used, one engine per repository.
+/// The same ranking grouped by engine, in the order of each engine's best pair: the first pair of a
+/// group is that engine's recommendation, so the top of the list heads its own engine's group.
+fn engine_lists(fits: &[Scored]) -> Vec<EngineList> {
+    let mut ranked = fits.to_vec();
+    ranked.sort_by(order);
+    let mut backends = Vec::new();
+    for scored in &ranked {
+        if !backends.contains(&scored.pair.backend) {
+            backends.push(scored.pair.backend);
+        }
+    }
+    backends
+        .into_iter()
+        .filter_map(|backend| {
+            let of_engine = ranked.iter().filter(|s| s.pair.backend == backend);
+            let (top, alternatives) = pick(of_engine.cloned().collect());
+            top.map(|top| EngineList {
+                backend,
+                top,
+                alternatives,
+            })
+        })
+        .collect()
+}
+
+/// The candidates of `purpose` whose engine can be used, one engine per model file.
 fn usable_offers<'a>(
     world: &World<'_>,
     offers: &[&'a Offer],
@@ -165,6 +194,7 @@ fn usable_offers<'a>(
         .filter(|(index, offer)| {
             !usable.iter().any(|(other_index, other)| {
                 other.repo == offer.repo
+                    && other.file == offer.file
                     && by_hand(other) == by_hand(offer)
                     && (place(other), *other_index) < (place(offer), *index)
             })

@@ -33,8 +33,9 @@
 //! browser and the rest of the system out of the models' way: a share of the card
 //! (`CARD_RESERVE_*`) and of system memory (`RAM_RESERVE_*`), each with a floor.
 
+use super::candidate::CandidateFloor;
 use super::gpus;
-use super::offer::Offer;
+use super::offer::{Experts, Offer};
 use super::types::{JudgedOn, Placement, PlacementKind, Pool, ProcessorBecause};
 use crate::launch::estimate::{EstimateInput, EstimateParts, FIXED_MIB};
 use crate::launch::kv_size::KvSize;
@@ -256,7 +257,7 @@ fn with_experts(offer: &Offer, kv: KvSize, pools: &Pools, card: u64) -> Option<P
         None => expert_mib <= ram_budget && memory.exceeded_by(size / MIB).is_none(),
     };
     ladder(offer).find_map(|context| {
-        let card_part = experts.dense_bytes / MIB + FIXED_MIB + kv.mib(u64::from(context), 1);
+        let card_part = card_part(experts, kv, context);
         (in_memory && card_part <= card_budget).then(|| {
             placement(
                 PlacementKind::ExpertsInMemory,
@@ -267,6 +268,11 @@ fn with_experts(offer: &Offer, kv: KvSize, pools: &Pools, card: u64) -> Option<P
             )
         })
     })
+}
+
+/// What the shared tensors, the allowance and the cache hold on the card at `context`, MiB.
+fn card_part(experts: Experts, kv: KvSize, context: u32) -> u64 {
+    experts.dense_bytes / MIB + FIXED_MIB + kv.mib(u64::from(context), 1)
 }
 
 /// The whole model in system memory: the placement of a machine with no card whose memory is known,
@@ -304,6 +310,17 @@ pub(crate) fn needs(offer: &Offer) -> Needs {
         };
     };
     let least = offer.min_context;
+    if let Some((floor, experts)) = prepared(offer) {
+        let card = smallest_total(
+            card_part(experts, kv, least),
+            CARD_RESERVE_MIN_MIB,
+            CARD_RESERVE_DIVISOR,
+        );
+        return Needs {
+            card_mib: Some(card.max(floor.memory_mib.saturating_sub(floor.ram_mib))),
+            ram_mib: Some(floor.ram_mib),
+        };
+    }
     Needs {
         card_mib: resident_parts(offer, kv, least)
             .total_mib
@@ -316,13 +333,26 @@ pub(crate) fn needs(offer: &Offer) -> Needs {
     }
 }
 
+/// The floor and the experts of a prepared model, which `with_experts` places by.
+fn prepared(offer: &Offer) -> Option<(CandidateFloor, Experts)> {
+    offer.prepares().then_some(())?;
+    Some((offer.floor?, offer.experts()?))
+}
+
 /// What the candidate asks of `pool` at its minimum context, MiB, without the reserve: the figure to
 /// hold against the pool's budget. On the card it is the resident need (the card pool is judged on
 /// its own only when system memory was not read, and then no experts placement exists); in system
-/// memory it is the whole model, which is where the processor runs it.
+/// memory it is the whole model, which is where the processor runs it. A prepared
+/// model asks its floor of system memory and its shared tensors of the card.
 pub(crate) fn demand_mib(offer: &Offer, pool: Pool) -> Option<u64> {
     let (kv, size) = (offer.kv()?, offer.size_bytes?);
     let least = offer.min_context;
+    if let Some((floor, experts)) = prepared(offer) {
+        return Some(match pool {
+            Pool::System => floor.ram_mib,
+            Pool::Card => card_part(experts, kv, least),
+        });
+    }
     match pool {
         Pool::System => Some(processor_need(size, kv, least)),
         Pool::Card => resident_parts(offer, kv, least).total_mib,

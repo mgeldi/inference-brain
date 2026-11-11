@@ -57,8 +57,8 @@ pub(crate) fn parse(file: &str, text: &str) -> Result<Vec<Offer>, PairsError> {
     Ok(offers)
 }
 
-/// Refuses `offer` when `known` already lists its id, or its model on its engine: the shipped list
-/// stays authoritative, and the list never shows two quants of one model.
+/// Refuses `offer` when `known` already lists its id, or its model file on its engine: the shipped list
+/// stays authoritative. Two quantisations of one repository are two candidates.
 pub(crate) fn conflict(file: &str, known: &[Offer], offer: &Offer) -> Result<(), PairsError> {
     let name = name_of(file, 0, &offer.id);
     if let Some(other) = known.iter().find(|other| other.id == offer.id) {
@@ -67,10 +67,9 @@ pub(crate) fn conflict(file: &str, known: &[Offer], offer: &Offer) -> Result<(),
             other: other.id.clone(),
         });
     }
-    match known
-        .iter()
-        .find(|other| other.repo == offer.repo && other.backend == offer.backend)
-    {
+    match known.iter().find(|other| {
+        other.repo == offer.repo && other.file == offer.file && other.backend == offer.backend
+    }) {
         Some(other) => Err(PairsError::DuplicateModel {
             name,
             repo: offer.repo.clone(),

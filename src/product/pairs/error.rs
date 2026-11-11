@@ -153,7 +153,7 @@ pub(crate) enum PairsError {
     },
     #[error("{name}: id is the id of {other}, which is already listed")]
     DuplicateId { name: String, other: String },
-    #[error("{name}: {repo} on {backend} is also listed as {other}")]
+    #[error("{name}: {repo} (the same file) on {backend} is also listed as {other}")]
     DuplicateModel {
         name: String,
         repo: String,

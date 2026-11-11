@@ -5,7 +5,7 @@
 use super::check;
 use super::error::PairsError;
 use super::library::{Library, MAX_FILE_BYTES, MAX_OFFERS};
-use super::synthetic::{PREPARED_TAIL, STRATA, Spec, file_of, prepared_file};
+use super::synthetic::{PREPARED_TAIL, STRATA, Spec, file_of, prepared_file, shipped_offer};
 use crate::testkit::TempDir;
 
 const A: &str = "example-a";
@@ -530,7 +530,8 @@ fn the_shipped_list_stays_authoritative_and_an_earlier_file_wins() {
     );
     temp.write(
         "pairs/b-model.toml",
-        file_of(&[Spec::new("example-b", "Qwen/Qwen3-8B-GGUF")]),
+        file_of(&[Spec::new("example-b", "Qwen/Qwen3-8B-GGUF")])
+            .replace("Example-Q4_K_M.gguf", &shipped_offer("qwen3-8b").file),
     );
     temp.write(
         "pairs/c-first.toml",

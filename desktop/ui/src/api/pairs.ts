@@ -252,6 +252,13 @@ const NothingSchema = z
     }
   });
 
+/** `EngineList`: one engine's recommended pair for this PC and its alternatives. */
+const EngineListSchema = z.object({
+  backend: text,
+  top: PairSchema,
+  alternatives: tolerantList(PairSchema),
+});
+
 /**
  * `PurposeList`: the top pair of one purpose, its alternatives (each a different model, with its
  * role), the pairs that must be set up by hand, what was left out, and, when there is no top, why.
@@ -260,6 +267,8 @@ const PurposeListSchema = z.object({
   purpose: word(PURPOSES),
   top: tolerantMaybe(PairSchema),
   alternatives: tolerantList(PairSchema),
+  /** The same ranking by engine, best engine first; absent from an older producer. */
+  by_engine: tolerantList(EngineListSchema).optional(),
   manual: tolerantList(PairSchema),
   left_out: LeftOutSchema.nullish().transform((value) => value ?? { too_big: 0, too_slow: 0, disk_short: 0, engine_unavailable: 0 }),
   nothing: tolerantMaybe(NothingSchema),

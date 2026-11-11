@@ -245,11 +245,23 @@ pub struct PurposeList {
     pub purpose: Purpose,
     pub top: Option<Pair>,
     pub alternatives: Vec<Pair>,
+    /// The same ranking by engine: for each engine with a pair that fits, its recommendation and
+    /// alternatives, in the order of each engine's best pair. Empty from a producer that does not say.
+    #[serde(default)]
+    pub by_engine: Vec<EngineList>,
     /// At most one pair that is set up by hand, never judged.
     pub manual: Vec<Pair>,
     pub left_out: LeftOut,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub nothing: Option<NothingFits>,
+}
+
+/// One engine's recommendation for this machine, with its alternatives.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EngineList {
+    pub backend: BackendKind,
+    pub top: Pair,
+    pub alternatives: Vec<Pair>,
 }
 
 /// What the list was judged on.
