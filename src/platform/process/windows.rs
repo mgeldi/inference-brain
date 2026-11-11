@@ -306,6 +306,101 @@ pub(crate) fn set_oom_score_adj(_pid: Pid, _adj: i32) -> io::Result<()> {
 mod tests {
     use super::*;
     use std::time::{Duration, Instant};
+    use windows_sys::Win32::Foundation::{
+        GetHandleInformation, HANDLE, HANDLE_FLAG_INHERIT, SetHandleInformation,
+    };
+    use windows_sys::Win32::System::Console::{
+        GetStdHandle, STD_ERROR_HANDLE, STD_INPUT_HANDLE, STD_OUTPUT_HANDLE,
+    };
+    use windows_sys::Win32::System::JobObjects::{
+        JOB_OBJECT_LIMIT_BREAKAWAY_OK, JOB_OBJECT_LIMIT_SILENT_BREAKAWAY_OK,
+        QueryInformationJobObject,
+    };
+    use windows_sys::Win32::System::Threading::GetCurrentProcess;
+
+    /// Ends its child when dropped, and the job the child owns, so that a failed assertion leaves
+    /// no fixture process holding the pipe of whoever captures the test run.
+    struct KillOnDrop {
+        child: Child,
+        owned: bool,
+    }
+    impl Drop for KillOnDrop {
+        fn drop(&mut self) {
+            if self.owned {
+                let pid = Pid::from(self.child.id());
+                let _ = terminate_owned(pid); // best effort: the job may be released already
+                release_owned(pid);
+            }
+            let _ = self.child.kill(); // best effort: the child may have ended already
+            let _ = self.child.wait(); // best effort: a failed wait leaves nothing to undo
+        }
+    }
+
+    /// Whether `handle` was inheritable, after setting it to `inherit`. `None`: it is no usable
+    /// handle.
+    fn set_inherit(handle: HANDLE, inherit: bool) -> Option<bool> {
+        let mut flags = 0;
+        // SAFETY: `flags` is a live local the call may write; a handle that is not valid makes the
+        // call fail, which is the `None`.
+        if unsafe { GetHandleInformation(handle, &mut flags) } == 0 {
+            return None;
+        }
+        let wanted = if inherit { HANDLE_FLAG_INHERIT } else { 0 };
+        // SAFETY: the handle was just read, so it is valid; only its inherit flag is written.
+        unsafe { SetHandleInformation(handle, HANDLE_FLAG_INHERIT, wanted) };
+        Some(flags & HANDLE_FLAG_INHERIT != 0)
+    }
+
+    /// Runs `start` with the standard handles of this process not inheritable. `CreateProcessW`
+    /// inherits every inheritable handle, and `Stdio::null()` does not change that: a fixture
+    /// started otherwise holds the stdout pipe of the caller of `cargo test`, which then never
+    /// sees the end of the output.
+    fn without_inherited_output<T>(start: impl FnOnce() -> io::Result<T>) -> io::Result<T> {
+        let handles = [STD_INPUT_HANDLE, STD_OUTPUT_HANDLE, STD_ERROR_HANDLE].map(|which| {
+            // SAFETY: `GetStdHandle` takes a constant and returns this process's own handle or null.
+            unsafe { GetStdHandle(which) }
+        });
+        let before = handles.map(|handle| set_inherit(handle, false));
+        let started = start();
+        for (handle, was) in handles.into_iter().zip(before) {
+            if was == Some(true) {
+                set_inherit(handle, true);
+            }
+        }
+        started
+    }
+
+    /// What the test process says about the job it runs in, for the log of a failed run.
+    fn outer_job_report() -> String {
+        let mut in_job = 0;
+        // SAFETY: a null job asks about any job, the pseudo handle of this process is always
+        // valid, and `in_job` is a live local the call may write.
+        let asked =
+            unsafe { IsProcessInJob(GetCurrentProcess(), std::ptr::null_mut(), &mut in_job) };
+        if asked == 0 || in_job == 0 {
+            return format!("test process in a job: no (asked {asked})");
+        }
+        // SAFETY: the struct is plain integers, valid when all zero.
+        let mut limits: JOBOBJECT_EXTENDED_LIMIT_INFORMATION = unsafe { std::mem::zeroed() };
+        // SAFETY: a null job reads the job of the calling process; `limits` is a live struct of
+        // the size the class describes, and the length out-pointer may be null.
+        let read = unsafe {
+            QueryInformationJobObject(
+                std::ptr::null_mut(),
+                JobObjectExtendedLimitInformation,
+                (&mut limits as *mut JOBOBJECT_EXTENDED_LIMIT_INFORMATION).cast(),
+                crate::units::size_of_u32::<JOBOBJECT_EXTENDED_LIMIT_INFORMATION>(),
+                std::ptr::null_mut(),
+            )
+        };
+        let flags = limits.BasicLimitInformation.LimitFlags;
+        format!(
+            "test process in a job: yes; limits read: {}; flags {flags:#x}; breakaway ok: {}; silent breakaway ok: {}",
+            read != 0,
+            flags & JOB_OBJECT_LIMIT_BREAKAWAY_OK != 0,
+            flags & JOB_OBJECT_LIMIT_SILENT_BREAKAWAY_OK != 0,
+        )
+    }
     /// Re-enters this test binary, so fixtures need no shell or installed backend.
     // The spawned children are descendants the tests inspect and tear down through the job.
     #[allow(clippy::zombie_processes)]
@@ -323,8 +418,9 @@ mod tests {
         } else {
             std::fs::write(marker, std::process::id().to_string()).unwrap();
         }
-        loop {
-            std::thread::sleep(Duration::from_secs(1));
+        // A bounded life: a fixture a failed test left behind ends by itself after a minute.
+        for _ in 0..120 {
+            std::thread::sleep(Duration::from_millis(500));
         }
     }
     fn fixture(mode: &str, marker: &std::ffi::OsStr) -> Command {
@@ -337,6 +433,7 @@ mod tests {
             ])
             .env("INFERENCE_BRAIN_JOB_FIXTURE", mode)
             .env("INFERENCE_BRAIN_JOB_MARKER", marker)
+            .stdin(std::process::Stdio::null())
             .stdout(std::process::Stdio::null())
             .stderr(std::process::Stdio::null());
         command
@@ -372,23 +469,40 @@ mod tests {
         let temp = crate::testkit::TempDir::new("job-teardown");
         let path = temp.join("owned");
         let foreign_path = temp.join("foreign");
-        let mut foreign = fixture("leaf", foreign_path.as_os_str()).spawn().unwrap();
+        let mut foreign_command = fixture("leaf", foreign_path.as_os_str());
+        let foreign = without_inherited_output(|| foreign_command.spawn()).unwrap();
+        let mut foreign = KillOnDrop {
+            child: foreign,
+            owned: false,
+        };
         let foreign_pid = read_pid(&foreign_path);
         let mut command = fixture("tree", path.as_os_str());
-        let mut root = spawn(&mut command).unwrap();
+        let root = without_inherited_output(|| spawn(&mut command)).unwrap();
+        let root = KillOnDrop {
+            child: root,
+            owned: true,
+        };
         let descendant = read_pid(&path);
-        let root_pid = Pid::from(root.id());
-        assert_eq!(family(descendant), Some(root_pid));
+        let root_pid = Pid::from(root.child.id());
+        let found = family(descendant);
+        eprintln!("{}", outer_job_report());
+        eprintln!("family({descendant}) = {found:?}, expected {root_pid}");
+        assert_eq!(found, Some(root_pid));
         terminate_owned(root_pid).unwrap();
-        root.wait().unwrap();
+        // SAFETY: `root` owns the process handle it lends for the wait.
+        let ended = unsafe { WaitForSingleObject(root.child.as_raw_handle(), 10_000) };
+        assert_eq!(
+            ended, 0,
+            "the job root {root_pid} did not end after TerminateJobObject"
+        );
         release_owned(root_pid);
         assert_dead(descendant);
         assert!(
             alive(foreign_pid),
             "a foreign process must remain untouched"
         );
-        foreign.kill().unwrap();
-        foreign.wait().unwrap();
+        foreign.child.kill().unwrap();
+        foreign.child.wait().unwrap();
     }
     #[test]
     fn abrupt_owner_exit_closes_job_and_kills_owned_tree() {
