@@ -89,6 +89,12 @@ impl Scored {
         let of_role = self.stated.iter().filter(|c| c.role == role);
         of_role.map(|c| (c.card_mib, c.ram_mib)).max()
     }
+
+    /// Whether the pair ranks as without a caution: it has none, or a `balanced` statement for this
+    /// class backs it (the caution is still shown, but does not demote the pair).
+    fn clean(&self) -> bool {
+        self.pair.cautions.is_empty() || self.class(CuratedRole::Balanced).is_some()
+    }
 }
 
 /// Every judged pair of one purpose, apart by whether its download fits the disk.
@@ -443,7 +449,7 @@ fn score_of(quality: QualityTier, tokens_per_second: f64, context: u32) -> f64 {
 /// without a caution, then highest score first, then the
 /// faster, then the smaller download, then the file order. A caution is a fact of the PC's present
 /// state (see `PairCaution`): a pair that carries one is never ahead of one that does not, and stays
-/// in its engine's list.
+/// in its engine's list; a `balanced` statement for this class lifts that rule (`Scored::clean`).
 fn order(left: &Scored, right: &Scored) -> Ordering {
     may_lead_clean(left, right).then_with(|| by_merit(left, right))
 }
@@ -462,7 +468,7 @@ fn engine_order(left: &Scored, right: &Scored) -> Ordering {
 fn may_lead_clean(left: &Scored, right: &Scored) -> Ordering {
     (left.legacy.cmp(&right.legacy))
         .then_with(|| right.may_lead.cmp(&left.may_lead))
-        .then_with(|| (right.pair.cautions.is_empty()).cmp(&left.pair.cautions.is_empty()))
+        .then_with(|| right.clean().cmp(&left.clean()))
 }
 
 fn by_merit(left: &Scored, right: &Scored) -> Ordering {
@@ -495,10 +501,11 @@ fn trim_slow(fits: Vec<Scored>, left_out: &mut LeftOut) -> Vec<Scored> {
     kept
 }
 
-/// A legacy pair is left out of the list while a current pair without a caution is on it; with no
+/// A legacy pair is left out of the list while a current pair without a caution (or with a caution
+/// and an applicable `balanced` statement, see `Scored::clean`) is on it; with no
 /// such pair every pair stays, so that a small PC keeps its model (`order` ranks legacy last).
 fn without_legacy(fits: Vec<Scored>) -> Vec<Scored> {
-    if fits.iter().any(|s| !s.legacy && s.pair.cautions.is_empty()) {
+    if fits.iter().any(|s| !s.legacy && s.clean()) {
         return fits.into_iter().filter(|s| !s.legacy).collect();
     }
     fits

@@ -1473,7 +1473,9 @@ the same kind the engine with the better place in the engine ranking stays.
   counts it at launch (`commit_shortfall`), plus 4 GiB, is more than the commit the host can still
   grant. The charge is worked out from the header: dense part, cache, allowance, every expert once
   and the experts the card caches once more. A pair with a caution stays offered, ranks below every
-  pair without one (it is never the top while one without exists) and stays in its engine's list.
+  pair without one (it is never the top while one without exists) and stays in its engine's list,
+  unless a curated `balanced` statement applies to this class: then the caution is shown but does
+  not demote the pair.
   A host that reports no commit (Linux) cautions nothing.
 - **The speed.** A figure is **measured** when a [tuning recipe](#tuning-recipes) with
   `status = "measured"` and a `[throughput]` measured this model (`model.repo` and `model.file`) on
@@ -1521,7 +1523,7 @@ the same kind the engine with the better place in the engine ranking stays.
   a second, else slow)
   is shown, always marked as estimated; an estimate is never shown as a number.
 - **The order.** A current pair comes before a `legacy` one, then a pair that may lead (`leads` is
-  `anywhere`, or the pair is backed here), then a pair without a caution, then: quality (1 to 4 points) x the speed (full from 25 tokens a second) x a factor for
+  `anywhere`, or the pair is backed here), then a pair without a caution (a pair with an applicable `balanced` statement counts as without one), then: quality (1 to 4 points) x the speed (full from 25 tokens a second) x a factor for
   the context (1.0 from 32K tokens, 0.85 from 16K, 0.65 from 8K, 0.5 below). A pair under 4 tokens a
   second is left out unless every pair is. The top is the best, and its **lead** says why it is the
   top: the best answers at a comfortable speed that fit this PC, the only pair of the list that
@@ -1540,7 +1542,7 @@ the same kind the engine with the better place in the engine ranking stays.
   The overall top is the best of the engines' picks: current, may lead, no caution, with a `balanced`
   statement here before without (a `speed` or `quality` statement does not count), then the order;
   it heads its engine's group, and a legacy pair is never the top while a current pair is offered.
-  A legacy pair is left out of a purpose's list while a current pair without a caution is on it, so an
+  A legacy pair is left out of a purpose's list while a current pair without a caution (or with an applicable `balanced` statement) is on it, so an
   engine whose only fitting pairs are legacy is not listed then; such hidden pairs are not counted
   under left out. Where no statement applies, nothing changes.
   A pair is *backed* when it is curated for this class or measured on this very rig. "Measured on

@@ -172,22 +172,23 @@ fn the_overall_top_is_the_curated_pick_unless_it_has_a_caution_and_heads_its_gro
     assert_eq!(list.by_engine[0].top.role, PairRole::Balanced);
     assert_eq!(list.by_engine[1].top.role, PairRole::Recommended);
 
-    // The commit is tight: the curated pick keeps its engine's group, a clean pair is the top.
+    // The commit is tight: the balanced statement lifts the rule, the curated pick stays the top
+    // and keeps its caution.
     let tight = two_engines(true, FREE_MIB);
     let list = general(&tight);
     assert_eq!(
         list.top.as_ref().map(|p| p.id.as_str()),
-        Some("example-plain")
+        Some("example-prepared")
     );
-    assert_eq!(list.by_engine[0].top.id, "example-plain");
-    let strata = list
-        .by_engine
-        .iter()
-        .find(|g| g.backend == BackendKind::Strata);
-    let strata = strata.expect("the pack keeps its group");
+    assert_eq!(list.by_engine[0].top.id, "example-prepared");
+    assert_eq!(list.by_engine[0].top.cautions.len(), 1);
+
+    // Without the statement the caution demotes the pack: a clean pair is the top.
+    let tight = two_engines(false, FREE_MIB);
+    let list = general(&tight);
     assert_eq!(
-        (strata.top.id.as_str(), strata.top.cautions.len()),
-        ("example-prepared", 1)
+        list.top.as_ref().map(|p| p.id.as_str()),
+        Some("example-plain")
     );
 
     // Uncurated, the pair with the better score is the top, as before.

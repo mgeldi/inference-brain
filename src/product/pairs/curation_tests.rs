@@ -586,18 +586,52 @@ fn qwen3_32b_is_never_the_overall_top_where_a_current_pair_without_caution_is_of
 }
 
 #[test]
-fn when_the_commit_is_tight_on_the_class_swift_is_cautioned_and_a_clean_pair_leads() {
+fn when_the_commit_is_tight_on_the_class_swift_stays_the_top_with_its_caution() {
     let recommendation = shipped_on(machine_mib(32_607, 95_862), 75_776);
     for list in &recommendation.lists {
         let top = list.top.as_ref().expect("a top");
-        assert_ne!(top.id, SWIFT, "{:?}", list.purpose);
-        assert_ne!(top.id, LEGACY, "{:?}", list.purpose);
-        assert!(top.cautions.is_empty(), "{:?}", list.purpose);
-        let pick = (list.by_engine.iter())
-            .find(|group| group.backend == BackendKind::Strata)
-            .map(|group| &group.top)
-            .expect("Strata keeps its group");
-        assert_eq!(pick.id, SWIFT);
-        assert!(!pick.cautions.is_empty());
+        assert_eq!(top.id, SWIFT, "{:?}", list.purpose);
+        assert!(!top.cautions.is_empty(), "{:?}", list.purpose);
     }
+}
+
+/// The cautioned pack (tight commit) beside a clean, very strong pair, with `role` stated for the
+/// pack on its class (none for `None`): the id of the overall top.
+fn top_with_tight_pack(role: Option<CuratedRole>) -> String {
+    let mut offers = vec![pack()];
+    offers.extend(offers_of(&[Spec {
+        quality: "very_strong",
+        ..Spec::new("example-plain", PLAIN)
+    }]));
+    offers[0].curation.curated = role
+        .map(|role| Curated {
+            role,
+            card_mib: 32_000,
+            ram_mib: 90_000,
+            stated_on: "2026-11-11".to_owned(),
+        })
+        .into_iter()
+        .collect();
+    let refs = offers.iter().collect::<Vec<_>>();
+    let mut fixture = Fixture::on(machine_mib(CARD_MIB, RAM_MIB));
+    fixture.registered = vec![(BackendKind::Strata, "0.1.55".to_owned())];
+    let mut world = fixture.world();
+    world.pools.commit_free_mib = Some(FREE_MIB);
+    listed(&recommend(&world, &refs)).0
+}
+
+#[test]
+fn a_cautioned_pair_without_a_balanced_statement_is_still_demoted() {
+    assert_eq!(top_with_tight_pack(None), "example-plain");
+}
+
+#[test]
+fn a_cautioned_pair_with_only_a_speed_or_quality_statement_is_still_demoted() {
+    for role in [CuratedRole::Speed, CuratedRole::Quality] {
+        assert_eq!(top_with_tight_pack(Some(role)), "example-plain", "{role:?}");
+    }
+    assert_eq!(
+        top_with_tight_pack(Some(CuratedRole::Balanced)),
+        "example-prepared"
+    );
 }

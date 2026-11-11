@@ -873,12 +873,12 @@ fn swift_is_the_pick_of_strata_on_the_pc_of_the_native_run_when_the_commit_is_am
 }
 
 #[test]
-fn swift_carries_the_caution_and_ranks_below_clean_pairs_when_the_commit_is_tight() {
+fn swift_carries_the_caution_and_stays_the_top_when_the_commit_is_tight() {
     // The free commit of the native run before the start: 75776 MiB against 78592 MiB needed.
     let recommendation = on_swift_pc(32_607, 95_862, 75_776);
     for purpose in [Purpose::General, Purpose::Coding] {
         let list = list(&recommendation, purpose);
-        assert_eq!(top(list).id, "gpt-oss-120b");
+        assert_eq!(top(list).id, "strata-swift-1-5-iq3-s");
         let pick = strata_pick(list).expect("Strata keeps its group");
         assert_eq!(pick.id, "strata-swift-1-5-iq3-s");
         assert_eq!(
