@@ -56,7 +56,7 @@ const TOPS: [(Option<u64>, u64, Top, Top); 8] = [
     (
         None,
         8,
-        Some(("qwen3-0.6b", PlacementKind::Processor)),
+        Some(("qwen3.5-2b", PlacementKind::Processor)),
         None,
     ),
     (
@@ -476,7 +476,7 @@ fn the_only_pair_that_fits_leads_as_the_only_fit() {
     let fixture = Fixture::new(None, 7);
     let recommendation = recommended(&fixture, &shipped_offers());
     let general = list(&recommendation, Purpose::General);
-    assert_eq!(top(general).id, "qwen3-0.6b");
+    assert_eq!(top(general).id, "qwen3.5-2b");
     assert_eq!(top(general).lead, Some(PairLead::OnlyFit));
     assert!(general.alternatives.is_empty());
 }
@@ -814,8 +814,8 @@ fn an_engine_is_installed_only_in_a_catalog_that_is_there() {
     assert_eq!(installed(true).as_deref(), Some("b1"));
     assert_eq!(installed(false), None);
     // The shipped list is the one the ranking reads.
-    assert_eq!(shipped::candidates().len(), 16);
-    assert_eq!(llama_cpp_offers().len(), 15);
+    assert_eq!(shipped::candidates().len(), 17);
+    assert_eq!(llama_cpp_offers().len(), 16);
 }
 
 /// The shipped list on a PC of `card_mib` and `ram_mib` with Strata registered, the six shipped

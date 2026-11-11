@@ -171,6 +171,19 @@ const CANDIDATES: Readonly<Record<string, Candidate>> = {
     needsCard: 6709,
     needsRam: 8757,
   },
+  'qwen3.5-2b': {
+    label: 'Qwen3.5 2B',
+    repo: 'unsloth/Qwen3.5-2B-GGUF',
+    file: 'Qwen3.5-2B-Q4_K_M.gguf',
+    quant: 'Q4_K_M',
+    size: 1280835840,
+    quality: 'basic',
+    purposes: ['general'],
+    summary: 'A small model for simple chat and short texts that runs on almost any PC, even without a graphics card.',
+    summaryDe: 'Ein kleines Modell für einfachen Chat und kurze Texte, das auf fast jedem PC läuft, auch ohne Grafikkarte.',
+    needsCard: 4677,
+    needsRam: 6725,
+  },
   'qwen3.5-9b': {
     label: 'Qwen3.5 9B',
     repo: 'unsloth/Qwen3.5-9B-GGUF',
@@ -456,6 +469,7 @@ function nocard() {
         purpose: 'general',
         rows: [
           row('qwen3.5-4b', 'recommended', 'processor', CONTEXT, null, 7733, 'slow'),
+          row('qwen3.5-2b', 'faster', 'processor', CONTEXT, null, 3781, 'smooth'),
           row('qwen3.5-9b', 'also_good', 'processor', CONTEXT, null, 10537, 'slow'),
         ],
         tooBig: 7,

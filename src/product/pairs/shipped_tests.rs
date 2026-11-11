@@ -9,7 +9,7 @@ use crate::product::recipes::tuning::{self, RecipeStatus};
 use std::collections::BTreeSet;
 use std::path::Path;
 
-const IDS: [&str; 16] = [
+const IDS: [&str; 17] = [
     "qwen3-0.6b",
     "qwen3-1.7b",
     "qwen3-4b",
@@ -22,6 +22,7 @@ const IDS: [&str; 16] = [
     "gpt-oss-120b",
     "mistral-small-3.2-24b",
     "qwen3.5-4b",
+    "qwen3.5-2b",
     "qwen3.5-9b",
     "qwen3.6-35b-a3b",
     "qwen3.6-35b-a3b-iq4-xs",

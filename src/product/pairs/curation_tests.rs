@@ -49,8 +49,8 @@ fn a_candidate_that_states_nothing_has_the_default_statements_and_so_has_every_u
     assert_eq!(offers[0].curation, Curation::default());
     assert_eq!(Curation::default().standing, Standing::Current);
     assert_eq!(Curation::default().leads, Leads::Anywhere);
-    assert_eq!(shipped_offers().len(), 16);
-    // Only what the maintainer has stated: the Qwen3 generation is legacy; Swift leads where backed
+    assert_eq!(shipped_offers().len(), 17);
+    // Only what the maintainer has stated: the Qwen3 generation is legacy; the 2B model leads only where backed; Swift leads where backed
     // and is the balanced pick of the class of the machine it was measured on and of 24 GB + 64 GiB.
     for offer in shipped_offers() {
         match offer.id.as_str() {
@@ -65,6 +65,13 @@ fn a_candidate_that_states_nothing_has_the_default_statements_and_so_has_every_u
                 offer.curation,
                 Curation {
                     standing: Standing::Legacy,
+                    ..Curation::default()
+                }
+            ),
+            "qwen3.5-2b" => assert_eq!(
+                offer.curation,
+                Curation {
+                    leads: Leads::WhereBacked,
                     ..Curation::default()
                 }
             ),

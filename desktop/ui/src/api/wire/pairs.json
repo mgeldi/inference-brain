@@ -873,6 +873,47 @@
             "needs_card_mib": 9513,
             "needs_ram_mib": 11561,
             "basis": "estimated"
+          },
+          {
+            "id": "qwen3.5-2b",
+            "label": "Qwen3.5 2B",
+            "summary": "A small model for simple chat and short texts that runs on almost any PC, even without a graphics card.",
+            "summary_de": "Ein kleines Modell für einfachen Chat und kurze Texte, das auf fast jedem PC läuft, auch ohne Grafikkarte.",
+            "role": "also_good",
+            "backend": "llama-cpp",
+            "engine_installed": null,
+            "engine_route": {
+              "kind": "automatic"
+            },
+            "repo": "unsloth/Qwen3.5-2B-GGUF",
+            "file": "Qwen3.5-2B-Q4_K_M.gguf",
+            "quant": "Q4_K_M",
+            "licence": "apache-2.0",
+            "size_bytes": 1280835840,
+            "already_here": null,
+            "quality": "basic",
+            "purposes": [
+              "general"
+            ],
+            "placement": {
+              "kind": "card",
+              "context": 32768,
+              "card_mib": 4805,
+              "ram_mib": null
+            },
+            "speed": {
+              "kind": "estimated",
+              "class": "fast"
+            },
+            "download_bytes": 1280835840,
+            "download_seconds": 103,
+            "reference_mbit": 100,
+            "setup": {
+              "kind": "one_button"
+            },
+            "needs_card_mib": 4677,
+            "needs_ram_mib": 6725,
+            "basis": "estimated"
           }
         ],
         "by_engine": [
@@ -1006,6 +1047,47 @@
                 },
                 "needs_card_mib": 9513,
                 "needs_ram_mib": 11561,
+                "basis": "estimated"
+              },
+              {
+                "id": "qwen3.5-2b",
+                "label": "Qwen3.5 2B",
+                "summary": "A small model for simple chat and short texts that runs on almost any PC, even without a graphics card.",
+                "summary_de": "Ein kleines Modell für einfachen Chat und kurze Texte, das auf fast jedem PC läuft, auch ohne Grafikkarte.",
+                "role": "also_good",
+                "backend": "llama-cpp",
+                "engine_installed": null,
+                "engine_route": {
+                  "kind": "automatic"
+                },
+                "repo": "unsloth/Qwen3.5-2B-GGUF",
+                "file": "Qwen3.5-2B-Q4_K_M.gguf",
+                "quant": "Q4_K_M",
+                "licence": "apache-2.0",
+                "size_bytes": 1280835840,
+                "already_here": null,
+                "quality": "basic",
+                "purposes": [
+                  "general"
+                ],
+                "placement": {
+                  "kind": "card",
+                  "context": 32768,
+                  "card_mib": 4805,
+                  "ram_mib": null
+                },
+                "speed": {
+                  "kind": "estimated",
+                  "class": "fast"
+                },
+                "download_bytes": 1280835840,
+                "download_seconds": 103,
+                "reference_mbit": 100,
+                "setup": {
+                  "kind": "one_button"
+                },
+                "needs_card_mib": 4677,
+                "needs_ram_mib": 6725,
                 "basis": "estimated"
               }
             ]
@@ -1359,6 +1441,48 @@
         },
         "alternatives": [
           {
+            "id": "qwen3.5-2b",
+            "label": "Qwen3.5 2B",
+            "summary": "A small model for simple chat and short texts that runs on almost any PC, even without a graphics card.",
+            "summary_de": "Ein kleines Modell für einfachen Chat und kurze Texte, das auf fast jedem PC läuft, auch ohne Grafikkarte.",
+            "role": "faster",
+            "backend": "llama-cpp",
+            "engine_installed": null,
+            "engine_route": {
+              "kind": "automatic"
+            },
+            "repo": "unsloth/Qwen3.5-2B-GGUF",
+            "file": "Qwen3.5-2B-Q4_K_M.gguf",
+            "quant": "Q4_K_M",
+            "licence": "apache-2.0",
+            "size_bytes": 1280835840,
+            "already_here": null,
+            "quality": "basic",
+            "purposes": [
+              "general"
+            ],
+            "placement": {
+              "kind": "processor",
+              "context": 32768,
+              "card_mib": null,
+              "ram_mib": 3781,
+              "gpu_layers": 0
+            },
+            "speed": {
+              "kind": "estimated",
+              "class": "smooth"
+            },
+            "download_bytes": 1280835840,
+            "download_seconds": 103,
+            "reference_mbit": 100,
+            "setup": {
+              "kind": "one_button"
+            },
+            "needs_card_mib": 4677,
+            "needs_ram_mib": 6725,
+            "basis": "estimated"
+          },
+          {
             "id": "qwen3.5-9b",
             "label": "Qwen3.5 9B",
             "summary": "A capable all-rounder for chat, writing and code that fits an 8 GB graphics card.",
@@ -1450,6 +1574,48 @@
               "basis": "estimated"
             },
             "alternatives": [
+              {
+                "id": "qwen3.5-2b",
+                "label": "Qwen3.5 2B",
+                "summary": "A small model for simple chat and short texts that runs on almost any PC, even without a graphics card.",
+                "summary_de": "Ein kleines Modell für einfachen Chat und kurze Texte, das auf fast jedem PC läuft, auch ohne Grafikkarte.",
+                "role": "faster",
+                "backend": "llama-cpp",
+                "engine_installed": null,
+                "engine_route": {
+                  "kind": "automatic"
+                },
+                "repo": "unsloth/Qwen3.5-2B-GGUF",
+                "file": "Qwen3.5-2B-Q4_K_M.gguf",
+                "quant": "Q4_K_M",
+                "licence": "apache-2.0",
+                "size_bytes": 1280835840,
+                "already_here": null,
+                "quality": "basic",
+                "purposes": [
+                  "general"
+                ],
+                "placement": {
+                  "kind": "processor",
+                  "context": 32768,
+                  "card_mib": null,
+                  "ram_mib": 3781,
+                  "gpu_layers": 0
+                },
+                "speed": {
+                  "kind": "estimated",
+                  "class": "smooth"
+                },
+                "download_bytes": 1280835840,
+                "download_seconds": 103,
+                "reference_mbit": 100,
+                "setup": {
+                  "kind": "one_button"
+                },
+                "needs_card_mib": 4677,
+                "needs_ram_mib": 6725,
+                "basis": "estimated"
+              },
               {
                 "id": "qwen3.5-9b",
                 "label": "Qwen3.5 9B",
@@ -2460,21 +2626,21 @@
       {
         "purpose": "general",
         "top": {
-          "id": "qwen3-0.6b",
-          "label": "Qwen3 0.6B",
-          "summary": "A tiny model for simple questions and quick tests that runs on almost any PC.",
-          "summary_de": "Ein winziges Modell für einfache Fragen und schnelle Tests, das auf fast jedem PC läuft.",
+          "id": "qwen3.5-2b",
+          "label": "Qwen3.5 2B",
+          "summary": "A small model for simple chat and short texts that runs on almost any PC, even without a graphics card.",
+          "summary_de": "Ein kleines Modell für einfachen Chat und kurze Texte, das auf fast jedem PC läuft, auch ohne Grafikkarte.",
           "role": "recommended",
           "backend": "llama-cpp",
           "engine_installed": null,
           "engine_route": {
             "kind": "automatic"
           },
-          "repo": "Qwen/Qwen3-0.6B-GGUF",
-          "file": "Qwen3-0.6B-Q8_0.gguf",
-          "quant": "Q8_0",
+          "repo": "unsloth/Qwen3.5-2B-GGUF",
+          "file": "Qwen3.5-2B-Q4_K_M.gguf",
+          "quant": "Q4_K_M",
           "licence": "apache-2.0",
-          "size_bytes": 639446688,
+          "size_bytes": 1280835840,
           "already_here": null,
           "quality": "basic",
           "purposes": [
@@ -2482,91 +2648,46 @@
           ],
           "placement": {
             "kind": "processor",
-            "context": 16384,
-            "lowered_from": 32768,
+            "context": 32768,
             "card_mib": null,
-            "ram_mib": 3425,
+            "ram_mib": 3781,
             "gpu_layers": 0
           },
           "speed": {
             "kind": "estimated",
-            "class": "fast"
+            "class": "smooth"
           },
-          "download_bytes": 639446688,
-          "download_seconds": 52,
+          "download_bytes": 1280835840,
+          "download_seconds": 103,
           "reference_mbit": 100,
           "setup": {
             "kind": "one_button"
           },
-          "lead": "best_balance",
-          "needs_card_mib": 4129,
-          "needs_ram_mib": 6177,
+          "lead": "only_fit",
+          "needs_card_mib": 4677,
+          "needs_ram_mib": 6725,
           "basis": "estimated"
         },
-        "alternatives": [
-          {
-            "id": "qwen3-1.7b",
-            "label": "Qwen3 1.7B",
-            "summary": "A small model for short answers and simple writing on modest PCs.",
-            "summary_de": "Ein kleines Modell für kurze Antworten und einfache Texte auf bescheidenen PCs.",
-            "role": "also_good",
-            "backend": "llama-cpp",
-            "engine_installed": null,
-            "engine_route": {
-              "kind": "automatic"
-            },
-            "repo": "Qwen/Qwen3-1.7B-GGUF",
-            "file": "Qwen3-1.7B-Q8_0.gguf",
-            "quant": "Q8_0",
-            "licence": "apache-2.0",
-            "size_bytes": 1834426016,
-            "already_here": null,
-            "quality": "basic",
-            "purposes": [
-              "general"
-            ],
-            "placement": {
-              "kind": "processor",
-              "context": 8192,
-              "lowered_from": 32768,
-              "card_mib": null,
-              "ram_mib": 3669,
-              "gpu_layers": 0
-            },
-            "speed": {
-              "kind": "estimated",
-              "class": "smooth"
-            },
-            "download_bytes": 1834426016,
-            "download_seconds": 147,
-            "reference_mbit": 100,
-            "setup": {
-              "kind": "one_button"
-            },
-            "needs_card_mib": 5269,
-            "needs_ram_mib": 7317,
-            "basis": "estimated"
-          }
-        ],
+        "alternatives": [],
         "by_engine": [
           {
             "backend": "llama-cpp",
             "top": {
-              "id": "qwen3-0.6b",
-              "label": "Qwen3 0.6B",
-              "summary": "A tiny model for simple questions and quick tests that runs on almost any PC.",
-              "summary_de": "Ein winziges Modell für einfache Fragen und schnelle Tests, das auf fast jedem PC läuft.",
+              "id": "qwen3.5-2b",
+              "label": "Qwen3.5 2B",
+              "summary": "A small model for simple chat and short texts that runs on almost any PC, even without a graphics card.",
+              "summary_de": "Ein kleines Modell für einfachen Chat und kurze Texte, das auf fast jedem PC läuft, auch ohne Grafikkarte.",
               "role": "recommended",
               "backend": "llama-cpp",
               "engine_installed": null,
               "engine_route": {
                 "kind": "automatic"
               },
-              "repo": "Qwen/Qwen3-0.6B-GGUF",
-              "file": "Qwen3-0.6B-Q8_0.gguf",
-              "quant": "Q8_0",
+              "repo": "unsloth/Qwen3.5-2B-GGUF",
+              "file": "Qwen3.5-2B-Q4_K_M.gguf",
+              "quant": "Q4_K_M",
               "licence": "apache-2.0",
-              "size_bytes": 639446688,
+              "size_bytes": 1280835840,
               "already_here": null,
               "quality": "basic",
               "purposes": [
@@ -2574,72 +2695,27 @@
               ],
               "placement": {
                 "kind": "processor",
-                "context": 16384,
-                "lowered_from": 32768,
+                "context": 32768,
                 "card_mib": null,
-                "ram_mib": 3425,
+                "ram_mib": 3781,
                 "gpu_layers": 0
               },
               "speed": {
                 "kind": "estimated",
-                "class": "fast"
+                "class": "smooth"
               },
-              "download_bytes": 639446688,
-              "download_seconds": 52,
+              "download_bytes": 1280835840,
+              "download_seconds": 103,
               "reference_mbit": 100,
               "setup": {
                 "kind": "one_button"
               },
-              "lead": "best_balance",
-              "needs_card_mib": 4129,
-              "needs_ram_mib": 6177,
+              "lead": "only_fit",
+              "needs_card_mib": 4677,
+              "needs_ram_mib": 6725,
               "basis": "estimated"
             },
-            "alternatives": [
-              {
-                "id": "qwen3-1.7b",
-                "label": "Qwen3 1.7B",
-                "summary": "A small model for short answers and simple writing on modest PCs.",
-                "summary_de": "Ein kleines Modell für kurze Antworten und einfache Texte auf bescheidenen PCs.",
-                "role": "also_good",
-                "backend": "llama-cpp",
-                "engine_installed": null,
-                "engine_route": {
-                  "kind": "automatic"
-                },
-                "repo": "Qwen/Qwen3-1.7B-GGUF",
-                "file": "Qwen3-1.7B-Q8_0.gguf",
-                "quant": "Q8_0",
-                "licence": "apache-2.0",
-                "size_bytes": 1834426016,
-                "already_here": null,
-                "quality": "basic",
-                "purposes": [
-                  "general"
-                ],
-                "placement": {
-                  "kind": "processor",
-                  "context": 8192,
-                  "lowered_from": 32768,
-                  "card_mib": null,
-                  "ram_mib": 3669,
-                  "gpu_layers": 0
-                },
-                "speed": {
-                  "kind": "estimated",
-                  "class": "smooth"
-                },
-                "download_bytes": 1834426016,
-                "download_seconds": 147,
-                "reference_mbit": 100,
-                "setup": {
-                  "kind": "one_button"
-                },
-                "needs_card_mib": 5269,
-                "needs_ram_mib": 7317,
-                "basis": "estimated"
-              }
-            ]
+            "alternatives": []
           }
         ],
         "manual": [],
@@ -2732,6 +2808,48 @@
         },
         "alternatives": [
           {
+            "id": "qwen3.5-2b",
+            "label": "Qwen3.5 2B",
+            "summary": "A small model for simple chat and short texts that runs on almost any PC, even without a graphics card.",
+            "summary_de": "Ein kleines Modell für einfachen Chat und kurze Texte, das auf fast jedem PC läuft, auch ohne Grafikkarte.",
+            "role": "faster",
+            "backend": "llama-cpp",
+            "engine_installed": null,
+            "engine_route": {
+              "kind": "automatic"
+            },
+            "repo": "unsloth/Qwen3.5-2B-GGUF",
+            "file": "Qwen3.5-2B-Q4_K_M.gguf",
+            "quant": "Q4_K_M",
+            "licence": "apache-2.0",
+            "size_bytes": 1280835840,
+            "already_here": null,
+            "quality": "basic",
+            "purposes": [
+              "general"
+            ],
+            "placement": {
+              "kind": "processor",
+              "context": 32768,
+              "card_mib": null,
+              "ram_mib": 3781,
+              "gpu_layers": 0
+            },
+            "speed": {
+              "kind": "estimated",
+              "class": "smooth"
+            },
+            "download_bytes": 1280835840,
+            "download_seconds": 103,
+            "reference_mbit": 100,
+            "setup": {
+              "kind": "one_button"
+            },
+            "needs_card_mib": 4677,
+            "needs_ram_mib": 6725,
+            "basis": "estimated"
+          },
+          {
             "id": "qwen3.5-9b",
             "label": "Qwen3.5 9B",
             "summary": "A capable all-rounder for chat, writing and code that fits an 8 GB graphics card.",
@@ -2823,6 +2941,48 @@
               "basis": "estimated"
             },
             "alternatives": [
+              {
+                "id": "qwen3.5-2b",
+                "label": "Qwen3.5 2B",
+                "summary": "A small model for simple chat and short texts that runs on almost any PC, even without a graphics card.",
+                "summary_de": "Ein kleines Modell für einfachen Chat und kurze Texte, das auf fast jedem PC läuft, auch ohne Grafikkarte.",
+                "role": "faster",
+                "backend": "llama-cpp",
+                "engine_installed": null,
+                "engine_route": {
+                  "kind": "automatic"
+                },
+                "repo": "unsloth/Qwen3.5-2B-GGUF",
+                "file": "Qwen3.5-2B-Q4_K_M.gguf",
+                "quant": "Q4_K_M",
+                "licence": "apache-2.0",
+                "size_bytes": 1280835840,
+                "already_here": null,
+                "quality": "basic",
+                "purposes": [
+                  "general"
+                ],
+                "placement": {
+                  "kind": "processor",
+                  "context": 32768,
+                  "card_mib": null,
+                  "ram_mib": 3781,
+                  "gpu_layers": 0
+                },
+                "speed": {
+                  "kind": "estimated",
+                  "class": "smooth"
+                },
+                "download_bytes": 1280835840,
+                "download_seconds": 103,
+                "reference_mbit": 100,
+                "setup": {
+                  "kind": "one_button"
+                },
+                "needs_card_mib": 4677,
+                "needs_ram_mib": 6725,
+                "basis": "estimated"
+              },
               {
                 "id": "qwen3.5-9b",
                 "label": "Qwen3.5 9B",
@@ -3091,7 +3251,7 @@
         "by_engine": [],
         "manual": [],
         "left_out": {
-          "too_big": 14,
+          "too_big": 15,
           "too_slow": 0,
           "disk_short": 0,
           "engine_unavailable": 0
@@ -3187,6 +3347,48 @@
         },
         "alternatives": [
           {
+            "id": "qwen3.5-2b",
+            "label": "Qwen3.5 2B",
+            "summary": "A small model for simple chat and short texts that runs on almost any PC, even without a graphics card.",
+            "summary_de": "Ein kleines Modell für einfachen Chat und kurze Texte, das auf fast jedem PC läuft, auch ohne Grafikkarte.",
+            "role": "faster",
+            "backend": "llama-cpp",
+            "engine_installed": null,
+            "engine_route": {
+              "kind": "automatic"
+            },
+            "repo": "unsloth/Qwen3.5-2B-GGUF",
+            "file": "Qwen3.5-2B-Q4_K_M.gguf",
+            "quant": "Q4_K_M",
+            "licence": "apache-2.0",
+            "size_bytes": 1280835840,
+            "already_here": null,
+            "quality": "basic",
+            "purposes": [
+              "general"
+            ],
+            "placement": {
+              "kind": "processor",
+              "context": 32768,
+              "card_mib": null,
+              "ram_mib": 3781,
+              "gpu_layers": 0
+            },
+            "speed": {
+              "kind": "estimated",
+              "class": "smooth"
+            },
+            "download_bytes": 1280835840,
+            "download_seconds": 103,
+            "reference_mbit": 100,
+            "setup": {
+              "kind": "one_button"
+            },
+            "needs_card_mib": 4677,
+            "needs_ram_mib": 6725,
+            "basis": "estimated"
+          },
+          {
             "id": "qwen3.5-9b",
             "label": "Qwen3.5 9B",
             "summary": "A capable all-rounder for chat, writing and code that fits an 8 GB graphics card.",
@@ -3278,6 +3480,48 @@
               "basis": "estimated"
             },
             "alternatives": [
+              {
+                "id": "qwen3.5-2b",
+                "label": "Qwen3.5 2B",
+                "summary": "A small model for simple chat and short texts that runs on almost any PC, even without a graphics card.",
+                "summary_de": "Ein kleines Modell für einfachen Chat und kurze Texte, das auf fast jedem PC läuft, auch ohne Grafikkarte.",
+                "role": "faster",
+                "backend": "llama-cpp",
+                "engine_installed": null,
+                "engine_route": {
+                  "kind": "automatic"
+                },
+                "repo": "unsloth/Qwen3.5-2B-GGUF",
+                "file": "Qwen3.5-2B-Q4_K_M.gguf",
+                "quant": "Q4_K_M",
+                "licence": "apache-2.0",
+                "size_bytes": 1280835840,
+                "already_here": null,
+                "quality": "basic",
+                "purposes": [
+                  "general"
+                ],
+                "placement": {
+                  "kind": "processor",
+                  "context": 32768,
+                  "card_mib": null,
+                  "ram_mib": 3781,
+                  "gpu_layers": 0
+                },
+                "speed": {
+                  "kind": "estimated",
+                  "class": "smooth"
+                },
+                "download_bytes": 1280835840,
+                "download_seconds": 103,
+                "reference_mbit": 100,
+                "setup": {
+                  "kind": "one_button"
+                },
+                "needs_card_mib": 4677,
+                "needs_ram_mib": 6725,
+                "basis": "estimated"
+              },
               {
                 "id": "qwen3.5-9b",
                 "label": "Qwen3.5 9B",
@@ -3589,21 +3833,21 @@
       {
         "purpose": "general",
         "top": {
-          "id": "qwen3-0.6b",
-          "label": "Qwen3 0.6B",
-          "summary": "A tiny model for simple questions and quick tests that runs on almost any PC.",
-          "summary_de": "Ein winziges Modell für einfache Fragen und schnelle Tests, das auf fast jedem PC läuft.",
+          "id": "qwen3.5-2b",
+          "label": "Qwen3.5 2B",
+          "summary": "A small model for simple chat and short texts that runs on almost any PC, even without a graphics card.",
+          "summary_de": "Ein kleines Modell für einfachen Chat und kurze Texte, das auf fast jedem PC läuft, auch ohne Grafikkarte.",
           "role": "recommended",
           "backend": "llama-cpp",
           "engine_installed": null,
           "engine_route": {
             "kind": "automatic"
           },
-          "repo": "Qwen/Qwen3-0.6B-GGUF",
-          "file": "Qwen3-0.6B-Q8_0.gguf",
-          "quant": "Q8_0",
+          "repo": "unsloth/Qwen3.5-2B-GGUF",
+          "file": "Qwen3.5-2B-Q4_K_M.gguf",
+          "quant": "Q4_K_M",
           "licence": "apache-2.0",
-          "size_bytes": 639446688,
+          "size_bytes": 1280835840,
           "already_here": null,
           "quality": "basic",
           "purposes": [
@@ -3611,25 +3855,25 @@
           ],
           "placement": {
             "kind": "processor",
-            "context": 8192,
+            "context": 16384,
             "lowered_from": 32768,
             "card_mib": null,
-            "ram_mib": 2529,
+            "ram_mib": 3013,
             "gpu_layers": 0
           },
           "speed": {
             "kind": "estimated",
             "class": "fast"
           },
-          "download_bytes": 639446688,
-          "download_seconds": 52,
+          "download_bytes": 1280835840,
+          "download_seconds": 103,
           "reference_mbit": 100,
           "setup": {
             "kind": "one_button"
           },
           "lead": "only_fit",
-          "needs_card_mib": 4129,
-          "needs_ram_mib": 6177,
+          "needs_card_mib": 4677,
+          "needs_ram_mib": 6725,
           "basis": "estimated"
         },
         "alternatives": [],
@@ -3637,21 +3881,21 @@
           {
             "backend": "llama-cpp",
             "top": {
-              "id": "qwen3-0.6b",
-              "label": "Qwen3 0.6B",
-              "summary": "A tiny model for simple questions and quick tests that runs on almost any PC.",
-              "summary_de": "Ein winziges Modell für einfache Fragen und schnelle Tests, das auf fast jedem PC läuft.",
+              "id": "qwen3.5-2b",
+              "label": "Qwen3.5 2B",
+              "summary": "A small model for simple chat and short texts that runs on almost any PC, even without a graphics card.",
+              "summary_de": "Ein kleines Modell für einfachen Chat und kurze Texte, das auf fast jedem PC läuft, auch ohne Grafikkarte.",
               "role": "recommended",
               "backend": "llama-cpp",
               "engine_installed": null,
               "engine_route": {
                 "kind": "automatic"
               },
-              "repo": "Qwen/Qwen3-0.6B-GGUF",
-              "file": "Qwen3-0.6B-Q8_0.gguf",
-              "quant": "Q8_0",
+              "repo": "unsloth/Qwen3.5-2B-GGUF",
+              "file": "Qwen3.5-2B-Q4_K_M.gguf",
+              "quant": "Q4_K_M",
               "licence": "apache-2.0",
-              "size_bytes": 639446688,
+              "size_bytes": 1280835840,
               "already_here": null,
               "quality": "basic",
               "purposes": [
@@ -3659,25 +3903,25 @@
               ],
               "placement": {
                 "kind": "processor",
-                "context": 8192,
+                "context": 16384,
                 "lowered_from": 32768,
                 "card_mib": null,
-                "ram_mib": 2529,
+                "ram_mib": 3013,
                 "gpu_layers": 0
               },
               "speed": {
                 "kind": "estimated",
                 "class": "fast"
               },
-              "download_bytes": 639446688,
-              "download_seconds": 52,
+              "download_bytes": 1280835840,
+              "download_seconds": 103,
               "reference_mbit": 100,
               "setup": {
                 "kind": "one_button"
               },
               "lead": "only_fit",
-              "needs_card_mib": 4129,
-              "needs_ram_mib": 6177,
+              "needs_card_mib": 4677,
+              "needs_ram_mib": 6725,
               "basis": "estimated"
             },
             "alternatives": []
@@ -5552,7 +5796,7 @@
         "left_out": {
           "too_big": 1,
           "too_slow": 0,
-          "disk_short": 13,
+          "disk_short": 14,
           "engine_unavailable": 0
         },
         "nothing": {

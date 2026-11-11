@@ -362,6 +362,35 @@ value_length = 256
 dense_bytes = 2729969664
 
 [[candidate]]
+id = "qwen3.5-2b"
+label = "Qwen3.5 2B"
+summary = "A small model for simple chat and short texts that runs on almost any PC, even without a graphics card."
+summary_de = "Ein kleines Modell für einfachen Chat und kurze Texte, das auf fast jedem PC läuft, auch ohne Grafikkarte."
+backend = "llama-cpp"
+quality = "basic"
+leads = "where_backed"
+purposes = ["general"]
+context = 32768
+min_context = 8192
+
+[candidate.model]
+repo = "unsloth/Qwen3.5-2B-GGUF"
+file = "Qwen3.5-2B-Q4_K_M.gguf"
+quant = "Q4_K_M"
+licence = "apache-2.0"
+size_bytes = 1280835840
+sha256 = "aaf42c8b7c3cab2bf3d69c355048d4a0ee9973d48f16c731c0520ee914699223"
+
+[candidate.header]
+context_length = 262144
+block_count = 24
+head_count = 8
+head_count_kv = 2
+key_length = 256
+value_length = 256
+dense_bytes = 1269873920
+
+[[candidate]]
 id = "qwen3.5-9b"
 label = "Qwen3.5 9B"
 summary = "A capable all-rounder for chat, writing and code that fits an 8 GB graphics card."
