@@ -17,6 +17,7 @@ export const recommend = {
   group: 'Recommended models',
   role: {
     recommended: 'Recommended',
+    balanced: 'Balanced',
     better_answers: 'Better answers',
     faster: 'Faster',
     longer_memory: 'Longer memory',

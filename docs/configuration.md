@@ -1529,6 +1529,15 @@ the same kind the engine with the better place in the engine ranking stays.
   figure below the smooth line). The alternatives (at most three, each
   from another repository) are the first by role: better answers, faster, longer memory, smaller
   download, then the best of the rest.
+  **Curated roles** (`[[candidate.curated]]`, only statements whose class the PC reaches: its largest
+  card and its system memory are at least the stated ones) change who is picked: an engine's pick
+  is its pair without a caution that has a `balanced` statement (the higher class when several do;
+  it is marked `balanced` in `by_engine`), else the first by the order above, which carries no role.
+  Pairs with a `speed` or `quality` statement come first among the alternatives, as faster and then
+  as better answers, the best class first, even from the repository of the pick (two quantisations).
+  The overall top is the best of the engines' picks: may lead, no caution, with a statement here
+  before without, then the order; it heads its engine's group. Where no statement applies, nothing
+  changes.
 - **Left out**, counted by cause: too big for the memory, too slow, not enough free disk space for
   the download and the 1 GiB the download leaves (the free space of the disk the models folder is on is read in steps of a quarter of a GiB, rounded down, so that the snapshot does not change with every write), and an engine that cannot be used on this PC. When
   nothing is left, the list says why: memory not read, the least demanding candidate needs more than
@@ -1612,7 +1621,7 @@ stated_on = "2026-11-11"
 
 | Key | Type | Required | Default | Meaning |
 | --- | --- | --- | --- | --- |
-| `role` | string | yes | none | `speed`, `balanced` (the default recommendation of the pair's engine) or `quality`. |
+| `role` | string | yes | none | `speed` (shown as faster), `balanced` (the engine's pick) or `quality` (shown as better answers). |
 | `card_mib` | integer | yes | none | The statement holds for a PC whose largest card has at least this much memory, MiB. |
 | `ram_mib` | integer | yes | none | ... and whose system memory is at least this much, MiB. |
 | `stated_on` | string | yes | none | The day the maintainer said so, `YYYY-MM-DD`. |

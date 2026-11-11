@@ -16,6 +16,7 @@ export const recommendDe: Catalog['wizard']['recommend'] = {
   group: 'Empfohlene Modelle',
   role: {
     recommended: 'Empfohlen',
+    balanced: 'Ausgewogen',
     better_answers: 'Bessere Antworten',
     faster: 'Schneller',
     longer_memory: 'Längeres Gedächtnis',

@@ -38,7 +38,7 @@ export const QUALITY_TIERS = ['basic', 'good', 'strong', 'very_strong'] as const
 /** Where a pair runs (`PlacementKind`). */
 export const PLACEMENT_KINDS = ['card', 'experts_in_memory', 'processor'] as const;
 /** Why a pair is on the list (`PairRole`). */
-export const PAIR_ROLES = ['recommended', 'better_answers', 'faster', 'longer_memory', 'smaller_download', 'also_good', 'manual_setup'] as const;
+export const PAIR_ROLES = ['recommended', 'balanced', 'better_answers', 'faster', 'longer_memory', 'smaller_download', 'also_good', 'manual_setup'] as const;
 /** Why the top pair is the top (`PairLead`). */
 export const PAIR_LEADS = ['best_balance', 'best_but_slow', 'only_fit'] as const;
 /** How fast an estimated pair would answer (`SpeedClass`). */

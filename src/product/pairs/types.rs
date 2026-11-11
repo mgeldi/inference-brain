@@ -49,6 +49,8 @@ pub enum PlacementKind {
 #[serde(rename_all = "snake_case")]
 pub enum PairRole {
     Recommended,
+    /// The maintainer's balanced pick of an engine for this PC's class (`by_engine` only).
+    Balanced,
     BetterAnswers,
     Faster,
     LongerMemory,

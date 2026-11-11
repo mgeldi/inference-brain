@@ -80,6 +80,8 @@ mod prepared_tests;
 #[cfg(test)]
 mod rank_tests;
 #[cfg(test)]
+mod roles_tests;
+#[cfg(test)]
 mod scripted_tests;
 #[cfg(test)]
 mod setup_tests;

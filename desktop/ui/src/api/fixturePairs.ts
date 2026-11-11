@@ -201,7 +201,7 @@ const CANDIDATES: Readonly<Record<string, Candidate>> = {
 
 // --- the rows of a list -----------------------------------------------------------------------------------
 
-type Role = 'recommended' | 'better_answers' | 'faster' | 'longer_memory' | 'smaller_download' | 'also_good' | 'manual_setup';
+type Role = 'recommended' | 'balanced' | 'better_answers' | 'faster' | 'longer_memory' | 'smaller_download' | 'also_good' | 'manual_setup';
 type Kind = 'card' | 'experts_in_memory' | 'processor';
 type Class = 'fast' | 'smooth' | 'slow';
 
