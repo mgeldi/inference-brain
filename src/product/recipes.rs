@@ -197,6 +197,7 @@ pub(crate) fn support_matrix_for(platform: &ProductPlatform) -> Vec<super::types
                 requirements,
                 limitations,
                 request_telemetry: Some(kind.capabilities().telemetry.into()),
+                project_url: kind.spec().project_url.map(Into::into),
             }
         })
         .collect()

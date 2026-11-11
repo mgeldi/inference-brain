@@ -734,6 +734,7 @@ export const de: Catalog = {
       missingMany: '{names} fehlen',
       updates: { one: '{count} Update verfügbar', other: '{count} Updates verfügbar' },
     },
+    projectPage: { link: 'Projektseite', label: 'Projektseite von {engine}' },
     table: {
       label: 'Engines und Builds',
       build: 'Build',

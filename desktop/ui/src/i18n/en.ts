@@ -738,6 +738,7 @@ export const en = {
       missingMany: '{names} missing',
       updates: { one: '{count} update available', other: '{count} updates available' },
     },
+    projectPage: { link: 'Project page', label: 'Project page of {engine}' },
     table: {
       label: 'Engines and builds',
       build: 'Build',

@@ -10604,7 +10604,8 @@
     "request_telemetry": {
      "source": "llama-cpp-metrics",
      "gap": null
-    }
+    },
+    "project_url": null
    },
    {
     "backend": "strata",
@@ -10625,7 +10626,8 @@
     "request_telemetry": {
      "source": "strata-metrics",
      "gap": null
-    }
+    },
+    "project_url": null
    },
    {
     "backend": "polystrata",
@@ -10646,7 +10648,8 @@
     "request_telemetry": {
      "source": "strata-metrics",
      "gap": null
-    }
+    },
+    "project_url": null
    },
    {
     "backend": "ninfer",
@@ -10665,7 +10668,8 @@
     "request_telemetry": {
      "source": "ninfer-request-log",
      "gap": null
-    }
+    },
+    "project_url": null
    },
    {
     "backend": "vllm",
@@ -10689,7 +10693,8 @@
       "code": "not_read",
       "reason": "Inference Brain does not read this engine's request figures yet; only the public port's own request counts exist."
      }
-    }
+    },
+    "project_url": null
    },
    {
     "backend": "freetoken",
@@ -10708,7 +10713,8 @@
     "request_telemetry": {
      "source": "freetoken-stats",
      "gap": null
-    }
+    },
+    "project_url": null
    }
   ],
   "jobs": [],

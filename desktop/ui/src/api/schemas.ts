@@ -802,6 +802,8 @@ export const ProductSnapshotSchema = z.object({
       limitations: z.array(str),
       /** What the kind declares about its request telemetry; `null` from a shell that does not say. */
       request_telemetry: maybe(TelemetryDeclarationSchema),
+      /** The engine's official project page; `null` where none is confirmed (and from a shell older than the field). */
+      project_url: maybe(str),
     }),
   ),
   jobs: z.array(JobSnapshotSchema),

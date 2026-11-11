@@ -392,6 +392,9 @@ pub struct BackendSupport {
     /// engine gives none. `None` from a producer that does not say (an older shell).
     #[serde(default)]
     pub request_telemetry: Option<RequestTelemetrySupport>,
+    /// The engine's official project page (https); `None` where none is confirmed.
+    #[serde(default)]
+    pub project_url: Option<String>,
 }
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct PreflightReport {

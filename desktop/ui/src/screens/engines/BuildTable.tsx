@@ -55,6 +55,12 @@ export function BuildTable({ overview, selected, jobOf, ...handlers }: BuildTabl
                   <th scope="rowgroup" colSpan={2} className={GROUP_CELL}>
                     <span className="flex items-baseline gap-2 whitespace-nowrap">
                       <b className="text-sm font-semibold text-fg">{name}</b>
+                      {/* A plain link: the window's navigation guard opens an address outside the app in the system browser. */}
+                      {family.projectUrl === null ? null : (
+                        <a href={family.projectUrl} rel="noopener noreferrer" aria-label={t('engines.projectPage.label', { engine: name })} className="shrink-0 underline">
+                          {t('engines.projectPage.link')}
+                        </a>
+                      )}
                       <span className="min-w-0 truncate">{familyDesc(i18n, family.def.id)}</span>
                     </span>
                   </th>

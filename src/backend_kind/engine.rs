@@ -52,6 +52,8 @@ pub(crate) struct EngineSpec {
     pub(crate) variant: Option<&'static str>,
     /// The engine's name as a person writes it.
     pub(crate) label: &'static str,
+    /// The engine's official project page, shown as a link on the Engines screen; `None` until one is confirmed.
+    pub(crate) project_url: Option<&'static str>,
     /// What the kind declares about its readiness, shutdown, slots, caches and telemetry; the
     /// table [`BackendKind::capabilities`] returns.
     pub(crate) caps: BackendCapabilities,
@@ -314,6 +316,15 @@ mod tests {
                 "{}",
                 kind.as_str()
             );
+        }
+    }
+
+    #[test]
+    fn project_urls_are_https_on_the_known_hosts() {
+        for kind in BackendKind::ALL {
+            if let Some(url) = kind.spec().project_url {
+                assert!(url.starts_with("https://github.com/"), "{}", kind.as_str());
+            }
         }
     }
 

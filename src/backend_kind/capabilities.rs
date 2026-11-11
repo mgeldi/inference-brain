@@ -419,6 +419,7 @@ pub(super) static LLAMA_CPP_SPEC: EngineSpec = EngineSpec {
     family: EngineFamily::LlamaCpp,
     variant: None,
     label: "llama.cpp",
+    project_url: Some("https://github.com/ggml-org/llama.cpp"),
     caps: LLAMA_CPP_CAPABILITIES,
     readiness: ReadinessSpec::Log(LLAMA_CPP_LOG_MARKERS),
     artifacts: artifacts::LLAMA_CPP,
@@ -547,6 +548,7 @@ pub(super) static VLLM_SPEC: EngineSpec = EngineSpec {
     family: EngineFamily::Vllm,
     variant: None,
     label: "vLLM",
+    project_url: Some("https://github.com/vllm-project/vllm"),
     caps: VLLM_CAPABILITIES,
     readiness: ReadinessSpec::Http(HttpReadiness {
         path: "/health",
@@ -634,6 +636,7 @@ pub(super) static NINFER_SPEC: EngineSpec = EngineSpec {
     family: EngineFamily::NInfer,
     variant: None,
     label: "NInfer",
+    project_url: Some("https://github.com/Neroued/ninfer"),
     caps: NINFER_CAPABILITIES,
     readiness: ReadinessSpec::Http(HttpReadiness {
         path: "/health",
@@ -768,6 +771,7 @@ pub(super) static FREETOKEN_SPEC: EngineSpec = EngineSpec {
     family: EngineFamily::FreeToken,
     variant: None,
     label: "FreeToken",
+    project_url: Some("https://github.com/FlashML-org/FreeToken"),
     caps: FREETOKEN_CAPABILITIES,
     readiness: ReadinessSpec::Http(HttpReadiness {
         path: "/health",
@@ -844,6 +848,7 @@ pub(super) static STRATA_SPEC: EngineSpec = EngineSpec {
     family: EngineFamily::Strata,
     variant: None,
     label: "Strata",
+    project_url: Some("https://github.com/Niko1221/Strata"),
     caps: STRATA_CAPABILITIES,
     readiness: ReadinessSpec::Http(HttpReadiness {
         path: "/health",
@@ -932,6 +937,7 @@ pub(super) static POLYSTRATA_SPEC: EngineSpec = EngineSpec {
     family: EngineFamily::Strata,
     variant: Some("poly"),
     label: "PolyStrata",
+    project_url: Some("https://github.com/simplexai-labs/PolyStrata"),
     caps: POLYSTRATA_CAPABILITIES,
     readiness: ReadinessSpec::Http(HttpReadiness {
         path: "/health",

@@ -831,13 +831,14 @@ FORMATS = {
 }
 
 
+
 def support():
     """What each backend can do on this system, as `support_matrix()` words it for Linux."""
     def entry(backend, *, install=True, requirements=(), limitations=()):
         return {"backend": backend, "platform": "linux", "adapter_present": True, "native_supported": True,
                 "install_available": install, "locally_qualified": True, "model_formats": [FORMATS[backend]],
                 "requirements": list(requirements), "limitations": list(limitations),
-                "request_telemetry": copy.deepcopy(TELEMETRY[backend])}
+                "request_telemetry": copy.deepcopy(TELEMETRY[backend]), "project_url": None}  # a fixture carries no real address
     return [entry("llama-cpp"),
             entry("strata",
                   requirements=["Linux on a 64-bit PC and an NVIDIA graphics card with driver 575.51 or newer."],

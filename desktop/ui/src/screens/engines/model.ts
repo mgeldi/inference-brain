@@ -101,6 +101,8 @@ export type Row = Build | Missing;
 export interface Family {
   readonly def: FamilyDef;
   readonly rows: readonly Row[];
+  /** The engine's official project page, as the product's support row of its first backend says; `null` where none is confirmed. */
+  readonly projectUrl: string | null;
 }
 
 export interface Overview {
@@ -330,7 +332,11 @@ function familyRows(family: FamilyDef, inputs: Inputs, running: ReadonlySet<stri
 /** Everything the screen draws. */
 export function overview(inputs: Inputs): Overview {
   const running = inUse(inputs.product, inputs.dashboard);
-  const families = FAMILIES.map((def): Family => ({ def, rows: familyRows(def, inputs, running) })).filter(
+  const families = FAMILIES.map((def): Family => ({
+    def,
+    rows: familyRows(def, inputs, running),
+    projectUrl: inputs.product.support.find((entry) => def.backends.includes(entry.backend))?.project_url ?? null,
+  })).filter(
     (family) => family.rows.length > 0,
   );
   const builds = families.flatMap((family) => family.rows.filter((row): row is Build => row.kind === 'build'));
