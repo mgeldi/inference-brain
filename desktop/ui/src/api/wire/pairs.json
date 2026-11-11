@@ -106,7 +106,7 @@
           },
           {
             "id": "qwen3.6-35b-a3b-iq4-xs",
-            "label": "Qwen3.6 35B-A3B (smaller)",
+            "label": "Qwen3.6 35B-A3B IQ4_XS",
             "summary": "The same mixture-of-experts model in a smaller 4-bit file, for PCs with 32 GB of memory and no graphics card.",
             "summary_de": "Dasselbe Mixture-of-Experts-Modell in einer kleineren 4-Bit-Datei, für PCs mit 32 GB Speicher und ohne Grafikkarte.",
             "role": "also_good",
@@ -279,7 +279,7 @@
               },
               {
                 "id": "qwen3.6-35b-a3b-iq4-xs",
-                "label": "Qwen3.6 35B-A3B (smaller)",
+                "label": "Qwen3.6 35B-A3B IQ4_XS",
                 "summary": "The same mixture-of-experts model in a smaller 4-bit file, for PCs with 32 GB of memory and no graphics card.",
                 "summary_de": "Dasselbe Mixture-of-Experts-Modell in einer kleineren 4-Bit-Datei, für PCs mit 32 GB Speicher und ohne Grafikkarte.",
                 "role": "also_good",
@@ -461,7 +461,7 @@
           },
           {
             "id": "qwen3.6-35b-a3b-iq4-xs",
-            "label": "Qwen3.6 35B-A3B (smaller)",
+            "label": "Qwen3.6 35B-A3B IQ4_XS",
             "summary": "The same mixture-of-experts model in a smaller 4-bit file, for PCs with 32 GB of memory and no graphics card.",
             "summary_de": "Dasselbe Mixture-of-Experts-Modell in einer kleineren 4-Bit-Datei, für PCs mit 32 GB Speicher und ohne Grafikkarte.",
             "role": "also_good",
@@ -635,7 +635,7 @@
               },
               {
                 "id": "qwen3.6-35b-a3b-iq4-xs",
-                "label": "Qwen3.6 35B-A3B (smaller)",
+                "label": "Qwen3.6 35B-A3B IQ4_XS",
                 "summary": "The same mixture-of-experts model in a smaller 4-bit file, for PCs with 32 GB of memory and no graphics card.",
                 "summary_de": "Dasselbe Mixture-of-Experts-Modell in einer kleineren 4-Bit-Datei, für PCs mit 32 GB Speicher und ohne Grafikkarte.",
                 "role": "also_good",
@@ -2013,7 +2013,7 @@
           },
           {
             "id": "qwen3.6-35b-a3b-iq4-xs",
-            "label": "Qwen3.6 35B-A3B (smaller)",
+            "label": "Qwen3.6 35B-A3B IQ4_XS",
             "summary": "The same mixture-of-experts model in a smaller 4-bit file, for PCs with 32 GB of memory and no graphics card.",
             "summary_de": "Dasselbe Mixture-of-Experts-Modell in einer kleineren 4-Bit-Datei, für PCs mit 32 GB Speicher und ohne Grafikkarte.",
             "role": "also_good",
@@ -2191,7 +2191,7 @@
               },
               {
                 "id": "qwen3.6-35b-a3b-iq4-xs",
-                "label": "Qwen3.6 35B-A3B (smaller)",
+                "label": "Qwen3.6 35B-A3B IQ4_XS",
                 "summary": "The same mixture-of-experts model in a smaller 4-bit file, for PCs with 32 GB of memory and no graphics card.",
                 "summary_de": "Dasselbe Mixture-of-Experts-Modell in einer kleineren 4-Bit-Datei, für PCs mit 32 GB Speicher und ohne Grafikkarte.",
                 "role": "also_good",
@@ -2378,7 +2378,7 @@
           },
           {
             "id": "qwen3.6-35b-a3b-iq4-xs",
-            "label": "Qwen3.6 35B-A3B (smaller)",
+            "label": "Qwen3.6 35B-A3B IQ4_XS",
             "summary": "The same mixture-of-experts model in a smaller 4-bit file, for PCs with 32 GB of memory and no graphics card.",
             "summary_de": "Dasselbe Mixture-of-Experts-Modell in einer kleineren 4-Bit-Datei, für PCs mit 32 GB Speicher und ohne Grafikkarte.",
             "role": "also_good",
@@ -2556,7 +2556,7 @@
               },
               {
                 "id": "qwen3.6-35b-a3b-iq4-xs",
-                "label": "Qwen3.6 35B-A3B (smaller)",
+                "label": "Qwen3.6 35B-A3B IQ4_XS",
                 "summary": "The same mixture-of-experts model in a smaller 4-bit file, for PCs with 32 GB of memory and no graphics card.",
                 "summary_de": "Dasselbe Mixture-of-Experts-Modell in einer kleineren 4-Bit-Datei, für PCs mit 32 GB Speicher und ohne Grafikkarte.",
                 "role": "also_good",
@@ -4276,7 +4276,7 @@
           },
           {
             "id": "qwen3.6-35b-a3b-iq4-xs",
-            "label": "Qwen3.6 35B-A3B (smaller)",
+            "label": "Qwen3.6 35B-A3B IQ4_XS",
             "summary": "The same mixture-of-experts model in a smaller 4-bit file, for PCs with 32 GB of memory and no graphics card.",
             "summary_de": "Dasselbe Mixture-of-Experts-Modell in einer kleineren 4-Bit-Datei, für PCs mit 32 GB Speicher und ohne Grafikkarte.",
             "role": "also_good",
@@ -4449,7 +4449,7 @@
               },
               {
                 "id": "qwen3.6-35b-a3b-iq4-xs",
-                "label": "Qwen3.6 35B-A3B (smaller)",
+                "label": "Qwen3.6 35B-A3B IQ4_XS",
                 "summary": "The same mixture-of-experts model in a smaller 4-bit file, for PCs with 32 GB of memory and no graphics card.",
                 "summary_de": "Dasselbe Mixture-of-Experts-Modell in einer kleineren 4-Bit-Datei, für PCs mit 32 GB Speicher und ohne Grafikkarte.",
                 "role": "also_good",
@@ -4666,7 +4666,7 @@
           },
           {
             "id": "qwen3.6-35b-a3b-iq4-xs",
-            "label": "Qwen3.6 35B-A3B (smaller)",
+            "label": "Qwen3.6 35B-A3B IQ4_XS",
             "summary": "The same mixture-of-experts model in a smaller 4-bit file, for PCs with 32 GB of memory and no graphics card.",
             "summary_de": "Dasselbe Mixture-of-Experts-Modell in einer kleineren 4-Bit-Datei, für PCs mit 32 GB Speicher und ohne Grafikkarte.",
             "role": "also_good",
@@ -4840,7 +4840,7 @@
               },
               {
                 "id": "qwen3.6-35b-a3b-iq4-xs",
-                "label": "Qwen3.6 35B-A3B (smaller)",
+                "label": "Qwen3.6 35B-A3B IQ4_XS",
                 "summary": "The same mixture-of-experts model in a smaller 4-bit file, for PCs with 32 GB of memory and no graphics card.",
                 "summary_de": "Dasselbe Mixture-of-Experts-Modell in einer kleineren 4-Bit-Datei, für PCs mit 32 GB Speicher und ohne Grafikkarte.",
                 "role": "also_good",
@@ -5118,7 +5118,7 @@
           },
           {
             "id": "qwen3.6-35b-a3b-iq4-xs",
-            "label": "Qwen3.6 35B-A3B (smaller)",
+            "label": "Qwen3.6 35B-A3B IQ4_XS",
             "summary": "The same mixture-of-experts model in a smaller 4-bit file, for PCs with 32 GB of memory and no graphics card.",
             "summary_de": "Dasselbe Mixture-of-Experts-Modell in einer kleineren 4-Bit-Datei, für PCs mit 32 GB Speicher und ohne Grafikkarte.",
             "role": "also_good",
@@ -5302,7 +5302,7 @@
               },
               {
                 "id": "qwen3.6-35b-a3b-iq4-xs",
-                "label": "Qwen3.6 35B-A3B (smaller)",
+                "label": "Qwen3.6 35B-A3B IQ4_XS",
                 "summary": "The same mixture-of-experts model in a smaller 4-bit file, for PCs with 32 GB of memory and no graphics card.",
                 "summary_de": "Dasselbe Mixture-of-Experts-Modell in einer kleineren 4-Bit-Datei, für PCs mit 32 GB Speicher und ohne Grafikkarte.",
                 "role": "also_good",
@@ -5495,7 +5495,7 @@
           },
           {
             "id": "qwen3.6-35b-a3b-iq4-xs",
-            "label": "Qwen3.6 35B-A3B (smaller)",
+            "label": "Qwen3.6 35B-A3B IQ4_XS",
             "summary": "The same mixture-of-experts model in a smaller 4-bit file, for PCs with 32 GB of memory and no graphics card.",
             "summary_de": "Dasselbe Mixture-of-Experts-Modell in einer kleineren 4-Bit-Datei, für PCs mit 32 GB Speicher und ohne Grafikkarte.",
             "role": "also_good",
@@ -5680,7 +5680,7 @@
               },
               {
                 "id": "qwen3.6-35b-a3b-iq4-xs",
-                "label": "Qwen3.6 35B-A3B (smaller)",
+                "label": "Qwen3.6 35B-A3B IQ4_XS",
                 "summary": "The same mixture-of-experts model in a smaller 4-bit file, for PCs with 32 GB of memory and no graphics card.",
                 "summary_de": "Dasselbe Mixture-of-Experts-Modell in einer kleineren 4-Bit-Datei, für PCs mit 32 GB Speicher und ohne Grafikkarte.",
                 "role": "also_good",
