@@ -16,6 +16,75 @@ across switches. The desktop app, the tray app, the terminal UI
 and the command line are front ends over the daemon: the desktop app speaks to the
 library's `desktop` module, the others talk to the control socket.
 
+## The idea in five minutes
+
+Start here if you want to contribute. The rest of this document is the detail.
+
+Inference Brain is an inference manager. You register models once, each on the
+engine that serves it best (llama.cpp, vLLM, NInfer, FreeToken, Strata or
+PolyStrata), and start, stop and switch them from one place. Clients talk to one
+local endpoint, the gateway, and name the model they want in each request. When a
+request names a model that is not loaded, the gateway asks the daemon to switch:
+stop the running server, start the right engine, wait until it serves, then
+forward the request. One engine alone cannot do that. An agent harness can send
+its orchestrator to a model on Strata and a subagent to a model on NInfer through
+the same address. One model server runs at a time on one GPU, so the two take
+turns; the switch is the cost.
+
+```mermaid
+flowchart LR
+    client["Client<br/>(agent harness, chat app)"] --> gateway["Gateway<br/>inference_gateway"]
+    fronts["Desktop, tray, TUI, ib"] --> control["Control API<br/>control_plane, control_protocol"]
+    gateway --> supervisor["Supervisor<br/>lifecycle, switch, GPU lease"]
+    control --> supervisor
+    supervisor --> adapter["Adapter<br/>backends::adapter(kind)"]
+    adapter --> engine["Backend process<br/>llama-server, vllm, ninfer, ..."]
+    gateway -. "forwards requests over HTTP" .-> engine
+```
+
+**What an adapter is.** A backend is an engine that someone else builds. The
+adapter is the layer between it and Inference Brain: it knows how to start that
+engine and how to tell that it is ready, and nothing outside it needs to. It has
+two halves:
+
+- **Data**, in `src/backend_kind/`: the `BackendKind` variant and its
+  `EngineSpec` (`BackendKind::spec()`, whose `caps` are
+  `BackendKind::capabilities()`): slots, prompt cache, shutdown, readiness,
+  telemetry, the flags it reads (`knobs`) and the rules between them.
+- **Code**, in `src/backends/<name>.rs`: an `EngineAdapter`
+  (`src/backends/adapter.rs`) that names the server program (`program`) and turns
+  a catalog row and a request into a launch command (`render`, pure: it starts
+  nothing). Optional hooks: `passed_on` and `prepare_telemetry`.
+
+The supervisor spawns, watches and stops the process; the gateway carries the
+requests. An adapter does neither. It must not leak its engine into the rest of
+the code either: a difference between backends is a field in the spec or a line
+in the adapter, never an `if kind == ...` at a call site (style rule 12).
+
+**Where to start.**
+
+| I want to ... | Look at |
+| --- | --- |
+| add a backend | [Add a backend](#add-a-backend), `src/backends/`, `src/backend_kind/` |
+| change how a launch is built | the adapter in `src/backends/<name>.rs`, shared steps in `src/backends/common.rs`, `src/launcher.rs` |
+| change routing or switching | `src/inference_gateway/routing.rs`, `src/inference_gateway/switching.rs`, `src/supervisor/` |
+| change a control route | [Add a control route](#add-a-control-route), `src/control_protocol/`, `src/control_plane/mod.rs`, [control-api.md](control-api.md) |
+| change the desktop UI | `desktop/ui/src/` (React front end), `desktop/src-tauri/` (shell), `src/desktop/` (library side) |
+| change an installer or recipe | `src/product/recipes.rs`, `src/product/recipes/`, [backend-installers.md](backend-installers.md) |
+| add a test | [Testing guide](#testing-guide), `src/testkit/`, `tests/`, adapter pins in `src/backends/tests.rs` |
+
+**Adding a backend, roughly.** The [checklist](#add-a-backend) has every field.
+
+1. Add the variant to `BackendKind` and `BackendKind::ALL` in `src/backend_kind/mod.rs`.
+2. Declare `<KIND>_CAPABILITIES` in `src/backend_kind/capabilities.rs` and `<KIND>_SPEC`, with its arm in `BackendKind::spec()` (`src/backend_kind/engine.rs`).
+3. Write `src/backends/<name>.rs` with the `EngineAdapter` (`program`, `render`) and declare it in `src/backends/mod.rs`.
+4. Register it in `adapter(kind)` in `src/backends/adapter.rs`.
+5. Pin its arguments and refusals in `src/backends/tests.rs`.
+6. Add its install recipe in `src/product/recipes.rs` and its support statement in [backend-installers.md](backend-installers.md).
+7. Add an example catalog row ([configuration.md](configuration.md)) and run `scripts/check.sh`.
+
+The compiler points at every exhaustive `match` you still owe.
+
 ## Overview
 
 - One workspace, two packages. The library crate `inference_brain` builds `ib`

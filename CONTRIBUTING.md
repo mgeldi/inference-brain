@@ -41,7 +41,10 @@ The steps, the environment variables and the hook are described in
 [docs/development.md](docs/development.md#checks). The gate uses fake backends
 and synthetic fixtures. It downloads no weights and starts no inference engine.
 
-The module map is in [docs/architecture.md](docs/architecture.md).
+New to the code? Read [The idea in five
+minutes](docs/architecture.md#the-idea-in-five-minutes) first: what the gateway,
+the supervisor and a backend adapter do, and where to start for each kind of
+change. The module map is in [docs/architecture.md](docs/architecture.md).
 [AGENTS.md](AGENTS.md) is the short working brief that coding agents read; it
 is also a fair summary for people.
 
