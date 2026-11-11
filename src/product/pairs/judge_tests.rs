@@ -139,8 +139,9 @@ fn a_model_in_shards_puts_its_dense_bytes_on_the_card_and_all_the_rest_in_memory
     // The card holds the dense bytes alone: with the table in it, the model would not be placed.
     assert_eq!(placed.card_mib, Some(estimate_total(offer, dense, 32_768)));
     assert!(dense + table > 16 * GIB * MIB);
-    // System memory holds the other shard and the table, which the first file's size does not show.
-    assert_eq!(placed.ram_mib, Some((total - dense) / MIB));
+    // System memory holds the other shard's experts; the table is read from disk and stands in
+    // neither pool.
+    assert_eq!(placed.ram_mib, Some((total - dense - table) / MIB));
 }
 
 #[test]

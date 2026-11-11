@@ -63,6 +63,8 @@ mod candidate_tests;
 #[cfg(test)]
 mod chain_prepared_tests;
 #[cfg(test)]
+mod commit_caution_tests;
+#[cfg(test)]
 mod engine_lists_tests;
 #[cfg(test)]
 mod gpus_tests;
@@ -94,6 +96,7 @@ mod wire_tests;
 use super::engine_recommendation::{self, Machine};
 use super::types::ProductSnapshot;
 use crate::model_history::{self, ModelProfileHistory};
+use crate::platform::machine::host_memory;
 use calibrate::Calibration;
 use std::path::Path;
 use world::World;
@@ -153,17 +156,49 @@ pub(crate) fn recommend_snapshot(
     recipes: &engine_recommendation::Library,
     system_gbps: Option<f64>,
 ) -> PairRecommendation {
-    let free_disk_bytes = world::free_disk_bytes(&snapshot.paths.models);
-    recommend_with(snapshot, library, recipes, free_disk_bytes, system_gbps)
+    let host = Host {
+        free_disk_bytes: world::free_disk_bytes(&snapshot.paths.models),
+        system_gbps,
+        // Read once, here, with no lock held: the free commit is a fact of the host the pools stand for.
+        commit_free_mib: host_memory()
+            .and_then(|memory| memory.commit_available_bytes)
+            .map(|bytes| bytes / 1_048_576),
+    };
+    recommend_on(snapshot, library, recipes, host)
 }
 
-/// [`recommend_snapshot`] with the free disk space stated: a test does not ask the disk it runs on.
+/// The facts of the host the recommendation is judged on, read at the edge: a test states its own
+/// and does not ask the disk or the system it runs on.
+#[derive(Clone, Copy)]
+struct Host {
+    free_disk_bytes: Option<u64>,
+    system_gbps: Option<f64>,
+    commit_free_mib: Option<u64>,
+}
+
+/// [`recommend_on`] for a host that reports no commit.
+#[cfg(test)]
 fn recommend_with(
     snapshot: &ProductSnapshot,
     library: &Library,
     recipes: &engine_recommendation::Library,
     free_disk_bytes: Option<u64>,
     system_gbps: Option<f64>,
+) -> PairRecommendation {
+    let host = Host {
+        free_disk_bytes,
+        system_gbps,
+        commit_free_mib: None,
+    };
+    recommend_on(snapshot, library, recipes, host)
+}
+
+/// The recommendation for `snapshot` on the host `host` states.
+fn recommend_on(
+    snapshot: &ProductSnapshot,
+    library: &Library,
+    recipes: &engine_recommendation::Library,
+    host: Host,
 ) -> PairRecommendation {
     let machine = Machine::of(&snapshot.hardware);
     let loaded = library.read(&snapshot.paths.root.join(DATA_DIR));
@@ -191,13 +226,14 @@ fn recommend_with(
     };
     evidence.append(&mut library.usage_figures(&source, &read_history));
     let mut pools = judge::Pools::of(&machine);
-    pools.system_gbps = system_gbps;
+    pools.system_gbps = host.system_gbps;
+    pools.commit_free_mib = host.commit_free_mib;
     let mut world = World {
         pools,
         machine: &machine,
         engines,
         models: &snapshot.catalog.models,
-        free_disk_bytes,
+        free_disk_bytes: host.free_disk_bytes,
         evidence: &evidence,
         calibration: Calibration::default(),
     };

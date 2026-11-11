@@ -87,8 +87,7 @@ pub(crate) fn active_bytes(offer: &Offer) -> Option<u64> {
     let Some(experts) = offer.experts() else {
         return Some(size);
     };
-    let table = offer.header.table_bytes.unwrap_or(0);
-    let routed = u128::from(size.saturating_sub(experts.dense_bytes.saturating_add(table)));
+    let routed = u128::from(offer.expert_bytes()?);
     let active = routed * u128::from(experts.used) / u128::from(experts.count.max(1));
     Some(
         experts
@@ -182,6 +181,7 @@ pub(crate) fn same_placement(offer: &Offer, figure: &Evidence, kind: PlacementKi
         card_gbps: None,
         // The rig of a measurement is another PC: this PC's own figure says nothing about it.
         system_gbps: None,
+        commit_free_mib: None,
     };
     judge::place(offer, &rig).is_some_and(|placed| placed.kind == kind)
 }

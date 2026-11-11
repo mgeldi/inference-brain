@@ -280,20 +280,51 @@ fn commit_need(figures: PackFigures, on_card: u64) -> Option<u64> {
     )
 }
 
+/// What a launch charges the host's commit and what the host can still grant, in MiB.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) struct CommitShort {
+    pub(crate) need_mib: u64,
+    pub(crate) free_mib: u64,
+}
+
+/// The commit a placed launch charges ([`commit_need`]) when it, with `headroom_mib` beside it, is
+/// more than the host reports free. `None` where the host reports none (Linux), where the row is
+/// not placed on the card and in memory, and where the figures do not add up.
+fn commit_short(
+    placement: &Placement,
+    figures: PackFigures,
+    memory: &MemoryFacts,
+    headroom_mib: u64,
+) -> Option<CommitShort> {
+    let (FitVerdict::Gpu | FitVerdict::SystemMemory, Some(on_card), Some(free_mib)) =
+        (placement.verdict, placement.on_card, memory.commit_free_mib)
+    else {
+        return None;
+    };
+    let need_mib = commit_need(figures, on_card)?;
+    (need_mib.saturating_add(headroom_mib) > free_mib).then_some(CommitShort { need_mib, free_mib })
+}
+
+/// The shortfall of a launch against the free commit of `memory`, asked before a model is on disk
+/// (the pair recommendation's rule): the launch rule's own arithmetic with `headroom_mib` kept
+/// beside the charge.
+pub(crate) fn commit_shortfall(
+    figures: PackFigures,
+    memory: &MemoryFacts,
+    headroom_mib: u64,
+) -> Option<CommitShort> {
+    commit_short(&place(figures, memory), figures, memory, headroom_mib)
+}
+
 /// `placement`, turned to `does_not_fit` when the host reports less free commit than the launch
 /// charges ([`commit_need`]); unchanged where the host reports none (Linux) or the row is not placed.
 fn within_commit(placement: Placement, figures: PackFigures, memory: &MemoryFacts) -> Placement {
-    let (FitVerdict::Gpu | FitVerdict::SystemMemory, Some(on_card), Some(free)) =
-        (placement.verdict, placement.on_card, memory.commit_free_mib)
-    else {
-        return placement;
-    };
-    match commit_need(figures, on_card) {
-        Some(need) if need > free => Placement {
+    match commit_short(&placement, figures, memory, 0) {
+        Some(_) => Placement {
             verdict: FitVerdict::DoesNotFit,
             on_card: None,
         },
-        _ => placement,
+        None => placement,
     }
 }
 

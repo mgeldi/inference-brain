@@ -149,6 +149,17 @@ pub enum ManualBecause {
     EngineAdopt,
 }
 
+/// A fact about this PC's state that the pair is offered despite. The window words it; a pair with
+/// a caution ranks below every pair without one, and is never the top while one without exists.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum PairCaution {
+    /// The host grants less Windows commit than the pair would charge (and keeps a margin for): a
+    /// start may fail. `needs_mib` is the charge rounded up and `free_mib` the free commit rounded
+    /// down, both to a quarter GiB so that the snapshot does not move with every program.
+    CommitTight { needs_mib: u64, free_mib: u64 },
+}
+
 /// One model with one engine, as the window shows it.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Pair {
@@ -189,6 +200,9 @@ pub struct Pair {
     /// and the system memory (MiB, reserve included) it needs as `processor`: the hardware class.
     pub needs_card_mib: Option<u64>,
     pub needs_ram_mib: Option<u64>,
+    /// What this PC's state speaks against, empty for a clean pair.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub cautions: Vec<PairCaution>,
 }
 
 /// How many pairs of the list were left out, by cause.

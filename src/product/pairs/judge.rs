@@ -36,11 +36,12 @@
 use super::candidate::CandidateFloor;
 use super::gpus;
 use super::offer::{Experts, Offer};
-use super::types::{JudgedOn, Placement, PlacementKind, Pool, ProcessorBecause};
+use super::types::{JudgedOn, PairCaution, Placement, PlacementKind, Pool, ProcessorBecause};
+use crate::backend_kind::fit_rules::{ExpertCache, ExpertHold, PackFigures, PleIo};
 use crate::launch::estimate::{EstimateInput, EstimateParts, FIXED_MIB};
 use crate::launch::kv_size::KvSize;
 use crate::launch::projector::ProjectorBytes;
-use crate::launcher::fit::resident;
+use crate::launcher::fit::{pack, resident};
 use crate::launcher::preflight::{Holding, MemoryFacts, MemoryReading};
 use crate::product::engine_recommendation::Machine;
 use crate::product::service::hf::SPACE_MARGIN_BYTES;
@@ -70,6 +71,12 @@ pub(crate) const PROCESSOR_GPU_LAYERS: u32 = 0;
 /// The free disk space a download leaves, which a pair that does not fit there is left out for: the
 /// download's own margin.
 pub(crate) const DISK_MARGIN_BYTES: u64 = SPACE_MARGIN_BYTES;
+/// What a pack placement keeps free of the host's commit beside its charge, MiB: the launch rule's own
+/// 4 GiB of headroom, kept here for the programs the host runs. A comfort rule of the recommendation.
+pub(crate) const COMMIT_HEADROOM_MIB: u64 = 4_096;
+/// The commit figures of a caution are rounded to this many MiB, so that a snapshot does not move
+/// with every program the host starts.
+const COMMIT_STEP_MIB: u64 = 256;
 
 /// The memory of a machine as the judge reads it: the card with the most memory, its count, the
 /// system memory, the bandwidth of that card, and the bandwidth of that system memory. A figure of
@@ -88,6 +95,10 @@ pub(crate) struct Pools {
     /// while no figure of this PC is kept: the estimate then assumes
     /// [`speed::SYSTEM_BANDWIDTH_GBPS`](super::speed::SYSTEM_BANDWIDTH_GBPS).
     pub(crate) system_gbps: Option<f64>,
+    /// The Windows commit this PC can still grant, MiB (`platform::machine`), read once per
+    /// recommendation by whoever builds the pools. `None` where the host reports none (Linux): no
+    /// pair is cautioned.
+    pub(crate) commit_free_mib: Option<u64>,
 }
 
 impl Pools {
@@ -99,6 +110,7 @@ impl Pools {
             cards: machine.card_count(),
             ram_mib: machine.ram_mib.filter(|mib| *mib > 0),
             system_gbps: None,
+            commit_free_mib: None,
         }
     }
 
@@ -250,7 +262,7 @@ fn with_experts(offer: &Offer, kv: KvSize, pools: &Pools, card: u64) -> Option<P
     let size = offer.total_bytes()?;
     let (card_budget, ram_budget) = (pools.card_budget()?, pools.ram_budget()?);
     let memory = memory_of(card, pools.ram_mib);
-    let expert_mib = size.saturating_sub(experts.dense_bytes) / MIB;
+    let expert_mib = offer.expert_bytes()? / MIB;
     let ram = pools.ram_mib?;
     let in_memory = match offer.floor {
         Some(floor) => ram >= floor.ram_mib && card.saturating_add(ram) >= floor.memory_mib,
@@ -364,4 +376,55 @@ pub(crate) fn demand_mib(offer: &Offer, pool: Pool) -> Option<u64> {
 pub(crate) fn disk_short(download_bytes: u64, free_bytes: Option<u64>) -> bool {
     download_bytes > 0
         && free_bytes.is_some_and(|free| download_bytes.saturating_add(DISK_MARGIN_BYTES) > free)
+}
+
+/// The cautions of `placement` of `offer` on a machine with `pools`: what the machine's present
+/// state speaks against, though the hardware holds the pair. Empty where nothing is known or nothing
+/// speaks against it.
+pub(crate) fn cautions(offer: &Offer, placement: &Placement, pools: &Pools) -> Vec<PairCaution> {
+    commit_caution(offer, placement, pools)
+        .into_iter()
+        .collect()
+}
+
+/// A pack placement (a prepared model with its experts split over the card and system memory) whose
+/// commit charge, with [`COMMIT_HEADROOM_MIB`] beside it, is more than the host can still grant.
+/// The charge is the launch rule's own (`launcher::fit::pack::commit_shortfall`), asked with the
+/// card's budget in place of the card's free memory.
+fn commit_caution(offer: &Offer, placement: &Placement, pools: &Pools) -> Option<PairCaution> {
+    let free = pools.commit_free_mib?;
+    if !offer.prepares() || placement.kind != PlacementKind::ExpertsInMemory {
+        return None;
+    }
+    let figures = pack_figures(offer, placement.context)?;
+    let mut memory = memory_of(pools.card_mib?, pools.ram_mib);
+    memory.commit_free_mib = Some(free);
+    let short = pack::commit_shortfall(figures, &memory, COMMIT_HEADROOM_MIB)?;
+    Some(PairCaution::CommitTight {
+        needs_mib: short.need_mib.next_multiple_of(COMMIT_STEP_MIB),
+        free_mib: short.free_mib - short.free_mib % COMMIT_STEP_MIB,
+    })
+}
+
+/// The header of `offer` as the figures of the pack rule, at `context`: the one adapter between
+/// what a candidate states and what the launch rule reads of a row. The experts are the file less
+/// the dense part and the table; the table stands in no commit (the engine reads it from disk), no
+/// KV is pinned, and the experts the card does not hold stand whole in system memory.
+fn pack_figures(offer: &Offer, context: u32) -> Option<PackFigures> {
+    let experts = offer.experts()?;
+    let table = offer.header.table_bytes.unwrap_or(0);
+    Some(PackFigures {
+        dense_mib: Some(experts.dense_bytes / MIB),
+        expert_mib: Some(offer.expert_bytes()? / MIB),
+        table_mib: Some(table / MIB),
+        kv_window_mib: Some(offer.kv()?.mib(u64::from(context), 1)),
+        kv_pinned_mib: Some(0),
+        reserve_mib: Some(0),
+        projector_mib: Some(0),
+        draft_mib: Some(0),
+        expert_cache: Some(ExpertCache::Auto),
+        hold: ExpertHold::Arena,
+        ple_io: Some(PleIo::Direct),
+        allowance_mib: FIXED_MIB,
+    })
 }

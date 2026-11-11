@@ -90,6 +90,18 @@ impl Offer {
         })
     }
 
+    /// The bytes of the routed experts: every file less the dense part and the table (a per-layer
+    /// lookup table is neither; the engine reads it from disk). Without a table the file less the
+    /// dense part. `None` when the size or the dense part is not stated.
+    pub(crate) fn expert_bytes(&self) -> Option<u64> {
+        let table = self.header.table_bytes.unwrap_or(0);
+        Some(
+            (self.total_bytes()?)
+                .saturating_sub(self.header.dense_bytes?)
+                .saturating_sub(table),
+        )
+    }
+
     /// The cache of the model, from the header's figures, as the daemon sizes it at the engine's
     /// default precision (f16). `None` when the header states too little for a shape.
     pub(crate) fn shape(&self) -> Option<KvShape> {

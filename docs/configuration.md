@@ -1466,6 +1466,14 @@ the same kind the engine with the better place in the engine ranking stays.
   only by them.
 - **The hardware class** (`needs_card_mib`, `needs_ram_mib`): the smallest card, and the smallest
   system memory, that hold the pair at its `min_context`, with the reserve added back.
+- **Cautions** (`cautions`, empty for a clean pair): what the PC's present state speaks against, though the
+  hardware holds the pair. One kind so far, `commit_tight` (`needs_mib`, `free_mib`, rounded to a
+  quarter GiB): a pair placed by the Pack rule whose Windows commit charge, as `launcher::fit::pack`
+  counts it at launch (`commit_shortfall`), plus 4 GiB, is more than the commit the host can still
+  grant. The charge is worked out from the header: dense part, cache, allowance, every expert once
+  and the experts the card caches once more. A pair with a caution stays offered, ranks below every
+  pair without one (it is never the top while one without exists) and stays in its engine's list.
+  A host that reports no commit (Linux) cautions nothing.
 - **The speed.** A figure is **measured** when a [tuning recipe](#tuning-recipes) with
   `status = "measured"` and a `[throughput]` measured this model (`model.repo` and `model.file`) on
   this engine on a rig of this PC's class: the same class rule as the engine recommendation
@@ -1615,7 +1623,7 @@ and `value_length`). Each stated figure is a whole number from 1 to 4294967296.
 | `key_length` | integer | no | none | The size of a key head. |
 | `value_length` | integer | no | none | The size of a value head. |
 | `dense_bytes` | integer | no | none | The bytes of the tensors that are not routed experts and not a table (all of a dense model's), summed over every shard. The judge puts this on the card. |
-| `table_bytes` | integer | no | none | The bytes of a lookup table that is neither dense nor an expert (a per-layer embedding table), summed over every shard; none when the model has no table. It stays in system memory and a token reads one row of it, so the speed estimate leaves it out. With `dense_bytes` it is at most the size of all the files. |
+| `table_bytes` | integer | no | none | The bytes of a lookup table that is neither dense nor an expert (a per-layer embedding table), summed over every shard; none when the model has no table. The engine reads it from disk (it is neither on the card nor held in system memory) and a token reads one row of it, so the judge and the speed estimate leave it out. With `dense_bytes` it is at most the size of all the files. |
 | `expert_count` | integer | no | none | The routed experts of a mixture-of-experts model; stated with `expert_used_count` and `dense_bytes`. |
 | `expert_used_count` | integer | no | none | The experts that work on each token, 1 up to `expert_count`. |
 | `sliding_window` | integer | no | none | The window of the sliding-window layers, where the file states it. Without the pattern that says which layers slide, every layer is counted at the full context, as the daemon counts it. |

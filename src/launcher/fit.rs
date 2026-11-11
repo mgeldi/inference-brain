@@ -63,7 +63,7 @@ use crate::protocol::models::{
 
 pub(crate) mod draft;
 pub(crate) mod flags;
-mod pack;
+pub(crate) mod pack;
 pub(crate) mod resident;
 pub(crate) use resident::ResidentSplit;
 #[cfg(test)]

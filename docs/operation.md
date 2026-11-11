@@ -331,6 +331,10 @@ recommendation when the library has a top pair for either purpose, and at the mo
 has none. When no model of the list fits, the step says why (the memory, the disk space or an
 unreadable memory) and "Choose manually" is its one way on.
 
+When Windows has little commit left (the memory reservation the system grants, which a model on the
+card also uses up), a pair that needs more than is free, with 4 GiB to spare, is still offered with a
+caution: it is never the top while a pair without one exists, and the list per engine still shows it.
+
 The setup's first write, installing or adopting an engine, makes the catalog: a starter
 (`schema = 2`, no model) in the file `app.toml` names as `config`, else in the directory
 that holds `app.toml` (for example `~/.config/inference-brain/inference-brain.models.toml`),

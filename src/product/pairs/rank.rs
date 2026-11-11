@@ -258,12 +258,14 @@ fn judge_one(world: &World<'_>, index: usize, offer: &Offer) -> Option<Scored> {
     let placement = judge::place(offer, &world.pools)?;
     let rate = speed::speed_of(offer, &placement, world)?;
     let context = placement.context;
-    let pair = pair_of(
+    let cautions = judge::cautions(offer, &placement, &world.pools);
+    let mut pair = pair_of(
         world,
         offer,
         SetupRoute::OneButton,
         Some((placement, rate.shown)),
     );
+    pair.cautions = cautions;
     Some(Scored {
         score: score_of(offer.quality, rate.tokens_per_second, context),
         short_disk: judge::disk_short(pair.download_bytes, world.free_disk_bytes),
@@ -328,6 +330,7 @@ fn pair_of(
         lead: None,
         needs_card_mib: needs.card_mib,
         needs_ram_mib: needs.ram_mib,
+        cautions: Vec::new(),
     }
 }
 
@@ -363,11 +366,16 @@ fn score_of(quality: QualityTier, tokens_per_second: f64, context: u32) -> f64 {
         * context_factor(context)
 }
 
-/// Highest score first, then the faster, then the smaller download, then the file order.
+/// A pair without a caution first, then highest score first, then the faster, then the smaller
+/// download, then the file order. A caution is a fact of the PC's present state (see `PairCaution`):
+/// a pair that carries one is never ahead of one that does not, and stays in its engine's list.
 fn order(left: &Scored, right: &Scored) -> Ordering {
     right
-        .score
-        .total_cmp(&left.score)
+        .pair
+        .cautions
+        .is_empty()
+        .cmp(&left.pair.cautions.is_empty())
+        .then_with(|| right.score.total_cmp(&left.score))
         .then_with(|| right.tps.total_cmp(&left.tps))
         .then_with(|| left.pair.download_bytes.cmp(&right.pair.download_bytes))
         .then_with(|| left.index.cmp(&right.index))
