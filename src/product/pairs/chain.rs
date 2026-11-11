@@ -150,6 +150,9 @@ struct Chain<'a> {
     resolved: &'a Resolved,
     driver: &'a JobHandle,
     progress: SetupProgress,
+    /// The bytes of the files before the one that downloads and the bytes of all of them, when one
+    /// bar covers several files (`jobs::mirror`); `(0, None)` shows each job as it is.
+    span: (u64, Option<u64>),
 }
 
 /// Runs the setup to its end. The driver job shows every transition (`set_setup`) and the progress
@@ -161,6 +164,7 @@ pub(crate) fn run(door: &dyn SetupDoor, resolved: &Resolved, driver: &JobHandle)
         resolved,
         driver,
         progress: SetupProgress::begin(&resolved.offer.id, &resolved.offer.label),
+        span: (0, None),
     };
     chain.publish();
     let done = chain.go()?;
@@ -297,7 +301,7 @@ impl Chain<'_> {
                 Some(job) if !matches!(job.status, JobStatus::Queued | JobStatus::Running) => {
                     return Waited::Settled(Box::new(job));
                 }
-                Some(job) => self.driver.mirror(&job),
+                Some(job) => self.driver.mirror(&job, self.span),
             }
             self.door.pause();
         }

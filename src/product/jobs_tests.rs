@@ -400,7 +400,7 @@ fn mirroring_a_sub_job_copies_its_progress_and_leaves_the_status_and_the_setup_a
     driver.running(JobStage::Preflight, "Preparing");
     driver.set_setup(SetupProgress::begin("qwen3-8b", "Qwen3 8B"));
 
-    driver.mirror(&snapshot_of(&store, &sub));
+    driver.mirror(&snapshot_of(&store, &sub), (0, None));
 
     let mirrored = snapshot_of(&store, &driver);
     assert_eq!(mirrored.stage, JobStage::Downloading);

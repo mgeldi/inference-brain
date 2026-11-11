@@ -10,9 +10,18 @@ use crate::product::engine_recommendation::Machine;
 use crate::product::pairs::judge::Pools;
 use crate::product::pairs::prepared::{places, row_fields};
 use crate::product::pairs::progress::{FailBecause, PartState, SetupPart};
+use crate::product::pairs::setup::Resolved;
 use crate::product::service::hf::model_target;
 use crate::product::types::{ModelDraft, ProductAction, ProductSnapshot};
 use serde_json::json;
+
+/// The bytes of the model file and of the extra files, the whole one bar shows. Replaced by
+/// `Offer::total_bytes()` once that exists.
+fn total_bytes(resolved: &Resolved) -> u64 {
+    (resolved.offer.extra.iter()).fold(resolved.size_bytes, |sum, x| {
+        sum.saturating_add(x.size_bytes)
+    })
+}
 
 impl Chain<'_> {
     /// The catalog key of the model, after its files are here, prepared and registered.
@@ -25,9 +34,12 @@ impl Chain<'_> {
                 .iter()
                 .map(|x| (&x.file, x.size_bytes, &x.sha256)),
         );
+        self.span = (0, Some(total_bytes(resolved)));
         for (file, size, sha256) in files {
             self.fetch(&facts, file, size, sha256)?;
+            self.span.0 += size;
         }
+        self.span = (0, None);
         let pair = offer.id.clone();
         let action = ProductAction::PrepareModel {
             pair,

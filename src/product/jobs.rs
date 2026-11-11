@@ -193,13 +193,19 @@ impl JobHandle {
     }
 
     /// Copies the stage, the progress, the bytes and the words of the sub-job `sub` that runs now;
-    /// the status, the result and the setup stay the driver's own.
-    pub(super) fn mirror(&self, sub: &JobSnapshot) {
+    /// the status, the result and the setup stay the driver's own. `(base, total)` makes one bar of
+    /// successive downloads: `base` bytes are done before `sub` begins, and `total` (when known) is
+    /// the whole; `(0, None)` shows `sub` as it is.
+    pub(super) fn mirror(&self, sub: &JobSnapshot, (base, total): (u64, Option<u64>)) {
+        let downloaded = base.saturating_add(sub.downloaded_bytes);
         self.update(|snapshot| {
             snapshot.stage = sub.stage.clone();
-            snapshot.progress = sub.progress;
-            snapshot.downloaded_bytes = sub.downloaded_bytes;
-            snapshot.total_bytes = sub.total_bytes;
+            snapshot.progress = total
+                .filter(|total| *total > 0)
+                .map(|total| (downloaded as f32 / total as f32).clamp(0.0, 1.0))
+                .or(sub.progress);
+            snapshot.downloaded_bytes = downloaded;
+            snapshot.total_bytes = total.or(sub.total_bytes);
             snapshot.message = sub.message.clone();
         });
     }

@@ -13,9 +13,11 @@ use crate::backend_kind::BackendKind;
 use crate::product::ProductSnapshot;
 use crate::product::jobs::JobStore;
 use crate::product::types::{ProductAction, RuntimeOwnership};
+use crate::sync::LockExt;
 use crate::testkit::TempDir;
 use serde_json::json;
 use std::path::PathBuf;
+use std::sync::{Arc, Mutex};
 
 const REPO: &str = "example-org/Example-Prepared-GGUF";
 const FILE: &str = "Example-Q4_K_M.gguf";
@@ -206,4 +208,62 @@ fn a_cancel_during_the_preparation_ends_the_chain_cancelled_at_the_model() {
         (PartState::Cancelled, SetupPart::Model)
     );
     assert_eq!(progress.start, PartState::Waiting);
+}
+
+/// The bytes and the total the driver showed at each look at a running download.
+fn shown_while_downloading(door: &Scripted, resolved: &Resolved) -> Vec<(u64, Option<u64>)> {
+    let store = JobStore::default();
+    let handle = store.create("Set up", PathBuf::from("driver.log"));
+    let (reader, shown) = (store, Arc::new(Mutex::new(Vec::new())));
+    let sink = Arc::clone(&shown);
+    door.on_pause(Box::new(move |_| {
+        if let Some(job) = reader.snapshots().first() {
+            sink.lock_recover()
+                .push((job.downloaded_bytes, job.total_bytes));
+        }
+    }));
+    let _ = run(door, resolved, &handle);
+    shown.lock_recover().clone()
+}
+
+#[test]
+fn one_bar_counts_the_bytes_of_all_files_and_reaches_the_total_once() {
+    let temp = TempDir::new("pairs-chain-prepared-bar");
+    let replies = vec![
+        Reply::slow(&[(500, 1_000)], json!({})),
+        Reply::slow(&[(400, 1_000), (1_000, 1_000)], json!({})),
+        Reply::done(json!({})),
+        Reply::done(json!({})),
+    ];
+    let door = Scripted::new(with_engine(&temp), replies);
+
+    let shown = shown_while_downloading(&door, &prepared());
+
+    let bytes = shown.iter().map(|(done, _)| *done).collect::<Vec<_>>();
+    assert_eq!(
+        bytes,
+        [500, 1_400, 2_000],
+        "the second file adds to the first"
+    );
+    assert!(shown.iter().all(|(_, total)| *total == Some(2_000)));
+}
+
+#[test]
+fn a_retry_after_a_failed_second_file_starts_at_the_bytes_of_the_first() {
+    let temp = TempDir::new("pairs-chain-prepared-bar-retry");
+    let first = vec![Reply::slow(&[(500, 1_000)], json!({})), Reply::fails("cut")];
+    let door = Scripted::new(with_engine(&temp), first);
+    assert_eq!(shown_while_downloading(&door, &prepared()).len(), 1);
+
+    let facts = with_engine(&temp);
+    put_files(&facts, &[FILE]);
+    let again = vec![Reply::slow(&[(0, 1_000), (300, 1_000)], json!({}))];
+    let door = Scripted::new(facts, again);
+
+    let bytes = shown_while_downloading(&door, &prepared())
+        .iter()
+        .map(|(done, _)| *done)
+        .collect::<Vec<_>>();
+
+    assert_eq!(bytes, [1_000, 1_300], "never below the first file's bytes");
 }
