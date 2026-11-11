@@ -437,6 +437,33 @@ fn the_files_the_steps_make_and_the_arguments_stay_inside_their_places() {
 }
 
 #[test]
+fn an_argument_with_a_path_separator_starts_with_a_placeholder() {
+    let with = |from: &str, to: &str| refusal(&prepared_file(PREPARED_TAIL).replacen(from, to, 1));
+    for arg in [
+        "/etc/x",
+        "C:\\\\x",
+        "data/x",
+        "--out=/tmp/x",
+        "--out={work}/x",
+    ] {
+        let words = with("\"{work}\"]", &format!("\"{arg}\"]"));
+        assert!(words.contains("prepare.args"), "{arg}: {words}");
+        let own_words = arg.starts_with("data") || arg.contains("{work}");
+        assert!(
+            !own_words || words.contains("does not start with a placeholder"),
+            "{arg}: {words}"
+        );
+    }
+    let row = with("\"{model}\"]", "\"/home/user\"]");
+    assert!(row.contains("row_args"), "{row}");
+    // A placeholder first, and values with no separator at all, are accepted.
+    for arg in ["{work}/x", "{model}", "--flag", "7"] {
+        let tail = PREPARED_TAIL.replacen("\"{work}\"]", &format!("\"{arg}\"]"), 1);
+        check::parse("p.toml", &prepared_file(&tail)).expect("accepted");
+    }
+}
+
+#[test]
 fn the_extra_files_state_a_bare_name_a_size_and_a_digest() {
     let with = |from: &str, to: &str| refusal(&prepared_file(PREPARED_TAIL).replacen(from, to, 1));
     assert!(with("draft.bin", "../../x").contains("extra.file"));

@@ -1,7 +1,8 @@
 //! Where the files of a prepared model are, and the steps and row arguments of its candidate with
 //! those places filled in. Pure text: nothing here reads a file or starts a program. The candidate
-//! was checked at load (`check`), so a placeholder that is still unknown here is an error, never
-//! passed through. `service::prepare_model` runs what `runs` returns.
+//! was checked at load (`check`, which asks `unknown_word` here), so a placeholder that is still
+//! unknown when it is expanded is an error, never passed through. `service::prepare_model` runs
+//! what `runs` returns.
 
 #![cfg_attr(
     not(test),
@@ -13,8 +14,16 @@
 
 use super::judge::card_reserve;
 use super::offer::Offer;
-use crate::product::types::PrepareRun;
 use std::path::{Path, PathBuf};
+
+/// One step of the preparation with its places filled in: the tool below the runtime, its
+/// arguments, and the file it makes.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct Run {
+    pub(crate) tool: String,
+    pub(crate) args: Vec<String>,
+    pub(crate) makes: PathBuf,
+}
 
 /// A placeholder that has no place, or a place that is not text.
 #[derive(Debug, PartialEq, Eq, thiserror::Error)]
@@ -25,12 +34,14 @@ pub(crate) enum ExpandError {
     NotText { path: PathBuf },
 }
 
-/// The places a candidate's text names: `{model}`, `{work}` and `{extraN}`.
+/// The places a candidate's text names: `{model}`, `{work}`, `{extraN}` and, in a row, `{reserve}`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct Places {
     model: PathBuf,
     work: PathBuf,
     extras: Vec<PathBuf>,
+    /// The engine's memory reserve on the largest card, in MiB, where the card is known.
+    reserve: Option<u64>,
 }
 
 impl Places {
@@ -39,17 +50,27 @@ impl Places {
         &self.work
     }
 
-    fn get(&self, word: &str) -> Option<&Path> {
-        match word {
-            "model" => Some(&self.model),
-            "work" => Some(&self.work),
-            _ => self.extras.get(extra_index(word)?).map(PathBuf::as_path),
-        }
+    fn value(&self, word: &str) -> Result<String, ExpandError> {
+        let unknown = || ExpandError::Unknown {
+            word: word.to_owned(),
+        };
+        let path = match word {
+            "model" => &self.model,
+            "work" => &self.work,
+            "reserve" => return self.reserve.map(|mib| mib.to_string()).ok_or_else(unknown),
+            _ => self
+                .extras
+                .get(extra_index(word).ok_or_else(unknown)?)
+                .ok_or_else(unknown)?,
+        };
+        path.to_str()
+            .map(str::to_owned)
+            .ok_or_else(|| ExpandError::NotText { path: path.clone() })
     }
 }
 
 /// The N of `extraN`: digits only, no leading zero, the one spelling the expansion reads.
-pub(super) fn extra_index(word: &str) -> Option<usize> {
+fn extra_index(word: &str) -> Option<usize> {
     let n = word.strip_prefix("extra")?;
     if !n.bytes().all(|b| b.is_ascii_digit()) || (n.len() > 1 && n.starts_with('0')) {
         return None;
@@ -57,8 +78,8 @@ pub(super) fn extra_index(word: &str) -> Option<usize> {
     n.parse().ok()
 }
 
-/// The places of `offer` whose model file is `model`: its extra files beside it, and a work folder
-/// next to it.
+/// The places of `offer` whose model file is `model`: its extra files beside it, and the work
+/// folder next to it (`<model>.prepared`), the one place that folder is named.
 pub(crate) fn places(offer: &Offer, model: &Path) -> Places {
     let folder = model.parent().unwrap_or(model);
     Places {
@@ -69,6 +90,7 @@ pub(crate) fn places(offer: &Offer, model: &Path) -> Places {
             .iter()
             .map(|extra| folder.join(&extra.file))
             .collect(),
+        reserve: None,
     }
 }
 
@@ -79,27 +101,38 @@ pub(crate) fn expand(text: &str, places: &Places) -> Result<String, ExpandError>
     let mut rest = text;
     while let Some((before, after)) = rest.split_once('{') {
         out.push_str(before);
-        let unknown = |word: &str| ExpandError::Unknown {
-            word: word.to_owned(),
-        };
-        let (word, tail) = after.split_once('}').ok_or_else(|| unknown(after))?;
-        let path = places.get(word).ok_or_else(|| unknown(word))?;
-        out.push_str(path.to_str().ok_or_else(|| ExpandError::NotText {
-            path: path.to_path_buf(),
-        })?);
+        let (word, tail) = after.split_once('}').ok_or_else(|| ExpandError::Unknown {
+            word: after.to_owned(),
+        })?;
+        out.push_str(&places.value(word)?);
         rest = tail;
     }
     out.push_str(rest);
     Ok(out)
 }
 
+/// The first placeholder of `text` that a candidate with `extras` extra files cannot fill, asked
+/// of `expand` itself; `reserve` says whether the text is a row's.
+pub(super) fn unknown_word(text: &str, extras: usize, reserve: bool) -> Option<String> {
+    let dummy = Places {
+        model: PathBuf::new(),
+        work: PathBuf::new(),
+        extras: vec![PathBuf::new(); extras],
+        reserve: reserve.then_some(0),
+    };
+    match expand(text, &dummy) {
+        Err(ExpandError::Unknown { word }) => Some(word),
+        _ => None,
+    }
+}
+
 /// The steps of `offer` with every argument and made file expanded.
-pub(crate) fn runs(offer: &Offer, places: &Places) -> Result<Vec<PrepareRun>, ExpandError> {
+pub(crate) fn runs(offer: &Offer, places: &Places) -> Result<Vec<Run>, ExpandError> {
     offer
         .prepare
         .iter()
         .map(|step| {
-            Ok(PrepareRun {
+            Ok(Run {
                 tool: step.tool.clone(),
                 args: step
                     .args
@@ -112,21 +145,20 @@ pub(crate) fn runs(offer: &Offer, places: &Places) -> Result<Vec<PrepareRun>, Ex
         .collect()
 }
 
-/// The arguments of the model's row: its `row_args` expanded, and the engine's memory reserve on the
-/// largest card (`card_mib`) when the card is known.
+/// The arguments of the model's row: its `row_args` expanded, `{reserve}` being the engine's
+/// memory reserve on the largest card (`card_mib`) where the card is known.
 pub(crate) fn row_fields(
     offer: &Offer,
     places: &Places,
     card_mib: Option<u64>,
 ) -> Result<Vec<String>, ExpandError> {
-    let mut args = offer
+    let places = Places {
+        reserve: card_mib.map(card_reserve),
+        ..places.clone()
+    };
+    offer
         .row_args
         .iter()
-        .map(|arg| expand(arg, places))
-        .collect::<Result<Vec<_>, _>>()?;
-    if let Some(card) = card_mib {
-        args.push("--vram-reserve-mib".to_owned());
-        args.push(card_reserve(card).to_string());
-    }
-    Ok(args)
+        .map(|arg| expand(arg, &places))
+        .collect()
 }

@@ -563,7 +563,7 @@ fn live_users(catalog: &Config, key: &str) -> Vec<(String, Vec<PathBuf>)> {
 /// Whether `path` lies inside `directory`, read as the text of the two paths says it: no symlink is
 /// followed, because the question is what the catalog named, not where the operating system ends
 /// up. A `..` that climbs out answers `false`, and that is the case this bounds.
-pub(super) fn inside(directory: &Path, path: &Path) -> bool {
+fn inside(directory: &Path, path: &Path) -> bool {
     let base = normalise(directory);
     let found = normalise(path);
     found.starts_with(&base) && base != found
@@ -583,7 +583,7 @@ fn overlaps(part: &Path, other: &Path) -> bool {
 /// model directory followed the same way: a folder of the model directory that is a symlink to
 /// somewhere else is not the model directory, and nothing is deleted through it. The last
 /// component is not followed — a symlink artifact is removed as the link.
-pub(super) fn really_inside(model_dir: &Path, path: &Path) -> bool {
+fn really_inside(model_dir: &Path, path: &Path) -> bool {
     let Some(parent) = path.parent() else {
         return false;
     };

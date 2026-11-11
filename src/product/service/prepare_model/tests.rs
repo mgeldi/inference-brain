@@ -1,10 +1,14 @@
-//! The steps of a preparation against invented tools: the checks that come first, the skip of a
-//! step whose file is there, and the order. The portable cases start the test binary itself, which
-//! ends with success when given a filter that matches nothing and with failure on an unknown flag.
+//! The steps of a preparation against invented tools: the check of the tool, the marker that says a
+//! step is done, the flags and the log; and the action itself, which names a candidate and a
+//! runtime and nothing else. The portable cases start the test binary as the interpreter, which ends
+//! with success when given a filter that matches nothing and with failure on an unknown flag.
 
-use super::{PrepareError, check_work, prepare};
+use super::super::{PersistedState, ProductService, storage};
+use super::{Interpreter, PrepareError, marker_of, prepare};
 use crate::product::jobs::{JobHandle, JobStore};
-use crate::product::types::PrepareRun;
+use crate::product::pairs::Run;
+use crate::product::types::{RuntimeOwnership, RuntimeRegistration};
+use crate::product::{ProductAction, ProductPaths};
 use crate::testkit::TempDir;
 use std::path::{Path, PathBuf};
 
@@ -24,24 +28,33 @@ impl Fixture {
         self.tmp.join("runtime")
     }
 
-    fn models(&self) -> PathBuf {
-        self.tmp.join("models")
-    }
-
     fn work(&self) -> PathBuf {
-        self.models().join("m.prepared")
+        self.tmp.join("models").join("m.prepared")
     }
 
-    fn run(&self, tool: &str, args: &[&str], makes: &str) -> PrepareRun {
-        PrepareRun {
+    /// A tool file of the runtime, so that the step can start.
+    fn tool(&self, name: &str) -> String {
+        self.tmp
+            .write(format!("runtime/tools/{name}"), b"# a tool\n");
+        format!("tools/{name}")
+    }
+
+    fn run(&self, tool: &str, args: &[&str], makes: &str) -> Run {
+        Run {
             tool: tool.to_owned(),
             args: args.iter().map(|arg| (*arg).to_owned()).collect(),
             makes: self.work().join(makes),
         }
     }
 
-    fn prepare(&self, program: &Path, runs: &[PrepareRun]) -> Result<(usize, usize), PrepareError> {
-        prepare(program, &self.runtime(), &self.work(), runs, &self.job)
+    fn prepare(
+        &self,
+        program: &Path,
+        flags: &[&str],
+        runs: &[Run],
+    ) -> Result<(usize, usize), PrepareError> {
+        let python = Interpreter { program, flags };
+        prepare(&python, &self.runtime(), &self.work(), runs, &self.job)
     }
 }
 
@@ -50,104 +63,232 @@ fn this_binary() -> PathBuf {
 }
 
 #[test]
-fn a_step_whose_file_exists_is_skipped_and_nothing_is_started() {
+fn a_step_with_its_file_and_its_marker_is_skipped_and_nothing_is_started() {
     let fixture = Fixture::new("prepare-skip");
+    let run = fixture.run("tools/pack.py", &[], "out");
     std::fs::create_dir_all(fixture.work()).unwrap();
-    std::fs::write(fixture.work().join("out"), b"done").unwrap();
-    let runs = [fixture.run("tools/pack.py", &[], "out")];
+    std::fs::write(&run.makes, b"done").unwrap();
+    std::fs::write(marker_of(&run.makes), b"done\n").unwrap();
     // The program does not exist: starting it would fail.
     let never = fixture.tmp.join("never-started");
-    assert_eq!(fixture.prepare(&never, &runs).unwrap(), (0, 1));
+    assert_eq!(fixture.prepare(&never, &[], &[run]).unwrap(), (0, 1));
 }
 
 #[test]
-fn a_step_that_is_not_done_runs_the_program() {
-    let fixture = Fixture::new("prepare-run");
-    let runs = [fixture.run("tools/pack.py", &[], "out")];
-    assert_eq!(fixture.prepare(&this_binary(), &runs).unwrap(), (1, 0));
-    assert!(fixture.work().is_dir());
+fn a_file_without_a_marker_is_removed_and_made_again() {
+    let fixture = Fixture::new("prepare-partial");
+    let run = fixture.run(&fixture.tool("pack.py"), &[], "out");
+    std::fs::create_dir_all(&run.makes).unwrap();
+    std::fs::write(run.makes.join("half"), b"partial").unwrap();
+    // The tool starts (so the leftover must have been taken away first) and makes nothing.
+    let error = fixture
+        .prepare(&this_binary(), &[], std::slice::from_ref(&run))
+        .unwrap_err();
+    assert!(
+        matches!(error, PrepareError::MakesMissing { step: 1, .. }),
+        "{error}"
+    );
+    assert!(!run.makes.exists());
+}
+
+#[test]
+fn a_tool_that_ends_well_without_making_its_file_is_an_error_and_leaves_no_marker() {
+    let fixture = Fixture::new("prepare-nothing-made");
+    let run = fixture.run(&fixture.tool("pack.py"), &[], "out");
+    let error = fixture
+        .prepare(&this_binary(), &[], std::slice::from_ref(&run))
+        .unwrap_err();
+    assert!(
+        error.to_string().contains("ended without making"),
+        "{error}"
+    );
+    assert!(!marker_of(&run.makes).exists());
 }
 
 #[test]
 fn a_failing_tool_names_its_step_and_stops() {
     let fixture = Fixture::new("prepare-fail");
     let runs = [
-        fixture.run("tools/one.py", &[], "one"),
-        fixture.run("tools/two.py", &["--no-such-flag"], "two"),
-        fixture.run("tools/three.py", &[], "three"),
+        fixture.run(&fixture.tool("two.py"), &["--no-such-flag"], "two"),
+        fixture.run(&fixture.tool("three.py"), &[], "three"),
     ];
-    let error = fixture.prepare(&this_binary(), &runs).unwrap_err();
+    let error = fixture.prepare(&this_binary(), &[], &runs).unwrap_err();
     let PrepareError::Step { step, tool, .. } = &error else {
         panic!("not a step failure: {error}");
     };
-    assert_eq!((*step, tool.as_str()), (2, "tools/two.py"));
-    assert!(error.to_string().contains("step 2 (`tools/two.py`)"));
+    assert_eq!((*step, tool.as_str()), (1, "tools/two.py"));
 }
 
 #[test]
-fn nothing_starts_when_a_path_is_outside() {
+fn a_tool_that_is_not_a_file_inside_the_runtime_is_refused() {
     let fixture = Fixture::new("prepare-outside");
     let never = fixture.tmp.join("never-started");
-    let good = fixture.run("tools/pack.py", &[], "out");
+    fixture.tmp.write("outside.py", b"# not the runtime's\n");
+    fixture.tool("real.py");
+    std::fs::create_dir_all(fixture.runtime().join("tools/dir")).unwrap();
     for tool in [
-        "tools/../../evil.py",
-        "tools/../x.py",
-        "other/pack.py",
-        "/etc/passwd",
+        "tools/../../outside.py",
+        "tools/missing.py",
+        "tools/dir",
         "tools",
+        "/etc/passwd",
     ] {
-        let runs = [good.clone(), fixture.run(tool, &[], "out2")];
-        let error = fixture.prepare(&never, &runs).unwrap_err();
+        let error = fixture
+            .prepare(&never, &[], &[fixture.run(tool, &[], "out")])
+            .unwrap_err();
         assert!(
-            matches!(error, PrepareError::ToolOutside { step: 2, .. }),
+            matches!(error, PrepareError::ToolOutside { step: 1, .. }),
             "{tool}: {error}"
         );
     }
-    let mut escaping = good.clone();
-    escaping.makes = fixture.models().join("elsewhere");
-    assert!(matches!(
-        fixture.prepare(&never, &[escaping]).unwrap_err(),
-        PrepareError::MakesOutside { step: 1, .. }
-    ));
-    let mut climbing = good;
-    climbing.makes = fixture.work().join("..").join("elsewhere");
-    assert!(matches!(
-        fixture.prepare(&never, &[climbing]).unwrap_err(),
-        PrepareError::MakesOutside { .. }
-    ));
-    assert!(!fixture.work().exists());
 }
 
 #[cfg(unix)]
 #[test]
-fn steps_run_in_order_with_their_arguments() {
+fn a_symlink_out_of_the_runtime_is_refused() {
+    let fixture = Fixture::new("prepare-symlink");
+    fixture.tmp.write("outside.py", b"# not the runtime's\n");
+    fixture.tool("real.py");
+    std::os::unix::fs::symlink(
+        fixture.tmp.join("outside.py"),
+        fixture.runtime().join("tools/link.py"),
+    )
+    .unwrap();
+    let never = fixture.tmp.join("never-started");
+    let error = fixture
+        .prepare(&never, &[], &[fixture.run("tools/link.py", &[], "out")])
+        .unwrap_err();
+    assert!(matches!(error, PrepareError::ToolOutside { .. }), "{error}");
+}
+
+/// A fake interpreter: the shell script `body` at `name` below the temporary folder.
+#[cfg(unix)]
+fn interpreter(fixture: &Fixture, name: &str, body: &str) -> PathBuf {
+    let path = fixture.tmp.join(name);
+    crate::testkit::backend::write_fake_server(&path, &format!("#!/bin/sh\n{body}\n"));
+    path
+}
+
+#[cfg(unix)]
+#[test]
+fn steps_run_in_order_with_the_isolating_flags_and_one_log_and_leave_markers() {
     let fixture = Fixture::new("prepare-order");
-    let tools = fixture.runtime().join("tools");
-    std::fs::create_dir_all(&tools).unwrap();
-    std::fs::write(tools.join("note.sh"), "echo \"$1\" >> \"$2\"\n").unwrap();
-    let log = fixture.tmp.join("order.log");
-    let log = log.to_str().unwrap();
+    let args = fixture.tmp.join("args");
+    let python = interpreter(
+        &fixture,
+        "python",
+        &format!(
+            "echo \"$1 $2 $4\" >> '{}'; echo \"output of $4\"; touch \"$5\"",
+            args.display()
+        ),
+    );
     let runs = [
-        fixture.run("tools/note.sh", &["one", log], "one"),
-        fixture.run("tools/note.sh", &["two words", log], "two"),
+        fixture.run(&fixture.tool("one.py"), &["one", "BASE"], "a"),
+        fixture.run(&fixture.tool("two.py"), &["two words", "BASE"], "b"),
     ];
-    let program = Path::new("/bin/sh");
-    assert_eq!(fixture.prepare(program, &runs).unwrap(), (2, 0));
-    assert_eq!(std::fs::read_to_string(log).unwrap(), "one\ntwo words\n");
+    // `$5` is the made file: the fake makes it from the argument that names it.
+    let runs = runs.map(|mut run| {
+        run.args[1] = run.makes.to_string_lossy().into_owned();
+        run
+    });
+    std::fs::create_dir_all(fixture.work()).unwrap();
+    assert_eq!(
+        fixture.prepare(&python, &super::ISOLATED, &runs).unwrap(),
+        (2, 0)
+    );
+    let seen = std::fs::read_to_string(&args).unwrap();
+    assert_eq!(seen, "-E -s one\n-E -s two words\n");
+    for run in &runs {
+        assert!(marker_of(&run.makes).exists());
+    }
+    let log = std::fs::read_to_string(fixture.tmp.join("job.log")).unwrap();
+    let (first, second) = (log.find("output of one"), log.find("output of two words"));
+    assert!(first.is_some() && second > first, "{log}");
+    assert_eq!(log.matches("Running ").count(), 2, "{log}");
+    // A second run finds both steps done.
+    let never = fixture.tmp.join("never-started");
+    assert_eq!(fixture.prepare(&never, &[], &runs).unwrap(), (0, 2));
+}
+
+/// A service whose state registers `runtime`, on a data root with one prepared candidate.
+fn service_with(temp: &TempDir, runtime: RuntimeRegistration) -> ProductService {
+    let paths = ProductPaths::from_root(temp.join("app"));
+    storage::ensure_private_layout(&paths).expect("the layout");
+    storage::write_json_atomic(
+        &paths.state,
+        &PersistedState {
+            runtimes: vec![runtime],
+            autostart_enabled: true,
+            offer_untested_engines: false,
+        },
+    )
+    .expect("the state file");
+    temp.write(
+        "app/pairs/prepared.toml",
+        crate::product::pairs::synthetic::prepared_file(
+            crate::product::pairs::synthetic::PREPARED_TAIL,
+        ),
+    );
+    ProductService::open(paths, "unused-control-binary".into()).expect("a service")
+}
+
+fn registration(temp: &TempDir, backend: &str, program: PathBuf) -> RuntimeRegistration {
+    RuntimeRegistration {
+        id: "rt".to_owned(),
+        backend: backend.to_owned(),
+        label: backend.to_owned(),
+        version: "1.0".to_owned(),
+        program,
+        runtime_dir: Some(temp.join("runtime")),
+        ownership: RuntimeOwnership::Adopted,
+        source: None,
+        integrity: None,
+        previous: Vec::new(),
+    }
+}
+
+fn act(service: &ProductService, temp: &TempDir, pair: &str) -> String {
+    let job = service.inner.jobs.create("prepare", temp.join("job.log"));
+    let action = ProductAction::PrepareModel {
+        pair: pair.to_owned(),
+        runtime: "rt".to_owned(),
+    };
+    match service.run_action(action, &job) {
+        Ok((result, _)) => result.to_string(),
+        Err(error) => error.to_string(),
+    }
 }
 
 #[test]
-fn a_work_folder_outside_the_models_folder_is_refused() {
-    let fixture = Fixture::new("prepare-work");
-    assert!(check_work(&fixture.models(), &fixture.work()).is_ok());
-    for work in [
-        fixture.tmp.join("elsewhere"),
-        fixture.models(),
-        fixture.models().join("..").join("elsewhere"),
-    ] {
-        assert!(matches!(
-            check_work(&fixture.models(), &work),
-            Err(PrepareError::WorkOutside { .. })
-        ));
-    }
+fn an_unknown_pair_a_wrong_engine_and_a_pair_without_steps_are_refused() {
+    let temp = TempDir::new("prepare-refused");
+    let service = service_with(&temp, registration(&temp, "llama-cpp", temp.join("python")));
+    assert!(act(&service, &temp, "no-such-pair").contains("no candidate `no-such-pair`"));
+    // The candidate is Strata's: a llama.cpp runtime may not run its steps.
+    let words = act(&service, &temp, "example-prepared");
+    assert!(
+        words.contains("a llama-cpp runtime") && words.contains("needs strata"),
+        "{words}"
+    );
+    let shipped = service
+        .inner
+        .rankings
+        .offers(&service.inner.paths.root)
+        .into_iter()
+        .find(|offer| !offer.prepares())
+        .expect("a shipped candidate without steps");
+    assert!(act(&service, &temp, &shipped.id).contains("has no prepare steps"));
+}
+
+#[cfg(unix)]
+#[test]
+fn the_action_resolves_its_steps_from_the_candidate_and_runs_them() {
+    let temp = TempDir::new("prepare-action");
+    let python = temp.join("python");
+    // The made file is `{work}/pack`: the sixth argument is the work folder.
+    crate::testkit::backend::write_fake_server(&python, "#!/bin/sh\ntouch \"$6/pack\"\n");
+    temp.write("runtime/tools/pack.py", b"# a tool\n");
+    let service = service_with(&temp, registration(&temp, "strata", python));
+    let result = act(&service, &temp, "example-prepared");
+    assert_eq!(result, r#"{"ran":1,"skipped":0}"#);
 }

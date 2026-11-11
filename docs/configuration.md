@@ -1548,7 +1548,7 @@ in the engine ranking stays.
 | `header` | table | no | empty | The figures of the GGUF header; see [`[candidate.header]`](#candidateheader). Required in effect for a one-button candidate. |
 | `extra` | array of tables | no | empty | Further files of a prepared model, read by its preparation as `{extra0}`, `{extra1}`, ...; see [`[candidate.extra]`](#candidateextra). Only for an engine whose models are prepared (Strata). |
 | `prepare` | array of tables | no | empty | The tool steps that make the downloaded model ready for its engine; see [`[candidate.prepare]`](#candidateprepare). Only for a prepared engine. A candidate with a step is set up by one button, and must state `floor`, the size and digest, and the experts in `header`. |
-| `row_args` | array of strings | no | empty | Arguments of the model's row, with the placeholders `{model}`, `{work}` and `{extraN}`. Only for a prepared engine. |
+| `row_args` | array of strings | no | empty | Arguments of the model's row, with the placeholders `{model}`, `{work}`, `{extraN}` and `{reserve}` (the engine's memory reserve on the largest card, in MiB, so the option that takes it is spelled by the candidate). Only for a prepared engine. |
 | `floor` | table | no | none | The memory the pair needs at the least (required when `prepare` has a step); see [`[candidate.floor]`](#candidatefloor). Only for a prepared engine. |
 
 ### `[candidate.extra]`
@@ -1563,13 +1563,13 @@ in the engine ranking stays.
 
 A prepared engine's candidate is refused when a placeholder is not `{model}`, `{work}` or `{extraN}`
 (N without a leading zero) of a listed `[[candidate.extra]]`, when `tool` is not `tools/` and then names
-that are catalog keys, when `makes` is not `{work}/` and then such names, or when an argument has a `..` part.
+that are catalog keys, when `makes` is not `{work}/` and then such names, when an argument has a `..` part, or when an argument (of a step or of `row_args`) has a `/` or `` and does not start with a placeholder, so a tool is never pointed at a path of its own choosing. `{reserve}` is for `row_args` only.
 
 | Key | Type | Required | Default | Meaning |
 | --- | --- | --- | --- | --- |
 | `tool` | string | yes | none | The tool of the engine's runtime, `tools/<name>`. |
 | `args` | array of strings | no | empty | Its arguments, with the placeholders above. |
-| `makes` | string | yes | none | The file the step makes; a step whose file exists is skipped. |
+| `makes` | string | yes | none | The file the step makes. A step is skipped when the file and its marker `<makes>.done` (written after the tool succeeded) exist; a file without the marker is removed and made again, and a tool that ends without making the file fails the preparation. |
 
 ### `[candidate.floor]`
 

@@ -4,8 +4,8 @@
 use super::check;
 use super::judge::card_reserve;
 use super::offer::Offer;
-use super::prepared::{ExpandError, Places, expand, places, row_fields, runs};
-use super::synthetic::prepared_file;
+use super::prepared::{ExpandError, Places, expand, places, row_fields, runs, unknown_word};
+use super::synthetic::{PREPARED_TAIL, prepared_file};
 use std::path::{Path, PathBuf};
 
 const DIGEST: &str = "d98cdcbd03e17ce47681435b5150e34c1417f50b5c0019dd560e4882c5745785";
@@ -115,21 +115,39 @@ fn runs_fill_every_step_in_order() {
 }
 
 #[test]
-fn the_row_gets_its_arguments_and_the_reserve_of_the_card() {
+fn the_reserve_of_the_card_is_a_placeholder_of_the_row_only() {
     let offer = offer();
-    let places = here(&offer);
+    let row = "row_args = [\"--model\", \"{model}\"]";
+    let with_reserve = prepared_file(PREPARED_TAIL).replace(
+        row,
+        "row_args = [\"--model\", \"{model}\", \"--reserve\", \"{reserve}\"]",
+    );
+    let offer_with = check::parse("p.toml", &with_reserve)
+        .expect("valid")
+        .remove(0);
+    let places = here(&offer_with);
     let model = expand("{model}", &places).expect("expands");
     assert_eq!(
-        row_fields(&offer, &places, Some(24_576)),
+        row_fields(&offer_with, &places, Some(24_576)),
         Ok(vec![
             "--model".to_owned(),
             model.clone(),
-            "--vram-reserve-mib".to_owned(),
+            "--reserve".to_owned(),
             card_reserve(24_576).to_string(),
         ])
     );
+    // Without a known card there is no reserve to put in, and a step has none ever.
+    assert!(matches!(
+        row_fields(&offer_with, &places, None),
+        Err(ExpandError::Unknown { .. })
+    ));
+    assert_eq!(unknown_word("{reserve}", 0, true), None);
     assert_eq!(
-        row_fields(&offer, &places, None),
+        unknown_word("{reserve}", 0, false),
+        Some("reserve".to_owned())
+    );
+    assert_eq!(
+        row_fields(&offer, &here(&offer), None),
         Ok(vec!["--model".to_owned(), model])
     );
 }

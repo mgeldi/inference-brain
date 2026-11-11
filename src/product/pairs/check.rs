@@ -13,7 +13,7 @@
 use super::candidate::{Candidate, CandidateHeader, CandidateModel, CandidatesFile};
 use super::error::PairsError;
 use super::offer::Offer;
-use super::prepared::extra_index;
+use super::prepared::unknown_word;
 use super::types::{Purpose, QualityTier};
 use crate::backend_kind::{BackendKind, ModelFormat};
 use crate::ident::{self, IdentKind, MAX_KEY_BYTES};
@@ -461,8 +461,9 @@ fn check_prepared(
 }
 
 /// The steps: the tool is a file under `tools/`, the file a step makes is under `{work}/`, no
-/// argument has a `..` part, every placeholder is known, and a candidate that prepares states the
-/// `floor` and the experts the placement relies on.
+/// argument has a `..` part, one with a path separator starts with a placeholder (so it names a
+/// place of the model, never an absolute path), every placeholder is known, and a candidate that
+/// prepares states the `floor` and the experts the placement relies on.
 fn check_steps(name: &str, candidate: &Candidate) -> Result<(), PairsError> {
     let mut texts = candidate
         .row_args
@@ -482,12 +483,19 @@ fn check_steps(name: &str, candidate: &Candidate) -> Result<(), PairsError> {
                 value: text.clone(),
             });
         }
-        if let Some(word) = unknown_placeholder(text, candidate.extra.len()) {
+        if text.contains(['/', '\\']) && !text.starts_with('{') {
+            return Err(PairsError::Separator {
+                name: name.to_owned(),
+                field: field.to_owned(),
+                value: text.clone(),
+            });
+        }
+        if let Some(word) = unknown_word(text, candidate.extra.len(), field == "row_args") {
             return Err(PairsError::Placeholder {
                 name: name.to_owned(),
                 field: field.to_owned(),
                 value: text.clone(),
-                word: word.to_owned(),
+                word,
             });
         }
     }
@@ -523,17 +531,6 @@ fn under(name: &str, field: &str, value: &str, prefix: &'static str) -> Result<(
         });
     };
     rest.split('/').try_for_each(|part| key(name, field, part))
-}
-
-/// The first `{word}` of `text` that is not `model`, `work` or `extraN` with N below `extras`.
-fn unknown_placeholder(text: &str, extras: usize) -> Option<&str> {
-    text.split('{')
-        .skip(1)
-        .map(|rest| rest.split_once('}').map_or(rest, |(word, _)| word))
-        .find(|word| {
-            let index = extra_index(word);
-            !(matches!(*word, "model" | "work") || index.is_some_and(|n| n < extras))
-        })
 }
 
 /// A candidate whose engine reads the GGUF file as it comes from the hub must state what the

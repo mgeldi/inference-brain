@@ -81,7 +81,7 @@ mod snapshot_tests;
 #[cfg(test)]
 mod speed_tests;
 #[cfg(test)]
-mod synthetic;
+pub(crate) mod synthetic;
 #[cfg(test)]
 mod usage_tests;
 #[cfg(test)]
@@ -97,6 +97,7 @@ use world::World;
 pub(crate) use chain::run as run_setup;
 pub(crate) use library::Library;
 pub(crate) use offer::Offer;
+pub(crate) use prepared::{ExpandError, Run, places, runs};
 pub use progress::{
     FailBecause, PairSetupRequest, PartState, SetupPart, SetupProgress, SkipBecause,
 };

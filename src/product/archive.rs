@@ -765,18 +765,31 @@ fn make_executable(path: &Path) -> Result<(), ArchiveError> {
 
 fn validate_program(path: &Path, args: &[String], job: &JobHandle) -> Result<(), ArchiveError> {
     let timeout = Duration::from_secs(if cfg!(windows) { 120 } else { 20 });
-    run_tool(path, args, timeout, job)
+    ToolLog::open(job)?.run(path, args, timeout, job)
 }
 
-/// Runs `path` with `args` as an owned child that is given `timeout`; its output goes to the job's log.
-pub(crate) fn run_tool(
-    path: &Path,
-    args: &[String],
-    timeout: Duration,
-    job: &JobHandle,
-) -> Result<(), ArchiveError> {
-    let log = JobLog::open(job)?;
-    run_validation(path, args, timeout, job, log.as_ref())
+/// The log of one job's tools, opened once: every tool the job runs writes into it, one after the
+/// other, and none truncates what the one before wrote.
+pub(crate) struct ToolLog(Option<JobLog>);
+
+impl ToolLog {
+    pub(crate) fn open(job: &JobHandle) -> Result<Self, ArchiveError> {
+        Ok(Self(JobLog::open(job)?))
+    }
+
+    /// Runs `path` with `args` as an owned child that is given `timeout`; the log names the command.
+    pub(crate) fn run(
+        &self,
+        path: &Path,
+        args: &[String],
+        timeout: Duration,
+        job: &JobHandle,
+    ) -> Result<(), ArchiveError> {
+        if let Some(log) = &self.0 {
+            log.note(&format!("Running {} {}", path.display(), args.join(" ")));
+        }
+        run_validation(path, args, timeout, job, self.0.as_ref())
+    }
 }
 
 fn run_validation(

@@ -134,8 +134,16 @@ pub(crate) enum PairsError {
         value: String,
     },
     #[error(
+        "{name}: {field} = {value:?} has a path separator but does not start with a placeholder"
+    )]
+    Separator {
+        name: String,
+        field: String,
+        value: String,
+    },
+    #[error(
         "{name}: {field} = {value:?} has the placeholder {{{word}}}, which is not {{model}}, \
-         {{work}} or {{extraN}} of a listed extra file"
+         {{work}}, {{reserve}} (a row's) or {{extraN}} of a listed extra file"
     )]
     Placeholder {
         name: String,

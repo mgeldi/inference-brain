@@ -242,7 +242,7 @@ pub(super) fn offers_of(specs: &[Spec<'_>]) -> Vec<Offer> {
 }
 
 /// The preparation of the prepared candidate: one extra file, one step, and a floor.
-pub(super) const PREPARED_TAIL: &str = r#"
+pub(crate) const PREPARED_TAIL: &str = r#"
 [[candidate.extra]]
 file = "draft.bin"
 size_bytes = 1000
@@ -260,7 +260,7 @@ memory_mib = 62000
 
 /// A candidate of a prepared engine (Strata) with a mixture-of-experts header, its download facts
 /// and `tail` (`PREPARED_TAIL`, or a variation of it); `row_args` stands in the candidate table.
-pub(super) fn prepared_file(tail: &str) -> String {
+pub(crate) fn prepared_file(tail: &str) -> String {
     let spec = Spec {
         backend: "strata",
         ..Spec::new("example-prepared", "example-org/Example-Prepared-GGUF")
