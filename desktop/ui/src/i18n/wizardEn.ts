@@ -9,6 +9,7 @@ export const wizard = {
   steps: {
     label: 'Setup steps',
     finished: 'finished',
+    optional: 'Only with ‘Choose manually’',
     check: { name: 'Check this PC', hint: 'Graphics card, memory, driver' },
     recommend: { name: 'Recommendation', hint: 'Model and engine together' },
     engine: { name: 'Engine', hint: 'The program that runs models' },
@@ -184,6 +185,8 @@ export const wizard = {
   },
   load: {
     title: 'Setting up',
+    titleDone: 'Everything is ready',
+    leadDone: 'The model is running. The next step shows the address for apps.',
     lead: 'This takes a few minutes. The window can be closed; Inference Brain carries on in the notification area.',
     group: 'Progress',
     engine: 'Engine {engine}',

@@ -15,7 +15,7 @@ import { LLAMA, installedOf } from '../engines';
 import { adoptableProgram, holdsModels, modelsFound, rowsOf } from '../found';
 import { percentOf, phasesOf } from '../load';
 import { pcFactsOf } from '../pc';
-import { STEPS, factsOf, fallbackModel, resumeStep, stepAfter, stepBefore } from '../steps';
+import { OPTIONAL_STEPS, STEPS, factsOf, fallbackModel, resumeStep, stepAfter, stepBefore } from '../steps';
 
 async function scene(name: ScenarioName, platform: 'linux' | 'windows' = 'linux') {
   const scenario = await loadScenario(name);
@@ -86,6 +86,10 @@ describe('a_finished_engine_step_is_skipped_on_resume', () => {
     expect(factsOf({ ...empty, product: { ...empty.product, jobs: [{ ...driver, status: 'failed' }] } }).setupJob).toBe('failed');
     expect(factsOf(empty).setupJob).toBeNull();
     expect(resumeStep(factsOf({ ...empty, product: { ...empty.product, jobs: [driver] } }))).toBe('recommend');
+  });
+
+  it('names the three steps only the by-hand way visits', () => {
+    expect(OPTIONAL_STEPS).toEqual(['engine', 'model', 'memory']);
   });
 
   it('walks the seven steps in order and stops at the ends', () => {

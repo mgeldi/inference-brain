@@ -73,13 +73,14 @@ async function shot(page: Page, name: string, size?: { width: number; height: nu
 const fact = (card: Locator, key: string): Locator => card.locator(`[data-fact="${key}"]`);
 
 test.describe('the recommendation comes after the check', () => {
-  test('"Continue" of the first step lands on it: step 2 of 7, with seven steps in the list', async ({ page }) => {
+  test('"Continue" of the first step lands on it: no counter, with seven steps in the list', async ({ page }) => {
     await page.goto('/?scenario=empty&lang=en&theme=dark#/wizard');
     await ready(page);
     await expect(page.locator('ol:has([aria-current="step"]) > li')).toHaveCount(7);
     await primary(page).click();
     await expect.poll(() => stepNumber(page)).toBe(2);
-    await expect(footer(page)).toContainText('Step 2 of 7');
+    await expect(footer(page)).not.toContainText('Step 2 of 7');
+    await expect(rail(page).getByText('Only with ‘Choose manually’')).toHaveCount(3);
     await expect(heading(page)).toHaveText('Recommended for this PC');
     await expect(rail(page).getByText('Recommendation', { exact: true })).toBeVisible();
     await expect(rail(page).getByText('Model and engine together')).toBeVisible();

@@ -176,7 +176,7 @@ export function LoadStep({ product, nav }: { readonly product: ProductSnapshot; 
             }
       }
     >
-      <StepHead title={t('wizard.load.title')} lead={t('wizard.load.lead')} />
+      <StepHead title={t(done ? 'wizard.load.titleDone' : 'wizard.load.title')} lead={t(done ? 'wizard.load.leadDone' : 'wizard.load.lead')} />
       {wait.expired ? (
         <WaitFailure
           words="wizard.wait.start"

@@ -11,7 +11,7 @@ import { Button } from '../../components/ui/Button';
 import { Icon } from '../../components/ui/Icon';
 import { cn } from '../../lib/cn';
 import { useI18n } from '../../i18n/react';
-import { STEPS, indexOfStep, type StepId } from './steps';
+import { OPTIONAL_STEPS, STEPS, indexOfStep, type StepId } from './steps';
 
 export interface Primary {
   readonly label: string;
@@ -51,6 +51,8 @@ function Steps({ step, onGo }: { readonly step: StepId; readonly onGo: (step: St
         {STEPS.map((id, index) => {
           const done = index < current;
           const here = index === current;
+          // On the recommendation the way ends after this step; the three after it are the by-hand way.
+          const optional = step === 'recommend' && OPTIONAL_STEPS.includes(id);
           const body = (
             <>
               <span
@@ -58,6 +60,7 @@ function Steps({ step, onGo }: { readonly step: StepId; readonly onGo: (step: St
                 className={cn(
                   'grid size-[22px] place-items-center rounded-full border text-xs font-medium tabular-nums',
                   here ? 'border-primary bg-primary text-on-primary' : done ? 'border-transparent text-good' : 'border-line-strong text-fg-3',
+                  optional && 'border-dashed',
                 )}
               >
                 {done ? <Icon icon={Check} size={14} /> : index + 1}
@@ -66,7 +69,7 @@ function Steps({ step, onGo }: { readonly step: StepId; readonly onGo: (step: St
                 <b className={cn('block text-md leading-[22px] font-medium', here ? 'text-fg' : done ? 'text-fg-2' : 'text-fg-3')}>
                   {t(`wizard.steps.${id}.name`)}
                 </b>
-                <span className="block text-xs leading-[18px] text-fg-3">{t(`wizard.steps.${id}.hint`)}</span>
+                <span className="block text-xs leading-[18px] text-fg-3">{optional ? t('wizard.steps.optional') : t(`wizard.steps.${id}.hint`)}</span>
               </span>
               {done ? <span className="sr-only">{t('wizard.steps.finished')}</span> : null}
             </>
@@ -116,7 +119,7 @@ export function StepShell({ step, onGo, onBack, primary, children, backDisabled 
         <Button variant="ghost" size="lg" icon={ArrowLeft} disabled={first || backDisabled} onClick={onBack}>
           {t('wizard.back')}
         </Button>
-        <span className="text-xs text-fg-3">{t('wizard.stepOf', { step: indexOfStep(step) + 1, total: STEPS.length })}</span>
+        {step === 'recommend' ? null : <span className="text-xs text-fg-3">{t('wizard.stepOf', { step: indexOfStep(step) + 1, total: STEPS.length })}</span>}
         <span className="grow" />
         {primary.reason === undefined ? null : (
           <span id="wizard-reason" className="max-w-[44ch] text-right text-xs text-fg-3 max-[959px]:hidden">

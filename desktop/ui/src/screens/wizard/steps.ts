@@ -11,6 +11,9 @@ import { setupFactOf, type SetupFact } from './setupJob';
 export const STEPS = ['check', 'recommend', 'engine', 'model', 'memory', 'load', 'done'] as const;
 export type StepId = (typeof STEPS)[number];
 
+/** The steps the recommended way skips: they are only visited with "Choose manually". */
+export const OPTIONAL_STEPS: readonly StepId[] = ['engine', 'model', 'memory'];
+
 /** What is already true, as the snapshots say it. */
 export interface Facts {
   /** An engine is registered in a catalog that is there, so a model has something to run on. */

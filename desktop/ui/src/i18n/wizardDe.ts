@@ -9,6 +9,7 @@ export const wizardDe: Catalog['wizard'] = {
   steps: {
     label: 'Schritte der Einrichtung',
     finished: 'erledigt',
+    optional: 'Nur bei „Selbst wählen“',
     check: { name: 'PC prüfen', hint: 'Grafikkarte, Speicher, Treiber' },
     recommend: { name: 'Empfehlung', hint: 'Modell und Engine zusammen' },
     engine: { name: 'Engine', hint: 'Das Programm, das Modelle ausführt' },
@@ -187,6 +188,8 @@ export const wizardDe: Catalog['wizard'] = {
   },
   load: {
     title: 'Wird eingerichtet',
+    titleDone: 'Alles bereit',
+    leadDone: 'Das Modell läuft. Der nächste Schritt zeigt die Adresse für Apps.',
     lead: 'Das dauert einige Minuten. Das Fenster darf geschlossen werden; Inference Brain macht im Infobereich weiter.',
     group: 'Fortschritt',
     engine: 'Engine {engine}',
