@@ -77,10 +77,12 @@ export function engineCards(product: ProductSnapshot): readonly EngineCard[] {
 
 /**
  * The card the step starts on: an engine that is there already (the step is then done, and the
- * button goes on), else the recommendation, else the first engine that can be chosen.
+ * button goes on), else the engine of the pair the person left (`hint`) when it can be chosen, else the
+ * recommendation, else the first engine that can be chosen.
  */
-export function firstChoice(cards: readonly EngineCard[]): string | null {
-  const choice = cards.find((card) => card.installed !== null) ?? cards.find((card) => card.recommended) ?? cards.find((card) => card.selectable);
+export function firstChoice(cards: readonly EngineCard[], hint: string | null = null): string | null {
+  const hinted = hint === null ? undefined : cards.find((card) => card.backend === hint && card.selectable);
+  const choice = cards.find((card) => card.installed !== null) ?? hinted ?? cards.find((card) => card.recommended) ?? cards.find((card) => card.selectable);
   return choice?.backend ?? null;
 }
 

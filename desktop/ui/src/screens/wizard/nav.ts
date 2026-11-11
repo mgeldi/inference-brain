@@ -20,6 +20,9 @@ export interface Nav {
   /** The catalog key of the model the setup is about, or `null` before one is chosen or found. */
   readonly modelKey: string | null;
   readonly chooseModel: (key: string) => void;
+  /** The engine of the pair the person chose to leave ("Choose manually"), or `null`: the engine step starts on it. */
+  readonly engineHint: string | null;
+  readonly hintEngine: (backend: string | null) => void;
   readonly scan: Scan;
   readonly starter: Starter;
   readonly setup: SetupLedger;

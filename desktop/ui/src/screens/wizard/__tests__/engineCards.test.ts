@@ -102,6 +102,23 @@ describe('the primary button follows the route of the chosen card', () => {
     expect(actionOf(card(withLlama, 'llama-cpp'))).toBe('continue');
   });
 
+  it('starts on the engine of the pair the person left, when it can be chosen, and on the first of the ranking without one', async () => {
+    const cards = engineCards(await scene('empty'));
+    expect(firstChoice(cards, null)).toBe('strata');
+    expect(firstChoice(cards, 'llama-cpp')).toBe('llama-cpp');
+    expect(firstChoice(cards, 'no-such-engine')).toBe('strata');
+    const amd = engineCards(ranked(await scene('empty'), 'amd_linux'));
+    expect(card(amd, 'vllm').selectable).toBe(false);
+    expect(firstChoice(amd, 'vllm')).toBe('llama-cpp');
+  });
+
+  it('still starts on an engine that is there already, whatever the hint says', async () => {
+    const product = await scene('empty');
+    const runtime = (await scene('ready')).runtimes.find((candidate) => candidate.backend === 'llama-cpp');
+    if (runtime === undefined) throw new Error('the ready scenario has llama.cpp');
+    expect(firstChoice(engineCards({ ...product, runtimes: [runtime] }), 'vllm')).toBe('llama-cpp');
+  });
+
   it('looks up the tested version of the engines that install by themselves, and of no other', async () => {
     expect(installable(engineCards(await scene('empty')))).toEqual(['strata', 'llama-cpp', 'vllm', 'freetoken']);
     expect([...installable(engineCards(await scene('empty', 'windows')))].sort()).toEqual(['freetoken', 'llama-cpp', 'ninfer', 'polystrata', 'strata', 'vllm']);

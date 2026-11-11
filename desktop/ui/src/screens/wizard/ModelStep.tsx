@@ -52,7 +52,7 @@ interface CardProps {
   readonly onSelect: (key: string) => void;
   /** Starts the download of a suggestion that is not on this PC; `null` while no engine is set up that reads it. */
   readonly onGet: ((recipe: Recipe) => void) | null;
-  /** Why `onGet` is `null`. */
+  /** Why `onGet` is `null`; empty when the notice at the top of the step already says it. */
   readonly getWhy: string;
 }
 
@@ -66,14 +66,14 @@ function GetFile({ recipe, onGet, why }: { readonly recipe: Recipe; readonly onG
         icon={Search}
         aria-label={t('hf.wizard.getNamed', { model: recipe.label })}
         disabled={onGet === null}
-        aria-describedby={onGet === null ? `get-${recipe.id}-why` : undefined}
+        aria-describedby={onGet === null && why !== '' ? `get-${recipe.id}-why` : undefined}
         onClick={() => {
           onGet?.(recipe);
         }}
       >
         {t('hf.wizard.get')}
       </Button>
-      {onGet === null ? (
+      {onGet === null && why !== '' ? (
         <span id={`get-${recipe.id}-why`} className="text-fg-3">
           {why}
         </span>
@@ -314,8 +314,16 @@ export function ModelStep({ product, nav }: { readonly product: ProductSnapshot;
       <StepHead title={t('wizard.model.title')} lead={t('wizard.model.lead')} />
       {wait.expired ? <WaitFailure words={connection === 'connected' ? 'wizard.wait.modelUnlisted' : 'wizard.wait.model'} onRetried={wait.again} /> : null}
       {unreading === null ? null : (
-        <div role="alert" className="mb-4">
+        <div role="alert" className="mb-4 grid justify-items-start gap-2">
           <Note>{t('wizard.model.cannotRead', { engine: backendName(i18n, unreading) })}</Note>
+          <Button
+            size="sm"
+            onClick={() => {
+              nav.go('engine');
+            }}
+          >
+            {t('wizard.model.backToEngine')}
+          </Button>
         </div>
       )}
       {suggestions.state === 'loading' ? (
@@ -329,7 +337,7 @@ export function ModelStep({ product, nav }: { readonly product: ProductSnapshot;
           product={product}
           onSelect={nav.chooseModel}
           onGet={hasEngine && unreading === null ? get : null}
-          getWhy={unreading === null ? t('hf.wizard.noEngine') : t('wizard.model.cannotRead', { engine: backendName(i18n, unreading) })}
+          getWhy={unreading === null ? t('hf.wizard.noEngine') : ''}
         />
       )}
       <HuggingFaceCard

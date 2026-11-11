@@ -7,7 +7,7 @@
 // person already has is adopted where it stands through the same dialog Engines uses, and a guided
 // setup is the Engines screen's.
 import { Download, FolderOpen, Pin, Route as RouteIcon } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router';
 
 import type { InstallPlan, ProductSnapshot } from '../../api';
@@ -133,7 +133,13 @@ function Body({ card, plan, compute }: { readonly card: EngineCard; readonly pla
   );
 }
 
-function EngineOption({ card, plan, compute }: { readonly card: EngineCard; readonly plan: PlanState | undefined; readonly compute: BuildCompute | null }) {
+/** The tag of a card that is not installed: the pair's engine when there is one ("From the recommendation", or "Recommended" where it is also the ranking's pick), else the ranking's pick. */
+function pickTag(card: EngineCard, hint: string | null, t: I18n['t']): ReactNode {
+  if (hint !== null) return card.backend !== hint ? undefined : <Tag strong>{t(card.recommended ? 'wizard.engine.recommended' : 'wizard.engine.fromRecommendation')}</Tag>;
+  return card.recommended ? <Tag strong>{t('wizard.engine.recommended')}</Tag> : undefined;
+}
+
+function EngineOption({ card, plan, compute, hint }: { readonly card: EngineCard; readonly plan: PlanState | undefined; readonly compute: BuildCompute | null; readonly hint: string | null }) {
   const i18n = useI18n();
   const { t } = i18n;
   const title = cardName(i18n, card);
@@ -155,7 +161,7 @@ function EngineOption({ card, plan, compute }: { readonly card: EngineCard; read
       value={card.backend}
       density="roomy"
       title={title}
-      aside={card.installed !== null ? <Tag>{t('wizard.engine.installed')}</Tag> : card.recommended ? <Tag strong>{t('wizard.engine.recommended')}</Tag> : undefined}
+      aside={card.installed !== null ? <Tag>{t('wizard.engine.installed')}</Tag> : pickTag(card, hint, t)}
       description={<Body card={card} plan={plan} compute={compute} />}
       tags={
         card.installed !== null ? (
@@ -280,7 +286,9 @@ export function EngineStep({ product, nav }: { readonly product: ProductSnapshot
   const [busy, setBusy] = useState(false);
   /** The dialog is open, on this engine and with this program (empty: the person chooses). */
   const [adopting, setAdopting] = useState<{ readonly backend: string; readonly program: string } | null>(null);
-  const chosen = picked ?? firstChoice(cards);
+  // The pair's engine counts as a hint only while the step can start on it.
+  const hint = cards.some((entry) => entry.backend === nav.engineHint && entry.selectable) ? nav.engineHint : null;
+  const chosen = picked ?? firstChoice(cards, hint);
   const card = cards.find((candidate) => candidate.backend === chosen) ?? null;
   const job = control.jobOf(`${ROW_KEY}${chosen ?? ''}`);
   const programs = nav.scan.state === 'ready' ? adoptablePrograms(nav.scan.installs) : [];
@@ -401,7 +409,7 @@ export function EngineStep({ product, nav }: { readonly product: ProductSnapshot
       ) : (
         <OptionGroup label={t('wizard.engine.group')} value={chosen ?? ''} disabled={busy} onValueChange={setPicked}>
           {cards.map((entry) => (
-            <EngineOption key={entry.backend} card={entry} plan={plans[entry.backend]} compute={computeOf(entry)} />
+            <EngineOption key={entry.backend} card={entry} plan={plans[entry.backend]} compute={computeOf(entry)} hint={hint} />
           ))}
         </OptionGroup>
       )}

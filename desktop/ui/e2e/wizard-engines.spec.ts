@@ -51,8 +51,10 @@ test.describe('every engine is a card, in the library order', () => {
     const seen = await watch(page, baseURL ?? '');
     await openEngineStep(page, 'scenario=empty&lang=en');
     expect(await order(page)).toEqual(BACKENDS);
-    await expect(card(page, 'strata')).toBeChecked();
-    await expect(page.getByText('Recommended', { exact: true })).toHaveCount(1);
+    // "Choose manually" starts on the engine of the pair that was shown (llama.cpp here), not on the ranking's first.
+    await expect(card(page, 'llama-cpp')).toBeChecked();
+    await expect(card(page, 'llama-cpp').getByText('From the recommendation', { exact: true })).toHaveCount(1);
+    await expect(page.getByText('Recommended', { exact: true })).toHaveCount(0);
     // The reasons are short words, and the old promise of "later, under Engines" is gone.
     await expect(page.locator('[data-why]')).toHaveCount(6);
     await expect(page.locator('[data-why="strata"]')).toContainText('Built for large mixture-of-experts (MoE) models');
@@ -85,7 +87,8 @@ test.describe('every engine is a card, in the library order', () => {
   test('the same step in German', async ({ page }) => {
     await openEngineStep(page, 'scenario=empty&lang=de');
     expect(await order(page)).toEqual(BACKENDS);
-    await expect(page.getByText('Empfohlen', { exact: true })).toHaveCount(1);
+    await expect(card(page, 'llama-cpp').getByText('Aus der Empfehlung', { exact: true })).toHaveCount(1);
+    await expect(page.getByText('Empfohlen', { exact: true })).toHaveCount(0);
     await expect(page.locator('[data-why="strata"]')).toContainText('Gebaut für große Mixture-of-Experts-Modelle (MoE)');
     await expect(card(page, 'strata').getByText('Wird automatisch installiert')).toBeVisible();
     await expect(card(page, 'polystrata').getByText('Nur wenn PolyStrata schon auf diesem PC ist. Inference Brain kann es noch nicht selbst installieren.')).toBeVisible();
@@ -149,6 +152,7 @@ test.describe('the primary button follows the route of the chosen card', () => {
 
   test('a Strata install the scan found is what the adopt dialog starts with', async ({ page }) => {
     await openEngineStep(page, 'scenario=empty&lang=en&found=strata');
+    await card(page, 'strata').click();
     await expect(card(page, 'strata')).toBeChecked();
     // Strata installs by itself here, so adopting the one the scan found is the shortcut beside the install.
     await expect(primary(page)).toHaveText('Install and continue');
@@ -178,6 +182,7 @@ test.describe('the primary button follows the route of the chosen card', () => {
 
   test('on Windows all six engines offer an installation on the RTX 5090 fixture', async ({ page }) => {
     await openEngineStep(page, 'scenario=empty&lang=en&platform=windows');
+    await card(page, 'strata').click();
     await expect(card(page, 'strata')).toBeChecked();
     for (const backend of ['strata', 'llama-cpp', 'ninfer', 'polystrata', 'vllm', 'freetoken']) {
       const engine = card(page, backend);
@@ -193,7 +198,8 @@ test.describe('the recommendation follows the machine and the measurements', () 
 
   test('a newer llama.cpp build that measured faster moves the recommendation, and the reason carries the figure and the build', async ({ page }) => {
     await openEngineStep(page, 'scenario=empty&lang=en');
-    await expect(card(page, 'strata')).toBeChecked();
+    await expect(card(page, 'llama-cpp')).toBeChecked();
+    await expect(page.getByText('Recommended', { exact: true })).toHaveCount(0);
     await sayRanking(page, 'nvidia_linux_llama_newer_build_faster');
     // llama.cpp and Strata trade the slots they held; PolyStrata and NInfer, which were not compared, keep theirs.
     await expect.poll(() => order(page)).toEqual(['llama-cpp', 'polystrata', 'ninfer', 'strata', 'vllm', 'freetoken']);
@@ -240,6 +246,7 @@ test.describe('the recommendation follows the machine and the measurements', () 
 
   test('the build the product installs, measured slower, leaves Strata on top', async ({ page }) => {
     await openEngineStep(page, 'scenario=empty&lang=en');
+    await card(page, 'strata').click();
     await sayRanking(page, 'nvidia_linux_llama_pinned_build_slower');
     await expect(card(page, 'strata')).toBeChecked();
     await expect(page.locator('[data-why="llama-cpp"]')).toContainText('In a measurement slower than Strata: 60 tokens per second (version b11960)');
@@ -250,14 +257,14 @@ test.describe('the recommendation follows the machine and the measurements', () 
     await openEngineStep(page, 'scenario=empty&lang=en');
     await sayRanking(page, 'nvidia_linux_measurements_unreadable');
     await expect(page.getByText('The measurements could not be read.')).toBeVisible();
-    await expect(card(page, 'strata')).toBeChecked();
+    await expect(card(page, 'llama-cpp')).toBeChecked();
   });
 
   test('a recipe file that could not be read is left out and counted', async ({ page }) => {
     await openEngineStep(page, 'scenario=empty&lang=en');
     await sayRanking(page, 'nvidia_linux_one_file_skipped');
     await expect(page.getByText('One measurement file could not be read and was left out.')).toBeVisible();
-    await expect(card(page, 'strata')).toBeChecked();
+    await expect(card(page, 'llama-cpp')).toBeChecked();
   });
 });
 

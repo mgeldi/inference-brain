@@ -56,6 +56,8 @@ function RecommendChoice({ product, nav }: { readonly product: ProductSnapshot; 
   const judged = judgedWords(i18n, machine);
 
   const manually = (): void => {
+    // The engine step starts on the engine of the pair that was shown, not on the ranking's own pick.
+    nav.hintEngine(chosen?.backend ?? null);
     nav.go('engine');
   };
   const choice = primaryOf({ chosen, canSetUp: api.pairs !== undefined });

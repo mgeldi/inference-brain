@@ -40,6 +40,7 @@ export function Wizard() {
   const connection = useAppState((state) => state.connection);
   const [step, setStep] = useState<StepId | null>(null);
   const [chosen, setChosen] = useState<string | null>(null);
+  const [engineHint, setEngineHint] = useState<string | null>(null);
   const [setup, setSetup] = useState<SetupMemory>(NO_SETUP);
   const scan = useInstalls();
   const starter = useStarter();
@@ -94,6 +95,8 @@ export function Wizard() {
       },
       modelKey,
       chooseModel: setChosen,
+      engineHint,
+      hintEngine: setEngineHint,
       scan,
       starter,
       setup: {
@@ -106,7 +109,7 @@ export function Wizard() {
         },
       },
     };
-  }, [step, go, modelKey, scan, starter, setup]);
+  }, [step, go, modelKey, engineHint, scan, starter, setup]);
 
   if (product === null || step === null || nav === null) return <Waiting />;
   switch (step) {
