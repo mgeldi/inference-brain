@@ -1565,6 +1565,9 @@ the same kind the engine with the better place in the engine ranking stays.
 | `prepare` | array of tables | no | empty | The tool steps that make the downloaded model ready for its engine; see [`[candidate.prepare]`](#candidateprepare). Only for a prepared engine. A candidate with a step is set up by one button, and must state `floor`, the size and digest, and the experts in `header`. |
 | `row_args` | array of strings | no | empty | Arguments of the model's row, with the placeholders `{model}`, `{work}`, `{extraN}` and `{reserve}` (the engine's memory reserve on the largest card, in MiB, so the option that takes it is spelled by the candidate). Only for a prepared engine; for a prepared candidate it is the whole row (nothing of the placement is added). |
 | `floor` | table | no | none | The memory the pair needs at the least (required when `prepare` has a step); see [`[candidate.floor]`](#candidatefloor). Only for a prepared engine. |
+| `standing` | string | no | `current` | Whether the maintainer still stands behind the model: `current` or `legacy`. Read and checked; the ranking does not use it yet. |
+| `leads` | string | no | `anywhere` | Where the pair may be the overall top: `anywhere` or `where_backed`. Read and checked; the ranking does not use it yet. |
+| `curated` | array of tables | no | empty | The maintainer's statements of the pair's role on a class of hardware; see [`[candidate.curated]`](#candidatecurated). |
 
 ### `[candidate.extra]`
 
@@ -1585,6 +1588,34 @@ that are catalog keys, when `makes` is not `{work}/` and then such names, when a
 | `tool` | string | yes | none | The tool of the engine's runtime, `tools/<name>`. |
 | `args` | array of strings | no | empty | Its arguments, with the placeholders above. |
 | `makes` | string | yes | none | The file the step makes. A step is skipped when the file and its marker `<makes>.done` (written after the tool succeeded) exist; a file without the marker is removed and made again, and a tool that ends without making the file fails the preparation. |
+
+### `[candidate.curated]`
+
+The maintainer's experience is a basis for a recommendation beside a measurement: a statement says
+that on a PC with at least this card and this system memory the pair plays a role. It is data, so a
+change needs no code. The ranking does not read the statements yet, and a candidate that states none
+ranks as before. A statement is refused for a
+role that is not one of the three, for a `card_mib` or `ram_mib` outside `1..=16777216`, for a
+`stated_on` that is not `YYYY-MM-DD`, and when the same role is stated twice for the same class;
+the same role for different classes is a ladder and is allowed.
+
+```toml
+standing = "current"
+leads = "where_backed"
+
+[[candidate.curated]]
+role = "balanced"
+card_mib = 32000
+ram_mib = 90000
+stated_on = "2026-11-11"
+```
+
+| Key | Type | Required | Default | Meaning |
+| --- | --- | --- | --- | --- |
+| `role` | string | yes | none | `speed`, `balanced` (the default recommendation of the pair's engine) or `quality`. |
+| `card_mib` | integer | yes | none | The statement holds for a PC whose largest card has at least this much memory, MiB. |
+| `ram_mib` | integer | yes | none | ... and whose system memory is at least this much, MiB. |
+| `stated_on` | string | yes | none | The day the maintainer said so, `YYYY-MM-DD`. |
 
 ### `[candidate.floor]`
 

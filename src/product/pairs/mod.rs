@@ -38,6 +38,7 @@ mod calibrate;
 mod candidate;
 mod chain;
 mod check;
+mod curation;
 mod error;
 mod gpus;
 mod judge;
@@ -64,6 +65,8 @@ mod candidate_tests;
 mod chain_prepared_tests;
 #[cfg(test)]
 mod commit_caution_tests;
+#[cfg(test)]
+mod curation_tests;
 #[cfg(test)]
 mod engine_lists_tests;
 #[cfg(test)]

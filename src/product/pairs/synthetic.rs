@@ -180,6 +180,10 @@ pub(super) struct Spec<'a> {
     pub(super) purposes: &'a str,
     pub(super) size_bytes: u64,
     pub(super) kv_heads: u64,
+    /// Keys of the candidate table (`standing = "legacy"`), one per line, or nothing.
+    pub(super) keys: &'a str,
+    /// `[[candidate.curated]]` tables, or nothing.
+    pub(super) curated: &'a str,
 }
 
 impl Spec<'_> {
@@ -193,6 +197,8 @@ impl Spec<'_> {
             purposes: r#"["general", "coding"]"#,
             size_bytes: 5_027_783_488,
             kv_heads: 8,
+            keys: "",
+            curated: "",
         }
     }
 
@@ -209,7 +215,7 @@ quality = "{quality}"
 purposes = {purposes}
 context = 32768
 min_context = 8192
-
+{keys}
 [candidate.model]
 repo = "{repo}"
 file = "Example-Q4_K_M.gguf"
@@ -226,7 +232,7 @@ head_count_kv = {kv}
 key_length = 128
 value_length = 128
 dense_bytes = {size}
-"#,
+{curated}"#,
             id = self.id,
             backend = self.backend,
             quality = self.quality,
@@ -234,6 +240,8 @@ dense_bytes = {size}
             repo = self.repo,
             size = self.size_bytes,
             kv = self.kv_heads,
+            keys = self.keys,
+            curated = self.curated,
         )
     }
 }

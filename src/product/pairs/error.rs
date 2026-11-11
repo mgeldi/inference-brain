@@ -74,6 +74,21 @@ pub(crate) enum PairsError {
         value: String,
         allowed: &'static str,
     },
+    #[error("{name}: {field} = {value:?} is not a date of the form YYYY-MM-DD")]
+    Date {
+        name: String,
+        field: String,
+        value: String,
+    },
+    #[error(
+        "{name}: curated names the role {role:?} twice for the class of a {card_mib} MiB card and          {ram_mib} MiB of system memory"
+    )]
+    CuratedRepeated {
+        name: String,
+        role: String,
+        card_mib: u64,
+        ram_mib: u64,
+    },
     #[error("{name}: purposes names {value:?} twice")]
     PurposeRepeated { name: String, value: String },
     #[error("{name}: {field} = {value} is outside {least}..={most}")]

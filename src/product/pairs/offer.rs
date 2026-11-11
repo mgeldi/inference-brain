@@ -5,6 +5,7 @@
 //! same row agree.
 
 use super::candidate::{CandidateExtra, CandidateFloor, CandidateHeader, CandidatePrepare};
+use super::curation::Curation;
 use super::types::{Purpose, QualityTier};
 use crate::backend_kind::{BackendKind, ModelFormat};
 use crate::launch::kv_precision::StatedCache;
@@ -37,6 +38,8 @@ pub(crate) struct Offer {
     pub(crate) prepare: Vec<CandidatePrepare>,
     pub(crate) row_args: Vec<String>,
     pub(crate) floor: Option<CandidateFloor>,
+    /// The maintainer's standing, lead and role statements; the default states none.
+    pub(crate) curation: Curation,
 }
 
 /// The split of a mixture-of-experts model's weights: the tensors every token uses, and the routed

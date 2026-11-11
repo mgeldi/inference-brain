@@ -11,6 +11,7 @@
 //! The names themselves are the repository's privacy gate's, which reads every file a change adds.
 
 use super::candidate::{Candidate, CandidateHeader, CandidateModel, CandidatesFile};
+use super::curation::curation_of;
 use super::error::PairsError;
 use super::offer::Offer;
 use super::prepared::unknown_word;
@@ -107,6 +108,7 @@ fn offer_of(name: &str, candidate: Candidate) -> Result<Offer, PairsError> {
     check_model(name, backend, &candidate.model)?;
     check_header(name, &candidate)?;
     check_prepared(name, backend.capabilities().profile.models, &candidate)?;
+    let curation = curation_of(name, &candidate)?;
     let Candidate {
         id,
         label,
@@ -141,6 +143,7 @@ fn offer_of(name: &str, candidate: Candidate) -> Result<Offer, PairsError> {
         prepare,
         row_args,
         floor,
+        curation,
     };
     check_shares(name, &offer)?;
     check_one_button(name, &offer)?;

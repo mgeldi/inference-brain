@@ -46,6 +46,26 @@ pub(crate) struct Candidate {
     pub(crate) row_args: Vec<String>,
     /// The memory the pair needs at the least; prepared formats only.
     pub(crate) floor: Option<CandidateFloor>,
+    /// Whether the maintainer still stands behind the model: `current` (absent) or `legacy`.
+    pub(crate) standing: Option<String>,
+    /// Where the pair may be the overall top: `anywhere` (absent) or `where_backed`.
+    pub(crate) leads: Option<String>,
+    /// The maintainer's statements of the pair's role on a class of hardware.
+    #[serde(default)]
+    pub(crate) curated: Vec<CandidateCurated>,
+}
+
+/// One statement of the maintainer: on a PC with at least this card and this system memory the pair
+/// plays `role`.
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct CandidateCurated {
+    /// `speed`, `balanced` or `quality`.
+    pub(crate) role: String,
+    pub(crate) card_mib: u64,
+    pub(crate) ram_mib: u64,
+    /// `YYYY-MM-DD`.
+    pub(crate) stated_on: String,
 }
 
 /// One further file of the model, with the hub's facts about it.
