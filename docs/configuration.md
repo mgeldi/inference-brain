@@ -1520,7 +1520,8 @@ the same kind the engine with the better place in the engine ranking stays.
   Only a class (fast from 30, smooth from 12 tokens
   a second, else slow)
   is shown, always marked as estimated; an estimate is never shown as a number.
-- **The order.** Quality (1 to 4 points) x the speed (full from 25 tokens a second) x a factor for
+- **The order.** A pair that may lead comes first (not `legacy`, and `leads` is `anywhere` or the
+  pair is backed here), then a pair without a caution, then: quality (1 to 4 points) x the speed (full from 25 tokens a second) x a factor for
   the context (1.0 from 32K tokens, 0.85 from 16K, 0.65 from 8K, 0.5 below). A pair under 4 tokens a
   second is left out unless every pair is. The top is the best, and its **lead** says why it is the
   top: the best answers at a comfortable speed that fit this PC, the only pair of the list that
@@ -1565,8 +1566,8 @@ the same kind the engine with the better place in the engine ranking stays.
 | `prepare` | array of tables | no | empty | The tool steps that make the downloaded model ready for its engine; see [`[candidate.prepare]`](#candidateprepare). Only for a prepared engine. A candidate with a step is set up by one button, and must state `floor`, the size and digest, and the experts in `header`. |
 | `row_args` | array of strings | no | empty | Arguments of the model's row, with the placeholders `{model}`, `{work}`, `{extraN}` and `{reserve}` (the engine's memory reserve on the largest card, in MiB, so the option that takes it is spelled by the candidate). Only for a prepared engine; for a prepared candidate it is the whole row (nothing of the placement is added). |
 | `floor` | table | no | none | The memory the pair needs at the least (required when `prepare` has a step); see [`[candidate.floor]`](#candidatefloor). Only for a prepared engine. |
-| `standing` | string | no | `current` | Whether the maintainer still stands behind the model: `current` or `legacy`. Read and checked; the ranking does not use it yet. |
-| `leads` | string | no | `anywhere` | Where the pair may be the overall top: `anywhere` or `where_backed`. Read and checked; the ranking does not use it yet. |
+| `standing` | string | no | `current` | Whether the maintainer still stands behind the model: `current` or `legacy`. A legacy pair is left out of a purpose's list while a current pair without a caution is on it; otherwise it stays, behind every pair that may lead. |
+| `leads` | string | no | `anywhere` | Where the pair may be the overall top: `anywhere` or `where_backed`: the pair may be the overall top only where it is *backed*, that is measured on this very rig (same card count and card memory to the MiB, at least 15/16 of the measured system memory when it places weights there) or curated for a class this PC reaches. Elsewhere it ranks behind every pair that may lead, but stays offered. |
 | `curated` | array of tables | no | empty | The maintainer's statements of the pair's role on a class of hardware; see [`[candidate.curated]`](#candidatecurated). |
 
 ### `[candidate.extra]`
@@ -1593,8 +1594,7 @@ that are catalog keys, when `makes` is not `{work}/` and then such names, when a
 
 The maintainer's experience is a basis for a recommendation beside a measurement: a statement says
 that on a PC with at least this card and this system memory the pair plays a role. It is data, so a
-change needs no code. The ranking does not read the statements yet, and a candidate that states none
-ranks as before. A statement is refused for a
+change needs no code. A candidate that states none ranks as before. A statement is refused for a
 role that is not one of the three, for a `card_mib` or `ram_mib` outside `1..=16777216`, for a
 `stated_on` that is not `YYYY-MM-DD`, and when the same role is stated twice for the same class;
 the same role for different classes is a ladder and is allowed.

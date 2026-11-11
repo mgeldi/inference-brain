@@ -3,8 +3,14 @@
 //! states none is the candidate it was before.
 
 use super::check;
+use super::commit_caution_tests::{CARD_MIB, FREE_MIB, RAM_MIB, pack};
 use super::curation::{Curated, CuratedRole, Curation, Leads, Standing};
-use super::synthetic::{Spec, file_of, shipped_offers};
+use super::offer::Offer;
+use super::rank::recommend;
+use super::synthetic::{Fixture, GIB, Spec, file_of, machine_mib, offers_of, shipped_offers};
+use super::types::{PairRecommendation, Purpose};
+use crate::backend_kind::BackendKind;
+use crate::product::engine_recommendation::Evidence;
 
 const A: &str = "example-a";
 const REPO: &str = "example-org/Example-A-GGUF";
@@ -144,4 +150,147 @@ fn the_same_role_for_the_same_class_twice_is_refused_but_a_ladder_is_not() {
     assert!(check::parse("c.toml", &text("", &ladder)).is_ok());
     let other_role = format!("{BALANCED}{}", BALANCED.replace("balanced", "quality"));
     assert!(check::parse("c.toml", &text("", &other_role)).is_ok());
+}
+
+const PLAIN: &str = "example-org/Example-Plain-GGUF";
+
+/// The ids a purpose lists: the top, then its alternatives and every engine's group.
+fn listed(recommendation: &PairRecommendation) -> (String, Vec<String>) {
+    let list = &recommendation.lists[0];
+    assert_eq!(list.purpose, Purpose::General);
+    let top = list.top.as_ref().map_or_else(String::new, |p| p.id.clone());
+    let all = (list.top.iter().chain(&list.alternatives))
+        .chain(
+            list.by_engine
+                .iter()
+                .flat_map(|g| std::iter::once(&g.top).chain(&g.alternatives)),
+        )
+        .map(|pair| pair.id.clone())
+        .collect();
+    (top, all)
+}
+
+fn ranked(offers: &[Offer], fixture: &Fixture) -> (String, Vec<String>) {
+    let refs = offers.iter().collect::<Vec<_>>();
+    listed(&recommend(&fixture.world(), &refs))
+}
+
+/// A very strong pair with `keys` and `curated`, beside a plain good one.
+fn pair_of_two(keys: &'static str, curated: &'static str) -> Vec<Offer> {
+    offers_of(&[
+        Spec {
+            quality: "very_strong",
+            keys,
+            curated,
+            ..Spec::new("example-a", REPO)
+        },
+        Spec::new("example-b", PLAIN),
+    ])
+}
+
+#[test]
+fn a_legacy_pair_is_hidden_while_a_current_one_fits_and_kept_when_nothing_else_does() {
+    let both = pair_of_two("standing = \"legacy\"", "");
+    let fixture = Fixture::new(Some(24), 64);
+    let (top, all) = ranked(&both, &fixture);
+    assert_eq!(top, "example-b");
+    assert!(!all.contains(&"example-a".to_owned()), "{all:?}");
+    let (top, _) = ranked(&both[..1], &fixture);
+    assert_eq!(top, "example-a", "a small PC keeps its model");
+    let (top, _) = ranked(&pair_of_two("", ""), &fixture);
+    assert_eq!(top, "example-a", "the control: current, it leads");
+}
+
+#[test]
+fn a_legacy_pair_is_never_the_top_even_when_the_current_pair_has_a_caution() {
+    // The pack carries a caution on the measured machine; the plain legacy pair is clean.
+    let mut offers = vec![pack()];
+    offers.extend(offers_of(&[Spec::new("example-plain", PLAIN)]));
+    offers[1].curation.standing = Standing::Legacy;
+    let refs = offers.iter().collect::<Vec<_>>();
+    let mut fixture = Fixture::on(machine_mib(CARD_MIB, RAM_MIB));
+    fixture.registered = vec![(BackendKind::Strata, "0.1.55".to_owned())];
+    let mut world = fixture.world();
+    world.pools.commit_free_mib = Some(FREE_MIB);
+    let (top, all) = listed(&recommend(&world, &refs));
+    assert_eq!(top, "example-prepared");
+    assert!(
+        all.contains(&"example-plain".to_owned()),
+        "kept: no clean current pair"
+    );
+    world.pools.commit_free_mib = Some(90 * GIB);
+    let (top, all) = listed(&recommend(&world, &refs));
+    assert_eq!(top, "example-prepared");
+    assert!(
+        !all.contains(&"example-plain".to_owned()),
+        "hidden: a clean current pair"
+    );
+}
+
+const CURATED_32: &str = r#"
+[[candidate.curated]]
+role = "balanced"
+card_mib = 30000
+ram_mib = 60000
+stated_on = "2026-11-11"
+"#;
+
+#[test]
+fn a_where_backed_pair_leads_on_its_curated_class_and_not_below_it() {
+    let offers = pair_of_two("leads = \"where_backed\"", CURATED_32);
+    assert_eq!(ranked(&offers, &Fixture::new(Some(32), 64)).0, "example-a");
+    let (top, all) = ranked(&offers, &Fixture::new(Some(24), 64));
+    assert_eq!(top, "example-b");
+    assert!(all.contains(&"example-a".to_owned()), "still offered");
+    assert_eq!(ranked(&offers, &Fixture::new(Some(32), 48)).0, "example-b");
+}
+
+#[test]
+fn a_where_backed_pair_is_also_backed_by_a_figure_of_exactly_this_rig() {
+    let offers = pair_of_two("leads = \"where_backed\"", "");
+    let figure = |card_gib: u64| Evidence {
+        backend: BackendKind::LlamaCpp,
+        build: "b1".to_owned(),
+        flavour: String::new(),
+        model: offers[0].model_key(),
+        tokens_per_second: 60.0,
+        measured_on: "2026-10-12".to_owned(),
+        card_mib: Some(card_gib * GIB),
+        gpu_count: Some(1),
+        ram_mib: Some(64 * GIB),
+    };
+    let mut same = Fixture::new(Some(32), 64);
+    same.evidence = vec![figure(32)];
+    assert_eq!(ranked(&offers, &same).0, "example-a");
+    // A card of another size is "of the class" for the speed, but backs nothing here.
+    let mut other = Fixture::new(Some(24), 64);
+    other.evidence = vec![figure(32)];
+    assert_eq!(ranked(&offers, &other).0, "example-b");
+}
+
+#[test]
+fn the_rig_of_a_figure_is_the_same_card_and_most_of_the_memory() {
+    let figure = Evidence {
+        backend: BackendKind::LlamaCpp,
+        build: String::new(),
+        flavour: String::new(),
+        model: String::new(),
+        tokens_per_second: 1.0,
+        measured_on: String::new(),
+        card_mib: Some(32_607),
+        gpu_count: None,
+        ram_mib: Some(93_184),
+    };
+    assert!(figure.same_rig(&machine_mib(32_607, 93_184), true));
+    assert!(figure.same_rig(&machine_mib(32_607, 87_360), true), "15/16");
+    assert!(!figure.same_rig(&machine_mib(32_607, 87_359), true));
+    assert!(
+        figure.same_rig(&machine_mib(32_607, 1), false),
+        "no memory read"
+    );
+    assert!(
+        !figure.same_rig(&machine_mib(32_510, 93_184), false),
+        "to the MiB"
+    );
+    assert!(!figure.same_rig(&machine_mib(0, 93_184), false), "no card");
 }

@@ -6,6 +6,11 @@
 
 use super::candidate::{Candidate, CandidateCurated};
 use super::error::PairsError;
+use super::judge::Pools;
+use super::offer::Offer;
+use super::speed::same_placement;
+use super::types::Placement;
+use super::world::World;
 use crate::product::recipes::tuning::is_date;
 
 /// The largest memory a curated class may name, MiB (16 TiB): far past any PC, so that a typo in
@@ -162,4 +167,51 @@ fn curated_one(name: &str, index: usize, raw: &CandidateCurated) -> Result<Curat
         ram_mib: raw.ram_mib,
         stated_on: raw.stated_on.clone(),
     })
+}
+
+/// What backs a pair on this machine: a figure taken on this very rig, a statement of the maintainer
+/// for a class this machine reaches, or neither (an estimate).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(crate) struct Backing {
+    pub(crate) measured: bool,
+    pub(crate) curated: bool,
+}
+
+impl Backing {
+    /// Measured or curated: the one test a pair that leads `where_backed` must pass.
+    pub(crate) fn backed(self) -> bool {
+        self.measured || self.curated
+    }
+}
+
+impl Curation {
+    /// The statements whose class `pools` reaches: at least that card and that system memory.
+    pub(crate) fn applying<'a>(&'a self, pools: &'a Pools) -> impl Iterator<Item = &'a Curated> {
+        let reaches = |have: Option<u64>, need: u64| have.is_some_and(|have| have >= need);
+        (self.curated.iter()).filter(move |c| {
+            reaches(pools.card_mib, c.card_mib) && reaches(pools.ram_mib, c.ram_mib)
+        })
+    }
+
+    /// Whether the pair may be the overall top, given what backs it here.
+    pub(crate) fn may_lead(&self, backing: Backing) -> bool {
+        self.standing == Standing::Current && (self.leads == Leads::Anywhere || backing.backed())
+    }
+}
+
+/// What backs `offer` placed as `placement` on this machine. Measured is the strict rig match
+/// (`Evidence::same_rig`) of a figure of the same model on the same engine, placed the same way.
+pub(crate) fn backing(world: &World<'_>, offer: &Offer, placement: &Placement) -> Backing {
+    let uses_ram = placement.ram_mib.is_some();
+    let model = offer.model_key();
+    let measured = world.evidence.iter().any(|figure| {
+        figure.backend == offer.backend
+            && figure.model == model
+            && figure.same_rig(world.machine, uses_ram)
+            && same_placement(offer, figure, placement.kind)
+    });
+    Backing {
+        measured,
+        curated: offer.curation.applying(&world.pools).next().is_some(),
+    }
 }

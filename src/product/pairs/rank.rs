@@ -16,6 +16,9 @@
 //!    judged, or counted, when no memory of the PC was read.
 //! 4. **Speed** (`speed`). A pair under `TOO_SLOW_TPS` is `too_slow` and left out, unless no pair
 //!    reaches it: then the fastest alone is offered, as the only fit.
+//!    A legacy pair (`standing`) is left out of the list while a current pair without a caution is on
+//!    it. A pair that may not lead (legacy, or `leads = "where_backed"` where it is neither measured
+//!    on this rig nor curated for this class) ranks behind every pair that may, before the caution.
 //! 5. **Score** = quality points x min(1, speed / 25 tokens per second) x a factor for the context
 //!    (1.0 from 32K, 0.85 from 16K, 0.65 from 8K, 0.5 below). Highest first; ties go to the faster,
 //!    then the smaller download, then the file order.
@@ -25,6 +28,7 @@
 //! 7. **Nothing fits** names the first cause that holds: memory unread, no candidate, disk, or the
 //!    least demanding candidate being too big for the memory.
 
+use super::curation::{Standing, backing};
 use super::judge::{self, DISK_MARGIN_BYTES};
 use super::offer::Offer;
 use super::speed::{self, COMFORT_TPS, TOO_SLOW_TPS};
@@ -62,6 +66,10 @@ struct Scored {
     score: f64,
     context: u32,
     short_disk: bool,
+    /// The maintainer's `legacy` standing.
+    legacy: bool,
+    /// Whether the pair may be the overall top here (`Curation::may_lead`).
+    may_lead: bool,
 }
 
 /// Every judged pair of one purpose, apart by whether its download fits the disk.
@@ -120,7 +128,7 @@ fn list_for(world: &World<'_>, offers: &[&Offer], purpose: Purpose) -> PurposeLi
     } else {
         judge_all(world, &one_button, &mut left_out)
     };
-    let fits = trim_slow(judged.fits, &mut left_out);
+    let fits = without_legacy(trim_slow(judged.fits, &mut left_out));
     let by_engine = engine_lists(&fits);
     let (top, alternatives) = pick(fits);
     let nothing = top
@@ -259,6 +267,7 @@ fn judge_one(world: &World<'_>, index: usize, offer: &Offer) -> Option<Scored> {
     let rate = speed::speed_of(offer, &placement, world)?;
     let context = placement.context;
     let cautions = judge::cautions(offer, &placement, &world.pools);
+    let backed = backing(world, offer, &placement);
     let mut pair = pair_of(
         world,
         offer,
@@ -267,6 +276,8 @@ fn judge_one(world: &World<'_>, index: usize, offer: &Offer) -> Option<Scored> {
     );
     pair.cautions = cautions;
     Some(Scored {
+        legacy: offer.curation.standing == Standing::Legacy,
+        may_lead: offer.curation.may_lead(backed),
         score: score_of(offer.quality, rate.tokens_per_second, context),
         short_disk: judge::disk_short(pair.download_bytes, world.free_disk_bytes),
         pair,
@@ -366,15 +377,16 @@ fn score_of(quality: QualityTier, tokens_per_second: f64, context: u32) -> f64 {
         * context_factor(context)
 }
 
-/// A pair without a caution first, then highest score first, then the faster, then the smaller
-/// download, then the file order. A caution is a fact of the PC's present state (see `PairCaution`):
-/// a pair that carries one is never ahead of one that does not, and stays in its engine's list.
+/// A pair that may lead first (a legacy pair, or one that leads only where backed and is not, ranks
+/// behind every pair that may), then a pair without a caution, then highest score first, then the
+/// faster, then the smaller download, then the file order. A caution is a fact of the PC's present
+/// state (see `PairCaution`): a pair that carries one is never ahead of one that does not, and stays
+/// in its engine's list.
 fn order(left: &Scored, right: &Scored) -> Ordering {
     right
-        .pair
-        .cautions
-        .is_empty()
-        .cmp(&left.pair.cautions.is_empty())
+        .may_lead
+        .cmp(&left.may_lead)
+        .then_with(|| (right.pair.cautions.is_empty()).cmp(&left.pair.cautions.is_empty()))
         .then_with(|| right.score.total_cmp(&left.score))
         .then_with(|| right.tps.total_cmp(&left.tps))
         .then_with(|| left.pair.download_bytes.cmp(&right.pair.download_bytes))
@@ -402,6 +414,15 @@ fn trim_slow(fits: Vec<Scored>, left_out: &mut LeftOut) -> Vec<Scored> {
     };
     left_out.too_slow += u32::try_from(count - kept.len()).unwrap_or(u32::MAX);
     kept
+}
+
+/// A legacy pair is left out of the list while a current pair without a caution is on it; with no
+/// such pair every pair stays, so that a small PC keeps its model (`order` ranks legacy last).
+fn without_legacy(fits: Vec<Scored>) -> Vec<Scored> {
+    if fits.iter().any(|s| !s.legacy && s.pair.cautions.is_empty()) {
+        return fits.into_iter().filter(|s| !s.legacy).collect();
+    }
+    fits
 }
 
 /// The top pair and its alternatives.

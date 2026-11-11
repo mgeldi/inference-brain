@@ -14,8 +14,8 @@ use super::types::{PairCaution, PairRecommendation, Purpose, PurposeList};
 use crate::backend_kind::BackendKind;
 
 const MIB: u64 = 1_048_576;
-const CARD_MIB: u64 = 32_607;
-const RAM_MIB: u64 = 95_846;
+pub(super) const CARD_MIB: u64 = 32_607;
+pub(super) const RAM_MIB: u64 = 95_846;
 /// The card less its reserve (1 in 16 of it), which is the budget a pack placement is judged on.
 const CARD_BUDGET_MIB: u64 = CARD_MIB - CARD_MIB / 16;
 const DENSE_MIB: u64 = 4_425;
@@ -25,11 +25,11 @@ const TABLE_MIB: u64 = 27_466;
 /// holds and the dense part with its cache) and, beside it, every expert once more in the arena.
 const NEED_MIB: u64 = CARD_BUDGET_MIB + EXPERT_MIB;
 /// Free commit before the start on the measured machine: 77.6 GiB.
-const FREE_MIB: u64 = 79_462;
+pub(super) const FREE_MIB: u64 = 79_462;
 
 /// The measured pack as a candidate: a dense part, experts and a table in two files, and floors
 /// that the measured machine clears.
-fn pack() -> Offer {
+pub(super) fn pack() -> Offer {
     let size = (DENSE_MIB + EXPERT_MIB + TABLE_MIB) * MIB - 1_000;
     let text = prepared_file(PREPARED_TAIL)
         .replacen(

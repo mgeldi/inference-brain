@@ -91,6 +91,24 @@ impl Evidence {
     }
 }
 
+impl Evidence {
+    /// Whether the figure was taken on this very rig, which is stricter than [`Self::fits`]: the same
+    /// number of cards, every card of exactly the memory of the measured one, and, when `uses_ram`,
+    /// at least 15/16 of the measured system memory (one PC reports 93184 and 95862 MiB on two days).
+    pub(crate) fn same_rig(&self, machine: &Machine, uses_ram: bool) -> bool {
+        let cards = usize::try_from(self.gpu_count.unwrap_or(1)) == Ok(machine.card_count());
+        let card = self.card_mib.is_some()
+            && !machine.cards.is_empty()
+            && machine.cards.iter().all(|c| c.memory_mib == self.card_mib);
+        let ram = !uses_ram
+            || matches!(
+                (self.ram_mib, machine.ram_mib),
+                (Some(measured), Some(here)) if here.saturating_mul(16) >= measured.saturating_mul(15)
+            );
+        cards && card && ram && self.flavour != CPU_FLAVOUR
+    }
+}
+
 /// Whether two memory sizes are of one class.
 fn same_class(left: u64, right: u64) -> bool {
     left.saturating_mul(CLASS_FACTOR) >= right && left <= right.saturating_mul(CLASS_FACTOR)
