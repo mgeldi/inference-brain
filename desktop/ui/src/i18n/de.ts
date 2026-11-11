@@ -938,6 +938,7 @@ export const de: Catalog = {
       },
       switchHint: 'Die jetzige Variante bleibt erhalten; „Zurücksetzen“ stellt sie wieder her.',
       switchBackHint: 'Die Variante ist seit dem Zurücksetzen noch da, dies stellt sie wieder her.',
+      optInHint: 'Angeboten, ungetestet (keine AMD-Hardware). Für die AMD-Karte bleibt Vulkan die Variante, solange nicht gewechselt wird.',
     },
     planBuild: {
       label: 'Variante',

@@ -3,6 +3,7 @@
 // builds show what they are, an engine that is not installed shows how to set it up, and vLLM on
 // Windows shows its guided steps.
 import type { JobSnapshot, ProductSnapshot } from '../../api';
+import type { BuildSwitch } from '../../api/engines';
 import { BuildCard } from './BuildCard';
 import { GuidedCard } from './GuidedCard';
 import { MissingCard } from './MissingCard';
@@ -25,7 +26,7 @@ interface SidePanelProps {
   /** The engine an offer belongs to, in the screen's words. */
   readonly engineName: (family: FamilyId) => string;
   readonly onRepair: (build: Build) => void;
-  readonly onSwitch: (build: Build) => void;
+  readonly onSwitch: (build: Build, offer?: BuildSwitch) => void;
   readonly onCheckAgain: () => void;
   readonly onCancel: (job: JobSnapshot) => void;
   readonly onInstall: (row: Missing) => void;

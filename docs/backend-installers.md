@@ -196,6 +196,13 @@ PC offers is the newest revision the registration kept, the offer reads "Roll ba
 build" and is the ordinary roll back (`compute.switch.kept`); a kept revision a roll back does not
 reach (an older one) is no offer at all, because both ways would fail.
 
+On Windows with an AMD card the Engines card shows a second, separate button, "Switch to the ROCm
+build" (`compute.optional`, from `recipes::opt_in`), with the hint "Offered, untested (no AMD
+hardware)". It is never taken for the person: Vulkan stays the build for the AMD card, nothing
+installs ROCm until the button is pressed, and the offer is one build however many AMD cards the PC
+has. It is absent when the ROCm build is the installed one, and on every PC without an AMD card in
+the Windows inventory.
+
 ## Downloads
 
 A package is fetched by the downloader that the Hugging Face client shares (`product::fetch`), so a

@@ -28,7 +28,7 @@
 use crate::backend_kind::GpuVendor;
 use crate::product::device_check::{self, DeviceCheck};
 use crate::product::engine_recommendation::Machine;
-use crate::product::recipes::{Choice, CudaRuntime, GpuStack, PcFacts, Variant, choose};
+use crate::product::recipes::{Choice, CudaRuntime, GpuStack, PcFacts, Variant, choose, opt_in};
 use crate::product::types::{
     BuildKind, BuildWhy, HardwareInventory, ProductPlatform, RuntimeRevision,
 };
@@ -93,6 +93,11 @@ pub struct BuildCompute {
     /// The build that would use the card, when this PC can run one now.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub switch: Option<BuildSwitch>,
+    /// A build the person may choose besides the one on offer, never installed unasked (ROCm for
+    /// an AMD card on Windows, which stays on Vulkan unless chosen); absent when there is none,
+    /// and when that build is the installed one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub optional: Option<BuildSwitch>,
 }
 
 /// What a build is, from its folder: the kind from the backend libraries in it, and the exact build
@@ -172,6 +177,9 @@ pub(super) fn decide(
     kept: &[Option<Variant>],
 ) -> Option<BuildCompute> {
     let chosen = choose(platform, facts);
+    let optional = opt_in(platform, facts)
+        .filter(|_| installed.kind != BuildKind::Rocm)
+        .and_then(|offer| switch_to(offer, kept));
     let windows_cuda = *platform == ProductPlatform::Windows
         && installed.kind == BuildKind::Vulkan
         && chosen.variant == Variant::Cuda13;
@@ -188,6 +196,7 @@ pub(super) fn decide(
             switch: windows_cuda
                 .then(|| switch_to(chosen.variant, kept))
                 .flatten(),
+            optional,
         });
     }
     let better = chosen.variant.kind() != BuildKind::Cpu
@@ -200,6 +209,7 @@ pub(super) fn decide(
         on,
         why: Some(why(installed, chosen, facts, platform)),
         switch: better.then(|| switch_to(chosen.variant, kept)).flatten(),
+        optional,
     })
 }
 

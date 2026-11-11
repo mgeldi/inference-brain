@@ -118,7 +118,8 @@ in the app if you had it on, then delete the folder.
 
 - SmartScreen warns about the unsigned installer and the unsigned `.exe` files.
 - Engines offers Windows installers for llama.cpp, Strata, PolyStrata, NInfer, vLLM and FreeToken.
-  llama.cpp can use CPU, Vulkan or CUDA. The other installers require supported NVIDIA hardware and
+  llama.cpp can use CPU, Vulkan or CUDA; for an AMD card Vulkan is the default and ROCm is a
+  separate choice, offered, untested (no AMD hardware). The other installers require supported NVIDIA hardware and
   a compatible driver. NInfer targets the RTX 5090. The vLLM installer uses a native community port.
   Installation checks the runtime. Model qualification is tracked separately.
   See [backend installers](docs/backend-installers.md).

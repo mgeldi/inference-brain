@@ -8,6 +8,7 @@ import { Cpu } from 'lucide-react';
 import { useCallback, useMemo, useState } from 'react';
 
 import type { InstallPlan, JobSnapshot } from '../../api';
+import type { BuildSwitch } from '../../api/engines';
 import { useApi, useAppState } from '../../app/AppContext';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { Note } from '../../components/ui/Note';
@@ -142,10 +143,9 @@ export function EnginesScreen() {
     [rows, nameOf],
   );
 
-  /** Asks for the build that would use the graphics card, in place of the one that runs on the processor. */
+  /** Asks for the build that would use the graphics card, in place of the one that runs on the processor; `offer` names another build the person chose (the optional one). */
   const startSwitch = useCallback(
-    (build: Build): void => {
-      const offer = build.compute?.switch ?? null;
+    (build: Build, offer: BuildSwitch | null = build.compute?.switch ?? null): void => {
       if (offer === null) return;
       if (offer.kept) {
         // The build is the revision the registration kept: going to it is the roll back, which needs no dialog and is undone by one.

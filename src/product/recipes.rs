@@ -33,7 +33,7 @@ pub use error::RecipeError;
 pub(crate) use gpu_stack::{CudaRuntime, GpuStack};
 #[cfg(test)]
 pub(crate) use llama_build::TestPc;
-pub(crate) use llama_build::{Choice, PcFacts, Variant, choose};
+pub(crate) use llama_build::{Choice, PcFacts, Variant, choose, opt_in};
 pub use strata_variant::{StrataVariant, VariantRefusal, strata_variant};
 pub use tuning::TuningError;
 pub(crate) use windows_optional::windows_ninfer_card;

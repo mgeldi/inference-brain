@@ -76,6 +76,7 @@ fn processor(why: Option<ProcessorWhy>, switch: Option<BuildSwitch>) -> Option<B
         on: ComputeOn::Processor,
         why,
         switch,
+        optional: None,
     })
 }
 
@@ -98,6 +99,7 @@ fn a_working_windows_vulkan_build_offers_the_compatible_cuda_build() {
             on: ComputeOn::Gpu,
             why: None,
             switch: switch(BuildKind::Cuda, "cuda-13.4"),
+            optional: None,
         })
     );
     let unchecked = decide(
@@ -113,6 +115,7 @@ fn a_working_windows_vulkan_build_offers_the_compatible_cuda_build() {
             on: ComputeOn::Unknown,
             why: None,
             switch: switch(BuildKind::Cuda, "cuda-13.4"),
+            optional: None,
         })
     );
 }
@@ -317,6 +320,7 @@ fn rows() -> Vec<Row> {
                 on: ComputeOn::Gpu,
                 why: None,
                 switch: None,
+                optional: None,
             }),
         ),
         linux(
@@ -398,6 +402,7 @@ fn a_reading_goes_over_the_wire_in_words_the_window_has() {
         on: ComputeOn::Gpu,
         why: None,
         switch: None,
+        optional: None,
     };
     assert_eq!(
         serde_json::to_value(on_the_card).unwrap(),
@@ -492,4 +497,78 @@ fn a_folder_is_read_with_its_check_and_the_pc() {
         read(&cuda),
         processor(Some(ProcessorWhy::BackendNotLoaded), None)
     );
+}
+
+fn radeons(count: usize) -> HardwareInventory {
+    HardwareInventory {
+        gpu: vec![
+            GpuDevice {
+                name: "AMD Radeon RX 7900 XTX".into(),
+                memory_mib: Some(24_576),
+                driver: None,
+                compute_cap: None,
+            };
+            count
+        ],
+        ..HardwareInventory::default()
+    }
+}
+
+/// The reading of `installed` on a PC with `hardware`, its device check saying the card is used.
+fn reading(
+    platform: &ProductPlatform,
+    installed: Installed,
+    hardware: HardwareInventory,
+) -> Option<BuildCompute> {
+    let pc = TestPc {
+        hardware,
+        stack: stack(true, &[GpuVendor::Amd, GpuVendor::Nvidia], &[]),
+    };
+    decide(installed, Some(&check(true)), platform, &pc.facts(), &[])
+}
+
+#[test]
+fn an_amd_card_on_windows_is_offered_rocm_once_beside_vulkan() {
+    let vulkan = build(BuildKind::Vulkan, Some(Variant::Vulkan));
+    for cards in [1, 2] {
+        let found = reading(&ProductPlatform::Windows, vulkan, radeons(cards));
+        assert_eq!(
+            found,
+            Some(BuildCompute {
+                on: ComputeOn::Gpu,
+                why: None,
+                switch: None,
+                optional: switch(BuildKind::Rocm, "rocm-10.0"),
+            }),
+            "{cards} cards"
+        );
+    }
+}
+
+#[test]
+fn rocm_is_not_offered_when_it_is_installed_or_there_is_no_amd_card_on_windows() {
+    let rocm = build(BuildKind::Rocm, Some(Variant::Rocm));
+    let installed = reading(&ProductPlatform::Windows, rocm, radeons(1));
+    assert_eq!(installed.map(|found| found.optional), Some(None));
+    let vulkan = build(BuildKind::Vulkan, Some(Variant::Vulkan));
+    let nvidia = reading(&ProductPlatform::Windows, vulkan, rtx());
+    assert_eq!(nvidia.map(|found| found.optional), Some(None));
+    let linux = reading(&ProductPlatform::Linux, vulkan, radeons(1));
+    assert_eq!(linux.map(|found| found.optional), Some(None));
+}
+
+#[test]
+fn the_optional_build_is_on_the_wire_only_when_there_is_one() {
+    let offered = BuildCompute {
+        on: ComputeOn::Gpu,
+        why: None,
+        switch: None,
+        optional: switch(BuildKind::Rocm, "rocm-10.0"),
+    };
+    assert_eq!(
+        serde_json::to_value(offered).unwrap(),
+        serde_json::json!({"on": "gpu", "optional": {"kind": "rocm", "variant": "rocm-10.0"}})
+    );
+    let without: BuildCompute = serde_json::from_str(r#"{"on": "gpu"}"#).unwrap();
+    assert_eq!(without.optional, None);
 }

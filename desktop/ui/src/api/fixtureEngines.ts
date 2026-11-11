@@ -257,10 +257,10 @@ function backendFacts(entry: Support, platform: Platform): EngineBackendFact {
 function computeOf(runtime: RuntimeRegistration): BuildCompute | null {
   // The main line of llama.cpp that the product installed; a fork's build (`variant`) is the owner's business.
   if (runtime.backend !== 'llama-cpp' || runtime.ownership !== 'managed' || (BUILDS[runtime.id]?.variant ?? null) !== null) return null;
-  if (/-(cuda|vulkan)/.test(runtime.runtime_dir ?? '')) return { on: 'gpu', why: null, switch: null };
+  if (/-(cuda|vulkan)/.test(runtime.runtime_dir ?? '')) return { on: 'gpu', why: null, switch: null, optional: null };
   // The build the PC offers is the kept one when the newest revision is it (the person rolled back from it).
   const kept = (runtime.previous.at(-1)?.runtime_dir ?? '').includes('-cuda');
-  return { on: 'processor', why: 'cpu_build', switch: { kind: 'cuda', variant: 'cuda-13.4', kept } };
+  return { on: 'processor', why: 'cpu_build', switch: { kind: 'cuda', variant: 'cuda-13.4', kept }, optional: null };
 }
 
 /**

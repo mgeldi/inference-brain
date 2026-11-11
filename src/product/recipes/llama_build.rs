@@ -156,6 +156,18 @@ pub(crate) fn choose(platform: &ProductPlatform, facts: &PcFacts<'_>) -> Choice 
     vulkan_or_cpu(platform, facts.stack, &makers, nvidia_gap)
 }
 
+/// The build the PC may be offered but [`choose`] never picks: ROCm on Windows, when an AMD card
+/// is among the cards and the release file is pinned. It is the person's explicit choice and
+/// Vulkan stays the default; the answer is one build however many AMD cards there are.
+pub(crate) fn opt_in(platform: &ProductPlatform, facts: &PcFacts<'_>) -> Option<Variant> {
+    let amd = Machine::of(facts.hardware)
+        .cards
+        .iter()
+        .any(|card| card.vendor == GpuVendor::Amd);
+    let pinned = super::llama_asset(platform, Variant::Rocm).is_some();
+    (*platform == ProductPlatform::Windows && amd && pinned).then_some(Variant::Rocm)
+}
+
 /// Why no CUDA build fits an NVIDIA card.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum CudaGap {

@@ -4,6 +4,7 @@
 import { ArrowRightLeft, RefreshCw, Wrench } from 'lucide-react';
 
 import type { JobSnapshot, ProductSnapshot } from '../../api';
+import type { BuildSwitch } from '../../api/engines';
 import { KeyValueRow } from '../../components/domain/KeyValueRow';
 import { StatusPill } from '../../components/state/StatusPill';
 import { Button } from '../../components/ui/Button';
@@ -18,7 +19,7 @@ import { copyText } from './clipboard';
 import type { Build } from './model';
 import { moveNames } from './moveModels';
 import { repairByReinstall } from './rowActions';
-import { COMMA, causeWords, computeWhy, gapReason, modelFormatWords, engineTitle, switchLabel } from './words';
+import { COMMA, buildKindName, causeWords, computeWhy, gapReason, modelFormatWords, engineTitle, switchLabel } from './words';
 
 interface BuildCardProps {
   readonly build: Build;
@@ -26,7 +27,7 @@ interface BuildCardProps {
   readonly product: ProductSnapshot;
   readonly job: JobSnapshot | null;
   readonly onRepair: (build: Build) => void;
-  readonly onSwitch: (build: Build) => void;
+  readonly onSwitch: (build: Build, offer?: BuildSwitch) => void;
   readonly onCheckAgain: () => void;
   readonly onCancel: (job: JobSnapshot) => void;
   /** An engine of the configuration offers its own removal in the panel too (F13): the same confirm dialog the row's menu opens. */
@@ -142,6 +143,29 @@ function OnTheProcessor({ build, onSwitch, i18n }: { readonly build: Build; read
   );
 }
 
+/** A build the person may choose besides the one on offer (ROCm for an AMD card): the hint says it is untested, and nothing is installed until the button is pressed. */
+function OptIn({ build, onSwitch, i18n }: { readonly build: Build; readonly onSwitch: BuildCardProps['onSwitch']; readonly i18n: I18n }) {
+  const { t } = i18n;
+  const offer = build.compute?.optional ?? null;
+  if (offer === null) return null;
+  return (
+    <div className="grid gap-3 border-b border-line px-4 py-3" data-compute="optional">
+      <div className="flex flex-wrap items-center gap-2">
+        <Button
+          size="sm"
+          icon={ArrowRightLeft}
+          onClick={() => {
+            onSwitch(build, offer);
+          }}
+        >
+          {t(offer.kept ? 'engines.action.switchBack' : 'engines.action.switch', { build: buildKindName(i18n, offer.kind) })}
+        </Button>
+        <span className="text-xs text-fg-3">{t('engines.compute.optInHint')}</span>
+      </div>
+    </div>
+  );
+}
+
 /** Where the build came from, in words. */
 function originWords(ownership: Build['runtime']['ownership'], t: I18n['t']): string {
   if (ownership === 'managed') return t('engines.details.originManaged');
@@ -184,6 +208,7 @@ export function BuildCard({ build, family, product, job, onRepair, onSwitch, onC
       {job === null ? null : <InstallProgress job={job} onCancel={onCancel} />}
       <Broken build={build} onRepair={onRepair} onCheckAgain={onCheckAgain} i18n={i18n} />
       <OnTheProcessor build={build} onSwitch={onSwitch} i18n={i18n} />
+      <OptIn build={build} onSwitch={onSwitch} i18n={i18n} />
       {runtime.ownership === 'managed' && build.verification !== 'tested' && build.status !== 'broken' ? (
         <div className="border-b border-line px-4 py-3"><Note>{t('engines.details.installChecked')}</Note></div>
       ) : null}

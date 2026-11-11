@@ -122,13 +122,18 @@ export const COMPUTE_ONS = ['gpu', 'processor', 'unknown'] as const;
 /** Why a build that could use the card does not (`ProcessorWhy`); the window has the sentence for each. */
 export const PROCESSOR_WHYS = ['cpu_build', 'missing_cuda_libraries', 'old_cuda_libraries', 'old_cuda_libraries_other_major_fits', 'missing_vulkan_loader', 'missing_vulkan_driver', 'backend_not_loaded'] as const;
 
+/** A build the PC can go to (`BuildSwitch`); `kept` when it is the revision the registration kept, so that going to it is the roll back. */
+const BuildSwitchSchema = z.object({ kind: word(BUILD_KINDS), variant: str, kept: flag });
+
 /** Where a llama.cpp build the product installed runs on this PC (`BuildCompute`). */
 export const BuildComputeSchema = z.object({
   on: word(COMPUTE_ONS),
   /** Why the card is not used; `null` when it is, and for a PC with no card. */
   why: maybe(word(PROCESSOR_WHYS)),
   /** The build that would use the card, when this PC can run one now; `kept` when it is the revision the registration kept, so that going to it is the roll back. */
-  switch: maybe(z.object({ kind: word(BUILD_KINDS), variant: str, kept: flag })),
+  switch: maybe(BuildSwitchSchema),
+  /** A build the person may choose besides it (ROCm for an AMD card on Windows); never installed unasked. */
+  optional: maybe(BuildSwitchSchema),
 });
 
 /** A version newer than anything tested: an offer, never installed by itself. */
@@ -203,6 +208,7 @@ export type EngineBackendFact = z.output<typeof EngineBackendFactSchema>;
 export type EngineFacts = z.output<typeof EngineFactsSchema>;
 export type NewerVersion = z.output<typeof NewerVersionSchema>;
 export type BuildCompute = z.output<typeof BuildComputeSchema>;
+export type BuildSwitch = z.output<typeof BuildSwitchSchema>;
 export type PlanFact = z.output<typeof InstallPlanSchema>;
 export type GuidedSetup = z.output<typeof GuidedSetupSchema>;
 export type BuildHealth = z.output<typeof EngineBuildFactSchema>['health'];

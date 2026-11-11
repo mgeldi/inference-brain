@@ -26,7 +26,7 @@ async function llamaRow(cpuBuilds: boolean): Promise<Build> {
 describe('where a build runs', () => {
   it('is said for a build of the product that runs on the processor, and not asked of any other', async () => {
     const processor = await llamaRow(true);
-    expect(processor.compute).toEqual({ on: 'processor', why: 'cpu_build', switch: { kind: 'cuda', variant: 'cuda-13.4', kept: false } });
+    expect(processor.compute).toEqual({ on: 'processor', why: 'cpu_build', switch: { kind: 'cuda', variant: 'cuda-13.4', kept: false }, optional: null });
     // The row's one button is the switch, with the name of the build.
     expect(primaryOf(processor, 'linux', false)).toEqual({ kind: 'switch', reason: null });
     const english = createI18n('en');
@@ -40,7 +40,7 @@ describe('where a build runs', () => {
 
   it('offers to go back to the build the registration kept, in the words of a roll back (a switch to it would be refused)', () => {
     const english = createI18n('en');
-    const kept: BuildCompute = { on: 'processor', why: 'cpu_build', switch: { kind: 'cuda', variant: 'cuda-13.4', kept: true } };
+    const kept: BuildCompute = { on: 'processor', why: 'cpu_build', switch: { kind: 'cuda', variant: 'cuda-13.4', kept: true }, optional: null };
     expect(switchLabel(english, kept)).toBe('Roll back to the CUDA build');
     expect(switchLabel(createI18n('de'), kept)).toBe('Zurück auf die CUDA-Variante');
     expect(switchLabel(english, { ...kept, switch: { kind: 'cuda', variant: 'cuda-13.4', kept: false } })).toBe('Switch to the CUDA build');
@@ -49,24 +49,35 @@ describe('where a build runs', () => {
     expect(read.builds[0]?.compute?.switch?.kept).toBe(false);
   });
 
+  it('reads the optional build of an AMD card, absent as none, and words its hint as offered and untested', () => {
+    const read = EngineFactsSchema.parse({
+      builds: [{ runtime_id: 'a', compute: { on: 'gpu', optional: { kind: 'rocm', variant: 'rocm-10.0' } } }, { runtime_id: 'b', compute: { on: 'gpu' } }],
+      backends: [],
+    });
+    expect(read.builds[0]?.compute?.optional).toEqual({ kind: 'rocm', variant: 'rocm-10.0', kept: false });
+    expect(read.builds[1]?.compute?.optional).toBeNull();
+    expect(createI18n('en').t('engines.compute.optInHint')).toContain('Offered, untested (no AMD hardware)');
+    expect(createI18n('de').t('engines.compute.optInHint')).toContain('Angeboten, ungetestet (keine AMD-Hardware)');
+  });
+
   it('has no button when the PC has nothing better to offer, and no line when the card is used', () => {
     const english = createI18n('en');
-    const stuck: BuildCompute = { on: 'processor', why: 'missing_vulkan_loader', switch: null };
+    const stuck: BuildCompute = { on: 'processor', why: 'missing_vulkan_loader', switch: null, optional: null };
     expect(switchLabel(english, stuck)).toBeNull();
     expect(computeWhy(english, stuck)).toContain('Vulkan library');
-    const card: BuildCompute = { on: 'gpu', why: null, switch: null };
+    const card: BuildCompute = { on: 'gpu', why: null, switch: null, optional: null };
     expect(computeWhy(english, card)).toBeNull();
     expect(switchLabel(english, card)).toBeNull();
     expect(computeWhy(english, null)).toBeNull();
     // A PC with no card has nothing to explain.
-    expect(computeWhy(english, { on: 'processor', why: null, switch: null })).toBeNull();
+    expect(computeWhy(english, { on: 'processor', why: null, switch: null, optional: null })).toBeNull();
   });
 
   it('has a sentence in English and German for every reason the library writes, with no placeholder open', () => {
     const english = createI18n('en');
     const german = createI18n('de');
     for (const why of PROCESSOR_WHYS) {
-      const compute: BuildCompute = { on: 'processor', why, switch: null };
+      const compute: BuildCompute = { on: 'processor', why, switch: null, optional: null };
       const en = computeWhy(english, compute);
       const de = computeWhy(german, compute);
       expect(en, why).not.toBeNull();
@@ -95,6 +106,6 @@ describe('where a build runs', () => {
       builds: [{ runtime_id: 'a', compute: { on: 'cloud', why: 'a new word', switch: { kind: 'tpu', variant: 'x' } } }],
       backends: [],
     });
-    expect(odd.builds[0]?.compute).toEqual({ on: 'unknown', why: 'unknown', switch: { kind: 'unknown', variant: 'x', kept: false } });
+    expect(odd.builds[0]?.compute).toEqual({ on: 'unknown', why: 'unknown', switch: { kind: 'unknown', variant: 'x', kept: false }, optional: null });
   });
 });
