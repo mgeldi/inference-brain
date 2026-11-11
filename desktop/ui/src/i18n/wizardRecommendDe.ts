@@ -12,7 +12,7 @@ export const recommendDe: Catalog['wizard']['recommend'] = {
     general: 'Alltag',
     coding: 'Programmieren',
   },
-  byEngine: { title: 'Empfohlen je Engine', group: 'Modelle für {engine}' },
+  byEngine: { title: 'Weitere Engines', group: 'Modelle für {engine}' },
   group: 'Empfohlene Modelle',
   role: {
     recommended: 'Empfohlen',
@@ -27,6 +27,7 @@ export const recommendDe: Catalog['wizard']['recommend'] = {
   fact: {
     answers: 'Antworten',
     speed: 'Antworttempo',
+    basis: 'Grundlage',
     memory: 'Gedächtnis (Kontext)',
     runsOn: 'Läuft auf',
     download: 'Download',

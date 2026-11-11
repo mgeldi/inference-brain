@@ -13,7 +13,7 @@ export const recommend = {
     general: 'Everyday use',
     coding: 'Coding',
   },
-  byEngine: { title: 'Recommended per engine', group: 'Models for {engine}' },
+  byEngine: { title: 'Other engines', group: 'Models for {engine}' },
   group: 'Recommended models',
   role: {
     recommended: 'Recommended',
@@ -28,6 +28,7 @@ export const recommend = {
   fact: {
     answers: 'Answers',
     speed: 'Answer speed',
+    basis: 'Basis',
     memory: 'Memory (context)',
     runsOn: 'Runs on',
     download: 'Download',
@@ -37,7 +38,7 @@ export const recommend = {
   },
   ground: {
     measured: 'Measured on this PC',
-    curated: "Maintainer's recommendation",
+    curated: 'Maintainer’s recommendation',
     estimated: 'Estimated',
   },
   quality: {

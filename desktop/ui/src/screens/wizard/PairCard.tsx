@@ -16,6 +16,7 @@ import {
   compactWords,
   downloadWords,
   engineWords,
+  groundWords,
   leadWords,
   memoryWords,
   qualityWords,
@@ -56,7 +57,8 @@ function factsOf(args: {
   const engine = engineWords(i18n, pair);
   const asked: readonly (readonly [string, MessageKey, string | null])[] = [
     ['answers', 'wizard.recommend.fact.answers', qualityWords(i18n, pair)],
-    ['speed', 'wizard.recommend.fact.speed', speedWords(i18n, pair.speed)],
+    ['speed', 'wizard.recommend.fact.speed', speedWords(i18n, pair.speed, false, pair.basis)],
+    ['basis', 'wizard.recommend.fact.basis', groundWords(i18n, pair)],
     ['memory', 'wizard.recommend.fact.memory', memoryWords(i18n, pair.placement)],
     ['runsOn', 'wizard.recommend.fact.runsOn', runsOnWords(i18n, pair.placement, machine)],
     ['download', 'wizard.recommend.fact.download', downloadWords(i18n, pair)],
@@ -99,7 +101,8 @@ export function PairCard(props: {
 }) {
   const i18n = useI18n();
   const { pair, machine, chosen, top, cpuBuild = null } = props;
-  const role = roleWords(i18n, pair);
+  // Only the top of the whole list is "Recommended": another engine's pick shows no tag of that name.
+  const role = pair.role === 'recommended' && !top ? null : roleWords(i18n, pair);
   const cautions = cautionWords(i18n, pair);
   const card = (
     <OptionCard

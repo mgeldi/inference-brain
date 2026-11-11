@@ -1,0 +1,65 @@
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, it } from 'vitest';
+
+import { fixturePairs } from '../../../api/fixturePairs';
+import type { Pair, PairSpeed } from '../../../api/pairs';
+import { OptionGroup } from '../../../components/domain/OptionCard';
+import { I18nProvider } from '../../../i18n/react';
+import { PairCard } from '../PairCard';
+
+// The card says what a pair's recommendation rests on, never calls a comparison figure "measured on"
+// this PC, and only the top of the whole list carries "Recommended".
+
+const found = fixturePairs('card24').lists[0]?.top;
+if (found === undefined || found === null) throw new Error('card24 has a top');
+const base: Pair = found;
+const foreign: PairSpeed = {
+  kind: 'measured',
+  tokens_per_second: 118.4,
+  build: 'b11200',
+  build_differs: false,
+  measured_on: '2026-10-30',
+  vram_mib: 24576,
+  gpu_count: 1,
+  ram_mib: 65536,
+};
+
+function html(pair: Pair, top: boolean, language: 'en' | 'de' = 'en'): string {
+  return renderToStaticMarkup(
+    <I18nProvider language={language}>
+      <OptionGroup label="g" value={pair.id}>
+        <PairCard pair={pair} machine={null} chosen top={top} />
+      </OptionGroup>
+    </I18nProvider>,
+  );
+}
+
+describe('the basis of a pair in its card', () => {
+  it('shows the label of each basis as a fact, in both languages', () => {
+    const words = { measured: ['Measured on this PC', 'Gemessen auf diesem PC'], curated: ['Maintainer’s recommendation', 'Empfehlung des Maintainers'], estimated: ['Estimated', 'Geschätzt'] } as const;
+    for (const basis of ['measured', 'curated', 'estimated'] as const) {
+      expect(html({ ...base, basis }, true)).toContain(`data-fact="basis"`);
+      expect(html({ ...base, basis }, true)).toContain(words[basis][0]);
+      expect(html({ ...base, basis }, true, 'de')).toContain(words[basis][1]);
+    }
+  });
+
+  it('keeps the comparison wording for a figure from another machine unless the basis is measured', () => {
+    for (const basis of ['curated', 'estimated', 'unknown'] as const) {
+      const out = html({ ...base, basis, speed: foreign }, true);
+      expect(out, basis).toContain('comparison measurement');
+      expect(out, basis).not.toContain('measured on');
+    }
+    expect(html({ ...base, basis: 'measured', speed: foreign }, true)).toContain('measured on');
+  });
+});
+
+describe('the Recommended tag', () => {
+  it('is on the top of the list only; another engine\'s pick shows none, a curated role stays', () => {
+    const pick: Pair = { ...base, role: 'recommended' };
+    expect(html(pick, true)).toContain('data-role="recommended"');
+    expect(html(pick, false)).not.toContain('data-role="recommended"');
+    expect(html(pick, false)).not.toContain('Recommended');
+    for (const role of ['balanced', 'faster', 'better_answers'] as const) expect(html({ ...base, role }, false)).toContain(`data-role="${role}"`);
+  });
+});

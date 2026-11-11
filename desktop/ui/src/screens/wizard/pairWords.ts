@@ -6,7 +6,7 @@
 // drawing it. A code this build has no words for gives `null`, and the card leaves that line out
 // instead of showing a key or a made-up word.
 import type { Pair, PairMachine, PurposeList } from '../../api';
-import type { NothingFits, PairSpeed, Placement } from '../../api/pairs';
+import type { NothingFits, PairSpeed, PickBasisId, Placement } from '../../api/pairs';
 import { NBSP, type I18n } from '../../i18n';
 import { downloadTime } from '../../lib/download';
 import { MIDDLE_DOT, SPACE } from '../../lib/symbols';
@@ -29,6 +29,11 @@ export function roleWords(i18n: I18n, pair: Pick<Pair, 'role'>): string | null {
   return pair.role === 'unknown' ? null : i18n.dynamic(`wizard.recommend.role.${pair.role}`);
 }
 
+/** What a pair's recommendation rests on; a basis this build does not know reads as an estimate. */
+export function groundWords(i18n: I18n, pair: Pick<Pair, 'basis'>): string {
+  return i18n.t(`wizard.recommend.ground.${pair.basis === 'unknown' ? 'estimated' : pair.basis}`);
+}
+
 /** How good the answers are, in the curator's four words. */
 export function qualityWords(i18n: I18n, pair: Pick<Pair, 'quality'>): string | null {
   return pair.quality === 'unknown' ? null : i18n.dynamic(`wizard.recommend.quality.${pair.quality}`);
@@ -47,9 +52,11 @@ function measuredOn(i18n: I18n, speed: Extract<PairSpeed, { kind: 'measured' }>)
 /**
  * The speed of a pair. A measured figure is the number itself and the machine it was measured on
  * (and the build, when it is not the one the person gets); an estimate is a class marked as an
- * estimate, never a number. The compact line keeps the provenance of measured figures.
+ * estimate, never a number. The compact line keeps the provenance of measured figures. A figure of a
+ * pair whose basis is not `measured` comes from another machine and is only a comparison
+ * measurement, so it takes the compact wording whatever the form.
  */
-export function speedWords(i18n: I18n, speed: PairSpeed | null, short = false): string | null {
+export function speedWords(i18n: I18n, speed: PairSpeed | null, short = false, basis: PickBasisId = 'measured'): string | null {
   if (speed === null || speed.kind === 'unknown') return null;
   if (speed.kind === 'estimated') {
     if (speed.class === 'unknown') return null;
@@ -57,13 +64,14 @@ export function speedWords(i18n: I18n, speed: PairSpeed | null, short = false): 
     return i18n.dynamic(`wizard.recommend.speed.${name}`);
   }
   const rate = i18n.format.rate(speed.tokens_per_second);
+  const brief = short || basis !== 'measured';
   if (speed.flavour && speed.build !== '') {
     const build = `${speed.build} · ${speed.flavour}`;
-    return short
+    return brief
       ? i18n.t('wizard.recommend.speed.measuredShortOtherBuild', { rate, build })
       : i18n.t('wizard.recommend.speed.measuredOtherBuild', { rate, build, machine: measuredOn(i18n, speed) });
   }
-  if (short) return speed.build_differs && speed.build !== ''
+  if (brief) return speed.build_differs && speed.build !== ''
     ? i18n.t('wizard.recommend.speed.measuredShortOtherBuild', { rate, build: speed.build })
     : i18n.t('wizard.recommend.speed.measuredShort', { rate });
   const machine = measuredOn(i18n, speed);

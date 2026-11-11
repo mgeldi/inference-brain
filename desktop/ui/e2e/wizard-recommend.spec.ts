@@ -177,7 +177,7 @@ for (const lang of ['en', 'de'] as const) {
 
   test('shows the caution of a pair beside its card, which stays selectable', async ({ page }) => {
     await open(page, 'pairs=strata', 'dark', lang);
-    const section = page.getByRole('region', { name: lang === 'de' ? 'Empfohlen je Engine' : 'Recommended per engine' });
+    const section = page.getByRole('region', { name: lang === 'de' ? 'Weitere Engines' : 'Other engines' });
     const caution = section.locator('[data-caution="commit_tight"]');
     await expect(caution).toHaveCount(1);
     await expect(caution).toContainText(lang === 'de' ? 'braucht etwa 77 GB Windows-Speicherreservierung (Commit)' : 'needs about 77 GB of Windows memory reservation (commit)');
@@ -280,7 +280,7 @@ test.describe('other machines', () => {
 
   test('lists the other engines below, each with its models, and choosing one of them chooses it for the button', async ({ page }) => {
     await open(page, 'pairs=strata');
-    const section = page.getByRole('region', { name: 'Recommended per engine' });
+    const section = page.getByRole('region', { name: 'Other engines' });
     await expect(section.getByRole('heading', { level: 3 })).toHaveText(['vLLM']);
     // llama.cpp owns the top pair above: everything it lists is shown there already, so it has no group of its own.
     const grouped = section.getByRole('radiogroup', { name: 'Models for vLLM' }).getByRole('radio');
@@ -294,7 +294,7 @@ test.describe('other machines', () => {
 
   test('shows no section by engine when the lists have only one engine', async ({ page }) => {
     await open(page);
-    await expect(page.getByRole('region', { name: 'Recommended per engine' })).toHaveCount(0);
+    await expect(page.getByRole('region', { name: 'Other engines' })).toHaveCount(0);
   });
 
   test('shows a measured speed as the figure, with the machine and the build it was measured on', async ({ page }) => {

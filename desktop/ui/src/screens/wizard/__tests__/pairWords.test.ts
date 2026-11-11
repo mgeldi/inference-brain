@@ -11,6 +11,7 @@ import {
   compactWords,
   downloadWords,
   engineWords,
+  groundWords,
   judgedWords,
   leadWords,
   leftOutWords,
@@ -246,5 +247,20 @@ describe('the sentences around the list', () => {
     expect(manualName(en, manual)).toBe('Example MoE · Strata');
     expect(manualWords(en, manual)).toMatch(/^Strata needs the model prepared for it first/);
     expect(manualWords(de, manual)).toMatch(/^Strata braucht das Modell erst vorbereitet/);
+  });
+});
+
+describe('the basis of a pair', () => {
+  it('words each basis in both languages, and reads an unknown one as an estimate', () => {
+    expect(groundWords(en, { basis: 'curated' })).toBe('Maintainer’s recommendation');
+    expect(groundWords(de, { basis: 'measured' })).toBe('Gemessen auf diesem PC');
+    expect(groundWords(en, { basis: 'unknown' })).toBe('Estimated');
+  });
+
+  it('words a figure of a pair that is not measured here as a comparison measurement, in the long form too', () => {
+    const speed: PairSpeed = { kind: 'measured', tokens_per_second: 96, build: 'b1', build_differs: false, measured_on: '2026-10-30', vram_mib: null, gpu_count: null, ram_mib: null };
+    expect(speedWords(en, speed, false, 'curated')).toBe('96 tokens/s · comparison measurement');
+    expect(speedWords(en, speed, false, 'estimated')).toBe('96 tokens/s · comparison measurement');
+    expect(speedWords(en, speed, false, 'measured')).toBe('96 tokens/s · measured on a similar PC');
   });
 });
