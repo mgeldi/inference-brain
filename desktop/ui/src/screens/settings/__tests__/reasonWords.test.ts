@@ -65,6 +65,9 @@ describe('the strict check’s rows in the window’s language', () => {
 
     expect(reasonWords(en, kernels)).toContain('ships no prebuilt kernel for this model');
     expect(reasonWords(de, kernels)).toContain('vorkompilierten GPU-Kernel');
+    const off = row(issuesOf(report([{ model: 'ember', code: 'kernels_jit_off', path: null, text: 'model `ember`: building is switched off' }], VERDICT)), 0);
+    expect(reasonWords(en, off)).toContain('switched off');
+    expect(reasonWords(de, off)).toContain('FREETOKEN_DISABLE_JIT');
   });
 
   it('leads a reason it has no words for, in both languages', () => {

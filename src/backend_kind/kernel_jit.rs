@@ -55,6 +55,12 @@ pub struct KernelCache {
     /// The `torch_dtype` values of 2 bytes per element, which the rule assumes.
     pub dtypes: &'static [&'static str],
     pub kernels: &'static [KernelFamily],
+    /// Variables that replace or turn off the packaged cache: when one is set, which kernels are
+    /// there is unknown.
+    pub replaced_by: &'static [&'static str],
+    /// Options that change the width of a row (dtype, tensor parallelism); the rule assumes the
+    /// defaults, so a launch that states one is unknown.
+    pub width_options: &'static [&'static str],
 }
 
 /// The model-dependent kernels, each a closed formula of the model's `config.json` as the engine
@@ -102,6 +108,11 @@ const FREETOKEN_CACHE: KernelCache = KernelCache {
     ],
     dtypes: &["bfloat16", "float16"],
     kernels: &[KernelFamily::Index, KernelFamily::Store],
+    replaced_by: &[
+        "FREETOKEN_KERNEL_CACHE_DIR",
+        "FREETOKEN_DISABLE_KERNEL_CACHE",
+    ],
+    width_options: &["--dtype", "--tensor-parallel-size", "--tp-size"],
 };
 
 const VSWHERE: Option<(&str, &str)> = Some((
@@ -151,3 +162,16 @@ pub(super) const FREETOKEN_JIT: KernelJit = KernelJit {
         None
     },
 };
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_pin_is_the_version_the_installer_locks() {
+        let version = FREETOKEN_CACHE.pin.trim_start_matches("freetoken-");
+        let version = version.trim_end_matches(".dist-info");
+        let locks = include_str!("../product/recipes/python_lock_data.rs");
+        assert!(locks.contains(&format!("requirement: \"freetoken=={version}\"")));
+    }
+}

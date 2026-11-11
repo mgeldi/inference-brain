@@ -15,8 +15,8 @@ pub(crate) struct ModelIssue {
     /// The key the doctor names the model by.
     pub(crate) model: String,
     /// The reason as a stable word: `executable_missing`, `model_file_missing`,
-    /// `artifact_missing`, `artifact_not_executable`, `no_model_artifact`, `member_missing`,
-    /// `worker_pool`, `config`, `other`.
+    /// `artifact_missing`, `artifact_not_executable`, `no_model_artifact`, `kernels_not_cached`, `kernels_jit_off`,
+    /// `member_missing`, `worker_pool`, `config`, `other`.
     pub(crate) code: &'static str,
     /// The file the sentence names, when it names one.
     pub(crate) path: Option<String>,

@@ -98,27 +98,48 @@ fn absent_kernels(
 }
 
 /// Refuses a launch whose model needs a kernel that the engine can be certain not to have.
-pub(crate) fn check(
-    command: &LaunchCommand,
-    var: &impl Fn(&str) -> Option<OsString>,
-) -> Result<(), LaunchError> {
-    let kind = command.backend;
-    match kind
-        .capabilities()
-        .kernel_jit
-        .and_then(|need| refusal(need, command, var))
-    {
-        Some(error) => Err(error),
-        None => Ok(()),
-    }
+pub(crate) fn check(command: &LaunchCommand) -> Result<(), LaunchError> {
+    let process = |name: &str| std::env::var_os(name);
+    let need = command.backend.capabilities().kernel_jit;
+    need.and_then(|need| refusal(need, command, &process))
+        .map_or(Ok(()), Err)
 }
 
+/// Whether `value` turns a switch of the engine on, as its `_env_enabled` reads it: `1`, `true`,
+/// `yes` or `on`, in any case, around any white space.
+fn enabled(value: Option<OsString>) -> bool {
+    value.is_some_and(|value| {
+        let value = value.to_string_lossy().trim().to_lowercase();
+        ["1", "true", "yes", "on"].contains(&value.as_str())
+    })
+}
+
+/// `command`'s refusal. The tools and switches are read as the engine will see them: the row's
+/// environment first, then `process`'s.
 fn refusal(
     need: &'static KernelJit,
     command: &LaunchCommand,
-    var: &impl Fn(&str) -> Option<OsString>,
+    process: &impl Fn(&str) -> Option<OsString>,
 ) -> Option<LaunchError> {
+    let var = |name: &str| {
+        let row = command.env.iter().rev().find(|(key, _)| key == name);
+        row.map(|(_, value)| OsString::from(value))
+            .or_else(|| process(name))
+    };
     let cache = need.cache?;
+    let replaced = cache
+        .replaced_by
+        .iter()
+        .any(|name| var(name).is_some_and(|value| !value.is_empty()));
+    let widened = command.args.iter().any(|arg| {
+        cache.width_options.iter().any(|option| {
+            let rest = arg.strip_prefix(option);
+            rest.is_some_and(|rest| rest.is_empty() || rest.starts_with('='))
+        })
+    });
+    if replaced || widened {
+        return None;
+    }
     let model = command
         .backend
         .spec()
@@ -136,12 +157,9 @@ fn refusal(
         .filter_map(|entry| entry.ok()?.file_name().into_string().ok())
         .collect();
     let missing = absent_kernels(cache, &serde_json::from_slice(&config).ok()?, &cached)?;
-    let jit_off = command
-        .env
-        .iter()
-        .any(|(name, value)| name == need.disable_env && !matches!(value.as_str(), "" | "0"));
+    let jit_off = enabled(var(need.disable_env));
     let certain = !cached.is_empty() && !missing.is_empty();
-    (certain && (jit_off || !missing_tools(need, var).is_empty())).then(|| {
+    (certain && (jit_off || !missing_tools(need, &var).is_empty())).then(|| {
         LaunchError::KernelsNotCached {
             model: command.model_key.clone(),
             missing,
@@ -155,9 +173,10 @@ fn refusal(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::backend_kind::kernel_jit::KernelFamily;
     use crate::testkit::TempDir;
+    use crate::units::Port;
     use std::collections::HashMap;
-    use std::path::Path;
 
     fn tool_file(root: &Path, relative: &str, program: &str) {
         let directory = root.join(relative);
@@ -238,10 +257,6 @@ mod tests {
         assert_eq!(text.is_some(), cfg!(windows), "{text:?}");
     }
 
-    use crate::backend_kind::BackendKind;
-    use crate::backend_kind::kernel_jit::KernelFamily;
-    use crate::units::Port;
-
     const CACHE: KernelCache = KernelCache {
         site_packages: "Lib/site-packages",
         pin: "pin.dist-info",
@@ -249,6 +264,8 @@ mod tests {
         architectures: &["Qwen3ForCausalLM"],
         dtypes: &["bfloat16"],
         kernels: &[KernelFamily::Index, KernelFamily::Store],
+        replaced_by: &["CACHE_DIR"],
+        width_options: &["--dtype", "--tp-size"],
     };
     const JIT: KernelJit = KernelJit {
         tools: NEED.tools,
@@ -349,7 +366,9 @@ mod tests {
         assert!(refused(&covered, &[]).is_none());
         for text in [
             "not json",
-            r#"{"architectures":["Other"],"torch_dtype":"bfloat16"}"#,
+            &config(1024).replace("Qwen3ForCausalLM", "Other"),
+            &config(1024).replace("bfloat16", "float32"),
+            &config(1024).replace(r#","head_dim":128"#, ""),
         ] {
             let (_root, unknown) = launch(&[STORE], text, &[]);
             assert!(refused(&unknown, &[]).is_none(), "{text}");
@@ -368,9 +387,54 @@ mod tests {
             backend: BackendKind::LlamaCpp,
             ..other
         };
+        assert!(check(&other).is_ok(), "an engine without a build fallback");
+    }
+
+    #[test]
+    fn the_cause_decides_the_code_and_only_the_engines_values_switch_the_build_off() {
+        let (_root, command) = launch(&[STORE], &config(1024), &[]);
+        assert_eq!(refused(&command, &[]).unwrap().code(), "kernels_not_cached");
+        let (_root, off) = launch(&[STORE], &config(1024), &[("OFF", " Yes ")]);
+        assert_eq!(refused(&off, &[]).unwrap().code(), "kernels_jit_off");
+        let tools = TempDir::new("kernel-jit-tools");
+        tool_file(tools.path(), "bin", "nvcc");
+        tool_file(tools.path(), "bin", "cl");
+        let path = tools.join("bin");
+        for value in ["0", "false", "no", "off", ""] {
+            let (_root, other) = launch(&[STORE], &config(1024), &[("OFF", value)]);
+            assert!(
+                refused(&other, &[("PATH", path.as_os_str())]).is_none(),
+                "{value}"
+            );
+        }
+    }
+
+    #[test]
+    fn an_empty_cache_a_replaced_cache_or_a_changed_width_is_unknown() {
+        let (_root, empty) = launch(&[], &config(1024), &[]);
+        assert!(refused(&empty, &[]).is_none(), "an empty listing");
+        let (_root, row_env) = launch(&[STORE], &config(1024), &[("CACHE_DIR", "x")]);
         assert!(
-            check(&other, &|_| None).is_ok(),
-            "an engine without a build fallback"
+            refused(&row_env, &[]).is_none(),
+            "the row replaces the cache"
         );
+        let (_root, command) = launch(&[STORE], &config(1024), &[]);
+        let process = [("CACHE_DIR", OsStr::new("x"))];
+        assert!(refused(&command, &process).is_none(), "the process does");
+        for extra in [vec!["--dtype", "float32"], vec!["--tp-size=2"]] {
+            let mut wide = command.clone();
+            wide.args.extend(extra.iter().map(|arg| (*arg).to_owned()));
+            assert!(refused(&wide, &[]).is_none(), "{extra:?}");
+        }
+    }
+
+    #[test]
+    fn the_rows_environment_supplies_the_tools() {
+        let tools = TempDir::new("kernel-jit-tools");
+        tool_file(tools.path(), "bin", "nvcc");
+        let home = tools.path().display().to_string();
+        let env = [("CUDA_HOME", home.as_str()), ("CXX", "cl")];
+        let (_root, command) = launch(&[STORE], &config(1024), &env);
+        assert!(refused(&command, &[]).is_none());
     }
 }

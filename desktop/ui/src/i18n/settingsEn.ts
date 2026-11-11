@@ -337,6 +337,7 @@ export const settings = {
         model_directory_missing: 'requires a model directory',
         no_model_artifact: 'launch has no model artifact',
         kernels_not_cached: 'ships no prebuilt kernel for this model, and the tools to build one are missing',
+        kernels_jit_off: 'ships no prebuilt kernel for this model, and building is switched off',
       },
       said: 'The check says: {sentence}',
       // D2: a model whose file is missing stops being a problem when its card goes to the archive.

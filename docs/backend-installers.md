@@ -699,7 +699,7 @@ and cache at the same source revision and qualify actual model inference before
 describing that combination as tested. `ib doctor` notes when the JIT tools (`nvcc`, the MSVC
 host compiler `cl` and `ninja`) are not found on Windows; models whose kernels are prebuilt start
 without them, and a tool whose place cannot be ruled out is not reported. A start is refused with
-`kernels_not_cached` only when the model's `config.json` (dense Llama, Mistral, Qwen2 or Qwen3
+`kernels_not_cached` (or `kernels_jit_off` when the row sets `FREETOKEN_DISABLE_JIT`) only when the model's `config.json` (dense Llama, Mistral, Qwen2 or Qwen3
 layout) names an index or store kernel that the pinned runtime's `jit_cache` lacks and the engine
 cannot build it: a tool is certainly missing, or the row sets `FREETOKEN_DISABLE_JIT`. Any unknown
 lets the start go on. See the [upstream cache contract](https://github.com/FlashML-org/FreeToken/blob/main/freetoken-kernel-cache/README.md).

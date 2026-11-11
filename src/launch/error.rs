@@ -135,10 +135,13 @@ pub(crate) enum LaunchError {
     /// The engine ships no prebuilt kernel for the model and cannot build one: the tools are
     /// missing, or the row turns the build off (`jit_off`).
     #[error(
-        "model `{model}`: this engine version ships no prebuilt kernel for this model ({}), and it cannot build one. Choose a model that is covered, or {}install {}",
+        "model `{model}`: this engine version ships no prebuilt kernel for this model ({}), {}",
         .missing.join(", "),
-        if *.jit_off { format!("remove `{}` and ", .need.disable_env) } else { String::new() },
-        .need.install_hint
+        if *.jit_off {
+            format!("and building is switched off by `{}`. Choose a model that is covered, or remove that setting", .need.disable_env)
+        } else {
+            format!("and the tools to build one are missing. Choose a model that is covered, or install {}", .need.install_hint)
+        }
     )]
     KernelsNotCached {
         model: String,
@@ -210,7 +213,7 @@ pub(crate) enum LaunchError {
 impl LaunchError {
     /// The reason as one stable word (PL1): a front end that words its own page maps
     /// `executable_missing`, `model_file_missing`, `artifact_missing`, `artifact_not_executable`,
-    /// `no_model_artifact`, `member_missing` and `config`, and shows its lead with the sentence for
+    /// `no_model_artifact`, `kernels_not_cached`, `kernels_jit_off`, `member_missing` and `config`, and shows its lead with the sentence for
     /// `other`. The words stay the launch's own; a code says only which kind of reason it is, and
     /// there is one code per kind.
     pub(crate) fn code(&self) -> &'static str {
@@ -218,6 +221,7 @@ impl LaunchError {
             Self::Config(_) => "config",
             Self::Artifact(error) => error.code(),
             Self::ExecutableMissing { .. } => "executable_missing",
+            Self::KernelsNotCached { jit_off: true, .. } => "kernels_jit_off",
             Self::KernelsNotCached { .. } => "kernels_not_cached",
             _ => "other",
         }
@@ -408,7 +412,20 @@ mod tests {
                     jit_off: false,
                     cache: PathBuf::from("/c"),
                 },
-                "model `m`: this engine version ships no prebuilt kernel for this model (k1, k2), and it cannot build one. Choose a model that is covered, or install the CUDA Toolkit 13 with the MSVC build tools and ninja",
+                "model `m`: this engine version ships no prebuilt kernel for this model (k1, k2), and the tools to build one are missing. Choose a model that is covered, or install the CUDA Toolkit 13 with the MSVC build tools and ninja",
+            ),
+            (
+                LaunchError::KernelsNotCached {
+                    model: text("m"),
+                    missing: vec![text("k1")],
+                    need: crate::backend_kind::BackendKind::FreeToken
+                        .capabilities()
+                        .kernel_jit
+                        .unwrap(),
+                    jit_off: true,
+                    cache: PathBuf::from("/c"),
+                },
+                "model `m`: this engine version ships no prebuilt kernel for this model (k1), and building is switched off by `FREETOKEN_DISABLE_JIT`. Choose a model that is covered, or remove that setting",
             ),
             (
                 LaunchError::TypedKnobUnsupported {

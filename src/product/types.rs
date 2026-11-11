@@ -414,8 +414,8 @@ pub struct PreflightIssue {
     /// The key the doctor names the model by.
     pub model: String,
     /// The reason as a stable word: `executable_missing`, `model_file_missing`, `artifact_missing`,
-    /// `artifact_not_executable`, `no_model_artifact`, `member_missing`, `worker_pool`, `config`,
-    /// `other` (`doctor::codes`).
+    /// `artifact_not_executable`, `no_model_artifact`, `kernels_not_cached`, `kernels_jit_off`, `member_missing`,
+    /// `worker_pool`, `config`, `other` (`doctor::codes`).
     pub code: String,
     /// The file the reason names, when it names one.
     #[serde(default, skip_serializing_if = "Option::is_none")]
