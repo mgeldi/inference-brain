@@ -31,7 +31,7 @@ export function FitLabel({ tone, label, className }: FitLabelProps) {
       {tone === 'tight' || tone === 'missing' ? <Icon icon={TriangleAlert} className="text-warn" /> : null}
       {tone === 'no' ? <StateGlyph name="failed" /> : null}
       {tone === 'idle' ? <StateGlyph name="none" /> : null}
-      <span className="min-w-0 truncate" title={label}>
+      <span className="min-w-0 line-clamp-2" title={label}>
         {label}
       </span>
     </span>

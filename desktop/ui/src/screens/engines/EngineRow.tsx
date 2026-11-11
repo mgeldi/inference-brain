@@ -166,8 +166,8 @@ export function EngineRow({ row, family, system, selected, job, showRunsOn, onSe
             <span
               title={line.plain === '' ? undefined : line.plain}
               className={cn(
-                'block text-xs leading-4 text-fg-3 group-aria-selected/row:text-fg-2',
-                line.cause === null ? 'truncate' : 'line-clamp-2',
+                'text-xs leading-4 text-fg-3 group-aria-selected/row:text-fg-2',
+                line.cause === null ? 'block truncate' : 'line-clamp-2 [overflow-wrap:anywhere]',
               )}
             >
               <Secondary line={line} />

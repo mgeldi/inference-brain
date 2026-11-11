@@ -119,7 +119,7 @@ export function ModelCard({
       {archivedLine === undefined ? (
         <>
           <FitBar gpuGb={fit.gpuGb} ramGb={fit.ramGb} doesNotFit={fit.doesNotFit} markGb={fit.markGb} label={fit.label} />
-          <div className="flex min-w-0 items-center gap-2 tabular-nums">
+          <div className="flex min-w-0 items-start gap-2 tabular-nums">
             <FitLabel tone={verdict.tone} label={verdict.label} className="min-w-0" />
             {sizeText === undefined ? null : <span className="ml-auto whitespace-nowrap text-fg-2">{sizeText}</span>}
           </div>

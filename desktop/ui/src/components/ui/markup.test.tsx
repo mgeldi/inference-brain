@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { LineChart } from '../charts/LineChart';
 import { TokenField } from '../domain/TokenField';
+import { FitLabel } from '../state/FitLabel';
 import { InlineEmpty } from './EmptyState';
 import { Note } from './Note';
 import { SegmentedControl } from './SegmentedControl';
@@ -53,6 +54,17 @@ describe('inline_empty_sits_on_the_surface', () => {
     const html = renderToStaticMarkup(<InlineEmpty>{words}</InlineEmpty>);
 
     expect(html).toContain(`<span class="rounded-sm bg-surface px-2">${words}</span>`);
+  });
+});
+
+describe('fit_label_wraps_to_two_lines', () => {
+  it('lets the verdict take two lines and keeps the whole text as its title', () => {
+    const words = 'Uses memory, slower';
+    const html = renderToStaticMarkup(<FitLabel tone="half" label={words} />);
+
+    expect(html).toContain('line-clamp-2');
+    expect(html).not.toContain('truncate');
+    expect(html).toContain(`title="${words}"`);
   });
 });
 
