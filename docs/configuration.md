@@ -1520,8 +1520,8 @@ the same kind the engine with the better place in the engine ranking stays.
   Only a class (fast from 30, smooth from 12 tokens
   a second, else slow)
   is shown, always marked as estimated; an estimate is never shown as a number.
-- **The order.** A pair that may lead comes first (not `legacy`, and `leads` is `anywhere` or the
-  pair is backed here), then a pair without a caution, then: quality (1 to 4 points) x the speed (full from 25 tokens a second) x a factor for
+- **The order.** A current pair comes before a `legacy` one, then a pair that may lead (`leads` is
+  `anywhere`, or the pair is backed here), then a pair without a caution, then: quality (1 to 4 points) x the speed (full from 25 tokens a second) x a factor for
   the context (1.0 from 32K tokens, 0.85 from 16K, 0.65 from 8K, 0.5 below). A pair under 4 tokens a
   second is left out unless every pair is. The top is the best, and its **lead** says why it is the
   top: the best answers at a comfortable speed that fit this PC, the only pair of the list that
@@ -1533,11 +1533,19 @@ the same kind the engine with the better place in the engine ranking stays.
   card and its system memory are at least the stated ones) change who is picked: an engine's pick
   is its pair without a caution that has a `balanced` statement (the higher class when several do;
   it is marked `balanced` in `by_engine`), else the first by the order above, which carries no role.
+  The statement does not lift a legacy pair, or a pair that may not lead, above one that may: such a
+  pair is an engine's pick only when the engine has no other.
   Pairs with a `speed` or `quality` statement come first among the alternatives, as faster and then
   as better answers, the best class first, even from the repository of the pick (two quantisations).
-  The overall top is the best of the engines' picks: may lead, no caution, with a statement here
-  before without, then the order; it heads its engine's group. Where no statement applies, nothing
-  changes.
+  The overall top is the best of the engines' picks: current, may lead, no caution, with a `balanced`
+  statement here before without (a `speed` or `quality` statement does not count), then the order;
+  it heads its engine's group, and a legacy pair is never the top while a current pair is offered.
+  A legacy pair is left out of a purpose's list while a current pair without a caution is on it, so an
+  engine whose only fitting pairs are legacy is not listed then; such hidden pairs are not counted
+  under left out. Where no statement applies, nothing changes.
+  A pair is *backed* when it is curated for this class or measured on this very rig. "Measured on
+  this rig" needs the memory of every card to be readable and equal to the measured one, and never
+  holds for a PC with no card.
 - **Left out**, counted by cause: too big for the memory, too slow, not enough free disk space for
   the download and the 1 GiB the download leaves (the free space of the disk the models folder is on is read in steps of a quarter of a GiB, rounded down, so that the snapshot does not change with every write), and an engine that cannot be used on this PC. When
   nothing is left, the list says why: memory not read, the least demanding candidate needs more than
@@ -1575,7 +1583,7 @@ the same kind the engine with the better place in the engine ranking stays.
 | `prepare` | array of tables | no | empty | The tool steps that make the downloaded model ready for its engine; see [`[candidate.prepare]`](#candidateprepare). Only for a prepared engine. A candidate with a step is set up by one button, and must state `floor`, the size and digest, and the experts in `header`. |
 | `row_args` | array of strings | no | empty | Arguments of the model's row, with the placeholders `{model}`, `{work}`, `{extraN}` and `{reserve}` (the engine's memory reserve on the largest card, in MiB, so the option that takes it is spelled by the candidate). Only for a prepared engine; for a prepared candidate it is the whole row (nothing of the placement is added). |
 | `floor` | table | no | none | The memory the pair needs at the least (required when `prepare` has a step); see [`[candidate.floor]`](#candidatefloor). Only for a prepared engine. |
-| `standing` | string | no | `current` | Whether the maintainer still stands behind the model: `current` or `legacy`. A legacy pair is left out of a purpose's list while a current pair without a caution is on it; otherwise it stays, behind every pair that may lead. |
+| `standing` | string | no | `current` | Whether the maintainer still stands behind the model: `current` or `legacy`. A legacy pair is left out of a purpose's list while a current pair without a caution is on it, and those hidden pairs are not counted under left out; otherwise it stays, behind every current pair. |
 | `leads` | string | no | `anywhere` | Where the pair may be the overall top: `anywhere` or `where_backed`: the pair may be the overall top only where it is *backed*, that is measured on this very rig (same card count and card memory to the MiB, at least 15/16 of the measured system memory when it places weights there) or curated for a class this PC reaches. Elsewhere it ranks behind every pair that may lead, but stays offered. |
 | `curated` | array of tables | no | empty | The maintainer's statements of the pair's role on a class of hardware; see [`[candidate.curated]`](#candidatecurated). |
 

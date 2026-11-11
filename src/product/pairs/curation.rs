@@ -169,21 +169,6 @@ fn curated_one(name: &str, index: usize, raw: &CandidateCurated) -> Result<Curat
     })
 }
 
-/// What backs a pair on this machine: a figure taken on this very rig, a statement of the maintainer
-/// for a class this machine reaches, or neither (an estimate).
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub(crate) struct Backing {
-    pub(crate) measured: bool,
-    pub(crate) curated: bool,
-}
-
-impl Backing {
-    /// Measured or curated: the one test a pair that leads `where_backed` must pass.
-    pub(crate) fn backed(self) -> bool {
-        self.measured || self.curated
-    }
-}
-
 impl Curation {
     /// The statements whose class `pools` reaches: at least that card and that system memory.
     pub(crate) fn applying<'a>(&'a self, pools: &'a Pools) -> impl Iterator<Item = &'a Curated> {
@@ -193,25 +178,22 @@ impl Curation {
         })
     }
 
-    /// Whether the pair may be the overall top, given what backs it here.
-    pub(crate) fn may_lead(&self, backing: Backing) -> bool {
-        self.standing == Standing::Current && (self.leads == Leads::Anywhere || backing.backed())
+    /// Whether the pair's `leads` lets it be the overall top, given whether it is `backed` here
+    /// (measured on this rig or curated for this class). A legacy pair is ranked apart.
+    pub(crate) fn may_lead(&self, backed: bool) -> bool {
+        self.leads == Leads::Anywhere || backed
     }
 }
 
-/// What backs `offer` placed as `placement` on this machine. Measured is the strict rig match
+/// Whether `offer` placed as `placement` is measured on this very rig: the strict match
 /// (`Evidence::same_rig`) of a figure of the same model on the same engine, placed the same way.
-pub(crate) fn backing(world: &World<'_>, offer: &Offer, placement: &Placement) -> Backing {
+pub(crate) fn measured_here(world: &World<'_>, offer: &Offer, placement: &Placement) -> bool {
     let uses_ram = placement.ram_mib.is_some();
     let model = offer.model_key();
-    let measured = world.evidence.iter().any(|figure| {
+    world.evidence.iter().any(|figure| {
         figure.backend == offer.backend
             && figure.model == model
             && figure.same_rig(world.machine, uses_ram)
             && same_placement(offer, figure, placement.kind)
-    });
-    Backing {
-        measured,
-        curated: offer.curation.applying(&world.pools).next().is_some(),
-    }
+    })
 }

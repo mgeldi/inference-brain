@@ -17,12 +17,13 @@
 //! 4. **Speed** (`speed`). A pair under `TOO_SLOW_TPS` is `too_slow` and left out, unless no pair
 //!    reaches it: then the fastest alone is offered, as the only fit.
 //!    A legacy pair (`standing`) is left out of the list while a current pair without a caution is on
-//!    it. A pair that may not lead (legacy, or `leads = "where_backed"` where it is neither measured
-//!    on this rig nor curated for this class) ranks behind every pair that may, before the caution.
+//!    it, and otherwise ranks behind every current pair, caution or not. A pair that may not lead
+//!    (`leads = "where_backed"` where it is neither measured on this rig nor curated for this class)
+//!    ranks behind every pair that may, before the caution.
 //! 5. **Score** = quality points x min(1, speed / 25 tokens per second) x a factor for the context
 //!    (1.0 from 32K, 0.85 from 16K, 0.65 from 8K, 0.5 below). Highest first; ties go to the faster,
 //!    then the smaller download, then the file order.
-//! 6. **The top** is the best of the engines' picks (`top_order`); an engine's pick is its pair with a
+//! 6. **The top** is the best of the engines' picks (`engine_order`); an engine's pick is its pair with a
 //!    curated `balanced` statement for this class, else its first by `order`. **Alternatives** (at
 //!    most 3) are first the pairs curated `speed` and `quality` here, then, each a repository not yet
 //!    shown, the first match per role: better answers, faster, longer memory, smaller download; then the best
@@ -30,7 +31,7 @@
 //! 7. **Nothing fits** names the first cause that holds: memory unread, no candidate, disk, or the
 //!    least demanding candidate being too big for the memory.
 
-use super::curation::{Curated, CuratedRole, Standing, backing};
+use super::curation::{Curated, CuratedRole, Standing, measured_here};
 use super::judge::{self, DISK_MARGIN_BYTES};
 use super::offer::Offer;
 use super::speed::{self, COMFORT_TPS, TOO_SLOW_TPS};
@@ -76,7 +77,7 @@ struct Scored {
     short_disk: bool,
     /// The maintainer's `legacy` standing.
     legacy: bool,
-    /// Whether the pair may be the overall top here (`Curation::may_lead`).
+    /// Whether the pair's `leads` lets it be the overall top here (`Curation::may_lead`).
     may_lead: bool,
     /// The maintainer's statements whose class this PC reaches.
     stated: Vec<Curated>,
@@ -166,7 +167,7 @@ fn list_for(world: &World<'_>, offers: &[&Offer], purpose: Purpose) -> PurposeLi
 }
 
 /// The candidates by engine, each group with its pick first (`engine_order`) and the rest by `order`.
-/// The groups follow their picks by `top_order`, so the first group's pick is the overall top.
+/// The groups follow their picks by `engine_order`, so the first group's pick is the overall top.
 fn engine_groups(fits: &[Scored]) -> Vec<Vec<Scored>> {
     let mut ranked = fits.to_vec();
     ranked.sort_by(order);
@@ -189,7 +190,7 @@ fn engine_groups(fits: &[Scored]) -> Vec<Vec<Scored>> {
         }
         groups.push(group);
     }
-    groups.sort_by(|left, right| top_order(&left[0], &right[0]));
+    groups.sort_by(|left, right| engine_order(&left[0], &right[0]));
     groups
 }
 
@@ -319,7 +320,8 @@ fn judge_one(world: &World<'_>, index: usize, offer: &Offer) -> Option<Scored> {
     let rate = speed::speed_of(offer, &placement, world)?;
     let context = placement.context;
     let cautions = judge::cautions(offer, &placement, &world.pools);
-    let backed = backing(world, offer, &placement);
+    let measured = measured_here(world, offer, &placement);
+    let stated: Vec<Curated> = offer.curation.applying(&world.pools).cloned().collect();
     let mut pair = pair_of(
         world,
         offer,
@@ -329,8 +331,8 @@ fn judge_one(world: &World<'_>, index: usize, offer: &Offer) -> Option<Scored> {
     pair.cautions = cautions;
     Some(Scored {
         legacy: offer.curation.standing == Standing::Legacy,
-        may_lead: offer.curation.may_lead(backed),
-        stated: offer.curation.applying(&world.pools).cloned().collect(),
+        may_lead: offer.curation.may_lead(measured || !stated.is_empty()),
+        stated,
         score: score_of(offer.quality, rate.tokens_per_second, context),
         short_disk: judge::disk_short(pair.download_bytes, world.free_disk_bytes),
         pair,
@@ -430,8 +432,9 @@ fn score_of(quality: QualityTier, tokens_per_second: f64, context: u32) -> f64 {
         * context_factor(context)
 }
 
-/// A pair that may lead first (a legacy pair, or one that leads only where backed and is not, ranks
-/// behind every pair that may), then a pair without a caution, then highest score first, then the
+/// A current pair first (a legacy pair ranks behind every current one), then a pair that may lead
+/// (one that leads only where backed and is not ranks behind every pair that may), then a pair
+/// without a caution, then highest score first, then the
 /// faster, then the smaller download, then the file order. A caution is a fact of the PC's present
 /// state (see `PairCaution`): a pair that carries one is never ahead of one that does not, and stays
 /// in its engine's list.
@@ -439,8 +442,9 @@ fn order(left: &Scored, right: &Scored) -> Ordering {
     may_lead_clean(left, right).then_with(|| by_merit(left, right))
 }
 
-/// The pick of an engine: as `order`, but among pairs that may lead and have no caution the one with
-/// a `balanced` statement for this class goes first (the higher class when several have one).
+/// The pick of an engine, and the overall top among the picks: as `order`, but among pairs of one
+/// standing that may lead and have no caution the one with a `balanced` statement for this class goes
+/// first (the higher class when several have one), ahead of the score.
 fn engine_order(left: &Scored, right: &Scored) -> Ordering {
     let balanced = |s: &Scored| s.class(CuratedRole::Balanced);
     may_lead_clean(left, right)
@@ -448,16 +452,10 @@ fn engine_order(left: &Scored, right: &Scored) -> Ordering {
         .then_with(|| by_merit(left, right))
 }
 
-/// The overall top among the engines' picks: as `order`, but a pair with a statement for this class
-/// goes before one without, ahead of the score.
-fn top_order(left: &Scored, right: &Scored) -> Ordering {
-    may_lead_clean(left, right)
-        .then_with(|| (!right.stated.is_empty()).cmp(&!left.stated.is_empty()))
-        .then_with(|| by_merit(left, right))
-}
-
+/// A current pair before a legacy one, then a pair that may lead, then one without a caution.
 fn may_lead_clean(left: &Scored, right: &Scored) -> Ordering {
-    (right.may_lead.cmp(&left.may_lead))
+    (left.legacy.cmp(&right.legacy))
+        .then_with(|| right.may_lead.cmp(&left.may_lead))
         .then_with(|| (right.pair.cautions.is_empty()).cmp(&left.pair.cautions.is_empty()))
 }
 
@@ -540,9 +538,7 @@ fn alternatives(top: &Scored, mut rest: Vec<Scored>) -> Vec<Pair> {
         let best = (0..rest.len())
             .filter(|at| rest[*at].class(stated).is_some())
             .min_by(|a, b| rest[*b].class(stated).cmp(&rest[*a].class(stated)));
-        if chosen.len() < MAX_ALTERNATIVES {
-            take(&mut rest, best, role, &mut chosen);
-        }
+        take(&mut rest, best, role, &mut chosen);
     }
     for role in ROLES {
         if chosen.len() >= MAX_ALTERNATIVES {

@@ -10,7 +10,8 @@ use super::rank::recommend;
 use super::synthetic::{Fixture, GIB, Spec, file_of, machine_mib, offers_of, shipped_offers};
 use super::types::{PairRecommendation, Purpose};
 use crate::backend_kind::BackendKind;
-use crate::product::engine_recommendation::Evidence;
+use crate::product::engine_recommendation::{Evidence, Machine};
+use crate::product::{GpuDevice, HardwareInventory};
 
 const A: &str = "example-a";
 const REPO: &str = "example-org/Example-A-GGUF";
@@ -227,6 +228,69 @@ fn a_legacy_pair_is_never_the_top_even_when_the_current_pair_has_a_caution() {
     );
 }
 
+#[test]
+fn a_legacy_pair_is_never_the_top_over_a_where_backed_pair_that_is_unbacked_and_cautioned() {
+    // The legacy pair is clean; the pack leads only where backed, is neither measured nor curated
+    // here, and carries a caution. A legacy pair still never leads while a current pair is offered.
+    let mut offers = vec![pack()];
+    offers[0].curation.leads = Leads::WhereBacked;
+    offers.extend(offers_of(&[Spec::new("example-plain", PLAIN)]));
+    offers[1].curation.standing = Standing::Legacy;
+    let refs = offers.iter().collect::<Vec<_>>();
+    let mut fixture = Fixture::on(machine_mib(CARD_MIB, RAM_MIB));
+    fixture.registered = vec![(BackendKind::Strata, "0.1.55".to_owned())];
+    let mut world = fixture.world();
+    world.pools.commit_free_mib = Some(FREE_MIB);
+    let (top, all) = listed(&recommend(&world, &refs));
+    assert_eq!(top, "example-prepared");
+    assert!(all.contains(&"example-plain".to_owned()), "kept, behind");
+}
+
+#[test]
+fn only_a_balanced_statement_puts_a_pick_ahead_of_the_score_for_the_top() {
+    let mut offers = vec![pack()];
+    offers.extend(offers_of(&[Spec {
+        quality: "very_strong",
+        ..Spec::new("example-plain", PLAIN)
+    }]));
+    let mut fixture = Fixture::on(machine_mib(CARD_MIB, RAM_MIB));
+    fixture.registered = vec![(BackendKind::Strata, "0.1.55".to_owned())];
+    let mut world = fixture.world();
+    world.pools.commit_free_mib = Some(90 * GIB);
+    let top_of = |offers: &[Offer]| {
+        let refs = offers.iter().collect::<Vec<_>>();
+        listed(&recommend(&world, &refs)).0
+    };
+    assert_eq!(top_of(&offers), "example-plain", "the control");
+    for (role, top) in [
+        (CuratedRole::Speed, "example-plain"),
+        (CuratedRole::Quality, "example-plain"),
+        (CuratedRole::Balanced, "example-prepared"),
+    ] {
+        offers[0].curation.curated = vec![Curated {
+            role,
+            card_mib: 32_000,
+            ram_mib: 90_000,
+            stated_on: "2026-11-11".to_owned(),
+        }];
+        assert_eq!(top_of(&offers), top, "{role:?}");
+    }
+}
+
+#[test]
+fn a_statement_whose_class_is_not_reached_leaves_the_recommendation_byte_identical() {
+    let class = BALANCED.replace("32000", "96000");
+    let stated = pair_of_two("", Box::leak(class.into_boxed_str()));
+    let plain = pair_of_two("", "");
+    let fixture = Fixture::new(Some(24), 64);
+    let json = |offers: &[Offer]| {
+        let refs = offers.iter().collect::<Vec<_>>();
+        serde_json::to_string(&recommend(&fixture.world(), &refs)).expect("serialises")
+    };
+    assert_eq!(stated[0].curation.curated.len(), 1);
+    assert_eq!(json(&stated), json(&plain));
+}
+
 const CURATED_32: &str = r#"
 [[candidate.curated]]
 role = "balanced"
@@ -293,4 +357,40 @@ fn the_rig_of_a_figure_is_the_same_card_and_most_of_the_memory() {
         "to the MiB"
     );
     assert!(!figure.same_rig(&machine_mib(0, 93_184), false), "no card");
+}
+
+#[test]
+fn the_rig_of_a_figure_counts_every_card() {
+    let figure = Evidence {
+        backend: BackendKind::LlamaCpp,
+        build: String::new(),
+        flavour: String::new(),
+        model: String::new(),
+        tokens_per_second: 1.0,
+        measured_on: String::new(),
+        card_mib: Some(32_607),
+        gpu_count: Some(2),
+        ram_mib: Some(93_184),
+    };
+    let cards = |sizes: &[u64]| {
+        Machine::of(&HardwareInventory {
+            memory_bytes: Some(93_184 << 20),
+            gpu: (sizes.iter())
+                .map(|mib| GpuDevice {
+                    name: "Example Card".to_owned(),
+                    memory_mib: Some(*mib),
+                    driver: None,
+                    compute_cap: None,
+                })
+                .collect(),
+            ..HardwareInventory::default()
+        })
+    };
+    assert!(figure.same_rig(&cards(&[32_607, 32_607]), true));
+    assert!(!figure.same_rig(&cards(&[32_607]), true), "one card of two");
+    assert!(!figure.same_rig(&cards(&[32_607; 3]), true), "three of two");
+    assert!(
+        !figure.same_rig(&cards(&[32_607, 24_576]), true),
+        "every card must match"
+    );
 }
