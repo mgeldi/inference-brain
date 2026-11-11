@@ -106,6 +106,7 @@ fn offer_of(name: &str, candidate: Candidate) -> Result<Offer, PairsError> {
     let (context, min_context) = contexts_of(name, &candidate)?;
     check_model(name, backend, &candidate.model)?;
     check_header(name, &candidate)?;
+    check_prepared(name, backend.capabilities().profile.models, &candidate)?;
     let Candidate {
         id,
         label,
@@ -113,6 +114,10 @@ fn offer_of(name: &str, candidate: Candidate) -> Result<Offer, PairsError> {
         summary_de,
         model,
         header,
+        extra,
+        prepare,
+        row_args,
+        floor,
         ..
     } = candidate;
     let offer = Offer {
@@ -132,6 +137,10 @@ fn offer_of(name: &str, candidate: Candidate) -> Result<Offer, PairsError> {
         size_bytes: model.size_bytes,
         sha256: model.sha256,
         header,
+        extra,
+        prepare,
+        row_args,
+        floor,
     };
     check_one_button(name, &offer)?;
     Ok(offer)
@@ -157,6 +166,24 @@ fn strings(candidate: &Candidate) -> Vec<(String, &str)> {
     if let Some(digest) = &candidate.model.sha256 {
         values.push(("model.sha256".to_owned(), digest.as_str()));
     }
+    for extra in &candidate.extra {
+        values.push(("extra.file".to_owned(), extra.file.as_str()));
+        values.push(("extra.sha256".to_owned(), extra.sha256.as_str()));
+    }
+    for step in &candidate.prepare {
+        values.push(("prepare.tool".to_owned(), step.tool.as_str()));
+        values.push(("prepare.makes".to_owned(), step.makes.as_str()));
+        let args = step
+            .args
+            .iter()
+            .map(|arg| ("prepare.args".to_owned(), arg.as_str()));
+        values.extend(args);
+    }
+    let rows = candidate
+        .row_args
+        .iter()
+        .map(|arg| ("row_args".to_owned(), arg.as_str()));
+    values.extend(rows);
     values
 }
 
@@ -391,10 +418,133 @@ fn check_experts(name: &str, header: &CandidateHeader) -> Result<(), PairsError>
     }
 }
 
+/// The preparation fields belong to a prepared format only; there the extra files state a name,
+/// a size and a digest, and `check_steps` reads the steps.
+fn check_prepared(
+    name: &str,
+    format: ModelFormat,
+    candidate: &Candidate,
+) -> Result<(), PairsError> {
+    let stated = [
+        ("extra", !candidate.extra.is_empty()),
+        ("prepare", !candidate.prepare.is_empty()),
+        ("row_args", !candidate.row_args.is_empty()),
+        ("floor", candidate.floor.is_some()),
+    ];
+    if format != ModelFormat::GgufPrepared {
+        return match stated.iter().find(|(_, stated)| *stated) {
+            Some((field, _)) => Err(PairsError::NotPrepared {
+                name: name.to_owned(),
+                field: (*field).to_owned(),
+            }),
+            None => Ok(()),
+        };
+    }
+    for extra in &candidate.extra {
+        key(name, "extra.file", &extra.file)?;
+        ranged(
+            name,
+            "extra.size_bytes",
+            extra.size_bytes,
+            1,
+            MAX_FILE_BYTES,
+        )?;
+        if !is_digest(&extra.sha256) {
+            return Err(PairsError::Digest {
+                name: name.to_owned(),
+                value: extra.sha256.clone(),
+            });
+        }
+    }
+    check_steps(name, candidate)
+}
+
+/// The steps: the tool is a file under `tools/`, the file a step makes is under `{work}/`, no
+/// argument has a `..` part, every placeholder is known, and a candidate that prepares states the
+/// `floor` and the experts the placement relies on.
+fn check_steps(name: &str, candidate: &Candidate) -> Result<(), PairsError> {
+    let mut texts = candidate
+        .row_args
+        .iter()
+        .map(|arg| ("row_args", arg))
+        .collect::<Vec<_>>();
+    for step in &candidate.prepare {
+        under(name, "prepare.tool", &step.tool, "tools/")?;
+        under(name, "prepare.makes", &step.makes, "{work}/")?;
+        texts.extend(step.args.iter().map(|arg| ("prepare.args", arg)));
+    }
+    for (field, text) in texts {
+        if text.split(['/', '\\']).any(|part| part == "..") {
+            return Err(PairsError::Parent {
+                name: name.to_owned(),
+                field: field.to_owned(),
+                value: text.clone(),
+            });
+        }
+        if let Some(word) = unknown_placeholder(text, candidate.extra.len()) {
+            return Err(PairsError::Placeholder {
+                name: name.to_owned(),
+                field: field.to_owned(),
+                value: text.clone(),
+                word: word.to_owned(),
+            });
+        }
+    }
+    if candidate.prepare.is_empty() {
+        return Ok(());
+    }
+    for (field, stated) in [
+        ("floor", candidate.floor.is_some()),
+        (
+            "header.expert_count",
+            candidate.header.expert_count.is_some(),
+        ),
+    ] {
+        if !stated {
+            return Err(PairsError::Missing {
+                name: name.to_owned(),
+                field: field.to_owned(),
+            });
+        }
+    }
+    Ok(())
+}
+
+/// `value` is `prefix` and then parts, each a catalog key: no empty part, no `..`, no separator
+/// of another host, no drive and no stream.
+fn under(name: &str, field: &str, value: &str, prefix: &'static str) -> Result<(), PairsError> {
+    let Some(rest) = value.strip_prefix(prefix) else {
+        return Err(PairsError::NotUnder {
+            name: name.to_owned(),
+            field: field.to_owned(),
+            value: value.to_owned(),
+            prefix,
+        });
+    };
+    rest.split('/').try_for_each(|part| key(name, field, part))
+}
+
+/// The first `{word}` of `text` that is not `model`, `work` or `extraN` with N below `extras`.
+fn unknown_placeholder(text: &str, extras: usize) -> Option<&str> {
+    text.split('{')
+        .skip(1)
+        .map(|rest| rest.split_once('}').map_or(rest, |(word, _)| word))
+        .find(|word| {
+            // Digits only, no leading zero: the one spelling the expansion reads.
+            let index = word
+                .strip_prefix("extra")
+                .filter(|n| {
+                    n.bytes().all(|b| b.is_ascii_digit()) && (*n == "0" || !n.starts_with('0'))
+                })
+                .and_then(|n| n.parse::<usize>().ok());
+            !(matches!(*word, "model" | "work") || index.is_some_and(|n| n < extras))
+        })
+}
+
 /// A candidate whose engine reads the GGUF file as it comes from the hub must state what the
 /// button needs.
 fn check_one_button(name: &str, offer: &Offer) -> Result<(), PairsError> {
-    if offer.format() != ModelFormat::Gguf {
+    if offer.format() != ModelFormat::Gguf && !offer.prepares() {
         return Ok(());
     }
     for (field, stated) in [

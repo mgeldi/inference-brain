@@ -462,6 +462,9 @@ TABLE_HEADINGS = {
     "CandidatesFile.candidate": "### `[candidate]`",
     "CandidatesFile.candidate.model": "### `[candidate.model]`",
     "CandidatesFile.candidate.header": "### `[candidate.header]`",
+    "CandidatesFile.candidate.extra": "### `[candidate.extra]`",
+    "CandidatesFile.candidate.prepare": "### `[candidate.prepare]`",
+    "CandidatesFile.candidate.floor": "### `[candidate.floor]`",
     "UiPrefs": "### `ui.toml`",
 }
 TUI_SETTINGS_HEADING = "### `tui.toml`"

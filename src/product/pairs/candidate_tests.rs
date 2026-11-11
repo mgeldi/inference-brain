@@ -5,7 +5,7 @@
 use super::check;
 use super::error::PairsError;
 use super::library::{Library, MAX_FILE_BYTES, MAX_OFFERS};
-use super::synthetic::{STRATA, Spec, file_of};
+use super::synthetic::{PREPARED_TAIL, STRATA, Spec, file_of, prepared_file};
 use crate::testkit::TempDir;
 
 const A: &str = "example-a";
@@ -313,6 +313,148 @@ fn an_engine_that_needs_preparation_states_only_what_it_knows() {
     }])
     .replacen("Example-Q4_K_M.gguf", "model-folder", 1);
     assert_eq!(check::parse("v.toml", &vllm).expect("valid").len(), 1);
+}
+
+#[test]
+fn the_preparation_fields_of_a_prepared_engine_parse() {
+    let offers = check::parse("p.toml", &prepared_file(PREPARED_TAIL)).expect("valid");
+    let offer = &offers[0];
+    assert!(offer.prepares() && offer.has_download_facts());
+    assert_eq!(offer.extra[0].file, "draft.bin");
+    assert_eq!(offer.prepare[0].tool, "tools/pack.py");
+    assert_eq!(offer.prepare[0].args.len(), 3);
+    assert_eq!(offer.row_args, ["--model", "{model}"]);
+    let floor = offer.floor.expect("a floor");
+    assert_eq!((floor.ram_mib, floor.memory_mib), (48_000, 62_000));
+    // Without a preparation step the candidate does not prepare.
+    let bare = check::parse("p.toml", &prepared_file("")).expect("valid");
+    assert!(!bare[0].prepares());
+}
+
+#[test]
+fn the_preparation_fields_are_refused_where_the_format_is_not_prepared() {
+    let with = |text: &str| refusal(&format!("{}{text}", base()));
+    for (tail, field) in [
+        (
+            "
+[[candidate.extra]]
+file = \"a.bin\"
+size_bytes = 1
+sha256 = \"0\"
+",
+            "extra",
+        ),
+        (
+            "
+[[candidate.prepare]]
+tool = \"tools/a\"
+makes = \"b\"
+",
+            "prepare",
+        ),
+        (
+            "
+[candidate.floor]
+ram_mib = 1
+memory_mib = 2
+",
+            "floor",
+        ),
+    ] {
+        let words = with(tail);
+        assert!(
+            words.contains(&format!("{field} is for a model that is prepared")),
+            "{words}"
+        );
+    }
+    let words = refused_with(
+        "min_context = 8192",
+        "min_context = 8192
+row_args = [\"x\"]",
+    );
+    assert!(
+        words.contains("row_args is for a model that is prepared"),
+        "{words}"
+    );
+}
+
+#[test]
+fn a_tool_outside_tools_and_an_unknown_placeholder_are_refused() {
+    let with = |from: &str, to: &str| refusal(&prepared_file(PREPARED_TAIL).replacen(from, to, 1));
+    for tool in [
+        "bin/pack.py",
+        "tools/",
+        "tools//pack.py",
+        "tools/../pack.py",
+        "tools/a\\\\b",
+        "tools/..\\\\pack.py",
+        "tools/C:x",
+        "tools/x:ads",
+        "/etc/pack.py",
+    ] {
+        let words = with("tools/pack.py", tool);
+        assert!(words.contains("prepare.tool"), "{tool}: {words}");
+    }
+    for (from, to, word) in [
+        ("\"{work}\"]", "\"{scratch}\"]", "scratch"),
+        ("{extra0}", "{extra1}", "extra1"),
+        ("{extra0}", "{extra+0}", "extra+0"),
+        ("{extra0}", "{extra00}", "extra00"),
+        ("{extra0}", "{extra}", "extra"),
+    ] {
+        let words = with(from, to);
+        assert!(
+            words.contains(&format!("placeholder {{{word}}}")),
+            "{words}"
+        );
+    }
+}
+
+#[test]
+fn the_files_the_steps_make_and_the_arguments_stay_inside_their_places() {
+    let with = |from: &str, to: &str| refusal(&prepared_file(PREPARED_TAIL).replacen(from, to, 1));
+    for makes in [
+        "/etc/x",
+        "pack",
+        "{work}/../../x",
+        "{work}//x",
+        "{work}/C:x",
+    ] {
+        assert!(
+            with("{work}/pack", makes).contains("prepare.makes"),
+            "{makes}"
+        );
+    }
+    for (from, to, field) in [
+        ("\"{work}\"]", "\"{work}/../x\"]", "prepare.args"),
+        ("\"{work}\"]", "\"{work}\\\\..\\\\x\"]", "prepare.args"),
+        ("\"{work}\"]", "\"C:\\\\x\"]", "prepare.args"),
+        ("\"{model}\"]", "\"/home/user\"]", "row_args"),
+        ("\"{model}\"]", "\"..\"]", "row_args"),
+    ] {
+        assert!(with(from, to).contains(field), "{to}");
+    }
+}
+
+#[test]
+fn the_extra_files_state_a_bare_name_a_size_and_a_digest() {
+    let with = |from: &str, to: &str| refusal(&prepared_file(PREPARED_TAIL).replacen(from, to, 1));
+    assert!(with("draft.bin", "../../x").contains("extra.file"));
+    assert!(with("draft.bin", "C:\\\\x").contains("extra.file"));
+    assert!(with("size_bytes = 1000", "size_bytes = 0").contains("extra.size_bytes"));
+    let digest = "sha256 = \"d98cdcbd03e17ce47681435b5150e34c1417f50b5c0019dd560e4882c5745785\"";
+    let bad = PREPARED_TAIL.replacen(digest, "sha256 = \"0\"", 1);
+    assert!(refusal(&prepared_file(&bad)).contains("is not 64"));
+}
+
+#[test]
+fn a_candidate_that_prepares_states_its_floor_and_its_experts() {
+    let at = PREPARED_TAIL.find("\n[candidate.floor]").expect("a floor");
+    let words = refusal(&prepared_file(&PREPARED_TAIL[..at]));
+    assert!(words.contains("floor is required"), "{words}");
+    let dense =
+        prepared_file(PREPARED_TAIL).replacen("expert_count = 64\nexpert_used_count = 4", "", 1);
+    assert!(refusal(&dense).contains("header.expert_count"));
 }
 
 fn library_dir() -> (TempDir, std::path::PathBuf) {

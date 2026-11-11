@@ -1546,6 +1546,40 @@ in the engine ranking stays.
 | `min_context` | integer | yes | none | Below this the pair is not offered, 1024 up to `context`. |
 | `model` | table | yes | none | The model file on the hub; see [`[candidate.model]`](#candidatemodel). |
 | `header` | table | no | empty | The figures of the GGUF header; see [`[candidate.header]`](#candidateheader). Required in effect for a one-button candidate. |
+| `extra` | array of tables | no | empty | Further files of a prepared model, read by its preparation as `{extra0}`, `{extra1}`, ...; see [`[candidate.extra]`](#candidateextra). Only for an engine whose models are prepared (Strata). |
+| `prepare` | array of tables | no | empty | The tool steps that make the downloaded model ready for its engine; see [`[candidate.prepare]`](#candidateprepare). Only for a prepared engine. A candidate with a step is set up by one button, and must state `floor`, the size and digest, and the experts in `header`. |
+| `row_args` | array of strings | no | empty | Arguments of the model's row, with the placeholders `{model}`, `{work}` and `{extraN}`. Only for a prepared engine. |
+| `floor` | table | no | none | The memory the pair needs at the least (required when `prepare` has a step); see [`[candidate.floor]`](#candidatefloor). Only for a prepared engine. |
+
+### `[candidate.extra]`
+
+| Key | Type | Required | Default | Meaning |
+| --- | --- | --- | --- | --- |
+| `file` | string | yes | none | The file's name inside the model's repository. |
+| `size_bytes` | integer | yes | none | Its size in bytes, as the hub lists it. |
+| `sha256` | string | yes | none | Its SHA-256 as the hub lists it. |
+
+### `[candidate.prepare]`
+
+A prepared engine's candidate is refused when a placeholder is not `{model}`, `{work}` or `{extraN}`
+(N without a leading zero) of a listed `[[candidate.extra]]`, when `tool` is not `tools/` and then names
+that are catalog keys, when `makes` is not `{work}/` and then such names, or when an argument has a `..` part.
+
+| Key | Type | Required | Default | Meaning |
+| --- | --- | --- | --- | --- |
+| `tool` | string | yes | none | The tool of the engine's runtime, `tools/<name>`. |
+| `args` | array of strings | no | empty | Its arguments, with the placeholders above. |
+| `makes` | string | yes | none | The file the step makes; a step whose file exists is skipped. |
+
+### `[candidate.floor]`
+
+The recommendation places a prepared model with its shared tensors on the card and the rest in system
+memory (`experts_in_memory`), when both thresholds are reached; without a floor there is none.
+
+| Key | Type | Required | Default | Meaning |
+| --- | --- | --- | --- | --- |
+| `ram_mib` | integer | yes | none | The system memory the PC must have, MiB. |
+| `memory_mib` | integer | yes | none | System memory plus the largest card, MiB. |
 
 ### `[candidate.model]`
 

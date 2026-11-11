@@ -116,6 +116,33 @@ pub(crate) enum PairsError {
          header.dense_bytes beside them, or not at all"
     )]
     ExpertsHalf { name: String },
+    #[error(
+        "{name}: {field} is for a model that is prepared for its engine, and this engine's is not"
+    )]
+    NotPrepared { name: String, field: String },
+    #[error("{name}: {field} = {value:?} is not a file under {prefix}")]
+    NotUnder {
+        name: String,
+        field: String,
+        value: String,
+        prefix: &'static str,
+    },
+    #[error("{name}: {field} = {value:?} has a `..` part")]
+    Parent {
+        name: String,
+        field: String,
+        value: String,
+    },
+    #[error(
+        "{name}: {field} = {value:?} has the placeholder {{{word}}}, which is not {{model}}, \
+         {{work}} or {{extraN}} of a listed extra file"
+    )]
+    Placeholder {
+        name: String,
+        field: String,
+        value: String,
+        word: String,
+    },
     #[error("{name}: id is the id of {other}, which is already listed")]
     DuplicateId { name: String, other: String },
     #[error("{name}: {repo} on {backend} is also listed as {other}")]

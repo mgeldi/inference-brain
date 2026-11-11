@@ -4,7 +4,7 @@
 //! `launch::kv_size`), which is what makes the recommendation and the later `/models` verdict of the
 //! same row agree.
 
-use super::candidate::CandidateHeader;
+use super::candidate::{CandidateExtra, CandidateFloor, CandidateHeader, CandidatePrepare};
 use super::types::{Purpose, QualityTier};
 use crate::backend_kind::{BackendKind, ModelFormat};
 use crate::launch::kv_precision::StatedCache;
@@ -33,6 +33,10 @@ pub(crate) struct Offer {
     pub(crate) size_bytes: Option<u64>,
     pub(crate) sha256: Option<String>,
     pub(crate) header: CandidateHeader,
+    pub(crate) extra: Vec<CandidateExtra>,
+    pub(crate) prepare: Vec<CandidatePrepare>,
+    pub(crate) row_args: Vec<String>,
+    pub(crate) floor: Option<CandidateFloor>,
 }
 
 /// The split of a mixture-of-experts model's weights: the tensors every token uses, and the routed
@@ -63,6 +67,11 @@ impl Offer {
     /// Whether the candidate states what one button needs from the hub: the size and the digest.
     pub(crate) fn has_download_facts(&self) -> bool {
         self.size_bytes.is_some() && self.sha256.is_some()
+    }
+
+    /// Whether the model is made ready for its engine by tool steps after the download.
+    pub(crate) fn prepares(&self) -> bool {
+        !self.prepare.is_empty()
     }
 
     /// The experts of a mixture-of-experts model, when the header states them.

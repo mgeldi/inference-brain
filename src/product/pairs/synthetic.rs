@@ -241,6 +241,49 @@ pub(super) fn offers_of(specs: &[Spec<'_>]) -> Vec<Offer> {
     check::parse("synthetic.toml", &file_of(specs)).expect("the synthetic candidates are valid")
 }
 
+/// The preparation of the prepared candidate: one extra file, one step, and a floor.
+pub(super) const PREPARED_TAIL: &str = r#"
+[[candidate.extra]]
+file = "draft.bin"
+size_bytes = 1000
+sha256 = "d98cdcbd03e17ce47681435b5150e34c1417f50b5c0019dd560e4882c5745785"
+
+[[candidate.prepare]]
+tool = "tools/pack.py"
+args = ["{model}", "{extra0}", "{work}"]
+makes = "{work}/pack"
+
+[candidate.floor]
+ram_mib = 48000
+memory_mib = 62000
+"#;
+
+/// A candidate of a prepared engine (Strata) with a mixture-of-experts header, its download facts
+/// and `tail` (`PREPARED_TAIL`, or a variation of it); `row_args` stands in the candidate table.
+pub(super) fn prepared_file(tail: &str) -> String {
+    let spec = Spec {
+        backend: "strata",
+        ..Spec::new("example-prepared", "example-org/Example-Prepared-GGUF")
+    };
+    let head = file_of(&[spec])
+        .replacen(
+            "min_context = 8192
+",
+            "min_context = 8192
+row_args = [\"--model\", \"{model}\"]
+",
+            1,
+        )
+        .replacen(
+            "dense_bytes = 5027783488",
+            "dense_bytes = 1073741824
+expert_count = 64
+expert_used_count = 4",
+            1,
+        );
+    format!("{head}{tail}")
+}
+
 /// An invented model for Strata, which reads a model prepared for it: no size, digest or header.
 pub(super) const STRATA: &str = r#"schema = 1
 

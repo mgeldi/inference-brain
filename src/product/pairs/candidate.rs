@@ -35,6 +35,44 @@ pub(crate) struct Candidate {
     pub(crate) model: CandidateModel,
     #[serde(default)]
     pub(crate) header: CandidateHeader,
+    /// Further files of the model that the preparation reads (`{extraN}`); prepared formats only.
+    #[serde(default)]
+    pub(crate) extra: Vec<CandidateExtra>,
+    /// The tool steps that make the model ready for its engine; prepared formats only.
+    #[serde(default)]
+    pub(crate) prepare: Vec<CandidatePrepare>,
+    /// Arguments of the model's row, with the same placeholders; prepared formats only.
+    #[serde(default)]
+    pub(crate) row_args: Vec<String>,
+    /// The memory the pair needs at the least; prepared formats only.
+    pub(crate) floor: Option<CandidateFloor>,
+}
+
+/// One further file of the model, with the hub's facts about it.
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct CandidateExtra {
+    pub(crate) file: String,
+    pub(crate) size_bytes: u64,
+    pub(crate) sha256: String,
+}
+
+/// One step of the preparation: a tool of the engine's runtime, its arguments, and the file it makes.
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct CandidatePrepare {
+    pub(crate) tool: String,
+    #[serde(default)]
+    pub(crate) args: Vec<String>,
+    pub(crate) makes: String,
+}
+
+/// What a machine must have for the pair: system memory, and system memory plus the largest card.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct CandidateFloor {
+    pub(crate) ram_mib: u64,
+    pub(crate) memory_mib: u64,
 }
 
 /// The hub's facts about the file.
