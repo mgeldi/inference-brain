@@ -400,12 +400,45 @@ fn check_header(name: &str, candidate: &Candidate) -> Result<(), PairsError> {
         ("header.sliding_window", header.sliding_window),
         ("header.kv_lora_rank", header.kv_lora_rank),
         ("header.expert_count", header.expert_count),
+        (
+            "header.full_attention_interval",
+            header.full_attention_interval,
+        ),
+        ("header.ssm_conv_kernel", header.ssm_conv_kernel),
+        ("header.ssm_state_size", header.ssm_state_size),
+        ("header.ssm_group_count", header.ssm_group_count),
+        ("header.ssm_inner_size", header.ssm_inner_size),
     ] {
         if let Some(value) = value {
             ranged(name, field, value, 1, MAX_HEADER_FIGURE)?;
         }
     }
-    check_experts(name, header)
+    check_experts(name, header)?;
+    check_hybrid(name, header)
+}
+
+/// The recurrent state is stated whole and with the interval that says which layers hold it, and
+/// the interval is no wider than the model is deep.
+fn check_hybrid(name: &str, header: &CandidateHeader) -> Result<(), PairsError> {
+    let state = [
+        header.ssm_conv_kernel,
+        header.ssm_state_size,
+        header.ssm_group_count,
+        header.ssm_inner_size,
+    ];
+    let stated = state.iter().filter(|figure| figure.is_some()).count();
+    let whole = stated == 0 || (stated == state.len() && header.full_attention_interval.is_some());
+    if !whole {
+        return Err(PairsError::HybridHalf {
+            name: name.to_owned(),
+        });
+    }
+    match (header.full_attention_interval, header.block_count) {
+        (Some(interval), Some(layers)) => {
+            ranged(name, "header.full_attention_interval", interval, 1, layers)
+        }
+        _ => Ok(()),
+    }
 }
 
 /// The dense tensors and the table together are within the files of the model.

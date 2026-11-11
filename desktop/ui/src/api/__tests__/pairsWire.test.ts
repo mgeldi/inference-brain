@@ -128,36 +128,36 @@ describe('the lists of the fixture', () => {
     const { lists } = fixturePairs('card32');
     expect(lists.map((list) => list.purpose)).toEqual(['general', 'coding']);
     const [general, coding] = lists;
-    expect(general?.top).toMatchObject({ id: 'gpt-oss-20b', role: 'recommended', lead: 'best_balance' });
+    expect(general?.top).toMatchObject({ id: 'qwen3.6-35b-a3b-iq4-xs', role: 'recommended', lead: 'best_balance' });
     expect(general?.alternatives.map((pair) => [pair.id, pair.role])).toEqual([
       ['qwen3.5-4b', 'smaller_download'],
-      ['qwen3.6-35b-a3b-iq4-xs', 'also_good'],
+      ['gpt-oss-20b', 'also_good'],
       ['mistral-small-3.2-24b', 'also_good'],
     ]);
-    expect(coding?.top?.id).toBe('gpt-oss-20b');
+    expect(coding?.top?.id).toBe('qwen3.6-35b-a3b-iq4-xs');
     expect(general?.left_out).toEqual({ too_big: 1, too_slow: 0, disk_short: 0, engine_unavailable: 0 });
-    expect(general?.top?.placement).toMatchObject({ kind: 'card', context: 32768, lowered_from: null, card_mib: 15132 });
+    expect(general?.top?.placement).toMatchObject({ kind: 'card', context: 32768, lowered_from: null, card_mib: 19659 });
   });
 
   it('works the download time out at the reference line rate', () => {
     const top = fixturePairs('card32').lists[0]?.top;
-    expect(top).toMatchObject({ size_bytes: 12109566624, download_bytes: 12109566624, reference_mbit: 100 });
-    expect(top?.download_seconds).toBe(Math.ceil((12109566624 * 8) / 100_000_000));
+    expect(top).toMatchObject({ size_bytes: 17730509792, download_bytes: 17730509792, reference_mbit: 100 });
+    expect(top?.download_seconds).toBe(Math.ceil((17730509792 * 8) / 100_000_000));
   });
 
   it('keeps the experts of a large model in system memory on the 8 GB card, and the processor for a PC without a card', () => {
     expect(fixturePairs('card8').lists[0]?.top?.placement).toMatchObject({ kind: 'experts_in_memory', card_mib: 6071, ram_mib: 16745 });
     const nocard = fixturePairs('nocard');
     expect(nocard.machine?.judged_on).toEqual({ kind: 'processor', because: 'no_card' });
-    expect(nocard.lists[0]?.top?.placement).toMatchObject({ kind: 'processor', card_mib: null, ram_mib: 7733 });
-    expect(nocard.lists[0]?.top?.speed).toEqual({ kind: 'estimated', class: 'slow' });
+    expect(nocard.lists[0]?.top?.placement).toMatchObject({ kind: 'processor', card_mib: null, ram_mib: 4711 });
+    expect(nocard.lists[0]?.top?.speed).toEqual({ kind: 'estimated', class: 'smooth' });
   });
 
   it('says why nothing fits, with the figures', () => {
     const [general, coding] = fixturePairs('none').lists;
     expect(general?.top).toBeNull();
     expect(general?.nothing).toEqual({ because: 'too_small', label: 'Qwen3 0.6B', pool: 'system', needs_mib: 2081, have_mib: 1024 });
-    expect(coding?.nothing).toMatchObject({ because: 'too_small', label: 'Qwen3 4B' });
+    expect(coding?.nothing).toMatchObject({ because: 'too_small', label: 'Qwen3.5 4B' });
     const [disk] = fixturePairs('disk').lists;
     expect(disk?.nothing).toMatchObject({ because: 'disk_short', label: 'Qwen3 30B-A3B Instruct 2507' });
     expect(disk?.left_out.disk_short).toBe(9);

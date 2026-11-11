@@ -264,6 +264,47 @@ fn the_header_figures_are_in_range_and_the_experts_come_together() {
         "dense_bytes = 5027783488\nexpert_count = 8\nexpert_used_count = 9",
         "header.expert_used_count = 9 is outside 1..=8",
     );
+    // The hybrid figures: whole, with the interval, within the layers.
+    let state = "ssm_conv_kernel = 4
+ssm_state_size = 128
+ssm_group_count = 16
+ssm_inner_size = 4096";
+    let hybrid = format!(
+        "full_attention_interval = 4
+{state}"
+    );
+    let tail = "dense_bytes = 5027783488";
+    let at = |extra: &str| {
+        format!(
+            "{tail}
+{extra}"
+        )
+    };
+    let invalid = |extra: &str| refusal(&base().replacen(tail, &at(extra), 1));
+    assert!(check::parse("c.toml", &base().replacen(tail, &at(&hybrid), 1)).is_ok());
+    for (extra, words) in [
+        (
+            "full_attention_interval = 0",
+            "header.full_attention_interval = 0 is outside",
+        ),
+        (
+            "full_attention_interval = 37",
+            "header.full_attention_interval = 37 is outside 1..=36",
+        ),
+        (
+            "full_attention_interval = 4
+ssm_state_size = 0",
+            "header.ssm_state_size = 0 is outside",
+        ),
+        (state, "header.full_attention_interval beside them"),
+        (
+            "full_attention_interval = 4
+ssm_conv_kernel = 4",
+            "stated together",
+        ),
+    ] {
+        assert!(invalid(extra).contains(words), "{extra}");
+    }
     // All three together are the experts of a mixture of experts.
     let moe = base().replacen(
         "dense_bytes = 5027783488",

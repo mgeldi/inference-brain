@@ -152,6 +152,10 @@ pub(crate) enum PairsError {
     )]
     ExpertsHalf { name: String },
     #[error(
+        "{name}: header.ssm_conv_kernel, ssm_state_size, ssm_group_count and ssm_inner_size are          stated together, with header.full_attention_interval beside them, or not at all"
+    )]
+    HybridHalf { name: String },
+    #[error(
         "{name}: {field} is for a model that is prepared for its engine, and this engine's is not"
     )]
     NotPrepared { name: String, field: String },

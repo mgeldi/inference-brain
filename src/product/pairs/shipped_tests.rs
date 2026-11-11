@@ -4,7 +4,7 @@
 use super::check;
 use super::shipped::{CANDIDATES, FILE, MEASURED, candidates};
 use crate::backend_kind::BackendKind;
-use crate::launch::kv_shape::Basis;
+use crate::launch::kv_shape::{Basis, KvShape};
 use crate::product::recipes::tuning::{self, RecipeStatus};
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -174,4 +174,73 @@ fn the_shipped_measurements_are_the_files_of_the_directory() {
         assert_eq!(recipe.status, RecipeStatus::Measured);
         assert!(recipe.throughput.is_some());
     }
+}
+
+/// The cache the daemon sizes from a file that states what `offer`'s header states: the same
+/// keys as a real `qwen35` GGUF, read by `KvShape::of`.
+fn daemon_mib(offer: &super::offer::Offer, tokens: u64) -> u64 {
+    use crate::launch::kv_precision::StatedCache;
+    use crate::launch::kv_size::KvSize;
+    use crate::model_file::gguf::{Want, read_from};
+    use crate::testkit::Gguf;
+    let header = &offer.header;
+    let fields = [
+        ("block_count", header.block_count),
+        ("attention.head_count", header.head_count),
+        ("attention.head_count_kv", header.head_count_kv),
+        ("attention.key_length", header.key_length),
+        ("attention.value_length", header.value_length),
+        ("full_attention_interval", header.full_attention_interval),
+        ("ssm.conv_kernel", header.ssm_conv_kernel),
+        ("ssm.state_size", header.ssm_state_size),
+        ("ssm.group_count", header.ssm_group_count),
+        ("ssm.inner_size", header.ssm_inner_size),
+    ];
+    let mut file = Gguf::new().string("general.architecture", "qwen35");
+    for (key, value) in fields {
+        file = file.number(&format!("qwen35.{key}"), value.expect("a stated figure"));
+    }
+    let bytes = file.bytes();
+    let facts = read_from(
+        &mut std::io::BufReader::new(bytes.as_slice()),
+        Want::Metadata,
+    )
+    .expect("the file parses");
+    let shape = KvShape::of(&facts).expect("a shape");
+    KvSize::of(&StatedCache::default(), &shape, 1)
+        .expect("a size")
+        .mib(tokens, 1)
+}
+
+#[test]
+fn the_hybrid_candidates_size_their_cache_by_the_layers_that_attend_as_the_daemon_does() {
+    // Cache at 32K and f16 for one sequence: the attending layers plus the recurrent state.
+    let expected = [
+        ("qwen3.5-2b", 403),
+        ("qwen3.5-4b", 1_074),
+        ("qwen3.5-9b", 1_074),
+        ("qwen3.6-35b-a3b", 702),
+        ("qwen3.6-35b-a3b-iq4-xs", 702),
+    ];
+    for (id, mib) in expected {
+        let offer = candidates().iter().find(|o| o.id == id).expect("listed");
+        assert_eq!(offer.header.full_attention_interval, Some(4), "{id}");
+        assert_eq!(offer.kv().expect("a cache").mib(32_768, 1), mib, "{id}");
+        assert_eq!(daemon_mib(offer, 32_768), mib, "{id}: the daemon's figure");
+    }
+    // A header without the fields keeps the figure of every layer attending.
+    let mut plain = candidates()
+        .iter()
+        .find(|o| o.id == "qwen3.5-4b")
+        .expect("listed")
+        .clone();
+    plain.header = super::candidate::CandidateHeader {
+        full_attention_interval: None,
+        ssm_conv_kernel: None,
+        ssm_state_size: None,
+        ssm_group_count: None,
+        ssm_inner_size: None,
+        ..plain.header
+    };
+    assert_eq!(plain.kv().expect("a cache").mib(32_768, 1), 4_096);
 }

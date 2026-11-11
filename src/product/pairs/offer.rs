@@ -128,6 +128,11 @@ impl Offer {
             head_count_kv: header.head_count_kv.map(LayerCounts::Shared),
             sliding_window: header.sliding_window,
             kv_lora_rank: header.kv_lora_rank,
+            full_attention_interval: header.full_attention_interval,
+            ssm_conv_kernel: header.ssm_conv_kernel,
+            ssm_state_size: header.ssm_state_size,
+            ssm_group_count: header.ssm_group_count,
+            ssm_inner_size: header.ssm_inner_size,
             ..GgufFacts::default()
         }
     }

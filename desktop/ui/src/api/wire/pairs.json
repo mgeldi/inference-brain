@@ -19,21 +19,21 @@
       {
         "purpose": "general",
         "top": {
-          "id": "gpt-oss-20b",
-          "label": "gpt-oss 20B",
-          "summary": "An open-weight mixture-of-experts model for reasoning, chat and code, in which only a few experts work on each token.",
-          "summary_de": "Ein Mixture-of-Experts-Modell mit offenen Gewichten für Schlussfolgern, Chat und Code, bei dem je Token nur wenige Experten arbeiten.",
+          "id": "qwen3.6-35b-a3b-iq4-xs",
+          "label": "Qwen3.6 35B-A3B IQ4_XS",
+          "summary": "The same mixture-of-experts model in a smaller 4-bit file, for PCs with 32 GB of memory and no graphics card.",
+          "summary_de": "Dasselbe Mixture-of-Experts-Modell in einer kleineren 4-Bit-Datei, für PCs mit 32 GB Speicher und ohne Grafikkarte.",
           "role": "recommended",
           "backend": "llama-cpp",
           "engine_installed": null,
           "engine_route": {
             "kind": "automatic"
           },
-          "repo": "ggml-org/gpt-oss-20b-GGUF",
-          "file": "gpt-oss-20b-MXFP4.gguf",
-          "quant": "MXFP4",
+          "repo": "unsloth/Qwen3.6-35B-A3B-GGUF",
+          "file": "Qwen3.6-35B-A3B-UD-IQ4_XS.gguf",
+          "quant": "UD-IQ4_XS",
           "licence": "apache-2.0",
-          "size_bytes": 12109566624,
+          "size_bytes": 17730509792,
           "already_here": null,
           "quality": "strong",
           "purposes": [
@@ -43,22 +43,22 @@
           "placement": {
             "kind": "card",
             "context": 32768,
-            "card_mib": 15132,
+            "card_mib": 19659,
             "ram_mib": null
           },
           "speed": {
             "kind": "estimated",
             "class": "fast"
           },
-          "download_bytes": 12109566624,
-          "download_seconds": 969,
+          "download_bytes": 17730509792,
+          "download_seconds": 1419,
           "reference_mbit": 100,
           "setup": {
             "kind": "one_button"
           },
           "lead": "best_balance",
-          "needs_card_mib": 15004,
-          "needs_ram_mib": 17274,
+          "needs_card_mib": 20457,
+          "needs_ram_mib": 24206,
           "basis": "estimated"
         },
         "alternatives": [
@@ -87,7 +87,7 @@
             "placement": {
               "kind": "card",
               "context": 32768,
-              "card_mib": 8757,
+              "card_mib": 5735,
               "ram_mib": null
             },
             "speed": {
@@ -100,26 +100,26 @@
             "setup": {
               "kind": "one_button"
             },
-            "needs_card_mib": 6709,
-            "needs_ram_mib": 8757,
+            "needs_card_mib": 5991,
+            "needs_ram_mib": 8039,
             "basis": "estimated"
           },
           {
-            "id": "qwen3.6-35b-a3b-iq4-xs",
-            "label": "Qwen3.6 35B-A3B IQ4_XS",
-            "summary": "The same mixture-of-experts model in a smaller 4-bit file, for PCs with 32 GB of memory and no graphics card.",
-            "summary_de": "Dasselbe Mixture-of-Experts-Modell in einer kleineren 4-Bit-Datei, für PCs mit 32 GB Speicher und ohne Grafikkarte.",
+            "id": "gpt-oss-20b",
+            "label": "gpt-oss 20B",
+            "summary": "An open-weight mixture-of-experts model for reasoning, chat and code, in which only a few experts work on each token.",
+            "summary_de": "Ein Mixture-of-Experts-Modell mit offenen Gewichten für Schlussfolgern, Chat und Code, bei dem je Token nur wenige Experten arbeiten.",
             "role": "also_good",
             "backend": "llama-cpp",
             "engine_installed": null,
             "engine_route": {
               "kind": "automatic"
             },
-            "repo": "unsloth/Qwen3.6-35B-A3B-GGUF",
-            "file": "Qwen3.6-35B-A3B-UD-IQ4_XS.gguf",
-            "quant": "UD-IQ4_XS",
+            "repo": "ggml-org/gpt-oss-20b-GGUF",
+            "file": "gpt-oss-20b-MXFP4.gguf",
+            "quant": "MXFP4",
             "licence": "apache-2.0",
-            "size_bytes": 17730509792,
+            "size_bytes": 12109566624,
             "already_here": null,
             "quality": "strong",
             "purposes": [
@@ -129,21 +129,21 @@
             "placement": {
               "kind": "card",
               "context": 32768,
-              "card_mib": 21517,
+              "card_mib": 15132,
               "ram_mib": null
             },
             "speed": {
               "kind": "estimated",
               "class": "fast"
             },
-            "download_bytes": 17730509792,
-            "download_seconds": 1419,
+            "download_bytes": 12109566624,
+            "download_seconds": 969,
             "reference_mbit": 100,
             "setup": {
               "kind": "one_button"
             },
-            "needs_card_mib": 20903,
-            "needs_ram_mib": 24763,
+            "needs_card_mib": 15004,
+            "needs_ram_mib": 17274,
             "basis": "estimated"
           },
           {
@@ -192,21 +192,21 @@
           {
             "backend": "llama-cpp",
             "top": {
-              "id": "gpt-oss-20b",
-              "label": "gpt-oss 20B",
-              "summary": "An open-weight mixture-of-experts model for reasoning, chat and code, in which only a few experts work on each token.",
-              "summary_de": "Ein Mixture-of-Experts-Modell mit offenen Gewichten für Schlussfolgern, Chat und Code, bei dem je Token nur wenige Experten arbeiten.",
+              "id": "qwen3.6-35b-a3b-iq4-xs",
+              "label": "Qwen3.6 35B-A3B IQ4_XS",
+              "summary": "The same mixture-of-experts model in a smaller 4-bit file, for PCs with 32 GB of memory and no graphics card.",
+              "summary_de": "Dasselbe Mixture-of-Experts-Modell in einer kleineren 4-Bit-Datei, für PCs mit 32 GB Speicher und ohne Grafikkarte.",
               "role": "recommended",
               "backend": "llama-cpp",
               "engine_installed": null,
               "engine_route": {
                 "kind": "automatic"
               },
-              "repo": "ggml-org/gpt-oss-20b-GGUF",
-              "file": "gpt-oss-20b-MXFP4.gguf",
-              "quant": "MXFP4",
+              "repo": "unsloth/Qwen3.6-35B-A3B-GGUF",
+              "file": "Qwen3.6-35B-A3B-UD-IQ4_XS.gguf",
+              "quant": "UD-IQ4_XS",
               "licence": "apache-2.0",
-              "size_bytes": 12109566624,
+              "size_bytes": 17730509792,
               "already_here": null,
               "quality": "strong",
               "purposes": [
@@ -216,22 +216,22 @@
               "placement": {
                 "kind": "card",
                 "context": 32768,
-                "card_mib": 15132,
+                "card_mib": 19659,
                 "ram_mib": null
               },
               "speed": {
                 "kind": "estimated",
                 "class": "fast"
               },
-              "download_bytes": 12109566624,
-              "download_seconds": 969,
+              "download_bytes": 17730509792,
+              "download_seconds": 1419,
               "reference_mbit": 100,
               "setup": {
                 "kind": "one_button"
               },
               "lead": "best_balance",
-              "needs_card_mib": 15004,
-              "needs_ram_mib": 17274,
+              "needs_card_mib": 20457,
+              "needs_ram_mib": 24206,
               "basis": "estimated"
             },
             "alternatives": [
@@ -260,7 +260,7 @@
                 "placement": {
                   "kind": "card",
                   "context": 32768,
-                  "card_mib": 8757,
+                  "card_mib": 5735,
                   "ram_mib": null
                 },
                 "speed": {
@@ -273,26 +273,26 @@
                 "setup": {
                   "kind": "one_button"
                 },
-                "needs_card_mib": 6709,
-                "needs_ram_mib": 8757,
+                "needs_card_mib": 5991,
+                "needs_ram_mib": 8039,
                 "basis": "estimated"
               },
               {
-                "id": "qwen3.6-35b-a3b-iq4-xs",
-                "label": "Qwen3.6 35B-A3B IQ4_XS",
-                "summary": "The same mixture-of-experts model in a smaller 4-bit file, for PCs with 32 GB of memory and no graphics card.",
-                "summary_de": "Dasselbe Mixture-of-Experts-Modell in einer kleineren 4-Bit-Datei, für PCs mit 32 GB Speicher und ohne Grafikkarte.",
+                "id": "gpt-oss-20b",
+                "label": "gpt-oss 20B",
+                "summary": "An open-weight mixture-of-experts model for reasoning, chat and code, in which only a few experts work on each token.",
+                "summary_de": "Ein Mixture-of-Experts-Modell mit offenen Gewichten für Schlussfolgern, Chat und Code, bei dem je Token nur wenige Experten arbeiten.",
                 "role": "also_good",
                 "backend": "llama-cpp",
                 "engine_installed": null,
                 "engine_route": {
                   "kind": "automatic"
                 },
-                "repo": "unsloth/Qwen3.6-35B-A3B-GGUF",
-                "file": "Qwen3.6-35B-A3B-UD-IQ4_XS.gguf",
-                "quant": "UD-IQ4_XS",
+                "repo": "ggml-org/gpt-oss-20b-GGUF",
+                "file": "gpt-oss-20b-MXFP4.gguf",
+                "quant": "MXFP4",
                 "licence": "apache-2.0",
-                "size_bytes": 17730509792,
+                "size_bytes": 12109566624,
                 "already_here": null,
                 "quality": "strong",
                 "purposes": [
@@ -302,21 +302,21 @@
                 "placement": {
                   "kind": "card",
                   "context": 32768,
-                  "card_mib": 21517,
+                  "card_mib": 15132,
                   "ram_mib": null
                 },
                 "speed": {
                   "kind": "estimated",
                   "class": "fast"
                 },
-                "download_bytes": 17730509792,
-                "download_seconds": 1419,
+                "download_bytes": 12109566624,
+                "download_seconds": 969,
                 "reference_mbit": 100,
                 "setup": {
                   "kind": "one_button"
                 },
-                "needs_card_mib": 20903,
-                "needs_ram_mib": 24763,
+                "needs_card_mib": 15004,
+                "needs_ram_mib": 17274,
                 "basis": "estimated"
               },
               {
@@ -374,21 +374,21 @@
       {
         "purpose": "coding",
         "top": {
-          "id": "gpt-oss-20b",
-          "label": "gpt-oss 20B",
-          "summary": "An open-weight mixture-of-experts model for reasoning, chat and code, in which only a few experts work on each token.",
-          "summary_de": "Ein Mixture-of-Experts-Modell mit offenen Gewichten für Schlussfolgern, Chat und Code, bei dem je Token nur wenige Experten arbeiten.",
+          "id": "qwen3.6-35b-a3b-iq4-xs",
+          "label": "Qwen3.6 35B-A3B IQ4_XS",
+          "summary": "The same mixture-of-experts model in a smaller 4-bit file, for PCs with 32 GB of memory and no graphics card.",
+          "summary_de": "Dasselbe Mixture-of-Experts-Modell in einer kleineren 4-Bit-Datei, für PCs mit 32 GB Speicher und ohne Grafikkarte.",
           "role": "recommended",
           "backend": "llama-cpp",
           "engine_installed": null,
           "engine_route": {
             "kind": "automatic"
           },
-          "repo": "ggml-org/gpt-oss-20b-GGUF",
-          "file": "gpt-oss-20b-MXFP4.gguf",
-          "quant": "MXFP4",
+          "repo": "unsloth/Qwen3.6-35B-A3B-GGUF",
+          "file": "Qwen3.6-35B-A3B-UD-IQ4_XS.gguf",
+          "quant": "UD-IQ4_XS",
           "licence": "apache-2.0",
-          "size_bytes": 12109566624,
+          "size_bytes": 17730509792,
           "already_here": null,
           "quality": "strong",
           "purposes": [
@@ -398,22 +398,22 @@
           "placement": {
             "kind": "card",
             "context": 32768,
-            "card_mib": 15132,
+            "card_mib": 19659,
             "ram_mib": null
           },
           "speed": {
             "kind": "estimated",
             "class": "fast"
           },
-          "download_bytes": 12109566624,
-          "download_seconds": 969,
+          "download_bytes": 17730509792,
+          "download_seconds": 1419,
           "reference_mbit": 100,
           "setup": {
             "kind": "one_button"
           },
           "lead": "best_balance",
-          "needs_card_mib": 15004,
-          "needs_ram_mib": 17274,
+          "needs_card_mib": 20457,
+          "needs_ram_mib": 24206,
           "basis": "estimated"
         },
         "alternatives": [
@@ -442,7 +442,7 @@
             "placement": {
               "kind": "card",
               "context": 32768,
-              "card_mib": 8757,
+              "card_mib": 5735,
               "ram_mib": null
             },
             "speed": {
@@ -455,26 +455,26 @@
             "setup": {
               "kind": "one_button"
             },
-            "needs_card_mib": 6709,
-            "needs_ram_mib": 8757,
+            "needs_card_mib": 5991,
+            "needs_ram_mib": 8039,
             "basis": "estimated"
           },
           {
-            "id": "qwen3.6-35b-a3b-iq4-xs",
-            "label": "Qwen3.6 35B-A3B IQ4_XS",
-            "summary": "The same mixture-of-experts model in a smaller 4-bit file, for PCs with 32 GB of memory and no graphics card.",
-            "summary_de": "Dasselbe Mixture-of-Experts-Modell in einer kleineren 4-Bit-Datei, für PCs mit 32 GB Speicher und ohne Grafikkarte.",
+            "id": "gpt-oss-20b",
+            "label": "gpt-oss 20B",
+            "summary": "An open-weight mixture-of-experts model for reasoning, chat and code, in which only a few experts work on each token.",
+            "summary_de": "Ein Mixture-of-Experts-Modell mit offenen Gewichten für Schlussfolgern, Chat und Code, bei dem je Token nur wenige Experten arbeiten.",
             "role": "also_good",
             "backend": "llama-cpp",
             "engine_installed": null,
             "engine_route": {
               "kind": "automatic"
             },
-            "repo": "unsloth/Qwen3.6-35B-A3B-GGUF",
-            "file": "Qwen3.6-35B-A3B-UD-IQ4_XS.gguf",
-            "quant": "UD-IQ4_XS",
+            "repo": "ggml-org/gpt-oss-20b-GGUF",
+            "file": "gpt-oss-20b-MXFP4.gguf",
+            "quant": "MXFP4",
             "licence": "apache-2.0",
-            "size_bytes": 17730509792,
+            "size_bytes": 12109566624,
             "already_here": null,
             "quality": "strong",
             "purposes": [
@@ -484,21 +484,21 @@
             "placement": {
               "kind": "card",
               "context": 32768,
-              "card_mib": 21517,
+              "card_mib": 15132,
               "ram_mib": null
             },
             "speed": {
               "kind": "estimated",
               "class": "fast"
             },
-            "download_bytes": 17730509792,
-            "download_seconds": 1419,
+            "download_bytes": 12109566624,
+            "download_seconds": 969,
             "reference_mbit": 100,
             "setup": {
               "kind": "one_button"
             },
-            "needs_card_mib": 20903,
-            "needs_ram_mib": 24763,
+            "needs_card_mib": 15004,
+            "needs_ram_mib": 17274,
             "basis": "estimated"
           },
           {
@@ -526,7 +526,7 @@
             "placement": {
               "kind": "card",
               "context": 32768,
-              "card_mib": 11561,
+              "card_mib": 8539,
               "ram_mib": null
             },
             "speed": {
@@ -539,8 +539,8 @@
             "setup": {
               "kind": "one_button"
             },
-            "needs_card_mib": 9513,
-            "needs_ram_mib": 11561,
+            "needs_card_mib": 8795,
+            "needs_ram_mib": 10843,
             "basis": "estimated"
           }
         ],
@@ -548,21 +548,21 @@
           {
             "backend": "llama-cpp",
             "top": {
-              "id": "gpt-oss-20b",
-              "label": "gpt-oss 20B",
-              "summary": "An open-weight mixture-of-experts model for reasoning, chat and code, in which only a few experts work on each token.",
-              "summary_de": "Ein Mixture-of-Experts-Modell mit offenen Gewichten für Schlussfolgern, Chat und Code, bei dem je Token nur wenige Experten arbeiten.",
+              "id": "qwen3.6-35b-a3b-iq4-xs",
+              "label": "Qwen3.6 35B-A3B IQ4_XS",
+              "summary": "The same mixture-of-experts model in a smaller 4-bit file, for PCs with 32 GB of memory and no graphics card.",
+              "summary_de": "Dasselbe Mixture-of-Experts-Modell in einer kleineren 4-Bit-Datei, für PCs mit 32 GB Speicher und ohne Grafikkarte.",
               "role": "recommended",
               "backend": "llama-cpp",
               "engine_installed": null,
               "engine_route": {
                 "kind": "automatic"
               },
-              "repo": "ggml-org/gpt-oss-20b-GGUF",
-              "file": "gpt-oss-20b-MXFP4.gguf",
-              "quant": "MXFP4",
+              "repo": "unsloth/Qwen3.6-35B-A3B-GGUF",
+              "file": "Qwen3.6-35B-A3B-UD-IQ4_XS.gguf",
+              "quant": "UD-IQ4_XS",
               "licence": "apache-2.0",
-              "size_bytes": 12109566624,
+              "size_bytes": 17730509792,
               "already_here": null,
               "quality": "strong",
               "purposes": [
@@ -572,22 +572,22 @@
               "placement": {
                 "kind": "card",
                 "context": 32768,
-                "card_mib": 15132,
+                "card_mib": 19659,
                 "ram_mib": null
               },
               "speed": {
                 "kind": "estimated",
                 "class": "fast"
               },
-              "download_bytes": 12109566624,
-              "download_seconds": 969,
+              "download_bytes": 17730509792,
+              "download_seconds": 1419,
               "reference_mbit": 100,
               "setup": {
                 "kind": "one_button"
               },
               "lead": "best_balance",
-              "needs_card_mib": 15004,
-              "needs_ram_mib": 17274,
+              "needs_card_mib": 20457,
+              "needs_ram_mib": 24206,
               "basis": "estimated"
             },
             "alternatives": [
@@ -616,7 +616,7 @@
                 "placement": {
                   "kind": "card",
                   "context": 32768,
-                  "card_mib": 8757,
+                  "card_mib": 5735,
                   "ram_mib": null
                 },
                 "speed": {
@@ -629,26 +629,26 @@
                 "setup": {
                   "kind": "one_button"
                 },
-                "needs_card_mib": 6709,
-                "needs_ram_mib": 8757,
+                "needs_card_mib": 5991,
+                "needs_ram_mib": 8039,
                 "basis": "estimated"
               },
               {
-                "id": "qwen3.6-35b-a3b-iq4-xs",
-                "label": "Qwen3.6 35B-A3B IQ4_XS",
-                "summary": "The same mixture-of-experts model in a smaller 4-bit file, for PCs with 32 GB of memory and no graphics card.",
-                "summary_de": "Dasselbe Mixture-of-Experts-Modell in einer kleineren 4-Bit-Datei, für PCs mit 32 GB Speicher und ohne Grafikkarte.",
+                "id": "gpt-oss-20b",
+                "label": "gpt-oss 20B",
+                "summary": "An open-weight mixture-of-experts model for reasoning, chat and code, in which only a few experts work on each token.",
+                "summary_de": "Ein Mixture-of-Experts-Modell mit offenen Gewichten für Schlussfolgern, Chat und Code, bei dem je Token nur wenige Experten arbeiten.",
                 "role": "also_good",
                 "backend": "llama-cpp",
                 "engine_installed": null,
                 "engine_route": {
                   "kind": "automatic"
                 },
-                "repo": "unsloth/Qwen3.6-35B-A3B-GGUF",
-                "file": "Qwen3.6-35B-A3B-UD-IQ4_XS.gguf",
-                "quant": "UD-IQ4_XS",
+                "repo": "ggml-org/gpt-oss-20b-GGUF",
+                "file": "gpt-oss-20b-MXFP4.gguf",
+                "quant": "MXFP4",
                 "licence": "apache-2.0",
-                "size_bytes": 17730509792,
+                "size_bytes": 12109566624,
                 "already_here": null,
                 "quality": "strong",
                 "purposes": [
@@ -658,21 +658,21 @@
                 "placement": {
                   "kind": "card",
                   "context": 32768,
-                  "card_mib": 21517,
+                  "card_mib": 15132,
                   "ram_mib": null
                 },
                 "speed": {
                   "kind": "estimated",
                   "class": "fast"
                 },
-                "download_bytes": 17730509792,
-                "download_seconds": 1419,
+                "download_bytes": 12109566624,
+                "download_seconds": 969,
                 "reference_mbit": 100,
                 "setup": {
                   "kind": "one_button"
                 },
-                "needs_card_mib": 20903,
-                "needs_ram_mib": 24763,
+                "needs_card_mib": 15004,
+                "needs_ram_mib": 17274,
                 "basis": "estimated"
               },
               {
@@ -700,7 +700,7 @@
                 "placement": {
                   "kind": "card",
                   "context": 32768,
-                  "card_mib": 11561,
+                  "card_mib": 8539,
                   "ram_mib": null
                 },
                 "speed": {
@@ -713,8 +713,8 @@
                 "setup": {
                   "kind": "one_button"
                 },
-                "needs_card_mib": 9513,
-                "needs_ram_mib": 11561,
+                "needs_card_mib": 8795,
+                "needs_ram_mib": 10843,
                 "basis": "estimated"
               }
             ]
@@ -812,9 +812,8 @@
             ],
             "placement": {
               "kind": "card",
-              "context": 16384,
-              "lowered_from": 32768,
-              "card_mib": 6709,
+              "context": 32768,
+              "card_mib": 5735,
               "ram_mib": null
             },
             "speed": {
@@ -827,8 +826,8 @@
             "setup": {
               "kind": "one_button"
             },
-            "needs_card_mib": 6709,
-            "needs_ram_mib": 8757,
+            "needs_card_mib": 5991,
+            "needs_ram_mib": 8039,
             "basis": "estimated"
           },
           {
@@ -857,7 +856,7 @@
               "kind": "processor",
               "context": 32768,
               "card_mib": null,
-              "ram_mib": 10537,
+              "ram_mib": 7515,
               "gpu_layers": 0
             },
             "speed": {
@@ -870,8 +869,8 @@
             "setup": {
               "kind": "one_button"
             },
-            "needs_card_mib": 9513,
-            "needs_ram_mib": 11561,
+            "needs_card_mib": 8795,
+            "needs_ram_mib": 10843,
             "basis": "estimated"
           },
           {
@@ -898,7 +897,7 @@
             "placement": {
               "kind": "card",
               "context": 32768,
-              "card_mib": 4805,
+              "card_mib": 3672,
               "ram_mib": null
             },
             "speed": {
@@ -911,8 +910,8 @@
             "setup": {
               "kind": "one_button"
             },
-            "needs_card_mib": 4677,
-            "needs_ram_mib": 6725,
+            "needs_card_mib": 4408,
+            "needs_ram_mib": 6456,
             "basis": "estimated"
           }
         ],
@@ -987,9 +986,8 @@
                 ],
                 "placement": {
                   "kind": "card",
-                  "context": 16384,
-                  "lowered_from": 32768,
-                  "card_mib": 6709,
+                  "context": 32768,
+                  "card_mib": 5735,
                   "ram_mib": null
                 },
                 "speed": {
@@ -1002,8 +1000,8 @@
                 "setup": {
                   "kind": "one_button"
                 },
-                "needs_card_mib": 6709,
-                "needs_ram_mib": 8757,
+                "needs_card_mib": 5991,
+                "needs_ram_mib": 8039,
                 "basis": "estimated"
               },
               {
@@ -1032,7 +1030,7 @@
                   "kind": "processor",
                   "context": 32768,
                   "card_mib": null,
-                  "ram_mib": 10537,
+                  "ram_mib": 7515,
                   "gpu_layers": 0
                 },
                 "speed": {
@@ -1045,8 +1043,8 @@
                 "setup": {
                   "kind": "one_button"
                 },
-                "needs_card_mib": 9513,
-                "needs_ram_mib": 11561,
+                "needs_card_mib": 8795,
+                "needs_ram_mib": 10843,
                 "basis": "estimated"
               },
               {
@@ -1073,7 +1071,7 @@
                 "placement": {
                   "kind": "card",
                   "context": 32768,
-                  "card_mib": 4805,
+                  "card_mib": 3672,
                   "ram_mib": null
                 },
                 "speed": {
@@ -1086,8 +1084,8 @@
                 "setup": {
                   "kind": "one_button"
                 },
-                "needs_card_mib": 4677,
-                "needs_ram_mib": 6725,
+                "needs_card_mib": 4408,
+                "needs_ram_mib": 6456,
                 "basis": "estimated"
               }
             ]
@@ -1171,9 +1169,8 @@
             ],
             "placement": {
               "kind": "card",
-              "context": 16384,
-              "lowered_from": 32768,
-              "card_mib": 6709,
+              "context": 32768,
+              "card_mib": 5735,
               "ram_mib": null
             },
             "speed": {
@@ -1186,8 +1183,8 @@
             "setup": {
               "kind": "one_button"
             },
-            "needs_card_mib": 6709,
-            "needs_ram_mib": 8757,
+            "needs_card_mib": 5991,
+            "needs_ram_mib": 8039,
             "basis": "estimated"
           },
           {
@@ -1216,7 +1213,7 @@
               "kind": "processor",
               "context": 32768,
               "card_mib": null,
-              "ram_mib": 10537,
+              "ram_mib": 7515,
               "gpu_layers": 0
             },
             "speed": {
@@ -1229,8 +1226,8 @@
             "setup": {
               "kind": "one_button"
             },
-            "needs_card_mib": 9513,
-            "needs_ram_mib": 11561,
+            "needs_card_mib": 8795,
+            "needs_ram_mib": 10843,
             "basis": "estimated"
           }
         ],
@@ -1305,9 +1302,8 @@
                 ],
                 "placement": {
                   "kind": "card",
-                  "context": 16384,
-                  "lowered_from": 32768,
-                  "card_mib": 6709,
+                  "context": 32768,
+                  "card_mib": 5735,
                   "ram_mib": null
                 },
                 "speed": {
@@ -1320,8 +1316,8 @@
                 "setup": {
                   "kind": "one_button"
                 },
-                "needs_card_mib": 6709,
-                "needs_ram_mib": 8757,
+                "needs_card_mib": 5991,
+                "needs_ram_mib": 8039,
                 "basis": "estimated"
               },
               {
@@ -1350,7 +1346,7 @@
                   "kind": "processor",
                   "context": 32768,
                   "card_mib": null,
-                  "ram_mib": 10537,
+                  "ram_mib": 7515,
                   "gpu_layers": 0
                 },
                 "speed": {
@@ -1363,8 +1359,8 @@
                 "setup": {
                   "kind": "one_button"
                 },
-                "needs_card_mib": 9513,
-                "needs_ram_mib": 11561,
+                "needs_card_mib": 8795,
+                "needs_ram_mib": 10843,
                 "basis": "estimated"
               }
             ]
@@ -1421,12 +1417,12 @@
             "kind": "processor",
             "context": 32768,
             "card_mib": null,
-            "ram_mib": 7733,
+            "ram_mib": 4711,
             "gpu_layers": 0
           },
           "speed": {
             "kind": "estimated",
-            "class": "slow"
+            "class": "smooth"
           },
           "download_bytes": 2740937888,
           "download_seconds": 220,
@@ -1434,9 +1430,9 @@
           "setup": {
             "kind": "one_button"
           },
-          "lead": "best_but_slow",
-          "needs_card_mib": 6709,
-          "needs_ram_mib": 8757,
+          "lead": "best_balance",
+          "needs_card_mib": 5991,
+          "needs_ram_mib": 8039,
           "basis": "estimated"
         },
         "alternatives": [
@@ -1465,12 +1461,12 @@
               "kind": "processor",
               "context": 32768,
               "card_mib": null,
-              "ram_mib": 3781,
+              "ram_mib": 2648,
               "gpu_layers": 0
             },
             "speed": {
               "kind": "estimated",
-              "class": "smooth"
+              "class": "fast"
             },
             "download_bytes": 1280835840,
             "download_seconds": 103,
@@ -1478,8 +1474,8 @@
             "setup": {
               "kind": "one_button"
             },
-            "needs_card_mib": 4677,
-            "needs_ram_mib": 6725,
+            "needs_card_mib": 4408,
+            "needs_ram_mib": 6456,
             "basis": "estimated"
           },
           {
@@ -1508,7 +1504,7 @@
               "kind": "processor",
               "context": 32768,
               "card_mib": null,
-              "ram_mib": 10537,
+              "ram_mib": 7515,
               "gpu_layers": 0
             },
             "speed": {
@@ -1521,8 +1517,8 @@
             "setup": {
               "kind": "one_button"
             },
-            "needs_card_mib": 9513,
-            "needs_ram_mib": 11561,
+            "needs_card_mib": 8795,
+            "needs_ram_mib": 10843,
             "basis": "estimated"
           }
         ],
@@ -1555,12 +1551,12 @@
                 "kind": "processor",
                 "context": 32768,
                 "card_mib": null,
-                "ram_mib": 7733,
+                "ram_mib": 4711,
                 "gpu_layers": 0
               },
               "speed": {
                 "kind": "estimated",
-                "class": "slow"
+                "class": "smooth"
               },
               "download_bytes": 2740937888,
               "download_seconds": 220,
@@ -1568,9 +1564,9 @@
               "setup": {
                 "kind": "one_button"
               },
-              "lead": "best_but_slow",
-              "needs_card_mib": 6709,
-              "needs_ram_mib": 8757,
+              "lead": "best_balance",
+              "needs_card_mib": 5991,
+              "needs_ram_mib": 8039,
               "basis": "estimated"
             },
             "alternatives": [
@@ -1599,12 +1595,12 @@
                   "kind": "processor",
                   "context": 32768,
                   "card_mib": null,
-                  "ram_mib": 3781,
+                  "ram_mib": 2648,
                   "gpu_layers": 0
                 },
                 "speed": {
                   "kind": "estimated",
-                  "class": "smooth"
+                  "class": "fast"
                 },
                 "download_bytes": 1280835840,
                 "download_seconds": 103,
@@ -1612,8 +1608,8 @@
                 "setup": {
                   "kind": "one_button"
                 },
-                "needs_card_mib": 4677,
-                "needs_ram_mib": 6725,
+                "needs_card_mib": 4408,
+                "needs_ram_mib": 6456,
                 "basis": "estimated"
               },
               {
@@ -1642,7 +1638,7 @@
                   "kind": "processor",
                   "context": 32768,
                   "card_mib": null,
-                  "ram_mib": 10537,
+                  "ram_mib": 7515,
                   "gpu_layers": 0
                 },
                 "speed": {
@@ -1655,8 +1651,8 @@
                 "setup": {
                   "kind": "one_button"
                 },
-                "needs_card_mib": 9513,
-                "needs_ram_mib": 11561,
+                "needs_card_mib": 8795,
+                "needs_ram_mib": 10843,
                 "basis": "estimated"
               }
             ]
@@ -1698,12 +1694,12 @@
             "kind": "processor",
             "context": 32768,
             "card_mib": null,
-            "ram_mib": 7733,
+            "ram_mib": 4711,
             "gpu_layers": 0
           },
           "speed": {
             "kind": "estimated",
-            "class": "slow"
+            "class": "smooth"
           },
           "download_bytes": 2740937888,
           "download_seconds": 220,
@@ -1711,9 +1707,9 @@
           "setup": {
             "kind": "one_button"
           },
-          "lead": "best_but_slow",
-          "needs_card_mib": 6709,
-          "needs_ram_mib": 8757,
+          "lead": "best_balance",
+          "needs_card_mib": 5991,
+          "needs_ram_mib": 8039,
           "basis": "estimated"
         },
         "alternatives": [
@@ -1743,7 +1739,7 @@
               "kind": "processor",
               "context": 32768,
               "card_mib": null,
-              "ram_mib": 10537,
+              "ram_mib": 7515,
               "gpu_layers": 0
             },
             "speed": {
@@ -1756,8 +1752,8 @@
             "setup": {
               "kind": "one_button"
             },
-            "needs_card_mib": 9513,
-            "needs_ram_mib": 11561,
+            "needs_card_mib": 8795,
+            "needs_ram_mib": 10843,
             "basis": "estimated"
           }
         ],
@@ -1790,12 +1786,12 @@
                 "kind": "processor",
                 "context": 32768,
                 "card_mib": null,
-                "ram_mib": 7733,
+                "ram_mib": 4711,
                 "gpu_layers": 0
               },
               "speed": {
                 "kind": "estimated",
-                "class": "slow"
+                "class": "smooth"
               },
               "download_bytes": 2740937888,
               "download_seconds": 220,
@@ -1803,9 +1799,9 @@
               "setup": {
                 "kind": "one_button"
               },
-              "lead": "best_but_slow",
-              "needs_card_mib": 6709,
-              "needs_ram_mib": 8757,
+              "lead": "best_balance",
+              "needs_card_mib": 5991,
+              "needs_ram_mib": 8039,
               "basis": "estimated"
             },
             "alternatives": [
@@ -1835,7 +1831,7 @@
                   "kind": "processor",
                   "context": 32768,
                   "card_mib": null,
-                  "ram_mib": 10537,
+                  "ram_mib": 7515,
                   "gpu_layers": 0
                 },
                 "speed": {
@@ -1848,8 +1844,8 @@
                 "setup": {
                   "kind": "one_button"
                 },
-                "needs_card_mib": 9513,
-                "needs_ram_mib": 11561,
+                "needs_card_mib": 8795,
+                "needs_ram_mib": 10843,
                 "basis": "estimated"
               }
             ]
@@ -1926,6 +1922,49 @@
         },
         "alternatives": [
           {
+            "id": "qwen3.6-35b-a3b-iq4-xs",
+            "label": "Qwen3.6 35B-A3B IQ4_XS",
+            "summary": "The same mixture-of-experts model in a smaller 4-bit file, for PCs with 32 GB of memory and no graphics card.",
+            "summary_de": "Dasselbe Mixture-of-Experts-Modell in einer kleineren 4-Bit-Datei, für PCs mit 32 GB Speicher und ohne Grafikkarte.",
+            "role": "faster",
+            "backend": "llama-cpp",
+            "engine_installed": null,
+            "engine_route": {
+              "kind": "automatic"
+            },
+            "repo": "unsloth/Qwen3.6-35B-A3B-GGUF",
+            "file": "Qwen3.6-35B-A3B-UD-IQ4_XS.gguf",
+            "quant": "UD-IQ4_XS",
+            "licence": "apache-2.0",
+            "size_bytes": 17730509792,
+            "already_here": null,
+            "quality": "strong",
+            "purposes": [
+              "general",
+              "coding"
+            ],
+            "placement": {
+              "kind": "processor",
+              "context": 32768,
+              "card_mib": null,
+              "ram_mib": 18635,
+              "gpu_layers": 0
+            },
+            "speed": {
+              "kind": "estimated",
+              "class": "smooth"
+            },
+            "download_bytes": 17730509792,
+            "download_seconds": 1419,
+            "reference_mbit": 100,
+            "setup": {
+              "kind": "one_button"
+            },
+            "needs_card_mib": 20457,
+            "needs_ram_mib": 24206,
+            "basis": "estimated"
+          },
+          {
             "id": "gpt-oss-20b",
             "label": "gpt-oss 20B",
             "summary": "An open-weight mixture-of-experts model for reasoning, chat and code, in which only a few experts work on each token.",
@@ -1969,49 +2008,6 @@
             "basis": "estimated"
           },
           {
-            "id": "qwen3.6-35b-a3b-iq4-xs",
-            "label": "Qwen3.6 35B-A3B IQ4_XS",
-            "summary": "The same mixture-of-experts model in a smaller 4-bit file, for PCs with 32 GB of memory and no graphics card.",
-            "summary_de": "Dasselbe Mixture-of-Experts-Modell in einer kleineren 4-Bit-Datei, für PCs mit 32 GB Speicher und ohne Grafikkarte.",
-            "role": "also_good",
-            "backend": "llama-cpp",
-            "engine_installed": null,
-            "engine_route": {
-              "kind": "automatic"
-            },
-            "repo": "unsloth/Qwen3.6-35B-A3B-GGUF",
-            "file": "Qwen3.6-35B-A3B-UD-IQ4_XS.gguf",
-            "quant": "UD-IQ4_XS",
-            "licence": "apache-2.0",
-            "size_bytes": 17730509792,
-            "already_here": null,
-            "quality": "strong",
-            "purposes": [
-              "general",
-              "coding"
-            ],
-            "placement": {
-              "kind": "processor",
-              "context": 32768,
-              "card_mib": null,
-              "ram_mib": 20493,
-              "gpu_layers": 0
-            },
-            "speed": {
-              "kind": "estimated",
-              "class": "smooth"
-            },
-            "download_bytes": 17730509792,
-            "download_seconds": 1419,
-            "reference_mbit": 100,
-            "setup": {
-              "kind": "one_button"
-            },
-            "needs_card_mib": 20903,
-            "needs_ram_mib": 24763,
-            "basis": "estimated"
-          },
-          {
             "id": "qwen3.5-4b",
             "label": "Qwen3.5 4B",
             "summary": "A compact model for chat, writing and simple code; small enough for a PC without a graphics card.",
@@ -2037,12 +2033,12 @@
               "kind": "processor",
               "context": 32768,
               "card_mib": null,
-              "ram_mib": 7733,
+              "ram_mib": 4711,
               "gpu_layers": 0
             },
             "speed": {
               "kind": "estimated",
-              "class": "slow"
+              "class": "smooth"
             },
             "download_bytes": 2740937888,
             "download_seconds": 220,
@@ -2050,8 +2046,8 @@
             "setup": {
               "kind": "one_button"
             },
-            "needs_card_mib": 6709,
-            "needs_ram_mib": 8757,
+            "needs_card_mib": 5991,
+            "needs_ram_mib": 8039,
             "basis": "estimated"
           }
         ],
@@ -2104,6 +2100,49 @@
             },
             "alternatives": [
               {
+                "id": "qwen3.6-35b-a3b-iq4-xs",
+                "label": "Qwen3.6 35B-A3B IQ4_XS",
+                "summary": "The same mixture-of-experts model in a smaller 4-bit file, for PCs with 32 GB of memory and no graphics card.",
+                "summary_de": "Dasselbe Mixture-of-Experts-Modell in einer kleineren 4-Bit-Datei, für PCs mit 32 GB Speicher und ohne Grafikkarte.",
+                "role": "faster",
+                "backend": "llama-cpp",
+                "engine_installed": null,
+                "engine_route": {
+                  "kind": "automatic"
+                },
+                "repo": "unsloth/Qwen3.6-35B-A3B-GGUF",
+                "file": "Qwen3.6-35B-A3B-UD-IQ4_XS.gguf",
+                "quant": "UD-IQ4_XS",
+                "licence": "apache-2.0",
+                "size_bytes": 17730509792,
+                "already_here": null,
+                "quality": "strong",
+                "purposes": [
+                  "general",
+                  "coding"
+                ],
+                "placement": {
+                  "kind": "processor",
+                  "context": 32768,
+                  "card_mib": null,
+                  "ram_mib": 18635,
+                  "gpu_layers": 0
+                },
+                "speed": {
+                  "kind": "estimated",
+                  "class": "smooth"
+                },
+                "download_bytes": 17730509792,
+                "download_seconds": 1419,
+                "reference_mbit": 100,
+                "setup": {
+                  "kind": "one_button"
+                },
+                "needs_card_mib": 20457,
+                "needs_ram_mib": 24206,
+                "basis": "estimated"
+              },
+              {
                 "id": "gpt-oss-20b",
                 "label": "gpt-oss 20B",
                 "summary": "An open-weight mixture-of-experts model for reasoning, chat and code, in which only a few experts work on each token.",
@@ -2147,49 +2186,6 @@
                 "basis": "estimated"
               },
               {
-                "id": "qwen3.6-35b-a3b-iq4-xs",
-                "label": "Qwen3.6 35B-A3B IQ4_XS",
-                "summary": "The same mixture-of-experts model in a smaller 4-bit file, for PCs with 32 GB of memory and no graphics card.",
-                "summary_de": "Dasselbe Mixture-of-Experts-Modell in einer kleineren 4-Bit-Datei, für PCs mit 32 GB Speicher und ohne Grafikkarte.",
-                "role": "also_good",
-                "backend": "llama-cpp",
-                "engine_installed": null,
-                "engine_route": {
-                  "kind": "automatic"
-                },
-                "repo": "unsloth/Qwen3.6-35B-A3B-GGUF",
-                "file": "Qwen3.6-35B-A3B-UD-IQ4_XS.gguf",
-                "quant": "UD-IQ4_XS",
-                "licence": "apache-2.0",
-                "size_bytes": 17730509792,
-                "already_here": null,
-                "quality": "strong",
-                "purposes": [
-                  "general",
-                  "coding"
-                ],
-                "placement": {
-                  "kind": "processor",
-                  "context": 32768,
-                  "card_mib": null,
-                  "ram_mib": 20493,
-                  "gpu_layers": 0
-                },
-                "speed": {
-                  "kind": "estimated",
-                  "class": "smooth"
-                },
-                "download_bytes": 17730509792,
-                "download_seconds": 1419,
-                "reference_mbit": 100,
-                "setup": {
-                  "kind": "one_button"
-                },
-                "needs_card_mib": 20903,
-                "needs_ram_mib": 24763,
-                "basis": "estimated"
-              },
-              {
                 "id": "qwen3.5-4b",
                 "label": "Qwen3.5 4B",
                 "summary": "A compact model for chat, writing and simple code; small enough for a PC without a graphics card.",
@@ -2215,12 +2211,12 @@
                   "kind": "processor",
                   "context": 32768,
                   "card_mib": null,
-                  "ram_mib": 7733,
+                  "ram_mib": 4711,
                   "gpu_layers": 0
                 },
                 "speed": {
                   "kind": "estimated",
-                  "class": "slow"
+                  "class": "smooth"
                 },
                 "download_bytes": 2740937888,
                 "download_seconds": 220,
@@ -2228,8 +2224,8 @@
                 "setup": {
                   "kind": "one_button"
                 },
-                "needs_card_mib": 6709,
-                "needs_ram_mib": 8757,
+                "needs_card_mib": 5991,
+                "needs_ram_mib": 8039,
                 "basis": "estimated"
               }
             ]
@@ -2291,6 +2287,49 @@
         },
         "alternatives": [
           {
+            "id": "qwen3.6-35b-a3b-iq4-xs",
+            "label": "Qwen3.6 35B-A3B IQ4_XS",
+            "summary": "The same mixture-of-experts model in a smaller 4-bit file, for PCs with 32 GB of memory and no graphics card.",
+            "summary_de": "Dasselbe Mixture-of-Experts-Modell in einer kleineren 4-Bit-Datei, für PCs mit 32 GB Speicher und ohne Grafikkarte.",
+            "role": "faster",
+            "backend": "llama-cpp",
+            "engine_installed": null,
+            "engine_route": {
+              "kind": "automatic"
+            },
+            "repo": "unsloth/Qwen3.6-35B-A3B-GGUF",
+            "file": "Qwen3.6-35B-A3B-UD-IQ4_XS.gguf",
+            "quant": "UD-IQ4_XS",
+            "licence": "apache-2.0",
+            "size_bytes": 17730509792,
+            "already_here": null,
+            "quality": "strong",
+            "purposes": [
+              "general",
+              "coding"
+            ],
+            "placement": {
+              "kind": "processor",
+              "context": 32768,
+              "card_mib": null,
+              "ram_mib": 18635,
+              "gpu_layers": 0
+            },
+            "speed": {
+              "kind": "estimated",
+              "class": "smooth"
+            },
+            "download_bytes": 17730509792,
+            "download_seconds": 1419,
+            "reference_mbit": 100,
+            "setup": {
+              "kind": "one_button"
+            },
+            "needs_card_mib": 20457,
+            "needs_ram_mib": 24206,
+            "basis": "estimated"
+          },
+          {
             "id": "gpt-oss-20b",
             "label": "gpt-oss 20B",
             "summary": "An open-weight mixture-of-experts model for reasoning, chat and code, in which only a few experts work on each token.",
@@ -2334,49 +2373,6 @@
             "basis": "estimated"
           },
           {
-            "id": "qwen3.6-35b-a3b-iq4-xs",
-            "label": "Qwen3.6 35B-A3B IQ4_XS",
-            "summary": "The same mixture-of-experts model in a smaller 4-bit file, for PCs with 32 GB of memory and no graphics card.",
-            "summary_de": "Dasselbe Mixture-of-Experts-Modell in einer kleineren 4-Bit-Datei, für PCs mit 32 GB Speicher und ohne Grafikkarte.",
-            "role": "also_good",
-            "backend": "llama-cpp",
-            "engine_installed": null,
-            "engine_route": {
-              "kind": "automatic"
-            },
-            "repo": "unsloth/Qwen3.6-35B-A3B-GGUF",
-            "file": "Qwen3.6-35B-A3B-UD-IQ4_XS.gguf",
-            "quant": "UD-IQ4_XS",
-            "licence": "apache-2.0",
-            "size_bytes": 17730509792,
-            "already_here": null,
-            "quality": "strong",
-            "purposes": [
-              "general",
-              "coding"
-            ],
-            "placement": {
-              "kind": "processor",
-              "context": 32768,
-              "card_mib": null,
-              "ram_mib": 20493,
-              "gpu_layers": 0
-            },
-            "speed": {
-              "kind": "estimated",
-              "class": "smooth"
-            },
-            "download_bytes": 17730509792,
-            "download_seconds": 1419,
-            "reference_mbit": 100,
-            "setup": {
-              "kind": "one_button"
-            },
-            "needs_card_mib": 20903,
-            "needs_ram_mib": 24763,
-            "basis": "estimated"
-          },
-          {
             "id": "qwen3.5-4b",
             "label": "Qwen3.5 4B",
             "summary": "A compact model for chat, writing and simple code; small enough for a PC without a graphics card.",
@@ -2402,12 +2398,12 @@
               "kind": "processor",
               "context": 32768,
               "card_mib": null,
-              "ram_mib": 7733,
+              "ram_mib": 4711,
               "gpu_layers": 0
             },
             "speed": {
               "kind": "estimated",
-              "class": "slow"
+              "class": "smooth"
             },
             "download_bytes": 2740937888,
             "download_seconds": 220,
@@ -2415,8 +2411,8 @@
             "setup": {
               "kind": "one_button"
             },
-            "needs_card_mib": 6709,
-            "needs_ram_mib": 8757,
+            "needs_card_mib": 5991,
+            "needs_ram_mib": 8039,
             "basis": "estimated"
           }
         ],
@@ -2469,6 +2465,49 @@
             },
             "alternatives": [
               {
+                "id": "qwen3.6-35b-a3b-iq4-xs",
+                "label": "Qwen3.6 35B-A3B IQ4_XS",
+                "summary": "The same mixture-of-experts model in a smaller 4-bit file, for PCs with 32 GB of memory and no graphics card.",
+                "summary_de": "Dasselbe Mixture-of-Experts-Modell in einer kleineren 4-Bit-Datei, für PCs mit 32 GB Speicher und ohne Grafikkarte.",
+                "role": "faster",
+                "backend": "llama-cpp",
+                "engine_installed": null,
+                "engine_route": {
+                  "kind": "automatic"
+                },
+                "repo": "unsloth/Qwen3.6-35B-A3B-GGUF",
+                "file": "Qwen3.6-35B-A3B-UD-IQ4_XS.gguf",
+                "quant": "UD-IQ4_XS",
+                "licence": "apache-2.0",
+                "size_bytes": 17730509792,
+                "already_here": null,
+                "quality": "strong",
+                "purposes": [
+                  "general",
+                  "coding"
+                ],
+                "placement": {
+                  "kind": "processor",
+                  "context": 32768,
+                  "card_mib": null,
+                  "ram_mib": 18635,
+                  "gpu_layers": 0
+                },
+                "speed": {
+                  "kind": "estimated",
+                  "class": "smooth"
+                },
+                "download_bytes": 17730509792,
+                "download_seconds": 1419,
+                "reference_mbit": 100,
+                "setup": {
+                  "kind": "one_button"
+                },
+                "needs_card_mib": 20457,
+                "needs_ram_mib": 24206,
+                "basis": "estimated"
+              },
+              {
                 "id": "gpt-oss-20b",
                 "label": "gpt-oss 20B",
                 "summary": "An open-weight mixture-of-experts model for reasoning, chat and code, in which only a few experts work on each token.",
@@ -2512,49 +2551,6 @@
                 "basis": "estimated"
               },
               {
-                "id": "qwen3.6-35b-a3b-iq4-xs",
-                "label": "Qwen3.6 35B-A3B IQ4_XS",
-                "summary": "The same mixture-of-experts model in a smaller 4-bit file, for PCs with 32 GB of memory and no graphics card.",
-                "summary_de": "Dasselbe Mixture-of-Experts-Modell in einer kleineren 4-Bit-Datei, für PCs mit 32 GB Speicher und ohne Grafikkarte.",
-                "role": "also_good",
-                "backend": "llama-cpp",
-                "engine_installed": null,
-                "engine_route": {
-                  "kind": "automatic"
-                },
-                "repo": "unsloth/Qwen3.6-35B-A3B-GGUF",
-                "file": "Qwen3.6-35B-A3B-UD-IQ4_XS.gguf",
-                "quant": "UD-IQ4_XS",
-                "licence": "apache-2.0",
-                "size_bytes": 17730509792,
-                "already_here": null,
-                "quality": "strong",
-                "purposes": [
-                  "general",
-                  "coding"
-                ],
-                "placement": {
-                  "kind": "processor",
-                  "context": 32768,
-                  "card_mib": null,
-                  "ram_mib": 20493,
-                  "gpu_layers": 0
-                },
-                "speed": {
-                  "kind": "estimated",
-                  "class": "smooth"
-                },
-                "download_bytes": 17730509792,
-                "download_seconds": 1419,
-                "reference_mbit": 100,
-                "setup": {
-                  "kind": "one_button"
-                },
-                "needs_card_mib": 20903,
-                "needs_ram_mib": 24763,
-                "basis": "estimated"
-              },
-              {
                 "id": "qwen3.5-4b",
                 "label": "Qwen3.5 4B",
                 "summary": "A compact model for chat, writing and simple code; small enough for a PC without a graphics card.",
@@ -2580,12 +2576,12 @@
                   "kind": "processor",
                   "context": 32768,
                   "card_mib": null,
-                  "ram_mib": 7733,
+                  "ram_mib": 4711,
                   "gpu_layers": 0
                 },
                 "speed": {
                   "kind": "estimated",
-                  "class": "slow"
+                  "class": "smooth"
                 },
                 "download_bytes": 2740937888,
                 "download_seconds": 220,
@@ -2593,8 +2589,8 @@
                 "setup": {
                   "kind": "one_button"
                 },
-                "needs_card_mib": 6709,
-                "needs_ram_mib": 8757,
+                "needs_card_mib": 5991,
+                "needs_ram_mib": 8039,
                 "basis": "estimated"
               }
             ]
@@ -2830,144 +2826,6 @@
       }
     ]
   },
-  "nocard_8_coding_too_small": {
-    "basis": "estimated",
-    "machine": {
-      "judged_on": {
-        "kind": "processor",
-        "because": "no_card"
-      },
-      "card_mib": null,
-      "cards": 0,
-      "ram_mib": 8192,
-      "free_disk_bytes": 2199023255552
-    },
-    "lists": [
-      {
-        "purpose": "general",
-        "top": {
-          "id": "qwen3.5-2b",
-          "label": "Qwen3.5 2B",
-          "summary": "A small model for simple chat and short texts that runs on almost any PC, even without a graphics card.",
-          "summary_de": "Ein kleines Modell für einfachen Chat und kurze Texte, das auf fast jedem PC läuft, auch ohne Grafikkarte.",
-          "role": "recommended",
-          "backend": "llama-cpp",
-          "engine_installed": null,
-          "engine_route": {
-            "kind": "automatic"
-          },
-          "repo": "unsloth/Qwen3.5-2B-GGUF",
-          "file": "Qwen3.5-2B-Q4_K_M.gguf",
-          "quant": "Q4_K_M",
-          "licence": "apache-2.0",
-          "size_bytes": 1280835840,
-          "already_here": null,
-          "quality": "basic",
-          "purposes": [
-            "general"
-          ],
-          "placement": {
-            "kind": "processor",
-            "context": 32768,
-            "card_mib": null,
-            "ram_mib": 3781,
-            "gpu_layers": 0
-          },
-          "speed": {
-            "kind": "estimated",
-            "class": "smooth"
-          },
-          "download_bytes": 1280835840,
-          "download_seconds": 103,
-          "reference_mbit": 100,
-          "setup": {
-            "kind": "one_button"
-          },
-          "lead": "only_fit",
-          "needs_card_mib": 4677,
-          "needs_ram_mib": 6725,
-          "basis": "estimated"
-        },
-        "alternatives": [],
-        "by_engine": [
-          {
-            "backend": "llama-cpp",
-            "top": {
-              "id": "qwen3.5-2b",
-              "label": "Qwen3.5 2B",
-              "summary": "A small model for simple chat and short texts that runs on almost any PC, even without a graphics card.",
-              "summary_de": "Ein kleines Modell für einfachen Chat und kurze Texte, das auf fast jedem PC läuft, auch ohne Grafikkarte.",
-              "role": "recommended",
-              "backend": "llama-cpp",
-              "engine_installed": null,
-              "engine_route": {
-                "kind": "automatic"
-              },
-              "repo": "unsloth/Qwen3.5-2B-GGUF",
-              "file": "Qwen3.5-2B-Q4_K_M.gguf",
-              "quant": "Q4_K_M",
-              "licence": "apache-2.0",
-              "size_bytes": 1280835840,
-              "already_here": null,
-              "quality": "basic",
-              "purposes": [
-                "general"
-              ],
-              "placement": {
-                "kind": "processor",
-                "context": 32768,
-                "card_mib": null,
-                "ram_mib": 3781,
-                "gpu_layers": 0
-              },
-              "speed": {
-                "kind": "estimated",
-                "class": "smooth"
-              },
-              "download_bytes": 1280835840,
-              "download_seconds": 103,
-              "reference_mbit": 100,
-              "setup": {
-                "kind": "one_button"
-              },
-              "lead": "only_fit",
-              "needs_card_mib": 4677,
-              "needs_ram_mib": 6725,
-              "basis": "estimated"
-            },
-            "alternatives": []
-          }
-        ],
-        "manual": [],
-        "left_out": {
-          "too_big": 12,
-          "too_slow": 0,
-          "disk_short": 0,
-          "engine_unavailable": 0
-        }
-      },
-      {
-        "purpose": "coding",
-        "top": null,
-        "alternatives": [],
-        "by_engine": [],
-        "manual": [],
-        "left_out": {
-          "too_big": 11,
-          "too_slow": 0,
-          "disk_short": 0,
-          "engine_unavailable": 0
-        },
-        "nothing": {
-          "because": "too_small",
-          "label": "Qwen3 4B",
-          "pool": "system",
-          "needs_mib": 4557,
-          "have_mib": 4096
-        }
-      }
-    ]
-  },
   "small_card_processor": {
     "basis": "estimated",
     "machine": {
@@ -3008,12 +2866,12 @@
             "kind": "processor",
             "context": 32768,
             "card_mib": null,
-            "ram_mib": 7733,
+            "ram_mib": 4711,
             "gpu_layers": 0
           },
           "speed": {
             "kind": "estimated",
-            "class": "slow"
+            "class": "smooth"
           },
           "download_bytes": 2740937888,
           "download_seconds": 220,
@@ -3021,9 +2879,9 @@
           "setup": {
             "kind": "one_button"
           },
-          "lead": "best_but_slow",
-          "needs_card_mib": 6709,
-          "needs_ram_mib": 8757,
+          "lead": "best_balance",
+          "needs_card_mib": 5991,
+          "needs_ram_mib": 8039,
           "basis": "estimated"
         },
         "alternatives": [
@@ -3052,12 +2910,12 @@
               "kind": "processor",
               "context": 32768,
               "card_mib": null,
-              "ram_mib": 3781,
+              "ram_mib": 2648,
               "gpu_layers": 0
             },
             "speed": {
               "kind": "estimated",
-              "class": "smooth"
+              "class": "fast"
             },
             "download_bytes": 1280835840,
             "download_seconds": 103,
@@ -3065,8 +2923,8 @@
             "setup": {
               "kind": "one_button"
             },
-            "needs_card_mib": 4677,
-            "needs_ram_mib": 6725,
+            "needs_card_mib": 4408,
+            "needs_ram_mib": 6456,
             "basis": "estimated"
           },
           {
@@ -3095,7 +2953,7 @@
               "kind": "processor",
               "context": 32768,
               "card_mib": null,
-              "ram_mib": 10537,
+              "ram_mib": 7515,
               "gpu_layers": 0
             },
             "speed": {
@@ -3108,8 +2966,8 @@
             "setup": {
               "kind": "one_button"
             },
-            "needs_card_mib": 9513,
-            "needs_ram_mib": 11561,
+            "needs_card_mib": 8795,
+            "needs_ram_mib": 10843,
             "basis": "estimated"
           }
         ],
@@ -3142,12 +3000,12 @@
                 "kind": "processor",
                 "context": 32768,
                 "card_mib": null,
-                "ram_mib": 7733,
+                "ram_mib": 4711,
                 "gpu_layers": 0
               },
               "speed": {
                 "kind": "estimated",
-                "class": "slow"
+                "class": "smooth"
               },
               "download_bytes": 2740937888,
               "download_seconds": 220,
@@ -3155,9 +3013,9 @@
               "setup": {
                 "kind": "one_button"
               },
-              "lead": "best_but_slow",
-              "needs_card_mib": 6709,
-              "needs_ram_mib": 8757,
+              "lead": "best_balance",
+              "needs_card_mib": 5991,
+              "needs_ram_mib": 8039,
               "basis": "estimated"
             },
             "alternatives": [
@@ -3186,12 +3044,12 @@
                   "kind": "processor",
                   "context": 32768,
                   "card_mib": null,
-                  "ram_mib": 3781,
+                  "ram_mib": 2648,
                   "gpu_layers": 0
                 },
                 "speed": {
                   "kind": "estimated",
-                  "class": "smooth"
+                  "class": "fast"
                 },
                 "download_bytes": 1280835840,
                 "download_seconds": 103,
@@ -3199,8 +3057,8 @@
                 "setup": {
                   "kind": "one_button"
                 },
-                "needs_card_mib": 4677,
-                "needs_ram_mib": 6725,
+                "needs_card_mib": 4408,
+                "needs_ram_mib": 6456,
                 "basis": "estimated"
               },
               {
@@ -3229,7 +3087,7 @@
                   "kind": "processor",
                   "context": 32768,
                   "card_mib": null,
-                  "ram_mib": 10537,
+                  "ram_mib": 7515,
                   "gpu_layers": 0
                 },
                 "speed": {
@@ -3242,8 +3100,8 @@
                 "setup": {
                   "kind": "one_button"
                 },
-                "needs_card_mib": 9513,
-                "needs_ram_mib": 11561,
+                "needs_card_mib": 8795,
+                "needs_ram_mib": 10843,
                 "basis": "estimated"
               }
             ]
@@ -3285,12 +3143,12 @@
             "kind": "processor",
             "context": 32768,
             "card_mib": null,
-            "ram_mib": 7733,
+            "ram_mib": 4711,
             "gpu_layers": 0
           },
           "speed": {
             "kind": "estimated",
-            "class": "slow"
+            "class": "smooth"
           },
           "download_bytes": 2740937888,
           "download_seconds": 220,
@@ -3298,9 +3156,9 @@
           "setup": {
             "kind": "one_button"
           },
-          "lead": "best_but_slow",
-          "needs_card_mib": 6709,
-          "needs_ram_mib": 8757,
+          "lead": "best_balance",
+          "needs_card_mib": 5991,
+          "needs_ram_mib": 8039,
           "basis": "estimated"
         },
         "alternatives": [
@@ -3330,7 +3188,7 @@
               "kind": "processor",
               "context": 32768,
               "card_mib": null,
-              "ram_mib": 10537,
+              "ram_mib": 7515,
               "gpu_layers": 0
             },
             "speed": {
@@ -3343,8 +3201,8 @@
             "setup": {
               "kind": "one_button"
             },
-            "needs_card_mib": 9513,
-            "needs_ram_mib": 11561,
+            "needs_card_mib": 8795,
+            "needs_ram_mib": 10843,
             "basis": "estimated"
           }
         ],
@@ -3377,12 +3235,12 @@
                 "kind": "processor",
                 "context": 32768,
                 "card_mib": null,
-                "ram_mib": 7733,
+                "ram_mib": 4711,
                 "gpu_layers": 0
               },
               "speed": {
                 "kind": "estimated",
-                "class": "slow"
+                "class": "smooth"
               },
               "download_bytes": 2740937888,
               "download_seconds": 220,
@@ -3390,9 +3248,9 @@
               "setup": {
                 "kind": "one_button"
               },
-              "lead": "best_but_slow",
-              "needs_card_mib": 6709,
-              "needs_ram_mib": 8757,
+              "lead": "best_balance",
+              "needs_card_mib": 5991,
+              "needs_ram_mib": 8039,
               "basis": "estimated"
             },
             "alternatives": [
@@ -3422,7 +3280,7 @@
                   "kind": "processor",
                   "context": 32768,
                   "card_mib": null,
-                  "ram_mib": 10537,
+                  "ram_mib": 7515,
                   "gpu_layers": 0
                 },
                 "speed": {
@@ -3435,8 +3293,8 @@
                 "setup": {
                   "kind": "one_button"
                 },
-                "needs_card_mib": 9513,
-                "needs_ram_mib": 11561,
+                "needs_card_mib": 8795,
+                "needs_ram_mib": 10843,
                 "basis": "estimated"
               }
             ]
@@ -3498,9 +3356,9 @@
         },
         "nothing": {
           "because": "too_small",
-          "label": "Qwen3 4B",
+          "label": "Qwen3.5 4B",
           "pool": "card",
-          "needs_mib": 5581,
+          "needs_mib": 4967,
           "have_mib": 1024
         }
       }
@@ -3547,12 +3405,12 @@
             "kind": "processor",
             "context": 32768,
             "card_mib": null,
-            "ram_mib": 7733,
+            "ram_mib": 4711,
             "gpu_layers": 0
           },
           "speed": {
             "kind": "estimated",
-            "class": "slow"
+            "class": "smooth"
           },
           "download_bytes": 2740937888,
           "download_seconds": 220,
@@ -3560,9 +3418,9 @@
           "setup": {
             "kind": "one_button"
           },
-          "lead": "best_but_slow",
-          "needs_card_mib": 6709,
-          "needs_ram_mib": 8757,
+          "lead": "best_balance",
+          "needs_card_mib": 5991,
+          "needs_ram_mib": 8039,
           "basis": "estimated"
         },
         "alternatives": [
@@ -3591,12 +3449,12 @@
               "kind": "processor",
               "context": 32768,
               "card_mib": null,
-              "ram_mib": 3781,
+              "ram_mib": 2648,
               "gpu_layers": 0
             },
             "speed": {
               "kind": "estimated",
-              "class": "smooth"
+              "class": "fast"
             },
             "download_bytes": 1280835840,
             "download_seconds": 103,
@@ -3604,8 +3462,8 @@
             "setup": {
               "kind": "one_button"
             },
-            "needs_card_mib": 4677,
-            "needs_ram_mib": 6725,
+            "needs_card_mib": 4408,
+            "needs_ram_mib": 6456,
             "basis": "estimated"
           },
           {
@@ -3634,7 +3492,7 @@
               "kind": "processor",
               "context": 32768,
               "card_mib": null,
-              "ram_mib": 10537,
+              "ram_mib": 7515,
               "gpu_layers": 0
             },
             "speed": {
@@ -3647,8 +3505,8 @@
             "setup": {
               "kind": "one_button"
             },
-            "needs_card_mib": 9513,
-            "needs_ram_mib": 11561,
+            "needs_card_mib": 8795,
+            "needs_ram_mib": 10843,
             "basis": "estimated"
           }
         ],
@@ -3681,12 +3539,12 @@
                 "kind": "processor",
                 "context": 32768,
                 "card_mib": null,
-                "ram_mib": 7733,
+                "ram_mib": 4711,
                 "gpu_layers": 0
               },
               "speed": {
                 "kind": "estimated",
-                "class": "slow"
+                "class": "smooth"
               },
               "download_bytes": 2740937888,
               "download_seconds": 220,
@@ -3694,9 +3552,9 @@
               "setup": {
                 "kind": "one_button"
               },
-              "lead": "best_but_slow",
-              "needs_card_mib": 6709,
-              "needs_ram_mib": 8757,
+              "lead": "best_balance",
+              "needs_card_mib": 5991,
+              "needs_ram_mib": 8039,
               "basis": "estimated"
             },
             "alternatives": [
@@ -3725,12 +3583,12 @@
                   "kind": "processor",
                   "context": 32768,
                   "card_mib": null,
-                  "ram_mib": 3781,
+                  "ram_mib": 2648,
                   "gpu_layers": 0
                 },
                 "speed": {
                   "kind": "estimated",
-                  "class": "smooth"
+                  "class": "fast"
                 },
                 "download_bytes": 1280835840,
                 "download_seconds": 103,
@@ -3738,8 +3596,8 @@
                 "setup": {
                   "kind": "one_button"
                 },
-                "needs_card_mib": 4677,
-                "needs_ram_mib": 6725,
+                "needs_card_mib": 4408,
+                "needs_ram_mib": 6456,
                 "basis": "estimated"
               },
               {
@@ -3768,7 +3626,7 @@
                   "kind": "processor",
                   "context": 32768,
                   "card_mib": null,
-                  "ram_mib": 10537,
+                  "ram_mib": 7515,
                   "gpu_layers": 0
                 },
                 "speed": {
@@ -3781,8 +3639,8 @@
                 "setup": {
                   "kind": "one_button"
                 },
-                "needs_card_mib": 9513,
-                "needs_ram_mib": 11561,
+                "needs_card_mib": 8795,
+                "needs_ram_mib": 10843,
                 "basis": "estimated"
               }
             ]
@@ -3824,12 +3682,12 @@
             "kind": "processor",
             "context": 32768,
             "card_mib": null,
-            "ram_mib": 7733,
+            "ram_mib": 4711,
             "gpu_layers": 0
           },
           "speed": {
             "kind": "estimated",
-            "class": "slow"
+            "class": "smooth"
           },
           "download_bytes": 2740937888,
           "download_seconds": 220,
@@ -3837,9 +3695,9 @@
           "setup": {
             "kind": "one_button"
           },
-          "lead": "best_but_slow",
-          "needs_card_mib": 6709,
-          "needs_ram_mib": 8757,
+          "lead": "best_balance",
+          "needs_card_mib": 5991,
+          "needs_ram_mib": 8039,
           "basis": "estimated"
         },
         "alternatives": [
@@ -3869,7 +3727,7 @@
               "kind": "processor",
               "context": 32768,
               "card_mib": null,
-              "ram_mib": 10537,
+              "ram_mib": 7515,
               "gpu_layers": 0
             },
             "speed": {
@@ -3882,8 +3740,8 @@
             "setup": {
               "kind": "one_button"
             },
-            "needs_card_mib": 9513,
-            "needs_ram_mib": 11561,
+            "needs_card_mib": 8795,
+            "needs_ram_mib": 10843,
             "basis": "estimated"
           }
         ],
@@ -3916,12 +3774,12 @@
                 "kind": "processor",
                 "context": 32768,
                 "card_mib": null,
-                "ram_mib": 7733,
+                "ram_mib": 4711,
                 "gpu_layers": 0
               },
               "speed": {
                 "kind": "estimated",
-                "class": "slow"
+                "class": "smooth"
               },
               "download_bytes": 2740937888,
               "download_seconds": 220,
@@ -3929,9 +3787,9 @@
               "setup": {
                 "kind": "one_button"
               },
-              "lead": "best_but_slow",
-              "needs_card_mib": 6709,
-              "needs_ram_mib": 8757,
+              "lead": "best_balance",
+              "needs_card_mib": 5991,
+              "needs_ram_mib": 8039,
               "basis": "estimated"
             },
             "alternatives": [
@@ -3961,7 +3819,7 @@
                   "kind": "processor",
                   "context": 32768,
                   "card_mib": null,
-                  "ram_mib": 10537,
+                  "ram_mib": 7515,
                   "gpu_layers": 0
                 },
                 "speed": {
@@ -3974,8 +3832,8 @@
                 "setup": {
                   "kind": "one_button"
                 },
-                "needs_card_mib": 9513,
-                "needs_ram_mib": 11561,
+                "needs_card_mib": 8795,
+                "needs_ram_mib": 10843,
                 "basis": "estimated"
               }
             ]
@@ -4075,10 +3933,9 @@
           ],
           "placement": {
             "kind": "processor",
-            "context": 16384,
-            "lowered_from": 32768,
+            "context": 32768,
             "card_mib": null,
-            "ram_mib": 3013,
+            "ram_mib": 2648,
             "gpu_layers": 0
           },
           "speed": {
@@ -4092,8 +3949,8 @@
             "kind": "one_button"
           },
           "lead": "only_fit",
-          "needs_card_mib": 4677,
-          "needs_ram_mib": 6725,
+          "needs_card_mib": 4408,
+          "needs_ram_mib": 6456,
           "basis": "estimated"
         },
         "alternatives": [],
@@ -4123,10 +3980,9 @@
               ],
               "placement": {
                 "kind": "processor",
-                "context": 16384,
-                "lowered_from": 32768,
+                "context": 32768,
                 "card_mib": null,
-                "ram_mib": 3013,
+                "ram_mib": 2648,
                 "gpu_layers": 0
               },
               "speed": {
@@ -4140,8 +3996,8 @@
                 "kind": "one_button"
               },
               "lead": "only_fit",
-              "needs_card_mib": 4677,
-              "needs_ram_mib": 6725,
+              "needs_card_mib": 4408,
+              "needs_ram_mib": 6456,
               "basis": "estimated"
             },
             "alternatives": []
@@ -4169,9 +4025,9 @@
         },
         "nothing": {
           "because": "too_small",
-          "label": "Qwen3 4B",
+          "label": "Qwen3.5 4B",
           "pool": "system",
-          "needs_mib": 4557,
+          "needs_mib": 3943,
           "have_mib": 3072
         }
       }
@@ -4409,21 +4265,21 @@
       {
         "purpose": "general",
         "top": {
-          "id": "gpt-oss-20b",
-          "label": "gpt-oss 20B",
-          "summary": "An open-weight mixture-of-experts model for reasoning, chat and code, in which only a few experts work on each token.",
-          "summary_de": "Ein Mixture-of-Experts-Modell mit offenen Gewichten für Schlussfolgern, Chat und Code, bei dem je Token nur wenige Experten arbeiten.",
+          "id": "qwen3.6-35b-a3b-iq4-xs",
+          "label": "Qwen3.6 35B-A3B IQ4_XS",
+          "summary": "The same mixture-of-experts model in a smaller 4-bit file, for PCs with 32 GB of memory and no graphics card.",
+          "summary_de": "Dasselbe Mixture-of-Experts-Modell in einer kleineren 4-Bit-Datei, für PCs mit 32 GB Speicher und ohne Grafikkarte.",
           "role": "recommended",
           "backend": "llama-cpp",
           "engine_installed": null,
           "engine_route": {
             "kind": "automatic"
           },
-          "repo": "ggml-org/gpt-oss-20b-GGUF",
-          "file": "gpt-oss-20b-MXFP4.gguf",
-          "quant": "MXFP4",
+          "repo": "unsloth/Qwen3.6-35B-A3B-GGUF",
+          "file": "Qwen3.6-35B-A3B-UD-IQ4_XS.gguf",
+          "quant": "UD-IQ4_XS",
           "licence": "apache-2.0",
-          "size_bytes": 12109566624,
+          "size_bytes": 17730509792,
           "already_here": null,
           "quality": "strong",
           "purposes": [
@@ -4433,22 +4289,22 @@
           "placement": {
             "kind": "card",
             "context": 32768,
-            "card_mib": 15132,
+            "card_mib": 19659,
             "ram_mib": null
           },
           "speed": {
             "kind": "estimated",
             "class": "fast"
           },
-          "download_bytes": 12109566624,
-          "download_seconds": 969,
+          "download_bytes": 17730509792,
+          "download_seconds": 1419,
           "reference_mbit": 100,
           "setup": {
             "kind": "one_button"
           },
           "lead": "best_balance",
-          "needs_card_mib": 15004,
-          "needs_ram_mib": 17274,
+          "needs_card_mib": 20457,
+          "needs_ram_mib": 24206,
           "basis": "estimated"
         },
         "alternatives": [
@@ -4477,7 +4333,7 @@
             "placement": {
               "kind": "card",
               "context": 32768,
-              "card_mib": 8757,
+              "card_mib": 5735,
               "ram_mib": null
             },
             "speed": {
@@ -4490,26 +4346,26 @@
             "setup": {
               "kind": "one_button"
             },
-            "needs_card_mib": 6709,
-            "needs_ram_mib": 8757,
+            "needs_card_mib": 5991,
+            "needs_ram_mib": 8039,
             "basis": "estimated"
           },
           {
-            "id": "qwen3.6-35b-a3b-iq4-xs",
-            "label": "Qwen3.6 35B-A3B IQ4_XS",
-            "summary": "The same mixture-of-experts model in a smaller 4-bit file, for PCs with 32 GB of memory and no graphics card.",
-            "summary_de": "Dasselbe Mixture-of-Experts-Modell in einer kleineren 4-Bit-Datei, für PCs mit 32 GB Speicher und ohne Grafikkarte.",
+            "id": "gpt-oss-20b",
+            "label": "gpt-oss 20B",
+            "summary": "An open-weight mixture-of-experts model for reasoning, chat and code, in which only a few experts work on each token.",
+            "summary_de": "Ein Mixture-of-Experts-Modell mit offenen Gewichten für Schlussfolgern, Chat und Code, bei dem je Token nur wenige Experten arbeiten.",
             "role": "also_good",
             "backend": "llama-cpp",
             "engine_installed": null,
             "engine_route": {
               "kind": "automatic"
             },
-            "repo": "unsloth/Qwen3.6-35B-A3B-GGUF",
-            "file": "Qwen3.6-35B-A3B-UD-IQ4_XS.gguf",
-            "quant": "UD-IQ4_XS",
+            "repo": "ggml-org/gpt-oss-20b-GGUF",
+            "file": "gpt-oss-20b-MXFP4.gguf",
+            "quant": "MXFP4",
             "licence": "apache-2.0",
-            "size_bytes": 17730509792,
+            "size_bytes": 12109566624,
             "already_here": null,
             "quality": "strong",
             "purposes": [
@@ -4519,21 +4375,21 @@
             "placement": {
               "kind": "card",
               "context": 32768,
-              "card_mib": 21517,
+              "card_mib": 15132,
               "ram_mib": null
             },
             "speed": {
               "kind": "estimated",
               "class": "fast"
             },
-            "download_bytes": 17730509792,
-            "download_seconds": 1419,
+            "download_bytes": 12109566624,
+            "download_seconds": 969,
             "reference_mbit": 100,
             "setup": {
               "kind": "one_button"
             },
-            "needs_card_mib": 20903,
-            "needs_ram_mib": 24763,
+            "needs_card_mib": 15004,
+            "needs_ram_mib": 17274,
             "basis": "estimated"
           },
           {
@@ -4582,21 +4438,21 @@
           {
             "backend": "llama-cpp",
             "top": {
-              "id": "gpt-oss-20b",
-              "label": "gpt-oss 20B",
-              "summary": "An open-weight mixture-of-experts model for reasoning, chat and code, in which only a few experts work on each token.",
-              "summary_de": "Ein Mixture-of-Experts-Modell mit offenen Gewichten für Schlussfolgern, Chat und Code, bei dem je Token nur wenige Experten arbeiten.",
+              "id": "qwen3.6-35b-a3b-iq4-xs",
+              "label": "Qwen3.6 35B-A3B IQ4_XS",
+              "summary": "The same mixture-of-experts model in a smaller 4-bit file, for PCs with 32 GB of memory and no graphics card.",
+              "summary_de": "Dasselbe Mixture-of-Experts-Modell in einer kleineren 4-Bit-Datei, für PCs mit 32 GB Speicher und ohne Grafikkarte.",
               "role": "recommended",
               "backend": "llama-cpp",
               "engine_installed": null,
               "engine_route": {
                 "kind": "automatic"
               },
-              "repo": "ggml-org/gpt-oss-20b-GGUF",
-              "file": "gpt-oss-20b-MXFP4.gguf",
-              "quant": "MXFP4",
+              "repo": "unsloth/Qwen3.6-35B-A3B-GGUF",
+              "file": "Qwen3.6-35B-A3B-UD-IQ4_XS.gguf",
+              "quant": "UD-IQ4_XS",
               "licence": "apache-2.0",
-              "size_bytes": 12109566624,
+              "size_bytes": 17730509792,
               "already_here": null,
               "quality": "strong",
               "purposes": [
@@ -4606,22 +4462,22 @@
               "placement": {
                 "kind": "card",
                 "context": 32768,
-                "card_mib": 15132,
+                "card_mib": 19659,
                 "ram_mib": null
               },
               "speed": {
                 "kind": "estimated",
                 "class": "fast"
               },
-              "download_bytes": 12109566624,
-              "download_seconds": 969,
+              "download_bytes": 17730509792,
+              "download_seconds": 1419,
               "reference_mbit": 100,
               "setup": {
                 "kind": "one_button"
               },
               "lead": "best_balance",
-              "needs_card_mib": 15004,
-              "needs_ram_mib": 17274,
+              "needs_card_mib": 20457,
+              "needs_ram_mib": 24206,
               "basis": "estimated"
             },
             "alternatives": [
@@ -4650,7 +4506,7 @@
                 "placement": {
                   "kind": "card",
                   "context": 32768,
-                  "card_mib": 8757,
+                  "card_mib": 5735,
                   "ram_mib": null
                 },
                 "speed": {
@@ -4663,26 +4519,26 @@
                 "setup": {
                   "kind": "one_button"
                 },
-                "needs_card_mib": 6709,
-                "needs_ram_mib": 8757,
+                "needs_card_mib": 5991,
+                "needs_ram_mib": 8039,
                 "basis": "estimated"
               },
               {
-                "id": "qwen3.6-35b-a3b-iq4-xs",
-                "label": "Qwen3.6 35B-A3B IQ4_XS",
-                "summary": "The same mixture-of-experts model in a smaller 4-bit file, for PCs with 32 GB of memory and no graphics card.",
-                "summary_de": "Dasselbe Mixture-of-Experts-Modell in einer kleineren 4-Bit-Datei, für PCs mit 32 GB Speicher und ohne Grafikkarte.",
+                "id": "gpt-oss-20b",
+                "label": "gpt-oss 20B",
+                "summary": "An open-weight mixture-of-experts model for reasoning, chat and code, in which only a few experts work on each token.",
+                "summary_de": "Ein Mixture-of-Experts-Modell mit offenen Gewichten für Schlussfolgern, Chat und Code, bei dem je Token nur wenige Experten arbeiten.",
                 "role": "also_good",
                 "backend": "llama-cpp",
                 "engine_installed": null,
                 "engine_route": {
                   "kind": "automatic"
                 },
-                "repo": "unsloth/Qwen3.6-35B-A3B-GGUF",
-                "file": "Qwen3.6-35B-A3B-UD-IQ4_XS.gguf",
-                "quant": "UD-IQ4_XS",
+                "repo": "ggml-org/gpt-oss-20b-GGUF",
+                "file": "gpt-oss-20b-MXFP4.gguf",
+                "quant": "MXFP4",
                 "licence": "apache-2.0",
-                "size_bytes": 17730509792,
+                "size_bytes": 12109566624,
                 "already_here": null,
                 "quality": "strong",
                 "purposes": [
@@ -4692,21 +4548,21 @@
                 "placement": {
                   "kind": "card",
                   "context": 32768,
-                  "card_mib": 21517,
+                  "card_mib": 15132,
                   "ram_mib": null
                 },
                 "speed": {
                   "kind": "estimated",
                   "class": "fast"
                 },
-                "download_bytes": 17730509792,
-                "download_seconds": 1419,
+                "download_bytes": 12109566624,
+                "download_seconds": 969,
                 "reference_mbit": 100,
                 "setup": {
                   "kind": "one_button"
                 },
-                "needs_card_mib": 20903,
-                "needs_ram_mib": 24763,
+                "needs_card_mib": 15004,
+                "needs_ram_mib": 17274,
                 "basis": "estimated"
               },
               {
@@ -4799,21 +4655,21 @@
       {
         "purpose": "coding",
         "top": {
-          "id": "gpt-oss-20b",
-          "label": "gpt-oss 20B",
-          "summary": "An open-weight mixture-of-experts model for reasoning, chat and code, in which only a few experts work on each token.",
-          "summary_de": "Ein Mixture-of-Experts-Modell mit offenen Gewichten für Schlussfolgern, Chat und Code, bei dem je Token nur wenige Experten arbeiten.",
+          "id": "qwen3.6-35b-a3b-iq4-xs",
+          "label": "Qwen3.6 35B-A3B IQ4_XS",
+          "summary": "The same mixture-of-experts model in a smaller 4-bit file, for PCs with 32 GB of memory and no graphics card.",
+          "summary_de": "Dasselbe Mixture-of-Experts-Modell in einer kleineren 4-Bit-Datei, für PCs mit 32 GB Speicher und ohne Grafikkarte.",
           "role": "recommended",
           "backend": "llama-cpp",
           "engine_installed": null,
           "engine_route": {
             "kind": "automatic"
           },
-          "repo": "ggml-org/gpt-oss-20b-GGUF",
-          "file": "gpt-oss-20b-MXFP4.gguf",
-          "quant": "MXFP4",
+          "repo": "unsloth/Qwen3.6-35B-A3B-GGUF",
+          "file": "Qwen3.6-35B-A3B-UD-IQ4_XS.gguf",
+          "quant": "UD-IQ4_XS",
           "licence": "apache-2.0",
-          "size_bytes": 12109566624,
+          "size_bytes": 17730509792,
           "already_here": null,
           "quality": "strong",
           "purposes": [
@@ -4823,22 +4679,22 @@
           "placement": {
             "kind": "card",
             "context": 32768,
-            "card_mib": 15132,
+            "card_mib": 19659,
             "ram_mib": null
           },
           "speed": {
             "kind": "estimated",
             "class": "fast"
           },
-          "download_bytes": 12109566624,
-          "download_seconds": 969,
+          "download_bytes": 17730509792,
+          "download_seconds": 1419,
           "reference_mbit": 100,
           "setup": {
             "kind": "one_button"
           },
           "lead": "best_balance",
-          "needs_card_mib": 15004,
-          "needs_ram_mib": 17274,
+          "needs_card_mib": 20457,
+          "needs_ram_mib": 24206,
           "basis": "estimated"
         },
         "alternatives": [
@@ -4867,7 +4723,7 @@
             "placement": {
               "kind": "card",
               "context": 32768,
-              "card_mib": 8757,
+              "card_mib": 5735,
               "ram_mib": null
             },
             "speed": {
@@ -4880,26 +4736,26 @@
             "setup": {
               "kind": "one_button"
             },
-            "needs_card_mib": 6709,
-            "needs_ram_mib": 8757,
+            "needs_card_mib": 5991,
+            "needs_ram_mib": 8039,
             "basis": "estimated"
           },
           {
-            "id": "qwen3.6-35b-a3b-iq4-xs",
-            "label": "Qwen3.6 35B-A3B IQ4_XS",
-            "summary": "The same mixture-of-experts model in a smaller 4-bit file, for PCs with 32 GB of memory and no graphics card.",
-            "summary_de": "Dasselbe Mixture-of-Experts-Modell in einer kleineren 4-Bit-Datei, für PCs mit 32 GB Speicher und ohne Grafikkarte.",
+            "id": "gpt-oss-20b",
+            "label": "gpt-oss 20B",
+            "summary": "An open-weight mixture-of-experts model for reasoning, chat and code, in which only a few experts work on each token.",
+            "summary_de": "Ein Mixture-of-Experts-Modell mit offenen Gewichten für Schlussfolgern, Chat und Code, bei dem je Token nur wenige Experten arbeiten.",
             "role": "also_good",
             "backend": "llama-cpp",
             "engine_installed": null,
             "engine_route": {
               "kind": "automatic"
             },
-            "repo": "unsloth/Qwen3.6-35B-A3B-GGUF",
-            "file": "Qwen3.6-35B-A3B-UD-IQ4_XS.gguf",
-            "quant": "UD-IQ4_XS",
+            "repo": "ggml-org/gpt-oss-20b-GGUF",
+            "file": "gpt-oss-20b-MXFP4.gguf",
+            "quant": "MXFP4",
             "licence": "apache-2.0",
-            "size_bytes": 17730509792,
+            "size_bytes": 12109566624,
             "already_here": null,
             "quality": "strong",
             "purposes": [
@@ -4909,21 +4765,21 @@
             "placement": {
               "kind": "card",
               "context": 32768,
-              "card_mib": 21517,
+              "card_mib": 15132,
               "ram_mib": null
             },
             "speed": {
               "kind": "estimated",
               "class": "fast"
             },
-            "download_bytes": 17730509792,
-            "download_seconds": 1419,
+            "download_bytes": 12109566624,
+            "download_seconds": 969,
             "reference_mbit": 100,
             "setup": {
               "kind": "one_button"
             },
-            "needs_card_mib": 20903,
-            "needs_ram_mib": 24763,
+            "needs_card_mib": 15004,
+            "needs_ram_mib": 17274,
             "basis": "estimated"
           },
           {
@@ -4951,7 +4807,7 @@
             "placement": {
               "kind": "card",
               "context": 32768,
-              "card_mib": 11561,
+              "card_mib": 8539,
               "ram_mib": null
             },
             "speed": {
@@ -4964,8 +4820,8 @@
             "setup": {
               "kind": "one_button"
             },
-            "needs_card_mib": 9513,
-            "needs_ram_mib": 11561,
+            "needs_card_mib": 8795,
+            "needs_ram_mib": 10843,
             "basis": "estimated"
           }
         ],
@@ -4973,21 +4829,21 @@
           {
             "backend": "llama-cpp",
             "top": {
-              "id": "gpt-oss-20b",
-              "label": "gpt-oss 20B",
-              "summary": "An open-weight mixture-of-experts model for reasoning, chat and code, in which only a few experts work on each token.",
-              "summary_de": "Ein Mixture-of-Experts-Modell mit offenen Gewichten für Schlussfolgern, Chat und Code, bei dem je Token nur wenige Experten arbeiten.",
+              "id": "qwen3.6-35b-a3b-iq4-xs",
+              "label": "Qwen3.6 35B-A3B IQ4_XS",
+              "summary": "The same mixture-of-experts model in a smaller 4-bit file, for PCs with 32 GB of memory and no graphics card.",
+              "summary_de": "Dasselbe Mixture-of-Experts-Modell in einer kleineren 4-Bit-Datei, für PCs mit 32 GB Speicher und ohne Grafikkarte.",
               "role": "recommended",
               "backend": "llama-cpp",
               "engine_installed": null,
               "engine_route": {
                 "kind": "automatic"
               },
-              "repo": "ggml-org/gpt-oss-20b-GGUF",
-              "file": "gpt-oss-20b-MXFP4.gguf",
-              "quant": "MXFP4",
+              "repo": "unsloth/Qwen3.6-35B-A3B-GGUF",
+              "file": "Qwen3.6-35B-A3B-UD-IQ4_XS.gguf",
+              "quant": "UD-IQ4_XS",
               "licence": "apache-2.0",
-              "size_bytes": 12109566624,
+              "size_bytes": 17730509792,
               "already_here": null,
               "quality": "strong",
               "purposes": [
@@ -4997,22 +4853,22 @@
               "placement": {
                 "kind": "card",
                 "context": 32768,
-                "card_mib": 15132,
+                "card_mib": 19659,
                 "ram_mib": null
               },
               "speed": {
                 "kind": "estimated",
                 "class": "fast"
               },
-              "download_bytes": 12109566624,
-              "download_seconds": 969,
+              "download_bytes": 17730509792,
+              "download_seconds": 1419,
               "reference_mbit": 100,
               "setup": {
                 "kind": "one_button"
               },
               "lead": "best_balance",
-              "needs_card_mib": 15004,
-              "needs_ram_mib": 17274,
+              "needs_card_mib": 20457,
+              "needs_ram_mib": 24206,
               "basis": "estimated"
             },
             "alternatives": [
@@ -5041,7 +4897,7 @@
                 "placement": {
                   "kind": "card",
                   "context": 32768,
-                  "card_mib": 8757,
+                  "card_mib": 5735,
                   "ram_mib": null
                 },
                 "speed": {
@@ -5054,26 +4910,26 @@
                 "setup": {
                   "kind": "one_button"
                 },
-                "needs_card_mib": 6709,
-                "needs_ram_mib": 8757,
+                "needs_card_mib": 5991,
+                "needs_ram_mib": 8039,
                 "basis": "estimated"
               },
               {
-                "id": "qwen3.6-35b-a3b-iq4-xs",
-                "label": "Qwen3.6 35B-A3B IQ4_XS",
-                "summary": "The same mixture-of-experts model in a smaller 4-bit file, for PCs with 32 GB of memory and no graphics card.",
-                "summary_de": "Dasselbe Mixture-of-Experts-Modell in einer kleineren 4-Bit-Datei, für PCs mit 32 GB Speicher und ohne Grafikkarte.",
+                "id": "gpt-oss-20b",
+                "label": "gpt-oss 20B",
+                "summary": "An open-weight mixture-of-experts model for reasoning, chat and code, in which only a few experts work on each token.",
+                "summary_de": "Ein Mixture-of-Experts-Modell mit offenen Gewichten für Schlussfolgern, Chat und Code, bei dem je Token nur wenige Experten arbeiten.",
                 "role": "also_good",
                 "backend": "llama-cpp",
                 "engine_installed": null,
                 "engine_route": {
                   "kind": "automatic"
                 },
-                "repo": "unsloth/Qwen3.6-35B-A3B-GGUF",
-                "file": "Qwen3.6-35B-A3B-UD-IQ4_XS.gguf",
-                "quant": "UD-IQ4_XS",
+                "repo": "ggml-org/gpt-oss-20b-GGUF",
+                "file": "gpt-oss-20b-MXFP4.gguf",
+                "quant": "MXFP4",
                 "licence": "apache-2.0",
-                "size_bytes": 17730509792,
+                "size_bytes": 12109566624,
                 "already_here": null,
                 "quality": "strong",
                 "purposes": [
@@ -5083,21 +4939,21 @@
                 "placement": {
                   "kind": "card",
                   "context": 32768,
-                  "card_mib": 21517,
+                  "card_mib": 15132,
                   "ram_mib": null
                 },
                 "speed": {
                   "kind": "estimated",
                   "class": "fast"
                 },
-                "download_bytes": 17730509792,
-                "download_seconds": 1419,
+                "download_bytes": 12109566624,
+                "download_seconds": 969,
                 "reference_mbit": 100,
                 "setup": {
                   "kind": "one_button"
                 },
-                "needs_card_mib": 20903,
-                "needs_ram_mib": 24763,
+                "needs_card_mib": 15004,
+                "needs_ram_mib": 17274,
                 "basis": "estimated"
               },
               {
@@ -5125,7 +4981,7 @@
                 "placement": {
                   "kind": "card",
                   "context": 32768,
-                  "card_mib": 11561,
+                  "card_mib": 8539,
                   "ram_mib": null
                 },
                 "speed": {
@@ -5138,8 +4994,8 @@
                 "setup": {
                   "kind": "one_button"
                 },
-                "needs_card_mib": 9513,
-                "needs_ram_mib": 11561,
+                "needs_card_mib": 8795,
+                "needs_ram_mib": 10843,
                 "basis": "estimated"
               }
             ]
@@ -5240,21 +5096,21 @@
       {
         "purpose": "general",
         "top": {
-          "id": "gpt-oss-20b",
-          "label": "gpt-oss 20B",
-          "summary": "An open-weight mixture-of-experts model for reasoning, chat and code, in which only a few experts work on each token.",
-          "summary_de": "Ein Mixture-of-Experts-Modell mit offenen Gewichten für Schlussfolgern, Chat und Code, bei dem je Token nur wenige Experten arbeiten.",
+          "id": "qwen3.6-35b-a3b-iq4-xs",
+          "label": "Qwen3.6 35B-A3B IQ4_XS",
+          "summary": "The same mixture-of-experts model in a smaller 4-bit file, for PCs with 32 GB of memory and no graphics card.",
+          "summary_de": "Dasselbe Mixture-of-Experts-Modell in einer kleineren 4-Bit-Datei, für PCs mit 32 GB Speicher und ohne Grafikkarte.",
           "role": "recommended",
           "backend": "llama-cpp",
           "engine_installed": null,
           "engine_route": {
             "kind": "automatic"
           },
-          "repo": "ggml-org/gpt-oss-20b-GGUF",
-          "file": "gpt-oss-20b-MXFP4.gguf",
-          "quant": "MXFP4",
+          "repo": "unsloth/Qwen3.6-35B-A3B-GGUF",
+          "file": "Qwen3.6-35B-A3B-UD-IQ4_XS.gguf",
+          "quant": "UD-IQ4_XS",
           "licence": "apache-2.0",
-          "size_bytes": 12109566624,
+          "size_bytes": 17730509792,
           "already_here": null,
           "quality": "strong",
           "purposes": [
@@ -5264,7 +5120,7 @@
           "placement": {
             "kind": "card",
             "context": 32768,
-            "card_mib": 15132,
+            "card_mib": 19659,
             "ram_mib": null
           },
           "speed": {
@@ -5276,15 +5132,15 @@
             "gpu_count": 1,
             "ram_mib": 65536
           },
-          "download_bytes": 12109566624,
-          "download_seconds": 969,
+          "download_bytes": 17730509792,
+          "download_seconds": 1419,
           "reference_mbit": 100,
           "setup": {
             "kind": "one_button"
           },
           "lead": "best_balance",
-          "needs_card_mib": 15004,
-          "needs_ram_mib": 17274,
+          "needs_card_mib": 20457,
+          "needs_ram_mib": 24206,
           "basis": "measured"
         },
         "alternatives": [
@@ -5313,7 +5169,7 @@
             "placement": {
               "kind": "card",
               "context": 32768,
-              "card_mib": 8757,
+              "card_mib": 5735,
               "ram_mib": null
             },
             "speed": {
@@ -5332,26 +5188,26 @@
             "setup": {
               "kind": "one_button"
             },
-            "needs_card_mib": 6709,
-            "needs_ram_mib": 8757,
+            "needs_card_mib": 5991,
+            "needs_ram_mib": 8039,
             "basis": "measured"
           },
           {
-            "id": "qwen3.6-35b-a3b-iq4-xs",
-            "label": "Qwen3.6 35B-A3B IQ4_XS",
-            "summary": "The same mixture-of-experts model in a smaller 4-bit file, for PCs with 32 GB of memory and no graphics card.",
-            "summary_de": "Dasselbe Mixture-of-Experts-Modell in einer kleineren 4-Bit-Datei, für PCs mit 32 GB Speicher und ohne Grafikkarte.",
+            "id": "gpt-oss-20b",
+            "label": "gpt-oss 20B",
+            "summary": "An open-weight mixture-of-experts model for reasoning, chat and code, in which only a few experts work on each token.",
+            "summary_de": "Ein Mixture-of-Experts-Modell mit offenen Gewichten für Schlussfolgern, Chat und Code, bei dem je Token nur wenige Experten arbeiten.",
             "role": "also_good",
             "backend": "llama-cpp",
             "engine_installed": null,
             "engine_route": {
               "kind": "automatic"
             },
-            "repo": "unsloth/Qwen3.6-35B-A3B-GGUF",
-            "file": "Qwen3.6-35B-A3B-UD-IQ4_XS.gguf",
-            "quant": "UD-IQ4_XS",
+            "repo": "ggml-org/gpt-oss-20b-GGUF",
+            "file": "gpt-oss-20b-MXFP4.gguf",
+            "quant": "MXFP4",
             "licence": "apache-2.0",
-            "size_bytes": 17730509792,
+            "size_bytes": 12109566624,
             "already_here": null,
             "quality": "strong",
             "purposes": [
@@ -5361,21 +5217,21 @@
             "placement": {
               "kind": "card",
               "context": 32768,
-              "card_mib": 21517,
+              "card_mib": 15132,
               "ram_mib": null
             },
             "speed": {
               "kind": "estimated",
               "class": "fast"
             },
-            "download_bytes": 17730509792,
-            "download_seconds": 1419,
+            "download_bytes": 12109566624,
+            "download_seconds": 969,
             "reference_mbit": 100,
             "setup": {
               "kind": "one_button"
             },
-            "needs_card_mib": 20903,
-            "needs_ram_mib": 24763,
+            "needs_card_mib": 15004,
+            "needs_ram_mib": 17274,
             "basis": "estimated"
           },
           {
@@ -5424,21 +5280,21 @@
           {
             "backend": "llama-cpp",
             "top": {
-              "id": "gpt-oss-20b",
-              "label": "gpt-oss 20B",
-              "summary": "An open-weight mixture-of-experts model for reasoning, chat and code, in which only a few experts work on each token.",
-              "summary_de": "Ein Mixture-of-Experts-Modell mit offenen Gewichten für Schlussfolgern, Chat und Code, bei dem je Token nur wenige Experten arbeiten.",
+              "id": "qwen3.6-35b-a3b-iq4-xs",
+              "label": "Qwen3.6 35B-A3B IQ4_XS",
+              "summary": "The same mixture-of-experts model in a smaller 4-bit file, for PCs with 32 GB of memory and no graphics card.",
+              "summary_de": "Dasselbe Mixture-of-Experts-Modell in einer kleineren 4-Bit-Datei, für PCs mit 32 GB Speicher und ohne Grafikkarte.",
               "role": "recommended",
               "backend": "llama-cpp",
               "engine_installed": null,
               "engine_route": {
                 "kind": "automatic"
               },
-              "repo": "ggml-org/gpt-oss-20b-GGUF",
-              "file": "gpt-oss-20b-MXFP4.gguf",
-              "quant": "MXFP4",
+              "repo": "unsloth/Qwen3.6-35B-A3B-GGUF",
+              "file": "Qwen3.6-35B-A3B-UD-IQ4_XS.gguf",
+              "quant": "UD-IQ4_XS",
               "licence": "apache-2.0",
-              "size_bytes": 12109566624,
+              "size_bytes": 17730509792,
               "already_here": null,
               "quality": "strong",
               "purposes": [
@@ -5448,7 +5304,7 @@
               "placement": {
                 "kind": "card",
                 "context": 32768,
-                "card_mib": 15132,
+                "card_mib": 19659,
                 "ram_mib": null
               },
               "speed": {
@@ -5460,15 +5316,15 @@
                 "gpu_count": 1,
                 "ram_mib": 65536
               },
-              "download_bytes": 12109566624,
-              "download_seconds": 969,
+              "download_bytes": 17730509792,
+              "download_seconds": 1419,
               "reference_mbit": 100,
               "setup": {
                 "kind": "one_button"
               },
               "lead": "best_balance",
-              "needs_card_mib": 15004,
-              "needs_ram_mib": 17274,
+              "needs_card_mib": 20457,
+              "needs_ram_mib": 24206,
               "basis": "measured"
             },
             "alternatives": [
@@ -5497,7 +5353,7 @@
                 "placement": {
                   "kind": "card",
                   "context": 32768,
-                  "card_mib": 8757,
+                  "card_mib": 5735,
                   "ram_mib": null
                 },
                 "speed": {
@@ -5516,26 +5372,26 @@
                 "setup": {
                   "kind": "one_button"
                 },
-                "needs_card_mib": 6709,
-                "needs_ram_mib": 8757,
+                "needs_card_mib": 5991,
+                "needs_ram_mib": 8039,
                 "basis": "measured"
               },
               {
-                "id": "qwen3.6-35b-a3b-iq4-xs",
-                "label": "Qwen3.6 35B-A3B IQ4_XS",
-                "summary": "The same mixture-of-experts model in a smaller 4-bit file, for PCs with 32 GB of memory and no graphics card.",
-                "summary_de": "Dasselbe Mixture-of-Experts-Modell in einer kleineren 4-Bit-Datei, für PCs mit 32 GB Speicher und ohne Grafikkarte.",
+                "id": "gpt-oss-20b",
+                "label": "gpt-oss 20B",
+                "summary": "An open-weight mixture-of-experts model for reasoning, chat and code, in which only a few experts work on each token.",
+                "summary_de": "Ein Mixture-of-Experts-Modell mit offenen Gewichten für Schlussfolgern, Chat und Code, bei dem je Token nur wenige Experten arbeiten.",
                 "role": "also_good",
                 "backend": "llama-cpp",
                 "engine_installed": null,
                 "engine_route": {
                   "kind": "automatic"
                 },
-                "repo": "unsloth/Qwen3.6-35B-A3B-GGUF",
-                "file": "Qwen3.6-35B-A3B-UD-IQ4_XS.gguf",
-                "quant": "UD-IQ4_XS",
+                "repo": "ggml-org/gpt-oss-20b-GGUF",
+                "file": "gpt-oss-20b-MXFP4.gguf",
+                "quant": "MXFP4",
                 "licence": "apache-2.0",
-                "size_bytes": 17730509792,
+                "size_bytes": 12109566624,
                 "already_here": null,
                 "quality": "strong",
                 "purposes": [
@@ -5545,21 +5401,21 @@
                 "placement": {
                   "kind": "card",
                   "context": 32768,
-                  "card_mib": 21517,
+                  "card_mib": 15132,
                   "ram_mib": null
                 },
                 "speed": {
                   "kind": "estimated",
                   "class": "fast"
                 },
-                "download_bytes": 17730509792,
-                "download_seconds": 1419,
+                "download_bytes": 12109566624,
+                "download_seconds": 969,
                 "reference_mbit": 100,
                 "setup": {
                   "kind": "one_button"
                 },
-                "needs_card_mib": 20903,
-                "needs_ram_mib": 24763,
+                "needs_card_mib": 15004,
+                "needs_ram_mib": 17274,
                 "basis": "estimated"
               },
               {
@@ -5617,21 +5473,21 @@
       {
         "purpose": "coding",
         "top": {
-          "id": "gpt-oss-20b",
-          "label": "gpt-oss 20B",
-          "summary": "An open-weight mixture-of-experts model for reasoning, chat and code, in which only a few experts work on each token.",
-          "summary_de": "Ein Mixture-of-Experts-Modell mit offenen Gewichten für Schlussfolgern, Chat und Code, bei dem je Token nur wenige Experten arbeiten.",
+          "id": "qwen3.6-35b-a3b-iq4-xs",
+          "label": "Qwen3.6 35B-A3B IQ4_XS",
+          "summary": "The same mixture-of-experts model in a smaller 4-bit file, for PCs with 32 GB of memory and no graphics card.",
+          "summary_de": "Dasselbe Mixture-of-Experts-Modell in einer kleineren 4-Bit-Datei, für PCs mit 32 GB Speicher und ohne Grafikkarte.",
           "role": "recommended",
           "backend": "llama-cpp",
           "engine_installed": null,
           "engine_route": {
             "kind": "automatic"
           },
-          "repo": "ggml-org/gpt-oss-20b-GGUF",
-          "file": "gpt-oss-20b-MXFP4.gguf",
-          "quant": "MXFP4",
+          "repo": "unsloth/Qwen3.6-35B-A3B-GGUF",
+          "file": "Qwen3.6-35B-A3B-UD-IQ4_XS.gguf",
+          "quant": "UD-IQ4_XS",
           "licence": "apache-2.0",
-          "size_bytes": 12109566624,
+          "size_bytes": 17730509792,
           "already_here": null,
           "quality": "strong",
           "purposes": [
@@ -5641,7 +5497,7 @@
           "placement": {
             "kind": "card",
             "context": 32768,
-            "card_mib": 15132,
+            "card_mib": 19659,
             "ram_mib": null
           },
           "speed": {
@@ -5653,15 +5509,15 @@
             "gpu_count": 1,
             "ram_mib": 65536
           },
-          "download_bytes": 12109566624,
-          "download_seconds": 969,
+          "download_bytes": 17730509792,
+          "download_seconds": 1419,
           "reference_mbit": 100,
           "setup": {
             "kind": "one_button"
           },
           "lead": "best_balance",
-          "needs_card_mib": 15004,
-          "needs_ram_mib": 17274,
+          "needs_card_mib": 20457,
+          "needs_ram_mib": 24206,
           "basis": "measured"
         },
         "alternatives": [
@@ -5690,7 +5546,7 @@
             "placement": {
               "kind": "card",
               "context": 32768,
-              "card_mib": 8757,
+              "card_mib": 5735,
               "ram_mib": null
             },
             "speed": {
@@ -5709,26 +5565,26 @@
             "setup": {
               "kind": "one_button"
             },
-            "needs_card_mib": 6709,
-            "needs_ram_mib": 8757,
+            "needs_card_mib": 5991,
+            "needs_ram_mib": 8039,
             "basis": "measured"
           },
           {
-            "id": "qwen3.6-35b-a3b-iq4-xs",
-            "label": "Qwen3.6 35B-A3B IQ4_XS",
-            "summary": "The same mixture-of-experts model in a smaller 4-bit file, for PCs with 32 GB of memory and no graphics card.",
-            "summary_de": "Dasselbe Mixture-of-Experts-Modell in einer kleineren 4-Bit-Datei, für PCs mit 32 GB Speicher und ohne Grafikkarte.",
+            "id": "gpt-oss-20b",
+            "label": "gpt-oss 20B",
+            "summary": "An open-weight mixture-of-experts model for reasoning, chat and code, in which only a few experts work on each token.",
+            "summary_de": "Ein Mixture-of-Experts-Modell mit offenen Gewichten für Schlussfolgern, Chat und Code, bei dem je Token nur wenige Experten arbeiten.",
             "role": "also_good",
             "backend": "llama-cpp",
             "engine_installed": null,
             "engine_route": {
               "kind": "automatic"
             },
-            "repo": "unsloth/Qwen3.6-35B-A3B-GGUF",
-            "file": "Qwen3.6-35B-A3B-UD-IQ4_XS.gguf",
-            "quant": "UD-IQ4_XS",
+            "repo": "ggml-org/gpt-oss-20b-GGUF",
+            "file": "gpt-oss-20b-MXFP4.gguf",
+            "quant": "MXFP4",
             "licence": "apache-2.0",
-            "size_bytes": 17730509792,
+            "size_bytes": 12109566624,
             "already_here": null,
             "quality": "strong",
             "purposes": [
@@ -5738,21 +5594,21 @@
             "placement": {
               "kind": "card",
               "context": 32768,
-              "card_mib": 21517,
+              "card_mib": 15132,
               "ram_mib": null
             },
             "speed": {
               "kind": "estimated",
               "class": "fast"
             },
-            "download_bytes": 17730509792,
-            "download_seconds": 1419,
+            "download_bytes": 12109566624,
+            "download_seconds": 969,
             "reference_mbit": 100,
             "setup": {
               "kind": "one_button"
             },
-            "needs_card_mib": 20903,
-            "needs_ram_mib": 24763,
+            "needs_card_mib": 15004,
+            "needs_ram_mib": 17274,
             "basis": "estimated"
           },
           {
@@ -5780,7 +5636,7 @@
             "placement": {
               "kind": "card",
               "context": 32768,
-              "card_mib": 11561,
+              "card_mib": 8539,
               "ram_mib": null
             },
             "speed": {
@@ -5793,8 +5649,8 @@
             "setup": {
               "kind": "one_button"
             },
-            "needs_card_mib": 9513,
-            "needs_ram_mib": 11561,
+            "needs_card_mib": 8795,
+            "needs_ram_mib": 10843,
             "basis": "estimated"
           }
         ],
@@ -5802,21 +5658,21 @@
           {
             "backend": "llama-cpp",
             "top": {
-              "id": "gpt-oss-20b",
-              "label": "gpt-oss 20B",
-              "summary": "An open-weight mixture-of-experts model for reasoning, chat and code, in which only a few experts work on each token.",
-              "summary_de": "Ein Mixture-of-Experts-Modell mit offenen Gewichten für Schlussfolgern, Chat und Code, bei dem je Token nur wenige Experten arbeiten.",
+              "id": "qwen3.6-35b-a3b-iq4-xs",
+              "label": "Qwen3.6 35B-A3B IQ4_XS",
+              "summary": "The same mixture-of-experts model in a smaller 4-bit file, for PCs with 32 GB of memory and no graphics card.",
+              "summary_de": "Dasselbe Mixture-of-Experts-Modell in einer kleineren 4-Bit-Datei, für PCs mit 32 GB Speicher und ohne Grafikkarte.",
               "role": "recommended",
               "backend": "llama-cpp",
               "engine_installed": null,
               "engine_route": {
                 "kind": "automatic"
               },
-              "repo": "ggml-org/gpt-oss-20b-GGUF",
-              "file": "gpt-oss-20b-MXFP4.gguf",
-              "quant": "MXFP4",
+              "repo": "unsloth/Qwen3.6-35B-A3B-GGUF",
+              "file": "Qwen3.6-35B-A3B-UD-IQ4_XS.gguf",
+              "quant": "UD-IQ4_XS",
               "licence": "apache-2.0",
-              "size_bytes": 12109566624,
+              "size_bytes": 17730509792,
               "already_here": null,
               "quality": "strong",
               "purposes": [
@@ -5826,7 +5682,7 @@
               "placement": {
                 "kind": "card",
                 "context": 32768,
-                "card_mib": 15132,
+                "card_mib": 19659,
                 "ram_mib": null
               },
               "speed": {
@@ -5838,15 +5694,15 @@
                 "gpu_count": 1,
                 "ram_mib": 65536
               },
-              "download_bytes": 12109566624,
-              "download_seconds": 969,
+              "download_bytes": 17730509792,
+              "download_seconds": 1419,
               "reference_mbit": 100,
               "setup": {
                 "kind": "one_button"
               },
               "lead": "best_balance",
-              "needs_card_mib": 15004,
-              "needs_ram_mib": 17274,
+              "needs_card_mib": 20457,
+              "needs_ram_mib": 24206,
               "basis": "measured"
             },
             "alternatives": [
@@ -5875,7 +5731,7 @@
                 "placement": {
                   "kind": "card",
                   "context": 32768,
-                  "card_mib": 8757,
+                  "card_mib": 5735,
                   "ram_mib": null
                 },
                 "speed": {
@@ -5894,26 +5750,26 @@
                 "setup": {
                   "kind": "one_button"
                 },
-                "needs_card_mib": 6709,
-                "needs_ram_mib": 8757,
+                "needs_card_mib": 5991,
+                "needs_ram_mib": 8039,
                 "basis": "measured"
               },
               {
-                "id": "qwen3.6-35b-a3b-iq4-xs",
-                "label": "Qwen3.6 35B-A3B IQ4_XS",
-                "summary": "The same mixture-of-experts model in a smaller 4-bit file, for PCs with 32 GB of memory and no graphics card.",
-                "summary_de": "Dasselbe Mixture-of-Experts-Modell in einer kleineren 4-Bit-Datei, für PCs mit 32 GB Speicher und ohne Grafikkarte.",
+                "id": "gpt-oss-20b",
+                "label": "gpt-oss 20B",
+                "summary": "An open-weight mixture-of-experts model for reasoning, chat and code, in which only a few experts work on each token.",
+                "summary_de": "Ein Mixture-of-Experts-Modell mit offenen Gewichten für Schlussfolgern, Chat und Code, bei dem je Token nur wenige Experten arbeiten.",
                 "role": "also_good",
                 "backend": "llama-cpp",
                 "engine_installed": null,
                 "engine_route": {
                   "kind": "automatic"
                 },
-                "repo": "unsloth/Qwen3.6-35B-A3B-GGUF",
-                "file": "Qwen3.6-35B-A3B-UD-IQ4_XS.gguf",
-                "quant": "UD-IQ4_XS",
+                "repo": "ggml-org/gpt-oss-20b-GGUF",
+                "file": "gpt-oss-20b-MXFP4.gguf",
+                "quant": "MXFP4",
                 "licence": "apache-2.0",
-                "size_bytes": 17730509792,
+                "size_bytes": 12109566624,
                 "already_here": null,
                 "quality": "strong",
                 "purposes": [
@@ -5923,21 +5779,21 @@
                 "placement": {
                   "kind": "card",
                   "context": 32768,
-                  "card_mib": 21517,
+                  "card_mib": 15132,
                   "ram_mib": null
                 },
                 "speed": {
                   "kind": "estimated",
                   "class": "fast"
                 },
-                "download_bytes": 17730509792,
-                "download_seconds": 1419,
+                "download_bytes": 12109566624,
+                "download_seconds": 969,
                 "reference_mbit": 100,
                 "setup": {
                   "kind": "one_button"
                 },
-                "needs_card_mib": 20903,
-                "needs_ram_mib": 24763,
+                "needs_card_mib": 15004,
+                "needs_ram_mib": 17274,
                 "basis": "estimated"
               },
               {
@@ -5965,7 +5821,7 @@
                 "placement": {
                   "kind": "card",
                   "context": 32768,
-                  "card_mib": 11561,
+                  "card_mib": 8539,
                   "ram_mib": null
                 },
                 "speed": {
@@ -5978,8 +5834,8 @@
                 "setup": {
                   "kind": "one_button"
                 },
-                "needs_card_mib": 9513,
-                "needs_ram_mib": 11561,
+                "needs_card_mib": 8795,
+                "needs_ram_mib": 10843,
                 "basis": "estimated"
               }
             ]
@@ -6021,8 +5877,8 @@
         },
         "nothing": {
           "because": "disk_short",
-          "label": "gpt-oss 20B",
-          "needed_bytes": 13183308448,
+          "label": "Qwen3.6 35B-A3B IQ4_XS",
+          "needed_bytes": 18804251616,
           "free_bytes": 1073741824
         }
       },
@@ -6040,8 +5896,8 @@
         },
         "nothing": {
           "because": "disk_short",
-          "label": "gpt-oss 20B",
-          "needed_bytes": 13183308448,
+          "label": "Qwen3.6 35B-A3B IQ4_XS",
+          "needed_bytes": 18804251616,
           "free_bytes": 1073741824
         }
       }

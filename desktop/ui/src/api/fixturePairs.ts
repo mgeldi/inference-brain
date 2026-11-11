@@ -169,8 +169,8 @@ const CANDIDATES: Readonly<Record<string, Candidate>> = {
     purposes: ['general', 'coding'],
     summary: 'A compact model for chat, writing and simple code; small enough for a PC without a graphics card.',
     summaryDe: 'Ein kompaktes Modell für Chat, Texte und einfachen Code; klein genug für einen PC ohne Grafikkarte.',
-    needsCard: 6709,
-    needsRam: 8757,
+    needsCard: 5991,
+    needsRam: 8039,
   },
   'qwen3.5-2b': {
     label: 'Qwen3.5 2B',
@@ -182,8 +182,8 @@ const CANDIDATES: Readonly<Record<string, Candidate>> = {
     purposes: ['general'],
     summary: 'A small model for simple chat and short texts that runs on almost any PC, even without a graphics card.',
     summaryDe: 'Ein kleines Modell für einfachen Chat und kurze Texte, das auf fast jedem PC läuft, auch ohne Grafikkarte.',
-    needsCard: 4677,
-    needsRam: 6725,
+    needsCard: 4408,
+    needsRam: 6456,
   },
   'qwen3.5-9b': {
     label: 'Qwen3.5 9B',
@@ -195,8 +195,8 @@ const CANDIDATES: Readonly<Record<string, Candidate>> = {
     purposes: ['general', 'coding'],
     summary: 'A capable all-rounder for chat, writing and code that fits an 8 GB graphics card.',
     summaryDe: 'Ein fähiger Allrounder für Chat, Texte und Code, der auf eine Grafikkarte mit 8 GB passt.',
-    needsCard: 9513,
-    needsRam: 11561,
+    needsCard: 8795,
+    needsRam: 10843,
   },
   'qwen3.6-35b-a3b-iq4-xs': {
     label: 'Qwen3.6 35B-A3B',
@@ -208,8 +208,8 @@ const CANDIDATES: Readonly<Record<string, Candidate>> = {
     purposes: ['general', 'coding'],
     summary: 'The same mixture-of-experts model in a smaller 4-bit file, for PCs with 32 GB of memory and no graphics card.',
     summaryDe: 'Dasselbe Mixture-of-Experts-Modell in einer kleineren 4-Bit-Datei, für PCs mit 32 GB Speicher und ohne Grafikkarte.',
-    needsCard: 20903,
-    needsRam: 24763,
+    needsCard: 20457,
+    needsRam: 24206,
   },
   'gpt-oss-20b': {
     label: 'gpt-oss 20B',
@@ -292,7 +292,7 @@ const row = (id: string, role: Role, kind: Kind, context: number, card: number |
   speed,
 });
 
-/** The lead word of a top pair (`PairLead`); the nocard top is `best_but_slow`: a slow answer on a multi-fit list. */
+/** The lead word of a top pair (`PairLead`). */
 type Lead = 'best_balance' | 'best_but_slow' | 'only_fit';
 
 /** The pair as the Rust types write it: `Pair` of `src/product/pairs/types.rs`. */
@@ -415,19 +415,19 @@ const NO_CARD = { judged_on: { kind: 'processor', because: 'no_card' } } as cons
 
 /** 32 GB card, 64 GB of system memory (the llama.cpp candidates; the figures are the library's for the 24 GB card, which the bar only places on a larger scale): the model the design shows first, then one alternative per role. */
 function card32(measured: boolean, manual: boolean) {
-  const top = (id: string): Row => row(id, 'recommended', 'card', CONTEXT, 15132, null, measured && id === 'gpt-oss-20b' ? MEASURED : 'fast');
+  const top = (id: string): Row => row(id, 'recommended', 'card', CONTEXT, 19659, null, measured && id === 'qwen3.6-35b-a3b-iq4-xs' ? MEASURED : 'fast');
   const shared = [
-    row('qwen3.5-4b', 'smaller_download', 'card', CONTEXT, 8757, null, 'fast'),
-    row('qwen3.6-35b-a3b-iq4-xs', 'also_good', 'card', CONTEXT, 21517, null, 'fast'),
+    row('qwen3.5-4b', 'smaller_download', 'card', CONTEXT, 5735, null, 'fast'),
+    row('gpt-oss-20b', 'also_good', 'card', CONTEXT, 15132, null, 'fast'),
   ];
   const general = [...shared, row('mistral-small-3.2-24b', 'also_good', 'card', CONTEXT, 20837, null, 'fast')];
-  const coding = [...shared, row('qwen3.5-9b', 'also_good', 'card', CONTEXT, 11561, null, 'fast')];
+  const coding = [...shared, row('qwen3.5-9b', 'also_good', 'card', CONTEXT, 8539, null, 'fast')];
   return {
     basis: measured ? 'measured' : 'estimated',
     machine: { ...CARD, card_mib: 32 * 1024, cards: 1, ram_mib: 64 * 1024, free_disk_bytes: 500 * GIB },
     lists: [
-      wireList({ purpose: 'general', rows: [top('gpt-oss-20b'), ...general], tooBig: 1, manual, byEngine: manual }),
-      wireList({ purpose: 'coding', rows: [top('gpt-oss-20b'), ...coding], tooBig: 1, manual }),
+      wireList({ purpose: 'general', rows: [top('qwen3.6-35b-a3b-iq4-xs'), ...general], tooBig: 1, manual, byEngine: manual }),
+      wireList({ purpose: 'coding', rows: [top('qwen3.6-35b-a3b-iq4-xs'), ...coding], tooBig: 1, manual }),
     ],
   };
 }
@@ -459,8 +459,8 @@ function card8() {
   };
 }
 
-/** No graphics card read, 16 GB of system memory: everything runs on the processor, and the top
- *  of each list answers slowly: its lead says so (`best_but_slow`, the Rust `pick`). */
+/** No graphics card read, 16 GB of system memory: everything runs on the processor; the 4B model
+ *  answers smoothly, the 9B one slowly. */
 function nocard() {
   return {
     basis: 'estimated',
@@ -469,21 +469,19 @@ function nocard() {
       wireList({
         purpose: 'general',
         rows: [
-          row('qwen3.5-4b', 'recommended', 'processor', CONTEXT, null, 7733, 'slow'),
-          row('qwen3.5-2b', 'faster', 'processor', CONTEXT, null, 3781, 'smooth'),
-          row('qwen3.5-9b', 'also_good', 'processor', CONTEXT, null, 10537, 'slow'),
+          row('qwen3.5-4b', 'recommended', 'processor', CONTEXT, null, 4711, 'smooth'),
+          row('qwen3.5-2b', 'faster', 'processor', CONTEXT, null, 2648, 'fast'),
+          row('qwen3.5-9b', 'also_good', 'processor', CONTEXT, null, 7515, 'slow'),
         ],
         tooBig: 7,
-        lead: 'best_but_slow',
       }),
       wireList({
         purpose: 'coding',
         rows: [
-          row('qwen3.5-4b', 'recommended', 'processor', CONTEXT, null, 7733, 'slow'),
-          row('qwen3.5-9b', 'also_good', 'processor', CONTEXT, null, 10537, 'slow'),
+          row('qwen3.5-4b', 'recommended', 'processor', CONTEXT, null, 4711, 'smooth'),
+          row('qwen3.5-9b', 'also_good', 'processor', CONTEXT, null, 7515, 'slow'),
         ],
         tooBig: 6,
-        lead: 'best_but_slow',
       }),
     ],
   };
@@ -497,7 +495,7 @@ function none() {
     machine: { ...NO_CARD, card_mib: null, cards: 0, ram_mib: 5 * 1024, free_disk_bytes: 200 * GIB },
     lists: [
       wireList({ purpose: 'general', rows: [], tooBig: 10, nothing: small('Qwen3 0.6B', 2081) }),
-      wireList({ purpose: 'coding', rows: [], tooBig: 7, nothing: small('Qwen3 4B', 4557) }),
+      wireList({ purpose: 'coding', rows: [], tooBig: 7, nothing: small('Qwen3.5 4B', 3943) }),
     ],
   };
 }

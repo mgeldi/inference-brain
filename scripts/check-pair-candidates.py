@@ -59,6 +59,11 @@ HEADER_KEYS = {
     "attention.value_length": "value_length",
     "attention.sliding_window": "sliding_window",
     "attention.kv_lora_rank": "kv_lora_rank",
+    "full_attention_interval": "full_attention_interval",
+    "ssm.conv_kernel": "ssm_conv_kernel",
+    "ssm.state_size": "ssm_state_size",
+    "ssm.group_count": "ssm_group_count",
+    "ssm.inner_size": "ssm_inner_size",
     "expert_count": "expert_count",
     "expert_used_count": "expert_used_count",
 }

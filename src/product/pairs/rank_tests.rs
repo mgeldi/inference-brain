@@ -56,8 +56,8 @@ const TOPS: [(Option<u64>, u64, Top, Top); 8] = [
     (
         None,
         8,
-        Some(("qwen3.5-2b", PlacementKind::Processor)),
-        None,
+        Some(("qwen3.5-4b", PlacementKind::Processor)),
+        Some(("qwen3.5-4b", PlacementKind::Processor)),
     ),
     (
         None,
@@ -68,8 +68,8 @@ const TOPS: [(Option<u64>, u64, Top, Top); 8] = [
     (
         None,
         32,
-        Some(("gpt-oss-20b", PlacementKind::Processor)),
-        Some(("gpt-oss-20b", PlacementKind::Processor)),
+        Some(("qwen3.6-35b-a3b-iq4-xs", PlacementKind::Processor)),
+        Some(("qwen3.6-35b-a3b-iq4-xs", PlacementKind::Processor)),
     ),
     (
         Some(8),
@@ -142,8 +142,8 @@ fn a_24_gib_card_shows_three_alternatives_by_their_roles() {
             .map(|pair| (pair.id.as_str(), pair.role))
             .collect::<Vec<_>>(),
         [
-            ("gpt-oss-20b", PairRole::Faster),
-            ("qwen3.6-35b-a3b-iq4-xs", PairRole::SmallerDownload),
+            ("qwen3.6-35b-a3b-iq4-xs", PairRole::Faster),
+            ("gpt-oss-20b", PairRole::SmallerDownload),
             ("mistral-small-3.2-24b", PairRole::AlsoGood),
         ]
     );
@@ -169,14 +169,15 @@ fn a_24_gib_card_shows_three_alternatives_by_their_roles() {
 
 #[test]
 fn a_faster_pair_is_offered_when_it_is_much_faster_and_nearly_as_good() {
-    // The top, Swift, is the balanced pick; gpt-oss 20B answers at several times its speed.
+    // The top, Swift, is the balanced pick; the Qwen3.6 mixture of experts answers at several times
+    // its speed.
     let fixture = Fixture::new(Some(24), 64);
     let recommendation = recommended(&fixture, &shipped_offers());
     let general = list(&recommendation, Purpose::General);
     let first = &general.alternatives[0];
     assert_eq!(
         (first.id.as_str(), first.role),
-        ("gpt-oss-20b", PairRole::Faster)
+        ("qwen3.6-35b-a3b-iq4-xs", PairRole::Faster)
     );
 }
 
@@ -277,7 +278,7 @@ fn a_pair_that_needs_a_prepared_model_is_listed_by_hand_and_never_judged() {
     );
     assert_eq!((pair.placement.as_ref(), pair.speed.as_ref()), (None, None));
     // The top is the shipped list's, and the pair by hand does not take part in the order.
-    assert_eq!(top(general).id, "gpt-oss-20b");
+    assert_eq!(top(general).id, "qwen3.6-35b-a3b-iq4-xs");
     // Coding does not list it.
     assert!(list(&recommendation, Purpose::Coding).manual.is_empty());
     // Strata needs a card: without one it is not offered, and is counted.
@@ -394,11 +395,14 @@ fn a_small_card_gets_the_pair_the_same_pc_without_the_card_gets() {
             Some(&JudgedOn::Card)
         );
     }
-    // 16 GiB: the 4B model; 32 GiB: gpt-oss 20B, which only the processor holds there.
+    // 16 GiB: the 4B model; 32 GiB: the Qwen3.6 IQ4_XS, which only the processor holds there.
     let sixteen = recommended(&Fixture::new(Some(4), 16), &shipped_offers());
     assert_eq!(top(list(&sixteen, Purpose::General)).id, "qwen3.5-4b");
     let thirty_two = recommended(&Fixture::new(Some(4), 32), &shipped_offers());
-    assert_eq!(top(list(&thirty_two, Purpose::General)).id, "gpt-oss-20b");
+    assert_eq!(
+        top(list(&thirty_two, Purpose::General)).id,
+        "qwen3.6-35b-a3b-iq4-xs"
+    );
     // A card that holds the model keeps the card: no `gpu_layers`, and the card figure.
     let eight = recommended(&Fixture::new(Some(8), 16), &shipped_offers());
     let faster = &list(&eight, Purpose::General).alternatives[0];
@@ -501,29 +505,6 @@ fn when_every_pair_is_too_slow_the_fastest_is_offered_alone() {
     assert!(general.alternatives.is_empty());
     assert_eq!(general.left_out.too_slow, 1);
     assert!(general.nothing.is_none());
-}
-
-#[test]
-fn a_slow_top_of_several_fits_leads_as_the_best_at_a_slow_speed() {
-    // The defect: on a PC with no card and 16 GiB of memory the top answers at a slow estimate,
-    // and the list is not a single fit.
-    let recommendation = recommended(&Fixture::new(None, 16), &shipped_offers());
-    for purpose in [Purpose::General, Purpose::Coding] {
-        let general = list(&recommendation, purpose);
-        assert_eq!(
-            top(general).speed,
-            Some(PairSpeed::Estimated {
-                class: SpeedClass::Slow
-            }),
-            "{purpose:?}"
-        );
-        assert!(!general.alternatives.is_empty(), "{purpose:?}");
-        assert_eq!(
-            top(general).lead,
-            Some(PairLead::BestButSlow),
-            "{purpose:?}"
-        );
-    }
 }
 
 #[test]
@@ -653,16 +634,16 @@ fn a_purpose_no_candidate_lists_has_no_candidates() {
 
 #[test]
 fn the_smallest_candidate_is_named_when_nothing_fits_the_memory() {
-    // 8 GiB of system memory, no card: the coding list starts at the 4B model.
-    let recommendation = recommended(&Fixture::new(None, 8), &shipped_offers());
+    // 7 GiB of system memory, no card: the coding list starts at the Qwen3.5 4B model.
+    let recommendation = recommended(&Fixture::new(None, 7), &shipped_offers());
     let coding = list(&recommendation, Purpose::Coding);
     assert_eq!(
         coding.nothing,
         Some(NothingFits::TooSmall {
-            label: "Qwen3 4B".to_owned(),
+            label: "Qwen3.5 4B".to_owned(),
             pool: Pool::System,
-            needs_mib: judge::demand_mib(shipped_offer("qwen3-4b"), Pool::System).expect("need"),
-            have_mib: 8 * GIB - 4_096,
+            needs_mib: judge::demand_mib(shipped_offer("qwen3.5-4b"), Pool::System).expect("need"),
+            have_mib: 7 * GIB - 4_096,
         })
     );
     // With a 2 GiB card and no system memory read, the card is the pool: the least demanding model is

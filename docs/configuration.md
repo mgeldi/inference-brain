@@ -1682,6 +1682,11 @@ and `value_length`). Each stated figure is a whole number from 1 to 4294967296.
 | `expert_used_count` | integer | no | none | The experts that work on each token, 1 up to `expert_count`. |
 | `sliding_window` | integer | no | none | The window of the sliding-window layers, where the file states it. Without the pattern that says which layers slide, every layer is counted at the full context, as the daemon counts it. |
 | `kv_lora_rank` | integer | no | none | Stated by a model with multi-head latent attention, whose cache is a latent vector. |
+| `full_attention_interval` | integer | no | none | Stated by a hybrid-attention model (Qwen3.5, Qwen3.6): only every n-th layer, those where `(i + 1) % n == 0`, holds a KV cache. Without it every layer is counted. At most `block_count`. |
+| `ssm_conv_kernel` | integer | no | none | The convolution kernel of the recurrent layers (`ssm.conv_kernel`). The four `ssm_*` figures are stated together, and only with `full_attention_interval`; they size the fixed state per sequence the recurrent layers hold. |
+| `ssm_state_size` | integer | no | none | The state size of the recurrent layers (`ssm.state_size`). |
+| `ssm_group_count` | integer | no | none | The group count of the recurrent layers (`ssm.group_count`). |
+| `ssm_inner_size` | integer | no | none | The inner size of the recurrent layers (`ssm.inner_size`). |
 
 ### The measured bandwidth of this PC
 

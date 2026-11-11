@@ -360,6 +360,11 @@ head_count_kv = 4
 key_length = 256
 value_length = 256
 dense_bytes = 2729969664
+full_attention_interval = 4
+ssm_conv_kernel = 4
+ssm_state_size = 128
+ssm_group_count = 16
+ssm_inner_size = 4096
 
 [[candidate]]
 id = "qwen3.5-2b"
@@ -388,6 +393,11 @@ head_count_kv = 2
 key_length = 256
 value_length = 256
 dense_bytes = 1269873920
+full_attention_interval = 4
+ssm_conv_kernel = 4
+ssm_state_size = 128
+ssm_group_count = 16
+ssm_inner_size = 2048
 
 [[candidate]]
 id = "qwen3.5-9b"
@@ -416,6 +426,11 @@ head_count_kv = 4
 key_length = 256
 value_length = 256
 dense_bytes = 5669554176
+full_attention_interval = 4
+ssm_conv_kernel = 4
+ssm_state_size = 128
+ssm_group_count = 16
+ssm_inner_size = 4096
 
 [[candidate]]
 id = "qwen3.6-35b-a3b"
@@ -444,6 +459,11 @@ head_count_kv = 2
 key_length = 256
 value_length = 256
 dense_bytes = 2678180352
+full_attention_interval = 4
+ssm_conv_kernel = 4
+ssm_state_size = 128
+ssm_group_count = 16
+ssm_inner_size = 4096
 expert_count = 256
 expert_used_count = 8
 
@@ -474,6 +494,11 @@ head_count_kv = 2
 key_length = 256
 value_length = 256
 dense_bytes = 2555013632
+full_attention_interval = 4
+ssm_conv_kernel = 4
+ssm_state_size = 128
+ssm_group_count = 16
+ssm_inner_size = 4096
 expert_count = 256
 expert_used_count = 8
 

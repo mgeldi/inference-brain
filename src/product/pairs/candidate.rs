@@ -126,4 +126,11 @@ pub(crate) struct CandidateHeader {
     pub(crate) expert_used_count: Option<u64>,
     pub(crate) sliding_window: Option<u64>,
     pub(crate) kv_lora_rank: Option<u64>,
+    /// A hybrid-attention model attends in every n-th layer alone (`full_attention_interval`);
+    /// the other layers hold the fixed recurrent state the four `ssm_*` figures size.
+    pub(crate) full_attention_interval: Option<u64>,
+    pub(crate) ssm_conv_kernel: Option<u64>,
+    pub(crate) ssm_state_size: Option<u64>,
+    pub(crate) ssm_group_count: Option<u64>,
+    pub(crate) ssm_inner_size: Option<u64>,
 }

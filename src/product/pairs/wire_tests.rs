@@ -173,7 +173,6 @@ fn wire() -> Value {
         "nocard_16": as_json(&pc(None, 16)),
         "nocard_128": as_json(&pc(None, 128)),
         "better_answers": as_json(&better_answers()),
-        "nocard_8_coding_too_small": as_json(&pc(None, 8)),
         "small_card_processor": as_json(&pc(Some(4), 16)),
         "card_2_ram_unknown_too_small": as_json(&card_without_memory_reading()),
         "card_memory_unknown": as_json(&unknown_card()),
@@ -303,7 +302,7 @@ fn the_document_carries_every_code_the_window_must_word() {
 fn the_document_states_the_shapes_the_window_reads() {
     let wire = wire();
     let top = &wire["card24"]["lists"][0]["top"];
-    assert_eq!(top["id"], "gpt-oss-20b");
+    assert_eq!(top["id"], "qwen3.6-35b-a3b-iq4-xs");
     assert_eq!(top["role"], "recommended");
     assert_eq!(top["lead"], "best_balance");
     assert_eq!(top["setup"], json!({ "kind": "one_button" }));
@@ -340,7 +339,7 @@ fn the_document_states_the_shapes_the_window_reads() {
         json!({ "kind": "processor", "because": "no_card" })
     );
     assert_eq!(
-        wire["nocard_8_coding_too_small"]["lists"][1]["nothing"]["because"],
+        wire["only_fit"]["lists"][1]["nothing"]["because"],
         "too_small"
     );
     assert_eq!(

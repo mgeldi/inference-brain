@@ -53,6 +53,11 @@ def synthetic_model():
         gguf_kv("example.attention.value_length", 4, u32(16)),
         gguf_kv("example.expert_count", 4, u32(4)),
         gguf_kv("example.expert_used_count", 4, u32(1)),
+        gguf_kv("example.full_attention_interval", 4, u32(2)),
+        gguf_kv("example.ssm.conv_kernel", 4, u32(4)),
+        gguf_kv("example.ssm.state_size", 4, u32(8)),
+        gguf_kv("example.ssm.group_count", 4, u32(2)),
+        gguf_kv("example.ssm.inner_size", 4, u32(32)),
         gguf_kv("tokenizer.ggml.tokens", 9, vocabulary),
     ]
     tensors = [("blk.0.attn_q.weight", 0), ("blk.0.ffn_gate_exps.weight", 64), ("output.weight", 192)]
@@ -64,7 +69,8 @@ def synthetic_model():
     figures = {
         "context_length": 4096, "block_count": 2, "head_count": 8, "head_count_kv": 2,
         "key_length": 16, "value_length": 16, "expert_count": 4, "expert_used_count": 1,
-        "dense_bytes": 128,
+        "full_attention_interval": 2, "ssm_conv_kernel": 4, "ssm_state_size": 8,
+        "ssm_group_count": 2, "ssm_inner_size": 32, "dense_bytes": 128,
     }
     return data, len(data), figures
 
@@ -108,7 +114,8 @@ def candidate_for(data, size):
                   "size_bytes": size, "sha256": "ab" * 32},
         "header": {"context_length": 4096, "block_count": 2, "head_count": 8, "head_count_kv": 2,
                    "key_length": 16, "value_length": 16, "expert_count": 4, "expert_used_count": 1,
-                   "dense_bytes": 128},
+                   "full_attention_interval": 2, "ssm_conv_kernel": 4, "ssm_state_size": 8,
+                   "ssm_group_count": 2, "ssm_inner_size": 32, "dense_bytes": 128},
     }
 
 
@@ -239,7 +246,8 @@ class ComparisonTests(unittest.TestCase):
                 f'size_bytes = {self.size}\nsha256 = "{"ab" * 32}"\n[candidate.header]\n'
                 "context_length = 4096\nblock_count = 2\nhead_count = 8\nhead_count_kv = 2\n"
                 "key_length = 16\nvalue_length = 16\nexpert_count = 4\nexpert_used_count = 1\n"
-                "dense_bytes = 128\n",
+                "full_attention_interval = 2\nssm_conv_kernel = 4\nssm_state_size = 8\n"
+                "ssm_group_count = 2\nssm_inner_size = 32\ndense_bytes = 128\n",
                 encoding="utf-8",
             )
             out = io.StringIO()
