@@ -182,7 +182,7 @@ class Hub:
 
     def tree(self, repo):
         """Every file entry of the repository's main branch, following the listing's pages."""
-        entries, url = [], f"{HUB}/api/models/{repo}/tree/main"
+        entries, url = [], f"{HUB}/api/models/{repo}/tree/main?recursive=true"
         while url:
             body, headers = self.get(url)
             entries.extend(json.loads(body))

@@ -65,7 +65,7 @@ mod transfer;
 
 pub(super) use claim::Downloads;
 /// The free space a download leaves on its disk, which the pair recommendation keeps too.
-pub(crate) use download::{SPACE_MARGIN_BYTES, model_target};
+pub(crate) use download::{SPACE_MARGIN_BYTES, is_portable, model_target};
 pub use error::HfError;
 pub(super) use register::write_numbered;
 

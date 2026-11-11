@@ -113,10 +113,18 @@ pub(crate) enum PairsError {
     },
     #[error("{name}: model.repo = {value:?} is not a public `owner/name` model reference")]
     ModelRepo { name: String, value: String },
-    #[error("{name}: {field} = {value:?} is not a bare name that ends in .gguf")]
+    #[error("{name}: {field} = {value:?} is not a repository path that ends in .gguf")]
     ModelFile {
         name: String,
         field: &'static str,
+        value: String,
+    },
+    #[error(
+        "{name}: {field} = {value:?} is not a path inside the repository: folders and a file          joined by `/`, each of ASCII letters, digits, `.`, `_` and `-`, none a Windows device name"
+    )]
+    RepoPath {
+        name: String,
+        field: String,
         value: String,
     },
     #[error("{name}: model.sha256 = {value:?} is not 64 lowercase hexadecimal digits")]

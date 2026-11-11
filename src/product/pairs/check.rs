@@ -3,7 +3,7 @@
 //!
 //! Three rules are the format's, as a tuning recipe's are: **public only** (no value may name a file
 //! of a machine or a private place; the helpers are the recipe loader's), **shape** (the id is a
-//! catalog key, the repository `owner/name`, the file a bare name, the words and the numbers in
+//! catalog key, the repository `owner/name`, the file a path inside it, the words and the numbers in
 //! range), and **what one button needs**: a candidate whose engine reads the GGUF file as it comes
 //! from the hub must state the size, the SHA-256 and a header that sizes its cache, because the
 //! download refuses a file it cannot verify and the fit arithmetic needs the cache.
@@ -21,6 +21,7 @@ use crate::ident::{self, IdentKind, MAX_KEY_BYTES};
 use crate::product::recipes::tuning::{
     MAX_CONTEXT, MAX_FILE_BYTES, MAX_TEXT_CHARS, looks_like_path, looks_private,
 };
+use crate::product::service::hf::is_portable;
 
 /// The one version of the format this build reads.
 const SCHEMA: u32 = 1;
@@ -222,7 +223,7 @@ fn check_public(name: &str, candidate: &Candidate) -> Result<(), PairsError> {
 
 fn check_identity(name: &str, candidate: &Candidate) -> Result<(), PairsError> {
     key(name, "id", &candidate.id)?;
-    key(name, "model.file", &candidate.model.file)?;
+    repo_path(name, "model.file", &candidate.model.file)?;
     if !candidate.model.quant.is_empty() {
         key(name, "model.quant", &candidate.model.quant)?;
     }
@@ -372,7 +373,7 @@ fn check_model(name: &str, backend: BackendKind, model: &CandidateModel) -> Resu
     }
 }
 
-/// A name that ends in `.gguf` exactly as the downloader asks (`hf::download::check_file`: case
+/// A path that ends in `.gguf` exactly as the downloader asks (`hf::download::check_file`: case
 /// counts, and `.gguf` alone is no name), so a candidate that loads is one the button can fetch.
 fn downloadable_gguf(file: &str) -> bool {
     file.ends_with(".gguf") && file.len() > ".gguf".len()
@@ -461,7 +462,7 @@ fn check_prepared(
         };
     }
     for extra in &candidate.extra {
-        key(name, "extra.file", &extra.file)?;
+        repo_path(name, "extra.file", &extra.file)?;
         if !downloadable_gguf(&extra.file) {
             return Err(PairsError::ModelFile {
                 name: name.to_owned(),
@@ -543,6 +544,23 @@ fn check_steps(name: &str, candidate: &Candidate) -> Result<(), PairsError> {
         }
     }
     Ok(())
+}
+
+/// `value` is a path inside the repository: components joined by `/`, each a catalog key (so no
+/// empty component, no `.` or `..`, no backslash, drive, stream or space) that Windows keeps as
+/// written (no device name, no trailing dot). The downloader asks the same of the path.
+fn repo_path(name: &str, field: &str, value: &str) -> Result<(), PairsError> {
+    value.split('/').try_for_each(|part| {
+        key(name, field, part)?;
+        if is_portable(part) {
+            return Ok(());
+        }
+        Err(PairsError::RepoPath {
+            name: name.to_owned(),
+            field: field.to_owned(),
+            value: value.to_owned(),
+        })
+    })
 }
 
 /// `value` is `prefix` and then parts, each a catalog key: no empty part, no `..`, no separator

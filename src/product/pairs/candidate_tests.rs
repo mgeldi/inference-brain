@@ -194,7 +194,7 @@ fn the_model_is_a_public_repository_and_a_bare_gguf_file() {
     );
     names(
         "file = \"Example-Q4_K_M.gguf\"",
-        "file = \"dir/Example.gguf\"",
+        "file = \"dir/../Example.gguf\"",
         "model.file",
     );
     names(
@@ -498,6 +498,29 @@ fn an_extra_file_must_be_a_gguf() {
     // The downloader matches the ending as written: a name it would refuse does not load.
     let upper = refusal(&prepared_file(PREPARED_TAIL).replacen("draft.gguf", "draft.GGUF", 1));
     assert!(upper.contains("extra.file = \"draft.GGUF\""), "{upper}");
+}
+
+#[test]
+fn a_file_may_name_a_path_in_a_folder_of_the_repository_and_nothing_else() {
+    let with = |to: &str| prepared_file(PREPARED_TAIL).replacen("draft.gguf", to, 1);
+    let folder = check::parse("p.toml", &with("UD-IQ4_XS/draft.gguf")).expect("a folder is fine");
+    assert_eq!(folder[0].extra[0].file, "UD-IQ4_XS/draft.gguf");
+    for bad in [
+        "/draft.gguf",
+        "a//draft.gguf",
+        "./draft.gguf",
+        "a/../draft.gguf",
+        "a\\\\draft.gguf",
+        "C:/draft.gguf",
+        "a/draft.gguf:s",
+        "NUL/draft.gguf",
+        "a/aux.gguf",
+        "a./draft.gguf",
+        "a/draft .gguf",
+    ] {
+        let words = refusal(&with(bad));
+        assert!(words.contains("extra.file"), "{bad}: {words}");
+    }
 }
 
 #[test]

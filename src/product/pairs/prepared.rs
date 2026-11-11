@@ -70,17 +70,24 @@ fn extra_index(word: &str) -> Option<usize> {
     n.parse().ok()
 }
 
-/// The places of `offer` whose model file is `model`: its extra files beside it, and the work
-/// folder next to it (`<model>.prepared`), the one place that folder is named.
+/// The places of `offer` whose model file is `model`: its extra files in the repository folder the
+/// model's path is under (a file in a subfolder has its extras by their paths from that folder),
+/// and the work folder next to it (`<model>.prepared`), the one place that folder is named.
 pub(crate) fn places(offer: &Offer, model: &Path) -> Places {
-    let folder = model.parent().unwrap_or(model);
+    let depth = offer.file.matches('/').count() + 1;
+    let folder = model.ancestors().nth(depth).unwrap_or(model);
     Places {
         model: model.to_path_buf(),
         work: model.with_extension("prepared"),
         extras: offer
             .extra
             .iter()
-            .map(|extra| folder.join(&extra.file))
+            .map(|extra| {
+                extra
+                    .file
+                    .split('/')
+                    .fold(folder.to_path_buf(), |path, part| path.join(part))
+            })
             .collect(),
         reserve: None,
     }

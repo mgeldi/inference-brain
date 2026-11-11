@@ -7,6 +7,11 @@
 //! name, so a partial of an older version of the file is never resumed as if it were this one; one
 //! is removed when the file is downloaded again.
 //!
+//! `<file>` is the path inside the repository, folders included (`UD-IQ4_XS/Model-00001-of-00004.gguf`):
+//! the folders are kept below the repository's folder, in staging and in the models folder, so two
+//! files of one name in two folders never meet and the shards of a split model stay beside each
+//! other. The URL asks for the path as the hub names it.
+//!
 //! # One download of one file
 //!
 //! A file is claimed in the service's registry before the hub is asked anything, and its partial
@@ -91,7 +96,7 @@ pub(super) struct Names {
 }
 
 impl Names {
-    /// `repo` as `owner/name` and `file` as a leaf, each in the form that makes a safe path. The
+    /// `repo` as `owner/name` and `file` as a repository path, each in the form that makes a safe path. The
     /// refusal is the identifier rule's own words: a name with a separator, a drive letter, a `..`
     /// or a control character never becomes a path.
     fn read(repo: &str, file: &str) -> Result<Self, ProductError> {
@@ -111,20 +116,32 @@ impl Names {
             .take(PART_DIGITS)
             .collect::<String>()
             .to_ascii_lowercase();
-        paths
-            .staging
-            .join(&self.owner)
-            .join(&self.repo)
-            .join(format!("{}.{version}{PART_SUFFIX}", self.file))
+        let root = paths.staging.join(&self.owner).join(&self.repo);
+        self.folders(root)
+            .join(format!("{}.{version}{PART_SUFFIX}", self.leaf()))
+    }
+
+    /// The last component of the file's path: the name it has in its folder.
+    fn leaf(&self) -> &str {
+        self.file.rsplit('/').next().unwrap_or(&self.file)
+    }
+
+    /// `root` and then the folders of the file's path, each its own component.
+    fn folders(&self, root: PathBuf) -> PathBuf {
+        let folders = self
+            .file
+            .rsplit_once('/')
+            .map_or("", |(folders, _)| folders);
+        folders
+            .split('/')
+            .filter(|folder| !folder.is_empty())
+            .fold(root, |path, folder| path.join(folder))
     }
 
     /// The name this file takes in the models folder.
     pub(super) fn target(&self, paths: &ProductPaths) -> PathBuf {
-        paths
-            .models
-            .join(&self.owner)
-            .join(&self.repo)
-            .join(&self.file)
+        let root = paths.models.join(&self.owner).join(&self.repo);
+        self.folders(root).join(self.leaf())
     }
 
     /// The file as the registry of running downloads keys it.
@@ -162,17 +179,21 @@ fn split_repository(repo: &str) -> Result<(&str, &str), ProductError> {
     Ok((owner, name))
 }
 
-/// `file` as a leaf GGUF name that stays inside its folder.
+/// `file` as a path inside the repository that ends in `.gguf`: components joined by `/`, each one
+/// a name of ASCII letters, digits, `.`, `_` and `-` (so no empty component, no `.` or `..`, no
+/// leading `/`, no backslash, no drive or stream colon, no space) that Windows keeps as written (no
+/// device name, no trailing dot). Nothing else becomes a path.
 fn check_file(file: &str) -> Result<(), ProductError> {
-    if file.contains('/') || !file.ends_with(".gguf") || file.len() <= ".gguf".len() {
+    if !file.ends_with(".gguf") || file.ends_with("/.gguf") || file == ".gguf" {
         return Err(ProductError::from(HfError::UnsafeName {
             name: format!("model file `{file}`"),
-            detail: "only a GGUF file is downloaded, by a bare file name that ends in .gguf"
-                .to_owned(),
+            detail: "only a GGUF file is downloaded, by a path that ends in .gguf".to_owned(),
         }));
     }
-    ident::validate(IdentKind::Key("model file name"), file, MAX_NAME_BYTES)?;
-    portable("model file", file)
+    file.split('/').try_for_each(|component| {
+        ident::validate(IdentKind::Key("model file name"), component, MAX_NAME_BYTES)?;
+        portable("model file", component)
+    })
 }
 
 /// Whether `id` is a repository this client can write a path from. The search uses it to drop an id
@@ -184,6 +205,12 @@ pub(super) fn is_repository(id: &str) -> bool {
 /// Whether `name` is a file this client can download: the listing offers only such files.
 pub(super) fn is_downloadable_file(name: &str) -> bool {
     check_file(name).is_ok()
+}
+
+/// Whether `name` is one component every filesystem keeps as written: the rule the candidate check
+/// of a repository path shares with the download.
+pub(crate) fn is_portable(name: &str) -> bool {
+    portable("name", name).is_ok()
 }
 
 /// A name every filesystem keeps as written: not a Windows device (`CON`, `NUL`, `COM1`, with or
@@ -459,7 +486,7 @@ fn lock_part(plan: &Plan<'_>) -> Result<Part, ProductError> {
         .parent()
         .ok_or_else(|| unsafe_name("staging path", &path.display().to_string()))?;
     private_directory(folder)?;
-    clear_other_versions(folder, &plan.names.file, &path);
+    clear_other_versions(folder, plan.names.leaf(), &path);
     Part::lock(&path)?.ok_or_else(|| already_downloading(plan.repo, plan.file))
 }
 

@@ -48,6 +48,20 @@ fn here(offer: &Offer) -> Places {
 }
 
 #[test]
+fn the_extra_files_of_a_model_in_a_folder_are_found_by_their_paths_from_the_repository() {
+    let mut offer = offer();
+    offer.file = "UD/m.gguf".to_owned();
+    offer.extra[0].file = "UD/m-2.gguf".to_owned();
+    let repo = Path::new("models").join("org");
+    let places = places(&offer, &repo.join("UD").join("m.gguf"));
+    let extra = repo.join("UD").join("m-2.gguf");
+    assert_eq!(
+        expand("{extra0}", &places),
+        Ok(extra.to_str().expect("text").to_owned())
+    );
+}
+
+#[test]
 fn every_placeholder_is_replaced_by_its_place() {
     let offer = offer();
     let places = here(&offer);

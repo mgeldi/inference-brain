@@ -5,12 +5,14 @@
 
 use super::answer::{Stopped, read_answer};
 use super::download::{
-    WINDOWS_MAX_PATH_CHARS, is_downloadable_file, is_repository, refuse_unwritable_target,
+    WINDOWS_MAX_PATH_CHARS, is_downloadable_file, is_repository, model_target,
+    refuse_unwritable_target,
 };
 use super::files::{FileRole, FitBudget, HubFile, RepoFiles, RepoInfo, budget_of, quant_of};
 use super::text::plain_text;
 use super::transfer::{Span, parse_content_range};
 use super::{Endpoint, HfError, HfToken, redact_text};
+use crate::product::ProductPaths;
 use crate::product::types::{GpuDevice, HardwareInventory};
 use serde_json::json;
 
@@ -410,7 +412,7 @@ fn sibling(name: &str, size: u64) -> serde_json::Value {
 fn the_listing_offers_what_a_download_accepts_and_all_of_it() {
     let mut siblings = vec![
         sibling("Widget-7B-Q4_K_M.gguf", 4000),
-        // Not a name a download accepts: a folder, an upper-case extension, a device name.
+        // A folder is a path a download accepts; an upper-case extension and a device name are not.
         sibling("Q4_K_M/Widget-7B-Q4_K_M-00001-of-00003.gguf", 10),
         sibling("Widget-7B-Q8_0.GGUF", 20),
         sibling("NUL.gguf", 30),
@@ -425,7 +427,7 @@ fn the_listing_offers_what_a_download_accepts_and_all_of_it() {
     );
     assert_eq!(
         files.files.len(),
-        302,
+        303,
         "{:?}",
         files.files.iter().map(|f| &f.path).collect::<Vec<_>>()
     );
@@ -433,12 +435,12 @@ fn the_listing_offers_what_a_download_accepts_and_all_of_it() {
         files.file("Widget-7B-BF16.gguf").is_some(),
         "a large file is found by name"
     );
-    for refused in [
-        "Q4_K_M/Widget-7B-Q4_K_M-00001-of-00003.gguf",
-        "Widget-7B-Q8_0.GGUF",
-        "NUL.gguf",
-        "README.md",
-    ] {
+    assert!(
+        files
+            .file("Q4_K_M/Widget-7B-Q4_K_M-00001-of-00003.gguf")
+            .is_some()
+    );
+    for refused in ["Widget-7B-Q8_0.GGUF", "NUL.gguf", "README.md"] {
         assert!(
             files.file(refused).is_none(),
             "{refused} is offered but cannot be downloaded"
@@ -690,7 +692,6 @@ fn the_names_a_download_accepts_stay_inside_their_folders_on_every_system() {
         ".gguf",
         "w.GGUF",
         "w.bin",
-        "dir/w.gguf",
         "..",
         "../w.gguf",
         "w.gguf/../x.gguf",
@@ -704,6 +705,75 @@ fn the_names_a_download_accepts_stay_inside_their_folders_on_every_system() {
         "con.gguf",
     ] {
         assert!(!is_downloadable_file(file), "{file:?}");
+    }
+}
+
+#[test]
+fn a_file_may_name_a_path_of_normal_folders_and_nothing_else() {
+    for file in [
+        "UD-IQ4_XS/Widget-UD-IQ4_XS-00001-of-00004.gguf",
+        "a/b/c.gguf",
+        "BF16/w.gguf",
+    ] {
+        assert!(is_downloadable_file(file), "{file}");
+    }
+    for file in [
+        "/w.gguf",
+        "/abs/w.gguf",
+        "dir//w.gguf",
+        "dir/",
+        "dir/.gguf",
+        "./w.gguf",
+        "dir/./w.gguf",
+        "dir/../w.gguf",
+        "../dir/w.gguf",
+        r"dir\w.gguf",
+        r"dir/w\x.gguf",
+        r"\\host\share\w.gguf",
+        "C:/w.gguf",
+        "dir/C:w.gguf",
+        "dir/w.gguf:stream.gguf",
+        "dir /w.gguf",
+        "dir/w .gguf",
+        "dir./w.gguf",
+        "dir/w.gguf.",
+        "nul/w.gguf",
+        "dir/NUL.gguf",
+        "CON/w.gguf",
+        "dir/com1.x/w.gguf",
+        "lpt9/w.gguf",
+        "dir/w%2e%2e.gguf",
+        "dir/w?x.gguf",
+        "dir/w\u{0}.gguf",
+        "dir/w\u{ff0f}x.gguf",
+    ] {
+        assert!(!is_downloadable_file(file), "{file:?}");
+    }
+}
+
+#[test]
+fn a_file_in_a_folder_keeps_the_folder_in_the_url_and_in_the_target() {
+    let file = "UD-IQ4_XS/Widget-UD-IQ4_XS-00001-of-00004.gguf";
+    let path = Endpoint::resolve_path(REPO, "abc1234", file);
+    assert_eq!(path, format!("/{REPO}/resolve/abc1234/{file}"));
+    let url = Endpoint::hub().url(&path).expect("a hub URL");
+    assert_eq!(url.path(), path);
+    let paths = ProductPaths::from_root(std::path::PathBuf::from("root"));
+    let target = model_target(&paths, REPO, file).expect("a path of normal folders");
+    let repo = paths.models.join("acme-lab").join("widget-7b-gguf");
+    assert_eq!(
+        target,
+        repo.join("UD-IQ4_XS")
+            .join("Widget-UD-IQ4_XS-00001-of-00004.gguf")
+    );
+    // The same leaf in two folders is two files; a bare name lands where it always did.
+    let other = model_target(&paths, REPO, "UD-Q4/Widget-UD-IQ4_XS-00001-of-00004.gguf");
+    assert_ne!(target, other.expect("a path of normal folders"));
+    let bare = model_target(&paths, REPO, "w.gguf").expect("a bare name");
+    assert_eq!(bare, repo.join("w.gguf"));
+    for refused in ["../w.gguf", "UD/../../w.gguf", "/w.gguf", r"UD\w.gguf"] {
+        let error = model_target(&paths, REPO, refused).expect_err("never a path");
+        assert!(!error.to_string().is_empty(), "{refused}");
     }
 }
 

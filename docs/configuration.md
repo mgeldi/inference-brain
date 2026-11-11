@@ -1596,7 +1596,7 @@ the same kind the engine with the better place in the engine ranking stays.
 
 | Key | Type | Required | Default | Meaning |
 | --- | --- | --- | --- | --- |
-| `file` | string | yes | none | The file's name inside the model's repository: a bare name that ends in `.gguf` (lowercase, as written), the only kind the downloader fetches. Every `extra` file counts as model weight, a further shard of the model: its size is added to the model's in the window, the disk check and the judge, so a file that holds no weights does not belong here. |
+| `file` | string | yes | none | The file's name inside the model's repository: a path from the repository root that ends in `.gguf` (lowercase, as written), the only kind the downloader fetches; same rule as `model.file`. Every `extra` file counts as model weight, a further shard of the model: its size is added to the model's in the window, the disk check and the judge, so a file that holds no weights does not belong here. |
 | `size_bytes` | integer | yes | none | Its size in bytes, as the hub lists it. |
 | `sha256` | string | yes | none | Its SHA-256 as the hub lists it. |
 
@@ -1655,7 +1655,7 @@ pair's hardware class (`needs_ram_mib`, `needs_card_mib`) follows the floor.
 | Key | Type | Required | Default | Meaning |
 | --- | --- | --- | --- | --- |
 | `repo` | string | yes | none | The public model repository, `owner/name`, each side a catalog key. |
-| `file` | string | yes | none | The file's name inside that repository: a bare name, never a path; it ends in `.gguf` for an engine that reads GGUF files. |
+| `file` | string | yes | none | The file's name inside that repository: the path from the repository root, `/` between folders (`UD-IQ4_XS/Model-00001-of-00004.gguf`), and a bare name for a file at the top. Every component is a name of ASCII letters, digits, `.`, `_` and `-` (at most 96 bytes) that is not only dots, not a Windows device name (`CON`, `NUL`, `COM1`, with or without an extension) and not ending in a dot; an empty component, `.`, `..`, a leading `/`, a backslash, a colon or a space is refused when the file is read. It ends in `.gguf` for an engine that reads GGUF files. The download keeps the folders below the repository's folder in the models folder, so the shards of a split model stay together and equal names in two folders never meet. `scripts/check-pair-candidates.py` lists the repository recursively. |
 | `quant` | string | no | empty | The quantisation, as the file's name states it (`Q4_K_M`). |
 | `licence` | string | yes | none | The licence the hub states for the repository (`apache-2.0`). Not empty. |
 | `size_bytes` | integer | no | none | The size of the file in bytes, as the hub lists it, 1 to 1 TiB. Required in effect for a one-button candidate. For a model in shards this is the first shard, which `model.file` names; the size the window shows, downloads and checks the disk for, and the judge places, is that of all the files (this and every `extra`). |
