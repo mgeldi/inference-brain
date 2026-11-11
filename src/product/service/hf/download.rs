@@ -99,7 +99,7 @@ impl Names {
     /// `repo` as `owner/name` and `file` as a repository path, each in the form that makes a safe path. The
     /// refusal is the identifier rule's own words: a name with a separator, a drive letter, a `..`
     /// or a control character never becomes a path.
-    fn read(repo: &str, file: &str) -> Result<Self, ProductError> {
+    pub(super) fn read(repo: &str, file: &str) -> Result<Self, ProductError> {
         let (owner, name) = split_repository(repo)?;
         check_file(file)?;
         Ok(Self {
@@ -190,6 +190,12 @@ fn check_file(file: &str) -> Result<(), ProductError> {
             detail: "only a GGUF file is downloaded, by a path that ends in .gguf".to_owned(),
         }));
     }
+    repo_path(file)
+}
+
+/// `file` as components joined by `/`, each a name that stays inside its folder and that every
+/// filesystem keeps as written. The ending is the caller's.
+fn repo_path(file: &str) -> Result<(), ProductError> {
     file.split('/').try_for_each(|component| {
         ident::validate(IdentKind::Key("model file name"), component, MAX_NAME_BYTES)?;
         portable("model file", component)
@@ -207,10 +213,10 @@ pub(super) fn is_downloadable_file(name: &str) -> bool {
     check_file(name).is_ok()
 }
 
-/// Whether `name` is one component every filesystem keeps as written: the rule the candidate check
-/// of a repository path shares with the download.
-pub(crate) fn is_portable(name: &str) -> bool {
-    portable("name", name).is_ok()
+/// Whether `file` is a path inside a repository this client can write: the rule the candidate check
+/// shares with the download (which adds the `.gguf` ending).
+pub(crate) fn is_repo_path(file: &str) -> bool {
+    repo_path(file).is_ok()
 }
 
 /// A name every filesystem keeps as written: not a Windows device (`CON`, `NUL`, `COM1`, with or
@@ -381,6 +387,9 @@ fn fetch_verified(
     let target = names.target(&service.inner.paths);
     refuse_existing_target(&target)?;
     refuse_unwritable_target(&target, target_path_limit())?;
+    // the staged partial is the longer path: `staging`, the folders, and the digest and `.part` after the name
+    let part = names.part(&service.inner.paths, &request.expected_sha256);
+    refuse_unwritable_target(&part, target_path_limit())?;
     let Some(claim) = service.inner.downloads.claim(&names.key()) else {
         return Err(already_downloading(repo, file));
     };

@@ -963,3 +963,22 @@ fn below_the_usable_speed_a_better_pair_loses_to_a_faster_one() {
         ("example-better", PairRole::BetterAnswers)
     );
 }
+
+#[test]
+fn a_nested_model_file_is_here_only_when_its_folder_is() {
+    let nested = "UD-IQ4_XS/Widget-00001-of-00004.gguf";
+    let rows = vec![
+        super::synthetic::catalog_row("mine", "acme-lab/widget", nested, true),
+        super::synthetic::catalog_row("flat", "acme-lab/widget", "Widget.gguf", true),
+    ];
+    let here = |file: &str| super::world::available_row(&rows, "acme-lab/widget", file);
+    assert_eq!(here(nested).as_deref(), Some("mine"));
+    assert_eq!(here("Widget.gguf").as_deref(), Some("flat"));
+    // The same leaf in another folder is another file, and a part of a folder name is no folder.
+    assert_eq!(here("UD-Q4/Widget-00001-of-00004.gguf"), None);
+    assert_eq!(here("D-IQ4_XS/Widget-00001-of-00004.gguf"), None);
+    assert_eq!(
+        super::world::available_row(&rows, "other/repo", nested),
+        None
+    );
+}

@@ -73,17 +73,22 @@ impl World<'_> {
 
     /// The key of an available catalog row that is this repository's file: nothing to download.
     pub(crate) fn already_here(&self, repo: &str, file: &str) -> Option<String> {
-        self.models
-            .iter()
-            .find(|model| {
-                model.available
-                    && model.model_ref.as_deref() == Some(repo)
-                    && Path::new(&model.artifact)
-                        .file_name()
-                        .is_some_and(|name| name == file)
-            })
-            .map(|model| model.key.clone())
+        available_row(self.models, repo, file)
     }
+}
+
+/// The key of an available row of `models` whose artifact is `file` of `repo`: the file's path
+/// (`folder/name.gguf` for a file in a subfolder) is the end of the artifact's, component by component.
+pub(crate) fn available_row(models: &[ModelSummary], repo: &str, file: &str) -> Option<String> {
+    let file = file.split('/').collect::<std::path::PathBuf>();
+    models
+        .iter()
+        .find(|model| {
+            model.available
+                && model.model_ref.as_deref() == Some(repo)
+                && Path::new(&model.artifact).ends_with(&file)
+        })
+        .map(|model| model.key.clone())
 }
 
 /// The engines of `ranking` with their installed version and reference build. `registered` is the

@@ -21,7 +21,7 @@ use crate::ident::{self, IdentKind, MAX_KEY_BYTES};
 use crate::product::recipes::tuning::{
     MAX_CONTEXT, MAX_FILE_BYTES, MAX_TEXT_CHARS, looks_like_path, looks_private,
 };
-use crate::product::service::hf::is_portable;
+use crate::product::service::hf::is_repo_path;
 
 /// The one version of the format this build reads.
 const SCHEMA: u32 = 1;
@@ -550,16 +550,13 @@ fn check_steps(name: &str, candidate: &Candidate) -> Result<(), PairsError> {
 /// empty component, no `.` or `..`, no backslash, drive, stream or space) that Windows keeps as
 /// written (no device name, no trailing dot). The downloader asks the same of the path.
 fn repo_path(name: &str, field: &str, value: &str) -> Result<(), PairsError> {
-    value.split('/').try_for_each(|part| {
-        key(name, field, part)?;
-        if is_portable(part) {
-            return Ok(());
-        }
-        Err(PairsError::RepoPath {
-            name: name.to_owned(),
-            field: field.to_owned(),
-            value: value.to_owned(),
-        })
+    if is_repo_path(value) {
+        return Ok(());
+    }
+    Err(PairsError::RepoPath {
+        name: name.to_owned(),
+        field: field.to_owned(),
+        value: value.to_owned(),
     })
 }
 

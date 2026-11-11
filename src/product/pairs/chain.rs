@@ -40,14 +40,14 @@ use super::judge::PROCESSOR_GPU_LAYERS;
 use super::progress::{FailBecause, PartState, SetupPart, SetupProgress, SkipBecause};
 use super::setup::{Resolved, SetupDoor, SetupError};
 use super::types::PlacementKind;
+use super::world::available_row;
 use crate::config::schema_v2::takes_profile;
 use crate::product::engine_recommendation::version_numbers;
 use crate::product::jobs::JobHandle;
 use crate::product::service::hf::model_target;
 use crate::product::types::{
     CatalogState, ControlAction, DownloadAdd, InstallPlan, JobSnapshot, JobStage, JobStatus,
-    ModelDraft, ModelSummary, ProductAction, ProductSnapshot, RuntimeOwnership,
-    RuntimeRegistration,
+    ModelDraft, ProductAction, ProductSnapshot, RuntimeOwnership, RuntimeRegistration,
 };
 use crate::product::{Cancelled, ProductError};
 use serde::de::IgnoredAny;
@@ -577,20 +577,6 @@ fn can_hold_place(facts: &ProductSnapshot, placement: PlacementKind) -> bool {
     }
     // the loader's own reading of the version key; a text that does not parse is left to the write
     takes_profile(&facts.catalog.toml).unwrap_or(true)
-}
-
-/// The key of an available row that names `file` of `repo`.
-fn available_row(models: &[ModelSummary], repo: &str, file: &str) -> Option<String> {
-    models
-        .iter()
-        .find(|model| {
-            model.available
-                && model.model_ref.as_deref() == Some(repo)
-                && Path::new(&model.artifact)
-                    .file_name()
-                    .is_some_and(|name| name == file)
-        })
-        .map(|model| model.key.clone())
 }
 
 /// The words of a job that did not succeed: its error, else its message.

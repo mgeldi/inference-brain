@@ -641,7 +641,6 @@ fn a_name_that_climbs_out_of_a_folder_is_refused_before_anything_is_asked() {
         ("../widget-7b-gguf", FILE),
         ("acme lab/widget-7b-gguf", FILE),
         (REPO, "../Widget-7B-Q4_K_M.gguf"),
-        (REPO, "sub/Widget-7B-Q4_K_M.gguf"),
         (REPO, "C:Widget-7B-Q4_K_M.gguf"),
         (REPO, "notes.txt"),
         (REPO, ".."),
@@ -773,4 +772,90 @@ fn a_download_of_a_file_the_repository_does_not_have_is_refused_by_the_listing()
     let error =
         download(&fixture, "acme-lab/no-such-gguf", FILE, &digest).expect_err("no such repository");
     assert!(error.to_string().contains("is not on the hub"), "{error}");
+}
+
+/// The file of the fixtures, in a subfolder of the repository.
+const NESTED: &str = "UD-IQ4_XS/Widget-7B-Q4_K_M.gguf";
+
+/// The hub's answer for `REPO` whose one file is `NESTED`.
+fn nested_info(digest: &str, bytes: u64) -> Value {
+    let mut info = repo_info(digest, bytes, Some("mit"), false);
+    info["siblings"][2]["rfilename"] = Value::String(NESTED.to_owned());
+    info
+}
+
+#[test]
+fn a_file_in_a_subfolder_keeps_its_folder_and_leaves_no_staging_folder_behind() {
+    let (body, digest) = weights(300 * 1024);
+    let hub = FakeHub::start(
+        vec![(REPO, nested_info(&digest, body.len() as u64))],
+        serde_json::json!([]),
+        Serving::Whole(body.clone()),
+    );
+    let fixture = Fixture::at(&hub);
+
+    download(&fixture, REPO, NESTED, &digest).expect("the hub serves the nested file");
+
+    let target = target_of(&fixture.service.inner.paths)
+        .parent()
+        .expect("the folder")
+        .join("UD-IQ4_XS")
+        .join(FILE);
+    assert_eq!(
+        std::fs::read(&target).expect("the file is in its folder"),
+        body
+    );
+    assert!(
+        names_in(&fixture.service.inner.paths.staging).is_empty(),
+        "staging keeps folders of the finished job: {:?}",
+        fixture.tree()
+    );
+}
+
+#[test]
+fn cancelling_a_file_in_a_subfolder_prunes_its_staging_folders() {
+    let (body, digest) = weights(300 * 1024);
+    let hub = FakeHub::start(
+        vec![(REPO, nested_info(&digest, body.len() as u64))],
+        serde_json::json!([]),
+        Serving::Paced {
+            first: 128 * 1024,
+            body,
+        },
+    );
+    let fixture = Fixture::at(&hub);
+    let (job, service) = (fixture.job.clone(), fixture.service.clone());
+    let running = std::thread::spawn(move || {
+        service.run_action(
+            ProductAction::DownloadModel {
+                repo: REPO.to_owned(),
+                file: NESTED.to_owned(),
+                expected_sha256: digest,
+                add: None,
+            },
+            &job,
+        )
+    });
+    wait_until("the first bytes to be staged", PATIENCE, || {
+        fixture.snapshot().downloaded_bytes == 128 * 1024
+    });
+    fixture
+        .service
+        .cancel_job(fixture.job.id())
+        .expect("the job is running");
+    hub.release();
+
+    running
+        .join()
+        .expect("the job ended")
+        .expect_err("a cancelled download is not a success");
+
+    let paths = &fixture.service.inner.paths;
+    assert!(staged_parts(paths).is_empty(), "{:?}", fixture.tree());
+    assert!(
+        names_in(&paths.staging).is_empty(),
+        "staging keeps folders of the cancelled job: {:?}",
+        fixture.tree()
+    );
+    assert!(names_in(&paths.models).is_empty(), "{:?}", fixture.tree());
 }

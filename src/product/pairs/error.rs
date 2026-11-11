@@ -120,7 +120,7 @@ pub(crate) enum PairsError {
         value: String,
     },
     #[error(
-        "{name}: {field} = {value:?} is not a path inside the repository: folders and a file          joined by `/`, each of ASCII letters, digits, `.`, `_` and `-`, none a Windows device name"
+        "{name}: {field} = {value:?} is not a path inside the repository: folders and a file joined by `/`, each of ASCII letters, digits, `.`, `_` and `-`, none a Windows device name"
     )]
     RepoPath {
         name: String,

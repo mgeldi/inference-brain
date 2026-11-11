@@ -712,3 +712,16 @@ fn a_refusal_for_a_log_names_the_field_and_never_repeats_a_private_value() {
     let other = error_of("quality = \"good\"", "quality = \"great\"");
     assert_eq!(other.words(), other.to_string());
 }
+
+#[test]
+fn a_candidate_may_offer_a_model_file_in_a_folder_of_the_repository() {
+    let text = base().replacen(
+        "Example-Q4_K_M.gguf",
+        "UD-IQ4_XS/Example-A-00001-of-00004.gguf",
+        1,
+    );
+    let offers = check::parse("c.toml", &text).expect("a folder is fine");
+    assert_eq!(offers[0].file, "UD-IQ4_XS/Example-A-00001-of-00004.gguf");
+    let bad = base().replacen("Example-Q4_K_M.gguf", "UD/../Example-A.gguf", 1);
+    assert!(refusal(&bad).contains("model.file"));
+}

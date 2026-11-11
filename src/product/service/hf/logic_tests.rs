@@ -911,3 +911,19 @@ fn the_errors_of_the_safety_round_say_what_to_do() {
         assert!(placed.contains(want), "{want} missing from {placed}");
     }
 }
+
+#[test]
+fn the_staged_partial_is_counted_against_the_path_limit_too() {
+    let paths = ProductPaths::from_root(std::path::PathBuf::from("root"));
+    let file = "UD-IQ4_XS/Widget-UD-IQ4_XS-00001-of-00004.gguf";
+    let target = model_target(&paths, REPO, file).expect("a path of normal folders");
+    let part = super::download::Names::read(REPO, file)
+        .expect("a path of normal folders")
+        .part(&paths, &"a".repeat(64));
+    // `.<16 digits>.part` after the name, and `staging` for `models`, make the partial the longer.
+    let units = |path: &std::path::Path| path.to_string_lossy().chars().count();
+    let (target_units, part_units) = (units(&target), units(&part));
+    assert!(part_units > target_units);
+    assert!(refuse_unwritable_target(&part, Some(part_units - 1)).is_err());
+    assert!(refuse_unwritable_target(&part, Some(part_units)).is_ok());
+}
