@@ -52,12 +52,12 @@ pub(crate) const PER_TOKEN_SECONDS: f64 = 0.0006;
 pub(crate) const WORKING_DEPTH_TOKENS: u64 = 16_384;
 /// Below this rate a pair is left out of the list, tokens per second.
 pub(crate) const TOO_SLOW_TPS: f64 = 4.0;
-/// The rate as fast as one reads: no extra credit above it, tokens per second.
-pub(crate) const COMFORT_TPS: f64 = 25.0;
 /// From this rate on an estimate reads "fast", tokens per second.
 const FAST_TPS: f64 = 30.0;
 /// From this rate on an estimate reads "smooth", tokens per second.
 const SMOOTH_TPS: f64 = 12.0;
+/// From this rate on (the smooth line) a pair counts in full; below it, in proportion.
+pub(crate) const FULL_CREDIT_TPS: f64 = SMOOTH_TPS;
 
 const MIB: u64 = 1_048_576;
 const GB: f64 = 1e9;

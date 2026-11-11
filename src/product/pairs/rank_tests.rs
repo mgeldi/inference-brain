@@ -899,3 +899,67 @@ fn swift_is_not_offered_below_its_memory_floor() {
         assert!(list.left_out.too_big >= 1);
     }
 }
+
+#[test]
+fn the_score_gives_full_speed_credit_from_the_smooth_line() {
+    use super::rank::score_of;
+    use super::types::QualityTier::{Basic, Good, Strong, VeryStrong};
+    let context = 32_768;
+    assert_eq!(score_of(Good, 12.0, context), score_of(Good, 40.0, context));
+    assert!(score_of(Good, 7.0, context) > score_of(Basic, 30.0, context));
+    assert!(score_of(Good, 5.0, context) < score_of(Basic, 30.0, context));
+    assert!(score_of(VeryStrong, 10.0, context) > score_of(Strong, 30.0, context));
+    assert!(score_of(VeryStrong, 8.0, context) < score_of(Strong, 30.0, context));
+}
+
+/// A good model that reads a heavy file next to a basic one that is much faster, on a PC without
+/// a card: the good one answers slowly, the basic one smoothly.
+fn good_against_basic(good_bytes: u64) -> PairRecommendation {
+    let better = Spec {
+        size_bytes: good_bytes,
+        kv_heads: 2,
+        purposes: r#"["general"]"#,
+        ..Spec::new("example-better", "example-org/Example-Better-GGUF")
+    };
+    let faster = Spec {
+        quality: "basic",
+        size_bytes: 1_000_000_000,
+        kv_heads: 2,
+        purposes: r#"["general"]"#,
+        ..Spec::new("example-faster", "example-org/Example-Faster-GGUF")
+    };
+    let offers = offers_of(&[better, faster]);
+    let refs = offers.iter().collect::<Vec<_>>();
+    recommend(&Fixture::new(None, 32).world(), &refs)
+}
+
+#[test]
+fn a_better_pair_at_a_usable_speed_leads_and_the_faster_weaker_one_is_faster() {
+    let recommendation = good_against_basic(5_027_783_488);
+    let general = list(&recommendation, Purpose::General);
+    assert_eq!(top(general).id, "example-better");
+    assert_eq!(
+        top(general).speed,
+        Some(PairSpeed::Estimated {
+            class: SpeedClass::Slow
+        })
+    );
+    assert_eq!(top(general).lead, Some(PairLead::BestButSlow));
+    let first = &general.alternatives[0];
+    assert_eq!(
+        (first.id.as_str(), first.role),
+        ("example-faster", PairRole::Faster)
+    );
+}
+
+#[test]
+fn below_the_usable_speed_a_better_pair_loses_to_a_faster_one() {
+    let recommendation = good_against_basic(10_000_000_000);
+    let general = list(&recommendation, Purpose::General);
+    assert_eq!(top(general).id, "example-faster");
+    let first = &general.alternatives[0];
+    assert_eq!(
+        (first.id.as_str(), first.role),
+        ("example-better", PairRole::BetterAnswers)
+    );
+}

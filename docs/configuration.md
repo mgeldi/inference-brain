@@ -1523,7 +1523,7 @@ the same kind the engine with the better place in the engine ranking stays.
   a second, else slow)
   is shown, always marked as estimated; an estimate is never shown as a number.
 - **The order.** A current pair comes before a `legacy` one, then a pair that may lead (`leads` is
-  `anywhere`, or the pair is backed here), then a pair without a caution (a pair with an applicable `balanced` statement counts as without one), then: quality (1 to 4 points) x the speed (full from 25 tokens a second) x a factor for
+  `anywhere`, or the pair is backed here), then a pair without a caution (a pair with an applicable `balanced` statement counts as without one), then: quality (1 to 4 points) x the speed (full from 12 tokens a second, the smooth line, and in proportion below it) x a factor for
   the context (1.0 from 32K tokens, 0.85 from 16K, 0.65 from 8K, 0.5 below). A pair under 4 tokens a
   second is left out unless every pair is. The top is the best, and its **lead** says why it is the
   top: the best answers at a comfortable speed that fit this PC, the only pair of the list that

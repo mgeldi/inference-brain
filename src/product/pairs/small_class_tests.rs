@@ -12,13 +12,11 @@ const SWIFT: &str = "strata-swift-1-5-iq3-s";
 const XS: &str = "qwen3.6-35b-a3b-iq4-xs";
 
 /// (card GiB, RAM GiB, the top for general use, the top for coding), by the machine's nominal sizes.
-/// The Qwen3.5 2B model is the top of the 8 GiB class: it leads only where backed, so the 4B model
-/// stays the top wherever it fits.
 const TOPS: [(u64, u64, &str, &str); 17] = [
     (0, 8, "qwen3.5-2b", ""),
     (0, 16, "qwen3.5-4b", "qwen3.5-4b"),
     (0, 32, "gpt-oss-20b", "gpt-oss-20b"),
-    (0, 128, "gpt-oss-20b", "gpt-oss-20b"),
+    (0, 128, "gpt-oss-120b", "gpt-oss-120b"),
     (8, 16, "gpt-oss-20b", "gpt-oss-20b"),
     (8, 32, XS, XS),
     (12, 16, "gpt-oss-20b", "gpt-oss-20b"),

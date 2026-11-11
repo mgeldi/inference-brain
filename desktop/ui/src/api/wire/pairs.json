@@ -1865,7 +1865,7 @@
       }
     ]
   },
-  "nocard_128_better_answers": {
+  "nocard_128": {
     "basis": "estimated",
     "machine": {
       "judged_on": {
@@ -1881,23 +1881,23 @@
       {
         "purpose": "general",
         "top": {
-          "id": "gpt-oss-20b",
-          "label": "gpt-oss 20B",
-          "summary": "An open-weight mixture-of-experts model for reasoning, chat and code, in which only a few experts work on each token.",
-          "summary_de": "Ein Mixture-of-Experts-Modell mit offenen Gewichten für Schlussfolgern, Chat und Code, bei dem je Token nur wenige Experten arbeiten.",
+          "id": "gpt-oss-120b",
+          "label": "gpt-oss 120B",
+          "summary": "The larger open-weight mixture-of-experts model of the gpt-oss family, for demanding reasoning and code.",
+          "summary_de": "Das größere Mixture-of-Experts-Modell der gpt-oss-Familie mit offenen Gewichten, für anspruchsvolles Schlussfolgern und Code.",
           "role": "recommended",
           "backend": "llama-cpp",
           "engine_installed": null,
           "engine_route": {
             "kind": "automatic"
           },
-          "repo": "ggml-org/gpt-oss-20b-GGUF",
-          "file": "gpt-oss-20b-MXFP4.gguf",
+          "repo": "ggml-org/gpt-oss-120b-GGUF",
+          "file": "gpt-oss-120b-MXFP4.gguf",
           "quant": "MXFP4",
           "licence": "apache-2.0",
-          "size_bytes": 12109566624,
+          "size_bytes": 63387346208,
           "already_here": null,
-          "quality": "strong",
+          "quality": "very_strong",
           "purposes": [
             "general",
             "coding"
@@ -1906,86 +1906,43 @@
             "kind": "processor",
             "context": 32768,
             "card_mib": null,
-            "ram_mib": 14108,
+            "ram_mib": 63778,
             "gpu_layers": 0
           },
           "speed": {
             "kind": "estimated",
-            "class": "smooth"
+            "class": "slow"
           },
-          "download_bytes": 12109566624,
-          "download_seconds": 969,
+          "download_bytes": 63387346208,
+          "download_seconds": 5071,
           "reference_mbit": 100,
           "setup": {
             "kind": "one_button"
           },
-          "lead": "best_balance",
-          "needs_card_mib": 15004,
-          "needs_ram_mib": 17274,
+          "lead": "best_but_slow",
+          "needs_card_mib": 67278,
+          "needs_ram_mib": 82733,
           "basis": "estimated"
         },
         "alternatives": [
           {
-            "id": "gpt-oss-120b",
-            "label": "gpt-oss 120B",
-            "summary": "The larger open-weight mixture-of-experts model of the gpt-oss family, for demanding reasoning and code.",
-            "summary_de": "Das größere Mixture-of-Experts-Modell der gpt-oss-Familie mit offenen Gewichten, für anspruchsvolles Schlussfolgern und Code.",
-            "role": "better_answers",
-            "backend": "llama-cpp",
-            "engine_installed": null,
-            "engine_route": {
-              "kind": "automatic"
-            },
-            "repo": "ggml-org/gpt-oss-120b-GGUF",
-            "file": "gpt-oss-120b-MXFP4.gguf",
-            "quant": "MXFP4",
-            "licence": "apache-2.0",
-            "size_bytes": 63387346208,
-            "already_here": null,
-            "quality": "very_strong",
-            "purposes": [
-              "general",
-              "coding"
-            ],
-            "placement": {
-              "kind": "processor",
-              "context": 32768,
-              "card_mib": null,
-              "ram_mib": 63778,
-              "gpu_layers": 0
-            },
-            "speed": {
-              "kind": "estimated",
-              "class": "slow"
-            },
-            "download_bytes": 63387346208,
-            "download_seconds": 5071,
-            "reference_mbit": 100,
-            "setup": {
-              "kind": "one_button"
-            },
-            "needs_card_mib": 67278,
-            "needs_ram_mib": 82733,
-            "basis": "estimated"
-          },
-          {
-            "id": "qwen3.5-4b",
-            "label": "Qwen3.5 4B",
-            "summary": "A compact model for chat, writing and simple code; small enough for a PC without a graphics card.",
-            "summary_de": "Ein kompaktes Modell für Chat, Texte und einfachen Code; klein genug für einen PC ohne Grafikkarte.",
+            "id": "gpt-oss-20b",
+            "label": "gpt-oss 20B",
+            "summary": "An open-weight mixture-of-experts model for reasoning, chat and code, in which only a few experts work on each token.",
+            "summary_de": "Ein Mixture-of-Experts-Modell mit offenen Gewichten für Schlussfolgern, Chat und Code, bei dem je Token nur wenige Experten arbeiten.",
             "role": "smaller_download",
             "backend": "llama-cpp",
             "engine_installed": null,
             "engine_route": {
               "kind": "automatic"
             },
-            "repo": "unsloth/Qwen3.5-4B-GGUF",
-            "file": "Qwen3.5-4B-Q4_K_M.gguf",
-            "quant": "Q4_K_M",
+            "repo": "ggml-org/gpt-oss-20b-GGUF",
+            "file": "gpt-oss-20b-MXFP4.gguf",
+            "quant": "MXFP4",
             "licence": "apache-2.0",
-            "size_bytes": 2740937888,
+            "size_bytes": 12109566624,
             "already_here": null,
-            "quality": "good",
+            "quality": "strong",
             "purposes": [
               "general",
               "coding"
@@ -1994,21 +1951,21 @@
               "kind": "processor",
               "context": 32768,
               "card_mib": null,
-              "ram_mib": 7733,
+              "ram_mib": 14108,
               "gpu_layers": 0
             },
             "speed": {
               "kind": "estimated",
-              "class": "slow"
+              "class": "smooth"
             },
-            "download_bytes": 2740937888,
-            "download_seconds": 220,
+            "download_bytes": 12109566624,
+            "download_seconds": 969,
             "reference_mbit": 100,
             "setup": {
               "kind": "one_button"
             },
-            "needs_card_mib": 6709,
-            "needs_ram_mib": 8757,
+            "needs_card_mib": 15004,
+            "needs_ram_mib": 17274,
             "basis": "estimated"
           },
           {
@@ -2053,29 +2010,72 @@
             "needs_card_mib": 20903,
             "needs_ram_mib": 24763,
             "basis": "estimated"
+          },
+          {
+            "id": "qwen3.5-4b",
+            "label": "Qwen3.5 4B",
+            "summary": "A compact model for chat, writing and simple code; small enough for a PC without a graphics card.",
+            "summary_de": "Ein kompaktes Modell für Chat, Texte und einfachen Code; klein genug für einen PC ohne Grafikkarte.",
+            "role": "also_good",
+            "backend": "llama-cpp",
+            "engine_installed": null,
+            "engine_route": {
+              "kind": "automatic"
+            },
+            "repo": "unsloth/Qwen3.5-4B-GGUF",
+            "file": "Qwen3.5-4B-Q4_K_M.gguf",
+            "quant": "Q4_K_M",
+            "licence": "apache-2.0",
+            "size_bytes": 2740937888,
+            "already_here": null,
+            "quality": "good",
+            "purposes": [
+              "general",
+              "coding"
+            ],
+            "placement": {
+              "kind": "processor",
+              "context": 32768,
+              "card_mib": null,
+              "ram_mib": 7733,
+              "gpu_layers": 0
+            },
+            "speed": {
+              "kind": "estimated",
+              "class": "slow"
+            },
+            "download_bytes": 2740937888,
+            "download_seconds": 220,
+            "reference_mbit": 100,
+            "setup": {
+              "kind": "one_button"
+            },
+            "needs_card_mib": 6709,
+            "needs_ram_mib": 8757,
+            "basis": "estimated"
           }
         ],
         "by_engine": [
           {
             "backend": "llama-cpp",
             "top": {
-              "id": "gpt-oss-20b",
-              "label": "gpt-oss 20B",
-              "summary": "An open-weight mixture-of-experts model for reasoning, chat and code, in which only a few experts work on each token.",
-              "summary_de": "Ein Mixture-of-Experts-Modell mit offenen Gewichten für Schlussfolgern, Chat und Code, bei dem je Token nur wenige Experten arbeiten.",
+              "id": "gpt-oss-120b",
+              "label": "gpt-oss 120B",
+              "summary": "The larger open-weight mixture-of-experts model of the gpt-oss family, for demanding reasoning and code.",
+              "summary_de": "Das größere Mixture-of-Experts-Modell der gpt-oss-Familie mit offenen Gewichten, für anspruchsvolles Schlussfolgern und Code.",
               "role": "recommended",
               "backend": "llama-cpp",
               "engine_installed": null,
               "engine_route": {
                 "kind": "automatic"
               },
-              "repo": "ggml-org/gpt-oss-20b-GGUF",
-              "file": "gpt-oss-20b-MXFP4.gguf",
+              "repo": "ggml-org/gpt-oss-120b-GGUF",
+              "file": "gpt-oss-120b-MXFP4.gguf",
               "quant": "MXFP4",
               "licence": "apache-2.0",
-              "size_bytes": 12109566624,
+              "size_bytes": 63387346208,
               "already_here": null,
-              "quality": "strong",
+              "quality": "very_strong",
               "purposes": [
                 "general",
                 "coding"
@@ -2084,86 +2084,43 @@
                 "kind": "processor",
                 "context": 32768,
                 "card_mib": null,
-                "ram_mib": 14108,
+                "ram_mib": 63778,
                 "gpu_layers": 0
               },
               "speed": {
                 "kind": "estimated",
-                "class": "smooth"
+                "class": "slow"
               },
-              "download_bytes": 12109566624,
-              "download_seconds": 969,
+              "download_bytes": 63387346208,
+              "download_seconds": 5071,
               "reference_mbit": 100,
               "setup": {
                 "kind": "one_button"
               },
-              "lead": "best_balance",
-              "needs_card_mib": 15004,
-              "needs_ram_mib": 17274,
+              "lead": "best_but_slow",
+              "needs_card_mib": 67278,
+              "needs_ram_mib": 82733,
               "basis": "estimated"
             },
             "alternatives": [
               {
-                "id": "gpt-oss-120b",
-                "label": "gpt-oss 120B",
-                "summary": "The larger open-weight mixture-of-experts model of the gpt-oss family, for demanding reasoning and code.",
-                "summary_de": "Das größere Mixture-of-Experts-Modell der gpt-oss-Familie mit offenen Gewichten, für anspruchsvolles Schlussfolgern und Code.",
-                "role": "better_answers",
-                "backend": "llama-cpp",
-                "engine_installed": null,
-                "engine_route": {
-                  "kind": "automatic"
-                },
-                "repo": "ggml-org/gpt-oss-120b-GGUF",
-                "file": "gpt-oss-120b-MXFP4.gguf",
-                "quant": "MXFP4",
-                "licence": "apache-2.0",
-                "size_bytes": 63387346208,
-                "already_here": null,
-                "quality": "very_strong",
-                "purposes": [
-                  "general",
-                  "coding"
-                ],
-                "placement": {
-                  "kind": "processor",
-                  "context": 32768,
-                  "card_mib": null,
-                  "ram_mib": 63778,
-                  "gpu_layers": 0
-                },
-                "speed": {
-                  "kind": "estimated",
-                  "class": "slow"
-                },
-                "download_bytes": 63387346208,
-                "download_seconds": 5071,
-                "reference_mbit": 100,
-                "setup": {
-                  "kind": "one_button"
-                },
-                "needs_card_mib": 67278,
-                "needs_ram_mib": 82733,
-                "basis": "estimated"
-              },
-              {
-                "id": "qwen3.5-4b",
-                "label": "Qwen3.5 4B",
-                "summary": "A compact model for chat, writing and simple code; small enough for a PC without a graphics card.",
-                "summary_de": "Ein kompaktes Modell für Chat, Texte und einfachen Code; klein genug für einen PC ohne Grafikkarte.",
+                "id": "gpt-oss-20b",
+                "label": "gpt-oss 20B",
+                "summary": "An open-weight mixture-of-experts model for reasoning, chat and code, in which only a few experts work on each token.",
+                "summary_de": "Ein Mixture-of-Experts-Modell mit offenen Gewichten für Schlussfolgern, Chat und Code, bei dem je Token nur wenige Experten arbeiten.",
                 "role": "smaller_download",
                 "backend": "llama-cpp",
                 "engine_installed": null,
                 "engine_route": {
                   "kind": "automatic"
                 },
-                "repo": "unsloth/Qwen3.5-4B-GGUF",
-                "file": "Qwen3.5-4B-Q4_K_M.gguf",
-                "quant": "Q4_K_M",
+                "repo": "ggml-org/gpt-oss-20b-GGUF",
+                "file": "gpt-oss-20b-MXFP4.gguf",
+                "quant": "MXFP4",
                 "licence": "apache-2.0",
-                "size_bytes": 2740937888,
+                "size_bytes": 12109566624,
                 "already_here": null,
-                "quality": "good",
+                "quality": "strong",
                 "purposes": [
                   "general",
                   "coding"
@@ -2172,21 +2129,21 @@
                   "kind": "processor",
                   "context": 32768,
                   "card_mib": null,
-                  "ram_mib": 7733,
+                  "ram_mib": 14108,
                   "gpu_layers": 0
                 },
                 "speed": {
                   "kind": "estimated",
-                  "class": "slow"
+                  "class": "smooth"
                 },
-                "download_bytes": 2740937888,
-                "download_seconds": 220,
+                "download_bytes": 12109566624,
+                "download_seconds": 969,
                 "reference_mbit": 100,
                 "setup": {
                   "kind": "one_button"
                 },
-                "needs_card_mib": 6709,
-                "needs_ram_mib": 8757,
+                "needs_card_mib": 15004,
+                "needs_ram_mib": 17274,
                 "basis": "estimated"
               },
               {
@@ -2230,6 +2187,49 @@
                 },
                 "needs_card_mib": 20903,
                 "needs_ram_mib": 24763,
+                "basis": "estimated"
+              },
+              {
+                "id": "qwen3.5-4b",
+                "label": "Qwen3.5 4B",
+                "summary": "A compact model for chat, writing and simple code; small enough for a PC without a graphics card.",
+                "summary_de": "Ein kompaktes Modell für Chat, Texte und einfachen Code; klein genug für einen PC ohne Grafikkarte.",
+                "role": "also_good",
+                "backend": "llama-cpp",
+                "engine_installed": null,
+                "engine_route": {
+                  "kind": "automatic"
+                },
+                "repo": "unsloth/Qwen3.5-4B-GGUF",
+                "file": "Qwen3.5-4B-Q4_K_M.gguf",
+                "quant": "Q4_K_M",
+                "licence": "apache-2.0",
+                "size_bytes": 2740937888,
+                "already_here": null,
+                "quality": "good",
+                "purposes": [
+                  "general",
+                  "coding"
+                ],
+                "placement": {
+                  "kind": "processor",
+                  "context": 32768,
+                  "card_mib": null,
+                  "ram_mib": 7733,
+                  "gpu_layers": 0
+                },
+                "speed": {
+                  "kind": "estimated",
+                  "class": "slow"
+                },
+                "download_bytes": 2740937888,
+                "download_seconds": 220,
+                "reference_mbit": 100,
+                "setup": {
+                  "kind": "one_button"
+                },
+                "needs_card_mib": 6709,
+                "needs_ram_mib": 8757,
                 "basis": "estimated"
               }
             ]
@@ -2246,23 +2246,23 @@
       {
         "purpose": "coding",
         "top": {
-          "id": "gpt-oss-20b",
-          "label": "gpt-oss 20B",
-          "summary": "An open-weight mixture-of-experts model for reasoning, chat and code, in which only a few experts work on each token.",
-          "summary_de": "Ein Mixture-of-Experts-Modell mit offenen Gewichten für Schlussfolgern, Chat und Code, bei dem je Token nur wenige Experten arbeiten.",
+          "id": "gpt-oss-120b",
+          "label": "gpt-oss 120B",
+          "summary": "The larger open-weight mixture-of-experts model of the gpt-oss family, for demanding reasoning and code.",
+          "summary_de": "Das größere Mixture-of-Experts-Modell der gpt-oss-Familie mit offenen Gewichten, für anspruchsvolles Schlussfolgern und Code.",
           "role": "recommended",
           "backend": "llama-cpp",
           "engine_installed": null,
           "engine_route": {
             "kind": "automatic"
           },
-          "repo": "ggml-org/gpt-oss-20b-GGUF",
-          "file": "gpt-oss-20b-MXFP4.gguf",
+          "repo": "ggml-org/gpt-oss-120b-GGUF",
+          "file": "gpt-oss-120b-MXFP4.gguf",
           "quant": "MXFP4",
           "licence": "apache-2.0",
-          "size_bytes": 12109566624,
+          "size_bytes": 63387346208,
           "already_here": null,
-          "quality": "strong",
+          "quality": "very_strong",
           "purposes": [
             "general",
             "coding"
@@ -2271,86 +2271,43 @@
             "kind": "processor",
             "context": 32768,
             "card_mib": null,
-            "ram_mib": 14108,
+            "ram_mib": 63778,
             "gpu_layers": 0
           },
           "speed": {
             "kind": "estimated",
-            "class": "smooth"
+            "class": "slow"
           },
-          "download_bytes": 12109566624,
-          "download_seconds": 969,
+          "download_bytes": 63387346208,
+          "download_seconds": 5071,
           "reference_mbit": 100,
           "setup": {
             "kind": "one_button"
           },
-          "lead": "best_balance",
-          "needs_card_mib": 15004,
-          "needs_ram_mib": 17274,
+          "lead": "best_but_slow",
+          "needs_card_mib": 67278,
+          "needs_ram_mib": 82733,
           "basis": "estimated"
         },
         "alternatives": [
           {
-            "id": "gpt-oss-120b",
-            "label": "gpt-oss 120B",
-            "summary": "The larger open-weight mixture-of-experts model of the gpt-oss family, for demanding reasoning and code.",
-            "summary_de": "Das größere Mixture-of-Experts-Modell der gpt-oss-Familie mit offenen Gewichten, für anspruchsvolles Schlussfolgern und Code.",
-            "role": "better_answers",
-            "backend": "llama-cpp",
-            "engine_installed": null,
-            "engine_route": {
-              "kind": "automatic"
-            },
-            "repo": "ggml-org/gpt-oss-120b-GGUF",
-            "file": "gpt-oss-120b-MXFP4.gguf",
-            "quant": "MXFP4",
-            "licence": "apache-2.0",
-            "size_bytes": 63387346208,
-            "already_here": null,
-            "quality": "very_strong",
-            "purposes": [
-              "general",
-              "coding"
-            ],
-            "placement": {
-              "kind": "processor",
-              "context": 32768,
-              "card_mib": null,
-              "ram_mib": 63778,
-              "gpu_layers": 0
-            },
-            "speed": {
-              "kind": "estimated",
-              "class": "slow"
-            },
-            "download_bytes": 63387346208,
-            "download_seconds": 5071,
-            "reference_mbit": 100,
-            "setup": {
-              "kind": "one_button"
-            },
-            "needs_card_mib": 67278,
-            "needs_ram_mib": 82733,
-            "basis": "estimated"
-          },
-          {
-            "id": "qwen3.5-4b",
-            "label": "Qwen3.5 4B",
-            "summary": "A compact model for chat, writing and simple code; small enough for a PC without a graphics card.",
-            "summary_de": "Ein kompaktes Modell für Chat, Texte und einfachen Code; klein genug für einen PC ohne Grafikkarte.",
+            "id": "gpt-oss-20b",
+            "label": "gpt-oss 20B",
+            "summary": "An open-weight mixture-of-experts model for reasoning, chat and code, in which only a few experts work on each token.",
+            "summary_de": "Ein Mixture-of-Experts-Modell mit offenen Gewichten für Schlussfolgern, Chat und Code, bei dem je Token nur wenige Experten arbeiten.",
             "role": "smaller_download",
             "backend": "llama-cpp",
             "engine_installed": null,
             "engine_route": {
               "kind": "automatic"
             },
-            "repo": "unsloth/Qwen3.5-4B-GGUF",
-            "file": "Qwen3.5-4B-Q4_K_M.gguf",
-            "quant": "Q4_K_M",
+            "repo": "ggml-org/gpt-oss-20b-GGUF",
+            "file": "gpt-oss-20b-MXFP4.gguf",
+            "quant": "MXFP4",
             "licence": "apache-2.0",
-            "size_bytes": 2740937888,
+            "size_bytes": 12109566624,
             "already_here": null,
-            "quality": "good",
+            "quality": "strong",
             "purposes": [
               "general",
               "coding"
@@ -2359,21 +2316,21 @@
               "kind": "processor",
               "context": 32768,
               "card_mib": null,
-              "ram_mib": 7733,
+              "ram_mib": 14108,
               "gpu_layers": 0
             },
             "speed": {
               "kind": "estimated",
-              "class": "slow"
+              "class": "smooth"
             },
-            "download_bytes": 2740937888,
-            "download_seconds": 220,
+            "download_bytes": 12109566624,
+            "download_seconds": 969,
             "reference_mbit": 100,
             "setup": {
               "kind": "one_button"
             },
-            "needs_card_mib": 6709,
-            "needs_ram_mib": 8757,
+            "needs_card_mib": 15004,
+            "needs_ram_mib": 17274,
             "basis": "estimated"
           },
           {
@@ -2418,29 +2375,72 @@
             "needs_card_mib": 20903,
             "needs_ram_mib": 24763,
             "basis": "estimated"
+          },
+          {
+            "id": "qwen3.5-4b",
+            "label": "Qwen3.5 4B",
+            "summary": "A compact model for chat, writing and simple code; small enough for a PC without a graphics card.",
+            "summary_de": "Ein kompaktes Modell für Chat, Texte und einfachen Code; klein genug für einen PC ohne Grafikkarte.",
+            "role": "also_good",
+            "backend": "llama-cpp",
+            "engine_installed": null,
+            "engine_route": {
+              "kind": "automatic"
+            },
+            "repo": "unsloth/Qwen3.5-4B-GGUF",
+            "file": "Qwen3.5-4B-Q4_K_M.gguf",
+            "quant": "Q4_K_M",
+            "licence": "apache-2.0",
+            "size_bytes": 2740937888,
+            "already_here": null,
+            "quality": "good",
+            "purposes": [
+              "general",
+              "coding"
+            ],
+            "placement": {
+              "kind": "processor",
+              "context": 32768,
+              "card_mib": null,
+              "ram_mib": 7733,
+              "gpu_layers": 0
+            },
+            "speed": {
+              "kind": "estimated",
+              "class": "slow"
+            },
+            "download_bytes": 2740937888,
+            "download_seconds": 220,
+            "reference_mbit": 100,
+            "setup": {
+              "kind": "one_button"
+            },
+            "needs_card_mib": 6709,
+            "needs_ram_mib": 8757,
+            "basis": "estimated"
           }
         ],
         "by_engine": [
           {
             "backend": "llama-cpp",
             "top": {
-              "id": "gpt-oss-20b",
-              "label": "gpt-oss 20B",
-              "summary": "An open-weight mixture-of-experts model for reasoning, chat and code, in which only a few experts work on each token.",
-              "summary_de": "Ein Mixture-of-Experts-Modell mit offenen Gewichten für Schlussfolgern, Chat und Code, bei dem je Token nur wenige Experten arbeiten.",
+              "id": "gpt-oss-120b",
+              "label": "gpt-oss 120B",
+              "summary": "The larger open-weight mixture-of-experts model of the gpt-oss family, for demanding reasoning and code.",
+              "summary_de": "Das größere Mixture-of-Experts-Modell der gpt-oss-Familie mit offenen Gewichten, für anspruchsvolles Schlussfolgern und Code.",
               "role": "recommended",
               "backend": "llama-cpp",
               "engine_installed": null,
               "engine_route": {
                 "kind": "automatic"
               },
-              "repo": "ggml-org/gpt-oss-20b-GGUF",
-              "file": "gpt-oss-20b-MXFP4.gguf",
+              "repo": "ggml-org/gpt-oss-120b-GGUF",
+              "file": "gpt-oss-120b-MXFP4.gguf",
               "quant": "MXFP4",
               "licence": "apache-2.0",
-              "size_bytes": 12109566624,
+              "size_bytes": 63387346208,
               "already_here": null,
-              "quality": "strong",
+              "quality": "very_strong",
               "purposes": [
                 "general",
                 "coding"
@@ -2449,86 +2449,43 @@
                 "kind": "processor",
                 "context": 32768,
                 "card_mib": null,
-                "ram_mib": 14108,
+                "ram_mib": 63778,
                 "gpu_layers": 0
               },
               "speed": {
                 "kind": "estimated",
-                "class": "smooth"
+                "class": "slow"
               },
-              "download_bytes": 12109566624,
-              "download_seconds": 969,
+              "download_bytes": 63387346208,
+              "download_seconds": 5071,
               "reference_mbit": 100,
               "setup": {
                 "kind": "one_button"
               },
-              "lead": "best_balance",
-              "needs_card_mib": 15004,
-              "needs_ram_mib": 17274,
+              "lead": "best_but_slow",
+              "needs_card_mib": 67278,
+              "needs_ram_mib": 82733,
               "basis": "estimated"
             },
             "alternatives": [
               {
-                "id": "gpt-oss-120b",
-                "label": "gpt-oss 120B",
-                "summary": "The larger open-weight mixture-of-experts model of the gpt-oss family, for demanding reasoning and code.",
-                "summary_de": "Das größere Mixture-of-Experts-Modell der gpt-oss-Familie mit offenen Gewichten, für anspruchsvolles Schlussfolgern und Code.",
-                "role": "better_answers",
-                "backend": "llama-cpp",
-                "engine_installed": null,
-                "engine_route": {
-                  "kind": "automatic"
-                },
-                "repo": "ggml-org/gpt-oss-120b-GGUF",
-                "file": "gpt-oss-120b-MXFP4.gguf",
-                "quant": "MXFP4",
-                "licence": "apache-2.0",
-                "size_bytes": 63387346208,
-                "already_here": null,
-                "quality": "very_strong",
-                "purposes": [
-                  "general",
-                  "coding"
-                ],
-                "placement": {
-                  "kind": "processor",
-                  "context": 32768,
-                  "card_mib": null,
-                  "ram_mib": 63778,
-                  "gpu_layers": 0
-                },
-                "speed": {
-                  "kind": "estimated",
-                  "class": "slow"
-                },
-                "download_bytes": 63387346208,
-                "download_seconds": 5071,
-                "reference_mbit": 100,
-                "setup": {
-                  "kind": "one_button"
-                },
-                "needs_card_mib": 67278,
-                "needs_ram_mib": 82733,
-                "basis": "estimated"
-              },
-              {
-                "id": "qwen3.5-4b",
-                "label": "Qwen3.5 4B",
-                "summary": "A compact model for chat, writing and simple code; small enough for a PC without a graphics card.",
-                "summary_de": "Ein kompaktes Modell für Chat, Texte und einfachen Code; klein genug für einen PC ohne Grafikkarte.",
+                "id": "gpt-oss-20b",
+                "label": "gpt-oss 20B",
+                "summary": "An open-weight mixture-of-experts model for reasoning, chat and code, in which only a few experts work on each token.",
+                "summary_de": "Ein Mixture-of-Experts-Modell mit offenen Gewichten für Schlussfolgern, Chat und Code, bei dem je Token nur wenige Experten arbeiten.",
                 "role": "smaller_download",
                 "backend": "llama-cpp",
                 "engine_installed": null,
                 "engine_route": {
                   "kind": "automatic"
                 },
-                "repo": "unsloth/Qwen3.5-4B-GGUF",
-                "file": "Qwen3.5-4B-Q4_K_M.gguf",
-                "quant": "Q4_K_M",
+                "repo": "ggml-org/gpt-oss-20b-GGUF",
+                "file": "gpt-oss-20b-MXFP4.gguf",
+                "quant": "MXFP4",
                 "licence": "apache-2.0",
-                "size_bytes": 2740937888,
+                "size_bytes": 12109566624,
                 "already_here": null,
-                "quality": "good",
+                "quality": "strong",
                 "purposes": [
                   "general",
                   "coding"
@@ -2537,21 +2494,21 @@
                   "kind": "processor",
                   "context": 32768,
                   "card_mib": null,
-                  "ram_mib": 7733,
+                  "ram_mib": 14108,
                   "gpu_layers": 0
                 },
                 "speed": {
                   "kind": "estimated",
-                  "class": "slow"
+                  "class": "smooth"
                 },
-                "download_bytes": 2740937888,
-                "download_seconds": 220,
+                "download_bytes": 12109566624,
+                "download_seconds": 969,
                 "reference_mbit": 100,
                 "setup": {
                   "kind": "one_button"
                 },
-                "needs_card_mib": 6709,
-                "needs_ram_mib": 8757,
+                "needs_card_mib": 15004,
+                "needs_ram_mib": 17274,
                 "basis": "estimated"
               },
               {
@@ -2596,6 +2553,49 @@
                 "needs_card_mib": 20903,
                 "needs_ram_mib": 24763,
                 "basis": "estimated"
+              },
+              {
+                "id": "qwen3.5-4b",
+                "label": "Qwen3.5 4B",
+                "summary": "A compact model for chat, writing and simple code; small enough for a PC without a graphics card.",
+                "summary_de": "Ein kompaktes Modell für Chat, Texte und einfachen Code; klein genug für einen PC ohne Grafikkarte.",
+                "role": "also_good",
+                "backend": "llama-cpp",
+                "engine_installed": null,
+                "engine_route": {
+                  "kind": "automatic"
+                },
+                "repo": "unsloth/Qwen3.5-4B-GGUF",
+                "file": "Qwen3.5-4B-Q4_K_M.gguf",
+                "quant": "Q4_K_M",
+                "licence": "apache-2.0",
+                "size_bytes": 2740937888,
+                "already_here": null,
+                "quality": "good",
+                "purposes": [
+                  "general",
+                  "coding"
+                ],
+                "placement": {
+                  "kind": "processor",
+                  "context": 32768,
+                  "card_mib": null,
+                  "ram_mib": 7733,
+                  "gpu_layers": 0
+                },
+                "speed": {
+                  "kind": "estimated",
+                  "class": "slow"
+                },
+                "download_bytes": 2740937888,
+                "download_seconds": 220,
+                "reference_mbit": 100,
+                "setup": {
+                  "kind": "one_button"
+                },
+                "needs_card_mib": 6709,
+                "needs_ram_mib": 8757,
+                "basis": "estimated"
               }
             ]
           }
@@ -2606,6 +2606,226 @@
           "too_slow": 1,
           "disk_short": 0,
           "engine_unavailable": 0
+        }
+      }
+    ]
+  },
+  "better_answers": {
+    "basis": "estimated",
+    "machine": {
+      "judged_on": {
+        "kind": "processor",
+        "because": "no_card"
+      },
+      "card_mib": null,
+      "cards": 0,
+      "ram_mib": 32768,
+      "free_disk_bytes": 2199023255552
+    },
+    "lists": [
+      {
+        "purpose": "general",
+        "top": {
+          "id": "example-faster",
+          "label": "Example example-faster",
+          "summary": "An invented model for the tests.",
+          "summary_de": "Ein erfundenes Modell für die Tests.",
+          "role": "recommended",
+          "backend": "llama-cpp",
+          "engine_installed": null,
+          "engine_route": {
+            "kind": "automatic"
+          },
+          "repo": "example-org/Example-Faster-GGUF",
+          "file": "Example-Q4_K_M.gguf",
+          "quant": "Q4_K_M",
+          "licence": "apache-2.0",
+          "size_bytes": 1000000000,
+          "already_here": null,
+          "quality": "basic",
+          "purposes": [
+            "general"
+          ],
+          "placement": {
+            "kind": "processor",
+            "context": 32768,
+            "card_mib": null,
+            "ram_mib": 3129,
+            "gpu_layers": 0
+          },
+          "speed": {
+            "kind": "estimated",
+            "class": "fast"
+          },
+          "download_bytes": 1000000000,
+          "download_seconds": 80,
+          "reference_mbit": 100,
+          "setup": {
+            "kind": "one_button"
+          },
+          "lead": "best_balance",
+          "needs_card_mib": 4313,
+          "needs_ram_mib": 6361,
+          "basis": "estimated"
+        },
+        "alternatives": [
+          {
+            "id": "example-better",
+            "label": "Example example-better",
+            "summary": "An invented model for the tests.",
+            "summary_de": "Ein erfundenes Modell für die Tests.",
+            "role": "better_answers",
+            "backend": "llama-cpp",
+            "engine_installed": null,
+            "engine_route": {
+              "kind": "automatic"
+            },
+            "repo": "example-org/Example-Better-GGUF",
+            "file": "Example-Q4_K_M.gguf",
+            "quant": "Q4_K_M",
+            "licence": "apache-2.0",
+            "size_bytes": 10000000000,
+            "already_here": null,
+            "quality": "good",
+            "purposes": [
+              "general"
+            ],
+            "placement": {
+              "kind": "processor",
+              "context": 32768,
+              "card_mib": null,
+              "ram_mib": 11712,
+              "gpu_layers": 0
+            },
+            "speed": {
+              "kind": "estimated",
+              "class": "slow"
+            },
+            "download_bytes": 10000000000,
+            "download_seconds": 800,
+            "reference_mbit": 100,
+            "setup": {
+              "kind": "one_button"
+            },
+            "needs_card_mib": 12896,
+            "needs_ram_mib": 14944,
+            "basis": "estimated"
+          }
+        ],
+        "by_engine": [
+          {
+            "backend": "llama-cpp",
+            "top": {
+              "id": "example-faster",
+              "label": "Example example-faster",
+              "summary": "An invented model for the tests.",
+              "summary_de": "Ein erfundenes Modell für die Tests.",
+              "role": "recommended",
+              "backend": "llama-cpp",
+              "engine_installed": null,
+              "engine_route": {
+                "kind": "automatic"
+              },
+              "repo": "example-org/Example-Faster-GGUF",
+              "file": "Example-Q4_K_M.gguf",
+              "quant": "Q4_K_M",
+              "licence": "apache-2.0",
+              "size_bytes": 1000000000,
+              "already_here": null,
+              "quality": "basic",
+              "purposes": [
+                "general"
+              ],
+              "placement": {
+                "kind": "processor",
+                "context": 32768,
+                "card_mib": null,
+                "ram_mib": 3129,
+                "gpu_layers": 0
+              },
+              "speed": {
+                "kind": "estimated",
+                "class": "fast"
+              },
+              "download_bytes": 1000000000,
+              "download_seconds": 80,
+              "reference_mbit": 100,
+              "setup": {
+                "kind": "one_button"
+              },
+              "lead": "best_balance",
+              "needs_card_mib": 4313,
+              "needs_ram_mib": 6361,
+              "basis": "estimated"
+            },
+            "alternatives": [
+              {
+                "id": "example-better",
+                "label": "Example example-better",
+                "summary": "An invented model for the tests.",
+                "summary_de": "Ein erfundenes Modell für die Tests.",
+                "role": "better_answers",
+                "backend": "llama-cpp",
+                "engine_installed": null,
+                "engine_route": {
+                  "kind": "automatic"
+                },
+                "repo": "example-org/Example-Better-GGUF",
+                "file": "Example-Q4_K_M.gguf",
+                "quant": "Q4_K_M",
+                "licence": "apache-2.0",
+                "size_bytes": 10000000000,
+                "already_here": null,
+                "quality": "good",
+                "purposes": [
+                  "general"
+                ],
+                "placement": {
+                  "kind": "processor",
+                  "context": 32768,
+                  "card_mib": null,
+                  "ram_mib": 11712,
+                  "gpu_layers": 0
+                },
+                "speed": {
+                  "kind": "estimated",
+                  "class": "slow"
+                },
+                "download_bytes": 10000000000,
+                "download_seconds": 800,
+                "reference_mbit": 100,
+                "setup": {
+                  "kind": "one_button"
+                },
+                "needs_card_mib": 12896,
+                "needs_ram_mib": 14944,
+                "basis": "estimated"
+              }
+            ]
+          }
+        ],
+        "manual": [],
+        "left_out": {
+          "too_big": 0,
+          "too_slow": 0,
+          "disk_short": 0,
+          "engine_unavailable": 0
+        }
+      },
+      {
+        "purpose": "coding",
+        "top": null,
+        "alternatives": [],
+        "by_engine": [],
+        "manual": [],
+        "left_out": {
+          "too_big": 0,
+          "too_slow": 0,
+          "disk_short": 0,
+          "engine_unavailable": 0
+        },
+        "nothing": {
+          "because": "no_candidates"
         }
       }
     ]

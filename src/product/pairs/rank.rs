@@ -20,9 +20,11 @@
 //!    it, and otherwise ranks behind every current pair, caution or not. A pair that may not lead
 //!    (`leads = "where_backed"` where it is neither measured on this rig nor curated for this class)
 //!    ranks behind every pair that may, before the caution.
-//! 5. **Score** = quality points x min(1, speed / 25 tokens per second) x a factor for the context
+//! 5. **Score** = quality points x min(1, speed / 12 tokens per second, the smooth line) x a factor for the context
 //!    (1.0 from 32K, 0.85 from 16K, 0.65 from 8K, 0.5 below). Highest first; ties go to the faster,
 //!    then the smaller download, then the file order.
+//!    A better tier loses only to a worse one that is smooth (12 tokens per second or more) and the
+//!    better one is slower than 12 x (lower points / higher points).
 //! 6. **The top** is the best of the engines' picks (`engine_order`); an engine's pick is its pair with a
 //!    curated `balanced` statement for this class, else its first by `order`. **Alternatives** (at
 //!    most 3) are first the pairs curated `speed` and `quality` here, then, each a repository not yet
@@ -34,7 +36,7 @@
 use super::curation::{Curated, CuratedRole, Standing, measured_here};
 use super::judge::{self, DISK_MARGIN_BYTES};
 use super::offer::Offer;
-use super::speed::{self, COMFORT_TPS, TOO_SLOW_TPS};
+use super::speed::{self, FULL_CREDIT_TPS, TOO_SLOW_TPS};
 use super::types::{
     EngineList, JudgedOn, LeftOut, ManualBecause, NothingFits, Pair, PairBasis, PairLead,
     PairMachine, PairRecommendation, PairRole, PairSpeed, PickBasis, Placement, Pool, Purpose,
@@ -438,9 +440,9 @@ fn context_factor(context: u32) -> f64 {
 }
 
 /// quality x speed x context.
-fn score_of(quality: QualityTier, tokens_per_second: f64, context: u32) -> f64 {
+pub(super) fn score_of(quality: QualityTier, tokens_per_second: f64, context: u32) -> f64 {
     f64::from(points(quality))
-        * (tokens_per_second / COMFORT_TPS).min(1.0)
+        * (tokens_per_second / FULL_CREDIT_TPS).min(1.0)
         * context_factor(context)
 }
 

@@ -368,7 +368,6 @@ summary = "A small model for simple chat and short texts that runs on almost any
 summary_de = "Ein kleines Modell für einfachen Chat und kurze Texte, das auf fast jedem PC läuft, auch ohne Grafikkarte."
 backend = "llama-cpp"
 quality = "basic"
-leads = "where_backed"
 purposes = ["general"]
 context = 32768
 min_context = 8192

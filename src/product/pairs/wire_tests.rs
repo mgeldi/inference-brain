@@ -83,6 +83,26 @@ fn longer_memory() -> PairRecommendation {
     recommend(&Fixture::new(Some(16), 64).world(), &refs)
 }
 
+/// The better-answers role: a good model that answers slowly next to a basic one that is much faster.
+fn better_answers() -> PairRecommendation {
+    let better = Spec {
+        size_bytes: 10_000_000_000,
+        kv_heads: 2,
+        purposes: r#"["general"]"#,
+        ..Spec::new("example-better", "example-org/Example-Better-GGUF")
+    };
+    let faster = Spec {
+        quality: "basic",
+        size_bytes: 1_000_000_000,
+        kv_heads: 2,
+        purposes: r#"["general"]"#,
+        ..Spec::new("example-faster", "example-org/Example-Faster-GGUF")
+    };
+    let offers = offers_of(&[better, faster]);
+    let refs = offers.iter().collect::<Vec<_>>();
+    recommend(&Fixture::new(None, 32).world(), &refs)
+}
+
 /// A pair by hand next to the shipped ones, and the two reasons only an engine with a guided or
 /// adopt-only route can give: no shipped engine has one that reads GGUF as it comes, so the document
 /// states them on a pair by hand.
@@ -151,7 +171,8 @@ fn wire() -> Value {
         "card24": as_json(&pc(Some(24), 64)),
         "card8": as_json(&pc(Some(8), 16)),
         "nocard_16": as_json(&pc(None, 16)),
-        "nocard_128_better_answers": as_json(&pc(None, 128)),
+        "nocard_128": as_json(&pc(None, 128)),
+        "better_answers": as_json(&better_answers()),
         "nocard_8_coding_too_small": as_json(&pc(None, 8)),
         "small_card_processor": as_json(&pc(Some(4), 16)),
         "card_2_ram_unknown_too_small": as_json(&card_without_memory_reading()),
