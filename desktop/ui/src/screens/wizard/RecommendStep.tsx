@@ -88,7 +88,7 @@ function RecommendChoice({ product, nav }: { readonly product: ProductSnapshot; 
 
   return (
     <StepShell step="recommend" onGo={nav.go} onBack={nav.back} primary={primary}>
-      <StepHead title={t('wizard.recommend.title')} lead={t('wizard.recommend.lead')} />
+      <StepHead title={t('wizard.recommend.title')} lead={t('wizard.recommend.lead')} leadQuietWhenShort />
       {judged === null ? null : <Note className="mb-4">{judged}</Note>}
       <Purposes
         value={purpose}

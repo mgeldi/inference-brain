@@ -109,7 +109,7 @@ export function StepShell({ step, onGo, onBack, primary, children, backDisabled 
       <div className="grid min-h-0 flex-1 grid-cols-[280px_minmax(0,1fr)] max-[959px]:grid-cols-[56px_minmax(0,1fr)]">
         <Steps step={step} onGo={onGo} />
         <div className="min-h-0 overflow-auto">
-          <div className={cn('px-12 pt-9 pb-10 max-[959px]:px-6 max-[959px]:pt-6', wide ? 'max-w-[1100px]' : 'max-w-[760px]')}>{children}</div>
+          <div className={cn('px-12 pt-9 pb-10 max-[959px]:px-6 max-[959px]:pt-6 [@media(max-height:600px)]:pt-4', wide ? 'max-w-[1100px]' : 'max-w-[760px]')}>{children}</div>
         </div>
       </div>
       <footer className="flex h-16 flex-none items-center gap-2.5 border-t border-line pr-5 pl-7 max-[959px]:pl-4">
@@ -149,6 +149,8 @@ interface HeadProps {
   readonly lead: string;
   /** A glyph beside the title (the last step's "ready"). */
   readonly glyph?: ReactNode;
+  /** The lead is read by a screen reader only in a window too short for it (the recommendation, whose card needs the height). */
+  readonly leadQuietWhenShort?: boolean;
 }
 
 /**
@@ -156,7 +158,7 @@ interface HeadProps {
  * heading when it appears: a keyboard starts at the top of the new step and a screen reader says
  * which one it is.
  */
-export function StepHead({ title, lead, glyph }: HeadProps) {
+export function StepHead({ title, lead, glyph, leadQuietWhenShort = false }: HeadProps) {
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     heading.current?.focus({ preventScroll: true });
@@ -169,7 +171,7 @@ export function StepHead({ title, lead, glyph }: HeadProps) {
           {title}
         </h1>
       </div>
-      <p className="mt-1.5 mb-6 max-w-[64ch] text-fg-2">{lead}</p>
+      <p className={cn('mt-1.5 mb-6 max-w-[64ch] text-fg-2', leadQuietWhenShort && '[@media(max-height:600px)]:sr-only')}>{lead}</p>
     </>
   );
 }

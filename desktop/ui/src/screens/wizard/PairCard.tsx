@@ -34,7 +34,7 @@ interface Fact {
 
 function Facts({ facts }: { readonly facts: readonly Fact[] }) {
   return (
-    <span className="grid grid-cols-[minmax(112px,max-content)_minmax(0,1fr)] gap-x-4 gap-y-1">
+    <span className="grid grid-cols-[minmax(112px,max-content)_minmax(0,1fr)] gap-x-4 gap-y-1 [@media(max-height:600px)]:grid-cols-[max-content_minmax(0,1fr)_max-content_minmax(0,1fr)]">
       {facts.map((fact) => (
         <span key={fact.key} className="contents" data-fact={fact.key}>
           <span className="text-fg-2">{fact.label}</span>
@@ -74,7 +74,7 @@ function Chosen(props: { readonly pair: Pair; readonly machine: PairMachine | nu
   const label = runsOnWords(i18n, pair.placement, machine);
   const why = props.top ? leadWords(i18n, pair) : null;
   return (
-    <span className="grid gap-2.5">
+    <span className="grid gap-2.5 [@media(max-height:600px)]:gap-1.5">
       <span className="text-fg-2 [overflow-wrap:anywhere]">
         {pair.repo} {MIDDLE_DOT} {pair.quant}
       </span>
