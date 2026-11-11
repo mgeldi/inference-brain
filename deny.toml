@@ -12,7 +12,7 @@ version = 2
 # A RustSec vulnerability fails the check; a yanked release is a warning.
 yanked = "warn"
 # An ignored advisory is listed by id with the reason and the date to look at it again.
-# Both entries come with the desktop shell (the Tauri tree, docs/adr/0005-desktop-shell.md).
+# The first two come with the desktop shell (the Tauri tree, docs/adr/0005-desktop-shell.md).
 ignore = [
     # glib 0.18 `VariantStrIter` is unsound before glib 0.20. The crate is a transitive dependency of
     # tauri through wry and tao, which still use the GTK3 bindings (gtk 0.18, glib 0.18). The desktop
@@ -24,6 +24,14 @@ ignore = [
     # proc-macro-error 1.0.4 is unmaintained. It is a build-time proc-macro dependency of the GTK3
     # bindings, so it never runs in the shipped binary. Look again 2027-01-30.
     { id = "RUSTSEC-2024-0370", reason = "proc-macro-error 1.0.4, a build-time macro crate of the GTK3 bindings under tauri. Re-check 2027-01-30" },
+    # zvariant, zvariant_derive and zbus_names 4 are unmaintained; zbus 6 merges them. zbus 5 is reached
+    # by the Linux tray and D-Bus path (ksni, host-performance, systemd-scope) and by the desktop shell
+    # (directly, notify-rust under tauri-plugin-notification, tauri-plugin-single-instance). Not part
+    # of the Windows target. Migrate to zbus 6 once those Tauri plugins have; then drop these entries.
+    # Look again 2027-01-30.
+    { id = "RUSTSEC-2026-0370", reason = "zvariant, pulled in by zbus 5 (Linux tray and D-Bus path, desktop shell and its Tauri plugins), not the Windows target; migrate to zbus 6 when those plugins have. Re-check 2027-01-30" },
+    { id = "RUSTSEC-2026-0371", reason = "zbus_names, pulled in by zbus 5 (Linux tray and D-Bus path, desktop shell and its Tauri plugins), not the Windows target; migrate to zbus 6 when those plugins have. Re-check 2027-01-30" },
+    { id = "RUSTSEC-2026-0372", reason = "zvariant_derive, pulled in by zbus 5 (Linux tray and D-Bus path, desktop shell and its Tauri plugins), not the Windows target; migrate to zbus 6 when those plugins have. Re-check 2027-01-30" },
 ]
 
 [licenses]
