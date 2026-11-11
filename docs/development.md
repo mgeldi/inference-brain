@@ -376,6 +376,14 @@ browser specs, the Chromium that the pinned `@playwright/test` wants. The Playwr
 needs a newer browser (`pnpm --dir desktop/ui exec playwright install chromium`), so bump both
 together.
 
+**The Windows manifest.** `tauri-build` embeds its manifest (Common Controls v6) for the bin
+targets only, so the lib's unit-test executable would bind comctl32 v5 and exit with
+`STATUS_ENTRYPOINT_NOT_FOUND` before the first test. `desktop/src-tauri/build.rs` therefore leaves
+the manifest out of `tauri-build` on MSVC targets and passes
+`desktop/src-tauri/windows-app-manifest.xml` to the linker for every target; other targets are
+unchanged. The XML is a copy of the one in `tauri-build`: compare it again when `tauri-build` is
+updated.
+
 **Installing the front end.** Dependencies are exact pins with a committed `pnpm-lock.yaml`. The
 first install on a machine needs the network, once, with the same store the gate uses:
 `pnpm --dir desktop/ui install --frozen-lockfile --store-dir "${PNPM_STORE_DIR:-$HOME/.local/share/pnpm/store}"`

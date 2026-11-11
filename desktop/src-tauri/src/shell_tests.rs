@@ -13,9 +13,11 @@ use std::time::{Duration, Instant};
 
 use inference_brain::desktop::events::{ConnectionState, Notice, WindowState};
 use inference_brain::desktop::{DashboardView, DesktopEvent, UiPrefs, UiSize};
+#[cfg(unix)]
+use inference_brain::product::VersionHeldReason;
 use inference_brain::product::{
     CatalogDocument, CatalogState, EngineRanking, HardwareInventory, PairRecommendation,
-    ProductPaths, ProductSnapshot, VersionHeldReason,
+    ProductPaths, ProductSnapshot,
 };
 use serde_json::{Value, json};
 
