@@ -393,7 +393,9 @@ fills the pnpm store and the registry metadata cache. After that the gate instal
 
 The store is always named explicitly, and never inside a checkout. `scripts/check-desktop.sh` reads
 `PNPM_STORE_DIR` (default `~/.local/share/pnpm/store`, below `XDG_DATA_HOME` when that is set),
-passes it to pnpm as `--store-dir`, and refuses a store inside the repository or its main checkout.
+passes it to pnpm as `--store-dir`, and refuses a store inside the repository or its main checkout. On Git Bash it compares like with like:
+the native (`C:\x`), mixed (`C:/x`) and POSIX (`/c/x`) spellings of a path are one directory, and
+the case is ignored.
 The reason: when pnpm's default store is on another file system than the checkout (a separate
 mount, as for a worktree), pnpm falls back to a `.pnpm-store` inside the checkout, and the privacy
 gate scans every package file in it (they hold e-mail addresses). `.pnpm-store/` is in `.gitignore`

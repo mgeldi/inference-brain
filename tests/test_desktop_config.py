@@ -671,6 +671,28 @@ class PnpmStoreTest(unittest.TestCase):
         self.assertIn("is inside the repository", err)
         self.assertEqual(arguments, "", "pnpm never ran")
 
+    @unittest.skipUnless(os.name == "nt", "the drive-letter spellings of one path exist on Windows only")
+    def test_every_windows_spelling_of_a_store_inside_the_repository_is_refused(self):
+        native = str(ROOT / ".pnpm-store")
+        mixed = native.replace("\\", "/")
+        posix = "/" + mixed[0].lower() + mixed[2:]
+        for spelling in (native, mixed, posix, native.upper(), native.lower()):
+            with self.subTest(spelling=spelling):
+                code, err, arguments = self.run_script(lambda _, spelling=spelling: spelling)
+
+                self.assertEqual(code, 1)
+                self.assertIn("is inside the repository", err)
+                self.assertEqual(arguments, "", "pnpm never ran")
+
+    @unittest.skipUnless(os.name == "nt", "the drive-letter spellings of one path exist on Windows only")
+    def test_a_windows_store_outside_the_repository_is_accepted_in_every_spelling(self):
+        for spell in (str, lambda p: str(p).replace("\\", "/")):
+            code, err, arguments = self.run_script(lambda directory: spell(directory / "store"))
+
+            self.assertEqual(code, 1, "the stub pnpm fails the install")
+            self.assertNotIn("is inside the repository", err)
+            self.assertIn("--store-dir", arguments)
+
     def test_check_script_and_docs_name_the_variable(self):
         self.assertTrue("PNPM_STORE_DIR" in CHECK_DESKTOP_SH)
         self.assertTrue("PNPM_STORE_DIR" in DEVELOPMENT_MD, "docs/development.md names the variable")

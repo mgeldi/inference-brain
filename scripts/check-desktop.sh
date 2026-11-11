@@ -32,7 +32,8 @@
 # PNPM_STORE_DIR names the pnpm content store (default: ~/.local/share/pnpm/store, or below
 # XDG_DATA_HOME). The script always passes it to pnpm explicitly: without a store dir, pnpm falls
 # back to a .pnpm-store inside the checkout when its default store is on another file system, and
-# the privacy gate then scans that store. A store inside the repository is refused.
+# the privacy gate then scans that store. A store inside the repository is refused, on Windows
+# whether its path is written C:\x, C:/x or /c/x.
 #
 # The root package is the library; the desktop crate is excluded from the default workspace members
 # (so no other step of the gate needs WebKitGTK) and is built here by name. `cargo fmt --check` of
@@ -114,9 +115,31 @@ repo_roots=("$PWD")
 if common=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null); then
   repo_roots+=("$(dirname -- "$common")")
 fi
+# The path in one form to compare. On Git Bash and MSYS one directory has three spellings (native
+# C:\x, mixed C:/x, POSIX /c/x) and the file system ignores case, so all become /c/x in lower case.
+# Elsewhere the path is only made absolute and canonical.
+compare_form() {
+  local path
+  case "$OSTYPE" in
+    msys* | cygwin*)
+      path=${1//\\//}
+      case "$path" in
+        [A-Za-z]:*) path=/${path:0:1}${path:2} ;;
+      esac
+      path=$(readlink -m -- "$path")
+      case "$path" in
+        [A-Za-z]:*) path=/${path:0:1}${path:2} ;;
+      esac
+      printf '%s\n' "${path,,}"
+      ;;
+    *) readlink -m -- "$1" ;;
+  esac
+}
+
+store_form=$(compare_form "$store")
 for root in "${repo_roots[@]}"; do
-  case "$(readlink -m -- "$store")/" in
-    "$root"/*)
+  case "$store_form/" in
+    "$(compare_form "$root")"/*)
       printf '[check] FAIL: the pnpm store %s is inside the repository %s; set PNPM_STORE_DIR to a directory outside it\n' \
         "$store" "$root" >&2
       exit 1
