@@ -64,6 +64,12 @@ describe('the Recommended tag', () => {
     expect(html({ ...base, role: 'faster' }, false)).not.toContain('bg-primary');
     for (const role of ['balanced', 'faster', 'better_answers'] as const) expect(html({ ...base, role }, false)).toContain(`data-role="${role}"`);
   });
+  it('tells an engine whose only pair is a legacy one as a plain "Older model" tag', () => {
+    const out = html({ ...base, role: 'older_model' }, false);
+    expect(out).toContain('data-role="older_model"');
+    expect(out).toContain('Older model');
+    expect(out).not.toContain('bg-primary');
+  });
 });
 
 describe('the order of the chosen card', () => {

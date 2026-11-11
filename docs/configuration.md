@@ -1542,8 +1542,8 @@ the same kind the engine with the better place in the engine ranking stays.
   The overall top is the best of the engines' picks: current, may lead, no caution, with a `balanced`
   statement here before without (a `speed` or `quality` statement does not count), then the order;
   it heads its engine's group, and a legacy pair is never the top while a current pair is offered.
-  A legacy pair is left out of a purpose's list while a current pair without a caution (or with an applicable `balanced` statement) is on it, so an
-  engine whose only fitting pairs are legacy is not listed then; such hidden pairs are not counted
+  A legacy pair is left out of a purpose's list while a current pair without a caution (or with an applicable `balanced` statement) is on it, so the
+  overall list shows none then. In the list per engine, an engine with no current pair keeps its best legacy pair alone, marked `older_model`, after the engines with a current pair; an engine with a current pair shows no legacy pair. Hidden pairs are not counted
   under left out. Where no statement applies, nothing changes.
   A pair is *backed* when it is curated for this class or measured on this very rig. "Measured on
   this rig" needs the memory of every card to be readable and equal to the measured one, and never

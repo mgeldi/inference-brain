@@ -22,6 +22,7 @@ export const recommendDe: Catalog['wizard']['recommend'] = {
     longer_memory: 'Längeres Gedächtnis',
     smaller_download: 'Kleinerer Download',
     also_good: 'Passt auch gut',
+    older_model: 'Älteres Modell',
     manual_setup: 'Von Hand einrichten',
   },
   fact: {

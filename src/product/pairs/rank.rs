@@ -17,7 +17,8 @@
 //! 4. **Speed** (`speed`). A pair under `TOO_SLOW_TPS` is `too_slow` and left out, unless no pair
 //!    reaches it: then the fastest alone is offered, as the only fit.
 //!    A legacy pair (`standing`) is left out of the list while a current pair without a caution is on
-//!    it, and otherwise ranks behind every current pair, caution or not. A pair that may not lead
+//!    it (the per-engine list keeps the best legacy pair of an engine with no current one, as
+//!    `older_model`, after the other engines), and otherwise ranks behind every current pair, caution or not. A pair that may not lead
 //!    (`leads = "where_backed"` where it is neither measured on this rig nor curated for this class)
 //!    ranks behind every pair that may, before the caution.
 //! 5. **Score** = quality points x min(1, speed / 12 tokens per second, the smooth line) x a factor for the context
@@ -155,10 +156,12 @@ fn list_for(world: &World<'_>, offers: &[&Offer], purpose: Purpose) -> PurposeLi
     } else {
         judge_all(world, &one_button, &mut left_out)
     };
-    let fits = without_legacy(trim_slow(judged.fits, &mut left_out));
+    let (fits, older) = split_legacy(trim_slow(judged.fits, &mut left_out));
     let groups = engine_groups(&fits);
     let best = groups.first().map(|group| group[0].index);
-    let by_engine = groups.into_iter().filter_map(engine_list).collect();
+    let by_engine = (groups.into_iter().filter_map(engine_list))
+        .chain(older.into_iter().map(older_list))
+        .collect();
     let (top, alternatives) = overall(fits, best);
     let nothing = top
         .is_none()
@@ -505,12 +508,36 @@ fn trim_slow(fits: Vec<Scored>, left_out: &mut LeftOut) -> Vec<Scored> {
 
 /// A legacy pair is left out of the list while a current pair without a caution (or with a caution
 /// and an applicable `balanced` statement, see `Scored::clean`) is on it; with no
-/// such pair every pair stays, so that a small PC keeps its model (`order` ranks legacy last).
-fn without_legacy(fits: Vec<Scored>) -> Vec<Scored> {
-    if fits.iter().any(|s| !s.legacy && s.clean()) {
-        return fits.into_iter().filter(|s| !s.legacy).collect();
+/// such pair every pair stays, so that a small PC keeps its model (`order` ranks legacy last). The
+/// second part is the best legacy pair of each engine that has no current pair, which the per-engine
+/// list keeps (`older_list`).
+fn split_legacy(fits: Vec<Scored>) -> (Vec<Scored>, Vec<Scored>) {
+    if !fits.iter().any(|s| !s.legacy && s.clean()) {
+        return (fits, Vec::new());
     }
-    fits
+    let (current, mut legacy): (Vec<_>, Vec<_>) = fits.into_iter().partition(|s| !s.legacy);
+    legacy.sort_by(engine_order);
+    let mut older: Vec<Scored> = Vec::new();
+    for scored in legacy {
+        let backend = scored.pair.backend;
+        if ![&current, &older]
+            .iter()
+            .any(|list| list.iter().any(|s| s.pair.backend == backend))
+        {
+            older.push(scored);
+        }
+    }
+    (current, older)
+}
+
+/// The list of an engine that has only a legacy pair here: that pair, marked `older_model`, alone.
+fn older_list(mut top: Scored) -> EngineList {
+    top.pair.role = PairRole::OlderModel;
+    EngineList {
+        backend: top.pair.backend,
+        top: top.pair,
+        alternatives: Vec::new(),
+    }
 }
 
 /// `top` with its lead, and its alternatives out of `rest`, which is in `order`. The role is
@@ -598,9 +625,11 @@ fn plays(role: PairRole, top: &Scored, other: &Scored) -> bool {
         PairRole::SmallerDownload => {
             other.pair.download_bytes.saturating_mul(2) <= top.pair.download_bytes && near
         }
-        PairRole::Recommended | PairRole::Balanced | PairRole::AlsoGood | PairRole::ManualSetup => {
-            false
-        }
+        PairRole::Recommended
+        | PairRole::Balanced
+        | PairRole::AlsoGood
+        | PairRole::OlderModel
+        | PairRole::ManualSetup => false,
     }
 }
 

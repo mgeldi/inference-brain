@@ -9,7 +9,7 @@ use super::offer::Offer;
 use super::rank::recommend;
 use super::shipped;
 use super::synthetic::{Fixture, GIB, Spec, file_of, machine_mib, offers_of, rig, shipped_offers};
-use super::types::{PairRecommendation, PairSpeed, PickBasis, Purpose, PurposeList};
+use super::types::{PairRecommendation, PairRole, PairSpeed, PickBasis, Purpose, PurposeList};
 use crate::backend_kind::BackendKind;
 use crate::product::engine_recommendation::{Evidence, Machine};
 use crate::product::recipes::tuning;
@@ -254,11 +254,19 @@ fn a_legacy_pair_is_never_the_top_even_when_the_current_pair_has_a_caution() {
         "kept: no clean current pair"
     );
     world.pools.commit_free_mib = Some(90 * GIB);
-    let (top, all) = listed(&recommend(&world, &refs));
+    let recommendation = recommend(&world, &refs);
+    let (top, _) = listed(&recommendation);
     assert_eq!(top, "example-prepared");
+    let list = &recommendation.lists[0];
+    let mut overall = list.top.iter().chain(&list.alternatives);
     assert!(
-        !all.contains(&"example-plain".to_owned()),
+        overall.all(|pair| pair.id != "example-plain"),
         "hidden: a clean current pair"
+    );
+    let older = list.by_engine.last().expect("the engine's older model");
+    assert_eq!(
+        (older.top.id.as_str(), older.top.role),
+        ("example-plain", PairRole::OlderModel)
     );
 }
 

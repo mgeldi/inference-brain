@@ -56,6 +56,8 @@ pub enum PairRole {
     LongerMemory,
     SmallerDownload,
     AlsoGood,
+    /// A legacy pair that is all an engine has on this PC (`by_engine` only).
+    OlderModel,
     ManualSetup,
 }
 

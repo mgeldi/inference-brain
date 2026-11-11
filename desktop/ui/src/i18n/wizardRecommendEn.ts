@@ -23,6 +23,7 @@ export const recommend = {
     longer_memory: 'Longer memory',
     smaller_download: 'Smaller download',
     also_good: 'Also a good fit',
+    older_model: 'Older model',
     manual_setup: 'Set up by hand',
   },
   fact: {

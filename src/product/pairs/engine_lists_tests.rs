@@ -3,6 +3,7 @@
 //! (system memory plus card, less 5 GiB: 38, 46 and 62 GiB), on synthetic machines.
 
 use super::check;
+use super::curation::Standing;
 use super::judge::{self, Needs};
 use super::offer::Offer;
 use super::rank::recommend;
@@ -162,6 +163,74 @@ fn the_list_per_engine_holds_each_engine_with_a_fit_once_and_the_top_heads_its_g
     assert_eq!(backends.len(), 2);
     assert!(backends.contains(&BackendKind::Strata) && backends.contains(&BackendKind::LlamaCpp));
     assert_eq!(list.by_engine[0].top, *list.top.as_ref().expect("a top"));
+}
+
+/// The tiers with the first `legacy` of them legacy, and one plain current llama.cpp candidate.
+fn legacy_tiers_and_plain(legacy: usize) -> Vec<Offer> {
+    let mut offers = tiers();
+    for offer in offers.iter_mut().take(legacy) {
+        offer.curation.standing = Standing::Legacy;
+    }
+    offers.extend(offers_of(&[Spec::new(
+        "example-plain",
+        "example-org/Example-Plain-GGUF",
+    )]));
+    offers
+}
+
+#[test]
+fn an_engine_with_only_legacy_pairs_keeps_its_best_one_after_the_current_engines() {
+    let offers = legacy_tiers_and_plain(3);
+    let refs = offers.iter().collect::<Vec<_>>();
+    let recommendation = recommend(&fixture(130).world(), &refs);
+    let list = general(&recommendation);
+    let backends = list.by_engine.iter().map(|g| g.backend).collect::<Vec<_>>();
+    assert_eq!(backends, [BackendKind::LlamaCpp, BackendKind::Strata]);
+    let older = &list.by_engine[1];
+    assert_eq!(older.top.id, "tier-iq3-s");
+    assert_eq!(older.top.role, PairRole::OlderModel);
+    assert!(older.alternatives.is_empty());
+    let overall = list.top.iter().chain(&list.alternatives);
+    assert!(
+        overall
+            .map(|p| p.id.as_str())
+            .all(|id| id == "example-plain")
+    );
+}
+
+#[test]
+fn an_engine_with_a_current_pair_shows_no_legacy_pair() {
+    let offers = legacy_tiers_and_plain(1);
+    let refs = offers.iter().collect::<Vec<_>>();
+    let recommendation = recommend(&fixture(130).world(), &refs);
+    let list = general(&recommendation);
+    let strata = for_engine(list, BackendKind::Strata).expect("the engine");
+    assert_eq!(strata.top.id, "tier-iq3-xxs");
+    assert_ne!(strata.top.role, PairRole::OlderModel);
+    assert!(
+        ids(&strata.alternatives)
+            .iter()
+            .all(|id| *id != "tier-iq3-s")
+    );
+}
+
+#[test]
+fn nothing_current_anywhere_keeps_every_legacy_pair_as_before() {
+    let mut offers = legacy_tiers_and_plain(3);
+    offers[3].curation.standing = Standing::Legacy;
+    let refs = offers.iter().collect::<Vec<_>>();
+    let recommendation = recommend(&fixture(130).world(), &refs);
+    let list = general(&recommendation);
+    assert_eq!(list.by_engine.len(), 2);
+    assert!(
+        list.by_engine
+            .iter()
+            .all(|g| g.top.role != PairRole::OlderModel)
+    );
+    assert_eq!(
+        list.top.as_ref().map(|p| p.role),
+        Some(PairRole::Recommended)
+    );
 }
 
 #[test]
