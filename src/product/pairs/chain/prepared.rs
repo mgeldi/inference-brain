@@ -4,7 +4,7 @@
 //! the candidate states for it. A file that is already whole in the models folder is not fetched
 //! again, so "Try again" after a failed preparation goes on at the preparation.
 
-use super::{Chain, fields_of};
+use super::Chain;
 use crate::product::ProductError;
 use crate::product::engine_recommendation::Machine;
 use crate::product::pairs::judge::Pools;
@@ -12,7 +12,7 @@ use crate::product::pairs::prepared::{places, row_fields};
 use crate::product::pairs::progress::{FailBecause, PartState, SetupPart};
 use crate::product::service::hf::model_target;
 use crate::product::types::{ModelDraft, ProductAction, ProductSnapshot};
-use serde_json::{Value, json};
+use serde_json::json;
 
 impl Chain<'_> {
     /// The catalog key of the model, after its files are here, prepared and registered.
@@ -74,7 +74,8 @@ impl Chain<'_> {
         self.sub(part, FailBecause::Download, action).map(|_| ())
     }
 
-    /// The row of the prepared model: the place the pair runs in, then the candidate's own arguments.
+    /// The row of the prepared model: the candidate's own arguments and nothing else, so the
+    /// engine's knowledge stays in the candidate's data.
     fn register_prepared(
         &mut self,
         facts: &ProductSnapshot,
@@ -87,14 +88,7 @@ impl Chain<'_> {
         let card_mib = Pools::of(&Machine::of(&facts.hardware)).card_mib;
         let args = row_fields(offer, &places(offer, &model), card_mib)
             .map_err(|error| self.fail(part, FailBecause::Prepare, error.to_string()))?;
-        let mut fields = fields_of(resolved.placement);
-        if let Some(list) = fields
-            .as_object_mut()
-            .map(|object| object.entry("args").or_insert_with(|| json!([])))
-            .and_then(Value::as_array_mut)
-        {
-            list.extend(args.into_iter().map(Value::String));
-        }
+        let fields = json!({ "args": args });
         let draft = ModelDraft {
             key: offer.id.clone(),
             display_name: offer.label.clone(),

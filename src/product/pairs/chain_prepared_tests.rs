@@ -120,17 +120,11 @@ fn every_file_is_downloaded_without_a_row_then_prepared_then_registered_with_its
     );
     let drafts = door.registered();
     assert_eq!(drafts.len(), 1);
-    let args = drafts[0].fields["args"].as_array().expect("arguments");
     let model = drafts[0].artifact.display().to_string();
     assert_eq!(
-        args[..2],
-        [json!("-ub"), json!("2048")],
-        "the place comes first"
-    );
-    assert_eq!(
-        args[2..],
-        [json!("--model"), json!(model)],
-        "then the candidate's own"
+        drafts[0].fields,
+        json!({"args": ["--model", model]}),
+        "the candidate's own arguments only, none of the llama.cpp row"
     );
     assert_eq!(progress.model, PartState::Done);
 }
