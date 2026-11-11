@@ -1522,35 +1522,56 @@ the same kind the engine with the better place in the engine ranking stays.
   Only a class (fast from 30, smooth from 12 tokens
   a second, else slow)
   is shown, always marked as estimated; an estimate is never shown as a number.
-- **The order.** A current pair comes before a `legacy` one, then a pair that may lead (`leads` is
-  `anywhere`, or the pair is backed here), then a pair without a caution (a pair with an applicable `balanced` statement counts as without one), then: quality (1 to 4 points) x the speed (full from 12 tokens a second, the smooth line, and in proportion below it) x a factor for
-  the context (1.0 from 32K tokens, 0.85 from 16K, 0.65 from 8K, 0.5 below). A pair under 4 tokens a
-  second is left out unless every pair is. The top is the best, and its **lead** says why it is the
-  top: the best answers at a comfortable speed that fit this PC, the only pair of the list that
-  fits, or the best answers that come slowly on this PC (an estimate in the `slow` class, a measured
-  figure below the smooth line). The alternatives (at most three, each
-  from another repository) are the first by role: better answers, faster, longer memory, smaller
-  download, then the best of the rest.
-  **Curated roles** (`[[candidate.curated]]`, only statements whose class the PC reaches: its largest
-  card and its system memory are at least the stated ones) change who is picked: an engine's pick
-  is its pair without a caution that has a `balanced` statement (the higher class when several do;
-  it is marked `balanced` in `by_engine`), else the first by the order above, which carries no role.
-  The statement does not lift a legacy pair, or a pair that may not lead, above one that may: such a
-  pair is an engine's pick only when the engine has no other.
-  Pairs with a `speed` or `quality` statement come first among the alternatives, as faster and then
-  as better answers, the best class first, even from the repository of the pick (two quantisations).
-  The overall top is the best of the engines' picks: current, may lead, no caution, with a `balanced`
-  statement here before without (a `speed` or `quality` statement does not count), then the order;
-  it heads its engine's group, and a legacy pair is never the top while a current pair is offered.
-  A legacy pair is left out of a purpose's list while a current pair without a caution (or with an applicable `balanced` statement) is on it, so the
-  overall list shows none then. In the list per engine, an engine with no current pair keeps its best legacy pair alone, marked `older_model`, after the engines with a current pair; an engine with a current pair shows no legacy pair. Hidden pairs are not counted
-  under left out. Where no statement applies, nothing changes.
+- **The order.** One order ranks the pairs of a purpose, by these keys in turn:
+  1. a current pair before a `legacy` one;
+  2. a pair that may lead before one that may not (`leads` is `anywhere`, or the pair is *backed*
+     here, see below);
+  3. a pair without a caution before one with a caution, where a caution does not count if a
+     curated `balanced` statement applies to this class;
+  4. the **score**, highest first: quality (1 to 4 points) x the speed (full from 12 tokens a
+     second, the smooth line, and in proportion below it) x a factor for the context (1.0 from 32K
+     tokens, 0.85 from 16K, 0.65 from 8K, 0.5 below); then the faster, then the smaller download,
+     then the file order.
+
+  A pair under 4 tokens a second is left out unless every pair is.
+
+  **An engine's pick** is the first of its pairs by the keys 1 to 3, with a curated `balanced`
+  statement for this class going first among those (the higher class when several have one, and
+  it is marked `balanced` in `by_engine`), else the first by the score. Only statements whose
+  class the PC reaches count: its largest card and its system memory are at least the stated
+  ones (`[[candidate.curated]]`). A statement never lifts a legacy pair, or a pair that may not
+  lead, above one that may: such a pair is an engine's pick only when the engine has no other.
+
+  **The overall top** is the best of the engines' picks by the same keys, with a `balanced`
+  statement here before none (a `speed` or `quality` statement does not count); it heads its
+  engine's group. Its **lead** says why it is the top: the best answers at a comfortable speed that
+  fit this PC, the only pair of the list that fits, or the best answers that come slowly on this PC
+  (an estimate in the `slow` class, a measured figure below the smooth line).
+
+  **The alternatives** (at most three, each from another repository, except the first two kinds)
+  are, first, the pairs of the top's own engine with a `speed` statement here (shown as faster),
+  then with a `quality` statement (better answers), the best class first and even from the
+  repository of the top (two quantisations); then the first pair per role: better answers, faster,
+  longer memory, smaller download, each only where the pair really has that merit against the top
+  (a pair of another engine takes a role by its merit alone); then the best of the rest as also
+  good.
+
+  **A legacy pair** is left out of a purpose's list, overall and in every engine that has a current
+  pair, while any current pair is offered, with or without a caution. An engine with no current
+  pair keeps its best legacy pair alone, marked `older_model`, in the list per engine after the
+  engines with a current pair. Only when no current pair is offered at all do the legacy pairs
+  rank as any other, so that a small PC keeps its model. Hidden pairs are not counted under left
+  out. Where no statement applies, nothing changes.
+
   A pair is *backed* when it is curated for this class or measured on this very rig. "Measured on
   this rig" needs the memory of every card to be readable and equal to the measured one, and never
   holds for a PC with no card.
+
   Each pair states its **basis** (`basis` on the wire): `measured` only when it is measured on this
   very rig as above, else `curated` when a statement applies to this class, else `estimated`. A figure
   from other hardware stays visible as the comparison speed of the pair and never makes it `measured`.
+  The basis of the whole recommendation is `measured` when any pair it shows (an overall top or
+  alternative, or an engine's pick) is, else `estimated`.
 - **Left out**, counted by cause: too big for the memory, too slow, not enough free disk space for
   the download and the 1 GiB the download leaves (the free space of the disk the models folder is on is read in steps of a quarter of a GiB, rounded down, so that the snapshot does not change with every write), and an engine that cannot be used on this PC. When
   nothing is left, the list says why: memory not read, the least demanding candidate needs more than
@@ -1588,7 +1609,7 @@ the same kind the engine with the better place in the engine ranking stays.
 | `prepare` | array of tables | no | empty | The tool steps that make the downloaded model ready for its engine; see [`[candidate.prepare]`](#candidateprepare). Only for a prepared engine. A candidate with a step is set up by one button, and must state `floor`, the size and digest, and the experts in `header`. |
 | `row_args` | array of strings | no | empty | Arguments of the model's row, with the placeholders `{model}`, `{work}`, `{extraN}` and `{reserve}` (the engine's memory reserve on the largest card, in MiB, so the option that takes it is spelled by the candidate). Only for a prepared engine; for a prepared candidate it is the whole row (nothing of the placement is added). |
 | `floor` | table | no | none | The memory the pair needs at the least (required when `prepare` has a step); see [`[candidate.floor]`](#candidatefloor). Only for a prepared engine. |
-| `standing` | string | no | `current` | Whether the maintainer still stands behind the model: `current` or `legacy`. A legacy pair is left out of a purpose's list while a current pair without a caution is on it, and those hidden pairs are not counted under left out; otherwise it stays, behind every current pair. |
+| `standing` | string | no | `current` | Whether the maintainer still stands behind the model: `current` or `legacy`. A legacy pair is left out of a purpose's list while any current pair is on it, and those hidden pairs are not counted under left out (the list per engine keeps the best one of an engine with no current pair as `older_model`); otherwise it stays, behind every current pair. |
 | `leads` | string | no | `anywhere` | Where the pair may be the overall top: `anywhere` or `where_backed`: the pair may be the overall top only where it is *backed*, that is measured on this very rig (same card count and card memory to the MiB, at least 15/16 of the measured system memory when it places weights there) or curated for a class this PC reaches. Elsewhere it ranks behind every pair that may lead, but stays offered. |
 | `curated` | array of tables | no | empty | The maintainer's statements of the pair's role on a class of hardware; see [`[candidate.curated]`](#candidatecurated). |
 

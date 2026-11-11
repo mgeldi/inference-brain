@@ -78,6 +78,8 @@ mod membw_tests;
 #[cfg(test)]
 mod prepared_tests;
 #[cfg(test)]
+mod rank_gaps_tests;
+#[cfg(test)]
 mod rank_tests;
 #[cfg(test)]
 mod roles_tests;

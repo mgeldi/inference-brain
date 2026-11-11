@@ -64,9 +64,10 @@ fn a_missing_data_directory_is_no_failure() {
         general.top.as_ref().map(|pair| pair.id.as_str()),
         Some("strata-swift-1-5-iq3-s")
     );
-    // The shipped measurements (`pairs/measured/`) speak on this 32 GiB-card PC of the rig's class:
-    // the top carries a measured figure, so the list is no longer a pure estimate.
-    assert_eq!(recommendation.basis, PairBasis::Measured);
+    // The shipped measurements (`pairs/measured/`) speak on this 32 GiB-card PC of the rig's class,
+    // but the rig has 32607 MiB and this PC 32768: a comparison figure, no pair is measured here,
+    // so the basis of the list stays an estimate.
+    assert_eq!(recommendation.basis, PairBasis::Estimated);
 }
 
 #[test]
