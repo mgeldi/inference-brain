@@ -135,7 +135,7 @@ impl Pools {
     }
 }
 
-fn card_reserve(card_mib: u64) -> u64 {
+pub(super) fn card_reserve(card_mib: u64) -> u64 {
     CARD_RESERVE_MIN_MIB.max(card_mib / CARD_RESERVE_DIVISOR)
 }
 

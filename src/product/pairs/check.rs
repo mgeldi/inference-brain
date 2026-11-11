@@ -13,6 +13,7 @@
 use super::candidate::{Candidate, CandidateHeader, CandidateModel, CandidatesFile};
 use super::error::PairsError;
 use super::offer::Offer;
+use super::prepared::extra_index;
 use super::types::{Purpose, QualityTier};
 use crate::backend_kind::{BackendKind, ModelFormat};
 use crate::ident::{self, IdentKind, MAX_KEY_BYTES};
@@ -530,13 +531,7 @@ fn unknown_placeholder(text: &str, extras: usize) -> Option<&str> {
         .skip(1)
         .map(|rest| rest.split_once('}').map_or(rest, |(word, _)| word))
         .find(|word| {
-            // Digits only, no leading zero: the one spelling the expansion reads.
-            let index = word
-                .strip_prefix("extra")
-                .filter(|n| {
-                    n.bytes().all(|b| b.is_ascii_digit()) && (*n == "0" || !n.starts_with('0'))
-                })
-                .and_then(|n| n.parse::<usize>().ok());
+            let index = extra_index(word);
             !(matches!(*word, "model" | "work") || index.is_some_and(|n| n < extras))
         })
 }

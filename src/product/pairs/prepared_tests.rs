@@ -1,0 +1,135 @@
+//! The places of a prepared model and the text filled in with them. The candidate is invented: two
+//! extra files, two steps, and a row.
+
+use super::check;
+use super::judge::card_reserve;
+use super::offer::Offer;
+use super::prepared::{ExpandError, Places, expand, places, row_fields, runs};
+use super::synthetic::prepared_file;
+use std::path::{Path, PathBuf};
+
+const DIGEST: &str = "d98cdcbd03e17ce47681435b5150e34c1417f50b5c0019dd560e4882c5745785";
+
+fn offer() -> Offer {
+    let tail = format!(
+        r#"
+[[candidate.extra]]
+file = "draft.bin"
+size_bytes = 1000
+sha256 = "{DIGEST}"
+
+[[candidate.extra]]
+file = "vocab.bin"
+size_bytes = 2000
+sha256 = "{DIGEST}"
+
+[[candidate.prepare]]
+tool = "tools/split.py"
+args = ["{{model}}", "{{work}}"]
+makes = "{{work}}/split"
+
+[[candidate.prepare]]
+tool = "tools/pack.py"
+args = ["--draft={{extra0}}", "{{extra1}}", "{{work}}/split"]
+makes = "{{work}}/pack"
+
+[candidate.floor]
+ram_mib = 48000
+memory_mib = 62000
+"#
+    );
+    check::parse("p.toml", &prepared_file(&tail))
+        .expect("valid")
+        .remove(0)
+}
+
+fn here(offer: &Offer) -> Places {
+    places(offer, &Path::new("models").join("org").join("m.gguf"))
+}
+
+#[test]
+fn every_placeholder_is_replaced_by_its_place() {
+    let offer = offer();
+    let places = here(&offer);
+    let folder = Path::new("models").join("org");
+    let text = |path: PathBuf| path.to_str().expect("text").to_owned();
+    assert_eq!(expand("{model}", &places), Ok(text(folder.join("m.gguf"))));
+    assert_eq!(
+        expand("{work}", &places),
+        Ok(text(folder.join("m.prepared")))
+    );
+    assert_eq!(
+        expand("a={extra0}", &places),
+        Ok(format!("a={}", text(folder.join("draft.bin"))))
+    );
+    assert_eq!(
+        expand("{extra1}", &places),
+        Ok(text(folder.join("vocab.bin")))
+    );
+    assert_eq!(expand("no place", &places), Ok("no place".to_owned()));
+    assert_eq!(places.work(), folder.join("m.prepared"));
+}
+
+#[test]
+fn an_unknown_placeholder_is_an_error_and_is_never_passed_through() {
+    let offer = offer();
+    let places = here(&offer);
+    for text in ["{nope}", "{extra2}", "{extra01}", "{extra}", "{model", "{}"] {
+        assert!(
+            matches!(expand(text, &places), Err(ExpandError::Unknown { .. })),
+            "{text}"
+        );
+    }
+}
+
+#[test]
+fn a_replacement_is_not_expanded_again() {
+    let offer = offer();
+    let places = places(&offer, Path::new("{extra0}.gguf"));
+    assert_eq!(expand("{model}", &places), Ok("{extra0}.gguf".to_owned()));
+}
+
+#[test]
+fn runs_fill_every_step_in_order() {
+    let offer = offer();
+    let places = here(&offer);
+    let steps = runs(&offer, &places).expect("expands");
+    let folder = Path::new("models").join("org");
+    let text = |name: &str| folder.join(name).to_str().expect("text").to_owned();
+    assert_eq!(steps.len(), 2);
+    assert_eq!(steps[0].tool, "tools/split.py");
+    assert_eq!(steps[0].args, [text("m.gguf"), text("m.prepared")]);
+    assert_eq!(
+        steps[0].makes,
+        PathBuf::from(format!("{}/split", text("m.prepared")))
+    );
+    assert_eq!(steps[1].tool, "tools/pack.py");
+    assert_eq!(
+        steps[1].args,
+        [
+            format!("--draft={}", text("draft.bin")),
+            text("vocab.bin"),
+            format!("{}/split", text("m.prepared")),
+        ]
+    );
+}
+
+#[test]
+fn the_row_gets_its_arguments_and_the_reserve_of_the_card() {
+    let offer = offer();
+    let places = here(&offer);
+    let model = expand("{model}", &places).expect("expands");
+    assert_eq!(
+        row_fields(&offer, &places, Some(24_576)),
+        Ok(vec![
+            "--model".to_owned(),
+            model.clone(),
+            "--vram-reserve-mib".to_owned(),
+            card_reserve(24_576).to_string(),
+        ])
+    );
+    assert_eq!(
+        row_fields(&offer, &places, None),
+        Ok(vec!["--model".to_owned(), model])
+    );
+}

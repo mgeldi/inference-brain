@@ -46,6 +46,7 @@ mod library;
 /// the one module of this tree that starts a thread and writes a file, hence visible beside it.
 pub(crate) mod membw;
 mod offer;
+mod prepared;
 mod progress;
 mod rank;
 mod setup;
@@ -65,6 +66,8 @@ mod gpus_tests;
 mod judge_tests;
 #[cfg(test)]
 mod membw_tests;
+#[cfg(test)]
+mod prepared_tests;
 #[cfg(test)]
 mod rank_tests;
 #[cfg(test)]
