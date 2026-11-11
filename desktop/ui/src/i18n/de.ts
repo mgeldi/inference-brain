@@ -951,6 +951,7 @@ export const de: Catalog = {
         nvidia_old_card: 'Vulkan, für die NVIDIA-Grafikkarte dieses PCs. Die CUDA-13-Variante unterstützt eine so alte Karte nicht.',
         nvidia_driver_unknown: 'Vulkan, für die NVIDIA-Grafikkarte dieses PCs. Die Treiberversion der Karte ließ sich nicht lesen, deshalb wird die CUDA-Variante nicht gewählt.',
         card_vulkan: 'Vulkan, für die Grafikkarte dieses PCs.',
+        amd_vulkan: 'Vulkan, für die AMD-Grafikkarte dieses PCs. Angeboten, ungetestet (keine AMD-Hardware).',
         no_card: 'CPU, weil keine Grafikkarte gefunden wurde.',
         no_vulkan_library:
           'Vorerst CPU. Die Grafikkarte braucht die Vulkan-Bibliothek, die nicht installiert ist. Das Vulkan-Paket des Systems installieren (unter Linux libvulkan1, vulkan-loader oder vulkan-icd-loader) oder den Grafiktreiber aktualisieren und danach erneut einrichten, damit die Karte genutzt wird.',

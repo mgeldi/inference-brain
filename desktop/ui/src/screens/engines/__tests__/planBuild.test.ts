@@ -35,6 +35,8 @@ describe('the build a plan installs', () => {
     const english = createI18n('en');
     expect(planBuildName(english, { kind: 'cuda', why: 'nvidia_cuda' })).toBe('CUDA build');
     expect(planBuildName(english, { kind: 'vulkan', why: 'card_vulkan' })).toBe('Vulkan build');
+    expect(planBuildWords(english, { kind: 'vulkan', why: 'amd_vulkan' })).toContain('Offered, untested (no AMD hardware)');
+    expect(planBuildWords(createI18n('de'), { kind: 'vulkan', why: 'amd_vulkan' })).toContain('Angeboten, ungetestet (keine AMD-Hardware)');
     expect(planBuildWords(english, { kind: 'cpu', why: 'no_vulkan_library' })).toContain('libvulkan1');
     expect(planBuildWords(english, { kind: 'cpu', why: 'no_vulkan_library' })).toContain('set up again');
     expect(planBuildWords(english, { kind: 'vulkan', why: 'nvidia_no_cuda' })).toContain('CUDA libraries');

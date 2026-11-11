@@ -648,6 +648,8 @@ pub enum BuildWhy {
     NvidiaOldCard,
     /// A graphics card that Vulkan drives (any maker on Windows, a maker other than NVIDIA on Linux).
     CardVulkan,
+    /// An AMD card on Windows, which Vulkan drives: offered, untested (no AMD hardware).
+    AmdVulkan,
     /// No graphics card was found.
     NoCard,
     /// A graphics card, and the Vulkan library (`libvulkan.so.1`) is not installed: the processor build.

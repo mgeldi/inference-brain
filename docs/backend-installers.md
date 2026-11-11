@@ -56,7 +56,8 @@ the file. A caller of `FindInstallPlan` that names a build (`cpu`, `vulkan`, `cu
 `cuda-13.4`, `rocm-10.0`; Windows has `cpu`, `vulkan` and `cuda-13.4`) gets that build as named, with the reason
 `requested`. With none named the choice is `recipes::llama_build::choose`, a pure function of the
 hardware inventory (the cards, their memory and their driver: the rows of `nvidia-smi`, and on
-Linux the AMD and Intel cards of `sysfs` behind them) and of what the
+Linux the AMD and Intel cards of `sysfs` behind them, on Windows the AMD cards of the display
+adapters the registry lists) and of what the
 libraries of the PC offer (`recipes::gpu_stack`):
 
 | The PC (Linux) | Build | Reason code |
@@ -70,6 +71,7 @@ libraries of the PC offer (`recipes::gpu_stack`):
 | NVIDIA card before Turing and only the CUDA 13 libraries; Vulkan there | Vulkan | `nvidia_old_card` |
 | NVIDIA card with a CUDA runtime installed whose driver version `nvidia-smi` does not state | Vulkan | `nvidia_driver_unknown` |
 | AMD or Intel card of the Linux inventory; Vulkan loader and a driver for the maker | Vulkan | `card_vulkan` |
+| AMD card of the Windows inventory (no NVIDIA card); Vulkan loader and driver there | Vulkan | `amd_vulkan`: offered, untested (no AMD hardware) |
 | a card, no Vulkan loader | CPU | `no_vulkan_library` |
 | a card, the loader but no Vulkan driver for the card's maker | CPU | `no_vulkan_driver` |
 
@@ -126,10 +128,12 @@ Engines screen and the wizard offer the build that uses the card
 
 Known limits of the choice: on Linux the hardware inventory lists the AMD and Intel cards of
 `sysfs` behind `nvidia-smi`'s rows, so such a PC is read as the card it has; on Windows the
-inventory lists only the cards `nvidia-smi` reports, so an AMD or Intel card is not seen there and
-such a PC is read as having no card. A graphics unit built into the processor is left out of the
-inventory on both (the AMD driver's `gpu_metrics` header says it, and Intel's integrated graphics
-sits at one fixed PCI address), because no model runs on it. A system that keeps its libraries
+inventory lists the cards `nvidia-smi` reports and the AMD cards among the display adapters of the
+registry (`platform::windows::display`), so an Intel card is not seen there and such a PC is read
+as having no card. A graphics unit built into the processor is left out of the inventory on all of
+them (the AMD driver's `gpu_metrics` header says it on Linux, Intel's integrated graphics sits at
+one fixed PCI address, and on Windows an AMD adapter whose name ends in "Graphics" or whose
+dedicated memory is below 4 GiB is the processor's), because no model runs on it. A system that keeps its libraries
 outside the places listed (NixOS, a container with its own prefix) is read as not having them.
 
 ROCm is never chosen. Its build needs the ROCm 7 runtime (`libamdhip64.so.7`, `libhipblas.so.3`,

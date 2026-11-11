@@ -179,6 +179,7 @@ export interface BuildChoice {
     | 'nvidia_old_card'
     | 'nvidia_driver_unknown'
     | 'card_vulkan'
+    | 'amd_vulkan'
     | 'no_card'
     | 'no_vulkan_library'
     | 'no_vulkan_driver'

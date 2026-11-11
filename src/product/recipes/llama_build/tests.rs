@@ -383,7 +383,25 @@ fn windows_rows() -> Vec<Row> {
             "AMD takes Vulkan",
             vec![card(RADEON, None)],
             stack(true, &ALL, &[]),
+            (Variant::Vulkan, AmdVulkan),
+        ),
+        windows(
+            "Intel keeps the plain reason",
+            vec![card(ARC, None)],
+            stack(true, &[GpuVendor::Intel], &[]),
             (Variant::Vulkan, CardVulkan),
+        ),
+        windows(
+            "NVIDIA and AMD together take CUDA for the NVIDIA card",
+            vec![card(RTX, Some("615.78")), card(RADEON, None)],
+            stack(true, &ALL, &[]),
+            (Variant::Cuda13, NvidiaCuda),
+        ),
+        windows(
+            "NVIDIA with an old driver and AMD keep the NVIDIA reason",
+            vec![card(RTX, Some("614.90")), card(RADEON, None)],
+            stack(true, &ALL, &[]),
+            (Variant::Vulkan, NvidiaOldDriver),
         ),
         windows(
             "an old driver and no Vulkan loader",
@@ -407,6 +425,34 @@ fn the_build_follows_the_cards_and_the_libraries_of_the_pc() {
             row.platform
         );
     }
+}
+
+/// This PC: an RTX 5090 and the graphics of an AMD processor, as the registry lists them. The
+/// classification drops the processor's graphics, so the choice stays CUDA with its own reason.
+#[test]
+fn an_nvidia_pc_with_amd_processor_graphics_keeps_cuda() {
+    let adapter = |name: &str, id: &str, bytes: u64| crate::platform::machine::DisplayAdapter {
+        name: name.into(),
+        hardware_id: id.into(),
+        memory_bytes: Some(bytes),
+    };
+    let listed = [
+        adapter(
+            "NVIDIA GeForce RTX 5090",
+            r"pci\ven_10de&dev_2b85",
+            32 << 30,
+        ),
+        adapter("AMD Radeon(TM) Graphics", r"PCI\VEN_1002&DEV_13C0", 2 << 30),
+    ];
+    let mut cards = vec![card(RTX, Some("615.78"))];
+    cards.extend(crate::product::gpu_adapters::amd_cards(&listed));
+    assert_eq!(cards.len(), 1);
+    let pc = pc(cards, stack(true, &ALL, &[]));
+    let chosen = choose(&ProductPlatform::Windows, &pc.facts());
+    assert_eq!(
+        (chosen.variant, chosen.why),
+        (Variant::Cuda13, BuildWhy::NvidiaCuda)
+    );
 }
 
 #[test]

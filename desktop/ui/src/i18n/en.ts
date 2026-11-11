@@ -953,6 +953,7 @@ export const en = {
         nvidia_old_card: 'Vulkan, for the NVIDIA graphics card of this PC. The CUDA 13 build does not support a card this old.',
         nvidia_driver_unknown: 'Vulkan, for the NVIDIA graphics card of this PC. The driver version of the card could not be read, so the CUDA build is not chosen.',
         card_vulkan: 'Vulkan, for the graphics card of this PC.',
+        amd_vulkan: 'Vulkan, for the AMD graphics card of this PC. Offered, untested (no AMD hardware).',
         no_card: 'CPU, because no graphics card was found.',
         no_vulkan_library:
           'CPU for now. The graphics card needs the Vulkan library, which is not installed. Install the Vulkan package of the system (on Linux libvulkan1, vulkan-loader or vulkan-icd-loader) or update the graphics driver, then set up again to use the card.',

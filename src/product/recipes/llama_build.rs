@@ -21,13 +21,14 @@
 //! | NVIDIA, a CUDA runtime there but the driver too old; Vulkan there | Vulkan | `nvidia_old_driver` |
 //! | NVIDIA, a CUDA runtime there but a card states no driver version; Vulkan there | Vulkan | `nvidia_driver_unknown` |
 //! | NVIDIA, only the CUDA 13 libraries and a card before Turing; Vulkan there | Vulkan | `nvidia_old_card` |
-//! | AMD or Intel; Vulkan loader and driver there | Vulkan | `card_vulkan` |
+//! | AMD or Intel; Vulkan loader and driver there | Vulkan | `card_vulkan` (`amd_vulkan` for AMD on Windows) |
 //! | a card, no Vulkan loader | CPU | `no_vulkan_library` |
 //! | a card, the loader but no driver for its maker | CPU | `no_vulkan_driver` |
 //!
 //! On Windows NVIDIA Turing or newer with an R615 or newer driver takes the CUDA 13.4 build and
 //! its companion DLL archive. Other cards use Vulkan where its loader ships with the graphics
-//! driver. ROCm is not chosen: its build needs the ROCm runtime
+//! driver; with an AMD card and no NVIDIA one the reason is `amd_vulkan` (offered, untested: no AMD
+//! hardware has run it). ROCm is not chosen: its build needs the ROCm runtime
 //! and a supported AMD card, neither of which the inventory can state, while Vulkan runs on every
 //! AMD card; it stays a variant a caller can name.
 //!
@@ -152,7 +153,7 @@ pub(crate) fn choose(platform: &ProductPlatform, facts: &PcFacts<'_>) -> Choice 
             Err(gap) => nvidia_gap = Some(gap),
         }
     }
-    vulkan_or_cpu(facts.stack, &makers, nvidia_gap)
+    vulkan_or_cpu(platform, facts.stack, &makers, nvidia_gap)
 }
 
 /// Why no CUDA build fits an NVIDIA card.
@@ -239,7 +240,12 @@ fn cuda_for(cards: &[&GpuDevice], runtimes: &[(u32, CudaRuntime)]) -> Result<Var
 
 /// Vulkan when its loader and a driver for one of the `makers` are there, else the CPU build with
 /// the code of what is missing. `nvidia_gap` is why CUDA did not fit, when an NVIDIA card is there.
-fn vulkan_or_cpu(stack: &GpuStack, makers: &[GpuVendor], nvidia_gap: Option<CudaGap>) -> Choice {
+fn vulkan_or_cpu(
+    platform: &ProductPlatform,
+    stack: &GpuStack,
+    makers: &[GpuVendor],
+    nvidia_gap: Option<CudaGap>,
+) -> Choice {
     if !stack.vulkan_loader {
         return Choice::new(Variant::Cpu, BuildWhy::NoVulkanLibrary);
     }
@@ -252,6 +258,9 @@ fn vulkan_or_cpu(stack: &GpuStack, makers: &[GpuVendor], nvidia_gap: Option<Cuda
         Some(CudaGap::OldDriver) => BuildWhy::NvidiaOldDriver,
         Some(CudaGap::UnknownDriver) => BuildWhy::NvidiaDriverUnknown,
         Some(CudaGap::OldCard) => BuildWhy::NvidiaOldCard,
+        None if *platform == ProductPlatform::Windows && makers.contains(&GpuVendor::Amd) => {
+            BuildWhy::AmdVulkan
+        }
         None => BuildWhy::CardVulkan,
     };
     Choice::new(Variant::Vulkan, why)
