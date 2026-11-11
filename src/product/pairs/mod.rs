@@ -88,6 +88,8 @@ mod setup_tests;
 #[cfg(test)]
 mod shipped_tests;
 #[cfg(test)]
+mod small_class_tests;
+#[cfg(test)]
 mod snapshot_tests;
 #[cfg(test)]
 mod speed_tests;

@@ -9,7 +9,7 @@ use crate::product::recipes::tuning::{self, RecipeStatus};
 use std::collections::BTreeSet;
 use std::path::Path;
 
-const IDS: [&str; 12] = [
+const IDS: [&str; 16] = [
     "qwen3-0.6b",
     "qwen3-1.7b",
     "qwen3-4b",
@@ -21,6 +21,10 @@ const IDS: [&str; 12] = [
     "gpt-oss-20b",
     "gpt-oss-120b",
     "mistral-small-3.2-24b",
+    "qwen3.5-4b",
+    "qwen3.5-9b",
+    "qwen3.6-35b-a3b",
+    "qwen3.6-35b-a3b-iq4-xs",
     "strata-swift-1-5-iq3-s",
 ];
 
@@ -41,7 +45,13 @@ fn it_holds_the_eleven_candidates_in_order_with_one_per_model_and_engine() {
     assert_eq!(ids, IDS);
     let models = candidates()
         .iter()
-        .map(|offer| (offer.repo.as_str(), offer.backend.as_str()))
+        .map(|offer| {
+            (
+                offer.repo.as_str(),
+                offer.file.as_str(),
+                offer.backend.as_str(),
+            )
+        })
         .collect::<BTreeSet<_>>();
     assert_eq!(models.len(), IDS.len());
     let digests = candidates()
@@ -97,6 +107,8 @@ fn the_mixture_of_experts_models_state_their_experts() {
             "qwen3-coder-30b-a3b",
             "gpt-oss-20b",
             "gpt-oss-120b",
+            "qwen3.6-35b-a3b",
+            "qwen3.6-35b-a3b-iq4-xs",
             "strata-swift-1-5-iq3-s"
         ]
     );

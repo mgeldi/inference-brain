@@ -49,12 +49,19 @@ fn a_candidate_that_states_nothing_has_the_default_statements_and_so_has_every_u
     assert_eq!(offers[0].curation, Curation::default());
     assert_eq!(Curation::default().standing, Standing::Current);
     assert_eq!(Curation::default().leads, Leads::Anywhere);
-    assert_eq!(shipped_offers().len(), 12);
-    // Only what the maintainer has stated: Qwen3 32B is legacy; Swift leads where backed and is
-    // the balanced pick of the class of the machine it was measured on.
+    assert_eq!(shipped_offers().len(), 16);
+    // Only what the maintainer has stated: the Qwen3 generation is legacy; Swift leads where backed
+    // and is the balanced pick of the class of the machine it was measured on and of 24 GB + 64 GiB.
     for offer in shipped_offers() {
         match offer.id.as_str() {
-            "qwen3-32b" => assert_eq!(
+            "qwen3-0.6b"
+            | "qwen3-1.7b"
+            | "qwen3-4b"
+            | "qwen3-8b"
+            | "qwen3-14b"
+            | "qwen3-32b"
+            | "qwen3-30b-a3b-instruct-2507"
+            | "qwen3-coder-30b-a3b" => assert_eq!(
                 offer.curation,
                 Curation {
                     standing: Standing::Legacy,
@@ -66,12 +73,14 @@ fn a_candidate_that_states_nothing_has_the_default_statements_and_so_has_every_u
                 Curation {
                     standing: Standing::Current,
                     leads: Leads::WhereBacked,
-                    curated: vec![Curated {
-                        role: CuratedRole::Balanced,
-                        card_mib: 32_000,
-                        ram_mib: 90_000,
-                        stated_on: "2026-11-11".to_owned(),
-                    }],
+                    curated: [(32_000, 90_000), (23_000, 60_000)]
+                        .map(|(card_mib, ram_mib)| Curated {
+                            role: CuratedRole::Balanced,
+                            card_mib,
+                            ram_mib,
+                            stated_on: "2026-11-11".to_owned(),
+                        })
+                        .to_vec(),
                 }
             ),
             other => assert_eq!(offer.curation, Curation::default(), "{other}"),
@@ -460,11 +469,11 @@ fn a_pair_states_the_basis_it_rests_on_and_only_this_rig_makes_it_measured() {
 const SWIFT: &str = "strata-swift-1-5-iq3-s";
 const LEGACY: &str = "qwen3-32b";
 /// Free Windows commit that is ample on every machine here: the engine commits more on more memory.
-const AMPLE: u64 = 200 * GIB;
+pub(super) const AMPLE: u64 = 200 * GIB;
 
 /// The shipped list on `machine` with Strata registered, the shipped measurements as evidence and
 /// `commit_free_mib` of free Windows commit.
-fn shipped_on(machine: Machine, commit_free_mib: u64) -> PairRecommendation {
+pub(super) fn shipped_on(machine: Machine, commit_free_mib: u64) -> PairRecommendation {
     let mut fixture = Fixture::on(machine);
     fixture.registered = vec![(BackendKind::Strata, "0.1.57".to_owned())];
     fixture.evidence = shipped::MEASURED
@@ -543,8 +552,13 @@ fn on_the_class_of_the_maintainer_swift_is_the_overall_top_and_qwen3_32b_is_not_
 }
 
 #[test]
-fn below_the_class_of_the_maintainer_the_overall_top_is_not_swift() {
+fn below_the_classes_of_the_statements_the_overall_top_is_not_swift() {
+    // Swift is the balanced pick of 23000 MiB of card with 60000 MiB of memory, and above.
     for machine in machines_below() {
+        let card = machine.cards.iter().filter_map(|c| c.memory_mib).max();
+        if card >= Some(23_000) && machine.ram_mib >= Some(60_000) {
+            continue;
+        }
         let recommendation = shipped_on(machine.clone(), AMPLE);
         for list in &recommendation.lists {
             if let Some(top) = &list.top {

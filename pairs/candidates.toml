@@ -14,6 +14,7 @@ summary = "A tiny model for simple questions and quick tests that runs on almost
 summary_de = "Ein winziges Modell für einfache Fragen und schnelle Tests, das auf fast jedem PC läuft."
 backend = "llama-cpp"
 quality = "basic"
+standing = "legacy"
 purposes = ["general"]
 context = 32768
 min_context = 4096
@@ -42,6 +43,7 @@ summary = "A small model for short answers and simple writing on modest PCs."
 summary_de = "Ein kleines Modell für kurze Antworten und einfache Texte auf bescheidenen PCs."
 backend = "llama-cpp"
 quality = "basic"
+standing = "legacy"
 purposes = ["general"]
 context = 32768
 min_context = 4096
@@ -70,6 +72,7 @@ summary = "A compact model for chat, writing and simple code that runs on most P
 summary_de = "Ein kompaktes Modell für Chat, Texte und einfachen Code, das auf den meisten PCs läuft."
 backend = "llama-cpp"
 quality = "good"
+standing = "legacy"
 purposes = ["general", "coding"]
 context = 32768
 min_context = 8192
@@ -98,6 +101,7 @@ summary = "A capable all-rounder for chat, writing and code."
 summary_de = "Ein fähiger Allrounder für Chat, Texte und Code."
 backend = "llama-cpp"
 quality = "good"
+standing = "legacy"
 purposes = ["general", "coding"]
 context = 32768
 min_context = 8192
@@ -126,6 +130,7 @@ summary = "A stronger model for longer texts, reasoning and code."
 summary_de = "Ein stärkeres Modell für längere Texte, Schlussfolgern und Code."
 backend = "llama-cpp"
 quality = "strong"
+standing = "legacy"
 purposes = ["general", "coding"]
 context = 32768
 min_context = 8192
@@ -183,6 +188,7 @@ summary = "A mixture-of-experts model with 30 billion parameters in total and ab
 summary_de = "Ein Mixture-of-Experts-Modell mit 30 Milliarden Parametern, von denen je Token etwa 3 Milliarden arbeiten; es antwortet für seine Größe schnell."
 backend = "llama-cpp"
 quality = "strong"
+standing = "legacy"
 purposes = ["general"]
 context = 32768
 min_context = 8192
@@ -213,6 +219,7 @@ summary = "A mixture-of-experts model made for programming: 30 billion parameter
 summary_de = "Ein Mixture-of-Experts-Modell fürs Programmieren: 30 Milliarden Parameter, von denen je Token etwa 3 Milliarden arbeiten."
 backend = "llama-cpp"
 quality = "strong"
+standing = "legacy"
 purposes = ["coding"]
 context = 32768
 min_context = 8192
@@ -327,6 +334,122 @@ value_length = 128
 dense_bytes = 14326026240
 
 [[candidate]]
+id = "qwen3.5-4b"
+label = "Qwen3.5 4B"
+summary = "A compact model for chat, writing and simple code; small enough for a PC without a graphics card."
+summary_de = "Ein kompaktes Modell für Chat, Texte und einfachen Code; klein genug für einen PC ohne Grafikkarte."
+backend = "llama-cpp"
+quality = "good"
+purposes = ["general", "coding"]
+context = 32768
+min_context = 8192
+
+[candidate.model]
+repo = "unsloth/Qwen3.5-4B-GGUF"
+file = "Qwen3.5-4B-Q4_K_M.gguf"
+quant = "Q4_K_M"
+licence = "apache-2.0"
+size_bytes = 2740937888
+sha256 = "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4"
+
+[candidate.header]
+context_length = 262144
+block_count = 32
+head_count = 16
+head_count_kv = 4
+key_length = 256
+value_length = 256
+dense_bytes = 2729969664
+
+[[candidate]]
+id = "qwen3.5-9b"
+label = "Qwen3.5 9B"
+summary = "A capable all-rounder for chat, writing and code that fits an 8 GB graphics card."
+summary_de = "Ein fähiger Allrounder für Chat, Texte und Code, der auf eine Grafikkarte mit 8 GB passt."
+backend = "llama-cpp"
+quality = "good"
+purposes = ["general", "coding"]
+context = 32768
+min_context = 8192
+
+[candidate.model]
+repo = "unsloth/Qwen3.5-9B-GGUF"
+file = "Qwen3.5-9B-Q4_K_M.gguf"
+quant = "Q4_K_M"
+licence = "apache-2.0"
+size_bytes = 5680522464
+sha256 = "03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8"
+
+[candidate.header]
+context_length = 262144
+block_count = 32
+head_count = 16
+head_count_kv = 4
+key_length = 256
+value_length = 256
+dense_bytes = 5669554176
+
+[[candidate]]
+id = "qwen3.6-35b-a3b"
+label = "Qwen3.6 35B-A3B"
+summary = "A mixture-of-experts model with 35 billion parameters in total and about 3 billion active for each token, so it answers quickly for its size."
+summary_de = "Ein Mixture-of-Experts-Modell mit 35 Milliarden Parametern, von denen je Token etwa 3 Milliarden arbeiten; es antwortet für seine Größe schnell."
+backend = "llama-cpp"
+quality = "strong"
+purposes = ["general", "coding"]
+context = 32768
+min_context = 8192
+
+[candidate.model]
+repo = "unsloth/Qwen3.6-35B-A3B-GGUF"
+file = "Qwen3.6-35B-A3B-UD-Q4_K_XL.gguf"
+quant = "UD-Q4_K_XL"
+licence = "apache-2.0"
+size_bytes = 22360456160
+sha256 = "707a55a8a4397ecde44de0c499d3e68c1ad1d240d1da65826b4949d1043f4450"
+
+[candidate.header]
+context_length = 262144
+block_count = 40
+head_count = 16
+head_count_kv = 2
+key_length = 256
+value_length = 256
+dense_bytes = 2678180352
+expert_count = 256
+expert_used_count = 8
+
+[[candidate]]
+id = "qwen3.6-35b-a3b-iq4-xs"
+label = "Qwen3.6 35B-A3B (smaller)"
+summary = "The same mixture-of-experts model in a smaller 4-bit file, for PCs with 32 GB of memory and no graphics card."
+summary_de = "Dasselbe Mixture-of-Experts-Modell in einer kleineren 4-Bit-Datei, für PCs mit 32 GB Speicher und ohne Grafikkarte."
+backend = "llama-cpp"
+quality = "strong"
+purposes = ["general", "coding"]
+context = 32768
+min_context = 8192
+
+[candidate.model]
+repo = "unsloth/Qwen3.6-35B-A3B-GGUF"
+file = "Qwen3.6-35B-A3B-UD-IQ4_XS.gguf"
+quant = "UD-IQ4_XS"
+licence = "apache-2.0"
+size_bytes = 17730509792
+sha256 = "649d7508507b84638732c4f52c24c8b15843c6dca2f3ff793ae07c14a67ebbb3"
+
+[candidate.header]
+context_length = 262144
+block_count = 40
+head_count = 16
+head_count_kv = 2
+key_length = 256
+value_length = 256
+dense_bytes = 2555013632
+expert_count = 256
+expert_used_count = 8
+
+[[candidate]]
 id = "strata-swift-1-5-iq3-s"
 label = "Swift 1.5 IQ3_S"
 summary = "Swift 1.5 (Qwen3.8 Flash Next, 3-bit) runs without the draft layers (MTP): 112 to 126 tokens/s measured on one RTX 5090. Swift Open License 1.0 (commercial use only up to 1 million USD annual revenue); base model: Qwen Community License."
@@ -373,6 +496,17 @@ makes = "{work}/pack/native_experts.txt"
 role = "balanced"
 card_mib = 32000
 ram_mib = 90000
+stated_on = "2026-11-11"
+
+# Strata upstream's own tier rule (Niko1221/Strata, setup.py: MEMORY_TIERS, tier_pick) takes the
+# first tier whose RAM + VRAM - 5 GB reaches its floor, and puts IQ3_S at 62 GB, so a 24 GB card with
+# 64 GiB of RAM (about 83 by that rule) is in the IQ3_S tier. Thresholds as above: below the stated
+# class, above what such a PC reports (24 GB cards read 23.5 to 24 GiB, 64 GiB reads 61 to 64 GiB).
+# Whether the pair is offered there stays the judge's fit decision.
+[[candidate.curated]]
+role = "balanced"
+card_mib = 23000
+ram_mib = 60000
 stated_on = "2026-11-11"
 
 [candidate.floor]

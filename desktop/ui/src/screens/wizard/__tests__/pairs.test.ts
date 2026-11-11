@@ -19,25 +19,25 @@ describe('the list of a purpose', () => {
   it('is the library\'s list for that purpose, with the top first', () => {
     const general = listOf(snapshot('card24'), 'general');
     const coding = listOf(snapshot('card24'), 'coding');
-    expect(general.top?.id).toBe('qwen3-30b-a3b-instruct-2507');
-    expect(coding.top?.id).toBe('qwen3-coder-30b-a3b');
-    expect(choicesOf(general).map((pair) => pair.id)).toEqual(['qwen3-30b-a3b-instruct-2507', 'qwen3-14b', 'gpt-oss-20b', 'mistral-small-3.2-24b']);
+    expect(general.top?.id).toBe('gpt-oss-20b');
+    expect(coding.top?.id).toBe('gpt-oss-20b');
+    expect(choicesOf(general).map((pair) => pair.id)).toEqual(['gpt-oss-20b', 'qwen3.5-4b', 'qwen3.6-35b-a3b-iq4-xs', 'mistral-small-3.2-24b']);
     expect(choicesOf(general).map((pair) => pair.role)).toEqual(['recommended', 'smaller_download', 'also_good', 'also_good']);
   });
 
   it('chooses the top at first, and switching the purpose chooses the top of the other list', () => {
-    expect(initialChoice(listOf(snapshot('card24'), 'general'))).toBe('qwen3-30b-a3b-instruct-2507');
-    expect(initialChoice(listOf(snapshot('card24'), 'coding'))).toBe('qwen3-coder-30b-a3b');
+    expect(initialChoice(listOf(snapshot('card24'), 'general'))).toBe('gpt-oss-20b');
+    expect(initialChoice(listOf(snapshot('card24'), 'coding'))).toBe('gpt-oss-20b');
     expect(initialChoice(listOf(snapshot('none'), 'general'))).toBeNull();
   });
 
   it('keeps the chosen pair, and falls back to the top for an id the list does not have', () => {
     const list = listOf(snapshot('card24'), 'general');
-    expect(chosenPair(list, 'qwen3-14b')?.label).toBe('Qwen3 14B');
-    expect(chosenPair(list, null)?.id).toBe('qwen3-30b-a3b-instruct-2507');
-    // The coding list has no Instruct 2507: an id left over from the other purpose is not chosen there.
-    expect(chosenPair(listOf(snapshot('card24'), 'coding'), 'qwen3-30b-a3b-instruct-2507')?.id).toBe('qwen3-coder-30b-a3b');
-    expect(chosenPair(listOf(snapshot('none'), 'general'), 'qwen3-14b')).toBeNull();
+    expect(chosenPair(list, 'qwen3.5-4b')?.label).toBe('Qwen3.5 4B');
+    expect(chosenPair(list, null)?.id).toBe('gpt-oss-20b');
+    // The coding list has no Mistral Small: an id left over from the other purpose is not chosen there.
+    expect(chosenPair(listOf(snapshot('card24'), 'coding'), 'mistral-small-3.2-24b')?.id).toBe('gpt-oss-20b');
+    expect(chosenPair(listOf(snapshot('none'), 'general'), 'qwen3.5-4b')).toBeNull();
   });
 
   it('reads a purpose the library has no list for as one without candidates', () => {
@@ -76,16 +76,16 @@ describe('the button at the foot of the step', () => {
 
   it('is on when the shell can set a pair up and the pair is one it can', () => {
     expect(primaryOf({ chosen: chosenPair(list, null), canSetUp: true })).toEqual({ action: 'set_up', disabled: false, reason: null, alternative: true });
-    expect(primaryOf({ chosen: pairOf(list, 'qwen3-14b'), canSetUp: true }).disabled).toBe(false);
+    expect(primaryOf({ chosen: pairOf(list, 'qwen3.5-4b'), canSetUp: true }).disabled).toBe(false);
   });
 
   it('stays off for a pair the one button cannot set up, whatever the build', () => {
-    const manual = { ...pairOf(list, 'qwen3-14b'), setup: { kind: 'manual', because: 'needs_prepared_model' } } as const;
+    const manual = { ...pairOf(list, 'qwen3.5-4b'), setup: { kind: 'manual', because: 'needs_prepared_model' } } as const;
     // and says why: a pair set up by hand, or one whose place this build cannot tell, is never a button that is off with no reason
     expect(primaryOf({ chosen: manual, canSetUp: true })).toEqual({ action: 'set_up', disabled: true, reason: 'by_hand', alternative: true });
-    const unplaced = { ...pairOf(list, 'qwen3-14b'), placement: null };
+    const unplaced = { ...pairOf(list, 'qwen3.5-4b'), placement: null };
     expect(primaryOf({ chosen: unplaced, canSetUp: true })).toEqual({ action: 'set_up', disabled: true, reason: 'place_unknown', alternative: true });
-    const unreadable = { ...pairOf(list, 'qwen3-14b'), setup: { kind: 'unknown' } } as const;
+    const unreadable = { ...pairOf(list, 'qwen3.5-4b'), setup: { kind: 'unknown' } } as const;
     expect(primaryOf({ chosen: unreadable, canSetUp: true }).reason).toBe('by_hand');
   });
 
@@ -98,7 +98,7 @@ describe('the button at the foot of the step', () => {
   });
 
   it('asks the shell for exactly what the card shows', () => {
-    expect(requestOf(pairOf(list, 'qwen3-14b'))).toEqual({ id: 'qwen3-14b', context: 32768, placement: 'card' });
+    expect(requestOf(pairOf(list, 'qwen3.5-4b'))).toEqual({ id: 'qwen3.5-4b', context: 32768, placement: 'card' });
     const experts = listOf(snapshot('card8'), 'general').top;
     expect(experts && requestOf(experts)).toEqual({ id: 'qwen3-30b-a3b-instruct-2507', context: 32768, placement: 'experts_in_memory' });
     const manual = listOf(snapshot('strata'), 'general').manual[0];
@@ -112,12 +112,12 @@ describe('the bar of a chosen pair', () => {
   it('places a model on the card against the card, with the mark at its end', () => {
     const { machine, lists } = fixturePairs('card24');
     const shape = barOf(lists[0]?.top?.placement ?? null, machine);
-    expect(shape).toEqual({ gpuGb: 22817 / GB, ramGb: 0, scaleGb: 24, markGb: 24 });
+    expect(shape).toEqual({ gpuGb: 15132 / GB, ramGb: 0, scaleGb: 24, markGb: 24 });
   });
 
   it('places a model on the processor against the system memory', () => {
     const { machine, lists } = fixturePairs('nocard');
-    expect(barOf(lists[0]?.top?.placement ?? null, machine)).toEqual({ gpuGb: 0, ramGb: 8013 / GB, scaleGb: 16, markGb: 16 });
+    expect(barOf(lists[0]?.top?.placement ?? null, machine)).toEqual({ gpuGb: 0, ramGb: 7733 / GB, scaleGb: 16, markGb: 16 });
   });
 
   it('places the experts of a large model in system memory beyond the mark of the card', () => {
@@ -157,9 +157,9 @@ describe('the build of the engine', () => {
 
 describe('the groups by engine', () => {
   const general = (): PurposeList => listOf(snapshot('card24'), 'general');
-  const first = pairOf(general(), 'qwen3-30b-a3b-instruct-2507');
+  const first = pairOf(general(), 'gpt-oss-20b');
   const second = pairOf(general(), 'mistral-small-3.2-24b');
-  const third = pairOf(general(), 'qwen3-14b');
+  const third = pairOf(general(), 'qwen3.5-4b');
   const engine = (backend: string, top: Pair, ...alternatives: Pair[]) => ({
     backend,
     top: { ...top, backend },

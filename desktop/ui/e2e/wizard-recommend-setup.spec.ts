@@ -14,7 +14,7 @@ import { overflow, ready, seriousViolations, settled, shotPath, watch } from './
 
 type Lang = 'en' | 'de' | 'xx';
 
-const TOP = 'Qwen3 30B-A3B Instruct 2507';
+const TOP = 'gpt-oss 20B';
 
 const footer = (page: Page): Locator => page.locator('footer');
 const primary = (page: Page): Locator => footer(page).getByRole('button').last();

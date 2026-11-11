@@ -11,8 +11,8 @@ use super::synthetic::{
 };
 use super::types::{
     JudgedOn, LeftOut, ManualBecause, NothingFits, Pair, PairBasis, PairCaution, PairLead,
-    PairRecommendation, PairRole, PairSpeed, PlacementKind, Pool, Purpose, PurposeList, SetupRoute,
-    SpeedClass,
+    PairRecommendation, PairRole, PairSpeed, PickBasis, PlacementKind, Pool, Purpose, PurposeList,
+    SetupRoute, SpeedClass,
 };
 use super::world::engine_facts;
 use super::{check, shipped};
@@ -62,14 +62,14 @@ const TOPS: [(Option<u64>, u64, Top, Top); 8] = [
     (
         None,
         16,
-        Some(("qwen3-4b", PlacementKind::Processor)),
-        Some(("qwen3-4b", PlacementKind::Processor)),
+        Some(("qwen3.5-4b", PlacementKind::Processor)),
+        Some(("qwen3.5-4b", PlacementKind::Processor)),
     ),
     (
         None,
         32,
-        Some(("qwen3-30b-a3b-instruct-2507", PlacementKind::Processor)),
-        Some(("qwen3-coder-30b-a3b", PlacementKind::Processor)),
+        Some(("gpt-oss-20b", PlacementKind::Processor)),
+        Some(("gpt-oss-20b", PlacementKind::Processor)),
     ),
     (
         Some(8),
@@ -80,11 +80,8 @@ const TOPS: [(Option<u64>, u64, Top, Top); 8] = [
     (
         Some(12),
         32,
-        Some((
-            "qwen3-30b-a3b-instruct-2507",
-            PlacementKind::ExpertsInMemory,
-        )),
-        Some(("qwen3-coder-30b-a3b", PlacementKind::ExpertsInMemory)),
+        Some(("qwen3.6-35b-a3b-iq4-xs", PlacementKind::ExpertsInMemory)),
+        Some(("qwen3.6-35b-a3b-iq4-xs", PlacementKind::ExpertsInMemory)),
     ),
     (
         Some(16),
@@ -95,14 +92,14 @@ const TOPS: [(Option<u64>, u64, Top, Top); 8] = [
     (
         Some(24),
         64,
-        Some(("qwen3-30b-a3b-instruct-2507", PlacementKind::Card)),
-        Some(("qwen3-coder-30b-a3b", PlacementKind::Card)),
+        Some(("strata-swift-1-5-iq3-s", PlacementKind::ExpertsInMemory)),
+        Some(("strata-swift-1-5-iq3-s", PlacementKind::ExpertsInMemory)),
     ),
     (
         Some(32),
         64,
-        Some(("qwen3-30b-a3b-instruct-2507", PlacementKind::Card)),
-        Some(("qwen3-coder-30b-a3b", PlacementKind::Card)),
+        Some(("strata-swift-1-5-iq3-s", PlacementKind::ExpertsInMemory)),
+        Some(("strata-swift-1-5-iq3-s", PlacementKind::ExpertsInMemory)),
     ),
 ];
 
@@ -133,7 +130,10 @@ fn a_24_gib_card_shows_three_alternatives_by_their_roles() {
     let recommendation = recommended(&fixture, &shipped_offers());
     let general = list(&recommendation, Purpose::General);
     let best = top(general);
+    // Swift is the balanced pick of this class (24 GB card, 64 GiB of memory).
+    assert_eq!(best.id, "strata-swift-1-5-iq3-s");
     assert_eq!(best.role, PairRole::Recommended);
+    assert_eq!(best.basis, PickBasis::Curated);
     assert_eq!(best.lead, Some(PairLead::BestBalance));
     assert_eq!(
         general
@@ -142,15 +142,14 @@ fn a_24_gib_card_shows_three_alternatives_by_their_roles() {
             .map(|pair| (pair.id.as_str(), pair.role))
             .collect::<Vec<_>>(),
         [
-            ("strata-swift-1-5-iq3-s", PairRole::BetterAnswers),
-            ("qwen3-14b", PairRole::SmallerDownload),
-            ("gpt-oss-20b", PairRole::AlsoGood),
+            ("gpt-oss-20b", PairRole::Faster),
+            ("qwen3.6-35b-a3b-iq4-xs", PairRole::SmallerDownload),
+            ("mistral-small-3.2-24b", PairRole::AlsoGood),
         ]
     );
-    // Qwen3 32B is legacy and left out while current pairs fit. The better answers, Swift, keep
-    // the experts in system memory and so get the full 32K context.
-    let better = &general.alternatives[0];
-    let placement = better.placement.as_ref().expect("a placement");
+    // The legacy Qwen3 pairs are left out while current pairs fit. Swift keeps the experts in
+    // system memory and so gets the full 32K context.
+    let placement = best.placement.as_ref().expect("a placement");
     assert_eq!(
         (placement.kind, placement.context, placement.lowered_from),
         (PlacementKind::ExpertsInMemory, 32_768, None)
@@ -170,25 +169,14 @@ fn a_24_gib_card_shows_three_alternatives_by_their_roles() {
 
 #[test]
 fn a_faster_pair_is_offered_when_it_is_much_faster_and_nearly_as_good() {
-    let fixture = Fixture::new(None, 16);
+    // The top, Swift, is the balanced pick; gpt-oss 20B answers at several times its speed.
+    let fixture = Fixture::new(Some(24), 64);
     let recommendation = recommended(&fixture, &shipped_offers());
     let general = list(&recommendation, Purpose::General);
-    let roles = general
-        .alternatives
-        .iter()
-        .map(|pair| (pair.id.as_str(), pair.role))
-        .collect::<Vec<_>>();
+    let first = &general.alternatives[0];
     assert_eq!(
-        roles,
-        [
-            ("qwen3-14b", PairRole::BetterAnswers),
-            ("qwen3-0.6b", PairRole::Faster),
-            // The estimate of a token on the processor reads the cache of the working depth and the
-            // token's own cost, which every candidate pays: the rates of one machine sit closer
-            // together than they did, so the last slot is the model of the top's own quality
-            // (8B, `good`), not the smaller and only slightly faster 1.7B (`basic`).
-            ("qwen3-8b", PairRole::AlsoGood),
-        ]
+        (first.id.as_str(), first.role),
+        ("gpt-oss-20b", PairRole::Faster)
     );
 }
 
@@ -234,12 +222,12 @@ fn what_is_left_out_is_counted_by_cause() {
         }
     );
     // An 8 GiB card with 16 GiB of memory runs the 8B and 14B models on the processor; the 32B, the
-    // 30B-A3B, the 120B and the 24B models are too big for it.
+    // two 30B-A3B, the two 35B-A3B, the 120B and the 24B models are too big for it.
     let small = recommended(&Fixture::new(Some(8), 16), &llama_cpp_offers());
     assert_eq!(
         list(&small, Purpose::General).left_out,
         LeftOut {
-            too_big: 4,
+            too_big: 6,
             ..LeftOut::default()
         }
     );
@@ -289,7 +277,7 @@ fn a_pair_that_needs_a_prepared_model_is_listed_by_hand_and_never_judged() {
     );
     assert_eq!((pair.placement.as_ref(), pair.speed.as_ref()), (None, None));
     // The top is the shipped list's, and the pair by hand does not take part in the order.
-    assert_eq!(top(general).id, "qwen3-30b-a3b-instruct-2507");
+    assert_eq!(top(general).id, "gpt-oss-20b");
     // Coding does not list it.
     assert!(list(&recommendation, Purpose::Coding).manual.is_empty());
     // Strata needs a card: without one it is not offered, and is counted.
@@ -406,14 +394,11 @@ fn a_small_card_gets_the_pair_the_same_pc_without_the_card_gets() {
             Some(&JudgedOn::Card)
         );
     }
-    // 16 GiB: the 4B model; 32 GiB: the 30B-A3B model, which only the processor holds there.
+    // 16 GiB: the 4B model; 32 GiB: gpt-oss 20B, which only the processor holds there.
     let sixteen = recommended(&Fixture::new(Some(4), 16), &shipped_offers());
-    assert_eq!(top(list(&sixteen, Purpose::General)).id, "qwen3-4b");
+    assert_eq!(top(list(&sixteen, Purpose::General)).id, "qwen3.5-4b");
     let thirty_two = recommended(&Fixture::new(Some(4), 32), &shipped_offers());
-    assert_eq!(
-        top(list(&thirty_two, Purpose::General)).id,
-        "qwen3-30b-a3b-instruct-2507"
-    );
+    assert_eq!(top(list(&thirty_two, Purpose::General)).id, "gpt-oss-20b");
     // A card that holds the model keeps the card: no `gpu_layers`, and the card figure.
     let eight = recommended(&Fixture::new(Some(8), 16), &shipped_offers());
     let faster = &list(&eight, Purpose::General).alternatives[0];
@@ -426,8 +411,8 @@ fn a_small_card_gets_the_pair_the_same_pc_without_the_card_gets() {
 
 #[test]
 fn a_model_already_in_the_catalog_costs_no_download_and_needs_no_free_disk() {
-    let key = shipped_offer("qwen3-30b-a3b-instruct-2507");
-    let mut fixture = Fixture::new(Some(24), 64);
+    let key = shipped_offer("gpt-oss-20b");
+    let mut fixture = Fixture::new(Some(16), 64);
     fixture.models = vec![
         // A row that is not available, and a row of another file, say nothing.
         super::synthetic::catalog_row("gone", &key.repo, &key.file, false),
@@ -728,12 +713,13 @@ fn a_disk_with_less_than_the_margin_left_is_the_cause_and_names_the_best_pair() 
     assert!(general.top.is_none());
     // Every pair that fits the memory is counted; the best of them is named.
     assert!(general.left_out.disk_short >= 5);
-    let best = shipped_offer("qwen3-30b-a3b-instruct-2507");
+    let best = shipped_offer("strata-swift-1-5-iq3-s");
+    let total = best.total_bytes().expect("a size");
     assert_eq!(
         general.nothing,
         Some(NothingFits::DiskShort {
             label: best.label.clone(),
-            needed_bytes: best.size_bytes.expect("a size") + DISK_MARGIN_BYTES,
+            needed_bytes: total + DISK_MARGIN_BYTES,
             free_bytes: 1_073_741_824,
         })
     );
@@ -762,7 +748,8 @@ fn a_measured_speed_makes_the_basis_measured_and_an_unmatched_one_does_not() {
     let mut fixture = Fixture::new(Some(24), 64);
     let estimated = recommended(&fixture, &shipped_offers());
     assert_eq!(estimated.basis, PairBasis::Estimated);
-    let id = top(list(&estimated, Purpose::General)).id.clone();
+    // A llama.cpp pair: the top here is the Strata one, which a figure of this kind does not match.
+    let id = "gpt-oss-20b".to_owned();
     fixture.evidence = vec![figure(&id, tested(), 91.0, 24)];
     let measured = recommended(&fixture, &shipped_offers());
     assert_eq!(measured.basis, PairBasis::Measured);
@@ -827,8 +814,8 @@ fn an_engine_is_installed_only_in_a_catalog_that_is_there() {
     assert_eq!(installed(true).as_deref(), Some("b1"));
     assert_eq!(installed(false), None);
     // The shipped list is the one the ranking reads.
-    assert_eq!(shipped::candidates().len(), 12);
-    assert_eq!(llama_cpp_offers().len(), 11);
+    assert_eq!(shipped::candidates().len(), 16);
+    assert_eq!(llama_cpp_offers().len(), 15);
 }
 
 /// The shipped list on a PC of `card_mib` and `ram_mib` with Strata registered, the six shipped

@@ -158,6 +158,45 @@ const CANDIDATES: Readonly<Record<string, Candidate>> = {
     needsCard: 21880,
     needsRam: 25985,
   },
+  'qwen3.5-4b': {
+    label: 'Qwen3.5 4B',
+    repo: 'unsloth/Qwen3.5-4B-GGUF',
+    file: 'Qwen3.5-4B-Q4_K_M.gguf',
+    quant: 'Q4_K_M',
+    size: 2740937888,
+    quality: 'good',
+    purposes: ['general', 'coding'],
+    summary: 'A compact model for chat, writing and simple code; small enough for a PC without a graphics card.',
+    summaryDe: 'Ein kompaktes Modell für Chat, Texte und einfachen Code; klein genug für einen PC ohne Grafikkarte.',
+    needsCard: 6709,
+    needsRam: 8757,
+  },
+  'qwen3.5-9b': {
+    label: 'Qwen3.5 9B',
+    repo: 'unsloth/Qwen3.5-9B-GGUF',
+    file: 'Qwen3.5-9B-Q4_K_M.gguf',
+    quant: 'Q4_K_M',
+    size: 5680522464,
+    quality: 'good',
+    purposes: ['general', 'coding'],
+    summary: 'A capable all-rounder for chat, writing and code that fits an 8 GB graphics card.',
+    summaryDe: 'Ein fähiger Allrounder für Chat, Texte und Code, der auf eine Grafikkarte mit 8 GB passt.',
+    needsCard: 9513,
+    needsRam: 11561,
+  },
+  'qwen3.6-35b-a3b-iq4-xs': {
+    label: 'Qwen3.6 35B-A3B (smaller)',
+    repo: 'unsloth/Qwen3.6-35B-A3B-GGUF',
+    file: 'Qwen3.6-35B-A3B-UD-IQ4_XS.gguf',
+    quant: 'UD-IQ4_XS',
+    size: 17730509792,
+    quality: 'strong',
+    purposes: ['general', 'coding'],
+    summary: 'The same mixture-of-experts model in a smaller 4-bit file, for PCs with 32 GB of memory and no graphics card.',
+    summaryDe: 'Dasselbe Mixture-of-Experts-Modell in einer kleineren 4-Bit-Datei, für PCs mit 32 GB Speicher und ohne Grafikkarte.',
+    needsCard: 20903,
+    needsRam: 24763,
+  },
   'gpt-oss-20b': {
     label: 'gpt-oss 20B',
     repo: 'ggml-org/gpt-oss-20b-GGUF',
@@ -332,8 +371,8 @@ interface Listing {
 function wireByEngine(rows: readonly Row[], lead: Lead) {
   const [top, ...alternatives] = rows;
   if (top === undefined) return [];
-  const first = row('qwen3-4b', 'recommended', 'card', CONTEXT, 6733, null, 'fast');
-  const second = row('qwen3-8b', 'smaller_download', 'card', CONTEXT, 10426, null, 'fast');
+  const first = row('qwen3.5-4b', 'recommended', 'card', CONTEXT, 8757, null, 'fast');
+  const second = row('qwen3.5-9b', 'smaller_download', 'card', CONTEXT, 11561, null, 'fast');
   const onVllm = (entry: Row, isTop: boolean) => ({ ...wirePair(entry, isTop, lead), backend: 'vllm' });
   return [
     { backend: 'llama-cpp', top: wirePair(top, true, lead), alternatives: alternatives.map((entry) => wirePair(entry, false, lead)) },
@@ -360,21 +399,21 @@ function wireList(listing: Listing) {
 const CARD = { judged_on: { kind: 'card' } } as const;
 const NO_CARD = { judged_on: { kind: 'processor', because: 'no_card' } } as const;
 
-/** 24 GB card, 64 GB of system memory: the model the design shows first, then one alternative per role. */
+/** 24 GB card, 64 GB of system memory (the llama.cpp candidates): the model the design shows first, then one alternative per role. */
 function card24(measured: boolean, manual: boolean) {
-  const top = (id: string): Row => row(id, 'recommended', 'card', CONTEXT, 22817, null, measured && id === 'qwen3-30b-a3b-instruct-2507' ? MEASURED : 'fast');
+  const top = (id: string): Row => row(id, 'recommended', 'card', CONTEXT, 15132, null, measured && id === 'gpt-oss-20b' ? MEASURED : 'fast');
   const shared = [
-    row('qwen3-14b', 'smaller_download', 'card', CONTEXT, 15752, null, 'fast'),
-    row('gpt-oss-20b', 'also_good', 'card', CONTEXT, 15132, null, 'fast'),
+    row('qwen3.5-4b', 'smaller_download', 'card', CONTEXT, 8757, null, 'fast'),
+    row('qwen3.6-35b-a3b-iq4-xs', 'also_good', 'card', CONTEXT, 21517, null, 'fast'),
   ];
   const general = [...shared, row('mistral-small-3.2-24b', 'also_good', 'card', CONTEXT, 20837, null, 'fast')];
-  const coding = [...shared, row('qwen3-4b', 'also_good', 'card', CONTEXT, 9037, null, 'fast')];
+  const coding = [...shared, row('qwen3.5-9b', 'also_good', 'card', CONTEXT, 11561, null, 'fast')];
   return {
     basis: measured ? 'measured' : 'estimated',
     machine: { ...CARD, card_mib: 24 * 1024, cards: 1, ram_mib: 64 * 1024, free_disk_bytes: 500 * GIB },
     lists: [
-      wireList({ purpose: 'general', rows: [top('qwen3-30b-a3b-instruct-2507'), ...general], tooBig: 1, manual, byEngine: manual }),
-      wireList({ purpose: 'coding', rows: [top('qwen3-coder-30b-a3b'), ...coding], tooBig: 1, manual }),
+      wireList({ purpose: 'general', rows: [top('gpt-oss-20b'), ...general], tooBig: 1, manual, byEngine: manual }),
+      wireList({ purpose: 'coding', rows: [top('gpt-oss-20b'), ...coding], tooBig: 1, manual }),
     ],
   };
 }
@@ -416,22 +455,19 @@ function nocard() {
       wireList({
         purpose: 'general',
         rows: [
-          row('qwen3-4b', 'recommended', 'processor', CONTEXT, null, 8013, 'slow'),
-          row('qwen3-14b', 'better_answers', 'processor', 16384, null, 12168, 'slow'),
-          row('qwen3-0.6b', 'faster', 'processor', CONTEXT, null, 5217, 'smooth'),
-          row('qwen3-8b', 'also_good', 'processor', CONTEXT, null, 10426, 'slow'),
+          row('qwen3.5-4b', 'recommended', 'processor', CONTEXT, null, 7733, 'slow'),
+          row('qwen3.5-9b', 'also_good', 'processor', CONTEXT, null, 10537, 'slow'),
         ],
-        tooBig: 5,
+        tooBig: 7,
         lead: 'best_but_slow',
       }),
       wireList({
         purpose: 'coding',
         rows: [
-          row('qwen3-4b', 'recommended', 'processor', CONTEXT, null, 8013, 'slow'),
-          row('qwen3-14b', 'better_answers', 'processor', 16384, null, 12168, 'slow'),
-          row('qwen3-8b', 'also_good', 'processor', CONTEXT, null, 10426, 'slow'),
+          row('qwen3.5-4b', 'recommended', 'processor', CONTEXT, null, 7733, 'slow'),
+          row('qwen3.5-9b', 'also_good', 'processor', CONTEXT, null, 10537, 'slow'),
         ],
-        tooBig: 4,
+        tooBig: 6,
         lead: 'best_but_slow',
       }),
     ],

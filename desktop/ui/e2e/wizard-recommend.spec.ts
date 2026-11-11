@@ -124,16 +124,16 @@ test.describe('the recommendation comes after the check', () => {
 for (const lang of ['en', 'de'] as const) {
   const words = {
     en: {
-      tags: ['Recommended', 'Better answers', 'Smaller download', 'Also a good fit'],
-      facts: { answers: 'Strong', speed: 'Fast · estimated', memory: '32K tokens', runsOn: 'Graphics card · 22.3 GB of 24 GB', download: '17.3 GB · about 25 min at 100 Mbit/s', engine: 'llama.cpp · installs by itself', licence: 'apache-2.0', why: 'The best answers at a comfortable speed that fit this PC.' },
-      compact: 'Very strong · Fast · 8K tokens · 18.4 GB',
+      tags: ['Recommended', 'Smaller download', 'Also a good fit', 'Also a good fit'],
+      facts: { answers: 'Strong', speed: 'Fast · estimated', memory: '32K tokens', runsOn: 'Graphics card · 14.8 GB of 24 GB', download: '11.3 GB · about 17 min at 100 Mbit/s', engine: 'llama.cpp · installs by itself', licence: 'apache-2.0', why: 'The best answers at a comfortable speed that fit this PC.' },
+      compact: 'Good · Fast · 32K tokens · 2.6 GB',
       basis: 'Speeds are estimated: none was measured on a PC like this yet. The order weighs answer quality, speed and memory.',
       tooBig: '1 model of the list needs more memory than this PC has.',
     },
     de: {
-      tags: ['Empfohlen', 'Bessere Antworten', 'Kleinerer Download', 'Passt auch gut'],
-      facts: { answers: 'Stark', speed: 'Schnell · geschätzt', memory: '32K Tokens', runsOn: 'Grafikkarte · 22,3 GB von 24 GB', download: '17,3 GB · etwa 25 Min. bei 100 Mbit/s', engine: 'llama.cpp · installiert sich selbst', licence: 'apache-2.0', why: 'Die besten Antworten bei angenehmem Tempo, die auf diesen PC passen.' },
-      compact: 'Sehr stark · Schnell · 8K Tokens · 18,4 GB',
+      tags: ['Empfohlen', 'Kleinerer Download', 'Passt auch gut', 'Passt auch gut'],
+      facts: { answers: 'Stark', speed: 'Schnell · geschätzt', memory: '32K Tokens', runsOn: 'Grafikkarte · 14,8 GB von 24 GB', download: '11,3 GB · etwa 17 Min. bei 100 Mbit/s', engine: 'llama.cpp · installiert sich selbst', licence: 'apache-2.0', why: 'Die besten Antworten bei angenehmem Tempo, die auf diesen PC passen.' },
+      compact: 'Gut · Schnell · 32K Tokens · 2,6 GB',
       basis: 'Das Tempo ist geschätzt: Auf einem PC wie diesem wurde noch nichts gemessen. Die Reihenfolge wägt Antwortqualität, Tempo und Gedächtnis ab.',
       tooBig: '1 Modell der Liste braucht mehr Speicher, als dieser PC hat.',
     },
@@ -148,8 +148,8 @@ for (const lang of ['en', 'de'] as const) {
       await expect(tags(page, lang)).toHaveText(expected.tags);
       const top = cards(page, lang).first();
       await expect(top).toBeChecked();
-      await expect(top).toContainText('Qwen3 30B-A3B Instruct 2507');
-      await expect(top).toContainText('unsloth/Qwen3-30B-A3B-Instruct-2507-GGUF · Q4_K_M');
+      await expect(top).toContainText('gpt-oss 20B');
+      await expect(top).toContainText('ggml-org/gpt-oss-20b-GGUF · MXFP4');
       for (const [key, value] of Object.entries(expected.facts)) await expect(fact(top, key), key).toContainText(value);
       // The bar places the model in the card, in words.
       await expect.poll(async () => ((await top.getByRole('img').getAttribute('aria-label')) ?? '').replaceAll('\u00a0', ' ')).toBe(expected.facts.runsOn);
@@ -168,7 +168,7 @@ for (const lang of ['en', 'de'] as const) {
       const second = cards(page, lang).nth(1);
       await second.click();
       await expect(second).toBeChecked();
-      await expect(fact(second, 'memory')).toContainText(lang === 'de' ? '8K Tokens · von 32K gesenkt, damit es passt' : '8K tokens · lowered from 32K to fit');
+      await expect(fact(second, 'memory')).toContainText(lang === 'de' ? '32K Tokens' : '32K tokens');
       await expect(group(page, lang).locator('[data-fact="answers"]')).toHaveCount(1);
       await expect(fact(cards(page, lang).first(), 'answers')).toHaveCount(0);
       // The line "why" belongs to the top only.
@@ -194,17 +194,17 @@ test.describe('the purpose', () => {
   test('is Everyday use at first; Coding shows its own top, and choosing again resets the choice to the top', async ({ page }) => {
     await open(page);
     await expect(purposes(page).getByRole('radio', { name: 'Everyday use' })).toBeChecked();
-    await expect(cards(page).first()).toContainText('Qwen3 30B-A3B Instruct 2507');
+    await expect(cards(page).first()).toContainText('gpt-oss 20B');
     await cards(page).nth(2).click();
     await expect(cards(page).nth(2)).toBeChecked();
     await purposes(page).getByRole('radio', { name: 'Coding' }).click();
-    await expect(cards(page).first()).toContainText('Qwen3 Coder 30B-A3B');
+    await expect(cards(page).first()).toContainText('gpt-oss 20B');
     await expect(cards(page).first()).toBeChecked();
-    await expect(tags(page)).toHaveText(['Recommended', 'Better answers', 'Smaller download', 'Also a good fit']);
+    await expect(tags(page)).toHaveText(['Recommended', 'Smaller download', 'Also a good fit', 'Also a good fit']);
     await shot(page, 'coding-en');
     // Nothing stores it: the first step and back again shows Everyday use.
     await purposes(page).getByRole('radio', { name: 'Everyday use' }).click();
-    await expect(cards(page).first()).toContainText('Qwen3 30B-A3B Instruct 2507');
+    await expect(cards(page).first()).toContainText('gpt-oss 20B');
   });
 });
 
@@ -216,10 +216,10 @@ test.describe('other machines', () => {
       page.getByText(/A graphics unit built into the processor is not counted/),
     ).toBeVisible();
     const top = cards(page).first();
-    await expect(top).toContainText('Qwen3 4B');
-    await expect(fact(top, 'runsOn')).toContainText('Processor · 7.8 GB of 16 GB system memory');
+    await expect(top).toContainText('Qwen3.5 4B');
+    await expect(fact(top, 'runsOn')).toContainText('Processor · 7.6 GB of 16 GB system memory');
     await expect(fact(top, 'speed')).toContainText('Slow · estimated');
-    await expect(tags(page)).toHaveText(['Recommended', 'Better answers', 'Faster', 'Also a good fit']);
+    await expect(tags(page)).toHaveText(['Recommended', 'Also a good fit']);
     // A slow pair says so; it is never hidden behind a number.
     await expect(cards(page).nth(1)).toContainText('Slow');
   });
@@ -327,7 +327,7 @@ test.describe('an engine that would run on the processor of a PC with a card', (
     await expect.poll(() => stepNumber(page)).toBe(2);
     await expect(fact(cards(page).first(), 'engine')).toContainText('llama.cpp · installs by itself · Uses the processor: CPU, because no graphics card was found.');
     // The list is not re-ranked for it: the same pairs, in the same order.
-    await expect(cards(page).first()).toContainText('Qwen3 30B-A3B Instruct 2507');
+    await expect(cards(page).first()).toContainText('gpt-oss 20B');
   });
 });
 

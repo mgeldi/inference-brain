@@ -151,6 +151,7 @@ fn wire() -> Value {
         "card24": as_json(&pc(Some(24), 64)),
         "card8": as_json(&pc(Some(8), 16)),
         "nocard_16": as_json(&pc(None, 16)),
+        "nocard_128_better_answers": as_json(&pc(None, 128)),
         "nocard_8_coding_too_small": as_json(&pc(None, 8)),
         "small_card_processor": as_json(&pc(Some(4), 16)),
         "card_2_ram_unknown_too_small": as_json(&card_without_memory_reading()),
@@ -281,7 +282,7 @@ fn the_document_carries_every_code_the_window_must_word() {
 fn the_document_states_the_shapes_the_window_reads() {
     let wire = wire();
     let top = &wire["card24"]["lists"][0]["top"];
-    assert_eq!(top["id"], "qwen3-30b-a3b-instruct-2507");
+    assert_eq!(top["id"], "gpt-oss-20b");
     assert_eq!(top["role"], "recommended");
     assert_eq!(top["lead"], "best_balance");
     assert_eq!(top["setup"], json!({ "kind": "one_button" }));

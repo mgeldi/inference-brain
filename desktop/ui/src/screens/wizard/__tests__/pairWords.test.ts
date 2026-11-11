@@ -136,22 +136,22 @@ describe('the memory, the place and the download', () => {
   });
 
   it('words where a pair runs, with the figures in GB of the language', () => {
-    expect(runsOnWords(en, top().placement, card24.machine)).toBe(`Graphics card · 22.3${NBSP}GB of 24${NBSP}GB`);
-    expect(runsOnWords(de, top().placement, card24.machine)).toBe(`Grafikkarte · 22,3${NBSP}GB von 24${NBSP}GB`);
+    expect(runsOnWords(en, top().placement, card24.machine)).toBe(`Graphics card · 14.8${NBSP}GB of 24${NBSP}GB`);
+    expect(runsOnWords(de, top().placement, card24.machine)).toBe(`Grafikkarte · 14,8${NBSP}GB von 24${NBSP}GB`);
     const card8 = fixturePairs('card8');
     expect(runsOnWords(en, card8.lists[0]?.top?.placement ?? null, card8.machine)).toBe(`Graphics card and system memory · 5.9${NBSP}GB + 16.4${NBSP}GB`);
     const nocard = fixturePairs('nocard');
-    expect(runsOnWords(en, nocard.lists[0]?.top?.placement ?? null, nocard.machine)).toBe(`Processor · 7.8${NBSP}GB of 16${NBSP}GB system memory`);
-    expect(runsOnWords(de, nocard.lists[0]?.top?.placement ?? null, nocard.machine)).toBe(`Prozessor · 7,8${NBSP}GB von 16${NBSP}GB Arbeitsspeicher`);
+    expect(runsOnWords(en, nocard.lists[0]?.top?.placement ?? null, nocard.machine)).toBe(`Processor · 7.6${NBSP}GB of 16${NBSP}GB system memory`);
+    expect(runsOnWords(de, nocard.lists[0]?.top?.placement ?? null, nocard.machine)).toBe(`Prozessor · 7,6${NBSP}GB von 16${NBSP}GB Arbeitsspeicher`);
     expect(runsOnWords(en, null, card24.machine)).toBeNull();
     expect(runsOnWords(en, { kind: 'card', context: 8192, lowered_from: null, card_mib: null, ram_mib: null, gpu_layers: null }, card24.machine)).toBeNull();
   });
 
   it('words the download in whole minutes, so that an estimate never reads "24 min 45 s"', () => {
-    // 18,556,686,752 bytes at 100 Mbit/s are 1,485 s, which is 24 min 45 s.
-    expect(downloadWords(en, top())).toBe(`17.3${NBSP}GB · about 25${NBSP}min at 100 Mbit/s`);
-    expect(downloadWords(de, top())).toBe(`17,3${NBSP}GB · etwa ${de.format.duration(25 * 60_000)} bei 100 Mbit/s`);
-    expect(de.format.duration(25 * 60_000)).toMatch(/^25\u00a0/);
+    // 12,109,566,624 bytes at 100 Mbit/s are 969 s, which is 16 min 9 s.
+    expect(downloadWords(en, top())).toBe(`11.3${NBSP}GB · about 17${NBSP}min at 100 Mbit/s`);
+    expect(downloadWords(de, top())).toBe(`11,3${NBSP}GB · etwa ${de.format.duration(17 * 60_000)} bei 100 Mbit/s`);
+    expect(de.format.duration(17 * 60_000)).toMatch(/^17\u00a0/);
     // Below one minute the seconds stay; past an hour the hours come in.
     expect(downloadWords(en, { ...top(), download_bytes: 5_000_000, download_seconds: 40 })).toContain(`about 40${NBSP}s at`);
     expect(downloadWords(en, { ...top(), download_seconds: 5071 })).toContain(`about 1${NBSP}h 25${NBSP}min at`);
@@ -177,8 +177,8 @@ describe('the engine and the line of a card that is not chosen', () => {
   it('is quality, speed, memory and size, as in the design', () => {
     const [general] = card24.lists;
     const alternative = general?.alternatives[0];
-    expect(alternative && compactWords(en, alternative)).toBe(`Strong · Fast · 32K tokens · 8.4${NBSP}GB`);
-    expect(alternative && compactWords(de, alternative)).toBe(`Stark · Schnell · 32K Tokens · 8,4${NBSP}GB`);
+    expect(alternative && compactWords(en, alternative)).toBe(`Good · Fast · 32K tokens · 2.6${NBSP}GB`);
+    expect(alternative && compactWords(de, alternative)).toBe(`Gut · Schnell · 32K Tokens · 2,6${NBSP}GB`);
     const unjudged = listOf({ pairs: fixturePairs('strata') }, 'general').manual[0];
     expect(unjudged && compactWords(en, unjudged)).toBe('Strong · – · – · –');
     expect(choicesOf(listOf({ pairs: card24 }, 'general'))).toHaveLength(4);
