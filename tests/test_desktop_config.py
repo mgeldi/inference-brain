@@ -24,6 +24,7 @@ These tests read the configuration files; they start no build and need neither n
   of them (and only `app_info` is the shell's own), the event channels are the channels the front
   end listens to, and the capability file grants no permission a linked plugin does not answer;
 - a release build without the `custom-protocol` feature does not compile.
+- the Windows installer is per user: `currentUser` in the NSIS overlay, no HKLM or elevation in the hook.
 
 Run alone: `python3 -B -m unittest tests.test_desktop_config`. Needs Python 3.11 or newer.
 """
@@ -702,6 +703,28 @@ class TelemetryGapReasonTest(unittest.TestCase):
             for catalog in ("en.ts", "de.ts"):
                 text = (UI / "src" / "i18n" / catalog).read_text(encoding="utf-8")
                 self.assertRegex(text, rf"\b{leaf}: ", f"{catalog} has {key}")
+
+
+class WindowsInstallerIsPerUserTest(unittest.TestCase):
+    """The Windows setup needs no administrator rights (docs/backend-installers.md, "Windows CUDA policy").
+
+    The NSIS package installs for the current user and its hook touches only HKCU; the hosted build
+    workflow uses no other configuration. A machine-wide install or an elevation request fails here.
+    """
+
+    PACKAGING = ROOT / "packaging" / "windows"
+
+    def test_the_nsis_overlay_and_hook_ask_for_no_elevation(self):
+        overlay = json.loads((self.PACKAGING / "tauri-nsis.conf.json").read_text(encoding="utf-8"))
+        self.assertEqual(overlay["bundle"]["windows"]["nsis"]["installMode"], "currentUser")
+        hook = (self.PACKAGING / "hooks.nsh").read_text(encoding="utf-8")
+        for elevated in ("HKLM", "HKEY_LOCAL_MACHINE", "RequestExecutionLevel", "requireAdministrator"):
+            self.assertNotIn(elevated, hook)
+        for text in (json.dumps(TAURI_CONF), json.dumps(overlay)):
+            for elevated in ("perMachine", "requireAdministrator"):
+                self.assertNotIn(elevated, text)
+        workflow = (ROOT / ".github" / "workflows" / "windows-build.yml").read_text(encoding="utf-8")
+        self.assertIn("packaging/windows/tauri-nsis.conf.json", workflow)
 
 
 if __name__ == "__main__":

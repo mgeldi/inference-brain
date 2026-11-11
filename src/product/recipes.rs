@@ -752,3 +752,6 @@ mod python_plan_tests;
 
 #[cfg(test)]
 mod tested_tests;
+
+#[cfg(test)]
+mod windows_cuda_policy_tests;

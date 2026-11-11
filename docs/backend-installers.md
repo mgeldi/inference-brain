@@ -644,6 +644,41 @@ version label without moving or changing the external installation.
   Windows recipe uses pinned archives and the Linux adapter accepts an existing installation. See
   [PolyStrata upstream](https://github.com/simplexai-labs/PolyStrata) and [Windows CUDA builds](#additional-windows-cuda-builds).
 
+## Windows CUDA policy
+
+Four rules hold for every NVIDIA engine the setup installs on Windows:
+
+1. Each engine brings its own CUDA libraries; the engines do not share one.
+2. The setup checks the NVIDIA driver and the card, nothing else, before it downloads.
+3. It installs per user, without administrator rights (see [the hosted Windows build](development.md#hosted-windows-build)).
+4. It installs no CUDA Toolkit and no build tools, and no recipe asks the system for one.
+
+| Engine | CUDA libraries come from | Driver floor | Below the floor |
+| --- | --- | --- | --- |
+| llama.cpp | the `cudart-llama-bin-win-cuda-13.4` ZIP, unpacked beside the build | 615 | Vulkan build |
+| PolyStrata | the cuBLAS 13.0.2.14 wheel, beside `strata-poly.exe` | 580.88 | refused before the download |
+| NInfer | the portable port (its DLLs are not listed or checked) | 591.44 | refused before the download |
+| vLLM | the CUDA wheels of the hash lock | 595.58 | refused before the download |
+| FreeToken | the CUDA wheels of the hash lock | 580.88 | refused before the download |
+| Strata | the engine archive | 576.02 (CUDA 12) / 580.65 (CUDA 13) | refused before the download |
+
+Tests enforce the table (`windows_cuda_policy_tests`, `tests/test_desktop_config.py`): the floors, a CUDA
+library per recipe, no toolkit in a recipe or lock, and a per-user package. They do not run an engine.
+
+Checked on the project's Windows machine (RTX 5090, driver 621.14): FreeToken 0.2.2 (CUDA 13.0),
+installed through the product in an isolated profile, ran Qwen3-4B from its prebuilt kernel cache without
+a toolkit. Other NVIDIA generations and the CUDA libraries of the other engines are covered by these rules
+and synthetic tests only, not by a run.
+
+**Known exception.** FreeToken builds a kernel its prebuilt cache lacks, and that needs a CUDA Toolkit and
+the C++ build tools. The setup still installs neither. `ib doctor` notes the missing tools, and a start whose
+kernels cannot exist is refused with `kernels_not_cached` or `kernels_jit_off`. Qwen3-0.6B needs such a
+kernel and was refused before launch on a machine without `nvcc`. Details:
+[Native Windows Python engines](#native-windows-python-engines).
+
+AMD cards use Vulkan by default; llama.cpp's ROCm build is an opt-in, "Offered, untested (no AMD
+hardware)". See [Which build is installed](#which-build-is-installed).
+
 ## Strata on Windows with an NVIDIA card
 
 The installer pins Strata v0.2.11 Control and engine 0.1.57. It downloads the Control ZIP and
