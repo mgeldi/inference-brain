@@ -101,8 +101,8 @@ const TOPS: [(Option<u64>, u64, Top, Top); 8] = [
     (
         Some(32),
         64,
-        Some(("qwen3-32b", PlacementKind::Card)),
-        Some(("qwen3-32b", PlacementKind::Card)),
+        Some(("qwen3-30b-a3b-instruct-2507", PlacementKind::Card)),
+        Some(("qwen3-coder-30b-a3b", PlacementKind::Card)),
     ),
 ];
 
@@ -118,7 +118,7 @@ fn the_tops_are_those_of_the_designs_simulation() {
             assert_eq!(list.top.is_none(), list.nothing.is_some());
         }
     }
-    // The 32 GiB card holds the dense 32B model with its whole memory.
+    // The 32 GiB card holds the mixture-of-experts model with its whole memory.
     let fixture = Fixture::new(Some(32), 64);
     let recommendation = recommended(&fixture, &shipped_offers());
     assert_eq!(
@@ -142,17 +142,18 @@ fn a_24_gib_card_shows_three_alternatives_by_their_roles() {
             .map(|pair| (pair.id.as_str(), pair.role))
             .collect::<Vec<_>>(),
         [
-            ("qwen3-32b", PairRole::BetterAnswers),
+            ("strata-swift-1-5-iq3-s", PairRole::BetterAnswers),
             ("qwen3-14b", PairRole::SmallerDownload),
             ("gpt-oss-20b", PairRole::AlsoGood),
         ]
     );
-    // The better answers cost memory: the 32B model is offered at 8K, lowered from 32K.
+    // Qwen3 32B is legacy and left out while current pairs fit. The better answers, Swift, keep
+    // the experts in system memory and so get the full 32K context.
     let better = &general.alternatives[0];
     let placement = better.placement.as_ref().expect("a placement");
     assert_eq!(
-        (placement.context, placement.lowered_from),
-        (8_192, Some(32_768))
+        (placement.kind, placement.context, placement.lowered_from),
+        (PlacementKind::ExpertsInMemory, 32_768, None)
     );
     // Only the top has a lead, and no repository shows twice.
     assert!(general.alternatives.iter().all(|pair| pair.lead.is_none()));
@@ -877,7 +878,7 @@ fn swift_carries_the_caution_and_ranks_below_clean_pairs_when_the_commit_is_tigh
     let recommendation = on_swift_pc(32_607, 95_862, 75_776);
     for purpose in [Purpose::General, Purpose::Coding] {
         let list = list(&recommendation, purpose);
-        assert_eq!(top(list).id, "qwen3-32b");
+        assert_eq!(top(list).id, "gpt-oss-120b");
         let pick = strata_pick(list).expect("Strata keeps its group");
         assert_eq!(pick.id, "strata-swift-1-5-iq3-s");
         assert_eq!(
@@ -909,31 +910,5 @@ fn swift_is_not_offered_below_its_memory_floor() {
         );
         assert!(strata_pick(list).is_none());
         assert!(list.left_out.too_big >= 1);
-    }
-}
-
-#[test]
-fn the_overall_top_of_every_fixture_machine_is_the_same_with_and_without_swift() {
-    // The property, not a table: a later change of the data must not put the candidate, which was
-    // measured on one PC, ahead of the pick of any machine the simulation covers.
-    for (card, ram, _, _) in TOPS {
-        let fixture = Fixture::new(card, ram);
-        let (with, without) = (
-            recommended(&fixture, &shipped_offers()),
-            recommended(&fixture, &llama_cpp_offers()),
-        );
-        for purpose in [Purpose::General, Purpose::Coding] {
-            let found = |recommendation| {
-                list(recommendation, purpose)
-                    .top
-                    .as_ref()
-                    .map(|pair| pair.id.as_str())
-            };
-            assert_eq!(
-                found(&with),
-                found(&without),
-                "{card:?} GiB card, {ram} GiB, {purpose:?}"
-            );
-        }
     }
 }

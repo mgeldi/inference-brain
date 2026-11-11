@@ -62,10 +62,10 @@ fn a_missing_data_directory_is_no_failure() {
     assert_eq!(general.purpose, Purpose::General);
     assert_eq!(
         general.top.as_ref().map(|pair| pair.id.as_str()),
-        Some("qwen3-32b")
+        Some("strata-swift-1-5-iq3-s")
     );
     // The shipped measurements (`pairs/measured/`) speak on this 32 GiB-card PC of the rig's class:
-    // an alternative carries a measured figure, so the list is no longer a pure estimate.
+    // the top carries a measured figure, so the list is no longer a pure estimate.
     assert_eq!(recommendation.basis, PairBasis::Measured);
 }
 
@@ -88,10 +88,20 @@ fn the_data_directory_adds_candidates_and_a_broken_file_is_named() {
             .as_ref()
             .map(|pair| pair.id.as_str())
     };
-    // The machine's own candidate, a step above the shipped ones in answers, leads the everyday list
-    // and is not offered for coding, which it does not list.
-    assert_eq!(top(0), Some("example-own"));
-    assert_eq!(top(1), Some("qwen3-32b"));
+    // The shipped Swift candidate is curated for a PC of this class and leads both lists. The
+    // machine's own candidate, a step above the other shipped ones in answers, is what llama.cpp
+    // picks for the everyday list and is not offered for coding, which it does not list.
+    assert_eq!(top(0), Some("strata-swift-1-5-iq3-s"));
+    assert_eq!(top(1), Some("strata-swift-1-5-iq3-s"));
+    let llama_pick = |purpose: usize| {
+        recommendation.lists[purpose]
+            .by_engine
+            .iter()
+            .find(|group| group.backend == BackendKind::LlamaCpp)
+            .map(|group| group.top.id.as_str())
+    };
+    assert_eq!(llama_pick(0), Some("example-own"));
+    assert_ne!(llama_pick(1), Some("example-own"));
 }
 
 #[test]
@@ -99,14 +109,23 @@ fn the_recipes_of_the_build_are_measurements_for_the_pairs_too() {
     let temp = TempDir::new("pairs-snapshot-measured");
     let snapshot = snapshot(&temp);
     let tested = tested_version(BackendKind::LlamaCpp, &ProductPlatform::Linux).expect("tested");
+    // The pick of llama.cpp on this PC, which the shipped list leaves to a measurement of its own.
+    let plain = recommended(&snapshot);
+    let pick = plain.lists[0]
+        .by_engine
+        .iter()
+        .find(|group| group.backend == BackendKind::LlamaCpp)
+        .map(|group| group.top.clone())
+        .expect("llama.cpp picks a pair");
+    let (repo, file, quant) = (&pick.repo, &pick.file, &pick.quant);
     let recipe = format!(
-        r#"id = "qwen3-32b-measured"
+        r#"id = "pick-measured"
 status = "measured"
 
 [model]
-repo = "Qwen/Qwen3-32B-GGUF"
-file = "Qwen3-32B-Q4_K_M.gguf"
-quant = "Q4_K_M"
+repo = "{repo}"
+file = "{file}"
+quant = "{quant}"
 
 [engine]
 backend = "llama-cpp"
@@ -128,10 +147,15 @@ method = "synthetic: the number is invented for the test"
     let recipes = RecipeLibrary::shipping(&[recipe.as_str()]);
     let recommendation = recommend_with(&snapshot, &Library::default(), &recipes, Some(FREE), None);
     assert_eq!(recommendation.basis, PairBasis::Measured);
-    let top = recommendation.lists[0].top.as_ref().expect("a top pair");
-    assert_eq!(top.id, "qwen3-32b");
+    let measured = recommendation.lists[0]
+        .by_engine
+        .iter()
+        .find(|group| group.backend == BackendKind::LlamaCpp)
+        .map(|group| &group.top)
+        .expect("llama.cpp picks a pair");
+    assert_eq!(measured.id, pick.id);
     assert!(matches!(
-        &top.speed,
+        &measured.speed,
         Some(PairSpeed::Measured { build, tokens_per_second, build_differs: false, .. })
             if build == tested && (tokens_per_second - 35.5).abs() < f64::EPSILON
     ));

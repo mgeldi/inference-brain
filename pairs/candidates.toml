@@ -154,6 +154,7 @@ summary = "The largest dense model of the Qwen3 family, for demanding writing, r
 summary_de = "Das größte dichte Modell der Qwen3-Familie, für anspruchsvolle Texte, Schlussfolgern und Code."
 backend = "llama-cpp"
 quality = "very_strong"
+standing = "legacy"
 purposes = ["general", "coding"]
 context = 32768
 min_context = 8192
@@ -331,7 +332,8 @@ label = "Swift 1.5 IQ3_S"
 summary = "Swift 1.5 (Qwen3.8 Flash Next, 3-bit) runs without the draft layers (MTP): 112 to 126 tokens/s measured on one RTX 5090. Swift Open License 1.0 (commercial use only up to 1 million USD annual revenue); base model: Qwen Community License."
 summary_de = "Swift 1.5 (Qwen3.8 Flash Next, 3 Bit) läuft ohne die Entwurfsschichten (MTP): 112 bis 126 Token/s gemessen auf einer RTX 5090. Swift Open License 1.0 (kommerziell nur bis 1 Mio. USD Jahresumsatz); Basismodell: Qwen Community License."
 backend = "strata"
-quality = "strong"
+quality = "very_strong"
+leads = "where_backed"
 purposes = ["general", "coding"]
 context = 32768
 min_context = 8192
@@ -366,6 +368,12 @@ sha256 = "70ce6fb48a94fe34bd7e9a53a526be68066c64b5a5077cdc82fb31350b66b608"
 tool = "tools/iq_pack.py"
 args = ["--gguf", "{model}", "--out", "{work}/pack"]
 makes = "{work}/pack/native_experts.txt"
+
+[[candidate.curated]]
+role = "balanced"
+card_mib = 32000
+ram_mib = 90000
+stated_on = "2026-11-11"
 
 [candidate.floor]
 ram_mib = 63488

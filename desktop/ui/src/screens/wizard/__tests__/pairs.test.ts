@@ -21,8 +21,8 @@ describe('the list of a purpose', () => {
     const coding = listOf(snapshot('card24'), 'coding');
     expect(general.top?.id).toBe('qwen3-30b-a3b-instruct-2507');
     expect(coding.top?.id).toBe('qwen3-coder-30b-a3b');
-    expect(choicesOf(general).map((pair) => pair.id)).toEqual(['qwen3-30b-a3b-instruct-2507', 'qwen3-32b', 'qwen3-14b', 'gpt-oss-20b']);
-    expect(choicesOf(general).map((pair) => pair.role)).toEqual(['recommended', 'better_answers', 'smaller_download', 'also_good']);
+    expect(choicesOf(general).map((pair) => pair.id)).toEqual(['qwen3-30b-a3b-instruct-2507', 'qwen3-14b', 'gpt-oss-20b', 'mistral-small-3.2-24b']);
+    expect(choicesOf(general).map((pair) => pair.role)).toEqual(['recommended', 'smaller_download', 'also_good', 'also_good']);
   });
 
   it('chooses the top at first, and switching the purpose chooses the top of the other list', () => {
@@ -98,7 +98,7 @@ describe('the button at the foot of the step', () => {
   });
 
   it('asks the shell for exactly what the card shows', () => {
-    expect(requestOf(pairOf(list, 'qwen3-32b'))).toEqual({ id: 'qwen3-32b', context: 8192, placement: 'card' });
+    expect(requestOf(pairOf(list, 'qwen3-14b'))).toEqual({ id: 'qwen3-14b', context: 32768, placement: 'card' });
     const experts = listOf(snapshot('card8'), 'general').top;
     expect(experts && requestOf(experts)).toEqual({ id: 'qwen3-30b-a3b-instruct-2507', context: 32768, placement: 'experts_in_memory' });
     const manual = listOf(snapshot('strata'), 'general').manual[0];
@@ -158,7 +158,7 @@ describe('the build of the engine', () => {
 describe('the groups by engine', () => {
   const general = (): PurposeList => listOf(snapshot('card24'), 'general');
   const first = pairOf(general(), 'qwen3-30b-a3b-instruct-2507');
-  const second = pairOf(general(), 'qwen3-32b');
+  const second = pairOf(general(), 'mistral-small-3.2-24b');
   const third = pairOf(general(), 'qwen3-14b');
   const engine = (backend: string, top: Pair, ...alternatives: Pair[]) => ({
     backend,

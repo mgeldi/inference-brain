@@ -130,14 +130,12 @@ describe('the lists of the fixture', () => {
     const [general, coding] = lists;
     expect(general?.top).toMatchObject({ id: 'qwen3-30b-a3b-instruct-2507', role: 'recommended', lead: 'best_balance' });
     expect(general?.alternatives.map((pair) => [pair.id, pair.role])).toEqual([
-      ['qwen3-32b', 'better_answers'],
       ['qwen3-14b', 'smaller_download'],
       ['gpt-oss-20b', 'also_good'],
+      ['mistral-small-3.2-24b', 'also_good'],
     ]);
     expect(coding?.top?.id).toBe('qwen3-coder-30b-a3b');
     expect(general?.left_out).toEqual({ too_big: 1, too_slow: 0, disk_short: 0, engine_unavailable: 0 });
-    // The judge lowered the memory of the 32B model to fit the card: it says from where.
-    expect(general?.alternatives[0]?.placement).toMatchObject({ kind: 'card', context: 8192, lowered_from: 32768 });
     expect(general?.top?.placement).toMatchObject({ kind: 'card', context: 32768, lowered_from: null, card_mib: 22817 });
   });
 

@@ -9,7 +9,7 @@ use super::rank::recommend;
 use super::synthetic::{
     Fixture, GIB, PREPARED_TAIL, Spec, offers_of, prepared_file, shipped_offers,
 };
-use super::types::{Pair, PairRecommendation, Purpose, PurposeList};
+use super::types::{Pair, PairRecommendation, PairRole, Purpose, PurposeList};
 use crate::backend_kind::BackendKind;
 
 /// The floors of the three tiers: the thresholds plus the 5 GiB the ladder subtracts.
@@ -180,9 +180,15 @@ fn the_overall_top_is_the_first_of_the_list_per_engine_on_every_machine() {
         fixture.registered = vec![(BackendKind::Strata, "0.1.55".to_owned())];
         let recommendation = recommend(&fixture.world(), &refs);
         for list in &recommendation.lists {
+            // The same pair; only the role may differ: an engine's pick can be marked `balanced`
+            // where the overall top is the recommended one.
+            let same = |pair: &Pair| Pair {
+                role: PairRole::Recommended,
+                ..pair.clone()
+            };
             assert_eq!(
-                list.by_engine.first().map(|group| &group.top),
-                list.top.as_ref(),
+                list.by_engine.first().map(|group| same(&group.top)),
+                list.top.as_ref().map(same),
                 "{card:?} {ram}"
             );
             let mut seen = Vec::new();

@@ -451,10 +451,14 @@ fn a_model_the_person_ran_here_is_measured_by_its_own_use() {
         Some(FREE),
         None,
     );
+    // The shipped Swift candidate is curated for a PC of this class and leads the everyday list;
+    // the invented candidate is what llama.cpp, the engine of the history, picks.
     let pair = recommendation.lists[0]
-        .top
-        .as_ref()
-        .expect("the invented candidate leads the everyday list");
+        .by_engine
+        .iter()
+        .find(|group| group.backend == BackendKind::LlamaCpp)
+        .map(|group| &group.top)
+        .expect("llama.cpp picks the invented candidate");
     assert_eq!(pair.id, KEY);
     assert!(
         matches!(

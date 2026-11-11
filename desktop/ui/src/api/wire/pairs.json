@@ -62,49 +62,6 @@
         },
         "alternatives": [
           {
-            "id": "qwen3-32b",
-            "label": "Qwen3 32B",
-            "summary": "The largest dense model of the Qwen3 family, for demanding writing, reasoning and code.",
-            "summary_de": "Das größte dichte Modell der Qwen3-Familie, für anspruchsvolle Texte, Schlussfolgern und Code.",
-            "role": "better_answers",
-            "backend": "llama-cpp",
-            "engine_installed": null,
-            "engine_route": {
-              "kind": "automatic"
-            },
-            "repo": "Qwen/Qwen3-32B-GGUF",
-            "file": "Qwen3-32B-Q4_K_M.gguf",
-            "quant": "Q4_K_M",
-            "licence": "apache-2.0",
-            "size_bytes": 19762149024,
-            "already_here": null,
-            "quality": "very_strong",
-            "purposes": [
-              "general",
-              "coding"
-            ],
-            "placement": {
-              "kind": "card",
-              "context": 8192,
-              "lowered_from": 32768,
-              "card_mib": 22942,
-              "ram_mib": null
-            },
-            "speed": {
-              "kind": "estimated",
-              "class": "fast"
-            },
-            "download_bytes": 19762149024,
-            "download_seconds": 1581,
-            "reference_mbit": 100,
-            "setup": {
-              "kind": "one_button"
-            },
-            "needs_card_mib": 24471,
-            "needs_ram_mib": 29223,
-            "basis": "estimated"
-          },
-          {
             "id": "qwen3-14b",
             "label": "Qwen3 14B",
             "summary": "A stronger model for longer texts, reasoning and code.",
@@ -187,6 +144,47 @@
             "needs_card_mib": 15004,
             "needs_ram_mib": 17274,
             "basis": "estimated"
+          },
+          {
+            "id": "mistral-small-3.2-24b",
+            "label": "Mistral Small 3.2 24B",
+            "summary": "A model with 24 billion parameters from Mistral AI for chat, writing and code.",
+            "summary_de": "Ein Modell von Mistral AI mit 24 Milliarden Parametern für Chat, Texte und Code.",
+            "role": "also_good",
+            "backend": "llama-cpp",
+            "engine_installed": null,
+            "engine_route": {
+              "kind": "automatic"
+            },
+            "repo": "bartowski/mistralai_Mistral-Small-3.2-24B-Instruct-2506-GGUF",
+            "file": "mistralai_Mistral-Small-3.2-24B-Instruct-2506-Q4_K_M.gguf",
+            "quant": "Q4_K_M",
+            "licence": "apache-2.0",
+            "size_bytes": 14333915264,
+            "already_here": null,
+            "quality": "strong",
+            "purposes": [
+              "general"
+            ],
+            "placement": {
+              "kind": "card",
+              "context": 32768,
+              "card_mib": 20837,
+              "ram_mib": null
+            },
+            "speed": {
+              "kind": "estimated",
+              "class": "fast"
+            },
+            "download_bytes": 14333915264,
+            "download_seconds": 1147,
+            "reference_mbit": 100,
+            "setup": {
+              "kind": "one_button"
+            },
+            "needs_card_mib": 18130,
+            "needs_ram_mib": 21297,
+            "basis": "estimated"
           }
         ],
         "by_engine": [
@@ -235,49 +233,6 @@
               "basis": "estimated"
             },
             "alternatives": [
-              {
-                "id": "qwen3-32b",
-                "label": "Qwen3 32B",
-                "summary": "The largest dense model of the Qwen3 family, for demanding writing, reasoning and code.",
-                "summary_de": "Das größte dichte Modell der Qwen3-Familie, für anspruchsvolle Texte, Schlussfolgern und Code.",
-                "role": "better_answers",
-                "backend": "llama-cpp",
-                "engine_installed": null,
-                "engine_route": {
-                  "kind": "automatic"
-                },
-                "repo": "Qwen/Qwen3-32B-GGUF",
-                "file": "Qwen3-32B-Q4_K_M.gguf",
-                "quant": "Q4_K_M",
-                "licence": "apache-2.0",
-                "size_bytes": 19762149024,
-                "already_here": null,
-                "quality": "very_strong",
-                "purposes": [
-                  "general",
-                  "coding"
-                ],
-                "placement": {
-                  "kind": "card",
-                  "context": 8192,
-                  "lowered_from": 32768,
-                  "card_mib": 22942,
-                  "ram_mib": null
-                },
-                "speed": {
-                  "kind": "estimated",
-                  "class": "fast"
-                },
-                "download_bytes": 19762149024,
-                "download_seconds": 1581,
-                "reference_mbit": 100,
-                "setup": {
-                  "kind": "one_button"
-                },
-                "needs_card_mib": 24471,
-                "needs_ram_mib": 29223,
-                "basis": "estimated"
-              },
               {
                 "id": "qwen3-14b",
                 "label": "Qwen3 14B",
@@ -360,6 +315,47 @@
                 },
                 "needs_card_mib": 15004,
                 "needs_ram_mib": 17274,
+                "basis": "estimated"
+              },
+              {
+                "id": "mistral-small-3.2-24b",
+                "label": "Mistral Small 3.2 24B",
+                "summary": "A model with 24 billion parameters from Mistral AI for chat, writing and code.",
+                "summary_de": "Ein Modell von Mistral AI mit 24 Milliarden Parametern für Chat, Texte und Code.",
+                "role": "also_good",
+                "backend": "llama-cpp",
+                "engine_installed": null,
+                "engine_route": {
+                  "kind": "automatic"
+                },
+                "repo": "bartowski/mistralai_Mistral-Small-3.2-24B-Instruct-2506-GGUF",
+                "file": "mistralai_Mistral-Small-3.2-24B-Instruct-2506-Q4_K_M.gguf",
+                "quant": "Q4_K_M",
+                "licence": "apache-2.0",
+                "size_bytes": 14333915264,
+                "already_here": null,
+                "quality": "strong",
+                "purposes": [
+                  "general"
+                ],
+                "placement": {
+                  "kind": "card",
+                  "context": 32768,
+                  "card_mib": 20837,
+                  "ram_mib": null
+                },
+                "speed": {
+                  "kind": "estimated",
+                  "class": "fast"
+                },
+                "download_bytes": 14333915264,
+                "download_seconds": 1147,
+                "reference_mbit": 100,
+                "setup": {
+                  "kind": "one_button"
+                },
+                "needs_card_mib": 18130,
+                "needs_ram_mib": 21297,
                 "basis": "estimated"
               }
             ]
@@ -419,49 +415,6 @@
         },
         "alternatives": [
           {
-            "id": "qwen3-32b",
-            "label": "Qwen3 32B",
-            "summary": "The largest dense model of the Qwen3 family, for demanding writing, reasoning and code.",
-            "summary_de": "Das größte dichte Modell der Qwen3-Familie, für anspruchsvolle Texte, Schlussfolgern und Code.",
-            "role": "better_answers",
-            "backend": "llama-cpp",
-            "engine_installed": null,
-            "engine_route": {
-              "kind": "automatic"
-            },
-            "repo": "Qwen/Qwen3-32B-GGUF",
-            "file": "Qwen3-32B-Q4_K_M.gguf",
-            "quant": "Q4_K_M",
-            "licence": "apache-2.0",
-            "size_bytes": 19762149024,
-            "already_here": null,
-            "quality": "very_strong",
-            "purposes": [
-              "general",
-              "coding"
-            ],
-            "placement": {
-              "kind": "card",
-              "context": 8192,
-              "lowered_from": 32768,
-              "card_mib": 22942,
-              "ram_mib": null
-            },
-            "speed": {
-              "kind": "estimated",
-              "class": "fast"
-            },
-            "download_bytes": 19762149024,
-            "download_seconds": 1581,
-            "reference_mbit": 100,
-            "setup": {
-              "kind": "one_button"
-            },
-            "needs_card_mib": 24471,
-            "needs_ram_mib": 29223,
-            "basis": "estimated"
-          },
-          {
             "id": "qwen3-14b",
             "label": "Qwen3 14B",
             "summary": "A stronger model for longer texts, reasoning and code.",
@@ -544,6 +497,48 @@
             "needs_card_mib": 15004,
             "needs_ram_mib": 17274,
             "basis": "estimated"
+          },
+          {
+            "id": "qwen3-4b",
+            "label": "Qwen3 4B",
+            "summary": "A compact model for chat, writing and simple code that runs on most PCs.",
+            "summary_de": "Ein kompaktes Modell für Chat, Texte und einfachen Code, das auf den meisten PCs läuft.",
+            "role": "also_good",
+            "backend": "llama-cpp",
+            "engine_installed": null,
+            "engine_route": {
+              "kind": "automatic"
+            },
+            "repo": "Qwen/Qwen3-4B-GGUF",
+            "file": "Qwen3-4B-Q4_K_M.gguf",
+            "quant": "Q4_K_M",
+            "licence": "apache-2.0",
+            "size_bytes": 2497280256,
+            "already_here": null,
+            "quality": "good",
+            "purposes": [
+              "general",
+              "coding"
+            ],
+            "placement": {
+              "kind": "card",
+              "context": 32768,
+              "card_mib": 9037,
+              "ram_mib": null
+            },
+            "speed": {
+              "kind": "estimated",
+              "class": "fast"
+            },
+            "download_bytes": 2497280256,
+            "download_seconds": 200,
+            "reference_mbit": 100,
+            "setup": {
+              "kind": "one_button"
+            },
+            "needs_card_mib": 6605,
+            "needs_ram_mib": 8653,
+            "basis": "estimated"
           }
         ],
         "by_engine": [
@@ -592,49 +587,6 @@
               "basis": "estimated"
             },
             "alternatives": [
-              {
-                "id": "qwen3-32b",
-                "label": "Qwen3 32B",
-                "summary": "The largest dense model of the Qwen3 family, for demanding writing, reasoning and code.",
-                "summary_de": "Das größte dichte Modell der Qwen3-Familie, für anspruchsvolle Texte, Schlussfolgern und Code.",
-                "role": "better_answers",
-                "backend": "llama-cpp",
-                "engine_installed": null,
-                "engine_route": {
-                  "kind": "automatic"
-                },
-                "repo": "Qwen/Qwen3-32B-GGUF",
-                "file": "Qwen3-32B-Q4_K_M.gguf",
-                "quant": "Q4_K_M",
-                "licence": "apache-2.0",
-                "size_bytes": 19762149024,
-                "already_here": null,
-                "quality": "very_strong",
-                "purposes": [
-                  "general",
-                  "coding"
-                ],
-                "placement": {
-                  "kind": "card",
-                  "context": 8192,
-                  "lowered_from": 32768,
-                  "card_mib": 22942,
-                  "ram_mib": null
-                },
-                "speed": {
-                  "kind": "estimated",
-                  "class": "fast"
-                },
-                "download_bytes": 19762149024,
-                "download_seconds": 1581,
-                "reference_mbit": 100,
-                "setup": {
-                  "kind": "one_button"
-                },
-                "needs_card_mib": 24471,
-                "needs_ram_mib": 29223,
-                "basis": "estimated"
-              },
               {
                 "id": "qwen3-14b",
                 "label": "Qwen3 14B",
@@ -717,6 +669,48 @@
                 },
                 "needs_card_mib": 15004,
                 "needs_ram_mib": 17274,
+                "basis": "estimated"
+              },
+              {
+                "id": "qwen3-4b",
+                "label": "Qwen3 4B",
+                "summary": "A compact model for chat, writing and simple code that runs on most PCs.",
+                "summary_de": "Ein kompaktes Modell für Chat, Texte und einfachen Code, das auf den meisten PCs läuft.",
+                "role": "also_good",
+                "backend": "llama-cpp",
+                "engine_installed": null,
+                "engine_route": {
+                  "kind": "automatic"
+                },
+                "repo": "Qwen/Qwen3-4B-GGUF",
+                "file": "Qwen3-4B-Q4_K_M.gguf",
+                "quant": "Q4_K_M",
+                "licence": "apache-2.0",
+                "size_bytes": 2497280256,
+                "already_here": null,
+                "quality": "good",
+                "purposes": [
+                  "general",
+                  "coding"
+                ],
+                "placement": {
+                  "kind": "card",
+                  "context": 32768,
+                  "card_mib": 9037,
+                  "ram_mib": null
+                },
+                "speed": {
+                  "kind": "estimated",
+                  "class": "fast"
+                },
+                "download_bytes": 2497280256,
+                "download_seconds": 200,
+                "reference_mbit": 100,
+                "setup": {
+                  "kind": "one_button"
+                },
+                "needs_card_mib": 6605,
+                "needs_ram_mib": 8653,
                 "basis": "estimated"
               }
             ]
@@ -4195,49 +4189,6 @@
         },
         "alternatives": [
           {
-            "id": "qwen3-32b",
-            "label": "Qwen3 32B",
-            "summary": "The largest dense model of the Qwen3 family, for demanding writing, reasoning and code.",
-            "summary_de": "Das größte dichte Modell der Qwen3-Familie, für anspruchsvolle Texte, Schlussfolgern und Code.",
-            "role": "better_answers",
-            "backend": "llama-cpp",
-            "engine_installed": null,
-            "engine_route": {
-              "kind": "automatic"
-            },
-            "repo": "Qwen/Qwen3-32B-GGUF",
-            "file": "Qwen3-32B-Q4_K_M.gguf",
-            "quant": "Q4_K_M",
-            "licence": "apache-2.0",
-            "size_bytes": 19762149024,
-            "already_here": null,
-            "quality": "very_strong",
-            "purposes": [
-              "general",
-              "coding"
-            ],
-            "placement": {
-              "kind": "card",
-              "context": 8192,
-              "lowered_from": 32768,
-              "card_mib": 22942,
-              "ram_mib": null
-            },
-            "speed": {
-              "kind": "estimated",
-              "class": "fast"
-            },
-            "download_bytes": 19762149024,
-            "download_seconds": 1581,
-            "reference_mbit": 100,
-            "setup": {
-              "kind": "one_button"
-            },
-            "needs_card_mib": 24471,
-            "needs_ram_mib": 29223,
-            "basis": "estimated"
-          },
-          {
             "id": "qwen3-14b",
             "label": "Qwen3 14B",
             "summary": "A stronger model for longer texts, reasoning and code.",
@@ -4320,6 +4271,47 @@
             "needs_card_mib": 15004,
             "needs_ram_mib": 17274,
             "basis": "estimated"
+          },
+          {
+            "id": "mistral-small-3.2-24b",
+            "label": "Mistral Small 3.2 24B",
+            "summary": "A model with 24 billion parameters from Mistral AI for chat, writing and code.",
+            "summary_de": "Ein Modell von Mistral AI mit 24 Milliarden Parametern für Chat, Texte und Code.",
+            "role": "also_good",
+            "backend": "llama-cpp",
+            "engine_installed": null,
+            "engine_route": {
+              "kind": "automatic"
+            },
+            "repo": "bartowski/mistralai_Mistral-Small-3.2-24B-Instruct-2506-GGUF",
+            "file": "mistralai_Mistral-Small-3.2-24B-Instruct-2506-Q4_K_M.gguf",
+            "quant": "Q4_K_M",
+            "licence": "apache-2.0",
+            "size_bytes": 14333915264,
+            "already_here": null,
+            "quality": "strong",
+            "purposes": [
+              "general"
+            ],
+            "placement": {
+              "kind": "card",
+              "context": 32768,
+              "card_mib": 20837,
+              "ram_mib": null
+            },
+            "speed": {
+              "kind": "estimated",
+              "class": "fast"
+            },
+            "download_bytes": 14333915264,
+            "download_seconds": 1147,
+            "reference_mbit": 100,
+            "setup": {
+              "kind": "one_button"
+            },
+            "needs_card_mib": 18130,
+            "needs_ram_mib": 21297,
+            "basis": "estimated"
           }
         ],
         "by_engine": [
@@ -4368,49 +4360,6 @@
               "basis": "estimated"
             },
             "alternatives": [
-              {
-                "id": "qwen3-32b",
-                "label": "Qwen3 32B",
-                "summary": "The largest dense model of the Qwen3 family, for demanding writing, reasoning and code.",
-                "summary_de": "Das größte dichte Modell der Qwen3-Familie, für anspruchsvolle Texte, Schlussfolgern und Code.",
-                "role": "better_answers",
-                "backend": "llama-cpp",
-                "engine_installed": null,
-                "engine_route": {
-                  "kind": "automatic"
-                },
-                "repo": "Qwen/Qwen3-32B-GGUF",
-                "file": "Qwen3-32B-Q4_K_M.gguf",
-                "quant": "Q4_K_M",
-                "licence": "apache-2.0",
-                "size_bytes": 19762149024,
-                "already_here": null,
-                "quality": "very_strong",
-                "purposes": [
-                  "general",
-                  "coding"
-                ],
-                "placement": {
-                  "kind": "card",
-                  "context": 8192,
-                  "lowered_from": 32768,
-                  "card_mib": 22942,
-                  "ram_mib": null
-                },
-                "speed": {
-                  "kind": "estimated",
-                  "class": "fast"
-                },
-                "download_bytes": 19762149024,
-                "download_seconds": 1581,
-                "reference_mbit": 100,
-                "setup": {
-                  "kind": "one_button"
-                },
-                "needs_card_mib": 24471,
-                "needs_ram_mib": 29223,
-                "basis": "estimated"
-              },
               {
                 "id": "qwen3-14b",
                 "label": "Qwen3 14B",
@@ -4493,6 +4442,47 @@
                 },
                 "needs_card_mib": 15004,
                 "needs_ram_mib": 17274,
+                "basis": "estimated"
+              },
+              {
+                "id": "mistral-small-3.2-24b",
+                "label": "Mistral Small 3.2 24B",
+                "summary": "A model with 24 billion parameters from Mistral AI for chat, writing and code.",
+                "summary_de": "Ein Modell von Mistral AI mit 24 Milliarden Parametern für Chat, Texte und Code.",
+                "role": "also_good",
+                "backend": "llama-cpp",
+                "engine_installed": null,
+                "engine_route": {
+                  "kind": "automatic"
+                },
+                "repo": "bartowski/mistralai_Mistral-Small-3.2-24B-Instruct-2506-GGUF",
+                "file": "mistralai_Mistral-Small-3.2-24B-Instruct-2506-Q4_K_M.gguf",
+                "quant": "Q4_K_M",
+                "licence": "apache-2.0",
+                "size_bytes": 14333915264,
+                "already_here": null,
+                "quality": "strong",
+                "purposes": [
+                  "general"
+                ],
+                "placement": {
+                  "kind": "card",
+                  "context": 32768,
+                  "card_mib": 20837,
+                  "ram_mib": null
+                },
+                "speed": {
+                  "kind": "estimated",
+                  "class": "fast"
+                },
+                "download_bytes": 14333915264,
+                "download_seconds": 1147,
+                "reference_mbit": 100,
+                "setup": {
+                  "kind": "one_button"
+                },
+                "needs_card_mib": 18130,
+                "needs_ram_mib": 21297,
                 "basis": "estimated"
               }
             ]
@@ -4587,49 +4577,6 @@
         },
         "alternatives": [
           {
-            "id": "qwen3-32b",
-            "label": "Qwen3 32B",
-            "summary": "The largest dense model of the Qwen3 family, for demanding writing, reasoning and code.",
-            "summary_de": "Das größte dichte Modell der Qwen3-Familie, für anspruchsvolle Texte, Schlussfolgern und Code.",
-            "role": "better_answers",
-            "backend": "llama-cpp",
-            "engine_installed": null,
-            "engine_route": {
-              "kind": "automatic"
-            },
-            "repo": "Qwen/Qwen3-32B-GGUF",
-            "file": "Qwen3-32B-Q4_K_M.gguf",
-            "quant": "Q4_K_M",
-            "licence": "apache-2.0",
-            "size_bytes": 19762149024,
-            "already_here": null,
-            "quality": "very_strong",
-            "purposes": [
-              "general",
-              "coding"
-            ],
-            "placement": {
-              "kind": "card",
-              "context": 8192,
-              "lowered_from": 32768,
-              "card_mib": 22942,
-              "ram_mib": null
-            },
-            "speed": {
-              "kind": "estimated",
-              "class": "fast"
-            },
-            "download_bytes": 19762149024,
-            "download_seconds": 1581,
-            "reference_mbit": 100,
-            "setup": {
-              "kind": "one_button"
-            },
-            "needs_card_mib": 24471,
-            "needs_ram_mib": 29223,
-            "basis": "estimated"
-          },
-          {
             "id": "qwen3-14b",
             "label": "Qwen3 14B",
             "summary": "A stronger model for longer texts, reasoning and code.",
@@ -4712,6 +4659,48 @@
             "needs_card_mib": 15004,
             "needs_ram_mib": 17274,
             "basis": "estimated"
+          },
+          {
+            "id": "qwen3-4b",
+            "label": "Qwen3 4B",
+            "summary": "A compact model for chat, writing and simple code that runs on most PCs.",
+            "summary_de": "Ein kompaktes Modell für Chat, Texte und einfachen Code, das auf den meisten PCs läuft.",
+            "role": "also_good",
+            "backend": "llama-cpp",
+            "engine_installed": null,
+            "engine_route": {
+              "kind": "automatic"
+            },
+            "repo": "Qwen/Qwen3-4B-GGUF",
+            "file": "Qwen3-4B-Q4_K_M.gguf",
+            "quant": "Q4_K_M",
+            "licence": "apache-2.0",
+            "size_bytes": 2497280256,
+            "already_here": null,
+            "quality": "good",
+            "purposes": [
+              "general",
+              "coding"
+            ],
+            "placement": {
+              "kind": "card",
+              "context": 32768,
+              "card_mib": 9037,
+              "ram_mib": null
+            },
+            "speed": {
+              "kind": "estimated",
+              "class": "fast"
+            },
+            "download_bytes": 2497280256,
+            "download_seconds": 200,
+            "reference_mbit": 100,
+            "setup": {
+              "kind": "one_button"
+            },
+            "needs_card_mib": 6605,
+            "needs_ram_mib": 8653,
+            "basis": "estimated"
           }
         ],
         "by_engine": [
@@ -4760,49 +4749,6 @@
               "basis": "estimated"
             },
             "alternatives": [
-              {
-                "id": "qwen3-32b",
-                "label": "Qwen3 32B",
-                "summary": "The largest dense model of the Qwen3 family, for demanding writing, reasoning and code.",
-                "summary_de": "Das größte dichte Modell der Qwen3-Familie, für anspruchsvolle Texte, Schlussfolgern und Code.",
-                "role": "better_answers",
-                "backend": "llama-cpp",
-                "engine_installed": null,
-                "engine_route": {
-                  "kind": "automatic"
-                },
-                "repo": "Qwen/Qwen3-32B-GGUF",
-                "file": "Qwen3-32B-Q4_K_M.gguf",
-                "quant": "Q4_K_M",
-                "licence": "apache-2.0",
-                "size_bytes": 19762149024,
-                "already_here": null,
-                "quality": "very_strong",
-                "purposes": [
-                  "general",
-                  "coding"
-                ],
-                "placement": {
-                  "kind": "card",
-                  "context": 8192,
-                  "lowered_from": 32768,
-                  "card_mib": 22942,
-                  "ram_mib": null
-                },
-                "speed": {
-                  "kind": "estimated",
-                  "class": "fast"
-                },
-                "download_bytes": 19762149024,
-                "download_seconds": 1581,
-                "reference_mbit": 100,
-                "setup": {
-                  "kind": "one_button"
-                },
-                "needs_card_mib": 24471,
-                "needs_ram_mib": 29223,
-                "basis": "estimated"
-              },
               {
                 "id": "qwen3-14b",
                 "label": "Qwen3 14B",
@@ -4885,6 +4831,48 @@
                 },
                 "needs_card_mib": 15004,
                 "needs_ram_mib": 17274,
+                "basis": "estimated"
+              },
+              {
+                "id": "qwen3-4b",
+                "label": "Qwen3 4B",
+                "summary": "A compact model for chat, writing and simple code that runs on most PCs.",
+                "summary_de": "Ein kompaktes Modell für Chat, Texte und einfachen Code, das auf den meisten PCs läuft.",
+                "role": "also_good",
+                "backend": "llama-cpp",
+                "engine_installed": null,
+                "engine_route": {
+                  "kind": "automatic"
+                },
+                "repo": "Qwen/Qwen3-4B-GGUF",
+                "file": "Qwen3-4B-Q4_K_M.gguf",
+                "quant": "Q4_K_M",
+                "licence": "apache-2.0",
+                "size_bytes": 2497280256,
+                "already_here": null,
+                "quality": "good",
+                "purposes": [
+                  "general",
+                  "coding"
+                ],
+                "placement": {
+                  "kind": "card",
+                  "context": 32768,
+                  "card_mib": 9037,
+                  "ram_mib": null
+                },
+                "speed": {
+                  "kind": "estimated",
+                  "class": "fast"
+                },
+                "download_bytes": 2497280256,
+                "download_seconds": 200,
+                "reference_mbit": 100,
+                "setup": {
+                  "kind": "one_button"
+                },
+                "needs_card_mib": 6605,
+                "needs_ram_mib": 8653,
                 "basis": "estimated"
               }
             ]
@@ -5029,55 +5017,6 @@
         },
         "alternatives": [
           {
-            "id": "qwen3-32b",
-            "label": "Qwen3 32B",
-            "summary": "The largest dense model of the Qwen3 family, for demanding writing, reasoning and code.",
-            "summary_de": "Das größte dichte Modell der Qwen3-Familie, für anspruchsvolle Texte, Schlussfolgern und Code.",
-            "role": "better_answers",
-            "backend": "llama-cpp",
-            "engine_installed": null,
-            "engine_route": {
-              "kind": "automatic"
-            },
-            "repo": "Qwen/Qwen3-32B-GGUF",
-            "file": "Qwen3-32B-Q4_K_M.gguf",
-            "quant": "Q4_K_M",
-            "licence": "apache-2.0",
-            "size_bytes": 19762149024,
-            "already_here": null,
-            "quality": "very_strong",
-            "purposes": [
-              "general",
-              "coding"
-            ],
-            "placement": {
-              "kind": "card",
-              "context": 8192,
-              "lowered_from": 32768,
-              "card_mib": 22942,
-              "ram_mib": null
-            },
-            "speed": {
-              "kind": "measured",
-              "tokens_per_second": 64.0,
-              "build": "b99999",
-              "build_differs": true,
-              "measured_on": "2026-10-12",
-              "vram_mib": 24576,
-              "gpu_count": 1,
-              "ram_mib": 65536
-            },
-            "download_bytes": 19762149024,
-            "download_seconds": 1581,
-            "reference_mbit": 100,
-            "setup": {
-              "kind": "one_button"
-            },
-            "needs_card_mib": 24471,
-            "needs_ram_mib": 29223,
-            "basis": "measured"
-          },
-          {
             "id": "qwen3-4b",
             "label": "Qwen3 4B",
             "summary": "A compact model for chat, writing and simple code that runs on most PCs.",
@@ -5164,6 +5103,54 @@
             "needs_card_mib": 21880,
             "needs_ram_mib": 25985,
             "basis": "measured"
+          },
+          {
+            "id": "qwen3-14b",
+            "label": "Qwen3 14B",
+            "summary": "A stronger model for longer texts, reasoning and code.",
+            "summary_de": "Ein stärkeres Modell für längere Texte, Schlussfolgern und Code.",
+            "role": "also_good",
+            "backend": "llama-cpp",
+            "engine_installed": null,
+            "engine_route": {
+              "kind": "automatic"
+            },
+            "repo": "Qwen/Qwen3-14B-GGUF",
+            "file": "Qwen3-14B-Q4_K_M.gguf",
+            "quant": "Q4_K_M",
+            "licence": "apache-2.0",
+            "size_bytes": 9001752960,
+            "already_here": null,
+            "quality": "strong",
+            "purposes": [
+              "general",
+              "coding"
+            ],
+            "placement": {
+              "kind": "card",
+              "context": 32768,
+              "card_mib": 15752,
+              "ram_mib": null
+            },
+            "speed": {
+              "kind": "measured",
+              "tokens_per_second": 64.0,
+              "build": "b99999",
+              "build_differs": true,
+              "measured_on": "2026-10-12",
+              "vram_mib": 24576,
+              "gpu_count": 1,
+              "ram_mib": 65536
+            },
+            "download_bytes": 9001752960,
+            "download_seconds": 721,
+            "reference_mbit": 100,
+            "setup": {
+              "kind": "one_button"
+            },
+            "needs_card_mib": 12936,
+            "needs_ram_mib": 14984,
+            "basis": "measured"
           }
         ],
         "by_engine": [
@@ -5213,55 +5200,6 @@
               "basis": "estimated"
             },
             "alternatives": [
-              {
-                "id": "qwen3-32b",
-                "label": "Qwen3 32B",
-                "summary": "The largest dense model of the Qwen3 family, for demanding writing, reasoning and code.",
-                "summary_de": "Das größte dichte Modell der Qwen3-Familie, für anspruchsvolle Texte, Schlussfolgern und Code.",
-                "role": "better_answers",
-                "backend": "llama-cpp",
-                "engine_installed": null,
-                "engine_route": {
-                  "kind": "automatic"
-                },
-                "repo": "Qwen/Qwen3-32B-GGUF",
-                "file": "Qwen3-32B-Q4_K_M.gguf",
-                "quant": "Q4_K_M",
-                "licence": "apache-2.0",
-                "size_bytes": 19762149024,
-                "already_here": null,
-                "quality": "very_strong",
-                "purposes": [
-                  "general",
-                  "coding"
-                ],
-                "placement": {
-                  "kind": "card",
-                  "context": 8192,
-                  "lowered_from": 32768,
-                  "card_mib": 22942,
-                  "ram_mib": null
-                },
-                "speed": {
-                  "kind": "measured",
-                  "tokens_per_second": 64.0,
-                  "build": "b99999",
-                  "build_differs": true,
-                  "measured_on": "2026-10-12",
-                  "vram_mib": 24576,
-                  "gpu_count": 1,
-                  "ram_mib": 65536
-                },
-                "download_bytes": 19762149024,
-                "download_seconds": 1581,
-                "reference_mbit": 100,
-                "setup": {
-                  "kind": "one_button"
-                },
-                "needs_card_mib": 24471,
-                "needs_ram_mib": 29223,
-                "basis": "measured"
-              },
               {
                 "id": "qwen3-4b",
                 "label": "Qwen3 4B",
@@ -5349,6 +5287,54 @@
                 "needs_card_mib": 21880,
                 "needs_ram_mib": 25985,
                 "basis": "measured"
+              },
+              {
+                "id": "qwen3-14b",
+                "label": "Qwen3 14B",
+                "summary": "A stronger model for longer texts, reasoning and code.",
+                "summary_de": "Ein stärkeres Modell für längere Texte, Schlussfolgern und Code.",
+                "role": "also_good",
+                "backend": "llama-cpp",
+                "engine_installed": null,
+                "engine_route": {
+                  "kind": "automatic"
+                },
+                "repo": "Qwen/Qwen3-14B-GGUF",
+                "file": "Qwen3-14B-Q4_K_M.gguf",
+                "quant": "Q4_K_M",
+                "licence": "apache-2.0",
+                "size_bytes": 9001752960,
+                "already_here": null,
+                "quality": "strong",
+                "purposes": [
+                  "general",
+                  "coding"
+                ],
+                "placement": {
+                  "kind": "card",
+                  "context": 32768,
+                  "card_mib": 15752,
+                  "ram_mib": null
+                },
+                "speed": {
+                  "kind": "measured",
+                  "tokens_per_second": 64.0,
+                  "build": "b99999",
+                  "build_differs": true,
+                  "measured_on": "2026-10-12",
+                  "vram_mib": 24576,
+                  "gpu_count": 1,
+                  "ram_mib": 65536
+                },
+                "download_bytes": 9001752960,
+                "download_seconds": 721,
+                "reference_mbit": 100,
+                "setup": {
+                  "kind": "one_button"
+                },
+                "needs_card_mib": 12936,
+                "needs_ram_mib": 14984,
+                "basis": "measured"
               }
             ]
           }
@@ -5407,55 +5393,6 @@
         },
         "alternatives": [
           {
-            "id": "qwen3-32b",
-            "label": "Qwen3 32B",
-            "summary": "The largest dense model of the Qwen3 family, for demanding writing, reasoning and code.",
-            "summary_de": "Das größte dichte Modell der Qwen3-Familie, für anspruchsvolle Texte, Schlussfolgern und Code.",
-            "role": "better_answers",
-            "backend": "llama-cpp",
-            "engine_installed": null,
-            "engine_route": {
-              "kind": "automatic"
-            },
-            "repo": "Qwen/Qwen3-32B-GGUF",
-            "file": "Qwen3-32B-Q4_K_M.gguf",
-            "quant": "Q4_K_M",
-            "licence": "apache-2.0",
-            "size_bytes": 19762149024,
-            "already_here": null,
-            "quality": "very_strong",
-            "purposes": [
-              "general",
-              "coding"
-            ],
-            "placement": {
-              "kind": "card",
-              "context": 8192,
-              "lowered_from": 32768,
-              "card_mib": 22942,
-              "ram_mib": null
-            },
-            "speed": {
-              "kind": "measured",
-              "tokens_per_second": 64.0,
-              "build": "b99999",
-              "build_differs": true,
-              "measured_on": "2026-10-12",
-              "vram_mib": 24576,
-              "gpu_count": 1,
-              "ram_mib": 65536
-            },
-            "download_bytes": 19762149024,
-            "download_seconds": 1581,
-            "reference_mbit": 100,
-            "setup": {
-              "kind": "one_button"
-            },
-            "needs_card_mib": 24471,
-            "needs_ram_mib": 29223,
-            "basis": "measured"
-          },
-          {
             "id": "qwen3-14b",
             "label": "Qwen3 14B",
             "summary": "A stronger model for longer texts, reasoning and code.",
@@ -5484,8 +5421,14 @@
               "ram_mib": null
             },
             "speed": {
-              "kind": "estimated",
-              "class": "fast"
+              "kind": "measured",
+              "tokens_per_second": 64.0,
+              "build": "b99999",
+              "build_differs": true,
+              "measured_on": "2026-10-12",
+              "vram_mib": 24576,
+              "gpu_count": 1,
+              "ram_mib": 65536
             },
             "download_bytes": 9001752960,
             "download_seconds": 721,
@@ -5495,7 +5438,7 @@
             },
             "needs_card_mib": 12936,
             "needs_ram_mib": 14984,
-            "basis": "estimated"
+            "basis": "measured"
           },
           {
             "id": "gpt-oss-20b",
@@ -5537,6 +5480,48 @@
             },
             "needs_card_mib": 15004,
             "needs_ram_mib": 17274,
+            "basis": "estimated"
+          },
+          {
+            "id": "qwen3-4b",
+            "label": "Qwen3 4B",
+            "summary": "A compact model for chat, writing and simple code that runs on most PCs.",
+            "summary_de": "Ein kompaktes Modell für Chat, Texte und einfachen Code, das auf den meisten PCs läuft.",
+            "role": "also_good",
+            "backend": "llama-cpp",
+            "engine_installed": null,
+            "engine_route": {
+              "kind": "automatic"
+            },
+            "repo": "Qwen/Qwen3-4B-GGUF",
+            "file": "Qwen3-4B-Q4_K_M.gguf",
+            "quant": "Q4_K_M",
+            "licence": "apache-2.0",
+            "size_bytes": 2497280256,
+            "already_here": null,
+            "quality": "good",
+            "purposes": [
+              "general",
+              "coding"
+            ],
+            "placement": {
+              "kind": "card",
+              "context": 32768,
+              "card_mib": 9037,
+              "ram_mib": null
+            },
+            "speed": {
+              "kind": "estimated",
+              "class": "fast"
+            },
+            "download_bytes": 2497280256,
+            "download_seconds": 200,
+            "reference_mbit": 100,
+            "setup": {
+              "kind": "one_button"
+            },
+            "needs_card_mib": 6605,
+            "needs_ram_mib": 8653,
             "basis": "estimated"
           }
         ],
@@ -5587,55 +5572,6 @@
             },
             "alternatives": [
               {
-                "id": "qwen3-32b",
-                "label": "Qwen3 32B",
-                "summary": "The largest dense model of the Qwen3 family, for demanding writing, reasoning and code.",
-                "summary_de": "Das größte dichte Modell der Qwen3-Familie, für anspruchsvolle Texte, Schlussfolgern und Code.",
-                "role": "better_answers",
-                "backend": "llama-cpp",
-                "engine_installed": null,
-                "engine_route": {
-                  "kind": "automatic"
-                },
-                "repo": "Qwen/Qwen3-32B-GGUF",
-                "file": "Qwen3-32B-Q4_K_M.gguf",
-                "quant": "Q4_K_M",
-                "licence": "apache-2.0",
-                "size_bytes": 19762149024,
-                "already_here": null,
-                "quality": "very_strong",
-                "purposes": [
-                  "general",
-                  "coding"
-                ],
-                "placement": {
-                  "kind": "card",
-                  "context": 8192,
-                  "lowered_from": 32768,
-                  "card_mib": 22942,
-                  "ram_mib": null
-                },
-                "speed": {
-                  "kind": "measured",
-                  "tokens_per_second": 64.0,
-                  "build": "b99999",
-                  "build_differs": true,
-                  "measured_on": "2026-10-12",
-                  "vram_mib": 24576,
-                  "gpu_count": 1,
-                  "ram_mib": 65536
-                },
-                "download_bytes": 19762149024,
-                "download_seconds": 1581,
-                "reference_mbit": 100,
-                "setup": {
-                  "kind": "one_button"
-                },
-                "needs_card_mib": 24471,
-                "needs_ram_mib": 29223,
-                "basis": "measured"
-              },
-              {
                 "id": "qwen3-14b",
                 "label": "Qwen3 14B",
                 "summary": "A stronger model for longer texts, reasoning and code.",
@@ -5664,8 +5600,14 @@
                   "ram_mib": null
                 },
                 "speed": {
-                  "kind": "estimated",
-                  "class": "fast"
+                  "kind": "measured",
+                  "tokens_per_second": 64.0,
+                  "build": "b99999",
+                  "build_differs": true,
+                  "measured_on": "2026-10-12",
+                  "vram_mib": 24576,
+                  "gpu_count": 1,
+                  "ram_mib": 65536
                 },
                 "download_bytes": 9001752960,
                 "download_seconds": 721,
@@ -5675,7 +5617,7 @@
                 },
                 "needs_card_mib": 12936,
                 "needs_ram_mib": 14984,
-                "basis": "estimated"
+                "basis": "measured"
               },
               {
                 "id": "gpt-oss-20b",
@@ -5717,6 +5659,48 @@
                 },
                 "needs_card_mib": 15004,
                 "needs_ram_mib": 17274,
+                "basis": "estimated"
+              },
+              {
+                "id": "qwen3-4b",
+                "label": "Qwen3 4B",
+                "summary": "A compact model for chat, writing and simple code that runs on most PCs.",
+                "summary_de": "Ein kompaktes Modell für Chat, Texte und einfachen Code, das auf den meisten PCs läuft.",
+                "role": "also_good",
+                "backend": "llama-cpp",
+                "engine_installed": null,
+                "engine_route": {
+                  "kind": "automatic"
+                },
+                "repo": "Qwen/Qwen3-4B-GGUF",
+                "file": "Qwen3-4B-Q4_K_M.gguf",
+                "quant": "Q4_K_M",
+                "licence": "apache-2.0",
+                "size_bytes": 2497280256,
+                "already_here": null,
+                "quality": "good",
+                "purposes": [
+                  "general",
+                  "coding"
+                ],
+                "placement": {
+                  "kind": "card",
+                  "context": 32768,
+                  "card_mib": 9037,
+                  "ram_mib": null
+                },
+                "speed": {
+                  "kind": "estimated",
+                  "class": "fast"
+                },
+                "download_bytes": 2497280256,
+                "download_seconds": 200,
+                "reference_mbit": 100,
+                "setup": {
+                  "kind": "one_button"
+                },
+                "needs_card_mib": 6605,
+                "needs_ram_mib": 8653,
                 "basis": "estimated"
               }
             ]

@@ -7,10 +7,12 @@ use super::commit_caution_tests::{CARD_MIB, FREE_MIB, RAM_MIB, pack};
 use super::curation::{Curated, CuratedRole, Curation, Leads, Standing};
 use super::offer::Offer;
 use super::rank::recommend;
-use super::synthetic::{Fixture, GIB, Spec, file_of, machine_mib, offers_of, shipped_offers};
-use super::types::{PairRecommendation, PairSpeed, PickBasis, Purpose};
+use super::shipped;
+use super::synthetic::{Fixture, GIB, Spec, file_of, machine_mib, offers_of, rig, shipped_offers};
+use super::types::{PairRecommendation, PairSpeed, PickBasis, Purpose, PurposeList};
 use crate::backend_kind::BackendKind;
 use crate::product::engine_recommendation::{Evidence, Machine};
+use crate::product::recipes::tuning;
 use crate::product::{GpuDevice, HardwareInventory};
 
 const A: &str = "example-a";
@@ -41,17 +43,40 @@ fn refusal(keys: &str, curated: &str) -> String {
 }
 
 #[test]
-fn a_candidate_that_states_nothing_has_the_default_statements_and_so_has_every_shipped_one() {
+fn a_candidate_that_states_nothing_has_the_default_statements_and_so_has_every_unstated_shipped_one()
+ {
     let offers = check::parse("c.toml", &text("", "")).expect("valid");
     assert_eq!(offers[0].curation, Curation::default());
     assert_eq!(Curation::default().standing, Standing::Current);
     assert_eq!(Curation::default().leads, Leads::Anywhere);
     assert_eq!(shipped_offers().len(), 12);
-    assert!(
-        shipped_offers()
-            .iter()
-            .all(|offer| offer.curation == Curation::default())
-    );
+    // Only what the maintainer has stated: Qwen3 32B is legacy; Swift leads where backed and is
+    // the balanced pick of the class of the machine it was measured on.
+    for offer in shipped_offers() {
+        match offer.id.as_str() {
+            "qwen3-32b" => assert_eq!(
+                offer.curation,
+                Curation {
+                    standing: Standing::Legacy,
+                    ..Curation::default()
+                }
+            ),
+            "strata-swift-1-5-iq3-s" => assert_eq!(
+                offer.curation,
+                Curation {
+                    standing: Standing::Current,
+                    leads: Leads::WhereBacked,
+                    curated: vec![Curated {
+                        role: CuratedRole::Balanced,
+                        card_mib: 32_000,
+                        ram_mib: 90_000,
+                        stated_on: "2026-11-11".to_owned(),
+                    }],
+                }
+            ),
+            other => assert_eq!(offer.curation, Curation::default(), "{other}"),
+        }
+    }
 }
 
 #[test]
@@ -430,4 +455,149 @@ fn a_pair_states_the_basis_it_rests_on_and_only_this_rig_makes_it_measured() {
     assert_eq!(other.basis, PickBasis::Estimated);
     // A statement for a class this PC does not reach states nothing.
     assert_eq!(top(&curated, 24, vec![]).basis, PickBasis::Estimated);
+}
+
+const SWIFT: &str = "strata-swift-1-5-iq3-s";
+const LEGACY: &str = "qwen3-32b";
+/// Free Windows commit that is ample on every machine here: the engine commits more on more memory.
+const AMPLE: u64 = 200 * GIB;
+
+/// The shipped list on `machine` with Strata registered, the shipped measurements as evidence and
+/// `commit_free_mib` of free Windows commit.
+fn shipped_on(machine: Machine, commit_free_mib: u64) -> PairRecommendation {
+    let mut fixture = Fixture::on(machine);
+    fixture.registered = vec![(BackendKind::Strata, "0.1.57".to_owned())];
+    fixture.evidence = shipped::MEASURED
+        .iter()
+        .filter_map(|text| tuning::parse(text).ok())
+        .filter_map(|recipe| Evidence::of(&recipe))
+        .collect();
+    let mut world = fixture.world();
+    world.pools.commit_free_mib = Some(commit_free_mib);
+    recommend(&world, &shipped_offers())
+}
+
+/// The machines of the maintainer's class (a card of 32000 MiB or more with 90000 MiB or more of
+/// system memory): his rig, the same PC another day, and two simulated ones.
+fn class_machines() -> Vec<Machine> {
+    vec![
+        rig(),
+        machine_mib(32_607, 95_862),
+        machine_mib(32_768, 94_208),
+        machine_mib(49_152, 131_072),
+    ]
+}
+
+/// The machines below it: a card too small, system memory too small, or neither.
+fn machines_below() -> Vec<Machine> {
+    let gib = |card: u64, ram: u64| machine_mib(card * 1_024, ram * 1_024);
+    vec![
+        machine_mib(0, 8 * 1_024),
+        machine_mib(0, 32 * 1_024),
+        machine_mib(0, 128 * 1_024),
+        gib(8, 16),
+        gib(12, 32),
+        gib(16, 64),
+        gib(16, 128),
+        gib(24, 64),
+        gib(24, 128),
+        gib(32, 64),
+        gib(32, 80),
+        machine_mib(31_999, 96 * 1_024),
+        machine_mib(32_607, 85_000),
+    ]
+}
+
+#[test]
+fn on_the_class_of_the_maintainer_swift_is_the_overall_top_and_qwen3_32b_is_not_offered_as_top() {
+    for machine in class_machines() {
+        let recommendation = shipped_on(machine.clone(), AMPLE);
+        for list in &recommendation.lists {
+            let top = list.top.as_ref().expect("a top");
+            assert_eq!(top.id, SWIFT, "{machine:?} {:?}", list.purpose);
+            assert!(top.cautions.is_empty(), "{:?}", list.purpose);
+            assert!(
+                matches!(top.basis, PickBasis::Measured | PickBasis::Curated),
+                "{:?}: {:?}",
+                list.purpose,
+                top.basis
+            );
+        }
+    }
+    // The rig itself is measured; a PC of the class that is not that rig is curated.
+    let basis = |machine| {
+        shipped_on(machine, AMPLE).lists[0]
+            .top
+            .as_ref()
+            .map(|p| p.basis)
+    };
+    assert_eq!(basis(rig()), Some(PickBasis::Measured));
+    assert_eq!(
+        basis(machine_mib(32_607, 95_862)),
+        Some(PickBasis::Measured)
+    );
+    assert_eq!(
+        basis(machine_mib(49_152, 131_072)),
+        Some(PickBasis::Curated)
+    );
+}
+
+#[test]
+fn below_the_class_of_the_maintainer_the_overall_top_is_not_swift() {
+    for machine in machines_below() {
+        let recommendation = shipped_on(machine.clone(), AMPLE);
+        for list in &recommendation.lists {
+            if let Some(top) = &list.top {
+                assert_ne!(top.id, SWIFT, "{machine:?} {:?}", list.purpose);
+            }
+        }
+    }
+}
+
+/// Whether `list` offers a current pair without a caution, anywhere.
+fn offers_a_clean_current_pair(list: &PurposeList) -> bool {
+    let groups = list
+        .by_engine
+        .iter()
+        .flat_map(|g| std::iter::once(&g.top).chain(&g.alternatives));
+    (list.top.iter().chain(&list.alternatives))
+        .chain(groups)
+        .any(|pair| pair.id != LEGACY && pair.cautions.is_empty())
+}
+
+#[test]
+fn qwen3_32b_is_never_the_overall_top_where_a_current_pair_without_caution_is_offered() {
+    let mut machines = class_machines();
+    machines.extend(machines_below());
+    for machine in machines {
+        for commit in [AMPLE, 75_776] {
+            let recommendation = shipped_on(machine.clone(), commit);
+            for list in &recommendation.lists {
+                let top = list.top.as_ref().map(|pair| pair.id.as_str());
+                let legacy_top = top == Some(LEGACY);
+                assert!(
+                    !(legacy_top && offers_a_clean_current_pair(list)),
+                    "{machine:?} {commit} {:?}",
+                    list.purpose
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn when_the_commit_is_tight_on_the_class_swift_is_cautioned_and_a_clean_pair_leads() {
+    let recommendation = shipped_on(machine_mib(32_607, 95_862), 75_776);
+    for list in &recommendation.lists {
+        let top = list.top.as_ref().expect("a top");
+        assert_ne!(top.id, SWIFT, "{:?}", list.purpose);
+        assert_ne!(top.id, LEGACY, "{:?}", list.purpose);
+        assert!(top.cautions.is_empty(), "{:?}", list.purpose);
+        let pick = (list.by_engine.iter())
+            .find(|group| group.backend == BackendKind::Strata)
+            .map(|group| &group.top)
+            .expect("Strata keeps its group");
+        assert_eq!(pick.id, SWIFT);
+        assert!(!pick.cautions.is_empty());
+    }
 }

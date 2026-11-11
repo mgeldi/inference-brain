@@ -363,17 +363,18 @@ const NO_CARD = { judged_on: { kind: 'processor', because: 'no_card' } } as cons
 /** 24 GB card, 64 GB of system memory: the model the design shows first, then one alternative per role. */
 function card24(measured: boolean, manual: boolean) {
   const top = (id: string): Row => row(id, 'recommended', 'card', CONTEXT, 22817, null, measured && id === 'qwen3-30b-a3b-instruct-2507' ? MEASURED : 'fast');
-  const rest = [
-    row('qwen3-32b', 'better_answers', 'card', 8192, 22942, null, 'fast'),
+  const shared = [
     row('qwen3-14b', 'smaller_download', 'card', CONTEXT, 15752, null, 'fast'),
     row('gpt-oss-20b', 'also_good', 'card', CONTEXT, 15132, null, 'fast'),
   ];
+  const general = [...shared, row('mistral-small-3.2-24b', 'also_good', 'card', CONTEXT, 20837, null, 'fast')];
+  const coding = [...shared, row('qwen3-4b', 'also_good', 'card', CONTEXT, 9037, null, 'fast')];
   return {
     basis: measured ? 'measured' : 'estimated',
     machine: { ...CARD, card_mib: 24 * 1024, cards: 1, ram_mib: 64 * 1024, free_disk_bytes: 500 * GIB },
     lists: [
-      wireList({ purpose: 'general', rows: [top('qwen3-30b-a3b-instruct-2507'), ...rest], tooBig: 1, manual, byEngine: manual }),
-      wireList({ purpose: 'coding', rows: [top('qwen3-coder-30b-a3b'), ...rest], tooBig: 1, manual }),
+      wireList({ purpose: 'general', rows: [top('qwen3-30b-a3b-instruct-2507'), ...general], tooBig: 1, manual, byEngine: manual }),
+      wireList({ purpose: 'coding', rows: [top('qwen3-coder-30b-a3b'), ...coding], tooBig: 1, manual }),
     ],
   };
 }

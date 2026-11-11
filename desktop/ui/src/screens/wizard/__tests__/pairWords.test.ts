@@ -128,8 +128,10 @@ describe('the memory, the place and the download', () => {
     const [general] = card24.lists;
     expect(memoryWords(en, top().placement)).toBe('32K tokens');
     expect(memoryWords(de, top().placement)).toBe('32K Tokens');
-    expect(memoryWords(en, general?.alternatives[0]?.placement ?? null)).toBe('8K tokens · lowered from 32K to fit');
-    expect(memoryWords(de, general?.alternatives[0]?.placement ?? null)).toBe('8K Tokens · von 32K gesenkt, damit es passt');
+    const placement = general?.alternatives[0]?.placement;
+    const lowered = placement && { ...placement, context: 8192, lowered_from: 32768 };
+    expect(memoryWords(en, lowered ?? null)).toBe('8K tokens · lowered from 32K to fit');
+    expect(memoryWords(de, lowered ?? null)).toBe('8K Tokens · von 32K gesenkt, damit es passt');
     expect(memoryWords(en, null)).toBeNull();
   });
 
@@ -175,8 +177,8 @@ describe('the engine and the line of a card that is not chosen', () => {
   it('is quality, speed, memory and size, as in the design', () => {
     const [general] = card24.lists;
     const alternative = general?.alternatives[0];
-    expect(alternative && compactWords(en, alternative)).toBe(`Very strong · Fast · 8K tokens · 18.4${NBSP}GB`);
-    expect(alternative && compactWords(de, alternative)).toBe(`Sehr stark · Schnell · 8K Tokens · 18,4${NBSP}GB`);
+    expect(alternative && compactWords(en, alternative)).toBe(`Strong · Fast · 32K tokens · 8.4${NBSP}GB`);
+    expect(alternative && compactWords(de, alternative)).toBe(`Stark · Schnell · 32K Tokens · 8,4${NBSP}GB`);
     const unjudged = listOf({ pairs: fixturePairs('strata') }, 'general').manual[0];
     expect(unjudged && compactWords(en, unjudged)).toBe('Strong · – · – · –');
     expect(choicesOf(listOf({ pairs: card24 }, 'general'))).toHaveLength(4);
