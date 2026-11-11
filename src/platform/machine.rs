@@ -103,8 +103,14 @@ pub(crate) struct DisplayAdapter {
     pub(crate) memory_bytes: Option<u64>,
 }
 
-/// The display adapters this system lists, in its order; none where this build reads none (every
-/// system for now).
+/// The display adapters this system lists, in its order; none where this build reads none
+/// (everywhere but Windows).
+#[cfg(windows)]
+pub(crate) fn display_adapters() -> Vec<DisplayAdapter> {
+    super::windows::display::adapters()
+}
+
+#[cfg(not(windows))]
 pub(crate) fn display_adapters() -> Vec<DisplayAdapter> {
     Vec::new()
 }

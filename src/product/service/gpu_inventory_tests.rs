@@ -131,3 +131,13 @@ fn display_adapters_add_their_amd_cards_behind_the_other_sources() {
     let names: Vec<&str> = cards.iter().map(|card| card.name.as_str()).collect();
     assert_eq!(names, ["AMD Radeon RX 7900 XTX", "AMD Radeon RX 6800"]);
 }
+
+/// Reads this machine's registry and `nvidia-smi`: on a PC with an NVIDIA card and the graphics of
+/// an AMD processor the inventory lists the NVIDIA card alone. Run by hand on such a PC.
+#[test]
+#[ignore = "reads the real registry and starts nvidia-smi of the machine"]
+fn live_inventory_of_this_machine_lists_no_processor_graphics() {
+    let cards = inspect_hardware(&HostFacts::of_this_system()).gpu;
+    eprintln!("{cards:?}");
+    assert!(cards.iter().all(|card| !card.name.ends_with("Graphics")));
+}

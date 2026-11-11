@@ -145,7 +145,7 @@ fn remove_value(name: &str) -> Result<(), RegistryError> {
 }
 
 /// `text` as NUL-terminated UTF-16.
-fn wide(text: &OsStr) -> Vec<u16> {
+pub(super) fn wide(text: &OsStr) -> Vec<u16> {
     text.encode_wide().chain(Some(0)).collect()
 }
 

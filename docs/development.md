@@ -251,6 +251,7 @@ Ignored tests are not part of the gate. Run one on purpose with
 | Test | Why it is ignored |
 | --- | --- |
 | `gpu` and `platform::gpu::nvml` `live_*` tests | Need an NVIDIA GPU; run them on the target machine |
+| `product::service::gpu_inventory_tests::live_inventory_of_this_machine_lists_no_processor_graphics` | Reads the real registry and starts `nvidia-smi`; run it on a Windows PC with a card and processor graphics |
 | `host_power::live_host_power_on_this_machine` | Reads the real `/sys` of the machine |
 | `platform::scope::probe_tests` | Makes a real transient scope in the running user session (a `sleep` child moved into `inference-brain-probe-<pid>.scope`, then removed); refuses to run without its guard variable, named in the file's header; run it by hand from the session to check |
 | `view_tests::frame_budget` | Timing; run with `--release` |

@@ -4,6 +4,7 @@
 //! checked by the Windows clippy run on every change; its tests run on Windows only.
 
 pub(crate) mod credentials;
+pub(crate) mod display;
 mod handle;
 pub(crate) mod registry;
 mod token;
