@@ -36,6 +36,7 @@ export const recommend = {
     licence: 'Licence',
     why: 'Why',
   },
+  licence: { other: 'The provider’s own licence' },
   ground: {
     measured: 'Measured on this PC',
     curated: 'Maintainer’s recommendation',

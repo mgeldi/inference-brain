@@ -63,3 +63,21 @@ describe('the Recommended tag', () => {
     for (const role of ['balanced', 'faster', 'better_answers'] as const) expect(html({ ...base, role }, false)).toContain(`data-role="${role}"`);
   });
 });
+
+describe('the order of the chosen card', () => {
+  const order = (out: string): string[] => [...out.matchAll(/data-fact="(\w+)"/g)].map((m) => m[1] ?? '');
+
+  it('says why first, then places the pair, then lists the other facts', () => {
+    const pick: Pair = { ...base, licence: 'apache-2.0' };
+    expect(order(html(pick, true))).toEqual(['why', 'runsOn', 'answers', 'speed', 'basis', 'memory', 'download', 'engine', 'licence']);
+    expect(order(html(pick, false))).not.toContain('why');
+  });
+
+  it('writes the licence in words', () => {
+    expect(html({ ...base, licence: 'apache-2.0' }, true)).toContain('Apache 2.0');
+    expect(html({ ...base, licence: 'mit' }, true)).toContain('>MIT<');
+    expect(html({ ...base, licence: 'other' }, true)).toContain('The provider’s own licence');
+    expect(html({ ...base, licence: 'other' }, true, 'de')).toContain('Eigene Lizenz des Anbieters');
+    expect(html({ ...base, licence: 'bsd-3' }, true)).toContain('bsd-3');
+  });
+});

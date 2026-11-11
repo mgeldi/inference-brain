@@ -125,14 +125,14 @@ for (const lang of ['en', 'de'] as const) {
   const words = {
     en: {
       tags: ['Recommended', 'Smaller download', 'Also a good fit', 'Also a good fit'],
-      facts: { answers: 'Strong', speed: 'Fast · estimated', memory: '32K tokens', runsOn: 'Graphics card · 14.8 GB of 24 GB', download: '11.3 GB · about 17 min at 100 Mbit/s', engine: 'llama.cpp · installs by itself', licence: 'apache-2.0', why: 'The best answers at a comfortable speed that fit this PC.' },
+      facts: { answers: 'Strong', speed: 'Fast · estimated', memory: '32K tokens', runsOn: 'Graphics card · 14.8 GB of 24 GB', download: '11.3 GB · about 17 min at 100 Mbit/s', engine: 'llama.cpp · installs by itself', licence: 'Apache 2.0', why: 'The best answers at a comfortable speed that fit this PC.' },
       compact: 'Good · Fast · 32K tokens · 2.6 GB',
       basis: 'Speeds are estimated: none was measured on a PC like this yet. The order weighs answer quality, speed and memory.',
       tooBig: '1 model of the list needs more memory than this PC has.',
     },
     de: {
       tags: ['Empfohlen', 'Kleinerer Download', 'Passt auch gut', 'Passt auch gut'],
-      facts: { answers: 'Stark', speed: 'Schnell · geschätzt', memory: '32K Tokens', runsOn: 'Grafikkarte · 14,8 GB von 24 GB', download: '11,3 GB · etwa 17 Min. bei 100 Mbit/s', engine: 'llama.cpp · installiert sich selbst', licence: 'apache-2.0', why: 'Die besten Antworten bei angenehmem Tempo, die auf diesen PC passen.' },
+      facts: { answers: 'Stark', speed: 'Schnell · geschätzt', memory: '32K Tokens', runsOn: 'Grafikkarte · 14,8 GB von 24 GB', download: '11,3 GB · etwa 17 Min. bei 100 Mbit/s', engine: 'llama.cpp · installiert sich selbst', licence: 'Apache 2.0', why: 'Die besten Antworten bei angenehmem Tempo, die auf diesen PC passen.' },
       compact: 'Gut · Schnell · 32K Tokens · 2,6 GB',
       basis: 'Das Tempo ist geschätzt: Auf einem PC wie diesem wurde noch nichts gemessen. Die Reihenfolge wägt Antwortqualität, Tempo und Gedächtnis ab.',
       tooBig: '1 Modell der Liste braucht mehr Speicher, als dieser PC hat.',

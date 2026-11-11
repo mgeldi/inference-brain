@@ -29,6 +29,13 @@ export function roleWords(i18n: I18n, pair: Pick<Pair, 'role'>): string | null {
   return pair.role === 'unknown' ? null : i18n.dynamic(`wizard.recommend.role.${pair.role}`);
 }
 
+/** The licence as a person reads it: `apache-2.0` is "Apache 2.0", `other` is said in words; anything else stays as the library wrote it. */
+export function licenceWords(i18n: I18n, id: string): string {
+  if (id === 'apache-2.0') return 'Apache 2.0';
+  if (id === 'mit') return 'MIT';
+  return id === 'other' ? i18n.t('wizard.recommend.licence.other') : id;
+}
+
 /** What a pair's recommendation rests on; a basis this build does not know reads as an estimate. */
 export function groundWords(i18n: I18n, pair: Pick<Pair, 'basis'>): string {
   return i18n.t(`wizard.recommend.ground.${pair.basis === 'unknown' ? 'estimated' : pair.basis}`);

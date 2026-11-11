@@ -18,6 +18,7 @@ import {
   engineWords,
   groundWords,
   leadWords,
+  licenceWords,
   memoryWords,
   qualityWords,
   roleWords,
@@ -36,7 +37,7 @@ function Facts({ facts }: { readonly facts: readonly Fact[] }) {
     <span className="grid grid-cols-[minmax(112px,max-content)_minmax(0,1fr)] gap-x-4 gap-y-1">
       {facts.map((fact) => (
         <span key={fact.key} className="contents" data-fact={fact.key}>
-          <span className="text-fg-3">{fact.label}</span>
+          <span className="text-fg-2">{fact.label}</span>
           <span className="min-w-0 text-fg [overflow-wrap:anywhere]">{fact.value}</span>
         </span>
       ))}
@@ -47,41 +48,48 @@ function Facts({ facts }: { readonly facts: readonly Fact[] }) {
 /** The facts of a chosen pair, in the order of the design: the ones the library did not say are left out. */
 function factsOf(args: {
   readonly pair: Pair;
-  readonly machine: PairMachine | null;
-  readonly top: boolean;
   /** The plan of the engine uses the processor although a card was read: said beside the engine. */
   readonly cpuBuild: string | null;
   readonly i18n: I18n;
 }): readonly Fact[] {
-  const { pair, machine, top, cpuBuild, i18n } = args;
+  const { pair, cpuBuild, i18n } = args;
   const engine = engineWords(i18n, pair);
   const asked: readonly (readonly [string, MessageKey, string | null])[] = [
     ['answers', 'wizard.recommend.fact.answers', qualityWords(i18n, pair)],
     ['speed', 'wizard.recommend.fact.speed', speedWords(i18n, pair.speed, false, pair.basis)],
     ['basis', 'wizard.recommend.fact.basis', groundWords(i18n, pair)],
     ['memory', 'wizard.recommend.fact.memory', memoryWords(i18n, pair.placement)],
-    ['runsOn', 'wizard.recommend.fact.runsOn', runsOnWords(i18n, pair.placement, machine)],
     ['download', 'wizard.recommend.fact.download', downloadWords(i18n, pair)],
     ['engine', 'wizard.recommend.fact.engine', cpuBuild === null ? engine : `${engine} ${MIDDLE_DOT} ${cpuBuild}`],
-    ['licence', 'wizard.recommend.fact.licence', pair.licence === '' ? null : pair.licence],
-    ['why', 'wizard.recommend.fact.why', top ? leadWords(i18n, pair) : null],
+    ['licence', 'wizard.recommend.fact.licence', pair.licence === '' ? null : licenceWords(i18n, pair.licence)],
   ];
   return asked.flatMap(([key, label, value]) => (value === null ? [] : [{ key, label: i18n.dynamic(label), value }]));
 }
 
-/** The chosen card: the repository and the quantisation, the bar, then the facts. */
+/** The chosen card: the repository, the sentence that says why (the top only), the bar with its words, then the facts. */
 function Chosen(props: { readonly pair: Pair; readonly machine: PairMachine | null; readonly top: boolean; readonly cpuBuild: string | null }) {
   const i18n = useI18n();
   const { pair, machine } = props;
   const bar = barOf(pair.placement, machine);
   const label = runsOnWords(i18n, pair.placement, machine);
+  const why = props.top ? leadWords(i18n, pair) : null;
   return (
     <span className="grid gap-2.5">
-      <span className="text-fg-3 [overflow-wrap:anywhere]">
+      <span className="text-fg-2 [overflow-wrap:anywhere]">
         {pair.repo} {MIDDLE_DOT} {pair.quant}
       </span>
+      {why === null ? null : (
+        <span data-fact="why" className="text-sm text-fg">
+          {why}
+        </span>
+      )}
       {bar === null || label === null ? null : (
-        <FitBar gpuGb={bar.gpuGb} ramGb={bar.ramGb} scaleGb={bar.scaleGb} markGb={bar.markGb} label={label} />
+        <span className="grid gap-1">
+          <FitBar gpuGb={bar.gpuGb} ramGb={bar.ramGb} scaleGb={bar.scaleGb} markGb={bar.markGb} label={label} />
+          <span data-fact="runsOn" className="text-xs text-fg-2">
+            {label}
+          </span>
+        </span>
       )}
       <Facts facts={factsOf({ ...props, i18n })} />
     </span>
