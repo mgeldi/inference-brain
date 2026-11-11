@@ -6,6 +6,10 @@
     "publisher": "Inference Brain",
     "shortDescription": "Local multi-backend inference manager",
     "externalBin": ["binaries/ib"],
+    "resources": {
+      "../../LICENSE-APACHE": "LICENSE-APACHE",
+      "../../LICENSE-MIT": "LICENSE-MIT"
+    },
     "windows": {
       "nsis": {
         "installMode": "currentUser",

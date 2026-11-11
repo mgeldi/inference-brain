@@ -1157,6 +1157,15 @@ named after the product on uninstall, which is not this one, so `packaging/windo
 `InferenceBrain` too. The hook also supplies the install-mode page's English string
 `choowHowToInstall`, which the Tauri template references under that spelling.
 
+**Licence files.** The project is dual-licensed (`Apache-2.0 OR MIT`), so the overlay lists
+`LICENSE-APACHE` and `LICENSE-MIT` of the repository root in `bundle.resources` (paths relative to
+`desktop/src-tauri`, like `installerHooks`; the map form installs them under their own names). The
+installer puts both beside `inference-brain.exe`, and the uninstaller removes them with the other
+program files. There is no licence page in the installer (`bundle.licenseFile` is not set), so the
+dialog stays short. The portable zip carries the same two files. `tests/test_desktop_config.py`
+asserts the overlay entries and the zip step; what a built installer contains is checked by hand
+(`7z l` on the setup file).
+
 **Running it.** Start a build from the Actions tab ("Run workflow") or from a terminal:
 
 ```bash

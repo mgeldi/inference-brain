@@ -110,7 +110,7 @@ come. The workflow is described in [development](docs/development.md#hosted-wind
    (kept for 30 days). A run is started there with "Run workflow", or by pushing a tag `v*`, which
    also puts the same files in a draft prerelease under Releases. The artifact is a zip with three
    files: `inference-brain-<version>-x86_64-windows-setup.exe` (the installer),
-   `inference-brain-<version>-x86_64-windows-portable.zip` (`ib.exe` and `inference-brain.exe`,
+   `inference-brain-<version>-x86_64-windows-portable.zip` (`ib.exe`, `inference-brain.exe` and the two licence files,
    no installer) and `SHA256SUMS.txt`.
 2. **Check the files** in PowerShell, in the folder you unpacked them to:
    `Get-FileHash -Algorithm SHA256 .\*.exe, .\*.zip` and compare each hash with `SHA256SUMS.txt`.
@@ -120,7 +120,8 @@ come. The workflow is described in [development](docs/development.md#hosted-wind
    window needs; where it is missing the installer downloads it, which needs the network.
 
 **What it installs where.** `%LOCALAPPDATA%\Inference Brain\` holds `inference-brain.exe` (the
-window and the tray icon), `ib.exe` (the daemon and the command line) and `uninstall.exe`, and the
+window and the tray icon), `ib.exe` (the daemon and the command line), the two licence files
+`LICENSE-APACHE` and `LICENSE-MIT` (the project is `Apache-2.0 OR MIT`) and `uninstall.exe`, and the
 Start menu gets an "Inference Brain" entry. The installer's last page offers to start the app and to
 add a desktop shortcut. The app starts its daemon from the `ib.exe` beside it, so the two files stay
 together (`INFERENCE_BRAIN_CONTROL_BIN` names another `ib`, see
