@@ -47,9 +47,9 @@ const WORDS = {
   en: {
     defaultModel: 'Default model',
     defaultHint:
-      'Loaded by “ib start” and when the service starts with no remembered model. The service starts empty after “Stop the service”; the first request or “Start” loads a model.',
+      'Loads when no model has been chosen yet. The command “ib start” uses it too.',
     fallback: 'Fallback model',
-    fallbackHint: 'What “Stop model” and “Switch to the fallback model” load, and what a start that fails falls back to.',
+    fallbackHint: 'Loads when a model is stopped or a start fails.',
     none: 'None',
     folder: 'Models folder',
     folderHint: 'Model files listed without a full path are looked up in this folder. A model whose file is not in the new folder shows as “Not on this PC”.',
@@ -62,9 +62,9 @@ const WORDS = {
   de: {
     defaultModel: 'Standardmodell',
     defaultHint:
-      'Wird von „ib start“ geladen und wenn der Dienst ohne gemerktes Modell startet. Nach „Dienst beenden“ startet der Dienst leer; die erste Anfrage oder „Start“ lädt ein Modell.',
+      'Lädt, wenn noch kein Modell gewählt wurde. Gilt auch für den Befehl „ib start“.',
     fallback: 'Ersatzmodell',
-    fallbackHint: 'Was „Modell stoppen“ und „Zum Ersatzmodell wechseln“ laden, und wohin ein Start fällt, der fehlschlägt.',
+    fallbackHint: 'Lädt, wenn ein Modell gestoppt wird oder ein Start fehlschlägt.',
     none: 'Keins',
     folder: 'Modellordner',
     folderHint: 'Modelldateien ohne vollständigen Pfad werden in diesem Ordner gesucht. Ein Modell, dessen Datei nicht im neuen Ordner liegt, erscheint als „Nicht auf diesem PC“.',

@@ -232,8 +232,8 @@ export const wizardDe: Catalog['wizard'] = {
   },
 
   done: {
-    readyGpu: 'Bereit · {model} · GPU',
-    ready: 'Bereit · {model}',
+    readyGpu: '{model} läuft auf der Grafikkarte',
+    ready: '{model} läuft',
     other: '{model} · {state}',
     lead: 'Diese drei Werte in eine App eintragen, die eine OpenAI-kompatible Adresse annimmt. Mehr braucht es nicht.',
     group: 'Verbindung',

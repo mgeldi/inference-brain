@@ -111,16 +111,14 @@ describe('the words of the rows', () => {
   // quotes its own, and says the same in its own words.
   it('say the daemon\'s meaning of the default, the fallback and the folder', () => {
     expect(en.t('settings.general.defaultModelHint')).toBe(
-      'Loaded by “ib start” and when the service starts with no remembered model. The service starts empty after “Stop the service”; the first request or “Start” loads a model.',
+      'Loads when no model has been chosen yet. The command “ib start” uses it too.',
     );
     expect(en.t('settings.general.fallbackModelHint')).toBe(
-      'What “Stop model” and “Switch to the fallback model” load, and what a start that fails falls back to.',
+      'Loads when a model is stopped or a start fails.',
     );
     expect(de.t('settings.general.defaultModelHint')).toContain('„ib start“');
-    expect(de.t('settings.general.defaultModelHint')).toContain('„Dienst beenden“');
-    expect(de.t('settings.general.defaultModelHint')).toContain('„Start“');
-    expect(de.t('settings.general.fallbackModelHint')).toContain('„Modell stoppen“');
-    expect(de.t('settings.general.fallbackModelHint')).toContain('„Zum Ersatzmodell wechseln“');
+    expect(de.t('settings.general.defaultModelHint')).not.toContain('gemerkt');
+    expect(de.t('settings.general.fallbackModelHint')).toBe('Lädt, wenn ein Modell gestoppt wird oder ein Start fehlschlägt.');
     expect(en.t('settings.general.modelsFolderHint')).toContain('without a full path');
     expect(de.t('settings.general.modelsFolderHint')).toContain('ohne vollständigen Pfad');
   });

@@ -87,10 +87,10 @@ export const settingsDe: Catalog['settings'] = {
       'Lädt beim Start gleich das zuletzt genutzte Modell, statt auf eine Anfrage zu warten. Belegt dann sofort GPU-Speicher.',
     defaultModel: 'Standardmodell',
     defaultModelHint:
-      'Wird von „ib start“ geladen und wenn der Dienst ohne gemerktes Modell startet. Nach „Dienst beenden“ startet der Dienst leer; die erste Anfrage oder „Start“ lädt ein Modell.',
+      'Lädt, wenn noch kein Modell gewählt wurde. Gilt auch für den Befehl „ib start“.',
     fallbackModel: 'Ersatzmodell',
     fallbackModelHint:
-      'Was „Modell stoppen“ und „Zum Ersatzmodell wechseln“ laden, und wohin ein Start fällt, der fehlschlägt.',
+      'Lädt, wenn ein Modell gestoppt wird oder ein Start fehlschlägt.',
     fallbackNone: 'Keins',
     modelChoose: 'Modell wählen',
     modelsFolder: 'Modellordner',

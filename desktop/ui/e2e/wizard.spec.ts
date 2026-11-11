@@ -288,7 +288,7 @@ test.describe('done_screen_copies_address_and_model_and_uses_the_token_door', ()
   test('the address and the model go to the clipboard, the key through the shell and only masked on screen', async ({ page }) => {
     await open(page, 'scenario=empty&lang=en');
     await advance(page, 7);
-    await expect(heading(page)).toHaveText('Ready · picked-model-q4 · GPU');
+    await expect(heading(page)).toHaveText('picked-model-q4 is running on the graphics card');
     await page.getByRole('button', { name: 'Copy address' }).click();
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('http://127.0.0.1:8081/v1');
     await page.getByRole('button', { name: 'Copy model name' }).click();
@@ -442,7 +442,7 @@ test.describe('the_wizard_runs_to_the_end_in_the_fixture_without_a_daemon', () =
     await advance(page, 4);
     await expect(page.getByText('This list has no tested models for the selected engine. Search Hugging Face or choose a model file you already have.')).toBeVisible();
     await advance(page, 7);
-    await expect(heading(page)).toHaveText('Ready · picked-model-q4 · GPU');
+    await expect(heading(page)).toHaveText('picked-model-q4 is running on the graphics card');
   });
 
   test('a machine with nothing from other programs says so', async ({ page }) => {

@@ -228,8 +228,8 @@ export const wizard = {
   },
 
   done: {
-    readyGpu: 'Ready · {model} · GPU',
-    ready: 'Ready · {model}',
+    readyGpu: '{model} is running on the graphics card',
+    ready: '{model} is running',
     other: '{model} · {state}',
     lead: 'Enter these three values in an app that accepts an OpenAI-compatible address. Nothing else is needed.',
     group: 'Connection',

@@ -86,10 +86,10 @@ export const settings = {
       'Loads the model you used last when the app starts, instead of waiting for a request. It then takes GPU memory at once.',
     defaultModel: 'Default model',
     defaultModelHint:
-      'Loaded by “ib start” and when the service starts with no remembered model. The service starts empty after “Stop the service”; the first request or “Start” loads a model.',
+      'Loads when no model has been chosen yet. The command “ib start” uses it too.',
     fallbackModel: 'Fallback model',
     fallbackModelHint:
-      'What “Stop model” and “Switch to the fallback model” load, and what a start that fails falls back to.',
+      'Loads when a model is stopped or a start fails.',
     fallbackNone: 'None',
     modelChoose: 'Choose a model',
     modelsFolder: 'Models folder',
