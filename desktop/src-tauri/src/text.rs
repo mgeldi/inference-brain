@@ -163,10 +163,10 @@ fn label_text(label: &StatusLabel, lang: Lang) -> String {
         (StatusLabel::NativeEngineStopped, Lang::En) => "native engine stopped".to_string(),
         (StatusLabel::NativeEngineStopped, Lang::De) => "native Engine gestoppt".to_string(),
         (StatusLabel::StoppedFromOutside { model }, Lang::En) => {
-            format!("{model} stopped from outside")
+            format!("{model} stopped unexpectedly")
         }
         (StatusLabel::StoppedFromOutside { model }, Lang::De) => {
-            format!("{model} von außen gestoppt")
+            format!("{model} unerwartet gestoppt")
         }
         (StatusLabel::StartFailed, Lang::En) => "start failed".to_string(),
         (StatusLabel::StartFailed, Lang::De) => "Start fehlgeschlagen".to_string(),
