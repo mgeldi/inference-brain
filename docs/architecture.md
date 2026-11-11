@@ -71,13 +71,13 @@ in the adapter, never an `if kind == ...` at a call site (style rule 12).
 | change a control route | [Add a control route](#add-a-control-route), `src/control_protocol/`, `src/control_plane/mod.rs`, [control-api.md](control-api.md) |
 | change the desktop UI | `desktop/ui/src/` (React front end), `desktop/src-tauri/` (shell), `src/desktop/` (library side) |
 | change an installer or recipe | `src/product/recipes.rs`, `src/product/recipes/`, [backend-installers.md](backend-installers.md) |
-| add a test | [Testing guide](#testing-guide), `src/testkit/`, `tests/`, adapter pins in `src/backends/tests.rs` |
+| add a test | [Testing guide](#testing-guide), `src/testkit/`, `tests/`, adapter pins in `src/backends/tests.rs`, supervisor tests in `src/supervisor/tests/` (`FakeHost` in `fake_host.rs` answers the GPU and process calls; `testkit::backend` supplies the fake server script) |
 
 **Adding a backend, roughly.** The [checklist](#add-a-backend) has every field.
 
 1. Add the variant to `BackendKind` and `BackendKind::ALL` in `src/backend_kind/mod.rs`.
 2. Declare `<KIND>_CAPABILITIES` in `src/backend_kind/capabilities.rs` and `<KIND>_SPEC`, with its arm in `BackendKind::spec()` (`src/backend_kind/engine.rs`).
-3. Write `src/backends/<name>.rs` with the `EngineAdapter` (`program`, `render`) and declare it in `src/backends/mod.rs`.
+3. Write `src/backends/<name>.rs` with the `EngineAdapter` (`program` returns the `ProgramSpec` of the server program, `src/backends/program.rs`; `render` builds the command) and declare it in `src/backends/mod.rs`.
 4. Register it in `adapter(kind)` in `src/backends/adapter.rs`.
 5. Pin its arguments and refusals in `src/backends/tests.rs`.
 6. Add its install recipe in `src/product/recipes.rs` and its support statement in [backend-installers.md](backend-installers.md).
@@ -1563,7 +1563,16 @@ recipes with the adapter as well.
    `capabilities()` reads `spec().caps`. A difference between backends is a
    field here, never an `if` at a call site.
 3. **Adapter.** Add `src/backends/<name>.rs` with `build_command`, declared in
-   `backends/mod.rs`. Use the shared steps in `backends/common.rs` and keep
+   `backends/mod.rs`. Declare the server program as a `PROGRAM: ProgramSpec`
+   (`src/backends/program.rs`) and return it from `EngineAdapter::program`: the
+   file `names` (the first is the one a person is told to look for), the
+   `hosting` (`Hosting`: a native executable or the interpreter of a Python
+   environment), the `runtime_dir` an adopted registration keeps (`RuntimeDir`),
+   the `files` that state its version (`VersionFile`, read before any process is
+   run) and how the program names its version when no file does (`VersionRead`;
+   `Unread` for an engine that must never be started for it).
+   `product::locate_runtime` and `product::engine_version` read this declaration,
+   never the kind. Use the shared steps in `backends/common.rs` and keep
    launch arguments in the order the real server expects. Pin the arguments and
    the refusals in `src/backends/tests.rs`. Register it in
    `src/backends/adapter.rs`: an `EngineAdapter` type pairing the kind's
