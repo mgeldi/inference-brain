@@ -86,6 +86,20 @@ pub(crate) struct FitDto {
     /// The parts of the estimate and where the launch puts them; `null` for a row the daemon has
     /// nothing to place (no weights on disk, an engine whose weights do not sit on the card).
     pub split: Option<FitSplitDto>,
+    /// Set on a Pack row that RAM and VRAM hold but whose launch charges more Windows commit than
+    /// the host has free: the row starts only if Windows grows the page file, and leaves almost no
+    /// reservation for other programs. The verdict stays the placement's; absent where the host
+    /// reports no commit (Linux), where the commit suffices and for every other rule.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub commit_tight: Option<FitCommitDto>,
+}
+
+/// What a launch charges the host's commit and what the host still has free, in MiB (the shape of
+/// the pair recommendation's `commit_tight` caution).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub(crate) struct FitCommitDto {
+    pub needs_mib: u64,
+    pub free_mib: u64,
 }
 
 /// The parts of a row's launch, beside the rule that placed them: the typed hand-off from the

@@ -74,7 +74,7 @@ export const recommend = {
   },
   caution: {
     commitTight:
-      'This model needs about {needs} GB of Windows memory reservation (commit), and {free} GB are free right now. That is too tight. Starting it can fail or make other programs crash.',
+      'This model needs about {needs} GB of Windows memory reservation (commit), and {free} GB are free right now. That is too tight. Windows can enlarge the page file by itself, and then it starts anyway but leaves almost no reserve for other programs. Otherwise starting it can fail or make other programs crash.',
     help: 'What helps: close other programs, or enlarge the Windows page file. If a smaller variant is listed, it is the safer choice.',
   },
   compact: '{quality} · {speed} · {memory} · {size}',

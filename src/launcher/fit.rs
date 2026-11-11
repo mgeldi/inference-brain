@@ -201,12 +201,17 @@ pub(crate) fn fit_machine(memory: &MemoryFacts) -> FitMachineDto {
 /// them, and the parts. A row the supervisor worked no parts out for — nothing to place, no rule
 /// that judges this launch — is `unknown` and carries no split.
 pub(crate) fn row_fit(row: &ModelRowDto, memory: &MemoryFacts) -> FitDto {
-    let (split, verdict) = match row.fit_launch {
-        None => (None, FitVerdict::Unknown),
+    let (split, verdict, commit_tight) = match row.fit_launch {
+        None => (None, FitVerdict::Unknown, None),
         Some(FitLaunch { split, rule }) => (
             Some(rules::placed(rule, split, memory)),
             rules::verdict(rule, &split, memory),
+            rules::commit_tight(rule, memory),
         ),
     };
-    FitDto { verdict, split }
+    FitDto {
+        verdict,
+        split,
+        commit_tight,
+    }
 }

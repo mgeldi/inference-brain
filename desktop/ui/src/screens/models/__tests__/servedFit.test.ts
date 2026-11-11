@@ -159,6 +159,19 @@ function find(items: readonly ModelItem[], key: string): ModelItem {
 }
 
 describe('the words of a served verdict', () => {
+  it('a placed row short only of Windows commit is tight, not "does not fit", with the shared caution words', async () => {
+    const tight = { ...served('system_memory', OFFLOAD), commit_tight: { needs_mib: 78592, free_mib: 76186 } };
+    const { items } = await withFits({ [ITEM]: tight });
+    const item = find(items, ITEM);
+    expect(item.fit.kind).toBe('system');
+    const en = verdictOf(item, createI18n('en'));
+    expect(en.tone).toBe('tight');
+    expect(en.label).toContain('needs about 77 GB of Windows memory reservation (commit), and 74 GB are free');
+    expect(en.label).toContain('enlarge the page file by itself');
+    expect(verdictOf(item, createI18n('de')).label).toContain('braucht etwa 77 GB Windows-Speicherreservierung (Commit), aktuell sind 74 GB frei');
+    expect(verdictOf(item, createI18n('de')).label).toContain('Auslagerungsdatei selbst vergrößern');
+  });
+
   it('`does_not_fit` says by how much, in both languages, and the bar says the same', async () => {
     const { items } = await withFits({ [ITEM]: served('does_not_fit', HUGE) });
     const item = find(items, ITEM);

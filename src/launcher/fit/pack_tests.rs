@@ -23,7 +23,7 @@ use crate::backend_kind::BackendKind;
 use crate::backend_kind::fit_rules::{ExpertCache, ExpertHold, PackFigures, PleIo};
 use crate::config::Config;
 use crate::launcher::preflight::{Holding, MemoryFacts};
-use crate::protocol::models::{FitVerdict, ModelRowDto};
+use crate::protocol::models::{FitCommitDto, FitVerdict, ModelRowDto};
 use crate::testkit::TempDir;
 
 /// The fixture's model: 8192 MiB of dense part and 4096 MiB of routed experts, in the tensor-info
@@ -709,12 +709,20 @@ fn the_arena_charges_every_expert_and_the_cards_cache_to_the_commit_and_an_equal
         verdict_of(&row, &with_commit(Some(need))).verdict,
         FitVerdict::SystemMemory
     );
+    // One MiB short of commit is a marker on the placement, not a refusal.
     let fit = verdict_of(&row, &with_commit(Some(need - 1)));
-    assert_eq!(fit.verdict, FitVerdict::DoesNotFit);
+    assert_eq!(fit.verdict, FitVerdict::SystemMemory);
     assert_eq!(
-        fit.split.map(|split| split.weights_gpu_mib),
-        Some(Some(DENSE_MIB)),
-        "a row past the host keeps the parts of the file"
+        fit.commit_tight,
+        Some(FitCommitDto {
+            needs_mib: need,
+            free_mib: need - 1
+        })
+    );
+    assert_eq!(parts(&fit).weights_gpu_mib, Some(DENSE_MIB + 18_926));
+    assert_eq!(
+        verdict_of(&row, &with_commit(Some(need))).commit_tight,
+        None
     );
 }
 
@@ -728,10 +736,9 @@ fn the_file_cache_charges_only_the_experts_the_card_holds() {
         verdict_of(&row, &with_commit(Some(need))).verdict,
         FitVerdict::SystemMemory
     );
-    assert_eq!(
-        verdict_of(&row, &with_commit(Some(need - 1))).verdict,
-        FitVerdict::DoesNotFit
-    );
+    let tight = verdict_of(&row, &with_commit(Some(need - 1)));
+    assert_eq!(tight.verdict, FitVerdict::SystemMemory);
+    assert_eq!(tight.commit_tight.map(|short| short.needs_mib), Some(need));
 }
 
 /// ONE measurement on ONE machine, not a law: Strata 0.1.57 (cuda13) running Swift 1.5 IQ3_S with
@@ -776,7 +783,14 @@ fn the_arena_commit_of_a_measured_strata_launch_lands_within_four_gib_of_it() {
     );
     assert_eq!(
         pack::verdict(figures, &host(need - 1)),
-        FitVerdict::DoesNotFit
+        FitVerdict::SystemMemory
+    );
+    assert_eq!(
+        pack::commit_tight(figures, &host(need - 1)),
+        Some(FitCommitDto {
+            needs_mib: need,
+            free_mib: need - 1
+        })
     );
     assert!(
         need.abs_diff(MEASURED_MIB) <= 4_096,
@@ -891,4 +905,52 @@ fn the_planned_strata_row_sizes_its_cache_from_the_real_header() {
     assert_eq!(figures.kv_window_mib, Some(508));
     assert_eq!(figures.kv_pinned_mib, Some(0));
     assert_eq!(figures.reserve_mib, Some(2_037));
+}
+
+/// The measured launch at idle (2026-11-11): the commit need was about 76.75 GiB, the free commit 74.4 GiB.
+/// The model started and answered, because Windows grew the page file; only RAM or VRAM short
+/// make it `does_not_fit`.
+#[test]
+fn a_commit_only_shortfall_is_tight_and_never_a_refusal() {
+    let figures = PackFigures {
+        dense_mib: Some(4_425),
+        expert_mib: Some(47_962),
+        table_mib: Some(0),
+        kv_window_mib: Some(256),
+        kv_pinned_mib: Some(0),
+        reserve_mib: Some(2_037),
+        projector_mib: Some(0),
+        draft_mib: Some(840),
+        expert_cache: Some(ExpertCache::Auto),
+        hold: ExpertHold::Arena,
+        ple_io: Some(PleIo::Direct),
+        allowance_mib: 2_048,
+    };
+    let host = |ram, commit| MemoryFacts {
+        vram_total_mib: Some(32_607),
+        vram_free_mib: Some(30_580),
+        ram_total_mib: Some(ram),
+        commit_free_mib: commit,
+        ..roomy()
+    };
+    let (need, free) = (76_505, 76_186);
+    let tight = host(95_846, Some(free));
+    assert_eq!(pack::verdict(figures, &tight), FitVerdict::SystemMemory);
+    assert_eq!(
+        pack::commit_tight(figures, &tight),
+        Some(FitCommitDto {
+            needs_mib: need,
+            free_mib: free
+        })
+    );
+    // RAM short: still `does_not_fit`, and no commit marker beside it.
+    let small = host(40_000, Some(free));
+    assert_eq!(pack::verdict(figures, &small), FitVerdict::DoesNotFit);
+    assert_eq!(pack::commit_tight(figures, &small), None);
+    // Unknown or sufficient commit: the verdict as before, no marker.
+    for commit in [None, Some(need)] {
+        let roomy = host(95_846, commit);
+        assert_eq!(pack::verdict(figures, &roomy), FitVerdict::SystemMemory);
+        assert_eq!(pack::commit_tight(figures, &roomy), None);
+    }
 }

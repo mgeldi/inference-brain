@@ -36,7 +36,7 @@ use super::stream;
 use crate::backend_kind::BackendKind;
 use crate::backend_kind::fit_rules::{FitRule, ResolvedRule};
 use crate::launcher::preflight::MemoryFacts;
-use crate::protocol::models::{FitSplitDto, FitVerdict};
+use crate::protocol::models::{FitCommitDto, FitSplitDto, FitVerdict};
 
 /// The rule of `kind`'s launch, with the figures of this plan read into it, and `None` when the
 /// engine's rule has nothing to say about this launch: a FreeToken row that states no `--gpu`,
@@ -100,5 +100,16 @@ pub(crate) fn verdict(rule: ResolvedRule, split: &FitSplitDto, memory: &MemoryFa
         // A resident launch whose cache may be unstated: the block rule on the weights speaks,
         // the rest is `unknown` while the cache is.
         ResolvedRule::Stream(_) => resident::verdict(split, memory),
+    }
+}
+
+/// The commit shortfall of a placed Pack launch on `memory`; no other rule charges the commit.
+pub(crate) fn commit_tight(rule: ResolvedRule, memory: &MemoryFacts) -> Option<FitCommitDto> {
+    match rule {
+        ResolvedRule::Pack(figures) => pack::commit_tight(figures, memory),
+        ResolvedRule::Resident
+        | ResolvedRule::AutoFit
+        | ResolvedRule::Share(_)
+        | ResolvedRule::Stream(_) => None,
     }
 }

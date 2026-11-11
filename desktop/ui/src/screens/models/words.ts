@@ -42,8 +42,19 @@ export function engineOf(item: ModelItem): string {
   return item.row.backend === '' ? item.row.engine_family : item.row.backend;
 }
 
+/** The commit warning in whole GB, the need rounded up and the free part down, so the words never look better than the figures; the wizard's caution says the same. */
+export function commitTightWords(i18n: I18n, needsMib: number, freeMib: number): string {
+  return i18n.t('wizard.recommend.caution.commitTight', {
+    needs: i18n.format.number(Math.ceil(needsMib / 1024)),
+    free: i18n.format.number(Math.floor(freeMib / 1024)),
+  });
+}
+
 export function verdictOf(item: ModelItem, i18n: I18n): Verdict {
   const { fit } = item;
+  if (fit.commitTight && (fit.kind === 'gpu' || fit.kind === 'system')) {
+    return { tone: 'tight', label: commitTightWords(i18n, fit.commitTight.needsMib, fit.commitTight.freeMib) };
+  }
   const tone = TONE[fit.kind];
   switch (fit.kind) {
     case 'gpu':

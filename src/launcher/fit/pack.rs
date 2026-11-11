@@ -43,12 +43,15 @@
 //!
 //! commit   = dense + kv_window + projector + draft_head + allowance + kv_pinned + table_in_ram
 //!            + (arena: expert + on_card  |  mapping: on_card)
-//! does_not_fit   also iff  the host reports its free commit and  commit > commit_free
+//! commit_tight   iff  the row is placed (gpu or system_memory), the host reports its free commit
+//!                     and  commit > commit_free        (the verdict stays the placement's)
 //! ```
 //!
 //! Windows grants memory against the commit limit, and under WDDM every allocation on the card is
 //! charged to the commit as well (Strata-Control `setup.py`, 0.1.57); a host with little free
-//! commit refuses a launch the sums above accept. The arena stays whole in RAM beside the copies
+//! commit may refuse a launch the sums above accept, or start it because Windows grew the page
+//! file by itself (measured: 99.6 to 105.7 GiB, free commit down to 0.45 GiB), so a shortfall of
+//! the commit alone marks the row tight and does not refuse it. The arena stays whole in RAM beside the copies
 //! the card's cache holds (0.1.57 on an RTX 5090: "loaded 46.84 GiB", then "expert cache ... 22.18
 //! GiB of VRAM", 77.1 GiB of commit gone), so it counts the card's experts a second time; the
 //! mapping holds none in RAM. Linux reports no commit and the rule is as above.
@@ -87,7 +90,7 @@ use super::super::preflight::{LaunchFacts, MemoryFacts};
 use crate::backend_kind::fit_rules::{ExpertCache, ExpertHold, PackFigures, PackRule, PleIo};
 use crate::launch::estimate::FIXED_MIB;
 use crate::model_file::gguf_weights::WeightBytes;
-use crate::protocol::models::{FitSplitDto, FitVerdict};
+use crate::protocol::models::{FitCommitDto, FitSplitDto, FitVerdict};
 
 const BYTES_PER_MIB: u64 = 1_048_576;
 /// The memory the engine keeps free of its resident copy: `--resident-experts` is documented with
@@ -168,7 +171,7 @@ pub(crate) fn placed(
     let Placement {
         verdict: FitVerdict::Gpu | FitVerdict::SystemMemory,
         on_card: Some(on_card),
-    } = within_commit(place(figures, memory), figures, memory)
+    } = place(figures, memory)
     else {
         return split;
     };
@@ -188,7 +191,17 @@ pub(crate) fn placed(
 /// The verdict on a Pack launch against `memory`, per the module header. A figure the row does
 /// not state, and a machine figure the host did not report, leave `unknown`.
 pub(crate) fn verdict(figures: PackFigures, memory: &MemoryFacts) -> FitVerdict {
-    within_commit(place(figures, memory), figures, memory).verdict
+    place(figures, memory).verdict
+}
+
+/// The commit shortfall of a placed launch, for the row's `commit_tight` marker; the verdict is not
+/// moved by it.
+pub(crate) fn commit_tight(figures: PackFigures, memory: &MemoryFacts) -> Option<FitCommitDto> {
+    let short = commit_shortfall(figures, memory, 0)?;
+    Some(FitCommitDto {
+        needs_mib: short.need_mib,
+        free_mib: short.free_mib,
+    })
 }
 
 /// The verdict and the share of the experts the card's cache holds.
@@ -328,18 +341,6 @@ pub(crate) fn commit_shortfall(
     headroom_mib: u64,
 ) -> Option<CommitShort> {
     commit_short(&place(figures, memory), figures, memory, headroom_mib)
-}
-
-/// `placement`, turned to `does_not_fit` when the host reports less free commit than the launch
-/// charges ([`commit_need`]); unchanged where the host reports none (Linux) or the row is not placed.
-fn within_commit(placement: Placement, figures: PackFigures, memory: &MemoryFacts) -> Placement {
-    match commit_short(&placement, figures, memory, 0) {
-        Some(_) => Placement {
-            verdict: FitVerdict::DoesNotFit,
-            on_card: None,
-        },
-        None => placement,
-    }
 }
 
 /// The MiB of the per-layer table that stand locked in RAM: all of it for `--ple-io ram`, none

@@ -55,6 +55,8 @@ export interface Fit {
   readonly sizeBytes: number | null;
   /** Whether the bar says where the parts sit (false: the daemon served no split). */
   readonly placed: boolean;
+  /** The placed launch charges more Windows commit than is free: it may start, with almost no reservation left. */
+  readonly commitTight?: { readonly needsMib: number; readonly freeMib: number };
 }
 
 const BARE: Omit<Fit, 'kind'> = { gpuGb: 0, ramGb: 0, doesNotFit: false, overGb: null, sizeBytes: null, placed: false };
@@ -123,7 +125,9 @@ function served(row: CatalogRow, machine: Machine): Fit {
   const kind = KIND_OF_VERDICT[fit.verdict];
   if (kind === 'unknown') return { ...BARE, kind, sizeBytes };
   if (fit.split === null) return { ...BARE, kind, sizeBytes };
-  return placed(kind, fit.split, machine, sizeBytes);
+  const drawn = placed(kind, fit.split, machine, sizeBytes);
+  const tight = fit.commit_tight;
+  return tight ? { ...drawn, commitTight: { needsMib: tight.needs_mib, freeMib: tight.free_mib } } : drawn;
 }
 
 /**

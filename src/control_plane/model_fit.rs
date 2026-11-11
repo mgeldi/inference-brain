@@ -31,12 +31,12 @@
 
 use super::snapshot::PublishedSnapshot;
 use crate::launcher::fit::{fit_machine, row_fit, row_memory};
-use crate::protocol::models::{FitSplitDto, FitVerdict, ModelRowDto};
+use crate::protocol::models::{FitCommitDto, FitSplitDto, FitVerdict, ModelRowDto};
 
 /// What the last judged list said of every row, and how many passes changed it.
 #[derive(Debug, Default)]
 pub(super) struct FitLedger {
-    judged: Vec<(FitVerdict, Option<FitSplitDto>)>,
+    judged: Vec<(FitVerdict, Option<FitSplitDto>, Option<FitCommitDto>)>,
     generation: u64,
 }
 
@@ -49,8 +49,9 @@ impl FitLedger {
         let judged: Vec<_> = rows
             .iter()
             .map(|row| {
-                row.fit
-                    .map_or((FitVerdict::Unknown, None), |fit| (fit.verdict, fit.split))
+                row.fit.map_or((FitVerdict::Unknown, None, None), |fit| {
+                    (fit.verdict, fit.split, fit.commit_tight)
+                })
             })
             .collect();
         if judged != self.judged {

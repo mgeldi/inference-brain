@@ -73,7 +73,7 @@ export const recommendDe: Catalog['wizard']['recommend'] = {
   },
   caution: {
     commitTight:
-      'Dieses Modell braucht etwa {needs} GB Windows-Speicherreservierung (Commit), aktuell sind {free} GB frei. Das ist zu knapp. Ein Start kann scheitern oder andere Programme zum Absturz bringen.',
+      'Dieses Modell braucht etwa {needs} GB Windows-Speicherreservierung (Commit), aktuell sind {free} GB frei. Das ist zu knapp. Windows kann die Auslagerungsdatei selbst vergrößern, dann startet es trotzdem, lässt aber kaum Reserve für andere Programme. Sonst kann ein Start scheitern oder andere Programme zum Absturz bringen.',
     help: 'Das hilft: andere Programme schließen oder die Windows-Auslagerungsdatei vergrößern. Ist eine kleinere Variante aufgeführt, ist sie die sicherere Wahl.',
   },
   compact: '{quality} · {speed} · {memory} · {size}',

@@ -12,7 +12,7 @@ import { downloadTime } from '../../lib/download';
 import { MIDDLE_DOT, SPACE } from '../../lib/symbols';
 import { hardwareWords } from '../recipes/words';
 import { kText } from '../model-detail/words';
-import { bytesText, gbText } from '../models/words';
+import { bytesText, commitTightWords, gbText } from '../models/words';
 import { backendName } from './engineWords';
 
 const MIB_PER_GB = 1024;
@@ -142,12 +142,7 @@ export function compactWords(i18n: I18n, pair: Pair): string {
 
 /** The warnings of a pair as one text each: whole GB, the need rounded up and the free part down, so that the words never look better than the figures. */
 export function cautionWords(i18n: I18n, pair: Pick<Pair, 'cautions'>): readonly string[] {
-  return pair.cautions.map((caution) =>
-    i18n.t('wizard.recommend.caution.commitTight', {
-      needs: i18n.format.number(Math.ceil(caution.needs_mib / MIB_PER_GB)),
-      free: i18n.format.number(Math.floor(caution.free_mib / MIB_PER_GB)),
-    }),
-  );
+  return pair.cautions.map((caution) => commitTightWords(i18n, caution.needs_mib, caution.free_mib));
 }
 
 /** The sentence under the top pair: why it is the top. */
