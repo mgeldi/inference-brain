@@ -6,12 +6,14 @@ use crate::backend_kind::engine::ReadinessSpec;
 use std::time::Duration;
 
 #[test]
-fn llama_log_markers_are_spec_data_equal_to_the_former_consts() {
-    // The strings the readiness code used to hold as constants.
+fn llama_log_markers_cover_the_legacy_and_pinned_builds() {
     let expected = LogMarkers {
         main_loop: "main: starting the main loop...",
         slots_idle: "srv  update_slots: all slots are idle",
-        listening: "srv  llama_server: listening on",
+        listening: &[
+            "srv  llama_server: listening on",
+            "srv  server_on_li: listening on",
+        ],
         timeout: Duration::from_secs(1_800),
     };
     assert_eq!(
@@ -45,7 +47,7 @@ fn a_progress_reads_the_markers_of_its_engines_spec() {
     assert_eq!(progress.main_loop_ms, Some(10));
     assert!(
         progress
-            .observe_line_at(markers.listening, at(20))
+            .observe_line_at(markers.listening[0], at(20))
             .is_some()
     );
     assert_eq!(progress.ready_ms, Some(20));
@@ -66,7 +68,10 @@ fn an_engine_that_is_polled_takes_nothing_from_the_lines_of_its_log() {
             continue;
         }
         let mut progress = StartupProgress::new_for_backend(kind);
-        for line in [markers.main_loop, markers.slots_idle, markers.listening] {
+        for line in [markers.main_loop, markers.slots_idle]
+            .into_iter()
+            .chain(markers.listening.iter().copied())
+        {
             assert_eq!(progress.observe_line(line), None, "{}", kind.as_str());
         }
         let snapshot = progress.snapshot();

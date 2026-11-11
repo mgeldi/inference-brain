@@ -42,7 +42,7 @@ describe('every engine the product has an adapter for is a card', () => {
   it('recommends Strata on the fixture machine, and gives every card its family', async () => {
     const cards = engineCards(await scene('empty'));
     expect(cards[0]).toMatchObject({ backend: 'strata', family: 'strata', recommended: true });
-    expect(card(cards, 'polystrata').family).toBe('strata');
+    expect(card(cards, 'polystrata').family).toBe('polystrata');
     expect(card(cards, 'llama-cpp').family).toBe('llama');
     expect(firstChoice(cards)).toBe('strata');
   });
@@ -63,23 +63,21 @@ describe('every engine the product has an adapter for is a card', () => {
 });
 
 describe('the primary button follows the route of the chosen card', () => {
-  it('installs what the product installs, adopts what only exists, and sends a guided setup to Engines', async () => {
+  it('installs what the product installs and adopts what only exists', async () => {
     const cards = engineCards(await scene('empty'));
     expect(actionOf(card(cards, 'llama-cpp'))).toBe('install');
     expect(actionOf(card(cards, 'strata'))).toBe('install');
     expect(actionOf(card(cards, 'polystrata'))).toBe('adopt');
     const windows = engineCards(await scene('empty', 'windows'));
-    expect(actionOf(card(windows, 'strata'))).toBe('adopt');
-    expect(actionOf(card(windows, 'vllm'))).toBe('guided');
-    expect(card(windows, 'vllm').route).toEqual({ kind: 'guided', layer: 'WSL2' });
+    expect(actionOf(card(windows, 'strata'))).toBe('install');
+    expect(actionOf(card(windows, 'vllm'))).toBe('install');
+    expect(actionOf(card(windows, 'freetoken'))).toBe('install');
   });
 
-  it('blocks an engine that cannot be used here, and keeps its card in the list', async () => {
+  it('offers PolyStrata and the RTX 5090 build of NInfer on the Windows fixture', async () => {
     const windows = engineCards(await scene('empty', 'windows'));
-    const ninfer = card(windows, 'ninfer');
-    expect(ninfer.selectable).toBe(false);
-    expect(actionOf(ninfer)).toBe('blocked');
-    expect(card(windows, 'polystrata').route).toEqual({ kind: 'unavailable', because: 'platform' });
+    expect(actionOf(card(windows, 'ninfer'))).toBe('install');
+    expect(actionOf(card(windows, 'polystrata'))).toBe('install');
   });
 
   it('continues with an engine that is registered already', async () => {
@@ -106,7 +104,7 @@ describe('the primary button follows the route of the chosen card', () => {
 
   it('looks up the tested version of the engines that install by themselves, and of no other', async () => {
     expect(installable(engineCards(await scene('empty')))).toEqual(['strata', 'llama-cpp', 'vllm', 'freetoken']);
-    expect(installable(engineCards(await scene('empty', 'windows')))).toEqual(['llama-cpp']);
+    expect([...installable(engineCards(await scene('empty', 'windows')))].sort()).toEqual(['freetoken', 'llama-cpp', 'ninfer', 'polystrata', 'strata', 'vllm']);
   });
 });
 
@@ -147,8 +145,8 @@ describe('the way to an engine the product installs, when the chosen one is the 
     expect(installInstead(cards, card(cards, 'polystrata'))?.backend).toBe('strata');
     expect(installInstead(cards, card(cards, 'ninfer'))?.backend).toBe('strata');
     const windows = engineCards(await scene('empty', 'windows'));
-    expect(installInstead(windows, card(windows, 'vllm'))?.backend).toBe('llama-cpp');
-    expect(installInstead(windows, card(windows, 'strata'))?.backend).toBe('llama-cpp');
+    expect(installInstead(windows, { ...card(windows, 'vllm'), route: { kind: 'guided', layer: 'WSL2' } })?.backend).toBe('strata');
+    expect(installInstead(windows, card(windows, 'strata'))).toBeNull();
   });
 
   it('offers nothing when the chosen engine installs itself, is there, or cannot be chosen, and nothing when no engine installs itself', async () => {

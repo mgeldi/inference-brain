@@ -21,7 +21,7 @@ use super::evidence::{self, Comparison, Contender, Evidence, Standing};
 use super::machine::Machine;
 use super::types::{EngineRank, EngineRanking, InstallRoute, RankingBasis, Reason, Unavailable};
 use crate::backend_kind::{BackendKind, EngineProfile, GpuNeed, ModelFormat, ThroughputFocus};
-use crate::product::recipes::{guided_route, tested_version};
+use crate::product::recipes::{guided_route, tested_version, windows_ninfer_card};
 use crate::product::{BackendSupport, ProductPlatform};
 use std::cmp::Ordering;
 
@@ -191,17 +191,23 @@ fn route_of(
     if !row.native_supported && guided.is_none() {
         return InstallRoute::Unavailable(Unavailable::Platform);
     }
-    if !machine.satisfies(profile) {
+    let matches_windows_ninfer = kind != BackendKind::NInfer
+        || row.platform != ProductPlatform::Windows
+        || machine
+            .cards
+            .iter()
+            .any(|card| windows_ninfer_card(&card.name));
+    if !machine.satisfies(profile) || !matches_windows_ninfer {
         return InstallRoute::Unavailable(Unavailable::NeedsGpu {
             vendors: profile.vendors.to_vec(),
         });
     }
-    if let Some(route) = guided {
+    if row.install_available {
+        InstallRoute::Automatic
+    } else if let Some(route) = guided {
         InstallRoute::Guided {
             layer: route.layer.to_owned(),
         }
-    } else if row.install_available {
-        InstallRoute::Automatic
     } else {
         InstallRoute::Adopt
     }
@@ -230,8 +236,11 @@ fn declared(profile: &EngineProfile, machine: &Machine) -> Declared {
         ThroughputFocus::MoeOffload => (TIER_BELOW, None),
     };
     let mut limits = Vec::new();
-    if profile.focus == ThroughputFocus::MoeOffload && strength.is_none() {
-        limits.push(Reason::MoeNeedsMemory);
+    if profile.focus == ThroughputFocus::MoeOffload && !memory_holds_experts && uses_gpu {
+        limits.push(match (machine.ram_mib, card_mib) {
+            (Some(_), Some(_)) => Reason::MoeNeedsMemory,
+            _ => Reason::MoeMemoryUnknown,
+        });
     }
     if profile.gpu == GpuNeed::Optional && !uses_gpu {
         limits.push(if machine.card_count() == 0 {

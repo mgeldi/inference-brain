@@ -43,7 +43,7 @@ export function MemoryCard({ gpu, gpuName, pools, hasModel, context, showContext
     gpu === null
       ? []
       : [
-          ...(hasModel ? [{ kind: 'weights' as const, amount: toGb(gpu.modelMib), label: t('home.memory.legendModel'), valueText: gb(gpu.modelMib) }] : []),
+          ...(hasModel && !gpu.modelUnknown ? [{ kind: 'weights' as const, amount: toGb(gpu.modelMib), label: t('home.memory.legendModel'), valueText: gb(gpu.modelMib) }] : []),
           ...(gpu.loans.length === 0
             ? []
             : [
@@ -54,7 +54,7 @@ export function MemoryCard({ gpu, gpuName, pools, hasModel, context, showContext
                   valueText: gb(gpu.loans.reduce((sum, loan) => sum + loan.mib, 0)),
                 },
               ]),
-          { kind: 'other' as const, amount: toGb(gpu.othersMib), label: t('home.memory.legendOthers'), valueText: gb(gpu.othersMib) },
+          { kind: 'other' as const, amount: toGb(gpu.othersMib), label: t(gpu.modelUnknown ? 'home.memory.unattributed' : 'home.memory.legendOthers'), valueText: gb(gpu.othersMib) },
         ];
 
   // The system rail's model segment is the same colour as the GPU's: one model, three places.
@@ -101,6 +101,7 @@ export function MemoryCard({ gpu, gpuName, pools, hasModel, context, showContext
             summary={t('home.memory.gpuSummary', { used: gb(gpu.usedMib), total: gb(gpu.totalMib) })}
           />
         )}
+        {hasModel && gpu?.modelUnknown === true ? <Note>{t('home.memory.modelGpuUnknown')}</Note> : null}
         {pools.ram === null
           ? installedMib === null
             ? null

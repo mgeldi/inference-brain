@@ -117,7 +117,7 @@ fn the_notes_are_plain() {
             .find(|row| row.backend == "strata")
             .unwrap()
             .limitations[1],
-        "Inference Brain installs Strata on Linux with an NVIDIA graphics card only. If Strata is already on this PC, adopt it."
+        notes::STRATA_RUNTIME_ONLY
     );
     for backend in ["vllm", "freetoken"] {
         assert_eq!(

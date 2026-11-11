@@ -47,7 +47,7 @@ function measuredOn(i18n: I18n, speed: Extract<PairSpeed, { kind: 'measured' }>)
 /**
  * The speed of a pair. A measured figure is the number itself and the machine it was measured on
  * (and the build, when it is not the one the person gets); an estimate is a class marked as an
- * estimate, never a number. `short` is the compact line's form: the class alone, or the figure.
+ * estimate, never a number. The compact line keeps the provenance of measured figures.
  */
 export function speedWords(i18n: I18n, speed: PairSpeed | null, short = false): string | null {
   if (speed === null || speed.kind === 'unknown') return null;
@@ -57,7 +57,15 @@ export function speedWords(i18n: I18n, speed: PairSpeed | null, short = false): 
     return i18n.dynamic(`wizard.recommend.speed.${name}`);
   }
   const rate = i18n.format.rate(speed.tokens_per_second);
-  if (short) return i18n.t('wizard.recommend.speed.measuredShort', { rate });
+  if (speed.flavour && speed.build !== '') {
+    const build = `${speed.build} · ${speed.flavour}`;
+    return short
+      ? i18n.t('wizard.recommend.speed.measuredShortOtherBuild', { rate, build })
+      : i18n.t('wizard.recommend.speed.measuredOtherBuild', { rate, build, machine: measuredOn(i18n, speed) });
+  }
+  if (short) return speed.build_differs && speed.build !== ''
+    ? i18n.t('wizard.recommend.speed.measuredShortOtherBuild', { rate, build: speed.build })
+    : i18n.t('wizard.recommend.speed.measuredShort', { rate });
   const machine = measuredOn(i18n, speed);
   return speed.build_differs && speed.build !== ''
     ? i18n.t('wizard.recommend.speed.measuredOtherBuild', { rate, machine, build: speed.build })

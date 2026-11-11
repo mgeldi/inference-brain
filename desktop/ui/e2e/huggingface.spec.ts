@@ -161,16 +161,18 @@ test.describe('add a model, from Hugging Face', () => {
     // In the list: the chosen quant and its size, and the verdict in words.
     const row = results(panel).getByRole('listitem').first();
     await expect(row).toContainText('Q5_K_M · 25.1');
-    await expect(row).toContainText('Fits the GPU');
+    await expect(row).toContainText('Fits on an idle GPU');
     await expect(row.getByRole('img')).toHaveAttribute('aria-label', /Q5_K_M \(25\.1.GB\) is chosen for this PC/);
 
     await row.getByRole('button', { name: 'Aster-35B-A3B-GGUF' }).click();
     // In the repository: it is the checked one, first, tagged, with the library's reason under it.
     const chosen = panel.getByRole('radio', { checked: true });
     await expect(chosen).toContainText('Q5_K_M');
-    await expect(chosen).toContainText('Chosen for this PC');
+    await expect(chosen).toContainText('Chosen by total memory');
     await expect(panel.getByText('Why this one')).toBeVisible();
-    await expect(panel.getByText(/is the largest of the 5 quantisations/)).toBeVisible();
+    await expect(panel.getByText(/This estimate reserves 2\sGB/)).toBeVisible();
+    await expect(panel.getByText(/15\sGB of VRAM is currently free/)).toBeVisible();
+    await expect(panel.getByRole('radio', { name: /Q2_K.*Smaller option for currently free VRAM/ })).toBeEnabled();
     await expect(panel.getByRole('button', { name: /^Download 25\.1/ })).toBeEnabled();
 
     // Another version can be chosen; the button follows it.
@@ -183,7 +185,7 @@ test.describe('add a model, from Hugging Face', () => {
     await results(panel).getByRole('button', { name: 'Dune-Scout-17B-16E-Instruct-GGUF' }).click();
     await expect(panel.getByRole('radio', { checked: true })).toHaveCount(0);
     await expect(panel.getByText('Why none is chosen')).toBeVisible();
-    await expect(panel.getByText(/^nothing of .* fits /)).toBeVisible();
+    await expect(panel.getByText('None of the available versions are estimated to fit in total memory.')).toBeVisible();
     await expect(download(panel)).toBeDisabled();
     await expect(panel.getByText('Choose a version first.')).toBeVisible();
     expect(DUNE).toContain('Dune');

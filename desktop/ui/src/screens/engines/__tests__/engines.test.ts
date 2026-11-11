@@ -11,9 +11,9 @@ import { isGuided, menuOf, primaryOf, repairByReinstall } from '../rowActions';
 import { sourceOf } from '../plan';
 import { buildName, causeWords, dayText, gapLine, gapReason } from '../words';
 
-async function scene(name: ScenarioName, platform: 'linux' | 'windows' = 'linux', offers = false) {
+async function scene(name: ScenarioName, platform: 'linux' | 'windows' = 'linux', offers = false, legacyWsl = false) {
   const scenario = await loadScenario(name);
-  const product: ProductSnapshot = withPlatform(scenario.product, platform);
+  const product: ProductSnapshot = withPlatform(scenario.product, platform, legacyWsl);
   const dashboard: Dashboard | null = scenario.dashboard;
   const facts = engineFacts(product, platform, offers);
   return { product, dashboard, facts, view: overview({ product, dashboard, facts }) };
@@ -116,11 +116,13 @@ describe('what the screen can say without facts', () => {
 });
 
 describe('the groups and their rows', () => {
-  it('puts Strata and PolyStrata in one group, in the order of the mockup', async () => {
+  it('gives Strata and PolyStrata separate groups', async () => {
     const { view } = await scene('ready');
-    expect(view.families.map((family) => family.def.id)).toEqual(['llama', 'strata', 'ninfer', 'vllm', 'freetoken']);
+    expect(view.families.map((family) => family.def.id)).toEqual(['llama', 'strata', 'polystrata', 'ninfer', 'vllm', 'freetoken']);
     const strata = view.families.find((family) => family.def.id === 'strata');
-    expect(strata?.rows.map((row) => (row.kind === 'build' ? row.runtime.backend : row.backend))).toEqual(['strata', 'polystrata']);
+    expect(strata?.rows.map((row) => (row.kind === 'build' ? row.runtime.backend : row.backend))).toEqual(['strata']);
+    const polystrata = view.families.find((family) => family.def.id === 'polystrata');
+    expect(polystrata?.rows.map((row) => (row.kind === 'build' ? row.runtime.backend : row.backend))).toEqual(['polystrata']);
   });
 
   it('counts the models of a build, and marks the ones that run', async () => {
@@ -138,7 +140,7 @@ describe('the groups and their rows', () => {
 
 describe('guided_manual_steps_only_on_windows', () => {
   it('has a guided route for vLLM on Windows and an installer on Linux', async () => {
-    const windows = await scene('ready', 'windows');
+    const windows = await scene('ready', 'windows', false, true);
     const vllmWindows = missing(windows.view, 'vllm');
     expect(windows.view.system).toBe('windows');
     expect(vllmWindows.installable).toBe(false);

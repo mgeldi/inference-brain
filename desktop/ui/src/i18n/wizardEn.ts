@@ -98,6 +98,7 @@ export const wizard = {
     note: {
       label: 'Note',
       moeNeedsMemory: 'Large mixture-of-experts (MoE) models need more system memory than this PC has',
+      moeMemoryUnknown: 'Memory capacity is unknown, so we cannot tell whether the experts can be offloaded to system memory',
       runsOnProcessor: 'Cannot use the graphics card of this PC and runs on the processor',
       noGpuFound: 'No graphics card found; runs on the processor',
       preparedModels: 'Needs a prepared model, not just the file',
@@ -151,7 +152,7 @@ export const wizard = {
       unknown: 'Fit not worked out yet',
     },
     barNone: 'The size is not known',
-    noSuggestions: 'No suggestions are available in this build yet. Choose a model file you already have.',
+    noSuggestions: 'This list has no tested models for the selected engine. Search Hugging Face or choose a model file you already have.',
     more: { one: '{count} more model on this PC is in “Models”.', other: '{count} more models on this PC are in “Models”.' },
     choose: {
       title: 'A file you already have',

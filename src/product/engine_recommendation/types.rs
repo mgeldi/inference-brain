@@ -94,6 +94,8 @@ pub enum Reason {
     /// Caution: built for large mixture-of-experts models, but this PC has too little system memory
     /// for the experts to wait in.
     MoeNeedsMemory,
+    /// Caution: the available hardware information is insufficient to judge expert offload.
+    MoeMemoryUnknown,
     /// Caution: this PC has a graphics card, and this engine cannot use it: it runs on the processor.
     RunsOnProcessor,
     /// Caution: the product found no graphics card on this PC (it reads NVIDIA cards only), so the

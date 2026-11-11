@@ -6,6 +6,7 @@ use super::estimate::{
     estimate_context, estimate_for_probe_model, quick_candidates,
 };
 use super::gguf_tests::synthetic_gguf;
+use super::probe_target_model;
 use super::runner::ProbeCaseResult;
 use super::status::CaseStatus;
 use super::tests::{fake_config, fake_config_with_context};
@@ -80,6 +81,22 @@ fn estimate_for_probe_model_uses_live_vram_and_slots_for_safe_upper_bound() {
 
     assert_eq!(stored.estimate.confidence, EstimateConfidence::Measured);
     assert_eq!(stored.estimate.estimated_context, 262_144);
+}
+
+#[test]
+fn a_downloaded_gguf_keeps_its_repository_reference_and_can_be_probed() {
+    let temp = TempDir::new("context-probe-downloaded-gguf");
+    let mut config = fake_config(&temp, &temp.join("fake.log"));
+    let model = config
+        .models
+        .iter_mut()
+        .find(|model| model.key == "test-model")
+        .unwrap();
+    model.model_ref = Some("example-org/Model-GGUF".into());
+    assert_eq!(
+        probe_target_model(&config, "test-model").unwrap().file,
+        "test.gguf"
+    );
 }
 
 #[test]

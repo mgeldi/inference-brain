@@ -95,6 +95,8 @@ fn wire() -> Value {
         skipped: vec!["broken.toml".to_owned()],
         ..declared
     };
+    let mut windows = fixture_machine();
+    windows.cards[0].name = "NVIDIA GeForce RTX 5090".into();
     json!({
         "nvidia_linux": ranking(&fixture_machine(), &linux, &[]),
         "nvidia_linux_strata_measured_faster": ranking(&fixture_machine(), &linux, &before),
@@ -102,7 +104,7 @@ fn wire() -> Value {
         "nvidia_linux_llama_pinned_build_slower": ranking(&fixture_machine(), &linux, &after),
         "nvidia_linux_measurements_unreadable": as_json(&unreadable),
         "nvidia_linux_one_file_skipped": as_json(&skipped),
-        "nvidia_windows": ranking(&fixture_machine(), &ProductPlatform::Windows, &[]),
+        "nvidia_windows": ranking(&windows, &ProductPlatform::Windows, &[]),
         "amd_linux": ranking(&machine(Some(GpuVendor::Amd), 24_576, 64), &linux, &[]),
         "cpu_only_linux": ranking(&machine(None, 0, 16), &linux, &[]),
         "mac": ranking(&machine(Some(GpuVendor::Apple), 16_384, 32), &ProductPlatform::Other, &[]),
@@ -183,7 +185,7 @@ fn the_document_covers_what_the_window_must_read() {
         .find(|engine| engine["backend"] == "vllm")
         .expect("vllm")
         .clone();
-    assert_eq!(vllm["route"], json!({ "kind": "guided", "layer": "WSL2" }));
+    assert_eq!(vllm["route"], json!({ "kind": "automatic" }));
     let amd_vllm = wire["amd_linux"]["engines"]
         .as_array()
         .expect("engines")

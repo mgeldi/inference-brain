@@ -5,7 +5,6 @@
 use super::guided::{self, Distribution, WslError, steps};
 use super::tests::ListedWsl;
 use super::*;
-use crate::product::types::GpuDevice;
 
 const ENGLISH: &str = "  NAME              STATE           VERSION\n\
                        * Ubuntu-24.04      Running         2\n\
@@ -20,10 +19,6 @@ fn distribution(name: &str, version: u8) -> Distribution {
         name: name.to_owned(),
         version,
     }
-}
-
-fn no_card() -> HardwareInventory {
-    HardwareInventory::default()
 }
 
 #[test]
@@ -58,7 +53,7 @@ fn a_byte_order_mark_does_not_hide_the_header() {
 }
 
 fn wsl_of(list: Result<Vec<Distribution>, ()>) -> GuidedStep {
-    let setup = steps("pip install x", &no_card(), &ListedWsl(list));
+    let setup = steps("pip install x", &ListedWsl(list));
     setup.steps.into_iter().next().expect("the first step")
 }
 
@@ -87,43 +82,31 @@ fn a_wsl1_distribution_dockers_own_and_a_failed_listing_leave_the_step_open() {
 }
 
 #[test]
-fn the_gpu_step_reads_the_card_and_its_driver_from_the_inventory() {
-    let with = |driver: Option<&str>| HardwareInventory {
-        gpu: vec![GpuDevice {
-            name: "NVIDIA GeForce RTX 5090".to_owned(),
-            memory_mib: Some(32_768),
-            driver: driver.map(str::to_owned),
-            compute_cap: None,
-        }],
-        ..HardwareInventory::default()
-    };
-    let reader = ListedWsl(Ok(Vec::new()));
-    let gpu = |hardware: &HardwareInventory| steps("c", hardware, &reader).steps[1].clone();
+fn only_a_gpu_observed_inside_the_selected_wsl2_distribution_completes_the_step() {
+    struct SeenInWsl;
+    impl WslReader for SeenInWsl {
+        fn distributions(&self) -> Result<Vec<Distribution>, WslError> {
+            Ok(guided::parse(ENGLISH))
+        }
+        fn gpu(&self, entry: &Distribution) -> Option<String> {
+            assert_eq!(entry, &distribution("Ubuntu-24.04", 2));
+            Some("NVIDIA GeForce RTX 5090, driver 581.42".to_owned())
+        }
+    }
+    let setup = steps("c", &SeenInWsl);
+    assert!(setup.steps[1].done);
     assert_eq!(
-        gpu(&with(Some("581.42"))).found.as_deref(),
+        setup.steps[1].found.as_deref(),
         Some("NVIDIA GeForce RTX 5090, driver 581.42")
     );
-    assert_eq!(
-        gpu(&with(None)).found.as_deref(),
-        Some("NVIDIA GeForce RTX 5090")
-    );
-    let none = gpu(&no_card());
-    assert!(!none.done && none.found.is_none(), "{none:?}");
+    let absent = steps("c", &ListedWsl(Ok(Vec::new())));
+    assert!(!absent.steps[1].done);
 }
 
 #[test]
-fn the_steps_inside_the_distribution_are_never_reported_done() {
+fn the_install_and_validation_steps_are_never_reported_done() {
     let setup = steps(
         "pip install vllm==0.29.0",
-        &HardwareInventory {
-            gpu: vec![GpuDevice {
-                name: "NVIDIA".to_owned(),
-                memory_mib: None,
-                driver: None,
-                compute_cap: None,
-            }],
-            ..HardwareInventory::default()
-        },
         &ListedWsl(Ok(vec![distribution("Ubuntu", 2)])),
     );
     let ids: Vec<StepId> = setup.steps.iter().map(|step| step.id).collect();

@@ -2,11 +2,13 @@
 //! served answer, a refusal, a body that is not JSON and a port nobody listens on become.
 use super::*;
 use crate::testkit::{http_ok, reserve_port, serve_once};
+use serde_json::json;
 
 fn target(port: u16) -> SampleTarget {
     SampleTarget {
         port,
         model: "served-name".into(),
+        backend: None,
     }
 }
 
@@ -44,12 +46,8 @@ fn the_text_of_the_first_choice_is_the_sample_and_the_request_names_the_model() 
 fn an_answer_without_chat_content_says_so() {
     let server = serve_once(vec![http_ok(r#"{"choices":[]}"#)]);
 
-    let sample = request(&target(server.port), "hi", None).unwrap();
-
-    assert_eq!(
-        sample,
-        "The backend returned a response without chat content."
-    );
+    let error = request(&target(server.port), "hi", None).unwrap_err();
+    assert!(matches!(error, ProductError::SampleNoContent));
 }
 
 #[test]

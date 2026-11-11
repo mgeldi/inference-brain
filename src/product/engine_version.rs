@@ -179,23 +179,26 @@ fn holds_build_record(spec: &ProgramSpec, folder: &Path) -> bool {
 /// folder above the environment (`<holder>/.venv/bin/python`). The layout must be one the engine
 /// uses — an environment that is really there (a marker beside its `bin` folder), or a folder that
 /// carries the engine's build record (the managed bundle, whose `python/bin/python3` has no marker)
-/// — and the folder must be of its own: never the top of the file system or the home folder. A
-/// system interpreter states none.
+/// or `python/python.exe` on Windows) and the folder must be of its own: never the top of the
+/// file system or the home folder. A system interpreter states none.
 fn environment_holder_of(spec: &ProgramSpec, program: &Path) -> Result<PathBuf, RuntimeDirError> {
-    let holder = program
-        .parent()
-        .and_then(Path::parent)
-        .and_then(Path::parent)
-        .filter(|holder| !holder.as_os_str().is_empty())
-        .ok_or_else(|| RuntimeDirError::NoEnvironment {
-            path: program.to_path_buf(),
-        })?;
+    let windows_bundle = program.ends_with("python/python.exe");
+    let parent = program.parent().and_then(Path::parent);
+    let holder = if windows_bundle {
+        parent
+    } else {
+        parent.and_then(Path::parent)
+    }
+    .filter(|holder| !holder.as_os_str().is_empty())
+    .ok_or_else(|| RuntimeDirError::NoEnvironment {
+        path: program.to_path_buf(),
+    })?;
     if at_top(holder) {
         return Err(RuntimeDirError::AtTop {
             environment: holder.to_path_buf(),
         });
     }
-    if environment_of(program).is_none() && !holds_build_record(spec, holder) {
+    if !holds_build_record(spec, holder) && (windows_bundle || environment_of(program).is_none()) {
         return Err(RuntimeDirError::NoEnvironment {
             path: program.to_path_buf(),
         });

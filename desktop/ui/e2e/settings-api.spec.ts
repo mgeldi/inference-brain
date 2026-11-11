@@ -167,7 +167,7 @@ test.describe('the key and the examples', () => {
     expect(text).not.toMatch(TOKEN);
 
     await chat.getByRole('button', { name: 'Copy' }).click();
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(text);
+    expect((await page.evaluate(() => navigator.clipboard.readText())).replaceAll('\r\n', '\n')).toBe(text);
   });
 
   test('the status call over the live socket, with no key in it', async ({ page }) => {
@@ -180,7 +180,7 @@ test.describe('the key and the examples', () => {
     expect(text).not.toContain('Bearer');
 
     await status.getByRole('button', { name: 'Copy' }).click();
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(text);
+    expect((await page.evaluate(() => navigator.clipboard.readText())).replaceAll('\r\n', '\n')).toBe(text);
   });
 
   test('the Python client is pointed at the live address', async ({ page }) => {

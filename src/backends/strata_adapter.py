@@ -52,7 +52,8 @@ def parser():
     for name in ("runtime-dir", "server-script", "engine-exe", "expert-profile", "model",
                  "tokenizer", "served-model-name", "host", "pack", "mtp"):
         ap.add_argument("--" + name, required=True)
-    for name in ("vision-exe", "mmproj", "expert-cache", "prefill", "kv", "ple-file", "embd-file"):
+    for name in ("vision-exe", "mmproj", "expert-cache", "prefill", "kv", "ple-file", "embd-file",
+                 "ple-shard"):
         ap.add_argument("--" + name)
     ap.add_argument("--ple-io", choices=("direct", "mmap", "ram"))
     ap.add_argument("--rope-scaling", choices=("none", "linear", "yarn"))
@@ -81,16 +82,19 @@ def parser():
 def configuration(a):
     if bool(a.ple_file) != bool(a.embd_file):
         raise ValueError("a ready-made pack needs both --ple-file and --embd-file")
+    if a.ple_shard and a.ple_file:
+        raise ValueError("--ple-shard cannot be combined with separate PLE and embedding files")
+    model = engine_path(a.model)
     if a.ple_file:
         # Ready-made NVFP4 pack: the experts are the pack's experts.bin and --model is
         # only the dense GGUF, which the engine reads for both of its roles. The n-gram
         # table and the BF16 token embedding are separate files, as Strata's setup writes.
-        engine_args = ["--pack", a.pack, "--native", a.model, "--native-dense-gguf", a.model,
-                       "--ple-gguf", a.ple_file, "--embd-gguf", a.embd_file]
+        engine_args = ["--pack", a.pack, "--native", model, "--native-dense-gguf", model,
+                       "--ple-gguf", engine_path(a.ple_file), "--embd-gguf", engine_path(a.embd_file)]
     else:
-        engine_args = ["--pack", a.pack, "--native", a.model]
-        if a.expert_profile_kind != "coder":
-            engine_args += ["--ple-gguf", a.model]
+        engine_args = ["--pack", a.pack, "--native", model]
+        if a.ple_shard or a.expert_profile_kind != "coder":
+            engine_args += ["--ple-gguf", engine_path(a.ple_shard) if a.ple_shard else model]
     # The native --native split loader discovers Coder's PLE table in shard 2
     # when no explicit PLE override is present. Swift retains its shard-1 path.
     engine_args += ["--expert-profile", a.expert_profile, "--mtp", a.mtp,
@@ -137,6 +141,11 @@ def configuration(a):
     if a.default_max_tokens is not None:
         shared["max_tokens"] = a.default_max_tokens
     return cfg, shared
+
+
+def engine_path(path):
+    # Strata compares discovered and explicit shard paths when removing duplicates.
+    return path.replace("/", "\\") if os.name == "nt" else path
 
 
 def prepare_expert_profile(cfg):

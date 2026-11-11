@@ -346,11 +346,15 @@ fn recipe_lookups_are_refused_with_these_texts() {
     assert_eq!(find("nope", None), "unknown backend `nope`");
     assert_eq!(
         find("ninfer", None),
-        "NInfer has no official binary release. Its source build has CUDA, compiler, and model-architecture constraints, so this GUI does not offer an unqualified automatic build yet. You can adopt an existing installation."
+        if cfg!(windows) {
+            "the pinned NInfer build needs the following hardware and driver: Windows 11 x64 and an NVIDIA GeForce RTX 5090 with driver 591.44 or newer.".into()
+        } else {
+            crate::product::RecipeError::NInferHasNoRelease.to_string()
+        }
     );
     assert_eq!(
         find("strata", None),
-        if cfg!(target_os = "linux") {
+        if cfg!(any(target_os = "linux", windows)) {
             "Strata's engine runs on NVIDIA graphics cards, and none was found on this PC. You can adopt an existing Strata installation.".to_owned()
         } else {
             format!(
@@ -360,9 +364,13 @@ fn recipe_lookups_are_refused_with_these_texts() {
     );
     assert_eq!(
         find("polystrata", None),
-        format!(
-            "polystrata has no verified automatic installer for {platform} yet; existing installations can still be adopted"
-        )
+        if cfg!(windows) {
+            "the pinned PolyStrata build needs the following hardware and driver: Windows x64 and an NVIDIA RTX 20, 30, 40 or 50 series card with driver 580.88 or newer.".into()
+        } else {
+            format!(
+                "polystrata has no verified automatic installer for {platform} yet; existing installations can still be adopted"
+            )
+        }
     );
     assert_eq!(
         find("llama-cpp", Some("rocm")),

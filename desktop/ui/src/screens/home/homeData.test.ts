@@ -52,6 +52,13 @@ describe('the public address an app types', () => {
 });
 
 describe('the GPU memory of the scenarios', () => {
+  it('keeps an unavailable WDDM process allocation distinct from a measured zero', async () => {
+    const { dashboard } = await loadScenario('ready');
+    const base = dashboard ?? failure();
+    const gpu = { ...(base.gpu ?? failure()), model_memory_mib: null };
+    expect(gpuMemoryOf({ ...base, gpu })?.modelUnknown).toBe(true);
+    expect(gpuMemoryOf({ ...base, gpu: { ...gpu, model_memory_mib: 0 } })?.modelUnknown).toBe(false);
+  });
   it('splits the card into the model and the rest while a model runs', async () => {
     const { dashboard } = await loadScenario('ready');
     const memory = gpuMemoryOf(dashboard ?? failure());

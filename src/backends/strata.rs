@@ -6,7 +6,8 @@
 //! preset and the request, in that order, may carry only the options the Strata knob rows declare
 //! (`backend_kind::strata_knobs`), each value judged by the rule of its row; any other option, and
 //! those the adapter sets itself (the spec's `reserved`), is refused with a typed `LaunchError`.
-//! `--pack` and `--mtp` are required, `--ple-file` goes with `--embd-file`, `--vision` needs the
+//! `--pack` and `--mtp` are required. `--ple-shard` selects the PLE table's model shard;
+//! `--ple-file` and `--embd-file` come as a pair for separate tables. `--vision` needs the
 //! row's projector, `--image-max-tokens` and `--vram-reserve-mib`. `--expert-profile-kind` and the
 //! vision paths the adapter adds come before the policy.
 //!
@@ -30,7 +31,7 @@ use crate::launch::argv::filter_options;
 use crate::launch::resolve::TypedRow;
 use crate::launch::{LaunchCommand, LaunchError, LaunchRequest};
 use std::collections::BTreeMap;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 pub(crate) use crate::backend_kind::artifacts::{
     STRATA_MTP_FILES as MTP_FILES, STRATA_PACK_FILES as PACK_FILES,
@@ -113,6 +114,9 @@ fn build_command(
     if values.contains_key("--ple-file") != values.contains_key("--embd-file") {
         return Err(LaunchError::PleWithoutEmbedding);
     }
+    if values.contains_key("--ple-shard") && values.contains_key("--ple-file") {
+        return Err(LaunchError::PleShardWithSeparateTables);
+    }
     let launch = strata_launch("Strata", config, model, request)?;
     let root = launch.root;
     let coder = values.get("--expert-profile-kind") == Some(&"coder");
@@ -157,7 +161,7 @@ fn runtime_args(
         [
             ("--runtime-dir", root.to_path_buf()),
             ("--server-script", root.join("serve/server.py")),
-            ("--engine-exe", root.join("engine/strata")),
+            ("--engine-exe", native_engine(root, "strata")),
             ("--expert-profile", root.join(expert_profile)),
             ("--model", config.settings.model_dir.join(&model.file)),
             ("--tokenizer", Path::new(pack).join("tokenizer")),
@@ -200,10 +204,15 @@ fn vision_args(
     required_value("Strata", values, "--vram-reserve-mib")?;
     Ok([
         "--vision-exe".into(),
-        root.join("engine/strata-vision").display().to_string(),
+        native_engine(root, "strata-vision").display().to_string(),
         "--mmproj".into(),
         projector.display().to_string(),
     ])
+}
+
+fn native_engine(root: &Path, name: &str) -> PathBuf {
+    root.join("engine")
+        .join(format!("{name}{}", std::env::consts::EXE_SUFFIX))
 }
 
 /// The supervised catalog owns policy, including explicit performance opt-ins.
@@ -237,12 +246,15 @@ pub(crate) fn install_test_runtime(config: &mut Config, target: &str, root: &std
     let mut runtime = BackendRuntime::declared(BackendKind::Strata, program);
     runtime.runtime_dir = Some(root.to_path_buf());
     config.backends.insert("strata".into(), runtime);
+    let suffix = std::env::consts::EXE_SUFFIX;
+    let engine = format!("engine/strata{suffix}");
+    let vision = format!("engine/strata-vision{suffix}");
     for relative in crate::backend_kind::artifacts::STRATA_RUNTIME_FILES
         .iter()
         .copied()
         .chain([
-            "engine/strata",
-            "engine/strata-vision",
+            engine.as_str(),
+            vision.as_str(),
             "data/expert-profile.bin",
             "pack/index.txt",
             "pack/dense.bin",

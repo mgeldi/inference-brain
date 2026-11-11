@@ -36,14 +36,17 @@
 //!
 //! Start at [`plan`]. Pure: reads the inventory it is given, nothing else.
 
-use super::{PcFacts, RecipeError, StrataVariant, notes, strata_variant};
+use super::{PcFacts, RecipeError, StrataVariant, notes, strata_variant::variant_with_floor};
 use crate::backend_kind::GpuVendor;
+use crate::product::DriverVersion;
 use crate::product::engine_recommendation::Machine;
 use crate::product::types::{
     ArchiveFormat, ArchivePart, GpuDevice, InstallPlan, InstallSource, ProductPlatform,
     SystemRequirement, ValidationCheck,
 };
 use std::path::PathBuf;
+
+mod windows;
 
 /// The version of the Control bundle and of the engine package: what `engine/BUILD.json` states.
 pub(super) const VERSION: &str = "0.1.57";
@@ -98,7 +101,7 @@ const fn engine_of(variant: StrataVariant) -> &'static Archive {
 /// The install plan for the PC `facts` describe: the Control bundle and the engine of the build
 /// that PC runs. Refused with words when the PC has no NVIDIA card or no build suits one.
 pub(super) fn plan(facts: &PcFacts<'_>) -> Result<InstallPlan, RecipeError> {
-    let variant = variant_for(facts)?;
+    let variant = variant_for(facts, StrataVariant::oldest_driver())?;
     let engine = engine_of(variant);
     Ok(InstallPlan {
         id: "strata".into(),
@@ -133,7 +136,10 @@ pub(super) fn plan(facts: &PcFacts<'_>) -> Result<InstallPlan, RecipeError> {
 }
 
 /// The build every NVIDIA card of the PC runs, or why there is none.
-fn variant_for(facts: &PcFacts<'_>) -> Result<StrataVariant, RecipeError> {
+fn variant_for(
+    facts: &PcFacts<'_>,
+    cuda12_floor: DriverVersion,
+) -> Result<StrataVariant, RecipeError> {
     let cards = Machine::of(facts.hardware).cards;
     let nvidia: Vec<&GpuDevice> = facts
         .hardware
@@ -148,7 +154,11 @@ fn variant_for(facts: &PcFacts<'_>) -> Result<StrataVariant, RecipeError> {
     }
     let mut builds = Vec::with_capacity(nvidia.len());
     for device in nvidia {
-        builds.push(strata_variant(device.driver_version(), device.compute_cap)?);
+        builds.push(variant_with_floor(
+            device.driver_version(),
+            device.compute_cap,
+            cuda12_floor,
+        )?);
     }
     // The CUDA 12 build holds code for every card of 6.0 and newer (PTX from 8.9 up), and every
     // card that got here has a driver it runs on, so it is the build all of a mixed set can use.
@@ -172,6 +182,9 @@ fn part(archive: &Archive, dest: &str) -> ArchivePart {
         include: Vec::new(),
     }
 }
+
+pub(super) use windows::plan as windows_plan;
+pub(super) use windows::python_part as windows_python_part;
 
 /// What is run against the staged tree, in this order: the bundled interpreter with the packages
 /// the server imports, the Control's own program, the engine. None loads a model.

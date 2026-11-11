@@ -52,7 +52,7 @@ pub enum StatusLabel {
     Reloading { model: String },
     /// The process is up and its native engine is not.
     NativeEngineStopped,
-    /// The model was killed from outside and the daemon let it stay stopped.
+    /// The model exited without a stop request and the daemon let it stay stopped.
     StoppedFromOutside { model: String },
     /// The process is up and its launch failed.
     StartFailed,
@@ -77,7 +77,7 @@ impl StatusLabel {
             Self::GpuLent => "GPU lent".to_string(),
             Self::Reloading { model } => format!("reloading {model} once the GPU settles"),
             Self::NativeEngineStopped => "native engine stopped".to_string(),
-            Self::StoppedFromOutside { model } => format!("{model} stopped from outside"),
+            Self::StoppedFromOutside { model } => format!("{model} stopped unexpectedly"),
             Self::StartFailed => "start failed".to_string(),
             Self::Sleeping { cold_reload: true } => "sleeping · cold reload on wake".to_string(),
             Self::Sleeping { cold_reload: false } => "sleeping".to_string(),

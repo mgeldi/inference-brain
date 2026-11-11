@@ -156,6 +156,7 @@ class Fixture implements FixtureApi, FixtureHandle {
   private readonly ownStrata = ownStrata(this.search);
   /** `?facts=configured&installed=strata`: the tested Strata Inference Brain installed beside the owner's own. */
   private readonly installedStrata = installedStrata(this.search);
+  private readonly legacyWsl = new URLSearchParams(this.search).get('legacywsl') === '1';
   private readonly probe: ProbeFixture;
   /** The system keyring (`fixtureCredentials.ts`): which credentials hold a value, never the value. `?keyring=locked` is one that waits for its owner. */
   private readonly keyring = new FixtureKeyring(keyringMode(this.search));
@@ -178,7 +179,7 @@ class Fixture implements FixtureApi, FixtureHandle {
     this.currentName = options.scenario;
     this.dashboardNow = first.dashboard;
     this.connection = first.connection;
-    this.productBase = withDefaultSettings(withExpertCatalog(withConfigured(withPlatform(withLogin(first.product, options.login), options.platform), options.facts, this.ownStrata, this.installedStrata), first.preview, this.expertOptions), first.dashboard);
+    this.productBase = withDefaultSettings(withExpertCatalog(withConfigured(withPlatform(withLogin(first.product, options.login), options.platform, this.legacyWsl), options.facts, this.ownStrata, this.installedStrata), first.preview, this.expertOptions), first.dashboard);
     this.probe = new ProbeFixture(probeStart(this.search), first.dashboard?.status.model ?? null);
     this.prefsNow = prefsOf(options);
   }
@@ -401,7 +402,7 @@ class Fixture implements FixtureApi, FixtureHandle {
     this.removed = new Set();
     this.dashboardNow = next.dashboard;
     this.connection = next.connection;
-    this.product = withDefaultSettings(withExpertCatalog(withConfigured(withPlatform(withLogin(next.product, this.options.login), this.options.platform), this.options.facts, this.ownStrata, this.installedStrata), next.preview, this.expertOptions), next.dashboard);
+    this.product = withDefaultSettings(withExpertCatalog(withConfigured(withPlatform(withLogin(next.product, this.options.login), this.options.platform, this.legacyWsl), this.options.facts, this.ownStrata, this.installedStrata), next.preview, this.expertOptions), next.dashboard);
     for (const event of this.snapshotEvents()) this.emit(event);
   }
 

@@ -921,12 +921,16 @@ impl StartupProgress {
             self.last_marker = Some(markers.slots_idle.to_string());
             return Some(format!("startup_marker=ready elapsed_ms={elapsed_ms}"));
         }
-        if line.contains(markers.listening) && self.ready_ms.is_none() {
-            self.ready_ms = Some(elapsed_ms);
-            self.last_marker = Some(markers.listening.to_string());
-            return Some(format!("startup_marker=ready elapsed_ms={elapsed_ms}"));
+        if self.ready_ms.is_some() {
+            return None;
         }
-        None
+        let marker = markers
+            .listening
+            .iter()
+            .find(|marker| line.contains(**marker))?;
+        self.ready_ms = Some(elapsed_ms);
+        self.last_marker = Some((*marker).to_owned());
+        Some(format!("startup_marker=ready elapsed_ms={elapsed_ms}"))
     }
 
     pub(crate) fn attach_transition(&mut self, transition: TransitionHandle) {
@@ -1721,6 +1725,23 @@ mod tests {
         finished
             .recv_timeout(Duration::from_secs(5))
             .expect("the probe thread ends once its watcher is dropped");
+    }
+
+    #[test]
+    fn pinned_llama_server_listening_marks_the_launch_ready() {
+        let mut progress = StartupProgress::new_for_backend(BackendKind::LlamaCpp);
+        let elapsed = Duration::from_millis(874);
+        assert!(
+            progress
+                .observe_line_at("I srv  server_run_i: model loaded", elapsed)
+                .is_none()
+        );
+        let line = "0.00.874.786 I srv  server_on_li: listening on http://127.0.0.1:18081";
+        assert_eq!(
+            progress.observe_line_at(line, elapsed).as_deref(),
+            Some("startup_marker=ready elapsed_ms=874")
+        );
+        assert!(progress.is_ready());
     }
 
     #[test]

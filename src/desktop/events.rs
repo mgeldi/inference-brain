@@ -142,7 +142,7 @@ impl Default for WindowState {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum Notice {
-    /// The model the daemon ran stopped outside it, and the daemon gave up restarting it.
+    /// The model exited without a stop request, and the daemon left it stopped.
     ModelStoppedFromOutside { model: String },
     /// A model the daemon had to reload came back.
     ModelReloaded { model: String },
@@ -209,7 +209,10 @@ impl std::fmt::Display for Notice {
     fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             Self::ModelStoppedFromOutside { model } => {
-                write!(formatter, "{model} was stopped outside Inference Brain")
+                write!(
+                    formatter,
+                    "{model} stopped unexpectedly and remains stopped"
+                )
             }
             Self::ModelReloaded { model } => write!(formatter, "{model} is loaded again"),
             Self::ResumeGaveUp { model } => {

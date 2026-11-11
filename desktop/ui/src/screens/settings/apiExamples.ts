@@ -69,10 +69,16 @@ export const CONTROL_ROUTES: readonly ControlRoute[] = [
  * placeholder, and the model the window knows — or no `model` at all, which the port answers for the
  * model that runs.
  */
-export function chatExample(address: string, model: string | null): string {
+export function chatExample(address: string, model: string | null, windows = false): string {
   const body = model === null
     ? '{"messages":[{"role":"user","content":"Hello"}]}'
-    : `{"model":"${model}","messages":[{"role":"user","content":"Hello"}]}`;
+    : `{"model":${JSON.stringify(model)},"messages":[{"role":"user","content":"Hello"}]}`;
+  if (windows) return [
+    `Invoke-RestMethod -Method Post -Uri '${address.replaceAll("'", "''")}/chat/completions' \``,
+    '  -Headers @{ Authorization = "Bearer $env:IB_KEY" } `',
+    "  -ContentType 'application/json' `",
+    `  -Body '${body.replaceAll("'", "''")}'`,
+  ].join('\n');
   return [
     `curl -sS ${address}/chat/completions \\`,
     `  -H "Authorization: Bearer ${KEY_PLACEHOLDER}" \\`,
@@ -82,7 +88,8 @@ export function chatExample(address: string, model: string | null): string {
 }
 
 /** The read a tool on this PC makes first: the status over the live socket, with no key in sight. */
-export function statusExample(socket: string): string {
+export function statusExample(socket: string, windows = false): string {
+  if (windows) return `$env:INFERENCE_BRAIN_SOCKET = '${socket.replaceAll("'", "''")}'\n& "$env:LOCALAPPDATA\\Inference Brain\\ib.exe" status`;
   return `curl --unix-socket "${socket}" http://localhost/status`;
 }
 

@@ -184,12 +184,12 @@ test('the toast of a model stopped outside asks why only where a crash folder ca
 
   await open(page, 'scenario=failed&lang=en', RUNNING, '#/');
   await push(page, notice);
-  await expect(toasts(page).filter({ hasText: 'was stopped outside Inference Brain' }).getByRole('button', { name: 'Why?' })).toBeVisible();
+  await expect(toasts(page).filter({ hasText: 'stopped unexpectedly and remains stopped' }).getByRole('button', { name: 'Why?' })).toBeVisible();
 
   // The same words over a scenario that names no crash folder: no question, because nothing can be read.
   await open(page, 'scenario=ready&lang=en', RUNNING, '#/');
   await push(page, notice);
-  await expect(toasts(page).filter({ hasText: 'was stopped outside Inference Brain' })).toBeVisible();
+  await expect(toasts(page).filter({ hasText: 'stopped unexpectedly and remains stopped' })).toBeVisible();
   await expect(toasts(page).getByRole('button', { name: 'Why?' })).toHaveCount(0);
 });
 

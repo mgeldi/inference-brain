@@ -6,6 +6,7 @@
 // message, so that nothing important is hidden and the noisy bookkeeping kinds never flood the card.
 import type { Dashboard, DaemonEvents } from '../../api';
 import { listedForPerson, titleOf, wordsOf, type EventIcon } from '../../app/eventWords';
+import { visibleEvents } from '../../app/visibleEvents';
 import type { I18n } from '../../i18n';
 import { bodyOf } from '../preflight/words';
 
@@ -46,7 +47,7 @@ function detailOf(event: Event, known: NonNullable<ReturnType<typeof wordsOf>>, 
 function itemOf(event: Event, dashboard: Dashboard, nowMs: number, i18n: I18n): RecentItem | null {
   const ageMs = Math.max(0, nowMs - event.timestamp_ms);
   const severity = event.severity === 'error' ? 'error' : event.severity === 'warn' ? 'warn' : 'info';
-  const known = wordsOf(event.kind);
+  const known = wordsOf(event.kind, severity);
   const loud = severity === 'warn' || severity === 'error';
   if (known !== undefined) {
     // A problem wears the warning or the error icon, whatever the kind; the rest follows the kind's meaning.
@@ -60,6 +61,5 @@ function itemOf(event: Event, dashboard: Dashboard, nowMs: number, i18n: I18n): 
 
 /** The newest rows first. `nowMs` is the daemon's own clock at the sample, so ages never drift. */
 export function recentEvents(dashboard: Dashboard, nowMs: number, i18n: I18n): readonly RecentItem[] {
-  const events = [...(dashboard.events?.events ?? [])].sort((a, b) => b.timestamp_ms - a.timestamp_ms || b.id - a.id);
-  return events.flatMap((event) => itemOf(event, dashboard, nowMs, i18n) ?? []).slice(0, RECENT_ROWS);
+  return visibleEvents(dashboard.events).flatMap((event) => itemOf(event, dashboard, nowMs, i18n) ?? []).slice(0, RECENT_ROWS);
 }

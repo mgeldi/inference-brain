@@ -302,8 +302,8 @@ export function createTauriApi(): IbApi {
         return read(z.string(), await call(COMMAND.setupPair, { request }), 'the setup');
       },
     },
-    async pickPath(kind) {
-      const chosen = await call(PICKER, { options: { directory: kind === 'folder', multiple: false } });
+    async pickPath(kind, options) {
+      const chosen = await call(PICKER, { options: { ...options, directory: kind === 'folder', multiple: false } });
       return typeof chosen === 'string' && chosen !== '' ? chosen : null;
     },
     token: {

@@ -13,6 +13,7 @@ use crate::platform::ipc::UnixListener;
 use crate::product::ProductPaths;
 use crate::sync::LockExt;
 use crate::testkit::{TempDir, http_ok, reserve_port, serve_once};
+use serde_json::json;
 use std::io::{Read, Write};
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};

@@ -64,7 +64,7 @@ test.describe('the Engines screen', () => {
     const llama = row(page, 'llama-cpp-b11960');
     await llama.getByRole('button', { name: 'Switch to the CUDA build' }).click();
     await expect(dialog(page)).toContainText('Switch llama.cpp to the CUDA build');
-    await expect(dialog(page).locator('[data-plan-build="cuda"]')).toContainText('CUDA, made for the NVIDIA graphics card of this PC');
+    await expect(dialog(page).locator('[data-plan-build="cuda"]')).toContainText('CUDA for this PC’s NVIDIA graphics card');
     await expect(dialog(page)).toContainText('The current build is kept; Roll back restores it.');
     await expect(dialog(page)).toContainText(/156\.4\sMB/);
     await settled(page);

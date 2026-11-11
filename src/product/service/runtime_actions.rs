@@ -183,7 +183,7 @@ impl ProductService {
             job,
             (&probe, fetch),
         )?;
-        let mut warnings = publish_install(&site, &payload)?;
+        let mut warnings = publish_install(&site, &payload, job)?;
         let previous = self.previous_revisions(&plan.id)?;
         let registration = managed_registration(plan, &site.version_root, previous);
         let candidate = self.write_runtime_block(&mut operation, &registration)?;
@@ -259,7 +259,7 @@ pub(super) fn validate_install_plan(plan: &InstallPlan) -> Result<(), ProductErr
         ident::MAX_KEY_BYTES,
     )?;
     ident::validate(
-        IdentKind::Folder("runtime version"),
+        IdentKind::VersionFolder("runtime version"),
         &plan.version,
         ident::MAX_KEY_BYTES,
     )?;
@@ -272,7 +272,7 @@ pub(super) fn validate_install_plan(plan: &InstallPlan) -> Result<(), ProductErr
         )?;
     }
     ident::validate(
-        IdentKind::Folder("runtime folder"),
+        IdentKind::VersionFolder("runtime folder"),
         &plan.folder(),
         ident::MAX_KEY_BYTES,
     )?;
@@ -368,7 +368,10 @@ pub(super) struct DeviceProbe<'a> {
 /// depend on it: a build that runs on the processor here is installed all the same, and says so
 /// afterwards (`engine_facts::compute`). Nothing is kept when nothing was asked or answered.
 pub(super) fn record_devices(plan: &InstallPlan, payload: &Path, probe: &DeviceProbe<'_>) {
-    if plan.variant.is_none() || !matches!(plan.source, InstallSource::Archive { .. }) {
+    let probeable = matches!(plan.source, InstallSource::Archive { .. })
+        || (plan.backend == BackendKind::LlamaCpp.as_str()
+            && matches!(plan.source, InstallSource::Archives { .. }));
+    if plan.variant.is_none() || !probeable {
         return;
     }
     let program = payload.join(install_executable(plan));
@@ -381,15 +384,54 @@ pub(super) fn record_devices(plan: &InstallPlan, payload: &Path, probe: &DeviceP
 
 /// Moves the staged files to the directory the runtime keeps; what could not be cleaned up on
 /// the way comes back as warnings.
-fn publish_install(site: &InstallSite, payload: &Path) -> Result<Vec<String>, ProductError> {
+fn publish_install(
+    site: &InstallSite,
+    payload: &Path,
+    job: &JobHandle,
+) -> Result<Vec<String>, ProductError> {
+    publish_payload(payload, &site.version_root, job)
+        .map_err(|error| error.with_cleanup(cleanup_failure(&site.stage)))?;
     let mut warnings = Vec::new();
-    if payload == site.stage {
-        std::fs::rename(&site.stage, &site.version_root).map_err(ProductError::Publish)?;
-    } else {
-        std::fs::rename(payload, &site.version_root).map_err(ProductError::Publish)?;
+    if payload != site.stage {
         warnings.extend(cleanup_failure(&site.stage).map(|failure| failure.to_string()));
     }
     Ok(warnings)
+}
+
+#[cfg(not(windows))]
+fn publish_payload(source: &Path, target: &Path, job: &JobHandle) -> Result<(), ProductError> {
+    job.check_cancelled()?;
+    std::fs::rename(source, target).map_err(ProductError::Publish)
+}
+
+/// Windows can briefly refuse to move a tree containing binaries that just ran a check.
+/// Keep the publish atomic and retry only access and sharing errors, for at most ten seconds.
+#[cfg(windows)]
+fn publish_payload(source: &Path, target: &Path, job: &JobHandle) -> Result<(), ProductError> {
+    use std::time::Duration;
+    use windows_sys::Win32::Foundation::{
+        ERROR_ACCESS_DENIED, ERROR_LOCK_VIOLATION, ERROR_SHARING_VIOLATION,
+    };
+
+    for delay in [50, 100, 200, 400, 800, 1600, 2400, 4000] {
+        job.check_cancelled()?;
+        match std::fs::rename(source, target) {
+            Ok(()) => return Ok(()),
+            Err(error)
+                if !matches!(
+                    error
+                        .raw_os_error()
+                        .and_then(|code| u32::try_from(code).ok()),
+                    Some(ERROR_ACCESS_DENIED | ERROR_LOCK_VIOLATION | ERROR_SHARING_VIOLATION)
+                ) =>
+            {
+                return Err(ProductError::Publish(error));
+            }
+            Err(_) => std::thread::sleep(Duration::from_millis(delay)),
+        }
+    }
+    job.check_cancelled()?;
+    std::fs::rename(source, target).map_err(ProductError::Publish)
 }
 
 /// The registration of a runtime this application installed into `version_root`.
@@ -526,4 +568,43 @@ pub(super) fn remove_runtime_files(
         }
     }
     Ok(warnings)
+}
+
+#[cfg(test)]
+mod version_folder_tests {
+    use super::*;
+    use crate::product::ArchiveFormat;
+
+    #[test]
+    fn a_pep440_local_version_reaches_installation_but_unsafe_components_do_not() {
+        let mut plan = InstallPlan {
+            id: "freetoken".into(),
+            backend: "freetoken".into(),
+            label: "synthetic".into(),
+            version: "0.2.2+g9866a699f".into(),
+            platform: ProductPlatform::current(),
+            architecture: std::env::consts::ARCH.into(),
+            source: InstallSource::Archive {
+                url: "https://downloads.example.org/runtime.zip".into(),
+                sha256: "0".repeat(64),
+                format: ArchiveFormat::Zip,
+                executable: "python.exe".into(),
+                required_files: Vec::new(),
+                strip_components: 0,
+            },
+            validation_args: vec!["--version".into()],
+            known_download_bytes: None,
+            requirements: Vec::new(),
+            build: None,
+            variant: None,
+        };
+        validate_install_plan(&plan).unwrap();
+        plan.variant = Some("cuda13".into());
+        validate_install_plan(&plan).unwrap();
+        plan.version = "../0.2.2+cuda13".into();
+        assert!(validate_install_plan(&plan).is_err());
+        plan.version = "0.2.2+cuda13".into();
+        plan.id = "unsafe+id".into();
+        assert!(validate_install_plan(&plan).is_err());
+    }
 }

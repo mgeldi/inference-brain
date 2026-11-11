@@ -218,6 +218,7 @@ export const activityDe: Catalog['activity'] = {
       portSwitched: 'Der öffentliche Port wechselte auf ein anderes Modell',
       portSwitchFailed: 'Der Wechsel des öffentlichen Ports klappte nicht',
       keyNotStored: 'Der Schlüssel des öffentlichen Ports ließ sich nicht speichern',
+      keyStored: 'Der Schlüssel des öffentlichen Ports wurde gespeichert',
     },
   },
   gateway: {

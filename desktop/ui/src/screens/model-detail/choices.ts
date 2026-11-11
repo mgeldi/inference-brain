@@ -143,6 +143,7 @@ export function plain(field: string, value: string | null): string | null {
   if (value === null) return null;
   const word = value.trim().toLowerCase();
   if (field === KNOB.speculativeMode && word === 'draft-mtp') return 'mtp';
+  if (field === KNOB.speculativeMode && word === 'none') return 'off';
   if (field === KNOB.reasoningMode && word === 'none') return 'off';
   return word;
 }
@@ -155,14 +156,18 @@ function matches(preview: ProfilePreview | null, bundle: readonly KnobEdit[]): b
 /** The preset a launch is, for a model whose file says `mtpHead` of it, or `null` for a launch that is none. */
 export function presetOf(preview: ProfilePreview | null, mtpHead: boolean | null): PresetId | null {
   const presets = presetsFor(mtpHead);
-  // The most specific first: Speed and Balanced share their fields but for the draft length.
-  return [...PRESET_IDS].reverse().find((id) => matches(preview, presets[id])) ?? null;
+  // Without MTP, Speed and Balanced are identical. Use Balanced as their stable name.
+  const order = mtpHead === true ? [...PRESET_IDS].reverse() : PRESET_IDS;
+  return order.find((id) => matches(preview, presets[id])) ?? null;
 }
 
 /** Whether none of the knobs the presets state is set: the engine's own defaults, not a custom choice. */
 export function presetsUnset(preview: ProfilePreview | null, mtpHead: boolean | null): boolean {
   const fields = new Set(PRESET_IDS.flatMap((id) => presetsFor(mtpHead)[id].map((edit) => edit.field)));
-  return [...fields].every((field) => valueOf(preview, field) === null);
+  return [...fields].every((field) => {
+    const knob = knobNamed(preview, field);
+    return knob?.value == null || knob.source === 'default';
+  });
 }
 
 /** The level an engine's own word is read as; a word between the two (`medium`) is a custom one. */

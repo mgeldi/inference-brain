@@ -465,7 +465,7 @@ test.describe('toasts and announcements', () => {
     const toasts = page.getByRole('region', { name: /Notifications/ }).getByRole('listitem');
 
     await expect(toasts).toHaveCount(3);
-    await expect(toasts.last()).toContainText('unknown-model was stopped outside Inference Brain');
+    await expect(toasts.last()).toContainText('unknown-model stopped unexpectedly and remains stopped');
     await expect(toasts.filter({ hasText: 'Aster 35B-A3B was stopped' })).toHaveCount(0);
   });
 

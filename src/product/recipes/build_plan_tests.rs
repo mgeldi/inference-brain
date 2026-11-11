@@ -134,7 +134,9 @@ fn linux_with_a_card_and_no_vulkan_loader_installs_the_cpu_build_and_says_why() 
 
 #[test]
 fn windows_with_a_card_installs_the_vulkan_build_and_without_one_the_cpu_build() {
-    let plan = plan_on(ProductPlatform::Windows, &pc(rtx(), true, &[12, 13]));
+    let mut older = rtx();
+    older.gpu[0].driver = Some("611.90".into());
+    let plan = plan_on(ProductPlatform::Windows, &pc(older, true, &[]));
     assert_eq!(
         download(&plan),
         (
@@ -143,7 +145,10 @@ fn windows_with_a_card_installs_the_vulkan_build_and_without_one_the_cpu_build()
             37_345_851
         )
     );
-    assert_eq!(choice(&plan), (BuildKind::Vulkan, BuildWhy::CardVulkan));
+    assert_eq!(
+        choice(&plan),
+        (BuildKind::Vulkan, BuildWhy::NvidiaOldDriver)
+    );
     let bare = plan_on(
         ProductPlatform::Windows,
         &pc(HardwareInventory::default(), true, &[]),
@@ -153,6 +158,38 @@ fn windows_with_a_card_installs_the_vulkan_build_and_without_one_the_cpu_build()
         format!("llama-{LLAMA_RELEASE}-bin-win-cpu-x64.zip")
     );
     assert_eq!(choice(&bare), (BuildKind::Cpu, BuildWhy::NoCard));
+}
+
+#[test]
+fn windows_cuda_downloads_the_build_and_its_app_local_dlls_without_a_system_toolkit() {
+    let plan = plan_on(ProductPlatform::Windows, &pc(rtx(), false, &[]));
+    assert_eq!(choice(&plan), (BuildKind::Cuda, BuildWhy::NvidiaCuda));
+    assert_eq!(plan.known_download_bytes, Some(588_521_743));
+    let InstallSource::Archives {
+        parts,
+        executable,
+        required_files,
+        checks,
+        ..
+    } = plan.source
+    else {
+        panic!("Windows CUDA needs two archives");
+    };
+    assert_eq!(parts.len(), 2);
+    assert!(
+        parts[0]
+            .url
+            .ends_with("/b11960/llama-b11960-bin-win-cuda-13.4-x64.zip")
+    );
+    assert!(
+        parts[1]
+            .url
+            .ends_with("/b11960/cudart-llama-bin-win-cuda-13.4-x64.zip")
+    );
+    assert!(parts.iter().all(|part| part.dest.as_os_str().is_empty()));
+    assert_eq!(executable, PathBuf::from("llama-server.exe"));
+    assert!(required_files.contains(&PathBuf::from("cudart64_13.dll")));
+    assert_eq!(checks[0].args, ["--version"]);
 }
 
 #[test]
@@ -192,13 +229,13 @@ fn a_named_build_the_platform_has_no_file_for_is_refused() {
         ProductPlatform::Windows,
         "x86_64",
         "llama-cpp",
-        Some("cuda-13.4"),
+        Some("rocm-10.0"),
         &machine.facts(),
     )
     .unwrap_err();
     assert_eq!(
         error.to_string(),
-        "unsupported llama.cpp variant `cuda-13.4` for Windows"
+        "unsupported llama.cpp variant `rocm-10.0` for Windows"
     );
 }
 

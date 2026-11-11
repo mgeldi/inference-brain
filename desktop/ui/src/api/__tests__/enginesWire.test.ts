@@ -67,7 +67,7 @@ describe('what the shell writes for the engine facts', () => {
       EngineFactsSchema.parse(written(name)).backends.find((backend) => backend.backend === 'vllm');
     expect(route('linux_offers_on')?.guided).toBeNull();
     const ready = route('windows_ready');
-    expect(ready?.runs_on).toEqual(['WSL2']);
+    expect(ready?.runs_on).toEqual(['CUDA 13.2']);
     expect(ready?.pinned_version).toBe('0.29.0');
     expect(ready?.guided?.command).toBe('pip install vllm==0.29.0');
     expect(ready?.guided?.steps.map((step) => [step.id, step.done])).toEqual([
@@ -78,7 +78,7 @@ describe('what the shell writes for the engine facts', () => {
     ]);
     expect(ready?.guided?.steps[0]?.found).toBe('WSL 2 with Ubuntu-24.04');
     expect(route('windows_nothing')?.guided?.steps.map((step) => step.done)).toEqual([false, false, false, false]);
-    expect(route('windows_wsl_failed')?.guided?.steps.map((step) => step.done)).toEqual([false, true, false, false]);
+    expect(route('windows_wsl_failed')?.guided?.steps.map((step) => step.done)).toEqual([false, false, false, false]);
   });
 
   it('states the pin of each engine the recipes know and none for the others', () => {
@@ -92,8 +92,8 @@ describe('what the shell writes for the engine facts', () => {
       strata: '0.1.57',
       polystrata: null,
     });
-    expect(pins('windows_ready').freetoken).toBeNull();
-    expect(pins('windows_ready').strata).toBeNull();
+    expect(pins('windows_ready').freetoken).toBe('0.2.2+g9866a699f');
+    expect(pins('windows_ready').strata).toBe('0.1.57');
   });
 
   // M6 of the ob1a review: the fixture world once showed a pin the product does not have (b6871, 0.11.2),

@@ -1,4 +1,4 @@
-// The Expert view, below the Simple card and never moving it: the engine that reads the model file,
+// The Expert controls above the Simple card: the engine that reads the model file,
 // the typed profile of the model, the raw arguments with the order in which sources win, the two
 // names of the model, the findings of the model file and the context probe. Every setting an engine
 // cannot take stays visible with its reason; every setting a raw argument holds is locked and says

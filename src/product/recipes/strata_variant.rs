@@ -157,6 +157,14 @@ pub fn strata_variant(
     driver: Option<DriverVersion>,
     compute_cap: Option<ComputeCap>,
 ) -> Result<StrataVariant, VariantRefusal> {
+    variant_with_floor(driver, compute_cap, StrataVariant::oldest_driver())
+}
+
+pub(super) fn variant_with_floor(
+    driver: Option<DriverVersion>,
+    compute_cap: Option<ComputeCap>,
+    cuda12_floor: DriverVersion,
+) -> Result<StrataVariant, VariantRefusal> {
     let driver = driver.ok_or(VariantRefusal::DriverUnknown)?;
     if let Some(cap) = compute_cap
         && !StrataVariant::PREFERRED
@@ -165,7 +173,7 @@ pub fn strata_variant(
     {
         return Err(VariantRefusal::CardUnsupported { cap });
     }
-    let oldest = StrataVariant::oldest_driver();
+    let oldest = cuda12_floor;
     if driver < oldest {
         return Err(VariantRefusal::DriverTooOld {
             found: driver,
@@ -178,7 +186,13 @@ pub fn strata_variant(
     // lists cannot make this function guess.
     StrataVariant::PREFERRED
         .into_iter()
-        .find(|variant| variant.supports(cap) && driver >= variant.driver_floor())
+        .find(|variant| {
+            let floor = match variant {
+                StrataVariant::Cuda12 => cuda12_floor,
+                StrataVariant::Cuda13 => variant.driver_floor(),
+            };
+            variant.supports(cap) && driver >= floor
+        })
         .ok_or(VariantRefusal::DriverTooOld {
             found: driver,
             floor: oldest,

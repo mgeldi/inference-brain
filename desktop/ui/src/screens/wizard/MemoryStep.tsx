@@ -66,8 +66,11 @@ function Body({ row, nav }: { readonly row: ModelRow; readonly nav: Nav }) {
       <div className="@container">
         <div className="grid items-start gap-4 @min-[900px]:grid-cols-[minmax(0,664px)_minmax(260px,1fr)]">
           <Card aria-label={t('wizard.memory.group')} className="divide-y divide-line [&>*]:px-4 [&>*]:py-5">
-            <ContextControl detail={detail} />
-            <PresetControl detail={detail} />
+            {detail.shown === null ? (
+              <div aria-busy={detail.error === null} className="grid gap-3">
+                {detail.error === null ? <><Skeleton className="h-28 w-full" /><p>{t('modelDetail.loading')}</p></> : <Note>{detail.error}</Note>}
+              </div>
+            ) : <><ContextControl detail={detail} /><PresetControl detail={detail} /></>}
           </Card>
           <EstimateRail detail={detail} />
         </div>

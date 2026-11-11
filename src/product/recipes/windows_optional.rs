@@ -1,0 +1,236 @@
+//! Pinned portable CUDA packages for PolyStrata and the RTX 5090 port of NInfer on Windows.
+
+pub(super) use super::notes::{NINFER_MODEL, NINFER_REQUIREMENT, POLY_REQUIREMENT};
+use super::{PcFacts, RecipeError, strata};
+use crate::backend_kind::GpuVendor;
+use crate::product::engine_recommendation::Machine;
+use crate::product::types::{
+    ArchiveFormat, ArchivePart, GpuDevice, InstallPlan, InstallSource, ProductPlatform,
+    ValidationCheck,
+};
+use crate::product::{ComputeCap, DriverVersion};
+use std::path::PathBuf;
+
+pub(super) const POLY_VERSION: &str = "0.1.45-poly.7";
+pub(super) const NINFER_VERSION: &str = "0.9.1";
+
+const POLY_ENGINE: Zip = Zip {
+    url: "https://github.com/simplexai-labs/PolyStrata/releases/download/v0.1.45-poly.7/strata-poly-windows-x64-5337e9097187ea1c.zip",
+    sha256: "a1f40828de0d9f4c1ffa0b1f8d8689f2c16aa150ed3a147d92cff953fcaa72cf",
+    bytes: 164_619_212,
+};
+const POLY_SOURCE: Zip = Zip {
+    url: "https://codeload.github.com/simplexai-labs/PolyStrata/zip/fabae0d6445e524a1dc68b2c2fa99b53880f98e6",
+    sha256: "95b61cc403a4173a61e813166d137ff36febbc21a8cecb78f2477d94224c8b24",
+    bytes: 28_332_262,
+};
+const CUBLAS: Zip = Zip {
+    url: "https://files.pythonhosted.org/packages/f3/91/bda39230b7a4c102bb724c21b50823efc63544490a885fea0b604911c0ab/nvidia_cublas-13.0.2.14-py3-none-win_amd64.whl",
+    sha256: "5f7a90456b1392db60e28719547ba6e00696bfa81304b6887cf287f9edf2c1d7",
+    bytes: 401_887_280,
+};
+const NINFER: Zip = Zip {
+    url: "https://github.com/natpate/ninfer-windows/releases/download/v0.9.1/ninfer-windows-0.9.1-win64-cuda131.zip",
+    sha256: "d05f9df73feb43b47de23cb09ee9b9e79b040afb8d73ae30a0f4c93dea379060",
+    bytes: 450_215_373,
+};
+
+const PYTHON: &str = "python/python.exe";
+const POLY_HELP: &str = r#"
+import subprocess, sys
+from pathlib import Path
+
+root = Path(sys.executable).parent.parent
+sys.path.insert(0, str(root))
+import serve.server
+
+result = subprocess.run([str(root / 'engine-poly' / 'strata-poly.exe'), '--help'],
+                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=25,
+                        creationflags=subprocess.CREATE_NO_WINDOW)
+if result.returncode != 2 or b'usage: strata-poly --model' not in result.stdout:
+    sys.exit('PolyStrata help did not run: ' + result.stdout.decode(errors='replace'))
+"#;
+
+pub(super) fn polystrata(facts: &PcFacts<'_>) -> Result<InstallPlan, RecipeError> {
+    require_card(facts, "PolyStrata", POLY_REQUIREMENT, |gpu| {
+        gpu.compute_cap.is_some_and(supported_cap)
+            && gpu
+                .driver_version()
+                .is_some_and(|driver| driver >= DriverVersion::new(580, 88))
+    })?;
+    let parts = vec![
+        strata::windows_python_part(),
+        POLY_SOURCE.part("", 1, &["serve", "tools", "data", "LICENSE"]),
+        POLY_ENGINE.part("engine-poly", 0, &[]),
+        CUBLAS.part("engine-poly", 4, &["cublas64_13.dll", "cublasLt64_13.dll"]),
+    ];
+    let required = [
+        "serve/server.py",
+        "engine-poly/strata-poly.exe",
+        "engine-poly/strata-vision.exe",
+        "engine-poly/BUILD.json",
+        "engine-poly/cublas64_13.dll",
+        "engine-poly/cublasLt64_13.dll",
+    ];
+    Ok(InstallPlan {
+        id: "polystrata".into(),
+        backend: "polystrata".into(),
+        label: format!("PolyStrata {POLY_VERSION} (CUDA 13)"),
+        version: POLY_VERSION.into(),
+        platform: ProductPlatform::Windows,
+        architecture: "x86_64".into(),
+        known_download_bytes: total_bytes(&parts),
+        source: InstallSource::Archives {
+            parts,
+            executable: PYTHON.into(),
+            required_files: required.into_iter().map(PathBuf::from).collect(),
+            checks: vec![ValidationCheck {
+                label: "the PolyStrata server import and engine help".into(),
+                program: PYTHON.into(),
+                args: ["-B", "-I", "-c", POLY_HELP].map(String::from).to_vec(),
+            }],
+            system_requirements: Vec::new(),
+        },
+        validation_args: Vec::new(),
+        requirements: vec![POLY_REQUIREMENT.into()],
+        build: None,
+        variant: None,
+    })
+}
+
+pub(super) fn ninfer(facts: &PcFacts<'_>) -> Result<InstallPlan, RecipeError> {
+    require_card(facts, "NInfer", NINFER_REQUIREMENT, |gpu| {
+        windows_ninfer_card(&gpu.name)
+            && gpu
+                .compute_cap
+                .is_some_and(|cap| (cap.major, cap.minor) == (12, 0))
+            && gpu
+                .driver_version()
+                .is_some_and(|driver| driver >= DriverVersion::new(591, 44))
+    })?;
+    let program = "ninfer-serve.exe";
+    Ok(InstallPlan {
+        id: "ninfer".into(),
+        backend: "ninfer".into(),
+        label: format!("NInfer {NINFER_VERSION} (CUDA 13.1)"),
+        version: NINFER_VERSION.into(),
+        platform: ProductPlatform::Windows,
+        architecture: "x86_64".into(),
+        source: InstallSource::Archives {
+            parts: vec![NINFER.part("", 1, &[])],
+            executable: program.into(),
+            required_files: Vec::new(),
+            checks: vec![ValidationCheck {
+                label: "the NInfer server help".into(),
+                program: program.into(),
+                args: vec!["--help".into()],
+            }],
+            system_requirements: Vec::new(),
+        },
+        validation_args: Vec::new(),
+        known_download_bytes: Some(NINFER.bytes),
+        requirements: vec![NINFER_REQUIREMENT.into(), NINFER_MODEL.into()],
+        build: None,
+        variant: None,
+    })
+}
+
+pub(crate) fn windows_ninfer_card(name: &str) -> bool {
+    name.ends_with("RTX 5090")
+}
+
+pub(super) fn supported_cap(cap: ComputeCap) -> bool {
+    matches!((cap.major, cap.minor), (7, 5) | (8, 0..=9) | (12, 0))
+}
+
+pub(super) fn require_card(
+    facts: &PcFacts<'_>,
+    backend: &'static str,
+    requirement: &'static str,
+    supports: impl Fn(&GpuDevice) -> bool,
+) -> Result<(), RecipeError> {
+    let cards = Machine::of(facts.hardware).cards;
+    let supported = facts
+        .hardware
+        .gpu
+        .iter()
+        .zip(cards)
+        .any(|(gpu, card)| card.vendor == GpuVendor::Nvidia && supports(gpu));
+    if supported {
+        Ok(())
+    } else {
+        Err(RecipeError::WindowsCudaEngine {
+            backend,
+            requirement,
+        })
+    }
+}
+
+fn total_bytes(parts: &[ArchivePart]) -> Option<u64> {
+    parts.iter().map(|part| part.bytes).sum()
+}
+
+struct Zip {
+    url: &'static str,
+    sha256: &'static str,
+    bytes: u64,
+}
+
+impl Zip {
+    fn part(&self, dest: &str, strip_components: usize, include: &[&str]) -> ArchivePart {
+        ArchivePart {
+            url: self.url.into(),
+            sha256: self.sha256.into(),
+            bytes: Some(self.bytes),
+            format: ArchiveFormat::Zip,
+            dest: dest.into(),
+            strip_components,
+            include: include.iter().map(PathBuf::from).collect(),
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::product::recipes::{TestPc, find_on, support_matrix_for};
+
+    #[test]
+    fn portable_plans_are_offered_for_a_5090_without_a_toolkit() {
+        let mut pc = TestPc::default();
+        pc.hardware.gpu.push(GpuDevice {
+            name: "NVIDIA GeForce RTX 5090".into(),
+            driver: Some("621.01".into()),
+            compute_cap: Some(ComputeCap::new(12, 0)),
+            memory_mib: Some(32_768),
+        });
+        for (backend, version) in [("polystrata", POLY_VERSION), ("ninfer", NINFER_VERSION)] {
+            let platform = ProductPlatform::Windows;
+            let row = support_matrix_for(&platform)
+                .into_iter()
+                .find(|row| row.backend == backend)
+                .unwrap();
+            assert!(row.native_supported && row.install_available && !row.locally_qualified);
+            let plan = find_on(platform, "x86_64", backend, None, &pc.facts()).unwrap();
+            assert_eq!(plan.version, version);
+            let InstallSource::Archives { parts, checks, .. } = plan.source else {
+                panic!("expected a portable archive plan");
+            };
+            assert_eq!(plan.known_download_bytes, total_bytes(&parts));
+            assert!(!checks.is_empty());
+        }
+        pc.hardware.gpu[0].driver = Some("580.88".into());
+        assert!(polystrata(&pc.facts()).is_ok());
+        assert!(matches!(
+            ninfer(&pc.facts()),
+            Err(RecipeError::WindowsCudaEngine { .. })
+        ));
+        pc.hardware.gpu[0].name = "NVIDIA GeForce RTX 5080".into();
+        pc.hardware.gpu[0].driver = Some("621.01".into());
+        assert!(polystrata(&pc.facts()).is_ok());
+        assert!(matches!(
+            ninfer(&pc.facts()),
+            Err(RecipeError::WindowsCudaEngine { .. })
+        ));
+    }
+}

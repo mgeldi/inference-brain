@@ -61,6 +61,7 @@ export function Api() {
   const settings = useAppState((state) => state.product?.catalog.settings ?? null);
   const socket = useAppState((state) => state.product?.paths.socket ?? null);
   const model = useAppState((state) => state.dashboard?.status.model ?? null);
+  const windows = useAppState((state) => state.product?.hardware.os === 'windows');
   const copied = t('a11y.copied');
   const address = gateway === undefined || gateway === null ? null : publicAddress(gateway);
   const listening = gateway?.listening ?? true;
@@ -137,13 +138,13 @@ export function Api() {
           {address === null ? null : (
             <div className="grid gap-1">
               <span className="text-xs font-medium text-fg-2">{t('settings.api.chatExample')}</span>
-              <CopyRow value={chatExample(address, model)} copyLabel={t('settings.api.exampleCopy')} copiedLabel={copied} onCopy={copyText} code />
+              <CopyRow value={chatExample(address, model, windows)} copyLabel={t('settings.api.exampleCopy')} copiedLabel={copied} onCopy={copyText} code />
             </div>
           )}
           {socket === null ? null : (
             <div className="grid gap-1">
               <span className="text-xs font-medium text-fg-2">{t('settings.api.statusExample')}</span>
-              <CopyRow value={statusExample(socket)} copyLabel={t('settings.api.exampleCopy')} copiedLabel={copied} onCopy={copyText} code />
+              <CopyRow value={statusExample(socket, windows)} copyLabel={t('settings.api.exampleCopy')} copiedLabel={copied} onCopy={copyText} code />
             </div>
           )}
           {address === null ? null : (

@@ -180,7 +180,7 @@ pub(crate) struct LogMarkers {
     /// Every slot is idle: the engine can take a request.
     pub(crate) slots_idle: &'static str,
     /// The server socket is open; counts as ready when the engine never prints `slots_idle`.
-    pub(crate) listening: &'static str,
+    pub(crate) listening: &'static [&'static str],
     /// How long the start may take unless the catalog says otherwise.
     pub(crate) timeout: Duration,
 }

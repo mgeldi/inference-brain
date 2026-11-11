@@ -734,7 +734,7 @@
       {
         "runtime_id": "ninfer-0.7.0",
         "verification": "unverified",
-        "pinned_version": null,
+        "pinned_version": "0.9.1",
         "newer": null,
         "health": {
           "state": "broken",
@@ -754,7 +754,7 @@
         "backend": "vllm",
         "pinned_version": "0.29.0",
         "runs_on": [
-          "WSL2"
+          "CUDA 13.2"
         ],
         "guided": {
           "steps": [
@@ -784,25 +784,25 @@
       },
       {
         "backend": "ninfer",
-        "pinned_version": null,
+        "pinned_version": "0.9.1",
         "runs_on": [],
         "guided": null
       },
       {
         "backend": "freetoken",
-        "pinned_version": null,
+        "pinned_version": "0.2.2+g9866a699f",
         "runs_on": [],
         "guided": null
       },
       {
         "backend": "strata",
-        "pinned_version": null,
+        "pinned_version": "0.1.57",
         "runs_on": [],
         "guided": null
       },
       {
         "backend": "polystrata",
-        "pinned_version": null,
+        "pinned_version": "0.1.45-poly.7",
         "runs_on": [],
         "guided": null
       }
@@ -898,7 +898,7 @@
       {
         "runtime_id": "ninfer-0.7.0",
         "verification": "unverified",
-        "pinned_version": null,
+        "pinned_version": "0.9.1",
         "newer": null,
         "health": {
           "state": "broken",
@@ -918,7 +918,7 @@
         "backend": "vllm",
         "pinned_version": "0.29.0",
         "runs_on": [
-          "WSL2"
+          "CUDA 13.2"
         ],
         "guided": {
           "steps": [
@@ -948,25 +948,25 @@
       },
       {
         "backend": "ninfer",
-        "pinned_version": null,
+        "pinned_version": "0.9.1",
         "runs_on": [],
         "guided": null
       },
       {
         "backend": "freetoken",
-        "pinned_version": null,
+        "pinned_version": "0.2.2+g9866a699f",
         "runs_on": [],
         "guided": null
       },
       {
         "backend": "strata",
-        "pinned_version": null,
+        "pinned_version": "0.1.57",
         "runs_on": [],
         "guided": null
       },
       {
         "backend": "polystrata",
-        "pinned_version": null,
+        "pinned_version": "0.1.45-poly.7",
         "runs_on": [],
         "guided": null
       }
@@ -1077,7 +1077,7 @@
       {
         "runtime_id": "ninfer-0.7.0",
         "verification": "unverified",
-        "pinned_version": null,
+        "pinned_version": "0.9.1",
         "newer": null,
         "health": {
           "state": "broken",
@@ -1097,7 +1097,7 @@
         "backend": "vllm",
         "pinned_version": "0.29.0",
         "runs_on": [
-          "WSL2"
+          "CUDA 13.2"
         ],
         "guided": {
           "steps": [
@@ -1108,8 +1108,8 @@
             },
             {
               "id": "gpu",
-              "done": true,
-              "found": "NVIDIA GeForce RTX 5090, driver 581.42"
+              "done": false,
+              "found": null
             },
             {
               "id": "install",
@@ -1127,25 +1127,25 @@
       },
       {
         "backend": "ninfer",
-        "pinned_version": null,
+        "pinned_version": "0.9.1",
         "runs_on": [],
         "guided": null
       },
       {
         "backend": "freetoken",
-        "pinned_version": null,
+        "pinned_version": "0.2.2+g9866a699f",
         "runs_on": [],
         "guided": null
       },
       {
         "backend": "strata",
-        "pinned_version": null,
+        "pinned_version": "0.1.57",
         "runs_on": [],
         "guided": null
       },
       {
         "backend": "polystrata",
-        "pinned_version": null,
+        "pinned_version": "0.1.45-poly.7",
         "runs_on": [],
         "guided": null
       }

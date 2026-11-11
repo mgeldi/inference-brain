@@ -316,7 +316,7 @@ impl Sources {
                 .collect(),
             backends: BackendKind::ALL
                 .into_iter()
-                .map(|kind| self.backend_fact(kind, hardware))
+                .map(|kind| self.backend_fact(kind))
                 .collect(),
             configuration_error: None,
         }
@@ -331,6 +331,12 @@ impl Sources {
     ) -> EngineBuildFact {
         let build = self.builds.build_for(kind, runtime);
         let pinned = tested_version(kind, &self.platform);
+        // A managed archive can be verified at installation before model launches are qualified.
+        let tried = if self.platform == ProductPlatform::Windows && kind != BackendKind::LlamaCpp {
+            Vec::new()
+        } else {
+            verification::tried(kind, pinned)
+        };
         let managed = registration.ownership == RuntimeOwnership::Managed;
         let newer = if read.offers_enabled && managed {
             read.feed.newer(kind, registration)
@@ -344,7 +350,7 @@ impl Sources {
                 rules: !kind.spec().features.is_empty(),
                 managed: managed || read_from_files(registration),
                 version: &registration.version,
-                tried: &verification::tried(kind, pinned),
+                tried: &tried,
             }),
             pinned_version: pinned.map(str::to_owned),
             newer,
@@ -369,17 +375,17 @@ impl Sources {
         )
     }
 
-    fn backend_fact(&self, kind: BackendKind, hardware: &HardwareInventory) -> EngineBackendFact {
+    fn backend_fact(&self, kind: BackendKind) -> EngineBackendFact {
         let route = guided_route(kind, &self.platform);
         EngineBackendFact {
             backend: kind.as_str().to_owned(),
             pinned_version: tested_version(kind, &self.platform).map(str::to_owned),
-            runs_on: route
-                .as_ref()
-                .map(|route| route.layer.to_owned())
-                .into_iter()
-                .collect(),
-            guided: route.map(|route| guided::steps(&route.command, hardware, &*self.wsl)),
+            runs_on: if self.platform == ProductPlatform::Windows && kind == BackendKind::Vllm {
+                vec!["CUDA 13.2".into()]
+            } else {
+                Vec::new()
+            },
+            guided: route.map(|route| guided::steps(&route.command, &*self.wsl)),
         }
     }
 }

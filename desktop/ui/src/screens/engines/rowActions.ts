@@ -26,7 +26,7 @@ export function primaryOf(row: Row, system: System, installing: boolean): Primar
   // A build of the configuration is the owner's: there is nothing to repair from here, and the row opens its panel when it is chosen.
   if (row.status === 'broken') return row.runtime.ownership === 'configured' ? null : { kind: 'repair', reason: null };
   if (row.update !== null) return { kind: 'update', reason: null };
-  // The build runs on the processor and this PC can run one that uses the card.
+  // The service offers a different build supported by this PC.
   if ((row.compute?.switch ?? null) !== null) return { kind: 'switch', reason: null };
   if (row.verification === 'untested' && row.runtime.ownership !== 'configured') return { kind: 'test', reason: 'engines.reason.test' };
   return null;

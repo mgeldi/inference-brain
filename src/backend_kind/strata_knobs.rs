@@ -99,6 +99,12 @@ pub(super) const STRATA_KNOBS: &[KnobDecl] = &[
     KnobDecl::new(Knob::Passthrough, "mtp", &["--mtp"], ValueRule::NonEmpty),
     KnobDecl::new(
         Knob::Passthrough,
+        "ple_shard",
+        &["--ple-shard"],
+        ValueRule::NonEmpty,
+    ),
+    KnobDecl::new(
+        Knob::Passthrough,
         "ple_file",
         &["--ple-file"],
         ValueRule::NonEmpty,
@@ -449,6 +455,11 @@ pub(super) const STRATA_FEATURES: &[FeatureDecl] = &[
 /// The runtime holds the PolyStrata engine (`engine-poly/strata-poly`): a build with it is the
 /// `poly` variant of the Strata family.
 pub(crate) const POLY_ENGINE: Feature = Feature("poly-engine");
+pub(crate) const POLY_ENGINE_PATH: &str = if cfg!(windows) {
+    "engine-poly/strata-poly.exe"
+} else {
+    "engine-poly/strata-poly"
+};
 
 /// The rule behind [`POLY_ENGINE`]: the file exists. A runtime directory without it holds the main
 /// line (the rule is absent); a directory the rule cannot read says nothing.
@@ -456,7 +467,7 @@ pub(super) const POLY_ENGINE_RULE: FeatureDecl = FeatureDecl {
     feature: POLY_ENGINE,
     detect: Detect::FileExists {
         anchor: Anchor::RuntimeDir,
-        path: "engine-poly/strata-poly",
+        path: POLY_ENGINE_PATH,
     },
 };
 

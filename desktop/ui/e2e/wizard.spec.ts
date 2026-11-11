@@ -440,7 +440,7 @@ test.describe('the_wizard_runs_to_the_end_in_the_fixture_without_a_daemon', () =
     await open(page, 'scenario=empty&lang=en&setup=off');
     await expect(page.getByText('Looking for installs of other programs is not available in this build yet.')).toBeVisible();
     await advance(page, 4);
-    await expect(page.getByText('No suggestions are available in this build yet. Choose a model file you already have.')).toBeVisible();
+    await expect(page.getByText('This list has no tested models for the selected engine. Search Hugging Face or choose a model file you already have.')).toBeVisible();
     await advance(page, 7);
     await expect(heading(page)).toHaveText('Ready · picked-model-q4 · GPU');
   });

@@ -537,6 +537,44 @@ fn a_managed_cuda_build_is_offered_the_newest_stable_build_of_its_variant() {
 }
 
 #[test]
+fn a_windows_cuda_update_needs_the_build_and_its_dll_archive_from_the_release() {
+    let temp = TempDir::new("llama-feed-windows-cuda");
+    let root = paths(&temp);
+    let installed = managed(&temp, "b11960", "b11960-cuda-13.4", "ggml-cuda.dll");
+    let engine = asset(
+        "llama-b12100-bin-win-cuda-13.4-x64.zip",
+        'a',
+        100,
+        "github.com",
+    );
+    let dlls = asset(
+        "cudart-llama-bin-win-cuda-13.4-x64.zip",
+        'b',
+        200,
+        "github.com",
+    );
+    let feed = CachedLlamaFeed::new(root.clone(), ProductPlatform::Windows);
+    write_document(&root, "b12100", vec![engine.clone()]);
+    assert!(
+        feed.reads()
+            .newer(BackendKind::LlamaCpp, &installed)
+            .is_none()
+    );
+
+    write_document(&root, "b12100", vec![engine, dlls.clone()]);
+    let offer = feed
+        .reads()
+        .newer(BackendKind::LlamaCpp, &installed)
+        .unwrap();
+    assert_eq!(offer.plan.known_download_bytes, Some(300));
+    let InstallSource::Archives { parts, .. } = offer.plan.source else {
+        panic!("both release archives are required");
+    };
+    assert_eq!(parts[1].url, recipe_url(&dlls.name));
+    assert_eq!(parts[1].sha256, dlls.sha256);
+}
+
+#[test]
 fn a_cpu_build_is_offered_the_cpu_file_and_its_folder_is_the_build_alone() {
     let temp = TempDir::new("llama-feed-cpu-offer");
     let root = paths(&temp);

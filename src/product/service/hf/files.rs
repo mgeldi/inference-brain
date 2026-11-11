@@ -40,8 +40,8 @@ const UNQUANTISED: [&str; 6] = ["BF16", "F16", "F32", "FP16", "FP32", "Q8"];
 /// What one machine can hold, in the words the recommendation states.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub(super) struct FitBudget {
-    /// What is being filled: a card's name, or `the system memory`.
-    pub(super) device: String,
+    /// The GPU that is being filled, or `None` for system memory.
+    pub(super) gpu: Option<String>,
     /// How much of it is treated as available, in bytes.
     pub(super) bytes: u64,
 }
@@ -101,8 +101,12 @@ pub(super) struct RepoFiles {
 pub(super) struct QuantFit {
     /// The file chosen, when one fits.
     pub(super) chosen: Option<HubFile>,
-    /// Why that one, in words a window shows as it stands.
+    /// The English explanation for older clients.
     pub(super) reason: String,
+    /// Static capacity, separate from live free memory reported by the daemon.
+    pub(super) budget: FitBudget,
+    /// Space held for the engine and its cache.
+    pub(super) reserve_bytes: u64,
 }
 
 impl RepoFiles {
@@ -180,6 +184,8 @@ impl RepoFiles {
         QuantFit {
             chosen: fitting.cloned(),
             reason,
+            budget: budget.clone(),
+            reserve_bytes: FIT_HEADROOM_BYTES,
         }
     }
 
@@ -196,7 +202,7 @@ impl RepoFiles {
         let budget_words = format!(
             "{} on {} ({} of it, with {} kept free for the key/value cache and the engine)",
             human::bytes(budget.bytes),
-            budget.device,
+            budget.gpu.as_deref().unwrap_or("the system memory"),
             human::bytes(usable),
             human::bytes(FIT_HEADROOM_BYTES)
         );
@@ -295,16 +301,15 @@ pub(super) fn budget_of(hardware: &HardwareInventory) -> Option<FitBudget> {
         .iter()
         .filter_map(|card| {
             card.memory_mib.map(|mib| FitBudget {
-                device: card.name.clone(),
+                gpu: Some(card.name.clone()),
                 bytes: mib.saturating_mul(1024 * 1024),
             })
         })
         .max_by_key(|budget| budget.bytes)
         .or_else(|| {
-            hardware.memory_bytes.map(|bytes| FitBudget {
-                device: "the system memory".to_owned(),
-                bytes,
-            })
+            hardware
+                .memory_bytes
+                .map(|bytes| FitBudget { gpu: None, bytes })
         })
 }
 

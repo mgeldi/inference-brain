@@ -53,6 +53,8 @@ function RecommendChoice({ product, nav }: { readonly product: ProductSnapshot; 
   const build = usePlanBuild(chosen, machine);
   const cpuBuild = usesProcessor(build) ? t('wizard.recommend.engineRoute.cpuBuild', { why: planBuildWords(i18n, build) }) : null;
   const judged = judgedWords(i18n, machine);
+  const bestEngine = product.engine_ranking.engines[0];
+  const showStrata = product.hardware.os === 'windows' && bestEngine?.backend === 'strata' && bestEngine.recommended && bestEngine.route.kind === 'automatic';
 
   const manually = (): void => {
     nav.go('engine');
@@ -87,6 +89,7 @@ function RecommendChoice({ product, nav }: { readonly product: ProductSnapshot; 
     <StepShell step="recommend" onGo={nav.go} onBack={nav.back} primary={primary}>
       <StepHead title={t('wizard.recommend.title')} lead={t('wizard.recommend.lead')} />
       {judged === null ? null : <Note className="mb-4">{judged}</Note>}
+      {showStrata ? <Note className="mb-4">{t('wizard.recommend.strataPrepared', { manual: t('wizard.recommend.chooseManually') })}</Note> : null}
       <Purposes
         value={purpose}
         onChange={(next) => {

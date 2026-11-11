@@ -1,15 +1,16 @@
 // The words and figures of the Hugging Face panel, put together from the catalog and the library's
-// own data, so that a component holds no string. The library's sentences (the reason a quant was
-// chosen, a refusal of the hub) are shown as they stand: they are its words, in English.
+// own data, so that a component holds no string.
 import type { HubFile, RepoHit } from '../../api/huggingface';
 import type { I18n } from '../../i18n';
 import type { Verdict } from '../models/words';
-import { bytesText } from '../models/words';
+import { bytesText as modelBytesText } from '../models/words';
 import { SPACE, MIDDLE_DOT } from '../../lib/symbols';
 import type { RepoFit } from './model';
 import { quantOf } from './model';
 
-export { bytesText };
+export function bytesText(bytes: number, i18n: I18n): string {
+  return modelBytesText(bytes, i18n);
+}
 
 /** `1.2M`, `340`, `12K`: a count of downloads or likes, in the language's own compact form. */
 export function compact(i18n: I18n, value: number): string {

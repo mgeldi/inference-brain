@@ -97,6 +97,14 @@ impl ProductWatch {
         if let Some(watch) = &self.autostart {
             watch.apply(&mut snapshot);
         }
+        self.changed_snapshot(snapshot)
+    }
+
+    /// Deduplicates one already sampled state; live free-disk readings may change between polls.
+    pub(super) fn changed_snapshot(
+        &mut self,
+        snapshot: ProductSnapshot,
+    ) -> Option<ProductSnapshot> {
         let print = fingerprint(&snapshot);
         if print.is_some() && print == self.seen {
             return None;

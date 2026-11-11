@@ -117,7 +117,7 @@ fn the_token_prints_nothing_and_leaves_no_trace_in_the_words() {
 fn quant_is_chosen_by_vram_fit_with_a_stated_reason() {
     let files = quant_fixture();
     let big = FitBudget {
-        device: "Widget GPU".to_owned(),
+        gpu: Some("Widget GPU".to_owned()),
         bytes: 24 * 1024 * 1024 * 1024,
     };
     let fit = files.fit(&big);
@@ -145,7 +145,7 @@ fn quant_is_chosen_by_vram_fit_with_a_stated_reason() {
     }
     // A device half the size fits the quant that fits it, and says which two were refused.
     let small = FitBudget {
-        device: "Little GPU".to_owned(),
+        gpu: Some("Little GPU".to_owned()),
         bytes: 6 * 1024 * 1024 * 1024,
     };
     let fit = files.fit(&small);
@@ -164,7 +164,7 @@ fn quant_is_chosen_by_vram_fit_with_a_stated_reason() {
     }
     // And a device that fits nothing is told so, with the smallest file and the deficit.
     let tiny = FitBudget {
-        device: "Tiny GPU".to_owned(),
+        gpu: Some("Tiny GPU".to_owned()),
         bytes: 2 * 1024 * 1024 * 1024,
     };
     let fit = files.fit(&tiny);
@@ -229,7 +229,7 @@ fn the_budget_of_a_machine_is_the_biggest_card_it_names() {
         ..HardwareInventory::default()
     };
     let budget = budget_of(&two_cards).expect("a card is named");
-    assert_eq!(budget.device, "Big");
+    assert_eq!(budget.gpu.as_deref(), Some("Big"));
     assert_eq!(budget.bytes, 24576 * 1024 * 1024);
     // No card, and the host's memory is the budget.
     let host_only = HardwareInventory {
@@ -237,13 +237,13 @@ fn the_budget_of_a_machine_is_the_biggest_card_it_names() {
         ..HardwareInventory::default()
     };
     let budget = budget_of(&host_only).expect("the host memory is named");
-    assert_eq!(budget.device, "the system memory");
+    assert_eq!(budget.gpu, None);
     assert_eq!(budget.bytes, 32 * 1024 * 1024 * 1024);
     // Neither: the fit recommends nothing, and says so.
     assert!(budget_of(&HardwareInventory::default()).is_none());
     let files = quant_fixture();
     let fit = files.fit(&FitBudget {
-        device: "nothing".to_owned(),
+        gpu: None,
         bytes: 0,
     });
     assert_eq!(fit.chosen, None);
@@ -489,7 +489,7 @@ fn the_fit_never_chooses_a_shard_a_projector_or_an_importance_matrix() {
         sibling("mmproj-Widget-7B-F16.gguf", 6 * gib),
     ]}));
     let fit = files.fit(&FitBudget {
-        device: "Widget GPU".to_owned(),
+        gpu: Some("Widget GPU".to_owned()),
         bytes: 24 * gib,
     });
     let chosen = fit.chosen.expect("the one complete model fits");
@@ -503,7 +503,7 @@ fn the_fit_never_chooses_a_shard_a_projector_or_an_importance_matrix() {
     let parts =
         listing(&json!({ "siblings": [sibling("Widget-7B-Q8_0-00001-of-00002.gguf", gib)] }));
     let fit = parts.fit(&FitBudget {
-        device: "Widget GPU".to_owned(),
+        gpu: Some("Widget GPU".to_owned()),
         bytes: 24 * gib,
     });
     assert_eq!(fit.chosen, None);

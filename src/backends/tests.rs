@@ -800,7 +800,7 @@ const EXPECTED: &[(&str, Expected)] = &[
                 args: &[
                     "-c", "@polystrata-adapter", "--runtime-dir", "@root/runtime",
                     "--server-script", "@root/runtime/serve/server.py",
-                    "--engine-exe", "@root/runtime/engine-poly/strata-poly",
+                    "--engine-exe", "@polystrata-engine",
                     "--expert-profile", "@root/prompt-cache/expert-profiles/polystrata-test-1cbf49659e27a2c9.experts",
                     "--model", "@root/models/polystrata-test/weights/model-00001-of-00003.gguf",
                     "--served-model-name", "polystrata-test", "--host", "127.0.0.1",
@@ -824,7 +824,7 @@ const EXPECTED: &[(&str, Expected)] = &[
                 args: &[
                     "-c", "@polystrata-adapter", "--runtime-dir", "@root/runtime",
                     "--server-script", "@root/runtime/serve/server.py",
-                    "--engine-exe", "@root/runtime/engine-poly/strata-poly",
+                    "--engine-exe", "@polystrata-engine",
                     "--expert-profile", "@root/prompt-cache/expert-profiles/polystrata-test-1cbf49659e27a2c9.experts",
                     "--model", "@root/models/polystrata-test/weights/model-00001-of-00003.gguf",
                     "--served-model-name", "polystrata-test", "--host", "127.0.0.1",
@@ -877,6 +877,16 @@ fn portable(expected: &Expected, index: usize, text: String) -> String {
     }
 }
 
+fn pinned_arg(root: &str, text: &str) -> String {
+    let expanded = text.replace("@root", root);
+    match text {
+        "@root/runtime/engine/strata" | "@root/runtime/engine/strata-vision" => {
+            format!("{expanded}{}", std::env::consts::EXE_SUFFIX)
+        }
+        _ => expanded,
+    }
+}
+
 /// Checks `cases` (in the order of `all_cases_with`) against [`EXPECTED`], argument by argument
 /// through [`portable`].
 fn assert_pinned(root: &TempDir, cases: Vec<Case>) {
@@ -884,7 +894,13 @@ fn assert_pinned(root: &TempDir, cases: Vec<Case>) {
     let expand = |text: &str| match text {
         "@strata-adapter" => include_str!("strata_adapter.py").to_string(),
         "@polystrata-adapter" => include_str!("polystrata_adapter.py").to_string(),
-        other => other.replace("@root", &root_text),
+        "@polystrata-engine" => root
+            .path()
+            .join("runtime")
+            .join(crate::backend_kind::strata_knobs::POLY_ENGINE_PATH)
+            .display()
+            .to_string(),
+        other => pinned_arg(&root_text, other),
     };
     assert_eq!(
         cases.len(),

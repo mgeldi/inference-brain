@@ -155,7 +155,7 @@ export function SubNav({ groups, active, onGo, className, ...rest }: SubNavProps
     <nav
       {...rest}
       aria-label={t('settings.nav.label')}
-      className={cn('min-w-0 @min-[720px]:sticky @min-[720px]:top-0 @min-[720px]:self-start', className)}
+      className={cn('sticky top-0 z-10 min-w-0 bg-panel @min-[720px]:max-h-[calc(100dvh-7rem)] @min-[720px]:self-start @min-[720px]:overflow-y-auto', className)}
     >
       <ul className="m-0 flex list-none gap-1 overflow-x-auto p-0 pb-1 [mask-image:linear-gradient(to_right,black_calc(100%-40px),transparent)] @min-[720px]:grid @min-[720px]:gap-px @min-[720px]:overflow-visible @min-[720px]:pb-0 @min-[720px]:[mask-image:none]">
         {groups.map((group) => (

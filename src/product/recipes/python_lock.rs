@@ -7,7 +7,7 @@
 //! module reads it back (`pinned_version`), and the installer asks for the text by the id and digest
 //! a plan carries (`by_reference`), so a plan that names another lock is refused.
 //!
-//! Start at [`for_engine`]. Only Linux x86-64 has locks today.
+//! Start at [`for_engine`] for the Linux locks, or [`by_reference`] for an install plan.
 use super::python_lock_data::LOCKS;
 use crate::product::types::PythonLockRef;
 use sha2::{Digest, Sha256};
@@ -77,7 +77,9 @@ impl PythonLock {
     pub(crate) fn package_count(&self) -> usize {
         self.text
             .lines()
-            .filter(|line| !line.starts_with(['#', ' ', '\t']) && line.contains("=="))
+            .filter(|line| {
+                !line.starts_with(['#', ' ', '\t']) && (line.contains("==") || line.contains(" @ "))
+            })
             .count()
     }
 }
@@ -99,6 +101,7 @@ pub(crate) fn pinned_version(engine: &str) -> Option<&'static str> {
 pub(crate) fn by_reference(reference: &PythonLockRef) -> Option<&'static PythonLock> {
     LOCKS
         .iter()
+        .chain(super::windows_python::LOCKS.iter())
         .find(|lock| lock.id() == reference.id && lock.sha256() == reference.sha256)
 }
 

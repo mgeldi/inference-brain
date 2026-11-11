@@ -211,6 +211,7 @@ pub(crate) fn speed_of(offer: &Offer, placement: &Placement, world: &World<'_>) 
                 // One decimal, as the engine ranking shows a measured figure.
                 tokens_per_second: (measured.tokens_per_second * 10.0).round() / 10.0,
                 build: measured.build,
+                flavour: measured.flavour,
                 build_differs: measured.build_differs,
                 measured_on: measured.measured_on,
                 vram_mib: measured.card_mib,

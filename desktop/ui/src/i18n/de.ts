@@ -126,7 +126,7 @@ export const de: Catalog = {
     openLogs: 'Logs öffnen',
   },
   notice: {
-    modelStoppedFromOutside: '{model} wurde außerhalb von Inference Brain gestoppt',
+    modelStoppedFromOutside: '{model} wurde unerwartet beendet und bleibt gestoppt',
     modelReloaded: '{model} ist wieder geladen',
     resumeGaveUp: 'Inference Brain versucht nicht mehr, {model} zurückzuholen',
     daemonGone: 'Der Hintergrunddienst antwortet nicht mehr',
@@ -373,6 +373,7 @@ export const de: Catalog = {
       pathHint: 'Eine .gguf-Datei oder der Ordner mit den Gewichten',
       chooseFile: 'Datei wählen',
       chooseFolder: 'Ordner wählen',
+      allFiles: 'Alle Dateien',
       name: 'Name',
       nameHint: 'Erscheint in den Listen. Der kurze Schlüssel wird daraus gebildet.',
       engine: 'Engine',
@@ -495,6 +496,8 @@ export const de: Catalog = {
         hostForbidden: 'Der Hintergrunddienst hat den Test wegen der Adresse abgewiesen, an die er gesendet wurde. Details stehen in den Logs.',
         keyMissing: 'Der Schlüssel für Apps wurde im Schlüsselbund des Systems nicht gefunden, der Test wurde deshalb nicht gesendet. Ein Neustart des Hintergrunddienstes erzeugt einen neuen.',
         keyUnreadable: 'Der Schlüsselbund des Systems hat nicht geantwortet, der Schlüssel ließ sich deshalb nicht lesen. Entsperren und erneut versuchen.',
+        tokenLimit: 'Das Modell hat das Testlimit von 128 Tokens ohne sichtbare Antwort erreicht. Das Denkbudget reduzieren oder Denken ausschalten und erneut versuchen.',
+        noContent: 'Das Modell hat keine sichtbare Antwort geliefert. Einen anderen Prompt versuchen; Details stehen in den Logs.',
       },
     },
     // Der Streifen des laufenden Modells oben auf der Startseite: was das Modell ist, der Zustand mit
@@ -576,6 +579,9 @@ export const de: Catalog = {
       gpuUnit: '/ {total} GB',
       gpuSummary: '{used} von {total} GB GPU-Speicher belegt',
       gpuUnreadable: 'Die GPU ließ sich nicht auslesen, darum fehlt ihr Speicher.',
+      modelGpuUnknown: 'Der Treiber meldet keinen GPU-Speicher für diesen Modellprozess. Sein Anteil am Gesamtverbrauch ist unbekannt.',
+      meterBarUnknown: '{pool}: {used} von {total} {unit} belegt; der Anteil des Modells ist unbekannt',
+      unattributed: 'Nicht zugeordnet',
       legendModel: 'Modell',
       legendOthers: 'Andere Apps',
       legendLoan: '{holder} (Ausleihe)',
@@ -670,7 +676,6 @@ export const de: Catalog = {
       keysUnreadable: 'Anfragen werden abgewiesen: kein Schlüssel im Schlüsselbund des Systems',
       performanceMissing: 'Der PC ist nicht im Leistungsprofil',
       performanceBack: 'Der PC ist wieder im Leistungsprofil',
-      ranFor: 'lief {time}',
       loadedIn: 'geladen in {time}',
     },
     setup: {
@@ -697,6 +702,7 @@ export const de: Catalog = {
     family: {
       llama: { name: 'llama.cpp', desc: 'GGUF, GPU und Arbeitsspeicher gemischt' },
       strata: { name: 'Strata', desc: 'Sehr große MoE-Modelle mit Auslagerung' },
+      polystrata: { name: 'PolyStrata', desc: 'MoE-Modelle in einer Datei mit Auslagerung' },
       ninfer: { name: 'NInfer', desc: 'Eigene Formate, schnell auf einer GPU' },
       vllm: { name: 'vLLM', desc: 'Viele parallele Anfragen, nur GPU' },
       freetoken: { name: 'FreeToken', desc: 'Klein und sparsam, auch nur mit CPU' },
@@ -756,6 +762,7 @@ export const de: Catalog = {
       untested: 'Ungetestet',
       untestedWhy: 'Nicht mit Inference Brain erprobt',
       unverified: 'Noch nicht geprüft',
+        installChecked: 'Installation geprüft',
       installedByApp: 'Von Inference Brain installiert',
       adoptedKept: 'Übernommen, unverändert',
       configured: 'Aus der Konfiguration',
@@ -860,7 +867,7 @@ export const de: Catalog = {
       done: 'erledigt',
       detected: 'Erkannt: {found}',
       wsl: { title: 'WSL2 aktivieren', body: 'Braucht Administratorrechte: In PowerShell als Administrator wsl --install ausführen.' },
-      gpu: { title: 'GPU in WSL sichtbar', body: 'Der NVIDIA-Treiber für Windows gibt WSL die GPU. In Ubuntu ist nichts zu installieren.' },
+      gpu: { title: 'GPU in WSL sichtbar', body: 'Die WSL-Distribution öffnen, damit Inference Brain prüfen kann, ob sie die GPU über den Windows-Treiber sieht.' },
       install: { title: '{engine} in Ubuntu installieren', body: 'In einem Ubuntu-Fenster ausführen. Dauert etwa 5 Minuten.' },
       check: { title: 'Prüfen und übernehmen', body: 'Sucht {engine} in WSL und startet es einmal kurz zum Test.' },
       testedNote: '{version} ist die getestete Version.',
@@ -886,7 +893,7 @@ export const de: Catalog = {
       noteLinuxLead: 'Unter Linux',
       noteLinux: 'installiert Inference Brain vLLM selbst in eine eigene Umgebung.',
       noteWindowsLead: 'Unter Windows',
-      noteWindows: 'läuft vLLM in WSL2 und wird in geführten Schritten eingerichtet.',
+      noteWindows: 'lässt sich vLLM nativ installieren. Der Linux-Build läuft über WSL2.',
     },
     details: {
       version: 'Version',
@@ -908,6 +915,7 @@ export const de: Catalog = {
       verification: 'Von Inference Brain getestet',
       matchesTested: 'dieser Build ist diese Version',
       differsTested: 'dieser Build ist eine andere Version',
+      installChecked: 'Download und Installationsprüfung waren erfolgreich. Ob ein Modell mit dieser Engine auf diesem PC läuft, ist eine eigene Prüfung und wurde hier noch nicht bestätigt.',
       untestedBody:
         'Diese Version wurde nicht mit Inference Brain erprobt. Sie kann funktionieren; geprüft hat es niemand.',
       brokenLead: 'Braucht Reparatur.',
@@ -934,7 +942,7 @@ export const de: Catalog = {
       label: 'Variante',
       kind: { cpu: 'CPU-Variante', vulkan: 'Vulkan-Variante', cuda: 'CUDA-Variante', rocm: 'ROCm-Variante', unknown: 'Variante' },
       why: {
-        nvidia_cuda: 'CUDA, gemacht für die NVIDIA-Grafikkarte dieses PCs. Treiber und CUDA-Bibliotheken auf diesem PC passen dazu.',
+        nvidia_cuda: 'CUDA für die NVIDIA-Grafikkarte dieses PCs. Der installierte Treiber passt.',
         nvidia_no_cuda: 'Vulkan, für die NVIDIA-Grafikkarte dieses PCs. Die schnellere CUDA-Variante braucht die CUDA-Bibliotheken, die auf diesem PC fehlen.',
         nvidia_old_cuda:
           'Vulkan, für die NVIDIA-Grafikkarte dieses PCs. Die CUDA-Variante braucht CUDA-Bibliotheken ab Version 12.8 (oder ab 13.4), und die auf diesem PC erreichen das nicht.',
@@ -1115,16 +1123,25 @@ export const de: Catalog = {
     note: {
       untested: 'Nicht jedes Modell wurde mit dieser Engine auf jedem PC ausprobiert.',
       nvidiaCuda13: 'Linux auf einem 64-Bit-PC und eine NVIDIA-Grafikkarte mit Treiber 580 oder neuer.',
+      llamaWindowsCuda: 'NVIDIA Turing oder neuer und ein Treiber ab R615. Inference Brain installiert die CUDA-13.4-DLLs direkt neben llama.cpp.',
       vllmWindows: 'vLLM gibt es nicht als Windows-Version; unter Windows läuft es in WSL2.',
+      vllmWindowsCuda: 'Die native Windows-Version von vLLM braucht eine NVIDIA RTX der Serie 20, 30, 40 oder 50 mit Treiber 595.58 oder neuer.',
+      freetokenWindowsCuda: 'FreeToken braucht unter Windows eine NVIDIA RTX der Serie 20, 30, 40 oder 50 mit Treiber 580.88 oder neuer.',
+      windowsPythonBundled: 'Der Installer bringt Python und die CUDA-Bibliotheken mit. Der Download umfasst mehrere Gigabyte.',
+      polyWindowsCuda: 'Windows x64 und eine NVIDIA RTX der Serie 20, 30, 40 oder 50 mit Treiber 580.88 oder neuer.',
+      ninferWindowsCuda: 'Windows 11 x64 und eine NVIDIA GeForce RTX 5090 mit Treiber 591.44 oder neuer.',
+      ninferWindowsModel: 'Dieser Windows-Build braucht eine .ninfer-Modelldatei im Format der Version 3.',
       freetokenWindows:
         'Das Python-Paket von FreeToken lässt sich nur unter Linux installieren; unter Windows eine vorhandene Installation übernehmen.',
       strataInstaller:
-        'Inference Brain installiert Strata nur unter Linux mit einer NVIDIA-Grafikkarte. Liegt Strata schon auf diesem PC, lässt es sich übernehmen.',
+        'Inference Brain installiert Strata auf 64-Bit-PCs mit Linux oder Windows und einer NVIDIA-Grafikkarte. Eine vorhandene Installation lässt sich übernehmen.',
       nvidiaStrata: 'Linux auf einem 64-Bit-PC und eine NVIDIA-Grafikkarte mit Treiber 575.51 oder neuer.',
+      nvidiaStrataWindows: 'Windows auf einem 64-Bit-PC und eine NVIDIA-Grafikkarte mit Treiber 576.02 oder neuer.',
       strataRuntimeOnly:
         'Inference Brain installiert Strata und seine Engine, aber kein Modell. Ein Modell muss noch für Strata vorbereitet werden, bevor es laufen kann.',
       strataDriverNewer: 'Eine NVIDIA-Grafikkarte mit Treiber 580.65 oder neuer.',
       strataDriverOlder: 'Eine NVIDIA-Grafikkarte mit Treiber 575.51 oder neuer.',
+      strataWindowsDriverOlder: 'Eine NVIDIA-Grafikkarte mit Treiber 576.02 oder neuer.',
       strataSystem:
         'Ein halbwegs aktuelles Linux, zum Beispiel Ubuntu 22.04 oder neuer. Das wird geprüft, bevor etwas heruntergeladen wird.',
       strataDiskNewer: 'Etwa 1,4 GiB Speicherplatz nach der Installation, 2,1 GiB während der Installation.',

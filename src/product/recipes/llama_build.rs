@@ -25,8 +25,9 @@
 //! | a card, no Vulkan loader | CPU | `no_vulkan_library` |
 //! | a card, the loader but no driver for its maker | CPU | `no_vulkan_driver` |
 //!
-//! On Windows every card is driven through Vulkan (the CUDA runtime is a second archive there), and
-//! the loader ships with the graphics driver. ROCm is not chosen: its build needs the ROCm runtime
+//! On Windows NVIDIA Turing or newer with an R615 or newer driver takes the CUDA 13.4 build and
+//! its companion DLL archive. Other cards use Vulkan where its loader ships with the graphics
+//! driver. ROCm is not chosen: its build needs the ROCm runtime
 //! and a supported AMD card, neither of which the inventory can state, while Vulkan runs on every
 //! AMD card; it stays a variant a caller can name.
 //!
@@ -44,6 +45,8 @@ use crate::product::types::{BuildKind, BuildWhy, GpuDevice, HardwareInventory, P
 /// compatibility.
 const MIN_DRIVER_CUDA_13: DriverVersion = DriverVersion::new(580, 0);
 const MIN_DRIVER_CUDA_12: DriverVersion = DriverVersion::new(525, 0);
+/// Use the CUDA 13.4 driver branch on Windows, where the managed build supplies the runtime.
+const MIN_WINDOWS_DRIVER_CUDA_13: DriverVersion = DriverVersion::new(615, 0);
 
 /// The oldest card the CUDA 13 build has kernels for: Turing. The build carries machine code for
 /// 7.5 and newer and no PTX, so an older card loads the library and finds nothing to run.
@@ -131,12 +134,20 @@ pub(crate) fn choose(platform: &ProductPlatform, facts: &PcFacts<'_>) -> Choice 
         return Choice::new(Variant::Cpu, BuildWhy::NoCard);
     }
     let mut nvidia_gap = None;
-    if makers.contains(&GpuVendor::Nvidia) && *platform == ProductPlatform::Linux {
+    if makers.contains(&GpuVendor::Nvidia) {
         let nvidia: Vec<&GpuDevice> = cards
             .filter(|(_, card)| card.vendor == GpuVendor::Nvidia)
             .map(|(device, _)| device)
             .collect();
-        match cuda_for(&nvidia, &facts.stack.cuda_runtimes) {
+        let choice = match platform {
+            ProductPlatform::Windows => {
+                fits(&nvidia, MIN_WINDOWS_DRIVER_CUDA_13, Some(MIN_CARD_CUDA_13))
+                    .map(|()| Variant::Cuda13)
+            }
+            ProductPlatform::Linux => cuda_for(&nvidia, &facts.stack.cuda_runtimes),
+            _ => Err(CudaGap::NoRuntime),
+        };
+        match choice {
             Ok(variant) => return Choice::new(variant, BuildWhy::NvidiaCuda),
             Err(gap) => nvidia_gap = Some(gap),
         }

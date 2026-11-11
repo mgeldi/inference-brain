@@ -59,7 +59,7 @@ use super::engine_version::{self, Place, Run, in_environment, runtime_dir_of};
 use crate::backend_kind::BackendKind;
 use crate::backends::adapter::adapter;
 use crate::backends::builds::{ProbeCtx, ProbeHold, ProbeHost, SystemProbeHost};
-use crate::backends::program::{Hosting, ProgramSpec, name_of};
+use crate::backends::program::{Hosting, ProgramSpec, RuntimeDir, name_of};
 use crate::platform::exec::is_executable_file;
 use crate::platform::fs::canonical_path;
 use serde::Serialize;
@@ -436,7 +436,11 @@ impl Search<'_> {
                 (real.starts_with(&self.root) && is_executable_file(&real)).then_some(real)
             }
             Hosting::PythonEnvironment => {
-                (in_environment(path) && is_executable_file(path)).then(|| path.to_path_buf())
+                let in_runtime = match self.spec.runtime_dir {
+                    RuntimeDir::EnvironmentHolder => runtime_dir_of(self.spec, path).is_ok(),
+                    _ => in_environment(path),
+                };
+                (in_runtime && is_executable_file(path)).then(|| path.to_path_buf())
             }
         }
     }

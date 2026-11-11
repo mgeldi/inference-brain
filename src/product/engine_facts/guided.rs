@@ -3,18 +3,14 @@
 //! from here.
 //!
 //! Two can. `wsl` is done when `wsl.exe --list --verbose` lists a distribution that runs as WSL 2,
-//! and `gpu` when the product's hardware inventory holds an NVIDIA card (its driver is what gives
-//! WSL the GPU). `install` and `check` happen inside the distribution, where the product does not
-//! look, so they are never reported done; the window says the steps are the way and that it cannot
-//! check them. Nothing here installs anything or starts an engine: `wsl.exe` is run to list the
-//! distributions, once, for 5 seconds at most.
+//! and `gpu` when `nvidia-smi` answers inside the selected distribution. We only query a running
+//! distribution. `install` and `check` are not reported done. Each WSL command is bounded.
 //!
 //! [`WslReader`] is the seam: the system's reader runs `wsl.exe`, a test hands in a list, so no test
 //! calls WSL. Start at [`steps`].
 
 use super::WSL_DEADLINE;
 use crate::platform::process::spawn_owned;
-use crate::product::types::HardwareInventory;
 use serde::{Deserialize, Serialize};
 use std::io;
 use std::process::{Command, Stdio};
@@ -84,6 +80,10 @@ pub(crate) enum WslError {
 pub(crate) trait WslReader: Send + Sync {
     /// The distributions, or why they could not be listed.
     fn distributions(&self) -> Result<Vec<Distribution>, WslError>;
+    /// A GPU seen from inside the named distribution, when it can be checked.
+    fn gpu(&self, _distribution: &Distribution) -> Option<String> {
+        None
+    }
 }
 
 /// Runs `wsl.exe --list --verbose` as an owned child, bounded by [`WSL_DEADLINE`].
@@ -91,23 +91,49 @@ pub(crate) struct SystemWsl;
 
 impl WslReader for SystemWsl {
     fn distributions(&self) -> Result<Vec<Distribution>, WslError> {
-        let mut command = Command::new("wsl.exe");
-        command
-            .args(["--list", "--verbose"])
-            .env("WSL_UTF8", "1")
-            .stdin(Stdio::null())
-            .stdout(Stdio::piped())
-            .stderr(Stdio::null());
-        let output = spawn_owned(&mut command)
-            .and_then(|child| child.output_within(&[], WSL_DEADLINE))
-            .map_err(|source| WslError::Run { source })?;
-        if !output.status.success() {
-            return Err(WslError::Refused {
-                code: output.status.code(),
-            });
-        }
-        Ok(parse(&decode(&output.stdout)))
+        run(&["--list", "--verbose"]).map(|text| parse(&text))
     }
+
+    fn gpu(&self, distribution: &Distribution) -> Option<String> {
+        let running = run(&["--list", "--running", "--quiet"]).ok()?;
+        if !running
+            .lines()
+            .any(|line| trimmed(line) == distribution.name)
+        {
+            return None;
+        }
+        let result = run(&[
+            "--distribution",
+            &distribution.name,
+            "--exec",
+            "/usr/lib/wsl/lib/nvidia-smi",
+            "--query-gpu=name,driver_version",
+            "--format=csv,noheader",
+        ])
+        .ok()?;
+        let (name, driver) = result.lines().next()?.split_once(',')?;
+        let (name, driver) = (name.trim(), driver.trim());
+        (!name.is_empty() && !driver.is_empty()).then(|| format!("{name}, driver {driver}"))
+    }
+}
+
+fn run(args: &[&str]) -> Result<String, WslError> {
+    let mut command = Command::new("wsl.exe");
+    command
+        .args(args)
+        .env("WSL_UTF8", "1")
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null());
+    let output = spawn_owned(&mut command)
+        .and_then(|child| child.output_within(&[], WSL_DEADLINE))
+        .map_err(|source| WslError::Run { source })?;
+    if !output.status.success() {
+        return Err(WslError::Refused {
+            code: output.status.code(),
+        });
+    }
+    Ok(decode(&output.stdout))
 }
 
 /// The text `wsl.exe` wrote: UTF-8 when it was asked for (`WSL_UTF8`), else UTF-16 little endian,
@@ -129,7 +155,7 @@ pub(super) fn decode(bytes: &[u8]) -> String {
 /// the state, the version.
 pub(super) fn parse(text: &str) -> Vec<Distribution> {
     text.lines()
-        .map(|line| line.trim_matches(|c: char| c == '\u{feff}' || c.is_whitespace()))
+        .map(trimmed)
         .filter(|line| !line.is_empty())
         .skip(1)
         .filter_map(|line| {
@@ -141,34 +167,18 @@ pub(super) fn parse(text: &str) -> Vec<Distribution> {
         .collect()
 }
 
+fn trimmed(line: &str) -> &str {
+    line.trim_matches(|c: char| c == '\u{feff}' || c.is_whitespace())
+}
+
 /// The distributions Docker Desktop keeps for itself are not a place to set an engine up.
 fn is_docker_internal(distribution: &Distribution) -> bool {
     distribution.name.starts_with("docker-desktop")
 }
 
-fn wsl_step(read: Result<Vec<Distribution>, WslError>) -> GuidedStep {
-    let found = match read {
-        Ok(distributions) => distributions
-            .into_iter()
-            .find(|distribution| distribution.version == 2 && !is_docker_internal(distribution))
-            .map(|distribution| format!("WSL 2 with {}", distribution.name)),
-        // The step reads as not done; its words say how to do it.
-        Err(_) => None,
-    };
+fn step(id: StepId, found: Option<String>) -> GuidedStep {
     GuidedStep {
-        id: StepId::Wsl,
-        done: found.is_some(),
-        found,
-    }
-}
-
-fn gpu_step(hardware: &HardwareInventory) -> GuidedStep {
-    let found = hardware.gpu.first().map(|gpu| match &gpu.driver {
-        Some(driver) => format!("{}, driver {driver}", gpu.name),
-        None => gpu.name.clone(),
-    });
-    GuidedStep {
-        id: StepId::Gpu,
+        id,
         done: found.is_some(),
         found,
     }
@@ -176,22 +186,22 @@ fn gpu_step(hardware: &HardwareInventory) -> GuidedStep {
 
 /// The route of an engine whose install step runs `command`: all four steps, `wsl` and `gpu` as
 /// found, `install` and `check` not seen.
-pub(crate) fn steps(
-    command: &str,
-    hardware: &HardwareInventory,
-    wsl: &dyn WslReader,
-) -> GuidedSetup {
-    let unseen = |id| GuidedStep {
-        id,
-        done: false,
-        found: None,
-    };
+pub(crate) fn steps(command: &str, wsl: &dyn WslReader) -> GuidedSetup {
+    let distribution = wsl.distributions().ok().and_then(|distributions| {
+        distributions
+            .into_iter()
+            .find(|entry| entry.version == 2 && !is_docker_internal(entry))
+    });
+    let found_wsl = distribution
+        .as_ref()
+        .map(|entry| format!("WSL 2 with {}", entry.name));
+    let found_gpu = distribution.as_ref().and_then(|entry| wsl.gpu(entry));
     GuidedSetup {
         steps: vec![
-            wsl_step(wsl.distributions()),
-            gpu_step(hardware),
-            unseen(StepId::Install),
-            unseen(StepId::Check),
+            step(StepId::Wsl, found_wsl),
+            step(StepId::Gpu, found_gpu),
+            step(StepId::Install, None),
+            step(StepId::Check, None),
         ],
         command: Some(command.to_owned()),
     }

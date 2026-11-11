@@ -41,6 +41,7 @@ function barSentence(pool: ResourcePool, label: string, unit: string, i18n: Retu
   const { t, format } = i18n;
   const number = (gb: number): string => format.number(gb, 1);
   const figures = { pool: label, used: number(pool.usedGb), total: number(pool.totalGb), model: number(pool.modelGb), unit };
+  if (!pool.modelKnown) return t('home.memory.meterBarUnknown', figures);
   return pool.loanGb > 0
     ? t('home.memory.meterBarLoan', { ...figures, loan: number(pool.loanGb), holder: format.list(pool.loanHolders) })
     : t('home.memory.meterBar', figures);
@@ -148,13 +149,13 @@ function Breakdown({ pool, label, unit }: BreakdownProps) {
       : [
           ...(pool.wholeUse
             ? [
-                { label: t('home.memory.legendModel'), value: format.number(pool.modelGb, 1) },
+                { label: t('home.memory.legendModel'), value: pool.modelKnown ? format.number(pool.modelGb, 1) : t('home.memory.meterNoData') },
                 // The holder is named here, in the start page's words ("voice-agent (loan)"); a name
                 // may be long, so this row wraps where the others cut.
                 ...(pool.loanGb > 0
                   ? [{ label: t('home.memory.legendLoan', { holder: format.list(pool.loanHolders) }), value: format.number(pool.loanGb, 1), wrap: true }]
                   : []),
-                { label: t('home.memory.legendOthers'), value: format.number(pool.otherGb, 1) },
+                { label: t(pool.modelKnown ? 'home.memory.legendOthers' : 'home.memory.unattributed'), value: format.number(pool.otherGb, 1) },
                 { label: t('home.memory.meterFree'), value: format.number(Math.max(0, pool.totalGb - pool.usedGb), 1), bare: true },
               ]
             : [

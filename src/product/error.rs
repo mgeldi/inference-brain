@@ -216,6 +216,12 @@ pub enum ProductError {
     LocalRequest(#[source] Cause),
     #[error("parse local model response: {0}")]
     LocalResponse(#[source] serde_json::Error),
+    #[error(
+        "The model reached the test's 128-token limit without a visible answer. Reduce the reasoning budget or disable thinking and try again."
+    )]
+    SampleTokenLimit,
+    #[error("The model returned no visible answer. Try another prompt; details are in the logs.")]
+    SampleNoContent,
     /// The model server answered a sample prompt with an error; this is what it said: its
     /// sentence when it said one (a string, or the `message` of an object), else its body.
     #[error("{}", super::service::sample::backend_words(.0))]
@@ -540,6 +546,8 @@ impl ProductError {
             Self::GatewayRefused { code, .. } => Some(serde_json::json!({"error_code": code})),
             Self::GatewayKeyMissing => Some(serde_json::json!({"error_code": "key_missing"})),
             Self::GatewayKeyUnreadable => Some(serde_json::json!({"error_code": "key_unreadable"})),
+            Self::SampleTokenLimit => Some(serde_json::json!({"error_code": "sample_token_limit"})),
+            Self::SampleNoContent => Some(serde_json::json!({"error_code": "sample_no_content"})),
             // The refusals of a removal, with what the window needs to say them: the rows a runtime
             // is used by (as many as the words name, and the whole count), and the reason of the
             // ones that state no list.

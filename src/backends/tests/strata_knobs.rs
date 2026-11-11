@@ -7,7 +7,8 @@
 
 use super::knob_readings::{take_plans, through_the_readings, written};
 use super::{
-    Build, Case, EXPECTED, model_mut, portable, request, strata_cases, strata_config, strings,
+    Build, Case, EXPECTED, model_mut, pinned_arg, portable, request, strata_cases, strata_config,
+    strings,
 };
 use crate::backend_kind::BackendKind;
 use crate::backend_kind::knobs::Knob;
@@ -48,11 +49,12 @@ const OLD_RESERVED: [&str; 20] = [
     "--slot-save-path",
     "--slot-save-stage-path",
 ];
-const OLD_VALUES: [&str; 23] = [
+const OLD_VALUES: [&str; 24] = [
     "--pack",
     "--mtp",
     "--ple-file",
     "--embd-file",
+    "--ple-shard",
     "--expert-cache",
     "--expert-profile-kind",
     "--prefill",
@@ -131,7 +133,7 @@ const CORPUS: &[&str] = &[
 /// The value check of the allowlist this module replaced, word for word.
 fn old_valid_policy_value(name: &str, value: &str, context: u32) -> bool {
     match name {
-        "--pack" | "--mtp" | "--ple-file" | "--embd-file" => !value.is_empty(),
+        "--pack" | "--mtp" | "--ple-file" | "--embd-file" | "--ple-shard" => !value.is_empty(),
         "--expert-profile-kind" => matches!(value, "standard" | "coder"),
         "--expert-cache" | "--prefill" => {
             value == "auto" || value.parse::<u32>().is_ok_and(|v| v > 0)
@@ -505,7 +507,7 @@ fn strata_argv1_is_the_only_difference_for_the_three_pinned_commands() {
         );
         // Every other argument is the one the pin lists.
         for (index, arg) in expected.args.iter().enumerate().skip(2) {
-            let pinned = portable(expected, index, arg.replace("@root", &root_text));
+            let pinned = portable(expected, index, pinned_arg(&root_text, arg));
             let actual = portable(expected, index, command.args[index].clone());
             assert_eq!(actual, pinned, "{name}: argument {index}");
         }

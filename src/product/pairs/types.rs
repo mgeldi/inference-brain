@@ -89,6 +89,9 @@ pub enum PairSpeed {
         tokens_per_second: f64,
         /// The engine build the figure was taken on.
         build: String,
+        /// The compute flavour of the measured build, when the recipe names it.
+        #[serde(default, skip_serializing_if = "String::is_empty")]
+        flavour: String,
         /// The figure is not for the build the person gets: the newest measured build speaks.
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         build_differs: bool,

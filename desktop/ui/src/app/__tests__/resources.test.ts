@@ -57,6 +57,7 @@ const pool = (usedGb: number, totalGb: number, modelGb: number, otherGb: number,
   usedGb,
   totalGb,
   modelGb,
+  modelKnown: true,
   loanGb,
   loanHolders,
   otherGb,
@@ -64,6 +65,19 @@ const pool = (usedGb: number, totalGb: number, modelGb: number, otherGb: number,
 });
 
 describe('the meter of the sidebar', () => {
+  it('keeps unavailable process RAM distinct from a measured zero', () => {
+    const unknown = of((dashboard) => {
+      if (dashboard.gpu === null) throw new Error('board fixture');
+      dashboard.gpu.model_pid = 4242;
+      dashboard.gpu.model_rss_mib = null;
+    });
+    expect(resourcesOf(unknown, product).ram?.modelKnown).toBe(false);
+    const measured = of((dashboard) => {
+      if (dashboard.gpu === null) throw new Error('board fixture');
+      dashboard.gpu.model_rss_mib = 0;
+    });
+    expect(resourcesOf(measured, product).ram?.modelKnown).toBe(true);
+  });
   it('splits the card into the model and the other programs, as the board reports them', () => {
     const gpu = resourcesOf(ready, product).gpu;
 

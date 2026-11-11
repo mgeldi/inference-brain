@@ -13,6 +13,8 @@ const SERVICE_SENTENCES: Readonly<Record<string, string>> = {
   host_forbidden: 'The background service turned the test away because of the address it was sent to. Details are in the logs.',
   key_missing: 'The key for apps was not found in the system key store, so the test was not sent. Restarting the background service creates a new one.',
   key_unreadable: 'The system key store did not answer, so the key could not be read. Unlock it and try again.',
+  sample_token_limit: "The model reached the test's 128-token limit without a visible answer. Reduce the reasoning budget or disable thinking and try again.",
+  sample_no_content: 'The model returned no visible answer. Try another prompt; details are in the logs.',
 };
 
 const RAW = '{"message":"this port demands a bearer token; the request presented none it accepts","type":"inference_gateway","code":"not_authorised"}';
@@ -28,7 +30,7 @@ describe('what a failed quick test says', () => {
     const words = testFailureWords({ error: SERVICE_SENTENCES[code] ?? '', result: { error_code: code } }, createI18n('de'));
 
     expect(words).not.toBe(SERVICE_SENTENCES[code]);
-    expect(words).toMatch(/Hintergrunddienst|Schlüssel/);
+    expect(words).toMatch(/Hintergrunddienst|Schlüssel|Antwort/);
     expect(words).not.toMatch(/\b(Sie|Ihr|du|dein)\b/i);
   });
 

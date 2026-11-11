@@ -99,6 +99,21 @@ fn as_json(facts: &EngineFacts) -> Value {
     serde_json::to_value(facts).expect("the facts are JSON")
 }
 
+struct UbuntuWithGpu;
+
+impl WslReader for UbuntuWithGpu {
+    fn distributions(&self) -> Result<Vec<Distribution>, guided::WslError> {
+        Ok(vec![Distribution {
+            name: "Ubuntu-24.04".to_owned(),
+            version: 2,
+        }])
+    }
+
+    fn gpu(&self, _: &Distribution) -> Option<String> {
+        Some("NVIDIA GeForce RTX 5090, driver 581.42".to_owned())
+    }
+}
+
 fn wire() -> Value {
     let temp = TempDir::new("engine-facts-wire");
     temp.write("llama-server", b"usage: llama-server --ctx-size N\n");
@@ -196,15 +211,10 @@ fn wire() -> Value {
         ),
     ];
     let none = HardwareInventory::default();
-    let ubuntu = || {
-        ListedWsl(Ok(vec![Distribution {
-            name: "Ubuntu-24.04".to_owned(),
-            version: 2,
-        }]))
-    };
+    let ubuntu = || Box::new(UbuntuWithGpu) as Box<dyn WslReader>;
     let facts = |platform,
                  feed: Box<dyn ReleaseFeed>,
-                 wsl: ListedWsl,
+                 wsl: Box<dyn WslReader>,
                  hardware: &HardwareInventory,
                  offers| {
         // The libraries of a PC where CUDA 13 and Vulkan both work, so no test reads this machine's.
@@ -214,7 +224,7 @@ fn wire() -> Value {
             cuda_runtimes: vec![(13, crate::product::recipes::CudaRuntime::Fits)],
         };
         as_json(
-            &Sources::with(platform, feed, Box::new(wsl))
+            &Sources::with(platform, feed, wsl)
                 .with_gpu_stack(stack)
                 .facts(&runtimes, hardware, offers),
         )
@@ -224,8 +234,8 @@ fn wire() -> Value {
         "linux_offers_off": facts(ProductPlatform::Linux, Box::new(OneOffer), ubuntu(), &card(), false),
         "linux_no_feed": facts(ProductPlatform::Linux, Box::new(NoFeed), ubuntu(), &card(), true),
         "windows_ready": facts(ProductPlatform::Windows, Box::new(NoFeed), ubuntu(), &card(), false),
-        "windows_nothing": facts(ProductPlatform::Windows, Box::new(NoFeed), ListedWsl(Ok(Vec::new())), &none, false),
-        "windows_wsl_failed": facts(ProductPlatform::Windows, Box::new(NoFeed), ListedWsl(Err(())), &card(), false),
+        "windows_nothing": facts(ProductPlatform::Windows, Box::new(NoFeed), Box::new(ListedWsl(Ok(Vec::new()))), &none, false),
+        "windows_wsl_failed": facts(ProductPlatform::Windows, Box::new(NoFeed), Box::new(ListedWsl(Err(()))), &card(), false),
     })
 }
 
@@ -344,7 +354,7 @@ fn the_document_covers_what_the_window_must_read() {
     );
     assert_eq!(
         vllm("windows_wsl_failed")["guided"]["steps"][1]["done"],
-        true
+        false
     );
-    assert_eq!(vllm("windows_ready")["runs_on"], json!(["WSL2"]));
+    assert_eq!(vllm("windows_ready")["runs_on"], json!(["CUDA 13.2"]));
 }

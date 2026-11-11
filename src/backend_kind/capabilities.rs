@@ -254,6 +254,8 @@ pub struct RequestField {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct BackendCapabilities {
+    /// Request-only thinking control for the short visible-answer diagnostic.
+    pub sample_thinking: super::SampleThinking,
     pub http_shutdown: Option<HttpShutdown>,
     pub slots_path: Option<&'static str>,
     pub prompt_cache: bool,
@@ -353,6 +355,7 @@ const LISTEN_ON_LOOPBACK: ListenSpec = ListenSpec {
 };
 
 const LLAMA_CPP_CAPABILITIES: BackendCapabilities = BackendCapabilities {
+    sample_thinking: super::SampleThinking::Template,
     http_shutdown: None,
     slots_path: Some("/slots"),
     prompt_cache: true,
@@ -404,7 +407,10 @@ const LLAMA_CPP_CAPABILITIES: BackendCapabilities = BackendCapabilities {
 const LLAMA_CPP_LOG_MARKERS: LogMarkers = LogMarkers {
     main_loop: "main: starting the main loop...",
     slots_idle: "srv  update_slots: all slots are idle",
-    listening: "srv  llama_server: listening on",
+    listening: &[
+        "srv  llama_server: listening on",
+        "srv  server_on_li: listening on",
+    ],
     timeout: std::time::Duration::from_secs(1_800),
 };
 
@@ -456,6 +462,7 @@ const VLLM_REQUEST_FIELDS: &[RequestField] = &[RequestField {
 }];
 
 const VLLM_CAPABILITIES: BackendCapabilities = BackendCapabilities {
+    sample_thinking: super::SampleThinking::Template,
     http_shutdown: None,
     slots_path: None,
     prompt_cache: false,
@@ -568,6 +575,7 @@ pub(super) static VLLM_SPEC: EngineSpec = EngineSpec {
 };
 
 const NINFER_CAPABILITIES: BackendCapabilities = BackendCapabilities {
+    sample_thinking: super::SampleThinking::Flag,
     http_shutdown: None,
     slots_path: None,
     prompt_cache: false,
@@ -660,6 +668,7 @@ pub(super) static NINFER_SPEC: EngineSpec = EngineSpec {
 };
 
 const FREETOKEN_CAPABILITIES: BackendCapabilities = BackendCapabilities {
+    sample_thinking: super::SampleThinking::Template,
     http_shutdown: None,
     slots_path: None,
     prompt_cache: false,
@@ -787,6 +796,7 @@ pub(super) static FREETOKEN_SPEC: EngineSpec = EngineSpec {
 };
 
 const STRATA_CAPABILITIES: BackendCapabilities = BackendCapabilities {
+    sample_thinking: super::SampleThinking::Effort,
     http_shutdown: Some(HttpShutdown {
         path: "/unload",
         timeout: std::time::Duration::from_secs(25),
@@ -876,6 +886,7 @@ pub(super) static STRATA_SPEC: EngineSpec = EngineSpec {
 /// keeps no slot state Inference Brain has qualified, and the learned expert profile
 /// (always passed as `--expert-profile`) is flushed by the same `/unload`.
 const POLYSTRATA_CAPABILITIES: BackendCapabilities = BackendCapabilities {
+    sample_thinking: super::SampleThinking::Effort,
     http_shutdown: Some(HttpShutdown {
         path: "/unload",
         timeout: std::time::Duration::from_secs(25),

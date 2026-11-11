@@ -100,6 +100,8 @@ export interface GpuMemory {
   readonly usedMib: number;
   /** What the model's own process holds; zero while no model is loaded. */
   readonly modelMib: number;
+  /** A running process whose device allocation the driver cannot attribute (for example WDDM). */
+  readonly modelUnknown: boolean;
   /** What each borrower holds: its process and everything it started (`loansOf`). */
   readonly loans: readonly Loan[];
   /** The rest: other apps and the desktop itself. */
@@ -120,6 +122,7 @@ export function gpuMemoryOf(dashboard: Dashboard): GpuMemory | null {
     totalMib: total,
     usedMib: used,
     modelMib: model,
+    modelUnknown: gpu.model_pid !== null && gpu.model_memory_mib === null,
     loans,
     othersMib: Math.max(0, used - model - lent),
   };

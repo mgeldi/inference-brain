@@ -8,7 +8,8 @@
 //! inventory and what `gpu_stack` finds of the PC's libraries. The release's Linux and Windows
 //! files, with their digests, are `llama_asset` below.
 use super::types::{
-    ArchiveFormat, BuildChoice, BuildWhy, InstallPlan, InstallSource, ModelFormat, ProductPlatform,
+    ArchiveFormat, ArchivePart, BuildChoice, BuildWhy, InstallPlan, InstallSource, ModelFormat,
+    ProductPlatform, ValidationCheck,
 };
 use crate::backend_kind::BackendKind;
 use crate::backends::adapter::adapter;
@@ -25,6 +26,8 @@ mod python_lock_data;
 mod strata;
 mod strata_variant;
 pub mod tuning;
+mod windows_optional;
+pub(crate) mod windows_python;
 
 pub use error::RecipeError;
 pub(crate) use gpu_stack::{CudaRuntime, GpuStack};
@@ -33,6 +36,7 @@ pub(crate) use llama_build::TestPc;
 pub(crate) use llama_build::{Choice, PcFacts, Variant, choose};
 pub use strata_variant::{StrataVariant, VariantRefusal, strata_variant};
 pub use tuning::TuningError;
+pub(crate) use windows_optional::windows_ninfer_card;
 
 const LLAMA_RELEASE: &str = "b11960";
 /// The one architecture every install recipe writes its files for: `find_on` refuses any other, and
@@ -96,8 +100,20 @@ pub(crate) fn find_on(
         BackendKind::Vllm if platform == ProductPlatform::Linux => {
             python_backend(BackendKind::Vllm, "vLLM", variant, architecture)
         }
+        kind @ (BackendKind::FreeToken | BackendKind::Vllm)
+            if platform == ProductPlatform::Windows =>
+        {
+            windows_python::plan(kind, facts)
+        }
+        BackendKind::NInfer if platform == ProductPlatform::Windows => {
+            windows_optional::ninfer(facts)
+        }
         BackendKind::NInfer => Err(RecipeError::NInferHasNoRelease),
+        BackendKind::PolyStrata if platform == ProductPlatform::Windows => {
+            windows_optional::polystrata(facts)
+        }
         BackendKind::Strata if platform == ProductPlatform::Linux => strata::plan(facts),
+        BackendKind::Strata if platform == ProductPlatform::Windows => strata::windows_plan(facts),
         kind => Err(RecipeError::NoInstaller {
             backend: kind.as_str(),
             platform,
@@ -105,10 +121,9 @@ pub(crate) fn find_on(
     }
 }
 
-/// The version of `kind` this release has tried on `platform`: the one `find` pins, and for vLLM on
-/// Windows the one the guided route installs in WSL2. `None` for an engine that has no recipe and no
-/// route there. It is a statement about the recipe and does not look at the architecture; `find`
-/// refuses what the recipes do not cover.
+/// The version `find` pins for `kind` on `platform`, or the version of a guided route. `None` for
+/// an engine with neither. The pin describes the recipe. `find` checks the architecture and the
+/// Engines screen reports build qualification separately.
 pub fn tested_version(kind: BackendKind, platform: &ProductPlatform) -> Option<&'static str> {
     match (kind, platform) {
         (BackendKind::LlamaCpp, ProductPlatform::Linux | ProductPlatform::Windows) => {
@@ -117,9 +132,14 @@ pub fn tested_version(kind: BackendKind, platform: &ProductPlatform) -> Option<&
         (BackendKind::FreeToken, ProductPlatform::Linux) => {
             python_lock::pinned_version("freetoken")
         }
-        (BackendKind::Strata, ProductPlatform::Linux) => Some(strata::VERSION),
-        (BackendKind::Vllm, ProductPlatform::Linux | ProductPlatform::Windows) => {
-            python_lock::pinned_version("vllm")
+        (BackendKind::Strata, ProductPlatform::Linux | ProductPlatform::Windows) => {
+            Some(strata::VERSION)
+        }
+        (BackendKind::PolyStrata, ProductPlatform::Windows) => Some(windows_optional::POLY_VERSION),
+        (BackendKind::NInfer, ProductPlatform::Windows) => Some(windows_optional::NINFER_VERSION),
+        (BackendKind::Vllm, ProductPlatform::Linux) => python_lock::pinned_version("vllm"),
+        (BackendKind::Vllm | BackendKind::FreeToken, ProductPlatform::Windows) => {
+            windows_python::lock_for(kind.as_str()).map(|lock| lock.version)
         }
         _ => None,
     }
@@ -135,9 +155,7 @@ pub struct GuidedRoute {
     pub command: String,
 }
 
-/// The guided route for `kind` on `platform`, `None` for an engine that installs by itself or is
-/// adopted only. vLLM has no native Windows build; it runs in WSL2, which Windows sets up for an
-/// administrator, so the product cannot install it and walks a person through instead.
+/// The manual WSL2 route for the upstream Linux vLLM build on Windows.
 pub fn guided_route(kind: BackendKind, platform: &ProductPlatform) -> Option<GuidedRoute> {
     match (kind, platform) {
         (BackendKind::Vllm, ProductPlatform::Windows) => Some(GuidedRoute {
@@ -160,46 +178,14 @@ pub(crate) fn support_matrix_for(platform: &ProductPlatform) -> Vec<super::types
         .into_iter()
         .map(|kind| {
             let adapter_present = true;
-            let native_supported = matches!(
-                (kind, platform.clone()),
-                (BackendKind::LlamaCpp, ProductPlatform::Linux | ProductPlatform::Windows)
-                    | (BackendKind::FreeToken, ProductPlatform::Linux | ProductPlatform::Windows)
-                    | (BackendKind::Strata, ProductPlatform::Linux | ProductPlatform::Windows)
-                    | (BackendKind::PolyStrata, ProductPlatform::Linux)
-                    | (BackendKind::Vllm, ProductPlatform::Linux)
-                    | (BackendKind::NInfer, ProductPlatform::Linux)
-            );
-            let install_available = matches!(
-                (kind, platform.clone()),
-                (BackendKind::LlamaCpp, ProductPlatform::Linux | ProductPlatform::Windows)
-                    | (
-                        BackendKind::FreeToken | BackendKind::Vllm | BackendKind::Strata,
-                        ProductPlatform::Linux
-                    )
-            );
+            let native_supported =
+                matches!(platform, ProductPlatform::Linux | ProductPlatform::Windows);
+            let install_available = platform == ProductPlatform::Windows
+                || (platform == ProductPlatform::Linux
+                    && !matches!(kind, BackendKind::PolyStrata | BackendKind::NInfer));
             let mut requirements = Vec::new();
             let mut limitations = vec![notes::UNTESTED.into()];
-            if kind == BackendKind::Vllm {
-                requirements.push(notes::NVIDIA_CUDA13.into());
-                limitations.push(notes::VLLM_WINDOWS.into());
-            }
-            if kind == BackendKind::FreeToken {
-                requirements.push(notes::NVIDIA_CUDA13.into());
-                if platform == ProductPlatform::Windows {
-                    limitations.push(notes::FREETOKEN_WINDOWS.into());
-                }
-            }
-            if kind == BackendKind::NInfer {
-                requirements.push("Official upstream build currently targets selected Linux/NVIDIA combinations.".into());
-            }
-            if kind == BackendKind::Strata {
-                strata_notes(&platform, &mut requirements, &mut limitations);
-            }
-            if kind == BackendKind::PolyStrata {
-                requirements.push("A prepared PolyStrata checkout with its server and `strata-poly` engine, and a Python interpreter for the server.".into());
-                limitations.push(notes::POLYSTRATA_INSTALLER.into());
-                limitations.push("The adapter targets the Linux engine layout (`engine-poly/strata-poly`); a Windows route is qualified separately.".into());
-            }
+            runtime_notes(kind, &platform, &mut requirements, &mut limitations);
             super::types::BackendSupport {
                 backend: kind.as_str().into(),
                 platform: platform.clone(),
@@ -216,7 +202,39 @@ pub(crate) fn support_matrix_for(platform: &ProductPlatform) -> Vec<super::types
         .collect()
 }
 
-/// What the support row of Strata says besides the general caveat. On Linux the product installs
+fn runtime_notes(
+    kind: BackendKind,
+    platform: &ProductPlatform,
+    requirements: &mut Vec<String>,
+    limitations: &mut Vec<String>,
+) {
+    match (kind, platform) {
+        (BackendKind::Vllm | BackendKind::FreeToken, ProductPlatform::Windows) => {
+            requirements.push(windows_python::requirement(kind).into());
+        }
+        (BackendKind::Vllm | BackendKind::FreeToken, _) => {
+            requirements.push(notes::NVIDIA_CUDA13.into());
+        }
+        (BackendKind::Strata, _) => strata_notes(platform, requirements, limitations),
+        (BackendKind::NInfer, ProductPlatform::Windows) => {
+            requirements.push(windows_optional::NINFER_REQUIREMENT.into());
+            limitations.push(windows_optional::NINFER_MODEL.into());
+        }
+        (BackendKind::NInfer, _) => requirements.push(
+            "Official upstream build currently targets selected Linux/NVIDIA combinations.".into(),
+        ),
+        (BackendKind::PolyStrata, ProductPlatform::Windows) => {
+            requirements.push(windows_optional::POLY_REQUIREMENT.into());
+        }
+        (BackendKind::PolyStrata, _) => {
+            requirements.push("A prepared PolyStrata checkout with its server and `strata-poly` engine, and a Python interpreter for the server.".into());
+            limitations.push(notes::POLYSTRATA_INSTALLER.into());
+        }
+        _ => {}
+    }
+}
+
+/// What the support row of Strata says besides the general caveat. On Linux and Windows the product installs
 /// Strata's runtime and its engine (`strata` recipe) and nothing else: the model a Strata launch
 /// needs is a pack and an MTP folder, which the install does not make. Elsewhere only an existing
 /// installation is adopted.
@@ -225,12 +243,16 @@ fn strata_notes(
     requirements: &mut Vec<String>,
     limitations: &mut Vec<String>,
 ) {
-    if *platform == ProductPlatform::Linux {
-        requirements.push(notes::NVIDIA_STRATA.into());
-        limitations.push(notes::STRATA_RUNTIME_ONLY.into());
-    } else {
-        limitations.push(notes::STRATA_INSTALLER.into());
-    }
+    let requirement = match platform {
+        ProductPlatform::Linux => notes::NVIDIA_STRATA,
+        ProductPlatform::Windows => notes::NVIDIA_STRATA_WINDOWS,
+        ProductPlatform::Other => {
+            limitations.push(notes::STRATA_INSTALLER.into());
+            return;
+        }
+    };
+    requirements.push(requirement.into());
+    limitations.push(notes::STRATA_RUNTIME_ONLY.into());
 }
 
 /// A llama.cpp release file, pinned by its digest.
@@ -240,6 +262,13 @@ struct LlamaAsset {
     format: ArchiveFormat,
     bytes: u64,
 }
+
+const WINDOWS_CUDA_DLLS: LlamaAsset = LlamaAsset {
+    name: "cudart-llama-bin-win-cuda-13.4-x64.zip",
+    sha256: "738f8c251ac22b70c3ae6f83a10cf222725df0395246a2cf58f32bdb85fbe668",
+    format: ArchiveFormat::Zip,
+    bytes: 423_535_356,
+};
 
 /// The release file for `variant` on `platform`, `None` for a pair that has none.
 fn llama_asset(platform: &ProductPlatform, variant: Variant) -> Option<LlamaAsset> {
@@ -286,6 +315,12 @@ fn llama_asset(platform: &ProductPlatform, variant: Variant) -> Option<LlamaAsse
             ArchiveFormat::Zip,
             37_345_851,
         ),
+        (ProductPlatform::Windows, Variant::Cuda13) => (
+            "llama-b11960-bin-win-cuda-13.4-x64.zip",
+            "31c75ea62b80f0816c855ea783ef68757bc2d48028edaa57d904e4982bddea4a",
+            ArchiveFormat::Zip,
+            164_986_387,
+        ),
         _ => return None,
     };
     Some(LlamaAsset {
@@ -312,6 +347,25 @@ pub(crate) struct LlamaFile {
     pub(crate) name: String,
     pub(crate) sha256: String,
     pub(crate) bytes: Option<u64>,
+}
+
+impl From<LlamaAsset> for LlamaFile {
+    fn from(asset: LlamaAsset) -> Self {
+        Self {
+            name: asset.name.into(),
+            sha256: asset.sha256.into(),
+            bytes: Some(asset.bytes),
+        }
+    }
+}
+
+/// The runtime archive a Windows CUDA build needs from the same release.
+pub(crate) fn llama_companion_name(
+    platform: &ProductPlatform,
+    variant: Variant,
+) -> Option<&'static str> {
+    (*platform == ProductPlatform::Windows && variant == Variant::Cuda13)
+        .then_some(WINDOWS_CUDA_DLLS.name)
 }
 
 /// Whether this product can install llama.cpp here at all: the platform the recipes write a llama.cpp
@@ -361,12 +415,14 @@ fn llama(
     let Some(pinned) = llama_asset(&venue.platform, chosen) else {
         return Err(refused());
     };
-    let file = LlamaFile {
-        name: pinned.name.to_owned(),
-        sha256: pinned.sha256.to_owned(),
-        bytes: Some(pinned.bytes),
-    };
-    llama_plan(&venue, chosen, LLAMA_RELEASE, &file)
+    let companion = llama_companion_name(&venue.platform, chosen).map(|_| WINDOWS_CUDA_DLLS.into());
+    llama_plan(
+        &venue,
+        chosen,
+        LLAMA_RELEASE,
+        &pinned.into(),
+        companion.as_ref(),
+    )
 }
 
 /// The install plan for one build of llama.cpp: `variant` of `release`, whose file on this system is
@@ -390,55 +446,116 @@ pub(crate) fn llama_plan(
     variant: Variant,
     release: &str,
     file: &LlamaFile,
+    companion: Option<&LlamaFile>,
 ) -> Result<InstallPlan, RecipeError> {
-    let Some(LlamaAsset { format, .. }) = llama_asset(&venue.platform, variant) else {
-        return Err(RecipeError::UnsupportedVariant {
-            variant: variant.key().to_owned(),
-            platform: venue.platform.clone(),
-        });
-    };
-    let platform = venue.platform.clone();
+    let (source, bytes) = llama_source(&venue.platform, variant, release, file, companion)?;
     let key = variant.key();
-    let label = format!("llama.cpp {key} ({release})");
-    let executable = if platform == ProductPlatform::Windows {
-        PathBuf::from("llama-server.exe")
+    let requirements = if llama_companion_name(&venue.platform, variant).is_some() {
+        vec![notes::LLAMA_WINDOWS_CUDA.into()]
     } else {
-        PathBuf::from("llama-server")
-    };
-    let server_impl = if platform == ProductPlatform::Windows {
-        PathBuf::from("llama-server-impl.dll")
-    } else {
-        PathBuf::from("libllama-server-impl.so")
-    };
-    let strip_components = if platform == ProductPlatform::Linux {
-        1
-    } else {
-        0
+        llama_requirements(variant)
     };
     Ok(InstallPlan {
         id: "llama-cpp".into(),
         backend: "llama-cpp".into(),
-        label,
+        label: format!("llama.cpp {key} ({release})"),
         version: release.into(),
-        platform,
+        platform: venue.platform.clone(),
         architecture: venue.architecture.clone(),
-        source: InstallSource::Archive {
-            url: llama_url(release, &file.name),
-            sha256: file.sha256.clone(),
-            format,
-            executable,
-            required_files: vec![server_impl],
-            strip_components,
-        },
+        source,
         validation_args: vec!["--version".into()],
-        known_download_bytes: file.bytes,
-        requirements: llama_requirements(variant),
+        known_download_bytes: bytes,
+        requirements,
         build: Some(BuildChoice {
             kind: variant.kind(),
             why: BuildWhy::Requested,
         }),
         variant: Some(key.to_owned()),
     })
+}
+
+fn llama_source(
+    platform: &ProductPlatform,
+    variant: Variant,
+    release: &str,
+    file: &LlamaFile,
+    companion: Option<&LlamaFile>,
+) -> Result<(InstallSource, Option<u64>), RecipeError> {
+    let unsupported = || RecipeError::UnsupportedVariant {
+        variant: variant.key().to_owned(),
+        platform: platform.clone(),
+    };
+    let asset = llama_asset(platform, variant).ok_or_else(unsupported)?;
+    let (executable, server_impl) = if *platform == ProductPlatform::Windows {
+        ("llama-server.exe", "llama-server-impl.dll")
+    } else {
+        ("llama-server", "libllama-server-impl.so")
+    };
+    let executable = PathBuf::from(executable);
+    if let Some(name) = llama_companion_name(platform, variant) {
+        let companion = companion
+            .filter(|file| file.name == name)
+            .ok_or_else(unsupported)?;
+        let bytes = file
+            .bytes
+            .zip(companion.bytes)
+            .and_then(|(a, b)| a.checked_add(b));
+        return Ok((
+            windows_cuda_source(release, file, companion, executable),
+            bytes,
+        ));
+    }
+    Ok((
+        InstallSource::Archive {
+            url: llama_url(release, &file.name),
+            sha256: file.sha256.clone(),
+            format: asset.format,
+            executable,
+            required_files: vec![server_impl.into()],
+            strip_components: usize::from(*platform == ProductPlatform::Linux),
+        },
+        file.bytes,
+    ))
+}
+
+/// Both flat ZIPs go into one payload so the DLL loader can resolve the app-local runtime.
+fn windows_cuda_source(
+    release: &str,
+    build: &LlamaFile,
+    dlls: &LlamaFile,
+    executable: PathBuf,
+) -> InstallSource {
+    InstallSource::Archives {
+        parts: [build, dlls]
+            .into_iter()
+            .map(|file| ArchivePart {
+                url: llama_url(release, &file.name),
+                sha256: file.sha256.clone(),
+                bytes: file.bytes,
+                format: ArchiveFormat::Zip,
+                dest: PathBuf::new(),
+                strip_components: 0,
+                include: Vec::new(),
+            })
+            .collect(),
+        checks: vec![ValidationCheck {
+            label: "llama.cpp".into(),
+            program: executable.clone(),
+            args: vec!["--version".into()],
+        }],
+        executable,
+        required_files: [
+            "llama-server-impl.dll",
+            "ggml-cuda.dll",
+            "cudart64_13.dll",
+            "cublas64_13.dll",
+            "cublasLt64_13.dll",
+        ]
+        .into_iter()
+        .map(PathBuf::from)
+        .collect(),
+        system_requirements: Vec::new(),
+    }
 }
 
 /// What a CUDA build of `major` needs: the driver, and the runtime libraries by the version the build
@@ -584,8 +701,8 @@ mod tests {
     }
 
     #[test]
-    fn polystrata_is_adopt_only() {
-        let row = support_matrix()
+    fn polystrata_is_adopt_only_on_linux() {
+        let row = support_matrix_for(&ProductPlatform::Linux)
             .into_iter()
             .find(|row| row.backend == "polystrata")
             .unwrap();
@@ -593,22 +710,15 @@ mod tests {
         assert!(!row.install_available);
         assert!(!row.locally_qualified);
         assert!(row.limitations.iter().any(|text| text.contains("adopt it")));
-        // No recipe exists on any platform, so a managed install is always refused, and the
-        // refusal says so and that an existing installation can be adopted.
-        let error = find("polystrata", None, &llama_build::TestPc::default().facts())
-            .unwrap_err()
-            .to_string();
-        if std::env::consts::ARCH == "x86_64" {
-            assert_eq!(
-                error,
-                format!(
-                    "polystrata has no verified automatic installer for {:?} yet; existing installations can still be adopted",
-                    ProductPlatform::current()
-                )
-            );
-        } else {
-            assert!(error.contains("x86-64 only"), "{error}");
-        }
+        let error = find_on(
+            ProductPlatform::Linux,
+            "x86_64",
+            "polystrata",
+            None,
+            &llama_build::TestPc::default().facts(),
+        )
+        .unwrap_err();
+        assert!(matches!(error, RecipeError::NoInstaller { .. }));
     }
 }
 

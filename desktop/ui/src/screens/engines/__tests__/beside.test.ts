@@ -83,9 +83,9 @@ describe('the_tested_build_beside_your_own', () => {
   it('is not offered when a build of the family already has the tested version', async () => {
     const { product, dashboard } = await loaded(true);
     expect(besideOf(viewOf(changed(product, 'strata', { version: '0.9.2' }), dashboard), 'strata')).toBeNull();
-    // The PC whose catalog also names a PolyStrata of the tested version: the version is in the family.
+    // PolyStrata's version does not satisfy the Strata pin.
     const { product: plain, dashboard: plainDash } = await loaded(false);
-    expect(besideOf(viewOf(plain, plainDash), 'strata')).toBeNull();
+    expect(besideOf(viewOf(plain, plainDash), 'strata')).not.toBeNull();
   });
 
   it('is not offered without a recipe, nor in a window whose daemon has no facts', async () => {
@@ -101,9 +101,8 @@ describe('the_tested_build_beside_your_own', () => {
     const own = await loaded(true);
     const before = viewOf(plain.product, plain.dashboard);
     const after = viewOf(own.product, own.dashboard);
-    // No family that has builds is counted as a missing engine, in either PC.
-    expect(after.missing).toEqual(before.missing);
-    expect(after.missing).toEqual([]);
+    expect(before.missing).toEqual([]);
+    expect(after.missing).toEqual(['polystrata']);
     // And the head of the page counts builds: what it says is exactly what the build rows are.
     const builds = rows(after).filter((row): row is Build => row.kind === 'build');
     expect(after.ready).toBe(builds.filter((row) => row.status !== 'broken').length);
@@ -112,9 +111,8 @@ describe('the_tested_build_beside_your_own', () => {
     expect(after.ready).toBeGreaterThan(0);
     // The rows that are not builds are the offers, and every one of them is an offer beside a family
     // that has builds: Strata (the owner's own, at 0.1.55) and FreeToken (whose build names no version).
-    const offers = rows(after).filter((row) => row.kind === 'missing');
+    const offers = rows(after).filter((row): row is Missing => row.kind === 'missing' && row.beside);
     expect(offers.map((row) => row.backend)).toEqual(['strata', 'freetoken']);
-    expect(offers.every((row) => row.beside)).toBe(true);
     expect(familyKeys(after, 'strata')).toEqual(['strata', 'missing:strata']);
   });
 });

@@ -39,8 +39,11 @@ impl JobLog {
             source,
         };
         private_directory(parent).map_err(open)?;
+        // Windows append handles cannot truncate. Reset the old contents before opening for append.
+        private_file(&path, PrivateOpen::OpenOrCreate)
+            .and_then(|file| file.set_len(0))
+            .map_err(open)?;
         let file = private_file(&path, PrivateOpen::Append).map_err(open)?;
-        file.set_len(0).map_err(open)?;
         Ok(Some(Self { path, file }))
     }
 
@@ -70,5 +73,29 @@ impl JobLog {
             Ok(String::from_utf8_lossy(&bytes).into_owned())
         };
         read().unwrap_or_default()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::product::jobs::JobStore;
+    use crate::testkit::TempDir;
+
+    #[test]
+    fn a_retry_resets_the_log_and_appends_new_output() {
+        let temp = TempDir::new("install-job-log");
+        let store = JobStore::default();
+        let job = store.create("install", temp.join("logs/install.log"));
+        let first = JobLog::open(&job).unwrap().unwrap();
+        first.note("first attempt");
+        assert_eq!(first.tail(), "== first attempt\n");
+        drop(first);
+
+        let retry = JobLog::open(&job).unwrap().unwrap();
+        assert!(retry.tail().is_empty());
+        retry.note("second attempt");
+        retry.note("validated");
+        assert_eq!(retry.tail(), "== second attempt\n== validated\n");
     }
 }

@@ -227,7 +227,10 @@ fn a_runtime_that_holds_the_poly_engine_reads_as_the_poly_variant() {
         assert_eq!(main_line.variant, None, "{}", kind.as_str());
         assert_eq!(main_line.features.state(POLY_ENGINE), FeatureState::Absent);
 
-        dir.write("engine-poly/strata-poly", "engine");
+        dir.write(
+            crate::backend_kind::strata_knobs::POLY_ENGINE_PATH,
+            "engine",
+        );
         let poly = read(Some(dir.path()));
         assert_eq!(poly.variant, Some("poly"), "{}", kind.as_str());
         assert_eq!(poly.features.state(POLY_ENGINE), FeatureState::Present);

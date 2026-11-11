@@ -28,8 +28,8 @@
 //!   (`nvidia_icd.json`, `radeon_icd.x86_64.json`, `intel_icd.x86_64.json`).
 //!
 //! On Windows the Vulkan loader (`vulkan-1.dll`) is part of the graphics driver and its drivers are
-//! registered outside the files, so only the loader is looked for; the CUDA builds are not offered
-//! there. The tests drive [`GpuStack::scan`] with a [`Places`] below a directory of their own.
+//! registered outside the files, so only the loader is looked for. The managed CUDA build brings
+//! its own DLLs. The tests drive [`GpuStack::scan`] with a [`Places`] below a directory of their own.
 
 use super::ld_cache;
 use crate::backend_kind::GpuVendor;

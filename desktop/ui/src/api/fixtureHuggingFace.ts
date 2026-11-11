@@ -184,17 +184,17 @@ const REPOS: readonly RepoDraft[] = [
 // --- what the library would say about this machine --------------------------------------------------
 
 interface Budget {
-  readonly device: string;
+  readonly gpu: string | null;
   readonly bytes: number;
 }
 
 /** The largest card, else the system memory (`budget_of`). `null` when the machine states neither. */
 function budgetOf(product: ProductSnapshot): Budget | null {
-  const cards = product.hardware.gpu.flatMap((card) => (card.memory_mib === null ? [] : [{ device: card.name, bytes: card.memory_mib * BYTES_PER_MIB }]));
+  const cards = product.hardware.gpu.flatMap((card) => (card.memory_mib === null ? [] : [{ gpu: card.name, bytes: card.memory_mib * BYTES_PER_MIB }]));
   const biggest = cards.sort((a, b) => b.bytes - a.bytes)[0];
   if (biggest !== undefined) return biggest;
   const memory = product.hardware.memory_bytes;
-  return memory === null ? null : { device: 'the system memory', bytes: memory };
+  return memory === null ? null : { gpu: null, bytes: memory };
 }
 
 /** `human::bytes` of the library, so that the reason reads as it would from the real thing. */
@@ -219,13 +219,15 @@ function fitOf(repo: string, files: readonly HubFile[], budget: Budget): RepoHit
   const usable = Math.max(0, budget.bytes - HEADROOM_BYTES);
   const aside = files.length - models.length;
   const asideWords = aside === 0 ? '' : ` (${String(aside)} listed file(s) are shards, projectors or importance matrices, which are no complete model on their own and were not considered)`;
-  const budgetWords = `${humanBytes(budget.bytes)} on ${budget.device} (${humanBytes(usable)} of it, with ${humanBytes(HEADROOM_BYTES)} kept free for the key/value cache and the engine)`;
-  if (models.length === 0) return { chosen: null, reason: `\`${repo}\` has no complete GGUF model to choose from${asideWords}.` };
+  const budgetWords = `${humanBytes(budget.bytes)} on ${budget.gpu ?? 'the system memory'} (${humanBytes(usable)} of it, with ${humanBytes(HEADROOM_BYTES)} kept free for the key/value cache and the engine)`;
+  const capacity = { budget, reserve_bytes: HEADROOM_BYTES };
+  if (models.length === 0) return { ...capacity, chosen: null, reason: `\`${repo}\` has no complete GGUF model to choose from${asideWords}.` };
   const fitting = models.filter((file) => file.bytes <= usable).sort((a, b) => b.bytes - a.bytes)[0];
   if (fitting === undefined) {
     const smallest = [...models].sort((a, b) => a.bytes - b.bytes)[0];
     const over = smallest === undefined ? 0 : Math.max(0, smallest.bytes - usable);
     return {
+      ...capacity,
       chosen: null,
       reason: `nothing of \`${repo}\` fits ${budgetWords}: the smallest is ${smallest === undefined ? '' : labelOf(smallest)}, which is ${humanBytes(over)} more than the free part${asideWords}.`,
     };
@@ -233,6 +235,7 @@ function fitOf(repo: string, files: readonly HubFile[], budget: Budget): RepoHit
   const larger = models.filter((file) => file.bytes > fitting.bytes).length;
   const largerWords = larger === 0 ? 'none is larger' : larger === 1 ? '1 of them is larger' : `${String(larger)} of them are larger`;
   return {
+    ...capacity,
     chosen: fitting,
     reason: `${labelOf(fitting)} is the largest of the ${String(models.length)} quantisations of \`${repo}\` that fits ${budgetWords}; ${largerWords}${asideWords}.`,
   };

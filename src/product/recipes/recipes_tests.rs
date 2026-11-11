@@ -222,8 +222,7 @@ mod host_recipes {
     #[test]
     fn adopt_only_backends_refuse_installation() {
         // Which refusal each backend gets; the wording of every refusal is pinned with the
-        // error type (`recipes::error::tests`). PolyStrata has no recipe on any platform, so
-        // its refusal is the generic one.
+        // error type (`recipes::error::tests`). Linux PolyStrata uses the generic refusal.
         let expected = [
             (BackendKind::NInfer, RecipeError::NInferHasNoRelease),
             (

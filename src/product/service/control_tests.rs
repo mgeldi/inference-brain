@@ -268,7 +268,8 @@ fn a_status_port_above_65535_sends_the_sample_to_the_default_port() {
     let backend = crate::testkit::serve_once(vec![crate::testkit::http_ok(
         r#"{"choices":[{"message":{"content":"pong"}}]}"#,
     )]);
-    let catalog = catalog_with_default_port(&tmp, u64::from(backend.port));
+    let mut catalog = catalog_with_default_port(&tmp, u64::from(backend.port));
+    catalog.push_str("model_ref = \"example-org/Example-GGUF\"\n");
     // 70000 % 65536 is 4464: the number a wrapping conversion would have used.
     let (service, _supervisor) = service_over_catalog(
         &tmp,
@@ -283,11 +284,14 @@ fn a_status_port_above_65535_sends_the_sample_to_the_default_port() {
     assert_eq!(message, "Local sample inference completed");
     let requests = backend.requests();
     assert_eq!(requests.len(), 1);
+    let request = String::from_utf8_lossy(&requests[0]);
     assert!(
-        String::from_utf8_lossy(&requests[0]).starts_with("POST /v1/chat/completions HTTP/1.1"),
-        "{}",
-        String::from_utf8_lossy(&requests[0])
+        request.starts_with("POST /v1/chat/completions HTTP/1.1"),
+        "{request}"
     );
+    let (_, body) = request.split_once("\r\n\r\n").unwrap();
+    let body: serde_json::Value = serde_json::from_str(body).unwrap();
+    assert_eq!(body["model"], "primary");
 }
 
 #[test]

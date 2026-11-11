@@ -36,6 +36,7 @@ import shutil
 import subprocess
 import sys
 import tomllib
+from urllib.parse import unquote, urlsplit
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -164,7 +165,7 @@ def requirements_header(engine, platform):
     )
 
 
-def rust_module_text(engines):
+def rust_module_text(engines, windows=()):
     pairs = [(engine, platform) for engine in engines for platform in engine.platforms]
     out = [
         f"//! The pinned Python engines and their lock files. {GENERATED}\n",
@@ -193,7 +194,77 @@ def rust_module_text(engines):
             "    },\n",
         ]
     out.append("];\n")
+    if windows:
+        out.append("\n")
+        out.append(f"pub(super) const WINDOWS_LOCKS: [PythonLock; {len(windows)}] = [\n")
+        for engine, _metadata in windows:
+            low, high = engine.python_minors
+            out.extend([
+                "    PythonLock {\n",
+                f'        engine: "{engine.id}",\n',
+                f'        distribution: "{engine.distribution}",\n',
+                f'        version: "{engine.version}",\n',
+                f'        requirement: "{engine.requirement}",\n',
+                '        platform: "windows-x86_64",\n',
+                f"        python: PythonRange {{ low: {low}, high: {high} }},\n",
+                f'        text: include_str!("../../../python-locks/{engine.id}/windows-x86_64/requirements.txt"),\n',
+                "    },\n",
+            ])
+        out.append("];\n")
     return "".join(out)
+
+
+def load_windows_spec():
+    """Native ports have independent wheel closures, compiled from requirements.in by uv pip."""
+    data = tomllib.loads(SPEC.read_text(encoding="utf-8"))
+    engines = []
+    for key, row in sorted(data.get("windows", {}).items()):
+        allowed = {"distribution", "version", "python", "inputs_sha256", "requirements_sha256"}
+        if set(row) != allowed or not NAME.fullmatch(key):
+            raise LockError(f"{SPEC}: windows.{key}: expected {sorted(allowed)}")
+        for field in ("inputs_sha256", "requirements_sha256"):
+            if not re.fullmatch(r"[0-9a-f]{64}", row[field]):
+                raise LockError(f"{SPEC}: windows.{key}: invalid {field}")
+        engine = Engine(key, row["distribution"], row["version"], (), row["python"], ("windows-x86_64",))
+        engine.python_minors
+        if not NAME.fullmatch(engine.distribution) or not re.fullmatch(r"[0-9][A-Za-z0-9.!+_-]*", engine.version):
+            raise LockError(f"{SPEC}: windows.{key}: invalid distribution or version")
+        engines.append((engine, row))
+    return engines
+
+
+def direct_requirement(entry, origin):
+    """An HTTPS wheel is pinned by its filename version and the hashes pip must enforce."""
+    found = re.fullmatch(r"([A-Za-z0-9][A-Za-z0-9._-]*)\s+@\s+(https://\S+)\s+((?:--hash=sha256:[0-9a-f]{64}\s*)+)", entry)
+    if found is None:
+        raise LockError(f"{origin}: not a pinned requirement with hashes: {entry[:80]!r}")
+    name, url, hashes = found.groups()
+    parsed = urlsplit(url)
+    filename = unquote(parsed.path.rsplit("/", 1)[-1])
+    parts = filename.split("-")
+    if len(parts) < 5 or not filename.endswith(".whl") or normalize(parts[0]) != normalize(name):
+        raise LockError(f"{origin}: direct requirement is not a wheel of {name}")
+    digests = HASH.findall(hashes)
+    if parsed.fragment and parsed.fragment.removeprefix("sha256=") not in digests:
+        raise LockError(f"{origin}: wheel URL and enforced hashes disagree")
+    return name, (parts[1], "", digests)
+
+
+def check_windows_pair(engine, metadata):
+    directory = engine.directory("windows-x86_64")
+    label = f"{engine.id}/windows-x86_64"
+    problems = []
+    for filename, field in [("requirements.in", "inputs_sha256"), ("requirements.txt", "requirements_sha256")]:
+        text = read(directory / filename)
+        if hashlib.sha256(text.encode("utf-8")).hexdigest() != metadata[field]:
+            problems.append(f"{label}: {filename} differs from the reviewed hash in the spec")
+    text = read(directory / "requirements.txt")
+    if not text.startswith(requirements_header(engine, "windows-x86_64")):
+        problems.append(f"{label}: requirements.txt has the header of another spec")
+    packages = parse_requirements(text, label)
+    if {row[0] for row in packages.get(normalize(engine.distribution), [])} != {engine.version}:
+        problems.append(f"{label}: the engine pin differs from the spec")
+    return problems
 
 
 # --- reading a requirements file ------------------------------------------------------------------
@@ -225,15 +296,17 @@ def parse_requirements(text, origin):
     for entry in logical:
         found = REQUIREMENT.match(entry)
         if found is None:
-            raise LockError(f"{origin}: not a pinned requirement with hashes: {entry[:80]!r}")
-        row = (
-            found.group("version"),
-            (found.group("marker") or "").strip(),
-            HASH.findall(found.group("hashes")),
-        )
-        rows = packages.setdefault(normalize(found.group("name")), [])
+            name, row = direct_requirement(entry, origin)
+        else:
+            name = found.group("name")
+            row = (
+                found.group("version"),
+                (found.group("marker") or "").strip(),
+                HASH.findall(found.group("hashes")),
+            )
+        rows = packages.setdefault(normalize(name), [])
         if any(other[:2] == row[:2] for other in rows):
-            raise LockError(f"{origin}: {found.group('name')} {row[0]} appears twice for one marker")
+            raise LockError(f"{origin}: {name} {row[0]} appears twice for one marker")
         rows.append(row)
     if not packages:
         raise LockError(f"{origin}: no requirement")
@@ -368,12 +441,12 @@ def check_markers(engine, platform, packages, label, notes):
     return problems
 
 
-def check_rust(engines):
+def check_rust(engines, windows=()):
     try:
         have = RUST_MODULE.read_text(encoding="utf-8")
     except OSError:
         have = None
-    if have != rust_module_text(engines):
+    if have != rust_module_text(engines, windows):
         return [f"{RUST_MODULE.relative_to(ROOT)} differs from what the spec produces"]
     return []
 
@@ -381,6 +454,12 @@ def check_rust(engines):
 def run_check(engines, online, notes=None):
     notes = [] if notes is None else notes
     problems = []
+    windows = load_windows_spec()
+    for engine, metadata in windows:
+        try:
+            problems += check_windows_pair(engine, metadata)
+        except LockError as error:
+            problems.append(str(error))
     for engine in engines:
         for platform in engine.platforms:
             try:
@@ -390,10 +469,10 @@ def run_check(engines, online, notes=None):
     stray = sorted(
         str(path.relative_to(ROOT))
         for path in LOCKS.glob("*/*")
-        if path.is_dir() and not any(path == e.directory(p) for e in engines for p in e.platforms)
+        if path.is_dir() and not any(path == e.directory(p) for e in [*engines, *(e for e, _ in windows)] for p in e.platforms)
     )
     problems += [f"{name}: not in the spec; delete it" for name in stray]
-    problems += check_rust(engines)
+    problems += check_rust(engines, windows)
     if online:
         problems += check_online(engines)
     return problems
@@ -447,7 +526,7 @@ def run_generate(engines, upgrade):
         for platform in engine.platforms:
             print(f"locking {engine.id} for {platform}: {engine.requirement}")
             generate_pair(uv, engine, platform, upgrade)
-    RUST_MODULE.write_text(rust_module_text(engines), encoding="utf-8")
+    RUST_MODULE.write_text(rust_module_text(engines, load_windows_spec()), encoding="utf-8")
     problems = run_check(engines, online=False)
     if problems:
         raise LockError("the files just written do not pass --check:\n  " + "\n  ".join(problems))
@@ -455,18 +534,33 @@ def run_generate(engines, upgrade):
     print(f"wrote {len(engines)} engines and {RUST_MODULE.relative_to(ROOT)} ({digest})")
 
 
+def write_metadata(engines):
+    """Refresh embedded metadata only after every reviewed Windows lock passes."""
+    windows = load_windows_spec()
+    problems = [problem for engine, metadata in windows for problem in check_windows_pair(engine, metadata)]
+    if problems:
+        raise LockError("Windows locks are invalid:\n  " + "\n  ".join(problems))
+    RUST_MODULE.write_text(rust_module_text(engines, windows), encoding="utf-8", newline="\n")
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--check", action="store_true", help="fail when a file differs from the spec; offline")
     parser.add_argument("--online", action="store_true", help="with --check: also run `uv lock --check`")
     parser.add_argument("--upgrade", action="store_true", help="when writing: move transitive pins to the newest release")
+    parser.add_argument("--metadata-only", action="store_true", help="refresh Rust metadata from reviewed locks without resolving packages")
     args = parser.parse_args(argv)
     if args.online and not args.check:
         parser.error("--online belongs to --check")
     if args.upgrade and args.check:
         parser.error("--upgrade belongs to writing")
+    if args.metadata_only and (args.check or args.upgrade or args.online):
+        parser.error("--metadata-only cannot be combined with other modes")
     try:
         engines = load_spec()
+        if args.metadata_only:
+            write_metadata(engines)
+            return 0
         if args.check:
             notes = []
             problems = run_check(engines, args.online, notes)

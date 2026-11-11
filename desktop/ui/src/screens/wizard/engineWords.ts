@@ -8,7 +8,7 @@ import { familyOf } from '../engines/model';
 import { familyName } from '../engines/words';
 import type { EngineCard } from './engines';
 
-/** The name of an engine: its family's, and PolyStrata's own (it shares Strata's family). */
+/** The name of an engine in the setup wizard. */
 export function cardName(i18n: I18n, card: Pick<EngineCard, 'backend' | 'family'>): string {
   return card.backend === 'polystrata' ? i18n.t('wizard.engine.names.polystrata') : familyName(i18n, card.family);
 }
@@ -62,6 +62,8 @@ export function reasonWords(i18n: I18n, reason: Reason): string | null {
       return i18n.t('wizard.engine.why.frugal');
     case 'moe_needs_memory':
       return i18n.t('wizard.engine.note.moeNeedsMemory');
+    case 'moe_memory_unknown':
+      return i18n.t('wizard.engine.note.moeMemoryUnknown');
     case 'runs_on_processor':
       return i18n.t('wizard.engine.note.runsOnProcessor');
     case 'no_gpu_found':

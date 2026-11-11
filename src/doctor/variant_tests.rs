@@ -6,10 +6,10 @@
 
 use super::*;
 use crate::backend_kind::BackendKind;
+use crate::backend_kind::strata_knobs::POLY_ENGINE_PATH as POLY_ENGINE;
 use crate::testkit::TempDir;
 
 const POLYSTRATA_CATALOG: &str = include_str!("../../tests/fixtures/polystrata-catalog.toml");
-const POLY_ENGINE: &str = "engine-poly/strata-poly";
 
 /// The fixture catalog with its one runtime at `runtime_dir` and its model of kind `kind`.
 fn catalog(kind: BackendKind, runtime_dir: Option<&Path>) -> Config {

@@ -6,7 +6,7 @@
 import type { Dashboard, JobSnapshot, ProductSnapshot, RuntimeRegistration } from '../../api';
 import type { BuildCompute, EngineBuildFact, EngineFacts, GuidedSetup, NewerVersion } from '../../api/engines';
 
-export type FamilyId = 'llama' | 'strata' | 'ninfer' | 'vllm' | 'freetoken';
+export type FamilyId = 'llama' | 'strata' | 'polystrata' | 'ninfer' | 'vllm' | 'freetoken';
 
 export interface FamilyDef {
   readonly id: FamilyId;
@@ -17,7 +17,8 @@ export interface FamilyDef {
 /** The groups of the screen, in the order of the mockup. Names and one-line descriptions are catalog words. */
 export const FAMILIES: readonly FamilyDef[] = [
   { id: 'llama', backends: ['llama-cpp'] },
-  { id: 'strata', backends: ['strata', 'polystrata'] },
+  { id: 'strata', backends: ['strata'] },
+  { id: 'polystrata', backends: ['polystrata'] },
   { id: 'ninfer', backends: ['ninfer'] },
   { id: 'vllm', backends: ['vllm'] },
   { id: 'freetoken', backends: ['freetoken'] },
@@ -280,7 +281,8 @@ function missingOf(family: FamilyDef, backend: string, inputs: Inputs, beside = 
 function knownBackends(family: FamilyDef, product: ProductSnapshot): readonly string[] {
   return family.backends.filter(
     (backend) =>
-      product.support.some((entry) => entry.backend === backend) ||
+      product.support.some((entry) => entry.backend === backend && (entry.native_supported || entry.install_available)) ||
+      (backend === 'vllm' && systemOf(product) === 'windows') ||
       product.runtimes.some((runtime) => runtime.backend === backend),
   );
 }

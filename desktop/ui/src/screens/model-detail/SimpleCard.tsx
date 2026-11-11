@@ -1,5 +1,5 @@
 // The four things of the Simple view, in one card: memory, preset, images, thinking. The Expert
-// view adds below this card and never moves it (`controls.ts`).
+// view puts its advanced controls first; the Simple controls keep their values and order.
 import { Card } from '../../components/ui/Card';
 import { useI18n } from '../../i18n/react';
 import { PresetControl, ThinkingControl, VisionControl } from './ChoiceControls';

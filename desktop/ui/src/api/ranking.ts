@@ -20,7 +20,7 @@ export const GPU_VENDORS = ['nvidia', 'amd', 'intel', 'apple'] as const;
 /** The reasons that name what an engine is built for (`Reason`): the strengths of the "Why" line. */
 export const STRENGTH_CODES = ['reads_most_models', 'moe_offload', 'single_card', 'many_requests', 'frugal'] as const;
 /** The reasons that are caveats (`Reason`): the "Note" line, never a reason to choose an engine. */
-export const CAUTION_CODES = ['moe_needs_memory', 'runs_on_processor', 'no_gpu_found', 'prepared_models', 'own_model_format'] as const;
+export const CAUTION_CODES = ['moe_needs_memory', 'moe_memory_unknown', 'runs_on_processor', 'no_gpu_found', 'prepared_models', 'own_model_format'] as const;
 /** Every code that carries no figure. */
 export const FACT_CODES = [...STRENGTH_CODES, ...CAUTION_CODES] as const;
 /** The reasons that carry a measured figure (`Reason`). */

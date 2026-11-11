@@ -70,8 +70,10 @@ export const HubFileSchema = z.object({
 /** `QuantFit` of files.rs: the file this machine's memory fits, with the words that say why. */
 export const QuantFitSchema = z.object({
   chosen: maybe(HubFileSchema),
-  /** The library's own sentence: the budget, the choice and what was left out. Shown as it stands. */
+  /** The English explanation for older clients. */
   reason: text,
+  budget: maybe(z.object({ gpu: maybe(z.string()), bytes: count })),
+  reserve_bytes: maybe(count),
 });
 
 /** `RepoHit` of search.rs: one repository of a search. */

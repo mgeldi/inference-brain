@@ -715,16 +715,24 @@ fn offer(
     }
     let variant = installed_variant(installed)?;
     let name = recipes::llama_asset_name(&venue.platform, variant, &found.build)?;
-    let asset = found.assets.iter().find(|asset| asset.name == name)?;
-    let file = LlamaFile {
-        name: asset.name.clone(),
-        sha256: asset.sha256.clone(),
-        bytes: asset.size,
+    let file = release_file(found, &name)?;
+    let companion = match recipes::llama_companion_name(&venue.platform, variant) {
+        Some(name) => Some(release_file(found, name)?),
+        None => None,
     };
-    let plan = recipes::llama_plan(venue, variant, &found.build, &file).ok()?;
+    let plan = recipes::llama_plan(venue, variant, &found.build, &file, companion.as_ref()).ok()?;
     Some(NewerVersion {
         version: found.build.clone(),
         plan,
+    })
+}
+
+fn release_file(found: &FeedDocument, name: &str) -> Option<LlamaFile> {
+    let asset = found.assets.iter().find(|asset| asset.name == name)?;
+    Some(LlamaFile {
+        name: asset.name.clone(),
+        sha256: asset.sha256.clone(),
+        bytes: asset.size,
     })
 }
 

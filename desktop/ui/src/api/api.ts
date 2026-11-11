@@ -163,7 +163,7 @@ export interface IbApi {
    */
   readonly pairs?: PairsApi;
   /** The native file or folder picker; `null` when the person closed it without choosing. */
-  pickPath(kind: 'file' | 'folder'): Promise<string | null>;
+  pickPath(kind: 'file' | 'folder', options?: { readonly defaultPath?: string; readonly filters?: readonly { readonly name: string; readonly extensions: readonly string[] }[] }): Promise<string | null>;
   /** The daemon the shell owns. */
   readonly daemon: {
     /** Starts it again after it has gone (attach to one that answers, else spawn and own one). Refused with words when it cannot. */

@@ -18,6 +18,7 @@
 
 use super::ProductService;
 use crate::backend_http::{self, BACKEND_HTTP_MAX_RESPONSE_BYTES};
+use crate::backend_kind::BackendKind;
 use crate::control_error::Cause;
 use crate::credentials::CredentialError;
 use crate::http_lite::{HttpError, Limits};
@@ -26,8 +27,10 @@ use crate::platform::stdio::error_line;
 use crate::product::ProductError;
 use crate::protocol::gateway::GatewayCode;
 use crate::units::Port;
-use serde_json::{Value, json};
+use serde_json::Value;
 use std::time::Duration;
+
+mod response;
 
 /// How long a sample request may take, connecting and the model's whole answer together.
 const SAMPLE_TIMEOUT: Duration = Duration::from_secs(300);
@@ -39,6 +42,7 @@ const MODE_TIMEOUT: Duration = Duration::from_secs(3);
 pub(super) struct SampleTarget {
     pub(super) port: u16,
     pub(super) model: String,
+    pub(super) backend: Option<BackendKind>,
 }
 
 /// The bearer token of the public port, held for one request. `Debug` names the fact of a key,
@@ -95,14 +99,14 @@ impl ProductService {
     }
 }
 
-/// One chat completion of at most 128 tokens through the port at `target`: its text, or a note
-/// when the reply has none. `key` rides as the bearer token when the port asks for one.
+/// One chat completion of at most 128 tokens through the port at `target`: its visible text.
+/// An empty or reasoning-only reply fails the test. `key` carries the bearer token when needed.
 pub(super) fn request(
     target: &SampleTarget,
     prompt: &str,
     key: Option<&GatewayKey>,
 ) -> Result<String, ProductError> {
-    let body = json!({"model": target.model, "messages": [{"role":"user", "content":prompt}], "stream":false, "max_tokens":128});
+    let body = response::body(target, prompt);
     let limits = Limits::new(SAMPLE_TIMEOUT, BACKEND_HTTP_MAX_RESPONSE_BYTES);
     let port = Port::from(target.port);
     let bytes = body.to_string();
@@ -127,11 +131,7 @@ pub(super) fn request(
     if answer.is_err() {
         return Err(refusal(&value));
     }
-    Ok(value
-        .pointer("/choices/0/message/content")
-        .and_then(Value::as_str)
-        .unwrap_or("The backend returned a response without chat content.")
-        .to_owned())
+    response::text(&value)
 }
 
 /// The refusal a reply body is. The gateway's own refusals have the shape
@@ -206,6 +206,7 @@ pub(crate) fn over_port(
     let target = SampleTarget {
         port,
         model: model.to_owned(),
+        backend: None,
     };
     request(
         &target,

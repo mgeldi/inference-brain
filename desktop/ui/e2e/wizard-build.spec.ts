@@ -32,7 +32,7 @@ test.describe('S-08 the card says which build gets installed, why, and what it w
     const llama = card(page, 'llama-cpp');
     await expect(llama.locator('[data-build="cuda"]')).toHaveText('CUDA build');
     await expect(llama.locator('[data-build-why="llama-cpp"]')).toContainText(
-      'Build CUDA, made for the NVIDIA graphics card of this PC. Its driver and the CUDA libraries on this PC fit it.',
+      'Build CUDA for this PC’s NVIDIA graphics card. The installed driver is compatible.',
     );
     // The real size of the file (163,957,335 bytes, shown as 156.4 MB), not the 30 MB of a placeholder and not the CPU file’s.
     await expect(llama).toContainText(/156\.4\sMB/);
@@ -52,7 +52,7 @@ test.describe('S-08 the card says which build gets installed, why, and what it w
     const llama = card(page, 'llama-cpp');
     await expect(llama.locator('[data-build="cuda"]')).toHaveText('CUDA-Variante');
     await expect(llama.locator('[data-build-why="llama-cpp"]')).toContainText(
-      'Variante CUDA, gemacht für die NVIDIA-Grafikkarte dieses PCs. Treiber und CUDA-Bibliotheken auf diesem PC passen dazu.',
+      'Variante CUDA für die NVIDIA-Grafikkarte dieses PCs. Der installierte Treiber passt.',
     );
     await expect(llama).toContainText(/156,4\sMB/);
     await settled(page);
@@ -65,7 +65,7 @@ test.describe('S-08 the card says which build gets installed, why, and what it w
     const row = page.locator('[data-row="missing:llama-cpp"]');
     await row.getByRole('button', { name: 'Install', exact: true }).click();
     const dialog = page.getByRole('dialog');
-    await expect(dialog.locator('[data-plan-build="cuda"]')).toContainText('CUDA, made for the NVIDIA graphics card of this PC');
+    await expect(dialog.locator('[data-plan-build="cuda"]')).toContainText('CUDA for this PC’s NVIDIA graphics card');
     await expect(dialog).toContainText('Download');
     await expect(dialog).toContainText(/156\.4\sMB/);
     await expect(dialog).toContainText('NVIDIA driver 580 or newer');

@@ -18,6 +18,7 @@ import { useI18n } from '../../i18n/react';
 import { HuggingFacePanel } from '../huggingface/HuggingFacePanel';
 import { OfferButton, OfferSummary } from '../huggingface/Offer';
 import { useHuggingFace, type Target } from '../huggingface/useHuggingFace';
+import { modelsFolderOf } from '../settings/defaultModels';
 import { DEFAULT_CONTEXT, draftOf, errorsOf, nameFrom, runtimeChoice, runtimeFor, type AddForm } from './addModel';
 import { useRunAction } from './jobs';
 
@@ -53,6 +54,7 @@ export function AddModelSheet({ open, onOpenChange, taken, opener, start = null 
   const run = useRunAction();
   const runtimes = useAppState((state) => state.product?.runtimes);
   const support = useAppState((state) => state.product?.support);
+  const modelDir = useAppState((state) => modelsFolderOf(state.product));
   const installed = useMemo(() => runtimes ?? [], [runtimes]);
   const [form, setForm] = useState<AddForm>(EMPTY);
   const [tried, setTried] = useState(false);
@@ -110,7 +112,10 @@ export function AddModelSheet({ open, onOpenChange, taken, opener, start = null 
   };
 
   const choose = async (kind: 'file' | 'folder'): Promise<void> => {
-    const path = await api.pickPath(kind).catch(() => null);
+    const path = await api.pickPath(kind, {
+      ...(modelDir ? { defaultPath: modelDir } : {}),
+      ...(kind === 'file' ? { filters: [{ name: 'GGUF', extensions: ['gguf'] }, { name: t('models.addSheet.allFiles'), extensions: ['*'] }] } : {}),
+    }).catch(() => null);
     if (path === null || !mounted.current) return;
     setForm((current) => ({
       ...current,
@@ -214,7 +219,7 @@ export function AddModelSheet({ open, onOpenChange, taken, opener, start = null 
           </TabsContent>
           <TabsContent value="pc" className="grid gap-6 outline-none">
             <p className="m-0 text-fg-2">{t('models.addSheet.lede')}</p>
-            <Field label={t('models.addSheet.path')} hint={t('models.addSheet.pathHint')} message={shown.path === undefined ? undefined : dynamic(shown.path)} tone="error">
+            <Field label={t('models.addSheet.path')} hint={t('models.addSheet.pathHint')} message={shown.path === undefined ? undefined : dynamic(shown.path)} tone={shown.path === undefined ? 'neutral' : 'error'}>
               {(control) => (
                 <>
                   <Input
@@ -250,7 +255,7 @@ export function AddModelSheet({ open, onOpenChange, taken, opener, start = null 
                 </>
               )}
             </Field>
-            <Field label={t('models.addSheet.name')} hint={t('models.addSheet.nameHint')} message={shown.name === undefined ? undefined : dynamic(shown.name)} tone="error">
+            <Field label={t('models.addSheet.name')} hint={t('models.addSheet.nameHint')} message={shown.name === undefined ? undefined : dynamic(shown.name)} tone={shown.name === undefined ? 'neutral' : 'error'}>
               {(control) => (
                 <Input
                   {...control}
@@ -277,7 +282,7 @@ export function AddModelSheet({ open, onOpenChange, taken, opener, start = null 
                 />
               )}
             </Field>
-            <Field label={t('models.addSheet.context')} hint={t('models.addSheet.contextHint')} message={shown.context === undefined ? undefined : dynamic(shown.context)} tone="error">
+            <Field label={t('models.addSheet.context')} hint={t('models.addSheet.contextHint')} message={shown.context === undefined ? undefined : dynamic(shown.context)} tone={shown.context === undefined ? 'neutral' : 'error'}>
               {(control) => (
                 <Input
                   {...control}

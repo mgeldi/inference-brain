@@ -6,6 +6,7 @@
 import { ArrowLeft, FileText, TriangleAlert } from 'lucide-react';
 
 import type { HubFile, RepoHit } from '../../api/huggingface';
+import { useAppState } from '../../app/AppContext';
 import { OptionCard, OptionGroup } from '../../components/domain/OptionCard';
 import { ReasonBlock } from '../../components/domain/ReasonBlock';
 import { Button } from '../../components/ui/Button';
@@ -59,6 +60,7 @@ function Files({ repo, hf }: { readonly repo: RepoHit; readonly hf: HuggingFace 
   const files = modelFiles(repo);
   const chosenByFit = repo.fit?.chosen?.path ?? null;
   const aside = setAside(repo);
+  const gpu = useAppState((state) => state.dashboard?.gpu ?? null);
   if (files.length === 0) {
     return (
       <section aria-labelledby="hf-files" className="grid gap-2">
@@ -67,25 +69,37 @@ function Files({ repo, hf }: { readonly repo: RepoHit; readonly hf: HuggingFace 
       </section>
     );
   }
-  // The version chosen for this PC comes first, with the library's reason under it; the others
-  // follow by size, as the library lists them.
   const first = files.find((file) => file.path === chosenByFit);
   const others = files.filter((file) => file.path !== chosenByFit);
-  const reason =
-    repo.fit === null || repo.fit.reason === '' ? null : (
-      <ReasonBlock className="px-1 pb-1" title={first === undefined ? t('hf.reason.none') : t('hf.reason.title')}>
-        {repo.fit.reason}
-      </ReasonBlock>
-    );
+  const fit = repo.fit;
+  const budget = fit?.budget ?? null;
+  const reserve = fit?.reserve_bytes ?? null;
+  const capacity = budget === null || reserve === null ? null : t('hf.reason.capacity', {
+    device: budget.gpu ?? t('hf.reason.systemMemory'),
+    total: bytesText(budget.bytes, i18n),
+    reserve: bytesText(reserve, i18n),
+  });
+  const free = gpu?.available === true && gpu.name === budget?.gpu && gpu.memory_free_mib !== null
+    ? gpu.memory_free_mib * 1024 ** 2
+    : null;
+  const liveLimit = free === null || reserve === null ? null : Math.max(0, free - reserve);
+  const smaller = liveLimit === null || first === undefined || first.bytes <= liveLimit
+    ? undefined
+    : [...others].reverse().find((file) => file.bytes <= liveLimit && fileBlock(file) === null);
   return (
     <section aria-labelledby="hf-files" className="grid gap-2.5">
       <SectionTitle id="hf-files">{t('hf.files.title')}</SectionTitle>
       <OptionGroup label={t('hf.files.label')} value={hf.chosen ?? ''} onValueChange={hf.choose}>
-        {first === undefined ? reason : null}
-        {first === undefined ? null : <FileOption file={first} byFit />}
-        {first === undefined ? null : reason}
+        {first === undefined ? null : <FileOption file={first} tag={t('hf.files.chosen')} />}
+        {fit === null ? null : (
+          <ReasonBlock className="px-1 pb-1" title={first === undefined ? t('hf.reason.none') : t('hf.reason.title')}>
+            {capacity ?? t(first === undefined ? 'hf.reason.noFit' : 'hf.reason.estimated')}
+            {capacity === null || first !== undefined ? null : <span className="block">{t('hf.reason.noFit')}</span>}
+            {free === null ? null : <span className="block">{t('hf.reason.free', { size: bytesText(free, i18n) })}</span>}
+          </ReasonBlock>
+        )}
         {others.map((file) => (
-          <FileOption key={file.path} file={file} byFit={false} />
+          <FileOption key={file.path} file={file} tag={file === smaller ? t('hf.files.fitsNow') : null} />
         ))}
       </OptionGroup>
       {aside === 0 ? null : <p className="m-0 text-xs text-fg-3">{tn('hf.files.aside', aside)}</p>}
@@ -93,9 +107,9 @@ function Files({ repo, hf }: { readonly repo: RepoHit; readonly hf: HuggingFace 
   );
 }
 
-function FileOption({ file, byFit }: { readonly file: HubFile; readonly byFit: boolean }) {
+function FileOption({ file, tag }: { readonly file: HubFile; readonly tag: string | null }) {
   const i18n = useI18n();
-  const { t, dynamic } = i18n;
+  const { dynamic } = i18n;
   const block = fileBlock(file);
   return (
     <OptionCard
@@ -103,7 +117,7 @@ function FileOption({ file, byFit }: { readonly file: HubFile; readonly byFit: b
       title={quantOf(file)}
       aside={<span className="tabular-nums">{bytesText(file.bytes, i18n)}</span>}
       description={<span className="block min-w-0 truncate font-mono text-code text-fg-3" title={file.path}>{file.path}</span>}
-      tags={byFit ? <Tag>{t('hf.files.chosen')}</Tag> : undefined}
+      tags={tag === null ? undefined : <Tag>{tag}</Tag>}
       {...(block === null ? {} : { whyNot: dynamic(BLOCK_KEY[block]) })}
     />
   );

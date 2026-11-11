@@ -168,7 +168,7 @@ programs read an empty value differently, see [Empty values](#empty-values).
 
 | Variable | Read by | Effect |
 | --- | --- | --- |
-| `INFERENCE_BRAIN_GPU_BACKEND` | GPU observation | `nvidia-smi` skips NVML and reads the GPU through `nvidia-smi`. Any other value is ignored. |
+| `INFERENCE_BRAIN_GPU_BACKEND` | GPU observation | `nvidia-smi` skips NVML and reads the GPU through `nvidia-smi`. Windows always uses this bounded helper so a driver update cannot crash the daemon inside the driver's library. Any other value is ignored. |
 | `INFERENCE_BRAIN_TUI_COLORS` | terminal dashboard | `semantic`, `accent` or `mono` (any case) fixes the color mode, ahead of terminal detection, `NO_COLOR` and the dashboard's own settings. Any other value is ignored. |
 | `NO_COLOR` | terminal dashboard | Standard variable. When set and not empty the dashboard starts monochrome. A mode chosen in the dashboard settings or by `INFERENCE_BRAIN_TUI_COLORS` overrides it. |
 | `TERMINAL` | tray app | Terminal emulator for the windows the tray opens (dashboard, settings editor), started as `$TERMINAL -e ...`. It overrides `terminal` in `app.toml`. |
@@ -273,8 +273,11 @@ They are templates, not promises that an arbitrary artifact will work.
 ### Strata models
 
 A Strata row names its split GGUF in `file` and states the pack directory
-(`--pack`) and the MTP directory (`--mtp`) in `args`; `--ple-file` and
-`--embd-file` come together, for a ready-made pack. A row with vision needs
+(`--pack`) and the MTP directory (`--mtp`) in `args`. The pack holds `index.txt`,
+`dense.bin` and either `native_experts.txt` or `experts.bin`. For a split GGUF with
+its PLE table in a later shard, such as the original Flash-Next Q2_0, name that
+shard with `--ple-shard`. For a ready-made pack with separate table and embedding
+files, use `--ple-file` and `--embd-file` together. A row with vision needs
 `mmproj` and states `--image-max-tokens` and `--vram-reserve-mib`. The runtime
 entry needs `program` (the Python interpreter) and `runtime_dir` (the Strata
 checkout). A Strata that Inference Brain installed on Linux
@@ -294,7 +297,7 @@ the row and are refused in every source.
 
 | Option | Value |
 | --- | --- |
-| `--pack`, `--mtp`, `--ple-file`, `--embd-file` | a path |
+| `--pack`, `--mtp`, `--ple-file`, `--embd-file`, `--ple-shard` | a path |
 | `--expert-profile-kind` | `standard` or `coder` |
 | `--expert-cache`, `--prefill` | `auto`, or a whole number of at least 1 |
 | `--ple-io` | `direct`, `mmap` or `ram` |

@@ -66,7 +66,7 @@ export function Settings() {
         </div>
         <TabsContent value={mode} tabIndex={-1} className="outline-none">
           {catalogMissing ? <Note className="mb-4">{t('settings.noCatalog')}</Note> : null}
-          <div className="ib-settings-columns grid grid-cols-[minmax(0,1fr)] gap-6 @min-[720px]:grid-cols-[200px_minmax(0,760px)] @min-[720px]:items-start @min-[720px]:gap-10">
+          <div className="ib-settings-columns flex flex-col gap-6 @min-[720px]:grid @min-[720px]:grid-cols-[200px_minmax(0,760px)] @min-[720px]:items-start @min-[720px]:gap-10">
             <SubNav
               groups={expert ? [{ entries: SIMPLE }, { heading: 'settings.nav.expert', entries: EXPERT }] : [{ entries: SIMPLE }]}
               active={active}

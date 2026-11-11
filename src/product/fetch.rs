@@ -56,7 +56,7 @@ pub(super) use part::{open_private, still_named};
 #[cfg(test)]
 pub(super) use rounds::CHUNK_BYTES;
 pub(super) use rounds::{Policy, Rules, run};
-pub(super) use source::{HttpSource, Opening, Resume, Setback, Source, Timeouts};
+pub(super) use source::{HttpSource, Opening, Resume, Setback, Source, Timeouts, reach_of};
 #[cfg(test)]
 pub(super) use source::{Link, classify};
 /// Removes the `<partial>.meta` record of a partial. A caller that deletes a partial of a file it

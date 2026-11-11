@@ -16,6 +16,7 @@ import { Note } from '../../components/ui/Note';
 import { Skeleton } from '../../components/ui/Skeleton';
 import { Tag } from '../../components/ui/Tag';
 import { useI18n } from '../../i18n/react';
+import { modelsFolderOf } from '../settings/defaultModels';
 import { SPACE } from '../../lib/symbols';
 import type { Recipe } from '../../api/recipes';
 import { useHuggingFace } from '../huggingface/useHuggingFace';
@@ -151,7 +152,11 @@ function ChooseFile({ product, found, onAdded }: { readonly product: ProductSnap
   const body = [t('wizard.model.choose.body'), ...(found === 0 ? [] : [tn('wizard.model.choose.found', found)]), ...(noEngine ? [t('wizard.model.choose.noEngine')] : [])].join(SPACE);
 
   const choose = async (): Promise<void> => {
-    const path = await api.pickPath('file').catch(() => null);
+    const modelDir = modelsFolderOf(product);
+    const path = await api.pickPath('file', {
+      ...(modelDir ? { defaultPath: modelDir } : {}),
+      filters: [{ name: 'GGUF', extensions: ['gguf'] }, { name: t('models.addSheet.allFiles'), extensions: ['*'] }],
+    }).catch(() => null);
     if (path === null || !alive()) return;
     // A file is handed to the engine that is set up: one that cannot start it as it is is told now, not at Loading.
     const format = extensionOf(path);

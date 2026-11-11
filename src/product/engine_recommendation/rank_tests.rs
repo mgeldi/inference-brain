@@ -205,34 +205,35 @@ fn a_pc_without_a_card_recommends_the_engine_that_runs_on_the_processor() {
 }
 
 #[test]
-fn on_windows_vllm_is_a_guided_setup_and_the_linux_only_engines_are_unavailable() {
-    let ranking = rank(&nvidia_24gb(64), &ProductPlatform::Windows, &[]);
-    assert_eq!(
-        names(&ranking),
-        [
-            "strata",
-            "llama-cpp",
-            "vllm",
-            "freetoken",
-            "ninfer",
-            "polystrata"
-        ]
-    );
-    assert_eq!(
-        engine(&ranking, "vllm").route,
-        InstallRoute::Guided {
-            layer: "WSL2".to_owned()
-        }
-    );
+fn on_windows_vllm_and_freetoken_are_automatic_and_ninfer_needs_a_5090() {
+    let mut machine = nvidia_24gb(64);
+    let ranking = rank(&machine, &ProductPlatform::Windows, &[]);
+    assert_eq!(engine(&ranking, "vllm").route, InstallRoute::Automatic);
     assert_eq!(engine(&ranking, "llama-cpp").route, InstallRoute::Automatic);
-    assert_eq!(engine(&ranking, "freetoken").route, InstallRoute::Adopt);
-    for backend in ["ninfer", "polystrata"] {
-        assert_eq!(
-            engine(&ranking, backend).route,
-            InstallRoute::Unavailable(Unavailable::Platform),
-            "{backend}"
-        );
-    }
+    assert_eq!(engine(&ranking, "strata").route, InstallRoute::Automatic);
+    assert_eq!(engine(&ranking, "freetoken").route, InstallRoute::Automatic);
+    assert_eq!(
+        engine(&ranking, "polystrata").route,
+        InstallRoute::Automatic
+    );
+    assert!(!engine(&ranking, "ninfer").route.is_available());
+    machine.cards[0].name = "NVIDIA GeForce RTX 5090".into();
+    let ranking = rank(&machine, &ProductPlatform::Windows, &[]);
+    assert_eq!(engine(&ranking, "ninfer").route, InstallRoute::Automatic);
+}
+
+#[test]
+fn windows_with_32_gib_vram_and_64_gib_ram_recommends_strata_and_distinguishes_unknown_ram() {
+    let mut machine = machine(Some(GpuVendor::Nvidia), 32_768, 64);
+    let ranking = rank(&machine, &ProductPlatform::Windows, &[]);
+    assert!(engine(&ranking, "strata").recommended);
+    assert_eq!(engine(&ranking, "strata").route, InstallRoute::Automatic);
+
+    machine.ram_mib = None;
+    let ranking = rank(&machine, &ProductPlatform::Windows, &[]);
+    let cautions = &engine(&ranking, "strata").cautions;
+    assert!(cautions.contains(&Reason::MoeMemoryUnknown));
+    assert!(!cautions.contains(&Reason::MoeNeedsMemory));
 }
 
 #[test]

@@ -108,6 +108,7 @@ export type PairSpeed =
       readonly kind: 'measured';
       readonly tokens_per_second: number;
       readonly build: string;
+      readonly flavour?: string;
       /** The figure is not for the build the person gets. */
       readonly build_differs: boolean;
       readonly measured_on: string;
@@ -123,6 +124,7 @@ const SpeedSchema = z
     kind: word(['measured', 'estimated']),
     tokens_per_second: maybe(z.number()),
     build: text,
+    flavour: text,
     build_differs: flag,
     measured_on: text,
     vram_mib: maybe(z.number()),
@@ -137,6 +139,7 @@ const SpeedSchema = z
       kind: 'measured',
       tokens_per_second: value.tokens_per_second,
       build: value.build,
+      ...(value.flavour === '' ? {} : { flavour: value.flavour }),
       build_differs: value.build_differs,
       measured_on: value.measured_on,
       vram_mib: value.vram_mib,

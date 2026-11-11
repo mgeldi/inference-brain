@@ -15,12 +15,14 @@
 use super::job_log::JobLog;
 use super::relocate::make_relocatable;
 use super::{
-    ArchiveError, InstallFault, PythonStep, Scratch, python_in, run_checked, validate_payload,
+    ArchiveError, InstallFault, PythonStep, Scratch, Site, parts, python_in, run_checked,
+    validate_payload,
 };
 use crate::platform::fs::{Mode, private_directory, write_atomic};
 use crate::platform::process::spawn_owned;
 use crate::product::jobs::JobHandle;
 use crate::product::recipes::python_lock::{self, PythonLock};
+use crate::product::recipes::windows_python;
 use crate::product::types::{InstallPlan, InstallSource, JobStage};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
@@ -41,7 +43,7 @@ const IMPORT_CHECK: Duration = Duration::from_secs(300);
 /// Installs the Python engine of `plan` into `stage` and returns `stage`.
 pub(super) fn install(
     plan: &InstallPlan,
-    stage: &Path,
+    site: &Site<'_>,
     job: &JobHandle,
 ) -> Result<PathBuf, ArchiveError> {
     let InstallSource::PythonEnvironment {
@@ -56,6 +58,12 @@ pub(super) fn install(
     let lock = python_lock::by_reference(lock).ok_or_else(|| ArchiveError::LockUnknown {
         id: lock.id.clone(),
     })?;
+    if let Some(bootstrap) = windows_python::bootstrap(lock) {
+        let payload = parts::stage_parts(&[bootstrap], site, job)?;
+        install_portable(plan, &payload, lock, job)?;
+        return Ok(payload);
+    }
+    let stage = site.stage;
     job.check_cancelled()?;
     let log = JobLog::open(job)?;
     // pip unpacks every wheel into a temporary folder, and a wheel of the CUDA libraries is
@@ -85,6 +93,34 @@ pub(super) fn install(
     // What a failed install leaves is removed with the stage; a finished one must not take it along.
     std::fs::remove_dir_all(&temp)?;
     Ok(stage.to_path_buf())
+}
+
+fn install_portable(
+    plan: &InstallPlan,
+    payload: &Path,
+    lock: &PythonLock,
+    job: &JobHandle,
+) -> Result<(), ArchiveError> {
+    let log = JobLog::open(job)?;
+    let temp = payload.join(TEMP_FOLDER);
+    private_directory(&temp)?;
+    let tools = Scratch {
+        log: log.as_ref(),
+        temp: Some(&temp),
+    };
+    let interpreter = payload.join(windows_python::PYTHON);
+    validate_payload(payload, Path::new(windows_python::PYTHON), &[])?;
+    check_python(&interpreter, lock, tools.log)?;
+    let ensurepip = ["-I", "-m", "ensurepip"].map(String::from);
+    step(
+        run_checked(&interpreter, &ensurepip, MAKE_ENVIRONMENT, job, tools),
+        PythonStep::Environment,
+        tools.log,
+    )?;
+    install_packages(&interpreter, payload, lock, job, tools)?;
+    check_import(&interpreter, plan, job, tools)?;
+    std::fs::remove_dir_all(temp)?;
+    Ok(())
 }
 
 fn note(log: Option<&JobLog>, line: &str) {
@@ -165,8 +201,10 @@ fn install_packages(
 ) -> Result<(), ArchiveError> {
     let file = stage.join(LOCK_FILE);
     write_atomic(&file, lock.text.as_bytes(), Mode::Private)?;
-    job.running(
+    job.progress(
         JobStage::Installing,
+        0,
+        None,
         "Installing the packages; this can take several minutes",
     );
     note(

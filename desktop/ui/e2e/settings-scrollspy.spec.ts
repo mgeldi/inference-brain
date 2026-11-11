@@ -352,6 +352,7 @@ test.describe('the section nav stays right when the page changes', () => {
     const taller = await scrollState(page);
     await scrollTo(page, taller.max);
     await expect.poll(() => current(page)).toBe('hooks');
+    await expect(page.locator('#main nav')).toBeInViewport();
 
     // Back to Simple: the page is shorter, and the nav names what the page shows. From the end of
     // the short page it is the last section again.
@@ -371,6 +372,19 @@ test.describe('the section nav stays right when the page changes', () => {
     await page.getByRole('tab', { name: 'Simple' }).click();
     await expect(page.locator('#gateway')).toHaveCount(0);
     await expect.poll(() => current(page)).toBe(await expected(page));
+  });
+
+  test('a different page opens at its top and Back restores Settings', async ({ page }) => {
+    await open(page, 'en', 'expert');
+    await scrollTo(page, (await scrollState(page)).max);
+    await expect.poll(() => current(page)).toBe('hooks');
+    const saved = (await scrollState(page)).top;
+    await page.locator('aside nav a[href="#/"]').click();
+    await expect(page).toHaveURL(/#\/$/);
+    await expect.poll(async () => (await scrollState(page)).top).toBe(0);
+    await page.goBack();
+    await expect(page).toHaveURL(/#\/settings$/);
+    await expect.poll(async () => (await scrollState(page)).top).toBe(saved);
   });
 
   test('after a section changes its height: a collapsible opens and closes', async ({ page }) => {

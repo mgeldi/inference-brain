@@ -12,19 +12,27 @@ pub(super) const UNTESTED: &str = "Not every model has been tried with this engi
 pub(super) const NVIDIA_CUDA13: &str =
     "Linux on a 64-bit PC and an NVIDIA graphics card with driver 580 or newer.";
 
-/// Why vLLM has no installer on Windows.
-pub(super) const VLLM_WINDOWS: &str =
-    "vLLM has no Windows version of its own; on Windows it runs inside WSL2.";
+pub(super) const LLAMA_WINDOWS_CUDA: &str = "NVIDIA Turing or newer and an R615 or newer driver. Inference Brain installs the CUDA 13.4 runtime DLLs alongside llama.cpp.";
 
-/// Why FreeToken has no installer on Windows.
-pub(super) const FREETOKEN_WINDOWS: &str = "FreeToken’s Python package installs on Linux only; on Windows, adopt an installation you already have.";
+pub(super) const VLLM_WINDOWS_CUDA: &str = "The native Windows vLLM port needs an NVIDIA RTX 20, 30, 40 or 50 series card with driver 595.58 or newer.";
+pub(super) const FREETOKEN_WINDOWS_CUDA: &str = "FreeToken on Windows needs an NVIDIA RTX 20, 30, 40 or 50 series card with driver 580.88 or newer.";
+pub(super) const WINDOWS_PYTHON_BUNDLED: &str =
+    "This install includes its own Python and CUDA libraries. The download is several gigabytes.";
+pub(super) const POLY_REQUIREMENT: &str =
+    "Windows x64 and an NVIDIA RTX 20, 30, 40 or 50 series card with driver 580.88 or newer.";
+pub(super) const NINFER_REQUIREMENT: &str =
+    "Windows 11 x64 and an NVIDIA GeForce RTX 5090 with driver 591.44 or newer.";
+pub(super) const NINFER_MODEL: &str =
+    "This Windows build requires a version 3 .ninfer model artifact.";
 
 /// Why Strata is adopted and not installed, on a PC the install does not cover.
-pub(super) const STRATA_INSTALLER: &str = "Inference Brain installs Strata on Linux with an NVIDIA graphics card only. If Strata is already on this PC, adopt it.";
+pub(super) const STRATA_INSTALLER: &str = "Inference Brain installs Strata on 64-bit Linux and Windows PCs with an NVIDIA graphics card. If Strata is already on this PC, adopt it.";
 
 /// What Strata needs of the PC, in the support matrix.
 pub(super) const NVIDIA_STRATA: &str =
     "Linux on a 64-bit PC and an NVIDIA graphics card with driver 575.51 or newer.";
+pub(super) const NVIDIA_STRATA_WINDOWS: &str =
+    "Windows on a 64-bit PC and an NVIDIA graphics card with driver 576.02 or newer.";
 
 /// What the install of Strata leaves to be done: the model.
 pub(super) const STRATA_RUNTIME_ONLY: &str = "Inference Brain installs Strata and its engine, but no model. A model still has to be prepared for Strata before it can run.";
@@ -33,6 +41,8 @@ pub(super) const STRATA_RUNTIME_ONLY: &str = "Inference Brain installs Strata an
 /// one (CUDA 13) and for the one that suits an older driver or card (CUDA 12).
 pub(super) const STRATA_DRIVER_NEWER: &str = "An NVIDIA graphics card with driver 580.65 or newer.";
 pub(super) const STRATA_DRIVER_OLDER: &str = "An NVIDIA graphics card with driver 575.51 or newer.";
+pub(super) const STRATA_WINDOWS_DRIVER_OLDER: &str =
+    "An NVIDIA graphics card with driver 576.02 or newer.";
 
 /// What the plan of Strata says about the system: the engine needs a C++ library of GCC 12, which
 /// the install checks before it downloads anything.

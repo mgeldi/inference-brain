@@ -293,8 +293,8 @@ impl ProductService {
         ))
     }
 
-    /// Where the sample request goes: the port the ready model serves on, and the name the
-    /// backend knows the model by. Refused unless the model asked for is the one serving.
+    /// Where the sample request goes: the public port and the catalog key the gateway routes.
+    /// Refused unless the model asked for is the one serving.
     fn sample_target(&self, model: &str) -> Result<SampleTarget, ProductError> {
         let snapshot = self.snapshot();
         let status =
@@ -305,15 +305,13 @@ impl ProductService {
         if status_active_model(Some(&status)).is_some_and(|active| active != model) {
             return Err(ProductError::OtherModelServing);
         }
-        let model_config = snapshot
+        let item = snapshot
             .catalog
             .models
             .iter()
             .find(|item| item.key == model)
-            .ok_or_else(|| {
-                ProductError::Catalog(CatalogError::ModelNotRegistered {
-                    key: model.to_owned(),
-                })
+            .ok_or_else(|| CatalogError::ModelNotRegistered {
+                key: model.to_owned(),
             })?;
         let settings_port = snapshot
             .catalog
@@ -326,11 +324,8 @@ impl ProductService {
                 .and_then(port_of)
                 .or(settings_port)
                 .unwrap_or(8081),
-            model: model_config
-                .model_ref
-                .as_deref()
-                .unwrap_or(model)
-                .to_owned(),
+            model: model.to_owned(),
+            backend: item.backend.parse().ok(),
         })
     }
 }

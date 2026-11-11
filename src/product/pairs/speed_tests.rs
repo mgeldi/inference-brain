@@ -360,6 +360,7 @@ fn a_measured_figure_of_the_same_class_replaces_the_estimate() {
         vram_mib,
         gpu_count,
         ram_mib,
+        ..
     } = speed
     else {
         panic!("a measured speed, got {speed:?}");
@@ -444,6 +445,7 @@ fn the_shipped_measurement_of_qwen3_8b_speaks_on_the_rig_it_was_taken_on() {
         vram_mib,
         gpu_count,
         ram_mib,
+        flavour,
     } = speed
     else {
         panic!("the shipped measurement must speak on the rig it was taken on, got {speed:?}");
@@ -458,6 +460,7 @@ fn the_shipped_measurement_of_qwen3_8b_speaks_on_the_rig_it_was_taken_on() {
         "the figure shown"
     );
     assert_eq!(build, "b11960");
+    assert_eq!(flavour, "cuda-13.4");
     assert!(!build_differs, "b11960 is the build the person gets");
     assert_eq!(measured_on, "2026-11-03");
     assert_eq!(

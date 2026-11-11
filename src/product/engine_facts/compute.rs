@@ -9,7 +9,8 @@
 //!   the install, never while a model served). It says the build lists a device or none;
 //! - **what the files are**: a folder with no GPU backend library in it (`libggml-cuda.so`,
 //!   `libggml-vulkan.so`, `libggml-hip.so`, the `ggml-*.dll` of Windows) is the processor build, and
-//!   needs no check to say so. A GPU build that was never checked says nothing.
+//!   needs no check to say so. An unchecked Windows Vulkan build can still offer CUDA when the PC
+//!   qualifies, with no claim about where the Vulkan build ran.
 //!
 //! When the build runs on the processor and the PC has a card, [`decide`] says why and asks
 //! `recipes::choose` what the PC would get now: a GPU build that is not the installed one is the
@@ -42,6 +43,8 @@ pub enum ComputeOn {
     Gpu,
     /// It lists none, or it has no GPU backend at all.
     Processor,
+    /// The installed build has no saved device check.
+    Unknown,
 }
 
 /// Why a build that could use the card does not.
@@ -168,18 +171,23 @@ pub(super) fn decide(
     facts: &PcFacts<'_>,
     kept: &[Option<Variant>],
 ) -> Option<BuildCompute> {
+    let chosen = choose(platform, facts);
+    let windows_cuda = *platform == ProductPlatform::Windows
+        && installed.kind == BuildKind::Vulkan
+        && chosen.variant == Variant::Cuda13;
     let on = match (check, installed.kind) {
         (Some(check), _) if check.gpu => ComputeOn::Gpu,
         (Some(_), _) | (None, BuildKind::Cpu) => ComputeOn::Processor,
+        (None, _) if windows_cuda => ComputeOn::Unknown,
         (None, _) => return None,
     };
-    let chosen = choose(platform, facts);
-    if on == ComputeOn::Gpu || chosen.why == BuildWhy::NoCard {
-        // On the card, or nothing to use: there is nothing to explain.
+    if on != ComputeOn::Processor || chosen.why == BuildWhy::NoCard {
         return Some(BuildCompute {
             on,
             why: None,
-            switch: None,
+            switch: windows_cuda
+                .then(|| switch_to(chosen.variant, kept))
+                .flatten(),
         });
     }
     let better = chosen.variant.kind() != BuildKind::Cpu
@@ -190,7 +198,7 @@ pub(super) fn decide(
             });
     Some(BuildCompute {
         on,
-        why: Some(why(installed, chosen, facts)),
+        why: Some(why(installed, chosen, facts, platform)),
         switch: better.then(|| switch_to(chosen.variant, kept)).flatten(),
     })
 }
@@ -213,7 +221,12 @@ fn switch_to(wanted: Variant, kept: &[Option<Variant>]) -> Option<BuildSwitch> {
 
 /// Why a build leaves the card idle on this PC. `installed` is the build that is read, and
 /// `chosen` is what the PC would get now.
-fn why(installed: Installed, chosen: Choice, facts: &PcFacts<'_>) -> ProcessorWhy {
+fn why(
+    installed: Installed,
+    chosen: Choice,
+    facts: &PcFacts<'_>,
+    platform: &ProductPlatform,
+) -> ProcessorWhy {
     let stack = facts.stack;
     match installed.kind {
         BuildKind::Cpu => match chosen.why {
@@ -221,6 +234,7 @@ fn why(installed: Installed, chosen: Choice, facts: &PcFacts<'_>) -> ProcessorWh
             BuildWhy::NoVulkanDriver => ProcessorWhy::MissingVulkanDriver,
             _ => ProcessorWhy::CpuBuild,
         },
+        BuildKind::Cuda if *platform == ProductPlatform::Windows => ProcessorWhy::BackendNotLoaded,
         BuildKind::Cuda if stack.cuda_runtimes.is_empty() => ProcessorWhy::MissingCudaLibraries,
         BuildKind::Cuda => cuda_why(installed.variant, chosen.variant, stack),
         BuildKind::Vulkan if !stack.vulkan_loader => ProcessorWhy::MissingVulkanLoader,

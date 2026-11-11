@@ -117,7 +117,7 @@ fn install_on(
             let staged = fetch_to_stage(&single, site, job, fetch)?;
             install_staged(&single, &staged, site.stage, job)
         }
-        InstallSource::PythonEnvironment { .. } => python_env::install(plan, site.stage, job),
+        InstallSource::PythonEnvironment { .. } => python_env::install(plan, site, job),
     }
 }
 
@@ -307,12 +307,20 @@ fn validate_plan(plan: &InstallPlan) -> Result<(), ArchiveError> {
         lock,
     } = &plan.source
     {
-        if crate::product::recipes::python_lock::by_reference(lock).is_none() {
-            return Err(ArchiveError::LockUnknown {
+        let lock = crate::product::recipes::python_lock::by_reference(lock).ok_or_else(|| {
+            ArchiveError::LockUnknown {
                 id: lock.id.clone(),
-            });
-        }
-        if !python.is_file() {
+            }
+        })?;
+        if lock.platform == crate::product::recipes::windows_python::PLATFORM {
+            if plan.platform != crate::product::ProductPlatform::Windows
+                || plan.backend != lock.engine
+                || python != Path::new(crate::product::recipes::windows_python::PYTHON)
+                || executable != python
+            {
+                return Err(ArchiveError::PlanIncomplete);
+            }
+        } else if !python.is_file() {
             return Err(ArchiveError::PythonUnavailable {
                 path: python.clone(),
             });
@@ -756,7 +764,37 @@ fn make_executable(path: &Path) -> Result<(), ArchiveError> {
 }
 
 fn validate_program(path: &Path, args: &[String], job: &JobHandle) -> Result<(), ArchiveError> {
-    run_checked(path, args, Duration::from_secs(20), job, Scratch::default())
+    let log = JobLog::open(job)?;
+    let timeout = Duration::from_secs(if cfg!(windows) { 120 } else { 20 });
+    run_validation(path, args, timeout, job, log.as_ref())
+}
+
+fn run_validation(
+    path: &Path,
+    args: &[String],
+    timeout: Duration,
+    job: &JobHandle,
+    log: Option<&JobLog>,
+) -> Result<(), ArchiveError> {
+    let started = Instant::now();
+    if let Some(log) = log {
+        log.note(&format!(
+            "Checking {} ({} s limit)",
+            path.display(),
+            timeout.as_secs()
+        ));
+    }
+    let result = run_checked(path, args, timeout, job, Scratch { log, temp: None });
+    if let Some(log) = log {
+        let outcome = result
+            .as_ref()
+            .map_or_else(ToString::to_string, |()| "OK".into());
+        log.note(&format!(
+            "Check finished after {} ms: {outcome}",
+            started.elapsed().as_millis()
+        ));
+    }
+    result
 }
 
 /// How long to wait before each retry of a program that is briefly busy.

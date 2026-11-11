@@ -550,20 +550,23 @@ test.describe('the page around', () => {
     await expect(slot).toBeEmpty();
   });
 
-  test('expert_adds_below: the Simple controls keep their places with Expert edits staged', async ({ page }) => {
+  test('the Expert controls come into view ahead of the Simple controls', async ({ page }) => {
     await open(page, `scenario=ready&lang=en&${FULL}`);
+    await page.getByRole('tab', { name: 'Simple' }).click();
+    await page.getByRole('tab', { name: 'Expert' }).click();
+    await expect(page.locator('#md-expert-head')).toBeInViewport();
     const ids = ['md-context', 'md-preset', 'md-vision', 'md-thinking'];
     const tops = async (): Promise<number[]> => (await Promise.all(ids.map((id) => page.locator(`#${id}`).boundingBox()))).map((box) => box?.y ?? Number.NaN);
     const before = await tops();
     expect([...before].sort((a, b) => a - b)).toEqual(before);
     await row(page, 'kv').getByRole('radio', { name: 'q4_0' }).click();
     await typeRaw(page, RAW);
-    // The controls stay in their order, one under the other, and the Expert view stays below them all.
+    // The Simple controls keep their order while Expert edits are staged.
     const after = await tops();
     expect([...after].sort((a, b) => a - b)).toEqual(after);
-    const last = await page.locator('#md-thinking').boundingBox();
+    const first = await page.locator('#md-context').boundingBox();
     const expert = await page.locator('#md-expert-head').boundingBox();
-    expect((expert?.y ?? 0) > (last?.y ?? 0) + (last?.height ?? 0)).toBe(true);
+    expect((expert?.y ?? 0) < (first?.y ?? 0)).toBe(true);
   });
 
   test('the Expert section is the Simple page’s own: switching back to Simple hides it, keeping what is staged', async ({ page }) => {

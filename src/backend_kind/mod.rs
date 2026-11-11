@@ -29,6 +29,7 @@ mod llama_cpp_knobs;
 mod ninfer_knobs;
 mod polystrata_knobs;
 pub(crate) mod profile;
+mod sample;
 pub(crate) mod strata_knobs;
 pub(crate) mod telemetry;
 
@@ -42,6 +43,7 @@ mod slot_context_tests;
 mod telemetry_tests;
 
 pub use profile::{EngineProfile, GpuNeed, GpuVendor, ModelFormat, ThroughputFocus};
+pub use sample::SampleThinking;
 use std::str::FromStr;
 
 /// A backend name that no [`BackendKind`] has.

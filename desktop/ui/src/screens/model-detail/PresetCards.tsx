@@ -253,7 +253,8 @@ export function PresetCards({ detail }: { readonly detail: ModelDetail }) {
   const tokens = detail.stops[detail.contextIndex ?? 0] ?? 0;
   const reason = gateReason(i18n, detail, mtpHead);
   const thinking = detail.thinking.kind === 'known' && detail.thinking.value !== null ? t(`modelDetail.thinking.${detail.thinking.value}`) : DASH;
-  const hint = chosen === null ? presetsUnset(detail.shown, mtpHead) ? t('modelDetail.preset.none') : t('modelDetail.preset.custom') : null;
+  const usesDefaults = presetsUnset(detail.shown, mtpHead);
+  const hint = chosen === null ? usesDefaults ? t('modelDetail.preset.none') : t('modelDetail.preset.custom') : null;
   return (
     <div id={controlId('preset')}>
       <div className="mb-2.5 flex items-center gap-1.5">
@@ -301,7 +302,7 @@ export function PresetCards({ detail }: { readonly detail: ModelDetail }) {
           );
         })}
       </OptionGroup>
-      {chosen === null ? <CustomCard detail={detail} /> : null}
+      {chosen === null && !usesDefaults ? <CustomCard detail={detail} /> : null}
       {chosen === null ? null : <p className="mt-2.5 mb-0 text-xs text-fg-3">{presetHelper(i18n, chosen, mtpHead)}</p>}
       {mtpHead === false ? <p className="mt-2.5 mb-0 text-xs text-fg-3">{t('modelDetail.preset.noMtp')}</p> : null}
       {reason === null ? null : <Note className="mt-2.5">{reason}</Note>}

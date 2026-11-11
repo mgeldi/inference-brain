@@ -9,7 +9,8 @@
 # one, like scripts/check.sh. Exit status 0 means green (or skipped, see below).
 #
 # CHECK_DESKTOP=auto|1|0 (default auto):
-#   auto  run when desktop/ exists and node, pnpm and pkg-config webkit2gtk-4.1 are found, and
+#   auto  run when desktop/ exists and node, pnpm and the platform's native prerequisites exist;
+#         Linux also needs pkg-config webkit2gtk-4.1; Windows uses WebView2 instead;
 #         otherwise skip with a warning (the gate's pattern for Windows and cargo-deny);
 #   1     a missing tool or directory is a failure;
 #   0     skip.
@@ -88,9 +89,14 @@ if [ ! -d desktop/ui ] || [ ! -d desktop/src-tauri ]; then
 fi
 command -v node >/dev/null 2>&1 || note_missing node
 command -v pnpm >/dev/null 2>&1 || note_missing pnpm
-if ! command -v pkg-config >/dev/null 2>&1 || ! pkg-config --exists webkit2gtk-4.1 >/dev/null 2>&1; then
-  note_missing 'pkg-config webkit2gtk-4.1'
-fi
+case "$(uname -s)" in
+  MINGW* | MSYS* | CYGWIN* | Darwin) ;;
+  *)
+    if ! command -v pkg-config >/dev/null 2>&1 || ! pkg-config --exists webkit2gtk-4.1 >/dev/null 2>&1; then
+      note_missing 'pkg-config webkit2gtk-4.1'
+    fi
+    ;;
+esac
 if [ -n "$missing" ]; then
   if [ "$mode" = 1 ]; then
     printf '[check] FAIL: the desktop gate needs %s (CHECK_DESKTOP=1)\n' "$missing" >&2

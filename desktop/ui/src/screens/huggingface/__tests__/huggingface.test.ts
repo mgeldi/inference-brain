@@ -154,8 +154,8 @@ describe('the_chosen_quant_states_why', () => {
     const fit = repoFit(aster, 32);
     const en = createI18n('en');
     const de = createI18n('de');
-    expect(fitVerdict(fit, en)).toEqual({ tone: 'good', label: 'Fits the GPU' });
-    expect(fitVerdict(fit, de).label).toBe('Passt auf die GPU');
+    expect(fitVerdict(fit, en)).toEqual({ tone: 'good', label: 'Fits on an idle GPU' });
+    expect(fitVerdict(fit, de).label).toBe('Passt bei freier GPU');
     expect(fitBarLabel(fit, en)).toBe('Q5_K_M (25.1 GB) is chosen for this PC');
     expect(fitBarLabel(fit, de)).toContain('25,1');
     expect(quantSize(must(fit.file, 'the chosen file'), en)).toBe('Q5_K_M · 25.1 GB');

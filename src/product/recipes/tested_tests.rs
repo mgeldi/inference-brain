@@ -53,19 +53,16 @@ fn the_tested_version_is_the_pin_the_recipe_installs() {
 #[test]
 fn an_engine_without_a_recipe_or_a_route_has_no_tested_version() {
     for kind in [BackendKind::NInfer, BackendKind::PolyStrata] {
-        for platform in [ProductPlatform::Linux, ProductPlatform::Windows] {
-            assert_eq!(tested_version(kind, &platform), None, "{}", kind.as_str());
-        }
+        assert_eq!(tested_version(kind, &ProductPlatform::Linux), None);
+        assert!(tested_version(kind, &ProductPlatform::Windows).is_some());
     }
-    // Strata has a recipe on Linux only.
     assert_eq!(
         tested_version(BackendKind::Strata, &ProductPlatform::Windows),
-        None
+        Some(strata::VERSION)
     );
     assert_eq!(
         tested_version(BackendKind::FreeToken, &ProductPlatform::Windows),
-        None,
-        "the FreeToken installer is Linux-only"
+        Some("0.2.2+g9866a699f"),
     );
     assert_eq!(
         tested_version(BackendKind::LlamaCpp, &ProductPlatform::Other),

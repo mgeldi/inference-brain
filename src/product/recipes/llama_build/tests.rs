@@ -374,10 +374,10 @@ fn windows_rows() -> Vec<Row> {
             (Variant::Cpu, NoCard),
         ),
         windows(
-            "NVIDIA takes Vulkan, the CUDA runtime is a second archive",
+            "NVIDIA takes CUDA with the runtime supplied by the plan",
             vec![card(RTX, Some("615.78"))],
-            stack(true, &ALL, &[12, 13]),
-            (Variant::Vulkan, CardVulkan),
+            stack(false, &[], &[]),
+            (Variant::Cuda13, NvidiaCuda),
         ),
         windows(
             "AMD takes Vulkan",
@@ -386,8 +386,8 @@ fn windows_rows() -> Vec<Row> {
             (Variant::Vulkan, CardVulkan),
         ),
         windows(
-            "a card and no loader",
-            vec![card(RTX, Some("615.78"))],
+            "an old driver and no Vulkan loader",
+            vec![card(RTX, Some("614.90"))],
             stack(false, &[], &[]),
             (Variant::Cpu, NoVulkanLibrary),
         ),

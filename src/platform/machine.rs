@@ -1,12 +1,12 @@
-//! Facts about the machine and its kernel that the system serves as files: the boot id, the
+//! Facts about the machine and its kernel: the boot id, the
 //! host's memory, what a backend's processes hold in RAM and how much of the model's files they
 //! have mapped (`resident`), the sysfs root, the DRM root with the database of PCI names beside
 //! it, and what the host-performance hold reads from `sysfs`. No module outside `platform` names a
 //! `/proc`, `/sys` or `/dev` path (`docs/development/style.md`, rule 6); it calls the function here
 //! that knows where the fact lives on each system.
 //!
-//! A fact the system does not have is `None` (memory on Windows) or a constant that stands for
-//! it (the boot id on Windows).
+//! A fact the system does not report is `None` or a constant that stands for it (the boot id on
+//! Windows).
 
 use crate::units::{Mib, Pid};
 #[cfg(unix)]
@@ -91,7 +91,7 @@ pub(crate) fn memory_total() -> Option<u64> {
 
 #[cfg(windows)]
 pub(crate) fn memory_total() -> Option<u64> {
-    None
+    host_memory().map(|memory| memory.total_bytes)
 }
 
 /// The processor's own name as the system states it (`AMD Ryzen 7 9800X3D 8-Core Processor`);
@@ -151,7 +151,7 @@ pub(crate) fn memory_available() -> Option<u64> {
 
 #[cfg(windows)]
 pub(crate) fn memory_available() -> Option<u64> {
-    None
+    host_memory()?.available_bytes
 }
 
 /// The most of one meminfo file a read takes. The file is a few dozen lines of the kernel's own
@@ -160,15 +160,12 @@ pub(crate) fn memory_available() -> Option<u64> {
 #[cfg(unix)]
 const MEMINFO_BOUND: u64 = 64 * 1024;
 
-/// What the host says of its own memory, in bytes: the installed size, and what the kernel counts
-/// as free for a new process. Only Linux answers it ([`host_memory`]); the type is here for the
-/// systems that answer none.
+/// The physical memory visible to the operating system and what it counts as available, in bytes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) struct HostMemory {
-    /// `MemTotal`.
+    /// Physical memory visible to the OS.
     pub(crate) total_bytes: u64,
-    /// `MemAvailable`. `None` for a kernel before 3.14, which names no such line: the machine's
-    /// size is known and what stands in use is not.
+    /// Physical memory available now. Older Linux kernels may report only the total.
     pub(crate) available_bytes: Option<u64>,
 }
 
@@ -178,10 +175,21 @@ pub(crate) fn host_memory() -> Option<HostMemory> {
     host_memory_at(Path::new("/proc/meminfo"))
 }
 
-/// Windows keeps memory in a system call, not in a file; no answer, as for [`memory_total`].
+/// The physical memory Windows reports for this machine.
 #[cfg(windows)]
 pub(crate) fn host_memory() -> Option<HostMemory> {
-    None
+    use windows_sys::Win32::System::SystemInformation::{GlobalMemoryStatusEx, MEMORYSTATUSEX};
+
+    let mut status = MEMORYSTATUSEX {
+        dwLength: crate::units::size_of_u32::<MEMORYSTATUSEX>(),
+        ..MEMORYSTATUSEX::default()
+    };
+    // SAFETY: `status` is writable for the call and dwLength is the size of its allocation.
+    let read = unsafe { GlobalMemoryStatusEx(&raw mut status) };
+    (read != 0 && status.ullTotalPhys > 0).then_some(HostMemory {
+        total_bytes: status.ullTotalPhys,
+        available_bytes: Some(status.ullAvailPhys),
+    })
 }
 
 /// The two lines of one meminfo file. No `MemTotal` is no memory at all: a total is what every

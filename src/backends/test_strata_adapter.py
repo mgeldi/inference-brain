@@ -375,6 +375,15 @@ print(Path(sys.argv[sys.argv.index("--config") + 1]).read_text(), flush=True)
             with self.subTest(extra=extra), self.assertRaises(ValueError):
                 adapter.configuration(adapter.parser().parse_args(arguments(Path("/runtime")) + extra))
 
+    def test_explicit_ple_shard_keeps_the_first_shard_as_the_native_model(self):
+        root = Path("/runtime")
+        shard = str(Path("/models/shard-two.gguf"))
+        args = arguments(root) + ["--ple-shard", "/models/shard-two.gguf"]
+        cfg, _ = adapter.configuration(adapter.parser().parse_args(args))
+        self.assertEqual(cfg["args"][:6], [
+            "--pack", str(root / "pack"), "--native", str(root / "model.gguf"),
+            "--ple-gguf", shard])
+
     def test_default_native_args_keep_the_existing_fixture_without_expert_memory_flags(self):
         cfg, _ = adapter.configuration(adapter.parser().parse_args(arguments(Path("/runtime"))))
         self.assertEqual(cfg["args"], [

@@ -23,6 +23,7 @@ export interface ResourcePool {
   readonly totalGb: number;
   /** What the model's processes hold of it, in GB. */
   readonly modelGb: number;
+  readonly modelKnown: boolean;
   /**
    * What the apps that borrowed the card hold of it (a GPU lease), in GB: the sum of the loans
    * `gpuMemoryOf` found, the start page's own figure. Zero where nothing is lent, and always zero
@@ -91,6 +92,7 @@ function poolOf(
     usedGb: toGb(used),
     totalGb: toGb(totalMib),
     modelGb: toGb(model),
+    modelKnown: true,
     loanGb: toGb(lent),
     loanHolders: lent > 0 ? loans.map((loan) => loan.holder) : [],
     otherGb: toGb(used - model - lent),
@@ -105,7 +107,8 @@ function gpuPool(gpu: GpuMemory | null): ResourcePool | null {
   // process the board attributes to the model. A program that borrowed the card is not the model and
   // not an "other app" either: it is the loan, the segment the start page's memory card gives it
   // (`gpuMemoryOf` sums what the lease holder's processes hold, so there is one rule for both).
-  return poolOf(gpu.usedMib, gpu.totalMib, gpu.modelMib, true, gpu.loans);
+  const pool = poolOf(gpu.usedMib, gpu.totalMib, gpu.modelMib, true, gpu.loans);
+  return pool === null ? null : { ...pool, modelKnown: !gpu.modelUnknown };
 }
 
 /** The machine's memory: the daemon's whole-machine figures, the model's share from the board. */
@@ -114,7 +117,9 @@ function ramPool(dashboard: Dashboard, installedMib: number | null, modelRssMib:
   const used = dashboard.host?.memory_used_mib ?? null;
   // A host that names a total and no use: the bar shows the model's part of it, which is measured,
   // and says no more (the start page's system rail does the same, F7).
-  return poolOf(used, total, modelRssMib, used !== null);
+  const pool = poolOf(used, total, modelRssMib, used !== null);
+  const unknown = dashboard.gpu?.model_pid != null && dashboard.gpu.model_rss_mib === null;
+  return pool === null ? null : { ...pool, modelKnown: !unknown };
 }
 
 /**

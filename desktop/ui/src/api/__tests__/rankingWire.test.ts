@@ -82,8 +82,9 @@ describe('what the shell writes for the engine ranking', () => {
     expect(amd?.reasons).toEqual([]);
     expect(amd?.cautions).toEqual([]);
     const windows = read('nvidia_windows').engines;
-    expect(windows.find((engine) => engine.backend === 'vllm')?.route).toEqual({ kind: 'guided', layer: 'WSL2' });
-    expect(windows.find((engine) => engine.backend === 'ninfer')?.route).toEqual({ kind: 'unavailable', because: 'platform' });
+    expect(windows.find((engine) => engine.backend === 'vllm')?.route).toEqual({ kind: 'automatic' });
+    expect(windows.find((engine) => engine.backend === 'ninfer')?.route).toEqual({ kind: 'automatic' });
+    expect(windows.find((engine) => engine.backend === 'polystrata')?.route).toEqual({ kind: 'automatic' });
     expect(read('mac').engines.every((engine) => !engine.recommended)).toBe(true);
     expect(read('nvidia_linux_measurements_unreadable').basis).toBe('unreadable');
     expect(read('nvidia_linux_one_file_skipped').skipped).toEqual(['broken.toml']);

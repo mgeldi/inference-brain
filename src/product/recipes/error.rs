@@ -26,6 +26,11 @@ pub enum RecipeError {
     /// by); the words are those of [`VariantRefusal`], which name the floor or the missing figure.
     #[error("{0}; existing installations can still be adopted")]
     StrataEngine(#[from] VariantRefusal),
+    #[error("the pinned {backend} build needs the following hardware and driver: {requirement}")]
+    WindowsCudaEngine {
+        backend: &'static str,
+        requirement: &'static str,
+    },
     #[error(
         "{backend} has no verified automatic installer for {platform:?} yet; existing installations can still be adopted"
     )]

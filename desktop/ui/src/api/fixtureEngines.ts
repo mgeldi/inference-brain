@@ -4,6 +4,7 @@
 // adoption, a roll back, a removal), with the sentences it refuses with. Fixture-only: nothing here
 // is in the production bundle.
 import { IbError } from './api';
+import { en } from '../i18n/en';
 import type { BuildCompute, EngineBackendFact, EngineBuildFact, EngineFacts, PlanFact } from './engines';
 import type { LocatedRuntime, RuntimeCandidate } from './locate';
 import type { Platform } from './fixtureOptions';
@@ -22,14 +23,26 @@ type Support = ProductSnapshot['support'][number];
 // --- the system -------------------------------------------------------------------------------------
 
 /** `support_matrix()` of src/product/recipes.rs for Windows, over the Linux entries of a scenario. */
-function windowsSupport(entry: Support): Support {
-  const native = entry.backend === 'llama-cpp' || entry.backend === 'freetoken' || entry.backend === 'strata';
-  const install = entry.backend === 'llama-cpp';
-  const limitations = [...entry.limitations];
-  if (entry.backend === 'freetoken') {
-    limitations.push('The upstream PyPI installer is Linux-only; Windows installations can be adopted.');
-  }
-  return { ...entry, platform: 'windows', native_supported: native, install_available: install, limitations };
+function windowsSupport(entry: Support, legacyWsl: boolean): Support {
+  const install = !legacyWsl || entry.backend !== 'vllm';
+  const note = en.engines.note;
+  const requirements: Readonly<Record<string, string>> = {
+    freetoken: note.freetokenWindowsCuda,
+    ninfer: note.ninferWindowsCuda,
+    polystrata: note.polyWindowsCuda,
+    strata: note.nvidiaStrataWindows,
+    vllm: note.vllmWindowsCuda,
+  };
+  const limitation = entry.backend === 'strata' ? note.strataRuntimeOnly : entry.backend === 'ninfer' ? note.ninferWindowsModel : null;
+  const requirement = requirements[entry.backend];
+  return {
+    ...entry,
+    platform: 'windows',
+    native_supported: install,
+    install_available: install,
+    requirements: requirement === undefined ? [] : [requirement],
+    limitations: limitation === null ? [note.untested] : [note.untested, limitation],
+  };
 }
 
 /**
@@ -37,12 +50,12 @@ function windowsSupport(entry: Support): Support {
  * The recommendation of Windows is the library's own, written by the Rust types for the fixture's
  * machine (`wire/ranking.json`, `engine_recommendation::wire_tests`).
  */
-export function withPlatform(product: ProductSnapshot, platform: Platform): ProductSnapshot {
+export function withPlatform(product: ProductSnapshot, platform: Platform, legacyWsl = false): ProductSnapshot {
   if (platform === 'linux') return product;
   return {
     ...product,
     hardware: { ...product.hardware, os: 'windows' },
-    support: product.support.map(windowsSupport),
+    support: product.support.map((entry) => windowsSupport(entry, legacyWsl)),
     engine_ranking: EngineRankingSchema.parse(rankingWire.nvidia_windows),
   };
 }
@@ -219,12 +232,19 @@ const GUIDED_STEPS = [
   { id: 'check', done: false, found: null },
 ] as const;
 
-function backendFacts(backend: string, platform: Platform): EngineBackendFact {
-  const windowsVllm = backend === 'vllm' && platform === 'windows';
+const WINDOWS_PINS: Readonly<Record<string, string>> = { strata: '0.1.57', polystrata: '0.1.45-poly.7', ninfer: '0.9.1', freetoken: '0.2.2+g9866a699f' };
+
+function pinnedVersion(backend: string, platform: Platform): string | null {
+  return (platform === 'windows' ? WINDOWS_PINS[backend] : undefined) ?? PINNED[backend] ?? null;
+}
+
+function backendFacts(entry: Support, platform: Platform): EngineBackendFact {
+  const { backend } = entry;
+  const windowsVllm = backend === 'vllm' && platform === 'windows' && !entry.install_available;
   return {
     backend,
-    pinned_version: PINNED[backend] ?? null,
-    runs_on: windowsVllm ? ['WSL2'] : backend === 'vllm' ? ['CUDA 13'] : [],
+    pinned_version: pinnedVersion(backend, platform),
+    runs_on: windowsVllm ? ['WSL2'] : backend === 'vllm' ? [platform === 'windows' ? 'CUDA 13.2' : 'CUDA 13'] : [],
     guided: windowsVllm ? { steps: GUIDED_STEPS.map((step) => ({ ...step })), command: GUIDED_COMMAND } : null,
   };
 }
@@ -280,7 +300,7 @@ export function engineFacts(product: ProductSnapshot, platform: Platform, offers
       compute,
     };
   });
-  const backends = product.support.map((entry) => backendFacts(entry.backend, platform));
+  const backends = product.support.map((entry) => backendFacts(entry, platform));
   return { offers_enabled: offers, offers_available: feed, builds, backends, configuration_error: unreadable ? 'the machine overlay has a key the loader refuses' : null };
 }
 
@@ -381,13 +401,11 @@ export function isProgramMissing(id: string): boolean {
 
 /** The refusal of `find_install_plan` for an engine that has no recipe here: the product service's own words. */
 function noPlan(backend: string, platform: Platform): string | null {
-  if (backend === 'ninfer') {
+  if (backend === 'ninfer' && platform === 'linux') {
     return 'NInfer has no official binary release. Its source build has CUDA, compiler, and model-architecture constraints, so this GUI does not offer an unqualified automatic build yet. You can adopt an existing installation.';
   }
-  const windows = platform === 'windows' && (backend === 'vllm' || backend === 'freetoken' || backend === 'strata');
-  if (windows || backend === 'polystrata') {
-    const system = platform === 'windows' ? 'Windows' : 'Linux';
-    return `${backend} has no verified automatic installer for ${system} yet; existing installations can still be adopted`;
+  if (backend === 'polystrata' && platform === 'linux') {
+    return `${backend} has no verified automatic installer for Linux yet; existing installations can still be adopted`;
   }
   return null;
 }
@@ -719,14 +737,14 @@ function findPlan(host: EngineHost, backend: string, variant: string | null): st
   const refused = strataRefusal(backend, host.strata);
   if (refused !== null) return fail(host, label, refused);
   const existing = host.product().runtimes.find((runtime) => runtime.backend === backend && runtime.ownership === 'managed');
-  const version = PINNED[backend] ?? '0.0.0';
+  const version = pinnedVersion(backend, host.platform) ?? '0.0.0';
   const id = existing?.id ?? `${backend}-${version}`;
   const plan =
     backend === 'llama-cpp'
       ? llamaPlan(host, id, version, variant)
       : backend === 'strata'
-        ? strataPlan(id, version, host.strata)
-        : installPlan(id, backend, LABELS[backend] ?? backend, version, 'linux');
+        ? strataPlan(id, version, host.strata, host.platform)
+        : installPlan(id, backend, LABELS[backend] ?? backend, version, host.platform);
   const job = host.newJob(label, 'succeeded');
   host.patchJob(job.id, { message: 'Verified install recipe selected', result: plan });
   return job.id;

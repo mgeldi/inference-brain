@@ -69,6 +69,19 @@ fn strata_states_its_version_in_the_build_record() {
 }
 
 #[test]
+fn strata_windows_control_bundle_requires_its_build_record() {
+    let temp = TempDir::new("version-strata-windows");
+    let python = temp.write("bundle/python/python.exe", "");
+    let spec = spec(BackendKind::Strata);
+    assert!(runtime_dir_of(spec, &python).is_err());
+
+    temp.write("bundle/engine/BUILD.json", r#"{"version": "0.1.57"}"#);
+    assert_eq!(runtime_dir_of(spec, &python).unwrap(), temp.join("bundle"));
+    let found = from_files(BackendKind::Strata, &temp, "bundle/python/python.exe");
+    assert_eq!(text_of(&found), Some("0.1.57"));
+}
+
+#[test]
 fn polystrata_reads_the_build_record_of_the_server_it_ships() {
     let temp = TempDir::new("version-poly");
     environment(&temp, "checkout/.venv", "python");

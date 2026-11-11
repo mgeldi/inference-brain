@@ -176,21 +176,15 @@ test.describe('the primary button follows the route of the chosen card', () => {
     expect(installs).toHaveLength(1);
   });
 
-  test('on Windows vLLM is a guided setup that leads to Engines, and the engines that cannot run are listed with the reason', async ({ page }) => {
+  test('on Windows all six engines offer an installation on the RTX 5090 fixture', async ({ page }) => {
     await openEngineStep(page, 'scenario=empty&lang=en&platform=windows');
-    expect(await order(page)).toEqual(['strata', 'llama-cpp', 'vllm', 'freetoken', 'ninfer', 'polystrata']);
-    await expect(card(page, 'vllm')).toBeEnabled();
-    await expect(card(page, 'vllm').getByText(/Guided setup under “Engines” \(WSL2\)/)).toBeVisible();
-    await card(page, 'vllm').click();
-    await expect(primary(page)).toHaveText('Set up under Engines');
-    await expect(page.locator('footer').getByRole('button', { name: 'Install llama.cpp instead' })).toBeVisible();
-    for (const backend of ['ninfer', 'polystrata']) {
-      await expect(card(page, backend)).toBeDisabled();
+    await expect(card(page, 'strata')).toBeChecked();
+    for (const backend of ['strata', 'llama-cpp', 'ninfer', 'polystrata', 'vllm', 'freetoken']) {
+      const engine = card(page, backend);
+      await expect(engine).toBeEnabled();
+      await engine.click();
+      await expect(primary(page)).toHaveText('Install and continue');
     }
-    await expect(page.getByText('Not available on this PC:')).toHaveCount(2);
-    await expect(page.getByText('it does not run on this system.')).toHaveCount(2);
-    await primary(page).click();
-    await expect(page).toHaveURL(/#\/engines$/);
   });
 });
 

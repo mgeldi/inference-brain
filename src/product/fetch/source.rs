@@ -161,7 +161,7 @@ fn judge_answer(
 }
 
 /// Why a connection could not be made, read from the chain of causes of the error.
-fn reach_of(error: &reqwest::Error) -> Reach {
+pub(in crate::product) fn reach_of(error: &reqwest::Error) -> Reach {
     if error.is_timeout() {
         return Reach::TimedOut;
     }

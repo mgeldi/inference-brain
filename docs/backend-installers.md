@@ -22,6 +22,8 @@ the runtime registration is published.
 | Linux x86-64 | ROCm 10.0 (`rocm-10.0`, named only) | `llama-b11960-bin-ubuntu-rocm-10.0-x64.tar.gz` | `63546b0175840c75b261bcb55e75cce49852c6d632eee352edbfa62c3bf120e3` | 239.9 MB |
 | Windows x86-64 | CPU | `llama-b11960-bin-win-cpu-x64.zip` | `73f962f82850d244db47eaacb9d913637027b82399124324298576d58c5f4287` | 23.3 MB |
 | Windows x86-64 | Vulkan | `llama-b11960-bin-win-vulkan-x64.zip` | `bac6914b5e83523eb008c6789eaa12669f93fbc196c3b9e8237b6672323b33e9` | 35.6 MB |
+| Windows x86-64 | CUDA 13.4 (`cuda-13.4`) | `llama-b11960-bin-win-cuda-13.4-x64.zip` | `31c75ea62b80f0816c855ea783ef68757bc2d48028edaa57d904e4982bddea4a` | 157.3 MB |
+| Windows x86-64 | CUDA 13.4 runtime DLLs | `cudart-llama-bin-win-cuda-13.4-x64.zip` | `738f8c251ac22b70c3ae6f83a10cf222725df0395246a2cf58f32bdb85fbe668` | 403.9 MB |
 
 The digests are the ones the GitHub release API states for each asset, and the sizes are the
 byte counts it states, shown the way the window shows them: binary units labelled MB (1 MB is
@@ -30,14 +32,16 @@ The release has no other
 Linux x86-64 asset that runs llama.cpp without more files: the OpenVINO and SYCL builds are for
 Intel hardware, and the two `cudart-llama-b11960-bin-ubuntu-cuda-*` archives (566.8 MB for CUDA 12.8,
 419.8 MB for CUDA 13.4, in the same units) hold only the CUDA runtime libraries the CUDA builds need. The installer
-extracts one archive, so the CUDA builds are installed only on a PC that has those libraries
+extracts one archive on Linux, so the Linux CUDA builds are installed only on a PC that has those libraries
 already (see [Which build is installed](#which-build-is-installed)).
 
 The upstream Linux archive has a versioned top-level folder and internal
 relative shared-library symlinks. Setup removes the single folder prefix and
 keeps a relative symlink only when its target stays inside the runtime
 ([symbolic links](#symbolic-links-in-an-archive)). The Windows archive is flat and contains
-the server executable and DLLs together. These layouts were inspected from the
+the server executable and DLLs together. The Windows CUDA recipe checks both archives and extracts
+the CUDA runtime DLLs beside `llama-server.exe` in the same version directory. An update offer needs
+both SHA-256 pins from the new release. These layouts were inspected from the
 release assets; setup never executes an archive before checksum verification.
 See the [upstream llama.cpp release](https://github.com/ggml-org/llama.cpp/releases/tag/b11960).
 
@@ -48,7 +52,7 @@ These recipes do not install drivers, system libraries or alter system-wide file
 The setup installs the llama.cpp build that suits the PC, and says which build and why on the
 engine card of the wizard and in the install decision of the Engines screen, with the real size of
 the file. A caller of `FindInstallPlan` that names a build (`cpu`, `vulkan`, `cuda-12.8`,
-`cuda-13.4`, `rocm-10.0`; Windows has `cpu` and `vulkan`) gets that build as named, with the reason
+`cuda-13.4`, `rocm-10.0`; Windows has `cpu`, `vulkan` and `cuda-13.4`) gets that build as named, with the reason
 `requested`. With none named the choice is `recipes::llama_build::choose`, a pure function of the
 hardware inventory (the cards, their memory and their driver: the rows of `nvidia-smi`, and on
 Linux the AMD and Intel cards of `sysfs` behind them) and of what the
@@ -68,10 +72,11 @@ libraries of the PC offer (`recipes::gpu_stack`):
 | a card, no Vulkan loader | CPU | `no_vulkan_library` |
 | a card, the loader but no Vulkan driver for the card's maker | CPU | `no_vulkan_driver` |
 
-On Windows every card is driven through Vulkan (`card_vulkan`) and a PC without a card gets the CPU
-build: the Vulkan loader ships with the graphics driver, and the CUDA runtime would be a second
-archive there. The NVIDIA card decides when a PC has cards of several makers, and with several NVIDIA
-cards the oldest driver counts.
+On Windows, a compatible NVIDIA card (Turing or newer) and a driver from branch R615 or newer
+select the managed CUDA 13.4 build. Its companion DLLs come from the release. Other graphics
+cards and NVIDIA cards with older or unknown drivers use Vulkan when the loader is available.
+A PC without a usable graphics build gets the CPU build. With several NVIDIA cards the oldest
+driver counts.
 
 How the facts are found, on Linux and without starting a program:
 
@@ -170,7 +175,9 @@ to, until the person removes the engine. The version stays the one that was trie
 build is still "tested".
 
 When the installed build runs on the processor and the PC could use its card, the Engines row and
-the wizard offer "Switch to the CUDA build" (or Vulkan); the plan dialog names exactly that build
+the wizard offer "Switch to the CUDA build" (or Vulkan). A working Windows Vulkan build also offers
+the switch when the PC qualifies for CUDA 13.4, including older installations without a saved
+device check. The plan dialog names that build
 and its size, and says that the current build is kept. Installing the same build of the same
 version again is still refused while it is registered, in the registration's kept revisions
 included. So after a roll back from the CUDA build the offer is not an install: when the build the
@@ -338,7 +345,7 @@ taken, and a package that is not in the lock is not installed.
 
 | File | What it is |
 | --- | --- |
-| `python-locks/spec.toml` | The one place a version is chosen: engine, package, version, extras, the CPython range and the platforms. |
+| `python-locks/spec.toml` | The Linux engine pins, extras, CPython ranges and platforms. |
 | `python-locks/<engine>/<platform>/pyproject.toml` | The requirement as a uv project locked for that platform only. Generated. |
 | `python-locks/<engine>/<platform>/uv.lock` | uv's lockfile: the closure with the hashes of the files of each package (its wheels and its source release). Generated. |
 | `python-locks/<engine>/<platform>/requirements.txt` | The same closure as `name==version ; marker` lines with `--hash=sha256:` lines (`uv export`). The installer feeds this to pip. Generated. |
@@ -576,7 +583,7 @@ engine package (its signed `engine-component.json`) and a lease run exist.
 ## Adopt-only adapters
 
 All existing adapters remain present: llama.cpp, vLLM, NInfer, FreeToken,
-Strata and PolyStrata. For backends without a managed recipe (Strata off Linux, PolyStrata, NInfer), users can register an existing
+Strata and PolyStrata. When a platform has no managed recipe for an engine, users can register an existing
 runtime by selecting its folder: the product finds the server program in it (the file names
 each adapter declares, at most three folders deep, never through a link that leaves the folder). The
 program of a Python engine is the interpreter of a Python environment of its own, which the product
@@ -608,22 +615,89 @@ version label without moving or changing the external installation.
 - **NInfer:** its version is read from the `project(... VERSION)` or the git checkout of its source tree, never by
   starting `ninfer-serve` (see above). The official upstream describes a source build for selected
   Linux/NVIDIA hardware and does not publish a packaged binary release. The
-  product does not run an unqualified CUDA source build as a generic setup
-  action. See [NInfer upstream](https://github.com/Neroued/ninfer).
-- **Strata:** installs by itself on Linux with an NVIDIA card, see
-  [Strata on Linux](#strata-on-linux-with-an-nvidia-card). On Windows (the Control bundle is a zip
-  there, with other link and path-length rules) and elsewhere an existing installation is adopted;
-  the refusal says so ("strata has no verified automatic installer for Windows yet; existing
-  installations can still be adopted"). Upstream's own setup also fetches and starts a model, so it
-  is never run as a backend-only install.
+  managed Windows installer uses a separate pinned port for the RTX 5090. See
+  [NInfer upstream](https://github.com/Neroued/ninfer) and [Windows CUDA builds](#additional-windows-cuda-builds).
+- **Strata:** managed installation is available on x86-64 Linux and Windows with compatible NVIDIA
+  hardware. See [Strata on Linux](#strata-on-linux-with-an-nvidia-card) and
+  [Strata on Windows](#strata-on-windows-with-an-nvidia-card). Upstream's setup also fetches and
+  starts a model, so the managed runtime installer uses the release archives directly.
 - **PolyStrata:** a Strata derivative whose own `strata-poly` engine runs
-  single-file models behind Strata's HTTP server. Its upstream setup also
-  detects hardware, downloads a model and starts it, so no model-free managed
-  recipe is offered. The adapter targets the Linux engine layout
-  (`engine-poly/strata-poly`); a Windows route is qualified separately. See
-  [PolyStrata upstream](https://github.com/VecSzn/PolyStrata).
+  single-file models behind Strata's HTTP server. Engines lists PolyStrata separately. The managed
+  Windows recipe uses pinned archives and the Linux adapter accepts an existing installation. See
+  [PolyStrata upstream](https://github.com/simplexai-labs/PolyStrata) and [Windows CUDA builds](#additional-windows-cuda-builds).
+
+## Strata on Windows with an NVIDIA card
+
+The installer pins Strata v0.2.11 Control and engine 0.1.57. It downloads the Control ZIP and
+the compatible Windows CUDA engine archive, checks both SHA-256 digests, then unpacks the Python
+interpreter into `python/` and the engine and its CUDA DLLs into `engine/`. It validates the bundled
+Python imports and `strata.exe --version` before publishing the runtime. No separate CUDA Toolkit
+is needed for this route. The NVIDIA driver must be at least 580.65 for CUDA 13 or 576.02 for CUDA
+12. The recipe checks the driver version and the GPU's compute capability before downloading.
+This route installs the runtime. A prepared model pack and its launch configuration are separate.
+
+On Windows, the version and import checks for managed archives allow up to 120 seconds each.
+The install job log records check output, elapsed time and the outcome.
+
+## Additional Windows CUDA builds
+
+- **PolyStrata** pins `v0.1.45-poly.7`. The recipe installs the Windows engine ZIP, server, tools
+  and data from the matching source commit, Python from Strata's pinned Control bundle, and the
+  cuBLAS 13.0.2.14 DLLs beside `engine-poly/strata-poly.exe`. It requires Windows x64 and a
+  supported NVIDIA RTX 20, 30, 40 or 50 series card with driver 580.88 or newer. The checks import
+  the server and read the engine's help output. [PolyStrata release](https://github.com/simplexai-labs/PolyStrata/releases/tag/v0.1.45-poly.7)
+- **NInfer** pins the portable `natpate/ninfer-windows` v0.9.1 CUDA 13.1 port. It requires Windows 11
+  x64, an RTX 5090, and NVIDIA driver 591.44 or newer. The recipe checks `ninfer-serve.exe --help`
+  before registration. Models for this build need a version 3 `.ninfer` artifact.
+  [NInfer Windows release](https://github.com/natpate/ninfer-windows/releases/tag/v0.9.1)
+
+Both installers verify the SHA-256 of every archive and install into the app's data directory.
+They require neither a separate CUDA Toolkit nor system Python. Model files and inference
+qualification are separate.
+
+## Native Windows Python engines
+
+The FreeToken and vLLM installers stage a pinned x64 CPython distribution and install only wheels
+listed in their Windows SHA-256 locks. The install runs a package and native-extension import
+check, then registers the bundled interpreter. A separate Python install, CUDA Toolkit or WSL2
+distribution is unnecessary for these routes.
+
+- **FreeToken** uses the official Windows beta runtime and kernel-cache wheels from build
+  `0.2.2+g9866a699f`, CPython 3.12.14 and CUDA 13.0. The upstream beta tag rolls forward. If the
+  publisher removes these uniquely named assets, refresh both pins and their lock together.
+  [FreeToken Windows engine manifest](https://github.com/FlashML-org/FreeToken-Web/releases/download/beta/engine-win_amd64.json)
+- **vLLM** uses the `aivrar/vllm-windows-build` community port at `v0.29.0-win-cu132-py314`,
+  CPython 3.14.2 and CUDA 13.2. Its runtime and model compatibility are qualified separately from
+  the upstream Linux build. [vLLM Windows release](https://github.com/aivrar/vllm-windows-build/releases/tag/v0.29.0-win-cu132-py314)
+
+The Windows inputs and the compiled lock live under `python-locks/<engine>/windows-x86_64/`.
+Use `uv pip compile --generate-hashes --only-binary=:all:` with the pinned Python and
+`--torch-backend cu130` for FreeToken or `--torch-backend cu132` and the release's
+`constraints-cu132-py314.txt` for vLLM. Preserve direct HTTPS references and SHA-256 hashes for
+the native engine and PyTorch wheels. Review the lock diff and verify a staged install before
+updating the Windows entries in `python-locks/spec.toml`. Those entries pin the
+normalized UTF-8/LF SHA-256 of both `requirements.in` and the complete compiled
+`requirements.txt`, as well as the distribution version and Python minor version.
+The offline lock check verifies both digests, every wheel hash and the engine pin.
+After reviewing a Windows lock, run `python3 scripts/generate-python-locks.py --metadata-only`
+to regenerate `python_lock_data.rs`; the Windows metadata comes from the spec alongside the Linux
+metadata. The generator resolves Linux locks; Windows wheel resolution remains
+the explicit `uv pip compile` step above with the target interpreter.
+
+The prebuilt FreeToken cache covers specific kernel shapes. An uncovered model
+shape may require a matching CUDA Toolkit and Windows C++ build tools for JIT;
+the runtime import check does not qualify a model's kernels. A normal NVIDIA
+driver is enough only for shapes covered by the matching cache. Keep runtime
+and cache at the same source revision and qualify actual model inference before
+describing that combination as tested. See the [upstream cache contract](https://github.com/FlashML-org/FreeToken/blob/main/freetoken-kernel-cache/README.md).
 
 ## Update, rollback and removal
+
+The built-in chat test requests a short visible response with thinking disabled
+using the backend's request vocabulary. It retains the 128-token output limit.
+An empty response fails the test; a reasoning-only response that exhausts the
+limit has a separate diagnostic. This request does not change the saved model
+profile or the defaults of requests made by other apps.
 
 Each managed install is staged beside the runtime directory, validated, then
 published into a version-specific folder. Existing versions and registrations

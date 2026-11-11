@@ -1,6 +1,7 @@
 //! GPU metrics through NVML, loaded at runtime with dlopen: no nvidia-smi process per sample and no
 //! build-time dependency. `handle()` is None when the library or a required symbol is missing, or
-//! when `INFERENCE_BRAIN_GPU_BACKEND=nvidia-smi` forces the fallback path.
+//! when `INFERENCE_BRAIN_GPU_BACKEND=nvidia-smi` forces the fallback path. Windows uses the
+//! bounded nvidia-smi helper so a driver replacement cannot crash the daemon inside nvml.dll.
 
 use crate::platform::host::GpuError;
 use crate::units::{Mib, Pid, saturating_u32_from_usize, size_of_u32};
@@ -164,7 +165,9 @@ impl NvmlSample {
 pub(crate) fn handle() -> Option<&'static Nvml> {
     static NVML: OnceLock<Option<Nvml>> = OnceLock::new();
     NVML.get_or_init(|| {
-        if std::env::var("INFERENCE_BRAIN_GPU_BACKEND").is_ok_and(|value| value == "nvidia-smi") {
+        if cfg!(windows)
+            || std::env::var("INFERENCE_BRAIN_GPU_BACKEND").is_ok_and(|value| value == "nvidia-smi")
+        {
             return None;
         }
         load(0).ok()
@@ -547,6 +550,12 @@ impl Readings {
 #[cfg(test)]
 mod nvml_tests {
     use super::*;
+
+    #[cfg(windows)]
+    #[test]
+    fn windows_never_loads_the_driver_library_into_the_daemon() {
+        assert!(handle().is_none());
+    }
 
     fn full() -> Readings {
         Readings::for_tests()

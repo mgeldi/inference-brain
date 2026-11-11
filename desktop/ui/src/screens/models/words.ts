@@ -102,7 +102,7 @@ export function defaultTagOf(item: ModelItem, i18n: I18n): string | undefined {
 export function tagsOf(item: ModelItem, i18n: I18n): readonly (string | { readonly label: string; readonly missing: true })[] {
   const { row } = item;
   const tags: (string | { readonly label: string; readonly missing: true })[] = [];
-  if (row.quant !== '') tags.push(row.quant);
+  if (row.quant !== '' && row.quant !== 'unspecified') tags.push(row.quant);
   if (row.traits.includes('moe') || row.architecture === 'moe') {
     tags.push(
       row.active_parameters_b === null

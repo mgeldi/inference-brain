@@ -439,12 +439,11 @@ fn every_engine_states_the_version_its_recipe_pins_on_this_system() {
         [
             ("llama-cpp", Some(pin().to_owned())),
             ("vllm", Some("0.29.0".to_owned())),
-            ("ninfer", None),
-            ("freetoken", None),
-            ("strata", None),
-            ("polystrata", None),
-        ],
-        "vLLM's is the version the guided route installs in WSL2; FreeToken has no Windows recipe"
+            ("ninfer", Some("0.9.1".to_owned())),
+            ("freetoken", Some("0.2.2+g9866a699f".to_owned())),
+            ("strata", Some("0.1.57".to_owned())),
+            ("polystrata", Some("0.1.45-poly.7".to_owned())),
+        ]
     );
     assert!(
         linux
@@ -595,7 +594,7 @@ fn only_vllm_on_windows_has_a_route_and_it_runs_in_wsl2() {
     let windows = Sources::with(ProductPlatform::Windows, Box::new(NoFeed), Box::new(wsl));
     let facts = windows.facts(&[], &card(), false);
     let vllm = backend_named(&facts, BackendKind::Vllm);
-    assert_eq!(vllm.runs_on, ["WSL2"]);
+    assert_eq!(vllm.runs_on, ["CUDA 13.2"]);
     let guided = vllm.guided.as_ref().expect("a route");
     assert_eq!(guided.command.as_deref(), Some("pip install vllm==0.29.0"));
     let seen: Vec<(StepId, bool, Option<&str>)> = guided
@@ -607,11 +606,7 @@ fn only_vllm_on_windows_has_a_route_and_it_runs_in_wsl2() {
         seen,
         [
             (StepId::Wsl, true, Some("WSL 2 with Ubuntu-24.04")),
-            (
-                StepId::Gpu,
-                true,
-                Some("NVIDIA GeForce RTX 5090, driver 581.42")
-            ),
+            (StepId::Gpu, false, None),
             (StepId::Install, false, None),
             (StepId::Check, false, None),
         ]

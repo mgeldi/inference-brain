@@ -119,6 +119,8 @@ pub(crate) enum LaunchError {
     ZeroContext { family: &'static str },
     #[error("Strata options `--ple-file` and `--embd-file` must be given together")]
     PleWithoutEmbedding,
+    #[error("Strata option `--ple-shard` cannot be combined with separate PLE and embedding files")]
+    PleShardWithSeparateTables,
     #[error("Strata model `{model}` enables vision but has no mmproj")]
     VisionWithoutProjector { model: String },
     #[error("NInfer option `{option}` requires a value")]

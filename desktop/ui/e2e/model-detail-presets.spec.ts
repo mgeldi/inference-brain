@@ -128,10 +128,12 @@ for (const lang of LANGS) {
 
   test(`the custom card states the values that are none of the three, in ${lang}`, async ({ page, baseURL }) => {
     const seen = await watch(page, baseURL ?? '');
-    // The scenario's row is set by hand (its cache and depth are the row's own): the cards say so.
-    await open(page, `scenario=ready&lang=${lang}`, 'dark');
+    await open(page, `scenario=ready&lang=${lang}&mode=expert&profile=full`, 'dark');
     await priced(page);
     const chosen = preset(page).getByRole('radio', { checked: true });
+    await expect(custom(page)).toBeHidden();
+    await page.locator('#md-x-kv').getByRole('radio', { name: 'q4_0' }).click();
+    await rested(page);
     await expect(chosen).toHaveCount(0);
     await expect(custom(page)).toBeVisible();
     // The way back is a button of the card, and the card says where the values came from.

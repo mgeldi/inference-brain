@@ -103,15 +103,12 @@ exist: a file's size says what the launch started from, `model_disk_only_mib` sa
 has open and does not hold in RAM right now. The daemon does not publish the arithmetic.
 
 The **whole machine's** memory stands in the `host` component of `GET /host` and of
-`GET /dashboard`, read once a publish: `memory_total_mib` is the installed size (the kernel's
-`MemTotal`) and `memory_used_mib` what stands in use of it — the total less `MemAvailable`, so
-every process of the machine is counted and the page cache is not, which is the same rule
-`model_rss_mib` follows. The model's own share of it is `gpu.model_rss_mib`, not repeated here:
-the two figures are the whole and its part, and a client that draws a bar of them subtracts one
-from the other. The reading is bounded (64 KiB of one file) and starts no process. A system the
-kernel says nothing of — a Windows host — answers neither key, and a kernel older than the
-`MemAvailable` line answers the total alone: an unknown figure is absent from the document, never
-`null` and never a guess.
+`GET /dashboard`, read once a publish. `memory_total_mib` is the physical memory visible to the
+operating system. `memory_used_mib` is the total less available physical memory. Linux reads
+`MemTotal` and `MemAvailable` from a bounded kernel file. Windows reads `ullTotalPhys` and
+`ullAvailPhys` from `GlobalMemoryStatusEx`. Neither reading starts a process. The model's own
+share, where the platform can measure it, is `gpu.model_rss_mib`. An unknown figure is absent
+from the document. Older Linux kernels may return the total alone.
 
 ### Dashboard polling
 

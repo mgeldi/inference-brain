@@ -128,7 +128,7 @@ export function EnginesScreen() {
     () =>
       (product?.support ?? []).flatMap((entry) => {
         const family = familyOf(entry.backend);
-        return family === null ? [] : [{ backend: entry.backend, family: family.id }];
+        return family === null || !entry.native_supported ? [] : [{ backend: entry.backend, family: family.id }];
       }),
     [product],
   );

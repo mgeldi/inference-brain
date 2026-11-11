@@ -24,7 +24,7 @@ describe('the recent events of the start page', () => {
       'Started Borealis 27B',
       'Background service started',
     ]);
-    expect(items[1]?.detail).toBe('ran for 55\u00A0min');
+    expect(items[1]?.detail).toBeNull();
     expect(items[0]?.ageMs).toBeGreaterThan(0);
   });
 

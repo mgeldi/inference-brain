@@ -79,6 +79,44 @@ fn processor(why: Option<ProcessorWhy>, switch: Option<BuildSwitch>) -> Option<B
     })
 }
 
+#[test]
+fn a_working_windows_vulkan_build_offers_the_compatible_cuda_build() {
+    let pc = TestPc {
+        hardware: rtx(),
+        stack: stack(true, &NVIDIA, &[]),
+    };
+    let found = decide(
+        build(BuildKind::Vulkan, Some(Variant::Vulkan)),
+        Some(&check(true)),
+        &ProductPlatform::Windows,
+        &pc.facts(),
+        &[],
+    );
+    assert_eq!(
+        found,
+        Some(BuildCompute {
+            on: ComputeOn::Gpu,
+            why: None,
+            switch: switch(BuildKind::Cuda, "cuda-13.4"),
+        })
+    );
+    let unchecked = decide(
+        build(BuildKind::Vulkan, Some(Variant::Vulkan)),
+        None,
+        &ProductPlatform::Windows,
+        &pc.facts(),
+        &[],
+    );
+    assert_eq!(
+        unchecked,
+        Some(BuildCompute {
+            on: ComputeOn::Unknown,
+            why: None,
+            switch: switch(BuildKind::Cuda, "cuda-13.4"),
+        })
+    );
+}
+
 /// One row: the installed build, what the install found, the PC, and the reading.
 struct Row {
     what: &'static str,
@@ -299,14 +337,14 @@ fn rows() -> Vec<Row> {
             expected: processor(None, None),
         },
         Row {
-            what: "Windows: the processor build and a card: the switch is Vulkan",
+            what: "Windows: the processor build and a compatible NVIDIA card: the switch is CUDA",
             platform: ProductPlatform::Windows,
             installed: cpu,
             check: None,
             hardware: rtx(),
             stack: stack(true, &all, &[]),
             kept: Vec::new(),
-            expected: processor(Some(CpuBuild), switch(Vulkan, "vulkan")),
+            expected: processor(Some(CpuBuild), switch(Cuda, "cuda-13.4")),
         },
     ]
 }

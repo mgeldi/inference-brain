@@ -673,14 +673,14 @@ fn first_line(response: &mut reqwest::blocking::Response) -> String {
 /// What kind of failure a request error is, in this client's words: a read that stalled, a
 /// connection that was refused, an answer that did not decode. The URL is not part of the answer.
 fn request_kind(error: &reqwest::Error) -> String {
+    if error.is_connect() {
+        return crate::product::fetch::reach_of(error).to_string();
+    }
     if error.is_timeout() {
         return format!(
             "it stopped answering within {} seconds",
             STALL_DEADLINE.as_secs()
         );
-    }
-    if error.is_connect() {
-        return "the connection was refused".to_owned();
     }
     if error.is_builder() {
         return "the request could not be built".to_owned();

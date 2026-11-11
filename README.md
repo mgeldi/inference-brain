@@ -87,6 +87,7 @@ together (`INFERENCE_BRAIN_CONTROL_BIN` names another `ib`, see
 [configuration](docs/configuration.md#environment-variables)). Your catalog, models, runtimes and
 settings live elsewhere, in `%LOCALAPPDATA%\InferenceBrain` and `%APPDATA%\inference-brain`
 ([operation](docs/operation.md) has the table), and an update or an uninstall leaves them alone.
+The installer hook also supplies the English caption of the install-mode page.
 
 **First start.** Start "Inference Brain" from the Start menu. The window opens on the setup with an
 empty catalog, and an icon appears in the notification area (the tray, possibly behind the `^`
@@ -116,14 +117,12 @@ in the app if you had it on, then delete the folder.
 **Known limits.**
 
 - SmartScreen warns about the unsigned installer and the unsigned `.exe` files.
-- Backends: the setup installs llama.cpp on Windows (the Vulkan build for any graphics card, the CPU
-  build for a PC without one; CUDA builds are Linux only), and it downloads no model. vLLM and
-  FreeToken install as Linux Python environments only. Strata, NInfer and PolyStrata are not
-  installed for you on Windows; an installation you made yourself can be adopted by its folder, but
-  those routes are not qualified there. The details are in
-  [backend installers](docs/backend-installers.md).
-- This is a preview of a product that has had no native Windows acceptance run. Report what you see
-  with the log files in `%LOCALAPPDATA%\InferenceBrain\logs`.
+- Engines offers Windows installers for llama.cpp, Strata, PolyStrata, NInfer, vLLM and FreeToken.
+  llama.cpp can use CPU, Vulkan or CUDA. The other installers require supported NVIDIA hardware and
+  a compatible driver. NInfer targets the RTX 5090. The vLLM installer uses a native community port.
+  Installation checks the runtime. Model qualification is tracked separately.
+  See [backend installers](docs/backend-installers.md).
+- This is a Windows preview. Report issues with the log files in `%LOCALAPPDATA%\InferenceBrain\logs`.
 
 ### Build from source on Windows
 

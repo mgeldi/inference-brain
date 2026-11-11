@@ -10,6 +10,7 @@
 // filter keeps warnings, or errors, or everything.
 import type { Dashboard } from '../../api';
 import { listedForPerson, titleOf, wordsOf, type EventIcon } from '../../app/eventWords';
+import { visibleEvents } from '../../app/visibleEvents';
 import type { PreflightFacts } from '../../api/preflight';
 import type { I18n } from '../../i18n';
 import { bodyOf } from '../preflight/words';
@@ -67,7 +68,7 @@ function rowOf(event: Event, dashboard: Dashboard, i18n: I18n): EventRow | null 
   const severity = severityOf(event.severity);
   const loud = severity !== 'info';
   if (!listedForPerson(event.kind, severity)) return null;
-  const known = wordsOf(event.kind);
+  const known = wordsOf(event.kind, severity);
   // A problem wears the warning or the error icon, whatever the kind; the rest follows the kind's meaning.
   const glyph: EventIcon = severity === 'error' ? 'error' : severity === 'warn' ? 'warn' : (known?.icon ?? 'info');
   const title = known === undefined ? event.message : titleOf(known, i18n, modelName(dashboard, event.model));
@@ -80,8 +81,7 @@ function rowOf(event: Event, dashboard: Dashboard, i18n: I18n): EventRow | null 
 
 /** Every event a person is shown, newest first. */
 export function eventRows(dashboard: Dashboard, i18n: I18n): readonly EventRow[] {
-  const events = [...(dashboard.events?.events ?? [])].sort((a, b) => b.timestamp_ms - a.timestamp_ms || b.id - a.id);
-  return events.flatMap((event) => rowOf(event, dashboard, i18n) ?? []);
+  return visibleEvents(dashboard.events).flatMap((event) => rowOf(event, dashboard, i18n) ?? []);
 }
 
 /** The rows a filter lets through. */

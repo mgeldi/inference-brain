@@ -117,7 +117,9 @@ is on (the lock gains `toml_writer`, already in the tree through `toml`).
 Step 15 gates the desktop app (the front end under `desktop/ui` and the Tauri shell crate): the
 pnpm install, typecheck, lint, unit tests, the production build with its dist audit, the fixture
 build with its Playwright run, and format, clippy and tests of `inference-brain-desktop`. It needs
-node, pnpm and `pkg-config webkit2gtk-4.1`. `CHECK_DESKTOP=auto|1|0` (default `auto`) decides what a
+node and pnpm, plus `pkg-config webkit2gtk-4.1` on Linux. Windows uses its native WebView2 shell
+and runs the same front-end and Tauri checks without the Linux WebKitGTK prerequisite.
+`CHECK_DESKTOP=auto|1|0` (default `auto`) decides what a
 missing tool does: `auto` skips the step with a warning, `1` makes it a failure and `0` skips it.
 The desktop crate is not a default workspace member, so no other step builds it.
 
@@ -1140,7 +1142,8 @@ shell, not `ib app`, is the tray and autostart program on Windows: "Start at log
 `InferenceBrain` under `HKCU\...\CurrentVersion\Run` with the path of `inference-brain.exe` and
 `--autostart` (`src/platform/windows/registry.rs`). The template of the bundler removes a value
 named after the product on uninstall, which is not this one, so `packaging/windows/hooks.nsh` removes
-`InferenceBrain` too.
+`InferenceBrain` too. The hook also supplies the install-mode page's English string
+`choowHowToInstall`, which the Tauri template references under that spelling.
 
 **Running it.** Start a build from the Actions tab ("Run workflow") or from a terminal:
 

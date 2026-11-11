@@ -136,8 +136,8 @@ function DetailPage({ row }: { readonly row: ModelRow }) {
           <Tabs value={mode} onValueChange={setMode} className="min-w-0">
             <ModeTabs />
             <TabsContent value={mode} tabIndex={-1} className="outline-none">
-              <SimpleCard detail={detail} />
               {mode === 'expert' ? <ExpertSection detail={detail} /> : null}
+              <SimpleCard detail={detail} />
               <ProvenanceSlot>
                 <RecipeBlock detail={detail} />
               </ProvenanceSlot>

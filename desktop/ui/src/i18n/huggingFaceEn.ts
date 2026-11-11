@@ -64,7 +64,7 @@ export const hf = {
     likes: '{shown} likes',
   },
   fit: {
-    gpu: 'Fits the GPU',
+    gpu: 'Fits on an idle GPU',
     system: 'Fits with system memory, slower',
     none: 'Too big for this PC',
     unknown: 'Fit not known',
@@ -95,7 +95,8 @@ export const hf = {
     title: 'Version (quant)',
     label: 'Versions of this model',
     none: 'This repository has no complete model file to download.',
-    chosen: 'Chosen for this PC',
+    chosen: 'Chosen by total memory',
+    fitsNow: 'Smaller option for currently free VRAM',
     aside: {
       one: '{count} other listed file is not a complete model (a part, a projector or an importance matrix) and is left out.',
       other: '{count} other listed files are not complete models (parts, projectors or importance matrices) and are left out.',
@@ -104,6 +105,11 @@ export const hf = {
   reason: {
     title: 'Why this one',
     none: 'Why none is chosen',
+    capacity: '{device} has {total} in total. This estimate reserves {reserve} for the engine and its cache.',
+    systemMemory: 'System memory',
+    free: '{size} of VRAM is currently free.',
+    estimated: 'The estimated file size fits this PC’s total memory.',
+    noFit: 'None of the available versions are estimated to fit in total memory.',
   },
   block: {
     noEngine: 'No engine is set up yet, so a downloaded file could not be added. Set one up first under Engines.',

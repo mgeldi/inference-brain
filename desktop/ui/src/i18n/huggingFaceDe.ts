@@ -64,7 +64,7 @@ export const hfDe: Catalog['hf'] = {
     likes: '{shown} Likes',
   },
   fit: {
-    gpu: 'Passt auf die GPU',
+    gpu: 'Passt bei freier GPU',
     system: 'Passt mit Arbeitsspeicher, langsamer',
     none: 'Zu groß für diesen PC',
     unknown: 'Passform unbekannt',
@@ -95,7 +95,8 @@ export const hfDe: Catalog['hf'] = {
     title: 'Version (Quant)',
     label: 'Versionen dieses Modells',
     none: 'Dieses Repository hat keine vollständige Modelldatei zum Herunterladen.',
-    chosen: 'Für diesen PC gewählt',
+    chosen: 'Nach Gesamtspeicher gewählt',
+    fitsNow: 'Kleinere Version für aktuell freien VRAM',
     aside: {
       one: '{count} weitere gelistete Datei ist kein vollständiges Modell (ein Teil, ein Projektor oder eine Wichtigkeitsmatrix) und bleibt weg.',
       other: '{count} weitere gelistete Dateien sind keine vollständigen Modelle (Teile, Projektoren oder Wichtigkeitsmatrizen) und bleiben weg.',
@@ -104,6 +105,11 @@ export const hfDe: Catalog['hf'] = {
   reason: {
     title: 'Warum diese',
     none: 'Warum keine gewählt ist',
+    capacity: '{device} hat insgesamt {total}. Die Schätzung reserviert {reserve} für Engine und Cache.',
+    systemMemory: 'Der Arbeitsspeicher',
+    free: 'Aktuell sind {size} VRAM frei.',
+    estimated: 'Die geschätzte Dateigröße passt zum Gesamtspeicher dieses PCs.',
+    noFit: 'Keine der verfügbaren Versionen passt laut Schätzung in den Gesamtspeicher.',
   },
   block: {
     noEngine: 'Es ist noch keine Engine eingerichtet, eine geladene Datei ließe sich also nicht hinzufügen. Zuerst unter Engines eine einrichten.',

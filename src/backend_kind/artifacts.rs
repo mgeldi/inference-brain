@@ -177,6 +177,7 @@ pub(crate) const FREETOKEN: ArtifactArguments = ArtifactArguments {
 };
 
 pub(crate) const STRATA_PACK_FILES: &[&str] = &["index.txt", "dense.bin", "native_experts.txt"];
+pub(crate) const STRATA_PACKED_EXPERTS: &str = "experts.bin";
 pub(crate) const STRATA_TOKENIZER_FILES: &[&str] = &[
     "vocab.json",
     "merges.txt",
@@ -262,6 +263,7 @@ pub(crate) const STRATA: ArtifactArguments = ArtifactArguments {
         file(&["--mmproj"], "vision projector"),
         file(&["--ple-file"], "Strata n-gram table"),
         file(&["--embd-file"], "Strata token embedding"),
+        file(&["--ple-shard"], "Strata n-gram GGUF shard"),
         directory(&["--pack"], "Strata pack", STRATA_PACK_FILES),
         directory(&["--tokenizer"], "Strata tokenizer", STRATA_TOKENIZER_FILES),
         directory(&["--mtp"], "Strata MTP", STRATA_MTP_FILES),
@@ -379,9 +381,12 @@ impl ArtifactOption {
     }
 
     fn validate_members(&self, path: &str, key: &str) -> Result<(), ArtifactError> {
+        let root = Path::new(path);
         for member in self.required_members {
-            let member = Path::new(path).join(member);
-            if !member.is_file() {
+            let packed_experts =
+                *member == "native_experts.txt" && root.join(STRATA_PACKED_EXPERTS).is_file();
+            let member = root.join(member);
+            if !packed_experts && !member.is_file() {
                 return Err(ArtifactError::MissingMember {
                     key: key.to_owned(),
                     label: self.label,
@@ -507,9 +512,40 @@ pub(crate) fn artifact_files(path: &Path) -> Vec<PathBuf> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::testkit::TempDir;
 
     fn key() -> String {
         "m".to_owned()
+    }
+
+    #[test]
+    fn strata_accepts_an_expert_pack_and_checks_an_explicit_ple_shard() {
+        let tmp = TempDir::new("strata-artifacts");
+        tmp.write("index.txt", "fixture");
+        tmp.write("dense.bin", "fixture");
+        let pack = directory(&["--pack"], "Strata pack", STRATA_PACK_FILES);
+        let root = tmp.join(".");
+        let root = root.to_str().unwrap();
+        assert!(matches!(
+            pack.validate_path(root, "m"),
+            Err(ArtifactError::MissingMember { .. })
+        ));
+        tmp.write(STRATA_PACKED_EXPERTS, "fixture");
+        pack.validate_path(root, "m").unwrap();
+
+        let shard = tmp.join("ple.gguf");
+        let args = ["--ple-shard".to_owned(), shard.display().to_string()];
+        let option = STRATA
+            .additional
+            .iter()
+            .find(|option| option.names == ["--ple-shard"])
+            .unwrap();
+        assert!(matches!(
+            option.validate(&args, "m"),
+            Err(ArtifactError::Missing { .. })
+        ));
+        tmp.write("ple.gguf", "fixture");
+        option.validate(&args, "m").unwrap();
     }
 
     #[test]

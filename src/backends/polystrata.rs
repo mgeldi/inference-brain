@@ -6,7 +6,9 @@
 
 use crate::backend_kind::BackendKind;
 use crate::backend_kind::engine::EngineSpec;
-use crate::backend_kind::strata_knobs::{ENGINE_BUILD_PATH, ENGINE_BUILD_POINTER};
+use crate::backend_kind::strata_knobs::{
+    ENGINE_BUILD_PATH, ENGINE_BUILD_POINTER, POLY_ENGINE_PATH as ENGINE,
+};
 use crate::backends::adapter::{
     EngineAdapter, PassedOn, RenderInput, ResolveInput, typed_passed_on,
 };
@@ -24,8 +26,6 @@ use std::path::Path;
 
 const PYTHON_ENTRYPOINT: &str = include_str!("polystrata_adapter.py");
 const SEED_OPTION: &str = "--expert-profile-seed";
-/// The engine's shipped binary, relative to the runtime directory (PolyStrata's `engine-poly/`).
-const ENGINE: &str = "engine-poly/strata-poly";
 /// The interpreter of the Python environment PolyStrata's server runs in (`.venv/bin/python` of its
 /// checkout, which also holds `engine-poly/strata-poly`). The checkout is the runtime directory.
 /// The interpreter is not run: no package name of PolyStrata is known to carry its version. The
@@ -36,6 +36,10 @@ const PROGRAM: ProgramSpec = ProgramSpec {
     hosting: Hosting::PythonEnvironment,
     runtime_dir: RuntimeDir::EnvironmentHolder,
     files: &[
+        VersionFile::Record {
+            path: "engine-poly/BUILD.json",
+            pointer: ENGINE_BUILD_POINTER,
+        },
         VersionFile::Record {
             path: ENGINE_BUILD_PATH,
             pointer: ENGINE_BUILD_POINTER,

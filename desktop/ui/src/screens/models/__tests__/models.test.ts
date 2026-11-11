@@ -251,6 +251,7 @@ describe('the words of a row', () => {
     if (aster === undefined || cinder === undefined) throw new Error('rows of the ready scenario');
     expect(tagsOf(aster, en)).toEqual(['Q4_K_XL', 'MoE · 3B active', 'Images', 'llama.cpp']);
     expect(tagsOf(cinder, en)).toEqual(['AWQ 4-bit', { label: 'vLLM', missing: true }]);
+    expect(tagsOf({ ...cinder, row: { ...cinder.row, quant: 'unspecified' } }, en)).toEqual([{ label: 'vLLM', missing: true }]);
   });
 
   it('one action per row, from where it stands', async () => {

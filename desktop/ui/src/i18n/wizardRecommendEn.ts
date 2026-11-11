@@ -8,6 +8,7 @@
 export const recommend = {
   title: 'Recommended for this PC',
   lead: 'A model and an engine that suit this PC. One button sets up both and starts the model.',
+  strataPrepared: 'Strata is recommended for large models that keep experts in GPU and system memory. Install the engine under “{manual}”. Qwen3.8 Flash-Next needs a separately prepared model pack.',
   purpose: {
     label: 'Mostly for',
     general: 'Everyday use',
@@ -48,7 +49,8 @@ export const recommend = {
     slowShort: 'Slow',
     measured: '{rate} tokens/s · measured on {machine}',
     measuredOtherBuild: '{rate} tokens/s · measured on {machine}, build {build}',
-    measuredShort: '{rate} tokens/s',
+    measuredShort: '{rate} tokens/s · comparison measurement',
+    measuredShortOtherBuild: '{rate} tokens/s · comparison measurement with build {build}',
     machineUnknown: 'a similar PC',
   },
   runsOn: {

@@ -467,6 +467,7 @@ fn a_model_the_person_ran_here_is_measured_by_its_own_use() {
                 vram_mib: Some(32_768),
                 gpu_count: Some(1),
                 ram_mib: Some(94_208),
+                ..
             })
             if (tokens_per_second - 40.0).abs() < f64::EPSILON
                 && build == tested()

@@ -218,6 +218,7 @@ export const activity = {
       portSwitched: 'The public port switched to another model',
       portSwitchFailed: 'The switch of the public port failed',
       keyNotStored: 'The key of the public port could not be stored',
+      keyStored: 'The public port key was stored',
     },
   },
   gateway: {

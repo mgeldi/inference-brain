@@ -28,6 +28,11 @@ fn each_platform_and_variant_has_its_own_release_file() {
         (ProductPlatform::Windows, Variant::Cpu, "win-cpu-x64.zip"),
         (
             ProductPlatform::Windows,
+            Variant::Cuda13,
+            "win-cuda-13.4-x64.zip",
+        ),
+        (
+            ProductPlatform::Windows,
             Variant::Vulkan,
             "win-vulkan-x64.zip",
         ),
@@ -49,8 +54,7 @@ fn each_platform_and_variant_has_its_own_release_file() {
 
 #[test]
 fn a_variant_without_a_release_file_has_none() {
-    // Windows has no CUDA or ROCm file pinned: its CUDA runtime is a second archive.
-    for variant in [Variant::Cuda12, Variant::Cuda13, Variant::Rocm] {
+    for variant in [Variant::Cuda12, Variant::Rocm] {
         assert!(
             llama_asset(&ProductPlatform::Windows, variant).is_none(),
             "{}",

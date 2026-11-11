@@ -71,30 +71,41 @@ function part(name: string, bytes: number, dest: string) {
 }
 
 /** The plan of Strata for a PC the recipe serves: two archives, the size of both, the sentences the recipe writes. */
-export function strataPlan(id: string, version: string, pc: StrataPc | undefined): PlanFact {
+export function strataPlan(id: string, version: string, pc: StrataPc | undefined, platform: 'linux' | 'windows' = 'linux'): PlanFact {
   const build = pc === 'cuda12' ? 'cuda12' : 'cuda13';
-  const engine = ENGINE_BYTES[build];
+  const windows = platform === 'windows';
+  const engine = windows ? { cuda12: 915_324_388, cuda13: 627_812_560 }[build] : ENGINE_BYTES[build];
+  const control = windows ? 73_411_113 : CONTROL_BYTES;
+  const python = windows ? 'python/python.exe' : 'python/bin/python3';
+  const executable = windows ? 'engine/strata.exe' : 'engine/strata';
+  const parts = [
+    windows ? { ...part('strata-control-0.1.57-windows-x86_64.zip', control, ''), format: 'zip' } : part('strata-control-0.1.57-linux-x86_64.tar.gz', control, ''),
+    part(`strata-engine-0.1.57-${platform}-x86_64-cuda-${build}.tar.gz`, engine, 'engine'),
+  ];
+  const requirements = windows
+    ? [build === 'cuda12' ? 'An NVIDIA graphics card with driver 576.02 or newer.' : NEEDS[build][0], SELF_CONTAINED]
+    : [NEEDS[build][0], SYSTEM, NEEDS[build][1], SELF_CONTAINED];
   return {
     id,
     backend: 'strata',
     label: `Strata ${version} (${build})`,
     version,
-    platform: 'linux',
+    platform,
     architecture: 'x86_64',
     source: {
       kind: 'archives',
-      parts: [part('strata-control-0.1.57-linux-x86_64.tar.gz', CONTROL_BYTES, ''), part(`strata-engine-0.1.57-linux-x86_64-cuda-${build}.tar.gz`, engine, 'engine')],
-      executable: 'python/bin/python3',
-      required_files: ['bin/strata', 'serve/server.py', 'data/expert-profile.bin', 'engine/strata', 'engine/BUILD.json'],
+      parts,
+      executable: python,
+      required_files: ['serve/server.py', 'data/expert-profile.bin', executable, 'engine/BUILD.json'],
       checks: [
-        { label: 'the bundled Python packages', program: 'python/bin/python3', args: ['-I', '-c', 'import numpy'] },
-        { label: 'the engine', program: 'engine/strata', args: ['--version'] },
+        { label: 'the bundled Python packages', program: python, args: ['-I', '-c', 'import numpy'] },
+        { label: 'the engine', program: executable, args: ['--version'] },
       ],
-      system_requirements: [{ kind: 'glibcxx', minimum: '3.4.30' }],
+      system_requirements: windows ? [] : [{ kind: 'glibcxx', minimum: '3.4.30' }],
     },
     validation_args: [],
-    known_download_bytes: CONTROL_BYTES + engine,
-    requirements: [NEEDS[build][0], SYSTEM, NEEDS[build][1], SELF_CONTAINED],
+    known_download_bytes: control + engine,
+    requirements,
     build: null,
     variant: build,
   };

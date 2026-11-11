@@ -34,7 +34,6 @@ export interface EventWords {
 
 /** The words that take a `{time}` and nothing else, so the caller fills one value for every kind. */
 export type DurationKey =
-  | 'home.recent.ranFor'
   | 'home.recent.loadedIn'
   | 'activity.events.kinds.memorySavedIn'
   | 'activity.events.kinds.memoryRestoredIn';
@@ -129,8 +128,8 @@ const WORDS: Readonly<Record<string, EventWords>> = {
   readiness_timeout: { icon: 'warn', title: 'activity.events.kinds.engineSlow' },
   // ---- the life of a model
   model_started: { icon: 'ready', title: 'home.recent.started', model: true, duration: 'home.recent.loadedIn' },
-  model_stopped: { icon: 'stopped', title: 'home.recent.stopped', model: true, duration: 'home.recent.ranFor' },
-  model_unloaded: { icon: 'stopped', title: 'home.recent.stopped', model: true, duration: 'home.recent.ranFor' },
+  model_stopped: { icon: 'stopped', title: 'home.recent.stopped', model: true },
+  model_unloaded: { icon: 'stopped', title: 'home.recent.stopped', model: true },
   model_hibernated: { icon: 'sleeping', title: 'home.recent.slept', model: true },
   model_exited_unexpected: { icon: 'failed', title: 'home.recent.exited', model: true },
   model_stayed_stopped_after_unexpected_exit: { icon: 'stopped', title: 'home.recent.stayedStopped', model: true },
@@ -161,7 +160,10 @@ const WORDS: Readonly<Record<string, EventWords>> = {
 };
 
 /** The window's words for a kind, or `undefined` for a logs-only kind and for a kind this build has no words for. */
-export function wordsOf(kind: string): EventWords | undefined {
+export function wordsOf(kind: string, severity?: string): EventWords | undefined {
+  if (kind === 'gateway_token_keyring' && severity === 'info') {
+    return { icon: 'ready', title: 'activity.events.kinds.keyStored' };
+  }
   return LOGS_ONLY.includes(kind) ? undefined : WORDS[kind];
 }
 

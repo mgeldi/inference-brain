@@ -387,7 +387,7 @@ pub(crate) fn notice_text(notice: &Notice, lang: Lang) -> (String, String) {
     match (notice, lang) {
         (Notice::ModelStoppedFromOutside { model }, Lang::En) => (
             "Model stopped".to_owned(),
-            format!("{model} was stopped from outside. Inference Brain did not restart it."),
+            format!("{model} stopped unexpectedly. Inference Brain did not restart it."),
         ),
         (Notice::ModelStoppedFromOutside { model }, Lang::De) => (
             "Modell gestoppt".to_owned(),

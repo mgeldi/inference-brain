@@ -126,6 +126,11 @@ export function useControl(): Control {
           });
         }
         if (outcome.ok) {
+          for (const entry of store.getState().toasts) {
+            if (entry.title === 'engines.toast.installFailed' && entry.values?.engine === engine) {
+              store.dispatch({ kind: 'dismiss', id: entry.id });
+            }
+          }
           toast('good', 'engines.toast.installed', { engine, version: plan.version }, 'engines.toast.installedBody');
         } else if (outcome.job?.status === 'cancelled') {
           toast('warn', 'engines.toast.installCancelled', { engine }, 'engines.toast.installCancelledBody');
@@ -133,7 +138,7 @@ export function useControl(): Control {
           installFailed(engine, outcome);
         }
       }),
-    [flight, runner, toast, installFailed],
+    [flight, runner, store, toast, installFailed],
   );
 
   const adopt = useCallback(

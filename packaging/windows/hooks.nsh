@@ -4,6 +4,9 @@
 ; ("Inference Brain"). The app writes its own value, "InferenceBrain" (src/platform/windows/registry.rs),
 ; so the removal is repeated here for that name. An update keeps the value, like the template does.
 
+; Tauri 2's install-mode page references this misspelled key even in current-user packages.
+LangString choowHowToInstall 1033 "Choose how to install Inference Brain."
+
 !macro NSIS_HOOK_POSTUNINSTALL
   ${If} $UpdateMode <> 1
     DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "InferenceBrain"

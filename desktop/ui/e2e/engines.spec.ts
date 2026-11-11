@@ -22,7 +22,6 @@ async function open(page: Page, query: string, theme: Theme = 'dark'): Promise<v
 }
 
 const row = (page: Page, key: string): Locator => page.locator(`[data-row="${key}"]`);
-const rows = (page: Page): Locator => page.locator('[data-row]');
 /** The one switch of the page: whether newer, untested versions are offered. */
 const offers = (page: Page, lang: string): Locator =>
   lang === 'xx' ? page.getByRole('switch') : page.getByRole('switch', { name: lang === 'de' ? 'Ungetestete Versionen anbieten' : 'Offer untested versions' });
@@ -42,7 +41,7 @@ function answerPicker(page: Page, path: string | null): Promise<void> {
 
 /** The state of the mockup: Windows, the vLLM row chosen, the offers on. */
 async function mockupState(page: Page, lang: string, theme: Theme): Promise<void> {
-  await open(page, `scenario=ready&lang=${lang}&platform=windows`, theme);
+  await open(page, `scenario=ready&lang=${lang}&platform=windows&legacywsl=1`, theme);
   await row(page, 'missing:vllm').getByRole('button').first().click();
   await offers(page, lang).click();
   await expect(offers(page, lang)).toBeChecked();
@@ -54,8 +53,8 @@ for (const theme of THEMES) {
     test(`the mockup state in ${theme} and ${lang}: no overflow, no clipped action, clean`, async ({ page, baseURL }) => {
       const seen = await watch(page, baseURL ?? '');
       await mockupState(page, lang, theme);
-      // UI8's fixture adds two llama.cpp builds (the configured fork, and one whose program is gone).
-      await expect(rows(page)).toHaveCount(11);
+      await expect(row(page, 'missing:polystrata')).toBeVisible();
+      await expect(row(page, 'missing:ninfer')).toBeVisible();
       expect(await overflow(page)).toBeLessThanOrEqual(0);
       expect(await seriousViolations(page)).toEqual([]);
       await page.screenshot({ path: shotPath('engines', 'engines', `ready-${theme}-${lang}`) });
@@ -111,7 +110,7 @@ test.describe('a 720 x 450 window at 2x (a 1440 x 900 window at 200 % zoom)', ()
   test.use({ viewport: { width: 720, height: 450 }, deviceScaleFactor: 2 });
 
   test('does not overflow and stays readable', async ({ page }) => {
-    await open(page, 'scenario=ready&lang=en&platform=windows');
+    await open(page, 'scenario=ready&lang=en&platform=windows&legacywsl=1');
     expect(await overflow(page)).toBeLessThanOrEqual(0);
     await settled(page);
     await page.screenshot({ path: shotPath('engines', 'engines', 'ready-dark-en-zoom200') });
@@ -181,6 +180,27 @@ test.describe('untested_build_is_labelled_in_words_not_only_colour', () => {
 });
 
 test.describe('install_job_shows_progress_and_can_be_cancelled', () => {
+  test('Windows installs PolyStrata alongside Strata and offers the portable NInfer build', async ({ page }) => {
+    await open(page, 'scenario=empty&lang=en&platform=windows');
+    await expect(row(page, 'missing:strata').getByRole('button', { name: 'Install', exact: true })).toBeVisible();
+    for (const backend of ['llama-cpp', 'freetoken', 'vllm']) {
+      await expect(row(page, `missing:${backend}`).getByRole('button', { name: 'Install', exact: true })).toBeVisible();
+    }
+    const polystrata = row(page, 'missing:polystrata');
+    await polystrata.getByRole('button').first().click();
+    await expect(page.getByRole('heading', { name: 'Set up PolyStrata', level: 2 })).toBeVisible();
+    await settled(page);
+    await page.screenshot({ path: shotPath('engines', 'engines', 'windows-polystrata-install') });
+    await polystrata.getByRole('button', { name: 'Install', exact: true }).click();
+    await expect(dialog(page)).toContainText('Install PolyStrata 0.1.45-poly.7');
+    await dialog(page).getByRole('button', { name: 'Install', exact: true }).click();
+    await expect(toasts(page)).toContainText('PolyStrata', { timeout: 12_000 });
+    await expect(row(page, 'polystrata-0.1.45-poly.7')).toBeVisible();
+    await expect(row(page, 'missing:strata')).toBeVisible();
+    await row(page, 'missing:ninfer').getByRole('button', { name: 'Install', exact: true }).click();
+    await expect(dialog(page)).toContainText('Install NInfer 0.9.1');
+  });
+
   test('shows the stage, the percent and the size as text, and cancelling stops it', async ({ page }) => {
     await open(page, 'scenario=ready&lang=en');
     const vllm = row(page, 'missing:vllm');
@@ -358,7 +378,7 @@ test.describe('no_speed_reporting_reason_is_shown_for_vllm', () => {
 
 test.describe('guided_manual_steps_only_on_windows', () => {
   test('on Windows vLLM has four steps, the detected ones ticked, a command to copy and a check that is held back', async ({ page }) => {
-    await open(page, 'scenario=ready&lang=en&platform=windows');
+    await open(page, 'scenario=ready&lang=en&platform=windows&legacywsl=1');
     const vllm = row(page, 'missing:vllm');
     await expect(vllm).toContainText('On Windows only in WSL2');
     await vllm.getByRole('button', { name: 'Set up', exact: true }).click();
@@ -412,8 +432,8 @@ test.describe('action_labels_do_not_truncate_in_de', () => {
             };
           }),
       );
-      const actions = labels.filter((label) => ['Aktualisieren', 'Reparieren', 'Einrichten', 'Testen', 'Abbrechen'].includes(label.text));
-      expect(actions.map((label) => label.text), `${String(width)} px`).toEqual(expect.arrayContaining(['Aktualisieren', 'Reparieren', 'Einrichten']));
+      const actions = labels.filter((label) => ['Aktualisieren', 'Reparieren', 'Installieren', 'Testen', 'Abbrechen'].includes(label.text));
+      expect(actions.map((label) => label.text), `${String(width)} px`).toEqual(expect.arrayContaining(['Aktualisieren', 'Reparieren', 'Installieren']));
       expect(actions.filter((label) => label.clipped || label.outside || label.ellipsis), `${String(width)} px`).toEqual([]);
     }
   });

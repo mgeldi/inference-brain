@@ -17,6 +17,8 @@ const WORDS: Readonly<Record<string, MessageKey>> = {
   host_forbidden: 'home.test.failure.hostForbidden',
   key_missing: 'home.test.failure.keyMissing',
   key_unreadable: 'home.test.failure.keyUnreadable',
+  sample_token_limit: 'home.test.failure.tokenLimit',
+  sample_no_content: 'home.test.failure.noContent',
 };
 
 /** What the failed job `job` says, in the window's language; the fallback when it says nothing. */

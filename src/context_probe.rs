@@ -692,7 +692,7 @@ fn probe_target_model<'a>(
             model: model.key.clone(),
         });
     }
-    if model.model_ref.is_some() {
+    if model.model_ref.is_some() && model.file.is_empty() {
         return Err(ProbeError::ModelRef {
             model: model.key.clone(),
         });

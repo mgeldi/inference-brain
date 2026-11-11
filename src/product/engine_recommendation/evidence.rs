@@ -161,6 +161,7 @@ pub(crate) struct Contender {
 #[derive(Clone, Debug, PartialEq)]
 struct Speaker {
     build: String,
+    flavour: String,
     tokens_per_second: f64,
     /// The figure is not for the build the person gets.
     differs: bool,
@@ -235,6 +236,8 @@ pub(crate) fn compare(
 pub(crate) struct Measured {
     /// The engine build the figure speaks for.
     pub(crate) build: String,
+    /// The compute flavour measured, when the recipe names one.
+    pub(crate) flavour: String,
     /// The median of that build's figures.
     pub(crate) tokens_per_second: f64,
     /// The figure is not for the build the person gets: the newest measured build speaks.
@@ -267,7 +270,7 @@ pub(crate) fn measured_for(
     let rig = figures
         .iter()
         .copied()
-        .filter(|figure| figure.build == speaker.build)
+        .filter(|figure| figure.build == speaker.build && figure.flavour == speaker.flavour)
         .min_by(|left, right| {
             let gap =
                 |figure: &Evidence| (figure.tokens_per_second - speaker.tokens_per_second).abs();
@@ -277,6 +280,7 @@ pub(crate) fn measured_for(
         })?;
     Some(Measured {
         build: speaker.build,
+        flavour: speaker.flavour,
         tokens_per_second: speaker.tokens_per_second,
         build_differs: speaker.differs,
         measured_on: rig.measured_on.clone(),
@@ -393,13 +397,16 @@ fn speaker_of(figures: &[&Evidence], reference: Option<&str>) -> Option<Speaker>
     flavours.dedup();
     flavours
         .into_iter()
-        .filter_map(|flavour| newest_build_median(&pool, flavour))
-        .max_by(|left, right| left.1.total_cmp(&right.1))
-        .map(|(build, tokens_per_second)| Speaker {
-            build,
-            tokens_per_second,
-            differs,
+        .filter_map(|flavour| {
+            let (build, tokens_per_second) = newest_build_median(&pool, flavour)?;
+            Some(Speaker {
+                build,
+                flavour: flavour.to_owned(),
+                tokens_per_second,
+                differs,
+            })
         })
+        .max_by(|left, right| left.tokens_per_second.total_cmp(&right.tokens_per_second))
 }
 
 /// The newest build of one flavour among `figures`, and the median of the figures of that build.

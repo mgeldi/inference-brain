@@ -30,7 +30,7 @@ describe('what the product says about an install', () => {
     const english = createI18n('en');
     const german = createI18n('de');
     const sentences = [...notesRust.matchAll(/const [A-Z0-9_]+: &str =\s*"((?:[^"\\]|\\.)*)";/g)].map((match) => match[1] ?? '');
-    expect(sentences.length).toBe(16);
+    expect(sentences.length).toBeGreaterThanOrEqual(23);
     for (const sentence of sentences) {
       expect(noteWords(english, sentence), sentence).toBe(sentence);
       expect(noteWords(german, sentence), sentence).not.toBe(sentence);

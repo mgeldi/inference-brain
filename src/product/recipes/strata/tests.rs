@@ -384,7 +384,7 @@ fn one_card_that_no_build_serves_ends_the_choice_even_beside_a_good_one() {
 }
 
 #[test]
-fn find_installs_strata_on_linux_only_and_asks_nothing_of_a_named_variant() {
+fn find_installs_strata_on_linux_and_asks_nothing_of_a_named_variant() {
     let pc = pc(vec![rtx_5090()]);
     let facts = pc.facts();
 
@@ -401,17 +401,13 @@ fn find_installs_strata_on_linux_only_and_asks_nothing_of_a_named_variant() {
     .unwrap();
     assert_eq!(parts_of(&named), parts_of(&plan));
 
-    for platform in [ProductPlatform::Windows, ProductPlatform::Other] {
-        let error = find_on(platform.clone(), "x86_64", "strata", None, &facts)
-            .unwrap_err()
-            .to_string();
-        assert_eq!(
-            error,
-            format!(
-                "strata has no verified automatic installer for {platform:?} yet; existing installations can still be adopted"
-            )
-        );
-    }
+    let error = find_on(ProductPlatform::Other, "x86_64", "strata", None, &facts)
+        .unwrap_err()
+        .to_string();
+    assert_eq!(
+        error,
+        "strata has no verified automatic installer for Other yet; existing installations can still be adopted"
+    );
     let error = find_on(ProductPlatform::Linux, "aarch64", "strata", None, &facts)
         .unwrap_err()
         .to_string();
@@ -422,7 +418,7 @@ fn find_installs_strata_on_linux_only_and_asks_nothing_of_a_named_variant() {
 }
 
 #[test]
-fn the_support_row_offers_the_install_on_linux_and_says_what_it_does_not_do() {
+fn the_support_rows_offer_installation_and_explain_model_preparation() {
     let row = |platform: ProductPlatform| {
         support_matrix_for(&platform)
             .into_iter()
@@ -449,11 +445,9 @@ fn the_support_row_offers_the_install_on_linux_and_says_what_it_does_not_do() {
     );
 
     let windows = row(ProductPlatform::Windows);
-    assert!(windows.native_supported && !windows.install_available);
-    assert_eq!(
-        windows.limitations[1],
-        "Inference Brain installs Strata on Linux with an NVIDIA graphics card only. If Strata is already on this PC, adopt it."
-    );
+    assert!(windows.native_supported && windows.install_available && !windows.locally_qualified);
+    assert_eq!(windows.requirements, [notes::NVIDIA_STRATA_WINDOWS]);
+    assert_eq!(windows.limitations, linux.limitations);
     assert!(
         linux
             .limitations
@@ -465,7 +459,64 @@ fn the_support_row_offers_the_install_on_linux_and_says_what_it_does_not_do() {
 }
 
 #[test]
-fn the_tested_version_of_linux_is_the_version_the_plan_installs() {
+fn the_windows_recipe_chooses_the_driver_compatible_bundle_with_its_dlls() {
+    for (driver, variant, dll, bytes) in [
+        ("580.65", "cuda13", "engine/cublas64_13.dll", 701_223_673),
+        ("576.02", "cuda12", "engine/cudart64_12.dll", 988_735_501),
+    ] {
+        let pc = pc(vec![card(
+            "NVIDIA GeForce RTX 5090",
+            Some(driver),
+            Some((12, 0)),
+        )]);
+        let plan = find_on(
+            ProductPlatform::Windows,
+            "x86_64",
+            "strata",
+            None,
+            &pc.facts(),
+        )
+        .unwrap();
+        assert_eq!(plan.variant.as_deref(), Some(variant));
+        assert_eq!(plan.known_download_bytes, Some(bytes));
+        let InstallSource::Archives {
+            parts,
+            executable,
+            required_files,
+            ..
+        } = plan.source
+        else {
+            panic!("Strata installs from several archives");
+        };
+        assert!(matches!(parts[0].format, ArchiveFormat::Zip));
+        assert!(
+            parts[1]
+                .url
+                .ends_with(&format!("windows-x86_64-cuda-{variant}.tar.gz"))
+        );
+        assert_eq!(executable, Path::new("python/python.exe"));
+        assert!(required_files.iter().any(|path| path == Path::new(dll)));
+    }
+    let pc = pc(vec![card(
+        "NVIDIA GeForce RTX 5090",
+        Some("575.51"),
+        Some((12, 0)),
+    )]);
+    let error = find_on(
+        ProductPlatform::Windows,
+        "x86_64",
+        "strata",
+        None,
+        &pc.facts(),
+    )
+    .unwrap_err();
+    assert!(
+        matches!(error, RecipeError::StrataEngine(crate::product::recipes::VariantRefusal::DriverTooOld { floor, .. }) if floor == DriverVersion::new(576, 2))
+    );
+}
+
+#[test]
+fn the_platforms_pin_the_version_the_plan_installs() {
     let plan = plan_for(vec![rtx_5090()]).unwrap();
     assert_eq!(
         tested_version(BackendKind::Strata, &ProductPlatform::Linux),
@@ -473,7 +524,7 @@ fn the_tested_version_of_linux_is_the_version_the_plan_installs() {
     );
     assert_eq!(
         tested_version(BackendKind::Strata, &ProductPlatform::Windows),
-        None
+        Some(plan.version.as_str())
     );
 }
 

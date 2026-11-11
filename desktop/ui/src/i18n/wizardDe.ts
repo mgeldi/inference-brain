@@ -98,6 +98,7 @@ export const wizardDe: Catalog['wizard'] = {
     note: {
       label: 'Hinweis',
       moeNeedsMemory: 'Große Mixture-of-Experts-Modelle (MoE) brauchen mehr Arbeitsspeicher, als dieser PC hat',
+      moeMemoryUnknown: 'Die Speichergröße ist unbekannt. Ob sich die Experten in den Arbeitsspeicher auslagern lassen, ist offen',
       runsOnProcessor: 'Kann die Grafikkarte dieses PCs nicht nutzen und läuft auf dem Prozessor',
       noGpuFound: 'Keine Grafikkarte gefunden; läuft auf dem Prozessor',
       preparedModels: 'Braucht ein vorbereitetes Modell, nicht nur die Datei',
@@ -151,7 +152,7 @@ export const wizardDe: Catalog['wizard'] = {
       unknown: 'Passform noch nicht berechnet',
     },
     barNone: 'Die Größe ist nicht bekannt',
-    noSuggestions: 'Vorschläge gibt es in dieser Version noch nicht. Eine Modelldatei wählen, die schon da ist.',
+    noSuggestions: 'Für diese Engine sind hier keine getesteten Modelle gelistet. Suche bei Hugging Face oder wähle eine vorhandene Modelldatei.',
     more: { one: '{count} weiteres Modell auf diesem PC steht unter „Modelle“.', other: '{count} weitere Modelle auf diesem PC stehen unter „Modelle“.' },
     choose: {
       title: 'Eine Datei, die schon da ist',

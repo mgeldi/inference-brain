@@ -11,6 +11,14 @@ const SOCKET = '$XDG_RUNTIME_DIR/inference-brain/control.sock';
 const TOKEN = 'ib_test_0123456789abcdef0123456789abcdef';
 
 describe('the chat request', () => {
+  it('uses PowerShell JSON and environment syntax on Windows', () => {
+    const text = chatExample(ADDRESS, "model's-name", true);
+    expect(text).toContain('Invoke-RestMethod');
+    expect(text).toContain('Bearer $env:IB_KEY');
+    expect(text).toContain("model''s-name");
+    expect(text).not.toContain('curl ');
+    expect(statusExample("C:\\model's\\control.sock", true)).toContain("$env:INFERENCE_BRAIN_SOCKET = 'C:\\model''s\\control.sock'");
+  });
   it('is sent to the live address and names the model it asks for', () => {
     const text = chatExample(ADDRESS, 'aster-35b-a3b');
 

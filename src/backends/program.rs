@@ -16,6 +16,9 @@
 
 use std::path::Path;
 
+/// Interpreter of the portable Windows Python layout shared by the adapters and installers.
+pub(crate) const WINDOWS_PYTHON: &str = "python/python.exe";
+
 /// What one engine declares about its server program.
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct ProgramSpec {

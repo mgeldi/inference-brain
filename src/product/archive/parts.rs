@@ -23,8 +23,8 @@
 //! a file an earlier part made. Start at `install`.
 
 use super::{
-    ArchiveError, Cache, Extraction, MAX_ARCHIVE_BYTES, Scope, Scratch, Site, extract_scoped,
-    links, make_executable, run_checked, validate_payload, validate_relative, verify_cached,
+    ArchiveError, Cache, Extraction, MAX_ARCHIVE_BYTES, Scope, Site, extract_scoped, links,
+    make_executable, run_validation, validate_payload, validate_relative, verify_cached,
 };
 use crate::product::fetch::{self, FetchError, Terms};
 use crate::product::glibcxx;
@@ -39,7 +39,7 @@ use std::time::Duration;
 /// The most archives one plan may have.
 const MAX_PARTS: usize = 8;
 /// How long one check may run: a cold import of a bundled interpreter's packages compiles them.
-const CHECK_SECONDS: u64 = 60;
+const CHECK_SECONDS: u64 = if cfg!(windows) { 120 } else { 60 };
 
 /// Refuses an `Archives` plan that is incomplete or unsafe before anything is fetched. Any other
 /// kind of plan passes: its own rules are in `validate_plan`.
@@ -202,6 +202,19 @@ pub(super) fn install(
     else {
         return Err(ArchiveError::NotAnArchivePlan);
     };
+    let payload = stage_parts(parts, site, job)?;
+    validate_payload(&payload, executable, required_files)?;
+    make_executable(&payload.join(executable))?;
+    run_checks(&payload, checks, job)?;
+    Ok(payload)
+}
+
+pub(super) fn stage_parts(
+    parts: &[ArchivePart],
+    site: &Site<'_>,
+    job: &JobHandle,
+) -> Result<PathBuf, ArchiveError> {
+    parts.iter().try_for_each(validate_part)?;
     site.cache.prepare()?;
     let payload = site.stage.join("payload");
     std::fs::create_dir(&payload)?;
@@ -222,9 +235,6 @@ pub(super) fn install(
             .map_err(|error| in_part(error, turn, part))?;
     }
     links::audit(&payload)?;
-    validate_payload(&payload, executable, required_files)?;
-    make_executable(&payload.join(executable))?;
-    run_checks(&payload, checks, job)?;
     Ok(payload)
 }
 
@@ -342,15 +352,16 @@ fn run_checks(
     checks: &[ValidationCheck],
     job: &JobHandle,
 ) -> Result<(), ArchiveError> {
+    let log = super::JobLog::open(job)?;
     for check in checks {
         job.check_cancelled()?;
         job.running(JobStage::Validating, format!("Checking {}", check.label));
-        run_checked(
+        run_validation(
             &payload.join(&check.program),
             &check.args,
             Duration::from_secs(CHECK_SECONDS),
             job,
-            Scratch::default(),
+            log.as_ref(),
         )
         .map_err(|error| match error {
             ArchiveError::Cancelled(_) => error,

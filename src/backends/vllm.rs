@@ -37,6 +37,18 @@ use crate::launch::{LaunchCommand, LaunchError, LaunchRequest};
 
 /// The option vLLM reads its context from, and the adapter's default for it.
 const CONTEXT_FLAG: &str = "--max-model-len";
+const WINDOWS_ENTRYPOINT: &str = r#"
+import os, sys
+from pathlib import Path
+
+cuda = Path(sys.executable).parent / 'Lib/site-packages/triton/backends/nvidia'
+if (cuda / 'bin/ptxas.exe').is_file():
+    os.environ.setdefault('CUDA_HOME', str(cuda))
+    os.environ.setdefault('CUDA_PATH', str(cuda))
+    os.environ['PATH'] = str(cuda / 'bin') + os.pathsep + os.environ.get('PATH', '')
+from vllm.entrypoints.cli.main import main
+main()
+"#;
 
 /// The `vllm` console script of a Python environment, in its `bin` folder. The environment's
 /// package metadata states the version. The script is never run for it: importing vLLM is slow and
@@ -224,7 +236,7 @@ fn build_command(
     args.extend(typed.args.iter().cloned());
     args.extend(model.args.clone());
     args.extend(request.extra_args.clone());
-    assemble_command(
+    let mut command = assemble_command(
         config,
         model,
         BackendKind::Vllm,
@@ -233,5 +245,11 @@ fn build_command(
             args,
             env: model.env.clone(),
         },
-    )
+    )?;
+    if cfg!(windows) && command.program.ends_with(super::program::WINDOWS_PYTHON) {
+        command
+            .args
+            .splice(..0, ["-I", "-c", WINDOWS_ENTRYPOINT].map(String::from));
+    }
+    Ok(command)
 }

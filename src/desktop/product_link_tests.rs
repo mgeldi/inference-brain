@@ -82,8 +82,12 @@ fn an_edit_that_keeps_the_catalog_length_still_moves_the_fingerprint() {
 fn the_watch_returns_a_snapshot_once_per_change() {
     let dir = TempDir::new("link-watch");
     let mut watch = ProductWatch::new(Some(service(&dir)));
-    assert!(watch.changed().is_some(), "the first look is an event");
-    assert!(watch.changed().is_none(), "the same state is not");
+    let first = watch.changed().expect("the first look is an event");
+    // Reuse the same state: other tests and builds may move the live free-disk figure.
+    assert!(
+        watch.changed_snapshot(first).is_none(),
+        "the same state is not"
+    );
     let mut idle = ProductWatch::new(None);
     assert!(idle.changed().is_none(), "no service, nothing to say");
 }

@@ -62,7 +62,7 @@ function edits(page: Page): Promise<{ action: string; key?: string; fields?: Rec
 }
 
 test.describe('the field', () => {
-  test('is in the Expert view only, a row below the Simple card, with the memory the page shows', async ({ page }) => {
+  test('is in the Expert view only, above the Simple card, with the memory the page shows', async ({ page }) => {
     await open(page, 'scenario=ready&lang=en&mode=simple', CEILING_MODEL);
     await expect(slider(page)).toBeVisible();
     await expect(field(page)).toHaveCount(0);
@@ -70,11 +70,11 @@ test.describe('the field', () => {
     await expect(field(page)).toHaveValue('32768');
     await expect(page.locator('#md-x-memory')).toContainText('Any whole number up to 65,536.');
     await expect(slider(page)).toHaveAttribute('aria-valuetext', '32K tokens');
-    // The Simple card is where it was: the field is in the typed profile under it, not in the memory control.
+    // Expert controls lead the page; the exact field remains separate from the Simple slider.
     await expect(page.locator('#md-context').getByRole('textbox')).toHaveCount(0);
     const simple = await page.locator('#md-context').boundingBox();
     const row = await page.locator('#md-x-memory').boundingBox();
-    expect((row?.y ?? 0) > (simple?.y ?? 0) + (simple?.height ?? 0)).toBe(true);
+    expect((row?.y ?? 0) + (row?.height ?? 0) < (simple?.y ?? 0)).toBe(true);
   });
 
   test('takes a size no stop has: the slider follows, the bar names it, and nothing is saved yet', async ({ page }) => {

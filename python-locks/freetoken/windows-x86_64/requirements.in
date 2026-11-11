@@ -1,0 +1,6 @@
+freetoken @ https://github.com/FlashML-org/FreeToken-Web/releases/download/beta/freetoken-0.2.2%2Bg9866a699f-cp312-cp312-win_amd64.whl#sha256=e6ec2ef870e127c2d5252ac9e335c2c3b7a9419471463f399e5fcc8ac24dcc54
+freetoken-kernel-cache @ https://github.com/FlashML-org/FreeToken-Web/releases/download/beta/freetoken_kernel_cache-0.2.2%2Bcu130.g9866a699f-py3-none-win_amd64.whl#sha256=b7c3b522f59ff047433b78576048c1d6767cca5a49cc3af181f26c46869c877a
+pysocks>=1.7,<2
+socksio>=1,<2
+torch @ https://download-r2.pytorch.org/whl/cu130/torch-2.14.1%2Bcu130-cp312-cp312-win_amd64.whl#sha256=0a09031e93632d14ef49553acd6211ece3ae9cdc0969a369b8c24e3cc4d15be9
+torchvision @ https://download-r2.pytorch.org/whl/cu130/torchvision-0.29.1%2Bcu130-cp312-cp312-win_amd64.whl#sha256=14d3195e5e657fef46d08de0d3470da03a983fa383d8aa279e36e47e95d991c6

@@ -74,6 +74,7 @@ export function useAnnouncements(): void {
     if (lastKind.current === live.kind) return;
     lastKind.current = live.kind;
     const failed = live.kind === 'failed' || live.kind === 'gone';
+    if (!failed) store.dispatch({ kind: 'announce', politeness: 'assertive', text: '' });
     store.dispatch({
       kind: 'announce',
       politeness: failed ? 'assertive' : 'polite',

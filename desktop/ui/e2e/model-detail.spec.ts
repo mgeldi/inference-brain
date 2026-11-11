@@ -422,7 +422,7 @@ test.describe('the Simple and Expert switch', () => {
     await expect(page.getByRole('tab', { name: 'Expert' })).toHaveAttribute('aria-selected', 'true');
   });
 
-  test('expert_adds_below_and_never_moves_simple_controls', async ({ page }) => {
+  test('expert_leads_the_page_and_preserves_simple_control_sizes_and_order', async ({ page }) => {
     await open(page, 'scenario=ready&lang=en');
     const ids = ['md-context', 'md-preset', 'md-vision', 'md-thinking'];
     const boxes = async (): Promise<(Awaited<ReturnType<Locator['boundingBox']>>)[]> =>
@@ -435,10 +435,13 @@ test.describe('the Simple and Expert switch', () => {
 
     await page.getByRole('tab', { name: 'Expert' }).click();
     await expect(page.getByRole('region', { name: 'Expert' })).toBeVisible();
-    expect(await boxes()).toEqual(simple);
+    const advanced = await boxes();
+    expect(advanced.map((box) => box === null ? null : { x: box.x, width: box.width, height: box.height }))
+      .toEqual(simple.map((box) => box === null ? null : { x: box.x, width: box.width, height: box.height }));
+    const advancedTops = advanced.map((box) => box?.y ?? 0);
+    expect([...advancedTops].sort((a, b) => a - b)).toEqual(advancedTops);
     const expert = await page.getByRole('region', { name: 'Expert' }).boundingBox();
-    const last = simple.at(-1);
-    expect((expert?.y ?? 0) > (last?.y ?? 0) + (last?.height ?? 0)).toBe(true);
+    expect((expert?.y ?? 0) + (expert?.height ?? 0) < (advanced[0]?.y ?? 0)).toBe(true);
     expect(await overflow(page)).toBeLessThanOrEqual(0);
     expect(await seriousViolations(page)).toEqual([]);
   });

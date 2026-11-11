@@ -1,6 +1,7 @@
 //! The one check for a name that becomes part of a catalog, a credential store or a path: ASCII
 //! letters, digits, `.`, `_` and `-`, within a length the caller sets, and not made of dots only
 //! (`.` and `..` name the directory itself and its parent, never a child of it).
+//! Runtime version folders additionally accept `+`, as used by PEP 440 local versions.
 //!
 //! Leaf module: it depends on nothing in the crate.
 
@@ -17,6 +18,8 @@ pub(crate) enum IdentKind<'a> {
     Key(&'a str),
     /// A component that becomes a folder name; the refusal says it cannot be one safely.
     Folder(&'a str),
+    /// A runtime version or its complete install folder; `+` is a safe local-version separator.
+    VersionFolder(&'a str),
 }
 
 /// Why a name was refused. The `Display` text is what callers show. It is public because the
@@ -33,11 +36,14 @@ pub enum IdentError {
 /// Accepts `value` when it is not empty, at most `max_len` bytes, made of ASCII letters, digits,
 /// `.`, `_` and `-` only, and not made of dots only.
 pub(crate) fn validate(kind: IdentKind<'_>, value: &str, max_len: usize) -> Result<(), IdentError> {
+    let version = matches!(kind, IdentKind::VersionFolder(_));
     let allowed = !value.is_empty()
         && value.len() <= max_len
-        && value
-            .bytes()
-            .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'-' | b'.'))
+        && value.bytes().all(|byte| {
+            byte.is_ascii_alphanumeric()
+                || matches!(byte, b'_' | b'-' | b'.')
+                || (version && byte == b'+')
+        })
         && !value.bytes().all(|byte| byte == b'.');
     if allowed {
         return Ok(());
@@ -46,7 +52,7 @@ pub(crate) fn validate(kind: IdentKind<'_>, value: &str, max_len: usize) -> Resu
         IdentKind::Key(label) => IdentError::NotKey {
             label: label.to_owned(),
         },
-        IdentKind::Folder(label) => IdentError::NotFolderSafe {
+        IdentKind::Folder(label) | IdentKind::VersionFolder(label) => IdentError::NotFolderSafe {
             label: label.to_owned(),
         },
     })
@@ -55,6 +61,30 @@ pub(crate) fn validate(kind: IdentKind<'_>, value: &str, max_len: usize) -> Resu
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn local_versions_are_safe_folders_but_do_not_expand_catalog_keys() {
+        for value in [
+            "0.2.2+g9866a699f",
+            "2.14.1+cu130",
+            "freetoken-0.2.2+g9866a699f",
+        ] {
+            assert!(validate(IdentKind::VersionFolder("runtime version"), value, 96).is_ok());
+            assert!(validate(IdentKind::Key("model key"), value, 96).is_err());
+            assert!(validate(IdentKind::Folder("runtime ID"), value, 96).is_err());
+        }
+        for value in [
+            "../1+cuda",
+            "1+cuda/other",
+            "1+cuda\\other",
+            "C:1+cuda",
+            "1+cuda\0",
+            "..",
+            "",
+        ] {
+            assert!(validate(IdentKind::VersionFolder("runtime version"), value, 96).is_err());
+        }
+    }
 
     /// A name made only of dots: the one thing `validate` refuses that the former checks accepted.
     fn only_dots(value: &str) -> bool {

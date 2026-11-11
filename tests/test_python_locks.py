@@ -25,6 +25,21 @@ def load_script():
 
 
 class RealLocksTests(unittest.TestCase):
+    def test_native_windows_wheels_have_reviewed_inputs_and_complete_hash_locks(self):
+        script = load_script()
+        entries = script.load_windows_spec()
+        self.assertEqual({engine.id for engine, _ in entries}, {"freetoken", "vllm"})
+        for engine, metadata in entries:
+            self.assertEqual(script.check_windows_pair(engine, metadata), [])
+
+    def test_direct_wheels_must_match_their_distribution_and_declared_hash(self):
+        script = load_script()
+        digest = "a" * 64
+        good = f"engine @ https://example.invalid/engine-1.2.3%2Bcuda-py3-none-any.whl#sha256={digest} --hash=sha256:{digest}"
+        self.assertEqual(script.parse_requirements(good, "fixture")["engine"][0][0], "1.2.3+cuda")
+        for bad in [good.replace("engine @", "other @"), good.replace("#sha256=" + digest, "#sha256=" + "b" * 64), good.replace("https://", "http://")]:
+            with self.subTest(bad=bad), self.assertRaises(script.LockError):
+                script.parse_requirements(bad, "fixture")
     def test_the_committed_locks_pass_the_offline_check(self):
         script = load_script()
         self.assertEqual(script.run_check(script.load_spec(), online=False), [])
@@ -76,6 +91,19 @@ class RefusalTests(unittest.TestCase):
 
     def test_the_copy_passes(self):
         self.assertEqual(self.problems(), [])
+
+    def test_a_changed_native_windows_dependency_hash_is_refused(self):
+        path = "python-locks/vllm/windows-x86_64/requirements.txt"
+        self.edit(path, self.first_hash(path), "b" * 64)
+        self.assertTrue(any("reviewed hash" in problem for problem in self.problems()))
+
+    def test_metadata_refresh_refuses_an_unreviewed_lock_without_rewriting_rust(self):
+        before = self.script.RUST_MODULE.read_bytes()
+        path = "python-locks/vllm/windows-x86_64/requirements.txt"
+        self.edit(path, self.first_hash(path), "b" * 64)
+        with self.assertRaises(self.script.LockError):
+            self.script.write_metadata(self.script.load_spec(self.script.SPEC))
+        self.assertEqual(self.script.RUST_MODULE.read_bytes(), before)
 
     def test_a_version_changed_in_the_spec_alone_is_out_of_date(self):
         self.edit("python-locks/spec.toml", 'version = "0.29.0"', 'version = "0.30.0"')
@@ -176,7 +204,7 @@ class RefusalTests(unittest.TestCase):
         self.assertTrue(any("run scripts/generate-python-locks.py" in p for p in self.problems()))
 
     def test_a_directory_the_spec_does_not_know_is_stray(self):
-        (self.tmp / "python-locks/vllm/windows-x86_64").mkdir()
+        (self.tmp / "python-locks/vllm/unknown-platform").mkdir()
         self.assertTrue(any("not in the spec" in p for p in self.problems()))
 
     def test_the_spec_refuses_a_platform_it_has_no_marker_for(self):

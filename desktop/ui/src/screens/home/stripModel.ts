@@ -217,7 +217,7 @@ function subOf(input: StripInput, i18n: I18n): string | null {
   if (row === undefined) return null;
   const context = contextOf(dashboard, row).totalTokens;
   const parts: readonly (string | null)[] = [
-    row.quant.trim(),
+    row.quant === 'unspecified' ? null : row.quant.trim(),
     parametersOf(row.display_name),
     context === null ? null : t('home.strip.context', { size: tokensShort(context, format, t('unit.thousand')) }),
     engineOf(row),

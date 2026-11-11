@@ -134,7 +134,7 @@ describe('the internal diagnostics', () => {
 
   it('is listed nowhere: not in the events card, not on the start page', async () => {
     const dashboard = await dashboardOfAllKinds();
-    const shown = EVENT_KINDS.length - LOGS_ONLY.length;
+    const shown = EVENT_KINDS.length - LOGS_ONLY.length - 1; // The stop and unload form one row.
     expect(eventRows(dashboard, en)).toHaveLength(shown);
     const at = dashboard.sampled_at_ms ?? 0;
     const recent = recentEvents(dashboard, at, en);

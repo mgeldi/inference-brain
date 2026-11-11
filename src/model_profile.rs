@@ -165,6 +165,7 @@ pub(crate) fn launch_weight_identities(
                     | "--tokenizer"
                     | "--ple-file"
                     | "--embd-file"
+                    | "--ple-shard"
             )
         })
         .map(|pair| {
@@ -187,7 +188,7 @@ pub(crate) fn launch_weight_identities(
 /// That alone does not keep a saved prompt state: the rest of the fingerprint
 /// (the launch environment among it) still decides whether it is reused.
 fn pack_identity(path: &Path) -> serde_json::Value {
-    const EXPERTS: &str = "experts.bin";
+    use crate::backend_kind::artifacts::STRATA_PACKED_EXPERTS as EXPERTS;
     let mut members = crate::backends::strata::PACK_FILES.to_vec();
     if path.join(EXPERTS).is_file() {
         members.push(EXPERTS);

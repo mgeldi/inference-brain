@@ -2,8 +2,8 @@
 // the banner for a daemon that does not answer, and the screen. Around both sit the things that
 // belong to the whole window and have no place of their own: the palette, the toasts, the live
 // regions and the "Stopping" state of a quit.
-import { useCallback, useMemo, useRef, useState } from 'react';
-import { Outlet, useLocation } from 'react-router';
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { NavigationType, Outlet, useLocation, useNavigationType } from 'react-router';
 
 import { useI18n } from '../i18n/react';
 import { Banner } from './Banner';
@@ -17,7 +17,14 @@ import { TopBar } from './TopBar';
 /** The shell of every screen but the wizard. `launchedAtRoot` is whether the window opened at the bare address. */
 export function Shell({ launchedAtRoot }: { readonly launchedAtRoot: boolean }) {
   const { t } = useI18n();
-  const { pathname } = useLocation();
+  const { key, pathname } = useLocation();
+  const navigationType = useNavigationType();
+  const main = useRef<HTMLElement>(null);
+  const scrollPositions = useRef(new Map<string, number>());
+  useLayoutEffect(() => {
+    const element = main.current;
+    if (element !== null) element.scrollTop = navigationType === NavigationType.Pop ? scrollPositions.current.get(key) ?? 0 : 0;
+  }, [key, navigationType]);
   const [open, setOpen] = useState(false);
   const opener = useRef<HTMLElement | null>(null);
   const openPalette = useCallback((from?: HTMLElement | null): void => {
@@ -46,7 +53,7 @@ export function Shell({ launchedAtRoot }: { readonly launchedAtRoot: boolean }) 
         <div className="relative m-(--ib-panel-inset) ml-0 flex min-h-0 min-w-0 flex-col overflow-hidden rounded-xl border border-line bg-panel">
           <TopBar />
           <Banner />
-          <main id="main" tabIndex={-1} className="@container/page min-h-0 flex-1 overflow-auto outline-none">
+          <main id="main" ref={main} tabIndex={-1} onScroll={(event) => scrollPositions.current.set(key, event.currentTarget.scrollTop)} className="@container/page min-h-0 flex-1 overflow-auto outline-none">
             <ErrorBoundary resetKey={pathname}>
               <Outlet />
             </ErrorBoundary>

@@ -698,7 +698,7 @@
         "place": 1,
         "recommended": true,
         "route": {
-          "kind": "adopt"
+          "kind": "automatic"
         },
         "reasons": [
           {
@@ -712,8 +712,44 @@
         ]
       },
       {
-        "backend": "llama-cpp",
+        "backend": "polystrata",
         "place": 2,
+        "recommended": false,
+        "route": {
+          "kind": "automatic"
+        },
+        "reasons": [
+          {
+            "code": "moe_offload"
+          }
+        ],
+        "cautions": [
+          {
+            "code": "prepared_models"
+          }
+        ]
+      },
+      {
+        "backend": "ninfer",
+        "place": 3,
+        "recommended": false,
+        "route": {
+          "kind": "automatic"
+        },
+        "reasons": [
+          {
+            "code": "single_card"
+          }
+        ],
+        "cautions": [
+          {
+            "code": "own_model_format"
+          }
+        ]
+      },
+      {
+        "backend": "llama-cpp",
+        "place": 4,
         "recommended": false,
         "route": {
           "kind": "automatic"
@@ -727,11 +763,10 @@
       },
       {
         "backend": "vllm",
-        "place": 3,
+        "place": 5,
         "recommended": false,
         "route": {
-          "kind": "guided",
-          "layer": "WSL2"
+          "kind": "automatic"
         },
         "reasons": [
           {
@@ -746,10 +781,10 @@
       },
       {
         "backend": "freetoken",
-        "place": 4,
+        "place": 6,
         "recommended": false,
         "route": {
-          "kind": "adopt"
+          "kind": "automatic"
         },
         "reasons": [
           {
@@ -761,28 +796,6 @@
             "code": "own_model_format"
           }
         ]
-      },
-      {
-        "backend": "ninfer",
-        "place": 5,
-        "recommended": false,
-        "route": {
-          "kind": "unavailable",
-          "because": "platform"
-        },
-        "reasons": [],
-        "cautions": []
-      },
-      {
-        "backend": "polystrata",
-        "place": 6,
-        "recommended": false,
-        "route": {
-          "kind": "unavailable",
-          "because": "platform"
-        },
-        "reasons": [],
-        "cautions": []
       }
     ]
   },

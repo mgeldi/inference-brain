@@ -4,7 +4,8 @@
 //! Sampling: `GpuCollector::snapshot_dto` returns the board's utilisation, memory, temperature and
 //! power as the `protocol` DTO, and `snapshot_json` the text of it; with NVML the sample also has
 //! clocks, throttle reasons and the processes holding device memory. NVML
-//! (`platform::gpu::nvml`) is tried first and `nvidia-smi` second (`collect_with`). A sample up to
+//! (`platform::gpu::nvml`) is tried first on Unix and `nvidia-smi` second (`collect_with`). Windows
+//! always uses the bounded helper to isolate driver faults from the daemon. A sample up to
 //! one second old is served again, and the collector holds its lock across a collection so that
 //! concurrent callers wait for one read. When neither source answers the result is an "unavailable"
 //! DTO, not an error.
@@ -56,7 +57,7 @@ struct GpuRow {
     temperature_c: u32,
     power_draw_w: f64,
     power_limit_w: f64,
-    // Only NVML reports these; the nvidia-smi path leaves them unknown.
+    // Optional driver metrics; older nvidia-smi versions may omit clocks and throttle reasons.
     graphics_clock_mhz: Option<u32>,
     memory_clock_mhz: Option<u32>,
     throttle_mask: Option<u64>,
@@ -297,9 +298,16 @@ fn collect_with(
 
 fn collect_sample_with_nvidia_smi() -> Result<GpuSample, GpuError> {
     let gpu = run_nvidia_smi(&[
-        "--query-gpu=index,name,utilization.gpu,utilization.memory,memory.total,memory.used,memory.free,temperature.gpu,power.draw,power.limit",
+        "--query-gpu=index,name,utilization.gpu,utilization.memory,memory.total,memory.used,memory.free,temperature.gpu,power.draw,power.limit,clocks.current.graphics,clocks.current.memory,clocks_event_reasons.active",
         "--format=csv,noheader,nounits",
-    ])?;
+    ]);
+    let gpu = match gpu {
+        Err(GpuError::Failed(_)) => run_nvidia_smi(&[
+            "--query-gpu=index,name,utilization.gpu,utilization.memory,memory.total,memory.used,memory.free,temperature.gpu,power.draw,power.limit",
+            "--format=csv,noheader,nounits",
+        ]),
+        answer => answer,
+    }?;
     let apps = run_nvidia_smi(&[
         "--query-compute-apps=pid,used_gpu_memory",
         "--format=csv,noheader,nounits",
@@ -689,12 +697,14 @@ fn parse_gpu_row(line: &str) -> Option<GpuRow> {
         memory_total_mib: parse_u32(cols[4])?,
         memory_used_mib: parse_u32(cols[5])?,
         memory_free_mib: parse_u32(cols[6])?,
-        temperature_c: parse_u32(cols[7])?,
+        temperature_c: temperature_c(cols[7])?,
         power_draw_w: parse_f64(cols[8])?,
         power_limit_w: parse_f64(cols[9])?,
-        graphics_clock_mhz: None,
-        memory_clock_mhz: None,
-        throttle_mask: None,
+        graphics_clock_mhz: cols.get(10).and_then(|value| parse_u32(value)),
+        memory_clock_mhz: cols.get(11).and_then(|value| parse_u32(value)),
+        throttle_mask: cols
+            .get(12)
+            .and_then(|value| u64::from_str_radix(value.trim_start_matches("0x"), 16).ok()),
         energy_mj: None,
     })
 }
@@ -721,6 +731,15 @@ fn split_csv_row(row: &str) -> Vec<&str> {
 
 fn parse_u32(value: &str) -> Option<u32> {
     value.parse().ok()
+}
+
+/// Recent Windows drivers report fractional Celsius; the existing telemetry contract uses whole degrees.
+fn temperature_c(value: &str) -> Option<u32> {
+    let degrees = value.parse::<f64>().ok()?;
+    if !degrees.is_finite() || degrees < 0.0 {
+        return None;
+    }
+    format!("{degrees:.0}").parse().ok()
 }
 
 fn parse_f64(value: &str) -> Option<f64> {
@@ -975,6 +994,8 @@ pub(crate) mod lease_holder;
 
 #[cfg(test)]
 mod card_memory_tests;
+#[cfg(test)]
+mod smi_tests;
 
 #[cfg(all(test, unix))]
 mod family_tests;

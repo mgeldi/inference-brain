@@ -27,3 +27,24 @@ pub(super) const LOCKS: [PythonLock; 2] = [
         text: include_str!("../../../python-locks/vllm/linux-x86_64/requirements.txt"),
     },
 ];
+
+pub(super) const WINDOWS_LOCKS: [PythonLock; 2] = [
+    PythonLock {
+        engine: "freetoken",
+        distribution: "freetoken",
+        version: "0.2.2+g9866a699f",
+        requirement: "freetoken==0.2.2+g9866a699f",
+        platform: "windows-x86_64",
+        python: PythonRange { low: 12, high: 12 },
+        text: include_str!("../../../python-locks/freetoken/windows-x86_64/requirements.txt"),
+    },
+    PythonLock {
+        engine: "vllm",
+        distribution: "vllm",
+        version: "0.29.0",
+        requirement: "vllm==0.29.0",
+        platform: "windows-x86_64",
+        python: PythonRange { low: 14, high: 14 },
+        text: include_str!("../../../python-locks/vllm/windows-x86_64/requirements.txt"),
+    },
+];

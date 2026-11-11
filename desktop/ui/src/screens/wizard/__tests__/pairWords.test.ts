@@ -116,8 +116,8 @@ describe('the speed', () => {
   it('says a similar PC where the measurement does not state its machine, and the figure alone in the compact line', () => {
     expect(speedWords(en, { ...measured, gpu_count: null, vram_mib: null, ram_mib: null, build_differs: false })).toBe('118.4 tokens/s · measured on a similar PC');
     expect(speedWords(de, { ...measured, gpu_count: null, vram_mib: null, ram_mib: null, build_differs: false })).toBe('118,4 Tokens/s · gemessen auf einem ähnlichen PC');
-    expect(speedWords(en, measured, true)).toBe('118.4 tokens/s');
-    expect(speedWords(en, { ...measured, tokens_per_second: 96 }, true)).toBe('96 tokens/s');
+    expect(speedWords(en, measured, true)).toBe('118.4 tokens/s · comparison measurement with build b11200');
+    expect(speedWords(en, { ...measured, tokens_per_second: 96, build_differs: false }, true)).toBe('96 tokens/s · comparison measurement');
   });
 });
 

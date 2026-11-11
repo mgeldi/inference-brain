@@ -104,7 +104,7 @@ describe('the screen over what the shell writes', () => {
     if (vllm?.kind !== 'missing') throw new Error('no vLLM row');
     expect(vllm.guided?.steps.map((step) => step.done)).toEqual([true, true, false, false]);
     expect(vllm.guided?.command).toBe('pip install vllm==0.29.0');
-    expect(vllm.runsOn).toEqual(['WSL2']);
+    expect(vllm.runsOn).toEqual(['CUDA 13.2']);
     expect(vllm.pinned).toBe('0.29.0');
   });
 });
