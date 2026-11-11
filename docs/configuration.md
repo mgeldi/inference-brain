@@ -1433,7 +1433,7 @@ needs the cache. For the other engines those are optional. Beyond that: `header.
 `header.table_bytes` together are at most the size of the model's files (`model.size_bytes` plus
 every `extra.size_bytes`); `header.expert_count`, `header.expert_used_count` and `header.dense_bytes`
 are stated together or not at all, with `1 <= expert_used_count <= expert_count`; a GGUF engine's
-`model.file` ends in `.gguf`; and one `(model.repo, model.file, backend)` is listed once across the
+`model.file` ends in `.gguf` (lowercase, as the downloader asks); and one `(model.repo, model.file, backend)` is listed once across the
 shipped list and the directory. Several quantisations of one repository are separate candidates (one
 file each); the list still shows at most one of a repository. Two candidates of one model file on
 different engines are both offered when one is set up by one button and the other by hand; of two of
@@ -1569,7 +1569,7 @@ the same kind the engine with the better place in the engine ranking stays.
 
 | Key | Type | Required | Default | Meaning |
 | --- | --- | --- | --- | --- |
-| `file` | string | yes | none | The file's name inside the model's repository: a bare name that ends in `.gguf`, the only kind the downloader fetches. |
+| `file` | string | yes | none | The file's name inside the model's repository: a bare name that ends in `.gguf` (lowercase, as written), the only kind the downloader fetches. Every `extra` file counts as model weight, a further shard of the model: its size is added to the model's in the window, the disk check and the judge, so a file that holds no weights does not belong here. |
 | `size_bytes` | integer | yes | none | Its size in bytes, as the hub lists it. |
 | `sha256` | string | yes | none | Its SHA-256 as the hub lists it. |
 

@@ -114,7 +114,8 @@ pub(crate) enum PairsError {
     )]
     HeaderShape { name: String },
     #[error(
-        "{name}: header.dense_bytes = {dense} with header.table_bytes = {table} is more than the          files of the model, {size} bytes"
+        "{name}: header.dense_bytes = {dense} with header.table_bytes = {table} is more than the \
+         files of the model, {size} bytes"
     )]
     DenseTooBig {
         name: String,

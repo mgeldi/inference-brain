@@ -488,6 +488,9 @@ fn an_extra_file_must_be_a_gguf() {
     let words = refusal(&prepared_file(PREPARED_TAIL).replacen("draft.gguf", "draft.bin", 1));
     assert!(words.contains("extra.file = \"draft.bin\""), "{words}");
     assert!(words.contains("ends in .gguf"), "{words}");
+    // The downloader matches the ending as written: a name it would refuse does not load.
+    let upper = refusal(&prepared_file(PREPARED_TAIL).replacen("draft.gguf", "draft.GGUF", 1));
+    assert!(upper.contains("extra.file = \"draft.GGUF\""), "{upper}");
 }
 
 #[test]

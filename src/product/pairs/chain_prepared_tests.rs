@@ -34,7 +34,9 @@ fn prepared() -> Resolved {
         placement: PlacementKind::ExpertsInMemory,
     };
     let mut resolved = validate(&asked, &offers, &fixture.world().engines).expect("one button");
+    // `validate` takes the size from the offer, so the two say the same.
     resolved.size_bytes = 1_000;
+    resolved.offer.size_bytes = Some(1_000);
     resolved
 }
 

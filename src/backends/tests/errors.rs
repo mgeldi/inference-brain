@@ -465,15 +465,6 @@ fn strata_refusals_are_unchanged() {
             "Strata requires `--pack`",
         ),
         (
-            "missing mtp",
-            |c, _| {
-                let args = &mut model_mut(c, "llama-test").args;
-                let at = args.iter().position(|a| a == "--mtp").unwrap();
-                args.drain(at..at + 2);
-            },
-            "Strata requires `--mtp`",
-        ),
-        (
             "table without embedding",
             |_, r| r.extra_args = strings(&["--ple-file", "x"]),
             "Strata options `--ple-file` and `--embd-file` must be given together",
@@ -542,6 +533,18 @@ fn strata_refusals_are_unchanged() {
         ),
     ];
     assert_refusals("strata", table, || strata_base(&root));
+}
+
+#[test]
+fn a_strata_row_without_mtp_is_no_refusal() {
+    // `--mtp` is optional: the engine then runs without the draft layer (upstream's `--mtp off`).
+    let root = TempDir::new("backends-errors");
+    let (mut config, request) = strata_base(&root);
+    let args = &mut model_mut(&mut config, "llama-test").args;
+    let at = args.iter().position(|a| a == "--mtp").unwrap();
+    args.drain(at..at + 2);
+    let command = build_command(&config, &request).expect("a row without --mtp builds");
+    assert!(!command.args.iter().any(|a| a == "--mtp"), "{command:?}");
 }
 
 fn polystrata_base(root: &TempDir) -> (Config, LaunchRequest) {

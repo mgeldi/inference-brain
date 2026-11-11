@@ -189,7 +189,7 @@ args = [
     "--mtp", "${model_dir}/strata/mtp",
 ]
 
-# The window unstated, the cache type stated: no figure for what the card keeps.
+# The window unstated, the cache type stated: the engine's default streams nothing.
 [[models]]
 key = "strata-no-window"
 file = "strata/model.gguf"

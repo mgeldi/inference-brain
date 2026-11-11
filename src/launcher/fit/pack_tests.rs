@@ -75,8 +75,8 @@ fn a_strata_launch_the_card_holds_whole_verdicts_gpu() {
     );
     assert_eq!(
         split.weights_ram_mib,
-        Some(0),
-        "no expert is left for system memory"
+        Some(EXPERT_MIB),
+        "the arena keeps every expert in RAM beside the card's copies"
     );
     assert_eq!(
         split.kv_mib,
@@ -102,8 +102,8 @@ fn a_strata_launch_the_card_holds_whole_verdicts_gpu() {
 
 #[test]
 fn a_strata_launch_whose_experts_the_card_cannot_hold_verdicts_system_memory() {
-    // The engine caches on the card the 18926 MiB the launch leaves there; system memory holds
-    // the other 13842 of the 32768 MiB of experts.
+    // The engine caches on the card the 18926 MiB the launch leaves there; the arena holds all
+    // 32768 MiB of experts in system memory, those copies included.
     let temp = TempDir::new("fit-pack");
     let row = strata(&temp, "strata-auto", DENSE_MIB, 32_768);
     let fit = verdict_of(&row, &roomy());
@@ -114,7 +114,7 @@ fn a_strata_launch_whose_experts_the_card_cannot_hold_verdicts_system_memory() {
         Some(DENSE_MIB + 18_926),
         "the cache holds the card's leftover"
     );
-    assert_eq!(split.weights_ram_mib, Some(32_768 - 18_926));
+    assert_eq!(split.weights_ram_mib, Some(32_768));
 }
 
 #[test]
@@ -243,14 +243,18 @@ fn the_per_layer_table_is_never_on_the_card_and_ple_io_ram_locks_it_in_ram() {
     let (_, direct) = row_of(&temp, "strata-auto", table);
     let fit = verdict_of(&direct, &roomy());
     assert_eq!(fit.verdict, FitVerdict::Gpu, "the table is on no card");
-    assert_eq!(parts(&fit).weights_ram_mib, Some(0), "and in no RAM");
+    assert_eq!(
+        parts(&fit).weights_ram_mib,
+        Some(EXPERT_MIB),
+        "and in no RAM: the arena's experts alone"
+    );
 
     let (_, locked) = row_of(&temp, "strata-ple-ram", table);
     let fit = verdict_of(&locked, &roomy());
     assert_eq!(fit.verdict, FitVerdict::Gpu);
     assert_eq!(
         parts(&fit).weights_ram_mib,
-        Some(28_800),
+        Some(28_800 + EXPERT_MIB),
         "`ram` puts the table in system memory"
     );
     // 28800 + 264 pinned MiB do not fit a host of 20000 (15904 usable), `direct` does.
@@ -306,13 +310,15 @@ fn the_streamed_kv_is_pinned_in_system_memory() {
     let temp = TempDir::new("fit-pack");
     let streamed = strata(&temp, "strata-mmap", DENSE_MIB, EXPERT_MIB);
     let whole = strata(&temp, "strata-whole-kv", DENSE_MIB, EXPERT_MIB);
-    // A host with 4096 + 200 MiB: 200 usable, under the 264 pinned.
+    // A host with 4096 + 200 MiB: 200 usable, under the 264 pinned of the mapped row.
     let tight = host(30_000, 4_096 + 200);
     assert_eq!(
         verdict_of(&streamed, &tight).verdict,
         FitVerdict::DoesNotFit
     );
-    let fit = verdict_of(&whole, &tight);
+    // The arena row pins nothing and holds its 4096 MiB of experts: a host with exactly that
+    // much usable.
+    let fit = verdict_of(&whole, &host(30_000, 4_096 + EXPERT_MIB));
     assert_eq!(fit.verdict, FitVerdict::Gpu, "nothing is pinned");
     assert_eq!(
         parts(&fit).kv_mib,
@@ -429,13 +435,17 @@ fn a_strata_expert_cache_that_states_a_count_verdicts_unknown() {
 }
 
 #[test]
-fn a_strata_launch_that_states_no_window_verdicts_unknown() {
+fn a_strata_launch_that_states_no_window_keeps_the_whole_cache_on_the_card() {
+    // `strata --help`: "0 (default): all of it in VRAM". An unstated `--kv-resident` is that
+    // default, not an unknown, and nothing is pinned in RAM.
     let temp = TempDir::new("fit-pack");
     let row = strata(&temp, "strata-no-window", DENSE_MIB, EXPERT_MIB);
+    let fit = verdict_of(&row, &roomy());
+    assert_eq!(fit.verdict, FitVerdict::Gpu);
     assert_eq!(
-        verdict_of(&row, &roomy()).verdict,
-        FitVerdict::Unknown,
-        "`--kv-resident` unstated: no figure for what the card keeps of the cache"
+        parts(&fit).kv_mib,
+        Some(PINNED_MIB),
+        "the whole 16384 tokens"
     );
 }
 
@@ -782,4 +792,103 @@ fn the_arena_commit_of_a_measured_strata_launch_lands_within_four_gib_of_it() {
         need + 4_096 > FREE_BEFORE_MIB,
         "the judge's headroom refuses it"
     );
+}
+
+/// The same measurement: the engine loaded the whole arena (50,295,996,416 bytes, 50 GiB of
+/// resident memory) before it sized the card's cache. The arena needs all 47962 MiB in RAM, not
+/// the 26988 the card's cache would leave, and no commit check stands in for that on Linux.
+#[test]
+fn the_arena_of_a_measured_strata_launch_holds_every_expert_in_ram() {
+    let figures = PackFigures {
+        dense_mib: Some(4_425),
+        expert_mib: Some(47_962),
+        table_mib: Some(0),
+        kv_window_mib: Some(256),
+        kv_pinned_mib: Some(0),
+        reserve_mib: Some(2_037),
+        projector_mib: Some(0),
+        draft_mib: Some(840),
+        expert_cache: Some(ExpertCache::Auto),
+        hold: ExpertHold::Arena,
+        ple_io: Some(PleIo::Direct),
+        allowance_mib: 2_048,
+    };
+    let host = |ram| MemoryFacts {
+        vram_free_mib: Some(30_580),
+        ram_total_mib: Some(ram),
+        commit_free_mib: None,
+        ..roomy()
+    };
+    // 40000 MiB of RAM (35904 usable) held the 26988 MiB the card's cache leaves, not the arena.
+    assert_eq!(
+        pack::verdict(figures, &host(40_000)),
+        FitVerdict::DoesNotFit
+    );
+    assert_eq!(
+        pack::verdict(figures, &host(47_962 + 4_096)),
+        FitVerdict::SystemMemory
+    );
+    let split = pack::split(figures).expect("the dense part is known");
+    let placed = pack::placed(figures, split, &host(95_846));
+    assert_eq!(placed.weights_ram_mib, Some(47_962), "every expert");
+    assert_eq!(placed.weights_gpu_mib, Some(4_425 + 20_974));
+}
+
+/// The planned Swift 1.5 IQ3_S row (`docs/plans/WIN-02-05-B3.md`, without `--kv-resident 0`,
+/// which the adapter refuses) over the dimensions its real header states (shard 1 of
+/// `ukisai/Swift-1.5-Qwen3.8-Flash-Next-GSQ-RCO-GGUF`, read 2026-11-11). 12 of its 48 layers
+/// attend, each with 2 heads of 256 + 256 values: 1056 bytes a token at int8, the figure
+/// `strata --help` gives for a cell ("int8's 1,056"). The 36 recurrent layers hold a fixed state.
+#[test]
+fn the_planned_strata_row_sizes_its_cache_from_the_real_header() {
+    use crate::model_file::gguf::{Want, read_from};
+    let header = crate::testkit::Gguf::new()
+        .string("general.architecture", "qwen4exp")
+        .number("qwen4exp.block_count", 48)
+        .number("qwen4exp.attention.head_count", 24)
+        .number("qwen4exp.attention.head_count_kv", 2)
+        .number("qwen4exp.attention.key_length", 256)
+        .number("qwen4exp.attention.value_length", 256)
+        .number("qwen4exp.full_attention_interval", 4)
+        .number("qwen4exp.ssm.conv_kernel", 4)
+        .number("qwen4exp.ssm.state_size", 128)
+        .number("qwen4exp.ssm.group_count", 16)
+        .number("qwen4exp.ssm.inner_size", 6_144)
+        .bytes();
+    let facts = read_from(&mut header.as_slice(), Want::Metadata).expect("the header parses");
+    let shape = crate::launch::kv_shape::KvShape::of(&facts).expect("the header sizes a cache");
+    let temp = TempDir::new("fit-pack");
+    let args = [
+        "--pack",
+        "/pack",
+        "--expert-cache",
+        "auto",
+        "--prefill",
+        "auto",
+        "--spec",
+        "4",
+        "--kv",
+        "int8",
+        "--vram-reserve-mib",
+        "2037",
+    ];
+    let mut config = catalog(&temp, "strata-no-window", &args);
+    for model in config
+        .models
+        .iter_mut()
+        .filter(|m| m.key == "strata-no-window")
+    {
+        model.context = 32_768;
+    }
+    let plan = tests::plan(&config, "strata-no-window");
+    let rule = BackendKind::Strata.capabilities().fit.as_pack();
+    let figures = pack::figures(
+        rule.expect("Strata's rule is a Pack rule"),
+        &tests::facts(&plan, Some(shape), None),
+        None,
+    );
+    // 32768 x 12 x 1056 bytes of cache and 36 x 817152 f32 of state: 532905984 bytes.
+    assert_eq!(figures.kv_window_mib, Some(508));
+    assert_eq!(figures.kv_pinned_mib, Some(0));
+    assert_eq!(figures.reserve_mib, Some(2_037));
 }

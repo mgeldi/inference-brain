@@ -608,10 +608,8 @@ fn strata_vision_context_and_mtp_rules() {
         verdict(STRATA, &[], &["--mtp", "d", "--spec", "1"], 8192),
         Ok(vec!["R-18"])
     );
-    assert_eq!(
-        verdict(STRATA, &[], &["--spec", "3"], 8192),
-        Ok(vec!["R-18"])
-    );
+    // Without `--mtp` the engine keeps `--spec` and speculates by prompt lookup.
+    assert_eq!(verdict(STRATA, &[], &["--spec", "3"], 8192), Ok(vec![]));
     assert_eq!(
         verdict(STRATA, &[], &["--mtp", "d", "--spec", "3"], 8192),
         Ok(vec![])

@@ -82,7 +82,8 @@ pub(crate) struct PackRule {
     /// caches experts on the card by itself, sized by its reserve (PolyStrata).
     pub(crate) expert_cache: Option<KnobField>,
     /// `--kv-resident`: the tokens of KV the engine keeps on the card, the whole cache in pinned
-    /// RAM. `None` on an engine that names no window: the whole cache stands on the card.
+    /// RAM; a row that states none streams nothing (the engine's default, `0`). `None` on an
+    /// engine that names no window: the whole cache stands on the card.
     pub(crate) kv_resident: Option<KnobField>,
     /// `--vram-reserve-mib`: the device memory the engine leaves free.
     pub(crate) reserve: KnobField,

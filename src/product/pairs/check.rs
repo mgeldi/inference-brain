@@ -350,7 +350,7 @@ fn ranged(name: &str, field: &str, value: u64, least: u64, most: u64) -> Result<
 /// The file, the size and the digest, as far as the engine's format makes them matter.
 fn check_model(name: &str, backend: BackendKind, model: &CandidateModel) -> Result<(), PairsError> {
     let reads_gguf = backend.capabilities().profile.models != ModelFormat::Own;
-    if reads_gguf && !model.file.to_ascii_lowercase().ends_with(".gguf") {
+    if reads_gguf && !downloadable_gguf(&model.file) {
         return Err(PairsError::ModelFile {
             name: name.to_owned(),
             field: "model.file",
@@ -367,6 +367,12 @@ fn check_model(name: &str, backend: BackendKind, model: &CandidateModel) -> Resu
         }),
         _ => Ok(()),
     }
+}
+
+/// A name that ends in `.gguf` exactly as the downloader asks (`hf::download::check_file`: case
+/// counts, and `.gguf` alone is no name), so a candidate that loads is one the button can fetch.
+fn downloadable_gguf(file: &str) -> bool {
+    file.ends_with(".gguf") && file.len() > ".gguf".len()
 }
 
 /// 64 lowercase hexadecimal digits.
@@ -453,7 +459,7 @@ fn check_prepared(
     }
     for extra in &candidate.extra {
         key(name, "extra.file", &extra.file)?;
-        if !extra.file.to_ascii_lowercase().ends_with(".gguf") {
+        if !downloadable_gguf(&extra.file) {
             return Err(PairsError::ModelFile {
                 name: name.to_owned(),
                 field: "extra.file",

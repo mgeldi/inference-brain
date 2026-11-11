@@ -1,6 +1,7 @@
 //! The draft head a Strata launch loads onto the card (T-09G3).
 //!
-//! Strata's MTP draft layer is a directory (`--mtp`, required on every row by the adapter) of
+//! Strata's MTP draft layer is a directory (`--mtp`, optional: a row without it runs no draft
+//! layer) of
 //! `dense.bin`, `experts.bin`, `draft_vocab.bin` and a text index. The engine puts the layer on
 //! the card **before** it sizes the expert cache — its log reads "expert cache auto: %.2f GiB
 //! free, %d MiB reserved (+%lld MiB for the draft head)" — and Strata's `docs/DETAILS.md` puts a

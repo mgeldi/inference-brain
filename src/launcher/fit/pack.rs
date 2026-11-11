@@ -6,9 +6,11 @@
 //! card does not hold stands in system memory, and **how** it stands there is the engine's
 //! documented default or one of two opt-outs (`backend_kind::fit_rules` quotes the help):
 //!
-//! - **The resident arena** is the default. The experts are copied into RAM at start, the ones
-//!   the card holds handed back, and the engine refuses to start when the RAM is short ("the
-//!   expert arena needs %.2f GiB of RAM but %.2f GiB is available").
+//! - **The resident arena** is the default. Every expert is loaded into RAM at start, before the
+//!   card's cache is sized, and stays there beside the copies the cache holds (0.1.57: "loaded
+//!   46.84 GiB", 50 GiB of resident memory with 22 GiB of experts on the card); the engine
+//!   refuses to start when the RAM is short ("the expert arena needs %.2f GiB of RAM but %.2f
+//!   GiB is available").
 //! - **`--mmap-experts`** opts out of it, back to a mapping of the files: the OS file cache holds
 //!   what the card does not, and there is no RAM gate. **`--resident-experts`** is the low-RAM
 //!   mode built on it — "plain mmap if it does not fit" — and gives "the same answers as
@@ -16,7 +18,9 @@
 //!   misses through the file cache, the same way.
 //!
 //! The card also holds the window of the KV cache the engine keeps there (`--kv-resident`; the
-//! whole K/V then stands in pinned RAM), the device memory the engine leaves free
+//! whole K/V then stands in pinned RAM; a row that states none streams nothing, the engine's
+//! documented default `0`, and the whole cache stands on the card), the device memory the engine
+//! leaves free
 //! (`--vram-reserve-mib`), the vision projector its row loads, the MTP draft head
 //! (`launcher::fit::draft`) and the allowance a CUDA launch costs. The model's
 //! **per-layer token-embedding table** (`per_layer_token_embd.weight`, tens of GiB on a real
@@ -27,18 +31,18 @@
 //! ```text
 //! card_min = dense + kv_window + reserve + projector + draft_head + allowance
 //! left     = budget − card_min                      (the engine's expert cache gets this)
+//! on_card  = min(expert, left)                       (what the card's cache holds)
 //! locked   = kv_pinned + (ple_table  iff  --ple-io ram)        (RAM the engine locks)
-//! in_ram   = expert − min(expert, left)             (what the cache does not hold)
+//! in_ram   = the arena: expert  |  the mapping: expert − on_card   (what system memory holds)
 //! usable   = ram − 4 GiB                            (the engine's own headroom)
 //!
 //! does_not_fit   iff  card_min > budget  or  locked > usable
-//! gpu            iff  expert <= left
-//! system_memory  iff  the arena:  in_ram + locked <= usable
-//!                     the mapping: no gate beyond `locked`
-//! does_not_fit   otherwise
+//!                     or  the arena and  in_ram + locked > usable
+//! gpu            iff  on_card = expert
+//! system_memory  otherwise (the mapping has no gate beyond `locked`)
 //!
 //! commit   = dense + kv_window + projector + draft_head + allowance + kv_pinned + table_in_ram
-//!            + (arena: expert + the experts the card holds  |  mapping: the experts the card holds)
+//!            + (arena: expert + on_card  |  mapping: on_card)
 //! does_not_fit   also iff  the host reports its free commit and  commit > commit_free
 //! ```
 //!
@@ -63,7 +67,8 @@
 //!   ready-made pack's own tables (`--ple-file`) or a draft model's file — the model file is then
 //!   not the model;
 //! - `--expert-cache` stated as a count of experts (no figure for their bytes) or not stated;
-//! - a `--vram-reserve-mib`, a `--kv-resident` window, a projector or a draft head not weighed;
+//! - a `--vram-reserve-mib` not stated, a KV cache the estimate cannot size, a projector or a
+//!   draft head not weighed;
 //! - a model that has a per-layer table on an engine that names no `--ple-io`.
 //!
 //! The reserve and the projector are two card parts, not one counted twice. The reserve is the
@@ -151,10 +156,10 @@ pub(crate) fn split(figures: PackFigures) -> Option<FitSplitDto> {
 }
 
 /// The parts of the row as the verdict places them on `memory`: the experts the card's cache
-/// holds move from system memory to the card (`weights_gpu_mib`), so a `gpu` row has every
-/// expert on the card and a `system_memory` row only the rest in RAM. One meaning for
-/// `weights_ram_mib` for every rule: what system memory holds. A row with no verdict to place
-/// (unknown, or past the card) keeps the parts of the file.
+/// holds are on the card (`weights_gpu_mib`), so a `gpu` row has every expert there. One meaning
+/// for `weights_ram_mib` for every rule: what system memory holds — under the arena every expert,
+/// the card's copies beside it, and under the mapping only the rest. A row with no verdict to
+/// place (unknown, or past the card) keeps the parts of the file.
 pub(crate) fn placed(
     figures: PackFigures,
     split: FitSplitDto,
@@ -173,8 +178,7 @@ pub(crate) fn placed(
     FitSplitDto {
         weights_gpu_mib: Some(dense.saturating_add(on_card)),
         weights_ram_mib: Some(
-            expert
-                .saturating_sub(on_card)
+            experts_in_ram(figures.hold, expert, on_card)
                 .saturating_add(table_in_ram(figures).unwrap_or(0)),
         ),
         ..split
@@ -244,17 +248,27 @@ fn place(figures: PackFigures, memory: &MemoryFacts) -> Placement {
     }
     let left = budget - card_min;
     let on_card = expert.min(left);
-    let in_ram = expert - on_card;
-    let verdict = if in_ram == 0 {
-        FitVerdict::Gpu
-    } else if figures.hold == ExpertHold::FileCache || in_ram.saturating_add(locked) <= usable {
-        FitVerdict::SystemMemory
-    } else {
+    let in_ram = experts_in_ram(figures.hold, expert, on_card);
+    let verdict = if figures.hold == ExpertHold::Arena && in_ram.saturating_add(locked) > usable {
         FitVerdict::DoesNotFit
+    } else if on_card == expert {
+        FitVerdict::Gpu
+    } else {
+        FitVerdict::SystemMemory
     };
     Placement {
         verdict,
         on_card: Some(on_card),
+    }
+}
+
+/// The experts system memory holds when the card's cache holds `on_card` of them: the arena keeps
+/// every expert, loaded in full before the cache is sized; the mapping only those the cache does
+/// not hold.
+fn experts_in_ram(hold: ExpertHold, expert: u64, on_card: u64) -> u64 {
+    match hold {
+        ExpertHold::Arena => expert,
+        ExpertHold::FileCache => expert.saturating_sub(on_card),
     }
 }
 
@@ -346,17 +360,15 @@ fn table_in_ram(figures: PackFigures) -> Option<u64> {
 
 /// The KV the card holds, and the KV the engine pins in RAM, in MiB. The window of
 /// `--kv-resident` stands on the card and the **whole** cache of the launch (every slot's) in
-/// pinned RAM; `0` (the engine's default) and a window that covers the context are not streamed,
-/// and an engine that names no window keeps the whole cache on the card.
+/// pinned RAM; `0`, the engine's default and so a row that states none, and a window that covers
+/// the context are not streamed, and an engine that names no window keeps the whole cache on the
+/// card.
 fn kv_parts(rule: PackRule, facts: &LaunchFacts) -> (Option<u64>, Option<u64>) {
     let whole = facts.kv_mib(facts.tokens);
-    if rule.kv_resident.is_none() {
-        return (whole, Some(0));
-    }
-    match facts.flags.kv_resident {
-        None => (None, None),
-        Some(window) if window == 0 || window >= facts.tokens => (whole, Some(0)),
-        Some(window) => (facts.kv_mib(window), whole),
+    let stated = rule.kv_resident.and(facts.flags.kv_resident);
+    match stated {
+        Some(window) if window > 0 && window < facts.tokens => (facts.kv_mib(window), whole),
+        _ => (whole, Some(0)),
     }
 }
 

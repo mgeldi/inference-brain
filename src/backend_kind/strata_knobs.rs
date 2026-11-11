@@ -385,13 +385,8 @@ pub(super) const STRATA_RULES: &[Rule] = &[
         needs: Cond::field(Knob::Rope, "scaling", Test::Set),
         why: "`--yarn-orig-ctx` means nothing without `--rope-scaling`",
     },
-    // MTP drafting is on only with the MTP directory and a depth of at least two.
-    Rule::Requires {
-        id: "R-18",
-        when: Cond::field(Knob::Speculative, "draft_tokens", Test::Above(1)),
-        needs: Cond::field(Knob::Passthrough, "mtp", Test::Set),
-        why: "`--spec` of two or more drafts with MTP only when `--mtp` names the directory",
-    },
+    // MTP drafting is on only with a depth of at least two. `--spec` without `--mtp` is no
+    // finding: upstream keeps it and speculates by prompt lookup.
     Rule::Range {
         id: "R-18",
         knob: Knob::Speculative,
