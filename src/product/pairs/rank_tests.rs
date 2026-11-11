@@ -6,7 +6,8 @@ use super::offer::Offer;
 use super::rank::{REFERENCE_MBIT, recommend};
 use super::speed;
 use super::synthetic::{
-    Fixture, GIB, STRATA, Spec, figure, machine, offers_of, shipped_offer, shipped_offers, tested,
+    Fixture, GIB, PREPARED_TAIL, STRATA, Spec, figure, machine, offers_of, prepared_file,
+    shipped_offer, shipped_offers, tested,
 };
 use super::types::{
     JudgedOn, LeftOut, ManualBecause, NothingFits, Pair, PairBasis, PairLead, PairRecommendation,
@@ -293,6 +294,22 @@ fn a_pair_that_needs_a_prepared_model_is_listed_by_hand_and_never_judged() {
     let general = list(&bare, Purpose::General);
     assert!(general.manual.is_empty());
     assert_eq!(general.left_out.engine_unavailable, 1);
+}
+
+#[test]
+fn a_prepared_model_with_download_facts_is_routed_like_a_gguf_one() {
+    let route = |text: &str| {
+        let offers = check::parse("p.toml", text).expect("valid");
+        let mut fixture = Fixture::new(Some(24), 64);
+        fixture.registered = vec![(BackendKind::Strata, "0.1.55".to_owned())];
+        super::rank::route_for(fixture.world().engine(BackendKind::Strata), &offers[0])
+    };
+    assert_eq!(route(&prepared_file(PREPARED_TAIL)), SetupRoute::OneButton);
+    // Without a preparation step it stays by hand.
+    let by_hand = SetupRoute::Manual {
+        because: ManualBecause::NeedsPreparedModel,
+    };
+    assert_eq!(route(&prepared_file("")), by_hand);
 }
 
 #[test]

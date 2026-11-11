@@ -3,7 +3,7 @@
 
 use super::judge::{self, DISK_MARGIN_BYTES, Needs, Pools};
 use super::offer::Offer;
-use super::synthetic::{GIB, machine, machine_mib, shipped_offer};
+use super::synthetic::{GIB, PREPARED_TAIL, machine, machine_mib, prepared_file, shipped_offer};
 use super::types::{JudgedOn, PlacementKind, Pool, ProcessorBecause};
 use crate::launch::estimate::{EstimateInput, FIXED_MIB};
 use crate::launch::projector::ProjectorBytes;
@@ -96,6 +96,33 @@ fn the_card_reserve_is_decided_to_the_mebibyte() {
     assert_eq!(fits.context, 32_768);
     let short = judge::place(big, &Pools::of(&machine_mib(smallest - 1, 65_536))).expect("fits");
     assert!(short.context < 32_768);
+}
+
+#[test]
+fn a_prepared_model_is_placed_with_its_experts_in_memory_above_its_floor_only() {
+    let text = prepared_file(PREPARED_TAIL);
+    let offer = &super::check::parse("p.toml", &text).expect("valid")[0];
+    let at = |card_mib, ram_mib| judge::place(offer, &Pools::of(&machine_mib(card_mib, ram_mib)));
+    // The floor is 48000 MiB of system memory and 62000 MiB with the largest card.
+    let placed = at(16 * GIB, 48_000).expect("above both thresholds");
+    assert_eq!(placed.kind, PlacementKind::ExpertsInMemory);
+    let dense = offer.header.dense_bytes.expect("dense bytes");
+    assert_eq!(placed.card_mib, Some(estimate_total(offer, dense, 32_768)));
+    assert_eq!(
+        placed.ram_mib,
+        Some((offer.size_bytes.expect("a size") - dense) / MIB)
+    );
+    assert!(
+        at(16 * GIB, 47_999).is_none(),
+        "system memory is below its threshold"
+    );
+    assert!(
+        at(13_999, 48_000).is_none(),
+        "card and memory are below theirs"
+    );
+    assert!(at(14_000, 48_000).is_some());
+    // Prepared candidates are never placed on a machine with no card.
+    assert!(at(0, 128 * GIB).is_none());
 }
 
 #[test]

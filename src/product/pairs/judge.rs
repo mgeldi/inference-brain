@@ -218,6 +218,9 @@ fn placement(
 pub(crate) fn place(offer: &Offer, pools: &Pools) -> Option<Placement> {
     let kv = offer.kv()?;
     offer.size_bytes?;
+    if offer.prepares() {
+        return with_experts(offer, kv, pools, pools.card_mib?);
+    }
     let Some(card) = pools.card_mib else {
         return on_processor(offer, kv, pools);
     };
@@ -238,19 +241,23 @@ fn on_card(offer: &Offer, kv: KvSize, pools: &Pools, card: u64) -> Option<Placem
 }
 
 /// The shared tensors on the card, the experts of a mixture-of-experts model in system memory. A
-/// rule of the recommendation only (see the module header).
+/// rule of the recommendation only (see the module header). A prepared model's `floor` (system
+/// memory, and system memory with the card) stands for the check of the experts, because its
+/// engine also caches experts on the card.
 fn with_experts(offer: &Offer, kv: KvSize, pools: &Pools, card: u64) -> Option<Placement> {
     let experts = offer.experts()?;
     let size = offer.size_bytes?;
     let (card_budget, ram_budget) = (pools.card_budget()?, pools.ram_budget()?);
     let memory = memory_of(card, pools.ram_mib);
     let expert_mib = size.saturating_sub(experts.dense_bytes) / MIB;
+    let ram = pools.ram_mib?;
+    let in_memory = match offer.floor {
+        Some(floor) => ram >= floor.ram_mib && card.saturating_add(ram) >= floor.memory_mib,
+        None => expert_mib <= ram_budget && memory.exceeded_by(size / MIB).is_none(),
+    };
     ladder(offer).find_map(|context| {
         let card_part = experts.dense_bytes / MIB + FIXED_MIB + kv.mib(u64::from(context), 1);
-        let fits = card_part <= card_budget
-            && expert_mib <= ram_budget
-            && memory.exceeded_by(size / MIB).is_none();
-        fits.then(|| {
+        (in_memory && card_part <= card_budget).then(|| {
             placement(
                 PlacementKind::ExpertsInMemory,
                 offer,

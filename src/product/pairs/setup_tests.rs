@@ -13,7 +13,7 @@ use super::progress::{
 use super::scripted_tests::{Reply, Scripted, catalog_text, facts, plan, runtime};
 use super::setup::{Resolved, SetupError, validate};
 use super::shipped;
-use super::synthetic::{Fixture, Spec, offers_of};
+use super::synthetic::{Fixture, PREPARED_TAIL, Spec, offers_of, prepared_file};
 use super::types::PlacementKind;
 use super::world::EngineFact;
 use crate::product::jobs::{JobHandle, JobStore};
@@ -204,6 +204,19 @@ fn a_pair_that_is_set_up_by_hand_is_refused_whatever_the_window_says() {
         matches!(refused, Err(SetupError::SetUpByHand { .. })),
         "{refused:?}"
     );
+}
+
+#[test]
+fn a_prepared_pair_with_its_preparation_is_set_up_by_one_button() {
+    let offers = super::check::parse("p.toml", &prepared_file(PREPARED_TAIL)).expect("valid");
+    let mut fixture = Fixture::new(Some(24), 64);
+    fixture.registered = vec![(
+        crate::backend_kind::BackendKind::Strata,
+        "0.1.55".to_owned(),
+    )];
+    let asked = request("example-prepared", 32_768, PlacementKind::ExpertsInMemory);
+    let resolved = validate(&asked, &offers, &fixture.world().engines).expect("one button");
+    assert_eq!(resolved.size_bytes, offers[0].size_bytes.expect("a size"));
 }
 
 #[test]
