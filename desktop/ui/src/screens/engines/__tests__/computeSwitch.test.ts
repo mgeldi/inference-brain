@@ -56,6 +56,8 @@ describe('where a build runs', () => {
     });
     expect(read.builds[0]?.compute?.optional).toEqual({ kind: 'rocm', variant: 'rocm-10.0', kept: false });
     expect(read.builds[1]?.compute?.optional).toBeNull();
+    expect(switchLabel(createI18n('en'), read.builds[0]?.compute ?? null, 'optional')).toBe('Switch to the ROCm build');
+    expect(switchLabel(createI18n('en'), read.builds[1]?.compute ?? null, 'optional')).toBeNull();
     expect(createI18n('en').t('engines.compute.optInHint')).toContain('Offered, untested (no AMD hardware)');
     expect(createI18n('de').t('engines.compute.optInHint')).toContain('Angeboten, ungetestet (keine AMD-Hardware)');
   });

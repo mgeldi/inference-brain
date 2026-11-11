@@ -262,6 +262,8 @@ struct LlamaAsset {
     sha256: &'static str,
     format: ArchiveFormat,
     bytes: u64,
+    /// Files besides the server library the unpacked build must hold for it to count as installed.
+    required: &'static [&'static str],
 }
 
 const WINDOWS_CUDA_DLLS: LlamaAsset = LlamaAsset {
@@ -269,6 +271,7 @@ const WINDOWS_CUDA_DLLS: LlamaAsset = LlamaAsset {
     sha256: "738f8c251ac22b70c3ae6f83a10cf222725df0395246a2cf58f32bdb85fbe668",
     format: ArchiveFormat::Zip,
     bytes: 423_535_356,
+    required: &[],
 };
 
 const WINDOWS_ROCM: LlamaAsset = LlamaAsset {
@@ -276,6 +279,7 @@ const WINDOWS_ROCM: LlamaAsset = LlamaAsset {
     sha256: "7036a6008ea4b83229f5db5b0624f5c880a0c49c57aa38d904d0419ce74783b4",
     format: ArchiveFormat::Zip,
     bytes: 264_908_778,
+    required: &["ggml-hip.dll"],
 };
 
 /// The release file for `variant` on `platform`, `None` for a pair that has none.
@@ -337,6 +341,7 @@ fn llama_asset(platform: &ProductPlatform, variant: Variant) -> Option<LlamaAsse
         sha256,
         format,
         bytes,
+        required: &[],
     })
 }
 
@@ -518,10 +523,7 @@ fn llama_source(
             executable,
             required_files: [server_impl]
                 .into_iter()
-                .chain(
-                    (variant == Variant::Rocm && *platform == ProductPlatform::Windows)
-                        .then_some("ggml-hip.dll"),
-                )
+                .chain(asset.required.iter().copied())
                 .map(PathBuf::from)
                 .collect(),
             strip_components: usize::from(*platform == ProductPlatform::Linux),

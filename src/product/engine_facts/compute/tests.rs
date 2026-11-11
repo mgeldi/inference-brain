@@ -572,3 +572,24 @@ fn the_optional_build_is_on_the_wire_only_when_there_is_one() {
     let without: BuildCompute = serde_json::from_str(r#"{"on": "gpu"}"#).unwrap();
     assert_eq!(without.optional, None);
 }
+
+/// Hosts with an NVIDIA card beside a discrete AMD card get no ROCm offer, with CUDA or Vulkan
+/// installed; hosts without a card get none either.
+#[test]
+fn rocm_is_not_offered_beside_an_nvidia_card_or_without_a_card() {
+    let mut mixed = rtx();
+    mixed.gpu.extend(radeons(1).gpu);
+    for installed in [
+        build(BuildKind::Cuda, Some(Variant::Cuda13)),
+        build(BuildKind::Vulkan, Some(Variant::Vulkan)),
+    ] {
+        let found = reading(&ProductPlatform::Windows, installed, mixed.clone());
+        assert_eq!(found.map(|found| found.optional), Some(None));
+    }
+    let none = reading(
+        &ProductPlatform::Windows,
+        build(BuildKind::Cpu, Some(Variant::Cpu)),
+        HardwareInventory::default(),
+    );
+    assert_eq!(none.map(|found| found.optional), Some(None));
+}

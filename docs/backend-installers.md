@@ -23,8 +23,11 @@ the runtime registration is published.
 | Windows x86-64 | CPU | `llama-b11960-bin-win-cpu-x64.zip` | `73f962f82850d244db47eaacb9d913637027b82399124324298576d58c5f4287` | 23.3 MB |
 | Windows x86-64 | Vulkan | `llama-b11960-bin-win-vulkan-x64.zip` | `bac6914b5e83523eb008c6789eaa12669f93fbc196c3b9e8237b6672323b33e9` | 35.6 MB |
 | Windows x86-64 | CUDA 13.4 (`cuda-13.4`) | `llama-b11960-bin-win-cuda-13.4-x64.zip` | `31c75ea62b80f0816c855ea783ef68757bc2d48028edaa57d904e4982bddea4a` | 157.3 MB |
-| Windows x86-64 | ROCm 10.0 (`rocm-10.0`, named only; offered, untested, no AMD hardware) | `llama-b11960-bin-win-rocm-10.0-x64.zip` | `7036a6008ea4b83229f5db5b0624f5c880a0c49c57aa38d904d0419ce74783b4` | 252.6 MB |
+| Windows x86-64 | ROCm 10.0 (`rocm-10.0`, opt-in; offered, untested, no AMD hardware) | `llama-b11960-bin-win-rocm-10.0-x64.zip` | `7036a6008ea4b83229f5db5b0624f5c880a0c49c57aa38d904d0419ce74783b4` | 252.6 MB |
 | Windows x86-64 | CUDA 13.4 runtime DLLs | `cudart-llama-bin-win-cuda-13.4-x64.zip` | `738f8c251ac22b70c3ae6f83a10cf222725df0395246a2cf58f32bdb85fbe668` | 403.9 MB |
+
+The Windows ROCm row is pinned (size and SHA-256) against a download of the release file; the build itself has
+never been run, because there is no AMD hardware here.
 
 The digests are the ones the GitHub release API states for each asset, and the sizes are the
 byte counts it states, shown the way the window shows them: binary units labelled MB (1 MB is
@@ -53,7 +56,7 @@ These recipes do not install drivers, system libraries or alter system-wide file
 The setup installs the llama.cpp build that suits the PC, and says which build and why on the
 engine card of the wizard and in the install decision of the Engines screen, with the real size of
 the file. A caller of `FindInstallPlan` that names a build (`cpu`, `vulkan`, `cuda-12.8`,
-`cuda-13.4`, `rocm-10.0`; Windows has `cpu`, `vulkan` and `cuda-13.4`) gets that build as named, with the reason
+`cuda-13.4`, `rocm-10.0`; Windows has `cpu`, `vulkan`, `cuda-13.4` and the opt-in `rocm-10.0`) gets that build as named, with the reason
 `requested`. With none named the choice is `recipes::llama_build::choose`, a pure function of the
 hardware inventory (the cards, their memory and their driver: the rows of `nvidia-smi`, and on
 Linux the AMD and Intel cards of `sysfs` behind them, on Windows the AMD cards of the display
@@ -141,7 +144,7 @@ ROCm is never chosen. Its build needs the ROCm 7 runtime (`libamdhip64.so.7`, `l
 files of a Linux host name a card, its memory and its driver, never what ROCm supports, while
 Vulkan runs on the AMD cards Mesa or AMD's driver support. It is pinned so that it can be named.
 
-On Windows the ROCm build is pinned the same way and is named only: offered, untested (no AMD
+On Windows the ROCm build is pinned the same way and is an opt-in the person must press: offered, untested (no AMD
 hardware). Its ZIP holds `ggml-hip.dll`, `amdhip64_7.dll`, `amd_comgr.dll` and `rocm_kpack.dll`
 beside the llama.cpp files, and not rocBLAS or hipBLASLt, which the release workflow leaves to be
 found on the `PATH`; which AMD package supplies them, and which driver version it needs, has not
@@ -198,10 +201,10 @@ reach (an older one) is no offer at all, because both ways would fail.
 
 On Windows with an AMD card the Engines card shows a second, separate button, "Switch to the ROCm
 build" (`compute.optional`, from `recipes::opt_in`), with the hint "Offered, untested (no AMD
-hardware)". It is never taken for the person: Vulkan stays the build for the AMD card, nothing
+hardware)". It is never taken for the person: the offer exists only when the build chosen for the PC is the Vulkan one for AMD cards (`amd_vulkan`), so never on a PC with an NVIDIA card; nothing
 installs ROCm until the button is pressed, and the offer is one build however many AMD cards the PC
-has. It is absent when the ROCm build is the installed one, and on every PC without an AMD card in
-the Windows inventory.
+has. It is absent when the ROCm build is the installed one, and on every PC whose chosen build is another one (no AMD card in
+the Windows inventory, an NVIDIA card, no Vulkan loader).
 
 ## Downloads
 

@@ -404,6 +404,12 @@ fn windows_rows() -> Vec<Row> {
             (Variant::Vulkan, NvidiaOldDriver),
         ),
         windows(
+            "two discrete AMD cards take Vulkan, once",
+            vec![card(RADEON, None), card(RADEON, None)],
+            stack(true, &ALL, &[]),
+            (Variant::Vulkan, AmdVulkan),
+        ),
+        windows(
             "an old driver and no Vulkan loader",
             vec![card(RTX, Some("614.90"))],
             stack(false, &[], &[]),
@@ -425,6 +431,43 @@ fn the_build_follows_the_cards_and_the_libraries_of_the_pc() {
             row.platform
         );
     }
+}
+
+/// The ROCm offer exists exactly where the build chosen for the PC is the Vulkan one for AMD
+/// cards: never beside CUDA or the NVIDIA reasons, never on Linux, never without a card.
+#[test]
+fn rocm_is_offered_only_where_the_chosen_build_is_amd_vulkan() {
+    for row in linux_rows().into_iter().chain(windows_rows()) {
+        let pc = pc(row.cards, row.stack);
+        let offered = opt_in(&row.platform, &pc.facts());
+        let expected = (row.expected.1 == BuildWhy::AmdVulkan).then_some(Variant::Rocm);
+        assert_eq!(offered, expected, "{} ({:?})", row.what, row.platform);
+    }
+}
+
+/// The graphics of an AMD processor are no card: a PC with only those has no card, and one with an
+/// NVIDIA card as well keeps CUDA and gets no ROCm offer.
+#[test]
+fn amd_processor_graphics_count_for_neither_the_choice_nor_the_offer() {
+    let apu = [crate::platform::machine::DisplayAdapter {
+        name: "AMD Radeon(TM) Graphics".into(),
+        hardware_id: r"PCI\VEN_1002&DEV_13C0".into(),
+        memory_bytes: Some(2 << 30),
+    }];
+    let alone = pc(
+        crate::product::gpu_adapters::amd_cards(&apu),
+        stack(true, &ALL, &[]),
+    );
+    let chosen = choose(&ProductPlatform::Windows, &alone.facts());
+    assert_eq!(
+        (chosen.variant, chosen.why),
+        (Variant::Cpu, BuildWhy::NoCard)
+    );
+    assert_eq!(opt_in(&ProductPlatform::Windows, &alone.facts()), None);
+    let mut cards = vec![card(RTX, Some("615.78"))];
+    cards.extend(crate::product::gpu_adapters::amd_cards(&apu));
+    let beside = pc(cards, stack(true, &ALL, &[]));
+    assert_eq!(opt_in(&ProductPlatform::Windows, &beside.facts()), None);
 }
 
 /// This PC: an RTX 5090 and the graphics of an AMD processor, as the registry lists them. The

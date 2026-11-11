@@ -940,7 +940,7 @@ export const en = {
       },
       switchHint: 'The current build is kept; Roll back restores it.',
       switchBackHint: 'The build is still there from before the roll back, so this restores it.',
-      optInHint: 'Offered, untested (no AMD hardware). Vulkan stays the build for the AMD card unless switched.',
+      optInHint: 'Offered, untested (no AMD hardware). The current build stays in use unless switched.',
     },
     planBuild: {
       label: 'Build',

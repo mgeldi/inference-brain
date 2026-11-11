@@ -19,7 +19,7 @@ import { copyText } from './clipboard';
 import type { Build } from './model';
 import { moveNames } from './moveModels';
 import { repairByReinstall } from './rowActions';
-import { COMMA, buildKindName, causeWords, computeWhy, gapReason, modelFormatWords, engineTitle, switchLabel } from './words';
+import { COMMA, causeWords, computeWhy, gapReason, modelFormatWords, engineTitle, switchLabel } from './words';
 
 interface BuildCardProps {
   readonly build: Build;
@@ -147,7 +147,8 @@ function OnTheProcessor({ build, onSwitch, i18n }: { readonly build: Build; read
 function OptIn({ build, onSwitch, i18n }: { readonly build: Build; readonly onSwitch: BuildCardProps['onSwitch']; readonly i18n: I18n }) {
   const { t } = i18n;
   const offer = build.compute?.optional ?? null;
-  if (offer === null) return null;
+  const label = switchLabel(i18n, build.compute, 'optional');
+  if (offer === null || label === null) return null;
   return (
     <div className="grid gap-3 border-b border-line px-4 py-3" data-compute="optional">
       <div className="flex flex-wrap items-center gap-2">
@@ -158,7 +159,7 @@ function OptIn({ build, onSwitch, i18n }: { readonly build: Build; readonly onSw
             onSwitch(build, offer);
           }}
         >
-          {t(offer.kept ? 'engines.action.switchBack' : 'engines.action.switch', { build: buildKindName(i18n, offer.kind) })}
+          {label}
         </Button>
         <span className="text-xs text-fg-3">{t('engines.compute.optInHint')}</span>
       </div>

@@ -105,9 +105,9 @@ export function computeWhy(i18n: I18n, compute: BuildCompute | null): string | n
   return i18n.dynamic(`engines.compute.why.${compute.why}`);
 }
 
-/** The label of the button that switches to the build `compute` offers (`Switch to the CUDA build`); `null` when it offers none. */
-export function switchLabel(i18n: I18n, compute: BuildCompute | null): string | null {
-  const offer = compute?.switch ?? null;
+/** The label of the button that switches to the build `compute` offers (`Switch to the CUDA build`), or to the one it offers besides (`optional`); `null` when it offers none. */
+export function switchLabel(i18n: I18n, compute: BuildCompute | null, which: 'switch' | 'optional' = 'switch'): string | null {
+  const offer = compute?.[which] ?? null;
   if (offer === null) return null;
   // A build the registration kept is gone back to, not installed again.
   return i18n.t(offer.kept ? 'engines.action.switchBack' : 'engines.action.switch', { build: buildKindName(i18n, offer.kind) });

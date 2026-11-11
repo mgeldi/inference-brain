@@ -158,14 +158,12 @@ pub(crate) fn choose(platform: &ProductPlatform, facts: &PcFacts<'_>) -> Choice 
 
 /// The build the PC may be offered but [`choose`] never picks: ROCm on Windows, when an AMD card
 /// is among the cards and the release file is pinned. It is the person's explicit choice and
-/// Vulkan stays the default; the answer is one build however many AMD cards there are.
+/// Vulkan stays the default; the answer is one build however many AMD cards there are. It exists
+/// only when the build chosen for the PC is the Vulkan one for AMD cards (`AmdVulkan`, which is
+/// Windows only), so a PC with an NVIDIA card gets none.
 pub(crate) fn opt_in(platform: &ProductPlatform, facts: &PcFacts<'_>) -> Option<Variant> {
-    let amd = Machine::of(facts.hardware)
-        .cards
-        .iter()
-        .any(|card| card.vendor == GpuVendor::Amd);
     let pinned = super::llama_asset(platform, Variant::Rocm).is_some();
-    (*platform == ProductPlatform::Windows && amd && pinned).then_some(Variant::Rocm)
+    (choose(platform, facts).why == BuildWhy::AmdVulkan && pinned).then_some(Variant::Rocm)
 }
 
 /// Why no CUDA build fits an NVIDIA card.
