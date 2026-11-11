@@ -155,7 +155,7 @@ function EngineOption({ card, plan, compute }: { readonly card: EngineCard; read
       value={card.backend}
       density="roomy"
       title={title}
-      aside={card.installed !== null ? <Tag>{t('wizard.engine.installed')}</Tag> : card.recommended ? <Tag>{t('wizard.engine.recommended')}</Tag> : undefined}
+      aside={card.installed !== null ? <Tag>{t('wizard.engine.installed')}</Tag> : card.recommended ? <Tag strong>{t('wizard.engine.recommended')}</Tag> : undefined}
       description={<Body card={card} plan={plan} compute={compute} />}
       tags={
         card.installed !== null ? (

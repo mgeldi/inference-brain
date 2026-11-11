@@ -60,6 +60,8 @@ describe('the Recommended tag', () => {
     expect(html(pick, true)).toContain('data-role="recommended"');
     expect(html(pick, false)).not.toContain('data-role="recommended"');
     expect(html(pick, false)).not.toContain('Recommended');
+    expect(html(pick, true)).toContain('bg-primary');
+    expect(html({ ...base, role: 'faster' }, false)).not.toContain('bg-primary');
     for (const role of ['balanced', 'faster', 'better_answers'] as const) expect(html({ ...base, role }, false)).toContain(`data-role="${role}"`);
   });
 });

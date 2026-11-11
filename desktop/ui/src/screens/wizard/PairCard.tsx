@@ -117,7 +117,13 @@ export function PairCard(props: {
       value={pair.id}
       density="roomy"
       title={pair.label}
-      aside={role === null ? undefined : <Tag data-role={pair.role} className={chosen ? 'border-line-hover!' : undefined}>{role}</Tag>}
+      aside={
+        role === null ? undefined : (
+          <Tag data-role={pair.role} strong={pair.role === 'recommended'} className={chosen && pair.role !== 'recommended' ? 'border-line-hover!' : undefined}>
+            {role}
+          </Tag>
+        )
+      }
       description={chosen ? <Chosen pair={pair} machine={machine} top={top} cpuBuild={cpuBuild} /> : compactWords(i18n, pair)}
     />
   );

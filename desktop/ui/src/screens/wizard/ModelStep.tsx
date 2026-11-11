@@ -119,7 +119,7 @@ function EntryCard({ entry, item, selected, markGb, gpuMib, onSelect, onGet, get
       {...(description === undefined ? {} : { description })}
       selected={selected}
       action={
-        entry.recommended ? <Tag>{t('wizard.model.recommended')}</Tag> : row === null ? undefined : <Tag>{t('wizard.model.here')}</Tag>
+        entry.recommended ? <Tag strong>{t('wizard.model.recommended')}</Tag> : row === null ? undefined : <Tag>{t('wizard.model.here')}</Tag>
       }
       {...(row === null
         ? {}

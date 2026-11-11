@@ -5,17 +5,19 @@ import { cn } from '../../lib/cn';
 interface TagProps extends ComponentProps<'span'> {
   /** Dashed and dimmed: the thing is not installed. */
   readonly missing?: boolean;
+  /** Filled: the one "Recommended" of a list. Every other tag stays neutral. */
+  readonly strong?: boolean;
   readonly children: ReactNode;
 }
 
 /** Quant, size, MoE, context and the engine badge are all tags: 20 px, hairline-strong, 12 / 500. */
-export function Tag({ missing = false, className, children, ...rest }: TagProps) {
+export function Tag({ missing = false, strong = false, className, children, ...rest }: TagProps) {
   return (
     <span
       {...rest}
       className={cn(
         'inline-flex h-5 items-center gap-1 rounded-sm border px-1.5 text-xs leading-4 font-medium whitespace-nowrap',
-        missing ? 'border-dashed border-line-strong text-fg-3' : 'border-line-strong text-fg-2',
+        missing ? 'border-dashed border-line-strong text-fg-3' : strong ? 'border-transparent bg-primary text-on-primary' : 'border-line-strong text-fg-2',
         className,
       )}
     >

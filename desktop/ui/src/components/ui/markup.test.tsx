@@ -5,12 +5,27 @@ import { LineChart } from '../charts/LineChart';
 import { TokenField } from '../domain/TokenField';
 import { SegmentedControl } from './SegmentedControl';
 import { Switch } from './Switch';
+import { Tag } from './Tag';
 import { TooltipProvider } from './Tooltip';
 
 const noop = (): void => undefined;
 
 afterEach(() => {
   vi.restoreAllMocks();
+});
+
+describe('tag_is_neutral_unless_strong', () => {
+  const words = { plain: "Installed", strong: "Recommended" };
+  it('outlines a plain tag and fills the one that is strong', () => {
+    const plain = renderToStaticMarkup(<Tag>{words.plain}</Tag>);
+    const strong = renderToStaticMarkup(<Tag strong>{words.strong}</Tag>);
+
+    expect(plain).toContain('border-line-strong');
+    expect(plain).not.toContain('bg-primary');
+    expect(strong).toContain('bg-primary');
+    expect(strong).toContain('text-on-primary');
+    expect(strong).not.toContain('border-line-strong');
+  });
 });
 
 describe('switch_has_role_switch', () => {
