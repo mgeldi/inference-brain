@@ -545,15 +545,9 @@ tool = "tools/iq_pack.py"
 args = ["--gguf", "{model}", "--out", "{work}/pack"]
 makes = "{work}/pack/native_experts.txt"
 
-[[candidate.curated]]
-role = "balanced"
-card_mib = 32000
-ram_mib = 90000
-stated_on = "2026-11-11"
-
 # Strata upstream's own tier rule (Niko1221/Strata, setup.py: MEMORY_TIERS, tier_pick) takes the
 # first tier whose RAM + VRAM - 5 GB reaches its floor, and puts IQ3_S at 62 GB, so a 24 GB card with
-# 64 GiB of RAM (about 83 by that rule) is in the IQ3_S tier. Thresholds as above: below the stated
+# 64 GiB of RAM (about 83 by that rule) is in the IQ3_S tier. The class sits below the rule's own
 # class, above what such a PC reports (24 GB cards read 23.5 to 24 GiB, 64 GiB reads 61 to 64 GiB).
 # Whether the pair is offered there stays the judge's fit decision.
 [[candidate.curated]]

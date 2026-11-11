@@ -51,7 +51,7 @@ fn a_candidate_that_states_nothing_has_the_default_statements_and_so_has_every_u
     assert_eq!(Curation::default().leads, Leads::Anywhere);
     assert_eq!(shipped_offers().len(), 17);
     // Only what the maintainer has stated: the Qwen3 generation is legacy; Swift leads where backed
-    // and is the balanced pick of the class of the machine it was measured on and of 24 GB + 64 GiB.
+    // and is the balanced pick of the class of 24 GB + 64 GiB (and so of every larger one).
     for offer in shipped_offers() {
         match offer.id.as_str() {
             "qwen3-0.6b"
@@ -73,14 +73,12 @@ fn a_candidate_that_states_nothing_has_the_default_statements_and_so_has_every_u
                 Curation {
                     standing: Standing::Current,
                     leads: Leads::WhereBacked,
-                    curated: [(32_000, 90_000), (23_000, 60_000)]
-                        .map(|(card_mib, ram_mib)| Curated {
-                            role: CuratedRole::Balanced,
-                            card_mib,
-                            ram_mib,
-                            stated_on: "2026-11-11".to_owned(),
-                        })
-                        .to_vec(),
+                    curated: vec![Curated {
+                        role: CuratedRole::Balanced,
+                        card_mib: 23_000,
+                        ram_mib: 60_000,
+                        stated_on: "2026-11-11".to_owned(),
+                    }],
                 }
             ),
             other => assert_eq!(offer.curation, Curation::default(), "{other}"),
