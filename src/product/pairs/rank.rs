@@ -16,36 +16,40 @@
 //!    judged, or counted, when no memory of the PC was read.
 //! 4. **Speed** (`speed`). A pair under `TOO_SLOW_TPS` is `too_slow` and left out, unless no pair
 //!    reaches it: then the fastest alone is offered, as the only fit.
-//!    A legacy pair (`standing`) is left out of the list while a current pair without a caution is on
-//!    it (the per-engine list keeps the best legacy pair of an engine with no current one, as
-//!    `older_model`, after the other engines), and otherwise ranks behind every current pair, caution or not. A pair that may not lead
-//!    (`leads = "where_backed"` where it is neither measured on this rig nor curated for this class)
-//!    ranks behind every pair that may, before the caution.
-//! 5. **Score** = quality points x min(1, speed / 12 tokens per second, the smooth line) x a factor for the context
-//!    (1.0 from 32K, 0.85 from 16K, 0.65 from 8K, 0.5 below). Highest first; ties go to the faster,
-//!    then the smaller download, then the file order.
+//!    A legacy pair (`standing`) is left out of the list while any current pair is on it, caution
+//!    or not (the per-engine list keeps the best legacy pair of an engine with no current one, as
+//!    `older_model`, after the other engines); with no current pair it ranks as any other. A pair
+//!    that may not lead (`leads = "where_backed"` where it is neither measured on this rig nor
+//!    curated for this class) ranks behind every pair that may, before the caution. A caution
+//!    demotes a pair unless an applicable `balanced` statement backs it (`Scored::clean`).
+//! 5. **Score** = quality points x min(1, speed / 12 tokens per second, the smooth line) x a factor
+//!    for the context (1.0 from 32K, 0.85 from 16K, 0.65 from 8K, 0.5 below). Highest first; ties
+//!    go to the faster, then the smaller download, then the file order.
 //!    A better tier loses only to a worse one that is smooth (12 tokens per second or more) and the
 //!    better one is slower than 12 x (lower points / higher points).
-//! 6. **The top** is the best of the engines' picks (`engine_order`); an engine's pick is its pair with a
-//!    curated `balanced` statement for this class, else its first by `order`. **Alternatives** (at
-//!    most 3) are first the pairs curated `speed` and `quality` here, then, each a repository not yet
-//!    shown, the first match per role: better answers, faster, longer memory, smaller download; then the best
-//!    of the rest as "also good".
+//! 6. **The top** is the best of the engines' picks (`engine_order`); an engine's pick is its pair
+//!    with a curated `balanced` statement for this class, else its first by `order`.
+//!    **Alternatives** (at most 3) are first the pairs of the top's engine curated `speed` and
+//!    `quality` here, then, each a repository not yet shown, the first match per role: better
+//!    answers, faster, longer memory, smaller download; then the best of the rest as "also good".
 //! 7. **Nothing fits** names the first cause that holds: memory unread, no candidate, disk, or the
 //!    least demanding candidate being too big for the memory.
+
+mod engines;
 
 use super::curation::{Curated, CuratedRole, Standing, measured_here};
 use super::judge::{self, DISK_MARGIN_BYTES};
 use super::offer::Offer;
 use super::speed::{self, FULL_CREDIT_TPS, TOO_SLOW_TPS};
 use super::types::{
-    EngineList, JudgedOn, LeftOut, ManualBecause, NothingFits, Pair, PairBasis, PairLead,
-    PairMachine, PairRecommendation, PairRole, PairSpeed, PickBasis, Placement, Pool, Purpose,
-    PurposeList, QualityTier, SetupRoute, SpeedClass,
+    JudgedOn, LeftOut, ManualBecause, NothingFits, Pair, PairBasis, PairLead, PairMachine,
+    PairRecommendation, PairRole, PairSpeed, PickBasis, Placement, Pool, Purpose, PurposeList,
+    QualityTier, SetupRoute, SpeedClass,
 };
 use super::world::{EngineFact, World};
-use crate::backend_kind::{BackendKind, ModelFormat};
+use crate::backend_kind::ModelFormat;
 use crate::product::{InstallRoute, Unavailable};
+use engines::{engine_groups, engine_list, older_list, split_legacy};
 use std::cmp::Ordering;
 
 /// The line rate the download time is worked out at, megabit per second.
@@ -59,8 +63,8 @@ const ROLES: [PairRole; 4] = [
     PairRole::LongerMemory,
     PairRole::SmallerDownload,
 ];
-/// The roles a statement gives an alternative, with the role each is shown as, in the order they are
-/// looked for.
+/// The roles a statement gives an alternative, with the role each is shown as, in the order they
+/// are looked for.
 const STATED_ROLES: [(CuratedRole, PairRole); 2] = [
     (CuratedRole::Speed, PairRole::Faster),
     (CuratedRole::Quality, PairRole::BetterAnswers),
@@ -113,10 +117,15 @@ pub(crate) fn recommend(world: &World<'_>, offers: &[&Offer]) -> PairRecommendat
         .into_iter()
         .map(|purpose| list_for(world, offers, purpose))
         .collect::<Vec<_>>();
+    // The page-level basis follows the pairs' own: a figure from other hardware makes no pair
+    // `measured` (`measured_here`), so it does not make the page so either.
     let measured = lists
         .iter()
-        .flat_map(|list| list.top.iter().chain(&list.alternatives))
-        .any(|pair| matches!(pair.speed, Some(PairSpeed::Measured { .. })));
+        .flat_map(|list| {
+            let picks = list.by_engine.iter().map(|group| &group.top);
+            (list.top.iter().chain(&list.alternatives)).chain(picks)
+        })
+        .any(|pair| pair.basis == PickBasis::Measured);
     PairRecommendation {
         basis: if measured {
             PairBasis::Measured
@@ -177,51 +186,6 @@ fn list_for(world: &World<'_>, offers: &[&Offer], purpose: Purpose) -> PurposeLi
     }
 }
 
-/// The candidates by engine, each group with its pick first (`engine_order`) and the rest by `order`.
-/// The groups follow their picks by `engine_order`, so the first group's pick is the overall top.
-fn engine_groups(fits: &[Scored]) -> Vec<Vec<Scored>> {
-    let mut ranked = fits.to_vec();
-    ranked.sort_by(order);
-    let mut backends: Vec<BackendKind> = Vec::new();
-    for scored in &ranked {
-        if !backends.contains(&scored.pair.backend) {
-            backends.push(scored.pair.backend);
-        }
-    }
-    let mut groups = Vec::new();
-    for backend in backends {
-        let mut group: Vec<Scored> = ranked
-            .iter()
-            .filter(|s| s.pair.backend == backend)
-            .cloned()
-            .collect();
-        if let Some(at) = (0..group.len()).min_by(|a, b| engine_order(&group[*a], &group[*b])) {
-            let pick = group.remove(at);
-            group.insert(0, pick);
-        }
-        groups.push(group);
-    }
-    groups.sort_by(|left, right| engine_order(&left[0], &right[0]));
-    groups
-}
-
-/// One engine's recommendation and alternatives. A pick that a curated `balanced` statement gave
-/// this PC's class is marked `balanced`; one the order chose carries no role of its own.
-fn engine_list(mut group: Vec<Scored>) -> Option<EngineList> {
-    if group.is_empty() {
-        return None;
-    }
-    let top = group.remove(0);
-    let balanced = top.class(CuratedRole::Balanced).is_some();
-    let backend = top.pair.backend;
-    let (top, alternatives) = lead(top, group, balanced);
-    Some(EngineList {
-        backend,
-        top,
-        alternatives,
-    })
-}
-
 /// The overall top, which is the pick `best` (an `index`) of the engines, and its alternatives out
 /// of every pair of the list.
 fn overall(mut fits: Vec<Scored>, best: Option<usize>) -> (Option<Pair>, Vec<Pair>) {
@@ -230,7 +194,7 @@ fn overall(mut fits: Vec<Scored>, best: Option<usize>) -> (Option<Pair>, Vec<Pai
         return (None, Vec::new());
     };
     let top = fits.remove(at);
-    let (top, alternatives) = lead(top, fits, false);
+    let (top, alternatives) = lead(top, fits, PairRole::Recommended);
     (Some(top), alternatives)
 }
 
@@ -456,24 +420,7 @@ pub(super) fn score_of(quality: QualityTier, tokens_per_second: f64, context: u3
 /// state (see `PairCaution`): a pair that carries one is never ahead of one that does not, and stays
 /// in its engine's list; a `balanced` statement for this class lifts that rule (`Scored::clean`).
 fn order(left: &Scored, right: &Scored) -> Ordering {
-    may_lead_clean(left, right).then_with(|| by_merit(left, right))
-}
-
-/// The pick of an engine, and the overall top among the picks: as `order`, but among pairs of one
-/// standing that may lead and have no caution the one with a `balanced` statement for this class goes
-/// first (the higher class when several have one), ahead of the score.
-fn engine_order(left: &Scored, right: &Scored) -> Ordering {
-    let balanced = |s: &Scored| s.class(CuratedRole::Balanced);
-    may_lead_clean(left, right)
-        .then_with(|| balanced(right).cmp(&balanced(left)))
-        .then_with(|| by_merit(left, right))
-}
-
-/// A current pair before a legacy one, then a pair that may lead, then one without a caution.
-fn may_lead_clean(left: &Scored, right: &Scored) -> Ordering {
-    (left.legacy.cmp(&right.legacy))
-        .then_with(|| right.may_lead.cmp(&left.may_lead))
-        .then_with(|| right.clean().cmp(&left.clean()))
+    engines::may_lead_clean(left, right).then_with(|| by_merit(left, right))
 }
 
 fn by_merit(left: &Scored, right: &Scored) -> Ordering {
@@ -506,48 +453,10 @@ fn trim_slow(fits: Vec<Scored>, left_out: &mut LeftOut) -> Vec<Scored> {
     kept
 }
 
-/// A legacy pair is left out of the list while a current pair without a caution (or with a caution
-/// and an applicable `balanced` statement, see `Scored::clean`) is on it; with no
-/// such pair every pair stays, so that a small PC keeps its model (`order` ranks legacy last). The
-/// second part is the best legacy pair of each engine that has no current pair, which the per-engine
-/// list keeps (`older_list`).
-fn split_legacy(fits: Vec<Scored>) -> (Vec<Scored>, Vec<Scored>) {
-    if !fits.iter().any(|s| !s.legacy && s.clean()) {
-        return (fits, Vec::new());
-    }
-    let (current, mut legacy): (Vec<_>, Vec<_>) = fits.into_iter().partition(|s| !s.legacy);
-    legacy.sort_by(engine_order);
-    let mut older: Vec<Scored> = Vec::new();
-    for scored in legacy {
-        let backend = scored.pair.backend;
-        if ![&current, &older]
-            .iter()
-            .any(|list| list.iter().any(|s| s.pair.backend == backend))
-        {
-            older.push(scored);
-        }
-    }
-    (current, older)
-}
-
-/// The list of an engine that has only a legacy pair here: that pair, marked `older_model`, alone.
-fn older_list(mut top: Scored) -> EngineList {
-    top.pair.role = PairRole::OlderModel;
-    EngineList {
-        backend: top.pair.backend,
-        top: top.pair,
-        alternatives: Vec::new(),
-    }
-}
-
-/// `top` with its lead, and its alternatives out of `rest`, which is in `order`. The role is
-/// `Balanced` for an engine's pick that a statement chose, else `Recommended`.
-fn lead(mut top: Scored, rest: Vec<Scored>, balanced: bool) -> (Pair, Vec<Pair>) {
-    top.pair.role = if balanced {
-        PairRole::Balanced
-    } else {
-        PairRole::Recommended
-    };
+/// `top` with its `role` (`Balanced` for an engine's pick that a statement chose, else
+/// `Recommended`) and its lead, and its alternatives out of `rest`, which is in `order`.
+fn lead(mut top: Scored, rest: Vec<Scored>, role: PairRole) -> (Pair, Vec<Pair>) {
+    top.pair.role = role;
     top.pair.lead = Some(if rest.is_empty() {
         PairLead::OnlyFit
     } else if answers_slowly(&top) {
@@ -570,14 +479,16 @@ fn answers_slowly(top: &Scored) -> bool {
     }
 }
 
-/// First the pairs the maintainer gave a role on this class, `speed` as faster and then `quality` as
-/// better answers (the best class first; another quantisation of the top's repository may be one),
-/// then the first pair per role in the order of the roles, then the best of the rest, each from a
-/// repository not yet shown.
+/// First the pairs of the top's own engine that the maintainer gave a role on this class, `speed`
+/// as faster and then `quality` as better answers (the best class first; another quantisation of
+/// the top's repository may be one; a statement is made against its engine's pick, so a pair of
+/// another engine takes a role by its merit alone), then the first pair per role in the order of
+/// the roles, then the best of the rest, each from a repository not yet shown.
 fn alternatives(top: &Scored, mut rest: Vec<Scored>) -> Vec<Pair> {
     let mut chosen: Vec<Pair> = Vec::new();
     for (stated, role) in STATED_ROLES {
         let best = (0..rest.len())
+            .filter(|at| rest[*at].pair.backend == top.pair.backend)
             .filter(|at| rest[*at].class(stated).is_some())
             .min_by(|a, b| rest[*b].class(stated).cmp(&rest[*a].class(stated)));
         take(&mut rest, best, role, &mut chosen);
