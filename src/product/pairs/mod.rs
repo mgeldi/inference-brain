@@ -61,6 +61,8 @@ mod calibrate_tests;
 #[cfg(test)]
 mod candidate_tests;
 #[cfg(test)]
+mod chain_prepared_tests;
+#[cfg(test)]
 mod gpus_tests;
 #[cfg(test)]
 mod judge_tests;

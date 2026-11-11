@@ -166,6 +166,7 @@ export const recommend = {
     add_found: 'The model file was found in the models folder but could not be added. Details are in the logs.',
     old_catalog: 'The catalog is in an older format, which cannot say where this model runs. Nothing was downloaded. Updating the catalog with “ib migrate” fixes this, or “Choose manually” adds a model the usual way.',
     other_file_there: 'Another file of that name is in the models folder. Details are in the logs.',
+    prepare: 'The model could not be prepared for the engine. Details are in the logs. Try again continues with the steps that are not done yet.',
     start: 'The model could not be started. Details are in the logs.',
     memory_check: 'The memory check stopped the start. A smaller memory (context) helps.',
     unknown: 'An error occurred. Details are in the logs.',

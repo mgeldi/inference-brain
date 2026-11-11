@@ -29,6 +29,7 @@ describe('what the shell writes for the progress of a setup', () => {
       'failed_add_found',
       'failed_old_catalog',
       'failed_other_file_there',
+      'failed_prepare',
       'failed_start',
       'failed_memory_check',
     ]);

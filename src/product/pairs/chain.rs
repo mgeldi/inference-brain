@@ -18,6 +18,9 @@
 //!   its row is added by the download itself (`AddRow` when it cannot be). A catalog of the older format
 //!   cannot hold the place of a model that is not wholly on the card, and says so before anything is
 //!   downloaded (`OldCatalog`).
+//!   A candidate that prepares takes another way (`prepared`): its files, extra ones included, are
+//!   downloaded without a row, its tool steps run (`Prepare` when they fail; "Try again" goes on at the
+//!   first step not done), and the row is written last, with the candidate's own arguments.
 //! - *Start.* A model that is not this one running is left alone (`Skipped{AnotherModelRuns}`) and
 //!   the chain succeeds; otherwise the model is started with the preset `balanced`, and a refusal of
 //!   the daemon's memory check is `MemoryCheck`.
@@ -30,6 +33,8 @@
 //!
 //! **Failures** carry the sub-job's own words (`error`, else `message`) and nothing else: the window
 //! adds its sentence for the part. Results of sub-jobs are read once, into the typed structs below.
+
+mod prepared;
 
 use super::judge::PROCESSOR_GPU_LAYERS;
 use super::progress::{FailBecause, PartState, SetupPart, SetupProgress, SkipBecause};
@@ -380,6 +385,9 @@ impl Chain<'_> {
                 FailBecause::OldCatalog,
                 OLD_CATALOG_WORDS.to_owned(),
             ));
+        }
+        if offer.prepares() {
+            return self.prepared_model(runtime);
         }
         let target = model_target(&facts.paths, &offer.repo, &offer.file).map_err(|error| {
             self.fail(SetupPart::Model, FailBecause::Download, error.to_string())

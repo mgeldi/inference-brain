@@ -100,6 +100,8 @@ pub enum FailBecause {
     OldCatalog,
     /// A file of the name is in the models folder, and it is not this model.
     OtherFileThere,
+    /// The downloaded model could not be prepared for its engine.
+    Prepare,
     /// The model could not be started.
     Start,
     /// The daemon's memory check stopped the start: a smaller memory (context) helps.

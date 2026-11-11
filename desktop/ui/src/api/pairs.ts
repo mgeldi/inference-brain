@@ -29,7 +29,7 @@ export const PART_STATES = ['waiting', 'running', 'done', 'skipped', 'failed', '
 /** Why a part had nothing to do (`SkipBecause`). */
 export const SKIP_BECAUSE = ['already_installed', 'already_here', 'found_in_models_folder', 'another_model_runs'] as const;
 /** Why a part failed (`FailBecause`). */
-export const FAIL_BECAUSE = ['install', 'download', 'add_row', 'add_found', 'old_catalog', 'other_file_there', 'start', 'memory_check'] as const;
+export const FAIL_BECAUSE = ['install', 'download', 'add_row', 'add_found', 'old_catalog', 'other_file_there', 'prepare', 'start', 'memory_check'] as const;
 
 /** What a model is mostly used for (`Purpose`): the two lists of the step. */
 export const PURPOSES = ['general', 'coding'] as const;

@@ -165,6 +165,7 @@ export const recommendDe: Catalog['wizard']['recommend'] = {
     add_found: 'Die Modelldatei wurde im Modellordner gefunden, ließ sich aber nicht hinzufügen. Details stehen in den Logs.',
     old_catalog: 'Der Katalog liegt in einem älteren Format vor, das nicht sagen kann, wo dieses Modell läuft. Es wurde nichts heruntergeladen. „ib migrate“ aktualisiert den Katalog, oder „Selbst wählen“ fügt ein Modell auf dem üblichen Weg hinzu.',
     other_file_there: 'Im Modellordner liegt schon eine andere Datei dieses Namens. Details stehen in den Logs.',
+    prepare: 'Das Modell ließ sich nicht für die Engine vorbereiten. Details stehen in den Logs. „Erneut versuchen“ macht bei den Schritten weiter, die noch nicht fertig sind.',
     start: 'Das Modell ließ sich nicht starten. Details stehen in den Logs.',
     memory_check: 'Die Speicherprüfung hat den Start angehalten. Ein kleineres Gedächtnis (Kontext) hilft.',
     unknown: 'Ein Fehler ist aufgetreten. Details stehen in den Logs.',

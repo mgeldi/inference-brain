@@ -4,14 +4,6 @@
 //! unknown when it is expanded is an error, never passed through. `service::prepare_model` runs
 //! what `runs` returns.
 
-#![cfg_attr(
-    not(test),
-    expect(
-        dead_code,
-        reason = "chain.rs sets a prepared pair up with these (WIN-02 step 7)"
-    )
-)]
-
 use super::judge::card_reserve;
 use super::offer::Offer;
 use std::path::{Path, PathBuf};

@@ -190,6 +190,7 @@ fn wire() -> Value {
         FailBecause::AddFound,
         FailBecause::OldCatalog,
         FailBecause::OtherFileThere,
+        FailBecause::Prepare,
         FailBecause::Start,
         FailBecause::MemoryCheck,
     ];
@@ -205,7 +206,8 @@ fn wire() -> Value {
             | FailBecause::AddRow
             | FailBecause::AddFound
             | FailBecause::OldCatalog
-            | FailBecause::OtherFileThere => SetupPart::Model,
+            | FailBecause::OtherFileThere
+            | FailBecause::Prepare => SetupPart::Model,
             FailBecause::Start | FailBecause::MemoryCheck => SetupPart::Start,
         };
         let mut shown = job(JobStatus::Failed, failed(because, part));

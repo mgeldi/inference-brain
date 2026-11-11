@@ -414,7 +414,7 @@ elsewhere cannot.
 
 The engine's route (installed by the product, guided or adopted by hand) comes from the engine
 ranking: a pair whose engine the product cannot install, and a pair that needs the model prepared
-first, is listed as set up by hand and has no button. The memory check of the daemon at the start
+first and states no steps for it, is listed as set up by hand and has no button. The memory check of the daemon at the start
 stays the gate that counts; the recommendation does not judge the fit again.
 
 ### The engine the setup installs
@@ -441,7 +441,7 @@ install decision name the engine that suits the graphics card (the CUDA 13 engin
 or newer and a card it holds code for, else the CUDA 12 engine for 575.51 or newer), the download (about
 0.75 GB, or 1 GB for the CUDA 12 engine) and what is needed, in the window's language. Strata's runtime
 and engine are installed and checked; **no model is downloaded or started**, and a model still has to be
-prepared for Strata (a pack and an MTP folder) before it can run. A PC with no NVIDIA card, a driver
+prepared for Strata (a pack and an MTP folder) before it can run (the one-button setup can run a candidate's prepare tools, but no shipped candidate states any yet and it is not verified natively). A PC with no NVIDIA card, a driver
 below 575.51 or a card below compute capability 6.0 is told so before anything is downloaded and can
 adopt an existing Strata instead. The build reads as unverified rather than tested on the Engines screen,
 and `prompt_cache_writeback` keeps the synchronous save, until the release's engine can be recognised
