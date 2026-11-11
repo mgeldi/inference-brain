@@ -31,10 +31,10 @@ import {
 const en = createI18n('en');
 const de = createI18n('de');
 
-const card24 = fixturePairs('card24');
+const card32 = fixturePairs('card32');
 const top = (): Pair => {
-  const found = card24.lists[0]?.top;
-  if (found === undefined || found === null) throw new Error('card24 has a top');
+  const found = card32.lists[0]?.top;
+  if (found === undefined || found === null) throw new Error('card32 has a top');
   return found;
 };
 
@@ -125,7 +125,7 @@ describe('the speed', () => {
 
 describe('the memory, the place and the download', () => {
   it('words the memory as K tokens, and says what it was lowered from', () => {
-    const [general] = card24.lists;
+    const [general] = card32.lists;
     expect(memoryWords(en, top().placement)).toBe('32K tokens');
     expect(memoryWords(de, top().placement)).toBe('32K Tokens');
     const placement = general?.alternatives[0]?.placement;
@@ -136,15 +136,15 @@ describe('the memory, the place and the download', () => {
   });
 
   it('words where a pair runs, with the figures in GB of the language', () => {
-    expect(runsOnWords(en, top().placement, card24.machine)).toBe(`Graphics card · 14.8${NBSP}GB of 24${NBSP}GB`);
-    expect(runsOnWords(de, top().placement, card24.machine)).toBe(`Grafikkarte · 14,8${NBSP}GB von 24${NBSP}GB`);
+    expect(runsOnWords(en, top().placement, card32.machine)).toBe(`Graphics card · 14.8${NBSP}GB of 32${NBSP}GB`);
+    expect(runsOnWords(de, top().placement, card32.machine)).toBe(`Grafikkarte · 14,8${NBSP}GB von 32${NBSP}GB`);
     const card8 = fixturePairs('card8');
     expect(runsOnWords(en, card8.lists[0]?.top?.placement ?? null, card8.machine)).toBe(`Graphics card and system memory · 5.9${NBSP}GB + 16.4${NBSP}GB`);
     const nocard = fixturePairs('nocard');
     expect(runsOnWords(en, nocard.lists[0]?.top?.placement ?? null, nocard.machine)).toBe(`Processor · 7.6${NBSP}GB of 16${NBSP}GB system memory`);
     expect(runsOnWords(de, nocard.lists[0]?.top?.placement ?? null, nocard.machine)).toBe(`Prozessor · 7,6${NBSP}GB von 16${NBSP}GB Arbeitsspeicher`);
-    expect(runsOnWords(en, null, card24.machine)).toBeNull();
-    expect(runsOnWords(en, { kind: 'card', context: 8192, lowered_from: null, card_mib: null, ram_mib: null, gpu_layers: null }, card24.machine)).toBeNull();
+    expect(runsOnWords(en, null, card32.machine)).toBeNull();
+    expect(runsOnWords(en, { kind: 'card', context: 8192, lowered_from: null, card_mib: null, ram_mib: null, gpu_layers: null }, card32.machine)).toBeNull();
   });
 
   it('words the download in whole minutes, so that an estimate never reads "24 min 45 s"', () => {
@@ -175,13 +175,13 @@ describe('the engine and the line of a card that is not chosen', () => {
   });
 
   it('is quality, speed, memory and size, as in the design', () => {
-    const [general] = card24.lists;
+    const [general] = card32.lists;
     const alternative = general?.alternatives[0];
     expect(alternative && compactWords(en, alternative)).toBe(`Good · Fast · 32K tokens · 2.6${NBSP}GB`);
     expect(alternative && compactWords(de, alternative)).toBe(`Gut · Schnell · 32K Tokens · 2,6${NBSP}GB`);
     const unjudged = listOf({ pairs: fixturePairs('strata') }, 'general').manual[0];
     expect(unjudged && compactWords(en, unjudged)).toBe('Strong · – · – · –');
-    expect(choicesOf(listOf({ pairs: card24 }, 'general'))).toHaveLength(4);
+    expect(choicesOf(listOf({ pairs: card32 }, 'general'))).toHaveLength(4);
   });
 });
 
@@ -194,23 +194,23 @@ describe('the sentences around the list', () => {
   });
 
   it('says what the list was judged on when it is not one graphics card', () => {
-    expect(judgedWords(en, card24.machine)).toBeNull();
+    expect(judgedWords(en, card32.machine)).toBeNull();
     expect(judgedWords(en, fixturePairs('nocard').machine)).toMatch(/^No graphics card found: models run on the processor/);
     expect(judgedWords(de, fixturePairs('nocard').machine)).toMatch(/^Keine Grafikkarte gefunden/);
-    const unread = { ...card24.machine, judged_on: { kind: 'processor', because: 'card_memory_unknown' } } as const;
+    const unread = { ...card32.machine, judged_on: { kind: 'processor', because: 'card_memory_unknown' } } as const;
     expect(judgedWords(en, unread as never)).toMatch(/memory could not be read/);
-    const several = card24.machine === null ? null : { ...card24.machine, cards: 2 };
+    const several = card32.machine === null ? null : { ...card32.machine, cards: 2 };
     expect(judgedWords(en, several)).toBe('Judged on the largest graphics card.');
     expect(judgedWords(en, null)).toBeNull();
   });
 
   it('counts the pairs set aside with the plural of the language', () => {
-    const list = card24.lists[0];
+    const list = card32.lists[0];
     if (list === undefined) throw new Error('a list');
-    expect(leftOutWords(en, list, card24.machine)).toEqual(['1 model of the list needs more memory than this PC has.']);
-    expect(leftOutWords(de, list, card24.machine)).toEqual(['1 Modell der Liste braucht mehr Speicher, als dieser PC hat.']);
+    expect(leftOutWords(en, list, card32.machine)).toEqual(['1 model of the list needs more memory than this PC has.']);
+    expect(leftOutWords(de, list, card32.machine)).toEqual(['1 Modell der Liste braucht mehr Speicher, als dieser PC hat.']);
     const many = { ...list, left_out: { too_big: 3, too_slow: 1, disk_short: 2, engine_unavailable: 2 } };
-    const machine = card24.machine === null ? null : { ...card24.machine, free_disk_bytes: 12 * 1024 ** 3 };
+    const machine = card32.machine === null ? null : { ...card32.machine, free_disk_bytes: 12 * 1024 ** 3 };
     expect(leftOutWords(en, many, machine)).toEqual([
       '3 models of the list need more memory than this PC has.',
       `2 models need more free disk space than the 12${NBSP}GB there are.`,

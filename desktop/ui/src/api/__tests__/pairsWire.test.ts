@@ -110,7 +110,7 @@ describe('every key and every value the shell writes for the pairs', () => {
   it('puts no 1 MiB between the figures of the fixture and the library for the machines they share', () => {
     const rust = new Map<string, unknown>(rustCases());
     const shared: readonly (readonly [string, string])[] = [
-      ['card24', 'card24'],
+      ['card32', 'card24'],
       ['nocard', 'nocard_16'],
     ];
     const figures = (read: PairRecommendation) =>
@@ -124,8 +124,8 @@ describe('every key and every value the shell writes for the pairs', () => {
 });
 
 describe('the lists of the fixture', () => {
-  it('has a top and three alternatives for each purpose on the 24 GB card, the roles in the order of the design', () => {
-    const { lists } = fixturePairs('card24');
+  it('has a top and three alternatives for each purpose on the 32 GB card, the roles in the order of the design', () => {
+    const { lists } = fixturePairs('card32');
     expect(lists.map((list) => list.purpose)).toEqual(['general', 'coding']);
     const [general, coding] = lists;
     expect(general?.top).toMatchObject({ id: 'gpt-oss-20b', role: 'recommended', lead: 'best_balance' });
@@ -140,7 +140,7 @@ describe('the lists of the fixture', () => {
   });
 
   it('works the download time out at the reference line rate', () => {
-    const top = fixturePairs('card24').lists[0]?.top;
+    const top = fixturePairs('card32').lists[0]?.top;
     expect(top).toMatchObject({ size_bytes: 12109566624, download_bytes: 12109566624, reference_mbit: 100 });
     expect(top?.download_seconds).toBe(Math.ceil((12109566624 * 8) / 100_000_000));
   });
@@ -166,7 +166,7 @@ describe('the lists of the fixture', () => {
   it('carries one measured speed, on another build, and a pair that is set up by hand', () => {
     const measured = fixturePairs('measured');
     expect(measured.basis).toBe('measured');
-    expect(measured.lists[0]?.top?.speed).toMatchObject({ kind: 'measured', tokens_per_second: 118.4, build: 'b11200', build_differs: true, vram_mib: 24576 });
+    expect(measured.lists[0]?.top?.speed).toMatchObject({ kind: 'measured', tokens_per_second: 118.4, build: 'b11200', build_differs: true, vram_mib: 32768 });
     const strata = fixturePairs('strata');
     expect(strata.lists[0]?.manual[0]).toMatchObject({ role: 'manual_setup', backend: 'strata', placement: null, speed: null, setup: { kind: 'manual', because: 'needs_prepared_model' } });
     expect(strata.lists[0]?.top?.setup).toEqual({ kind: 'one_button' });
@@ -193,11 +193,12 @@ describe('the lists of the fixture', () => {
     expect(fixturePairs('off')).toEqual(NO_PAIRS);
   });
 
-  it('is chosen by the address, and card24 is the default', () => {
-    expect(pairScenario('')).toBe('card24');
+  it('is chosen by the address, and card32 is the default (card24 is its old name)', () => {
+    expect(pairScenario('')).toBe('card32');
+    expect(pairScenario('?pairs=card24')).toBe('card32');
     expect(pairScenario('?pairs=nocard')).toBe('nocard');
     expect(pairScenario('?lang=de&pairs=strata')).toBe('strata');
-    expect(pairScenario('?pairs=telepathy')).toBe('card24');
+    expect(pairScenario('?pairs=telepathy')).toBe('card32');
   });
 
   it('names the registered version of the engine on a PC that has it, and none on one that has not', async () => {

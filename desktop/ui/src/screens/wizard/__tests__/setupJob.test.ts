@@ -20,7 +20,7 @@ function job(name: string, change: Partial<JobSnapshot> = {}): JobSnapshot & { r
   return { ...read, ...change, setup: read.setup };
 }
 
-const product = { pairs: fixturePairs('card24'), runtimes: [] };
+const product = { pairs: fixturePairs('card32'), runtimes: [] };
 
 const plain = (id: string): JobSnapshot => ({ ...job('begin'), id, setup: null, status: 'succeeded' });
 

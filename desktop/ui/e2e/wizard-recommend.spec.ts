@@ -10,7 +10,7 @@ import { overflow, ready, seriousViolations, settled, shotPath, watch } from './
 // sets a pair up by itself is the shell's (`?pairsetup=`, `fixturePairSetup.ts`; the chain is in
 // `wizard-recommend-setup.spec.ts`), and `?pairsetup=off` is a build that has none. Screenshots go to
 // target/desktop-shots/z3b/recommend-<name>.png:
-//   recommend-{en,de}-1280x800           the 24 GB card, dark; `-light` beside each; `-1280x1200` shows the whole list and the notes
+//   recommend-{en,de}-1280x800           the 32 GB card, dark; `-light` beside each; `-1280x1200` shows the whole list and the notes
 //   (the strata, nocard and none shots are 1280 x 1200 too)
 //   recommend-en-800x520, recommend-xx-1280x800
 //   recommend-{nocard,none,strata}-{en,de}, and `-light`; recommend-measured-en, recommend-coding-en
@@ -126,21 +126,21 @@ for (const lang of ['en', 'de'] as const) {
   const words = {
     en: {
       tags: ['Recommended', 'Smaller download', 'Also a good fit', 'Also a good fit'],
-      facts: { answers: 'Strong', speed: 'Fast · estimated', memory: '32K tokens', runsOn: 'Graphics card · 14.8 GB of 24 GB', download: '11.3 GB · about 17 min at 100 Mbit/s', engine: 'llama.cpp · installs by itself', licence: 'Apache 2.0', why: 'The best answers at a comfortable speed that fit this PC.' },
+      facts: { answers: 'Strong', speed: 'Fast · estimated', memory: '32K tokens', runsOn: 'Graphics card · 14.8 GB of 32 GB', download: '11.3 GB · about 17 min at 100 Mbit/s', engine: 'llama.cpp · installs by itself', licence: 'Apache 2.0', why: 'The best answers at a comfortable speed that fit this PC.' },
       compact: 'Good · Fast · 32K tokens · 2.6 GB',
       basis: 'Speeds are estimated: none was measured on the same hardware yet. The order weighs answer quality, speed and memory.',
       tooBig: '1 model of the list needs more memory than this PC has.',
     },
     de: {
       tags: ['Empfohlen', 'Kleinerer Download', 'Passt auch gut', 'Passt auch gut'],
-      facts: { answers: 'Stark', speed: 'Schnell · geschätzt', memory: '32K Tokens', runsOn: 'Grafikkarte · 14,8 GB von 24 GB', download: '11,3 GB · etwa 17 Min. bei 100 Mbit/s', engine: 'llama.cpp · installiert sich selbst', licence: 'Apache 2.0', why: 'Die besten Antworten bei angenehmem Tempo, die auf diesen PC passen.' },
+      facts: { answers: 'Stark', speed: 'Schnell · geschätzt', memory: '32K Tokens', runsOn: 'Grafikkarte · 14,8 GB von 32 GB', download: '11,3 GB · etwa 17 Min. bei 100 Mbit/s', engine: 'llama.cpp · installiert sich selbst', licence: 'Apache 2.0', why: 'Die besten Antworten bei angenehmem Tempo, die auf diesen PC passen.' },
       compact: 'Gut · Schnell · 32K Tokens · 2,6 GB',
       basis: 'Das Tempo ist geschätzt: Auf einem PC wie diesem wurde noch nichts gemessen. Die Reihenfolge wägt Antwortqualität, Tempo und Gedächtnis ab.',
       tooBig: '1 Modell der Liste braucht mehr Speicher, als dieser PC hat.',
     },
   } as const;
 
-  test.describe(`a 24 GB card with nothing measured, in ${lang}`, () => {
+  test.describe(`a 32 GB card with nothing measured, in ${lang}`, () => {
     test('shows the top pair with its facts and three alternatives, each with its role', async ({ page, baseURL }) => {
       const seen = await watch(page, baseURL ?? '');
       await open(page, '', 'dark', lang);
@@ -301,7 +301,7 @@ test.describe('other machines', () => {
   test('shows a measured speed as the figure, with the machine and the build it was measured on', async ({ page }) => {
     await open(page, 'pairs=measured');
     const top = cards(page).first();
-    await expect(fact(top, 'speed')).toContainText('118.4 tokens/s · measured on one 24 GB GPU and 64 GB of system memory, build b11200');
+    await expect(fact(top, 'speed')).toContainText('118.4 tokens/s · measured on one 32 GB GPU and 64 GB of system memory, build b11200');
     await expect(page.locator('[data-note="basis"]')).toContainText('Where a speed was measured on the same hardware, the measurement counts instead of the estimate.');
     // The pairs that were not measured keep their estimate, marked as one.
     await expect(cards(page).nth(1)).toContainText('Fast');
@@ -403,7 +403,7 @@ for (const scenario of PAIR_SCENARIOS) {
           expect(await overflow(page), 'at 1440 x 900').toBeLessThanOrEqual(0);
           expect(await seriousViolations(page), scenario).toEqual([]);
           const suffix = theme === 'light' ? '-light' : '';
-          if (scenario === 'card24') {
+          if (scenario === 'card32') {
             await shot(page, `${lang}-1280x800${suffix}`, { width: 1280, height: 800 });
             // The whole step in one picture: the list scrolls inside the window, so the window is made tall.
             if (lang !== 'xx') await shot(page, `${lang}-1280x1200${suffix}`, { width: 1280, height: 1200 });
@@ -415,7 +415,7 @@ for (const scenario of PAIR_SCENARIOS) {
           await page.setViewportSize({ width: 800, height: 520 });
           await settled(page);
           expect(await overflow(page), 'at 800 x 520').toBeLessThanOrEqual(0);
-          if (scenario === 'card24' && lang === 'en' && theme === 'dark') await shot(page, 'en-800x520');
+          if (scenario === 'card32' && lang === 'en' && theme === 'dark') await shot(page, 'en-800x520');
           expect(await seriousViolations(page), `${scenario} small`).toEqual([]);
           expect(seen.problems).toEqual([]);
           expect(seen.foreign).toEqual([]);

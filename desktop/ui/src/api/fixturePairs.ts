@@ -5,24 +5,25 @@
 // candidates with the judge, the speed estimate and the ranking of the brief (T-09Z3), and written as
 // the Rust types write them, so that the fixture also exercises the schema.
 //
-//   card24    a 24 GB card with 64 GB of system memory, nothing measured (the default)
+//   card32    a 32 GB card with 64 GB of system memory, nothing measured (the default: the card of the fixture PC); `card24` is its old name
 //   card8     an 8 GB card with 32 GB: the experts of a large model stay in system memory, a dense one runs on the processor
 //   nocard    no graphics card read, 16 GB of system memory: every model runs on the processor
 //   none      no card and 5 GB: nothing on the list fits, for want of memory
-//   disk      the 24 GB card, with 1.2 GB of disk space left: nothing fits, for want of disk space
-//   measured  card24, with one speed measured on the same rig (this card memory and system memory), on another build of the engine
-//   strata    card24, with a pair of an engine that needs the model prepared first (set up by hand), and a second engine in the by-engine lists
+//   disk      the 32 GB card, with 1.2 GB of disk space left: nothing fits, for want of disk space
+//   measured  card32, with one speed measured on the same rig (this card memory and system memory), on another build of the engine
+//   strata    card32, with a pair of an engine that needs the model prepared first (set up by hand), and a second engine in the by-engine lists
 //   off       a build whose library has no recommendation at all
 import { NO_PAIRS, PairRecommendationSchema, type PairRecommendation } from './pairs';
 import type { ProductSnapshot } from './types';
 
-export const PAIR_SCENARIOS = ['card24', 'card8', 'nocard', 'none', 'disk', 'measured', 'strata', 'off'] as const;
+export const PAIR_SCENARIOS = ['card32', 'card8', 'nocard', 'none', 'disk', 'measured', 'strata', 'off'] as const;
 export type PairScenario = (typeof PAIR_SCENARIOS)[number];
 
-/** The scenario the address asks for with `?pairs=`; a missing or unknown value is `card24`. */
+/** The scenario the address asks for with `?pairs=`; a missing or unknown value is `card32`; `card24` stays as the old name of it. */
 export function pairScenario(search: string): PairScenario {
   const asked = new URLSearchParams(search).get('pairs');
-  return PAIR_SCENARIOS.find((name) => name === asked) ?? 'card24';
+  if (asked === 'card24') return 'card32';
+  return PAIR_SCENARIOS.find((name) => name === asked) ?? 'card32';
 }
 
 const GIB = 1024 ** 3;
@@ -198,7 +199,7 @@ const CANDIDATES: Readonly<Record<string, Candidate>> = {
     needsRam: 11561,
   },
   'qwen3.6-35b-a3b-iq4-xs': {
-    label: 'Qwen3.6 35B-A3B (smaller)',
+    label: 'Qwen3.6 35B-A3B',
     repo: 'unsloth/Qwen3.6-35B-A3B-GGUF',
     file: 'Qwen3.6-35B-A3B-UD-IQ4_XS.gguf',
     quant: 'UD-IQ4_XS',
@@ -257,14 +258,14 @@ type Role = 'recommended' | 'balanced' | 'better_answers' | 'faster' | 'longer_m
 type Kind = 'card' | 'experts_in_memory' | 'processor';
 type Class = 'fast' | 'smooth' | 'slow';
 
-/** One measured figure: another build than the one the product installs, on the rig of the card24 machine (a basis of measured needs that). */
+/** One measured figure: another build than the one the product installs, on the rig of the card32 machine (a basis of measured needs that). */
 const MEASURED = {
   kind: 'measured',
   tokens_per_second: 118.4,
   build: 'b11200',
   build_differs: true,
   measured_on: '2026-10-30',
-  vram_mib: 24576,
+  vram_mib: 32768,
   gpu_count: 1,
   ram_mib: 65536,
 } as const;
@@ -412,8 +413,8 @@ function wireList(listing: Listing) {
 const CARD = { judged_on: { kind: 'card' } } as const;
 const NO_CARD = { judged_on: { kind: 'processor', because: 'no_card' } } as const;
 
-/** 24 GB card, 64 GB of system memory (the llama.cpp candidates): the model the design shows first, then one alternative per role. */
-function card24(measured: boolean, manual: boolean) {
+/** 32 GB card, 64 GB of system memory (the llama.cpp candidates; the figures are the library's for the 24 GB card, which the bar only places on a larger scale): the model the design shows first, then one alternative per role. */
+function card32(measured: boolean, manual: boolean) {
   const top = (id: string): Row => row(id, 'recommended', 'card', CONTEXT, 15132, null, measured && id === 'gpt-oss-20b' ? MEASURED : 'fast');
   const shared = [
     row('qwen3.5-4b', 'smaller_download', 'card', CONTEXT, 8757, null, 'fast'),
@@ -423,7 +424,7 @@ function card24(measured: boolean, manual: boolean) {
   const coding = [...shared, row('qwen3.5-9b', 'also_good', 'card', CONTEXT, 11561, null, 'fast')];
   return {
     basis: measured ? 'measured' : 'estimated',
-    machine: { ...CARD, card_mib: 24 * 1024, cards: 1, ram_mib: 64 * 1024, free_disk_bytes: 500 * GIB },
+    machine: { ...CARD, card_mib: 32 * 1024, cards: 1, ram_mib: 64 * 1024, free_disk_bytes: 500 * GIB },
     lists: [
       wireList({ purpose: 'general', rows: [top('gpt-oss-20b'), ...general], tooBig: 1, manual, byEngine: manual }),
       wireList({ purpose: 'coding', rows: [top('gpt-oss-20b'), ...coding], tooBig: 1, manual }),
@@ -501,13 +502,13 @@ function none() {
   };
 }
 
-/** The 24 GB card with 1.2 GB of disk space left: every pair that fits the memory needs more. */
+/** The 32 GB card with 1.2 GB of disk space left: every pair that fits the memory needs more. */
 function disk() {
   const free = Math.round(1.2 * GIB);
   const short = (label: string, size: number) => ({ because: 'disk_short', label, needed_bytes: size + DISK_MARGIN, free_bytes: free });
   return {
     basis: 'estimated',
-    machine: { ...CARD, card_mib: 24 * 1024, cards: 1, ram_mib: 64 * 1024, free_disk_bytes: free },
+    machine: { ...CARD, card_mib: 32 * 1024, cards: 1, ram_mib: 64 * 1024, free_disk_bytes: free },
     lists: [
       wireList({ purpose: 'general', rows: [], tooBig: 1, diskShort: 9, nothing: short('Qwen3 30B-A3B Instruct 2507', 18556686752) }),
       wireList({ purpose: 'coding', rows: [], tooBig: 1, diskShort: 6, nothing: short('Qwen3 Coder 30B-A3B', 18556689568) }),
@@ -527,13 +528,13 @@ export function fixturePairsWire(name: PairScenario): unknown {
     case 'disk':
       return disk();
     case 'measured':
-      return card24(true, false);
+      return card32(true, false);
     case 'strata':
-      return card24(false, true);
+      return card32(false, true);
     case 'off':
       return NO_PAIRS;
-    case 'card24':
-      return card24(false, false);
+    case 'card32':
+      return card32(false, false);
   }
 }
 

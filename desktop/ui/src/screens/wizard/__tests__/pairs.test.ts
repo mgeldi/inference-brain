@@ -17,8 +17,8 @@ function pairOf(list: PurposeList, id: string): Pair {
 
 describe('the list of a purpose', () => {
   it('is the library\'s list for that purpose, with the top first', () => {
-    const general = listOf(snapshot('card24'), 'general');
-    const coding = listOf(snapshot('card24'), 'coding');
+    const general = listOf(snapshot('card32'), 'general');
+    const coding = listOf(snapshot('card32'), 'coding');
     expect(general.top?.id).toBe('gpt-oss-20b');
     expect(coding.top?.id).toBe('gpt-oss-20b');
     expect(choicesOf(general).map((pair) => pair.id)).toEqual(['gpt-oss-20b', 'qwen3.5-4b', 'qwen3.6-35b-a3b-iq4-xs', 'mistral-small-3.2-24b']);
@@ -26,17 +26,17 @@ describe('the list of a purpose', () => {
   });
 
   it('chooses the top at first, and switching the purpose chooses the top of the other list', () => {
-    expect(initialChoice(listOf(snapshot('card24'), 'general'))).toBe('gpt-oss-20b');
-    expect(initialChoice(listOf(snapshot('card24'), 'coding'))).toBe('gpt-oss-20b');
+    expect(initialChoice(listOf(snapshot('card32'), 'general'))).toBe('gpt-oss-20b');
+    expect(initialChoice(listOf(snapshot('card32'), 'coding'))).toBe('gpt-oss-20b');
     expect(initialChoice(listOf(snapshot('none'), 'general'))).toBeNull();
   });
 
   it('keeps the chosen pair, and falls back to the top for an id the list does not have', () => {
-    const list = listOf(snapshot('card24'), 'general');
+    const list = listOf(snapshot('card32'), 'general');
     expect(chosenPair(list, 'qwen3.5-4b')?.label).toBe('Qwen3.5 4B');
     expect(chosenPair(list, null)?.id).toBe('gpt-oss-20b');
     // The coding list has no Mistral Small: an id left over from the other purpose is not chosen there.
-    expect(chosenPair(listOf(snapshot('card24'), 'coding'), 'mistral-small-3.2-24b')?.id).toBe('gpt-oss-20b');
+    expect(chosenPair(listOf(snapshot('card32'), 'coding'), 'mistral-small-3.2-24b')?.id).toBe('gpt-oss-20b');
     expect(chosenPair(listOf(snapshot('none'), 'general'), 'qwen3.5-4b')).toBeNull();
   });
 
@@ -46,7 +46,7 @@ describe('the list of a purpose', () => {
   });
 
   it('says "unknown" for a list with no top that does not say why', () => {
-    const bare = { ...listOf(snapshot('card24'), 'general'), top: null, alternatives: [], nothing: null };
+    const bare = { ...listOf(snapshot('card32'), 'general'), top: null, alternatives: [], nothing: null };
     expect(listOf({ pairs: { ...NO_PAIRS, lists: [bare] } }, 'general').nothing).toEqual({ because: 'unknown' });
   });
 
@@ -57,18 +57,18 @@ describe('the list of a purpose', () => {
   });
 
   it('has a pair to recommend when either purpose has a top', () => {
-    expect(hasTopPair(snapshot('card24'))).toBe(true);
+    expect(hasTopPair(snapshot('card32'))).toBe(true);
     expect(hasTopPair(snapshot('nocard'))).toBe(true);
     expect(hasTopPair(snapshot('none'))).toBe(false);
     expect(hasTopPair(snapshot('disk'))).toBe(false);
     expect(hasTopPair(snapshot('off'))).toBe(false);
-    const codingOnly = { pairs: { ...NO_PAIRS, lists: [{ ...listOf(snapshot('card24'), 'general'), top: null }, listOf(snapshot('card24'), 'coding')] } };
+    const codingOnly = { pairs: { ...NO_PAIRS, lists: [{ ...listOf(snapshot('card32'), 'general'), top: null }, listOf(snapshot('card32'), 'coding')] } };
     expect(hasTopPair(codingOnly)).toBe(true);
   });
 });
 
 describe('the button at the foot of the step', () => {
-  const list = listOf(snapshot('card24'), 'general');
+  const list = listOf(snapshot('card32'), 'general');
 
   it('is "Set up and start" beside "Choose manually", and off while the build cannot set a pair up by itself', () => {
     expect(primaryOf({ chosen: chosenPair(list, null), canSetUp: false })).toEqual({ action: 'set_up', disabled: true, reason: 'unavailable', alternative: true });
@@ -110,9 +110,9 @@ describe('the bar of a chosen pair', () => {
   const GB = 1024;
 
   it('places a model on the card against the card, with the mark at its end', () => {
-    const { machine, lists } = fixturePairs('card24');
+    const { machine, lists } = fixturePairs('card32');
     const shape = barOf(lists[0]?.top?.placement ?? null, machine);
-    expect(shape).toEqual({ gpuGb: 15132 / GB, ramGb: 0, scaleGb: 24, markGb: 24 });
+    expect(shape).toEqual({ gpuGb: 15132 / GB, ramGb: 0, scaleGb: 32, markGb: 32 });
   });
 
   it('places a model on the processor against the system memory', () => {
@@ -126,7 +126,7 @@ describe('the bar of a chosen pair', () => {
   });
 
   it('draws nothing for a pair that is not judged, and scales to the pair when the machine does not say', () => {
-    expect(barOf(null, fixturePairs('card24').machine)).toBeNull();
+    expect(barOf(null, fixturePairs('card32').machine)).toBeNull();
     expect(barOf({ kind: 'card', context: 8192, lowered_from: null, card_mib: null, ram_mib: null, gpu_layers: null }, null)).toBeNull();
     expect(barOf({ kind: 'card', context: 8192, lowered_from: null, card_mib: 2048, ram_mib: null, gpu_layers: null }, null)).toEqual({ gpuGb: 2, ramGb: 0, scaleGb: 2, markGb: 2 });
     expect(barOf({ kind: 'unknown', context: 8192, lowered_from: null, card_mib: 2048, ram_mib: 2048, gpu_layers: null }, null)).toBeNull();
@@ -134,8 +134,8 @@ describe('the bar of a chosen pair', () => {
 });
 
 describe('the build of the engine', () => {
-  const machine = fixturePairs('card24').machine;
-  const top = listOf(snapshot('card24'), 'general').top;
+  const machine = fixturePairs('card32').machine;
+  const top = listOf(snapshot('card32'), 'general').top;
 
   it('looks the plan up for an engine the product installs by itself on a PC with a card', () => {
     expect(wantsPlan(top, machine)).toBe(true);
@@ -156,7 +156,7 @@ describe('the build of the engine', () => {
 });
 
 describe('the groups by engine', () => {
-  const general = (): PurposeList => listOf(snapshot('card24'), 'general');
+  const general = (): PurposeList => listOf(snapshot('card32'), 'general');
   const first = pairOf(general(), 'gpt-oss-20b');
   const second = pairOf(general(), 'mistral-small-3.2-24b');
   const third = pairOf(general(), 'qwen3.5-4b');

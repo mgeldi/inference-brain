@@ -10,8 +10,8 @@ import { PairCard } from '../PairCard';
 // The card says what a pair's recommendation rests on, never calls a comparison figure "measured on"
 // this PC, and only the top of the whole list carries "Recommended".
 
-const found = fixturePairs('card24').lists[0]?.top;
-if (found === undefined || found === null) throw new Error('card24 has a top');
+const found = fixturePairs('card32').lists[0]?.top;
+if (found === undefined || found === null) throw new Error('card32 has a top');
 const base: Pair = found;
 const foreign: PairSpeed = {
   kind: 'measured',
