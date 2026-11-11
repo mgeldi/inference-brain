@@ -52,7 +52,11 @@ impl CpuSource {
 /// The first source the daemon may read under `sysfs_root` (`/sys` on a real
 /// machine): the RAPL package counter, else a hwmon package-power input.
 pub(crate) fn detect(sysfs_root: &Path) -> Option<CpuSource> {
-    detect_rapl(sysfs_root).or_else(|| detect_hwmon(sysfs_root))
+    detect_sources(sysfs_root, &sysfs_root.join("class/powercap/intel-rapl:0"))
+}
+
+fn detect_sources(sysfs_root: &Path, rapl_domain: &Path) -> Option<CpuSource> {
+    detect_rapl(rapl_domain).or_else(|| detect_hwmon(sysfs_root))
 }
 
 fn read_u64(path: &Path) -> Option<u64> {
@@ -72,8 +76,7 @@ fn is_source(read: io::Result<String>) -> bool {
 
 /// The counter is root-only on most systems, so only a successful read shows
 /// that the daemon may use it. Without the range it cannot be unwrapped.
-fn detect_rapl(sysfs_root: &Path) -> Option<CpuSource> {
-    let domain = sysfs_root.join("class/powercap/intel-rapl:0");
+fn detect_rapl(domain: &Path) -> Option<CpuSource> {
     let path = domain.join("energy_uj");
     if !is_source(fs::read_to_string(&path)) {
         return None;
@@ -361,7 +364,12 @@ mod tests {
         }
     }
 
-    const RAPL: &str = "class/powercap/intel-rapl:0";
+    const RAPL: &str = "class/powercap/package";
+
+    // Keep the sensor arithmetic portable: Windows cannot create Linux's colon-named domain.
+    fn detect(root: &Path) -> Option<CpuSource> {
+        detect_sources(root, &root.join(RAPL))
+    }
 
     /// What these tests have always compared of a reading: the power and the energy since reset.
     fn basics(reading: Option<CpuReading>) -> Option<(Option<f64>, f64)> {

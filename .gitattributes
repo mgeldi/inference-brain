@@ -1,1 +1,4 @@
 patches/**/*.patch -whitespace
+*.sh text eol=lf
+python-locks/** text eol=lf
+desktop/ui/src/assets/fonts/*.txt text eol=lf

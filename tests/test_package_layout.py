@@ -13,6 +13,7 @@ Run alone: `python3 -B -m unittest tests.test_package_layout`.
 """
 
 import shutil
+import os
 import subprocess
 import tempfile
 import unittest
@@ -60,6 +61,7 @@ def expected_layout(version: str) -> list[str]:
     return sorted(entries)
 
 
+@unittest.skipIf(os.name == "nt", "the Linux tarball plan uses Unix paths and symlinks; Windows uses NSIS")
 class PackagePlanTests(unittest.TestCase):
     """What `--dry-run` promises: the plan of a package, and nothing executed."""
 

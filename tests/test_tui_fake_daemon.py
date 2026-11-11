@@ -55,14 +55,18 @@ def serving(name, *extra):
             deadline = time.monotonic() + PATIENCE
             while not os.path.exists(served.path):
                 if process.poll() is not None:
-                    raise RuntimeError(f"the fake daemon exited with {process.returncode}: {process.stderr.read()}")
+                    error = process.stderr.read()
+                    if "this Python build has no Unix socket support" in error:
+                        raise unittest.SkipTest("this Python build has no Unix socket support")
+                    raise RuntimeError(f"the fake daemon exited with {process.returncode}: {error}")
                 if time.monotonic() > deadline:
                     raise TimeoutError("the fake daemon did not start")
                 time.sleep(0.02)
             yield served
         finally:
-            process.send_signal(signal.SIGTERM)
-            process.wait(timeout=5)
+            if process.poll() is None:
+                process.send_signal(signal.SIGTERM)
+                process.wait(timeout=5)
             served.stderr = process.stderr.read()
             process.stderr.close()
 

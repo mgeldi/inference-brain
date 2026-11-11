@@ -6,6 +6,7 @@ on a fake that accepted the request and stayed; the owner's first real run found
 """
 import os
 import signal
+import socket
 import subprocess
 import sys
 import tempfile
@@ -15,6 +16,7 @@ import unittest
 from tests.test_tui_fake_daemon import PATIENCE, SCRIPT, request, serving
 
 
+@unittest.skipUnless(hasattr(socket, "AF_UNIX"), "this Python build has no Unix socket support")
 class ShutdownTests(unittest.TestCase):
     def test_a_shutdown_request_is_answered_and_then_the_daemon_leaves_and_its_socket_goes(self):
         for extra in ((), ("--animate",)):

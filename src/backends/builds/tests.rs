@@ -869,11 +869,11 @@ fn versions_read_from_text_and_compare_by_component() {
 }
 
 /// Sets the modification time of a file or directory to `seconds` after an arbitrary fixed
-/// instant, through a read-only handle: a descriptor opened for writing can be copied into a child
+/// instant, through a read-only or attribute-only handle: a writable descriptor can enter a child
 /// that another test forks, and a script held that way cannot be run ("Text file busy").
 fn set_modified(path: &Path, seconds: u64) {
     let time = std::time::UNIX_EPOCH + Duration::from_secs(1_000_000 + seconds);
-    std::fs::File::open(path)
+    crate::platform::fs::timestamps::open(path)
         .unwrap()
         .set_modified(time)
         .unwrap();

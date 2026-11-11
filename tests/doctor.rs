@@ -8,6 +8,14 @@ mod common;
 
 use common::tempdir::TempDir;
 
+fn backend_program() -> &'static str {
+    if cfg!(windows) {
+        env!("CARGO_BIN_EXE_ib")
+    } else {
+        "/bin/true"
+    }
+}
+
 struct Fixture {
     dir: TempDir,
     config_path: PathBuf,
@@ -29,9 +37,10 @@ model_dir = {dir:?}
 
 [backends.llama-cpp]
 kind = "llama-cpp"
-program = "/bin/true"
+program = {program:?}
 "#,
-            dir = dir.path().display()
+            dir = dir.path().display(),
+            program = backend_program(),
         );
         for key in ["primary", "safe", "optional"] {
             input.push_str(&format!(
@@ -69,7 +78,7 @@ args = []
 // Native launch calls the real host PPD when enabled. Exercise this unrelated
 // cache fallback in the explicitly guard-disabled suite; guarded lifecycle/cache
 // behavior uses injected providers in supervisor/tests/host_performance.rs.
-#[cfg(not(feature = "host-performance"))]
+#[cfg(all(unix, not(feature = "host-performance")))]
 #[test]
 fn direct_launch_keeps_serving_when_the_optional_cache_directory_is_invalid() {
     let fixture = Fixture::new();
@@ -157,11 +166,9 @@ fn doctor_rejects_unknown_or_conflicting_options() {
 
 #[test]
 fn doctor_rejects_nonexecutable_backend_and_missing_required_projector() {
+    let program = format!("program = {:?}", backend_program());
     for replacement in [
-        (
-            "program = \"/bin/true\"",
-            "program = \"/definitely-missing/server\"",
-        ),
+        (program.as_str(), "program = \"/definitely-missing/server\""),
         (
             "key = \"primary\"",
             "key = \"primary\"\nmmproj = \"missing.gguf\"",

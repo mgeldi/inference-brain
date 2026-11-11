@@ -82,9 +82,8 @@ mod tests {
     #[test]
     fn the_time_advances_with_the_clock() {
         let before = time();
-        let started = std::time::Instant::now();
         crate::testkit::wait_until("the clock to move", crate::testkit::PATIENCE, || {
-            started.elapsed() >= Duration::from_millis(20)
+            time() >= before + Duration::from_millis(20)
         });
         assert!(time() >= before + Duration::from_millis(20));
     }

@@ -411,7 +411,7 @@ class Handler(socketserver.StreamRequestHandler):
             server.shutdown_asked.set()
 
 
-class Server(socketserver.ThreadingMixIn, socketserver.UnixStreamServer):
+class Server(socketserver.ThreadingMixIn, getattr(socketserver, "UnixStreamServer", socketserver.TCPServer)):
     daemon_threads = True
     fake: "Fake"
 
@@ -473,6 +473,8 @@ def main():
     if args.animate and args.fixture not in ANIMATED:
         sys.exit("--animate only applies to " + " and ".join(f"`{name}`" for name in ANIMATED))
     fake = Fake(dashboard, history, old=args.fixture == "old-daemon", gateway=gateway)
+    if not hasattr(socket, "AF_UNIX"):
+        sys.exit("this Python build has no Unix socket support")
     claim(args.socket)
     server = Server(args.socket, fake)
     os.chmod(args.socket, 0o600)

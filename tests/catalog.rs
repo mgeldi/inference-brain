@@ -47,7 +47,7 @@ fn starter_dry_run_resolves_paths_relative_to_catalog_without_spawning() {
                 .unwrap()
         )
     );
-    assert!(preview.contains(root.join("models/example.gguf").to_str().unwrap()));
+    assert!(preview.contains(root.join("models").join("example.gguf").to_str().unwrap()));
     assert!(preview.contains("--alias default"));
     assert!(preview.contains("-c 8192"));
     assert!(!preview.contains("--slot-save-path"));

@@ -17,7 +17,10 @@ Run alone: `python3 -B -m unittest tests.test_check_script_gate`.
 """
 
 import os
-import pty
+try:
+    import pty
+except ImportError:
+    pty = None
 import re
 import shlex
 import shutil
@@ -90,6 +93,8 @@ def run_library_on_a_terminal(call, tmpdir, **extra):
 
     Returns (exit status, what the script wrote to the terminal).
     """
+    if pty is None:
+        raise unittest.SkipTest("this Python build has no POSIX pseudo-terminals")
     script = "set -euo pipefail\n" + LIBRARY + call
     master, slave = pty.openpty()
     try:
@@ -222,7 +227,7 @@ class TestStepsTest(unittest.TestCase):
 
                 def test_needs_a_gpu(self):
                     self.skipTest("this host has no GPU")
-        """))
+        """), encoding="utf-8", newline="\n")
 
         code, out, err = self.run_step(
             sys.executable, "-B", "-m", "unittest", "discover", "-v", "-s", str(suite), "-p", "test_*.py")
@@ -328,7 +333,10 @@ class WineStepTest(unittest.TestCase):
         self.assertIn("display=unset wayland=unset", report)
         self.assertIn("runner=wine", report)
         self.assertIn("overrides=mscoree,mshtml=d;winemenubuilder.exe=d debug=-all", report)
-        prefix = Path(re.search(r"^prefix=(.*)$", report, re.MULTILINE).group(1))
+        value = re.search(r"^prefix=(.*)$", report, re.MULTILINE).group(1)
+        if os.name == "nt":
+            value = re.sub(r"^/([A-Za-z])/", r"\1:/", value)
+        prefix = Path(value)
         self.assertEqual(prefix.parent, self.tmpdir)
         self.assertTrue(prefix.name.startswith("inference-brain-wine."))
         self.assertFalse(prefix.exists(), "the prefix is removed afterwards")

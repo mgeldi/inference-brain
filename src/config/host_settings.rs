@@ -108,7 +108,7 @@ mod tests {
         assert_eq!(load(Some("[settings]\ngpu = 0\n")).host.gpu, Some(0));
 
         // A machine fact: the committed catalog refuses it like any unknown key.
-        let in_catalog = CATALOG.replacen("[settings]\n", "[settings]\ngpu = 1\n", 1);
+        let in_catalog = CATALOG.replacen("[settings]", "[settings]\ngpu = 1\n", 1);
         assert!(parse_config(&in_catalog).is_err());
     }
 
@@ -155,8 +155,7 @@ mod tests {
 
         // A machine fact: the committed catalog refuses both like any unknown key.
         for key in ["threads", "threads_batch"] {
-            let in_catalog =
-                CATALOG.replacen("[settings]\n", &format!("[settings]\n{key} = 8\n"), 1);
+            let in_catalog = CATALOG.replacen("[settings]", &format!("[settings]\n{key} = 8\n"), 1);
             assert!(parse_config(&in_catalog).is_err(), "{key}");
         }
     }

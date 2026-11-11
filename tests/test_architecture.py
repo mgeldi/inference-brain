@@ -332,11 +332,11 @@ def scan(src: Path) -> tuple[list[Edge], set[str], set[str]]:
     for path in source_files(src):
         source = module_of(path, src)
         scanned.add(source)
-        code = production_text(path.read_text())
+        code = production_text(path.read_text(encoding="utf-8"))
         for target, written, offset in crate_paths(code):
             if target != source:
                 line = code.count("\n", 0, offset) + 1
-                edges.append(Edge(source, target, str(path.relative_to(src.parent)), line, written))
+                edges.append(Edge(source, target, path.relative_to(src.parent).as_posix(), line, written))
     return edges, scanned, module_names(src)
 
 

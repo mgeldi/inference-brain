@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 
@@ -8,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 // TypeScript AST, so that the promise is also pinned where ESLint is not run. DESIGN.md "Copy
 // Layer": every label, state name, helper, error, tooltip and unit comes from the catalogs.
 
-const SRC = new URL('../src/', import.meta.url).pathname;
+const SRC = fileURLToPath(new URL('../src/', import.meta.url));
 const ROOTS = ['app', 'components', 'screens'];
 
 /** Props whose value a person reads or hears. */

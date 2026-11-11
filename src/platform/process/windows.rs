@@ -396,9 +396,16 @@ mod tests {
         let path = temp.join("marker");
         let mut owner = fixture("owner", path.as_os_str()).spawn().unwrap();
         let descendant = read_pid(&path);
+        let leaf = open_process(
+            windows_sys::Win32::Storage::FileSystem::SYNCHRONIZE,
+            descendant,
+        );
         owner.kill().unwrap();
         owner.wait().unwrap();
-        assert_dead(descendant);
+        let leaf = leaf.expect("the fixture was running before the owner exited");
+        // SAFETY: the handle was opened while the fixture was alive and remains open for the wait.
+        let state = unsafe { WaitForSingleObject(leaf.as_raw(), 10_000) };
+        assert_eq!(state, 0, "owned descendant {descendant} did not exit");
     }
     #[test]
     fn live_process_identity_and_foreign_kill_rejection() {

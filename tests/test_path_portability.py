@@ -36,6 +36,7 @@ class PathPortabilityTest(unittest.TestCase):
         self.assertEqual(offenders, [])
 
 
+@unittest.skipIf(os.name == "nt", "the Unix shell wrapper is not a Windows entry point")
 class WrapperControlRoutingTest(unittest.TestCase):
     def test_telemetry_is_documented_as_supervisor_control(self):
         result = subprocess.run(

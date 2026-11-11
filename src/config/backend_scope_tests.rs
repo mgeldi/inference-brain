@@ -53,7 +53,7 @@ fn a_level_of_zero_or_a_word_is_refused_with_the_key_named() {
 #[test]
 fn the_catalog_cannot_name_it() {
     let in_catalog = CATALOG.replacen(
-        "[settings]\n",
+        "[settings]",
         "[settings]\nbackend_memory_high_mib = 1024\n",
         1,
     );

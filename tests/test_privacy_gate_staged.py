@@ -13,6 +13,7 @@ on, with synthetic patterns only (the real private pattern file is never read):
 Fixtures are assembled from pieces so this file stays clean under the gate it tests.
 """
 import os
+import shlex
 import shutil
 import stat
 import subprocess
@@ -66,14 +67,14 @@ class GateRepoCase(unittest.TestCase):
         if isinstance(content, bytes):
             path.write_bytes(content)
         else:
-            path.write_text(content)
+            path.write_text(content, encoding="utf-8", newline="\n")
         if stage:
             self.git("add", "--", relative)
         return path
 
     def patterns(self, *lines):
         path = Path(self.temp.name) / "patterns.txt"
-        path.write_text("\n".join(lines) + "\n")
+        path.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
         return path
 
     def gate(self, *flags, patterns=None, **overrides):
@@ -179,6 +180,7 @@ class StagedModeTests(GateRepoCase):
         self.assertEqual(code, 1, output)
         self.assertIn("my notes.txt:2: home-path", output)
 
+    @unittest.skipIf(os.name == "nt", "creating Unix symlinks needs privileges on Windows")
     def test_a_staged_symlink_is_scanned_by_its_target_and_a_lockfile_is_skipped(self):
         (self.repo / "models").symlink_to("/home/" + "alice/models")
         (self.repo / "Cargo.lock").symlink_to("/home/" + "bob/Cargo.lock")
@@ -186,7 +188,7 @@ class StagedModeTests(GateRepoCase):
         self.write("dir/Cargo.lock", HOME_PATH + "\n", stage=True)
         for name in ("models", "Cargo.lock"):
             (self.repo / name).unlink()
-            (self.repo / name).write_text("clean\n")
+            (self.repo / name).write_text("clean\n", encoding="utf-8", newline="\n")
 
         code, output = self.staged()
         self.assertEqual(code, 1, output)
@@ -258,6 +260,7 @@ class FileNameTests(GateRepoCase):
         self.assertNotIn(PRIVATE_WORD, output)
         self.assertNotIn(OTHER_PRIVATE_WORD, output)
 
+    @unittest.skipIf(os.name == "nt", "Windows filenames cannot contain a newline")
     def test_a_name_with_a_newline_keeps_its_own_line(self):
         patterns = self.patterns(PRIVATE_WORD)
         self.write("first\nsecond-" + PRIVATE_WORD, "x\n")
@@ -305,6 +308,7 @@ class MaskedNamesTests(GateRepoCase):
                 self.assertIn("dir-***/notes.txt:1: email", output)
                 self.assertNotIn(PRIVATE_WORD, output)
 
+    @unittest.skipIf(os.name == "nt", "creating Unix symlinks needs privileges on Windows")
     def test_a_symlink_and_a_file_with_nul_bytes_are_masked_by_their_own_names(self):
         patterns = self.patterns(PRIVATE_WORD)
         (self.repo / (PRIVATE_WORD + "-link")).symlink_to("/home/" + "alice/models")
@@ -404,12 +408,14 @@ class Utf16Tests(GateRepoCase):
         shim.write_text(
             "#!/bin/sh\n"
             'case "$*" in *-laPZ*) echo "grep: Perl matching not supported" >&2; exit 2;; esac\n'
-            f'exec {shutil.which("grep")} "$@"\n')
+            f'exec {shlex.quote(Path(shutil.which("grep")).as_posix())} "$@"\n',
+            encoding="utf-8", newline="\n")
         shim.chmod(0o755)
         self.write("notes.txt", self.TEXT.encode("utf-16-le"), stage=True)
         self.write("plain.txt", "clean\n", stage=True)
 
-        code, output = self.gate("--staged", PATH=f"{shim_dir}:{os.environ['PATH']}")
+        code, output = self.gate(
+            "--staged", PATH=os.pathsep.join((str(shim_dir), os.environ["PATH"])))
         self.assertEqual(code, 1, output)
         self.assertIn("notes.txt:1: email", output)
         self.assertNotIn("plain.txt", output)
@@ -487,7 +493,7 @@ class PreCommitHookTests(GateRepoCase):
             destination.chmod(destination.stat().st_mode | stat.S_IXUSR)
         fake_bin = Path(self.temp.name) / "bin"
         fake_bin.mkdir()
-        (fake_bin / "cargo").write_text("#!/bin/sh\nexit 0\n")
+        (fake_bin / "cargo").write_text("#!/bin/sh\nexit 0\n", encoding="utf-8", newline="\n")
         (fake_bin / "cargo").chmod(0o755)
         self.fake_bin = fake_bin
         self.git("config", "core.hooksPath", str(self.repo / ".githooks"))

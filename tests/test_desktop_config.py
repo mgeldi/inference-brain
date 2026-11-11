@@ -33,10 +33,12 @@ import json
 import os
 import re
 import shutil
+import shlex
 import subprocess
 import tempfile
 import tomllib
 import unittest
+from tests.shell_tools import link_tool
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -409,14 +411,14 @@ class FixtureHarnessTest(unittest.TestCase):
         self.assertIn("await import('./fixtureApi')", index)
         for path in sorted((UI / "src").rglob("*.ts*")):
             text = path.read_text()
-            if path == self.API / "index.ts" or path.name.startswith("fixture") or "/__tests__/" in str(path):
+            if path == self.API / "index.ts" or path.name.startswith("fixture") or "__tests__" in path.parts:
                 continue
             self.assertNotIn("fixtureApi", text, f"{path.relative_to(ROOT)} must not name the fixture API")
         self.assertIn("'fixture' : 'tauri'", (UI / "vite.config.ts").read_text())
 
     def test_the_webview_code_calls_no_network_api(self):
         for path in sorted((UI / "src").rglob("*.ts*")):
-            if "/__tests__/" in str(path) or path.name.endswith((".test.ts", ".test.tsx")):
+            if "__tests__" in path.parts or path.name.endswith((".test.ts", ".test.tsx")):
                 continue
             text = path.read_text()
             self.assertIsNone(
@@ -577,7 +579,7 @@ class CheckDesktopScriptTest(unittest.TestCase):
     def run_script(mode):
         with tempfile.TemporaryDirectory(prefix="check-desktop-test-") as directory:
             for tool in ("dirname", "readlink"):
-                os.symlink(shutil.which(tool), Path(directory) / tool)
+                link_tool(shutil.which(tool), Path(directory) / tool)
             env = {"PATH": directory}
             if mode is not None:
                 env["CHECK_DESKTOP"] = mode
@@ -626,15 +628,15 @@ class PnpmStoreTest(unittest.TestCase):
             bin_dir = Path(directory) / "bin"
             bin_dir.mkdir()
             for tool in ("dirname", "readlink", "git"):
-                os.symlink(shutil.which(tool), bin_dir / tool)
+                link_tool(shutil.which(tool), bin_dir / tool)
             record = Path(directory) / "pnpm-arguments"
             for name, body in (
                 ("node", "exit 0"),
                 ("pkg-config", "exit 0"),
-                ("pnpm", f'echo "$@" >> {record}; exit 1'),
+                ("pnpm", f'echo "$@" >> {shlex.quote(record.as_posix())}; exit 1'),
             ):
                 stub = bin_dir / name
-                stub.write_text("#!/bin/sh\n" + body + "\n")
+                stub.write_text("#!/bin/sh\n" + body + "\n", encoding="utf-8", newline="\n")
                 stub.chmod(0o755)
             env = {"PATH": str(bin_dir), "HOME": directory, "CHECK_DESKTOP": "1"}
             if store is not None:
@@ -643,7 +645,7 @@ class PnpmStoreTest(unittest.TestCase):
                 [shutil.which("bash"), str(ROOT / "scripts" / "check-desktop.sh")],
                 env=env, text=True, capture_output=True, timeout=30, check=False,
             )
-            arguments = record.read_text() if record.exists() else ""
+            arguments = record.read_text().replace("\\", "/") if record.exists() else ""
         return result.returncode, result.stderr, arguments
 
     def test_the_install_names_a_store_outside_the_repository(self):

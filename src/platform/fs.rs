@@ -34,6 +34,8 @@ mod regular;
 pub(crate) use regular::open_regular_within;
 mod space;
 pub(crate) use space::free_bytes;
+#[cfg(test)]
+pub(crate) mod timestamps;
 #[cfg(target_os = "linux")]
 pub(crate) use space::{FilesystemKind, filesystem_kind};
 

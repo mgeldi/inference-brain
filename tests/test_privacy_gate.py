@@ -411,6 +411,7 @@ class PrivacyGateTests(unittest.TestCase):
         code, output = self.gate()
         self.assertEqual(code, 0, output)
 
+    @unittest.skipIf(os.name == "nt", "this fixture needs distinct filenames differing only by case")
     def test_no_comparison_in_the_script_ignores_case_globally(self):
         # A global `nocasematch` made `==` and `case` patterns case-insensitive too.
         self.write("cargo.lock", HOME_PATH + "\n", track=True)

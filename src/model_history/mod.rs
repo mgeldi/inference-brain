@@ -1784,7 +1784,7 @@ mod tests {
     fn transient_write_failure_keeps_counters_and_recovers_on_later_flush() {
         let directory = TempDir::new("model-history");
         let path = directory.path().join("model-speeds.json");
-        let history = ModelHistory::open(Some(path));
+        let history = ModelHistory::open(Some(path.clone()));
         let active = identity("model", 10, 1);
         history
             .start_session(
@@ -1799,16 +1799,16 @@ mod tests {
             .observe(&snapshot(&active, Some(10), Some(1.0), None, None), 1)
             .unwrap();
 
-        let moved = directory.path().with_extension("moved");
-        crate::platform::fs::replace(directory.path(), &moved).unwrap();
+        // Obstruct only the destination: Windows keeps the history's lock file open.
+        fs::create_dir(&path).unwrap();
         let failure = history.flush(true, 2).unwrap_err();
-        assert_eq!(failure.code(), "history_io");
+        assert_eq!(failure.code(), "history_file_unsafe");
         assert!(
-            std::error::Error::source(&failure).is_some(),
-            "an I/O failure keeps the operating-system error as its source"
+            matches!(failure, HistoryError::NotRegularFile { .. }),
+            "an obstructed destination keeps the counters available for retry"
         );
         assert!(history.persistence().dirty);
-        crate::platform::fs::replace(&moved, directory.path()).unwrap();
+        fs::remove_dir(&path).unwrap();
 
         assert!(history.flush(true, 3).unwrap());
         assert!(!history.persistence().dirty);

@@ -32,6 +32,7 @@ import subprocess
 import tempfile
 import tomllib
 import unittest
+from tests.shell_tools import link_tool
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -117,10 +118,10 @@ def run_fragment(text, tools, env=None, step_body='printf "RAN %s\\n" "$*"'):
     with tempfile.TemporaryDirectory(prefix="check-script-test-") as directory:
         bin_dir = Path(directory)
         for real in ("grep", "mktemp", "rm", "timeout", "tr"):
-            os.symlink(shutil.which(real), bin_dir / real)
+            link_tool(shutil.which(real), bin_dir / real)
         for name, body in tools.items():
             tool = bin_dir / name
-            tool.write_text("#!/bin/sh\n" + body + "\n")
+            tool.write_text("#!/bin/sh\n" + body + "\n", encoding="utf-8", newline="\n")
             tool.chmod(0o755)
         script = (
             "set -euo pipefail\n"

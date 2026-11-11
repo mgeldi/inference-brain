@@ -22,6 +22,7 @@ ENTRY_TEMPLATE = ROOT / "assets" / "io.github.mgeldi.inference-brain.desktop.in"
 TOOLS = ("dirname", "sed", "readlink", "cat", "mkdir", "ls")
 
 
+@unittest.skipIf(os.name == "nt", "the Unix launcher installer uses Unix paths and symlinks; Windows uses NSIS")
 class InstallAppTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory(prefix="inference-install-app-")
