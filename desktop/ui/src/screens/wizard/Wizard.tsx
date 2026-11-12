@@ -5,6 +5,7 @@
 // actions that already exist (install or adopt an engine, add a model file, edit a model, start it)
 // and the pieces of the screens they belong to; nothing is forked.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useLocation } from 'react-router';
 
 import { useAppState } from '../../app/AppContext';
 import { Skeleton } from '../../components/ui/Skeleton';
@@ -15,7 +16,7 @@ import { EngineStep } from './EngineStep';
 import { LoadStep } from './LoadStep';
 import { MemoryStep } from './MemoryStep';
 import { ModelStep } from './ModelStep';
-import type { Nav } from './nav';
+import { wizardAskOf, type Nav } from './nav';
 import { RecommendStep } from './RecommendStep';
 import { START_WAIT_MS, startStepOf, stateKnown } from './startStep';
 import { NO_SETUP, type SetupMemory } from './setupJob';
@@ -38,7 +39,11 @@ export function Wizard() {
   const product = useAppState((state) => state.product);
   const dashboard = useAppState((state) => state.dashboard);
   const connection = useAppState((state) => state.connection);
-  const [step, setStep] = useState<StepId | null>(null);
+  // A screen that sends the person here for one pair (WIN-115) opens the recommendation with it chosen,
+  // so its setup is this one: the size and the time before the start, the progress, the cancel.
+  const asked: unknown = useLocation().state;
+  const ask = useMemo(() => wizardAskOf(asked), [asked]);
+  const [step, setStep] = useState<StepId | null>(ask === null ? null : ask.step);
   const [chosen, setChosen] = useState<string | null>(null);
   const [engineHint, setEngineHint] = useState<string | null>(null);
   const [setup, setSetup] = useState<SetupMemory>(NO_SETUP);
@@ -95,6 +100,7 @@ export function Wizard() {
       },
       modelKey,
       chooseModel: setChosen,
+      pairHint: ask?.pair ?? null,
       engineHint,
       hintEngine: setEngineHint,
       scan,
@@ -109,7 +115,7 @@ export function Wizard() {
         },
       },
     };
-  }, [step, go, modelKey, engineHint, scan, starter, setup]);
+  }, [step, go, modelKey, engineHint, scan, starter, setup, ask]);
 
   if (product === null || step === null || nav === null) return <Waiting />;
   switch (step) {

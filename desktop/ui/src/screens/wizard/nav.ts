@@ -26,4 +26,19 @@ export interface Nav {
   readonly scan: Scan;
   readonly starter: Starter;
   readonly setup: SetupLedger;
+  /** The pair another screen sent the person here to set up ("Suitable for this PC"): the step it opens on chooses it. */
+  readonly pairHint?: string | null;
+}
+
+/** What another screen hands the wizard in the location's state: open on the recommendation, with this pair chosen. */
+export interface WizardAsk {
+  readonly step: 'recommend';
+  readonly pair: string;
+}
+
+/** The ask of a location's state, when it is one. */
+export function wizardAskOf(state: unknown): WizardAsk | null {
+  if (typeof state !== 'object' || state === null) return null;
+  const { step, pair } = state as { readonly step?: unknown; readonly pair?: unknown };
+  return step === 'recommend' && typeof pair === 'string' && pair !== '' ? { step, pair } : null;
 }

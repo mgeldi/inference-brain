@@ -81,6 +81,7 @@ export const recipes = {
     setUp: 'Set up',
     setUpNamed: 'Set up {model}',
     settingUp: 'Setting up',
+    settingUpNamed: 'Show the setup of {model}',
     pairsLabel: 'Recommended for this PC',
     failed: 'The tested suggestions could not be read.',
   },

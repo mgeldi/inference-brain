@@ -82,6 +82,7 @@ export const recipesDe: Catalog['recipes'] = {
     setUp: 'Einrichten',
     setUpNamed: '{model} einrichten',
     settingUp: 'Wird eingerichtet',
+    settingUpNamed: 'Einrichtung von {model} ansehen',
     pairsLabel: 'Empfehlungen für diesen PC',
     failed: 'Die getesteten Vorschläge ließen sich nicht lesen.',
   },

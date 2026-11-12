@@ -64,6 +64,14 @@ export function initialChoice(list: PurposeList): string | null {
 }
 
 /** The chosen pair among the choices and the engine groups; the top when the id is not (or no longer) one of them. */
+/** The purpose whose list offers the pair `id`, among its choices or its engines' groups; `null` when none does. */
+export function purposeOfPair(product: { readonly pairs: { readonly lists: readonly PurposeList[] } }, id: string | null): PurposeId | null {
+  if (id === null) return null;
+  const offers = (list: PurposeList): boolean => [...choicesOf(list), ...engineGroupsOf(list).flatMap((group) => group.pairs)].some((pair) => pair.id === id);
+  const purpose = product.pairs.lists.find(offers)?.purpose ?? null;
+  return purpose === 'general' || purpose === 'coding' ? purpose : null;
+}
+
 export function chosenPair(list: PurposeList, id: string | null): Pair | null {
   const choices = choicesOf(list);
   const grouped = engineGroupsOf(list).flatMap((group) => group.pairs);

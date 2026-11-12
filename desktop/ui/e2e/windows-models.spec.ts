@@ -47,3 +47,17 @@ test('the sidebar does not call the card tight while its own model fills it', as
   await expect(meter).toBeVisible();
   await expect(meter).not.toContainText('Knapp');
 });
+
+test('"Set up" of a suggestion opens the setup on that pair and starts nothing yet', async ({ page }) => {
+  // WIN-115: the row started an 87 GB download at once, with no size, no progress and no cancel. It
+  // leads into the setup's own step, which shows the size and the time first and then the progress.
+  await open(page);
+  const table = page.getByRole('table', { name: 'Empfehlungen für diesen PC' });
+  const button = table.getByRole('button', { name: /einrichten$/ }).first();
+  const label = (await button.getAttribute('aria-label'))?.replace(/ einrichten$/, '') ?? '';
+  expect(label).not.toBe('');
+  await button.click();
+  await expect(page).toHaveURL(/#\/wizard$/);
+  await expect(page.getByRole('radio', { checked: true }).filter({ hasText: label })).toHaveCount(1);
+  await expect(page.getByRole('heading', { name: /wird eingerichtet/ })).toHaveCount(0);
+});

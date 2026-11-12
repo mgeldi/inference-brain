@@ -1,26 +1,28 @@
 // The recommendation's pairs as the rows of "Suitable for this PC", where the tuning recipes have none
 // for this PC (`pairRows.ts` says which and why). A row is the pair as the setup wizard words it:
 // the model's name and summary, its quant, its size, where it runs, and the line of quality, speed and
-// memory under it. Its action is the one-button setup of that pair (engine, download, preparation,
-// row and start, `IbApi.pairs`), and a pair the setup cannot do by itself, or a shell without it, is
-// downloaded through the Hugging Face panel "Add model" has. While its setup runs the row says so.
+// memory under it. Its action opens the setup's own recommendation step with that pair chosen, so the
+// one-button setup (engine, download, preparation, row and start, `IbApi.pairs`) is the one the setup
+// shows: its size and time before the start, its progress and its cancel that asks first (WIN-115). A
+// pair the setup cannot do by itself, or a shell without it, is downloaded through the Hugging Face
+// panel "Add model" has. While its setup runs the row's button leads to that progress.
 import { Download, Rocket } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
+import { useNavigate } from 'react-router';
 
 import type { JobSnapshot, ModelRow, Pair, PurposeList } from '../../api';
 import { useApi } from '../../app/AppContext';
+import { WIZARD } from '../../app/routes';
 import type { FitTone } from '../../components/state/FitLabel';
 import { FitLabel } from '../../components/state/FitLabel';
 import { StateGlyph } from '../../components/state/StateGlyph';
-import { StatusPill } from '../../components/state/StatusPill';
 import { Button } from '../../components/ui/Button';
 import { TableFrame } from '../../components/ui/Table';
 import { ROW_COLUMN_HIDING } from '../../components/domain/ModelRow';
 import type { I18n } from '../../i18n';
 import { useI18n } from '../../i18n/react';
-import { wordsOfRejection } from '../engines/jobs';
 import { bytesText } from '../models/words';
-import { requestOf } from '../wizard/pairs';
+import type { WizardAsk } from '../wizard/nav';
 import { compactWords } from '../wizard/pairWords';
 import { pairSuggestionsOf, runningSetupOf } from './pairRows';
 import { CELL, GRID } from './suggestionGrid';
@@ -53,29 +55,20 @@ function PairRow({ pair, running, onGet }: RowProps) {
   const i18n = useI18n();
   const { t } = i18n;
   const api = useApi();
-  const [starting, setStarting] = useState(false);
-  const [refusal, setRefusal] = useState<string | null>(null);
-  const request = pair.setup.kind === 'one_button' ? requestOf(pair) : null;
+  const navigate = useNavigate();
+  const oneButton = pair.setup.kind === 'one_button' && api.pairs !== undefined;
   const verdict = placementVerdict(pair, i18n);
-  const setUp = (): void => {
-    if (request === null || api.pairs === undefined) return;
-    setStarting(true);
-    setRefusal(null);
-    api.pairs.setUp(request).then(
-      () => {
-        setStarting(false);
-      },
-      (rejection: unknown) => {
-        setRefusal(wordsOfRejection(rejection));
-        setStarting(false);
-      },
-    );
+  const openSetup = (): void => {
+    const ask: WizardAsk = { step: 'recommend', pair: pair.id };
+    void navigate(WIZARD.path, { state: ask });
   };
   const action =
     running !== null ? (
-      <StatusPill state="loading" label={t('recipes.suggestions.settingUp')} />
-    ) : request !== null && api.pairs !== undefined ? (
-      <Button size="sm" icon={Rocket} busy={starting} aria-label={t('recipes.suggestions.setUpNamed', { model: pair.label })} onClick={setUp}>
+      <Button size="sm" busy aria-label={t('recipes.suggestions.settingUpNamed', { model: pair.label })} onClick={openSetup}>
+        {t('recipes.suggestions.settingUp')}
+      </Button>
+    ) : oneButton ? (
+      <Button size="sm" icon={Rocket} aria-label={t('recipes.suggestions.setUpNamed', { model: pair.label })} onClick={openSetup}>
         {t('recipes.suggestions.setUp')}
       </Button>
     ) : (
@@ -123,11 +116,6 @@ function PairRow({ pair, running, onGet }: RowProps) {
       <div role="row">
         <div role="cell" className="px-4 pb-3 pl-[42px] text-xs leading-4 text-fg-3">
           {compactWords(i18n, pair)}
-          {refusal === null ? null : (
-            <p role="alert" className="m-0 mt-1 text-bad-fg">
-              {refusal}
-            </p>
-          )}
         </div>
       </div>
     </div>
