@@ -31,7 +31,7 @@ export const wizard = {
     startFailed: 'The background service could not be started. Details are in the logs.',
   },
   check: {
-    title: 'Welcome. First a look at this PC',
+    title: 'A look at this PC',
     lead: 'Inference Brain runs AI models right on this PC, without a cloud. Apps connect to it through an address. This is what the check found:',
     group: 'This PC',
     gpu: 'Graphics card',

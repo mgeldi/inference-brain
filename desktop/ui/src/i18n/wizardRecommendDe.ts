@@ -6,7 +6,8 @@ import type { Catalog } from './en';
 
 export const recommendDe: Catalog['wizard']['recommend'] = {
   title: 'Empfehlung für diesen PC',
-  lead: 'Ein Modell und eine Engine, die zu diesem PC passen. Ein Knopf richtet beides ein und startet das Modell.',
+  lead: 'Inference Brain lässt KI-Modelle direkt auf diesem PC laufen, ohne Cloud. Empfohlen wird ein Modell mit passender Engine. Ein Knopf richtet beides ein und startet das Modell.',
+  pc: { label: 'Dieser PC', noCard: 'Keine Grafikkarte', ram: '{ram} Arbeitsspeicher', details: 'Details zum PC' },
   purpose: {
     label: 'Vor allem für',
     general: 'Alltag',

@@ -186,7 +186,6 @@ test.describe('the wizard installs Strata the same way', () => {
     await page.emulateMedia({ colorScheme: theme });
     await page.goto(`/?${query}&theme=${theme}#/wizard`);
     await ready(page);
-    await primary(page).click();
     await chooseManually(page);
     await expect(strata(page)).toBeVisible();
   }

@@ -40,7 +40,6 @@ async function open(page: Page, pairsetup: string, lang: Lang = 'en', theme: (ty
   await page.goto(`/?scenario=empty&lang=${lang}&theme=${theme}&pairsetup=${pairsetup}#/wizard`);
   await ready(page);
   await expect(heading(page)).toBeVisible();
-  await primary(page).click();
   await expect.poll(() => stepNumber(page)).toBe(2);
 }
 

@@ -7,7 +7,8 @@
 
 export const recommend = {
   title: 'Recommended for this PC',
-  lead: 'A model and an engine that suit this PC. One button sets up both and starts the model.',
+  lead: 'Inference Brain runs AI models right on this PC, without a cloud. The recommendation is a model with a matching engine. One button sets up both and starts the model.',
+  pc: { label: 'This PC', noCard: 'No graphics card', ram: '{ram} of memory', details: 'PC details' },
   purpose: {
     label: 'Mostly for',
     general: 'Everyday use',

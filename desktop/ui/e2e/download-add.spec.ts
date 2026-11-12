@@ -142,7 +142,6 @@ async function modelStep(page: Page, query: string): Promise<void> {
   await page.goto(`/?${query}#/wizard`);
   await ready(page);
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-  await primary(page).click();
   await chooseManually(page);
   await expect(page.getByRole('radio').first()).toBeVisible();
   // The library recommends an engine that is adopted for the fixture machine; these runs install llama.cpp.

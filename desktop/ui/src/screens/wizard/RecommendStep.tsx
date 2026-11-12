@@ -20,7 +20,7 @@ import { PairCard } from './PairCard';
 import { choicesOf, chosenPair, engineGroupsOf, listOf, primaryOf, requestOf, usesProcessor } from './pairs';
 import { judgedWords } from './pairWords';
 import { RecommendSetup } from './RecommendSetup';
-import { ByHand, Notes, NothingFits, Purposes } from './RecommendParts';
+import { ByHand, Notes, NothingFits, PcLine, Purposes } from './RecommendParts';
 import { setupViewOf } from './setupJob';
 import { StepHead, StepShell, type Primary } from './StepShell';
 import { usePlanBuild } from './usePlanBuild';
@@ -89,6 +89,12 @@ function RecommendChoice({ product, nav }: { readonly product: ProductSnapshot; 
   return (
     <StepShell step="recommend" onGo={nav.go} onBack={nav.back} primary={primary}>
       <StepHead title={t('wizard.recommend.title')} lead={t('wizard.recommend.lead')} leadQuietWhenShort />
+      <PcLine
+        product={product}
+        onDetails={() => {
+          nav.go('check');
+        }}
+      />
       {judged === null ? null : <Note className="mb-4">{judged}</Note>}
       <Purposes
         value={purpose}

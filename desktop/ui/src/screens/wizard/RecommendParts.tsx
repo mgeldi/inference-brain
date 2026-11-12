@@ -2,17 +2,41 @@
 // is set up by hand, the verdict when nothing fits, and the notes under the list.
 import { Lock } from 'lucide-react';
 
-import type { Pair, PairMachine, PurposeList } from '../../api';
+import type { Pair, PairMachine, ProductSnapshot, PurposeList } from '../../api';
 import type { PurposeId } from '../../api/pairs';
+import { StateGlyph } from '../../components/state/StateGlyph';
 import { Verdict } from '../../components/state/Verdict';
+import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { Icon } from '../../components/ui/Icon';
 import { Note } from '../../components/ui/Note';
 import { SegmentedControl } from '../../components/ui/SegmentedControl';
 import { Tag } from '../../components/ui/Tag';
 import { useI18n } from '../../i18n/react';
+import { MIDDLE_DOT } from '../../lib/symbols';
+import { gbText } from '../models/words';
+import { pcFactsOf } from './pc';
 import { PURPOSE_ORDER } from './pairs';
 import { basisWords, leftOutWords, manualName, manualWords, nothingWords, roleWords } from './pairWords';
+
+/** This PC in one line, above the recommendation; "PC details" leads back to the first step. Hidden in a low window. */
+export function PcLine({ product, onDetails }: { readonly product: ProductSnapshot; readonly onDetails: () => void }) {
+  const i18n = useI18n();
+  const { t } = i18n;
+  const pc = pcFactsOf(product.hardware);
+  const card = pc.gpu === null ? t('wizard.recommend.pc.noCard') : pc.gpu.gb === null ? pc.gpu.name : `${pc.gpu.name} ${MIDDLE_DOT} ${gbText(i18n, pc.gpu.gb)}`;
+  const value = pc.ramGb === null ? card : `${card} ${MIDDLE_DOT} ${t('wizard.recommend.pc.ram', { ram: gbText(i18n, pc.ramGb) })}`;
+  return (
+    <div data-pc-line className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-line bg-surface px-3 py-2 text-sm [@media(max-height:600px)]:hidden">
+      <StateGlyph name={pc.gpu === null ? 'half' : 'ready'} />
+      <span className="text-fg-2">{t('wizard.recommend.pc.label')}</span>
+      <span className="min-w-0 text-fg [overflow-wrap:anywhere]">{value}</span>
+      <Button variant="ghost" size="sm" className="ml-auto" onClick={onDetails}>
+        {t('wizard.recommend.pc.details')}
+      </Button>
+    </div>
+  );
+}
 
 /** "Mostly for" and the two purposes: component state only, nothing stores it. */
 export function Purposes({ value, onChange }: { readonly value: PurposeId; readonly onChange: (purpose: PurposeId) => void }) {

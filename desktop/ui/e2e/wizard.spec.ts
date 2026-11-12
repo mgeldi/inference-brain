@@ -58,6 +58,12 @@ async function open(page: Page, query: string, theme: Theme = 'dark'): Promise<v
   await expect(heading(page)).toBeVisible();
 }
 
+/** The window opens on the recommendation (the second step); Back leads to the check, the first. */
+async function toCheck(page: Page): Promise<void> {
+  await back(page).click();
+  await expect.poll(() => stepNumber(page)).toBe(1);
+}
+
 /** Goes from the shown step to the one `to`, doing for each what a person does. */
 async function advance(page: Page, to: number): Promise<void> {
   while ((await stepNumber(page)) < to) {
@@ -124,6 +130,7 @@ for (const theme of THEMES) {
       const seen = await watch(page, baseURL ?? '');
       await open(page, `scenario=empty&lang=${lang}`, theme);
       await expect(page.locator('ol:has([aria-current="step"]) > li')).toHaveCount(7);
+      await toCheck(page);
       for (let step = 1; step <= 7; step += 1) {
         await advance(page, step);
         expect(await stepNumber(page)).toBe(step);
@@ -151,6 +158,7 @@ test.describe('a 720 x 450 window at 2x (a 1440 x 900 window at 200 % zoom)', ()
 
   test('does not overflow and stays readable on the steps that hold the most', async ({ page }) => {
     await open(page, 'scenario=empty&lang=en');
+    await toCheck(page);
     for (const step of [1, 4, 5] as const) {
       await advance(page, step);
       await settled(page);
@@ -199,6 +207,7 @@ test.describe('a_finished_engine_step_is_skipped_on_resume', () => {
 test.describe('adopt_registers_in_place_and_copies_nothing', () => {
   test('a found llama-server is adopted where it stands, and a chosen file is registered by its own path', async ({ page }) => {
     await open(page, 'scenario=empty&lang=en');
+    await toCheck(page);
     // The scan says what it found, and that nothing is copied.
     await expect(page.getByText('LM Studio found: 4 models')).toBeVisible();
     await expect(page.getByText('llama-server found on this PC')).toBeVisible();
@@ -419,7 +428,10 @@ test.describe('the_wizard_runs_to_the_end_in_the_fixture_without_a_daemon', () =
     await page.goto('/?scenario=empty&lang=en&theme=dark');
     await ready(page);
     await expect(page).toHaveURL(/#\/wizard$/);
-    await expect(heading(page)).toHaveText('Welcome. First a look at this PC');
+    // It opens on the recommendation; the check before it is the first step.
+    await expect(heading(page)).toHaveText('Recommended for this PC');
+    await toCheck(page);
+    await expect(heading(page)).toHaveText('A look at this PC');
     await expect(back(page)).toBeDisabled();
     await advance(page, 7);
     const done = await product(page);
@@ -438,6 +450,7 @@ test.describe('the_wizard_runs_to_the_end_in_the_fixture_without_a_daemon', () =
 
   test('works without the scan and the recipes: it says what it cannot tell and the file still goes in', async ({ page }) => {
     await open(page, 'scenario=empty&lang=en&setup=off');
+    await toCheck(page);
     await expect(page.getByText('Looking for installs of other programs is not available in this build yet.')).toBeVisible();
     await advance(page, 4);
     await expect(page.getByText('This list has no tested models for the selected engine. Search Hugging Face or choose a model file you already have.')).toBeVisible();
@@ -447,13 +460,15 @@ test.describe('the_wizard_runs_to_the_end_in_the_fixture_without_a_daemon', () =
 
   test('a machine with nothing from other programs says so', async ({ page }) => {
     await open(page, 'scenario=empty&lang=en&found=none');
+    await toCheck(page);
     await expect(page.getByText('Nothing from other programs was found on this PC.')).toBeVisible();
   });
 
   test('the language can be chosen on the first step and the page follows at once', async ({ page }) => {
     await open(page, 'scenario=empty&lang=en');
+    await toCheck(page);
     await page.getByRole('radio', { name: 'Deutsch' }).click();
-    await expect(heading(page)).toHaveText('Willkommen. Zuerst ein Blick auf den PC');
+    await expect(heading(page)).toHaveText('Ein Blick auf diesen PC');
     expect(await calls(page)).toContain('prefs.set');
   });
 

@@ -62,8 +62,10 @@ describe('a_finished_engine_step_is_skipped_on_resume', () => {
     // The pairs are the library's list for this PC: with a top pair for either purpose the setup finishes there; without, at the model.
     expect(resumeStep({ engine: true, model: false, pairs: true, setupJob: null, live: 'none' })).toBe('recommend');
     expect(resumeStep({ engine: true, model: false, pairs: false, setupJob: null, live: 'none' })).toBe('model');
-    // A machine with no engine starts over, and one with a model is placed by what the daemon does with it: the pairs do not matter.
-    expect(resumeStep({ engine: false, model: false, pairs: true, setupJob: null, live: 'none' })).toBe('check');
+    // A recommendation opens first even before an engine is there (the PC is one line above it); without one the PC check opens.
+    expect(resumeStep({ engine: false, model: false, pairs: true, setupJob: null, live: 'none' })).toBe('recommend');
+    expect(resumeStep({ engine: false, model: false, pairs: false, setupJob: null, live: 'none' })).toBe('check');
+    // A machine with a model is placed by what the daemon does with it: the pairs do not matter.
     expect(resumeStep({ engine: true, model: true, pairs: true, setupJob: null, live: 'stopped' })).toBe('memory');
     expect(resumeStep({ engine: true, model: true, pairs: true, setupJob: null, live: 'ready' })).toBe('done');
   });

@@ -21,8 +21,7 @@ async function openEngineStep(page: Page, query: string, theme: (typeof THEMES)[
   await page.emulateMedia({ colorScheme: theme });
   await page.goto(`/?${query}&theme=${theme}#/wizard`);
   await ready(page);
-  // The check, then the recommendation, which "Choose manually" passes: the engine step is the third.
-  await primary(page).click();
+  // The window opens on the recommendation, which "Choose manually" passes: the engine step is the third.
   await chooseManually(page);
   await expect(page.getByRole('radio').first()).toBeVisible();
 }

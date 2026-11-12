@@ -18,7 +18,6 @@ async function openEngineStep(page: Page, query: string, theme: Theme = 'dark'):
   await page.emulateMedia({ colorScheme: theme });
   await page.goto(`/?${query}&theme=${theme}#/wizard`);
   await ready(page);
-  await primary(page).click();
   await chooseManually(page);
   await expect(page.getByRole('radio').first()).toBeVisible();
 }

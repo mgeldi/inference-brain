@@ -42,13 +42,14 @@ function stepNumber(page: Page): Promise<number> {
   });
 }
 
-/** The recommendation step on an empty machine: the first step, then "Continue". */
+/** The recommendation step on an empty machine: the window opens on it; where the library has none (`pairs=off`, `pairs=none`) it opens on the check and "Continue" leads there. */
 async function open(page: Page, query = '', theme: Theme = 'dark', lang: Lang = 'en'): Promise<void> {
   await page.emulateMedia({ colorScheme: theme });
   await page.goto(`/?scenario=empty&lang=${lang}&theme=${theme}${query === '' ? '' : `&${query}`}#/wizard`);
   await ready(page);
   await expect(heading(page)).toBeVisible();
-  await primary(page).click();
+  await expect.poll(() => stepNumber(page)).toBeGreaterThan(0);
+  if ((await stepNumber(page)) === 1) await primary(page).click();
   await expect.poll(() => stepNumber(page)).toBe(2);
   if (lang !== 'xx') await expect(heading(page)).toHaveText(lang === 'de' ? 'Empfehlung für diesen PC' : 'Recommended for this PC');
 }
@@ -73,19 +74,38 @@ async function shot(page: Page, name: string, size?: { width: number; height: nu
 const fact = (card: Locator, key: string): Locator => card.locator(`[data-fact="${key}"]`);
 
 test.describe('the recommendation comes after the check', () => {
-  test('"Continue" of the first step lands on it: no counter, with seven steps in the list', async ({ page }) => {
+  test('the window opens on it: no counter, with seven steps in the list', async ({ page }) => {
     await page.goto('/?scenario=empty&lang=en&theme=dark#/wizard');
     await ready(page);
     await expect(page.locator('ol:has([aria-current="step"]) > li')).toHaveCount(7);
-    await primary(page).click();
     await expect.poll(() => stepNumber(page)).toBe(2);
     await expect(footer(page)).not.toContainText('Step 2 of 7');
     await expect(rail(page).getByText('Only with ‘Choose manually’')).toHaveCount(3);
     await expect(heading(page)).toHaveText('Recommended for this PC');
     await expect(rail(page).getByText('Recommendation', { exact: true })).toBeVisible();
     await expect(rail(page).getByText('Model and engine together')).toBeVisible();
-    // The first step is a finished one now: it can be gone back to.
+    // The first step is a finished one: it can be gone back to, from the rail and from the line about this PC.
     await expect(rail(page).getByRole('button')).toHaveCount(1);
+  });
+
+  test('says this PC in one line above the choice, and "PC details" leads to the check', async ({ page }) => {
+    await open(page);
+    const line = page.locator('[data-pc-line]');
+    await expect(line).toContainText('This PC');
+    await expect(line).toContainText('GeForce RTX 5090');
+    await expect(line).toContainText('of memory');
+    await line.getByRole('button', { name: 'PC details' }).click();
+    await expect.poll(() => stepNumber(page)).toBe(1);
+    await expect(heading(page)).toHaveText('A look at this PC');
+    await primary(page).click();
+    await expect.poll(() => stepNumber(page)).toBe(2);
+  });
+
+  test('opens on the check where the library has no recommendation to show', async ({ page }) => {
+    await page.goto('/?scenario=empty&lang=en&theme=dark&pairs=none#/wizard');
+    await ready(page);
+    await expect.poll(() => stepNumber(page)).toBe(1);
+    await expect(heading(page)).toHaveText('A look at this PC');
   });
 
   test('"Choose manually" leads into the engine step, and Back from there returns to the recommendation', async ({ page }) => {
@@ -347,7 +367,6 @@ test.describe('an engine that would run on the processor of a PC with a card', (
       const snapshot = await api.productSnapshot();
       api.push({ kind: 'product', snapshot: { ...snapshot, hardware: { ...snapshot.hardware, gpu: [] } } });
     });
-    await primary(page).click();
     await expect.poll(() => stepNumber(page)).toBe(2);
     // The top pair is Strata's, which this caution does not touch; the pair of llama.cpp beside it carries the caution.
     await cards(page).nth(1).click();

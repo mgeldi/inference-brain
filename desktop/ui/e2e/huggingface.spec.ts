@@ -469,7 +469,6 @@ async function modelStep(page: Page, query: string, theme: Theme = 'dark'): Prom
       return original(action);
     };
   });
-  await primary(page).click();
   await chooseManually(page);
   await expect(page.getByRole('radio').first()).toBeVisible();
   // The library recommends an engine that is adopted for the fixture machine; these runs install llama.cpp.

@@ -60,9 +60,9 @@ export function resumeStep(facts: Facts): StepId {
   // A setup that runs, or stopped at a part, is finished or retried where its progress is shown. It is asked
   // before the engine: on a first run the chain is installing the engine, which is not there yet.
   if (facts.setupJob !== null) return 'recommend';
-  if (!facts.engine) return 'check';
-  // An engine and no model: the recommendation finishes the setup when there is one to make.
-  return facts.pairs ? 'recommend' : 'model';
+  // The window opens on the recommendation when there is one: the PC check is one line above it.
+  if (facts.pairs) return 'recommend';
+  return facts.engine ? 'model' : 'check';
 }
 
 export function indexOfStep(step: StepId): number {

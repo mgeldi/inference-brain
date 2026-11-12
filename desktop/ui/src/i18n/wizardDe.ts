@@ -31,7 +31,7 @@ export const wizardDe: Catalog['wizard'] = {
     startFailed: 'Der Hintergrunddienst konnte nicht gestartet werden. Details stehen in den Logs.',
   },
   check: {
-    title: 'Willkommen. Zuerst ein Blick auf den PC',
+    title: 'Ein Blick auf diesen PC',
     lead: 'Inference Brain lässt KI-Modelle direkt auf diesem PC laufen, ohne Cloud. Apps verbinden sich danach über eine Adresse. Die Prüfung hat das gefunden:',
     group: 'Dieser PC',
     gpu: 'Grafikkarte',

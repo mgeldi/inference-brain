@@ -45,12 +45,12 @@ async function openFirstRun(page: Page, shape: Shape = 'missing', query = 'lang=
 }
 
 test.describe('the first run without a daemon', () => {
-  test('opens the first step at once, with no skeletons and no banner', async ({ page, baseURL }) => {
+  test('opens the recommendation at once, with no skeletons and no banner', async ({ page, baseURL }) => {
     const seen = await watch(page, baseURL ?? '');
     await openFirstRun(page);
 
-    await expect(heading(page)).toHaveText('Welcome. First a look at this PC');
-    await expect(here(page)).toContainText('Check this PC');
+    await expect(heading(page)).toHaveText('Recommended for this PC');
+    await expect(here(page)).toContainText('Recommendation');
     await expect(page.getByLabel('Checking this PC')).toHaveCount(0);
     await expect(banner(page)).toHaveCount(0);
     expect(await overflow(page)).toBeLessThanOrEqual(0);
@@ -62,7 +62,7 @@ test.describe('the first run without a daemon', () => {
   test('says the same in German, and keeps the banner away from every page while the catalog is missing', async ({ page }) => {
     await openFirstRun(page, 'missing', 'lang=de');
 
-    await expect(here(page)).toContainText('PC prüfen');
+    await expect(here(page)).toContainText('Empfehlung');
     await expect(banner(page)).toHaveCount(0);
     await page.evaluate(() => {
       window.location.hash = '#/settings';
