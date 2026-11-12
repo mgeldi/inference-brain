@@ -29,7 +29,9 @@ const MIB_PER_GIB = 1024;
 
 function segmentsOf(rail: RailModel, i18n: I18n): readonly RailSegment[] {
   const { t, format } = i18n;
-  return PARTS.filter(({ part }) => (part === 'over' ? rail.parts.over > 0 : true)).map(({ part, kind, label }) => ({
+  // With no estimate there are no parts of the launch to draw: a row of 0,0 would read as a figure.
+  const shown = (part: RailPart): boolean => (part === 'over' ? rail.parts.over > 0 : rail.totalMib !== null || part === 'other');
+  return PARTS.filter(({ part }) => shown(part)).map(({ part, kind, label }) => ({
     kind,
     amount: rail.drawn[part] / MIB_PER_GIB,
     // While this model runs and the host names none of its memory, the card's use is not "other programs".
