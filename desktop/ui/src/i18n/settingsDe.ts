@@ -101,7 +101,7 @@ export const settingsDe: Catalog['settings'] = {
     modelsFolderTitle: 'Modellordner wählen',
     catalog: {
       title: 'Modellliste exportieren',
-      hint: 'Schreibt den portablen Katalog (das Format von inference-brain.models.toml) als neue Datei in einen gewählten Ordner: die Modelle, Engines und Presets mit ihren Einstellungen. Pfade auf diesem PC werden auf Datei- oder Ordnernamen gekürzt oder weggelassen; Verweise auf entfernte Modelle, Umgebungswerte und Argumente, die einen Schlüssel, ein Token oder ein Passwort nennen, sind nicht enthalten.',
+      hint: 'Schreibt den portablen Katalog (das Format von inference-brain.models.toml) als neue Datei in einen gewählten Ordner: die Modelle, Engines und Voreinstellungen mit ihren Einstellungen. Pfade auf diesem PC werden auf Datei- oder Ordnernamen gekürzt oder weggelassen; Verweise auf entfernte Modelle, Umgebungswerte und Argumente, die einen Schlüssel, ein Token oder ein Passwort nennen, sind nicht enthalten.',
       action: 'Exportieren…',
       working: 'Wird exportiert',
       pickTitle: 'Ordner für die Modellliste wählen',
@@ -275,7 +275,7 @@ export const settingsDe: Catalog['settings'] = {
     socketUnknown: 'Unbekannt, während der Hintergrunddienst nicht antwortet.',
     routes: 'Die Routen, die ein Harness braucht',
     routeStatus: 'Was gerade läuft und in welchem Zustand.',
-    routeSwitch: 'Ein Modell des Katalogs starten; Preset und Port können dabeistehen.',
+    routeSwitch: 'Ein Modell des Katalogs starten; Voreinstellung und Port können dabeistehen.',
     routeUnload: 'Das Modell stoppen und die Karte freigeben, ohne Ausweichmodell.',
     routeLease: 'Die GPU ausleihen: Das Modell tritt zurück, und die Antwort nennt die Ausleihe.',
     routeRelease: 'Eine Ausleihe zurückgeben; nach der letzten fährt das Modell wieder an.',

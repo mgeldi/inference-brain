@@ -62,8 +62,8 @@ describe('the crash dialog’s own catalog answers in both languages', () => {
   });
 
   it('says the same causes and the folder button in the German the task gives', () => {
-    expect(crashDe.cause.mtp).toBe('Die Einstellungen verlangen Vorausschau (MTP), aber diese Modelldatei hat keinen MTP-Kopf. Ein Preset ohne MTP wählen.');
-    expect(crashDe.cause.oom).toBe('Der Grafikkarte ging der Speicher aus. Weniger Gedächtnis (Kontext) oder ein kleineres Preset wählen.');
+    expect(crashDe.cause.mtp).toBe('Die Einstellungen verlangen Vorausschau (MTP), aber diese Modelldatei hat keinen MTP-Kopf. Eine Voreinstellung ohne MTP wählen.');
+    expect(crashDe.cause.oom).toBe('Der Grafikkarte ging der Speicher aus. Weniger Gedächtnis (Kontext) oder eine kleinere Voreinstellung wählen.');
     expect(crashDe.cause.architecture).toBe('Dieser llama.cpp-Build kann diese Modelldatei nicht lesen. Ein neuerer Build kann es vielleicht.');
     expect(crashDe.openFolder).toBe('Absturzordner öffnen');
   });

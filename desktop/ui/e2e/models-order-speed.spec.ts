@@ -56,7 +56,7 @@ const WORDS = {
     sort: 'Sortierung',
     recommended: 'Empfohlen',
     fit: 'Sortiert danach, was passt',
-    decode: 'Sortiert nach Decode-Tempo',
+    decode: 'Sortiert nach Antworttempo',
     prompt: 'Sortiert nach Prompt-Tempo',
     name: 'Sortiert nach Name',
     size: 'Sortiert nach Größe',
@@ -64,7 +64,7 @@ const WORDS = {
     oldest: 'Älteste zuerst',
     note: {
       fit: 'Sortiert danach, was passt: Erst, was hier läuft, danach, wie gut es passt; innerhalb einer Gruppe die meisten Parameter zuerst, dann die größere Datei',
-      decode: 'Sortiert nach Decode-Tempo: Auf diesem PC gemessen, das schnellste zuerst; noch nicht gemessene Modelle am Ende',
+      decode: 'Sortiert nach Antworttempo: Auf diesem PC gemessen, das schnellste zuerst; noch nicht gemessene Modelle am Ende',
       prompt: 'Sortiert nach Prompt-Tempo: Auf diesem PC gemessen, das schnellste zuerst; noch nicht gemessene Modelle am Ende',
     },
     notMeasured: 'Noch nicht gemessen',
@@ -350,9 +350,9 @@ const LINE = {
     swarm: '⌀ 206 t/s decode · 8,483 t/s prompt · 12 sessions',
   },
   de: {
-    briefSwift: '⌀ 173 t/s Decode · 3.635 t/s Prompt',
-    swift: '⌀ 173 t/s Decode · 3.635 t/s Prompt · 26 Sitzungen',
-    swarm: '⌀ 206 t/s Decode · 8.483 t/s Prompt · 12 Sitzungen',
+    briefSwift: '⌀ 173 t/s Antwort · 3.635 t/s Prompt',
+    swift: '⌀ 173 t/s Antwort · 3.635 t/s Prompt · 26 Sitzungen',
+    swarm: '⌀ 206 t/s Antwort · 8.483 t/s Prompt · 12 Sitzungen',
   },
 } as const;
 

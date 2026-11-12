@@ -287,10 +287,10 @@ describe('the quiet line under a model', () => {
   it('says the averages, thousands as the language writes them, and the sessions in the plural', () => {
     const swift = item('swift', { speed: { decode: 173, prompt: 3_635, sessions: 26 } });
     expect(measuredLineOf(swift, en)?.text).toBe('⌀ 173 t/s decode · 3,635 t/s prompt · 26 sessions');
-    expect(measuredLineOf(swift, de)?.text).toBe('⌀ 173 t/s Decode · 3.635 t/s Prompt · 26 Sitzungen');
+    expect(measuredLineOf(swift, de)?.text).toBe('⌀ 173 t/s Antwort · 3.635 t/s Prompt · 26 Sitzungen');
     const three = item('three', { speed: { decode: 128, prompt: 2_048, sessions: 3 } });
     expect(measuredLineOf(three, en)?.text).toBe('⌀ 128 t/s decode · 2,048 t/s prompt · 3 sessions');
-    expect(measuredLineOf(three, de)?.text).toBe('⌀ 128 t/s Decode · 2.048 t/s Prompt · 3 Sitzungen');
+    expect(measuredLineOf(three, de)?.text).toBe('⌀ 128 t/s Antwort · 2.048 t/s Prompt · 3 Sitzungen');
   });
 
   it('shows no figure of too little use: fewer than three sessions or 2,000 answer tokens', () => {
@@ -313,7 +313,7 @@ describe('the quiet line under a model', () => {
 
   it('rounds to whole tokens from ten up and keeps a tenth below, and drops a figure the history lacks', () => {
     expect(measuredLineOf(item('a', { speed: { decode: 8.42, prompt: 172.6, sessions: 4 } }), de)?.text).toBe(
-      '⌀ 8,4 t/s Decode · 173 t/s Prompt · 4 Sitzungen',
+      '⌀ 8,4 t/s Antwort · 173 t/s Prompt · 4 Sitzungen',
     );
     expect(measuredLineOf(item('b', { speed: { decode: 61.2, prompt: null, sessions: 3 } }), en)?.text).toBe('⌀ 61 t/s decode · 3 sessions');
   });

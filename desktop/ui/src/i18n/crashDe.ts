@@ -14,8 +14,8 @@ export const crashDe: CrashWords = {
   openFolder: 'Absturzordner öffnen',
   close: 'Schließen',
   cause: {
-    mtp: 'Die Einstellungen verlangen Vorausschau (MTP), aber diese Modelldatei hat keinen MTP-Kopf. Ein Preset ohne MTP wählen.',
-    oom: 'Der Grafikkarte ging der Speicher aus. Weniger Gedächtnis (Kontext) oder ein kleineres Preset wählen.',
+    mtp: 'Die Einstellungen verlangen Vorausschau (MTP), aber diese Modelldatei hat keinen MTP-Kopf. Eine Voreinstellung ohne MTP wählen.',
+    oom: 'Der Grafikkarte ging der Speicher aus. Weniger Gedächtnis (Kontext) oder eine kleinere Voreinstellung wählen.',
     architecture: 'Dieser llama.cpp-Build kann diese Modelldatei nicht lesen. Ein neuerer Build kann es vielleicht.',
   },
 };

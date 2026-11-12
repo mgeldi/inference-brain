@@ -79,7 +79,7 @@ const WORDS = {
     sortItems: [
       'Empfohlen',
       'Sortiert danach, was passt',
-      'Sortiert nach Decode-Tempo',
+      'Sortiert nach Antworttempo',
       'Sortiert nach Prompt-Tempo',
       'Sortiert nach Name',
       'Sortiert nach Größe',

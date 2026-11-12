@@ -59,7 +59,7 @@ export const activityDe: Catalog['activity'] = {
     summary: 'Antworttempo, letzte {range}: Mittel {average}, Spitze {peak} Tokens pro Sekunde',
     summaryRequests: 'Antworttempo, letzte {range}: Mittel {average}, Spitze {peak} Tokens pro Sekunde {depth}',
     heroTipRequests: 'Dekodierung: das Mittel der eigenen Geschwindigkeit je Anfrage über {count} Anfragen, nach Tokens gewichtet',
-    heroTipSamples: 'Durchsatz über die Wanduhrzeit: das Mittel der 5-Sekunden-Messungen; Prefill, Werkzeugzeit und Leerlauf zählen hinein',
+    heroTipSamples: 'Durchsatz über die Wanduhrzeit: das Mittel der 5-Sekunden-Messungen; Einlesen des Prompts, Werkzeugzeit und Leerlauf zählen hinein',
     depth: 'bei ~{size} Kontext',
     newTokens: 'Meist {count} neue Tokens je Anfrage (Median)',
     cacheShare: 'Aus dem Cache {share}',

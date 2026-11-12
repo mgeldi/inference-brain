@@ -199,7 +199,7 @@ export interface MeasuredLine {
 
 /**
  * What this PC measured of the row, in one line: `⌀ 173 t/s decode · 3,635 t/s prompt · 26 sessions`
- * (the German `⌀ 173 t/s Decode · 3.635 t/s Prompt · 26 Sitzungen`), the averages over every session
+ * (the German `⌀ 173 t/s Antwort · 3.635 t/s Prompt · 26 Sitzungen`), the averages over every session
  * of the model, or `Not measured yet`. A row whose backend exposes no speed measurements, and an
  * archived card, have no line: nothing will ever be measured of them, or it is no model to judge.
  * `plain` (the simple mode's card) says only the decode speed in a sentence, and nothing when it is not known.

@@ -53,7 +53,7 @@ const WORDS = {
     sort: 'Sortierung',
     recommended: 'Empfohlen',
     fit: 'Sortiert danach, was passt',
-    decode: 'Sortiert nach Decode-Tempo',
+    decode: 'Sortiert nach Antworttempo',
     prompt: 'Sortiert nach Prompt-Tempo',
     name: 'Sortiert nach Name',
     size: 'Sortiert nach Größe',
