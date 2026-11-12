@@ -26,6 +26,8 @@ describe('the live state of every scenario', () => {
     'many-models': 'ready',
     // UI7: both placements of a running model, drawn for the memory card.
     strata: 'ready',
+    // The Strata pack on a Windows board, which attributes no memory to the engine.
+    windows: 'ready',
     resident: 'ready',
     // AR2: the model card archive: the machine of `ready`, with its archived cards beside it.
     archived: 'ready',

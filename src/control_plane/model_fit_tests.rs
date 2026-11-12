@@ -345,9 +345,10 @@ fn the_revision_does_not_move_while_no_verdict_does() {
 }
 
 #[test]
-fn a_running_model_whose_holding_the_host_did_not_report_leaves_the_resident_rows_unknown() {
-    // The board names the model's process and lists no memory for it: what a restart will have is
-    // unknown, as the preflight reads it. No row is judged as if the model held nothing.
+fn a_running_model_whose_holding_the_host_did_not_report_holds_at_most_the_cards_use() {
+    // The board names the model's process and lists no memory for it, as every Windows board
+    // does (`nvidia-smi` under WDDM): the model holds at most what the card has in use, so a
+    // restart has at most the whole card, and every row is judged against that.
     let temp = TempDir::new("model-fit");
     let (plane, supervisor) = plane_over(&temp, WEIGHTS_MIB);
     observe_board(
@@ -358,16 +359,20 @@ fn a_running_model_whose_holding_the_host_did_not_report_leaves_the_resident_row
     let served = rows(&plane);
     assert_eq!(
         row(&served, "ninfer-test")["fit"]["verdict"],
-        "unknown",
-        "30612 MiB are past the 30317 that are free, which is not the budget"
+        "gpu",
+        "30612 MiB are within the card the running model gives back"
     );
     let machine = machine(&plane);
     assert_eq!(machine["gpu_total_mib"], 32_607);
-    assert!(machine["gpu_budget_mib"].is_null(), "{machine}");
-    assert!(machine["gpu_held_by_model_mib"].is_null(), "{machine}");
-    // The offload's weights are within the card and the host together, and the cache and the
-    // allowance are within the card: the budget is unknown, so the row says no more than that.
-    assert_eq!(row(&served, "llama-test")["fit"]["verdict"], "unknown");
+    assert_eq!(machine["gpu_budget_mib"], 32_607, "{machine}");
+    assert!(
+        machine["gpu_held_by_model_mib"].is_null(),
+        "the bound is not the model's own figure: {machine}"
+    );
+    assert_eq!(
+        row(&served, "llama-test")["fit"]["verdict"],
+        "system_memory"
+    );
 }
 
 #[test]

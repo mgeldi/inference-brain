@@ -28,8 +28,10 @@ use crate::launch::plan::{LaunchPlan, LaunchRole};
 use crate::launcher::preflight::{Holding, MemoryFacts, MemoryReading};
 use crate::model_file::gguf::{self, Want};
 use crate::model_file::gguf_weights::WeightBytes;
+use crate::protocol::gpu::{GpuBoardDto, GpuDto};
 use crate::protocol::models::{FitDto, FitSplitDto, ModelRowDto};
 use crate::testkit::{Gguf, TempDir};
+use crate::units::Pid;
 
 pub(crate) const CATALOG: &str = include_str!("../../../tests/fixtures/fit-catalog.toml");
 pub(crate) const MIB: u64 = 1_048_576;
@@ -320,6 +322,37 @@ pub(crate) fn machine(
         ram_total_mib: ram,
         holding,
     })
+}
+
+/// The board a Windows PC serves while a model runs: `nvidia-smi` under WDDM names the model's
+/// process and attributes no memory to it, and the card has `used_mib` of `total_mib` in use.
+pub(crate) fn board_naming_no_memory(total_mib: u32, used_mib: u32) -> GpuDto {
+    GpuDto::Board(Box::new(GpuBoardDto {
+        available: true,
+        cached: false,
+        index: 0,
+        name: "Synthetic Board".to_string(),
+        gpu_utilization_pct: 7,
+        memory_utilization_pct: 2,
+        memory_total_mib: total_mib,
+        memory_used_mib: used_mib,
+        memory_free_mib: total_mib.saturating_sub(used_mib),
+        temperature_c: 33,
+        power_draw_w: 102.4,
+        power_limit_w: 600.0,
+        model_pid: Some(Pid::from(17_300)),
+        model_memory_mib: None,
+        model_rss_mib: None,
+        model_mapped_mib: None,
+        model_disk_only_mib: None,
+        approval_pid: None,
+        approval_memory_mib: None,
+        graphics_clock_mhz: None,
+        memory_clock_mhz: None,
+        throttle: None,
+        energy_mj: None,
+        processes: None,
+    }))
 }
 
 /// The machine every per-engine test starts from: a 32 GiB card with 30000 MiB free and nothing

@@ -16,6 +16,7 @@
 //! card. The draft head of a Strata row is 256 MiB (`tests::write_draft_head`).
 
 use super::pack;
+use super::row_memory;
 use super::tests::{
     self, DRAFT_MIB, MIB, Model, Q2_0_EXPERT_MIB, catalog, parts, roomy, verdict_of, write_gguf,
 };
@@ -132,6 +133,44 @@ fn a_strata_launch_whose_experts_the_card_cannot_hold_verdicts_system_memory() {
         "the cache holds the card's leftover"
     );
     assert_eq!(split.weights_ram_mib, Some(32_768));
+}
+
+#[test]
+fn the_setups_strata_row_is_rated_while_it_runs_on_a_board_that_attributes_no_memory() {
+    // The row the one-button setup writes for Swift 1.5 (`row_args` of `pairs/candidates.toml`),
+    // running on Windows: `nvidia-smi` under WDDM names the engine's pid and no memory, and the
+    // engine has filled the card with its expert cache (30.1 of 31.8 GB). The daemon served this
+    // row `unknown` and the card drew no bar; the card the engine fills is its own, and the row is
+    // judged against all of it.
+    let temp = TempDir::new("fit-pack");
+    let pack = temp.join("work/pack").display().to_string();
+    let args = [
+        "--pack",
+        pack.as_str(),
+        "--expert-cache",
+        "auto",
+        "--prefill",
+        "auto",
+        "--spec",
+        "4",
+        "--kv",
+        "int8",
+        "--vram-reserve-mib",
+        "2037",
+    ];
+    let config = catalog(&temp, "strata-auto", &args);
+    Model::new(DENSE_MIB, 40_000).write(&tests::artifact(&config, "strata-auto"), 64 * MIB);
+    let row = tests::figures_of(&config, "strata-auto").0;
+    let running = tests::board_naming_no_memory(32_607, 30_800);
+    let memory = row_memory(&running, Some(95_862 * MIB), None);
+
+    let fit = verdict_of(&row, &memory);
+    assert_eq!(fit.verdict, FitVerdict::SystemMemory, "{fit:?}");
+    let split = parts(&fit);
+    assert!(
+        split.weights_gpu_mib > Some(DENSE_MIB),
+        "the card's cache holds experts beside the dense part: {split:?}"
+    );
 }
 
 #[test]

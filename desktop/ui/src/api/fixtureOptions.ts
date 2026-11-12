@@ -29,6 +29,7 @@ export const SCENARIO_NAMES = [
   'stopped-by-user',
   'many-models',
   'strata',
+  'windows',
   'resident',
   'archived',
 ] as const;

@@ -36,8 +36,9 @@
 //!
 //! The reading of the card is the preflight's as well ([`MemoryReading::free_after`], through
 //! [`MemoryFacts::of`]): what is free plus what the model that runs now holds, capped at the card.
-//! A model that runs whose holding the host did not report leaves the budget unknown, as it does
-//! for the preflight, and a resident row is then `unknown`, not judged as if it held nothing.
+//! A model that runs whose holding the host did not report (`nvidia-smi` under WDDM, always on
+//! Windows) is read by the fit as holding the card's whole use ([`row_memory`]): the most it can
+//! hold, never a zero. The preflight leaves the same holding unknown.
 //!
 //! Unknown inputs answer [`FitVerdict::Unknown`] and never a guess: no board, no weights on disk,
 //! a file under the 1 MiB floor the preflight and the fit share (`preflight::card_weights`, read
@@ -47,9 +48,8 @@
 //! quantisation type the table lacks, a shard that does not parse, experts the file states and
 //! does not hold, a ready-made pack's tables), an expert cache stated as a count of
 //! experts and not a figure of bytes, a launch with no card to place the block rule on, a
-//! projector whose file is not there, a cache the estimate cannot size (a cache type the engine's
-//! table does not name), and a resident launch while a model runs whose holding the host did not
-//! report. A figure the host did not report stays `null` in the machine object, and the host's own
+//! projector whose file is not there, and a cache the estimate cannot size (a cache type the
+//! engine's table does not name). A figure the host did not report stays `null` in the machine object, and the host's own
 //! memory, which the block rule and the Pack and Stream rules judge beside the card, stays out of
 //! it: the list names the card it was judged against.
 
@@ -167,27 +167,42 @@ impl LaunchFigures {
 
 /// The machine of the board sample `gpu`, beside `ram_total_bytes` of system memory: the reading
 /// [`row_fit`] judges a row against. A sample that is not a board leaves every card figure
-/// unknown. The holding of the model that runs is read as the preflight reads it: a board that
-/// lists the model's process memory has it, a board that names the process and lists no memory
-/// has an unreadable holding (the budget is unknown), and a card with no model has none.
+/// unknown. A board that lists the model's process memory has its holding, and a card with no
+/// model has none.
+///
+/// A board that names the model's process and lists no memory for it is what Windows always
+/// serves: under WDDM `nvidia-smi` reports no per-process allocation. The preflight leaves such a
+/// holding unknown; a row's fit reads it as the card's whole use, the most the model can hold, so
+/// the budget is the card less nothing the board can attribute to another program. Leaving it
+/// unknown left every row of a Windows PC "not rated" while any model ran, the running one first.
+/// The machine object still names no holding: the figure is a bound, not the model's own.
 pub(crate) fn row_memory(
     gpu: &GpuDto,
     ram_total_bytes: Option<u64>,
     commit_free_mib: Option<u64>,
 ) -> MemoryFacts {
+    let unlisted = gpu.model_memory_mib().is_none() && gpu.model_pid().is_some();
     let holding = match (gpu.model_memory_mib(), gpu.model_pid()) {
         (Some(held), _) => Holding::Known(u64::from(held)),
-        (None, Some(_)) => Holding::Unreadable,
+        (None, Some(_)) => gpu
+            .memory_used_mib()
+            .map_or(Holding::Unreadable, Holding::Known),
         (None, None) => Holding::Absent,
     };
+    let facts = MemoryFacts::of(&MemoryReading {
+        total_mib: gpu.memory_total_mib(),
+        free_mib: gpu.memory_free_mib(),
+        ram_total_mib: ram_total_bytes.map(|bytes| bytes / BYTES_PER_MIB),
+        holding,
+    });
     MemoryFacts {
         commit_free_mib,
-        ..MemoryFacts::of(&MemoryReading {
-            total_mib: gpu.memory_total_mib(),
-            free_mib: gpu.memory_free_mib(),
-            ram_total_mib: ram_total_bytes.map(|bytes| bytes / BYTES_PER_MIB),
-            holding,
-        })
+        engine_holds_mib: if unlisted {
+            None
+        } else {
+            facts.engine_holds_mib
+        },
+        ..facts
     }
 }
 

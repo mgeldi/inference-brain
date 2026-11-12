@@ -65,6 +65,13 @@ impl GpuDto {
         self.board().map(|board| u64::from(board.memory_free_mib))
     }
 
+    /// The device memory in use on the board's card, by every process, `None` for a sample that is
+    /// not a board. The most the model can hold where the board does not attribute memory to it
+    /// (`launcher::fit::row_memory`).
+    pub(crate) fn memory_used_mib(&self) -> Option<u64> {
+        self.board().map(|board| u64::from(board.memory_used_mib))
+    }
+
     /// The board's utilisation, `None` for a sample that is not a board.
     pub(crate) fn gpu_utilization_pct(&self) -> Option<u32> {
         self.board().map(|board| board.gpu_utilization_pct)

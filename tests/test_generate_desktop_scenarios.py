@@ -16,6 +16,7 @@ SCENARIOS = ROOT / "desktop" / "ui" / "src" / "api" / "scenarios"
 NAMES = {
     "ready", "loading", "restoring", "sleeping", "lease", "failed", "notel", "empty", "daemon-gone",
     "stopped-by-user", "many-models", "strata", "resident", "archived", "borrower",
+    "windows",
 }
 
 

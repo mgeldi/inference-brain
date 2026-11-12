@@ -454,11 +454,14 @@ def machine_of(board):
     """The `fit_machine` object of the model list (T-09G): the card the verdicts were judged
     against, stated once for the list and not on every row. The budget is what the board has free,
     plus what the model that runs now holds on it, capped at the card. `None` is what the daemon
-    writes for a figure its host did not report."""
+    writes for a figure its host did not report. A board that names the model's process and lists
+    no memory for it (`nvidia-smi` under WDDM, every Windows board) counts the card's whole use as
+    the model's, the most it can hold (`launcher::fit::row_memory`), and names no holding."""
     card = board.get("memory_total_mib")
     free = board.get("memory_free_mib")
     held = board.get("model_memory_mib")
-    budget = None if free is None else min(free + (held or 0), card)
+    bound = board.get("memory_used_mib") if held is None and board.get("model_pid") is not None else held
+    budget = None if free is None else min(free + (bound or 0), card)
     return {"gpu_budget_mib": budget, "gpu_total_mib": card, "gpu_held_by_model_mib": held}
 
 
@@ -1295,6 +1298,24 @@ def build():
         "strata",
         "A Strata pack runs: part on the card, most in system memory, the rest streamed from the disk.",
         with_models(strata, spread_rows), spread_rows, hist=history(base_history), gate=gateway())
+
+    # The same Strata pack on Windows, as the installed daemon serves it there: `nvidia-smi` under
+    # WDDM names the engine's pid and no memory of it, no process list and nothing of the model's
+    # system memory, while the engine fills the card with its expert cache on purpose (30.1 of
+    # 31.8 GB). The fixtures used to judge only boards that attribute the model's memory, and the
+    # installed app showed every row "not rated" and the sidebar "tight" on this board.
+    wddm = json.loads(json.dumps(renamed(load("running"))).replace(first, pack["key"]))
+    board = wddm["gpu"]
+    board.update({"memory_used_mib": 30_822, "memory_free_mib": board["memory_total_mib"] - 30_822,
+                  "model_memory_mib": None, "model_rss_mib": None})
+    board.pop("processes", None)
+    for part in (wddm["status"], wddm["runtime"]["primary"]):
+        part["backend"] = pack["backend"]
+    wddm["status"]["request_telemetry"]["source"] = TELEMETRY[pack["backend_kind"]]["source"]
+    out["windows"] = scenario(
+        "windows",
+        "A Strata pack runs on Windows: the board names the engine and attributes no memory to it.",
+        with_models(wddm, spread_rows), spread_rows, hist=history(base_history), gate=gateway())
 
     whole = copy.deepcopy(running)
     whole["gpu"] = spread_board(whole["gpu"], 23_552, 22_528, 2_048)

@@ -173,29 +173,34 @@ fn the_running_models_holding_counts_as_free_of_the_budget() {
 }
 
 #[test]
-fn a_model_whose_holding_the_host_did_not_report_leaves_the_budget_unknown() {
-    // A 24 GiB model runs on a 32 GiB card with 7 GiB free, and the host does not attribute
-    // device memory to processes (nvidia-smi on WDDM, WSL). What a restart has is unknown, as it
-    // is for the preflight: no row is judged as if the model held nothing.
-    let memory = row_memory(&board(Some(4_242), None), Some(65_536 * MIB), None);
+fn a_model_whose_holding_the_host_did_not_report_holds_at_most_the_cards_use() {
+    // A model runs, and the host does not attribute device memory to processes: `nvidia-smi`
+    // under WDDM, which is every Windows PC. The board names the pid and no memory. The model
+    // holds at most what the card has in use, so a restart has at most the whole card: the rows
+    // are judged against that, and none is left "not rated" because a model runs.
+    let wddm = board(Some(4_242), None);
+    let memory = row_memory(&wddm, Some(65_536 * MIB), None);
     assert_eq!(memory.vram_total_mib, Some(32_607));
     assert_eq!(
-        memory.vram_free_mib, None,
-        "a process that runs and holds an unknown amount leaves the budget unknown"
+        memory.vram_free_mib,
+        Some(32_607),
+        "30317 free + the 2290 in use, capped at the card"
     );
-    assert_eq!(memory.engine_holds_mib, None);
-    assert_eq!(fit_machine(&memory).gpu_budget_mib, None);
-    assert_eq!(fit_machine(&memory).gpu_total_mib, Some(32_607));
+    assert_eq!(
+        memory.engine_holds_mib, None,
+        "the bound is not the model's own figure, and the machine object does not name it as one"
+    );
+    assert_eq!(fit_machine(&memory).gpu_budget_mib, Some(32_607));
+    assert_eq!(fit_machine(&memory).gpu_held_by_model_mib, None);
 
     let big = row(BackendKind::NInfer, Some(24 * GIB), 4_096, false);
+    assert_eq!(row_fit(&big, &memory).verdict, FitVerdict::Gpu);
+    assert!(row_fit(&big, &memory).split.is_some());
+    let small = row(BackendKind::LlamaCpp, Some(GIB + GIB / 5), 4_096, false);
     assert_eq!(
-        row_fit(&big, &memory).verdict,
-        FitVerdict::Unknown,
-        "the row would be past the 7 GiB that are free, which is not what a restart has"
-    );
-    assert!(
-        row_fit(&big, &memory).split.is_some(),
-        "the parts are the launch's, whatever the board says"
+        row_fit(&small, &memory).verdict,
+        FitVerdict::Gpu,
+        "the small model the Windows PC runs is rated while it runs"
     );
 
     // The block rule needs the two totals and no budget: weights past the card and the host

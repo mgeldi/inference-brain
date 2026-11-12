@@ -30,7 +30,7 @@ use serde_json::{Value, json};
 use std::path::{Path, PathBuf};
 
 /// The scenarios the front end lists in `src/api/schemas.ts` (`SCENARIO_NAMES`).
-const NAMES: [&str; 15] = [
+const NAMES: [&str; 16] = [
     "archived",
     "borrower",
     "daemon-gone",
@@ -46,6 +46,7 @@ const NAMES: [&str; 15] = [
     "sleeping",
     "stopped-by-user",
     "strata",
+    "windows",
 ];
 
 fn directory() -> PathBuf {
