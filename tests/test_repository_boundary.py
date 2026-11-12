@@ -240,12 +240,15 @@ class PairCandidateContentTests(unittest.TestCase):
         self.assertTrue(data.get("candidate"), "pairs/candidates.toml lists candidates")
         return data["candidate"]
 
-    def test_an_id_is_used_once_and_a_model_is_listed_once_per_engine(self):
+    def test_an_id_is_used_once_and_a_model_file_is_listed_once_per_engine(self):
         candidates = self.candidates()
         ids = [candidate["id"] for candidate in candidates]
         self.assertEqual(len(ids), len(set(ids)), "a candidate id is used once")
-        models = [(candidate["model"]["repo"], candidate["backend"]) for candidate in candidates]
-        self.assertEqual(len(models), len(set(models)), "a model is listed once per engine")
+        models = [
+            (candidate["model"]["repo"], candidate["model"]["file"], candidate["backend"])
+            for candidate in candidates
+        ]
+        self.assertEqual(len(models), len(set(models)), "a model file is listed once per engine")
         for candidate in candidates:
             self.assertIsNotNone(self.KEY.match(candidate["id"]), f"{candidate['id']}: not a key")
 
