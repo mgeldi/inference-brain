@@ -55,3 +55,18 @@ describe('a setup the window started', () => {
     expect(readStarted(storage)).toBeNull();
   });
 });
+
+describe('the pair of an interrupted setup', () => {
+  it('is found on any list of the recommendation, one engine’s own list included', async () => {
+    const { fixturePairs } = await import('../../../api/fixturePairs');
+    const { pairOfId } = await import('../interruptedSetup');
+    const { lists } = fixturePairs('card32');
+    const grouped = lists.flatMap((list) => (list.by_engine ?? []).flatMap((group) => [group.top, ...group.alternatives]));
+    const onlyGrouped = grouped.find((pair) => !lists.some((list) => list.top?.id === pair.id || list.alternatives.some((one) => one.id === pair.id)));
+    for (const pair of [lists[0]?.top, onlyGrouped]) {
+      if (pair == null) continue;
+      expect(pairOfId(lists, pair.id)?.label).toBe(pair.label);
+    }
+    expect(pairOfId(lists, 'no-such-pair')).toBeNull();
+  });
+});

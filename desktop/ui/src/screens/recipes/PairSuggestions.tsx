@@ -18,6 +18,7 @@ import type { FitTone } from '../../components/state/FitLabel';
 import { FitLabel } from '../../components/state/FitLabel';
 import { StateGlyph } from '../../components/state/StateGlyph';
 import { Button } from '../../components/ui/Button';
+import { Note } from '../../components/ui/Note';
 import { TableFrame } from '../../components/ui/Table';
 import { ROW_COLUMN_HIDING } from '../../components/domain/ModelRow';
 import type { I18n } from '../../i18n';
@@ -25,7 +26,7 @@ import { useI18n } from '../../i18n/react';
 import { bytesText } from '../models/words';
 import type { WizardAsk } from '../wizard/nav';
 import { compactWords } from '../wizard/pairWords';
-import { forgetStarted, readStarted, startedStateOf } from './interruptedSetup';
+import { forgetStarted, pairOfId, readStarted, startedStateOf } from './interruptedSetup';
 import { pairSuggestionsOf, runningSetupOf } from './pairRows';
 import { CELL, GRID } from './suggestionGrid';
 
@@ -149,8 +150,14 @@ export function PairSuggestions({ lists, jobs, rows, onGet, empty }: PairSuggest
   useEffect(() => {
     if (started.kind === 'ended') forgetStarted();
   }, [started.kind]);
-  if (pairs.length === 0) return <>{empty}</>;
+  // A cut-off setup of a pair this table does not list (one of "More engines", say) is said above it.
+  const elsewhere =
+    started.kind === 'interrupted' && !pairs.some((pair) => pair.id === started.pair) ? pairOfId(lists, started.pair) : null;
+  const notice = elsewhere === null ? null : <InterruptedNote pair={elsewhere} />;
+  if (pairs.length === 0) return notice === null ? <>{empty}</> : <>{notice}{empty}</>;
   return (
+    <>
+    {notice}
     <TableFrame role="table" aria-label={t('recipes.suggestions.pairsLabel')}>
       <div role="row" className={`${GRID} h-(--ib-row-head) items-center border-b border-line bg-panel text-xs text-fg-3`}>
         <div role="columnheader" className={CELL}>
@@ -179,5 +186,21 @@ export function PairSuggestions({ lists, jobs, rows, onGet, empty }: PairSuggest
         />
       ))}
     </TableFrame>
+    </>
+  );
+}
+
+/** The setup of `pair` the end of the app cut off, with the button that continues it. */
+function InterruptedNote({ pair }: { readonly pair: Pair }) {
+  const { t } = useI18n();
+  const navigate = useNavigate();
+  const ask: WizardAsk = { step: 'recommend', pair: pair.id };
+  return (
+    <Note tone="warn" className="mb-3" lead={pair.label}>
+      {t('recipes.suggestions.interrupted')}{' '}
+      <Button size="sm" icon={Rocket} aria-label={t('recipes.suggestions.resumeNamed', { model: pair.label })} onClick={() => void navigate(WIZARD.path, { state: ask })}>
+        {t('recipes.suggestions.resume')}
+      </Button>
+    </Note>
   );
 }

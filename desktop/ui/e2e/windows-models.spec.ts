@@ -183,3 +183,14 @@ test('"Back" of the setup opened from a suggestion returns to the Models screen'
   await page.getByRole('button', { name: 'Zurück', exact: true }).click();
   await expect(page).toHaveURL(/#\/models$/);
 });
+
+test('a setup the end of the app cut off is said whichever list its pair is on', async ({ page }) => {
+  // gpt-oss 20B was set up from "Weitere Engines"; after the restart its record named a job nobody
+  // lists, and no row of "Passend für diesen PC" said so.
+  await page.addInitScript(() => {
+    window.localStorage.setItem('ib.setup.started', JSON.stringify({ job: '1-1-1', pair: 'gpt-oss-20b' }));
+  });
+  await open(page);
+  await expect(page.getByRole('main')).toContainText('Die Einrichtung wurde beim Beenden der App unterbrochen.');
+  await expect(page.getByRole('button', { name: /^Einrichtung von .* fortsetzen$/ })).toHaveCount(1);
+});

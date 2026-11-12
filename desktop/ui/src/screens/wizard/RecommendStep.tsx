@@ -14,7 +14,7 @@ import { Note } from '../../components/ui/Note';
 import { useI18n } from '../../i18n/react';
 import { wordsOfRejection } from '../engines/jobs';
 import { planBuildWords } from '../engines/words';
-import { startedBy } from '../recipes/interruptedSetup';
+import { pairOfId, readStarted, startedBy, startedStateOf } from '../recipes/interruptedSetup';
 import type { Nav } from './nav';
 import { EngineGroups } from './EngineGroups';
 import { PairCard } from './PairCard';
@@ -44,9 +44,13 @@ function RecommendChoice({ product, nav }: { readonly product: ProductSnapshot; 
   const i18n = useI18n();
   const { t } = i18n;
   const api = useApi();
+  // A setup the end of the app cut off is said, and its pair chosen, whichever list it is on.
+  const started = startedStateOf(readStarted(), product.jobs);
+  const cut = started.kind === 'interrupted' ? pairOfId(product.pairs.lists, started.pair) : null;
   // A pair another screen sent the person here for is chosen, on the list it is on.
-  const [purpose, setPurpose] = useState<PurposeId>(() => purposeOfPair(product, nav.pairHint ?? null) ?? 'general');
-  const [picked, setPicked] = useState<string | null>(nav.pairHint ?? null);
+  const hint = nav.pairHint ?? cut?.id ?? null;
+  const [purpose, setPurpose] = useState<PurposeId>(() => purposeOfPair(product, hint) ?? 'general');
+  const [picked, setPicked] = useState<string | null>(hint);
   const [starting, setStarting] = useState(false);
   const [refusal, setRefusal] = useState<string | null>(null);
   const list = listOf(product, purpose);
@@ -98,6 +102,11 @@ function RecommendChoice({ product, nav }: { readonly product: ProductSnapshot; 
         }}
       />
       {judged === null ? null : <Note className="mb-4">{judged}</Note>}
+      {cut === null ? null : (
+        <Note tone="warn" className="mb-4" lead={cut.label}>
+          {t('recipes.suggestions.interrupted')}
+        </Note>
+      )}
       <Purposes
         value={purpose}
         onChange={(next) => {
