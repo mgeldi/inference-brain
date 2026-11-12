@@ -61,3 +61,12 @@ test('"Set up" of a suggestion opens the setup on that pair and starts nothing y
   await expect(page.getByRole('radio', { checked: true }).filter({ hasText: label })).toHaveCount(1);
   await expect(page.getByRole('heading', { name: /wird eingerichtet/ })).toHaveCount(0);
 });
+
+test('the sidebar names no model part its bars cannot show', async ({ page }) => {
+  // WIN-114: on Windows the driver names no memory of the model's process, so the bars are grey; the
+  // legend promised a blue "Model" part that never came.
+  await open(page);
+  const meter = page.locator('[data-meter="resources"]');
+  await expect(meter.locator('[data-meter-legend-unattributed]')).toHaveText('Belegt');
+  await expect(meter.locator('[data-meter-legend-unattributed]')).not.toContainText('Modell');
+});

@@ -189,10 +189,22 @@ function Breakdown({ pool, label, unit }: BreakdownProps) {
 
 /**
  * What the bar of each pool is: the model in one colour, the other programs in the next, and while
- * the card is lent the loan between them, in one word (the tooltip names who holds it).
+ * the card is lent the loan between them, in one word (the tooltip names who holds it). Where the host
+ * cannot say what the model holds (Windows: `nvidia-smi` under WDDM names no memory of the process),
+ * the bars have no model part, and the legend names only what they show (WIN-114).
  */
-function Legend({ lent }: { readonly lent: boolean }) {
+function Legend({ lent, attributed }: { readonly lent: boolean; readonly attributed: boolean }) {
   const { t } = useI18n();
+  if (!attributed) {
+    return (
+      <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs leading-4 text-fg-3" data-meter-legend-unattributed>
+        <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+          <i aria-hidden="true" className="block size-2 flex-none rounded-[2px] bg-mem-other" />
+          {t('home.memory.legendInUse')}
+        </span>
+      </div>
+    );
+  }
   return (
     <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs leading-4 text-fg-3">
       <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
@@ -289,11 +301,12 @@ export function ResourceMeter() {
   const resources = resourcesOf(dashboard, product);
   const unit = t('unit.gigabyte');
   const lent = (resources.gpu?.loanGb ?? 0) > 0;
+  const attributed = resources.gpu?.modelKnown !== false && resources.ram?.modelKnown !== false;
   const breakdown = (
     <div className="grid gap-2">
       <Breakdown pool={resources.gpu} label={t('home.memory.gpu')} unit={unit} />
       <Breakdown pool={resources.ram} label={t('home.memory.ram')} unit={unit} />
-      {rail ? <Legend lent={lent} /> : null}
+      {rail ? <Legend lent={lent} attributed={attributed} /> : null}
     </div>
   );
   const meter = (
@@ -315,7 +328,7 @@ export function ResourceMeter() {
         // The legend and the hardware line are for a window that has the room: a short window keeps
         // its bars, its numbers and its verdict, and the tooltip names the bars there too.
         <div className="grid gap-2.5 [@media(max-height:760px)]:hidden">
-          <Legend lent={lent} />
+          <Legend lent={lent} attributed={attributed} />
           <HardwareLine resources={resources} />
         </div>
       )}

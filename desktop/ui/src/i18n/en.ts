@@ -588,6 +588,7 @@ export const en = {
       unattributed: 'Not attributed',
       legendModel: 'Model',
       legendOthers: 'Other apps',
+      legendInUse: 'In use',
       legendLoan: '{holder} (loan)',
       ram: 'System memory',
       ramInstalled: '{size} installed',

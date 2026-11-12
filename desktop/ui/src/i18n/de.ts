@@ -586,6 +586,7 @@ export const de: Catalog = {
       unattributed: 'Nicht zugeordnet',
       legendModel: 'Modell',
       legendOthers: 'Andere Apps',
+      legendInUse: 'Belegt',
       legendLoan: '{holder} (Ausleihe)',
       ram: 'Arbeitsspeicher',
       ramInstalled: '{size} eingebaut',
