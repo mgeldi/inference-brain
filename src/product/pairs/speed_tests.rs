@@ -257,6 +257,39 @@ fn an_unknown_card_falls_back_to_the_class_of_its_memory() {
 }
 
 #[test]
+fn unnamed_processor_graphics_read_the_system_memory_and_its_measured_figure() {
+    // A 780M with 16 GiB assigned: the class of its size (450 GB/s) would be a card's.
+    let apu = Machine::of(&HardwareInventory {
+        memory_bytes: Some(48 << 30),
+        gpu: vec![GpuDevice {
+            name: "AMD Radeon 780M Graphics".to_owned(),
+            memory_mib: Some(16 * 1024),
+            driver: None,
+            compute_cap: None,
+        }],
+        processor_graphics: true,
+        ..HardwareInventory::default()
+    });
+    let pools = Pools::of(&apu);
+    assert_eq!((pools.card_mib, pools.card_gbps), (Some(16 * 1024), None));
+    let offer = shipped_offer("qwen3-8b");
+    let placement = measured_placement(PlacementKind::Card, 8_192);
+    let on_apu = estimated_tps_at(offer, &placement, &pools, 0).expect("an estimate");
+    let processor = measured_placement(PlacementKind::Processor, 8_192);
+    let on_system = estimated_tps_at(offer, &processor, &pools, 0).expect("an estimate");
+    assert!(
+        (on_apu - on_system).abs() < on_system * 1e-9,
+        "the same memory at the same share: {on_apu} against {on_system}"
+    );
+    let measured = Pools {
+        system_gbps: Some(120.0),
+        ..pools
+    };
+    let faster = estimated_tps_at(offer, &placement, &measured, 0).expect("an estimate");
+    assert!(faster > on_apu, "this PC's measured figure moves it too");
+}
+
+#[test]
 fn the_bandwidth_of_the_largest_card_is_the_one_the_estimate_reads() {
     // Several cards: the name of the one with the most memory speaks, wherever it stands in the
     // inventory.

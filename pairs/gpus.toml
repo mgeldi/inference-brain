@@ -154,7 +154,8 @@ bandwidth_gbps = 640
 pattern = "Radeon RX 7800 XT"
 bandwidth_gbps = 624
 # Strix Halo (Ryzen AI Max): the memory is soldered LPDDR5X-8000 on a 256 bit bus on every PC, so the name
-# fixes the bandwidth (AMD's data sheet). The pattern is the model number alone: the Windows name reads
+# fixes the bandwidth: 8000 MT/s x 256 bit / 8 = 256 GB/s, derived, offered, unchecked against a
+# measurement (no AMD hardware). The pattern is the model number alone: the Windows name reads
 # "Radeon(TM) 8060S", and "(TM)" breaks the part "Radeon 8060S". Other processor graphics (780M, 890M)
 # have no row, because their bandwidth is that of the memory the PC was built with.
 [[gpu]]

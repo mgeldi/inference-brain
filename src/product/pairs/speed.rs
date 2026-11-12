@@ -115,12 +115,16 @@ fn kv_bytes(offer: &Offer, depth: u64) -> f64 {
 
 /// The bandwidth of the memory the card offers, bytes a second: the published figure for the
 /// card's name, the class of its memory size where the table carries no name, times the share a
-/// decoder reaches.
+/// decoder reaches. The graphics of a processor the table does not name read the system memory
+/// ([`system_bytes`]), shared with the processor.
 fn card_bytes(pools: &Pools) -> f64 {
-    let gbps = pools
-        .card_gbps
-        .unwrap_or_else(|| gpus::class_gbps(pools.card_mib.unwrap_or(0)));
-    f64::from(gbps) * GB * CARD_EFFICIENCY
+    match (pools.card_gbps, pools.processor_graphics) {
+        (None, true) => system_bytes(pools),
+        (gbps, _) => {
+            let gbps = gbps.unwrap_or_else(|| gpus::class_gbps(pools.card_mib.unwrap_or(0)));
+            f64::from(gbps) * GB * CARD_EFFICIENCY
+        }
+    }
 }
 
 /// The bandwidth of system memory, bytes a second, at the share a decoder reaches there: this PC's
@@ -179,6 +183,7 @@ pub(crate) fn same_placement(offer: &Offer, figure: &Evidence, kind: PlacementKi
         ram_mib: figure.ram_mib.filter(|mib| *mib > 0),
         // A measurement names no card: its bandwidth is the class of its memory, as it was.
         card_gbps: None,
+        processor_graphics: false,
         // The rig of a measurement is another PC: this PC's own figure says nothing about it.
         system_gbps: None,
         commit_free_mib: None,

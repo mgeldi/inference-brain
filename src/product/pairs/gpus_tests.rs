@@ -124,12 +124,12 @@ fn processor_graphics_never_take_the_class_of_their_size() {
     // A 780M with 16 GiB assigned: the class of 16 GiB (450) describes a card, not shared DDR5.
     let name = Some("AMD Radeon 780M Graphics");
     assert_eq!(class_gbps(16 * 1024), 450);
-    assert_eq!(card_gbps(name, 16 * 1024, true), 60);
-    assert_eq!(card_gbps(name, 16 * 1024, false), 450);
+    assert_eq!(card_gbps(name, 16 * 1024, true), None);
+    assert_eq!(card_gbps(name, 16 * 1024, false), Some(450));
     // The name's row answers first on either kind of card.
     assert_eq!(
         card_gbps(Some("AMD Radeon(TM) 8060S Graphics"), 96 * 1024, true),
-        256
+        Some(256)
     );
 }
 

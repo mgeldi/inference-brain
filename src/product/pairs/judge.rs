@@ -91,6 +91,9 @@ pub(crate) struct Pools {
     /// a machine with no card whose memory is known, and for a rig that states no name at all (the
     /// rig of a measurement), whose estimate falls back to the class of its memory.
     pub(crate) card_gbps: Option<u32>,
+    /// The card is the graphics built into the processor: with no named bandwidth they read the
+    /// system memory's, not the class of their size.
+    pub(crate) processor_graphics: bool,
     /// The memory bandwidth of this PC's system memory, GB/s, **measured on it** (`membw`). `None`
     /// while no figure of this PC is kept: the estimate then assumes
     /// [`speed::SYSTEM_BANDWIDTH_GBPS`](super::speed::SYSTEM_BANDWIDTH_GBPS).
@@ -105,9 +108,10 @@ impl Pools {
     pub(crate) fn of(machine: &Machine) -> Self {
         let card_mib = machine.largest_card_mib().filter(|mib| *mib > 0);
         Self {
-            card_gbps: card_mib.map(|mib| {
+            card_gbps: card_mib.and_then(|mib| {
                 gpus::card_gbps(machine.largest_card_name(), mib, machine.processor_graphics)
             }),
+            processor_graphics: machine.processor_graphics,
             card_mib,
             cards: machine.card_count(),
             ram_mib: machine.ram_mib.filter(|mib| *mib > 0),
