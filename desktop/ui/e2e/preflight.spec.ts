@@ -197,6 +197,18 @@ test.describe('the modal', () => {
     expect(await calls(page)).not.toContain('dispatch edit_model');
   });
 
+  test('a warning raised in German reads in English once the window is switched', async ({ page }) => {
+    // WIN-106: a German memory toast stood in the English window.
+    await open(page, 'scenario=stopped-by-user&preflight=warn&lang=de');
+    await page.getByRole('button', { name: START }).click();
+    await expect(toasts(page).filter({ hasText: /^Die Speicherprüfung vor dem Start hat gemessen: / })).toBeVisible();
+    await page.getByRole('button', { name: 'Inference Brain', exact: true }).click();
+    await page.getByRole('menuitem', { name: /^Sprache/ }).click();
+    await page.getByRole('menuitemradio', { name: 'English' }).click();
+    await expect(toasts(page).filter({ hasText: /^The memory check before the start measured: / })).toBeVisible();
+    await expect(toasts(page).filter({ hasText: 'Speicherprüfung' })).toHaveCount(0);
+  });
+
   test('a_warning_success_only_toasts_in_the_window_language', async ({ page }) => {
     await open(page, 'scenario=stopped-by-user&preflight=warn&lang=de');
     await page.getByRole('button', { name: START }).click();

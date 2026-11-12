@@ -53,7 +53,12 @@ export function PreflightProvider({ children }: { readonly children: ReactNode }
           const toast =
             end.facts === null
               ? { kind: 'warn' as const, title: 'preflight.warning' as const, values: { sentence: end.warning } }
-              : { kind: 'warn' as const, title: 'preflight.warningMeasured' as const, values: { sentence: bodyOf(i18n, end.facts, name) } };
+              : {
+                  kind: 'warn' as const,
+                  title: 'preflight.warningMeasured' as const,
+                  values: { sentence: bodyOf(i18n, end.facts, name) },
+                  preflight: { facts: end.facts, model: name },
+                };
           store.dispatch({ kind: 'toast', toast });
         }
         return { kind: 'started' };

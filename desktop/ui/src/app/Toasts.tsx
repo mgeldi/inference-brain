@@ -10,6 +10,7 @@ import { useApi, useAppState, useStore } from './AppContext';
 import { crashAccessOf } from './crashGate';
 import { ENGINES, WIZARD, modelPath } from './routes';
 import { engineMissing } from './setupUnderway';
+import { bodyOf } from '../screens/preflight/words';
 import { wordsOfToast } from './toastWords';
 import type { AppStore, ToastEntry } from './store';
 
@@ -86,7 +87,9 @@ export function Toasts() {
         // A model's key reads as its name where the catalog knows it.
         const model = typeof entry.values?.model === 'string' ? entry.values.model : null;
         const shown = model === null ? null : (dashboard?.models.models.find((row) => row.key === model)?.display_name ?? null);
-        const values = shown === null || shown === '' ? entry.values : { ...entry.values, model: shown };
+        const named = shown === null || shown === '' ? entry.values : { ...entry.values, model: shown };
+        // A memory warning is worded now, in the window's language, from its figures (WIN-106).
+        const values = entry.preflight === undefined ? named : { ...named, sentence: bodyOf(i18n, entry.preflight.facts, entry.preflight.model) };
         const toast = wordsOfToast(entry, values, i18n);
         if (toast === null) return [];
         const action = actionOf(

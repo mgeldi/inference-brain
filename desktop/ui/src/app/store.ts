@@ -15,6 +15,7 @@ import type {
   WindowState,
 } from '../api';
 import type { MessageKey } from '../i18n';
+import type { PreflightFacts } from '../api/preflight';
 import { DownloadResultSchema, type AddedRow } from '../api/huggingface';
 import { missingValues } from './toastWords';
 
@@ -39,6 +40,11 @@ export interface ToastEntry {
   readonly action?: 'openLogs' | 'whyCrash' | 'openModel' | 'openEngines';
   /** The catalog key an `openModel` toast is about: the toast's words name the model, this opens it. */
   readonly modelKey?: string;
+  /**
+   * The figures of a start's memory warning, worded when the toast is drawn, in the window's language
+   * then: a toast raised in German stays readable after a switch to English (WIN-106).
+   */
+  readonly preflight?: { readonly facts: PreflightFacts; readonly model: string };
 }
 
 export interface Announcement {
