@@ -223,7 +223,7 @@ export const activityDe: Catalog['activity'] = {
   },
   gateway: {
     title: 'Gateway',
-    meta: 'gezählt, nicht geschätzt',
+    meta: 'für das geladene Modell gezählt, nicht geschätzt',
     inFlight: 'Anfragen in Arbeit',
     connections: 'Offene Verbindungen',
     lastMinute: 'Gestartet, letzte Minute',

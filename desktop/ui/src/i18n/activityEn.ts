@@ -223,7 +223,7 @@ export const activity = {
   },
   gateway: {
     title: 'Gateway',
-    meta: 'counted, not estimated',
+    meta: 'counted for the loaded model, not estimated',
     inFlight: 'Requests in progress',
     connections: 'Open connections',
     lastMinute: 'Started, last minute',

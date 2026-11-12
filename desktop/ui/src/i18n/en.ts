@@ -524,7 +524,7 @@ export const en = {
       tpsTip: 'Answer speed (decoding): the mean of the engine\'s own speed per request over {count} requests, weighted by their tokens, {depth}',
       tpsTipSamples: 'Throughput over wall-clock time: the mean of the 5-second measurements; prefill, tool time and idle count in',
       depth: 'at ~{size} context',
-      requestsTip: 'Requests the public port admitted in the last hour',
+      requestsTip: 'Requests for the loaded model the public port admitted in the last hour',
       ttft: 'First token',
       ttftTip: 'Time to the first token, median of the last {count} requests',
       notReported: 'not reported',

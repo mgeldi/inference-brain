@@ -522,7 +522,7 @@ export const de: Catalog = {
       tpsTip: 'Dekodierung: das Mittel der eigenen Geschwindigkeit je Anfrage über {count} Anfragen, nach Tokens gewichtet, {depth}',
       tpsTipSamples: 'Durchsatz über die Wanduhrzeit: das Mittel der 5-Sekunden-Messungen; Prefill, Werkzeugzeit und Leerlauf zählen hinein',
       depth: 'bei ~{size} Kontext',
-      requestsTip: 'Anfragen, die der öffentliche Port in der letzten Stunde angenommen hat',
+      requestsTip: 'Anfragen an das geladene Modell, die der öffentliche Port in der letzten Stunde angenommen hat',
       ttft: 'Erster Token',
       ttftTip: 'Zeit bis zum ersten Token, Median der letzten {count} Anfragen',
       notReported: 'nicht gemeldet',
