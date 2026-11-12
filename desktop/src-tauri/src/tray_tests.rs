@@ -94,7 +94,7 @@ fn the_tray_entries_carry_the_actions_of_the_plan() {
     }
     let status = english
         .iter()
-        .find(|entry| entry.action.is_none() && entry.text.contains("aster-35b-a3b"))
+        .find(|entry| entry.action.is_none() && entry.text.contains("strata-swift-1-5-iq3-s"))
         .expect("the daemon's own status line is in the menu");
     assert!(
         !status.enabled && status.text.contains("ready"),
@@ -185,7 +185,7 @@ fn the_tooltip_is_the_status_line_of_the_daemon() {
     );
     let german = tooltip(&state, Lang::De);
     assert!(
-        german.contains("Inference Brain") && german.contains("aster-35b-a3b"),
+        german.contains("Inference Brain") && german.contains("strata-swift-1-5-iq3-s"),
         "the app's name and the model's own key are not translated: {german}"
     );
     assert!(
