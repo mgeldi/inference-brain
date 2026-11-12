@@ -84,7 +84,8 @@ export function ModelsScreen() {
     [items, current, search, sort, locale],
   );
   const taken = useMemo(() => new Set((items ?? []).map((item) => item.key)), [items]);
-  const bytes = useMemo(() => (items ?? []).reduce((sum, item) => sum + (item.row.artifact_bytes ?? 0), 0), [items]);
+  // What the models on this PC take: an archived card's file is not one of them (WIN-128).
+  const bytes = useMemo(() => (items ?? []).reduce((sum, item) => sum + (item.archived ? 0 : (item.row.artifact_bytes ?? 0)), 0), [items]);
   const gpuMib = machine?.gpuMib ?? null;
   const markGb = gpuMib === null ? FALLBACK_MARK_GB : gpuMib / MIB_PER_GIB;
   // The archive: the dialog's row, and the fallback model the entry names as its reason.

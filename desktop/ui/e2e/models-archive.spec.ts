@@ -400,3 +400,14 @@ test('the model page carries the same door: the archive dialog and the archived 
   expect(seen.problems).toEqual([]);
   expect(seen.foreign).toEqual([]);
 });
+
+test('an archived card is counted neither in the head nor in the sidebar', async ({ page }) => {
+  // WIN-128: the head said "4 Modelle · 183 GB" and the sidebar "5" with one card archived.
+  await page.goto('/?scenario=archived&lang=en&mode=simple#/models');
+  await ready(page);
+  const head = (await page.getByRole('heading', { level: 1 }).locator('xpath=following-sibling::p').textContent()) ?? '';
+  const count = Number(/^(\d+) models? on this PC/.exec(head)?.[1] ?? 'NaN');
+  expect(count).toBeGreaterThan(0);
+  const nav = page.getByRole('navigation').getByRole('link', { name: /Models/ });
+  await expect(nav).toContainText(String(count));
+});

@@ -137,7 +137,10 @@ function ThemeSwitch() {
 export function Sidebar() {
   const { t } = useI18n();
   // A catalog without models serves no count: the daemon keeps the rows it had (WIN-108).
-  const modelCount = useAppState((state) => (setupPending(state.product) ? 0 : (state.dashboard?.models.models.length ?? 0)));
+  // An archived card is a card, not a model on this PC (WIN-128): the count is the head's.
+  const modelCount = useAppState((state) =>
+    setupPending(state.product) ? 0 : (state.dashboard?.models.models.filter((row) => row.availability !== 'archived').length ?? 0),
+  );
   return (
     <aside aria-label={t('nav.sidebar')} className="sticky top-0 flex h-screen min-h-0 flex-col px-2.5 pt-2.5 pb-3 max-[959px]:px-2">
       <WorkspaceMenu />
