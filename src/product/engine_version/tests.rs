@@ -796,3 +796,24 @@ mod real_program {
         );
     }
 }
+
+/// WIN-130: the portable Windows layout the product installs FreeToken in, as it lies on the test
+/// PC: `python\python.exe` with the package in `python\Lib\site-packages` (WIN-134 read one folder
+/// too high, so "Take over existing" found the program and no version).
+#[test]
+fn freetoken_of_the_portable_windows_layout_states_its_version() {
+    let temp = TempDir::new("version-freetoken-windows");
+    temp.write("freetoken/0.2.2/python/python.exe", "");
+    temp.write(
+        "freetoken/0.2.2/python/Lib/site-packages/freetoken-0.2.2+g9866a699f.dist-info/METADATA",
+        "Metadata-Version: 2.1\nName: freetoken\nVersion: 0.2.2+g9866a699f\n",
+    );
+
+    let found = from_files(
+        BackendKind::FreeToken,
+        &temp,
+        "freetoken/0.2.2/python/python.exe",
+    );
+
+    assert_eq!(text_of(&found), Some("0.2.2"));
+}
