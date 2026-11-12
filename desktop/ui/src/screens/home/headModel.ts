@@ -7,7 +7,8 @@ import { borrowerHoldsGpu, lastRequestedLine, lentTitle, modelOnGpu, type LiveSt
 import type { I18n } from '../../i18n';
 import { MIDDLE_DOT } from '../../lib/symbols';
 import { fallbackOf, type FallbackOffer } from './fallback';
-import { engineOf, gbLabel, rowOf } from './homeData';
+import { engineOf, rowOf } from './homeData';
+import { gbFromMib } from '../../lib/size';
 
 /** The buttons a head can hold; `Home` binds each to what it does. */
 export type HeadAction =
@@ -107,7 +108,7 @@ function factsOf(input: HeadInput, i18n: I18n): string[] {
       const gpu = dashboard.gpu;
       const card = gpu?.available === true && (gpu.memory_total_mib ?? 0) > 0 ? gpu : null;
       const runtime = product?.runtimes[0]?.label ?? null;
-      facts.push(card === null ? null : t('home.fact.detected', { gpu: card.name, size: gbLabel(card.memory_total_mib ?? 0, format, t('unit.gigabyte')) }));
+      facts.push(card === null ? null : t('home.fact.detected', { gpu: card.name, size: gbFromMib(i18n, card.memory_total_mib ?? 0) }));
       facts.push(runtime === null ? null : t('home.fact.installed', { engine: runtime }));
       break;
     }

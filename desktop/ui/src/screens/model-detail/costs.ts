@@ -12,6 +12,7 @@ import type { CostGapState, CostOption } from '../../api/costs';
 import { presetOffer, type PresetId } from './choices';
 import type { ProfilePreview } from '../../api/preview';
 import { KNOB, valueOf } from './knobs';
+import { MIB_PER_GIB, gbFromMib } from '../../lib/size';
 
 /** The ids the page asks its prices by, in one place: the shell answers each candidate by its id. */
 export const COST_ID = {
@@ -170,12 +171,6 @@ export interface PriceWords {
 }
 
 const DASH = '\u2013';
-const MIB_PER_GIB = 1024;
-
-function gigabytes(i18n: I18n, mib: number): string {
-  return `${i18n.format.number(mib / MIB_PER_GIB, 1)}\u00a0${i18n.t('unit.gigabyte')}`;
-}
-
 /** The price of one option, said as the control that asks for it says it. */
 export function priceWords(i18n: I18n, option: CostOption | null | undefined, kind: 'placement' | 'cache' | 'draft'): PriceWords {
   const { t, format } = i18n;
@@ -193,13 +188,13 @@ export function priceWords(i18n: I18n, option: CostOption | null | undefined, ki
     return {
       text: `${format.number(part / MIB_PER_GIB, 1)}${MIDDLE_DOT}${format.number(ram / MIB_PER_GIB, 1)}`,
       tone,
-      title: t('modelDetail.price.titleSpill', { gpu: gigabytes(i18n, part), ram: gigabytes(i18n, ram) }),
+      title: t('modelDetail.price.titleSpill', { gpu: gbFromMib(i18n, part), ram: gbFromMib(i18n, ram) }),
     };
   }
   if (kind === 'cache') {
-    return { text: gigabytes(i18n, part), tone, title: t('modelDetail.price.titleCache', { size: gigabytes(i18n, part) }) };
+    return { text: gbFromMib(i18n, part), tone, title: t('modelDetail.price.titleCache', { size: gbFromMib(i18n, part) }) };
   }
-  return { text: `+${gigabytes(i18n, part)}`, tone: 'neutral', title: t('modelDetail.price.titleDraft', { size: gigabytes(i18n, part) }) };
+  return { text: `+${gbFromMib(i18n, part)}`, tone: 'neutral', title: t('modelDetail.price.titleDraft', { size: gbFromMib(i18n, part) }) };
 }
 
 /** The value of the knob a placement option states, read off the option's own price. */

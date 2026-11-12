@@ -7,7 +7,6 @@ import type { LiveState } from '../../app/liveState';
 import type { FitTone } from '../../components/state/FitLabel';
 import type { GlyphName } from '../../components/state/glyphs';
 import type { I18n, MessageKey } from '../../i18n';
-import { NBSP } from '../../i18n';
 import { FIT_SCALE_GB, GPU_MARK_GB } from '../../components/domain/memory';
 import { MIDDLE_DOT, SPACE } from '../../lib/symbols';
 import type { ModelRow } from '../../api';
@@ -17,6 +16,7 @@ import type { ModelItem } from './items';
 import { MIN_DECODE_TOKENS, MIN_SESSIONS, measurable, measuredOf } from './measured';
 import { speedWords } from '../wizard/pairWords';
 import { rowEngineName } from '../engines/words';
+import { BYTES_PER_GIB, gbText } from '../../lib/size';
 
 /** The fit verdict in words, with the tone that draws it. */
 export interface Verdict {
@@ -35,12 +35,6 @@ const TONE: Readonly<Record<ModelItem['fit']['kind'], FitTone>> = {
   remote: 'idle',
   unknown: 'idle',
 };
-
-/** A size in GB the way a person reads it: `21.4 GB`, and `100 GB` without a fraction of nothing. */
-export function gbText(i18n: I18n, gb: number): string {
-  const digits = Number.isInteger(gb) || gb >= 100 ? 0 : 1;
-  return `${i18n.format.number(gb, digits)}${NBSP}${i18n.t('unit.gigabyte')}`;
-}
 
 /** The engine's name as the row shows it. */
 export function engineOf(item: ModelItem, i18n: I18n): string {
@@ -105,8 +99,6 @@ export function barLabel(item: ModelItem, i18n: I18n): string {
   if (fit.sizeBytes !== null) return i18n.t('models.bar.loose', { size: bytesText(fit.sizeBytes, i18n) });
   return i18n.t('models.bar.none');
 }
-
-const BYTES_PER_GIB = 1024 ** 3;
 
 /** A size on disk: gigabytes from one gigabyte up (`21.4 GB`, `100 GB`), the plain unit below. */
 export function bytesText(bytes: number, i18n: I18n): string {

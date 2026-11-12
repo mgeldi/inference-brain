@@ -6,7 +6,8 @@ import type { Machine } from './fit';
 import { Button } from '../../components/ui/Button';
 import { useI18n } from '../../i18n/react';
 import { MIDDLE_DOT } from '../../lib/symbols';
-import { bytesText, gbText } from './words';
+import { bytesText } from './words';
+import { BYTES_PER_GIB, gbFromMib, gbText } from '../../lib/size';
 
 interface ModelsHeadProps {
   readonly count: number;
@@ -18,15 +19,13 @@ interface ModelsHeadProps {
   readonly onAdd: () => void;
 }
 
-const MIB_PER_GIB = 1024;
-const BYTES_PER_GIB = 1024 ** 3;
 
 export function ModelsHead({ count, bytes, machine, showAdd, onAdd }: ModelsHeadProps) {
   const i18n = useI18n();
   const { t, tn } = i18n;
   const gpuMib = machine?.gpuMib ?? null;
   const ramBytes = machine?.ramBytes ?? null;
-  const gpu = gpuMib === null ? null : gbText(i18n, gpuMib / MIB_PER_GIB);
+  const gpu = gpuMib === null ? null : gbFromMib(i18n, gpuMib);
   const ram = ramBytes === null ? null : gbText(i18n, ramBytes / BYTES_PER_GIB);
   const facts = [
     tn('models.countOnPc', count),

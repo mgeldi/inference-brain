@@ -19,6 +19,7 @@
 // judged against the scenario's synthetic card. A fixture row has no model file, states no cache
 // types and no projector, so its figures are the plain ones; a real row's come from the library.
 import { z } from 'zod';
+import { MIB_PER_GIB } from '../lib/size';
 
 // --- the document -------------------------------------------------------------------------------
 
@@ -208,9 +209,6 @@ export type KnobEdit = z.output<typeof KnobEditSchema>;
 // The command and the payload names, in one place: the shell's command is `profile_preview` with
 // the arguments `model_key` and `edits`, camelCased at the boundary as Tauri does.
 export const PREVIEW_COMMAND = 'profile_preview';
-
-/** MiB per GiB: the answer counts in MiB, the mockup draws gigabytes. */
-export const MIB_PER_GIB = 1024;
 
 /** The fixed engine allowance the estimate carries, in MiB: what the context and buffers cost. */
 export const ENGINE_ALLOWANCE_MIB = 2048;

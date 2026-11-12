@@ -6,7 +6,7 @@
 // the page says so, and a difference that would go under zero is `null` too.
 import type { Dashboard, GatewayInfo, ModelRow, TelemetryHistory } from '../../api';
 import { borrowerHoldsGpu, type LiveState } from '../../app/liveState';
-import { NBSP, type Format, type I18n } from '../../i18n';
+import { type Format, type I18n } from '../../i18n';
 import { rowEngineName } from '../engines/words';
 
 const MIB_PER_GB = 1024;
@@ -203,12 +203,6 @@ export function memoryPoolsOf(dashboard: Dashboard, gpu: GpuMemory | null, insta
     fileMib === null || ram === null || gpu === null ? null : positiveDifference(fileMib - gpu.modelMib - ram.modelMib);
   const streamedMib = measured ? positiveDifference(diskOnly) : arithmetic;
   return { ram, usedMib, fileMib, mappedMib, measured, streamedMib };
-}
-
-/** A size in MiB as `32 GB` or `27.4 GB`: a whole number of GB has no fraction. */
-export function gbLabel(mib: number, format: Format, unit: string): string {
-  const gb = toGb(mib);
-  return `${format.number(gb, Number.isInteger(gb) ? 0 : 1)}${NBSP}${unit}`;
 }
 
 // --- the context --------------------------------------------------------------------------------

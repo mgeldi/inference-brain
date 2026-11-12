@@ -14,10 +14,10 @@ import { SegmentedControl } from '../../components/ui/SegmentedControl';
 import { Tag } from '../../components/ui/Tag';
 import { useI18n } from '../../i18n/react';
 import { MIDDLE_DOT } from '../../lib/symbols';
-import { gbText } from '../models/words';
 import { pcFactsOf } from './pc';
 import { PURPOSE_ORDER } from './pairs';
 import { basisWords, leftOutWords, manualName, manualWords, nothingWords, roleWords } from './pairWords';
+import { gbText } from '../../lib/size';
 
 /** This PC in one line, above the recommendation; "PC details" leads back to the first step. Hidden in a low window. */
 export function PcLine({ product, onDetails }: { readonly product: ProductSnapshot; readonly onDetails: () => void }) {

@@ -17,15 +17,15 @@ import { Skeleton } from '../../components/ui/Skeleton';
 import { useI18n } from '../../i18n/react';
 import type { I18n } from '../../i18n';
 import { SPACE } from '../../lib/symbols';
-import { gbText, kText } from '../model-detail/words';
+import { kText } from '../model-detail/words';
 import type { PreflightFacts } from '../../api/preflight';
 import { failureOf, runAction, type Session, type StartRequest, type StartResult } from './startFlow';
 import { partsOf, situationOf, type SituationPart } from './situation';
 import { useWays } from './useWays';
 import { bodyOf, titleOf, whyWords } from './words';
 import { firstOpen, WAY_ORDER, type WayName, type Ways } from './ways';
+import { MIB_PER_GIB, gbFromMib } from '../../lib/size';
 
-const MIB_PER_GIB = 1024;
 
 interface Ui {
   /** The refusal this state is about; a new measuring starts afresh. */
@@ -61,18 +61,18 @@ function Situation({ facts, name }: { readonly facts: PreflightFacts; readonly n
     valueText: format.number(part.mib / MIB_PER_GIB, 1),
   }));
   const short = situation.shortMib;
-  const need = situation.needMib === null ? '' : gbText(i18n, situation.needMib);
+  const need = situation.needMib === null ? '' : gbFromMib(i18n, situation.needMib);
   const summary =
     short === null
-      ? t('preflight.rail.summaryFits', { other: gbText(i18n, situation.otherMib ?? 0), model: name, need })
-      : t('preflight.rail.summary', { other: gbText(i18n, situation.otherMib ?? 0), model: name, need, over: gbText(i18n, short) });
+      ? t('preflight.rail.summaryFits', { other: gbFromMib(i18n, situation.otherMib ?? 0), model: name, need })
+      : t('preflight.rail.summary', { other: gbFromMib(i18n, situation.otherMib ?? 0), model: name, need, over: gbFromMib(i18n, short) });
   return (
     <MemoryRail
-      pool={t('preflight.rail.pool', { size: gbText(i18n, situation.cardMib) })}
+      pool={t('preflight.rail.pool', { size: gbFromMib(i18n, situation.cardMib) })}
       headline={
         short === null ? undefined : (
           <>
-            <b className="font-medium text-bad-fg tabular-nums">{gbText(i18n, short)}</b>
+            <b className="font-medium text-bad-fg tabular-nums">{gbFromMib(i18n, short)}</b>
             {SPACE}
             {t('preflight.rail.short')}
           </>
@@ -128,7 +128,7 @@ function WayCards({ ways, name, chosen, disabled, onChoose }: WaysProps) {
           aside={
             <>
               <StateGlyph name="ready" size={12} />
-              {less.spareMib === null ? null : t('preflight.ways.less.aside', { free: gbText(i18n, less.spareMib) })}
+              {less.spareMib === null ? null : t('preflight.ways.less.aside', { free: gbFromMib(i18n, less.spareMib) })}
             </>
           }
           description={t('preflight.ways.less.body', { model: name })}

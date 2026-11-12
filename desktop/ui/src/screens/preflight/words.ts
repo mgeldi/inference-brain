@@ -4,10 +4,10 @@
 // state without drawing it.
 import type { I18n } from '../../i18n';
 import type { PreflightFacts } from '../../api/preflight';
-import { gbText } from '../model-detail/words';
 import { liftSentence } from '../model-detail/liftWords';
 import { situationOf } from './situation';
 import type { WhyNot } from './ways';
+import { gbFromMib } from '../../lib/size';
 
 /** The sentence under the title: what the memory check measured, in the figures the reply carries. */
 export function bodyOf(i18n: I18n, facts: PreflightFacts, model: string): string {
@@ -17,16 +17,16 @@ export function bodyOf(i18n: I18n, facts: PreflightFacts, model: string): string
     const ram = s.machineMib - s.cardMib;
     return t('preflight.body.machine', {
       model,
-      need: gbText(i18n, s.needMib),
-      card: gbText(i18n, s.cardMib),
-      ram: gbText(i18n, ram),
-      total: gbText(i18n, s.machineMib),
+      need: gbFromMib(i18n, s.needMib),
+      card: gbFromMib(i18n, s.cardMib),
+      ram: gbFromMib(i18n, ram),
+      total: gbFromMib(i18n, s.machineMib),
     });
   }
   if (s.needMib === null) return t('preflight.body.nothing', { model });
-  const need = gbText(i18n, s.needMib);
+  const need = gbFromMib(i18n, s.needMib);
   if (s.freeMib === null) return t('preflight.body.unknownFree', { model, need });
-  const free = gbText(i18n, s.freeMib);
+  const free = gbFromMib(i18n, s.freeMib);
   return t(facts.estimate_mib === null ? 'preflight.body.weights' : 'preflight.body.estimate', { model, need, free });
 }
 
@@ -52,7 +52,7 @@ export function whyWords(i18n: I18n, why: WhyNot, way: 'less' | 'system' | 'hook
     case 'no-context':
       return t('preflight.ways.why.noContext');
     case 'too-big':
-      return t('preflight.ways.why.tooBig', { total: gbText(i18n, why.machineMib) });
+      return t('preflight.ways.why.tooBig', { total: gbFromMib(i18n, why.machineMib) });
     case 'already':
       return t('preflight.ways.why.already');
     case 'not-in-catalog':

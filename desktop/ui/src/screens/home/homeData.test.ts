@@ -7,7 +7,6 @@ import {
   addressOf,
   availableRanges,
   contextOf,
-  gbLabel,
   gpuMemoryOf,
   requestsIn,
   rowOf,
@@ -82,11 +81,6 @@ describe('the GPU memory of the scenarios', () => {
 
     expect(gpuMemoryOf(unreadable)).toBeNull();
     expect(gpuMemoryOf({ ...base, gpu: null })).toBeNull();
-  });
-
-  it('writes sizes as GB with a no-break space and no fraction for a whole number', () => {
-    expect(gbLabel(32768, format, 'GB')).toBe('32\u00A0GB');
-    expect(gbLabel(28160, format, 'GB')).toBe('27.5\u00A0GB');
   });
 });
 

@@ -10,12 +10,13 @@
 // fit" for a model that fits the scenario's), and a model named in `RAW_ARGS` carries raw cache
 // arguments, so that a typed edit of the cache precision lifts them (the one-time argument diff).
 import type { ArgvDiff, GpuFacts, IdentityChange, KnobEdit, KnobState, ProfilePreview } from './preview';
-import { ENGINE_ALLOWANCE_MIB, MIB_PER_GIB, TOKENS_PER_KV_MIB } from './preview';
+import { ENGINE_ALLOWANCE_MIB, TOKENS_PER_KV_MIB } from './preview';
 import { cacheRatio } from './fixturePreview';
 import { modelFormatCode } from './engines';
 import { isProgramMissing, kindLabel } from './fixtureEngines';
 import { verdictOf } from './fixturePreview';
 import type { Dashboard, JsonValue, ModelRow, ProductAction, ProductSnapshot, RuntimeRegistration } from './types';
+import { MIB_PER_GIB } from '../lib/size';
 
 type Table = Readonly<Record<string, unknown>>;
 

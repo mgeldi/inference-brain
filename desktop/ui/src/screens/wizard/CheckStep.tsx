@@ -16,12 +16,12 @@ import { Note } from '../../components/ui/Note';
 import { SegmentedControl } from '../../components/ui/SegmentedControl';
 import { useI18n } from '../../i18n/react';
 import { MIDDLE_DOT } from '../../lib/symbols';
-import { gbText } from '../models/words';
 import { holdsModels, isProgram, rowsOf, type FoundRow } from './found';
 import type { Nav } from './nav';
 import { pcFactsOf } from './pc';
 import { StepHead, StepShell } from './StepShell';
 import type { Scan } from './useWizardData';
+import { gbText } from '../../lib/size';
 
 function Row({ glyph, label, children }: { readonly glyph: GlyphName; readonly label: string; readonly children: ReactNode }) {
   return (

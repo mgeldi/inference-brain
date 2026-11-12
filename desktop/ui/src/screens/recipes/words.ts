@@ -5,10 +5,10 @@ import type { Recipe, RecipeFit, RecipeProvenance } from '../../api/recipes';
 import type { I18n } from '../../i18n';
 import { MIDDLE_DOT, SPACE } from '../../lib/symbols';
 import { kText } from '../model-detail/words';
-import { gbText, bytesText } from '../models/words';
+import { bytesText } from '../models/words';
 import { loweredOf, needOf, valuesOf, type Value } from './values';
+import { gbFromMib } from '../../lib/size';
 
-const MIB_PER_GIB = 1024;
 
 /** "Measured, not guaranteed", or that it is an example: what the values are. */
 export function kindWords(recipe: Recipe, i18n: I18n): string {
@@ -24,8 +24,8 @@ export function kindWords(recipe: Recipe, i18n: I18n): string {
 export function hardwareWords(recipe: { readonly provenance: Pick<RecipeProvenance, 'gpu_count' | 'vram_mib' | 'ram_mib' | 'hardware'> }, i18n: I18n): string {
   const { gpu_count: cards, vram_mib: card, ram_mib: system, hardware } = recipe.provenance;
   if (cards === null || card === null) return hardware;
-  const gpus = i18n.tn('recipes.hardware.cards', cards, { memory: gbText(i18n, card / MIB_PER_GIB) });
-  return system === null ? gpus : i18n.t('recipes.hardware.withMemory', { cards: gpus, ram: gbText(i18n, system / MIB_PER_GIB) });
+  const gpus = i18n.tn('recipes.hardware.cards', cards, { memory: gbFromMib(i18n, card) });
+  return system === null ? gpus : i18n.t('recipes.hardware.withMemory', { cards: gpus, ram: gbFromMib(i18n, system) });
 }
 
 /** Date, hardware, engine and revision: the parts of where a measurement was made, those the recipe states. */
@@ -86,10 +86,10 @@ function cardWords(recipe: Recipe, thisMib: number | null, i18n: I18n): string {
   const measured = recipe.provenance.vram_mib;
   // A card as large as the measured one (or larger) is not why a value was lowered: say nothing of it.
   if (measured === null || (thisMib !== null && thisMib >= measured)) return '';
-  const there = gbText(i18n, measured / MIB_PER_GIB);
+  const there = gbFromMib(i18n, measured);
   return thisMib === null
     ? i18n.t('recipes.adjusted.onMeasured', { measured: there })
-    : i18n.t('recipes.adjusted.onCards', { measured: there, here: gbText(i18n, thisMib / MIB_PER_GIB) });
+    : i18n.t('recipes.adjusted.onCards', { measured: there, here: gbFromMib(i18n, thisMib) });
 }
 
 /** One lowered value as a short phrase: "memory 128K → 64K". */

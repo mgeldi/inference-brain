@@ -16,6 +16,7 @@ import type { RecipesApi } from './recipes';
 import { ModelRowSchema } from './schemas';
 import { FoundInstallSchema, type FoundInstall, type SetupApi } from './setup';
 import type { Dashboard, DownloadAdd, JobSnapshot, ModelDraft, ModelRow, ProductAction, ProductSnapshot } from './types';
+import { BYTES_PER_GIB } from '../lib/size';
 
 export interface SetupOptions {
   /** The daemon has the scan and the recipes. */
@@ -44,7 +45,6 @@ export function setupOptions(search: string): SetupOptions {
 }
 
 const BYTES_PER_MIB = 1024 ** 2;
-const BYTES_PER_GIB = 1024 ** 3;
 /** What the fixture says a file is when the wizard registers one: a mid-sized quantised model. */
 const REGISTERED_BYTES = Math.round(9.8 * BYTES_PER_GIB);
 /** Memory other programs hold on the card of the wizard's preview, in MiB: a desktop and a browser. */

@@ -7,7 +7,8 @@ import { createI18n } from '../../../i18n';
 import { DEFAULT_CONTEXT, draftOf, errorsOf, extensionOf, keyOf, nameFrom, runtimeFor } from '../addModel';
 import { buildItems, downloadOf, type ModelItem } from '../items';
 import { countsOf, narrow, ordered, shownFilter, visibleFilters } from '../list';
-import { actionOf, barLabel, bytesText, contextText, gbText, sizeText, tagsOf, verdictOf } from '../words';
+import { actionOf, barLabel, bytesText, contextText, sizeText, tagsOf, verdictOf } from '../words';
+import { gbText } from '../../../lib/size';
 
 /** The test runner's process clock (Node's `process.cpuUsage`); the app's types carry no Node globals. */
 interface CpuClock {

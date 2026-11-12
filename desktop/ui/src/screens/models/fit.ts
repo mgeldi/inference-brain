@@ -11,9 +11,9 @@
 // A row the daemon could not judge (its verdict is `unknown`) is the same, with no bar: the parts
 // it carries belong to a launch whose fit nobody knows.
 import type { Fit as ServedFit, FitSplit, ModelRow as CatalogRow } from '../../api';
+import { MIB_PER_GIB } from '../../lib/size';
 
 /** MiB in a GiB; the bars are drawn in GB on a 0 to 128 scale, counted the way the sizes are. */
-const MIB_PER_GIB = 1024;
 const BYTES_PER_MIB = 1024 ** 2;
 
 /** What the machine reports about itself, or `null` where it says nothing. */

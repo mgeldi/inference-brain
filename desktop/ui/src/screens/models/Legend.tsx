@@ -3,7 +3,8 @@
 import { TableFooter } from '../../components/ui/Table';
 import { useI18n } from '../../i18n/react';
 import { cn } from '../../lib/cn';
-import { gbText, SCALE } from './words';
+import { SCALE } from './words';
+import { gbText } from '../../lib/size';
 
 interface LegendProps {
   /** The card's size in GB: where the tick sits. */

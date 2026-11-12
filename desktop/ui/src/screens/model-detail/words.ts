@@ -3,7 +3,6 @@
 // (`i18n`); a component holds none, and a test can read the English and the German of a state
 // without drawing it.
 import type { I18n } from '../../i18n';
-import { NBSP } from '../../i18n';
 import { MIDDLE_DOT } from '../../lib/symbols';
 import type { PresetId, ThinkingId } from './choices';
 import type { Offer } from './choices';
@@ -12,13 +11,6 @@ import { liftSentence } from './liftWords';
 import type { ChangeKind } from './staging';
 import type { Restart } from './restart';
 
-const MIB_PER_GIB = 1024;
-
-/** A size of memory the way the rail says it: `28.1 GB`, and `32 GB` for a whole number, from MiB. */
-export function gbText(i18n: I18n, mib: number): string {
-  const gb = mib / MIB_PER_GIB;
-  return `${i18n.format.number(gb, Number.isInteger(gb) ? 0 : 1)}${NBSP}${i18n.t('unit.gigabyte')}`;
-}
 
 /** A context as a "K" figure: 204,800 tokens is `200K`. */
 export function kText(i18n: I18n, tokens: number): string {

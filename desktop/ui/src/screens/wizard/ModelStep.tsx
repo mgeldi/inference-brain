@@ -38,9 +38,9 @@ import { StepHead, StepShell } from './StepShell';
 import { useSuggestions } from './useWizardData';
 import { WaitFailure } from './WaitFailure';
 import { useWaitLimit } from './waitLimit';
+import { MIB_PER_GIB } from '../../lib/size';
 
 const FALLBACK_MARK_GB = 32;
-const MIB_PER_GIB = 1024;
 
 interface CardProps {
   readonly entry: Entry;

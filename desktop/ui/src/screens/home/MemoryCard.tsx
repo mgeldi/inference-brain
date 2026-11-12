@@ -14,7 +14,8 @@ import { MemoryRail, type RailSegment } from '../../components/domain/MemoryRail
 import { Note } from '../../components/ui/Note';
 import { useI18n } from '../../i18n/react';
 import type { ContextUse, GpuMemory, MemoryPools } from './homeData';
-import { gbLabel, tokensShort, toGb } from './homeData';
+import { tokensShort, toGb } from './homeData';
+import { gbFromMib } from '../../lib/size';
 
 interface MemoryCardProps {
   /** The card's memory; `null` when the daemon could not read it. */
@@ -36,9 +37,9 @@ interface MemoryCardProps {
 
 /** The memory card. */
 export function MemoryCard({ gpu, gpuName, pools, hasModel, context, showContext, installedMib, saved }: MemoryCardProps) {
-  const { t, format } = useI18n();
+  const i18n = useI18n();
+  const { t, format } = i18n;
   const gb = (mib: number): string => format.number(toGb(mib), 1);
-  const unit = t('unit.gigabyte');
   const gpuSegments: RailSegment[] =
     gpu === null
       ? []
@@ -112,7 +113,7 @@ export function MemoryCard({ gpu, gpuName, pools, hasModel, context, showContext
                       only what is installed — the sidebar meter shows the same numbers. */}
                   <span className="ml-auto text-fg-3 tabular-nums" data-ram-install>
                     {pools.usedMib === null
-                      ? t('home.memory.ramInstalled', { size: gbLabel(installedMib, format, unit) })
+                      ? t('home.memory.ramInstalled', { size: gbFromMib(i18n, installedMib) })
                       : t('home.memory.ramUsedOf', { used: gb(pools.usedMib), total: gb(installedMib) })}
                   </span>
                 </div>

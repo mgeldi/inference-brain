@@ -3,11 +3,10 @@
 // needs it). Nothing is measured or guessed here: a fact the snapshot does not carry is left out
 // (it carries no free disk space, so the step says nothing of it). Pure, no words.
 import type { ProductSnapshot } from '../../api';
+import { BYTES_PER_GIB, MIB_PER_GIB } from '../../lib/size';
 
 type Hardware = ProductSnapshot['hardware'];
 
-const MIB_PER_GIB = 1024;
-const BYTES_PER_GIB = 1024 ** 3;
 /** The name the product service gives the Windows subsystem tool it looks for on `PATH`. */
 export const WSL_TOOL = 'wsl';
 

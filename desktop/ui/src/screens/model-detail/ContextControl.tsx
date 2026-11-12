@@ -17,9 +17,9 @@ import { controlId } from './controls';
 import { placementOf } from './expert/profile';
 import { liftSentence } from './liftWords';
 import type { ModelDetail } from './useModelDetail';
-import { gbText, kText } from './words';
+import { kText } from './words';
+import { MIB_PER_GIB, gbFromMib } from '../../lib/size';
 
-const MIB_PER_GIB = 1024;
 
 /** The chip beside the value: what this memory costs, and the card's reading of the whole launch. */
 function memoryChip(i18n: I18n, detail: ModelDetail) {
@@ -32,7 +32,7 @@ function memoryChip(i18n: I18n, detail: ModelDetail) {
   const used = detail.rail?.usedMib ?? null;
   const title = (() => {
     if (cache === null) return t('modelDetail.price.titleNoPrice', { reason: t('modelDetail.price.gap.weights_unpriced') });
-    if (verdict === undefined || card === null || used === null) return t('modelDetail.price.titleCache', { size: gbText(i18n, cache) });
+    if (verdict === undefined || card === null || used === null) return t('modelDetail.price.titleCache', { size: gbFromMib(i18n, cache) });
     if (verdict.kind === 'nofit') return t('modelDetail.price.titleNoFit', { used: format.number(used / MIB_PER_GIB, 1), total: format.number(card / MIB_PER_GIB, 1), over: format.number(verdict.overMib / MIB_PER_GIB, 1) });
     if (verdict.kind === 'tight') return t('modelDetail.price.titleTight', { used: format.number(used / MIB_PER_GIB, 1), total: format.number(card / MIB_PER_GIB, 1), free: format.number(verdict.availableMib / MIB_PER_GIB, 1) });
     if (verdict.kind === 'fits') return t('modelDetail.price.titleFits', { used: format.number(used / MIB_PER_GIB, 1), total: format.number(card / MIB_PER_GIB, 1) });

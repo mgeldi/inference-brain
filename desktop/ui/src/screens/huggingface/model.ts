@@ -11,6 +11,7 @@ import type { HubFile, RepoHit, SearchHits } from '../../api/huggingface';
 import type { DownloadAdd, JobSnapshot, ModelDraft, RuntimeRegistration } from '../../api';
 import type { MessageKey } from '../../i18n';
 import { DEFAULT_CONTEXT, draftOf, nameFrom, runtimeFor, type FormatSupport } from '../models/addModel';
+import { BYTES_PER_GIB } from '../../lib/size';
 
 /** The last path component, lower case: how a suggestion's file name is compared with a listing. */
 export function leaf(path: string): string {
@@ -207,7 +208,6 @@ export function registerDraft(input: RegisterInput): ModelDraft | null {
 
 // --- how a repository sits on this PC ---------------------------------------------------------------
 
-const BYTES_PER_GIB = 1024 ** 3;
 
 export type FitKind =
   /** The chosen quant fits the card. */

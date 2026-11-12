@@ -12,17 +12,15 @@ import { downloadTime } from '../../lib/download';
 import { MIDDLE_DOT, SPACE } from '../../lib/symbols';
 import { hardwareWords } from '../recipes/words';
 import { kText } from '../model-detail/words';
-import { bytesText, commitTightWords, gbText } from '../models/words';
+import { bytesText, commitTightWords } from '../models/words';
 import { backendName } from './engineWords';
+import { MIB_PER_GIB, gbFromMib } from '../../lib/size';
 
-const MIB_PER_GB = 1024;
 /** Stands for a part of the compact line that the library did not say. */
 const MISSING = '–';
 
-const gbOfMib = (i18n: I18n, mib: number): string => gbText(i18n, mib / MIB_PER_GB);
-
 /** Gigabytes with one decimal whatever the value, for two figures that stand in one sentence and are compared (`2.0 GB`, `1.0 GB`). */
-const gbCompared = (i18n: I18n, mib: number): string => `${i18n.format.number(mib / MIB_PER_GB, 1)}${NBSP}${i18n.t('unit.gigabyte')}`;
+const gbCompared = (i18n: I18n, mib: number): string => `${i18n.format.number(mib / MIB_PER_GIB, 1)}${NBSP}${i18n.t('unit.gigabyte')}`;
 
 /** The tag of a pair: why it is on the list. */
 export function roleWords(i18n: I18n, pair: Pick<Pair, 'role'>): string | null {
@@ -106,13 +104,13 @@ export function runsOnWords(i18n: I18n, placement: Placement | null, machine: Pa
   switch (placement.kind) {
     case 'card':
       if (card === null) return null;
-      return i18n.t('wizard.recommend.runsOn.card', { used: gbOfMib(i18n, card), card: gbOfMib(i18n, machine?.card_mib ?? card) });
+      return i18n.t('wizard.recommend.runsOn.card', { used: gbFromMib(i18n, card), card: gbFromMib(i18n, machine?.card_mib ?? card) });
     case 'experts_in_memory':
       if (card === null || ram === null) return null;
-      return i18n.t('wizard.recommend.runsOn.experts', { card: gbOfMib(i18n, card), ram: gbOfMib(i18n, ram) });
+      return i18n.t('wizard.recommend.runsOn.experts', { card: gbFromMib(i18n, card), ram: gbFromMib(i18n, ram) });
     case 'processor':
       if (ram === null) return null;
-      return i18n.t('wizard.recommend.runsOn.processor', { used: gbOfMib(i18n, ram), ram: gbOfMib(i18n, machine?.ram_mib ?? ram) });
+      return i18n.t('wizard.recommend.runsOn.processor', { used: gbFromMib(i18n, ram), ram: gbFromMib(i18n, machine?.ram_mib ?? ram) });
     default:
       return null;
   }

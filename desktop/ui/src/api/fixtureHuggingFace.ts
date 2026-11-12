@@ -27,9 +27,9 @@ import {
   type RepoHit,
   type SearchHits,
 } from './huggingface';
+import { BYTES_PER_GIB } from '../lib/size';
 import type { DownloadAdd, JobSnapshot, Notice, ProductAction, ProductSnapshot } from './types';
 
-const BYTES_PER_GIB = 1024 ** 3;
 const BYTES_PER_MIB = 1024 ** 2;
 /** What the library keeps free for the cache and the engine when it chooses a quant (`FIT_HEADROOM_BYTES`). */
 const HEADROOM_BYTES = 2 * BYTES_PER_GIB;

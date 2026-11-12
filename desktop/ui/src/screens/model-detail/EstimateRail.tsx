@@ -15,7 +15,8 @@ import { DASH, MIDDLE_DOT, SPACE } from '../../lib/symbols';
 import { KNOB, availability } from './knobs';
 import type { RailModel, RailPart, VerdictModel } from './rail';
 import type { ModelDetail } from './useModelDetail';
-import { gbText, kText } from './words';
+import { kText } from './words';
+import { MIB_PER_GIB, gbFromMib } from '../../lib/size';
 
 const PARTS: readonly { readonly part: RailPart; readonly kind: RailKind; readonly label: 'weights' | 'cache' | 'engine' | 'other' | 'over' }[] = [
   { part: 'weights', kind: 'weights', label: 'weights' },
@@ -25,7 +26,6 @@ const PARTS: readonly { readonly part: RailPart; readonly kind: RailKind; readon
   { part: 'over', kind: 'over', label: 'over' },
 ];
 
-const MIB_PER_GIB = 1024;
 
 function segmentsOf(rail: RailModel, i18n: I18n): readonly RailSegment[] {
   const { t, format } = i18n;
@@ -59,8 +59,8 @@ export function verdictWords(rail: RailModel, i18n: I18n): VerdictWords {
         statement: t('modelDetail.rail.fits'),
         meta: t('modelDetail.rail.fitsMeta', {
           used: i18n.format.number(rail.usedMib / MIB_PER_GIB, 1),
-          total: gbText(i18n, capacity),
-          free: gbText(i18n, verdict.spareMib),
+          total: gbFromMib(i18n, capacity),
+          free: gbFromMib(i18n, verdict.spareMib),
         }),
         reason: null,
       };
@@ -68,14 +68,14 @@ export function verdictWords(rail: RailModel, i18n: I18n): VerdictWords {
       return {
         state: 'half',
         statement: t('modelDetail.rail.tight'),
-        meta: t('modelDetail.rail.tightMeta', { need: gbText(i18n, rail.totalMib ?? 0), free: gbText(i18n, verdict.availableMib) }),
+        meta: t('modelDetail.rail.tightMeta', { need: gbFromMib(i18n, rail.totalMib ?? 0), free: gbFromMib(i18n, verdict.availableMib) }),
         reason: null,
       };
     case 'nofit':
       return {
         state: 'failed',
         statement: t('modelDetail.rail.nofit'),
-        meta: t('modelDetail.rail.nofitMeta', { over: gbText(i18n, verdict.overMib) }),
+        meta: t('modelDetail.rail.nofitMeta', { over: gbFromMib(i18n, verdict.overMib) }),
         reason: null,
       };
     case 'unknown':
@@ -92,14 +92,14 @@ export function verdictWords(rail: RailModel, i18n: I18n): VerdictWords {
 /** The served need of the saved row, and what the card has in use while the model runs: two figures, each named. */
 function planWords(rail: RailModel, plan: NonNullable<RailModel['plan']>, i18n: I18n): VerdictWords {
   const { t } = i18n;
-  const card = gbText(i18n, plan.cardMib);
+  const card = gbFromMib(i18n, plan.cardMib);
   return {
     state: plan.verdict === 'gpu' ? 'ready' : 'half',
-    statement: plan.ramMib > 0 ? t('modelDetail.rail.plan', { card, ram: gbText(i18n, plan.ramMib) }) : t('modelDetail.rail.planCard', { card }),
+    statement: plan.ramMib > 0 ? t('modelDetail.rail.plan', { card, ram: gbFromMib(i18n, plan.ramMib) }) : t('modelDetail.rail.planCard', { card }),
     meta:
       rail.inUseMib === null
         ? null
-        : t('modelDetail.rail.inUseMeta', { used: gbText(i18n, rail.inUseMib), total: gbText(i18n, rail.capacityMib ?? 0) }),
+        : t('modelDetail.rail.inUseMeta', { used: gbFromMib(i18n, rail.inUseMib), total: gbFromMib(i18n, rail.capacityMib ?? 0) }),
     reason: null,
   };
 }
@@ -113,11 +113,11 @@ function Pools({ rail }: { readonly rail: RailModel }) {
   const gpuSummary =
     capacity === null || !(known || measured)
       ? t('modelDetail.rail.summaryUnknown')
-      : t(known ? 'modelDetail.rail.summary' : 'modelDetail.rail.summaryInUse', { used: gbText(i18n, rail.usedMib), total: gbText(i18n, capacity) });
+      : t(known ? 'modelDetail.rail.summary' : 'modelDetail.rail.summaryInUse', { used: gbFromMib(i18n, rail.usedMib), total: gbFromMib(i18n, capacity) });
   return (
     <>
       <MemoryRail
-        pool={capacity === null ? t('modelDetail.rail.gpuUnknown') : t('modelDetail.rail.gpu', { size: gbText(i18n, capacity) })}
+        pool={capacity === null ? t('modelDetail.rail.gpuUnknown') : t('modelDetail.rail.gpu', { size: gbFromMib(i18n, capacity) })}
         used={known || measured ? format.number(rail.usedMib / MIB_PER_GIB, 1) : DASH}
         capacityText={t('unit.gigabyte')}
         capacity={(capacity ?? 0) / MIB_PER_GIB}
@@ -127,7 +127,7 @@ function Pools({ rail }: { readonly rail: RailModel }) {
       />
       <div>
         <MemoryRail
-          pool={rail.ram.totalMib === null ? t('modelDetail.rail.ram', { size: DASH }) : t('modelDetail.rail.ram', { size: gbText(i18n, rail.ram.totalMib) })}
+          pool={rail.ram.totalMib === null ? t('modelDetail.rail.ram', { size: DASH }) : t('modelDetail.rail.ram', { size: gbFromMib(i18n, rail.ram.totalMib) })}
           used={known ? format.number(0, 1) : DASH}
           capacityText={t('unit.gigabyte')}
           capacity={(rail.ram.totalMib ?? 0) / MIB_PER_GIB}
@@ -140,13 +140,13 @@ function Pools({ rail }: { readonly rail: RailModel }) {
             },
           ]}
           summary={t(rail.ram.inUse ? 'modelDetail.rail.ramSummaryInUse' : 'modelDetail.rail.ramSummary', {
-            total: rail.ram.totalMib === null ? DASH : gbText(i18n, rail.ram.totalMib),
-            other: gbText(i18n, rail.ram.otherMib),
+            total: rail.ram.totalMib === null ? DASH : gbFromMib(i18n, rail.ram.totalMib),
+            other: gbFromMib(i18n, rail.ram.otherMib),
           })}
           legend={false}
         />
         <p className="mt-2 mb-0 text-xs text-fg-3">
-          {t(rail.ram.inUse ? 'modelDetail.rail.ramInUse' : 'modelDetail.rail.ramOther', { size: gbText(i18n, rail.ram.otherMib) })}
+          {t(rail.ram.inUse ? 'modelDetail.rail.ramInUse' : 'modelDetail.rail.ramOther', { size: gbFromMib(i18n, rail.ram.otherMib) })}
         </p>
       </div>
     </>

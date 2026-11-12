@@ -21,14 +21,14 @@ import { familyName } from '../engines/words';
 import { addressOf } from '../home/homeData';
 import { useJob } from '../home/useHomeActions';
 import { useGateway } from '../home/useHomeData';
-import { bytesText, gbText } from '../models/words';
+import { bytesText } from '../models/words';
 import { phasesOf, percentOf, serviceStopped, type EnginePhase, type FilePhase, type Phase, type PhaseState, type StartPhase } from './load';
 import type { Nav } from './nav';
 import { StepHead, StepShell } from './StepShell';
 import { WaitFailure } from './WaitFailure';
 import { useWaitLimit } from './waitLimit';
+import { gbFromMib } from '../../lib/size';
 
-const MIB_PER_GIB = 1024;
 
 interface LineProps {
   readonly glyph: GlyphName;
@@ -118,7 +118,7 @@ function StartLine({ phase, name, words, onRetry }: { readonly phase: StartPhase
   const detail =
     percent === null || phase.loadedMib === null || phase.expectedMib === null
       ? undefined
-      : amount(i18n, phase.loadedMib, phase.expectedMib, percent, (mib) => gbText(i18n, mib / MIB_PER_GIB));
+      : amount(i18n, phase.loadedMib, phase.expectedMib, percent, (mib) => gbFromMib(i18n, mib));
   return <Line glyph={GLYPH[phase.state]} title={title} {...(detail === undefined ? {} : { detail })} bar={percent} />;
 }
 

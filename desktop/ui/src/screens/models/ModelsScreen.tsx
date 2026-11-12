@@ -31,9 +31,9 @@ import { useLoadModel } from './loadModel';
 import { useRemoveModel } from './useRemoveModel';
 import { HubDownloads, hubDownloadsOf } from './HubDownloads';
 import { useSetDefault } from './useSetDefault';
+import { MIB_PER_GIB } from '../../lib/size';
 
 const FALLBACK_MARK_GB = 32;
-const MIB_PER_GIB = 1024;
 
 function Skeletons() {
   return (

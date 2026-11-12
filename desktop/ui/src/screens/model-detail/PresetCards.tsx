@@ -27,10 +27,10 @@ import { layersOf, placementOf } from './expert/profile';
 import { otherOnCard } from './rail';
 import { kText, presetHelper, presetName, whyNot } from './words';
 import type { ModelDetail } from './useModelDetail';
+import { MIB_PER_GIB } from '../../lib/size';
 
 const HEADING = 'm-0 text-sm font-semibold';
 const DASH = '\u2013';
-const MIB_PER_GIB = 1024;
 
 /** The words of the two things a preset sets, in the order its bundle states them. */
 function settingWords(i18n: I18n, id: PresetId, detail: ModelDetail): readonly string[] {
