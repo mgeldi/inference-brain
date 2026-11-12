@@ -217,7 +217,12 @@ the quit finds the lock free and owns its daemon in the ordinary way. A window t
 
 ### Start at login
 
-The toggle is `autostart` in `app.toml` and an XDG autostart entry beside it:
+The toggle is `autostart` in `app.toml` and an autostart entry. **On Windows** the entry is the
+value `InferenceBrain` under `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, with the data
+`"<install folder>\inference-brain.exe" --autostart`; there is no file and no marker line, and the
+setting shows as on while that value exists. A copy that runs from a build folder (a `target`
+folder) writes nothing and says so; the uninstaller removes the value. The rest of this section
+describes **Linux** unless it says otherwise: an XDG autostart entry beside `app.toml`,
 `$XDG_CONFIG_HOME/autostart/io.github.mgeldi.inference-brain.desktop` (default
 `~/.config/autostart/`), named by the application identifier. The entry names the desktop executable
 with `--autostart` (in double quotes when the path holds a space or another character the Desktop
@@ -466,9 +471,10 @@ now, "Switch to the CUDA build" (or Vulkan). The switch installs that build besi
 there; the old build is kept, and Roll back restores it. The rules and the files are in
 [Backend installation recipes](backend-installers.md#which-build-is-installed).
 
-"Install" on the Strata card does the same for Strata on Linux with an NVIDIA card: the card and the
+"Install" on the Strata card does the same for Strata on Linux and on Windows with an NVIDIA card: the card and the
 install decision name the engine that suits the graphics card (the CUDA 13 engine for a driver of 580.65
-or newer and a card it holds code for, else the CUDA 12 engine for 575.51 or newer), the download (about
+or newer and a card it holds code for, else the CUDA 12 engine for 575.51 or newer on Linux, 576.02 or
+newer on Windows), the download (about
 0.75 GB, or 1 GB for the CUDA 12 engine) and what is needed, in the window's language. Strata's runtime
 and engine are installed and checked; **no model is downloaded or started** by that card. A model is set
 up by the wizard's one button. Strata's recommended model, on hardware that meets its floor, is the shipped candidate Swift 1.5 IQ3_S
@@ -923,7 +929,7 @@ bare session print one line on stderr first, unless you typed the path with
 `--config`:
 
 ```text
-note: catalog /home/me/.local/share/inference-brain/inference-brain.models.toml (from app.toml /home/me/.config/inference-brain/app.toml)
+note: catalog /home/me/.config/inference-brain/inference-brain.models.toml (from app.toml /home/me/.config/inference-brain/app.toml)
 ```
 
 A write that resolved from the variable or from the `app.toml` says so in that
@@ -1188,7 +1194,7 @@ start of the daemon, because the importer writes into an absent history only:
 | Catalog and machine overlay | beside the new catalog | `ib migrate`, see [Migrating a catalog](#migrating-a-catalog) |
 | Speed and energy history, `telemetry/model-speeds.json` in its log directory | `telemetry/model-speeds.json` in the log directory (see [Runtime data](#runtime-data)) | `ib import-history`, below |
 | Last-model file (one line) | the last-model file (see [Runtime data](#runtime-data)) | `cp` |
-| Hibernation preferences, `hibernation.json` (mode 0600) | `$XDG_CONFIG_HOME/inference-brain/hibernation.json` | `cp -a`, which keeps the mode |
+| Hibernation preferences, `hibernation.json` (mode 0600) | `hibernation.json` beside `app.toml`, see [Runtime data](#runtime-data) | `cp -a`, which keeps the mode |
 | Dashboard preferences, `tui.toml` | `$XDG_CONFIG_HOME/inference-brain/tui.toml` | `cp -a` |
 | Learned expert profiles, `expert-profiles/*.experts` in the prompt-cache directory | `expert-profiles/` in this catalog's `prompt_cache_dir` | `cp -a` (whether a Strata launch reads them is shown only by a launch) |
 
@@ -1480,9 +1486,9 @@ is constant time over the whole presented value, the length difference included.
   **through the product**, the one writer of the bytes the daemon reads: on Linux
   `secret-tool store --label='Inference Brain credential' service inference-brain
   name gateway-token`, the name the daemon and `ib gateway token` read; on
-  Windows the desktop app's credential store — the Privacy screen's "Save secret"
-  under the name `gateway-token` (and its "Remove" for an entry to replace), which
-  stores the value as UTF-8, the same door the daemon takes at its first start. A
+  Windows the desktop app: Settings, Connection, "Generate new ..." stores a new
+  `gateway-token` through the product, as UTF-8, the same door the daemon takes at its
+  first start (the Credentials list of Settings refuses that name). A
   Windows entry typed into the Credential Manager, or written by `cmdkey /pass:`, is
   UTF-16, and the read takes the blob as UTF-8: the daemon gets a value of NUL and
   text, binds its port, and every request that presents the printed token is a 401,
@@ -1805,15 +1811,15 @@ only where the table names them.
 
 | What | Default location | Moved by |
 | --- | --- | --- |
-| Control socket | `$XDG_RUNTIME_DIR/inference-brain/control.sock` when `XDG_RUNTIME_DIR` is an absolute directory that this user owns and that is not writable by the group or others, else the same under `/run/user/<uid>` when that directory passes the same test, else `/tmp/inference-brain-<uid>/control.sock`; the directory has mode 0700 and the socket 0600. `ib print-env` prints the one in use. Windows: a short per-user path derived from the account SID under a protected common data directory | `INFERENCE_BRAIN_SOCKET`; `ib daemon --socket PATH`; `socket` in `app.toml` |
+| Control socket | `$XDG_RUNTIME_DIR/inference-brain/control.sock` when `XDG_RUNTIME_DIR` is an absolute directory that this user owns and that is not writable by the group or others, else the same under `/run/user/<uid>` when that directory passes the same test, else `/tmp/inference-brain-<uid>/control.sock`; the directory has mode 0700 and the socket 0600. `ib print-env` prints the one in use. Windows: `%ProgramData%\IB-<24 hex characters of a SHA-256 of the account SID>\control.sock`, or, when `ProgramData` is unusable, `%WINDIR%\Temp\IB-<the same hex>\control.sock` | `INFERENCE_BRAIN_SOCKET`; `ib daemon --socket PATH`; `socket` in `app.toml` |
 | Catalog | `inference-brain.models.toml` beside the launcher; `ib` without a place named reads it from the current directory | `ib --config PATH`; `INFERENCE_BRAIN_CONFIG`; `config` in `app.toml`, which `ib` reads only where the current directory has no catalog; for a read-only command, the catalog the running daemon names (see [Which catalog a command reads](#which-catalog-a-command-reads)) |
 | Local overlay | `inference-brain.local.toml` beside the catalog | `INFERENCE_BRAIN_LOCAL_CONFIG` |
 | User catalog ([configuration](configuration.md#user-catalog)) | `$XDG_CONFIG_HOME/inference-brain/catalog.toml`, default `~/.config/inference-brain/catalog.toml`; Windows `%APPDATA%\inference-brain\catalog.toml`. A relative `XDG_CONFIG_HOME` or `HOME` is ignored | `XDG_CONFIG_HOME` |
-| Desktop GUI data: its working catalog, runtimes, models, staging, logs, `downloads/` (the part of a runtime archive a cancelled install left, under the name of the SHA-256 the plan pins, with `<name>.meta` beside it: the next install of the same file continues it, a verified file moves out of it, and an entry no install has touched for 7 days is removed at the start of the next one), `product-state.json` (the registered runtimes, the autostart flag and `offer_untested_engines`, the switch of the Engines screen for offers of newer, untested engine versions, off until turned on), `credentials.json`, `feeds/llama-cpp.json` (the build of the newest stable llama.cpp release that a background check read, with the SHA-256 of each of its files: the Engines screen's offer is read from this file and never from the network, and a check runs only while the switch is on), `hardware/memory-bandwidth.json` (this PC's measured system memory bandwidth: one figure per hardware fingerprint, see [configuration](configuration.md#the-measured-bandwidth-of-this-pc)), and `logs/engine-releases.log` (the one line of the last check that was refused) | `$XDG_DATA_HOME/inference-brain`, default `~/.local/share/inference-brain`. Windows: `%LOCALAPPDATA%\InferenceBrain` | none |
-| Tray app settings (keys: [`app.toml`](configuration.md#apptoml)) | `$XDG_CONFIG_HOME/inference-brain/app.toml`, default `~/.config/inference-brain/app.toml` | `ib app --app-config PATH` |
-| Tray single-instance lock | `app.lock` in `$XDG_STATE_HOME/inference-brain`, default `~/.local/state/inference-brain` | `XDG_STATE_HOME` |
-| Dashboard settings (keys: [`tui.toml`](configuration.md#tuitoml)) | `$XDG_CONFIG_HOME/inference-brain/tui.toml` | `XDG_CONFIG_HOME` |
-| Hibernation preferences | `$XDG_CONFIG_HOME/inference-brain/hibernation.json` | `INFERENCE_BRAIN_HIBERNATION_FILE` |
+| Desktop GUI data: runtimes, models, staging, logs, `downloads/` (the part of a runtime archive a cancelled install left, under the name of the SHA-256 the plan pins, with `<name>.meta` beside it: the next install of the same file continues it, a verified file moves out of it, and an entry no install has touched for 7 days is removed at the start of the next one), `product-state.json` (the registered runtimes, the autostart flag and `offer_untested_engines`, the switch of the Engines screen for offers of newer, untested engine versions, off until turned on), `credentials.json`, `feeds/llama-cpp.json` (the build of the newest stable llama.cpp release that a background check read, with the SHA-256 of each of its files: the Engines screen's offer is read from this file and never from the network, and a check runs only while the switch is on), `hardware/memory-bandwidth.json` (this PC's measured system memory bandwidth: one figure per hardware fingerprint, see [configuration](configuration.md#the-measured-bandwidth-of-this-pc)), and `logs/engine-releases.log` (the one line of the last check that was refused) | `$XDG_DATA_HOME/inference-brain`, default `~/.local/share/inference-brain`. Windows: `%LOCALAPPDATA%\InferenceBrain` | none |
+| Tray app settings (keys: [`app.toml`](configuration.md#apptoml)); `ui.toml` and the desktop's working catalog `inference-brain.models.toml` lie beside it | `$XDG_CONFIG_HOME/inference-brain/app.toml`, default `~/.config/inference-brain/app.toml`. Windows: `%LOCALAPPDATA%\inference-brain\app.toml` | `ib app --app-config PATH` |
+| Tray single-instance lock | `app.lock` in `$XDG_STATE_HOME/inference-brain`, default `~/.local/state/inference-brain`. Windows: `%LOCALAPPDATA%\inference-brain\app.lock` | `XDG_STATE_HOME` |
+| Dashboard settings (keys: [`tui.toml`](configuration.md#tuitoml)) | `$XDG_CONFIG_HOME/inference-brain/tui.toml`, else `$HOME/.config/inference-brain/tui.toml`. Windows: no file unless `XDG_CONFIG_HOME` or `HOME` is set to an absolute path, which a normal Windows session does not do | `XDG_CONFIG_HOME` |
+| Hibernation preferences | `hibernation.json` beside `app.toml`: `$XDG_CONFIG_HOME/inference-brain/hibernation.json`, default `~/.config/inference-brain/hibernation.json`. Windows: `%LOCALAPPDATA%\inference-brain\hibernation.json` | `INFERENCE_BRAIN_HIBERNATION_FILE` |
 | Logs (the daemon's, the desktop shell's `desktop.log` with its one older `desktop.log.1`, and `daemon-start.log` with its one older `daemon-start.log.1`: the standard error of the daemon an app started; and `daemon-last-words.txt`, why that daemon ended after it served; and, in the desktop app, `jobs/<job name>.log`, what the tools of an install job wrote: see [Pinned Python recipes](backend-installers.md#the-job-log-and-the-error-words)) | `$XDG_STATE_HOME/inference-brain/logs`, default `~/.local/state/inference-brain/logs`. Windows: `%LOCALAPPDATA%\InferenceBrain\logs` | `INFERENCE_BRAIN_LOG_DIR`; `INFERENCE_BRAIN_STATE_DIR` (launcher); `ib daemon --log-dir PATH`; `log_dir` in `app.toml` |
 | Energy history and electricity tariff | `telemetry/energy/` in the log directory: `<year>/<YYYY-MM-DD>.json` (one file per UTC day: minute rows for 35 days, then hour rows for ten years), `tariff.json` (the price timeline) and `energy.lock` (the writer lock). A second daemon that starts while the first is still shutting down (a quick restart) waits up to 2 seconds for the lock; if it is still held, it runs memory-only (`persistence.status` is `locked`) but keeps the directory, and at a later write, once the lock is free, it takes it over: it reads the open days back from disk and merges only the rows strictly after the other daemon's newest on-disk row (so the time both measured is not counted twice), adopts the on-disk price (a price change is refused while locked), and makes the start audit and roll-up it skipped while locked; from then on it runs as the writer (`writable`). Time the daemon did not run is not recorded. See [Energy history and tariff](control-api.md#energy-history-and-tariff) | `INFERENCE_BRAIN_LOG_DIR`; `INFERENCE_BRAIN_STATE_DIR` (launcher); `ib daemon --log-dir PATH`; `log_dir` in `app.toml` |
 | Last-model file | `$XDG_CACHE_HOME/inference-brain/last-model`, default `~/.cache/inference-brain/last-model`. Windows: `%LOCALAPPDATA%\InferenceBrain\last-model` | `INFERENCE_BRAIN_LAST_MODEL_FILE`; `INFERENCE_BRAIN_CACHE_DIR` (launcher); `ib daemon --last-model-file PATH`; `last_model_file` in `app.toml` |
@@ -1824,7 +1830,7 @@ only where the table names them.
 Two user accounts on one PC each run their own daemon and each records the same
 hardware, so their energy figures overlap and must not be added together.
 
-The desktop GUI keeps its own catalog in its data directory; it is not the
+The desktop GUI keeps its own catalog beside `app.toml`; it is not the
 checkout's `inference-brain.models.toml`. The launcher and `ib` read the
 checkout's catalog unless told otherwise. The variables are described in
 [Configuration](configuration.md#environment-variables).
