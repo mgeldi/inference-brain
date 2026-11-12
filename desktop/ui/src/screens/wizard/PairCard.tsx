@@ -2,6 +2,7 @@
 // library worked out for it as a short list of facts, each in words, and the bar that places it in
 // the memory it runs in; a card that is not chosen shows one line. Nothing in a card is a number the
 // person cannot trace to one of those facts, and no interactive element sits inside it.
+import { useId } from 'react';
 import type { Pair, PairMachine } from '../../api';
 import { OptionCard } from '../../components/domain/OptionCard';
 import { FitBar } from '../../components/domain/FitBar';
@@ -111,7 +112,9 @@ export function PairCard(props: {
   const { pair, machine, chosen, top, cpuBuild = null } = props;
   // Only the top of the whole list is "Recommended": another engine's pick shows no tag of that name.
   const role = pair.role === 'recommended' && !top ? null : roleWords(i18n, pair);
-  const cautions = cautionWords(i18n, pair);
+  // Only the chosen, expanded card warns: a folded card shows its one line and nothing beside it.
+  const cautions = chosen ? cautionWords(i18n, pair) : [];
+  const cautionId = useId();
   const card = (
     <OptionCard
       value={pair.id}
@@ -125,20 +128,24 @@ export function PairCard(props: {
         )
       }
       description={chosen ? <Chosen pair={pair} machine={machine} top={top} cpuBuild={cpuBuild} /> : compactWords(i18n, pair)}
+      describedBy={cautions.length === 0 ? undefined : cautionId}
     />
   );
   if (cautions.length === 0) return card;
-  // Beside the card, not in it: the card is one radio, and a notice inside would become part of its name.
+  // Beside the card, not in it: the card is one radio, and a notice inside would become part of its
+  // name. The card names the notices as its description, so a screen reader still reads them with it.
   return (
     <div className="grid gap-1.5">
       {card}
-      {cautions.map((words) => (
-        <div key={words} role="status" data-caution="commit_tight" className="ml-[26px]">
-          <Note tone="warn" lead={i18n.t('wizard.recommend.caution.lead')}>
-            {words} {i18n.t('wizard.recommend.caution.help')}
-          </Note>
-        </div>
-      ))}
+      <div id={cautionId} className="grid gap-1.5">
+        {cautions.map((words) => (
+          <div key={words} role="status" data-caution="commit_tight" className="ml-[26px]">
+            <Note tone="warn" lead={i18n.t('wizard.recommend.caution.lead')}>
+              {words} {i18n.t('wizard.recommend.caution.help')}
+            </Note>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

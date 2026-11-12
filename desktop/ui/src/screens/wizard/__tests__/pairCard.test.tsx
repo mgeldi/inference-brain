@@ -102,4 +102,22 @@ describe('the commit caution beside a card', () => {
     expect(html(cautious, true, 'de')).toContain('Auslagerungsdatei zu klein.');
     expect(html(base, true)).not.toContain('bg-warn-soft');
   });
+
+  it('is shown only on the chosen card, which names it as its description; a folded card shows nothing', () => {
+    const folded = renderToStaticMarkup(
+      <I18nProvider language="en">
+        <OptionGroup label="g" value="another">
+          <PairCard pair={cautious} machine={null} chosen={false} top />
+        </OptionGroup>
+      </I18nProvider>,
+    );
+    expect(folded).not.toContain('data-caution');
+    expect(folded).not.toContain('bg-warn-soft');
+    expect(folded).not.toContain('aria-describedby');
+    const chosen = html(cautious, true);
+    const id = /aria-describedby="([^"]+)"/.exec(chosen)?.[1];
+    expect(id).toBeDefined();
+    expect(chosen).toContain(`id="${id ?? ''}"`);
+    expect(chosen).toContain('data-caution');
+  });
 });

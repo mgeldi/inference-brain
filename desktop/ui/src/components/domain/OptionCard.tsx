@@ -37,6 +37,8 @@ interface OptionCardProps {
    */
   readonly disabled?: boolean;
   readonly className?: string;
+  /** The id of a notice beside the card that describes it, for a card that is not locked. */
+  readonly describedBy?: string;
 }
 
 const DENSITY = {
@@ -50,7 +52,7 @@ const DENSITY = {
  * its reason in words (`LockedOption`); a card whose own foot states why it cannot be chosen dims
  * only its name and what it sets (`disabled`), so the reason stays readable.
  */
-export function OptionCard({ value, title, aside, description, tags, footer, density = 'compact', whyNot, whyNotLead, disabled = false, className }: OptionCardProps) {
+export function OptionCard({ value, title, aside, description, tags, footer, density = 'compact', whyNot, whyNotLead, disabled = false, className, describedBy }: OptionCardProps) {
   const locked = whyNot !== undefined;
   const dimmed = locked || disabled;
   const whyId = useId();
@@ -59,7 +61,7 @@ export function OptionCard({ value, title, aside, description, tags, footer, den
       <RadioGroup.Item
         value={value}
         disabled={dimmed}
-        aria-describedby={locked ? whyId : undefined}
+        aria-describedby={locked ? whyId : describedBy}
         className={cn(
           'group/option grid w-full grid-cols-[16px_minmax(0,1fr)_auto] items-start gap-y-0.5 border border-line bg-surface text-left shadow-hi transition-colors duration-(--ib-duration-fast) hover:border-line-strong data-[state=checked]:border-[color-mix(in_srgb,var(--ib-iris)_55%,transparent)] data-[state=checked]:bg-[image:linear-gradient(var(--ib-iris-soft),var(--ib-iris-soft))] focus-visible:outline-offset-1',
           DENSITY[density],

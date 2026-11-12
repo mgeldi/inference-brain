@@ -227,6 +227,11 @@ for (const lang of ['en', 'de'] as const) {
     await grouped.last().click();
     await expect(grouped.last()).toBeChecked();
     await expect(primary(page)).toBeEnabled();
+    // A folded card warns of nothing: the caution leaves with the choice and comes back with it.
+    await expect(caution).toHaveCount(0);
+    await cards(page, lang).first().click();
+    await expect(caution).toHaveCount(1);
+    await expect(cards(page, lang).first()).toHaveAttribute('aria-describedby', /.+/);
   });
   });
 }
