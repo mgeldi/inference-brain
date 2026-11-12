@@ -183,7 +183,8 @@ function referenceWords(item: ModelItem, i18n: I18n): string | null {
   if (speed.kind === 'measured' && basis === 'measured' && !speed.build_differs) {
     return i18n.t('models.measured.reference', { rate: i18n.format.rate(speed.tokens_per_second) });
   }
-  return speedWords(i18n, speed, true, basis);
+  // A class says its basis ("Fast · estimated"): alone, the word read as a cut-off line.
+  return speedWords(i18n, speed, speed.kind !== 'estimated', basis);
 }
 
 /** The quiet line under a model, and the words behind it (its tooltip). */

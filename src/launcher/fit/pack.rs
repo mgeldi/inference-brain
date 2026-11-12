@@ -131,6 +131,7 @@ pub(crate) fn figures(
         kv_window_mib,
         kv_pinned_mib,
         reserve_mib: facts.flags.reserve_mib,
+        default_reserve_mib: rule.default_reserve_mib,
         projector_mib: facts.projector.mib(),
         draft_mib: facts.draft_head.mib(),
         expert_cache: facts.flags.expert_cache,
@@ -159,7 +160,7 @@ pub(crate) fn split(figures: PackFigures) -> Option<FitSplitDto> {
         // What the engine itself takes beside the model: the reserve it leaves free, the draft
         // head it loads and its allowance.
         overhead_mib: figures
-            .reserve_mib
+            .reserve()
             .zip(figures.draft_mib)
             .map(|(reserve, draft)| {
                 reserve
@@ -257,7 +258,7 @@ fn place(figures: PackFigures, memory: &MemoryFacts) -> Placement {
         figures.dense_mib,
         figures.expert_mib,
         figures.kv_window_mib,
-        figures.reserve_mib,
+        figures.reserve(),
     ) else {
         return Placement::UNKNOWN;
     };

@@ -24,7 +24,7 @@ use crate::backend_kind::BackendKind;
 use crate::backend_kind::fit_rules::{ExpertCache, ExpertHold, PackFigures, PleIo};
 use crate::config::Config;
 use crate::launcher::preflight::{Holding, MemoryFacts};
-use crate::protocol::models::{FitCommitDto, FitReserveDto, FitVerdict, ModelRowDto};
+use crate::protocol::models::{FitCommitDto, FitDto, FitReserveDto, FitVerdict, ModelRowDto};
 use crate::testkit::TempDir;
 
 /// The fixture's model: 8192 MiB of dense part and 4096 MiB of routed experts, in the tensor-info
@@ -671,19 +671,18 @@ fn a_polystrata_launch_whose_weights_are_not_all_in_the_model_file_is_unknown() 
 }
 
 #[test]
-fn a_polystrata_launch_that_states_no_reserve_verdicts_unknown() {
+fn a_polystrata_launch_that_states_no_reserve_is_judged_with_the_most_the_engine_leaves() {
+    // `--vram-reserve-mib` unstated: the engine's default is a function of the card and the PC's
+    // free RAM, at most 1024 MiB, and the row is judged with that most (a row added from a file
+    // states none, and every such row read "not rated").
     let temp = TempDir::new("fit-pack");
-    let row = poly(
-        &temp,
-        "polystrata-no-reserve",
-        Model::new(DENSE_MIB, EXPERT_MIB),
-    );
-    assert_eq!(
-        verdict_of(&row, &roomy()).verdict,
-        FitVerdict::Unknown,
-        "`--vram-reserve-mib` unstated: the engine's default is a function of the card and the \
-         PC's free RAM, no figure of the row"
-    );
+    let model = Model::new(DENSE_MIB, EXPERT_MIB);
+    let unstated = verdict_of(&poly(&temp, "polystrata-no-reserve", model), &roomy());
+    assert_eq!(unstated.verdict, FitVerdict::Gpu);
+    // The same launch stating 512 MiB: the default stands in the overhead in its place.
+    let stated = verdict_of(&poly(&temp, "polystrata-test", model), &roomy());
+    let overhead = |fit: &FitDto| fit.split.and_then(|split| split.overhead_mib).unwrap();
+    assert_eq!(overhead(&unstated), overhead(&stated) - 512 + 1_024);
 }
 
 #[test]
@@ -824,6 +823,7 @@ fn the_arena_commit_of_a_measured_strata_launch_lands_within_four_gib_of_it() {
         kv_window_mib: Some(256),
         kv_pinned_mib: Some(0),
         reserve_mib: Some(2_037),
+        default_reserve_mib: None,
         projector_mib: Some(0),
         draft_mib: Some(840),
         expert_cache: Some(ExpertCache::Auto),
@@ -884,6 +884,7 @@ fn the_arena_of_a_measured_strata_launch_holds_every_expert_in_ram() {
         kv_window_mib: Some(256),
         kv_pinned_mib: Some(0),
         reserve_mib: Some(2_037),
+        default_reserve_mib: None,
         projector_mib: Some(0),
         draft_mib: Some(840),
         expert_cache: Some(ExpertCache::Auto),
@@ -983,6 +984,7 @@ fn a_commit_only_shortfall_is_tight_and_never_a_refusal() {
         kv_window_mib: Some(256),
         kv_pinned_mib: Some(0),
         reserve_mib: Some(2_037),
+        default_reserve_mib: None,
         projector_mib: Some(0),
         draft_mib: Some(840),
         expert_cache: Some(ExpertCache::Auto),

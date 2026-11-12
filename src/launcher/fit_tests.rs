@@ -1210,12 +1210,12 @@ fn the_preflight_judges_no_new_engine_launch_and_the_fit_judges_it_on_every_mach
                 judged += 1;
             }
         }
-        // A row whose rule has its figures says something on the machines that report them. A
-        // row whose plan states no placement (the bare rows), an offloading FreeToken row whose
-        // placement no source gives, and a remote artifact stay unknown everywhere: the rules
-        // guess nothing.
-        let states_a_placement =
-            !key.contains("bare") && !key.contains("remote") && !key.contains("offload");
+        // A row whose rule has its figures says something on the machines that report them, a
+        // FreeToken row that names no card on the first. A Strata row whose plan states no
+        // placement, an offloading FreeToken row whose placement no source gives, and a remote
+        // artifact stay unknown everywhere: the rules guess nothing.
+        let states_a_placement = key == "freetoken-bare"
+            || (!key.contains("bare") && !key.contains("remote") && !key.contains("offload"));
         assert_eq!(
             judged > 0,
             states_a_placement,

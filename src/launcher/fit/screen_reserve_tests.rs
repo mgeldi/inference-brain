@@ -15,6 +15,7 @@ fn figures(reserve_mib: Option<u64>, dense_mib: u64) -> PackFigures {
         kv_window_mib: Some(66),
         kv_pinned_mib: Some(0),
         reserve_mib,
+        default_reserve_mib: None,
         projector_mib: Some(0),
         draft_mib: Some(0),
         expert_cache: Some(ExpertCache::Auto),

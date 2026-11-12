@@ -43,8 +43,7 @@
 //! Unknown inputs answer [`FitVerdict::Unknown`] and never a guess: no board, no weights on disk,
 //! a file under the 1 MiB floor the preflight and the fit share (`preflight::card_weights`, read
 //! once at [`launch_figures`], so no engine's rule sees a stub as a weight to place),
-//! a placement flag the plan does not state (Strata's `--expert-cache`, PolyStrata's reserve, the
-//! FreeToken row that states no `--gpu`), a model file the daemon could not weigh whole (a
+//! a placement flag the plan does not state (Strata's `--expert-cache` and reserve), a model file the daemon could not weigh whole (a
 //! quantisation type the table lacks, a shard that does not parse, experts the file states and
 //! does not hold, a ready-made pack's tables), an expert cache stated as a count of
 //! experts and not a figure of bytes, a launch with no card to place the block rule on, a
@@ -141,15 +140,9 @@ pub(crate) fn launch_figures(
     let rule = rules::resolve(kind, facts, weights);
     let split = rules::split(rule, &resident);
     // The estimate is the resident arithmetic over the calibration where the model file states
-    // no dimensions, which is the T-09N2 contract for an engine whose file the daemon reads. A
-    // launch whose rule does not state the cache (a directory artifact) publishes no figure
-    // built on it either: one part unknown is the whole figure unknown.
-    let estimate_mib = match rule {
-        Some(ResolvedRule::Stream(figures)) if !figures.kv_sized => None,
-        _ => estimate.total_mib,
-    };
+    // no dimensions.
     LaunchFigures {
-        estimate_mib,
+        estimate_mib: estimate.total_mib,
         split,
         rule,
     }

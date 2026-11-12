@@ -301,6 +301,7 @@ fn prepared_card_mib(offer: &Offer, pools: &Pools, card: u64, context: u32) -> O
     offer.prepares().then_some(())?;
     let figures = PackFigures {
         reserve_mib: Some(card_reserve(card)),
+        default_reserve_mib: None,
         ..pack_figures(offer, context)?
     };
     pack::card_holds_mib(figures, &memory_of(card, pools.ram_mib))
@@ -447,6 +448,7 @@ fn pack_figures(offer: &Offer, context: u32) -> Option<PackFigures> {
         kv_window_mib: Some(offer.kv()?.mib(u64::from(context), 1)),
         kv_pinned_mib: Some(0),
         reserve_mib: Some(0),
+        default_reserve_mib: None,
         projector_mib: Some(0),
         draft_mib: Some(0),
         expert_cache: Some(ExpertCache::Auto),

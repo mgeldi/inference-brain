@@ -24,17 +24,16 @@ fn freetoken(temp: &TempDir, key: &str, mib: u64) -> ModelRowDto {
 }
 
 #[test]
-fn a_freetoken_gpu_row_is_a_resident_launch_whose_block_rule_speaks_and_whose_cache_is_unstated() {
+fn a_freetoken_gpu_row_is_a_resident_launch_judged_with_the_estimates_cache() {
     // `--gpu 0` and no placement knob: the weights stand on the card and the resident rule judges
-    // them. The cache is the calibration's guess for a directory (no model dimensions), so the
-    // parts do not state it and only what is certain without it is said: the block rule.
+    // them. The cache of a directory (no model dimensions) is the estimate's calibration.
     let temp = TempDir::new("fit-stream");
     let row = freetoken(&temp, "freetoken-gpu", 20_480);
     let fit = verdict_of(&row, &roomy());
     assert_eq!(
         fit.verdict,
-        FitVerdict::Unknown,
-        "weights that fit say nothing of a cache nobody sized"
+        FitVerdict::Gpu,
+        "the weights and the cache fit the card"
     );
     let split = parts(&fit);
     assert_eq!(
@@ -43,7 +42,10 @@ fn a_freetoken_gpu_row_is_a_resident_launch_whose_block_rule_speaks_and_whose_ca
         "the weights on the card"
     );
     assert_eq!(split.weights_ram_mib, Some(0));
-    assert_eq!(split.kv_mib, None, "the cache of a directory is not stated");
+    assert!(
+        split.kv_mib.is_some(),
+        "the cache of a directory is the calibration's"
+    );
     assert_eq!(
         split.overhead_mib,
         Some(2_048),
@@ -137,17 +139,14 @@ fn the_abbreviated_gpu_is_read_as_the_rows_card() {
 }
 
 #[test]
-fn a_freetoken_row_that_states_no_gpu_verdicts_unknown() {
-    // The adapter adds no placement flag of its own when the host names no GPU, and the row
-    // states none: the launch runs where the daemon cannot see.
+fn a_freetoken_row_that_states_no_gpu_is_judged_on_the_first_card() {
+    // The adapter adds no `--gpu` when the host names no GPU, and the row states none: a CUDA
+    // engine that names no device runs on the first, so the row is judged there.
     let temp = TempDir::new("fit-stream");
     let row = freetoken(&temp, "freetoken-bare", 4_096);
     let fit = verdict_of(&row, &roomy());
-    assert_eq!(fit.verdict, FitVerdict::Unknown);
-    assert!(
-        fit.split.is_none(),
-        "a row the daemon cannot place has no parts to place"
-    );
+    assert_eq!(fit.verdict, FitVerdict::Gpu);
+    assert_eq!(parts(&fit).weights_gpu_mib, Some(4_096));
 }
 
 #[test]
@@ -192,10 +191,13 @@ fn a_freetoken_launch_the_adapter_places_on_a_card_states_its_placement() {
         Some(2_048),
         "the allowance a card launch pays"
     );
-    assert_eq!(split.kv_mib, None, "the cache of a directory is not stated");
     assert!(
-        row.vram_estimate_mib.is_none(),
-        "and no estimate is built on the calibration's guess of it"
+        split.kv_mib.is_some(),
+        "the cache of a directory is the calibration's"
+    );
+    assert!(
+        row.vram_estimate_mib.is_some(),
+        "and the estimate is published on it, as every engine's is"
     );
 
     // The host's card beside a row that offloads: the adapter's `--gpu` does not make the launch
@@ -219,10 +221,9 @@ fn a_freetoken_launch_the_adapter_places_on_a_card_states_its_placement() {
         .expect("FreeToken's rule is a Stream rule");
     let plan = tests::plan(&config, "freetoken-bare");
     let facts = tests::facts(&plan, None, None);
-    let figures = stream::figures(rule, &facts).expect("a launch on a card is judged");
     assert!(
-        !figures.kv_sized,
-        "a directory states no dimensions: the cache is the calibration's"
+        stream::figures(rule, &facts).is_some(),
+        "a launch on a card is judged"
     );
 }
 

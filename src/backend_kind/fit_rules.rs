@@ -87,6 +87,9 @@ pub(crate) struct PackRule {
     pub(crate) kv_resident: Option<KnobField>,
     /// `--vram-reserve-mib`: the device memory the engine leaves free.
     pub(crate) reserve: KnobField,
+    /// The reserve the engine leaves when the row states none, as the most of its documented
+    /// defaults; `None` for an engine whose rows always state one (Strata's setup writes it).
+    pub(crate) default_reserve_mib: Option<u64>,
     /// How the experts the card's cache does not hold stand in system memory.
     pub(crate) experts: ExpertsRule,
     /// `--ple-io`: where the per-layer token-embedding table is read from. `None` on an engine
@@ -122,8 +125,6 @@ pub(crate) struct ShareRule {
 /// launch is judged as a resident one only while nothing else in the row says where weights go.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) struct StreamRule {
-    /// `--gpu`: the device index the adapter adds from the host settings, or the row carries.
-    pub(crate) gpu: &'static str,
     /// The knob fields that move weights off the card or size a cache on it: an offload
     /// strategy, a cache of expert slots, a memory ratio, the PLE backend. Stated, the row is
     /// placed by a rule nobody has sourced: `unknown`.
@@ -165,6 +166,7 @@ const PACK_STRATA: PackRule = PackRule {
     expert_cache: Some(KnobField::new(Knob::Placement, "expert_cache")),
     kv_resident: Some(KnobField::new(Knob::Kv, "resident_tokens")),
     reserve: KnobField::new(Knob::Placement, "vram_reserve_mib"),
+    default_reserve_mib: None,
     experts: ExpertsRule::Arena {
         opt_out: &MAPPED_STRATA,
     },
@@ -224,7 +226,8 @@ const UNPLACED_STRATA: [KnobField; 2] = [
 /// and the engine's log: "%d of %d routed experts in VRAM", and, when the files do not fit the
 /// RAM, "the model's files are %.1f GiB … the file cache cannot hold them …, so answers will read
 /// experts from the disk" — a speed question, not a gate. The default reserve is a function of
-/// the card **and** the PC's free RAM, so a row that states none stays `unknown`; the cache is
+/// the card **and** the PC's free RAM, at most 1024 MiB, so a row that states none is judged with
+/// that most (`default_reserve_mib`), which errs toward "tight" and never toward "fits"; the cache is
 /// always the engine's (`expert_cache: None`), the window of the KV cache is not a flag (the
 /// whole cache stands on the card, `--kv-whole` or grown with the conversation), and the draft
 /// block is a tensor of the model file unless the row names `--draft-model`.
@@ -232,6 +235,7 @@ const PACK_POLYSTRATA: PackRule = PackRule {
     expert_cache: None,
     kv_resident: None,
     reserve: KnobField::new(Knob::Placement, "vram_reserve_mib"),
+    default_reserve_mib: Some(1_024),
     experts: ExpertsRule::FileCache,
     ple_io: None,
     draft_head: None,
@@ -261,7 +265,6 @@ const SHARE_VLLM: ShareRule = ShareRule {
 /// what stays there, and no source here says by how much. `--device` is in no knob table, no
 /// adapter and no document of this repository: a row that carries it is unreadable.
 const STREAM_FREETOKEN: StreamRule = StreamRule {
-    gpu: "--gpu",
     placement: &[
         KnobField::new(Knob::Placement, "moe_strategy"),
         KnobField::new(Knob::Placement, "moe_cache_size"),
@@ -351,8 +354,10 @@ pub(crate) struct PackFigures {
     /// The KV pinned in system memory: the whole cache of the launch when the window is below
     /// the context (the engine streams it), 0 otherwise.
     pub(crate) kv_pinned_mib: Option<u64>,
-    /// `--vram-reserve-mib`.
+    /// `--vram-reserve-mib`, as the row states it.
     pub(crate) reserve_mib: Option<u64>,
+    /// The reserve the engine leaves when the row states none ([`PackRule::default_reserve_mib`]).
+    pub(crate) default_reserve_mib: Option<u64>,
     /// The vision projector the card holds; `None` when its file was not weighed.
     pub(crate) projector_mib: Option<u64>,
     /// The draft head the card holds (`--mtp`); `None` when its files were not weighed.
@@ -367,6 +372,13 @@ pub(crate) struct PackFigures {
     pub(crate) allowance_mib: u64,
 }
 
+impl PackFigures {
+    /// The reserve the engine leaves free: the row's, else the engine's default.
+    pub(crate) fn reserve(self) -> Option<u64> {
+        self.reserve_mib.or(self.default_reserve_mib)
+    }
+}
+
 impl Default for PackFigures {
     fn default() -> Self {
         Self {
@@ -376,6 +388,7 @@ impl Default for PackFigures {
             kv_window_mib: None,
             kv_pinned_mib: None,
             reserve_mib: None,
+            default_reserve_mib: None,
             projector_mib: None,
             draft_mib: None,
             expert_cache: None,
@@ -404,14 +417,11 @@ pub(crate) struct ShareFigures {
     pub(crate) allowance_mib: u64,
 }
 
-/// The Stream rule with one launch's figures read into it: the launch is a resident one (the
-/// row states `--gpu` and nothing that moves weights), and its cache is as sized as it is.
+/// The Stream rule read into one launch: the launch is a resident one (the row states nothing
+/// that moves weights). Its cache is the estimate's, the calibration's where a directory states
+/// no dimensions, as every other figure of the estimate is.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) struct StreamFigures {
-    /// The cache was sized from the model's own dimensions. A directory artifact states none, so
-    /// a FreeToken row's cache is the calibration's guess: the part stays unstated.
-    pub(crate) kv_sized: bool,
-}
+pub(crate) struct StreamFigures;
 
 /// The engine's rule with one launch's figures read into it: what `row_fit` judges.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

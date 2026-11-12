@@ -136,14 +136,13 @@ impl PlanFlags {
     }
 }
 
-/// Does a FreeToken launch stand on the card its `--gpu` names, with every weight there?
-/// `--gpu` is a device **index**: it says which card, not where the weights stand. The launch is
-/// a resident one only while the row states none of the knobs that move weights off the card or
+/// Does a FreeToken launch stand on its card (the one `--gpu` names, else the first), with every
+/// weight there? `--gpu` is a device **index**: it says which card, not where the weights stand.
+/// The launch is a resident one only while the row states none of the knobs that move weights off the card or
 /// size a cache on it, and none of the options no source documents for this engine; any of
 /// those leaves the placement to a rule nobody has sourced.
 fn stands_on_the_card(plan: &LaunchPlan, stream: StreamRule) -> bool {
     let args = &plan.built().args;
-    let device_named = argv::names_option_abbreviated(args, stream.gpu);
     let moved = stream
         .placement
         .iter()
@@ -152,7 +151,7 @@ fn stands_on_the_card(plan: &LaunchPlan, stream: StreamRule) -> bool {
         .unsourced
         .iter()
         .any(|option| argv::names_option_abbreviated(args, option));
-    device_named && !moved && !unsourced
+    !moved && !unsourced
 }
 
 /// Whether the model is spread over more than one card: any of `options` states a count above

@@ -308,7 +308,7 @@ describe('the quiet line under a model', () => {
     expect(measuredLineOf(referred, en, true)?.text).toBe('117.7 tokens/s · measured on the same hardware');
     expect(measuredLineOf(referred, en)?.hint).toContain('at least 3 sessions and 2,000 tokens');
     const estimated = { ...once, reference: { speed: { kind: 'estimated', class: 'fast' } as const, basis: 'estimated' as const } };
-    expect(measuredLineOf(estimated, de)?.text).toBe('Schnell');
+    expect(measuredLineOf(estimated, de)?.text).toBe('Schnell · geschätzt');
   });
 
   it('rounds to whole tokens from ten up and keeps a tenth below, and drops a figure the history lacks', () => {

@@ -263,7 +263,6 @@ fn the_stream_rule_reads_gpu_as_an_index_and_the_placement_knobs_as_the_row_of_i
         .fit
         .as_stream()
         .expect("FreeToken is judged by the Stream rule");
-    assert_eq!(stream.gpu, "--gpu");
     assert_eq!(stream.unsourced, ["--device"]);
     let knobs = BackendKind::FreeToken.spec().knobs;
     for field in stream.placement {
@@ -287,12 +286,9 @@ fn the_stream_rule_reads_gpu_as_an_index_and_the_placement_knobs_as_the_row_of_i
         ],
         "the four knobs the engine's table declares for placing weights"
     );
-    for flag in [stream.gpu]
-        .into_iter()
-        .chain(stream.unsourced.iter().copied())
-    {
+    for flag in stream.unsourced {
         assert!(
-            knobs.iter().all(|decl| !decl.flags.contains(&flag)),
+            knobs.iter().all(|decl| !decl.flags.contains(flag)),
             "`{flag}` is no knob row of the engine, so it is read off the built command"
         );
     }

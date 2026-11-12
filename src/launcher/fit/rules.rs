@@ -19,8 +19,8 @@
 //!   rest, held as the engine's arena or through its file cache.
 //! - [`FitRule::Share`] — vLLM: a share of the card, decided by the row's own
 //!   `--gpu-memory-utilization`, and the weights and the cache have to live inside it.
-//! - [`FitRule::Stream`] — FreeToken: resident while the row states `--gpu` and no knob that
-//!   moves weights, and its cache is not stated.
+//! - [`FitRule::Stream`] — FreeToken: resident while the row states no knob that moves weights,
+//!   on the card its `--gpu` names or the first.
 //!
 //! A figure the plan does not state is no figure: the rule answers
 //! [`FitVerdict::Unknown`], and never a guess of one. The MiB of a part is the bytes divided by
@@ -75,7 +75,7 @@ pub(crate) fn split(
         // A launch that stands on its card has the resident parts, and the resident rule judges
         // them: the split is worked out the same way, gate and floor included, less the cache
         // the model file did not size.
-        Some(ResolvedRule::Stream(figures)) => stream::split(figures, resident::split(resident)),
+        Some(ResolvedRule::Stream(_)) => resident::split(resident),
     }
 }
 
@@ -98,8 +98,6 @@ pub(crate) fn verdict(rule: ResolvedRule, split: &FitSplitDto, memory: &MemoryFa
         ResolvedRule::AutoFit => resident::auto_fit_verdict(split, memory),
         ResolvedRule::Pack(figures) => pack::verdict(figures, memory),
         ResolvedRule::Share(figures) => share::verdict(figures, memory),
-        // A resident launch whose cache may be unstated: the block rule on the weights speaks,
-        // the rest is `unknown` while the cache is.
         ResolvedRule::Stream(_) => resident::verdict(split, memory),
     }
 }
