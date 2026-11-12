@@ -6,15 +6,16 @@
 //! (measured on a 94 GiB host with a 32 GiB card: 6 to 20 GiB while the largest Strata model
 //! started, the system stayed usable), so the free commit of the moment says nothing about a
 //! launch there. A page file of a custom size grows too, but only up to its maximum: the commit a
-//! launch can have is the free commit plus what the files may still grow by. A fixed size, or no
-//! page file, adds nothing.
+//! launch can have is the free commit plus what the files may still grow by: their maxima less
+//! what they take now (growth they already made is in the free commit). A fixed size, or no page
+//! file, adds nothing.
 //!
 //! The setting is the `PagingFiles` value of the `Memory Management` key, one line per file:
 //! `?:\pagefile.sys` (every drive managed by the system), `C:\pagefile.sys 0 0` or a bare path
 //! (that file managed by the system), `C:\pagefile.sys <initial> <maximum>` in MiB (a custom size,
 //! which grows up to its maximum). No line is no page file. It describes the setting of the next
-//! boot, and it is read once per process. Start at [`commit_limit`]; [`limit_of`] is the
-//! platform-neutral rule over the lines.
+//! boot, and it is kept once a read of it succeeds. Start at [`commit_limit`]; [`setting_of`] and
+//! [`PagingSetting::limit`] are the platform-neutral rule over the lines.
 
 /// The key of the page file's settings, below `HKEY_LOCAL_MACHINE`.
 #[cfg(windows)]
@@ -30,7 +31,8 @@ pub(crate) enum CommitLimit {
     GrowsBy(u64),
     /// A page file Windows manages, or a line the rule cannot read: no figure is a limit.
     Managed,
-    /// The setting cannot be read, or the system has no commit limit of this kind.
+    /// The setting or the page files' size of the moment cannot be read, or the system has no
+    /// commit limit of this kind.
     Unknown,
 }
 
@@ -45,31 +47,70 @@ impl CommitLimit {
     }
 }
 
-/// This PC's commit limit, as the setting has it: read once per process, since the setting only
-/// changes with the next boot.
-pub(crate) fn commit_limit() -> CommitLimit {
-    #[cfg(windows)]
-    {
-        static READ: std::sync::OnceLock<CommitLimit> = std::sync::OnceLock::new();
-        *READ.get_or_init(|| {
-            super::windows::display::read_lines(MEMORY_MANAGEMENT, "PagingFiles")
-                .map_or(CommitLimit::Unknown, |lines| limit_of(&lines))
+/// What the `PagingFiles` setting says, before the page files' size of the moment is known.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum PagingSetting {
+    /// A page file Windows manages, or a line the rule cannot read: no figure is a limit.
+    Managed,
+    /// Files of a custom (or no) size: together they take at least `initial` and at most
+    /// `maximum` bytes.
+    Sized { initial: u64, maximum: u64 },
+}
+
+impl PagingSetting {
+    /// The commit limit while the page files take `current` bytes: a file that has already grown
+    /// past its initial size has that growth in the free commit, so only what is left up to the
+    /// maxima is added, and never more than the maxima less the initial sizes.
+    pub(crate) fn limit(self, current: u64) -> CommitLimit {
+        match self {
+            Self::Managed => CommitLimit::Managed,
+            Self::Sized { initial, maximum } => {
+                match maximum.saturating_sub(current.max(initial)) {
+                    0 => CommitLimit::Fixed,
+                    growth => CommitLimit::GrowsBy(growth),
+                }
+            }
+        }
+    }
+}
+
+/// This PC's commit limit while its page files take `current` bytes (`None` when that is not
+/// known). The setting is read until a read succeeds and then kept for the process, since it only
+/// changes with the next boot; a read that fails answers `Unknown` and is tried again next time.
+pub(crate) fn commit_limit(current: Option<u64>) -> CommitLimit {
+    current
+        .zip(read_setting())
+        .map_or(CommitLimit::Unknown, |(current, setting)| {
+            setting.limit(current)
         })
+}
+
+/// The `PagingFiles` setting of this PC, kept once it was read; `None` while it cannot be read.
+#[cfg(windows)]
+fn read_setting() -> Option<PagingSetting> {
+    static READ: std::sync::OnceLock<PagingSetting> = std::sync::OnceLock::new();
+    if let Some(setting) = READ.get() {
+        return Some(*setting);
     }
-    #[cfg(not(windows))]
-    {
-        CommitLimit::Unknown
-    }
+    let lines = super::windows::display::read_lines(MEMORY_MANAGEMENT, "PagingFiles")?;
+    Some(*READ.get_or_init(|| setting_of(&lines)))
+}
+
+/// No other system has a commit limit of this kind.
+#[cfg(not(windows))]
+fn read_setting() -> Option<PagingSetting> {
+    None
 }
 
 const BYTES_PER_MIB: u64 = 1_048_576;
 
-/// What the `PagingFiles` lines `lines` make of the commit limit: each file of a custom size adds
-/// what it may still grow by (its maximum less its initial size, the most it can be short of it);
-/// one file Windows manages, or a line the rule cannot read, leaves no limit at all, so that a
-/// doubt never makes the limit look smaller than it may become.
-pub(crate) fn limit_of(lines: &[String]) -> CommitLimit {
-    let mut growth = 0_u64;
+/// What the `PagingFiles` lines `lines` say: the sums of the initial sizes and of the maxima of
+/// files of a custom size (a fixed size is both, no line is no page file); one file Windows
+/// manages, or a line the rule cannot read, leaves no limit at all, so that a doubt never makes
+/// the limit look smaller than it may become.
+pub(crate) fn setting_of(lines: &[String]) -> PagingSetting {
+    let mib = |size: u64| size.saturating_mul(BYTES_PER_MIB);
+    let (mut least, mut most) = (0_u64, 0_u64);
     for line in lines {
         let parts: Vec<&str> = line.split_whitespace().collect();
         let sizes = parts.get(1..).map(|sizes| {
@@ -80,24 +121,56 @@ pub(crate) fn limit_of(lines: &[String]) -> CommitLimit {
         });
         match sizes.as_deref() {
             Some([Some(initial), Some(maximum)]) if *initial > 0 && initial <= maximum => {
-                growth = growth.saturating_add((maximum - initial).saturating_mul(BYTES_PER_MIB));
+                least = least.saturating_add(mib(*initial));
+                most = most.saturating_add(mib(*maximum));
             }
-            _ => return CommitLimit::Managed,
+            _ => return PagingSetting::Managed,
         }
     }
-    if growth == 0 {
-        CommitLimit::Fixed
-    } else {
-        CommitLimit::GrowsBy(growth)
+    PagingSetting::Sized {
+        initial: least,
+        maximum: most,
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{BYTES_PER_MIB, CommitLimit, limit_of};
+    use super::{BYTES_PER_MIB, CommitLimit, PagingSetting, setting_of};
 
     fn lines(text: &[&str]) -> Vec<String> {
         text.iter().map(|line| (*line).to_owned()).collect()
+    }
+
+    /// The limit of `lines` while every file is at its initial size.
+    fn limit_of(lines: &[String]) -> CommitLimit {
+        setting_of(lines).limit(0)
+    }
+
+    #[test]
+    fn a_file_that_already_grew_adds_only_what_is_left_up_to_its_maximum() {
+        // 2 GiB initial, 8 GiB at most, 5 GiB now: the 3 GiB it grew by are in the free commit.
+        let setting = setting_of(&lines(&[r"C:\pagefile.sys 2048 8192"]));
+        assert_eq!(
+            setting,
+            PagingSetting::Sized {
+                initial: 2_048 * BYTES_PER_MIB,
+                maximum: 8_192 * BYTES_PER_MIB
+            }
+        );
+        assert_eq!(
+            setting.limit(5_120 * BYTES_PER_MIB),
+            CommitLimit::GrowsBy(3_072 * BYTES_PER_MIB)
+        );
+        assert_eq!(setting.limit(8_192 * BYTES_PER_MIB), CommitLimit::Fixed);
+        // A reading below the initial sizes counts no more than the initial sizes allow.
+        assert_eq!(
+            setting.limit(1_024 * BYTES_PER_MIB),
+            CommitLimit::GrowsBy(6_144 * BYTES_PER_MIB)
+        );
+        assert_eq!(
+            setting_of(&lines(&[r"C:\pagefile.sys 0 0"])).limit(1),
+            CommitLimit::Managed
+        );
     }
 
     #[test]

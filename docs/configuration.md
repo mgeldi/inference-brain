@@ -1500,7 +1500,9 @@ the same kind the engine with the better place in the engine ranking stays.
   The free commit counts where the commit limit has a ceiling: a page file of one size (the
   `PagingFiles` value of `Memory Management`, initial equal to maximum) or none counts the free
   commit; a custom size below its maximum counts the free commit plus what each file may still grow
-  by (maximum less initial). A page file Windows manages, a setting that cannot be read and a host
+  by (the maxima less what the files take now, and never more than the maxima less the initial
+  sizes: a file that already grew has that growth in the free commit). A page file Windows
+  manages, a setting that cannot be read and a host
   that reports no commit (Linux) caution nothing (`platform::pagefile`).
 - **The speed.** A figure is **measured** when a [tuning recipe](#tuning-recipes) with
   `status = "measured"` and a `[throughput]` measured this model (`model.repo` and `model.file`) on

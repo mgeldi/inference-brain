@@ -229,7 +229,10 @@ pub(crate) fn host_memory() -> Option<HostMemory> {
         // The commit still available to this process: a page file that could grow is not counted,
         // and a running model's charge is already taken out of it.
         commit_available_bytes: Some(status.ullAvailPageFile),
-        commit_limit: crate::platform::pagefile::commit_limit(),
+        // The commit limit is the physical memory plus what the page files take now.
+        commit_limit: crate::platform::pagefile::commit_limit(Some(
+            status.ullTotalPageFile.saturating_sub(status.ullTotalPhys),
+        )),
     })
 }
 
