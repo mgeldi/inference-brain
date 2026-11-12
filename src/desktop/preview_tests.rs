@@ -1160,7 +1160,7 @@ fn the_scenario_previews_read_as_the_answer() {
         .filter(|path| path.extension().is_some_and(|tail| tail == "json"))
         .collect();
     files.sort();
-    assert_eq!(files.len(), 15, "the front end lists fifteen scenarios");
+    assert_eq!(files.len(), 16, "the front end lists sixteen scenarios");
 
     let mut with_preview = 0;
     for path in files {
@@ -1190,5 +1190,5 @@ fn the_scenario_previews_read_as_the_answer() {
         );
         with_preview += 1;
     }
-    assert_eq!(with_preview, 14, "fourteen scenarios preview a row");
+    assert_eq!(with_preview, 15, "fifteen scenarios preview a row");
 }
