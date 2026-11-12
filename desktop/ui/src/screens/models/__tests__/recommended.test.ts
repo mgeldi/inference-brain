@@ -38,7 +38,7 @@ function measured(decodeTps: number): ModelRow['performance_history'] {
       prompt_tps: 900,
       decode_tps: decodeTps,
       prompt_tokens: 9000,
-      decode_tokens: 900,
+      decode_tokens: 2_000,
       prompt_seconds: 10,
       decode_seconds: 20,
       sessions: 3,
@@ -253,5 +253,17 @@ describe('the recommended order', () => {
 
   it('the menu offers eight orders, and the recommended one is the first', () => {
     expect(SORTS).toEqual(['recommended', 'fit', 'decode', 'prompt', 'name', 'size', 'newest', 'oldest']);
+  });
+});
+
+describe('a history of too little use', () => {
+  it('is no measurement for the card, the speed orders or the recommended order alike', async () => {
+    const { measuredOf } = await import('../measured');
+    const enough = measured(40);
+    if (enough?.history == null) throw new Error('a history');
+    const row = (history: typeof enough.history) => ({ performance_history: { ...enough, history } }) as unknown as ModelRow;
+    expect(measuredOf(row(enough.history))?.decode).toBe(40);
+    expect(measuredOf(row({ ...enough.history, decode_tokens: 1_999 }))).toBeNull();
+    expect(measuredOf(row({ ...enough.history, sessions: 2 }))).toBeNull();
   });
 });

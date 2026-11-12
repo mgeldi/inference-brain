@@ -14,7 +14,7 @@ import type { ModelRow } from '../../api';
 import type { ArchivePlan, KeptFile, PlanFile } from './archive';
 import { planBytes } from './archive';
 import type { ModelItem } from './items';
-import { MIN_DECODE_TOKENS, MIN_SESSIONS, enoughOf, measurable, measuredOf } from './measured';
+import { MIN_DECODE_TOKENS, MIN_SESSIONS, measurable, measuredOf } from './measured';
 import { speedWords } from '../wizard/pairWords';
 import { rowEngineName } from '../engines/words';
 
@@ -209,7 +209,7 @@ export function measuredLineOf(item: ModelItem, i18n: I18n, plain = false): Meas
   // A history of a few short answers is not this PC's speed (WIN-119, and 96 t/s of one 88-token
   // answer beside a measurement of 117.7): below the recommendation's own rule for this PC's use,
   // the card says the recommendation's figure with its basis.
-  const measured = enoughOf(item.row) ? measuredOf(item.row) : null;
+  const measured = measuredOf(item.row);
   const decode = measured?.decode ?? null;
   if (plain && decode !== null) {
     const sentence = i18n.t('models.measured.plain', { rate: speedText(decode, i18n) });

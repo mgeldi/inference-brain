@@ -15,13 +15,15 @@ export interface Measured {
 }
 
 /**
- * The measurement of `row`, or `null` when this PC measured nothing of it: the history is absent
- * (the model never ran under the launch settings the row has now) or states neither figure. A
- * history that states one figure is a measurement of that one.
+ * The measurement of `row`, or `null` when this PC measured nothing of it that counts: the history
+ * is absent (the model never ran under the launch settings the row has now), rests on less use than
+ * the threshold below, or states neither figure. A history that states one figure is a measurement
+ * of that one. The card, the speed orders and the recommended order all read it here, so a figure
+ * the card does not show never ranks a row either.
  */
 export function measuredOf(row: ModelRow): Measured | null {
   const history = row.performance_history?.history ?? null;
-  if (history === null) return null;
+  if (history === null || history.sessions < MIN_SESSIONS || history.decode_tokens < MIN_DECODE_TOKENS) return null;
   const decode = history.decode_tps ?? null;
   const prompt = history.prompt_tps ?? null;
   if (decode === null && prompt === null) return null;
@@ -35,12 +37,6 @@ export function measuredOf(row: ModelRow): Measured | null {
  */
 export const MIN_SESSIONS = 3;
 export const MIN_DECODE_TOKENS = 2_000;
-
-/** Whether the history of `row` rests on enough use to be shown as this PC's speed. */
-export function enoughOf(row: ModelRow): boolean {
-  const history = row.performance_history?.history ?? null;
-  return history !== null && history.sessions >= MIN_SESSIONS && history.decode_tokens >= MIN_DECODE_TOKENS;
-}
 
 /**
  * Whether the daemon can measure this row at all. A backend that exposes no supported speed
