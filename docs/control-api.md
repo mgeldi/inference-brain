@@ -6,7 +6,7 @@ backend's inference HTTP endpoint. Linux uses a per-user socket,
 usable, `/run/user/<uid>/inference-brain/control.sock`, or
 `/tmp/inference-brain-<uid>/control.sock`; see
 [operation](operation.md#runtime-data)), unless `INFERENCE_BRAIN_SOCKET` (or
-`ib daemon --socket PATH`) names another path; Windows chooses a per-user path derived from the account. Filesystem
+`ib daemon --socket PATH`) names another path; On Windows it is `%ProgramData%\IB-<24 hex characters of a SHA-256 of the account SID>\control.sock` (under `%WINDIR%\Temp` when `ProgramData` is unusable). Filesystem
 access to the socket is the local control boundary; the control API is not a
 public network service. `ib print-env` prints the socket in use:
 
