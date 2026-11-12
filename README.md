@@ -64,16 +64,20 @@ and asks for no administrator rights.
 
 **What it puts where.** The programs (`inference-brain.exe`, `ib.exe`, the two licence files and
 `uninstall.exe`) go to `%LOCALAPPDATA%\Inference Brain\`, with a Start menu entry. Your models,
-engines, logs and settings live apart from them, in `%LOCALAPPDATA%\InferenceBrain`. A catalog of
+engines, logs and downloads live apart from them, in `%LOCALAPPDATA%\InferenceBrain`; your settings
+(`app.toml`, `ui.toml`) and the catalog the app keeps (`inference-brain.models.toml`) are in
+`%LOCALAPPDATA%\inference-brain`. A catalog of
 your own, if you write one, goes in `%APPDATA%\inference-brain\catalog.toml`
 ([paths](docs/configuration.md#user-catalog)). "Start at login" is on until you turn it off in Settings or in the
 tray menu.
 
 **Uninstall.** Quit the app from the tray icon first. Then remove "Inference Brain" under Settings,
 Apps, Installed apps, or run `uninstall.exe` in the install folder. This removes the programs, the
-shortcuts and the "Start at login" entry. Your models, engines and settings in
-`%LOCALAPPDATA%\InferenceBrain` stay until you delete them by hand; the installer's "Delete the application data" box only covers
-the window's own web data. The portable zip needs no uninstall: turn "Start at login" off, then
+shortcuts and the "Start at login" entry. Your models, engines, logs, settings and
+catalog in `%LOCALAPPDATA%\InferenceBrain` and `%LOCALAPPDATA%\inference-brain` stay until you delete
+them by hand, and so do the keys the app stored in the Windows Credential Manager (entries named
+`InferenceBrain/...`); the installer's "Delete the application data" box only covers the window's own
+web data (`%LOCALAPPDATA%\io.github.mgeldi.inference-brain`). The portable zip needs no uninstall: turn "Start at login" off, then
 delete the folder.
 
 **Known limits.** Every engine except llama.cpp needs a supported NVIDIA card and a current driver;
