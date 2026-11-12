@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
 import { loadScenario } from '../../../api/fixtureData';
+import { fixturePairs } from '../../../api/fixturePairs';
 import { PairRecommendationSchema } from '../../../api/pairs';
 import wire from '../../../api/wire/pairs.json';
+import { choicesOf, engineGroupsOf } from '../../wizard/pairs';
 import { isHere, pairSuggestionsOf } from '../pairRows';
 
 // "Suitable for this PC" read only the tuning recipes, which ship as examples: the installed app said
@@ -20,6 +22,16 @@ describe('the recommendation as the suggestions of the Models screen', () => {
   it('lists each purpose’s top and alternatives once, in the library’s order', () => {
     const ids = pairSuggestionsOf(card8.lists, []).map((pair) => pair.id);
     expect(ids).toEqual(['gpt-oss-20b', 'qwen3.5-4b', 'qwen3.5-9b', 'qwen3.5-2b']);
+  });
+
+  it('offers every pair the recommendation step offers, its "More engines" included (WIN-170)', () => {
+    // The demo PC's recommendation has a llama.cpp model under "More engines" only.
+    const { lists } = fixturePairs('strata');
+    expect(lists.flatMap((list) => engineGroupsOf(list)).length, 'an engine group').toBeGreaterThan(0);
+    const step = lists.flatMap((list) => [...choicesOf(list), ...engineGroupsOf(list).flatMap((group) => group.pairs)]).map((pair) => pair.id);
+    const offered = pairSuggestionsOf(lists, []).map((pair) => pair.id);
+    expect(offered).toContain('gpt-oss-120b');
+    expect(offered).toEqual([...new Set(step)]);
   });
 
   it('leaves out a model the catalog already has, a row registered from a file included', () => {

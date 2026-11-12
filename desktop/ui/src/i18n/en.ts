@@ -32,6 +32,7 @@ export const en = {
     energy: 'Energy',
     settings: 'Settings',
     setup: 'Setup',
+    recommend: 'Recommended for this PC',
     model: 'Model',
     shortcutHome: 'G H',
     shortcutModels: 'G M',
@@ -188,8 +189,8 @@ export const en = {
     forceHintPlain: 'Ends everything now without waiting.',
     ask: {
       title: 'A setup is still running',
-      body: '{model} is being set up: {done} of {total} so far. Quitting ends the setup. Files that are whole stay in the models folder, and “Set up” in the recommendation goes on from them later.',
-      bodyNoTotal: '{model} is being set up. Quitting ends the setup. Files that are whole stay in the models folder, and “Set up” in the recommendation goes on from them later.',
+      body: '{model} is being set up: {done} of {total} so far. Quitting ends the setup. Files that are whole stay in the models folder, and “Continue” under Models, Suitable for this PC, goes on from them later.',
+      bodyNoTotal: '{model} is being set up. Quitting ends the setup. Files that are whole stay in the models folder, and “Continue” under Models, Suitable for this PC, goes on from them later.',
       keep: 'Keep setting up',
       quit: 'Quit anyway',
     },

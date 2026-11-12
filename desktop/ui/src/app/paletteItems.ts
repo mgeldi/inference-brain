@@ -2,7 +2,8 @@
 // palette searches what is on this PC (the pages and the catalog's models); searching Hugging Face
 // arrives with the download screens.
 import type { Dashboard, ModelRow } from '../api';
-import type { PageInfo } from './routes';
+import { RECOMMENDATION_ASK } from '../screens/wizard/nav';
+import { RECOMMENDATION, WIZARD, type PageInfo } from './routes';
 
 /** At most this many models are listed, so that a catalog of hundreds stays a short list. */
 export const MAX_MODEL_RESULTS = 40;
@@ -10,7 +11,14 @@ export const MAX_MODEL_RESULTS = 40;
 export const SUGGESTED_MODELS = 8;
 
 export type PaletteEntry =
-  | { readonly kind: 'page'; readonly id: string; readonly page: PageInfo; readonly search: readonly string[] }
+  | {
+      readonly kind: 'page';
+      readonly id: string;
+      readonly page: PageInfo;
+      readonly search: readonly string[];
+      /** The location state the page opens with (the wizard's ask); none for an ordinary page. */
+      readonly state?: unknown;
+    }
   | {
       readonly kind: 'model';
       readonly id: string;
@@ -71,4 +79,12 @@ export function modelEntries(dashboard: Dashboard | null): PaletteEntry[] {
 /** The page entries; `labelOf` gives each page's shown name so that the search matches the language. */
 export function pageEntries(pages: readonly PageInfo[], labelOf: (page: PageInfo) => string): PaletteEntry[] {
   return pages.map((page): PaletteEntry => ({ kind: 'page', id: `page:${page.path}`, page, search: [labelOf(page)] }));
+}
+
+/**
+ * The way back to the setup's recommendation after the first setup: found by its own name and by
+ * the setup's ("Setup", "Einrichtung"), it opens the wizard on the recommendation step.
+ */
+export function recommendationEntry(labelOf: (page: PageInfo) => string): PaletteEntry {
+  return { kind: 'page', id: 'page:recommendation', page: RECOMMENDATION, search: [labelOf(RECOMMENDATION), labelOf(WIZARD)], state: RECOMMENDATION_ASK };
 }

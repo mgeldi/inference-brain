@@ -30,6 +30,7 @@ export const de: Catalog = {
     energy: 'Energie',
     settings: 'Einstellungen',
     setup: 'Einrichtung',
+    recommend: 'Empfehlung für diesen PC',
     model: 'Modell',
     shortcutHome: 'G H',
     shortcutModels: 'G M',
@@ -187,8 +188,8 @@ export const de: Catalog = {
     forceHintPlain: 'Beendet alles jetzt, ohne zu warten.',
     ask: {
       title: 'Eine Einrichtung läuft noch',
-      body: '{model} wird eingerichtet: bisher {done} von {total}. Beenden bricht die Einrichtung ab. Vollständige Dateien bleiben im Modellordner, und „Einrichten“ in der Empfehlung macht später mit ihnen weiter.',
-      bodyNoTotal: '{model} wird eingerichtet. Beenden bricht die Einrichtung ab. Vollständige Dateien bleiben im Modellordner, und „Einrichten“ in der Empfehlung macht später mit ihnen weiter.',
+      body: '{model} wird eingerichtet: bisher {done} von {total}. Beenden bricht die Einrichtung ab. Vollständige Dateien bleiben im Modellordner, und „Fortsetzen“ unter Modelle, Passend für diesen PC, macht später mit ihnen weiter.',
+      bodyNoTotal: '{model} wird eingerichtet. Beenden bricht die Einrichtung ab. Vollständige Dateien bleiben im Modellordner, und „Fortsetzen“ unter Modelle, Passend für diesen PC, macht später mit ihnen weiter.',
       keep: 'Weiter einrichten',
       quit: 'Trotzdem beenden',
     },

@@ -21,6 +21,8 @@ export const ACTIVITY: PageInfo = { path: '/activity', title: 'nav.activity', ic
 export const ENERGY: PageInfo = { path: '/energy', title: 'nav.energy', icon: Zap };
 export const SETTINGS: PageInfo = { path: '/settings', title: 'nav.settings', icon: SlidersHorizontal };
 export const WIZARD: PageInfo = { path: '/wizard', title: 'nav.setup', icon: Rocket };
+/** The wizard opened on its recommendation step (`RECOMMENDATION_ASK`): the palette's and the models' way back to it. */
+export const RECOMMENDATION: PageInfo = { path: '/wizard', title: 'nav.recommend', icon: Rocket };
 /** `/models/:key`: a model's page, under Models in the breadcrumb. */
 export const MODEL_DETAIL: PageInfo = { path: '/models/:key', title: 'nav.model', icon: Layers };
 

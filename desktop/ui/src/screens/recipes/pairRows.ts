@@ -2,9 +2,11 @@
 // for a PC the tuning recipes have nothing for. The section read only `recipes/*.toml`, which ships
 // examples and no measured recipe, so the installed app said "No tested suggestions are available yet"
 // on a PC the recommendation had several pairs for (IQ3_S, IQ3_XXS, Unsloth, the llama.cpp models).
-// The rows are the recommendation's own pairs, in its order: the top and the alternatives of each
-// purpose, once each, and never a pair whose model is already on this PC. Pure: no React and no words.
+// The rows are the recommendation's own pairs, in its order: what its step offers for each purpose,
+// "More engines" included, once each, and never a pair whose model is already on this PC. Pure: no React
+// and no words.
 import type { JobSnapshot, ModelRow, Pair, PurposeList } from '../../api';
+import { choicesOf, engineGroupsOf } from '../wizard/pairs';
 import { driversOf } from '../wizard/setupJob';
 
 /** The separators of a path, either system's: the daemon serves the catalog's own spelling. */
@@ -28,12 +30,15 @@ export function isHere(pair: Pick<Pair, 'already_here' | 'repo' | 'file'>, rows:
   return rows.some((row) => (row.model_ref === pair.repo && endsWith(row.file, pair.file)) || endsWith(row.file, `${pair.repo}/${pair.file}`));
 }
 
-/** The pairs the section shows: each purpose's top and alternatives, in the library's order, once each, none already here. */
+/**
+ * The pairs the section shows: what the recommendation step offers, read the same way (`choicesOf`,
+ * then `engineGroupsOf`, "More engines"), each purpose in the library's order, once each, none already here.
+ */
 export function pairSuggestionsOf(lists: readonly PurposeList[], rows: readonly Pick<ModelRow, 'file' | 'model_ref'>[]): readonly Pair[] {
   const seen = new Set<string>();
   const shown: Pair[] = [];
   for (const list of lists) {
-    for (const pair of list.top === null ? [] : [list.top, ...list.alternatives]) {
+    for (const pair of [...choicesOf(list), ...engineGroupsOf(list).flatMap((group) => group.pairs)]) {
       if (seen.has(pair.id) || isHere(pair, rows)) continue;
       seen.add(pair.id);
       shown.push(pair);

@@ -150,7 +150,7 @@ export function PairSuggestions({ lists, jobs, rows, onGet, empty }: PairSuggest
   useEffect(() => {
     if (started.kind === 'ended') forgetStarted();
   }, [started.kind]);
-  // A cut-off setup of a pair this table does not list (one of "More engines", say) is said above it.
+  // A cut-off setup of a pair this table does not list (its model is here by now, say) is said above it.
   const elsewhere =
     started.kind === 'interrupted' && !pairs.some((pair) => pair.id === started.pair) ? pairOfId(lists, started.pair) : null;
   const notice = elsewhere === null ? null : <InterruptedNote pair={elsewhere} />;

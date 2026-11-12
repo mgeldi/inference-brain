@@ -4,6 +4,7 @@
 // Hugging Face panel "Add model" has. Every row carries where its values were measured, and says
 // when it was adjusted to this PC or needs a build the engine may not have.
 import { ArrowRight, Download } from 'lucide-react';
+import { useNavigate } from 'react-router';
 
 import type { JobSnapshot, Pair, PurposeList } from '../../api';
 import type { Recipe, RecipeFit } from '../../api/recipes';
@@ -15,7 +16,8 @@ import { Skeleton } from '../../components/ui/Skeleton';
 import { TableFrame } from '../../components/ui/Table';
 import { ROW_COLUMN_HIDING } from '../../components/domain/ModelRow';
 import { useI18n } from '../../i18n/react';
-import { EN_DASH, SPACE } from '../../lib/symbols';
+import { WIZARD } from '../../app/routes';
+import { EN_DASH, MIDDLE_DOT, SPACE } from '../../lib/symbols';
 import type { ModelItem } from '../models/items';
 import { suggestionVerdict } from '../wizard/cards';
 import { orderedRecipes, rowOfRecipe } from './match';
@@ -25,7 +27,10 @@ import { PairSuggestions } from './PairSuggestions';
 import { CELL, GRID } from './suggestionGrid';
 import { sizeWords, summaryOf } from './words';
 import { sizeText } from '../models/words';
+import { RECOMMENDATION_ASK } from '../wizard/nav';
 
+const LINK =
+  'rounded-sm font-medium text-fg-2 underline decoration-line-strong underline-offset-2 transition-colors duration-(--ib-duration-fast) hover:text-fg hover:decoration-fg-3';
 
 interface SuggestionsProps {
   /** Every model of the catalog, as the screen lists them: a recipe whose model is one of them is here. */
@@ -155,6 +160,7 @@ function Skeletons() {
 
 export function Suggestions({ items, gpuMib, onGet, onOpen, onBrowse, pairs, jobs, onGetPair }: SuggestionsProps) {
   const { t } = useI18n();
+  const navigate = useNavigate();
   const suggestions = useRecipes();
   const rows = items.map((item) => item.row);
   return (
@@ -166,12 +172,15 @@ export function Suggestions({ items, gpuMib, onGet, onOpen, onBrowse, pairs, job
         <span className="ml-auto text-xs text-fg-3">
           {t('recipes.suggestions.lead')}
           {SPACE}
-          <button
-            type="button"
-            onClick={onBrowse}
-            className="rounded-sm font-medium text-fg-2 underline decoration-line-strong underline-offset-2 transition-colors duration-(--ib-duration-fast) hover:text-fg hover:decoration-fg-3"
-          >
+          <button type="button" onClick={onBrowse} className={LINK}>
             {t('recipes.suggestions.browse')}
+          </button>
+          {SPACE}
+          {MIDDLE_DOT}
+          {SPACE}
+          {/* The way back to the setup's recommendation, with its sizes, times and engines. */}
+          <button type="button" data-slot="open-recommendation" onClick={() => void navigate(WIZARD.path, { state: RECOMMENDATION_ASK })} className={LINK}>
+            {t('nav.recommend')}
           </button>
         </span>
       </div>

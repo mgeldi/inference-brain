@@ -86,6 +86,10 @@ export function Wizard() {
     moved.current = true;
     setStep(to);
   }, []);
+  // An ask that arrives while the wizard is already open (the palette, from step 7) moves it too.
+  useEffect(() => {
+    if (ask !== null) go(ask.step);
+  }, [ask, go]);
   const modelKey = chosen ?? (product === null ? null : fallbackModel({ product, dashboard, connection }));
   const nav = useMemo<Nav | null>(() => {
     if (step === null) return null;

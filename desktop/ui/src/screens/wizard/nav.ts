@@ -30,15 +30,23 @@ export interface Nav {
   readonly pairHint?: string | null;
 }
 
-/** What another screen hands the wizard in the location's state: open on the recommendation, with this pair chosen. */
+/**
+ * What another screen hands the wizard in the location's state: open on the recommendation, with this
+ * pair chosen, or with the library's own first choice (`pair: null`, "Recommended for this PC").
+ */
 export interface WizardAsk {
   readonly step: 'recommend';
-  readonly pair: string;
+  readonly pair: string | null;
 }
+
+/** The ask that opens the recommendation as it is, with no pair chosen by another screen. */
+export const RECOMMENDATION_ASK: WizardAsk = { step: 'recommend', pair: null };
 
 /** The ask of a location's state, when it is one. */
 export function wizardAskOf(state: unknown): WizardAsk | null {
   if (typeof state !== 'object' || state === null) return null;
   const { step, pair } = state as { readonly step?: unknown; readonly pair?: unknown };
-  return step === 'recommend' && typeof pair === 'string' && pair !== '' ? { step, pair } : null;
+  if (step !== 'recommend') return null;
+  if (pair === null || pair === undefined) return RECOMMENDATION_ASK;
+  return typeof pair === 'string' && pair !== '' ? { step, pair } : null;
 }

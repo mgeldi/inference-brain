@@ -17,8 +17,8 @@ import { cn } from '../lib/cn';
 import { ARROW_DOWN, ARROW_UP } from '../lib/symbols';
 import { useI18n } from '../i18n/react';
 import { useAppState } from './AppContext';
-import { ALL_PAGES, modelPath } from './routes';
-import { MAX_MODEL_RESULTS, SUGGESTED_MODELS, filterEntries, modelEntries, pageEntries, type PaletteEntry } from './paletteItems';
+import { ALL_PAGES, modelPath, type PageInfo } from './routes';
+import { MAX_MODEL_RESULTS, SUGGESTED_MODELS, filterEntries, modelEntries, pageEntries, recommendationEntry, type PaletteEntry } from './paletteItems';
 
 const SHORTCUT_OF: Readonly<Record<string, 'nav.shortcutHome' | 'nav.shortcutModels'>> = {
   '/': 'nav.shortcutHome',
@@ -85,7 +85,7 @@ function Skeletons({ label }: { readonly label: string }) {
 }
 
 interface BodyProps {
-  readonly onChoose: (path: string) => void;
+  readonly onChoose: (path: string, state?: unknown) => void;
 }
 
 /** Everything inside the dialog; it mounts when the palette opens, so a new opening starts empty. */
@@ -98,7 +98,10 @@ function PaletteBody({ onChoose }: BodyProps) {
   const [active, setActive] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const pages = useMemo(() => filterEntries(pageEntries(ALL_PAGES, (page) => dynamic(page.title)), query), [dynamic, query]);
+  const pages = useMemo(() => {
+    const labelOf = (page: PageInfo): string => dynamic(page.title);
+    return filterEntries([...pageEntries(ALL_PAGES, labelOf), recommendationEntry(labelOf)], query);
+  }, [dynamic, query]);
   const models = useMemo(() => {
     const found = filterEntries(modelEntries(dashboard), query);
     return found.slice(0, query.trim() === '' ? SUGGESTED_MODELS : MAX_MODEL_RESULTS);
@@ -117,7 +120,8 @@ function PaletteBody({ onChoose }: BodyProps) {
 
   const choose = (entry: PaletteEntry | undefined): void => {
     if (entry === undefined) return;
-    onChoose(entry.kind === 'page' ? entry.page.path : modelPath(entry.row.key));
+    if (entry.kind === 'page') onChoose(entry.page.path, entry.state);
+    else onChoose(modelPath(entry.row.key));
   };
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>): void => {
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
@@ -247,9 +251,9 @@ export function Palette({ open, onOpenChange, opener }: PaletteProps) {
           className="fixed top-[120px] left-1/2 z-(--ib-z-scrim) w-[min(var(--ib-palette-w),calc(100vw-32px))] -translate-x-1/2 overflow-hidden rounded-xl bg-surface shadow-pop outline-none data-[state=closed]:animate-[ib-leave_var(--ib-duration-exit)_var(--ib-ease-in)_forwards] data-[state=open]:animate-enter"
         >
           <PaletteBody
-            onChoose={(path) => {
+            onChoose={(path, state) => {
               onOpenChange(false);
-              void navigate(path);
+              void navigate(path, state === undefined ? undefined : { state });
             }}
           />
         </Dialog.Content>
