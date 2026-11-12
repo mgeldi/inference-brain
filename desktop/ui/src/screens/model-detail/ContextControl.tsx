@@ -45,12 +45,31 @@ function memoryChip(i18n: I18n, detail: ModelDetail) {
   );
 }
 
+interface Line {
+  readonly text: string;
+  readonly className: string;
+}
+
 /**
- * The line under the stops: the largest memory the card holds. Where Auto-Fit can move layers to
- * system memory, the sentence says so and stays quiet; where the launch does not fit at all, the
- * line carries the card's own tone.
+ * The line under the stops: the largest memory the empty card holds (the preview's question: a
+ * restart frees the model's own share). Where Auto-Fit can move layers to system memory, the
+ * sentence says so and stays quiet; where the launch does not fit at all, the line carries the
+ * card's own tone. Where that empty card holds the memory chosen and the model list still says the
+ * model uses system memory or does not fit, the list judged what is free now: a second sentence
+ * says so, so the two never disagree without a reason.
  */
-function limitLine(i18n: I18n, detail: ModelDetail, tokens: number): { text: string; className: string } | null {
+function limitLine(i18n: I18n, detail: ModelDetail, tokens: number): Line | null {
+  const line = emptyCardLine(i18n, detail, tokens);
+  const served = detail.row.fit?.verdict ?? null;
+  const card = detail.shown?.gpu.total_mib ?? null;
+  const fitsEmpty = card !== null && (fitsUpTo(detail.shown, tokens, detail.stops, card) ?? 0) >= tokens;
+  if (!fitsEmpty || (served !== 'system_memory' && served !== 'does_not_fit')) return line;
+  const verdict = i18n.t(served === 'system_memory' ? 'models.fit.system' : 'models.fit.noFit');
+  const now = i18n.t('modelDetail.price.limitNow', { verdict });
+  return line === null ? { text: now, className: 'text-fg-3' } : { ...line, text: `${line.text}${SPACE}${now}` };
+}
+
+function emptyCardLine(i18n: I18n, detail: ModelDetail, tokens: number): Line | null {
   const { t } = i18n;
   const stops = detail.stops;
   const card = detail.shown?.gpu.total_mib ?? null;

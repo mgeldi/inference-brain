@@ -156,6 +156,25 @@ test('another model is judged against the card without the running model, which 
   await expect(main).not.toContainText('Knapp');
 });
 
+test('the memory ladder measures the empty card and says why the model list says less', async ({ page }) => {
+  // The ladder judged the whole card and the list what is free now: the page said "fits" beside a
+  // list that said "Uses system memory", and nothing said they answer different questions.
+  await page.goto('/?scenario=windows&lang=en&mode=simple&theme=dark#/models/qwen3-5-2b-q4-k-m');
+  await ready(page);
+  const main = page.getByRole('main');
+  await expect(main).not.toContainText('Other programs use part of the GPU now');
+  await page.evaluate(async () => {
+    const api = Reflect.get(window, 'ibFixture') as {
+      dashboard: () => Promise<{ models: { models: ({ key: string; fit: Record<string, unknown> | null } & Record<string, unknown>)[] } }>;
+      push: (event: unknown) => void;
+    };
+    const dashboard = await api.dashboard();
+    const models = dashboard.models.models.map((row) => (row.key === 'qwen3-5-2b-q4-k-m' && row.fit !== null ? { ...row, fit: { ...row.fit, verdict: 'system_memory' } } : row));
+    api.push({ kind: 'dashboard', dashboard: { ...dashboard, models: { ...dashboard.models, models } } });
+  });
+  await expect(main).toContainText('Other programs use part of the GPU now, so the model list says “Also uses system memory”.');
+});
+
 test('the card in use has one name on the start page, the sidebar and the model page', async ({ page }) => {
   // The same 30 GB read "Belegt" in the sidebar, "Nicht zugeordnet" on the start page and
   // "Andere Apps" on the model page.

@@ -159,20 +159,6 @@ export function fitsUpTo(
   return fits.at(-1) ?? null;
 }
 
-/**
- * The largest memory stop that does not need the engine's fit at all: the stop up to which the
- * launch stands on the card, judged over the placement the page asks about (Auto-Fit's own answer,
- * and the line under the slider quotes it).
- */
-export function fitsOnCard(
-  option: CostOption | null | undefined,
-  tokens: number,
-  stops: readonly number[],
-  card: number | null,
-): number | null {
-  return fitsUpTo(option, tokens, stops, card);
-}
-
 /** What an option's price is worth as a line of its own, in the card's words and units. */
 export interface PriceWords {
   /** The line the option carries ("26.7 · 0.0", "7.2 GB", "+0.4 GB"), or the dash for no price. */
