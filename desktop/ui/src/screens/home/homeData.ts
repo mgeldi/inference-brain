@@ -6,7 +6,8 @@
 // the page says so, and a difference that would go under zero is `null` too.
 import type { Dashboard, GatewayInfo, ModelRow, TelemetryHistory } from '../../api';
 import { borrowerHoldsGpu, type LiveState } from '../../app/liveState';
-import { NBSP, type Format } from '../../i18n';
+import { NBSP, type Format, type I18n } from '../../i18n';
+import { rowEngineName } from '../engines/words';
 
 const MIB_PER_GB = 1024;
 
@@ -15,10 +16,10 @@ export function rowOf(dashboard: Dashboard, key: string | null): ModelRow | unde
   return key === null ? undefined : dashboard.models.models.find((row) => row.key === key);
 }
 
-/** The engine's name for the head's facts: the row's own label, else the family. */
-export function engineOf(row: ModelRow | undefined): string | null {
+/** The engine's name for the head's facts, as every screen names it (`rowEngineName`). */
+export function engineOf(row: ModelRow | undefined, i18n: I18n): string | null {
   if (row === undefined) return null;
-  const label = row.backend !== '' ? row.backend : row.engine_family;
+  const label = rowEngineName(i18n, row);
   return label === '' ? null : label;
 }
 

@@ -51,7 +51,7 @@ function rowOf(item: ModelItem, markGb: number, i18n: ReturnType<typeof useI18n>
     secondary,
     quant: item.row.quant,
     sizeText: archived ? '' : (sizeText(item, i18n) ?? ''),
-    engine: engineOf(item),
+    engine: engineOf(item, i18n),
     fit: { gpuGb: item.fit.gpuGb, ramGb: item.fit.ramGb, doesNotFit: item.fit.doesNotFit, markGb, label: barLabel(item, i18n) },
     contextText: contextText(item.row.context, i18n),
     verdict: verdictOf(item, i18n),

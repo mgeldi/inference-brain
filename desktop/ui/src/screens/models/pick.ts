@@ -99,7 +99,7 @@ function glyphOf(item: ModelItem, readiness: Readiness): GlyphName {
 
 /** Quant, context and engine, in the order a row shows them; the ones the row does not have are left out. */
 function factsOf(item: ModelItem, i18n: I18n): readonly string[] {
-  return [item.row.quant, contextText(item.row.context, i18n), engineOf(item)].filter((fact) => fact !== '');
+  return [item.row.quant, contextText(item.row.context, i18n), engineOf(item, i18n)].filter((fact) => fact !== '');
 }
 
 /** The picker's row for `item`. */

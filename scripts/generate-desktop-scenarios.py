@@ -154,7 +154,7 @@ class Rows:
             reserve_mib=None, expert_cache=None, kv_resident=None, gpu_utilization=None,
             cpu_offload_gib=None, moves_weights=False, on_gpu=False, file=None, hint=None, path=None,
             archived_at=None, freed_bytes=None, source=None):
-        backend_kind, runtime, label = ENGINES[family]
+        backend_kind, runtime, _label = ENGINES[family]
         row = copy.deepcopy(self.template if measured else self.unmeasured)
         executable = availability != "backend-missing"
         named = file if file is not None else f"{slug(display)}/{key}.gguf"
@@ -168,7 +168,9 @@ class Rows:
             "context": context,
             "quant": quant,
             "kv": kv,
-            "backend": label,
+            # The catalog's `backend` as the daemon serves it: the kind's id a row the setup or the
+            # window writes states, never a display name (the window names the engine itself).
+            "backend": backend_kind,
             "backend_kind": backend_kind,
             "engine_family": "strata" if family == "strata-pack" else family,
             "backend_runtime": runtime,

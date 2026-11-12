@@ -270,7 +270,7 @@ describe('the words of a row', () => {
     expect(action('strata-swift-1-5-iq3-s')).toMatchObject({ kind: 'state', glyph: 'ready' });
     expect(action('halo-e4b')).toMatchObject({ kind: 'state', label: 'models.approval' });
     expect(action('gale-code-24b')).toMatchObject({ kind: 'state', glyph: 'dl', progress: 38 });
-    expect(action('cinder-27b-awq')).toEqual({ kind: 'set-up', engine: 'vLLM' });
+    expect(action('cinder-27b-awq')).toEqual({ kind: 'set-up' });
     // The daemon says this one does not fit, and a verdict refuses nothing: the row is offered a
     // switch and the memory preflight (the modal) decides. It is no longer a "set up the engine"
     // row; `cinder`, whose engine really is missing, still is one.

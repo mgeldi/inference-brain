@@ -14,6 +14,7 @@ import type { ArchivePlan, KeptFile, PlanFile } from './archive';
 import { planBytes } from './archive';
 import type { ModelItem } from './items';
 import { measurable, measuredOf } from './measured';
+import { rowEngineName } from '../engines/words';
 
 /** The fit verdict in words, with the tone that draws it. */
 export interface Verdict {
@@ -38,8 +39,8 @@ export function gbText(i18n: I18n, gb: number): string {
 }
 
 /** The engine's name as the row shows it. */
-export function engineOf(item: ModelItem): string {
-  return item.row.backend === '' ? item.row.engine_family : item.row.backend;
+export function engineOf(item: ModelItem, i18n: I18n): string {
+  return rowEngineName(i18n, item.row);
 }
 
 /** The commit warning in whole GB, the need rounded up and the free part down, so the words never look better than the figures; the wizard's caution says the same. */
@@ -73,7 +74,7 @@ export function verdictOf(item: ModelItem, i18n: I18n): Verdict {
     case 'too-big':
       return { tone, label: fit.overGb === null ? i18n.t('models.fit.noFit') : i18n.t('models.fit.tooBig', { over: gbText(i18n, fit.overGb) }) };
     case 'engine-missing':
-      return { tone, label: i18n.t('models.fit.engineMissing', { engine: engineOf(item) }) };
+      return { tone, label: i18n.t('models.fit.engineMissing', { engine: engineOf(item, i18n) }) };
     case 'not-here':
       return { tone, label: i18n.t('models.fit.notHere') };
     case 'remote':
@@ -134,7 +135,7 @@ export function tagsOf(item: ModelItem, i18n: I18n, plain = false): readonly (st
     );
   }
   if (row.capabilities.includes('vision')) tags.push(i18n.t('models.tag.vision'));
-  const engine = engineOf(item);
+  const engine = engineOf(item, i18n);
   if (engine !== '') tags.push(row.availability === 'backend-missing' ? { label: engine, missing: true } : engine);
   return tags;
 }
@@ -196,7 +197,8 @@ export function measuredLineOf(item: ModelItem, i18n: I18n, plain = false): Meas
 export type RowAction =
   | { readonly kind: 'state'; readonly glyph: GlyphName; readonly label: MessageKey; readonly progress?: number }
   | { readonly kind: 'load'; readonly label: 'load' | 'switch' | 'retry'; readonly blocked: boolean }
-  | { readonly kind: 'set-up'; readonly engine: string }
+  /** The engine to set up is the row's own (`engineOf`), named where the button is drawn. */
+  | { readonly kind: 'set-up' }
   | { readonly kind: 'none' };
 
 const BUSY_KINDS: readonly LiveState['kind'][] = ['ready', 'loading', 'restoring', 'sleeping'];
@@ -213,7 +215,7 @@ export function actionOf(item: ModelItem, live: LiveState): RowAction {
   }
   switch (item.fit.kind) {
     case 'engine-missing':
-      return { kind: 'set-up', engine: engineOf(item) };
+      return { kind: 'set-up' };
     case 'not-here':
     case 'remote':
       return { kind: 'none' };

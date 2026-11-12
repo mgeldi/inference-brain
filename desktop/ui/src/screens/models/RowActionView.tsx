@@ -4,7 +4,7 @@ import { Button } from '../../components/ui/Button';
 import { StatusPill } from '../../components/state/StatusPill';
 import { useI18n } from '../../i18n/react';
 import type { ModelItem } from './items';
-import type { RowAction } from './words';
+import { engineOf, type RowAction } from './words';
 
 interface RowActionViewProps {
   readonly item: ModelItem;
@@ -18,7 +18,8 @@ interface RowActionViewProps {
 const LOAD_LABEL = { load: 'models.action.load', switch: 'models.action.switch', retry: 'models.action.retry' } as const;
 
 export function RowActionView({ item, action, busy, onLoad, onSetUp }: RowActionViewProps) {
-  const { t, dynamic } = useI18n();
+  const i18n = useI18n();
+  const { t, dynamic } = i18n;
   switch (action.kind) {
     case 'state':
       return <StatusPill state={action.glyph} label={dynamic(action.label)} progress={action.progress} />;
@@ -26,12 +27,12 @@ export function RowActionView({ item, action, busy, onLoad, onSetUp }: RowAction
       return (
         <Button
           size="sm"
-          aria-label={t('models.action.named', { action: t('models.action.setUp', { engine: action.engine }), model: item.name })}
+          aria-label={t('models.action.named', { action: t('models.action.setUp', { engine: engineOf(item, i18n) }), model: item.name })}
           onClick={() => {
             onSetUp(item);
           }}
         >
-          {t('models.action.setUp', { engine: action.engine })}
+          {t('models.action.setUp', { engine: engineOf(item, i18n) })}
         </Button>
       );
     case 'load': {

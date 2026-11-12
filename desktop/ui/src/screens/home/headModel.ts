@@ -69,7 +69,7 @@ function factsOf(input: HeadInput, i18n: I18n): string[] {
   if (dashboard === null) return [];
   const status = dashboard.status;
   const row = rowOf(dashboard, live.model?.key ?? null);
-  const engine = engineOf(row);
+  const engine = engineOf(row, i18n);
   const saved = (status.hibernation.cache_usage?.bytes ?? 0) > 0;
   const facts: (string | null)[] = [];
   switch (live.kind) {

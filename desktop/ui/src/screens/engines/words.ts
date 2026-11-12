@@ -1,11 +1,11 @@
 // The words of the Engines screen that are worked out, not just looked up: a build's shown name, the
 // sentence for why it does not work, the line about request figures, a date. Every sentence is a
 // catalog key; the daemon's own English is shown only for a word this build has none for.
-import type { BuildChoice, RuntimeRegistration } from '../../api';
+import type { BuildChoice, ModelRow, RuntimeRegistration } from '../../api';
 import type { BuildCompute, EngineFacts } from '../../api/engines';
 import { createI18n, type I18n, type MessageKey } from '../../i18n';
 import { MIDDLE_DOT } from '../../lib/symbols';
-import { FAMILIES, type FamilyId, type Health, type Telemetry } from './model';
+import { FAMILIES, familyOf, type FamilyId, type Health, type Telemetry } from './model';
 
 /** The separator of a short list of facts in one line (`CPU, CUDA`). */
 export const COMMA = ', ';
@@ -29,6 +29,18 @@ export function backendName(i18n: I18n, backend: string, family: FamilyId): stri
 
 export function familyDesc(i18n: I18n, id: FamilyId): string {
   return i18n.dynamic(`engines.family.${id}.desc`);
+}
+
+/**
+ * The engine of a model row as a person calls it: the name of its backend kind (`strata` → `Strata`,
+ * `llama-cpp` → `llama.cpp`), the one source every screen names an engine from. The daemon serves the
+ * catalog's `backend`, which a row the setup writes states as the kind's id; only a kind this build
+ * has no name for falls back to that label, or to the engine family.
+ */
+export function rowEngineName(i18n: I18n, row: Pick<ModelRow, 'backend' | 'backend_kind' | 'engine_family'>): string {
+  const family = familyOf(row.backend_kind);
+  if (family !== null) return backendName(i18n, row.backend_kind, family.id);
+  return row.backend !== '' ? row.backend : row.engine_family;
 }
 
 function escapeForPattern(text: string): string {

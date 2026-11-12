@@ -220,7 +220,7 @@ function subOf(input: StripInput, i18n: I18n): string | null {
     row.quant === 'unspecified' ? null : row.quant.trim(),
     parametersOf(row.display_name),
     context === null ? null : t('home.strip.context', { size: tokensShort(context, format, t('unit.thousand')) }),
-    engineOf(row),
+    engineOf(row, i18n),
   ];
   const line = parts.filter((part): part is string => part !== null && part !== '');
   return line.length === 0 ? null : line.join(` ${MIDDLE_DOT} `);
