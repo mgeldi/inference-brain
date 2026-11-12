@@ -593,6 +593,9 @@ pub(super) fn remove_runtime_files(
     Ok(warnings)
 }
 
+#[cfg(all(test, windows))]
+mod publish_retry_tests;
+
 #[cfg(test)]
 mod version_folder_tests {
     use super::*;
