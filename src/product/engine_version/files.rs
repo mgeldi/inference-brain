@@ -9,7 +9,7 @@
 //! reaches its source tree and a stray repository far above an installation is never taken for it.
 
 use super::Place;
-use crate::backends::program::{VersionFile, VersionRead};
+use crate::backends::program::{VersionFile, VersionRead, WINDOWS_PYTHON};
 use crate::platform::fs::open_regular_within;
 use std::fs;
 use std::io::Read;
@@ -106,9 +106,15 @@ fn build_number(source: &str) -> Option<String> {
 }
 
 /// The version of the package `distribution` in the Python environment the program sits in
-/// (`<env>/bin/<program>` or `<env>\Scripts\<program>.exe`), from its `dist-info` folder.
+/// (`<env>/bin/<program>`, `<env>\Scripts\<program>.exe`, or the portable Windows interpreter
+/// `<env>\python.exe` the product installs), from its `dist-info` folder.
 fn package(place: &Place<'_>, distribution: &str) -> Option<String> {
-    let environment = place.program.parent()?.parent()?;
+    let folder = place.program.parent()?;
+    let environment = if place.program.ends_with(WINDOWS_PYTHON) {
+        folder
+    } else {
+        folder.parent()?
+    };
     let wanted = normalized(distribution);
     site_packages(environment)
         .iter()

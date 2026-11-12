@@ -16,7 +16,9 @@
 //! - a native program (`Hosting::Native`) is offered only when the place its bytes are, after
 //!   the operating system's own links, is inside the folder, and the current user may run it. A
 //!   file of the program's name that fails this is left out and the answer says so
-//!   ([`LocatedRuntime::blocked`]);
+//!   ([`LocatedRuntime::blocked`]); a pip console script of the portable Windows layout
+//!   (`python\Scripts\vllm.exe`) is offered as the interpreter beside it (`python\python.exe`), the
+//!   program the product's installation runs, since the script names a staging folder by path;
 //! - the interpreter of a Python environment (`Hosting::PythonEnvironment`) is a link to the
 //!   system's by design. A folder search offers it when it sits in an environment of its own (a
 //!   `pyvenv.cfg` file or a `conda-meta` folder beside its `bin` folder, or the portable Windows
@@ -407,6 +409,7 @@ impl Search<'_> {
         if path.to_str().is_none() {
             return;
         }
+        let path = interpreter_of_launcher(path);
         let Some(identity) = self.accepted(&path) else {
             self.blocked = true;
             return;
@@ -448,6 +451,23 @@ impl Search<'_> {
             }
         }
     }
+}
+
+/// The portable interpreter beside a pip console script of the Windows layout the product installs
+/// (`python\Scripts\vllm.exe` beside `python\python.exe`), else `path` as it is. A console script
+/// carries the absolute path of the interpreter it was installed with, and one copied or installed
+/// through a staging folder points at a folder that is gone: it exits at once (WIN-134). The
+/// product's own installation runs the interpreter, and the adapter puts the engine's entry point
+/// on its command (`backends::vllm`).
+fn interpreter_of_launcher(path: PathBuf) -> PathBuf {
+    let interpreter = path
+        .parent()
+        .filter(|scripts| name_of(scripts) == "Scripts")
+        .and_then(Path::parent)
+        .filter(|environment| name_of(environment) == "python")
+        .map(|environment| environment.join("python.exe"))
+        .filter(|interpreter| interpreter.is_file());
+    interpreter.unwrap_or(path)
 }
 
 /// Queues the real directory `path`, one level below `depth`, unless the walk is as deep as it

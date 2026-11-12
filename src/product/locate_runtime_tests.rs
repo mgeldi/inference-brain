@@ -92,6 +92,29 @@ fn the_portable_windows_python_of_an_installed_runtime_is_found_in_its_folder() 
     );
 }
 
+/// WIN-134: the folder of a vLLM the product installed on Windows holds the pip console script
+/// `python\Scripts\vllm.exe`, which names the interpreter it was installed with by its absolute
+/// path, a staging folder that is gone. The folder search offers the portable interpreter beside it,
+/// the program the product's own installation runs, with the version of its package.
+#[cfg(windows)]
+#[test]
+fn a_vllm_folder_offers_the_portable_interpreter_and_not_its_console_script() {
+    let canonical = |path: &std::path::Path| crate::platform::fs::canonical_path(path).ok();
+    let temp = TempDir::new("locate-windows-vllm");
+    let python = temp.write("vllm-0.29.0/python/python.exe", "MZ");
+    temp.write("vllm-0.29.0/python/Scripts/vllm.exe", "MZ");
+    temp.write(
+        "vllm-0.29.0/python/Lib/site-packages/vllm-0.29.0.dist-info/METADATA",
+        "Name: vllm\nVersion: 0.29.0\n",
+    );
+    let found = locate_runtime("vllm", temp.path(), || ProbeHold::Run).expect("a folder");
+    let [candidate] = found.candidates.as_slice() else {
+        panic!("one program is offered: {found:?}");
+    };
+    assert_eq!(canonical(&candidate.program), canonical(&python));
+    assert_eq!(candidate.version.as_deref(), Some("0.29.0"));
+}
+
 #[cfg(unix)]
 mod on_unix {
     use super::super::locate_runtime::{
