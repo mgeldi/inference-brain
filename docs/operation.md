@@ -484,8 +484,9 @@ UD-IQ4_XS is the curated better-answers pick of that class, set up by the one bu
 fetches that package pinned (eleven files of one commit from raw.githubusercontent.com, each checked by
 size and SHA-256; a folder with any extra entry is replaced, and the check is repeated before every
 preparation step) before it downloads the model, and ends there with the URL or the file named when it
-cannot. It was measured with gguf-py set by hand; the product's own fetch is not yet confirmed on a
-real setup. Not verified on other NVIDIA cards. A PC with no NVIDIA card, a driver
+cannot. The product's own fetch ran natively on a fresh profile (Windows 11, RTX 5090): eleven
+files fetched and checked in about 3 s, the preparation ran with them, and the model was ready with
+no step by hand. Not verified on other NVIDIA cards. A PC with no NVIDIA card, a driver
 below 575.51 or a card below compute capability 6.0 is told so before anything is downloaded and can
 adopt an existing Strata instead. The build reads as unverified rather than tested on the Engines screen,
 and `prompt_cache_writeback` keeps the synchronous save, until the release's engine can be recognised
