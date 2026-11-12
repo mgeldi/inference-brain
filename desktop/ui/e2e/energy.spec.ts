@@ -634,6 +634,8 @@ test.describe('the page in every language and theme', () => {
   }
 
   test('a custom range, the states of a PC that reports less, and the dialog are clean in both themes', async ({ page, baseURL }) => {
+    // Ten page loads and twelve accessibility scans: one stalled load on a busy machine took the whole default.
+    test.setTimeout(60_000);
     const seen = await watch(page, baseURL ?? '');
     for (const theme of THEMES) {
       for (const query of ['scenario=ready&energy=nocpu', 'scenario=ready&energy=gaps', 'scenario=ready&energy=locked', 'scenario=ready&price=none']) {
