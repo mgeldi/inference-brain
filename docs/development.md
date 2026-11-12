@@ -1192,6 +1192,33 @@ commit a tag points at). The install steps for a person are in the README, secti
 Windows (preview)". The README's pictures in `docs/images/` are captures of the installed Windows
 app (English, light theme, 1280×800); a newer capture replaces the file under the same name.
 
+## Building on Windows
+
+The installer in the README is the way to a working copy; this section builds the same files
+yourself on Windows 10 or 11 (x86-64). Install first:
+
+- the Microsoft C++ Build Tools (Visual Studio Build Tools, workload "Desktop development with
+  C++", with the Windows SDK) and the WebView2 runtime;
+- Rust through [rustup](https://rustup.rs/) (the toolchain in `rust-toolchain.toml` is fetched on
+  the first build), and Git;
+- Node 24 or newer and pnpm (the version in `desktop/ui/package.json`; `corepack enable` installs it).
+
+Then, in PowerShell in the checkout:
+
+```powershell
+pnpm --dir desktop/ui install --frozen-lockfile
+pnpm --dir desktop/ui run build
+cargo build --locked --release --bin ib
+cargo build --locked -p inference-brain-desktop --profile desktop-release --features custom-protocol
+.\target\desktop-release\inference-brain.exe
+```
+
+`inference-brain.exe` looks for `ib.exe` beside itself, so copy `target\release\ib.exe` next to it
+(or set `INFERENCE_BRAIN_CONTROL_BIN`). The installer itself is made by the Tauri bundler; the steps
+are in [hosted Windows build](#hosted-windows-build) and in
+[`windows-build.yml`](../.github/workflows/windows-build.yml). Where the data of a built copy lives is
+in [Runtime data](operation.md#runtime-data).
+
 ## Public release preparation
 
 The working repository is a private preparation copy; public release has not

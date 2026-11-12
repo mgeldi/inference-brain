@@ -431,6 +431,22 @@ ranking: a pair whose engine the product cannot install, and a pair that needs t
 first and states no steps for it, is listed as set up by hand and has no button. The memory check of the daemon at the start
 stays the gate that counts; the recommendation does not judge the fit again.
 
+### What kind of PC gets what
+
+This is guidance, not a promise of speed. The setup decides from the real memory of the PC and
+states the basis of each pick (measured on the same hardware, the maintainer's recommendation, or
+estimated).
+
+| The PC | What the setup tends to offer |
+| --- | --- |
+| No dedicated graphics card | llama.cpp on the processor, with a smaller GGUF model |
+| AMD card | llama.cpp with Vulkan; the ROCm build is opt-in: offered, untested (no AMD hardware) |
+| NVIDIA card with modest memory | llama.cpp with CUDA, with a model that fits in the card's memory |
+| NVIDIA card with a lot of memory and plenty of system memory | Larger models, for example on Strata, which uses system memory beside the card; the other NVIDIA engines where they fit |
+
+The builds of llama.cpp and what each engine needs are in
+[backend installers](backend-installers.md).
+
 ### The engine the setup installs
 
 "Install and continue" on the llama.cpp card installs the build that suits the PC, not a fixed
