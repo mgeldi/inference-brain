@@ -85,15 +85,20 @@ export function readsFormat(support: readonly FormatSupport[], backend: string, 
 /**
  * The format codes of the support matrix a file of this extension is: a GGUF is `gguf`, and a NInfer
  * artifact (`.ninfer`) is `ninfer_artifact`, a code that is not its extension (WIN-113: the engine was
- * not preselected for it). Any other extension stands for the code of its own name.
+ * not preselected for it), as FreeToken's `.ftw` is `ftw_directory`. A path with no extension is a
+ * model folder, which a Hugging Face folder engine or FreeToken reads (`row_format` of
+ * `set_engine.rs`). Any other extension stands for the code of its own name.
  */
-function formatsOf(extension: string): readonly string[] {
-  return extension === 'ninfer' ? ['ninfer_artifact'] : [extension];
+function formatsOf(extension: string | null): readonly string[] {
+  if (extension === null) return ['hf_directory', 'ftw_directory'];
+  if (extension === 'ninfer') return ['ninfer_artifact'];
+  return extension === 'ftw' ? ['ftw_directory'] : [extension];
 }
 
 /**
  * The runtime to preselect for `path`: the first installed one whose backend reads the file's
- * format, else the first installed one. `null` when none is installed.
+ * format (a folder: the first that reads folders, WIN-129), else the first installed one. `null`
+ * when none is installed.
  */
 export function runtimeFor(
   path: string,
@@ -101,7 +106,7 @@ export function runtimeFor(
   support: readonly FormatSupport[],
 ): string | null {
   const format = extensionOf(path);
-  const codes = format === null ? [] : formatsOf(format);
+  const codes = formatsOf(format);
   const readers = runtimes.filter((runtime) => codes.some((code) => readsFormat(support, runtime.backend, code)));
   return readers[0]?.id ?? runtimes[0]?.id ?? null;
 }

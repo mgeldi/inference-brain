@@ -330,6 +330,16 @@ describe('the add-a-model form', () => {
     expect(runtimeFor('~/models/folder', runtimes, support)).toBe('vllm-0.4');
     expect(runtimeFor('~/m/y.gguf', [], support)).toBeNull();
   });
+
+  it('preselects the engine the windows PC has for a file or a folder only it reads (WIN-129)', async () => {
+    const { product } = await loadScenario('windows');
+    if (product === null) throw new Error('the windows scenario has a product');
+    const { runtimes: installed, support: matrix } = product;
+    expect(runtimeFor('C:\\models\\qwen3-4b.ftw', installed, matrix)).toBe('freetoken-0.4.1');
+    expect(runtimeFor('C:\\models\\qwen3-4b', installed, matrix)).toBe('freetoken-0.4.1');
+    expect(runtimeFor('C:\\models\\qwen3_8_27b.ninfer', installed, matrix)).toBe('ninfer-0.7.0');
+    expect(runtimeFor('C:\\models\\Qwen3.5-2B-Q4_K_M.gguf', installed, matrix)).toBe('llama-cpp-b11960');
+  });
 });
 
 describe('the filter chips that stand (AA1)', () => {
