@@ -27,30 +27,38 @@ use serde_json::Value;
 /// memory preflight's `409` keeps its figures too (see the module header).
 pub(super) fn control_error(error: ClientError) -> ProductError {
     match error {
-        ClientError::Status(ref reply) => match PreflightRefusal::read(&reply.body) {
-            Some(refusal) => ProductError::MemoryPreflightBlocked(Box::new(refusal)),
-            None if ErrorBody::parse(&reply.body)
-                .is_some_and(|body| body.error_code.as_deref() == Some(MEMBER_MISSING)) =>
-            {
-                ProductError::ModelMemberMissing {
-                    message: error.daemon_message().unwrap_or_default(),
-                }
-            }
-            None => ProductError::Control {
-                message: error
-                    .daemon_message()
-                    .unwrap_or_else(|| reply_value(&reply.body).to_string()),
-            },
-        },
+        ClientError::Status(reply) => status_error(&reply.body),
         other => ProductError::ControlCall(Cause::new(other)),
+    }
+}
+
+/// The refusal a reply `body` is, read once: the preflight's `409` with its figures, a member of
+/// the model that is missing, or the daemon's words (the body as JSON text when it is no error
+/// JSON).
+fn status_error(body: &str) -> ProductError {
+    let Some(parsed) = ErrorBody::parse(body) else {
+        return ProductError::Control {
+            message: reply_value(body).to_string(),
+        };
+    };
+    match PreflightRefusal::of(parsed) {
+        Ok(refusal) => ProductError::MemoryPreflightBlocked(Box::new(refusal)),
+        Err(parsed) if parsed.error_code.as_deref() == Some(MEMBER_MISSING) => {
+            ProductError::ModelMemberMissing {
+                message: parsed.error,
+            }
+        }
+        Err(parsed) => ProductError::Control {
+            message: parsed.error,
+        },
     }
 }
 
 /// The memory preflight's `409`, as the product keeps it: the daemon's sentence and the figures
 /// of the check that refused the launch. Its `Display` is the sentence alone. The figures are
 /// private to the crate (the only reader is [`PreflightRefusal::result`]), and the only way to
-/// get one is [`PreflightRefusal::read`], so `ProductError::MemoryPreflightBlocked` never exists
-/// without them.
+/// get one is to read a reply body (`PreflightRefusal::of`, `read` in a test), so
+/// `ProductError::MemoryPreflightBlocked` never exists without them.
 #[derive(Debug, thiserror::Error)]
 #[error("{words}")]
 pub struct PreflightRefusal {
@@ -71,15 +79,25 @@ struct RefusalBody<'a> {
 impl PreflightRefusal {
     /// The refusal a reply body is, or `None` for any other body: not error JSON, another (or
     /// no) `error_code`, or a code without figures this build can read.
+    #[cfg(test)]
     pub(crate) fn read(body: &str) -> Option<Self> {
-        let parsed = ErrorBody::parse(body)?;
-        if parsed.error_code.as_deref() != Some(PREFLIGHT_BLOCKED) {
-            return None;
+        Self::of(ErrorBody::parse(body)?).ok()
+    }
+
+    /// The refusal the parsed error body `parsed` is, or `parsed` back when it is another one:
+    /// another (or no) `error_code`, or the code without figures this build can read.
+    fn of(parsed: ErrorBody) -> Result<Self, ErrorBody> {
+        match parsed {
+            ErrorBody {
+                error,
+                error_code: Some(code),
+                preflight_facts: Some(facts),
+            } if code == PREFLIGHT_BLOCKED => Ok(Self {
+                words: error,
+                facts,
+            }),
+            other => Err(other),
         }
-        Some(Self {
-            words: parsed.error,
-            facts: parsed.preflight_facts?,
-        })
     }
 
     /// The `result` of the failed job: the `409` body as the daemon wrote it.

@@ -145,6 +145,22 @@ fn every_other_refusal_keeps_its_old_shape() {
 }
 
 #[test]
+fn a_missing_member_keeps_the_daemons_words_and_its_own_kind() {
+    let body = json!({
+        "ok": false,
+        "error": "the projector of aster is not there",
+        "error_code": crate::protocol::error::MEMBER_MISSING,
+    })
+    .to_string();
+    let error = refused_with(409, &body);
+
+    assert!(
+        matches!(&error, ProductError::ModelMemberMissing { message } if message == "the projector of aster is not there"),
+        "{error:?}"
+    );
+}
+
+#[test]
 fn a_call_that_did_not_complete_is_not_a_refusal() {
     let error = control_error(ClientError::Transport(crate::http_lite::HttpError::Timeout));
 
