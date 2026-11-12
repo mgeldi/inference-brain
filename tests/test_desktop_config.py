@@ -560,7 +560,12 @@ class ShellCommandListTest(unittest.TestCase):
         )
 
     def test_the_event_channels_are_the_channels_the_front_end_listens_on(self):
-        channels = set(self.rust_channels()) | {"ib://quit-progress"}
+        # The shell's own channels (the countdown of a quit, the question before one) are constants
+        # of its lib.rs beside the core's.
+        shell = (TAURI / "src" / "lib.rs").read_text(encoding="utf-8")
+        own = set(re.findall(r'pub const \w+: &str = "(ib://[a-z-]+)";', shell))
+        self.assertIn("ib://quit-progress", own)
+        channels = set(self.rust_channels()) | own
 
         self.assertEqual(
             set(self.typescript_table("EVENT")),

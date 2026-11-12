@@ -9,7 +9,7 @@ import { useI18n } from '../i18n/react';
 import { useApi, useAppState, useStore } from './AppContext';
 import { crashAccessOf } from './crashGate';
 import { ENGINES, WIZARD, modelPath } from './routes';
-import { engineMissing } from '../screens/models/loadModel';
+import { engineMissing } from './setupUnderway';
 import { wordsOfToast } from './toastWords';
 import type { AppStore, ToastEntry } from './store';
 

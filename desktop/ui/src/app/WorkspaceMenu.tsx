@@ -14,7 +14,7 @@ import { useI18n } from '../i18n/react';
 import type { MessageKey } from '../i18n';
 import { BRAND_NAME } from './brand';
 import { useApi, useAppState, useStore } from './AppContext';
-import { driversOf } from '../screens/wizard/setupJob';
+import { setupUnderway } from './setupUnderway';
 
 const CONTENT = cn(MENU_PANEL, 'z-(--ib-z-popover) min-w-[232px] data-[state=open]:animate-enter');
 
@@ -99,8 +99,8 @@ export function WorkspaceMenu() {
   const product = useAppState((state) => state.product);
   // A Quit ends a setup that runs in this process: ask first (WIN-124), as the tray's Quit does.
   const quit = (): void => {
-    const running = driversOf(product?.jobs ?? []).find((job) => job.status === 'queued' || job.status === 'running');
-    if (running === undefined) {
+    const running = setupUnderway(product?.jobs ?? []);
+    if (running === null) {
       void api.shell.quit();
       return;
     }

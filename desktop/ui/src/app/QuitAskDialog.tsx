@@ -5,7 +5,6 @@
 import { Button } from '../components/ui/Button';
 import { Dialog, DialogContent, DialogFooter } from '../components/ui/Dialog';
 import { useI18n } from '../i18n/react';
-import { bytesText } from '../screens/models/words';
 import { useApi, useAppState, useStore } from './AppContext';
 
 export function QuitAskDialog() {
@@ -22,7 +21,7 @@ export function QuitAskDialog() {
       ? ''
       : asked.totalBytes === null || asked.totalBytes <= 0
         ? t('quit.ask.bodyNoTotal', { model: asked.label })
-        : t('quit.ask.body', { model: asked.label, done: bytesText(asked.downloadedBytes, i18n), total: bytesText(asked.totalBytes, i18n) });
+        : t('quit.ask.body', { model: asked.label, done: i18n.format.bytes(asked.downloadedBytes), total: i18n.format.bytes(asked.totalBytes) });
   return (
     <Dialog
       open={asked !== null}

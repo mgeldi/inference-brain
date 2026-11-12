@@ -4,8 +4,8 @@
 // until it is dismissed, never silence.
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import type { ModelRow } from '../../api';
 import { useStore } from '../../app/AppContext';
+import { engineMissing } from '../../app/setupUnderway';
 import { useStartModel } from '../preflight/PreflightProvider';
 import { DEFAULT_PRESET } from '../preflight/startFlow';
 
@@ -15,11 +15,6 @@ export interface LoadModel {
   /** The keys whose start has been sent and has not ended. */
   readonly loading: ReadonlySet<string>;
   readonly load: (key: string) => Promise<void>;
-}
-
-/** The row's engine is not on this PC (its program is gone or was never installed), as the daemon serves the row. */
-export function engineMissing(row: Pick<ModelRow, 'availability' | 'backend_executable'>): boolean {
-  return row.availability === 'backend-missing' || !row.backend_executable;
 }
 
 export function useLoadModel(): LoadModel {
