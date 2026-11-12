@@ -482,8 +482,9 @@ fn answers_slowly(top: &Scored) -> bool {
 /// First the pairs of the top's own engine that the maintainer gave a role on this class, `speed`
 /// as faster and then `quality` as better answers (the best class first; another quantisation of
 /// the top's repository may be one; a statement is made against its engine's pick, so a pair of
-/// another engine takes a role by its merit alone), then the first pair per role in the order of
-/// the roles, then the best of the rest, each from a repository not yet shown.
+/// another engine takes a role by its merit alone), then the first pair per role no stated pair
+/// holds, in the order of the roles, then the best of the rest, each from a repository not yet
+/// shown.
 fn alternatives(top: &Scored, mut rest: Vec<Scored>) -> Vec<Pair> {
     let mut chosen: Vec<Pair> = Vec::new();
     for (stated, role) in STATED_ROLES {
@@ -496,6 +497,11 @@ fn alternatives(top: &Scored, mut rest: Vec<Scored>) -> Vec<Pair> {
     for role in ROLES {
         if chosen.len() >= MAX_ALTERNATIVES {
             break;
+        }
+        // A role a stated pair holds is not given twice: two "Faster" cards side by side, one of
+        // another engine, say neither which is meant (WIN-120).
+        if chosen.iter().any(|pair| pair.role == role) {
+            continue;
         }
         let at = rest
             .iter()
