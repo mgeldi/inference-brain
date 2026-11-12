@@ -1894,28 +1894,28 @@ mod starter_tests;
 #[cfg(test)]
 mod service_tests;
 
-#[cfg(test)]
-mod configured_tests;
-#[cfg(test)]
-mod engines_tests;
-#[cfg(test)]
-mod remove_configured_tests;
-#[cfg(test)]
-mod runtime_ids_tests;
-
-#[cfg(all(test, unix))]
-mod autostart_tests;
-
 #[cfg(all(test, unix))]
 mod adopt_path_tests;
 #[cfg(test)]
+mod adopt_twice_tests;
+#[cfg(all(test, unix))]
+mod autostart_tests;
+#[cfg(test)]
+mod configured_tests;
+#[cfg(test)]
 mod driver_tests;
+#[cfg(test)]
+mod engines_tests;
 #[cfg(test)]
 mod model_file_taken_tests;
 #[cfg(all(test, unix))]
 mod readopt_tests;
 #[cfg(all(test, unix))]
 mod registered_quant_tests;
+#[cfg(test)]
+mod remove_configured_tests;
+#[cfg(test)]
+mod runtime_ids_tests;
 
 #[cfg(all(test, unix))]
 mod control_tests;

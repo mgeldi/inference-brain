@@ -48,6 +48,14 @@ impl ProductService {
             }
             registration.runtime_dir = Some(canonical_path(path)?);
         }
+        // The same program of the same engine registered under another name is that engine: a
+        // second entry would list it twice, under names nobody can tell apart.
+        if let Some(held) = self.same_program_elsewhere(&registration)? {
+            return Ok((
+                json!({"runtime": held.id}),
+                "The engine is registered already; nothing was added".into(),
+            ));
+        }
         match self.registration_of(&registration.id)? {
             // the same registration asked for again: only its block is written (`is_held_as_is`)
             Some(held) if is_held_as_is(&held, &registration) => registration = held,
@@ -75,6 +83,18 @@ impl ProductService {
             json!({"runtime": registration.id}),
             "Existing runtime adopted; files were left in place".into(),
         ))
+    }
+
+    /// The registration of another id for the engine and the program of `registration`.
+    fn same_program_elsewhere(
+        &self,
+        registration: &RuntimeRegistration,
+    ) -> Result<Option<RuntimeRegistration>, ProductError> {
+        Ok(self.persisted_state()?.runtimes.into_iter().find(|held| {
+            held.id != registration.id
+                && held.backend == registration.backend
+                && held.program == registration.program
+        }))
     }
 
     pub(super) fn rollback_runtime(&self, pin: &CatalogBinding, id: &str) -> ActionResult {
