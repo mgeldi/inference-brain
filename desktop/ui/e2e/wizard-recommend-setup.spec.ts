@@ -206,6 +206,9 @@ test.describe('a cancel', () => {
     await dialog.getByRole('button', { name: 'Cancel setup' }).click();
 
     await expect(heading(page)).toHaveText('Setup cancelled');
+    // The cancel deleted what it was downloading: the page promises no continuation of it.
+    await expect(page.getByRole('main')).toContainText('Try again downloads it from the start.');
+    await expect(page.getByRole('main')).not.toContainText('continues where it stopped');
     await expect(row(page, 'engine')).toHaveAttribute('data-state', 'done');
     await expect(row(page, 'model')).toContainText('Cancelled');
     await expect(row(page, 'start')).toContainText('Not started');

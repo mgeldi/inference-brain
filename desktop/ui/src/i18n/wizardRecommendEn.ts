@@ -194,6 +194,7 @@ export const recommend = {
   },
   cancelled: {
     title: 'Setup cancelled',
+    lead: 'Finished steps stay done. What was being downloaded when you cancelled is deleted; Try again downloads it from the start.',
   },
   cancelNote: 'Cancelling deletes only what was newly downloaded; files that were already on this PC stay.',
   cancel: 'Cancel setup',

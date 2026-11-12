@@ -148,7 +148,7 @@ function Ended({ product, nav, view }: Props) {
   const title = view.kind === 'cancelled' ? t('wizard.recommend.cancelled.title') : t('wizard.recommend.failed.title', { model: setup.label });
   return (
     <StepShell step="recommend" onGo={nav.go} onBack={nav.back} primary={primary}>
-      <StepHead title={title} lead={t('wizard.recommend.failed.lead')} />
+      <StepHead title={title} lead={t(view.kind === 'cancelled' ? 'wizard.recommend.cancelled.lead' : 'wizard.recommend.failed.lead')} />
       <SetupProgressCard rows={rows} />
       {refusal === null || refusal === '' ? null : (
         <p role="alert" className="m-0 mt-4 text-xs text-bad-fg [overflow-wrap:anywhere]">

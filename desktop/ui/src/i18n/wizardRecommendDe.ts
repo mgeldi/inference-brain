@@ -193,6 +193,7 @@ export const recommendDe: Catalog['wizard']['recommend'] = {
   },
   cancelled: {
     title: 'Einrichtung abgebrochen',
+    lead: 'Fertige Schritte bleiben. Was beim Abbrechen gerade neu heruntergeladen wurde, ist gelöscht; „Erneut versuchen“ lädt es von vorn.',
   },
   cancelNote: 'Abbrechen löscht nur, was neu heruntergeladen wurde; Dateien, die schon auf diesem PC lagen, bleiben.',
   cancel: 'Einrichtung abbrechen',
