@@ -43,20 +43,48 @@ impl Drop for Scratch {
 /// The scratch credentials earlier runs left in the store of the person running the tests: a run
 /// that was killed (a timeout, Ctrl-C, a closed terminal) never reaches `Drop`, and the process id
 /// in a name is not used again, so each such run left its names for good. Once per test process,
-/// every scratch name of another process is removed. Whether that process still runs is not asked:
-/// where the system refuses to say (a sandboxed shell answers "access denied" for a process that is
-/// gone), every leftover looked alive and stayed. Only the library's test binary holds these tests,
-/// and the gate runs it once at a time.
+/// every scratch name of a process that is gone is removed. A process whose start time the system
+/// reads runs, and its names stay: two test binaries at once (the default and the headless build,
+/// or two checkouts sharing a target directory) must not delete each other's credential between
+/// its write and its read. Where the system refuses to say (a sandboxed shell answers "access
+/// denied" for a process that is gone), the name counts as a leftover, or every leftover would
+/// look alive and stay.
 fn sweep_leftovers() {
+    let running =
+        |pid: u32| crate::platform::process::try_birth(crate::units::Pid::from(pid)).is_ok();
     for name in scratch_names() {
-        let own = name
-            .rsplit_once('-')
-            .and_then(|(_, pid)| pid.parse::<u32>().ok())
-            .is_some_and(|pid| pid == std::process::id());
-        if !own && let Err(error) = delete(&name) {
+        if is_leftover(&name, std::process::id(), running)
+            && let Err(error) = delete(&name)
+        {
             eprintln!("the leftover test credential {name} was not removed: {error}");
         }
     }
+}
+
+/// Whether the scratch credential `name` (`platform-test-<label>-<pid>`) is a leftover: a name of
+/// a process other than `own` that `running` does not find. A name with no process id is one.
+fn is_leftover(name: &str, own: u32, running: impl Fn(u32) -> bool) -> bool {
+    name.rsplit_once('-')
+        .and_then(|(_, pid)| pid.parse::<u32>().ok())
+        .is_none_or(|pid| pid != own && !running(pid))
+}
+
+#[test]
+fn the_sweep_removes_only_the_names_of_processes_that_are_gone() {
+    let running = |pid: u32| pid == 200;
+    assert!(
+        !is_leftover("platform-test-read-100", 100, running),
+        "our own"
+    );
+    assert!(
+        !is_leftover("platform-test-read-200", 100, running),
+        "a test process that still runs"
+    );
+    assert!(is_leftover("platform-test-read-300", 100, running), "gone");
+    assert!(
+        is_leftover("platform-test-read-", 100, running),
+        "no process id"
+    );
 }
 
 /// The names (without the product's `InferenceBrain/` prefix) of the scratch credentials in the
@@ -121,6 +149,8 @@ fn a_scratch_credential_a_killed_run_left_is_removed_by_the_next_run() {
         .unwrap();
     let gone = child.id();
     child.wait().unwrap();
+    // The handle keeps the ended process's object, and with it its start time, readable.
+    drop(child);
     let mine = Scratch::new("kept-while-running");
     let left = format!("{SCRATCH_PREFIX}left-by-a-killed-run-{gone}");
     write(&left, b"x").unwrap();
