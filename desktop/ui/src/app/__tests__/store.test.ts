@@ -153,7 +153,7 @@ describe('the store over an API', () => {
     const { api, store, stop } = await started('?scenario=ready');
 
     expect(store.getState().connection).toBe('connected');
-    expect(store.getState().dashboard?.status.model).toBe('aster-35b-a3b');
+    expect(store.getState().dashboard?.status.model).toBe('strata-swift-1-5-iq3-s');
     expect(store.getState().prefs?.wizard_done).toBe(true);
 
     await api.fixture.setScenario('daemon-gone');

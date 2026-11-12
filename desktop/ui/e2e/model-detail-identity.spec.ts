@@ -55,7 +55,7 @@ async function edits(page: Page): Promise<{ key?: string; fields?: Record<string
 
 test.describe('the name', () => {
   test('is the saved one under its label, and a new one is staged, named in the bar and saved without a restart', async ({ page }) => {
-    await open(page, 'scenario=ready&lang=en');
+    await open(page, 'scenario=resident&lang=en');
     await record(page);
     await expect(nameField(page)).toHaveValue(SAVED_NAME);
     await expect(card(page)).toContainText('Shown in the window. Left empty, the key aster-35b-a3b is shown.');
@@ -83,7 +83,7 @@ test.describe('the name', () => {
   });
 
   test('a new name shows in the list of models and beside the running model', async ({ page }) => {
-    await open(page, 'scenario=ready&lang=en');
+    await open(page, 'scenario=resident&lang=en');
     await nameField(page).fill('Aster Chat');
     await applyButton(page).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Aster Chat');
@@ -95,7 +95,7 @@ test.describe('the name', () => {
   });
 
   test('left empty, it falls back to the key, and the same name as saved is no change', async ({ page }) => {
-    await open(page, 'scenario=ready&lang=en');
+    await open(page, 'scenario=resident&lang=en');
     await nameField(page).fill(`  ${SAVED_NAME}  `);
     await expect(applyButton(page)).toBeDisabled();
     await expect(bar(page)).toContainText('Running with these settings');
@@ -105,7 +105,7 @@ test.describe('the name', () => {
   });
 
   test('Discard takes the typed names back', async ({ page }) => {
-    await open(page, 'scenario=ready&lang=en');
+    await open(page, 'scenario=resident&lang=en');
     await nameField(page).fill('Something else');
     await aliasField(page).fill('something-else');
     await expect(bar(page)).toContainText('Name → Something else');
@@ -118,7 +118,7 @@ test.describe('the name', () => {
 
 test.describe('the name for apps', () => {
   test('is the saved one, and a new one is applied with the restart that a launch name needs', async ({ page }) => {
-    await open(page, 'scenario=ready&lang=en');
+    await open(page, 'scenario=resident&lang=en');
     await record(page);
     await expect(aliasField(page)).toHaveValue(MODEL);
     await expect(card(page)).toContainText('The model id an app sends.');
@@ -133,7 +133,7 @@ test.describe('the name for apps', () => {
   });
 
   test('a name another model has is refused under the field, holds the apply back and sends nothing', async ({ page }) => {
-    await open(page, 'scenario=ready&lang=en');
+    await open(page, 'scenario=resident&lang=en');
     await record(page);
     await aliasField(page).fill('borealis-27b');
     await expect(aliasField(page)).toHaveAttribute('aria-invalid', 'true');
@@ -157,7 +157,7 @@ test.describe('the name for apps', () => {
   });
 
   test('none at all is refused, and a valid name beside an invalid one is not saved alone', async ({ page }) => {
-    await open(page, 'scenario=ready&lang=en');
+    await open(page, 'scenario=resident&lang=en');
     await record(page);
     await nameField(page).fill('Renamed');
     await aliasField(page).fill('');
@@ -169,7 +169,7 @@ test.describe('the name for apps', () => {
   });
 
   test('a refusal of the daemon that the page cannot foresee lands in the bar in its own words, and the typed names stay', async ({ page }) => {
-    await open(page, 'scenario=ready&lang=en');
+    await open(page, 'scenario=resident&lang=en');
     const words = 'model name collision `fresh` between `x` and `y`';
     await aliasField(page).fill('fresh');
     await nameField(page).fill('Fresh');
@@ -184,7 +184,7 @@ test.describe('the name for apps', () => {
 });
 
 test('a name with a change of the launch is saved with it, and the model restarts once', async ({ page }) => {
-  await open(page, 'scenario=ready&lang=en');
+  await open(page, 'scenario=resident&lang=en');
   await record(page);
   await nameField(page).fill('Aster Chat');
   await page.getByRole('slider').first().focus();
@@ -204,7 +204,7 @@ for (const theme of THEMES) {
   for (const lang of LANGS) {
     test(`the names in ${theme} and ${lang}: staged, then refused; no overflow, no serious violation, no problem`, async ({ page, baseURL }) => {
       const seen = await watch(page, baseURL ?? '');
-      await open(page, `scenario=ready&lang=${lang}`, theme);
+      await open(page, `scenario=resident&lang=${lang}`, theme);
       if (lang !== 'xx') {
         await expect(nameField(page)).toBeVisible();
         await expect(aliasField(page, lang === 'de' ? 'Name für Apps' : 'Name for apps')).toBeVisible();
@@ -227,7 +227,7 @@ for (const theme of THEMES) {
 }
 
 test('German words for the rows, the refusals and the bar', async ({ page }) => {
-  await open(page, 'scenario=ready&lang=de');
+  await open(page, 'scenario=resident&lang=de');
   await expect(card(page)).toContainText('Wird im Fenster angezeigt. Leer: der Schlüssel aster-35b-a3b.');
   await nameField(page, 'Name').fill('Aster Chat');
   await expect(bar(page)).toContainText('Name → Aster Chat');

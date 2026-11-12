@@ -9,7 +9,7 @@ import { ProductSnapshotSchema } from '../schemas';
 describe('the compute capability of a card', () => {
   it('reads from the scenario as the text the library writes', async () => {
     const ready = await loadScenario('ready');
-    expect(ready.product.hardware.gpu[0]?.compute_cap).toBe('0.0');
+    expect(ready.product.hardware.gpu[0]?.compute_cap).toBe('12.0');
   });
 
   it('reads as null when the key is absent or null', async () => {

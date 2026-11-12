@@ -5,13 +5,16 @@
 // candidates with the judge, the speed estimate and the ranking of the brief (T-09Z3), and written as
 // the Rust types write them, so that the fixture also exercises the schema.
 //
-//   card32    a 32 GB card with 64 GB of system memory, nothing measured (the default: the card of the fixture PC); `card24` is its old name
+//   card32    the demo PC (the default): one RTX 5090 with 32 GB and about 94 GiB of system memory, the machine of the native run
+//             of WIN-02. Swift 1.5 IQ3_S on Strata leads with the speed measured there, llama.cpp keeps a group of its own;
+//             the pairs are those of `wire/pairs.json` (the 24 GB case, same ids and figures) and of the native run's
+//             recommendation (`target/agent-logs/strata-chain-recommend.json`: Swift, gpt-oss 120B); `card24` is its old name
 //   card8     an 8 GB card with 32 GB: the experts of a large model stay in system memory, a dense one runs on the processor
 //   nocard    no graphics card read, 16 GB of system memory: every model runs on the processor
 //   none      no card and 5 GB: nothing on the list fits, for want of memory
 //   disk      the 32 GB card, with 1.2 GB of disk space left: nothing fits, for want of disk space
-//   measured  card32, with one speed measured on the same rig (this card memory and system memory), on another build of the engine
-//   strata    card32, with a pair of an engine that needs the model prepared first (set up by hand), and a second engine in the by-engine lists
+//   measured  card32, with the speed of the top measured on another build of its engine than the one installed
+//   strata    card32 with the free Windows commit short (Swift carries the caution: 78592 MiB needed, 75776 MiB free), and a pair of an engine that needs the model prepared first (set up by hand)
 //   off       a build whose library has no recommendation at all
 import { NO_PAIRS, PairRecommendationSchema, type PairRecommendation } from './pairs';
 import type { ProductSnapshot } from './types';
@@ -51,6 +54,9 @@ interface Candidate {
   /** The smallest card and the system memory it fits in at its smallest memory, in MiB. */
   readonly needsCard: number;
   readonly needsRam: number;
+  /** The engine and the licence of the pair when it is not llama.cpp under Apache-2.0. */
+  readonly backend?: string;
+  readonly licence?: string;
 }
 
 /** The shipped candidates (`pairs/candidates.toml`): the hub's own figures, public. */
@@ -250,6 +256,22 @@ const CANDIDATES: Readonly<Record<string, Candidate>> = {
     needsCard: 18130,
     needsRam: 21297,
   },
+  // The one shipped candidate of Strata (`pairs/candidates.toml`): a prepared pack of two files.
+  'strata-swift-1-5-iq3-s': {
+    label: 'Swift 1.5 IQ3_S',
+    repo: 'ukisai/Swift-1.5-Qwen3.8-Flash-Next-GSQ-RCO-GGUF',
+    file: 'Swift-Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00001-of-00002.gguf',
+    quant: 'IQ3_S',
+    size: 83743737120,
+    quality: 'very_strong',
+    purposes: ['general', 'coding'],
+    summary: 'Swift 1.5 (Qwen3.8 Flash Next, 3-bit): strong answers and code for everyday use; needs a 32 GB card and about 62 GB of RAM.',
+    summaryDe: 'Swift 1.5 (Qwen3.8 Flash Next, 3 Bit): starke Antworten und Code für den Alltag; braucht eine Karte mit 32 GB und rund 62 GB RAM.',
+    needsCard: 8265,
+    needsRam: 63488,
+    backend: 'strata',
+    licence: 'other',
+  },
 };
 
 // --- the rows of a list -----------------------------------------------------------------------------------
@@ -258,17 +280,30 @@ type Role = 'recommended' | 'balanced' | 'better_answers' | 'faster' | 'longer_m
 type Kind = 'card' | 'experts_in_memory' | 'processor';
 type Class = 'fast' | 'smooth' | 'slow';
 
-/** One measured figure: another build than the one the product installs, on the rig of the card32 machine (a basis of measured needs that). */
-const MEASURED = {
-  kind: 'measured',
-  tokens_per_second: 118.4,
-  build: 'b11200',
-  build_differs: true,
-  measured_on: '2026-10-30',
-  vram_mib: 32768,
-  gpu_count: 1,
-  ram_mib: 65536,
-} as const;
+/** One measured figure of the shipped measurements (`pairs/measured/`): the rig, the build and the day. */
+interface Measured {
+  readonly kind: 'measured';
+  readonly tokens_per_second: number;
+  readonly build: string;
+  readonly flavour?: string;
+  readonly build_differs: boolean;
+  readonly measured_on: string;
+  readonly vram_mib: number;
+  readonly gpu_count: number;
+  readonly ram_mib: number;
+}
+
+/** The PC of the native run (WIN-02): an RTX 5090 (32607 MiB, driver 621.14) with 95862 MiB of system memory. */
+const RIG = { vram_mib: 32607, gpu_count: 1, ram_mib: 95862 } as const;
+
+/** Swift 1.5 IQ3_S on Strata 0.1.57 (cuda13) on that PC, 2026-11-11: the mean of five short chats. */
+const SWIFT_MEASURED: Measured = { kind: 'measured', tokens_per_second: 118.7, build: '0.1.57', flavour: 'cuda13', build_differs: false, measured_on: '2026-11-11', ...RIG };
+
+/** gpt-oss 20B on llama.cpp b11960 (cuda 13.4) on a PC of that card, 2026-11-03. */
+const GPT_OSS_MEASURED: Measured = { kind: 'measured', tokens_per_second: 426.5, build: 'b11960', flavour: 'cuda-13.4', build_differs: false, measured_on: '2026-11-03', vram_mib: 32607, gpu_count: 1, ram_mib: 93184 };
+
+/** The caution of a pack pair when the free Windows commit is short (`commit_tight`): the figures of the native run. */
+const COMMIT_TIGHT = [{ kind: 'commit_tight', needs_mib: 78592, free_mib: 75776 }] as const;
 
 interface Row {
   readonly id: string;
@@ -279,10 +314,12 @@ interface Row {
   /** What stands on the card and in system memory, in MiB. */
   readonly card: number | null;
   readonly ram: number | null;
-  readonly speed: Class | typeof MEASURED;
+  readonly speed: Class | Measured;
+  /** What the judge warns of for this pair on this machine. */
+  readonly cautions?: readonly object[];
 }
 
-const row = (id: string, role: Role, kind: Kind, context: number, card: number | null, ram: number | null, speed: Class | typeof MEASURED): Row => ({
+const row = (id: string, role: Role, kind: Kind, context: number, card: number | null, ram: number | null, speed: Class | Measured): Row => ({
   id,
   role,
   kind,
@@ -305,13 +342,13 @@ function wirePair(entry: Row, top: boolean, lead: Lead) {
     summary: fact.summary,
     summary_de: fact.summaryDe,
     role: entry.role,
-    backend: 'llama-cpp',
+    backend: fact.backend ?? 'llama-cpp',
     engine_installed: null,
     engine_route: { kind: 'automatic' },
     repo: fact.repo,
     file: fact.file,
     quant: fact.quant,
-    licence: 'apache-2.0',
+    licence: fact.licence ?? 'apache-2.0',
     size_bytes: fact.size,
     already_here: null,
     quality: fact.quality,
@@ -330,6 +367,7 @@ function wirePair(entry: Row, top: boolean, lead: Lead) {
     reference_mbit: REFERENCE_MBIT,
     setup: { kind: 'one_button' },
     ...(top ? { lead } : {}),
+    ...(entry.cautions === undefined ? {} : { cautions: entry.cautions }),
     needs_card_mib: fact.needsCard,
     needs_ram_mib: fact.needsRam,
     basis: typeof entry.speed === 'string' ? 'estimated' : 'measured',
@@ -377,21 +415,23 @@ interface Listing {
   /** The row after the top that is listed as set up by hand. */
   readonly manual?: boolean;
   readonly lead?: Lead;
-  /** The list also has lists by engine, with a second engine. */
-  readonly byEngine?: boolean;
+  /** The lists by engine: the rows of each engine, the best of them first. */
+  readonly groups?: readonly (readonly Row[])[];
 }
 
-/** The by-engine lists with a second engine: the rows of the list under llama-cpp, two other models under vllm. */
-function wireByEngine(rows: readonly Row[], lead: Lead) {
-  const [top, ...alternatives] = rows;
-  if (top === undefined) return [];
-  const first = row('qwen3.5-2b', 'recommended', 'card', CONTEXT, 6725, null, 'fast');
-  const second = row('qwen3.5-9b', 'smaller_download', 'card', CONTEXT, 11561, null, 'fast');
-  const onVllm = (entry: Row, isTop: boolean) => ({ ...wirePair(entry, isTop, lead), backend: 'vllm' });
-  return [
-    { backend: 'llama-cpp', top: wirePair(top, true, lead), alternatives: alternatives.map((entry) => wirePair(entry, false, lead)) },
-    { backend: 'vllm', top: onVllm(first, true), alternatives: [{ ...onVllm(second, false), cautions: [{ kind: 'commit_tight', needs_mib: 78533, free_mib: 79462 }] }] },
-  ];
+/** The lists by engine: each group is the rows of one engine, the best of them (the top of its group) first. */
+function wireByEngine(groups: readonly (readonly Row[])[], lead: Lead) {
+  return groups.flatMap(([top, ...alternatives]) =>
+    top === undefined
+      ? []
+      : [
+          {
+            backend: CANDIDATES[top.id]?.backend ?? 'llama-cpp',
+            top: wirePair({ ...top, role: 'recommended' }, true, lead),
+            alternatives: alternatives.map((entry) => wirePair(entry, false, lead)),
+          },
+        ],
+  );
 }
 
 function wireList(listing: Listing) {
@@ -402,7 +442,7 @@ function wireList(listing: Listing) {
     top: top === undefined ? null : wirePair(top, true, lead),
     alternatives: alternatives.map((entry) => wirePair(entry, false, lead)),
     manual: listing.manual === true ? [manualPair()] : [],
-    ...(listing.byEngine === true ? { by_engine: wireByEngine(listing.rows, lead) } : {}),
+    ...(listing.groups === undefined ? {} : { by_engine: wireByEngine(listing.groups, lead) }),
     left_out: { too_big: listing.tooBig, too_slow: listing.tooSlow ?? 0, disk_short: listing.diskShort ?? 0, engine_unavailable: 0 },
     ...(listing.nothing === undefined ? {} : { nothing: listing.nothing }),
   };
@@ -413,22 +453,41 @@ function wireList(listing: Listing) {
 const CARD = { judged_on: { kind: 'card' } } as const;
 const NO_CARD = { judged_on: { kind: 'processor', because: 'no_card' } } as const;
 
-/** 32 GB card, 64 GB of system memory (the llama.cpp candidates; the figures are the library's for the 24 GB card, which the bar only places on a larger scale): the model the design shows first, then one alternative per role. */
-function card32(measured: boolean, manual: boolean) {
-  const top = (id: string): Row => row(id, 'recommended', 'card', CONTEXT, 19659, null, measured && id === 'qwen3.6-35b-a3b-iq4-xs' ? MEASURED : 'fast');
-  const shared = [
-    row('qwen3.5-4b', 'smaller_download', 'card', CONTEXT, 5735, null, 'fast'),
-    row('gpt-oss-20b', 'also_good', 'card', CONTEXT, 15132, null, 'fast'),
-  ];
-  const general = [...shared, row('mistral-small-3.2-24b', 'also_good', 'card', CONTEXT, 20837, null, 'fast')];
-  const coding = [...shared, row('qwen3.5-9b', 'also_good', 'card', CONTEXT, 8539, null, 'fast')];
+const SWIFT = 'strata-swift-1-5-iq3-s';
+const QWEN36 = 'qwen3.6-35b-a3b-iq4-xs';
+
+/** How the free Windows commit and the engine build the speed was measured on stand: the default is the native run's. */
+type Commit = 'ample' | 'tight' | 'other_build';
+
+/**
+ * The demo PC: one RTX 5090 (32607 MiB) with 95862 MiB of system memory and a terabyte of disk, as the
+ * native run of WIN-02 found it. The library puts Swift 1.5 IQ3_S on Strata first there (measured, curated
+ * for the class: `curation_tests::on_the_class_of_the_maintainer_swift_is_the_overall_top`), with the
+ * alternatives of `rank_tests::a_24_gib_card_shows_three_alternatives_by_their_roles`; the figures of the
+ * llama.cpp pairs are those of `wire/pairs.json` (case card24), the 120B model's those of the native run.
+ */
+function card32(commit: Commit, manual: boolean) {
+  const swift: Row = {
+    ...row(SWIFT, 'recommended', 'experts_in_memory', CONTEXT, 9545, 47973, commit === 'other_build' ? { ...SWIFT_MEASURED, build: '0.1.55', build_differs: true } : SWIFT_MEASURED),
+    ...(commit === 'tight' ? { cautions: COMMIT_TIGHT } : {}),
+  };
+  const qwen36 = (role: Role) => row(QWEN36, role, 'card', CONTEXT, 19659, null, 'fast');
+  const gptOss20 = (role: Role) => row('gpt-oss-20b', role, 'card', CONTEXT, 15132, null, GPT_OSS_MEASURED);
+  const mistral = row('mistral-small-3.2-24b', 'also_good', 'card', CONTEXT, 20837, null, 'fast');
+  const qwen35 = row('qwen3.5-9b', 'also_good', 'card', CONTEXT, 8539, null, 'fast');
+  const gptOss120 = row('gpt-oss-120b', 'also_good', 'experts_in_memory', CONTEXT, 6546, 58256, 'fast');
+  const list = (purpose: Purpose, third: Row) =>
+    wireList({
+      purpose,
+      rows: [swift, qwen36('faster'), gptOss20('smaller_download'), third],
+      groups: [[swift], [qwen36('recommended'), gptOss20('smaller_download'), third, gptOss120]],
+      tooBig: 0,
+      manual,
+    });
   return {
-    basis: measured ? 'measured' : 'estimated',
-    machine: { ...CARD, card_mib: 32 * 1024, cards: 1, ram_mib: 64 * 1024, free_disk_bytes: 500 * GIB },
-    lists: [
-      wireList({ purpose: 'general', rows: [top('qwen3.6-35b-a3b-iq4-xs'), ...general], tooBig: 1, manual, byEngine: manual }),
-      wireList({ purpose: 'coding', rows: [top('qwen3.6-35b-a3b-iq4-xs'), ...coding], tooBig: 1, manual }),
-    ],
+    basis: 'measured',
+    machine: { ...CARD, card_mib: 32607, cards: 1, ram_mib: 95862, free_disk_bytes: 1_254_935_756_800 },
+    lists: [list('general', mistral), list('coding', qwen35)],
   };
 }
 
@@ -526,13 +585,13 @@ export function fixturePairsWire(name: PairScenario): unknown {
     case 'disk':
       return disk();
     case 'measured':
-      return card32(true, false);
+      return card32('other_build', false);
     case 'strata':
-      return card32(false, true);
+      return card32('tight', true);
     case 'off':
       return NO_PAIRS;
     case 'card32':
-      return card32(false, false);
+      return card32('ample', false);
   }
 }
 

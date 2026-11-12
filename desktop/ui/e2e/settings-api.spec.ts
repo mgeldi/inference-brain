@@ -13,7 +13,7 @@ import { calls, overflow, ready, seriousViolations, settled, watch } from './hel
 
 const ADDRESS = 'http://127.0.0.1:8081/v1';
 const SOCKET = '$XDG_RUNTIME_DIR/inference-brain/control.sock';
-const MODEL = 'aster-35b-a3b';
+const MODEL = 'strata-swift-1-5-iq3-s';
 const TOKEN = /ib_test_[0-9a-f]{32}/;
 const PLACEHOLDER = '$IB_KEY';
 

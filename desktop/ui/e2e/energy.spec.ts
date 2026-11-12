@@ -371,7 +371,7 @@ test.describe('who had the machine, and what a model costs on average', () => {
     await previous(page).click();
 
     await expect(byModel(page).getByText('Estimate', { exact: true })).toBeVisible();
-    await expect(byModel(page).locator('[data-owner="model"]')).toContainText('Aster 35B-A3B');
+    await expect(byModel(page).locator('[data-owner="model"]')).toContainText('Swift 1.5 IQ3_S');
     await expect(byModel(page).locator('[data-owner="model"]')).toContainText(/ loaded/);
     await expect(byModel(page).locator('[data-owner="none"]')).toContainText('No model loaded');
     await expect(byModel(page).locator('[data-owner="model"] [data-value]')).toContainText(/^€\d/);

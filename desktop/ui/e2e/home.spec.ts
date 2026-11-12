@@ -38,7 +38,7 @@ test.describe('the connect card', () => {
     const card = connect(page);
 
     await expect(card.getByText('http://127.0.0.1:8081/v1')).toBeVisible();
-    await expect(card.getByText('aster-35b-a3b')).toBeVisible();
+    await expect(card.getByText('strata-swift-1-5-iq3-s')).toBeVisible();
     await expect(card.getByText('••••••••••••••••••••••••')).toBeVisible();
     await expect(card.getByText(CANARY)).toHaveCount(0);
     await expect(card.getByText('OpenAI-compatible')).toBeVisible();
@@ -81,7 +81,7 @@ test.describe('the connect card', () => {
     await connect(page).getByRole('button', { name: 'Copy address' }).click();
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('http://127.0.0.1:8081/v1');
     await connect(page).getByRole('button', { name: 'Copy model name' }).click();
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('aster-35b-a3b');
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('strata-swift-1-5-iq3-s');
     expect(await calls(page)).not.toContain('token.copy');
   });
 });
@@ -341,7 +341,7 @@ test.describe('the states', () => {
 
   test('follows the daemon while the page is open', async ({ page }) => {
     await open(page, 'ready');
-    await expect(head(page)).toHaveText('Aster 35B-A3B');
+    await expect(head(page)).toHaveText('Swift 1.5 IQ3_S');
 
     await playScenario(page, 'lease');
     await expect(button(page, 'Take GPU back')).toBeVisible();
@@ -386,10 +386,10 @@ test.describe('the memory card and the recent events', () => {
     // The other apps hold part of the card and part of system memory: both bars say so (rc13).
     await expect(card.getByText('Other apps')).toHaveCount(2);
     // The machine's memory in use (57.1 GB, the sidebar meter's figure), not the model's 2.0 GB alone.
-    await expect(card.getByRole('img', { name: '57.1 of 92.0 GB of system memory in use' })).toBeVisible();
+    await expect(card.getByRole('img', { name: '57.1 of 93.6 GB of system memory in use' })).toBeVisible();
     await expect(card.getByText('92 GB installed')).toHaveCount(0);
     await expect(card.getByText('Memory in use')).toBeVisible();
-    await expect(card.getByText('/ 256K tokens')).toBeVisible();
+    await expect(card.getByText('/ 32K tokens')).toBeVisible();
   });
 
   test('says the context is not reported when the engine reports none', async ({ page }) => {
@@ -403,7 +403,7 @@ test.describe('the memory card and the recent events', () => {
     const card = page.getByRole('region', { name: 'Recent' });
 
     await expect(card.getByRole('listitem')).toHaveCount(4);
-    await expect(card.getByRole('listitem').first()).toContainText('Started Aster 35B-A3B');
+    await expect(card.getByRole('listitem').first()).toContainText('Started Swift 1.5 IQ3_S');
     await card.getByRole('link', { name: 'Show all' }).click();
     expect(await page.evaluate(() => window.location.hash)).toBe('#/activity');
   });

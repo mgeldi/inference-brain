@@ -206,7 +206,7 @@ test.describe('add a model, from Hugging Face', () => {
     // Nothing was added: no catalog row, and the registering action was never sent.
     expect(await sentOf(page, 'register_model')).toEqual([]);
     const models = await page.evaluate(() => (Reflect.get(window, 'ibFixture') as { productSnapshot(): Promise<{ catalog: { models: unknown[] } }> }).productSnapshot().then((snapshot) => snapshot.catalog.models.length));
-    expect(models).toBe(8);
+    expect(models).toBe(9);
     await panel.getByRole('button', { name: 'Back' }).click();
     await expect(panel.getByRole('radio', { name: /Q4_K_M/ })).toBeVisible();
   });

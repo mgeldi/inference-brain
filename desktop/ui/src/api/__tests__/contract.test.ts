@@ -41,8 +41,8 @@ describe('the scenario files', () => {
   it('the default scenario shows every state a model card needs', async () => {
     const ready = await loadScenario('ready');
     const rows = ready.dashboard?.models.models ?? [];
-    expect(rows).toHaveLength(8);
-    expect(ready.dashboard?.status.model).toBe('aster-35b-a3b');
+    expect(rows).toHaveLength(9);
+    expect(ready.dashboard?.status.model).toBe('strata-swift-1-5-iq3-s');
     expect(rows.map((row) => row.key)).toContain(ready.dashboard?.status.model);
     const availability = new Set(rows.map((row) => row.availability));
     expect([...availability].sort()).toEqual(['available', 'backend-missing', 'missing']);
@@ -119,7 +119,7 @@ describe('the fixture API', () => {
     expect(dashboard.transition?.phase).toBe('ready');
     expect(dashboard.status.model).toBe('borealis-27b');
     expect(dashboard.status.startup?.state).toBe('ready');
-    expect(dashboard.models.models).toHaveLength(8);
+    expect(dashboard.models.models).toHaveLength(9);
     expect((await api.productSnapshot()).jobs.find((entry) => entry.id === job)?.status).toBe('succeeded');
     const phases = events.flatMap((event) => (event.kind === 'dashboard' ? [event.dashboard.transition?.phase] : []));
     expect(phases).toContain('loading');

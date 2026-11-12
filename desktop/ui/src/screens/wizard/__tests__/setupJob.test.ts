@@ -91,7 +91,7 @@ describe('where the chain goes after it ended', () => {
     const setup = { ...job('begin').setup, pair: top?.id ?? '' };
     expect(pairOfSetup(product, setup)?.id).toBe(top?.id);
     expect(pairOfSetup(product, job('begin').setup)).toBeNull();
-    expect(engineNameOf(en, product, setup)).toBe('llama.cpp');
+    expect(engineNameOf(en, product, setup)).toBe('Strata');
     expect(engineNameOf(en, product, job('begin').setup)).toBe('Engine');
   });
 });

@@ -62,8 +62,8 @@ describe('the head of each state', () => {
   it('reads like the mockup: name, state, where it runs, which engine, for how long', async () => {
     const { model } = await head('ready');
 
-    expect(model.title).toBe('Aster 35B-A3B');
-    expect(headLine(model)).toBe('Ready · on the GPU · llama.cpp · up for 1\u00A0h');
+    expect(model.title).toBe('Swift 1.5 IQ3_S');
+    expect(headLine(model)).toBe('Ready · on the GPU · Strata · up for 1\u00A0h');
     expect((await head('ready', 'de')).model.facts[0]).toBe('auf der GPU');
   });
 
@@ -88,7 +88,7 @@ describe('the head of each state', () => {
 
     expect(model.title).toBe('No model yet');
     expect(model.label).toBe('Not set up yet');
-    expect(model.facts).toEqual(['Synthetic test GPU · 32\u00A0GB found']);
+    expect(model.facts).toEqual(['NVIDIA GeForce RTX 5090 · 32\u00A0GB found']);
   });
 
   it('says it was stopped when the owner stopped the daemon, and not-answering otherwise', async () => {

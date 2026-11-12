@@ -138,14 +138,14 @@ describe('the memory slider', () => {
   });
 
   it('reads the memory the running launch has from its first slot, else from its launch', () => {
-    expect(runningContext(dashboard, 'aster-35b-a3b')).toBe(262_144);
+    expect(runningContext(dashboard, 'strata-swift-1-5-iq3-s')).toBe(32_768);
     expect(runningContext(dashboard, 'borealis-27b')).toBeNull();
-    expect(runningContext(null, 'aster-35b-a3b')).toBeNull();
+    expect(runningContext(null, 'strata-swift-1-5-iq3-s')).toBeNull();
     const noSlots: Dashboard = {
       ...dashboard,
       runtime: dashboard.runtime === null ? null : { ...dashboard.runtime, slots: [], primary: { ...dashboard.runtime.primary, launch_params: { context: '131072', parallel: '2' } } },
     };
-    expect(runningContext(noSlots, 'aster-35b-a3b')).toBe(65_536);
+    expect(runningContext(noSlots, 'strata-swift-1-5-iq3-s')).toBe(65_536);
   });
 });
 
@@ -365,18 +365,18 @@ describe('restart_estimate_text_comes_from_the_daemon_not_a_constant', () => {
   }
 
   it('is how long the last start of the launch took to be ready', () => {
-    expect(restartOf(withReady(8000), 'aster-35b-a3b')).toEqual({ kind: 'known', ms: 8000 });
-    expect(restartOf(withReady(35_000), 'aster-35b-a3b')).toEqual({ kind: 'known', ms: 35_000 });
-    expect(restartText(en, restartOf(withReady(35_000), 'aster-35b-a3b'), true)).toContain('35 s');
-    expect(restartText(en, restartOf(withReady(8000), 'aster-35b-a3b'), true)).toContain('8 s');
-    expect(restartText(de, restartOf(withReady(8000), 'aster-35b-a3b'), true)).toContain('8 s');
+    expect(restartOf(withReady(8000), 'strata-swift-1-5-iq3-s')).toEqual({ kind: 'known', ms: 8000 });
+    expect(restartOf(withReady(35_000), 'strata-swift-1-5-iq3-s')).toEqual({ kind: 'known', ms: 35_000 });
+    expect(restartText(en, restartOf(withReady(35_000), 'strata-swift-1-5-iq3-s'), true)).toContain('35 s');
+    expect(restartText(en, restartOf(withReady(8000), 'strata-swift-1-5-iq3-s'), true)).toContain('8 s');
+    expect(restartText(de, restartOf(withReady(8000), 'strata-swift-1-5-iq3-s'), true)).toContain('8 s');
   });
 
   it('says it cannot tell when the daemon has not said, and has none for a model that does not run', () => {
-    expect(restartOf(withReady(null), 'aster-35b-a3b')).toEqual({ kind: 'unknown' });
+    expect(restartOf(withReady(null), 'strata-swift-1-5-iq3-s')).toEqual({ kind: 'unknown' });
     expect(restartText(en, { kind: 'unknown' }, false)).toBe('restart time not known yet');
     expect(restartOf(dashboard, 'borealis-27b')).toEqual({ kind: 'next-start' });
-    expect(restartOf(null, 'aster-35b-a3b')).toEqual({ kind: 'next-start' });
+    expect(restartOf(null, 'strata-swift-1-5-iq3-s')).toEqual({ kind: 'next-start' });
   });
 
   it('says the memory is saved first only when the catalog saves it', () => {
@@ -444,8 +444,8 @@ describe('what apply writes', () => {
   });
 
   it('a restart runs the memory the row has now', () => {
-    const edited = editModelEffect(ready.product, { action: 'edit_model', key: 'aster-35b-a3b', fields: { context: 65_536 } });
-    expect(runningContext(restartedDashboard(dashboard, edited.product), 'aster-35b-a3b')).toBe(65_536);
+    const edited = editModelEffect(ready.product, { action: 'edit_model', key: 'strata-swift-1-5-iq3-s', fields: { context: 65_536 } });
+    expect(runningContext(restartedDashboard(dashboard, edited.product), 'strata-swift-1-5-iq3-s')).toBe(65_536);
   });
 });
 

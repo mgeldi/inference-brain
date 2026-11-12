@@ -248,10 +248,10 @@ describe('the card follows every poll while the list is held', () => {
     const loaded = await loadScenario('ready');
     if (loaded.dashboard === null) throw new Error('the ready scenario has a dashboard');
     const { dashboard, product } = loaded;
-    expect(machineOf(dashboard, product)).toEqual({ gpuMib: 32768, budgetMib: 31744, ramBytes: 98784247808 });
+    expect(machineOf(dashboard, product)).toEqual({ gpuMib: 32768, budgetMib: 31744, ramBytes: 100518592512 });
     const older = { ...dashboard, fit_machine: null };
     expect(machineOf(older, product)).toMatchObject({ gpuMib: 32768, budgetMib: null });
-    expect(machineOf({ ...older, gpu: null }, product).gpuMib).toBe(32768);
+    expect(machineOf({ ...older, gpu: null }, product).gpuMib).toBe(32607);
     expect(machineOf({ ...older, gpu: null }, null)).toEqual({ gpuMib: null, budgetMib: null, ramBytes: null });
     const unread = { ...dashboard, fit_machine: { gpu_budget_mib: null, gpu_total_mib: null, gpu_held_by_model_mib: null } };
     expect(machineOf(unread, product)).toMatchObject({ gpuMib: 32768, budgetMib: null });

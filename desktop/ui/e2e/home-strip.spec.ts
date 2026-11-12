@@ -54,12 +54,12 @@ test.describe('the row of the running model', () => {
 
     // The name is the row's heading for a screen reader, and the picker for the eye.
     await expect(page.locator('main h1')).toHaveCount(1);
-    await expect(page.locator('main h1')).toHaveText('Aster 35B-A3B');
-    await expect(name(page)).toHaveText('Aster 35B-A3B');
+    await expect(page.locator('main h1')).toHaveText('Swift 1.5 IQ3_S');
+    await expect(name(page)).toHaveText('Swift 1.5 IQ3_S');
     await expect(name(page)).toHaveAttribute('aria-haspopup', 'listbox');
     await expect(name(page)).toHaveAttribute('title', 'Switch model');
     // Quant, parameter size, context window, engine: what the model is, in one line.
-    await expect(strip(page).locator('.ib-strip-sub')).toHaveText('Q4_K_XL · 35B-A3B · 256K context · llama.cpp');
+    await expect(strip(page).locator('.ib-strip-sub')).toHaveText('IQ3_S · 32K context · Strata');
     await expect(strip(page).getByText(/^Ready · 1\s?h$/)).toBeVisible();
     await expect(strip(page).getByRole('button', { name: 'Test', exact: true })).toBeVisible();
     await expect(strip(page).getByRole('button', { name: 'Stop', exact: true })).toBeVisible();
@@ -71,7 +71,7 @@ test.describe('the row of the running model', () => {
   test('says the same in German, with the German number of the context', async ({ page }) => {
     await open(page, 'ready', 'de');
 
-    await expect(strip(page).locator('.ib-strip-sub')).toHaveText('Q4_K_XL · 35B-A3B · 256K Kontext · llama.cpp');
+    await expect(strip(page).locator('.ib-strip-sub')).toHaveText('IQ3_S · 32K Kontext · Strata');
     await expect(strip(page).getByText(/^Bereit · 1\s?Std\.$/)).toBeVisible();
     await expect(strip(page).getByRole('button', { name: 'Testen', exact: true })).toBeVisible();
     await expect(strip(page).getByRole('button', { name: 'Stopp', exact: true })).toBeVisible();
@@ -145,7 +145,7 @@ test.describe('the row of the running model', () => {
     await name(page).click();
     const list = page.getByRole('listbox');
     await expect(list).toBeVisible();
-    await expect(list.locator('[role="option"]').filter({ hasText: 'Aster 35B-A3B' })).toHaveAttribute('aria-selected', 'true');
+    await expect(list.locator('[role="option"]').filter({ hasText: 'Swift 1.5 IQ3_S' })).toHaveAttribute('aria-selected', 'true');
     await page.keyboard.press('Escape');
     await expect(list).toHaveCount(0);
 

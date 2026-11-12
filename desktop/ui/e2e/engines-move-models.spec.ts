@@ -72,7 +72,7 @@ const WORDS = {
 
 type Lang = keyof typeof WORDS;
 
-const QUERY = 'scenario=ready&facts=configured&ownstrata=3&installed=strata&platform=linux';
+const QUERY = 'scenario=resident&facts=configured&ownstrata=3&installed=strata&platform=linux';
 const row = (page: Page, key: string): Locator => page.locator(`[data-row="${key}"]`);
 const dialog = (page: Page): Locator => page.getByRole('dialog');
 const toasts = (page: Page): Locator => page.getByRole('region', { name: /Notifications|Benachrichtigungen/ });
@@ -258,7 +258,7 @@ for (const lang of ['en', 'de'] as const) {
 test.describe('moving_the_models_of_an_engine_where_there_is_nowhere_to_go', () => {
   test('without a second build of the kind the removal is refused as before, with no move on offer', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 860 });
-    await page.goto('/?scenario=ready&facts=configured&ownstrata=3&platform=linux&lang=en#/engines');
+    await page.goto('/?scenario=resident&facts=configured&ownstrata=3&platform=linux&lang=en#/engines');
     await ready(page);
     await row(page, 'strata').getByRole('button', { name: /More actions/ }).click();
     await page.getByRole('menuitem', { name: /Remove from configuration/ }).click();

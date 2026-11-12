@@ -28,7 +28,7 @@ test.describe('the sidebar', () => {
 
     const links = nav.getByRole('link');
     await expect(links).toHaveCount(7);
-    for (const [index, name] of ['Start', 'Models 8', 'Roles', 'Engines', 'Activity', 'Energy', 'Settings'].entries()) {
+    for (const [index, name] of ['Start', 'Models 9', 'Roles', 'Engines', 'Activity', 'Energy', 'Settings'].entries()) {
       await expect(links.nth(index)).toHaveAccessibleName(name);
     }
     await expect(nav.getByText('Advanced')).toBeVisible();
@@ -50,11 +50,11 @@ test.describe('the sidebar', () => {
     await models.hover();
     await expect(shortcut).toHaveCSS('opacity', '1');
     await expect(shortcut).toHaveText('G M');
-    await expect(models).toHaveAccessibleName('Models 8');
+    await expect(models).toHaveAccessibleName('Models 9');
   });
 
   for (const [scenario, name, detail] of [
-    ['ready', 'Aster 35B-A3B', 'Ready · GPU · :8081'],
+    ['ready', 'Swift 1.5 IQ3_S', 'Ready · GPU · :8081'],
     ['loading', 'Aster 35B-A3B', 'Loading · 50 %'],
     ['restoring', 'Aster 35B-A3B', 'Restoring memory'],
     ['sleeping', 'Aster 35B-A3B', 'Sleeping · memory saved'],
@@ -113,7 +113,7 @@ test.describe('the rail (below 960 px)', () => {
     await expect(start).toBeVisible();
     expect((await start.boundingBox())?.width).toBeCloseTo(40, 0);
     await expect(aside.getByText('Advanced')).toBeHidden();
-    await expect(card(page)).toHaveAccessibleName(/Aster 35B-A3B Ready/);
+    await expect(card(page)).toHaveAccessibleName(/Swift 1.5 IQ3_S Ready/);
 
     await start.hover();
     await expect(page.getByRole('tooltip')).toHaveText('Start');
@@ -151,7 +151,7 @@ test.describe('the banner', () => {
     await push(page, { kind: 'connection', state: 'lost' });
     await expect(lost).toBeVisible();
     await expect(lost.getByRole('button', { name: 'Try again' })).toHaveCount(0);
-    await expect(card(page)).toContainText('Aster 35B-A3B');
+    await expect(card(page)).toContainText('Swift 1.5 IQ3_S');
     await expect(card(page)).toContainText('Reconnecting');
 
     await push(page, { kind: 'connection', state: 'connected' });
@@ -331,14 +331,14 @@ test.describe('keys', () => {
       'Inference Brain',
       'Search models',
       'Start',
-      'Models 8',
+      'Models 9',
       'Roles',
       'Engines',
       'Activity',
       'Energy',
       'Settings',
       /^Memory: GPU/,
-      /^Current model: Aster 35B-A3B/,
+      /^Current model: Swift 1.5 IQ3_S/,
       'Switch to the light theme',
     ];
 

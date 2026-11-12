@@ -32,6 +32,8 @@ describe('which rows can start', () => {
     const by = Object.fromEntries(items.map((item) => [item.key, readinessOf(item, 'start')]));
     expect(by).toEqual({
       // Loaded.
+      'strata-swift-1-5-iq3-s': { ready: true },
+      // Fits the card.
       'aster-35b-a3b': { ready: true },
       // The daemon did not judge the fit of this one: that is not a reason to hide a row.
       'borealis-27b': { ready: true },
@@ -58,8 +60,8 @@ describe('which rows can start', () => {
 
   it('a loaded or loading model can always be listed, whatever the verdict says of it now', async () => {
     const items = await itemsOf('ready');
-    const aster = items.find((item) => item.key === 'aster-35b-a3b');
-    if (aster === undefined) throw new Error('the ready scenario has aster-35b-a3b');
+    const aster = items.find((item) => item.key === 'strata-swift-1-5-iq3-s');
+    if (aster === undefined) throw new Error('the ready scenario has strata-swift-1-5-iq3-s');
     expect(readinessOf({ ...aster, fit: { ...aster.fit, kind: 'too-big' } }, 'start')).toEqual({ ready: true });
     expect(readinessOf({ ...aster, live: null, fit: { ...aster.fit, kind: 'too-big' } }, 'start')).toEqual({ ready: false, why: 'fit' });
     expect(readinessOf({ ...aster, live: null, approval: true, fit: { ...aster.fit, kind: 'engine-missing' } }, 'start')).toEqual({ ready: true });
@@ -160,7 +162,7 @@ describe('the row of a model', () => {
       if (item === undefined) throw new Error(`the ready scenario has ${key}`);
       return optionOf(item, EN, 'start');
     };
-    expect(row('aster-35b-a3b')).toMatchObject({ glyph: 'ready', mark: { text: 'Loaded', tone: 'good' }, ready: true, running: true });
+    expect(row('strata-swift-1-5-iq3-s')).toMatchObject({ glyph: 'ready', mark: { text: 'Loaded', tone: 'good' }, ready: true, running: true });
     expect(row('dune-scout-17b')).toMatchObject({ glyph: 'stopped', mark: null, ready: true, running: false });
     expect(row('cinder-27b-awq')).toMatchObject({ glyph: 'none', mark: { text: 'Engine missing', tone: 'quiet' }, ready: false });
     expect(row('fjord-120b')).toMatchObject({ glyph: 'none', mark: { text: 'Does not fit' }, ready: false });
@@ -171,7 +173,8 @@ describe('the row of a model', () => {
     const items = await itemsOf('ready');
     const marks = Object.fromEntries(items.map((item) => [item.key, optionOf(item, DE, 'start').mark?.text ?? null]));
     expect(marks).toEqual({
-      'aster-35b-a3b': 'Geladen',
+      'aster-35b-a3b': null,
+      'strata-swift-1-5-iq3-s': 'Geladen',
       'borealis-27b': null,
       'cinder-27b-awq': 'Engine fehlt',
       'dune-scout-17b': null,

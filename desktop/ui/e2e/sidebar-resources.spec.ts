@@ -42,13 +42,13 @@ test.describe('the meter of the sidebar', () => {
     await expect(pool(page, 'RAM')).toContainText('System memory');
     // The scenario's board: 17 408 MiB of 32 768, the model's process 16 384; the machine: 58 470 of 94 208.
     await expect(pool(page, 'GPU')).toContainText('17.0 / 32.0 GB');
-    await expect(pool(page, 'RAM')).toContainText('57.1 / 92.0 GB');
+    await expect(pool(page, 'RAM')).toContainText('57.1 / 93.6 GB');
     await expect(block.getByText('Model', { exact: true })).toBeVisible();
     await expect(block.getByText('Other apps', { exact: true })).toBeVisible();
     await expect(block.locator('[data-hardware-line]')).toBeVisible();
-    await expect(block.locator('[data-hardware-line]')).toHaveAttribute('title', 'Synthetic test GPU\nSynthetic test CPU · 32 threads');
+    await expect(block.locator('[data-hardware-line]')).toHaveAttribute('title', 'NVIDIA GeForce RTX 5090\nAMD Ryzen 7 9800X3D · 16 threads');
     // The processor has a line of its own under the card, with its threads (rc15).
-    await expect(block.locator('[data-hardware-cpu]')).toHaveText(/^Synthetic test CPU\s*32 threads$/);
+    await expect(block.locator('[data-hardware-cpu]')).toHaveText(/^AMD Ryzen 7 9800X3D\s*16 threads$/);
     await expect(block.locator('[role="img"]')).toHaveCount(2);
     await expect(block.locator('[role="img"] i.bg-mem-weights')).toHaveCount(2);
     await expect(block.locator('[role="img"] i.bg-mem-other')).toHaveCount(2);
@@ -61,7 +61,7 @@ test.describe('the meter of the sidebar', () => {
       'GPU memory: 17.0 of 32.0 GB in use, the model holds 16.0',
     );
     // The block's name is the whole reading: the summary sentence first, then what it holds.
-    await expect(block).toHaveAccessibleName(/^Memory: GPU 17\.0 of 32\.0 GB; system memory 57\.1 of 92\.0 GB/);
+    await expect(block).toHaveAccessibleName(/^Memory: GPU 17\.0 of 32\.0 GB; system memory 57\.1 of 93.6 GB/);
     await expect(block.getByText(/^Tight:/)).toBeHidden();
     expect(await overflow(page)).toBeLessThanOrEqual(0);
     await page.screenshot({ path: shot('ft1-meter-normal-dark-en') });
@@ -74,10 +74,10 @@ test.describe('the meter of the sidebar', () => {
     await expect(pool(page, 'GPU')).toContainText('GPU-Speicher');
     await expect(pool(page, 'RAM')).toContainText('Arbeitsspeicher');
     await expect(pool(page, 'GPU')).toContainText('17,0 / 32,0 GB');
-    await expect(pool(page, 'RAM')).toContainText('57,1 / 92,0 GB');
+    await expect(pool(page, 'RAM')).toContainText('57,1 / 93,6 GB');
     await expect(block.locator('[data-hardware-line]')).toBeVisible();
-    await expect(block.locator('[data-hardware-line]')).toHaveAttribute('title', 'Synthetic test GPU\nSynthetic test CPU · 32 Threads');
-    await expect(block).toHaveAccessibleName(/^Speicher: GPU 17,0 von 32,0 GB; Arbeitsspeicher 57,1 von 92,0 GB/);
+    await expect(block.locator('[data-hardware-line]')).toHaveAttribute('title', 'NVIDIA GeForce RTX 5090\nAMD Ryzen 7 9800X3D · 16 Threads');
+    await expect(block).toHaveAccessibleName(/^Speicher: GPU 17,0 von 32,0 GB; Arbeitsspeicher 57,1 von 93,6 GB/);
     await page.screenshot({ path: shot('ft1-meter-normal-dark-de') });
   });
 
@@ -106,7 +106,7 @@ test.describe('the meter of the sidebar', () => {
     await expect(pool(page, 'GPU')).toContainText('Knapp: nur noch 2,0 GB frei');
     await expect(block.getByText('Modell', { exact: true })).toBeVisible();
     await expect(block.locator('[data-hardware-line]')).toBeVisible();
-    await expect(block.locator('[data-hardware-line]')).toHaveAttribute('title', 'Synthetic test GPU\nSynthetic test CPU · 32 Threads');
+    await expect(block.locator('[data-hardware-line]')).toHaveAttribute('title', 'NVIDIA GeForce RTX 5090\nAMD Ryzen 7 9800X3D · 16 Threads');
     await page.screenshot({ path: shot('ft1-meter-tight-dark-de') });
   });
 
@@ -126,12 +126,12 @@ test.describe('the meter of the sidebar', () => {
     });
 
     const block = meter(page);
-    await expect(block.locator('[data-hardware-line]')).toHaveAttribute('title', 'GPU not readable\nSynthetic test CPU · 32 threads');
+    await expect(block.locator('[data-hardware-line]')).toHaveAttribute('title', 'GPU not readable\nAMD Ryzen 7 9800X3D · 16 threads');
     await expect(pool(page, 'GPU').locator('[data-meter-value="none"]')).toHaveText('–');
     // The empty track stays empty; the machine's pool keeps its numbers.
     await expect(pool(page, 'GPU').locator('[role="img"] i')).toHaveCount(0);
-    await expect(pool(page, 'RAM')).toContainText('57.1 / 92.0 GB');
-    await expect(block).toHaveAccessibleName(/^Memory: GPU not readable; system memory 57\.1 of 92\.0 GB/);
+    await expect(pool(page, 'RAM')).toContainText('57.1 / 93.6 GB');
+    await expect(block).toHaveAccessibleName(/^Memory: GPU not readable; system memory 57\.1 of 93.6 GB/);
     expect(await overflow(page)).toBeLessThanOrEqual(0);
     await page.screenshot({ path: shot('ft1-meter-nogpu-dark-en') });
   });
@@ -219,7 +219,7 @@ test.describe('the meter of the sidebar', () => {
         fixture.push({ kind: 'dashboard', dashboard });
       });
     });
-    await expect(meter(page).locator('[data-hardware-line]')).toHaveAttribute('title', 'GPU nicht lesbar\nSynthetic test CPU · 32 Threads');
+    await expect(meter(page).locator('[data-hardware-line]')).toHaveAttribute('title', 'GPU nicht lesbar\nAMD Ryzen 7 9800X3D · 16 Threads');
     await page.screenshot({ path: shot('ft1-meter-nogpu-dark-de') });
 
     // The card the meter links to, in the same window, from the same numbers.

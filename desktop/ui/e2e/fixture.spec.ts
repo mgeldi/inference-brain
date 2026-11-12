@@ -40,8 +40,8 @@ test('the API answers from the scenario with the clock moved to now', async ({ p
       rows: dashboard.models.models.length,
     };
   });
-  expect(answer.model).toBe('aster-35b-a3b');
-  expect(answer.rows).toBe(8);
+  expect(answer.model).toBe('strata-swift-1-5-iq3-s');
+  expect(answer.rows).toBe(9);
   expect(Math.abs(answer.sampled - before)).toBeLessThan(10_000);
 });
 

@@ -45,12 +45,23 @@ function windowsSupport(entry: Support, legacyWsl: boolean): Support {
   };
 }
 
+/** The project page of each engine (`project_url` of src/backend_kind/capabilities.rs). The scenario files carry no address, so the fixture adds the engines' own. */
+const PROJECT_PAGES: Readonly<Record<string, string>> = {
+  'llama-cpp': 'https://github.com/ggml-org/llama.cpp',
+  strata: 'https://github.com/Niko1221/Strata',
+  polystrata: 'https://github.com/simplexai-labs/PolyStrata',
+  ninfer: 'https://github.com/Neroued/ninfer',
+  vllm: 'https://github.com/vllm-project/vllm',
+  freetoken: 'https://github.com/FlashML-org/FreeToken',
+};
+
 /**
  * The snapshot as the product service of `platform` reports it; Linux is what the scenarios hold.
  * The recommendation of Windows is the library's own, written by the Rust types for the fixture's
  * machine (`wire/ranking.json`, `engine_recommendation::wire_tests`).
  */
-export function withPlatform(product: ProductSnapshot, platform: Platform, legacyWsl = false): ProductSnapshot {
+export function withPlatform(source: ProductSnapshot, platform: Platform, legacyWsl = false): ProductSnapshot {
+  const product = { ...source, support: source.support.map((entry) => ({ ...entry, project_url: entry.project_url ?? PROJECT_PAGES[entry.backend] ?? null })) };
   if (platform === 'linux') return product;
   return {
     ...product,
@@ -92,6 +103,8 @@ const BUILDS: Readonly<Record<string, BuildFacts>> = {
     broken: { code: 'program_missing', subject: '~/.local/share/inference-brain/runtimes/llama-cpp-b11574/bin/server' },
   },
   'strata-0.9.2': { verification: 'tested', variant: null, runs_on: ['CUDA 13'], installed_ms: day(10, 20), pinned: '0.9.2' },
+  // The Strata the product installed on the demo PC (WIN-02): the line the Windows release pins.
+  'strata-0.1.57': { verification: 'tested', variant: null, runs_on: ['CUDA 13'], installed_ms: day(11, 11), pinned: '0.1.57' },
   'polystrata-0.9.2': { verification: 'tested', variant: null, runs_on: ['CUDA 13'], installed_ms: null, pinned: '0.9.2' },
   'ninfer-0.7.0': { verification: 'tested', variant: null, runs_on: ['CUDA 13'], installed_ms: day(10, 18), pinned: '0.7.0' },
   'ninfer-0.7.0-gsq': {

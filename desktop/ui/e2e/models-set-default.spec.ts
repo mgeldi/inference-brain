@@ -58,12 +58,12 @@ for (const lang of ['en', 'de'] as const) {
     const seen = await watch(page, baseURL ?? '');
     await open(page, `scenario=ready&lang=${lang}`);
 
-    expect(await taggedCards(page, words.tag)).toEqual(['Aster 35B-A3B']);
-    await expect(card(page, 'Aster 35B-A3B').getByText(words.tag, { exact: true })).toBeVisible();
+    expect(await taggedCards(page, words.tag)).toEqual(['Swift 1.5 IQ3_S']);
+    await expect(card(page, 'Swift 1.5 IQ3_S').getByText(words.tag, { exact: true })).toBeVisible();
     await settled(page);
     await page.screenshot({ path: shotPath('models-set-default', 'tag', `dark-${lang}`) });
 
-    await card(page, 'Aster 35B-A3B').getByRole('button', { name: words.menu('Aster 35B-A3B') }).click();
+    await card(page, 'Swift 1.5 IQ3_S').getByRole('button', { name: words.menu('Swift 1.5 IQ3_S') }).click();
     // AR2 adds "Archive…" to every card's menu: the default's own card carries it disabled, with the
     // reason under it, and "Remove…" stays last.
     await expect(page.getByRole('menuitem')).toHaveCount(2);
@@ -99,7 +99,7 @@ for (const lang of ['en', 'de'] as const) {
     await page.screenshot({ path: shotPath('models-set-default', 'moved', `dark-${lang}`) });
 
     // the old default now offers the entry, the new one no longer does
-    await card(page, 'Aster 35B-A3B').getByRole('button', { name: words.menu('Aster 35B-A3B') }).click();
+    await card(page, 'Swift 1.5 IQ3_S').getByRole('button', { name: words.menu('Swift 1.5 IQ3_S') }).click();
     await expect(page.getByRole('menuitem', { name: words.item })).toBeVisible();
     await page.keyboard.press('Escape');
     await card(page, 'Borealis 27B').getByRole('button', { name: words.menu('Borealis 27B') }).click();
@@ -111,7 +111,7 @@ test('the list view has the same entry and shows the tag beside the name', async
   await open(page, 'scenario=ready&lang=en&view=list');
   await recordActions(page);
 
-  await expect(listRow(page, 'Aster 35B-A3B').getByText('Default', { exact: true })).toBeVisible();
+  await expect(listRow(page, 'Swift 1.5 IQ3_S').getByText('Default', { exact: true })).toBeVisible();
   await expect(page.locator('table').getByText('Default', { exact: true })).toHaveCount(1);
   await settled(page);
   expect(await overflow(page)).toBeLessThanOrEqual(0);
@@ -121,7 +121,7 @@ test('the list view has the same entry and shows the tag beside the name', async
   await page.getByRole('menuitem', { name: 'Set as default' }).click();
 
   await expect(listRow(page, 'Halo E4B').getByText('Default', { exact: true })).toBeVisible();
-  await expect(listRow(page, 'Aster 35B-A3B').getByText('Default', { exact: true })).toHaveCount(0);
+  await expect(listRow(page, 'Swift 1.5 IQ3_S').getByText('Default', { exact: true })).toHaveCount(0);
   expect(await sentActions(page)).toEqual([{ action: 'set_default_model', key: 'halo-e4b' }]);
 });
 
@@ -134,7 +134,7 @@ test('a refusal is said in a toast in the daemon\'s words, and the tag stays whe
 
   await expect(toasts(page)).toContainText(WORDS.en.failed);
   await expect(toasts(page)).toContainText('The catalog is read-only.');
-  expect(await taggedCards(page, 'Default')).toEqual(['Aster 35B-A3B']);
+  expect(await taggedCards(page, 'Default')).toEqual(['Swift 1.5 IQ3_S']);
   await card(page, 'Borealis 27B').getByRole('button', { name: 'More actions for Borealis 27B' }).click();
   await expect(page.getByRole('menuitem', { name: 'Set as default' })).toBeVisible();
 });

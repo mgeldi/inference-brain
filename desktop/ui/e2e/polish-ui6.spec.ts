@@ -62,7 +62,7 @@ const WORDS = {
     // code and the window words it (PL1); the English page shows the check's own words.
     reason: 'backend executable missing or not executable',
     fix: 'Needs a fix',
-    needFix: '3 of 8 models need a fix',
+    needFix: '3 of 9 models need a fix',
     price: 'Electricity price',
     amount: 'Price',
     save: 'Save',
@@ -100,7 +100,7 @@ const WORDS = {
     strict: 'Alle Modelle streng prüfen',
     reason: 'Das Engine-Programm fehlt oder ist nicht ausführbar',
     fix: 'Muss behoben werden',
-    needFix: '3 von 8 Modellen müssen behoben werden',
+    needFix: '3 von 9 Modellen müssen behoben werden',
     price: 'Strompreis',
     amount: 'Preis',
     save: 'Speichern',
@@ -195,9 +195,10 @@ for (const lang of ['en', 'de'] as const) {
     expect(await page.getByRole('option').allTextContents()).toEqual(words.sortItems);
     await shot(page, `sort-menu-${lang}`);
     await page.getByRole('option', { name: words.newest, exact: true }).click();
-    // The ready scenario's dates: halo-e4b is the newest file, aster-35b-a3b the oldest; the three
+    // The ready scenario's dates: the Swift pack is the newest file, aster-35b-a3b the oldest; the three
     // rows without a file of their own stand at the end.
     await expect.poll(() => listedModels(page)).toEqual([
+      'Swift 1.5 IQ3_S',
       'Halo E4B',
       'Ember Flash',
       'Dune Scout 17B-16E',
@@ -242,6 +243,7 @@ test('the oldest order puts the rows with no date last, and the order survives t
     'Dune Scout 17B-16E',
     'Ember Flash',
     'Halo E4B',
+    'Swift 1.5 IQ3_S',
     'Cinder 27B',
     'Fjord 120B',
     'Gale Code 24B',

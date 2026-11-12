@@ -94,7 +94,7 @@ for (const theme of THEMES) {
   for (const lang of LANGS) {
     test(`the Expert view in ${theme} and ${lang}: raw arguments typed, then the whole page; no overflow, no problem`, async ({ page, baseURL }) => {
       const seen = await watch(page, baseURL ?? '');
-      await open(page, `scenario=ready&lang=${lang}&${FULL}`, theme);
+      await open(page, `scenario=resident&lang=${lang}&${FULL}`, theme);
       await typeRaw(page, RAW);
       await scrollToExpert(page);
       expect(await overflow(page)).toBeLessThanOrEqual(0);
@@ -131,7 +131,7 @@ for (const theme of THEMES) {
 test('the findings, a failed probe and the locks of an engine with fewer settings in dark and light: no overflow, no problem', async ({ page, baseURL }) => {
   const seen = await watch(page, baseURL ?? '');
   for (const theme of THEMES) {
-    await open(page, 'scenario=ready&lang=en&profile=full&probe=failed', theme, 'gale-code-24b');
+    await open(page, 'scenario=resident&lang=en&profile=full&probe=failed', theme, 'gale-code-24b');
     await row(page, 'speculative').getByRole('radio', { name: 'MTP' }).click();
     await rested(page);
     await expect(findings(page)).toBeVisible();
@@ -140,7 +140,7 @@ test('the findings, a failed probe and the locks of an engine with fewer setting
     expect(await seriousViolations(page)).toEqual([]);
     await settled(page);
     await page.screenshot({ path: shotPath(RUN, SHOT, `findings-${theme}-en`) });
-    await open(page, 'scenario=ready&lang=en', theme, 'cinder-27b-awq');
+    await open(page, 'scenario=resident&lang=en', theme, 'cinder-27b-awq');
     await scrollToExpert(page);
     expect(await overflow(page)).toBeLessThanOrEqual(0);
     expect(await seriousViolations(page)).toEqual([]);
@@ -154,7 +154,7 @@ test('the findings, a failed probe and the locks of an engine with fewer setting
 test('a 720 x 450 window at 200 % zoom does not overflow in the Expert view', async ({ browser, baseURL }) => {
   const context = await browser.newContext({ viewport: { width: 720, height: 450 }, deviceScaleFactor: 2, baseURL });
   const page = await context.newPage();
-  await open(page, `scenario=ready&lang=en&${FULL}`);
+  await open(page, `scenario=resident&lang=en&${FULL}`);
   await typeRaw(page, RAW);
   await scrollToExpert(page);
   expect(await overflow(page)).toBeLessThanOrEqual(0);
@@ -165,7 +165,7 @@ test('a 720 x 450 window at 200 % zoom does not overflow in the Expert view', as
 
 test.describe('the typed profile', () => {
   test('shows what the launch has, row by row, under the Simple card', async ({ page }) => {
-    await open(page, `scenario=ready&lang=en&${FULL}`);
+    await open(page, `scenario=resident&lang=en&${FULL}`);
     await expect(profile(page).getByRole('radiogroup', { name: 'Memory placement' }).getByRole('radio', { name: 'Auto-fit' })).toBeChecked();
     await expect(profile(page).getByRole('radiogroup', { name: 'KV cache precision' }).getByRole('radio', { name: 'q8_0' })).toBeChecked();
     await expect(profile(page).getByRole('radiogroup', { name: 'Speculative decoding' }).getByRole('radio', { name: 'MTP' })).toBeChecked();
@@ -178,7 +178,7 @@ test.describe('the typed profile', () => {
   });
 
   test('a choice is staged, named in the bar, and moves the Simple preset to Custom; nothing is saved', async ({ page }) => {
-    await open(page, `scenario=ready&lang=en&${FULL}`);
+    await open(page, `scenario=resident&lang=en&${FULL}`);
     await record(page);
     await expect(page.locator('#md-preset')).toContainText('Nearly the same answers');
     await row(page, 'kv').getByRole('radio', { name: 'q4_0' }).click();
@@ -197,7 +197,7 @@ test.describe('the typed profile', () => {
   });
 
   test('a Simple preset takes back the Expert edits of the values it states', async ({ page }) => {
-    await open(page, `scenario=ready&lang=en&${FULL}`);
+    await open(page, `scenario=resident&lang=en&${FULL}`);
     await row(page, 'kv').getByRole('radio', { name: 'q4_0' }).click();
     await rested(page);
     await page.locator('#md-preset').getByRole('radio', { name: 'Quality' }).click();
@@ -208,7 +208,7 @@ test.describe('the typed profile', () => {
   });
 
   test('apply saves the typed edits in the profile, then restarts the model that runs', async ({ page }) => {
-    await open(page, `scenario=ready&lang=en&${FULL}`);
+    await open(page, `scenario=resident&lang=en&${FULL}`);
     await record(page);
     await row(page, 'kv').getByRole('radio', { name: 'q4_0' }).click();
     await row(page, 'slots').getByRole('button', { name: 'More slots' }).click();
@@ -223,7 +223,7 @@ test.describe('the typed profile', () => {
   });
 
   test('a sampling set is chosen from the daemon’s list; the budget takes a number or "unlimited" and says so otherwise', async ({ page }) => {
-    await open(page, `scenario=ready&lang=en&${FULL}`);
+    await open(page, `scenario=resident&lang=en&${FULL}`);
     await expect(row(page, 'sampling').getByRole('combobox', { name: 'Sampling set' })).toHaveText('Qwen recommendation, thinking');
     await row(page, 'sampling').getByRole('combobox', { name: 'Sampling set' }).click();
     await page.getByRole('option', { name: 'Qwen recommendation, coding' }).click();
@@ -240,7 +240,7 @@ test.describe('the typed profile', () => {
   });
 
   test('placement: Layers turns on the count, and the count is staged', async ({ page }) => {
-    await open(page, `scenario=ready&lang=en&${FULL}`);
+    await open(page, `scenario=resident&lang=en&${FULL}`);
     const count = row(page, 'placement').getByRole('spinbutton', { name: 'GPU layers' });
     await expect(count).toHaveAttribute('aria-disabled', 'true');
     await row(page, 'placement').getByRole('radio', { name: 'Layers' }).click();
@@ -256,7 +256,7 @@ test.describe('the typed profile', () => {
 
 test.describe('every_locked_knob_shows_its_reason', () => {
   test('the engine’s reasons stay visible, each with the way to what to do instead', async ({ page }) => {
-    await open(page, `scenario=ready&lang=en&${FULL}`);
+    await open(page, `scenario=resident&lang=en&${FULL}`);
     const placement = row(page, 'placement');
     await expect(placement).toContainText('`tensor_overrides` cannot be written in the order its options have in `args`');
     await expect(placement.getByRole('button', { name: 'Edit the raw arguments' })).toBeVisible();
@@ -269,7 +269,7 @@ test.describe('every_locked_knob_shows_its_reason', () => {
   });
 
   test('the link to the raw arguments takes focus to the field, the one to the build leads to Engines', async ({ page }) => {
-    await open(page, `scenario=ready&lang=en&${FULL}`);
+    await open(page, `scenario=resident&lang=en&${FULL}`);
     await row(page, 'placement').getByRole('button', { name: 'Edit the raw arguments' }).click();
     await expect(raw(page)).toBeFocused();
     await row(page, 'kv').getByRole('button', { name: 'Switch build' }).click();
@@ -277,7 +277,7 @@ test.describe('every_locked_knob_shows_its_reason', () => {
   });
 
   test('an engine without the settings says so row by row; the probe says it is for llama.cpp only', async ({ page }) => {
-    await open(page, 'scenario=ready&lang=en', 'dark', 'cinder-27b-awq');
+    await open(page, 'scenario=resident&lang=en', 'dark', 'cinder-27b-awq');
     for (const id of ['placement', 'speculative', 'reasoning', 'vision']) {
       await expect(row(page, id)).toContainText('This engine has no such setting.');
     }
@@ -288,7 +288,7 @@ test.describe('every_locked_knob_shows_its_reason', () => {
   });
 
   test('a daemon that cannot give the facts says what it cannot tell, and offers no option it cannot vouch for', async ({ page }) => {
-    await open(page, 'scenario=ready&lang=en&profile=full&expert=off');
+    await open(page, 'scenario=resident&lang=en&profile=full&expert=off');
     await expect(row(page, 'speculative').getByRole('radio', { name: 'Draft model' })).toBeDisabled();
     await expect(row(page, 'speculative')).toContainText('this page cannot tell yet which small models on this PC match');
     await expect(row(page, 'sampling').getByRole('combobox', { name: 'Sampling set' })).toBeDisabled();
@@ -300,13 +300,13 @@ test.describe('every_locked_knob_shows_its_reason', () => {
 
 test.describe('the raw arguments', () => {
   test('precedence_ladder_order: raw arguments, expert, preset, engine default', async ({ page }) => {
-    await open(page, 'scenario=ready&lang=en');
+    await open(page, 'scenario=resident&lang=en');
     const ladder = expertRegion(page).getByRole('list', { name: 'Precedence, strongest first' });
     await expect(ladder.getByRole('listitem')).toHaveText(['Raw arguments', 'Expert', 'Preset', 'Engine default']);
   });
 
   test('raw_argument_locks_the_typed_control_and_shows_the_badge: the memory slider, with the argument named', async ({ page }) => {
-    await open(page, `scenario=ready&lang=en&${FULL}`);
+    await open(page, `scenario=resident&lang=en&${FULL}`);
     await expect(page.getByRole('slider')).toBeEnabled();
     await typeRaw(page, RAW);
     await expect(page.getByRole('slider')).toBeDisabled();
@@ -318,7 +318,7 @@ test.describe('the raw arguments', () => {
   });
 
   test('a typed setting that the raw arguments also state locks its row, names the argument and keeps the way out', async ({ page }) => {
-    await open(page, `scenario=ready&lang=en&${FULL}`);
+    await open(page, `scenario=resident&lang=en&${FULL}`);
     await typeRaw(page, '--parallel 3');
     const slots = row(page, 'slots');
     await expect(slots).toContainText('Set by raw argument');
@@ -331,7 +331,7 @@ test.describe('the raw arguments', () => {
   });
 
   test('conflicts and command_preview_strikes_overridden_flags: the replaced flag is struck, the raw ones are marked', async ({ page }) => {
-    await open(page, `scenario=ready&lang=en&${FULL}`);
+    await open(page, `scenario=resident&lang=en&${FULL}`);
     await typeRaw(page, RAW);
     const row_ = page.locator('#md-raw');
     await expect(row_.getByRole('list', { name: 'Conflicts' }).getByRole('listitem')).toHaveText([/--ctx-size\s+overrides memory above/]);
@@ -345,7 +345,7 @@ test.describe('the raw arguments', () => {
 
   test('the command folds, is open at first, and copies what runs without the struck part', async ({ page, context }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-    await open(page, `scenario=ready&lang=en&${FULL}`);
+    await open(page, `scenario=resident&lang=en&${FULL}`);
     await typeRaw(page, RAW);
     const row_ = page.locator('#md-raw');
     const toggle = row_.getByRole('button', { name: 'Effective command' });
@@ -363,7 +363,7 @@ test.describe('the raw arguments', () => {
   });
 
   test('apply saves the arguments as typed, and the field then shows them as saved', async ({ page }) => {
-    await open(page, `scenario=ready&lang=en&${FULL}`);
+    await open(page, `scenario=resident&lang=en&${FULL}`);
     await record(page);
     await typeRaw(page, '--no-mmap -m "a b.gguf"');
     await applyButton(page).click();
@@ -375,7 +375,7 @@ test.describe('the raw arguments', () => {
   });
 
   test('a typed edit of a setting that a raw argument states opens the diff first, and the typed arguments go with it', async ({ page }) => {
-    await open(page, 'scenario=ready&lang=en&profile=full', 'dark', 'gale-code-24b');
+    await open(page, 'scenario=resident&lang=en&profile=full', 'dark', 'gale-code-24b');
     await record(page);
     await row(page, 'kv').getByRole('radio', { name: 'q4_0' }).click();
     await rested(page);
@@ -391,7 +391,7 @@ test.describe('the raw arguments', () => {
   });
 
   test('a daemon that cannot preview unsaved arguments says the command shows what is saved', async ({ page }) => {
-    await open(page, `scenario=ready&lang=en&${FULL}&expert=off`);
+    await open(page, `scenario=resident&lang=en&${FULL}&expert=off`);
     await typeRaw(page, RAW);
     await expect(page.locator('#md-raw')).toContainText('cannot preview arguments before they are saved');
     await expect(page.locator('#md-raw').getByRole('group', { name: 'Effective command' }).locator('mark')).toHaveText([/--jinja/]);
@@ -399,7 +399,7 @@ test.describe('the raw arguments', () => {
   });
 
   test('a refused save keeps the arguments typed and shows the daemon’s words', async ({ page }) => {
-    await open(page, `scenario=ready&lang=en&${FULL}`);
+    await open(page, `scenario=resident&lang=en&${FULL}`);
     await typeRaw(page, '--no-mmap');
     await refuseNext(page, 'The catalog is read-only.', 'job');
     await applyButton(page).click();
@@ -410,7 +410,7 @@ test.describe('the raw arguments', () => {
 
 test.describe('the findings of the model file', () => {
   test('warnings_render_with_their_codes_and_words', async ({ page }) => {
-    await open(page, 'scenario=ready&lang=en&profile=full', 'dark', 'gale-code-24b');
+    await open(page, 'scenario=resident&lang=en&profile=full', 'dark', 'gale-code-24b');
     await expect(findings(page)).toBeVisible();
     await expect(findings(page)).toContainText('The cache type does not divide the head size');
     await expect(findings(page)).toContainText('Rule R-02');
@@ -425,12 +425,12 @@ test.describe('the findings of the model file', () => {
   });
 
   test('says nothing when the file has nothing to say', async ({ page }) => {
-    await open(page, `scenario=ready&lang=en&${FULL}`);
+    await open(page, `scenario=resident&lang=en&${FULL}`);
     await expect(findings(page)).toHaveCount(0);
   });
 
   test('the DE page words the title and the code in German, and keeps the library’s own sentence', async ({ page }) => {
-    await open(page, 'scenario=ready&lang=de&profile=full', 'dark', 'gale-code-24b');
+    await open(page, 'scenario=resident&lang=de&profile=full', 'dark', 'gale-code-24b');
     await expect(findings(page)).toContainText('Der Cache-Typ teilt die Kopfgröße nicht');
     await expect(findings(page)).toContainText('Regel R-02');
   });
@@ -440,7 +440,7 @@ test.describe('the context probe', () => {
   const asked = (page: Page): Promise<number> => calls(page).then((all) => all.filter((call) => call === 'dispatch control').length);
 
   test('probe_state_machine: idle, estimating by the daemon, running, done with a recommendation', async ({ page }) => {
-    await open(page, 'scenario=ready&lang=en&profile=full');
+    await open(page, 'scenario=resident&lang=en&profile=full');
     await expect(probe(page)).toContainText('No probe of this model yet');
     await probe(page).getByRole('button', { name: 'Estimate' }).click();
     await expect(probe(page)).toContainText('Estimate: about 212K tokens');
@@ -458,7 +458,7 @@ test.describe('the context probe', () => {
   });
 
   test('start_probe_requires_the_explicit_confirmation: the dialog says it occupies the model, and nothing is sent before the yes', async ({ page }) => {
-    await open(page, 'scenario=ready&lang=en&profile=full');
+    await open(page, 'scenario=resident&lang=en&profile=full');
     await record(page);
     const before = await asked(page);
     await probe(page).getByRole('button', { name: 'Start probe' }).click();
@@ -481,7 +481,7 @@ test.describe('the context probe', () => {
   });
 
   test('a probe that runs can be cancelled, and the card says it was', async ({ page }) => {
-    await open(page, 'scenario=ready&lang=en&profile=full&probe=running');
+    await open(page, 'scenario=resident&lang=en&profile=full&probe=running');
     await expect(probe(page).getByRole('status')).toContainText('Probing: 1 case done, 1 worked');
     await expect(probe(page).getByRole('status')).toContainText('Now trying 131,072 tokens');
     await expect(probe(page).getByRole('progressbar')).toBeVisible();
@@ -492,13 +492,13 @@ test.describe('the context probe', () => {
   });
 
   test('a failed probe says why', async ({ page }) => {
-    await open(page, 'scenario=ready&lang=en&profile=full&probe=failed');
+    await open(page, 'scenario=resident&lang=en&profile=full&probe=failed');
     await expect(probe(page)).toContainText('The last probe of this model failed: the model did not load again after the run');
     await expect(probe(page).getByRole('button', { name: 'Adopt recommendation' })).toHaveCount(0);
   });
 
   test('adopt_recommendation_stages_but_does_not_save: the slider moves, the bar names it, nothing is sent', async ({ page }) => {
-    await open(page, `scenario=ready&lang=en&${FULL}`);
+    await open(page, `scenario=resident&lang=en&${FULL}`);
     await record(page);
     await expect(page.getByRole('slider')).toHaveAttribute('aria-valuetext', '256K tokens');
     await probe(page).getByRole('button', { name: 'Adopt recommendation' }).click();
@@ -517,7 +517,7 @@ test.describe('the context probe', () => {
   });
 
   test('a refusal shows the daemon’s words and the card stays usable', async ({ page }) => {
-    await open(page, 'scenario=ready&lang=en&profile=full');
+    await open(page, 'scenario=resident&lang=en&profile=full');
     await refuseNext(page, 'The GPU is lent to another app.', 'job');
     await probe(page).getByRole('button', { name: 'Estimate' }).click();
     await expect(probe(page).getByRole('alert')).toContainText('Not done: The GPU is lent to another app.');
@@ -525,13 +525,13 @@ test.describe('the context probe', () => {
   });
 
   test('the estimate of a model that does not run is refused in the daemon’s words', async ({ page }) => {
-    await open(page, 'scenario=ready&lang=en', 'dark', 'dune-scout-17b');
+    await open(page, 'scenario=resident&lang=en', 'dark', 'dune-scout-17b');
     await probe(page).getByRole('button', { name: 'Estimate' }).click();
     await expect(probe(page).getByRole('alert')).toContainText('Load this model first.');
   });
 
   test('the DE card words everything in German', async ({ page }) => {
-    await open(page, 'scenario=ready&lang=de&profile=full&probe=done');
+    await open(page, 'scenario=resident&lang=de&profile=full&probe=done');
     await expect(probe(page)).toContainText('Empfehlung: 212K Tokens');
     await expect(probe(page).getByRole('button', { name: 'Empfehlung übernehmen' })).toBeVisible();
     await expect(probe(page).getByRole('button', { name: 'Probe starten' })).toBeVisible();
@@ -543,7 +543,7 @@ test.describe('the context probe', () => {
 test.describe('the page around', () => {
   test('provenance_slot: a place for the recipe, empty and without room for a model no recipe is about', async ({ page }) => {
     // The recipes of the fixture are about other models: this one has none, so the place is there and empty.
-    await open(page, 'scenario=ready&lang=en', 'dark', 'ember-flash');
+    await open(page, 'scenario=resident&lang=en', 'dark', 'ember-flash');
     const slot = page.locator('#md-provenance');
     await expect(slot).toBeAttached();
     await expect(slot).toBeHidden();
@@ -551,7 +551,7 @@ test.describe('the page around', () => {
   });
 
   test('the Expert controls come into view ahead of the Simple controls', async ({ page }) => {
-    await open(page, `scenario=ready&lang=en&${FULL}`);
+    await open(page, `scenario=resident&lang=en&${FULL}`);
     await page.getByRole('tab', { name: 'Simple' }).click();
     await page.getByRole('tab', { name: 'Expert' }).click();
     await expect(page.locator('#md-expert-head')).toBeInViewport();
@@ -570,7 +570,7 @@ test.describe('the page around', () => {
   });
 
   test('the Expert section is the Simple page’s own: switching back to Simple hides it, keeping what is staged', async ({ page }) => {
-    await open(page, `scenario=ready&lang=en&${FULL}`);
+    await open(page, `scenario=resident&lang=en&${FULL}`);
     await row(page, 'kv').getByRole('radio', { name: 'q4_0' }).click();
     await rested(page);
     await page.getByRole('tab', { name: 'Simple' }).click();

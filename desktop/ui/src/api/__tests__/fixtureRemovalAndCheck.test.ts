@@ -29,7 +29,7 @@ describe('removing a model', () => {
     expect(job?.status).toBe('succeeded');
     expect(job?.result).toEqual({ removed: 'borealis-27b', artifact_deleted: true });
     const keys = (await fixture.dashboard()).models.models.map((row) => row.key);
-    expect(keys).toHaveLength(7);
+    expect(keys).toHaveLength(8);
     expect(keys).not.toContain('borealis-27b');
   });
 
@@ -40,7 +40,7 @@ describe('removing a model', () => {
     const job = (await fixture.productSnapshot()).jobs.find((candidate) => candidate.id === id);
     expect(job?.status).toBe('failed');
     expect(job?.error).toBe('model `nope` is not registered');
-    expect((await fixture.dashboard()).models.models).toHaveLength(8);
+    expect((await fixture.dashboard()).models.models).toHaveLength(9);
   });
 
   it('moves the default to the first model left when the default goes', async () => {

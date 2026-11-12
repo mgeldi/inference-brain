@@ -67,7 +67,7 @@ for (const lang of ['en', 'de'] as const) {
 test('choosing it sends the daemon\'s fallback action and the fallback model is loaded', async ({ page }) => {
   await open(page, 'ready');
   await recordActions(page);
-  await expect(head(page)).toHaveText('Aster 35B-A3B');
+  await expect(head(page)).toHaveText('Swift 1.5 IQ3_S');
 
   await page.getByRole('button', { name: WORDS.en.more }).click();
   await menuItems(page).filter({ hasText: 'fallback model' }).click();
@@ -144,7 +144,7 @@ test('a refusal is said under the head in the daemon\'s words, and the model sta
   await menuItems(page).filter({ hasText: 'fallback model' }).click();
 
   await expect(page.getByRole('alert').filter({ hasText: /\S/ })).toContainText('The GPU is lent to render-job.');
-  await expect(head(page)).toHaveText('Aster 35B-A3B');
+  await expect(head(page)).toHaveText('Swift 1.5 IQ3_S');
   expect(await calls(page)).toContain('dispatch control');
 });
 

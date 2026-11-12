@@ -69,7 +69,7 @@ for (const theme of THEMES) {
   for (const lang of LANGS) {
     test(`the page in ${theme} and ${lang}: clean, then a change staged, then a card too small; no overflow, no problem`, async ({ page, baseURL }) => {
       const seen = await watch(page, baseURL ?? '');
-      await open(page, `scenario=ready&lang=${lang}`, theme);
+      await open(page, `scenario=resident&lang=${lang}`, theme);
       expect(await overflow(page)).toBeLessThanOrEqual(0);
       expect(await seriousViolations(page)).toEqual([]);
       await settled(page);
@@ -92,7 +92,7 @@ for (const theme of THEMES) {
 
     test(`the page on a card that is too small in ${theme} and ${lang}: no overflow, no problem`, async ({ page, baseURL }) => {
       const seen = await watch(page, baseURL ?? '');
-      await open(page, `scenario=ready&lang=${lang}&gpu=24`, theme);
+      await open(page, `scenario=resident&lang=${lang}&gpu=24`, theme);
       await memory(page, 'End');
       await preset(page).getByRole('radio').first().click();
       await rested(page);
@@ -113,7 +113,7 @@ for (const theme of THEMES) {
 test('a 720 x 450 window at 200 % zoom does not overflow', async ({ browser, baseURL }) => {
   const context = await browser.newContext({ viewport: { width: 720, height: 450 }, deviceScaleFactor: 2, baseURL });
   const page = await context.newPage();
-  await open(page, 'scenario=ready&lang=en');
+  await open(page, 'scenario=resident&lang=en');
   await stage(page);
   expect(await overflow(page)).toBeLessThanOrEqual(0);
   await settled(page);
@@ -123,7 +123,7 @@ test('a 720 x 450 window at 200 % zoom does not overflow', async ({ browser, bas
 
 test.describe('the memory slider', () => {
   test('moves by keys, says the plain consequence, and the rail follows the preview', async ({ page }) => {
-    await open(page, 'scenario=ready&lang=en');
+    await open(page, 'scenario=resident&lang=en');
     await expect(slider(page)).toHaveAttribute('aria-valuetext', '256K tokens');
     await expect(page.getByText('About 197,000 words per request, a whole book.')).toBeVisible();
 
@@ -139,7 +139,7 @@ test.describe('the memory slider', () => {
   });
 
   test('rail_matches_the_preview_numbers', async ({ page }) => {
-    await open(page, 'scenario=ready&lang=en');
+    await open(page, 'scenario=resident&lang=en');
     const card = page.locator('[aria-labelledby="md-rail-title"]');
     for (const [key, tokens] of [['ArrowLeft', 204_800], ['ArrowLeft', 131_072], ['Home', 4096]] as const) {
       await memory(page, key);
@@ -161,7 +161,7 @@ test.describe('the memory slider', () => {
   });
 
   test('slider_drag_uses_debounced_preview_and_commits_on_release', async ({ page }) => {
-    await open(page, 'scenario=ready&lang=en');
+    await open(page, 'scenario=resident&lang=en');
     const thumb = await slider(page).boundingBox();
     expect(thumb).not.toBeNull();
     if (thumb === null) return;
@@ -189,9 +189,9 @@ test.describe('the memory slider', () => {
   });
 
   test('a running launch has a dot on its stop, and a model that does not run has none', async ({ page }) => {
-    await open(page, 'scenario=ready&lang=en');
+    await open(page, 'scenario=resident&lang=en');
     await expect(page.getByText('with 256K memory')).toBeVisible();
-    await open(page, 'scenario=ready&lang=en', 'dark', 'borealis-27b');
+    await open(page, 'scenario=resident&lang=en', 'dark', 'borealis-27b');
     await expect(page.getByText(/with .* memory/)).toHaveCount(0);
     await expect(page.getByText(/Running with/)).toHaveCount(0);
   });
@@ -199,7 +199,7 @@ test.describe('the memory slider', () => {
 
 test.describe('the choices', () => {
   test('a preset, the picture reader and thinking are staged and named in the bar', async ({ page }) => {
-    await open(page, 'scenario=ready&lang=en');
+    await open(page, 'scenario=resident&lang=en');
     await expect(preset(page).getByRole('radio', { checked: true })).toHaveCount(0);
     await expect(page.getByText('No preset: the engine’s own values')).toBeVisible();
     await preset(page).getByRole('radio', { name: 'Speed' }).click();
@@ -218,7 +218,7 @@ test.describe('the choices', () => {
   });
 
   test('radio groups answer the arrow keys and a switch the space key', async ({ page }) => {
-    await open(page, 'scenario=ready&lang=en');
+    await open(page, 'scenario=resident&lang=en');
     await preset(page).getByRole('radio').first().focus();
     // A key held for a moment, like a person's: Radix chooses the item that arrow focus lands on.
     await page.keyboard.press('ArrowRight', { delay: 60 });
@@ -229,7 +229,7 @@ test.describe('the choices', () => {
   });
 
   test('an engine without the knobs offers no preset and says which it lacks, a model without a skill says so', async ({ page }) => {
-    await open(page, 'scenario=ready&lang=en', 'dark', 'cinder-27b-awq');
+    await open(page, 'scenario=resident&lang=en', 'dark', 'cinder-27b-awq');
     for (const option of ['Quality', 'Balanced', 'Speed']) await expect(preset(page).getByRole('radio', { name: option })).toBeDisabled();
     await expect(page.getByText('This engine does not offer them in that form, so the presets are not available here.', { exact: false })).toBeVisible();
     await expect(page.getByRole('switch', { name: 'Understand images' })).toBeDisabled();
@@ -238,7 +238,7 @@ test.describe('the choices', () => {
   });
 
   test('the DE page says the same in German', async ({ page }) => {
-    await open(page, 'scenario=ready&lang=de');
+    await open(page, 'scenario=resident&lang=de');
     await expect(page.getByRole('radiogroup', { name: 'Voreinstellung' })).toBeVisible();
     await expect(page.getByRole('switch', { name: 'Bilder verstehen' })).toBeVisible();
     await expect(page.getByRole('radiogroup', { name: 'Nachdenken' })).toBeVisible();
@@ -248,7 +248,7 @@ test.describe('the choices', () => {
 
 test.describe('does not fit', () => {
   test('nofit_disables_apply_and_names_why: the verdict, the reason in the bar, two ways out', async ({ page }) => {
-    await open(page, 'scenario=ready&lang=en&gpu=24');
+    await open(page, 'scenario=resident&lang=en&gpu=24');
     await memory(page, 'End');
     await thinking(page).getByRole('radio', { name: 'Off' }).click();
     await rested(page);
@@ -266,7 +266,7 @@ test.describe('does not fit', () => {
   });
 
   test('moving the rest to system memory is a toggle, and the verdict then says it cannot tell', async ({ page }) => {
-    await open(page, 'scenario=ready&lang=en&gpu=24');
+    await open(page, 'scenario=resident&lang=en&gpu=24');
     await memory(page, 'End');
     await thinking(page).getByRole('radio', { name: 'Off' }).click();
     await rested(page);
@@ -284,7 +284,7 @@ test.describe('does not fit', () => {
   });
 
   test('a model that cannot fit at any memory offers no memory fix', async ({ page }) => {
-    await open(page, 'scenario=ready&lang=en', 'dark', 'fjord-120b');
+    await open(page, 'scenario=resident&lang=en', 'dark', 'fjord-120b');
     await expect(verdict(page)).toHaveText('Does not fit');
     await expect(page.getByRole('button', { name: /^Memory to / })).toHaveCount(0);
   });
@@ -292,7 +292,7 @@ test.describe('does not fit', () => {
 
 test.describe('apply', () => {
   test('saves the edit, then restarts the model, and follows the job to the end', async ({ page }) => {
-    await open(page, 'scenario=ready&lang=en');
+    await open(page, 'scenario=resident&lang=en');
     await memory(page, 'ArrowLeft', 'ArrowLeft');
     await expect(bar(page)).toContainText('Memory 256K → 128K');
     await expect(bar(page)).toContainText('restart about 8 s');
@@ -309,7 +309,7 @@ test.describe('apply', () => {
   });
 
   test('a model that does not run is saved and not restarted, and the bar says when it is used', async ({ page }) => {
-    await open(page, 'scenario=ready&lang=en', 'dark', 'borealis-27b');
+    await open(page, 'scenario=resident&lang=en', 'dark', 'borealis-27b');
     await expect(page.getByText('Not loaded')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Unload' })).toHaveCount(0);
     await memory(page, 'ArrowLeft');
@@ -322,7 +322,7 @@ test.describe('apply', () => {
   });
 
   test('a refused save keeps what was chosen and shows the daemon’s words', async ({ page }) => {
-    await open(page, 'scenario=ready&lang=en');
+    await open(page, 'scenario=resident&lang=en');
     await memory(page, 'ArrowLeft');
     await refuseNext(page, 'The catalog is read-only.', 'job');
     await applyButton(page).click();
@@ -333,7 +333,7 @@ test.describe('apply', () => {
   });
 
   test('a refused restart says the settings are saved', async ({ page }) => {
-    await open(page, 'scenario=ready&lang=en');
+    await open(page, 'scenario=resident&lang=en');
     await memory(page, 'ArrowLeft');
     await refuseDispatchOf(page, 'control', 'The GPU is lent to another app.');
     await applyButton(page).click();
@@ -342,7 +342,7 @@ test.describe('apply', () => {
   });
 
   test('apply_with_lift_required_opens_the_diff_first', async ({ page }) => {
-    await open(page, 'scenario=ready&lang=en', 'dark', 'gale-code-24b');
+    await open(page, 'scenario=resident&lang=en', 'dark', 'gale-code-24b');
     await preset(page).getByRole('radio', { name: 'Balanced' }).click();
     await rested(page);
     await applyButton(page).click();
@@ -371,7 +371,7 @@ test.describe('apply', () => {
   });
 
   test('Unload stops the running model, and a refusal shows its words', async ({ page }) => {
-    await open(page, 'scenario=ready&lang=en');
+    await open(page, 'scenario=resident&lang=en');
     await refuseNext(page, 'A request is still running.', 'job');
     await page.getByRole('button', { name: 'Unload' }).click();
     await expect(alerts(page).filter({ hasText: 'could not be unloaded' })).toBeVisible();
@@ -383,7 +383,7 @@ test.describe('apply', () => {
 
 test.describe('restart_estimate_text_comes_from_the_daemon_not_a_constant', () => {
   test('is how long the last start took, and follows what the daemon says now', async ({ page }) => {
-    await open(page, 'scenario=ready&lang=en');
+    await open(page, 'scenario=resident&lang=en');
     await memory(page, 'ArrowLeft');
     await expect(bar(page)).toContainText('restart about 8 s');
     await page.evaluate(async () => {
@@ -405,7 +405,7 @@ test.describe('restart_estimate_text_comes_from_the_daemon_not_a_constant', () =
 
 test.describe('the Simple and Expert switch', () => {
   test('the_switch_is_global_and_persisted: it sets the one preference the other screens read', async ({ page }) => {
-    await open(page, 'scenario=ready&lang=en');
+    await open(page, 'scenario=resident&lang=en');
     await expect(page.getByRole('tab', { name: 'Simple' })).toHaveAttribute('aria-selected', 'true');
     await page.getByRole('tab', { name: 'Expert' }).click();
     await expect(page.getByRole('tab', { name: 'Expert' })).toHaveAttribute('aria-selected', 'true');
@@ -423,7 +423,7 @@ test.describe('the Simple and Expert switch', () => {
   });
 
   test('expert_leads_the_page_and_preserves_simple_control_sizes_and_order', async ({ page }) => {
-    await open(page, 'scenario=ready&lang=en');
+    await open(page, 'scenario=resident&lang=en');
     const ids = ['md-context', 'md-preset', 'md-vision', 'md-thinking'];
     const boxes = async (): Promise<(Awaited<ReturnType<Locator['boundingBox']>>)[]> =>
       Promise.all(ids.map((id) => page.locator(`#${id}`).boundingBox()));
@@ -449,7 +449,7 @@ test.describe('the Simple and Expert switch', () => {
 
 test.describe('the states around the page', () => {
   test('a model that is not in the catalog says so and leads back to the list', async ({ page }) => {
-    await page.goto('/?scenario=ready&lang=en&theme=dark#/models/nobody');
+    await page.goto('/?scenario=resident&lang=en&theme=dark#/models/nobody');
     await ready(page);
     await expect(page.getByText('This model is not in the catalog')).toBeVisible();
     await page.getByRole('button', { name: 'Back to models' }).click();
@@ -463,7 +463,7 @@ test.describe('the states around the page', () => {
   });
 
   test('the rail says it has no estimate when the preview was refused, and apply waits', async ({ page }) => {
-    await open(page, 'scenario=ready&lang=en');
+    await open(page, 'scenario=resident&lang=en');
     await page.evaluate(() => {
       const api = Reflect.get(window, 'ibFixture') as { preview: () => Promise<never> };
       api.preview = () => Promise.reject(new Error('the catalog cannot be read'));
@@ -480,7 +480,7 @@ test.describe('the electricity cost card', () => {
   const cost = (page: Page): Locator => page.locator('[data-cost-card]');
 
   test('shows the daemon\'s cost of a million answer tokens, its basis and how much of it was measured, as an estimate', async ({ page }) => {
-    await open(page, 'scenario=ready');
+    await open(page, 'scenario=resident');
 
     await expect(cost(page)).toBeVisible();
     await expect(cost(page).getByText('Electricity cost')).toBeVisible();
@@ -498,16 +498,16 @@ test.describe('the electricity cost card', () => {
   });
 
   test('says GPU only and the qualifiers of a rate that rests on part of the answers', async ({ page }) => {
-    await open(page, 'scenario=ready', 'dark', 'borealis-27b');
+    await open(page, 'scenario=resident', 'dark', 'borealis-27b');
     await expect(cost(page).locator('[data-rate]')).toHaveText('€0.30 per 1M answer tokens');
     await expect(cost(page)).toContainText('GPU only · 62% measured · approximate');
 
-    await open(page, 'scenario=ready', 'dark', 'gale-code-24b');
+    await open(page, 'scenario=resident', 'dark', 'gale-code-24b');
     await expect(cost(page)).toContainText('CPU and GPU · few answers so far');
   });
 
   test('a model that has not answered while measured has no figure, and says when one appears', async ({ page }) => {
-    await open(page, 'scenario=ready', 'dark', 'cinder-27b-awq');
+    await open(page, 'scenario=resident', 'dark', 'cinder-27b-awq');
 
     await expect(cost(page)).toContainText('Not measured yet. The cost appears after the first answers.');
     await expect(cost(page).locator('[data-rate]')).toHaveCount(0);
@@ -516,7 +516,7 @@ test.describe('the electricity cost card', () => {
   });
 
   test('without a price it shows the energy of a million tokens, asks for a price and sets one from the card', async ({ page }) => {
-    await open(page, 'scenario=ready&price=none');
+    await open(page, 'scenario=resident&price=none');
 
     await expect(cost(page).locator('[data-rate]')).toHaveText(/^1\.31\s*kWh per 1M answer tokens$/);
     await expect(cost(page)).toContainText('Set an electricity price to see the cost.');
@@ -532,12 +532,12 @@ test.describe('the electricity cost card', () => {
   });
 
   test('is clean in German and with no ledger at all', async ({ page }) => {
-    await page.goto('/?scenario=ready&lang=de&theme=dark#/models/aster-35b-a3b');
+    await page.goto('/?scenario=resident&lang=de&theme=dark#/models/aster-35b-a3b');
     await ready(page);
     await expect(cost(page).locator('[data-rate]')).toHaveText(/^0,42\s*€ je 1M Antwort-Tokens$/);
     await expect(cost(page)).toContainText('CPU und GPU · 94 % gemessen');
 
-    await open(page, 'scenario=ready&energy=off');
+    await open(page, 'scenario=resident&energy=off');
     await expect(cost(page)).toContainText('Not measured yet.');
     expect(await overflow(page)).toBeLessThanOrEqual(0);
   });

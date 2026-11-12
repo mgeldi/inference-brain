@@ -213,6 +213,6 @@ describe('the Archive filter', () => {
 
   it('leaves the other scenarios alone: no archived row, an empty Archive count', async () => {
     const items = await itemsOf('ready');
-    expect(countsOf(items)).toEqual({ all: 8, ready: 5, attention: 2, archive: 0 });
+    expect(countsOf(items)).toEqual({ all: 9, ready: 6, attention: 2, archive: 0 });
   });
 });

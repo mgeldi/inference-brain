@@ -45,6 +45,7 @@ describe('the rows of the ready scenario', () => {
     expect(by).toEqual({
       'aster-35b-a3b': ['gpu', 'ready'],
       'borealis-27b': ['unknown', 'ready'],
+      'strata-swift-1-5-iq3-s': ['system', 'ready'],
       'cinder-27b-awq': ['engine-missing', 'attention'],
       'dune-scout-17b': ['system', 'ready'],
       'ember-flash': ['system', 'ready'],
@@ -53,7 +54,7 @@ describe('the rows of the ready scenario', () => {
       'halo-e4b': ['unknown', 'ready'],
     });
     // AR2 adds the Archive chip: the same three counts, plus the archived cards, which `ready` has none of.
-    expect(countsOf(items)).toEqual({ all: 8, ready: 5, attention: 2, archive: 0 });
+    expect(countsOf(items)).toEqual({ all: 9, ready: 6, attention: 2, archive: 0 });
   });
 
   it('the bar of a row is the parts the daemon served for it, and a row it did not judge has none', async () => {
@@ -82,7 +83,7 @@ describe('the rows of the ready scenario', () => {
 
   it('the running model has its live state on its own row, and the sidecar its own pill', async () => {
     const items = await itemsOf('ready');
-    expect(items.find((item) => item.key === 'aster-35b-a3b')?.live).toMatchObject({ kind: 'ready', glyph: 'ready' });
+    expect(items.find((item) => item.key === 'strata-swift-1-5-iq3-s')?.live).toMatchObject({ kind: 'ready', glyph: 'ready' });
     expect(items.filter((item) => item.live !== null)).toHaveLength(1);
     expect(items.filter((item) => item.approval).map((item) => item.key)).toEqual(['halo-e4b']);
   });
@@ -132,7 +133,7 @@ describe('narrowing and ordering', () => {
     expect(narrow(items, 'all', 'acme-labs/halo').map((item) => item.key)).toEqual(['halo-e4b']);
     expect(narrow(items, 'all', '27b awq')).toHaveLength(1);
     expect(narrow(items, 'all', 'nothing like this')).toHaveLength(0);
-    expect(narrow(items, 'all', '   ')).toHaveLength(8);
+    expect(narrow(items, 'all', '   ')).toHaveLength(9);
   });
 
   it('a chip and a search narrow together', async () => {
@@ -150,6 +151,7 @@ describe('narrowing and ordering', () => {
     // come next; the vLLM row that is past its share of the card is the last of all, behind the
     // missing engine.
     expect(ordered(items, 'fit', 'en').map((item) => item.key)).toEqual([
+      'strata-swift-1-5-iq3-s',
       'aster-35b-a3b',
       'ember-flash',
       'dune-scout-17b',
@@ -164,7 +166,7 @@ describe('narrowing and ordering', () => {
   it('by name in the language of the window, and by size largest first with unknown last', async () => {
     const items = await itemsOf('ready');
     expect(ordered(items, 'name', 'en').map((item) => item.name)[0]).toBe('Aster 35B-A3B');
-    expect(ordered(items, 'size', 'en').map((item) => item.key).slice(0, 2)).toEqual(['ember-flash', 'dune-scout-17b']);
+    expect(ordered(items, 'size', 'en').map((item) => item.key).slice(0, 2)).toEqual(['ember-flash', 'strata-swift-1-5-iq3-s']);
     expect(ordered(items, 'size', 'en').map((item) => item.key).at(-1)).toBe('gale-code-24b');
   });
 
@@ -176,7 +178,7 @@ describe('narrowing and ordering', () => {
     // catalog's order, so the list never hides a model behind an invented date.
     const dated = items.filter((item) => item.addedMs !== null).map((item) => item.key);
     const undated = items.filter((item) => item.addedMs === null).map((item) => item.key);
-    expect(dated).toEqual(['aster-35b-a3b', 'borealis-27b', 'dune-scout-17b', 'ember-flash', 'halo-e4b']);
+    expect(dated).toEqual(['aster-35b-a3b', 'borealis-27b', 'dune-scout-17b', 'ember-flash', 'halo-e4b', 'strata-swift-1-5-iq3-s']);
     expect(undated).toEqual(['cinder-27b-awq', 'fjord-120b', 'gale-code-24b']);
 
     expect(ordered(items, 'newest', 'en').map((item) => item.key)).toEqual([...dated.slice().reverse(), ...undated]);
@@ -262,7 +264,7 @@ describe('the words of a row', () => {
       if (item === undefined) throw new Error(key);
       return actionOf(item, live);
     };
-    expect(action('aster-35b-a3b')).toMatchObject({ kind: 'state', glyph: 'ready' });
+    expect(action('strata-swift-1-5-iq3-s')).toMatchObject({ kind: 'state', glyph: 'ready' });
     expect(action('halo-e4b')).toMatchObject({ kind: 'state', label: 'models.approval' });
     expect(action('gale-code-24b')).toMatchObject({ kind: 'state', glyph: 'dl', progress: 38 });
     expect(action('cinder-27b-awq')).toEqual({ kind: 'set-up', engine: 'vLLM' });

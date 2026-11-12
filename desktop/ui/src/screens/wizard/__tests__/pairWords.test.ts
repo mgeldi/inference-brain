@@ -33,8 +33,9 @@ const de = createI18n('de');
 
 const card32 = fixturePairs('card32');
 const top = (): Pair => {
-  const found = card32.lists[0]?.top;
-  if (found === undefined || found === null) throw new Error('card32 has a top');
+  // The card pair of llama.cpp beside the top (Swift, on Strata, stands in system memory).
+  const found = card32.lists[0]?.alternatives[0];
+  if (found === undefined) throw new Error('card32 has a first alternative');
   return found;
 };
 
@@ -136,8 +137,8 @@ describe('the memory, the place and the download', () => {
   });
 
   it('words where a pair runs, with the figures in GB of the language', () => {
-    expect(runsOnWords(en, top().placement, card32.machine)).toBe(`Graphics card · 19.2${NBSP}GB of 32${NBSP}GB`);
-    expect(runsOnWords(de, top().placement, card32.machine)).toBe(`Grafikkarte · 19,2${NBSP}GB von 32${NBSP}GB`);
+    expect(runsOnWords(en, top().placement, card32.machine)).toBe(`Graphics card · 19.2${NBSP}GB of 31.8${NBSP}GB`);
+    expect(runsOnWords(de, top().placement, card32.machine)).toBe(`Grafikkarte · 19,2${NBSP}GB von 31,8${NBSP}GB`);
     const card8 = fixturePairs('card8');
     expect(runsOnWords(en, card8.lists[0]?.top?.placement ?? null, card8.machine)).toBe(`Graphics card and system memory · 5.9${NBSP}GB + 16.4${NBSP}GB`);
     const nocard = fixturePairs('nocard');
@@ -177,8 +178,8 @@ describe('the engine and the line of a card that is not chosen', () => {
   it('is quality, speed, memory and size, as in the design', () => {
     const [general] = card32.lists;
     const alternative = general?.alternatives[0];
-    expect(alternative && compactWords(en, alternative)).toBe(`Good · Fast · 32K tokens · 2.6${NBSP}GB`);
-    expect(alternative && compactWords(de, alternative)).toBe(`Gut · Schnell · 32K Tokens · 2,6${NBSP}GB`);
+    expect(alternative && compactWords(en, alternative)).toBe(`Strong · Fast · 32K tokens · 16.5${NBSP}GB`);
+    expect(alternative && compactWords(de, alternative)).toBe(`Stark · Schnell · 32K Tokens · 16,5${NBSP}GB`);
     const unjudged = listOf({ pairs: fixturePairs('strata') }, 'general').manual[0];
     expect(unjudged && compactWords(en, unjudged)).toBe('Strong · – · – · –');
     expect(choicesOf(listOf({ pairs: card32 }, 'general'))).toHaveLength(4);
@@ -205,8 +206,9 @@ describe('the sentences around the list', () => {
   });
 
   it('counts the pairs set aside with the plural of the language', () => {
-    const list = card32.lists[0];
-    if (list === undefined) throw new Error('a list');
+    const first = card32.lists[0];
+    if (first === undefined) throw new Error('a list');
+    const list = { ...first, left_out: { ...first.left_out, too_big: 1 } };
     expect(leftOutWords(en, list, card32.machine)).toEqual(['1 model of the list needs more memory than this PC has.']);
     expect(leftOutWords(de, list, card32.machine)).toEqual(['1 Modell der Liste braucht mehr Speicher, als dieser PC hat.']);
     const many = { ...list, left_out: { too_big: 3, too_slow: 1, disk_short: 2, engine_unavailable: 2 } };

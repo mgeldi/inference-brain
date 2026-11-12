@@ -144,7 +144,7 @@ test.describe('Settings → Diagnostics in German', () => {
     await expect(items.nth(0).locator('code')).toHaveText('~/.local/share/inference-brain/runtimes/llama-cpp/server');
     await expectNoEnglish(row);
     // The count line above the rows is German too, and says how many models need a fix.
-    await expect(row.locator('[data-need-fix]')).toContainText('von 8 Modellen');
+    await expect(row.locator('[data-need-fix]')).toContainText('von 9 Modellen');
 
     await settled(page);
     expect(await seriousViolations(page)).toEqual([]);

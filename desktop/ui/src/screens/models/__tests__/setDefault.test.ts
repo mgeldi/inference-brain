@@ -23,7 +23,7 @@ const defaults = (rows: readonly ModelItem[]): string[] => rows.filter((row) => 
 
 describe('which row is the default', () => {
   it('the one the daemon serves, when the catalog snapshot states none', async () => {
-    expect(defaults(await items())).toEqual(['aster-35b-a3b']);
+    expect(defaults(await items())).toEqual(['strata-swift-1-5-iq3-s']);
   });
 
   it('the one the saved catalog names, even before the daemon has reloaded it', async () => {
@@ -55,8 +55,8 @@ describe('the menu', () => {
   it('offers "Set as default" for every row but the default', async () => {
     const rows = await items();
 
-    expect(rows.filter(canSetDefault).map((row) => row.key)).toEqual(rows.filter((row) => row.key !== 'aster-35b-a3b').map((row) => row.key));
-    expect(rows.find((row) => row.key === 'aster-35b-a3b')).toSatisfy((row: ModelItem) => !canSetDefault(row));
+    expect(rows.filter(canSetDefault).map((row) => row.key)).toEqual(rows.filter((row) => row.key !== 'strata-swift-1-5-iq3-s').map((row) => row.key));
+    expect(rows.find((row) => row.key === 'strata-swift-1-5-iq3-s')).toSatisfy((row: ModelItem) => !canSetDefault(row));
   });
 
   it('sends set_default_model with the row\'s key', async () => {
@@ -72,7 +72,7 @@ describe('the tag', () => {
     const rows = await items();
     const en = createI18n('en');
     const de = createI18n('de');
-    const aster = rows.find((row) => row.key === 'aster-35b-a3b');
+    const aster = rows.find((row) => row.key === 'strata-swift-1-5-iq3-s');
     const halo = rows.find((row) => row.key === 'halo-e4b');
     if (aster === undefined || halo === undefined) throw new Error('rows of the ready scenario');
 

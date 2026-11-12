@@ -40,7 +40,7 @@ for (const theme of THEMES) {
     test(`ready in ${theme} and ${lang}: cards, no overflow, clean`, async ({ page, baseURL }) => {
       const seen = await watch(page, baseURL ?? '');
       await open(page, `scenario=ready&lang=${lang}`, theme);
-      await expect(cards(page)).toHaveCount(8);
+      await expect(cards(page)).toHaveCount(9);
       expect(await overflow(page)).toBeLessThanOrEqual(0);
       expect(await seriousViolations(page)).toEqual([]);
       await settled(page);
@@ -58,7 +58,7 @@ for (const theme of THEMES) {
     test(`the list in ${theme} and ${lang}: no overflow at 1440, 1000 and 800, clean`, async ({ page, baseURL }) => {
       const seen = await watch(page, baseURL ?? '');
       await open(page, `scenario=ready&lang=${lang}&view=list`, theme);
-      await expect(rows(page)).toHaveCount(8);
+      await expect(rows(page)).toHaveCount(9);
       expect(await overflow(page)).toBeLessThanOrEqual(0);
       expect(await seriousViolations(page)).toEqual([]);
       await settled(page);
@@ -93,11 +93,11 @@ test.describe('the rows', () => {
   test('cards and list show the same models, in the same order', async ({ page }) => {
     await open(page, 'scenario=ready&lang=en');
     const names = await cards(page).getByRole('heading').allTextContents();
-    expect(names).toHaveLength(8);
-    expect(names[0]).toBe('Aster 35B-A3B');
+    expect(names).toHaveLength(9);
+    expect(names[0]).toBe('Swift 1.5 IQ3_S');
 
     await page.getByRole('radio', { name: 'List' }).click();
-    await expect(rows(page)).toHaveCount(8);
+    await expect(rows(page)).toHaveCount(9);
     const listed = await rows(page).getByRole('button', { name: /^[A-Z]/ }).allTextContents();
     expect(listed.filter((text) => names.includes(text))).toEqual(names);
   });
@@ -123,7 +123,7 @@ test.describe('the rows', () => {
     await expect(page.getByRole('table', { name: 'Models on this PC' })).toBeVisible();
 
     await group.getByRole('radio', { name: 'Cards' }).click();
-    await expect(cards(page)).toHaveCount(8);
+    await expect(cards(page)).toHaveCount(9);
   });
 
   test('a card opens its model, by mouse and by keyboard, and its action does not', async ({ page }) => {
@@ -133,7 +133,7 @@ test.describe('the rows', () => {
     await expect(page.getByRole('navigation', { name: 'You are here' })).toContainText('Borealis 27B');
 
     await page.goBack();
-    await expect(cards(page)).toHaveCount(8);
+    await expect(cards(page)).toHaveCount(9);
     await card(page, 'Dune Scout 17B-16E').getByRole('button', { name: 'Dune Scout 17B-16E', exact: true }).focus();
     await page.keyboard.press('Enter');
     expect(await hash(page)).toBe('#/models/dune-scout-17b');
@@ -208,8 +208,8 @@ test.describe('the verdicts', () => {
 
   test('the running model, the sidecar and the download are pills, not buttons', async ({ page }) => {
     await open(page, 'scenario=ready&lang=en');
-    await expect(card(page, 'Aster 35B-A3B')).toContainText('Ready');
-    await expect(card(page, 'Aster 35B-A3B').getByRole('button', { name: /^(Load|Switch)/ })).toHaveCount(0);
+    await expect(card(page, 'Swift 1.5 IQ3_S')).toContainText('Ready');
+    await expect(card(page, 'Swift 1.5 IQ3_S').getByRole('button', { name: /^(Load|Switch)/ })).toHaveCount(0);
     await expect(card(page, 'Halo E4B')).toContainText('Approval');
     const gale = card(page, 'Gale Code 24B');
     await expect(gale).toContainText('Downloading');
@@ -230,8 +230,8 @@ test.describe('filter, search and sort', () => {
   test('the chips count and narrow; a search reads key, name, alias and repository', async ({ page }) => {
     await open(page, 'scenario=ready&lang=en');
     const chips = page.getByRole('tablist', { name: 'Filter' });
-    await expect(chips.getByRole('tab', { name: 'All 8' })).toHaveAttribute('aria-selected', 'true');
-    await expect(chips.getByRole('tab', { name: 'Ready to start 5' })).toBeVisible();
+    await expect(chips.getByRole('tab', { name: 'All 9' })).toHaveAttribute('aria-selected', 'true');
+    await expect(chips.getByRole('tab', { name: 'Ready to start 6' })).toBeVisible();
     await expect(chips.getByRole('tab', { name: 'Needs attention 2' })).toBeVisible();
 
     await chips.getByRole('tab', { name: /Needs attention/ }).click();
@@ -245,28 +245,28 @@ test.describe('filter, search and sort', () => {
     await expect(page.getByText('Nothing matches “Dune-Scout” here.')).toBeVisible();
 
     await page.getByRole('button', { name: 'Show all models' }).click();
-    await expect(cards(page)).toHaveCount(8);
+    await expect(cards(page)).toHaveCount(9);
     await expect(find).toHaveValue('');
 
     await find.fill('acme-labs/halo');
     await expect(cards(page)).toHaveCount(1);
     await find.press('Escape');
-    await expect(cards(page)).toHaveCount(8);
+    await expect(cards(page)).toHaveCount(9);
   });
 
   test('the sort changes the order and keeps the rows', async ({ page }) => {
     await open(page, 'scenario=ready&lang=en');
     const order = () => cards(page).getByRole('heading').allTextContents();
-    expect((await order())[0]).toBe('Aster 35B-A3B');
+    expect((await order())[0]).toBe('Swift 1.5 IQ3_S');
     await page.getByRole('combobox', { name: 'Sort order' }).click();
     await page.getByRole('option', { name: 'Sorted by size' }).click();
     await expect(cards(page).first().getByRole('heading')).toHaveText('Ember Flash');
-    expect((await order()).slice(0, 2)).toEqual(['Ember Flash', 'Dune Scout 17B-16E']);
+    expect((await order()).slice(0, 2)).toEqual(['Ember Flash', 'Swift 1.5 IQ3_S']);
     await page.getByRole('combobox', { name: 'Sort order' }).click();
     await page.getByRole('option', { name: 'Sorted by name' }).click();
     await expect(cards(page).first().getByRole('heading')).toHaveText('Aster 35B-A3B');
     expect((await order())[1]).toBe('Borealis 27B');
-    expect(await order()).toHaveLength(8);
+    expect(await order()).toHaveLength(9);
   });
 
   test('150 models draw and filter within the budget', async ({ page }) => {

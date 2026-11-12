@@ -109,9 +109,9 @@ describe('the strip of the running model', () => {
   it('is one row: the name, what the model is, its state with the time it has run', async () => {
     const model = await shown('ready');
 
-    expect(model.name).toBe('Aster 35B-A3B');
+    expect(model.name).toBe('Swift 1.5 IQ3_S');
     expect(model.pickable).toBe(true);
-    expect(model.sub).toBe(label(['Q4_K_XL', '35B-A3B', '256K context', 'llama.cpp']));
+    expect(model.sub).toBe(label(['IQ3_S', '32K context', 'Strata']));
     expect(model.pill.glyph).toBe('ready');
     expect(model.pill.label).toBe(label(['Ready', `1${NBSP}h`]));
     expect(model.bar).toBeNull();

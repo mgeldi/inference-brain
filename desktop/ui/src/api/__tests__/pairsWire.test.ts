@@ -115,11 +115,26 @@ describe('every key and every value the shell writes for the pairs', () => {
     ];
     const figures = (read: PairRecommendation) =>
       read.lists.map((list) => [list.purpose, [list.top, ...list.alternatives].map((pair) => pair && [pair.id, pair.role, pair.placement, pair.speed, pair.needs_card_mib, pair.needs_ram_mib, pair.download_seconds])]);
-    for (const [fixture, name] of shared) {
-      const written = rust.get(name);
-      expect(written, name).toBeDefined();
-      expect(figures(fixturePairs(fixture as (typeof PAIR_SCENARIOS)[number])), fixture).toEqual(figures(PairRecommendationSchema.parse(written)));
-    }
+    const nocard = rust.get('nocard_16');
+    expect(nocard, 'nocard_16').toBeDefined();
+    expect(figures(fixturePairs('nocard')), 'nocard').toEqual(figures(PairRecommendationSchema.parse(nocard)));
+    // The demo PC is no case of the Rust file (a 32 GB card with 94 GiB); the pairs it shares with the 24 GB case
+    // (llama.cpp's, on the card) have the same placement, needs and download time there, whatever their role is.
+    const written = rust.get(shared[0]?.[1] ?? '');
+    expect(written, 'card24').toBeDefined();
+    const same = (read: PairRecommendation) =>
+      Object.fromEntries(
+        read.lists.flatMap((list) =>
+          [list.top, ...list.alternatives, ...(list.by_engine ?? []).flatMap((group) => [group.top, ...group.alternatives])].flatMap((pair) =>
+            pair === null ? [] : [[list.purpose + '/' + pair.id, [pair.placement, pair.needs_card_mib, pair.needs_ram_mib, pair.download_seconds]]],
+          ),
+        ),
+      );
+    const library = same(PairRecommendationSchema.parse(written));
+    const mine = same(fixturePairs('card32'));
+    const both = Object.keys(mine).filter((key) => key in library);
+    expect(both.length).toBeGreaterThanOrEqual(6);
+    for (const key of both) expect(mine[key], key).toEqual(library[key]);
   });
 });
 
@@ -128,21 +143,27 @@ describe('the lists of the fixture', () => {
     const { lists } = fixturePairs('card32');
     expect(lists.map((list) => list.purpose)).toEqual(['general', 'coding']);
     const [general, coding] = lists;
-    expect(general?.top).toMatchObject({ id: 'qwen3.6-35b-a3b-iq4-xs', role: 'recommended', lead: 'best_balance' });
+    expect(general?.top).toMatchObject({ id: 'strata-swift-1-5-iq3-s', role: 'recommended', lead: 'best_balance', backend: 'strata', basis: 'measured' });
     expect(general?.alternatives.map((pair) => [pair.id, pair.role])).toEqual([
-      ['qwen3.5-4b', 'smaller_download'],
-      ['gpt-oss-20b', 'also_good'],
+      ['qwen3.6-35b-a3b-iq4-xs', 'faster'],
+      ['gpt-oss-20b', 'smaller_download'],
       ['mistral-small-3.2-24b', 'also_good'],
     ]);
-    expect(coding?.top?.id).toBe('qwen3.6-35b-a3b-iq4-xs');
-    expect(general?.left_out).toEqual({ too_big: 1, too_slow: 0, disk_short: 0, engine_unavailable: 0 });
-    expect(general?.top?.placement).toMatchObject({ kind: 'card', context: 32768, lowered_from: null, card_mib: 19659 });
+    expect(coding?.top?.id).toBe('strata-swift-1-5-iq3-s');
+    expect(coding?.alternatives.map((pair) => pair.id)).toEqual(['qwen3.6-35b-a3b-iq4-xs', 'gpt-oss-20b', 'qwen3.5-9b']);
+    expect(general?.left_out).toEqual({ too_big: 0, too_slow: 0, disk_short: 0, engine_unavailable: 0 });
+    expect(general?.top?.placement).toMatchObject({ kind: 'experts_in_memory', context: 32768, lowered_from: null, card_mib: 9545, ram_mib: 47973 });
+    expect(general?.top?.cautions).toEqual([]);
+    expect(general?.by_engine?.map((group) => [group.backend, group.top.id])).toEqual([
+      ['strata', 'strata-swift-1-5-iq3-s'],
+      ['llama-cpp', 'qwen3.6-35b-a3b-iq4-xs'],
+    ]);
   });
 
   it('works the download time out at the reference line rate', () => {
     const top = fixturePairs('card32').lists[0]?.top;
-    expect(top).toMatchObject({ size_bytes: 17730509792, download_bytes: 17730509792, reference_mbit: 100 });
-    expect(top?.download_seconds).toBe(Math.ceil((17730509792 * 8) / 100_000_000));
+    expect(top).toMatchObject({ size_bytes: 83743737120, download_bytes: 83743737120, reference_mbit: 100 });
+    expect(top?.download_seconds).toBe(Math.ceil((83743737120 * 8) / 100_000_000));
   });
 
   it('keeps the experts of a large model in system memory on the 8 GB card, and the processor for a PC without a card', () => {
@@ -166,7 +187,10 @@ describe('the lists of the fixture', () => {
   it('carries one measured speed, on another build, and a pair that is set up by hand', () => {
     const measured = fixturePairs('measured');
     expect(measured.basis).toBe('measured');
-    expect(measured.lists[0]?.top?.speed).toMatchObject({ kind: 'measured', tokens_per_second: 118.4, build: 'b11200', build_differs: true, vram_mib: 32768 });
+    expect(measured.lists[0]?.top?.speed).toMatchObject({ kind: 'measured', tokens_per_second: 118.7, build: '0.1.55', build_differs: true, vram_mib: 32607 });
+    // The default shows the same measurement on the build that is installed, and the tight commit is a scenario of its own.
+    expect(fixturePairs('card32').lists[0]?.top?.speed).toMatchObject({ kind: 'measured', tokens_per_second: 118.7, build: '0.1.57', build_differs: false });
+    expect(fixturePairs('strata').lists[0]?.top?.cautions).toEqual([{ kind: 'commit_tight', needs_mib: 78592, free_mib: 75776 }]);
     const strata = fixturePairs('strata');
     expect(strata.lists[0]?.manual[0]).toMatchObject({ role: 'manual_setup', backend: 'strata', placement: null, speed: null, setup: { kind: 'manual', because: 'needs_prepared_model' } });
     expect(strata.lists[0]?.top?.setup).toEqual({ kind: 'one_button' });
@@ -204,7 +228,9 @@ describe('the lists of the fixture', () => {
   it('names the registered version of the engine on a PC that has it, and none on one that has not', async () => {
     const ready = await loadScenario('ready');
     const here = withPairs(ready.product, '');
-    expect(here.pairs.lists[0]?.top?.engine_installed).toBe(ready.product.runtimes.find((runtime) => runtime.backend === 'llama-cpp')?.version);
+    expect(here.pairs.lists[0]?.top?.engine_installed).toBe('0.1.57');
+    expect(here.pairs.lists[0]?.top?.engine_installed).toBe(ready.product.runtimes.find((runtime) => runtime.backend === 'strata')?.version);
+    expect(here.pairs.lists[0]?.by_engine?.find((group) => group.backend === 'llama-cpp')?.top.engine_installed).toBe('b11960');
     const empty = await loadScenario('empty');
     expect(withPairs(empty.product, '').pairs.lists[0]?.top?.engine_installed).toBeNull();
   });

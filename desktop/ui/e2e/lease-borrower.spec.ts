@@ -114,7 +114,7 @@ test.describe('a page with nothing lent', () => {
     // scenario holds both, and the fixture daemon cannot be given a second one mid-test.
     await open(page, 'ready', 'en');
 
-    await expect(headline(page)).toHaveText('Aster 35B-A3B');
+    await expect(headline(page)).toHaveText('Swift 1.5 IQ3_S');
     await expect(secondary(page)).toHaveCount(0);
   });
 });

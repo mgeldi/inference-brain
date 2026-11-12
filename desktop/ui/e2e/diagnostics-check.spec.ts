@@ -49,7 +49,7 @@ for (const lang of ['en', 'de'] as const) {
     await expect(lines(page)).toHaveCount(3);
     await expect(lines(page).nth(0)).toContainText(words.ok);
     await expect(lines(page).nth(0)).toContainText('catalog');
-    await expect(lines(page).nth(0)).toContainText('catalog loaded, 8 models');
+    await expect(lines(page).nth(0)).toContainText('catalog loaded, 9 models');
     await expect(lines(page).nth(1)).toContainText(words.ok);
     await expect(lines(page).nth(2)).toContainText(words.fix);
     await expect(lines(page).nth(2)).toContainText('model fjord-120b');

@@ -128,7 +128,8 @@ describe('the groups and their rows', () => {
   it('counts the models of a build, and marks the ones that run', async () => {
     const { view } = await scene('ready');
     expect(build(view, 'llama-cpp-b11960').models).toBe(3);
-    expect(build(view, 'llama-cpp-b11960').status).toBe('running');
+    expect(build(view, 'strata-0.1.57').status).toBe('running');
+    expect(build(view, 'llama-cpp-b11960').status).toBe('idle');
     expect(build(view, 'freetoken-0.4.1').status).toBe('running');
     expect(build(view, 'llama-cpp-tq-0.3.1').status).toBe('idle');
     // UI8 adds two llama.cpp builds to the fixture: the configured fork (ready) and one whose

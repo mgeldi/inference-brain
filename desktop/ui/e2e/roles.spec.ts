@@ -148,7 +148,7 @@ test.describe('the editor', () => {
   test('two roles on one model in different modes: the warning names them, and the same mode takes it away', async ({ page }) => {
     await mockupState(page, 'en', 'dark');
     const note = editor(page).locator('[data-conflict]');
-    await expect(note).toContainText('Shares Aster 35B-A3B with “orchestrator”, but not the mode');
+    await expect(note).toContainText('Shares Swift 1.5 IQ3_S with “orchestrator”, but not the mode');
     await expect(note).toContainText('restarts every time');
     await editor(page).getByRole('button', { name: 'Use the same mode as orchestrator' }).click();
     await expect(editor(page).getByText('Changed, not saved')).toBeVisible();

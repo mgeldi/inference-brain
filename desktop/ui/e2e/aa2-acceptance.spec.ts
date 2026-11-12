@@ -203,7 +203,7 @@ test.describe('2 — the events a person is shown', () => {
     await open(page, 'scenario=ready&events=start', '/');
     const card = recentCard(page);
     await expect(card.getByText('Letztes Gespräch wiederhergestellt')).toBeVisible();
-    await expect(card.getByText('Aster 35B-A3B gestartet').first()).toBeVisible();
+    await expect(card.getByText('Swift 1.5 IQ3_S gestartet').first()).toBeVisible();
     const words = (await card.locator('li').allTextContents()).join('\n');
     for (const line of INTERNAL) expect(words, line).not.toContain(line);
     await expect(card.locator('svg[data-glyph="loading"], svg[data-glyph="restoring"]')).toHaveCount(0);

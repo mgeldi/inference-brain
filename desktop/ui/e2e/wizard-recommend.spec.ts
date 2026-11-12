@@ -125,22 +125,38 @@ test.describe('the recommendation comes after the check', () => {
 for (const lang of ['en', 'de'] as const) {
   const words = {
     en: {
-      tags: ['Recommended', 'Smaller download', 'Also a good fit', 'Also a good fit'],
-      facts: { answers: 'Strong', speed: 'Fast · estimated', memory: '32K tokens', runsOn: 'Graphics card · 14.8 GB of 32 GB', download: '11.3 GB · about 17 min at 100 Mbit/s', engine: 'llama.cpp · installs by itself', licence: 'Apache 2.0', why: 'The best answers at a comfortable speed that fit this PC.' },
-      compact: 'Good · Fast · 32K tokens · 2.6 GB',
-      basis: 'Speeds are estimated: none was measured on the same hardware yet. The order weighs answer quality, speed and memory.',
-      tooBig: '1 model of the list needs more memory than this PC has.',
+      tags: ['Recommended', 'Faster', 'Smaller download', 'Also a good fit'],
+      facts: {
+        answers: 'Very strong',
+        speed: '118.7 tokens/s · measured on one 31.8 GB GPU and 93.6 GB of system memory, build 0.1.57 · cuda13',
+        memory: '32K tokens',
+        runsOn: 'Graphics card and system memory · 9.3 GB + 46.8 GB',
+        download: '78.0 GB · about 1 h 52 min at 100 Mbit/s',
+        engine: 'Strata · installs by itself',
+        licence: 'The provider’s own licence',
+        why: 'The best answers at a comfortable speed that fit this PC.',
+      },
+      compact: 'Strong · Fast · 32K tokens · 16.5 GB',
+      basis: 'Where a speed was measured on the same hardware, the measurement counts instead of the estimate.',
     },
     de: {
-      tags: ['Empfohlen', 'Kleinerer Download', 'Passt auch gut', 'Passt auch gut'],
-      facts: { answers: 'Stark', speed: 'Schnell · geschätzt', memory: '32K Tokens', runsOn: 'Grafikkarte · 14,8 GB von 32 GB', download: '11,3 GB · etwa 17 Min. bei 100 Mbit/s', engine: 'llama.cpp · installiert sich selbst', licence: 'Apache 2.0', why: 'Die besten Antworten bei angenehmem Tempo, die auf diesen PC passen.' },
-      compact: 'Gut · Schnell · 32K Tokens · 2,6 GB',
-      basis: 'Das Tempo ist geschätzt: Auf gleicher Hardware wurde noch nichts gemessen. Die Reihenfolge wägt Antwortqualität, Tempo und Gedächtnis ab.',
-      tooBig: '1 Modell der Liste braucht mehr Speicher, als dieser PC hat.',
+      tags: ['Empfohlen', 'Schneller', 'Kleinerer Download', 'Passt auch gut'],
+      facts: {
+        answers: 'Sehr stark',
+        speed: '118,7 Tokens/s · Messung: eine GPU mit 31,8 GB und 93,6 GB Arbeitsspeicher, Build 0.1.57 · cuda13',
+        memory: '32K Tokens',
+        runsOn: 'Grafikkarte und Arbeitsspeicher · 9,3 GB + 46,8 GB',
+        download: '78,0 GB · etwa 1 Std. 52 Min. bei 100 Mbit/s',
+        engine: 'Strata · installiert sich selbst',
+        licence: 'Eigene Lizenz des Anbieters',
+        why: 'Die besten Antworten bei angenehmem Tempo, die auf diesen PC passen.',
+      },
+      compact: 'Stark · Schnell · 32K Tokens · 16,5 GB',
+      basis: 'Wo auf gleicher Hardware ein Tempo gemessen wurde, zählt die Messung statt der Schätzung.',
     },
   } as const;
 
-  test.describe(`a 32 GB card with nothing measured, in ${lang}`, () => {
+  test.describe(`the demo PC (RTX 5090, 32 GB, 94 GiB), in ${lang}`, () => {
     test('shows the top pair with its facts and three alternatives, each with its role', async ({ page, baseURL }) => {
       const seen = await watch(page, baseURL ?? '');
       await open(page, '', 'dark', lang);
@@ -149,8 +165,8 @@ for (const lang of ['en', 'de'] as const) {
       await expect(tags(page, lang)).toHaveText(expected.tags);
       const top = cards(page, lang).first();
       await expect(top).toBeChecked();
-      await expect(top).toContainText('gpt-oss 20B');
-      await expect(top).toContainText('ggml-org/gpt-oss-20b-GGUF · MXFP4');
+      await expect(top).toContainText('Swift 1.5 IQ3_S');
+      await expect(top).toContainText('ukisai/Swift-1.5-Qwen3.8-Flash-Next-GSQ-RCO-GGUF · IQ3_S');
       for (const [key, value] of Object.entries(expected.facts)) await expect(fact(top, key), key).toContainText(value);
       // The bar places the model in the card, in words.
       await expect.poll(async () => ((await top.getByRole('img').getAttribute('aria-label')) ?? '').replaceAll('\u00a0', ' ')).toBe(expected.facts.runsOn);
@@ -159,7 +175,8 @@ for (const lang of ['en', 'de'] as const) {
       await expect(group(page, lang).locator('[data-fact="answers"]')).toHaveCount(1);
       await expect(cards(page, lang).nth(1)).toContainText(expected.compact);
       await expect(page.locator('[data-note="basis"]')).toContainText(expected.basis);
-      await expect(page.locator('[data-note="left-out"]')).toHaveText(expected.tooBig);
+      // Nothing of the list was left out on this PC: no note says so.
+      await expect(page.locator('[data-note="left-out"]')).toHaveCount(0);
       expect(seen.problems).toEqual([]);
       expect(seen.foreign).toEqual([]);
     });
@@ -176,13 +193,16 @@ for (const lang of ['en', 'de'] as const) {
       await expect(fact(second, 'why')).toHaveCount(0);
     });
 
-  test('shows the caution of a pair beside its card, which stays selectable', async ({ page }) => {
+  test('shows the caution of the top pair beside its card, with the figures of the native run, and the card stays selectable', async ({ page }) => {
     await open(page, 'pairs=strata', 'dark', lang);
-    const section = page.getByRole('region', { name: lang === 'de' ? 'Weitere Engines' : 'Other engines' });
-    const caution = section.locator('[data-caution="commit_tight"]');
+    const caution = page.locator('[data-caution="commit_tight"]');
     await expect(caution).toHaveCount(1);
-    await expect(caution).toContainText(lang === 'de' ? 'Braucht etwa 77 GB Speicherreservierung (Commit) von Windows' : 'Needs about 77 GB of memory reservation (commit) from Windows');
+    await expect(caution).toContainText(lang === 'de' ? 'Braucht etwa 77 GB Speicherreservierung (Commit) von Windows, frei sind 74 GB' : 'Needs about 77 GB of memory reservation (commit) from Windows, 74 GB are free');
     await expect(caution).toContainText(lang === 'de' ? 'andere Programme schließen' : 'close other programs');
+    await expect(cards(page, lang).first()).toBeChecked();
+    await expect(primary(page)).toBeEnabled();
+    // The pair of another engine can be chosen instead, and the button follows.
+    const section = page.getByRole('region', { name: lang === 'de' ? 'Weitere Engines' : 'Other engines' });
     const grouped = section.getByRole('radio');
     await grouped.last().click();
     await expect(grouped.last()).toBeChecked();
@@ -195,17 +215,18 @@ test.describe('the purpose', () => {
   test('is Everyday use at first; Coding shows its own top, and choosing again resets the choice to the top', async ({ page }) => {
     await open(page);
     await expect(purposes(page).getByRole('radio', { name: 'Everyday use' })).toBeChecked();
-    await expect(cards(page).first()).toContainText('gpt-oss 20B');
+    await expect(cards(page).first()).toContainText('Swift 1.5 IQ3_S');
     await cards(page).nth(2).click();
     await expect(cards(page).nth(2)).toBeChecked();
     await purposes(page).getByRole('radio', { name: 'Coding' }).click();
-    await expect(cards(page).first()).toContainText('gpt-oss 20B');
+    await expect(cards(page).first()).toContainText('Swift 1.5 IQ3_S');
     await expect(cards(page).first()).toBeChecked();
-    await expect(tags(page)).toHaveText(['Recommended', 'Smaller download', 'Also a good fit', 'Also a good fit']);
+    await expect(tags(page)).toHaveText(['Recommended', 'Faster', 'Smaller download', 'Also a good fit']);
+    await expect(cards(page).nth(3)).toContainText('Qwen3.5 9B');
     await shot(page, 'coding-en');
     // Nothing stores it: the first step and back again shows Everyday use.
     await purposes(page).getByRole('radio', { name: 'Everyday use' }).click();
-    await expect(cards(page).first()).toContainText('gpt-oss 20B');
+    await expect(cards(page).first()).toContainText('Swift 1.5 IQ3_S');
   });
 });
 
@@ -218,8 +239,8 @@ test.describe('other machines', () => {
     ).toBeVisible();
     const top = cards(page).first();
     await expect(top).toContainText('Qwen3.5 4B');
-    await expect(fact(top, 'runsOn')).toContainText('Processor · 7.6 GB of 16 GB system memory');
-    await expect(fact(top, 'speed')).toContainText('Slow · estimated');
+    await expect(fact(top, 'runsOn')).toContainText('Processor · 4.6 GB of 16 GB system memory');
+    await expect(fact(top, 'speed')).toContainText('Smooth · estimated');
     await expect(tags(page)).toHaveText(['Recommended', 'Faster', 'Also a good fit']);
     // A slow pair says so; it is never hidden behind a number.
     await expect(cards(page).nth(2)).toContainText('Slow');
@@ -247,7 +268,7 @@ test.describe('other machines', () => {
     await expect(primary(page)).toBeEnabled();
     // The other purpose is judged on its own: coding needs more than the smallest model.
     await purposes(page).getByRole('radio', { name: 'Coding' }).click();
-    await expect(page.getByText(/The smallest, Qwen3 4B, needs about 4\.5\sGB/)).toBeVisible();
+    await expect(page.getByText(/The smallest, Qwen3.5 4B, needs about 3\.9\sGB/)).toBeVisible();
     await primary(page).click();
     await expect.poll(() => stepNumber(page)).toBe(3);
   });
@@ -282,10 +303,12 @@ test.describe('other machines', () => {
   test('lists the other engines below, each with its models, and choosing one of them chooses it for the button', async ({ page }) => {
     await open(page, 'pairs=strata');
     const section = page.getByRole('region', { name: 'Other engines' });
-    await expect(section.getByRole('heading', { level: 3 })).toHaveText(['vLLM']);
-    // llama.cpp owns the top pair above: everything it lists is shown there already, so it has no group of its own.
-    const grouped = section.getByRole('radiogroup', { name: 'Models for vLLM' }).getByRole('radio');
-    await expect(grouped).toHaveCount(2);
+    await expect(section.getByRole('heading', { level: 3 })).toHaveText([/^llama\.cpp/]);
+    // Strata owns the top pair above: everything it lists is shown there already, so it has no group of its own.
+    // llama.cpp's best pairs are shown above as well; its group lists the one the list does not: gpt-oss 120B.
+    const grouped = section.getByRole('radiogroup', { name: 'Models for llama.cpp' }).getByRole('radio');
+    await expect(grouped).toHaveCount(1);
+    await expect(grouped.first()).toContainText('gpt-oss 120B');
     await expect(cards(page).first()).toBeChecked();
     await grouped.last().click();
     await expect(grouped.last()).toBeChecked();
@@ -294,14 +317,14 @@ test.describe('other machines', () => {
   });
 
   test('shows no section by engine when the lists have only one engine', async ({ page }) => {
-    await open(page);
+    await open(page, 'pairs=nocard');
     await expect(page.getByRole('region', { name: 'Other engines' })).toHaveCount(0);
   });
 
   test('shows a measured speed as the figure, with the machine and the build it was measured on', async ({ page }) => {
     await open(page, 'pairs=measured');
     const top = cards(page).first();
-    await expect(fact(top, 'speed')).toContainText('118.4 tokens/s · measured on one 32 GB GPU and 64 GB of system memory, build b11200');
+    await expect(fact(top, 'speed')).toContainText('118.7 tokens/s · measured on one 31.8 GB GPU and 93.6 GB of system memory, build 0.1.55 · cuda13');
     await expect(page.locator('[data-note="basis"]')).toContainText('Where a speed was measured on the same hardware, the measurement counts instead of the estimate.');
     // The pairs that were not measured keep their estimate, marked as one.
     await expect(cards(page).nth(1)).toContainText('Fast');
@@ -326,9 +349,11 @@ test.describe('an engine that would run on the processor of a PC with a card', (
     });
     await primary(page).click();
     await expect.poll(() => stepNumber(page)).toBe(2);
-    await expect(fact(cards(page).first(), 'engine')).toContainText('llama.cpp · installs by itself · Uses the processor: CPU, because no graphics card was found.');
+    // The top pair is Strata's, which this caution does not touch; the pair of llama.cpp beside it carries the caution.
+    await cards(page).nth(1).click();
+    await expect(fact(cards(page).nth(1), 'engine')).toContainText('llama.cpp · installs by itself · Uses the processor: CPU, because no graphics card was found.');
     // The list is not re-ranked for it: the same pairs, in the same order.
-    await expect(cards(page).first()).toContainText('gpt-oss 20B');
+    await expect(cards(page).first()).toContainText('Swift 1.5 IQ3_S');
   });
 });
 
@@ -352,8 +377,9 @@ test.describe('a PC that already has an engine', () => {
     });
     await expect.poll(() => stepNumber(page)).toBe(2);
     await expect(heading(page)).toHaveText('Recommended for this PC');
-    // The engine is installed: the card says which version.
-    await expect(fact(cards(page).first(), 'engine')).toContainText('llama.cpp b1 · installed');
+    // The engine is installed: the card of a pair that runs on it says which version.
+    await cards(page).nth(1).click();
+    await expect(fact(cards(page).nth(1), 'engine')).toContainText('llama.cpp b1 · installed');
     // The check and nothing else is a finished step before the recommendation; the engine step comes after.
     await expect(rail(page).getByRole('button')).toHaveCount(1);
   });
@@ -386,7 +412,7 @@ test.describe('a PC that already has an engine', () => {
     await expect.poll(() => stepNumber(page)).toBe(7);
     await rail(page).getByRole('button', { name: /Recommendation/ }).click();
     await expect.poll(() => stepNumber(page)).toBe(2);
-    await expect(fact(cards(page).first(), 'engine')).toContainText(/^Engine\s*llama\.cpp \S+ · installed$/);
+    await expect(fact(cards(page).first(), 'engine')).toContainText(/^Engine\s*Strata 0\.1\.57 · installed$/);
     await expect(primary(page)).toBeEnabled();
     await shot(page, 'running-en');
   });

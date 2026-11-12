@@ -109,7 +109,7 @@ function walked(title: string, body: (page: Page) => Promise<void>): void {
 // --- context probe: Model detail, Expert ----------------------------------------------------------
 
 walked('O-001 context probe: from the model list, an estimate, a probe started with a yes, a recommendation; the actions are the typed ones, with the preset', async (page) => {
-  await open(page, 'scenario=ready&lang=en&mode=expert&profile=full', '/models');
+  await open(page, 'scenario=resident&lang=en&mode=expert&profile=full', '/models');
   await page.getByRole('button', { name: 'Aster 35B-A3B', exact: true }).first().click();
   await expect(page).toHaveURL(new RegExp(`#/models/${MODEL}$`));
   await expect(probe(page)).toBeVisible();
@@ -132,7 +132,7 @@ walked('O-001 context probe: from the model list, an estimate, a probe started w
 });
 
 walked('O-001 context probe: a probe that runs is cancelled on the daemon route, and a refusal shows the daemon words', async (page) => {
-  await open(page, 'scenario=ready&lang=en&mode=expert&profile=full&probe=running', `/models/${MODEL}`);
+  await open(page, 'scenario=resident&lang=en&mode=expert&profile=full&probe=running', `/models/${MODEL}`);
   await record(page);
   await expect(probe(page).getByRole('status')).toContainText('Probing');
   await probe(page).getByRole('button', { name: 'Cancel probe' }).click();

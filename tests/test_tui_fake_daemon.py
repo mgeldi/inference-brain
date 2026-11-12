@@ -184,7 +184,7 @@ class FakeDaemonTest(unittest.TestCase):
         self.assertEqual(len(history["samples"]), len(scenario["telemetry_history"]["samples"]))
         self.assertLess(abs(history["samples"][-1]["t_ms"] - time.time() * 1000), 2000)
         self.assertEqual(gateway, scenario["gateway"])
-        self.assertEqual(len(models["models"]), 8)
+        self.assertEqual(len(models["models"]), 9)
 
     def test_a_scenario_without_a_daemon_is_not_served(self):
         with self.assertRaises(RuntimeError) as raised:

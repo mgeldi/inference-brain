@@ -95,7 +95,7 @@ describe('the context of a loaded model', () => {
     const { dashboard } = await loadScenario('ready');
     const base = dashboard ?? failure();
 
-    expect(contextOf(base, rowOf(base, 'aster-35b-a3b'))).toEqual({ peakTokens: 8192, totalTokens: 262144 });
+    expect(contextOf(base, rowOf(base, 'strata-swift-1-5-iq3-s'))).toEqual({ peakTokens: 8192, totalTokens: 32768 });
   });
 
   it('does not invent a peak for an engine that reports none', async () => {

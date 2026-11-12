@@ -177,7 +177,7 @@ describe('the meter of the sidebar', () => {
 
     // The scenario: 92 GiB installed, 58 470 MiB in use, the model's processes holding 2 048 of it.
     expect(ram?.usedGb).toBeCloseTo(58470 / MIB, 10);
-    expect(ram?.totalGb).toBe(92);
+    expect(ram?.totalGb).toBeCloseTo(95862 / MIB, 10);
     expect(ram?.modelGb).toBe(2);
     expect(ram?.otherGb).toBeCloseTo((58470 - 2048) / MIB, 10);
     expect(ram?.wholeUse).toBe(true);
@@ -223,7 +223,7 @@ describe('the meter of the sidebar', () => {
     );
 
     expect(resources.gpuName).toBeNull();
-    expect(resources.threads).toBe(32);
+    expect(resources.threads).toBe(16);
   });
 
   it('draws the model’s part alone when the host reports no use, and calls it nothing near its end', () => {
@@ -280,7 +280,7 @@ describe('the processor as a person reads it (rc15)', () => {
   });
 
   it('reads the name from the hardware inventory, and none where it names none', () => {
-    expect(resourcesOf(ready, product).cpuName).toBe('Synthetic test CPU');
+    expect(resourcesOf(ready, product).cpuName).toBe('AMD Ryzen 7 9800X3D');
     const unnamed = { ...product, hardware: { ...product.hardware, cpu_name: null } };
     expect(resourcesOf(ready, unnamed).cpuName).toBeNull();
   });

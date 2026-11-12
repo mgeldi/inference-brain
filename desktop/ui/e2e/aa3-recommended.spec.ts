@@ -190,11 +190,13 @@ test('A2: the fixture under "Empfohlen" leads with the model that runs well here
   const seen = await watch(page, baseURL ?? '');
   await open(page, 'scenario=ready&lang=de&view=list', '/models');
 
-  // Only Aster runs well here: the daemon's verdict for it is `gpu`, and the 128 tokens per second
-  // this PC measured of it. The two rows in system memory answer `medium`, under the 15 tokens per
-  // second this order asks for; the rest have no verdict, no file, no engine, or are past the card.
+  // Swift (the model that runs and the pair the library recommends: 117 tokens per second measured on
+  // this PC) and Aster (the daemon's verdict is `gpu`, 128 tokens per second) run well here, Swift
+  // first as the model that runs. The two other rows in system memory answer `medium`, under the 15 tokens
+  // per second this order asks for; the rest have no verdict, no file, no engine, or are past the card.
   // The two in system memory stand by their total parameters (MS1): Ember 235 billion, Dune Scout 109.
   const recommended = [
+    'Swift 1.5 IQ3_S',
     'Aster 35B-A3B',
     'Ember Flash',
     'Dune Scout 17B-16E',
@@ -216,7 +218,7 @@ test('A2: the fixture under "Empfohlen" leads with the model that runs well here
   await sortSelect(page, words.sort).click();
   await page.getByRole('option', { name: words.recommended, exact: true }).click();
   await page.getByRole('radio', { name: 'Karten' }).click();
-  await expect(cards(page)).toHaveCount(8);
+  await expect(cards(page)).toHaveCount(9);
   await expect.poll(() => cardModels(page)).toEqual(recommended);
   await settled(page);
   await shot(page, 'models-empfohlen-de');
@@ -234,15 +236,15 @@ test('A3: the big model that runs on the card and the memory at 40 tokens per se
   await open(page, 'scenario=ready&lang=de&view=list', '/models');
 
   // Ember (the card and system memory, measured at 40) runs well and is the larger model — 235
-  // billion parameters in total, against Aster's 35 — so it leads Aster (the card alone, 120
-  // tokens per second). Dune (17 active) measured 8: under the bar, so it is not recommended and
-  // keeps the fit order.
+  // billion parameters in total, against Swift's 177 and Aster's 35 — so it leads them; Swift (117
+  // tokens per second) leads Aster (the card alone, 120 tokens per second) by its size. Dune
+  // (17 active) measured 8: under the bar, so it is not recommended and keeps the fit order.
   await publish(page, {
     'ember-flash': { fit: { verdict: 'system_memory', split: CARD_AND_MEMORY }, active_parameters_b: 12, speed_tier: 'fast', performance_history: history(40) },
     'aster-35b-a3b': { fit: { verdict: 'gpu', split: ON_CARD }, active_parameters_b: 3, speed_tier: 'very-fast', performance_history: history(120) },
     'dune-scout-17b': { fit: { verdict: 'system_memory', split: CARD_AND_MEMORY }, active_parameters_b: 17, speed_tier: 'medium', performance_history: history(8) },
   });
-  await expect.poll(() => listedModels(page).then((all) => all.slice(0, 3))).toEqual(['Ember Flash', 'Aster 35B-A3B', 'Dune Scout 17B-16E']);
+  await expect.poll(() => listedModels(page).then((all) => all.slice(0, 3))).toEqual(['Ember Flash', 'Swift 1.5 IQ3_S', 'Aster 35B-A3B']);
 
   // Without a measurement the tier the catalog names answers: `fast` runs here, `medium` does not.
   // A row whose catalog names no parameters is the smallest of the group.
@@ -257,6 +259,7 @@ test('A3: the big model that runs on the card and the memory at 40 tokens per se
   // reads `medium`, under the bar, so it is not recommended), and Dune's is `system_memory`.
   await expect.poll(() => listedModels(page)).toEqual([
     'Ember Flash',
+    'Swift 1.5 IQ3_S',
     'Aster 35B-A3B',
     'Gale Code 24B',
     'Borealis 27B',
@@ -299,6 +302,7 @@ test('A4: the order a person chose is kept like the cards-or-list choice, and th
   // The page stands on the kept order: the model that runs is on top, and the two rows in system
   // memory follow it, exactly as "Passform" lists them (the larger of the two, Ember, first).
   await expect.poll(() => cardModels(page)).toEqual([
+    'Swift 1.5 IQ3_S',
     'Aster 35B-A3B',
     'Ember Flash',
     'Dune Scout 17B-16E',

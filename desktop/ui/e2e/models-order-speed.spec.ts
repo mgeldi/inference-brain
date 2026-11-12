@@ -228,10 +228,10 @@ test('M2: the Swift with 177 billion parameters (6 active) stands above the dens
   // gives it.
   await expect
     .poll(() => listedModels(page).then((all) => all.slice(0, 3)))
-    .toEqual(order('Ember Flash', 'Aster 35B-A3B', 'Borealis 27B'));
+    .toEqual(order('Ember Flash', 'Swift 1.5 IQ3_S', 'Aster 35B-A3B'));
 
   await page.getByRole('radio', { name: WORDS.de.cards }).click();
-  await expect.poll(() => cardModels(page).then((all) => all.slice(0, 3))).toEqual(order('Ember Flash', 'Aster 35B-A3B', 'Borealis 27B'));
+  await expect.poll(() => cardModels(page).then((all) => all.slice(0, 3))).toEqual(order('Ember Flash', 'Swift 1.5 IQ3_S', 'Aster 35B-A3B'));
   await settled(page);
   await shot(page, 'recommended-cards-de');
   expect(await overflow(page)).toBeLessThanOrEqual(0);
@@ -289,7 +289,7 @@ test('M4: "Sortiert nach Passform" keeps the verdict group and orders inside it 
   // Then the two in system memory by their totals (Ember 235, Dune Scout 109) — larger than all three
   // above them and still behind them, because the verdict group comes first — then the rest as before.
   await expect.poll(() => listedModels(page)).toEqual(
-    order('Aster 35B-A3B', 'Borealis 27B', 'Halo E4B', 'Ember Flash', 'Dune Scout 17B-16E', 'Gale Code 24B', 'Cinder 27B', 'Fjord 120B'),
+    order('Swift 1.5 IQ3_S', 'Aster 35B-A3B', 'Borealis 27B', 'Halo E4B', 'Ember Flash', 'Dune Scout 17B-16E', 'Gale Code 24B', 'Cinder 27B', 'Fjord 120B'),
   );
   expect(await overflow(page)).toBeLessThanOrEqual(0);
   expect(seen.problems).toEqual([]);
@@ -315,14 +315,14 @@ test('M5: the decode and the prompt order put the measured average first and the
   await expect(sortSelect(page, words.sort)).toContainText(words.decode);
   await expect
     .poll(() => listedModels(page))
-    .toEqual(order('Borealis 27B', 'Ember Flash', 'Aster 35B-A3B', 'Dune Scout 17B-16E', 'Cinder 27B', 'Fjord 120B', 'Gale Code 24B', 'Halo E4B'));
+    .toEqual(order('Borealis 27B', 'Ember Flash', 'Aster 35B-A3B', 'Swift 1.5 IQ3_S', 'Dune Scout 17B-16E', 'Cinder 27B', 'Fjord 120B', 'Gale Code 24B', 'Halo E4B'));
   await settled(page);
   await shot(page, 'sorted-decode-de');
 
   await sortBy(page, words, words.prompt);
   await expect
     .poll(() => listedModels(page))
-    .toEqual(order('Borealis 27B', 'Dune Scout 17B-16E', 'Ember Flash', 'Aster 35B-A3B', 'Cinder 27B', 'Fjord 120B', 'Gale Code 24B', 'Halo E4B'));
+    .toEqual(order('Borealis 27B', 'Dune Scout 17B-16E', 'Ember Flash', 'Aster 35B-A3B', 'Swift 1.5 IQ3_S', 'Cinder 27B', 'Fjord 120B', 'Gale Code 24B', 'Halo E4B'));
 
   // The order is kept like the others: through the shell, as the word the Rust side stores.
   expect(
@@ -404,7 +404,7 @@ for (const lang of ['en', 'de'] as const) {
     await expect(ember.locator('[data-measured]')).toHaveText(plain(line.briefSwift), { useInnerText: true });
     await expect(ember.locator('[data-measured]')).toHaveAttribute('title', /26\s(sessions|Sitzungen)/);
     await expect(rows(page).filter({ has: page.getByRole('button', { name: 'Gale Code 24B', exact: true }) }).locator('[data-measured]')).toHaveText(words.notMeasured);
-    await expect(rows(page).locator('[data-measured]')).toHaveCount(7);
+    await expect(rows(page).locator('[data-measured]')).toHaveCount(8);
     await settled(page);
     await shot(page, `list-${lang}`);
     expect(await cutLines(page)).toEqual([]);

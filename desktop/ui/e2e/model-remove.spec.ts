@@ -49,7 +49,7 @@ for (const lang of ['en', 'de'] as const) {
   test.describe(`in ${lang}`, () => {
     test('the menu of a card opens the dialog, which names the model and offers the file, off at first', async ({ page, baseURL }) => {
       const seen = await watch(page, baseURL ?? '');
-      await open(page, `scenario=ready&lang=${lang}`);
+      await open(page, `scenario=resident&lang=${lang}`);
       await card(page, 'Borealis 27B').getByRole('button', { name: words.menu('Borealis 27B') }).click();
       await page.getByRole('menuitem', { name: words.item }).click();
 
@@ -75,7 +75,7 @@ for (const lang of ['en', 'de'] as const) {
     });
 
     test('removing keeps the file unless the box is ticked, then the card leaves the list and a toast says so', async ({ page }) => {
-      await open(page, `scenario=ready&lang=${lang}`);
+      await open(page, `scenario=resident&lang=${lang}`);
       await recordActions(page);
       await card(page, 'Borealis 27B').getByRole('button', { name: words.menu('Borealis 27B') }).click();
       await page.getByRole('menuitem', { name: words.item }).click();
@@ -91,7 +91,7 @@ for (const lang of ['en', 'de'] as const) {
 }
 
 test('a ticked box asks the service to delete the file too', async ({ page }) => {
-  await open(page, 'scenario=ready&lang=en');
+  await open(page, 'scenario=resident&lang=en');
   await recordActions(page);
   await card(page, 'Ember Flash').getByRole('button', { name: 'More actions for Ember Flash' }).click();
   await page.getByRole('menuitem', { name: /Remove…/ }).click();
@@ -105,7 +105,7 @@ test('a ticked box asks the service to delete the file too', async ({ page }) =>
 });
 
 test('a model whose file is not on this PC offers no box', async ({ page }) => {
-  await open(page, 'scenario=ready&lang=en');
+  await open(page, 'scenario=resident&lang=en');
   await card(page, 'Gale Code 24B').getByRole('button', { name: 'More actions for Gale Code 24B' }).click();
   await page.getByRole('menuitem', { name: /Remove…/ }).click();
 
@@ -116,7 +116,7 @@ test('a model whose file is not on this PC offers no box', async ({ page }) => {
 for (const lang of ['en', 'de'] as const) {
   test(`a model that is loaded cannot be removed: the entry is dimmed and says why (${lang})`, async ({ page }) => {
     const words = WORDS[lang];
-    await open(page, `scenario=ready&lang=${lang}`);
+    await open(page, `scenario=resident&lang=${lang}`);
     await card(page, 'Aster 35B-A3B').getByRole('button', { name: words.menu('Aster 35B-A3B') }).click();
 
     const item = page.getByRole('menuitem', { name: new RegExp(words.item) });
@@ -131,7 +131,7 @@ for (const lang of ['en', 'de'] as const) {
 }
 
 test('a model that is free shows the entry enabled in the menu of the list as well', async ({ page }) => {
-  await open(page, 'scenario=ready&lang=en&view=list');
+  await open(page, 'scenario=resident&lang=en&view=list');
   const row = page.locator('table').getByRole('row').filter({ has: page.getByRole('button', { name: 'Borealis 27B', exact: true }) });
   await row.getByRole('button', { name: 'More actions for Borealis 27B' }).click();
   const item = page.getByRole('menuitem', { name: 'Remove…' });
@@ -146,7 +146,7 @@ test('a model that is free shows the entry enabled in the menu of the list as we
 });
 
 test('a removal the service refuses stays in the dialog with its words, and the model stays in the list', async ({ page }) => {
-  await open(page, 'scenario=ready&lang=en');
+  await open(page, 'scenario=resident&lang=en');
   await refuseNext(page, 'The catalog is read-only.', 'job');
   await card(page, 'Borealis 27B').getByRole('button', { name: 'More actions for Borealis 27B' }).click();
   await page.getByRole('menuitem', { name: /Remove…/ }).click();

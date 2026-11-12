@@ -76,7 +76,7 @@ const WORDS = {
   },
 } as const;
 
-const MODELS = ['Aster 35B-A3B', 'Borealis 27B', 'Cinder 27B', 'Dune Scout 17B-16E', 'Ember Flash', 'Fjord 120B', 'Gale Code 24B', 'Halo E4B'];
+const MODELS = ['Aster 35B-A3B', 'Borealis 27B', 'Cinder 27B', 'Dune Scout 17B-16E', 'Ember Flash', 'Fjord 120B', 'Gale Code 24B', 'Halo E4B', 'Swift 1.5 IQ3_S'];
 
 for (const lang of ['en', 'de'] as const) {
   const words = WORDS[lang];
@@ -92,7 +92,7 @@ for (const lang of ['en', 'de'] as const) {
 
     await expect(row(page, 'default-model')).toContainText(words.defaultModel);
     await expect(row(page, 'default-model')).toContainText(words.defaultHint);
-    await expect(row(page, 'default-model').getByRole('combobox', { name: words.defaultModel })).toContainText('Aster 35B-A3B');
+    await expect(row(page, 'default-model').getByRole('combobox', { name: words.defaultModel })).toContainText('Swift 1.5 IQ3_S');
     await expect(row(page, 'fallback-model')).toContainText(words.fallbackHint);
     await expect(row(page, 'fallback-model').getByRole('combobox', { name: words.fallback })).toContainText('Gale Code 24B');
     await expect(row(page, 'models-folder')).toContainText(words.folderHint);

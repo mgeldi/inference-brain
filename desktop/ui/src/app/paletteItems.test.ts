@@ -40,7 +40,7 @@ describe('the palette search', () => {
     const scenario = await loadScenario('ready');
     const entries = modelEntries(scenario.dashboard);
 
-    expect(entries).toHaveLength(8);
+    expect(entries).toHaveLength(9);
     expect(entries[0]).toMatchObject({ kind: 'model', running: true });
     const quant = entries.find((entry) => entry.kind === 'model' && entry.row.key === 'borealis-27b');
     expect(filterEntries(entries, 'Q4_K_M').map((entry) => entry.id)).toContain(quant?.id);

@@ -100,7 +100,7 @@ test.describe('1 — the meter is built for wider fonts than the headless one', 
       expect(wide, 'wide font').toEqual([]);
       // The numbers, not the label, keep the line: each pool shows its full figure.
       await expect(pool(page, 'GPU').locator('[data-meter-value="used"]')).toContainText('17,0 / 32,0 GB');
-      await expect(pool(page, 'RAM').locator('[data-meter-value="used"]')).toContainText('57,1 / 92,0 GB');
+      await expect(pool(page, 'RAM').locator('[data-meter-value="used"]')).toContainText('57,1 / 93,6 GB');
       // Side by side when they fit, stacked (label line, numbers right-aligned below) when they do
       // not: the numbers' right edge holds the card's content edge either way.
       const cardBox = await meter(page).boundingBox();
@@ -122,7 +122,7 @@ test.describe('1 — the meter is built for wider fonts than the headless one', 
       const hardware = meter(page).locator('[data-hardware-line]');
       await expect(hardware).toHaveCount(1);
       await expect(hardware.locator('> span').first()).toHaveCSS('-webkit-line-clamp', '2');
-      expect(await hardware.getAttribute('title')).toContain('Synthetic test GPU');
+      expect(await hardware.getAttribute('title')).toContain('NVIDIA GeForce RTX 5090');
       // (The containment check above keeps the line inside the card in this font; the next test
       // drives the text past the edge and proves the clamp, not the card edge, is the cutter.)
       expect(await overflow(page)).toBeLessThanOrEqual(0);

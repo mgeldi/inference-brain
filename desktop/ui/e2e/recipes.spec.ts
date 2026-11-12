@@ -296,7 +296,7 @@ test.describe('the suggestions of Models', () => {
     await openAt(page, '/models', 'scenario=ready&lang=en&setup=off', 'dark');
     await expect(suggestions(page)).toContainText('This version cannot read the tested suggestions yet.');
     await expect(rows(page)).toHaveCount(0);
-    await expect(page.getByRole('main').getByRole('list').getByRole('listitem')).toHaveCount(8);
+    await expect(page.getByRole('main').getByRole('list').getByRole('listitem')).toHaveCount(9);
   });
 
   test('the German page says it in German, the summary too where the data has one', async ({ page }) => {
@@ -374,7 +374,7 @@ test.describe('the recipe block of the model page', () => {
   });
 
   test('applying_a_recipe_goes_through_the_preview_and_the_diff', async ({ page }) => {
-    await openDetail(page, 'aster-35b-a3b', 'scenario=ready&lang=en&mode=expert');
+    await openDetail(page, 'aster-35b-a3b', 'scenario=resident&lang=en&mode=expert');
     await record(page);
     const looked = await previews(page);
     await expect(applyButton(page)).toBeDisabled();

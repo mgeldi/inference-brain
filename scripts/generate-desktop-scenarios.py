@@ -37,6 +37,19 @@ OUT = ROOT / "desktop/ui/src/api/scenarios"
 
 GPU_MIB = 32768
 RAM_BYTES = 92 * 1024**3
+# The demo PC of `ready`, which is what the app pictures: the machine of the native run of WIN-02 (one
+# RTX 5090 with 32607 MiB, driver 621.14, 95862 MiB of system memory, a Ryzen 7 9800X3D with 16 threads)
+# and the pair the library recommends for it, Swift 1.5 IQ3_S on Strata 0.1.57 (`api/fixturePairs.ts`).
+# The other scenarios keep the machine's sizes above; they share its names.
+GPU_NAME = "NVIDIA GeForce RTX 5090"
+CPU_NAME = "AMD Ryzen 7 9800X3D"
+DRIVER = "621.14"
+DEMO_GPU_MIB = 32607
+DEMO_RAM_MIB = 95862
+DEMO_KEY = "strata-swift-1-5-iq3-s"
+DEMO_REPO = "ukisai/Swift-1.5-Qwen3.8-Flash-Next-GSQ-RCO-GGUF"
+DEMO_FILE = "Swift-Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00001-of-00002.gguf"
+DEMO_ENGINE = "0.1.57"
 # What the machine's own programs hold in system memory — the desktop, the browser, the services —
 # beside the model's `model_rss_mib`: the mockups' 55.1 GB of a 92 GB machine.
 HOST_OTHER_MIB = round(55.1 * 1024)
@@ -57,6 +70,8 @@ ENGINES = {
     "vllm": ("vllm", "vllm", "vLLM"),
     "freetoken": ("freetoken", "freetoken", "FreeToken"),
     "strata": ("polystrata", "polystrata", "PolyStrata"),
+    # Strata itself (a prepared pack, the demo's model): its engine family is `strata` too.
+    "strata-pack": ("strata", "strata", "Strata"),
 }
 
 
@@ -155,7 +170,7 @@ class Rows:
             "kv": kv,
             "backend": label,
             "backend_kind": backend_kind,
-            "engine_family": family,
+            "engine_family": "strata" if family == "strata-pack" else family,
             "backend_runtime": runtime,
             "backend_program": f"{STORE}/runtimes/{runtime}/bin/server" if executable else None,
             "hint": hint if hint is not None else "Synthetic model for the desktop fixtures.",
@@ -240,6 +255,56 @@ def catalog_rows(base):
         rows.row("halo-e4b", "Halo E4B", f"{org}/halo-e4b-it-GGUF", family="freetoken", quant="Q8_0",
                  context=32768, size_gib=4.1, offloads=True, speed="fast"),  # states no `--gpu`: placed nowhere the daemon can see
     ]
+
+
+def demo_row(base):
+    """Swift 1.5 IQ3_S, the pair the library recommends on the demo PC (`pairs/candidates.toml`): a prepared
+    pack of two files on Strata, the dense part on the card and the experts in system memory and the
+    engine's cache (4425 MiB dense, 47962 MiB experts, `--vram-reserve-mib 2037`), measured at 117.6
+    tokens per second on this PC (the native run: `pairs/measured/`, `target/agent-logs/strata-chain-*`)."""
+    row = maker(base).row(
+        DEMO_KEY, "Swift 1.5 IQ3_S", DEMO_REPO, family="strata-pack", quant="IQ3_S", context=32768,
+        size_gib=83743737120 / GIB, offloads=True, total_b=176.9, capabilities=("reasoning",), measured=True,
+        speed="fast", kv="int8", mode_profile="qwen38", dense_gib=4425 / 1024, expert_gib=47962 / 1024,
+        reserve_mib=2037, expert_cache="auto", kv_resident=32768, hint="", file=f"{DEMO_REPO}/{DEMO_FILE}",
+        path=f"~/models/{DEMO_REPO}/{DEMO_FILE}")
+    row["traits"] = ["moe"]
+    row["architecture"] = "moe"
+    history = row["performance_history"]
+    history["profile"] = {"id": "00000000000000000000000000000002", "label": "strata · ctx 32768 · spec 4",
+                          "source": "active"}
+    history["history"].update({"prompt_tps": 226.4, "decode_tps": 117.6, "prompt_tokens": 329, "decode_tokens": 627,
+                               "prompt_seconds": 1.45, "decode_seconds": 5.33})
+    history["peak_vram_mib"] = 9545
+    history["other_profiles"] = 0
+    return row
+
+
+def demo_dashboard(dashboard):
+    """`dashboard` with the demo's model as the one that runs, the default and the one the roles use: the
+    lines that speak of the running model move (the catalog and its other rows stay as they are), and
+    the process is Strata's, started with the memory the pair states (32K)."""
+    models = dashboard["models"]
+    rest = {name: part for name, part in dashboard.items() if name != "models"}
+    text = json.dumps(rest).replace("aster-35b-a3b", DEMO_KEY).replace("raw llama.cpp checkpoints draft-dflash2", "Strata")
+    moved = json.loads(text)
+    models["default_model"] = DEMO_KEY
+    for role in ("orchestrator", "worker"):
+        models["roles"][role]["model"] = DEMO_KEY
+    moved["models"] = models
+    primary = moved["runtime"]["primary"]
+    primary.update({
+        "program": f"{STORE}/runtimes/strata-{DEMO_ENGINE}/bin/server",
+        "args": ["--pack", f"{STORE}/work/swift-1-5-iq3-s/pack", "--expert-cache", "auto", "--prefill", "auto",
+                 "--spec", "4", "--kv", "int8", "--vram-reserve-mib", "2037", "--max-context", "32768",
+                 "--host", "127.0.0.1", "--port", "8081"],
+        "launch_params": {"context": "32768", "parallel": "1", "reasoning": "on"}})
+    for slot in moved["runtime"]["slots"]:
+        slot["n_ctx"] = 32768
+    source = TELEMETRY["strata"]["source"]
+    moved["status"]["request_telemetry"]["source"] = source
+    moved["telemetry"]["source"] = source
+    return moved
 
 
 def archived_rows(base):
@@ -762,10 +827,10 @@ VLLM_PIN = PINS["vllm"]
 
 # The registered runtime each backend kind of the catalog runs on (the `runtime_id` of its models).
 RUNTIME_IDS = {"llama-cpp": f"llama-cpp-{LLAMA_PIN}", "freetoken": "freetoken-0.4.1", "vllm": f"vllm-{VLLM_PIN}",
-               "polystrata": "polystrata-0.9.2"}
+               "polystrata": "polystrata-0.9.2", "strata": f"strata-{DEMO_ENGINE}"}
 
 
-def runtimes(*, present=True, vllm=False):
+def runtimes(*, present=True, vllm=False, demo=False):
     """The engines of a set-up machine: llama.cpp (a tested release with a revision to go back to, a
     second managed build, an own build that was adopted, a turboquant fork the catalog defines
     itself, and an adopted build whose program is gone — UI8's engine select lists all four beside
@@ -790,7 +855,7 @@ def runtimes(*, present=True, vllm=False):
              runtime("llama-cpp", "llama.cpp turboquant fork", "turboquant", "configured"),
              runtime("llama-cpp", "llama.cpp (b11574)", "b11574", "adopted"),
              runtime("llama-cpp", "Own build", "mtp-fix", "adopted"),
-             runtime("strata", "Strata", "0.9.2", "adopted"),
+             runtime("strata", "Strata", DEMO_ENGINE, "managed") if demo else runtime("strata", "Strata", "0.9.2", "adopted"),
              runtime("polystrata", "PolyStrata", "0.9.2", "adopted"),
              runtime("ninfer", "NInfer (0.7.0)", "0.7.0", "adopted"),
              runtime("ninfer", "GSQ-RCO", "0.7.0-gsq", "adopted"),
@@ -838,7 +903,7 @@ def support():
         return {"backend": backend, "platform": "linux", "adapter_present": True, "native_supported": True,
                 "install_available": install, "locally_qualified": True, "model_formats": [FORMATS[backend]],
                 "requirements": list(requirements), "limitations": list(limitations),
-                "request_telemetry": copy.deepcopy(TELEMETRY[backend]), "project_url": None}  # a fixture carries no real address
+                "request_telemetry": copy.deepcopy(TELEMETRY[backend]), "project_url": None}  # a scenario file carries no address (the generator's test looks for one); the window's fixture adds the engines' own, `fixtureEngines.ts`
     return [entry("llama-cpp"),
             entry("strata",
                   requirements=["Linux on a 64-bit PC and an NVIDIA graphics card with driver 575.51 or newer."],
@@ -905,7 +970,7 @@ def added_ms(rows):
     return out
 
 
-def product(rows, dashboard, *, configured=True, jobs=(), error=None, vllm=False, settings=None):
+def product(rows, dashboard, *, configured=True, jobs=(), error=None, vllm=False, settings=None, demo=False):
     summaries = [{"key": r["key"], "display_name": r["display_name"], "backend": r["backend_kind"],
                   "runtime_id": RUNTIME_IDS[r["backend_kind"]],
                   "artifact": r["local_path"] or "", "model_ref": r["model_ref"], "context": r["context"],
@@ -924,11 +989,14 @@ def product(rows, dashboard, *, configured=True, jobs=(), error=None, vllm=False
                   "downloads": f"{STORE}/downloads",
                   "logs": f"{STORE}/logs", "feeds": f"{STORE}/feeds",
                   "socket": "$XDG_RUNTIME_DIR/inference-brain/control.sock"},
-        "catalog": {"toml": catalog_toml(rows) if configured else "", "settings": saved,
+        "catalog": {"toml": catalog_toml(sorted(rows, key=lambda r: r["key"] != DEMO_KEY) if demo else rows) if configured else "",
+                    "settings": saved,
                     "models": summaries if configured else [], "configured": configured},
-        "runtimes": runtimes(present=configured, vllm=vllm),
-        "hardware": {"os": "linux", "architecture": "x86_64", "cpu_threads": 32, "cpu_name": "Synthetic test CPU", "memory_bytes": RAM_BYTES,
-                     "gpu": [{"name": "Synthetic test GPU", "memory_mib": GPU_MIB, "driver": "000.00", "compute_cap": "0.0"}],
+        "runtimes": runtimes(present=configured, vllm=vllm, demo=demo),
+        "hardware": {"os": "linux", "architecture": "x86_64", "cpu_threads": 16, "cpu_name": CPU_NAME,
+                     "memory_bytes": DEMO_RAM_MIB * MIB if demo else RAM_BYTES,
+                     "gpu": [{"name": GPU_NAME, "memory_mib": DEMO_GPU_MIB if demo else GPU_MIB, "driver": DRIVER,
+                              "compute_cap": "12.0"}],
                      "tools": [{"name": "git", "path": "/usr/bin/git"}, {"name": "python3", "path": "/usr/bin/python3"}],
                      "notes": []},
         "support": support(),
@@ -974,7 +1042,7 @@ KNOBS = (
 )
 
 
-def preview_of(rows, dashboard):
+def preview_of(rows, dashboard, ram_mib=RAM_BYTES // MIB):
     """The fixture's `profile_preview` of the row the scenario is about, `None` with no catalog.
 
     The estimate is the arithmetic the daemon publishes for a row that has never run
@@ -1027,7 +1095,7 @@ def preview_of(rows, dashboard):
                      "engine_mib": engine, "other_mib": 0, "total_mib": total},
         "max_context": None,
         "gpu": {"total_mib": GPU_MIB, "free_mib": free, "held_by_model_mib": held},
-        "ram": {"total_mib": RAM_BYTES // MIB, "free_mib": RAM_BYTES // MIB - 8192},
+        "ram": {"total_mib": ram_mib, "free_mib": ram_mib - 8192},
         "verdict": verdict,
         "knobs": knobs_of(row, context),
         "effective_args": command_of(row),
@@ -1065,7 +1133,7 @@ def command_of(row):
     ]
 
 
-def with_host_memory(dashboard):
+def with_host_memory(dashboard, total_mib=RAM_BYTES // MIB):
     """The `host` component beside the CPU's power: the machine's installed memory and what stands
     in use of it, as the daemon reads both from the kernel (`memory_total_mib` is `MemTotal`,
     `memory_used_mib` the total less `MemAvailable`). The model's part of the use is the board's
@@ -1079,8 +1147,10 @@ def with_host_memory(dashboard):
     host = dashboard.setdefault("host", {})
     board = dashboard.get("gpu") or {}
     model = board.get("model_rss_mib") if board.get("available") else None
-    host["memory_total_mib"] = RAM_BYTES // MIB
-    host["memory_used_mib"] = min(RAM_BYTES // MIB, HOST_OTHER_MIB + (model if model is not None else 0))
+    if board.get("name") is not None:
+        board["name"] = GPU_NAME
+    host["memory_total_mib"] = total_mib
+    host["memory_used_mib"] = min(total_mib, HOST_OTHER_MIB + (model if model is not None else 0))
     return dashboard
 
 
@@ -1096,12 +1166,12 @@ def request_log_of(dashboard):
 
 
 def scenario(name, summary, dashboard, rows, *, connection="connected", hist, gate, jobs=(), error=None,
-             configured=True, vllm=False, settings=None):
+             configured=True, vllm=False, settings=None, demo=False, preview_of_row=None):
     return {
         "scenario": name,
         "summary": summary,
         "connection": connection,
-        "dashboard": with_host_memory(dashboard),
+        "dashboard": with_host_memory(dashboard, DEMO_RAM_MIB if demo else RAM_BYTES // MIB),
         "gateway": gate,
         "telemetry_history": hist,
         # The body of `GET /telemetry/requests`: this launch's finished requests, newest first, and
@@ -1109,8 +1179,9 @@ def scenario(name, summary, dashboard, rows, *, connection="connected", hist, ga
         # is as long as the ring it published — the point of the read is the shape, not more hours.
         "request_history": request_log_of(dashboard),
         "product": product(rows, dashboard, configured=configured, jobs=jobs, error=error, vllm=vllm,
-                           settings=settings),
-        "preview": preview_of(rows, dashboard),
+                           settings=settings, demo=demo),
+        "preview": preview_of(rows, preview_of_row if preview_of_row is not None else dashboard,
+                              DEMO_RAM_MIB if demo else RAM_BYTES // MIB),
     }
 
 
@@ -1121,9 +1192,14 @@ def build():
     first = rows[0]["key"]
     out = {}
 
-    ready = with_sidecar_on_cpu(with_models(copy.deepcopy(running), rows))
-    out["ready"] = scenario("ready", "The model runs; eight models in the catalog, one downloading.", ready, rows,
-                            hist=history(base_history, wander=True), gate=gateway(), jobs=[download_job(rows)])
+    # `ready` is the demo PC: the model that runs is the pair the library recommends there, and it comes
+    # behind the eight rows the model page tests (its preview stays the one of the first of them).
+    demo_rows = rows + [demo_row(running)]
+    plain = with_models(copy.deepcopy(running), rows)
+    ready = with_sidecar_on_cpu(demo_dashboard(with_models(copy.deepcopy(running), demo_rows)))
+    out["ready"] = scenario("ready", "The model runs; nine models in the catalog, one downloading.", ready, demo_rows,
+                            hist=history(base_history, wander=True), gate=gateway(), jobs=[download_job(rows)],
+                            demo=True, preview_of_row=plain)
 
     loading = with_models(renamed(load("loading")), rows)
     out["loading"] = scenario("loading", "A model is being loaded; the engine reports how far.", loading, rows,

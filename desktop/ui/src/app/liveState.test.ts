@@ -48,7 +48,7 @@ describe('the live state of every scenario', () => {
     // A state is never told by its glyph alone: every kind of the scenarios has its own words.
     expect(new Set([...kinds.values()].map((state) => state.label)).size).toBe(kinds.size);
     expect(describeLive(await live('ready'), english)).toEqual({
-      name: 'Aster 35B-A3B',
+      name: 'Swift 1.5 IQ3_S',
       state: 'Ready',
       detail: 'Ready · GPU · :8081',
     });
@@ -98,7 +98,7 @@ describe('the live state of every scenario', () => {
     expect(liveStateOf({ connection: 'unknown', dashboard: null, product: null }).kind).toBe('connecting');
     expect(describeLive(await live('daemon-gone'), english)).toMatchObject({ name: 'Background service', state: 'Not answering' });
     // The last numbers stay while it is late.
-    expect((await live('ready', 'lost')).model?.name).toBe(ready.dashboard === null ? '' : 'Aster 35B-A3B');
+    expect((await live('ready', 'lost')).model?.name).toBe(ready.dashboard === null ? '' : 'Swift 1.5 IQ3_S');
   });
 
   it('wants a banner for a daemon that is gone or late, and for nothing else', () => {

@@ -28,9 +28,9 @@ describe('the fallback model of the head', () => {
   });
 
   it('is the running model when the catalog names it as the fallback: the switch would change nothing', async () => {
-    const { live, dashboard } = await state('ready', withFallback('aster-35b-a3b'));
+    const { live, dashboard } = await state('ready', withFallback('strata-swift-1-5-iq3-s'));
 
-    expect(fallbackOf(live, dashboard)).toEqual({ key: 'aster-35b-a3b', name: 'Aster 35B-A3B', active: true });
+    expect(fallbackOf(live, dashboard)).toEqual({ key: 'strata-swift-1-5-iq3-s', name: 'Swift 1.5 IQ3_S', active: true });
   });
 
   it('is named by its key when the model list does not hold it', async () => {

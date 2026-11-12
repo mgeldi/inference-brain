@@ -31,7 +31,7 @@ describe('the settings a scenario starts with', () => {
     const { product, dashboard } = await loadScenario('ready');
     const seeded = withDefaultSettings(product, dashboard);
 
-    expect(seeded.catalog.settings).toMatchObject({ default_model: 'aster-35b-a3b', fallback_model: 'gale-code-24b', model_dir: '~/.local/share/inference-brain/models', default_port: 8081 });
+    expect(seeded.catalog.settings).toMatchObject({ default_model: 'strata-swift-1-5-iq3-s', fallback_model: 'gale-code-24b', model_dir: '~/.local/share/inference-brain/models', default_port: 8081 });
   });
 
   it('leave a setting the catalog already has as it is, and name no fallback that is the default itself', async () => {
@@ -102,7 +102,7 @@ describe('the fixture API', () => {
     await fixture.dispatch({ action: 'save_settings', settings: { fallback_model: null } });
 
     expect((await fixture.productSnapshot()).catalog.settings).not.toHaveProperty('fallback_model');
-    expect((await fixture.dashboard()).status.fallback_model).toBe('aster-35b-a3b');
+    expect((await fixture.dashboard()).status.fallback_model).toBe('strata-swift-1-5-iq3-s');
   });
 
   it('set_default_model moves the default of both', async () => {
@@ -120,13 +120,13 @@ describe('the fixture API', () => {
 
     const job = await ended(fixture, id);
     expect([job?.status, job?.error]).toEqual(['failed', 'unknown model: absent']);
-    expect((await fixture.productSnapshot()).catalog.settings.default_model).toBe('aster-35b-a3b');
-    expect((await fixture.dashboard()).models.default_model).toBe('aster-35b-a3b');
+    expect((await fixture.productSnapshot()).catalog.settings.default_model).toBe('strata-swift-1-5-iq3-s');
+    expect((await fixture.dashboard()).models.default_model).toBe('strata-swift-1-5-iq3-s');
   });
 
   it('removing the default model moves the default in the saved catalog as well', async () => {
     const fixture = await open('?scenario=ready');
-    await fixture.dispatch({ action: 'remove_model', key: 'aster-35b-a3b', delete_artifact: false });
+    await fixture.dispatch({ action: 'remove_model', key: 'strata-swift-1-5-iq3-s', delete_artifact: false });
 
     const first = (await fixture.productSnapshot()).catalog.models[0]?.key;
     expect(first).toBeDefined();

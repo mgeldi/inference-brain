@@ -67,7 +67,7 @@ async function shoot(page: Page, name: string): Promise<void> {
 
 test.describe('the select', () => {
   test('lists the runtimes that can read the file, with version, the current one, and the missing program disabled', async ({ page }) => {
-    await open(page, 'scenario=ready&lang=en');
+    await open(page, 'scenario=resident&lang=en');
     await expect(select(page)).toContainText(BUILT);
     await select(page).click();
     const options = page.getByRole('option');
@@ -83,7 +83,7 @@ test.describe('the select', () => {
   });
 
   test('a missing program cannot be chosen and nothing is sent', async ({ page }) => {
-    await open(page, 'scenario=ready&lang=en');
+    await open(page, 'scenario=resident&lang=en');
     await record(page);
     await select(page).click();
     const gone = page.getByRole('option', { name: GONE_RE });
@@ -96,7 +96,7 @@ test.describe('the select', () => {
 
 test.describe('the switch', () => {
   test('asks with its own confirm, saves through set_model_engine, and a running model is asked to restart', async ({ page }) => {
-    await open(page, 'scenario=ready&lang=en');
+    await open(page, 'scenario=resident&lang=en');
     await record(page);
     await select(page).click();
     await page.getByRole('option', { name: FORK_RE }).click();
@@ -120,7 +120,7 @@ test.describe('the switch', () => {
   });
 
   test('the bar shows none of it: the engine is not a staged edit', async ({ page }) => {
-    await open(page, 'scenario=ready&lang=en');
+    await open(page, 'scenario=resident&lang=en');
     await record(page);
     await select(page).click();
     await page.getByRole('option', { name: FORK_RE }).click();
@@ -132,7 +132,7 @@ test.describe('the switch', () => {
 
   test('a model that does not run gets the saved toast and asks for no restart', async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'dark' });
-    await page.goto('/?scenario=ready&theme=dark&lang=en&mode=expert#/models/dune-scout-17b');
+    await page.goto('/?scenario=resident&theme=dark&lang=en&mode=expert#/models/dune-scout-17b');
     await ready(page);
     await expect(page.locator('#md-engine')).toBeVisible();
     await record(page);
@@ -145,7 +145,7 @@ test.describe('the switch', () => {
   });
 
   test('a refusal lands in a toast in the service words', async ({ page }) => {
-    await open(page, 'scenario=ready&lang=en');
+    await open(page, 'scenario=resident&lang=en');
     await record(page);
     // The UI disables the missing program, so the shell's refusal is scripted for the fork: the
     // page shows its words and keeps the row where it was.
@@ -166,7 +166,7 @@ test.describe('the switch', () => {
 
 for (const lang of LANGS.filter((code) => code !== 'xx')) {
   test(`the words in ${lang}: the confirm names the fresh history, a missing program is named`, async ({ page }) => {
-    await open(page, `scenario=ready&lang=${lang}`);
+    await open(page, `scenario=resident&lang=${lang}`);
     await record(page);
     await select(page).click();
     await expect(page.getByRole('option', { name: GONE_RE })).toContainText(lang === 'de' ? 'Programm fehlt' : 'Program missing');
@@ -186,7 +186,7 @@ test('the review shots: 1280 x 860 dark, the select open and the confirm, in en 
   const seen = await watch(page, baseURL ?? '');
   await page.setViewportSize({ width: 1280, height: 860 });
   for (const lang of ['en', 'de'] as const) {
-    await open(page, `scenario=ready&lang=${lang}`);
+    await open(page, `scenario=resident&lang=${lang}`);
     await select(page).click();
     await settled(page);
     await shoot(page, `select-open-${lang}`);

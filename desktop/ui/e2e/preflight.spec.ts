@@ -44,7 +44,7 @@ async function decided(page: Page): Promise<void> {
 
 /** The modal over Home, the way the mockup shows it. */
 async function openModal(page: Page, lang: Lang = 'en', theme: Theme = 'dark', hook = false): Promise<void> {
-  await open(page, `scenario=ready&preflight=block&lang=${lang}`, theme);
+  await open(page, `scenario=resident&preflight=block&lang=${lang}`, theme);
   if (hook) await setUpHook(page);
   await restart(page);
   await decided(page);
@@ -252,7 +252,7 @@ test.describe('every way to start a model asks the same modal', () => {
 
   test('Model detail: a restart that applying causes, Simple and Expert', async ({ page }) => {
     for (const mode of ['simple', 'expert']) {
-      await open(page, `scenario=ready&preflight=block&lang=en&mode=${mode}`, 'dark', 'models/aster-35b-a3b');
+      await open(page, `scenario=resident&preflight=block&lang=en&mode=${mode}`, 'dark', 'models/aster-35b-a3b');
       await page.getByRole('slider').focus();
       await page.keyboard.press('ArrowLeft');
       await expect(page.locator('[aria-labelledby="md-rail-title"]')).toHaveAttribute('aria-busy', 'false');
@@ -348,7 +348,7 @@ test.describe('the modal in every theme and language', () => {
 
   test('reduced motion: the dialog does not travel, and it still opens and closes', async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
-    await page.goto('/?scenario=ready&preflight=block&lang=en&theme=dark#/');
+    await page.goto('/?scenario=resident&preflight=block&lang=en&theme=dark#/');
     await ready(page);
     await restart(page);
     await decided(page);
@@ -361,7 +361,7 @@ test.describe('the modal in every theme and language', () => {
 
   test('when no smaller memory fits, the first way that can be taken is the one chosen', async ({ page }) => {
     // A card of 8 GB: not even the smallest memory fits what is free, and the system memory can take the rest.
-    await open(page, 'scenario=ready&preflight=block&lang=en&gpu=8');
+    await open(page, 'scenario=resident&preflight=block&lang=en&gpu=8');
     await restart(page);
     await decided(page);
 
@@ -378,7 +378,7 @@ test.describe('the modal in every theme and language', () => {
 
   test('when nothing can be taken, only leaving and starting anyway are left', async ({ page }) => {
     // The engine cannot place anything in system memory and no memory fits: the primary button has nothing to do.
-    await open(page, 'scenario=ready&preflight=block&lang=en&gpu=8');
+    await open(page, 'scenario=resident&preflight=block&lang=en&gpu=8');
     await page.evaluate(() => {
       const api = Reflect.get(window, 'ibFixture') as { preview: (key: string, edits: { field: string }[]) => Promise<unknown> };
       const original = api.preview.bind(api);

@@ -154,7 +154,7 @@ describe('the sidebar card of a borrower that holds the card', () => {
     const ready = await scenarioOf('ready');
     const stopped = await scenarioOf('stopped-by-user');
 
-    expect(describeLive(ready.live, english).name).toBe('Aster 35B-A3B');
+    expect(describeLive(ready.live, english).name).toBe('Swift 1.5 IQ3_S');
     expect(describeLive(stopped.live, english).detail).toBe('Stopped · on purpose');
     expect(ready.live.lent).toBeNull();
   });

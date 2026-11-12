@@ -744,7 +744,7 @@
    "available": true,
    "cached": true,
    "index": 0,
-   "name": "Synthetic test GPU",
+   "name": "NVIDIA GeForce RTX 5090",
    "gpu_utilization_pct": 0,
    "memory_utilization_pct": 0,
    "memory_total_mib": 32768,
@@ -1134,15 +1134,15 @@
   "hardware": {
    "os": "linux",
    "architecture": "x86_64",
-   "cpu_threads": 32,
-   "cpu_name": "Synthetic test CPU",
+   "cpu_threads": 16,
+   "cpu_name": "AMD Ryzen 7 9800X3D",
    "memory_bytes": 98784247808,
    "gpu": [
     {
-     "name": "Synthetic test GPU",
+     "name": "NVIDIA GeForce RTX 5090",
      "memory_mib": 32768,
-     "driver": "000.00",
-     "compute_cap": "0.0"
+     "driver": "621.14",
+     "compute_cap": "12.0"
     }
    ],
    "tools": [

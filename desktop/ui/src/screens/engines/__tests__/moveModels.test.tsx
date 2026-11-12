@@ -82,14 +82,14 @@ describe('the owner’s PC of the fixture', () => {
     const { product, view } = await owner(3);
     const own = buildOf(view, 'strata');
     const installed = buildOf(view, 'strata-0.9.2');
-    expect(own.models).toBe(3);
+    expect(own.models).toBe(4);
     expect(own.runtime.ownership).toBe('configured');
     expect(installed.models).toBe(0);
     expect(installed.runtime.ownership).toBe('managed');
     expect(installed.runtime.label).toBe('Strata 0.9.2 (cuda13)');
     // Every model of the owner's Strata is a Strata model: a row of another kind cannot sit on it.
     const rows = product.catalog.models.filter((row) => row.runtime_id === 'strata');
-    expect(rows.map((row) => row.backend)).toEqual(['strata', 'strata', 'strata']);
+    expect(rows.map((row) => row.backend)).toEqual(['strata', 'strata', 'strata', 'strata']);
   });
 
   it('is asked for by the page’s query', () => {
@@ -350,27 +350,27 @@ describe('the fixture’s move answers as the product service does', () => {
       from: 'strata',
       to: 'strata-0.9.2',
       backend: 'strata',
-      moved: ['borealis-27b', 'ember-flash', 'halo-e4b'],
+      moved: ['borealis-27b', 'ember-flash', 'halo-e4b', 'strata-swift-1-5-iq3-s'],
       kept: [],
       running: ['ember-flash'],
     });
-    for (const key of ['borealis-27b', 'ember-flash', 'halo-e4b']) expect(runtimeOf(rig.product(), key)).toBe('strata-0.9.2');
+    for (const key of ['borealis-27b', 'ember-flash', 'halo-e4b', 'strata-swift-1-5-iq3-s']) expect(runtimeOf(rig.product(), key)).toBe('strata-0.9.2');
     // Rows of other runtimes are as they were, and the served list shows the moved ones on the new runtime.
     expect(runtimeOf(rig.product(), 'aster-35b-a3b')).toBe('llama-cpp');
-    expect(rig.shown).toEqual([{ keys: ['borealis-27b', 'ember-flash', 'halo-e4b'], runtime: 'strata-0.9.2' }]);
+    expect(rig.shown).toEqual([{ keys: ['borealis-27b', 'ember-flash', 'halo-e4b', 'strata-swift-1-5-iq3-s'], runtime: 'strata-0.9.2' }]);
   });
 
   it('keeps a row the user’s own catalog defines, with its code, and moves the others', async () => {
     const { product } = await owner(3);
     const rig = hostOf(product, { shadowed: ['halo-e4b'] });
     playMoveModels(rig.host, { action: 'move_models', from: 'strata', to: 'strata-0.9.2' });
-    expect(rig.jobs[0]?.outcome.result).toMatchObject({ moved: ['borealis-27b', 'ember-flash'], kept: [{ model: 'halo-e4b', code: 'shadowed' }], running: [] });
+    expect(rig.jobs[0]?.outcome.result).toMatchObject({ moved: ['borealis-27b', 'ember-flash', 'strata-swift-1-5-iq3-s'], kept: [{ model: 'halo-e4b', code: 'shadowed' }], running: [] });
     expect(runtimeOf(rig.product(), 'halo-e4b')).toBe('strata');
   });
 
   it('fails with the list, and changes nothing, when no row can move', async () => {
     const { product } = await owner(3);
-    const rig = hostOf(product, { shadowed: ['halo-e4b', 'borealis-27b', 'ember-flash'] });
+    const rig = hostOf(product, { shadowed: ['halo-e4b', 'borealis-27b', 'ember-flash', 'strata-swift-1-5-iq3-s'] });
     playMoveModels(rig.host, { action: 'move_models', from: 'strata', to: 'strata-0.9.2' });
     const job = rig.jobs[0];
     expect(job?.status).toBe('failed');
@@ -382,10 +382,11 @@ describe('the fixture’s move answers as the product service does', () => {
         { model: 'borealis-27b', code: 'shadowed' },
         { model: 'ember-flash', code: 'shadowed' },
         { model: 'halo-e4b', code: 'shadowed' },
+        { model: 'strata-swift-1-5-iq3-s', code: 'shadowed' },
       ],
     });
     expect(job?.outcome.error).toBe(
-      'no model of runtime `strata` could move to `strata-0.9.2`: borealis-27b (your own catalog defines it), ember-flash (your own catalog defines it), halo-e4b (your own catalog defines it); nothing was changed',
+      'no model of runtime `strata` could move to `strata-0.9.2`: borealis-27b (your own catalog defines it), ember-flash (your own catalog defines it), halo-e4b (your own catalog defines it), strata-swift-1-5-iq3-s (your own catalog defines it); nothing was changed',
     );
     expect(rig.product()).toBe(product);
     expect(rig.shown).toEqual([]);

@@ -31,10 +31,10 @@ function withRow(item: ModelItem, change: Partial<ModelItem['row']>): ModelItem 
 describe('a model that is loaded cannot be removed', () => {
   it('holds back the model the daemon has loaded and the one the approval sidecar runs, and no other', async () => {
     const items = await itemsOf('ready');
-    expect(items.filter(isLoaded).map((item) => item.key)).toEqual(['aster-35b-a3b', 'halo-e4b']);
-    expect(itemOf(items, 'aster-35b-a3b').live?.kind).toBe('ready');
+    expect(items.filter(isLoaded).map((item) => item.key)).toEqual(['halo-e4b', 'strata-swift-1-5-iq3-s']);
+    expect(itemOf(items, 'strata-swift-1-5-iq3-s').live?.kind).toBe('ready');
     expect(itemOf(items, 'halo-e4b').approval).toBe(true);
-    expect(removeStateOf(itemOf(items, 'aster-35b-a3b'))).toEqual({ kind: 'loaded' });
+    expect(removeStateOf(itemOf(items, 'strata-swift-1-5-iq3-s'))).toEqual({ kind: 'loaded' });
     expect(removeStateOf(itemOf(items, 'borealis-27b'))).toEqual({ kind: 'ready' });
   });
 

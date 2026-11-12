@@ -66,14 +66,14 @@ test('the head starts a model that does not run, in the words of the page', asyn
 });
 
 test('a model that runs has no start in its head: the state line says it runs', async ({ page }) => {
-  await openModel(page, 'scenario=ready&lang=en', RUNNING);
+  await openModel(page, 'scenario=resident&lang=en', RUNNING);
 
   await expect(startButton(page, /^Start$/)).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Unload' })).toBeVisible();
 });
 
 test('when another model runs the head asks to switch to this one', async ({ page }) => {
-  await openModel(page, 'scenario=ready&lang=en', OTHER);
+  await openModel(page, 'scenario=resident&lang=en', OTHER);
 
   await expect(startButton(page, /^Switch to this model$/)).toBeVisible();
 });
@@ -130,7 +130,7 @@ test('a save that changes no argument is saved without a question', async ({ pag
 });
 
 test('a save that does change the arguments is still asked about first', async ({ page }) => {
-  await openModel(page, 'scenario=ready&lang=en', LIFTS);
+  await openModel(page, 'scenario=resident&lang=en', LIFTS);
 
   await preset(page).getByRole('radio', { name: 'Balanced' }).click();
   await expect(page.locator('[aria-labelledby="md-rail-title"]')).toHaveAttribute('aria-busy', 'false');
@@ -187,7 +187,7 @@ test('the toast of a model stopped outside asks why only where a crash folder ca
   await expect(toasts(page).filter({ hasText: 'stopped unexpectedly and remains stopped' }).getByRole('button', { name: 'Why?' })).toBeVisible();
 
   // The same words over a scenario that names no crash folder: no question, because nothing can be read.
-  await open(page, 'scenario=ready&lang=en', RUNNING, '#/');
+  await open(page, 'scenario=resident&lang=en', RUNNING, '#/');
   await push(page, notice);
   await expect(toasts(page).filter({ hasText: 'stopped unexpectedly and remains stopped' })).toBeVisible();
   await expect(toasts(page).getByRole('button', { name: 'Why?' })).toHaveCount(0);

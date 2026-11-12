@@ -35,7 +35,7 @@ const WORDS = {
     remove: 'Remove',
     removeEntry: 'Remove from configuration',
     ask: 'Remove Strata from the configuration?',
-    refusal: 'Models run on it: Ember Flash. Nothing was changed.',
+    refusal: 'Models run on it: Ember Flash, Swift 1.5 IQ3_S. Nothing was changed.',
     hint: 'A model moves to another engine on its own page',
   },
   de: {
@@ -50,7 +50,7 @@ const WORDS = {
     remove: 'Entfernen',
     removeEntry: 'Aus der Konfiguration entfernen',
     ask: 'Strata aus der Konfiguration entfernen?',
-    refusal: 'Modelle laufen darauf: Ember Flash. Nichts wurde geändert.',
+    refusal: 'Modelle laufen darauf: Ember Flash, Swift 1.5 IQ3_S. Nichts wurde geändert.',
     hint: 'Ein Modell zieht auf seiner eigenen Seite',
   },
 } as const;

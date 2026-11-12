@@ -107,7 +107,7 @@ describe('cost_column_comes_from_the_routing_view_not_a_constant', () => {
         expect(modelLine(view, i18n)).not.toMatch(/roles\./);
       }
     }
-    const worker = viewOf({ name: 'worker', model: 'aster-35b-a3b', mode: 'instruct' }, context);
+    const worker = viewOf({ name: 'worker', model: 'strata-swift-1-5-iq3-s', mode: 'instruct' }, context);
     expect(costWords(worker.cost, createI18n('en')).text).toBe(`Restart ~8${NBSP}s, another mode`);
     expect(modelLine(worker, createI18n('de'))).toBe('Ohne Denken · anderer Modus');
   });
@@ -179,9 +179,9 @@ describe('set_and_clear_dispatch_the_role_actions', () => {
       if (event.kind === 'product') jobs.splice(0, jobs.length, ...event.snapshot.jobs);
     });
 
-    const set = await api.dispatch(saveAction({ name: 'planner', model: 'aster-35b-a3b', mode: 'thinking' }));
+    const set = await api.dispatch(saveAction({ name: 'planner', model: 'strata-swift-1-5-iq3-s', mode: 'thinking' }));
     const roles = (await api.dashboard()).models.roles;
-    expect(roles.planner).toEqual({ model: 'aster-35b-a3b', mode: 'thinking' });
+    expect(roles.planner).toEqual({ model: 'strata-swift-1-5-iq3-s', mode: 'thinking' });
     const assigned = RoleAssignedSchema.parse(jobs.find((job) => job.id === set)?.result);
     expect(assigned.mode_conflict).toBe(true);
     expect(assigned.other_roles.map((role) => role.name)).toEqual(['orchestrator', 'worker']);

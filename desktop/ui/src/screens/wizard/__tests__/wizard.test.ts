@@ -104,7 +104,7 @@ describe('a_finished_engine_step_is_skipped_on_resume', () => {
   });
 
   it('names the model the app works with when the person has not chosen one in this window', async () => {
-    expect(fallbackModel(await scene('ready'))).toBe('aster-35b-a3b');
+    expect(fallbackModel(await scene('ready'))).toBe('strata-swift-1-5-iq3-s');
     expect(fallbackModel(await scene('empty'))).toBeNull();
   });
 });
@@ -120,8 +120,8 @@ describe('the registered build of an engine', () => {
 describe('what the first step says of the PC', () => {
   it('reads the card, the driver and the memory, and WSL2 only on Windows', async () => {
     const linux = pcFactsOf((await scene('empty', 'linux')).product.hardware);
-    expect(linux.gpu).toEqual({ name: 'Synthetic test GPU', gb: 32 });
-    expect(linux.driver).toBe('000.00');
+    expect(linux.gpu).toEqual({ name: 'NVIDIA GeForce RTX 5090', gb: 32 });
+    expect(linux.driver).toBe('621.14');
     expect(linux.ramGb).toBeCloseTo(92, 0);
     expect(linux.wsl).toBeNull();
     expect(pcFactsOf((await scene('empty', 'windows')).product.hardware).wsl).toBe('missing');
@@ -192,10 +192,10 @@ describe('the cards of the model step', () => {
     // The Aster suggestion is the row the catalog has: one card, here, and the recommended one.
     expect(entries[0]).toMatchObject({ id: 'aster-35b-a3b-balanced', recommended: true });
     expect(entries[0]?.row?.key).toBe('aster-35b-a3b');
-    // Five models are here (one of them no suggestion names); the sixth card is a suggestion that is not.
-    expect(entries.slice(0, 5).every((entry) => entry.row !== null)).toBe(true);
-    expect(entries.map((entry) => entry.row?.key ?? null).slice(0, 5)).toContain('ember-flash');
-    expect(entries[5]?.row).toBeNull();
+    // Six models are here (two of them no suggestion names, Swift is one): they fill the cards.
+    expect(entries.slice(0, 6).every((entry) => entry.row !== null)).toBe(true);
+    expect(entries.map((entry) => entry.row?.key ?? null).slice(0, 6)).toContain('ember-flash');
+    expect(entries[5]?.row?.key).toBe('strata-swift-1-5-iq3-s');
     expect(firstChoice(entries)).toBe('aster-35b-a3b');
     expect(leftOut(entries, rows)).toBe(0);
   });

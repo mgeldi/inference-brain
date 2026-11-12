@@ -53,7 +53,9 @@ test.describe('the_engines_of_the_configuration_are_installed_engines', () => {
     await expect(row(page, 'ninfer').locator('[data-glyph]')).toHaveAttribute('data-glyph', 'ready');
     await expect(row(page, 'llama-cpp').locator('[data-glyph]')).toHaveAttribute('data-glyph', 'ready');
     await expect(row(page, 'vllm').locator('[data-glyph]')).toHaveAttribute('data-glyph', 'failed');
-    await expect(row(page, 'llama-cpp').locator('[data-in-use]')).toHaveText('In use');
+    await expect(row(page, 'strata').locator('[data-in-use]')).toHaveText('In use');
+    // The model that runs, Swift, runs on Strata: llama.cpp is configured and healthy, and not in use.
+    await expect(row(page, 'llama-cpp').locator('[data-in-use]')).toHaveCount(0);
     await expect(row(page, 'ninfer').locator('[data-in-use]')).toHaveCount(0);
   });
 

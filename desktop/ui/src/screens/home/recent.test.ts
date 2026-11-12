@@ -19,7 +19,7 @@ describe('the recent events of the start page', () => {
     const items = recentEvents(dashboard, dashboard.sampled_at_ms ?? 0, english);
 
     expect(items.map((item) => item.title)).toEqual([
-      'Started Aster 35B-A3B',
+      'Started Swift 1.5 IQ3_S',
       'Stopped Borealis 27B',
       'Started Borealis 27B',
       'Background service started',

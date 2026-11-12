@@ -201,13 +201,14 @@ describe('the recommended order', () => {
     ]);
   });
 
-  it('the ready scenario: the model that runs well here leads, and the seven others keep the fit order', async () => {
+  it('the ready scenario: the model that runs well here leads, and the eight others keep the fit order', async () => {
     const items = await itemsOf('ready');
     // Only aster runs well here: the card's verdict is `gpu` and its model history measured 128
     // tokens per second. The two rows in system memory answer `medium`, which is not the 15 tokens
     // per second this order asks for; the FreeToken rows and the download have no verdict at all.
     // The two in system memory stand by their total parameters (Ember 235, Dune Scout 109).
     expect(keys(ordered(items, 'recommended', 'en'))).toEqual([
+      'strata-swift-1-5-iq3-s',
       'aster-35b-a3b',
       'ember-flash',
       'dune-scout-17b',
