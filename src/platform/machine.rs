@@ -190,19 +190,19 @@ pub(crate) struct HostMemory {
     pub(crate) available_bytes: Option<u64>,
     /// Commit charge still available (Windows `ullAvailPageFile`); `None` elsewhere.
     pub(crate) commit_available_bytes: Option<u64>,
-    /// Whether the commit limit is fixed (`platform::pagefile`): `Some(false)` where Windows may
-    /// grow the page file, `None` where it cannot be read and on other systems.
-    pub(crate) commit_limit_fixed: Option<bool>,
+    /// What the page files make of the commit limit (`platform::pagefile`); `Unknown` where the
+    /// setting cannot be read and on other systems.
+    pub(crate) commit_limit: crate::platform::pagefile::CommitLimit,
 }
 
 impl HostMemory {
-    /// The commit still available where it is a limit a launch can run into: only with a fixed
-    /// commit limit. A page file Windows manages grows when the charge reaches it (measured: 6 to
-    /// 20 GiB while the largest Strata model started, the system stayed usable), and a setting that
-    /// cannot be read says nothing, so neither answers a figure a caution could be drawn from.
+    /// The commit a launch can have where that is a limit it can run into: the free commit with a
+    /// fixed limit, plus what custom page files may still grow by. A page file Windows manages
+    /// grows when the charge reaches it (measured: 6 to 20 GiB while the largest Strata model
+    /// started, the system stayed usable), and a setting that cannot be read says nothing, so
+    /// neither answers a figure a caution could be drawn from.
     pub(crate) fn limiting_commit_bytes(&self) -> Option<u64> {
-        self.commit_available_bytes
-            .filter(|_| self.commit_limit_fixed == Some(true))
+        self.commit_limit.limiting(self.commit_available_bytes?)
     }
 }
 
@@ -229,7 +229,7 @@ pub(crate) fn host_memory() -> Option<HostMemory> {
         // The commit still available to this process: a page file that could grow is not counted,
         // and a running model's charge is already taken out of it.
         commit_available_bytes: Some(status.ullAvailPageFile),
-        commit_limit_fixed: crate::platform::pagefile::commit_limit_fixed(),
+        commit_limit: crate::platform::pagefile::commit_limit(),
     })
 }
 
@@ -242,7 +242,7 @@ fn host_memory_at(path: &Path) -> Option<HostMemory> {
         total_bytes: meminfo_bytes(&text, "MemTotal")?,
         available_bytes: meminfo_bytes(&text, "MemAvailable"),
         commit_available_bytes: None,
-        commit_limit_fixed: None,
+        commit_limit: crate::platform::pagefile::CommitLimit::Unknown,
     })
 }
 

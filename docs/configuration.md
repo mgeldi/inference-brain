@@ -1496,10 +1496,11 @@ the same kind the engine with the better place in the engine ranking stays.
   pair without one (it is never the top while one without exists) and stays in its engine's list,
   unless a curated `balanced` statement applies to this class: then the caution is shown but does
   not demote the pair.
-  The free commit counts only where the commit limit is fixed: a page file of one size (the
-  `PagingFiles` value of `Memory Management`, initial equal to maximum) or none. A page file Windows
-  manages, a custom size that may grow, a setting that cannot be read and a host that reports no
-  commit (Linux) caution nothing (`platform::pagefile`).
+  The free commit counts where the commit limit has a ceiling: a page file of one size (the
+  `PagingFiles` value of `Memory Management`, initial equal to maximum) or none counts the free
+  commit; a custom size below its maximum counts the free commit plus what each file may still grow
+  by (maximum less initial). A page file Windows manages, a setting that cannot be read and a host
+  that reports no commit (Linux) caution nothing (`platform::pagefile`).
 - **The speed.** A figure is **measured** when a [tuning recipe](#tuning-recipes) with
   `status = "measured"` and a `[throughput]` measured this model (`model.repo` and `model.file`) on
   this engine on a rig of this PC's class: the same class rule as the engine recommendation

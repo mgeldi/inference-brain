@@ -11,6 +11,7 @@ use super::synthetic::{Fixture, machine_mib, shipped_offers};
 use super::types::{PairRecommendation, PairRole};
 use crate::backend_kind::BackendKind;
 use crate::platform::machine::HostMemory;
+use crate::platform::pagefile::CommitLimit;
 use crate::product::engine_recommendation::Evidence;
 use crate::product::recipes::tuning;
 
@@ -21,13 +22,13 @@ const BETTER: &str = "strata-unsloth-ud-iq4-xs";
 /// The free commit the maintainer's PC showed with a 6 GiB page file: far below every charge.
 const TIGHT_MIB: u64 = 60 * 1024;
 
-/// The maintainer's host with `TIGHT_MIB` of commit free and the page file as `fixed` says.
-fn host(fixed: Option<bool>) -> HostMemory {
+/// The maintainer's host with `TIGHT_MIB` of commit free and the page file as `limit` says.
+fn host(limit: CommitLimit) -> HostMemory {
     HostMemory {
         total_bytes: 95_862 * MIB,
         available_bytes: Some(80_000 * MIB),
         commit_available_bytes: Some(TIGHT_MIB * MIB),
-        commit_limit_fixed: fixed,
+        commit_limit: limit,
     }
 }
 
@@ -70,7 +71,7 @@ fn cautioned(recommendation: &PairRecommendation, id: &str) -> bool {
 
 #[test]
 fn a_page_file_windows_manages_cautions_none_of_the_strata_pairs() {
-    let recommendation = shipped_on(host(Some(false)));
+    let recommendation = shipped_on(host(CommitLimit::Managed));
     for id in [SWIFT, FASTER, BETTER] {
         assert!(!cautioned(&recommendation, id), "{id}");
     }
@@ -78,7 +79,7 @@ fn a_page_file_windows_manages_cautions_none_of_the_strata_pairs() {
 
 #[test]
 fn a_setting_that_cannot_be_read_cautions_nothing() {
-    let recommendation = shipped_on(host(None));
+    let recommendation = shipped_on(host(CommitLimit::Unknown));
     for id in [SWIFT, FASTER, BETTER] {
         assert!(!cautioned(&recommendation, id), "{id}");
     }
@@ -86,14 +87,22 @@ fn a_setting_that_cannot_be_read_cautions_nothing() {
 
 #[test]
 fn a_fixed_page_file_the_charge_would_pass_cautions_and_keeps_the_ranking() {
-    let recommendation = shipped_on(host(Some(true)));
+    let recommendation = shipped_on(host(CommitLimit::Fixed));
     assert!(cautioned(&recommendation, SWIFT));
 }
 
 #[test]
 fn only_a_fixed_limit_answers_a_free_commit() {
-    assert_eq!(limiting_commit_mib(Some(host(Some(true)))), Some(TIGHT_MIB));
-    assert_eq!(limiting_commit_mib(Some(host(Some(false)))), None);
-    assert_eq!(limiting_commit_mib(Some(host(None))), None);
+    assert_eq!(
+        limiting_commit_mib(Some(host(CommitLimit::Fixed))),
+        Some(TIGHT_MIB)
+    );
+    assert_eq!(limiting_commit_mib(Some(host(CommitLimit::Managed))), None);
+    assert_eq!(limiting_commit_mib(Some(host(CommitLimit::Unknown))), None);
+    // A custom size of 2 to 8 GiB: the free commit and the 6 GiB the file may still grow by.
+    assert_eq!(
+        limiting_commit_mib(Some(host(CommitLimit::GrowsBy(6_144 * MIB)))),
+        Some(TIGHT_MIB + 6_144)
+    );
     assert_eq!(limiting_commit_mib(None), None);
 }
