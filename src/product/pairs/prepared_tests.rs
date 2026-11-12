@@ -6,6 +6,7 @@ use super::judge::card_reserve;
 use super::offer::Offer;
 use super::prepared::{ExpandError, Places, expand, places, row_fields, runs, unknown_word};
 use super::synthetic::{PREPARED_TAIL, prepared_file};
+use crate::launcher::fit::screen_reserve;
 use std::path::{Path, PathBuf};
 
 const DIGEST: &str = "d98cdcbd03e17ce47681435b5150e34c1417f50b5c0019dd560e4882c5745785";
@@ -126,6 +127,25 @@ fn runs_fill_every_step_in_order() {
             format!("{}/split", text("m.prepared")),
         ]
     );
+}
+
+#[test]
+fn every_row_the_setup_writes_reaches_the_floor_of_the_screen_reserve() {
+    // A hand-written Pack row below this floor carries `reserve_short`; the setup's never does.
+    let text = prepared_file(PREPARED_TAIL).replace(
+        "row_args = [\"--model\", \"{model}\"]",
+        "row_args = [\"--model\", \"{model}\", \"--vram-reserve-mib\", \"{reserve}\"]",
+    );
+    let offer = check::parse("p.toml", &text).expect("valid").remove(0);
+    for card in [4_096, 12_288, 24_576, 32_607, 98_304] {
+        let row = row_fields(&offer, &here(&offer), Some(card)).expect("expands");
+        let stated: u64 = row.last().expect("the reserve").parse().expect("a number");
+        assert!(
+            stated >= screen_reserve::floor_mib(card),
+            "{card} MiB: {stated}"
+        );
+    }
+    assert_eq!(screen_reserve::floor_mib(32_607), 2_037);
 }
 
 #[test]

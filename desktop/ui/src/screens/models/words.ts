@@ -56,14 +56,13 @@ export function verdictOf(item: ModelItem, i18n: I18n): Verdict {
     return { tone: 'tight', label: commitTightWords(i18n, fit.commitTight.needsMib, fit.commitTight.freeMib) };
   }
   if (fit.reserveShort && (fit.kind === 'gpu' || fit.kind === 'system')) {
-    // One line: the commit caution above has precedence. The notice names the figures only.
-    return {
-      tone: 'tight',
-      label: i18n.t('models.fit.reserveShort', {
-        stated: i18n.format.number(fit.reserveShort.statedMib),
-        floor: i18n.format.number(fit.reserveShort.floorMib),
-      }),
-    };
+    // The verdict and its tone stay; the notice (figures only) is added to the one line, and the
+    // commit caution above has precedence.
+    const notice = i18n.t('models.fit.reserveShort', {
+      stated: i18n.format.number(fit.reserveShort.statedMib),
+      floor: i18n.format.number(fit.reserveShort.floorMib),
+    });
+    return { tone: TONE[fit.kind], label: `${i18n.t(fit.kind === 'gpu' ? 'models.fit.gpu' : 'models.fit.system')} · ${notice}` };
   }
   const tone = TONE[fit.kind];
   switch (fit.kind) {

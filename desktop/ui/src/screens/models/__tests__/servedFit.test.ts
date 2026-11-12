@@ -172,13 +172,14 @@ describe('the words of a served verdict', () => {
     expect(verdictOf(item, createI18n('de')).label).toContain('Windows die Auslagerungsdatei vergrößern kann');
   });
 
-  it('a placed row with a short screen reserve is tight and names the figures, and the commit caution comes first', async () => {
+  it('a placed row with a short screen reserve keeps its verdict and tone and adds the figures, and the commit caution comes first', async () => {
     const short = { ...served('gpu', RESIDENT), reserve_short: { stated_mib: 700, floor_mib: 2037 } };
     const item = find((await withFits({ [ITEM]: short })).items, ITEM);
     expect(item.fit.kind).toBe('gpu');
+    const plain = verdictOf(find((await withFits({ [ITEM]: served('gpu', RESIDENT) })).items, ITEM), createI18n('en'));
     const en = verdictOf(item, createI18n('en'));
-    expect(en.tone).toBe('tight');
-    expect(en.label).toBe('Reserve for screen and browser: 700 MiB stated, the setup uses 2,037 MiB.');
+    expect(en.tone).toBe(plain.tone);
+    expect(en.label).toBe(`${plain.label} · Reserve for screen and browser: 700 MiB stated, the setup uses 2,037 MiB.`);
     expect(verdictOf(item, createI18n('de')).label).toContain('700 MiB angegeben, die Einrichtung nimmt 2.037 MiB');
     const both = { ...short, commit_tight: { needs_mib: 78592, free_mib: 76186 } };
     const first = find((await withFits({ [ITEM]: both })).items, ITEM);
