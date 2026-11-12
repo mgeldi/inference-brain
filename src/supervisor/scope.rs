@@ -4,7 +4,9 @@
 //! `oom_score_adj` it gives the same process. The outcome is an event and nothing else: a host
 //! with no user manager (a container, a distribution without systemd, Windows, macOS, a headless
 //! build) keeps the backend in the daemon's control group, exactly as before, and so does a user
-//! manager that refuses. A start is never refused because of a scope (`platform::scope`).
+//! manager that refuses. A start is never refused because of a scope (`platform::scope`). A
+//! platform with no systemd at all (Windows, macOS) records no event: the Linux words would stand
+//! in its event list at every start.
 
 use super::Supervisor;
 use super::events::EventSubject;
@@ -24,11 +26,12 @@ impl Supervisor {
             pid,
             memory_high: self.config.host.backend_memory_high_mib.map(Mib::from),
         };
-        let (kind, severity, message) = scope_event(
-            self.host.process.place_in_scope(&request),
-            &command.model_key,
-            pid,
-        );
+        let outcome = self.host.process.place_in_scope(&request);
+        // A platform with no systemd has nothing to tell at every start (WIN-139).
+        if outcome.as_ref().is_err_and(ScopeError::is_platform_absence) {
+            return;
+        }
+        let (kind, severity, message) = scope_event(outcome, &command.model_key, pid);
         self.record_event(
             kind,
             severity,

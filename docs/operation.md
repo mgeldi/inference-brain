@@ -1643,8 +1643,9 @@ Each placement is one event in the log (`ib events`, `GET /events`): `backend_sc
 (`info`) names the unit, and says so when the manager refused `OOMPolicy`. Where nothing
 is placed the backend stays in the daemon's cgroup, exactly as before, and the start goes
 on; one `backend_scope_unavailable` event says why. It is `info` where there is nothing to
-ask (a container, a distribution without systemd, a build without D-Bus support, Windows,
-macOS, or `INFERENCE_BRAIN_SYSTEMD_SCOPES=off`), and `warn` where the manager was there and
+ask (a container, a distribution without systemd, a build without D-Bus support, or
+`INFERENCE_BRAIN_SYSTEMD_SCOPES=off`; on Windows and macOS, which have no systemd, no event
+is written at all), and `warn` where the manager was there and
 refused, did not answer within two seconds, or did not move the process within two
 seconds. The warning carries the manager's own words. A call that timed out is not
 reported as a failure until the process has been looked at: the manager acts on a call

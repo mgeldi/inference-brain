@@ -221,6 +221,19 @@ impl ScopeError {
     pub(crate) fn is_expected_absence(&self) -> bool {
         matches!(self, Self::Unavailable(_))
     }
+
+    /// The platform has no systemd at all (Windows, macOS): there is nothing to say about scopes on
+    /// it, at every start (WIN-139).
+    #[cfg(not(target_os = "linux"))]
+    pub(crate) fn is_platform_absence(&self) -> bool {
+        matches!(self, Self::Unavailable(Unavailable::Platform))
+    }
+
+    /// Linux has systemd, or says why not in its own words: every outcome is told.
+    #[cfg(target_os = "linux")]
+    pub(crate) fn is_platform_absence(&self) -> bool {
+        false
+    }
 }
 
 /// The systemd user manager as the placement needs it: the one call, and what it reads of the
