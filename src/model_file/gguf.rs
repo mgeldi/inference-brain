@@ -343,6 +343,9 @@ pub(crate) struct GgufFacts {
     /// The second witness of an MTP head: a tensor named `blk.<n>.nextn.*`. `None` when the
     /// tensor-info names were not read, which is an unknown and never an absence.
     pub(crate) nextn_tensor: Option<bool>,
+    /// Whether this file holds the per-layer token-embedding table (`per_layer_token_embd`), which
+    /// a split model keeps in one shard of its choosing. `None` when the names were not read.
+    pub(crate) ple_table: Option<bool>,
     /// The bytes of the model's weights, split into the dense part and the routed experts: read
     /// for [`Want::TensorWeights`] only, and `None` both for a shallower read and for a file whose
     /// tensors are not all weighable (a quantisation type the format's table leaves out, a tensor
@@ -445,11 +448,12 @@ pub(crate) fn named_gguf(path: &Path) -> bool {
         .is_some_and(|extension| extension.eq_ignore_ascii_case("gguf"))
 }
 
-/// What one walk of the tensor-info table found: whether a tensor is an MTP head, the weights as
-/// [`GgufFacts::weights`] and [`GgufFacts::weight_layers`] keep them, and the elements of every
+/// What one walk of the tensor-info table found: whether a tensor is an MTP head or the per-layer
+/// token-embedding table, the weights as [`GgufFacts::weights`] and [`GgufFacts::weight_layers`] keep them, and the elements of every
 /// tensor added up.
 struct TensorScan {
     head: bool,
+    table: bool,
     weights: Option<WeightBytes>,
     layers: Option<WeightLayers>,
     elements: u64,
@@ -499,6 +503,7 @@ pub(crate) fn read_from<R: BufRead>(reader: &mut R, want: Want) -> Result<GgufFa
     if want >= Want::TensorNames {
         let scan = file.tensor_scan(want, facts.block_count)?;
         facts.nextn_tensor = Some(scan.head);
+        facts.ple_table = Some(scan.table);
         facts.weights = scan.weights;
         facts.weight_layers = scan.layers;
         facts.tensor_elements = Some(scan.elements);
@@ -699,6 +704,7 @@ impl<R: BufRead> Gguf<'_, R> {
     ) -> Result<TensorScan, GgufError> {
         let weigh = want == Want::TensorWeights;
         let mut head = false;
+        let mut table = false;
         let mut weights = WeightBytes::default();
         let mut layers = weigh.then(|| WeightLayers::read(block_count)).flatten();
         let mut known = true;
@@ -706,6 +712,7 @@ impl<R: BufRead> Gguf<'_, R> {
         for _ in 0..self.tensors {
             let record = self.tensor_record()?;
             head |= is_nextn_tensor(&record.name);
+            table |= gguf_weights::is_ple_table(&record.name);
             elements = elements.saturating_add(record.elements());
             if weigh {
                 weigh_record(&record, &mut weights, &mut layers, &mut known);
@@ -713,6 +720,7 @@ impl<R: BufRead> Gguf<'_, R> {
         }
         Ok(TensorScan {
             head,
+            table,
             weights: weigh.then_some(weights).filter(|_| known),
             layers,
             elements,

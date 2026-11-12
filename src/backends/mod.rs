@@ -1,7 +1,8 @@
 //! The backend adapters: one module per server the supervisor can launch (`llama_cpp`, `vllm`,
 //! `ninfer`, `freetoken`, `strata`, `polystrata`). Each turns a catalog row, a preset and a launch
 //! request into a `LaunchCommand`, and holds only what is particular to its server. The steps they
-//! share are in `common`.
+//! share are in `common`; `strata_ple` finds the shard of a split Strata model that holds its
+//! per-layer token-embedding table.
 //!
 //! Start at `crate::launcher::build_command`, which picks the adapter of the model's
 //! `BackendKind` from the registry in `adapter`, then at the `build_command` of that backend.
@@ -10,8 +11,8 @@
 //! adapter does not branch on another backend, and a call site asks the capabilities, not the
 //! kind.
 //!
-//! Building a command is pure. It reads the catalog and the request and creates no directory and
-//! starts no process; the preparation a launch needs (cache directory, request log) happens at
+//! Building a command is pure. It reads the catalog, the request and at most the GGUF headers of a
+//! model's shards, and creates no directory and starts no process; the preparation a launch needs (cache directory, request log) happens at
 //! spawn.
 
 pub(crate) mod adapter;
@@ -23,6 +24,7 @@ pub(crate) mod ninfer;
 pub(crate) mod polystrata;
 pub(crate) mod program;
 pub(crate) mod strata;
+pub(crate) mod strata_ple;
 pub(crate) mod vllm;
 
 #[cfg(test)]

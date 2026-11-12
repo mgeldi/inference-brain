@@ -1093,3 +1093,47 @@ fn a_row_edited_in_memory_renders_on_both_adapters() {
         assert_eq!(last_top_k.map(|pair| pair[1].as_str()), Some("7"), "{key}");
     }
 }
+
+/// The fixture's split model (`strata-fixture/model-0000N-of-00002.gguf`) rewritten as two
+/// GGUF shards, the per-layer token-embedding table in shard `table` (0 for none).
+fn split_with_table(config: &Config, table: u32) -> std::path::PathBuf {
+    use crate::testkit::gguf::Gguf;
+    let dir = config.settings.model_dir.join("strata-fixture");
+    for index in 1..=2 {
+        let mut shard = Gguf::new().tensor("blk.0.attn_q.weight", &[8, 8], 1, 0);
+        if index == table {
+            shard = shard.tensor("per_layer_token_embd.weight", &[8, 8], 1, 0);
+        }
+        std::fs::write(
+            dir.join(format!("model-{index:05}-of-00002.gguf")),
+            shard.bytes(),
+        )
+        .unwrap();
+    }
+    dir.join("model-00002-of-00002.gguf")
+}
+
+#[test]
+fn a_split_model_gets_the_shard_that_holds_its_table_and_only_that_one() {
+    let root = TempDir::new("strata-ple-shard");
+    let config = strata_config(&root);
+    let second = split_with_table(&config, 2);
+    let command = launch(&config, STRATA_KEY, "balanced", &[]);
+    let expected = second.display().to_string();
+    assert_eq!(value_of(&command, "--ple-shard"), Some(expected.as_str()));
+
+    // A table in the first shard (Swift) and a stated shard render as they always did.
+    split_with_table(&config, 1);
+    let command = launch(&config, STRATA_KEY, "balanced", &[]);
+    assert_eq!(count_of(&command, "--ple-shard"), 0);
+    split_with_table(&config, 2);
+    let command = launch(&config, STRATA_KEY, "balanced", &["--ple-shard", &expected]);
+    assert_eq!(count_of(&command, "--ple-shard"), 1);
+
+    split_with_table(&config, 0);
+    let error = build_command(&config, &request(STRATA_KEY, "balanced", None, &[])).unwrap_err();
+    assert!(
+        matches!(error, LaunchError::PleTableNotFound { shards: 2, .. }),
+        "{error:?}"
+    );
+}

@@ -7,6 +7,7 @@
 //! (`backend_kind::strata_knobs`), each value judged by the rule of its row; any other option, and
 //! those the adapter sets itself (the spec's `reserved`), is refused with a typed `LaunchError`.
 //! `--pack` is required; `--mtp` is optional (without it the adapter drops `--spec-min-p`, as upstream). `--ple-shard` selects the PLE table's model shard;
+//! without it, a split model whose table is in a later shard gets that shard (`strata_ple`).
 //! `--ple-file` and `--embd-file` come as a pair for separate tables. `--vision` needs the
 //! row's projector, `--image-max-tokens` and `--vram-reserve-mib`. `--expert-profile-kind` and the
 //! vision paths the adapter adds come before the policy.
@@ -120,6 +121,9 @@ fn build_command(
     let root = launch.root;
     let coder = values.get("--expert-profile-kind") == Some(&"coder");
     let mut args = runtime_args(config, model, (root, pack), coder);
+    if !coder && !values.contains_key("--ple-shard") && !values.contains_key("--ple-file") {
+        args.extend(table_shard_args(config, model)?);
+    }
     push_server_identity(&mut args, &launch, context);
     if config.prompt_cache_enabled(model) {
         args.extend(slot_cache_args(config, model));
@@ -172,6 +176,17 @@ fn runtime_args(
         args.extend(["--expert-profile-kind".into(), "coder".into()]);
     }
     args
+}
+
+/// `--ple-shard` for a split model whose per-layer token-embedding table is not in its first
+/// shard (`strata_ple`); nothing for a single file or a table in the first shard, which the
+/// adapter passes as the model itself.
+fn table_shard_args(config: &Config, model: &ModelConfig) -> Result<Vec<String>, LaunchError> {
+    let first = config.settings.model_dir.join(&model.file);
+    let shard = crate::backends::strata_ple::ple_shard(&model.key, &first)?;
+    Ok(shard.map_or_else(Vec::new, |shard| {
+        vec!["--ple-shard".into(), shard.display().to_string()]
+    }))
 }
 
 /// The slot cache and the expert profile the engine learns, both owned by Inference Brain.

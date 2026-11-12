@@ -276,8 +276,11 @@ A Strata row names its split GGUF in `file` and states the pack directory
 (`--pack`) and, optionally, the MTP directory (`--mtp`) in `args`; without `--mtp` the
 adapter leaves out `--spec-min-p` as well, as upstream does. The pack holds `index.txt`,
 `dense.bin` and either `native_experts.txt` or `experts.bin`. For a split GGUF with
-its PLE table in a later shard, such as the original Flash-Next Q2_0, name that
-shard with `--ple-shard`. For a ready-made pack with separate table and embedding
+its PLE table (`per_layer_token_embd.weight`) in a later shard, such as the original
+Flash-Next Q2_0 or Unsloth's UD-IQ4_XS, the launch reads the shards' tensor names and
+passes that shard itself; a split none of whose shards holds the table is refused.
+`--ple-shard` names the shard by hand and wins over the lookup; the coder profile
+leaves the choice to the engine. For a ready-made pack with separate table and embedding
 files, use `--ple-file` and `--embd-file` together. A row with vision needs
 `mmproj` and states `--image-max-tokens` and `--vram-reserve-mib`. The runtime
 entry needs `program` (the Python interpreter) and `runtime_dir` (the Strata

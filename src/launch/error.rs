@@ -122,6 +122,15 @@ pub(crate) enum LaunchError {
     PleWithoutEmbedding,
     #[error("Strata option `--ple-shard` cannot be combined with separate PLE and embedding files")]
     PleShardWithSeparateTables,
+    #[error(
+        "Strata model `{model}`: none of its {shards} shards holds per_layer_token_embd.weight (first shard {})",
+        .first.display()
+    )]
+    PleTableNotFound {
+        model: String,
+        shards: usize,
+        first: PathBuf,
+    },
     #[error("Strata model `{model}` enables vision but has no mmproj")]
     VisionWithoutProjector { model: String },
     #[error("NInfer option `{option}` requires a value")]
@@ -369,6 +378,14 @@ mod tests {
             (
                 LaunchError::PleWithoutEmbedding,
                 "Strata options `--ple-file` and `--embd-file` must be given together",
+            ),
+            (
+                LaunchError::PleTableNotFound {
+                    model: text("m"),
+                    shards: 4,
+                    first: PathBuf::from("/m-00001-of-00004.gguf"),
+                },
+                "Strata model `m`: none of its 4 shards holds per_layer_token_embd.weight (first shard /m-00001-of-00004.gguf)",
             ),
             (
                 LaunchError::VisionWithoutProjector { model: text("m") },
