@@ -1,9 +1,18 @@
-# Measured, not a guarantee: one machine, one night, the method below.
+# Measured, not a guarantee: one machine, one morning, the method below.
 # Row: --pack <pack> --expert-cache auto --prefill auto --spec 4 --kv int8 --vram-reserve-mib 2037, no --mtp.
-# Measured with the PLE table's shard (shard 4) passed by hand as --ple-shard: the product then
-# passed shard 1 and the engine did not start. The launch has found the shard itself since.
-# The engine held 88.5 GiB of Windows commit; the system-managed page file grew from 6 to 20 GiB
-# while it loaded and shrank back after the stop. Not measured on other cards.
+# Set up through the product's chain with no --ple-shard: the launch found the table's shard (4)
+# itself. The preparation (iq_pack --compat-bf16) ran only with STRATA_GGUF_PY set by hand to a
+# local llama.cpp gguf-py, which the product does not install: the pair is offered by hand.
+# The engine held 88.7 GiB of private memory at most; the page file had grown to 22781 MB while it
+# loaded and the free commit fell to 0.36 GiB. Not measured on other cards.
+# Method of 2026-11-12, 05:00 to 05:34, the same for all three Strata quantizations: requests
+# through the public endpoint, five short prompts at temperature 0.7, max 300 tokens, rate =
+# the engine's predicted_per_second. Cold = the first two answers after ready. Warm-up = the
+# short prompts and one 1500-token prompt until the page file stayed the same over four requests
+# (at least six). Warm = the 15 requests after (the five prompts three times): the figure below.
+# Warm: 132.8 95.1 90.1 103.8 111.5 112.3 91.7 99.6 103.2 113.6 117.5 96.5 101.9 106.3 116.9
+# (mean 106.2, median 103.8). Cold: 90.0, 96.9 (mean 93.5). Replaces the five-prompt figure of the
+# night before (107.1), taken right after ready with the shard passed by hand.
 id = "measured-strata-unsloth-ud-iq4-xs-rtx5090-strata-0.1.57"
 label = "Qwen3.8 Flash Next UD-IQ4_XS on a 32 GB card, without MTP"
 summary = "Measured: Unsloth UD-IQ4_XS on Strata, one 32 GB card with the experts in system memory, without the draft layers (MTP)."
@@ -26,7 +35,7 @@ context = 32768
 kv_cache = "int8"
 
 [throughput]
-decode_tokens_per_second = 107.1
+decode_tokens_per_second = 106.2
 
 [provenance]
 measured_on = "2026-11-12"
@@ -35,4 +44,4 @@ vram_mib = 32607
 gpu_count = 1
 ram_mib = 95862
 backend_revision = "Strata 0.1.57 cuda13"
-method = "One-button setup (iq_pack --compat-bf16), no MTP, PLE shard 4 by hand; --spec 4 --kv int8, context 32768. Five short prompts at temperature 0.7, max 300 tokens: 102.1, 101.0, 105.5, 112.1, 114.6 tokens/s. The mean."
+method = "Product chain, iq_pack --compat-bf16 with gguf-py by hand, no MTP; --spec 4 --kv int8, context 32768. Warm: after a warm-up, 15 short prompts, temperature 0.7, max 300 tokens. The mean (median 103.8); cold: 93.5."

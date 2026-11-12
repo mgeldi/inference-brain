@@ -1,6 +1,14 @@
-# Measured, not a guarantee: one machine, one night, the method below.
+# Measured, not a guarantee: one machine, one morning, the method below.
 # Row: --pack <pack> --expert-cache auto --prefill auto --spec 4 --kv int8 --vram-reserve-mib 2037, no --mtp.
 # The engine held 72.3 GiB of Windows commit; the page file did not grow. Not measured on other cards.
+# Method of 2026-11-12, 05:00 to 05:34, the same for all three Strata quantizations: requests
+# through the public endpoint, five short prompts at temperature 0.7, max 300 tokens, rate =
+# the engine's predicted_per_second. Cold = the first two answers after ready. Warm-up = the
+# short prompts and one 1500-token prompt until the page file stayed the same over four requests
+# (at least six). Warm = the 15 requests after (the five prompts three times): the figure below.
+# Warm: 145.3 116.6 113.6 126.1 127.2 141.2 134.0 123.7 138.5 130.9 125.8 124.5 113.0 132.8 137.2
+# (mean 128.7, median 127.2). Cold: 122.9, 120.3 (mean 121.6). Replaces the five-prompt figure taken
+# right after ready the night before (133.4), so the three quantizations compare.
 id = "measured-strata-swift-1-5-iq3-xxs-rtx5090-strata-0.1.57"
 label = "Swift 1.5 IQ3_XXS on a 32 GB card, without MTP"
 summary = "Measured: Swift 1.5 IQ3_XXS on Strata, one 32 GB card with the experts in system memory, without the draft layers (MTP)."
@@ -23,7 +31,7 @@ context = 32768
 kv_cache = "int8"
 
 [throughput]
-decode_tokens_per_second = 133.4
+decode_tokens_per_second = 128.7
 
 [provenance]
 measured_on = "2026-11-12"
@@ -32,4 +40,4 @@ vram_mib = 32607
 gpu_count = 1
 ram_mib = 95862
 backend_revision = "Strata 0.1.57 cuda13"
-method = "One-button setup, no MTP; --spec 4 --kv int8, context 32768. Five short chat prompts at temperature 0.7, max 300 tokens, right after ready: 143.7, 136.7, 124.4, 131.2, 131.0 tokens/s. The mean (median 131.2)."
+method = "One-button setup, no MTP; --spec 4 --kv int8, context 32768. Warm: after a warm-up, 15 short chat prompts at temperature 0.7, max 300 tokens. The mean (median 127.2); cold, the first two answers after ready: 121.6."

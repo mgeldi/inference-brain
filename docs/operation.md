@@ -462,12 +462,13 @@ PC's class, as IQ3_S is on this one. The charge includes a fixed 2400 MiB for th
 what the engine's private commit stood above the rest of the sum for all three models measured on
 2026-11-12; that night the page file grew by itself from 6 to 20 GiB for the largest model, the answers
 came without stalls and nothing failed (the desktop itself was not tried). On
-2026-11-12 the same PC measured three quantizations the same way (five short prompts at temperature 0.7,
-right after ready), which is what `pairs/measured/` ships: IQ3_S 100.9 tokens per second (its first two
-answers slowed while the page file grew; 15 later prompts gave a median of about 119), IQ3_XXS 133.4
-(`strata-swift-1-5-iq3-xxs`, the curated faster pick of a 32 GB card with 90 GB of RAM) and Unsloth's
-UD-IQ4_XS 107.1 (`strata-unsloth-ud-iq4-xs`; measured with
-its table's shard passed by hand, which the launch now finds itself). IQ3_S stays the top pick.
+2026-11-12 the same PC measured three quantizations the same way, which is what `pairs/measured/`
+ships: warm, after a warm-up (short prompts and one long one until the page file stopped growing),
+15 short prompts at temperature 0.7, through the product's endpoint. IQ3_S 117.7 tokens per second
+(median 114.5), IQ3_XXS 128.7 (median 127.2; `strata-swift-1-5-iq3-xxs`, the curated faster pick of
+a 32 GB card with 90 GB of RAM) and Unsloth's UD-IQ4_XS 106.2 (median 103.8;
+`strata-unsloth-ud-iq4-xs`, set up through the chain with no shard passed by hand). The first two
+answers after ready were 5 to 16 % slower (means 98.6, 121.6 and 93.5): the files keep them. IQ3_S stays the top pick.
 UD-IQ4_XS is listed to set up by hand, never as a button: its preparation (`iq_pack.py
 --compat-bf16`) needs llama.cpp's gguf-py, which no Strata release carries and the product does not
 install, so the one button ended in a failed preparation on 2026-11-12. Not

@@ -506,8 +506,8 @@ expert_used_count = 8
 [[candidate]]
 id = "strata-swift-1-5-iq3-s"
 label = "Swift 1.5 IQ3_S"
-summary = "Swift 1.5 (Qwen3.8 Flash Next, 3-bit) runs without the draft layers (MTP): 79 to 126 tokens/s measured on one RTX 5090. Swift Open License 1.0 (commercial use only up to 1 million USD annual revenue); base model: Qwen Community License."
-summary_de = "Swift 1.5 (Qwen3.8 Flash Next, 3 Bit) läuft ohne die Entwurfsschichten (MTP): 79 bis 126 Token/s gemessen auf einer RTX 5090. Swift Open License 1.0 (kommerziell nur bis 1 Mio. USD Jahresumsatz); Basismodell: Qwen Community License."
+summary = "Swift 1.5 (Qwen3.8 Flash Next, 3-bit) runs without the draft layers (MTP): 95 to 140 tokens/s measured on one RTX 5090. Swift Open License 1.0 (commercial use only up to 1 million USD annual revenue); base model: Qwen Community License."
+summary_de = "Swift 1.5 (Qwen3.8 Flash Next, 3 Bit) läuft ohne die Entwurfsschichten (MTP): 95 bis 140 Token/s gemessen auf einer RTX 5090. Swift Open License 1.0 (kommerziell nur bis 1 Mio. USD Jahresumsatz); Basismodell: Qwen Community License."
 backend = "strata"
 quality = "very_strong"
 leads = "where_backed"
@@ -569,8 +569,8 @@ memory_mib = 68608
 [[candidate]]
 id = "strata-swift-1-5-iq3-xxs"
 label = "Swift 1.5 IQ3_XXS"
-summary = "Swift 1.5 (Qwen3.8 Flash Next, IQ3_XXS) runs without the draft layers (MTP): 124 to 144 tokens/s measured on one RTX 5090. Swift Open License 1.0 (commercial use only up to 1 million USD annual revenue); base model: Qwen Community License."
-summary_de = "Swift 1.5 (Qwen3.8 Flash Next, IQ3_XXS) läuft ohne die Entwurfsschichten (MTP): 124 bis 144 Token/s gemessen auf einer RTX 5090. Swift Open License 1.0 (kommerziell nur bis 1 Mio. USD Jahresumsatz); Basismodell: Qwen Community License."
+summary = "Swift 1.5 (Qwen3.8 Flash Next, IQ3_XXS) runs without the draft layers (MTP): 113 to 145 tokens/s measured on one RTX 5090. Swift Open License 1.0 (commercial use only up to 1 million USD annual revenue); base model: Qwen Community License."
+summary_de = "Swift 1.5 (Qwen3.8 Flash Next, IQ3_XXS) läuft ohne die Entwurfsschichten (MTP): 113 bis 145 Token/s gemessen auf einer RTX 5090. Swift Open License 1.0 (kommerziell nur bis 1 Mio. USD Jahresumsatz); Basismodell: Qwen Community License."
 backend = "strata"
 quality = "strong"
 leads = "where_backed"
@@ -629,8 +629,8 @@ memory_mib = 66560
 [[candidate]]
 id = "strata-unsloth-ud-iq4-xs"
 label = "Qwen3.8 Flash Next UD-IQ4_XS (Unsloth)"
-summary = "Qwen3.8 Flash Next (Unsloth UD-IQ4_XS) without MTP: 101 to 115 tokens/s on one RTX 5090 with 94 GiB of RAM. Set up by hand: its preparation needs llama.cpp's gguf-py, which is not installed."
-summary_de = "Qwen3.8 Flash Next (Unsloth UD-IQ4_XS) ohne MTP: 101 bis 115 Token/s auf einer RTX 5090 mit 94 GiB RAM. Von Hand einzurichten: die Vorbereitung braucht gguf-py aus llama.cpp, das nicht mit installiert wird."
+summary = "Qwen3.8 Flash Next (Unsloth UD-IQ4_XS) without MTP: 90 to 133 tokens/s on one RTX 5090 with 94 GiB of RAM. Set up by hand: its preparation needs llama.cpp's gguf-py, which is not installed."
+summary_de = "Qwen3.8 Flash Next (Unsloth UD-IQ4_XS) ohne MTP: 90 bis 133 Token/s auf einer RTX 5090 mit 94 GiB RAM. Von Hand einzurichten: die Vorbereitung braucht gguf-py aus llama.cpp, das nicht mit installiert wird."
 backend = "strata"
 quality = "very_strong"
 leads = "where_backed"
