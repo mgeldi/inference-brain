@@ -9732,7 +9732,7 @@
   "gpu": {
    "total_mib": 32607,
    "free_mib": 1785,
-   "held_by_model_mib": null
+   "held_by_model_mib": 30822
   },
   "ram": {
    "total_mib": 95862,

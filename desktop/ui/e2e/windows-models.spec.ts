@@ -117,3 +117,13 @@ test('a speed of one short answer is not shown; the measurement on the same hard
     await expect(swift()).not.toContainText('Tokens pro Sekunde');
   }
 });
+
+test('another model is judged against the card without the running model, which a switch unloads', async ({ page }) => {
+  // WIN-122: a 16.5 GB model read "Knapp · jetzt 1,5 GB frei" while Swift ran, its memory counted as
+  // other programs'.
+  await page.goto('/?scenario=windows&lang=de&mode=simple&theme=dark#/models/qwen3-5-2b-q4-k-m');
+  await ready(page);
+  const main = page.getByRole('main');
+  await expect(main.getByText('Passt', { exact: true }).first()).toBeVisible();
+  await expect(main).not.toContainText('Knapp');
+});

@@ -218,13 +218,14 @@ describe('rail_matches_the_preview_numbers', () => {
     if (swift === undefined) throw new Error('no Swift row');
     const plan = planOf(swift);
     expect(plan).toEqual({ cardMib: 32_607, ramMib: 24_377, verdict: 'system' });
-    const rail = railOf(windows.preview, { plan, running: true });
+    const rail = railOf(windows.preview, { plan, unattributed: true });
     expect(rail.verdict).toEqual({ kind: 'unknown', why: 'no-estimate' });
     expect(rail.plan).toEqual(plan);
     expect(rail.inUseMib).toBe(32_607 - 1785);
-    // Stopped, the card's use is the other programs'; an estimate the preview made wins over the plan.
-    expect(railOf(windows.preview, { plan, running: false }).inUseMib).toBeNull();
-    expect(railOf(preview('aster-35b-a3b'), { plan, running: true }).plan).toBeNull();
+    // A board that names the model's memory has no unattributed use; an estimate the preview made
+    // wins over the plan.
+    expect(railOf(windows.preview, { plan, unattributed: false }).inUseMib).toBeNull();
+    expect(railOf(preview('aster-35b-a3b'), { plan, unattributed: true }).plan).toBeNull();
   });
 });
 

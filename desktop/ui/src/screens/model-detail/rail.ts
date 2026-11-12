@@ -70,10 +70,14 @@ export function planOf(row: Pick<ModelRow, 'fit'>): RailPlan | null {
   return { cardMib: parts.onCard, ramMib: parts.inMemory, verdict: fit.verdict === 'gpu' ? 'gpu' : 'system' };
 }
 
-/** What the rail is told beside the preview: the row's served need, and whether this model runs. */
+/** What the rail is told beside the preview: the row's served need, and whether the board names this running model's memory. */
 export interface RailContext {
   readonly plan: RailPlan | null;
-  readonly running: boolean;
+  /**
+   * This model runs and the board names none of its memory (`nvidia-smi` under WDDM): the preview
+   * counts the card's use as its holding, a bound, and the rail draws that use as "In use".
+   */
+  readonly unattributed: boolean;
 }
 
 function verdictOf(preview: ProfilePreview): VerdictModel {
@@ -104,11 +108,11 @@ function carve(parts: Readonly<Record<RailPart, number>>, over: number): Readonl
   return drawn;
 }
 
-export function railOf(preview: ProfilePreview, context: RailContext = { plan: null, running: false }): RailModel {
+export function railOf(preview: ProfilePreview, context: RailContext = { plan: null, unattributed: false }): RailModel {
   const { estimate, gpu, ram } = preview;
-  const unattributed = context.running && gpu.held_by_model_mib === null && gpu.total_mib !== null && gpu.free_mib !== null;
+  const inUse = context.unattributed && gpu.total_mib !== null && gpu.free_mib !== null ? Math.max(0, gpu.total_mib - gpu.free_mib) : null;
   const verdict = verdictOf(preview);
-  const otherMib = otherOnCard(preview);
+  const otherMib = inUse ?? otherOnCard(preview);
   const parts: Record<RailPart, number> =
     estimate.total_mib === null
       ? { ...NONE, other: otherMib }
@@ -124,7 +128,7 @@ export function railOf(preview: ProfilePreview, context: RailContext = { plan: n
   return {
     capacityMib: gpu.total_mib,
     plan: total === null ? context.plan : null,
-    inUseMib: unattributed ? otherMib : null,
+    inUseMib: inUse,
     totalMib: total,
     otherMib,
     usedMib: (total ?? 0) + otherMib,

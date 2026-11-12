@@ -64,10 +64,8 @@ export type FixtureFinding =
  * restart is judged on the whole of it. The verdict follows the new card.
  */
 export function withOtherApps(preview: ProfilePreview): ProfilePreview {
-  const { total_mib: total, free_mib: free, held_by_model_mib: held } = preview.gpu;
+  const { total_mib: total, held_by_model_mib: held } = preview.gpu;
   if (total === null) return preview;
-  // A board read as it is, with the card in use and no holding named (`windows`, WDDM): nothing to add.
-  if (held === null && free !== null && free < total) return preview;
   const room = Math.max(0, total - OTHER_APPS_MIB);
   const kept = Math.min(held ?? 0, room);
   const gpu = { total_mib: total, free_mib: room - kept, held_by_model_mib: held === null ? null : kept };

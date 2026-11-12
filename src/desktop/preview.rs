@@ -51,7 +51,7 @@ use crate::launch::plan::{LaunchPlan, LaunchRole};
 use crate::launch::resolve::{profile_name, typed_row};
 use crate::launch::{ArgSource, LaunchError, LaunchRequest};
 use crate::launcher::identity::identity_diff;
-use crate::launcher::preflight::{projector_bytes, read_memory, weights_on_disk};
+use crate::launcher::preflight::{Holding, projector_bytes, read_memory, weights_on_disk};
 use crate::model_file::gguf::GgufFacts;
 use crate::model_profile::{WeightPlacement, weight_placement};
 use crate::platform::host::GpuProbe;
@@ -145,15 +145,24 @@ impl MachineMemory {
     /// a verdict of `Unknown` and never a `nofit`.
     ///
     /// Where the two part ways, on purpose: a running model whose holding the host did not report
-    /// is `None` here, so the preview judges against the raw free memory it did read. The preflight
-    /// answers `Unknown` then, which suits a check that can refuse a launch and not a rail that has
-    /// an honest figure to show.
+    /// (`nvidia-smi` under WDDM names the process and none of its memory) holds at most what the card
+    /// has in use, and the preview counts that bound as its holding, the rule the model list judges
+    /// its rows by (`launcher::fit::row_memory`): a switch unloads the model, so its memory is not
+    /// "other programs" (WIN-122). The preflight answers `Unknown` then, which suits a check that can
+    /// refuse a launch and not a preview that has an honest bound to judge by.
     pub(crate) fn sample(gpu: &dyn GpuProbe, outgoing: Option<Pid>) -> Self {
         let reading = read_memory(gpu, outgoing);
+        let in_use = reading
+            .total_mib
+            .zip(reading.free_mib)
+            .map(|(total, free)| total.saturating_sub(free));
         Self {
             gpu_total_mib: reading.total_mib,
             gpu_free_mib: reading.free_mib,
-            gpu_held_by_model_mib: reading.holding.mib(),
+            gpu_held_by_model_mib: match reading.holding {
+                Holding::Unreadable => in_use,
+                holding => holding.mib(),
+            },
             ram_total_mib: reading.ram_total_mib,
             ram_free_mib: crate::platform::machine::memory_available().map(bytes_to_mib),
         }

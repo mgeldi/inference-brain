@@ -808,21 +808,23 @@ fn a_sampled_machine_of_a_cold_start_names_no_holding() {
 }
 
 #[test]
-fn a_running_model_whose_holding_cannot_be_read_adds_nothing_to_the_free_memory() {
-    // A host that reads the card but not the process list: an unknown holding is no zero to add and
-    // no figure to show; the preview judges against the raw free it did read.
+fn a_running_model_whose_holding_cannot_be_read_holds_at_most_the_card_in_use() {
+    // A host that reads the card but not the model's memory (`nvidia-smi` under WDDM): the model
+    // holds at most what the card has in use, and a switch unloads it, so that use is no other
+    // program's (WIN-122): the model list's rule (`launcher::fit::row_memory`).
     let machine = MachineMemory::sample(&Card::of(4_096, 2_000, None), running());
     assert_eq!(
-        machine.gpu_held_by_model_mib, None,
-        "not read is not nothing held"
+        machine.gpu_held_by_model_mib,
+        Some(2_096),
+        "the bound is the card's use"
     );
     assert_eq!(machine.gpu_free_mib, Some(2_000), "the card was read");
     assert_eq!(machine.gpu_total_mib, Some(4_096));
-    assert_eq!(
-        machine.available_mib(),
-        Some(2_000),
-        "the raw free is all the preview can claim"
-    );
+    assert_eq!(machine.available_mib(), Some(4_096));
+    // With no model running nothing is held: the use is the other programs'.
+    let idle = MachineMemory::sample(&Card::of(4_096, 2_000, None), None);
+    assert_eq!(idle.gpu_held_by_model_mib, None);
+    assert_eq!(idle.available_mib(), Some(2_000));
 }
 
 #[test]

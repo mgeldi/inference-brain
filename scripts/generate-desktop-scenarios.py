@@ -1091,9 +1091,10 @@ def preview_of(rows, dashboard, ram_mib=RAM_BYTES // MIB):
     board = (dashboard or {}).get("gpu") or {}
     if row["key"] == running and "model_memory_mib" in board and board["model_memory_mib"] is None:
         # A board that names the model and none of its memory (`nvidia-smi` under WDDM): the library
-        # reads the card as it is and no holding (`MachineMemory::sample`), so a restart frees nothing
-        # the preview can count.
-        card, free, held = board["memory_total_mib"], board["memory_free_mib"], None
+        # reads the card as it is and counts its use as the model's holding, a bound
+        # (`MachineMemory::sample`), since a switch unloads the model.
+        card, free = board["memory_total_mib"], board["memory_free_mib"]
+        held = card - free
     available = min(free + (held or 0), card)
     context = row["context"]
     kv = context // TOKENS_PER_KV_MIB

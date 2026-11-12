@@ -365,7 +365,10 @@ class Fixture implements FixtureApi, FixtureHandle {
       throw new IbError('refused', 'This scenario has no catalog row to preview.');
     }
     const view = this.expertView(document, modelKey, edits, null);
-    return this.preflight === 'off' ? view : withOtherApps(view);
+    // A board that names the model and none of its memory (`windows`, WDDM) is served as it reads.
+    const board = this.dashboardNow?.gpu;
+    const asRead = board?.model_pid != null && board.model_memory_mib == null;
+    return this.preflight === 'off' || asRead ? view : withOtherApps(view);
   }
 
   /** The preview the page shows for `modelKey` with `edits`: the scenario's row on the card as the
