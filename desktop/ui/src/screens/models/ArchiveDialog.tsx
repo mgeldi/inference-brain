@@ -92,7 +92,8 @@ export function ArchiveDialog({ item, rows, settings, productDir, onArchive, onC
     >
       <DialogContent
         title={t('models.archive.title', { model: item.name })}
-        description={t('models.archive.body')}
+        // A plan that deletes nothing does not say the files are deleted (WIN-128).
+        description={t(deleted.length === 0 ? 'models.archive.bodyKeeps' : 'models.archive.body')}
         closeLabel={t('models.archive.close')}
         onCloseAutoFocus={onCloseAutoFocus}
       >

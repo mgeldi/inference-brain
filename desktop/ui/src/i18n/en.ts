@@ -336,6 +336,7 @@ export const en = {
       reasonRunning: 'The model that runs: unload it first',
       title: 'Archive {model}?',
       body: 'The card stays as a reference: its settings, its speed history, its recipes. The model’s files are deleted, and the card can no longer be started.',
+      bodyKeeps: 'The card stays as a reference: its settings, its speed history, its recipes. It can no longer be started.',
       estimate: 'The list is what the catalog says the model’s files are now: a plan, not a scan of the disk.',
       deleteHeading: 'Deleted',
       keepHeading: 'Stays',

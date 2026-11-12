@@ -333,7 +333,6 @@ describe('the add-a-model form', () => {
 
   it('preselects the engine the windows PC has for a file or a folder only it reads (WIN-129)', async () => {
     const { product } = await loadScenario('windows');
-    if (product === null) throw new Error('the windows scenario has a product');
     const { runtimes: installed, support: matrix } = product;
     expect(runtimeFor('C:\\models\\qwen3-4b.ftw', installed, matrix)).toBe('freetoken-0.4.1');
     expect(runtimeFor('C:\\models\\qwen3-4b', installed, matrix)).toBe('freetoken-0.4.1');

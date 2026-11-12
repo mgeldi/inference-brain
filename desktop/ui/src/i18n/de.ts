@@ -335,6 +335,7 @@ export const de: Catalog = {
       reasonRunning: 'Das laufende Modell: erst entladen',
       title: '{model} archivieren?',
       body: 'Die Karte bleibt als Referenz: ihre Einstellungen, ihr Tempoverlauf, ihre Rezepte. Die Dateien des Modells werden gelöscht, und die Karte lässt sich nicht mehr starten.',
+      bodyKeeps: 'Die Karte bleibt als Referenz: ihre Einstellungen, ihr Tempoverlauf, ihre Rezepte. Sie lässt sich danach nicht mehr starten.',
       estimate: 'Die Liste sagt, was der Katalog heute als Dateien des Modells nennt: ein Plan, keine Prüfung der Platte.',
       deleteHeading: 'Gelöscht',
       keepHeading: 'Bleibt',
