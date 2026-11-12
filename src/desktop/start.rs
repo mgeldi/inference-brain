@@ -478,4 +478,41 @@ mod catalog_dir_tests {
         };
         assert_eq!(catalog_working_dir(&build, &app_config, exe), here);
     }
+
+    /// WIN-77: the window and the tray work on the catalog `app.toml` names, below its `workdir`,
+    /// whatever the directory they were started in holds and whatever their origin; the daemon is
+    /// started on that same path (`catalog_path`).
+    #[test]
+    fn a_catalog_app_toml_names_is_the_one_of_every_origin() {
+        let temp = TempDir::new("catalog-named");
+        let app_config = temp.join("config/app.toml");
+        std::fs::create_dir_all(temp.join("config")).expect("config directory");
+        let work = temp.join("work");
+        let text = format!(
+            "config = \"models/own.toml\"\nworkdir = {:?}\n",
+            work.display().to_string()
+        );
+        std::fs::write(&app_config, text).expect("app.toml");
+        let started_in = temp.join("started-in");
+        std::fs::create_dir_all(&started_in).expect("start directory");
+        std::fs::write(started_in.join(config::CATALOG_FILE), "").expect("a stray catalog");
+        let exe = Path::new("inference-brain");
+
+        for origin in [Origin::Installed, Origin::BuildFolder] {
+            let tuning = Tuning {
+                origin: Some(origin),
+                working_dir: Some(started_in.clone()),
+                ..Tuning::default()
+            };
+            let dir = catalog_working_dir(&tuning, &app_config, exe);
+            let app = AppConfig::load(&app_config)
+                .expect("app.toml")
+                .with_product_catalog(&app_config, &dir);
+            assert_eq!(
+                app.catalog_path(),
+                work.join("models").join("own.toml"),
+                "{origin:?}"
+            );
+        }
+    }
 }
