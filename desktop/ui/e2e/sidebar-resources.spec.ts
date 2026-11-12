@@ -32,6 +32,26 @@ const meter = (page: Page): Locator => sidebar(page).getByRole('link', { name: /
 /** One pool of the meter: the card (`GPU`) and the machine (`RAM`), as the component names them. */
 const pool = (page: Page, which: 'GPU' | 'RAM'): Locator => meter(page).locator(`[data-meter-pool="${which}"]`);
 
+/**
+ * Other programs fill both pools beside a small model: 31 744 MiB of the 32 768 MiB card in use, the
+ * model’s process holding 512 of it, and the machine's memory in use to its last MiB. That leaves
+ * no room for a model, which is what the meter calls tight; the model’s own part never is.
+ */
+async function crowd(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    const fixture = Reflect.get(window, 'ibFixture') as {
+      dashboard(): Promise<{ gpu: Record<string, unknown>; host: Record<string, unknown> | null; sampled_at_ms: number }>;
+      push(event: unknown): void;
+    };
+    void fixture.dashboard().then((dashboard) => {
+      Object.assign(dashboard.gpu, { memory_used_mib: 31_744, memory_free_mib: 1_024, model_memory_mib: 512 });
+      dashboard.host = { ...(dashboard.host ?? {}), memory_total_mib: 94_208, memory_used_mib: 94_208 };
+      dashboard.sampled_at_ms = Date.now();
+      fixture.push({ kind: 'dashboard', dashboard });
+    });
+  });
+}
+
 test.describe('the meter of the sidebar', () => {
   test('names both pools, the numbers and the hardware, in English', async ({ page }) => {
     await open(page, 'ready');
@@ -81,13 +101,21 @@ test.describe('the meter of the sidebar', () => {
     await page.screenshot({ path: shot('ft1-meter-normal-dark-de') });
   });
 
-  test('is tight, in the warn colour, with the words and the triangle', async ({ page }) => {
-    // The `strata` scenario runs a pack that fills the card: 30 720 MiB of 32 768, and the machine
-    // is full along with it.
+  test('is not tight while the model that runs fills the card itself', async ({ page }) => {
+    // The `strata` scenario runs a pack that fills the card on purpose: 30 720 MiB of 32 768, 29 696
+    // of them the engine's. The installed app called that tight; it is the model working as planned.
     await open(page, 'strata');
+    await expect(pool(page, 'GPU')).toContainText('30.0 / 32.0 GB');
+    await expect(meter(page).locator('svg.lucide-triangle-alert')).toHaveCount(0);
+    await expect(meter(page)).not.toContainText('Tight');
+  });
+
+  test('is tight, in the warn colour, with the words and the triangle', async ({ page }) => {
+    await open(page, 'ready');
+    await crowd(page);
     const block = meter(page);
 
-    await expect(pool(page, 'GPU')).toContainText('Tight: only 2.0 GB free');
+    await expect(pool(page, 'GPU')).toContainText('Tight: only 1.0 GB free');
     await expect(pool(page, 'RAM')).toContainText('Tight: only 0.0 GB free');
     // One triangle per pool, in the line that names what is left.
     await expect(pool(page, 'GPU').locator('svg.lucide-triangle-alert')).toHaveCount(1);
@@ -100,10 +128,11 @@ test.describe('the meter of the sidebar', () => {
   });
 
   test('says so in German, and keeps the legend and the hardware line', async ({ page }) => {
-    await open(page, 'strata', 'de');
+    await open(page, 'ready', 'de');
+    await crowd(page);
     const block = meter(page);
 
-    await expect(pool(page, 'GPU')).toContainText('Knapp: nur noch 2,0 GB frei');
+    await expect(pool(page, 'GPU')).toContainText('Knapp: nur noch 1,0 GB frei');
     await expect(block.getByText('Modell', { exact: true })).toBeVisible();
     await expect(block.locator('[data-hardware-line]')).toBeVisible();
     await expect(block.locator('[data-hardware-line]')).toHaveAttribute('title', 'NVIDIA GeForce RTX 5090\nAMD Ryzen 7 9800X3D · 16 Threads');
@@ -164,7 +193,7 @@ test.describe('the meter of the sidebar', () => {
     // The one sample the store keeps moves the meter, as it moves the start page's card.
     await playScenario(page, 'strata');
     await expect(pool(page, 'GPU')).toContainText('30.0 / 32.0 GB');
-    await expect(pool(page, 'GPU')).toContainText('Tight: only 2.0 GB free');
+    await expect(pool(page, 'GPU')).not.toContainText('Tight');
   });
 
   test('is clean for axe, in both languages, at the sizes of the review', async ({ page }) => {

@@ -162,9 +162,22 @@ test.describe('1 — the meter is built for wider fonts than the headless one', 
   });
 
   test('the tight reading keeps its line and its number inside the card, wide', async ({ page }) => {
-    await open(page, 'scenario=strata&lang=de', '/', WIDE);
+    await open(page, 'scenario=ready&lang=de', '/', WIDE);
     await wideFont(page);
-    await expect(pool(page, 'GPU')).toContainText('Knapp: nur noch 2,0 GB frei');
+    // Other programs fill the card beside a small model: the reading the meter calls tight (the
+    // model's own part never is one).
+    await page.evaluate(() => {
+      const fixture = Reflect.get(window, 'ibFixture') as {
+        dashboard(): Promise<{ gpu: Record<string, unknown>; sampled_at_ms: number }>;
+        push(event: unknown): void;
+      };
+      void fixture.dashboard().then((dashboard) => {
+        Object.assign(dashboard.gpu, { memory_used_mib: 31_744, memory_free_mib: 1_024, model_memory_mib: 512 });
+        dashboard.sampled_at_ms = Date.now();
+        fixture.push({ kind: 'dashboard', dashboard });
+      });
+    });
+    await expect(pool(page, 'GPU')).toContainText('Knapp: nur noch 1,0 GB frei');
     expect(await outsideCard(meter(page))).toEqual([]);
     expect(await overflow(page)).toBeLessThanOrEqual(0);
     await page.screenshot({ path: shot('aa1-sidebar-tight-wide') });
