@@ -283,7 +283,7 @@ describe('a producer that says less or more than this build knows', () => {
 
   it('reads the cautions of a pair, none when absent, and leaves out a kind it does not know', () => {
     const read = (cautions?: unknown) => PairRecommendationSchema.parse({ lists: [{ purpose: 'general', top: { id: 'a', ...(cautions === undefined ? {} : { cautions }) } }] }).lists[0]?.top?.cautions;
-    const tight = { kind: 'commit_tight', needs_mib: 78533, free_mib: 79462 };
+    const tight = { kind: 'commit_tight', needs_mib: 78592, free_mib: 75520 };
     expect(read([tight])).toEqual([tight]);
     expect(read()).toEqual([]);
     expect(read([{ kind: 'from_the_future', x: 1 }, tight])).toEqual([tight]);
