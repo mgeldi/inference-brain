@@ -29,11 +29,15 @@ export interface FormatSupport {
   readonly model_formats: readonly string[];
 }
 
-/** The last part of a path, without its extension: a name to start from. */
+/**
+ * The last part of a path, without its extension: a name to start from. An extension begins with a
+ * letter (`.gguf`, `.ninfer`); a dot before a digit is part of the name, as in a folder `qwen3-0.6b`,
+ * which read "qwen3-0" (WIN-113).
+ */
 export function nameFrom(path: string): string {
   const last = path.trim().replace(/[\\/]+$/, '').split(/[\\/]/).pop() ?? '';
   const dot = last.lastIndexOf('.');
-  return dot > 0 ? last.slice(0, dot) : last;
+  return dot > 0 && /^[a-z]/i.test(last.slice(dot + 1)) ? last.slice(0, dot) : last;
 }
 
 /** A catalog key made from a name: lower case, letters and digits, single dashes; made unique with a number. */
@@ -79,6 +83,15 @@ export function readsFormat(support: readonly FormatSupport[], backend: string, 
 }
 
 /**
+ * The format codes of the support matrix a file of this extension is: a GGUF is `gguf`, and a NInfer
+ * artifact (`.ninfer`) is `ninfer_artifact`, a code that is not its extension (WIN-113: the engine was
+ * not preselected for it). Any other extension stands for the code of its own name.
+ */
+function formatsOf(extension: string): readonly string[] {
+  return extension === 'ninfer' ? ['ninfer_artifact'] : [extension];
+}
+
+/**
  * The runtime to preselect for `path`: the first installed one whose backend reads the file's
  * format, else the first installed one. `null` when none is installed.
  */
@@ -88,7 +101,8 @@ export function runtimeFor(
   support: readonly FormatSupport[],
 ): string | null {
   const format = extensionOf(path);
-  const readers = runtimes.filter((runtime) => format !== null && readsFormat(support, runtime.backend, format));
+  const codes = format === null ? [] : formatsOf(format);
+  const readers = runtimes.filter((runtime) => codes.some((code) => readsFormat(support, runtime.backend, code)));
   return readers[0]?.id ?? runtimes[0]?.id ?? null;
 }
 

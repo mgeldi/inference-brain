@@ -39,3 +39,26 @@ describe('which engine reads a file as it is', () => {
     expect(runtimeFor('~/m/y.gguf', [], support)).toBeNull();
   });
 });
+
+describe('a file added from disk (WIN-113)', () => {
+  it('preselects NInfer for a .ninfer artifact, by the support matrix the daemon serves', async () => {
+    const { loadScenario } = await import('../../../api/fixtureData');
+    const loaded = await loadScenario('windows');
+    const served = loaded.product.support;
+    const installed = [
+      { id: 'llama-cpp-b11960', backend: 'llama-cpp' },
+      { id: 'ninfer-0.9.1', backend: 'ninfer' },
+    ] as unknown as ProductSnapshot['runtimes'];
+    expect(runtimeFor('C:/models/qwen3_8_27b.ninfer', installed, served)).toBe('ninfer-0.9.1');
+    expect(runtimeFor('C:/models/Qwen3.5-2B-Q4_K_M.gguf', installed, served)).toBe('llama-cpp-b11960');
+  });
+
+  it('keeps a dot before a digit in the name of a folder', async () => {
+    const { nameFrom } = await import('../addModel');
+    expect(nameFrom('C:/models/qwen3-0.6b')).toBe('qwen3-0.6b');
+    expect(nameFrom(String.raw`C:\models\qwen3-0.6b`)).toBe('qwen3-0.6b');
+    expect(nameFrom('C:/models/qwen3-0.6b/')).toBe('qwen3-0.6b');
+    expect(nameFrom('C:/models/qwen3_8_27b.ninfer')).toBe('qwen3_8_27b');
+    expect(nameFrom('/m/Qwen3.5-2B-Q4_K_M.gguf')).toBe('Qwen3.5-2B-Q4_K_M');
+  });
+});
