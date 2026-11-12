@@ -86,10 +86,12 @@ pub(crate) struct StoppedLaunch {
     pub(super) primary: Option<KeptSecrets>,
 }
 
-/// The status text and event severity a stop records for how its teardown ended.
+/// The status text and event severity a stop records for how its teardown ended. An exit status
+/// is worded as the reap of a child that exited by itself words it (`exit status: 1`), so every
+/// `status=` of the event log and of a crash bundle reads the same.
 pub(super) fn termination_status(termination: Termination) -> (String, EventSeverity) {
     match termination {
-        Termination::Exited(status) => (format!("{status:?}"), EventSeverity::Info),
+        Termination::Exited(status) => (status.to_string(), EventSeverity::Info),
         Termination::Reaping { reason } => (
             format!("unreaped ({reason}); background reaper owns it"),
             EventSeverity::Warn,

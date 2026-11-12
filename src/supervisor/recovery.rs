@@ -637,6 +637,8 @@ impl Supervisor {
         let sampled = self.host.gpu.release_sample(pid);
         let scope = self.primary.scope();
         let teardown = self.teardown_of(scope);
+        // The severity of a stop is not needed: the end is recorded as an unexpected exit, an
+        // `error` event whose `status=` says when the reaper still owns the process.
         let (status, _) = termination_status(self.host.process.terminate(child, teardown));
         self.finish_unexpected_exit(&self.exited(source, pid, status), sampled, scope);
     }
