@@ -1189,7 +1189,8 @@ decision of the owner. The files are not code-signed, so Windows SmartScreen war
 run. Every action in the workflow is pinned by the full commit SHA of its release, with the version
 in a comment; update a pin by hand (`git ls-remote --tags https://github.com/OWNER/REPO`, using the
 commit a tag points at). The install steps for a person are in the README, section "Install on
-Windows (preview)".
+Windows (preview)". The README's pictures in `docs/images/` are captures of the installed Windows
+app (English, light theme, 1280×800); a newer capture replaces the file under the same name.
 
 ## Public release preparation
 
