@@ -3,7 +3,7 @@
 // download that is bringing its weights. Pure, so that a test can run it over every scenario file.
 // Nothing here has words: the screen puts a catalog key or a glyph to each of these.
 import type { Dashboard, JobSnapshot, ModelRow as CatalogRow, ProductSnapshot } from '../../api';
-import { borrowerHoldsGpu, type LiveKind, type LiveState } from '../../app/liveState';
+import { borrowerHoldsGpu, setupPending, type LiveKind, type LiveState } from '../../app/liveState';
 import type { GlyphName } from '../../components/state/glyphs';
 import type { MessageKey } from '../../i18n';
 import { defaultName, shownKey } from '../../lib/defaultModel';
@@ -140,13 +140,18 @@ function datesOf(product: ProductSnapshot | null): ReadonlyMap<string, number> {
   return dates;
 }
 
-/** One item per served row, in the catalog's order. */
+/**
+ * One item per served row, in the catalog's order. While the setup is pending (no catalog, or one
+ * without models) there is none: the daemon refuses a catalog without models and keeps serving the
+ * rows it had, so after the last model was removed the list still showed it (WIN-108).
+ */
 export function buildItems(input: {
   readonly dashboard: Dashboard;
   readonly product: ProductSnapshot | null;
   readonly live: LiveState;
 }): readonly ModelItem[] {
   const { dashboard, product, live } = input;
+  if (setupPending(product)) return [];
   const machine = machineOf(dashboard, product);
   const jobs = product?.jobs ?? [];
   const dates = datesOf(product);

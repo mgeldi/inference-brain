@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { loadScenario } from '../../../api/fixtureData';
+import { playRemovalAction, withoutRemoved, type RemovalHost } from '../../../api/fixtureModelRemoval';
+import type { JobSnapshot } from '../../../api/types';
 import type { ScenarioName } from '../../../api/fixtureOptions';
 import { liveStateOf } from '../../../app/liveState';
 import { createI18n } from '../../../i18n';
@@ -120,5 +122,36 @@ describe('the words of the dialog', () => {
       'Entfernen…',
       'Erst entladen',
     ]);
+  });
+});
+
+describe('removing the last model (WIN-108)', () => {
+  it('lists no card once the saved catalog is empty, though the daemon still serves the row it had', async () => {
+    const loaded = await loadScenario('windows');
+    if (loaded.dashboard === null) throw new Error('the windows scenario has a dashboard');
+    let dashboard = loaded.dashboard;
+    let product = loaded.product;
+    const host: RemovalHost = {
+      listed: () => dashboard.models.models.map((row) => row.key),
+      remove: (key) => {
+        dashboard = withoutRemoved(dashboard, new Set([key]));
+      },
+      product: () => product,
+      setProduct: (next) => {
+        product = next;
+      },
+      refusal: () => null,
+      newJob: (label, status) => ({ id: `job-${label}`, label, status }) as unknown as JobSnapshot,
+    };
+    const items = () => buildItems({ dashboard, product, live: liveStateOf({ connection: loaded.connection, dashboard, product }) });
+    const keys = items().map((item) => item.key);
+    expect(keys.length).toBe(2);
+
+    playRemovalAction(host, { action: 'remove_model', key: keys[1] ?? '', delete_artifact: false });
+    expect(items().map((item) => item.key)).toEqual([keys[0]]);
+    playRemovalAction(host, { action: 'remove_model', key: keys[0] ?? '', delete_artifact: false });
+    // The daemon kept its last row: only the saved catalog says it went.
+    expect(dashboard.models.models.map((row) => row.key)).toEqual([keys[0]]);
+    expect(items()).toEqual([]);
   });
 });

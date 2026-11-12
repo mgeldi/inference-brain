@@ -15,7 +15,7 @@ import { cn } from '../lib/cn';
 import { useI18n } from '../i18n/react';
 import { ADVANCED_PAGES, HOME, MAIN_PAGES, MODELS, type PageInfo } from './routes';
 import { useAppState, useStore } from './AppContext';
-import { describeLive, liveStateOf } from './liveState';
+import { describeLive, liveStateOf, setupPending } from './liveState';
 import { useDocumentTheme } from './preferences';
 import { ResourceMeter } from './ResourceMeter';
 import { usePalette } from './PaletteContext';
@@ -136,7 +136,8 @@ function ThemeSwitch() {
 /** The window's left side. */
 export function Sidebar() {
   const { t } = useI18n();
-  const modelCount = useAppState((state) => state.dashboard?.models.models.length ?? 0);
+  // A catalog without models serves no count: the daemon keeps the rows it had (WIN-108).
+  const modelCount = useAppState((state) => (setupPending(state.product) ? 0 : (state.dashboard?.models.models.length ?? 0)));
   return (
     <aside aria-label={t('nav.sidebar')} className="sticky top-0 flex h-screen min-h-0 flex-col px-2.5 pt-2.5 pb-3 max-[959px]:px-2">
       <WorkspaceMenu />

@@ -34,10 +34,16 @@ function remove(host: RemovalHost, key: string, deleteArtifact: boolean): JobId 
   const refused = host.refusal();
   if (refused !== null) return host.newJob(label, 'failed', { error: refused }).id;
   if (!host.listed().includes(key)) return host.newJob(label, 'failed', { error: `model \`${key}\` is not registered` }).id;
-  host.remove(key);
   const product = host.product();
   const left = product.catalog.models.filter((row) => row.key !== key);
-  host.setProduct({ ...product, catalog: { ...product.catalog, models: left, settings: withoutDefault(product.catalog.settings, key, left.map((row) => row.key)) } });
+  // The daemon refuses a catalog without models and keeps serving the rows it had: the last row
+  // stays in the served list, and only the saved catalog says it is gone (WIN-108).
+  const last = product.catalog.models.length > 0 && left.length === 0;
+  if (!last) host.remove(key);
+  host.setProduct({
+    ...product,
+    catalog: { ...product.catalog, models: left, configured: last ? false : product.catalog.configured, settings: withoutDefault(product.catalog.settings, key, left.map((row) => row.key)) },
+  });
   return host.newJob(label, 'succeeded', { result: { removed: key, artifact_deleted: deleteArtifact } }).id;
 }
 
