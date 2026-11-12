@@ -130,6 +130,7 @@ export const modelExpert = {
     held: 'overrides {setting} above',
     command: 'Effective command',
     commandLabel: 'Effective command',
+    embedded: '(embedded script, {count} characters)',
     appended: 'Added as written',
     appendedLead: 'No typed field covers these. They go to the engine exactly as written, and only this field changes them.',
     marked: 'Marked: from raw arguments.',

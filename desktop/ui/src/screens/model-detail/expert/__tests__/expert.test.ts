@@ -478,3 +478,18 @@ describe('the probe actions', () => {
     expect(probe.play(host, { action: 'refresh' })).toBeNull();
   });
 });
+
+describe('an embedded script in the effective command', () => {
+  it('is drawn as its length, and the copy keeps it whole', () => {
+    // WIN-141: the Strata page drew 15,900 characters of the launch adapter's Python source.
+    const script = `import sys\n${'x = 1\n'.repeat(60)}`;
+    const spans = [
+      { text: '-c', source: 'default', struck: false },
+      { text: script, source: 'default', struck: false },
+      { text: '--port', source: 'default', struck: false },
+    ] as unknown as Parameters<typeof commandParts>[0];
+    const parts = commandParts(spans, 'python.exe', (chars) => `(embedded script, ${String(chars)} characters)`);
+    expect(parts.map((part) => part.text)).toEqual(['python.exe', '-c', `(embedded script, ${String(script.length)} characters)`, '--port']);
+    expect(commandText(spans, 'python.exe')).toContain(script);
+  });
+});

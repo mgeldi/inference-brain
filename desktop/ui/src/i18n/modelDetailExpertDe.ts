@@ -132,6 +132,7 @@ export const modelExpertDe: Catalog['modelExpert'] = {
     held: 'überschreibt {setting} oben',
     command: 'Effektiver Aufruf',
     commandLabel: 'Effektiver Aufruf',
+    embedded: '(eingebettetes Skript, {count} Zeichen)',
     appended: 'Unverändert angehängt',
     appendedLead: 'Kein typisiertes Feld deckt diese ab. Sie gehen genau so wie geschrieben an die Engine, und nur dieses Feld ändert sie.',
     marked: 'Markiert: aus Rohargumenten.',

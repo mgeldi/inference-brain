@@ -83,16 +83,25 @@ export function programName(program: string | null): string | null {
  * the row names one), then each piece as a plain part, a part a raw argument states (marked), or a
  * part a raw argument replaces (struck).
  */
-export function commandParts(spans: readonly ArgSpan[], program: string | null): readonly CommandPart[] {
+export function commandParts(spans: readonly ArgSpan[], program: string | null, embedded?: (chars: number) => string): readonly CommandPart[] {
   const parts: CommandPart[] = [];
   const name = programName(program);
   if (name !== null) parts.push({ kind: 'program', text: name });
   for (const span of spans) {
     if (span.struck) parts.push({ kind: 'replaced', text: span.text });
     else if (span.source === 'raw') parts.push({ kind: 'override', text: span.text });
+    else if (embedded !== undefined && isEmbeddedScript(span.text)) parts.push({ kind: 'plain', text: embedded(span.text.length) });
     else parts.push({ kind: 'plain', text: span.text });
   }
   return parts;
+}
+
+/** An argument this long and of several lines is a script handed to `python -c`, not a word to read (WIN-141). */
+const EMBEDDED_MIN_CHARS = 200;
+
+/** Whether `text` is a script the launch embeds (the Strata adapter, vLLM's entry point), drawn as its length. */
+export function isEmbeddedScript(text: string): boolean {
+  return text.length >= EMBEDDED_MIN_CHARS && text.includes('\n');
 }
 
 /** The whole command as text, for the copy button: the pieces that run, without the struck ones. */

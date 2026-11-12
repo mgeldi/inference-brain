@@ -64,9 +64,11 @@ function AppendedList({ args }: { readonly args: readonly string[] }) {
 }
 
 function Command({ view }: { readonly view: ExpertView }) {
-  const { t } = useI18n();
+  const { t, format } = useI18n();
   const { copied, copy } = useCopyFeedback();
   const spans = view.preview?.effective_args ?? [];
+  // The copy keeps the whole command; the drawing shows a script as its length (WIN-141).
+  const embedded = (chars: number): string => t('modelExpert.raw.embedded', { count: format.number(chars) });
   const program = view.detail.row.backend_program;
   return (
     <Collapsible.Root defaultOpen className="grid gap-1.5">
@@ -95,7 +97,7 @@ function Command({ view }: { readonly view: ExpertView }) {
         ) : (
           <>
             <CommandPreview
-              parts={commandParts(spans, program)}
+              parts={commandParts(spans, program, embedded)}
               label={t('modelExpert.raw.commandLabel')}
               overrideLabel={t('modelExpert.raw.argument')}
               replacedLabel={t('modelExpert.raw.replaced')}
