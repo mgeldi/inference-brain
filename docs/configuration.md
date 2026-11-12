@@ -1316,7 +1316,7 @@ silent.
 | Key | Type | Required | Default | Meaning |
 | --- | --- | --- | --- | --- |
 | `repo` | string | yes | none | The public model repository, `owner/name`, each side a catalog key. A URL, a host or an account is refused. |
-| `file` | string | yes | none | The artifact's name inside that repository: a bare name, never a path. |
+| `file` | string | yes | none | The artifact's name inside that repository: the path from the repository root, `/` between folders (`UD-IQ4_XS/Model-00001-of-00004.gguf`), each component a catalog key; never a path of a machine. A measurement counts for the candidate of the same repository and path. |
 | `quant` | string | no | empty | The quantisation, as the file's name states it (`Q4_K_M`). |
 | `size_bytes` | integer | no | none | The size of the file in bytes, as the repository publishes it, 1 to 1 TiB. The window shows the size from this and from nothing else: a recipe that leaves it out has a size that is unknown, never one estimated from the quantisation, and the loader never asks the hub for it. |
 
@@ -1432,7 +1432,7 @@ named. **Public only**: no value may name a file of a machine (an absolute path,
 drive, a share, a `..` reference) or a private place (a mail address, a URL, a host, an internal
 domain), and a free text is at most 240 characters; these are the rules of the
 [tuning recipes](#tuning-recipes). **Shape**: `id` is a catalog key, `model.repo` is `owner/name`
-with both sides catalog keys, `model.file` is a bare name, `backend` is a backend kind, `quality`
+with both sides catalog keys, `model.file` is a path inside the repository (below), `backend` is a backend kind, `quality`
 and `purposes` are known words without a repeat, `1024 <= min_context <= context <= 1048576` and
 `context` is at most `header.context_length` when that is stated. **What one button needs**: a
 candidate whose engine reads the GGUF file as it comes from the hub (`ModelFormat::Gguf`) must state
@@ -1496,7 +1496,8 @@ the same kind the engine with the better place in the engine ranking stays.
   or the processor), so a figure measured wholly on a 24 GiB card is not shown for a 12 GiB card that
   keeps the experts in memory. The recipes are those of the `recipes`
   directory and the ones the build ships (`pairs/measured/`: five candidates measured on one 32 GB
-  card, llama.cpp b11960 CUDA 13.4).
+  card with llama.cpp b11960 CUDA 13.4, and three Strata candidates on the same card with Strata
+  0.1.57 cuda13).
   **This PC's own use counts as a measurement too**: a model the person has already run through
   Inference Brain counts after 2000 generated tokens over 3 sessions, and speaks with the rate this
   PC answered it at — the catalog row of the model names the file, the file on disk must have the size

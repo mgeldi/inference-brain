@@ -189,7 +189,9 @@ fn check_public(name: &str, recipe: &Recipe) -> Result<(), TuningError> {
 
 fn check_identity(name: &str, recipe: &Recipe) -> Result<(), TuningError> {
     key(name, "id", &recipe.id)?;
-    key(name, "model.file", &recipe.model.file)?;
+    // A path inside the repository, `/` between folders, as a candidate's `model.file` is: the
+    // file a recipe measured is matched to the candidate by repository and path.
+    (recipe.model.file.split('/')).try_for_each(|part| key(name, "model.file", part))?;
     key(name, "engine.build", &recipe.engine.build)?;
     for (field, value) in [
         ("model.quant", &recipe.model.quant),

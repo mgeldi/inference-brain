@@ -453,11 +453,17 @@ step, and it runs **without MTP** (`--spec 4` is accepted without it; no draft l
 card names both licences: Swift Open License 1.0 (commercial use only up to 1 million USD annual revenue)
 and, for the base model, the Qwen Community License. **Verified natively once, on one PC** (RTX 5090 with
 32 GB, driver 621.14, about 94 GiB of RAM, Windows, Strata 0.1.57 cuda13, 2026-11-11): ready after 52 s,
-112 to 126 tokens per second in five short chat prompts (the measurement `pairs/measured/` ships),
+112 to 126 tokens per second in five short chat prompts,
 the engine used 78.8 GiB of Windows commit (the pair judge says 76.75), the free commit fell from 74.2
 GiB to 0.45 GiB, and the system-managed page file had to grow by itself (limit 99.6 to 105.7 GiB). With
-less free commit than that the pair carries the `commit_tight` caution and ranks below clean pairs. Not
-verified on other NVIDIA cards or with other quantizations. A PC with no NVIDIA card, a driver
+less free commit than that the pair carries the `commit_tight` caution and ranks below clean pairs. On
+2026-11-12 the same PC measured three quantizations the same way (five short prompts at temperature 0.7,
+right after ready), which is what `pairs/measured/` ships: IQ3_S 100.9 tokens per second (its first two
+answers slowed while the page file grew; 15 later prompts gave a median of about 119), IQ3_XXS 133.4
+(`strata-swift-1-5-iq3-xxs`, the curated faster pick of a 32 GB card with 90 GB of RAM) and Unsloth's
+UD-IQ4_XS 107.1 (`strata-unsloth-ud-iq4-xs`, the curated better-answers pick of that class; measured with
+its table's shard passed by hand, which the launch now finds itself). IQ3_S stays the top pick. Not
+verified on other NVIDIA cards. A PC with no NVIDIA card, a driver
 below 575.51 or a card below compute capability 6.0 is told so before anything is downloaded and can
 adopt an existing Strata instead. The build reads as unverified rather than tested on the Engines screen,
 and `prompt_cache_writeback` keeps the synchronous save, until the release's engine can be recognised

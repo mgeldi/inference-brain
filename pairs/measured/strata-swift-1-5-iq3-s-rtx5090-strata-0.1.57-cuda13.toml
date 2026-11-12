@@ -1,7 +1,12 @@
-# Measured, not a guarantee: one machine, one day, the method below.
+# Measured, not a guarantee: one machine, one night, the method below.
 # Row: --pack <pack> --expert-cache auto --prefill auto --spec 4 --kv int8 --vram-reserve-mib 2037, no --mtp.
-# The engine held 78.8 GiB of Windows commit and the page file grew while it loaded. Not measured
-# on other cards or with other quantizations.
+# The engine held 79.1 GiB of Windows commit and the system-managed page file grew while it loaded.
+# Not measured on other cards.
+# Replaces the figure of 2026-11-11 (118.7, the same five prompts and row, temperature not
+# recorded): this one was taken the way the IQ3_XXS and UD-IQ4_XS figures of the same night were,
+# so the three compare. Its first two answers were slow while the page file grew (78.7 tokens/s, and
+# a 5.6 s prompt); 15 short prompts later the same night, same row and temperature, gave a median of
+# 118.6 and 119.6. The lower figure is kept because it is what a fresh start on this PC showed.
 id = "measured-strata-swift-1-5-iq3-s-rtx5090-strata-0.1.57"
 label = "Swift 1.5 IQ3_S on a 32 GB card, without MTP"
 summary = "Measured: Swift 1.5 IQ3_S on Strata, one 32 GB card with the experts in system memory, without the draft layers (MTP)."
@@ -24,13 +29,13 @@ context = 32768
 kv_cache = "int8"
 
 [throughput]
-decode_tokens_per_second = 118.7
+decode_tokens_per_second = 100.9
 
 [provenance]
-measured_on = "2026-11-11"
+measured_on = "2026-11-12"
 hardware = "one 32 GB GPU (GeForce RTX 5090, driver 621.14), Windows 11 and 94 GiB of system memory"
 vram_mib = 32607
 gpu_count = 1
 ram_mib = 95862
 backend_revision = "Strata 0.1.57 cuda13"
-method = "One-button setup, no MTP; --spec 4 --kv int8, context 32768. Five short chat prompts via the backend port; the engine's decode rate of each: 121.4, 112.3, 112.1, 121.5, 126.4 tokens/s. The figure is their mean (median 121.4)."
+method = "One-button setup, no MTP; --spec 4 --kv int8, context 32768. Five short chat prompts at temperature 0.7, max 300 tokens, right after ready: 78.7, 100.1, 99.4, 111.6, 114.9 tokens/s. The mean (median 100.1)."

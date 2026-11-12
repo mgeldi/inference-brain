@@ -1,0 +1,38 @@
+# Measured, not a guarantee: one machine, one night, the method below.
+# Row: --pack <pack> --expert-cache auto --prefill auto --spec 4 --kv int8 --vram-reserve-mib 2037, no --mtp.
+# Measured with the PLE table's shard (shard 4) passed by hand as --ple-shard: the product then
+# passed shard 1 and the engine did not start. The launch has found the shard itself since.
+# The engine held 88.5 GiB of Windows commit; the system-managed page file grew from 6 to 20 GiB
+# while it loaded and shrank back after the stop. Not measured on other cards.
+id = "measured-strata-unsloth-ud-iq4-xs-rtx5090-strata-0.1.57"
+label = "Qwen3.8 Flash Next UD-IQ4_XS on a 32 GB card, without MTP"
+summary = "Measured: Unsloth UD-IQ4_XS on Strata, one 32 GB card with the experts in system memory, without the draft layers (MTP)."
+summary_de = "Gemessen: Unsloth UD-IQ4_XS auf Strata, eine 32-GB-Karte mit den Experten im Arbeitsspeicher, ohne die Entwurfsschichten (MTP)."
+status = "measured"
+
+[model]
+repo = "unsloth/Qwen3.8-Flash-Next-GGUF"
+file = "UD-IQ4_XS/Qwen3.8-Flash-Next-UD-IQ4_XS-00001-of-00004.gguf"
+quant = "UD-IQ4_XS"
+size_bytes = 10946618
+
+[engine]
+backend = "strata"
+build = "0.1.57"
+flavour = "cuda13"
+
+[knobs]
+context = 32768
+kv_cache = "int8"
+
+[throughput]
+decode_tokens_per_second = 107.1
+
+[provenance]
+measured_on = "2026-11-12"
+hardware = "one 32 GB GPU (GeForce RTX 5090, driver 621.14), Windows 11 and 94 GiB of system memory"
+vram_mib = 32607
+gpu_count = 1
+ram_mib = 95862
+backend_revision = "Strata 0.1.57 cuda13"
+method = "One-button setup (iq_pack --compat-bf16), no MTP, PLE shard 4 by hand; --spec 4 --kv int8, context 32768. Five short prompts at temperature 0.7, max 300 tokens: 102.1, 101.0, 105.5, 112.1, 114.6 tokens/s. The mean."

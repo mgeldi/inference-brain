@@ -142,6 +142,18 @@ fn a_recipe_with_a_local_path_is_rejected() {
 }
 
 #[test]
+fn a_recipe_names_a_file_in_a_folder_of_its_repository_and_no_empty_part() {
+    let file = "file = \"Example-8B-Instruct-Q4_K_M.gguf\"";
+    let with = |to: &str| recipe_text().replace(file, &format!("file = \"{to}\""));
+    let folder = parse(&with("UD-Q4/Example-00001-of-00002.gguf")).expect("a folder is fine");
+    assert_eq!(folder.model.file, "UD-Q4/Example-00001-of-00002.gguf");
+    for bad in ["a//Example.gguf", "a/../Example.gguf", "a/Example .gguf"] {
+        let error = parse(&with(bad)).expect_err("{bad} is refused");
+        assert!(error.to_string().contains("model.file"), "{bad}: {error}");
+    }
+}
+
+#[test]
 fn a_recipe_with_a_private_name_is_rejected() {
     let cases = [
         (

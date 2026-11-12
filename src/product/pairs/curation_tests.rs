@@ -49,7 +49,7 @@ fn a_candidate_that_states_nothing_has_the_default_statements_and_so_has_every_u
     assert_eq!(offers[0].curation, Curation::default());
     assert_eq!(Curation::default().standing, Standing::Current);
     assert_eq!(Curation::default().leads, Leads::Anywhere);
-    assert_eq!(shipped_offers().len(), 17);
+    assert_eq!(shipped_offers().len(), 19);
     // Only what the maintainer has stated: the Qwen3 generation is legacy; Swift leads where backed
     // and is the balanced pick of the class of 24 GB + 64 GiB (and so of every larger one).
     for offer in shipped_offers() {
@@ -81,6 +81,26 @@ fn a_candidate_that_states_nothing_has_the_default_statements_and_so_has_every_u
                     }],
                 }
             ),
+            "strata-swift-1-5-iq3-xxs" | "strata-unsloth-ud-iq4-xs" => {
+                let role = if offer.id.ends_with("xxs") {
+                    CuratedRole::Speed
+                } else {
+                    CuratedRole::Quality
+                };
+                assert_eq!(
+                    offer.curation,
+                    Curation {
+                        standing: Standing::Current,
+                        leads: Leads::WhereBacked,
+                        curated: vec![Curated {
+                            role,
+                            card_mib: 32_000,
+                            ram_mib: 90_000,
+                            stated_on: "2026-11-12".to_owned(),
+                        }],
+                    }
+                );
+            }
             other => assert_eq!(offer.curation, Curation::default(), "{other}"),
         }
     }
@@ -612,6 +632,31 @@ fn when_the_commit_is_tight_on_the_class_swift_stays_the_top_with_its_caution() 
         let top = list.top.as_ref().expect("a top");
         assert_eq!(top.id, SWIFT, "{:?}", list.purpose);
         assert!(!top.cautions.is_empty(), "{:?}", list.purpose);
+    }
+}
+
+#[test]
+fn on_the_maintainers_pc_iq3_s_leads_with_iq3_xxs_as_the_faster_and_unsloth_as_the_better() {
+    // 76 GiB of free commit is what the PC had on 2026-11-12: a note on the cards, no demotion.
+    for commit in [AMPLE, 75_776] {
+        let recommendation = shipped_on(machine_mib(32_607, 95_862), commit);
+        for list in &recommendation.lists {
+            let top = list.top.as_ref().expect("a top");
+            assert_eq!(top.id, SWIFT, "{commit} {:?}", list.purpose);
+            let roles = (list.alternatives.iter())
+                .map(|pair| (pair.id.as_str(), pair.role))
+                .collect::<Vec<_>>();
+            for wanted in [
+                ("strata-swift-1-5-iq3-xxs", PairRole::Faster),
+                ("strata-unsloth-ud-iq4-xs", PairRole::BetterAnswers),
+            ] {
+                assert!(
+                    roles.contains(&wanted),
+                    "{commit} {:?}: {roles:?}",
+                    list.purpose
+                );
+            }
+        }
     }
 }
 

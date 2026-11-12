@@ -5,7 +5,8 @@
 //!
 //! A recipe is a **public** model, an engine build, the knob values that were measured on that
 //! pair, and the provenance of the measurement. The file names a model repository and a file
-//! inside it (`model.file` is a bare name), never a path, and it carries no experiment result.
+//! inside it (`model.file` is a path from the repository's root), never a path of a machine, and
+//! it carries no experiment result.
 
 use serde::{Deserialize, Serialize};
 use std::fmt;
