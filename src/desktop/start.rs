@@ -78,8 +78,8 @@ pub(crate) struct Tuning {
     /// Where the program of the entry is from: judged from its path and the environment by
     /// default. A test names `Origin::Installed`: its program is a build, which writes no entry.
     pub(crate) origin: Option<Origin>,
-    /// The working directory a catalog is looked for in when `app.toml` names none: the process's
-    /// by default.
+    /// The working directory a catalog is looked for in when `app.toml` names none: by default the
+    /// process's for a build and none for an installed copy (`catalog_working_dir`).
     pub(crate) working_dir: Option<PathBuf>,
     /// How the session is read (does it run XDG autostart entries?): the system's by default,
     /// which a test process cannot read. A test names the session it stands in.
@@ -202,6 +202,21 @@ fn login_target(window_only: bool, exe: PathBuf, control: &Path, tuning: &Tuning
     }
 }
 
+/// Where a catalog from an earlier run is looked for when `app.toml` names none. An installed copy
+/// reads only its own profile: the directory it was started from is the command line's
+/// (`./inference-brain.models.toml`), so it stands for the directory of `app.toml` (WIN-103). A
+/// build, which runs from a checkout, keeps looking in the process's working directory.
+fn catalog_working_dir(tuning: &Tuning, app_config: &Path, exe: &Path) -> PathBuf {
+    if let Some(dir) = &tuning.working_dir {
+        return dir.clone();
+    }
+    let origin = tuning.origin.unwrap_or_else(|| Origin::of_process(exe));
+    match (origin, app_config.parent()) {
+        (Origin::Installed, Some(own)) => own.to_path_buf(),
+        _ => std::env::current_dir().unwrap_or_else(|_| PathBuf::from(".")),
+    }
+}
+
 /// The first half of a start: nothing here leaves a process behind.
 pub(super) fn prepare(
     options: super::core::DesktopOptions,
@@ -212,16 +227,12 @@ pub(super) fn prepare(
         path: app_config.clone(),
         source: DesktopError::cause(source),
     })?;
-    // a catalog `app.toml` does not name is made beside it, never in the working directory
-    let working_dir = tuning
-        .working_dir
-        .clone()
-        .or_else(|| std::env::current_dir().ok())
-        .unwrap_or_else(|| PathBuf::from("."));
-    let app = app.with_product_catalog(&app_config, &working_dir);
     let exe = std::env::current_exe().map_err(|source| DesktopError::LocateBinary {
         source: DesktopError::cause(source),
     })?;
+    // a catalog `app.toml` does not name is made beside it, never in the working directory
+    let working_dir = catalog_working_dir(tuning, &app_config, &exe);
+    let app = app.with_product_catalog(&app_config, &working_dir);
     if options.autostart_launch && !app.autostart {
         return Err(DesktopError::AutostartDisabled);
     }
@@ -433,4 +444,38 @@ fn control_binary_in(from_env: Option<&OsStr>, exe: Option<&Path>) -> PathBuf {
         }
     }
     PathBuf::from(name)
+}
+
+#[cfg(test)]
+mod catalog_dir_tests {
+    use super::*;
+    use crate::testkit::TempDir;
+
+    /// WIN-103: the installed app, started from a checkout that holds `inference-brain.models.toml`
+    /// (as `cargo test` runs in one), took that catalog and skipped its setup. An installed copy
+    /// looks for its catalog beside `app.toml` only; a build keeps the working directory.
+    #[test]
+    fn an_installed_copy_takes_no_catalog_from_the_directory_it_was_started_in() {
+        let here = std::env::current_dir().expect("the working directory");
+        assert!(
+            here.join(config::CATALOG_FILE).is_file(),
+            "the test runs in the checkout, whose catalog is the one the app must not take"
+        );
+        let temp = TempDir::new("catalog-dir");
+        let app_config = temp.join("config/app.toml");
+        let exe = Path::new("inference-brain");
+        let installed = Tuning {
+            origin: Some(Origin::Installed),
+            ..Tuning::default()
+        };
+        let dir = catalog_working_dir(&installed, &app_config, exe);
+        assert_eq!(dir, temp.join("config"));
+        let app = AppConfig::default().with_product_catalog(&app_config, &dir);
+        assert_eq!(app.config, temp.join("config").join(config::CATALOG_FILE));
+        let build = Tuning {
+            origin: Some(Origin::BuildFolder),
+            ..Tuning::default()
+        };
+        assert_eq!(catalog_working_dir(&build, &app_config, exe), here);
+    }
 }

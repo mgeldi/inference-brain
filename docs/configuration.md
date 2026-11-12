@@ -1139,7 +1139,7 @@ absent.
 
 | Key | Type | Required | Default | Meaning |
 | --- | --- | --- | --- | --- |
-| `config` | path | no | `inference-brain.models.toml` in the directory the app started in; the desktop window, when none is there, the one beside `app.toml` | The catalog the daemon loads. A relative path is taken below `workdir`, where the daemon is started; the tray app and the desktop window resolve it the same way. The desktop window's first run pins the catalog it made (see below) here. `ib` reads a `config` the file names itself, as the catalog of a command that has no `--config`, no `INFERENCE_BRAIN_CONFIG` and no `inference-brain.models.toml` in its current directory ([which catalog a command reads](operation.md#which-catalog-a-command-reads)); the default shown is no pin. |
+| `config` | path | no | `inference-brain.models.toml` in the directory the app started in; the desktop window, when none is there, the one beside `app.toml`, and an installed desktop window always the one beside `app.toml` | The catalog the daemon loads. A relative path is taken below `workdir`, where the daemon is started; the tray app and the desktop window resolve it the same way. The desktop window's first run pins the catalog it made (see below) here. `ib` reads a `config` the file names itself, as the catalog of a command that has no `--config`, no `INFERENCE_BRAIN_CONFIG` and no `inference-brain.models.toml` in its current directory ([which catalog a command reads](operation.md#which-catalog-a-command-reads)); the default shown is no pin. |
 | `workdir` | path | no | the directory the app started in; the desktop window, for a catalog beside `app.toml`, the directory that holds `app.toml` | Working directory of the daemon; the local overlay is looked up beside the catalog. |
 | `log_dir` | path | no | `INFERENCE_BRAIN_LOG_DIR`, else the state-directory `logs` | Where the daemon writes logs, the desktop shell its own `desktop.log` (and `desktop.log.1`, the file before it), and the app the standard error of the daemon it starts, `daemon-start.log` (and `daemon-start.log.1`; see [operation](operation.md)), and the daemon the words it leaves when it ends on an error after it served, `daemon-last-words.txt`. |
 | `last_model_file` | path | no | `INFERENCE_BRAIN_LAST_MODEL_FILE`, else the cache directory's `last-model` | File that remembers the last model key. |
@@ -1153,7 +1153,10 @@ a daemon this window starts, and it is the catalog the window edits when no daem
 `app.toml` names none, the window looks for it beside `app.toml` (for example
 `~/.config/inference-brain/inference-brain.models.toml`), or, when none is there, in the directory
 the app started in if that holds a catalog from an earlier run; and it never makes one in the
-directory the app was started from. A first run, or a `config` that names a file that is not there
+directory the app was started from. An installed window (a program outside a build's `target`
+folder, not started by Cargo) skips the directory it was started in: the catalog there is the
+command line's (`ib` reads `./inference-brain.models.toml`), and a window opened from a checkout
+would otherwise run that one instead of its own. A first run, or a `config` that names a file that is not there
 (a mistyped path), is a state the window reports: the product snapshot's `catalog_state` is
 `missing` with the path the catalog would have, and no catalog, placeholder or directory is made for
 it. No daemon runs then, and the window says so (`connection` is `gone`, with no warning banner:
