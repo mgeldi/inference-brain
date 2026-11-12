@@ -43,7 +43,7 @@ export function useLoadModel(): LoadModel {
       if (outcome.kind !== 'refused') return;
       const row = store.getState().dashboard?.models.models.find((candidate) => candidate.key === key);
       if (row !== undefined && engineMissing(row)) {
-        // WIN-125: the daemon's sentence ("backend executable missing or not executable: C:\…") is for
+        // The daemon's sentence ("backend executable missing or not executable: C:\…") is for
         // the log; the person reads what is missing and where to set it up.
         store.dispatch({
           kind: 'toast',

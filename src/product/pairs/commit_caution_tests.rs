@@ -1,5 +1,5 @@
 //! The caution a pack pair carries when the host's free commit is tight: the measured machine of
-//! WIN-02 (an RTX 5090 with 93.6 GiB of memory and 77.6 GiB of free commit; the figures of the
+//! (an RTX 5090 with 93.6 GiB of memory and 77.6 GiB of free commit; the figures of the
 //! Swift 1.5 IQ3_S files: 4425 MiB dense, 27466 MiB table, 47963 MiB experts), the boundary of the
 //! rule, the hosts that report no commit, and the ranking that keeps such a pair off the top.
 

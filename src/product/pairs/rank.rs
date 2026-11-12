@@ -499,7 +499,7 @@ fn alternatives(top: &Scored, mut rest: Vec<Scored>) -> Vec<Pair> {
             break;
         }
         // A role a stated pair holds is not given twice: two "Faster" cards side by side, one of
-        // another engine, say neither which is meant (WIN-120).
+        // another engine, say neither which is meant.
         if chosen.iter().any(|pair| pair.role == role) {
             continue;
         }

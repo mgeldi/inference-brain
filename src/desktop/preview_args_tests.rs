@@ -269,7 +269,7 @@ hint = "test"
 args = []
 "#;
 
-/// WIN-112: a saved row that cannot launch (a PolyStrata row without its tokenizer, as the
+/// A saved row that cannot launch (a PolyStrata row without its tokenizer, as the
 /// installed app adds one) is refused as it is, and the typed `--tokenizer` that repairs it
 /// previews, so the page can save it. The saved row had no launch, so no id moves.
 #[test]

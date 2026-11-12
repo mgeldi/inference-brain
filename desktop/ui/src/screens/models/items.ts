@@ -158,7 +158,7 @@ function referenceOf(pair: { readonly speed: PairSpeed | null; readonly basis: P
 /**
  * One item per served row, in the catalog's order. While the setup is pending (no catalog, or one
  * without models) there is none: the daemon refuses a catalog without models and keeps serving the
- * rows it had, so after the last model was removed the list still showed it (WIN-108).
+ * rows it had, so after the last model was removed the list still showed it.
  */
 export function buildItems(input: {
   readonly dashboard: Dashboard;

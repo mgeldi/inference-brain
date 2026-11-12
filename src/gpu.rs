@@ -268,7 +268,7 @@ pub(crate) fn energy_mj() -> Option<u64> {
 
 /// The counter a model's answers are timed against: [`energy_mj`], and on Windows, which has no
 /// NVML path at all, one bounded `nvidia-smi` read of it. Without it no answer of a model was ever
-/// measured there and the energy page had no average per model (WIN-145). Only the reads of a
+/// measured there and the energy page had no average per model. Only the reads of a
 /// running model ask for it; the ledger's second-by-second meter keeps [`energy_mj`] and works the
 /// board out of its power where there is no counter, so an idle daemon spawns nothing more.
 pub(crate) fn answer_energy_mj() -> Option<u64> {
@@ -935,7 +935,7 @@ fn family_gpu_mib(program: &OsStr, root: Pid) -> Result<Option<Mib>, GpuError> {
 
 /// What the model `root` and its family hold, `None` when a process of the family is listed with
 /// no figure: that holding is unknown, not zero. Read as zero, it made the start's memory check
-/// judge a switch against the free memory alone, as if the running model stayed (WIN-106).
+/// judge a switch against the free memory alone, as if the running model stayed.
 pub(crate) fn family_holding(listed: &[(Pid, Option<Mib>)], root: Pid) -> Option<Mib> {
     if listed
         .iter()

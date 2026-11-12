@@ -153,7 +153,7 @@ pub(crate) struct TrayModel {
     pub status: StatusLine,
     pub model_entries: Vec<(String, bool)>,
     /// The name each model is shown by, by key, where the catalog gives it one: the menu shows the
-    /// names, and a click still answers with the key (WIN-107).
+    /// names, and a click still answers with the key.
     pub model_names: BTreeMap<String, String>,
     pub can_start: bool,
     pub can_stop: bool,

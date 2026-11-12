@@ -2,7 +2,7 @@
 // and learns how it ended; when the daemon's memory check refuses the start with its figures, this
 // provider opens the modal (one instance, for the whole window), and the modal's own ways out
 // start the model again through the same function. A warning of a start that went ahead is a toast:
-// the figures in the window's language, as the Start screen's list words them (WIN-106), and the
+// the figures in the window's language, as the Start screen's list words them, and the
 // daemon's own sentence only when it wrote no figures.
 import { createContext, useCallback, useContext, useRef, useState } from 'react';
 import type { ReactNode } from 'react';

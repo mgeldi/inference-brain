@@ -1,4 +1,4 @@
-// The question before a Quit that would end a setup (WIN-124). The one-button setup downloads and checks
+// The question before a Quit that would end a setup. The one-button setup downloads and checks
 // in the app's own process, and the setup page promises that closing the window stops nothing; a Quit
 // does stop it. The tray's Quit asks here (the shell shows the window and sends `quit-ask`), and so does
 // the window's own Quit while a setup runs. "Quit anyway" is the window's ordinary Quit.

@@ -157,7 +157,7 @@ describe('the speed of a time range', () => {
     expect(view.latest).toEqual({ value: 90, atMs: start });
   });
 
-  it('reads a finished answer at the highest sample of its run, not at its mostly idle last one (WIN-137)', () => {
+  it('reads a finished answer at the highest sample of its run, not at its mostly idle last one', () => {
     // FreeToken reports no speed per request: its answer left two samples, the closing one 0.3 t/s.
     const view = speedOf(
       history([

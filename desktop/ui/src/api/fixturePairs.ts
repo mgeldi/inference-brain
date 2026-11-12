@@ -5,10 +5,10 @@
 // candidates with the judge, the speed estimate and the ranking of the brief (T-09Z3), and written as
 // the Rust types write them, so that the fixture also exercises the schema.
 //
-//   card32    the demo PC (the default): one RTX 5090 with 32 GB and about 94 GiB of system memory, the machine of the native run
-//             of WIN-02. Swift 1.5 IQ3_S on Strata leads with the speed measured there, llama.cpp keeps a group of its own;
+//   card32    the demo PC (the default): one RTX 5090 with 32 GB and about 94 GiB of system memory, the machine of the native
+//             run. Swift 1.5 IQ3_S on Strata leads with the speed measured there, llama.cpp keeps a group of its own;
 //             the pairs are those of `wire/pairs.json` (the 24 GB case, same ids and figures) and of the native run's
-//             recommendation (`target/agent-logs/strata-chain-recommend.json`: Swift, gpt-oss 120B); `card24` is its old name
+//             recommendation (Swift, gpt-oss 120B); `card24` is its old name
 //   card8     an 8 GB card with 32 GB: the experts of a large model stay in system memory, a dense one runs on the processor
 //   nocard    no graphics card read, 16 GB of system memory: every model runs on the processor
 //   none      no card and 5 GB: nothing on the list fits, for want of memory
@@ -256,7 +256,7 @@ const CANDIDATES: Readonly<Record<string, Candidate>> = {
     needsCard: 18130,
     needsRam: 21297,
   },
-  // The one shipped candidate of Strata (`pairs/candidates.toml`): a prepared pack of two files.
+  // One shipped candidate of Strata (`pairs/candidates.toml`): a prepared pack of two files.
   'strata-swift-1-5-iq3-s': {
     label: 'Swift 1.5 IQ3_S',
     repo: 'ukisai/Swift-1.5-Qwen3.8-Flash-Next-GSQ-RCO-GGUF',
@@ -293,7 +293,7 @@ interface Measured {
   readonly ram_mib: number;
 }
 
-/** The PC of the native run (WIN-02): an RTX 5090 (32607 MiB, driver 621.14) with 95862 MiB of system memory. */
+/** The PC of the native run: an RTX 5090 (32607 MiB, driver 621.14) with 95862 MiB of system memory. */
 const RIG = { vram_mib: 32607, gpu_count: 1, ram_mib: 95862 } as const;
 
 /** Swift 1.5 IQ3_S on Strata 0.1.57 (cuda13) on that PC, 2026-11-11: the mean of five short chats. */
@@ -461,7 +461,7 @@ type Commit = 'ample' | 'tight' | 'other_build';
 
 /**
  * The demo PC: one RTX 5090 (32607 MiB) with 95862 MiB of system memory and a terabyte of disk, as the
- * native run of WIN-02 found it. The library puts Swift 1.5 IQ3_S on Strata first there (measured, curated
+ * native run found it. The library puts Swift 1.5 IQ3_S on Strata first there (measured, curated
  * for the class: `curation_tests::on_the_class_of_the_maintainer_swift_is_the_overall_top`), with the
  * alternatives of `rank_tests::a_24_gib_card_shows_three_alternatives_by_their_roles`; the figures of the
  * llama.cpp pairs are those of `wire/pairs.json` (case card24), the 120B model's those of the native run.

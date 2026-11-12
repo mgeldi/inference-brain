@@ -136,8 +136,8 @@ function ThemeSwitch() {
 /** The window's left side. */
 export function Sidebar() {
   const { t } = useI18n();
-  // A catalog without models serves no count: the daemon keeps the rows it had (WIN-108).
-  // An archived card is a card, not a model on this PC (WIN-128): the count is the head's.
+  // A catalog without models serves no count: the daemon keeps the rows it had.
+  // An archived card is a card, not a model on this PC: the count is the head's.
   const modelCount = useAppState((state) =>
     setupPending(state.product) ? 0 : (state.dashboard?.models.models.filter((row) => row.availability !== 'archived').length ?? 0),
   );

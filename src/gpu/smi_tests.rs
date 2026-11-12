@@ -42,7 +42,7 @@ fn an_unattributed_process_is_unknown_and_not_a_zero_allocation() {
 fn a_family_process_listed_without_its_memory_holds_an_unknown_amount_not_zero() {
     // `nvidia-smi --query-compute-apps` under WDDM: the engine is named, its memory is `[N/A]`.
     // Read as zero, the start's memory check judged a switch against the free memory alone, as if
-    // the running model stayed on the card (WIN-106).
+    // the running model stayed on the card.
     let me = Pid::from(std::process::id());
     let listed = parse_compute_apps(&format!("{me}, [N/A]\n4, 512\nnot a row\n"));
     assert_eq!(
@@ -57,7 +57,7 @@ fn a_family_process_listed_without_its_memory_holds_an_unknown_amount_not_zero()
     assert_eq!(family_holding(&foreign, me), Some(Mib::from(0)));
 }
 
-/// WIN-145: Windows reads the board through `nvidia-smi` only, so the running energy counter is the
+/// Windows reads the board through `nvidia-smi` only, so the running energy counter is the
 /// query's last column; without it no answer of a model was measured there.
 #[test]
 fn the_energy_counter_is_read_from_the_last_column_and_unknown_without_one() {

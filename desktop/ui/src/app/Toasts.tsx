@@ -88,7 +88,7 @@ export function Toasts() {
         const model = typeof entry.values?.model === 'string' ? entry.values.model : null;
         const shown = model === null ? null : (dashboard?.models.models.find((row) => row.key === model)?.display_name ?? null);
         const named = shown === null || shown === '' ? entry.values : { ...entry.values, model: shown };
-        // A memory warning is worded now, in the window's language, from its figures (WIN-106).
+        // A memory warning is worded now, in the window's language, from its figures.
         const values = entry.preflight === undefined ? named : { ...named, sentence: bodyOf(i18n, entry.preflight.facts, entry.preflight.model) };
         const toast = wordsOfToast(entry, values, i18n);
         if (toast === null) return [];
@@ -111,7 +111,7 @@ export function Toasts() {
     [entries, dashboard, i18n, api, store, navigate],
   );
 
-  // A refused start's toast goes once the situation it told of is over (WIN-125): the model runs now,
+  // A refused start's toast goes once the situation it told of is over: the model runs now,
   // or, for a missing engine, its row has its engine again.
   useEffect(() => {
     for (const entry of entries) {

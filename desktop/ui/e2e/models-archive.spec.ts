@@ -402,7 +402,7 @@ test('the model page carries the same door: the archive dialog and the archived 
 });
 
 test('an archived card is counted neither in the head nor in the sidebar', async ({ page }) => {
-  // WIN-128: the head said "4 Modelle · 183 GB" and the sidebar "5" with one card archived.
+  // The head said "4 Modelle · 183 GB" and the sidebar "5" with one card archived.
   await page.goto('/?scenario=archived&lang=en&mode=simple#/models');
   await ready(page);
   const head = (await page.getByRole('heading', { level: 1 }).locator('xpath=following-sibling::p').textContent()) ?? '';

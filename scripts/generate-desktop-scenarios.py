@@ -37,7 +37,7 @@ OUT = ROOT / "desktop/ui/src/api/scenarios"
 
 GPU_MIB = 32768
 RAM_BYTES = 92 * 1024**3
-# The demo PC of `ready`, which is what the app pictures: the machine of the native run of WIN-02 (one
+# The demo PC of `ready`, which is what the app pictures: the machine of the native run (one
 # RTX 5090 with 32607 MiB, driver 621.14, 95862 MiB of system memory, a Ryzen 7 9800X3D with 16 threads)
 # and the pair the library recommends for it, Swift 1.5 IQ3_S on Strata 0.1.57 (`api/fixturePairs.ts`).
 # The other scenarios keep the machine's sizes above; they share its names.

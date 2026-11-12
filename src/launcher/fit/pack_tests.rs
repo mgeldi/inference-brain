@@ -809,7 +809,7 @@ fn the_file_cache_charges_only_the_experts_the_card_holds() {
 /// ONE measurement on ONE machine, not a law: Strata 0.1.57 (cuda13) running Swift 1.5 IQ3_S with
 /// MTP on an RTX 5090 (32607 MiB, driver 621.14) and 93.6 GiB of RAM, Windows 11, 2026-11-11.
 /// The free commit fell from 77.6 GiB to 0.5 GiB (engine log), so the launch took 77.1 GiB. The
-/// figures are the ones the notes (`docs/plans/WIN-02-05-B3-native.md`) and the engine log give:
+/// figures are the ones the native notes and the engine log give:
 /// dense 4425 MiB, experts 47962 MiB (the arena, "loaded 46.84 GiB"), no table in RAM, reserve
 /// 2037 MiB, draft head 840 MiB, the card 30580 MiB free. The KV window (256 MiB) is assumed: the
 /// notes could not derive it, and the need does not depend on it (it moves the cache by as much).
@@ -917,7 +917,7 @@ fn the_arena_of_a_measured_strata_launch_holds_every_expert_in_ram() {
     assert_eq!(placed.weights_gpu_mib, Some(4_425 + 20_974));
 }
 
-/// The planned Swift 1.5 IQ3_S row (`docs/plans/WIN-02-05-B3.md`, without `--kv-resident 0`,
+/// The planned Swift 1.5 IQ3_S row (without `--kv-resident 0`,
 /// which the adapter refuses) over the dimensions its real header states (shard 1 of
 /// `ukisai/Swift-1.5-Qwen3.8-Flash-Next-GSQ-RCO-GGUF`, read 2026-11-11). 12 of its 48 layers
 /// attend, each with 2 heads of 256 + 256 values: 1056 bytes a token at int8, the figure

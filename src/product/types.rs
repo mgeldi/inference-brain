@@ -810,7 +810,7 @@ pub enum ProductAction {
         add: Option<DownloadAdd>,
     },
     /// Make the downloaded model of candidate `pair` ready for the engine of the installed runtime
-    /// `runtime` (WIN-02). The steps come from the candidate, never from the caller. Writes no
+    /// `runtime`. The steps come from the candidate, never from the caller. Writes no
     /// catalog row.
     PrepareModel {
         pair: String,

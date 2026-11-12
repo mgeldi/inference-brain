@@ -199,7 +199,7 @@ fn the_overall_top_is_the_curated_pick_unless_it_has_a_caution_and_heads_its_gro
     );
 }
 
-/// WIN-120: a fast pair of another repository (here a small model) is not a second "Faster" beside
+/// A fast pair of another repository (here a small model) is not a second "Faster" beside
 /// the stated one: a role is given once, and the rest is "Also good".
 #[test]
 fn a_stated_role_is_not_given_a_second_time_by_merit() {

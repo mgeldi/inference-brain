@@ -227,7 +227,7 @@ test.describe('a cancel', () => {
 
     const dialog = page.getByRole('dialog', { name: 'Cancel the setup?' });
     await expect(dialog).toBeVisible();
-    // WIN-123: the dialog said 33.9 GB would be deleted while adopted files were checked, and all stayed.
+    // The dialog said 33.9 GB would be deleted while adopted files were checked, and all stayed.
     await expect(dialog).toContainText('Files that were already on this PC stay');
     await expect(dialog).not.toContainText('GB');
     await shot(page, 'cancel-verifying-en');

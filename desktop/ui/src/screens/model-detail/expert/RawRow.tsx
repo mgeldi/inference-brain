@@ -67,7 +67,7 @@ function Command({ view }: { readonly view: ExpertView }) {
   const { t, format } = useI18n();
   const { copied, copy } = useCopyFeedback();
   const spans = view.preview?.effective_args ?? [];
-  // The copy keeps the whole command; the drawing shows a script as its length (WIN-141).
+  // The copy keeps the whole command; the drawing shows a script as its length.
   const embedded = (chars: number): string => t('modelExpert.raw.embedded', { count: format.number(chars) });
   const program = view.detail.row.backend_program;
   return (

@@ -147,7 +147,7 @@ describe('the_chosen_quant_states_why', () => {
     expect(repoFit(dune, 32)).toMatchObject({ kind: 'none', gpuGb: 32, doesNotFit: true });
     expect(repoFit({ ...aster, fit: null }, 32).kind).toBe('unknown');
     expect(repoFit({ ...aster, files: [] }, 32).kind).toBe('unread');
-    // WIN-147: a voice or embedding model is not offered as one that fits.
+    // A voice or embedding model is not offered as one that fits.
     expect(repoFit({ ...aster, task: 'text-to-speech' }, 32)).toMatchObject({ kind: 'unsupported', file: null });
   });
 

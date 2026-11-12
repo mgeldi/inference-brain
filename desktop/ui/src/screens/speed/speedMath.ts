@@ -88,7 +88,7 @@ export interface PromptSpeed {
  *
  * The first request of a launch is left out while another one read something: its prompt time
  * holds the engine's warm-up, and short prompts weigh it many times over (a Strata model that read
- * at 190-200 t/s showed 30, WIN-133). Alone it is still the only figure there is.
+ * at 190-200 t/s showed 30). Alone it is still the only figure there is.
  */
 export function promptSpeedOf(all: readonly SpeedRequest[]): PromptSpeed | null {
   const warm = all.filter((request) => request.first !== true);

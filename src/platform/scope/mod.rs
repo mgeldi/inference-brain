@@ -223,7 +223,7 @@ impl ScopeError {
     }
 
     /// The platform has no systemd at all (Windows, macOS): there is nothing to say about scopes on
-    /// it, at every start (WIN-139).
+    /// it, at every start.
     #[cfg(not(target_os = "linux"))]
     pub(crate) fn is_platform_absence(&self) -> bool {
         matches!(self, Self::Unavailable(Unavailable::Platform))

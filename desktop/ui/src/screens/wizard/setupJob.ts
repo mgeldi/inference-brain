@@ -168,7 +168,7 @@ function runningWords(i18n: I18n, part: SetupPartId, job: JobSnapshot): { readon
   }
   switch (job.stage) {
     case 'verifying':
-      // The files already here are read for their digest, with the bytes read so far (WIN-123).
+      // The files already here are read for their digest, with the bytes read so far.
       if (job.total_bytes !== null && job.total_bytes > 0 && job.downloaded_bytes > 0) {
         const fraction = Math.min(1, job.downloaded_bytes / job.total_bytes);
         const shown = sizes(i18n, job.downloaded_bytes, job.total_bytes);

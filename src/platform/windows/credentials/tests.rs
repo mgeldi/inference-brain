@@ -8,7 +8,7 @@ use super::*;
 const SCRATCH_PREFIX: &str = "platform-test-";
 
 /// One test at a time in the store: an enumeration, a write and a read of other names at the same
-/// moment answered a read right after its write with "there is none" (WIN-82), so the tests of this
+/// moment answered a read right after its write with "there is none", so the tests of this
 /// module take turns.
 static STORE: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
@@ -33,7 +33,7 @@ impl Scratch {
 
 impl Drop for Scratch {
     fn drop(&mut self) {
-        // A removal that fails is said, not swallowed: the name stays in the person's store (WIN-110).
+        // A removal that fails is said, not swallowed: the name stays in the person's store.
         if let Err(error) = delete(&self.0) {
             eprintln!("the test credential {} was not removed: {error}", self.0);
         }

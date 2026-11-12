@@ -467,8 +467,8 @@ impl Shell {
         }
     }
 
-    /// The tray's Quit. A one-button setup runs in this process and would end with it, unasked
-    /// (WIN-124), so while one is under way the window is shown and asked; its answer is its own
+    /// The tray's Quit. A one-button setup runs in this process and would end with it, unasked,
+    /// so while one is under way the window is shown and asked; its answer is its own
     /// Quit, or nothing. With no setup the stop begins.
     fn quit_from_tray(&self, core: &DesktopCore) -> Result<(), ShellError> {
         let Some(job) = core.setup_underway() else {

@@ -37,7 +37,7 @@ function remove(host: RemovalHost, key: string, deleteArtifact: boolean): JobId 
   const product = host.product();
   const left = product.catalog.models.filter((row) => row.key !== key);
   // The daemon refuses a catalog without models and keeps serving the rows it had: the last row
-  // stays in the served list, and only the saved catalog says it is gone (WIN-108).
+  // stays in the served list, and only the saved catalog says it is gone.
   const last = product.catalog.models.length > 0 && left.length === 0;
   if (!last) host.remove(key);
   host.setProduct({

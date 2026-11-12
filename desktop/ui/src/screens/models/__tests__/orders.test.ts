@@ -294,7 +294,7 @@ describe('the quiet line under a model', () => {
   });
 
   it('shows no figure of too little use: fewer than three sessions or 2,000 answer tokens', () => {
-    // WIN-119 and the card that said 96 t/s of one answer of 88 tokens: the recommendation's own rule
+    // The card that said 96 t/s of one answer of 88 tokens: the recommendation's own rule
     // for this PC's use (`pairs::usage`) holds for the card's line as well.
     const once = item('once', { speed: { decode: 96, prompt: 2_048, sessions: 1 } });
     const short = item('short', { speed: { decode: 96, prompt: 2_048, sessions: 5, decodeTokens: 1_999 } });

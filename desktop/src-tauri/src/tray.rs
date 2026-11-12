@@ -194,7 +194,7 @@ fn line(kind: Kind, text: String, id: String) -> Entry {
 
 /// The model list of the tray: the header of the submenu, then one row per model, each of which
 /// starts that model. A row's words are the model's name where the catalog gives it one, else its
-/// key (WIN-107); the key is the data the click answers with.
+/// key; the key is the data the click answers with.
 fn model_rows(
     models: &[(String, bool)],
     names: &BTreeMap<String, String>,

@@ -67,7 +67,7 @@ fn every_engine_declares_a_program_to_look_for() {
     assert_eq!(llama().file_names().len(), 1);
 }
 
-/// WIN-111: the folder of a FreeToken runtime the product installed on Windows holds its
+/// The folder of a FreeToken runtime the product installed on Windows holds its
 /// interpreter as `python/python.exe`, with no `pyvenv.cfg`. The folder is offered as a pick of the
 /// file is: the interpreter, and its own folder as the runtime directory.
 #[cfg(windows)]
@@ -92,7 +92,7 @@ fn the_portable_windows_python_of_an_installed_runtime_is_found_in_its_folder() 
     );
 }
 
-/// WIN-134: the folder of a vLLM the product installed on Windows holds the pip console script
+/// The folder of a vLLM the product installed on Windows holds the pip console script
 /// `python\Scripts\vllm.exe`, which names the interpreter it was installed with by its absolute
 /// path, a staging folder that is gone. The folder search offers the portable interpreter beside it,
 /// the program the product's own installation runs, with the version of its package.

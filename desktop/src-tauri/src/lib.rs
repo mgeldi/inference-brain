@@ -123,7 +123,7 @@ mod worker_tests;
 pub const MAIN_WINDOW: &str = "main";
 /// The channel the seconds of a stop are counted out on: the shell's own, not the core's.
 pub const QUIT_PROGRESS: &str = "ib://quit-progress";
-/// The channel the tray's Quit asks the window on while a setup is under way (WIN-124): the bytes
+/// The channel the tray's Quit asks the window on while a setup is under way: the bytes
 /// it has so far. The window's answer is its own Quit.
 pub const QUIT_ASK: &str = "ib://quit-ask";
 

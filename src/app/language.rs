@@ -54,7 +54,7 @@ impl Lang {
 
 /// The locale of the session, as the C library picks it: the first of the three variables that is
 /// set and not empty. Windows sets none of them, so there it is the display language (`de-DE`),
-/// the one the webview resolves `auto` with (WIN-102). Read once, when the tray app starts.
+/// the one the webview resolves `auto` with. Read once, when the tray app starts.
 pub(crate) fn session_locale() -> Option<String> {
     ["LC_ALL", "LC_MESSAGES", "LANG"]
         .into_iter()
@@ -163,7 +163,7 @@ mod tests {
         }
     }
 
-    /// WIN-102: Windows sets no locale variable; `auto` reads the display language there, which
+    /// Windows sets no locale variable; `auto` reads the display language there, which
     /// names a language `of_locale` reads (`de-DE` on a German Windows).
     #[cfg(windows)]
     #[test]

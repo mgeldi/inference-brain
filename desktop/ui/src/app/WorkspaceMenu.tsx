@@ -97,7 +97,7 @@ export function WorkspaceMenu() {
   const store = useStore();
   const prefs = useAppState((state) => state.prefs);
   const product = useAppState((state) => state.product);
-  // A Quit ends a setup that runs in this process: ask first (WIN-124), as the tray's Quit does.
+  // A Quit ends a setup that runs in this process: ask first, as the tray's Quit does.
   const quit = (): void => {
     const running = setupUnderway(product?.jobs ?? []);
     if (running === null) {

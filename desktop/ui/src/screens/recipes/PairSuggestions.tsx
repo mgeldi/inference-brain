@@ -3,7 +3,7 @@
 // the model's name and summary, its quant, its size, where it runs, and the line of quality, speed and
 // memory under it. Its action opens the setup's own recommendation step with that pair chosen, so the
 // one-button setup (engine, download, preparation, row and start, `IbApi.pairs`) is the one the setup
-// shows: its size and time before the start, its progress and its cancel that asks first (WIN-115). A
+// shows: its size and time before the start, its progress and its cancel that asks first. A
 // pair the setup cannot do by itself, or a shell without it, is downloaded through the Hugging Face
 // panel "Add model" has. While its setup runs the row's button leads to that progress.
 import { Download, Rocket } from 'lucide-react';
@@ -51,7 +51,7 @@ function summaryOf(pair: Pair, i18n: I18n): string {
 interface RowProps {
   readonly pair: Pair;
   readonly running: JobSnapshot | null;
-  /** Its setup was running when the app ended (WIN-124): the row offers to continue it. */
+  /** Its setup was running when the app ended: the row offers to continue it. */
   readonly interrupted: boolean;
   readonly onGet: (pair: Pair) => void;
 }

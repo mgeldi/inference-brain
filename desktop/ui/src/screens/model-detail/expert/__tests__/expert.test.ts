@@ -481,7 +481,7 @@ describe('the probe actions', () => {
 
 describe('an embedded script in the effective command', () => {
   it('is drawn as its length, and the copy keeps it whole', () => {
-    // WIN-141: the Strata page drew 15,900 characters of the launch adapter's Python source.
+    // The Strata page drew 15,900 characters of the launch adapter's Python source.
     const script = `import sys\n${'x = 1\n'.repeat(60)}`;
     const spans = [
       { text: '-c', source: 'default', struck: false },

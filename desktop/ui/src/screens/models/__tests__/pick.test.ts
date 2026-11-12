@@ -267,7 +267,7 @@ describe('the words of the picker', () => {
 
 describe('the facts of an option', () => {
   it('shows no "unspecified" quantisation', async () => {
-    // WIN-140: a file that states no quantisation read "unspecified" in the role picker.
+    // A file that states no quantisation read "unspecified" in the role picker.
     const [first] = await itemsOf('ready');
     if (first === undefined) throw new Error('the ready scenario has rows');
     const unnamed: ModelItem = { ...first, row: { ...first.row, quant: 'unspecified' } };

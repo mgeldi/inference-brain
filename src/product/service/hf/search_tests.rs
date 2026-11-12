@@ -210,7 +210,7 @@ fn the_fit_is_offered_only_where_the_machine_states_its_memory() {
     );
 }
 
-/// WIN-147: a model the hub files under another task than text says so, so a window does not offer
+/// A model the hub files under another task than text says so, so a window does not offer
 /// a voice or an embedding model as one that fits; a text model, or one filed under none, names none.
 #[test]
 fn a_model_of_another_task_names_it() {

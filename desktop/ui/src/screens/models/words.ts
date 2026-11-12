@@ -206,7 +206,7 @@ export interface MeasuredLine {
 export function measuredLineOf(item: ModelItem, i18n: I18n, plain = false): MeasuredLine | undefined {
   if (item.archived || !measurable(item.row)) return undefined;
   const hint = i18n.t('models.measured.hint');
-  // A history of a few short answers is not this PC's speed (WIN-119, and 96 t/s of one 88-token
+  // A history of a few short answers is not this PC's speed (and 96 t/s of one 88-token
   // answer beside a measurement of 117.7): below the recommendation's own rule for this PC's use,
   // the card says the recommendation's figure with its basis.
   const measured = measuredOf(item.row);

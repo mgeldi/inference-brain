@@ -132,7 +132,7 @@ function isLent(status: Status): boolean {
 /**
  * The model a state is about: the running one, else the one remembered, failed or asked for last.
  * While a transition runs that asked for a model, it is about that one: in the first moments of a
- * switch the daemon still names the model it is stopping, and its card read "Loading" (WIN-136).
+ * switch the daemon still names the model it is stopping, and its card read "Loading".
  */
 function modelKey(status: Status): string | null {
   const asked = status.transition?.state === 'running' ? status.transition.requested_model : null;

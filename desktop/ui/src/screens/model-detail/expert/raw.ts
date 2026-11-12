@@ -96,7 +96,7 @@ export function commandParts(spans: readonly ArgSpan[], program: string | null, 
   return parts;
 }
 
-/** An argument this long and of several lines is a script handed to `python -c`, not a word to read (WIN-141). */
+/** An argument this long and of several lines is a script handed to `python -c`, not a word to read. */
 const EMBEDDED_MIN_CHARS = 200;
 
 /** Whether `text` is a script the launch embeds (the Strata adapter, vLLM's entry point), drawn as its length. */

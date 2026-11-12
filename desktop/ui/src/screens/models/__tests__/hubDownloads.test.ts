@@ -5,7 +5,7 @@ import { JobSnapshotSchema } from '../../../api/schemas';
 import wire from '../../../api/wire/setup-progress.json';
 import { hubDownloadsOf } from '../HubDownloads';
 
-// WIN-143: a download from Hugging Face adds its card only once the file is verified, so while it ran
+// A download from Hugging Face adds its card only once the file is verified, so while it ran
 // it was visible nowhere once the sheet was closed. The jobs are the shape the Rust types write
 // (`wire/setup-progress.json`), relabelled as the product service labels a download.
 

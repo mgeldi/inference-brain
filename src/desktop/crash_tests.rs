@@ -459,7 +459,7 @@ fn the_answer_is_the_folder_and_its_lines_and_nothing_else() {
 
 #[test]
 fn only_the_lines_of_the_process_that_stopped_show() {
-    // WIN-135: "Warum?" for a vLLM that died after 174 ms showed the lines of the Strata and
+    // "Warum?" for a vLLM that died after 174 ms showed the lines of the Strata and
     // llama.cpp models that ran before it, since the log ring holds them all.
     let line = |pid: u32, text: &str| {
         json!({

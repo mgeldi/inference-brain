@@ -296,7 +296,7 @@ fn the_status_and_lease_lines_are_data_that_the_shell_words_in_any_language() {
 
 #[test]
 fn a_daemon_with_nothing_loaded_starts_the_default_model() {
-    // WIN-131: "Start model" was greyed with no model loaded although the catalog names a default.
+    // "Start model" was greyed with no model loaded although the catalog names a default.
     let state = tray::tray_state(&scenario("stopped-by-user"), true);
     assert!(
         enabled(&state).contains(&TrayAction::Start {

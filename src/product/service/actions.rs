@@ -184,7 +184,7 @@ impl ProductService {
         // opened: the tool reads the file for seconds, and no catalog edit waits for it.
         let draft = &self.with_poly_tokenizer(draft, job)?;
         let mut operation = self.begin(pin)?;
-        // WIN-144: the same file a second time gave a second card (`…-2`) with no word.
+        // The same file a second time gave a second card (`…-2`) with no word.
         if draft.model_ref.is_none()
             && let Some(key) = holder_of_file(&operation.text()?, &draft.artifact, &draft.key)
         {

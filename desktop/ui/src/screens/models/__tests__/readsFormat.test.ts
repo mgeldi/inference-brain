@@ -40,7 +40,7 @@ describe('which engine reads a file as it is', () => {
   });
 });
 
-describe('a file added from disk (WIN-113)', () => {
+describe('a file added from disk', () => {
   it('preselects NInfer for a .ninfer artifact, by the support matrix the daemon serves', async () => {
     const { loadScenario } = await import('../../../api/fixtureData');
     const loaded = await loadScenario('windows');

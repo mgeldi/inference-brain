@@ -442,7 +442,7 @@ impl Search<'_> {
             Hosting::PythonEnvironment => {
                 // The portable Windows layout the product installs (`python/python.exe`) is the
                 // environment of its engine as well: a picked file of it is offered, and so is the
-                // folder that holds it (WIN-111).
+                // folder that holds it.
                 let in_runtime = match self.spec.runtime_dir {
                     RuntimeDir::EnvironmentHolder => runtime_dir_of(self.spec, path).is_ok(),
                     _ => in_environment(path) || path.ends_with(WINDOWS_PYTHON),
@@ -456,7 +456,7 @@ impl Search<'_> {
 /// The portable interpreter beside a pip console script of the Windows layout the product installs
 /// (`python\Scripts\vllm.exe` beside `python\python.exe`), else `path` as it is. A console script
 /// carries the absolute path of the interpreter it was installed with, and one copied or installed
-/// through a staging folder points at a folder that is gone: it exits at once (WIN-134). The
+/// through a staging folder points at a folder that is gone: it exits at once. The
 /// product's own installation runs the interpreter, and the adapter puts the engine's entry point
 /// on its command (`backends::vllm`).
 fn interpreter_of_launcher(path: PathBuf) -> PathBuf {

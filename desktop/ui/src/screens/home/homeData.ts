@@ -281,7 +281,7 @@ function mean(values: readonly number[]): number | null {
  * The newest answer as the samples saw it, stamped with the newest decoding sample. While the model
  * still decodes that is the newest sample. Once an idle sample has followed, the answer is over and
  * its last sample holds mostly idle time: a 5-second sample is a throughput, and FreeToken's closing
- * one read 0.3 t/s after a 12.6 t/s stretch (WIN-137). The answer is then the highest sample of its
+ * one read 0.3 t/s after a 12.6 t/s stretch. The answer is then the highest sample of its
  * unbroken run, the one nearest to the speed the engine answered at.
  */
 function latestOf(all: readonly TelemetryHistory['samples'][number][]): { readonly value: number; readonly atMs: number } | null {

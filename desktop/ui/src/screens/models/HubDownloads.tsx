@@ -1,4 +1,4 @@
-// The Hugging Face downloads that have no card yet (WIN-143). A download from the hub adds its row to
+// The Hugging Face downloads that have no card yet. A download from the hub adds its row to
 // the catalog only once the file is verified, so while it runs no card can show it, and after the
 // sheet was closed it was visible nowhere. Each one is a line above the cards with the card's own
 // download row: the file, the amount, the bar and the cancel. A download a card already shows, and

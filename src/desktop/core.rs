@@ -566,7 +566,7 @@ impl DesktopCore {
     }
 
     /// The one-button setup that is under way, when one is: its downloads and checks run in this
-    /// process, so a Quit ends it, and the tray's Quit asks in the window first (WIN-124).
+    /// process, so a Quit ends it, and the tray's Quit asks in the window first.
     pub fn setup_underway(&self) -> Option<JobSnapshot> {
         self.service.snapshot().jobs.into_iter().find(|job| {
             job.setup.is_some() && matches!(job.status, JobStatus::Queued | JobStatus::Running)

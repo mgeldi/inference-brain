@@ -27,7 +27,7 @@ impl Supervisor {
             memory_high: self.config.host.backend_memory_high_mib.map(Mib::from),
         };
         let outcome = self.host.process.place_in_scope(&request);
-        // A platform with no systemd has nothing to tell at every start (WIN-139).
+        // A platform with no systemd has nothing to tell at every start.
         if outcome.as_ref().is_err_and(ScopeError::is_platform_absence) {
             return;
         }

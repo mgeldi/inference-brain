@@ -52,7 +52,7 @@ test.describe('what the Stopping state says', () => {
   });
 });
 
-test.describe('a Quit while a setup runs asks first (WIN-124)', () => {
+test.describe('a Quit while a setup runs asks first', () => {
   const ask = (page: Page) => page.getByRole('dialog', { name: /A setup is still running|Eine Einrichtung läuft noch/ });
 
   test('the tray asks in the window, names what has come, and "Keep setting up" quits nothing', async ({ page }) => {

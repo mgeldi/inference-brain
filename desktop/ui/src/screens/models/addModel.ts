@@ -32,7 +32,7 @@ export interface FormatSupport {
 /**
  * The last part of a path, without its extension: a name to start from. An extension begins with a
  * letter (`.gguf`, `.ninfer`); a dot before a digit is part of the name, as in a folder `qwen3-0.6b`,
- * which read "qwen3-0" (WIN-113).
+ * which read "qwen3-0".
  */
 export function nameFrom(path: string): string {
   const last = path.trim().replace(/[\\/]+$/, '').split(/[\\/]/).pop() ?? '';
@@ -84,7 +84,7 @@ export function readsFormat(support: readonly FormatSupport[], backend: string, 
 
 /**
  * The format codes of the support matrix a file of this extension is: a GGUF is `gguf`, and a NInfer
- * artifact (`.ninfer`) is `ninfer_artifact`, a code that is not its extension (WIN-113: the engine was
+ * artifact (`.ninfer`) is `ninfer_artifact`, a code that is not its extension: the engine was
  * not preselected for it), as FreeToken's `.ftw` is `ftw_directory`. A path with no extension is a
  * model folder, which a Hugging Face folder engine or FreeToken reads (`row_format` of
  * `set_engine.rs`). Any other extension stands for the code of its own name.
@@ -97,7 +97,7 @@ function formatsOf(extension: string | null): readonly string[] {
 
 /**
  * The runtime to preselect for `path`: the first installed one whose backend reads the file's
- * format (a folder: the first that reads folders, WIN-129), else the first installed one. `null`
+ * format (a folder: the first that reads folders), else the first installed one. `null`
  * when none is installed.
  */
 export function runtimeFor(

@@ -169,7 +169,7 @@ test.describe('the modal', () => {
 
     await expect(dialog(page)).toBeHidden();
     expect((await calls(page)).filter((call) => call === 'dispatch control')).toHaveLength(before + 1);
-    // The start that went ahead says what the check measured, in the window's words (WIN-106).
+    // The start that went ahead says what the check measured, in the window's words.
     await expect(toasts(page).filter({ hasText: 'The memory check before the start measured' })).toBeVisible();
     expect(await calls(page)).not.toContain('dispatch edit_model');
   });
@@ -198,7 +198,7 @@ test.describe('the modal', () => {
   });
 
   test('a warning raised in German reads in English once the window is switched', async ({ page }) => {
-    // WIN-106: a German memory toast stood in the English window.
+    // A German memory toast stood in the English window.
     await open(page, 'scenario=stopped-by-user&preflight=warn&lang=de');
     await page.getByRole('button', { name: START }).click();
     await expect(toasts(page).filter({ hasText: /^Die Speicherprüfung vor dem Start hat gemessen: / })).toBeVisible();
@@ -223,7 +223,7 @@ test.describe('the modal', () => {
     await page.getByRole('button', { name: START }).click();
 
     // The warning is worded from the figures the reply carries, in the window's language and with the
-    // model's name, not as the daemon's English sentence (WIN-106).
+    // model's name, not as the daemon's English sentence.
     const toast = toasts(page).filter({ hasText: /^The memory check before the start measured: .+ needs about .+ of GPU memory\. .+ are free for it\./ });
     await expect(toast).toBeVisible();
     await expect(toast).not.toContainText('MiB');

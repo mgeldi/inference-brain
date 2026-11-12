@@ -244,7 +244,7 @@ impl<R: Runtime> Frame<R> {
         let config = self.window_config(route)?;
         let window = WebviewWindowBuilder::from_config(&self.app, &config)?.build()?;
         // The page sets its theme once its script runs; until then the window and the webview show
-        // their own background, white by default, which a cold WebView2 shows for a moment (WIN-118).
+        // their own background, white by default, which a cold WebView2 shows for a moment.
         // The window is still hidden here, so it is shown on the ground of the theme it will draw.
         let theme = self
             .shell

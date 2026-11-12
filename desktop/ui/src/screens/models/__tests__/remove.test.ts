@@ -125,7 +125,7 @@ describe('the words of the dialog', () => {
   });
 });
 
-describe('removing the last model (WIN-108)', () => {
+describe('removing the last model', () => {
   it('lists no card once the saved catalog is empty, though the daemon still serves the row it had', async () => {
     const loaded = await loadScenario('windows');
     if (loaded.dashboard === null) throw new Error('the windows scenario has a dashboard');

@@ -204,7 +204,7 @@ fn login_target(window_only: bool, exe: PathBuf, control: &Path, tuning: &Tuning
 
 /// Where a catalog from an earlier run is looked for when `app.toml` names none. An installed copy
 /// reads only its own profile: the directory it was started from is the command line's
-/// (`./inference-brain.models.toml`), so it stands for the directory of `app.toml` (WIN-103). A
+/// (`./inference-brain.models.toml`), so it stands for the directory of `app.toml`. A
 /// build, which runs from a checkout, keeps looking in the process's working directory.
 fn catalog_working_dir(tuning: &Tuning, app_config: &Path, exe: &Path) -> PathBuf {
     if let Some(dir) = &tuning.working_dir {
@@ -451,7 +451,7 @@ mod catalog_dir_tests {
     use super::*;
     use crate::testkit::TempDir;
 
-    /// WIN-103: the installed app, started from a checkout that holds `inference-brain.models.toml`
+    /// The installed app, started from a checkout that holds `inference-brain.models.toml`
     /// (as `cargo test` runs in one), took that catalog and skipped its setup. An installed copy
     /// looks for its catalog beside `app.toml` only; a build keeps the working directory.
     #[test]

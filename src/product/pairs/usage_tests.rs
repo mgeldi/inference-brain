@@ -209,7 +209,7 @@ fn a_figure_of_this_pc_joins_the_measurements_of_the_variant_it_runs() {
         "the variant of the registered build"
     );
     // A shipped measurement of the same build and variant: the two make one median. Filed under no
-    // variant, the figure of this PC would be a flavour of its own and outrank it (WIN-87).
+    // variant, the figure of this PC would be a flavour of its own and outrank it.
     let shipped = Evidence {
         tokens_per_second: 20.0,
         measured_on: "2026-10-01".to_owned(),

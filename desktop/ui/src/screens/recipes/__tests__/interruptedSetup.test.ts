@@ -5,7 +5,7 @@ import { JobSnapshotSchema } from '../../../api/schemas';
 import wire from '../../../api/wire/setup-progress.json';
 import { forgetStarted, readStarted, rememberStarted, startedBy, startedStateOf, type SetupStorage } from '../interruptedSetup';
 
-// WIN-124: the product keeps its jobs in memory, so a setup the end of the app cut off leaves no job.
+// The product keeps its jobs in memory, so a setup the end of the app cut off leaves no job.
 // The window's record of the setup it started tells that apart from one that ended. The job is one the
 // Rust types write (`wire/setup-progress.json`).
 

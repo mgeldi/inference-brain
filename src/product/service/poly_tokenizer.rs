@@ -3,7 +3,7 @@
 //! PolyStrata starts only with `--tokenizer <folder>`, the folder its runtime's
 //! `tools/strata_tokenizer.py --gguf <model> --out <folder>` writes out of the GGUF (a hub
 //! repository's tokenizer has no `token_type.json`; `backend_kind::artifacts`). A person who chose a
-//! file had to run that tool and type the argument (WIN-112). `RegisterModel` now does it for a
+//! file had to run that tool and type the argument. `RegisterModel` now does it for a
 //! PolyStrata GGUF whose row names no tokenizer: before the catalog is touched, the tool runs as the
 //! one step of the preparation runner (`prepare_model::prepare`: the runtime's Python, isolated, an
 //! owned child with a deadline, the job's log and cancellation, and the marker `tokenizer/vocab.json.done` after

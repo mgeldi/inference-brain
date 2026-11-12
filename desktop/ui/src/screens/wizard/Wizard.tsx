@@ -39,7 +39,7 @@ export function Wizard() {
   const product = useAppState((state) => state.product);
   const dashboard = useAppState((state) => state.dashboard);
   const connection = useAppState((state) => state.connection);
-  // A screen that sends the person here for one pair (WIN-115) opens the recommendation with it chosen,
+  // A screen that sends the person here for one pair opens the recommendation with it chosen,
   // so its setup is this one: the size and the time before the start, the progress, the cancel.
   const asked: unknown = useLocation().state;
   const navigate = useNavigate();
@@ -92,7 +92,7 @@ export function Wizard() {
     return {
       go,
       back: () => {
-        // A screen that opened the setup on its own step (WIN-127): back is that screen, not step 1.
+        // A screen that opened the setup on its own step: back is that screen, not step 1.
         if (ask !== null && step === ask.step) {
           void navigate(-1);
           return;

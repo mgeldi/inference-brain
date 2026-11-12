@@ -287,7 +287,7 @@ fn a_window_is_built_on_the_page_and_at_the_size_of_the_last() {
     );
 }
 
-/// WIN-118: a cold WebView2 showed a white page for a moment before the dark theme stood. The window
+/// A cold WebView2 showed a white page for a moment before the dark theme stood. The window
 /// is shown on the page's own ground: the chosen theme's, or the desktop's for "system".
 #[test]
 fn the_window_is_shown_on_the_ground_of_the_theme_it_will_draw() {

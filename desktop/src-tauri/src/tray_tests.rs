@@ -413,7 +413,7 @@ fn a_lease_to_take_back_and_a_model_to_start_are_never_carried_in_the_handler() 
     );
 }
 
-/// WIN-107: the installed app's tray read the catalog keys (`strata-swift-1-5-iq3-s`) in its status
+/// The installed app's tray read the catalog keys (`strata-swift-1-5-iq3-s`) in its status
 /// line and its model list. On the board of the owner's Windows PC (`windows`), both name the
 /// models as the window does, and a click still answers with the key; with no daemon the tooltip
 /// names the app once.

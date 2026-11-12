@@ -191,7 +191,7 @@ function Breakdown({ pool, label, unit }: BreakdownProps) {
  * What the bar of each pool is: the model in one colour, the other programs in the next, and while
  * the card is lent the loan between them, in one word (the tooltip names who holds it). Where the host
  * cannot say what the model holds (Windows: `nvidia-smi` under WDDM names no memory of the process),
- * the bars have no model part, and the legend names only what they show (WIN-114).
+ * the bars have no model part, and the legend names only what they show.
  */
 function Legend({ lent, attributed }: { readonly lent: boolean; readonly attributed: boolean }) {
   const { t } = useI18n();

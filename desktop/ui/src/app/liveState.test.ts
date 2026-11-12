@@ -65,7 +65,7 @@ describe('the live state of every scenario', () => {
     expect((await live('empty')).model).toBeNull();
   });
 
-  it('is about the model a switch asked for from its first moment, not the one it stops (WIN-136)', async () => {
+  it('is about the model a switch asked for from its first moment, not the one it stops', async () => {
     const scenario = await loadScenario('windows');
     const dashboard = scenario.dashboard;
     if (dashboard === null) throw new Error('the windows scenario has a dashboard');

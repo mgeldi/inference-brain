@@ -121,7 +121,7 @@ pub(crate) const fn title(_lang: Lang) -> &'static str {
 }
 
 /// The tooltip beside the icon: the app and the daemon's status line, in `lang`. The line of no
-/// daemon names the app itself, so it stands alone (WIN-107).
+/// daemon names the app itself, so it stands alone.
 pub(crate) fn tooltip(state: &TrayState, lang: Lang) -> String {
     match state.status {
         StatusLine::NoDaemon => status_text(&state.status, lang),

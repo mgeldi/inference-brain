@@ -210,7 +210,7 @@ describe('rail_matches_the_preview_numbers', () => {
   });
 
   it('says the served need of a model the preview cannot estimate, and the card in use while it runs', async () => {
-    // WIN-116, on the board of the `windows` scenario: a Strata pack keeps its experts in system
+    // On the board of the `windows` scenario: a Strata pack keeps its experts in system
     // memory, and `nvidia-smi` under WDDM names none of its memory.
     const windows = await loadScenario('windows');
     if (windows.preview === null || windows.dashboard === null) throw new Error('the windows scenario has no preview');

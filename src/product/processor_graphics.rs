@@ -1,4 +1,4 @@
-//! When the graphics built into a processor are the PC's card: the rule of WIN-66.
+//! When the graphics built into a processor are the PC's card: the rule.
 //!
 //! A PC with only an AMD processor (Strix Halo, a Ryzen with a 780M) lists no card: the adapter
 //! classification leaves its graphics out (`gpu_adapters`), so the llama.cpp build was the

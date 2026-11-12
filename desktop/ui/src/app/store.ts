@@ -42,7 +42,7 @@ export interface ToastEntry {
   readonly modelKey?: string;
   /**
    * The figures of a start's memory warning, worded when the toast is drawn, in the window's language
-   * then: a toast raised in German stays readable after a switch to English (WIN-106).
+   * then: a toast raised in German stays readable after a switch to English.
    */
   readonly preflight?: { readonly facts: PreflightFacts; readonly model: string };
 }
