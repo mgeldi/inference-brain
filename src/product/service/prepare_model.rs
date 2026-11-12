@@ -17,7 +17,8 @@
 //! `product::gguf_py`, pinned, and its steps get `STRATA_GGUF_PY` set to it. The setup fetches it
 //! before the model download (`ProductAction::FetchPrepareNeeds`, [`ProductService::fetch_needs`]),
 //! so that a missing need ends the setup before many gigabytes are taken; the preparation checks it
-//! again before step 1 and fetches it when it is gone.
+//! again before every step that runs (a step may take an hour, and what Python imports must be the
+//! pinned bytes when it starts) and fetches it when it is gone or changed, in the job's log.
 
 use super::ProductService;
 use super::actions::ActionResult;
@@ -37,8 +38,10 @@ use std::time::Duration;
 /// How long one prepare step may run: packing a model takes a long time.
 const STEP_DEADLINE: Duration = Duration::from_secs(3600);
 
-/// The interpreter's flags: ignore `PYTHON*` variables and the user's site packages.
-const ISOLATED: [&str; 2] = ["-E", "-s"];
+/// The interpreter's flags: ignore `PYTHON*` variables and the user's site packages, and write no
+/// bytecode (`-B`): a `__pycache__` in the checked gguf-py folder would be an entry its check
+/// refuses.
+const ISOLATED: [&str; 3] = ["-B", "-E", "-s"];
 
 /// The variables a step is never given from the app's environment: the gguf-py Strata's tools
 /// import, and the revision, source, pin check and hub endpoints `mtp_fetch.py` reads.
@@ -115,15 +118,20 @@ impl ProductService {
     /// Runs the prepare steps of candidate `pair` with the Python of the installed runtime `runtime`.
     pub(super) fn prepare(&self, pair: &str, runtime: &str, job: &JobHandle) -> ActionResult {
         let plan = self.plan(pair, runtime).map_err(failed)?;
+        let paths = &self.inner.paths;
         let gguf_py = (plan.gguf_py)
-            .then(|| gguf_py::ensure(&self.inner.paths, job, None))
+            .then(|| ToolLog::open(job).map(|log| gguf_py::ensure(paths, job, Some(&log))))
+            .transpose()
+            .map_err(|error| failed(error.into()))?
             .transpose()
             .map_err(|error| failed(error.into()))?;
         let env = environment(gguf_py.as_deref());
+        let again = |log: &ToolLog| gguf_py::ensure(paths, job, Some(log)).map(drop);
         let python = Interpreter {
             program: &plan.program,
             flags: &ISOLATED,
             env: &env,
+            before_step: plan.gguf_py.then_some(&again),
         };
         let (ran, skipped) =
             prepare(&python, &plan.runtime_dir, &plan.work, &plan.runs, job).map_err(failed)?;
@@ -224,11 +232,16 @@ fn environment(gguf_py: Option<&Path>) -> Vec<(&'static str, Option<&OsStr>)> {
     env
 }
 
-/// How the interpreter is started: the program, the flags before the script and the environment.
+/// What a step needs to be in place, checked (and made good) right before it starts.
+pub(super) type BeforeStep<'a> = &'a dyn Fn(&ToolLog) -> Result<(), GgufPyError>;
+
+/// How the interpreter is started: the program, the flags before the script, the environment and
+/// the check that runs before every step that starts.
 pub(super) struct Interpreter<'a> {
     pub(super) program: &'a Path,
     pub(super) flags: &'a [&'a str],
     pub(super) env: Env<'a>,
+    pub(super) before_step: Option<BeforeStep<'a>>,
 }
 
 /// Runs the steps of `runs` in order with `python` and returns how many ran and how many were
@@ -255,6 +268,9 @@ pub(super) fn prepare(
             continue;
         }
         remove_stale(&run.makes).map_err(files(step, &run.makes))?;
+        if let Some(check) = python.before_step {
+            check(&log)?;
+        }
         let tool = tool_path(step, runtime_dir, &run.tool)?;
         let mut args = python
             .flags

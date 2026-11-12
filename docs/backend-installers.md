@@ -708,8 +708,12 @@ imports (`gguf-py/LICENSE` and the ten modules of `gguf-py/gguf/`) of llama.cpp 
 `https://raw.githubusercontent.com/ggml-org/llama.cpp/<commit>/gguf-py/<path>`, each held to the size and
 SHA-256 in the product's table (628,504 bytes in all). They are staged below `staging/` and published
 whole as `<data root>/support/gguf-py-3cf0325/gguf-py`; a file of another size or digest stops the
-fetch with its name and both digests and publishes nothing, and a folder whose files all match is used
-without a request. The package is MIT-licensed (Copyright (c) 2023 Georgi Gerganov); its `LICENSE` is
+fetch with its name and both digests and publishes nothing, and a folder whose files all match and which
+holds nothing else (no extra file, directory or link, such as a `__pycache__`) is used without a request;
+any other folder is replaced whole. No file may be larger than its pinned size. The preparation checks the
+folder again (about 630 KB to hash) before every step that runs, because a step may take an hour, and
+fetches it again when it changed; its steps run Python with `-B`, so that no bytecode is written into the
+checked folder. The job log names the base URL and the full commit on the "Fetching" line. The package is MIT-licensed (Copyright (c) 2023 Georgi Gerganov); its `LICENSE` is
 fetched with it and lies in that folder. The product ships none of its code.
 
 On Windows, the version and import checks for managed archives allow up to 120 seconds each.

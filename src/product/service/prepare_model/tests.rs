@@ -59,6 +59,7 @@ impl Fixture {
             program,
             flags,
             env: &[],
+            before_step: None,
         };
         prepare(&python, &self.runtime(), &self.work(), runs, &self.job)
     }
@@ -184,7 +185,7 @@ fn steps_run_in_order_with_the_isolating_flags_and_one_log_and_leave_markers() {
         &fixture,
         "python",
         &format!(
-            "echo \"$1 $2 $4\" >> '{}'; echo \"output of $4\"; touch \"$5\"",
+            "echo \"$1 $2 $3 $5\" >> '{}'; echo \"output of $5\"; touch \"$6\"",
             args.display()
         ),
     );
@@ -203,7 +204,7 @@ fn steps_run_in_order_with_the_isolating_flags_and_one_log_and_leave_markers() {
         (2, 0)
     );
     let seen = std::fs::read_to_string(&args).unwrap();
-    assert_eq!(seen, "-E -s one\n-E -s two words\n");
+    assert_eq!(seen, "-B -E -s one\n-B -E -s two words\n");
     for run in &runs {
         assert!(marker_of(&run.makes).exists());
     }
@@ -254,6 +255,7 @@ fn a_step_gets_the_variables_it_is_given_and_not_those_it_is_denied() {
         program: &python,
         flags: &[],
         env: &env,
+        before_step: None,
     };
     let runs = [run];
     prepare(
@@ -355,8 +357,8 @@ fn an_unknown_pair_a_wrong_engine_and_a_pair_without_steps_are_refused() {
 fn the_action_resolves_its_steps_from_the_candidate_and_runs_them() {
     let temp = TempDir::new("prepare-action");
     let python = temp.join("python");
-    // The made file is `{work}/pack`: the sixth argument is the work folder.
-    crate::testkit::backend::write_fake_server(&python, "#!/bin/sh\ntouch \"$6/pack\"\n");
+    // The made file is `{work}/pack`: the seventh argument is the work folder.
+    crate::testkit::backend::write_fake_server(&python, "#!/bin/sh\ntouch \"$7/pack\"\n");
     temp.write("runtime/tools/pack.py", b"# a tool\n");
     let service = service_with(&temp, registration(&temp, "strata", python));
     let result = act(&service, &temp, "example-prepared");
@@ -459,7 +461,7 @@ fn the_steps_of_a_candidate_that_needs_gguf_py_get_its_folder() {
     let python = temp.join("python");
     let seen = temp.join("seen");
     let script = format!(
-        "#!/bin/sh\nprintf %s \"$STRATA_GGUF_PY\" > '{}'\ntouch \"$6/pack\"\n",
+        "#!/bin/sh\nprintf %s \"$STRATA_GGUF_PY\" > '{}'\ntouch \"$7/pack\"\n",
         seen.display()
     );
     crate::testkit::backend::write_fake_server(&python, &script);
@@ -480,4 +482,61 @@ fn the_steps_of_a_candidate_that_needs_gguf_py_get_its_folder() {
         std::fs::read_to_string(&seen).unwrap(),
         folder.display().to_string()
     );
+}
+
+/// [`needing_gguf_py`] with a second step.
+#[cfg(unix)]
+fn two_steps_needing_gguf_py() -> String {
+    let step = "[[candidate.prepare]]
+tool = \"tools/pack.py\"
+args = [\"{model}\", \"{extra0}\", \"{work}\"]
+makes = \"{work}/pack\"
+needs = [\"gguf-py\"]
+";
+    let second = step.replace("{work}/pack\"", "{work}/pack2\"");
+    needing_gguf_py().replacen(
+        "
+[candidate.floor]",
+        &format!(
+            "
+{second}
+[candidate.floor]"
+        ),
+        1,
+    )
+}
+
+#[cfg(unix)]
+#[test]
+fn the_package_is_checked_again_before_every_step_and_the_job_log_says_so() {
+    let temp = TempDir::new("prepare-needs-each-step");
+    let server = RangeServer::start(MODULE, vec![Behavior::Serve { cut: None }]);
+    let base = format!("http://127.0.0.1:{}", server.port);
+    let _source = UseSource::new(base.clone(), package(false));
+    let python = temp.join("python");
+    // Each step damages the package, as a tool that ran for an hour might.
+    let script = "#!/bin/sh
+printf changed > \"$STRATA_GGUF_PY/gguf/__init__.py\"
+touch \"$7/pack\" \"$7/pack2\"
+";
+    crate::testkit::backend::write_fake_server(&python, script);
+    temp.write(
+        "runtime/tools/pack.py",
+        b"# a tool
+",
+    );
+    let runtime = registration(&temp, "strata", python);
+    let service = service_with_tail(&temp, runtime, &two_steps_needing_gguf_py());
+
+    assert_eq!(
+        act(&service, &temp, "example-prepared"),
+        r#"{"ran":2,"skipped":0}"#
+    );
+
+    // Two requests for the first fetch, none before step 1 (whole), two before step 2 (changed).
+    assert_eq!(server.requests().len(), 4);
+    let log = std::fs::read_to_string(temp.join("job.log")).unwrap();
+    let line = format!("from {base}/3cf03257f219afbe7334045ff7c6a06ac68c627d/gguf-py");
+    assert_eq!(log.matches(&line).count(), 2, "{log}");
+    assert!(log.contains("is in place"), "{log}");
 }

@@ -95,6 +95,7 @@ fn the_files_of_the_pinned_commit_are_published_as_one_folder() {
     for pinned in &files {
         assert_eq!(std::fs::read(folder.join(pinned.path)).unwrap(), BODY);
     }
+    let base = format!("http://127.0.0.1:{}", fixture.server.port);
     let asked = fixture.server.requests();
     assert_eq!(asked.len(), 2, "{asked:?}");
     assert!(asked[0].starts_with("GET /0123456789abcdef/gguf-py/LICENSE "));
@@ -105,11 +106,9 @@ fn the_files_of_the_pinned_commit_are_published_as_one_folder() {
         std::fs::read_dir(&fixture.paths.staging).unwrap().count(),
         0
     );
-    assert!(
-        fixture
-            .log()
-            .contains("Fetching llama.cpp's gguf-py 0123456 (2 files)")
-    );
+    assert!(fixture.log().contains(&format!(
+        "Fetching llama.cpp's gguf-py {COMMIT} from {base}/{COMMIT}/gguf-py (2 files)"
+    )));
 }
 
 #[test]
@@ -170,5 +169,55 @@ fn a_server_that_refuses_names_the_url() {
         words.contains(&format!("{base}/{COMMIT}/gguf-py/LICENSE")),
         "{words}"
     );
+    assert!(!fixture.paths.root.join("support").exists());
+}
+
+#[test]
+fn an_entry_beside_the_package_makes_the_folder_invalid_and_it_is_replaced_whole() {
+    let fixture = Fixture::new("gguf-py-extra");
+    let files = table(false);
+    let folder = fixture.ensure(&files).unwrap();
+    let mut requests = 2;
+    for extra in [
+        "__pycache__/x.pyc",
+        "os.py",
+        "gguf/extra.py",
+        "empty/dir/.keep",
+    ] {
+        let path = folder.join(extra);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(&path, b"planted").unwrap();
+
+        assert_eq!(fixture.ensure(&files).unwrap(), folder, "{extra}");
+
+        requests += 2;
+        assert_eq!(fixture.server.requests().len(), requests, "{extra}");
+        assert!(!path.exists(), "{extra}");
+        assert!(!folder.join("__pycache__").exists() && !folder.join("empty").exists());
+    }
+}
+
+#[test]
+fn a_file_of_another_size_is_refused_without_reading_its_digest() {
+    let fixture = Fixture::new("gguf-py-size");
+    let files = table(false);
+    let folder = fixture.ensure(&files).unwrap();
+    std::fs::write(folder.join("LICENSE"), b"x").unwrap();
+
+    assert_eq!(fixture.ensure(&files).unwrap(), folder);
+
+    assert_eq!(fixture.server.requests().len(), 4);
+    assert_eq!(std::fs::read(folder.join("LICENSE")).unwrap(), BODY);
+}
+
+#[test]
+fn a_file_larger_than_its_pin_is_refused_while_it_downloads() {
+    let fixture = Fixture::new("gguf-py-larger");
+    let mut files = table(false);
+    files[0].bytes = 4;
+
+    let error = fixture.ensure(&files).unwrap_err();
+
+    assert!(matches!(error, GgufPyError::Fetch { .. }), "{error}");
     assert!(!fixture.paths.root.join("support").exists());
 }

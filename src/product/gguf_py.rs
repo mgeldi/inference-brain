@@ -6,8 +6,9 @@
 //! blobs), holds each to the size and SHA-256 written below, and publishes them as one folder,
 //! `<root>/support/gguf-py-<commit>/gguf-py`, with the package's MIT `LICENSE` inside it.
 //!
-//! Start at [`ensure`]. What it keeps: a folder whose files all match is used as it is, with no
-//! request; one that does not is replaced. The files are staged below `ProductPaths::staging`
+//! Start at [`ensure`]. What it keeps: a folder whose files all match and which holds nothing else
+//! (no extra file, directory or link, such as a `__pycache__` or a module Python would import
+//! beside the package) is used as it is, with no request; one that does not is replaced. The files are staged below `ProductPaths::staging`
 //! (below the same root, so the move is a rename) and the folder is renamed into place only when
 //! every file matched: a file of another size or digest stops the fetch with its name and both
 //! digests, and nothing is published. One setup runs at a time, so two fetches never race; a
@@ -27,9 +28,6 @@ const COMMIT: &str = "3cf03257f219afbe7334045ff7c6a06ac68c627d";
 
 /// Where the files of a commit are: `<BASE>/<commit>/gguf-py/<path>`.
 const BASE: &str = "https://raw.githubusercontent.com/ggml-org/llama.cpp";
-
-/// The largest file may have at most this many bytes (`constants.py` has 234 KB).
-const MAX_FILE_BYTES: u64 = 1024 * 1024;
 
 /// One file of the package: its path below `gguf-py/`, its size and its SHA-256.
 #[derive(Clone, Copy, Debug)]
@@ -222,7 +220,8 @@ pub(super) fn ensure_from(
     }
     let count = source.files.len();
     note(format!(
-        "Fetching llama.cpp's gguf-py {short} ({count} files)"
+        "Fetching llama.cpp's gguf-py {} from {}/{}/gguf-py ({count} files)",
+        source.commit, source.base, source.commit
     ));
     job.running(JobStage::Downloading, "Fetching llama.cpp's gguf-py");
     let stage = paths.staging.join(format!("gguf-py-{short}-{}", job.id()));
@@ -238,14 +237,40 @@ pub(super) fn ensure_from(
     Ok(target)
 }
 
-/// Whether every file of `files` is in `folder` with its size and digest. A file that cannot be
-/// read is a file that does not match; only a cancel is an error.
+/// Whether `folder` is exactly the package: every file of `files` in it with its size and digest,
+/// and nothing else below it. A file that cannot be read is a file that does not match; only a
+/// cancel is an error.
 fn holds(folder: &Path, files: &[Pinned], job: &JobHandle) -> Result<bool, GgufPyError> {
     for pinned in files {
-        match facts(&folder.join(pinned.path), job) {
+        match facts(&folder.join(pinned.path), Some(pinned.bytes), job) {
             Ok((bytes, found)) if matches(pinned, bytes, &found) => {}
             Err(GgufPyError::Cancelled(cancelled)) => return Err(cancelled.into()),
             Ok(_) | Err(_) => return Ok(false),
+        }
+    }
+    Ok(matches!(only_the_package(folder, files, ""), Ok(true)))
+}
+
+/// Whether the directory `folder/<below>` holds nothing but files of `files` and the directories
+/// on their way to them. A link counts as an extra entry, whatever it points at.
+fn only_the_package(folder: &Path, files: &[Pinned], below: &str) -> std::io::Result<bool> {
+    for entry in std::fs::read_dir(folder.join(below))? {
+        let entry = entry?;
+        let name = entry.file_name().to_string_lossy().into_owned();
+        let relative = if below.is_empty() {
+            name
+        } else {
+            format!("{below}/{name}")
+        };
+        let kind = entry.file_type()?;
+        let known = if kind.is_file() {
+            files.iter().any(|pinned| pinned.path == relative)
+        } else {
+            let prefix = format!("{relative}/");
+            kind.is_dir() && files.iter().any(|pinned| pinned.path.starts_with(&prefix))
+        };
+        if !known || (kind.is_dir() && !only_the_package(folder, files, &relative)?) {
+            return Ok(false);
         }
     }
     Ok(true)
@@ -255,14 +280,22 @@ fn matches(pinned: &Pinned, bytes: u64, sha256: &str) -> bool {
     bytes == pinned.bytes && sha256.eq_ignore_ascii_case(pinned.sha256)
 }
 
-/// The size and SHA-256 of the file at `path`.
-fn facts(path: &Path, job: &JobHandle) -> Result<(u64, String), GgufPyError> {
+/// The size and SHA-256 of the file at `path`. When `expected` is given and the size differs, the
+/// digest is empty: the file cannot match, so it is not read.
+fn facts(
+    path: &Path,
+    expected: Option<u64>,
+    job: &JobHandle,
+) -> Result<(u64, String), GgufPyError> {
     let unreadable = |source| GgufPyError::Files {
         path: path.to_path_buf(),
         source,
     };
     let file = std::fs::File::open(path).map_err(unreadable)?;
     let bytes = file.metadata().map_err(unreadable)?.len();
+    if expected.is_some_and(|wanted| wanted != bytes) {
+        return Ok((bytes, String::new()));
+    }
     match digest_of(file, || job.is_cancelled()).map_err(unreadable)? {
         Some(found) => Ok((bytes, found)),
         None => Err(Cancelled.into()),
@@ -271,8 +304,9 @@ fn facts(path: &Path, job: &JobHandle) -> Result<(u64, String), GgufPyError> {
 
 /// Fetches every file of `source` into `staged` and holds it to its pin.
 fn fetch_all(source: &Source<'_>, staged: &Path, job: &JobHandle) -> Result<(), GgufPyError> {
-    let terms = Terms::installer(MAX_FILE_BYTES);
     for pinned in source.files {
+        // a file larger than its pin says is refused while it downloads
+        let terms = Terms::installer(pinned.bytes);
         let path = staged.join(pinned.path);
         if let Some(parent) = path.parent() {
             std::fs::create_dir_all(parent).map_err(|source| GgufPyError::Files {
@@ -286,7 +320,7 @@ fn fetch_all(source: &Source<'_>, staged: &Path, job: &JobHandle) -> Result<(), 
             Err(FetchError::Cancelled(cancelled)) => return Err(cancelled.into()),
             Err(source) => return Err(GgufPyError::Fetch { url, source }),
         }
-        let (found_bytes, found) = facts(&path, job)?;
+        let (found_bytes, found) = facts(&path, None, job)?;
         if !matches(pinned, found_bytes, &found) {
             return Err(GgufPyError::Mismatch {
                 file: pinned.path.to_owned(),

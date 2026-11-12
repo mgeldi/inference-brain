@@ -472,7 +472,8 @@ answers after ready were 5 to 16 % slower (means 98.6, 121.6 and 93.5): the file
 UD-IQ4_XS is the curated better-answers pick of that class, set up by the one button: its preparation
 (`iq_pack.py --compat-bf16`) needs llama.cpp's gguf-py, which no Strata release carries, so the setup
 fetches that package pinned (eleven files of one commit from raw.githubusercontent.com, each checked by
-size and SHA-256) before it downloads the model, and ends there with the URL or the file named when it
+size and SHA-256; a folder with any extra entry is replaced, and the check is repeated before every
+preparation step) before it downloads the model, and ends there with the URL or the file named when it
 cannot. It was measured with gguf-py set by hand; the product's own fetch is not yet confirmed on a
 real setup. Not verified on other NVIDIA cards. A PC with no NVIDIA card, a driver
 below 575.51 or a card below compute capability 6.0 is told so before anything is downloaded and can
