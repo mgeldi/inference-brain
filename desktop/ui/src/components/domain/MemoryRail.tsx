@@ -93,9 +93,10 @@ export function MemoryRail({
       {legend ? (
         <ul className={cn('mt-2.5 grid list-none gap-1 p-0 text-xs text-fg-2', columns === 2 && 'grid-cols-2 gap-x-5')}>
           {segments.map((segment) => (
-            <li key={segment.kind} className="flex min-w-0 items-center gap-2">
-              <span aria-hidden="true" className={cn('size-2 flex-none rounded-[2px]', SEGMENT_CLASS[segment.kind])} />
-              <span className="min-w-0 truncate">{segment.label}</span>
+            <li key={segment.kind} className="flex min-w-0 items-baseline gap-2">
+              <span aria-hidden="true" className={cn('size-2 flex-none self-center rounded-[2px]', SEGMENT_CLASS[segment.kind])} />
+              {/* A label wraps rather than ends in "…": "Andere Apps" read "Andere Ap…" in two columns (WIN-109). */}
+              <span className="min-w-0 [overflow-wrap:anywhere]">{segment.label}</span>
               <span className="ml-auto text-fg tabular-nums">{segment.valueText}</span>
             </li>
           ))}

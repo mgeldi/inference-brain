@@ -70,3 +70,16 @@ test('the sidebar names no model part its bars cannot show', async ({ page }) =>
   await expect(meter.locator('[data-meter-legend-unattributed]')).toHaveText('Belegt');
   await expect(meter.locator('[data-meter-legend-unattributed]')).not.toContainText('Modell');
 });
+
+test('the model page says "Grafikkarte" in the simple view and cuts no label of its memory', async ({ page }) => {
+  // WIN-109: "GPU · 31,8 GB" and "Andere Ap…" on the page of the running Swift.
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('/?scenario=windows&lang=de&mode=simple&theme=dark#/models/strata-swift-1-5-iq3-s');
+  await ready(page);
+  const main = page.getByRole('main');
+  await expect(main).toContainText('Grafikkarte · ');
+  await expect(main).not.toContainText('GPU · ');
+  const others = main.getByText('Andere Apps', { exact: true }).first();
+  await expect(others).toBeVisible();
+  expect(await others.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
+});
