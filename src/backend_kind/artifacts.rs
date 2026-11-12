@@ -44,11 +44,13 @@ pub enum ArtifactError {
         path: String,
     },
     /// A directory artifact lacks one of the files that make it usable.
-    #[error("model `{key}` missing {label} member: {}", .member.display())]
+    #[error("model `{key}` missing {label} member: {}{hint}", .member.display())]
     MissingMember {
         key: String,
         label: &'static str,
         member: PathBuf,
+        /// What makes the folder, as a sentence that starts with `. `; empty where nothing does.
+        hint: &'static str,
     },
     #[error("model `{key}` cannot read Strata HTTP server {}: {source}", .server.display())]
     ReadStrataServer {
@@ -107,6 +109,8 @@ pub struct ArtifactOption {
     pub repeated: bool,
     /// Files that make a required directory usable, rather than merely present.
     pub required_members: &'static [&'static str],
+    /// What to say beside a missing member: how the folder is made (empty when not known).
+    pub members_hint: &'static str,
     pub executable: bool,
 }
 
@@ -124,6 +128,7 @@ const fn file(names: &'static [&'static str], label: &'static str) -> ArtifactOp
         policy: ArtifactPolicy::RequiredFile,
         repeated: false,
         required_members: &[],
+        members_hint: "",
         executable: false,
     }
 }
@@ -188,6 +193,8 @@ pub(crate) const STRATA_TOKENIZER_FILES: &[&str] = &[
     "token_type.json",
     "chat_template.jinja",
 ];
+/// What a missing member of that folder is answered with: the tool that writes the whole folder.
+const STRATA_TOKENIZER_HINT: &str = ". Write the folder out of the GGUF with the engine's `tools/strata_tokenizer.py --gguf <model> --out <folder>`";
 pub(crate) const STRATA_MTP_FILES: &[&str] =
     &["dense.txt", "dense.bin", "experts.bin", "draft_vocab.bin"];
 
@@ -243,6 +250,7 @@ const fn directory(
         policy: ArtifactPolicy::RequiredDirectory,
         repeated: false,
         required_members: members,
+        members_hint: "",
         executable: false,
     }
 }
@@ -267,7 +275,10 @@ pub(crate) const STRATA: ArtifactArguments = ArtifactArguments {
         file(&["--embd-file"], "Strata token embedding"),
         file(&["--ple-shard"], "Strata n-gram GGUF shard"),
         directory(&["--pack"], "Strata pack", STRATA_PACK_FILES),
-        directory(&["--tokenizer"], "Strata tokenizer", STRATA_TOKENIZER_FILES),
+        ArtifactOption {
+            members_hint: STRATA_TOKENIZER_HINT,
+            ..directory(&["--tokenizer"], "Strata tokenizer", STRATA_TOKENIZER_FILES)
+        },
         directory(&["--mtp"], "Strata MTP", STRATA_MTP_FILES),
     ],
 };
@@ -291,11 +302,14 @@ pub(crate) const POLYSTRATA: ArtifactArguments = ArtifactArguments {
         },
         file(&["--expert-profile-seed"], "PolyStrata expert profile seed"),
         file(&["--draft-model"], "PolyStrata draft block"),
-        directory(
-            &["--tokenizer"],
-            "PolyStrata tokenizer",
-            STRATA_TOKENIZER_FILES,
-        ),
+        ArtifactOption {
+            members_hint: STRATA_TOKENIZER_HINT,
+            ..directory(
+                &["--tokenizer"],
+                "PolyStrata tokenizer",
+                STRATA_TOKENIZER_FILES,
+            )
+        },
     ],
 };
 
@@ -394,6 +408,7 @@ impl ArtifactOption {
                     key: key.to_owned(),
                     label: self.label,
                     member,
+                    hint: self.members_hint,
                 });
             }
         }
@@ -570,6 +585,11 @@ mod tests {
             tokenizer.validate_path(root, "m"),
             Err(ArtifactError::MissingMember { member, .. }) if member.ends_with("token_type.json")
         ));
+        let refused = tokenizer.validate_path(root, "m").unwrap_err().to_string();
+        assert!(
+            refused.contains("tools/strata_tokenizer.py --gguf"),
+            "{refused}"
+        );
         // What `tools/strata_tokenizer.py --gguf` writes.
         tmp.write("token_type.json", "fixture");
         tokenizer.validate_path(root, "m").unwrap();
@@ -618,6 +638,7 @@ mod tests {
                     key: key(),
                     label: "pack",
                     member: PathBuf::from("/pack/tokenizer"),
+                    hint: "",
                 },
                 "model `m` missing pack member: /pack/tokenizer",
             ),
