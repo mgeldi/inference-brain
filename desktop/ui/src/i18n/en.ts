@@ -186,6 +186,13 @@ export const en = {
     force: 'Force stop',
     forceHint: 'Ends everything now. Memory that is still being saved is lost.',
     forceHintPlain: 'Ends everything now without waiting.',
+    ask: {
+      title: 'A setup is still running',
+      body: '{model} is being set up: {done} of {total} so far. Quitting ends the setup. Files that are whole stay in the models folder, and “Set up” in the recommendation goes on from them later.',
+      bodyNoTotal: '{model} is being set up. Quitting ends the setup. Files that are whole stay in the models folder, and “Set up” in the recommendation goes on from them later.',
+      keep: 'Keep setting up',
+      quit: 'Quit anyway',
+    },
   },
   models: {
     title: 'Models',

@@ -19,6 +19,7 @@ import { ModelsScreen } from '../screens/models/ModelsScreen';
 import { applyPrefs, pageTarget, watchSystemTheme } from './preferences';
 import { HOME } from './routes';
 import { Shell } from './Shell';
+import { QuitAskDialog } from './QuitAskDialog';
 import { StoppingOverlay } from './StoppingOverlay';
 import { Toasts } from './Toasts';
 import { WizardFrame } from './WizardFrame';
@@ -172,6 +173,7 @@ function Routing() {
       <CrashLayer />
       <LiveRegions />
       <StoppingOverlay />
+      <QuitAskDialog />
     </>
   );
 }

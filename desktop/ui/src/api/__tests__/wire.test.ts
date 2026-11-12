@@ -156,8 +156,9 @@ describe('the words the desktop core writes', () => {
     const source = readFileSync(TAURI, 'utf8');
     const table = source.split('const EVENT = {')[1]?.split('} as const')[0] ?? '';
     const listened = [...table.matchAll(/^\s+\w+: '(ib:\/\/[a-z-]+)',$/gm)].map((match) => match[1]);
-    // the countdown of a quit is the shell's own event: the shell started the quit
-    expect(listened.filter((name) => name !== 'ib://quit-progress').sort()).toEqual([...wire().channels].sort());
+    // the countdown of a quit and the question before one are the shell's own events: the shell started the quit
+    const shells = ['ib://quit-progress', 'ib://quit-ask'];
+    expect(listened.filter((name) => name !== undefined && !shells.includes(name)).sort()).toEqual([...wire().channels].sort());
   });
 
   it('an event is its channel and a bare payload the window reads', () => {

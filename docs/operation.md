@@ -33,7 +33,12 @@ display, the hidden app is about 165 MB against about 310 MB with the window ope
 app is not reached, and the figures of a real session are not measured (method and
 table: [Development](development.md), "Memory in the tray"). The kernel swaps most of
 the hidden process out when memory is short. What a form holds that was not saved is not
-kept across a close. Quit asks for a shutdown and waits up to 150 seconds, showing
+kept across a close. A one-button setup runs in the app's own process, so a Quit would
+end it: while one is under way, the tray's Quit shows the window and asks first (the
+model and the bytes it has so far; "Keep setting up" or "Quit anyway"), and so does the
+window's own Quit. Files that came whole stay in the models folder, and "Set up" in the
+recommendation goes on from them later; nothing tells of the interrupted setup after
+the next start. Quit asks for a shutdown and waits up to 150 seconds, showing
 the elapsed seconds in the window, and at the deadline it kills the model groups and
 a daemon this app started. The window says that the model's memory is saved first
 only when a model is ready, no switch is under way and its catalog row keeps its prompt

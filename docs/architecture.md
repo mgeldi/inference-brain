@@ -561,7 +561,9 @@ Thick arrows are ownership, dotted arrows are requests.
   exit request that is not the stop's own end is held until the stop reports
   (`window::exit_requested`), the tray's menu is `desktop::tray` rendered with the
   shell's English/German table of words, and the seconds of a stop go out on
-  `ib://quit-progress` (none for a Quit that leaves the daemon alone), the one event channel
+  `ib://quit-progress` (none for a Quit that leaves the daemon alone) and the question of a
+  tray Quit while a setup is under way goes out on `ib://quit-ask` (`DesktopCore::setup_underway`;
+  a window the tray's show builds hears it again once it has painted), the two event channels
   the shell owns. The shell crate is
   written against its own small traits (`window::Door`, `clipboard::TokenClipboard`,
   `tray::TrayView`), with the toolkit behind `doors` and `tray`; on Linux the notification

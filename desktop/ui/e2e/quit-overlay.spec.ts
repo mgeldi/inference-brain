@@ -51,3 +51,25 @@ test.describe('what the Stopping state says', () => {
     await expect(dialog(page)).toContainText('Zuerst wird das Gedächtnis des Modells gesichert');
   });
 });
+
+test.describe('a Quit while a setup runs asks first (WIN-124)', () => {
+  const ask = (page: Page) => page.getByRole('dialog', { name: /A setup is still running|Eine Einrichtung läuft noch/ });
+
+  test('the tray asks in the window, names what has come, and "Keep setting up" quits nothing', async ({ page }) => {
+    await open(page, 'scenario=ready&lang=de');
+    await push(page, { kind: 'quit-ask', label: 'Swift 1.5 IQ3_S', downloadedBytes: 10 * 1024 ** 3, totalBytes: 78 * 1024 ** 3 });
+    await expect(ask(page)).toContainText('Swift 1.5 IQ3_S wird eingerichtet: bisher 10');
+    await expect(ask(page)).toContainText('Vollständige Dateien bleiben im Modellordner');
+    await ask(page).getByRole('button', { name: 'Weiter einrichten' }).click();
+    await expect(ask(page)).toBeHidden();
+    await expect(dialog(page)).toBeHidden();
+  });
+
+  test('"Quit anyway" is the ordinary Quit', async ({ page }) => {
+    await open(page, 'scenario=ready&lang=en');
+    await push(page, { kind: 'quit-ask', label: 'Swift 1.5 IQ3_S', downloadedBytes: 0, totalBytes: null });
+    await ask(page).getByRole('button', { name: 'Quit anyway' }).click();
+    await expect(ask(page)).toBeHidden();
+    await expect(dialog(page)).toBeVisible();
+  });
+});

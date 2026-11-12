@@ -62,6 +62,8 @@ export interface AppState {
    * capabilities; a shell that does not say is a plain stop).
    */
   readonly quit: { readonly elapsedS: number; readonly savesState: boolean } | null;
+  /** A Quit would end the setup that runs: the question the window asks first (`QuitAskDialog`). */
+  readonly quitAsk: { readonly label: string; readonly downloadedBytes: number; readonly totalBytes: number | null } | null;
   readonly polite: Announcement;
   readonly assertive: Announcement;
   /** Sources of payloads that did not parse; each is told to the person once. */
@@ -109,6 +111,7 @@ export const INITIAL_STATE: AppState = {
   prefs: null,
   toasts: [],
   quit: null,
+  quitAsk: null,
   polite: { seq: 0, text: '' },
   assertive: { seq: 0, text: '' },
   unreadable: [],
@@ -134,7 +137,9 @@ export type LocalAction =
   /** Opens the window's one crash dialog on the crash folder `path` (a toast, a card, an event row). */
   | { readonly kind: 'show-crash'; readonly path: string }
   /** Closes it. */
-  | { readonly kind: 'hide-crash' };
+  | { readonly kind: 'hide-crash' }
+  /** The question before a Quit that would end a setup is answered "keep setting up". */
+  | { readonly kind: 'quit-ask-done' };
 
 export type Action = IbEvent | LocalAction;
 
@@ -269,7 +274,11 @@ export function reduce(state: AppState, action: Action): AppState {
       return toast === null ? next : addToast(next, toast);
     }
     case 'quit-progress':
-      return { ...state, quit: { elapsedS: action.elapsedS, savesState: action.savesState ?? false } };
+      return { ...state, quit: { elapsedS: action.elapsedS, savesState: action.savesState ?? false }, quitAsk: null };
+    case 'quit-ask':
+      return { ...state, quitAsk: { label: action.label, downloadedBytes: action.downloadedBytes, totalBytes: action.totalBytes } };
+    case 'quit-ask-done':
+      return { ...state, quitAsk: null };
     case 'invalid':
       // One toast per source, whatever its detail: the detail is key names for the log, not for a person.
       if (state.unreadable.includes(action.source)) return state;

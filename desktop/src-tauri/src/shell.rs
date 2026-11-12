@@ -36,8 +36,8 @@ use inference_brain::desktop::{
 };
 use inference_brain::product::recipes::tuning::{AutoFit, RecipeView};
 use inference_brain::product::{
-    ControlAction, EngineFacts, LocatedRuntime, PairSetupRequest, ProbeHold, ProductAction,
-    ProductSnapshot, locate_runtime,
+    ControlAction, EngineFacts, JobSnapshot, LocatedRuntime, PairSetupRequest, ProbeHold,
+    ProductAction, ProductSnapshot, locate_runtime,
 };
 use serde_json::Value;
 
@@ -76,6 +76,9 @@ pub(crate) struct Shell {
     watchdog: Watchdog,
     clicks: OnceLock<Worker>,
     quit_thread: OnceLock<JoinHandle<()>>,
+    /// The tray's Quit asked the window (`QUIT_ASK`): a window the show built tells it again once
+    /// its page has painted, since the first event came before anyone listened.
+    quit_asked: AtomicBool,
     watch: OnceLock<Ticker>,
     /// The refusal of the catalog that the Engines facts carried last: said to the log once while it stays.
     facts_error: Told,
@@ -102,6 +105,7 @@ impl Shell {
             watchdog: Watchdog::new(),
             clicks: OnceLock::new(),
             quit_thread: OnceLock::new(),
+            quit_asked: AtomicBool::new(false),
             watch: OnceLock::new(),
             facts_error: Told::new(),
         })
@@ -405,7 +409,7 @@ impl Shell {
             A::RevokeLease => core.revoke_lease()?,
             A::OpenLogs => core.open_logs()?,
             A::ToggleAutostart => core.set_autostart(!core.autostart())?,
-            A::Quit => self.quit_app()?,
+            A::Quit => self.quit_from_tray(&core)?,
         }
         Ok(())
     }
@@ -461,6 +465,19 @@ impl Shell {
                 Err(error)
             }
         }
+    }
+
+    /// The tray's Quit. A one-button setup runs in this process and would end with it, unasked
+    /// (WIN-124), so while one is under way the window is shown and asked; its answer is its own
+    /// Quit, or nothing. With no setup the stop begins.
+    fn quit_from_tray(&self, core: &DesktopCore) -> Result<(), ShellError> {
+        let Some(job) = core.setup_underway() else {
+            return self.quit_app();
+        };
+        self.quit_asked.store(true, Ordering::SeqCst);
+        self.door.show_main();
+        self.door.emit(crate::QUIT_ASK, quit_ask_payload(&job));
+        Ok(())
     }
 
     /// The Force stop of a stop that runs: kills what the core owns and returns when that is done.
@@ -772,6 +789,11 @@ impl Bridge for Shell {
     /// attached yet, and an answer cannot be lost.
     fn app_ready(&self) -> Result<Option<ConnectionState>, ShellError> {
         self.watchdog.reported();
+        if self.quit_asked.swap(false, Ordering::SeqCst)
+            && let Some(job) = self.owner.get().and_then(|core| core.setup_underway())
+        {
+            self.door.emit(crate::QUIT_ASK, quit_ask_payload(&job));
+        }
         Ok(self.owner.get().and_then(|core| core.connection_known()))
     }
 
@@ -800,4 +822,14 @@ impl Stopper for Shell {
         }
         Ok(core.quit(timeout)?)
     }
+}
+
+/// What the window is told when the tray's Quit would end a setup: the model it sets up and the
+/// bytes it has so far, as its job counts them.
+fn quit_ask_payload(job: &JobSnapshot) -> Value {
+    serde_json::json!({
+        "label": job.setup.as_ref().map_or(job.label.as_str(), |setup| setup.label.as_str()),
+        "downloaded_bytes": job.downloaded_bytes,
+        "total_bytes": job.total_bytes,
+    })
 }

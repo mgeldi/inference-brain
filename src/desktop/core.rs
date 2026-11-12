@@ -93,8 +93,8 @@ use crate::app::daemon_child::{DaemonChild, QUIT_TIMEOUT};
 use crate::backends::builds::ProbeHold;
 use crate::product::recipes::tuning::{AutoFit, RecipeView};
 use crate::product::{
-    AutostartIssue, CatalogBinding, ControlAction, EngineFacts, JobId, ModelDraft,
-    PairSetupRequest, ProductAction, ProductService, ProductSnapshot, models_dir_of,
+    AutostartIssue, CatalogBinding, ControlAction, EngineFacts, JobId, JobSnapshot, JobStatus,
+    ModelDraft, PairSetupRequest, ProductAction, ProductService, ProductSnapshot, models_dir_of,
 };
 use crate::protocol::GUI_POLL_TAG;
 use crate::protocol::client::{ControlClient, READ_TIMEOUT};
@@ -564,6 +564,14 @@ impl DesktopCore {
             })?;
         self.poll_now();
         Ok(())
+    }
+
+    /// The one-button setup that is under way, when one is: its downloads and checks run in this
+    /// process, so a Quit ends it, and the tray's Quit asks in the window first (WIN-124).
+    pub fn setup_underway(&self) -> Option<JobSnapshot> {
+        self.service.snapshot().jobs.into_iter().find(|job| {
+            job.setup.is_some() && matches!(job.status, JobStatus::Queued | JobStatus::Running)
+        })
     }
 
     /// The product service's state now: its jobs, the catalog, and who owns its supervisor.

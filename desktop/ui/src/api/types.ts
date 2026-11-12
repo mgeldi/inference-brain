@@ -335,5 +335,7 @@ export type IbEvent =
   | { readonly kind: 'notice'; readonly notice: Notice }
   /** The seconds a quit has run, and whether it has a model's memory to save (absent: a shell that does not say). */
   | { readonly kind: 'quit-progress'; readonly elapsedS: number; readonly savesState?: boolean }
+  /** The tray's Quit would end a setup that runs (WIN-124): the window asks first. The model and the bytes it has so far. */
+  | { readonly kind: 'quit-ask'; readonly label: string; readonly downloadedBytes: number; readonly totalBytes: number | null }
   /** A payload that does not parse. Carries where it came from and which keys, never a value. */
   | { readonly kind: 'invalid'; readonly source: string; readonly detail: string };

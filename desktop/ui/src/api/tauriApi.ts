@@ -82,9 +82,11 @@ const EVENT = {
   window: 'ib://window',
   notice: 'ib://notice',
   quit: 'ib://quit-progress',
+  quitAsk: 'ib://quit-ask',
 } as const;
 
 const QuitProgressSchema = z.object({ elapsed_s: z.number(), saves_state: z.boolean().optional() });
+const QuitAskSchema = z.object({ label: z.string(), downloaded_bytes: z.number(), total_bytes: z.number().nullable() });
 
 /** What a rejected command carries: a string, or an object with the shell's `message`. */
 function words(rejection: unknown): string {
@@ -149,6 +151,7 @@ function listeners(): readonly [string, (payload: unknown) => IbEvent][] {
     [EVENT.window, (p) => toEvent(WindowStateSchema, EVENT.window, (state) => ({ kind: 'window', state }), p)],
     [EVENT.notice, (p) => toEvent(NoticeSchema, EVENT.notice, (notice) => ({ kind: 'notice', notice }), p)],
     [EVENT.quit, (p) => toEvent(QuitProgressSchema, EVENT.quit, (value) => ({ kind: 'quit-progress', elapsedS: value.elapsed_s, savesState: value.saves_state ?? false }), p)],
+    [EVENT.quitAsk, (p) => toEvent(QuitAskSchema, EVENT.quitAsk, (value) => ({ kind: 'quit-ask', label: value.label, downloadedBytes: value.downloaded_bytes, totalBytes: value.total_bytes }), p)],
   ];
 }
 

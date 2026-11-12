@@ -14,6 +14,7 @@ import { useI18n } from '../i18n/react';
 import type { MessageKey } from '../i18n';
 import { BRAND_NAME } from './brand';
 import { useApi, useAppState, useStore } from './AppContext';
+import { driversOf } from '../screens/wizard/setupJob';
 
 const CONTENT = cn(MENU_PANEL, 'z-(--ib-z-popover) min-w-[232px] data-[state=open]:animate-enter');
 
@@ -95,6 +96,16 @@ export function WorkspaceMenu() {
   const api = useApi();
   const store = useStore();
   const prefs = useAppState((state) => state.prefs);
+  const product = useAppState((state) => state.product);
+  // A Quit ends a setup that runs in this process: ask first (WIN-124), as the tray's Quit does.
+  const quit = (): void => {
+    const running = driversOf(product?.jobs ?? []).find((job) => job.status === 'queued' || job.status === 'running');
+    if (running === undefined) {
+      void api.shell.quit();
+      return;
+    }
+    store.dispatch({ kind: 'quit-ask', label: running.setup.label, downloadedBytes: running.downloaded_bytes, totalBytes: running.total_bytes });
+  };
   if (prefs === null) return null;
   const setPrefs = (change: Partial<UiPrefs>): void => {
     void store.setPrefs(change);
@@ -122,7 +133,7 @@ export function WorkspaceMenu() {
           <Command onSelect={() => void api.shell.openTerminalDashboard()}>{t('workspace.openTerminal')}</Command>
           <Command onSelect={() => void api.shell.hide()}>{t('workspace.hide')}</Command>
           <DropdownMenu.Separator className={MENU_SEPARATOR} />
-          <Command onSelect={() => void api.shell.quit()}>{t('workspace.quit')}</Command>
+          <Command onSelect={quit}>{t('workspace.quit')}</Command>
         </DropdownMenu.Content>
       </DropdownMenu.Portal>
     </DropdownMenu.Root>

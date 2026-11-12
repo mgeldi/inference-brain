@@ -185,6 +185,13 @@ export const de: Catalog = {
     force: 'Sofort beenden',
     forceHint: 'Beendet alles sofort. Ein Gedächtnis, das noch gesichert wird, geht verloren.',
     forceHintPlain: 'Beendet alles jetzt, ohne zu warten.',
+    ask: {
+      title: 'Eine Einrichtung läuft noch',
+      body: '{model} wird eingerichtet: bisher {done} von {total}. Beenden bricht die Einrichtung ab. Vollständige Dateien bleiben im Modellordner, und „Einrichten“ in der Empfehlung macht später mit ihnen weiter.',
+      bodyNoTotal: '{model} wird eingerichtet. Beenden bricht die Einrichtung ab. Vollständige Dateien bleiben im Modellordner, und „Einrichten“ in der Empfehlung macht später mit ihnen weiter.',
+      keep: 'Weiter einrichten',
+      quit: 'Trotzdem beenden',
+    },
   },
   models: {
     title: 'Modelle',
