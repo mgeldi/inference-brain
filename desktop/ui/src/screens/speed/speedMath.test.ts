@@ -112,6 +112,15 @@ describe('the prompt speed', () => {
     expect(figure?.cacheShare).toBe(0);
     expect(figure?.tps).toBeCloseTo(320_000 / 60, 6);
   });
+
+  it('leaves out the warm-up of the first request of a launch while another one read something (WIN-133)', () => {
+    // A Strata model after setup: the test request read 30 tokens in 1.2 s while the engine warmed
+    // up, two later ones read 20 tokens each at 200 t/s. Weighed together they read as 36 t/s.
+    const first = request({ prompt_tokens: 30, cached_tokens: 0, prompt_ms: 1200, first: true });
+    const later = request({ prompt_tokens: 20, cached_tokens: 0, prompt_ms: 100 });
+    expect(promptSpeedOf([later, later, first])?.tps).toBeCloseTo(200, 6);
+    expect(promptSpeedOf([first])?.tps).toBeCloseTo(25, 6);
+  });
 });
 
 describe('the decode speed', () => {

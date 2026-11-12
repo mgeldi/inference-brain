@@ -2,7 +2,8 @@
 // depth, the real prefill speed of the new part of the prompts, the middle of those new parts, their
 // cache share and the request count, and the chart of the last minutes. A tokens-per-second here is a
 // generation speed: the engine's own per-request figure, token-weighted over the requests that ended
-// in the range; only an engine that reports none falls back to the newest 5-second sample, and the
+// in the range; only an engine that reports none falls back to the 5-second samples of its newest
+// answer (`homeData.latestOf`), and the
 // line of the chart is the same account: one value per request at the time it ended, gaps where
 // none ended, and the samples only where an engine reports no request figure, named as a throughput then. The ranges offered are the ones the
 // data can fill (the history is one hour of the current launch). While the model cannot answer the

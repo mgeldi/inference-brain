@@ -58,8 +58,15 @@ export interface SpeedRequests {
 export function speedRequestsOf(telemetry: Dashboard['telemetry'], ledger: TelemetryRequests | null): SpeedRequests {
   const ring = normalized(telemetry?.recent_requests ?? []);
   const kept = normalized(ledger?.requests ?? []);
-  if (kept.length === 0) return { requests: ring, cap: RECENT_REQUESTS_CAP };
+  if (kept.length === 0) return withFirst({ requests: ring, cap: RECENT_REQUESTS_CAP });
   const seen = new Set(kept.map(identityOf));
   const missing = ring.filter((request) => !seen.has(identityOf(request)));
-  return { requests: [...kept, ...missing], cap: Math.max(ledger?.kept ?? 0, REQUEST_HISTORY_CAP) };
+  return withFirst({ requests: [...kept, ...missing], cap: Math.max(ledger?.kept ?? 0, REQUEST_HISTORY_CAP) });
+}
+
+/** Both lists belong to one launch: below the cap none was dropped, so the oldest is its first request. */
+function withFirst(measured: SpeedRequests): SpeedRequests {
+  const oldest = measured.requests.at(-1);
+  if (oldest === undefined || measured.requests.length >= measured.cap) return measured;
+  return { ...measured, requests: [...measured.requests.slice(0, -1), { ...oldest, first: true }] };
 }

@@ -277,19 +277,40 @@ function mean(values: readonly number[]): number | null {
   return values.length === 0 ? null : values.reduce((sum, value) => sum + value, 0) / values.length;
 }
 
+/**
+ * The newest answer as the samples saw it, stamped with the newest decoding sample. While the model
+ * still decodes that is the newest sample. Once an idle sample has followed, the answer is over and
+ * its last sample holds mostly idle time: a 5-second sample is a throughput, and FreeToken's closing
+ * one read 0.3 t/s after a 12.6 t/s stretch (WIN-137). The answer is then the highest sample of its
+ * unbroken run, the one nearest to the speed the engine answered at.
+ */
+function latestOf(all: readonly TelemetryHistory['samples'][number][]): { readonly value: number; readonly atMs: number } | null {
+  let end = all.length - 1;
+  while (end >= 0 && decoded(all[end]?.decode_tps ?? null) === null) end -= 1;
+  const last = all[end];
+  if (last === undefined) return null;
+  const newest = decoded(last.decode_tps) ?? 0;
+  if (end === all.length - 1) return { value: newest, atMs: last.t_ms };
+  let value = 0;
+  for (let index = end; index >= 0; index -= 1) {
+    const speed = decoded(all[index]?.decode_tps ?? null);
+    if (speed === null) break;
+    value = Math.max(value, speed);
+  }
+  return { value, atMs: last.t_ms };
+}
+
 /** The speed figures of the last `rangeMs` of `history`. Idle samples are gaps, never zeros. */
 export function speedOf(history: TelemetryHistory | null, rangeMs: number): SpeedView {
   const all = history?.samples ?? [];
   const endMs = all.at(-1)?.t_ms ?? null;
   const inRange = endMs === null ? [] : all.filter((sample) => sample.t_ms > endMs - rangeMs);
-  const newest = [...all].reverse().find((sample) => decoded(sample.decode_tps) !== null);
   const decodes = inRange.flatMap((sample) => decoded(sample.decode_tps) ?? []);
   const prompts = inRange.flatMap((sample) => decoded(sample.prompt_tps) ?? []);
-  const latestValue = newest === undefined ? null : decoded(newest.decode_tps);
   return {
     values: inRange.map((sample) => decoded(sample.decode_tps)),
     times: inRange.map((sample) => sample.t_ms),
-    latest: newest === undefined || latestValue === null ? null : { value: latestValue, atMs: newest.t_ms },
+    latest: latestOf(all),
     average: mean(decodes),
     peak: decodes.length === 0 ? null : Math.max(...decodes),
     promptAverage: mean(prompts),

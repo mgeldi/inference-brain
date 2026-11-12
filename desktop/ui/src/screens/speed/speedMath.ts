@@ -30,6 +30,8 @@ export interface SpeedRequest {
   readonly decode_tps: number | null;
   /** True when the engine's figures for this request were inferred from samples. */
   readonly approximate: boolean;
+  /** True for the first request of the launch, whose prompt read also warmed the engine up. */
+  readonly first?: boolean;
 }
 
 /** A number that is a number: finite and above zero, or nothing. */
@@ -83,8 +85,14 @@ export interface PromptSpeed {
  * The real prefill speed of `requests`: new (uncached) prompt tokens divided by the time the
  * engine itself spent reading them, token-weighted over the whole set. A request that read nothing
  * new adds nothing; a set that read nothing new has no figure (`null`), never a zero.
+ *
+ * The first request of a launch is left out while another one read something: its prompt time
+ * holds the engine's warm-up, and short prompts weigh it many times over (a Strata model that read
+ * at 190-200 t/s showed 30, WIN-133). Alone it is still the only figure there is.
  */
-export function promptSpeedOf(requests: readonly SpeedRequest[]): PromptSpeed | null {
+export function promptSpeedOf(all: readonly SpeedRequest[]): PromptSpeed | null {
+  const warm = all.filter((request) => request.first !== true);
+  const requests = warm.some((request) => newTokensOf(request) > 0 && readMsOf(request) !== null) ? warm : all;
   let newTokens = 0;
   let readMs = 0;
   let prompts = 0;

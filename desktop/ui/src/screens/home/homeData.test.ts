@@ -157,6 +157,20 @@ describe('the speed of a time range', () => {
     expect(view.latest).toEqual({ value: 90, atMs: start });
   });
 
+  it('reads a finished answer at the highest sample of its run, not at its mostly idle last one (WIN-137)', () => {
+    // FreeToken reports no speed per request: its answer left two samples, the closing one 0.3 t/s.
+    const view = speedOf(
+      history([
+        { t: start, decode: 12.6 },
+        { t: start + 5000, decode: 0.3 },
+        { t: start + 10_000, decode: null },
+      ]),
+      RANGES.m5,
+    );
+
+    expect(view.latest).toEqual({ value: 12.6, atMs: start + 5000 });
+  });
+
   it('has nothing for a daemon with no history', () => {
     const view = speedOf(null, RANGES.m5);
 
