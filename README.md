@@ -146,6 +146,10 @@ together (`INFERENCE_BRAIN_CONTROL_BIN` names another `ib`, see
 [configuration](docs/configuration.md#environment-variables)). Your catalog, models, runtimes and
 settings live elsewhere, in `%LOCALAPPDATA%\InferenceBrain` and `%APPDATA%\inference-brain`
 ([operation](docs/operation.md) has the table), and an update or an uninstall leaves them alone.
+So does the bearer key of the local endpoint: it lives in Windows Credential Manager (generic
+credential `InferenceBrain/gateway-token`), not in the profile, so apps you connected keep working
+after a reinstall or a new profile. To retire it, regenerate it in Settings, or remove it after the
+uninstall with `cmdkey /delete:InferenceBrain/gateway-token`; the next start makes a new one.
 The installer hook also supplies the English caption of the install-mode page.
 
 **First start.** Start "Inference Brain" from the Start menu. The window opens on the setup with an

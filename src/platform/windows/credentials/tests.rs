@@ -40,21 +40,20 @@ impl Drop for Scratch {
     }
 }
 
-/// The scratch credentials earlier runs left in the store of the person running the tests (WIN-110,
-/// WIN-82): a run that was killed (a timeout, Ctrl-C, a closed terminal) never reaches `Drop`, and
-/// the process id in a name is not used again, so each such run left its names for good. Once per
-/// test process, every scratch name whose process is gone is removed; a name of a run that still
-/// runs (another test binary at the same time) is left alone.
+/// The scratch credentials earlier runs left in the store of the person running the tests: a run
+/// that was killed (a timeout, Ctrl-C, a closed terminal) never reaches `Drop`, and the process id
+/// in a name is not used again, so each such run left its names for good. Once per test process,
+/// every scratch name of another process is removed. Whether that process still runs is not asked:
+/// where the system refuses to say (a sandboxed shell answers "access denied" for a process that is
+/// gone), every leftover looked alive and stayed. Only the library's test binary holds these tests,
+/// and the gate runs it once at a time.
 fn sweep_leftovers() {
     for name in scratch_names() {
-        let pid = name
+        let own = name
             .rsplit_once('-')
-            .and_then(|(_, pid)| pid.parse::<u32>().ok());
-        let running = pid.is_some_and(|pid| {
-            pid == std::process::id()
-                || crate::platform::process::alive(crate::units::Pid::from(pid))
-        });
-        if !running && let Err(error) = delete(&name) {
+            .and_then(|(_, pid)| pid.parse::<u32>().ok())
+            .is_some_and(|pid| pid == std::process::id());
+        if !own && let Err(error) = delete(&name) {
             eprintln!("the leftover test credential {name} was not removed: {error}");
         }
     }
