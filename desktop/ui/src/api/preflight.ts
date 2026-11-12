@@ -78,7 +78,6 @@ export function blockOf(job: { readonly status: JobSnapshot['status']; readonly 
   return { words: words.trim(), facts: parsed.data.preflight_facts };
 }
 
-/** The sentence of a start that went ahead with a warning, or `null` when it had none to say. */
 /** The figures of the warning of a start that went ahead, when the daemon wrote them; `null` otherwise. */
 export function warningFactsOf(job: { readonly status: JobSnapshot['status']; readonly result?: unknown }): PreflightFacts | null {
   if (job.status !== 'succeeded') return null;
@@ -86,6 +85,7 @@ export function warningFactsOf(job: { readonly status: JobSnapshot['status']; re
   return parsed.success ? (parsed.data.preflight_facts ?? null) : null;
 }
 
+/** The sentence of a start that went ahead with a warning, or `null` when it had none to say. */
 export function warningOf(job: { readonly status: JobSnapshot['status']; readonly result?: unknown }): string | null {
   if (job.status !== 'succeeded') return null;
   const parsed = SwitchReplySchema.safeParse(job.result);

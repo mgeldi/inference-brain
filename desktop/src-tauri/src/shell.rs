@@ -160,16 +160,16 @@ impl Shell {
         self.owner.get().and_then(|core| core.route())
     }
 
-    /// The size the window draws at: the zoom factor of `ui.toml`'s `ui_size`, as the core reads
-    /// it. A run whose core is not there yet draws at 100 %, which is what every window did before
-    /// the size was a preference.
+    /// The palette of the run's preference; a run whose core is not there yet follows the system.
     pub(crate) fn theme(&self) -> Theme {
         self.owner
             .get()
             .map_or(Theme::System, |core| core.prefs().theme)
     }
 
-    /// The zoom of the run's size preference (see above).
+    /// The size the window draws at: the zoom factor of `ui.toml`'s `ui_size`, as the core reads
+    /// it. A run whose core is not there yet draws at 100 %, which is what every window did before
+    /// the size was a preference.
     pub(crate) fn size_zoom(&self) -> f64 {
         self.owner
             .get()

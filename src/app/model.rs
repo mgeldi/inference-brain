@@ -408,8 +408,6 @@ fn memory_use(gpu: Option<&Value>) -> Option<MemoryUse> {
     })
 }
 
-/// Only models that can start (file on disk, backend present); the loaded one stays listed
-/// even if its file went away, so the radio shows what runs.
 /// The names of the catalog's models, by key: the ones whose display name is set.
 fn model_names(models: Option<&ModelsDto>) -> BTreeMap<String, String> {
     models
@@ -424,6 +422,8 @@ fn model_names(models: Option<&ModelsDto>) -> BTreeMap<String, String> {
         .unwrap_or_default()
 }
 
+/// Only models that can start (file on disk, backend present); the loaded one stays listed
+/// even if its file went away, so the radio shows what runs.
 fn model_entries(models: Option<&ModelsDto>, selected: Option<&str>) -> Vec<(String, bool)> {
     models
         .map(|models| {
