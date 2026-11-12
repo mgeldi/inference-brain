@@ -170,6 +170,9 @@ fn refusal(
     })
 }
 
+#[cfg(all(test, windows))]
+mod validate_tests;
+
 #[cfg(test)]
 mod tests {
     use super::*;
