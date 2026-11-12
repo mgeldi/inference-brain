@@ -14,7 +14,7 @@ import { NBSP } from '../../i18n';
 import { EN_DASH, MIDDLE_DOT } from '../../lib/symbols';
 import { contextOf, engineOf, RANGES, rowOf, speedOf, tokensShort } from './homeData';
 import { decodeSpeedOf, requestsInRange, type SpeedRequest } from '../speed/speedMath';
-import type { HeadAction, HeadModel, MoreEntry } from './headModel';
+import { readyForMs, type HeadAction, type HeadModel, type MoreEntry } from './headModel';
 
 /** How many of the running model's last requests the median of the first token reads. */
 export const TTFT_WINDOW = 20;
@@ -186,7 +186,7 @@ function pillFacts(input: StripInput, i18n: I18n): readonly string[] {
   const { live, dashboard, nowMs } = input;
   const { t, dynamic, format } = i18n;
   if (live.kind === 'ready') {
-    const up = dashboard.telemetry?.uptime_ms ?? null;
+    const up = readyForMs(dashboard);
     return up === null ? [] : [format.duration(up)];
   }
   if (live.kind === 'loading') {

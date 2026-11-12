@@ -60,7 +60,7 @@ test.describe('the row of the running model', () => {
     await expect(name(page)).toHaveAttribute('title', 'Switch model');
     // Quant, parameter size, context window, engine: what the model is, in one line.
     await expect(strip(page).locator('.ib-strip-sub')).toHaveText('IQ3_S · 32K context · Strata');
-    await expect(strip(page).getByText(/^Ready · 1\s?h$/)).toBeVisible();
+    await expect(strip(page).getByText(/^Ready · 59\s?min$/)).toBeVisible();
     await expect(strip(page).getByRole('button', { name: 'Test', exact: true })).toBeVisible();
     await expect(strip(page).getByRole('button', { name: 'Stop', exact: true })).toBeVisible();
     await expect(strip(page).getByRole('button', { name: 'More actions' })).toBeVisible();
@@ -72,7 +72,7 @@ test.describe('the row of the running model', () => {
     await open(page, 'ready', 'de');
 
     await expect(strip(page).locator('.ib-strip-sub')).toHaveText('IQ3_S · 32K Kontext · Strata');
-    await expect(strip(page).getByText(/^Bereit · 1\s?Std\.$/)).toBeVisible();
+    await expect(strip(page).getByText(/^Bereit · 59\s?Min\.$/)).toBeVisible();
     await expect(strip(page).getByRole('button', { name: 'Testen', exact: true })).toBeVisible();
     await expect(strip(page).getByRole('button', { name: 'Stopp', exact: true })).toBeVisible();
     await expect(name(page)).toHaveAttribute('title', 'Modell wechseln');
@@ -281,7 +281,7 @@ test.describe('the row in the window', () => {
     await open(page, 'ready', 'de');
 
     await expect(page.getByRole('complementary').getByText('Bereit')).toBeVisible();
-    await expect(strip(page).getByText(/^Bereit · 1\s?Std\.$/)).toBeVisible();
+    await expect(strip(page).getByText(/^Bereit · 59\s?Min\.$/)).toBeVisible();
   });
 });
 

@@ -74,10 +74,7 @@ function factsOf(input: HeadInput, i18n: I18n): string[] {
   const facts: (string | null)[] = [];
   switch (live.kind) {
     case 'ready': {
-      // "Ready for" counts from the moment it was ready: the uptime runs from the start of the
-      // launch, and the startup says how long the loading took (WIN-138: 27 s too much).
-      const uptime = dashboard.telemetry?.uptime_ms ?? null;
-      const ready = uptime === null ? null : Math.max(0, uptime - (status.startup?.ready_ms ?? 0));
+      const ready = readyForMs(dashboard);
       facts.push((dashboard.gpu?.model_memory_mib ?? 0) > 0 ? t('home.fact.onGpu') : null, engine);
       facts.push(ready === null ? null : t('home.fact.upFor', { time: format.duration(ready) }));
       break;
@@ -179,4 +176,14 @@ export function headOf(input: HeadInput, i18n: I18n): HeadModel {
 /** The head as one line for tests and announcements: `Ready · on the GPU · llama.cpp`. */
 export function headLine(head: HeadModel): string {
   return [head.label, ...head.facts].join(` ${MIDDLE_DOT} `);
+}
+
+/**
+ * How long the model has been ready, in milliseconds: the uptime runs from the start of the launch,
+ * and the startup says how long the loading took. `null` when the daemon states no uptime. The head
+ * and the strip's badge both say this one figure.
+ */
+export function readyForMs(dashboard: Dashboard): number | null {
+  const uptime = dashboard.telemetry?.uptime_ms ?? null;
+  return uptime === null ? null : Math.max(0, uptime - (dashboard.status.startup?.ready_ms ?? 0));
 }

@@ -113,7 +113,8 @@ describe('the strip of the running model', () => {
     expect(model.pickable).toBe(true);
     expect(model.sub).toBe(label(['IQ3_S', '32K context', 'Strata']));
     expect(model.pill.glyph).toBe('ready');
-    expect(model.pill.label).toBe(label(['Ready', `1${NBSP}h`]));
+    // The uptime of the fixture less the time its loading took: how long it has been ready.
+    expect(model.pill.label).toBe(label(['Ready', `59${NBSP}min`]));
     expect(model.bar).toBeNull();
     expect(model.buttons).toEqual(['test', 'stop']);
     expect(model.more).toEqual(['switch', 'restart', 'fallback', 'logs']);
