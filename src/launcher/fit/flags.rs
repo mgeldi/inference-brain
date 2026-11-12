@@ -55,7 +55,8 @@ pub(crate) struct PlanFlags {
     /// ([`WeightPlacement::AutoFit`]): the engine fills the card first and lowers the layers it
     /// puts there only as far as it must.
     pub(crate) auto_fit: bool,
-    /// The launch stands on the card its `--gpu` names and nothing in the row moves weights.
+    /// The launch stands on the card its `--gpu` names (the first where it names none) and
+    /// nothing in the row moves weights.
     pub(crate) on_the_card: bool,
 }
 

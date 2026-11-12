@@ -1,13 +1,13 @@
 //! The Stream rule's verdicts: FreeToken rows, whose `--gpu` is a device index and whose
 //! placement knobs say where the weights stand (T-09G3).
 //!
-//! A row that states `--gpu` and none of the knobs that move weights off the card
-//! (`--moe-strategy`, `--moe-cache-size`, `--memory-ratio`, `--ple-backend`) stands on its card:
-//! the resident rule judges it, the preflight's block rule on the weights included. A row that
-//! states any of those knobs is placed by a rule nobody has sourced, a row that carries `--device`
-//! is unreadable (no source documents it), and a row that states no `--gpu` runs where the daemon
-//! cannot see: all `unknown`, never a guess. A FreeToken artifact is a directory with no model
-//! dimensions to size a cache from, so the cache of a row is never stated (`kv_mib: null`).
+//! A row that states none of the knobs that move weights off the card (`--moe-strategy`,
+//! `--moe-cache-size`, `--memory-ratio`, `--ple-backend`) stands on its card, the one `--gpu`
+//! names or the first: the resident rule judges it, the preflight's block rule on the weights
+//! included. A row that states any of those knobs is placed by a rule nobody has sourced and a
+//! row that carries `--device` is unreadable (no source documents it): both `unknown`, never a
+//! guess. A FreeToken artifact is a directory with no model dimensions to size a cache from, so
+//! the cache of a row is the estimate's calibration.
 
 use super::stream;
 use super::tests::{self, MIB, catalog, parts, roomy, verdict_of, write_dir};
@@ -214,15 +214,10 @@ fn a_freetoken_launch_the_adapter_places_on_a_card_states_its_placement() {
     assert!(!facts.weights_on_the_card(BackendKind::FreeToken));
 
     // The rule's own reading of the placement.
-    let rule = BackendKind::FreeToken
-        .capabilities()
-        .fit
-        .as_stream()
-        .expect("FreeToken's rule is a Stream rule");
     let plan = tests::plan(&config, "freetoken-bare");
     let facts = tests::facts(&plan, None, None);
     assert!(
-        stream::figures(rule, &facts).is_some(),
+        stream::figures(&facts).is_some(),
         "a launch on a card is judged"
     );
 }

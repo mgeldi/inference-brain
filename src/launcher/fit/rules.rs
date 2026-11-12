@@ -40,8 +40,8 @@ use crate::launcher::preflight::MemoryFacts;
 use crate::protocol::models::{FitCommitDto, FitReserveDto, FitSplitDto, FitVerdict};
 
 /// The rule of `kind`'s launch, with the figures of this plan read into it, and `None` when the
-/// engine's rule has nothing to say about this launch: a FreeToken row that states no `--gpu`,
-/// or a knob that moves weights, is placed nowhere the daemon can judge.
+/// engine's rule has nothing to say about this launch: a FreeToken row that states a knob that
+/// moves weights, or an option no source documents, is placed nowhere the daemon can judge.
 pub(crate) fn resolve(
     kind: BackendKind,
     facts: &LaunchFacts,
@@ -56,7 +56,7 @@ pub(crate) fn resolve(
             weights_bytes,
         ))),
         FitRule::Share(rule) => share::figures(rule, facts, weights_bytes).map(ResolvedRule::Share),
-        FitRule::Stream(rule) => stream::figures(rule, facts).map(ResolvedRule::Stream),
+        FitRule::Stream(_) => stream::figures(facts).map(ResolvedRule::Stream),
     }
 }
 
@@ -73,8 +73,8 @@ pub(crate) fn split(
         Some(ResolvedRule::Pack(figures)) => pack::split(figures),
         Some(ResolvedRule::Share(figures)) => share::split(figures),
         // A launch that stands on its card has the resident parts, and the resident rule judges
-        // them: the split is worked out the same way, gate and floor included, less the cache
-        // the model file did not size.
+        // them: the split is worked out the same way, gate and floor included, with the
+        // calibration's cache where the model file states no dimensions.
         Some(ResolvedRule::Stream(_)) => resident::split(resident),
     }
 }

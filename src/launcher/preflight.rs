@@ -217,10 +217,10 @@ pub(crate) fn weights_on_the_card(kind: BackendKind, weights_bytes: Option<u64>)
     card_weights(kind.capabilities().weights_in_vram, weights_bytes)
 }
 
-/// [`weights_on_the_card`] for the **launch's** own answer (T-09G3): a FreeToken row the adapter
-/// put on the card stands its weights there, and the fit places them by the resident arithmetic;
-/// a row that states `--device cpu`, and a row that states nothing, do not. The floor is the
-/// same 1 MiB: a smaller file is no model's weights.
+/// [`weights_on_the_card`] for the **launch's** own answer (T-09G3): a FreeToken row that states
+/// no knob that moves weights stands them on its card, and the fit places them by the resident
+/// arithmetic; a row that states such a knob or `--device`, and a row with no plan, do not. The
+/// floor is the same 1 MiB: a smaller file is no model's weights.
 pub(crate) fn card_weights(on_the_card: bool, weights_bytes: Option<u64>) -> Option<u64> {
     weights_bytes.filter(|bytes| on_the_card && *bytes >= BYTES_PER_MIB)
 }
@@ -229,11 +229,11 @@ pub(crate) fn card_weights(on_the_card: bool, weights_bytes: Option<u64>) -> Opt
 ///
 /// llama.cpp and NInfer answer for the engine: their weights stand on the card, and the fit's
 /// resident rule is the preflight's rule for the same launch. A FreeToken row answers for
-/// itself — a built command that carries `--gpu` (a device index) and states none of the knobs
-/// that move weights off the card is a **resident** launch, any other FreeToken row is judged
-/// by no rule. Strata, PolyStrata and vLLM keep their weights out of the resident estimate
-/// (their rules place them part on the card, part in system memory) and answer the engine's
-/// `weights_in_vram`, which is false.
+/// itself — a built command that states none of the knobs that move weights off the card is a
+/// **resident** launch on the card its `--gpu` names (the first where it names none), any other
+/// FreeToken row is judged by no rule. Strata, PolyStrata and vLLM keep their weights out of the
+/// resident estimate (their rules place them part on the card, part in system memory) and answer
+/// the engine's `weights_in_vram`, which is false.
 fn launch_weights_on_the_card(plan: &LaunchPlan) -> bool {
     let caps = plan.spec().caps;
     match caps.fit {

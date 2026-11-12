@@ -158,7 +158,8 @@ pub(crate) enum FitRule {
     Pack(PackRule),
     /// A share of the card, decided by the row's own fraction (vLLM).
     Share(ShareRule),
-    /// Resident while the row states `--gpu` and no placement knob (FreeToken).
+    /// Resident, on the card `--gpu` names or the first, while the row states no placement knob
+    /// (FreeToken).
     Stream(StreamRule),
 }
 

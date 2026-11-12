@@ -315,7 +315,8 @@ fn a_row_whose_plan_states_nothing_is_judged_by_no_rule_and_says_unknown() {
     //
     // - Strata and PolyStrata (Pack): no expert cache, no window, no reserve → `unknown`; the
     //   dense part of the file on disk is a fact of the file and stays stated.
-    // - FreeToken (Stream): no `--gpu` → `unknown` with no split.
+    // - FreeToken (Stream): no plan to read the placement knobs from, so nothing says the launch
+    //   stands on a card → `unknown` with no split.
     // - vLLM (Share): its rule needs no flag of the row (the default share of the engine stands
     //   in for a launch that states none), so a vLLM row is judged from its bytes on disk alone:
     //   121 GiB over a 32 GiB card is past the share, `does_not_fit`. The preflight, which judges

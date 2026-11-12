@@ -22,12 +22,13 @@
 //! as the estimate of every engine is where the file says nothing: the row is judged on it.
 
 use super::super::preflight::LaunchFacts;
-use crate::backend_kind::fit_rules::{StreamFigures, StreamRule};
+use crate::backend_kind::fit_rules::StreamFigures;
 
 /// The Stream rule's figures for one launch, `None` when the row is placed by no rule: it states
-/// no `--gpu`, or it states a knob that moves weights, or an option nobody documents. The weights
-/// arrive floored — `fit::launch_figures` applies the preflight's 1 MiB floor once, for every
-/// rule — so a stub artifact states no weight to place.
-pub(crate) fn figures(_rule: StreamRule, facts: &LaunchFacts) -> Option<StreamFigures> {
+/// a knob that moves weights, or an option nobody documents (the knobs and options are the
+/// rule's data, read into `facts.flags.on_the_card` by `fit::flags`). The weights arrive floored
+/// — `fit::launch_figures` applies the preflight's 1 MiB floor once, for every rule — so a stub
+/// artifact states no weight to place.
+pub(crate) fn figures(facts: &LaunchFacts) -> Option<StreamFigures> {
     facts.flags.on_the_card.then_some(StreamFigures)
 }
