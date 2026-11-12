@@ -312,7 +312,7 @@ pub enum JudgedOn {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ProcessorBecause {
-    /// No graphics card was found (only NVIDIA cards are read so far).
+    /// No graphics card was found (the graphics of a processor count only with 4 GiB of their own).
     NoCard,
     /// Cards were found, but none states its memory.
     CardMemoryUnknown,

@@ -29,6 +29,31 @@ fn the_processor_graphics_next_to_an_nvidia_card_is_no_card() {
 }
 
 #[test]
+fn the_processor_graphics_are_handed_over_apart_from_the_cards() {
+    let adapters = [
+        adapter(
+            "AMD Radeon(TM) 8060S Graphics",
+            "PCI\\VEN_1002&DEV_1586",
+            Some(96 * GIB),
+        ),
+        adapter(
+            "AMD Radeon RX 7900 XTX",
+            "PCI\\VEN_1002&DEV_744C",
+            Some(24 * GIB),
+        ),
+        adapter(
+            "NVIDIA GeForce RTX 5090",
+            "PCI\\VEN_10DE&DEV_2B85",
+            Some(32 * GIB),
+        ),
+    ];
+    let apart = amd_processor_graphics(&adapters);
+    assert_eq!(apart.len(), 1);
+    assert_eq!(apart[0].name, "AMD Radeon(TM) 8060S Graphics");
+    assert_eq!(apart[0].memory_mib, Some(96 * 1024));
+}
+
+#[test]
 fn a_discrete_amd_card_is_one_card_with_its_memory() {
     let cards = amd_cards(&[adapter(
         "AMD Radeon RX 7900 XTX",

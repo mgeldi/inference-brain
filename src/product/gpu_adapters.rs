@@ -5,10 +5,12 @@
 //! over that list: nothing is read or started, so a test hands the adapters of its own. A maker's
 //! rule is one function over the same input.
 //!
-//! **The graphics built into a processor are left out**, as in `gpu_sysfs`, and by two signs, either
-//! of which is enough: the name ends in "Graphics" (a processor's graphics are named so, a card is
-//! not), or the dedicated memory is stated and below [`MIN_DISCRETE_BYTES`]. An adapter whose
-//! memory is not stated and whose name is not so ended is kept.
+//! **The graphics built into a processor are not cards here**, as in `gpu_sysfs`, and are known by
+//! two signs, either of which is enough: the name ends in "Graphics" (a processor's graphics are
+//! named so, a card is not), or the dedicated memory is stated and below [`MIN_DISCRETE_BYTES`].
+//! An adapter whose memory is not stated and whose name is not so ended is kept. [`amd_cards`]
+//! leaves them out; [`amd_processor_graphics`] hands them over separately, for
+//! `product::processor_graphics` to decide whether they are the PC's only card.
 
 use super::gpu_sysfs::AMD;
 use super::types::GpuDevice;
@@ -19,6 +21,9 @@ use crate::platform::machine::DisplayAdapter;
 const MIN_DISCRETE_BYTES: u64 = 4 * 1024 * 1024 * 1024;
 /// MiB, for the memory the inventory states.
 const MIB: u64 = 1_048_576;
+/// [`MIN_DISCRETE_BYTES`] in MiB: the one threshold, also of the graphics of a processor that
+/// count as a card (`product::processor_graphics`).
+pub(super) const MIN_DISCRETE_MIB: u64 = MIN_DISCRETE_BYTES / MIB;
 /// The word the name of the graphics built into a processor ends in, in lower case.
 const INTEGRATED_SUFFIX: &str = "graphics";
 /// The maker's word every AMD name begins with.
@@ -30,6 +35,16 @@ pub(crate) fn amd_cards(adapters: &[DisplayAdapter]) -> Vec<GpuDevice> {
     adapters
         .iter()
         .filter(|adapter| is_amd(adapter) && !is_integrated(adapter))
+        .map(card)
+        .collect()
+}
+
+/// The AMD adapters that are the graphics of a processor, in their order, as the inventory would
+/// list them: not cards yet (see the module header), and no judgement of their memory.
+pub(crate) fn amd_processor_graphics(adapters: &[DisplayAdapter]) -> Vec<GpuDevice> {
+    adapters
+        .iter()
+        .filter(|adapter| is_amd(adapter) && is_integrated(adapter))
         .map(card)
         .collect()
 }

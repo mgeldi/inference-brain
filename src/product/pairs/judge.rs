@@ -105,7 +105,9 @@ impl Pools {
     pub(crate) fn of(machine: &Machine) -> Self {
         let card_mib = machine.largest_card_mib().filter(|mib| *mib > 0);
         Self {
-            card_gbps: card_mib.map(|mib| gpus::card_gbps(machine.largest_card_name(), mib)),
+            card_gbps: card_mib.map(|mib| {
+                gpus::card_gbps(machine.largest_card_name(), mib, machine.processor_graphics)
+            }),
             card_mib,
             cards: machine.card_count(),
             ram_mib: machine.ram_mib.filter(|mib| *mib > 0),

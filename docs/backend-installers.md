@@ -75,6 +75,7 @@ libraries of the PC offer (`recipes::gpu_stack`):
 | NVIDIA card with a CUDA runtime installed whose driver version `nvidia-smi` does not state | Vulkan | `nvidia_driver_unknown` |
 | AMD or Intel card of the Linux inventory; Vulkan loader and a driver for the maker | Vulkan | `card_vulkan` |
 | AMD card of the Windows inventory (no NVIDIA card); Vulkan loader and driver there | Vulkan | `amd_vulkan`: offered, untested (no AMD hardware) |
+| AMD processor graphics alone, with 4 GiB or more of their own memory (listed as the card, `product::processor_graphics`); Vulkan loader and driver there | Vulkan | `amd_vulkan`: offered, untested (no AMD hardware) |
 | a card, no Vulkan loader | CPU | `no_vulkan_library` |
 | a card, the loader but no Vulkan driver for the card's maker | CPU | `no_vulkan_driver` |
 

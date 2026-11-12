@@ -22,6 +22,7 @@
 //! | NVIDIA, a CUDA runtime there but a card states no driver version; Vulkan there | Vulkan | `nvidia_driver_unknown` |
 //! | NVIDIA, only the CUDA 13 libraries and a card before Turing; Vulkan there | Vulkan | `nvidia_old_card` |
 //! | AMD or Intel; Vulkan loader and driver there | Vulkan | `card_vulkan` (`amd_vulkan` for AMD on Windows) |
+//! | only AMD processor graphics with 4 GiB or more of their own memory (listed as the card, `product::processor_graphics`; offered, untested: no AMD hardware) | Vulkan | `amd_vulkan` |
 //! | a card, no Vulkan loader | CPU | `no_vulkan_library` |
 //! | a card, the loader but no driver for its maker | CPU | `no_vulkan_driver` |
 //!

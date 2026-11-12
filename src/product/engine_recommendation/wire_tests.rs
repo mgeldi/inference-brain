@@ -48,6 +48,7 @@ fn fixture_machine() -> Machine {
             memory_mib: Some(32_768),
         }],
         ram_mib: Some(92 * 1024),
+        processor_graphics: false,
     }
 }
 

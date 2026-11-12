@@ -21,6 +21,7 @@ pub(super) fn machine(vendor: Option<GpuVendor>, card_mib: u64, ram_gib: u64) ->
             })
             .collect(),
         ram_mib: Some(ram_gib * 1024),
+        processor_graphics: false,
     }
 }
 

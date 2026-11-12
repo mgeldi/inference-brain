@@ -3,7 +3,7 @@
 //! name, the match ignores case, and a name the table does not carry is `None` — which is what
 //! leaves the memory-size class as the fallback (`class_gbps`).
 
-use super::gpus::{bandwidth_gbps, class_gbps, table};
+use super::gpus::{bandwidth_gbps, card_gbps, class_gbps, table};
 
 #[test]
 fn the_shipped_table_parses() {
@@ -109,6 +109,28 @@ fn a_card_of_the_memory_size_class_keeps_the_bandwidth_the_estimate_assumed() {
     ] {
         assert_eq!(class_gbps(card_mib), gbps, "{card_mib} MiB");
     }
+}
+
+#[test]
+fn strix_halo_is_known_by_its_model_number_in_the_name_windows_writes() {
+    // "Radeon(TM) 8060S": the "(TM)" would break a pattern that read "Radeon 8060S".
+    assert_eq!(bandwidth_gbps("AMD Radeon(TM) 8060S Graphics"), Some(256));
+    assert_eq!(bandwidth_gbps("AMD Radeon(TM) 8050S Graphics"), Some(256));
+    assert_eq!(bandwidth_gbps("AMD Radeon 780M Graphics"), None);
+}
+
+#[test]
+fn processor_graphics_never_take_the_class_of_their_size() {
+    // A 780M with 16 GiB assigned: the class of 16 GiB (450) describes a card, not shared DDR5.
+    let name = Some("AMD Radeon 780M Graphics");
+    assert_eq!(class_gbps(16 * 1024), 450);
+    assert_eq!(card_gbps(name, 16 * 1024, true), 60);
+    assert_eq!(card_gbps(name, 16 * 1024, false), 450);
+    // The name's row answers first on either kind of card.
+    assert_eq!(
+        card_gbps(Some("AMD Radeon(TM) 8060S Graphics"), 96 * 1024, true),
+        256
+    );
 }
 
 #[test]

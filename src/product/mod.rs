@@ -18,6 +18,7 @@ mod jobs;
 mod locate_runtime;
 mod pairs;
 mod paths;
+mod processor_graphics;
 mod rankings;
 pub mod recipes;
 mod registered_quant;

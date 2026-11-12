@@ -14,6 +14,11 @@
 //! figure of a rig of this class replaces the whole estimate (`speed_of`), never one row of it. A
 //! file that does not parse is an empty table, which leaves every card to its class: a defect of
 //! the build, which `gpus_tests` finds by reading the table first.
+//!
+//! **The graphics of a processor** (`HardwareInventory::processor_graphics`) are the exception to
+//! the class: their size is the BIOS share of system memory, not a card's, so a name the table does
+//! not carry falls back to the system memory's bandwidth. The table holds the two Strix Halo
+//! names, whose soldered memory is the same on every PC.
 
 use serde::Deserialize;
 use std::sync::OnceLock;
@@ -118,9 +123,19 @@ pub(crate) fn class_gbps(card_mib: u64) -> u32 {
     }
 }
 
+/// The bandwidth of the graphics built into a processor whose name the table does not carry, GB/s:
+/// that of the system memory they share (`speed::SYSTEM_BANDWIDTH_GBPS`), whatever share of it the
+/// BIOS assigned them. Assumed until a measurement replaces it.
+const PROCESSOR_GRAPHICS_GBPS: u32 = 60;
+
 /// The bandwidth of a card of `card_mib` named `name`, GB/s: the table's figure for the name where
-/// it carries one, the class of the memory size elsewhere. What the pair speed estimate reads.
-pub(crate) fn card_gbps(name: Option<&str>, card_mib: u64) -> u32 {
-    name.and_then(bandwidth_gbps)
-        .unwrap_or_else(|| class_gbps(card_mib))
+/// it carries one, the class of the memory size elsewhere. The graphics of a processor
+/// (`processor_graphics`) never take the class of their size, which describes a card with its own
+/// memory: their fallback is the system memory's. What the pair speed estimate reads.
+pub(crate) fn card_gbps(name: Option<&str>, card_mib: u64, processor_graphics: bool) -> u32 {
+    let named = name.and_then(bandwidth_gbps);
+    if processor_graphics {
+        return named.unwrap_or(PROCESSOR_GRAPHICS_GBPS);
+    }
+    named.unwrap_or_else(|| class_gbps(card_mib))
 }

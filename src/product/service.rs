@@ -1346,7 +1346,9 @@ fn write_export(path: &Path, bytes: &[u8], mode: Mode) -> Result<Option<String>,
 
 /// The hardware inventory: the tools the `PATH` of `facts` holds, the cards of `nvidia-smi` **and**,
 /// on Linux, the AMD and Intel cards below `sysfs` behind them, and the shape of the host. Nothing
-/// is executed for the cards of the second kind: they are files (`product::gpu_sysfs`).
+/// is executed for the cards of the second kind: they are files (`product::gpu_sysfs`). A PC with
+/// no other card lists the graphics of its processor when they own 4 GiB or more
+/// (`product::processor_graphics`).
 fn inspect_hardware(facts: &HostFacts) -> HardwareInventory {
     let tools = locate_tools(&facts.path);
     let found: BTreeSet<&Path> = tools
@@ -1360,6 +1362,10 @@ fn inspect_hardware(facts: &HostFacts) -> HardwareInventory {
         .collect::<Vec<GpuDevice>>();
     gpu.extend(sysfs_cards(&facts.sysfs));
     gpu.extend(super::gpu_adapters::amd_cards(&facts.adapters));
+    let listed = super::processor_graphics::settle(
+        gpu,
+        super::gpu_adapters::amd_processor_graphics(&facts.adapters),
+    );
     let memory_bytes = crate::platform::machine::memory_total();
     let mut inventory = HardwareInventory {
         os: std::env::consts::OS.into(),
@@ -1368,7 +1374,8 @@ fn inspect_hardware(facts: &HostFacts) -> HardwareInventory {
         cpu_name: crate::platform::machine::cpu_name(),
         memory_bytes,
         tools,
-        gpu,
+        gpu: listed.gpu,
+        processor_graphics: listed.processor_graphics,
         ..HardwareInventory::default()
     };
     if inventory.memory_bytes.is_none() {

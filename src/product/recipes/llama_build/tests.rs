@@ -498,6 +498,28 @@ fn an_nvidia_pc_with_amd_processor_graphics_keeps_cuda() {
     );
 }
 
+/// Offered, untested (no AMD hardware): a Strix Halo alone, with 96 GiB assigned to its graphics,
+/// is listed as the card (`processor_graphics::settle`) and takes Vulkan, and ROCm is offered.
+#[test]
+fn amd_processor_graphics_with_a_large_share_alone_take_vulkan() {
+    let apu = [crate::platform::machine::DisplayAdapter {
+        name: "AMD Radeon(TM) 8060S Graphics".into(),
+        hardware_id: r"PCI\VEN_1002&DEV_1586".into(),
+        memory_bytes: Some(96 << 30),
+    }];
+    let listed = crate::product::processor_graphics::settle(
+        crate::product::gpu_adapters::amd_cards(&apu),
+        crate::product::gpu_adapters::amd_processor_graphics(&apu),
+    );
+    assert!(listed.processor_graphics);
+    let pc = pc(listed.gpu, stack(true, &ALL, &[]));
+    let chosen = choose(&ProductPlatform::Windows, &pc.facts());
+    assert_eq!(
+        (chosen.variant, chosen.why),
+        (Variant::Vulkan, BuildWhy::AmdVulkan)
+    );
+}
+
 #[test]
 fn every_choice_names_a_kind_of_build_the_window_has_words_for() {
     let kinds = [

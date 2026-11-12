@@ -336,6 +336,31 @@ fn the_amd_card_the_sysfs_reader_lists_is_judged_as_a_card_of_its_own() {
 }
 
 #[test]
+fn a_pc_whose_card_is_processor_graphics_is_judged_on_the_card_at_the_bandwidth_of_its_name() {
+    // A Strix Halo with 96 GiB assigned to its graphics and 32 GiB left to the system: a card of
+    // its own memory, whose speed is the table's 256 GB/s and not the 1000 of a card that size.
+    let inventory = HardwareInventory {
+        memory_bytes: Some(32 << 30),
+        gpu: vec![GpuDevice {
+            name: "AMD Radeon(TM) 8060S Graphics".to_owned(),
+            memory_mib: Some(96 * 1024),
+            driver: None,
+            compute_cap: None,
+        }],
+        processor_graphics: true,
+        ..HardwareInventory::default()
+    };
+    let pools = Pools::of(&Machine::of(&inventory));
+    assert_eq!(pools.judged_on(), JudgedOn::Card);
+    assert_eq!(
+        (pools.card_mib, pools.card_gbps),
+        (Some(96 * 1024), Some(256))
+    );
+    let placement = judge::place(shipped_offer("qwen3-32b"), &pools).expect("on the card");
+    assert_eq!(placement.kind, PlacementKind::Card);
+}
+
+#[test]
 fn the_hardware_class_is_the_smallest_pool_that_holds_the_pair_with_its_reserve() {
     let offer = shipped_offer("qwen3-8b");
     let Needs { card_mib, ram_mib } = judge::needs(offer);

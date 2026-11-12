@@ -317,6 +317,12 @@ pub struct HardwareInventory {
     pub cpu_name: Option<String>,
     pub memory_bytes: Option<u64>,
     pub gpu: Vec<GpuDevice>,
+    /// The cards in `gpu` are the graphics built into the processor, listed because the PC has no
+    /// other card and the system states at least 4 GiB of its own memory for them
+    /// (`product::processor_graphics`). Their memory bandwidth is the table row of the name, else
+    /// that of system memory. Absent on the wire for every other PC.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub processor_graphics: bool,
     pub tools: Vec<ToolAvailability>,
     pub notes: Vec<String>,
 }

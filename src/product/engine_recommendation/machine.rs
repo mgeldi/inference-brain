@@ -31,6 +31,9 @@ pub(crate) struct Machine {
     pub(crate) cards: Vec<Card>,
     /// System memory in MiB, when the inventory states it.
     pub(crate) ram_mib: Option<u64>,
+    /// The cards are the graphics built into the processor (`HardwareInventory::processor_graphics`):
+    /// their bandwidth is not the class of their size.
+    pub(crate) processor_graphics: bool,
 }
 
 impl Machine {
@@ -47,6 +50,7 @@ impl Machine {
                 })
                 .collect(),
             ram_mib: inventory.memory_bytes.map(|bytes| bytes / MIB),
+            processor_graphics: inventory.processor_graphics,
         }
     }
 
