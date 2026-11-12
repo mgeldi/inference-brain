@@ -6,7 +6,7 @@
 //! module reads the one thing of that folder the window needs: the last lines of the backend's
 //! standard error that look like trouble, **of the process that stopped**: the log ring holds the
 //! lines of every model that ran before it, and a line names its process (`pid`), so only the lines
-//! of the folder's `pid<N>` are kept (WIN-135); a line that names no process, and every line of a
+//! of the folder's `pid<N>` are kept; a line that names no process, and every line of a
 //! folder name that states none, are kept.
 //!
 //! The rule, which a caller cannot talk around: **only a folder directly below
@@ -118,15 +118,20 @@ pub(crate) fn crash_folder(
             reason: RULE,
         });
     }
-    let root = std::fs::canonicalize(log_dir).map_err(|_| DesktopError::Refused {
-        action,
-        reason: "this install has no log folder to read a crash folder under",
-    })?;
+    // The crashes folder itself is resolved, not the log folder above it: where a file system
+    // layer serves one path from two places (the per-package redirection of a packaged Windows
+    // app), the log folder and a crash folder below it can resolve to different places, while a
+    // crash folder and its own parent never do.
+    let crashes =
+        std::fs::canonicalize(log_dir.join(CRASHES)).map_err(|_| DesktopError::Refused {
+            action,
+            reason: "this install has no crashes folder to read a crash folder under",
+        })?;
     let folder = std::fs::canonicalize(path).map_err(|_| DesktopError::Refused {
         action,
         reason: "that crash folder is not there",
     })?;
-    if folder.parent() != Some(root.join(CRASHES).as_path()) {
+    if folder.parent() != Some(crashes.as_path()) {
         return Err(DesktopError::Refused {
             action,
             reason: RULE,

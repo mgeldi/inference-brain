@@ -30,7 +30,7 @@ function draw(node: ReactNode, language: Language = 'en'): string {
 /** The content of the dialog once the lines are in: the lines, and whether this shell can open their folder. */
 function read(lines: readonly string[] = MTP_LINES, openFolder: (() => void) | null = noop): string {
   return draw(
-    <CrashContent reading={false} lines={lines} cause="mtp" refusal={null} openFolder={openFolder} onClose={noop} />,
+    <CrashContent reading={false} lines={lines} cause="mtp" refused={false} openFolder={openFolder} onClose={noop} />,
   );
 }
 
@@ -38,10 +38,10 @@ describe('the crash dialog says the cause and shows the lines it read', () => {
   it('says the recognised cause in one plain line, in both languages', () => {
     expect(read()).toContain(crashEn.cause.mtp);
     expect(
-      draw(<CrashContent reading={false} lines={MTP_LINES} cause="oom" refusal={null} openFolder={noop} onClose={noop} />),
+      draw(<CrashContent reading={false} lines={MTP_LINES} cause="oom" refused={false} openFolder={noop} onClose={noop} />),
     ).toContain(crashEn.cause.oom);
     const german = draw(
-      <CrashContent reading={false} lines={MTP_LINES} cause="architecture" refusal={null} openFolder={noop} onClose={noop} />,
+      <CrashContent reading={false} lines={MTP_LINES} cause="architecture" refused={false} openFolder={noop} onClose={noop} />,
       'de',
     );
     expect(german).toContain(crashDe.cause.architecture);
@@ -49,7 +49,7 @@ describe('the crash dialog says the cause and shows the lines it read', () => {
 
   it('says no cause line when the lines name no cause', () => {
     const html = draw(
-      <CrashContent reading={false} lines={['0.243.062 I main: exiting']} cause={null} refusal={null} openFolder={noop} onClose={noop} />,
+      <CrashContent reading={false} lines={['0.243.062 I main: exiting']} cause={null} refused={false} openFolder={noop} onClose={noop} />,
     );
 
     expect(html).not.toContain(crashEn.cause.mtp);
@@ -85,7 +85,7 @@ describe('the crash dialog says the cause and shows the lines it read', () => {
 
   it('opens the folder in the words the task gives, in German too', () => {
     const german = draw(
-      <CrashContent reading={false} lines={MTP_LINES} cause="mtp" refusal={null} openFolder={noop} onClose={noop} />,
+      <CrashContent reading={false} lines={MTP_LINES} cause="mtp" refused={false} openFolder={noop} onClose={noop} />,
       'de',
     );
 
@@ -103,39 +103,25 @@ describe('the crash dialog says the cause and shows the lines it read', () => {
 describe('the crash dialog is never silent while it reads, and never silent when it cannot read', () => {
   it('says it is reading, in the busy state of the window, and shows the shape of the lines to come', () => {
     const html = draw(
-      <CrashContent reading lines={[]} cause={null} refusal={null} openFolder={noop} onClose={noop} />,
+      <CrashContent reading lines={[]} cause={null} refused={false} openFolder={noop} onClose={noop} />,
     );
 
     expect(html).toContain(crashEn.reading);
     expect(html).toContain('aria-busy="true"');
     expect(html).not.toContain('ggml_fill_tensor');
     expect(html).toContain('animate-pulse');
-    const german = draw(<CrashContent reading lines={[]} cause={null} refusal={null} openFolder={noop} onClose={noop} />, 'de');
+    const german = draw(<CrashContent reading lines={[]} cause={null} refused={false} openFolder={noop} onClose={noop} />, 'de');
     expect(german).toContain(crashDe.reading);
   });
 
-  it('says the refusal in words, its own and the shell’s, when the folder cannot be read', () => {
-    const html = draw(
-      <CrashContent
-        reading={false}
-        lines={[]}
-        cause={null}
-        refusal="That path is not a crash folder of this product."
-        openFolder={noop}
-        onClose={noop}
-      />,
-    );
+  it('says a refusal in its own sentence alone, never the shell’s English reason', () => {
+    const html = draw(<CrashContent reading={false} lines={[]} cause={null} refused openFolder={noop} onClose={noop} />);
 
     expect(html).toContain(crashEn.refused);
-    expect(html).toContain('That path is not a crash folder of this product.');
     expect(html).toContain('role="alert"');
     expect(html).not.toContain('ggml_fill_tensor');
-  });
-
-  it('says a refusal that has no words of its own with its own sentence alone', () => {
-    const html = draw(<CrashContent reading={false} lines={[]} cause={null} refusal="" openFolder={noop} onClose={noop} />);
-
-    expect(html).toContain(crashEn.refused);
+    const german = draw(<CrashContent reading={false} lines={[]} cause={null} refused openFolder={noop} onClose={noop} />, 'de');
+    expect(german).toContain(crashDe.refused);
   });
 });
 

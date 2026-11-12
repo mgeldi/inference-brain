@@ -8,7 +8,6 @@
 import { FolderOpen } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
-import { IbError } from '../../api';
 import { Button } from '../ui/Button';
 import { Dialog, DialogContent, DialogFooter } from '../ui/Dialog';
 import { Skeleton } from '../ui/Skeleton';
@@ -31,24 +30,20 @@ export function crashTitleOf(words: CrashWords, model: string | null): string {
   return model === null || model === '' ? words.titleNoModel : words.title.split('{model}').join(model);
 }
 
-/** The words a refusal carries (an `IbError` has them), and nothing for a failure that has none to show. */
-function refusalWords(error: unknown): string {
-  return error instanceof IbError && error.message !== '' ? error.message : '';
-}
-
 /** How far the read of the crash folder got. */
 type Read =
   | { readonly state: 'reading' }
   | { readonly state: 'lines'; readonly lines: readonly string[]; readonly cause: CrashCause | null }
-  | { readonly state: 'refused'; readonly words: string };
+  | { readonly state: 'refused' };
 
 interface ContentProps {
   /** Whether the lines are still coming. */
   readonly reading: boolean;
   readonly lines: readonly string[];
   readonly cause: CrashCause | null;
-  /** The words a refusal carried, `''` for one that had none, `null` when nothing was refused. */
-  readonly refusal: string | null;
+  /** Whether the shell refused to read the folder. Its reason stays in the logs: it is the shell's
+   * English, not the window's language. */
+  readonly refused: boolean;
   /** Opens the folder in the file manager, or `null` for a shell that cannot. */
   readonly openFolder: (() => void) | null;
   readonly onClose: () => void;
@@ -60,7 +55,7 @@ interface ContentProps {
  * footer's two actions. It draws the dialog's content and nothing around it, so the specimen and a
  * test can draw it as it stands.
  */
-export function CrashContent({ reading, lines, cause, refusal, openFolder, onClose }: ContentProps) {
+export function CrashContent({ reading, lines, cause, refused, openFolder, onClose }: ContentProps) {
   const words = crashWordsOf(useI18n().language);
   return (
     <>
@@ -75,11 +70,10 @@ export function CrashContent({ reading, lines, cause, refusal, openFolder, onClo
               <Skeleton className="h-3 w-[90%]" />
             </div>
           </div>
-        ) : refusal !== null ? (
-          <div role="alert" className="grid gap-1">
-            <p className="m-0 text-fg-2">{words.refused}</p>
-            {refusal === '' ? null : <p className="m-0 text-xs leading-[18px] text-fg-3 [overflow-wrap:anywhere]">{refusal}</p>}
-          </div>
+        ) : refused ? (
+          <p role="alert" className="m-0 text-fg-2">
+            {words.refused}
+          </p>
         ) : (
           <>
             {cause === null ? null : <p className="m-0 max-w-[72ch] text-fg-2">{words.cause[cause]}</p>}
@@ -139,7 +133,7 @@ export function CrashDialog({ open, onOpenChange, path, model, reader, openFolde
   useEffect(() => {
     if (!open) return undefined;
     if (reader === null) {
-      setRead({ state: 'refused', words: '' });
+      setRead({ state: 'refused' });
       return undefined;
     }
     let gone = false;
@@ -149,9 +143,8 @@ export function CrashDialog({ open, onOpenChange, path, model, reader, openFolde
         if (gone) return;
         setRead({ state: 'lines', lines: summary.lines, cause: crashCauseOf(summary.lines) });
       },
-      (error: unknown) => {
-        if (gone) return;
-        setRead({ state: 'refused', words: refusalWords(error) });
+      () => {
+        if (!gone) setRead({ state: 'refused' });
       },
     );
     return () => {
@@ -169,7 +162,7 @@ export function CrashDialog({ open, onOpenChange, path, model, reader, openFolde
           reading={read.state === 'reading'}
           lines={read.state === 'lines' ? read.lines : []}
           cause={read.state === 'lines' ? read.cause : null}
-          refusal={read.state === 'refused' ? read.words : null}
+          refused={read.state === 'refused'}
           openFolder={openFolder === null ? null : () => void openFolder(path)}
           onClose={() => {
             onOpenChange(false);

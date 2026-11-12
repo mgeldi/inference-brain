@@ -14,7 +14,7 @@ export interface CrashWords {
   readonly titleNoModel: string;
   /** Said while the lines are being read. */
   readonly reading: string;
-  /** Said when the folder cannot be read; the shell's own words, when it sent any, stand under it. */
+  /** Said when the folder cannot be read; the shell's reason is not shown (it is not in the window's language). */
   readonly refused: string;
   /** The name of the block of lines: its heading, and its name for assistive technology. */
   readonly lines: string;
