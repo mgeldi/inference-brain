@@ -56,3 +56,17 @@ fn a_family_process_listed_without_its_memory_holds_an_unknown_amount_not_zero()
     let foreign = parse_compute_apps("4, [N/A]\n");
     assert_eq!(family_holding(&foreign, me), Some(Mib::from(0)));
 }
+
+/// WIN-145: Windows reads the board through `nvidia-smi` only, so the running energy counter is the
+/// query's last column; without it no answer of a model was measured there.
+#[test]
+fn the_energy_counter_is_read_from_the_last_column_and_unknown_without_one() {
+    let row = parse_gpu_row(&format!("{BOARD}, 3030, 14001, 0x0, 123456789")).unwrap();
+    assert_eq!(row.energy_mj, Some(123_456_789));
+    for row in [
+        BOARD.to_owned(),
+        format!("{BOARD}, 3030, 14001, 0x0, [N/A]"),
+    ] {
+        assert_eq!(parse_gpu_row(&row).unwrap().energy_mj, None);
+    }
+}

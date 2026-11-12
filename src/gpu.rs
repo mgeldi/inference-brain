@@ -265,6 +265,27 @@ pub(crate) fn energy_mj() -> Option<u64> {
     nvml::handle()?.energy_mj()
 }
 
+/// The counter a model's answers are timed against: [`energy_mj`], and on Windows, which has no
+/// NVML path at all, one bounded `nvidia-smi` read of it. Without it no answer of a model was ever
+/// measured there and the energy page had no average per model (WIN-145). Only the reads of a
+/// running model ask for it; the ledger's second-by-second meter keeps [`energy_mj`] and works the
+/// board out of its power where there is no counter, so an idle daemon spawns nothing more.
+pub(crate) fn answer_energy_mj() -> Option<u64> {
+    if !cfg!(windows) || nvml::handle().is_some() {
+        return energy_mj();
+    }
+    run_nvidia_smi(&[
+        "--query-gpu=total_energy_consumption",
+        "--format=csv,noheader,nounits",
+    ])
+    .ok()?
+    .lines()
+    .next()?
+    .trim()
+    .parse()
+    .ok()
+}
+
 /// The cached sample, while it is under a second old. The memory attribution is computed again
 /// for it, as for a fresh one.
 fn fresh_cached_dto(
@@ -298,9 +319,14 @@ fn collect_with(
     }
 }
 
+/// The board through `nvidia-smi`, the path of every Windows PC (no NVML there). The full query
+/// ends with the running energy counter (`total_energy_consumption`, mJ since the driver loaded),
+/// which NVML gives the Linux path: without it no answer of a model was ever measured, and the
+/// energy page's "Average per model" stayed empty on Windows (WIN-145). Every driver that knows
+/// `clocks_event_reasons` knows the counter; a card without one says `[N/A]`, read as unknown.
 fn collect_sample_with_nvidia_smi() -> Result<GpuSample, GpuError> {
     let gpu = run_nvidia_smi(&[
-        "--query-gpu=index,name,utilization.gpu,utilization.memory,memory.total,memory.used,memory.free,temperature.gpu,power.draw,power.limit,clocks.current.graphics,clocks.current.memory,clocks_event_reasons.active",
+        "--query-gpu=index,name,utilization.gpu,utilization.memory,memory.total,memory.used,memory.free,temperature.gpu,power.draw,power.limit,clocks.current.graphics,clocks.current.memory,clocks_event_reasons.active,total_energy_consumption",
         "--format=csv,noheader,nounits",
     ]);
     let gpu = match gpu {
@@ -707,7 +733,9 @@ fn parse_gpu_row(line: &str) -> Option<GpuRow> {
         throttle_mask: cols
             .get(12)
             .and_then(|value| u64::from_str_radix(value.trim_start_matches("0x"), 16).ok()),
-        energy_mj: None,
+        energy_mj: cols
+            .get(13)
+            .and_then(|value| value.trim().parse::<u64>().ok()),
     })
 }
 

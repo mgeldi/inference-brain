@@ -125,7 +125,7 @@ fn electricity_checkpoint(
                     snapshot,
                     history: &history,
                 },
-                crate::gpu::energy_mj,
+                crate::gpu::answer_energy_mj,
                 crate::backend_http::fetch_body_quickly,
             )?;
         }

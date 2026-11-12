@@ -228,7 +228,7 @@ impl ControlPlane {
                 sample_gpu: move |model, approval| {
                     gpu.snapshot_dto(model, approval, files.as_ref())
                 },
-                read_energy_mj: crate::gpu::energy_mj,
+                read_energy_mj: crate::gpu::answer_energy_mj,
                 fetch_slots: crate::backend_http::fetch_body,
             },
         );
