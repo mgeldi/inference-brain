@@ -180,7 +180,7 @@ export const modelDetail = {
   },
   price: {
     title: 'Memory cost',
-    unavailable: 'no price',
+    unavailable: 'not offered',
     gib: '{size} GB',
     gibOver: '{used} / {total} GB',
     gibPlus: '+{size} GB',

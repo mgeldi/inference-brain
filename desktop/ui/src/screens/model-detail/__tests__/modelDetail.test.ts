@@ -344,7 +344,7 @@ describe('nofit_disables_apply_and_names_why', () => {
     expect(bar.canApply).toBe(false);
     expect(bar.lead).toBe('Does not fit on the GPU.');
     expect(bar.rest).toBe('Lower the memory or move parts to system memory.');
-    expect(barOf(de, { ...base, nofit: true }).lead).toBe('Passt nicht auf die GPU.');
+    expect(barOf(de, { ...base, nofit: true }).lead).toBe('Passt nicht auf die Grafikkarte.');
   });
 
   it('a pending change names what changes and what the restart costs', () => {

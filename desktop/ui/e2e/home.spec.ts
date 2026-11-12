@@ -27,7 +27,7 @@ const head = (page: Page) => page.getByRole('heading', { level: 1 });
 const strip = (page: Page) => page.getByRole('region', { name: /^(Running model|Laufendes Modell)$/ });
 const connect = (page: Page) => page.getByRole('region', { name: /^(Connect|Verbinden)$/ });
 const speed = (page: Page) => page.getByRole('region', { name: /^(Answer speed|Antworttempo)/ });
-const lease = (page: Page) => page.getByRole('region', { name: /^(GPU lease|GPU-Ausleihe)$/ });
+const lease = (page: Page) => page.getByRole('region', { name: /^(GPU lease|Ausleihe der Grafikkarte)$/ });
 /** The words of a failed action under the head (the page's live regions are alerts too, and empty). */
 const failure = (page: Page) => page.getByRole('alert').filter({ hasText: /\S/ });
 const button = (page: Page, name: string | RegExp) => page.getByRole('button', { name });

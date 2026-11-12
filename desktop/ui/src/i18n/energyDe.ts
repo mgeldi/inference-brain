@@ -34,7 +34,7 @@ export const energyDe: Catalog['energy'] = {
   summary: {
     total: 'Gesamt',
     cpu: 'CPU',
-    gpu: 'GPU',
+    gpu: 'Grafikkarte',
     covered: 'Gemessen {measured} von {span}; solange der Hintergrunddienst nicht läuft, wird nichts gemessen.',
     none: 'In diesem Zeitraum wurde nichts gemessen.',
     priceSince: '{price} je kWh seit {date}',

@@ -232,8 +232,8 @@ describe('the words of the cards and the chips, in both languages', () => {
   it('says what is shared, and what a price of nothing means', () => {
     expect(en.t('modelDetail.preset.shared', { context: '128K', thinking: 'Short', placement: 'Auto-Fit' })).toContain('128K');
     expect(de.t('modelDetail.preset.shared', { context: '128K', thinking: 'Kurz', placement: 'Auto-Fit' })).toContain('128K');
-    expect(en.t('modelDetail.price.unavailable')).toBe('no price');
-    expect(de.t('modelDetail.price.unavailable')).toBe('kein Preis');
+    expect(en.t('modelDetail.price.unavailable')).toBe('not offered');
+    expect(de.t('modelDetail.price.unavailable')).toBe('nicht angeboten');
     expect(en.t('modelDetail.price.gap.weights_unpriced')).toContain('layer');
     expect(de.t('modelDetail.price.gap.weights_unpriced')).toContain('Ebene');
   });
