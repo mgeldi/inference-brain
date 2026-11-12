@@ -10,7 +10,7 @@ import { useI18n } from '../../i18n/react';
 import { DownloadRow } from './DownloadRow';
 import type { ModelItem } from './items';
 import { RowActions } from './RowActions';
-import { actionOf, archivedLine, barLabel, cardTagsOf, measuredLineOf, sizeText, stateWords, verdictOf } from './words';
+import { actionOf, archivedLine, barLabel, cardTagsOf, measuredLineOf, plainNameOf, sizeText, stateWords, verdictOf } from './words';
 
 interface ModelCardsProps {
   readonly items: readonly ModelItem[];
@@ -47,8 +47,9 @@ export function ModelCards({
 }: ModelCardsProps) {
   const i18n = useI18n();
   const plain = useAppState((state) => (state.prefs?.mode ?? 'simple') === 'simple');
-  // Two models of one name keep what tells them apart (the repo, the quant).
-  const names = items.map((item) => item.name);
+  // Two models of one name keep what tells them apart (the repo, the quant); the simple mode's
+  // name of a row named after its file leaves its quant out (`plainNameOf`).
+  const names = items.map((item) => (plain ? plainNameOf(item) : item.name));
   const twins = new Set(names.filter((name, at) => names.indexOf(name) !== at));
   return (
     <ul className="ib-model-cards m-0 grid list-none grid-cols-3 gap-4 p-0 max-[1279px]:grid-cols-2 max-[719px]:grid-cols-1">
@@ -58,8 +59,8 @@ export function ModelCards({
             className="h-full"
             state={item.glyph}
             progress={item.download?.percent ?? undefined}
-            name={item.name}
-            repo={plain && !twins.has(item.name) ? '' : item.repo}
+            name={plain && !twins.has(plainNameOf(item)) ? plainNameOf(item) : item.name}
+            repo={plain && !twins.has(plainNameOf(item)) ? '' : item.repo}
             stateLabel={item.archived ? archivedLine(item, i18n) : stateWords(item, i18n)}
             archivedLine={item.archived ? archivedLine(item, i18n) : undefined}
             fit={{
@@ -72,7 +73,7 @@ export function ModelCards({
             verdict={verdictOf(item, i18n)}
             sizeText={item.archived ? undefined : sizeText(item, i18n)}
             measured={measuredLineOf(item, i18n, plain)}
-            tags={cardTagsOf(item, i18n, plain && !twins.has(item.name))}
+            tags={cardTagsOf(item, i18n, plain && !twins.has(plainNameOf(item)))}
             downloading={
               item.download === null ? undefined : (
                 <DownloadRow

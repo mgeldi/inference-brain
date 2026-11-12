@@ -114,6 +114,28 @@ export function contextText(tokens: number, i18n: I18n): string {
   return i18n.t('models.contextK', { count: i18n.format.number(Math.round(tokens / 1024)) });
 }
 
+/** The characters that join a quant to the name in a file's name (`Qwen3.5-2B-Q4_K_M`). */
+const QUANT_JOINS = ['-', '_', '.', ' '];
+
+/**
+ * The name the simple mode's card shows. A row the window named after its file (`Qwen3.5-2B-Q4_K_M`:
+ * the file's name without its extension, the name `register_model` is sent for a file the person
+ * chose) loses the quant at its end, which the simple card does not show: `Qwen3.5-2B`. A name a
+ * person gave, or the library's (`Qwen3.5 2B`), is shown as it is.
+ */
+export function plainNameOf(item: ModelItem): string {
+  const { row } = item;
+  const last = row.file.split(/[\\/]/).pop() ?? '';
+  const dot = last.lastIndexOf('.');
+  const stem = dot > 0 ? last.slice(0, dot) : last;
+  const quant = row.quant.trim();
+  if (row.display_name !== stem || quant === '' || quant === 'unspecified') return item.name;
+  const name = item.name;
+  const cut = name.length - quant.length - 1;
+  if (cut <= 0 || name.slice(cut + 1).toLowerCase() !== quant.toLowerCase() || !QUANT_JOINS.includes(name.charAt(cut))) return name;
+  return name.slice(0, cut);
+}
+
 /** The default model's tag, or `undefined`: the list shows it beside the name, the card at the head of its tags. */
 export function defaultTagOf(item: ModelItem, i18n: I18n): string | undefined {
   return item.isDefault ? i18n.t('models.tag.default') : undefined;

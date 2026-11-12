@@ -40,6 +40,7 @@ use super::download::Request;
 use super::publish::Placed;
 use crate::config::{Config, alias_names};
 use crate::ident::{self, IdentKind, MAX_KEY_BYTES};
+use crate::product::registered_name::with_library_name;
 use crate::product::registered_quant::with_file_quant;
 use crate::product::registered_reasoning::with_file_reasoning;
 use crate::product::service::{CatalogBinding, ProductService};
@@ -187,10 +188,10 @@ pub(in crate::product::service) fn write_numbered(
     let text = operation.text()?;
     let taken = taken_names(operation.pin(), &text)?;
     let key = free_key(&taken, &wanted.key)?;
-    let draft = with_file_reasoning(with_file_quant(ModelDraft {
+    let draft = with_library_name(with_file_reasoning(with_file_quant(ModelDraft {
         key,
         ..wanted.clone()
-    }));
+    })));
     let candidate = catalog::upsert_model(&text, &draft)?;
     require_own_row(operation.pin(), &candidate, &draft)?;
     operation.save(&candidate)?;

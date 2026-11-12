@@ -22,6 +22,7 @@ mod paths;
 mod processor_graphics;
 mod rankings;
 pub mod recipes;
+mod registered_name;
 mod registered_quant;
 mod registered_reasoning;
 mod service;
@@ -101,6 +102,8 @@ mod locate_runtime_python_tests;
 mod locate_runtime_tests;
 #[cfg(test)]
 mod locate_runtime_wire_tests;
+#[cfg(test)]
+mod registered_name_tests;
 #[cfg(test)]
 mod storage_tests;
 #[cfg(test)]

@@ -282,6 +282,18 @@ def demo_row(base):
     return row
 
 
+def registered_row(base):
+    """A small GGUF registered from a file the person chose, as the window's `register_model` writes
+    it: named after the file (`nameFrom`), no repository, the quant read from the header. The file is
+    the library's Qwen3.5 2B where a download of its repository puts it."""
+    repo, file = "unsloth/Qwen3.5-2B-GGUF", "Qwen3.5-2B-Q4_K_M.gguf"
+    row = maker(base).row(
+        "qwen3-5-2b-q4-k-m", "Qwen3.5-2B-Q4_K_M", None, family="llama-cpp", quant="Q4_K_M", context=4096,
+        size_gib=1280835840 / GIB, vram_mib=3394, total_b=2.0, hint="", file=f"{repo}/{file}",
+        path=f"~/models/{repo}/{file}")
+    return row
+
+
 def demo_dashboard(dashboard):
     """`dashboard` with the demo's model as the one that runs, the default and the one the roles use: the
     lines that speak of the running model move (the catalog and its other rows stay as they are), and
@@ -1301,23 +1313,28 @@ def build():
         "A Strata pack runs: part on the card, most in system memory, the rest streamed from the disk.",
         with_models(strata, spread_rows), spread_rows, hist=history(base_history), gate=gateway())
 
-    # The same Strata pack on Windows, as the installed daemon serves it there: `nvidia-smi` under
-    # WDDM names the engine's pid and no memory of it, no process list and nothing of the model's
-    # system memory, while the engine fills the card with its expert cache on purpose (30.1 of
-    # 31.8 GB). The fixtures used to judge only boards that attribute the model's memory, and the
-    # installed app showed every row "not rated" and the sidebar "tight" on this board.
-    wddm = json.loads(json.dumps(renamed(load("running"))).replace(first, pack["key"]))
+    # The owner's Windows PC after "Set up and start", as the installed daemon serves it there: the
+    # pair the setup wrote (Swift 1.5 IQ3_S on Strata) runs, beside a small GGUF registered from a
+    # file the person chose, which the window names after its file and states no repository for.
+    # `nvidia-smi` under WDDM names the engine's pid and no memory of it, no process list and nothing
+    # of the model's system memory, while the engine fills the card with its expert cache on purpose
+    # (30.1 of 31.8 GB), and no role is assigned. The fixtures used to judge only boards that
+    # attribute the model's memory, and the installed app showed every row "not rated" and the
+    # sidebar "tight" on this board.
+    windows_rows = [demo_row(running), registered_row(running)]
+    wddm = copy.deepcopy(running)
     board = wddm["gpu"]
-    board.update({"memory_used_mib": 30_822, "memory_free_mib": board["memory_total_mib"] - 30_822,
-                  "model_memory_mib": None, "model_rss_mib": None})
+    board.update({"memory_total_mib": DEMO_GPU_MIB, "memory_used_mib": 30_822,
+                  "memory_free_mib": DEMO_GPU_MIB - 30_822, "model_memory_mib": None, "model_rss_mib": None})
     board.pop("processes", None)
+    wddm = demo_dashboard(with_models(wddm, windows_rows))
+    wddm["models"]["roles"] = {}
     for part in (wddm["status"], wddm["runtime"]["primary"]):
-        part["backend"] = pack["backend"]
-    wddm["status"]["request_telemetry"]["source"] = TELEMETRY[pack["backend_kind"]]["source"]
+        part["backend"] = "strata"
     out["windows"] = scenario(
         "windows",
-        "A Strata pack runs on Windows: the board names the engine and attributes no memory to it.",
-        with_models(wddm, spread_rows), spread_rows, hist=history(base_history), gate=gateway())
+        "Windows after the setup: the pair runs, the board names the engine and attributes no memory to it.",
+        wddm, windows_rows, hist=history(base_history), gate=gateway(), demo=True)
 
     whole = copy.deepcopy(running)
     whole["gpu"] = spread_board(whole["gpu"], 23_552, 22_528, 2_048)

@@ -1,11 +1,11 @@
 {
  "scenario": "windows",
- "summary": "A Strata pack runs on Windows: the board names the engine and attributes no memory to it.",
+ "summary": "Windows after the setup: the pair runs, the board names the engine and attributes no memory to it.",
  "connection": "connected",
  "dashboard": {
   "status": {
    "state": "running",
-   "model": "ember-flash",
+   "model": "strata-swift-1-5-iq3-s",
    "preset": "balanced",
    "port": 8081,
    "backend_port": 8081,
@@ -31,7 +31,7 @@
     },
     "blocked_reason": null
    },
-   "backend": "polystrata",
+   "backend": "strata",
    "pid": 4242,
    "pid_start_time": 98765432,
    "process_generation": 3,
@@ -69,7 +69,7 @@
     }
    },
    "request_telemetry": {
-    "model": "ember-flash",
+    "model": "strata-swift-1-5-iq3-s",
     "source": "strata-metrics",
     "gap": null,
     "gateway": {
@@ -96,624 +96,49 @@
    "transition": {
     "generation": 3,
     "phase": "ready",
-    "requested_model": "ember-flash",
-    "active_model": "ember-flash",
+    "requested_model": "strata-swift-1-5-iq3-s",
+    "active_model": "strata-swift-1-5-iq3-s",
     "error": null,
     "state": "idle",
-    "action": "ember-flash"
+    "action": "strata-swift-1-5-iq3-s"
    },
    "degraded": null
-  },
-  "models": {
-   "default_model": "aster-35b-a3b",
-   "models": [
-    {
-     "key": "aster-35b-a3b",
-     "display_name": "Aster 35B-A3B",
-     "file": "aster-35b-a3b/aster-35b-a3b.gguf",
-     "model_ref": "acme-labs/Aster-35B-A3B-GGUF",
-     "alias": "aster-35b-a3b",
-     "purpose": "general",
-     "context": 262144,
-     "quant": "Q4_K_XL",
-     "kv": "K=q8_0,V=q8_0",
-     "backend": "llama-cpp",
-     "backend_kind": "llama-cpp",
-     "backend_runtime": "llama-cpp",
-     "backend_program": "~/.local/share/inference-brain/runtimes/llama-cpp/bin/server",
-     "hint": "Synthetic model for the desktop fixtures.",
-     "traits": [
-      "moe"
-     ],
-     "capabilities": [
-      "vision",
-      "reasoning"
-     ],
-     "routing_status": "manual",
-     "preferred_roles": [],
-     "task_horizons": [],
-     "architecture": "moe",
-     "active_parameters_b": 3,
-     "speed_tier": "very-fast",
-     "availability": "available",
-     "available": true,
-     "artifact_available": true,
-     "backend_executable": true,
-     "local_path": "~/models/aster-35b-a3b/aster-35b-a3b.gguf",
-     "engine_family": "llama-cpp",
-     "parallel_slots": null,
-     "slot_context": null,
-     "artifact_bytes": 22978075034,
-     "offloads_weights": false,
-     "vram_estimate_mib": 23552,
-     "effective_slots": 1,
-     "slot_policy": "split_evenly",
-     "prompt_cache_enabled": false,
-     "fit": {
-      "verdict": "gpu",
-      "split": {
-       "weights_gpu_mib": 21913,
-       "weights_ram_mib": 0,
-       "kv_mib": 4096,
-       "projector_mib": 0,
-       "overhead_mib": 2048
-      }
-     },
-     "runtime_mode_profile": "qwen38",
-     "performance_history": {
-      "model": "aster-35b-a3b",
-      "status": "measured",
-      "profile": {
-       "id": "00000000000000000000000000000001",
-       "label": "llama-cpp · ctx 262144 · synthetic profile 1",
-       "source": "active"
-      },
-      "history": {
-       "prompt_tps": 2048,
-       "decode_tps": 128,
-       "prompt_tokens": 204800,
-       "decode_tokens": 12800,
-       "prompt_seconds": 100.0,
-       "decode_seconds": 100.0,
-       "sessions": 1,
-       "last_used_ms": 1893499200000
-      },
-      "peak_vram_mib": 16384,
-      "electricity": null,
-      "other_profiles": 1,
-      "error": null
-     },
-     "total_parameters_b": 35.0
-    },
-    {
-     "key": "borealis-27b",
-     "display_name": "Borealis 27B",
-     "file": "borealis-27b/borealis-27b.gguf",
-     "model_ref": "acme-labs/borealis-27b-it-GGUF",
-     "alias": "borealis-27b",
-     "purpose": "general",
-     "context": 131072,
-     "quant": "Q4_K_M",
-     "kv": "K=q8_0,V=q8_0",
-     "backend": "freetoken",
-     "backend_kind": "freetoken",
-     "backend_runtime": "freetoken",
-     "backend_program": "~/.local/share/inference-brain/runtimes/freetoken/bin/server",
-     "hint": "Synthetic model for the desktop fixtures.",
-     "traits": [],
-     "capabilities": [
-      "vision"
-     ],
-     "routing_status": "manual",
-     "preferred_roles": [],
-     "task_horizons": [],
-     "architecture": "dense",
-     "active_parameters_b": null,
-     "speed_tier": "fast",
-     "availability": "available",
-     "available": true,
-     "artifact_available": true,
-     "backend_executable": true,
-     "local_path": "~/models/borealis-27b/borealis-27b.gguf",
-     "engine_family": "freetoken",
-     "parallel_slots": null,
-     "slot_context": null,
-     "artifact_bytes": 17716740096,
-     "offloads_weights": false,
-     "vram_estimate_mib": 18432,
-     "effective_slots": 1,
-     "slot_policy": "split_evenly",
-     "prompt_cache_enabled": false,
-     "fit": {
-      "verdict": "unknown",
-      "split": null
-     },
-     "runtime_mode_profile": null,
-     "performance_history": {
-      "model": "borealis-27b",
-      "status": "unmeasured",
-      "profile": {
-       "id": "00000000000000000000000000000006",
-       "label": "llama-cpp · ctx 262144 · synthetic profile 6",
-       "source": "configured-default"
-      },
-      "history": null,
-      "peak_vram_mib": null,
-      "electricity": null,
-      "other_profiles": 0,
-      "error": null
-     }
-    },
-    {
-     "key": "cinder-27b-awq",
-     "display_name": "Cinder 27B",
-     "file": "cinder-27b/cinder-27b-awq.gguf",
-     "model_ref": "acme-labs/Cinder-27B-AWQ",
-     "alias": "cinder-27b-awq",
-     "purpose": "general",
-     "context": 131072,
-     "quant": "AWQ 4-bit",
-     "kv": "K=q8_0,V=q8_0",
-     "backend": "vllm",
-     "backend_kind": "vllm",
-     "backend_runtime": "vllm",
-     "backend_program": null,
-     "hint": "Synthetic model for the desktop fixtures.",
-     "traits": [],
-     "capabilities": [],
-     "routing_status": "manual",
-     "preferred_roles": [],
-     "task_horizons": [],
-     "architecture": "dense",
-     "active_parameters_b": null,
-     "speed_tier": "fast",
-     "availability": "backend-missing",
-     "available": false,
-     "artifact_available": true,
-     "backend_executable": false,
-     "local_path": "~/models/cinder-27b/cinder-27b-awq.gguf",
-     "engine_family": "vllm",
-     "parallel_slots": null,
-     "slot_context": null,
-     "artifact_bytes": 18468359373,
-     "offloads_weights": false,
-     "vram_estimate_mib": 19456,
-     "effective_slots": 1,
-     "slot_policy": "split_evenly",
-     "prompt_cache_enabled": false,
-     "fit": {
-      "verdict": "unknown",
-      "split": {
-       "weights_gpu_mib": 17612,
-       "weights_ram_mib": 0,
-       "kv_mib": null,
-       "projector_mib": 0,
-       "overhead_mib": 2048
-      }
-     },
-     "runtime_mode_profile": null,
-     "performance_history": {
-      "model": "cinder-27b-awq",
-      "status": "unmeasured",
-      "profile": {
-       "id": "00000000000000000000000000000006",
-       "label": "llama-cpp · ctx 262144 · synthetic profile 6",
-       "source": "configured-default"
-      },
-      "history": null,
-      "peak_vram_mib": null,
-      "electricity": null,
-      "other_profiles": 0,
-      "error": null
-     }
-    },
-    {
-     "key": "dune-scout-17b",
-     "display_name": "Dune Scout 17B-16E",
-     "file": "dune-scout-17b-16e/dune-scout-17b.gguf",
-     "model_ref": "acme-labs/Dune-Scout-17B-16E-Instruct-GGUF",
-     "alias": "dune-scout-17b",
-     "purpose": "general",
-     "context": 65536,
-     "quant": "Q4_K_M",
-     "kv": "K=q8_0,V=q8_0",
-     "backend": "llama-cpp",
-     "backend_kind": "llama-cpp",
-     "backend_runtime": "llama-cpp",
-     "backend_program": "~/.local/share/inference-brain/runtimes/llama-cpp/bin/server",
-     "hint": "Synthetic model for the desktop fixtures.",
-     "traits": [
-      "moe"
-     ],
-     "capabilities": [],
-     "routing_status": "manual",
-     "preferred_roles": [],
-     "task_horizons": [],
-     "architecture": "moe",
-     "active_parameters_b": 17,
-     "speed_tier": "medium",
-     "availability": "available",
-     "available": true,
-     "artifact_available": true,
-     "backend_executable": true,
-     "local_path": "~/models/dune-scout-17b-16e/dune-scout-17b.gguf",
-     "engine_family": "llama-cpp",
-     "parallel_slots": null,
-     "slot_context": null,
-     "artifact_bytes": 70222715290,
-     "offloads_weights": true,
-     "vram_estimate_mib": null,
-     "effective_slots": 1,
-     "slot_policy": "split_evenly",
-     "prompt_cache_enabled": false,
-     "fit": {
-      "verdict": "system_memory",
-      "split": {
-       "weights_gpu_mib": null,
-       "weights_ram_mib": 66969,
-       "kv_mib": 1024,
-       "projector_mib": 0,
-       "overhead_mib": 2048
-      }
-     },
-     "runtime_mode_profile": null,
-     "performance_history": {
-      "model": "dune-scout-17b",
-      "status": "unmeasured",
-      "profile": {
-       "id": "00000000000000000000000000000006",
-       "label": "llama-cpp · ctx 262144 · synthetic profile 6",
-       "source": "configured-default"
-      },
-      "history": null,
-      "peak_vram_mib": null,
-      "electricity": null,
-      "other_profiles": 0,
-      "error": null
-     },
-     "total_parameters_b": 109.0
-    },
-    {
-     "key": "ember-flash",
-     "display_name": "Ember Flash",
-     "file": "ember-flash/ember-flash.gguf",
-     "model_ref": "acme-labs/Ember-Flash-GGUF",
-     "alias": "ember-flash",
-     "purpose": "general",
-     "context": 65536,
-     "quant": "IQ2_S",
-     "kv": "K=q8_0,V=q8_0",
-     "backend": "polystrata",
-     "backend_kind": "polystrata",
-     "backend_runtime": "polystrata",
-     "backend_program": "~/.local/share/inference-brain/runtimes/polystrata/bin/server",
-     "hint": "Synthetic model for the desktop fixtures.",
-     "traits": [
-      "moe"
-     ],
-     "capabilities": [],
-     "routing_status": "manual",
-     "preferred_roles": [],
-     "task_horizons": [],
-     "architecture": "moe",
-     "active_parameters_b": 12,
-     "speed_tier": "medium",
-     "availability": "available",
-     "available": true,
-     "artifact_available": true,
-     "backend_executable": true,
-     "local_path": "~/models/ember-flash/ember-flash.gguf",
-     "engine_family": "strata",
-     "parallel_slots": null,
-     "slot_context": null,
-     "artifact_bytes": 91268055040,
-     "offloads_weights": true,
-     "vram_estimate_mib": null,
-     "effective_slots": 1,
-     "slot_policy": "split_evenly",
-     "prompt_cache_enabled": false,
-     "fit": {
-      "verdict": "system_memory",
-      "split": {
-       "weights_gpu_mib": 25600,
-       "weights_ram_mib": 61440,
-       "kv_mib": 1024,
-       "projector_mib": 0,
-       "overhead_mib": 6144
-      }
-     },
-     "runtime_mode_profile": null,
-     "performance_history": {
-      "model": "ember-flash",
-      "status": "unmeasured",
-      "profile": {
-       "id": "00000000000000000000000000000006",
-       "label": "llama-cpp · ctx 262144 · synthetic profile 6",
-       "source": "configured-default"
-      },
-      "history": null,
-      "peak_vram_mib": null,
-      "electricity": null,
-      "other_profiles": 0,
-      "error": null
-     },
-     "total_parameters_b": 235.0
-    },
-    {
-     "key": "fjord-120b",
-     "display_name": "Fjord 120B",
-     "file": "fjord-120b/fjord-120b.gguf",
-     "model_ref": "acme-labs/fjord-120b",
-     "alias": "fjord-120b",
-     "purpose": "general",
-     "context": 65536,
-     "quant": "MXFP4",
-     "kv": "K=q8_0,V=q8_0",
-     "backend": "vllm",
-     "backend_kind": "vllm",
-     "backend_runtime": "vllm",
-     "backend_program": null,
-     "hint": "Synthetic model for the desktop fixtures.",
-     "traits": [
-      "moe"
-     ],
-     "capabilities": [],
-     "routing_status": "manual",
-     "preferred_roles": [],
-     "task_horizons": [],
-     "architecture": "moe",
-     "active_parameters_b": 5,
-     "speed_tier": "fast",
-     "availability": "backend-missing",
-     "available": false,
-     "artifact_available": true,
-     "backend_executable": false,
-     "local_path": "~/models/fjord-120b/fjord-120b.gguf",
-     "engine_family": "vllm",
-     "parallel_slots": null,
-     "slot_context": null,
-     "artifact_bytes": 68075231642,
-     "offloads_weights": false,
-     "vram_estimate_mib": 64921,
-     "effective_slots": 1,
-     "slot_policy": "split_evenly",
-     "prompt_cache_enabled": false,
-     "fit": {
-      "verdict": "does_not_fit",
-      "split": {
-       "weights_gpu_mib": 64921,
-       "weights_ram_mib": 0,
-       "kv_mib": null,
-       "projector_mib": 0,
-       "overhead_mib": 2048
-      }
-     },
-     "runtime_mode_profile": null,
-     "performance_history": {
-      "model": "fjord-120b",
-      "status": "unmeasured",
-      "profile": {
-       "id": "00000000000000000000000000000006",
-       "label": "llama-cpp · ctx 262144 · synthetic profile 6",
-       "source": "configured-default"
-      },
-      "history": null,
-      "peak_vram_mib": null,
-      "electricity": null,
-      "other_profiles": 0,
-      "error": null
-     }
-    },
-    {
-     "key": "gale-code-24b",
-     "display_name": "Gale Code 24B",
-     "file": "gale-code-24b/gale-code-24b.gguf",
-     "model_ref": "acme-labs/Gale-Code-24B-GGUF",
-     "alias": "gale-code-24b",
-     "purpose": "general",
-     "context": 131072,
-     "quant": "Q5_K_M",
-     "kv": "K=q8_0,V=q8_0",
-     "backend": "llama-cpp",
-     "backend_kind": "llama-cpp",
-     "backend_runtime": "llama-cpp",
-     "backend_program": "~/.local/share/inference-brain/runtimes/llama-cpp/bin/server",
-     "hint": "Synthetic model for the desktop fixtures.",
-     "traits": [],
-     "capabilities": [],
-     "routing_status": "manual",
-     "preferred_roles": [],
-     "task_horizons": [],
-     "architecture": "dense",
-     "active_parameters_b": null,
-     "speed_tier": "fast",
-     "availability": "missing",
-     "available": false,
-     "artifact_available": false,
-     "backend_executable": true,
-     "local_path": null,
-     "engine_family": "llama-cpp",
-     "parallel_slots": null,
-     "slot_context": null,
-     "artifact_bytes": null,
-     "offloads_weights": false,
-     "vram_estimate_mib": 18944,
-     "effective_slots": 1,
-     "slot_policy": "split_evenly",
-     "prompt_cache_enabled": false,
-     "fit": {
-      "verdict": "unknown",
-      "split": null
-     },
-     "runtime_mode_profile": "qwen38",
-     "performance_history": {
-      "model": "gale-code-24b",
-      "status": "unmeasured",
-      "profile": {
-       "id": "00000000000000000000000000000006",
-       "label": "llama-cpp · ctx 262144 · synthetic profile 6",
-       "source": "configured-default"
-      },
-      "history": null,
-      "peak_vram_mib": null,
-      "electricity": null,
-      "other_profiles": 0,
-      "error": null
-     }
-    },
-    {
-     "key": "halo-e4b",
-     "display_name": "Halo E4B",
-     "file": "halo-e4b/halo-e4b.gguf",
-     "model_ref": "acme-labs/halo-e4b-it-GGUF",
-     "alias": "halo-e4b",
-     "purpose": "general",
-     "context": 32768,
-     "quant": "Q8_0",
-     "kv": "K=q8_0,V=q8_0",
-     "backend": "freetoken",
-     "backend_kind": "freetoken",
-     "backend_runtime": "freetoken",
-     "backend_program": "~/.local/share/inference-brain/runtimes/freetoken/bin/server",
-     "hint": "Synthetic model for the desktop fixtures.",
-     "traits": [],
-     "capabilities": [],
-     "routing_status": "manual",
-     "preferred_roles": [],
-     "task_horizons": [],
-     "architecture": "dense",
-     "active_parameters_b": null,
-     "speed_tier": "fast",
-     "availability": "available",
-     "available": true,
-     "artifact_available": true,
-     "backend_executable": true,
-     "local_path": "~/models/halo-e4b/halo-e4b.gguf",
-     "engine_family": "freetoken",
-     "parallel_slots": null,
-     "slot_context": null,
-     "artifact_bytes": 4402341478,
-     "offloads_weights": true,
-     "vram_estimate_mib": null,
-     "effective_slots": 1,
-     "slot_policy": "split_evenly",
-     "prompt_cache_enabled": false,
-     "fit": {
-      "verdict": "unknown",
-      "split": null
-     },
-     "runtime_mode_profile": null,
-     "performance_history": {
-      "model": "halo-e4b",
-      "status": "unmeasured",
-      "profile": {
-       "id": "00000000000000000000000000000006",
-       "label": "llama-cpp · ctx 262144 · synthetic profile 6",
-       "source": "configured-default"
-      },
-      "history": null,
-      "peak_vram_mib": null,
-      "electricity": null,
-      "other_profiles": 0,
-      "error": null
-     }
-    }
-   ],
-   "history_persistence": {
-    "status": "writable",
-    "path": "/var/log/inference-brain/logs/telemetry/model-speeds.json",
-    "last_saved_ms": 1893499195000,
-    "dirty": false,
-    "error": null
-   },
-   "roles": {
-    "approval": {
-     "model": "halo-e4b",
-     "mode": null
-    },
-    "coder": {
-     "model": "gale-code-24b",
-     "mode": "thinking"
-    },
-    "orchestrator": {
-     "model": "aster-35b-a3b",
-     "mode": "deep"
-    },
-    "swarm": {
-     "model": "borealis-27b",
-     "mode": null
-    },
-    "worker": {
-     "model": "aster-35b-a3b",
-     "mode": "instruct"
-    }
-   },
-   "fit_machine": {
-    "gpu_budget_mib": 32768,
-    "gpu_total_mib": 32768,
-    "gpu_held_by_model_mib": null
-   }
   },
   "models_revision": 1,
   "runtime": {
    "primary": {
     "state": "running",
-    "model": "ember-flash",
+    "model": "strata-swift-1-5-iq3-s",
     "preset": "balanced",
     "mode": "deep",
-    "backend": "polystrata",
+    "backend": "strata",
     "pid": 4242,
     "port": 8081,
-    "program": "/opt/inference/llama-cpp-checkpoints/bin/llama-server",
+    "program": "~/.local/share/inference-brain/runtimes/strata-0.1.57/bin/server",
     "args": [
-     "-m",
-     "/models/Example-27B-AWQ/ember-flash.gguf",
+     "--pack",
+     "~/.local/share/inference-brain/work/swift-1-5-iq3-s/pack",
+     "--expert-cache",
+     "auto",
+     "--prefill",
+     "auto",
+     "--spec",
+     "4",
+     "--kv",
+     "int8",
+     "--vram-reserve-mib",
+     "2037",
+     "--max-context",
+     "32768",
      "--host",
      "127.0.0.1",
      "--port",
-     "8081",
-     "--ctx-size",
-     "262144",
-     "--parallel",
-     "1",
-     "--reasoning",
-     "on",
-     "--reasoning-preserve",
-     "--chat-template-kwargs",
-     "{\"preserve_thinking\":true,\"reasoning_effort\":\"xhigh\"}",
-     "--temp",
-     "1.0",
-     "--top-k",
-     "20",
-     "--top-p",
-     "0.95",
-     "--min-p",
-     "0.0",
-     "--repeat-penalty",
-     "1.0",
-     "--presence-penalty",
-     "0.0",
-     "--frequency-penalty",
-     "0.0",
-     "--dry-multiplier",
-     "0.0",
-     "--mirostat",
-     "0"
+     "8081"
     ],
     "launch_params": {
-     "context": "262144",
+     "context": "32768",
      "parallel": "1",
-     "reasoning": "on",
-     "temperature": "1.0",
-     "top_k": "20",
-     "top_p": "0.95",
-     "min_p": "0.0",
-     "repeat_penalty": "1.0",
-     "presence_penalty": "0.0",
-     "frequency_penalty": "0.0",
-     "dry_multiplier": "0.0",
-     "mirostat": "0",
-     "chat_template_kwargs": "{\"preserve_thinking\":true,\"reasoning_effort\":\"xhigh\"}"
+     "reasoning": "on"
     }
    },
    "approval": {
@@ -731,7 +156,7 @@
    "slots": [
     {
      "id": 0,
-     "n_ctx": 262144,
+     "n_ctx": 32768,
      "speculative": true,
      "is_processing": true,
      "id_task": 42,
@@ -788,8 +213,8 @@
      "timestamp_ms": 1893495600000,
      "kind": "switched",
      "severity": "info",
-     "message": "started model=ember-flash preset=balanced port=8081 pid=4242",
-     "model": "ember-flash",
+     "message": "started model=strata-swift-1-5-iq3-s preset=balanced port=8081 pid=4242",
+     "model": "strata-swift-1-5-iq3-s",
      "pid": 4242,
      "duration_ms": null
     }
@@ -798,8 +223,8 @@
   "telemetry": {
    "available": true,
    "stale": false,
-   "source": "llama-cpp-metrics",
-   "model": "ember-flash",
+   "source": "strata-metrics",
+   "model": "strata-swift-1-5-iq3-s",
    "pid": 4242,
    "lifecycle_generation": 3,
    "uptime_ms": 3600000,
@@ -1221,9 +646,9 @@
    "name": "NVIDIA GeForce RTX 5090",
    "gpu_utilization_pct": 80,
    "memory_utilization_pct": 50,
-   "memory_total_mib": 32768,
+   "memory_total_mib": 32607,
    "memory_used_mib": 30822,
-   "memory_free_mib": 1946,
+   "memory_free_mib": 1785,
    "temperature_c": 50,
    "power_draw_w": 180.0,
    "power_limit_w": 200.0,
@@ -1242,8 +667,8 @@
    "energy_mj": 341100000
   },
   "fit_machine": {
-   "gpu_budget_mib": 32768,
-   "gpu_total_mib": 32768,
+   "gpu_budget_mib": 32607,
+   "gpu_total_mib": 32607,
    "gpu_held_by_model_mib": null
   },
   "context_probe": {
@@ -1255,7 +680,7 @@
   "host": {
    "cpu_power_w": 20.0,
    "cpu_source": "hwmon",
-   "memory_total_mib": 94208,
+   "memory_total_mib": 95862,
    "memory_used_mib": 56422
   },
   "energy": {
@@ -1288,11 +713,170 @@
   "transition": {
    "generation": 3,
    "phase": "ready",
-   "requested_model": "ember-flash",
-   "active_model": "ember-flash",
+   "requested_model": "strata-swift-1-5-iq3-s",
+   "active_model": "strata-swift-1-5-iq3-s",
    "error": null,
    "state": "idle",
-   "action": "ember-flash"
+   "action": "strata-swift-1-5-iq3-s"
+  },
+  "models": {
+   "default_model": "strata-swift-1-5-iq3-s",
+   "models": [
+    {
+     "key": "strata-swift-1-5-iq3-s",
+     "display_name": "Swift 1.5 IQ3_S",
+     "file": "ukisai/Swift-1.5-Qwen3.8-Flash-Next-GSQ-RCO-GGUF/Swift-Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00001-of-00002.gguf",
+     "model_ref": "ukisai/Swift-1.5-Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
+     "alias": "strata-swift-1-5-iq3-s",
+     "purpose": "general",
+     "context": 32768,
+     "quant": "IQ3_S",
+     "kv": "int8",
+     "backend": "strata",
+     "backend_kind": "strata",
+     "backend_runtime": "strata",
+     "backend_program": "~/.local/share/inference-brain/runtimes/strata/bin/server",
+     "hint": "",
+     "traits": [
+      "moe"
+     ],
+     "capabilities": [
+      "reasoning"
+     ],
+     "routing_status": "manual",
+     "preferred_roles": [],
+     "task_horizons": [],
+     "architecture": "moe",
+     "active_parameters_b": null,
+     "speed_tier": "fast",
+     "availability": "available",
+     "available": true,
+     "artifact_available": true,
+     "backend_executable": true,
+     "local_path": "~/models/ukisai/Swift-1.5-Qwen3.8-Flash-Next-GSQ-RCO-GGUF/Swift-Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00001-of-00002.gguf",
+     "engine_family": "strata",
+     "parallel_slots": null,
+     "slot_context": null,
+     "artifact_bytes": 83743737120,
+     "offloads_weights": true,
+     "vram_estimate_mib": null,
+     "effective_slots": 1,
+     "slot_policy": "split_evenly",
+     "prompt_cache_enabled": false,
+     "fit": {
+      "verdict": "system_memory",
+      "split": {
+       "weights_gpu_mib": 28010,
+       "weights_ram_mib": 24377,
+       "kv_mib": 512,
+       "projector_mib": 0,
+       "overhead_mib": 4085
+      }
+     },
+     "runtime_mode_profile": "qwen38",
+     "performance_history": {
+      "model": "strata-swift-1-5-iq3-s",
+      "status": "measured",
+      "profile": {
+       "id": "00000000000000000000000000000002",
+       "label": "strata · ctx 32768 · spec 4",
+       "source": "active"
+      },
+      "history": {
+       "prompt_tps": 226.4,
+       "decode_tps": 117.6,
+       "prompt_tokens": 329,
+       "decode_tokens": 627,
+       "prompt_seconds": 1.45,
+       "decode_seconds": 5.33,
+       "sessions": 1,
+       "last_used_ms": 1893499200000
+      },
+      "peak_vram_mib": 9545,
+      "electricity": null,
+      "other_profiles": 0,
+      "error": null
+     },
+     "total_parameters_b": 176.9
+    },
+    {
+     "key": "qwen3-5-2b-q4-k-m",
+     "display_name": "Qwen3.5-2B-Q4_K_M",
+     "file": "unsloth/Qwen3.5-2B-GGUF/Qwen3.5-2B-Q4_K_M.gguf",
+     "model_ref": null,
+     "alias": "qwen3-5-2b-q4-k-m",
+     "purpose": "general",
+     "context": 4096,
+     "quant": "Q4_K_M",
+     "kv": "K=q8_0,V=q8_0",
+     "backend": "llama-cpp",
+     "backend_kind": "llama-cpp",
+     "backend_runtime": "llama-cpp",
+     "backend_program": "~/.local/share/inference-brain/runtimes/llama-cpp/bin/server",
+     "hint": "",
+     "traits": [],
+     "capabilities": [],
+     "routing_status": "manual",
+     "preferred_roles": [],
+     "task_horizons": [],
+     "architecture": "dense",
+     "active_parameters_b": null,
+     "speed_tier": "fast",
+     "availability": "available",
+     "available": true,
+     "artifact_available": true,
+     "backend_executable": true,
+     "local_path": "~/models/unsloth/Qwen3.5-2B-GGUF/Qwen3.5-2B-Q4_K_M.gguf",
+     "engine_family": "llama-cpp",
+     "parallel_slots": null,
+     "slot_context": null,
+     "artifact_bytes": 1280835840,
+     "offloads_weights": false,
+     "vram_estimate_mib": 3394,
+     "effective_slots": 1,
+     "slot_policy": "split_evenly",
+     "prompt_cache_enabled": false,
+     "fit": {
+      "verdict": "gpu",
+      "split": {
+       "weights_gpu_mib": 1221,
+       "weights_ram_mib": 0,
+       "kv_mib": 64,
+       "projector_mib": 0,
+       "overhead_mib": 2048
+      }
+     },
+     "runtime_mode_profile": null,
+     "performance_history": {
+      "model": "qwen3-5-2b-q4-k-m",
+      "status": "unmeasured",
+      "profile": {
+       "id": "00000000000000000000000000000006",
+       "label": "llama-cpp · ctx 262144 · synthetic profile 6",
+       "source": "configured-default"
+      },
+      "history": null,
+      "peak_vram_mib": null,
+      "electricity": null,
+      "other_profiles": 0,
+      "error": null
+     },
+     "total_parameters_b": 2.0
+    }
+   ],
+   "history_persistence": {
+    "status": "writable",
+    "path": "/var/log/inference-brain/logs/telemetry/model-speeds.json",
+    "last_saved_ms": 1893499195000,
+    "dirty": false,
+    "error": null
+   },
+   "roles": {},
+   "fit_machine": {
+    "gpu_budget_mib": 32607,
+    "gpu_total_mib": 32607,
+    "gpu_held_by_model_mib": null
+   }
   }
  },
  "gateway": {
@@ -9569,7 +9153,7 @@
    "socket": "$XDG_RUNTIME_DIR/inference-brain/control.sock"
   },
   "catalog": {
-   "toml": "# Synthetic catalog for the desktop fixtures.\n[settings]\ndefault_model = \"aster-35b-a3b\"\ndefault_preset = \"balanced\"\ndefault_port = 8081\ngateway_routing = \"route\"\nmodel_dir = \"~/models\"\n\n[[models]]\nkey = \"aster-35b-a3b\"\ndisplay_name = \"Aster 35B-A3B\"\nfile = \"aster-35b-a3b/aster-35b-a3b.gguf\"\nbackend = \"llama-cpp\"\ncontext = 262144\n\n[[models]]\nkey = \"borealis-27b\"\ndisplay_name = \"Borealis 27B\"\nfile = \"borealis-27b/borealis-27b.gguf\"\nbackend = \"freetoken\"\ncontext = 131072\n\n[[models]]\nkey = \"cinder-27b-awq\"\ndisplay_name = \"Cinder 27B\"\nfile = \"cinder-27b/cinder-27b-awq.gguf\"\nbackend = \"vllm\"\ncontext = 131072\n",
+   "toml": "# Synthetic catalog for the desktop fixtures.\n[settings]\ndefault_model = \"strata-swift-1-5-iq3-s\"\ndefault_preset = \"balanced\"\ndefault_port = 8081\ngateway_routing = \"route\"\nmodel_dir = \"~/models\"\n\n[[models]]\nkey = \"strata-swift-1-5-iq3-s\"\ndisplay_name = \"Swift 1.5 IQ3_S\"\nfile = \"ukisai/Swift-1.5-Qwen3.8-Flash-Next-GSQ-RCO-GGUF/Swift-Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00001-of-00002.gguf\"\nbackend = \"strata\"\ncontext = 32768\n\n[[models]]\nkey = \"qwen3-5-2b-q4-k-m\"\ndisplay_name = \"Qwen3.5-2B-Q4_K_M\"\nfile = \"unsloth/Qwen3.5-2B-GGUF/Qwen3.5-2B-Q4_K_M.gguf\"\nbackend = \"llama-cpp\"\ncontext = 4096\n",
    "settings": {
     "default_port": 8081,
     "gateway_auth": "token",
@@ -9577,124 +9161,34 @@
    },
    "models": [
     {
-     "key": "aster-35b-a3b",
-     "display_name": "Aster 35B-A3B",
-     "backend": "llama-cpp",
-     "runtime_id": "llama-cpp-b11960",
-     "artifact": "~/models/aster-35b-a3b/aster-35b-a3b.gguf",
-     "model_ref": "acme-labs/Aster-35B-A3B-GGUF",
-     "context": 262144,
+     "key": "strata-swift-1-5-iq3-s",
+     "display_name": "Swift 1.5 IQ3_S",
+     "backend": "strata",
+     "runtime_id": "strata-0.1.57",
+     "artifact": "~/models/ukisai/Swift-1.5-Qwen3.8-Flash-Next-GSQ-RCO-GGUF/Swift-Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00001-of-00002.gguf",
+     "model_ref": "ukisai/Swift-1.5-Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
+     "context": 32768,
      "available": true,
      "fields": {
-      "quant": "Q4_K_XL",
-      "kv": "K=q8_0,V=q8_0"
+      "quant": "IQ3_S",
+      "kv": "int8"
      },
      "artifact_modified_ms": 1736121600000
     },
     {
-     "key": "borealis-27b",
-     "display_name": "Borealis 27B",
-     "backend": "freetoken",
-     "runtime_id": "freetoken-0.4.1",
-     "artifact": "~/models/borealis-27b/borealis-27b.gguf",
-     "model_ref": "acme-labs/borealis-27b-it-GGUF",
-     "context": 131072,
+     "key": "qwen3-5-2b-q4-k-m",
+     "display_name": "Qwen3.5-2B-Q4_K_M",
+     "backend": "llama-cpp",
+     "runtime_id": "llama-cpp-b11960",
+     "artifact": "~/models/unsloth/Qwen3.5-2B-GGUF/Qwen3.5-2B-Q4_K_M.gguf",
+     "model_ref": null,
+     "context": 4096,
      "available": true,
      "fields": {
       "quant": "Q4_K_M",
       "kv": "K=q8_0,V=q8_0"
      },
      "artifact_modified_ms": 1740182400000
-    },
-    {
-     "key": "cinder-27b-awq",
-     "display_name": "Cinder 27B",
-     "backend": "vllm",
-     "runtime_id": "vllm-0.29.0",
-     "artifact": "~/models/cinder-27b/cinder-27b-awq.gguf",
-     "model_ref": "acme-labs/Cinder-27B-AWQ",
-     "context": 131072,
-     "available": false,
-     "fields": {
-      "quant": "AWQ 4-bit",
-      "kv": "K=q8_0,V=q8_0"
-     },
-     "artifact_modified_ms": null
-    },
-    {
-     "key": "dune-scout-17b",
-     "display_name": "Dune Scout 17B-16E",
-     "backend": "llama-cpp",
-     "runtime_id": "llama-cpp-b11960",
-     "artifact": "~/models/dune-scout-17b-16e/dune-scout-17b.gguf",
-     "model_ref": "acme-labs/Dune-Scout-17B-16E-Instruct-GGUF",
-     "context": 65536,
-     "available": true,
-     "fields": {
-      "quant": "Q4_K_M",
-      "kv": "K=q8_0,V=q8_0"
-     },
-     "artifact_modified_ms": 1744243200000
-    },
-    {
-     "key": "ember-flash",
-     "display_name": "Ember Flash",
-     "backend": "polystrata",
-     "runtime_id": "polystrata-0.9.2",
-     "artifact": "~/models/ember-flash/ember-flash.gguf",
-     "model_ref": "acme-labs/Ember-Flash-GGUF",
-     "context": 65536,
-     "available": true,
-     "fields": {
-      "quant": "IQ2_S",
-      "kv": "K=q8_0,V=q8_0"
-     },
-     "artifact_modified_ms": 1748304000000
-    },
-    {
-     "key": "fjord-120b",
-     "display_name": "Fjord 120B",
-     "backend": "vllm",
-     "runtime_id": "vllm-0.29.0",
-     "artifact": "~/models/fjord-120b/fjord-120b.gguf",
-     "model_ref": "acme-labs/fjord-120b",
-     "context": 65536,
-     "available": false,
-     "fields": {
-      "quant": "MXFP4",
-      "kv": "K=q8_0,V=q8_0"
-     },
-     "artifact_modified_ms": null
-    },
-    {
-     "key": "gale-code-24b",
-     "display_name": "Gale Code 24B",
-     "backend": "llama-cpp",
-     "runtime_id": "llama-cpp-b11960",
-     "artifact": "",
-     "model_ref": "acme-labs/Gale-Code-24B-GGUF",
-     "context": 131072,
-     "available": false,
-     "fields": {
-      "quant": "Q5_K_M",
-      "kv": "K=q8_0,V=q8_0"
-     },
-     "artifact_modified_ms": null
-    },
-    {
-     "key": "halo-e4b",
-     "display_name": "Halo E4B",
-     "backend": "freetoken",
-     "runtime_id": "freetoken-0.4.1",
-     "artifact": "~/models/halo-e4b/halo-e4b.gguf",
-     "model_ref": "acme-labs/halo-e4b-it-GGUF",
-     "context": 32768,
-     "available": true,
-     "fields": {
-      "quant": "Q8_0",
-      "kv": "K=q8_0,V=q8_0"
-     },
-     "artifact_modified_ms": 1752364800000
     }
    ],
    "configured": true
@@ -9769,15 +9263,15 @@
     "previous": []
    },
    {
-    "id": "strata-0.9.2",
+    "id": "strata-0.1.57",
     "backend": "strata",
     "label": "Strata",
-    "version": "0.9.2",
-    "program": "~/.local/share/inference-brain/runtimes/strata-0.9.2/bin/server",
-    "runtime_dir": "~/.local/share/inference-brain/runtimes/strata-0.9.2",
-    "ownership": "adopted",
-    "source": null,
-    "integrity": null,
+    "version": "0.1.57",
+    "program": "~/.local/share/inference-brain/runtimes/strata-0.1.57/bin/server",
+    "runtime_dir": "~/.local/share/inference-brain/runtimes/strata-0.1.57",
+    "ownership": "managed",
+    "source": "archive:strata/0.1.57",
+    "integrity": "0000000000000000000000000000000000000000000000000000000000000000",
     "previous": []
    },
    {
@@ -9834,11 +9328,11 @@
    "architecture": "x86_64",
    "cpu_threads": 16,
    "cpu_name": "AMD Ryzen 7 9800X3D",
-   "memory_bytes": 98784247808,
+   "memory_bytes": 100518592512,
    "gpu": [
     {
      "name": "NVIDIA GeForce RTX 5090",
-     "memory_mib": 32768,
+     "memory_mib": 32607,
      "driver": "621.14",
      "compute_cap": "12.0"
     }
@@ -9987,7 +9481,7 @@
   "jobs": [],
   "status": {
    "state": "running",
-   "model": "ember-flash",
+   "model": "strata-swift-1-5-iq3-s",
    "preset": "balanced",
    "port": 8081,
    "backend_port": 8081,
@@ -10013,7 +9507,7 @@
     },
     "blocked_reason": null
    },
-   "backend": "polystrata",
+   "backend": "strata",
    "pid": 4242,
    "pid_start_time": 98765432,
    "process_generation": 3,
@@ -10051,7 +9545,7 @@
     }
    },
    "request_telemetry": {
-    "model": "ember-flash",
+    "model": "strata-swift-1-5-iq3-s",
     "source": "strata-metrics",
     "gap": null,
     "gateway": {
@@ -10078,11 +9572,11 @@
    "transition": {
     "generation": 3,
     "phase": "ready",
-    "requested_model": "ember-flash",
-    "active_model": "ember-flash",
+    "requested_model": "strata-swift-1-5-iq3-s",
+    "active_model": "strata-swift-1-5-iq3-s",
     "error": null,
     "state": "idle",
-    "action": "ember-flash"
+    "action": "strata-swift-1-5-iq3-s"
    },
    "degraded": null
   },
@@ -10223,12 +9717,12 @@
   }
  },
  "preview": {
-  "model": "ember-flash",
-  "catalog_revision": "2a6916a496ff06001d5b64087a78ceb7d157421c63ed75a3d13aa9175fcea41a",
-  "engine": "polystrata",
+  "model": "strata-swift-1-5-iq3-s",
+  "catalog_revision": "dcaae93e9353ec80169600cb97892b56bc45380bd9b9eeb78176f76f63a33675",
+  "engine": "strata",
   "estimate": {
    "weights_mib": null,
-   "kv_mib": 1024,
+   "kv_mib": 512,
    "projector_mib": 0,
    "engine_mib": 0,
    "other_mib": 0,
@@ -10241,8 +9735,8 @@
    "held_by_model_mib": 0
   },
   "ram": {
-   "total_mib": 94208,
-   "free_mib": 86016
+   "total_mib": 95862,
+   "free_mib": 87670
   },
   "verdict": {
    "state": "unknown"
@@ -10254,7 +9748,7 @@
     "fields": [
      "context"
     ],
-    "value": "65536",
+    "value": "32768",
     "source": "row",
     "takes": "a whole number of at least 1 and below the context",
     "gate": {
@@ -10327,13 +9821,13 @@
     "added": true
    },
    {
-    "text": "~/models/ember-flash/ember-flash.gguf",
+    "text": "~/models/ukisai/Swift-1.5-Qwen3.8-Flash-Next-GSQ-RCO-GGUF/Swift-Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00001-of-00002.gguf",
     "source": "row",
     "struck": false,
     "added": true
    },
    {
-    "text": "-c 65536",
+    "text": "-c 32768",
     "source": "row",
     "struck": false,
     "added": true
@@ -10355,7 +9849,7 @@
    {
     "knob": "slots",
     "field": "context",
-    "value": "65536",
+    "value": "32768",
     "source": "row",
     "counts": true,
     "note": null

@@ -123,6 +123,7 @@ pub use progress::{
 pub use setup::SetupError;
 pub(crate) use setup::{Resolved, SetupDoor, validate as validate_setup};
 pub(crate) use shipped::MEASURED;
+pub(crate) use shipped::candidates as shipped_candidates;
 pub use types::{
     JudgedOn, LeftOut, ManualBecause, NothingFits, Pair, PairBasis, PairLead, PairMachine,
     PairRecommendation, PairRole, PairSpeed, PickBasis, Placement, PlacementKind, Pool,

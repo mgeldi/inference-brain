@@ -15,6 +15,7 @@ use super::{CatalogBinding, ProductService, remove_artifact_explicitly, write_ex
 use crate::backend_kind::BackendKind;
 use crate::platform::fs::Mode;
 use crate::product::jobs::JobHandle;
+use crate::product::registered_name::with_library_name;
 use crate::product::registered_quant::with_file_quant;
 use crate::product::types::{ModelDraft, ProductAction};
 use crate::product::{Cause, ProductError, catalog, recipes, storage};
@@ -175,8 +176,9 @@ impl ProductService {
                 path: draft.artifact.clone(),
             });
         }
-        // The row says what the file says it is: its quantisation is in its header.
-        let draft = with_file_quant(draft.clone());
+        // The row says what the file says it is: its quantisation is in its header, and the name
+        // and the repository of a file the library ships are the library's.
+        let draft = with_library_name(with_file_quant(draft.clone()));
         let candidate = catalog::upsert_model(&operation.text()?, &draft)?;
         operation.save(&candidate)?;
         Ok((
