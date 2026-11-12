@@ -185,6 +185,72 @@ fn a_profile_of_enough_use_makes_a_figure_of_this_pc() {
 }
 
 #[test]
+fn a_figure_of_this_pc_joins_the_measurements_of_the_variant_it_runs() {
+    let temp = TempDir::new("pairs-usage-flavour");
+    let file = model_file(&temp, SIZE);
+    let offers = candidates();
+    let fixture = fixture(&file.to_string_lossy(), "llama-cpp");
+    let mut world = fixture.world();
+    for engine in &mut world.engines {
+        if engine.kind == BackendKind::LlamaCpp {
+            engine.flavour = "cuda-13.4".to_owned();
+        }
+    }
+    let found = usage_evidence(&Usage {
+        history: &[used(KEY)],
+        models: &fixture.models,
+        offers: &referenced(&offers),
+        machine: world.machine,
+        engines: &world.engines,
+    });
+    let here = found[0].clone();
+    assert_eq!(
+        here.flavour, "cuda-13.4",
+        "the variant of the registered build"
+    );
+    // A shipped measurement of the same build and variant: the two make one median. Filed under no
+    // variant, the figure of this PC would be a flavour of its own and outrank it (WIN-87).
+    let shipped = Evidence {
+        tokens_per_second: 20.0,
+        measured_on: "2026-10-01".to_owned(),
+        ..here.clone()
+    };
+    let speaks = |figures: &[Evidence]| {
+        engine_recommendation::measured_for(
+            world.machine,
+            figures,
+            BackendKind::LlamaCpp,
+            &here.model,
+            Some(tested()),
+        )
+        .expect("a figure speaks")
+        .tokens_per_second
+    };
+    assert!((speaks(&[shipped.clone(), here.clone()]) - 30.0).abs() < 1e-9);
+    let unfiled = Evidence {
+        flavour: String::new(),
+        ..here.clone()
+    };
+    assert!((speaks(&[shipped, unfiled]) - 40.0).abs() < 1e-9);
+}
+
+#[test]
+fn the_variant_of_a_registered_build_is_what_its_folder_names_after_the_version() {
+    let at = |folder: Option<&str>| {
+        let registration = RuntimeRegistration {
+            runtime_dir: folder.map(|name| PathBuf::from("/data/runtimes/llama-cpp").join(name)),
+            ..runtime("b11960")
+        };
+        super::world::registered_flavour(&[registration], BackendKind::LlamaCpp)
+    };
+    assert_eq!(at(Some("b11960-cuda-13.4")), "cuda-13.4");
+    // The processor build, an adopted folder and no folder name no variant.
+    assert_eq!(at(Some("b11960")), "");
+    assert_eq!(at(Some("llama.cpp")), "");
+    assert_eq!(at(None), "");
+}
+
+#[test]
 fn too_few_generated_tokens_is_no_figure() {
     let temp = TempDir::new("pairs-usage-tokens");
     let file = model_file(&temp, SIZE);

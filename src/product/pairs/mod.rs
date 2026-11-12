@@ -145,12 +145,16 @@ pub(crate) fn offers(library: &Library, root: &Path) -> Vec<Offer> {
 /// The engines of a ranked snapshot as the recommendation sees them: the route of each and the version
 /// installed in a catalog that is there. The setup asks them to refuse a pair the list would not offer.
 pub(crate) fn engines_of(snapshot: &ProductSnapshot) -> Vec<world::EngineFact> {
-    world::engine_facts(
+    let mut facts = world::engine_facts(
         &snapshot.engine_ranking,
         &engine_recommendation::registered_engines(&snapshot.runtimes),
         &snapshot.support,
         world::catalog_present(snapshot),
-    )
+    );
+    for fact in &mut facts {
+        fact.flavour = world::registered_flavour(&snapshot.runtimes, fact.kind);
+    }
+    facts
 }
 
 /// The recommendation for `snapshot`, which must be ranked (`engine_ranking` filled): the shipped

@@ -10,8 +10,8 @@
 //! its figure is `decode_tokens / decode_seconds`.
 //!
 //! The figure joins the evidence of the tuning recipes as one `Evidence` made exactly as
-//! `engine_recommendation::library` makes one from a recipe: the rate, the engine the row runs and
-//! the build registered on it, and the rig it was taken on — here this PC itself, from the hardware
+//! `engine_recommendation::library` makes one from a recipe: the rate, the engine the row runs, the
+//! build registered on it and that build's variant, and the rig it was taken on — here this PC itself, from the hardware
 //! inventory (its largest card, its card count, its system memory). The pair recommendation's speed
 //! code (`speed`) chooses among the figures as it always does: the median of the build the person
 //! gets, in which this figure takes part like any other. **Only the pairs read the history**: the
@@ -84,6 +84,7 @@ struct Found<'a> {
     offer: &'a Offer,
     backend: BackendKind,
     build: String,
+    flavour: String,
     rate: f64,
 }
 
@@ -124,7 +125,7 @@ fn enough_use(profile: &ModelProfileHistory) -> bool {
 fn model_run_here<'a>(usage: &'a Usage<'_>, profile: &ModelProfileHistory) -> Option<Found<'a>> {
     let row = usage.models.iter().find(|row| row.key == profile.model)?;
     let backend = row.backend.parse::<BackendKind>().ok()?;
-    let build = registered_build(usage.engines, backend)?;
+    let (build, flavour) = registered_build(usage.engines, backend)?;
     let rate = profile.history.decode_tps?;
     let bytes = artifact_bytes(&row.artifact)?;
     let offer = usage
@@ -136,18 +137,18 @@ fn model_run_here<'a>(usage: &'a Usage<'_>, profile: &ModelProfileHistory) -> Op
         offer,
         backend,
         build,
+        flavour,
         rate,
     })
 }
 
-/// The build registered on the engine the row runs, as the engine ranking reads it. `None` when this
-/// PC has no registered build for it: the figure would have no build to speak for, and the person
-/// has no installation of that engine the recommendation could offer them.
-fn registered_build(engines: &[EngineFact], backend: BackendKind) -> Option<String> {
-    engines
-        .iter()
-        .find(|engine| engine.kind == backend)
-        .and_then(|engine| engine.installed.clone())
+/// The build registered on the engine the row runs, as the engine ranking reads it, and the variant
+/// of that build. `None` when this PC has no registered build for it: the figure would have no build
+/// to speak for, and the person has no installation of that engine the recommendation could offer
+/// them.
+fn registered_build(engines: &[EngineFact], backend: BackendKind) -> Option<(String, String)> {
+    let engine = engines.iter().find(|engine| engine.kind == backend)?;
+    Some((engine.installed.clone()?, engine.flavour.clone()))
 }
 
 /// The bytes of the model file a catalog row names, at the path the catalog resolves it to: one
@@ -168,14 +169,17 @@ fn is_the_row_file(offer: &Offer, artifact: &str, bytes: u64) -> bool {
     file.file_name() == named.file_name() && offer.size_bytes == Some(bytes)
 }
 
-/// The figure of one profile: the rate this PC answered at, the engine and the build of the row, and
+/// The figure of one profile: the rate this PC answered at, the engine, build and variant of the row, and
 /// the rig — this PC, from the hardware inventory. Every field of the recipe's `Evidence` is filled
 /// the same way; the struct names no place a figure came from, so this says no more.
 fn figure_of(usage: &Usage<'_>, profile: &ModelProfileHistory, found: &Found<'_>) -> Evidence {
     Evidence {
         backend: found.backend,
         build: found.build.clone(),
-        flavour: String::new(),
+        // The variant of the registered build, so that the figure joins the median of the
+        // recipes of the same build (`speaker_of` picks the fastest flavour): filed under no
+        // flavour, one figure of a mixed workload outranked every measurement of its build.
+        flavour: found.flavour.clone(),
         model: found.offer.model_key(),
         tokens_per_second: found.rate,
         measured_on: day_of_ms(profile.history.last_used_ms.unwrap_or_else(clock::unix_ms)),
@@ -264,14 +268,13 @@ pub(crate) struct Source<'a> {
 }
 
 /// Everything the kept figures are keyed by: the two files they are read from (one `metadata` call
-/// each) and what the snapshot already holds — the version registered on each engine as the engine
-/// ranking reads it, the candidates those files are matched against, and the rig of this PC that
+/// each) and what the snapshot already holds — the version and variant registered on each engine, the candidates those files are matched against, and the rig of this PC that
 /// every figure carries.
 #[derive(Clone, Debug, PartialEq)]
 struct Stamp {
     history: FileStamp,
     catalog: FileStamp,
-    runtimes: Vec<(BackendKind, String)>,
+    runtimes: Vec<(BackendKind, String, String)>,
     offers: Vec<(String, String, Option<u64>)>,
     rig: (Option<u64>, usize, Option<u64>),
 }
@@ -285,7 +288,10 @@ impl Stamp {
             runtimes: source
                 .engines
                 .iter()
-                .map(|engine| (engine.kind, engine.installed.clone().unwrap_or_default()))
+                .map(|engine| {
+                    let installed = engine.installed.clone().unwrap_or_default();
+                    (engine.kind, installed, engine.flavour.clone())
+                })
                 .collect(),
             offers: source
                 .offers

@@ -15,6 +15,7 @@ use crate::product::engine_recommendation::{
 };
 use crate::product::{
     BackendSupport, CatalogState, ModelSummary, ProductPlatform, ProductSnapshot,
+    RuntimeRegistration,
 };
 use std::path::Path;
 
@@ -29,6 +30,9 @@ pub(crate) struct EngineFact {
     pub(crate) installed: Option<String>,
     /// The build the person gets, which a measurement is compared against.
     pub(crate) reference: Option<String>,
+    /// The variant the registered runtime states (`cuda13`, `cuda-13.4`), empty when it states
+    /// none: the flavour a measurement of that runtime is filed under, as a recipe files its own.
+    pub(crate) flavour: String,
 }
 
 impl EngineFact {
@@ -120,9 +124,28 @@ pub(crate) fn engine_facts(
                     })
                     .flatten(),
                 reference: reference_build(rank.backend, registered, &rank.route, &platform),
+                flavour: String::new(),
             }
         })
         .collect()
+}
+
+/// The variant of the runtime registered for `kind` that `registered_engines` names the version of
+/// (the first): what its folder names after the version, as a managed install names it
+/// (`InstallPlan::folder`: `0.1.57-cuda13`, `b11960-cuda-13.4`). Empty when there is no such
+/// runtime or its folder names no variant (an adopted one, the processor build). Reads no disk.
+pub(crate) fn registered_flavour(runtimes: &[RuntimeRegistration], kind: BackendKind) -> String {
+    runtimes
+        .iter()
+        .find(|runtime| runtime.backend.parse::<BackendKind>().ok() == Some(kind))
+        .and_then(|runtime| {
+            let folder = runtime.runtime_dir.as_ref()?.file_name()?.to_str()?;
+            let variant = folder
+                .strip_prefix(runtime.version.as_str())?
+                .strip_prefix('-')?;
+            Some(variant.to_owned())
+        })
+        .unwrap_or_default()
 }
 
 /// Whether the snapshot's catalog file is there.
