@@ -254,6 +254,9 @@ pub enum ProductError {
     ArtifactMissing { path: PathBuf },
     #[error("the model artifact path is missing")]
     ArtifactPathUnknown,
+    /// The file is already the model of another card: a second card would run the same file twice.
+    #[error("{} is already the model `{key}`; open that card instead of adding the file again", path.display())]
+    ModelFileTaken { path: PathBuf, key: String },
     #[error("inspect selected artifact {}: {source}", path.display())]
     InspectArtifact {
         path: PathBuf,

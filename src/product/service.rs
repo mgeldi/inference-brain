@@ -1909,6 +1909,8 @@ mod autostart_tests;
 mod adopt_path_tests;
 #[cfg(test)]
 mod driver_tests;
+#[cfg(test)]
+mod model_file_taken_tests;
 #[cfg(all(test, unix))]
 mod readopt_tests;
 #[cfg(all(test, unix))]

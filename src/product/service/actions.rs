@@ -176,6 +176,15 @@ impl ProductService {
                 path: draft.artifact.clone(),
             });
         }
+        // WIN-144: the same file a second time gave a second card (`…-2`) with no word.
+        if draft.model_ref.is_none()
+            && let Some(key) = holder_of_file(&operation.text()?, &draft.artifact, &draft.key)
+        {
+            return Err(ProductError::ModelFileTaken {
+                path: draft.artifact.clone(),
+                key,
+            });
+        }
         // The row says what the file says it is: its quantisation is in its header, and the name
         // and the repository of a file the library ships are the library's.
         let draft = with_library_name(with_file_quant(draft.clone()));
@@ -308,6 +317,25 @@ pub(super) fn registered_artifact(text: &str, key: &str) -> Option<PathBuf> {
     } else {
         PathBuf::from(model_dir).join(artifact)
     })
+}
+
+/// The key of the card, other than `key`, whose model is the file `artifact`: a row that is not
+/// archived and names that file, relative to `model_dir` or absolute, the same file by its real
+/// path. `None` when no other card holds it, and for a catalog this cannot read.
+pub(super) fn holder_of_file(text: &str, artifact: &Path, key: &str) -> Option<String> {
+    let root = text.parse::<toml::Table>().ok()?;
+    let rows = root.get("models")?.as_array()?;
+    let wanted = crate::platform::fs::canonical_path(artifact).ok()?;
+    rows.iter()
+        .filter(|row| row.get("archive").is_none())
+        .filter_map(|row| row.get("key").and_then(toml::Value::as_str))
+        .filter(|other| *other != key)
+        .find(|other| {
+            registered_artifact(text, other)
+                .and_then(|path| crate::platform::fs::canonical_path(&path).ok())
+                .is_some_and(|path| path == wanted)
+        })
+        .map(str::to_owned)
 }
 
 /// The libraries of the PC as the plan of `backend` reads them: `read` scans them for llama.cpp,
