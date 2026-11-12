@@ -159,17 +159,17 @@ function find(items: readonly ModelItem[], key: string): ModelItem {
 }
 
 describe('the words of a served verdict', () => {
-  it('a placed row short only of Windows commit is tight, not "does not fit", with the shared caution words', async () => {
+  it('a placed row short only of Windows commit (a fixed page file) is tight, not "does not fit", with the shared caution words', async () => {
     const tight = { ...served('system_memory', OFFLOAD), commit_tight: { needs_mib: 78592, free_mib: 76186 } };
     const { items } = await withFits({ [ITEM]: tight });
     const item = find(items, ITEM);
     expect(item.fit.kind).toBe('system');
     const en = verdictOf(item, createI18n('en'));
     expect(en.tone).toBe('tight');
-    expect(en.label).toContain('Needs about 77 GB of memory reservation (commit) from Windows, 74 GB are free');
-    expect(en.label).toContain('Windows can enlarge the page file');
-    expect(verdictOf(item, createI18n('de')).label).toContain('Braucht etwa 77 GB Speicherreservierung (Commit) von Windows, frei sind 74 GB');
-    expect(verdictOf(item, createI18n('de')).label).toContain('Windows die Auslagerungsdatei vergrößern kann');
+    expect(en.label).toContain('The model needs about 77 GB of it and of the system memory together, and Windows can provide 74 GB right now');
+    expect(en.label).toContain('Windows may not enlarge the page file on this PC');
+    expect(verdictOf(item, createI18n('de')).label).toContain('Das Modell braucht etwa 77 GB davon und vom Arbeitsspeicher zusammen, bereitstellen kann Windows gerade 74 GB');
+    expect(verdictOf(item, createI18n('de')).label).toContain('Windows darf die Auslagerungsdatei auf diesem PC nicht vergrößern');
   });
 
   it('a placed row with a short screen reserve keeps its verdict and tone and adds the figures, and the commit caution comes first', async () => {
@@ -183,7 +183,7 @@ describe('the words of a served verdict', () => {
     expect(verdictOf(item, createI18n('de')).label).toContain('700 MiB angegeben, die Einrichtung nimmt 2.037 MiB');
     const both = { ...short, commit_tight: { needs_mib: 78592, free_mib: 76186 } };
     const first = find((await withFits({ [ITEM]: both })).items, ITEM);
-    expect(verdictOf(first, createI18n('en')).label).toContain('Windows can enlarge the page file');
+    expect(verdictOf(first, createI18n('en')).label).toContain('Windows may not enlarge the page file on this PC');
   });
 
   it('`does_not_fit` says by how much, in both languages, and the bar says the same', async () => {

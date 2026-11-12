@@ -83,10 +83,10 @@ export const recommend = {
     cpuBuild: 'Uses the processor: {why}',
   },
   caution: {
-    lead: 'Tight memory reservation.',
+    lead: 'Page file too small.',
     commitTight:
-      'Needs about {needs} GB of memory reservation (commit) from Windows, {free} GB are free. The model usually still starts because Windows can enlarge the page file, but it then leaves almost no reserve.',
-    help: 'What helps: close other programs or enlarge the page file. A smaller variant leaves more reserve.',
+      'Windows may not enlarge the page file on this PC. The model needs about {needs} GB of it and of the system memory together, and Windows can provide {free} GB right now.',
+    help: 'What helps: set the page file to “automatically manage” in the Windows settings, or choose a smaller variant.',
   },
   compact: '{quality} · {speed} · {memory} · {size}',
   why: {

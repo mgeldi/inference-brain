@@ -190,6 +190,20 @@ pub(crate) struct HostMemory {
     pub(crate) available_bytes: Option<u64>,
     /// Commit charge still available (Windows `ullAvailPageFile`); `None` elsewhere.
     pub(crate) commit_available_bytes: Option<u64>,
+    /// Whether the commit limit is fixed (`platform::pagefile`): `Some(false)` where Windows may
+    /// grow the page file, `None` where it cannot be read and on other systems.
+    pub(crate) commit_limit_fixed: Option<bool>,
+}
+
+impl HostMemory {
+    /// The commit still available where it is a limit a launch can run into: only with a fixed
+    /// commit limit. A page file Windows manages grows when the charge reaches it (measured: 6 to
+    /// 20 GiB while the largest Strata model started, the system stayed usable), and a setting that
+    /// cannot be read says nothing, so neither answers a figure a caution could be drawn from.
+    pub(crate) fn limiting_commit_bytes(&self) -> Option<u64> {
+        self.commit_available_bytes
+            .filter(|_| self.commit_limit_fixed == Some(true))
+    }
 }
 
 /// The host's memory, from the file the kernel keeps it in; `None` where the system names none.
@@ -212,9 +226,10 @@ pub(crate) fn host_memory() -> Option<HostMemory> {
     (read != 0 && status.ullTotalPhys > 0).then_some(HostMemory {
         total_bytes: status.ullTotalPhys,
         available_bytes: Some(status.ullAvailPhys),
-        // The commit still available to this process: a system-managed page file that could grow
-        // is not counted, and a running model's charge is already taken out of it.
+        // The commit still available to this process: a page file that could grow is not counted,
+        // and a running model's charge is already taken out of it.
         commit_available_bytes: Some(status.ullAvailPageFile),
+        commit_limit_fixed: crate::platform::pagefile::commit_limit_fixed(),
     })
 }
 
@@ -227,6 +242,7 @@ fn host_memory_at(path: &Path) -> Option<HostMemory> {
         total_bytes: meminfo_bytes(&text, "MemTotal")?,
         available_bytes: meminfo_bytes(&text, "MemAvailable"),
         commit_available_bytes: None,
+        commit_limit_fixed: None,
     })
 }
 

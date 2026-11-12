@@ -20,7 +20,8 @@ use crate::units::Mib;
 const BYTES_PER_MIB: u64 = 1024 * 1024;
 
 /// The figures of one reading, in MiB: the installed size and what stands in use (the two numbers
-/// of the `host` component), and the commit still free, which only a row's `fit` uses.
+/// of the `host` component), and the commit still free where the commit limit is fixed
+/// (`HostMemory::limiting_commit_bytes`), which only a row's `fit` uses.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(super) struct Figures {
     pub(super) total_mib: Option<u64>,
@@ -41,7 +42,7 @@ pub(super) fn figures(memory: Option<HostMemory>) -> Figures {
     Figures {
         total_mib: Some(total.get()),
         used_mib: used.map(Mib::get),
-        commit_free_mib: memory.commit_available_bytes.map(|bytes| mib(bytes).get()),
+        commit_free_mib: memory.limiting_commit_bytes().map(|bytes| mib(bytes).get()),
     }
 }
 

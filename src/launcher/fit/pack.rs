@@ -44,6 +44,7 @@
 //! commit   = dense + kv_window + projector + draft_head + allowance + kv_pinned + table_in_ram
 //!            + engine_host + (arena: expert + on_card  |  mapping: on_card)
 //! commit_tight   iff  the row is placed (gpu or system_memory), the host reports its free commit
+//!                     (only with a fixed commit limit: `HostMemory::limiting_commit_bytes`)
 //!                     and  commit > commit_free        (the verdict stays the placement's)
 //! ```
 //!

@@ -76,6 +76,8 @@ mod judge_tests;
 #[cfg(test)]
 mod membw_tests;
 #[cfg(test)]
+mod pagefile_caution_tests;
+#[cfg(test)]
 mod prepared_tests;
 #[cfg(test)]
 mod rank_gaps_tests;
@@ -105,7 +107,7 @@ mod wire_tests;
 use super::engine_recommendation::{self, Machine};
 use super::types::ProductSnapshot;
 use crate::model_history::{self, ModelProfileHistory};
-use crate::platform::machine::host_memory;
+use crate::platform::machine::{HostMemory, host_memory};
 use calibrate::Calibration;
 use std::path::Path;
 use world::World;
@@ -174,11 +176,17 @@ pub(crate) fn recommend_snapshot(
         free_disk_bytes: world::free_disk_bytes(&snapshot.paths.models),
         system_gbps,
         // Read once, here, with no lock held: the free commit is a fact of the host the pools stand for.
-        commit_free_mib: host_memory()
-            .and_then(|memory| memory.commit_available_bytes)
-            .map(|bytes| bytes / 1_048_576),
+        commit_free_mib: limiting_commit_mib(host_memory()),
     };
     recommend_on(snapshot, library, recipes, host)
+}
+
+/// The free commit a pair's caution is judged against, MiB: only where the commit limit is fixed
+/// (`HostMemory::limiting_commit_bytes`), so a page file Windows grows by itself cautions nothing.
+fn limiting_commit_mib(memory: Option<HostMemory>) -> Option<u64> {
+    memory?
+        .limiting_commit_bytes()
+        .map(|bytes| bytes / 1_048_576)
 }
 
 /// The facts of the host the recommendation is judged on, read at the edge: a test states its own

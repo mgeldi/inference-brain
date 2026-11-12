@@ -686,15 +686,17 @@ on the backend. Four rules, in the words the rows use:
   `--ple-io ram`, and under the arena every expert) is judged against
   the host's **total** memory less the engine's own 4 GiB headroom; the engine itself judges
   against the memory *available*, so a busy host can still refuse a launch this rule calls
-  `system_memory`. On Windows the daemon also reads the commit still free (`ullAvailPageFile`) and
+  `system_memory`. On Windows with a fixed commit limit (a page file of one size, or none:
+  `platform::pagefile`) the daemon also reads the commit still free (`ullAvailPageFile`) and
   charges the launch against it: the dense part, the KV window, the projector, the draft head,
   the allowance, the pinned KV and a locked table, a fixed 2400 MiB for the engine's host process
   (measured on Strata 0.1.57 with three models: the engine's private commit stood 2.42 to 2.44 GiB
   above the sum without it), plus under the arena every expert and the
   experts the card's cache holds besides, or under `--mmap-experts` only the experts the card holds
   (WDDM charges card allocations to the commit as well); a launch past the free commit keeps the
-  verdict RAM and VRAM give it and carries `commit_tight` (below), since Windows may grow the page
-  file by itself and start it anyway, and a host that reports none (Linux) leaves the rule as it is. The projector of these rows is read by the flag the engine's artifact table
+  verdict RAM and VRAM give it and carries `commit_tight` (below); a page file Windows manages grows
+  by itself, so it, a setting that cannot be read and a host that reports none (Linux) leave the
+  rule as it is. The projector of these rows is read by the flag the engine's artifact table
   declares it under (`--mmproj`, which the Strata adapter writes for a `--vision` launch from the
   row's `mmproj`); Strata names no knob field for it, and an engine whose artifact table names no
   projector — PolyStrata among them — has none.
@@ -762,9 +764,10 @@ daemon did not judge" and answers `unknown` for every row.
 
 The host's free commit is a figure of the same judging, and it stands in no object. A placed Pack
 row (`gpu` or `system_memory`) whose launch charges more commit than the host has free carries
-`fit.commit_tight`, `{"needs_mib": N, "free_mib": M}`, beside its unchanged verdict: it may start if
-Windows grows the page file, and it leaves almost no reservation for other programs. The field is
-absent on every other row, on a host that reports no commit (Linux), where the commit suffices and
+`fit.commit_tight`, `{"needs_mib": N, "free_mib": M}`, beside its unchanged verdict: the page file
+has a fixed size and Windows cannot enlarge it. The field is absent on every other row, on a host
+whose page file Windows manages or whose setting cannot be read, on a host that reports no commit
+(Linux), where the commit suffices and
 where RAM or VRAM already make the row `does_not_fit`. A client words it as the pair caution
 `commit_tight` is worded, in whole GB, the need rounded up and the free part rounded down.
 

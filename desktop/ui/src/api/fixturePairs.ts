@@ -14,7 +14,7 @@
 //   none      no card and 5 GB: nothing on the list fits, for want of memory
 //   disk      the 32 GB card, with 1.2 GB of disk space left: nothing fits, for want of disk space
 //   measured  card32, with the speed of the top measured on another build of its engine than the one installed
-//   strata    card32 with the free Windows commit short (Swift carries the caution: 78592 MiB needed, 75776 MiB free), and a pair of an engine that needs the model prepared first (set up by hand)
+//   strata    card32 with a fixed-size page file and the free Windows commit short (Swift carries the caution: 78592 MiB needed, 75776 MiB free), and a pair of an engine that needs the model prepared first (set up by hand)
 //   off       a build whose library has no recommendation at all
 import { NO_PAIRS, PairRecommendationSchema, type PairRecommendation } from './pairs';
 import type { ProductSnapshot } from './types';
@@ -302,7 +302,7 @@ const SWIFT_MEASURED: Measured = { kind: 'measured', tokens_per_second: 118.7, b
 /** gpt-oss 20B on llama.cpp b11960 (cuda 13.4) on a PC of that card, 2026-11-03. */
 const GPT_OSS_MEASURED: Measured = { kind: 'measured', tokens_per_second: 426.5, build: 'b11960', flavour: 'cuda-13.4', build_differs: false, measured_on: '2026-11-03', vram_mib: 32607, gpu_count: 1, ram_mib: 93184 };
 
-/** The caution of a pack pair when the free Windows commit is short (`commit_tight`): the figures of the native run. */
+/** The caution of a pack pair when the page file has a fixed size and the free Windows commit is short (`commit_tight`); a page file Windows manages never carries it. The figures of the native run. */
 const COMMIT_TIGHT = [{ kind: 'commit_tight', needs_mib: 78592, free_mib: 75776 }] as const;
 
 interface Row {

@@ -33,8 +33,8 @@ project is pre-1.0, and the Windows installer is an unsigned preview that was te
 1. **It checks your PC.** The setup reads the memory of your graphics card and your system memory.
 2. **It recommends.** It picks one engine and one model that fit, and lists a recommended model for
    each other engine. Each recommendation states its basis: measured on the same hardware, the
-   maintainer's recommendation, or estimated. On Windows it warns when a model would leave too
-   little memory reservation (commit) free.
+   maintainer's recommendation, or estimated. On Windows it warns when the page file has a fixed size
+   that is too small for a model.
 3. **One button sets it up.** With your go-ahead it installs the engine, downloads the model and
    starts it. An engine install alone never downloads model weights.
 4. **One address for your apps.** Chat apps, SDKs and agent tools use one OpenAI-style base URL

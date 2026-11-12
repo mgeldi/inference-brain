@@ -16,8 +16,8 @@ use super::registry::wide;
 use crate::platform::machine::DisplayAdapter;
 use std::ffi::OsStr;
 use windows_sys::Win32::System::Registry::{
-    HKEY_LOCAL_MACHINE, RRF_RT_REG_BINARY, RRF_RT_REG_DWORD, RRF_RT_REG_QWORD, RRF_RT_REG_SZ,
-    RegGetValueW,
+    HKEY_LOCAL_MACHINE, REG_ROUTINE_FLAGS, RRF_RT_REG_BINARY, RRF_RT_REG_DWORD,
+    RRF_RT_REG_MULTI_SZ, RRF_RT_REG_QWORD, RRF_RT_REG_SZ, RegGetValueW,
 };
 
 /// The key that lists the adapters, below `HKEY_LOCAL_MACHINE`.
@@ -110,6 +110,24 @@ fn adapter_at(
 /// The `REG_SZ` value `value` of `key`, without its terminator; `None` where it is not there, is
 /// not text, or is more than [`TEXT_LIMIT`] bytes.
 fn read_text(key: &str, value: &str) -> Option<String> {
+    read_typed(key, value, RRF_RT_REG_SZ)
+}
+
+/// The lines of the `REG_MULTI_SZ` value `value` of `key` below the machine hive, empty ones left
+/// out; `None` as for [`read_text`]. The page file's settings are read with it
+/// (`platform::pagefile`).
+pub(crate) fn read_lines(key: &str, value: &str) -> Option<Vec<String>> {
+    let text = read_typed(key, value, RRF_RT_REG_MULTI_SZ)?;
+    Some(
+        text.split('\0')
+            .filter(|line| !line.trim().is_empty())
+            .map(str::to_owned)
+            .collect(),
+    )
+}
+
+/// The text value `value` of `key` of the kind `flags` names, without its terminators.
+fn read_typed(key: &str, value: &str, flags: REG_ROUTINE_FLAGS) -> Option<String> {
     let (key, value) = (wide(OsStr::new(key)), wide(OsStr::new(value)));
     // The first round asks for the size, the next reads; a value that grew in between is asked for
     // again, a few times.
@@ -130,7 +148,7 @@ fn read_text(key: &str, value: &str) -> Option<String> {
                 HKEY_LOCAL_MACHINE,
                 key.as_ptr(),
                 value.as_ptr(),
-                RRF_RT_REG_SZ,
+                flags,
                 std::ptr::null_mut(),
                 data,
                 &mut asked,

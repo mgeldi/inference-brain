@@ -29,6 +29,7 @@ fn host(total_gib: u64, available: Option<u64>) -> Option<HostMemory> {
         total_bytes: total_gib * GIB,
         available_bytes: available.map(|gib| gib * GIB),
         commit_available_bytes: None,
+        commit_limit_fixed: None,
     })
 }
 

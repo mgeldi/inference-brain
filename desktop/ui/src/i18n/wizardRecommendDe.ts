@@ -82,10 +82,10 @@ export const recommendDe: Catalog['wizard']['recommend'] = {
     cpuBuild: 'Nutzt den Prozessor: {why}',
   },
   caution: {
-    lead: 'Knappe Speicherreservierung.',
+    lead: 'Auslagerungsdatei zu klein.',
     commitTight:
-      'Braucht etwa {needs} GB Speicherreservierung (Commit) von Windows, frei sind {free} GB. Meist startet das Modell trotzdem, weil Windows die Auslagerungsdatei vergrößern kann, lässt dann aber kaum Reserve.',
-    help: 'Das hilft: andere Programme schließen oder die Auslagerungsdatei vergrößern. Eine kleinere Variante lässt mehr Reserve.',
+      'Windows darf die Auslagerungsdatei auf diesem PC nicht vergrößern. Das Modell braucht etwa {needs} GB davon und vom Arbeitsspeicher zusammen, bereitstellen kann Windows gerade {free} GB.',
+    help: 'Das hilft: die Auslagerungsdatei in den Windows-Einstellungen auf „automatisch verwalten“ stellen oder eine kleinere Variante wählen.',
   },
   compact: '{quality} · {speed} · {memory} · {size}',
   why: {

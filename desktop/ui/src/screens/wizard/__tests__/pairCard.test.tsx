@@ -93,13 +93,13 @@ describe('the order of the chosen card', () => {
 describe('the commit caution beside a card', () => {
   const cautious: Pair = { ...base, cautions: [{ kind: 'commit_tight', needs_mib: 78533, free_mib: 79462 }] };
 
-  it('is a warning with a lead, about the memory reservation and not about fitting, in both languages', () => {
+  it('is a warning with a lead, about the fixed page file and not about fitting, in both languages', () => {
     const en = html(cautious, true);
     expect(en).toContain('bg-warn-soft');
-    expect(en).toContain('Tight memory reservation.');
-    expect(en).toContain('Needs about 77 GB of memory reservation (commit) from Windows, 77 GB are free.');
+    expect(en).toContain('Page file too small.');
+    expect(en).toContain('The model needs about 77 GB of it and of the system memory together, and Windows can provide 77 GB right now.');
     expect(en.slice(en.indexOf('data-caution'))).not.toMatch(/fit|RAM/);
-    expect(html(cautious, true, 'de')).toContain('Knappe Speicherreservierung.');
+    expect(html(cautious, true, 'de')).toContain('Auslagerungsdatei zu klein.');
     expect(html(base, true)).not.toContain('bg-warn-soft');
   });
 });

@@ -217,8 +217,8 @@ for (const lang of ['en', 'de'] as const) {
     await open(page, 'pairs=strata', 'dark', lang);
     const caution = page.locator('[data-caution="commit_tight"]');
     await expect(caution).toHaveCount(1);
-    await expect(caution).toContainText(lang === 'de' ? 'Braucht etwa 77 GB Speicherreservierung (Commit) von Windows, frei sind 74 GB' : 'Needs about 77 GB of memory reservation (commit) from Windows, 74 GB are free');
-    await expect(caution).toContainText(lang === 'de' ? 'andere Programme schließen' : 'close other programs');
+    await expect(caution).toContainText(lang === 'de' ? 'Das Modell braucht etwa 77 GB davon und vom Arbeitsspeicher zusammen, bereitstellen kann Windows gerade 74 GB' : 'The model needs about 77 GB of it and of the system memory together, and Windows can provide 74 GB right now');
+    await expect(caution).toContainText(lang === 'de' ? 'automatisch verwalten' : 'automatically manage');
     await expect(cards(page, lang).first()).toBeChecked();
     await expect(primary(page)).toBeEnabled();
     // The pair of another engine can be chosen instead, and the button follows.

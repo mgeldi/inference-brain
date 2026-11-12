@@ -17,6 +17,7 @@ pub(crate) mod gpu;
 pub(crate) mod host;
 pub(crate) mod ipc;
 pub(crate) mod machine;
+pub(crate) mod pagefile;
 pub(crate) mod paths;
 pub(crate) mod process;
 pub(crate) mod render;

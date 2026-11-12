@@ -331,9 +331,12 @@ recommendation when the library has a top pair for either purpose, and at the mo
 has none. When no model of the list fits, the step says why (the memory, the disk space or an
 unreadable memory) and "Choose manually" is its one way on.
 
-When Windows has little commit left (the memory reservation the system grants, which a model on the
-card also uses up), a pair that needs more than is free, with 4 GiB to spare, is still offered with a
-caution: it is never the top while a pair without one exists, and the list per engine still shows it.
+When the page file has a fixed size (or there is none), Windows cannot enlarge its commit (the
+memory reservation the system grants, which a model on the card also uses up): a pair that needs more
+than is free, with 4 GiB to spare, is still offered with a caution ("Page file too small"): it is
+never the top while a pair without one exists, and the list per engine still shows it. A page file
+Windows manages grows by itself (measured: 6 to 20 GiB while the largest Strata model started, and
+back afterwards), so it cautions nothing, and neither does a setting that cannot be read.
 
 The setup's first write, installing or adopting an engine, makes the catalog: a starter
 (`schema = 2`, no model) in the file `app.toml` names as `config`, else in the directory
