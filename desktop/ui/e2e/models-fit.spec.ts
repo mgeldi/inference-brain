@@ -112,7 +112,7 @@ test.describe('the daemon\'s word is what the page says', () => {
       card: CARD,
     });
     await expect(card(page, 'Borealis 27B')).toContainText('Does not fit');
-    await expect(card(page, 'Ember Flash')).toContainText('Uses system memory, slower');
+    await expect(card(page, 'Ember Flash')).toContainText('Also uses system memory');
     await expect(card(page, 'Halo E4B')).toContainText('Not judged yet');
     await expect(card(page, 'Aster 35B-A3B')).toContainText('Fits the graphics card');
     const glyphs = async (name: string): Promise<string[]> =>
@@ -132,7 +132,7 @@ test.describe('the daemon\'s word is what the page says', () => {
     }
     // The suggestions under the cards carry their own recipe fit; the cards are the models' rows.
     await expect(cards(page).getByText('Fits the graphics card')).toHaveCount(0);
-    await expect(cards(page).getByText('Uses system memory, slower')).toHaveCount(0);
+    await expect(cards(page).getByText('Also uses system memory')).toHaveCount(0);
     await expect(cards(page).getByText(/Does not fit/)).toHaveCount(0);
     await expect(card(page, 'Cinder 27B')).toContainText('Engine missing: vLLM is not installed');
     await settled(page);

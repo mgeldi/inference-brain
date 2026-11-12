@@ -168,14 +168,14 @@ test.describe('the verdicts', () => {
   test('say the fit the daemon judged in words and in a glyph, and the bar reads out its numbers', async ({ page }) => {
     await open(page, 'scenario=ready&lang=en');
     await expect(card(page, 'Aster 35B-A3B')).toContainText('Fits the graphics card');
-    await expect(card(page, 'Dune Scout 17B-16E')).toContainText('Uses system memory, slower');
+    await expect(card(page, 'Dune Scout 17B-16E')).toContainText('Also uses system memory');
     // The daemon judges every engine by its own rule (T-09G3): the PolyStrata pack whose experts
     // the card's cache cannot all hold is system memory, the vLLM row whose weights alone are past
     // its share of the card is too big, and the rows with no figures to place (Gale, whose file is
     // still downloading, and the FreeToken row that moves weights off its card, which no source
     // says by how much) are the ones the window says nothing about.
     await expect(card(page, 'Borealis 27B')).toContainText('Not judged yet');
-    await expect(card(page, 'Ember Flash')).toContainText('Uses system memory, slower');
+    await expect(card(page, 'Ember Flash')).toContainText('Also uses system memory');
     await expect(card(page, 'Fjord 120B')).toContainText('Does not fit · 34.4 GB too much');
     await expect(card(page, 'Cinder 27B')).toContainText('Engine missing: vLLM is not installed');
 

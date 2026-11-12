@@ -150,7 +150,7 @@ export const wizard = {
     verdict: {
       fits: 'Fits as measured',
       lowered: 'Fits with {size} of memory',
-      system: 'Uses system memory, slower',
+      system: 'Also uses system memory',
       needsBuild: 'Needs the {build} build',
       unknown: 'Fit not worked out yet',
     },

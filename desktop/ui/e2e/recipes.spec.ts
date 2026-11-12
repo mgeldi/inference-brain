@@ -224,7 +224,7 @@ test.describe('the suggestions of Models', () => {
     ]);
     await expect(row(page, 'Cedar 14B')).toContainText('Fits as measured');
     await expect(row(page, 'Borealis 27B')).toContainText('Fits with 64K of memory');
-    await expect(row(page, 'Dune Scout 17B-16E')).toContainText('Uses system memory, slower');
+    await expect(row(page, 'Dune Scout 17B-16E')).toContainText('Also uses system memory');
     await expect(row(page, 'Fjord 120B')).toContainText('Needs the turboquant build');
     // The size is what the recipe states; the row of a model that is here says what is on disk.
     await expect(row(page, 'Cedar 14B')).toContainText('9.8 GB');

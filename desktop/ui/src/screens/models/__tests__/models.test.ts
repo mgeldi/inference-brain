@@ -208,7 +208,7 @@ describe('the words of a row', () => {
       throw new Error('rows of the ready scenario');
     }
     expect(verdictOf(aster, en)).toEqual({ tone: 'good', label: 'Fits the graphics card' });
-    expect(verdictOf(dune, de)).toEqual({ tone: 'half', label: 'Nutzt Arbeitsspeicher, langsamer' });
+    expect(verdictOf(dune, de)).toEqual({ tone: 'half', label: 'Nutzt auch Arbeitsspeicher' });
     // The Stream rule's verdict on a FreeToken row that moves weights off the card: no source says
     // where they stand, so the daemon served `unknown` and no parts.
     expect(verdictOf(borealis, en)).toEqual({ tone: 'idle', label: 'Not judged yet' });

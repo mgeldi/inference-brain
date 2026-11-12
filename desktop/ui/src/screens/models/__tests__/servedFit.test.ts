@@ -210,7 +210,7 @@ describe('the words of a served verdict', () => {
   it('`system_memory` and `gpu` keep their words, and the bar reads the parts', async () => {
     const { items } = await withFits({ [ITEM]: served('system_memory', OFFLOAD), 'aster-35b-a3b': served('gpu', RESIDENT) });
     const en = createI18n('en');
-    expect(verdictOf(find(items, ITEM), en)).toEqual({ tone: 'half', label: 'Uses system memory, slower' });
+    expect(verdictOf(find(items, ITEM), en)).toEqual({ tone: 'half', label: 'Also uses system memory' });
     expect(barLabel(find(items, ITEM), en)).toBe('3 GB on the graphics card, 64 GB in memory');
     expect(verdictOf(find(items, 'aster-35b-a3b'), en)).toEqual({ tone: 'good', label: 'Fits the graphics card' });
   });

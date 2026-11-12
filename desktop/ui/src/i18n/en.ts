@@ -241,7 +241,7 @@ export const en = {
     },
     fit: {
       gpu: 'Fits the graphics card',
-      system: 'Uses system memory, slower',
+      system: 'Also uses system memory',
       tooBig: 'Does not fit · {over} too much',
       noFit: 'Does not fit',
       engineMissing: 'Engine missing: {engine} is not installed',

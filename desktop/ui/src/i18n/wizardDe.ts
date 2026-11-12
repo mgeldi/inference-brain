@@ -150,7 +150,7 @@ export const wizardDe: Catalog['wizard'] = {
     verdict: {
       fits: 'Passt wie gemessen',
       lowered: 'Passt mit {size} Gedächtnis',
-      system: 'Nutzt Arbeitsspeicher, langsamer',
+      system: 'Nutzt auch Arbeitsspeicher',
       needsBuild: 'Braucht den Build {build}',
       unknown: 'Passform noch nicht berechnet',
     },

@@ -240,7 +240,7 @@ export const de: Catalog = {
     },
     fit: {
       gpu: 'Passt auf die Grafikkarte',
-      system: 'Nutzt Arbeitsspeicher, langsamer',
+      system: 'Nutzt auch Arbeitsspeicher',
       tooBig: 'Passt nicht · {over} zu viel',
       noFit: 'Passt nicht',
       engineMissing: 'Engine fehlt: {engine} nicht installiert',
