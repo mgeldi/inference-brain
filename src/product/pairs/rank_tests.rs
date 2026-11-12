@@ -302,6 +302,17 @@ fn a_prepared_model_with_download_facts_is_routed_like_a_gguf_one() {
         because: ManualBecause::NeedsPreparedModel,
     };
     assert_eq!(route(&prepared_file("")), by_hand);
+    // A step that needs what no installed runtime carries (llama.cpp's gguf-py) is never a button:
+    // the one button would end in a failed preparation.
+    let needs = PREPARED_TAIL.replace(
+        "makes = \"{work}/pack\"\n",
+        "makes = \"{work}/pack\"\nneeds = [\"gguf-py\"]\n",
+    );
+    assert_ne!(needs, PREPARED_TAIL);
+    assert_eq!(route(&prepared_file(&needs)), by_hand);
+    // A need the product does not know is refused when the file is read.
+    let unknown = needs.replace("gguf-py", "a-compiler");
+    assert!(check::parse("p.toml", &prepared_file(&unknown)).is_err());
 }
 
 #[test]
@@ -321,7 +332,9 @@ fn an_installed_engine_counts_as_usable_and_at_most_one_pair_is_listed_by_hand()
     fixture.registered = vec![(BackendKind::Strata, "0.1.55".to_owned())];
     let recommendation = recommended(&fixture, &offers);
     let general = list(&recommendation, Purpose::General);
-    assert_eq!(ids(&general.manual), ["example-moe"]);
+    // The first pair by hand in the file order: the shipped UD-IQ4_XS, whose preparation needs
+    // gguf-py, comes before the two of the data directory.
+    assert_eq!(ids(&general.manual), ["strata-unsloth-ud-iq4-xs"]);
     assert_eq!(
         general.manual[0].engine_installed.as_deref(),
         Some("0.1.55")

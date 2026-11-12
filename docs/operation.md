@@ -466,8 +466,11 @@ came without stalls and nothing failed (the desktop itself was not tried). On
 right after ready), which is what `pairs/measured/` ships: IQ3_S 100.9 tokens per second (its first two
 answers slowed while the page file grew; 15 later prompts gave a median of about 119), IQ3_XXS 133.4
 (`strata-swift-1-5-iq3-xxs`, the curated faster pick of a 32 GB card with 90 GB of RAM) and Unsloth's
-UD-IQ4_XS 107.1 (`strata-unsloth-ud-iq4-xs`, the curated better-answers pick of that class; measured with
-its table's shard passed by hand, which the launch now finds itself). IQ3_S stays the top pick. Not
+UD-IQ4_XS 107.1 (`strata-unsloth-ud-iq4-xs`; measured with
+its table's shard passed by hand, which the launch now finds itself). IQ3_S stays the top pick.
+UD-IQ4_XS is listed to set up by hand, never as a button: its preparation (`iq_pack.py
+--compat-bf16`) needs llama.cpp's gguf-py, which no Strata release carries and the product does not
+install, so the one button ended in a failed preparation on 2026-11-12. Not
 verified on other NVIDIA cards. A PC with no NVIDIA card, a driver
 below 575.51 or a card below compute capability 6.0 is told so before anything is downloaded and can
 adopt an existing Strata instead. The build reads as unverified rather than tested on the Engines screen,

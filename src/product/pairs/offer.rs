@@ -77,6 +77,12 @@ impl Offer {
         !self.prepare.is_empty()
     }
 
+    /// Whether the product can run every preparation step with the runtime alone: a step that
+    /// needs more (`needs`) leaves the model to be prepared by hand.
+    pub(crate) fn prepares_by_itself(&self) -> bool {
+        self.prepares() && self.prepare.iter().all(|step| step.needs.is_empty())
+    }
+
     /// The size of the model: its first file and every further file (the other shards), in bytes.
     pub(crate) fn total_bytes(&self) -> Option<u64> {
         let extras =

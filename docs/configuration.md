@@ -1454,7 +1454,8 @@ the same kind the engine with the better place in the engine ranking stays.
   comes, the candidate states its size and digest, and the engine is installed or installs by itself.
   Otherwise it is set up by hand, is listed (one such pair at most, never judged) and is explained by
   its cause: the engine needs the model prepared for it (Strata does, unless the candidate states
-  `prepare` steps, which the one button runs: the shipped Swift 1.5 IQ3_S does), or its route is a guided walk
+  `prepare` steps that need nothing beyond the runtime (`needs`), which the one button runs: the
+  shipped Swift 1.5 IQ3_S does, Unsloth's UD-IQ4_XS needs gguf-py and is by hand), or its route is a guided walk
   or adopt-only.
 - **The placement and the context.** The judge starts at `context` and halves while the result
   stays at or above `min_context`; the first context that fits is the offer. It tries, in order,
@@ -1642,6 +1643,7 @@ that are catalog keys, when `makes` is not `{work}/` and then such names, when a
 | `tool` | string | yes | none | The tool of the engine's runtime, `tools/<name>`. |
 | `args` | array of strings | no | empty | Its arguments, with the placeholders above. |
 | `makes` | string | yes | none | The file the step makes. A step is skipped when the file and its marker `<makes>.done` (written after the tool succeeded) exist; a file without the marker is removed and made again, and a tool that ends without making the file fails the preparation. |
+| `needs` | array of strings | no | empty | What the step needs that no runtime the product installs carries. One word so far, `gguf-py` (llama.cpp's Python package, which Strata's `iq_pack.py --compat-bf16` dequantizes with; upstream's own setup downloads it unpinned). A candidate with a step that names a need is set up by hand, never by the one button, and its card says it needs the model prepared; another word is refused when the file is read. |
 
 ### `[candidate.curated]`
 

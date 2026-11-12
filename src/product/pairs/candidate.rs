@@ -85,6 +85,19 @@ pub(crate) struct CandidatePrepare {
     #[serde(default)]
     pub(crate) args: Vec<String>,
     pub(crate) makes: String,
+    /// What the step needs that no runtime the product installs carries. A step with a need is not
+    /// run by the one button: the pair is set up by hand.
+    #[serde(default)]
+    pub(crate) needs: Vec<PrepareNeed>,
+}
+
+/// Something a preparation tool needs beside the engine's runtime.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub(crate) enum PrepareNeed {
+    /// llama.cpp's `gguf-py` package, which Strata's tools look for in `STRATA_GGUF_PY` or a
+    /// `third_party/llama.cpp` folder that upstream's own setup downloads (an unpinned archive).
+    GgufPy,
 }
 
 /// What a machine must have for the pair: system memory, and system memory plus the largest card.
