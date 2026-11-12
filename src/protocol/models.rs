@@ -92,6 +92,20 @@ pub(crate) struct FitDto {
     /// reports no commit (Linux), where the commit suffices and for every other rule.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub commit_tight: Option<FitCommitDto>,
+    /// Set on a Pack row that the card holds and that states a `--vram-reserve-mib` below the floor
+    /// the setup writes for this card (`launcher::fit::screen_reserve`). The verdict stays the
+    /// placement's; absent where the row states no reserve, the card is unread, or the rule has no
+    /// such reserve.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub reserve_short: Option<FitReserveDto>,
+}
+
+/// The reserve a Pack row states and the floor of its card, in MiB: the notice that a hand-written
+/// row keeps less for the desktop and the browser than the setup does.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub(crate) struct FitReserveDto {
+    pub stated_mib: u64,
+    pub floor_mib: u64,
 }
 
 /// What a launch charges the host's commit and what the host still has free, in MiB (the shape of

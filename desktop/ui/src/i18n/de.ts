@@ -247,6 +247,7 @@ export const de: Catalog = {
       notHere: 'Nicht auf diesem PC',
       remote: 'Läuft auf einem anderen Rechner',
       unknown: 'Noch nicht bewertet',
+      reserveShort: 'Reserve für Bildschirm und Browser: {stated} MiB angegeben, die Einrichtung nimmt {floor} MiB.',
     },
     bar: {
       placed: '{gpu} auf der Grafikkarte, {ram} im Arbeitsspeicher',

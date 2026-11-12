@@ -69,6 +69,9 @@ pub(crate) use resident::ResidentSplit;
 #[cfg(test)]
 mod pack_tests;
 mod rules;
+pub(crate) mod screen_reserve;
+#[cfg(test)]
+mod screen_reserve_tests;
 mod share;
 #[cfg(test)]
 mod share_tests;
@@ -201,17 +204,19 @@ pub(crate) fn fit_machine(memory: &MemoryFacts) -> FitMachineDto {
 /// them, and the parts. A row the supervisor worked no parts out for — nothing to place, no rule
 /// that judges this launch — is `unknown` and carries no split.
 pub(crate) fn row_fit(row: &ModelRowDto, memory: &MemoryFacts) -> FitDto {
-    let (split, verdict, commit_tight) = match row.fit_launch {
-        None => (None, FitVerdict::Unknown, None),
+    let (split, verdict, commit_tight, reserve_short) = match row.fit_launch {
+        None => (None, FitVerdict::Unknown, None, None),
         Some(FitLaunch { split, rule }) => (
             Some(rules::placed(rule, split, memory)),
             rules::verdict(rule, &split, memory),
             rules::commit_tight(rule, memory),
+            rules::reserve_short(rule, memory),
         ),
     };
     FitDto {
         verdict,
         split,
         commit_tight,
+        reserve_short,
     }
 }

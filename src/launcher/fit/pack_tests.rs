@@ -23,7 +23,7 @@ use crate::backend_kind::BackendKind;
 use crate::backend_kind::fit_rules::{ExpertCache, ExpertHold, PackFigures, PleIo};
 use crate::config::Config;
 use crate::launcher::preflight::{Holding, MemoryFacts};
-use crate::protocol::models::{FitCommitDto, FitVerdict, ModelRowDto};
+use crate::protocol::models::{FitCommitDto, FitReserveDto, FitVerdict, ModelRowDto};
 use crate::testkit::TempDir;
 
 /// The fixture's model: 8192 MiB of dense part and 4096 MiB of routed experts, in the tensor-info
@@ -97,6 +97,23 @@ fn a_strata_launch_the_card_holds_whole_verdicts_gpu() {
     assert!(
         row.vram_estimate_mib.is_none(),
         "the card's share of a pack launch is no figure the daemon has: the row states its parts"
+    );
+}
+
+#[test]
+fn a_placed_row_that_states_less_than_the_setup_reserve_carries_the_notice() {
+    // The row states 512 MiB on a 32768 MiB card, whose floor is 2048; the verdict is the
+    // placement's all the same.
+    let temp = TempDir::new("fit-pack");
+    let row = strata(&temp, "strata-auto", DENSE_MIB, EXPERT_MIB);
+    let fit = verdict_of(&row, &roomy());
+    assert_eq!(fit.verdict, FitVerdict::Gpu);
+    assert_eq!(
+        fit.reserve_short,
+        Some(FitReserveDto {
+            stated_mib: 512,
+            floor_mib: 2_048
+        })
     );
 }
 

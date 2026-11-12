@@ -41,7 +41,7 @@ use crate::backend_kind::fit_rules::{ExpertCache, ExpertHold, PackFigures, PleIo
 use crate::launch::estimate::{EstimateInput, EstimateParts, FIXED_MIB};
 use crate::launch::kv_size::KvSize;
 use crate::launch::projector::ProjectorBytes;
-use crate::launcher::fit::{pack, resident};
+use crate::launcher::fit::{pack, resident, screen_reserve};
 use crate::launcher::preflight::{Holding, MemoryFacts, MemoryReading};
 use crate::product::engine_recommendation::Machine;
 use crate::product::service::hf::SPACE_MARGIN_BYTES;
@@ -49,12 +49,12 @@ use crate::protocol::models::FitVerdict;
 
 const MIB: u64 = 1_048_576;
 
-/// The least the card keeps for the desktop and the browser, in MiB. A comfort rule of the
-/// recommendation, not a fit rule.
-pub(crate) const CARD_RESERVE_MIN_MIB: u64 = 1_024;
+/// The least the card keeps for the desktop and the browser, in MiB: the floor of
+/// `launcher::fit::screen_reserve`, which also flags a hand-written row below it.
+pub(crate) const CARD_RESERVE_MIN_MIB: u64 = screen_reserve::SCREEN_RESERVE_MIN_MIB;
 /// The card keeps this fraction of itself (1 in `CARD_RESERVE_DIVISOR`) when that is more than
-/// `CARD_RESERVE_MIN_MIB`. A comfort rule of the recommendation, not a fit rule.
-pub(crate) const CARD_RESERVE_DIVISOR: u64 = 16;
+/// `CARD_RESERVE_MIN_MIB`; the same floor.
+pub(crate) const CARD_RESERVE_DIVISOR: u64 = screen_reserve::SCREEN_RESERVE_DIVISOR;
 /// The least system memory keeps for everything else on the PC, in MiB. A comfort rule of the
 /// recommendation, not a fit rule.
 pub(crate) const RAM_RESERVE_MIN_MIB: u64 = 4_096;
@@ -149,7 +149,7 @@ impl Pools {
 }
 
 pub(super) fn card_reserve(card_mib: u64) -> u64 {
-    CARD_RESERVE_MIN_MIB.max(card_mib / CARD_RESERVE_DIVISOR)
+    screen_reserve::floor_mib(card_mib)
 }
 
 fn ram_reserve(ram_mib: u64) -> u64 {

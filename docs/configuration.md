@@ -320,6 +320,12 @@ the row and are refused in every source.
 | `--batch`, `--slots` | 0 to 8, see below |
 | `--vision`, `--mmap-experts`, `--resident-experts` | none: flags |
 
+`--vram-reserve-mib` is the device memory the engine leaves free. The setup writes the larger of
+1024 MiB and a sixteenth of the card (2037 MiB on a 32607 MiB card) for the desktop and the
+browser. A row that states less still launches: the model screen judges it by the free memory the
+card has, and a row that fits carries a notice with both figures (`fit.reserve_short`, see the
+[control API](control-api.md)). Nothing is refused or raised.
+
 `--batch N` (or `--slots N`, the same option; the last one stated counts) is how
 many requests the engine decodes together. Each of them gets the full `context`,
 so the KV memory grows with `N`. 0 and 1 both mean one request at a time; the

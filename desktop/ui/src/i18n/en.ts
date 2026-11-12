@@ -248,6 +248,7 @@ export const en = {
       notHere: 'Not on this PC',
       remote: 'Runs on another machine',
       unknown: 'Not judged yet',
+      reserveShort: 'Reserve for screen and browser: {stated} MiB stated, the setup uses {floor} MiB.',
     },
     bar: {
       placed: '{gpu} on the graphics card, {ram} in memory',

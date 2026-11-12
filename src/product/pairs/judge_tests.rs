@@ -9,6 +9,7 @@ use super::synthetic::{
 use super::types::{JudgedOn, PlacementKind, Pool, ProcessorBecause};
 use crate::launch::estimate::{EstimateInput, FIXED_MIB};
 use crate::launch::projector::ProjectorBytes;
+use crate::launcher::fit::screen_reserve;
 use crate::product::engine_recommendation::Machine;
 use crate::product::{GpuDevice, HardwareInventory};
 
@@ -74,6 +75,15 @@ fn qwen3_8b_steps_down_the_context_ladder_as_the_card_shrinks() {
         assert_eq!(placement.context, 32_768);
         assert_eq!(placement.lowered_from, None);
         assert_eq!(placement.card_mib, Some(at(32_768)));
+    }
+}
+
+#[test]
+fn the_setup_writes_the_reserve_a_hand_written_row_is_measured_against() {
+    // The RTX 5090 of the native run: 2037 MiB, the floor below which a Pack row carries the notice.
+    assert_eq!(judge::card_reserve(32_607), 2_037);
+    for card in [4_096, 12_288, 24_576, 32_607, 98_304] {
+        assert_eq!(judge::card_reserve(card), screen_reserve::floor_mib(card));
     }
 }
 

@@ -31,12 +31,13 @@ use super::super::preflight::LaunchFacts;
 use super::pack;
 use super::resident;
 use super::resident::ResidentSplit;
+use super::screen_reserve;
 use super::share;
 use super::stream;
 use crate::backend_kind::BackendKind;
 use crate::backend_kind::fit_rules::{FitRule, ResolvedRule};
 use crate::launcher::preflight::MemoryFacts;
-use crate::protocol::models::{FitCommitDto, FitSplitDto, FitVerdict};
+use crate::protocol::models::{FitCommitDto, FitReserveDto, FitSplitDto, FitVerdict};
 
 /// The rule of `kind`'s launch, with the figures of this plan read into it, and `None` when the
 /// engine's rule has nothing to say about this launch: a FreeToken row that states no `--gpu`,
@@ -107,6 +108,18 @@ pub(crate) fn verdict(rule: ResolvedRule, split: &FitSplitDto, memory: &MemoryFa
 pub(crate) fn commit_tight(rule: ResolvedRule, memory: &MemoryFacts) -> Option<FitCommitDto> {
     match rule {
         ResolvedRule::Pack(figures) => pack::commit_tight(figures, memory),
+        ResolvedRule::Resident
+        | ResolvedRule::AutoFit
+        | ResolvedRule::Share(_)
+        | ResolvedRule::Stream(_) => None,
+    }
+}
+
+/// The screen-reserve notice of a placed Pack launch on `memory`; no other rule has a reserve it
+/// states.
+pub(crate) fn reserve_short(rule: ResolvedRule, memory: &MemoryFacts) -> Option<FitReserveDto> {
+    match rule {
+        ResolvedRule::Pack(figures) => screen_reserve::short(figures, memory),
         ResolvedRule::Resident
         | ResolvedRule::AutoFit
         | ResolvedRule::Share(_)

@@ -352,6 +352,8 @@ export const FitSchema = z.object({
   split: maybe(FitSplitSchema),
   // A placed Pack row whose launch charges more Windows commit than is free: it may start, with almost no reservation left.
   commit_tight: maybe(z.object({ needs_mib: num, free_mib: num })).optional(),
+  // A placed Pack row that states less screen reserve than the setup writes for this card: the verdict stays.
+  reserve_short: maybe(z.object({ stated_mib: num, floor_mib: num })).optional(),
 });
 
 // The card the list's verdicts were judged against. `GET /models` carries it inside the list, as of

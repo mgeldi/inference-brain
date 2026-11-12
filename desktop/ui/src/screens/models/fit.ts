@@ -57,6 +57,8 @@ export interface Fit {
   readonly placed: boolean;
   /** The placed launch charges more Windows commit than is free: it may start, with almost no reservation left. */
   readonly commitTight?: { readonly needsMib: number; readonly freeMib: number };
+  /** The placed row states less screen reserve than the setup writes for this card; the verdict stays. */
+  readonly reserveShort?: { readonly statedMib: number; readonly floorMib: number };
 }
 
 const BARE: Omit<Fit, 'kind'> = { gpuGb: 0, ramGb: 0, doesNotFit: false, overGb: null, sizeBytes: null, placed: false };
@@ -127,7 +129,12 @@ function served(row: CatalogRow, machine: Machine): Fit {
   if (fit.split === null) return { ...BARE, kind, sizeBytes };
   const drawn = placed(kind, fit.split, machine, sizeBytes);
   const tight = fit.commit_tight;
-  return tight ? { ...drawn, commitTight: { needsMib: tight.needs_mib, freeMib: tight.free_mib } } : drawn;
+  const short = fit.reserve_short;
+  return {
+    ...drawn,
+    ...(tight ? { commitTight: { needsMib: tight.needs_mib, freeMib: tight.free_mib } } : {}),
+    ...(short ? { reserveShort: { statedMib: short.stated_mib, floorMib: short.floor_mib } } : {}),
+  };
 }
 
 /**
