@@ -145,22 +145,56 @@ pub(super) enum GgufPyError {
 }
 
 /// The folder of the pinned package, fetched first when it is missing or does not match; the
-/// job's log says which. This is the value of `STRATA_GGUF_PY`.
-#[expect(
-    dead_code,
-    reason = "the preparation of a candidate that needs gguf-py calls it"
-)]
+/// job's log, when one is given, says which. This is the value of `STRATA_GGUF_PY`.
 pub(super) fn ensure(
     paths: &ProductPaths,
     job: &JobHandle,
-    log: &ToolLog,
+    log: Option<&ToolLog>,
 ) -> Result<PathBuf, GgufPyError> {
     let source = Source {
         base: BASE,
         commit: COMMIT,
         files: &FILES,
     };
+    // A test thread fetches what `UseSource` names, else from a port nothing listens on: never
+    // from the network.
+    #[cfg(test)]
+    let (base, files) = TEST_SOURCE
+        .with_borrow(Clone::clone)
+        .unwrap_or_else(|| ("http://127.0.0.1:1".to_owned(), FILES.to_vec()));
+    #[cfg(test)]
+    let source = Source {
+        base: &base,
+        files: &files,
+        ..source
+    };
     ensure_from(&source, paths, job, log)
+}
+
+#[cfg(test)]
+thread_local! {
+    static TEST_SOURCE: std::cell::RefCell<Option<(String, Vec<Pinned>)>> =
+        const { std::cell::RefCell::new(None) };
+}
+
+/// Makes [`ensure`] on the thread that holds it fetch `files` from `base` instead of the pinned
+/// package (test builds only), so that a test of a caller needs no network.
+#[cfg(test)]
+pub(super) struct UseSource;
+
+#[cfg(test)]
+impl UseSource {
+    pub(super) fn new(base: String, files: Vec<Pinned>) -> Self {
+        TEST_SOURCE.set(Some((base, files)));
+        Self
+    }
+}
+
+#[cfg(test)]
+impl Drop for UseSource {
+    fn drop(&mut self) {
+        TEST_SOURCE.set(None);
+    }
 }
 
 /// [`ensure`] for the package `source` names.
@@ -168,21 +202,26 @@ pub(super) fn ensure_from(
     source: &Source<'_>,
     paths: &ProductPaths,
     job: &JobHandle,
-    log: &ToolLog,
+    log: Option<&ToolLog>,
 ) -> Result<PathBuf, GgufPyError> {
+    let note = |line: String| {
+        if let Some(log) = log {
+            log.note(&line);
+        }
+    };
     let short = source.commit.get(..7).unwrap_or(source.commit);
     let target = (paths.root.join("support"))
         .join(format!("gguf-py-{short}"))
         .join("gguf-py");
     if holds(&target, source.files, job)? {
-        log.note(&format!(
+        note(format!(
             "llama.cpp's gguf-py {short} is in place: {}",
             target.display()
         ));
         return Ok(target);
     }
     let count = source.files.len();
-    log.note(&format!(
+    note(format!(
         "Fetching llama.cpp's gguf-py {short} ({count} files)"
     ));
     job.running(JobStage::Downloading, "Fetching llama.cpp's gguf-py");
@@ -192,7 +231,7 @@ pub(super) fn ensure_from(
     // best effort: the stage is a scratch folder below staging, and its name is this job's alone
     let _ = std::fs::remove_dir_all(&stage);
     result?;
-    log.note(&format!(
+    note(format!(
         "Installed llama.cpp's gguf-py {short} ({count} files checked) in {}",
         target.display()
     ));

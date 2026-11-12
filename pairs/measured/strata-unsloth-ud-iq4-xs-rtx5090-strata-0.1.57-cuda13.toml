@@ -1,8 +1,8 @@
 # Measured, not a guarantee: one machine, one morning, the method below.
 # Row: --pack <pack> --expert-cache auto --prefill auto --spec 4 --kv int8 --vram-reserve-mib 2037, no --mtp.
 # Set up through the product's chain with no --ple-shard: the launch found the table's shard (4)
-# itself. The preparation (iq_pack --compat-bf16) ran only with STRATA_GGUF_PY set by hand to a
-# local llama.cpp gguf-py, which the product does not install: the pair is offered by hand.
+# itself. The preparation (iq_pack --compat-bf16) ran with STRATA_GGUF_PY set by hand to a local
+# llama.cpp gguf-py; the product now fetches that package itself, which this run did not use.
 # The engine held 88.7 GiB of private memory at most; the page file had grown to 22781 MB while it
 # loaded and the free commit fell to 0.36 GiB. Not measured on other cards.
 # Method of 2026-11-12, 05:00 to 05:34, the same for all three Strata quantizations: requests

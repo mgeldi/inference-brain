@@ -2,6 +2,7 @@
 //! (every file, then the preparation, then the row), the row's own arguments, a failed preparation
 //! and the retry after it, and a cancel during the preparation. The candidate is invented.
 
+use super::candidate::PrepareNeed;
 use super::chain::{SetupResult, run};
 use super::check;
 use super::progress::{FailBecause, PairSetupRequest, PartState, SetupPart, SetupProgress};
@@ -47,6 +48,56 @@ fn prepared() -> Resolved {
         extra.sha256.clone_from(&zeros);
     }
     resolved
+}
+
+/// [`prepared`] with a step that needs llama.cpp's gguf-py.
+fn needing_gguf_py() -> Resolved {
+    let mut resolved = prepared();
+    for step in &mut resolved.offer.prepare {
+        step.needs = vec![PrepareNeed::GgufPy];
+    }
+    resolved
+}
+
+#[test]
+fn what_the_steps_need_is_fetched_before_any_download_and_a_failed_fetch_downloads_nothing() {
+    let temp = TempDir::new("pairs-chain-prepared-needs");
+    let refused =
+        "llama.cpp's gguf-py could not be fetched from https://raw.githubusercontent.com/x";
+    let door = Scripted::new(with_engine(&temp), vec![Reply::fails(refused)]);
+
+    let (result, progress) = drive(&door, &needing_gguf_py());
+
+    let words = result.expect_err("the fetch failed").to_string();
+    assert!(words.contains("raw.githubusercontent.com"), "{words}");
+    let because = FailBecause::Prepare;
+    assert_eq!(progress.model, PartState::Failed { because });
+    assert_eq!(door.names(), ["fetch_prepare_needs"]);
+
+    let mut all = vec![Reply::done(json!({}))];
+    all.extend(replies(vec![
+        Reply::done(json!({})),
+        Reply::done(json!({})),
+    ]));
+    let door = Scripted::new(with_engine(&temp), all);
+
+    let (result, _) = drive(&door, &needing_gguf_py());
+
+    assert!(result.is_ok(), "{result:?}");
+    assert_eq!(
+        door.names(),
+        [
+            "fetch_prepare_needs",
+            "download_model",
+            "download_model",
+            "prepare_model",
+            "control"
+        ]
+    );
+    assert!(matches!(
+        &door.queued()[0],
+        ProductAction::FetchPrepareNeeds { pair } if pair == "example-prepared"
+    ));
 }
 
 /// A PC whose engine is there, so that the chain begins at the model.

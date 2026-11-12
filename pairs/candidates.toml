@@ -629,8 +629,8 @@ memory_mib = 66560
 [[candidate]]
 id = "strata-unsloth-ud-iq4-xs"
 label = "Qwen3.8 Flash Next UD-IQ4_XS (Unsloth)"
-summary = "Qwen3.8 Flash Next (Unsloth UD-IQ4_XS) without MTP: 90 to 133 tokens/s on one RTX 5090 with 94 GiB of RAM. Set up by hand: its preparation needs llama.cpp's gguf-py, which is not installed."
-summary_de = "Qwen3.8 Flash Next (Unsloth UD-IQ4_XS) ohne MTP: 90 bis 133 Token/s auf einer RTX 5090 mit 94 GiB RAM. Von Hand einzurichten: die Vorbereitung braucht gguf-py aus llama.cpp, das nicht mit installiert wird."
+summary = "Qwen3.8 Flash Next (Unsloth UD-IQ4_XS) without MTP: 90 to 133 tokens/s on one RTX 5090 with 94 GiB of RAM. Its preparation needs llama.cpp's gguf-py, which the setup fetches first (0.6 MB)."
+summary_de = "Qwen3.8 Flash Next (Unsloth UD-IQ4_XS) ohne MTP: 90 bis 133 Token/s auf einer RTX 5090 mit 94 GiB RAM. Die Vorbereitung braucht gguf-py aus llama.cpp, das die Einrichtung zuerst lädt (0,6 MB)."
 backend = "strata"
 quality = "very_strong"
 leads = "where_backed"
@@ -685,9 +685,8 @@ sha256 = "5de8b5dbf89409acc39468decafd4a4a95b13c29d88a14b0356107897829ec36"
 tool = "tools/iq_pack.py"
 args = ["--gguf", "{model}", "--out", "{work}/pack", "--compat-bf16"]
 makes = "{work}/pack/native_experts.txt"
-# `--compat-bf16` dequantizes with llama.cpp's gguf-py, which no Strata release carries: upstream's
-# setup downloads the whole llama.cpp source archive of one commit, unpinned. Until the product
-# installs that package pinned, the one button would end in a failed preparation: set up by hand.
+# `--compat-bf16` dequantizes with llama.cpp's gguf-py, which no Strata release carries: the setup
+# fetches it pinned (`product::gguf_py`) before the model download and sets `STRATA_GGUF_PY`.
 needs = ["gguf-py"]
 
 # The quality pick on the maintainer's class (a 32 GB card and about 94 GiB of RAM): measured there

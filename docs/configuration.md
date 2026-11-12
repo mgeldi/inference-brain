@@ -1456,9 +1456,9 @@ the same kind the engine with the better place in the engine ranking stays.
   comes, the candidate states its size and digest, and the engine is installed or installs by itself.
   Otherwise it is set up by hand, is listed (one such pair at most, never judged) and is explained by
   its cause: the engine needs the model prepared for it (Strata does, unless the candidate states
-  `prepare` steps that need nothing beyond the runtime (`needs`), which the one button runs: the
-  shipped Swift 1.5 IQ3_S does, Unsloth's UD-IQ4_XS needs gguf-py and is by hand), or its route is a guided walk
-  or adopt-only.
+  `prepare` steps, which the one button runs: the shipped Swift 1.5 IQ3_S, IQ3_XXS and Unsloth's
+  UD-IQ4_XS do, the last with llama.cpp's gguf-py, which the product fetches for it (`needs`)), or
+  its route is a guided walk or adopt-only.
 - **The placement and the context.** The judge starts at `context` and halves while the result
   stays at or above `min_context`; the first context that fits is the offer. It tries, in order,
   every weight on the card (the daemon's own estimate: the file's size, a fixed 2 GiB allowance and
@@ -1651,7 +1651,7 @@ each variable the product sets for a step.
 | `tool` | string | yes | none | The tool of the engine's runtime, `tools/<name>`. |
 | `args` | array of strings | no | empty | Its arguments, with the placeholders above. |
 | `makes` | string | yes | none | The file the step makes. A step is skipped when the file and its marker `<makes>.done` (written after the tool succeeded) exist; a file without the marker is removed and made again, and a tool that ends without making the file fails the preparation. |
-| `needs` | array of strings | no | empty | What the step needs that no runtime the product installs carries. One word so far, `gguf-py` (llama.cpp's Python package, which Strata's `iq_pack.py --compat-bf16` dequantizes with; upstream's own setup downloads it unpinned). A candidate with a step that names a need is set up by hand, never by the one button, and its card says it needs the model prepared; another word is refused when the file is read. |
+| `needs` | array of strings | no | empty | What the step needs that no runtime the product installs carries, and the product fetches before anything else of the setup. One word so far, `gguf-py`: llama.cpp's Python package, which Strata's `iq_pack.py --compat-bf16` dequantizes with. The one button fetches it pinned before the model download ([backend installers](backend-installers.md#strata-on-windows-with-an-nvidia-card)), so a failed fetch (no connection to raw.githubusercontent.com, a file that is not the pinned one) ends the setup with the URL or the file named and nothing of the model downloaded; the preparation checks it again and runs every step with `STRATA_GGUF_PY` set to it. Another word is refused when the file is read. |
 
 ### `[candidate.curated]`
 

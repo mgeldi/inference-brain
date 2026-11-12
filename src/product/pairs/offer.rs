@@ -4,7 +4,9 @@
 //! `launch::kv_size`), which is what makes the recommendation and the later `/models` verdict of the
 //! same row agree.
 
-use super::candidate::{CandidateExtra, CandidateFloor, CandidateHeader, CandidatePrepare};
+use super::candidate::{
+    CandidateExtra, CandidateFloor, CandidateHeader, CandidatePrepare, PrepareNeed,
+};
 use super::curation::Curation;
 use super::types::{Purpose, QualityTier};
 use crate::backend_kind::{BackendKind, ModelFormat};
@@ -77,10 +79,9 @@ impl Offer {
         !self.prepare.is_empty()
     }
 
-    /// Whether the product can run every preparation step with the runtime alone: a step that
-    /// needs more (`needs`) leaves the model to be prepared by hand.
-    pub(crate) fn prepares_by_itself(&self) -> bool {
-        self.prepares() && self.prepare.iter().all(|step| step.needs.is_empty())
+    /// Whether a preparation step needs `need`, which the product fetches before the download.
+    pub(crate) fn needs(&self, need: PrepareNeed) -> bool {
+        self.prepare.iter().any(|step| step.needs.contains(&need))
     }
 
     /// The size of the model: its first file and every further file (the other shards), in bytes.

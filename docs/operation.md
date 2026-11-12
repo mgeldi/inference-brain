@@ -469,10 +469,12 @@ ships: warm, after a warm-up (short prompts and one long one until the page file
 a 32 GB card with 90 GB of RAM) and Unsloth's UD-IQ4_XS 106.2 (median 103.8;
 `strata-unsloth-ud-iq4-xs`, set up through the chain with no shard passed by hand). The first two
 answers after ready were 5 to 16 % slower (means 98.6, 121.6 and 93.5): the files keep them. IQ3_S stays the top pick.
-UD-IQ4_XS is listed to set up by hand, never as a button: its preparation (`iq_pack.py
---compat-bf16`) needs llama.cpp's gguf-py, which no Strata release carries and the product does not
-install, so the one button ended in a failed preparation on 2026-11-12. Not
-verified on other NVIDIA cards. A PC with no NVIDIA card, a driver
+UD-IQ4_XS is the curated better-answers pick of that class, set up by the one button: its preparation
+(`iq_pack.py --compat-bf16`) needs llama.cpp's gguf-py, which no Strata release carries, so the setup
+fetches that package pinned (eleven files of one commit from raw.githubusercontent.com, each checked by
+size and SHA-256) before it downloads the model, and ends there with the URL or the file named when it
+cannot. It was measured with gguf-py set by hand; the product's own fetch is not yet confirmed on a
+real setup. Not verified on other NVIDIA cards. A PC with no NVIDIA card, a driver
 below 575.51 or a card below compute capability 6.0 is told so before anything is downloaded and can
 adopt an existing Strata instead. The build reads as unverified rather than tested on the Engines screen,
 and `prompt_cache_writeback` keeps the synchronous save, until the release's engine can be recognised

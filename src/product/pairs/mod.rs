@@ -110,6 +110,7 @@ use calibrate::Calibration;
 use std::path::Path;
 use world::World;
 
+pub(crate) use candidate::PrepareNeed;
 pub(crate) use chain::run as run_setup;
 pub(crate) use library::Library;
 pub(crate) use offer::Offer;

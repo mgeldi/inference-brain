@@ -1,4 +1,6 @@
-//! The model part for a candidate that prepares (`Offer::prepares`): its model file and its extra
+//! The model part for a candidate that prepares (`Offer::prepares`): what its steps need beyond
+//! the runtime is fetched first (`ProductAction::FetchPrepareNeeds`: llama.cpp's gguf-py), so a
+//! need that cannot be met ends the setup before the download; then its model file and its extra
 //! files are downloaded without a row, the tool steps run (`ProductAction::PrepareModel`, which
 //! skips the steps an earlier run finished), and only then the row is written, with the arguments
 //! the candidate states for it. A file that is already whole in the models folder is not fetched
@@ -7,6 +9,7 @@
 use super::Chain;
 use crate::product::ProductError;
 use crate::product::engine_recommendation::Machine;
+use crate::product::pairs::PrepareNeed;
 use crate::product::pairs::judge::Pools;
 use crate::product::pairs::prepared::{places, row_fields};
 use crate::product::pairs::progress::{FailBecause, PartState, SetupPart};
@@ -19,6 +22,12 @@ impl Chain<'_> {
     pub(super) fn prepared_model(&mut self, runtime: &str) -> Result<String, ProductError> {
         let (resolved, facts) = (self.resolved, self.door.facts());
         let offer = &resolved.offer;
+        if offer.needs(PrepareNeed::GgufPy) {
+            let action = ProductAction::FetchPrepareNeeds {
+                pair: offer.id.clone(),
+            };
+            self.sub(SetupPart::Model, FailBecause::Prepare, action)?;
+        }
         let files = std::iter::once((&offer.file, resolved.size_bytes, &resolved.sha256)).chain(
             offer
                 .extra

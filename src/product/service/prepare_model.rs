@@ -12,6 +12,12 @@
 //! A step gets the app's environment less the variables in [`REMOVED`], with which Strata's tools
 //! would read another gguf-py, another revision or source of the MTP layers, or skip the check of
 //! their digests: what a tool reads of these is what the product sets.
+//!
+//! A candidate whose steps need llama.cpp's gguf-py (`needs = ["gguf-py"]`) gets it from
+//! `product::gguf_py`, pinned, and its steps get `STRATA_GGUF_PY` set to it. The setup fetches it
+//! before the model download (`ProductAction::FetchPrepareNeeds`, [`ProductService::fetch_needs`]),
+//! so that a missing need ends the setup before many gigabytes are taken; the preparation checks it
+//! again before step 1 and fetches it when it is gone.
 
 use super::ProductService;
 use super::actions::ActionResult;
@@ -20,8 +26,9 @@ use crate::control_error::Cause;
 use crate::platform::fs::{Mode, write_atomic};
 use crate::product::ProductError;
 use crate::product::archive::{ArchiveError, Env, Tool, ToolLog};
+use crate::product::gguf_py::{self, GgufPyError};
 use crate::product::jobs::JobHandle;
-use crate::product::pairs::{ExpandError, Run, places, runs};
+use crate::product::pairs::{ExpandError, Offer, PrepareNeed, Run, places, runs};
 use serde_json::json;
 use std::ffi::OsStr;
 use std::path::{Path, PathBuf};
@@ -90,6 +97,8 @@ pub(super) enum PrepareError {
     },
     #[error(transparent)]
     Log(#[from] ArchiveError),
+    #[error(transparent)]
+    Need(#[from] GgufPyError),
 }
 
 /// What a request resolves to: the interpreter and the runtime it belongs to, and the steps.
@@ -98,13 +107,19 @@ struct Plan {
     runtime_dir: PathBuf,
     work: PathBuf,
     runs: Vec<Run>,
+    /// Whether a step needs llama.cpp's gguf-py.
+    gguf_py: bool,
 }
 
 impl ProductService {
     /// Runs the prepare steps of candidate `pair` with the Python of the installed runtime `runtime`.
     pub(super) fn prepare(&self, pair: &str, runtime: &str, job: &JobHandle) -> ActionResult {
         let plan = self.plan(pair, runtime).map_err(failed)?;
-        let env = environment();
+        let gguf_py = (plan.gguf_py)
+            .then(|| gguf_py::ensure(&self.inner.paths, job, None))
+            .transpose()
+            .map_err(|error| failed(error.into()))?;
+        let env = environment(gguf_py.as_deref());
         let python = Interpreter {
             program: &plan.program,
             flags: &ISOLATED,
@@ -118,18 +133,39 @@ impl ProductService {
         ))
     }
 
+    /// Fetches what the prepare steps of candidate `pair` need, before its model is downloaded.
+    pub(super) fn fetch_needs(&self, pair: &str, job: &JobHandle) -> ActionResult {
+        let offer = self.offer(pair).map_err(failed)?;
+        if !offer.needs(PrepareNeed::GgufPy) {
+            return Ok((json!({}), "The preparation needs nothing more".into()));
+        }
+        let fetch = || -> Result<PathBuf, PrepareError> {
+            let log = ToolLog::open(job)?;
+            Ok(gguf_py::ensure(&self.inner.paths, job, Some(&log))?)
+        };
+        let folder = fetch().map_err(failed)?;
+        let words = format!("llama.cpp's gguf-py is in {}", folder.display());
+        Ok((json!({ "gguf_py": folder }), words))
+    }
+
+    /// The listed candidate `pair`, which must have prepare steps.
+    fn offer(&self, pair: &str) -> Result<Offer, PrepareError> {
+        let offers = self.inner.rankings.offers(&self.inner.paths.root);
+        let offer = (offers.into_iter())
+            .find(|offer| offer.id == pair)
+            .ok_or_else(|| PrepareError::UnknownPair { id: pair.into() })?;
+        if offer.prepares() {
+            Ok(offer)
+        } else {
+            Err(PrepareError::NotPrepared { id: pair.into() })
+        }
+    }
+
     /// The candidate, the runtime and the places of the model; the engine of the runtime must be the
     /// candidate's.
     fn plan(&self, pair: &str, runtime: &str) -> Result<Plan, PrepareError> {
         let paths = &self.inner.paths;
-        let offers = self.inner.rankings.offers(&paths.root);
-        let offer = offers
-            .iter()
-            .find(|offer| offer.id == pair)
-            .ok_or_else(|| PrepareError::UnknownPair { id: pair.into() })?;
-        if !offer.prepares() {
-            return Err(PrepareError::NotPrepared { id: pair.into() });
-        }
+        let offer = &self.offer(pair)?;
         let state = self
             .persisted_state()
             .map_err(|error| PrepareError::Model(error.to_string()))?;
@@ -158,6 +194,7 @@ impl ProductService {
             runtime_dir,
             work: places.work().to_path_buf(),
             runs: runs(offer, &places)?,
+            gguf_py: offer.needs(PrepareNeed::GgufPy),
         })
     }
 }
@@ -168,14 +205,23 @@ fn failed(error: PrepareError) -> ProductError {
         PrepareError::Step {
             source: ArchiveError::Cancelled(cancelled),
             ..
-        } => ProductError::Cancelled(cancelled),
+        }
+        | PrepareError::Need(GgufPyError::Cancelled(cancelled)) => {
+            ProductError::Cancelled(cancelled)
+        }
         other => ProductError::Prepare(Cause::new(other)),
     }
 }
 
-/// What a step is given of the environment: every variable of [`REMOVED`] taken away.
-fn environment() -> Vec<(&'static str, Option<&'static OsStr>)> {
-    REMOVED.iter().map(|name| (*name, None)).collect()
+/// What a step is given of the environment: every variable of [`REMOVED`] taken away, and
+/// `STRATA_GGUF_PY` set to `gguf_py` when there is one (set after its removal: the last word on a
+/// variable is the one the step gets).
+fn environment(gguf_py: Option<&Path>) -> Vec<(&'static str, Option<&OsStr>)> {
+    let mut env = (REMOVED.iter())
+        .map(|name| (*name, None))
+        .collect::<Vec<_>>();
+    env.extend(gguf_py.map(|folder| ("STRATA_GGUF_PY", Some(folder.as_os_str()))));
+    env
 }
 
 /// How the interpreter is started: the program, the flags before the script and the environment.

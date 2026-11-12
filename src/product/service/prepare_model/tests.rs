@@ -5,6 +5,8 @@
 
 use super::super::{PersistedState, ProductService, storage};
 use super::{Interpreter, PrepareError, REMOVED, environment, marker_of, prepare};
+use crate::product::fetch::range_server_tests::{Behavior, RangeServer};
+use crate::product::gguf_py::{Pinned, UseSource};
 use crate::product::jobs::{JobHandle, JobStore};
 use crate::product::pairs::Run;
 use crate::product::types::{RuntimeOwnership, RuntimeRegistration};
@@ -216,7 +218,7 @@ fn steps_run_in_order_with_the_isolating_flags_and_one_log_and_leave_markers() {
 
 #[test]
 fn a_step_is_never_given_the_variables_that_would_choose_its_sources() {
-    let env = environment();
+    let env = environment(None);
     for name in [
         "STRATA_GGUF_PY",
         "STRATA_MTP_REVISION",
@@ -269,6 +271,15 @@ fn a_step_gets_the_variables_it_is_given_and_not_those_it_is_denied() {
 
 /// A service whose state registers `runtime`, on a data root with one prepared candidate.
 fn service_with(temp: &TempDir, runtime: RuntimeRegistration) -> ProductService {
+    service_with_tail(
+        temp,
+        runtime,
+        crate::product::pairs::synthetic::PREPARED_TAIL,
+    )
+}
+
+/// [`service_with`], the candidate ending in `tail`.
+fn service_with_tail(temp: &TempDir, runtime: RuntimeRegistration, tail: &str) -> ProductService {
     let paths = ProductPaths::from_root(temp.join("app"));
     storage::ensure_private_layout(&paths).expect("the layout");
     storage::write_json_atomic(
@@ -282,9 +293,7 @@ fn service_with(temp: &TempDir, runtime: RuntimeRegistration) -> ProductService 
     .expect("the state file");
     temp.write(
         "app/pairs/prepared.toml",
-        crate::product::pairs::synthetic::prepared_file(
-            crate::product::pairs::synthetic::PREPARED_TAIL,
-        ),
+        crate::product::pairs::synthetic::prepared_file(tail),
     );
     ProductService::open(paths, "unused-control-binary".into()).expect("a service")
 }
@@ -305,11 +314,15 @@ fn registration(temp: &TempDir, backend: &str, program: PathBuf) -> RuntimeRegis
 }
 
 fn act(service: &ProductService, temp: &TempDir, pair: &str) -> String {
-    let job = service.inner.jobs.create("prepare", temp.join("job.log"));
     let action = ProductAction::PrepareModel {
         pair: pair.to_owned(),
         runtime: "rt".to_owned(),
     };
+    act_on(service, temp, action)
+}
+
+fn act_on(service: &ProductService, temp: &TempDir, action: ProductAction) -> String {
+    let job = service.inner.jobs.create("prepare", temp.join("job.log"));
     match service.run_action(action, &job) {
         Ok((result, _)) => result.to_string(),
         Err(error) => error.to_string(),
@@ -348,4 +361,123 @@ fn the_action_resolves_its_steps_from_the_candidate_and_runs_them() {
     let service = service_with(&temp, registration(&temp, "strata", python));
     let result = act(&service, &temp, "example-prepared");
     assert_eq!(result, r#"{"ran":1,"skipped":0}"#);
+}
+
+/// The synthetic candidate with its step needing llama.cpp's gguf-py.
+fn needing_gguf_py() -> String {
+    let tail = crate::product::pairs::synthetic::PREPARED_TAIL;
+    let needs = tail.replace(
+        "makes = \"{work}/pack\"\n",
+        "makes = \"{work}/pack\"\nneeds = [\"gguf-py\"]\n",
+    );
+    assert_ne!(needs, tail);
+    needs
+}
+
+/// What the loopback server serves for every file of a package of two.
+const MODULE: &[u8] = b"# a module\n";
+
+/// A package of two files of [`MODULE`]; with `wrong`, the second is pinned to other bytes.
+fn package(wrong: bool) -> Vec<Pinned> {
+    let digest = |bytes: &[u8]| {
+        let found = crate::product::archive::digest_of(bytes, || false).unwrap();
+        &*Box::leak(found.unwrap().into_boxed_str())
+    };
+    let second = if wrong {
+        digest(b"other")
+    } else {
+        digest(MODULE)
+    };
+    let bytes = MODULE.len() as u64;
+    vec![
+        Pinned {
+            path: "LICENSE",
+            bytes,
+            sha256: digest(MODULE),
+        },
+        Pinned {
+            path: "gguf/__init__.py",
+            bytes,
+            sha256: second,
+        },
+    ]
+}
+
+#[test]
+fn a_need_is_fetched_by_its_own_action_and_a_wrong_file_stops_the_preparation_before_step_1() {
+    let temp = TempDir::new("prepare-needs");
+    let server = RangeServer::start(MODULE, vec![Behavior::Serve { cut: None }]);
+    let base = format!("http://127.0.0.1:{}", server.port);
+    let runtime = registration(&temp, "strata", temp.join("never-started"));
+    let service = service_with_tail(&temp, runtime, &needing_gguf_py());
+    let fetch = || ProductAction::FetchPrepareNeeds {
+        pair: "example-prepared".to_owned(),
+    };
+
+    let source = UseSource::new(base.clone(), package(false));
+    let result = act_on(&service, &temp, fetch());
+    let folder = service
+        .inner
+        .paths
+        .root
+        .join("support/gguf-py-3cf0325/gguf-py");
+    assert!(result.contains("gguf_py"), "{result}");
+    assert_eq!(
+        std::fs::read(folder.join("gguf/__init__.py")).unwrap(),
+        MODULE
+    );
+    assert_eq!(server.requests().len(), 2);
+    drop(source);
+
+    std::fs::remove_dir_all(&folder).unwrap();
+    let _source = UseSource::new(base, package(true));
+    let words = act(&service, &temp, "example-prepared");
+    assert!(
+        words.contains("gguf/__init__.py") && words.contains("nothing was installed"),
+        "{words}"
+    );
+    assert!(!folder.exists());
+}
+
+#[test]
+fn a_candidate_that_needs_nothing_more_fetches_nothing() {
+    let temp = TempDir::new("prepare-needs-nothing");
+    let service = service_with(&temp, registration(&temp, "strata", temp.join("python")));
+    let action = ProductAction::FetchPrepareNeeds {
+        pair: "example-prepared".to_owned(),
+    };
+    assert_eq!(act_on(&service, &temp, action), "{}");
+    assert!(!service.inner.paths.root.join("support").exists());
+}
+
+#[cfg(unix)]
+#[test]
+fn the_steps_of_a_candidate_that_needs_gguf_py_get_its_folder() {
+    let temp = TempDir::new("prepare-needs-env");
+    let server = RangeServer::start(MODULE, vec![Behavior::Serve { cut: None }]);
+    let _source = UseSource::new(format!("http://127.0.0.1:{}", server.port), package(false));
+    let python = temp.join("python");
+    let seen = temp.join("seen");
+    let script = format!(
+        "#!/bin/sh\nprintf %s \"$STRATA_GGUF_PY\" > '{}'\ntouch \"$6/pack\"\n",
+        seen.display()
+    );
+    crate::testkit::backend::write_fake_server(&python, &script);
+    temp.write("runtime/tools/pack.py", b"# a tool\n");
+    let runtime = registration(&temp, "strata", python);
+    let service = service_with_tail(&temp, runtime, &needing_gguf_py());
+
+    assert_eq!(
+        act(&service, &temp, "example-prepared"),
+        r#"{"ran":1,"skipped":0}"#
+    );
+    let folder = service
+        .inner
+        .paths
+        .root
+        .join("support/gguf-py-3cf0325/gguf-py");
+    assert_eq!(
+        std::fs::read_to_string(&seen).unwrap(),
+        folder.display().to_string()
+    );
 }

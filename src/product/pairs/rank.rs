@@ -252,10 +252,10 @@ pub(super) fn route_for(engine: Option<&EngineFact>, offer: &Offer) -> SetupRout
             because: ManualBecause::NeedsPreparedModel,
         };
     };
-    // A prepared model with a preparation the product can run (and, by `check`, a download to
-    // verify) is set up like a GGUF one.
+    // A prepared model with a preparation to run (and, by `check`, a download to verify) is set up
+    // like a GGUF one.
     let format = match offer.format() {
-        ModelFormat::GgufPrepared if offer.prepares_by_itself() => ModelFormat::Gguf,
+        ModelFormat::GgufPrepared if offer.prepares() => ModelFormat::Gguf,
         other => other,
     };
     let because = match (format, &engine.rank.route, &engine.installed) {

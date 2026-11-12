@@ -38,6 +38,7 @@ pub(crate) fn allow(action: &ProductAction) -> Result<(), DesktopError> {
         | ProductAction::SearchModels { .. }
         | ProductAction::DownloadModel { .. }
         | ProductAction::PrepareModel { .. }
+        | ProductAction::FetchPrepareNeeds { .. }
         | ProductAction::SampleInference { .. }
         | ProductAction::Preflight { .. }
         | ProductAction::SaveCatalog { .. }
@@ -115,6 +116,7 @@ pub(crate) fn writes_catalog(action: &ProductAction) -> bool {
         | ProductAction::SearchModels { .. }
         | ProductAction::DownloadModel { add: None, .. }
         | ProductAction::PrepareModel { .. }
+        | ProductAction::FetchPrepareNeeds { .. }
         | ProductAction::SampleInference { .. }
         | ProductAction::Preflight { .. }
         | ProductAction::SetRole { .. }
@@ -166,6 +168,7 @@ pub(crate) fn writes_user_catalog(action: &ProductAction) -> bool {
         | ProductAction::SearchModels { .. }
         | ProductAction::DownloadModel { .. }
         | ProductAction::PrepareModel { .. }
+        | ProductAction::FetchPrepareNeeds { .. }
         | ProductAction::SampleInference { .. }
         | ProductAction::Preflight { .. }
         | ProductAction::SaveCatalog { .. }

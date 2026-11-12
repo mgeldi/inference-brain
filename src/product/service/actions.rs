@@ -57,6 +57,7 @@ impl ProductService {
                 job,
             ),
             ProductAction::PrepareModel { pair, runtime } => self.prepare(&pair, &runtime, job),
+            ProductAction::FetchPrepareNeeds { pair } => self.fetch_needs(&pair, job),
             ProductAction::SampleInference { model, prompt } => self.sample(&model, &prompt, job),
             ProductAction::Preflight { model, strict } => {
                 self.check_configuration(model.as_deref(), strict)

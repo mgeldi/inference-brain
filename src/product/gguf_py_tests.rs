@@ -75,7 +75,7 @@ impl Fixture {
             files,
         };
         let log = ToolLog::open(&self.job).unwrap();
-        ensure_from(&source, &self.paths, &self.job, &log)
+        ensure_from(&source, &self.paths, &self.job, Some(&log))
     }
 
     fn log(&self) -> String {
@@ -163,7 +163,7 @@ fn a_server_that_refuses_names_the_url() {
     };
     let log = ToolLog::open(&fixture.job).unwrap();
 
-    let error = ensure_from(&source, &fixture.paths, &fixture.job, &log).unwrap_err();
+    let error = ensure_from(&source, &fixture.paths, &fixture.job, Some(&log)).unwrap_err();
 
     let words = error.to_string();
     assert!(

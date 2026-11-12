@@ -636,7 +636,7 @@ fn when_the_commit_is_tight_on_the_class_swift_stays_the_top_with_its_caution() 
 }
 
 #[test]
-fn on_the_maintainers_pc_iq3_s_leads_with_iq3_xxs_as_the_faster_and_unsloth_by_hand() {
+fn on_the_maintainers_pc_iq3_s_leads_with_iq3_xxs_as_the_faster_and_unsloth_as_the_better() {
     // 76 GiB of free commit is what the PC had on 2026-11-12: a note on the cards, no demotion.
     for commit in [AMPLE, 75_776] {
         let recommendation = shipped_on(machine_mib(32_607, 95_862), commit);
@@ -646,19 +646,16 @@ fn on_the_maintainers_pc_iq3_s_leads_with_iq3_xxs_as_the_faster_and_unsloth_by_h
             let roles = (list.alternatives.iter())
                 .map(|pair| (pair.id.as_str(), pair.role))
                 .collect::<Vec<_>>();
-            assert!(
-                roles.contains(&("strata-swift-1-5-iq3-xxs", PairRole::Faster)),
-                "{commit} {:?}: {roles:?}",
-                list.purpose
-            );
-            // Its preparation needs gguf-py, which the product does not install: never a button.
-            assert!(
-                roles
-                    .iter()
-                    .all(|(id, _)| *id != "strata-unsloth-ud-iq4-xs"),
-                "{commit} {:?}: {roles:?}",
-                list.purpose
-            );
+            for wanted in [
+                ("strata-swift-1-5-iq3-xxs", PairRole::Faster),
+                ("strata-unsloth-ud-iq4-xs", PairRole::BetterAnswers),
+            ] {
+                assert!(
+                    roles.contains(&wanted),
+                    "{commit} {:?}: {roles:?}",
+                    list.purpose
+                );
+            }
         }
     }
 }

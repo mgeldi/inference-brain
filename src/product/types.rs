@@ -816,6 +816,12 @@ pub enum ProductAction {
         pair: String,
         runtime: String,
     },
+    /// Fetch what the prepare steps of candidate `pair` need beyond the engine's runtime
+    /// (llama.cpp's gguf-py, pinned), before its model is downloaded, so that a missing need ends
+    /// the setup before the download does. Nothing when the steps need nothing.
+    FetchPrepareNeeds {
+        pair: String,
+    },
     SampleInference {
         model: String,
         prompt: String,
