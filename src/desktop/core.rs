@@ -100,7 +100,6 @@ use crate::protocol::GUI_POLL_TAG;
 use crate::protocol::client::{ControlClient, READ_TIMEOUT};
 use crate::protocol::dashboard::dashboard_path;
 use crate::sync::LockExt;
-use crate::units::Pid;
 use serde_json::Value;
 use std::fs::File;
 use std::path::{Path, PathBuf};
@@ -609,24 +608,18 @@ impl DesktopCore {
         self.profile_preview_over(self.sample_machine(), model_key, edits, args)
     }
 
-    /// The machine a preview of this run judges against: the card, the host, and the device memory
-    /// of the model the daemon runs, which a restart of the row's launch gives back.
+    /// The machine a preview of this run judges against: the card of the daemon's newest
+    /// dashboard with the memory the daemon attributed to the model it runs, which a restart of the
+    /// row's launch gives back. The window cannot attribute it itself: on Windows the model's
+    /// processes are the daemon's Job object.
     fn sample_machine(&self) -> MachineMemory {
-        MachineMemory::sample(&crate::gpu::SystemGpuProbe, self.running_model_pid())
-    }
-
-    /// The process group of the model the daemon runs now: the one a switch of any row stops, so
-    /// its device memory is what a preview of a launch gets back. `None` when no model is up, and
-    /// when the daemon answers nothing: a preview of a row of the catalog then judges against what
-    /// the card reports.
-    pub(crate) fn running_model_pid(&self) -> Option<Pid> {
-        // best effort: a daemon that answers nothing names no running model, and the preview of a
-        // row of the catalog works with nothing to count as free.
-        self.client
-            .status()
-            .ok()
-            .and_then(|status| status.pid)
-            .map(Pid::from)
+        // best effort: a daemon that answers nothing leaves the card unknown, and the preview of a
+        // row of the catalog still works.
+        let board = self
+            .dashboard()
+            .map(|view| view.gpu_memory())
+            .unwrap_or_default();
+        MachineMemory::sample(&board)
     }
 
     /// [`DesktopCore::profile_preview`] on a machine named as data: what a test hands in instead of

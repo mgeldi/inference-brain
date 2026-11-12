@@ -185,8 +185,17 @@ export function useModelDetail(row: ModelRow): ModelDetail {
 
   // The served need is the saved row's: a staged edit is a launch the daemon has not judged.
   const plan = useMemo(() => (staging ? null : planOf(row)), [staging, row]);
-  const unattributed = running && dashboard?.gpu?.model_pid != null && dashboard.gpu.model_memory_mib == null;
-  const rail = useMemo(() => (shown === null ? null : railOf(shown, { plan, unattributed })), [shown, plan, unattributed]);
+  // What is in use is read off the live dashboard, so the rail follows the card while the page is open.
+  const board = dashboard?.gpu?.model_pid != null ? dashboard.gpu : null;
+  const inUseMib =
+    running && board !== null && board.model_memory_mib == null && board.memory_total_mib != null && board.memory_free_mib != null
+      ? Math.max(0, board.memory_total_mib - board.memory_free_mib)
+      : null;
+  const ramInUse = board !== null && board.model_rss_mib == null;
+  const rail = useMemo(
+    () => (shown === null ? null : railOf(shown, { plan, inUseMib, ramInUse })),
+    [shown, plan, inUseMib, ramInUse],
+  );
   // The options the page draws, as candidate launches of the same row: each is what is staged, with
   // that option's knobs in place of the staged ones. The shell prices the whole list in one read.
   const candidates = useMemo(

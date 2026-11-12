@@ -24,9 +24,9 @@
 //! loads is weighed, and **nothing is written**
 //! — no catalog, no state file, no daemon call, no process. That is the invariant a caller must
 //! keep: a preview never has an effect. The machine's memory is a fact the caller hands in
-//! ([`MachineMemory::sample`] is the measuring, the same one the OOM preflight does, so the preview
-//! of a row that runs on a card the host can read counts what the running model holds as coming
-//! free); `profile_preview` itself costs no GPU helper run.
+//! ([`MachineMemory::sample`] reads it off the daemon's dashboard by the model list's rule, so the
+//! preview counts what the running model holds as coming free); `profile_preview` itself costs no
+//! GPU helper run.
 //!
 //! The lift works on the file's own values, never on the loaded catalog: `${model_dir}` and
 //! `${config_dir}` are expanded in the loaded one, and a machine path must not reach the file. The
@@ -50,14 +50,14 @@ use crate::launch::max_context::{self, ModelCeiling};
 use crate::launch::plan::{LaunchPlan, LaunchRole};
 use crate::launch::resolve::{profile_name, typed_row};
 use crate::launch::{ArgSource, LaunchError, LaunchRequest};
+use crate::launcher::fit::board_holding;
 use crate::launcher::identity::identity_diff;
-use crate::launcher::preflight::{Holding, projector_bytes, read_memory, weights_on_disk};
+use crate::launcher::preflight::{projector_bytes, weights_on_disk};
 use crate::model_file::gguf::GgufFacts;
 use crate::model_profile::{WeightPlacement, weight_placement};
-use crate::platform::host::GpuProbe;
 use crate::product::Cause;
 use crate::profile_edit::{self, Lifted};
-use crate::units::Pid;
+use crate::protocol::gpu::BoardMemory;
 
 use super::untyped;
 
@@ -137,33 +137,17 @@ impl MachineMemory {
         )
     }
 
-    /// The card, the host, and the device memory of the process group `outgoing` — the model the
-    /// daemon runs now, whose holding a restart of any row gives back. The same measuring the OOM
-    /// preflight does (`launcher::preflight::read_memory`), asked the same way: the outgoing group
-    /// only when the card itself was read. Takes as long as the GPU helper does, so a caller holds
-    /// no lock when it asks; a card the host cannot read leaves every GPU figure unknown, which is
-    /// a verdict of `Unknown` and never a `nofit`.
-    ///
-    /// Where the two part ways, on purpose: a running model whose holding the host did not report
-    /// (`nvidia-smi` under WDDM names the process and none of its memory) holds at most what the card
-    /// has in use, and the preview counts that bound as its holding, the rule the model list judges
-    /// its rows by (`launcher::fit::row_memory`): a switch unloads the model, so its memory is not
-    /// "other programs" (WIN-122). The preflight answers `Unknown` then, which suits a check that can
-    /// refuse a launch and not a preview that has an honest bound to judge by.
-    pub(crate) fn sample(gpu: &dyn GpuProbe, outgoing: Option<Pid>) -> Self {
-        let reading = read_memory(gpu, outgoing);
-        let in_use = reading
-            .total_mib
-            .zip(reading.free_mib)
-            .map(|(total, free)| total.saturating_sub(free));
+    /// The card and the model's holding of `board` (the daemon's dashboard), and the host's
+    /// memory: the machine a preview judges against. The holding is the model list's rule
+    /// (`launcher::fit::board_holding`), a switch unloads the running model, so its memory is not
+    /// "other programs". A board the daemon could not read, or a daemon that answers nothing, leaves
+    /// every GPU figure unknown, which is a verdict of `Unknown` and never a `nofit`.
+    pub(crate) fn sample(board: &BoardMemory) -> Self {
         Self {
-            gpu_total_mib: reading.total_mib,
-            gpu_free_mib: reading.free_mib,
-            gpu_held_by_model_mib: match reading.holding {
-                Holding::Unreadable => in_use,
-                holding => holding.mib(),
-            },
-            ram_total_mib: reading.ram_total_mib,
+            gpu_total_mib: board.memory_total_mib,
+            gpu_free_mib: board.memory_free_mib,
+            gpu_held_by_model_mib: board_holding(board).mib(),
+            ram_total_mib: crate::platform::machine::memory_total().map(bytes_to_mib),
             ram_free_mib: crate::platform::machine::memory_available().map(bytes_to_mib),
         }
     }

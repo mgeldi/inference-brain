@@ -37,8 +37,8 @@
 //! The reading of the card is the preflight's as well ([`MemoryReading::free_after`], through
 //! [`MemoryFacts::of`]): what is free plus what the model that runs now holds, capped at the card.
 //! A model that runs whose holding the host did not report (`nvidia-smi` under WDDM, always on
-//! Windows) is read by the fit as holding the card's whole use ([`row_memory`]): the most it can
-//! hold, never a zero. The preflight leaves the same holding unknown.
+//! Windows) is read as holding at most the card's use less the screen reserve ([`board_holding`]),
+//! never a zero. The preflight leaves the same holding unknown.
 //!
 //! Unknown inputs answer [`FitVerdict::Unknown`] and never a guess: no board, no weights on disk,
 //! a file under the 1 MiB floor the preflight and the fit share (`preflight::card_weights`, read
@@ -56,7 +56,7 @@
 use super::preflight::{Holding, LaunchFacts, MemoryFacts, MemoryReading, card_weights};
 use crate::backend_kind::BackendKind;
 use crate::backend_kind::fit_rules::ResolvedRule;
-use crate::protocol::gpu::GpuDto;
+use crate::protocol::gpu::{BoardMemory, GpuDto};
 use crate::protocol::models::{
     FitDto, FitLaunch, FitMachineDto, FitSplitDto, FitVerdict, ModelRowDto,
 };
@@ -167,42 +167,48 @@ impl LaunchFigures {
 
 /// The machine of the board sample `gpu`, beside `ram_total_bytes` of system memory: the reading
 /// [`row_fit`] judges a row against. A sample that is not a board leaves every card figure
-/// unknown. A board that lists the model's process memory has its holding, and a card with no
-/// model has none.
-///
-/// A board that names the model's process and lists no memory for it is what Windows always
-/// serves: under WDDM `nvidia-smi` reports no per-process allocation. The preflight leaves such a
-/// holding unknown; a row's fit reads it as the card's whole use, the most the model can hold, so
-/// the budget is the card less nothing the board can attribute to another program. Leaving it
-/// unknown left every row of a Windows PC "not rated" while any model ran, the running one first.
-/// The machine object still names no holding: the figure is a bound, not the model's own.
+/// unknown. The machine object names the model's holding only where the board listed it: a bound
+/// ([`board_holding`]) is not the model's own figure.
 pub(crate) fn row_memory(
     gpu: &GpuDto,
     ram_total_bytes: Option<u64>,
     commit_free_mib: Option<u64>,
 ) -> MemoryFacts {
-    let unlisted = gpu.model_memory_mib().is_none() && gpu.model_pid().is_some();
-    let holding = match (gpu.model_memory_mib(), gpu.model_pid()) {
-        (Some(held), _) => Holding::Known(u64::from(held)),
-        (None, Some(_)) => gpu
-            .memory_used_mib()
-            .map_or(Holding::Unreadable, Holding::Known),
-        (None, None) => Holding::Absent,
-    };
+    let board = gpu.memory();
     let facts = MemoryFacts::of(&MemoryReading {
-        total_mib: gpu.memory_total_mib(),
-        free_mib: gpu.memory_free_mib(),
+        total_mib: board.memory_total_mib,
+        free_mib: board.memory_free_mib,
         ram_total_mib: ram_total_bytes.map(|bytes| bytes / BYTES_PER_MIB),
-        holding,
+        holding: board_holding(&board),
     });
     MemoryFacts {
         commit_free_mib,
-        engine_holds_mib: if unlisted {
-            None
-        } else {
-            facts.engine_holds_mib
-        },
+        engine_holds_mib: board.model_memory_mib.and(facts.engine_holds_mib),
         ..facts
+    }
+}
+
+/// What the model holds on the card of `board`, the one rule the model list and the window's
+/// preview judge a switch by: the memory the board lists for the model's processes, nothing when
+/// no model runs, and for a process the board names with no memory (`nvidia-smi` under WDDM, which
+/// reports no per-process allocation) at most the card's use less the screen reserve
+/// ([`screen_reserve::floor_mib`]). The reserve is the share the desktop and the other programs are
+/// counted with while the model's own figure is unknown, the share the recommendation leaves them
+/// on an empty card, so a row is judged against the card less it either way.
+pub(crate) fn board_holding(board: &BoardMemory) -> Holding {
+    match (board.model_memory_mib, board.model_pid) {
+        (Some(held), _) => Holding::Known(held),
+        (None, Some(_)) => board.memory_total_mib.zip(board.memory_free_mib).map_or(
+            Holding::Unreadable,
+            |(total, free)| {
+                Holding::Known(
+                    total
+                        .saturating_sub(free)
+                        .saturating_sub(screen_reserve::floor_mib(total)),
+                )
+            },
+        ),
+        (None, None) => Holding::Absent,
     }
 }
 

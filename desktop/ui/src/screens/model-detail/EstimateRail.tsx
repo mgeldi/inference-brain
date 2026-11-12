@@ -135,14 +135,19 @@ function Pools({ rail }: { readonly rail: RailModel }) {
             {
               kind: 'other',
               amount: rail.ram.otherMib / MIB_PER_GIB,
-              label: t('modelDetail.rail.other'),
+              label: t(rail.ram.inUse ? 'modelDetail.rail.inUse' : 'modelDetail.rail.other'),
               valueText: format.number(rail.ram.otherMib / MIB_PER_GIB, 1),
             },
           ]}
-          summary={t('modelDetail.rail.ramSummary', { total: rail.ram.totalMib === null ? DASH : gbText(i18n, rail.ram.totalMib), other: gbText(i18n, rail.ram.otherMib) })}
+          summary={t(rail.ram.inUse ? 'modelDetail.rail.ramSummaryInUse' : 'modelDetail.rail.ramSummary', {
+            total: rail.ram.totalMib === null ? DASH : gbText(i18n, rail.ram.totalMib),
+            other: gbText(i18n, rail.ram.otherMib),
+          })}
           legend={false}
         />
-        <p className="mt-2 mb-0 text-xs text-fg-3">{t('modelDetail.rail.ramOther', { size: gbText(i18n, rail.ram.otherMib) })}</p>
+        <p className="mt-2 mb-0 text-xs text-fg-3">
+          {t(rail.ram.inUse ? 'modelDetail.rail.ramInUse' : 'modelDetail.rail.ramOther', { size: gbText(i18n, rail.ram.otherMib) })}
+        </p>
       </div>
     </>
   );

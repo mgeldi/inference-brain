@@ -88,6 +88,17 @@ test('the model page says "Grafikkarte" in the simple view and cuts no label of 
   await expect(main.getByText('Andere Apps', { exact: true })).toHaveCount(0);
 });
 
+test('a model page counts the running model’s system memory as in use, not as other programs', async ({ page }) => {
+  // Beside the running Swift the page of another model read "Grau: andere Programme, 64,4 GB",
+  // of which 46,8 GB were Swift’s. Windows names no memory of the model's processes, so the grey is "belegt".
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('/?scenario=windows&lang=de&mode=simple&theme=dark#/models/qwen3-5-2b-q4-k-m');
+  await ready(page);
+  const main = page.getByRole('main');
+  await expect(main).toContainText('Grau: belegt');
+  await expect(main).not.toContainText('andere Programme');
+});
+
 test('the model card and the model page say one need, and the page names what is in use', async ({ page }) => {
   // WIN-116: the running Swift read 31,4 + 46,8 GB on its card and "0,0 / Noch nicht zu sagen" on its
   // page (the recommendation's figure follows the same rule, `wizard-recommend.spec.ts`). The page now

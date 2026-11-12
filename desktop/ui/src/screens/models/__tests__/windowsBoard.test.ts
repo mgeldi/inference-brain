@@ -6,7 +6,7 @@ import { buildItems } from '../items';
 
 // The board a Windows PC serves while a model runs (`windows`): `nvidia-smi` under WDDM names the
 // engine's process and no memory of it. The installed app showed every card of such a PC grey and
-// "not rated"; the daemon now judges the rows against the card the running model gives back, and the
+// "not rated"; the daemon judges the rows against the card the running model gives back, and the
 // window draws the verdicts and the bars it served.
 
 async function windowsItems() {
@@ -17,11 +17,12 @@ async function windowsItems() {
 }
 
 describe('a model that runs on a board that attributes no memory to it', () => {
-  it('serves the budget of the whole card and names no holding', async () => {
+  it('serves the budget of the card less the screen reserve and names no holding', async () => {
     const { dashboard } = await windowsItems();
     expect(dashboard.gpu?.model_pid).not.toBeNull();
     expect(dashboard.gpu?.model_memory_mib).toBeNull();
-    expect(dashboard.models.fit_machine?.gpu_budget_mib).toBe(dashboard.gpu?.memory_total_mib);
+    // 32607 MiB less a sixteenth of it: the share the desktop and the other programs are counted with.
+    expect(dashboard.models.fit_machine?.gpu_budget_mib).toBe(32_607 - 2037);
     expect(dashboard.models.fit_machine?.gpu_held_by_model_mib).toBeNull();
   });
 

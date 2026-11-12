@@ -10,7 +10,7 @@
 //! `gpu_utilization_pct`, `power_draw_w`, `energy_mj`), so a board sample is never read back out of
 //! its own text; each is `None` for a sample that is not a board.
 use crate::units::Pid;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 /// What `GET /gpu` answers: a board, the reason there is none, or that nobody has looked yet.
 #[derive(Clone, Debug, PartialEq, Serialize)]
@@ -65,11 +65,14 @@ impl GpuDto {
         self.board().map(|board| u64::from(board.memory_free_mib))
     }
 
-    /// The device memory in use on the board's card, by every process, `None` for a sample that is
-    /// not a board. The most the model can hold where the board does not attribute memory to it
-    /// (`launcher::fit::row_memory`).
-    pub(crate) fn memory_used_mib(&self) -> Option<u64> {
-        self.board().map(|board| u64::from(board.memory_used_mib))
+    /// The memory figures of the board: what the fit of a row judges by.
+    pub(crate) fn memory(&self) -> BoardMemory {
+        BoardMemory {
+            memory_total_mib: self.memory_total_mib(),
+            memory_free_mib: self.memory_free_mib(),
+            model_pid: self.model_pid(),
+            model_memory_mib: self.model_memory_mib().map(u64::from),
+        }
     }
 
     /// The board's utilisation, `None` for a sample that is not a board.
@@ -96,6 +99,20 @@ impl GpuDto {
             Self::Unavailable(_) | Self::Pending(_) => None,
         }
     }
+}
+
+/// The memory figures of a board: the card, and what the daemon attributed to the model it runs.
+/// The fit of the model list reads them off its own sample ([`GpuDto::memory`]) and the window
+/// off the dashboard's `gpu` (which a sample that is not a board leaves all `None`), so both read
+/// the board by one rule (`launcher::fit::board_holding`). Only the daemon can attribute: on
+/// Windows the model's processes are its Job object's.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(default)]
+pub(crate) struct BoardMemory {
+    pub memory_total_mib: Option<u64>,
+    pub memory_free_mib: Option<u64>,
+    pub model_pid: Option<Pid>,
+    pub model_memory_mib: Option<u64>,
 }
 
 /// A board that was read. `cached` says the sample is the one a request up to a second ago

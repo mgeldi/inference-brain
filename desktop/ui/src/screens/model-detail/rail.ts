@@ -49,7 +49,8 @@ export interface RailModel {
   /** The amounts the segments are drawn with: the part past the card is carved out of the end. */
   readonly drawn: Readonly<Record<RailPart, number>>;
   readonly verdict: VerdictModel;
-  readonly ram: { readonly totalMib: number | null; readonly otherMib: number };
+  /** The host's memory: `otherMib` is all of its use, and `inUse` says that use holds a running model's part. */
+  readonly ram: { readonly totalMib: number | null; readonly otherMib: number; readonly inUse: boolean };
 }
 
 const NONE: Readonly<Record<RailPart, number>> = { weights: 0, cache: 0, engine: 0, other: 0, over: 0 };
@@ -70,15 +71,19 @@ export function planOf(row: Pick<ModelRow, 'fit'>): RailPlan | null {
   return { cardMib: parts.onCard, ramMib: parts.inMemory, verdict: fit.verdict === 'gpu' ? 'gpu' : 'system' };
 }
 
-/** What the rail is told beside the preview: the row's served need, and whether the board names this running model's memory. */
+/** What the rail is told beside the preview, from the live dashboard: the row's served need and what is in use now. */
 export interface RailContext {
   readonly plan: RailPlan | null;
   /**
-   * This model runs and the board names none of its memory (`nvidia-smi` under WDDM): the preview
-   * counts the card's use as its holding, a bound, and the rail draws that use as "In use".
+   * What the card has in use now, when this model runs and the board names none of its memory
+   * (`nvidia-smi` under WDDM): the rail draws that use as "In use". `null` otherwise.
    */
-  readonly unattributed: boolean;
+  readonly inUseMib: number | null;
+  /** A model runs and the host names none of its system memory: the host's use is not "other programs" alone. */
+  readonly ramInUse: boolean;
 }
+
+const NO_CONTEXT: RailContext = { plan: null, inUseMib: null, ramInUse: false };
 
 function verdictOf(preview: ProfilePreview): VerdictModel {
   const { verdict, estimate, gpu } = preview;
@@ -108,9 +113,9 @@ function carve(parts: Readonly<Record<RailPart, number>>, over: number): Readonl
   return drawn;
 }
 
-export function railOf(preview: ProfilePreview, context: RailContext = { plan: null, unattributed: false }): RailModel {
+export function railOf(preview: ProfilePreview, context: RailContext = NO_CONTEXT): RailModel {
   const { estimate, gpu, ram } = preview;
-  const inUse = context.unattributed && gpu.total_mib !== null && gpu.free_mib !== null ? Math.max(0, gpu.total_mib - gpu.free_mib) : null;
+  const inUse = context.inUseMib;
   const verdict = verdictOf(preview);
   const otherMib = inUse ?? otherOnCard(preview);
   const parts: Record<RailPart, number> =
@@ -138,6 +143,7 @@ export function railOf(preview: ProfilePreview, context: RailContext = { plan: n
     ram: {
       totalMib: ram.total_mib,
       otherMib: ram.total_mib !== null && ram.free_mib !== null ? Math.max(0, ram.total_mib - ram.free_mib) : 0,
+      inUse: context.ramInUse,
     },
   };
 }

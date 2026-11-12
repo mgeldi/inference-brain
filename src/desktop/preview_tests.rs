@@ -9,14 +9,15 @@
 //! fixture: no card is probed, so a case runs in milliseconds. The card the preview's caller samples
 //! is a [`platform::host::GpuProbe`] of this file, so the sampling is judged on a synthetic card too.
 
+use super::dashboard::DashboardView;
 use super::preview::{
     KnobEdit, KnobGate, MachineMemory, MaxContext, PreviewError, PreviewSource, ProfilePreview,
     Source, Verdict, profile_preview,
 };
-use crate::platform::host::{CardMemory, GpuError, GpuProbe};
+use crate::protocol::gpu::BoardMemory;
 use crate::testkit::gguf::Gguf;
 use crate::testkit::{TempDir, toml_path};
-use crate::units::{Mib, Pid};
+use crate::units::Pid;
 use std::fs;
 use std::path::PathBuf;
 
@@ -271,48 +272,15 @@ fn edit(field: &str, value: &str) -> Vec<KnobEdit> {
     vec![KnobEdit::new(field, value)]
 }
 
-/// A synthetic card: what it reports in total and free (`None` for a host with no readable card),
-/// and what the process group of the model that runs holds on it (`None` when the host does not
-/// say). `MachineMemory::sample` is judged against this, as the OOM preflight's own tests judge
-/// `MemoryFacts::sample`.
-#[derive(Debug)]
-struct Card {
-    memory: Option<CardMemory>,
-    held: Option<u64>,
-}
-
-impl Card {
-    /// A card of `total` MiB with `free` of it free, the outgoing group holding `held`.
-    fn of(total: u64, free: u64, held: Option<u64>) -> Self {
-        Self {
-            memory: Some(CardMemory {
-                total: Mib::from(total),
-                free: Mib::from(free),
-            }),
-            held,
-        }
-    }
-
-    /// A card the host cannot read at all, with a model that holds `held` on it.
-    fn unreadable(held: u64) -> Self {
-        Self {
-            memory: None,
-            held: Some(held),
-        }
-    }
-}
-
-impl GpuProbe for Card {
-    fn free_mib(&self) -> Result<Mib, GpuError> {
-        self.memory.map(|card| card.free).ok_or(GpuError::NoRows)
-    }
-
-    fn memory_mib(&self) -> Result<CardMemory, GpuError> {
-        self.memory.ok_or(GpuError::NoRows)
-    }
-
-    fn release_sample(&self, _: Pid) -> Option<(Mib, Mib)> {
-        self.held.map(|held| (Mib::from(0), Mib::from(held)))
+/// A synthetic board of the daemon's dashboard: a card of `total` MiB with `free` of it free, the
+/// model the daemon runs (`model`) and what the board lists for it (`held`, `None` for a process
+/// it names with no memory). `MachineMemory::sample` is judged against this.
+fn board(total: u64, free: u64, model: Option<Pid>, held: Option<u64>) -> BoardMemory {
+    BoardMemory {
+        memory_total_mib: Some(total),
+        memory_free_mib: Some(free),
+        model_pid: model,
+        model_memory_mib: held,
     }
 }
 
@@ -755,7 +723,7 @@ fn the_sampled_machine_counts_the_running_models_holding_as_coming_free() {
     // A card of 4 GiB with 2 GiB free, of which the running model holds 1 GiB: a restart of its
     // launch gives that back, which is what the OOM preflight counts and what the preview must
     // count too, since saving the edit restarts the row.
-    let machine = MachineMemory::sample(&Card::of(4_096, 2_000, Some(1_000)), running());
+    let machine = MachineMemory::sample(&board(4_096, 2_000, running(), Some(1_000)));
     assert_eq!(
         machine.gpu_total_mib,
         Some(4_096),
@@ -794,7 +762,7 @@ fn the_sampled_machine_counts_the_running_models_holding_as_coming_free() {
 
 #[test]
 fn a_sampled_machine_of_a_cold_start_names_no_holding() {
-    let machine = MachineMemory::sample(&Card::of(4_096, 3_000, Some(1_000)), None);
+    let machine = MachineMemory::sample(&board(4_096, 3_000, None, None));
     assert_eq!(
         machine.gpu_held_by_model_mib, None,
         "nothing runs, so nothing is coming free"
@@ -809,20 +777,21 @@ fn a_sampled_machine_of_a_cold_start_names_no_holding() {
 
 #[test]
 fn a_running_model_whose_holding_cannot_be_read_holds_at_most_the_card_in_use() {
-    // A host that reads the card but not the model's memory (`nvidia-smi` under WDDM): the model
-    // holds at most what the card has in use, and a switch unloads it, so that use is no other
-    // program's (WIN-122): the model list's rule (`launcher::fit::row_memory`).
-    let machine = MachineMemory::sample(&Card::of(4_096, 2_000, None), running());
+    // A board that names the model's process and no memory for it (`nvidia-smi` under WDDM): the
+    // model holds at most what the card has in use, less the screen reserve the other programs are
+    // counted with (1024 MiB on a 4 GiB card), and a switch unloads it: the model list's rule
+    // (`launcher::fit::board_holding`).
+    let machine = MachineMemory::sample(&board(4_096, 2_000, running(), None));
     assert_eq!(
         machine.gpu_held_by_model_mib,
-        Some(2_096),
-        "the bound is the card's use"
+        Some(1_072),
+        "the bound is the card's use less the screen reserve"
     );
     assert_eq!(machine.gpu_free_mib, Some(2_000), "the card was read");
     assert_eq!(machine.gpu_total_mib, Some(4_096));
-    assert_eq!(machine.available_mib(), Some(4_096));
+    assert_eq!(machine.available_mib(), Some(3_072));
     // With no model running nothing is held: the use is the other programs'.
-    let idle = MachineMemory::sample(&Card::of(4_096, 2_000, None), None);
+    let idle = MachineMemory::sample(&board(4_096, 2_000, None, None));
     assert_eq!(idle.gpu_held_by_model_mib, None);
     assert_eq!(idle.available_mib(), Some(2_000));
 }
@@ -830,7 +799,7 @@ fn a_running_model_whose_holding_cannot_be_read_holds_at_most_the_card_in_use() 
 #[test]
 fn a_sampled_card_that_cannot_be_read_is_unknown_and_never_nofit() {
     let case = Fixture::new();
-    let machine = MachineMemory::sample(&Card::unreadable(22_000), running());
+    let machine = MachineMemory::sample(&BoardMemory::default());
     assert_eq!(machine.gpu_total_mib, None, "no card, no total");
     assert_eq!(machine.gpu_free_mib, None, "no card, no free");
     assert_eq!(
@@ -1193,4 +1162,29 @@ fn the_scenario_previews_read_as_the_answer() {
         with_preview += 1;
     }
     assert_eq!(with_preview, 15, "fifteen scenarios preview a row");
+}
+
+#[test]
+fn the_window_samples_the_board_the_daemon_attributed() {
+    // The window cannot tell the model's processes from other programs (on Windows they are the
+    // daemon's Job object): it reads the daemon's dashboard, which names the model and, under
+    // WDDM, no memory for it.
+    let view = DashboardView::from_json(&serde_json::json!({
+        "gpu": {"available": true, "memory_total_mib": 32_607, "memory_used_mib": 30_619,
+                "memory_free_mib": 1_569, "model_pid": 4_242, "model_memory_mib": null}
+    }))
+    .expect("a dashboard document");
+    let machine = MachineMemory::sample(&view.gpu_memory());
+    assert_eq!(
+        machine.gpu_held_by_model_mib,
+        Some(29_001),
+        "the card's use less the screen reserve, not the zero a window that cannot see the job reads"
+    );
+    assert_eq!(machine.available_mib(), Some(30_570));
+
+    let pending = DashboardView::from_json(&serde_json::json!({
+        "gpu": {"available": false, "error": "GPU observation pending"}
+    }))
+    .expect("a dashboard document");
+    assert_eq!(pending.gpu_memory(), BoardMemory::default());
 }

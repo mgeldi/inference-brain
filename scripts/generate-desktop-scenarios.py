@@ -469,12 +469,15 @@ def machine_of(board):
     against, stated once for the list and not on every row. The budget is what the board has free,
     plus what the model that runs now holds on it, capped at the card. `None` is what the daemon
     writes for a figure its host did not report. A board that names the model's process and lists
-    no memory for it (`nvidia-smi` under WDDM, every Windows board) counts the card's whole use as
-    the model's, the most it can hold (`launcher::fit::row_memory`), and names no holding."""
+    no memory for it (`nvidia-smi` under WDDM, every Windows board) counts the card's use less the
+    screen reserve as the model's, the most it can hold (`launcher::fit::board_holding`), and names
+    no holding."""
     card = board.get("memory_total_mib")
     free = board.get("memory_free_mib")
     held = board.get("model_memory_mib")
-    bound = board.get("memory_used_mib") if held is None and board.get("model_pid") is not None else held
+    bound = held
+    if held is None and board.get("model_pid") is not None and None not in (card, free):
+        bound = max(0, card - free - max(1024, card // 16))
     budget = None if free is None else min(free + (bound or 0), card)
     return {"gpu_budget_mib": budget, "gpu_total_mib": card, "gpu_held_by_model_mib": held}
 
@@ -1091,10 +1094,10 @@ def preview_of(rows, dashboard, ram_mib=RAM_BYTES // MIB):
     board = (dashboard or {}).get("gpu") or {}
     if row["key"] == running and "model_memory_mib" in board and board["model_memory_mib"] is None:
         # A board that names the model and none of its memory (`nvidia-smi` under WDDM): the library
-        # reads the card as it is and counts its use as the model's holding, a bound
-        # (`MachineMemory::sample`), since a switch unloads the model.
+        # reads the card as it is and counts its use less the screen reserve as the model's holding,
+        # a bound (`launcher::fit::board_holding`), since a switch unloads the model.
         card, free = board["memory_total_mib"], board["memory_free_mib"]
-        held = card - free
+        held = max(0, card - free - max(1024, card // 16))
     available = min(free + (held or 0), card)
     context = row["context"]
     kv = context // TOKENS_PER_KV_MIB

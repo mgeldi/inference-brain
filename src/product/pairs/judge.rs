@@ -293,8 +293,9 @@ fn with_experts(offer: &Offer, kv: KvSize, pools: &Pools, card: u64) -> Option<P
 
 /// What a prepared model keeps on the card at `context`, MiB: the Pack rule's placement of the row
 /// its setup writes (the screen reserve `{reserve}`, the expert cache `auto` filling what the card
-/// has left) on the card emptied, which is the figure the model list shows for that row once it is
-/// set up. `card_part` is only the least the card must hold; the engine takes the rest for experts.
+/// has left) on the card emptied less the share the desktop and the other programs are counted
+/// with ([`memory_of`]), which is the figure the model list shows for that row once it is set up
+/// and runs (`launcher::fit::board_holding` counts them with the same share). `card_part` is only the least the card must hold; the engine takes the rest for experts.
 /// `None` for a model that does not prepare, or that the rule does not place.
 fn prepared_card_mib(offer: &Offer, pools: &Pools, card: u64, context: u32) -> Option<u64> {
     offer.prepares().then_some(())?;
@@ -302,13 +303,7 @@ fn prepared_card_mib(offer: &Offer, pools: &Pools, card: u64, context: u32) -> O
         reserve_mib: Some(card_reserve(card)),
         ..pack_figures(offer, context)?
     };
-    let memory = MemoryFacts::of(&MemoryReading {
-        total_mib: Some(card),
-        free_mib: Some(card),
-        ram_total_mib: pools.ram_mib,
-        holding: Holding::Absent,
-    });
-    pack::card_holds_mib(figures, &memory)
+    pack::card_holds_mib(figures, &memory_of(card, pools.ram_mib))
 }
 
 /// What the shared tensors, the allowance and the cache hold on the card at `context`, MiB.

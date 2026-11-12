@@ -44,7 +44,7 @@ fn card_need(offer: &Offer, tokens: u32) -> u64 {
 /// screen reserve the setup writes, and the experts, as many as the card has room for.
 fn prepared_card(offer: &Offer, dense: u64, experts: u64, card_mib: u64) -> u64 {
     let least = estimate_total(offer, dense, 32_768) + 1_024.max(card_mib / 16);
-    (least + experts).min(card_mib)
+    (least + experts).min(card_budget(card_mib))
 }
 
 fn card_budget(card_mib: u64) -> u64 {

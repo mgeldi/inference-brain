@@ -17,6 +17,7 @@
 
 use super::error::DesktopError;
 use crate::protocol::dashboard::is_unchanged_marker;
+use crate::protocol::gpu::BoardMemory;
 use crate::protocol::status::{ProcessState, StatusDto, TransitionState};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -206,6 +207,16 @@ impl DashboardView {
     /// One component of the dashboard, as the daemon wrote it.
     pub fn component(&self, name: &str) -> Option<Value> {
         self.document.get(name).cloned()
+    }
+
+    /// The card of the `gpu` component and what the daemon attributed to the model on it; all
+    /// `None` for a component that is not a board.
+    pub(crate) fn gpu_memory(&self) -> BoardMemory {
+        // best effort: a component that is not a board names no figure.
+        self.document
+            .get("gpu")
+            .and_then(|gpu| BoardMemory::deserialize(gpu).ok())
+            .unwrap_or_default()
     }
 
     /// The names of the components this view carries.

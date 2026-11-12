@@ -347,8 +347,9 @@ fn the_revision_does_not_move_while_no_verdict_does() {
 #[test]
 fn a_running_model_whose_holding_the_host_did_not_report_holds_at_most_the_cards_use() {
     // The board names the model's process and lists no memory for it, as every Windows board
-    // does (`nvidia-smi` under WDDM): the model holds at most what the card has in use, so a
-    // restart has at most the whole card, and every row is judged against that.
+    // does (`nvidia-smi` under WDDM): the model holds at most what the card has in use less the
+    // screen reserve the other programs are counted with, so a restart has the card less that
+    // reserve (32607 - 2037), and every row is judged against that.
     let temp = TempDir::new("model-fit");
     let (plane, supervisor) = plane_over(&temp, WEIGHTS_MIB);
     observe_board(
@@ -359,12 +360,12 @@ fn a_running_model_whose_holding_the_host_did_not_report_holds_at_most_the_cards
     let served = rows(&plane);
     assert_eq!(
         row(&served, "ninfer-test")["fit"]["verdict"],
-        "gpu",
-        "30612 MiB are within the card the running model gives back"
+        "does_not_fit",
+        "30612 MiB are past the 30570 the card has once the running model gives its part back"
     );
     let machine = machine(&plane);
     assert_eq!(machine["gpu_total_mib"], 32_607);
-    assert_eq!(machine["gpu_budget_mib"], 32_607, "{machine}");
+    assert_eq!(machine["gpu_budget_mib"], 30_570, "{machine}");
     assert!(
         machine["gpu_held_by_model_mib"].is_null(),
         "the bound is not the model's own figure: {machine}"

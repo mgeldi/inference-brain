@@ -176,21 +176,22 @@ fn the_running_models_holding_counts_as_free_of_the_budget() {
 fn a_model_whose_holding_the_host_did_not_report_holds_at_most_the_cards_use() {
     // A model runs, and the host does not attribute device memory to processes: `nvidia-smi`
     // under WDDM, which is every Windows PC. The board names the pid and no memory. The model
-    // holds at most what the card has in use, so a restart has at most the whole card: the rows
-    // are judged against that, and none is left "not rated" because a model runs.
+    // holds at most what the card has in use less the screen reserve the other programs are
+    // counted with, so a restart has the card less that reserve: the rows are judged against
+    // that, and none is left "not rated" because a model runs.
     let wddm = board(Some(4_242), None);
     let memory = row_memory(&wddm, Some(65_536 * MIB), None);
     assert_eq!(memory.vram_total_mib, Some(32_607));
     assert_eq!(
         memory.vram_free_mib,
-        Some(32_607),
-        "30317 free + the 2290 in use, capped at the card"
+        Some(30_570),
+        "30317 free + the 2290 in use, less the 2037 of the screen reserve"
     );
     assert_eq!(
         memory.engine_holds_mib, None,
         "the bound is not the model's own figure, and the machine object does not name it as one"
     );
-    assert_eq!(fit_machine(&memory).gpu_budget_mib, Some(32_607));
+    assert_eq!(fit_machine(&memory).gpu_budget_mib, Some(30_570));
     assert_eq!(fit_machine(&memory).gpu_held_by_model_mib, None);
 
     let big = row(BackendKind::NInfer, Some(24 * GIB), 4_096, false);

@@ -11,7 +11,6 @@ use super::error::DesktopError;
 use super::preview::{KnobEdit, MachineMemory, PreviewError, Verdict};
 use crate::testkit::gguf::Gguf;
 use crate::testkit::toml_path;
-use crate::units::Pid;
 use std::fs;
 use std::path::Path;
 
@@ -198,31 +197,11 @@ fn an_unknown_row_answers_with_the_previews_own_sentence() {
     core.force_quit();
 }
 
-/// The status of a daemon that runs a model: its process is the group leader the card's
-/// `nvidia-smi` process list answers for.
-const STATUS_WITH_MODEL: &str = r#"{"state":"running","model":"plain","pid":4242,"request_telemetry":{"gateway":{"in_flight":0}}}"#;
 /// The status of a daemon with nothing on the card.
 const STATUS_IDLE: &str = r#"{"state":"stopped","model":null,"pid":null,"request_telemetry":{"gateway":{"in_flight":0}}}"#;
 
 #[test]
-fn the_core_previews_against_the_process_the_daemon_says_is_running() {
-    let harness = run("preview-core-held");
-    let answers = Answers {
-        status: STATUS_WITH_MODEL.to_owned(),
-        ..Answers::up()
-    };
-    let (core, _fake, _sink) = attach(&harness, answers);
-
-    assert_eq!(
-        core.running_model_pid(),
-        Some(Pid::from(4242)),
-        "the device memory of the model the daemon runs is what a restart of any row frees"
-    );
-    core.force_quit();
-}
-
-#[test]
-fn a_daemon_that_runs_no_model_gives_the_preview_nothing_to_count_as_free() {
+fn a_daemon_that_answers_nothing_leaves_the_preview_of_a_catalog_row_working() {
     let harness = run("preview-core-idle");
     let answers = Answers {
         status: STATUS_IDLE.to_owned(),
@@ -230,19 +209,9 @@ fn a_daemon_that_runs_no_model_gives_the_preview_nothing_to_count_as_free() {
     };
     let (core, fake, _sink) = attach(&harness, answers);
 
-    assert_eq!(
-        core.running_model_pid(),
-        None,
-        "a stopped daemon holds no card"
-    );
     // A daemon that answers nothing is the same question answered the same way: the preview of a
     // row of the catalog works, and counts nothing as coming free.
     fake.go_offline();
-    assert_eq!(
-        core.running_model_pid(),
-        None,
-        "an unreachable daemon says nothing about a running model"
-    );
     let preview = core
         .profile_preview_on(machine(), "plain", &[])
         .expect("the row of the catalog previews without a daemon");
