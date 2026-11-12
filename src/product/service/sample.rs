@@ -217,5 +217,5 @@ pub(crate) fn over_port(
 
 #[cfg(all(test, unix))]
 mod key_tests;
-#[cfg(all(test, unix))]
+#[cfg(test)]
 mod request_tests;

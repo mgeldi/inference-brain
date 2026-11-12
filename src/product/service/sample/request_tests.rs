@@ -1,7 +1,10 @@
 //! The sample request goes through the one loopback client for backends (`backend_http`): what a
 //! served answer, a refusal, a body that is not JSON and a port nobody listens on become.
+//!
+//! The loopback server is portable, so these run on Windows too; only the unbound port comes from
+//! the Unix half of `testkit` (`reserve_port`).
 use super::*;
-use crate::testkit::{http_ok, reserve_port, serve_once};
+use crate::testkit::{http_ok, serve_once};
 use serde_json::json;
 
 fn target(port: u16) -> SampleTarget {
@@ -84,9 +87,10 @@ fn a_body_that_is_not_json_is_a_response_that_cannot_be_parsed() {
     );
 }
 
+#[cfg(unix)]
 #[test]
 fn a_port_nobody_listens_on_is_a_request_that_did_not_complete() {
-    let error = request(&target(reserve_port()), "hi", None).unwrap_err();
+    let error = request(&target(crate::testkit::reserve_port()), "hi", None).unwrap_err();
 
     assert!(matches!(error, ProductError::LocalRequest(_)), "{error}");
     assert!(error.to_string().starts_with("local inference request: "));
