@@ -79,6 +79,7 @@ export const energy = {
     unit: 'per 1M answer tokens',
     note: 'Only the time spent answering counts, at the current price.',
     empty: 'No model has answered while being measured yet.',
+    noCounter: 'The graphics driver of this PC reports no energy counter, so the energy of an answer cannot be measured here.',
     gpuOnly: 'GPU only',
     measured: '{pct} measured',
     approx: 'approximate',

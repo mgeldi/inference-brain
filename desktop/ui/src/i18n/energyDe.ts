@@ -79,6 +79,7 @@ export const energyDe: Catalog['energy'] = {
     unit: 'je 1M Antwort-Tokens',
     note: 'Nur die Zeit des Antwortens zählt, zum aktuellen Preis.',
     empty: 'Noch hat kein Modell während einer Messung geantwortet.',
+    noCounter: 'Der Grafiktreiber dieses PCs meldet keinen Energiezähler, deshalb lässt sich der Verbrauch je Antwort hier nicht messen.',
     gpuOnly: 'nur GPU',
     measured: '{pct} gemessen',
     approx: 'ungefähr',

@@ -163,7 +163,7 @@ function EnergyView({ dashboard }: { readonly dashboard: Dashboard }) {
           <ChartCard period={period} history={page.history} />
           <Pair>
             <ByModelCard history={page.history} />
-            <RatesCard models={dashboard.models.models} />
+            <RatesCard models={dashboard.models.models} noCounter={dashboard.gpu?.available === true && dashboard.gpu.energy_mj == null} />
           </Pair>
         </div>
       )}

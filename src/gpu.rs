@@ -45,6 +45,7 @@ use std::path::Path;
 use std::process::Command;
 use std::process::Stdio;
 use std::sync::Mutex;
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
 
 #[derive(Clone)]
@@ -274,16 +275,18 @@ pub(crate) fn answer_energy_mj() -> Option<u64> {
     if !cfg!(windows) || nvml::handle().is_some() {
         return energy_mj();
     }
-    run_nvidia_smi(&[
+    // A driver that refused the counter in the board query is not asked for it again.
+    if !energy_counter_known() {
+        return None;
+    }
+    let answer = run_nvidia_smi(&[
         "--query-gpu=total_energy_consumption",
         "--format=csv,noheader,nounits",
-    ])
-    .ok()?
-    .lines()
-    .next()?
-    .trim()
-    .parse()
-    .ok()
+    ]);
+    if matches!(answer, Err(GpuError::Failed(_))) {
+        BOARD_QUERY.fetch_max(1, Ordering::Relaxed);
+    }
+    answer.ok()?.lines().next()?.trim().parse().ok()
 }
 
 /// The cached sample, while it is under a second old. The memory attribution is computed again
@@ -321,26 +324,58 @@ fn collect_with(
 
 /// The board through `nvidia-smi`, the path of every Windows PC (no NVML there). The full query
 /// ends with the running energy counter (`total_energy_consumption`, mJ since the driver loaded),
-/// which NVML gives the Linux path: without it no answer of a model was ever measured, and the
-/// energy page's "Average per model" stayed empty on Windows (WIN-145). Every driver that knows
-/// `clocks_event_reasons` knows the counter; a card without one says `[N/A]`, read as unknown.
+/// which NVML gives the Linux path: without it no answer of a model is measured. A driver refuses a
+/// whole query for one field it does not know (621.14 knows the clocks and not the counter), so the
+/// queries are asked from the fullest down and the first that answers is kept for the process:
+/// each field a driver lacks costs that field alone, and a sample spawns one board query.
 fn collect_sample_with_nvidia_smi() -> Result<GpuSample, GpuError> {
-    let gpu = run_nvidia_smi(&[
-        "--query-gpu=index,name,utilization.gpu,utilization.memory,memory.total,memory.used,memory.free,temperature.gpu,power.draw,power.limit,clocks.current.graphics,clocks.current.memory,clocks_event_reasons.active,total_energy_consumption",
-        "--format=csv,noheader,nounits",
-    ]);
-    let gpu = match gpu {
-        Err(GpuError::Failed(_)) => run_nvidia_smi(&[
-            "--query-gpu=index,name,utilization.gpu,utilization.memory,memory.total,memory.used,memory.free,temperature.gpu,power.draw,power.limit",
-            "--format=csv,noheader,nounits",
-        ]),
-        answer => answer,
-    }?;
+    let gpu = board_query()?;
     let apps = run_nvidia_smi(&[
         "--query-compute-apps=pid,used_gpu_memory",
         "--format=csv,noheader,nounits",
     ])?;
     sample_from_outputs(Ok(gpu), Ok(apps))
+}
+
+/// The board queries, fullest first: with the energy counter, without it, and the fields every
+/// driver knows. A row of the shorter ones leaves the missing columns unknown.
+const BOARD_QUERIES: [&str; 3] = [
+    "--query-gpu=index,name,utilization.gpu,utilization.memory,memory.total,memory.used,memory.free,temperature.gpu,power.draw,power.limit,clocks.current.graphics,clocks.current.memory,clocks_event_reasons.active,total_energy_consumption",
+    "--query-gpu=index,name,utilization.gpu,utilization.memory,memory.total,memory.used,memory.free,temperature.gpu,power.draw,power.limit,clocks.current.graphics,clocks.current.memory,clocks_event_reasons.active",
+    "--query-gpu=index,name,utilization.gpu,utilization.memory,memory.total,memory.used,memory.free,temperature.gpu,power.draw,power.limit",
+];
+
+/// The first of [`BOARD_QUERIES`] this process's driver answered; the fullest until one is refused.
+static BOARD_QUERY: AtomicUsize = AtomicUsize::new(0);
+
+/// The board's line, asked with the fullest query the driver answers. A refusal (an exit status:
+/// an unknown field) moves to the next query for good; a timeout or a missing program is the
+/// caller's error.
+fn board_query() -> Result<String, GpuError> {
+    board_query_with(&BOARD_QUERY, |query| {
+        run_nvidia_smi(&[query, "--format=csv,noheader,nounits"])
+    })
+}
+
+/// [`board_query`] on the level `kept` and the runner `ask`, which a test names.
+fn board_query_with(
+    kept: &AtomicUsize,
+    mut ask: impl FnMut(&str) -> Result<String, GpuError>,
+) -> Result<String, GpuError> {
+    loop {
+        let level = kept.load(Ordering::Relaxed).min(BOARD_QUERIES.len() - 1);
+        match ask(BOARD_QUERIES[level]) {
+            Err(GpuError::Failed(_)) if level + 1 < BOARD_QUERIES.len() => {
+                kept.store(level + 1, Ordering::Relaxed);
+            }
+            answer => return answer,
+        }
+    }
+}
+
+/// Whether the driver may know the energy counter: no board query without it has had to be asked.
+fn energy_counter_known() -> bool {
+    BOARD_QUERY.load(Ordering::Relaxed) == 0
 }
 
 #[cfg(test)]

@@ -70,3 +70,37 @@ fn the_energy_counter_is_read_from_the_last_column_and_unknown_without_one() {
         assert_eq!(parse_gpu_row(&row).unwrap().energy_mj, None);
     }
 }
+
+#[test]
+fn a_driver_that_refuses_the_energy_counter_keeps_the_clocks_and_is_not_asked_again() {
+    // 621.14: "Field "total_energy_consumption" is not a valid field to query." refuses the line.
+    let kept = AtomicUsize::new(0);
+    let mut asked = Vec::new();
+    let mut driver = |query: &str| {
+        asked.push(query.to_owned());
+        if query.ends_with("total_energy_consumption") {
+            Err(GpuError::Failed("not a valid field to query".into()))
+        } else {
+            Ok(format!("{BOARD}, 3030, 14001, 0x0000000000000400"))
+        }
+    };
+    let line = board_query_with(&kept, &mut driver).unwrap();
+    let row = parse_gpu_row(&line).unwrap();
+    assert_eq!(row.graphics_clock_mhz, Some(3030), "the clocks stay");
+    assert_eq!(row.throttle_mask, Some(1024), "the throttle reasons stay");
+    assert_eq!(row.energy_mj, None);
+    board_query_with(&kept, &mut driver).unwrap();
+    assert_eq!(asked.len(), 3, "the refused query is asked once: {asked:?}");
+    assert_eq!(kept.load(Ordering::Relaxed), 1);
+    // A driver that refuses the clocks too answers the fields every driver knows.
+    let old = AtomicUsize::new(0);
+    let line = board_query_with(&old, |query| {
+        if query.ends_with("power.limit") {
+            Ok(BOARD.to_owned())
+        } else {
+            Err(GpuError::Failed("unknown field".into()))
+        }
+    })
+    .unwrap();
+    assert_eq!(parse_gpu_row(&line).unwrap().memory_total_mib, 32768);
+}

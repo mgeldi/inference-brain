@@ -15,6 +15,8 @@ import { energyText, money, rateWords } from './format';
 
 interface RatesCardProps {
   readonly models: readonly ModelRow[];
+  /** The board was read and names no energy counter (an older Windows driver): nothing can be measured. */
+  readonly noCounter?: boolean;
 }
 
 interface Entry {
@@ -36,7 +38,7 @@ export function ratedModels(models: readonly ModelRow[]): readonly Entry[] {
 }
 
 /** The card. */
-export function RatesCard({ models }: RatesCardProps) {
+export function RatesCard({ models, noCounter = false }: RatesCardProps) {
   const i18n = useI18n();
   const { t } = i18n;
   const entries = ratedModels(models);
@@ -49,7 +51,7 @@ export function RatesCard({ models }: RatesCardProps) {
       />
       <CardBody>
         {entries.length === 0 ? (
-          <p className="m-0 text-fg-3">{t('energy.rates.empty')}</p>
+          <p className="m-0 text-fg-3">{t(noCounter ? 'energy.rates.noCounter' : 'energy.rates.empty')}</p>
         ) : (
           <>
             <p className="m-0 mb-2.5 text-xs text-fg-3">{t('energy.rates.unit')}</p>
