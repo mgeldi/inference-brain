@@ -709,6 +709,9 @@ mod gateway_host_tests;
 #[cfg(test)]
 mod last_event_tests;
 
+#[cfg(test)]
+mod readiness_deadline_tests;
+
 /// The tests of `writeback`, in a module beside it (the module is small; its tests read as their
 /// own subject). The staged capture they speak of is the Unix path.
 #[cfg(all(test, unix))]

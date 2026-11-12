@@ -66,7 +66,6 @@ mod preflight;
 mod preflight_event;
 mod prepared_credentials;
 mod projector_rows;
-mod readiness_deadline;
 mod recovery_view;
 mod restart_decoration;
 mod shutdown;
