@@ -169,7 +169,7 @@ test.describe('the suggestions of the wizard', () => {
     const aster = card(page, 'Aster 35B-A3B');
     await expect(aster).toContainText('A good all-rounder');
     await expect(aster).toContainText('21.4 GB');
-    await expect(aster).toContainText('one 32 GB GPU and 64 GB of system memory');
+    await expect(aster).toContainText('one 32 GB graphics card and 64 GB of system memory');
   });
 
   test('speak_German_where_the_recipe_has_German_words_and_number_the_machine_in_German', async ({ page }) => {
@@ -178,7 +178,7 @@ test.describe('the suggestions of the wizard', () => {
     await expect(aster).toContainText('Ein guter Allrounder');
     await expect(aster).not.toContainText('A good all-rounder');
     await expect(aster).toContainText('21,4 GB');
-    await expect(aster).toContainText('eine GPU mit 32 GB und 64 GB Arbeitsspeicher');
+    await expect(aster).toContainText('eine Grafikkarte mit 32 GB und 64 GB Arbeitsspeicher');
     await expect(aster).not.toContainText('GiB of system memory');
   });
 });

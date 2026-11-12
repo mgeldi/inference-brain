@@ -29,7 +29,7 @@ export const recipes = {
     unknown: 'Not adjusted: the recipe or this PC does not say how large the graphics card is, so these are the values as measured.',
   },
   hardware: {
-    cards: { one: 'one {memory} GPU', other: '{count} GPUs with {memory} each' },
+    cards: { one: 'one {memory} graphics card', other: '{count} graphics cards with {memory} each' },
     withMemory: '{cards} and {ram} of system memory',
   },
   needs: {

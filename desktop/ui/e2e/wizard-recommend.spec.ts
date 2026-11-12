@@ -148,7 +148,7 @@ for (const lang of ['en', 'de'] as const) {
       tags: ['Recommended', 'Faster', 'Smaller download', 'Also a good fit'],
       facts: {
         answers: 'Very strong',
-        speed: '118.7 tokens/s · measured on one 31.8 GB GPU and 93.6 GB of system memory, build 0.1.57 · cuda13',
+        speed: '118.7 tokens/s · measured on one 31.8 GB graphics card and 93.6 GB of system memory, build 0.1.57 · cuda13',
         memory: '32K tokens',
         runsOn: 'Graphics card and system memory · 9.3 GB + 46.8 GB',
         download: '78.0 GB · about 1 h 52 min at 100 Mbit/s',
@@ -163,7 +163,7 @@ for (const lang of ['en', 'de'] as const) {
       tags: ['Empfohlen', 'Schneller', 'Kleinerer Download', 'Passt auch gut'],
       facts: {
         answers: 'Sehr stark',
-        speed: '118,7 Tokens/s · Messung: eine GPU mit 31,8 GB und 93,6 GB Arbeitsspeicher, Build 0.1.57 · cuda13',
+        speed: '118,7 Tokens/s · Messung: eine Grafikkarte mit 31,8 GB und 93,6 GB Arbeitsspeicher, Build 0.1.57 · cuda13',
         memory: '32K Tokens',
         runsOn: 'Grafikkarte und Arbeitsspeicher · 9,3 GB + 46,8 GB',
         download: '78,0 GB · etwa 1 Std. 52 Min. bei 100 Mbit/s',
@@ -344,7 +344,7 @@ test.describe('other machines', () => {
   test('shows a measured speed as the figure, with the machine and the build it was measured on', async ({ page }) => {
     await open(page, 'pairs=measured');
     const top = cards(page).first();
-    await expect(fact(top, 'speed')).toContainText('118.7 tokens/s · measured on one 31.8 GB GPU and 93.6 GB of system memory, build 0.1.55 · cuda13');
+    await expect(fact(top, 'speed')).toContainText('118.7 tokens/s · measured on one 31.8 GB graphics card and 93.6 GB of system memory, build 0.1.55 · cuda13');
     await expect(page.locator('[data-note="basis"]')).toContainText('Where a speed was measured on the same hardware, the measurement counts instead of the estimate.');
     // The pairs that were not measured keep their estimate, marked as one.
     await expect(cards(page).nth(1)).toContainText('Fast');

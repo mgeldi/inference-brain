@@ -242,7 +242,7 @@ test.describe('the suggestions of Models', () => {
       // What the values are, when, on what, with which engine and revision.
       await expect(line).toContainText(/Measured, not guaranteed|An example, not measured/);
       await expect(line).toContainText('2026-10-12');
-      await expect(line).toContainText(/GPU and \d+\sGB of system memory/);
+      await expect(line).toContainText(/graphics card and \d+\sGB of system memory/);
       await expect(line).toContainText('llama.cpp b6871');
     }
     await expect(row(page, 'Halo E4B').locator('[data-slot="recipe-provenance"]')).toContainText('An example, not measured');
@@ -317,7 +317,7 @@ test.describe('the recipe block of the model page', () => {
       await expect(one).toBeVisible();
       await expect(one.getByRole('heading', { name: 'Recipe' })).toBeVisible();
       await expect(one.locator('[data-slot="recipe-provenance"]')).toContainText('Measured, not guaranteed');
-      await expect(one.locator('[data-slot="recipe-provenance"]')).toContainText('2026-10-12 · one 32 GB GPU and 64 GB of system memory · llama.cpp b6871');
+      await expect(one.locator('[data-slot="recipe-provenance"]')).toContainText('2026-10-12 · one 32 GB graphics card and 64 GB of system memory · llama.cpp b6871');
       // The values and the measurement are in the one card.
       await expect(one.getByRole('table')).toContainText('128K');
       await expect(one.getByRole('table')).toContainText('All on the GPU');

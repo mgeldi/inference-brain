@@ -182,7 +182,7 @@ describe('the words of a recipe', () => {
     const halo = recipe('halo-e4b-small');
     expect(kindWords(aster, en)).toBe('Measured, not guaranteed');
     expect(kindWords(halo, de)).toBe('Ein Beispiel, nicht gemessen');
-    expect(provenanceText(aster, en).replaceAll('\u00a0', ' ')).toBe('Measured, not guaranteed · 2026-10-12 · one 32 GB GPU and 64 GB of system memory · llama.cpp b6871');
+    expect(provenanceText(aster, en).replaceAll('\u00a0', ' ')).toBe('Measured, not guaranteed · 2026-10-12 · one 32 GB graphics card and 64 GB of system memory · llama.cpp b6871');
     expect(provenanceText(aster, de)).toContain('Gemessen, nicht garantiert · 2026-10-12');
     expect(aster.measurement.guaranteed).toBe(false);
   });

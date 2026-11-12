@@ -106,7 +106,7 @@ describe('the speed', () => {
 
   it('is the figure and the machine it was measured on, in the recipes screen\'s words', () => {
     const machine = hardwareWords({ provenance: { gpu_count: 1, vram_mib: 24576, ram_mib: 65536, hardware: '' } }, en);
-    expect(machine).toBe(`one 24${NBSP}GB GPU and 64${NBSP}GB of system memory`);
+    expect(machine).toBe(`one 24${NBSP}GB graphics card and 64${NBSP}GB of system memory`);
     expect(speedWords(en, { ...measured, build_differs: false })).toBe(`118.4 tokens/s · measured on ${machine}`);
     expect(speedWords(de, { ...measured, build_differs: false })).toBe(`118,4 Tokens/s · Messung: ${hardwareWords({ provenance: { gpu_count: 1, vram_mib: 24576, ram_mib: 65536, hardware: '' } }, de)}`);
   });

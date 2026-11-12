@@ -30,7 +30,7 @@ export const recipesDe: Catalog['recipes'] = {
     unknown: 'Nicht angepasst: Das Rezept oder dieser PC nennt die Größe der Grafikkarte nicht, deshalb sind es die Werte wie gemessen.',
   },
   hardware: {
-    cards: { one: 'eine GPU mit {memory}', other: '{count} GPUs mit je {memory}' },
+    cards: { one: 'eine Grafikkarte mit {memory}', other: '{count} Grafikkarten mit je {memory}' },
     withMemory: '{cards} und {ram} Arbeitsspeicher',
   },
   needs: {

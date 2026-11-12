@@ -27,19 +27,19 @@ function stating(provenance: Record<string, unknown>): Recipe {
 describe('the machine a recipe was measured on', () => {
   it('is worded in the window’s language from the numbers', () => {
     const recipe = stating({ gpu_count: 1, vram_mib: 32768, ram_mib: 65536 });
-    expect(hardwareWords(recipe, en).replaceAll(' ', ' ')).toBe('one 32 GB GPU and 64 GB of system memory');
-    expect(hardwareWords(recipe, de).replaceAll(' ', ' ')).toBe('eine GPU mit 32 GB und 64 GB Arbeitsspeicher');
+    expect(hardwareWords(recipe, en).replaceAll(' ', ' ')).toBe('one 32 GB graphics card and 64 GB of system memory');
+    expect(hardwareWords(recipe, de).replaceAll(' ', ' ')).toBe('eine Grafikkarte mit 32 GB und 64 GB Arbeitsspeicher');
   });
 
   it('counts several cards, each with its memory', () => {
     const recipe = stating({ gpu_count: 2, vram_mib: 24576, ram_mib: 131072 });
-    expect(hardwareWords(recipe, en).replaceAll(' ', ' ')).toBe('2 GPUs with 24 GB each and 128 GB of system memory');
-    expect(hardwareWords(recipe, de).replaceAll(' ', ' ')).toBe('2 GPUs mit je 24 GB und 128 GB Arbeitsspeicher');
+    expect(hardwareWords(recipe, en).replaceAll(' ', ' ')).toBe('2 graphics cards with 24 GB each and 128 GB of system memory');
+    expect(hardwareWords(recipe, de).replaceAll(' ', ' ')).toBe('2 Grafikkarten mit je 24 GB und 128 GB Arbeitsspeicher');
   });
 
   it('leaves the system memory out when the recipe does not state it', () => {
     const recipe = stating({ gpu_count: 1, vram_mib: 32768, ram_mib: null });
-    expect(hardwareWords(recipe, en).replaceAll(' ', ' ')).toBe('one 32 GB GPU');
+    expect(hardwareWords(recipe, en).replaceAll(' ', ' ')).toBe('one 32 GB graphics card');
   });
 
   it('is the data’s own text when the numbers are not all there', () => {
