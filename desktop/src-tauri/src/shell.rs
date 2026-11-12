@@ -23,6 +23,7 @@ use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
 use inference_brain::desktop::facts::ProfileFacts;
+use inference_brain::desktop::prefs::Theme;
 use inference_brain::desktop::preview::{KnobEdit, ProfilePreview};
 use inference_brain::desktop::preview_costs::{CostCandidate, CostPreview};
 use inference_brain::desktop::scan;
@@ -158,6 +159,13 @@ impl Shell {
     /// The size the window draws at: the zoom factor of `ui.toml`'s `ui_size`, as the core reads
     /// it. A run whose core is not there yet draws at 100 %, which is what every window did before
     /// the size was a preference.
+    pub(crate) fn theme(&self) -> Theme {
+        self.owner
+            .get()
+            .map_or(Theme::System, |core| core.prefs().theme)
+    }
+
+    /// The zoom of the run's size preference (see above).
     pub(crate) fn size_zoom(&self) -> f64 {
         self.owner
             .get()

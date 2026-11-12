@@ -24,7 +24,9 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Weak};
 
+use inference_brain::desktop::prefs::Theme;
 use tauri::utils::config::WindowConfig;
+use tauri::window::Color;
 use tauri::{AppHandle, Manager, Runtime, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
 
 use crate::MAIN_WINDOW;
@@ -241,6 +243,19 @@ impl<R: Runtime> Frame<R> {
     pub(crate) fn create(&self, route: Option<&str>) -> tauri::Result<WebviewWindow<R>> {
         let config = self.window_config(route)?;
         let window = WebviewWindowBuilder::from_config(&self.app, &config)?.build()?;
+        // The page sets its theme once its script runs; until then the window and the webview show
+        // their own background, white by default, which a cold WebView2 shows for a moment (WIN-118).
+        // The window is still hidden here, so it is shown on the ground of the theme it will draw.
+        let theme = self
+            .shell
+            .upgrade()
+            .map_or(Theme::System, |shell| shell.theme());
+        let dark = window
+            .theme()
+            .is_ok_and(|shown| shown == tauri::Theme::Dark);
+        if let Err(error) = window.set_background_color(Some(ground_of(theme, dark))) {
+            say!("inference-brain: the window's background was not set: {error}");
+        }
         self.zoom(self.size_of_the_run());
         Ok(window)
     }
@@ -293,5 +308,20 @@ impl<R: Runtime> Frame<R> {
             let logical = size.to_logical::<f64>(scale);
             self.gate.remember_size(logical.width, logical.height);
         }
+    }
+}
+
+/// The page's ground (`--ib-ground` of `desktop/ui/src/styles/tokens.css`) for the theme the person
+/// chose, `system_dark` the desktop's own setting when the choice is the system's.
+pub(crate) fn ground_of(theme: Theme, system_dark: bool) -> Color {
+    let dark = match theme {
+        Theme::Dark => true,
+        Theme::Light => false,
+        Theme::System => system_dark,
+    };
+    if dark {
+        Color(0x08, 0x09, 0x0A, 0xFF)
+    } else {
+        Color(0xF1, 0xF1, 0xF3, 0xFF)
     }
 }

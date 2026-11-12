@@ -286,3 +286,21 @@ fn a_window_is_built_on_the_page_and_at_the_size_of_the_last() {
         "the window that is made is the one the config describes"
     );
 }
+
+/// WIN-118: a cold WebView2 showed a white page for a moment before the dark theme stood. The window
+/// is shown on the page's own ground: the chosen theme's, or the desktop's for "system".
+#[test]
+fn the_window_is_shown_on_the_ground_of_the_theme_it_will_draw() {
+    use crate::webview::ground_of;
+    use inference_brain::desktop::prefs::Theme;
+    use tauri::window::Color;
+    let dark = Color(0x08, 0x09, 0x0A, 0xFF);
+    let light = Color(0xF1, 0xF1, 0xF3, 0xFF);
+    assert_eq!(ground_of(Theme::Dark, false), dark);
+    assert_eq!(ground_of(Theme::Light, true), light);
+    assert_eq!(ground_of(Theme::System, true), dark);
+    assert_eq!(ground_of(Theme::System, false), light);
+    // The page's tokens are the same colours, so the first frame of the page changes nothing.
+    let tokens = include_str!("../../ui/src/styles/tokens.css");
+    assert!(tokens.contains("--ib-ground: #08090A;") && tokens.contains("--ib-ground: #F1F1F3;"));
+}
