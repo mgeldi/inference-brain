@@ -500,6 +500,21 @@ fn a_file_is_a_model_a_shard_a_projector_an_importance_matrix_or_a_helper() {
 }
 
 #[test]
+fn a_repository_of_draft_models_alone_offers_them_as_models() {
+    // A small model published to draft for a larger one runs by itself too: with no other model
+    // beside it, a file that names itself a draft is the model, and a tokenizer stays a helper.
+    let files = listing(&json!({ "siblings": [
+        sibling("Widget-0.6B-DRAFT-Q8_0.gguf", 1),
+        sibling("Widget-0.6B-DRAFT-Q4_K_M.gguf", 1),
+        sibling("Widget-Tokenizer.gguf", 1),
+    ]}));
+    let role = |name: &str| files.file(name).map(|file| file.role);
+    assert_eq!(role("Widget-0.6B-DRAFT-Q8_0.gguf"), Some(FileRole::Model));
+    assert_eq!(role("Widget-0.6B-DRAFT-Q4_K_M.gguf"), Some(FileRole::Model));
+    assert_eq!(role("Widget-Tokenizer.gguf"), Some(FileRole::Helper));
+}
+
+#[test]
 fn the_fit_never_chooses_a_shard_a_projector_or_an_importance_matrix() {
     let gib = 1024 * 1024 * 1024;
     let files = listing(&json!({ "siblings": [

@@ -59,7 +59,7 @@ pub(super) enum FileRole {
     /// The importance matrix a quantisation was made with.
     ImportanceMatrix,
     /// A file that goes with a model and starts nothing by itself: a draft head for speculative
-    /// decoding (`mtp-…`, `…-draft…`) or a tokenizer alone.
+    /// decoding (`mtp-…`, `…-draft…`) beside the model it drafts for, or a tokenizer alone.
     Helper,
 }
 
@@ -429,6 +429,17 @@ impl RepoInfo {
             .filter(|sibling| is_downloadable_file(&sibling.rfilename))
             .filter_map(Sibling::as_hub_file)
             .collect::<Vec<_>>();
+        // A draft head is a helper beside the model it drafts for. A repository whose only
+        // models name themselves drafts holds a small model of its own (`…-DRAFT-0.6B…`), which
+        // runs by itself: its files are the models.
+        if !files.iter().any(|file| file.role == FileRole::Model) {
+            for file in files
+                .iter_mut()
+                .filter(|file| file.role == FileRole::Helper && names_a_draft(&file.path))
+            {
+                file.role = FileRole::Model;
+            }
+        }
         files.sort_by_key(|file| (file.bytes, file.path.clone()));
         files
     }
@@ -570,9 +581,19 @@ fn role_of(name: &str) -> FileRole {
 /// Whether the file of a lowercase path names itself a draft head or a tokenizer: one of the words
 /// of its name, cut at every mark that is no letter or digit, is `mtp`, `draft` or `tokenizer`.
 fn is_helper(lower: &str) -> bool {
+    file_words(lower).any(|word| matches!(word, "mtp" | "draft" | "tokenizer"))
+}
+
+/// Whether the file of `path` names itself a draft head (`mtp` or `draft`, as [`is_helper`] reads
+/// the words).
+fn names_a_draft(path: &str) -> bool {
+    file_words(&path.to_ascii_lowercase()).any(|word| matches!(word, "mtp" | "draft"))
+}
+
+/// The words of the file name of a lowercase path, cut at every mark that is no letter or digit.
+fn file_words(lower: &str) -> impl Iterator<Item = &str> {
     let file = lower.rsplit('/').next().unwrap_or(lower);
     file.split(|ch: char| !ch.is_ascii_alphanumeric())
-        .any(|word| matches!(word, "mtp" | "draft" | "tokenizer"))
 }
 
 /// Whether a lowercase name ends in the `-00001-of-00003.gguf` of a split model.
