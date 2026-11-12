@@ -11,7 +11,6 @@ import { PrecedenceLadder } from '../../../components/domain/PrecedenceLadder';
 import { ReasonBlock } from '../../../components/domain/ReasonBlock';
 import { TokenField } from '../../../components/domain/TokenField';
 import { CopyRow } from '../../../components/domain/CopyRow';
-import { EngineBadge } from '../../../components/state/EngineBadge';
 import { StateGlyph } from '../../../components/state/StateGlyph';
 import { StateLine } from '../../../components/state/StateLine';
 import { StatusPill } from '../../../components/state/StatusPill';
@@ -141,14 +140,6 @@ function Tags() {
           </RowFlex>
           <span className="text-xs text-fg-3">{rows[1]}</span>
           <RowFlex className="gap-1.5">
-            <EngineBadge label={c.fact.engine} />
-            <EngineBadge label={ENGINE.vllmVersion} />
-            <EngineBadge state="update" label={ENGINE.ninfer} updateLabel={c.tag.updateAvailable} />
-            <EngineBadge state="missing" label={c.tag.notInstalled} />
-            <EngineBadge state="broken" label={c.tag.needsRepair} />
-          </RowFlex>
-          <span className="text-xs text-fg-3">{rows[2]}</span>
-          <RowFlex className="gap-1.5">
             <StatusPill state="ready" label={c.state.ready} />
             <StatusPill state="loading" label={c.state.loading} />
             <StatusPill state="sleeping" label={c.state.sleeping} />
@@ -159,7 +150,7 @@ function Tags() {
               <Icon icon={Info} size={14} />
             </span>
           </RowFlex>
-          <span className="text-xs text-fg-3">{rows[3]}</span>
+          <span className="text-xs text-fg-3">{rows[2]}</span>
           <RowFlex>
             <OverrideBadge>{c.slider.overridden}</OverrideBadge>
             <Kbd>{c.nav.searchKey}</Kbd>

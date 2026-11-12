@@ -214,7 +214,6 @@ export const DATA = {
   liveTitle: 'Live chart and resources',
   liveNote: 'The Home pair, as it ships.',
   emptyCaption: 'Axes stay, the line goes, one sentence in fg-3 says why. Never a fake flat line.',
-  sparkCaption: 'Only beside the number it explains. 1.5 px iris line, no axis, end dot r 2.5. Never a stand-in for content.',
   progressCaption: 'Neutral fill (fg-2): progress is not a verdict. Percent and size always in text.',
   seriesCaption:
     'Two or more series switch from iris to series-1…5 in fixed order. The legend always shows and carries the latest values. Text stays in ink colours. One y-axis, never two.',
@@ -265,8 +264,8 @@ export const CONTENT = {
   connectNote: 'The Connect card: what a person copies into their own app.',
   connectCaption:
     'Values stay copyable while not serving; they dim to fg-3. Copy swaps to a green check for 1.4 s and announces “Copied” politely. The token is masked by default; reveal is a pressed toggle and the real token is copied by the shell.',
-  tagsTitle: 'Tags · engine badge · status pill · kbd',
-  tagsRows: ['Tags', 'Engine badge', 'Status pill', 'Override, kbd'],
+  tagsTitle: 'Tags · status pill · kbd',
+  tagsRows: ['Tags', 'Status pill', 'Override, kbd'],
   tagsCaption: 'Engines get no colour of their own. Identity is the name; state is a glyph. “Loaded” is a status pill, never a green tag.',
   cardsTitle: 'Card states',
   cardsNote: 'Loading is a skeleton in the shape of the content. Empty teaches the next step.',

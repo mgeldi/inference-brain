@@ -43,9 +43,6 @@ export const SLOT_HISTORY: readonly (readonly number[])[] = [
   curve(60, [[0, 52], [20, 58], [40, 66], [50, 62], [59, 59]], 3.5, 11),
 ];
 
-export const SPARK_RISING: readonly number[] = curve(40, [[0, 62], [20, 78], [39, 118]], 7, 5);
-export const SPARK_SETTLED: readonly number[] = curve(40, [[0, 38], [10, 76], [22, 88], [39, 96]], 3, 9);
-
 export interface SampleRow {
   readonly id: string;
   readonly group: 'loaded' | 'onPc' | 'downloading';
@@ -175,4 +172,4 @@ export const LITERAL = {
   context128: '128K',
 } as const;
 
-export const ENGINE = { llama: 'llama.cpp', vllm: 'vLLM', vllmVersion: 'vLLM 0.11', ninfer: 'NInfer' } as const;
+export const ENGINE = { llama: 'llama.cpp', vllm: 'vLLM' } as const;

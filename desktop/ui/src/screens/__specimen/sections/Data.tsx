@@ -1,7 +1,6 @@
 import { useState } from 'react';
 
 import { LineChart, type ChartSeries } from '../../../components/charts/LineChart';
-import { Sparkline } from '../../../components/charts/Sparkline';
 import { FitBar } from '../../../components/domain/FitBar';
 import { MemoryRail, type RailSegment } from '../../../components/domain/MemoryRail';
 import { FitLabel } from '../../../components/state/FitLabel';
@@ -14,7 +13,7 @@ import { MIDDLE_DOT, SPACE } from '../../../lib/symbols';
 import { DATA } from '../docs';
 import { fill } from '../format';
 import { Cap, Cols, Section, Stage, Sub } from '../layout';
-import { DECODE_HISTORY, LITERAL, SLOT_HISTORY, SPARK_RISING, SPARK_SETTLED } from '../sample';
+import { DECODE_HISTORY, LITERAL, SLOT_HISTORY } from '../sample';
 import { useCopy, useNumber } from '../SpecimenContext';
 import { sectionOf } from './sectionOf';
 
@@ -249,22 +248,6 @@ export function Data() {
               table={{ showTable: c.chart.showTable, showChart: c.chart.showChart, timeHeader: c.chart.time, rowLabel: () => '' }}
             />
             <Cap>{DATA.emptyCaption}</Cap>
-          </CardBody>
-        </Card>
-        <Card>
-          <CardHeader title={c.chart.sparkline} />
-          <CardBody>
-            <div className="flex items-center gap-2.5">
-              <b className="font-medium tabular-nums">{n(118)}</b>
-              <span className="text-fg-3">{c.chart.unit}</span>
-              <Sparkline values={SPARK_RISING} />
-            </div>
-            <div className="mt-2.5 flex items-center gap-2.5">
-              <b className="font-medium tabular-nums">{n(96)}</b>
-              <span className="text-fg-3">{c.chart.unit}</span>
-              <Sparkline values={SPARK_SETTLED} />
-            </div>
-            <Cap>{DATA.sparkCaption}</Cap>
           </CardBody>
         </Card>
         <Card>
