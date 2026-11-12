@@ -30,6 +30,8 @@ async function open(page: Page, query: string, theme: Theme = 'dark', key: strin
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await rested(page);
   await expect(page.locator('#md-expert-head')).toBeVisible();
+  // The page's entrance animations end first: a click that lands while the rows still move is lost.
+  await settled(page);
 }
 
 async function rested(page: Page): Promise<void> {
