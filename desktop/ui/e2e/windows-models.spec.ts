@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-import { ready } from './helpers.ts';
+import { ready, refuseNext } from './helpers.ts';
 
 // The Models screen of the owner's Windows PC after "Set up and start" (`windows`): the documents are
 // the ones the installed daemon serves there. The fixtures served nicer data than that daemon, and the
@@ -135,4 +135,30 @@ test('the card in use has one name on the start page, the sidebar and the model 
   await ready(page);
   await expect(page.getByRole('main')).not.toContainText('Nicht zugeordnet');
   await expect(page.getByRole('main').getByText('Belegt', { exact: true }).first()).toBeVisible();
+});
+
+test('a start refused for a missing engine says so in plain words, leads to Engines, and goes when the engine is back', async ({ page }) => {
+  // WIN-125: "model `qwen3-5-2b-q4-k-m` backend executable missing or not executable: C:\…" in a toast
+  // with nothing to press, which stayed over restarts and page changes.
+  await open(page);
+  const setRow = (executable: boolean) =>
+    page.evaluate(async (value) => {
+      const api = Reflect.get(window, 'ibFixture') as {
+        dashboard: () => Promise<{ models: { models: ({ key: string } & Record<string, unknown>)[] } }>;
+        push: (event: unknown) => void;
+      };
+      const dashboard = await api.dashboard();
+      const models = dashboard.models.models.map((row) => (row.key === 'qwen3-5-2b-q4-k-m' ? { ...row, backend_executable: value } : row));
+      api.push({ kind: 'dashboard', dashboard: { ...dashboard, models: { ...dashboard.models, models } } });
+    }, executable);
+  await setRow(false);
+  await refuseNext(page, 'model `qwen3-5-2b-q4-k-m` backend executable missing or not executable: C:/engines/llama-server.exe');
+  const qwen = cards(page).filter({ has: page.getByRole('heading', { name: 'Qwen3.5-2B', exact: true }) });
+  await qwen.getByRole('button', { name: /^(Laden|Wechseln)/ }).first().click();
+  const toast = page.getByRole('status').filter({ hasText: 'ließ sich nicht laden' }).or(page.getByRole('alert').filter({ hasText: 'ließ sich nicht laden' }));
+  await expect(toast.first()).toContainText('Die Engine dieses Modells ist auf diesem PC nicht da');
+  await expect(toast.first()).not.toContainText('backend executable');
+  await expect(toast.first().getByRole('button', { name: 'Engine einrichten' })).toBeVisible();
+  await setRow(true);
+  await expect(page.getByText('Die Engine dieses Modells ist auf diesem PC nicht da')).toHaveCount(0);
 });

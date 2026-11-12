@@ -302,6 +302,8 @@ export const de: Catalog = {
       title: '{model} ließ sich nicht laden',
       reason: '{reason}',
       none: 'Der Hintergrunddienst nannte keinen Grund.',
+      engine: 'Die Engine dieses Modells ist auf diesem PC nicht da. Unter „Engines“ lässt sie sich einrichten oder aus einem Ordner übernehmen.',
+      openEngines: 'Engine einrichten',
     },
     added: '{model} wurde hinzugefügt',
     menu: { more: 'Weitere Aktionen für {model}' },

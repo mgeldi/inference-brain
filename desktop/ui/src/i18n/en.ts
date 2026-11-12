@@ -303,6 +303,8 @@ export const en = {
       title: '{model} could not be loaded',
       reason: '{reason}',
       none: 'The background service gave no reason.',
+      engine: 'The engine of this model is not on this PC. Under “Engines” it can be set up or taken over from a folder.',
+      openEngines: 'Set up the engine',
     },
     added: '{model} was added',
     menu: { more: 'More actions for {model}' },

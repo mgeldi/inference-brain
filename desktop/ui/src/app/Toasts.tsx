@@ -1,5 +1,5 @@
 // The toasts: what the store describes, in the window's language, bottom right, newest on top.
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 
 import { Toaster, type ToastData } from '../components/ui/Toast';
@@ -8,7 +8,8 @@ import type { I18n } from '../i18n';
 import { useI18n } from '../i18n/react';
 import { useApi, useAppState, useStore } from './AppContext';
 import { crashAccessOf } from './crashGate';
-import { WIZARD, modelPath } from './routes';
+import { ENGINES, WIZARD, modelPath } from './routes';
+import { engineMissing } from '../screens/models/loadModel';
 import { wordsOfToast } from './toastWords';
 import type { AppStore, ToastEntry } from './store';
 
@@ -26,6 +27,7 @@ function actionOf(
   api: IbApi,
   store: AppStore,
   openModel: (key: string) => void,
+  openPage: (path: string) => void,
 ): ToastData['action'] {
   if (entry.action === undefined) return undefined;
   if (entry.action === 'whyCrash') {
@@ -35,6 +37,15 @@ function actionOf(
       label: i18n.t('crash.why'),
       onSelect: () => {
         store.dispatch({ kind: 'show-crash', path: crash.path });
+      },
+    };
+  }
+  if (entry.action === 'openEngines') {
+    return {
+      label: i18n.t('models.refused.openEngines'),
+      onSelect: () => {
+        store.dispatch({ kind: 'dismiss', id: entry.id });
+        openPage(ENGINES.path);
       },
     };
   }
@@ -78,14 +89,36 @@ export function Toasts() {
         const values = shown === null || shown === '' ? entry.values : { ...entry.values, model: shown };
         const toast = wordsOfToast(entry, values, i18n);
         if (toast === null) return [];
-        const action = actionOf(entry, dashboard, i18n, api, store, (key) => {
-          void navigate(modelPath(key));
-        });
+        const action = actionOf(
+          entry,
+          dashboard,
+          i18n,
+          api,
+          store,
+          (key) => {
+            void navigate(modelPath(key));
+          },
+          (path) => {
+            void navigate(path);
+          },
+        );
         return action === undefined ? [toast] : [{ ...toast, action }];
       }),
     // A toast's words and its one action, read next to the dashboard it was raised under.
     [entries, dashboard, i18n, api, store, navigate],
   );
+
+  // A refused start's toast goes once the situation it told of is over (WIN-125): the model runs now,
+  // or, for a missing engine, its row has its engine again.
+  useEffect(() => {
+    for (const entry of entries) {
+      if (entry.title !== 'models.refused.title' || entry.modelKey === undefined) continue;
+      const row = dashboard?.models.models.find((candidate) => candidate.key === entry.modelKey);
+      const runs = dashboard?.status.model === entry.modelKey;
+      const back = entry.action === 'openEngines' && row !== undefined && !engineMissing(row);
+      if (runs || back) store.dispatch({ kind: 'dismiss', id: entry.id });
+    }
+  }, [entries, dashboard, store]);
 
   return (
     <Toaster

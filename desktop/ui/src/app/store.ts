@@ -36,7 +36,7 @@ export interface ToastEntry {
    * model of `modelKey`: the end of a download that added a row, told to a person who is not looking
    * at the panel that asked for it.
    */
-  readonly action?: 'openLogs' | 'whyCrash' | 'openModel';
+  readonly action?: 'openLogs' | 'whyCrash' | 'openModel' | 'openEngines';
   /** The catalog key an `openModel` toast is about: the toast's words name the model, this opens it. */
   readonly modelKey?: string;
 }
