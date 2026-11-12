@@ -23,6 +23,7 @@
 //! toolkit answers a `TrayIcon::set_*` on its own main thread — which, for those three, the
 //! handler is.
 
+use std::collections::BTreeMap;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
@@ -172,8 +173,9 @@ fn one_entry(index: usize, item: &TrayItem, lang: Lang) -> Vec<Entry> {
         }],
         TrayItem::Models {
             entries: models,
+            names,
             enabled,
-        } => model_rows(models, *enabled, lang),
+        } => model_rows(models, names, *enabled, lang),
     }
 }
 
@@ -191,9 +193,14 @@ fn line(kind: Kind, text: String, id: String) -> Entry {
 }
 
 /// The model list of the tray: the header of the submenu, then one row per model, each of which
-/// starts that model. The rows carry the catalog's own key as their words, as the tray app's list
-/// does; the key is the data the click answers with.
-fn model_rows(models: &[(String, bool)], enabled: bool, lang: Lang) -> Vec<Entry> {
+/// starts that model. A row's words are the model's name where the catalog gives it one, else its
+/// key (WIN-107); the key is the data the click answers with.
+fn model_rows(
+    models: &[(String, bool)],
+    names: &BTreeMap<String, String>,
+    enabled: bool,
+    lang: Lang,
+) -> Vec<Entry> {
     let header = Entry {
         enabled,
         label: Some(TrayLabel::Models),
@@ -209,7 +216,7 @@ fn model_rows(models: &[(String, bool)], enabled: bool, lang: Lang) -> Vec<Entry
         action: Some(TrayAction::Start { model: key.clone() }),
         ..line(
             Kind::Check,
-            key.clone(),
+            names.get(key).unwrap_or(key).clone(),
             entry_id(TrayLabel::StartModel, Some(key)),
         )
     });

@@ -61,7 +61,9 @@ fn model_list(state: &TrayState) -> (Vec<(String, bool)>, bool) {
         .items
         .iter()
         .find_map(|item| match item {
-            TrayItem::Models { entries, enabled } => Some((entries.clone(), *enabled)),
+            TrayItem::Models {
+                entries, enabled, ..
+            } => Some((entries.clone(), *enabled)),
             _ => None,
         })
         .expect("the model list is in the menu")

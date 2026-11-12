@@ -6,6 +6,7 @@ use crate::app::language::Lang;
 use crate::app::model::TrayModel;
 use crate::app::words::{self, Label};
 use crate::hibernation_policy::{GIB_BYTES, HibernationPolicy, UnsupportedBackendPolicy};
+use std::collections::BTreeMap;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum HibernationSetting {
@@ -55,6 +56,8 @@ pub(crate) enum MenuSpec {
     Models {
         label: String,
         entries: Vec<(String, bool)>,
+        /// The name each key is shown by, where it has one.
+        names: BTreeMap<String, String>,
         enabled: bool,
     },
     SubMenu {
@@ -154,6 +157,7 @@ fn model_controls(model: &TrayModel, lang: Lang) -> Vec<MenuSpec> {
     items.push(MenuSpec::Models {
         label: words::label(Label::Model, lang).to_owned(),
         entries: model.model_entries.clone(),
+        names: model.model_names.clone(),
         enabled: model.daemon_up && model.can_switch && !model.model_entries.is_empty(),
     });
     items.push(entry(

@@ -149,8 +149,9 @@ fn to_ksni(spec: MenuSpec) -> ksni::MenuItem<InferenceBrainTray> {
         MenuSpec::Models {
             label,
             entries,
+            names,
             enabled,
-        } => models_submenu(&label, &entries, enabled),
+        } => models_submenu(&label, &entries, &names, enabled),
         MenuSpec::Separator => ksni::MenuItem::Separator,
     }
 }
@@ -159,6 +160,7 @@ fn to_ksni(spec: MenuSpec) -> ksni::MenuItem<InferenceBrainTray> {
 fn models_submenu(
     label: &str,
     entries: &[(String, bool)],
+    names: &std::collections::BTreeMap<String, String>,
     enabled: bool,
 ) -> ksni::MenuItem<InferenceBrainTray> {
     use ksni::menu::{RadioGroup, RadioItem, SubMenu};
@@ -181,7 +183,7 @@ fn models_submenu(
                 options: entries
                     .iter()
                     .map(|(key, _)| RadioItem {
-                        label: escape_label(key),
+                        label: escape_label(names.get(key).unwrap_or(key)),
                         ..Default::default()
                     })
                     .collect(),

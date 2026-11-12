@@ -9,6 +9,7 @@ use crate::protocol::status::{
 };
 use crate::telemetry::EventKind;
 use serde_json::Value;
+use std::collections::BTreeMap;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum IconState {
@@ -151,6 +152,9 @@ pub(crate) struct TrayModel {
     pub status_line: String,
     pub status: StatusLine,
     pub model_entries: Vec<(String, bool)>,
+    /// The name each model is shown by, by key, where the catalog gives it one: the menu shows the
+    /// names, and a click still answers with the key (WIN-107).
+    pub model_names: BTreeMap<String, String>,
     pub can_start: bool,
     pub can_stop: bool,
     pub can_switch: bool,
@@ -196,8 +200,11 @@ impl TrayModel {
                 .then(|| hibernation.remembered_model.clone())
                 .flatten()
         });
+        let model_names = model_names(models);
         let line = StatusLine::Daemon {
-            model: selected_model.clone(),
+            model: selected_model
+                .as_deref()
+                .map(|key| model_names.get(key).map_or(key, String::as_str).to_owned()),
             label,
             memory: memory_use(gpu),
         };
@@ -219,6 +226,7 @@ impl TrayModel {
             status_line,
             status: line,
             model_entries: model_entries(models, selected_model.as_deref()),
+            model_names,
             can_start: !lent && !facts.process_running && !facts.hibernation_busy && !resume,
             can_stop: !lent
                 && (facts.process_running || resume || facts.sleeping || facts.hibernation_busy),
@@ -250,6 +258,7 @@ impl TrayModel {
             status_line: StatusLine::NoDaemon.english(),
             status: StatusLine::NoDaemon,
             model_entries: Vec::new(),
+            model_names: BTreeMap::new(),
             can_start: false,
             can_stop: false,
             can_switch: false,
@@ -394,6 +403,20 @@ fn memory_use(gpu: Option<&Value>) -> Option<MemoryUse> {
 
 /// Only models that can start (file on disk, backend present); the loaded one stays listed
 /// even if its file went away, so the radio shows what runs.
+/// The names of the catalog's models, by key: the ones whose display name is set.
+fn model_names(models: Option<&ModelsDto>) -> BTreeMap<String, String> {
+    models
+        .map(|models| {
+            models
+                .models
+                .iter()
+                .filter(|entry| !entry.display_name.trim().is_empty())
+                .map(|entry| (entry.key.clone(), entry.display_name.clone()))
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
 fn model_entries(models: Option<&ModelsDto>, selected: Option<&str>) -> Vec<(String, bool)> {
     models
         .map(|models| {

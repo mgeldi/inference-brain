@@ -18,6 +18,7 @@
 use super::dashboard::DashboardView;
 use crate::app::model::{IconState, TrayModel};
 use crate::protocol::models::ModelsDto;
+use std::collections::BTreeMap;
 
 pub use crate::app::model::{LeaseLine, MemoryUse, StatusLabel, StatusLine};
 
@@ -182,6 +183,8 @@ pub enum TrayItem {
     Models {
         /// `(key, is the one the daemon runs)`, in the order the daemon lists them.
         entries: Vec<(String, bool)>,
+        /// The name each key is shown by, where the catalog gives it one (WIN-107).
+        names: BTreeMap<String, String>,
         /// Whether a choice is accepted now.
         enabled: bool,
     },
@@ -262,6 +265,7 @@ fn state_of(model: &TrayModel, autostart: bool) -> TrayState {
     items.extend(model_actions(model));
     items.push(TrayItem::Models {
         entries: model.model_entries.clone(),
+        names: model.model_names.clone(),
         enabled: model.daemon_up && model.can_switch && !model.model_entries.is_empty(),
     });
     items.push(action(

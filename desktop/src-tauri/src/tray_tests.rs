@@ -94,8 +94,8 @@ fn the_tray_entries_carry_the_actions_of_the_plan() {
     }
     let status = english
         .iter()
-        .find(|entry| entry.action.is_none() && entry.text.contains("strata-swift-1-5-iq3-s"))
-        .expect("the daemon's own status line is in the menu");
+        .find(|entry| entry.action.is_none() && entry.text.contains("Swift 1.5 IQ3_S"))
+        .expect("the daemon's own status line, with the model's name, is in the menu");
     assert!(
         !status.enabled && status.text.contains("ready"),
         "an information line answers no click: {status:?}"
@@ -185,8 +185,8 @@ fn the_tooltip_is_the_status_line_of_the_daemon() {
     );
     let german = tooltip(&state, Lang::De);
     assert!(
-        german.contains("Inference Brain") && german.contains("strata-swift-1-5-iq3-s"),
-        "the app's name and the model's own key are not translated: {german}"
+        german.contains("Inference Brain") && german.contains("Swift 1.5 IQ3_S"),
+        "the app's name and the model's own name are not translated: {german}"
     );
     assert!(
         german.contains("bereit") && !german.contains("ready"),
@@ -411,4 +411,41 @@ fn a_lease_to_take_back_and_a_model_to_start_are_never_carried_in_the_handler() 
         Some(TrayAction::RevokeLease),
         "and it resolves to that action"
     );
+}
+
+/// WIN-107: the installed app's tray read the catalog keys (`strata-swift-1-5-iq3-s`) in its status
+/// line and its model list. On the board of the owner's Windows PC (`windows`), both name the
+/// models as the window does, and a click still answers with the key; with no daemon the tooltip
+/// names the app once.
+#[test]
+fn the_status_line_and_the_model_list_name_the_models_and_a_click_answers_with_the_key() {
+    let state = tray_state(&scenario("windows"), true);
+    let shown = entries(&state, Lang::De);
+    let texts: Vec<&str> = shown.iter().map(|entry| entry.text.as_str()).collect();
+    assert!(
+        texts
+            .iter()
+            .any(|text| text.starts_with("Swift 1.5 IQ3_S · bereit")),
+        "{texts:?}"
+    );
+    assert!(texts.contains(&"Qwen3.5-2B-Q4_K_M"), "{texts:?}");
+    assert!(
+        !texts
+            .iter()
+            .any(|text| text.contains("strata-swift-1-5-iq3-s")),
+        "{texts:?}"
+    );
+    let swift = shown
+        .iter()
+        .find(|entry| entry.text == "Swift 1.5 IQ3_S")
+        .expect("the model list names Swift");
+    assert_eq!(
+        swift.action,
+        Some(TrayAction::Start {
+            model: "strata-swift-1-5-iq3-s".into()
+        })
+    );
+    assert!(tooltip(&state, Lang::En).starts_with("Inference Brain · Swift 1.5 IQ3_S"));
+    let gone = tooltip(&tray_state_without_daemon(true), Lang::En);
+    assert_eq!(gone.matches("Inference Brain").count(), 1, "{gone}");
 }

@@ -124,9 +124,15 @@ pub(crate) const fn title(_lang: Lang) -> &'static str {
     "Inference Brain"
 }
 
-/// The tooltip beside the icon: the app and the daemon's status line, in `lang`.
+/// The tooltip beside the icon: the app and the daemon's status line, in `lang`. The line of no
+/// daemon names the app itself, so it stands alone (WIN-107).
 pub(crate) fn tooltip(state: &TrayState, lang: Lang) -> String {
-    format!("{} · {}", title(lang), status_text(&state.status, lang))
+    match state.status {
+        StatusLine::NoDaemon => status_text(&state.status, lang),
+        StatusLine::Daemon { .. } => {
+            format!("{} · {}", title(lang), status_text(&state.status, lang))
+        }
+    }
 }
 
 /// A decimal figure in the language: German writes a comma.
