@@ -30,7 +30,7 @@ const WORDS = {
   },
   de: {
     title: 'Modellliste exportieren',
-    hint: 'Schreibt den portablen Katalog (das Format von inference-brain.models.toml) als neue Datei in einen gewählten Ordner: die Modelle, Engines und Presets mit ihren Einstellungen. Pfade auf diesem PC werden auf Datei- oder Ordnernamen gekürzt oder weggelassen; Verweise auf entfernte Modelle, Umgebungswerte und Argumente, die einen Schlüssel, ein Token oder ein Passwort nennen, sind nicht enthalten.',
+    hint: 'Schreibt den portablen Katalog (das Format von inference-brain.models.toml) als neue Datei in einen gewählten Ordner: die Modelle, Engines und Voreinstellungen mit ihren Einstellungen. Pfade auf diesem PC werden auf Datei- oder Ordnernamen gekürzt oder weggelassen; Verweise auf entfernte Modelle, Umgebungswerte und Argumente, die einen Schlüssel, ein Token oder ein Passwort nennen, sind nicht enthalten.',
     action: 'Exportieren…',
     saved: 'Gespeichert unter',
     pick: 'Ordner für die Modellliste wählen',
