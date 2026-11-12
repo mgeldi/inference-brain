@@ -406,8 +406,11 @@ fn commit_caution(offer: &Offer, placement: &Placement, pools: &Pools) -> Option
     let mut memory = memory_of(pools.card_mib?, pools.ram_mib);
     memory.commit_free_mib = Some(free);
     let short = pack::commit_shortfall(figures, &memory, COMMIT_HEADROOM_MIB)?;
+    // The need the window words is the charge with the headroom beside it, which is what was
+    // compared: the charge alone could read below the free commit it is cautioned against.
+    let needs = short.need_mib.saturating_add(COMMIT_HEADROOM_MIB);
     Some(PairCaution::CommitTight {
-        needs_mib: short.need_mib.next_multiple_of(COMMIT_STEP_MIB),
+        needs_mib: needs.next_multiple_of(COMMIT_STEP_MIB),
         free_mib: short.free_mib - short.free_mib % COMMIT_STEP_MIB,
     })
 }

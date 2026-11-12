@@ -159,8 +159,10 @@ pub enum ManualBecause {
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum PairCaution {
     /// The host grants less Windows commit than the pair would charge (and keeps a margin for): a
-    /// start may fail. `needs_mib` is the charge rounded up and `free_mib` the free commit rounded
-    /// down, both to a quarter GiB so that the snapshot does not move with every program.
+    /// start may fail. `needs_mib` is the charge with the 4 GiB headroom beside it
+    /// (`judge::COMMIT_HEADROOM_MIB`), rounded up, so it always reads above `free_mib`, the free
+    /// commit rounded down; both to a quarter GiB so that the snapshot does not move with every
+    /// program.
     CommitTight { needs_mib: u64, free_mib: u64 },
 }
 

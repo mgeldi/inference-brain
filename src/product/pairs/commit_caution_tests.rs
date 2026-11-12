@@ -75,7 +75,7 @@ fn the_measured_machine_in_the_measured_state_is_cautioned_with_the_rounded_figu
     assert_eq!(
         cautions(Some(FREE_MIB)),
         vec![PairCaution::CommitTight {
-            needs_mib: 81_152,
+            needs_mib: 85_248,
             free_mib: 79_360,
         }]
     );
