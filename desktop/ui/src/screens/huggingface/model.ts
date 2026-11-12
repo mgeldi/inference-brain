@@ -219,7 +219,9 @@ export type FitKind =
   /** The search did not say what this PC holds, so no quant was chosen. */
   | 'unknown'
   /** The repository would not answer, so there are no files to judge. */
-  | 'unread';
+  | 'unread'
+  /** The hub files it under a task that is not text (speech, embeddings): nothing here serves it. */
+  | 'unsupported';
 
 export interface RepoFit {
   readonly kind: FitKind;
@@ -237,6 +239,7 @@ export interface RepoFit {
  * choice against the card the dashboard reports, and does not judge again.
  */
 export function repoFit(repo: RepoHit, gpuGb: number | null): RepoFit {
+  if (repo.task !== null) return { kind: 'unsupported', gpuGb: 0, ramGb: 0, doesNotFit: false, file: null };
   const models = modelFiles(repo);
   if (models.length === 0) return { kind: 'unread', gpuGb: 0, ramGb: 0, doesNotFit: false, file: null };
   if (repo.fit === null) return { kind: 'unknown', gpuGb: 0, ramGb: 0, doesNotFit: false, file: null };

@@ -255,6 +255,7 @@ function listing(product: ProductSnapshot): RepoHit[] {
       files,
       fit: budget === null ? null : fitOf(draft.repo, files, budget),
       note: null,
+      task: null,
     };
   });
 }

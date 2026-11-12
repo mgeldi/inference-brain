@@ -462,9 +462,11 @@ pub(super) fn repo_info(digest: &str, bytes: u64, licence: Option<&str>, gated: 
 pub(super) fn search_value() -> Value {
     json!([
         { "_id": "600000000000000000000000", "id": REPO, "downloads": 12345, "likes": 67,
-          "gated": false, "private": false, "tags": ["gguf", "license:mit"] },
+          "gated": false, "private": false, "tags": ["gguf", "license:mit"],
+          "pipeline_tag": "text-generation" },
         { "_id": "600000000000000000000001", "id": "acme-lab/gated-7b-gguf", "downloads": 7,
-          "likes": 1, "gated": "manual", "private": false, "tags": ["gguf", "license:llama3"] }
+          "likes": 1, "gated": "manual", "private": false, "tags": ["gguf", "license:llama3"],
+          "pipeline_tag": "text-to-speech" }
     ])
 }
 

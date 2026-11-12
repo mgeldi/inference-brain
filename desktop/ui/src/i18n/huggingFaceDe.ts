@@ -69,6 +69,7 @@ export const hfDe: Catalog['hf'] = {
     none: 'Zu groß für diesen PC',
     unknown: 'Passform unbekannt',
     unread: 'Dateien nicht lesbar',
+    unsupported: 'Kein Chatmodell · wird nicht unterstützt',
   },
   bar: {
     none: 'Keine Version zum Vergleichen',

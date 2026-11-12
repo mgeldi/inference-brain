@@ -209,3 +209,17 @@ fn the_fit_is_offered_only_where_the_machine_states_its_memory() {
         "the files are listed either way"
     );
 }
+
+/// WIN-147: a model the hub files under another task than text says so, so a window does not offer
+/// a voice or an embedding model as one that fits; a text model, or one filed under none, names none.
+#[test]
+fn a_model_of_another_task_names_it() {
+    let hub = hub_for_search(4096);
+    let fixture = Fixture::at(&hub);
+    fixture.set_gpu("Widget GPU", 24_576);
+
+    let answer = search(&fixture, "widget 7b");
+
+    assert_eq!(answer["repos"][0]["task"], Value::Null);
+    assert_eq!(answer["repos"][1]["task"], "text-to-speech");
+}

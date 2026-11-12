@@ -91,6 +91,8 @@ export const RepoHitSchema = z.object({
   fit: maybe(QuantFitSchema),
   /** What the hub said when the repository would not answer. */
   note: maybe(z.string()),
+  /** The hub's task when it is not text (`text-to-speech`): no engine here chats with it. */
+  task: maybe(z.string()),
 });
 
 /** `SearchHits` of search.rs: a whole search answer. */

@@ -49,6 +49,8 @@ export function fitVerdict(fit: RepoFit, i18n: I18n): Verdict {
       return { tone: 'idle', label: i18n.t('hf.fit.unknown') };
     case 'unread':
       return { tone: 'idle', label: i18n.t('hf.fit.unread') };
+    case 'unsupported':
+      return { tone: 'no', label: i18n.t('hf.fit.unsupported') };
   }
 }
 

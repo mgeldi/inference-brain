@@ -69,6 +69,7 @@ export const hf = {
     none: 'Too big for this PC',
     unknown: 'Fit not known',
     unread: 'Files could not be read',
+    unsupported: 'Not a chat model · not supported',
   },
   bar: {
     none: 'No version to compare',

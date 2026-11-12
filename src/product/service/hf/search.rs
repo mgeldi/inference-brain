@@ -48,6 +48,10 @@ pub(super) struct RepoHit {
     pub(super) fit: Option<QuantFit>,
     /// What the hub said when the repository would not answer, in its words, on one line.
     pub(super) note: Option<String>,
+    /// The task the hub files it under when that is not generating text (`text-to-speech`,
+    /// `feature-extraction`): a model no engine here chats with. `None` for a text model and for one
+    /// the hub files under no task, which is most GGUF repositories.
+    pub(super) task: Option<String>,
 }
 
 /// A whole search answer, as a window reads it.
@@ -125,6 +129,9 @@ fn one(hit: HubHit, hub: &Hub, budget: Option<&FitBudget>) -> Result<RepoHit, Pr
         ),
     };
     let fit = budget.map(|budget| files.fit(budget));
+    let task = hit
+        .pipeline_tag
+        .filter(|tag| !TEXT_TASKS.contains(&tag.as_str()));
     let mut listed = files.files;
     listed.truncate(MAX_LISTED_FILES);
     Ok(RepoHit {
@@ -136,8 +143,17 @@ fn one(hit: HubHit, hub: &Hub, budget: Option<&FitBudget>) -> Result<RepoHit, Pr
         files: listed,
         fit,
         note,
+        task,
     })
 }
+
+/// The hub's tasks of a model that answers in text, the only kind the engines here serve.
+const TEXT_TASKS: [&str; 4] = [
+    "text-generation",
+    "text2text-generation",
+    "image-text-to-text",
+    "conversational",
+];
 
 /// The hub's search answer for one repository, in the fields this client reads.
 #[derive(Clone, Debug, Deserialize)]
@@ -152,6 +168,9 @@ struct HubHit {
     gated: Option<super::files::Gated>,
     #[serde(default)]
     tags: Vec<String>,
+    /// The hub's task of the model; the hub writes this one key in snake case.
+    #[serde(default, rename = "pipeline_tag")]
+    pipeline_tag: Option<String>,
 }
 
 /// The query pairs of one search: the GGUF filter, the hub's own ordering, and the page size.
