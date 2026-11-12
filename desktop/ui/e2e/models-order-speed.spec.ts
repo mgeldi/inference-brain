@@ -345,13 +345,11 @@ const LINE = {
     briefSwift: '⌀ 173 t/s decode · 3,635 t/s prompt',
     swift: '⌀ 173 t/s decode · 3,635 t/s prompt · 26 sessions',
     swarm: '⌀ 206 t/s decode · 8,483 t/s prompt · 12 sessions',
-    once: '⌀ 128 t/s decode · 2,048 t/s prompt · 1 session',
   },
   de: {
     briefSwift: '⌀ 173 t/s Decode · 3.635 t/s Prompt',
     swift: '⌀ 173 t/s Decode · 3.635 t/s Prompt · 26 Sitzungen',
     swarm: '⌀ 206 t/s Decode · 8.483 t/s Prompt · 12 Sitzungen',
-    once: '⌀ 128 t/s Decode · 2.048 t/s Prompt · 1 Sitzung',
   },
 } as const;
 
@@ -382,10 +380,11 @@ for (const lang of ['en', 'de'] as const) {
     await open(page, `scenario=ready&lang=${lang}&view=cards&mode=expert`);
     await publish(page, { ...OWNER, 'halo-e4b': { performance_history: { status: 'unavailable', history: null } } });
 
-    // Three cards say what was measured: the one the scenario measured once, and the two published.
+    // Two cards say what was measured: the two published. The one the scenario measured once is too
+    // little use for a figure (`measured.ts`, the recommendation's own rule), and it says so.
     await expect(cardOf(page, 'Ember Flash').locator('[data-measured]')).toHaveText(plain(line.swift), { useInnerText: true });
     await expect(cardOf(page, 'Borealis 27B').locator('[data-measured]')).toHaveText(plain(line.swarm), { useInnerText: true });
-    await expect(cardOf(page, 'Aster 35B-A3B').locator('[data-measured]')).toHaveText(plain(line.once), { useInnerText: true });
+    await expect(cardOf(page, 'Aster 35B-A3B').locator('[data-measured]')).toHaveText(words.notMeasured);
     // A model nobody measured says so; a backend that exposes no measurement says nothing.
     await expect(cardOf(page, 'Gale Code 24B').locator('[data-measured]')).toHaveText(words.notMeasured);
     await expect(cardOf(page, 'Halo E4B').locator('[data-measured]')).toHaveCount(0);

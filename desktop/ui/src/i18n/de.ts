@@ -225,6 +225,8 @@ export const de: Catalog = {
       none: 'Noch nicht gemessen',
       plain: 'Etwa {rate} Tokens pro Sekunde',
       hint: 'Durchschnitt aller Sitzungen, die auf diesem PC mit den aktuellen Starteinstellungen des Modells gemessen wurden',
+      reference: '{rate} Tokens/s · gemessen auf gleicher Hardware',
+      referenceHint: 'Dieser PC hat das Modell noch zu wenig gemessen (mindestens {sessions} Sitzungen und {tokens} Tokens); bis dahin gilt die Angabe der Empfehlung mit ihrer Grundlage.',
     },
     view: { label: 'Ansicht', cards: 'Karten', list: 'Liste' },
     list: {

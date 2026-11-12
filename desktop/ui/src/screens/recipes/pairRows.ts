@@ -42,6 +42,21 @@ export function pairSuggestionsOf(lists: readonly PurposeList[], rows: readonly 
   return shown;
 }
 
+/**
+ * The recommendation's pair of the catalog row `row`: the pair the library names the row for
+ * (`already_here`), or the one whose repository's file the row is. Every list is read, the top, the
+ * alternatives and the lists by engine; `null` when no pair is that model.
+ */
+export function pairOfRow(lists: readonly PurposeList[], row: Pick<ModelRow, 'key' | 'file' | 'model_ref'>): Pair | null {
+  for (const list of lists) {
+    const engines = (list.by_engine ?? []).flatMap((engine) => [engine.top, ...engine.alternatives]);
+    const pairs = [...(list.top === null ? [] : [list.top]), ...list.alternatives, ...engines];
+    const found = pairs.find((pair) => pair.already_here === row.key || (pair.already_here === null && isHere(pair, [row])));
+    if (found !== undefined) return found;
+  }
+  return null;
+}
+
 /** The setup of `pair` that runs now, as the snapshot's driver job of that pair; `null` when none runs. */
 export function runningSetupOf(pair: Pick<Pair, 'id'>, jobs: readonly JobSnapshot[]): JobSnapshot | null {
   return driversOf(jobs).find((job) => job.setup.pair === pair.id && (job.status === 'queued' || job.status === 'running')) ?? null;

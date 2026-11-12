@@ -8,6 +8,14 @@ import type { GlyphName } from '../../components/state/glyphs';
 import type { MessageKey } from '../../i18n';
 import { defaultName, shownKey } from '../../lib/defaultModel';
 import { fitOf, type Fit, type Machine } from './fit';
+import type { PairSpeed, PickBasisId } from '../../api/pairs';
+import { pairOfRow } from '../recipes/pairRows';
+
+/** The recommendation's speed of a row's model, and what it rests on: what the card says until this PC has measured enough. */
+export interface Reference {
+  readonly speed: PairSpeed;
+  readonly basis: PickBasisId;
+}
 
 /** A running download of a row's weights, with how far it is. */
 export interface Download {
@@ -59,6 +67,8 @@ export interface ModelItem {
   readonly group: Group;
   /** What a search reads, lower case. */
   readonly haystack: string;
+  /** The recommendation's speed of this model, `null` when it names none (`pairOfRow`). */
+  readonly reference?: Reference | null;
 }
 
 /**
@@ -140,6 +150,11 @@ function datesOf(product: ProductSnapshot | null): ReadonlyMap<string, number> {
   return dates;
 }
 
+function referenceOf(pair: { readonly speed: PairSpeed | null; readonly basis: PickBasisId } | null): Reference | null {
+  if (pair?.speed == null || pair.speed.kind === 'unknown') return null;
+  return { speed: pair.speed, basis: pair.basis };
+}
+
 /**
  * One item per served row, in the catalog's order. While the setup is pending (no catalog, or one
  * without models) there is none: the daemon refuses a catalog without models and keeps serving the
@@ -157,6 +172,7 @@ export function buildItems(input: {
   const dates = datesOf(product);
   const approval = dashboard.status.approval;
   // the saved catalog first: it is current as soon as a write ends, the daemon's own reading a poll later
+  const lists = product?.pairs.lists ?? [];
   const defaultKey = shownKey(defaultName(product?.catalog.settings ?? null, dashboard.models.default_model), dashboard.models.models);
   return dashboard.models.models.map((row) => {
     const download = downloadOf(row, jobs);
@@ -178,6 +194,7 @@ export function buildItems(input: {
       glyph: glyphOf(fit, badge, download, archived),
       group: groupOf(fit, badge, download, row.available, archived),
       haystack: haystackOf(row),
+      reference: referenceOf(pairOfRow(lists, row)),
     };
   });
 }

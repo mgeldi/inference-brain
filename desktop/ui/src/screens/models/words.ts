@@ -13,7 +13,8 @@ import type { ModelRow } from '../../api';
 import type { ArchivePlan, KeptFile, PlanFile } from './archive';
 import { planBytes } from './archive';
 import type { ModelItem } from './items';
-import { measurable, measuredOf } from './measured';
+import { MIN_DECODE_TOKENS, MIN_SESSIONS, enoughOf, measurable, measuredOf } from './measured';
+import { speedWords } from '../wizard/pairWords';
 import { rowEngineName } from '../engines/words';
 
 /** The fit verdict in words, with the tone that draws it. */
@@ -173,6 +174,17 @@ function speedText(tps: number, i18n: I18n): string {
   return tps >= 10 ? i18n.format.number(Math.round(tps)) : i18n.format.number(tps, 1);
 }
 
+/** The recommendation's speed of the row's model in words: a figure measured on the same hardware, else the figure or class with its basis. */
+function referenceWords(item: ModelItem, i18n: I18n): string | null {
+  const reference = item.reference ?? null;
+  if (reference === null) return null;
+  const { speed, basis } = reference;
+  if (speed.kind === 'measured' && basis === 'measured' && !speed.build_differs) {
+    return i18n.t('models.measured.reference', { rate: i18n.format.rate(speed.tokens_per_second) });
+  }
+  return speedWords(i18n, speed, true, basis);
+}
+
 /** The quiet line under a model, and the words behind it (its tooltip). */
 export interface MeasuredLine {
   /** The whole line, with the sessions behind the averages: what a card draws. */
@@ -192,13 +204,23 @@ export interface MeasuredLine {
 export function measuredLineOf(item: ModelItem, i18n: I18n, plain = false): MeasuredLine | undefined {
   if (item.archived || !measurable(item.row)) return undefined;
   const hint = i18n.t('models.measured.hint');
-  const measured = measuredOf(item.row);
-  if (plain) {
-    const decode = measured?.decode ?? null;
-    if (decode === null) return undefined;
+  // A history of a few short answers is not this PC's speed (WIN-119, and 96 t/s of one 88-token
+  // answer beside a measurement of 117.7): below the recommendation's own rule for this PC's use,
+  // the card says the recommendation's figure with its basis.
+  const measured = enoughOf(item.row) ? measuredOf(item.row) : null;
+  const decode = measured?.decode ?? null;
+  if (plain && decode !== null) {
     const sentence = i18n.t('models.measured.plain', { rate: speedText(decode, i18n) });
     return { text: sentence, brief: sentence, hint };
   }
+  if (measured === null || decode === null) {
+    const reference = referenceWords(item, i18n);
+    if (reference !== null) {
+      const why = i18n.t('models.measured.referenceHint', { sessions: MIN_SESSIONS, tokens: i18n.format.number(MIN_DECODE_TOKENS) });
+      return { text: reference, brief: reference, hint: why };
+    }
+  }
+  if (plain) return undefined;
   if (measured === null) {
     const none = i18n.t('models.measured.none');
     return { text: none, brief: none, hint };

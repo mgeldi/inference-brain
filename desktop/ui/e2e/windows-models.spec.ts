@@ -104,3 +104,16 @@ test('the model card and the model page say one need, and the page names what is
   await expect(main).toContainText('Belegt gerade');
   await expect(main).not.toContainText('Noch nicht zu sagen');
 });
+
+test('a speed of one short answer is not shown; the measurement on the same hardware is, in both modes', async ({ page }) => {
+  // WIN-119: the expert card said "Noch nicht gemessen" beside a measurement of 117.7 tokens/s, and
+  // the simple card said "Etwa 118 Tokens pro Sekunde" of one session of 627 tokens.
+  const swift = () => cards(page).filter({ has: page.getByRole('heading', { name: 'Swift 1.5 IQ3_S' }) });
+  for (const mode of ['simple', 'expert']) {
+    await page.goto(`/?scenario=windows&lang=de&mode=${mode}&theme=dark#/models`);
+    await ready(page);
+    await expect(swift()).toContainText('Tokens/s · gemessen auf gleicher Hardware');
+    await expect(swift()).not.toContainText('Noch nicht gemessen');
+    await expect(swift()).not.toContainText('Tokens pro Sekunde');
+  }
+});

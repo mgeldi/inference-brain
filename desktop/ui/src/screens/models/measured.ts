@@ -29,6 +29,20 @@ export function measuredOf(row: ModelRow): Measured | null {
 }
 
 /**
+ * The least use a history figure is shown on: the rule the recommendation takes this PC's own use as
+ * measured evidence by (`product::pairs::usage::MIN_SESSIONS` and `MIN_DECODE_TOKENS`), enough that
+ * one short answer does not decide. Below it the card says the recommendation's figure instead.
+ */
+export const MIN_SESSIONS = 3;
+export const MIN_DECODE_TOKENS = 2_000;
+
+/** Whether the history of `row` rests on enough use to be shown as this PC's speed. */
+export function enoughOf(row: ModelRow): boolean {
+  const history = row.performance_history?.history ?? null;
+  return history !== null && history.sessions >= MIN_SESSIONS && history.decode_tokens >= MIN_DECODE_TOKENS;
+}
+
+/**
  * Whether the daemon can measure this row at all. A backend that exposes no supported speed
  * measurements (`unavailable`) never has anything to show, which is not the same as "not measured
  * yet": the quiet line stays away from such a row instead of promising a figure.

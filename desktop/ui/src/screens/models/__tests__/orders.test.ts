@@ -27,7 +27,7 @@ interface Figures {
   readonly bytes?: number | null;
   readonly name?: string;
   /** The measured averages: decode, prompt, sessions. */
-  readonly speed?: { readonly decode: number | null; readonly prompt: number | null; readonly sessions?: number };
+  readonly speed?: { readonly decode: number | null; readonly prompt: number | null; readonly sessions?: number; readonly decodeTokens?: number };
   readonly tier?: string;
   readonly status?: 'measured' | 'unmeasured' | 'unavailable';
   readonly live?: boolean;
@@ -57,7 +57,7 @@ function history(speed: NonNullable<Figures['speed']>, status: 'measured' | 'unm
             prompt_tps: speed.prompt,
             decode_tps: speed.decode,
             prompt_tokens: 9000,
-            decode_tokens: 900,
+            decode_tokens: speed.decodeTokens ?? 9000,
             prompt_seconds: 10,
             decode_seconds: 20,
             sessions: speed.sessions ?? 3,
@@ -288,20 +288,38 @@ describe('the quiet line under a model', () => {
     const swift = item('swift', { speed: { decode: 173, prompt: 3_635, sessions: 26 } });
     expect(measuredLineOf(swift, en)?.text).toBe('⌀ 173 t/s decode · 3,635 t/s prompt · 26 sessions');
     expect(measuredLineOf(swift, de)?.text).toBe('⌀ 173 t/s Decode · 3.635 t/s Prompt · 26 Sitzungen');
-    const once = item('once', { speed: { decode: 128, prompt: 2_048, sessions: 1 } });
-    expect(measuredLineOf(once, en)?.text).toBe('⌀ 128 t/s decode · 2,048 t/s prompt · 1 session');
-    expect(measuredLineOf(once, de)?.text).toBe('⌀ 128 t/s Decode · 2.048 t/s Prompt · 1 Sitzung');
+    const three = item('three', { speed: { decode: 128, prompt: 2_048, sessions: 3 } });
+    expect(measuredLineOf(three, en)?.text).toBe('⌀ 128 t/s decode · 2,048 t/s prompt · 3 sessions');
+    expect(measuredLineOf(three, de)?.text).toBe('⌀ 128 t/s Decode · 2.048 t/s Prompt · 3 Sitzungen');
+  });
+
+  it('shows no figure of too little use: fewer than three sessions or 2,000 answer tokens', () => {
+    // WIN-119 and the card that said 96 t/s of one answer of 88 tokens: the recommendation's own rule
+    // for this PC's use (`pairs::usage`) holds for the card's line as well.
+    const once = item('once', { speed: { decode: 96, prompt: 2_048, sessions: 1 } });
+    const short = item('short', { speed: { decode: 96, prompt: 2_048, sessions: 5, decodeTokens: 1_999 } });
+    for (const thin of [once, short]) {
+      expect(measuredLineOf(thin, en)?.text).toBe('Not measured yet');
+      expect(measuredLineOf(thin, en, true)).toBeUndefined();
+    }
+    const measured = { kind: 'measured', tokens_per_second: 117.7, build: '0.1.57', build_differs: false, measured_on: '', vram_mib: null, gpu_count: null, ram_mib: null } as const;
+    const referred = { ...once, reference: { speed: measured, basis: 'measured' as const } };
+    expect(measuredLineOf(referred, de)?.text).toBe('117,7 Tokens/s · gemessen auf gleicher Hardware');
+    expect(measuredLineOf(referred, en, true)?.text).toBe('117.7 tokens/s · measured on the same hardware');
+    expect(measuredLineOf(referred, en)?.hint).toContain('at least 3 sessions and 2,000 tokens');
+    const estimated = { ...once, reference: { speed: { kind: 'estimated', class: 'fast' } as const, basis: 'estimated' as const } };
+    expect(measuredLineOf(estimated, de)?.text).toBe('Schnell');
   });
 
   it('rounds to whole tokens from ten up and keeps a tenth below, and drops a figure the history lacks', () => {
     expect(measuredLineOf(item('a', { speed: { decode: 8.42, prompt: 172.6, sessions: 4 } }), de)?.text).toBe(
       '⌀ 8,4 t/s Decode · 173 t/s Prompt · 4 Sitzungen',
     );
-    expect(measuredLineOf(item('b', { speed: { decode: 61.2, prompt: null, sessions: 2 } }), en)?.text).toBe('⌀ 61 t/s decode · 2 sessions');
+    expect(measuredLineOf(item('b', { speed: { decode: 61.2, prompt: null, sessions: 3 } }), en)?.text).toBe('⌀ 61 t/s decode · 3 sessions');
   });
 
   it('says only the decode speed in a sentence in the simple mode, and nothing without it', () => {
-    expect(measuredLineOf(item('a', { speed: { decode: 128, prompt: 2_048, sessions: 1 } }), en, true)?.text).toBe('About 128 tokens per second');
+    expect(measuredLineOf(item('a', { speed: { decode: 128, prompt: 2_048, sessions: 3 } }), en, true)?.text).toBe('About 128 tokens per second');
     expect(measuredLineOf(item('a', { speed: { decode: 8.42, prompt: 172.6, sessions: 4 } }), de, true)?.brief).toBe('Etwa 8,4 Tokens pro Sekunde');
     expect(measuredLineOf(item('b', {}), en, true)).toBeUndefined();
     expect(measuredLineOf(item('c', { speed: { decode: null, prompt: 3_000, sessions: 2 } }), en, true)).toBeUndefined();
