@@ -1,5 +1,5 @@
 // Task MS1: the Models screen ranks a model by what it is (its TOTAL parameters), keeps the variants
-// of one model file together with the larger context first, orders "Sorted by fit" inside each
+// of one model file together with the larger context first, orders "Sorted by what fits" inside each
 // verdict, offers two sorts by the speed this PC measured, and draws that speed on every card and
 // row. Fixture mode, headless Chromium, dark. Nothing here reaches the network, the daemon or port
 // 8081.
@@ -8,7 +8,7 @@
 //   M2  "Recommended": a mixture of experts of 177 billion parameters (6 active) stands above a
 //       dense 27B that answers faster; the cards show it
 //   M3  the same file served at 262K, 500K and 1M stands together, the largest context first
-//   M4  "Sorted by fit": the verdict group first, then the most parameters
+//   M4  "Sorted by what fits": the verdict group first, then the most parameters
 //   M5  "Sorted by decode speed" and "Sorted by prompt speed": the measured average, fastest
 //       first, the unmeasured ones last by name; the choice is kept
 //   M6  the quiet line of the measured averages on cards and rows, in German and English, wrapping
@@ -36,7 +36,7 @@ const WORDS = {
   en: {
     sort: 'Sort order',
     recommended: 'Recommended',
-    fit: 'Sorted by fit',
+    fit: 'Sorted by what fits',
     decode: 'Sorted by decode speed',
     prompt: 'Sorted by prompt speed',
     name: 'Sorted by name',
@@ -44,7 +44,7 @@ const WORDS = {
     newest: 'Newest first',
     oldest: 'Oldest first',
     note: {
-      fit: 'Sorted by fit: What runs here first, then by fit; within a group the most parameters first, then the larger file',
+      fit: 'Sorted by what fits: What runs here first, then by fit; within a group the most parameters first, then the larger file',
       decode: 'Sorted by decode speed: Measured on this PC, fastest first; models not measured yet last',
       prompt: 'Sorted by prompt speed: Measured on this PC, fastest first; models not measured yet last',
     },
@@ -55,7 +55,7 @@ const WORDS = {
   de: {
     sort: 'Sortierung',
     recommended: 'Empfohlen',
-    fit: 'Sortiert nach Passform',
+    fit: 'Sortiert danach, was passt',
     decode: 'Sortiert nach Decode-Tempo',
     prompt: 'Sortiert nach Prompt-Tempo',
     name: 'Sortiert nach Name',
@@ -63,7 +63,7 @@ const WORDS = {
     newest: 'Neueste zuerst',
     oldest: 'Älteste zuerst',
     note: {
-      fit: 'Sortiert nach Passform: Erst, was hier läuft, dann nach Passform; innerhalb einer Gruppe die meisten Parameter zuerst, dann die größere Datei',
+      fit: 'Sortiert danach, was passt: Erst, was hier läuft, danach, wie gut es passt; innerhalb einer Gruppe die meisten Parameter zuerst, dann die größere Datei',
       decode: 'Sortiert nach Decode-Tempo: Auf diesem PC gemessen, das schnellste zuerst; noch nicht gemessene Modelle am Ende',
       prompt: 'Sortiert nach Prompt-Tempo: Auf diesem PC gemessen, das schnellste zuerst; noch nicht gemessene Modelle am Ende',
     },
@@ -275,7 +275,7 @@ test('M3: the same file at 262K, 500K and 1M stands together, the largest contex
 
 // --- M4: the fit order ----------------------------------------------------------------------------------
 
-test('M4: "Sortiert nach Passform" keeps the verdict group and orders inside it by parameters', async ({ page, baseURL }) => {
+test('M4: "Sortiert danach, was passt" keeps the verdict group and orders inside it by parameters', async ({ page, baseURL }) => {
   const words = WORDS.de;
   const seen = await watch(page, baseURL ?? '');
   await open(page, 'scenario=ready&lang=de&view=list');

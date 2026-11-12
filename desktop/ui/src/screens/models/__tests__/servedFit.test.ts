@@ -178,7 +178,7 @@ describe('the words of a served verdict', () => {
     const en = createI18n('en');
     expect(verdictOf(item, en)).toEqual({ tone: 'no', label: 'Does not fit · 13 GB too much' });
     expect(verdictOf(item, createI18n('de')).label).toBe('Passt nicht · 13 GB zu viel');
-    expect(barLabel(item, en)).toBe('31 GB on the GPU, 13 GB do not fit');
+    expect(barLabel(item, en)).toBe('31 GB on the graphics card, 13 GB do not fit');
     expect(item.group).toBe('attention');
   });
 
@@ -190,23 +190,23 @@ describe('the words of a served verdict', () => {
     expect(item.fit.overGb).toBeNull();
     expect(verdictOf(item, createI18n('en')).label).toBe('Does not fit');
     expect(verdictOf(item, createI18n('de')).label).toBe('Passt nicht');
-    expect(barLabel(item, createI18n('en'))).toBe('44\u00A0GB on the GPU, 0\u00A0GB in system memory');
+    expect(barLabel(item, createI18n('en'))).toBe('44\u00A0GB on the graphics card, 0\u00A0GB in memory');
   });
 
   it('`system_memory` and `gpu` keep their words, and the bar reads the parts', async () => {
     const { items } = await withFits({ [ITEM]: served('system_memory', OFFLOAD), 'aster-35b-a3b': served('gpu', RESIDENT) });
     const en = createI18n('en');
     expect(verdictOf(find(items, ITEM), en)).toEqual({ tone: 'half', label: 'Uses system memory, slower' });
-    expect(barLabel(find(items, ITEM), en)).toBe('3 GB on the GPU, 64 GB in system memory');
-    expect(verdictOf(find(items, 'aster-35b-a3b'), en)).toEqual({ tone: 'good', label: 'Fits the GPU' });
+    expect(barLabel(find(items, ITEM), en)).toBe('3 GB on the graphics card, 64 GB in memory');
+    expect(verdictOf(find(items, 'aster-35b-a3b'), en)).toEqual({ tone: 'good', label: 'Fits the graphics card' });
   });
 
   it('`unknown` says the fit is not known, with the size on disk and no split', async () => {
     const { items } = await withFits({ [ITEM]: served('unknown', null) });
     const en = createI18n('en');
     const item = find(items, ITEM);
-    expect(verdictOf(item, en)).toEqual({ tone: 'idle', label: 'Fit not known' });
-    expect(verdictOf(item, createI18n('de')).label).toBe('Passform nicht bekannt');
+    expect(verdictOf(item, en)).toEqual({ tone: 'idle', label: 'Not judged yet' });
+    expect(verdictOf(item, createI18n('de')).label).toBe('Noch nicht bewertet');
     expect(barLabel(item, en)).toContain('depends on the launch settings');
     expect(item.group).toBe('ready');
   });
@@ -219,7 +219,7 @@ describe('the words of a served verdict', () => {
     for (const item of items) {
       expect(['unknown', 'engine-missing', 'not-here'], item.key).toContain(item.fit.kind);
       expect(item.fit, item.key).toMatchObject({ placed: false, gpuGb: 0, ramGb: 0, doesNotFit: false });
-      if (item.fit.kind === 'unknown') expect(verdictOf(item, en).label, item.key).toBe('Fit not known');
+      if (item.fit.kind === 'unknown') expect(verdictOf(item, en).label, item.key).toBe('Not judged yet');
     }
   });
 

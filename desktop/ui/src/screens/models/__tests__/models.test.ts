@@ -207,11 +207,11 @@ describe('the words of a row', () => {
     if (aster === undefined || cinder === undefined || dune === undefined || borealis === undefined || fjord === undefined) {
       throw new Error('rows of the ready scenario');
     }
-    expect(verdictOf(aster, en)).toEqual({ tone: 'good', label: 'Fits the GPU' });
+    expect(verdictOf(aster, en)).toEqual({ tone: 'good', label: 'Fits the graphics card' });
     expect(verdictOf(dune, de)).toEqual({ tone: 'half', label: 'Nutzt Arbeitsspeicher, langsamer' });
     // The Stream rule's verdict on a FreeToken row that moves weights off the card: no source says
     // where they stand, so the daemon served `unknown` and no parts.
-    expect(verdictOf(borealis, en)).toEqual({ tone: 'idle', label: 'Fit not known' });
+    expect(verdictOf(borealis, en)).toEqual({ tone: 'idle', label: 'Not judged yet' });
     expect(verdictOf(cinder, en)).toEqual({ tone: 'missing', label: 'Engine missing: vLLM is not installed' });
     // The Share rule judged the row's split (`weights_gpu_mib: 64921, kv_mib: null, overhead_mib:
     // 2048`: a vLLM directory states no model dimensions, so the cache is unstated and the weights
@@ -222,8 +222,8 @@ describe('the words of a row', () => {
     // is missing, so it is no longer a setup row.
     expect(verdictOf(fjord, en)).toEqual({ tone: 'no', label: 'Does not fit \u00b7 34.4\u00A0GB too much' });
     expect(verdictOf(fjord, de)).toEqual({ tone: 'no', label: 'Passt nicht \u00b7 34,4\u00A0GB zu viel' });
-    expect(barLabel(fjord, en)).toBe('31\u00A0GB on the GPU, 34.4\u00A0GB do not fit');
-    expect(barLabel(dune, en)).toBe('3\u00A0GB on the GPU, 65.4\u00A0GB in system memory');
+    expect(barLabel(fjord, en)).toBe('31\u00A0GB on the graphics card, 34.4\u00A0GB do not fit');
+    expect(barLabel(dune, en)).toBe('3\u00A0GB on the graphics card, 65.4\u00A0GB in memory');
   });
 
   it('a bar that has no split says why, and a size is gigabytes from one up', async () => {
@@ -238,7 +238,7 @@ describe('the words of a row', () => {
     expect(barLabel(gale, en)).toBe('No size known');
     // The Pack rule's split: 12288 of dense part and 12288 of cached experts + 1024 + 6144 on the
     // card, the other 77824 of experts in the file cache.
-    expect(barLabel(ember, en)).toBe('31\u00A0GB on the GPU, 76\u00A0GB in system memory');
+    expect(barLabel(ember, en)).toBe('31\u00A0GB on the graphics card, 76\u00A0GB in memory');
     expect(sizeText(dune, en)).toBe('65.4\u00A0GB');
     expect(bytesText(100 * GIB, en)).toBe('100\u00A0GB');
     expect(gbText(createI18n('de'), 21.4)).toBe('21,4\u00A0GB');

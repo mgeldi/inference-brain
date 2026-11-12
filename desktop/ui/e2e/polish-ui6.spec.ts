@@ -31,14 +31,14 @@ const WORDS = {
   en: {
     models: 'Models',
     sort: 'Sort order',
-    fit: 'Sorted by fit',
+    fit: 'Sorted by what fits',
     newest: 'Newest first',
     oldest: 'Oldest first',
     // AA3 added "Recommended" as the first entry, and the menu now carries a foot line that
     // explains the order a person is on: the entries themselves are the orders' names.
     sortItems: [
       'Recommended',
-      'Sorted by fit',
+      'Sorted by what fits',
       'Sorted by decode speed',
       'Sorted by prompt speed',
       'Sorted by name',
@@ -73,12 +73,12 @@ const WORDS = {
   de: {
     models: 'Modelle',
     sort: 'Sortierung',
-    fit: 'Sortiert nach Passform',
+    fit: 'Sortiert danach, was passt',
     newest: 'Neueste zuerst',
     oldest: 'Älteste zuerst',
     sortItems: [
       'Empfohlen',
-      'Sortiert nach Passform',
+      'Sortiert danach, was passt',
       'Sortiert nach Decode-Tempo',
       'Sortiert nach Prompt-Tempo',
       'Sortiert nach Name',

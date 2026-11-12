@@ -167,29 +167,29 @@ test.describe('the rows', () => {
 test.describe('the verdicts', () => {
   test('say the fit the daemon judged in words and in a glyph, and the bar reads out its numbers', async ({ page }) => {
     await open(page, 'scenario=ready&lang=en');
-    await expect(card(page, 'Aster 35B-A3B')).toContainText('Fits the GPU');
+    await expect(card(page, 'Aster 35B-A3B')).toContainText('Fits the graphics card');
     await expect(card(page, 'Dune Scout 17B-16E')).toContainText('Uses system memory, slower');
     // The daemon judges every engine by its own rule (T-09G3): the PolyStrata pack whose experts
     // the card's cache cannot all hold is system memory, the vLLM row whose weights alone are past
     // its share of the card is too big, and the rows with no figures to place (Gale, whose file is
     // still downloading, and the FreeToken row that moves weights off its card, which no source
     // says by how much) are the ones the window says nothing about.
-    await expect(card(page, 'Borealis 27B')).toContainText('Fit not known');
+    await expect(card(page, 'Borealis 27B')).toContainText('Not judged yet');
     await expect(card(page, 'Ember Flash')).toContainText('Uses system memory, slower');
     await expect(card(page, 'Fjord 120B')).toContainText('Does not fit · 34.4 GB too much');
     await expect(card(page, 'Cinder 27B')).toContainText('Engine missing: vLLM is not installed');
 
     // The parts the daemon placed: weights, cache and allowance on the card, and what memory holds.
-    await expect(card(page, 'Aster 35B-A3B').getByRole('img')).toHaveAttribute('aria-label', /27\.4\sGB on the GPU, 0\sGB in system memory/);
-    await expect(card(page, 'Dune Scout 17B-16E').getByRole('img')).toHaveAttribute('aria-label', /3\sGB on the GPU, 65\.4\sGB in system memory/);
+    await expect(card(page, 'Aster 35B-A3B').getByRole('img')).toHaveAttribute('aria-label', /27\.4\sGB on the graphics card, 0\sGB in memory/);
+    await expect(card(page, 'Dune Scout 17B-16E').getByRole('img')).toHaveAttribute('aria-label', /3\sGB on the graphics card, 65\.4\sGB in memory/);
     // The Pack split: `weights_gpu_mib: 24576` (the dense part and the 12288 MiB of experts the
     // card's cache holds), `kv_mib: 1024`, `overhead_mib: 6144` (4096 of reserve and the 2048
     // allowance) on the card, `weights_ram_mib: 77824` of experts in the file cache.
-    await expect(card(page, 'Ember Flash').getByRole('img')).toHaveAttribute('aria-label', /31\sGB on the GPU, 76\sGB in system memory/);
+    await expect(card(page, 'Ember Flash').getByRole('img')).toHaveAttribute('aria-label', /31\sGB on the graphics card, 76\sGB in memory/);
     // Past its share: `weights_gpu_mib: 64921, kv_mib: null, overhead_mib: 2048` (a vLLM directory
     // states no cache) is 66969 MiB meant for the card; the bar draws it full to the budget
     // (31744 MiB) and the rest as what does not fit.
-    await expect(card(page, 'Fjord 120B').getByRole('img')).toHaveAttribute('aria-label', /31\sGB on the GPU, 34\.4\sGB do not fit/);
+    await expect(card(page, 'Fjord 120B').getByRole('img')).toHaveAttribute('aria-label', /31\sGB on the graphics card, 34\.4\sGB do not fit/);
     await expect(card(page, 'Gale Code 24B').getByRole('img')).toHaveAttribute('aria-label', /No size known/);
   });
 

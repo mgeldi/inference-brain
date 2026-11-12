@@ -35,7 +35,7 @@ const WORDS = {
   en: {
     sort: 'Sort order',
     recommended: 'Recommended',
-    fit: 'Sorted by fit',
+    fit: 'Sorted by what fits',
     decode: 'Sorted by decode speed',
     prompt: 'Sorted by prompt speed',
     name: 'Sorted by name',
@@ -45,14 +45,14 @@ const WORDS = {
     // The menu's foot note for the order a person is on: its name, and the one line that explains it.
     note: {
       recommended: 'Recommended: The largest models that run smoothly here, first',
-      fit: 'Sorted by fit: What runs here first, then by fit; within a group the most parameters first, then the larger file',
+      fit: 'Sorted by what fits: What runs here first, then by fit; within a group the most parameters first, then the larger file',
       oldest: 'Oldest first: By the date the file arrived, oldest first',
     },
   },
   de: {
     sort: 'Sortierung',
     recommended: 'Empfohlen',
-    fit: 'Sortiert nach Passform',
+    fit: 'Sortiert danach, was passt',
     decode: 'Sortiert nach Decode-Tempo',
     prompt: 'Sortiert nach Prompt-Tempo',
     name: 'Sortiert nach Name',
@@ -61,7 +61,7 @@ const WORDS = {
     oldest: 'Älteste zuerst',
     note: {
       recommended: 'Empfohlen: Die größten Modelle, die hier flüssig laufen, zuerst',
-      fit: 'Sortiert nach Passform: Erst, was hier läuft, dann nach Passform; innerhalb einer Gruppe die meisten Parameter zuerst, dann die größere Datei',
+      fit: 'Sortiert danach, was passt: Erst, was hier läuft, danach, wie gut es passt; innerhalb einer Gruppe die meisten Parameter zuerst, dann die größere Datei',
       oldest: 'Älteste zuerst: Nach dem Tag, an dem die Datei auf diesen PC kam, älteste zuerst',
     },
   },

@@ -94,7 +94,7 @@ test.describe('the daemon\'s word is what the page says', () => {
     await publish(page, { fits: { 'borealis-27b': { verdict: 'does_not_fit', split: HUGE } }, card: CARD });
     const borealis = rows(page).filter({ hasText: 'Borealis 27B' });
     await expect(borealis).toContainText('Does not fit · 13 GB too much');
-    await expect(borealis.getByRole('img')).toHaveAttribute('aria-label', /31\sGB on the GPU, 13\sGB do not fit/);
+    await expect(borealis.getByRole('img')).toHaveAttribute('aria-label', /31\sGB on the graphics card, 13\sGB do not fit/);
     // the verdict refuses nothing: the switch goes ahead and the memory preflight decides
     await expect(borealis.getByRole('button', { name: /^(Load|Switch)/ })).toBeEnabled();
     await settled(page);
@@ -113,8 +113,8 @@ test.describe('the daemon\'s word is what the page says', () => {
     });
     await expect(card(page, 'Borealis 27B')).toContainText('Does not fit');
     await expect(card(page, 'Ember Flash')).toContainText('Uses system memory, slower');
-    await expect(card(page, 'Halo E4B')).toContainText('Fit not known');
-    await expect(card(page, 'Aster 35B-A3B')).toContainText('Fits the GPU');
+    await expect(card(page, 'Halo E4B')).toContainText('Not judged yet');
+    await expect(card(page, 'Aster 35B-A3B')).toContainText('Fits the graphics card');
     const glyphs = async (name: string): Promise<string[]> =>
       card(page, name).locator('svg[data-glyph]').evaluateAll((svgs) => svgs.map((svg) => svg.getAttribute('data-glyph') ?? ''));
     expect(await glyphs('Borealis 27B')).toContain('failed');
@@ -127,11 +127,11 @@ test.describe('the daemon\'s word is what the page says', () => {
     await open(page, 'scenario=ready&lang=en');
     await publish(page, { fits: {}, older: true, card: null });
     for (const name of ['Aster 35B-A3B', 'Borealis 27B', 'Dune Scout 17B-16E', 'Ember Flash', 'Halo E4B']) {
-      await expect(card(page, name), name).toContainText('Fit not known');
+      await expect(card(page, name), name).toContainText('Not judged yet');
       await expect(card(page, name).getByRole('img'), name).toHaveAttribute('aria-label', /depends on the launch settings/);
     }
     // The suggestions under the cards carry their own recipe fit; the cards are the models' rows.
-    await expect(cards(page).getByText('Fits the GPU')).toHaveCount(0);
+    await expect(cards(page).getByText('Fits the graphics card')).toHaveCount(0);
     await expect(cards(page).getByText('Uses system memory, slower')).toHaveCount(0);
     await expect(cards(page).getByText(/Does not fit/)).toHaveCount(0);
     await expect(card(page, 'Cinder 27B')).toContainText('Engine missing: vLLM is not installed');
@@ -144,10 +144,10 @@ test.describe('the daemon\'s word is what the page says', () => {
     const fits = { 'borealis-27b': { verdict: 'does_not_fit', split: HUGE } };
     await publish(page, { fits, card: CARD });
     const borealis = card(page, 'Borealis 27B');
-    await expect(borealis.getByRole('img')).toHaveAttribute('aria-label', /31\sGB on the GPU, 13\sGB do not fit/);
+    await expect(borealis.getByRole('img')).toHaveAttribute('aria-label', /31\sGB on the graphics card, 13\sGB do not fit/);
     // The same rows, the same verdicts; the card has less to give after another program took 2 GiB.
     await publish(page, { fits, card: { gpu_budget_mib: 29696, gpu_total_mib: 32768, gpu_held_by_model_mib: 2048 } });
-    await expect(borealis.getByRole('img')).toHaveAttribute('aria-label', /29\sGB on the GPU, 15\sGB do not fit/);
+    await expect(borealis.getByRole('img')).toHaveAttribute('aria-label', /29\sGB on the graphics card, 15\sGB do not fit/);
     await expect(borealis).toContainText('Does not fit · 15 GB too much');
   });
 });

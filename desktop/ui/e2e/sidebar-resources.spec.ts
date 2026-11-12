@@ -71,7 +71,7 @@ test.describe('the meter of the sidebar', () => {
     await open(page, 'ready', 'de');
     const block = meter(page);
 
-    await expect(pool(page, 'GPU')).toContainText('GPU-Speicher');
+    await expect(pool(page, 'GPU')).toContainText('Grafikspeicher (VRAM)');
     await expect(pool(page, 'RAM')).toContainText('Arbeitsspeicher');
     await expect(pool(page, 'GPU')).toContainText('17,0 / 32,0 GB');
     await expect(pool(page, 'RAM')).toContainText('57,1 / 93,6 GB');
@@ -291,7 +291,7 @@ test.describe('the meter of a lent card (SB1)', () => {
     await expect(block.getByText('Verliehen', { exact: true })).toBeVisible();
     await expect(block.getByText('Andere Apps', { exact: true })).toBeVisible();
     await expect(gpu.locator('[role="img"]')).toHaveAccessibleName(
-      'GPU-Speicher: 27,3 von 32,0 GB belegt, das Modell hält 0,0, 26,3 GB verliehen an voice-agent',
+      'Grafikspeicher (VRAM): 27,3 von 32,0 GB belegt, das Modell hält 0,0, 26,3 GB verliehen an voice-agent',
     );
     await expect(block).toHaveAccessibleName(/^Speicher: GPU 27,3 von 32,0 GB, 26,3 GB verliehen an voice-agent; Arbeitsspeicher/);
     await page.screenshot({ path: shot('sb1-meter-borrower-dark-de') });

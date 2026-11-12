@@ -177,7 +177,7 @@ for (const lang of ['en', 'de'] as const) {
       expect(await lineText(jade)).not.toMatch(/\b0 B\b/);
       // An archived card has no fit verdict and no start action of any kind (a model runs in this
       // scenario, so the live list would say "Switch"; an archived card says nothing).
-      await expect(card(page, 'Iron 9B')).not.toContainText('Fits the GPU');
+      await expect(card(page, 'Iron 9B')).not.toContainText('Fits the graphics card');
       for (const name of ARCHIVED) {
         await expect(card(page, name).getByRole('button', { name: lang === 'en' ? /^(Load|Switch|Retry)\b/ : /^(Laden|Wechseln|Erneut)\b/ })).toHaveCount(0);
       }
