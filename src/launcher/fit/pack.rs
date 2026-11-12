@@ -42,7 +42,7 @@
 //! system_memory  otherwise (the mapping has no gate beyond `locked`)
 //!
 //! commit   = dense + kv_window + projector + draft_head + allowance + kv_pinned + table_in_ram
-//!            + (arena: expert + on_card  |  mapping: on_card)
+//!            + engine_host + (arena: expert + on_card  |  mapping: on_card)
 //! commit_tight   iff  the row is placed (gpu or system_memory), the host reports its free commit
 //!                     and  commit > commit_free        (the verdict stays the placement's)
 //! ```
@@ -97,6 +97,16 @@ const BYTES_PER_MIB: u64 = 1_048_576;
 /// "4 GiB headroom" (`STRATA_RESIDENT_HEADROOM_GIB`). The rule keeps it free of every claim the
 /// engine makes on the host's RAM.
 const RAM_HEADROOM_MIB: u64 = 4_096;
+/// The commit the engine's host process charges beyond the parts the rule sums: the CUDA host
+/// context, the pinned staging buffers and the copies of the prompt buffers. Measured on
+/// 2026-11-12 on one RTX 5090 (32 GB, 94 GiB of RAM, Windows 11, Strata 0.1.57 cuda13, arena,
+/// context 32768) with three models whose experts weigh 40, 47 and 56 GiB: the engine's peak private
+/// commit was 2499, 2486 and 2476 MiB above the sum without this term, the same for all three. The
+/// host itself held about 3.5 GiB; the card term charges about 1 GiB more than the engine takes,
+/// because it counts the whole budget of an empty card while the engine sizes its cache from the
+/// card's free memory. The constant stays just below the smallest gap, so the need never reads
+/// higher than what was measured.
+pub(crate) const ENGINE_HOST_MIB: u64 = 2_400;
 
 /// The Pack rule's figures for one launch: the split of its model file, the KV window the engine
 /// keeps on the card and the pinned copy of the whole cache, the reserve, the projector, the
@@ -287,8 +297,8 @@ fn experts_in_ram(hold: ExpertHold, expert: u64, on_card: u64) -> u64 {
 
 /// What the launch charges the host's commit, per the module header: the arena counts every
 /// expert in RAM and, beside it, the `on_card` experts of the card's cache (WDDM charges each card
-/// allocation to the commit as well); the mapping counts only `on_card`. `None` where a part is
-/// unknown.
+/// allocation to the commit as well); the mapping counts only `on_card`; the engine's host process
+/// adds [`ENGINE_HOST_MIB`]. `None` where a part is unknown.
 fn commit_need(figures: PackFigures, on_card: u64) -> Option<u64> {
     let experts = match figures.hold {
         ExpertHold::Arena => figures.expert_mib?.saturating_add(on_card),
@@ -303,6 +313,7 @@ fn commit_need(figures: PackFigures, on_card: u64) -> Option<u64> {
             .saturating_add(figures.allowance_mib)
             .saturating_add(figures.kv_pinned_mib?)
             .saturating_add(table_in_ram(figures)?)
+            .saturating_add(ENGINE_HOST_MIB)
             .saturating_add(experts),
     )
 }

@@ -717,9 +717,16 @@ fn a_host_that_reports_no_commit_leaves_the_verdict_as_it_was() {
 
 #[test]
 fn the_arena_charges_every_expert_and_the_cards_cache_to_the_commit_and_an_equal_figure_fits() {
-    // dense 8192 + window 66 + draft head 256 + allowance 2048 + pinned 264 + all 32768 experts
-    // in RAM + the 18926 the card's cache holds besides.
-    let need = DENSE_MIB + WINDOW_MIB + DRAFT_MIB + 2_048 + PINNED_MIB + 32_768 + 18_926;
+    // dense 8192 + window 66 + draft head 256 + allowance 2048 + pinned 264 + the engine's host
+    // + all 32768 experts in RAM + the 18926 the card's cache holds besides.
+    let need = DENSE_MIB
+        + WINDOW_MIB
+        + DRAFT_MIB
+        + 2_048
+        + PINNED_MIB
+        + pack::ENGINE_HOST_MIB
+        + 32_768
+        + 18_926;
     let temp = TempDir::new("fit-pack");
     let row = strata(&temp, "strata-auto", DENSE_MIB, 32_768);
     assert_eq!(
@@ -746,7 +753,8 @@ fn the_arena_charges_every_expert_and_the_cards_cache_to_the_commit_and_an_equal
 #[test]
 fn the_file_cache_charges_only_the_experts_the_card_holds() {
     // `strata-mmap` keeps the other 13842 MiB in the file cache: the cache on the card is 18926.
-    let need = DENSE_MIB + WINDOW_MIB + DRAFT_MIB + 2_048 + PINNED_MIB + 18_926;
+    let need =
+        DENSE_MIB + WINDOW_MIB + DRAFT_MIB + 2_048 + PINNED_MIB + pack::ENGINE_HOST_MIB + 18_926;
     let temp = TempDir::new("fit-pack");
     let row = strata(&temp, "strata-mmap", DENSE_MIB, 32_768);
     assert_eq!(
@@ -792,8 +800,8 @@ fn the_arena_commit_of_a_measured_strata_launch_lands_within_four_gib_of_it() {
         ..roomy()
     };
     // The cache holds 30580 - (4425 + 256 + 2037 + 840 + 2048) = 20974 MiB; the need is the
-    // card's 30580 less the reserve, plus all 47962 experts in RAM.
-    let need = 30_580 - 2_037 + 47_962;
+    // card's 30580 less the reserve, plus all 47962 experts in RAM and the engine's host.
+    let need = 30_580 - 2_037 + 47_962 + pack::ENGINE_HOST_MIB;
     assert_eq!(
         pack::verdict(figures, &host(need)),
         FitVerdict::SystemMemory
@@ -950,7 +958,7 @@ fn a_commit_only_shortfall_is_tight_and_never_a_refusal() {
         commit_free_mib: commit,
         ..roomy()
     };
-    let (need, free) = (76_505, 76_186);
+    let (need, free) = (76_505 + pack::ENGINE_HOST_MIB, 78_586);
     let tight = host(95_846, Some(free));
     assert_eq!(pack::verdict(figures, &tight), FitVerdict::SystemMemory);
     assert_eq!(

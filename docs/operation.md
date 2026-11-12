@@ -456,7 +456,12 @@ and, for the base model, the Qwen Community License. **Verified natively once, o
 112 to 126 tokens per second in five short chat prompts,
 the engine used 78.8 GiB of Windows commit (the pair judge says 76.75), the free commit fell from 74.2
 GiB to 0.45 GiB, and the system-managed page file had to grow by itself (limit 99.6 to 105.7 GiB). With
-less free commit than that the pair carries the `commit_tight` caution and ranks below clean pairs. On
+less free commit than that the pair carries the `commit_tight` caution, a note on its card and never
+a "not enough memory" verdict; it ranks below clean pairs unless it is the curated balanced pick of the
+PC's class, as IQ3_S is on this one. The charge includes a fixed 2400 MiB for the engine's host process,
+what the engine's private commit stood above the rest of the sum for all three models measured on
+2026-11-12; that night the page file grew by itself from 6 to 20 GiB for the largest model, the answers
+came without stalls and nothing failed (the desktop itself was not tried). On
 2026-11-12 the same PC measured three quantizations the same way (five short prompts at temperature 0.7,
 right after ready), which is what `pairs/measured/` ships: IQ3_S 100.9 tokens per second (its first two
 answers slowed while the page file grew; 15 later prompts gave a median of about 119), IQ3_XXS 133.4

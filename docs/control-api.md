@@ -688,7 +688,9 @@ on the backend. Four rules, in the words the rows use:
   against the memory *available*, so a busy host can still refuse a launch this rule calls
   `system_memory`. On Windows the daemon also reads the commit still free (`ullAvailPageFile`) and
   charges the launch against it: the dense part, the KV window, the projector, the draft head,
-  the allowance, the pinned KV and a locked table, plus under the arena every expert and the
+  the allowance, the pinned KV and a locked table, a fixed 2400 MiB for the engine's host process
+  (measured on Strata 0.1.57 with three models: the engine's private commit stood 2.42 to 2.44 GiB
+  above the sum without it), plus under the arena every expert and the
   experts the card's cache holds besides, or under `--mmap-experts` only the experts the card holds
   (WDDM charges card allocations to the commit as well); a launch past the free commit keeps the
   verdict RAM and VRAM give it and carries `commit_tight` (below), since Windows may grow the page

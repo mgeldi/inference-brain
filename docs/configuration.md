@@ -1480,8 +1480,8 @@ the same kind the engine with the better place in the engine ranking stays.
   hardware holds the pair. One kind so far, `commit_tight` (`needs_mib`, `free_mib`, rounded to a
   quarter GiB): a pair placed by the Pack rule whose Windows commit charge, as `launcher::fit::pack`
   counts it at launch (`commit_shortfall`), plus 4 GiB, is more than the commit the host can still
-  grant. The charge is worked out from the header: dense part, cache, allowance, every expert once
-  and the experts the card caches once more. A pair with a caution stays offered, ranks below every
+  grant. The charge is worked out from the header: dense part, cache, allowance, the engine's host
+  process (a fixed 2400 MiB), every expert once and the experts the card caches once more. A pair with a caution stays offered, ranks below every
   pair without one (it is never the top while one without exists) and stays in its engine's list,
   unless a curated `balanced` statement applies to this class: then the caution is shown but does
   not demote the pair.

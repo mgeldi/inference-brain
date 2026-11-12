@@ -842,7 +842,7 @@ fn swift_is_the_pick_of_strata_on_the_pc_of_the_native_run_when_the_commit_is_am
 
 #[test]
 fn swift_carries_the_caution_and_stays_the_top_when_the_commit_is_tight() {
-    // The free commit of the native run before the start: 75776 MiB against 78592 MiB needed.
+    // The free commit of the native run before the start: 75776 MiB against 81152 MiB needed.
     let recommendation = on_swift_pc(32_607, 95_862, 75_776);
     for purpose in [Purpose::General, Purpose::Coding] {
         let list = list(&recommendation, purpose);
@@ -852,7 +852,7 @@ fn swift_carries_the_caution_and_stays_the_top_when_the_commit_is_tight() {
         assert_eq!(
             pick.cautions,
             [PairCaution::CommitTight {
-                needs_mib: 78_592,
+                needs_mib: 81_152,
                 free_mib: 75_776
             }]
         );

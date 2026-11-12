@@ -12,6 +12,7 @@ use super::synthetic::{
 };
 use super::types::{PairCaution, PairRecommendation, Purpose, PurposeList};
 use crate::backend_kind::BackendKind;
+use crate::launcher::fit::pack::ENGINE_HOST_MIB;
 
 const MIB: u64 = 1_048_576;
 pub(super) const CARD_MIB: u64 = 32_607;
@@ -22,8 +23,9 @@ const DENSE_MIB: u64 = 4_425;
 const EXPERT_MIB: u64 = 47_963;
 const TABLE_MIB: u64 = 27_466;
 /// The commit the launch rule charges for the measured pack: the card's budget (the experts it
-/// holds and the dense part with its cache) and, beside it, every expert once more in the arena.
-const NEED_MIB: u64 = CARD_BUDGET_MIB + EXPERT_MIB;
+/// holds and the dense part with its cache), every expert once more in the arena, and the engine's
+/// host process.
+const NEED_MIB: u64 = CARD_BUDGET_MIB + EXPERT_MIB + ENGINE_HOST_MIB;
 /// Free commit before the start on the measured machine: 77.6 GiB.
 pub(super) const FREE_MIB: u64 = 79_462;
 
@@ -67,13 +69,13 @@ fn cautions(commit_free_mib: Option<u64>) -> Vec<PairCaution> {
 #[test]
 fn the_measured_machine_in_the_measured_state_is_cautioned_with_the_rounded_figures() {
     assert_eq!(
-        NEED_MIB, 78_533,
-        "the card budget and every expert once more"
+        NEED_MIB, 80_933,
+        "the card budget, every expert once more and the engine's host"
     );
     assert_eq!(
         cautions(Some(FREE_MIB)),
         vec![PairCaution::CommitTight {
-            needs_mib: 78_592,
+            needs_mib: 81_152,
             free_mib: 79_360,
         }]
     );
