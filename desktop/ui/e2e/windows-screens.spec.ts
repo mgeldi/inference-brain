@@ -78,7 +78,8 @@ test('Roles: no role is assigned on this PC, and the page says how to add one', 
 
 test('Setup: the done step names the running model and the check step reads this PC', async ({ page }) => {
   const main = await open(page, '/wizard');
-  await expect(main.getByRole('heading', { level: 1 })).toContainText('Swift 1.5 IQ3_S');
+  // The board names no memory of the model; the daemon's bound of its holding still puts it on the card.
+  await expect(main.getByRole('heading', { level: 1 })).toHaveText('Swift 1.5 IQ3_S is running on the graphics card');
   await page.getByRole('button', { name: /Check this PC/ }).click();
   await expect(main).toContainText('NVIDIA GeForce RTX 5090');
   await expect(main).toContainText('621.14');
@@ -100,6 +101,11 @@ test('Hugging Face: the panel searches and draws a result against this card', as
   const row = panel.getByRole('region', { name: 'Search results' }).getByRole('listitem').first();
   await expect(row).toContainText('Q5_K_M');
   await expect(row.getByRole('img')).toHaveAttribute('aria-label', /is chosen for this PC/);
+});
+
+test('the sidebar says the running model is on the GPU, as on Linux', async ({ page }) => {
+  await open(page, '/');
+  await expect(page.getByRole('complementary')).toContainText('Ready · GPU · :8081');
 });
 
 test('Home: the speed card shows the running model\'s answer speed', async ({ page }) => {

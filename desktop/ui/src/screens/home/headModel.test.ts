@@ -67,6 +67,13 @@ describe('the head of each state', () => {
     expect((await head('ready', 'de')).model.facts[0]).toBe('auf der GPU');
   });
 
+  it('says "on the GPU" on Windows, where the board names the model and no memory of it', async () => {
+    // The daemon bounds that holding by the card's use (`fit_machine.gpu_budget_mib` above what is free).
+    const { model } = await head('windows');
+
+    expect(model.facts[0]).toBe('on the GPU');
+  });
+
   it('names who has the GPU and since when', async () => {
     const { model } = await head('lease');
 

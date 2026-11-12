@@ -3,7 +3,7 @@
 // the catalog through the `I18n` it is given, so a test can run it in both languages.
 import type { Dashboard, ProductSnapshot } from '../../api';
 import type { GlyphName } from '../../components/state/glyphs';
-import { borrowerHoldsGpu, lastRequestedLine, lentTitle, type LiveState } from '../../app/liveState';
+import { borrowerHoldsGpu, lastRequestedLine, lentTitle, modelOnGpu, type LiveState } from '../../app/liveState';
 import type { I18n } from '../../i18n';
 import { MIDDLE_DOT } from '../../lib/symbols';
 import { fallbackOf, type FallbackOffer } from './fallback';
@@ -75,7 +75,7 @@ function factsOf(input: HeadInput, i18n: I18n): string[] {
   switch (live.kind) {
     case 'ready': {
       const ready = readyForMs(dashboard);
-      facts.push((dashboard.gpu?.model_memory_mib ?? 0) > 0 ? t('home.fact.onGpu') : null, engine);
+      facts.push(modelOnGpu(dashboard) ? t('home.fact.onGpu') : null, engine);
       facts.push(ready === null ? null : t('home.fact.upFor', { time: format.duration(ready) }));
       break;
     }

@@ -191,12 +191,26 @@ function kindOf(status: Status): LiveKind {
   return 'stopped';
 }
 
+/**
+ * Whether the running model holds memory on the card. The board names it where it can; under WDDM
+ * (Windows) it names the model's process and no memory of it, and the daemon bounds that holding by
+ * the card's use less the screen reserve (`launcher::fit::board_holding`). Its budget is the free
+ * memory plus that holding, so the budget above what is free is the model's share.
+ */
+export function modelOnGpu(dashboard: Dashboard): boolean {
+  const gpu = dashboard.gpu;
+  if (gpu === null) return false;
+  if (gpu.model_memory_mib !== null) return gpu.model_memory_mib > 0;
+  const budget = dashboard.fit_machine?.gpu_budget_mib ?? null;
+  return gpu.model_pid !== null && budget !== null && gpu.memory_free_mib !== null && budget > gpu.memory_free_mib;
+}
+
 /** The facts after the state's name: where it runs, how far it is, who has the GPU, why it stopped. */
 function detailsOf(kind: LiveKind, dashboard: Dashboard): readonly Detail[] {
   const status = dashboard.status;
   switch (kind) {
     case 'ready': {
-      const onGpu = (dashboard.gpu?.model_memory_mib ?? 0) > 0;
+      const onGpu = modelOnGpu(dashboard);
       const port = status.port;
       return [
         ...(onGpu ? [{ key: 'live.gpu' } as const] : []),
