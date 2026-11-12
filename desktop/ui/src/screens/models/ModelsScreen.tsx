@@ -29,6 +29,7 @@ import { countsOf, FILTERS, narrow, ordered, shownFilter, type Filter } from './
 import { useArchiveModel, fallbackKeyOf } from './useArchiveModel';
 import { useLoadModel } from './loadModel';
 import { useRemoveModel } from './useRemoveModel';
+import { HubDownloads, hubDownloadsOf } from './HubDownloads';
 import { useSetDefault } from './useSetDefault';
 
 const FALLBACK_MARK_GB = 32;
@@ -110,11 +111,19 @@ export function ModelsScreen() {
   const cancelDownload = (item: ModelItem): void => {
     if (item.download !== null) void api.cancelJob(item.download.job.id).catch(() => undefined);
   };
+  const shownDownloads = new Set((items ?? []).flatMap((item) => (item.download === null ? [] : [item.download.job.id])));
+  const hubDownloads = hubDownloadsOf(product?.jobs ?? [], shownDownloads);
 
   return (
     <div className="ib-page-frame pt-(--ib-content-pad-top) pb-12">
       {/* The head counts the models that are on this PC: an archived card is a card, not a model. */}
       <ModelsHead count={items === null ? 0 : counts.all} bytes={bytes} machine={machine} showAdd={items === null || items.length > 0} onAdd={openAdd} />
+      <HubDownloads
+        downloads={hubDownloads}
+        onCancel={(job) => {
+          void api.cancelJob(job.id).catch(() => undefined);
+        }}
+      />
       {items === null ? (
         connection === 'gone' || connection === 'lost' ? (
           <EmptyState icon={Layers} title={t('models.title')} description={t('models.waiting')} />

@@ -272,7 +272,7 @@ export const de: Catalog = {
       named: '{action}: {model}',
       cancelDownload: 'Download abbrechen',
     },
-    download: { label: 'Lädt herunter', amount: '{done} von {total}' },
+    download: { label: 'Lädt herunter', amount: '{done} von {total}', hubLabel: 'Downloads von Hugging Face' },
     approval: 'Freigabe',
     legend: {
       label: 'Legende',

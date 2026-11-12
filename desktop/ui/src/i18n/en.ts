@@ -273,7 +273,7 @@ export const en = {
       named: '{action}: {model}',
       cancelDownload: 'Cancel download',
     },
-    download: { label: 'Downloading', amount: '{done} of {total}' },
+    download: { label: 'Downloading', amount: '{done} of {total}', hubLabel: 'Downloads from Hugging Face' },
     approval: 'Approval',
     legend: {
       label: 'Legend',
