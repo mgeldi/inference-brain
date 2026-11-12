@@ -359,6 +359,11 @@ fn report_cache_restore(
     );
 }
 
+/// Waits after a restore until the engine says it serves and is idle. Like the serving watcher,
+/// only an explicit answer of the engine fails at once (a typed negative in a valid health
+/// document, or an idle document without its field); a probe that timed out, was refused or
+/// read a document it could not parse is asked again until the deadline, because a busy
+/// engine that just restored a large slot may answer late.
 fn wait_for_cache_restore_ready(
     port: Port,
     readiness: HttpReadiness,
@@ -369,45 +374,78 @@ fn wait_for_cache_restore_ready(
         if progress.lock_recover().cancelled {
             return Err(ReadinessError::RestoreCancelled);
         }
-        let remaining = deadline.saturating_duration_since(Instant::now());
-        if remaining.is_zero() {
+        if deadline.saturating_duration_since(Instant::now()).is_zero() {
             return Err(ReadinessError::RestoreTimedOut);
         }
-        let budget = remaining.min(PROBE_BUDGET);
-        http_get_ready(port, readiness, budget)
-            .map_err(|error| ReadinessError::RestoreNotReady(Box::new(error)))?;
-        let Some(idle) = readiness.restore_idle else {
-            return Ok(());
-        };
-        let remaining = deadline.saturating_duration_since(Instant::now());
-        if remaining.is_zero() {
-            continue;
-        }
-        let body = health_body(port, idle.path, remaining.min(PROBE_BUDGET))
-            .map_err(ReadinessError::RestoreIdleUnreachable)?;
-        let value: serde_json::Value =
-            serde_json::from_str(&body).map_err(ReadinessError::RestoreIdleInvalidJson)?;
-        let mut is_idle = true;
-        for (field, expected) in idle.required_json_bool_fields {
-            let actual = value
-                .get(*field)
-                .and_then(serde_json::Value::as_bool)
-                .ok_or(ReadinessError::RestoreIdleField { field })?;
-            is_idle &= actual == *expected;
-        }
-        if is_idle {
-            let remaining = deadline.saturating_duration_since(Instant::now());
-            if remaining.is_zero() {
-                continue;
-            }
-            return http_get_ready(port, readiness, remaining.min(PROBE_BUDGET))
-                .map_err(|error| ReadinessError::RestoreNotReady(Box::new(error)));
+        match restore_probe(port, readiness, deadline) {
+            Ok(RestoreProbe::Idle) => return Ok(()),
+            Ok(RestoreProbe::Busy) => {}
+            Err(error) if is_transport_failure(&error) => {}
+            Err(error) => return Err(error),
         }
         std::thread::sleep(
             deadline
                 .saturating_duration_since(Instant::now())
                 .min(PROBE_PAUSE),
         );
+    }
+}
+
+/// What one round of the post-restore check saw.
+enum RestoreProbe {
+    Idle,
+    Busy,
+}
+
+/// One round of the post-restore check: health, then (for an engine with an idle probe) idle,
+/// then health again, each within what is left of `deadline`.
+fn restore_probe(
+    port: Port,
+    readiness: HttpReadiness,
+    deadline: Instant,
+) -> Result<RestoreProbe, ReadinessError> {
+    let budget = || {
+        deadline
+            .saturating_duration_since(Instant::now())
+            .min(PROBE_BUDGET)
+    };
+    http_get_ready(port, readiness, budget())
+        .map_err(|error| ReadinessError::RestoreNotReady(Box::new(error)))?;
+    let Some(idle) = readiness.restore_idle else {
+        return Ok(RestoreProbe::Idle);
+    };
+    let body =
+        health_body(port, idle.path, budget()).map_err(ReadinessError::RestoreIdleUnreachable)?;
+    let value: serde_json::Value =
+        serde_json::from_str(&body).map_err(ReadinessError::RestoreIdleInvalidJson)?;
+    let mut is_idle = true;
+    for (field, expected) in idle.required_json_bool_fields {
+        let actual = value
+            .get(*field)
+            .and_then(serde_json::Value::as_bool)
+            .ok_or(ReadinessError::RestoreIdleField { field })?;
+        is_idle &= actual == *expected;
+    }
+    if !is_idle {
+        return Ok(RestoreProbe::Busy);
+    }
+    http_get_ready(port, readiness, budget())
+        .map_err(|error| ReadinessError::RestoreNotReady(Box::new(error)))?;
+    Ok(RestoreProbe::Idle)
+}
+
+/// A probe that got no answer of the engine to judge: the request failed (timeout, refused,
+/// not `200`, bad framing) or its body was not JSON. The serving watcher ignores the same.
+fn is_transport_failure(error: &ReadinessError) -> bool {
+    match error {
+        ReadinessError::RestoreNotReady(inner) => matches!(
+            **inner,
+            ReadinessError::Http(_) | ReadinessError::InvalidJson(_)
+        ),
+        ReadinessError::RestoreIdleUnreachable(_) | ReadinessError::RestoreIdleInvalidJson(_) => {
+            true
+        }
+        _ => false,
     }
 }
 
@@ -1132,6 +1170,49 @@ mod tests {
         for (error, text) in cases {
             assert_eq!(error.to_string(), text);
         }
+    }
+
+    /// A late or broken answer right after a restore is asked again; the engine that then
+    /// says it serves and is idle is ready, not unavailable.
+    #[test]
+    fn restore_wait_retries_a_probe_that_got_no_answer() {
+        let readiness = BackendKind::Strata.spec().readiness.http().unwrap();
+        let loaded = crate::testkit::http_ok(r#"{"status":"ok","loaded":true}"#);
+        let server = crate::testkit::serve_once(vec![
+            b"HTTP/1.1 200 OK\r\nContent-Length: 1x\r\nConnection: close\r\n\r\n{}".to_vec(),
+            loaded.clone(),
+            crate::testkit::http_ok("not json"),
+            loaded.clone(),
+            crate::testkit::http_ok(r#"{"busy":false}"#),
+            loaded,
+        ]);
+        let progress = Mutex::new(StartupProgress::new_for_backend(BackendKind::Strata));
+
+        wait_for_cache_restore_ready(Port::from(server.port), readiness, &progress).unwrap();
+
+        assert_eq!(server.requests().len(), 6);
+    }
+
+    /// An explicit negative of the engine ends the wait at once.
+    #[test]
+    fn restore_wait_fails_at_once_on_an_explicit_negative() {
+        let readiness = BackendKind::Strata.spec().readiness.http().unwrap();
+        let server = crate::testkit::serve_once(vec![crate::testkit::http_ok(
+            r#"{"status":"ok","loaded":false}"#,
+        )]);
+        let progress = Mutex::new(StartupProgress::new_for_backend(BackendKind::Strata));
+
+        let error = wait_for_cache_restore_ready(Port::from(server.port), readiness, &progress)
+            .unwrap_err();
+
+        assert!(
+            matches!(
+                &error,
+                ReadinessError::RestoreNotReady(inner)
+                    if matches!(**inner, ReadinessError::BoolFieldMismatch { field: "loaded", .. })
+            ),
+            "{error:?}"
+        );
     }
 
     fn attached_progress(backend: BackendKind) -> (StartupProgress, TransitionHandle) {

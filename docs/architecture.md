@@ -881,7 +881,7 @@ stateDiagram-v2
     loading --> ready: serving
     restoring_cache --> ready: restore finished
     loading --> failed: deadline passed
-    restoring_cache --> failed: post-restore health check failed
+    restoring_cache --> failed: engine not serving after restore, or no answer by the deadline
     ready --> failed: serving lost
     failed --> ready: ready observed again
     failed --> idle: unexpected exit, stays stopped

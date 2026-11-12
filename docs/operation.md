@@ -1770,6 +1770,9 @@ When state restoration is attempted, `restoring_cache` precedes readiness.
 Cache errors are recorded and normally allow cold serving. For Strata, an
 unconfirmed native restore or explicitly unloaded native engine leaves the
 backend unavailable; a reachable HTTP server alone is insufficient readiness.
+After a restore, a health or idle probe that times out, is refused or reads no
+valid document is asked again until the readiness deadline; only the engine's
+own negative (`loaded=false`) or the deadline ends the wait unconfirmed.
 A running backend that is unavailable serves nothing and holds its port, so
 the exit watchdog (once a second) ends its whole process tree, the native
 engine's server included, and records it as an unexpected exit: the event, the
