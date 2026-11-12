@@ -170,7 +170,7 @@ pub(crate) fn default_policy_path_in(policy_file: Option<std::ffi::OsString>) ->
     if let Some(path) = named {
         return PathBuf::from(path);
     }
-    beside_app_toml(&crate::app::config::app_config_path())
+    beside_app_toml(&crate::platform::paths::app_config_path())
 }
 
 /// The policy file sits beside `app.toml` on every platform, so a Windows session without `HOME`

@@ -9,7 +9,7 @@
 //! in `<profile>` itself. A process whose executable is in such a `deps` directory is a test.
 //!
 //! `refuse_in_test_process` is the guard the resolvers of the real directories and the writers of
-//! the real places call: `app::config::app_config_path`, `app_state_dir`, `xdg_autostart_dir`, the
+//! the real places call: `app_config_path`, `app_state_dir`, `xdg_autostart_dir`, the
 //! daemon's own places (`default_socket_path`, `default_log_dir`, `default_last_model_file`, the
 //! mapping of a setting that is the old shared default, and the defaults `AppConfig::load` fills
 //! into a partial `app.toml`), `hibernation_policy::default_policy_path`,

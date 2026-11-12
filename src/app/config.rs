@@ -1,7 +1,7 @@
 //! `$XDG_CONFIG_HOME/inference-brain/app.toml`: machine-specific paths for the tray app.
 use super::error::AppError;
 use crate::platform::fs::{Mode, resolve_symlink, write_atomic};
-use crate::platform::paths::refuse_in_test_process;
+use crate::platform::paths::{refuse_in_test_process, xdg_dir};
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 
@@ -239,25 +239,8 @@ impl AppConfig {
     }
 }
 
-#[cfg(unix)]
-fn xdg_dir(var: &str, fallback: &str) -> PathBuf {
-    std::env::var_os(var)
-        .filter(|value| !value.is_empty())
-        .map(PathBuf::from)
-        .unwrap_or_else(|| {
-            PathBuf::from(std::env::var_os("HOME").unwrap_or_default()).join(fallback)
-        })
-}
-
-/// The person's own `app.toml`. A test never reads or saves it (`refuse_in_test_process`): it
-/// names a file of its own (`DesktopOptions::app_config`, `--app-config`).
-pub(crate) fn app_config_path() -> PathBuf {
-    refuse_in_test_process(
-        "app.toml (~/.config/inference-brain/app.toml)",
-        "name an app.toml of the test's own (`DesktopOptions::app_config`, `--app-config`)",
-    );
-    xdg_dir("XDG_CONFIG_HOME", ".config").join("inference-brain/app.toml")
-}
+/// The person's own `app.toml`, named in `platform::paths` so the layers below `app` reach it too.
+pub(crate) use crate::platform::paths::app_config_path;
 
 /// The person's own state directory, which holds `app.lock`: a test must not take the owner's lock.
 pub(crate) fn app_state_dir() -> PathBuf {
@@ -519,10 +502,4 @@ fn default_terminal() -> Vec<String> {
     {
         vec!["wt.exe".into()]
     }
-}
-#[cfg(windows)]
-fn xdg_dir(_var: &str, _fallback: &str) -> PathBuf {
-    std::env::var_os("LOCALAPPDATA")
-        .map(PathBuf::from)
-        .unwrap_or_else(std::env::temp_dir)
 }
