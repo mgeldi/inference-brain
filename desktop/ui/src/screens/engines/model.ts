@@ -61,7 +61,7 @@ export interface Build {
   readonly installedMs: number | null;
   /** Where it runs on this PC, when the product says (a llama.cpp build it installed): on the card, or on the processor and why, with the build to switch to. */
   readonly compute: BuildCompute | null;
-  /** Models of the catalog that run on it. */
+  /** Models of the catalog that run on it; an archived card runs nowhere and is not one. */
   readonly models: number;
   readonly update: Update | null;
   readonly telemetry: Telemetry;
@@ -235,6 +235,7 @@ function buildOf(runtime: RuntimeRegistration, family: FamilyDef, inputs: Inputs
   const gap = reportedGap(product, dashboard);
   // A shell that states no declaration still knows the one engine that runs: its status names the gap.
   const telemetry = declared.state !== 'unknown' || gap?.runtime !== runtime.id ? declared : ({ state: 'gap', code: gap.code, reason: gap.reason } as const);
+  const archived = new Set(dashboard?.models.models.filter((row) => row.availability === 'archived').map((row) => row.key));
   return {
     kind: 'build',
     key: runtime.id,
@@ -248,7 +249,7 @@ function buildOf(runtime: RuntimeRegistration, family: FamilyDef, inputs: Inputs
     runsOn: fact?.runs_on ?? [],
     installedMs: fact?.installed_ms ?? null,
     compute: fact?.compute ?? null,
-    models: product.catalog.models.filter((model) => model.runtime_id === runtime.id).length,
+    models: product.catalog.models.filter((model) => model.runtime_id === runtime.id && !archived.has(model.key)).length,
     update: updateOf(runtime, fact, facts?.offers_enabled ?? false),
     telemetry,
     // The daemon keeps the revisions oldest first, and a roll back restores the newest.

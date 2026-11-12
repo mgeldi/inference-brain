@@ -38,9 +38,8 @@ const READY: Readiness = { ready: true };
  */
 export function readinessOf(item: ModelItem, purpose: Purpose): Readiness {
   // An archived card is not a model this PC can start: its data was deleted on purpose, and every
-  // door that starts a model refuses it (`model_archived`). A role may still name it: the doctor
-  // warns, it does not refuse.
-  if (item.archived) return purpose === 'start' ? { ready: false, why: 'archived' } : READY;
+  // door that starts a model refuses it (`model_archived`).
+  if (item.archived) return { ready: false, why: 'archived' };
   if (item.live !== null && item.live.kind !== 'failed') return READY;
   if (item.approval) return READY;
   if (item.download !== null) return { ready: false, why: 'download' };
@@ -122,9 +121,12 @@ export function optionOf(item: ModelItem, i18n: I18n, purpose: Purpose): PickerO
   };
 }
 
-/** One row per item, in the catalog's order. */
+/**
+ * One row per item, in the catalog's order. A start lists an archived card, locked with its reason; a
+ * role picker leaves it out, since a role that names it would start nothing.
+ */
 export function optionsOf(items: readonly ModelItem[], i18n: I18n, purpose: Purpose): readonly PickerOption[] {
-  return items.map((item) => optionOf(item, i18n, purpose));
+  return items.filter((item) => purpose === 'start' || !item.archived).map((item) => optionOf(item, i18n, purpose));
 }
 
 /** The words of the picker in the language of `i18n`. */

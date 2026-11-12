@@ -7,7 +7,7 @@ import { MIDDLE_DOT, SPACE } from '../../../lib/symbols';
 import { archiveAction, archiveAllAction, downloadSource, gateOf, originFromHint, originOf, planOf, setFileAction, unarchiveAction } from '../archive';
 import { buildItems, type ModelItem } from '../items';
 import { countsOf, narrow } from '../list';
-import { lockedOf, optionOf, readinessOf } from '../pick';
+import { lockedOf, optionOf, optionsOf, readinessOf } from '../pick';
 import { archivedDate, archivedLine, keepLines, planLines, planNothing, planSummary } from '../words';
 
 // The model card archive: the origin a hint names (D3), the plan the dialog lists (D1), the gate of
@@ -186,8 +186,9 @@ describe('the archived card in the start picker', () => {
     expect(lockedOf(readinessOf(iron, 'start'), 'start')).toBe(true);
     expect(optionOf(iron, EN, 'start').mark).toEqual({ text: 'Archived', tone: 'quiet' });
     expect(optionOf(iron, DE, 'start').mark).toEqual({ text: 'Archiviert', tone: 'quiet' });
-    // A role may still name the card: the daemon warns, it does not refuse (`roles_naming_archived`).
-    expect(readinessOf(iron, 'assign')).toEqual({ ready: true });
+    // A role picker does not offer it: a role that names it would start nothing.
+    expect(optionsOf(items, EN, 'assign').map((option) => option.key)).not.toContain('iron-9b');
+    expect(optionsOf(items, EN, 'start').map((option) => option.key)).toContain('iron-9b');
     // A live row of the same scenario is untouched by the rule.
     expect(readinessOf(item(items, 'kelp-9b'), 'start')).toEqual({ ready: true });
   });
