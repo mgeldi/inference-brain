@@ -565,7 +565,7 @@ export const de: Catalog = {
       heroTipSamples: 'Durchsatz über die Wanduhrzeit: die neueste 5-Sekunden-Messung; Prefill, Werkzeugzeit und Leerlauf zählen hinein',
       depth: 'bei ~{size} Kontext',
       promptReal: 'Prompt (neue Tokens)',
-      newTokens: 'Ø {count} neue Tokens je Anfrage',
+      newTokens: 'Meist {count} neue Tokens je Anfrage (Median)',
       cacheShare: 'Aus dem Cache {share}',
       showTable: 'Als Tabelle zeigen',
       showChart: 'Als Diagramm zeigen',

@@ -94,7 +94,7 @@ test.describe('A1 and A2: Activity reads the requests, at their depth', () => {
     const prompt = speed.locator('p > span').filter({ hasText: /^Prompt/ }).first();
     expect(Number((await prompt.innerText()).replace(/[^\d]/g, ''))).toBeGreaterThan(3000);
     // The two lines that make that figure readable on a machine that reads little anew.
-    await expect(speed.getByText(/^Ø [\d.,]+ neue Tokens je Anfrage$/)).toBeVisible();
+    await expect(speed.getByText(/^Meist [\d.,]+ neue Tokens je Anfrage \(Median\)$/)).toBeVisible();
     await expect(speed.getByText('Aus dem Cache 99,9 %')).toBeVisible();
     // The chart names its dots, and draws exactly the requests of the range.
     await expect(speed.getByText('Ein Punkt je Anfrage')).toBeVisible();
@@ -155,7 +155,7 @@ test.describe('A3: Home reads the same requests', () => {
     const speed = card(page, 'home-speed');
     expect(await heroOf(speed)).toBeGreaterThanOrEqual(150);
     await expect(speed.getByText('bei ~294K Kontext')).toBeVisible();
-    await expect(speed.getByText(/^Ø [\d.,]+ neue Tokens je Anfrage$/)).toBeVisible();
+    await expect(speed.getByText(/^Meist [\d.,]+ neue Tokens je Anfrage \(Median\)$/)).toBeVisible();
     await expect(speed.getByText('Aus dem Cache 99,9 %')).toBeVisible();
     const prompt = speed.locator('p > span').filter({ hasText: /^Prompt \(neue Tokens\)/ }).first();
     expect(Number((await prompt.innerText()).replace(/[^\d]/g, ''))).toBeGreaterThan(3000);
@@ -197,7 +197,7 @@ test.describe('A4: an engine that reports no per-request figure', () => {
     const speed = card(page, 'activity-speed');
     // No request figures: the samples stand in, and the card names them for what they are.
     await expect(speed.getByText('Durchsatz (5-Sekunden-Mittel)')).toBeVisible();
-    await expect(speed.getByText(/^Ø [\d.,]+ neue Tokens je Anfrage$/)).toHaveCount(0);
+    await expect(speed.getByText(/^Meist [\d.,]+ neue Tokens je Anfrage \(Median\)$/)).toHaveCount(0);
     expect((await drawn(page)).samples).toBeGreaterThan(40);
     await shot(page, 'activity-samples-de');
   });
@@ -209,7 +209,7 @@ test.describe('A5: the same page in English', () => {
     await open(page, AGENT, 'activity', 'en');
     const speed = card(page, 'activity-speed');
     await expect(speed.getByText('at ~294K context')).toBeVisible();
-    await expect(speed.getByText(/^Ø [\d.,]+ new tokens per request$/)).toBeVisible();
+    await expect(speed.getByText(/^Typically [\d.,]+ new tokens per request \(median\)$/)).toBeVisible();
     await expect(speed.getByText('From cache 99.9 %')).toBeVisible();
     await expect(speed.getByText('One point per request')).toBeVisible();
     expect(await overflow(page)).toBeLessThanOrEqual(0);

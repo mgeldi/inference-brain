@@ -60,7 +60,7 @@ export const activity = {
     heroTipRequests: 'Answer speed (decoding): the mean of the engine\'s own speed per request over {count} requests, weighted by their tokens',
     heroTipSamples: 'Throughput over wall-clock time: the mean of the 5-second measurements; prefill, tool time and idle count in',
     depth: 'at ~{size} context',
-    newTokens: 'Ø {count} new tokens per request',
+    newTokens: 'Typically {count} new tokens per request (median)',
     cacheShare: 'From cache {share}',
     promptSamples: 'Prompt (5 s mean)',
     noRequests: 'The engine answered nothing in this range',

@@ -567,7 +567,7 @@ export const en = {
       heroTipSamples: 'Throughput over wall-clock time: the newest 5-second measurement; prefill, tool time and idle count in',
       depth: 'at ~{size} context',
       promptReal: 'Prompt (new tokens)',
-      newTokens: 'Ø {count} new tokens per request',
+      newTokens: 'Typically {count} new tokens per request (median)',
       cacheShare: 'From cache {share}',
       showTable: 'Show as table',
       showChart: 'Show as chart',

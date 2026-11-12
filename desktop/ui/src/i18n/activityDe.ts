@@ -61,7 +61,7 @@ export const activityDe: Catalog['activity'] = {
     heroTipRequests: 'Dekodierung: das Mittel der eigenen Geschwindigkeit je Anfrage über {count} Anfragen, nach Tokens gewichtet',
     heroTipSamples: 'Durchsatz über die Wanduhrzeit: das Mittel der 5-Sekunden-Messungen; Prefill, Werkzeugzeit und Leerlauf zählen hinein',
     depth: 'bei ~{size} Kontext',
-    newTokens: 'Ø {count} neue Tokens je Anfrage',
+    newTokens: 'Meist {count} neue Tokens je Anfrage (Median)',
     cacheShare: 'Aus dem Cache {share}',
     promptSamples: 'Prompt (5-Sekunden-Mittel)',
     noRequests: 'Das Modell hat in diesem Zeitraum nichts beantwortet',

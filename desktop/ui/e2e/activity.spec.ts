@@ -179,7 +179,7 @@ test.describe('the ranges', () => {
     // tokens beside the decode figure. The sentence "Answer speed is kept for the last hour" is
     // gone, because the requests a speed figure reads are kept past the hour.
     await expect(card(page, 'speed')).toContainText('One point per request');
-    await expect(card(page, 'speed')).toContainText(/Ø [\d,.]+ new tokens per request/);
+    await expect(card(page, 'speed')).toContainText(/Typically [\d,.]+ new tokens per request \(median\)/);
     await expect(card(page, 'speed')).not.toContainText('Answer speed is kept for the last hour.');
   });
 
