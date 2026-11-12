@@ -162,3 +162,13 @@ test('a start refused for a missing engine says so in plain words, leads to Engi
   await setRow(true);
   await expect(page.getByText('Die Engine dieses Modells ist auf diesem PC nicht da')).toHaveCount(0);
 });
+
+test('"Back" of the setup opened from a suggestion returns to the Models screen', async ({ page }) => {
+  // WIN-127: it went to step 1 of the first-run setup ("Ein Blick auf diesen PC").
+  await open(page);
+  const table = page.getByRole('table', { name: 'Empfehlungen für diesen PC' });
+  await table.getByRole('button', { name: /einrichten$/ }).first().click();
+  await expect(page).toHaveURL(/#\/wizard$/);
+  await page.getByRole('button', { name: 'Zurück', exact: true }).click();
+  await expect(page).toHaveURL(/#\/models$/);
+});

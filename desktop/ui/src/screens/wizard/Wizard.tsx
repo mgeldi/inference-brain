@@ -5,7 +5,7 @@
 // actions that already exist (install or adopt an engine, add a model file, edit a model, start it)
 // and the pieces of the screens they belong to; nothing is forked.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useLocation } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 
 import { useAppState } from '../../app/AppContext';
 import { Skeleton } from '../../components/ui/Skeleton';
@@ -42,6 +42,7 @@ export function Wizard() {
   // A screen that sends the person here for one pair (WIN-115) opens the recommendation with it chosen,
   // so its setup is this one: the size and the time before the start, the progress, the cancel.
   const asked: unknown = useLocation().state;
+  const navigate = useNavigate();
   const ask = useMemo(() => wizardAskOf(asked), [asked]);
   const [step, setStep] = useState<StepId | null>(ask === null ? null : ask.step);
   const [chosen, setChosen] = useState<string | null>(null);
@@ -91,6 +92,11 @@ export function Wizard() {
     return {
       go,
       back: () => {
+        // A screen that opened the setup on its own step (WIN-127): back is that screen, not step 1.
+        if (ask !== null && step === ask.step) {
+          void navigate(-1);
+          return;
+        }
         const before = stepBefore(step);
         if (before !== null) go(before);
       },
@@ -115,7 +121,7 @@ export function Wizard() {
         },
       },
     };
-  }, [step, go, modelKey, engineHint, scan, starter, setup, ask]);
+  }, [step, go, modelKey, engineHint, scan, starter, setup, ask, navigate]);
 
   if (product === null || step === null || nav === null) return <Waiting />;
   switch (step) {
