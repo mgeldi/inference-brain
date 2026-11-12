@@ -353,7 +353,11 @@ A PolyStrata row names its single-file GGUF in `file` (a split GGUF needs every
 shard) and sets `--tokenizer` to the directory holding `vocab.json`,
 `merges.txt`, `token_type.json` and `chat_template.jinja`: the folder the runtime's
 `tools/strata_tokenizer.py --gguf <model> --out <folder>` writes out of the GGUF. The tokenizer
-folder of a hub repository has no `token_type.json`, and the engine does not start with it. `--expert-profile-seed` is optional; a
+folder of a hub repository has no `token_type.json`, and the engine does not start with it. A
+PolyStrata GGUF added through the product (`RegisterModel`: "Add model" with a file) whose
+arguments name no `--tokenizer` gets one: the product runs that tool with the runtime's Python
+into `<models>/<key>.prepared/tokenizer` and writes the argument into the row, so nobody has to
+run it by hand. `--expert-profile-seed` is optional; a
 relative seed resolves inside the runtime checkout and only seeds the first
 start. The adapter keeps its learned expert counts in a private copy under
 `prompt_cache_dir/expert-profiles` and never edits the checkout's file. The

@@ -540,3 +540,105 @@ touch \"$7/pack\" \"$7/pack2\"
     assert_eq!(log.matches(&line).count(), 2, "{log}");
     assert!(log.contains("is in place"), "{log}");
 }
+
+/// The draft of a model file added for `backend`, its arguments `args`.
+#[allow(clippy::needless_pass_by_value)] // why: every caller passes `json!` literals
+fn added(
+    temp: &TempDir,
+    backend: &str,
+    file: &str,
+    args: serde_json::Value,
+) -> crate::product::types::ModelDraft {
+    temp.write(file, b"GGUF");
+    crate::product::types::ModelDraft {
+        key: "poly".to_owned(),
+        display_name: "Poly".to_owned(),
+        backend: backend.to_owned(),
+        runtime_id: "rt".to_owned(),
+        artifact: temp.join(file),
+        model_ref: None,
+        context: 8192,
+        fields: serde_json::json!({ "args": args }),
+    }
+}
+
+/// WIN-112: only a PolyStrata GGUF that names no tokenizer folder runs the tool; any other draft is
+/// registered as it came, and nothing is started for it.
+#[test]
+fn a_draft_that_needs_no_tokenizer_is_left_as_it_came() {
+    let temp = TempDir::new("poly-tokenizer-left");
+    let never = temp.join("never-started");
+    let service = service_with(&temp, registration(&temp, "polystrata", never));
+    let job = service.inner.jobs.create("add", temp.join("job.log"));
+    for draft in [
+        added(&temp, "llama-cpp", "m.gguf", serde_json::json!([])),
+        added(
+            &temp,
+            "polystrata",
+            "m.gguf",
+            serde_json::json!(["--tokenizer", "/t"]),
+        ),
+        added(
+            &temp,
+            "polystrata",
+            "folder/config.json",
+            serde_json::json!([]),
+        ),
+    ] {
+        let kept = service
+            .with_poly_tokenizer(&draft, &job)
+            .expect("no tool runs");
+        assert_eq!(kept.fields, draft.fields);
+    }
+}
+
+/// The tool is the runtime's own and runs through the preparation runner: one that fails stops the
+/// add with the step's words, and no row is written with a folder that was not made.
+#[test]
+fn a_polystrata_gguf_runs_the_runtimes_tokenizer_tool() {
+    let temp = TempDir::new("poly-tokenizer-fails");
+    temp.write("runtime/tools/strata_tokenizer.py", b"# a tool\n");
+    // The test binary refuses the interpreter's flags: the step fails.
+    let service = service_with(&temp, registration(&temp, "polystrata", this_binary()));
+    let job = service.inner.jobs.create("add", temp.join("job.log"));
+    let draft = added(&temp, "polystrata", "m.gguf", serde_json::json!([]));
+    let words = service
+        .with_poly_tokenizer(&draft, &job)
+        .expect_err("the tool failed")
+        .to_string();
+    assert!(words.contains("tools/strata_tokenizer.py"), "{words}");
+}
+
+#[cfg(unix)]
+#[test]
+fn the_row_of_a_polystrata_gguf_names_the_folder_the_tool_wrote() {
+    let temp = TempDir::new("poly-tokenizer-row");
+    let python = temp.join("python");
+    // -B -E -s <tool> --gguf <model> --out <folder>: the folder is the eighth argument.
+    crate::testkit::backend::write_fake_server(&python, "#!/bin/sh\nmkdir -p \"$8\"\n");
+    temp.write("runtime/tools/strata_tokenizer.py", b"# a tool\n");
+    let service = service_with(&temp, registration(&temp, "polystrata", python));
+    let job = service.inner.jobs.create("add", temp.join("job.log"));
+    let draft = added(
+        &temp,
+        "polystrata",
+        "m.gguf",
+        serde_json::json!(["--threads", "8"]),
+    );
+    let folder = service
+        .inner
+        .paths
+        .models
+        .join("poly.prepared")
+        .join("tokenizer");
+
+    let row = service
+        .with_poly_tokenizer(&draft, &job)
+        .expect("the tool ran");
+
+    assert_eq!(
+        row.fields,
+        serde_json::json!({ "args": ["--threads", "8", "--tokenizer", folder] })
+    );
+    assert!(folder.is_dir());
+}

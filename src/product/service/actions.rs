@@ -66,7 +66,7 @@ impl ProductService {
             ProductAction::SaveCatalog { toml } => self.save_catalog_text(pin, &toml),
             ProductAction::SaveSettings { settings } => self.save_settings(pin, &settings),
             ProductAction::SavePreset { name, args } => self.save_preset(pin, &name, &args),
-            ProductAction::RegisterModel { draft } => self.register_model(pin, &draft),
+            ProductAction::RegisterModel { draft } => self.register_model(pin, &draft, job),
             ProductAction::EditModel { key, fields } => self.edit_model(pin, &key, &fields),
             ProductAction::ApplyProfileEdits(request) => self.apply_profile_edits(pin, &request),
             ProductAction::SetModelEngine { key, runtime } => self.set_engine(pin, &key, &runtime),
@@ -168,14 +168,22 @@ impl ProductService {
         Ok((json!({"saved": true}), format!("Preset `{name}` saved")))
     }
 
-    fn register_model(&self, pin: &CatalogBinding, draft: &ModelDraft) -> ActionResult {
-        let mut operation = self.begin(pin)?;
+    fn register_model(
+        &self,
+        pin: &CatalogBinding,
+        draft: &ModelDraft,
+        job: &JobHandle,
+    ) -> ActionResult {
         self.require_runtime(&draft.runtime_id)?;
         if draft.model_ref.is_none() && !draft.artifact.exists() {
             return Err(ProductError::ArtifactMissing {
                 path: draft.artifact.clone(),
             });
         }
+        // A PolyStrata GGUF gets the tokenizer folder its engine needs, before the catalog is
+        // opened: the tool reads the file for seconds, and no catalog edit waits for it.
+        let draft = &self.with_poly_tokenizer(draft, job)?;
+        let mut operation = self.begin(pin)?;
         // WIN-144: the same file a second time gave a second card (`…-2`) with no word.
         if draft.model_ref.is_none()
             && let Some(key) = holder_of_file(&operation.text()?, &draft.artifact, &draft.key)

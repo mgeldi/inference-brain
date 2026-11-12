@@ -1,0 +1,124 @@
+//! The tokenizer folder a PolyStrata row needs, written when a model file is added.
+//!
+//! PolyStrata starts only with `--tokenizer <folder>`, the folder its runtime's
+//! `tools/strata_tokenizer.py --gguf <model> --out <folder>` writes out of the GGUF (a hub
+//! repository's tokenizer has no `token_type.json`; `backend_kind::artifacts`). A person who chose a
+//! file had to run that tool and type the argument (WIN-112). `RegisterModel` now does it for a
+//! PolyStrata GGUF whose row names no tokenizer: before the catalog is touched, the tool runs as the
+//! one step of the preparation runner (`prepare_model::prepare`: the runtime's Python, isolated, an
+//! owned child with a deadline, the job's log and cancellation, and the marker `tokenizer.done` after
+//! success, so a second add under the same key reuses the folder), and the row gets `--tokenizer`
+//! with the folder. Whether the folder holds what the engine loads is the launch's check, as for a
+//! folder a person names.
+//!
+//! The folder is `<models>/<key>.prepared/tokenizer`: the models folder is the product's own, and a
+//! file the person chose may lie where nothing may be written. Every other row is registered as it
+//! came.
+
+use super::ProductService;
+use super::prepare_model::{Interpreter, PrepareError, failed, prepare};
+use crate::backend_kind::BackendKind;
+use crate::product::ProductError;
+use crate::product::jobs::JobHandle;
+use crate::product::pairs::Run;
+use crate::product::types::ModelDraft;
+use serde_json::Value;
+use std::path::PathBuf;
+
+/// The tool, below the runtime's directory.
+const TOOL: &str = "tools/strata_tokenizer.py";
+/// The engine option that names the folder.
+const OPTION: &str = "--tokenizer";
+/// The interpreter's flags, those of every preparation step.
+const ISOLATED: [&str; 3] = ["-B", "-E", "-s"];
+
+impl ProductService {
+    /// `draft` with the `--tokenizer` its engine needs: unchanged for any row but a PolyStrata GGUF
+    /// that names none, which gets the folder its runtime's tool writes out of the file.
+    pub(super) fn with_poly_tokenizer(
+        &self,
+        draft: &ModelDraft,
+        job: &JobHandle,
+    ) -> Result<ModelDraft, ProductError> {
+        let gguf = draft
+            .artifact
+            .extension()
+            .is_some_and(|extension| extension.eq_ignore_ascii_case("gguf"));
+        if draft.backend != BackendKind::PolyStrata.as_str() || !gguf || names_tokenizer(draft) {
+            return Ok(draft.clone());
+        }
+        let folder = self.write_tokenizer(draft, job).map_err(failed)?;
+        let mut draft = draft.clone();
+        let fields = draft.fields.as_object_mut();
+        if let Some(fields) = fields {
+            let args = fields
+                .entry("args")
+                .or_insert_with(|| Value::Array(Vec::new()));
+            if let Some(args) = args.as_array_mut() {
+                args.push(Value::from(OPTION));
+                args.push(Value::from(folder.to_string_lossy().into_owned()));
+            }
+        } else {
+            draft.fields = serde_json::json!({ "args": [OPTION, folder] });
+        }
+        Ok(draft)
+    }
+
+    /// Runs the tool of the runtime the draft names, and returns the folder it wrote.
+    fn write_tokenizer(
+        &self,
+        draft: &ModelDraft,
+        job: &JobHandle,
+    ) -> Result<PathBuf, PrepareError> {
+        let state = self
+            .persisted_state()
+            .map_err(|error| PrepareError::Model(error.to_string()))?;
+        let runtime = &draft.runtime_id;
+        let registration = (state.runtimes.iter())
+            .find(|candidate| candidate.id == *runtime)
+            .ok_or_else(|| PrepareError::NoRuntime {
+                id: runtime.clone(),
+            })?;
+        let runtime_dir =
+            (registration.runtime_dir.clone()).ok_or_else(|| PrepareError::NoRuntimeDirectory {
+                id: runtime.clone(),
+            })?;
+        let work = self
+            .inner
+            .paths
+            .models
+            .join(format!("{}.prepared", draft.key));
+        let folder = work.join("tokenizer");
+        let model = draft.artifact.to_string_lossy().into_owned();
+        let run = Run {
+            tool: TOOL.to_owned(),
+            args: vec![
+                "--gguf".into(),
+                model,
+                "--out".into(),
+                folder.to_string_lossy().into_owned(),
+            ],
+            makes: folder.clone(),
+        };
+        let python = Interpreter {
+            program: &registration.program,
+            flags: &ISOLATED,
+            env: &[],
+            before_step: None,
+        };
+        prepare(
+            &python,
+            &runtime_dir,
+            &work,
+            std::slice::from_ref(&run),
+            job,
+        )?;
+        Ok(folder)
+    }
+}
+
+/// Whether the draft's arguments already name a tokenizer folder.
+fn names_tokenizer(draft: &ModelDraft) -> bool {
+    (draft.fields.get("args").and_then(Value::as_array))
+        .is_some_and(|args| args.iter().any(|arg| arg.as_str() == Some(OPTION)))
+}

@@ -1849,6 +1849,7 @@ mod engines;
 pub(super) mod hf;
 mod hibernation;
 pub(super) mod move_models;
+mod poly_tokenizer;
 mod preflight;
 mod prepare_model;
 mod profile_apply;

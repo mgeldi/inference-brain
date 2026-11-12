@@ -208,7 +208,7 @@ impl ProductService {
 }
 
 /// The error of the job: a cancelled step is a cancellation, every other failure is kept whole.
-fn failed(error: PrepareError) -> ProductError {
+pub(super) fn failed(error: PrepareError) -> ProductError {
     match error {
         PrepareError::Step {
             source: ArchiveError::Cancelled(cancelled),
