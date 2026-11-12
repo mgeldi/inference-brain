@@ -306,7 +306,10 @@ test('M5: the decode and the prompt order put the measured average first and the
     ...OWNER,
     // Dune answers slowly and reads prompts quickly: the two orders differ.
     'dune-scout-17b': { ...measured(17.4, 5000, 6) },
-    // Aster keeps its 128 t/s and 2048 t/s of the scenario.
+    // Aster and Swift with enough use to count (three sessions, 9000 answer tokens): a history of less
+    // ranks no row, as the card shows none.
+    'aster-35b-a3b': { ...measured(128, 2048, 3) },
+    'strata-swift-1-5-iq3-s': { ...measured(100, 1500, 3) },
     'gale-code-24b': UNMEASURED,
     'halo-e4b': UNMEASURED,
   });
