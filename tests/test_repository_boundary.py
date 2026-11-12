@@ -91,6 +91,12 @@ class TuningRecipeContentTests(unittest.TestCase):
 
     REPOSITORY = re.compile(r"[A-Za-z0-9._-]+/[A-Za-z0-9._-]+\Z")
     KEY = re.compile(r"[A-Za-z0-9._-]+\Z")
+
+    @classmethod
+    def repo_path(cls, value):
+        """A file inside a repository: keys joined by `/`, none of them only dots."""
+        parts = value.split("/")
+        return all(cls.KEY.match(part) and part.strip(".") for part in parts)
     DATE = re.compile(r"\d{4}-\d{2}-\d{2}\Z")
     # A private place, in the shapes it takes: a mail address, a URL, a host, an internal domain.
     PRIVATE = ("@", "://", "www.", ".local", ".internal", ".corp", ".lan", "localhost")
@@ -160,16 +166,16 @@ class TuningRecipeContentTests(unittest.TestCase):
                 recipe_data["id"], seen, "an example does not reuse a measurement's id"
             )
 
-    def test_a_shipped_recipe_names_a_public_model_and_a_bare_artifact(self):
+    def test_a_shipped_recipe_names_a_public_model_and_a_file_in_it(self):
         for path, data in self.all_shipped():
             model, engine = data["model"], data["engine"]
             self.assertIsNotNone(
                 self.REPOSITORY.match(model["repo"]), f"{path.name}: repo is not `owner/name`"
             )
-            for label, value in (("model.file", model["file"]), ("engine.backend", engine["backend"]), ("engine.build", engine["build"])):
+            for label, value in (("engine.backend", engine["backend"]), ("engine.build", engine["build"])):
                 self.assertIsNotNone(self.KEY.match(value), f"{path.name}: {label} is not a key")
-            self.assertNotIn("/", model["file"], f"{path.name}: an artifact is a name, not a path")
-            self.assertNotIn("\\", model["file"], f"{path.name}: an artifact is a name, not a path")
+            # A file in a folder of its repository, as a candidate may name it; never a machine path.
+            self.assertTrue(self.repo_path(model["file"]), f"{path.name}: model.file is not a repository path")
             self.assertTrue(data.get("knobs"), f"{path.name}: a recipe states values")
 
     def test_a_shipped_recipe_states_where_its_numbers_came_from(self):
@@ -252,14 +258,14 @@ class PairCandidateContentTests(unittest.TestCase):
         for candidate in candidates:
             self.assertIsNotNone(self.KEY.match(candidate["id"]), f"{candidate['id']}: not a key")
 
-    def test_a_candidate_names_a_public_model_and_a_bare_gguf_file(self):
+    def test_a_candidate_names_a_public_model_and_a_gguf_file_in_it(self):
         for candidate in self.candidates():
             model = candidate["model"]
             name = candidate["id"]
             self.assertIsNotNone(
                 self.REPOSITORY.match(model["repo"]), f"{name}: repo is not `owner/name`"
             )
-            self.assertIsNotNone(self.KEY.match(model["file"]), f"{name}: file is not a bare name")
+            self.assertTrue(TuningRecipeContentTests.repo_path(model["file"]), f"{name}: file is not a repository path")
             self.assertTrue(model["file"].endswith(".gguf"), f"{name}: file is not a .gguf file")
             self.assertTrue(model.get("licence", "").strip(), f"{name}: licence is empty")
 
