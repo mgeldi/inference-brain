@@ -129,9 +129,15 @@ function isLent(status: Status): boolean {
   return status.hibernation.state === 'leased' || status.lease.holders.length > 0;
 }
 
-/** The model a state is about: the running one, else the one remembered, failed or asked for last. */
+/**
+ * The model a state is about: the running one, else the one remembered, failed or asked for last.
+ * While a transition runs that asked for a model, it is about that one: in the first moments of a
+ * switch the daemon still names the model it is stopping, and its card read "Loading" (WIN-136).
+ */
 function modelKey(status: Status): string | null {
+  const asked = status.transition?.state === 'running' ? status.transition.requested_model : null;
   const key =
+    (asked === '' ? null : asked) ??
     status.model ??
     status.hibernation.remembered_model ??
     status.recovery?.failed_model ??
@@ -175,7 +181,9 @@ function kindOf(status: Status): LiveKind {
   if (isLent(status)) return 'lent';
   if (status.state === 'crashed' || phase === 'failed' || startup === 'failed' || startup === 'unavailable') return 'failed';
   if (status.recovery !== null && status.state !== 'running') return 'failed';
-  if (phase === 'stopping' || phase === 'saving_cache' || phase === 'releasing_gpu') return 'stopping';
+  // The stop of a switch is the first part of loading the model it asked for.
+  const switching = status.transition?.state === 'running' && (status.transition.requested_model ?? status.model) !== status.model;
+  if (phase === 'stopping' || phase === 'saving_cache' || phase === 'releasing_gpu') return switching ? 'loading' : 'stopping';
   if (hibernation === 'sleeping' || hibernation === 'saving') return 'sleeping';
   if (startup === 'restoring_cache' || phase === 'restoring_cache') return 'restoring';
   if (startup === 'starting' || startup === 'main_loop' || phase === 'spawning' || phase === 'loading') return 'loading';

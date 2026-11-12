@@ -65,6 +65,22 @@ describe('the live state of every scenario', () => {
     expect((await live('empty')).model).toBeNull();
   });
 
+  it('is about the model a switch asked for from its first moment, not the one it stops (WIN-136)', async () => {
+    const scenario = await loadScenario('windows');
+    const dashboard = scenario.dashboard;
+    if (dashboard === null) throw new Error('the windows scenario has a dashboard');
+    const switching = {
+      ...dashboard,
+      status: {
+        ...dashboard.status,
+        transition: dashboard.status.transition === null ? null : { ...dashboard.status.transition, phase: 'stopping' as const, state: 'running' as const, requested_model: 'qwen3-5-2b-q4-k-m' },
+      },
+    };
+    const state = liveStateOf({ connection: 'connected', dashboard: switching, product: scenario.product });
+    expect(state.model?.key).toBe('qwen3-5-2b-q4-k-m');
+    expect(state.kind).toBe('loading');
+  });
+
   it('says who has the GPU, why a model failed and that a stop was on purpose', async () => {
     const english = createI18n('en');
 
