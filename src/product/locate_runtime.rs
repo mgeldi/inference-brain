@@ -19,7 +19,8 @@
 //!   ([`LocatedRuntime::blocked`]);
 //! - the interpreter of a Python environment (`Hosting::PythonEnvironment`) is a link to the
 //!   system's by design. A folder search offers it when it sits in an environment of its own (a
-//!   `pyvenv.cfg` file or a `conda-meta` folder beside its `bin` folder). A picked file is offered
+//!   `pyvenv.cfg` file or a `conda-meta` folder beside its `bin` folder, or the portable Windows
+//!   layout `python/python.exe` the product installs). A picked file is offered
 //!   in an environment too, or — for an engine that keeps a checkout beside its environment — where
 //!   the engine's build record is (a managed bundle). A program of such an engine that none of
 //!   these holds (a system interpreter) is left out and the answer says so: `blocked` for both,
@@ -59,7 +60,7 @@ use super::engine_version::{self, Place, Run, in_environment, runtime_dir_of};
 use crate::backend_kind::BackendKind;
 use crate::backends::adapter::adapter;
 use crate::backends::builds::{ProbeCtx, ProbeHold, ProbeHost, SystemProbeHost};
-use crate::backends::program::{Hosting, ProgramSpec, RuntimeDir, name_of};
+use crate::backends::program::{Hosting, ProgramSpec, RuntimeDir, WINDOWS_PYTHON, name_of};
 use crate::platform::exec::is_executable_file;
 use crate::platform::fs::canonical_path;
 use serde::Serialize;
@@ -436,9 +437,12 @@ impl Search<'_> {
                 (real.starts_with(&self.root) && is_executable_file(&real)).then_some(real)
             }
             Hosting::PythonEnvironment => {
+                // The portable Windows layout the product installs (`python/python.exe`) is the
+                // environment of its engine as well: a picked file of it is offered, and so is the
+                // folder that holds it (WIN-111).
                 let in_runtime = match self.spec.runtime_dir {
                     RuntimeDir::EnvironmentHolder => runtime_dir_of(self.spec, path).is_ok(),
-                    _ => in_environment(path),
+                    _ => in_environment(path) || path.ends_with(WINDOWS_PYTHON),
                 };
                 (in_runtime && is_executable_file(path)).then(|| path.to_path_buf())
             }

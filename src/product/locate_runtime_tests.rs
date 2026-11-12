@@ -67,6 +67,31 @@ fn every_engine_declares_a_program_to_look_for() {
     assert_eq!(llama().file_names().len(), 1);
 }
 
+/// WIN-111: the folder of a FreeToken runtime the product installed on Windows holds its
+/// interpreter as `python/python.exe`, with no `pyvenv.cfg`. The folder is offered as a pick of the
+/// file is: the interpreter, and its own folder as the runtime directory.
+#[cfg(windows)]
+#[test]
+fn the_portable_windows_python_of_an_installed_runtime_is_found_in_its_folder() {
+    let canonical = |path: &std::path::Path| crate::platform::fs::canonical_path(path).ok();
+    let temp = TempDir::new("locate-windows-python");
+    let program = temp.write("0.2.2/python/python.exe", "MZ");
+    temp.write("0.2.2/python/Lib/site-packages/README.txt", "synthetic");
+    let found = locate_runtime("freetoken", temp.path(), || ProbeHold::Run).expect("a folder");
+    assert!(!found.blocked, "{found:?}");
+    let [candidate] = found.candidates.as_slice() else {
+        panic!("one interpreter is offered: {found:?}");
+    };
+    assert_eq!(canonical(&candidate.program), canonical(&program));
+    assert_eq!(candidate.runtime_dir.file_name(), Some("python".as_ref()));
+    let picked = locate_runtime("freetoken", &program, || ProbeHold::Run).expect("a file");
+    assert_eq!(
+        canonical(&picked.candidates[0].runtime_dir),
+        canonical(&candidate.runtime_dir),
+        "the folder and the file register the same runtime directory"
+    );
+}
+
 #[cfg(unix)]
 mod on_unix {
     use super::super::locate_runtime::{
