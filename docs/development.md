@@ -11,7 +11,7 @@
 | `python-locks/` | The pinned Python engines (vLLM, FreeToken) and their hash locks, one directory per engine and platform: `spec.toml` is the one place a version is chosen, `scripts/generate-python-locks.py` writes the rest, and the gate checks it (`--check`); see [Pinned Python recipes](backend-installers.md#pinned-python-recipes) |
 | `desktop/` | The desktop app: `desktop/src-tauri/` (crate `inference-brain-desktop`, the Tauri shell, a workspace member that is not a default member) and `desktop/ui/` (the React front end with its pnpm lock file, vendored fonts and browser specs); see [Desktop](#desktop) |
 | `scripts/` | The local gate `check.sh`, the desktop gate `check-desktop.sh`, `privacy-gate.sh`, `install-app.sh`, `test-inventory.py`, `generate-tui-fixtures.py`, `generate-python-locks.py`, `generate-desktop-scenarios.py`, `check-pair-candidates.py` (the curator's check of `pairs/candidates.toml` against the Hugging Face hub and the GGUF headers: it needs the network and is **not** a step of the gate; its parser is tested offline by `tests/test_pair_candidates_script.py`), `measure-candidates.py` (the measured figures of the candidates on the card a person has, written as `pairs/measured/` recipes: [Measuring the candidates on your hardware](#measuring-the-candidates-on-your-hardware); it needs a card and the network and is **not** a step of the gate; its parsing and its file are tested offline by `tests/test_measure_candidates.py`), `desktop-smoke.sh`, `render-tray-icons.sh`, `private-bus.sh` and `dbus-no-activation.conf` (the private bus the gate, the smoke harness and every probe use, see [Private D-Bus](#private-d-bus)), `install-app.sh`'s and `package-linux.sh`'s shared build functions in `scripts/lib/app-build.sh`, `package-linux.sh` (the Linux release package: [Building a Linux release package](#building-a-linux-release-package)), `test-package-linux.sh` (that package installed, run and removed in two containers: it needs Docker and the network and is **not** a step of the gate), and the dashboard dev tools `tui_fake_daemon.py` and `tui_render.py` |
-| `packaging/` | What a release package is made of: `packaging/linux/install.sh` and `uninstall.sh` (the installer the tarball carries and its manifest-following removal), `packaging/linux/README.md` (the package's own short README, with the runtime libraries per distro), `packaging/aur/` (the `inference-brain-bin` `PKGBUILD` and its `.SRCINFO`), and `packaging/windows/` (the Tauri overlay `tauri-nsis.conf.json` and the NSIS hook `hooks.nsh` of the hosted Windows build; the workflow itself is `.github/workflows/windows-build.yml`) |
+| `packaging/` | What a release package is made of: `packaging/linux/install.sh` and `uninstall.sh` (the installer the tarball carries and its manifest-following removal), `packaging/linux/README.md` (the package's own short README, with the runtime libraries per distro), `packaging/aur/` (the `inference-brain-bin` `PKGBUILD` and its `.SRCINFO`), and `packaging/windows/` (the Tauri overlay `tauri-nsis.conf.json`, the NSIS hook `hooks.nsh`, and the installer bitmaps with `make-installer-art.py`, which draws them, of the hosted Windows build; the workflow itself is `.github/workflows/windows-build.yml`) |
 | `.githooks/` | The pre-commit hook; see [Hooks](#hooks) |
 | `deny.toml` | The licence, advisory and source policy that `cargo deny check` enforces (an optional step of the gate) |
 | `examples/` | Portable backend/catalog templates |
@@ -1166,6 +1166,15 @@ shell, not `ib app`, is the tray and autostart program on Windows: "Start at log
 named after the product on uninstall, which is not this one, so `packaging/windows/hooks.nsh` removes
 `InferenceBrain` too. The hook also supplies the install-mode page's English string
 `choowHowToInstall`, which the Tauri template references under that spelling.
+
+**Languages and artwork.** The installer and the uninstaller speak English and German
+(`languages: ["English", "German"]`, `displayLanguageSelector: false`): Windows' display language
+picks German, every other language gets English. The strings of `hooks.nsh` are set for both
+(`LangString` with the ids 1033 and 1031, since the hook is included before the language files).
+The installer and uninstaller icon is `desktop/src-tauri/icons/icon.ico`; the header
+(`header.bmp`, 150×57) and the welcome and finish sidebar (`sidebar.bmp`, 164×314) are the app icon
+on white, drawn by `packaging/windows/make-installer-art.py` from `icons/icon.png` with the standard
+library only. Run it after the icon changes and commit the two files.
 
 **Licence files.** The project is dual-licensed (`Apache-2.0 OR MIT`), so the overlay lists
 `LICENSE-APACHE` and `LICENSE-MIT` of the repository root in `bundle.resources` (paths relative to

@@ -57,7 +57,8 @@ and asks for no administrator rights.
    `Get-FileHash -Algorithm SHA256 .\*.exe, .\*.zip` and compare each hash with `SHA256SUMS.txt`.
 3. **Run the installer.** Windows SmartScreen shows "Windows protected your PC", because the file
    is not code-signed: choose "More info", then "Run anyway". Where the WebView2 runtime is missing,
-   the installer downloads it.
+   the installer downloads it. The installer speaks German on a German Windows and English
+   otherwise.
 4. **Start "Inference Brain"** from the Start menu. The window opens on the setup, and an icon
    appears in the notification area. Closing the window hides it there; "Quit" in the icon's menu
    stops everything.

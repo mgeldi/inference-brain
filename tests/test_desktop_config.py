@@ -24,7 +24,8 @@ These tests read the configuration files; they start no build and need neither n
   of them (and only `app_info` is the shell's own), the event channels are the channels the front
   end listens to, and the capability file grants no permission a linked plugin does not answer;
 - a release build without the `custom-protocol` feature does not compile.
-- the Windows installer is per user: `currentUser` in the NSIS overlay, no HKLM or elevation in the hook.
+- the Windows installer is per user: `currentUser` in the NSIS overlay, no HKLM or elevation in the hook;
+  it speaks English and German, carries the brand bitmaps, and the hook sets every string in both.
 
 Run alone: `python3 -B -m unittest tests.test_desktop_config`. Needs Python 3.11 or newer.
 """
@@ -35,6 +36,7 @@ import os
 import re
 import shutil
 import shlex
+import struct
 import subprocess
 import tempfile
 import tomllib
@@ -762,6 +764,25 @@ class WindowsInstallerIsPerUserTest(unittest.TestCase):
             # Relative to desktop/src-tauri, installed under its own name beside the program.
             self.assertEqual(resources.get("../../" + name), name)
             self.assertIn(name, workflow)
+
+    def test_the_installer_speaks_english_and_german_and_carries_the_brand_art(self):
+        nsis = json.loads((self.PACKAGING / "tauri-nsis.conf.json").read_text(encoding="utf-8"))["bundle"]["windows"]["nsis"]
+        # English first: the fallback for every system language that is not German.
+        self.assertEqual(nsis["languages"], ["English", "German"])
+        self.assertFalse(nsis["displayLanguageSelector"])
+        sizes = {"headerImage": (150, 57), "uninstallerHeaderImage": (150, 57), "sidebarImage": (164, 314)}
+        for key, size in sizes.items():
+            data = (ROOT / "desktop" / "src-tauri" / nsis[key]).resolve().read_bytes()
+            self.assertEqual(data[:2], b"BM", key)
+            width, height, _, bits = struct.unpack("<iiHH", data[18:30])
+            self.assertEqual(((width, height), bits), (size, 24), key)
+        for key in ("installerIcon", "uninstallerIcon"):
+            self.assertTrue((ROOT / "desktop" / "src-tauri" / nsis[key]).is_file(), key)
+        # Each string of our own is set for both languages.
+        hook = (self.PACKAGING / "hooks.nsh").read_text(encoding="utf-8")
+        strings = re.findall(r"^LangString (\w+) (\d+) ", hook, re.MULTILINE)
+        for name in {name for name, _ in strings}:
+            self.assertEqual(sorted(lang for key, lang in strings if key == name), ["1031", "1033"], name)
 
 
 if __name__ == "__main__":
