@@ -828,7 +828,7 @@ stateDiagram-v2
         restoring_cache --> ready: restore finished
         ready --> unavailable: serving lost
         restoring_cache --> unavailable: serving lost
-        unavailable --> ready: serving again
+        unavailable --> ready: serving again before the watchdog's tick
     }
     Launch --> cancelled: stopped, crashed or lent
 ```
@@ -847,8 +847,10 @@ is `cancelled`, `unavailable`, `failed`, `restoring_cache`, `ready`, `main_loop`
 - `failed` is recorded when the readiness deadline passes. Nothing kills the
   backend at the deadline, so a later ready observation wins and only
   `deadline_exceeded` keeps the history.
-- `unavailable` is a backend that was ready and stopped serving. A failed
-  post-restore health check latches it until the next launch.
+- `unavailable` is a backend that was ready and stopped serving. The exit
+  watchdog ends such a process tree at its next tick and reaps it as an
+  unexpected exit (`Supervisor::end_primary_without_engine`), so the launch
+  becomes `cancelled`.
 - `cancelled` is set by `StartupProgress::cancel` when the launch is stopped,
   reaped after a crash or lent to a lease. It is final for that launch.
 - Only `starting`, `main_loop` and `restoring_cache` count as loading

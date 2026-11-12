@@ -106,3 +106,44 @@ fn a_crash_bundle_that_cannot_be_published_leaves_nothing_behind() {
         "the staging directory stayed"
     );
 }
+
+/// A server that still runs after its native engine is gone (`startup.state` is `unavailable`)
+/// serves nothing and holds its port: the watchdog ends it and writes the crash bundle a death
+/// would have written.
+#[test]
+fn a_primary_whose_engine_is_gone_is_ended_like_a_crash() {
+    let temp = TempDir::new("crash-bundle-engine-gone");
+    let log_dir = temp.join("logs");
+    let config = config_with_fake_server(
+        &temp,
+        "#!/usr/bin/env bash\n\
+         echo 'main: starting the main loop...' >&2\n\
+         echo 'srv  update_slots: all slots are idle' >&2\n\
+         echo 'native engine failed: cuda error' >&2\n\
+         exec sleep 60\n",
+    );
+    let mut supervisor =
+        Supervisor::with_terminal_output_and_log_dir(config, None, false, Some(log_dir.clone()));
+    supervisor.start_fallback().unwrap();
+    let progress = Arc::clone(supervisor.primary.startup.as_ref().unwrap());
+    wait_for("the ready launch", PATIENCE, || {
+        (progress.lock_recover().snapshot().state == StartupState::Ready).then_some(())
+    });
+    progress
+        .lock_recover()
+        .observe_http_unavailable("native engine unavailable: /health reports loaded=false".into());
+
+    supervisor.recover_exited_model("test");
+
+    wait_for_crash_bundle(&log_dir, "native engine failed: cuda error");
+    assert!(
+        !supervisor.primary.is_running(),
+        "the server was left running"
+    );
+    let status: serde_json::Value = serde_json::from_str(&supervisor.status_json()).unwrap();
+    assert_eq!(
+        status["state"], "stopped",
+        "the status still reports the ended server"
+    );
+    assert!(supervisor.events_json().contains("model_exited_unexpected"));
+}

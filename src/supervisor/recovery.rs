@@ -25,7 +25,7 @@
 use super::events::{EventSubject, LastEvent};
 use super::managed::StartedModel;
 use super::start::{SpawnRequest, SpawnedLaunch};
-use super::stop::StagedReleaseObligation;
+use super::stop::{StagedReleaseObligation, termination_status};
 use super::{Credentials, Supervisor, SupervisorError, SwitchOutcome};
 use crate::config::RecoveryPolicy;
 use crate::control_error::ControlError;
@@ -36,14 +36,13 @@ use crate::launcher::fallback_request;
 use crate::platform::process::{ExitState, Scope, exit_state};
 use crate::platform::stdio::error_line;
 use crate::process_lifecycle::try_reap_child;
-use crate::protocol::status::TransitionPhase;
+use crate::protocol::status::{StartupState, TransitionPhase};
 use crate::raw_logs::LogRole;
 use crate::readiness::ReadinessWatcher;
 use crate::sync::LockExt;
 use crate::telemetry::{EventKind, EventSeverity};
-use crate::units::Pid;
+use crate::units::{Mib, Pid};
 use std::path::PathBuf;
-use std::process::ExitStatus;
 use std::time::{Duration, Instant};
 
 const APPROVAL_RESTART_BACKOFF: Duration = Duration::from_secs(30);
@@ -280,7 +279,8 @@ struct ExitedProcess<'a> {
     source: &'a str,
     model: String,
     pid: Pid,
-    status: ExitStatus,
+    /// How it ended, as the event log and the crash bundle word it.
+    status: String,
     uptime_ms: u128,
 }
 
@@ -449,6 +449,7 @@ impl Supervisor {
         if self.shutdown_requested() {
             return;
         }
+        self.end_primary_without_engine(source);
         self.reap_exited_model(source);
         if !self.recovery.armed() {
             // Nothing restarts the model that died, and the reap of it already dropped what its
@@ -611,11 +612,37 @@ impl Supervisor {
         else {
             return Reaped::default();
         };
-        self.lease.record_pending_release(sampled);
-        if let Some(startup) = &self.primary.startup {
-            startup.lock_recover().cancel();
+        self.finish_unexpected_exit(
+            &self.exited(source, pid, status.to_string()),
+            sampled,
+            scope,
+        )
+    }
+
+    /// Ends a primary whose native engine is gone while its server still runs (`startup.state` is
+    /// `unavailable`): such a server serves nothing and holds the backend port. Its whole process
+    /// tree is torn down and the end is recorded as an unexpected exit, so the crash bundle keeps
+    /// the lines that say why and the recovery policy applies.
+    fn end_primary_without_engine(&mut self, source: &str) {
+        let engine_gone = self.primary.startup.as_ref().is_some_and(|startup| {
+            startup.lock_recover().snapshot().state == StartupState::Unavailable
+        });
+        if !engine_gone {
+            return;
         }
-        let exit = ExitedProcess {
+        let Some(child) = self.primary.child.take() else {
+            return;
+        };
+        let pid = Pid::from(child.id());
+        let sampled = self.host.gpu.release_sample(pid);
+        let scope = self.primary.scope();
+        let teardown = self.teardown_of(scope);
+        let (status, _) = termination_status(self.host.process.terminate(child, teardown));
+        self.finish_unexpected_exit(&self.exited(source, pid, status), sampled, scope);
+    }
+
+    fn exited<'a>(&self, source: &'a str, pid: Pid, status: String) -> ExitedProcess<'a> {
+        ExitedProcess {
             source,
             model: self
                 .primary
@@ -625,7 +652,22 @@ impl Supervisor {
             pid,
             status,
             uptime_ms: uptime_ms(self.primary.started_at),
-        };
+        }
+    }
+
+    /// What every unexpected end of the primary does once its process is gone: the events, the
+    /// crash bundle, the performance session and the recovery that follows.
+    fn finish_unexpected_exit(
+        &mut self,
+        exit: &ExitedProcess<'_>,
+        sampled: Option<(Mib, Mib)>,
+        scope: Scope,
+    ) -> Reaped {
+        let pid = exit.pid;
+        self.lease.record_pending_release(sampled);
+        if let Some(startup) = &self.primary.startup {
+            startup.lock_recover().cancel();
+        }
         let readiness = self.primary.readiness.take();
         if let Some(readiness) = readiness.as_ref() {
             readiness.cancel();
@@ -635,7 +677,7 @@ impl Supervisor {
             EventKind::ModelExitedUnexpected,
             format!("status={status} pid={pid}", status = exit.status),
         );
-        self.record_unexpected_exit(&exit);
+        self.record_unexpected_exit(exit);
         // Clear the stale last-model file to prevent a crash loop on the next boot; a
         // model that stays stopped keeps it, since nothing relaunches it by itself.
         if self.config.settings.recovery_on_unexpected_exit == RecoveryPolicy::Fallback {
@@ -754,7 +796,7 @@ impl Supervisor {
                 .clone()
                 .unwrap_or_else(|| "unknown".to_string()),
             pid,
-            status,
+            status: status.to_string(),
             uptime_ms: uptime_ms(self.approval.started_at),
         };
         let readiness = self.approval.readiness.take();

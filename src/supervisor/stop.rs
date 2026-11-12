@@ -87,7 +87,7 @@ pub(crate) struct StoppedLaunch {
 }
 
 /// The status text and event severity a stop records for how its teardown ended.
-fn termination_status(termination: Termination) -> (String, EventSeverity) {
+pub(super) fn termination_status(termination: Termination) -> (String, EventSeverity) {
     match termination {
         Termination::Exited(status) => (format!("{status:?}"), EventSeverity::Info),
         Termination::Reaping { reason } => (
