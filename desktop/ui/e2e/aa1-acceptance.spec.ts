@@ -64,9 +64,10 @@ function inside(inner: { x: number; y: number; width: number; height: number }, 
 
 /** Every visible text element of the meter card as `what: outside-the-card?` — empty is clean. */
 async function outsideCard(card: Locator): Promise<string[]> {
-  const box = await card.boundingBox();
-  if (box === null) throw new Error('the meter card is not drawn');
-  return card.evaluate((element, bounds) => {
+  if ((await card.boundingBox()) === null) throw new Error('the meter card is not drawn');
+  // The card and its texts are measured in one frame: a loan that arrives in between moves both.
+  return card.evaluate((element) => {
+    const bounds = element.getBoundingClientRect();
     const bad: string[] = [];
     const isInside = (r: DOMRect): boolean =>
       r.left >= bounds.x - 1 && r.top >= bounds.y - 1 && r.right <= bounds.x + bounds.width + 1 && r.bottom <= bounds.y + bounds.height + 1;
@@ -80,7 +81,7 @@ async function outsideCard(card: Locator): Promise<string[]> {
       if (!isInside(rect)) bad.push(`${el.getAttribute('data-meter-pool') ?? ''} ${el.textContent.slice(0, 24)}`.trim());
     }
     return bad;
-  }, box);
+  });
 }
 
 test.describe('1 — the meter is built for wider fonts than the headless one', () => {  for (const size of [WIDE, WIDER]) {
