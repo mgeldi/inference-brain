@@ -64,8 +64,9 @@ export const hf = {
     likes: '{shown} likes',
   },
   fit: {
-    gpu: 'Fits on an idle GPU',
-    system: 'Fits with system memory, slower',
+    gpu: 'File fits the graphics card',
+    system: 'File larger than the graphics card',
+    check: 'Only the file’s size against the memory of the graphics card. Once the model is added, the Models screen judges it with its context and with what runs now.',
     none: 'Too big for this PC',
     unknown: 'Fit not known',
     unread: 'Files could not be read',

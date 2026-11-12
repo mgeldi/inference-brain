@@ -36,13 +36,17 @@ export function popularity(repo: RepoHit, i18n: I18n): string {
   return parts.join(`${SPACE}${MIDDLE_DOT}${SPACE}`);
 }
 
-/** The fit verdict of a result in words, with the tone that draws it. */
+/**
+ * The fit verdict of a result in words, with the tone that draws it. It is the file's size against
+ * the whole card, not the Models screen's placement (the launch with its context against what is
+ * free now), so its words say "file" and the tooltip says which check it is.
+ */
 export function fitVerdict(fit: RepoFit, i18n: I18n): Verdict {
   switch (fit.kind) {
     case 'gpu':
-      return { tone: 'good', label: i18n.t('hf.fit.gpu') };
+      return { tone: 'good', label: i18n.t('hf.fit.gpu'), detail: i18n.t('hf.fit.check') };
     case 'system':
-      return { tone: 'half', label: i18n.t('hf.fit.system') };
+      return { tone: 'half', label: i18n.t('hf.fit.system'), detail: i18n.t('hf.fit.check') };
     case 'none':
       return { tone: 'no', label: i18n.t('hf.fit.none') };
     case 'unknown':

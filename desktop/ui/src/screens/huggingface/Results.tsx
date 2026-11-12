@@ -84,7 +84,7 @@ function ResultRow({ repo, focusMe, gpuGb, markGb, onOpen }: RowProps) {
       </p>
       <FitBar gpuGb={fit.gpuGb} ramGb={fit.ramGb} doesNotFit={fit.doesNotFit} markGb={markGb} label={fitBarLabel(fit, i18n)} />
       <div className="flex min-w-0 items-center gap-2 tabular-nums">
-        <FitLabel tone={verdict.tone} label={verdict.label} className="min-w-0" />
+        <FitLabel tone={verdict.tone} label={verdict.label} detail={verdict.detail} className="min-w-0" />
         {fit.file === null ? null : <span className="ml-auto whitespace-nowrap text-fg-2">{quantSize(fit.file, i18n)}</span>}
       </div>
       {repo.note === null ? null : (

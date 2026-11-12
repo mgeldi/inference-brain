@@ -101,6 +101,8 @@ test('Hugging Face: the panel searches and draws a result against this card', as
   const row = panel.getByRole('region', { name: 'Search results' }).getByRole('listitem').first();
   await expect(row).toContainText('Q5_K_M');
   await expect(row.getByRole('img')).toHaveAttribute('aria-label', /is chosen for this PC/);
+  // The panel checks the file against the card; where the model stands is the Models screen's verdict.
+  await expect(row).toContainText('File fits the graphics card');
 });
 
 test('the sidebar says the running model is on the GPU, as on Linux', async ({ page }) => {

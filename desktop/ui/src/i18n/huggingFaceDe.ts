@@ -64,8 +64,9 @@ export const hfDe: Catalog['hf'] = {
     likes: '{shown} Likes',
   },
   fit: {
-    gpu: 'Passt bei freier GPU',
-    system: 'Passt mit Arbeitsspeicher, langsamer',
+    gpu: 'Datei passt auf die Grafikkarte',
+    system: 'Datei größer als die Grafikkarte',
+    check: 'Nur die Größe der Datei gegen den Speicher der Grafikkarte. Ist das Modell hinzugefügt, bewertet die Seite „Modelle“ es mit seinem Kontext und mit dem, was gerade läuft.',
     none: 'Zu groß für diesen PC',
     unknown: 'Passform unbekannt',
     unread: 'Dateien nicht lesbar',

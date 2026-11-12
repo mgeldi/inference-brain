@@ -161,7 +161,8 @@ test.describe('add a model, from Hugging Face', () => {
     // In the list: the chosen quant and its size, and the verdict in words.
     const row = results(panel).getByRole('listitem').first();
     await expect(row).toContainText('Q5_K_M · 25.1');
-    await expect(row).toContainText('Fits on an idle GPU');
+    // A check of the file's size against the card, said as one; the tooltip names the Models screen's own verdict.
+    await expect(row.getByText('File fits the graphics card', { exact: true })).toHaveAttribute('title', /^Only the file’s size against the memory of the graphics card\./);
     await expect(row.getByRole('img')).toHaveAttribute('aria-label', /Q5_K_M \(25\.1.GB\) is chosen for this PC/);
 
     await row.getByRole('button', { name: 'Aster-35B-A3B-GGUF' }).click();

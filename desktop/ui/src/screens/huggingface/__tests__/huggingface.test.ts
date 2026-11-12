@@ -156,8 +156,11 @@ describe('the_chosen_quant_states_why', () => {
     const fit = repoFit(aster, 32);
     const en = createI18n('en');
     const de = createI18n('de');
-    expect(fitVerdict(fit, en)).toEqual({ tone: 'good', label: 'Fits on an idle GPU' });
-    expect(fitVerdict(fit, de).label).toBe('Passt bei freier GPU');
+    // A file-size check against the card, worded as one: the placement is the Models screen's to say.
+    expect(fitVerdict(fit, en)).toMatchObject({ tone: 'good', label: 'File fits the graphics card' });
+    expect(fitVerdict(fit, en).detail).toContain('Only the file’s size against the memory of the graphics card.');
+    expect(fitVerdict(fit, de).label).toBe('Datei passt auf die Grafikkarte');
+    expect(fitVerdict(repoFit(aster, 20), en).label).toBe('File larger than the graphics card');
     expect(fitBarLabel(fit, en)).toBe('Q5_K_M (25.1 GB) is chosen for this PC');
     expect(fitBarLabel(fit, de)).toContain('25,1');
     expect(quantSize(must(fit.file, 'the chosen file'), en)).toBe('Q5_K_M · 25.1 GB');
