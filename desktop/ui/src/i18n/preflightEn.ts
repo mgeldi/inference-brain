@@ -99,4 +99,5 @@ export const preflight = {
   /** The warning of a start that went ahead: the daemon's own sentence, marked as its words (PL1:
    * a sentence another program writes is shown as it stands, never reworded). */
   warning: 'The memory check says: {sentence}',
+  warningMeasured: '{sentence}',
 } as const;

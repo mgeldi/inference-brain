@@ -169,8 +169,8 @@ test.describe('the modal', () => {
 
     await expect(dialog(page)).toBeHidden();
     expect((await calls(page)).filter((call) => call === 'dispatch control')).toHaveLength(before + 1);
-    // The fixture daemon answers an overridden start with the line it ends with: only an override gets it.
-    await expect(toasts(page).filter({ hasText: 'the request overrode it' })).toBeVisible();
+    // The start that went ahead says what the check measured, in the window's words (WIN-106).
+    await expect(toasts(page).filter({ hasText: 'The memory check before the start measured' })).toBeVisible();
     expect(await calls(page)).not.toContain('dispatch edit_model');
   });
 
@@ -197,14 +197,25 @@ test.describe('the modal', () => {
     expect(await calls(page)).not.toContain('dispatch edit_model');
   });
 
+  test('a_warning_success_only_toasts_in_the_window_language', async ({ page }) => {
+    await open(page, 'scenario=stopped-by-user&preflight=warn&lang=de');
+    await page.getByRole('button', { name: START }).click();
+    const toast = toasts(page).filter({ hasText: /^Die Speicherprüfung vor dem Start hat gemessen: / });
+    await expect(toast).toBeVisible();
+    await expect(toast).not.toContainText('may not fit');
+  });
+
   test('a_warning_success_only_toasts', async ({ page }) => {
     await open(page, 'scenario=stopped-by-user&preflight=warn&lang=en');
 
     await page.getByRole('button', { name: START }).click();
 
-    // The warning's sentence is the daemon's own; the window marks it as such (PL1) and shows it as
-    // the daemon wrote it.
-    await expect(toasts(page).filter({ hasText: /^The memory check says: model aster-35b-a3b may not fit: it needs about 28057 MiB of VRAM and 26624 MiB are available to it/ })).toBeVisible();
+    // The warning is worded from the figures the reply carries, in the window's language and with the
+    // model's name, not as the daemon's English sentence (WIN-106).
+    const toast = toasts(page).filter({ hasText: /^The memory check before the start measured: .+ needs about .+ of GPU memory\. .+ are free for it\./ });
+    await expect(toast).toBeVisible();
+    await expect(toast).not.toContainText('MiB');
+    await expect(toast).not.toContainText('aster-35b-a3b');
     await expect(dialog(page)).toHaveCount(0);
     expect(await calls(page)).not.toContain('dispatch edit_model');
   });

@@ -93,4 +93,6 @@ export const preflightDe: Catalog['preflight'] = {
   // Die Warnung eines Starts, der gelaufen ist: der eigene Satz des Hintergrunddiensts, als solcher
   // gekennzeichnet (PL1: einen Satz eines anderen Programms zeigt man, wie er geschrieben wurde).
   warning: 'Der Speichercheck sagt: {sentence}',
+  // Dieselbe Warnung aus ihren Zahlen, in der Sprache des Fensters: der Satz nennt die Prüfung selbst.
+  warningMeasured: '{sentence}',
 };

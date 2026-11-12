@@ -1,12 +1,15 @@
 // The one place a start goes through, for every screen of the window. A screen calls `start(request)`
 // and learns how it ended; when the daemon's memory check refuses the start with its figures, this
 // provider opens the modal (one instance, for the whole window), and the modal's own ways out
-// start the model again through the same function. A warning of a start that went ahead is a toast
-// with the daemon's sentence and nothing else.
+// start the model again through the same function. A warning of a start that went ahead is a toast:
+// the figures in the window's language, as the Start screen's list words them (WIN-106), and the
+// daemon's own sentence only when it wrote no figures.
 import { createContext, useCallback, useContext, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 
 import { useApi, useStore } from '../../app/AppContext';
+import { useI18n } from '../../i18n/react';
+import { bodyOf } from './words';
 import { PreflightDialog } from './PreflightDialog';
 import { runStart, type Session, type StartEnd, type StartRequest, type StartResult } from './startFlow';
 
@@ -35,6 +38,7 @@ interface Held {
 export function PreflightProvider({ children }: { readonly children: ReactNode }) {
   const api = useApi();
   const store = useStore();
+  const i18n = useI18n();
   const [held, setHeld] = useState<Held | null>(null);
   const counter = useRef(0);
   const latest = useRef<Held | null>(null);
@@ -44,7 +48,13 @@ export function PreflightProvider({ children }: { readonly children: ReactNode }
     (request: StartRequest, end: StartEnd, opener: HTMLElement | null): StartResult => {
       if (end.kind === 'started') {
         if (end.warning !== null) {
-          store.dispatch({ kind: 'toast', toast: { kind: 'warn', title: 'preflight.warning', values: { sentence: end.warning } } });
+          const row = store.getState().dashboard?.models.models.find((candidate) => candidate.key === request.model);
+          const name = row === undefined || row.display_name === '' ? request.model : row.display_name;
+          const toast =
+            end.facts === null
+              ? { kind: 'warn' as const, title: 'preflight.warning' as const, values: { sentence: end.warning } }
+              : { kind: 'warn' as const, title: 'preflight.warningMeasured' as const, values: { sentence: bodyOf(i18n, end.facts, name) } };
+          store.dispatch({ kind: 'toast', toast });
         }
         return { kind: 'started' };
       }
@@ -55,7 +65,7 @@ export function PreflightProvider({ children }: { readonly children: ReactNode }
       }
       return { kind: 'refused', words: end.words };
     },
-    [store],
+    [store, i18n],
   );
 
   const start = useCallback<Start>(

@@ -4,7 +4,7 @@
 // refused in words. Everything that starts a model goes through here, so the three ends mean the
 // same on every screen.
 import type { IbApi, JobId, JobSnapshot, ProductAction } from '../../api';
-import { blockOf, warningOf, type PreflightBlock } from '../../api/preflight';
+import { blockOf, warningFactsOf, warningOf, type PreflightBlock, type PreflightFacts } from '../../api/preflight';
 import type { AppStore } from '../../app/store';
 
 /** The preset a start asks for when the person has not chosen one: the daemon's own default. */
@@ -28,7 +28,7 @@ export interface StartRequest {
 
 /** How a start ended. */
 export type StartEnd =
-  | { readonly kind: 'started'; readonly warning: string | null }
+  | { readonly kind: 'started'; readonly warning: string | null; readonly facts: PreflightFacts | null }
   | { readonly kind: 'blocked'; readonly block: PreflightBlock }
   | { readonly kind: 'refused'; readonly words: string };
 
@@ -118,7 +118,7 @@ export async function runStart(api: IbApi, store: AppStore, request: StartReques
   const ended = await runAction(api, store, actionOf(request));
   if (ended.job === null) return { kind: 'refused', words: ended.words };
   const { job } = ended;
-  if (job.status === 'succeeded') return { kind: 'started', warning: warningOf(job) };
+  if (job.status === 'succeeded') return { kind: 'started', warning: warningOf(job), facts: warningFactsOf(job) };
   const block = blockOf(job);
   if (block !== null) return { kind: 'blocked', block };
   return { kind: 'refused', words: wordsOfJob(job) };

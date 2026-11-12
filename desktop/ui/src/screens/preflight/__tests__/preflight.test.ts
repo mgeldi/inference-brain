@@ -382,7 +382,7 @@ describe('a start, followed to its end', () => {
     expect(saved.job?.status).toBe('succeeded');
 
     const again = await runStart(api, store, request);
-    expect(again).toEqual({ kind: 'started', warning: null });
+    expect(again).toEqual({ kind: 'started', warning: null, facts: null });
   });
 
   it('is only a warning when the check lets the start go ahead', async () => {
