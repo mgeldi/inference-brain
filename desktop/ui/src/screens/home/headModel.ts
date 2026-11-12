@@ -74,9 +74,12 @@ function factsOf(input: HeadInput, i18n: I18n): string[] {
   const facts: (string | null)[] = [];
   switch (live.kind) {
     case 'ready': {
+      // "Ready for" counts from the moment it was ready: the uptime runs from the start of the
+      // launch, and the startup says how long the loading took (WIN-138: 27 s too much).
       const uptime = dashboard.telemetry?.uptime_ms ?? null;
+      const ready = uptime === null ? null : Math.max(0, uptime - (status.startup?.ready_ms ?? 0));
       facts.push((dashboard.gpu?.model_memory_mib ?? 0) > 0 ? t('home.fact.onGpu') : null, engine);
-      facts.push(uptime === null ? null : t('home.fact.upFor', { time: format.duration(uptime) }));
+      facts.push(ready === null ? null : t('home.fact.upFor', { time: format.duration(ready) }));
       break;
     }
     case 'loading': {

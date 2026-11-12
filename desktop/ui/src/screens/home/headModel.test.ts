@@ -63,7 +63,7 @@ describe('the head of each state', () => {
     const { model } = await head('ready');
 
     expect(model.title).toBe('Swift 1.5 IQ3_S');
-    expect(headLine(model)).toBe('Ready · on the GPU · Strata · up for 1\u00A0h');
+    expect(headLine(model)).toBe('Ready · on the GPU · Strata · up for 59\u00A0min'); // an hour since the start, 8 s of it loading (WIN-138)
     expect((await head('ready', 'de')).model.facts[0]).toBe('auf der GPU');
   });
 
