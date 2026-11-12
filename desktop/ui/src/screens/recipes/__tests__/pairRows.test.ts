@@ -1,0 +1,49 @@
+import { describe, expect, it } from 'vitest';
+
+import { loadScenario } from '../../../api/fixtureData';
+import { PairRecommendationSchema } from '../../../api/pairs';
+import wire from '../../../api/wire/pairs.json';
+import { isHere, pairSuggestionsOf } from '../pairRows';
+
+// "Suitable for this PC" read only the tuning recipes, which ship as examples: the installed app said
+// "No tested suggestions are available yet" on a PC the recommendation had pairs for. The rows are now
+// the recommendation's pairs, read here from what the Rust types write (`wire/pairs.json`), and a model
+// the catalog has is not offered again, whether the library knows it is here or the row was registered
+// from a file and names no repository.
+
+const BACKSLASH = String.fromCharCode(92);
+
+/** The recommendation for a PC with an 8 GB card, as the library writes it. */
+const card8 = PairRecommendationSchema.parse((wire as Record<string, unknown>).card8);
+
+describe('the recommendation as the suggestions of the Models screen', () => {
+  it('lists each purpose’s top and alternatives once, in the library’s order', () => {
+    const ids = pairSuggestionsOf(card8.lists, []).map((pair) => pair.id);
+    expect(ids).toEqual(['gpt-oss-20b', 'qwen3.5-4b', 'qwen3.5-9b', 'qwen3.5-2b']);
+  });
+
+  it('leaves out a model the catalog already has, a row registered from a file included', () => {
+    // The owner's row: registered from a file the person chose, no repository, a Windows path.
+    const registered = {
+      file: ['C:', 'models', 'unsloth', 'Qwen3.5-2B-GGUF', 'Qwen3.5-2B-Q4_K_M.gguf'].join(BACKSLASH),
+      model_ref: null,
+    };
+    const downloaded = { file: 'gpt-oss-20b-MXFP4.gguf', model_ref: 'ggml-org/gpt-oss-20b-GGUF' };
+    const ids = pairSuggestionsOf(card8.lists, [registered, downloaded]).map((pair) => pair.id);
+    expect(ids).toEqual(['qwen3.5-4b', 'qwen3.5-9b']);
+
+    const elsewhere = { file: 'Qwen3.5-2B-Q4_K_M.gguf', model_ref: null };
+    const pair = card8.lists[0]?.alternatives.find((candidate) => candidate.id === 'qwen3.5-2b');
+    if (pair === undefined) throw new Error('the 8 GB list offers Qwen3.5 2B');
+    expect(isHere(pair, [elsewhere]), 'a file of that name in no repository folder is not the model').toBe(false);
+    expect(isHere({ ...pair, already_here: 'qwen-key' }, [])).toBe(true);
+  });
+
+  it('offers the windows PC the pairs it has not set up, and not the one that runs', async () => {
+    const windows = await loadScenario('windows');
+    if (windows.dashboard === null) throw new Error('the windows scenario has a dashboard');
+    const rows = windows.dashboard.models.models;
+    const offered = pairSuggestionsOf(card8.lists, rows).map((pair) => pair.id);
+    expect(offered).not.toContain('qwen3.5-2b');
+  });
+});

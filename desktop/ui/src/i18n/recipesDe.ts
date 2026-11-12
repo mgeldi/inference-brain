@@ -79,6 +79,10 @@ export const recipesDe: Catalog['recipes'] = {
     loading: 'Die getesteten Vorschläge werden geladen',
     none: 'Noch keine getesteten Vorschläge verfügbar.',
     unavailable: 'Diese Version kann die getesteten Vorschläge noch nicht lesen. „Modell hinzufügen“ sucht und lädt weiterhin.',
+    setUp: 'Einrichten',
+    setUpNamed: '{model} einrichten',
+    settingUp: 'Wird eingerichtet',
+    pairsLabel: 'Empfehlungen für diesen PC',
     failed: 'Die getesteten Vorschläge ließen sich nicht lesen.',
   },
   block: {

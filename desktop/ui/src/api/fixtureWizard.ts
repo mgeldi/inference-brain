@@ -24,12 +24,23 @@ export interface SetupOptions {
   readonly found: boolean;
   /** The scan also finds a Strata server program (`?found=strata`): what the engine step prefills. */
   readonly strata: boolean;
+  /**
+   * The recipes list the fixture's invented suggestions. `false` (`?recipes=shipped`, and the
+   * `windows` scenario, the installed app's PC) lists what the shipped library answers: its recipes
+   * are examples, so none is for this PC.
+   */
+  readonly recipes: boolean;
 }
 
 /** The options an address asks for; anything else is the default (everything on). */
 export function setupOptions(search: string): SetupOptions {
   const query = new URLSearchParams(search);
-  return { slices: query.get('setup') !== 'off', found: query.get('found') !== 'none', strata: query.get('found') === 'strata' };
+  return {
+    slices: query.get('setup') !== 'off',
+    found: query.get('found') !== 'none',
+    strata: query.get('found') === 'strata',
+    recipes: query.get('recipes') !== 'shipped' && query.get('scenario') !== 'windows',
+  };
 }
 
 const BYTES_PER_MIB = 1024 ** 2;
@@ -81,7 +92,7 @@ export function setupSlice(options: SetupOptions): SetupApi | undefined {
 export function recipesSlice(options: SetupOptions): RecipesApi | undefined {
   if (!options.slices) return undefined;
   return {
-    list: () => Promise.resolve([...FIXTURE_RECIPES]),
+    list: () => Promise.resolve(options.recipes ? [...FIXTURE_RECIPES] : []),
     fit: (id) => Promise.resolve(fixtureFit(id)),
   };
 }
@@ -102,7 +113,7 @@ function rowOf(draft: ModelDraft): ModelRow {
     context,
     quant: 'Q4_K_M',
     kv: '',
-    backend: draft.backend === 'llama-cpp' ? 'llama.cpp' : draft.backend,
+    backend: draft.backend,
     backend_kind: draft.backend,
     backend_runtime: draft.backend,
     engine_family: draft.backend,

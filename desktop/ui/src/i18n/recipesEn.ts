@@ -78,6 +78,10 @@ export const recipes = {
     loading: 'Loading the tested suggestions',
     none: 'No tested suggestions are available yet.',
     unavailable: 'This version cannot read the tested suggestions yet. “Add model” still searches and downloads.',
+    setUp: 'Set up',
+    setUpNamed: 'Set up {model}',
+    settingUp: 'Setting up',
+    pairsLabel: 'Recommended for this PC',
     failed: 'The tested suggestions could not be read.',
   },
   block: {

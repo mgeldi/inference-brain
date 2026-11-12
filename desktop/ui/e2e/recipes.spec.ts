@@ -292,9 +292,12 @@ test.describe('the suggestions of Models', () => {
     await expect(sheet.getByRole('tab', { name: 'Hugging Face' })).toHaveAttribute('aria-selected', 'true');
   });
 
-  test('without the recipes slice the section says what it cannot tell, and the rest of the page is whole', async ({ page }) => {
+  test('without the recipes slice the section shows the recommendation, and the rest of the page is whole', async ({ page }) => {
+    // No recipe can be read: the library's pairs for this PC are the suggestions (the installed app,
+    // whose shipped recipes are examples, said "No tested suggestions" there).
     await openAt(page, '/models', 'scenario=ready&lang=en&setup=off', 'dark');
-    await expect(suggestions(page)).toContainText('This version cannot read the tested suggestions yet.');
+    await expect(suggestions(page).getByRole('table', { name: 'Recommended for this PC' })).toBeVisible();
+    await expect(suggestions(page)).not.toContainText('This version cannot read the tested suggestions yet.');
     await expect(rows(page)).toHaveCount(0);
     await expect(page.getByRole('main').getByRole('list').getByRole('listitem')).toHaveCount(9);
   });

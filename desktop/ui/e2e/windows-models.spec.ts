@@ -1,0 +1,49 @@
+import { expect, test, type Page } from '@playwright/test';
+
+import { ready } from './helpers.ts';
+
+// The Models screen of the owner's Windows PC after "Set up and start" (`windows`): the documents are
+// the ones the installed daemon serves there. The fixtures served nicer data than that daemon, and the
+// installed app showed grey "not rated" cards, the engines' raw ids, a file name as a model's name, no
+// suggestions under "Suitable for this PC" and a "Tight" warning while its own model filled the card.
+
+async function open(page: Page, lang = 'de'): Promise<void> {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto(`/?scenario=windows&lang=${lang}&mode=simple&theme=dark#/models`);
+  await ready(page);
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+}
+
+const cards = (page: Page) => page.getByRole('main').getByRole('list').getByRole('listitem');
+
+test('every card is rated, names its engine and a readable name', async ({ page }) => {
+  await open(page);
+  const list = cards(page);
+  await expect(list).toHaveCount(2);
+  await expect(page.getByRole('main')).not.toContainText('Noch nicht bewertet');
+  const swift = list.filter({ has: page.getByRole('heading', { name: 'Swift 1.5 IQ3_S' }) });
+  await expect(swift).toContainText('Nutzt auch Arbeitsspeicher');
+  await expect(swift).toContainText('Strata');
+  const qwen = list.filter({ has: page.getByRole('heading', { name: 'Qwen3.5-2B', exact: true }) });
+  await expect(qwen).toContainText('Passt auf die Grafikkarte');
+  await expect(qwen).toContainText('llama.cpp');
+  await expect(page.getByRole('main')).not.toContainText('llama-cpp');
+});
+
+test('the recommendation fills "Suitable for this PC" without the models that are here', async ({ page }) => {
+  await open(page);
+  const table = page.getByRole('table', { name: 'Empfehlungen für diesen PC' });
+  await expect(table).toBeVisible();
+  await expect(page.getByText('Noch keine getesteten Vorschläge verfügbar.')).toHaveCount(0);
+  const names = await table.locator('[data-slot="suggestion-name"]').allTextContents();
+  expect(names.length).toBeGreaterThan(0);
+  expect(names).not.toContain('Swift 1.5 IQ3_S');
+  expect(names).not.toContain('Qwen3.5 2B');
+});
+
+test('the sidebar does not call the card tight while its own model fills it', async ({ page }) => {
+  await open(page);
+  const meter = page.locator('[data-meter="resources"]');
+  await expect(meter).toBeVisible();
+  await expect(meter).not.toContainText('Knapp');
+});

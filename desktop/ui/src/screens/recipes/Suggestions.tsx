@@ -5,6 +5,7 @@
 // when it was adjusted to this PC or needs a build the engine may not have.
 import { ArrowRight, Download } from 'lucide-react';
 
+import type { JobSnapshot, Pair, PurposeList } from '../../api';
 import type { Recipe, RecipeFit } from '../../api/recipes';
 import { StateGlyph } from '../../components/state/StateGlyph';
 import { FitLabel } from '../../components/state/FitLabel';
@@ -20,18 +21,11 @@ import { suggestionVerdict } from '../wizard/cards';
 import { orderedRecipes, rowOfRecipe } from './match';
 import { RecipeFacts } from './parts';
 import { useRecipes } from './useRecipes';
+import { PairSuggestions } from './PairSuggestions';
+import { CELL, GRID } from './suggestionGrid';
 import { sizeWords, summaryOf } from './words';
 import { sizeText } from '../models/words';
 
-/**
- * The columns, as a grid: a table whose rows are `display: grid`, so that the line under each
- * suggestion (where its values were measured) can span whatever columns a narrow window leaves. The
- * window gives up Size below 1280 px and Format below 1100 px, as the list of models does
- * (`ROW_COLUMN_HIDING`). The roles make it the table it looks like.
- */
-const GRID =
-  'grid grid-cols-[minmax(0,1fr)_88px_84px_minmax(220px,264px)_148px] max-[1279px]:grid-cols-[minmax(0,1fr)_88px_minmax(220px,264px)_148px] max-[1099px]:grid-cols-[minmax(0,1fr)_minmax(200px,264px)_148px]';
-const CELL = 'min-w-0 px-2 first:pl-4 last:pr-4';
 
 interface SuggestionsProps {
   /** Every model of the catalog, as the screen lists them: a recipe whose model is one of them is here. */
@@ -41,6 +35,10 @@ interface SuggestionsProps {
   readonly onGet: (recipe: Recipe) => void;
   readonly onOpen: (item: ModelItem) => void;
   readonly onBrowse: () => void;
+  /** The library's recommendation for this PC and the product's jobs: the rows where no recipe is for this PC. */
+  readonly pairs: readonly PurposeList[];
+  readonly jobs: readonly JobSnapshot[];
+  readonly onGetPair: (pair: Pair) => void;
 }
 
 interface RowProps {
@@ -155,7 +153,7 @@ function Skeletons() {
   );
 }
 
-export function Suggestions({ items, gpuMib, onGet, onOpen, onBrowse }: SuggestionsProps) {
+export function Suggestions({ items, gpuMib, onGet, onOpen, onBrowse, pairs, jobs, onGetPair }: SuggestionsProps) {
   const { t } = useI18n();
   const suggestions = useRecipes();
   const rows = items.map((item) => item.row);
@@ -182,12 +180,26 @@ export function Suggestions({ items, gpuMib, onGet, onOpen, onBrowse }: Suggesti
           <span className="sr-only">{t('recipes.suggestions.loading')}</span>
           <Skeletons />
         </div>
-      ) : suggestions.state === 'unavailable' ? (
-        <Note>{t('recipes.suggestions.unavailable')}</Note>
-      ) : suggestions.state === 'failed' ? (
-        <Note>{t('recipes.suggestions.failed')}</Note>
-      ) : suggestions.recipes.length === 0 ? (
-        <Note>{t('recipes.suggestions.none')}</Note>
+      ) : suggestions.state !== 'ready' || suggestions.recipes.length === 0 ? (
+        // No tuning recipe is for this PC (the shipped ones are examples): the recommendation's pairs
+        // are the suggestions, and the note says why there are none only when it has none either.
+        <PairSuggestions
+          lists={pairs}
+          jobs={jobs}
+          rows={rows}
+          onGet={onGetPair}
+          empty={
+            <Note>
+              {t(
+                suggestions.state === 'unavailable'
+                  ? 'recipes.suggestions.unavailable'
+                  : suggestions.state === 'failed'
+                    ? 'recipes.suggestions.failed'
+                    : 'recipes.suggestions.none',
+              )}
+            </Note>
+          }
+        />
       ) : (
         <TableFrame role="table" aria-label={t('recipes.suggestions.label')}>
           <div role="row" className={`${GRID} h-(--ib-row-head) items-center border-b border-line bg-panel text-xs text-fg-3`}>

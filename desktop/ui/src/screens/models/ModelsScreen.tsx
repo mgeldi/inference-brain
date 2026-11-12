@@ -249,6 +249,11 @@ export function ModelsScreen() {
           onBrowse={() => {
             openHub({ target: null });
           }}
+          pairs={product?.pairs.lists ?? []}
+          jobs={product?.jobs ?? []}
+          onGetPair={(pair) => {
+            openHub({ target: { repo: pair.repo, file: pair.file } });
+          }}
         />
       )}
       <AddModelSheet open={adding} onOpenChange={setAdding} taken={taken} opener={opener} start={start} />
