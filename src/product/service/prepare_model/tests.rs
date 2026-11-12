@@ -4,7 +4,7 @@
 //! with success when given a filter that matches nothing and with failure on an unknown flag.
 
 use super::super::{PersistedState, ProductService, storage};
-use super::{Interpreter, PrepareError, marker_of, prepare};
+use super::{Interpreter, PrepareError, REMOVED, environment, marker_of, prepare};
 use crate::product::jobs::{JobHandle, JobStore};
 use crate::product::pairs::Run;
 use crate::product::types::{RuntimeOwnership, RuntimeRegistration};
@@ -53,7 +53,11 @@ impl Fixture {
         flags: &[&str],
         runs: &[Run],
     ) -> Result<(usize, usize), PrepareError> {
-        let python = Interpreter { program, flags };
+        let python = Interpreter {
+            program,
+            flags,
+            env: &[],
+        };
         prepare(&python, &self.runtime(), &self.work(), runs, &self.job)
     }
 }
@@ -208,6 +212,59 @@ fn steps_run_in_order_with_the_isolating_flags_and_one_log_and_leave_markers() {
     // A second run finds both steps done.
     let never = fixture.tmp.join("never-started");
     assert_eq!(fixture.prepare(&never, &[], &runs).unwrap(), (0, 2));
+}
+
+#[test]
+fn a_step_is_never_given_the_variables_that_would_choose_its_sources() {
+    let env = environment();
+    for name in [
+        "STRATA_GGUF_PY",
+        "STRATA_MTP_REVISION",
+        "STRATA_SOURCE",
+        "STRATA_ALLOW_UNPINNED",
+        "HF_ENDPOINT",
+        "MODELSCOPE_ENDPOINT",
+    ] {
+        assert!(env.contains(&(name, None)), "{name}: {env:?}");
+    }
+    assert_eq!(env.len(), REMOVED.len());
+}
+
+#[cfg(unix)]
+#[test]
+fn a_step_gets_the_variables_it_is_given_and_not_those_it_is_denied() {
+    let fixture = Fixture::new("prepare-environment");
+    let seen = fixture.tmp.join("seen");
+    // `HOME` is set in the test's own environment: removing it is what proves the denial.
+    let python = interpreter(
+        &fixture,
+        "python",
+        &format!(
+            "echo \"${{HOME-unset}} $IB_PREPARE_GIVEN\" > '{}'; touch \"$2\"",
+            seen.display()
+        ),
+    );
+    let mut run = fixture.run(&fixture.tool("one.py"), &["BASE"], "made");
+    run.args[0] = run.makes.to_string_lossy().into_owned();
+    let given = std::ffi::OsStr::new("given");
+    let env = [("HOME", None), ("IB_PREPARE_GIVEN", Some(given))];
+    let python = Interpreter {
+        program: &python,
+        flags: &[],
+        env: &env,
+    };
+    let runs = [run];
+    prepare(
+        &python,
+        &fixture.runtime(),
+        &fixture.work(),
+        &runs,
+        &fixture.job,
+    )
+    .unwrap();
+    assert_eq!(std::fs::read_to_string(&seen).unwrap(), "unset given\n");
+    let log = std::fs::read_to_string(fixture.tmp.join("job.log")).unwrap();
+    assert!(log.contains("With IB_PREPARE_GIVEN=given"), "{log}");
 }
 
 /// A service whose state registers `runtime`, on a data root with one prepared candidate.

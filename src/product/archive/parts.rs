@@ -361,7 +361,10 @@ fn run_checks(
             &check.args,
             Duration::from_secs(CHECK_SECONDS),
             job,
-            log.as_ref(),
+            super::Scratch {
+                log: log.as_ref(),
+                ..super::Scratch::default()
+            },
         )
         .map_err(|error| match error {
             ArchiveError::Cancelled(_) => error,

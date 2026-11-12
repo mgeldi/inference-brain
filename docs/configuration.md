@@ -1640,6 +1640,12 @@ A prepared engine's candidate is refused when a placeholder is not `{model}`, `{
 (N without a leading zero) of a listed `[[candidate.extra]]`, when `tool` is not `tools/` and then names
 that are catalog keys, when `makes` is not `{work}/` and then such names, when an argument has a `..` part, or when an argument (of a step or of `row_args`) has a `/` or `` and does not start with a placeholder, so a tool is never pointed at a path of its own choosing. `{reserve}` is for `row_args` only.
 
+A step runs with the runtime's Python (`-E -s`) and the app's environment less `STRATA_GGUF_PY`,
+`STRATA_MTP_REVISION`, `STRATA_SOURCE`, `STRATA_ALLOW_UNPINNED`, `HF_ENDPOINT` and `MODELSCOPE_ENDPOINT`:
+with them Strata's tools would import another gguf-py, fetch another revision or source of the MTP
+layers, or skip the check of their digests. They are not settings of the product; the job's log names
+each variable the product sets for a step.
+
 | Key | Type | Required | Default | Meaning |
 | --- | --- | --- | --- | --- |
 | `tool` | string | yes | none | The tool of the engine's runtime, `tools/<name>`. |

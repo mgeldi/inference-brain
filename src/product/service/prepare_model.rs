@@ -8,6 +8,10 @@
 //! A step is done when the file it makes exists **and** its marker `<makes>.done` does: the marker
 //! is written, atomically, only after the tool succeeded and made the file, so a run that was
 //! aborted or timed out leaves a file that is removed and made again, not one that counts.
+//!
+//! A step gets the app's environment less the variables in [`REMOVED`], with which Strata's tools
+//! would read another gguf-py, another revision or source of the MTP layers, or skip the check of
+//! their digests: what a tool reads of these is what the product sets.
 
 use super::ProductService;
 use super::actions::ActionResult;
@@ -15,10 +19,11 @@ use super::hf::model_target;
 use crate::control_error::Cause;
 use crate::platform::fs::{Mode, write_atomic};
 use crate::product::ProductError;
-use crate::product::archive::{ArchiveError, ToolLog};
+use crate::product::archive::{ArchiveError, Env, Tool, ToolLog};
 use crate::product::jobs::JobHandle;
 use crate::product::pairs::{ExpandError, Run, places, runs};
 use serde_json::json;
+use std::ffi::OsStr;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
@@ -27,6 +32,17 @@ const STEP_DEADLINE: Duration = Duration::from_secs(3600);
 
 /// The interpreter's flags: ignore `PYTHON*` variables and the user's site packages.
 const ISOLATED: [&str; 2] = ["-E", "-s"];
+
+/// The variables a step is never given from the app's environment: the gguf-py Strata's tools
+/// import, and the revision, source, pin check and hub endpoints `mtp_fetch.py` reads.
+const REMOVED: [&str; 6] = [
+    "STRATA_GGUF_PY",
+    "STRATA_MTP_REVISION",
+    "STRATA_SOURCE",
+    "STRATA_ALLOW_UNPINNED",
+    "HF_ENDPOINT",
+    "MODELSCOPE_ENDPOINT",
+];
 
 /// Why a model was not prepared. Steps are counted from 1.
 #[derive(Debug, thiserror::Error)]
@@ -88,9 +104,11 @@ impl ProductService {
     /// Runs the prepare steps of candidate `pair` with the Python of the installed runtime `runtime`.
     pub(super) fn prepare(&self, pair: &str, runtime: &str, job: &JobHandle) -> ActionResult {
         let plan = self.plan(pair, runtime).map_err(failed)?;
+        let env = environment();
         let python = Interpreter {
             program: &plan.program,
             flags: &ISOLATED,
+            env: &env,
         };
         let (ran, skipped) =
             prepare(&python, &plan.runtime_dir, &plan.work, &plan.runs, job).map_err(failed)?;
@@ -155,10 +173,16 @@ fn failed(error: PrepareError) -> ProductError {
     }
 }
 
-/// How the interpreter is started: the program and the flags before the script.
+/// What a step is given of the environment: every variable of [`REMOVED`] taken away.
+fn environment() -> Vec<(&'static str, Option<&'static OsStr>)> {
+    REMOVED.iter().map(|name| (*name, None)).collect()
+}
+
+/// How the interpreter is started: the program, the flags before the script and the environment.
 pub(super) struct Interpreter<'a> {
     pub(super) program: &'a Path,
     pub(super) flags: &'a [&'a str],
+    pub(super) env: Env<'a>,
 }
 
 /// Runs the steps of `runs` in order with `python` and returns how many ran and how many were
@@ -193,7 +217,13 @@ pub(super) fn prepare(
             .collect::<Vec<_>>();
         args.push(tool.to_string_lossy().into_owned());
         args.extend(run.args.iter().cloned());
-        log.run(python.program, &args, STEP_DEADLINE, job)
+        let tool = Tool {
+            path: python.program,
+            args: &args,
+            timeout: STEP_DEADLINE,
+            env: python.env,
+        };
+        log.run_tool(&tool, job)
             .map_err(|source| PrepareError::Step {
                 step,
                 tool: run.tool.clone(),

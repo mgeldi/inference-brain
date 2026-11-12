@@ -30,6 +30,7 @@ use super::types::{ArchiveFormat, InstallPlan, InstallSource};
 use crate::platform::process::{OwnedProcess, spawn_owned};
 use job_log::JobLog;
 use sha2::{Digest, Sha256};
+use std::ffi::OsStr;
 use std::fs::File;
 use std::io::{Read, Write};
 use std::path::{Component, Path, PathBuf};
@@ -792,11 +793,44 @@ impl ToolLog {
         timeout: Duration,
         job: &JobHandle,
     ) -> Result<(), ArchiveError> {
-        if let Some(log) = &self.0 {
-            log.note(&format!("Running {} {}", path.display(), args.join(" ")));
-        }
-        run_validation(path, args, timeout, job, self.0.as_ref())
+        let tool = Tool {
+            path,
+            args,
+            timeout,
+            env: &[],
+        };
+        self.run_tool(&tool, job)
     }
+
+    /// [`ToolLog::run`] with the environment `tool` names; the log names each variable it sets.
+    pub(crate) fn run_tool(&self, tool: &Tool<'_>, job: &JobHandle) -> Result<(), ArchiveError> {
+        let log = self.0.as_ref();
+        if let Some(log) = log {
+            for (name, value) in tool.env.iter().filter_map(|(n, v)| Some((n, (*v)?))) {
+                log.note(&format!("With {name}={}", value.to_string_lossy()));
+            }
+            let (path, args) = (tool.path.display(), tool.args.join(" "));
+            log.note(&format!("Running {path} {args}"));
+        }
+        let scratch = Scratch {
+            log,
+            temp: None,
+            env: tool.env,
+        };
+        run_validation(tool.path, tool.args, tool.timeout, job, scratch)
+    }
+}
+
+/// What a tool is given of the environment: `Some` sets a variable, `None` removes it, and every
+/// other variable is inherited.
+pub(crate) type Env<'a> = &'a [(&'a str, Option<&'a OsStr>)];
+
+/// One run of a tool: the program, its arguments, its deadline and its environment.
+pub(crate) struct Tool<'a> {
+    pub(crate) path: &'a Path,
+    pub(crate) args: &'a [String],
+    pub(crate) timeout: Duration,
+    pub(crate) env: Env<'a>,
 }
 
 fn run_validation(
@@ -804,9 +838,9 @@ fn run_validation(
     args: &[String],
     timeout: Duration,
     job: &JobHandle,
-    log: Option<&JobLog>,
+    scratch: Scratch<'_>,
 ) -> Result<(), ArchiveError> {
-    let started = Instant::now();
+    let (started, log) = (Instant::now(), scratch.log);
     if let Some(log) = log {
         log.note(&format!(
             "Checking {} ({} s limit)",
@@ -814,7 +848,7 @@ fn run_validation(
             timeout.as_secs()
         ));
     }
-    let result = run_checked(path, args, timeout, job, Scratch { log, temp: None });
+    let result = run_checked(path, args, timeout, job, scratch);
     if let Some(log) = log {
         let outcome = result
             .as_ref()
@@ -845,6 +879,8 @@ struct Scratch<'a> {
     /// package of several hundred megabytes is unpacked there, so it is a folder of the data disk:
     /// a small or full `/tmp` must not decide whether an engine can be installed.
     temp: Option<&'a Path>,
+    /// What the tools are given of the environment beside `temp`.
+    env: Env<'a>,
 }
 
 /// Starts `program` as an owned child, retrying while it is briefly busy; see
@@ -874,6 +910,12 @@ fn spawn_checked(
                 .env("TMPDIR", temp)
                 .env("TEMP", temp)
                 .env("TMP", temp);
+        }
+        for (name, value) in scratch.env {
+            match value {
+                Some(value) => command.env(name, value),
+                None => command.env_remove(name),
+            };
         }
         spawn_owned(&mut command)
     })
