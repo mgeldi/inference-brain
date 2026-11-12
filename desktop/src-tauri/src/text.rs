@@ -49,18 +49,14 @@ impl Lang {
         }
     }
 
-    /// German for a `de` locale (`de_DE.UTF-8`, `de`, `de_AT@euro`, Windows' `de-DE`), English for
-    /// every other.
+    /// German for a `de` locale, English for every other: the library's reading
+    /// (`prefs::is_german_locale`).
     pub(crate) fn of_locale(locale: Option<&str>) -> Self {
-        let german = locale.is_some_and(|value| {
-            let lower = value.to_ascii_lowercase();
-            lower == "de"
-                || lower.starts_with("de_")
-                || lower.starts_with("de-")
-                || lower.starts_with("de.")
-                || lower.starts_with("de@")
-        });
-        if german { Self::De } else { Self::En }
+        if inference_brain::desktop::prefs::is_german_locale(locale) {
+            Self::De
+        } else {
+            Self::En
+        }
     }
 }
 

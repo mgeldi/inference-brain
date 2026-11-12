@@ -74,6 +74,13 @@ pub fn session_locale() -> Option<String> {
     crate::app::language::session_locale()
 }
 
+/// Whether `locale` names German (`de_DE.UTF-8`, `de`, `de_AT@euro`, Windows' `de-DE`): the one
+/// reading the tray app and the desktop shell both follow for `auto`.
+#[must_use]
+pub fn is_german_locale(locale: Option<&str>) -> bool {
+    crate::app::language::Lang::of_locale(locale) == crate::app::language::Lang::De
+}
+
 /// The palette.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
