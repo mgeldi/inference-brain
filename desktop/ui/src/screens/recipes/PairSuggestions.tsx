@@ -102,7 +102,7 @@ function PairRow({ pair, running, interrupted, onGet }: RowProps) {
               <b data-slot="suggestion-name" className="block max-w-full truncate text-md leading-5 font-medium">
                 {pair.label}
               </b>
-              <span className="block truncate text-xs leading-4 text-fg-3" title={summaryOf(pair, i18n)}>
+              <span data-slot="suggestion-summary" className="block text-xs leading-4 text-fg-3 [overflow-wrap:anywhere]">
                 {summaryOf(pair, i18n)}
               </span>
               <span className="sr-only">{t('recipes.suggestions.notHere')}</span>

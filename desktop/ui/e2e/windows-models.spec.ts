@@ -194,3 +194,12 @@ test('a setup the end of the app cut off is said whichever list its pair is on',
   await expect(page.getByRole('main')).toContainText('Die Einrichtung wurde beim Beenden der App unterbrochen.');
   await expect(page.getByRole('button', { name: /^Einrichtung von .* fortsetzen$/ })).toHaveCount(1);
 });
+
+test('the descriptions of "Suitable for this PC" wrap and are never cut off', async ({ page }) => {
+  await open(page);
+  const summaries = page.getByRole('table', { name: 'Empfehlungen für diesen PC' }).locator('[data-slot="suggestion-summary"]');
+  await expect(summaries.first()).toBeVisible();
+  for (const summary of await summaries.all()) {
+    expect(await summary.evaluate((element) => element.scrollWidth <= element.clientWidth && getComputedStyle(element).textOverflow !== 'ellipsis')).toBe(true);
+  }
+});
