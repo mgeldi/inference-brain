@@ -117,7 +117,7 @@ export function lowerMemory(setup: SetupProgress): string | null {
 const SCRAPPED_STAGES: readonly JobSnapshot['stage'][] = ['downloading', 'verifying'];
 
 /**
- * The bytes a cancel would delete: the part of the model downloaded so far, or the whole file while it is
+ * The most a cancel would delete: the part of the model downloaded so far, or the whole file while it is
  * checked (the download's own cleanup removes the staged file in both stages), as long as the model part
  * runs and some bytes have arrived. `null` when a cancel needs no question (the engine's own cleanup runs,
  * and the start has nothing to delete).
@@ -168,6 +168,12 @@ function runningWords(i18n: I18n, part: SetupPartId, job: JobSnapshot): { readon
   }
   switch (job.stage) {
     case 'verifying':
+      // The files already here are read for their digest, with the bytes read so far (WIN-123).
+      if (job.total_bytes !== null && job.total_bytes > 0 && job.downloaded_bytes > 0) {
+        const fraction = Math.min(1, job.downloaded_bytes / job.total_bytes);
+        const shown = sizes(i18n, job.downloaded_bytes, job.total_bytes);
+        return { status: t('wizard.recommend.progress.checkingAmount', { ...shown, percent: i18n.format.percent(fraction) }), percent: Math.round(fraction * 100) };
+      }
       return { status: t('wizard.recommend.progress.checking'), percent: null };
     case 'extracting':
     case 'installing':

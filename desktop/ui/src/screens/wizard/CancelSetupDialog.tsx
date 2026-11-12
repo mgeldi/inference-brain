@@ -5,13 +5,15 @@ import { Dialog, DialogContent, DialogFooter } from '../../components/ui/Dialog'
 import { useI18n } from '../../i18n/react';
 
 interface CancelSetupDialogProps {
-  /** The size of the part downloaded so far, worded. */
+  /** The size of the part downloaded so far, worded: the most a cancel deletes. */
   readonly size: string;
+  /** The files are being checked: what lay here stays, so no size is named. */
+  readonly checking: boolean;
   readonly onKeep: () => void;
   readonly onCancel: () => void;
 }
 
-export function CancelSetupDialog({ size, onKeep, onCancel }: CancelSetupDialogProps) {
+export function CancelSetupDialog({ size, checking, onKeep, onCancel }: CancelSetupDialogProps) {
   const { t } = useI18n();
   return (
     <Dialog
@@ -20,7 +22,7 @@ export function CancelSetupDialog({ size, onKeep, onCancel }: CancelSetupDialogP
         if (!open) onKeep();
       }}
     >
-      <DialogContent title={t('wizard.recommend.confirm.title')} description={t('wizard.recommend.confirm.body', { size })}>
+      <DialogContent title={t('wizard.recommend.confirm.title')} description={checking ? t('wizard.recommend.confirm.bodyChecking') : t('wizard.recommend.confirm.body', { size })}>
         <div className="h-5" aria-hidden="true" />
         <DialogFooter>
           <Button variant="secondary" onClick={onKeep}>

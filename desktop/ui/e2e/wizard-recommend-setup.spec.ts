@@ -90,7 +90,7 @@ test.describe('the chain runs to its end', () => {
     // The model downloads with its bytes and its percent, and a bar; the note says what a cancel does.
     await downloaded(page, /Downloading · \d+(\.\d)? of 78.0\u00a0GB · 38%/);
     await expect(row(page, 'model').getByRole('progressbar')).toHaveAttribute('aria-valuenow', '38');
-    await expect(page.getByText('Cancelling deletes the part of the model downloaded so far.')).toBeVisible();
+    await expect(page.getByText('Cancelling deletes only what was newly downloaded; files that were already on this PC stay.')).toBeVisible();
     await expect(row(page, 'start')).toContainText('Waits for the model');
     await shot(page, 'running-en');
     await shot(page, 'running-en-800x520', { width: 800, height: 520 });
@@ -114,7 +114,7 @@ test.describe('the chain runs to its end', () => {
     await expect(page.getByText('Erst die Engine, dann das Modell, dann der Start. Das Fenster zu schließen hält nichts an.')).toBeVisible();
     await expect(row(page, 'engine')).toContainText('Strata 0.9.2 · installiert');
     await downloaded(page, /Wird heruntergeladen · \d+(,\d)? von 78,0\u00a0GB · 38\u00a0%/);
-    await expect(page.getByText('Abbrechen löscht den bisher geladenen Teil des Modells.')).toBeVisible();
+    await expect(page.getByText('Abbrechen löscht nur, was neu heruntergeladen wurde; Dateien, die schon auf diesem PC lagen, bleiben.')).toBeVisible();
     await expect(row(page, 'start')).toContainText('Wartet auf das Modell');
     await shot(page, 'running-de');
     await expect.poll(() => stepNumber(page), { timeout: 15_000 }).toBe(6);
@@ -195,8 +195,8 @@ test.describe('a cancel', () => {
 
     const dialog = page.getByRole('dialog', { name: 'Cancel the setup?' });
     await expect(dialog).toBeVisible();
-    await expect(dialog).toContainText('The part of the model downloaded so far (');
-    await expect(dialog).toContainText('is deleted. The engine stays installed.');
+    await expect(dialog).toContainText('What was newly downloaded (up to ');
+    await expect(dialog).toContainText('is deleted. Files that were already on this PC and the engine stay.');
     await shot(page, 'cancel-en');
     await dialog.getByRole('button', { name: 'Keep setting up' }).click();
     await expect(dialog).toBeHidden();
@@ -216,7 +216,7 @@ test.describe('a cancel', () => {
     expect(await stepNumber(page)).toBe(2);
   });
 
-  test('asks the same question while the file is checked, because the cancel scraps all of it; Keep setting up goes on checking', async ({ page }) => {
+  test('asks while the file is checked and claims no size: what lay here stays; Keep setting up goes on checking', async ({ page }) => {
     await open(page, 'ok');
     await press(page);
     await expect(row(page, 'model')).toContainText('Checking the files', { timeout: 15_000 });
@@ -224,7 +224,9 @@ test.describe('a cancel', () => {
 
     const dialog = page.getByRole('dialog', { name: 'Cancel the setup?' });
     await expect(dialog).toBeVisible();
-    await expect(dialog).toContainText('(78.0\u00a0GB) is deleted. The engine stays installed.');
+    // WIN-123: the dialog said 33.9 GB would be deleted while adopted files were checked, and all stayed.
+    await expect(dialog).toContainText('Files that were already on this PC stay');
+    await expect(dialog).not.toContainText('GB');
     await shot(page, 'cancel-verifying-en');
     await dialog.getByRole('button', { name: 'Keep setting up' }).click();
     await expect(dialog).toBeHidden();
@@ -249,7 +251,7 @@ test.describe('a cancel', () => {
     await downloaded(page, /Wird heruntergeladen · /);
     await footer(page).getByRole('button', { name: 'Einrichtung abbrechen' }).click();
     const dialog = page.getByRole('dialog', { name: 'Einrichtung abbrechen?' });
-    await expect(dialog).toContainText('Der bisher geladene Teil des Modells (');
+    await expect(dialog).toContainText('Was neu heruntergeladen wurde (bis zu ');
     await expect(dialog.getByRole('button', { name: 'Weiter einrichten' })).toBeVisible();
     await shot(page, 'cancel-de');
     await dialog.getByRole('button', { name: 'Einrichtung abbrechen' }).click();

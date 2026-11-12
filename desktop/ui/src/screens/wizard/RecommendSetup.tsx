@@ -92,6 +92,7 @@ function Running({ product, nav, view }: Props) {
       {asking && partial !== null ? (
         <CancelSetupDialog
           size={bytesText(partial, i18n)}
+          checking={job.stage === 'verifying'}
           onKeep={() => {
             setAsking(false);
           }}

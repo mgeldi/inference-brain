@@ -158,6 +158,7 @@ export const recommend = {
     waitModel: 'Waits for the model',
     downloading: 'Downloading · {done} of {total} · {percent}',
     checking: 'Checking the files',
+    checkingAmount: 'Checking the files · {done} of {total} · {percent}',
     installing: 'Installing',
     testing: 'Testing the engine',
     adding: 'Adding the model',
@@ -194,7 +195,7 @@ export const recommend = {
   cancelled: {
     title: 'Setup cancelled',
   },
-  cancelNote: 'Cancelling deletes the part of the model downloaded so far.',
+  cancelNote: 'Cancelling deletes only what was newly downloaded; files that were already on this PC stay.',
   cancel: 'Cancel setup',
   settingUp: 'Setting up',
   tryAgain: 'Try again',
@@ -202,7 +203,8 @@ export const recommend = {
   continue: 'Continue',
   confirm: {
     title: 'Cancel the setup?',
-    body: 'The part of the model downloaded so far ({size}) is deleted. The engine stays installed.',
+    body: 'What was newly downloaded (up to {size}) is deleted. Files that were already on this PC and the engine stay.',
+    bodyChecking: 'The check ends. Files that were already on this PC stay; a part just downloaded that is still being checked is deleted. The engine stays.',
     keep: 'Keep setting up',
   },
   done: {

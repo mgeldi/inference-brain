@@ -136,7 +136,9 @@ describe('the rows of the progress card', () => {
   });
 
   it('words the stage of a part that runs without bytes, and the beginning', () => {
-    expect(rows(en, 'model_running', { stage: 'verifying' })[1]?.[2]).toBe('Checking the files');
+    expect(rows(en, 'model_running', { stage: 'verifying', downloaded_bytes: 0 })[1]?.[2]).toBe('Checking the files');
+    // The files already here are read for their digest: the bytes read so far, as a download's (WIN-123).
+    expect(rows(en, 'model_running', { stage: 'verifying' })[1]?.[2]).toMatch(/^Checking the files · .+ of .+ · \d+/);
     expect(rows(en, 'model_running', { stage: 'publishing' })[1]?.[2]).toBe('Adding the model');
     expect(rows(en, 'model_running', { stage: 'preflight' })[1]?.[2]).toBe('Working');
     expect(rows(en, 'begin').map((row) => row[2])).toEqual(['Working', 'Waits for the engine', 'Waits for the model']);

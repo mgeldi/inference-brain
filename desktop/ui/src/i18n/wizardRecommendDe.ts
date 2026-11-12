@@ -157,6 +157,7 @@ export const recommendDe: Catalog['wizard']['recommend'] = {
     waitModel: 'Wartet auf das Modell',
     downloading: 'Wird heruntergeladen · {done} von {total} · {percent}',
     checking: 'Dateien werden geprüft',
+    checkingAmount: 'Dateien werden geprüft · {done} von {total} · {percent}',
     installing: 'Wird installiert',
     testing: 'Engine wird getestet',
     adding: 'Modell wird hinzugefügt',
@@ -193,7 +194,7 @@ export const recommendDe: Catalog['wizard']['recommend'] = {
   cancelled: {
     title: 'Einrichtung abgebrochen',
   },
-  cancelNote: 'Abbrechen löscht den bisher geladenen Teil des Modells.',
+  cancelNote: 'Abbrechen löscht nur, was neu heruntergeladen wurde; Dateien, die schon auf diesem PC lagen, bleiben.',
   cancel: 'Einrichtung abbrechen',
   settingUp: 'Wird eingerichtet',
   tryAgain: 'Erneut versuchen',
@@ -201,7 +202,8 @@ export const recommendDe: Catalog['wizard']['recommend'] = {
   continue: 'Weiter',
   confirm: {
     title: 'Einrichtung abbrechen?',
-    body: 'Der bisher geladene Teil des Modells ({size}) wird gelöscht. Die Engine bleibt installiert.',
+    body: 'Was neu heruntergeladen wurde (bis zu {size}), wird gelöscht. Dateien, die schon auf diesem PC lagen, und die Engine bleiben.',
+    bodyChecking: 'Die Prüfung endet. Dateien, die schon auf diesem PC lagen, bleiben; ein gerade heruntergeladener Teil, der noch geprüft wird, wird gelöscht. Die Engine bleibt.',
     keep: 'Weiter einrichten',
   },
   done: {
