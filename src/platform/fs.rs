@@ -150,25 +150,60 @@ pub(crate) fn replace(source: &Path, destination: &Path) -> io::Result<()> {
     }
     #[cfg(windows)]
     {
-        use windows_sys::Win32::Storage::FileSystem::{
-            MOVEFILE_REPLACE_EXISTING, MOVEFILE_WRITE_THROUGH, MoveFileExW,
-        };
         let source = wide(source)?;
         let destination = wide(destination)?;
-        // SAFETY: both paths are NUL-terminated UTF-16 strings (`wide` rejects an embedded NUL)
-        // that outlive the call, which only reads them.
-        if unsafe {
-            MoveFileExW(
-                source.as_ptr(),
-                destination.as_ptr(),
-                MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH,
-            )
-        } != 0
-        {
-            Ok(())
-        } else {
-            Err(io::Error::last_os_error())
+        // NTFS refuses to replace a file while any handle has it open: a reader of the same state
+        // file, the indexer or a virus scan. Such a refusal is waited out, briefly and bounded.
+        let mut delays = REPLACE_RETRY_MS.iter();
+        loop {
+            match move_replacing(&source, &destination) {
+                Err(error) if held_open(&error) => match delays.next() {
+                    Some(ms) => std::thread::sleep(std::time::Duration::from_millis(*ms)),
+                    None => return Err(error),
+                },
+                done => return done,
+            }
         }
+    }
+}
+
+/// The waits between the tries of a replacement the target's open handles refused: 1.3 s in all.
+#[cfg(windows)]
+const REPLACE_RETRY_MS: [u64; 7] = [10, 20, 40, 80, 160, 320, 640];
+
+/// An access, sharing or lock refusal: what an open handle on the target answers a replacement.
+#[cfg(windows)]
+fn held_open(error: &io::Error) -> bool {
+    use windows_sys::Win32::Foundation::{
+        ERROR_ACCESS_DENIED, ERROR_LOCK_VIOLATION, ERROR_SHARING_VIOLATION,
+    };
+    matches!(
+        error
+            .raw_os_error()
+            .and_then(|code| u32::try_from(code).ok()),
+        Some(ERROR_ACCESS_DENIED | ERROR_LOCK_VIOLATION | ERROR_SHARING_VIOLATION)
+    )
+}
+
+/// One `MoveFileExW` that replaces `destination` and returns once the move is on disk.
+#[cfg(windows)]
+fn move_replacing(source: &[u16], destination: &[u16]) -> io::Result<()> {
+    use windows_sys::Win32::Storage::FileSystem::{
+        MOVEFILE_REPLACE_EXISTING, MOVEFILE_WRITE_THROUGH, MoveFileExW,
+    };
+    // SAFETY: both paths are NUL-terminated UTF-16 strings (`wide` rejects an embedded NUL)
+    // that outlive the call, which only reads them.
+    if unsafe {
+        MoveFileExW(
+            source.as_ptr(),
+            destination.as_ptr(),
+            MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH,
+        )
+    } != 0
+    {
+        Ok(())
+    } else {
+        Err(io::Error::last_os_error())
     }
 }
 /// Moves `source` to `destination` only if nothing is there: `AlreadyExists` otherwise, and both
@@ -691,6 +726,8 @@ mod new_file_tests;
 mod open_tests;
 #[cfg(test)]
 mod regular_tests;
+#[cfg(all(test, windows))]
+mod replace_tests;
 #[cfg(test)]
 mod space_tests;
 #[cfg(all(test, unix))]
