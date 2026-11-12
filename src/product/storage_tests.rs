@@ -320,3 +320,38 @@ fn removing_a_missing_managed_path_is_an_error() {
 
     assert!(error.contains("resolve managed path"), "{error}");
 }
+
+// ---- sweep_abandoned_stages --------------------------------------------------------------
+
+#[test]
+fn the_staging_of_a_job_whose_process_ended_is_removed_and_nothing_else() {
+    let temp = TempDir::new("storage-sweep");
+    let staging = temp.join("staging");
+    // The process of this id has ended: the test names it, since whether the system still lists a
+    // process is `platform::process`'s question (`try_birth`), tested there.
+    let ended = "4000000000";
+    let own = std::process::id();
+    let gone = [
+        format!("llama-cpp-b11960-b11960-1731400000000-{ended}-3"),
+        format!("gguf-py-3cf0325-1731400000000-{ended}-4"),
+    ];
+    let kept = [
+        format!("llama-cpp-b11960-b11960-1731400000000-{own}-5"),
+        "unsloth".to_owned(),
+        format!("1731400000000-{ended}-6"),
+    ];
+    for name in gone.iter().chain(&kept) {
+        std::fs::create_dir_all(staging.join(name).join("part")).unwrap();
+    }
+    std::fs::write(staging.join("unsloth/part/model.gguf.part"), b"resumable").unwrap();
+
+    super::storage::sweep_stages_of_ended(&staging, |pid| {
+        pid == crate::units::Pid::from(4_000_000_000)
+    });
+
+    let mut left = entry_names(&staging);
+    left.sort();
+    let mut expected = kept.to_vec();
+    expected.sort();
+    assert_eq!(left, expected, "only the stages of the ended process go");
+}

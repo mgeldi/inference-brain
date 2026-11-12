@@ -287,7 +287,9 @@ that goes past it is refused). A plan holds at most eight parts, none of them a 
   links of the finished tree are checked, the program and `required_files` exist and every check
   passed. A bad digest on the second archive, a failed check or a cancel between the archives
   removes the staging directory and registers nothing (the entry of the archive a cancel stopped
-  keeps its bytes in the download cache, for the next install); a runtime installed before stays as it was
+  keeps its bytes in the download cache, for the next install). A staging directory whose app was quit
+  before it could remove it (the job's process has ended) is removed the next time the product
+  opens or installs (`storage::sweep_abandoned_stages`); a runtime installed before stays as it was
   and a [rollback](#update-rollback-and-removal) still restores the previous revision. An error of
   one archive names it ("archive 2 of 2 (name.tar.gz): SHA-256 mismatch ...").
 - **One set of hostile-archive rules.** Every part is held to the rules of a single archive: a

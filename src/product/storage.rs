@@ -1,5 +1,6 @@
 //! The product's file operations, each returning a typed `StorageError`: creating the private
-//! directory layout (`ensure_private_layout`), reading a state file that may not exist yet
+//! directory layout (`ensure_private_layout`, which also clears what an ended process left in
+//! staging: `sweep_abandoned_stages`), reading a state file that may not exist yet
 //! (`read_or_empty`, `read_json_or`), writing one atomically and private to the user
 //! (`write_private`, `write_json_atomic`, through `platform::fs::write_atomic`), and removing a
 //! managed tree (`remove_managed_tree`). The last refuses a target that is the root itself or
@@ -7,6 +8,8 @@
 //! the product does not own.
 
 use super::storage_error::StorageError;
+use crate::units::Pid;
+use std::ffi::OsStr;
 use std::path::Path;
 
 pub(super) fn ensure_private_layout(paths: &super::ProductPaths) -> Result<(), StorageError> {
@@ -24,7 +27,50 @@ pub(super) fn ensure_private_layout(paths: &super::ProductPaths) -> Result<(), S
             }
         })?;
     }
+    sweep_abandoned_stages(&paths.staging);
     Ok(())
+}
+
+/// Removes what an install or a fetch left in `staging` when its process ended before it could
+/// (an app that was quit during a setup): a directory directly below it named after a job, ending
+/// `-<unix ms>-<pid>-<n>` (the job ids of `jobs`), whose process no longer runs. This process and
+/// any other the system still lists keep theirs, and nothing else in `staging` is the sweep's to
+/// touch (the resumable parts of a download stand below `<owner>/<repo>`).
+pub(super) fn sweep_abandoned_stages(staging: &Path) {
+    sweep_stages_of_ended(staging, process_gone);
+}
+
+/// [`sweep_abandoned_stages`] with the question whether a process has ended named by the caller.
+pub(super) fn sweep_stages_of_ended(staging: &Path, ended: impl Fn(Pid) -> bool) {
+    let Ok(entries) = std::fs::read_dir(staging) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        let path = entry.path();
+        if path.is_dir() && job_pid(&entry.file_name()).is_some_and(&ended) {
+            // best effort: a directory that stays is removed by the next sweep
+            let _ = std::fs::remove_dir_all(&path);
+        }
+    }
+}
+
+/// The process of the job a staging directory is named after: the `<pid>` of a name that ends
+/// `-<unix ms>-<pid>-<n>` after a part of its own.
+fn job_pid(name: &OsStr) -> Option<Pid> {
+    let mut parts = name.to_str()?.rsplitn(4, '-');
+    parts.next()?.parse::<u64>().ok()?;
+    let pid = parts.next()?.parse::<u32>().ok()?;
+    let stamp = parts.next()?;
+    let named = parts.next().is_some_and(|what| !what.is_empty());
+    (named && stamp.len() >= 13 && stamp.bytes().all(|byte| byte.is_ascii_digit()))
+        .then_some(Pid::from(pid))
+}
+
+/// Whether `pid` is another process than this one and the system lists no process by it.
+fn process_gone(pid: Pid) -> bool {
+    pid != Pid::from(std::process::id())
+        && crate::platform::process::try_birth(pid)
+            .is_err_and(|error| error.kind() == std::io::ErrorKind::NotFound)
 }
 
 pub(super) fn read_or_empty(path: &Path) -> Result<String, StorageError> {
