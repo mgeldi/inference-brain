@@ -1,9 +1,9 @@
 # Inference Brain
 
-Inference Brain is an inference manager for ordinary users: like LM Studio, but with six engines
-under the hood instead of one. It looks at your PC, recommends a model and an engine that fit it,
-and one button downloads, installs and starts both. Every model you have is then reachable through
-one OpenAI-compatible address that switches models on the fly, which a single engine cannot do.
+Inference Brain is an inference manager: like LM Studio, but with six engines under the hood
+instead of one. It looks at your PC, recommends a model and an engine that fit it, and one button
+downloads, installs and starts both. Every model you have is then reachable through one
+OpenAI-compatible address that switches models on the fly, which a single engine cannot do.
 
 ![The setup recommends a model and an engine for this PC, with the basis of the pick and one button that sets both up](docs/images/setup-recommendation.png)
 
@@ -15,7 +15,10 @@ it installs an engine, starts it, watches it, and sends each request to the mode
 **The setup suggests, you press one button.** It reads your graphics card and memory and shows one
 top pick, a "Faster" and a "Better answers" alternative, and one suggestion per engine. Each
 suggestion says what it is based on: measured on the same hardware, the maintainer's
-recommendation, or estimated. The picture above is this step.
+recommendation, or estimated. The picture above is this step. Which PC gets which kind of pick is in
+[what kind of PC gets what](docs/operation.md#what-kind-of-pc-gets-what).
+
+![The setup downloads and checks the model while the engine is already installed](docs/images/setup-progress.png)
 
 **Start shows the running model and the address for your apps.** The address, the model name and
 the key are there to copy.
@@ -28,7 +31,16 @@ on the graphics card and how much in system memory.
 ![The Models screen with one installed model and a list of further models that suit this PC](docs/images/models.png)
 
 **Engines shows all six engines in one place:** which are installed, which version the app would
-install, and a link to each project. The table [below](#the-six-engines) has the same overview.
+install, and a link to each project. Engines are installed one by one and only when you ask; in
+this picture two of them are not installed yet. The table [below](#the-six-engines) has the same
+overview.
+
+![The Engines screen with six engines, their builds and the version the app would install](docs/images/engines.png)
+
+**A model has its own page.** It shows the memory the model needs on the graphics card and in
+system memory, and the context length you can choose.
+
+![A model's page with the context length and the memory it needs](docs/images/model-detail.png)
 
 ## Install on Windows (preview)
 
@@ -52,14 +64,15 @@ and asks for no administrator rights.
 
 **What it puts where.** The programs (`inference-brain.exe`, `ib.exe`, the two licence files and
 `uninstall.exe`) go to `%LOCALAPPDATA%\Inference Brain\`, with a Start menu entry. Your models,
-engines, logs and settings live apart from them, in `%LOCALAPPDATA%\InferenceBrain` and
-`%APPDATA%\inference-brain`. "Start at login" is on until you turn it off in Settings or in the
+engines, logs and settings live apart from them, in `%LOCALAPPDATA%\InferenceBrain`. A catalog of
+your own, if you write one, goes in `%APPDATA%\inference-brain\catalog.toml`
+([paths](docs/configuration.md#user-catalog)). "Start at login" is on until you turn it off in Settings or in the
 tray menu.
 
 **Uninstall.** Quit the app from the tray icon first. Then remove "Inference Brain" under Settings,
 Apps, Installed apps, or run `uninstall.exe` in the install folder. This removes the programs, the
-shortcuts and the "Start at login" entry. Your models, engines and settings in the two data folders
-stay until you delete them by hand; the installer's "Delete the application data" box only covers
+shortcuts and the "Start at login" entry. Your models, engines and settings in
+`%LOCALAPPDATA%\InferenceBrain` stay until you delete them by hand; the installer's "Delete the application data" box only covers
 the window's own web data. The portable zip needs no uninstall: turn "Start at login" off, then
 delete the folder.
 
@@ -67,9 +80,11 @@ delete the folder.
 NInfer targets the RTX 5090. FreeToken starts only models whose kernels it ships prebuilt, unless a
 CUDA Toolkit and the C++ build tools are present. An engine install checks the engine, not every
 model. Please report problems with the log files in `%LOCALAPPDATA%\InferenceBrain\logs`. How the
-installer is built is in [development](docs/development.md#hosted-windows-build).
+installer is built is in [development](docs/development.md#hosted-windows-build); building the app
+yourself on Windows is in [building on Windows](docs/development.md#building-on-windows).
 
-**Linux.** The release package is `inference-brain-<version>-x86_64-linux.tar.gz` with a
+**Linux.** The code targets Linux; the Windows-era changes of this version have not been verified
+there again yet. The release package is `inference-brain-<version>-x86_64-linux.tar.gz` with a
 `SHA256SUMS` file to check it against. Unpack it and run `./install.sh --user`; `./uninstall.sh
 --user` takes it off again. The steps and the libraries it needs are in
 [install from the release package](docs/operation.md#install-from-the-release-package) and
@@ -100,14 +115,18 @@ that runs. More: [client integrations](docs/integrations/README.md) and
 
 ## The six engines
 
-| Engine | Good for | On Windows |
+| Engine | Good for | On Windows with an NVIDIA card |
 | --- | --- | --- |
-| [llama.cpp](https://github.com/ggml-org/llama.cpp) | GGUF models on any PC: CPU, Vulkan or NVIDIA (CUDA) | Tested with NVIDIA: installed, a model answered. AMD: Vulkan by default; the ROCm build is offered, untested (no AMD hardware) |
-| [Strata](https://github.com/Niko1221/Strata) | Very large models that use system memory beside the graphics card | Tested with NVIDIA: one-button setup, a model answered, speed measured (see [Status](#status)) |
-| [FreeToken](https://github.com/FlashML-org/FreeToken) | Small, frugal models from a local folder | Tested with NVIDIA: installed, a model answered |
-| [NInfer](https://github.com/Neroued/ninfer) | Its own `.ninfer` model format on selected NVIDIA cards | Installed and a model became ready; a visible answer is not yet confirmed |
-| [vLLM](https://github.com/vllm-project/vllm) | Many parallel requests on an NVIDIA card | Installs (community port); no model run yet |
-| [PolyStrata](https://github.com/simplexai-labs/PolyStrata) | Single-file GGUF models behind Strata's server | Installs and passes its checks; no model run yet |
+| [llama.cpp](https://github.com/ggml-org/llama.cpp) | GGUF models on any PC: CPU, Vulkan or NVIDIA (CUDA) | Installed, started, answered |
+| [Strata](https://github.com/Niko1221/Strata) | Very large models that use system memory beside the graphics card | Installed, started, answered; speed measured (see [Status](#status)) |
+| [PolyStrata](https://github.com/simplexai-labs/PolyStrata) | Single-file GGUF models behind Strata's server | Installed, started, answered |
+| [NInfer](https://github.com/Neroued/ninfer) | Its own `.ninfer` model format on selected NVIDIA cards | Installed, started, answered |
+| [vLLM](https://github.com/vllm-project/vllm) | Many parallel requests on an NVIDIA card | Installed (community port), started, answered |
+| [FreeToken](https://github.com/FlashML-org/FreeToken) | Small, frugal models from a local folder | Installed, started, answered |
+
+All six were set up through the app and answered through the endpoint on one Windows 11 PC with an
+NVIDIA RTX 5090. AMD cards: llama.cpp uses Vulkan by default, and its ROCm build is offered,
+untested (no AMD hardware).
 
 The repository contains no model weights and no engine. Engines are downloaded only when you ask
 for it. What each engine needs, and the builds the app installs, are in
@@ -118,16 +137,18 @@ for it. What each engine needs, and the builds the app installs, are in
 
 The project is pre-1.0.
 
-- **Windows with an NVIDIA card: tested**, on one machine (RTX 5090 with 32 GB, driver 621.14,
-  about 94 GiB of RAM). The installer is an unsigned preview.
+- **Windows 11 with an NVIDIA card: tested** on one machine (RTX 5090 with 32 GB, driver 621.14,
+  about 94 GiB of RAM): all six engines were set up, started and answered natively. The installer is
+  an unsigned preview.
 - **AMD cards: offered, untested (no AMD hardware).** This covers llama.cpp with Vulkan and its
   opt-in ROCm build.
-- **Linux** has a release package and a source install. This version is verified on Linux next.
+- **Linux:** the code targets it and a release package and a source install exist. The changes made
+  for Windows have not been verified on Linux again yet.
 
-Measured on that machine with Strata 0.1.57 (cuda13), through the product's endpoint, warm, as the
-mean of 15 short prompts at temperature 0.7: Swift 1.5 IQ3_S 117.7 tokens per second, Swift 1.5
-IQ3_XXS 128.7, Unsloth UD-IQ4_XS 106.2. The measurement files are in
-[pairs/measured](pairs/measured/), and the method is described in
+Measured on that machine (RTX 5090 32 GB) with Strata 0.1.57 (cuda13), through the product's
+endpoint, warm, as the mean of 15 short prompts at temperature 0.7: Swift 1.5 IQ3_S 117.7 tokens per
+second, Swift 1.5 IQ3_XXS 128.7, Unsloth UD-IQ4_XS 106.2. The measurement files are in
+[pairs/measured](pairs/measured/), and the method is in
 [operation](docs/operation.md#the-engine-the-setup-installs). Other hardware gives other numbers.
 
 ## Contributing
