@@ -93,9 +93,10 @@ for (const theme of THEMES) {
     test(`the page on a card that is too small in ${theme} and ${lang}: no overflow, no problem`, async ({ page, baseURL }) => {
       const seen = await watch(page, baseURL ?? '');
       await open(page, `scenario=resident&lang=${lang}&gpu=24`, theme);
-      await memory(page, 'End');
+      // A preset the card does not hold is locked, so the change is staged where it fits and then outgrown.
+      await memory(page, 'Home');
       await preset(page).getByRole('radio').first().click();
-      await rested(page);
+      await memory(page, 'End');
       expect(await overflow(page)).toBeLessThanOrEqual(0);
       expect(await seriousViolations(page)).toEqual([]);
       await settled(page);
@@ -440,8 +441,12 @@ test.describe('the Simple and Expert switch', () => {
       .toEqual(simple.map((box) => box === null ? null : { x: box.x, width: box.width, height: box.height }));
     const advancedTops = advanced.map((box) => box?.y ?? 0);
     expect([...advancedTops].sort((a, b) => a - b)).toEqual(advancedTops);
-    const expert = await page.getByRole('region', { name: 'Expert' }).boundingBox();
-    expect((expert?.y ?? 0) + (expert?.height ?? 0) < (advanced[0]?.y ?? 0)).toBe(true);
+    // The section grows while its reads answer, so it and the first control are measured in one frame.
+    const leads = await page.getByRole('region', { name: 'Expert' }).evaluate((expert, first) => {
+      const control = document.getElementById(first);
+      return control !== null && expert.getBoundingClientRect().bottom < control.getBoundingClientRect().top;
+    }, ids[0] ?? '');
+    expect(leads).toBe(true);
     expect(await overflow(page)).toBeLessThanOrEqual(0);
     expect(await seriousViolations(page)).toEqual([]);
   });
