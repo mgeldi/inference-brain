@@ -101,7 +101,21 @@ pub(crate) struct PackRule {
     /// Fields that, when stated, put weights where the model file does not say: a ready-made
     /// pack's own tables (the GGUF is then only its dense part) and a draft model's own file.
     pub(crate) unplaced: &'static [KnobField],
+    /// The commit the engine's host process charges beyond the parts the rule sums, where it was
+    /// measured ([`STRATA_ENGINE_HOST_MIB`]); 0 for an engine nobody measured.
+    pub(crate) engine_host_mib: u64,
 }
+
+/// The commit the engine's host process charges beyond the parts the rule sums: the CUDA host
+/// context, the pinned staging buffers and the copies of the prompt buffers. Measured on
+/// 2026-11-12 on one RTX 5090 (32 GB, 94 GiB of RAM, Windows 11, Strata 0.1.57 cuda13, arena,
+/// context 32768) with three models whose experts weigh 40, 47 and 56 GiB: the engine's peak private
+/// commit was 2499, 2486 and 2476 MiB above the sum without this term, the same for all three. The
+/// host itself held about 3.5 GiB; the card term charges about 1 GiB more than the engine takes,
+/// because it counts the whole budget of an empty card while the engine sizes its cache from the
+/// card's free memory. The constant stays just below the smallest gap, so the need never reads
+/// higher than what was measured.
+pub(crate) const STRATA_ENGINE_HOST_MIB: u64 = 2_400;
 
 /// The engine that takes a share of the card and lives inside it (vLLM). The flags are no knob
 /// of the engine — the adapter passes the row's arguments through — so they are read off the
@@ -176,6 +190,7 @@ const PACK_STRATA: PackRule = PackRule {
         files: &["dense.bin", "experts.bin"],
     }),
     unplaced: &UNPLACED_STRATA,
+    engine_host_mib: STRATA_ENGINE_HOST_MIB,
 };
 
 /// The two flags that leave the engine's resident arena, from `strata --help`:
@@ -240,6 +255,8 @@ const PACK_POLYSTRATA: PackRule = PackRule {
     ple_io: None,
     draft_head: None,
     unplaced: &[KnobField::new(Knob::Speculative, "draft_model")],
+    // Not measured on PolyStrata: the commit counts the parts alone.
+    engine_host_mib: 0,
 };
 
 /// vLLM: the row's `--gpu-memory-utilization` of the card (0.9 stated by no flag), and
@@ -370,6 +387,8 @@ pub(crate) struct PackFigures {
     pub(crate) ple_io: Option<PleIo>,
     /// The engine's allowance for the context and the compute buffers.
     pub(crate) allowance_mib: u64,
+    /// The commit of the engine's host process ([`PackRule::engine_host_mib`]).
+    pub(crate) engine_host_mib: u64,
 }
 
 impl PackFigures {
@@ -395,6 +414,7 @@ impl Default for PackFigures {
             hold: ExpertHold::Arena,
             ple_io: None,
             allowance_mib: 0,
+            engine_host_mib: 0,
         }
     }
 }
@@ -448,7 +468,6 @@ pub(crate) enum ResolvedRule {
 impl FitRule {
     /// The Pack rule's data, for a reader that asks the engine for its placement flags: `None`
     /// for an engine the rule places another way.
-    #[cfg(test)]
     pub(crate) fn as_pack(self) -> Option<PackRule> {
         match self {
             Self::Pack(rule) => Some(rule),

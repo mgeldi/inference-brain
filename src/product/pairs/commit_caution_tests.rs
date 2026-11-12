@@ -12,7 +12,7 @@ use super::synthetic::{
 };
 use super::types::{PairCaution, PairRecommendation, Purpose, PurposeList};
 use crate::backend_kind::BackendKind;
-use crate::launcher::fit::pack::ENGINE_HOST_MIB;
+use crate::backend_kind::fit_rules::STRATA_ENGINE_HOST_MIB as ENGINE_HOST_MIB;
 
 const MIB: u64 = 1_048_576;
 pub(super) const CARD_MIB: u64 = 32_607;

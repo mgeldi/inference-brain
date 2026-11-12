@@ -22,6 +22,7 @@ fn figures(reserve_mib: Option<u64>, dense_mib: u64) -> PackFigures {
         hold: ExpertHold::Arena,
         ple_io: Some(PleIo::Direct),
         allowance_mib: 2_048,
+        engine_host_mib: 0,
     }
 }
 

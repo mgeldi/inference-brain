@@ -455,5 +455,6 @@ fn pack_figures(offer: &Offer, context: u32) -> Option<PackFigures> {
         hold: ExpertHold::Arena,
         ple_io: Some(PleIo::Direct),
         allowance_mib: FIXED_MIB,
+        engine_host_mib: offer.backend.capabilities().fit.as_pack()?.engine_host_mib,
     })
 }

@@ -21,7 +21,9 @@ use super::tests::{
     self, DRAFT_MIB, MIB, Model, Q2_0_EXPERT_MIB, catalog, parts, roomy, verdict_of, write_gguf,
 };
 use crate::backend_kind::BackendKind;
-use crate::backend_kind::fit_rules::{ExpertCache, ExpertHold, PackFigures, PleIo};
+use crate::backend_kind::fit_rules::{
+    ExpertCache, ExpertHold, PackFigures, PleIo, STRATA_ENGINE_HOST_MIB,
+};
 use crate::config::Config;
 use crate::launcher::preflight::{Holding, MemoryFacts};
 use crate::protocol::models::{FitCommitDto, FitDto, FitReserveDto, FitVerdict, ModelRowDto};
@@ -762,7 +764,7 @@ fn the_arena_charges_every_expert_and_the_cards_cache_to_the_commit_and_an_equal
         + DRAFT_MIB
         + 2_048
         + PINNED_MIB
-        + pack::ENGINE_HOST_MIB
+        + STRATA_ENGINE_HOST_MIB
         + 32_768
         + 18_926;
     let temp = TempDir::new("fit-pack");
@@ -792,7 +794,7 @@ fn the_arena_charges_every_expert_and_the_cards_cache_to_the_commit_and_an_equal
 fn the_file_cache_charges_only_the_experts_the_card_holds() {
     // `strata-mmap` keeps the other 13842 MiB in the file cache: the cache on the card is 18926.
     let need =
-        DENSE_MIB + WINDOW_MIB + DRAFT_MIB + 2_048 + PINNED_MIB + pack::ENGINE_HOST_MIB + 18_926;
+        DENSE_MIB + WINDOW_MIB + DRAFT_MIB + 2_048 + PINNED_MIB + STRATA_ENGINE_HOST_MIB + 18_926;
     let temp = TempDir::new("fit-pack");
     let row = strata(&temp, "strata-mmap", DENSE_MIB, 32_768);
     assert_eq!(
@@ -830,6 +832,7 @@ fn the_arena_commit_of_a_measured_strata_launch_lands_within_four_gib_of_it() {
         hold: ExpertHold::Arena,
         ple_io: Some(PleIo::Direct),
         allowance_mib: 2_048,
+        engine_host_mib: STRATA_ENGINE_HOST_MIB,
     };
     let host = |commit| MemoryFacts {
         vram_total_mib: Some(32_607),
@@ -840,7 +843,7 @@ fn the_arena_commit_of_a_measured_strata_launch_lands_within_four_gib_of_it() {
     };
     // The cache holds 30580 - (4425 + 256 + 2037 + 840 + 2048) = 20974 MiB; the need is the
     // card's 30580 less the reserve, plus all 47962 experts in RAM and the engine's host.
-    let need = 30_580 - 2_037 + 47_962 + pack::ENGINE_HOST_MIB;
+    let need = 30_580 - 2_037 + 47_962 + STRATA_ENGINE_HOST_MIB;
     assert_eq!(
         pack::verdict(figures, &host(need)),
         FitVerdict::SystemMemory
@@ -891,6 +894,7 @@ fn the_arena_of_a_measured_strata_launch_holds_every_expert_in_ram() {
         hold: ExpertHold::Arena,
         ple_io: Some(PleIo::Direct),
         allowance_mib: 2_048,
+        engine_host_mib: STRATA_ENGINE_HOST_MIB,
     };
     let host = |ram| MemoryFacts {
         vram_free_mib: Some(30_580),
@@ -991,6 +995,7 @@ fn a_commit_only_shortfall_is_tight_and_never_a_refusal() {
         hold: ExpertHold::Arena,
         ple_io: Some(PleIo::Direct),
         allowance_mib: 2_048,
+        engine_host_mib: STRATA_ENGINE_HOST_MIB,
     };
     let host = |ram, commit| MemoryFacts {
         vram_total_mib: Some(32_607),
@@ -999,7 +1004,7 @@ fn a_commit_only_shortfall_is_tight_and_never_a_refusal() {
         commit_free_mib: commit,
         ..roomy()
     };
-    let (need, free) = (76_505 + pack::ENGINE_HOST_MIB, 78_586);
+    let (need, free) = (76_505 + STRATA_ENGINE_HOST_MIB, 78_586);
     let tight = host(95_846, Some(free));
     assert_eq!(pack::verdict(figures, &tight), FitVerdict::SystemMemory);
     assert_eq!(
