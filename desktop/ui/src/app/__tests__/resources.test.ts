@@ -162,14 +162,31 @@ describe('the meter of the sidebar', () => {
     expect(gpu?.otherGb).toBe(0);
   });
 
-  it('is tight at 92 % of its own size and not one MiB under it', () => {
+  it('is tight when other programs hold 92 % of its own size, and not one MiB under it', () => {
     expect(TIGHT_FILL).toBe(0.92);
     const total = 32768;
     const at = Math.ceil(total * TIGHT_FILL);
 
-    expect(isTight(resourcesOf(board(at), product).gpu)).toBe(true);
-    expect(isTight(resourcesOf(board(at - 1), product).gpu)).toBe(false);
-    expect(freeGb(resourcesOf(board(at), product).gpu)).toBeCloseTo(32 - at / MIB, 10);
+    expect(isTight(resourcesOf(board(at, 0), product).gpu)).toBe(true);
+    expect(isTight(resourcesOf(board(at - 1, 0), product).gpu)).toBe(false);
+    expect(freeGb(resourcesOf(board(at, 0), product).gpu)).toBeCloseTo(32 - at / MIB, 10);
+  });
+
+  it('is never tight because the model that runs fills the card', () => {
+    // Strata fills the card with its expert cache on purpose: 31 of 32 GiB in use, 29 of them the model's.
+    expect(isTight(resourcesOf(board(31 * MIB, 29 * MIB), product).gpu)).toBe(false);
+    // Other programs that hold 92 % beside a small model are what leaves no room.
+    expect(isTight(resourcesOf(board(31 * MIB, MIB), product).gpu)).toBe(true);
+  });
+
+  it('is not tight on a board that names the model and attributes no memory to it', async () => {
+    // `windows`: the installed daemon's board on Windows, `nvidia-smi` under WDDM, with the card
+    // filled by the Strata engine that runs. The sidebar said "Tight: only 1.8 GB free".
+    const windows = dashboardOf(await loadScenario('windows'));
+    const gpu = resourcesOf(windows, product).gpu;
+    expect(fillOf(gpu)).toBeGreaterThan(TIGHT_FILL);
+    expect(gpu?.modelKnown).toBe(false);
+    expect(isTight(gpu)).toBe(false);
   });
 
   it('names the machine’s memory by the host’s own figures, the model’s share from the board', () => {
@@ -184,8 +201,8 @@ describe('the meter of the sidebar', () => {
     expect(isTight(ram)).toBe(false);
   });
 
-  it('is tight at 92 % of the machine’s memory too', () => {
-    const used = Math.ceil(94208 * TIGHT_FILL);
+  it('is tight at 92 % of the machine’s memory too, the model’s own 2 GiB beside it', () => {
+    const used = Math.ceil(94208 * TIGHT_FILL) + 2048;
     const ram = resourcesOf(machine(used), product).ram;
 
     expect(isTight(ram)).toBe(true);

@@ -8,10 +8,11 @@ import type { Dashboard, ProductSnapshot } from '../api';
 import { gpuMemoryOf, toGb, type GpuMemory, type Loan } from '../screens/home/homeData';
 
 /**
- * The fill from which a pool is *tight*: 92 % of its own size. The number the mockup of the meter
- * states (`NOTES.md`, "Knapp ab 92 % belegt"), and the one the meter uses for both pools; the
- * daemon's own verdict of a launch (`Tight` in `desktop::preview`) is a judgement of one estimate
- * against the free memory, which is a different question, and a bar has no estimate to judge.
+ * The fill from which a pool is *tight*: 92 % of its own size held by programs that are not the
+ * model. The number the mockup of the meter states (`NOTES.md`, "Knapp ab 92 % belegt"), and the one
+ * the meter uses for both pools; the daemon's own verdict of a launch (`Tight` in `desktop::preview`)
+ * is a judgement of one estimate against the free memory, which is a different question, and a bar
+ * has no estimate to judge.
  */
 export const TIGHT_FILL = 0.92;
 
@@ -153,13 +154,17 @@ export function fillOf(pool: ResourcePool | null): number | null {
 }
 
 /**
- * Whether a pool is *tight*: at or past 92 % of its own size. A pool whose use is not the whole
- * machine's is never tight, and neither is a pool the daemon does not report.
+ * Whether a pool is *tight*: the other programs (and a loan) hold 92 % of its own size or more, so
+ * that a model no longer has the room it needs. The model's own part is never a reason: Strata fills
+ * the card with its expert cache on purpose, and a card that model fills is the card working as it
+ * should (the owner's rule, the same as the removed reservation caution). A pool whose use is not the
+ * whole machine's is never tight, nor is one the daemon does not report, nor one whose model's part
+ * the host could not attribute while a model runs (Windows: `nvidia-smi` under WDDM): what is not
+ * known to be another program's is not counted as one.
  */
 export function isTight(pool: ResourcePool | null): boolean {
-  if (pool?.wholeUse !== true) return false;
-  const fill = fillOf(pool);
-  return fill !== null && fill >= TIGHT_FILL;
+  if (pool?.wholeUse !== true || !pool.modelKnown || pool.totalGb <= 0) return false;
+  return (pool.usedGb - pool.modelGb) / pool.totalGb >= TIGHT_FILL;
 }
 
 /** What is left of a pool, in GB, never below zero; `null` for a pool with nothing to say. */
