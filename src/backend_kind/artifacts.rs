@@ -178,14 +178,16 @@ pub(crate) const FREETOKEN: ArtifactArguments = ArtifactArguments {
 
 pub(crate) const STRATA_PACK_FILES: &[&str] = &["index.txt", "dense.bin", "native_experts.txt"];
 pub(crate) const STRATA_PACKED_EXPERTS: &str = "experts.bin";
+/// The tokenizer folder `tools/strata_tokenizer.py --gguf` writes out of a GGUF, for Strata and for
+/// PolyStrata alike: the server loads `vocab.json`, `merges.txt` and `token_type.json`, and the
+/// model's own `chat_template.jinja` (its fallback is a Qwen template, wrong for other families).
+/// A tokenizer folder of a hub repository has no `token_type.json` and does not start the engine.
 pub(crate) const STRATA_TOKENIZER_FILES: &[&str] = &[
     "vocab.json",
     "merges.txt",
     "token_type.json",
     "chat_template.jinja",
 ];
-pub(crate) const POLYSTRATA_TOKENIZER_FILES: &[&str] =
-    &["vocab.json", "merges.txt", "chat_template.jinja"];
 pub(crate) const STRATA_MTP_FILES: &[&str] =
     &["dense.txt", "dense.bin", "experts.bin", "draft_vocab.bin"];
 
@@ -271,7 +273,8 @@ pub(crate) const STRATA: ArtifactArguments = ArtifactArguments {
 };
 
 // PolyStrata ships the same server as Strata; its engine is `engine-poly/strata-poly` and its
-// tokenizer is written out of the GGUF by `tools/strata_tokenizer.py`.
+// tokenizer is written out of the GGUF by the same `tools/strata_tokenizer.py`, so the folder has
+// the same members.
 pub(crate) const POLYSTRATA: ArtifactArguments = ArtifactArguments {
     model_options: &["--model"],
     model_position: None,
@@ -291,7 +294,7 @@ pub(crate) const POLYSTRATA: ArtifactArguments = ArtifactArguments {
         directory(
             &["--tokenizer"],
             "PolyStrata tokenizer",
-            POLYSTRATA_TOKENIZER_FILES,
+            STRATA_TOKENIZER_FILES,
         ),
     ],
 };
@@ -546,6 +549,30 @@ mod tests {
         ));
         tmp.write("ple.gguf", "fixture");
         option.validate(&args, "m").unwrap();
+    }
+
+    #[test]
+    fn a_polystrata_tokenizer_needs_the_token_types_the_engine_loads() {
+        let tmp = TempDir::new("polystrata-tokenizer");
+        // A hub repository's tokenizer with the chat template beside it: the engine stops at once
+        // on the missing `token_type.json`, so the launch is refused before it.
+        for name in ["vocab.json", "merges.txt", "chat_template.jinja"] {
+            tmp.write(name, "fixture");
+        }
+        let tokenizer = POLYSTRATA
+            .additional
+            .iter()
+            .find(|option| option.names == ["--tokenizer"])
+            .unwrap();
+        let root = tmp.join(".");
+        let root = root.to_str().unwrap();
+        assert!(matches!(
+            tokenizer.validate_path(root, "m"),
+            Err(ArtifactError::MissingMember { member, .. }) if member.ends_with("token_type.json")
+        ));
+        // What `tools/strata_tokenizer.py --gguf` writes.
+        tmp.write("token_type.json", "fixture");
+        tokenizer.validate_path(root, "m").unwrap();
     }
 
     #[test]

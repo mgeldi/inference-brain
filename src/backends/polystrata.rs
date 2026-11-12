@@ -242,7 +242,7 @@ mod tests {
                 .collect();
             files.push(runtime_dir.join(ENGINE));
             files.push(runtime_dir.join(SEED));
-            for name in crate::backend_kind::artifacts::POLYSTRATA_TOKENIZER_FILES {
+            for name in crate::backend_kind::artifacts::STRATA_TOKENIZER_FILES {
                 files.push(root.join(TOKENIZER_DIR).join(name));
             }
             for shard in 1..=3 {
