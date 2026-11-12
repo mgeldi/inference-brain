@@ -88,8 +88,16 @@ test.describe('the chain runs to its end', () => {
     await expect(row(page, 'model')).toContainText('Waits for the engine');
     await expect(row(page, 'engine')).toContainText('Strata 0.9.2 · installed');
     // The model downloads with its bytes and its percent, and a bar; the note says what a cancel does.
-    await downloaded(page, /Downloading · \d+(\.\d)? of 78.0\u00a0GB · 38%/);
-    await expect(row(page, 'model').getByRole('progressbar')).toHaveAttribute('aria-valuenow', '38');
+    // The words and the bar are read in one look: the fixture's next tick comes half a second later.
+    const progress = (): Promise<{ words: string; bar: string | null }> =>
+      row(page, 'model').evaluate((part) => ({
+        words: part.textContent,
+        bar: part.querySelector('[role="progressbar"]')?.getAttribute('aria-valuenow') ?? null,
+      }));
+    await expect.poll(progress, { intervals: [50] }).toEqual({
+      words: expect.stringMatching(/Downloading · \d+(\.\d)? of 78.0\u00a0GB · 38%/),
+      bar: '38',
+    });
     await expect(page.getByText('Cancelling deletes only what was newly downloaded; files that were already on this PC stay.')).toBeVisible();
     await expect(row(page, 'start')).toContainText('Waits for the model');
     await shot(page, 'running-en');
