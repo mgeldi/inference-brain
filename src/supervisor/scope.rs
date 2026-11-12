@@ -71,3 +71,23 @@ pub(super) fn scope_event(
         ),
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::scope_event;
+    use crate::platform::scope::{ScopeError, Unavailable};
+    use crate::telemetry::{EventKind, EventSeverity};
+    use crate::units::Pid;
+
+    #[test]
+    fn a_host_without_a_manager_is_an_info_event_naming_the_model_and_the_pid() {
+        let outcome = Err(ScopeError::from(Unavailable::Disabled));
+        let (kind, severity, message) = scope_event(outcome, "m", Pid::from(42));
+        assert_eq!(kind, EventKind::BackendScopeUnavailable);
+        assert_eq!(severity, EventSeverity::Info);
+        assert!(
+            message.contains("m (pid 42) stays in the daemon's control group"),
+            "{message}"
+        );
+    }
+}
