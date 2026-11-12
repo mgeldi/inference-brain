@@ -800,8 +800,9 @@ struct Built<'a> {
     after: &'a Config,
     /// The row as that catalog states it.
     row: &'a ModelConfig,
-    /// The plan of the row as the file has it.
-    before: LaunchPlan,
+    /// The plan of the row as the file has it; `None` when the saved row cannot launch, which the
+    /// staged edit may be the repair of (a PolyStrata row without its tokenizer, a bad raw option).
+    before: Option<LaunchPlan>,
     /// The plan of the edited row, with the findings of the rules that read the weights file.
     plan: LaunchPlan,
     /// What the weights file of that launch states, read **once** here (the findings of the file
@@ -888,7 +889,10 @@ pub fn profile_preview_over(
         .map_err(|error| PreviewError::Candidate {
             source: Cause::new(error),
         })?;
-    let before = preview_plan(&catalog.config, &catalog.row)?;
+    // A saved row that cannot launch is refused through `plan` when nothing is staged; staged
+    // arguments that repair it preview, with no ids to move from.
+    // best effort: the saved row's plan only says which ids an edit moves
+    let before = preview_plan(&catalog.config, &catalog.row).ok();
     let mut plan = preview_plan(&after, row)?;
     let facts = plan.judge_and_read_model_file();
     let stated = Stated::of(&after, row)?;
@@ -1064,7 +1068,7 @@ fn argv_diff(parts: &Built<'_>) -> Option<ArgvDiff> {
 /// cache's identity. A sampling edit moves neither, and the preview then says nothing about ids.
 fn identity(parts: &Built<'_>) -> Option<IdentityChange> {
     let diff = identity_diff(
-        (&parts.catalog.config, &parts.before),
+        (&parts.catalog.config, parts.before.as_ref()?),
         (parts.after, &parts.plan),
     )?;
     let pair = |(from, to): &(String, String)| IdPair {

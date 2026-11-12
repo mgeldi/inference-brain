@@ -247,6 +247,57 @@ fn an_empty_list_is_no_arguments_at_all() {
     assert!(texts(&preview).iter().all(|text| !text.starts_with("-ngl")));
 }
 
+/// A PolyStrata row added from its file: it names no `--tokenizer`, which its launch needs.
+const POLY: &str = r#"
+[backends.polystrata]
+kind = "polystrata"
+program = @PROGRAM@
+runtime_dir = @RUNTIME@
+
+[[models]]
+key = "poly"
+file = "plain.gguf"
+alias = "poly"
+purpose = "test"
+context = 8192
+quant = "backend-defined"
+kv = "backend-defined"
+backend = "polystrata"
+backend_kind = "polystrata"
+backend_runtime = "polystrata"
+hint = "test"
+args = []
+"#;
+
+/// WIN-112: a saved row that cannot launch (a PolyStrata row without its tokenizer, as the
+/// installed app adds one) is refused as it is, and the typed `--tokenizer` that repairs it
+/// previews, so the page can save it. The saved row had no launch, so no id moves.
+#[test]
+fn typed_arguments_that_repair_a_row_that_cannot_launch_preview() {
+    let case = Case::new();
+    let original = std::fs::read_to_string(&case.catalog).expect("the catalog");
+    let text = original
+        + &POLY
+            .replace("@PROGRAM@", &toml_path(&case.dir.join("bin/python")))
+            .replace("@RUNTIME@", &toml_path(&case.dir.join("runtime")));
+    let broken = PreviewSource::new(case.dir.write("poly.toml", text), case.machine);
+    assert!(profile_preview(&broken, "poly", &[]).is_err());
+
+    let tokenizer = case.dir.join("tokenizer").display().to_string();
+    let args = ["--tokenizer".to_owned(), tokenizer.clone()];
+    let preview =
+        profile_preview_over(&broken, "poly", &[], Some(&args)).expect("the repair previews");
+
+    assert!(
+        texts(&preview)
+            .join(" ")
+            .contains(&format!("--tokenizer {tokenizer}")),
+        "{:?}",
+        texts(&preview)
+    );
+    assert!(preview.identity_change.is_none());
+}
+
 #[test]
 fn an_unknown_model_is_the_previews_refusal_with_or_without_arguments() {
     let case = Case::new();
