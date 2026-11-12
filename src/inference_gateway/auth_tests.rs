@@ -318,7 +318,7 @@ fn a_host_header_that_is_not_the_bound_address_is_refused() {
         assert_gateway_error(
             &response,
             403,
-            "the Host of this request names no address of this port",
+            "the Host or Origin of this request names no address of this port",
         );
         assert_eq!(body_of(&response)["error"]["code"], "host_forbidden");
     }
@@ -382,7 +382,7 @@ fn with_the_token_off_a_foreign_host_or_origin_is_still_refused() {
     assert_gateway_error(
         &foreign_host,
         403,
-        "the Host of this request names no address of this port",
+        "the Host or Origin of this request names no address of this port",
     );
     let foreign_origin = request(
         public,
@@ -398,7 +398,7 @@ fn with_the_token_off_a_foreign_host_or_origin_is_still_refused() {
     assert_gateway_error(
         &foreign_origin,
         403,
-        "the Host of this request names no address of this port",
+        "the Host or Origin of this request names no address of this port",
     );
     for allowed in ["127.0.0.1", "gw.example"] {
         let response = request(
@@ -444,7 +444,7 @@ fn a_foreign_origin_is_refused() {
         assert_gateway_error(
             &response,
             403,
-            "the Host of this request names no address of this port",
+            "the Host or Origin of this request names no address of this port",
         );
         assert_eq!(body_of(&response)["error"]["code"], "host_forbidden");
     }

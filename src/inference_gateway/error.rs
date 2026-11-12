@@ -84,7 +84,7 @@ pub(crate) enum GatewayError {
     /// 403 `host_forbidden`: the `Host` names no address of this port, or the `Origin` of a
     /// browser does (R-M3-39). Neither the refused name nor the bound address is echoed:
     /// the words are the gateway's own.
-    #[error("the Host of this request names no address of this port")]
+    #[error("the Host or Origin of this request names no address of this port")]
     HostForbidden,
     /// 503 `switch_rate_limited` with a `Retry-After` of `secs` (R-M3-38, R-M3-46): the routed
     /// switches of this gateway have used up `[settings].gateway_switch_max_per_minute`. The
@@ -714,7 +714,7 @@ mod tests {
                  a loopback bind".into(),
             ),
             (GatewayError::NotAuthorised, 401, "this port demands a bearer token; the request presented none it accepts".into()),
-            (GatewayError::HostForbidden, 403, "the Host of this request names no address of this port".into()),
+            (GatewayError::HostForbidden, 403, "the Host or Origin of this request names no address of this port".into()),
         ];
         for (error, status, text) in cases {
             assert_eq!((error.status(), error.to_string()), (status, text));
