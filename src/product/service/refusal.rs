@@ -41,23 +41,27 @@ fn status_error(body: &str) -> ProductError {
             message: reply_value(body).to_string(),
         };
     };
-    match PreflightRefusal::of(parsed) {
-        Ok(refusal) => ProductError::MemoryPreflightBlocked(Box::new(refusal)),
-        Err(parsed) if parsed.error_code.as_deref() == Some(MEMBER_MISSING) => {
-            ProductError::ModelMemberMissing {
-                message: parsed.error,
-            }
+    let ErrorBody {
+        error,
+        error_code,
+        preflight_facts,
+    } = parsed;
+    match (error_code.as_deref(), preflight_facts) {
+        (Some(PREFLIGHT_BLOCKED), Some(facts)) => {
+            ProductError::MemoryPreflightBlocked(Box::new(PreflightRefusal {
+                words: error,
+                facts,
+            }))
         }
-        Err(parsed) => ProductError::Control {
-            message: parsed.error,
-        },
+        (Some(MEMBER_MISSING), _) => ProductError::ModelMemberMissing { message: error },
+        _ => ProductError::Control { message: error },
     }
 }
 
 /// The memory preflight's `409`, as the product keeps it: the daemon's sentence and the figures
 /// of the check that refused the launch. Its `Display` is the sentence alone. The figures are
 /// private to the crate (the only reader is [`PreflightRefusal::result`]), and the only way to
-/// get one is to read a reply body (`PreflightRefusal::of`, `read` in a test), so
+/// get one is to read a reply body (`status_error`, `PreflightRefusal::read` in a test), so
 /// `ProductError::MemoryPreflightBlocked` never exists without them.
 #[derive(Debug, thiserror::Error)]
 #[error("{words}")]
@@ -81,22 +85,9 @@ impl PreflightRefusal {
     /// no) `error_code`, or a code without figures this build can read.
     #[cfg(test)]
     pub(crate) fn read(body: &str) -> Option<Self> {
-        Self::of(ErrorBody::parse(body)?).ok()
-    }
-
-    /// The refusal the parsed error body `parsed` is, or `parsed` back when it is another one:
-    /// another (or no) `error_code`, or the code without figures this build can read.
-    fn of(parsed: ErrorBody) -> Result<Self, ErrorBody> {
-        match parsed {
-            ErrorBody {
-                error,
-                error_code: Some(code),
-                preflight_facts: Some(facts),
-            } if code == PREFLIGHT_BLOCKED => Ok(Self {
-                words: error,
-                facts,
-            }),
-            other => Err(other),
+        match status_error(body) {
+            ProductError::MemoryPreflightBlocked(refusal) => Some(*refusal),
+            _ => None,
         }
     }
 
