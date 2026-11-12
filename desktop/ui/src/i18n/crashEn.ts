@@ -18,6 +18,8 @@ export interface CrashWords {
   readonly refused: string;
   /** The name of the block of lines: its heading, and its name for assistive technology. */
   readonly lines: string;
+  /** What the block says when the model wrote no line of trouble before it stopped. */
+  readonly noLines: string;
   /** The footer's one action: the folder in the file manager. */
   readonly openFolder: string;
   /** The footer's close. */
@@ -36,6 +38,7 @@ export const crashEn: CrashWords = {
   reading: 'Reading the crash folder…',
   refused: 'The crash folder could not be read. Details are in the logs.',
   lines: 'The last lines the model wrote',
+  noLines: 'The model wrote no error before it stopped. The logs have everything it wrote.',
   openFolder: 'Open the crash folder',
   close: 'Close',
   cause: {

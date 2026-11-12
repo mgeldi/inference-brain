@@ -10,6 +10,7 @@ export const crashDe: CrashWords = {
   reading: 'Der Absturzordner wird gelesen…',
   refused: 'Der Absturzordner ließ sich nicht lesen. Details stehen in den Logs.',
   lines: 'Die letzten Zeilen des Modells',
+  noLines: 'Das Modell hat vor dem Ende keinen Fehler ausgegeben. Alles, was es geschrieben hat, steht in den Logs.',
   openFolder: 'Absturzordner öffnen',
   close: 'Schließen',
   cause: {

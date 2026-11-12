@@ -456,3 +456,23 @@ fn the_answer_is_the_folder_and_its_lines_and_nothing_else() {
         .collect();
     assert_eq!(keys, ["path", "lines"], "{keys:?}");
 }
+
+#[test]
+fn only_the_lines_of_the_process_that_stopped_show() {
+    // WIN-135: "Warum?" for a vLLM that died after 174 ms showed the lines of the Strata and
+    // llama.cpp models that ran before it, since the log ring holds them all.
+    let line = |pid: u32, text: &str| {
+        json!({
+            "timestamp_ms": 1_762_000_000_000u64, "role": "model", "stream": "stderr",
+            "model": "other", "pid": pid, "text": text
+        })
+    };
+    let body = document(&json!([{
+        "role": "model",
+        "stream": "stderr",
+        "lines": [line(1111, "E an error of another model"), line(4242, "E the error of this one")]
+    }]));
+    let (_temp, log_dir, folder) = logs_with(&body);
+    let summary = crash_summary(&log_dir, &folder).expect("the folder is read");
+    assert_eq!(summary.lines, vec!["E the error of this one".to_owned()]);
+}

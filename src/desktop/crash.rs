@@ -4,7 +4,10 @@
 //! directory — `<log_dir>/crashes/<unix_ms>-<model>-pid<N>/`, holding `metadata.json`,
 //! `raw-logs.json` and `events.json` — and names it in `last_crash_log_dir` of the status. This
 //! module reads the one thing of that folder the window needs: the last lines of the backend's
-//! standard error that look like trouble.
+//! standard error that look like trouble, **of the process that stopped**: the log ring holds the
+//! lines of every model that ran before it, and a line names its process (`pid`), so only the lines
+//! of the folder's `pid<N>` are kept (WIN-135); a line that names no process, and every line of a
+//! folder name that states none, are kept.
 //!
 //! The rule, which a caller cannot talk around: **only a folder directly below
 //! `<log_dir>/crashes` of this install's own log directory is a crash folder**. The log directory
@@ -87,8 +90,14 @@ pub fn crash_summary(log_dir: &Path, path: &Path) -> Result<CrashSummary, Deskto
     let logs = parse(&text, ACTION)?;
     Ok(CrashSummary {
         path: path.display().to_string(),
-        lines: trouble(&logs),
+        lines: trouble(&logs, pid_of_folder(&folder)),
     })
+}
+
+/// The process a crash folder is named after: the `<N>` of `<unix_ms>-<model>-pid<N>`.
+fn pid_of_folder(folder: &Path) -> Option<u32> {
+    let name = folder.file_name()?.to_str()?;
+    name.rsplit_once("-pid")?.1.parse().ok()
 }
 
 /// `path` when it is a crash folder of this install: a folder directly below
@@ -174,14 +183,15 @@ fn parse(text: &str, action: &'static str) -> Result<Logs, DesktopError> {
     })
 }
 
-/// The lines of the backend's standard error that look like trouble: the last `LINES` of them,
-/// oldest first, each on one line of its own.
-fn trouble(logs: &Logs) -> Vec<String> {
+/// The lines of the backend's standard error that look like trouble, of the process `pid` when it
+/// is known: the last `LINES` of them, oldest first, each on one line of its own.
+fn trouble(logs: &Logs, pid: Option<u32>) -> Vec<String> {
     let kept: Vec<String> = logs
         .streams
         .iter()
         .filter(|stream| stream.role == BACKEND && stream.stream == STDERR)
         .flat_map(|stream| stream.lines.iter())
+        .filter(|line| pid.is_none_or(|pid| line.pid.is_none_or(|own| own == pid)))
         .filter(|line| looks_like_trouble(&line.text))
         .map(|line| one_line(&line.text))
         .collect();
@@ -216,8 +226,10 @@ struct Stream {
     lines: Vec<Line>,
 }
 
-/// One captured line, of which only the text is read.
+/// One captured line: its text, and the process that wrote it where the writer names one.
 #[derive(Deserialize)]
 struct Line {
     text: String,
+    #[serde(default)]
+    pid: Option<u32>,
 }

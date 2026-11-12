@@ -94,7 +94,7 @@ export function CrashContent({ reading, lines, cause, refusal, openFolder, onClo
                 tabIndex={0}
                 className="m-0 max-h-[320px] overflow-y-auto overflow-x-hidden rounded-lg border border-line bg-field px-3 py-2.5 font-mono text-code leading-[22px] whitespace-pre-wrap break-words text-fg-2 [overflow-wrap:anywhere] focus-visible:outline-offset-[-2px]"
               >
-                {lines.join('\n')}
+                {lines.length === 0 ? words.noLines : lines.join('\n')}
               </pre>
             </div>
           </>
