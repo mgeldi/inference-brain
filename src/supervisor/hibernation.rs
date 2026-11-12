@@ -636,6 +636,12 @@ impl SleepState {
         self.hibernation.wake_failed(reason);
     }
 
+    /// The running launch passed its readiness deadline: the gate refuses it until it becomes
+    /// ready after all, which `mark_ready` then accepts.
+    fn startup_failed(&self) {
+        self.hibernation.startup_failed();
+    }
+
     /// Remember what a wake would restart: the launch that is running now, as the gateway and the
     /// archive's restore mode need it.
     fn retarget(&self, target: crate::hibernation::RememberedTarget) {
@@ -880,8 +886,8 @@ impl Supervisor {
     }
 
     /// The idle lifecycle at a maintenance tick: once the running model is ready, settle the
-    /// archive's wake and let the gate call the launch ready; when its startup failed, fail the
-    /// wake, which is what leaves a wake that cannot serve visible.
+    /// archive's wake and let the gate call the launch ready; when its startup failed, refuse it,
+    /// which leaves a launch that cannot serve visible until it becomes ready after all.
     pub(crate) fn refresh_hibernation_readiness(&mut self) {
         if !self.sleep.has_gateway() {
             return;
@@ -891,8 +897,7 @@ impl Supervisor {
                 self.sleep.mark_ready();
             }
         } else if self.primary_startup_failed() {
-            self.sleep
-                .wake_failed("backend startup failed; explicit start is required".into());
+            self.sleep.startup_failed();
         }
     }
 

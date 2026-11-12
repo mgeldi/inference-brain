@@ -66,6 +66,9 @@ pub(crate) enum BlockReason {
     GpuLeaseActive,
     /// The daemon is going down.
     ShuttingDown,
+    /// The running launch did not become ready in its time. The backend is not stopped, and the
+    /// endpoint serves it again once it becomes ready after all (`Hibernation::mark_ready`).
+    StartupFailed,
     Other(String),
 }
 
@@ -77,6 +80,9 @@ impl fmt::Display for BlockReason {
             Self::Switching { model } => write!(f, "the model is switching to {model}"),
             Self::GpuLeaseActive => f.write_str("GPU lease is active"),
             Self::ShuttingDown => f.write_str("daemon shutting down"),
+            Self::StartupFailed => f.write_str(
+                "backend startup failed; it is served if it still becomes ready, else start it again",
+            ),
             Self::Other(text) => f.write_str(text),
         }
     }

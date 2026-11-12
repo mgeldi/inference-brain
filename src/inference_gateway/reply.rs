@@ -141,6 +141,7 @@ fn admission_code(error: &AdmissionError, admission: &Hibernation) -> GatewayCod
             BlockReason::ManuallyUnloaded | BlockReason::ManualUnloadReserved => {
                 GatewayCode::StoppedByUser
             }
+            BlockReason::StartupFailed => GatewayCode::ModelUnavailable,
             BlockReason::Other(_) => phase_code(admission.phase()),
         },
         AdmissionError::NoModelOnEndpoint => GatewayCode::ModelNotLoaded,
@@ -213,7 +214,7 @@ fn lease_or_switch_retry(error: &GatewayError, admission: &Hibernation) -> Optio
         GatewayError::Admission(AdmissionError::Blocked(reason)) => match reason {
             BlockReason::GpuLeaseActive => Some(LEASE_RETRY_AFTER_SECS),
             BlockReason::Switching { .. } => Some(SWITCH_RETRY_AFTER_SECS),
-            BlockReason::Other(_) => state_retry(admission),
+            BlockReason::Other(_) | BlockReason::StartupFailed => state_retry(admission),
             BlockReason::ManuallyUnloaded
             | BlockReason::ManualUnloadReserved
             | BlockReason::ShuttingDown => None,

@@ -1735,7 +1735,8 @@ backend unavailable; a reachable HTTP server alone is insufficient readiness.
 
 A readiness deadline records a timeout and reports failure while the watcher
 continues checking. It does not kill the backend. A backend becoming ready
-later can recover its ready state while retaining the timeout history.
+later can recover its ready state while retaining the timeout history, and the public
+endpoint, which refused it while it was late, serves it again.
 
 `[settings].recovery_on_unexpected_exit` defaults to `"stay_stopped"`. An
 unexpected backend exit remains stopped for the owner to handle. The optional

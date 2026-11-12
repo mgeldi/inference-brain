@@ -563,7 +563,10 @@ pub(super) static VLLM_SPEC: EngineSpec = EngineSpec {
         required_json_bool_fields: &[],
         monitor_after_ready: false,
         restore_idle: None,
-        timeout: std::time::Duration::from_secs(30),
+        // vLLM compiles its graphs (torch.compile, CUDA graphs) before `/health` answers: a 0.6B
+        // model took 224 s on its first start on Windows and 28 to 39 s after, so a start is given
+        // the half hour llama.cpp, Strata and FreeToken get.
+        timeout: std::time::Duration::from_secs(1_800),
     }),
     artifacts: artifacts::VLLM,
     listen: LISTEN_HOST_FROM_LAUNCH,
@@ -1060,7 +1063,7 @@ mod tests {
                 required_json_bool_fields: &[],
                 monitor_after_ready: false,
                 restore_idle: None,
-                timeout: std::time::Duration::from_secs(30),
+                timeout: std::time::Duration::from_secs(1_800),
             })
         );
         assert_eq!(

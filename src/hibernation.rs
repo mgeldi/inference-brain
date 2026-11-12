@@ -273,10 +273,19 @@ impl Hibernation {
         state.last_activity = now;
         state.ready_at = None;
     }
+    /// The launch became ready. A launch whose start had timed out (`startup_failed`) is taken
+    /// as ready too: the backend was never stopped, and keeping a ready engine refused would hold
+    /// its memory for nothing.
     pub(crate) fn mark_ready(&self) {
         let mut state = self.shared.lock_recover();
         let now = (self.clock)();
-        if matches!(state.phase, Phase::Loading | Phase::Waking) && state.target.is_some() {
+        let late = state.phase == Phase::Unavailable
+            && state.blocked_reason == Some(BlockReason::StartupFailed);
+        if (late || matches!(state.phase, Phase::Loading | Phase::Waking)) && state.target.is_some()
+        {
+            if late {
+                state.blocked_reason = None;
+            }
             state.phase = Phase::Loaded;
             state.last_activity = now;
             // The dwell of a routed switch (BC-20) counts from the transition into `Loaded`
@@ -521,6 +530,10 @@ impl Hibernation {
     }
     pub(crate) fn wake_failed(&self, error: String) {
         self.block(Phase::Unavailable, BlockReason::Other(error), false);
+    }
+    /// The running launch did not become ready in its time: refused until it does.
+    pub(crate) fn startup_failed(&self) {
+        self.block(Phase::Unavailable, BlockReason::StartupFailed, false);
     }
     pub(crate) fn is_epoch(&self, epoch: u64) -> bool {
         self.shared.lock_recover().epoch == epoch
@@ -1011,6 +1024,27 @@ mod tests {
             assert!(request.claim_wake().is_err());
             assert!(state.admit(Port::from(8081)).is_err());
         }
+    }
+
+    #[test]
+    fn a_launch_ready_after_its_deadline_is_served_and_another_failure_stays_refused() {
+        let (state, _) = fixture();
+        state.loading(state.target().unwrap());
+        state.startup_failed();
+        assert_eq!(state.phase(), Phase::Unavailable);
+        assert!(matches!(
+            state.admit(Port::from(8081)),
+            Err(AdmissionError::Blocked(BlockReason::StartupFailed))
+        ));
+        // The engine was never stopped and answers ready after all: it is the endpoint's again.
+        state.mark_ready();
+        assert_eq!(state.phase(), Phase::Loaded);
+        assert!(state.admit(Port::from(8081)).is_ok());
+        // A wake that failed for another reason waits for an explicit start.
+        let (other, _) = fixture();
+        other.wake_failed("owned backend exited; explicit start is required".into());
+        other.mark_ready();
+        assert_eq!(other.phase(), Phase::Unavailable);
     }
 
     #[test]
