@@ -700,6 +700,16 @@ export const en = {
     title: 'Engines',
     loading: 'Reading the engines',
     waiting: 'The engines show once the background service answers.',
+    strip: {
+      label: 'Engines at a glance',
+      active: 'Running now',
+      ready: 'Ready',
+      repair: 'Needs repair',
+      missing: 'Not installed',
+      models: { one: '{count} model', other: '{count} models' },
+      noModels: 'No model yet',
+      partRepair: 'One build needs repair',
+    },
     none: {
       title: 'No engine is known yet',
       body: 'The background service has not listed any engine for this system.',

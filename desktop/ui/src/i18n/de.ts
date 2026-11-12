@@ -696,6 +696,16 @@ export const de: Catalog = {
     title: 'Engines',
     loading: 'Engines werden gelesen',
     waiting: 'Die Engines erscheinen, sobald der Hintergrunddienst antwortet.',
+    strip: {
+      label: 'Engines im Überblick',
+      active: 'Läuft gerade',
+      ready: 'Bereit',
+      repair: 'Braucht Reparatur',
+      missing: 'Nicht installiert',
+      models: { one: '{count} Modell', other: '{count} Modelle' },
+      noModels: 'Noch kein Modell',
+      partRepair: 'Ein Build braucht Reparatur',
+    },
     none: {
       title: 'Noch keine Engine bekannt',
       body: 'Der Hintergrunddienst hat für dieses System keine Engine gemeldet.',

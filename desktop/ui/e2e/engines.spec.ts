@@ -106,6 +106,42 @@ test('vLLM that runs and reports no speed, and the machine with nothing set up, 
   expect(seen.foreign).toEqual([]);
 });
 
+test.describe('the strip shows the six engines at a glance', () => {
+  const strip = (page: Page): Locator => page.getByRole('list', { name: 'Engines at a glance' });
+
+  test('says each engine in one word, and a tile selects its row', async ({ page }) => {
+    await open(page, 'scenario=ready&lang=en');
+    await expect(strip(page).getByRole('button')).toHaveCount(6);
+    await expect(strip(page).locator('[data-family="vllm"]')).toContainText('Not installed');
+    await expect(strip(page).locator('[data-family="llama"]')).toContainText('One build needs repair');
+    await strip(page).locator('[data-family="vllm"]').click();
+    await expect(strip(page).locator('[data-family="vllm"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(strip(page).locator('[data-family="llama"]')).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.locator('#engine-card-title')).toContainText('vLLM');
+  });
+
+  test('says "Not installed" six times on a machine with nothing, and is hidden in a low window', async ({ page }) => {
+    await open(page, 'scenario=empty&lang=en');
+    await expect(strip(page).getByText('Not installed')).toHaveCount(6);
+    await page.setViewportSize({ width: 800, height: 520 });
+    await settled(page);
+    await expect(strip(page)).toBeHidden();
+    expect(await overflow(page)).toBeLessThanOrEqual(0);
+  });
+
+  for (const lang of ['de', 'xx'] as const) {
+    test(`fits one and the same row of tiles at 1280 and wraps below, in ${lang}`, async ({ page }) => {
+      await open(page, `scenario=ready&lang=${lang}`);
+      for (const [width, height] of [[1280, 800], [1000, 800], [600, 800]] as const) {
+        await page.setViewportSize({ width, height });
+        await settled(page);
+        expect(await overflow(page), String(width)).toBeLessThanOrEqual(0);
+        expect(await seriousViolations(page)).toEqual([]);
+      }
+    });
+  }
+});
+
 test.describe('a 720 x 450 window at 2x (a 1440 x 900 window at 200 % zoom)', () => {
   test.use({ viewport: { width: 720, height: 450 }, deviceScaleFactor: 2 });
 

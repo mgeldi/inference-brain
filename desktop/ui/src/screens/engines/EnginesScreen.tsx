@@ -19,6 +19,7 @@ import { BuildTable } from './BuildTable';
 import { copyText } from './clipboard';
 import { useControl } from './control';
 import { EnginesHead } from './EnginesHead';
+import { FamilyStrip } from './FamilyStrip';
 import { LAYOUT } from './layout';
 import {
   displayNames,
@@ -238,6 +239,16 @@ export function EnginesScreen() {
           {t('engines.configUnreadable.body')}
         </Note>
       ) : null}
+      {overview === null || !loaded || overview.families.length === 0 ? null : (
+        <FamilyStrip
+          overview={overview}
+          selected={shown?.key ?? null}
+          onSelect={(key) => {
+            setSelected(key);
+            document.querySelector(`[data-row="${CSS.escape(key)}"]`)?.scrollIntoView({ block: 'nearest' });
+          }}
+        />
+      )}
       {product === null || overview === null || !loaded ? (
         (connection === 'gone' || connection === 'lost') && product === null ? (
           <EmptyState icon={Cpu} title={t('engines.title')} description={t('engines.waiting')} />
