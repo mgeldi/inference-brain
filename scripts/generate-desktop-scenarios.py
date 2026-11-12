@@ -1203,6 +1203,76 @@ def scenario(name, summary, dashboard, rows, *, connection="connected", hist, ga
     }
 
 
+# Where the Linux fixtures' places are on the Windows PC (`product::paths`, `platform::paths`): the
+# data root below %LOCALAPPDATA%, the user catalog below %APPDATA%, and the control socket below
+# %ProgramData% under the hash of the user's SID. `user` is the placeholder the privacy gate allows.
+WINDOWS_HOME = r"C:\Users\user"
+WINDOWS_STORE = WINDOWS_HOME + r"\AppData\Local\InferenceBrain"
+WINDOWS_PLACES = (
+    (STORE, WINDOWS_STORE),
+    ("/etc/inference-brain", WINDOWS_STORE),
+    ("/var/log/inference-brain/logs", WINDOWS_STORE + r"\logs"),
+    ("/etc/xdg/inference-brain", WINDOWS_HOME + r"\AppData\Roaming\inference-brain"),
+    ("~", WINDOWS_HOME),
+)
+WINDOWS_SOCKET = r"C:\ProgramData\IB-3f2a9c1e5b7d40a8c6e2f914\control.sock"
+WINDOWS_TOOLS = [{"name": "git", "path": r"C:\Program Files\Git\cmd\git.exe"},
+                 {"name": "python", "path": WINDOWS_HOME + r"\AppData\Local\Programs\Python\Python311\python.exe"}]
+
+
+def windows_path(text):
+    """`text` with a Linux fixture place at its start as the Windows PC names it (a program gets
+    its `.exe`); any other text as it is."""
+    for linux, windows in WINDOWS_PLACES:
+        if text == linux or text.startswith(linux + "/"):
+            rest = text[len(linux):].replace("/", "\\")
+            return windows + rest + (".exe" if rest.endswith(r"\bin\server") else "")
+    return text
+
+
+def windows_paths(value):
+    if isinstance(value, dict):
+        return {key: windows_paths(child) for key, child in value.items()}
+    if isinstance(value, list):
+        return [windows_paths(child) for child in value]
+    return windows_path(value) if isinstance(value, str) else value
+
+
+def gpu_only_energy(dashboard):
+    """`dashboard` as a daemon without a CPU meter publishes it: the meter reads sysfs only
+    (`host_power`), so on Windows `host` has the memory figures alone, the ledger names no CPU
+    source, no request has a CPU-package reading and the rate and the cost rest on the GPU."""
+    for key in ("cpu_power_w", "cpu_source"):
+        dashboard["host"].pop(key, None)
+    dashboard["energy"]["sources"]["cpu"] = None
+    telemetry = dashboard["telemetry"]
+    for key in ("cpu_energy_since_load_j", "cpu_active_energy_since_load_j"):
+        telemetry.pop(key, None)
+    for totals in (telemetry["electricity_history"], telemetry["electricity_session"]):
+        totals["system"] = {"energy_j": 0.0, "output_tokens": 0, "requests": 0, "approximate_requests": 0}
+    per_kwh = dashboard["energy"]["tariff"]["per_kwh"]
+    gpu = telemetry["electricity_history"]["gpu"]
+    wh = gpu["energy_j"] / 3600 / gpu["output_tokens"] * 1e6
+    telemetry["electricity_rate"].update({"basis": "gpu", "wh_per_million_output": round(wh, 4),
+                                          "cost_per_million_output": round(wh / 1000 * per_kwh, 6)})
+    cost = telemetry["energy_cost_since_load"]
+    cost.pop("cpu", None)
+    cost.update({"total": cost["gpu"], "basis": "gpu"})
+    return dashboard
+
+
+def on_windows(document):
+    """A scenario as the installed daemon on Windows serves it: the PC says Windows, its tools and
+    places are Windows paths, the control socket is the per-user one below %ProgramData%, and the
+    CPU's power is not measured."""
+    document = windows_paths(document)
+    document["dashboard"] = gpu_only_energy(document["dashboard"])
+    product = document["product"]
+    product["paths"]["socket"] = WINDOWS_SOCKET
+    product["hardware"].update({"os": "windows", "tools": WINDOWS_TOOLS})
+    return document
+
+
 def build():
     running = renamed(load("running"))
     base_history = load("telemetry-history")
@@ -1332,10 +1402,10 @@ def build():
     wddm["models"]["roles"] = {}
     for part in (wddm["status"], wddm["runtime"]["primary"]):
         part["backend"] = "strata"
-    out["windows"] = scenario(
+    out["windows"] = on_windows(scenario(
         "windows",
         "Windows after the setup: the pair runs, the board names the engine and attributes no memory to it.",
-        wddm, windows_rows, hist=history(base_history), gate=gateway(), demo=True)
+        wddm, windows_rows, hist=history(base_history), gate=gateway(), demo=True))
 
     whole = copy.deepcopy(running)
     whole["gpu"] = spread_board(whole["gpu"], 23_552, 22_528, 2_048)

@@ -99,13 +99,15 @@ function pick<const T extends readonly string[]>(allowed: T, value: string | nul
 /** The options a query string asks for; a missing or unknown value is the default. */
 export function parseFixtureOptions(search: string): FixtureOptions {
   const query = new URLSearchParams(search);
+  const scenario = pick(SCENARIO_NAMES, query.get('scenario')) ?? 'ready';
   return {
-    scenario: pick(SCENARIO_NAMES, query.get('scenario')) ?? 'ready',
+    scenario,
     theme: pick(THEMES, query.get('theme')),
     lang: pick(LANGS, query.get('lang')) ?? 'en',
     mode: pick(MODES, query.get('mode')) ?? 'simple',
     view: pick(VIEWS, query.get('view')) ?? 'cards',
-    platform: pick(PLATFORMS, query.get('platform')) ?? 'linux',
+    // The `windows` scenario is the Windows PC: its engines are the ones Windows offers too.
+    platform: pick(PLATFORMS, query.get('platform')) ?? (scenario === 'windows' ? 'windows' : 'linux'),
     facts: pick(FACTS, query.get('facts')) ?? 'on',
     login: pick(LOGINS, query.get('login')) ?? 'entries',
     size: pick(SIZES, query.get('size')) ?? 'standard',
@@ -122,7 +124,7 @@ export function fixtureQuery(options: FixtureOptions): string {
     view: options.view,
   });
   if (options.theme !== null) query.set('theme', options.theme);
-  if (options.platform !== 'linux') query.set('platform', options.platform);
+  if (options.platform !== 'linux' || options.scenario === 'windows') query.set('platform', options.platform);
   if (options.facts !== 'on') query.set('facts', options.facts);
   if (options.login !== 'entries') query.set('login', options.login);
   if (options.size !== 'standard') query.set('size', options.size);

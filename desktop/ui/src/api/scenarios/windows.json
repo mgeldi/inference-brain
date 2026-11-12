@@ -50,7 +50,7 @@
     "resume": null
    },
    "last_event": "switched",
-   "log_dir": "/var/log/inference-brain/logs",
+   "log_dir": "C:\\Users\\user\\AppData\\Local\\InferenceBrain\\logs",
    "last_crash_log_dir": null,
    "startup": {
     "state": "ready",
@@ -89,9 +89,9 @@
     "generation": 2,
     "last_error": null,
     "pending": false,
-    "catalog_path": "/etc/inference-brain/inference-brain.models.toml",
-    "local_config_path": "/etc/inference-brain/inference-brain.local.toml",
-    "user_catalog_path": "/etc/xdg/inference-brain/catalog.toml"
+    "catalog_path": "C:\\Users\\user\\AppData\\Local\\InferenceBrain\\inference-brain.models.toml",
+    "local_config_path": "C:\\Users\\user\\AppData\\Local\\InferenceBrain\\inference-brain.local.toml",
+    "user_catalog_path": "C:\\Users\\user\\AppData\\Roaming\\inference-brain\\catalog.toml"
    },
    "transition": {
     "generation": 3,
@@ -114,10 +114,10 @@
     "backend": "strata",
     "pid": 4242,
     "port": 8081,
-    "program": "~/.local/share/inference-brain/runtimes/strata-0.1.57/bin/server",
+    "program": "C:\\Users\\user\\AppData\\Local\\InferenceBrain\\runtimes\\strata-0.1.57\\bin\\server.exe",
     "args": [
      "--pack",
-     "~/.local/share/inference-brain/work/swift-1-5-iq3-s/pack",
+     "C:\\Users\\user\\AppData\\Local\\InferenceBrain\\work\\swift-1-5-iq3-s\\pack",
      "--expert-cache",
      "auto",
      "--prefill",
@@ -584,7 +584,6 @@
     "generated": 152960
    },
    "energy_since_load_j": 341100.0,
-   "cpu_energy_since_load_j": 72000.0,
    "electricity_history": {
     "gpu": {
      "energy_j": 287100.0,
@@ -593,9 +592,9 @@
      "approximate_requests": 0
     },
     "system": {
-     "energy_j": 323000.0,
-     "output_tokens": 153216,
-     "requests": 32,
+     "energy_j": 0.0,
+     "output_tokens": 0,
+     "requests": 0,
      "approximate_requests": 0
     },
     "reported_output_tokens": 153216,
@@ -609,22 +608,21 @@
      "approximate_requests": 0
     },
     "system": {
-     "energy_j": 323000.0,
-     "output_tokens": 153216,
-     "requests": 32,
+     "energy_j": 0.0,
+     "output_tokens": 0,
+     "requests": 0,
      "approximate_requests": 0
     },
     "reported_output_tokens": 153216,
     "observed_requests": 32
    },
    "active_energy_since_load_j": 287100.0,
-   "cpu_active_energy_since_load_j": 35900.0,
    "active_seconds_since_load": 1795.0,
    "error": null,
    "electricity_rate": {
-    "basis": "cpu_and_gpu",
-    "wh_per_million_output": 585.593,
-    "cost_per_million_output": 0.18739,
+    "basis": "gpu",
+    "wh_per_million_output": 520.507,
+    "cost_per_million_output": 0.166562,
     "currency": "EUR",
     "approximate": false,
     "requests": 32,
@@ -632,11 +630,10 @@
     "few": false
    },
    "energy_cost_since_load": {
-    "total": 0.03672,
+    "total": 0.03032,
     "gpu": 0.03032,
-    "cpu": 0.0064,
     "currency": "EUR",
-    "basis": "cpu_and_gpu"
+    "basis": "gpu"
    }
   },
   "gpu": {
@@ -675,11 +672,9 @@
    "active": null,
    "last_estimate": null,
    "last_result": null,
-   "output_root": "/var/log/inference-brain/logs/context-probes"
+   "output_root": "C:\\Users\\user\\AppData\\Local\\InferenceBrain\\logs\\context-probes"
   },
   "host": {
-   "cpu_power_w": 20.0,
-   "cpu_source": "hwmon",
    "memory_total_mib": 95862,
    "memory_used_mib": 56422
   },
@@ -690,7 +685,7 @@
     "since_ms": 0
    },
    "sources": {
-    "cpu": "hwmon",
+    "cpu": null,
     "gpu": "counter"
    },
    "persistence": {
@@ -706,9 +701,9 @@
    "generation": 2,
    "last_error": null,
    "pending": false,
-   "catalog_path": "/etc/inference-brain/inference-brain.models.toml",
-   "local_config_path": "/etc/inference-brain/inference-brain.local.toml",
-   "user_catalog_path": "/etc/xdg/inference-brain/catalog.toml"
+   "catalog_path": "C:\\Users\\user\\AppData\\Local\\InferenceBrain\\inference-brain.models.toml",
+   "local_config_path": "C:\\Users\\user\\AppData\\Local\\InferenceBrain\\inference-brain.local.toml",
+   "user_catalog_path": "C:\\Users\\user\\AppData\\Roaming\\inference-brain\\catalog.toml"
   },
   "transition": {
    "generation": 3,
@@ -735,7 +730,7 @@
      "backend": "strata",
      "backend_kind": "strata",
      "backend_runtime": "strata",
-     "backend_program": "~/.local/share/inference-brain/runtimes/strata/bin/server",
+     "backend_program": "C:\\Users\\user\\AppData\\Local\\InferenceBrain\\runtimes\\strata\\bin\\server.exe",
      "hint": "",
      "traits": [
       "moe"
@@ -753,7 +748,7 @@
      "available": true,
      "artifact_available": true,
      "backend_executable": true,
-     "local_path": "~/models/ukisai/Swift-1.5-Qwen3.8-Flash-Next-GSQ-RCO-GGUF/Swift-Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00001-of-00002.gguf",
+     "local_path": "C:\\Users\\user\\models\\ukisai\\Swift-1.5-Qwen3.8-Flash-Next-GSQ-RCO-GGUF\\Swift-Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00001-of-00002.gguf",
      "engine_family": "strata",
      "parallel_slots": null,
      "slot_context": null,
@@ -812,7 +807,7 @@
      "backend": "llama-cpp",
      "backend_kind": "llama-cpp",
      "backend_runtime": "llama-cpp",
-     "backend_program": "~/.local/share/inference-brain/runtimes/llama-cpp/bin/server",
+     "backend_program": "C:\\Users\\user\\AppData\\Local\\InferenceBrain\\runtimes\\llama-cpp\\bin\\server.exe",
      "hint": "",
      "traits": [],
      "capabilities": [],
@@ -826,7 +821,7 @@
      "available": true,
      "artifact_available": true,
      "backend_executable": true,
-     "local_path": "~/models/unsloth/Qwen3.5-2B-GGUF/Qwen3.5-2B-Q4_K_M.gguf",
+     "local_path": "C:\\Users\\user\\models\\unsloth\\Qwen3.5-2B-GGUF\\Qwen3.5-2B-Q4_K_M.gguf",
      "engine_family": "llama-cpp",
      "parallel_slots": null,
      "slot_context": null,
@@ -866,7 +861,7 @@
    ],
    "history_persistence": {
     "status": "writable",
-    "path": "/var/log/inference-brain/logs/telemetry/model-speeds.json",
+    "path": "C:\\Users\\user\\AppData\\Local\\InferenceBrain\\logs\\telemetry\\model-speeds.json",
     "last_saved_ms": 1893499195000,
     "dirty": false,
     "error": null
@@ -9140,17 +9135,17 @@
  },
  "product": {
   "paths": {
-   "root": "~/.local/share/inference-brain",
-   "catalog": "~/.local/share/inference-brain/inference-brain.models.toml",
-   "state": "~/.local/share/inference-brain/product-state.json",
-   "credentials": "~/.local/share/inference-brain/credentials.json",
-   "runtimes": "~/.local/share/inference-brain/runtimes",
-   "models": "~/.local/share/inference-brain/models",
-   "staging": "~/.local/share/inference-brain/staging",
-   "downloads": "~/.local/share/inference-brain/downloads",
-   "logs": "~/.local/share/inference-brain/logs",
-   "feeds": "~/.local/share/inference-brain/feeds",
-   "socket": "$XDG_RUNTIME_DIR/inference-brain/control.sock"
+   "root": "C:\\Users\\user\\AppData\\Local\\InferenceBrain",
+   "catalog": "C:\\Users\\user\\AppData\\Local\\InferenceBrain\\inference-brain.models.toml",
+   "state": "C:\\Users\\user\\AppData\\Local\\InferenceBrain\\product-state.json",
+   "credentials": "C:\\Users\\user\\AppData\\Local\\InferenceBrain\\credentials.json",
+   "runtimes": "C:\\Users\\user\\AppData\\Local\\InferenceBrain\\runtimes",
+   "models": "C:\\Users\\user\\AppData\\Local\\InferenceBrain\\models",
+   "staging": "C:\\Users\\user\\AppData\\Local\\InferenceBrain\\staging",
+   "downloads": "C:\\Users\\user\\AppData\\Local\\InferenceBrain\\downloads",
+   "logs": "C:\\Users\\user\\AppData\\Local\\InferenceBrain\\logs",
+   "feeds": "C:\\Users\\user\\AppData\\Local\\InferenceBrain\\feeds",
+   "socket": "C:\\ProgramData\\IB-3f2a9c1e5b7d40a8c6e2f914\\control.sock"
   },
   "catalog": {
    "toml": "# Synthetic catalog for the desktop fixtures.\n[settings]\ndefault_model = \"strata-swift-1-5-iq3-s\"\ndefault_preset = \"balanced\"\ndefault_port = 8081\ngateway_routing = \"route\"\nmodel_dir = \"~/models\"\n\n[[models]]\nkey = \"strata-swift-1-5-iq3-s\"\ndisplay_name = \"Swift 1.5 IQ3_S\"\nfile = \"ukisai/Swift-1.5-Qwen3.8-Flash-Next-GSQ-RCO-GGUF/Swift-Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00001-of-00002.gguf\"\nbackend = \"strata\"\ncontext = 32768\n\n[[models]]\nkey = \"qwen3-5-2b-q4-k-m\"\ndisplay_name = \"Qwen3.5-2B-Q4_K_M\"\nfile = \"unsloth/Qwen3.5-2B-GGUF/Qwen3.5-2B-Q4_K_M.gguf\"\nbackend = \"llama-cpp\"\ncontext = 4096\n",
@@ -9165,7 +9160,7 @@
      "display_name": "Swift 1.5 IQ3_S",
      "backend": "strata",
      "runtime_id": "strata-0.1.57",
-     "artifact": "~/models/ukisai/Swift-1.5-Qwen3.8-Flash-Next-GSQ-RCO-GGUF/Swift-Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00001-of-00002.gguf",
+     "artifact": "C:\\Users\\user\\models\\ukisai\\Swift-1.5-Qwen3.8-Flash-Next-GSQ-RCO-GGUF\\Swift-Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00001-of-00002.gguf",
      "model_ref": "ukisai/Swift-1.5-Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
      "context": 32768,
      "available": true,
@@ -9180,7 +9175,7 @@
      "display_name": "Qwen3.5-2B-Q4_K_M",
      "backend": "llama-cpp",
      "runtime_id": "llama-cpp-b11960",
-     "artifact": "~/models/unsloth/Qwen3.5-2B-GGUF/Qwen3.5-2B-Q4_K_M.gguf",
+     "artifact": "C:\\Users\\user\\models\\unsloth\\Qwen3.5-2B-GGUF\\Qwen3.5-2B-Q4_K_M.gguf",
      "model_ref": null,
      "context": 4096,
      "available": true,
@@ -9199,16 +9194,16 @@
     "backend": "llama-cpp",
     "label": "llama.cpp (b11960)",
     "version": "b11960",
-    "program": "~/.local/share/inference-brain/runtimes/llama-cpp-b11960/bin/server",
-    "runtime_dir": "~/.local/share/inference-brain/runtimes/llama-cpp-b11960",
+    "program": "C:\\Users\\user\\AppData\\Local\\InferenceBrain\\runtimes\\llama-cpp-b11960\\bin\\server.exe",
+    "runtime_dir": "C:\\Users\\user\\AppData\\Local\\InferenceBrain\\runtimes\\llama-cpp-b11960",
     "ownership": "managed",
     "source": "archive:llama-cpp/b11960",
     "integrity": "0000000000000000000000000000000000000000000000000000000000000000",
     "previous": [
      {
       "version": "b6702",
-      "program": "~/.local/share/inference-brain/runtimes/llama-cpp-b6702/bin/server",
-      "runtime_dir": "~/.local/share/inference-brain/runtimes/llama-cpp-b6702",
+      "program": "C:\\Users\\user\\AppData\\Local\\InferenceBrain\\runtimes\\llama-cpp-b6702\\bin\\server.exe",
+      "runtime_dir": "C:\\Users\\user\\AppData\\Local\\InferenceBrain\\runtimes\\llama-cpp-b6702",
       "source": "archive:llama-cpp/b6702",
       "integrity": "0000000000000000000000000000000000000000000000000000000000000000"
      }
@@ -9219,8 +9214,8 @@
     "backend": "llama-cpp",
     "label": "llama.cpp turboquant (tq-0.3.1)",
     "version": "tq-0.3.1",
-    "program": "~/.local/share/inference-brain/runtimes/llama-cpp-tq-0.3.1/bin/server",
-    "runtime_dir": "~/.local/share/inference-brain/runtimes/llama-cpp-tq-0.3.1",
+    "program": "C:\\Users\\user\\AppData\\Local\\InferenceBrain\\runtimes\\llama-cpp-tq-0.3.1\\bin\\server.exe",
+    "runtime_dir": "C:\\Users\\user\\AppData\\Local\\InferenceBrain\\runtimes\\llama-cpp-tq-0.3.1",
     "ownership": "managed",
     "source": "archive:llama-cpp/tq-0.3.1",
     "integrity": "0000000000000000000000000000000000000000000000000000000000000000",
@@ -9231,8 +9226,8 @@
     "backend": "llama-cpp",
     "label": "llama.cpp turboquant fork",
     "version": "turboquant",
-    "program": "~/.local/share/inference-brain/runtimes/llama-cpp-turboquant/bin/server",
-    "runtime_dir": "~/.local/share/inference-brain/runtimes/llama-cpp-turboquant",
+    "program": "C:\\Users\\user\\AppData\\Local\\InferenceBrain\\runtimes\\llama-cpp-turboquant\\bin\\server.exe",
+    "runtime_dir": "C:\\Users\\user\\AppData\\Local\\InferenceBrain\\runtimes\\llama-cpp-turboquant",
     "ownership": "configured",
     "source": null,
     "integrity": null,
@@ -9243,8 +9238,8 @@
     "backend": "llama-cpp",
     "label": "llama.cpp (b11574)",
     "version": "b11574",
-    "program": "~/.local/share/inference-brain/runtimes/llama-cpp-b11574/bin/server",
-    "runtime_dir": "~/.local/share/inference-brain/runtimes/llama-cpp-b11574",
+    "program": "C:\\Users\\user\\AppData\\Local\\InferenceBrain\\runtimes\\llama-cpp-b11574\\bin\\server.exe",
+    "runtime_dir": "C:\\Users\\user\\AppData\\Local\\InferenceBrain\\runtimes\\llama-cpp-b11574",
     "ownership": "adopted",
     "source": null,
     "integrity": null,
@@ -9255,8 +9250,8 @@
     "backend": "llama-cpp",
     "label": "Own build",
     "version": "mtp-fix",
-    "program": "~/.local/share/inference-brain/runtimes/llama-cpp-mtp-fix/bin/server",
-    "runtime_dir": "~/.local/share/inference-brain/runtimes/llama-cpp-mtp-fix",
+    "program": "C:\\Users\\user\\AppData\\Local\\InferenceBrain\\runtimes\\llama-cpp-mtp-fix\\bin\\server.exe",
+    "runtime_dir": "C:\\Users\\user\\AppData\\Local\\InferenceBrain\\runtimes\\llama-cpp-mtp-fix",
     "ownership": "adopted",
     "source": null,
     "integrity": null,
@@ -9267,8 +9262,8 @@
     "backend": "strata",
     "label": "Strata",
     "version": "0.1.57",
-    "program": "~/.local/share/inference-brain/runtimes/strata-0.1.57/bin/server",
-    "runtime_dir": "~/.local/share/inference-brain/runtimes/strata-0.1.57",
+    "program": "C:\\Users\\user\\AppData\\Local\\InferenceBrain\\runtimes\\strata-0.1.57\\bin\\server.exe",
+    "runtime_dir": "C:\\Users\\user\\AppData\\Local\\InferenceBrain\\runtimes\\strata-0.1.57",
     "ownership": "managed",
     "source": "archive:strata/0.1.57",
     "integrity": "0000000000000000000000000000000000000000000000000000000000000000",
@@ -9279,8 +9274,8 @@
     "backend": "polystrata",
     "label": "PolyStrata",
     "version": "0.9.2",
-    "program": "~/.local/share/inference-brain/runtimes/polystrata-0.9.2/bin/server",
-    "runtime_dir": "~/.local/share/inference-brain/runtimes/polystrata-0.9.2",
+    "program": "C:\\Users\\user\\AppData\\Local\\InferenceBrain\\runtimes\\polystrata-0.9.2\\bin\\server.exe",
+    "runtime_dir": "C:\\Users\\user\\AppData\\Local\\InferenceBrain\\runtimes\\polystrata-0.9.2",
     "ownership": "adopted",
     "source": null,
     "integrity": null,
@@ -9291,8 +9286,8 @@
     "backend": "ninfer",
     "label": "NInfer (0.7.0)",
     "version": "0.7.0",
-    "program": "~/.local/share/inference-brain/runtimes/ninfer-0.7.0/bin/server",
-    "runtime_dir": "~/.local/share/inference-brain/runtimes/ninfer-0.7.0",
+    "program": "C:\\Users\\user\\AppData\\Local\\InferenceBrain\\runtimes\\ninfer-0.7.0\\bin\\server.exe",
+    "runtime_dir": "C:\\Users\\user\\AppData\\Local\\InferenceBrain\\runtimes\\ninfer-0.7.0",
     "ownership": "adopted",
     "source": null,
     "integrity": null,
@@ -9303,8 +9298,8 @@
     "backend": "ninfer",
     "label": "GSQ-RCO",
     "version": "0.7.0-gsq",
-    "program": "~/.local/share/inference-brain/runtimes/ninfer-0.7.0-gsq/bin/server",
-    "runtime_dir": "~/.local/share/inference-brain/runtimes/ninfer-0.7.0-gsq",
+    "program": "C:\\Users\\user\\AppData\\Local\\InferenceBrain\\runtimes\\ninfer-0.7.0-gsq\\bin\\server.exe",
+    "runtime_dir": "C:\\Users\\user\\AppData\\Local\\InferenceBrain\\runtimes\\ninfer-0.7.0-gsq",
     "ownership": "adopted",
     "source": null,
     "integrity": null,
@@ -9315,8 +9310,8 @@
     "backend": "freetoken",
     "label": "FreeToken",
     "version": "0.4.1",
-    "program": "~/.local/share/inference-brain/runtimes/freetoken-0.4.1/bin/server",
-    "runtime_dir": "~/.local/share/inference-brain/runtimes/freetoken-0.4.1",
+    "program": "C:\\Users\\user\\AppData\\Local\\InferenceBrain\\runtimes\\freetoken-0.4.1\\bin\\server.exe",
+    "runtime_dir": "C:\\Users\\user\\AppData\\Local\\InferenceBrain\\runtimes\\freetoken-0.4.1",
     "ownership": "managed",
     "source": "archive:freetoken/0.4.1",
     "integrity": "0000000000000000000000000000000000000000000000000000000000000000",
@@ -9324,7 +9319,7 @@
    }
   ],
   "hardware": {
-   "os": "linux",
+   "os": "windows",
    "architecture": "x86_64",
    "cpu_threads": 16,
    "cpu_name": "AMD Ryzen 7 9800X3D",
@@ -9340,11 +9335,11 @@
    "tools": [
     {
      "name": "git",
-     "path": "/usr/bin/git"
+     "path": "C:\\Program Files\\Git\\cmd\\git.exe"
     },
     {
-     "name": "python3",
-     "path": "/usr/bin/python3"
+     "name": "python",
+     "path": "C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python311\\python.exe"
     }
    ],
    "notes": []
@@ -9526,7 +9521,7 @@
     "resume": null
    },
    "last_event": "switched",
-   "log_dir": "/var/log/inference-brain/logs",
+   "log_dir": "C:\\Users\\user\\AppData\\Local\\InferenceBrain\\logs",
    "last_crash_log_dir": null,
    "startup": {
     "state": "ready",
@@ -9565,9 +9560,9 @@
     "generation": 2,
     "last_error": null,
     "pending": false,
-    "catalog_path": "/etc/inference-brain/inference-brain.models.toml",
-    "local_config_path": "/etc/inference-brain/inference-brain.local.toml",
-    "user_catalog_path": "/etc/xdg/inference-brain/catalog.toml"
+    "catalog_path": "C:\\Users\\user\\AppData\\Local\\InferenceBrain\\inference-brain.models.toml",
+    "local_config_path": "C:\\Users\\user\\AppData\\Local\\InferenceBrain\\inference-brain.local.toml",
+    "user_catalog_path": "C:\\Users\\user\\AppData\\Roaming\\inference-brain\\catalog.toml"
    },
    "transition": {
     "generation": 3,
@@ -9821,7 +9816,7 @@
     "added": true
    },
    {
-    "text": "~/models/ukisai/Swift-1.5-Qwen3.8-Flash-Next-GSQ-RCO-GGUF/Swift-Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00001-of-00002.gguf",
+    "text": "C:\\Users\\user\\models\\ukisai\\Swift-1.5-Qwen3.8-Flash-Next-GSQ-RCO-GGUF\\Swift-Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00001-of-00002.gguf",
     "source": "row",
     "struck": false,
     "added": true

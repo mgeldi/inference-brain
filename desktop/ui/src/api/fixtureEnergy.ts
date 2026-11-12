@@ -47,7 +47,8 @@ export interface EnergyOptions {
 /** The options of a query string; a missing or unknown value is the default. */
 export function energyOptions(search: string): EnergyOptions {
   const query = new URLSearchParams(search);
-  const mode = ENERGY_MODES.find((candidate) => candidate === query.get('energy')) ?? 'on';
+  // The CPU meter reads sysfs: the `windows` scenario's PC records the GPU alone.
+  const mode = ENERGY_MODES.find((candidate) => candidate === query.get('energy')) ?? (query.get('scenario') === 'windows' ? 'nocpu' : 'on');
   return { energy: mode, price: query.get('price') === 'none' ? 'none' : 'set' };
 }
 

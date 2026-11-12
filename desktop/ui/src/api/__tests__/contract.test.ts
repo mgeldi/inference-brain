@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { IbError } from '../api';
 import { FIXTURE_TOKEN, createFixtureApi, type FixtureApi } from '../fixtureApi';
 import { installFixtureChrome, type PageLike } from '../fixtureChrome';
+import { energyOptions } from '../fixtureEnergy';
 import { loadScenario, retarget, scenarioFileNames, shiftEpoch } from '../fixtureData';
 import {
   FIXTURE_SENTINEL,
@@ -79,7 +80,8 @@ describe('the scenario files', () => {
     for (const name of SCENARIO_NAMES) {
       const text = JSON.stringify(await loadScenario(name));
       expect(text, name).not.toContain('ib_test_');
-      expect(text, name).not.toMatch(/\/home\/|\/Users\/|[A-Za-z]:\\\\Users/);
+      // A Windows home is the privacy gate's placeholder `user` (the `windows` scenario's places).
+      expect(text, name).not.toMatch(/\/home\/|\/Users\/|[A-Za-z]:\\\\Users\\\\(?!user\\\\)/);
     }
   });
 });
@@ -195,6 +197,21 @@ describe('the fixture API', () => {
     expect((await api.prefs.get()).ui_size).toBe('compact');
     // An address that names no size leaves the window at the size of today.
     expect(parseFixtureOptions('?scenario=ready').size).toBe('standard');
+  });
+
+  it('the windows scenario is a Windows PC unless the address names another platform', async () => {
+    expect(parseFixtureOptions('?scenario=windows').platform).toBe('windows');
+    expect(parseFixtureOptions('?scenario=ready').platform).toBe('linux');
+    const linux = parseFixtureOptions('?scenario=windows&platform=linux');
+    expect(parseFixtureOptions(fixtureQuery(linux)).platform).toBe('linux');
+    expect(energyOptions('?scenario=windows').energy).toBe('nocpu');
+    expect(energyOptions('?scenario=ready').energy).toBe('on');
+    // The product as the installed daemon on Windows serves it (`scripts/generate-desktop-scenarios.py`).
+    const windows = await loadScenario('windows');
+    expect(windows.product.hardware.os).toBe('windows');
+    expect(windows.product.paths.socket).toMatch(/^C:\\ProgramData\\IB-[0-9a-f]{24}\\control\.sock$/);
+    expect(windows.dashboard?.host?.cpu_source ?? null).toBeNull();
+    expect(windows.dashboard?.host?.cpu_power_w ?? null).toBeNull();
   });
 });
 

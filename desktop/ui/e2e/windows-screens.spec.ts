@@ -1,0 +1,110 @@
+import { expect, test, type Locator, type Page } from '@playwright/test';
+
+import { overflow, ready, settled } from './helpers.ts';
+
+// The screens of the owner's Windows PC that `windows-models.spec.ts` does not open, under the
+// `windows` scenario: the product the installed daemon serves there (os `windows`, its places below
+// %LOCALAPPDATA%, the control socket below %ProgramData%, no CPU power meter, a board that names the
+// engine and no memory of it). Each test says what a Linux document would have hidden.
+
+async function open(page: Page, route: string, lang: 'en' | 'de' = 'en'): Promise<Locator> {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto(`/?scenario=windows&lang=${lang}&mode=simple&theme=dark#${route}`);
+  await ready(page);
+  await settled(page);
+  return page.getByRole('main');
+}
+
+const section = (page: Page, id: string): Locator => page.locator(`section[aria-labelledby="${id}"]`);
+const row = (page: Page, id: string): Locator => page.locator(`[data-setting="${id}"]`);
+
+test('Home: the memory card counts the card as in use and says the driver names no share of it', async ({ page }) => {
+  await open(page, '/');
+  const memory = page.getByRole('main').locator('section:has(#home-memory)');
+  await expect(memory).toContainText('30.1 / 31.8 GB');
+  // The host has the memory figures; the model's share of them is not named on Windows.
+  await expect(memory).toContainText('55.1 / 93.6 GB');
+  await expect(memory).toContainText('The driver does not report GPU memory for this model process.');
+  expect(await overflow(page)).toBe(0);
+});
+
+test('the sidebar meter draws both pools in the grey of "in use" and no CPU figure', async ({ page }) => {
+  await open(page, '/');
+  const meter = page.getByRole('complementary').getByRole('link', { name: /^Memory:/ });
+  await expect(meter).toHaveAccessibleName(/^Memory: GPU 30\.1 of 31\.8 GB; system memory 55\.1 of 93\.6 GB/);
+  // Windows names no memory of the model's processes, on the card or in the machine.
+  await expect(meter.getByRole('img', { name: 'GPU memory: 30.1 of 31.8 GB used; the model’s share is unknown' })).toBeVisible();
+  await expect(meter.getByRole('img', { name: 'System memory: 55.1 of 93.6 GB used; the model’s share is unknown' })).toBeVisible();
+  await expect(meter.locator('[data-meter-legend-unattributed]')).toHaveText('In use');
+  await expect(meter).not.toContainText(' W');
+});
+
+test('Activity: speed is shown, and energy is the GPU alone because Windows has no CPU meter', async ({ page }) => {
+  const main = await open(page, '/activity');
+  await expect(main).toContainText('Answer speed (decoding, main model)');
+  await expect(main).toContainText('tokens per second on average');
+  await expect(main).toContainText('This PC does not report the CPU\'s power, so the total is the GPU alone.');
+  await expect(main).toContainText('GPU only');
+  await expect(main).toContainText('Watts, GPU, as the driver reports it');
+});
+
+test('Energy: the CPU column says "Not reported on this PC" and the total is the GPU', async ({ page }) => {
+  const main = await open(page, '/energy');
+  await expect(main).toContainText('This PC does not report the CPU\'s power, so the total is the GPU alone.');
+  await expect(main.getByText('Not reported on this PC').first()).toBeVisible();
+  await expect(main).toContainText('Cost, GPU');
+});
+
+test('Settings: GPU lending, the models folder and the API speak of this Windows PC', async ({ page }) => {
+  await open(page, '/settings');
+  await expect(row(page, 'lending-now')).toContainText('Nothing is lent.');
+  // The models folder is below %LOCALAPPDATA%, never a Linux place.
+  await expect(page.getByRole('main')).toContainText('C:\\Users\\user\\AppD');
+  await expect(page.getByRole('main')).not.toContainText('~/.local');
+  await expect(page.getByRole('main')).not.toContainText('XDG_RUNTIME_DIR');
+  // The API examples are PowerShell with the per-user socket below %ProgramData%.
+  const api = page.locator('#api');
+  await expect(api).toContainText('Invoke-RestMethod');
+  await expect(api).toContainText("$env:INFERENCE_BRAIN_SOCKET = 'C:\\ProgramData\\IB-3f2a9c1e5b7d40a8c6e2f914\\control.sock'");
+  await expect(api).toContainText('ib.exe');
+  await expect(api).not.toContainText('curl ');
+});
+
+test('Roles: no role is assigned on this PC, and the page says how to add one', async ({ page }) => {
+  const main = await open(page, '/roles');
+  await expect(main).toContainText('No roles yet');
+  await expect(main.getByRole('button', { name: 'Add role' }).first()).toBeEnabled();
+});
+
+test('Setup: the done step names the running model and the check step reads this PC', async ({ page }) => {
+  const main = await open(page, '/wizard');
+  await expect(main.getByRole('heading', { level: 1 })).toContainText('Swift 1.5 IQ3_S');
+  await page.getByRole('button', { name: /Check this PC/ }).click();
+  await expect(main).toContainText('NVIDIA GeForce RTX 5090');
+  await expect(main).toContainText('621.14');
+  // On Windows the step has a WSL2 row; elsewhere it has none.
+  await expect(main).toContainText('WSL2');
+});
+
+test('Hugging Face: the panel searches and draws a result against this card', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('/?scenario=windows&lang=en&mode=simple&theme=dark&hf=fast#/models');
+  await ready(page);
+  await page.getByRole('main').locator('button:has(svg.lucide-plus)').first().click();
+  const panel = page.getByRole('dialog');
+  await expect(panel).toBeVisible();
+  await panel.getByRole('tab').last().click();
+  await expect(panel.getByRole('search')).toBeVisible();
+  await panel.getByRole('searchbox').fill('aster');
+  await panel.getByRole('searchbox').press('Enter');
+  const row = panel.getByRole('region', { name: 'Search results' }).getByRole('listitem').first();
+  await expect(row).toContainText('Q5_K_M');
+  await expect(row.getByRole('img')).toHaveAttribute('aria-label', /is chosen for this PC/);
+});
+
+test('Home: the speed card shows the running model\'s answer speed', async ({ page }) => {
+  await open(page, '/');
+  const speed = section(page, 'home-speed');
+  await expect(speed).toContainText('tokens per second');
+  await expect(speed).toContainText('≈ 128');
+});
