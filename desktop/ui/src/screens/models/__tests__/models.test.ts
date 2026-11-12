@@ -39,9 +39,10 @@ describe('the rows of the ready scenario', () => {
     // The daemon judges every engine by its own rule (T-09G3) and the window draws what it served:
     // a PolyStrata row whose experts the card's cache cannot all hold is `system_memory`; a vLLM
     // row whose weights alone are past its share of the card is `does_not_fit`, and a
-    // `does_not_fit` is said even of a row whose engine is missing; a FreeToken row that moves
-    // weights off the card or states no `--gpu` (no source says where its weights stand), and a
-    // launch the daemon has no figures for (a file not on this PC), stay `unknown`.
+    // `does_not_fit` is said even of a row whose engine is missing; a FreeToken row that states no
+    // knob that moves weights is a resident launch on the first card and fits it; a FreeToken row
+    // that moves weights off the card (no source says where its weights stand), and a launch the
+    // daemon has no figures for (a file not on this PC), stay `unknown`.
     expect(by).toEqual({
       'aster-35b-a3b': ['gpu', 'ready'],
       'borealis-27b': ['unknown', 'ready'],
@@ -51,7 +52,7 @@ describe('the rows of the ready scenario', () => {
       'ember-flash': ['system', 'ready'],
       'fjord-120b': ['too-big', 'attention'],
       'gale-code-24b': ['unknown', 'other'],
-      'halo-e4b': ['unknown', 'ready'],
+      'halo-e4b': ['gpu', 'ready'],
     });
     // AR2 adds the Archive chip: the same three counts, plus the archived cards, which `ready` has none of.
     expect(countsOf(items)).toEqual({ all: 9, ready: 6, attention: 2, archive: 0 });
@@ -145,18 +146,19 @@ describe('narrowing and ordering', () => {
 
   it('by fit: the running model, what fits, system memory, the rest; inside a group the most parameters first', async () => {
     const items = await itemsOf('ready');
-    // Two rows stand in system memory (the offload and the PolyStrata pack), so they share rank 2
-    // and stand by their total parameters (Ember 235, Dune Scout 109; `orders.test.ts` has every rule
-    // of the tie); the two FreeToken rows the daemon cannot place and the row whose file is not here
-    // come next; the vLLM row that is past its share of the card is the last of all, behind the
-    // missing engine.
+    // The two rows that fit the card (Aster 35B, then the resident FreeToken row Halo, which
+    // states no parameters) come first; two rows stand in system memory (the offload and the
+    // PolyStrata pack), so they share rank 2 and stand by their total parameters (Ember 235, Dune
+    // Scout 109; `orders.test.ts` has every rule of the tie); the FreeToken row the daemon cannot
+    // place and the row whose file is not here come next; the vLLM row that is past its share of
+    // the card is the last of all, behind the missing engine.
     expect(ordered(items, 'fit', 'en').map((item) => item.key)).toEqual([
       'strata-swift-1-5-iq3-s',
       'aster-35b-a3b',
+      'halo-e4b',
       'ember-flash',
       'dune-scout-17b',
       'borealis-27b',
-      'halo-e4b',
       'gale-code-24b',
       'cinder-27b-awq',
       'fjord-120b',

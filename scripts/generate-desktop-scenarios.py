@@ -114,17 +114,16 @@ class Rows:
 
     @staticmethod
     def flags(*, dense_gib=None, expert_gib=None, reserve_mib=None, expert_cache=None,
-              kv_resident=None, gpu_utilization=None, cpu_offload_gib=None, moves_weights=False,
-              on_gpu=False):
+              kv_resident=None, gpu_utilization=None, cpu_offload_gib=None, moves_weights=False):
         """The flags of a row's launch, in the MiB the daemon's rules read them in. Only the stated
-        ones are kept: a flag a row states nothing for is a plan that says nothing, and the row's
-        rule answers `unknown` for it. `dense_gib` and `expert_gib` are the two parts of the weights
+        ones are kept: a flag a row states nothing for is a plan that says nothing, and a rule that
+        needs it answers `unknown`. `dense_gib` and `expert_gib` are the two parts of the weights
         a Strata or PolyStrata pack splits the model into, `reserve_mib` the `--vram-reserve-mib`
         the engine leaves free, `expert_cache` its `--expert-cache` word, `kv_resident` the tokens
         of its `--kv-resident`, `gpu_utilization` vLLM's `--gpu-memory-utilization` as the row
-        spells it, `cpu_offload_gib` its `--cpu-offload-gb`, `moves_weights` a FreeToken knob that
-        moves weights off the card (`--moe-strategy`, `--moe-cache-size`, `--memory-ratio`,
-        `--ple-backend`) and `on_gpu` the `--gpu` device index the adapter adds to a launch."""
+        spells it, `cpu_offload_gib` its `--cpu-offload-gb` and `moves_weights` a FreeToken knob
+        that moves weights off the card (`--moe-strategy`, `--moe-cache-size`, `--memory-ratio`,
+        `--ple-backend`)."""
         def mib(gib):
             return round(gib * GIB) // MIB
         stated = {}
@@ -144,15 +143,13 @@ class Rows:
             stated["offload_mib"] = mib(cpu_offload_gib)
         if moves_weights:
             stated["moves_weights"] = True
-        if on_gpu:
-            stated["gpu"] = True
         return stated
 
     def row(self, key, display, repo, *, family, quant, context, size_gib, availability="available",
             offloads=False, vram_mib=None, active_b=None, total_b=None, capabilities=(), measured=False, speed="fast",
             kv="K=q8_0,V=q8_0", on_disk=True, mode_profile=None, dense_gib=None, expert_gib=None,
             reserve_mib=None, expert_cache=None, kv_resident=None, gpu_utilization=None,
-            cpu_offload_gib=None, moves_weights=False, on_gpu=False, file=None, hint=None, path=None,
+            cpu_offload_gib=None, moves_weights=False, file=None, hint=None, path=None,
             archived_at=None, freed_bytes=None, source=None):
         backend_kind, runtime, _label = ENGINES[family]
         row = copy.deepcopy(self.template if measured else self.unmeasured)
@@ -214,7 +211,7 @@ class Rows:
         stated = self.flags(dense_gib=dense_gib, expert_gib=expert_gib, reserve_mib=reserve_mib,
                             expert_cache=expert_cache, kv_resident=kv_resident,
                             gpu_utilization=gpu_utilization, cpu_offload_gib=cpu_offload_gib,
-                            moves_weights=moves_weights, on_gpu=on_gpu)
+                            moves_weights=moves_weights)
         if stated:
             row[LAUNCH_PLAN] = stated  # `served_of` strips this key: the plan is not a wire field
         row["performance_history"]["model"] = key
@@ -255,7 +252,8 @@ def catalog_rows(base):
                  quant="Q5_K_M", context=131072, size_gib=16.8, availability="missing", vram_mib=18944,
                  on_disk=False, mode_profile="qwen38"),
         rows.row("halo-e4b", "Halo E4B", f"{org}/halo-e4b-it-GGUF", family="freetoken", quant="Q8_0",
-                 context=32768, size_gib=4.1, offloads=True, speed="fast"),  # states no `--gpu`: placed nowhere the daemon can see
+                 context=32768, size_gib=4.1, vram_mib=6912,
+                 speed="fast"),  # states no `--gpu` and no knob: a CUDA engine on the first card, a resident launch
     ]
 
 
@@ -560,10 +558,10 @@ def fit_of(row, board):
       without it: a share past what the card will have, or weights, the allowance and the
       projector alone past the share, are `does_not_fit`; everything else is `unknown`. A row with
       no weights on disk (a remote `model_ref`) has nothing to place.
-    * **Stream** (FreeToken): `--gpu` is a device index. A row that states it and no knob that
-      moves weights off the card is a resident launch, with no cache stated (a directory states no
-      dimensions): the block rule speaks, the rest is `unknown`. A row that moves weights, or
-      states no `--gpu`, is `unknown`.
+    * **Stream** (FreeToken): `--gpu` is a device index, and a row that states none runs on the
+      first card. A row that states no knob that moves weights off the card is a resident launch,
+      judged by the Resident rule with the calibration's cache (a directory states no dimensions).
+      A row that moves weights is `unknown`, with no parts.
 
     A row's `vram_estimate_mib` in these scenarios is a round invented size, not the arithmetic;
     the parts are the arithmetic, the same one this script's `preview_of` works out for the
@@ -692,22 +690,14 @@ def share_fit_of(row, board):
 
 
 def stream_fit_of(row, board):
-    """The **Stream** rule (`fit/stream.rs`) of a FreeToken row: `--gpu` is a device index. A row
-    that states it and no knob that moves weights off the card is a resident launch whose cache is
-    unstated (a directory states no model dimensions): the block rule on its weights speaks and
-    the rest is `unknown`. A row that moves weights (`--moe-strategy` and its kin), or that states
-    no `--gpu`, is placed by no rule and is `unknown`, with no parts."""
-    flags = plan_of(row)
-    if flags.get("moves_weights") or not flags.get("gpu"):
+    """The **Stream** rule (`fit/stream.rs`) of a FreeToken row: `--gpu` is a device index, and a
+    row that states none runs on the first card. A row that states no knob that moves weights off
+    the card is a resident launch, judged by the Resident rule; its cache is the calibration's,
+    as a directory states no model dimensions. A row that moves weights (`--moe-strategy` and its
+    kin) is placed by no rule and is `unknown`, with no parts."""
+    if plan_of(row).get("moves_weights"):
         return {"verdict": "unknown", "split": None}
-    fit = resident_fit_of(row, board)
-    if fit["split"] is None:
-        return fit
-    split = dict(fit["split"], kv_mib=None)
-    card = board.get("memory_total_mib")
-    weights = split["weights_gpu_mib"] or split["weights_ram_mib"] or 0
-    blocked = card is not None and weights > card + RAM_BYTES // MIB
-    return {"verdict": "does_not_fit" if blocked else "unknown", "split": split}
+    return resident_fit_of(row, board)
 
 
 # The roles of the catalog: one of each way a request to a role can go (it is served as it is, the model

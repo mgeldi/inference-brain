@@ -599,14 +599,20 @@
      "parallel_slots": null,
      "slot_context": null,
      "artifact_bytes": 4402341478,
-     "offloads_weights": true,
-     "vram_estimate_mib": null,
+     "offloads_weights": false,
+     "vram_estimate_mib": 6912,
      "effective_slots": 1,
      "slot_policy": "split_evenly",
      "prompt_cache_enabled": false,
      "fit": {
-      "verdict": "unknown",
-      "split": null
+      "verdict": "gpu",
+      "split": {
+       "weights_gpu_mib": 4198,
+       "weights_ram_mib": 0,
+       "kv_mib": 512,
+       "projector_mib": 0,
+       "overhead_mib": 2048
+      }
      },
      "runtime_mode_profile": null,
      "performance_history": {

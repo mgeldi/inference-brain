@@ -192,16 +192,17 @@ test('A2: the fixture under "Empfohlen" leads with the model that runs well here
 
   // Swift (the model that runs and the pair the library recommends: 117 tokens per second measured on
   // this PC) and Aster (the daemon's verdict is `gpu`, 128 tokens per second) run well here, Swift
-  // first as the model that runs. The two other rows in system memory answer `medium`, under the 15 tokens
-  // per second this order asks for; the rest have no verdict, no file, no engine, or are past the card.
-  // The two in system memory stand by their total parameters (MS1): Ember 235 billion, Dune Scout 109.
+  // first as the model that runs. Halo fits the card too, with no measured speed, so it follows Aster.
+  // The two other rows in system memory answer `medium`, under the 15 tokens per second this order asks
+  // for; the rest have no verdict, no file, no engine, or are past the card. The two in system memory
+  // stand by their total parameters (MS1): Ember 235 billion, Dune Scout 109.
   const recommended = [
     'Swift 1.5 IQ3_S',
     'Aster 35B-A3B',
+    'Halo E4B',
     'Ember Flash',
     'Dune Scout 17B-16E',
     'Borealis 27B',
-    'Halo E4B',
     'Gale Code 24B',
     'Cinder 27B',
     'Fjord 120B',
@@ -299,15 +300,16 @@ test('A4: the order a person chose is kept like the cards-or-list choice, and th
     }),
   ).toBe('fit');
 
-  // The page stands on the kept order: the model that runs is on top, and the two rows in system
-  // memory follow it, exactly as "Passform" lists them (the larger of the two, Ember, first).
+  // The page stands on the kept order: the model that runs is on top, the two others that fit the
+  // card follow it, and then the two rows in system memory, exactly as "Passform" lists them (the
+  // larger of the two, Ember, first).
   await expect.poll(() => cardModels(page)).toEqual([
     'Swift 1.5 IQ3_S',
     'Aster 35B-A3B',
+    'Halo E4B',
     'Ember Flash',
     'Dune Scout 17B-16E',
     'Borealis 27B',
-    'Halo E4B',
     'Gale Code 24B',
     'Cinder 27B',
     'Fjord 120B',

@@ -205,15 +205,16 @@ describe('the recommended order', () => {
     const items = await itemsOf('ready');
     // Only aster runs well here: the card's verdict is `gpu` and its model history measured 128
     // tokens per second. The two rows in system memory answer `medium`, which is not the 15 tokens
-    // per second this order asks for; the FreeToken rows and the download have no verdict at all.
-    // The two in system memory stand by their total parameters (Ember 235, Dune Scout 109).
+    // per second this order asks for. Halo fits the card too, with no measured speed, so it follows
+    // aster; the FreeToken row that moves weights and the download have no verdict at all. The two
+    // in system memory stand by their total parameters (Ember 235, Dune Scout 109).
     expect(keys(ordered(items, 'recommended', 'en'))).toEqual([
       'strata-swift-1-5-iq3-s',
       'aster-35b-a3b',
+      'halo-e4b',
       'ember-flash',
       'dune-scout-17b',
       'borealis-27b',
-      'halo-e4b',
       'gale-code-24b',
       'cinder-27b-awq',
       'fjord-120b',

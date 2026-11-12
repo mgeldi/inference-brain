@@ -68,6 +68,18 @@ class ScenarioGeneratorTest(unittest.TestCase):
         self.assertIn("lease.json differs", errors)
         self.assertIn("extra.json is not written", errors)
 
+    def test_a_freetoken_row_is_judged_by_the_daemons_stream_rule(self):
+        # `fit/stream.rs`: a row that states no knob that moves weights is a resident launch on the
+        # first card, `--gpu` or not, with the calibration's cache; a row that moves weights is
+        # placed by no rule.
+        rows = {row["key"]: row for row in generator().build()["ready"]["dashboard"]["models"]["models"]}
+        resident = rows["halo-e4b"]
+        self.assertEqual(resident["fit"]["verdict"], "gpu")
+        self.assertEqual(resident["fit"]["split"]["kv_mib"], resident["context"] // 64)
+        self.assertFalse(resident["offloads_weights"])
+        self.assertIsNotNone(resident["vram_estimate_mib"])
+        self.assertEqual(rows["borealis-27b"]["fit"], {"verdict": "unknown", "split": None})
+
     def test_the_data_is_invented(self):
         # The same shapes the privacy gate looks for, and the ones a fixture must never carry.
         patterns = [r"/home/", r"/Users/", r"@[A-Za-z0-9-]+\.", r"https?://", r"\bsk-[A-Za-z0-9]", r"\bghp_", r"ib_(live|test)_"]
