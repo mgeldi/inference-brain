@@ -50,6 +50,8 @@ test('Activity: speed is shown, and energy is the GPU alone because Windows has 
 
 test('Energy: the CPU column says "Not reported on this PC" and the total is the GPU', async ({ page }) => {
   const main = await open(page, '/energy');
+  // The line under the title names only what this PC measures.
+  await expect(main.getByText('What the GPU used and what it cost', { exact: true })).toBeVisible();
   await expect(main).toContainText('This PC does not report the CPU\'s power, so the total is the GPU alone.');
   await expect(main.getByText('Not reported on this PC').first()).toBeVisible();
   await expect(main).toContainText('Cost, GPU');

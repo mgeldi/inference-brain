@@ -6,6 +6,7 @@ import type { Catalog } from './en';
 export const energyDe: Catalog['energy'] = {
   title: 'Energie',
   sub: 'Was CPU und GPU verbraucht haben und was es gekostet hat',
+  subGpu: 'Was die GPU verbraucht hat und was es gekostet hat',
   loading: 'Energieseite wird geladen',
   period: {
     label: 'Zeitraum',

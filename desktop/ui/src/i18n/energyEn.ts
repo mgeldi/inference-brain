@@ -6,6 +6,7 @@
 export const energy = {
   title: 'Energy',
   sub: 'What the CPU and the GPU used and what it cost',
+  subGpu: 'What the GPU used and what it cost',
   loading: 'Loading the energy page',
   period: {
     label: 'Period',

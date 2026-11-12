@@ -5,6 +5,7 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { ReactNode } from 'react';
 
+import { useAppState } from '../../app/AppContext';
 import { Button, IconButton } from '../../components/ui/Button';
 import { Field, Input } from '../../components/ui/Field';
 import { SegmentedControl } from '../../components/ui/SegmentedControl';
@@ -57,12 +58,17 @@ interface EnergyHeadProps {
 export function EnergyHead({ picking, period, nowMs, kind, onKind, onStep, onToday, from, to, error, onFrom, onTo, children }: EnergyHeadProps) {
   const i18n = useI18n();
   const { t, dynamic } = i18n;
+  // A PC whose CPU reports no power (any Windows PC: the meter reads sysfs) records the GPU alone.
+  const gpuOnly = useAppState((state) => {
+    const sources = state.dashboard?.energy?.sources ?? null;
+    return sources !== null && sources.cpu === null && sources.gpu !== null;
+  });
   return (
     <div className="mb-6">
       <div className="flex items-start gap-x-4 gap-y-3 max-[899px]:flex-wrap">
         <div className="min-w-0">
           <h1 className="m-0 text-xl font-semibold">{t('energy.title')}</h1>
-          <p className="m-0 mt-1 text-fg-2">{t('energy.sub')}</p>
+          <p className="m-0 mt-1 text-fg-2">{t(gpuOnly ? 'energy.subGpu' : 'energy.sub')}</p>
         </div>
         {picking ? (
         <div className="ml-auto grid min-w-0 justify-items-end gap-2 max-[899px]:ml-0 max-[899px]:justify-items-start">
