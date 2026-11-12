@@ -58,6 +58,9 @@ pub(super) enum FileRole {
     Projector,
     /// The importance matrix a quantisation was made with.
     ImportanceMatrix,
+    /// A file that goes with a model and starts nothing by itself: a draft head for speculative
+    /// decoding (`mtp-…`, `…-draft…`) or a tokenizer alone.
+    Helper,
 }
 
 /// One file of a repository, as a person sees it.
@@ -555,10 +558,21 @@ fn role_of(name: &str) -> FileRole {
     if lower.contains("imatrix") {
         return FileRole::ImportanceMatrix;
     }
+    if is_helper(&lower) {
+        return FileRole::Helper;
+    }
     if is_shard(&lower) {
         return FileRole::Shard;
     }
     FileRole::Model
+}
+
+/// Whether the file of a lowercase path names itself a draft head or a tokenizer: one of the words
+/// of its name, cut at every mark that is no letter or digit, is `mtp`, `draft` or `tokenizer`.
+fn is_helper(lower: &str) -> bool {
+    let file = lower.rsplit('/').next().unwrap_or(lower);
+    file.split(|ch: char| !ch.is_ascii_alphanumeric())
+        .any(|word| matches!(word, "mtp" | "draft" | "tokenizer"))
 }
 
 /// Whether a lowercase name ends in the `-00001-of-00003.gguf` of a split model.

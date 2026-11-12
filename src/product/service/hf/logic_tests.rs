@@ -456,15 +456,32 @@ fn the_listing_offers_what_a_download_accepts_and_all_of_it() {
 }
 
 #[test]
-fn a_file_is_a_model_a_shard_a_projector_or_an_importance_matrix() {
+fn a_file_is_a_model_a_shard_a_projector_an_importance_matrix_or_a_helper() {
     let files = listing(&json!({ "siblings": [
         sibling("Widget-7B-Q4_K_M.gguf", 4),
         sibling("Widget-7B-Q8_0-00001-of-00003.gguf", 8),
         sibling("mmproj-Widget-7B-f16.gguf", 1),
         sibling("Widget-7B.imatrix.gguf", 2),
         sibling("Widget-7B-of-3.gguf", 5),
+        sibling("mtp-Widget-7B-Q8_0.gguf", 3),
+        sibling("Widget-7B-draft-Q4_K_M.gguf", 1),
+        sibling("Widget-7B-Tokenizer.gguf", 1),
+        sibling("Widget-7B-Smtp-Q4_K_M.gguf", 4),
     ]}));
     let role = |name: &str| files.file(name).map(|file| file.role);
+    // A draft head (an MTP head is a few GiB of an 80 GiB model) or a tokenizer starts nothing.
+    for helper in [
+        "mtp-Widget-7B-Q8_0.gguf",
+        "Widget-7B-draft-Q4_K_M.gguf",
+        "Widget-7B-Tokenizer.gguf",
+    ] {
+        assert_eq!(role(helper), Some(FileRole::Helper), "{helper}");
+    }
+    assert_eq!(
+        role("Widget-7B-Smtp-Q4_K_M.gguf"),
+        Some(FileRole::Model),
+        "a word that only holds `mtp` is no draft head"
+    );
     assert_eq!(role("Widget-7B-Q4_K_M.gguf"), Some(FileRole::Model));
     assert_eq!(
         role("Widget-7B-Q8_0-00001-of-00003.gguf"),

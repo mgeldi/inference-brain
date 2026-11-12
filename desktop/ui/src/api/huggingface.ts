@@ -49,7 +49,7 @@ function word<const W extends readonly [string, ...string[]]>(words: W) {
 }
 
 /** `FileRole` of files.rs: what a GGUF file of a repository is, as far as its name says. */
-export const FILE_ROLES = ['model', 'shard', 'projector', 'importance_matrix'] as const;
+export const FILE_ROLES = ['model', 'shard', 'projector', 'importance_matrix', 'helper'] as const;
 
 /** The name of the credential the hub client reads (`TOKEN_CREDENTIAL`). */
 export const HF_TOKEN_CREDENTIAL = 'huggingface-token';
