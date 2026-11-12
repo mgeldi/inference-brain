@@ -41,11 +41,9 @@ use crate::protocol::to_json;
 use crate::sync::LockExt;
 use crate::units::{Mib, Pid, saturating_u32};
 use std::ffi::OsStr;
-use std::path::Path;
 use std::process::Command;
 use std::process::Stdio;
 use std::sync::Mutex;
-use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
 
 #[derive(Clone)]
@@ -266,29 +264,6 @@ pub(crate) fn energy_mj() -> Option<u64> {
     nvml::handle()?.energy_mj()
 }
 
-/// The counter a model's answers are timed against: [`energy_mj`], and on Windows, which has no
-/// NVML path at all, one bounded `nvidia-smi` read of it. Without it no answer of a model was ever
-/// measured there and the energy page had no average per model. Only the reads of a
-/// running model ask for it; the ledger's second-by-second meter keeps [`energy_mj`] and works the
-/// board out of its power where there is no counter, so an idle daemon spawns nothing more.
-pub(crate) fn answer_energy_mj() -> Option<u64> {
-    if !cfg!(windows) || nvml::handle().is_some() {
-        return energy_mj();
-    }
-    // A driver that refused the counter in the board query is not asked for it again.
-    if !energy_counter_known() {
-        return None;
-    }
-    let answer = run_nvidia_smi(&[
-        "--query-gpu=total_energy_consumption",
-        "--format=csv,noheader,nounits",
-    ]);
-    if matches!(answer, Err(GpuError::Failed(_))) {
-        BOARD_QUERY.fetch_max(1, Ordering::Relaxed);
-    }
-    answer.ok()?.lines().next()?.trim().parse().ok()
-}
-
 /// The cached sample, while it is under a second old. The memory attribution is computed again
 /// for it, as for a fresh one.
 fn fresh_cached_dto(
@@ -337,47 +312,6 @@ fn collect_sample_with_nvidia_smi() -> Result<GpuSample, GpuError> {
     sample_from_outputs(Ok(gpu), Ok(apps))
 }
 
-/// The board queries, fullest first: with the energy counter, without it, and the fields every
-/// driver knows. A row of the shorter ones leaves the missing columns unknown.
-const BOARD_QUERIES: [&str; 3] = [
-    "--query-gpu=index,name,utilization.gpu,utilization.memory,memory.total,memory.used,memory.free,temperature.gpu,power.draw,power.limit,clocks.current.graphics,clocks.current.memory,clocks_event_reasons.active,total_energy_consumption",
-    "--query-gpu=index,name,utilization.gpu,utilization.memory,memory.total,memory.used,memory.free,temperature.gpu,power.draw,power.limit,clocks.current.graphics,clocks.current.memory,clocks_event_reasons.active",
-    "--query-gpu=index,name,utilization.gpu,utilization.memory,memory.total,memory.used,memory.free,temperature.gpu,power.draw,power.limit",
-];
-
-/// The first of [`BOARD_QUERIES`] this process's driver answered; the fullest until one is refused.
-static BOARD_QUERY: AtomicUsize = AtomicUsize::new(0);
-
-/// The board's line, asked with the fullest query the driver answers. A refusal (an exit status:
-/// an unknown field) moves to the next query for good; a timeout or a missing program is the
-/// caller's error.
-fn board_query() -> Result<String, GpuError> {
-    board_query_with(&BOARD_QUERY, |query| {
-        run_nvidia_smi(&[query, "--format=csv,noheader,nounits"])
-    })
-}
-
-/// [`board_query`] on the level `kept` and the runner `ask`, which a test names.
-fn board_query_with(
-    kept: &AtomicUsize,
-    mut ask: impl FnMut(&str) -> Result<String, GpuError>,
-) -> Result<String, GpuError> {
-    loop {
-        let level = kept.load(Ordering::Relaxed).min(BOARD_QUERIES.len() - 1);
-        match ask(BOARD_QUERIES[level]) {
-            Err(GpuError::Failed(_)) if level + 1 < BOARD_QUERIES.len() => {
-                kept.store(level + 1, Ordering::Relaxed);
-            }
-            answer => return answer,
-        }
-    }
-}
-
-/// Whether the driver may know the energy counter: no board query without it has had to be asked.
-fn energy_counter_known() -> bool {
-    BOARD_QUERY.load(Ordering::Relaxed) == 0
-}
-
 #[cfg(test)]
 thread_local! {
     static HOST_NVIDIA_SMI_SPAWNS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
@@ -410,41 +344,6 @@ const PATIENT_TIMEOUT: Duration = Duration::from_millis(4000);
 
 fn run_nvidia_smi_with_timeout(args: &[&str], timeout: Duration) -> Result<String, GpuError> {
     run_nvidia_smi_at(OsStr::new("nvidia-smi"), args, timeout)
-}
-
-/// How long the one look at the installed cards may take. A driver that has not been asked
-/// since boot needs seconds to answer; past this the host reports no cards.
-const INVENTORY_TIMEOUT: Duration = Duration::from_secs(10);
-
-/// The query of the inventory: name, total memory in MiB, driver version and compute capability.
-const INVENTORY_QUERY: &str = "--query-gpu=name,memory.total,driver_version,compute_cap";
-
-/// The query for a driver that does not know `compute_cap`: it refuses the whole line with an
-/// error, so the inventory asks again without the column.
-const INVENTORY_QUERY_WITHOUT_CAPABILITY: &str = "--query-gpu=name,memory.total,driver_version";
-
-/// The cards the `nvidia-smi` at `program` lists, as its `csv,noheader,nounits` text with the
-/// name, total memory in MiB, driver version and compute capability of each: for the one-time
-/// inventory of the host, which names the executable it found. Bounded like every other
-/// `nvidia-smi` call.
-///
-/// A driver that has no `compute_cap` column fails the query; that one failure (an exit status,
-/// not a timeout or a missing program) is answered by the same query without the column, whose
-/// rows are one column shorter. The reader of the rows takes a missing column as not stated. Each
-/// question has its own `INVENTORY_TIMEOUT`, so the call takes twice that at most, and a refused
-/// field answers at once.
-pub(crate) fn inventory_csv(program: &Path) -> Result<String, GpuError> {
-    let ask = |query: &str| {
-        run_nvidia_smi_at(
-            program.as_os_str(),
-            &[query, "--format=csv,noheader,nounits"],
-            INVENTORY_TIMEOUT,
-        )
-    };
-    match ask(INVENTORY_QUERY) {
-        Err(GpuError::Failed(_)) => ask(INVENTORY_QUERY_WITHOUT_CAPABILITY),
-        answer => answer,
-    }
 }
 
 fn run_nvidia_smi_at(
@@ -1077,6 +976,12 @@ pub(crate) fn wait_for_memory_return(
 }
 
 pub(crate) mod lease_holder;
+mod query_ladder;
+
+use query_ladder::board_query;
+#[cfg(test)]
+use query_ladder::board_query_with;
+pub(crate) use query_ladder::{answer_energy_mj, inventory_csv};
 
 #[cfg(test)]
 mod card_memory_tests;

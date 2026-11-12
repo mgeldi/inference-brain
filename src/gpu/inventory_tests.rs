@@ -4,6 +4,7 @@
 use super::*;
 use crate::testkit::backend::write_fake_server;
 use crate::testkit::{PATIENCE, TempDir};
+use std::path::Path;
 
 #[test]
 fn the_inventory_is_what_the_named_nvidia_smi_prints_for_the_card_query() {

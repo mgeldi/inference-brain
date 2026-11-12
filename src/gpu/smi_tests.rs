@@ -1,6 +1,7 @@
 //! The isolated driver helper preserves optional metrics and unavailable WDDM allocations.
 
 use super::*;
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 const BOARD: &str = "0, GPU, 1, 2, 32768, 1024, 31744, 40, 50.0, 575.0";
 
@@ -103,4 +104,27 @@ fn a_driver_that_refuses_the_energy_counter_keeps_the_clocks_and_is_not_asked_ag
     })
     .unwrap();
     assert_eq!(parse_gpu_row(&line).unwrap().memory_total_mib, 32768);
+}
+
+/// A driver reset (TDR) makes `nvidia-smi` refuse every query for a moment. That sample is lost,
+/// and nothing more: the next one asks the full query again and keeps the clocks and the counter.
+#[test]
+fn a_driver_that_refuses_every_query_for_a_moment_loses_no_field_for_good() {
+    let kept = AtomicUsize::new(0);
+    let resetting = board_query_with(&kept, |_| {
+        Err(GpuError::Failed(
+            "couldn't communicate with the NVIDIA driver".into(),
+        ))
+    });
+    assert!(matches!(resetting, Err(GpuError::Failed(_))));
+    assert_eq!(kept.load(Ordering::Relaxed), 0, "no level is kept");
+    let mut asked = Vec::new();
+    let line = board_query_with(&kept, |query| {
+        asked.push(query.to_owned());
+        Ok(format!("{BOARD}, 3030, 14001, 0x0, 123456789"))
+    })
+    .unwrap();
+    assert_eq!(asked.len(), 1);
+    assert!(asked[0].ends_with("total_energy_consumption"));
+    assert_eq!(parse_gpu_row(&line).unwrap().energy_mj, Some(123_456_789));
 }
