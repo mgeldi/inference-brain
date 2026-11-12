@@ -40,7 +40,13 @@ export function familyDesc(i18n: I18n, id: FamilyId): string {
 export function rowEngineName(i18n: I18n, row: Pick<ModelRow, 'backend' | 'backend_kind' | 'engine_family'>): string {
   const family = familyOf(row.backend_kind);
   if (family !== null) return backendName(i18n, row.backend_kind, family.id);
-  return row.backend !== '' ? row.backend : row.engine_family;
+  return engineLabel(i18n, row.backend !== '' ? row.backend : row.engine_family);
+}
+
+/** An engine the daemon names in one word (`status.backend`, a process's `backend`): the kind's name when it is a kind's id, else the word itself. */
+export function engineLabel(i18n: I18n, word: string): string {
+  const family = familyOf(word);
+  return family === null ? word : backendName(i18n, word, family.id);
 }
 
 function escapeForPattern(text: string): string {

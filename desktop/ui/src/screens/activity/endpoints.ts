@@ -48,7 +48,8 @@ function nameOf(dashboard: Dashboard, key: string | null): string | null {
 
 function engineOf(dashboard: Dashboard, key: string | null, fallback: string | null): string | null {
   const row = dashboard.models.models.find((candidate) => candidate.key === key);
-  const label = row === undefined ? '' : row.backend !== '' ? row.backend : row.engine_family;
+  // The kind's id first: the card names it (`engineLabel`), and the catalog's `backend` is a label only where a row wrote one.
+  const label = row === undefined ? '' : row.backend_kind !== '' ? row.backend_kind : row.backend !== '' ? row.backend : row.engine_family;
   return label !== '' ? label : fallback;
 }
 

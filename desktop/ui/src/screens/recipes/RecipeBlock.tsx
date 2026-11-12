@@ -18,6 +18,7 @@ import { Switch } from '../../components/ui/Switch';
 import { Cell, HeadCell, Table } from '../../components/ui/Table';
 import { Tag } from '../../components/ui/Tag';
 import { useI18n } from '../../i18n/react';
+import { rowEngineName } from '../engines/words';
 import type { I18n } from '../../i18n';
 import { MIDDLE_DOT, SPACE } from '../../lib/symbols';
 import type { ModelDetail } from '../model-detail/useModelDetail';
@@ -178,7 +179,7 @@ function RecipeCard({ recipe, fit, detail, facts }: CardProps) {
         <ProvenanceLine recipe={recipe} />
         <AdjustedLine recipe={recipe} fit={fit} thisMib={detail.shown?.gpu.total_mib ?? null} always />
         {engineMatches ? null : (
-          <Note className="mt-1">{t('recipes.block.otherEngine', { measured: recipe.provenance.backend_revision === '' ? recipe.backend : recipe.provenance.backend_revision, engine: detail.row.backend })}</Note>
+          <Note className="mt-1">{t('recipes.block.otherEngine', { measured: recipe.provenance.backend_revision === '' ? recipe.backend : recipe.provenance.backend_revision, engine: rowEngineName(i18n, detail.row) })}</Note>
         )}
       </div>
       {engineMatches ? (

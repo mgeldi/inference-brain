@@ -19,6 +19,7 @@ import { useI18n } from '../../i18n/react';
 import { MIDDLE_DOT, SPACE } from '../../lib/symbols';
 import { BLOCK_LABEL, type ArchiveGate } from '../models/archive';
 import { useRunAction } from '../models/jobs';
+import { rowEngineName } from '../engines/words';
 import { archivedWords } from '../models/words';
 import { headStartOf } from './headStart';
 import type { HeadStart } from './headStart';
@@ -228,7 +229,7 @@ export function DetailHead({
     archived,
   });
   const { row } = detail;
-  const engine = row.backend === '' ? row.engine_family : row.backend;
+  const engine = rowEngineName(i18n, row);
   const size = row.artifact_bytes === null ? null : format.bytes(row.artifact_bytes);
   const facts = [
     ...(detail.runningContext === null ? [] : [t('modelDetail.head.withMemory', { context: kText(i18n, detail.runningContext) })]),

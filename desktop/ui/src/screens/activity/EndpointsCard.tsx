@@ -10,6 +10,7 @@ import { Icon } from '../../components/ui/Icon';
 import { Cell, Columns, HeadCell, Row, Table } from '../../components/ui/Table';
 import { useI18n } from '../../i18n/react';
 import { EN_DASH, MIDDLE_DOT, SPACE } from '../../lib/symbols';
+import { engineLabel } from '../engines/words';
 import { gapReason } from '../home/gapReason';
 import type { EndpointRow } from './endpoints';
 import type { GatewayCounters } from '../../api/activity';
@@ -26,8 +27,9 @@ function Count({ value }: { readonly value: number | null }) {
 }
 
 function Name({ row }: { readonly row: EndpointRow }) {
-  const { t } = useI18n();
-  const facts = [row.model, row.engine].filter((part): part is string => part !== null && part !== '');
+  const i18n = useI18n();
+  const { t } = i18n;
+  const facts = [row.model, row.engine === null ? null : engineLabel(i18n, row.engine)].filter((part): part is string => part !== null && part !== '');
   return (
     <div className="grid grid-cols-[16px_minmax(0,1fr)] items-start gap-x-2.5">
       <StateGlyph name={row.glyph} className="mt-0.5" />
