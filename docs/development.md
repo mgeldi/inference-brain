@@ -1138,9 +1138,10 @@ variable too), installs Node 24 and pnpm 12.16.1, builds the front end
 (`pnpm --dir desktop/ui install --frozen-lockfile`, `pnpm --dir desktop/ui run build`), builds
 `ib.exe` (`cargo build --locked --release --bin ib`), stages it as the sidecar
 `desktop/src-tauri/binaries/ib-x86_64-pc-windows-msvc.exe` (ignored by Git), and runs
-`cargo tauri build --bundles nsis --config ../../packaging/windows/tauri-nsis.conf.json -- --locked --profile desktop-release`
-in `desktop/src-tauri`. That is the profile of the Linux release builds; the CLI adds the
-`custom-protocol` feature itself. The files are uploaded as one artifact,
+`cargo tauri build --bundles nsis --config ../../packaging/windows/tauri-nsis.conf.json -- --locked --profile desktop-release --features custom-protocol`
+in `desktop/src-tauri`. That is the profile of the Linux release builds. The feature is passed
+explicitly: it embeds the built front end (`desktop/ui/dist`) instead of loading the dev server
+(`desktop/src-tauri/Cargo.toml`), and a build without it is a dev build. The files are uploaded as one artifact,
 `inference-brain-windows-x64`, kept for 30 days.
 
 **How `ib.exe` reaches the app.** The overlay `packaging/windows/tauri-nsis.conf.json` switches the
