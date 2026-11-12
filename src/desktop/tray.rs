@@ -350,16 +350,21 @@ fn model_actions(model: &TrayModel) -> Vec<TrayItem> {
 }
 
 /// The model a start means: the one that was killed from outside, else the one the tray shows as
-/// selected. `None` when the daemon names neither: there is nothing to load, and the entry is
-/// disabled rather than a click that answers with an unknown model.
+/// selected, else the catalog's default (WIN-131: with nothing loaded the entry was greyed although
+/// a default was set). `None` when the daemon names none of them: there is nothing to load, and the
+/// entry is disabled rather than a click that answers with an unknown model.
 fn start_key(model: &TrayModel) -> Option<String> {
-    model.failed_model.clone().or_else(|| {
-        model
-            .model_entries
-            .iter()
-            .find(|(_, selected)| *selected)
-            .map(|(key, _)| key.clone())
-    })
+    model
+        .failed_model
+        .clone()
+        .or_else(|| {
+            model
+                .model_entries
+                .iter()
+                .find(|(_, selected)| *selected)
+                .map(|(key, _)| key.clone())
+        })
+        .or_else(|| model.default_model.clone())
 }
 
 /// Who holds the GPU, and the one way to take it back.

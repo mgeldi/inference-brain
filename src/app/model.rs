@@ -163,6 +163,9 @@ pub(crate) struct TrayModel {
     pub daemon_up: bool,
     /// Model a "Start again" after an external kill would load.
     pub failed_model: Option<String>,
+    /// The catalog's default model (`GET /models`' `default_model`): what a start loads when no
+    /// model runs, sleeps or failed. `None` when the list names none.
+    pub default_model: Option<String>,
     /// A reload waits for the card to settle; "Stop" cancels it.
     pub reload_pending: bool,
     pub sleeping: bool,
@@ -235,6 +238,9 @@ impl TrayModel {
             lease,
             daemon_up: true,
             failed_model: facts.failed_model,
+            default_model: models
+                .map(|models| models.default_model.clone())
+                .filter(|key| !key.is_empty()),
             reload_pending: !lent && resume,
             sleeping: facts.sleeping,
             hibernation_policy,
@@ -266,6 +272,7 @@ impl TrayModel {
             lease: None,
             daemon_up: false,
             failed_model: None,
+            default_model: None,
             reload_pending: false,
             sleeping: false,
             hibernation_policy: None,

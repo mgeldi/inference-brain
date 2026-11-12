@@ -293,3 +293,16 @@ fn the_status_and_lease_lines_are_data_that_the_shell_words_in_any_language() {
     assert_eq!(gone.status, tray::StatusLine::NoDaemon);
     assert_eq!(gone.status.english(), gone.status_line);
 }
+
+#[test]
+fn a_daemon_with_nothing_loaded_starts_the_default_model() {
+    // WIN-131: "Start model" was greyed with no model loaded although the catalog names a default.
+    let state = tray::tray_state(&scenario("stopped-by-user"), true);
+    assert!(
+        enabled(&state).contains(&TrayAction::Start {
+            model: "aster-35b-a3b".into()
+        }),
+        "the start loads the default model: {:?}",
+        enabled(&state)
+    );
+}
