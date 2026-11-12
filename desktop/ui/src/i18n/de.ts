@@ -577,7 +577,7 @@ export const de: Catalog = {
     },
     memory: {
       title: 'Speicher',
-      gpu: 'Grafikspeicher (VRAM)',
+      gpu: 'Grafikspeicher',
       gpuUnit: '/ {total} GB',
       gpuSummary: '{used} von {total} GB Grafikspeicher belegt',
       gpuUnreadable: 'Die GPU ließ sich nicht auslesen, darum fehlt ihr Speicher.',
