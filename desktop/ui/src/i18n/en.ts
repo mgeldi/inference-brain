@@ -405,6 +405,7 @@ export const en = {
       needContext: 'Enter a whole number above zero.',
       failed: 'The model was not added: {reason}',
       failedNone: 'The model was not added. Details are in the logs.',
+      taken: 'This file is already the model of “{model}”. Open that card instead of adding the file a second time.',
     },
   },
   error: {

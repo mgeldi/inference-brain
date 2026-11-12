@@ -1,4 +1,4 @@
-//! A file that is already the model of a card is not added as a second card (WIN-144): the catalog
+//! A file that is already the model of a card is not added as a second card: the catalog
 //! is read for a row that names the same file, relative to `model_dir` or absolute, by its real
 //! path, and an archived card does not hold its file.
 
@@ -26,4 +26,16 @@ fn a_file_another_card_names_is_taken_and_an_archived_card_holds_none() {
     // The same card again is the card itself (an archived card that is downloaded again).
     assert_eq!(holder_of_file(&text, &file, "qwen"), None);
     assert_eq!(holder_of_file(&text, &other, "new"), None);
+}
+
+#[test]
+fn the_refusal_names_the_card_for_the_window_to_word() {
+    let refusal = crate::product::ProductError::ModelFileTaken {
+        path: std::path::PathBuf::from("qwen.gguf"),
+        key: "qwen".to_owned(),
+    };
+    assert_eq!(
+        refusal.job_result(),
+        Some(serde_json::json!({"error_code": "model_file_taken", "model": "qwen"}))
+    );
 }

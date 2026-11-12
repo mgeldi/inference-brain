@@ -543,7 +543,10 @@ class Fixture implements FixtureApi, FixtureHandle {
         if (this.dashboardNow !== null) this.showDashboard(this.dashboardNow);
       },
       newJob: (label, status, outcome) => this.newJob(label, status, outcome),
-      refusal: () => this.rejectIfScripted()?.words ?? null,
+      refusal: () => {
+        const refusal = this.rejectIfScripted();
+        return refusal === null ? null : { words: refusal.words, result: refusal.result ?? null };
+      },
     };
   }
 

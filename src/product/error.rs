@@ -572,6 +572,11 @@ impl ProductError {
                 "kept": KeptModel::list(kept),
             })),
             Self::NoModelsOnRuntime { .. } => Some(serde_json::json!({"error_code": "no_models"})),
+            // The card that holds the file, so that the window names it by its own name.
+            Self::ModelFileTaken { key, .. } => Some(serde_json::json!({
+                "error_code": "model_file_taken",
+                "model": key,
+            })),
             Self::MoveOntoItself { .. } => Some(serde_json::json!({"error_code": "same_runtime"})),
             Self::ConfiguredFilesProtected { .. } => {
                 Some(serde_json::json!({"error_code": "configured_files"}))

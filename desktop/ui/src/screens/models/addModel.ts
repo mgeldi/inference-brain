@@ -149,3 +149,15 @@ export function draftOf(
     fields: {},
   };
 }
+
+/**
+ * The card a refused file already belongs to (`model_file_taken`, the result of the failed job), by
+ * its key; `null` for any other refusal. The window names the card itself: the service's sentence
+ * is English and names the key.
+ */
+export function holderOf(result: unknown): string | null {
+  if (typeof result !== 'object' || result === null) return null;
+  const code: unknown = Reflect.get(result, 'error_code');
+  const model: unknown = Reflect.get(result, 'model');
+  return code === 'model_file_taken' && typeof model === 'string' ? model : null;
+}

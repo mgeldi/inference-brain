@@ -404,6 +404,7 @@ export const de: Catalog = {
       needContext: 'Eine ganze Zahl über null eingeben.',
       failed: 'Das Modell wurde nicht hinzugefügt: {reason}',
       failedNone: 'Das Modell wurde nicht hinzugefügt. Details stehen in den Logs.',
+      taken: 'Diese Datei ist schon das Modell von „{model}“. Diese Karte öffnen, statt die Datei ein zweites Mal hinzuzufügen.',
     },
   },
   error: {

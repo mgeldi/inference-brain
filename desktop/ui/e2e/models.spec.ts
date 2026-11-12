@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 import { LANGS, THEMES } from '../src/api/fixtureOptions.ts';
-import { calls, overflow, ready, seriousViolations, settled, shotPath, watch } from './helpers.ts';
+import { calls, overflow, ready, refuseNext, seriousViolations, settled, shotPath, watch } from './helpers.ts';
 
 // The Models screen: structure is asserted, screenshots go to target/desktop-shots/models/ for the
 // visual protocol (`pnpm compare models ready dark`): `models-<scenario>-<theme>-<lang>.png` at
@@ -432,6 +432,22 @@ test.describe('add a model', () => {
     await settled(page);
     await page.screenshot({ path: shotPath('models', 'models', 'add-refused-dark-en') });
     expect(await seriousViolations(page)).toEqual([]);
+  });
+
+  test('a file that is already a card’s model is refused in the window’s language, naming that card', async ({ page }) => {
+    await open(page, 'scenario=windows&lang=de');
+    await page.getByRole('button', { name: 'Modell hinzufügen' }).click();
+    const panel = page.getByRole('dialog', { name: 'Modell hinzufügen' });
+    await panel.getByRole('textbox', { name: /Modelldatei oder -ordner/ }).fill('~/models/Qwen3.5-2B-Q4_K_M.gguf');
+    await panel.getByRole('textbox', { name: 'Name' }).fill('Noch einmal');
+    await refuseNext(page, 'Qwen3.5-2B-Q4_K_M.gguf is already the model `qwen3-5-2b-q4-k-m`', 'job', undefined, {
+      error_code: 'model_file_taken',
+      model: 'qwen3-5-2b-q4-k-m',
+    });
+    await panel.getByRole('button', { name: 'Modell hinzufügen' }).click();
+    const alert = panel.getByRole('alert');
+    await expect(alert).toContainText('Diese Datei ist schon das Modell von „Qwen3.5-2B-Q4_K_M“.');
+    await expect(alert).not.toContainText('already the model');
   });
 
   test('Escape closes it and the focus goes back to the button', async ({ page }) => {

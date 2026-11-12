@@ -155,14 +155,14 @@ export interface WizardHost {
   added(): readonly ModelRow[];
   addRow(row: ModelRow): void;
   newJob(label: string, status: JobSnapshot['status'], outcome?: { result?: unknown; error?: string }): JobSnapshot;
-  /** The scripted refusal of the next mutation, once; `null` when there is none. */
-  refusal(): string | null;
+  /** The scripted refusal of the next mutation, once, with the job's `result`; `null` when there is none. */
+  refusal(): { readonly words: string; readonly result: unknown } | null;
 }
 
 function registerModel(host: WizardHost, draft: ModelDraft): string {
   const label = `Register ${draft.key}`;
   const refused = host.refusal();
-  if (refused !== null) return host.newJob(label, 'failed', { error: refused }).id;
+  if (refused !== null) return host.newJob(label, 'failed', { error: refused.words, result: refused.result }).id;
   const product = host.product();
   if (draft.artifact.endsWith('/missing.gguf')) {
     return host.newJob(label, 'failed', { error: `model file ${draft.artifact} does not exist` }).id;
