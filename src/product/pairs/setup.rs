@@ -49,8 +49,8 @@ pub(crate) trait SetupDoor: Send + Sync {
 pub enum SetupError {
     #[error("`{id}` is not a model and engine pair on this PC's list")]
     UnknownPair { id: String },
-    #[error("`{label}` is set up by hand; the one button cannot do it")]
-    SetUpByHand { label: String },
+    #[error("`{label}` is set up by hand; the one button cannot do it. {summary}")]
+    SetUpByHand { label: String, summary: String },
     #[error(
         "the memory (context) of {asked} tokens is outside the {min} to {max} tokens that `{label}` offers"
     )]
@@ -124,6 +124,7 @@ pub(crate) fn validate(
     else {
         return Err(SetupError::SetUpByHand {
             label: offer.label.clone(),
+            summary: offer.summary.clone(),
         });
     };
     if request.context < offer.min_context || request.context > offer.context {

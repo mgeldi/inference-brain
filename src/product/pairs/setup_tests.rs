@@ -216,6 +216,9 @@ fn a_pair_that_is_set_up_by_hand_is_refused_whatever_the_window_says() {
         matches!(refused, Err(SetupError::SetUpByHand { .. })),
         "{refused:?}"
     );
+    // The refusal carries the card's own sentence, the reason included.
+    let words = refused.map(|_| ()).unwrap_err().to_string();
+    assert!(words.ends_with(&offers[0].summary), "{words}");
 }
 
 #[test]
