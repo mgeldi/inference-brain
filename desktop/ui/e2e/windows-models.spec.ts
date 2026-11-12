@@ -127,3 +127,12 @@ test('another model is judged against the card without the running model, which 
   await expect(main.getByText('Passt', { exact: true }).first()).toBeVisible();
   await expect(main).not.toContainText('Knapp');
 });
+
+test('the card in use has one name on the start page, the sidebar and the model page', async ({ page }) => {
+  // WIN-126: the same 30 GB read "Belegt" in the sidebar, "Nicht zugeordnet" on the start page and
+  // "Andere Apps" on the model page.
+  await page.goto('/?scenario=windows&lang=de&mode=simple&theme=dark#/');
+  await ready(page);
+  await expect(page.getByRole('main')).not.toContainText('Nicht zugeordnet');
+  await expect(page.getByRole('main').getByText('Belegt', { exact: true }).first()).toBeVisible();
+});

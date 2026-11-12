@@ -587,7 +587,7 @@ export const en = {
       gpuUnreadable: 'The GPU could not be read, so its memory is not shown.',
       modelGpuUnknown: 'The driver does not report GPU memory for this model process. Its share of the total is unknown.',
       meterBarUnknown: '{pool}: {used} of {total} {unit} used; the model’s share is unknown',
-      unattributed: 'Not attributed',
+      unattributed: 'In use',
       legendModel: 'Model',
       legendOthers: 'Other apps',
       legendInUse: 'In use',
