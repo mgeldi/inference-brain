@@ -93,6 +93,10 @@ pub(crate) enum ProbeError {
     },
 }
 
+/// The refusal of a row the probe cannot start by its file, beside the error it ends in.
+#[cfg(test)]
+mod model_ref_tests;
+
 #[cfg(test)]
 mod tests {
     use super::*;
