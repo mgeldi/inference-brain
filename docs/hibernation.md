@@ -11,7 +11,8 @@ conversation count, archive size, and the policy for backends without native
 export. The CLI provides `hibernation` and `hibernation settings`.
 
 Preferences live in `$XDG_CONFIG_HOME/inference-brain/hibernation.json`
-(default `~/.config/inference-brain/hibernation.json`).
+(default `~/.config/inference-brain/hibernation.json`; on Windows
+`%LOCALAPPDATA%\inference-brain\hibernation.json`).
 `INFERENCE_BRAIN_HIBERNATION_FILE` selects another private preferences file.
 The control API provides GET/POST `/hibernation`.
 

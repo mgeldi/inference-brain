@@ -163,20 +163,20 @@ pub(crate) fn default_policy_path_in(policy_file: Option<std::ffi::OsString>) ->
     let named = policy_file.filter(|path| !path.is_empty());
     if named.is_none() {
         crate::platform::paths::refuse_in_test_process(
-            "hibernation policy file (~/.config/inference-brain/hibernation.json)",
+            "hibernation policy file (hibernation.json beside app.toml)",
             "set INFERENCE_BRAIN_HIBERNATION_FILE to a file in a directory of the test's own",
         );
     }
     if let Some(path) = named {
         return PathBuf::from(path);
     }
-    let config_dir = std::env::var_os("XDG_CONFIG_HOME")
-        .filter(|path| !path.is_empty())
-        .map(PathBuf::from)
-        .unwrap_or_else(|| {
-            PathBuf::from(std::env::var_os("HOME").unwrap_or_default()).join(".config")
-        });
-    config_dir.join("inference-brain/hibernation.json")
+    beside_app_toml(&crate::app::config::app_config_path())
+}
+
+/// The policy file sits beside `app.toml` on every platform, so a Windows session without `HOME`
+/// gets a per-user absolute path instead of one under the daemon's working directory.
+fn beside_app_toml(app_toml: &Path) -> PathBuf {
+    app_toml.with_file_name("hibernation.json")
 }
 
 fn regular_or_missing(path: &Path) -> Result<bool, PolicyError> {
@@ -398,6 +398,15 @@ mod tests {
     #[should_panic(expected = "a test reached the person's real hibernation policy file")]
     fn a_test_process_is_refused_the_persons_own_policy_file() {
         default_policy_path_in(None);
+    }
+
+    #[test]
+    fn the_default_policy_file_sits_beside_app_toml() {
+        let dir = PathBuf::from("config-home").join("inference-brain");
+        assert_eq!(
+            beside_app_toml(&dir.join("app.toml")),
+            dir.join("hibernation.json")
+        );
     }
 
     #[test]
