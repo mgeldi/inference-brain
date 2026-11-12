@@ -699,6 +699,17 @@ is needed for this route. The NVIDIA driver must be at least 580.65 for CUDA 13 
 12. The recipe checks the driver version and the GPU's compute capability before downloading.
 This route installs the runtime. A prepared model pack and its launch configuration are separate: a candidate's prepare steps make the pack after the model download. Three are shipped (Swift 1.5 IQ3_S, Swift 1.5 IQ3_XXS and Unsloth's UD-IQ4_XS of Qwen3.8 Flash Next); the wizard set up IQ3_S with one click on one PC (RTX 5090 32 GB, driver 621.14, Strata 0.1.57 cuda13, 2026-11-11): files already present were taken over by size, `tools/iq_pack.py` took about 4 s, no step by hand, no MTP. It decoded 112 to 126 tokens per second; the engine held 78.8 GiB of commit and the system-managed page file grew by itself while it loaded. The other two were measured on the same PC on 2026-11-12 (operation guide). UD-IQ4_XS is offered by hand only: its step `iq_pack.py --compat-bf16` needs llama.cpp's gguf-py (`needs = ["gguf-py"]`), which neither archive carries. Not verified on other NVIDIA cards.
 
+llama.cpp's gguf-py, the Python package that `iq_pack.py --compat-bf16` and the MTP tools import, is in
+neither archive. The product fetches it itself (`product::gguf_py`): the eleven files the package
+imports (`gguf-py/LICENSE` and the ten modules of `gguf-py/gguf/`) of llama.cpp commit
+`3cf03257f219afbe7334045ff7c6a06ac68c627d`, one by one from
+`https://raw.githubusercontent.com/ggml-org/llama.cpp/<commit>/gguf-py/<path>`, each held to the size and
+SHA-256 in the product's table (628,504 bytes in all). They are staged below `staging/` and published
+whole as `<data root>/support/gguf-py-3cf0325/gguf-py`; a file of another size or digest stops the
+fetch with its name and both digests and publishes nothing, and a folder whose files all match is used
+without a request. The package is MIT-licensed (Copyright (c) 2023 Georgi Gerganov); its `LICENSE` is
+fetched with it and lies in that folder. The product ships none of its code.
+
 On Windows, the version and import checks for managed archives allow up to 120 seconds each.
 The install job log records check output, elapsed time and the outcome.
 
