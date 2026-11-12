@@ -12,7 +12,7 @@ pub(crate) use atomic::{
     write_atomic_guarded, write_new_guarded,
 };
 mod canonical;
-pub(crate) use canonical::canonical_path;
+pub(crate) use canonical::{canonical_path, ordinary_path};
 mod direct_io;
 pub(crate) use direct_io::{
     direct_io_unsupported, disable_direct_io, discard_cached, enable_direct_io,

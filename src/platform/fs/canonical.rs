@@ -20,3 +20,21 @@ pub(crate) fn canonical_path(path: &Path) -> io::Result<PathBuf> {
         std::fs::canonicalize(path)
     }
 }
+
+/// `path` in its ordinary spelling, with no look at the disk: on Windows a verbatim `\\?\C:\dir`
+/// is `C:\dir` where the ordinary form names the same place (as [`canonical_path`] answers), and
+/// any other path is kept. On Unix it is `path`.
+pub(crate) fn ordinary_path(path: PathBuf) -> PathBuf {
+    #[cfg(windows)]
+    {
+        let simple = dunce::simplified(&path);
+        if simple == path.as_path() {
+            return path;
+        }
+        simple.to_path_buf()
+    }
+    #[cfg(not(windows))]
+    {
+        path
+    }
+}

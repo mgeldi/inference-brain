@@ -1,8 +1,8 @@
 //! `canonical_path`: the resolved place, spelled as a person would spell it.
 
-use super::canonical_path;
+use super::{canonical_path, ordinary_path};
 use crate::testkit::TempDir;
-use std::path::Component;
+use std::path::{Component, PathBuf};
 
 #[test]
 fn the_answer_is_the_place_without_a_verbatim_prefix() {
@@ -38,4 +38,24 @@ fn a_path_that_is_not_there_is_the_error_of_the_system() {
     let error = canonical_path(&temp.join("nothing")).expect_err("nothing is there");
 
     assert_eq!(error.kind(), std::io::ErrorKind::NotFound);
+}
+
+#[test]
+fn an_ordinary_path_drops_only_a_verbatim_prefix_it_can_drop() {
+    let plain = PathBuf::from("data").join("root");
+    assert_eq!(ordinary_path(plain.clone()), plain);
+    #[cfg(windows)]
+    {
+        assert_eq!(
+            ordinary_path(PathBuf::from(r"\\?\C:\data\x\root")),
+            PathBuf::from(r"C:\data\x\root")
+        );
+        // A device name only the verbatim form can name keeps it.
+        let device = PathBuf::from(r"\\?\C:\dir\NUL");
+        assert_eq!(ordinary_path(device.clone()), device);
+        // The product's data root, and so every runtime registered below it, is spelled the
+        // ordinary way.
+        let paths = crate::product::ProductPaths::from_root(PathBuf::from(r"\\?\C:\data\root"));
+        assert_eq!(paths.runtimes, PathBuf::from(r"C:\data\root\runtimes"));
+    }
 }

@@ -19,6 +19,7 @@ use crate::backends::adapter::adapter;
 use crate::backends::builds::{ProbeCtx, ProbeHost, SystemProbeHost};
 use crate::backends::program::Hosting;
 use crate::ident::{self, IdentKind};
+use crate::platform::fs::canonical_path;
 use crate::product::jobs::JobHandle;
 use crate::product::types::{
     InstallPlan, InstallSource, ProductPlatform, RuntimeOwnership, RuntimeRegistration,
@@ -45,7 +46,7 @@ impl ProductService {
             if !path.is_dir() {
                 return Err(ProductError::RuntimeDirectoryMissing { path: path.clone() });
             }
-            registration.runtime_dir = Some(path.canonicalize()?);
+            registration.runtime_dir = Some(canonical_path(path)?);
         }
         match self.registration_of(&registration.id)? {
             // the same registration asked for again: only its block is written (`is_held_as_is`)
@@ -282,7 +283,9 @@ pub(super) fn validate_install_plan(plan: &InstallPlan) -> Result<(), ProductErr
     Ok(())
 }
 
-/// The path an adopted program is registered under, as an absolute path without `.` or `..` parts.
+/// The path an adopted program is registered under, as an absolute path without `.` or `..` parts
+/// and, on Windows, without the verbatim `\\?\` prefix (`canonical_path`): an engine handed a
+/// verbatim path passes it on to tools that cannot read it (FreeToken's C compiler).
 /// What the engine's adapter declares decides (`EngineAdapter::program`), not the file name: a native
 /// program is resolved whole, links included, so that whatever looks beside it finds the build's own
 /// files; the interpreter of a Python environment keeps its own name (`resolved_keeping_name`).
@@ -293,7 +296,7 @@ pub(super) fn resolved_program(backend: &str, program: &Path) -> Result<PathBuf,
     if in_environment {
         resolved_keeping_name(program)
     } else {
-        Ok(program.canonicalize()?)
+        Ok(canonical_path(program)?)
     }
 }
 
@@ -303,14 +306,14 @@ pub(super) fn resolved_program(backend: &str, program: &Path) -> Result<PathBuf,
 /// system interpreter and leave the environment.
 fn resolved_keeping_name(program: &Path) -> Result<PathBuf, ProductError> {
     let (Some(parent), Some(name)) = (program.parent(), program.file_name()) else {
-        return Ok(program.canonicalize()?);
+        return Ok(canonical_path(program)?);
     };
     let parent = if parent.as_os_str().is_empty() {
         Path::new(".")
     } else {
         parent
     };
-    Ok(parent.canonicalize()?.join(name))
+    Ok(canonical_path(parent)?.join(name))
 }
 
 /// The program, relative to the installed files, that the plan installs.

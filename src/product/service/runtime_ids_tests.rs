@@ -166,10 +166,13 @@ fn a_second_adoption_never_replaces_the_first() {
         .registration_of("vllm-unknown")
         .expect("the state file")
         .expect("the first is still registered");
+    // Resolved, and on Windows in the ordinary spelling: an engine handed a `\\?\` path passes it
+    // on to tools that cannot read it.
     assert_eq!(
         held.program,
-        first.canonicalize().expect("the first program")
+        crate::platform::fs::canonical_path(&first).expect("the first program")
     );
+    assert!(!held.program.to_string_lossy().starts_with(r"\\?\"));
     // The same program again is the same adoption: it is taken up, not refused.
     adopt(&service, adoption("vllm-unknown", "vllm", "", &first)).expect("the same program again");
 }

@@ -13,6 +13,7 @@
 //! and is tested that way.
 
 use super::{Cause, ProductError};
+use crate::platform::fs::ordinary_path;
 use crate::platform::paths::refuse_in_test_process;
 use serde::{Deserialize, Serialize};
 use std::ffi::OsString;
@@ -39,6 +40,9 @@ pub struct ProductPaths {
 
 impl ProductPaths {
     pub fn from_root(root: PathBuf) -> Self {
+        // A root in the verbatim form (`\\?\C:\...`, what `canonicalize` answers on Windows)
+        // would reach every runtime registered below it, and tools an engine starts cannot read it.
+        let root = ordinary_path(root);
         Self {
             catalog: root.join("inference-brain.models.toml"),
             state: root.join("product-state.json"),
