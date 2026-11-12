@@ -16,7 +16,7 @@
 use super::reply_value;
 use crate::control_error::Cause;
 use crate::product::ProductError;
-use crate::protocol::error::{ClientError, ErrorBody, PREFLIGHT_BLOCKED};
+use crate::protocol::error::{ClientError, ErrorBody, MEMBER_MISSING, PREFLIGHT_BLOCKED};
 use crate::protocol::preflight::PreflightFacts;
 use crate::protocol::to_value;
 use serde::Serialize;
@@ -29,6 +29,13 @@ pub(super) fn control_error(error: ClientError) -> ProductError {
     match error {
         ClientError::Status(ref reply) => match PreflightRefusal::read(&reply.body) {
             Some(refusal) => ProductError::MemoryPreflightBlocked(Box::new(refusal)),
+            None if ErrorBody::parse(&reply.body)
+                .is_some_and(|body| body.error_code.as_deref() == Some(MEMBER_MISSING)) =>
+            {
+                ProductError::ModelMemberMissing {
+                    message: error.daemon_message().unwrap_or_default(),
+                }
+            }
             None => ProductError::Control {
                 message: error
                     .daemon_message()

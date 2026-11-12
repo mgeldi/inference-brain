@@ -304,6 +304,7 @@ export const en = {
       reason: '{reason}',
       none: 'The background service gave no reason.',
       engine: 'The engine of this model is not on this PC. Under “Engines” it can be set up or taken over from a folder.',
+      member: 'A file the engine needs beside the model file is missing (such as the tokenizer folder). The logs name the file; for a PolyStrata model added from a file, removing the card and adding the file again writes the folder anew.',
       openEngines: 'Set up the engine',
     },
     added: '{model} was added',

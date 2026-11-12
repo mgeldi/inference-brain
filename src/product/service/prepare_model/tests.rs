@@ -562,7 +562,7 @@ fn added(
     }
 }
 
-/// WIN-112: only a PolyStrata GGUF that names no tokenizer folder runs the tool; any other draft is
+/// Only a PolyStrata GGUF that names no tokenizer folder runs the tool; any other draft is
 /// registered as it came, and nothing is started for it.
 #[test]
 fn a_draft_that_needs_no_tokenizer_is_left_as_it_came() {
@@ -614,8 +614,11 @@ fn a_polystrata_gguf_runs_the_runtimes_tokenizer_tool() {
 fn the_row_of_a_polystrata_gguf_names_the_folder_the_tool_wrote() {
     let temp = TempDir::new("poly-tokenizer-row");
     let python = temp.join("python");
-    // -B -E -s <tool> --gguf <model> --out <folder>: the folder is the eighth argument.
-    crate::testkit::backend::write_fake_server(&python, "#!/bin/sh\nmkdir -p \"$8\"\n");
+    // -B -E -s <tool> --gguf <model> --out <work>: as the real tool, it writes `<work>/tokenizer/`.
+    crate::testkit::backend::write_fake_server(
+        &python,
+        "#!/bin/sh\nmkdir -p \"$8/tokenizer\" && touch \"$8/tokenizer/vocab.json\"\n",
+    );
     temp.write("runtime/tools/strata_tokenizer.py", b"# a tool\n");
     let service = service_with(&temp, registration(&temp, "polystrata", python));
     let job = service.inner.jobs.create("add", temp.join("job.log"));
@@ -640,5 +643,8 @@ fn the_row_of_a_polystrata_gguf_names_the_folder_the_tool_wrote() {
         row.fields,
         serde_json::json!({ "args": ["--threads", "8", "--tokenizer", folder] })
     );
-    assert!(folder.is_dir());
+    assert!(
+        folder.join("vocab.json").is_file(),
+        "the row names the folder that holds the files"
+    );
 }

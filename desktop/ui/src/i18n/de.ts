@@ -303,6 +303,7 @@ export const de: Catalog = {
       reason: '{reason}',
       none: 'Der Hintergrunddienst nannte keinen Grund.',
       engine: 'Die Engine dieses Modells ist auf diesem PC nicht da. Unter „Engines“ lässt sie sich einrichten oder aus einem Ordner übernehmen.',
+      member: 'Neben der Modelldatei fehlt eine Datei, die die Engine braucht (etwa der Tokenizer-Ordner). Die Logs nennen die Datei; bei einem PolyStrata-Modell aus einer Datei schreibt Entfernen und erneutes Hinzufügen den Ordner neu.',
       openEngines: 'Engine einrichten',
     },
     added: '{model} wurde hinzugefügt',

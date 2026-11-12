@@ -397,7 +397,7 @@ describe('a start, followed to its end', () => {
   it('keeps the words of any other refusal, and of a call the shell rejected', async () => {
     const store = await started('');
     api.fixture.refuseNext({ words: 'The GPU is lent to another app.', how: 'job' });
-    expect(await runStart(api, store, request)).toEqual({ kind: 'refused', words: 'The GPU is lent to another app.' });
+    expect(await runStart(api, store, request)).toEqual({ kind: 'refused', words: 'The GPU is lent to another app.', code: null });
 
     api.fixture.refuseNext({ words: 'The background service is busy.', how: 'rejection' });
     expect(await runStart(api, store, request)).toEqual({ kind: 'refused', words: 'The background service is busy.' });
@@ -407,6 +407,13 @@ describe('a start, followed to its end', () => {
     const store = await started('');
     api.fixture.refuseNext({ words: 'a switch is already running', how: 'job', result: { ok: false, error: 'a switch is already running', error_code: 'conflict' } });
 
-    expect(await runStart(api, store, request)).toEqual({ kind: 'refused', words: 'a switch is already running' });
+    expect(await runStart(api, store, request)).toEqual({ kind: 'refused', words: 'a switch is already running', code: 'conflict' });
+  });
+
+  it('keeps the code of a model that lacks a file of its folder, for the window to word', async () => {
+    const store = await started('');
+    api.fixture.refuseNext({ words: 'model `poly` missing PolyStrata tokenizer member: vocab.json', how: 'job', result: { error_code: 'member_missing' } });
+
+    expect(await runStart(api, store, request)).toMatchObject({ kind: 'refused', code: 'member_missing' });
   });
 });

@@ -31,10 +31,12 @@ pub(crate) mod archived;
 mod archived_tests;
 mod conditional_unload;
 pub(crate) mod context;
+mod member_missing;
 #[cfg(test)]
 mod preflight_block_tests;
 
 use archived::{MODEL_ARCHIVED, is_archived_refusal};
+use member_missing::{MEMBER_MISSING, is_member_missing};
 
 type Response = (u16, String);
 
@@ -76,8 +78,8 @@ fn reload_error(error: SupervisorError) -> ControlError {
 
 /// The reply of a lifecycle route. A switch the memory preflight refuses is named by its code
 /// (`PREFLIGHT_BLOCKED`) and carries the figures of that check as `preflight_facts`, beside the
-/// unchanged status and words; a switch that named an archived row is named by `model_archived`;
-/// every other refusal is plain.
+/// unchanged status and words; a switch that named an archived row is named by `model_archived`,
+/// one whose model lacks a file its engine needs by `member_missing`; every other refusal is plain.
 pub(crate) fn outcome(result: Result<SwitchOutcome, ControlError>) -> Response {
     match result {
         Ok(outcome) => ok_reply(&outcome),
@@ -88,6 +90,7 @@ pub(crate) fn outcome(result: Result<SwitchOutcome, ControlError>) -> Response {
         // branches on, so the tray, the window and the CLI leave the row out without reading a
         // sentence (rule 3).
         Err(ref error) if is_archived_refusal(error) => error.coded_reply(MODEL_ARCHIVED),
+        Err(ref error) if is_member_missing(error) => error.coded_reply(MEMBER_MISSING),
         Err(error) => error.reply(),
     }
 }

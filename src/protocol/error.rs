@@ -3,6 +3,10 @@ use super::{CAPACITY_REJECTION_BODY, DAEMON_BUSY_MESSAGE};
 use crate::http_lite::{HttpError, StatusReply};
 use serde::{Deserialize, Serialize};
 
+/// The `error_code` of a refused switch whose model lacks a file of its folder that its engine
+/// needs (`control_protocol::member_missing`).
+pub(crate) const MEMBER_MISSING: &str = "member_missing";
+
 /// The `error_code` of the `409` that refuses a switch whose weights cannot fit the machine
 /// (`docs/control-api.md`, "Memory preflight"). The daemon writes it and the clients branch on
 /// it, so both name this one spelling; the words beside it are for people.

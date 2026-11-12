@@ -58,12 +58,15 @@ export function useLoadModel(): LoadModel {
         });
         return;
       }
+      // A file of the model's folder its engine needs is missing: the daemon's sentence names it in
+      // English, for the log.
+      const member = outcome.code === 'member_missing';
       store.dispatch({
         kind: 'toast',
         toast: {
           kind: 'bad',
           title: 'models.refused.title',
-          description: outcome.words === '' ? 'models.refused.none' : 'models.refused.reason',
+          description: member ? 'models.refused.member' : outcome.words === '' ? 'models.refused.none' : 'models.refused.reason',
           values: { model: key, reason: outcome.words },
           modelKey: key,
         },

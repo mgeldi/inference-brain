@@ -6,7 +6,7 @@
 //! file had to run that tool and type the argument (WIN-112). `RegisterModel` now does it for a
 //! PolyStrata GGUF whose row names no tokenizer: before the catalog is touched, the tool runs as the
 //! one step of the preparation runner (`prepare_model::prepare`: the runtime's Python, isolated, an
-//! owned child with a deadline, the job's log and cancellation, and the marker `tokenizer.done` after
+//! owned child with a deadline, the job's log and cancellation, and the marker `tokenizer/vocab.json.done` after
 //! success, so a second add under the same key reuses the folder), and the row gets `--tokenizer`
 //! with the folder. Whether the folder holds what the engine loads is the launch's check, as for a
 //! folder a person names.
@@ -88,6 +88,8 @@ impl ProductService {
             .paths
             .models
             .join(format!("{}.prepared", draft.key));
+        // The tool writes `<out>/tokenizer/`: `--out` is the work folder, the row names the folder
+        // below it.
         let folder = work.join("tokenizer");
         let model = draft.artifact.to_string_lossy().into_owned();
         let run = Run {
@@ -96,9 +98,10 @@ impl ProductService {
                 "--gguf".into(),
                 model,
                 "--out".into(),
-                folder.to_string_lossy().into_owned(),
+                work.to_string_lossy().into_owned(),
             ],
-            makes: folder.clone(),
+            // The file the engine opens first: the step is done when the folder holds it.
+            makes: folder.join("vocab.json"),
         };
         let python = Interpreter {
             program: &registration.program,

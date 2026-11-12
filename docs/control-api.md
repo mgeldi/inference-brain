@@ -904,6 +904,10 @@ started or unloaded for the refusal, and the model that serves keeps serving. Th
 **additive** like the others: a client that reads no `error_code` sees the reply it always saw, and
 every other refusal of the same route stays as it was, with no code key at all.
 
+A start whose model folder lacks a file its engine needs (a PolyStrata `--tokenizer` folder without
+`vocab.json`) carries `"error_code": "member_missing"` beside the same words, which name the file
+and the engine's tool for the log; the window words the refusal in its own language from the code.
+
 ### Memory preflight
 
 Before `POST /switch` stops the running model it checks the launch against the

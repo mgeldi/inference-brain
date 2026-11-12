@@ -250,6 +250,10 @@ pub enum ProductError {
     // ---- catalog and model actions
     #[error("{output}")]
     PreflightFailed { output: String },
+    /// The daemon refused a start because a file of the model's folder that its engine needs is
+    /// missing (`member_missing`); the words are the daemon's.
+    #[error("{message}")]
+    ModelMemberMissing { message: String },
     #[error("model artifact {} does not exist", path.display())]
     ArtifactMissing { path: PathBuf },
     #[error("the model artifact path is missing")]
@@ -572,6 +576,9 @@ impl ProductError {
                 "kept": KeptModel::list(kept),
             })),
             Self::NoModelsOnRuntime { .. } => Some(serde_json::json!({"error_code": "no_models"})),
+            Self::ModelMemberMissing { .. } => {
+                Some(serde_json::json!({"error_code": crate::protocol::error::MEMBER_MISSING}))
+            }
             // The card that holds the file, so that the window names it by its own name.
             Self::ModelFileTaken { key, .. } => Some(serde_json::json!({
                 "error_code": "model_file_taken",

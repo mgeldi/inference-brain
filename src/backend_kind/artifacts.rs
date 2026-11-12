@@ -194,7 +194,7 @@ pub(crate) const STRATA_TOKENIZER_FILES: &[&str] = &[
     "chat_template.jinja",
 ];
 /// What a missing member of that folder is answered with: the tool that writes the whole folder.
-const STRATA_TOKENIZER_HINT: &str = ". Write the folder out of the GGUF with the engine's `tools/strata_tokenizer.py --gguf <model> --out <folder>`";
+const STRATA_TOKENIZER_HINT: &str = ". Write the folder out of the GGUF with the engine's `tools/strata_tokenizer.py --gguf <model> --out <folder>`, and name `<folder>/tokenizer`";
 pub(crate) const STRATA_MTP_FILES: &[&str] =
     &["dense.txt", "dense.bin", "experts.bin", "draft_vocab.bin"];
 
