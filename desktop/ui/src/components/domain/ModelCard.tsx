@@ -109,9 +109,11 @@ export function ModelCard({
               </button>
             )}
           </h3>
-          <span className="block truncate font-mono text-code leading-[18px] text-fg-3" title={repo}>
-            {repo}
-          </span>
+          {repo === '' ? null : (
+            <span className="block truncate font-mono text-code leading-[18px] text-fg-3" title={repo}>
+              {repo}
+            </span>
+          )}
           {stateLabel === undefined ? null : <span className="sr-only">{stateLabel}</span>}
         </div>
         {action === undefined ? null : <div className="relative z-1 flex-none">{action}</div>}

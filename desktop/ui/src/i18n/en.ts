@@ -224,6 +224,7 @@ export const en = {
       prompt: '{rate}\u00a0t/s\u00a0prompt',
       sessions: { one: '{count}\u00a0session', other: '{count}\u00a0sessions' },
       none: 'Not measured yet',
+      plain: 'About {rate} tokens per second',
       hint: 'Average over every session measured on this PC with this model\'s current launch settings',
     },
     view: { label: 'View', cards: 'Cards', list: 'List' },

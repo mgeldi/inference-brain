@@ -300,6 +300,13 @@ describe('the quiet line under a model', () => {
     expect(measuredLineOf(item('b', { speed: { decode: 61.2, prompt: null, sessions: 2 } }), en)?.text).toBe('⌀ 61 t/s decode · 2 sessions');
   });
 
+  it('says only the decode speed in a sentence in the simple mode, and nothing without it', () => {
+    expect(measuredLineOf(item('a', { speed: { decode: 128, prompt: 2_048, sessions: 1 } }), en, true)?.text).toBe('About 128 tokens per second');
+    expect(measuredLineOf(item('a', { speed: { decode: 8.42, prompt: 172.6, sessions: 4 } }), de, true)?.brief).toBe('Etwa 8,4 Tokens pro Sekunde');
+    expect(measuredLineOf(item('b', {}), en, true)).toBeUndefined();
+    expect(measuredLineOf(item('c', { speed: { decode: null, prompt: 3_000, sessions: 2 } }), en, true)).toBeUndefined();
+  });
+
   it('says "not measured yet" for a model nobody measured, and nothing for a card that can have no measurement', () => {
     expect(measuredLineOf(item('a', {}), en)?.text).toBe('Not measured yet');
     expect(measuredLineOf(item('a', {}), en)?.brief).toBe('Not measured yet');

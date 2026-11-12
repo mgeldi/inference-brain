@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { LineChart } from '../charts/LineChart';
+import { ModelCard } from '../domain/ModelCard';
 import { TokenField } from '../domain/TokenField';
 import { FitLabel } from '../state/FitLabel';
 import { InlineEmpty } from './EmptyState';
@@ -65,6 +66,19 @@ describe('fit_label_wraps_to_two_lines', () => {
     expect(html).toContain('line-clamp-2');
     expect(html).not.toContain('truncate');
     expect(html).toContain(`title="${words}"`);
+  });
+});
+
+describe('model_card_repo_line_is_optional', () => {
+  const fit = { gpuGb: 8, ramGb: 0, label: 'Fits' };
+  const verdict = { tone: 'good' as const, label: 'Fits' };
+
+  it('draws the repo slug when there is one and no empty line when there is none', () => {
+    const named = renderToStaticMarkup(<ModelCard state="ready" name="Aster" repo="acme-labs/Aster" fit={fit} verdict={verdict} tags={[]} />);
+    const plain = renderToStaticMarkup(<ModelCard state="ready" name="Aster" repo="" fit={fit} verdict={verdict} tags={[]} />);
+
+    expect(named).toContain('acme-labs/Aster');
+    expect(plain).not.toContain('font-mono');
   });
 });
 

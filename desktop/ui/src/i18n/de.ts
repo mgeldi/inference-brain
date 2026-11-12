@@ -223,6 +223,7 @@ export const de: Catalog = {
       prompt: '{rate}\u00a0t/s\u00a0Prompt',
       sessions: { one: '{count}\u00a0Sitzung', other: '{count}\u00a0Sitzungen' },
       none: 'Noch nicht gemessen',
+      plain: 'Etwa {rate} Tokens pro Sekunde',
       hint: 'Durchschnitt aller Sitzungen, die auf diesem PC mit den aktuellen Starteinstellungen des Modells gemessen wurden',
     },
     view: { label: 'Ansicht', cards: 'Karten', list: 'Liste' },

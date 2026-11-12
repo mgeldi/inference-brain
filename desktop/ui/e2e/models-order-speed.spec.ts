@@ -379,7 +379,7 @@ for (const lang of ['en', 'de'] as const) {
     const words = WORDS[lang];
     const line = LINE[lang];
     const seen = await watch(page, baseURL ?? '');
-    await open(page, `scenario=ready&lang=${lang}&view=cards`);
+    await open(page, `scenario=ready&lang=${lang}&view=cards&mode=expert`);
     await publish(page, { ...OWNER, 'halo-e4b': { performance_history: { status: 'unavailable', history: null } } });
 
     // Three cards say what was measured: the one the scenario measured once, and the two published.
@@ -415,6 +415,15 @@ for (const lang of ['en', 'de'] as const) {
     expect(seen.foreign).toEqual([]);
   });
 }
+
+test('M6: the simple mode says the decode speed in a sentence and nothing for a model nobody measured', async ({ page }) => {
+  await open(page, 'scenario=ready&lang=en&view=cards');
+  await publish(page, OWNER);
+  await expect(cardOf(page, 'Ember Flash').locator('[data-measured]')).toHaveText(/^About 173 tokens per second$/, { useInnerText: true });
+  await expect(cardOf(page, 'Gale Code 24B').locator('[data-measured]')).toHaveCount(0);
+  await expect(cards(page).filter({ hasText: 'Not measured yet' })).toHaveCount(0);
+  await expect(cards(page).filter({ hasText: /Q4_K|MoE|⌀/ })).toHaveCount(0);
+});
 
 test('M6: in a narrow window the line wraps inside the card and nothing overflows, in German and in the pseudo-locale', async ({ page, baseURL }) => {
   const seen = await watch(page, baseURL ?? '');

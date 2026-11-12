@@ -254,6 +254,9 @@ describe('the words of a row', () => {
     expect(tagsOf(aster, en)).toEqual(['Q4_K_XL', 'MoE · 3B active', 'Images', 'llama.cpp']);
     expect(tagsOf(cinder, en)).toEqual(['AWQ 4-bit', { label: 'vLLM', missing: true }]);
     expect(tagsOf({ ...cinder, row: { ...cinder.row, quant: 'unspecified' } }, en)).toEqual([{ label: 'vLLM', missing: true }]);
+    // the simple mode's card leaves the format and the mixture of experts to the expert
+    expect(tagsOf(aster, en, true)).toEqual(['Images', 'llama.cpp']);
+    expect(tagsOf(cinder, en, true)).toEqual([{ label: 'vLLM', missing: true }]);
   });
 
   it('one action per row, from where it stands', async () => {

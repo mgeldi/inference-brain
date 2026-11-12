@@ -109,12 +109,15 @@ export function defaultTagOf(item: ModelItem, i18n: I18n): string | undefined {
   return item.isDefault ? i18n.t('models.tag.default') : undefined;
 }
 
-/** Quant, MoE, vision and the engine; an engine that is not installed is the dashed tag. */
-export function tagsOf(item: ModelItem, i18n: I18n): readonly (string | { readonly label: string; readonly missing: true })[] {
+/**
+ * Quant, MoE, vision and the engine; an engine that is not installed is the dashed tag. `plain` (the
+ * simple mode's card) leaves the quant and the MoE tag out: they are for the expert, who reads them.
+ */
+export function tagsOf(item: ModelItem, i18n: I18n, plain = false): readonly (string | { readonly label: string; readonly missing: true })[] {
   const { row } = item;
   const tags: (string | { readonly label: string; readonly missing: true })[] = [];
-  if (row.quant !== '' && row.quant !== 'unspecified') tags.push(row.quant);
-  if (row.traits.includes('moe') || row.architecture === 'moe') {
+  if (!plain && row.quant !== '' && row.quant !== 'unspecified') tags.push(row.quant);
+  if (!plain && (row.traits.includes('moe') || row.architecture === 'moe')) {
     tags.push(
       row.active_parameters_b === null
         ? i18n.t('models.tag.moe')
@@ -128,9 +131,9 @@ export function tagsOf(item: ModelItem, i18n: I18n): readonly (string | { readon
 }
 
 /** A card's tags: the default model's first, then the row's own. */
-export function cardTagsOf(item: ModelItem, i18n: I18n): ReturnType<typeof tagsOf> {
+export function cardTagsOf(item: ModelItem, i18n: I18n, plain = false): ReturnType<typeof tagsOf> {
   const mark = defaultTagOf(item, i18n);
-  return mark === undefined ? tagsOf(item, i18n) : [mark, ...tagsOf(item, i18n)];
+  return mark === undefined ? tagsOf(item, i18n, plain) : [mark, ...tagsOf(item, i18n, plain)];
 }
 
 /** A speed in tokens per second the way a person reads it: whole from ten up (`3,635`), a tenth below (`8,4`). */
@@ -152,11 +155,18 @@ export interface MeasuredLine {
  * (the German `⌀ 173 t/s Decode · 3.635 t/s Prompt · 26 Sitzungen`), the averages over every session
  * of the model, or `Not measured yet`. A row whose backend exposes no speed measurements, and an
  * archived card, have no line: nothing will ever be measured of them, or it is no model to judge.
+ * `plain` (the simple mode's card) says only the decode speed in a sentence, and nothing when it is not known.
  */
-export function measuredLineOf(item: ModelItem, i18n: I18n): MeasuredLine | undefined {
+export function measuredLineOf(item: ModelItem, i18n: I18n, plain = false): MeasuredLine | undefined {
   if (item.archived || !measurable(item.row)) return undefined;
   const hint = i18n.t('models.measured.hint');
   const measured = measuredOf(item.row);
+  if (plain) {
+    const decode = measured?.decode ?? null;
+    if (decode === null) return undefined;
+    const sentence = i18n.t('models.measured.plain', { rate: speedText(decode, i18n) });
+    return { text: sentence, brief: sentence, hint };
+  }
   if (measured === null) {
     const none = i18n.t('models.measured.none');
     return { text: none, brief: none, hint };
