@@ -4,22 +4,135 @@
 //! as `Err`.
 use super::*;
 
-/// A credential name no other test or user shares, removed when the guard goes.
-struct Scratch(String);
+/// The names of this module's test credentials, prefix and all: `platform-test-<label>-<pid>`.
+const SCRATCH_PREFIX: &str = "platform-test-";
+
+/// One test at a time in the store: an enumeration, a write and a read of other names at the same
+/// moment answered a read right after its write with "there is none" (WIN-82), so the tests of this
+/// module take turns.
+static STORE: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+/// A credential name no other test or user shares, removed when the guard goes; it holds the store
+/// for its test while it lives.
+struct Scratch(
+    String,
+    #[expect(dead_code, reason = "held for the turn")] std::sync::MutexGuard<'static, ()>,
+);
 
 impl Scratch {
     fn new(label: &str) -> Self {
-        let name = format!("platform-test-{label}-{}", std::process::id());
+        use crate::sync::LockExt;
+        let turn = STORE.lock_recover();
+        static SWEPT: std::sync::Once = std::sync::Once::new();
+        SWEPT.call_once(sweep_leftovers);
+        let name = format!("{SCRATCH_PREFIX}{label}-{}", std::process::id());
         delete(&name).unwrap();
-        Self(name)
+        Self(name, turn)
     }
 }
 
 impl Drop for Scratch {
     fn drop(&mut self) {
-        // best effort: a leftover test credential is harmless and the next run replaces it
-        let _ = delete(&self.0);
+        // A removal that fails is said, not swallowed: the name stays in the person's store (WIN-110).
+        if let Err(error) = delete(&self.0) {
+            eprintln!("the test credential {} was not removed: {error}", self.0);
+        }
     }
+}
+
+/// The scratch credentials earlier runs left in the store of the person running the tests (WIN-110,
+/// WIN-82): a run that was killed (a timeout, Ctrl-C, a closed terminal) never reaches `Drop`, and
+/// the process id in a name is not used again, so each such run left its names for good. Once per
+/// test process, every scratch name whose process is gone is removed; a name of a run that still
+/// runs (another test binary at the same time) is left alone.
+fn sweep_leftovers() {
+    for name in scratch_names() {
+        let pid = name
+            .rsplit_once('-')
+            .and_then(|(_, pid)| pid.parse::<u32>().ok());
+        let running = pid.is_some_and(|pid| {
+            pid == std::process::id()
+                || crate::platform::process::alive(crate::units::Pid::from(pid))
+        });
+        if !running && let Err(error) = delete(&name) {
+            eprintln!("the leftover test credential {name} was not removed: {error}");
+        }
+    }
+}
+
+/// The names (without the product's `InferenceBrain/` prefix) of the scratch credentials in the
+/// store, read with `CredEnumerateW` and its filter; none when the store has none or refuses.
+fn scratch_names() -> Vec<String> {
+    use windows_sys::Win32::Security::Credentials::CredEnumerateW;
+    let filter: Vec<u16> = format!("InferenceBrain/{SCRATCH_PREFIX}*")
+        .encode_utf16()
+        .chain(Some(0))
+        .collect();
+    let mut count = 0_u32;
+    let mut records: *mut *mut CREDENTIALW = std::ptr::null_mut();
+    // SAFETY: `filter` is NUL-terminated and outlives the call; on success the call stores in
+    // `records` an array of `count` records it allocated, which `CredFree` releases below.
+    if unsafe { CredEnumerateW(filter.as_ptr(), 0, &mut count, &mut records) } == 0
+        || records.is_null()
+    {
+        return Vec::new();
+    }
+    let length = usize::try_from(count).unwrap_or(0);
+    // SAFETY: `records` points at `count` record pointers, valid until the `CredFree` below.
+    let pointers = unsafe { std::slice::from_raw_parts(records, length) };
+    let names = pointers
+        .iter()
+        .filter_map(|record| {
+            // SAFETY: each pointer of the array is a live record of the same allocation.
+            let target = unsafe { (**record).TargetName };
+            // SAFETY: a record's target is a NUL-terminated UTF-16 string of the same allocation.
+            let text = unsafe { wide_text(target) };
+            text.strip_prefix("InferenceBrain/").map(str::to_owned)
+        })
+        .collect();
+    // SAFETY: `records` came from `CredEnumerateW`, which asks for `CredFree`; this is its only release.
+    unsafe { CredFree(records.cast()) };
+    names
+}
+
+/// The text of a NUL-terminated UTF-16 string.
+///
+/// # Safety
+///
+/// `text` is null or points at a NUL-terminated UTF-16 string that stays valid for the call.
+unsafe fn wide_text(text: *const u16) -> String {
+    if text.is_null() {
+        return String::new();
+    }
+    let mut length = 0;
+    // SAFETY: the string is NUL-terminated (the caller's promise), so every unit up to the NUL is readable.
+    while unsafe { *text.add(length) } != 0 {
+        length += 1;
+    }
+    // SAFETY: the `length` units before the NUL were just read.
+    String::from_utf16_lossy(unsafe { std::slice::from_raw_parts(text, length) })
+}
+
+#[test]
+fn a_scratch_credential_a_killed_run_left_is_removed_by_the_next_run() {
+    // The name a run whose process has ended left: the id of a child that has exited.
+    let mut child = std::process::Command::new("cmd.exe")
+        .args(["/c", "exit"])
+        .spawn()
+        .unwrap();
+    let gone = child.id();
+    child.wait().unwrap();
+    let mine = Scratch::new("kept-while-running");
+    let left = format!("{SCRATCH_PREFIX}left-by-a-killed-run-{gone}");
+    write(&left, b"x").unwrap();
+    assert!(scratch_names().contains(&left), "the enumeration sees it");
+    write(&mine.0, b"y").unwrap();
+    sweep_leftovers();
+    assert_eq!(read(&left).unwrap(), None, "the sweep removed it");
+    assert!(
+        read(&mine.0).unwrap().is_some(),
+        "a running process keeps its own"
+    );
 }
 
 /// What `read` answered, for a failure message: `None`, `Some` with the value's length, or the
