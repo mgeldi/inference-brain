@@ -8,6 +8,7 @@
 // panel "Add model" has. While its setup runs the row's button leads to that progress.
 import { Download, Rocket } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { useEffect } from 'react';
 import { useNavigate } from 'react-router';
 
 import type { JobSnapshot, ModelRow, Pair, PurposeList } from '../../api';
@@ -24,6 +25,7 @@ import { useI18n } from '../../i18n/react';
 import { bytesText } from '../models/words';
 import type { WizardAsk } from '../wizard/nav';
 import { compactWords } from '../wizard/pairWords';
+import { forgetStarted, readStarted, startedStateOf } from './interruptedSetup';
 import { pairSuggestionsOf, runningSetupOf } from './pairRows';
 import { CELL, GRID } from './suggestionGrid';
 
@@ -48,10 +50,12 @@ function summaryOf(pair: Pair, i18n: I18n): string {
 interface RowProps {
   readonly pair: Pair;
   readonly running: JobSnapshot | null;
+  /** Its setup was running when the app ended (WIN-124): the row offers to continue it. */
+  readonly interrupted: boolean;
   readonly onGet: (pair: Pair) => void;
 }
 
-function PairRow({ pair, running, onGet }: RowProps) {
+function PairRow({ pair, running, interrupted, onGet }: RowProps) {
   const i18n = useI18n();
   const { t } = i18n;
   const api = useApi();
@@ -66,6 +70,10 @@ function PairRow({ pair, running, onGet }: RowProps) {
     running !== null ? (
       <Button size="sm" busy aria-label={t('recipes.suggestions.settingUpNamed', { model: pair.label })} onClick={openSetup}>
         {t('recipes.suggestions.settingUp')}
+      </Button>
+    ) : oneButton && interrupted ? (
+      <Button size="sm" icon={Rocket} aria-label={t('recipes.suggestions.resumeNamed', { model: pair.label })} onClick={openSetup}>
+        {t('recipes.suggestions.resume')}
       </Button>
     ) : oneButton ? (
       <Button size="sm" icon={Rocket} aria-label={t('recipes.suggestions.setUpNamed', { model: pair.label })} onClick={openSetup}>
@@ -115,6 +123,7 @@ function PairRow({ pair, running, onGet }: RowProps) {
       </div>
       <div role="row">
         <div role="cell" className="px-4 pb-3 pl-[42px] text-xs leading-4 text-fg-3">
+          {oneButton && interrupted && running === null ? <span className="block text-warn-fg">{t('recipes.suggestions.interrupted')}</span> : null}
           {compactWords(i18n, pair)}
         </div>
       </div>
@@ -136,6 +145,10 @@ interface PairSuggestionsProps {
 export function PairSuggestions({ lists, jobs, rows, onGet, empty }: PairSuggestionsProps) {
   const { t } = useI18n();
   const pairs = pairSuggestionsOf(lists, rows);
+  const started = startedStateOf(readStarted(), jobs);
+  useEffect(() => {
+    if (started.kind === 'ended') forgetStarted();
+  }, [started.kind]);
   if (pairs.length === 0) return <>{empty}</>;
   return (
     <TableFrame role="table" aria-label={t('recipes.suggestions.pairsLabel')}>
@@ -157,7 +170,13 @@ export function PairSuggestions({ lists, jobs, rows, onGet, empty }: PairSuggest
         </div>
       </div>
       {pairs.map((pair) => (
-        <PairRow key={pair.id} pair={pair} running={runningSetupOf(pair, jobs)} onGet={onGet} />
+        <PairRow
+          key={pair.id}
+          pair={pair}
+          running={runningSetupOf(pair, jobs)}
+          interrupted={started.kind === 'interrupted' && started.pair === pair.id}
+          onGet={onGet}
+        />
       ))}
     </TableFrame>
   );

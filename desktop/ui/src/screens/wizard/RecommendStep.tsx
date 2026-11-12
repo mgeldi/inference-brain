@@ -14,6 +14,7 @@ import { Note } from '../../components/ui/Note';
 import { useI18n } from '../../i18n/react';
 import { wordsOfRejection } from '../engines/jobs';
 import { planBuildWords } from '../engines/words';
+import { startedBy } from '../recipes/interruptedSetup';
 import type { Nav } from './nav';
 import { EngineGroups } from './EngineGroups';
 import { PairCard } from './PairCard';
@@ -70,7 +71,7 @@ function RecommendChoice({ product, nav }: { readonly product: ProductSnapshot; 
     setRefusal(null);
     // The step stays busy once the job is answered: it is left when the snapshot carries the job, and a
     // second click in between would only be refused ("a setup is already running").
-    api.pairs.setUp(request).then(nav.setup.track, (rejection: unknown) => {
+    api.pairs.setUp(request).then(startedBy(request.id, nav.setup.track), (rejection: unknown) => {
       setRefusal(wordsOfRejection(rejection));
       setStarting(false);
     });

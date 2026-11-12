@@ -13,6 +13,7 @@ import { Note } from '../../components/ui/Note';
 import { useI18n } from '../../i18n/react';
 import { wordsOfRejection } from '../engines/jobs';
 import { bytesText } from '../models/words';
+import { startedBy } from '../recipes/interruptedSetup';
 import { CancelSetupDialog } from './CancelSetupDialog';
 import type { Nav } from './nav';
 import { requestOf } from './pairs';
@@ -124,7 +125,7 @@ function Ended({ product, nav, view }: Props) {
     setRetrying(true);
     setRefusal(null);
     // busy until the snapshot carries the new job and the step shows it (a click in between would be refused)
-    api.pairs.setUp(request).then(nav.setup.track, (rejection: unknown) => {
+    api.pairs.setUp(request).then(startedBy(request.id, nav.setup.track), (rejection: unknown) => {
       setRefusal(wordsOfRejection(rejection));
       setRetrying(false);
     });
