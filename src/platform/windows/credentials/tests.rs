@@ -22,6 +22,16 @@ impl Drop for Scratch {
     }
 }
 
+/// What `read` answered, for a failure message: `None`, `Some` with the value's length, or the
+/// error. Never the value's bytes, which stand for a secret.
+fn shown(answer: &io::Result<Option<String>>) -> String {
+    match answer {
+        Ok(None) => "Ok(None)".to_owned(),
+        Ok(Some(value)) => format!("Ok(Some(<{} bytes>))", value.len()),
+        Err(error) => format!("Err({error})"),
+    }
+}
+
 #[test]
 fn the_target_is_the_product_prefix_and_the_name_ending_in_nul() {
     let expected: Vec<u16> = "InferenceBrain/HF_TOKEN\0".encode_utf16().collect();
@@ -45,10 +55,11 @@ fn a_credential_that_is_not_there_reads_as_the_stores_own_none() {
 
     // N-1: this is the answer that is the first start. `CredReadW` failing with `ERROR_NOT_FOUND`
     // is the store saying "there is no credential of that name", and nothing else says it.
+    let answer = read(&scratch.0);
     assert!(
-        matches!(read(&scratch.0), Ok(None)),
-        "the store's own \"there is none\": {:?}",
-        read(&scratch.0)
+        matches!(answer, Ok(None)),
+        "the store's own \"there is none\": {}",
+        shown(&answer)
     );
 }
 
@@ -60,11 +71,8 @@ fn a_credential_with_no_value_is_no_value_and_no_miss() {
     // A credential that carries no bytes is a read the caller must not answer with `""`: an empty
     // token is a guarded port that 401s everyone and says nothing. It is never `Ok(None)` either,
     // which would start a fresh token over a store that did answer.
-    assert!(
-        !matches!(read(&scratch.0), Ok(Some(_)) | Ok(None)),
-        "no value is a refusal: {:?}",
-        read(&scratch.0)
-    );
+    let answer = read(&scratch.0);
+    assert!(answer.is_err(), "no value is a refusal: {}", shown(&answer));
 }
 
 #[test]
@@ -72,10 +80,14 @@ fn bytes_that_are_no_text_are_a_refusal_that_names_no_bytes() {
     let scratch = Scratch::new("not-utf8");
 
     write(&scratch.0, &[0xff, 0xfe]).unwrap();
-    let refused = read(&scratch.0)
-        .err()
-        .unwrap_or_else(|| panic!("bytes that are no text are a read error, never a value"));
-    let words = refused.to_string();
+    let answer = read(&scratch.0);
+    let words = match &answer {
+        Err(refused) => refused.to_string(),
+        Ok(_) => panic!(
+            "bytes that are no text are a read error, never a value: {}",
+            shown(&answer)
+        ),
+    };
     assert!(
         !words.contains("\u{fffd}"),
         "the bytes of the secret are not in the words: {words}"
@@ -95,10 +107,11 @@ fn the_longest_value_is_stored_and_one_byte_more_is_refused_before_any_write() {
     let error = write(&scratch.0, &vec![b'x'; MAX_BLOB_BYTES + 1]).unwrap_err();
 
     assert!(matches!(error, WriteError::TooLong), "{error}");
+    let answer = read(&scratch.0);
     assert!(
-        matches!(read(&scratch.0), Ok(None)),
-        "one byte more was refused before any write: {:?}",
-        read(&scratch.0)
+        matches!(answer, Ok(None)),
+        "one byte more was refused before any write: {}",
+        shown(&answer)
     );
 }
 
@@ -108,10 +121,11 @@ fn delete_removes_a_credential_and_a_second_delete_still_succeeds() {
     write(&scratch.0, b"value").unwrap();
 
     delete(&scratch.0).unwrap();
+    let answer = read(&scratch.0);
     assert!(
-        matches!(read(&scratch.0), Ok(None)),
-        "a deleted credential is the store's own none: {:?}",
-        read(&scratch.0)
+        matches!(answer, Ok(None)),
+        "a deleted credential is the store's own none: {}",
+        shown(&answer)
     );
 
     delete(&scratch.0).unwrap();
