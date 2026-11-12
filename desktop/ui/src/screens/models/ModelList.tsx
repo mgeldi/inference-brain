@@ -2,6 +2,7 @@
 // window gives up Context and Engine, then Size, then Format (`ROW_COLUMN_HIDING`); the header and
 // the `<col>`s give them up with the cells. The name column takes what the others leave, and a
 // name or a verdict that is longer than its room truncates with its tooltip.
+import { shownQuant } from '../../lib/quant';
 import type { LiveState } from '../../app/liveState';
 import { ModelRow, ROW_COLUMN_HIDING, type ModelRowData } from '../../components/domain/ModelRow';
 import { Cell, HeadCell, Table, TableFrame } from '../../components/ui/Table';
@@ -49,7 +50,7 @@ function rowOf(item: ModelItem, markGb: number, i18n: ReturnType<typeof useI18n>
     state: item.glyph,
     name: item.name,
     secondary,
-    quant: item.row.quant,
+    quant: shownQuant(item.row),
     sizeText: archived ? '' : (sizeText(item, i18n) ?? ''),
     engine: engineOf(item, i18n),
     fit: { gpuGb: item.fit.gpuGb, ramGb: item.fit.ramGb, doesNotFit: item.fit.doesNotFit, markGb, label: barLabel(item, i18n) },

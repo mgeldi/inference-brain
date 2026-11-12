@@ -2,6 +2,7 @@
 // the catalog), a selected row, and the keys in the footer. A Radix dialog gives the scrim, the
 // focus trap and Esc; the list is a listbox the input drives with `aria-activedescendant`, so the
 // focus never leaves the field. Focus returns to whatever opened it.
+import { shownQuant } from '../lib/quant';
 import { Search as SearchIcon, TriangleAlert } from 'lucide-react';
 import { Dialog } from 'radix-ui';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
@@ -58,7 +59,7 @@ function Row({ entry, id, selected, onChoose, onHover }: RowProps) {
         ) : null}
       </span>
       <span className="flex items-center gap-2.5">
-        {entry.kind === 'model' && entry.row.quant !== '' ? <Tag className="max-[639px]:hidden">{entry.row.quant}</Tag> : null}
+        {entry.kind === 'model' && shownQuant(entry.row) !== '' ? <Tag className="max-[639px]:hidden">{shownQuant(entry.row)}</Tag> : null}
         {bytes === null ? null : <span className="text-fg-2 tabular-nums">{format.bytes(bytes)}</span>}
         {shortcut === undefined ? null : <Kbd aria-hidden="true">{t(shortcut)}</Kbd>}
       </span>

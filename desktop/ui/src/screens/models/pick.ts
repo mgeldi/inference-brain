@@ -11,6 +11,7 @@
 // the daemon says does not fit stays behind the toggle with its reason and can still be chosen: the
 // verdict is an estimate, and a start of such a row goes through the memory check (the modal), as the
 // Load of the Models screen does. Pure, so that a test can run it over every scenario file.
+import { shownQuant } from '../../lib/quant';
 import type { ModelPickerWords } from '../../components/domain/ModelPicker';
 import { searchTextOf, type PickerMark, type PickerOption } from '../../components/domain/pickerList';
 import type { GlyphName } from '../../components/state/glyphs';
@@ -99,7 +100,7 @@ function glyphOf(item: ModelItem, readiness: Readiness): GlyphName {
 
 /** Quant, context and engine, in the order a row shows them; the ones the row does not have are left out. */
 function factsOf(item: ModelItem, i18n: I18n): readonly string[] {
-  return [item.row.quant, contextText(item.row.context, i18n), engineOf(item, i18n)].filter((fact) => fact !== '');
+  return [shownQuant(item.row), contextText(item.row.context, i18n), engineOf(item, i18n)].filter((fact) => fact !== '');
 }
 
 /** The picker's row for `item`. */

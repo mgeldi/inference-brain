@@ -2,6 +2,7 @@
 // from the catalog (`i18n`) and the served figures, so that a component holds none and a test can
 // read the English and the German of a row without drawing it. The archived card's line and the
 // lines of the archive dialog live here for the same reason: the dialog draws what these say.
+import { shownQuant } from '../../lib/quant';
 import type { LiveState } from '../../app/liveState';
 import type { FitTone } from '../../components/state/FitLabel';
 import type { GlyphName } from '../../components/state/glyphs';
@@ -149,7 +150,7 @@ export function defaultTagOf(item: ModelItem, i18n: I18n): string | undefined {
 export function tagsOf(item: ModelItem, i18n: I18n, plain = false): readonly (string | { readonly label: string; readonly missing: true })[] {
   const { row } = item;
   const tags: (string | { readonly label: string; readonly missing: true })[] = [];
-  if (!plain && row.quant !== '' && row.quant !== 'unspecified') tags.push(row.quant);
+  if (!plain && shownQuant(row) !== '') tags.push(shownQuant(row));
   if (!plain && (row.traits.includes('moe') || row.architecture === 'moe')) {
     tags.push(
       row.active_parameters_b === null

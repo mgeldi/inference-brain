@@ -5,6 +5,7 @@
 // where a card sits; the actions are the head's own (`headModel.ts`), with Test and Stop beside them
 // and the switch moved to the name and the menu. Pure: everything is worked out here from the
 // dashboard, the speed samples and the head model, so a test can run every state in both languages.
+import { shownQuant } from '../../lib/quant';
 import type { Dashboard, TelemetryHistory } from '../../api';
 import type { GlyphName } from '../../components/state/glyphs';
 import { borrowerHoldsGpu, loadingPercent, type LiveKind, type LiveState } from '../../app/liveState';
@@ -217,7 +218,7 @@ function subOf(input: StripInput, i18n: I18n): string | null {
   if (row === undefined) return null;
   const context = contextOf(dashboard, row).totalTokens;
   const parts: readonly (string | null)[] = [
-    row.quant === 'unspecified' ? null : row.quant.trim(),
+    shownQuant(row) === '' ? null : shownQuant(row),
     parametersOf(row.display_name),
     context === null ? null : t('home.strip.context', { size: tokensShort(context, format, t('unit.thousand')) }),
     engineOf(row, i18n),

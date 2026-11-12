@@ -264,3 +264,13 @@ describe('the words of the picker', () => {
     expect(all).not.toMatch(/(?<!\p{L})(du|dein|deine|Sie|Ihre|Ihr)(?!\p{L})/u);
   });
 });
+
+describe('the facts of an option', () => {
+  it('shows no "unspecified" quantisation', async () => {
+    // WIN-140: a file that states no quantisation read "unspecified" in the role picker.
+    const [first] = await itemsOf('ready');
+    if (first === undefined) throw new Error('the ready scenario has rows');
+    const unnamed: ModelItem = { ...first, row: { ...first.row, quant: 'unspecified' } };
+    expect(optionOf(unnamed, EN, 'assign').facts.join(' ')).not.toContain('unspecified');
+  });
+});

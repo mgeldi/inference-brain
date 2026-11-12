@@ -4,6 +4,7 @@
 // word the start says and whether it can be pressed is `headStart.ts`; `HeadActions` draws that.
 // The head's "more" menu is the archive's door: "Archive…" for a card that has its model, and the
 // two ways back ("Download again", "Choose file…") for a card whose data is gone.
+import { shownQuant } from '../../lib/quant';
 import { Ellipsis, Power } from 'lucide-react';
 import { DropdownMenu } from 'radix-ui';
 import { useState } from 'react';
@@ -234,7 +235,7 @@ export function DetailHead({
   const facts = [
     ...(detail.runningContext === null ? [] : [t('modelDetail.head.withMemory', { context: kText(i18n, detail.runningContext) })]),
     engine,
-    [row.quant, size].filter((part): part is string => part !== null && part !== '').join(`${SPACE}${MIDDLE_DOT}${SPACE}`),
+    [shownQuant(row), size].filter((part): part is string => part !== null && part !== '').join(`${SPACE}${MIDDLE_DOT}${SPACE}`),
   ].filter((fact) => fact !== '');
   return (
     <div className="mb-6 flex items-start gap-4 max-[699px]:flex-wrap" data-archived={archived ? '' : undefined}>
