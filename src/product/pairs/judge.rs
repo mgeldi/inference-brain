@@ -16,7 +16,9 @@
 //!    card and whose experts fit system memory. **This is a rule of the recommendation only**: the
 //!    shared offload verdict counts every weight in system memory and none on the card, so it cannot
 //!    judge this placement, and the row of the model gets `placement.moe_experts_in_ram` when it is
-//!    set up.
+//!    set up. A prepared model (Strata) is judged by its floor, and the card figure it is offered
+//!    with is the Pack rule's (`launcher::fit::pack::card_holds_mib`) for the row its setup writes:
+//!    its engine fills the card with experts, and the model list says the same of that row.
 //! 3. `Processor`: the whole model in system memory. It is the only placement of a PC with no card
 //!    whose memory is known, and the last one tried on a PC whose card cannot hold the model in
 //!    either of the other ways (a small card still has a processor and memory to run on). It carries
@@ -277,15 +279,36 @@ fn with_experts(offer: &Offer, kv: KvSize, pools: &Pools, card: u64) -> Option<P
     ladder(offer).find_map(|context| {
         let card_part = card_part(experts, kv, context);
         (in_memory && card_part <= card_budget).then(|| {
+            let on_card = prepared_card_mib(offer, pools, card, context).unwrap_or(card_part);
             placement(
                 PlacementKind::ExpertsInMemory,
                 offer,
                 context,
-                Some(card_part),
+                Some(on_card),
                 Some(expert_mib),
             )
         })
     })
+}
+
+/// What a prepared model keeps on the card at `context`, MiB: the Pack rule's placement of the row
+/// its setup writes (the screen reserve `{reserve}`, the expert cache `auto` filling what the card
+/// has left) on the card emptied, which is the figure the model list shows for that row once it is
+/// set up. `card_part` is only the least the card must hold; the engine takes the rest for experts.
+/// `None` for a model that does not prepare, or that the rule does not place.
+fn prepared_card_mib(offer: &Offer, pools: &Pools, card: u64, context: u32) -> Option<u64> {
+    offer.prepares().then_some(())?;
+    let figures = PackFigures {
+        reserve_mib: Some(card_reserve(card)),
+        ..pack_figures(offer, context)?
+    };
+    let memory = MemoryFacts::of(&MemoryReading {
+        total_mib: Some(card),
+        free_mib: Some(card),
+        ram_total_mib: pools.ram_mib,
+        holding: Holding::Absent,
+    });
+    pack::card_holds_mib(figures, &memory)
 }
 
 /// What the shared tensors, the allowance and the cache hold on the card at `context`, MiB.

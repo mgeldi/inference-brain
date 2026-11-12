@@ -32,7 +32,8 @@ function segmentsOf(rail: RailModel, i18n: I18n): readonly RailSegment[] {
   return PARTS.filter(({ part }) => (part === 'over' ? rail.parts.over > 0 : true)).map(({ part, kind, label }) => ({
     kind,
     amount: rail.drawn[part] / MIB_PER_GIB,
-    label: t(`modelDetail.rail.${label}`),
+    // While this model runs and the host names none of its memory, the card's use is not "other programs".
+    label: t(part === 'other' && rail.inUseMib !== null ? 'modelDetail.rail.inUse' : `modelDetail.rail.${label}`),
     valueText: format.number(rail.parts[part] / MIB_PER_GIB, 1),
   }));
 }
@@ -76,6 +77,7 @@ export function verdictWords(rail: RailModel, i18n: I18n): VerdictWords {
         reason: null,
       };
     case 'unknown':
+      if (verdict.why === 'no-estimate' && rail.plan !== null) return planWords(rail, rail.plan, i18n);
       return {
         state: 'unknown',
         statement: t('modelDetail.rail.unknown'),
@@ -85,20 +87,36 @@ export function verdictWords(rail: RailModel, i18n: I18n): VerdictWords {
   }
 }
 
+/** The served need of the saved row, and what the card has in use while the model runs: two figures, each named. */
+function planWords(rail: RailModel, plan: NonNullable<RailModel['plan']>, i18n: I18n): VerdictWords {
+  const { t } = i18n;
+  const card = gbText(i18n, plan.cardMib);
+  return {
+    state: plan.verdict === 'gpu' ? 'ready' : 'half',
+    statement: plan.ramMib > 0 ? t('modelDetail.rail.plan', { card, ram: gbText(i18n, plan.ramMib) }) : t('modelDetail.rail.planCard', { card }),
+    meta:
+      rail.inUseMib === null
+        ? null
+        : t('modelDetail.rail.inUseMeta', { used: gbText(i18n, rail.inUseMib), total: gbText(i18n, rail.capacityMib ?? 0) }),
+    reason: null,
+  };
+}
+
 function Pools({ rail }: { readonly rail: RailModel }) {
   const i18n = useI18n();
   const { t, format } = i18n;
   const known = rail.totalMib !== null;
+  const measured = !known && rail.inUseMib !== null;
   const capacity = rail.capacityMib;
   const gpuSummary =
-    capacity === null || !known
+    capacity === null || !(known || measured)
       ? t('modelDetail.rail.summaryUnknown')
-      : t('modelDetail.rail.summary', { used: gbText(i18n, rail.usedMib), total: gbText(i18n, capacity) });
+      : t(known ? 'modelDetail.rail.summary' : 'modelDetail.rail.summaryInUse', { used: gbText(i18n, rail.usedMib), total: gbText(i18n, capacity) });
   return (
     <>
       <MemoryRail
         pool={capacity === null ? t('modelDetail.rail.gpuUnknown') : t('modelDetail.rail.gpu', { size: gbText(i18n, capacity) })}
-        used={known ? format.number(rail.usedMib / MIB_PER_GIB, 1) : DASH}
+        used={known || measured ? format.number(rail.usedMib / MIB_PER_GIB, 1) : DASH}
         capacityText={t('unit.gigabyte')}
         capacity={(capacity ?? 0) / MIB_PER_GIB}
         segments={segmentsOf(rail, i18n)}

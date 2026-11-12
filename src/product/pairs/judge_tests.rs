@@ -40,6 +40,13 @@ fn card_need(offer: &Offer, tokens: u32) -> u64 {
     estimate_total(offer, offer.size_bytes.expect("a size"), tokens)
 }
 
+/// What a prepared model's row keeps on a `card_mib` card: the least the card must hold, the
+/// screen reserve the setup writes, and the experts, as many as the card has room for.
+fn prepared_card(offer: &Offer, dense: u64, experts: u64, card_mib: u64) -> u64 {
+    let least = estimate_total(offer, dense, 32_768) + 1_024.max(card_mib / 16);
+    (least + experts).min(card_mib)
+}
+
 fn card_budget(card_mib: u64) -> u64 {
     card_mib - 1_024.max(card_mib / 16)
 }
@@ -109,11 +116,14 @@ fn a_prepared_model_is_placed_with_its_experts_in_memory_above_its_floor_only() 
     let placed = at(16 * GIB, 48_000).expect("above both thresholds");
     assert_eq!(placed.kind, PlacementKind::ExpertsInMemory);
     let dense = offer.header.dense_bytes.expect("dense bytes");
-    assert_eq!(placed.card_mib, Some(estimate_total(offer, dense, 32_768)));
+    let experts = (offer.size_bytes.expect("a size") - dense) / MIB;
+    // The engine fills the card with experts: the card holds the least it must, the screen reserve
+    // the setup writes and as many experts as fit, the figure the model list shows for that row.
     assert_eq!(
-        placed.ram_mib,
-        Some((offer.size_bytes.expect("a size") - dense) / MIB)
+        placed.card_mib,
+        Some(prepared_card(offer, dense, experts, 16 * GIB))
     );
+    assert_eq!(placed.ram_mib, Some(experts));
     assert!(
         at(16 * GIB, 47_999).is_none(),
         "system memory is below its threshold"
@@ -136,8 +146,13 @@ fn a_model_in_shards_puts_its_dense_bytes_on_the_card_and_all_the_rest_in_memory
     let placed = judge::place(offer, &Pools::of(&machine_mib(16 * GIB, 64 * GIB)))
         .expect("the dense bytes fit the card");
     assert_eq!(placed.kind, PlacementKind::ExpertsInMemory);
-    // The card holds the dense bytes alone: with the table in it, the model would not be placed.
-    assert_eq!(placed.card_mib, Some(estimate_total(offer, dense, 32_768)));
+    // The card holds the dense bytes and the experts its cache takes, never the table: with the
+    // table in it, the model would not be placed.
+    let experts = (total - dense - table) / MIB;
+    assert_eq!(
+        placed.card_mib,
+        Some(prepared_card(offer, dense, experts, 16 * GIB))
+    );
     assert!(dense + table > 16 * GIB * MIB);
     // System memory holds the other shard's experts; the table is read from disk and stands in
     // neither pool.

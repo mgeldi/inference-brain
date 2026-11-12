@@ -1690,7 +1690,10 @@ stated_on = "2026-11-11"
 
 The recommendation places a prepared model with its shared tensors on the card and the rest in system
 memory (`experts_in_memory`), when both thresholds are reached; without a floor there is none. The
-pair's hardware class (`needs_ram_mib`, `needs_card_mib`) follows the floor.
+pair's hardware class (`needs_ram_mib`, `needs_card_mib`) follows the floor. The card figure the
+offer states (`placement.card_mib`) is what the row the setup writes keeps on the card, by the same
+Pack rule the model list judges that row with: its engine fills what the card has left with
+experts, so a 32 GB card reads as used in full and the offer and the model's card say one figure.
 
 | Key | Type | Required | Default | Meaning |
 | --- | --- | --- | --- | --- |

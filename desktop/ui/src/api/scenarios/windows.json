@@ -9730,9 +9730,9 @@
   },
   "max_context": null,
   "gpu": {
-   "total_mib": 32768,
-   "free_mib": 32768,
-   "held_by_model_mib": 0
+   "total_mib": 32607,
+   "free_mib": 1785,
+   "held_by_model_mib": null
   },
   "ram": {
    "total_mib": 95862,

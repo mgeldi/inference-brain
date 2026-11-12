@@ -199,6 +199,27 @@ pub(crate) fn placed(
     }
 }
 
+/// What a placed launch keeps on the card, in MiB: the card parts of [`placed`] added up (the
+/// weights the card holds with the experts its cache takes, the KV window, the projector and the
+/// overhead), the figure the model list draws for the row. `None` for a launch that is not placed.
+/// The pair recommendation asks it of the row its setup writes, so both say one need.
+pub(crate) fn card_holds_mib(figures: PackFigures, memory: &MemoryFacts) -> Option<u64> {
+    if !matches!(
+        verdict(figures, memory),
+        FitVerdict::Gpu | FitVerdict::SystemMemory
+    ) {
+        return None;
+    }
+    let parts = placed(figures, split(figures)?, memory);
+    Some(
+        parts
+            .weights_gpu_mib?
+            .saturating_add(parts.kv_mib?)
+            .saturating_add(parts.projector_mib?)
+            .saturating_add(parts.overhead_mib?),
+    )
+}
+
 /// The verdict on a Pack launch against `memory`, per the module header. A figure the row does
 /// not state, and a machine figure the host did not report, leave `unknown`.
 pub(crate) fn verdict(figures: PackFigures, memory: &MemoryFacts) -> FitVerdict {

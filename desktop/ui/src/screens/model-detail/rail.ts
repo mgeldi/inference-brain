@@ -4,6 +4,8 @@
 // itself holds, which a restart gives back), and carves the part that does not fit out of the end of
 // the drawing. Everything is in MiB; the words put the unit on it.
 import type { ProfilePreview } from '../../api/preview';
+import type { ModelRow } from '../../api';
+import { partsOf } from '../models/fit';
 
 export type RailPart = 'weights' | 'cache' | 'engine' | 'other' | 'over';
 
@@ -17,8 +19,26 @@ export type VerdictModel =
   /** Not enough is known: no card was read, or the estimate says nothing (weights placed in system memory). */
   | { readonly kind: 'unknown'; readonly why: 'no-card' | 'no-estimate' };
 
+/**
+ * What the saved row of a placed launch needs, as the daemon's fit served it for the model list: the
+ * card and the memory of the model's card, from the same split. The preview cannot estimate a launch
+ * that keeps weights in system memory, and this is the figure the rest of the app says for it.
+ */
+export interface RailPlan {
+  readonly cardMib: number;
+  readonly ramMib: number;
+  readonly verdict: 'gpu' | 'system';
+}
+
 export interface RailModel {
   readonly capacityMib: number | null;
+  /** The served need of the saved row, where the preview has no estimate; `null` otherwise. */
+  readonly plan: RailPlan | null;
+  /**
+   * What the card has in use now, measured, while this model runs and the host names no memory of
+   * its own: its part is at most this, and the rest of it is not "other programs". `null` otherwise.
+   */
+  readonly inUseMib: number | null;
   /** The estimate of the launch alone, or `null` when it says nothing. */
   readonly totalMib: number | null;
   /** What other programs hold on the card. */
@@ -39,6 +59,21 @@ export function otherOnCard(preview: ProfilePreview): number {
   const { total_mib: total, free_mib: free, held_by_model_mib: held } = preview.gpu;
   if (total === null || free === null) return 0;
   return Math.max(0, total - free - (held ?? 0));
+}
+
+/** The served need of `row`, when the daemon placed it (`gpu` or `system_memory` with a split). */
+export function planOf(row: Pick<ModelRow, 'fit'>): RailPlan | null {
+  const fit = row.fit;
+  if (fit?.split == null) return null;
+  if (fit.verdict !== 'gpu' && fit.verdict !== 'system_memory') return null;
+  const parts = partsOf(fit.split);
+  return { cardMib: parts.onCard, ramMib: parts.inMemory, verdict: fit.verdict === 'gpu' ? 'gpu' : 'system' };
+}
+
+/** What the rail is told beside the preview: the row's served need, and whether this model runs. */
+export interface RailContext {
+  readonly plan: RailPlan | null;
+  readonly running: boolean;
 }
 
 function verdictOf(preview: ProfilePreview): VerdictModel {
@@ -69,8 +104,9 @@ function carve(parts: Readonly<Record<RailPart, number>>, over: number): Readonl
   return drawn;
 }
 
-export function railOf(preview: ProfilePreview): RailModel {
+export function railOf(preview: ProfilePreview, context: RailContext = { plan: null, running: false }): RailModel {
   const { estimate, gpu, ram } = preview;
+  const unattributed = context.running && gpu.held_by_model_mib === null && gpu.total_mib !== null && gpu.free_mib !== null;
   const verdict = verdictOf(preview);
   const otherMib = otherOnCard(preview);
   const parts: Record<RailPart, number> =
@@ -87,6 +123,8 @@ export function railOf(preview: ProfilePreview): RailModel {
   const total = estimate.total_mib;
   return {
     capacityMib: gpu.total_mib,
+    plan: total === null ? context.plan : null,
+    inUseMib: unattributed ? otherMib : null,
     totalMib: total,
     otherMib,
     usedMib: (total ?? 0) + otherMib,

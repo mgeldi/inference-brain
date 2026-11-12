@@ -14,6 +14,8 @@ async function open(page: Page, lang = 'de'): Promise<void> {
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 }
 
+const NBSP = ' ';
+
 const cards = (page: Page) => page.getByRole('main').getByRole('list').getByRole('listitem');
 
 test('every card is rated, names its engine and a readable name', async ({ page }) => {
@@ -72,14 +74,33 @@ test('the sidebar names no model part its bars cannot show', async ({ page }) =>
 });
 
 test('the model page says "Grafikkarte" in the simple view and cuts no label of its memory', async ({ page }) => {
-  // WIN-109: "GPU · 31,8 GB" and "Andere Ap…" on the page of the running Swift.
+  // WIN-109: "GPU · 31,8 GB" and "Andere Ap…" on the page of the running Swift. The card's use is the
+  // model's as much as anyone's there (WIN-116), so the part reads "Belegt", not "Andere Apps".
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto('/?scenario=windows&lang=de&mode=simple&theme=dark#/models/strata-swift-1-5-iq3-s');
   await ready(page);
   const main = page.getByRole('main');
   await expect(main).toContainText('Grafikkarte · ');
   await expect(main).not.toContainText('GPU · ');
-  const others = main.getByText('Andere Apps', { exact: true }).first();
-  await expect(others).toBeVisible();
-  expect(await others.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
+  const inUse = main.getByText('Belegt', { exact: true }).first();
+  await expect(inUse).toBeVisible();
+  expect(await inUse.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
+  await expect(main.getByText('Andere Apps', { exact: true })).toHaveCount(0);
+});
+
+test('the model card and the model page say one need, and the page names what is in use', async ({ page }) => {
+  // WIN-116: the running Swift read 31,4 + 46,8 GB on its card and "0,0 / Noch nicht zu sagen" on its
+  // page (the recommendation's figure follows the same rule, `wizard-recommend.spec.ts`). The page now
+  // says the need the card says, and what the card has in use, each named.
+  await open(page);
+  const swift = cards(page).filter({ has: page.getByRole('heading', { name: 'Swift 1.5 IQ3_S' }) });
+  const bar = (await swift.getByRole('img').first().getAttribute('aria-label')) ?? '';
+  const [, gpu = '', ram = ''] = /^([\d,]+)\sGB auf der Grafikkarte, ([\d,]+)\sGB im Arbeitsspeicher$/.exec(bar) ?? [];
+  expect(gpu, bar).not.toBe('');
+  await page.goto('/?scenario=windows&lang=de&mode=simple&theme=dark#/models/strata-swift-1-5-iq3-s');
+  await ready(page);
+  const main = page.getByRole('main');
+  await expect(main).toContainText(`Braucht etwa ${gpu}${NBSP}GB auf der Grafikkarte und ${ram}${NBSP}GB im Arbeitsspeicher`);
+  await expect(main).toContainText('Belegt gerade');
+  await expect(main).not.toContainText('Noch nicht zu sagen');
 });

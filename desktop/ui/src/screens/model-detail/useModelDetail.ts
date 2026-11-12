@@ -13,7 +13,7 @@ import { runningContext } from './context';
 import { ceilingOf, checkExact, exactEntryOf, type ExactEntry } from './exact';
 import { bookOf, identityOf, savedIdentity, type IdentityState } from './identity';
 import { KNOB, type Availability } from './knobs';
-import { railOf, type RailModel } from './rail';
+import { planOf, railOf, type RailModel } from './rail';
 import type { Reading } from './reading';
 import { followersOf, memoryNoteOf, shownOf, type Follower, type MemoryNote } from './shown';
 import { isRunning, restartOf, savesConversation, type Restart } from './restart';
@@ -183,7 +183,9 @@ export function useModelDetail(row: ModelRow): ModelDetail {
   const restarts = launchDirty || identity.alias !== null;
   const dirty = launchDirty || identity.name !== null || identity.alias !== null || held;
 
-  const rail = useMemo(() => (shown === null ? null : railOf(shown)), [shown]);
+  // The served need is the saved row's: a staged edit is a launch the daemon has not judged.
+  const plan = useMemo(() => (staging ? null : planOf(row)), [staging, row]);
+  const rail = useMemo(() => (shown === null ? null : railOf(shown, { plan, running })), [shown, plan, running]);
   // The options the page draws, as candidate launches of the same row: each is what is staged, with
   // that option's knobs in place of the staged ones. The shell prices the whole list in one read.
   const candidates = useMemo(

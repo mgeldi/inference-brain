@@ -1087,7 +1087,14 @@ def preview_of(rows, dashboard, ram_mib=RAM_BYTES // MIB):
     row = next((item for item in rows if item["key"] == running), rows[0])
     held = (row.get("vram_estimate_mib") if row["key"] == running else None) or 0
     free = max(GPU_MIB - held, 0)
-    available = min(free + held, GPU_MIB)
+    card = GPU_MIB
+    board = (dashboard or {}).get("gpu") or {}
+    if row["key"] == running and "model_memory_mib" in board and board["model_memory_mib"] is None:
+        # A board that names the model and none of its memory (`nvidia-smi` under WDDM): the library
+        # reads the card as it is and no holding (`MachineMemory::sample`), so a restart frees nothing
+        # the preview can count.
+        card, free, held = board["memory_total_mib"], board["memory_free_mib"], None
+    available = min(free + (held or 0), card)
     context = row["context"]
     kv = context // TOKENS_PER_KV_MIB
     weights = None if row["offloads_weights"] or not row["artifact_bytes"] else row["artifact_bytes"] // MIB
@@ -1096,8 +1103,8 @@ def preview_of(rows, dashboard, ram_mib=RAM_BYTES // MIB):
     total = None if weights is None else weights + engine + kv + projector
     if total is None:
         verdict = {"state": "unknown"}
-    elif total > GPU_MIB:
-        verdict = {"state": "nofit", "shortfall_mib": total - GPU_MIB}
+    elif total > card:
+        verdict = {"state": "nofit", "shortfall_mib": total - card}
     elif total > available:
         verdict = {"state": "tight", "free_mib": available}
     else:
@@ -1111,7 +1118,7 @@ def preview_of(rows, dashboard, ram_mib=RAM_BYTES // MIB):
         "estimate": {"weights_mib": weights, "kv_mib": kv, "projector_mib": projector,
                      "engine_mib": engine, "other_mib": 0, "total_mib": total},
         "max_context": None,
-        "gpu": {"total_mib": GPU_MIB, "free_mib": free, "held_by_model_mib": held},
+        "gpu": {"total_mib": card, "free_mib": free, "held_by_model_mib": held},
         "ram": {"total_mib": ram_mib, "free_mib": ram_mib - 8192},
         "verdict": verdict,
         "knobs": knobs_of(row, context),

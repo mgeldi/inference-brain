@@ -13,7 +13,7 @@ import { ANCHORS, LADDER, holdsOf, indexOfStop, runningContext, stopsFor, tokens
 import { SIMPLE_CONTROLS, controlId } from '../controls';
 import { PREVIEW_DEBOUNCE_MS, debounced, type Timers } from '../debounce';
 import { availability, KNOB, valueOf } from '../knobs';
-import { railOf } from '../rail';
+import { planOf, railOf } from '../rail';
 import { restartOf, savesConversation } from '../restart';
 import { NOTHING_STAGED, changeKinds, editsOf } from '../staging';
 import { settingName, whyNot, restartText } from '../words';
@@ -207,6 +207,24 @@ describe('rail_matches_the_preview_numbers', () => {
   it('counts what other programs hold: the card, less what is free and less what the model holds', () => {
     const shown: ProfilePreview = { ...preview('aster-35b-a3b'), gpu: { total_mib: 32_768, free_mib: 4000, held_by_model_mib: 20_000 } };
     expect(railOf(shown).otherMib).toBe(8768);
+  });
+
+  it('says the served need of a model the preview cannot estimate, and the card in use while it runs', async () => {
+    // WIN-116, on the board of the `windows` scenario: a Strata pack keeps its experts in system
+    // memory, and `nvidia-smi` under WDDM names none of its memory.
+    const windows = await loadScenario('windows');
+    if (windows.preview === null || windows.dashboard === null) throw new Error('the windows scenario has no preview');
+    const swift = windows.dashboard.models.models.find((candidate) => candidate.key === 'strata-swift-1-5-iq3-s');
+    if (swift === undefined) throw new Error('no Swift row');
+    const plan = planOf(swift);
+    expect(plan).toEqual({ cardMib: 32_607, ramMib: 24_377, verdict: 'system' });
+    const rail = railOf(windows.preview, { plan, running: true });
+    expect(rail.verdict).toEqual({ kind: 'unknown', why: 'no-estimate' });
+    expect(rail.plan).toEqual(plan);
+    expect(rail.inUseMib).toBe(32_607 - 1785);
+    // Stopped, the card's use is the other programs'; an estimate the preview made wins over the plan.
+    expect(railOf(windows.preview, { plan, running: false }).inUseMib).toBeNull();
+    expect(railOf(preview('aster-35b-a3b'), { plan, running: true }).plan).toBeNull();
   });
 });
 

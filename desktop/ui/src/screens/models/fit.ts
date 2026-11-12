@@ -72,7 +72,7 @@ const KIND_OF_VERDICT: Readonly<Record<ServedFit['verdict'], FitKind>> = {
 };
 
 /** What the launch stands on the card (the weights it keeps there, its cache and the engine's allowance) and what system memory holds, in MiB. */
-function partsOf(split: FitSplit): { readonly onCard: number; readonly inMemory: number; readonly weights: number } {
+export function partsOf(split: FitSplit): { readonly onCard: number; readonly inMemory: number; readonly weights: number } {
   const gpuWeights = split.weights_gpu_mib ?? 0;
   const inMemory = split.weights_ram_mib ?? 0;
   return {

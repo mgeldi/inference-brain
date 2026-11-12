@@ -152,7 +152,7 @@ describe('the lists of the fixture', () => {
     expect(coding?.top?.id).toBe('strata-swift-1-5-iq3-s');
     expect(coding?.alternatives.map((pair) => pair.id)).toEqual(['qwen3.6-35b-a3b-iq4-xs', 'gpt-oss-20b', 'qwen3.5-9b']);
     expect(general?.left_out).toEqual({ too_big: 0, too_slow: 0, disk_short: 0, engine_unavailable: 0 });
-    expect(general?.top?.placement).toMatchObject({ kind: 'experts_in_memory', context: 32768, lowered_from: null, card_mib: 9545, ram_mib: 47973 });
+    expect(general?.top?.placement).toMatchObject({ kind: 'experts_in_memory', context: 32768, lowered_from: null, card_mib: 32607, ram_mib: 47973 });
     expect(general?.top?.cautions).toEqual([]);
     expect(general?.by_engine?.map((group) => [group.backend, group.top.id])).toEqual([
       ['strata', 'strata-swift-1-5-iq3-s'],
