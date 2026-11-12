@@ -407,7 +407,8 @@ test.describe('sleep, lending and energy', () => {
   test('says who holds the GPU', async ({ page }) => {
     await open(page, 'scenario=lease&lang=en');
     await expect(row(page, 'lending-now')).toContainText('render-job');
-    await expect(row(page, 'lending-now')).toContainText('for ');
+    // The loan began ten minutes before the dashboard's sample: a duration, never the epoch.
+    await expect(row(page, 'lending-now')).toContainText('for 10 min');
 
     await open(page, 'scenario=ready&lang=en');
     await expect(row(page, 'lending-now')).toContainText('Nothing is lent.');

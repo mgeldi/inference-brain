@@ -16,6 +16,8 @@ function reasonLine(reason: string): string {
 function Holders() {
   const { t, format } = useI18n();
   const holders = useAppState((state) => state.dashboard?.status.lease.holders ?? null);
+  // `since_ms` is when the loan began (epoch ms): the row says how long ago, as Home and Activity do.
+  const nowMs = useAppState((state) => state.dashboard?.sampled_at_ms ?? null) ?? Date.now();
   if (holders === null) return <span className="text-fg-3">{t('settings.common.unknown')}</span>;
   if (holders.length === 0) return <span className="text-fg-3">{t('settings.lending.none')}</span>;
   return (
@@ -28,7 +30,7 @@ function Holders() {
             <span className="min-w-0 truncate text-xs text-fg-3">{reasonLine(holder.reason)}</span>
           )}
           <span className="ml-auto text-xs whitespace-nowrap text-fg-3 tabular-nums">
-            {t('settings.lending.since', { time: format.duration(holder.since_ms) })}
+            {t('settings.lending.since', { time: format.duration(Math.max(0, nowMs - holder.since_ms)) })}
           </span>
         </li>
       ))}
