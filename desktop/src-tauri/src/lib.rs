@@ -129,8 +129,8 @@ use crate::commands::{Shared, ShellError};
 use crate::doors::{AppBoard, Sink, WindowDoor};
 use crate::shell::Shell;
 use crate::startup::Leave;
-use crate::text::session_locale;
 use crate::window::{Door, ExitCause, Lifecycle, WindowFact};
+use inference_brain::desktop::prefs::session_locale;
 
 /// The flags of one run of the shell.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]

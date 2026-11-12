@@ -6,7 +6,8 @@
 //! window. So the table is keyed by the labels of [`inference_brain::desktop::tray::TrayLabel`] —
 //! keys, never sentences — and [`Lang`] says which language: the word `ui.toml` holds for the
 //! interface. `auto` is the language of the desktop's locale (`LC_ALL`, `LC_MESSAGES`, `LANG`, in
-//! that order), the way the front end resolves it; a locale that is not German is English.
+//! that order, and on Windows its display language: `prefs::session_locale`), the way the front
+//! end resolves it; a locale that is not German is English.
 //!
 //! The daemon's status line, the lease line and the notice bodies are data in the library (a
 //! label with its model, a holder with its time), and the table words them here, so a German
@@ -48,26 +49,19 @@ impl Lang {
         }
     }
 
-    /// German for a `de` locale (`de_DE.UTF-8`, `de`, `de_AT@euro`), English for every other.
+    /// German for a `de` locale (`de_DE.UTF-8`, `de`, `de_AT@euro`, Windows' `de-DE`), English for
+    /// every other.
     pub(crate) fn of_locale(locale: Option<&str>) -> Self {
         let german = locale.is_some_and(|value| {
             let lower = value.to_ascii_lowercase();
             lower == "de"
                 || lower.starts_with("de_")
+                || lower.starts_with("de-")
                 || lower.starts_with("de.")
                 || lower.starts_with("de@")
         });
         if german { Self::De } else { Self::En }
     }
-}
-
-/// The locale of the session, as the C library picks it: the first of the three variables that is
-/// set and not empty. Read once, when the shell is made.
-pub(crate) fn session_locale() -> Option<String> {
-    ["LC_ALL", "LC_MESSAGES", "LANG"]
-        .into_iter()
-        .filter_map(|name| std::env::var(name).ok())
-        .find(|value| !value.is_empty())
 }
 
 /// The stable id of one tray entry: what a click comes back as. A key of the shell, in one table,

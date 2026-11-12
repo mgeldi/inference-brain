@@ -54,7 +54,7 @@ back from a lease holder, opens the logs folder, opens a terminal with the
 dashboard, toggles start at login, and quits. The menu, the status line, the
 tooltip and the notifications are in English and German, following the language
 the window is set to (`auto` is the language of the session's locale: `LC_ALL`,
-`LC_MESSAGES`, `LANG`). The click on the icon, "Open window" and
+`LC_MESSAGES`, `LANG`, and on Windows, which sets none of them, the display language). The click on the icon, "Open window" and
 "Quit" are carried out on the thread that heard them, because none of them can wait; every other
 menu click goes to a thread of its own, so a slow action (taking the GPU back, starting the daemon)
 never freezes the window and never stands between a person and their window. After a click the
@@ -773,8 +773,8 @@ while no daemon answers it does nothing.
 The menu, the tooltip and the notifications of the tray app are in English or German, in the
 language the window is set to: `language` in `ui.toml` beside `app.toml` (`auto`, `en` or `de`, the
 setting of Settings > General). `auto`, no `ui.toml` and a file that cannot be read all mean the
-language of the session's locale (`LC_ALL`, `LC_MESSAGES`, `LANG`, in that order): German for a `de`
-locale, English for every other. The tray app reads the file at every poll (once a second), so a
+language of the session's locale (`LC_ALL`, `LC_MESSAGES`, `LANG`, in that order; on Windows, which
+sets none of them, the display language, such as `de-DE`): German for a `de` locale, English for every other. The tray app reads the file at every poll (once a second), so a
 language chosen in the window shows in the tray within a second. That covers every label of the
 menu, the status line, the lease line, the four notices (with their buttons), the titles of a call
 that failed ("action failed") and the sentences about "Start at login". What a typed error or the

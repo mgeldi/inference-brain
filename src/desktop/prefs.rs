@@ -67,6 +67,13 @@ pub enum Language {
     De,
 }
 
+/// The locale `auto` follows, for the desktop shell's tray and notices: the tray app's own reading
+/// (`app::language::session_locale`), the session's variables and, on Windows, the display language.
+#[must_use]
+pub fn session_locale() -> Option<String> {
+    crate::app::language::session_locale()
+}
+
 /// The palette.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]

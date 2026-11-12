@@ -203,6 +203,9 @@ fn auto_is_the_language_of_the_locale_and_an_explicit_choice_wins() {
         (Some("de_DE.UTF-8"), Lang::De),
         (Some("de"), Lang::De),
         (Some("de_AT@euro"), Lang::De),
+        // Windows names its display language this way (`prefs::session_locale`, WIN-102).
+        (Some("de-DE"), Lang::De),
+        (Some("en-US"), Lang::En),
         (Some("en_US.UTF-8"), Lang::En),
         (Some("C"), Lang::En),
         (Some("deutsch"), Lang::En),

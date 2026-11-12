@@ -41,10 +41,10 @@ pub(crate) mod hibernation_settings;
 #[cfg(all(feature = "tray", unix))]
 pub(crate) mod icons;
 #[cfg_attr(
-    not(all(feature = "tray", unix)),
+    all(not(test), not(all(feature = "tray", unix))),
     expect(
         dead_code,
-        reason = "only the tray app reads the language; goes away when the `tray` feature stops being optional"
+        reason = "only the tray app reads the language (the desktop shell reads its locale); goes away when the `tray` feature stops being optional"
     )
 )]
 pub(crate) mod language;
