@@ -37,3 +37,22 @@ fn an_unattributed_process_is_unknown_and_not_a_zero_allocation() {
     let rows = parse_process_rows("1234, 0\n");
     assert_eq!(memory_for_pid(&rows, Some(Pid::from(1234))), Some(0));
 }
+
+#[test]
+fn a_family_process_listed_without_its_memory_holds_an_unknown_amount_not_zero() {
+    // `nvidia-smi --query-compute-apps` under WDDM: the engine is named, its memory is `[N/A]`.
+    // Read as zero, the start's memory check judged a switch against the free memory alone, as if
+    // the running model stayed on the card (WIN-106).
+    let me = Pid::from(std::process::id());
+    let listed = parse_compute_apps(&format!("{me}, [N/A]\n4, 512\nnot a row\n"));
+    assert_eq!(
+        listed,
+        vec![(me, None), (Pid::from(4), Some(Mib::from(512)))]
+    );
+    assert_eq!(family_holding(&listed, me), None);
+    let measured = parse_compute_apps(&format!("{me}, 20000\n"));
+    assert_eq!(family_holding(&measured, me), Some(Mib::from(20_000)));
+    // A process of another family with no figure says nothing about this model's holding.
+    let foreign = parse_compute_apps("4, [N/A]\n");
+    assert_eq!(family_holding(&foreign, me), Some(Mib::from(0)));
+}

@@ -14,6 +14,8 @@
 //! (`PATIENT_TIMEOUT`): a timeout would read as "nothing is held" while the driver tears a
 //! context down. What a model holds is what its whole family holds (`in_model_family`): its
 //! process group and every descendant, because a backend's workers may sit in groups of their own.
+//! A process of the family that is listed with no figure (`[N/A]`, WDDM) makes that holding
+//! unknown (`family_holding`), never zero.
 //! `wait_for_memory_return` blocks until a stopped model's memory has come back (its comment says
 //! why) and never fails a switch. Every `nvidia-smi` run is one budget for queue, fork and run
 //! (`run_helper_with_spawner`) on the platform's bounded runner. The board also answers where the
@@ -789,7 +791,7 @@ const NVIDIA_SMI: &str = "nvidia-smi";
 
 /// `(pid, used MiB)` for every process currently holding device memory, asked of the `nvidia-smi`
 /// at `program`.
-fn compute_apps(program: &OsStr) -> Result<Vec<(Pid, Mib)>, GpuError> {
+fn compute_apps(program: &OsStr) -> Result<Vec<(Pid, Option<Mib>)>, GpuError> {
     let out = run_nvidia_smi_at(
         program,
         &[
@@ -798,16 +800,19 @@ fn compute_apps(program: &OsStr) -> Result<Vec<(Pid, Mib)>, GpuError> {
         ],
         PATIENT_TIMEOUT,
     )?;
-    Ok(out
-        .lines()
+    Ok(parse_compute_apps(&out))
+}
+
+/// The compute processes `nvidia-smi` lists, each with its device memory, `None` where it gives no
+/// figure (`[N/A]`: under WDDM the driver names the process and not its memory).
+pub(crate) fn parse_compute_apps(text: &str) -> Vec<(Pid, Option<Mib>)> {
+    text.lines()
         .filter_map(|line| {
             let (pid, used) = line.split_once(',')?;
-            Some((
-                Pid::from(pid.trim().parse::<u32>().ok()?),
-                Mib::from(used.trim().parse::<u64>().ok()?),
-            ))
+            let pid = Pid::from(pid.trim().parse::<u32>().ok()?);
+            Some((pid, used.trim().parse::<u64>().ok().map(Mib::from)))
         })
-        .collect())
+        .collect()
 }
 
 /// Free device memory in MiB.
@@ -861,8 +866,25 @@ fn parse_card_memory(out: &str) -> Result<CardMemory, GpuError> {
 /// The model's own PID is often not the holder: FreeToken serves from a scheduler subprocess in
 /// the model's group, and Strata from workers that put themselves into groups of their own, so
 /// the allocation belongs to a descendant (see [`in_model_family`]).
-fn family_gpu_mib(program: &OsStr, root: Pid) -> Result<Mib, GpuError> {
-    Ok(held_by_family(&compute_apps(program)?, root))
+fn family_gpu_mib(program: &OsStr, root: Pid) -> Result<Option<Mib>, GpuError> {
+    Ok(family_holding(&compute_apps(program)?, root))
+}
+
+/// What the model `root` and its family hold, `None` when a process of the family is listed with
+/// no figure: that holding is unknown, not zero. Read as zero, it made the start's memory check
+/// judge a switch against the free memory alone, as if the running model stayed (WIN-106).
+pub(crate) fn family_holding(listed: &[(Pid, Option<Mib>)], root: Pid) -> Option<Mib> {
+    if listed
+        .iter()
+        .any(|(pid, used)| used.is_none() && in_model_family(*pid, root))
+    {
+        return None;
+    }
+    let apps: Vec<(Pid, Mib)> = listed
+        .iter()
+        .filter_map(|(pid, used)| used.map(|used| (*pid, used)))
+        .collect();
+    Some(held_by_family(&apps, root))
 }
 
 /// What the `apps` that belong to the model `root` hold together.
@@ -898,6 +920,7 @@ impl GpuProbe for SystemGpuProbe {
 fn release_sample_at(program: &OsStr, root: Pid) -> Option<(Mib, Mib)> {
     family_gpu_mib(program, root)
         .ok()
+        .flatten()
         .zip(free_mib_at(program).ok())
         .map(|(held, free)| (free, held))
 }
