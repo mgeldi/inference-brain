@@ -1406,6 +1406,13 @@ def build():
         "windows",
         "Windows after the setup: the pair runs, the board names the engine and attributes no memory to it.",
         wddm, windows_rows, hist=history(base_history), gate=gateway(), demo=True))
+    # The native run's page file has a fixed size and is too small for the pack (the pair's caution in
+    # `api/fixturePairs.ts`), so the daemon marks the pair's row (`launcher::fit::pack::commit_tight`):
+    # the need is more than Windows can still grant. A GGUF row, and a row on a PC whose page file
+    # Windows manages, never carries it.
+    for row in out["windows"]["dashboard"]["models"]["models"]:
+        if row["key"] == DEMO_KEY:
+            row["fit"]["commit_tight"] = {"needs_mib": 78592, "free_mib": 75776}
 
     whole = copy.deepcopy(running)
     whole["gpu"] = spread_board(whole["gpu"], 23_552, 22_528, 2_048)

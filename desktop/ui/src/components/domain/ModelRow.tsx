@@ -25,7 +25,7 @@ export interface ModelRowData {
     readonly label: string;
   };
   readonly contextText: string;
-  readonly verdict: { readonly tone: FitTone; readonly label: string };
+  readonly verdict: { readonly tone: FitTone; readonly label: string; readonly detail?: string | undefined };
   readonly progress?: number;
   /** The state in words, for assistive technology: the glyph is a picture. */
   readonly stateLabel?: string;
@@ -124,7 +124,7 @@ export function ModelRow({ model, selected = false, onSelect, trailing, collapse
         {model.contextText}
       </Cell>
       <Cell>
-        <FitLabel tone={model.verdict.tone} label={model.verdict.label} />
+        <FitLabel tone={model.verdict.tone} label={model.verdict.label} detail={model.verdict.detail} />
         {model.measured === undefined ? null : (
           <span className="block truncate pl-5 text-xs leading-4 text-fg-3 tabular-nums" data-measured title={model.measured.hint}>
             {model.measured.text}

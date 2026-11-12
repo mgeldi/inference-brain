@@ -166,10 +166,22 @@ describe('the words of a served verdict', () => {
     expect(item.fit.kind).toBe('system');
     const en = verdictOf(item, createI18n('en'));
     expect(en.tone).toBe('tight');
-    expect(en.label).toContain('The model needs about 77 GB of it and of the system memory together, and Windows can provide 74 GB right now');
-    expect(en.label).toContain('Windows may not enlarge the page file on this PC');
-    expect(verdictOf(item, createI18n('de')).label).toContain('Das Modell braucht etwa 77 GB davon und vom Arbeitsspeicher zusammen, bereitstellen kann Windows gerade 74 GB');
-    expect(verdictOf(item, createI18n('de')).label).toContain('Windows darf die Auslagerungsdatei auf diesem PC nicht vergrößern');
+    // The placement stays and the wizard's short lead follows it; the figures and the remedy are the tooltip.
+    expect(en.label).toBe('Also uses system memory · Page file too small.');
+    expect(en.detail).toContain('The model needs about 77 GB of it and of the system memory together, and Windows can provide 74 GB right now');
+    expect(en.detail).toContain('Windows may not enlarge the page file on this PC');
+    expect(en.detail).toContain('automatically manage');
+    const de = verdictOf(item, createI18n('de'));
+    expect(de.label).toBe('Nutzt auch Arbeitsspeicher · Auslagerungsdatei zu klein.');
+    expect(de.detail).toContain('Das Modell braucht etwa 77 GB davon und vom Arbeitsspeicher zusammen, bereitstellen kann Windows gerade 74 GB');
+    expect(de.detail).toContain('Windows darf die Auslagerungsdatei auf diesem PC nicht vergrößern');
+    expect(`${de.label} ${de.detail ?? ''}`).not.toMatch(/commit/i);
+  });
+
+  it('a row that fits carries no caution and no tooltip of one', async () => {
+    const item = find((await withFits({ [ITEM]: served('gpu', RESIDENT) })).items, ITEM);
+    const en = verdictOf(item, createI18n('en'));
+    expect(en).toEqual({ tone: 'good', label: 'Fits the graphics card' });
   });
 
   it('a placed row with a short screen reserve keeps its verdict and tone and adds the figures, and the commit caution comes first', async () => {
@@ -183,7 +195,7 @@ describe('the words of a served verdict', () => {
     expect(verdictOf(item, createI18n('de')).label).toContain('700 MiB angegeben, die Einrichtung nimmt 2.037 MiB');
     const both = { ...short, commit_tight: { needs_mib: 78592, free_mib: 76186 } };
     const first = find((await withFits({ [ITEM]: both })).items, ITEM);
-    expect(verdictOf(first, createI18n('en')).label).toContain('Windows may not enlarge the page file on this PC');
+    expect(verdictOf(first, createI18n('en')).label).toBe('Fits the graphics card · Page file too small.');
   });
 
   it('`does_not_fit` says by how much, in both languages, and the bar says the same', async () => {

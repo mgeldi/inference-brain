@@ -24,7 +24,7 @@ interface ModelCardProps {
     readonly markGb?: number;
     readonly label: string;
   };
-  readonly verdict: { readonly tone: FitTone; readonly label: string };
+  readonly verdict: { readonly tone: FitTone; readonly label: string; readonly detail?: string | undefined };
   /** The size, right of the verdict, in tabular figures ("16.5 GB"). */
   readonly sizeText?: string;
   /**
@@ -122,7 +122,7 @@ export function ModelCard({
         <>
           <FitBar gpuGb={fit.gpuGb} ramGb={fit.ramGb} doesNotFit={fit.doesNotFit} markGb={fit.markGb} label={fit.label} />
           <div className="flex min-w-0 items-start gap-2 tabular-nums">
-            <FitLabel tone={verdict.tone} label={verdict.label} className="min-w-0" />
+            <FitLabel tone={verdict.tone} label={verdict.label} detail={verdict.detail} className="min-w-0" />
             {sizeText === undefined ? null : <span className="ml-auto whitespace-nowrap text-fg-2">{sizeText}</span>}
           </div>
           {measured === undefined ? null : (

@@ -766,6 +766,10 @@
        "kv_mib": 512,
        "projector_mib": 0,
        "overhead_mib": 4085
+      },
+      "commit_tight": {
+       "needs_mib": 78592,
+       "free_mib": 75776
       }
      },
      "runtime_mode_profile": "qwen38",

@@ -32,6 +32,23 @@ test('every card is rated, names its engine and a readable name', async ({ page 
   await expect(page.getByRole('main')).not.toContainText('llama-cpp');
 });
 
+test('a page file too small keeps the placement, adds the short lead and puts the figures in the tooltip', async ({ page }) => {
+  // The card read the whole caution, cut after two lines, in place of "Nutzt auch Arbeitsspeicher".
+  // The daemon marks only the pack whose need is more than the fixed page file grants; the model that fits says nothing of it.
+  for (const view of ['cards', 'list']) {
+    await page.goto(`/?scenario=windows&lang=de&mode=simple&view=${view}&theme=dark#/models`);
+    await ready(page);
+    const main = page.getByRole('main');
+    const label = main.getByText('Nutzt auch Arbeitsspeicher · Auslagerungsdatei zu klein.', { exact: true });
+    await expect(label).toBeVisible();
+    await expect(label).toHaveAttribute('title', /^Windows darf die Auslagerungsdatei auf diesem PC nicht vergrößern\. Das Modell braucht etwa 77 GB .* 74 GB\. .*automatisch verwalten/);
+    expect(await label.evaluate((element) => element.scrollHeight <= element.clientHeight + 1)).toBe(true);
+    await expect(main.getByText('Auslagerungsdatei zu klein.')).toHaveCount(1);
+    await expect(main.getByText('Passt auf die Grafikkarte', { exact: true }).first()).toBeVisible();
+    await expect(main).not.toContainText('Commit');
+  }
+});
+
 test('the recommendation fills "Suitable for this PC" without the models that are here', async ({ page }) => {
   await open(page);
   const table = page.getByRole('table', { name: 'Empfehlungen für diesen PC' });

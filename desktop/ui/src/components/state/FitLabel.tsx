@@ -19,11 +19,13 @@ interface FitLabelProps {
   readonly tone: FitTone;
   /** The verdict in words: "Fits GPU", "Uses RAM, slower", "Tight, most RAM", "Too big for vLLM". */
   readonly label: string;
+  /** The verdict's full words where the label is their short form: the tooltip, and read to a screen reader. */
+  readonly detail?: string | undefined;
   readonly className?: string;
 }
 
 /** The fit verdict beside a fit bar: always a glyph and words, colour only where it is blocking. */
-export function FitLabel({ tone, label, className }: FitLabelProps) {
+export function FitLabel({ tone, label, detail, className }: FitLabelProps) {
   return (
     <span className={cn('inline-flex max-w-full items-center gap-1.5', TEXT[tone], className)}>
       {tone === 'good' ? <StateGlyph name="ready" /> : null}
@@ -31,9 +33,10 @@ export function FitLabel({ tone, label, className }: FitLabelProps) {
       {tone === 'tight' || tone === 'missing' ? <Icon icon={TriangleAlert} className="text-warn" /> : null}
       {tone === 'no' ? <StateGlyph name="failed" /> : null}
       {tone === 'idle' ? <StateGlyph name="none" /> : null}
-      <span className="min-w-0 line-clamp-2" title={label}>
+      <span className="min-w-0 line-clamp-2" title={detail ?? label}>
         {label}
       </span>
+      {detail === undefined ? null : <span className="sr-only">{detail}</span>}
     </span>
   );
 }

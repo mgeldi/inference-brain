@@ -22,6 +22,8 @@ import { rowEngineName } from '../engines/words';
 export interface Verdict {
   readonly tone: FitTone;
   readonly label: string;
+  /** The full words behind a short label (the commit caution), for the tooltip. */
+  readonly detail?: string;
 }
 
 const TONE: Readonly<Record<ModelItem['fit']['kind'], FitTone>> = {
@@ -55,17 +57,24 @@ export function commitTightWords(i18n: I18n, needsMib: number, freeMib: number):
 
 export function verdictOf(item: ModelItem, i18n: I18n): Verdict {
   const { fit } = item;
-  if (fit.commitTight && (fit.kind === 'gpu' || fit.kind === 'system')) {
-    return { tone: 'tight', label: commitTightWords(i18n, fit.commitTight.needsMib, fit.commitTight.freeMib) };
+  const placement = fit.kind === 'gpu' || fit.kind === 'system' ? i18n.t(fit.kind === 'gpu' ? 'models.fit.gpu' : 'models.fit.system') : null;
+  if (fit.commitTight && placement !== null) {
+    // The daemon marks it only where the page file has a fixed size and is too small: the placement
+    // stays, the wizard's short lead follows it, and the figures and the remedy are the tooltip.
+    return {
+      tone: 'tight',
+      label: `${placement} · ${i18n.t('wizard.recommend.caution.lead')}`,
+      detail: `${commitTightWords(i18n, fit.commitTight.needsMib, fit.commitTight.freeMib)} ${i18n.t('wizard.recommend.caution.help')}`,
+    };
   }
-  if (fit.reserveShort && (fit.kind === 'gpu' || fit.kind === 'system')) {
+  if (fit.reserveShort && placement !== null) {
     // The verdict and its tone stay; the notice (figures only) is added to the one line, and the
     // commit caution above has precedence.
     const notice = i18n.t('models.fit.reserveShort', {
       stated: i18n.format.number(fit.reserveShort.statedMib),
       floor: i18n.format.number(fit.reserveShort.floorMib),
     });
-    return { tone: TONE[fit.kind], label: `${i18n.t(fit.kind === 'gpu' ? 'models.fit.gpu' : 'models.fit.system')} · ${notice}` };
+    return { tone: TONE[fit.kind], label: `${placement} · ${notice}` };
   }
   const tone = TONE[fit.kind];
   switch (fit.kind) {
