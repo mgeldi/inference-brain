@@ -43,9 +43,26 @@ equivalent support. They add cumulative timing/work fields consumed by the
 telemetry adapter; existing rates and counts remain useful without them, but
 missing cumulative fields cannot support the same completed-work averages.
 
-## Publication boundary
+## Licences and attribution
 
-External license and attribution review is pending before public release.
-Original patch mail headers contain author metadata and must be reviewed for
-publication. Preserving a patch does not grant permission to relicense it or
-establish compatibility with every future backend revision.
+A patch changes files of its upstream project and is a derivative of them, so each patch is
+offered under the licence of the upstream project it changes. The changes the patches add are
+the work of Inference Brain's contributors and are additionally offered under this project's own
+terms, Apache-2.0 OR MIT ([LICENSE-APACHE](../LICENSE-APACHE), [LICENSE-MIT](../LICENSE-MIT)).
+Every upstream below is under a permissive licence.
+
+| Directory | Upstream project | Upstream licence | The patch is offered under |
+| --- | --- | --- | --- |
+| `llama-cpp-slot-checkpoints/` | [llama.cpp](https://github.com/ggml-org/llama.cpp), `tools/server/server-context.cpp` | MIT, Copyright (c) 2023-2026 The ggml authors | MIT (upstream); the added lines also Apache-2.0 OR MIT |
+| `ninfer/` | [NInfer](https://github.com/Neroued/ninfer) | Apache-2.0 | Apache-2.0 (upstream); the added lines also Apache-2.0 OR MIT |
+| `freetoken/` | [FreeToken](https://github.com/FlashML-org/FreeToken) | Apache-2.0 | Apache-2.0 (upstream); the added lines also Apache-2.0 OR MIT |
+
+The context lines of each hunk are the upstream authors' code, quoted from the revision the
+patch was made against; they remain under the upstream licence and copyright. The licence
+texts are those of the upstream repositories (`LICENSE` at their root); a patched build is
+distributed under the upstream project's own licence, with its notices. The licence of a
+derivative tree (a llama.cpp fork the slot patch is applied to) is that tree's own.
+
+The FreeToken patches keep their `git format-patch` mail headers, which name the author by a
+GitHub no-reply address. A patch is version-scoped: preserving it does not establish
+compatibility with every future revision of its upstream.
