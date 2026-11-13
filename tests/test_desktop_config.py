@@ -437,7 +437,7 @@ class FixtureHarnessTest(unittest.TestCase):
             sorted(commands),
             sorted([
                 "dashboard", "telemetry_history", "telemetry_requests", "gateway", "role_usage", "energy_history", "credentials", "product_dispatch",
-                "product_cancel", "product_snapshot", "token_copy", "token_reveal", "token_regenerate", "port_taken", "prefs_get", "session_language",
+                "product_cancel", "product_snapshot", "token_copy", "token_reveal", "token_regenerate", "port_taken", "model_name", "prefs_get", "session_language",
                 "prefs_set", "profile_preview", "profile_costs", "profile_facts", "scan_installs", "locate_runtime", "recipes_list", "recipes_fit",
                 "setup_pair", "engine_facts", "engine_offers_set", "window_hide", "quit_app", "force_quit", "open_logs", "open_models_folder",
                 "crash_summary", "open_crash_folder", "open_terminal_dashboard",
@@ -495,7 +495,7 @@ class ShellCommandListTest(unittest.TestCase):
                 "app_info", "dashboard", "telemetry_history", "telemetry_requests", "gateway", "role_usage", "energy_history", "credentials",
                 "product_dispatch", "product_cancel", "product_snapshot", "profile_preview", "profile_costs", "profile_facts", "scan_installs",
                 "locate_runtime", "recipes_list", "recipes_fit", "setup_pair", "engine_facts", "engine_offers_set",
-                "token_copy", "token_reveal", "token_regenerate", "port_taken", "prefs_get", "prefs_set", "session_language", "window_hide", "quit_app",
+                "token_copy", "token_reveal", "token_regenerate", "port_taken", "model_name", "prefs_get", "prefs_set", "session_language", "window_hide", "quit_app",
                 "force_quit", "open_logs", "open_models_folder", "crash_summary", "open_crash_folder", "open_terminal_dashboard", "app_ready",
                 "daemon_start", "lease_revoke",
             ]),
