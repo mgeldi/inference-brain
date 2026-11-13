@@ -28,14 +28,13 @@ the key are there to copy.
 **Models lists what is on this PC and what else would fit.** A bar shows how much of a model sits
 on the graphics card and how much in system memory.
 
-![The Models screen with one installed model and a list of further models that suit this PC](docs/images/models.png)
+![The Models screen with two installed models and a list of further models that suit this PC](docs/images/models.png)
 
-**Engines shows all six engines in one place:** which are installed, which version the app would
-install, and a link to each project. Engines are installed one by one and only when you ask; in
-this picture two of them are not installed yet. The table [below](#the-six-engines) has the same
-overview.
+**Engines shows all six engines in one place:** which are installed, which version the app
+installs, and a link to each project. Engines are installed one by one and only when you ask; in
+this picture all six are installed. The table [below](#the-six-engines) has the same overview.
 
-![The Engines screen with six engines, their builds and the version the app would install](docs/images/engines.png)
+![The Engines screen with all six engines installed, their builds and versions](docs/images/engines.png)
 
 **A model has its own page.** It shows the memory the model needs on the graphics card and in
 system memory, and the context length you can choose.
@@ -47,12 +46,13 @@ system memory, and the context length you can choose.
 Windows 10 or 11 on x86-64. The installer is an unsigned preview; it installs for your own account
 and asks for no administrator rights.
 
-1. **Download.** The files come from the "Windows build" workflow: on GitHub open Actions, "Windows
-   build", a finished run, and download the artifact `inference-brain-windows-x64`. A version tag
-   also puts the same files in a draft prerelease under Releases. The zip holds
-   `inference-brain-<version>-x86_64-windows-setup.exe` (the installer),
-   `inference-brain-<version>-x86_64-windows-portable.zip` (the two programs without an installer)
-   and `SHA256SUMS.txt`.
+1. **Download.** Take the files of a published release from the
+   [Releases](https://github.com/mgeldi/inference-brain/releases) page. They are built by the
+   "Windows build" workflow; until a release is published, a signed-in GitHub user can take them
+   from Actions, "Windows build", a finished run, artifact `inference-brain-windows-x64` (kept for
+   30 days). There are three files: `inference-brain-<version>-x86_64-windows-setup.exe` (the
+   installer), `inference-brain-<version>-x86_64-windows-portable.zip` (the two programs without
+   an installer) and `SHA256SUMS.txt`.
 2. **Check.** In PowerShell, in the folder with the files, run
    `Get-FileHash -Algorithm SHA256 .\*.exe, .\*.zip` and compare each hash with `SHA256SUMS.txt`.
 3. **Run the installer.** Windows SmartScreen shows "Windows protected your PC", because the file
@@ -84,17 +84,20 @@ Manager (entries named `InferenceBrain/...`; remove them there by hand). The box
 and a silent uninstall (`uninstall.exe /S`) never deletes them. The portable zip needs no uninstall: turn "Start at login" off, then
 delete the folder.
 
-**Known limits.** Every engine except llama.cpp needs a supported NVIDIA card and a current driver;
-NInfer targets the RTX 5090. FreeToken starts only models whose kernels it ships prebuilt, unless a
+**Known limits.** Every engine except llama.cpp needs a supported NVIDIA card
+([hardware](#hardware)). FreeToken starts only models whose kernels it ships prebuilt, unless a
 CUDA Toolkit and the C++ build tools are present. An engine install checks the engine, not every
 model. Please report problems with the log files in `%LOCALAPPDATA%\InferenceBrain\logs`. How the
 installer is built is in [development](docs/development.md#hosted-windows-build); building the app
-yourself on Windows is in [building on Windows](docs/development.md#building-on-windows).
+yourself is under [build from source](#build-from-source).
 
 **Linux.** The code targets Linux; the Windows-era changes of this version have not been verified
-there again yet. The release package is `inference-brain-<version>-x86_64-linux.tar.gz` with a
-`SHA256SUMS` file to check it against. Unpack it and run `./install.sh --user`; `./uninstall.sh
---user` takes it off again. The steps and the libraries it needs are in
+there again yet, and no Linux package is published yet. From a checkout, `scripts/install-app.sh`
+builds and installs `ib` and the window for your account ([tray app](docs/operation.md#tray-app)),
+and `scripts/package-linux.sh` makes the release package
+`inference-brain-<version>-x86_64-linux.tar.gz` with a `SHA256SUMS` file; unpacked, its
+`./install.sh --user` installs it and `./uninstall.sh --user` takes it off again. The steps and the
+libraries it needs are in
 [install from the release package](docs/operation.md#install-from-the-release-package) and
 [the package README](packaging/linux/README.md).
 
@@ -128,7 +131,7 @@ that runs. More: [client integrations](docs/integrations/README.md) and
 | [llama.cpp](https://github.com/ggml-org/llama.cpp) | GGUF models on any PC: CPU, Vulkan or NVIDIA (CUDA) | Installed, started, answered |
 | [Strata](https://github.com/Niko1221/Strata) | Very large models that use system memory beside the graphics card | Installed, started, answered; speed measured (see [Status](#status)) |
 | [PolyStrata](https://github.com/simplexai-labs/PolyStrata) | Single-file GGUF models behind Strata's server | Installed, started, answered |
-| [NInfer](https://github.com/Neroued/ninfer) | Its own `.ninfer` model format on selected NVIDIA cards | Installed, started, answered |
+| [NInfer](https://github.com/Neroued/ninfer) | Its own `.ninfer` model format on selected NVIDIA cards | Installed (community port, RTX 5090 only), started, answered |
 | [vLLM](https://github.com/vllm-project/vllm) | Many parallel requests on an NVIDIA card | Installed (community port), started, answered |
 | [FreeToken](https://github.com/FlashML-org/FreeToken) | Small, frugal models from a local folder | Installed, started, answered |
 
@@ -136,10 +139,32 @@ All six were set up through the app and answered through the endpoint on one Win
 NVIDIA RTX 5090. AMD cards: llama.cpp uses Vulkan by default, and its ROCm build is offered,
 untested (no AMD hardware).
 
-The repository contains no model weights and no engine. Engines are downloaded only when you ask
-for it. What each engine needs, and the builds the app installs, are in
-[backend installers](docs/backend-installers.md); how the engines differ for a client is in
+On Linux the same six adapters exist; there the table's Windows column does not apply, and the
+Linux re-check is pending (see [Status](#status)).
+
+### Engines and models come from their publishers
+
+Neither the repository nor the installer contains an engine or model weights. When you press
+install, the app downloads the engine from its publisher's release page (for vLLM and NInfer on
+Windows, from a community port of the project) and checks it against the SHA-256 the app pins.
+Models are downloaded from Hugging Face; the app shows a model's licence before the download and
+refuses one whose card records no licence. Each engine and each model stays under its own licence,
+which you accept with its publisher, not with this project; some model licences limit commercial
+use. The sources of every build are listed in [backend installers](docs/backend-installers.md),
+model downloads in [operation](docs/operation.md#model-downloads-from-hugging-face). How the
+engines differ for a client is in
 [adapter differences](docs/configuration.md#adapter-differences).
+
+### Hardware
+
+- **NVIDIA:** on Windows every engine except llama.cpp needs a supported NVIDIA card and a current
+  driver; the app refuses an engine install whose driver floor this PC does not meet. NInfer's Windows port
+  targets the RTX 5090. Very large models (Strata, PolyStrata) keep part of the model in system
+  memory, so RAM matters as much as the card.
+- **AMD or no GPU:** llama.cpp runs on the CPU or through Vulkan; its ROCm build is offered,
+  untested.
+- The setup reads the card, its memory and the system memory and only recommends what fits; which
+  PC gets which kind of pick is in [what kind of PC gets what](docs/operation.md#what-kind-of-pc-gets-what).
 
 ## Status
 
@@ -159,6 +184,46 @@ second, Swift 1.5 IQ3_XXS 128.7, Unsloth UD-IQ4_XS 106.2. The measurement files 
 [pairs/measured](pairs/measured/), and the method is in
 [operation](docs/operation.md#the-engine-the-setup-installs). Other hardware gives other numbers.
 
+One model per engine on the same machine (Windows 11 Pro, RTX 5090 32 GB, driver 621.14, 93.6 GiB
+RAM, 16 threads), measured on 2026-11-13 with the 0.1.0 release candidate and nothing else running.
+Method: through the product's endpoint with the key; per model one cold request and one warm-up,
+then 15 different streamed prompts at temperature 0.7 and `max_tokens` 300 (every answer reached
+300 tokens; reasoning text counts). Decode speed is (completion tokens - 1) / (time from the first
+to the last token); the figure is the median, with the range in brackets. Context 32768 for every
+row; the other launch arguments are the ones the app chose.
+
+| Engine (build) | Model | Launch arguments the app set | Decode tokens/s | First token |
+| --- | --- | --- | --- | --- |
+| llama.cpp b11960 (CUDA 13.4) | gpt-oss 20B MXFP4, 11.3 GB | `-c 32768 --metrics` | 330.4 (328.7-343.6) | 0.056 s |
+| Strata 0.1.57 (cuda13) | Swift 1.5 IQ3_S, 78 GB, card and RAM | `--expert-cache auto --prefill auto --spec 4 --kv int8 --vram-reserve-mib 2037` | 110.6 (98.3-122.2) | 0.243 s |
+| PolyStrata 0.1.45-poly.7 | Qwen3.6 35B-A3B UD-IQ4_XS, 16.5 GB | `--expert-profile` (app-managed) | 245.1 (232.1-256.4) | 0.100 s |
+| NInfer 0.9.1 (CUDA 13.1, Windows port) | qwen3_8_27b, 19.0 GB | `--kv-capacity 32768` | 81.4 (81.3-81.6) | 0.086 s |
+| vLLM 0.29.0 (Windows CUDA port) | Qwen3 4B BF16, 7.5 GB | `serve <folder> --max-model-len 32768` | 147.4 (147.0-147.7) | 0.024 s |
+| FreeToken 0.2.2+g9866a699f | Qwen3 4B, 7.5 GB | `serve --num-tokens 32768` | 160.1 (153.9-172.8) | 0.032 s |
+
+These figures show that each engine ran through the one endpoint on this PC; they are not a
+comparison of the engines, since every row runs a different model.
+
+## Build from source
+
+You need Rust through [rustup](https://rustup.rs/) (`rust-toolchain.toml` pins the version), Node
+24 or newer with pnpm 12.16.1, and Git; on Windows also the Microsoft C++ Build Tools and the
+WebView2 runtime, on Linux the WebKitGTK 4.1 development files.
+
+```bash
+pnpm --dir desktop/ui install --frozen-lockfile
+pnpm --dir desktop/ui run build
+cargo build --locked --release --bin ib
+cargo build --locked -p inference-brain-desktop --profile desktop-release --features custom-protocol
+```
+
+Copy `ib` beside `inference-brain` in `target/desktop-release/` and start the window. The full
+steps are in [building on Windows](docs/development.md#building-on-windows) and, for Linux,
+`scripts/install-app.sh` ([tray app](docs/operation.md#tray-app)). `ib` alone is the daemon and
+command line; `cargo build --locked --release --no-default-features --bin ib` builds it without the
+GUI, tray or D-Bus parts for a headless machine ([terminal and headless
+use](docs/operation.md#terminal-and-headless-use)).
+
 ## Contributing
 
 Bug reports, fixes, documentation corrections and new engine adapters are welcome; start with
@@ -175,7 +240,8 @@ Further reading: [operation](docs/operation.md) (desktop, tray, terminal and hea
 [requirements](docs/requirements.md).
 
 Report a vulnerability privately, as [SECURITY.md](SECURITY.md) describes. Logs and saved model
-state can contain private prompts, so keep them out of version control.
+state can contain private prompts, so keep them out of version control. What changed between
+versions is in [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 

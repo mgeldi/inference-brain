@@ -37,7 +37,10 @@ What you need:
   (`rustup target add x86_64-pc-windows-gnu` and the mingw linker), `shellcheck`
   and `makepkg` for the package tests.
 
-The steps, the environment variables and the hook are described in
+On Windows the gate runs from Git Bash; what it needs there (a real `python3`, the
+tools on the Git Bash `PATH`) is in
+[building on Windows](docs/development.md#building-on-windows). The steps, the
+environment variables and the hook are described in
 [docs/development.md](docs/development.md#checks). The gate uses fake backends
 and synthetic fixtures. It downloads no weights and starts no inference engine.
 
@@ -82,6 +85,8 @@ Update the documentation in the same change as the behaviour:
 | A catalog or overlay field | [docs/configuration.md](docs/configuration.md) |
 | A command or option | `HELP_TEXT` in `src/cli/help.rs`, the usage text in `start-inference-brain.sh`, and the command tables in [docs/operation.md](docs/operation.md) |
 | A module or a process boundary | [docs/architecture.md](docs/architecture.md) |
+| The Windows build workflow, its Tauri overlay or the NSIS hook | [docs/development.md](docs/development.md#hosted-windows-build) and the Windows install section of [README.md](README.md) |
+| Something a user notices | the version's section in [CHANGELOG.md](CHANGELOG.md) |
 
 `tests/test_docs_drift.py` is part of the gate. It fails on an undocumented
 environment variable, route or command, on a configuration key without a row in

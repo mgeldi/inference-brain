@@ -1218,7 +1218,7 @@ run. Every action in the workflow is pinned by the full commit SHA of its releas
 in a comment; update a pin by hand (`git ls-remote --tags https://github.com/OWNER/REPO`, using the
 commit a tag points at). The install steps for a person are in the README, section "Install on
 Windows (preview)". The README's pictures in `docs/images/` are captures of the installed Windows
-app (English, light theme, 1280×800); a newer capture replaces the file under the same name.
+app (English, light theme, 1600×1000); a newer capture replaces the file under the same name.
 
 ## Building on Windows
 
@@ -1229,7 +1229,8 @@ yourself on Windows 10 or 11 (x86-64). Install first:
   C++", with the Windows SDK) and the WebView2 runtime;
 - Rust through [rustup](https://rustup.rs/) (the toolchain in `rust-toolchain.toml` is fetched on
   the first build), and Git;
-- Node 24 or newer and pnpm (the version in `desktop/ui/package.json`; `corepack enable` installs it).
+- Node 24 or newer and pnpm (the version in `desktop/ui/package.json`: `corepack enable` installs it
+  on Node 24; Node 25 and newer ship no corepack, so there `npm install -g pnpm@12.16.1`).
 
 Then, in PowerShell in the checkout:
 
@@ -1246,6 +1247,15 @@ cargo build --locked -p inference-brain-desktop --profile desktop-release --feat
 are in [hosted Windows build](#hosted-windows-build) and in
 [`windows-build.yml`](../.github/workflows/windows-build.yml). Where the data of a built copy lives is
 in [Runtime data](operation.md#runtime-data).
+
+**The gate on Windows.** `scripts/check.sh` is a bash script; run it from Git Bash in the checkout.
+It calls `python3`, which must be Python 3.11 or newer. On a fresh Windows `python3` is often the
+Microsoft Store alias, which only opens the Store: install Python from python.org and either turn
+the alias off (Settings, Apps, Advanced app settings, App execution aliases) or put a directory
+first on `PATH` that holds a `python3` script calling that Python. Node, pnpm and cargo have to be
+on the Git Bash `PATH` as well. The Windows cross-check steps 7 and 8 need the
+`x86_64-pc-windows-gnu` target and a mingw `x86_64-w64-mingw32-gcc`; without them they are skipped
+with a warning, as on Linux.
 
 ## Public release preparation
 
@@ -1264,3 +1274,21 @@ for private paths, credentials, captured conversations, logs, and model data.
 Publish measurements only with a stated method, backend/model revisions,
 configuration, date, and hardware. Keep reusable findings in documentation;
 retain raw experiments and private operational history elsewhere.
+
+### Release checklist
+
+1. The version is the same in `Cargo.toml`, `desktop/src-tauri/Cargo.toml`,
+   `desktop/src-tauri/tauri.conf.json` and `desktop/ui/package.json`; the Windows workflow names
+   the files after `Cargo.toml` and warns when the tag differs.
+2. `scripts/check.sh --release` ends with `[check] ok` on Linux, and the gate passes on Windows
+   ([the gate on Windows](#building-on-windows)).
+3. `CHANGELOG.md` has the section of the version, with its date, the platforms it was verified on
+   and the known issues.
+4. The README's pictures in `docs/images/` show the current app (see
+   [hosted Windows build](#hosted-windows-build)), and every speed the README states names its
+   hardware, engine build, configuration and method.
+5. Push the tag `v<version>`. The workflow makes a draft prerelease with the installer, the
+   portable zip and `SHA256SUMS.txt`; install it on a clean Windows account, check the hashes, and
+   publish the draft with the changelog section as its notes.
+6. A Linux package, when one is published, comes from `scripts/package-linux.sh`, tested with
+   `scripts/test-package-linux.sh`, with its `SHA256SUMS`.

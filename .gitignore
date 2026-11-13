@@ -36,3 +36,8 @@ __pycache__/
 .pnpm-store/
 # The `ib.exe` the Windows build stages as the Tauri sidecar (.github/workflows/windows-build.yml).
 /desktop/src-tauri/binaries/
+
+# Model weights never belong in the repository, wherever a download or a test leaves them.
+*.gguf
+*.safetensors
+*.ninfer

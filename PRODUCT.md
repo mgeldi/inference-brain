@@ -8,7 +8,7 @@ Native desktop: Linux and Windows. Windows includes a native GUI and native supe
 
 ## Stack
 
-No end-user development toolchain is required by release packages. The implementation was delegated by the user's request to implement the recorded requirements; this is not a claim that the user selected a specific framework.
+No end-user development toolchain is required by release packages. The implementation is Rust (daemon, command line and the Tauri desktop shell) with a TypeScript front end; see docs/architecture.md.
 
 ## Users
 
@@ -24,7 +24,7 @@ Existing installations and weights can be large and must stay in place. Setup ma
 
 ## Capabilities and Constraints
 
-The existing adapters are llama.cpp, vLLM, NInfer, FreeToken, Strata and PolyStrata. Preserve readiness, ownership, cache, hibernation and GPU lease contracts. An external backend's Windows route is qualified separately; a Windows GUI around a Linux-only supervisor is insufficient. The original private installation and live models remain untouched during development. See docs/requirements.md for authoritative requirement IDs and acceptance.
+The existing adapters are llama.cpp, vLLM, NInfer, FreeToken, Strata and PolyStrata. Preserve readiness, ownership, cache, hibernation and GPU lease contracts. An external backend's Windows route is qualified separately; a Windows GUI around a Linux-only supervisor is insufficient. A person's existing installations and models are adopted in place, never moved or taken over without asking. See docs/requirements.md for authoritative requirement IDs and acceptance.
 
 ## Brand Commitments
 

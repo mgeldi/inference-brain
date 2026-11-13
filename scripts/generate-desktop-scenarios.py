@@ -261,7 +261,7 @@ def demo_row(base):
     """Swift 1.5 IQ3_S, the pair the library recommends on the demo PC (`pairs/candidates.toml`): a prepared
     pack of two files on Strata, the dense part on the card and the experts in system memory and the
     engine's cache (4425 MiB dense, 47962 MiB experts, `--vram-reserve-mib 2037`), measured at 117.6
-    tokens per second on this PC (the native run: `pairs/measured/`, `target/agent-logs/strata-chain-*`)."""
+    tokens per second on this PC (the native run: `pairs/measured/`)."""
     row = maker(base).row(
         DEMO_KEY, "Swift 1.5 IQ3_S", DEMO_REPO, family="strata-pack", quant="IQ3_S", context=32768,
         size_gib=83743737120 / GIB, offloads=True, total_b=176.9, capabilities=("reasoning",), measured=True,
