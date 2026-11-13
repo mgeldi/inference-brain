@@ -1,5 +1,7 @@
 # Measured, not a guarantee: one machine, one morning, the method below.
 # Row: --pack <pack> --expert-cache auto --prefill auto --spec 4 --kv int8 --vram-reserve-mib 2037, no --mtp.
+# --spec 4 without --mtp is Strata's prompt-lookup speculation: it drafts up to 4 tokens from text
+# already in the context and checks each ("suffix drafts ... accepted" in its log); no draft head.
 # The engine held 79.1 GiB of Windows commit and the system-managed page file grew while it loaded.
 # Not measured on other cards.
 # Method of 2026-11-12, 05:00 to 05:34, the same for all three Strata quantizations: requests
@@ -42,4 +44,4 @@ vram_mib = 32607
 gpu_count = 1
 ram_mib = 95862
 backend_revision = "Strata 0.1.57 cuda13"
-method = "One-button setup, no MTP; --spec 4 --kv int8, context 32768. Warm: after a warm-up, 15 short chat prompts at temperature 0.7, max 300 tokens. The mean (median 114.5); cold, the first two answers after ready: 98.6."
+method = "One-button setup; no MTP head, and --spec 4: prompt-lookup drafts of up to 4 tokens. --kv int8, context 32768. Warm: after a warm-up, 15 short prompts, temperature 0.7, max 300 tokens. Mean (median 114.5); cold: 98.6."

@@ -31,6 +31,18 @@ export function presetHelper(i18n: I18n, id: PresetId, mtpHead: boolean | null):
   return i18n.t(`modelDetail.preset.${id}Helper${mtpHead === true ? '' : 'NoMtp'}`);
 }
 
+/**
+ * What the page says of a file that has no MTP head (`null` for one that has, or that was not read).
+ * A launch that still drafts (`drafts`, Strata's `--spec` without `--mtp`) runs prompt-lookup
+ * speculation: the engine guesses the next tokens from text already in the context and checks each
+ * guess, so the page says that instead of a bare "no look-ahead" (WIN-161).
+ */
+export function noHeadWords(i18n: I18n, mtpHead: boolean | null, drafts: string | null): string | null {
+  if (mtpHead !== false) return null;
+  const depth = drafts === null ? Number.NaN : Number(drafts);
+  return Number.isInteger(depth) && depth > 0 ? i18n.t('modelDetail.preset.noMtpLookup', { depth: i18n.format.number(depth) }) : i18n.t('modelDetail.preset.noMtp');
+}
+
 export function thinkingName(i18n: I18n, id: ThinkingId): string {
   return i18n.t(`modelDetail.thinking.${id}`);
 }

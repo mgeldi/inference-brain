@@ -25,7 +25,7 @@ import { controlId } from './controls';
 import { KNOB, valueOf } from './knobs';
 import { layersOf, placementOf } from './expert/profile';
 import { otherOnCard } from './rail';
-import { kText, presetHelper, presetName, whyNot } from './words';
+import { kText, noHeadWords, presetHelper, presetName, whyNot } from './words';
 import type { ModelDetail } from './useModelDetail';
 import { MIB_PER_GIB } from '../../lib/size';
 
@@ -254,6 +254,7 @@ export function PresetCards({ detail }: { readonly detail: ModelDetail }) {
   const reason = gateReason(i18n, detail, mtpHead);
   const thinking = detail.thinking.kind === 'known' && detail.thinking.value !== null ? t(`modelDetail.thinking.${detail.thinking.value}`) : DASH;
   const usesDefaults = presetsUnset(detail.shown, mtpHead);
+  const noHead = noHeadWords(i18n, mtpHead, valueOf(detail.shown, KNOB.speculativeDepth));
   const hint = chosen === null ? usesDefaults ? t('modelDetail.preset.none') : t('modelDetail.preset.custom') : null;
   return (
     <div id={controlId('preset')}>
@@ -304,7 +305,7 @@ export function PresetCards({ detail }: { readonly detail: ModelDetail }) {
       </OptionGroup>
       {chosen === null && !usesDefaults ? <CustomCard detail={detail} /> : null}
       {chosen === null ? null : <p className="mt-2.5 mb-0 text-xs text-fg-3">{presetHelper(i18n, chosen, mtpHead)}</p>}
-      {mtpHead === false ? <p className="mt-2.5 mb-0 text-xs text-fg-3">{t('modelDetail.preset.noMtp')}</p> : null}
+      {noHead === null ? null : <p className="mt-2.5 mb-0 text-xs text-fg-3">{noHead}</p>}
       {reason === null ? null : <Note className="mt-2.5">{reason}</Note>}
       <p className="mt-2.5 mb-0 text-xs text-fg-3">
         <b className="font-medium text-fg-2">{t('modelDetail.preset.sharedLead')}</b>

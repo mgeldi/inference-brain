@@ -7,7 +7,7 @@ import type { KnobEdit, ProfilePreview } from '../../../api/preview';
 import { createI18n } from '../../../i18n';
 import { CHOICE_FIELDS, PRESET_IDS, presetOf, presetOffer, presetsUnset, type PresetId } from '../choices';
 import { KNOB } from '../knobs';
-import { presetHelper } from '../words';
+import { noHeadWords, presetHelper } from '../words';
 
 // The presets of the Simple view follow the model file (Task PR1): a file that carries the MTP head
 // gets the look-ahead in **all three** presets — it costs no answer quality, only memory, and the
@@ -119,6 +119,12 @@ describe('a model whose file has no MTP head, and one the library cannot read', 
   it('says so under the presets, and only when the file was read', () => {
     expect(en.t('modelDetail.preset.noMtp')).toBe('This model file has no look-ahead head (MTP).');
     expect(de.t('modelDetail.preset.noMtp')).toBe('Diese Modelldatei hat keinen Vorausschau-Kopf (MTP).');
+    // WIN-161: a launch with `--spec 4` and no head drafts by prompt lookup, and the page says so.
+    expect(noHeadWords(en, false, '4')).toContain('up to 4 tokens ahead from text already in the conversation');
+    expect(noHeadWords(de, false, '4')).toContain('bis zu 4 Token voraus');
+    expect(noHeadWords(en, false, null)).toBe('This model file has no look-ahead head (MTP).');
+    expect(noHeadWords(en, true, '4')).toBeNull();
+    expect(noHeadWords(en, null, '4')).toBeNull();
   });
 });
 

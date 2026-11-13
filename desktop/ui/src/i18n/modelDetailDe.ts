@@ -72,6 +72,7 @@ export const modelDetailDe: Catalog['modelDetail'] = {
     speedHelper: 'Wie Ausgewogen, schreibt aber weiter voraus. Am schnellsten.',
     speedHelperNoMtp: 'Wie Ausgewogen. Am schnellsten.',
     noMtp: 'Diese Modelldatei hat keinen Vorausschau-Kopf (MTP).',
+    noMtpLookup: 'Diese Modelldatei hat keinen Vorausschau-Kopf (MTP). Die Engine rät trotzdem bis zu {depth} Token voraus aus Text, der schon im Gespräch steht (Prompt-Lookup), und prüft jeden Vorschlag, die Antworten bleiben also gleich.',
     cacheBits: 'Cache {bits} Bit',
     ahead: 'MTP, {depth} Tokens voraus',
     noAhead: 'ohne Vorausschreiben',
