@@ -198,6 +198,7 @@ export const wizard = {
     title: 'Setting up',
     titleDone: 'Everything is ready',
     leadDone: 'The model is running. The next step shows the address for apps.',
+    leadDisplaced: 'The next step shows the address for apps.',
     lead: 'This takes a few minutes. The window can be closed; Inference Brain carries on in the notification area.',
     group: 'Progress',
     engine: 'Engine {engine}',

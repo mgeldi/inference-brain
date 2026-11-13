@@ -201,6 +201,7 @@ export const wizardDe: Catalog['wizard'] = {
     title: 'Wird eingerichtet',
     titleDone: 'Alles bereit',
     leadDone: 'Das Modell läuft. Der nächste Schritt zeigt die Adresse für Apps.',
+    leadDisplaced: 'Der nächste Schritt zeigt die Adresse für Apps.',
     lead: 'Das dauert einige Minuten. Das Fenster darf geschlossen werden; Inference Brain macht im Infobereich weiter.',
     group: 'Fortschritt',
     engine: 'Engine {engine}',

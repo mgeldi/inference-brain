@@ -7,7 +7,7 @@ import type { ReactNode } from 'react';
 
 import type { ModelRow, ProductSnapshot, RuntimeRegistration } from '../../api';
 import { useApi, useAppState } from '../../app/AppContext';
-import { liveStateOf } from '../../app/liveState';
+import { describeLive, liveStateOf } from '../../app/liveState';
 import { StateGlyph } from '../../components/state/StateGlyph';
 import type { GlyphName } from '../../components/state/glyphs';
 import { Button } from '../../components/ui/Button';
@@ -22,6 +22,7 @@ import { addressOf } from '../home/homeData';
 import { useJob } from '../home/useHomeActions';
 import { useGateway } from '../home/useHomeData';
 import { bytesText } from '../models/words';
+import { displacedSetup } from './displaced';
 import { phasesOf, percentOf, serviceStopped, type EnginePhase, type FilePhase, type Phase, type PhaseState, type StartPhase } from './load';
 import type { Nav } from './nav';
 import { StepHead, StepShell } from './StepShell';
@@ -94,11 +95,26 @@ function FileLine({ phase, name }: { readonly phase: FilePhase; readonly name: s
   return <Line glyph="dl" {...(download.percent === null ? {} : { progress: download.percent })} title={t('wizard.load.file.active', { model: name })} detail={detail} bar={download.percent ?? 0} />;
 }
 
-function StartLine({ phase, name, words, onRetry }: { readonly phase: StartPhase; readonly name: string; readonly words: string | null; readonly onRetry: () => void }) {
+export function StartLine({
+  phase,
+  name,
+  words,
+  other,
+  onRetry,
+}: {
+  readonly phase: StartPhase;
+  readonly name: string;
+  readonly words: string | null;
+  /** The model an app's request started in place of this one, once the start is over; else `null`. */
+  readonly other: string | null;
+  readonly onRetry: () => void;
+}) {
   const i18n = useI18n();
   const { t } = i18n;
   const title = t(`wizard.load.start.${phase.state}`, { model: name });
   if (phase.state === 'waiting') return <Line glyph="stopped" dim title={title} />;
+  // The daemon is ready, but with the model an app asked for: the set-up one is not loaded.
+  if (phase.state === 'done' && other !== null) return <Line glyph="stopped" title={t('wizard.done.displaced', { model: name, other })} />;
   if (phase.state === 'done') return <Line glyph="ready" title={title} />;
   if (phase.state === 'failed') {
     return (
@@ -153,6 +169,10 @@ export function LoadStep({ product, nav }: { readonly product: ProductSnapshot; 
     start?.kind !== 'start' ? undefined : turnedDown || stopped ? { ...start, state: 'failed' } : start;
   const words = stopped && !turnedDown ? null : turnedDown ? (job.error ?? job.message).trim() : (startPhase?.failure ?? '');
   const done = startPhase?.state === 'done';
+  // An app's request can switch the port to another model while this start loads: the line then
+  // says the set-up model was stopped again, never that it is loaded (step 7 says the same).
+  const displaced = done && displacedSetup(dashboard?.models.models ?? [], nav.modelKey, live.model?.key ?? null) !== null;
+  const other = displaced ? describeLive(live, i18n).name : null;
   const engine = phaseOf(phases, 'engine');
   const file = phaseOf(phases, 'file');
   const retry = (): void => {
@@ -176,7 +196,7 @@ export function LoadStep({ product, nav }: { readonly product: ProductSnapshot; 
             }
       }
     >
-      <StepHead title={t(done ? 'wizard.load.titleDone' : 'wizard.load.title')} lead={t(done ? 'wizard.load.leadDone' : 'wizard.load.lead')} />
+      <StepHead title={t(done ? 'wizard.load.titleDone' : 'wizard.load.title')} lead={t(displaced ? 'wizard.load.leadDisplaced' : done ? 'wizard.load.leadDone' : 'wizard.load.lead')} />
       {wait.expired ? (
         <WaitFailure
           words="wizard.wait.start"
@@ -192,7 +212,7 @@ export function LoadStep({ product, nav }: { readonly product: ProductSnapshot; 
         <ul aria-live="polite" className="m-0 list-none p-0">
           {engine?.kind === 'engine' ? <EngineLine phase={engine} /> : null}
           {file?.kind === 'file' ? <FileLine phase={file} name={name} /> : null}
-          {startPhase === undefined ? null : <StartLine phase={startPhase} name={name} words={words} onRetry={retry} />}
+          {startPhase === undefined ? null : <StartLine phase={startPhase} name={name} words={words} other={other} onRetry={retry} />}
         </ul>
       </Card>
       {gateway === null ? null : (
