@@ -1570,7 +1570,7 @@ mod tests {
         assert!(
             matches!(
                 &error,
-                CacheError::Slot(prompt_cache::SlotCacheError::Http { status })
+                CacheError::Slot(prompt_cache::SlotCacheError::Http { status, .. })
                     if status.starts_with("HTTP/1.1 500")
             ),
             "{error:?}"

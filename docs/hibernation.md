@@ -92,9 +92,14 @@ default launch to one request at a time merely because sleeping was switched
 on. A row that wants its conversation kept across a sleep states `-np 1`. Unknown
 conversation formats, failed exports, and oversize state are reported as limits.
 
-An engine that **answers** a save with an error (a status other than `200`: a
-Strata build answered every save of a launch with `500` "conversation snapshot:
-invalid K/V extent") has refused the snapshot of that launch. The refusal does
+An engine that answers a save in words that say it **cannot snapshot** has
+refused the snapshot of that launch: `501` (a llama-server without a slot
+directory: not supported), `404`, or a `500` whose body is the snapshot
+builder's error (a Strata build answered every save of a launch with `500`
+"conversation snapshot: invalid K/V extent"). Any other answer is one save that
+failed — `503` (the slot is busy), `400`, a `500` of a write that failed such as
+a full disk — and is asked again at the next sleep, as is a save that got no
+answer. The refusal does
 not keep the model awake: the sleep goes on as the sleep of a backend without an
 exporter (`unsupported_backend`; by default the model is unloaded and loaded cold
 on the next request, `restore_mode` turns `cold_reload`), and a

@@ -20,9 +20,14 @@ use std::sync::Arc;
 #[derive(Debug, thiserror::Error)]
 pub(crate) enum SlotCacheError {
     /// The backend answered with a status other than `200`, so the operation ran natively and
-    /// failed there: whatever it was asked to write may exist. `status` is the status line.
+    /// failed there: whatever it was asked to write may exist. `status` is the status line;
+    /// `cannot_snapshot` says the answer means the engine cannot snapshot at all
+    /// ([`cannot_snapshot`]), read once here from the status code and the body.
     #[error("{status}")]
-    Http { status: String },
+    Http {
+        status: String,
+        cannot_snapshot: bool,
+    },
     /// The request failed before an answer: connect, deadline, framing, an unreadable body.
     #[error(transparent)]
     Request(HttpError),
@@ -38,6 +43,7 @@ impl From<HttpError> for SlotCacheError {
     fn from(error: HttpError) -> Self {
         match error {
             HttpError::Status(reply) => Self::Http {
+                cannot_snapshot: cannot_snapshot(reply.code, &reply.body),
                 status: reply.status_line,
             },
             other => Self::Request(other),
@@ -50,6 +56,34 @@ impl SlotCacheError {
     /// other failure leaves the operation's outcome unknown.
     pub(crate) fn answered(&self) -> bool {
         matches!(self, Self::Http { .. })
+    }
+
+    /// Whether the backend's answer means this engine cannot snapshot at all, so asking again is
+    /// pointless: not the answer of one save that failed.
+    pub(crate) fn cannot_snapshot(&self) -> bool {
+        matches!(
+            self,
+            Self::Http {
+                cannot_snapshot: true,
+                ..
+            }
+        )
+    }
+}
+
+/// The text the snapshot builder of an engine puts in the error of a save it cannot build (a
+/// Strata build: `conversation snapshot: invalid K/V extent`, WIN-261).
+const SNAPSHOT_BUILDER_ERROR: &str = "conversation snapshot";
+
+/// Whether an answer to a slot action says the engine cannot snapshot: `501` (llama-server
+/// without a slot directory: not supported), `404` (no such action), or a `500` whose body is
+/// the snapshot builder's error. A `503` (the slot is busy), a `400` and any other `500` (a full
+/// disk, a write that failed) are one save that failed, asked again at the next sleep.
+fn cannot_snapshot(code: u16, body: &str) -> bool {
+    match code {
+        404 | 501 => true,
+        500 => body.contains(SNAPSHOT_BUILDER_ERROR),
+        _ => false,
     }
 }
 
@@ -417,6 +451,7 @@ mod tests {
         let cases = [
             (
                 SlotCacheError::Http {
+                    cannot_snapshot: false,
                     status: "HTTP/1.1 500 Internal Server Error".into(),
                 },
                 "HTTP/1.1 500 Internal Server Error".to_owned(),
@@ -446,7 +481,7 @@ mod tests {
             body: String::new(),
         }));
         assert!(
-            matches!(&answered, SlotCacheError::Http { status } if status == "HTTP/1.1 409 Conflict")
+            matches!(&answered, SlotCacheError::Http { status, .. } if status == "HTTP/1.1 409 Conflict")
         );
         assert!(answered.answered());
 
@@ -486,6 +521,7 @@ mod tests {
             (CacheError::Json(json_error), json_text.clone()),
             (
                 CacheError::Slot(SlotCacheError::Http {
+                    cannot_snapshot: false,
                     status: "HTTP/1.1 500 Internal Server Error".into(),
                 }),
                 "HTTP/1.1 500 Internal Server Error".into(),
