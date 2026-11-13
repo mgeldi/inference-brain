@@ -39,12 +39,15 @@ export interface WslFact {
 }
 
 /**
- * The WSL2 step of the engines' guided setups. `null` when no engine on this PC needs WSL2, or the
- * facts are not read (an older shell, a daemon that does not answer): the step then has no row, never
- * one that says "Not set up" for a check nobody ran.
+ * The WSL2 step of the guided setups of the engines that are not `installed`. `null` when no engine on
+ * this PC needs WSL2 (an installed one runs as it is, vLLM natively on Windows), or the facts are not
+ * read (an older shell, a daemon that does not answer): the step then has no row, never one that says
+ * "Not set up" for a check nobody ran, or one only needed for an engine that is already here.
  */
-export function wslOf(facts: EngineFacts | null): WslFact | null {
+export function wslOf(facts: EngineFacts | null, installed: ReadonlySet<string> = new Set()): WslFact | null {
   const needing = (facts?.backends ?? []).flatMap((backend) => {
+    // An engine that is installed already runs without it (vLLM natively on Windows): it needs no WSL2.
+    if (installed.has(backend.backend)) return [];
     const step = backend.guided?.steps.find((candidate) => candidate.id === WSL_STEP);
     return step === undefined ? [] : [{ backend: backend.backend, step }];
   });

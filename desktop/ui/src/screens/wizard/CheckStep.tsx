@@ -42,7 +42,7 @@ function Hardware({ product }: { readonly product: ProductSnapshot }) {
   const pc = pcFactsOf(product.hardware);
   // WSL2 only where an engine here needs it, as its guided setup detected it (the engine facts).
   const watch = product.runtimes.map((runtime) => `${runtime.id}@${runtime.version}`).join(' ');
-  const wsl = wslOf(useFacts(api, watch).facts);
+  const wsl = wslOf(useFacts(api, watch).facts, new Set(product.runtimes.map((runtime) => runtime.backend)));
   const engines = i18n.format.list(wsl?.backends.map((backend) => backendName(i18n, backend)) ?? []);
   const card = pc.gpu === null ? null : pc.gpu.gb === null ? pc.gpu.name : `${pc.gpu.name} ${MIDDLE_DOT} ${gbText(i18n, pc.gpu.gb)}`;
   return (

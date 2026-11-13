@@ -141,6 +141,8 @@ describe('what the first step says of the PC', () => {
     expect(wslOf(facts([{ ...guided(false), guided: null }]))).toBeNull();
     expect(wslOf(facts([guided(false)]))).toEqual({ done: false, found: null, backends: ['vllm'] });
     expect(wslOf(facts([guided(true)]))).toEqual({ done: true, found: 'WSL 2.6 with Ubuntu 24.04', backends: ['vllm'] });
+    // WIN-251: vLLM installed natively and answering, and the row still said "Nur für vLLM nötig".
+    expect(wslOf(facts([guided(false)]), new Set(['vllm']))).toBeNull();
   });
 
   it('says a machine without a card has none', async () => {
