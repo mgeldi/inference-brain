@@ -17,8 +17,9 @@
 //!   `model_unavailable`, "this port could not start MODEL" — and the target's window is armed,
 //!   the one window a routed switch to it arms (`switching::arm_window`).
 //!
-//! A wake that lands, a wait a routed switch moved past, and every other error keep their own
-//! answer. Each read of the gate is one leaf lock for one statement; nothing is held across an
+//! A wake that lands, a wait a routed switch moved past, a lease, a stop or a shutdown that took
+//! the port during the wake (`Hibernation::launch_failed` says no failed start), and every other
+//! error keep their own answer and arm nothing. Each read of the gate is one leaf lock for one statement; nothing is held across an
 //! `.await`.
 
 use super::super::ConnectionContext;
@@ -89,8 +90,8 @@ impl<'a> WakeWatch<'a> {
         Ok(())
     }
 
-    /// The answer of a wait that ended in `error`: a wait on a wake whose launch ended with nothing
-    /// coming up in its place is that wake failing, with the target's window armed.
+    /// The answer of a wait that ended in `error`: a wait on a wake whose launch failed (parked after
+    /// the failed load, or unavailable) is that wake failing, with the target's window armed.
     pub(in crate::inference_gateway) fn after(&self, error: GatewayError) -> GatewayError {
         let (Some(leaves), Some(target)) = (&self.leaves, &self.waited) else {
             return error;
@@ -101,11 +102,7 @@ impl<'a> WakeWatch<'a> {
                 AdmissionError::AuthorityChangedWhileWaiting | AdmissionError::CancelledByAuthority
             )
         );
-        let nothing_up = !matches!(
-            leaves.admission.phase(),
-            Phase::Loading | Phase::Waking | Phase::Loaded | Phase::Saving
-        );
-        if !(moved && nothing_up) {
+        if !(moved && leaves.admission.launch_failed()) {
             return error;
         }
         switching::arm_window(leaves.backoffs, target);
@@ -246,5 +243,42 @@ mod tests {
             idle.after(GatewayError::QueueTimedOut),
             GatewayError::QueueTimedOut
         ));
+    }
+
+    /// M-6: a lease or a stop that takes the port while a wake loads is a state, not a failed
+    /// start. The waiter keeps the authority word, and no window holds the healthy model back.
+    #[test]
+    fn a_lease_or_a_stop_during_a_wake_arms_nothing() {
+        for (phase, reason) in [
+            (
+                Phase::Leased,
+                crate::hibernation::BlockReason::GpuLeaseActive,
+            ),
+            (
+                Phase::Stopped,
+                crate::hibernation::BlockReason::ManuallyUnloaded,
+            ),
+        ] {
+            let gate = Hibernation::new(HibernationPolicy::default());
+            let backoffs: Backoffs = Mutex::new(HashMap::new());
+            gate.loading(remembered("model"));
+            gate.mark_ready();
+            gate.return_to_sleep();
+            let mut waited = watch(&gate, &backoffs);
+            waited.before_wake().expect("no window");
+            let waiting = gate.admit(Port::from(8081)).expect("admitted");
+            assert!(waiting.claim_wake().expect("the wake").is_some());
+            gate.block(phase, reason, false);
+            let ended = waiting.claim_wake().expect_err("the wake was taken over");
+            let answer = waited.after(GatewayError::Admission(ended));
+            assert!(
+                matches!(
+                    answer,
+                    GatewayError::Admission(AdmissionError::AuthorityChangedWhileWaiting)
+                ),
+                "{phase:?}: {answer:?}"
+            );
+            assert!(backoffs.lock_recover().is_empty(), "{phase:?}");
+        }
     }
 }

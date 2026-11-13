@@ -14,9 +14,10 @@
 //!   never became ready `gateway_switch_failed` and the target's backoff window, so the next
 //!   request naming that row is refused for the window and does not stop the port again.
 //!
-//! A sleep on the switch's own model is a landing only when it is not the park after that
-//! launch failed (`Hibernation::launch_failed`): a fallback whose launch fails is parked asleep
-//! on itself.
+//! A launch fails only as the gate states it (`Hibernation::launch_failed`): parked asleep after a
+//! failed load — also on itself, when it is the fallback — or unavailable. A lease, a stop or a
+//! shutdown that takes the port while the launch loads is no failed switch: it keeps its own
+//! refusal, writes neither event and arms no window (M-6).
 //!
 //! Both arm the same window (`switching::arm_window`); arming it twice is one window. No lock is
 //! held across an `.await`: every read of the gate is one leaf lock for one statement.
@@ -39,6 +40,9 @@ pub(super) enum Landing {
     Pending,
     /// The model became ready on the endpoint (it may since sleep).
     Landed,
+    /// A lease, a stop or a shutdown took the endpoint before the launch was ready: no failure of
+    /// the launch, and the gate's own refusal answers.
+    Interrupted,
     /// The gate moved off that launch before it was ready: `serving` is the model the gate is now
     /// bringing up or running in its place, if any.
     Failed { serving: Option<String> },
@@ -50,6 +54,9 @@ pub(super) enum Landing {
 pub(super) fn landing(admission: &Hibernation, model: &str) -> Landing {
     let target = admission.target().map(|target| target.command.model_key);
     let phase = admission.phase();
+    if matches!(phase, Phase::Leased | Phase::Stopped | Phase::Shutdown) {
+        return Landing::Interrupted;
+    }
     if target.as_deref() == Some(model) {
         match phase {
             Phase::Loading | Phase::Waking => return Landing::Pending,
@@ -274,6 +281,7 @@ impl LandingWatch {
     fn settled(&self) -> bool {
         match landing(&self.admission, &self.target.model_key) {
             Landing::Pending => false,
+            Landing::Interrupted => true,
             Landing::Landed => {
                 switched(&self.notices, &self.target);
                 true
@@ -378,6 +386,54 @@ mod tests {
         gate.mark_ready();
         gate.return_to_sleep();
         assert_eq!(landing(&gate, "fallback"), Landing::Landed);
+    }
+
+    /// M-6: a lease, a stop or a shutdown that takes the port while the switch's launch loads is
+    /// no failed switch: no refusal of the switch's own, no window, and the watch ends with
+    /// nothing written.
+    #[test]
+    fn a_lease_or_a_stop_during_a_switch_is_no_failed_launch() {
+        for (phase, reason, clear) in [
+            (
+                Phase::Leased,
+                crate::hibernation::BlockReason::GpuLeaseActive,
+                false,
+            ),
+            (
+                Phase::Stopped,
+                crate::hibernation::BlockReason::ManuallyUnloaded,
+                true,
+            ),
+            (
+                Phase::Shutdown,
+                crate::hibernation::BlockReason::ShuttingDown,
+                true,
+            ),
+        ] {
+            let gate = Hibernation::new(HibernationPolicy::default());
+            let backoffs = Mutex::new(HashMap::new());
+            let target = SwitchTarget {
+                public: Port::from(8081),
+                model_key: "model".into(),
+                mode: None,
+                overridden: false,
+                lock_budget: Duration::from_secs(60),
+            };
+            gate.loading(remembered("model"));
+            gate.block(phase, reason, clear);
+            assert_eq!(landing(&gate, "model"), Landing::Interrupted, "{phase:?}");
+            assert!(refusal(&gate, &backoffs, &target).is_none(), "{phase:?}");
+            let cancelled = GatewayError::Admission(AdmissionError::CancelledByAuthority);
+            let answer = answer_after_wait(&gate, &backoffs, Some(&target), cancelled);
+            assert!(
+                matches!(
+                    answer,
+                    GatewayError::Admission(AdmissionError::CancelledByAuthority)
+                ),
+                "{phase:?}: {answer:?}"
+            );
+            assert!(backoffs.lock_recover().is_empty(), "{phase:?}");
+        }
     }
 
     /// WIN-197: the request that asked for a switch to a row whose launch ended while it waited

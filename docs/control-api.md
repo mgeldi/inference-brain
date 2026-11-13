@@ -1830,7 +1830,12 @@ woke the parked model, and every request that waited on that wake, hears 503
 `model_unavailable` (not `stale_authority`) when the launch ends again with nothing
 in its place, and the window is armed and named in its `Retry-After`; inside the window a request that would wake
 that model is answered 503 `switch_backoff` with the seconds left and starts nothing,
-so the broken engine is not launched once per request.
+so the broken engine is not launched once per request. Only a launch that failed counts:
+the park after a failed load (also a fallback parked asleep on itself, which is
+never read as a switch that landed) and a model left unavailable. A GPU lease, a
+Stop or a shutdown that takes the port while a wake or a switch loads is a state,
+not a failed start: the waiting request keeps that state's own answer, no
+`gateway_switch_failed` is written and no window is armed.
 
 The switch records `gateway_switched` (info) when its launch is ready — never for
 a launch that ended first — and `gateway_switch_failed` (warn, at most once a
