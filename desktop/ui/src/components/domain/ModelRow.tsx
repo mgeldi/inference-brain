@@ -98,7 +98,14 @@ export function ModelRow({ model, selected = false, onSelect, trailing, collapse
           </span>
         </span>
       </Cell>
-      <Cell className={hide('quant')}>{model.quant === '' ? null : <Tag>{model.quant}</Tag>}</Cell>
+      {/* A format longer than its column truncates and says itself in full in the tooltip (WIN-300). */}
+      <Cell className={hide('quant')}>
+        {model.quant === '' ? null : (
+          <Tag className="max-w-full align-middle" title={model.quant}>
+            <span className="min-w-0 truncate">{model.quant}</span>
+          </Tag>
+        )}
+      </Cell>
       <Cell muted numeric className={hide('size')}>
         {model.sizeText}
       </Cell>

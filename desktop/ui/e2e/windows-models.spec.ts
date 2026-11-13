@@ -254,3 +254,48 @@ test('the descriptions of "Suitable for this PC" wrap and are never cut off', as
     expect(await summary.evaluate((element) => element.scrollWidth <= element.clientWidth && getComputedStyle(element).textOverflow !== 'ellipsis')).toBe(true);
   }
 });
+
+test('the list gives a long format its column, and truncates a longer one with its tooltip (WIN-300)', async ({ page }) => {
+  // "MXFP4_MOE" was 9 px wider than its column and touched the size "11,3 GB" beside it.
+  const formats: Readonly<Record<string, string>> = { 'qwen3-5-2b-q4-k-m': 'MXFP4_MOE', 'strata-swift-1-5-iq3-s': 'UD-Q4_K_XL-imatrix-long' };
+  for (const size of [
+    { width: 1280, height: 800 },
+    { width: 2384, height: 1200 },
+  ]) {
+    await page.setViewportSize(size);
+    await page.goto(`/?scenario=windows&lang=de&mode=simple&view=list&theme=dark#/models`);
+    await ready(page);
+    await page.evaluate(async (what) => {
+      const api = Reflect.get(window, 'ibFixture') as {
+        dashboard: () => Promise<{ models: { models: ({ key: string } & Record<string, unknown>)[] } }>;
+        push: (event: unknown) => void;
+      };
+      const dashboard = await api.dashboard();
+      const models = dashboard.models.models.map((row) => (row.key in what ? { ...row, quant: what[row.key] } : row));
+      api.push({ kind: 'dashboard', dashboard: { ...dashboard, models: { ...dashboard.models, models } } });
+    }, formats);
+    for (const format of Object.values(formats)) {
+      const badge = page.getByRole('main').getByTitle(format, { exact: true });
+      await expect(badge).toBeVisible();
+      const box = await badge.evaluate((element) => {
+        const cell = element.closest('td');
+        const next = cell?.nextElementSibling;
+        if (cell === null || !(next instanceof HTMLElement)) throw new Error('the badge stands in no cell of the row');
+        const own = element.getBoundingClientRect();
+        const room = cell.getBoundingClientRect();
+        const padding = Number.parseFloat(getComputedStyle(cell).paddingRight);
+        const text = element.querySelector('span');
+        return {
+          right: own.right,
+          roomRight: room.right - padding,
+          nextLeft: next.getBoundingClientRect().left + Number.parseFloat(getComputedStyle(next).paddingLeft),
+          truncated: text !== null && text.scrollWidth > text.clientWidth,
+        };
+      });
+      expect(box.right, `${format} at ${size.width} px`).toBeLessThanOrEqual(box.roomRight + 0.5);
+      expect(box.right, `${format} at ${size.width} px`).toBeLessThan(box.nextLeft);
+      // The common long format reads whole; a longer one is cut and says itself in the tooltip.
+      expect(box.truncated, `${format} at ${size.width} px`).toBe(format !== 'MXFP4_MOE');
+    }
+  }
+});
