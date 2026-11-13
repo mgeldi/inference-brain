@@ -1289,17 +1289,18 @@ the privacy gate does not read a file of this name for e-mail addresses; every o
 
 ## Public release preparation
 
-The working repository is a private preparation copy; public release has not
-been authorized. The project is dual-licensed under `Apache-2.0 OR MIT`
+The project is released as open source under `Apache-2.0 OR MIT`
 ([LICENSE-APACHE](../LICENSE-APACHE), [LICENSE-MIT](../LICENSE-MIT)), and
-contributions are accepted under the same terms. This covers the project's own
-code and documentation, not the external patches under `patches/`.
+contributions are accepted under the same terms. The patches under `patches/`
+change upstream engines and are offered under each upstream's licence
+([patches/README.md](../patches/README.md#licences-and-attribution)); the
+third-party code the packages ship is listed with its licences in
+`THIRD-PARTY-NOTICES.txt` ([Third-party notices](#third-party-notices)).
 
-Before publication, review third-party patch licensing and attribution, included
-assets, and author metadata. Patch mail headers are preserved as external
-provenance and need an explicit publication review; the presence of a patch
-does not grant permission to relicense its contents. Review the tracked tree
-for private paths, credentials, captured conversations, logs, and model data.
+Before a release, check the tracked tree for private paths, credentials,
+captured conversations, logs and model data (the privacy gate covers the
+patterns it knows), confirm that every bundled asset has a recorded source and
+licence, and work through the checklist below.
 
 Publish measurements only with a stated method, backend/model revisions,
 configuration, date, and hardware. Keep reusable findings in documentation;
