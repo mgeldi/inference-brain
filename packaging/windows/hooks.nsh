@@ -13,10 +13,8 @@
 ;
 ; Strings are per language: 1033 English, 1031 German (bundle.windows.nsis.languages). This file is
 ; included before the language files, so the numeric ids stand where LANG_* are not defined yet.
-
-; Tauri 2's install-mode page references this misspelled key even in current-user packages.
-LangString choowHowToInstall 1033 "Choose how to install Inference Brain."
-LangString choowHowToInstall 1031 "Wählen Sie, wie Inference Brain installiert wird."
+; The install-mode page's misspelled `choowHowToInstall` needs no string here: the template sets it
+; empty after each language and falls back to `chooseHowToInstall` of its own language files.
 
 LangString ibDeleteData 1033 "Also delete models, engines and settings"
 LangString ibDeleteData 1031 "Auch Modelle, Engines und Einstellungen löschen"

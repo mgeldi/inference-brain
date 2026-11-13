@@ -1164,8 +1164,9 @@ shell, not `ib app`, is the tray and autostart program on Windows: "Start at log
 `InferenceBrain` under `HKCU\...\CurrentVersion\Run` with the path of `inference-brain.exe` and
 `--autostart` (`src/platform/windows/registry.rs`). The template of the bundler removes a value
 named after the product on uninstall, which is not this one, so `packaging/windows/hooks.nsh` removes
-`InferenceBrain` too. The hook also supplies the install-mode page's English string
-`choowHowToInstall`, which the Tauri template references under that spelling.
+`InferenceBrain` too. The install-mode page's misspelled `choowHowToInstall` needs no string from
+the hook: the template of the pinned bundler sets it empty for each language and shows
+`chooseHowToInstall` from its own English and German files.
 
 **What the uninstaller deletes.** The template's uninstall page has one box, "Delete the
 application data", which removes only the window's web data (`%APPDATA%` and `%LOCALAPPDATA%`
