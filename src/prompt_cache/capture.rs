@@ -346,7 +346,9 @@ fn export_to_reservation(
 }
 
 /// Syncs the exported files and adds their sizes to the capture. An export that wrote no state
-/// at all is an error.
+/// at all is an error. The sync goes through a handle opened for writing: `private_file` opens
+/// for reading, and Windows refuses to flush such a handle (os error 5), which failed every sleep
+/// capture there.
 fn measure_export(capture: &mut NamedCapture) -> Result<(), CacheError> {
     for suffix in ["", ".ckpt"] {
         let path = capture
@@ -354,7 +356,7 @@ fn measure_export(capture: &mut NamedCapture) -> Result<(), CacheError> {
             .join(format!("{}{suffix}", capture.filename));
         match private_file(&path) {
             Ok(file) => {
-                file.sync_all()?;
+                crate::platform::fs::flush_regular(&path)?;
                 capture.bytes = capture.bytes.checked_add(file.metadata()?.len()).ok_or(
                     CacheError::Archive(ConversationArchiveError::ConversationSizeOverflow),
                 )?;

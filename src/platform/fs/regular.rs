@@ -7,6 +7,10 @@
 //! name), and never waits: on Unix the file is opened non-blocking, so a read of a regular file
 //! that would block (some `/proc` files do) fails with `WouldBlock` instead of hanging. Covers
 //! Unix and Windows; the Windows open of a file does not wait.
+//!
+//! `flush_regular` syncs a file the caller may hold open only for reading: Windows refuses
+//! `FlushFileBuffers` on a handle without write access (`ERROR_ACCESS_DENIED`, os error 5), so the
+//! flush opens the path again for writing, refusing a link, and syncs that handle.
 
 use std::fs::{File, Metadata, OpenOptions};
 use std::io;
@@ -32,6 +36,37 @@ pub(crate) fn open_regular_within(path: &Path, limit: u64) -> io::Result<File> {
     // The file that was opened is the one judged: the path may have changed since the first look.
     check(&file.metadata()?, limit)?;
     Ok(file)
+}
+
+/// Syncs the existing regular file at `path` to disk. The file is opened for writing (never
+/// created, never truncated) without following a link, because a handle opened only for reading
+/// cannot be flushed on Windows. `InvalidInput` for anything but a regular file.
+pub(crate) fn flush_regular(path: &Path) -> io::Result<()> {
+    let mut options = OpenOptions::new();
+    options.write(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        options.custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK | libc::O_CLOEXEC);
+    }
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::OpenOptionsExt;
+        use windows_sys::Win32::Storage::FileSystem::{
+            FILE_FLAG_OPEN_REPARSE_POINT, FILE_SHARE_DELETE, FILE_SHARE_READ, FILE_SHARE_WRITE,
+        };
+        options
+            .share_mode(FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE)
+            .custom_flags(FILE_FLAG_OPEN_REPARSE_POINT);
+    }
+    let file = options.open(path)?;
+    if !file.metadata()?.is_file() {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidInput,
+            "path must be a regular file",
+        ));
+    }
+    file.sync_all()
 }
 
 fn check(metadata: &Metadata, limit: u64) -> io::Result<()> {

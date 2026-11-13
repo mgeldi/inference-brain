@@ -35,7 +35,7 @@ pub(crate) use endpoint::is_unix_socket_endpoint;
 #[cfg(all(test, unix))]
 pub(crate) mod injection;
 mod regular;
-pub(crate) use regular::open_regular_within;
+pub(crate) use regular::{flush_regular, open_regular_within};
 mod space;
 pub(crate) use space::free_bytes;
 #[cfg(test)]

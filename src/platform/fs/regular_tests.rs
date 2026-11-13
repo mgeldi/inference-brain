@@ -94,3 +94,36 @@ fn a_device_is_refused_whether_named_or_reached_through_a_link() {
         assert_eq!(kind, io::ErrorKind::InvalidInput);
     }
 }
+
+/// The sleep capture syncs an engine's export it opened for reading: `flush_regular` syncs it
+/// and leaves its bytes as they are, and creates nothing for a path that is not there.
+#[test]
+fn a_flush_syncs_an_existing_file_unchanged_and_creates_nothing() {
+    let temp = TempDir::new("regular-flush");
+    let path = temp.write("inference-1-2-0.conversation", b"slot state");
+    let _reader = read_regular(&path).unwrap();
+
+    flush_regular(&path).unwrap();
+
+    assert_eq!(std::fs::read(&path).unwrap(), b"slot state");
+    let absent = temp.join("inference-1-2-0.conversation.ckpt");
+    assert_eq!(
+        flush_regular(&absent).unwrap_err().kind(),
+        io::ErrorKind::NotFound
+    );
+    assert!(!absent.exists());
+    assert!(flush_regular(temp.path()).is_err());
+}
+
+/// Why the flush opens its own handle: Windows refuses to flush a handle opened for reading,
+/// with the "access denied" (os error 5) that blocked every sleep capture there.
+#[cfg(windows)]
+#[test]
+fn windows_refuses_to_flush_a_handle_opened_for_reading() {
+    let temp = TempDir::new("regular-flush-read");
+    let path = temp.write("state", b"slot state");
+
+    let error = read_regular(&path).unwrap().sync_all().unwrap_err();
+
+    assert_eq!(error.raw_os_error(), Some(5));
+}
