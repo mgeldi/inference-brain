@@ -784,6 +784,22 @@ class WindowsInstallerIsPerUserTest(unittest.TestCase):
         for name in {name for name, _ in strings}:
             self.assertEqual(sorted(lang for key, lang in strings if key == name), ["1031", "1033"], name)
 
+    def test_the_uninstaller_deletes_the_two_data_folders_only_when_asked(self):
+        hook = (self.PACKAGING / "hooks.nsh").read_text(encoding="utf-8")
+        # Exactly the two folders, nothing else, and only under the box (off by default) outside an update.
+        removed = re.findall(r"^\s*RMDir /r \"([^\"]+)\"", hook, re.MULTILINE)
+        self.assertEqual(removed, [r"$LOCALAPPDATA\InferenceBrain", r"$LOCALAPPDATA\inference-brain"])
+        guard = re.search(r"\$\{If\} \$DeleteAppDataCheckboxState = 1\s+\$\{AndIf\} \$UpdateMode <> 1(.*?)\$\{EndIf\}", hook, re.S)
+        self.assertIsNotNone(guard)
+        self.assertEqual(re.findall(r"RMDir /r", guard.group(1)), ["RMDir /r", "RMDir /r"])
+        self.assertNotIn("cmdkey", hook)
+        # The page says what stays and where, and the box says what it deletes.
+        stays = re.findall(r"^LangString ibDataStays \d+ \"(.*)\"$", hook, re.MULTILINE)
+        self.assertEqual(len(stays), 2)
+        for text in stays:
+            self.assertIn(r"%LOCALAPPDATA%\InferenceBrain", text)
+            self.assertIn(r"%LOCALAPPDATA%\inference-brain", text)
+
 
 if __name__ == "__main__":
     unittest.main()

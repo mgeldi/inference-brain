@@ -4,6 +4,13 @@
 ; ("Inference Brain"). The app writes its own value, "InferenceBrain" (src/platform/windows/registry.rs),
 ; so the removal is repeated here for that name. An update keeps the value, like the template does.
 ;
+; The template's uninstall page has one box, "Delete the application data", that removes only the
+; window's web data. Here that box gets a plain label and also removes the two folders the app
+; keeps its data in: models, engines, logs and downloads in %LOCALAPPDATA%\InferenceBrain, settings
+; and the app's catalog in %LOCALAPPDATA%\inference-brain. A note under the box says what stays when
+; it is not ticked. Nothing else is deleted: not a model file added from another folder, not the
+; gateway key in the Windows Credential Manager. Off by default; a silent or update run never ticks it.
+;
 ; Strings are per language: 1033 English, 1031 German (bundle.windows.nsis.languages). This file is
 ; included before the language files, so the numeric ids stand where LANG_* are not defined yet.
 
@@ -11,8 +18,54 @@
 LangString choowHowToInstall 1033 "Choose how to install Inference Brain."
 LangString choowHowToInstall 1031 "Wählen Sie, wie Inference Brain installiert wird."
 
+LangString ibDeleteData 1033 "Also delete models, engines and settings"
+LangString ibDeleteData 1031 "Auch Modelle, Engines und Einstellungen löschen"
+LangString ibDataStays 1033 "Your models, engines and logs stay in %LOCALAPPDATA%\InferenceBrain, your settings in %LOCALAPPDATA%\inference-brain, and the gateway key in the Windows Credential Manager. Tick the box to delete both folders too; model files you added from other folders stay where they are."
+LangString ibDataStays 1031 "Ihre Modelle, Engines und Logs bleiben in %LOCALAPPDATA%\InferenceBrain, Ihre Einstellungen in %LOCALAPPDATA%\inference-brain und der Gateway-Schlüssel in der Windows-Anmeldeinformationsverwaltung. Mit dem Häkchen werden beide Ordner mitgelöscht; Modelldateien, die Sie aus anderen Ordnern hinzugefügt haben, bleiben, wo sie sind."
+
+; The template defines its own show function for the uninstall confirm page (un.ConfirmShow, which
+; adds the box) right before it inserts MUI_UNPAGE_CONFIRM. This replacement of that page macro
+; puts a wrapper in its place: the template's function runs first, then the box gets our label and
+; the note goes under it. The rest is the body of MUI2's own MUI_UNPAGE_CONFIRM.
+!macroundef MUI_UNPAGE_CONFIRM
+!macro MUI_UNPAGE_CONFIRM
+  !ifdef MUI_PAGE_CUSTOMFUNCTION_SHOW
+    !undef MUI_PAGE_CUSTOMFUNCTION_SHOW
+  !endif
+  !define MUI_PAGE_CUSTOMFUNCTION_SHOW un.ibConfirmShow
+  Function un.ibConfirmShow
+    Call un.ConfirmShow
+    SendMessage $DeleteAppDataCheckbox ${WM_SETTEXT} 0 "STR:$(ibDeleteData)"
+    ; $1 inner dialog, $2 its DPI; the note sits under the box (y 100, height 25 at 96 DPI).
+    FindWindow $1 "#32770" "" $HWNDPARENT
+    System::Call "user32::GetDpiForWindow(p r1) i .r2"
+    IntOp $4 0 * $2
+    IntOp $5 132 * $2
+    IntOp $6 440 * $2
+    IntOp $7 90 * $2
+    IntOp $4 $4 / 96
+    IntOp $5 $5 / 96
+    IntOp $6 $6 / 96
+    IntOp $7 $7 / 96
+    System::Call 'user32::CreateWindowEx(i ${__NSD_Label_EXSTYLE}, w "${__NSD_Label_CLASS}", w "", i ${__NSD_Label_STYLE}, i r4, i r5, i r6, i r7, p r1, i0, i0, i0) i .s'
+    Pop $3
+    ; The text goes in by message: System::Call would split it at its commas.
+    SendMessage $3 ${WM_SETTEXT} 0 "STR:$(ibDataStays)"
+    SendMessage $HWNDPARENT ${WM_GETFONT} 0 0 $1
+    SendMessage $3 ${WM_SETFONT} $1 1
+  FunctionEnd
+  !insertmacro MUI_UNPAGE_INIT
+  !insertmacro MUI_PAGEDECLARATION_CONFIRM
+!macroend
+
 !macro NSIS_HOOK_POSTUNINSTALL
   ${If} $UpdateMode <> 1
     DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "InferenceBrain"
+  ${EndIf}
+  ${If} $DeleteAppDataCheckboxState = 1
+  ${AndIf} $UpdateMode <> 1
+    SetShellVarContext current
+    RMDir /r "$LOCALAPPDATA\InferenceBrain"
+    RMDir /r "$LOCALAPPDATA\inference-brain"
   ${EndIf}
 !macroend
