@@ -115,7 +115,7 @@ leaves the gate's counters the lifecycle authority, so an idle unload, a manual
 unload and a routed switch see every request the ledger is holding, and the
 serial rule of a native-cache launch (`hibernation`) is untouched by it. A
 request takes its place in the ledger's line only **after** the gate has given it
-its turn (R-M3-49): the ledger numbers no slot for a request the gate has not
+its turn: the ledger numbers no slot for a request the gate has not
 started, the gate's serial rule therefore never waits on a place the ledger is
 holding back, and a request that waits for a slot is one the gate counts as
 running, which is what the fence and the `uncertain` accounting read.
@@ -128,7 +128,7 @@ launch is prepared from the launch's own facts, which is why nothing is written
 to the archive.
 
 **The port writes a slot number where the archive is not living.** A launch the
-port pins is one that **states** two slots or more (R-M3-41), and a launch that
+port pins is one that **states** two slots or more, and a launch that
 states several slots has no conversation cache at all: it is given no slot-save
 path, is not snapshotted, and the archive is never asked for its requests. So the
 number the port splices — into a body of a pinned launch that named no slot, wrote
@@ -143,10 +143,10 @@ the identity of the same request with no pin.
 a preparation that is going to happen can be refused. The conversation identity of
 a request is parsed out of its body, and the peak of that parse is charged —
 counted from the body's shape, not estimated from its length — to the gateway's
-body budget, on top of the body's bytes (BC-13). The host asks for that room
+body budget, on top of the body's bytes. The host asks for that room
 **after** its launch and caching decision: hibernation on, the export prepared, the
 quota in force, a backend whose conversations are prepared, the slot proven idle
-(R-M3-54). A request the archive does not serve — and the default policy is
+. A request the archive does not serve — and the default policy is
 **off**, so that is the ordinary request — is charged as its body and nothing
 more, and is forwarded: no tree, no tree room, no refusal.
 
@@ -166,7 +166,7 @@ the request is not forwarded, the archive is never asked, no conversation is
 prepared, and the endpoint's activity is **not** declared unknown. Warm
 hibernation is left alone, because the condition is a capacity that is soon free
 and not a fact about the request's identity; the budget's own event is the record
-(R-M3-53). The launch admits nothing of a request that is never forwarded: the
+. The launch admits nothing of a request that is never forwarded: the
 flag that says an inference request reached the backend is set only after the
 room, where the preparation knows the request will be (M-O2). The causes that
 **do** record `unknown_activity` are the shape of the request itself: no
@@ -180,11 +180,11 @@ lives.** The request's completion and the archive's live context hold **one**
 `RequestContext` behind an `Arc`, and every clone of the archive's live entry —
 the capture of a predecessor, the retirement into `suspended`, the park of a
 legacy write — copies that pointer, never the digest chain or a kept prompt text
-(R-M3-56). The room the gateway's body budget holds for it is therefore the room
+. The room the gateway's body budget holds for it is therefore the room
 of the memory, and it is long-lived: the charge stands while the context is the
 live one, while it is retired into `suspended` through a whole hibernation sleep
 (`discard_live` clears only the live entry), and while a legacy SAVE waits in
-`pending_legacy` for its import (M-N4). A big prompt keeps its retained part of
+`pending_legacy` for its import. A big prompt keeps its retained part of
 the budget for that whole time, by design: it is resident for that whole time.
 
 **What reaches the archive's refusal is a client's own `id_slot`.** A launch that

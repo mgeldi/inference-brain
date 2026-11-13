@@ -240,10 +240,9 @@ Check: check 5 of `tests/test_style_gate.py` fails on a non-test file whose firs
 
 The lint set was introduced without breaking the build: each lint started as `allow` in
 `Cargo.toml` `[workspace.lints]`, was `deny`ed module by module with an attribute, and then crate-wide.
-The ramp is finished (T41): every lint below is `deny` crate-wide and no module carries a lint
+The ramp is finished: every lint below is `deny` crate-wide and no module carries a lint
 attribute of its own for them, except the one
-`allow` in `src/sync.rs` that rule 2 names. `Tn` is the
-task of the consolidation milestone that did the work.
+`allow` in `src/sync.rs` that rule 2 names.
 
 | Lint | Config | Crate-wide deny |
 |---|---|---|
@@ -255,10 +254,10 @@ task of the consolidation milestone that did the work.
 | `unchecked_time_subtraction`, `cast_possible_truncation`, `cast_sign_loss`, `cast_possible_wrap` | — | on now |
 | rustc `unreachable_pub` | — | on now |
 | `undocumented_unsafe_blocks` | — | on now |
-| `too_many_lines` | `too-many-lines-threshold = 60` | T41 |
-| `too_many_arguments` | `too-many-arguments-threshold = 5` | T41 |
-| `fn_params_excessive_bools` | `max-fn-params-bools = 1` | T41 |
-| `excessive_nesting` | `excessive-nesting-threshold = 4` | T41 |
+| `too_many_lines` | `too-many-lines-threshold = 60` | on now |
+| `too_many_arguments` | `too-many-arguments-threshold = 5` | on now |
+| `fn_params_excessive_bools` | `max-fn-params-bools = 1` | on now |
+| `excessive_nesting` | `excessive-nesting-threshold = 4` | on now |
 
 Allowed crate-wide for good, each with its reason in `Cargo.toml`:
 
@@ -271,22 +270,22 @@ Allowed crate-wide for good, each with its reason in `Cargo.toml`:
 | `float_cmp` | telemetry maths compares sentinels and exact zero on purpose |
 
 `wildcard_imports`, `redundant_clone`, `needless_pass_by_value` and `needless_pass_by_ref_mut` are denied
-crate-wide (T34). `use super::*` in a test module is the one wildcard the lint allows. A test helper that
+crate-wide. `use super::*` in a test module is the one wildcard the lint allows. A test helper that
 every caller feeds a literal (`json!`, `vec!`) may take it by value with
 `#[allow(clippy::needless_pass_by_value)] // why: <reason>`.
 
 `unchecked_time_subtraction`, `cast_possible_truncation`, `cast_sign_loss` and `cast_possible_wrap` are denied
-crate-wide (T35). A step back in time is `clock::instant_ago`, `checked_sub` or `saturating_sub`. A width change is
+crate-wide. A step back in time is `clock::instant_ago`, `checked_sub` or `saturating_sub`. A width change is
 `try_from` with a handled error, a `units` helper (`saturating_u32`, `saturating_u16`, `saturating_usize`,
 `to_i64_saturating`, `f64_to_u64_saturating`, `size_of_u32`, ...), `cast_signed` / `cast_unsigned` for a bit-for-bit
 reinterpretation, or a single `#[allow(..)] // why: ..` where the range is proven next to the cast.
 `cast_precision_loss` stays allowed.
 
-`undocumented_unsafe_blocks` is denied crate-wide (T37), on every target and in test code. A block that
+`undocumented_unsafe_blocks` is denied crate-wide, on every target and in test code. A block that
 bundles several calls is split, so that each comment names the one invariant its call relies on.
 
 `too_many_lines`, `too_many_arguments`, `fn_params_excessive_bools` and `excessive_nesting` are denied
-crate-wide (T41), with the thresholds of rule 10. The few places that exceed one are the
+crate-wide, with the thresholds of rule 10. The few places that exceed one are the
 [Exceptions](#exceptions).
 
 `unwrap_used` and `expect_used` are denied crate-wide. `clippy.toml` exempts `#[test]` functions and
@@ -321,7 +320,7 @@ The register is complete: every `allow` of a rule-10 lint in the tree has a row 
 | File | Function | Lint | Kind | Reason |
 |---|---|---|---|---|
 | `src/desktop/dashboard.rs`, `src/desktop/core.rs`, `desktop/src-tauri/src/commands/core.rs` | `DashboardView::component`, `DesktopCore::telemetry_history`, and the shell's `telemetry_history` command | rule 9 (a review check, no lint: `#[allow]` has no lint to name) | pass-through | The desktop shell hands the webview the dashboard components the daemon publishes with no DTO of their own (`runtime`, `events`, `telemetry`, `gpu`, `host`, `context_probe`, `requests`) and the hour of chart samples, as the JSON they are. The shell's command is one call that forwards
-what the core read, so no second parse is added on the way: the TypeScript schema of the webview is their single parse (Task 4 adds `desktop/ui/src/api/schemas.ts` and the contract test that deserializes the same fixtures into the daemon's own types, so a change on one side fails the other). Rust decodes only what it reads itself — `status`, for the notices, the paces and the ownership of the model groups. AD-3 registered the exception; the row is its home. |
+what the core read, so no second parse is added on the way: the TypeScript schema of the webview is their single parse (`desktop/ui/src/api/schemas.ts`, with the contract test that deserializes the same fixtures into the daemon's own types, so a change on one side fails the other). Rust decodes only what it reads itself — `status`, for the notices, the paces and the ownership of the model groups. The row is the exception's home. |
 | `src/product/service/diagnostics.rs`, `src/product/service/diagnostics/config_view.rs`, `src/product/service/diagnostics/config_view/typed.rs`, `src/product/service/diagnostics/fault.rs`, `src/product/service/scrub.rs`, `src/product/service/scrub/json.rs` | `read`, `project`, `json_part`, `request_history_part`, `without_sources`, `failed`, `view`, `Walk::table`, `reduce_daemon_error`, `scrub_json`, `Walk` | rule 9 (a review check, no lint: `#[allow]` has no lint to name) | pass-through | The diagnostic package carries the daemon's documents to a person who will read them on another machine. `GET /requests` has no DTO (`protocol::telemetry::RequestsDto` is written by the daemon, never read back), so the history part is the JSON the daemon answered, scrubbed field by field; `GET /gateway` is kept to the five keys of `GatewayDto` by name for the same reason, and the model rows are built from `ModelsDto` and then filtered to the keys of `PublicModelRow`. The configuration is a `toml::Table` cut to the keys and the types of a schema at every level (`config_view/schema.rs`) and scrubbed as a tree, the daemon's `configuration.last_error` is replaced in the `Value` of its status by a typed summary, and the doctor report is a serialised typed report whose strings are rewritten. The scrubbing is the module's whole job, so it runs on the `Value` it is given — no part parses into a type it does not have to. The product's typed-JSON surface is the debt architecture.md names for `product`; these modules stay inside it. |
 
 No function of the library carries a rule-10 `allow`: the table's two rows are both rule-9

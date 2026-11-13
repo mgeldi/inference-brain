@@ -39,8 +39,8 @@ have made the directory, name a socket of your own.
 | `GET /events/stream` | Event subscription: newline-delimited JSON, first a `snapshot` line holding the current status, then one line per event, until the client disconnects |
 | `GET /logs` | Raw model and approval logs |
 | `GET /requests` | Control endpoint call history |
-| `GET /gateway` | The public inference port as it stands: `listening`, `address` (the bound host), `port` (the port the running model is served on, else `[settings].default_port` when it listens, else the lowest that does: the address a client is shown), `auth` (`token` or `off`, the mode of `[settings].gateway_auth`), `lan_exposed` (whether the bind reaches beyond this machine). **Never the token**: the read names the mode; the secret lives in the OS keyring and in the memory of the run that read it (T-043, R-M3-48). A daemon that has bound no public port answers this read with `listening: false` and `auth: token` — the mode its port is built in, not `off`, which a client read as an open port at rest (M-8) |
-| `GET /gateway/usage` | What the port counted of the **current local day**: `requests` by the name a client sent as `model`, the same counts since the start (`requests_total`), and the routed switches — `today`, `since_start`, `last` (the moment, the pair it moved between and the name that asked for it) and `refused` (the switches a rule turned away) with `refused_since_start`; see [The day's figures of the public port](#the-days-figures-of-the-public-port). Nothing of it is persisted, and no token is in it, in any shape (T-09L) |
+| `GET /gateway` | The public inference port as it stands: `listening`, `address` (the bound host), `port` (the port the running model is served on, else `[settings].default_port` when it listens, else the lowest that does: the address a client is shown), `auth` (`token` or `off`, the mode of `[settings].gateway_auth`), `lan_exposed` (whether the bind reaches beyond this machine). **Never the token**: the read names the mode; the secret lives in the OS keyring and in the memory of the run that read it. A daemon that has bound no public port answers this read with `listening: false` and `auth: token` — the mode its port is built in, not `off`, which a client read as an open port at rest |
+| `GET /gateway/usage` | What the port counted of the **current local day**: `requests` by the name a client sent as `model`, the same counts since the start (`requests_total`), and the routed switches — `today`, `since_start`, `last` (the moment, the pair it moved between and the name that asked for it) and `refused` (the switches a rule turned away) with `refused_since_start`; see [The day's figures of the public port](#the-days-figures-of-the-public-port). Nothing of it is persisted, and no token is in it, in any shape |
 | `GET /hibernation` | Effective policy and hibernation status |
 | `GET /energy/history` | What the CPU package and the GPU board used over a range, in buckets, with the cost at the price in force when each bucket began; the only route besides `/dashboard` that reads a query string (`from_ms`, `to_ms`, `step`); see [Energy history and tariff](#energy-history-and-tariff) |
 | `GET /energy/tariff` | The electricity price timeline: the currency, the steps and the price in force now |
@@ -168,7 +168,7 @@ wire for external clients; `cargo test --locked regenerate_protocol_goldens --
 files pin the day figures of the public port, the body of `GET /gateway/usage`:
 `gateway-usage-idle.json` (a port that routed nothing) and `gateway-usage-day.json`
 (a day that counted two roles, a bare model name, one landed switch and one refusal
-of a rule; its `switches.last.at_ms` is a volatile clock and stands as `0`) (T-09L).
+of a rule; its `switches.last.at_ms` is a volatile clock and stands as `0`).
 
 The closed sets of words:
 
@@ -201,8 +201,8 @@ a client does not know is ignored.
 ### The catalog the daemon runs on
 
 `GET /status` carries, in `configuration`, the files the running catalog was
-layered from (T-09D, BC-27). A client that attaches to a daemon it did not start
-edits **that** daemon's catalog, so the read has to name it (O-064); the app's own
+layered from. A client that attaches to a daemon it did not start
+edits **that** daemon's catalog, so the read has to name it; the app's own
 data root is no answer to the question. The desktop window points its product
 service at `catalog_path` — for a daemon it started as well as for one it attached
 to — and follows it when the daemon is reloaded onto another file; a daemon that
@@ -223,14 +223,14 @@ them as `null`. `GET /dashboard` carries the same object at its top and inside i
 
 They are the local control socket's, and nothing of them is public: the
 [gateway](#the-inference-endpoint) publishes no path of any kind. Its rows are
-derived from the routing view and are the allowlist of `GET /v1/models` (BC-06),
+derived from the routing view and are the allowlist of `GET /v1/models`,
 which has no field a path could be written into, and `catalog_path`,
 `local_config_path` and `user_catalog_path` are named among the keys that may never
 be keys of a public row.
 
 A catalog write from the product service lands in `catalog_path` through the
-service's binding (T-09D, O-064), and the typed profile edit
-(`ProductAction::ApplyProfileEdits`, T-09N) is such a write: it lifts the row
+service's binding, and the typed profile edit
+(`ProductAction::ApplyProfileEdits`) is such a write: it lifts the row
 through the same path the profile preview computes, keeps the file's comments and
 framing outside the edited row, and has the candidate validated before it is
 published. The action is `{"action": "apply_profile_edits", "key": <the row's
@@ -271,7 +271,7 @@ a failed job carries `error_code` `models_kept` (no row could move, with the sam
 
 ## Request telemetry
 
-`GET /status` carries `request_telemetry` (T-094), which says where the loaded model's request
+`GET /status` carries `request_telemetry`, which says where the loaded model's request
 figures come from, why the engine gives none when it does not, and what the public inference port
 counted of the requests it proxied to the model. No model can have a silent gap: every backend kind
 declares either a source or a reason (`src/backend_kind/telemetry.rs`), and the counts are there
@@ -312,7 +312,7 @@ document.
 
 ## The day's figures of the public port
 
-`GET /gateway/usage` (T-09L) is what the public inference port counted of the **current local
+`GET /gateway/usage` is what the public inference port counted of the **current local
 day**: the requests of every name a client sent as `model`, and the routed switches of that day —
 how many landed, the last one, and how many one of the port's own rules turned away. The Roles
 screen reads it for its "Today" column and its switch card; the desktop core answers it with the
@@ -355,7 +355,7 @@ does not speak, a name its catalog has no row for, the gate's 503 — and a requ
 whatever the request then met (its turn, its slot, a refusal on the way, an answer of any status).
 The keys are names the catalog has, so the map is bounded by the catalog and holds no free text of
 a client; a name is cut at 128 characters, the bound the port puts on every name it repeats
-(R-M3-36).
+.
 
 The day is the **local** day, and it rolls at the first event, and at every read, that lands in a
 **different** day: a daemon that served nothing over a midnight answers an empty day, not yesterday.
@@ -424,7 +424,7 @@ model the name dispatches to, and `mode`, the runtime mode it asks of that model
 (`null` when the role names its model alone). The table is the **merged** catalog's:
 a role of the user catalog replaced the shared role of the same name as a whole, so
 the document states what the daemon runs on and not what one file wrote. It is
-**additive** (BC-09): a document written by a build without the key reads as an
+**additive**: a document written by a build without the key reads as an
 empty table, and the rows and every other key of the document stay where they were.
 The public inference port routes these names — a role name written in a request's
 `model` is the model of the pair, in the mode of the pair (see
@@ -434,7 +434,7 @@ name, key and mode word, and no path, program, hint or history.
 
 A role name is a name of a **job**, not a second name of a model: a role named like
 any name of its own model — its key, one of its aliases, the served model id of its
-entry — is refused when the catalog is read (R-M3-36). The port resolves
+entry — is refused when the catalog is read. The port resolves
 a name in tiers, and the model's own names win over the role tier, so such a role
 would route to its model and drop its mode without a word.
 
@@ -507,7 +507,7 @@ read off its own arguments.
 | Field | Meaning |
 | --- | --- |
 | `offloads_weights` | The arguments of the launch keep part of the weights in system RAM (`--cpu-moe`, `--n-cpu-moe`, `-ot`, a layer count below the catalog's 99 for "all"), so the size of the file says nothing of what the card holds. The preset's arguments follow the entry's, and the last `-ngl` or `-fit` wins, as it does in the server. A llama.cpp launch that states **no** layer count and leaves `-fit` on is **not** one: the pinned build (its defaults qualified on b11574 and again on b11960) defaults to `-ngl auto` and `--fit on`, which puts every layer on the card when the weights, the cache and the compute buffers fit the free device memory less its fit target, and lowers the layer count until they do. The row of a model the wizard registers (`args = []`) is such a launch, and the estimate and the verdict below read it so (`llama-fit-params` on that build: a 4B Q5_K_M model at `-c 32768` on a 32 GB card gives `-ngl -1`, all layers). |
-| `artifact_bytes` | What the row's artifact takes on disk: every shard of a split GGUF, or the regular files of a directory artifact (two levels down). Published for **every engine whose artifact is local** (T-09G3) — llama.cpp, NInfer, Strata, PolyStrata, FreeToken and a vLLM model of the catalog's `model_dir` — read once per version of the artifact (its path, size and modification time) by the memo that also reads the cache dimensions and the dense/expert split, so the walk of a directory costs one pass per version and not one per availability window. `null` for a remote `model_ref` the backend fetches itself, for an artifact that is not there, and for a part of it that cannot be read. What the size **means** is the engine's fit rule, not the field: for a launch whose weights the daemon does not place on the card it is a fact of the disk, and `vram_estimate_mib` stays `null` beside it. |
+| `artifact_bytes` | What the row's artifact takes on disk: every shard of a split GGUF, or the regular files of a directory artifact (two levels down). Published for **every engine whose artifact is local** — llama.cpp, NInfer, Strata, PolyStrata, FreeToken and a vLLM model of the catalog's `model_dir` — read once per version of the artifact (its path, size and modification time) by the memo that also reads the cache dimensions and the dense/expert split, so the walk of a directory costs one pass per version and not one per availability window. `null` for a remote `model_ref` the backend fetches itself, for an artifact that is not there, and for a part of it that cannot be read. What the size **means** is the engine's fit rule, not the field: for a launch whose weights the daemon does not place on the card it is a fact of the disk, and `vram_estimate_mib` stays `null` beside it. |
 | `vram_estimate_mib` | What a model that has never run is expected to need, in MiB: the weights on disk, a fixed 2048 MiB for the CUDA context and compute buffers, the KV cache of the context **at the types the launch caches it at, over the model file's dimensions**, and the size of the vision projector the launch loads onto the card. `null` when the size of the weights is not known (a remote model, a file that is not there), when the arguments of the launch keep part of them in system RAM (`offloads_weights`; a launch that leaves the layer count to llama.cpp's own fit has the estimate of all of it on the card), when the engine's fit rule places them outside the resident estimate (Strata and PolyStrata, whose routed experts go to the engine's cache and to system memory, vLLM, which lives inside a share of the card it takes for itself, and a FreeToken row that states a knob that moves weights) — a FreeToken row that states no such knob is a resident launch on the card its `--gpu` names (the first card where it names none), and its cache is sized from the dimensions its folder's `config.json` states (the calibration's cache where it states too little, as every engine's is where the model file says nothing) — and when the launch loads a projector whose file is not there, and when the cache cannot be sized: an unknown part is never a zero, so the whole figure is unknown. The KV term is the one the [memory preflight](#memory-preflight) estimates with, read off the plan of the default launch: the context the launch serves (a context divided among slots counts once), a shared KV pool at the size the launch states for it, and one cache per slot for an engine that replicates its context; and the cache types of that plan (`-ctk` / `-ctv`, the profile's `kv.k` / `kv.v`, NInfer's `--kv-dtype`, Strata's `--kv`, where the engine's table names `int8` as 64 codes and a half-float scale in 66 bytes and `fp16` at 2), each type counted by its block as the engine lays it out — q8_0 is 34 bytes of 32 values, q4_0 18 of 32, the `turbo*` types of a TurboQuant build 34, 50 and 66 of 128, against f16's 2 of 1. The words are matched exactly as the engine matches them (`Q8_0` is not `q8_0`: llama-server refuses it). **A cache type the engine's table does not name, or any stated type on an engine that declares no table, makes the cache unknown**: `kv_mib` is `null`, so the whole figure is unknown, never a guess of f16. The cache is sized from the model file's own dimensions where the daemon has read them (see below), and by a calibration constant where it has not. An entry whose launch cannot be built uses its `context`. The field is new; a client reads a daemon without it as `null`. |
 
 The estimate is rough. **The cache is sized from the model's own dimensions** when the model file
@@ -648,7 +648,7 @@ on judging the figure they always read.
 The parts of the judgement that belong to the launch (the weights on the card, the KV cache of the
 default launch's plan, the engine's allowance) are worked out once, when the row is built; the
 verdict only compares them with the card. **The rule that places the parts is the engine's**
-(T-09G3): `BackendKind::capabilities().fit` declares, per engine, which flag of the resolved plan
+: `BackendKind::capabilities().fit` declares, per engine, which flag of the resolved plan
 states which placement, and `launcher::fit` judges the launch by that data — no call site branches
 on the backend. Four rules, in the words the rows use:
 
@@ -886,7 +886,7 @@ cannot be written does not fail the request, it is recorded as a
 | `POST /restart` | Restart current selection |
 | `POST /shutdown` | Shut down supervisor and backends |
 | `POST /energy/tariff` | Set or clear the electricity price; answered without the lifecycle worker, see [Energy history and tariff](#energy-history-and-tariff) |
-| `POST /gateway/token` | No body. The public inference port takes up the bearer token the OS keyring holds now (the window's "Generate new" stores one first): from the next request on the new value is the only one accepted and the old one is refused. Answered without the lifecycle worker; the reply is `{"ok":true,"auth":"token"}` and never carries the value. 409 for a port in `gateway_auth = "off"` mode, 503 when no public port is bound or the keyring could not be read — then the port keeps the token it holds (R-M3-48) |
+| `POST /gateway/token` | No body. The public inference port takes up the bearer token the OS keyring holds now (the window's "Generate new" stores one first): from the next request on the new value is the only one accepted and the old one is refused. Answered without the lifecycle worker; the reply is `{"ok":true,"auth":"token"}` and never carries the value. 409 for a port in `gateway_auth = "off"` mode, 503 when no public port is bound or the keyring could not be read — then the port keeps the token it holds |
 
 Success after spawn is not inference readiness. Poll `/status` until
 `startup.state` is `ready`. A request timeout also does not cancel an accepted
@@ -1011,7 +1011,7 @@ public inference port answers the same words beside `conflict` and no object.
 The public inference port is judged the same way when a routed request makes it
 switch. A client cannot override that judgment on the public port:
 `x-inference-brain-override: preflight` on the request to the port is **ignored
-until Task 8 adds token scopes**; the door is `"override": true` on
+until the token gains scopes**; the door is `"override": true` on
 `POST /switch` (`ib switch --override`) on the control socket. The header is
 stripped before the request reaches the backend, and no control key is read from,
 added to, or left in the body: control never rides the body. A switch the check
@@ -1030,7 +1030,7 @@ taken, but on the one lifecycle worker, so a slow `nvidia-smi` also delays the
 mutations queued behind this request. The `409` carries the text above and
 `"error_code": "preflight_blocked"`: a client branches on the code, and the words
 are for people. The code is additive, and so is the `preflight_facts` object
-beside it (BC-30): a daemon that predates them answers the same words without them, and a
+beside it: a daemon that predates them answers the same words without them, and a
 client reads that as an ordinary `409`. The code and the object are the control
 socket's own: the public port keeps `conflict` beside the same words. A client
 that retries every `409` as "busy" will retry this one.
@@ -1099,7 +1099,7 @@ again at its next start. A refusal carries an `error_code` next to `error`:
 `activity_unknown` (409); `unload_failed` (the status of the failure itself).
 `transition_busy` is a lifecycle step in flight: a `Loading`, `Saving`, `Waking`,
 `Leased` or `Shutdown` phase, and the standing fence of a routed switch on the
-public inference port (R-M3-22) — a teardown that captured that fence would
+public inference port — a teardown that captured that fence would
 write it back over an endpoint with no leader. The fence reaches this answer only
 once the endpoint is quiet: while a routed switch drains it, requests run or wait,
 and the unload is refused `inference_busy` first, or `activity_unknown` when the
@@ -1404,17 +1404,17 @@ the rows of [`[settings]`](configuration.md#settings)).
 | Time for the whole body | 300 s | 408 |
 | Size of one body | 64 MiB, `[settings].gateway_max_body_mib` (at most the share of one address below) | 413 |
 | Request bodies held at once, over all connections | 512 MiB | 503 with `Retry-After: 1`; the body is not read. A routed request whose splice the budget cannot pay for is the same 503 after the read, and no copy of its body is made. |
-| Request bodies held at once by one remote address | 128 MiB, a quarter of the above; none for the clients on this machine — `::1`, `127.0.0.1` and an IPv4-mapped `::ffff:127.0.0.1` are this machine (R-M3-47). A **non-loopback** IPv6 client counts as its **/64** (BC-12): the temporary addresses of one prefix share one allowance, and so does a whole LAN segment — one host of the /64 can hold the share for the others (M-9) | The same 503, saying that the address holds all it may. |
-| What the parse of one body is charged to hold | **Counted** from the body's own shape (BC-13): a node per value of the tree a parse builds, a key and a map entry per member, the bytes of every key and string, the canonical text of every number, the canonically sorted text the identity digests are hashed from, and the digest chain and prompt text the identity keeps. An object key the body repeats is charged for **every** occurrence, and a number for the canonical text it will be written as, never for its span (R-M3-55). The room is asked for only where the host **will** build a tree: after its launch and caching decision — hibernation on and a backend whose context is prepared — and a request the archive does not serve (the policy off, which is the default) is charged as the body it is and refused for no tree (R-M3-54). The constants are the sizes of the types the real parse allocates, plus the slack their containers' growth rules allow — a fixed multiple of the body's length is no bound for a body of many tiny nodes. It is charged to the reservation of the body it is parsed from, **on top of** that body's bytes, against the same cap and the same share of its address: one request, one holder. Each part is held as long as the thing it pays for — the tree's part with the tree, one part with the request's completion (until the response has drained) and one with the archive's live context (until that context is replaced, retired, or discarded). The host's step owns a copy of the body's bytes, and pays for them beside the request's own reservation, so a client that resets its connection mid-preparation leaves no uncharged buffer standing. | 503 with the body-budget code (`body_buffer_full`, or `body_share_full` for a remote address) and `Retry-After: 1`, **for a request the host will prepare a conversation for**: the tree is not built at all, the request is **not forwarded** to the backend, the archive prepares nothing for it, and the endpoint's activity is **not** declared unknown — a capacity the budget ran out of is a refusal that asks to be tried again, not a lifecycle fact (R-M3-53). The refusal takes nothing of the room it asked for, and the budget's own `gateway_body_budget_full` event is recorded. A request that builds no tree is never answered this way for a tree: it is served, with its body charged as a body (R-M3-54). |
+| Request bodies held at once by one remote address | 128 MiB, a quarter of the above; none for the clients on this machine — `::1`, `127.0.0.1` and an IPv4-mapped `::ffff:127.0.0.1` are this machine. A **non-loopback** IPv6 client counts as its **/64**: the temporary addresses of one prefix share one allowance, and so does a whole LAN segment — one host of the /64 can hold the share for the others | The same 503, saying that the address holds all it may. |
+| What the parse of one body is charged to hold | **Counted** from the body's own shape: a node per value of the tree a parse builds, a key and a map entry per member, the bytes of every key and string, the canonical text of every number, the canonically sorted text the identity digests are hashed from, and the digest chain and prompt text the identity keeps. An object key the body repeats is charged for **every** occurrence, and a number for the canonical text it will be written as, never for its span. The room is asked for only where the host **will** build a tree: after its launch and caching decision — hibernation on and a backend whose context is prepared — and a request the archive does not serve (the policy off, which is the default) is charged as the body it is and refused for no tree. The constants are the sizes of the types the real parse allocates, plus the slack their containers' growth rules allow — a fixed multiple of the body's length is no bound for a body of many tiny nodes. It is charged to the reservation of the body it is parsed from, **on top of** that body's bytes, against the same cap and the same share of its address: one request, one holder. Each part is held as long as the thing it pays for — the tree's part with the tree, one part with the request's completion (until the response has drained) and one with the archive's live context (until that context is replaced, retired, or discarded). The host's step owns a copy of the body's bytes, and pays for them beside the request's own reservation, so a client that resets its connection mid-preparation leaves no uncharged buffer standing. | 503 with the body-budget code (`body_buffer_full`, or `body_share_full` for a remote address) and `Retry-After: 1`, **for a request the host will prepare a conversation for**: the tree is not built at all, the request is **not forwarded** to the backend, the archive prepares nothing for it, and the endpoint's activity is **not** declared unknown — a capacity the budget ran out of is a refusal that asks to be tried again, not a lifecycle fact. The refusal takes nothing of the room it asked for, and the budget's own `gateway_body_budget_full` event is recorded. A request that builds no tree is never answered this way for a tree: it is served, with its body charged as a body. |
 | Open client connections | 256, over all listeners | 503 with `Retry-After: 1`; the connection is closed without reading its request. |
-| Open connections of one remote address | 32; none for the clients on this machine beyond the 256. Which cap applies is read off the peer's **own** canonical address, before any keying (R-M3-47), and only a non-loopback IPv6 peer counts as its **/64** (BC-12, M-9) | The same 503. |
+| Open connections of one remote address | 32; none for the clients on this machine beyond the 256. Which cap applies is read off the peer's **own** canonical address, before any keying, and only a non-loopback IPv6 peer counts as its **/64** | The same 503. |
 | Time a routed switch waits for the port to drain under its fence | 60 s, polled every 20 ms | 503 `model_switching` with `Retry-After: 30`; the streams that hold the port finish in peace, and the switch never cuts one. The fence is released only when the host's attempt has finished: a client that walks away mid-call leaves the attempt running, and nothing is admitted under a step that stops the model the port serves. |
 | Pause between the rounds of one routed switch | 250 ms | The host answered `Waiting` (the endpoint is not its quiet fenced self), so the attempt hands its fence back, waits this long, and asks for the fence again inside the 60 s. A round costs the endpoint one fence and one host check, not one every 20 ms. |
-| Dwell over a freshly ready model | 30 s, `[settings].gateway_switch_dwell_secs` (`0` is no dwell) | 503 `switch_dwell` with a `Retry-After` of the seconds left: a model that became ready less than the dwell ago and is not idle is not switched away, and the dwell reads the pair — a mode change of the model that runs is a switch away from it (R-M3-34). |
+| Dwell over a freshly ready model | 30 s, `[settings].gateway_switch_dwell_secs` (`0` is no dwell) | 503 `switch_dwell` with a `Retry-After` of the seconds left: a model that became ready less than the dwell ago and is not idle is not switched away, and the dwell reads the pair — a mode change of the model that runs is a switch away from it. |
 | Backoff after a switch that failed | 30 s, per endpoint and model | 503 `switch_backoff` with a `Retry-After` of the seconds left: the same target is not asked for again inside the window. A row the host refused as not startable — the catalog row or the mode: a 409, which asking again does not change — answers that same 409, with no `Retry-After`, for the window instead. The memory preflight's refusal (409 `conflict`) is not a failed start and arms no window: the next request is asked again and hears the same refusal. |
-| Routed switches one gateway may start in a minute | 6, `[settings].gateway_switch_max_per_minute` (`0` is no limit) | 503 `switch_rate_limited` with a `Retry-After` of the whole seconds until the oldest place leaves the 60-second window, **rounded up** and at least 1 (M-2): the refused request starts nothing and fences nothing (R-M3-38). The window counts a **switch attempt that starts, once each** (R-M3-46): the leader of a fresh attempt takes its place by one operation that checks and records under a single lock — the cap holds under concurrent leaders at two endpoints (I-2) — and takes it before the fence. The attempt's rounds take no place: many `Waiting` rounds are one place (I-1), and a round the host answered `Waiting` to hands the place back to the attempt, so the give-back is the **attempt's**, not its first round's (N-m1). The place is given back when the host refuses before it stopped anything — on the first round or on any later one: the preflight's 409, a state of the gate (the lease, a stop), a row the host cannot start, a mode it applies not, a credential the keyring would not give (N-m2), `Served`, the dwell, a leader that walked away — and kept when the endpoint moved, a launch that failed after the stop included. A place the attempt **holds** while its rounds run counts against the cap exactly like a kept one, and the `Retry-After` of a refusal is computed from the oldest entry of either kind (N-m3). A refusal, the dwell and the backoff cost no quota. |
+| Routed switches one gateway may start in a minute | 6, `[settings].gateway_switch_max_per_minute` (`0` is no limit) | 503 `switch_rate_limited` with a `Retry-After` of the whole seconds until the oldest place leaves the 60-second window, **rounded up** and at least 1: the refused request starts nothing and fences nothing. The window counts a **switch attempt that starts, once each**: the leader of a fresh attempt takes its place by one operation that checks and records under a single lock — the cap holds under concurrent leaders at two endpoints (I-2) — and takes it before the fence. The attempt's rounds take no place: many `Waiting` rounds are one place (I-1), and a round the host answered `Waiting` to hands the place back to the attempt, so the give-back is the **attempt's**, not its first round's (N-m1). The place is given back when the host refuses before it stopped anything — on the first round or on any later one: the preflight's 409, a state of the gate (the lease, a stop), a row the host cannot start, a mode it applies not, a credential the keyring would not give (N-m2), `Served`, the dwell, a leader that walked away — and kept when the endpoint moved, a launch that failed after the stop included. A place the attempt **holds** while its rounds run counts against the cap exactly like a kept one, and the `Retry-After` of a refusal is computed from the oldest entry of either kind (N-m3). A refusal, the dwell and the backoff cost no quota. |
 | Time a request waits for its turn and for readiness | 1800 s | 504 `queue_timeout`, no `Retry-After`. |
-| Streams at once on one endpoint | the count the launch runs: the slots it **states** for a `pinned` launch, its `effective_slots` for a `count` launch (the engine's own default when nothing is stated), the gateway's quota of 4 for a worker pool (its slots are not equal, so the number is the gateway's, and the row says `emulated`), and no limit where the launch names no count. The number is capped at the 256 connections the port may hold. | The request takes a place in the ledger's line **after the gate has given it its turn** (R-M3-49) and waits for a slot, counted as running by the gate while it waits. The place is the request's own: a client that goes away, a request that times out, and a request the launch moved past all give it back, and the line moves. A line of 64 waiting requests is 503 `slots_full` with `Retry-After: 1`; the one request the bound never refuses is the one the ledger serves at once — a place standing free with nobody ahead of it in the line. A wait past the 1800 s is the 504 above. |
+| Streams at once on one endpoint | the count the launch runs: the slots it **states** for a `pinned` launch, its `effective_slots` for a `count` launch (the engine's own default when nothing is stated), the gateway's quota of 4 for a worker pool (its slots are not equal, so the number is the gateway's, and the row says `emulated`), and no limit where the launch names no count. The number is capped at the 256 connections the port may hold. | The request takes a place in the ledger's line **after the gate has given it its turn** and waits for a slot, counted as running by the gate while it waits. The place is the request's own: a client that goes away, a request that times out, and a request the launch moved past all give it back, and the line moves. A line of 64 waiting requests is 503 `slots_full` with `Retry-After: 1`; the one request the bound never refuses is the one the ledger serves at once — a place standing free with nobody ahead of it in the line. A wait past the 1800 s is the 504 above. |
 | Time a client may not read what it is sent | 120 s, from the moment the socket takes no more until the client has read 4 KiB | The connection is closed. The model is released when the backend has finished. |
 
 The gateway reads the whole body before it admits a request, so a client that
@@ -1436,7 +1436,7 @@ client that closes its connection before the body is complete gets no reply
 the connection caps record `gateway_connection_refused` and the budget records
 `gateway_body_budget_full`, the head refusals record `gateway_auth_rejected`,
 `gateway_host_forbidden` and, for a port that holds no token to check against,
-`gateway_token_unavailable` (T-043), each at most once a minute. Their `message` is a sentence
+`gateway_token_unavailable`, each at most once a minute. Their `message` is a sentence
 for a person ("An app was turned away: it sent no valid key. (from 127.0.0.1 to inference port
 8081)"); it names no catalog key and no rule number, and the window words the kinds itself.
 
@@ -1472,15 +1472,15 @@ bytes by constants that are the size of each real type plus the slack its
 container's allocation rule allows (`inference_gateway::parse_cost`). The pass is
 not literally allocation-free — the reader decodes a string that carries an
 escape into its own scratch, bounded by the body it reads, whose bytes are
-reserved already (M-N1). A fixed multiple of the body's length is no bound for
+reserved already. A fixed multiple of the body's length is no bound for
 this: `{"messages":[0,0,…]}` puts a whole node's slot behind two bytes of text,
 and an object of one-member objects costs a map, an index table and a key per
 member. The count is never **below** what the parse builds: every occurrence of a
 repeated key is charged (the map keeps one of them, and which one no ordering of
 the body can be relied on to say), and a number is charged by the upper bound of
 its canonical text — the fixed width of any `f64`, `i64` or `u64` — because
-`1e15` is written as `1000000000000000.0` (R-M3-55). The counted peak is charged to the **same**
-budget the body already holds, on top of the body's bytes (BC-13). It rides the
+`1e15` is written as `1000000000000000.0`. The counted peak is charged to the **same**
+budget the body already holds, on top of the body's bytes. It rides the
 reservation of the body and not a second one: the cap of the gateway, and the
 share of the address that sent the body, bound the body and its parse as one
 number, so a client cannot buy a second allowance with the first.
@@ -1506,13 +1506,13 @@ launch and caching facts come first (`supervisor::gateway_host` and
 `Supervisor::prepare_inference_context`), and a request the archive does not
 serve — the hibernation policy off, which is the default, a backend that
 prepares no context, an export not prepared, the quota not in force — is charged
-as its body and nothing more, and is served (R-M3-54). The live context and the
+as its body and nothing more, and is served. The live context and the
 request's completion hold **one** identity, shared and not copied: a clone of the
 archive's live context copies a pointer, never the digest chain or a kept prompt
 text, and the token that pays for it lives exactly as long as that context —
 current until the next request replaces it, retired with it into `suspended`
 through a whole sleep, and parked with a legacy write until that SAVE is
-imported (R-M3-56, M-N4).
+imported.
 
 A request whose counted peak does not fit, and whose tree the host **is** about
 to build, is **refused, not skipped**: 503 with
@@ -1534,19 +1534,19 @@ the budget is open to anyone again.
 ### The token, the Host and the Origin
 
 The port answers whoever can reach its host, and so **every peer presents the
-bearer token** — the clients on this machine included (R-8, T-043).
+bearer token** — the clients on this machine included (R-8).
 `[settings].gateway_auth` is `token` (the default) or `off`; `off` is honoured
 for a loopback bind, and a non-loopback bind of an open port is **not
-published**: the daemon refuses the bind by naming the key (D-003 — LAN
+published**: the daemon refuses the bind by naming the key (LAN
 exposure is explicit). `off` drops the token and nothing else: the `Host` and
 `Origin` rules below hold in both modes, because a loopback port without a token
-is exactly what a DNS-rebinding page aims at (R-M3-45). The token is read from
+is exactly what a DNS-rebinding page aims at. The token is read from
 the OS keyring (the credential `gateway-token`) at every daemon start. Only the
 keyring's own **"no such item"** answer — on Linux `secret-tool lookup` exiting
 1 with nothing on stdout *and* nothing on stderr, on Windows `CredReadW` failing
 with `ERROR_NOT_FOUND` — is a first start, and the
 daemon then generates 32 OS random bytes, stores them, and uses them. **A read
-error is not a first start** (R-M3-48): a locked, unreachable, empty or failing
+error is not a first start**: a locked, unreachable, empty or failing
 keyring makes no token, keeps none in memory, and overwrites nothing, and a
 store that fails after a genuine miss is the same case. On Windows every failure
 that is not `ERROR_NOT_FOUND` is that same read error, in the store's own words
@@ -1572,7 +1572,7 @@ The value is printed to the operator's terminal by
 in no event, no log, no answer, no plan, no identity, no `Debug`, no `Display`,
 and no `GET /gateway` document.
 
-The check runs **after the request head and before the body is read** (BC-11):
+The check runs **after the request head and before the body is read**:
 a peer the port will not serve never charges the body budget, takes a place in
 the queue, or dials the backend.
 
@@ -1580,9 +1580,9 @@ the queue, or dials the backend.
 | --- | --- |
 | No `Authorization: Bearer <token>`, or a value that is not this port's (compared in constant time over the whole value, the length difference included) | 401 `not_authorised` with `WWW-Authenticate: Bearer` |
 | A `Host` naming no address of the port — not the bound host, not a loopback name (`localhost`, `127.0.0.1`, `::1`), not the `host:port` form, not an entry of `[settings].gateway_allowed_hosts` | 403 `host_forbidden` |
-| An `Origin` that is present and names a host the `Host` rule refuses (R-M3-39). A request with no `Origin` is not refused for that; `null` names no host. The port answers no CORS preflight: `OPTIONS` rides the existing method path and no `Access-Control-*` header is ever sent | The same 403 `host_forbidden` |
-| More than one `Host` value, or more than one `Origin` (M-3): the rules above read one value, and a second is forwarded to the backend unchecked. After a bracketed IPv6 only `:port` may follow (M-4): `[::1]@evil.example` names no address of the port, and an empty name matches nothing | The same 403 `host_forbidden` |
-| The port is in token mode and its daemon **has no token**, because the keyring could not be read or refused the store (R-M3-48). The request's headers are irrelevant: there is nothing to compare against, and nothing is generated on the way | 503 `gateway_token_unavailable`, no `Retry-After` |
+| An `Origin` that is present and names a host the `Host` rule refuses. A request with no `Origin` is not refused for that; `null` names no host. The port answers no CORS preflight: `OPTIONS` rides the existing method path and no `Access-Control-*` header is ever sent | The same 403 `host_forbidden` |
+| More than one `Host` value, or more than one `Origin`: the rules above read one value, and a second is forwarded to the backend unchecked. After a bracketed IPv6 only `:port` may follow: `[::1]@evil.example` names no address of the port, and an empty name matches nothing | The same 403 `host_forbidden` |
+| The port is in token mode and its daemon **has no token**, because the keyring could not be read or refused the store. The request's headers are irrelevant: there is nothing to compare against, and nothing is generated on the way | 503 `gateway_token_unavailable`, no `Retry-After` |
 
 The `Host` rule is the DNS-rebinding protection, stated against the
 HTTP/1.1-only gate: the header is the whole of what the client claims to be
@@ -1591,29 +1591,29 @@ addressed as. The refusals reach the event log as `gateway_auth_rejected`,
 `gateway_token_unavailable`, each at most once a minute — client-caused, bounded.
 The refusal's words are the gateway's own: neither the presented value nor the
 refused name is echoed. An early 401, 403 or 503-of-no-token carries
-`Connection: close` (M-13): the port refused without reading the body, so what
+`Connection: close`: the port refused without reading the body, so what
 follows on that socket — a pipelined request behind a body it never read, in
 either framing — is not its parse, and hyper's drain-or-close behaviour is not
 the only thing that ends it.
 
-Two sentences the rules owe the operator (R-M3-39 as written). With
+Two sentences the rules owe the operator. With
 `gateway_auth = off`, the `Origin` rule admits any page served from
 `http://localhost:<any port>` or `http://127.0.0.1:<any port>`, because the port
 of the header is never compared: another web app on this machine can send simple
 POSTs to an open port. It cannot read the answer (no `Access-Control-*` header is
 ever sent: the ones an engine puts on its own answer — llama.cpp echoes the
 request's `Origin` with `allow-credentials` — are removed before the answer leaves
-the port, the answer to a forwarded `OPTIONS` included), and a model switch it triggers is rate limited (R-M3-46) — the mode
+the port, the answer to a forwarded `OPTIONS` included), and a model switch it triggers is rate limited — the mode
 is the loopback-only one, which is what `off` is for. And in token mode the token
 is asked **first**: a CORS preflight, which carries no credentials, is answered
 401, and an HTTP/1.0 request without a `Host` is 403 even with a valid token
-(M-7).
+.
 
 The gateway **strips its own token** from `Authorization` before forwarding:
 the backend is not this port's client. Every other value the client sent
 reaches the backend unchanged (pinned beside the 50k upload). The
 `x-inference-brain-override` header is ignored on the public port **with the
-token as without it** (R-M3-37; BC-22 unchanged — M3 has no scoped tokens):
+token as without it** (the token has no scopes yet):
 the preflight's only door is `"override": true` on the control socket —
 `ib switch --override`, and the dashboard's "Start anyway?" answer to a block —
 and the gateway strips the header before forwarding.
@@ -1653,33 +1653,33 @@ help. A backend that closes or resets the connection before it answers is a 502
 
 | `code` | Status | When the port answers with it |
 | --- | --- | --- |
-| `model_not_found` | 404 | The `model` the request names is not a key, an alias, a served id or a role name of this port's catalog; the answer carries the list. The same 404 answers the document of a name the port has no row for — `GET /v1/models/{id}` — and any request of a path below the list, whatever its method (R-M3-30). |
+| `model_not_found` | 404 | The `model` the request names is not a key, an alias, a served id or a role name of this port's catalog; the answer carries the list. The same 404 answers the document of a name the port has no row for — `GET /v1/models/{id}` — and any request of a path below the list, whatever its method. |
 | `mode_not_applied` | 409 | The `model` the request names is a **role**, and the model it names cannot be launched in the mode the role asks for: the name routes and the mode does not (R-7). The sentence names the catalog's model and the catalog's mode word, never the text the client sent. No `Retry-After`: the pair is the catalog's own, and asking again changes nothing. The port fences, drains, stops and starts nothing for it, and the model that serves keeps serving. |
 | `model_not_served` | 409 | The name is a routable model of the catalog, and this port answers for another model — the one that runs or the sleeping one it would wake. A port with no model loaded and none to wake answers the state it is in instead (503 `stopped_by_user` after an unload, `model_unavailable` after a failed start), for every name, before the name is read. Only a port with `[settings].gateway_routing = "fixed"` answers with it: it serves the model that runs and switches to nothing (a port with `loaded` serves the name instead and never answers it), and the sentence names the catalog's key the name resolved to and the key the port answers for, never the text the client sent. By default (`route`) that name is the switch (see `model_switching`), which replaced this interim refusal. No `Retry-After`: asking again changes nothing until the daemon runs another model. |
 | `duplicate_model_key` | 400 | The body names a model more than once at its top level. The port does not choose which of them the client meant. |
 | `malformed_json` | 400 | The top level of a body the port reads names out of could not be read: it is not a JSON object, or it breaks part-way through. The port has no name to route, and does not fall back to the model it has. A body the port does not read a name out of — a body of a content type that is not JSON, an empty body, or a JSON value with non-blank text behind it — is never one of these: it names no model. |
-| `invalid_request` | 400 | A JSON body to `POST /v1/chat/completions` whose `messages` is an empty list, is not a list, or holds a message that is not an object with a `role` of `system`, `developer`, `user`, `assistant`, `tool` or `function`. An engine answers such a body with invented text; the port refuses it before routing and nothing is forwarded. A body with no `messages` member, and a valid one, go on unchanged (WIN-191). |
+| `invalid_request` | 400 | A JSON body to `POST /v1/chat/completions` whose `messages` is an empty list, is not a list, or holds a message that is not an object with a `role` of `system`, `developer`, `user`, `assistant`, `tool` or `function`. An engine answers such a body with invented text; the port refuses it before routing and nothing is forwarded. A body with no `messages` member, and a valid one, go on unchanged. |
 | `identity_mismatch` | 502 | The answer of a routed request named a model other than the one the gateway routed it to. |
 | `stopped_by_user` | 503 | The model was stopped. No `Retry-After`: asking again does not bring it back. |
 | `gpu_lease_active` | 503 | A GPU lease owns the card. `Retry-After: 30`. |
 | `model_switching` | 503 | The port is switching to the model a routed request named, or the switch did not start in its bound. `Retry-After: 30`. The same word answers any request the fenced endpoint turns away while the switch runs, and the 503 that carries `status`/`ready`/`hibernation` uses it too: the code and the `Retry-After` are read from the reason the refusal carries, and the phase is only the fallback. A request routed on the view of the launch a switch has just stopped (one that names no model among them) is answered with this word and its `Retry-After` while the new launch is still coming up, not with `stale_authority`: the switch is not over yet. So is a request that was already waiting for its turn on a launch a switch then started another launch over. A request held through a switch and then refused by a rule (`switch_dwell`, `switch_backoff`, `switch_rate_limited`) carries that rule's `Retry-After` like one refused at once. |
-| `switch_dwell` | 503 | The loaded model became ready less than `gateway_switch_dwell_secs` ago and is not idle: the port will not switch it away, into another model or into another mode of it (R-M3-34). `Retry-After` of the seconds left. |
+| `switch_dwell` | 503 | The loaded model became ready less than `gateway_switch_dwell_secs` ago and is not idle: the port will not switch it away, into another model or into another mode of it. `Retry-After` of the seconds left. |
 | `switch_backoff` | 503 | A routed switch to this model, or a wake of it, failed less than 30 s ago (a request that would wake it is refused too): the same target is refused for the window, with `Retry-After` of the seconds left. A row that cannot start as asked (409 `conflict`, `mode_not_applied`) is not this: it answers its own 409 again for the window. |
 | `shutting_down` | 503 | The daemon is going down. |
-| `model_unavailable` | 503 | The model failed to start, or its backend is gone. The answer of a routed switch or a wake whose start failed carries a `Retry-After` of the seconds left of the `switch_backoff` window that failure armed (WIN-303), the same wait the `switch_backoff` refusals after it name; the answer of a switch that fell back to the fallback names none. |
+| `model_unavailable` | 503 | The model failed to start, or its backend is gone. The answer of a routed switch or a wake whose start failed carries a `Retry-After` of the seconds left of the `switch_backoff` window that failure armed, the same wait the `switch_backoff` refusals after it name; the answer of a switch that fell back to the fallback names none. |
 | `model_not_loaded` | 503 | No model is loaded, and no state above says why. |
 | `queue_timeout` | 504 | The request gave up waiting for its turn. No `Retry-After`. |
-| `daemon_stopped`, `stale_authority`, `conflict`, `unavailable`, `internal` | 503, 503, 409, 503, 500 | The lifecycle host's own refusal, and the words of what happened to the request: a request whose authority ended says so, and does not borrow the state the daemon is in when the answer is written. The slot ledger ends a request whose launch moved past it while it waited, with this same word (R-M3-42). A route read before a launch that already serves is `stale_authority` too; one read before a launch that is still loading is `model_switching` (above). |
+| `daemon_stopped`, `stale_authority`, `conflict`, `unavailable`, `internal` | 503, 503, 409, 503, 500 | The lifecycle host's own refusal, and the words of what happened to the request: a request whose authority ended says so, and does not borrow the state the daemon is in when the answer is written. The slot ledger ends a request whose launch moved past it while it waited, with this same word. A route read before a launch that already serves is `stale_authority` too; one read before a launch that is still loading is `model_switching` (above). |
 | `lifecycle_owned` | 409 | A `POST` to a load or unload route, which belong to the control socket. |
 | `slot_mutation_needs_loaded` | 503 | A native slot mutation with no loaded backend. `Retry-After: 30` while a lease is active. |
-| `not_authorised` | 401 | No bearer token, or a value that is not this port's (R-8). Checked after the head and **before the body is read** (BC-11); the answer carries `WWW-Authenticate: Bearer`, and the words echo neither the presented value nor the port's own. |
-| `host_forbidden` | 403 | The `Host` names no address of this port, or the `Origin` of a browser does (R-M3-39): the DNS-rebinding rule, stated against the HTTP/1.1-only gate. The bound host, a loopback name, the `host:port` form, and the entries of `gateway_allowed_hosts` pass. |
-| `switch_rate_limited` | 503 | The routed switches of this gateway have used up `gateway_switch_max_per_minute` (R-M3-38, R-M3-46): the window counts attempts that **start**, one place each, taken atomically when a leader opens an attempt. `Retry-After` of the whole seconds until the oldest place leaves the window, rounded up and at least 1 (M-2). The request started nothing and fenced nothing. |
-| `gateway_token_unavailable` | 503 | The port is in token mode and its daemon holds no token: the OS keyring could not be read, or refused the store of a first start (R-M3-48). Nothing was generated and nothing is kept in memory, so **every** request of the port answers this way. No `Retry-After`: asking again cures nothing, the operator does. The words name the keyring and `[settings].gateway_auth = "off"` on a loopback bind, and no answer carries a value. |
+| `not_authorised` | 401 | No bearer token, or a value that is not this port's (R-8). Checked after the head and **before the body is read**; the answer carries `WWW-Authenticate: Bearer`, and the words echo neither the presented value nor the port's own. |
+| `host_forbidden` | 403 | The `Host` names no address of this port, or the `Origin` of a browser does: the DNS-rebinding rule, stated against the HTTP/1.1-only gate. The bound host, a loopback name, the `host:port` form, and the entries of `gateway_allowed_hosts` pass. |
+| `switch_rate_limited` | 503 | The routed switches of this gateway have used up `gateway_switch_max_per_minute`: the window counts attempts that **start**, one place each, taken atomically when a leader opens an attempt. `Retry-After` of the whole seconds until the oldest place leaves the window, rounded up and at least 1. The request started nothing and fenced nothing. |
+| `gateway_token_unavailable` | 503 | The port is in token mode and its daemon holds no token: the OS keyring could not be read, or refused the store of a first start. Nothing was generated and nothing is kept in memory, so **every** request of the port answers this way. No `Retry-After`: asking again cures nothing, the operator does. The words name the keyring and `[settings].gateway_auth = "off"` on a loopback bind, and no answer carries a value. |
 | `body_too_large` | 413 | The body is over `gateway_max_body_mib`. |
-| `body_buffer_full`, `body_share_full` | 503 | The bodies held, by the gateway or by that address, are all it may. `Retry-After: 1`. A request turned away before its body is read says so in the log; a splice the budget cannot pay for, and a request whose **counted** parse peak has no room beside its body **when the host is about to build that tree** (BC-13, R-M3-54), are the same 503 after the read — the copy is never made, the tree is never built, and the request is not forwarded (R-M3-53). A request the archive does not serve is never refused for a tree it will not stand up (R-M3-54). |
+| `body_buffer_full`, `body_share_full` | 503 | The bodies held, by the gateway or by that address, are all it may. `Retry-After: 1`. A request turned away before its body is read says so in the log; a splice the budget cannot pay for, and a request whose **counted** parse peak has no room beside its body **when the host is about to build that tree**, are the same 503 after the read — the copy is never made, the tree is never built, and the request is not forwarded. A request the archive does not serve is never refused for a tree it will not stand up. |
 | `connections_full`, `peer_connections_full` | 503 | The open connections, of the gateway or of that address, are all it may. `Retry-After: 1`, and the connection is closed. |
-| `slots_full` | 503 | Every place the ledger numbers is running — the slots the launch states, its count, or the gateway's quota of 4 for a pooled launch whose slots are not equal (D-059) — and its line of 64 waiting places has no room for this request. The bound is hard: with a full line, a place that comes free belongs to the head of the line, not to the newcomer behind it (m1). `Retry-After: 1`: a place is freed by the stream that holds it finishing, and by a queued request whose client went away. The capacity is the port's own row of the event log, and the shape of it is the model row's `slot_admission`. A request the ledger **can** serve at once — a place standing free with nobody ahead of it in the line — is never refused for the length of the line. |
+| `slots_full` | 503 | Every place the ledger numbers is running — the slots the launch states, its count, or the gateway's quota of 4 for a pooled launch whose slots are not equal — and its line of 64 waiting places has no room for this request. The bound is hard: with a full line, a place that comes free belongs to the head of the line, not to the newcomer behind it (m1). `Retry-After: 1`: a place is freed by the stream that holds it finishing, and by a queued request whose client went away. The capacity is the port's own row of the event log, and the shape of it is the model row's `slot_admission`. A request the ledger **can** serve at once — a place standing free with nobody ahead of it in the line — is never refused for the length of the line. |
 | `upload_timed_out`, `body_unreadable` | 408, 400 | The upload stalled, or the body is not a body (a broken chunk). |
 | `client_disconnected` | 499 (in the log; no answer reaches anyone) | The client closed its connection during the upload. The word is for the event log and for a caller that maps the failure; it is never an answer on the wire. |
 | `invalid_request`, `target_too_long`, `headers_too_large` | 400, 414, 431 | The request head, which hyper cannot parse and the gateway answers in its place. |
@@ -1712,19 +1712,19 @@ a refusal, not a fall back. The table:
 
 | The request's `model` | What the port does |
 | --- | --- |
-| A catalog key, loaded | Forward to it. The `model` of the body the backend gets is the id that backend serves (`served_model_id`, else the first alias, else the key), spliced into the bytes the client sent: the key order, the blank space and every other value stay as they were, and the `Content-Length` is put in step with the body. The splice is one copy — the body up to the place the visit recorded for the `model` value, the id, and the body behind it — and it pays for the body it copies and the id written into it in the body budget **before a byte of it is allocated**, as a charge the request itself owns: a client that resets its connection while the route is in flight gives those bytes back, the share of its address with them. A request whose two bodies the budget cannot hold is the 503 `body_buffer_full`, and the copy is never made. A plain key asks for **no mode**: the request is served by the mode the launch that runs is in (R-M3-34). Nothing restarts for a name that asks nothing, and the mode a role gave that launch earlier is the mode this request is served in. |
+| A catalog key, loaded | Forward to it. The `model` of the body the backend gets is the id that backend serves (`served_model_id`, else the first alias, else the key), spliced into the bytes the client sent: the key order, the blank space and every other value stay as they were, and the `Content-Length` is put in step with the body. The splice is one copy — the body up to the place the visit recorded for the `model` value, the id, and the body behind it — and it pays for the body it copies and the id written into it in the body budget **before a byte of it is allocated**, as a charge the request itself owns: a client that resets its connection while the route is in flight gives those bytes back, the share of its address with them. A request whose two bodies the budget cannot hold is the 503 `body_buffer_full`, and the copy is never made. A plain key asks for **no mode**: the request is served by the mode the launch that runs is in. Nothing restarts for a name that asks nothing, and the mode a role gave that launch earlier is the mode this request is served in. |
 | An alias, or the served id, loaded | The same: the name resolves to its key. A name is read in tiers — the key of a row, then its aliases, then the id its server reports, then a role name of that row — and a key, an alias and a role name belong to one model: a name of those kinds that two rows claim is refused when the catalog is read. A **served id shared by several rows** is a family name: the next row. |
-| A **served id shared by several rows** (a **family name**, R-M3-59) | The model this port answers for — the one that runs, or the sleeping one it would wake — when that model is one of the rows sharing the id: forwarded, **no switch and no mode change**. Every row of the family reports under the shared id, so the name the client sent is the id the running launch answers under, and the verification of the answer is unchanged. While a stranger runs, the name resolves to the family's **preferred member** — the row of the family that aliases the id, when there is one (R-M3-59b) — in place of the catalog's default, and to the default when it shares the id and no member aliases it — the switch of the row below, carrying no mode — and is the 404 beside the list when it does not. `ib switch` and every other resolve that has to name one model answer a family name with its preferred member when there is one, and refuse it, with the id and the number of rows named, when there is not; `ib doctor` prints one `note:` line per shared served id with its count, naming the preferred member when there is one. The list of [`GET /v1/models`](#the-gateways-own-model-list) shows the shared id once, as the entry of the member this rule picks. |
-| Any name, routable, not the **pair** this port answers for | The switch, fence then drain: the endpoint is fenced (nothing new is admitted), the port waits for what is **running** to end (a request queued when the fence landed is not cancelled: it waits for the switch's outcome, and the launch that lands answers it 503 `stale_authority`), the model the request named is stopped out of the way and started, and the request is then admitted, served, and its answer verified against the routed id. Its place on the model is taken after the switch and kept over the whole stream. The switch is a lifecycle mutation of the endpoint, not of the request: the host is asked once per round, only on the quiet fenced endpoint, and concurrent requests naming the same target join that one attempt and ask nothing. An attempt is never kept without an owner: a client that walks away mid-call leaves the attempt to the task that carries it, and that task settles it — the fence handed back, its own registry entry removed — so the next request for that target opens a fresh attempt and no target keeps an unanswered one (R-M3-28). Which of the two guards settles is one atomic decision: the handoff of a round is `ATTACHED`, `DETACHED` or `KEPT`, moved only by compare-exchange, and the side that finds it already moved settles the attempt, so a client that disconnects between the task's check and the leader's next poll leaves no ghost behind (R-M3-31). A writer of the endpoint's state that is not the fence's owner records its fact for the hand-back (R-M3-29): the activity of the card and the target a policy update remembered, stamped with the id of the fence that recorded them (R-M3-32). The hand-back of that fence applies them and no other does; a `commit()` drops them, and a state a lease, a stop, a launch or a wake took over drops them with the fence, because that state's own words are what a client of it acts on and the launch that follows reads the activity of the model it started. Every request the fenced endpoint turns away, whatever it names, answers 503 `model_switching` with `Retry-After: 30`. The dwell answers 503 `switch_dwell` with the seconds left, and a target whose switch just failed answers 503 `switch_backoff` for its window. What the endpoint answers for is the **pair** a request resolves to — the model key and, when the name is a role, the mode it asks — and the peek that needs no switch, the fence, the drain and the dwell all read that pair: the same model named in another mode is a switch, held by the dwell of the model that runs exactly as a switch to another model is (R-M3-34). The **backoff** is keyed by endpoint and model, not by the pair: a failed switch of one mode refuses that model for its window, in its other modes and by its plain key. With `[settings].gateway_routing = "fixed"` this row is not taken: the same name, a family name while a stranger runs, and a role that asks another mode of the model that runs are answered 409 `model_not_served` before anything is fenced, and nothing is stopped or started for them; every other row of this table is the same under both words. |
+| A **served id shared by several rows** (a **family name**) | The model this port answers for — the one that runs, or the sleeping one it would wake — when that model is one of the rows sharing the id: forwarded, **no switch and no mode change**. Every row of the family reports under the shared id, so the name the client sent is the id the running launch answers under, and the verification of the answer is unchanged. While a stranger runs, the name resolves to the family's **preferred member** — the row of the family that aliases the id, when there is one — in place of the catalog's default, and to the default when it shares the id and no member aliases it — the switch of the row below, carrying no mode — and is the 404 beside the list when it does not. `ib switch` and every other resolve that has to name one model answer a family name with its preferred member when there is one, and refuse it, with the id and the number of rows named, when there is not; `ib doctor` prints one `note:` line per shared served id with its count, naming the preferred member when there is one. The list of [`GET /v1/models`](#the-gateways-own-model-list) shows the shared id once, as the entry of the member this rule picks. |
+| Any name, routable, not the **pair** this port answers for | The switch, fence then drain: the endpoint is fenced (nothing new is admitted), the port waits for what is **running** to end (a request queued when the fence landed is not cancelled: it waits for the switch's outcome, and the launch that lands answers it 503 `stale_authority`), the model the request named is stopped out of the way and started, and the request is then admitted, served, and its answer verified against the routed id. Its place on the model is taken after the switch and kept over the whole stream. The switch is a lifecycle mutation of the endpoint, not of the request: the host is asked once per round, only on the quiet fenced endpoint, and concurrent requests naming the same target join that one attempt and ask nothing. An attempt is never kept without an owner: a client that walks away mid-call leaves the attempt to the task that carries it, and that task settles it — the fence handed back, its own registry entry removed — so the next request for that target opens a fresh attempt and no target keeps an unanswered one. Which of the two guards settles is one atomic decision: the handoff of a round is `ATTACHED`, `DETACHED` or `KEPT`, moved only by compare-exchange, and the side that finds it already moved settles the attempt, so a client that disconnects between the task's check and the leader's next poll leaves no ghost behind. A writer of the endpoint's state that is not the fence's owner records its fact for the hand-back: the activity of the card and the target a policy update remembered, stamped with the id of the fence that recorded them. The hand-back of that fence applies them and no other does; a `commit()` drops them, and a state a lease, a stop, a launch or a wake took over drops them with the fence, because that state's own words are what a client of it acts on and the launch that follows reads the activity of the model it started. Every request the fenced endpoint turns away, whatever it names, answers 503 `model_switching` with `Retry-After: 30`. The dwell answers 503 `switch_dwell` with the seconds left, and a target whose switch just failed answers 503 `switch_backoff` for its window. What the endpoint answers for is the **pair** a request resolves to — the model key and, when the name is a role, the mode it asks — and the peek that needs no switch, the fence, the drain and the dwell all read that pair: the same model named in another mode is a switch, held by the dwell of the model that runs exactly as a switch to another model is. The **backoff** is keyed by endpoint and model, not by the pair: a failed switch of one mode refuses that model for its window, in its other modes and by its plain key. With `[settings].gateway_routing = "fixed"` this row is not taken: the same name, a family name while a stranger runs, and a role that asks another mode of the model that runs are answered 409 `model_not_served` before anything is fenced, and nothing is stopped or started for them; every other row of this table is the same under both words. |
 | **Any** name, on a port with `[settings].gateway_routing = "loaded"` | The model this port answers for — the one that runs, or the sleeping one the launch gate would wake — serves the request, and every row above that is about the name is not read: a key, an alias, a served id, a role, a family name, a name of another model of the catalog and a name the catalog does not have are the same ask, and none is a switch, a fence, a 409 `model_not_served`, a 409 `mode_not_applied` or a 404 `model_not_found`. The `model` of the body the backend gets is the id that model serves, spliced as above, and the answer is verified against it; a body that names no model goes through unchanged. A role's mode is not applied: nothing restarts for a name. With nothing running and nothing to wake the body goes to the gate as it came, and the gate answers its own 503 (`stopped_by_user`, `model_not_loaded`, `gpu_lease_active`, ...) as it does on every port. The rows that read no name stay: `duplicate_model_key` and `malformed_json` (400). The day's figures count the request under the name it sent, and the event log says each distinct name once (`gateway_request_routed`, never once per request). |
-| Any name this catalog does not have (the name of an [archived card](configuration.md#modelsarchive) is one: the port's view carries no row of it) | 404 `model_not_found`, and the answer's `data` is the public list of the models a client can name — the rows of [`GET /v1/models`](#the-gateways-own-model-list) (one for each served id and each role name; `id`, `object`, `created`, `owned_by`, `engine`, `loaded`, `model_key`, `context_window`, `context_length`, `meta`, `aliases`, `roles`, `parallel_slots`, `slot_context`, `effective_slots`, `slot_policy`, `worker_pool`, `slot_admission`), and nothing that names a file, a path, a program, a hint, a history or a remote reference. The 404 is the answer in every state of the launch whose view has rows, loaded, sleeping, stopped. It is also the answer of the port's own models subtree: the document of a name the port has no row for, and any request whose path is below `/v1/models/`, are this 404 and never a proxy (R-M3-30). |
+| Any name this catalog does not have (the name of an [archived card](configuration.md#modelsarchive) is one: the port's view carries no row of it) | 404 `model_not_found`, and the answer's `data` is the public list of the models a client can name — the rows of [`GET /v1/models`](#the-gateways-own-model-list) (one for each served id and each role name; `id`, `object`, `created`, `owned_by`, `engine`, `loaded`, `model_key`, `context_window`, `context_length`, `meta`, `aliases`, `roles`, `parallel_slots`, `slot_context`, `effective_slots`, `slot_policy`, `worker_pool`, `slot_admission`), and nothing that names a file, a path, a program, a hint, a history or a remote reference. The 404 is the answer in every state of the launch whose view has rows, loaded, sleeping, stopped. It is also the answer of the port's own models subtree: the document of a name the port has no row for, and any request whose path is below `/v1/models/`, are this 404 and never a proxy. |
 | Absent, `null`, or not text | The model this port answers for: the one that is loaded; while none is, the one the launch gate would wake; and while it would wake none, the catalog's default, answered by the rows above (a default the port does not answer for is the switch). The body the backend gets is the body the client sent, byte for byte (the port rewrites a `model` that is named, and invents none), and the answer is verified against the id that model is served under. |
 | Not there to read: an empty body, or a body of a content type that is not JSON | The model this port answers for, exactly as above, and the body the backend gets is the body the client sent, byte for byte. The port reads no name out of a body that is not JSON, and never answers `malformed_json` for one: `POST /slots/{n}?action=erase` has no body in its contract, and an upload to an audio route has one no JSON reader agrees with. |
 | A JSON value with non-blank text behind it | Nameless, exactly as a body that is not JSON: no name is read, the port answers for the model it answers for, and the body the backend gets is the body the client sent, byte for byte. The read is the one value and the blank space behind it — the end-of-input rule the count of the same body applies — so text behind the value is neither a second document nor a break part-way through: no name, no splice, no `malformed_json`. |
 | Two members named `model` at the top level | 400 `duplicate_model_key`. The port and the backend's reader of the body would land on different ones, so the port refuses the body and splices nothing. |
 | A JSON body that is not an object, or breaks part-way through | 400 `malformed_json`, and nothing is forwarded. Nesting is not one of these: a value the gateway has no field for is read past as far as it goes, without a tree and without a depth the request has to stay under. |
 | A **role** name, and its model is the one this port answers for, in the mode the role asks | Forward to it, as a key does: the name is the last tier, and the pair the role states is the model **and** the mode. A mode the running launch already is in is no switch, and the request is served by the launch that runs. |
-| A **role** name, and the mode it asks is not the one the launch runs | The switch of the same rules as any other name this port does not answer for, and the mode **rides the switch**: the host starts the model the role names with that mode's arguments, and the launch that answers is the mode's. The mode is part of the ask from its first step, so the install, the routing view the launch publishes, the hibernation target the sleep remembers and the wake of a model that slept in that mode all carry the pair (R-M3-35): the port knows the launch by the mode the role named, the next request of the same role is served by it and relaunches nothing, and a sleep and a wake change nothing (R-7). |
+| A **role** name, and the mode it asks is not the one the launch runs | The switch of the same rules as any other name this port does not answer for, and the mode **rides the switch**: the host starts the model the role names with that mode's arguments, and the launch that answers is the mode's. The mode is part of the ask from its first step, so the install, the routing view the launch publishes, the hibernation target the sleep remembers and the wake of a model that slept in that mode all carry the pair: the port knows the launch by the mode the role named, the next request of the same role is served by it and relaunches nothing, and a sleep and a wake change nothing (R-7). |
 | A **role** name whose mode the model cannot apply | 409 `mode_not_applied`, written by the routing table itself: the name is in the catalog and routes, the mode is not in the model's table. Nothing of the lifecycle is asked for it — no fence, no drain, no stop, no start — and the model that serves keeps serving (R-7). The catalog checked the same pair when it was read (`[roles]`), so this is the door the port answers on when a mode the row's table has no name for reaches it. |
 
 The body behind the name is the client's. The port writes two members and no
@@ -1744,7 +1744,7 @@ mode (`POST /mode`, R-7), and the port treats it as the client's field only. A
 model whose engine declares no such field is answered the same way, because the
 port has no request-field table to consult and the routing view names no backend;
 what an engine does with a member it has no reading for is the engine's own
-answer, never a refusal from the port (BC-14).
+answer, never a refusal from the port.
 
 A switch is bounded: 60 s for the port to drain under its fence, polled every
 20 ms, and every round a host answers `Waiting` to is separated from the next by
@@ -1760,7 +1760,7 @@ model.
 **The host call has a deadline of its own**, `[settings].gateway_switch_deadline_secs`
 (600 s). It bounds the one lifecycle step — the credentials read, the preflight, the
 stop and the start — and not the drain, whose bound is the 60 s above. The deadline
-stands **beside the call**, not inside the request that started it (R-M3-57): a leader
+stands **beside the call**, not inside the request that started it: a leader
 whose client walked away leaves the call running, and its expiry reaches the log and
 the attempt's remaining waiters all the same. Past it the requests that wait on the
 attempt — the one that started it, if it is still there, and every joiner of it — get
@@ -1795,7 +1795,7 @@ and it names no local path.
 The client's decision about the memory preflight rides a header and nothing else:
 `x-inference-brain-override: preflight` (the value trimmed, compared without regard
 to case; any other value is no override). **On the public port that header is
-ignored** until Task 8 adds token scopes: the door to the override is
+ignored** until the token gains scopes: the door to the override is
 `"override": true` on `POST /switch` (`ib switch --override`) on the control
 socket. The header is stripped before the request reaches the backend in any
 case, and no control key is read from, added to, or left in the body: control
@@ -1820,7 +1820,7 @@ fallback model (the hibernation document reads `sleeping`, nothing is loaded), s
 the next request that names it, or names no model, loads it as a wake does, and a
 request naming another model switches as usual. A fallback that is the failed
 model itself is parked as well: a request naming another model still switches,
-and the next request that names the failed model, or none, tries it once more. A wake is held to the same window (WIN-280): the request that
+and the next request that names the failed model, or none, tries it once more. A wake is held to the same window: the request that
 woke the parked model, and every request that waited on that wake, hears 503
 `model_unavailable` (not `stale_authority`) when the launch ends again with nothing
 in its place, and the window is armed and named in its `Retry-After`; inside the window a request that would wake
@@ -1832,7 +1832,7 @@ a launch that ended first — and `gateway_switch_failed` (warn, at most once a
 minute per kind) when the host refuses it or its launch ends before it is ready;
 the same kind is recorded for a host call that runs past
 `[settings].gateway_switch_deadline_secs`, naming its deadline's seconds, **at error
-and past the throttle** (M-1): one wedged lifecycle step is a fault of the deployment,
+and past the throttle**: one wedged lifecycle step is a fault of the deployment,
 and no client can flood it. A gate's own refusal — a
 lease, a stop — is a state and is logged as
 neither. A port that already answers for the model the request named — another
@@ -1875,11 +1875,11 @@ prefix of its own (llama.cpp's `--api-prefix`) is not covered.
 ### Parallel streams: the slot ledger
 
 A launch that runs several slots runs several requests at once, and the port
-admits them **one slot at a time** (T-045, R-9, BC-10). The ledger is the
+admits them **one slot at a time** (R-9). The ledger is the
 gateway's own count, layered above the per-endpoint queue of the hibernation
 gate: the gate admits a request and gives it its turn, and the ledger then
 decides how many of the requests the gate has **started** may be at the model
-together (R-M3-49). It is not a lifecycle authority. It
+together. It is not a lifecycle authority. It
 advances no epoch, holds no fence, and takes no lock the gate's counters feed, so
 a manual unload, a routed switch and the `uncertain` accounting see every request
 the ledger is holding; and because it can only narrow concurrency, what it lets
@@ -1893,7 +1893,7 @@ and the row states it as `slot_admission`:
 | --- | --- | --- |
 | `pinned` | **states** a count of two slots or more, and its backend declares `pin: true` (llama.cpp) | The ledger hands out slot numbers, and a request is queued **on the slot its body names**. A request whose `id_slot` is an integer in `0..count` takes that slot; when a live stream holds it, the request queues in the ledger's line, in order, and is served on the slot it asked for. The line is served from its head: a request pinned to a busy slot holds the line, and nothing runs past it while other slots stand idle — the price of taking a client's pin at face value, and one reason a launch that states no count is never pinned. A request that writes `-1`, `null` or no `id_slot` at all takes the lowest free slot, and the number is written into its body with the same in-place edit the routed `model` is written with — charged to the body budget before a byte of the copy exists, and the `Content-Length` put in step. The lowest free place is the **gateway's** choice, and a launch that would have picked its own slot by prefix similarity (llama.cpp reusing a KV prefix across the turns of one conversation) is told which slot to take, so multi-turn clients of a pinned launch lose that choice. Any other value — a number the launch has no slot for, a **negative that is not `-1`**, a string, a truth, a float — is **not** the client's word for "you choose": the port writes nothing, the body reaches the backend as its client wrote it, and the engine answers the request as it answers a name it does not serve. Such a request is counted all the same, against a free place. |
 | `count` | the engine places its own requests: a launch that states one slot, a launch whose count is the engine's own default (a llama.cpp row with no `-np` runs four slots it never stated), and any backend that declares no `pin` | Admitted by number, the count the launch runs. A client's `id_slot` names the ledger nothing, and no body is **ever** rewritten: the engine places its requests, and on a pin-capable launch that is the only way a slot gets chosen. It is also why the port writes no `id_slot` into a launch that states no count: such a launch has a live conversation cache, and a slot number written into one of its requests is the archive's own refusal ([Hibernation](hibernation.md#parallel-streams-and-the-slot-ledger)). |
-| `emulated` | a worker pool: the catalog's pool token **and** a stated count of two slots or more (R-10, D-059) | The pool shares its context, so one request may hold what another leaves and the slots are not equal. The gateway's quota — **4** streams at once, and never more than the count the launch states — stands in for them. The row says `emulated`, and the port writes one `gateway_slots_admitted` row per launch naming the capacity and saying whose number it is. A client's `id_slot` names the quota nothing, and no body is rewritten. |
+| `emulated` | a worker pool: the catalog's pool token **and** a stated count of two slots or more (R-10) | The pool shares its context, so one request may hold what another leaves and the slots are not equal. The gateway's quota — **4** streams at once, and never more than the count the launch states — stands in for them. The row says `emulated`, and the port writes one `gateway_slots_admitted` row per launch naming the capacity and saying whose number it is. A client's `id_slot` names the quota nothing, and no body is rewritten. |
 | `unbounded` | names no slot count at all | The port names no capacity, opens no ledger and admits every stream, which is what it did before the ledger: a limit the launch does not state is not the gateway's to invent. No `gateway_slots_admitted` row is written for such a launch, because there is no number to state. |
 
 A slot is released at the backend's **upstream EOF**, the lifetime of the
@@ -1914,7 +1914,7 @@ place that comes free behind a full line belongs to the head of that line, and
 the one request the bound never refuses is the one the ledger serves **at once**
 — a place standing free with no other place ahead of it.
 
-The line is entered in the **gate's order** (R-M3-49): a request takes its place
+The line is entered in the **gate's order**: a request takes its place
 only after the gate has given it its turn — `try_start` succeeded — so the ledger
 numbers no slot for a request the gate has not started, and the gate's serial
 native-cache rule never waits on a place the ledger is holding back. A request
@@ -1951,19 +1951,19 @@ the routing view the daemon publishes to it. The backend's own list is not
 proxied: in the `Loaded` phase the port answers with its rows too, so the answer
 of **this** route never names a file, a program, a model directory or a machine
 path. The read asks for no place in the queue, wakes nothing, dials no backend,
-and never waits on a lifecycle lock (R-M3-26): the port answers from the newest
+and never waits on a lifecycle lock: the port answers from the newest
 view it has been given, and a view of a launch that is gone is answered from
 while the refresh it asks for runs behind the answer. Only a gateway nobody has
 **ever** published to has no rows at all to answer with, and that read waits for
 the first publish at most two seconds and then answers with what it has. A
 `POST` to that path is an inference request like any other, routed and admitted
 by the table above. The subtree below the list is the port's own as well
-(R-M3-30): `GET /v1/models/{id}` is answered with **that row** — the same object
+: `GET /v1/models/{id}` is answered with **that row** — the same object
 one entry of the `data` above carries, from the same derivation, and not wrapped
 in a list — for a name the view resolves the way the routing resolves a
 request's `model`: the key, an alias, the id its server reports, a role name, in
 that order and case-sensitively. One difference: the document of a **family name**
-(a served id several rows share, R-M3-59) is the **entry the list shows for that id**,
+(a served id several rows share) is the **entry the list shows for that id**,
 below; ask for a key to read one model of the family. A name the port has no row for is the 404 of
 that table, `model_not_found`, and its `data` is this list: the same pointer, so
 a client that asked for a document reads the rows the port has. **Nothing below
@@ -1997,10 +1997,10 @@ beside a refused name.
 
 **A served id that several rows report is listed once.** A catalog may carry many
 entries that serve under one name (a model in several contexts or builds behind one
-id, the family name of R-M3-59); a client that reads the list sees that name once
+id, a family name); a client that reads the list sees that name once
 instead of once for each entry. The entry is the row that **stands for** the id, with
 that row's own `context_length`, `loaded` and `engine`, chosen by the rule that routes
-a request for the id (R-M3-59, R-M3-59b), so the list never shows one row for an id
+a request for the id, so the list never shows one row for an id
 and sends the id to another:
 
 1. the model the port answers for, when it is one of the rows that report the id: the
@@ -2051,7 +2051,7 @@ row's own served id.
 | `effective_slots` | Requests the server will run at once: the stated count, else the engine's own default; `null` for an engine with no count to name. |
 | `slot_policy` | `split_evenly`, `shared_pool` or `replicated`; `null` for an engine that does not divide its context. |
 | `worker_pool` | Whether this launch is a worker pool, **derived** from two facts that must both hold: the catalog's `swarm` token on the entry, and a stated count of 2 or more slots (`effective_slots`). The token keeps its spelling in the catalog and is never a key, a value, or a word of this port's answer. A row tagged `swarm` whose launch runs one slot claims nothing; an untagged row claims nothing, and that includes the llama.cpp row that names no `-np` and runs the engine's default of four slots, which is an ordinary model of one server. The rows marked here are the rows `doctor` holds to the worker-pool rules. |
-| `slot_admission` | How this port admits parallel streams to the launch's slots, **derived** from the facts above (`pinned`, `count`, `emulated`, `unbounded`; R-9, BC-10, D-059, R-M3-41). `pinned` is the backend's `pin` declaration **and** a stated `parallel_slots` of two or more: the port numbers the slots and writes `id_slot` into a request that named none, `-1` or `null`. `count` is every other launch with a count to admit by — a stated one slot, a count that is the engine's own default, or a backend with no `pin` declaration — admitted by number with its bodies left alone. `emulated` is a pool whose unequal slots the gateway's quota of 4 stands in for. `unbounded` is a launch that names no count, where the port names no capacity. The number behind the word is `parallel_slots` for a pinned launch and `effective_slots` for the rest, capped by the quota for a pool and by the port's 256 connections. |
+| `slot_admission` | How this port admits parallel streams to the launch's slots, **derived** from the facts above (`pinned`, `count`, `emulated`, `unbounded`; R-9). `pinned` is the backend's `pin` declaration **and** a stated `parallel_slots` of two or more: the port numbers the slots and writes `id_slot` into a request that named none, `-1` or `null`. `count` is every other launch with a count to admit by — a stated one slot, a count that is the engine's own default, or a backend with no `pin` declaration — admitted by number with its bodies left alone. `emulated` is a pool whose unequal slots the gateway's quota of 4 stands in for. `unbounded` is a launch that names no count, where the port names no capacity. The number behind the word is `parallel_slots` for a pinned launch and `effective_slots` for the rest, capped by the quota for a pool and by the port's 256 connections. |
 
 An entry looks like this (a model that runs, one that does not, and the role of the first):
 

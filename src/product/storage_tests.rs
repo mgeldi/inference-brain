@@ -52,7 +52,7 @@ fn storage_write_keeps_old_content_when_interrupted() {
 #[test]
 #[cfg_attr(
     windows,
-    ignore = "T-061: replacing a file that a reader holds open is refused with Access denied (MoveFileExW); a possible product gap for the native Windows run (M5)"
+    ignore = "Windows: replacing a file that a reader holds open is refused with Access denied (MoveFileExW); a possible product gap for the native Windows run (M5)"
 )]
 fn readers_see_the_old_or_the_new_content_never_a_mixture() {
     let tmp = TempDir::new("product-storage-readers");

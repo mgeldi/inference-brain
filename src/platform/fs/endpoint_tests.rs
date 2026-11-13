@@ -7,7 +7,7 @@ use std::fs;
 #[test]
 #[cfg_attr(
     windows,
-    ignore = "T-061: wine 11 has no AF_UNIX sockets (error 10047); needs the native Windows run (M5)"
+    ignore = "Windows: wine 11 has no AF_UNIX sockets (error 10047); needs the native Windows run (M5)"
 )]
 fn a_bound_socket_is_an_endpoint() {
     let dir = TempDir::new("endpoint-socket");
@@ -39,7 +39,7 @@ fn a_directory_is_not_an_endpoint() {
 #[test]
 #[cfg_attr(
     windows,
-    ignore = "T-061: wine 11 has no AF_UNIX sockets (error 10047); needs the native Windows run (M5)"
+    ignore = "Windows: wine 11 has no AF_UNIX sockets (error 10047); needs the native Windows run (M5)"
 )]
 fn a_reparse_point_that_cannot_be_opened_is_an_error() {
     let dir = TempDir::new("endpoint-missing");

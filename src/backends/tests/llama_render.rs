@@ -137,7 +137,7 @@ pub(super) fn assert_harness_unchanged(config: &Config, kind: BackendKind, expec
 #[test]
 #[cfg_attr(
     windows,
-    ignore = "T-061: the expected bytes are Unix paths; on Windows such a path is not absolute and joins with a backslash"
+    ignore = "Windows: the expected bytes are Unix paths; on Windows such a path is not absolute and joins with a backslash"
 )]
 fn unedited_rows_render_byte_identically_through_render() {
     // The 22 pinned commands, five of them llama.cpp, through the registry's `render`.

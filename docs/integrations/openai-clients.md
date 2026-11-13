@@ -100,13 +100,13 @@ structured `application/…+json` type, or no `Content-Type` at all and an objec
 blank space — and resolves the name in tiers: the **key** of a row, then its **aliases**,
 then the **id its server reports**, then a **role** name of that row. A **served id** that
 several rows share is a **family name**: the model that runs answers it, so a client of an
-engine family can send one name and get whatever of the family runs (R-M3-59).
+engine family can send one name and get whatever of the family runs.
 
 | What you send | What happens |
 | --- | --- |
 | The key of the model that is loaded | Forwarded. The body the backend gets carries the id that server reports under the key: key order, blank space and every other value stay as they were. |
 | An alias, or the served id, of the loaded model | The same: the name resolves to its key. |
-| A served id several rows share (a **family name**) | The model that runs answers it when it shares the id: forwarded, no switch, no mode change. While a stranger runs: the family's preferred member, the row that also aliases the id, when there is one (a switch, R-M3-59b); else the catalog's default when it shares the id (a switch); else the 404 below (R-M3-59). |
+| A served id several rows share (a **family name**) | The model that runs answers it when it shares the id: forwarded, no switch, no mode change. While a stranger runs: the family's preferred member, the row that also aliases the id, when there is one (a switch); else the catalog's default when it shares the id (a switch); else the 404 below. |
 | A role name, and its model is the one that runs in the mode the role asks | Forwarded, as a key is. The role's mode is the pair the port serves. |
 | Any of them, routable, not the pair this port answers for | **The switch.** Fence, drain, stop, start, then this request is served. Tens of seconds, and every running stream is left to finish. |
 | A name this catalog does not have | 404 `model_not_found`, and the answer's `data` is the list of the names a client may send: [the model list](#the-model-list). |
@@ -167,7 +167,7 @@ it from that answer's own identity — the port checks a non-streamed answer's `
 route and answers 502 `identity_mismatch` when the two disagree — and from the list, which after
 a switch is the newer publish. A `POST` to
 `/v1/models` is an inference request like any other, routed and admitted. The subtree below the
-list is the port's own as well (R-M3-30): `GET /v1/models/{id}` is answered with **that row** —
+list is the port's own as well: `GET /v1/models/{id}` is answered with **that row** —
 the object above, not wrapped in a list — for a key, an alias, a served id or a role name that
 resolves to it (a family name documents the entry the list shows for it, the member that runs
 or else the one the port would send the id to: ask for a key when you plan against one model), and with the 404 whose `data` is the list for a name the port has no row for.
@@ -306,7 +306,7 @@ of that line.
 
 - **The loopback is the address this port trusts.** `gateway_auth = off` is honoured for a
   loopback bind only, and a non-loopback bind of an open port is **not published**: the load
-  is refused naming the key (D-003). `GET /gateway` says what is true — `address`,
+  is refused naming the key. `GET /gateway` says what is true — `address`,
   `lan_exposed`, the mode, never the value.
 - **A proxy on the daemon's machine makes every client loopback.** The peer of a request that
   came through it is `127.0.0.1` (or `::1`, or a mapped `::ffff:127.0.0.1`), so the

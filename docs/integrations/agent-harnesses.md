@@ -84,7 +84,7 @@ the cheap poll of a cold port; while a model runs the backend answers it.
 A name is resolved in tiers — the key, an alias, the id the server reports, then a role name
 of that row — and a key, an alias and a role name two rows claim is refused when the catalog
 is read, so a harness never has to guess which tier it hit. A **served id several rows share**
-is the one shared name, a **family name** (R-M3-59): the port answers it with the model of the
+is the one shared name, a **family name**: the port answers it with the model of the
 family that runs, with no switch and no mode change, so a harness that names the family rides
 the model that runs.
 ([the model a request names](../control-api.md#the-model-a-request-names)).
@@ -267,13 +267,13 @@ what it costs a harness is concrete:
 - **The body is bounded, counted.** `[settings].gateway_max_body_mib` (64 MiB) per body,
   512 MiB of bodies held at once by the port and 128 MiB by one remote address, and the
   parse of a JSON body is **counted** from its shape and charged on top of its bytes
-  (BC-13) — where the daemon prepares conversation contexts, that is with hibernation
+  — where the daemon prepares conversation contexts, that is with hibernation
   on and a backend whose context is prepared. There the rule is the budget's: a counted
   peak that does not fit is 503 `body_buffer_full` with `Retry-After: 1` — for a client on
   this machine, the 512 MiB of the whole port, since the loopback has no share of its own —
   forwarded to no backend, parsed not at all, and asked to be tried again. With hibernation
   off, which is the default, a request is forwarded as the body it is, and no tree is
-  charged for it (R-M3-54). Plan prompts against `context_window`, and split work across
+  charged for it. Plan prompts against `context_window`, and split work across
   streams rather than into one enormous body.
 - **No browser surface.** No `Access-Control-*` header is ever sent and no preflight is
   answered: a harness that fronts a web page terminates the token on its own side and never

@@ -115,7 +115,7 @@ fn download_verifies_sha256_and_keeps_the_file() {
 #[test]
 #[cfg_attr(
     windows,
-    ignore = "T-061: wine words a missing file as File not found, which the test does not accept; needs the native Windows run (M5)"
+    ignore = "Windows: wine words a missing file as File not found, which the test does not accept; needs the native Windows run (M5)"
 )]
 fn digest_matches_known_vectors_and_streams_files_larger_than_its_buffer() {
     let tmp = TempDir::new("product-digest");

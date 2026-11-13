@@ -115,7 +115,7 @@ fn temp_dir_new_in_is_removed_when_the_test_panics() {
 #[test]
 #[cfg_attr(
     windows,
-    ignore = "T-061: CARGO_MANIFEST_DIR is the Linux path baked in by the cross build, so it is not absolute on Windows; a native build has a drive path (M5)"
+    ignore = "Windows: CARGO_MANIFEST_DIR is the Linux path baked in by the cross build, so it is not absolute on Windows; a native build has a drive path (M5)"
 )]
 fn target_dir_is_the_repository_target_directory_and_hosts_temp_dirs() {
     let base = target_dir();

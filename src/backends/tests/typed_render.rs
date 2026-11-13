@@ -169,7 +169,7 @@ const NINFER_ROW: &[&str] = &[
 #[test]
 #[cfg_attr(
     windows,
-    ignore = "T-061: the expected bytes are Unix paths; on Windows such a path is not absolute and joins with a backslash"
+    ignore = "Windows: the expected bytes are Unix paths; on Windows such a path is not absolute and joins with a backslash"
 )]
 fn unedited_rows_of_the_three_engines_render_the_harness_bytes() {
     // The 22 pinned commands of every engine are checked once, in `llama_render`; here the harness

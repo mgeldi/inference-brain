@@ -23,7 +23,7 @@ fn os(text: &str) -> Option<OsString> {
 #[test]
 #[cfg_attr(
     windows,
-    ignore = "T-061: a Unix-rooted path such as /xdg is not absolute on Windows, so XDG_CONFIG_HOME is ignored"
+    ignore = "Windows: a Unix-rooted path such as /xdg is not absolute on Windows, so XDG_CONFIG_HOME is ignored"
 )]
 fn the_file_is_under_xdg_config_home_when_that_is_set() {
     assert_eq!(
@@ -35,7 +35,7 @@ fn the_file_is_under_xdg_config_home_when_that_is_set() {
 #[test]
 #[cfg_attr(
     windows,
-    ignore = "T-061: a Unix-rooted path such as /xdg is not absolute on Windows, so XDG_CONFIG_HOME is ignored"
+    ignore = "Windows: a Unix-rooted path such as /xdg is not absolute on Windows, so XDG_CONFIG_HOME is ignored"
 )]
 fn the_file_falls_back_to_dot_config_in_the_home() {
     let expected = Some(PathBuf::from("/home/me/.config/inference-brain/tui.toml"));

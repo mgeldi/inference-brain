@@ -463,7 +463,7 @@ mod tests {
     #[test]
     #[cfg_attr(
         windows,
-        ignore = "T-061: under wine the Toolhelp snapshot gives no parent for the descendant, so family() is None; needs the native Windows run (M5)"
+        ignore = "Windows: under wine the Toolhelp snapshot gives no parent for the descendant, so family() is None; needs the native Windows run (M5)"
     )]
     fn job_teardown_kills_descendants_and_preserves_foreign_process() {
         let temp = crate::testkit::TempDir::new("job-teardown");

@@ -515,7 +515,7 @@ fn all_rows_case(root: &TempDir, build: Build) -> Case {
 #[test]
 #[cfg_attr(
     windows,
-    ignore = "T-061: the expected bytes are Unix paths; on Windows such a path is not absolute and joins with a backslash"
+    ignore = "Windows: the expected bytes are Unix paths; on Windows such a path is not absolute and joins with a backslash"
 )]
 fn polystrata_readings_equal_built_readings_for_the_pinned_commands_and_a_row_of_every_option() {
     let root = TempDir::new("polystrata-readings");

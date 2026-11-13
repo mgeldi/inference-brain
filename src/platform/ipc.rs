@@ -345,7 +345,7 @@ mod tests {
     #[test]
     #[cfg_attr(
         windows,
-        ignore = "T-061: wine 11 has no AF_UNIX sockets (error 10047); needs the native Windows run (M5)"
+        ignore = "Windows: wine 11 has no AF_UNIX sockets (error 10047); needs the native Windows run (M5)"
     )]
     fn local_http_roundtrip_and_read_deadline() {
         let temp = crate::testkit::TempDir::new("ib-ipc");

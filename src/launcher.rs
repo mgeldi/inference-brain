@@ -893,7 +893,7 @@ args = []
     #[test]
     #[cfg_attr(
         windows,
-        ignore = "T-061: Windows joins path parts with a backslash, which the shell quoting of the command line quotes"
+        ignore = "Windows: Windows joins path parts with a backslash, which the shell quoting of the command line quotes"
     )]
     fn model_env_is_attached_to_launch_command_and_dry_run() {
         let config = parse_config(
@@ -1947,7 +1947,7 @@ args = []
     #[test]
     #[cfg_attr(
         windows,
-        ignore = "T-061: Windows has no executable bit, so validate_launch accepts a plain file as the server"
+        ignore = "Windows: Windows has no executable bit, so validate_launch accepts a plain file as the server"
     )]
     fn launch_validation_checks_executable_and_backend_artifact_policy() {
         let directory = TempDir::new("launcher");

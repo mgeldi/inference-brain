@@ -149,7 +149,7 @@ fn harness_commands_are_unchanged(kind: BackendKind) -> usize {
 #[test]
 #[cfg_attr(
     windows,
-    ignore = "T-061: the expected bytes are Unix paths; on Windows such a path is not absolute and joins with a backslash"
+    ignore = "Windows: the expected bytes are Unix paths; on Windows such a path is not absolute and joins with a backslash"
 )]
 fn strata_unedited_rows_render_byte_identically() {
     // The pinned commands (three of them Strata, two PolyStrata) through the registry's `render`.
@@ -162,7 +162,7 @@ fn strata_unedited_rows_render_byte_identically() {
 #[test]
 #[cfg_attr(
     windows,
-    ignore = "T-061: the expected bytes are Unix paths; on Windows such a path is not absolute and joins with a backslash"
+    ignore = "Windows: the expected bytes are Unix paths; on Windows such a path is not absolute and joins with a backslash"
 )]
 fn polystrata_unedited_rows_render_byte_identically() {
     assert_eq!(harness_commands_are_unchanged(BackendKind::PolyStrata), 2);
@@ -1008,7 +1008,7 @@ fn a_typed_value_the_option_does_not_take_is_refused_when_the_catalog_loads() {
 #[test]
 #[cfg_attr(
     windows,
-    ignore = "T-061: the expected bytes are Unix paths; on Windows such a path is not absolute and joins with a backslash"
+    ignore = "Windows: the expected bytes are Unix paths; on Windows such a path is not absolute and joins with a backslash"
 )]
 fn a_typed_draft_model_path_reaches_polystrata_without_its_placeholder() {
     // The loader expands `${model_dir}` in the profile as it does in `args`: PolyStrata's

@@ -549,7 +549,7 @@ not load whole still lists the engines its own file names, and the page says so 
 ### Newer engine versions from the release feed
 
 The Engines screen can offer a build of llama.cpp newer than the one this release pins, and only
-while the "Offer newer, untested versions" switch is on (off until the person turns it on, D-047).
+while the "Offer newer, untested versions" switch is on (off until the person turns it on).
 The offer is the build of the newest **stable** llama.cpp release: a `vX.Y.Z` release carries one
 file, `nightly-tag.txt`, naming the build it stands for, and that build's files carry the SHA-256
 the release publishes. The nightly builds between stable releases are never offered.
@@ -603,7 +603,7 @@ and no engine is updated by it.
 The window offers "Restart now" after a new gateway key, because a running daemon
 reads the key only when it starts. It is the typed control action
 `restart_daemon` (`ControlAction::RestartDaemon`), and only the desktop shell
-carries it out: the shell owns the daemon (AD-4), so it asks the daemon to shut
+carries it out: the shell owns the daemon, so it asks the daemon to shut
 down, waits for it as a Quit does, and starts the idle daemon again the way it
 starts one at launch, on the same gate as "Start again". `ProductService`, which
 has no daemon of the shell's, refuses the action with a typed error.
@@ -745,8 +745,7 @@ The installer also builds and installs the desktop window next to `ib`
 `--profile desktop-release --features custom-protocol`, and the launcher entry
 `io.github.mgeldi.inference-brain.desktop`, named by the window's application identifier so that
 notifications and the launcher show "Inference Brain". An install that finds the window's older
-name (`~/.local/bin/inference-brain-desktop`, what the installer wrote before task T23 renamed the
-bin) removes that file, so the machine is left with one app, not two. It needs node, pnpm and the WebKitGTK
+name (`~/.local/bin/inference-brain-desktop`, the name an earlier installer wrote) removes that file, so the machine is left with one app, not two. It needs node, pnpm and the WebKitGTK
 development files, checks for them before it builds anything, and stops with the missing names
 when one is absent. `--no-desktop` installs the tray app alone; `--dry-run` prints every command
 and file without running or writing any; `PNPM_STORE_DIR` names the pnpm store (default
@@ -899,9 +898,9 @@ prints the full command list. The commands that change the model are under
 | `hibernation` | Print the hibernation policy and status; `hibernation settings` opens its editor |
 | `tui` | Open the terminal dashboard on the running daemon |
 | `models` | List the catalog's models, one tab-separated row each; needs no daemon (it reads the catalog [looked up as below](#which-catalog-a-command-reads)) |
-| `gateway token` | Print the public inference port's bearer token, read from the OS keyring (credential `gateway-token`), to this terminal: how an operator hands the token to a client of the port (T-043, R-8). It is the one sanctioned door the value passes through; it reaches no event, log, control answer, `Debug` or `Display`. Needs no daemon, and a keyring that holds a token; a locked keyring asks its owner first |
+| `gateway token` | Print the public inference port's bearer token, read from the OS keyring (credential `gateway-token`), to this terminal: how an operator hands the token to a client of the port (R-8). It is the one sanctioned door the value passes through; it reaches no event, log, control answer, `Debug` or `Display`. Needs no daemon, and a keyring that holds a token; a locked keyring asks its owner first |
 | `health` | Operator report: whether the daemon answers, the model and approval sidecar, the GPU, and whether the fallback model is ready |
-| `doctor`, `print-env` | Validate the catalog and print the resolved configuration; `doctor` prints one `request_telemetry=` line per catalog row after its `model` line (`  model <key> request_telemetry=engine request_telemetry_source=<source>` when the engine reports request figures and from which source, or `  model <key> request_telemetry=gateway_only request_telemetry_reason=<code> request_telemetry_detail="<sentence>"` when it does not: then only the public port's own counts exist, and the reason is the one the backend kind declares, the same words `GET /status` carries in `request_telemetry`, see [Request telemetry](control-api.md#request-telemetry)); `doctor` also prints a `note:` line on stderr for each launch it validated that ignores part of a preset; one for a `strata` or `polystrata` row whose runtime directory holds the engine of the other variant of the Strata family, a warning that never fails the run (a runtime directory the rule cannot read says nothing); one for each `served_model_id` **shared** by rows of the catalog — the family name of R-M3-59, with the count of rows that carry it, a note and never a refusal; and one per catalog row whose artifact is a GGUF that exists and breaks a rule that needs a **fact of the model file** — `R-02:` when the block of the K/V cache type the launch states does not divide the attention head the file states (`R-02: head size 80 is not a multiple of q8_0's block of 32`), and `R-10:` when the launch asks for speculative decoding by MTP (`--spec-type draft-mtp`, alone or in a comma list or a repeated option) from the main file and the file announces no MTP head (no `<arch>.nextn_predict_layers` above 0 and no `blk.N.nextn.*` tensor); a launch that names a draft model of its own takes the head from that file and gets no `R-10:` — the file is read only as far as its metadata and its tensor names, and only for a row that states a K/V cache type or asks for MTP (a header with a large vocabulary is megabytes), a note and never a refusal, and a row whose artifact is missing, is not a GGUF, or cannot be read gets nothing at all, because the state of the file is then unknown; see [Configuration](configuration.md#validate-before-launch) |
+| `doctor`, `print-env` | Validate the catalog and print the resolved configuration; `doctor` prints one `request_telemetry=` line per catalog row after its `model` line (`  model <key> request_telemetry=engine request_telemetry_source=<source>` when the engine reports request figures and from which source, or `  model <key> request_telemetry=gateway_only request_telemetry_reason=<code> request_telemetry_detail="<sentence>"` when it does not: then only the public port's own counts exist, and the reason is the one the backend kind declares, the same words `GET /status` carries in `request_telemetry`, see [Request telemetry](control-api.md#request-telemetry)); `doctor` also prints a `note:` line on stderr for each launch it validated that ignores part of a preset; one for a `strata` or `polystrata` row whose runtime directory holds the engine of the other variant of the Strata family, a warning that never fails the run (a runtime directory the rule cannot read says nothing); one for each `served_model_id` **shared** by rows of the catalog — a family name, with the count of rows that carry it, a note and never a refusal; and one per catalog row whose artifact is a GGUF that exists and breaks a rule that needs a **fact of the model file** — `R-02:` when the block of the K/V cache type the launch states does not divide the attention head the file states (`R-02: head size 80 is not a multiple of q8_0's block of 32`), and `R-10:` when the launch asks for speculative decoding by MTP (`--spec-type draft-mtp`, alone or in a comma list or a repeated option) from the main file and the file announces no MTP head (no `<arch>.nextn_predict_layers` above 0 and no `blk.N.nextn.*` tensor); a launch that names a draft model of its own takes the head from that file and gets no `R-10:` — the file is read only as far as its metadata and its tensor names, and only for a row that states a K/V cache type or asks for MTP (a header with a large vocabulary is megabytes), a note and never a refusal, and a row whose artifact is missing, is not a GGUF, or cannot be read gets nothing at all, because the state of the file is then unknown; see [Configuration](configuration.md#validate-before-launch) |
 | `launch [--preset NAME] [--port PORT] <model> [server args]` | Run a model's backend in the foreground, without a daemon; the launcher's `[opts] <model>` form runs it. Before it starts the backend it prints the same `note:` lines on stderr as `dry-run` (below), the `R-02:` and `R-10:` ones included |
 | `dry-run [--effective]` | Takes the arguments of `launch`, prints the command with its environment as the catalog wrote it, `@credential:` markers included, reads no credential and starts nothing. `--effective` prints the command as the daemon spawns it behind its gateway instead: the engine on its private port (`--host 127.0.0.1 --port <private>` at the end, replacing the row's host and port), with the metrics flag where the engine has one, and without the staging transport option. It shows only what needs no daemon: the options the daemon adds for the conversations (their slot directory, the stage directory of a staged cache write), the ones it takes out when the cache directory is unusable and NInfer's request log depend on the cache directory, the conversation policy and the log directory of a running daemon, so they are not shown; a `--slot-save-path` the catalog row renders for an enabled prompt cache is part of the command and stays. The private port needs a published port, so `--port 0` is refused. `--effective` is read as an option wherever it stands, like `--preset`, so it cannot be passed on to the server; without `dry-run` it is refused. A `note:` line on stderr for each source of the launch the backend ignores (a preset argument for vLLM), also with `--effective`; and, where the launch states a K/V cache type or asks for MTP, one `R-02:` or `R-10:` line for a rule of the model file the launch breaks (`note: R-02: head size 80 is not a multiple of q8_0's block of 32`; the numbers are the GGUF file's, whose metadata `dry-run` reads for that, as far as the rule could look and not at all for any other launch), a warning that changes neither the command nor the exit status |
 | `performance-run [--application-id ID] [--reason TEXT] -- COMMAND` | Run `COMMAND` under the D-Bus CPU performance guard that also protects backend processes; exits with the status of `COMMAND` |
@@ -1072,7 +1071,7 @@ leaves the catalog as it is says so and writes nothing.
   reason.
 
 The same path is a product action: `ProductAction::ApplyProfileEdits { key, edits, catalog_revision }`
-(T-09N) takes a list of typed knob edits (`{field, value}` pairs, the shape the profile preview
+ takes a list of typed knob edits (`{field, value}` pairs, the shape the profile preview
 stages) and applies them to the row `key` through the shared lift (`profile_edit::apply`), writing
 the candidate through the service's catalog binding: the catalog the daemon names, validated before
 it is published. The action and `ib profile set` are two doors of one engine (`profile_edit`: the
@@ -1340,14 +1339,14 @@ admitted after the switch and keeps its place on the new model over the whole
 stream. While the fence stands, every request the endpoint turns away answers
 503 `model_switching` with `Retry-After: 30`.
 The fence has one owner: the reservation id stamped on it, and every writer of
-the endpoint's state is fence-aware (R-M3-29). A hibernation-policy
+the endpoint's state is fence-aware. A hibernation-policy
 update or a lifecycle note on why inference is blocked leaves a `Switching`
 fence they do not own standing; the activity of the card — confirmed by a
 validated generation request, declared unknown by one that cannot be matched to
 the archive, left uncertain by a response that ended in a transport error — and
 the target a policy update remembered for the running launch
 are recorded under the fence, stamped with the id of the fence that recorded
-them, and applied by the hand-back of that reservation only (R-M3-32): the
+them, and applied by the hand-back of that reservation only: the
 endpoint that opens carries the fact and not the fence's word. A `commit()`
 drops the fact, and so does a lease, a stop, a launch or a wake that takes the
 endpoint over: the taker keeps its own words, and the launch that follows reads
@@ -1359,12 +1358,12 @@ teardown's rollback writes back only the state its own reservation fenced. A
 fence is released only when the host's switch attempt has finished — success,
 refusal or error: a client that walks away mid-call leaves the attempt running,
 and the endpoint opens when the step that stops the model it serves is over,
-never under it. An attempt is never kept without an owner (R-M3-28): the round
+never under it. An attempt is never kept without an owner: the round
 of a host that answered `Waiting`, with its leader gone, is settled by the task
 that carried it — the fence handed back, the entry removed, and the next request
 for that target switching on an attempt of its own instead of joining a ghost
 for the whole of the switch's bound. Which of the two guards settles is one
-atomic decision (R-M3-31): the handoff of a round stands `ATTACHED` while the
+atomic decision: the handoff of a round stands `ATTACHED` while the
 leader's loop owns it, moves to `DETACHED` when the leader's future is dropped
 mid-call, and to `KEPT` when the task hands a `Waiting` round back; every move is
 a compare-exchange, and the side that finds the state already moved settles the
@@ -1382,7 +1381,7 @@ What an operator sees:
 - 503 `model_switching` with `Retry-After: 30` for a client whose switch will not
   start inside its bound (60 s of drain, polled every 20 ms): the streams the port
   is finishing are left to finish;
-- the deadline of the switch's **host call** (R-M3-50),
+- the deadline of the switch's **host call**,
   `[settings].gateway_switch_deadline_secs` (600 s): a switch whose lifecycle step
   runs past it answers every request waiting on it — the one that triggered it and
   every joiner of its attempt — with that same 503 `model_switching` and the same
@@ -1424,7 +1423,7 @@ What an operator sees:
   `model_unavailable`), or the catalog-row words (409 `conflict`) — the host's
   own sentence (paths, programs, the failed start) goes to the event log,
   `gateway_switch_failed`, and never to the client;
-- the rate limit of R-M3-38, counted as R-M3-46 rules: **a switch attempt that
+- the rate limit of the routed switch: **a switch attempt that
   starts takes one place in the window, once each**. The leader of a fresh
   attempt takes its place by one operation that checks and records under a
   single lock — so two leaders at two endpoints cannot both read the same count
@@ -1456,7 +1455,7 @@ What an operator sees:
   and the one request the bound never refuses is the one the ledger serves at once
   — a place standing free with nobody ahead of it in the line. A request takes its
   place in the line only after the hibernation gate has given it its turn
-  (R-M3-49), and is counted as running by the gate while it waits for a slot. The
+ , and is counted as running by the gate while it waits for a slot. The
   capacity of an endpoint is one
   `gateway_slots_admitted` row per launch, which states the number and whose
   number it is: the slots a launch states, the gateway's quota for a pool, or the
@@ -1471,20 +1470,19 @@ What an operator sees:
   sentence that names `ib switch --override`, and the model that was serving keeps
   serving; the override is the control socket's door — `ib switch --override` —
   and a client's `x-inference-brain-override` header is ignored on the public
-  port — with the token as without it (R-M3-37: M3 has no scoped tokens; the
-  ruling stands). The header does not reach the backend
+  port — with the token as without it (the token has no scopes yet). The header does not reach the backend
   either way, and the body carries no control key.
 
 ## Guarding the public port: the token, the Host, and an explicit LAN
 
 The public inference port answers whoever can reach its host, so it asks every
-peer — the clients on this machine included — for a bearer token (R-8, T-043):
+peer — the clients on this machine included — for a bearer token (R-8):
 `Authorization: Bearer <token>`, checked **after the request head and before
-the body is read**, so a peer the port will not serve costs it nothing (BC-11).
+the body is read**, so a peer the port will not serve costs it nothing.
 The answer is 401 `not_authorised` with `WWW-Authenticate: Bearer`; the compare
 is constant time over the whole presented value, the length difference included.
 
-- **The token's life** (R-M3-48). The daemon reads the credential
+- **The token's life**. The daemon reads the credential
   `gateway-token` from the OS keyring at every start. The keyring's own
   **"no such item"** answer — on Linux `secret-tool lookup` with a bare exit 1
   and nothing on stdout *or* stderr, on Windows `CredReadW` failing with
@@ -1537,16 +1535,16 @@ is constant time over the whole presented value, the length difference included.
   name, the `host:port` form, or an entry of `[settings].gateway_allowed_hosts`
   — else 403 `host_forbidden`: the DNS-rebinding protection, stated against the
   HTTP/1.1-only gate. Exactly one `Host` value and at most one `Origin` are
-  allowed (M-3): a second value is read by no rule and would reach the backend
+  allowed: a second value is read by no rule and would reach the backend
   unchecked, so the request is refused. After a bracketed IPv6 only a port may
-  follow (M-4): `[::1]@evil.example` is not the loopback. An empty name matches
+  follow: `[::1]@evil.example` is not the loopback. An empty name matches
   nothing, which is why a `gateway_allowed_hosts` entry of spaces is refused at
-  the load (M-5). A request that carries an `Origin` is held to the same name
-  rule (R-M3-39); a request without one is not refused for that, and the port
+  the load. A request that carries an `Origin` is held to the same name
+  rule; a request without one is not refused for that, and the port
   answers no CORS preflight (no `Access-Control-*` header — an engine's own are
   stripped from its answer — and `OPTIONS` rides the existing method path — in token mode a preflight, which carries no
   credentials, is answered 401, and an HTTP/1.0 request without a `Host` is 403
-  even with a valid token: M-7). The refusals reach the event log as
+  even with a valid token). The refusals reach the event log as
   `gateway_auth_rejected` and `gateway_host_forbidden`, each at most once a
   minute, in words for a person ("An app was turned away: it sent no valid key.").
   The desktop app's own Test button on the start page presents the token like any
@@ -1554,20 +1552,20 @@ is constant time over the whole presented value, the length difference included.
   it as `Authorization: Bearer` and nowhere else, and sends none to a port that runs
   with `gateway_auth = off`. A refusal of the port ends the test in a sentence and
   a code, never the raw body.
-- **LAN exposure is explicit** (D-003). `[settings].gateway_auth = off` is
+- **LAN exposure is explicit**. `[settings].gateway_auth = off` is
   honoured for a loopback bind only: a non-loopback bind of an open port is not
   published, and the refused load names the key. A non-loopback bind **with**
   a token is published, and `GET /gateway` on the control socket says so —
   `address`, `port`, `auth`, `lan_exposed`, never the token.
-- **One client, one /64** (BC-12, R-M3-47): the per-address connection caps and
+- **One client, one /64**: the per-address connection caps and
   the body share key on the IPv6 **/64**, not the exact address, so rotating
   temporary addresses buys no new allowance. Which cap applies is read off the
   peer's **own** address first: `::1`, `127.0.0.1` and the IPv4-mapped
   `::ffff:127.0.0.1` are this machine and keep the loopback cap, and only a
   non-loopback IPv6 peer is moved into its /64. The /64 is one client, so a
   whole LAN segment shares the 32 connections and the 128 MiB body share: one
-  host of the segment can hold them for the others (M-9) — the reason a
-  non-loopback bind is a decision, not an accident (D-003).
+  host of the segment can hold them for the others — the reason a
+  non-loopback bind is a decision, not an accident.
 - **A local reverse proxy makes every client loopback** (R-1), and the loopback
   is the address this port trusts: a proxy on this machine puts every client
   behind `127.0.0.1` (`::1`, or a mapped `::ffff:127.0.0.1`), which is the peer
@@ -1585,10 +1583,10 @@ A routed switch is slower than a request for the model that is already loaded, a
 it is a model change: run it on purpose, from a catalog that says which models a
 port is expected to answer for. And know its cost: two clients naming two models
 alternate a stop and a load on one port, and so do two clients naming two **modes**
-of one model through two roles (R-M3-34), and every routed switch costs the port
-another load of tens of seconds — the throughput limit of M3 is that no client
+of one model through two roles, and every routed switch costs the port
+another load of tens of seconds — the throughput limit for now is that no client
 gets a switch while another's streams, or its own ping-pong, hold the endpoint.
-Per-model pools (Task 7) are the cure; until then, dwell and backoff keep the
+Per-model pools are the cure; until then, dwell and backoff keep the
 worst of it off the card.
 
 ## Memory preflight and the out-of-memory killer
@@ -1966,7 +1964,7 @@ documented in [hibernation](hibernation.md).
 ## Model downloads from Hugging Face
 
 The desktop product can search the Hugging Face hub for GGUF repositories and download one of
-their files (T-058a, D-020). Both are **user-initiated**, and both contact the hub from Rust: the
+their files. Both are **user-initiated**, and both contact the hub from Rust: the
 window is never given the address of a request, the bytes, or the token. The two requests are
 `ProductAction::SearchModels { query }` and `ProductAction::DownloadModel { repo, file,
 expected_sha256, add }`, each a job a window watches in the product's job list; neither starts a
@@ -2045,7 +2043,7 @@ and the verified bytes stay in staging, where the refusal says they are. A downl
 model by itself: that is `ProductAction::RegisterModel`, a step a person takes, unless the download
 was asked to add the row (next paragraph).
 
-**Whether a download adds a model (T-09Q).** A download writes the catalog only when its action
+**Whether a download adds a model.** A download writes the catalog only when its action
 carries `add`: `{ key, display_name, backend, runtime_id, context, fields }`, the row of a
 `ModelDraft` without the file (which does not exist until the download has placed it) and without
 `model_ref` (the repository it came from). The flows of the window that say "added once the checksum
@@ -2118,7 +2116,7 @@ store. A keyring that cannot be asked does not stop a public search or a public 
 ahead without a token and the answer carries a note that says so. A gated repository, which needs
 the token, is then refused with the store's own words, never with "store a token".
 
-**In the desktop window (T-058b).** The window has this in two places, both the same panel: the
+**In the desktop window.** The window has this in two places, both the same panel: the
 Hugging Face tab of "Add a model" on the Models screen, and the model step of the setup wizard,
 which also lets a suggestion that is not on the PC start its download there. The window sends the
 two actions above and reads the job: it contacts nothing itself, and says "contacts

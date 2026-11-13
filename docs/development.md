@@ -7,7 +7,7 @@
 | `src/` | The library crate: supervisor, control API, backend adapters, tray, and TUI. `src/main.rs` builds `ib`; the desktop app is the Tauri shell's `inference-brain` binary (`desktop/src-tauri`) |
 | `src/backends/*.py` | Python adapters for Strata and PolyStrata, compiled into the binary with `include_str!`. Their `test_*.py` files run in the gate |
 | `tests/` | Rust integration tests (`*.rs`, with `common/` and `fixtures/`) and Python checks (`test_*.py`): the architecture layers, the style gate and its timing ratchets, the docs drift, the error display convention, the repository boundary and path portability, the launcher entry points, the synthetic launch harness (`test_launch_harness.py` over `tests/fixtures/harness/`, driven by `scripts/launch-harness.py`), the gate script itself (`test_check_script*.py`), the desktop configuration (`test_desktop_config.py`), the private bus that starts nothing (`test_dbus_probe_config.py`), the privacy gate (`test_privacy_gate*.py`), the test inventory tool, the dashboard fake daemon and the desktop scenario generator (`test_generate_desktop_scenarios.py`), the plan of the release package (`test_package_layout.py`: the layout, the two installer scripts with `bash -n` and `shellcheck`, the AUR recipe with `makepkg --printsrcinfo`) |
-| `pairs/` | The model + engine pairs the setup recommends (T-09Z3): `candidates.toml`, the curated public candidates (model file, size, SHA-256, licence and the GGUF header's own figures), embedded in the binary by `src/product/pairs/shipped.rs`; `gpus.toml`, embedded by `src/product/pairs/gpus.rs`, is the memory bandwidth each maker publishes for its cards, which the pair speed estimate looks up by the card's name; `pairs/measured/` holds the tuning recipes that measure them: five candidates on one 32 GB card, llama.cpp b11960 CUDA 13.4. The format is in [Model and engine pairs](configuration.md#model-and-engine-pairs); `scripts/check-pair-candidates.py` checks the figures against the hub |
+| `pairs/` | The model + engine pairs the setup recommends: `candidates.toml`, the curated public candidates (model file, size, SHA-256, licence and the GGUF header's own figures), embedded in the binary by `src/product/pairs/shipped.rs`; `gpus.toml`, embedded by `src/product/pairs/gpus.rs`, is the memory bandwidth each maker publishes for its cards, which the pair speed estimate looks up by the card's name; `pairs/measured/` holds the tuning recipes that measure them: five candidates on one 32 GB card, llama.cpp b11960 CUDA 13.4. The format is in [Model and engine pairs](configuration.md#model-and-engine-pairs); `scripts/check-pair-candidates.py` checks the figures against the hub |
 | `python-locks/` | The pinned Python engines (vLLM, FreeToken) and their hash locks, one directory per engine and platform: `spec.toml` is the one place a version is chosen, `scripts/generate-python-locks.py` writes the rest, and the gate checks it (`--check`); see [Pinned Python recipes](backend-installers.md#pinned-python-recipes) |
 | `desktop/` | The desktop app: `desktop/src-tauri/` (crate `inference-brain-desktop`, the Tauri shell, a workspace member that is not a default member) and `desktop/ui/` (the React front end with its pnpm lock file, vendored fonts and browser specs); see [Desktop](#desktop) |
 | `scripts/` | The local gate `check.sh`, the desktop gate `check-desktop.sh`, `privacy-gate.sh`, `install-app.sh`, `test-inventory.py`, `generate-tui-fixtures.py`, `generate-python-locks.py`, `generate-desktop-scenarios.py`, `generate-third-party-notices.py` (`THIRD-PARTY-NOTICES.txt`: [Third-party notices](#third-party-notices)), `check-pair-candidates.py` (the curator's check of `pairs/candidates.toml` against the Hugging Face hub and the GGUF headers: it needs the network and is **not** a step of the gate; its parser is tested offline by `tests/test_pair_candidates_script.py`), `measure-candidates.py` (the measured figures of the candidates on the card a person has, written as `pairs/measured/` recipes: [Measuring the candidates on your hardware](#measuring-the-candidates-on-your-hardware); it needs a card and the network and is **not** a step of the gate; its parsing and its file are tested offline by `tests/test_measure_candidates.py`), `desktop-smoke.sh`, `render-tray-icons.sh`, `private-bus.sh` and `dbus-no-activation.conf` (the private bus the gate, the smoke harness and every probe use, see [Private D-Bus](#private-d-bus)), `install-app.sh`'s and `package-linux.sh`'s shared build functions in `scripts/lib/app-build.sh`, `package-linux.sh` (the Linux release package: [Building a Linux release package](#building-a-linux-release-package)), `test-package-linux.sh` (that package installed, run and removed in two containers: it needs Docker and the network and is **not** a step of the gate), and the dashboard dev tools `tui_fake_daemon.py` and `tui_render.py` |
@@ -88,7 +88,7 @@ start-up and the link of the Windows test binary, and wine is a lead, not a verd
 variable the script prints one line saying so; with it but without wine the step is
 skipped with a warning. The step uses a throwaway wine prefix that it removes afterwards,
 no display, and `WINEDLLOVERRIDES` so that wine neither installs Mono and Gecko nor writes
-menu entries, and it waits for the prefix's wineserver (`wineserver -w`) before removing the prefix; the 18 tests marked `T-061` stay ignored. Wine rejects `AF_UNIX` sockets and
+menu entries, and it waits for the prefix's wineserver (`wineserver -w`) before removing the prefix; the 18 tests whose ignore reason starts with `Windows:` stay ignored. Wine rejects `AF_UNIX` sockets and
 shows the Linux filesystem as `Z:`.
 
 Step 10 checks the dependency tree against `deny.toml`: known RustSec advisories,
@@ -188,9 +188,9 @@ holds a few such tests, each of them (and the helper or import only it uses) car
 its own `#[cfg(unix)]`; do not re-gate the module.
 
 A test that compiles on Windows but cannot pass there is marked
-`#[cfg_attr(windows, ignore = "T-061: <reason>")]`, with the reason it differs (for
+`#[cfg_attr(windows, ignore = "Windows: <reason>")]`, with the reason it differs (for
 example, a Windows path joins with a backslash, or a file has no executable bit).
-`T-061` marks the tests that wait for the native Windows run (M5), which decides
+That prefix marks the tests that wait for a native Windows run, which decides
 whether the test or the product changes and then removes the marker.
 
 The gate compiles the Windows tests (step 8 above) and runs none unless `CHECK_WINE=1` is
@@ -215,7 +215,7 @@ so a failure under wine is a lead, not a verdict: a socket test that fails only 
 says nothing about Windows. A test can still ask a handle what it is: `GetHandleInformation` fails for a closed
 handle (measured with wine 11.21 on 2026-11-01) and says whether the handle is inheritable, which
 is how `platform::stdio::windows_release_tests` proves that the release of standard error leaves the old
-handle open and does not hand it to a child. The native Windows run is a later milestone (M5).
+handle open and does not hand it to a child. The native Windows run is a later milestone.
 
 ### Helpers and fixtures
 
@@ -530,8 +530,8 @@ plan is found for the tested version of an engine, an install runs for a few sec
 and can be cancelled, and adopting, rolling back and removing change the registered runtimes, with
 the product service's own sentences when it refuses. The engine facts (`src/api/engines.ts`: how far a
 build is tested, whether its program is there, the pinned versions, the steps of a guided setup that can
-be seen, the offers of newer versions) are the product's own reading of its runtimes (`product::engine_facts`,
-T-09J): the real shell answers them with the `engine_facts` command and keeps the offers switch with
+be seen, the offers of newer versions) are the product's own reading of its runtimes (`product::engine_facts`):
+the real shell answers them with the `engine_facts` command and keeps the offers switch with
 `engine_offers_set`, and the fixture answers them from `fixtureEngines.ts`. `&facts=off` is a shell without
 the command, which draws the Engines screen from the product snapshot alone and says what it cannot tell;
 `&facts=nofeed` has the facts and no source of newer versions, which is what a system has where the
@@ -574,7 +574,7 @@ The role actions play out as the product service plays them on the user's catalo
 refuse a model that is not in the catalog or a mode it has not in the loader's words. Every scenario
 carries the same five roles (`ROLES` of the generator), so the cost column of the Roles screen reads
 differently in each state of the daemon. What the daemon counts of the day (requests per role name
-and the routed switches, `src/api/roleUsage.ts`) has a document now (T-09L): the port keeps the
+and the routed switches, `src/api/roleUsage.ts`) has a document now: the port keeps the
 figures in `src/inference_gateway/role_usage.rs`, the daemon serves them on
 `GET /gateway/usage` ([control-api](control-api.md#the-days-figures-of-the-public-port)), the
 desktop core reads that route (`src/desktop/usage.rs`) and the shell answers the command
@@ -630,12 +630,12 @@ recipes with their fits) are written the same way into `wire/setup.json` by
 file (R-02, R-10) are written the same way into `wire/warnings.json` from two real previews by
 `desktop::warning_wire_tests` and parsed by `warningsWire.test.ts`, which also holds the fixture's invented
 warnings to the library's words (`cargo test --locked regenerate_warnings_wire -- --ignored`); R-09 is not
-evaluated by the library, so no document states it. The Expert view's two reads (T-09U), the facts behind the
+evaluated by the library, so no document states it. The Expert view's two reads, the facts behind the
 options of a model (`profile_facts`), the price of every option of the model page in one bounded list of candidate launches (`profile_costs`) and the preview over raw arguments that are being typed (`profile_preview`
 with `args`), are written from a real catalog of two engine builds, and a row on a build whose program is gone (its locks are `unknown`), into `wire/expert.json` by
 `desktop::expert_wire_tests`, parsed by `expertWire.test.ts`, which holds the fixture's locks and its preview
 over the same arguments to the library's words (`cargo test --locked regenerate_expert_wire -- --ignored`).
-The request telemetry (T-094) is held from three sides:
+The request telemetry is held from three sides:
 `product::telemetry_support_tests` pins the declaration each backend kind makes in the product snapshot
 (`support[].request_telemetry`) to the status document's, `doctor::telemetry_dto_tests` pins the line of
 `ib doctor` to the same words, and `desktop::telemetry_fixture_tests` pins every scenario (the declaration of
@@ -685,7 +685,7 @@ the Simple / Expert switch, which is the app's one `mode` preference, and the se
 `useSetting` keeps the chosen value on screen until the snapshot agrees and keeps a refusal at its
 row) and `model.ts` (the catalog keys the screen writes, their defaults and limits, the checks made
 at the field, and how a hook's last answer is read from the daemon's events). Every control is
-written through a typed door, never into nowhere (T-09H): the catalog settings through
+written through a typed door, never into nowhere: the catalog settings through
 `save_settings` (including `load_last_model`, read when the daemon starts, and `default_port`, read
 when a launch is built, so it applies at the next start of a model); idle sleep and the limits of
 the saved conversations through the control action `set_hibernation` (the daemon's own
@@ -732,7 +732,7 @@ the command's rejection or as the failed job after it. Two commands exist for th
 `daemon_start` (the page head's "Start again", `DesktopCore::start_daemon`) and `lease_revoke`
 ("Take GPU back", `DesktopCore::revoke_lease`), each with its own permission.
 
-**The wizard and the recipes in the real window (T-09Q).** Three more commands exist for the setup
+**The wizard and the recipes in the real window.** Three more commands exist for the setup
 wizard, the Models suggestions and the model page's recipe block, each with its own permission and
 each a few lines over `inference_brain::desktop`: `scan_installs` (the read-only look for installs of
 other programs, `desktop::scan::existing_installs`), `recipes_list` and `recipes_fit` (the validated
@@ -848,7 +848,7 @@ What the support matrix says an engine reads (`BackendSupport::model_formats`) i
 `hf_directory`, `ninfer_artifact`, `ftw_directory`, `gguf_pack`, `gguf_single`), never a sentence: the window words each in
 `engines.format.<code>` in English and German, and a code it does not know shows as it is.
 
-**The Engines facts in the real window (T-09J).** Two more commands, each with its own permission and a few
+**The Engines facts in the real window.** Two more commands, each with its own permission and a few
 lines over `inference_brain::desktop`: `engine_facts` (`DesktopCore::engine_facts`, which asks
 `ProductService::engine_facts`) and `engine_offers_set` (`DesktopCore::set_engine_offers`). The facts are
 the library's: `product::engine_facts` reads each registered runtime's files with the daemon's own build
@@ -897,7 +897,7 @@ its Quit ends the window and asks the daemon for nothing), saves a screenshot of
 its window to `target/desktop-shots/smoke/` and stops everything it started. The fake daemon
 (`scripts/tui_fake_daemon.py`) leaves, socket and all, when it is asked to `POST /shutdown`, as the
 daemon does, so a shell that does ask and wait is not left waiting for ever. It answers
-`GET /gateway/usage` (T-09L) with a day built from the scenario's own role names — counts invented
+`GET /gateway/usage` with a day built from the scenario's own role names — counts invented
 for a working day, one switch between two of the roles, one refusal of a rule — and 404s it under
 `--old`, so a shot of the Roles screen shows the "Today" column filled, and an old daemon shows the
 dash. `tests/test_tui_fake_daemon.py` pins both. It shows what Chromium
