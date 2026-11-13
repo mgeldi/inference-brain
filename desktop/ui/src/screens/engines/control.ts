@@ -169,10 +169,18 @@ export function useControl(): Control {
   const refused = useCallback(
     (outcome: Outcome): void => {
       const plain = refusalKey(outcome.shell);
-      if (plain === null) toast('bad', 'engines.toast.failed', { words: outcome.words }, 'engines.toast.words');
-      else toast('bad', 'engines.toast.failed', {}, plain);
+      // Refused before a job existed: nothing changed, so the toast passes (WIN-271). A job that
+      // failed keeps its toast.
+      const passes = outcome.job === null ? { passes: true } : {};
+      store.dispatch({
+        kind: 'toast',
+        toast:
+          plain === null
+            ? { kind: 'bad', title: 'engines.toast.failed', values: { words: outcome.words }, description: 'engines.toast.words', ...passes }
+            : { kind: 'bad', title: 'engines.toast.failed', values: {}, description: plain, ...passes },
+      });
     },
-    [toast],
+    [store],
   );
 
   const restore = useCallback(

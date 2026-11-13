@@ -119,6 +119,8 @@ function useUnload(detail: ModelDetail): { readonly busy: boolean; readonly run:
             title: 'modelDetail.head.unloadRefused',
             description: outcome.words === '' ? 'modelDetail.head.unloadNone' : 'models.refused.reason',
             values: { model: detail.name, reason: outcome.words },
+            // The stop was refused and nothing changed: the toast passes (WIN-271).
+            passes: true,
           },
         });
       });

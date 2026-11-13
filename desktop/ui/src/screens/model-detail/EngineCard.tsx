@@ -65,7 +65,8 @@ export function EngineCard({ detail }: { readonly detail: ModelDetail }): ReactN
   const [pending, setPending] = useState(false);
   const held = busy || pending;
 
-  const refuse = (words: string): void => {
+  /** `passes`: the daemon refused and nothing changed, so the toast leaves after the hold (WIN-271). */
+  const refuse = (words: string, passes = false): void => {
     store.dispatch({
       kind: 'toast',
       toast: {
@@ -73,6 +74,7 @@ export function EngineCard({ detail }: { readonly detail: ModelDetail }): ReactN
         title: 'modelDetail.engine.refused',
         description: words === '' ? 'modelDetail.engine.refusedNone' : 'models.refused.reason',
         values: { model: detail.name, reason: words },
+        ...(passes ? { passes: true } : {}),
       },
     });
   };
@@ -110,7 +112,8 @@ export function EngineCard({ detail }: { readonly detail: ModelDetail }): ReactN
     setPending(false);
     setRestarting(null);
     if (started.kind !== 'started') {
-      refuse(started.kind === 'refused' ? started.words : '');
+      if (started.kind === 'refused') refuse(started.words, true);
+      else refuse('');
       return;
     }
     store.dispatch({

@@ -325,7 +325,8 @@ export function Palette({ open, onOpenChange, opener }: PaletteProps) {
     else if (action.kind === 'start') void load(action.model);
     else if (action.kind === 'stop') {
       api.dispatch({ action: 'control', command: { action: 'unload' } }).catch(() => {
-        store.dispatch({ kind: 'toast', toast: { kind: 'bad', title: 'palette.action.stopFailed' } });
+        // The call was refused and nothing stopped: the toast passes (WIN-271).
+        store.dispatch({ kind: 'toast', toast: { kind: 'bad', title: 'palette.action.stopFailed', passes: true } });
       });
     } else if (known !== null) {
       void copyText(addressOf(known)).then(() => {
