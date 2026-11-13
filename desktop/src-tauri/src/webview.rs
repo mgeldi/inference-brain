@@ -36,6 +36,36 @@ use crate::webkit;
 /// The page the window opens on, before a route is added to it.
 const START_PAGE: &str = "index.html";
 
+/// What bringing the window to the front asks of it. A window that is there may be minimized: a
+/// second start of the app (the single-instance handler), the tray's "Open" and a notification all
+/// end in a show, and a show that only called `show` and `set_focus` left a minimized window in
+/// the task bar (WIN-216). Each step is best effort: a window the toolkit will not bring forward
+/// is the tray's to open.
+pub(crate) trait Forward {
+    fn unminimize(&self);
+    fn show(&self);
+    fn set_focus(&self);
+}
+
+impl<R: Runtime> Forward for WebviewWindow<R> {
+    fn unminimize(&self) {
+        let _ = WebviewWindow::unminimize(self); // best effort: see `Forward`
+    }
+    fn show(&self) {
+        let _ = WebviewWindow::show(self); // best effort: see `Forward`
+    }
+    fn set_focus(&self) {
+        let _ = WebviewWindow::set_focus(self); // best effort: see `Forward`
+    }
+}
+
+/// Restores a minimized window, shows it and gives it the focus, in that order.
+pub(crate) fn bring_forward(window: &impl Forward) {
+    window.unminimize();
+    window.show();
+    window.set_focus();
+}
+
 /// What a show asks of the window, given what exists.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Show {
@@ -217,8 +247,7 @@ impl<R: Runtime> Frame<R> {
         let Some(window) = self.window() else {
             return;
         };
-        let _ = window.show(); // best effort: a window the toolkit will not show is the tray's to open
-        let _ = window.set_focus(); // best effort: the same
+        bring_forward(&window);
     }
 
     /// Builds the window on the page the last one closed on, shows it and gives it the focus.
@@ -227,8 +256,7 @@ impl<R: Runtime> Frame<R> {
         let route = self.shell.upgrade().and_then(|shell| shell.route());
         match self.create(route.as_deref()) {
             Ok(window) => {
-                let _ = window.show(); // best effort: as in `reveal`
-                let _ = window.set_focus(); // best effort: the same
+                bring_forward(&window);
                 true
             }
             Err(error) => {

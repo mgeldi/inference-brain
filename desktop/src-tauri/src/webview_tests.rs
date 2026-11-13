@@ -12,8 +12,33 @@ use tauri::{Manager, WebviewUrl};
 use crate::MAIN_WINDOW;
 use crate::door_fixture_tests::{Asked, BoardLog, DoorLog, not_waits_for, waits_for};
 use crate::shell::Shell;
-use crate::webview::{Frame, Gate, Show, page_for};
+use crate::webview::{Forward, Frame, Gate, Show, bring_forward, page_for};
 use crate::window::Lifecycle;
+
+/// What a window was asked, in order.
+#[derive(Default)]
+struct Recorded(std::cell::RefCell<Vec<&'static str>>);
+
+impl Forward for Recorded {
+    fn unminimize(&self) {
+        self.0.borrow_mut().push("unminimize");
+    }
+    fn show(&self) {
+        self.0.borrow_mut().push("show");
+    }
+    fn set_focus(&self) {
+        self.0.borrow_mut().push("set_focus");
+    }
+}
+
+/// WIN-216: a second start of the app brings a minimized window back: it is restored before it
+/// is shown and focused, not only shown and focused in the task bar.
+#[test]
+fn bringing_the_window_forward_restores_a_minimized_one_first() {
+    let window = Recorded::default();
+    bring_forward(&window);
+    assert_eq!(*window.0.borrow(), ["unminimize", "show", "set_focus"]);
+}
 
 #[test]
 fn a_show_reveals_a_window_that_is_there_and_builds_one_that_is_not() {
