@@ -35,6 +35,11 @@
 //! the window's "Try again" is the core's own start. A catalog that was already configured when the core began is not a first
 //! model, and a core that only attaches never starts a daemon.
 //!
+//! A daemon this core owns that **died** (exited with a failure: killed, crashed) is started again
+//! on this thread, through the same idle start, a few times and no more ([`Revival`], WIN-229); one
+//! that exited with success was stopped on purpose and stays stopped, and a daemon this core only
+//! attached to is never started in its place.
+//!
 //! Every dashboard the poll answers is offered to the hand-over of an older electricity price
 //! (`energy_handover`): it decides on the first one that has an `energy` component, takes the
 //! preferences cell for a copy and for the store of its result, and talks to the socket and the
@@ -59,6 +64,7 @@ use super::events::{ConnectionState, DesktopEvent, EventSink, Notice, WindowStat
 use super::idle_start::{self, IdleStart};
 use super::login_watch::LoginWatch;
 use super::product_link::ProductWatch;
+use super::revive::{Revival, Turn};
 use crate::app::daemon_child::{DaemonChild, Liveness};
 use crate::app::model;
 use crate::product::ProductService;
@@ -353,6 +359,8 @@ struct Loop {
     /// A daemon has been held at some turn of this core: opened at the start, attached to, or
     /// started by the poller. With `answered_once` it closes the first run (see `watch_product`).
     ever_held: bool,
+    /// The starts of an owned daemon that died (WIN-229), when the idle start makes them.
+    revival: Revival,
 }
 
 impl Loop {
@@ -379,6 +387,7 @@ impl Loop {
             configured: None,
             answered_once: false,
             ever_held: false,
+            revival: Revival::default(),
         }
     }
 
@@ -387,6 +396,7 @@ impl Loop {
     fn run(mut self, woken: &Receiver<()>, stop: &AtomicBool) {
         while !stop.load(Ordering::SeqCst) {
             self.poll();
+            self.revive(stop);
             self.watch_product(stop);
             let pace = self.pace();
             match woken.recv_timeout(pace) {
@@ -556,9 +566,55 @@ impl Loop {
             exit
         };
         if let Some(exit) = exit {
+            if exit.died() && self.idle.as_ref().is_some_and(|idle| idle.revives()) {
+                self.revival.died();
+            }
             self.gone = true;
             self.detect_notices(&None, exit.reason());
             self.set_connection(ConnectionState::Gone);
+        }
+    }
+
+    /// The start of a daemon of ours that died, when [`Revival`] says it is time: under the gate
+    /// every other start takes, cancelled by this thread's stop and a Force stop, and never in an
+    /// attach-only core (which has no idle start).
+    fn revive(&mut self, stop: &AtomicBool) {
+        let Some(idle) = self.idle.as_ref().map(Arc::clone) else {
+            return;
+        };
+        match self.revival.turn(Instant::now()) {
+            Turn::Wait => {}
+            Turn::GiveUp => self
+                .sink
+                .emit(DesktopEvent::Notice(Notice::DaemonStartFailed {
+                    message: format!(
+                        "the daemon stopped {} times within {} minutes and is not started again on its own",
+                        super::revive::ATTEMPTS,
+                        super::revive::WINDOW.as_secs() / 60
+                    ),
+                })),
+            Turn::Try => self.try_revive(&idle, stop),
+        }
+    }
+
+    /// One start of a daemon that died. A start that failed is a notice, and the next turn tries
+    /// again, spaced and bounded by [`Revival`].
+    fn try_revive(&mut self, idle: &IdleStart, stop: &AtomicBool) {
+        let cancelled = || stop.load(Ordering::SeqCst) || idle.forced();
+        match idle.start_unless_held(&cancelled) {
+            Ok(started) => {
+                self.revival.done();
+                if started {
+                    self.poll();
+                }
+            }
+            // a stop has begun: no daemon is wanted
+            Err(DesktopError::NoDaemonStart { .. }) => self.revival.done(),
+            Err(error) => self
+                .sink
+                .emit(DesktopEvent::Notice(Notice::DaemonStartFailed {
+                    message: error.to_string(),
+                })),
         }
     }
 

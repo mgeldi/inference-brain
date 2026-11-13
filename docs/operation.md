@@ -368,7 +368,13 @@ loading step, the Models page, the tray's "Start") starts the idle daemon the wa
 again" does, attaching to one that already answers, grants the window its lifecycle controls
 and then asks it to switch.
 That holds after a daemon exited, or was stopped on purpose, as well: a start of a model is
-always a person's click, and the daemon is never started on a timer or on a reconnect. With
+always a person's click, and the daemon is never started on a timer or on a reconnect. The one
+exception is a daemon the app started that **died** (it exited with a failure: killed, crashed):
+the app starts it again by itself, at once and then no sooner than five seconds after the last
+try, at most three times within five minutes, and says so when it gives up; "Start again" stays
+the way back. A daemon that exited with success (a shutdown someone asked for, from the window,
+the tray or a terminal) and one the app only attached to are never started in its place. The
+daemon started this way parks the model that served last, as below. With
 `load_last_model` on, the daemon that is started this way begins to load the model it
 remembers at the same moment the switch request arrives.
 
@@ -844,7 +850,8 @@ and only that one, once it listens and answers; the load runs as a job of its ow
 so a locked keyring or a slow pre-start hook never keeps the daemon from
 answering. A model you unloaded (`POST /unload`) is not loaded again this way.
 Without that setting an idle daemon parks the remembered model (or the default)
-on its public port: the hibernation document reads `sleeping`, nothing is
+on its public port (the remembered model is the one that served last, whether a
+control route or a client's request switched to it): the hibernation document reads `sleeping`, nothing is
 loaded, and the first inference request loads it as a wake does (its
 credentials are read then). This is what the app's start at login and a Quit
 followed by a relaunch leave: neither is a stop, so the port does not answer

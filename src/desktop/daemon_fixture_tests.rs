@@ -246,6 +246,8 @@ impl Harness {
             // the session of a test is the usual one: the entry works
             session: Some(a_session_that_runs_entries),
             paces,
+            // the tests that kill their daemon watch it stay gone; the revival names itself
+            revive: false,
         }
     }
 

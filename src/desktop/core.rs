@@ -301,7 +301,7 @@ impl DesktopCore {
         let socket = app.socket.clone();
         let daemon = Arc::new(Mutex::new(daemon));
         let link = Arc::new(CatalogLink::of(&service, &app, &daemon));
-        let idle = IdleStart::shared(app, &control, &daemon, prepared.start_timeout);
+        let idle = IdleStart::shared(app, &control, &daemon, prepared.idle);
         let window = Arc::new(Mutex::new(WindowCell::default()));
         let mailbox = Arc::new(Mailbox::default());
         let connection = Arc::new(Mutex::new(Link::default()));

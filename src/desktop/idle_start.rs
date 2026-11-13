@@ -40,6 +40,15 @@ pub(crate) fn first_model(before: Option<bool>, now: bool) -> bool {
     before == Some(false) && now
 }
 
+/// What a test chooses of the starts (`Tuning::start_timeout`, `Tuning::revive`).
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct IdleTuning {
+    /// How long a start waits for its daemon to answer: [`START_TIMEOUT`] when `None`.
+    pub(crate) timeout: Option<Duration>,
+    /// Whether a daemon of the core that died is started again on its own.
+    pub(crate) revive: bool,
+}
+
 /// What a start of the idle daemon needs and shares with the core.
 pub(crate) struct IdleStart {
     /// `app.toml` as the core holds it: where the daemon's catalog, files and socket are.
@@ -54,6 +63,8 @@ pub(crate) struct IdleStart {
     daemon: Arc<Mutex<Option<DaemonChild>>>,
     /// How long a start waits for the daemon it spawned to answer.
     timeout: Duration,
+    /// Whether a daemon of this core that died is started again on its own (`Tuning::revive`).
+    revive: bool,
 }
 
 impl IdleStart {
@@ -63,7 +74,7 @@ impl IdleStart {
         app: AppConfig,
         control: &Path,
         daemon: &Arc<Mutex<Option<DaemonChild>>>,
-        timeout: Option<Duration>,
+        tuning: IdleTuning,
     ) -> Arc<Self> {
         let mut start = Self::new(
             Arc::new(Mutex::new(app)),
@@ -71,7 +82,8 @@ impl IdleStart {
             Arc::new(Exit::default()),
             Arc::clone(daemon),
         );
-        start.timeout = timeout.unwrap_or(START_TIMEOUT);
+        start.timeout = tuning.timeout.unwrap_or(START_TIMEOUT);
+        start.revive = tuning.revive;
         Arc::new(start)
     }
 
@@ -89,6 +101,7 @@ impl IdleStart {
             exit,
             daemon,
             timeout: START_TIMEOUT,
+            revive: false,
         }
     }
 
@@ -100,6 +113,11 @@ impl IdleStart {
     /// What a quit and a force stop share with the starts.
     pub(crate) fn exit(&self) -> Arc<Exit> {
         Arc::clone(&self.exit)
+    }
+
+    /// Whether a daemon of this core that died is started again on its own (`revive`).
+    pub(crate) fn revives(&self) -> bool {
+        self.revive
     }
 
     /// Whether the stop that began is a Force stop: a start that waits for its daemon ends at once.
@@ -171,6 +189,16 @@ impl IdleStart {
     /// The daemon of the first model of a first run: started when none is held, under the gate.
     /// `false` when one was held (the person's, an attached one) and nothing was done.
     pub(crate) fn start_for_first_model(
+        &self,
+        cancelled: &dyn Fn() -> bool,
+    ) -> Result<bool, DesktopError> {
+        self.start_unless_held(cancelled)
+    }
+
+    /// A daemon started when none is held, under the gate: the first model's, and the one that
+    /// takes the place of an owned daemon that died (`revive`). `false` when one was held and
+    /// nothing was done.
+    pub(crate) fn start_unless_held(
         &self,
         cancelled: &dyn Fn() -> bool,
     ) -> Result<bool, DesktopError> {

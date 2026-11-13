@@ -156,6 +156,7 @@ pub(crate) mod open;
 pub(crate) mod pair_setup;
 pub(crate) mod poller;
 pub(crate) mod product_link;
+pub(crate) mod revive;
 pub(crate) mod route;
 pub(crate) mod start;
 pub(crate) mod stop_saves;

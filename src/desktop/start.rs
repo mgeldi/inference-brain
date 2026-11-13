@@ -93,6 +93,9 @@ pub(crate) struct Tuning {
     pub(crate) say: Option<fn(&str)>,
     /// The paces of the poller.
     pub(crate) paces: Paces,
+    /// Whether a daemon of this core that died is started again on its own (`revive`, WIN-229):
+    /// yes by default. The harness of the tests that kill their daemon to watch the exit says no.
+    pub(crate) revive: bool,
 }
 
 impl Default for Tuning {
@@ -107,6 +110,7 @@ impl Default for Tuning {
             start_timeout: None,
             say: None,
             paces: Paces::DOCUMENTED,
+            revive: true,
         }
     }
 }
@@ -136,8 +140,9 @@ pub(super) struct Prepared {
     pub(super) prefs: UiPrefs,
     pub(super) notices: Vec<Notice>,
     pub(super) service: ProductService,
-    /// How long a start of the daemon waits for its answer (`Tuning::start_timeout`).
-    pub(super) start_timeout: Option<Duration>,
+    /// How long a start of the daemon waits for its answer, and whether a daemon that died is
+    /// started again (`Tuning::start_timeout`, `Tuning::revive`).
+    pub(super) idle: super::idle_start::IdleTuning,
     /// The session the login entry is read by (`Tuning::session`).
     pub(super) session: Option<fn() -> Reading>,
     /// Where the hand-over of an older price says what it did (`Tuning::say`).
@@ -263,7 +268,10 @@ pub(super) fn prepare(
         prefs,
         notices,
         service,
-        start_timeout: tuning.start_timeout,
+        idle: super::idle_start::IdleTuning {
+            timeout: tuning.start_timeout,
+            revive: tuning.revive,
+        },
         session: tuning.session,
         say: tuning.say,
         guard,

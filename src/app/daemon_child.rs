@@ -61,6 +61,12 @@ impl DaemonExit {
         self.reason.as_deref()
     }
 
+    /// Whether the daemon died: it exited with a failure (killed, crashed), not with the success
+    /// of a shutdown someone asked for.
+    pub(crate) fn died(&self) -> bool {
+        self.status.is_some_and(|status| !status.success())
+    }
+
     /// The error a person reads for this exit: the reason, then the exit status.
     pub(crate) fn into_account(self) -> AppError {
         AppError::DaemonExited {
