@@ -234,6 +234,7 @@ fn the_facts() -> EngineFacts {
                 subject: "~/runtimes/llama-cpp/llama-server".to_string(),
             },
             compute: None,
+            answered_here: false,
         }],
         backends: Vec::new(),
     }
