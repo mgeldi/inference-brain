@@ -135,6 +135,8 @@ test.describe('the first run without a daemon', () => {
   test('says a daemon that answered and then died while the model loads, and offers the start again', async ({ page }) => {
     await page.goto('/?scenario=loading&lang=en&theme=dark#/wizard');
     await ready(page);
+    // A load with no setup job opens at the end (WIN-260); the loading step is one press back.
+    await page.getByRole('navigation', { name: 'Setup steps' }).getByRole('button', { name: /Loading/ }).click();
     await expect(here(page)).toContainText('Loading');
     await expect(banner(page)).toHaveCount(0);
 

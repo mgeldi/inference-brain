@@ -49,12 +49,19 @@ export function factsOf(input: {
 const SERVING: readonly LiveKind[] = ['ready', 'sleeping', 'lent'];
 /** The kinds in which a start is under way or has just failed: the loading step says which. */
 const STARTING: readonly LiveKind[] = ['loading', 'restoring', 'failed'];
+/** The kinds in which a start is under way. */
+const UNDER_WAY: readonly LiveKind[] = ['loading', 'restoring'];
 
-/** The first step that is not done. */
+/**
+ * The first step that is not done. Only a setup job is a setup: a model that loads beside none (a
+ * client switched the endpoint to it) is the app at work, and the window opens at the end, which
+ * says what runs, never at "Wird eingerichtet · Schritt 6 von 7" for a setup nobody started (WIN-260).
+ */
 export function resumeStep(facts: Facts): StepId {
   if (facts.model) {
     if (SERVING.includes(facts.live)) return 'done';
-    if (STARTING.includes(facts.live)) return 'load';
+    if (STARTING.includes(facts.live) && facts.setupJob !== null) return 'load';
+    if (UNDER_WAY.includes(facts.live)) return 'done';
     return 'memory';
   }
   // A setup that runs, or stopped at a part, is finished or retried where its progress is shown. It is asked

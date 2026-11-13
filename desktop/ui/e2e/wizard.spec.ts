@@ -195,9 +195,11 @@ test.describe('a_finished_engine_step_is_skipped_on_resume', () => {
     await expect(primary(page)).toHaveText('Continue');
   });
 
-  test('a window that opens when a model is loading starts at the loading step, and a running one at the end', async ({ page }) => {
+  test('a window that opens when a model is loading with no setup starts at the end, as a running one does', async ({ page }) => {
+    // WIN-260: a client's switch read "Wird eingerichtet · Schritt 6 von 7". Only a setup job is a setup.
     await open(page, 'scenario=loading&lang=en');
-    await expect.poll(() => stepNumber(page)).toBe(6);
+    await expect.poll(() => stepNumber(page)).toBe(7);
+    await expect(page.getByRole('main')).not.toContainText('Setting up');
     await open(page, 'scenario=ready&lang=en');
     await expect.poll(() => stepNumber(page)).toBe(7);
     await expect(heading(page)).toContainText('is running');

@@ -34,9 +34,12 @@ describe('a_finished_engine_step_is_skipped_on_resume', () => {
     expect(resumeStep({ engine: false, model: false, pairs: false, setupJob: null, live: 'none' })).toBe('check');
     expect(resumeStep({ engine: true, model: false, pairs: false, setupJob: null, live: 'none' })).toBe('model');
     expect(resumeStep({ engine: true, model: true, pairs: false, setupJob: null, live: 'stopped' })).toBe('memory');
-    expect(resumeStep({ engine: true, model: true, pairs: false, setupJob: null, live: 'loading' })).toBe('load');
-    expect(resumeStep({ engine: true, model: true, pairs: false, setupJob: null, live: 'restoring' })).toBe('load');
-    expect(resumeStep({ engine: true, model: true, pairs: false, setupJob: null, live: 'failed' })).toBe('load');
+    // Only a setup job is a setup (WIN-260): a load beside none is a client's switch, said at the end.
+    expect(resumeStep({ engine: true, model: true, pairs: false, setupJob: null, live: 'loading' })).toBe('done');
+    expect(resumeStep({ engine: true, model: true, pairs: false, setupJob: null, live: 'restoring' })).toBe('done');
+    expect(resumeStep({ engine: true, model: true, pairs: false, setupJob: null, live: 'failed' })).toBe('memory');
+    expect(resumeStep({ engine: true, model: true, pairs: false, setupJob: 'active', live: 'loading' })).toBe('load');
+    expect(resumeStep({ engine: true, model: true, pairs: false, setupJob: 'failed', live: 'failed' })).toBe('load');
     expect(resumeStep({ engine: true, model: true, pairs: false, setupJob: null, live: 'ready' })).toBe('done');
     expect(resumeStep({ engine: true, model: true, pairs: false, setupJob: null, live: 'sleeping' })).toBe('done');
   });
@@ -45,8 +48,8 @@ describe('a_finished_engine_step_is_skipped_on_resume', () => {
     const where = async (name: ScenarioName) => resumeStep(factsOf(await scene(name)));
     expect(await where('empty')).toBe('check');
     expect(await where('ready')).toBe('done');
-    expect(await where('loading')).toBe('load');
-    expect(await where('failed')).toBe('load');
+    expect(await where('loading')).toBe('done');
+    expect(await where('failed')).toBe('memory');
     expect(await where('stopped-by-user')).toBe('memory');
   });
 
