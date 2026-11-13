@@ -126,10 +126,11 @@ export const settings = {
     regenerate: 'Generate new …',
     regenerateTitle: 'Generate a new key?',
     regenerateBody:
-      'Every app that uses the current key is locked out until you give it the new one. The background service switches to the new key only after it restarts.',
+      'Every app that uses the current key is locked out until you give it the new one. The background service switches to the new key at once.',
     regenerateSummary: 'The new key is never shown here. Show or copy it afterwards.',
     regenerateConfirm: 'Generate new key',
     regenerateDone: 'A new key is stored.',
+    regenerateTakenUp: 'The background service uses the new key now; the old key no longer works.',
     regenerateDoneBody:
       'The background service keeps checking the old key until it restarts. A restart stops the model that is running.',
     restartNow: 'Restart now',

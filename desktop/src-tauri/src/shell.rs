@@ -726,7 +726,7 @@ impl Bridge for Shell {
         Ok(revealed.expose().to_string())
     }
 
-    fn token_regenerate(&self) -> Result<(), ShellError> {
+    fn token_regenerate(&self) -> Result<bool, ShellError> {
         Ok(self.core()?.token_regenerate()?)
     }
 

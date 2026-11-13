@@ -872,6 +872,7 @@ cannot be written does not fail the request, it is recorded as a
 | `POST /restart` | Restart current selection |
 | `POST /shutdown` | Shut down supervisor and backends |
 | `POST /energy/tariff` | Set or clear the electricity price; answered without the lifecycle worker, see [Energy history and tariff](#energy-history-and-tariff) |
+| `POST /gateway/token` | No body. The public inference port takes up the bearer token the OS keyring holds now (the window's "Generate new" stores one first): from the next request on the new value is the only one accepted and the old one is refused. Answered without the lifecycle worker; the reply is `{"ok":true,"auth":"token"}` and never carries the value. 409 for a port in `gateway_auth = "off"` mode, 503 when no public port is bound or the keyring could not be read — then the port keeps the token it holds (R-M3-48) |
 
 Success after spawn is not inference readiness. Poll `/status` until
 `startup.state` is `ready`. A request timeout also does not cancel an accepted

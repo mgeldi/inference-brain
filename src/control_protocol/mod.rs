@@ -4,7 +4,8 @@
 //!
 //! Reads are answered from the control plane's published snapshots, so a read never waits for the
 //! lifecycle lock; `/requests` is the daemon's request history. `/shutdown`,
-//! `/context-probe/cancel` and `POST /energy/tariff` are answered without the lifecycle worker. Every other mutation is
+//! `/context-probe/cancel`, `POST /energy/tariff` and `POST /gateway/token` are answered without
+//! the lifecycle worker. Every other mutation is
 //! submitted to the one lifecycle worker (`ControlPlane::submit`), which reloads the catalog, runs
 //! the route's function (`mutation`) and republishes the snapshots.
 
@@ -31,6 +32,7 @@ pub(crate) mod archived;
 mod archived_tests;
 mod conditional_unload;
 pub(crate) mod context;
+mod gateway_token;
 mod member_missing;
 #[cfg(test)]
 mod preflight_block_tests;
@@ -128,6 +130,9 @@ pub(crate) fn dispatch(
     }
     if path == "/energy/tariff" {
         return context.control.set_tariff(body);
+    }
+    if path == "/gateway/token" {
+        return gateway_token::reload(&context.supervisor);
     }
     if path == "/context-probe/cancel" {
         let response = context.context_probe.cancel_json();

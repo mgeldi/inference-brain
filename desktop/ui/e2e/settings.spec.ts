@@ -350,7 +350,7 @@ test.describe('connection and the key', () => {
     const dialog = page.getByRole('dialog', { name: 'Generate a new key?' });
     await expect(dialog).toBeVisible();
     await expect(dialog).toContainText('locked out');
-    await expect(dialog).toContainText('restarts');
+    await expect(dialog).toContainText('at once');
     expect(await calls(page)).not.toContain('token.regenerate');
 
     await dialog.getByRole('button', { name: 'Cancel' }).click();
@@ -362,7 +362,9 @@ test.describe('connection and the key', () => {
     await expect(page.getByRole('dialog')).toHaveCount(0);
     expect(await calls(page)).toContain('token.regenerate');
     await expect(row(page, 'connection-key').getByText('A new key is stored.')).toBeVisible();
-    await expect(row(page, 'connection-key')).toContainText('restart');
+    // WIN-217: the daemon took the new key up; nothing asks for a restart.
+    await expect(row(page, 'connection-key')).toContainText('uses the new key now');
+    await expect(row(page, 'connection-key').getByRole('button', { name: 'Restart now' })).toHaveCount(0);
     expect(await calls(page)).not.toContain('token.reveal');
     expect(await visibleAndStored(page)).not.toMatch(TOKEN);
   });

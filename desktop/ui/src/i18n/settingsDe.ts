@@ -127,10 +127,11 @@ export const settingsDe: Catalog['settings'] = {
     regenerate: 'Neu erzeugen …',
     regenerateTitle: 'Neuen Schlüssel erzeugen?',
     regenerateBody:
-      'Jede App mit dem aktuellen Schlüssel ist ausgesperrt, bis sie den neuen bekommt. Der Hintergrunddienst nutzt den neuen Schlüssel erst nach einem Neustart.',
+      'Jede App mit dem aktuellen Schlüssel ist ausgesperrt, bis sie den neuen bekommt. Der Hintergrunddienst nutzt den neuen Schlüssel sofort.',
     regenerateSummary: 'Der neue Schlüssel wird hier nie angezeigt. Danach anzeigen oder kopieren.',
     regenerateConfirm: 'Neuen Schlüssel erzeugen',
     regenerateDone: 'Ein neuer Schlüssel ist gespeichert.',
+    regenerateTakenUp: 'Der Hintergrunddienst nutzt jetzt den neuen Schlüssel; der alte gilt nicht mehr.',
     regenerateDoneBody:
       'Der Hintergrunddienst prüft weiter den alten Schlüssel, bis er neu startet. Ein Neustart beendet das laufende Modell.',
     restartNow: 'Jetzt neu starten',

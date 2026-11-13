@@ -10,8 +10,9 @@
 //!
 //! The rules the daemon's own token life keeps (R-M3-48) are the rules here: the keyring is the
 //! source, a read that fails is reported and never answers with a fresh value, and a new value is
-//! stored before anything is said about it. The daemon reads the keyring at its start, so a new
-//! token needs a restart to take effect: the word of [`Notice::TokenRegenerated`].
+//! stored before anything is said about it. The daemon reads the keyring at its start, and takes a
+//! new value up at once when the core asks it to (`POST /gateway/token`, WIN-217); a daemon that
+//! cannot needs a restart, the word of [`Notice::TokenRegenerated`].
 //!
 //! [`RevealedToken`] is the crate's discipline for a value it must not leave: redacted in `Debug`
 //! and `Display`, no `Serialize` at all, and its bytes filled with zeros when it drops — the same

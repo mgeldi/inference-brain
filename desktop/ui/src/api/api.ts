@@ -78,7 +78,11 @@ export interface IbApi {
   readonly token: {
     copy(): Promise<void>;
     reveal(): Promise<Revealed>;
-    regenerate(): Promise<void>;
+    /**
+     * Draws and stores a new key. `true`: the daemon took it up at once and the old key is refused;
+     * `false`: the daemon checks the old key until it restarts (an older build, or none answering).
+     */
+    regenerate(): Promise<boolean>;
   };
   readonly prefs: {
     get(): Promise<UiPrefs>;

@@ -87,7 +87,7 @@ function useCredentialName(page: Page, name: string): Promise<void> {
   }, name);
 }
 
-/** Generates a new key through the dialog, which is what makes the "Restart now" note appear. */
+/** Generates a new key through the dialog; a daemon that cannot take it up (`takeup=0`) is what makes the "Restart now" note appear. */
 async function generateKey(page: Page): Promise<void> {
   await page.getByRole('button', { name: /Generate new|Neu erzeugen/ }).click();
   await page.getByRole('dialog').getByRole('button', { name: /Generate new key|Neuen Schlüssel erzeugen/ }).click();
@@ -96,7 +96,7 @@ async function generateKey(page: Page): Promise<void> {
 
 test.describe('restart now after a new key', () => {
   test('restarts the daemon the shell owns, shows its own busy state while the page head says it is gone, and ends in a done line', async ({ page }) => {
-    await open(page, 'scenario=ready&lang=en');
+    await open(page, 'scenario=ready&lang=en&takeup=0');
     await generateKey(page);
     const key = row(page, 'connection-key');
     const restart = key.getByRole('button', { name: 'Restart now' });
@@ -126,7 +126,7 @@ test.describe('restart now after a new key', () => {
   });
 
   test('says the shell\'s words at the row when it cannot restart, keeps the note, and can be tried again', async ({ page }) => {
-    await open(page, 'scenario=ready&lang=en');
+    await open(page, 'scenario=ready&lang=en&takeup=0');
     await generateKey(page);
     const key = row(page, 'connection-key');
     await refuseNext(page, 'this window was opened to attach only: it never stops or starts a daemon');
@@ -149,7 +149,7 @@ test.describe('restart now after a new key', () => {
   });
 
   test('says it in German', async ({ page }) => {
-    await open(page, 'scenario=ready&lang=de');
+    await open(page, 'scenario=ready&lang=de&takeup=0');
     await generateKey(page);
     const key = row(page, 'connection-key');
 
@@ -596,7 +596,7 @@ test.describe('structure of the changed sections', () => {
     test(`has no horizontal overflow, console problem or foreign request in ${lang} at ${String(viewport.width)} x ${String(viewport.height)}`, async ({ page, baseURL }) => {
       const seen = await watch(page, baseURL ?? '');
       await page.setViewportSize(viewport);
-      await open(page, `scenario=sleeping&lang=${lang}&mode=expert&keyring=locked`);
+      await open(page, `scenario=sleeping&lang=${lang}&mode=expert&keyring=locked&takeup=0`);
       await generateKey(page);
       await useCredentialName(page, 'a-rather-long-credential-name-for-a-model-that-needs-one');
       await settled(page);
@@ -620,7 +620,7 @@ test.describe('structure of the changed sections', () => {
 
   for (const theme of ['dark', 'light'] as const) {
     test(`has no serious or critical accessibility violation in ${theme} with the new rows, notes and states`, async ({ page }) => {
-      await open(page, 'scenario=sleeping&lang=en&mode=expert', theme);
+      await open(page, 'scenario=sleeping&lang=en&mode=expert&takeup=0', theme);
       await generateKey(page);
       await useCredentialName(page, 'voice-key');
       await settled(page);
@@ -667,7 +667,7 @@ test.describe('screenshots for the visual protocol', () => {
   for (const theme of ['dark', 'light'] as const) {
     for (const lang of ['en', 'de'] as const) {
       test(`the changed rows in ${theme} ${lang}`, async ({ page }) => {
-        await open(page, `scenario=sleeping&lang=${lang}&mode=expert`, theme);
+        await open(page, `scenario=sleeping&lang=${lang}&mode=expert&takeup=0`, theme);
         await useCredentialName(page, 'voice-key');
         await shotOf(page, 'cache', `write-sleep-${theme}-${lang}`);
         await shotOf(page, 'energy', `write-energy-${theme}-${lang}`);

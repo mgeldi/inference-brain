@@ -149,14 +149,17 @@ fn a_generated_token_survives_a_restart_and_never_reaches_the_event_log() {
     let second_log = events();
     let second = prepare(GatewayAuth::Token, vec![], &second_log).expect("the restart");
     assert_eq!(
-        second.token_text(),
-        Some(token),
+        second.token_text().as_deref(),
+        Some(token.as_str()),
         "the token survives a restart"
     );
 
     // Neither log carries the value, in any shape.
     for log in [log_text(&first_log), log_text(&second_log)] {
-        assert!(!log.contains(token), "the event log prints no token: {log}");
+        assert!(
+            !log.contains(&token),
+            "the event log prints no token: {log}"
+        );
         assert!(
             !carries_a_token_shaped_word(&log),
             "and no token-shaped word: {log}"
@@ -195,7 +198,7 @@ fn a_keyring_read_error_never_rotates_the_token() {
         let _keyring = credentials::use_secret_tool(&fake_keyring(&temp));
         let log = events();
         let auth = prepare(GatewayAuth::Token, vec![], &log).expect("the first start");
-        auth.token_text().expect("a token").to_owned()
+        auth.token_text().expect("a token")
     };
     assert_eq!(
         fs::read_to_string(&stored).expect("the token is stored"),

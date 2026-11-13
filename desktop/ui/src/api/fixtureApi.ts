@@ -780,10 +780,13 @@ class Fixture implements FixtureApi, FixtureHandle {
       this.recorded.push('token.reveal');
       return Promise.resolve({ value: FIXTURE_TOKEN });
     },
-    // The shell says in a notice that a new key is stored; the fixture says it too.
-    regenerate: () => {
-      this.emit({ kind: 'notice', notice: { kind: 'token_regenerated' } });
-      return this.record('token.regenerate');
+    // The daemon takes the new key up at once; `takeup=0` plays a daemon that cannot, which the
+    // shell says in a notice, and the fixture says it too.
+    regenerate: async () => {
+      const takenUp = new URLSearchParams(this.search).get('takeup') !== '0';
+      if (!takenUp) this.emit({ kind: 'notice', notice: { kind: 'token_regenerated' } });
+      await this.record('token.regenerate');
+      return takenUp;
     },
   };
 

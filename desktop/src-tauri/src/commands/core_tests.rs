@@ -622,10 +622,10 @@ impl Bridge for Fake {
         Ok(CANARY.to_string())
     }
 
-    fn token_regenerate(&self) -> Result<(), ShellError> {
+    fn token_regenerate(&self) -> Result<bool, ShellError> {
         self.asked("token_regenerate");
         self.publish(&DesktopEvent::Notice(Notice::TokenRegenerated));
-        Ok(())
+        Ok(false)
     }
 
     fn prefs_get(&self) -> Result<UiPrefs, ShellError> {

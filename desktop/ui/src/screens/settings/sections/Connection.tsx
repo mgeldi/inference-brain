@@ -1,8 +1,8 @@
 // Connection: the address an app is given and the key it sends. The key is masked until the person
 // asks, revealed for 30 s through the shell's own door and copied by the shell without the window
 // ever reading it; a new one is generated after a confirmation that says what it breaks, and the
-// note that follows offers "Restart now" (the shell restarts the daemon it owns, which is when the
-// daemon reads the new key). Whether other devices can reach the address is shown, and is not this
+// daemon takes it up at once (WIN-217). Only a daemon that could not (an older build) gets the note
+// that offers "Restart now" (the shell restarts the daemon it owns, which is when it reads the key). Whether other devices can reach the address is shown, and is not this
 // window's to change. The last row stops the service itself (`StopService.tsx`).
 import { Check, Copy, RefreshCw, RotateCw } from 'lucide-react';
 import { useState } from 'react';
@@ -51,7 +51,7 @@ function CopyAddress({ address, dim }: { readonly address: string; readonly dim:
   );
 }
 
-function RegenerateDialog({ open, onOpenChange, onDone }: { readonly open: boolean; readonly onOpenChange: (open: boolean) => void; readonly onDone: () => void }) {
+function RegenerateDialog({ open, onOpenChange, onDone }: { readonly open: boolean; readonly onOpenChange: (open: boolean) => void; readonly onDone: (takenUp: boolean) => void }) {
   const { t } = useI18n();
   const api = useApi();
   const [busy, setBusy] = useState(false);
@@ -60,10 +60,10 @@ function RegenerateDialog({ open, onOpenChange, onDone }: { readonly open: boole
     setBusy(true);
     setFailure(null);
     api.token.regenerate().then(
-      () => {
+      (takenUp) => {
         setBusy(false);
         onOpenChange(false);
-        onDone();
+        onDone(takenUp);
       },
       (error: unknown) => {
         setBusy(false);
@@ -156,7 +156,8 @@ export function Connection() {
   const api = useApi();
   const gateway = useGateway();
   const [asking, setAsking] = useState(false);
-  const [generated, setGenerated] = useState(false);
+  /** After a new key: `taken` the daemon uses it now, `restart` it checks the old one until it restarts. */
+  const [generated, setGenerated] = useState<'no' | 'taken' | 'restart'>('no');
   const known = gateway !== undefined && gateway !== null;
   const lan = known && gateway.lan_exposed;
   return (
@@ -176,7 +177,13 @@ export function Connection() {
         label={t('settings.connection.key')}
         description={t('settings.connection.keyHint')}
         stack
-        after={generated ? <NewKey /> : undefined}
+        after={
+          generated === 'restart' ? (
+            <NewKey />
+          ) : generated === 'taken' ? (
+            <Note lead={t('settings.connection.regenerateDone')}>{t('settings.connection.regenerateTakenUp')}</Note>
+          ) : undefined
+        }
       >
         <TokenField
           compact
@@ -216,8 +223,8 @@ export function Connection() {
       <RegenerateDialog
         open={asking}
         onOpenChange={setAsking}
-        onDone={() => {
-          setGenerated(true);
+        onDone={(takenUp) => {
+          setGenerated(takenUp ? 'taken' : 'restart');
         }}
       />
     </SetSection>

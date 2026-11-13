@@ -316,7 +316,9 @@ export function createTauriApi(): IbApi {
       async reveal() {
         return { value: read(z.string(), await call(COMMAND.tokenReveal), 'the token') };
       },
-      regenerate: () => nothing(COMMAND.tokenRegenerate),
+      async regenerate() {
+        return read(z.boolean(), await call(COMMAND.tokenRegenerate), 'the new key');
+      },
     },
     prefs: {
       async get() {

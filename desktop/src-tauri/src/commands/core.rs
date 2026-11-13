@@ -260,9 +260,10 @@ pub(crate) async fn token_reveal(bridge: State<'_, Shared>) -> Result<String, Sh
     blocking(&bridge, |shell| shell.token_reveal()).await
 }
 
-/// A fresh gateway token, drawn and stored: the value answers with nothing.
+/// A fresh gateway token, drawn and stored: the value answers with nothing, only whether the
+/// daemon took it up at once.
 #[tauri::command]
-pub(crate) async fn token_regenerate(bridge: State<'_, Shared>) -> Result<(), ShellError> {
+pub(crate) async fn token_regenerate(bridge: State<'_, Shared>) -> Result<bool, ShellError> {
     blocking(&bridge, |shell| shell.token_regenerate()).await
 }
 

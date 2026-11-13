@@ -81,6 +81,12 @@ impl GatewayPorts {
         GatewayPorts::build(host, events, admission, limits, auth)
     }
 
+    /// The head policy of the port, for the one route that changes it: `POST /gateway/token`
+    /// swaps the token the keyring holds now into it (WIN-217).
+    pub(crate) fn auth(&self) -> Arc<Auth> {
+        Arc::clone(&self.auth)
+    }
+
     /// The `GET /gateway` document, from the gateway's own state: address, port, mode,
     /// exposure. No token, in any shape. The port named is `serving` — the port of the model that
     /// runs, or the catalog's default — when it listens, else the lowest one (`retire::shown_port`,

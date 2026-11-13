@@ -42,11 +42,16 @@
 //! hold (R-M3-45). It is honoured for a loopback bind, and [`Auth::can_publish`] is the rule that
 //! keeps the open port off the world (D-003).
 //!
-//! No lock is taken here: an `Auth` is built once and shared by `Arc`.
+//! An `Auth` is built once and shared by `Arc`. The token alone can change under it: a new key
+//! the window stored in the keyring is taken up at once through `POST /gateway/token`
+//! ([`Auth::replace_token`], WIN-217), and from that moment the old value is refused. The token
+//! sits behind an `RwLock`, a leaf taken for one statement (the compare, the strip, the swap) and
+//! never across I/O or an `.await`.
 
 use super::error::GatewayError;
 use crate::platform::machine::random_bytes;
 use crate::protocol::gateway::GatewayAuthWord;
+use crate::sync::RwLockExt;
 use crate::telemetry::{EventKind, EventSeverity};
 use crate::units::Port;
 use hyper::HeaderMap;
@@ -54,7 +59,7 @@ use hyper::header::{AUTHORIZATION, HOST, ORIGIN};
 use std::fmt;
 use std::io;
 use std::net::IpAddr;
-use std::sync::Arc;
+use std::sync::{Arc, RwLock};
 
 /// The credential name the token is stored under in the OS keyring: the one door `ib gateway
 /// token` and the daemon share. A name, not a secret.
@@ -108,7 +113,8 @@ impl fmt::Debug for GatewayToken {
 /// every request head and once more on the way out to the backend.
 pub(crate) struct Auth {
     mode: AuthMode,
-    token: Option<GatewayToken>,
+    /// The token of a token-mode port; `None` for `off` and for a port the keyring gave none.
+    token: RwLock<Option<GatewayToken>>,
     allowed_hosts: Vec<String>,
 }
 
@@ -125,7 +131,7 @@ impl Auth {
     pub(crate) fn open_allowing(allowed_hosts: Vec<String>) -> Arc<Self> {
         Arc::new(Self {
             mode: AuthMode::Off,
-            token: None,
+            token: RwLock::new(None),
             allowed_hosts,
         })
     }
@@ -135,7 +141,7 @@ impl Auth {
     pub(crate) fn token(token: GatewayToken, allowed_hosts: Vec<String>) -> Arc<Self> {
         Arc::new(Self {
             mode: AuthMode::Token,
-            token: Some(token),
+            token: RwLock::new(Some(token)),
             allowed_hosts,
         })
     }
@@ -150,16 +156,17 @@ impl Auth {
     pub(crate) fn unavailable(allowed_hosts: Vec<String>) -> Arc<Self> {
         Arc::new(Self {
             mode: AuthMode::Token,
-            token: None,
+            token: RwLock::new(None),
             allowed_hosts,
         })
     }
 
     /// Whether a presented bearer value (the whole `Authorization` value) is this port's
     /// token: the compare of [`Self::check`], reachable to a test of the token's life.
-    #[cfg(all(test, unix))]
+    #[cfg(test)]
     pub(crate) fn accepts(&self, presented: &str) -> bool {
         self.token
+            .read_recover()
             .as_ref()
             .is_some_and(|token| bearer_matches(presented.as_bytes(), token))
     }
@@ -168,8 +175,22 @@ impl Auth {
     /// never asks the gateway for the value it holds: the daemon built the token and the
     /// operator's terminal reads the keyring.
     #[cfg(all(test, unix))]
-    pub(crate) fn token_text(&self) -> Option<&str> {
-        self.token.as_ref().map(GatewayToken::expose)
+    pub(crate) fn token_text(&self) -> Option<String> {
+        self.token
+            .read_recover()
+            .as_ref()
+            .map(|token| token.expose().to_owned())
+    }
+
+    /// Takes up `token` in place of the one the port holds (WIN-217): the new key the window
+    /// stored is the only one accepted from the next request head on, and the old value is
+    /// refused. A port in `off` mode asks for no token and keeps none: `false`, nothing changed.
+    pub(crate) fn replace_token(&self, token: GatewayToken) -> bool {
+        if self.mode != AuthMode::Token {
+            return false;
+        }
+        *self.token.write_recover() = Some(token);
+        true
     }
 
     /// The mode as the `GET /gateway` read states it. The read names the mode; the token
@@ -197,11 +218,15 @@ impl Auth {
     /// the backend unchecked.
     pub(super) fn check(&self, headers: &HeaderMap, bound_host: &str) -> Result<(), AuthRefusal> {
         if self.mode == AuthMode::Token {
-            let Some(token) = self.token.as_ref() else {
-                return Err(AuthRefusal::TokenUnavailable);
-            };
-            if !presents_own_token(token, headers) {
-                return Err(AuthRefusal::Token);
+            let presented = self
+                .token
+                .read_recover()
+                .as_ref()
+                .map(|token| presents_own_token(token, headers));
+            match presented {
+                None => return Err(AuthRefusal::TokenUnavailable),
+                Some(false) => return Err(AuthRefusal::Token),
+                Some(true) => {}
             }
         }
         let mut hosts = headers.get_all(HOST).iter();
@@ -229,6 +254,7 @@ impl Auth {
     #[cfg(test)]
     fn presents_own_token(&self, headers: &HeaderMap) -> bool {
         self.token
+            .read_recover()
             .as_ref()
             .is_some_and(|token| presents_own_token(token, headers))
     }
@@ -236,7 +262,8 @@ impl Auth {
     /// other value of the client passes unchanged. The header is gone when it held only the
     /// gateway's value: the backend is not this port's client.
     pub(super) fn strip_own_token(&self, headers: &mut HeaderMap) {
-        let Some(token) = self.token.as_ref() else {
+        let guard = self.token.read_recover();
+        let Some(token) = guard.as_ref() else {
             return;
         };
         let present: Vec<_> = headers.get_all(AUTHORIZATION).iter().collect();

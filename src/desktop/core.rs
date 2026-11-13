@@ -764,13 +764,20 @@ impl DesktopCore {
         token::reveal()
     }
 
-    /// The third way: a fresh token drawn from the operating system and stored. Nothing of the
-    /// value comes back; what comes back is the word that the daemon must restart to use it.
-    pub fn token_regenerate(&self) -> Result<(), DesktopError> {
+    /// The third way: a fresh token drawn from the operating system and stored, then taken up by
+    /// the daemon at once (`POST /gateway/token`, WIN-217): from that moment the new key serves
+    /// and the old one is refused. Nothing of the value comes back; the answer is whether the
+    /// daemon took it up. A daemon that could not (an older build, one that does not answer, a
+    /// keyring it could not read) checks the old key until it restarts, and the notice says so.
+    pub fn token_regenerate(&self) -> Result<bool, DesktopError> {
+        const TAKE_UP: &str = "/gateway/token";
         token::regenerate()?;
-        self.sink
-            .emit(DesktopEvent::Notice(Notice::TokenRegenerated));
-        Ok(())
+        let taken_up = self.client.post_empty(TAKE_UP, MUTATION_TIMEOUT).is_ok();
+        if !taken_up {
+            self.sink
+                .emit(DesktopEvent::Notice(Notice::TokenRegenerated));
+        }
+        Ok(taken_up)
     }
 
     /// The preferences of this run, as the last `set_prefs` left them.

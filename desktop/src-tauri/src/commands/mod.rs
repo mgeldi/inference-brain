@@ -135,8 +135,9 @@ pub(crate) trait Bridge: Send + Sync {
     fn token_copy(&self) -> Result<(), ShellError>;
     /// The gateway token, for the one component that shows it for thirty seconds.
     fn token_reveal(&self) -> Result<String, ShellError>;
-    /// Draws a new token and stores it; the word that the daemon must restart is a notice.
-    fn token_regenerate(&self) -> Result<(), ShellError>;
+    /// Draws a new token and stores it; `true` when the daemon took it up at once, else the word
+    /// that the daemon must restart is a notice.
+    fn token_regenerate(&self) -> Result<bool, ShellError>;
     /// The preferences of the window, as the last `prefs_set` left them.
     fn prefs_get(&self) -> Result<UiPrefs, ShellError>;
     /// Writes them to `ui.toml` (atomically, privately).

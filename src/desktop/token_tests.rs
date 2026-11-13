@@ -8,7 +8,7 @@
 
 use super::core::DesktopCore;
 use super::daemon_fixture_tests::{
-    Answers, FakeDaemon, Harness, RecordingClipboard, RecordingSink,
+    Answers, FakeDaemon, Harness, RecordingClipboard, RecordingSink, http_reply,
 };
 use super::error::DesktopError;
 use super::events::{DesktopEvent, Notice};
@@ -225,9 +225,14 @@ fn token_reveal_returns_the_value_only_to_the_caller() {
 fn regenerate_stores_a_new_value_and_never_returns_it() {
     let harness = Harness::new("token-regenerate");
     let keyring = FakeKeyring::install(&harness.dir, CANARY);
-    let (core, _fake, sink) = keyring_core(&harness, &keyring);
-    // The return type is the unit: a door that stores hands nothing back.
-    let () = core.token_regenerate().expect("a fresh token is stored");
+    let (core, fake, sink) = keyring_core(&harness, &keyring);
+    // A daemon without the take-up route (an older build) checks the old key until it restarts:
+    // the door answers only that, nothing of the value, and the notice says what to do.
+    let mut no_take_up = fake.answers();
+    no_take_up.gateway_raw = Some(http_reply(404, r#"{"ok":false,"error":"not found"}"#));
+    fake.set_answers(no_take_up);
+    let taken_up = core.token_regenerate().expect("a fresh token is stored");
+    assert!(!taken_up, "the daemon had no route to take the key up");
     let stored = keyring.value();
     assert_ne!(stored, CANARY, "the store holds a new value");
     assert!(
@@ -258,7 +263,20 @@ fn regenerate_stores_a_new_value_and_never_returns_it() {
         words.contains("restart"),
         "the notice says in words what the owner has to do: {words}"
     );
-    let () = core.token_regenerate().expect("a second draw");
+    // WIN-217: a daemon that has the route takes the new key up at once, and no restart is asked.
+    fake.set_answers(Answers::up());
+    let notices_before = sink.notices().len();
+    let taken_up = core.token_regenerate().expect("a second draw");
+    assert!(taken_up, "the daemon took the new key up");
+    assert!(
+        fake.saw("POST /gateway/token"),
+        "the core asked the daemon to take it up"
+    );
+    assert_eq!(
+        sink.notices().len(),
+        notices_before,
+        "no restart is asked for a key the daemon took up"
+    );
     assert_ne!(keyring.value(), stored, "every draw is a new value");
     core.force_quit();
 }
