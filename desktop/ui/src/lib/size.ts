@@ -12,6 +12,24 @@ export function gbText(i18n: I18n, gb: number): string {
   return `${i18n.format.number(gb, digits)}${NBSP}${i18n.t('unit.gigabyte')}`;
 }
 
+/**
+ * Parts in MiB as GB to one decimal that add up to their sum rounded the same way: each part is
+ * rounded down and the tenths left over go to the parts with the largest remainders. A legend whose
+ * parts were rounded each on its own read "30,2" over "27,8 + 2,5" (WIN-290).
+ */
+export function tenthsOf(partsMib: readonly number[]): number[] {
+  const scaled = partsMib.map((mib) => (Math.max(0, mib) / MIB_PER_GIB) * 10);
+  const tenths = scaled.map((value) => Math.floor(value));
+  let left = Math.round(scaled.reduce((sum, value) => sum + value, 0)) - tenths.reduce((sum, value) => sum + value, 0);
+  const order = scaled.map((value, index) => ({ index, rest: value - Math.floor(value) })).sort((a, b) => b.rest - a.rest);
+  for (const { index } of order) {
+    if (left <= 0) break;
+    tenths[index] = (tenths[index] ?? 0) + 1;
+    left -= 1;
+  }
+  return tenths.map((value) => value / 10);
+}
+
 /** {@link gbText} of a size in MiB, the unit of the daemon's memory figures. */
 export function gbFromMib(i18n: I18n, mib: number): string {
   return gbText(i18n, mib / MIB_PER_GIB);

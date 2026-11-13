@@ -15,7 +15,7 @@ import { Note } from '../../components/ui/Note';
 import { useI18n } from '../../i18n/react';
 import type { ContextUse, GpuMemory, MemoryPools } from './homeData';
 import { tokensShort, toGb } from './homeData';
-import { gbFromMib } from '../../lib/size';
+import { gbFromMib, tenthsOf } from '../../lib/size';
 
 interface MemoryCardProps {
   /** The card's memory; `null` when the daemon could not read it. */
@@ -40,34 +40,40 @@ export function MemoryCard({ gpu, gpuName, pools, hasModel, context, showContext
   const i18n = useI18n();
   const { t, format } = i18n;
   const gb = (mib: number): string => format.number(toGb(mib), 1);
+  // The legend's figures add up to the head (WIN-290): rounded together, not each on its own.
+  const summed = (segments: readonly (Omit<RailSegment, 'valueText'> & { readonly mib: number })[]): RailSegment[] => {
+    const tenths = tenthsOf(segments.map((segment) => segment.mib));
+    return segments.map((segment, index) => ({ kind: segment.kind, amount: segment.amount, label: segment.label, valueText: format.number(tenths[index] ?? 0, 1) }));
+  };
+  const lentMib = gpu === null ? 0 : gpu.loans.reduce((sum, loan) => sum + loan.mib, 0);
   const gpuSegments: RailSegment[] =
     gpu === null
       ? []
-      : [
-          ...(hasModel && !gpu.modelUnknown ? [{ kind: 'weights' as const, amount: toGb(gpu.modelMib), label: t('home.memory.legendModel'), valueText: gb(gpu.modelMib) }] : []),
+      : summed([
+          ...(hasModel && !gpu.modelUnknown ? [{ kind: 'weights' as const, amount: toGb(gpu.modelMib), label: t('home.memory.legendModel'), mib: gpu.modelMib }] : []),
           ...(gpu.loans.length === 0
             ? []
             : [
                 {
                   kind: 'engine' as const,
-                  amount: toGb(gpu.loans.reduce((sum, loan) => sum + loan.mib, 0)),
+                  amount: toGb(lentMib),
                   label: t('home.memory.legendLoan', { holder: format.list(gpu.loans.map((loan) => loan.holder)) }),
-                  valueText: gb(gpu.loans.reduce((sum, loan) => sum + loan.mib, 0)),
+                  mib: lentMib,
                 },
               ]),
-          { kind: 'other' as const, amount: toGb(gpu.othersMib), label: t(gpu.modelUnknown ? 'home.memory.unattributed' : 'home.memory.legendOthers'), valueText: gb(gpu.othersMib) },
-        ];
+          { kind: 'other' as const, amount: toGb(gpu.othersMib), label: t(gpu.modelUnknown ? 'home.memory.unattributed' : 'home.memory.legendOthers'), mib: gpu.othersMib },
+        ]);
 
   // The system rail's model segment is the same colour as the GPU's: one model, three places.
   const ramSegments: RailSegment[] =
     pools.ram === null
       ? []
-      : [
-          { kind: 'weights' as const, amount: toGb(pools.ram.modelMib), label: t('home.memory.legendModel'), valueText: gb(pools.ram.modelMib) },
+      : summed([
+          { kind: 'weights' as const, amount: toGb(pools.ram.modelMib), label: t('home.memory.legendModel'), mib: pools.ram.modelMib },
           ...(pools.ram.othersMib === null
             ? []
-            : [{ kind: 'other' as const, amount: toGb(pools.ram.othersMib), label: t('home.memory.legendOthers'), valueText: gb(pools.ram.othersMib) }]),
-        ];
+            : [{ kind: 'other' as const, amount: toGb(pools.ram.othersMib), label: t('home.memory.legendOthers'), mib: pools.ram.othersMib }]),
+        ]);
   const ramMib = pools.ram === null ? 0 : pools.ram.modelMib + (pools.ram.othersMib ?? 0);
 
   // The disk row has two sources, and the words say which one is shown (Task AA4): where the daemon
