@@ -160,6 +160,9 @@ pub(crate) struct Supervisor {
     /// The free card memory and the machine's memory in use read just before the primary's last
     /// spawn: what the observer measures the model's share against (`gpu::model_share`).
     launch_baseline: LaunchBaseline,
+    /// The catalog's default port as the public port last listened for it: the port a launch
+    /// closes once the catalog names another default (WIN-219, `inference_gateway::retire`).
+    listened_default: Port,
     /// The share of the card and of system memory the running launch's load took, kept from its
     /// first ready reading; the observer writes it into each board it publishes.
     model_share: ModelShare,
@@ -275,6 +278,7 @@ impl Supervisor {
     ) -> Self {
         let model_history = ModelHistory::open(log_dir.as_deref().map(history_path));
         let hold = config.settings.performance_hold;
+        let listened_default = config.settings.default_port;
         let raw_logs = match &log_dir {
             Some(log_dir) => RawLogStore::with_persistence(1000, log_dir.clone()),
             None => RawLogStore::new(1000),
@@ -305,6 +309,7 @@ impl Supervisor {
             writeback_notes: WritebackNotes::default(),
             current_mode: None,
             launch_baseline: LaunchBaseline::default(),
+            listened_default,
             model_share: ModelShare::default(),
             next_primary_process_generation: Generation::from(1),
             performance: PerformanceState::new(model_history, hold),

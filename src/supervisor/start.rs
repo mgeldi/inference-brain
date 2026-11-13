@@ -24,6 +24,7 @@ use crate::backend_kind::engine::ReadinessSpec;
 use crate::backends::adapter::{SpawnHost, TelemetryPrep, adapter};
 use crate::credentials::SecretEnv;
 use crate::host_performance::PerformanceLease;
+use crate::inference_gateway::retire::replaced_default;
 use crate::launch::plan::{DecorateCtx, LaunchPlan, LaunchRole};
 use crate::launch::{LaunchCommand, LaunchRequest};
 use crate::launcher::build_command;
@@ -390,7 +391,11 @@ impl Supervisor {
     /// admission steps: a launch refused for its credentials or a busy port has not touched it,
     /// and has told the public inference port nothing of its own — the view of the launch that
     /// runs goes out at the end of this pipeline, when the state it describes is in place.
-    fn bind_gateway(&self, plan: &LaunchPlan, backend_port: Port) -> Result<(), SupervisorError> {
+    fn bind_gateway(
+        &mut self,
+        plan: &LaunchPlan,
+        backend_port: Port,
+    ) -> Result<(), SupervisorError> {
         if let Some(gateway) = self.sleep.gateway() {
             let listen = &plan.facts().listen;
             let bound = gateway.ensure_listen(listen)?;
@@ -398,9 +403,14 @@ impl Supervisor {
                 bound, backend_port,
                 "the gateway's private port is a function of the public one"
             );
-            // The new port stands: a listener of a port the catalog no longer names (the old
-            // default port, WIN-219) closes, and the default port stays for the idle requests.
-            gateway.retire_except(&[listen.public_port, self.config.settings.default_port]);
+            // The new port stands: the listener of the default port the catalog no longer names
+            // (WIN-219) closes. A port a launch asked for itself, the new default and the port
+            // of this launch all stay.
+            let default = self.config.settings.default_port;
+            let previous = std::mem::replace(&mut self.listened_default, default);
+            if let Some(stale) = replaced_default(previous, default, listen.public_port) {
+                gateway.retire_port(stale);
+            }
         }
         Ok(())
     }

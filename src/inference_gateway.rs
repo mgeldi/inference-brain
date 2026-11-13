@@ -80,7 +80,7 @@ mod pinning;
 mod raw_reply;
 mod relay;
 mod reply;
-mod retire;
+pub(crate) mod retire;
 mod role_usage;
 mod routes;
 mod routing;
