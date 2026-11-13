@@ -105,6 +105,12 @@ export interface RailContext {
    * memory reads these when they are there, so one figure has one value. `null` falls back to the preview's.
    */
   readonly host?: { readonly totalMib: number; readonly usedMib: number } | null;
+  /**
+   * What other programs hold on the card as the sidebar meter and Home say it (`gpuMemoryOf`): the
+   * card's use less the running model's share. The rail's "other apps" reads it when it is there,
+   * so one figure has one value; `null` falls back to the preview's (`otherOnCard`).
+   */
+  readonly others?: number | null;
 }
 
 const NO_CONTEXT: RailContext = { plan: null, card: null, ramModelMib: 0 };
@@ -129,19 +135,30 @@ function ramOf(preview: ProfilePreview, context: RailContext): RailModel['ram'] 
  * this model runs and nothing is staged (also beside an estimate: the share is what the model holds),
  * else the served need of a row the preview cannot estimate. `null` for neither.
  */
-function figureOf(preview: ProfilePreview, context: RailContext): { readonly modelMib: number; readonly usedMib: number; readonly measured: boolean } | null {
+function figureOf(preview: ProfilePreview, context: RailContext): { readonly modelMib: number; readonly otherMib: number; readonly measured: boolean } | null {
   const { card } = context;
   if (card !== null && context.staging !== true) {
-    return { modelMib: Math.min(card.usedMib, Math.max(0, card.modelMib)), usedMib: card.usedMib, measured: true };
+    const modelMib = Math.min(card.usedMib, Math.max(0, card.modelMib));
+    return { modelMib, otherMib: card.usedMib - modelMib, measured: true };
   }
   if (preview.estimate.total_mib !== null || context.plan === null) return null;
   // A plan is a need the daemon judged to fit (`planOf`), and the window never overrides that
-  // verdict: a need placed on the card less its screen reserve, beside other programs that hold
-  // more than that reserve now, is drawn in what the card has left, as the engine places it.
-  const otherMib = otherOnCard(preview);
-  const total = preview.gpu.total_mib;
-  const modelMib = total === null ? context.plan.cardMib : Math.min(context.plan.cardMib, Math.max(0, total - otherMib));
-  return { modelMib, usedMib: modelMib + otherMib, measured: false };
+  // verdict. The legend says the need as the verdict line does, and the other programs as Home
+  // does; only the drawing and the head stay within the card (`railOf`), as the engine places a
+  // need on the card less its screen reserve beside other programs that hold more than that now.
+  return { modelMib: context.plan.cardMib, otherMib: othersOf(preview, context), measured: false };
+}
+
+/** What other programs hold on the card: the sidebar's figure where the rail has it, else the preview's. */
+function othersOf(preview: ProfilePreview, context: RailContext): number {
+  return context.others ?? otherOnCard(preview);
+}
+
+/** The drawing of `parts` within `capacity`: a served need past what the card has left is cut, never the other programs. */
+function withinCard(drawn: Readonly<Record<RailPart, number>>, capacity: number | null): Readonly<Record<RailPart, number>> {
+  if (capacity === null) return drawn;
+  const past = drawn.weights + drawn.cache + drawn.engine + drawn.other - capacity;
+  return past > 0 ? { ...drawn, weights: Math.max(0, drawn.weights - past) } : drawn;
 }
 
 function verdictOf(preview: ProfilePreview): VerdictModel {
@@ -181,7 +198,7 @@ export function railOf(preview: ProfilePreview, context: RailContext = NO_CONTEX
   const figure = figureOf(preview, context);
   const modelMib = figure?.modelMib ?? null;
   const verdict = verdictOf(preview);
-  const otherMib = figure === null ? otherOnCard(preview) : figure.usedMib - figure.modelMib;
+  const otherMib = figure === null ? othersOf(preview, context) : figure.otherMib;
   const total = figure === null ? estimate.total_mib : null;
   const parts: Record<RailPart, number> =
     total === null
@@ -193,7 +210,9 @@ export function railOf(preview: ProfilePreview, context: RailContext = NO_CONTEX
           other: otherMib,
           over: verdict.kind === 'nofit' ? verdict.overMib : 0,
         };
-  const drawn = carve({ ...parts, over: 0 }, parts.over);
+  const planned = figure !== null && !figure.measured;
+  const drawn = planned ? withinCard(parts, gpu.total_mib) : carve({ ...parts, over: 0 }, parts.over);
+  const used = (total ?? modelMib ?? 0) + otherMib;
   return {
     capacityMib: gpu.total_mib,
     plan: total === null ? context.plan : null,
@@ -201,7 +220,8 @@ export function railOf(preview: ProfilePreview, context: RailContext = NO_CONTEX
     measured: figure?.measured ?? false,
     totalMib: total,
     otherMib,
-    usedMib: (total ?? modelMib ?? 0) + otherMib,
+    // A planned need the daemon judged to fit is said at the card, not past it (WIN-301).
+    usedMib: planned && gpu.total_mib !== null ? Math.min(gpu.total_mib, used) : used,
     parts,
     drawn,
     verdict,

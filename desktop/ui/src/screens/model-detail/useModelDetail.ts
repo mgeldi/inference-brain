@@ -191,9 +191,11 @@ export function useModelDetail(row: ModelRow): ModelDetail {
   const plan = useMemo(() => (staging ? null : planOf(row)), [staging, row]);
   // What is in use is read off the live dashboard, so the rail follows the card while the page is open,
   // and from the same figures the sidebar meter reads (`gpuMemoryOf`, the host's use): one value a figure.
-  const card = dashboard === null || !running ? null : gpuMemoryOf(dashboard);
+  const meter = dashboard === null ? null : gpuMemoryOf(dashboard);
+  const card = running ? meter : null;
   const cardUsedMib = card?.usedMib ?? null;
   const cardModelMib = card?.modelMib ?? null;
+  const others = meter?.othersMib ?? null;
   const ramModelMib = dashboard === null ? 0 : (modelRamMibOf(dashboard) ?? 0);
   const hostTotal = dashboard?.host?.memory_total_mib ?? null;
   const hostUsed = dashboard?.host?.memory_used_mib ?? null;
@@ -208,8 +210,9 @@ export function useModelDetail(row: ModelRow): ModelDetail {
             ramOwn: running,
             staging,
             host: hostTotal !== null && hostUsed !== null ? { totalMib: hostTotal, usedMib: hostUsed } : null,
+            others,
           }),
-    [shown, plan, cardUsedMib, cardModelMib, ramModelMib, running, staging, hostTotal, hostUsed],
+    [shown, plan, cardUsedMib, cardModelMib, ramModelMib, running, staging, hostTotal, hostUsed, others],
   );
   // The options the page draws, as candidate launches of the same row: each is what is staged, with
   // that option's knobs in place of the staged ones. The shell prices the whole list in one read.

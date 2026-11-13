@@ -35,7 +35,8 @@ function segmentsOf(rail: RailModel, i18n: I18n): readonly RailSegment[] {
   const shown = (part: RailPart): boolean =>
     part === 'over' ? rail.parts.over > 0 : rail.totalMib !== null || part === 'other' || (part === 'weights' && rail.modelMib !== null);
   const list = PARTS.filter(({ part }) => shown(part));
-  // The legend's figures add up to the head; the part past the card is no part of it.
+  // The legend's figures add up to the head; the part past the card is no part of it. A served need
+  // the daemon placed is said whole beside the other programs, though the head stays at the card.
   const summed = list.filter(({ part }) => part !== 'over');
   const tenths = tenthsOf(summed.map(({ part }) => rail.parts[part]));
   return list.map(({ part, kind, label }) => {

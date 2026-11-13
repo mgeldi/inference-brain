@@ -263,7 +263,17 @@ describe('rail_matches_the_preview_numbers', () => {
     const plan = { cardMib: 32_607 - 2_037, ramMib: 47_964, verdict: 'gpu' as const };
     const rail = railOf(shown, { plan, card: null, ramModelMib: 0, ramOwn: false });
     expect(rail.usedMib).toBe(32_607);
-    expect(rail.modelMib).toBe(32_607 - 2_150);
+    // The legend says the need the line says and the other programs as they are (WIN-311); only the
+    // drawing is cut to the card.
+    expect(rail.modelMib).toBe(32_607 - 2_037);
+    expect(rail.parts.weights).toBe(32_607 - 2_037);
+    expect(rail.otherMib).toBe(2_150);
+    expect(rail.drawn.weights).toBe(32_607 - 2_150);
+    expect(rail.drawn.other).toBe(2_150);
+    // The sidebar's figure of the other programs is the one the legend says, where there is one.
+    const told = railOf(shown, { plan, card: null, ramModelMib: 0, ramOwn: false, others: 2_090 });
+    expect(told.otherMib).toBe(2_090);
+    expect(told.modelMib).toBe(32_607 - 2_037);
     const words = verdictWords(rail, de);
     expect(words.state).toBe('ready');
     expect(words.statement).toBe('Passt');
