@@ -85,6 +85,10 @@ const THINK_BLOCK: &str = "<think>";
 /// The switch a template tests for the same, which a request sets: the words a converter's template
 /// carries for a model that can think.
 const THINK_SWITCH: &str = "enable_thinking";
+/// The same two in the harmony format (gpt-oss), which has no `<think>`: the channel the model
+/// reasons in before its answer, and the level a request sets (WIN-276).
+const HARMONY_BLOCK: &str = "<|channel|>analysis";
+const HARMONY_SWITCH: &str = "reasoning_effort";
 /// The most tensors a header may state.
 pub(crate) const MAX_TENSORS: u64 = 1024 * 1024;
 /// The most dimensions one tensor-info record may state (ggml's own maximum is 4). A `usize`,
@@ -421,7 +425,11 @@ impl GgufFacts {
     /// an unread one says nothing and a short one is enough to answer.
     pub(crate) fn thinks(&self) -> Option<bool> {
         let template = self.chat_template.as_deref()?;
-        Some(template.contains(THINK_BLOCK) || template.contains(THINK_SWITCH))
+        Some(
+            [THINK_BLOCK, THINK_SWITCH, HARMONY_BLOCK, HARMONY_SWITCH]
+                .iter()
+                .any(|words| template.contains(words)),
+        )
     }
 }
 

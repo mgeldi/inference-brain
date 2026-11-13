@@ -53,6 +53,20 @@ fn a_template_with_the_thinking_flag_says_the_model_thinks() {
     assert_eq!(thinks(&document), Some(true));
 }
 
+/// WIN-276: gpt-oss's harmony template has no `<think>`; it reasons in the analysis channel and a
+/// request sets its level. Either says the model thinks.
+#[test]
+fn a_harmony_template_says_the_model_thinks() {
+    let channel = with_template(
+        "{%- if message.thinking %}{{- '<|start|>assistant<|channel|>analysis<|message|>' + message.thinking + '<|end|>' }}{%- endif %}",
+    );
+    assert_eq!(thinks(&channel), Some(true));
+    let level = with_template(
+        "{%- if reasoning_effort is defined %}{{- 'Reasoning: ' + reasoning_effort }}{%- endif %}",
+    );
+    assert_eq!(thinks(&level), Some(true));
+}
+
 #[test]
 fn a_template_that_states_neither_word_says_the_model_does_not_think() {
     let document =
