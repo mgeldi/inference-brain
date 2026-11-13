@@ -235,7 +235,8 @@ test.describe('the choices', () => {
     await expect(page.getByText('This engine does not offer them in that form, so the presets are not available here.', { exact: false })).toBeVisible();
     await expect(page.getByRole('switch', { name: 'Understand images' })).toBeDisabled();
     await expect(page.getByText('This model does not read images.')).toBeVisible();
-    await expect(page.getByText('This model does not think before answering.')).toBeVisible();
+    // A row with no capability words whose folder says nothing is not known not to think (WIN-248).
+    await expect(page.getByText('This model does not think before answering.')).toHaveCount(0);
   });
 
   test('the DE page says the same in German', async ({ page }) => {

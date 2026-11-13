@@ -365,6 +365,16 @@ describe('the file of the model is what the presets are built for, and what the 
     expect(german).not.toContain('denkt vor der Antwort nicht nach');
   });
 
+  it('does not say a model does not think when neither its row nor its file says so (WIN-248)', () => {
+    // NInfer's Qwen3: a .ninfer file has no chat template to read, the row names no capability, and
+    // every answer was thinking while the page said "Dieses Modell denkt vor der Antwort nicht nach".
+    const { row, preview } = pageOf('bare');
+    const html = draw(<ThinkingControl detail={detailOf({ ...row, capabilities: [] }, preview, NOTHING_STAGED, null, null)} />);
+    expect(html).not.toContain('This model does not think before answering.');
+    const named = draw(<ThinkingControl detail={detailOf({ ...row, capabilities: ['vision'] }, preview, NOTHING_STAGED, null, null)} />);
+    expect(named).toContain('This model does not think before answering.');
+  });
+
   it('keeps the words of a model that does not think when its file says so', () => {
     const { row, preview } = pageOf('bare');
     const html = draw(<ThinkingControl detail={detailOf({ ...row, capabilities: [] }, preview, NOTHING_STAGED, null, false)} />);
