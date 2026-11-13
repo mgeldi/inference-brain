@@ -24,6 +24,7 @@ use std::env;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
+mod arity;
 mod catalog_source;
 mod client;
 pub(crate) mod error;
@@ -82,6 +83,8 @@ fn run() -> Result<(), CliError> {
     if args.first().map(String::as_str) == Some("performance-run") {
         return Err(CliError::PerformanceRunConfig);
     }
+    // A command that takes no argument refuses one before anything runs (WIN-204).
+    arity::refuse_extra(&args)?;
     let request = CatalogRequest {
         option,
         working_dir: cwd,

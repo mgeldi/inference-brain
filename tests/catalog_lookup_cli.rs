@@ -329,14 +329,39 @@ fn nothing_anywhere_fails_and_says_how_to_name_a_catalog() {
 fn verbose_after_the_command_belongs_to_the_command() {
     let dir = TempDir::new("catalog-lookup");
 
+    // `dry-run` hands what follows the model to the server; a command that takes no argument
+    // refuses one (WIN-204), so `models --verbose` is no longer the case to read this on.
     let outcome = Run::new(&dir)
         .with("INFERENCE_BRAIN_CONFIG", &catalog())
-        .ib(&["models", "--verbose"]);
+        .ib(&["dry-run", "llama-test", "--verbose"]);
 
     assert!(outcome.success, "{}", outcome.stderr);
     assert_eq!(
         outcome.stderr, "",
         "only a leading --verbose is the option of `ib`"
+    );
+    assert!(
+        outcome.stdout.contains("--verbose"),
+        "the word went to the server: {}",
+        outcome.stdout
+    );
+}
+
+#[test]
+fn an_argument_a_command_does_not_take_is_refused() {
+    let dir = TempDir::new("catalog-lookup");
+
+    let outcome = Run::new(&dir)
+        .with("INFERENCE_BRAIN_CONFIG", &catalog())
+        .ib(&["models", "--verbose"]);
+
+    assert!(!outcome.success, "WIN-204: refused, not ignored");
+    assert!(
+        outcome
+            .stderr
+            .contains("ib models takes no argument, and `--verbose` was given; usage: ib models"),
+        "{}",
+        outcome.stderr
     );
 }
 

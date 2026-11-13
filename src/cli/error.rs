@@ -36,6 +36,13 @@ pub(crate) enum CliError {
     Config(#[from] ConfigError),
     #[error("unknown command: {command}")]
     UnknownCommand { command: String },
+    /// A command that takes no argument was given one (WIN-204): refused, with its usage line.
+    #[error("ib {command} takes no argument, and `{extra}` was given; usage: {usage}")]
+    UnexpectedArgument {
+        command: String,
+        extra: String,
+        usage: String,
+    },
 
     // ---- what a command runs
     #[error(transparent)]
@@ -191,6 +198,14 @@ mod tests {
                     command: "frobnicate".into(),
                 },
                 "unknown command: frobnicate".to_owned(),
+            ),
+            (
+                CliError::UnexpectedArgument {
+                    command: "status".into(),
+                    extra: "extra".into(),
+                    usage: "ib status".into(),
+                },
+                "ib status takes no argument, and `extra` was given; usage: ib status".to_owned(),
             ),
             (
                 CliError::Credential(CredentialError::EmptyValue),

@@ -903,6 +903,10 @@ prints the full command list. The commands that change the model are under
 Control commands connect to the socket named by `INFERENCE_BRAIN_SOCKET`, or to
 the default path; see [Runtime data](#runtime-data).
 
+A command shown here without arguments takes none: `ib status extra`,
+`ib events --bogus` and `ib version extra` are refused with the command's usage
+line and exit 1, like an unknown command, so a mistyped option is never ignored.
+
 ### Which catalog a command reads
 
 The commands that read the catalog (`models`, `doctor`, `print-env`, `health`,
