@@ -1,9 +1,12 @@
 // The command palette (Ctrl K): one input, a list of what is on this PC (the pages and the models of
-// the catalog), a selected row, and the keys in the footer. A Radix dialog gives the scrim, the
+// the catalog) and of the window's main actions (`actionEntries`), a selected row, and the keys in the
+// footer. An action runs one of the window's own functions: the start of a model (whose refusal is a
+// toast, as a "Load" on Models), the unload, a page with its ask, the copy of the address. A Radix dialog gives the scrim, the
 // focus trap and Esc; the list is a listbox the input drives with `aria-activedescendant`, so the
 // focus never leaves the field. Focus returns to whatever opened it.
 import { shownQuant } from '../lib/quant';
-import { Search as SearchIcon, TriangleAlert } from 'lucide-react';
+import { ArrowRightLeft, Copy, Play, Plus, Search as SearchIcon, SlidersHorizontal, Square, TriangleAlert } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import { Dialog } from 'radix-ui';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent, RefObject } from 'react';
@@ -15,10 +18,49 @@ import { Skeleton } from '../components/ui/Skeleton';
 import { Kbd, Tag } from '../components/ui/Tag';
 import { cn } from '../lib/cn';
 import { ARROW_DOWN, ARROW_UP } from '../lib/symbols';
+import { addressOf } from '../lib/address';
+import { copyText } from '../lib/copyText';
+import type { MessageKey } from '../i18n';
 import { useI18n } from '../i18n/react';
-import { useAppState } from './AppContext';
+import { useLoadModel } from '../screens/models/loadModel';
+import { useGateway } from '../screens/settings/useAction';
+import { useApi, useAppState, useStore } from './AppContext';
 import { ALL_PAGES, modelPath, type PageInfo } from './routes';
-import { MAX_MODEL_RESULTS, SUGGESTED_MODELS, filterEntries, modelEntries, pageEntries, recommendationEntry, type PaletteEntry } from './paletteItems';
+import {
+  MAX_MODEL_RESULTS,
+  SUGGESTED_MODELS,
+  actionEntries,
+  filterEntries,
+  modelEntries,
+  pageEntries,
+  recommendationEntry,
+  type ActionWords,
+  type PaletteEntry,
+  type PaletteRun,
+  type SectionId,
+} from './paletteItems';
+
+/** The name of each settings section the palette opens, and the words it is found by. */
+const SECTION_WORDS: Readonly<Record<SectionId, readonly [MessageKey, MessageKey]>> = {
+  general: ['settings.nav.general', 'palette.keywords.general'],
+  appearance: ['settings.nav.appearance', 'palette.keywords.appearance'],
+  connection: ['settings.nav.connection', 'palette.keywords.connection'],
+  cache: ['settings.nav.sleep', 'palette.keywords.cache'],
+  lease: ['settings.nav.lending', 'palette.keywords.lease'],
+  energy: ['settings.nav.energy', 'palette.keywords.energy'],
+  credentials: ['settings.nav.credentials', 'palette.keywords.credentials'],
+  api: ['settings.nav.api', 'palette.keywords.api'],
+  diagnostics: ['settings.nav.diagnostics', 'palette.keywords.diagnostics'],
+  gateway: ['settings.nav.gateway', 'palette.keywords.gateway'],
+};
+
+/** The icon of an action, by what it does. */
+function actionIcon(entry: Extract<PaletteEntry, { kind: 'action' }>): LucideIcon {
+  if (entry.run.kind === 'stop') return Square;
+  if (entry.run.kind === 'copyAddress') return Copy;
+  if (entry.run.kind === 'start') return entry.id.startsWith('action:switch:') ? ArrowRightLeft : Play;
+  return entry.id === 'action:add' ? Plus : SlidersHorizontal;
+}
 
 const SHORTCUT_OF: Readonly<Record<string, 'nav.shortcutHome' | 'nav.shortcutModels'>> = {
   '/': 'nav.shortcutHome',
@@ -47,12 +89,14 @@ function Row({ entry, id, selected, onChoose, onHover }: RowProps) {
     <div role="option" id={id} aria-selected={selected} tabIndex={-1} onClick={onChoose} onMouseMove={onHover} className={ROW}>
       {entry.kind === 'page' ? (
         <Icon icon={entry.page.icon} className="text-fg-2" />
+      ) : entry.kind === 'action' ? (
+        <Icon icon={actionIcon(entry)} className="text-fg-2" />
       ) : (
         <StateGlyph name={entry.running ? 'ready' : 'stopped'} />
       )}
       <span className="flex min-w-0 items-baseline gap-2.5">
         <span className="truncate font-medium text-fg">
-          {entry.kind === 'page' ? dynamic(entry.page.title) : entry.row.display_name || entry.row.key}
+          {entry.kind === 'page' ? dynamic(entry.page.title) : entry.kind === 'action' ? entry.label : entry.row.display_name || entry.row.key}
         </span>
         {entry.kind === 'model' && entry.row.display_name !== '' ? (
           <span className="truncate font-mono text-code text-fg-3 max-[639px]:hidden">{entry.row.key}</span>
@@ -86,10 +130,13 @@ function Skeletons({ label }: { readonly label: string }) {
 
 interface BodyProps {
   readonly onChoose: (path: string, state?: unknown) => void;
+  readonly onRun: (run: PaletteRun) => void;
+  /** Whether the address for apps is known, so that it can be copied. */
+  readonly canCopy: boolean;
 }
 
 /** Everything inside the dialog; it mounts when the palette opens, so a new opening starts empty. */
-function PaletteBody({ onChoose }: BodyProps) {
+function PaletteBody({ onChoose, onRun, canCopy }: BodyProps) {
   const { t, tn, dynamic } = useI18n();
   const base = useId();
   const dashboard = useAppState((state) => state.dashboard);
@@ -102,11 +149,29 @@ function PaletteBody({ onChoose }: BodyProps) {
     const labelOf = (page: PageInfo): string => dynamic(page.title);
     return filterEntries([...pageEntries(ALL_PAGES, labelOf), recommendationEntry(labelOf)], query);
   }, [dynamic, query]);
-  const models = useMemo(() => {
-    const found = filterEntries(modelEntries(dashboard), query);
-    return found.slice(0, query.trim() === '' ? SUGGESTED_MODELS : MAX_MODEL_RESULTS);
-  }, [dashboard, query]);
-  const flat = useMemo(() => [...pages, ...models], [pages, models]);
+  const foundModels = useMemo(() => filterEntries(modelEntries(dashboard), query), [dashboard, query]);
+  const models = useMemo(() => foundModels.slice(0, query.trim() === '' ? SUGGESTED_MODELS : MAX_MODEL_RESULTS), [foundModels, query]);
+  // The models the empty palette does not list are said, so the person knows to type (WIN-230).
+  const moreModels = query.trim() === '' ? foundModels.length - models.length : 0;
+  const actions = useMemo(() => {
+    const words: ActionWords = {
+      start: (model) => t('palette.action.start', { model }),
+      stop: (model) => t('palette.action.stop', { model }),
+      switchTo: (model) => t('palette.action.switchTo', { model }),
+      startWords: t('palette.action.startWords'),
+      stopWords: t('palette.action.stopWords'),
+      add: t('palette.action.add'),
+      addWords: t('palette.action.addWords'),
+      copyAddress: t('palette.action.copyAddress'),
+      copyWords: t('palette.action.copyWords'),
+      section: (id) => t('palette.action.section', { section: dynamic(SECTION_WORDS[id][0]) }),
+      sectionWords: (id) => dynamic(SECTION_WORDS[id][1]),
+    };
+    const all = actionEntries(dashboard, words, canCopy);
+    const listed = query.trim() === '' ? all.filter((entry) => entry.kind !== 'action' || !entry.onQuery) : all;
+    return filterEntries(listed, query);
+  }, [dashboard, canCopy, query, t, dynamic]);
+  const flat = useMemo(() => [...pages, ...models, ...actions], [pages, models, actions]);
   const loading = dashboard === null && connection !== 'gone';
   const offline = dashboard === null && connection === 'gone';
   const optionId = (index: number): string => `${base}-option-${String(index)}`;
@@ -121,6 +186,7 @@ function PaletteBody({ onChoose }: BodyProps) {
   const choose = (entry: PaletteEntry | undefined): void => {
     if (entry === undefined) return;
     if (entry.kind === 'page') onChoose(entry.page.path, entry.state);
+    else if (entry.kind === 'action') onRun(entry.run);
     else onChoose(modelPath(entry.row.key));
   };
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>): void => {
@@ -152,6 +218,7 @@ function PaletteBody({ onChoose }: BodyProps) {
     ));
   const pagesLabel = `${base}-pages`;
   const modelsLabel = `${base}-models`;
+  const actionsLabel = `${base}-actions`;
   return (
     <>
       <Dialog.Title className="sr-only">{t('palette.title')}</Dialog.Title>
@@ -193,6 +260,15 @@ function PaletteBody({ onChoose }: BodyProps) {
               {t('palette.models')}
             </div>
             {loading ? <Skeletons label={t('palette.loading')} /> : rows(models, pages.length)}
+            {moreModels > 0 ? <p className="m-0 px-2.5 py-1.5 text-xs text-fg-3">{tn('palette.more', moreModels)}</p> : null}
+          </div>
+        )}
+        {actions.length === 0 ? null : (
+          <div role="group" aria-labelledby={actionsLabel}>
+            <div id={actionsLabel} className={SECTION}>
+              {t('palette.actions')}
+            </div>
+            {rows(actions, pages.length + models.length)}
           </div>
         )}
         {flat.length === 0 && !loading ? (
@@ -237,6 +313,26 @@ interface PaletteProps {
 /** The palette dialog. */
 export function Palette({ open, onOpenChange, opener }: PaletteProps) {
   const navigate = useNavigate();
+  const api = useApi();
+  const store = useStore();
+  const { load } = useLoadModel();
+  const gateway = useGateway();
+  const known = gateway ?? null;
+  // The palette is closed first; what the action does next is the window's own function.
+  const run = (action: PaletteRun): void => {
+    onOpenChange(false);
+    if (action.kind === 'go') void navigate(action.path, { state: action.state });
+    else if (action.kind === 'start') void load(action.model);
+    else if (action.kind === 'stop') {
+      api.dispatch({ action: 'control', command: { action: 'unload' } }).catch(() => {
+        store.dispatch({ kind: 'toast', toast: { kind: 'bad', title: 'palette.action.stopFailed' } });
+      });
+    } else if (known !== null) {
+      void copyText(addressOf(known)).then(() => {
+        store.dispatch({ kind: 'toast', toast: { kind: 'good', title: 'palette.action.copied' } });
+      });
+    }
+  };
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
@@ -255,6 +351,8 @@ export function Palette({ open, onOpenChange, opener }: PaletteProps) {
               onOpenChange(false);
               void navigate(path, state === undefined ? undefined : { state });
             }}
+            onRun={run}
+            canCopy={known !== null}
           />
         </Dialog.Content>
       </Dialog.Portal>

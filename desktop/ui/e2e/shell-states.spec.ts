@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
-import { calls, overflow, playScenario, push, ready, seriousViolations, settled, shellCall, shotPath, watch } from './helpers.ts';
+import { calls, overflow, playScenario, push, ready, sentCalls, seriousViolations, settled, shellCall, shotPath, slowCalls, watch } from './helpers.ts';
 
 // The app shell: the sidebar and its live-model card, the top bar, the banner for a daemon that
 // does not answer, the palette, the menu, the keys, the toasts, the "Stopping" state, the pause
@@ -185,11 +185,12 @@ test.describe('the palette', () => {
     await link.focus();
 
     await page.keyboard.press('Control+k');
-    const dialog = page.getByRole('dialog', { name: 'Search models and pages' });
+    const dialog = page.getByRole('dialog', { name: 'Search models, pages and actions' });
     const input = dialog.getByRole('combobox');
     await expect(dialog).toBeVisible();
     await expect(input).toBeFocused();
-    await expect(dialog.getByRole('option')).toHaveCount(8 + 8);
+    // 8 pages, 8 models, and the three actions of an empty palette: stop, add, copy the address
+    await expect(dialog.getByRole('option')).toHaveCount(8 + 8 + 3);
     await settled(page);
     expect(await seriousViolations(page)).toEqual([]);
 
@@ -208,7 +209,7 @@ test.describe('the palette', () => {
     const field = sidebar(page).getByRole('button', { name: 'Search models' });
 
     await field.click();
-    const dialog = page.getByRole('dialog', { name: 'Search models and pages' });
+    const dialog = page.getByRole('dialog', { name: 'Search models, pages and actions' });
     const input = dialog.getByRole('combobox');
     const options = dialog.getByRole('option');
     await expect(options.first()).toHaveAttribute('aria-selected', 'true');
@@ -241,7 +242,7 @@ test.describe('the palette', () => {
 
     await input.fill('nonesuch');
     await expect(dialog.getByRole('option')).toHaveCount(0);
-    await expect(dialog).toContainText('No pages or models match “nonesuch”.');
+    await expect(dialog).toContainText('Nothing matches “nonesuch”.');
     await expect(dialog.getByRole('status')).toHaveText('0 results');
   });
 
@@ -266,23 +267,66 @@ test.describe('the palette', () => {
   test('keeps a long catalog short and lists no models while the daemon is gone', async ({ page }) => {
     await open(page, 'scenario=many-models&lang=en');
     await page.keyboard.press('Control+k');
-    await expect(page.getByRole('dialog').getByRole('option')).toHaveCount(8 + 8);
-    await page.getByRole('combobox').fill('a');
-    expect(await page.getByRole('dialog').getByRole('option').count()).toBeLessThanOrEqual(6 + 40);
+    await expect(page.getByRole('dialog').getByRole('option')).toHaveCount(8 + 8 + 3);
+    // the models the empty palette leaves out are said, not hidden (WIN-230)
+    await expect(page.getByRole('dialog')).toContainText(/more models: type to find them/);
+    await page.getByRole('combobox').fill('qq');
+    expect(await page.getByRole('dialog').getByRole('option').count()).toBeLessThanOrEqual(8 + 40 + 40);
     await page.keyboard.press('Escape');
 
     await open(page, 'scenario=daemon-gone&lang=en');
     await page.keyboard.press('Control+k');
     const dialog = page.getByRole('dialog');
-    await expect(dialog.getByRole('option')).toHaveCount(8);
+    // the pages, and the one action that needs no service: add a model
+    await expect(dialog.getByRole('option')).toHaveCount(8 + 1);
     await expect(dialog).toContainText('Models are not listed while the background service is not answering.');
+  });
+
+  test('finds the main actions and runs them through the window’s own functions (WIN-230)', async ({ page }) => {
+    await open(page, 'scenario=ready&lang=en');
+    await page.keyboard.press('Control+k');
+    const dialog = page.getByRole('dialog', { name: 'Search models, pages and actions' });
+    const input = dialog.getByRole('combobox');
+
+    await input.fill('port');
+    await expect(dialog.getByRole('option').first()).toContainText('Settings: Gateway');
+    await input.fill('theme');
+    await expect(dialog.getByRole('option')).toHaveText([/Settings: Appearance/]);
+    await page.keyboard.press('Enter');
+    await expect(dialog).toBeHidden();
+    expect(await hash(page)).toBe('#/settings');
+
+    await page.keyboard.press('Control+k');
+    await page.getByRole('dialog').getByRole('combobox').fill('add model');
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('dialog', { name: 'Add a model' })).toBeVisible();
+    expect(await hash(page)).toBe('#/models');
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog', { name: 'Add a model' })).toBeHidden();
+
+    await slowCalls(page, 0);
+    await page.keyboard.press('Control+k');
+    await page.getByRole('dialog').getByRole('combobox').fill('stop');
+    await expect(page.getByRole('dialog').getByRole('option').first()).toContainText(/^Stop /);
+    await page.keyboard.press('Enter');
+    await expect.poll(async () => JSON.stringify(await sentCalls(page))).toContain('"unload"');
+  });
+
+  test('finds the actions in German', async ({ page }) => {
+    await open(page, 'scenario=ready&lang=de');
+    await page.keyboard.press('Control+k');
+    const dialog = page.getByRole('dialog', { name: 'Modelle, Seiten und Aktionen suchen' });
+    await dialog.getByRole('combobox').fill('Modell hinzu');
+    await expect(dialog.getByRole('option').first()).toContainText('Modell hinzufügen');
+    await dialog.getByRole('combobox').fill('Schlüssel');
+    await expect(dialog.getByRole('option').first()).toContainText('Einstellungen: Verbindung');
   });
 
   test('is worded in German and stays inside a small window', async ({ page }) => {
     await page.setViewportSize({ width: 800, height: 520 });
     await open(page, 'scenario=ready&lang=de');
     await page.keyboard.press('Control+k');
-    const dialog = page.getByRole('dialog', { name: 'Modelle und Seiten suchen' });
+    const dialog = page.getByRole('dialog', { name: 'Modelle, Seiten und Aktionen suchen' });
 
     await expect(dialog.getByRole('group', { name: 'Gehe zu' })).toBeVisible();
     await expect(dialog).toContainText('Eingabe');

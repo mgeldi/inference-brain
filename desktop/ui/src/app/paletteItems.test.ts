@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { loadScenario } from '../api/fixtureData';
-import { MAX_MODEL_RESULTS, fold, filterEntries, modelEntries, pageEntries, recommendationEntry, score } from './paletteItems';
+import { MAX_MODEL_RESULTS, actionEntries, askedSection, asksToAdd, fold, filterEntries, modelEntries, pageEntries, recommendationEntry, score, type ActionWords } from './paletteItems';
 import { de } from '../i18n/de';
 import { en } from '../i18n/en';
 import { ALL_PAGES } from './routes';
@@ -65,5 +65,62 @@ describe('the palette search', () => {
 
     expect(entries.length).toBeGreaterThan(MAX_MODEL_RESULTS);
     expect(filterEntries(entries, '').slice(0, MAX_MODEL_RESULTS)).toHaveLength(MAX_MODEL_RESULTS);
+  });
+
+  // WIN-230: the palette finds the window's main actions, worded in the window's language.
+  const words: ActionWords = {
+    start: (model) => `Start ${model}`,
+    stop: (model) => `Stop ${model}`,
+    switchTo: (model) => `Switch to ${model}`,
+    startWords: 'start load',
+    stopWords: 'stop unload',
+    add: 'Add a model',
+    addWords: 'add new model',
+    copyAddress: 'Copy the address for apps',
+    copyWords: 'copy address port',
+    section: (id) => `Settings: ${id}`,
+    sectionWords: (id) => (id === 'gateway' ? 'port gateway' : id === 'appearance' ? 'theme dark' : ''),
+  };
+
+  it('offers to stop the model that runs, to switch to the others, to add one, to copy the address and to open a section', async () => {
+    const dashboard = (await loadScenario('ready')).dashboard;
+    if (dashboard === null) throw new Error('the ready scenario has a dashboard');
+    const running = dashboard.status.model;
+    const entries = actionEntries(dashboard, words, true);
+    const ids = entries.map((entry) => entry.id);
+
+    expect(ids).toContain('action:stop');
+    expect(ids).not.toContain('action:start');
+    expect(ids).toContain('action:add');
+    expect(ids).toContain('action:copy');
+    expect(ids).toContain('action:settings:connection');
+    expect(ids).not.toContain(`action:switch:${String(running)}`);
+    expect(ids.filter((id) => id.startsWith('action:switch:'))).toHaveLength(dashboard.models.models.length - 1);
+    expect(filterEntries(entries, 'port').map((entry) => entry.id)).toEqual(['action:settings:gateway', 'action:copy']);
+    expect(filterEntries(entries, 'theme').map((entry) => entry.id)).toEqual(['action:settings:appearance']);
+    expect(filterEntries(entries, 'switch borealis').map((entry) => entry.id)).toEqual(['action:switch:borealis-27b']);
+    expect(filterEntries(entries, 'stop')[0]).toMatchObject({ kind: 'action', run: { kind: 'stop' } });
+    expect(filterEntries(entries, 'add model')[0]).toMatchObject({ run: { kind: 'go', path: '/models', state: { add: true } } });
+    // The empty palette lists only the few that are not one per model or per section.
+    expect(entries.filter((entry) => entry.kind === 'action' && !entry.onQuery).map((entry) => entry.id)).toEqual(['action:stop', 'action:add', 'action:copy']);
+  });
+
+  it('offers to start the default model when none runs, and no copy without an address', async () => {
+    const dashboard = (await loadScenario('ready')).dashboard;
+    if (dashboard === null) throw new Error('the ready scenario has a dashboard');
+    const idle = { ...dashboard, status: { ...dashboard.status, model: null } };
+    const ids = actionEntries(idle, words, false).map((entry) => entry.id);
+    expect(ids).toContain('action:start');
+    expect(ids).not.toContain('action:stop');
+    expect(ids).not.toContain('action:copy');
+    expect(actionEntries(null, words, false).map((entry) => entry.id)[0]).toBe('action:add');
+  });
+
+  it('reads the asks a palette action lands with', () => {
+    expect(asksToAdd({ add: true })).toBe(true);
+    expect(asksToAdd(null)).toBe(false);
+    expect(askedSection({ section: 'gateway' })).toBe('gateway');
+    expect(askedSection({ section: 'nonesuch' })).toBeNull();
+    expect(askedSection(undefined)).toBeNull();
   });
 });

@@ -3,7 +3,11 @@
 // Simple / Expert switch is the app's one choice (ui.toml), the same one the workspace menu sets.
 import { Archive, ArrowUpRight, Braces, KeyRound, Link, Lock, Monitor, Moon, PlugZap, Server, ShieldCheck, Sun } from 'lucide-react';
 
+import { useEffect } from 'react';
+import { useLocation, useNavigate } from 'react-router';
+
 import { useAppState, useStore } from '../../app/AppContext';
+import { askedSection } from '../../app/paletteItems';
 import { Note } from '../../components/ui/Note';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../components/ui/Tabs';
 import { useI18n } from '../../i18n/react';
@@ -48,6 +52,21 @@ export function Settings() {
   const expert = mode === 'expert';
   const entries = expert ? [...SIMPLE, ...EXPERT] : SIMPLE;
   const { active, go } = useScrollSpy(entries.map((entry) => entry.id));
+  // The palette opens a section by name: an Expert one switches the page to Expert first, and the
+  // ask is taken back once the section is in view.
+  const location = useLocation();
+  const navigate = useNavigate();
+  const asked = askedSection(location.state);
+  const needsExpert = asked !== null && !expert && EXPERT.some((entry) => entry.id === asked);
+  useEffect(() => {
+    if (asked === null) return;
+    if (needsExpert) {
+      void store.setPrefs({ mode: 'expert' });
+      return;
+    }
+    go(asked);
+    void navigate(location.pathname, { replace: true, state: null });
+  }, [asked, needsExpert, go, store, navigate, location.pathname]);
   return (
     <div className="@container ib-page-frame pt-(--ib-content-pad-top) pb-12">
       <Tabs

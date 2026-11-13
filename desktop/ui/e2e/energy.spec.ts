@@ -601,7 +601,7 @@ test.describe('the sidebar and the palette', () => {
     const links = nav.getByRole('link');
     await expect(links.nth(5)).toHaveAccessibleName('Energy');
     await page.keyboard.press('Control+k');
-    const palette = page.getByRole('dialog', { name: 'Search models and pages' });
+    const palette = page.getByRole('dialog', { name: 'Search models, pages and actions' });
     await palette.getByRole('combobox').fill('energy');
     await expect(palette.getByRole('option', { name: /Energy/ }).first()).toBeVisible();
   });

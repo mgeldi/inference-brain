@@ -3,11 +3,12 @@
 // and their estimates from the dashboard, the card and the memory from the hardware it reports, the
 // downloads from the product service's jobs. A card opens its model's page.
 import { Layers, Plus } from 'lucide-react';
-import { useDeferredValue, useCallback, useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router';
+import { useDeferredValue, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router';
 
 import { useApi, useAppState, useStore } from '../../app/AppContext';
 import { liveStateOf } from '../../app/liveState';
+import { asksToAdd } from '../../app/paletteItems';
 import { ENGINES, WIZARD, modelPath } from '../../app/routes';
 import { Button } from '../../components/ui/Button';
 import { EmptyState } from '../../components/ui/EmptyState';
@@ -100,6 +101,16 @@ export function ModelsScreen() {
     setStart(null);
     setAdding(true);
   };
+  // The palette's "Add a model …" lands here asking for the panel; the ask is taken back once it is
+  // open, so the back button does not open it a second time.
+  const location = useLocation();
+  const askedToAdd = asksToAdd(location.state);
+  useEffect(() => {
+    if (!askedToAdd) return;
+    setStart(null);
+    setAdding(true);
+    void navigate(location.pathname, { replace: true, state: null });
+  }, [askedToAdd, location.pathname, navigate]);
   /** Opens "Add model" on the Hugging Face tab: for a suggestion's own repository, or for a search of the person's own. */
   const openHub = (from: HubStart): void => {
     openAdd();
