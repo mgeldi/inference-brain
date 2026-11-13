@@ -20,6 +20,7 @@ pub(super) const HELP_TEXT: &str = "Usage:
   ib logs
   ib doctor [--strict | --inventory] [model]
   ib print-env   # print the resolved configuration, one KEY=value per line
+  ib uninstall-data [--yes]   # print the folders of models, engines, logs, settings and catalogs (and on Windows the control socket's); --yes deletes them; reads no catalog, keeps the gateway key
   ib health
   ib tui
   ib app [--no-tray] [--autostart] [--check-config] [--app-config PATH]   # tray app owning the daemon

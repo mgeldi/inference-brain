@@ -96,7 +96,7 @@ pub fn models_dir_of(paths: &ProductPaths, settings: &serde_json::Value) -> Path
 ///
 /// [`ProductError::NoDataDirectory`] when no variable names a place, and
 /// [`ProductError::RelativeDataRoot`] when the place is not an absolute path.
-fn data_root_in<F>(environment: F) -> Result<PathBuf, ProductError>
+pub(super) fn data_root_in<F>(environment: F) -> Result<PathBuf, ProductError>
 where
     F: Fn(&str) -> Option<OsString>,
 {

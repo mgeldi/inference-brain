@@ -96,7 +96,7 @@ Supervisor controls:
   $SCRIPT_NAME fallback                     # switch supervisor to fallback
   $SCRIPT_NAME restart                      # restart current supervised model
 
-Not forwarded by this script: start, unload, shutdown, gateway token. Run them with the ib binary.
+Not forwarded by this script: start, unload, shutdown, gateway token, uninstall-data. Run them with the ib binary.
 
 Options before <model>:
   --preset NAME       catalog preset (the starter catalog has: balanced)

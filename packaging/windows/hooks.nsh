@@ -8,7 +8,8 @@
 ; window's web data. Here that box gets a plain label and also removes the three folders the app
 ; keeps its data in: models, engines, logs and downloads in %LOCALAPPDATA%\InferenceBrain, settings
 ; and the app's catalog in %LOCALAPPDATA%\inference-brain, the user catalog in
-; %APPDATA%\inference-brain (WIN-275). A note under the box says what stays when
+; %APPDATA%\inference-brain (WIN-275), and the control socket's folder in %ProgramData% (through
+; `ib uninstall-data`, below). A note under the box says what stays when
 ; it is not ticked. Nothing else is deleted: not a model file added from another folder, not the
 ; gateway key in the Windows Credential Manager. Off by default; a silent or update run never ticks it.
 ;
@@ -55,6 +56,20 @@ LangString ibDataStays 1031 "Ihre Modelle, Engines und Logs bleiben in %LOCALAPP
   FunctionEnd
   !insertmacro MUI_UNPAGE_INIT
   !insertmacro MUI_PAGEDECLARATION_CONFIRM
+!macroend
+
+; Ticked, the product deletes its own folders first, while ib.exe is still there: `ib uninstall-data
+; --yes` reaches paths beyond 260 characters, where RMDir /r leaves files (an engine's Python
+; packages, WIN-274), and the control socket's folder %ProgramData%\IB-<hex>, named from the user's
+; SID (WIN-275). The app is closed first, as the template does right after this hook. The RMDir /r
+; of POSTUNINSTALL stay as the fallback when ib.exe fails or is missing.
+!macro NSIS_HOOK_PREUNINSTALL
+  ${If} $DeleteAppDataCheckboxState = 1
+  ${AndIf} $UpdateMode <> 1
+    !insertmacro CheckIfAppIsRunning "$INSTDIR\${MAINBINARYNAME}.exe" "${PRODUCTNAME}"
+    nsExec::Exec '"$INSTDIR\ib.exe" uninstall-data --yes'
+    Pop $0 ; the exit code: a failure leaves the fallback below to do what it can
+  ${EndIf}
 !macroend
 
 !macro NSIS_HOOK_POSTUNINSTALL

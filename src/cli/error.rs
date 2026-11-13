@@ -109,6 +109,15 @@ pub(crate) enum CliError {
     #[error(transparent)]
     ImportHistory(#[from] super::import_history::ImportCommandError),
 
+    // ---- uninstall-data
+    /// The person's folders could not be named (no data directory, no socket path).
+    #[error(transparent)]
+    DataPlaces(#[from] crate::product::ProductError),
+    #[error("unknown uninstall-data option: {option} (it takes only --yes)")]
+    UninstallDataOption { option: String },
+    #[error("{left} folder(s) could not be deleted")]
+    UninstallDataLeft { left: usize },
+
     // ---- performance-run
     #[error("performance-run requires -- COMMAND [ARGS...]")]
     PerformanceRunDelimiter,

@@ -38,6 +38,7 @@ pub(crate) mod profile;
 mod session;
 #[cfg(all(test, unix))]
 mod tests;
+mod uninstall_data;
 
 /// Entry point of the `ib` binary: runs the command line and reports a failure on stderr.
 ///
@@ -135,6 +136,10 @@ fn run_command(mut args: Vec<String>, request: &CatalogRequest) -> Result<(), Cl
     }
     if args.first().map(String::as_str) == Some("profile") {
         return profile(&request.resolve(Some("profile")).path, args[1..].to_vec());
+    }
+    // `ib uninstall-data` deletes the person's folders, a catalog among them: no load either.
+    if args.first().map(String::as_str) == Some("uninstall-data") {
+        return uninstall_data::uninstall_data(&args[1..]);
     }
     // `ib gateway token` reads the OS keyring, not the catalog: it answers before any load.
     if args.first().map(String::as_str) == Some("gateway") {

@@ -1179,9 +1179,14 @@ wrapper around the template's show function: the box is relabelled "Also delete 
 settings", and a note under it says that models, engines and logs stay in
 `%LOCALAPPDATA%\InferenceBrain`, settings in `%LOCALAPPDATA%\inference-brain` and
 `%APPDATA%\inference-brain` (the user catalog) and the gateway key in the Credential Manager.
-Ticked, the hook's `NSIS_HOOK_POSTUNINSTALL` also removes exactly those three folders (`RMDir /r`); an update (`/UPDATE`) or a silent run never does, since the box is off by
-default. The Credential Manager entries are never removed, and a model file registered from another
-folder is not inside any of them. `tests/test_desktop_config.py` pins the three paths and the guard.
+Ticked, the hook's `NSIS_HOOK_PREUNINSTALL` closes the app and runs `ib.exe uninstall-data --yes`
+while the program files are still there: the product deletes those three folders and the control
+socket's folder `%ProgramData%\IB-<hex>` itself, resolved as it writes them, with paths beyond 260
+characters (an engine's Python packages), which `RMDir /r` cannot reach. `NSIS_HOOK_POSTUNINSTALL`
+then removes the three folders with `RMDir /r` as a fallback for whatever is left; an update
+(`/UPDATE`) or a silent run does neither, since the box is off by default. The Credential Manager entries are never removed, and a model file registered from another
+folder is not inside any of them. `tests/test_desktop_config.py` pins the command, the three paths
+and the guard.
 
 **Languages and artwork.** The installer and the uninstaller speak English and German
 (`languages: ["English", "German"]`, `displayLanguageSelector: false`): Windows' display language

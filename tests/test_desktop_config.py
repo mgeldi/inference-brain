@@ -792,10 +792,21 @@ class WindowsInstallerIsPerUserTest(unittest.TestCase):
             removed,
             [r"$LOCALAPPDATA\InferenceBrain", r"$LOCALAPPDATA\inference-brain", r"$APPDATA\inference-brain"],
         )
-        guard = re.search(r"\$\{If\} \$DeleteAppDataCheckboxState = 1\s+\$\{AndIf\} \$UpdateMode <> 1(.*?)\$\{EndIf\}", hook, re.S)
+        post = re.search(r"!macro NSIS_HOOK_POSTUNINSTALL(.*?)!macroend", hook, re.S)
+        self.assertIsNotNone(post)
+        guard = re.search(r"\$\{If\} \$DeleteAppDataCheckboxState = 1\s+\$\{AndIf\} \$UpdateMode <> 1(.*?)\$\{EndIf\}", post.group(1), re.S)
         self.assertIsNotNone(guard)
         self.assertEqual(re.findall(r"RMDir /r", guard.group(1)), ["RMDir /r"] * 3)
         self.assertNotIn("cmdkey", hook)
+        # Before that, under the same guard, the product deletes its own folders (long paths and the
+        # control socket's folder in %ProgramData%) with ib.exe, after the app is closed.
+        pre = re.search(r"!macro NSIS_HOOK_PREUNINSTALL(.*?)!macroend", hook, re.S)
+        self.assertIsNotNone(pre)
+        pre_guard = re.search(r"\$\{If\} \$DeleteAppDataCheckboxState = 1\s+\$\{AndIf\} \$UpdateMode <> 1(.*?)\$\{EndIf\}", pre.group(1), re.S)
+        self.assertIsNotNone(pre_guard)
+        body = pre_guard.group(1)
+        self.assertLess(body.index("CheckIfAppIsRunning"), body.index("uninstall-data --yes"))
+        self.assertIn(r'"$INSTDIR\ib.exe" uninstall-data --yes', body)
         # The page says what stays and where, and the box says what it deletes.
         stays = re.findall(r"^LangString ibDataStays \d+ \"(.*)\"$", hook, re.MULTILINE)
         self.assertEqual(len(stays), 2)

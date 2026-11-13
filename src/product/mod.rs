@@ -3,6 +3,7 @@ mod archive;
 mod catalog;
 mod catalog_error;
 mod configured_runtimes;
+pub(crate) mod data_removal;
 mod device_check;
 mod engine_facts;
 mod engine_recommendation;
