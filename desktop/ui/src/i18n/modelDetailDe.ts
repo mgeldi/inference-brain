@@ -91,6 +91,7 @@ export const modelDetailDe: Catalog['modelDetail'] = {
     sharedLead: 'Dazu, unabhängig von der Voreinstellung:',
     custom: 'Eigene, durch Experten-Werte',
     none: 'Keine Voreinstellung: die Werte der Engine',
+    noneChoose: 'Keine Voreinstellung',
     absent: 'Die Voreinstellungen legen den Gedächtnis-Cache und das Vorausschreiben gemeinsam fest. Diese Engine bietet sie nicht in dieser Form an, deshalb gibt es die Voreinstellungen hier nicht.',
     byRaw: 'Das Rohargument {arg} legt {setting} fest. Die Argumente lassen sich unter Experte ändern.',
   },

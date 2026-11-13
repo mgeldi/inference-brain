@@ -92,6 +92,8 @@ export interface ModelDetail {
   /** The pointer let go of the slider: the preview of where it stopped is asked for now. */
   readonly commitContext: () => void;
   readonly setPreset: (id: PresetId) => void;
+  /** "No preset": the preset's fields leave the typed profile, and the engine's own values apply. */
+  readonly clearPreset: () => void;
   readonly setVision: (on: boolean) => void;
   readonly setThinking: (id: ThinkingId) => void;
   readonly toggleRest: () => void;
@@ -154,7 +156,7 @@ export function useModelDetail(row: ModelRow): ModelDetail {
   const thinks = read.facts?.thinks ?? null;
   const [staged, setStaged] = useState<Staged>(NOTHING_STAGED);
   const edits = useMemo(() => editsOf(staged, baseline.state.preview, mtpHead), [staged, baseline.state.preview, mtpHead]);
-  const launchDirty = edits.length > 0 || staged.args !== null;
+  const launchDirty = edits.length > 0 || staged.args !== null || staged.clearPreset;
   const live = useProfilePreview(key, edits, refreshKey, launchDirty, staged.args);
   const staging = launchDirty;
   const shown = staging ? (live.state.preview ?? baseline.state.preview) : baseline.state.preview;
@@ -239,9 +241,10 @@ export function useModelDetail(row: ModelRow): ModelDetail {
   const save = useCallback(async (): Promise<boolean> => {
     if (catalogRow === null || held || (launchDirty && shown === null)) return false;
     const lift = launchDirty ? (shown?.lift_required ?? null) : null;
-    const fields = fieldsFor({ row, catalog: catalogRow, edits, lift, args: staged.args, names: identity });
+    const unset = staged.clearPreset ? PRESET_FIELDS : [];
+    const fields = fieldsFor({ row, catalog: catalogRow, edits, lift, args: staged.args, unset, names: identity });
     return apply.apply({ key, name: identity.nameShown, fields, restart: running && restarts, nameOnly: !restarts });
-  }, [apply, catalogRow, edits, held, identity, key, launchDirty, restarts, row, running, shown, staged.args]);
+  }, [apply, catalogRow, edits, held, identity, key, launchDirty, restarts, row, running, shown, staged.args, staged.clearPreset]);
 
   return {
     row,
@@ -287,7 +290,10 @@ export function useModelDetail(row: ModelRow): ModelDetail {
     },
     commitContext: live.flush,
     setPreset: (id) => {
-      patch((before) => ({ preset: id, expert: withoutFields(before.expert, PRESET_FIELDS) }));
+      patch((before) => ({ preset: id, clearPreset: false, expert: withoutFields(before.expert, PRESET_FIELDS) }));
+    },
+    clearPreset: () => {
+      patch((before) => ({ preset: null, clearPreset: true, expert: withoutFields(before.expert, PRESET_FIELDS) }));
     },
     setVision: (on) => {
       change({ vision: on });

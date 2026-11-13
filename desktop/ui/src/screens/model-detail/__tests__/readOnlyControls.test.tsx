@@ -100,9 +100,11 @@ function detailOf(row: ModelRow, preview: ProfilePreview | null, staged: Staged 
     gated: preview,
     shown: preview,
     apply: { busy: false },
+    staged,
     setContextIndex: noop,
     commitContext: noop,
     setPreset: noop,
+    clearPreset: noop,
     setVision: noop,
     setThinking: noop,
   } as unknown as ModelDetail;

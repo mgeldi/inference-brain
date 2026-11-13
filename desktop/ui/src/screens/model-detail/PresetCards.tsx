@@ -19,7 +19,7 @@ import { StateGlyph } from '../../components/state/StateGlyph';
 import type { I18n } from '../../i18n';
 import { useI18n } from '../../i18n/react';
 import { SPACE } from '../../lib/symbols';
-import { PRESET_IDS, presetOffer, presetOf, presetsUnset, plain, type PresetId } from './choices';
+import { PRESET_IDS, presetOffer, presetOf, presetsClearable, presetsUnset, plain, type PresetId } from './choices';
 import { COST_ID, cacheBits, chipTone, fitsUpTo, presetSettings, spillsInWords } from './costs';
 import { controlId } from './controls';
 import { KNOB, valueOf } from './knobs';
@@ -254,7 +254,9 @@ export function PresetCards({ detail }: { readonly detail: ModelDetail }) {
   const tokens = detail.stops[detail.contextIndex ?? 0] ?? 0;
   const reason = gateReason(i18n, detail, mtpHead);
   const thinking = detail.thinking.kind === 'known' && detail.thinking.value !== null ? t(`modelDetail.thinking.${detail.thinking.value}`) : DASH;
-  const usesDefaults = presetsUnset(detail.shown, mtpHead);
+  // "No preset" staged: the preset's fields leave the profile at Apply, so the engine's own values apply.
+  const usesDefaults = detail.staged.clearPreset || presetsUnset(detail.shown, mtpHead);
+  const clearable = !usesDefaults && presetsClearable(detail.baseline, mtpHead);
   const noHead = noHeadWords(i18n, mtpHead, valueOf(detail.shown, KNOB.speculativeDepth));
   const hint = chosen === null ? usesDefaults ? t('modelDetail.preset.none') : t('modelDetail.preset.custom') : null;
   return (
@@ -263,6 +265,19 @@ export function PresetCards({ detail }: { readonly detail: ModelDetail }) {
         <h4 className={HEADING}>{t('modelDetail.preset.title')}</h4>
         <InfoBubble label={t('modelDetail.preset.infoLabel')}>{t('modelDetail.preset.info')}</InfoBubble>
         {hint === null ? null : <span className="ml-auto text-xs text-fg-3">{hint}</span>}
+        {clearable ? (
+          <Button
+            size="sm"
+            variant="ghost"
+            className={hint === null ? 'ml-auto' : undefined}
+            disabled={detail.apply.busy}
+            onClick={() => {
+              detail.clearPreset();
+            }}
+          >
+            {t('modelDetail.preset.noneChoose')}
+          </Button>
+        ) : null}
       </div>
       <OptionGroup
         label={t('modelDetail.preset.label')}

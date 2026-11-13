@@ -53,6 +53,20 @@ function setField(profile: Record<string, unknown>, field: string, value: JsonVa
   setField(table, rest.join('.'), value);
 }
 
+/** Takes the dotted `field` out of `profile` (a table left empty goes with it); true when it was there. */
+function unsetField(profile: Record<string, unknown>, field: string): boolean {
+  const [head, ...rest] = field.split('.');
+  if (head === undefined || !(head in profile)) return false;
+  if (rest.length === 0) return Reflect.deleteProperty(profile, head);
+  const current = profile[head];
+  if (!isRecord(current)) return false;
+  const table: Record<string, unknown> = { ...current };
+  const removed = unsetField(table, rest.join('.'));
+  if (Object.keys(table).length === 0) Reflect.deleteProperty(profile, head);
+  else profile[head] = table;
+  return removed;
+}
+
 /** The arguments of `from` without the occurrences the lift took out (`lifted` is one string per occurrence, tokens joined by a space). */
 export function argsAfterLift(from: readonly string[], lifted: readonly string[]): readonly string[] {
   const kept = [...from];
@@ -75,18 +89,21 @@ export interface FieldsInput {
   readonly lift: ArgvDiff | null;
   /** The raw arguments the person typed, when they differ from the saved ones; `null` leaves `args` as it is. */
   readonly args?: readonly string[] | null;
+  /** Fields that leave the row's typed profile ("No preset", WIN-226). */
+  readonly unset?: readonly string[];
   /** The name and the names for apps the person changed (`identity.ts`); a `null` leaves the row's as it is. */
   readonly names?: { readonly name: string | null; readonly alias: string | null };
 }
 
 /** The `fields` of the `edit_model` action. */
-export function fieldsFor({ row, catalog, edits, lift, args = null, names }: FieldsInput): JsonValue {
+export function fieldsFor({ row, catalog, edits, lift, args = null, unset = [], names }: FieldsInput): JsonValue {
   const existing = isRecord(catalog.fields.profile) ? catalog.fields.profile : {};
   const profile: Record<string, unknown> = { ...existing };
   const fields: Record<string, JsonValue> = {};
   // A row states its memory as `context` or as `context_per_slot`, never both.
   const keepsContext = catalog.context > 0 && !(KNOB.context in existing);
   let touched = false;
+  for (const field of unset) touched = unsetField(profile, field) || touched;
   for (const edit of edits) {
     if (edit.field === KNOB.context && keepsContext) {
       fields.context = Number(edit.value) * slotFactor(row);

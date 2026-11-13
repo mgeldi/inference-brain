@@ -90,6 +90,7 @@ export const modelDetail = {
     sharedLead: 'Also, whatever the preset:',
     custom: 'Custom, from expert values',
     none: 'No preset: the engine’s own values',
+    noneChoose: 'No preset',
     absent: 'The presets set the memory cache and the look-ahead together. This engine does not offer them in that form, so the presets are not available here.',
     byRaw: 'The raw argument {arg} sets {setting}. Change the arguments in Expert.',
   },

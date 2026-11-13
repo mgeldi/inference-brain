@@ -9,6 +9,8 @@ export interface Staged {
   /** Tokens per slot, or `null` while the slider is where the catalog has it. */
   readonly context: number | null;
   readonly preset: PresetId | null;
+  /** "No preset": the preset's fields leave the row's typed profile, so the engine's own values apply (WIN-226). */
+  readonly clearPreset: boolean;
   readonly vision: boolean | null;
   readonly thinking: ThinkingId | null;
   /** "Move the rest to system memory": the engine fits the model to the memory it finds. */
@@ -28,6 +30,7 @@ export interface Staged {
 export const NOTHING_STAGED: Staged = {
   context: null,
   preset: null,
+  clearPreset: false,
   vision: null,
   thinking: null,
   placeRest: false,
@@ -82,6 +85,7 @@ export function isStaged(staged: Staged): boolean {
   return (
     staged.context !== null ||
     staged.preset !== null ||
+    staged.clearPreset ||
     staged.vision !== null ||
     staged.thinking !== null ||
     staged.placeRest ||
@@ -118,6 +122,7 @@ export function changeKinds(edits: readonly KnobEdit[], staged: Staged = NOTHING
     else if (edit.field.startsWith('reasoning.')) kinds.add('thinking');
     else kinds.add('preset');
   }
+  if (staged.clearPreset) kinds.add('preset');
   if (staged.args !== null) kinds.add('raw');
   if (names.name !== null) kinds.add('name');
   if (names.alias !== null) kinds.add('alias');
