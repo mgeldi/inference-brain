@@ -60,6 +60,8 @@ pub(super) struct JobHandle {
     id: JobId,
     store: JobStore,
     cancel: Arc<AtomicBool>,
+    /// `(before, whole)` of a download that is one of several ([`JobHandle::within`]).
+    span: Option<(u64, u64)>,
 }
 
 impl JobStore {
@@ -96,6 +98,7 @@ impl JobStore {
             id,
             store: self.clone(),
             cancel,
+            span: None,
         }
     }
 
@@ -160,6 +163,16 @@ impl JobHandle {
         self.cancel.load(Ordering::SeqCst)
     }
 
+    /// The same job for one download of several: its [`progress`](Self::progress) counts `before`
+    /// bytes as done and `whole` as the total, so the bar of an install of many parts runs once
+    /// from zero to the sum and its total stays put (WIN-168).
+    pub(super) fn within(&self, before: u64, whole: u64) -> JobHandle {
+        JobHandle {
+            span: Some((before, whole)),
+            ..self.clone()
+        }
+    }
+
     pub(super) fn running(&self, stage: JobStage, message: impl Into<String>) {
         self.update(|snapshot| {
             snapshot.stage = stage;
@@ -175,6 +188,13 @@ impl JobHandle {
         total_bytes: Option<u64>,
         message: impl Into<String>,
     ) {
+        let (downloaded_bytes, total_bytes) = match self.span {
+            Some((before, whole)) => (
+                before.saturating_add(downloaded_bytes).min(whole),
+                Some(whole),
+            ),
+            None => (downloaded_bytes, total_bytes),
+        };
         self.update(|snapshot| {
             snapshot.stage = stage;
             snapshot.status = JobStatus::Running;

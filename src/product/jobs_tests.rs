@@ -60,6 +60,40 @@ fn a_new_job_is_queued_with_a_unique_id_and_shares_the_store_with_its_clones() {
 }
 
 #[test]
+fn a_download_of_several_parts_counts_against_their_sum() {
+    // WIN-168: an engine of two archives showed "446.1 of 637.3 MB", then "383.3 of 383.3 MB": each
+    // part's download reported its own size as the total.
+    let store = JobStore::default();
+    let job = new_job(&store, "Install PolyStrata");
+    let whole = 637;
+
+    job.within(0, whole)
+        .progress(JobStage::Downloading, 200, Some(254), "Downloaded");
+    let first = snapshot_of(&store, &job);
+    assert_eq!(
+        (first.downloaded_bytes, first.total_bytes),
+        (200, Some(whole))
+    );
+
+    job.within(254, whole)
+        .progress(JobStage::Downloading, 100, Some(383), "Downloaded");
+    let second = snapshot_of(&store, &job);
+    assert_eq!(
+        (second.downloaded_bytes, second.total_bytes),
+        (354, Some(whole))
+    );
+    assert_eq!(second.progress, Some(354.0 / 637.0));
+
+    // never past the whole; the job itself reports a download as it is
+    job.within(254, whole)
+        .progress(JobStage::Downloading, 999, None, "Downloaded");
+    assert_eq!(snapshot_of(&store, &job).downloaded_bytes, whole);
+    job.progress(JobStage::Downloading, 5, Some(10), "Downloaded");
+    let plain = snapshot_of(&store, &job);
+    assert_eq!((plain.downloaded_bytes, plain.total_bytes), (5, Some(10)));
+}
+
+#[test]
 fn cancelling_a_queued_job_sets_its_flag_and_leaves_the_status_to_the_action() {
     let store = JobStore::default();
     let job = new_job(&store, "queued");

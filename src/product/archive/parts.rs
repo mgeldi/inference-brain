@@ -218,21 +218,27 @@ pub(super) fn stage_parts(
     site.cache.prepare()?;
     let payload = site.stage.join("payload");
     std::fs::create_dir(&payload)?;
-    let staging = Staging {
-        payload: &payload,
-        stage: site.stage,
-        cache: site.cache,
-        job,
-    };
+    // One bar for every part: with each part's size in the plan, the job counts the bytes of all
+    // of them against their sum, so the total does not change from part to part.
+    let whole = parts.iter().map(|part| part.bytes).sum::<Option<u64>>();
+    let mut before = 0u64;
     let mut unpacked = 0u64;
     for (index, part) in parts.iter().enumerate() {
         let turn = Turn {
             number: index + 1,
             count: parts.len(),
         };
+        let spanned = whole.map(|whole| job.within(before, whole));
+        let staging = Staging {
+            payload: &payload,
+            stage: site.stage,
+            cache: site.cache,
+            job: spanned.as_ref().unwrap_or(job),
+        };
         unpacked = staging
             .part(part, turn, unpacked)
             .map_err(|error| in_part(error, turn, part))?;
+        before = before.saturating_add(part.bytes.unwrap_or(0));
     }
     links::audit(&payload)?;
     Ok(payload)
