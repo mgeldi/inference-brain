@@ -427,6 +427,7 @@ export const en = {
         unreadable: 'This GGUF file is damaged: its header cannot be read. Nothing was added.',
         truncated: 'This GGUF file is incomplete: it ends before its data. Download or copy it again. Nothing was added.',
       },
+      openCard: 'Open that card',
     },
   },
   error: {

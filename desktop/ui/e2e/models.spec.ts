@@ -448,6 +448,10 @@ test.describe('add a model', () => {
     const alert = panel.getByRole('alert');
     await expect(alert).toContainText('Diese Datei ist schon das Modell von „Qwen3.5-2B-Q4_K_M“.');
     await expect(alert).not.toContainText('already the model');
+    // WIN-212: "open that card" is a way there, not only words.
+    await alert.getByRole('button', { name: 'Diese Karte öffnen' }).click();
+    await expect(panel).toBeHidden();
+    await expect(page).toHaveURL(/models\/qwen3-5-2b-q4-k-m$/);
   });
 
   test('Escape closes it and the focus goes back to the button', async ({ page }) => {

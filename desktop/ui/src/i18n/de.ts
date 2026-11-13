@@ -425,6 +425,7 @@ export const de: Catalog = {
         unreadable: 'Diese GGUF-Datei ist beschädigt: Ihr Kopf lässt sich nicht lesen. Es wurde nichts hinzugefügt.',
         truncated: 'Diese GGUF-Datei ist unvollständig: Sie endet vor ihren Daten. Bitte erneut herunterladen oder kopieren. Es wurde nichts hinzugefügt.',
       },
+      openCard: 'Diese Karte öffnen',
     },
   },
   error: {

@@ -1,11 +1,14 @@
-// The toasts: what the store describes, in the window's language, bottom right, newest on top.
-import { useEffect, useMemo } from 'react';
+// The toasts: what the store describes, in the window's language, bottom right, newest on top. While
+// a dialog or a side panel is open, and on a model's page, they stand at the top right instead: the
+// primary buttons of those sit at the bottom right, and a toast must never cover them (WIN-212).
+import { useEffect, useMemo, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 
 import { Toaster, type ToastData } from '../components/ui/Toast';
 import type { Dashboard, IbApi } from '../api';
 import type { I18n } from '../i18n';
 import { useI18n } from '../i18n/react';
+import { useModalOpen } from '../lib/useModalOpen';
 import { useApi, useAppState, useStore } from './AppContext';
 import { crashAccessOf } from './crashGate';
 import { ENGINES, WIZARD, modelPath } from './routes';
@@ -78,7 +81,9 @@ export function Toasts() {
   const api = useApi();
   const navigate = useNavigate();
   // The wizard has a bar of its own along the bottom edge, with its one primary action: the toasts stand above it.
-  const aboveBar = useLocation().pathname === WIZARD.path;
+  const pathname = useLocation().pathname;
+  const aboveBar = pathname === WIZARD.path;
+  const modal = useModalOpen();
   const entries = useAppState((state) => state.toasts);
   const dashboard = useAppState((state) => state.dashboard);
   const toasts = useMemo(
@@ -112,9 +117,18 @@ export function Toasts() {
   );
 
   // A refused start's toast goes once the situation it told of is over: the model runs now,
-  // or, for a missing engine, its row has its engine again.
+  // or, for a missing engine, its row has its engine again. A model that stopped from outside is over
+  // once a model runs again, that one or another: its "Why?" stays on the card and in the events.
+  const stoppedSeen = useRef(new Set<string>());
   useEffect(() => {
+    const running = dashboard?.status.state === 'running';
     for (const entry of entries) {
+      if (entry.title === 'notice.modelStoppedFromOutside') {
+        // Over once a model runs again after the stop was seen, not while the stale view still runs.
+        if (!running) stoppedSeen.current.add(entry.id);
+        else if (stoppedSeen.current.has(entry.id)) store.dispatch({ kind: 'dismiss', id: entry.id });
+        continue;
+      }
       if (entry.title !== 'models.refused.title' || entry.modelKey === undefined) continue;
       const row = dashboard?.models.models.find((candidate) => candidate.key === entry.modelKey);
       const runs = dashboard?.status.model === entry.modelKey;
@@ -131,7 +145,17 @@ export function Toasts() {
       onDismiss={(id) => {
         store.dispatch({ kind: 'dismiss', id });
       }}
-      className={aboveBar ? 'right-6! bottom-24!' : 'right-6! bottom-6!'}
+      className={toastPlace(pathname, aboveBar, modal)}
     />
   );
+}
+
+/**
+ * Where the toasts stand: at the top right, under the top bar, while a dialog or a side panel is
+ * open and on a model's page, whose primary buttons are at the bottom right; above the wizard's bar;
+ * else at the bottom right.
+ */
+export function toastPlace(pathname: string, aboveBar: boolean, modal: boolean): string {
+  if (modal || pathname.startsWith(modelPath(''))) return 'right-6! top-[calc(var(--ib-topbar-h)+16px)]! bottom-auto!';
+  return aboveBar ? 'right-6! bottom-24!' : 'right-6! bottom-6!';
 }

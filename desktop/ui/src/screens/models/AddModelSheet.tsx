@@ -61,6 +61,8 @@ export function AddModelSheet({ open, onOpenChange, taken, opener, start = null 
   const [tried, setTried] = useState(false);
   const [busy, setBusy] = useState(false);
   const [refusal, setRefusal] = useState<string | null>(null);
+  /** The card that already holds the refused file: the refusal offers it as a link (WIN-212). */
+  const [holderCard, setHolderCard] = useState<string | null>(null);
   const [source, setSource] = useState<Source>('pc');
   const opened = useRef(open);
   opened.current = open;
@@ -140,6 +142,7 @@ export function AddModelSheet({ open, onOpenChange, taken, opener, start = null 
   const submit = async (): Promise<void> => {
     setTried(true);
     setRefusal(null);
+    setHolderCard(null);
     const draft = Object.keys(errors).length === 0 ? draftOf(form, installed, taken) : null;
     if (draft === null) return;
     setBusy(true);
@@ -149,6 +152,7 @@ export function AddModelSheet({ open, onOpenChange, taken, opener, start = null 
     if (!outcome.ok) {
       const holder = holderOf(outcome.result);
       const name = rows?.find((row) => row.key === holder)?.display_name ?? holder;
+      setHolderCard(holder);
       const fault = faultOf(outcome.result);
       const inside = folderGgufOf(outcome.result);
       const reader = inside === null ? null : runtimeFor(inside, installed, support ?? []);
@@ -323,6 +327,19 @@ export function AddModelSheet({ open, onOpenChange, taken, opener, start = null 
             {refusal === null ? null : (
               <div role="alert">
                 <FieldMessage tone="error">{refusal}</FieldMessage>
+                {holderCard === null ? null : (
+                  <Button
+                    variant="ghost"
+                    className="mt-1.5"
+                    size="sm"
+                    onClick={() => {
+                      onOpenChange(false);
+                      void navigate(modelPath(holderCard));
+                    }}
+                  >
+                    {t('models.addSheet.openCard')}
+                  </Button>
+                )}
               </div>
             )}
           </TabsContent>
