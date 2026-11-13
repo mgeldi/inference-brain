@@ -22,7 +22,7 @@ export interface PreviewState {
 const FIRST: PreviewState = { preview: null, pending: true, error: null };
 
 /** The refusals of a raw argument the product makes itself, by the shell's word (`desktop::raw_refusal`). */
-const RAW_REFUSALS = ['raw_listen', 'raw_memory', 'raw_model_file', 'raw_unknown_option', 'raw_needs_value', 'raw_invalid_value'] as const;
+const RAW_REFUSALS = ['raw_listen', 'raw_memory', 'raw_model_file', 'raw_unknown_option', 'raw_unsupported_option', 'raw_needs_value', 'raw_invalid_value'] as const;
 
 /**
  * The words of a failed preview: a raw argument the product refuses itself in the page's own

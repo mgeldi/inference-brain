@@ -17,6 +17,12 @@ describe('the words of a refused preview', () => {
     expect(wordsOfPreviewFailure(listen, de)).toMatch(/^`--port` geht nicht: Inference Brain legt fest/);
     const value = new IbError('refused', 'model swift: invalid Strata option `--kv` value `f16`', 'raw_invalid_value', { option: '--kv', value: 'f16' });
     expect(wordsOfPreviewFailure(value, de)).toBe('`--kv` nimmt den Wert `f16` nicht an.');
+    // WIN-297: an option the supervised adapter does not pass read half English.
+    const unsupported = new IbError('refused', 'model swift: model option `--gibts-nicht` is not supported by supervised Strata', 'raw_unsupported_option', {
+      option: '--gibts-nicht',
+      value: null,
+    });
+    expect(wordsOfPreviewFailure(unsupported, de)).toBe('`--gibts-nicht` geht nicht: Inference Brain gibt diese Option an die Engine nicht weiter. Aus den Rohargumenten entfernen.');
   });
 
   it('passes an engine’s words and any other refusal on as they came', () => {

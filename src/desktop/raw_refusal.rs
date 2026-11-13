@@ -1,7 +1,8 @@
 //! The product's own refusals of a raw argument, as a word and the argument it names: what a window
 //! words in its own language (WIN-272), where the `Display` of the refusal stays English for the
 //! log. Only refusals Inference Brain makes itself are here — an option it sets itself, an option
-//! the installed engine's files do not name, an option value the launch builder refuses. An
+//! the installed engine's files do not name, an option the supervised adapter does not pass to
+//! its engine, an option value the launch builder refuses. An
 //! engine's own words never come this way: they reach the window raw.
 //!
 //! Start at [`DesktopError::raw_refusal`]. Every platform.
@@ -15,8 +16,8 @@ use crate::launch::LaunchError;
 /// value, the value.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct RawRefusal {
-    /// `raw_listen`, `raw_memory`, `raw_model_file`, `raw_unknown_option`, `raw_needs_value` or
-    /// `raw_invalid_value`.
+    /// `raw_listen`, `raw_memory`, `raw_model_file`, `raw_unknown_option`,
+    /// `raw_unsupported_option`, `raw_needs_value` or `raw_invalid_value`.
     pub word: &'static str,
     pub option: String,
     pub value: Option<String>,
@@ -61,6 +62,11 @@ impl PreviewError {
                 Some(RawRefusal::of("raw_unknown_option", option, None))
             }
             Self::Launch { source, .. } => match source.get().downcast_ref::<LaunchError>()? {
+                // An option the supervised adapter does not pass to its engine (WIN-297): the
+                // product's own refusal, whatever the engine's files say of it.
+                LaunchError::UnsupportedOption { name, .. } => {
+                    Some(RawRefusal::of("raw_unsupported_option", name, None))
+                }
                 LaunchError::OptionNeedsValue { name, .. } => {
                     Some(RawRefusal::of("raw_needs_value", name, None))
                 }
@@ -98,6 +104,28 @@ mod tests {
                 .raw_refusal()
                 .map(|raw| raw.word),
             Some("raw_invalid_value")
+        );
+    }
+
+    #[test]
+    fn an_option_the_supervised_adapter_does_not_pass_is_a_refusal_of_the_product() {
+        // WIN-297: "model strata-swift: model option `--gibts-nicht` is not supported by
+        // supervised Strata" reached the German page in English.
+        let error = PreviewError::Launch {
+            model: "swift".into(),
+            source: Cause::new(LaunchError::UnsupportedOption {
+                origin: crate::launch::ArgSource::Model,
+                family: "Strata",
+                name: "--gibts-nicht".into(),
+            }),
+        };
+        assert_eq!(
+            error.raw_refusal(),
+            Some(RawRefusal::of(
+                "raw_unsupported_option",
+                "--gibts-nicht",
+                None
+            ))
         );
     }
 
