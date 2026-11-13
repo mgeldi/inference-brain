@@ -99,6 +99,7 @@ export const hfDe: Catalog['hf'] = {
     none: 'Dieses Repository hat keine vollständige Modelldatei zum Herunterladen.',
     chosen: 'Nach Dateigröße gewählt',
     fitsNow: 'Kleinere Version für aktuell freien VRAM',
+    here: 'Schon auf diesem PC',
     parts: { one: '{size} in {count} Teil', other: '{size} in {count} Teilen' },
     aside: {
       one: '{count} weitere gelistete Datei ist kein vollständiges Modell (ein Teil eines unvollständigen Satzes, ein Projektor oder eine Wichtigkeitsmatrix) und bleibt weg.',

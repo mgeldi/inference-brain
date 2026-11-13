@@ -99,6 +99,7 @@ export const hf = {
     none: 'This repository has no complete model file to download.',
     chosen: 'Chosen by file size',
     fitsNow: 'Smaller option for currently free VRAM',
+    here: 'Already on this PC',
     parts: { one: '{size} in {count} part', other: '{size} in {count} parts' },
     aside: {
       one: '{count} other listed file is not a complete model (a part of an incomplete set, a projector or an importance matrix) and is left out.',

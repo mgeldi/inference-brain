@@ -14,7 +14,7 @@ import { FieldMessage } from '../../components/ui/Field';
 import { Icon } from '../../components/ui/Icon';
 import { Tag } from '../../components/ui/Tag';
 import { useI18n } from '../../i18n/react';
-import { BLOCK_KEY, fileBlock, modelFiles, quantOf, setAside } from './model';
+import { BLOCK_KEY, fileBlock, isOnThisPc, modelFiles, quantOf, setAside } from './model';
 import { OfferButton, OfferSummary } from './Offer';
 import { TokenField } from './TokenField';
 import { useFocusOnMount } from './useFocusOnMount';
@@ -61,6 +61,8 @@ function Files({ repo, hf }: { readonly repo: RepoHit; readonly hf: HuggingFace 
   const chosenByFit = repo.fit?.chosen?.path ?? null;
   const aside = setAside(repo);
   const gpu = useAppState((state) => state.dashboard?.gpu ?? null);
+  const cards = useAppState((state) => state.product?.catalog.models);
+  const here = (file: HubFile): boolean => isOnThisPc(cards ?? [], repo.repo, file);
   if (files.length === 0) {
     return (
       <section aria-labelledby="hf-files" className="grid gap-2">
@@ -90,7 +92,7 @@ function Files({ repo, hf }: { readonly repo: RepoHit; readonly hf: HuggingFace 
     <section aria-labelledby="hf-files" className="grid gap-2.5">
       <SectionTitle id="hf-files">{t('hf.files.title')}</SectionTitle>
       <OptionGroup label={t('hf.files.label')} value={hf.chosen ?? ''} onValueChange={hf.choose}>
-        {first === undefined ? null : <FileOption file={first} tag={t('hf.files.chosen')} />}
+        {first === undefined ? null : <FileOption file={first} tag={t('hf.files.chosen')} here={here(first)} />}
         {fit === null ? null : (
           <ReasonBlock className="px-1 pb-1" title={first === undefined ? t('hf.reason.none') : t('hf.reason.title')}>
             {capacity ?? t(first === undefined ? 'hf.reason.noFit' : 'hf.reason.estimated')}
@@ -99,7 +101,7 @@ function Files({ repo, hf }: { readonly repo: RepoHit; readonly hf: HuggingFace 
           </ReasonBlock>
         )}
         {others.map((file) => (
-          <FileOption key={file.path} file={file} tag={file === smaller ? t('hf.files.fitsNow') : null} />
+          <FileOption key={file.path} file={file} tag={file === smaller ? t('hf.files.fitsNow') : null} here={here(file)} />
         ))}
       </OptionGroup>
       {aside === 0 ? null : <p className="m-0 text-xs text-fg-3">{tn('hf.files.aside', aside)}</p>}
@@ -107,9 +109,9 @@ function Files({ repo, hf }: { readonly repo: RepoHit; readonly hf: HuggingFace 
   );
 }
 
-function FileOption({ file, tag }: { readonly file: HubFile; readonly tag: string | null }) {
+function FileOption({ file, tag, here }: { readonly file: HubFile; readonly tag: string | null; readonly here: boolean }) {
   const i18n = useI18n();
-  const { dynamic, tn } = i18n;
+  const { dynamic, t, tn } = i18n;
   const block = fileBlock(file);
   // A split model is one choice of all its parts: the size is their sum, and the count is said.
   const size = bytesText(file.bytes, i18n);
@@ -119,7 +121,14 @@ function FileOption({ file, tag }: { readonly file: HubFile; readonly tag: strin
       title={quantOf(file)}
       aside={<span className="tabular-nums">{file.parts.length > 1 ? tn('hf.files.parts', file.parts.length, { size }) : size}</span>}
       description={<span className="block min-w-0 truncate font-mono text-code text-fg-3" title={file.path}>{file.path}</span>}
-      tags={tag === null ? undefined : <Tag>{tag}</Tag>}
+      tags={
+        tag === null && !here ? undefined : (
+          <>
+            {tag === null ? null : <Tag>{tag}</Tag>}
+            {here ? <Tag>{t('hf.files.here')}</Tag> : null}
+          </>
+        )
+      }
       {...(block === null ? {} : { whyNot: dynamic(BLOCK_KEY[block]) })}
     />
   );

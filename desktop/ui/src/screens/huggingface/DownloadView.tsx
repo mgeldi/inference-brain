@@ -6,13 +6,16 @@
 // nothing is in the models folder), or stopped (with the library's words). A running download is
 // never hidden: closing the panel does not stop it, and opening it again finds it.
 import { CircleAlert, X } from 'lucide-react';
+import { useNavigate } from 'react-router';
 
+import { useAppState } from '../../app/AppContext';
+import { modelPath } from '../../app/routes';
 import { Button } from '../../components/ui/Button';
 import { Progress } from '../../components/ui/Progress';
 import { StateGlyph } from '../../components/state/StateGlyph';
 import { useI18n } from '../../i18n/react';
 import { MIDDLE_DOT, SPACE } from '../../lib/symbols';
-import { endingOf, fileHere, isRunning, jobWords, percentOf, stageOf, type Ending } from './model';
+import { cardOfFile, endingOf, fileHere, isRunning, jobWords, percentOf, stageOf, type Ending } from './model';
 import { useFocusOnMount } from './useFocusOnMount';
 import type { HuggingFace, Run } from './useHuggingFace';
 import { bytesText, shortDigest } from './words';
@@ -145,10 +148,39 @@ function Added({ run, result, hf, onDone }: { readonly run: Run; readonly result
   );
 }
 
-/** A download that found its file already in the models folder: it says so and adds the file as it is. */
-function AlreadyHere({ path, run, hf }: { readonly path: string; readonly run: Run; readonly hf: HuggingFace }) {
+/** The card a file already is, with the way to it: the add sheet's words for the same refusal. */
+function TakenBy({ card, onDone }: { readonly card: { readonly key: string; readonly name: string }; readonly onDone: (() => void) | undefined }) {
+  const { t } = useI18n();
+  const navigate = useNavigate();
+  return (
+    <div className="grid justify-items-start gap-1.5">
+      <p role="status" className="m-0 max-w-[64ch] text-fg-2">
+        {t('models.addSheet.taken', { model: card.name })}
+      </p>
+      <Button
+        variant="primary"
+        onClick={() => {
+          onDone?.();
+          void navigate(modelPath(card.key));
+        }}
+      >
+        {t('models.addSheet.openCard')}
+      </Button>
+    </div>
+  );
+}
+
+/**
+ * A download that found its file already in the models folder: it says so and adds the file as it
+ * is, or, when the file already is a card, names that card and opens it instead of adding a second.
+ */
+function AlreadyHere({ path, run, hf, onDone }: { readonly path: string; readonly run: Run; readonly hf: HuggingFace; readonly onDone: (() => void) | undefined }) {
   const { t } = useI18n();
   const { add } = run;
+  const models = useAppState((state) => state.product?.catalog.models);
+  const known = models === undefined ? null : cardOfFile(models, path);
+  const card = add.phase === 'taken' ? add : known === null ? null : { key: known.key, name: known.display_name };
+  if (card !== null && add.phase !== 'added') return <TakenBy card={card} onDone={onDone} />;
   return (
     <div className="grid gap-2">
       <p className="m-0 font-mono text-code text-fg-3 [overflow-wrap:anywhere]">{path.split(/[\\/]/).pop() ?? path}</p>
@@ -179,7 +211,7 @@ function AlreadyHere({ path, run, hf }: { readonly path: string; readonly run: R
   );
 }
 
-function Ended({ job, run, hf }: { readonly job: JobSnapshot; readonly run: Run; readonly hf: HuggingFace }) {
+function Ended({ job, run, hf, onDone }: { readonly job: JobSnapshot; readonly run: Run; readonly hf: HuggingFace; readonly onDone: (() => void) | undefined }) {
   const { t, dynamic } = useI18n();
   const ending = endingOf(job);
   const words = jobWords(job);
@@ -192,7 +224,7 @@ function Ended({ job, run, hf }: { readonly job: JobSnapshot; readonly run: Run;
           {dynamic(TITLE[ending])}
         </p>
         <p className="m-0 max-w-[64ch] text-fg-2">{dynamic(BODY[ending])}</p>
-        {here === null ? null : <AlreadyHere path={here} run={run} hf={hf} />}
+        {here === null ? null : <AlreadyHere path={here} run={run} hf={hf} onDone={onDone} />}
         {words === '' || ending === 'cancelled' || ending === 'here' ? null : (
           <p className="m-0 max-w-[64ch] text-xs leading-[18px] text-fg-3 [overflow-wrap:anywhere]">{t('hf.end.words', { words })}</p>
         )}
@@ -223,7 +255,7 @@ export function DownloadView({ hf, onDone }: { readonly hf: HuggingFace; readonl
       ) : job.status === 'succeeded' ? (
         <p className="m-0 text-fg-2">{t('hf.run.unreadable')}</p>
       ) : (
-        <Ended job={job} run={run} hf={hf} />
+        <Ended job={job} run={run} hf={hf} onDone={onDone} />
       )}
     </div>
   );

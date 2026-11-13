@@ -7,11 +7,13 @@ import { CORRUPT_REPO, GATED_REPO, HubFixture, NO_LICENCE_REPO, searchHits, type
 import { createI18n } from '../../../i18n';
 import {
   blockOf,
+  cardOfFile,
   endingOf,
   fileBlock,
   fileHere,
   fileOf,
   gpuGbOf,
+  isOnThisPc,
   jobWords,
   labelParts,
   leaf,
@@ -128,6 +130,20 @@ describe('the_chosen_quant_states_why', () => {
     expect(startFile(dune, null)).toBeNull();
     expect(dune.fit?.reason).toMatch(/^nothing of .* fits /);
     expect(dune.fit?.reason).toContain('the smallest is IQ2_S');
+  });
+
+  it('marks the versions already on this PC and does not start on one of them (WIN-255)', async () => {
+    const aster = await repo('acme-labs/Aster-35B-A3B-GGUF');
+    const chosen = startFile(aster, null);
+    if (chosen === null) throw new Error('no chosen file');
+    const cards = [{ artifact: `C:\\Users\\me\\models\\acme-labs\\Aster-35B-A3B-GGUF\\${chosen.path.toUpperCase()}`, model_ref: aster.repo }];
+    expect(isOnThisPc(cards, aster.repo, chosen)).toBe(true);
+    expect(isOnThisPc(cards, 'other/repo', chosen)).toBe(false);
+    expect(startFile(aster, null, (file) => isOnThisPc(cards, aster.repo, file))).toBeNull();
+    // The card a found file already is, by its path in either slash.
+    const found = cardOfFile([{ key: 'aster', artifact: 'C:\\Models\\Aster.gguf' }], 'c:/models/aster.gguf');
+    expect(found?.key).toBe('aster');
+    expect(cardOfFile([{ key: 'aster', artifact: 'C:\\Models\\Aster.gguf' }], 'C:\\Models\\Other.gguf')).toBeNull();
   });
 
   it('starts on the file a suggestion names when the repository has it, however the path is written', async () => {

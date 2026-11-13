@@ -41,15 +41,46 @@ export function fileOf(repo: RepoHit, wanted: string): HubFile | null {
   return modelFiles(repo).find((file) => file.path === wanted || leaf(file.path) === name) ?? null;
 }
 
+const WINDOWS_DRIVE = /^[A-Za-z]:\//;
+
+/** A path as a file is named on this PC: either slash, and on a Windows drive any case. */
+function fileName(path: string): string {
+  const slashes = path.replaceAll('\\', '/');
+  return WINDOWS_DRIVE.test(slashes) ? slashes.toLowerCase() : slashes;
+}
+
 /**
  * The file to start on: the one a suggestion names when the repository has it, else the quant the
- * library chose for this PC, else none (nothing fits: the person decides, knowing that).
+ * library chose for this PC unless it is `here` already, else none (nothing fits, or what fits is on
+ * this PC: the person decides, knowing that).
  */
-export function startFile(repo: RepoHit, wanted: string | null): HubFile | null {
+export function startFile(repo: RepoHit, wanted: string | null, here: (file: HubFile) => boolean = () => false): HubFile | null {
   const named = wanted === null ? null : fileOf(repo, wanted);
   if (named !== null) return named;
   const chosen = repo.fit?.chosen ?? null;
-  return chosen === null ? null : (fileOf(repo, chosen.path) ?? null);
+  const file = chosen === null ? null : fileOf(repo, chosen.path);
+  // A version that is already on this PC is no download to start on.
+  return file === null || here(file) ? null : file;
+}
+
+/** The catalog's cards, as far as a file of a repository is concerned. */
+interface CardFile {
+  readonly artifact: string;
+  readonly model_ref?: string | null | undefined;
+}
+
+/**
+ * Whether `file` of `repo` is already a card on this PC: a card that names the repository and whose
+ * file ends in the file's path, component by component (the library's own `available_row`).
+ */
+export function isOnThisPc(models: readonly CardFile[], repo: string, file: HubFile): boolean {
+  return models.some((model) => {
+    if (model.model_ref !== repo) return false;
+    const artifact = model.artifact.replaceAll('\\', '/');
+    const wanted = `/${file.path.replaceAll('\\', '/')}`;
+    // A Windows drive names its files in any case; elsewhere the case is the name's.
+    return WINDOWS_DRIVE.test(artifact) ? artifact.toLowerCase().endsWith(wanted.toLowerCase()) : artifact.endsWith(wanted);
+  });
 }
 
 /** The quantisation of a file in words a person knows, else the file's own name. */
@@ -173,6 +204,16 @@ export function fileHere(job: JobSnapshot): string | null {
   const code: unknown = Reflect.get(job.result, 'error_code');
   const path: unknown = Reflect.get(job.result, 'path');
   return code === 'model_file_here' && typeof path === 'string' && path !== '' ? path : null;
+}
+
+/**
+ * The card whose model is the file `path`, so that a download that found its file says which card
+ * it is before anything is added; `null` when no card names it. The library's refusal of a second
+ * card (`model_file_taken`) stays the rule: this only lets the panel say it first.
+ */
+export function cardOfFile<T extends { readonly artifact: string; readonly key: string }>(models: readonly T[], path: string): T | null {
+  const wanted = fileName(path);
+  return models.find((model) => model.artifact !== '' && fileName(model.artifact) === wanted) ?? null;
 }
 
 export function endingOf(job: JobSnapshot): Ending {

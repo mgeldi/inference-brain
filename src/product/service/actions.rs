@@ -197,15 +197,7 @@ impl ProductService {
         // opened: the tool reads the file for seconds, and no catalog edit waits for it.
         let draft = &self.with_poly_tokenizer(draft, job)?;
         let mut operation = self.begin(pin)?;
-        // The same file a second time gave a second card (`…-2`) with no word.
-        if draft.model_ref.is_none()
-            && let Some(key) = holder_of_file(&operation.text()?, &draft.artifact, &draft.key)
-        {
-            return Err(ProductError::ModelFileTaken {
-                path: draft.artifact.clone(),
-                key,
-            });
-        }
+        refuse_taken_file(&operation.text()?, draft)?;
         // The row says what the file says it is: its quantisation is in its header, and the name
         // and the repository of a file the library ships are the library's.
         let draft = with_library_name(with_file_quant(draft.clone()));
@@ -339,6 +331,19 @@ pub(super) fn registered_artifact(text: &str, key: &str) -> Option<PathBuf> {
     } else {
         PathBuf::from(model_dir).join(artifact)
     })
+}
+
+/// The same file a second time gave a second card (`…-2`) with no word: refused, whether the
+/// draft names where the file came from (`model_ref`, a Hugging Face download added as it is) or
+/// not (a file on this PC). A reference with no file here, a model the engine fetches, holds none.
+pub(super) fn refuse_taken_file(text: &str, draft: &ModelDraft) -> Result<(), ProductError> {
+    match holder_of_file(text, &draft.artifact, &draft.key) {
+        Some(key) => Err(ProductError::ModelFileTaken {
+            path: draft.artifact.clone(),
+            key,
+        }),
+        None => Ok(()),
+    }
 }
 
 /// The key of the card, other than `key`, whose model is the file `artifact`: a row that is not

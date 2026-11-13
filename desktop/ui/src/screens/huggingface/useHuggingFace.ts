@@ -16,9 +16,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { JobId, JobSnapshot } from '../../api';
 import { DownloadResultSchema, SearchHitsSchema, type DownloadResult, type RepoHit, type SearchHits } from '../../api/huggingface';
 import { useApi, useAppState, useStore } from '../../app/AppContext';
+import { holderOf } from '../models/addModel';
 import { useRunAction, wordsOfRejection } from '../models/jobs';
 import { rememberDownload } from '../models/downloadRecord';
-import { addDraft, downloadsOf, fileHere, fileOf, isRunning, labelParts, registerDraft, repoOf, runningDownload, startFile, tooLarge, type PartDownload } from './model';
+import { addDraft, downloadsOf, fileHere, fileOf, isOnThisPc, isRunning, labelParts, registerDraft, repoOf, runningDownload, startFile, tooLarge, type PartDownload } from './model';
 import { useHubToken, type HubToken } from './useHubToken';
 
 /** What the person sees of a search. */
@@ -35,6 +36,8 @@ export type AddState =
   | { readonly phase: 'waiting' }
   | { readonly phase: 'adding' }
   | { readonly phase: 'added'; readonly key: string; readonly name: string }
+  /** The file is already the model of the card `key`: the library refused a second card for it. */
+  | { readonly phase: 'taken'; readonly key: string; readonly name: string }
   | { readonly phase: 'failed'; readonly words: string };
 
 /** The download in view. `file` and `quant` are what it was asked for (empty for one picked up again). */
@@ -173,13 +176,14 @@ export function useHuggingFace({ onAdded, visible = true }: Options = {}): Huggi
   const hasEngine = (product?.runtimes.length ?? 0) > 0;
   const taken = useMemo(() => new Set(product?.catalog.models.map((model) => model.key) ?? []), [product]);
 
+  const cards = product?.catalog.models;
   const openRepo = useCallback((repo: RepoHit, file: string | null = null): void => {
     setOpenId(repo.repo);
     setReturnTo(null);
-    setChosen(startFile(repo, file)?.path ?? null);
+    setChosen(startFile(repo, file, (candidate) => isOnThisPc(cards ?? [], repo.repo, candidate))?.path ?? null);
     setStartWords(null);
     setLargeConfirmed(false);
-  }, []);
+  }, [cards]);
 
   // A search ends: its hits (and, for a suggestion, the repository it asked for), or its words.
   useEffect(() => {
@@ -359,7 +363,9 @@ export function useHuggingFace({ onAdded, visible = true }: Options = {}): Huggi
       say({ phase: 'adding' });
       const outcome = await runAction({ action: 'register_model', draft });
       if (!outcome.ok) {
-        say({ phase: 'failed', words: outcome.words });
+        const holder = holderOf(outcome.result);
+        const name = product?.catalog.models.find((model) => model.key === holder)?.display_name ?? holder;
+        say(holder === null || name === null ? { phase: 'failed', words: outcome.words } : { phase: 'taken', key: holder, name });
         return;
       }
       say({ phase: 'added', key: draft.key, name: draft.display_name });
