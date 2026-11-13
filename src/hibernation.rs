@@ -479,7 +479,9 @@ impl Hibernation {
     /// still says sleeping, waking or loading — for that launch or a stale one — is set loaded on
     /// it, so no request wakes another model over the one that serves. A routed switch's fence,
     /// a lease, a stop and an unavailable model are left as they are: those states are someone
-    /// else's to end. Answers whether the gate moved.
+    /// else's to end. A gate that stood on another model moves its epoch, so a request admitted
+    /// for that model (a wake claimed for it) hears the authority moved and is routed again,
+    /// instead of being forwarded to the model that runs. Answers whether the gate moved.
     pub(crate) fn adopt_running(&self, target: RememberedTarget) -> bool {
         let mut state = self.shared.lock_recover();
         let now = (self.clock)();
@@ -490,6 +492,13 @@ impl Hibernation {
             );
         if !stale {
             return false;
+        }
+        let other_model = state
+            .target
+            .as_ref()
+            .is_none_or(|old| old.command.model_key != target.command.model_key);
+        if other_model {
+            state.epoch = state.epoch.wrapping_add(1);
         }
         state.target = Some(target);
         state.phase = Phase::Loaded;

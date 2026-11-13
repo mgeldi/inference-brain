@@ -44,3 +44,33 @@ fn a_fence_a_lease_and_a_stop_keep_their_own_word() {
     assert!(!state.adopt_running(named("serving")));
     assert_eq!(state.target().unwrap().command.model_key, "fixture");
 }
+
+/// A wake claimed for the model the gate slept on, while another model already runs: the gate
+/// moves to the model that runs with a new epoch, so the waiter hears the authority moved and is
+/// routed again rather than forwarded to a model it did not name. The same model keeps the epoch.
+#[test]
+fn a_wake_claimed_for_one_model_is_not_forwarded_to_another() {
+    let (state, _) = fixture();
+    state.loading(named("asleep"));
+    state.return_to_sleep();
+    let mut waiting = state.admit(Port::from(8081)).unwrap();
+    assert!(waiting.claim_wake().unwrap().is_some());
+
+    assert!(state.adopt_running(named("serving")));
+
+    assert!(
+        waiting.try_start().is_err(),
+        "the wake for `asleep` is not served by `serving`"
+    );
+
+    let (state, _) = fixture();
+    state.loading(named("same"));
+    state.return_to_sleep();
+    let mut waiting = state.admit(Port::from(8081)).unwrap();
+    assert!(waiting.claim_wake().unwrap().is_some());
+    assert!(state.adopt_running(named("same")));
+    assert!(
+        waiting.try_start().unwrap().is_some(),
+        "the model it named runs"
+    );
+}
