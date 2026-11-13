@@ -133,7 +133,7 @@ export const modelDetailDe: Catalog['modelDetail'] = {
   },
   /** Die eigenen Ablehnungen eines Roharguments (WIN-272); die Worte einer Engine kommen roh. */
   rawRefusal: {
-    raw_listen: '`{option}` geht nicht: Inference Brain legt fest, wo die Engine lauscht (bei jedem Start ein eigener Port). Aus den Rohargumenten entfernen.',
+    raw_listen: '`{option}` geht nicht: Inference Brain legt den Port fest, auf dem die Engine lauscht (bei jedem Start ein eigener). Aus den Rohargumenten entfernen.',
     raw_memory: '`{option}` geht nicht: Das Gedächtnis stellt der Regler „Gedächtnis“ ein. Aus den Rohargumenten entfernen und dort einstellen.',
     raw_model_file: '`{option}` geht nicht: Die Modelldatei ist die Datei dieses Modells, Inference Brain übergibt sie selbst. Aus den Rohargumenten entfernen.',
     raw_unknown_option: '`{option}` kennt die installierte Engine nicht und würde damit nicht starten. Schreibweise prüfen oder entfernen.',

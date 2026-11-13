@@ -1,9 +1,13 @@
 //! The options of a launch that Inference Brain sets itself, and that a row's raw arguments
-//! therefore cannot state: where the engine listens (the gateway gives it a private port and the
-//! loopback host at every start), the memory (the row's `context`, which the adapter writes and
+//! therefore cannot state: the port the engine listens on (the gateway gives it a private port at
+//! every start), the memory (the row's `context`, which the adapter writes and
 //! after which it drops every other context option of the row), and the model file (the row's
 //! `file`). A raw argument for one of them is dropped or rewritten at the start, so the window that
 //! accepted it would show a launch that does not run (WIN-225).
+//!
+//! The host option is not one of them: the start reads it as the host the gateway's public port
+//! binds (`Listen::public_host`), so `--host 0.0.0.0` in the raw arguments is how the port is made
+//! reachable from the home network, and it is accepted.
 //!
 //! The one rule, read from the engine's data (`EngineSpec::listen`, the knob whose row key is the
 //! context, the artifact's model options), never from a list per call site. Start at
@@ -18,7 +22,7 @@ use crate::launch::argv::matches_option;
 /// What sets a managed option.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum ManagedBy {
-    /// The gateway: the host and port the engine listens on.
+    /// The gateway: the port the engine listens on.
     Listen,
     /// The Memory control: the row's `context`.
     Memory,
@@ -30,7 +34,7 @@ pub(crate) enum ManagedBy {
 #[derive(Clone, Debug, PartialEq, Eq, thiserror::Error)]
 pub(crate) enum ManagedArgument {
     #[error(
-        "the raw argument `{option}` is refused: Inference Brain sets where the engine listens (the gateway gives it a private port at every start). Remove it from the raw arguments"
+        "the raw argument `{option}` is refused: Inference Brain sets the port the engine listens on (the gateway gives it a private port at every start). Remove it from the raw arguments"
     )]
     Listen { option: String },
     #[error(
@@ -56,7 +60,8 @@ impl ManagedArgument {
 
 /// The options of `spec` that Inference Brain sets itself, each with what sets it.
 fn managed_options(spec: &EngineSpec) -> impl Iterator<Item = (ManagedBy, &'static str)> {
-    let listen = [spec.listen.host_flag, spec.listen.port_flag]
+    // The host flag is the gateway's public host, read at the start, so it stays the row's own.
+    let listen = [spec.listen.port_flag]
         .into_iter()
         .filter(|flag| !flag.is_empty())
         .map(|flag| (ManagedBy::Listen, flag));
@@ -99,19 +104,13 @@ mod tests {
     }
 
     #[test]
-    fn the_listen_options_the_memory_and_the_model_file_are_refused() {
+    fn the_port_the_memory_and_the_model_file_are_refused() {
         let spec = BackendKind::LlamaCpp.spec();
         for (typed, expected) in [
             (
                 &["--threads", "6", "--port", "9999"][..],
                 ManagedArgument::Listen {
                     option: "--port".into(),
-                },
-            ),
-            (
-                &["--host=0.0.0.0"],
-                ManagedArgument::Listen {
-                    option: "--host".into(),
                 },
             ),
             (
@@ -164,6 +163,30 @@ mod tests {
             ),
             None
         );
+    }
+
+    /// The host option makes the gateway's public port reachable from the home network, so it is
+    /// accepted; the plan reads it as the public host (`launcher::plan` tests) and a bind on
+    /// `0.0.0.0` is what the gateway read reports as `lan_exposed` (`gateway_read_tests`).
+    #[test]
+    fn the_host_option_is_accepted_so_the_port_can_be_exposed() {
+        for kind in BackendKind::ALL {
+            let spec = kind.spec();
+            let flag = spec.listen.host_flag;
+            if flag.is_empty() {
+                continue;
+            }
+            let split = args(&[flag, "0.0.0.0"]);
+            let inline = vec![format!("{flag}=0.0.0.0")];
+            for typed in [split, inline] {
+                assert_eq!(
+                    managed_option(spec, &typed, &[]),
+                    None,
+                    "{}: {typed:?}",
+                    kind.as_str()
+                );
+            }
+        }
     }
 
     #[test]

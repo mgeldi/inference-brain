@@ -1557,7 +1557,13 @@ is constant time over the whole presented value, the length difference included.
   honoured for a loopback bind only: a non-loopback bind of an open port is not
   published, and the refused load names the key. A non-loopback bind **with**
   a token is published, and `GET /gateway` on the control socket says so —
-  `address`, `port`, `auth`, `lan_exposed`, never the token.
+  `address`, `port`, `auth`, `lan_exposed`, never the token. The bind is the
+  host option of the row's `args`: `--host 0.0.0.0` (in the window, the
+  model's raw arguments) binds the model's public port on every interface,
+  while the engine itself stays on the loopback behind its private port. The
+  window accepts the host option and refuses only the port option, which the
+  gateway sets at every start; an engine whose adapter refuses `--host`
+  everywhere is served on the loopback only.
 - **One client, one /64**: the per-address connection caps and
   the body share key on the IPv6 **/64**, not the exact address, so rotating
   temporary addresses buys no new allowance. Which cap applies is read off the

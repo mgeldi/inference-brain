@@ -147,7 +147,7 @@ export const settingsDe: Catalog['settings'] = {
     lan: 'Im Heimnetz erreichbar',
     lanOff: 'Nein. Nur dieser PC erreicht die Adresse.',
     lanOn: 'Ja. Andere Geräte im Netz erreichen die Adresse mit dem Schlüssel.',
-    lanWhy: 'Die Adresse, auf der der Dienst lauscht, legen die Startargumente des Modells fest, nicht dieses Fenster.',
+    lanWhy: 'Das legen die Rohargumente des Modells fest: Mit --host 0.0.0.0 erreichen andere Geräte im Heimnetz die Adresse, mit dem Schlüssel; ohne die Option bleibt sie auf diesem PC.',
     stop: {
       title: 'Dienst beenden',
       hint: 'Beendet den Hintergrunddienst und alle Modelle, die er ausführt. Das Fenster bleibt offen; neu starten lässt er sich hier oder beim nächsten Öffnen der App.',

@@ -322,7 +322,7 @@ fn the_effective_command_is_the_start_line() {
     assert!(!line.contains("--port 18081"), "{line}");
 }
 
-/// WIN-225: a typed option the adapter owns (where the engine listens, the memory, the model file)
+/// WIN-225: a typed option the adapter owns (the port the engine listens on, the memory, the model file)
 /// was shown as the winner while the start dropped it. The preview refuses it in plain words, and
 /// the same rule refuses its save.
 #[test]
@@ -333,7 +333,6 @@ fn an_option_the_launch_sets_itself_is_refused_when_typed() {
         &["-c", "4096"],
         &["--ctx-size=4096"],
         &["-m", "other.gguf"],
-        &["--host", "0.0.0.0"],
     ] {
         let args: Vec<String> = typed.iter().map(ToString::to_string).collect();
         let refused = profile_preview_over(&case.source, "plain", &[], Some(&args));
@@ -352,6 +351,27 @@ fn an_option_the_launch_sets_itself_is_refused_when_typed() {
             "{raw:?}"
         );
     }
+}
+
+/// The host option is the gateway's public host, the one way to reach the port from the home
+/// network: typed in the raw arguments it is accepted, and the engine still listens on the loopback.
+#[test]
+fn the_host_option_is_accepted_when_typed() {
+    let case = Case::new();
+    let args: Vec<String> = ["--host", "0.0.0.0"]
+        .iter()
+        .map(ToString::to_string)
+        .collect();
+    let preview = profile_preview_over(&case.source, "plain", &[], Some(&args))
+        .expect("the host option previews");
+    let line = preview
+        .effective_args
+        .iter()
+        .filter(|span| !span.struck)
+        .map(|span| span.text.as_str())
+        .collect::<Vec<_>>()
+        .join(" ");
+    assert!(line.contains("--host 127.0.0.1 --port"), "{line}");
 }
 
 /// WIN-224: `--gibts-nicht 5` was applied without a check, the model that served was stopped, and
