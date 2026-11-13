@@ -53,7 +53,7 @@ pub(crate) fn data_places() -> Result<Vec<PathBuf>, ProductError> {
             .map_err(|error| ProductError::SocketPath(super::Cause::new(error)))?,
     );
     #[cfg(not(windows))]
-    let socket = None;
+    let socket: Option<PathBuf> = None;
     places_in(|name| std::env::var_os(name), socket.as_deref())
 }
 
