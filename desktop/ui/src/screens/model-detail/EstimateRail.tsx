@@ -48,7 +48,19 @@ interface VerdictWords {
   readonly reason: string | null;
 }
 
-export function verdictWords(rail: RailModel, i18n: I18n): VerdictWords {
+/** vLLM's own share of the card when the row states no `--gpu-memory-utilization` (`launcher::fit::share`). */
+const VLLM_DEFAULT_SHARE = 0.9;
+
+/**
+ * The engine takes a share of the card at its start, whatever the model needs (vLLM's
+ * `--gpu-memory-utilization`): the page says so, and its "no estimate" names no reason that is not
+ * this one (WIN-249: "part of the model sits in system memory" for a model wholly on the card).
+ */
+export function reservesCard(row: { readonly backend_kind: string }): boolean {
+  return row.backend_kind === 'vllm';
+}
+
+export function verdictWords(rail: RailModel, i18n: I18n, reserves = false): VerdictWords {
   const { t } = i18n;
   const verdict: VerdictModel = rail.verdict;
   const capacity = rail.capacityMib ?? 0;
@@ -90,7 +102,7 @@ export function verdictWords(rail: RailModel, i18n: I18n): VerdictWords {
         state: 'unknown',
         statement: t('modelDetail.rail.unknown'),
         meta: null,
-        reason: t(verdict.why === 'no-card' ? 'modelDetail.rail.noCard' : 'modelDetail.rail.noEstimate'),
+        reason: verdict.why === 'no-card' ? t('modelDetail.rail.noCard') : reserves ? null : t('modelDetail.rail.noEstimate'),
       };
   }
 }
@@ -201,7 +213,8 @@ export function EstimateRail({ detail }: { readonly detail: ModelDetail }) {
   const i18n = useI18n();
   const { t } = i18n;
   const { rail } = detail;
-  const words = rail === null ? null : verdictWords(rail, i18n);
+  const reserves = reservesCard(detail.row);
+  const words = rail === null ? null : verdictWords(rail, i18n, reserves);
   return (
     <Card aria-labelledby="md-rail-title" aria-busy={detail.pending}>
       <div className="flex h-(--ib-row-kv) items-center gap-2 border-b border-line px-4">
@@ -225,6 +238,7 @@ export function EstimateRail({ detail }: { readonly detail: ModelDetail }) {
             <Pools rail={rail} />
             <Verdict state={words.state} statement={words.statement} meta={words.meta ?? undefined} wrapMeta />
             {words.reason === null ? null : <Note>{words.reason}</Note>}
+            {reserves ? <Note>{t('modelDetail.rail.reservesCard', { share: i18n.format.percent(VLLM_DEFAULT_SHARE) })}</Note> : null}
             <Ways detail={detail} rail={rail} />
             {detail.error === null ? null : (
               <Note>{detail.error === '' ? t('modelDetail.rail.errorNone') : t('modelDetail.rail.error', { words: detail.error })}</Note>

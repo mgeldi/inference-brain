@@ -166,6 +166,7 @@ export const modelDetailDe: Catalog['modelDetail'] = {
     inUseMeta: 'Belegt gerade {used} von {total} der Grafikkarte; das Modell hält höchstens so viel',
     noCard: 'Die Grafikkarte ließ sich nicht lesen, es gibt also nichts, womit die Schätzung verglichen werden kann.',
     noEstimate: 'Keine Schätzung: Teile des Modells liegen im Arbeitsspeicher, oder die Größe der Datei ist nicht bekannt.',
+    reservesCard: 'vLLM nimmt sich beim Start einen festen Anteil der Grafikkarte, ohne eigene Angabe {share} (--gpu-memory-utilization), und legt Modell und Gedächtnis hinein. Darum ist die Karte fast voll, wie klein das Modell auch ist, und anderen Programmen bleibt wenig Platz.',
     fixMemory: 'Gedächtnis auf {size}',
     fixRest: 'Rest in den Arbeitsspeicher',
     fixRestDone: 'Der Rest geht in den Arbeitsspeicher',

@@ -165,6 +165,7 @@ export const modelDetail = {
     inUseMeta: 'In use now: {used} of {total} on the graphics card; the model holds at most that',
     noCard: 'The GPU could not be read, so there is nothing to compare the estimate with.',
     noEstimate: 'No estimate: part of the model sits in system memory, or the size of its file is not known.',
+    reservesCard: 'vLLM takes a fixed share of the graphics card when it starts, {share} unless set otherwise (--gpu-memory-utilization), and puts the model and its memory inside it. So the card is nearly full however small the model is, and other programs have little room left.',
     fixMemory: 'Memory to {size}',
     fixRest: 'Move the rest to system memory',
     fixRestDone: 'The rest goes to system memory',

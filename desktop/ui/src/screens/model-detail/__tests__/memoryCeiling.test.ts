@@ -8,7 +8,7 @@ import type { CostOption } from '../../../api/costs';
 import { createI18n } from '../../../i18n';
 import { LADDER, TOKENS_PER_K, stopsFor } from '../context';
 import { spillsInWords } from '../costs';
-import { verdictWords } from '../EstimateRail';
+import { reservesCard, verdictWords } from '../EstimateRail';
 import type { RailModel } from '../rail';
 
 const K40 = 40 * TOKENS_PER_K;
@@ -65,6 +65,18 @@ describe('the verdict words follow the figures', () => {
 
   it('has the words in German', () => {
     expect(verdictWords(rail(30.6 * GIB, 29.9 * GIB), createI18n('de')).statement).toBe('Jetzt nicht genug frei');
+  });
+});
+
+describe('an engine that takes a share of the card (WIN-249)', () => {
+  it('gives no false reason for having no estimate', () => {
+    // The vLLM page said "part of the model sits in system memory, or the size of its file is not
+    // known" for a 1.4 GB model on the card; the page names vLLM's own share of the card instead.
+    const unknown: RailModel = { ...rail(0, 0), totalMib: null, verdict: { kind: 'unknown', why: 'no-estimate' } };
+    expect(reservesCard({ backend_kind: 'vllm' })).toBe(true);
+    expect(reservesCard({ backend_kind: 'llama-cpp' })).toBe(false);
+    expect(verdictWords(unknown, createI18n('en'), true).reason).toBeNull();
+    expect(verdictWords(unknown, createI18n('en')).reason).toContain('system memory');
   });
 });
 
