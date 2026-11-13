@@ -121,6 +121,16 @@ describe('the prompt speed', () => {
     expect(promptSpeedOf([later, later, first])?.tps).toBeCloseTo(200, 6);
     expect(promptSpeedOf([first])?.tps).toBeCloseTo(25, 6);
   });
+
+  it('keeps a long first prompt beside the cached repeat that followed it (WIN-244)', () => {
+    // Swift read 1 983 new tokens at 1 824 t/s; the same prompt again read 5 new tokens in 66 ms.
+    // Activity said "Prompt 75 tokens/s": the repeat's tail alone.
+    const first = request({ prompt_tokens: 1988, cached_tokens: 5, prompt_ms: (1983 / 1824) * 1000, first: true });
+    const repeat = request({ prompt_tokens: 1988, cached_tokens: 1983, prompt_ms: 66 });
+    const figure = promptSpeedOf([first, repeat]);
+    expect(figure?.requests).toBe(2);
+    expect(figure?.tps).toBeGreaterThan(1500);
+  });
 });
 
 describe('the decode speed', () => {

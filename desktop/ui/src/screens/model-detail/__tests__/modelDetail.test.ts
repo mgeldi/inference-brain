@@ -239,6 +239,13 @@ describe('rail_matches_the_preview_numbers', () => {
     expect(rail.usedMib).toBe((running.estimate.total_mib ?? 0) + 2000);
     expect(rail.usedMib).toBeLessThanOrEqual(32_768);
   });
+
+  it('says the system memory the sidebar says, from the live host (WIN-244)', () => {
+    // The Swift page read "Grau: belegt, 25,7 GB" from its preview while the sidebar said 36,6 / 93,6.
+    const shown = preview('aster-35b-a3b');
+    const rail = railOf(shown, { plan: null, inUseMib: null, ramInUse: true, host: { totalMib: 95_846, usedMib: 37_478 } });
+    expect(rail.ram).toEqual({ totalMib: 95_846, otherMib: 37_478, inUse: true });
+  });
 });
 
 describe('the knobs a model offers', () => {

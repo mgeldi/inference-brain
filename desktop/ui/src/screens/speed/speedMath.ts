@@ -81,6 +81,9 @@ export interface PromptSpeed {
   readonly requests: number;
 }
 
+/** How many times the new tokens of all the later requests a first request must read to stay in the prompt speed. */
+export const FIRST_OUTWEIGHS = 10;
+
 /**
  * The real prefill speed of `requests`: new (uncached) prompt tokens divided by the time the
  * engine itself spent reading them, token-weighted over the whole set. A request that read nothing
@@ -88,11 +91,17 @@ export interface PromptSpeed {
  *
  * The first request of a launch is left out while another one read something: its prompt time
  * holds the engine's warm-up, and short prompts weigh it many times over (a Strata model that read
- * at 190-200 t/s showed 30). Alone it is still the only figure there is.
+ * at 190-200 t/s showed 30). A first request that read {@link FIRST_OUTWEIGHS} times what all the
+ * others read stays in: a long prompt outweighs the warm-up, and the few new tokens of a cached
+ * repeat are no prompt speed of their own (Activity said 75 t/s for a prompt read at 1 824 t/s).
+ * Alone it is still the only figure there is.
  */
 export function promptSpeedOf(all: readonly SpeedRequest[]): PromptSpeed | null {
+  const readable = (request: SpeedRequest): number => (readMsOf(request) === null ? 0 : newTokensOf(request));
   const warm = all.filter((request) => request.first !== true);
-  const requests = warm.some((request) => newTokensOf(request) > 0 && readMsOf(request) !== null) ? warm : all;
+  const warmTokens = warm.reduce((sum, request) => sum + readable(request), 0);
+  const firstTokens = all.reduce((sum, request) => sum + (request.first === true ? readable(request) : 0), 0);
+  const requests = warmTokens > 0 && firstTokens < FIRST_OUTWEIGHS * warmTokens ? warm : all;
   let newTokens = 0;
   let readMs = 0;
   let prompts = 0;

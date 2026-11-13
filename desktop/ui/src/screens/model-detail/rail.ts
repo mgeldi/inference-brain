@@ -82,9 +82,21 @@ export interface RailContext {
   readonly inUseMib: number | null;
   /** A model runs and the host names none of its system memory: the host's use is not "other programs" alone. */
   readonly ramInUse: boolean;
+  /**
+   * The host's memory on the live dashboard, the figures the sidebar meter says: the rail's system
+   * memory reads these when they are there, so one figure has one value. `null` falls back to the preview's.
+   */
+  readonly host?: { readonly totalMib: number; readonly usedMib: number } | null;
 }
 
 const NO_CONTEXT: RailContext = { plan: null, inUseMib: null, ramInUse: false };
+
+function ramOf(preview: ProfilePreview, context: RailContext): RailModel['ram'] {
+  const { ram } = preview;
+  if (context.host != null) return { totalMib: context.host.totalMib, otherMib: Math.max(0, context.host.usedMib), inUse: context.ramInUse };
+  const otherMib = ram.total_mib !== null && ram.free_mib !== null ? Math.max(0, ram.total_mib - ram.free_mib) : 0;
+  return { totalMib: ram.total_mib, otherMib, inUse: context.ramInUse };
+}
 
 function verdictOf(preview: ProfilePreview): VerdictModel {
   const { verdict, estimate, gpu } = preview;
@@ -115,7 +127,7 @@ function carve(parts: Readonly<Record<RailPart, number>>, over: number): Readonl
 }
 
 export function railOf(preview: ProfilePreview, context: RailContext = NO_CONTEXT): RailModel {
-  const { estimate, gpu, ram } = preview;
+  const { estimate, gpu } = preview;
   // The card's use stands in for the model only where there is no estimate. Beside an estimate that
   // use holds this model's own part, which the preview already bounds (`held_by_model_mib`): adding
   // it would count the model twice, so the other programs are what the preview leaves of the card.
@@ -144,10 +156,6 @@ export function railOf(preview: ProfilePreview, context: RailContext = NO_CONTEX
     parts,
     drawn,
     verdict,
-    ram: {
-      totalMib: ram.total_mib,
-      otherMib: ram.total_mib !== null && ram.free_mib !== null ? Math.max(0, ram.total_mib - ram.free_mib) : 0,
-      inUse: context.ramInUse,
-    },
+    ram: ramOf(preview, context),
   };
 }
