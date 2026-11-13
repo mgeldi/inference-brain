@@ -13,21 +13,39 @@ export function gbText(i18n: I18n, gb: number): string {
 }
 
 /**
- * Parts in MiB as GB to one decimal that add up to their sum rounded the same way: each part is
- * rounded down and the tenths left over go to the parts with the largest remainders. A legend whose
- * parts were rounded each on its own read "30,2" over "27,8 + 2,5" (WIN-290).
+ * Parts in MiB as GB to one decimal that add up to their sum rounded the same way. The first part,
+ * the model's where there is one, keeps its own rounding: it is the figure the window says of the
+ * model in words beside the legend ({@link gbFromMib}), and a legend that moved it read "Modell
+ * 28,0" over "hält gerade 27,9" (WIN-302). The tenths left of the rounded sum go to the other parts,
+ * each rounded down and the rest to the largest remainders. A legend whose parts were rounded each
+ * on its own read "30,2" over "27,8 + 2,5" (WIN-290).
  */
 export function tenthsOf(partsMib: readonly number[]): number[] {
   const scaled = partsMib.map((mib) => (Math.max(0, mib) / MIB_PER_GIB) * 10);
-  const tenths = scaled.map((value) => Math.floor(value));
-  let left = Math.round(scaled.reduce((sum, value) => sum + value, 0)) - tenths.reduce((sum, value) => sum + value, 0);
+  const [first, ...rest] = scaled;
+  if (first === undefined) return [];
+  const head = Math.round(first);
+  const sum = Math.round(scaled.reduce((total, value) => total + value, 0));
+  return [head, ...apportioned(rest, sum - head)].map((value) => value / 10);
+}
+
+/** `scaled` as whole numbers that add up to `total`: rounded down, then a unit to the largest remainders (or off the smallest). */
+function apportioned(scaled: readonly number[], total: number): number[] {
+  const units = scaled.map((value) => Math.floor(value));
   const order = scaled.map((value, index) => ({ index, rest: value - Math.floor(value) })).sort((a, b) => b.rest - a.rest);
+  let left = total - units.reduce((sum, value) => sum + value, 0);
   for (const { index } of order) {
     if (left <= 0) break;
-    tenths[index] = (tenths[index] ?? 0) + 1;
+    units[index] = (units[index] ?? 0) + 1;
     left -= 1;
   }
-  return tenths.map((value) => value / 10);
+  for (const { index } of [...order].reverse()) {
+    if (left >= 0) break;
+    if ((units[index] ?? 0) <= 0) continue;
+    units[index] = (units[index] ?? 0) - 1;
+    left += 1;
+  }
+  return units;
 }
 
 /** {@link gbText} of a size in MiB, the unit of the daemon's memory figures. */

@@ -26,6 +26,19 @@ describe('parts that add up to the head (WIN-290)', () => {
     expect([model, other]).toEqual([27.8, 2.4]);
   });
 
+  it('keeps the first part, the model, at its own rounding, the figure said of it in words (WIN-302)', () => {
+    // 27.945 GB of model beside 1.83 GB of other programs: the largest remainder gave the model the
+    // tenth (28.0) while the line said 27.9. The model keeps 27.9, the other programs take the tenth.
+    const model = 27.945 * 1024;
+    expect(gbFromMib(createI18n('en'), model)).toBe(gbText(createI18n('en'), 27.9));
+    expect(tenthsOf([model, 1.83 * 1024])).toEqual([27.9, 1.9]);
+    // WIN-301: the need of 46.84 GB is 46.8 in the line and in the legend, the rest takes the tenth.
+    const [need = 0, rest = 0] = tenthsOf([46.84 * 1024, 16.52 * 1024]);
+    expect([need, rest]).toEqual([46.8, 16.6]);
+    // The first part rounded up leaves the others the tenths that are left of the sum.
+    expect(tenthsOf([0.06 * 1024, 0.04 * 1024, 0.04 * 1024])).toEqual([0.1, 0, 0]);
+  });
+
   it('leaves parts that already add up as they round each on their own', () => {
     expect(tenthsOf([1024, 2048])).toEqual([1, 2]);
     expect(tenthsOf([])).toEqual([]);
