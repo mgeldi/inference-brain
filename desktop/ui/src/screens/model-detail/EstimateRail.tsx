@@ -146,20 +146,11 @@ function figureWords(rail: RailModel, i18n: I18n): VerdictWords {
     };
   }
   // The figures the head and the legend say, in tenths: what stays free is the card less the head.
-  // The need is placed on the card less its screen reserve; while other programs hold more than
-  // that reserve, the need and their use pass the card, and the page says so (WIN-301).
+  // The plan is the daemon's fit verdict and the page keeps it: the head is drawn within the card
+  // (`railOf`), so a fitting need reads "Passt", with 0,0 free where it takes the rest (WIN-301).
   const [model = 0, other = 0] = tenthsOf([rail.modelMib ?? 0, rail.otherMib]).map((gb) => Math.round(gb * 10));
-  const capacity = tenths(rail.capacityMib ?? 0);
-  const free = capacity - (model + other);
+  const free = tenths(rail.capacityMib ?? 0) - (model + other);
   const gb = (count: number): string => gbText(i18n, Math.max(0, count) / 10);
-  if (free < 0) {
-    return {
-      state: 'half',
-      statement: t('modelDetail.rail.tight'),
-      meta: t('modelDetail.rail.tightMeta', { need: gb(model), free: gb(capacity - other), total: gb(capacity) }),
-      reason: null,
-    };
-  }
   return {
     state: plan.verdict === 'gpu' ? 'ready' : 'half',
     statement: t('modelDetail.rail.fits'),

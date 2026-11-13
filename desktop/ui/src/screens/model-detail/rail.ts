@@ -135,8 +135,13 @@ function figureOf(preview: ProfilePreview, context: RailContext): { readonly mod
     return { modelMib: Math.min(card.usedMib, Math.max(0, card.modelMib)), usedMib: card.usedMib, measured: true };
   }
   if (preview.estimate.total_mib !== null || context.plan === null) return null;
+  // A plan is a need the daemon judged to fit (`planOf`), and the window never overrides that
+  // verdict: a need placed on the card less its screen reserve, beside other programs that hold
+  // more than that reserve now, is drawn in what the card has left, as the engine places it (WIN-301).
   const otherMib = otherOnCard(preview);
-  return { modelMib: context.plan.cardMib, usedMib: context.plan.cardMib + otherMib, measured: false };
+  const total = preview.gpu.total_mib;
+  const modelMib = total === null ? context.plan.cardMib : Math.min(context.plan.cardMib, Math.max(0, total - otherMib));
+  return { modelMib, usedMib: modelMib + otherMib, measured: false };
 }
 
 function verdictOf(preview: ProfilePreview): VerdictModel {
