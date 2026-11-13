@@ -9,7 +9,8 @@
 //! where the header is the whole of what the client claims to be addressed as. A request that
 //! carries an `Origin` (a browser) is held to the same name rule (R-M3-39); a request without
 //! one is not refused for that, and the port answers no CORS preflight — `OPTIONS` rides the
-//! existing method path and no `Access-Control-*` header is ever sent.
+//! existing method path and no `Access-Control-*` header is ever sent (an engine's own are
+//! stripped from its answer by `forward`).
 //!
 //! The check runs **after the head and before the body is read** (BC-11): a peer the port will
 //! not serve never charges the body budget, takes a queue place, or dials the backend. The

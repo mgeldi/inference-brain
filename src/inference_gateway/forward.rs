@@ -106,7 +106,7 @@ async fn proxy_worker(
         }
     };
     let (mut parts, incoming) = response.into_parts();
-    remove_hop_headers(&mut parts.headers);
+    answer_headers(&mut parts.headers);
     if let Some(meter) = meter.as_mut() {
         meter.answered(parts.status.as_u16());
     }
@@ -208,6 +208,24 @@ pub(super) fn backend_request(
     Ok(hyper::Request::from_parts(parts, body))
 }
 
+/// The headers of the backend's answer as the client gets them: the hop headers removed, and
+/// **every `Access-Control-*` header** the engine sends (WIN-190). llama.cpp answers a request
+/// that carries an `Origin` with `access-control-allow-origin` set to that origin (and
+/// `allow-credentials`), which would let any page on a loopback origin read the model's answers
+/// of an open port; this port answers no CORS preflight and sends no such header, whatever the
+/// engine behind it does.
+fn answer_headers(headers: &mut hyper::HeaderMap) {
+    remove_hop_headers(headers);
+    let cors: Vec<hyper::header::HeaderName> = headers
+        .keys()
+        .filter(|name| name.as_str().starts_with("access-control-"))
+        .cloned()
+        .collect();
+    for name in cors {
+        headers.remove(name);
+    }
+}
+
 /// The hop-by-hop headers, as `Connection` names them and as the fixed list states them.
 fn remove_hop_headers(headers: &mut hyper::HeaderMap) {
     if let Some(connection) = headers
@@ -227,5 +245,44 @@ fn remove_hop_headers(headers: &mut hyper::HeaderMap) {
         "upgrade",
     ] {
         headers.remove(name);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::answer_headers;
+    use hyper::HeaderMap;
+    use hyper::header::HeaderValue;
+
+    /// WIN-190: an engine's CORS headers never reach the client of the public port; the rest of
+    /// its answer's headers do.
+    #[test]
+    fn the_engines_cors_headers_are_stripped_from_its_answer() {
+        let mut headers = HeaderMap::new();
+        for (name, value) in [
+            ("access-control-allow-origin", "http://localhost:3000"),
+            ("access-control-allow-credentials", "true"),
+            ("access-control-allow-methods", "GET, POST"),
+            ("access-control-allow-headers", "*"),
+            ("Access-Control-Expose-Headers", "x-anything"),
+            ("content-type", "application/json"),
+            ("server", "llama.cpp"),
+            ("keep-alive", "timeout=5"),
+        ] {
+            headers.insert(
+                hyper::header::HeaderName::from_bytes(name.as_bytes()).unwrap(),
+                HeaderValue::from_static(value),
+            );
+        }
+        answer_headers(&mut headers);
+        assert!(
+            headers
+                .keys()
+                .all(|name| !name.as_str().starts_with("access-control-")),
+            "{headers:?}"
+        );
+        assert_eq!(headers.get("content-type").unwrap(), "application/json");
+        assert_eq!(headers.get("server").unwrap(), "llama.cpp");
+        assert!(headers.get("keep-alive").is_none(), "hop headers still go");
     }
 }

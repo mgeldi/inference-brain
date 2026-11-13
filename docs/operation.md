@@ -1523,8 +1523,8 @@ is constant time over the whole presented value, the length difference included.
   nothing, which is why a `gateway_allowed_hosts` entry of spaces is refused at
   the load (M-5). A request that carries an `Origin` is held to the same name
   rule (R-M3-39); a request without one is not refused for that, and the port
-  answers no CORS preflight (no `Access-Control-*` header, `OPTIONS` rides the
-  existing method path — in token mode a preflight, which carries no
+  answers no CORS preflight (no `Access-Control-*` header — an engine's own are
+  stripped from its answer — and `OPTIONS` rides the existing method path — in token mode a preflight, which carries no
   credentials, is answered 401, and an HTTP/1.0 request without a `Host` is 403
   even with a valid token: M-7). The refusals reach the event log as
   `gateway_auth_rejected` and `gateway_host_forbidden`, each at most once a

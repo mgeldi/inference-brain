@@ -1574,7 +1574,9 @@ Two sentences the rules owe the operator (R-M3-39 as written). With
 `http://localhost:<any port>` or `http://127.0.0.1:<any port>`, because the port
 of the header is never compared: another web app on this machine can send simple
 POSTs to an open port. It cannot read the answer (no `Access-Control-*` header is
-ever sent), and a model switch it triggers is rate limited (R-M3-46) — the mode
+ever sent: the ones an engine puts on its own answer — llama.cpp echoes the
+request's `Origin` with `allow-credentials` — are removed before the answer leaves
+the port, the answer to a forwarded `OPTIONS` included), and a model switch it triggers is rate limited (R-M3-46) — the mode
 is the loopback-only one, which is what `off` is for. And in token mode the token
 is asked **first**: a CORS preflight, which carries no credentials, is answered
 401, and an HTTP/1.0 request without a `Host` is 403 even with a valid token
