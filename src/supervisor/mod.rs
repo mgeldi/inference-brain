@@ -391,12 +391,30 @@ impl Supervisor {
         // second as its `created`, and nothing else moves that number (R-M3-27).
         self.catalog_loaded_at = crate::clock::unix_seconds();
         self.forget_all_kept_secrets();
+        self.forget_gone_model();
         // The published view is built from the catalog that is gone, so the new one goes out with
         // this install: the public port's knowledge of the models, their names and their roles
         // moves with the catalog, not with the next launch. The launch epoch does not move, and
         // this publish does: the version is what tells the two views apart.
         self.publish_routing_view();
         Ok(())
+    }
+
+    /// A row the new catalog no longer has is not remembered (WIN-273): neither by the gate, which
+    /// would wake it and whose `remembered_model` the window's Start offers, nor by the last-model
+    /// file a restart reads.
+    fn forget_gone_model(&self) {
+        let config = &self.config;
+        self.sleep
+            .admission()
+            .forget_gone_target(|key| config.model(key).is_none());
+        if self
+            .last_model_file
+            .as_deref()
+            .is_some_and(|path| crate::last_model::names_a_gone_model(path, config))
+        {
+            self.forget_last_model_file();
+        }
     }
 
     /// Forgets every secret the daemon kept: what each model slot holds, and what a stop parked

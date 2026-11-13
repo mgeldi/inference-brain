@@ -92,6 +92,17 @@ describe('the start page of a catalog with a model that is not loaded', () => {
     expect(head.label).toBe('Not set up yet');
   });
 
+  it('does not offer a remembered model the catalog no longer has (WIN-273)', async () => {
+    const { dashboard, live } = await idle((status) => ({
+      ...fresh(status),
+      last_event: 'model_stopped',
+      hibernation: { ...status.hibernation, remembered_model: 'removed-row' },
+    }));
+
+    expect(live.model?.key).toBe('aster-35b-a3b');
+    expect(startTarget(live, dashboard)).toBe('aster-35b-a3b');
+  });
+
   it('does not name a model while one runs or loads: the model the state is about stays', async () => {
     const scenario = await loadScenario('ready');
     const live = liveStateOf({ connection: scenario.connection, dashboard: scenario.dashboard, product: scenario.product });

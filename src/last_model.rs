@@ -66,6 +66,12 @@ pub(crate) fn remember_last_model(path: &Path, model: &str) -> Result<(), Rememb
     })
 }
 
+/// Whether the file names a model `config` no longer has (WIN-273): a removed row is not the model
+/// a restart, or the window's Start, offers.
+pub(crate) fn names_a_gone_model(path: &Path, config: &Config) -> bool {
+    read_last_model(path).is_some_and(|model| config.model(&model).is_none())
+}
+
 /// Removes the file so a restart loads the catalog default. An absent file is the goal reached.
 pub(crate) fn forget_last_model(path: &Path) -> std::io::Result<()> {
     match fs::remove_file(path) {

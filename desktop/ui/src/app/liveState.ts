@@ -289,7 +289,9 @@ export function liveStateOf(input: {
   const resolved = kind === 'stopped' && !isSetUp(dashboard, product) ? 'none' : kind;
   // Set up, nothing loaded and nothing remembered: the state is still about a model, the one a
   // start would load. It is "not loaded"; a model that the owner stopped on purpose is "stopped".
-  const idleKey = resolved === 'stopped' && model === null ? configuredModel(dashboard) : null;
+  // A remembered model the catalog no longer has is not what a start would load (WIN-273).
+  const known = model !== null && dashboard.models.models.some((row) => row.key === model.key);
+  const idleKey = resolved === 'stopped' && !known ? configuredModel(dashboard) : null;
   if (idleKey !== null) {
     const label = dashboard.status.last_event === 'model_stopped' ? LABEL.stopped : 'state.notLoaded';
     return of('stopped', shown(dashboard, idleKey), detailsOf('stopped', dashboard), label);

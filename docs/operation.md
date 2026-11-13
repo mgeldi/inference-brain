@@ -856,7 +856,10 @@ loaded, and the first inference request loads it as a wake does (its
 credentials are read then). This is what the app's start at login and a Quit
 followed by a relaunch leave: neither is a stop, so the port does not answer
 `stopped_by_user`. A model you unloaded is not parked: its port keeps
-answering `stopped_by_user` until a start.
+answering `stopped_by_user` until a start. A model removed from the catalog is
+forgotten when the new catalog is installed: the last-model file that names it
+is removed and a port that sleeps on it stops, so neither a restart nor the
+window's Start offers it again.
 `--release-stderr` points the daemon's standard error at the null device once it serves; the app
 passes it, because it reads the stream through a pipe only to learn why a start failed (see
 `daemon-start.log` under "Desktop app"). With it, and a log folder, the daemon leaves its last

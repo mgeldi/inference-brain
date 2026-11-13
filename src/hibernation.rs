@@ -534,6 +534,31 @@ impl Hibernation {
         }
         loading
     }
+    /// The catalog lost the row the gate remembers while nothing runs (WIN-273): the gate forgets
+    /// it, so no request wakes and no Start offers a model that is gone. A sleep on it becomes
+    /// `Stopped`; a gate that runs, loads or stands under a fence is left as it is. Returns whether
+    /// it forgot.
+    pub(crate) fn forget_gone_target(&self, gone: impl Fn(&str) -> bool) -> bool {
+        let mut state = self.shared.lock_recover();
+        let idle = matches!(
+            state.phase,
+            Phase::Stopped | Phase::Sleeping | Phase::Unavailable
+        ) && state.fence_owner.is_none();
+        let forget = idle
+            && state
+                .target
+                .as_ref()
+                .is_some_and(|target| gone(&target.command.model_key));
+        if forget {
+            state.epoch = state.epoch.wrapping_add(1);
+            state.target = None;
+            state.conversation_kept = false;
+            if state.phase == Phase::Sleeping {
+                state.phase = Phase::Stopped;
+            }
+        }
+        forget
+    }
     pub(crate) fn return_to_sleep(&self) {
         let mut state = self.shared.lock_recover();
         state.ready_at = None;
@@ -1096,6 +1121,23 @@ mod tests {
 
         let (serving, _) = fixture();
         assert!(!serving.park_after_failed_load(fallback));
+        assert_eq!(serving.phase(), Phase::Loaded);
+    }
+    /// WIN-273: a sleep on a row the catalog lost forgets it and stops; a kept row and a model
+    /// that serves are left as they are.
+    #[test]
+    fn a_gone_row_is_forgotten_by_an_idle_gate_and_a_serving_one_is_kept() {
+        let gate = Hibernation::new(HibernationPolicy::default());
+        assert!(gate.park(remembered_target()));
+        let key = gate.target().unwrap().command.model_key;
+        assert!(!gate.forget_gone_target(|_| false), "a kept row stays");
+        assert_eq!(gate.phase(), Phase::Sleeping);
+        assert!(gate.forget_gone_target(|gone| gone == key));
+        assert_eq!(gate.phase(), Phase::Stopped);
+        assert!(gate.target().is_none());
+
+        let (serving, _) = fixture();
+        assert!(!serving.forget_gone_target(|_| true));
         assert_eq!(serving.phase(), Phase::Loaded);
     }
     #[test]
