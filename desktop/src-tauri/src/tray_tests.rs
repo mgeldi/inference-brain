@@ -21,7 +21,8 @@ use inference_brain::desktop::tray::TrayItem;
 use crate::text::Lang;
 use crate::text::tooltip;
 use crate::tray::{
-    Kind, Redraw, Seen, action_of, answers_at_once, entries, menu_print, opens_window, tray_image,
+    Kind, Redraw, Seen, action_of, answers_at_once, entries, menu_print, opens_window,
+    registered_tooltip, tray_image,
 };
 
 fn scenario(name: &str) -> DashboardView {
@@ -192,6 +193,24 @@ fn the_tooltip_is_the_status_line_of_the_daemon() {
         german.contains("bereit") && !german.contains("ready"),
         "the daemon's state is in the owner's language: {german}"
     );
+}
+
+#[test]
+fn the_icon_is_registered_under_the_apps_name_and_no_status_that_goes_stale() {
+    for lang in [Lang::En, Lang::De] {
+        let registered = registered_tooltip(lang);
+        assert_eq!(registered, "Inference Brain");
+        for state in [
+            tray_state_without_daemon(false),
+            tray_state(&scenario("ready"), true),
+        ] {
+            assert_ne!(
+                registered,
+                tooltip(&state, lang),
+                "the live status is set after the registration, never as it"
+            );
+        }
+    }
 }
 
 #[test]

@@ -39,7 +39,7 @@ use tauri::tray::{MouseButton, MouseButtonState, TrayIcon, TrayIconBuilder, Tray
 use tauri::{AppHandle, Runtime};
 
 use crate::commands::ShellError;
-use crate::text::{Lang, info_text, label_key, tooltip, tray_text};
+use crate::text::{Lang, info_text, label_key, title, tooltip, tray_text};
 
 /// The id namespace of the tray's clicks.
 const ID: &str = "tray";
@@ -454,7 +454,7 @@ pub(crate) fn build<R: Runtime>(
 ) -> Result<TrayHandle<R>, ShellError> {
     let icon = TrayIconBuilder::with_id(format!("{ID}:main"))
         .icon(tray_image(state.icon))
-        .tooltip(tooltip(state, lang))
+        .tooltip(registered_tooltip(lang))
         .menu(&build_menu(app, state, lang)?)
         .show_menu_on_left_click(false)
         .on_menu_event({
@@ -477,6 +477,8 @@ pub(crate) fn build<R: Runtime>(
         })
         .build(app)
         .map_err(ShellError::tray)?;
+    icon.set_tooltip(Some(tooltip(state, lang)))
+        .map_err(ShellError::tray)?;
     let handle = TrayHandle {
         app: app.clone(),
         icon,
@@ -484,4 +486,13 @@ pub(crate) fn build<R: Runtime>(
     };
     handle.seen.update(state, lang);
     Ok(handle)
+}
+
+/// The tooltip the icon is registered with, before the live status is set. Windows 11 keeps the
+/// first tooltip of a notification icon as its name and reads it out ahead of the live one (the
+/// icon's UI Automation name), so a status written there goes stale at once and was read as
+/// "daemon not running" beside the live line (WIN-178). The icon is registered under the app's
+/// name alone, which never goes stale.
+pub(crate) const fn registered_tooltip(lang: Lang) -> &'static str {
+    title(lang)
 }
