@@ -83,7 +83,7 @@ export const wizardDe: Catalog['wizard'] = {
     strata: 'Sehr große Mixture-of-Experts-Modelle (MoE), mit den Experten ausgelagert im Arbeitsspeicher.',
     polystrata: 'Eine Strata-Variante für Mixture-of-Experts-Modelle (MoE) in einer einzigen Datei.',
     ninfer: 'Eigenes Modellformat, schnell auf einer einzelnen Grafikkarte.',
-    freetoken: 'Klein und sparsam, läuft auch ohne Grafikkarte. Meldet kein Antworttempo.',
+    freetoken: 'Klein und sparsam, braucht eine NVIDIA-Grafikkarte. Meldet kein Antworttempo.',
     vllm: 'Schnell bei vielen gleichzeitigen Anfragen.',
     names: { polystrata: 'PolyStrata' },
     makers: { nvidia: 'NVIDIA', amd: 'AMD', intel: 'Intel', apple: 'Apple', or: ' oder ' },

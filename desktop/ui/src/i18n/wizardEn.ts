@@ -83,7 +83,7 @@ export const wizard = {
     strata: 'Very large mixture-of-experts (MoE) models, with the experts moved to system memory.',
     polystrata: 'A Strata variant for mixture-of-experts (MoE) models in a single file.',
     ninfer: 'Its own model format, fast on a single graphics card.',
-    freetoken: 'Small and frugal; also runs without a graphics card. Reports no reply speed.',
+    freetoken: 'Small and frugal; needs an NVIDIA graphics card. Reports no reply speed.',
     vllm: 'Fast with many requests at the same time.',
     names: { polystrata: 'PolyStrata' },
     makers: { nvidia: 'NVIDIA', amd: 'AMD', intel: 'Intel', apple: 'Apple', or: ' or ' },
