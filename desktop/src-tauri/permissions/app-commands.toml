@@ -43,6 +43,7 @@ permissions = [
   "allow-token-regenerate",
   "allow-prefs-get",
   "allow-prefs-set",
+  "allow-session-language",
   "allow-window-hide",
   "allow-quit-app",
   "allow-force-quit",
@@ -185,6 +186,11 @@ commands.allow = ["prefs_get"]
 identifier = "allow-prefs-set"
 description = "Lets the main window write the window preferences of `ui.toml`."
 commands.allow = ["prefs_set"]
+
+[[permission]]
+identifier = "allow-session-language"
+description = "Lets the main window read the language `auto` follows in this session (`en` or `de`), the one the tray reads from the session locale."
+commands.allow = ["session_language"]
 
 [[permission]]
 identifier = "allow-window-hide"

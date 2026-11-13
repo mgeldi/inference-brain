@@ -23,7 +23,7 @@ use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
 use inference_brain::desktop::facts::ProfileFacts;
-use inference_brain::desktop::prefs::Theme;
+use inference_brain::desktop::prefs::{SessionLanguage, Theme};
 use inference_brain::desktop::preview::{KnobEdit, ProfilePreview};
 use inference_brain::desktop::preview_costs::{CostCandidate, CostPreview};
 use inference_brain::desktop::scan;
@@ -732,6 +732,11 @@ impl Bridge for Shell {
 
     fn prefs_get(&self) -> Result<UiPrefs, ShellError> {
         Ok(self.core()?.prefs())
+    }
+
+    fn session_language(&self) -> Result<SessionLanguage, ShellError> {
+        // The locale `language()` reads for `auto`, so the tray, the shell's words and the window agree.
+        Ok(SessionLanguage::of_locale(self.locale.as_deref()))
     }
 
     fn prefs_set(&self, prefs: UiPrefs) -> Result<(), ShellError> {

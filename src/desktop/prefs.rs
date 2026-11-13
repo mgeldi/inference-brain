@@ -81,6 +81,32 @@ pub fn is_german_locale(locale: Option<&str>) -> bool {
     crate::app::language::Lang::of_locale(locale) == crate::app::language::Lang::De
 }
 
+/// The language `auto` follows in this session, read from [`session_locale`] the way the tray app
+/// and the shell's own words read it. The shell hands it to the window beside the preferences
+/// (`session_language`), so the window resolves `auto` with the same reading instead of the
+/// webview's `navigator.languages`, which can differ (a German display language with an English
+/// browser language list) and left the window English beside a German tray.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum SessionLanguage {
+    /// English: every locale that is not German.
+    En,
+    /// German.
+    De,
+}
+
+impl SessionLanguage {
+    /// The language of `locale` ([`is_german_locale`]).
+    #[must_use]
+    pub fn of_locale(locale: Option<&str>) -> Self {
+        if is_german_locale(locale) {
+            Self::De
+        } else {
+            Self::En
+        }
+    }
+}
+
 /// The palette.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]

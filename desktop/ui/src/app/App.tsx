@@ -81,10 +81,14 @@ const Specimen = SPECIMEN_ALLOWED
     })
   : null;
 
-/** The language the window speaks: the saved preference against the system's, or the pseudo-locale. */
+/**
+ * The language the window speaks: the saved preference against the session's (the shell's reading,
+ * the tray's), else the webview's languages, or the pseudo-locale.
+ */
 function useWindowLanguage(): Language {
   const preference = useAppState((state) => state.prefs?.language ?? 'auto');
-  return languageFor(preference, navigator.languages, pseudoRequested(window.location.search, PSEUDO_ALLOWED));
+  const session = useAppState((state) => state.sessionLanguage);
+  return languageFor(preference, session === null ? navigator.languages : [session], pseudoRequested(window.location.search, PSEUDO_ALLOWED));
 }
 
 /**

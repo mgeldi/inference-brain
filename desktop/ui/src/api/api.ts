@@ -83,6 +83,11 @@ export interface IbApi {
   readonly prefs: {
     get(): Promise<UiPrefs>;
     set(prefs: UiPrefs): Promise<void>;
+    /**
+     * The language `auto` follows in this session, as the shell reads the session's locale for the
+     * tray. Absent where no shell can say (the fixture): the window then reads `navigator.languages`.
+     */
+    session?(): Promise<'en' | 'de'>;
   };
   /** The preview of `modelKey` with `edits` staged: the estimate, the knob states, the effective
    * command, the ladder, the warnings and the diff a first lift makes. Nothing is saved, no model

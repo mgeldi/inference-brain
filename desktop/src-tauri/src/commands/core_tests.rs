@@ -23,7 +23,7 @@ use inference_brain::desktop::dashboard::{GatewayAuth, GatewayInfo};
 use inference_brain::desktop::events::{ConnectionState, DesktopEvent, Notice};
 use inference_brain::desktop::facts::ProfileFacts;
 use inference_brain::desktop::prefs::{
-    Contrast, Language, ModelsSort, ModelsView, Theme, UiMode, UiPrefs,
+    Contrast, Language, ModelsSort, ModelsView, SessionLanguage, Theme, UiMode, UiPrefs,
 };
 use inference_brain::desktop::preview::{KnobEdit, PlanWarning, ProfilePreview};
 use inference_brain::desktop::preview_costs::{CostCandidate, CostPreview};
@@ -54,7 +54,7 @@ const PATIENCE: Duration = Duration::from_secs(30);
 /// A token value no command may carry anywhere but through `token_reveal`.
 const CANARY: &str = "ib_test_canary_0f1e2d3c4b5a";
 /// The commands of the shell task, in the order the shell registers them.
-const DOCUMENTED: [&str; 37] = [
+const DOCUMENTED: [&str; 38] = [
     "app_info",
     "dashboard",
     "telemetry_history",
@@ -81,6 +81,7 @@ const DOCUMENTED: [&str; 37] = [
     "token_regenerate",
     "prefs_get",
     "prefs_set",
+    "session_language",
     "window_hide",
     "quit_app",
     "force_quit",
@@ -635,6 +636,11 @@ impl Bridge for Fake {
         self.asked("prefs_set");
         let _ = prefs;
         Ok(())
+    }
+
+    fn session_language(&self) -> Result<SessionLanguage, ShellError> {
+        self.asked("session_language");
+        Ok(SessionLanguage::De)
     }
 
     fn window_hide(&self) -> Result<(), ShellError> {

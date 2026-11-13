@@ -639,3 +639,38 @@ fn a_change_that_cannot_be_written_leaves_the_values_as_they_were() {
     assert!(result.is_err());
     assert_eq!(cell.get().theme, Theme::System);
 }
+
+#[test]
+fn the_session_language_reads_a_locale_as_the_tray_does() {
+    use super::prefs::{SessionLanguage, is_german_locale};
+    for locale in ["de-DE", "de_DE.UTF-8", "de", "de_AT@euro"] {
+        assert_eq!(
+            SessionLanguage::of_locale(Some(locale)),
+            SessionLanguage::De,
+            "{locale}"
+        );
+        assert!(is_german_locale(Some(locale)));
+    }
+    for locale in [
+        None,
+        Some("en-US"),
+        Some("C"),
+        Some("fr_FR.UTF-8"),
+        Some(""),
+    ] {
+        assert_eq!(
+            SessionLanguage::of_locale(locale),
+            SessionLanguage::En,
+            "{locale:?}"
+        );
+    }
+    // The window reads the words a fixed language preference uses.
+    assert_eq!(
+        serde_json::to_value(SessionLanguage::De).ok(),
+        Some(serde_json::json!("de"))
+    );
+    assert_eq!(
+        serde_json::to_value(SessionLanguage::En).ok(),
+        Some(serde_json::json!("en"))
+    );
+}

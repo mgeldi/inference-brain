@@ -60,6 +60,11 @@ export interface AppState {
   readonly window: WindowState;
   /** `null` until the preferences have been read: the window does not draw before that. */
   readonly prefs: UiPrefs | null;
+  /**
+   * The language `auto` follows in this session, as the shell reads the session's locale for the tray;
+   * `null` where no shell said it, and the window then reads the webview's `navigator.languages`.
+   */
+  readonly sessionLanguage: 'en' | 'de' | null;
   /** Newest first. */
   readonly toasts: readonly ToastEntry[];
   /**
@@ -115,6 +120,7 @@ export const INITIAL_STATE: AppState = {
   connection: 'unknown',
   window: { visible: true, focused: true },
   prefs: null,
+  sessionLanguage: null,
   toasts: [],
   quit: null,
   quitAsk: null,
@@ -134,6 +140,8 @@ export const MAX_KEPT_TOASTS = 6;
 /** What the page itself decides, next to what the shell pushes. */
 export type LocalAction =
   | { readonly kind: 'prefs'; readonly prefs: UiPrefs }
+  /** The language `auto` follows in this session, as the shell read it (`IbApi.prefs.session`). */
+  | { readonly kind: 'session-language'; readonly language: 'en' | 'de' }
   | { readonly kind: 'dismiss'; readonly id: string }
   | { readonly kind: 'announce'; readonly politeness: 'polite' | 'assertive'; readonly text: string }
   | { readonly kind: 'toast'; readonly toast: Omit<ToastEntry, 'id'> }
@@ -294,6 +302,8 @@ export function reduce(state: AppState, action: Action): AppState {
       );
     case 'prefs':
       return { ...state, prefs: action.prefs };
+    case 'session-language':
+      return state.sessionLanguage === action.language ? state : { ...state, sessionLanguage: action.language };
     case 'dismiss':
       return { ...state, toasts: state.toasts.filter((toast) => toast.id !== action.id) };
     case 'announce':
@@ -364,16 +374,20 @@ export function createStore(api: IbApi, initial: AppState = INITIAL_STATE): AppS
           if (!stopped) dispatch({ kind: 'dashboard', dashboard });
         })
         .catch(() => undefined);
-      void api.prefs
-        .get()
-        .then((prefs) => {
-          if (!stopped && state.prefs === null) dispatch({ kind: 'prefs', prefs });
-        })
-        .catch(() => {
-          if (stopped || state.prefs !== null) return;
-          dispatch({ kind: 'prefs', prefs: DEFAULT_PREFS });
-          dispatch({ kind: 'toast', toast: { kind: 'warn', title: 'notice.prefsRestored', description: 'notice.prefsRestoredBody' } });
-        });
+      // The session's language is read beside the preferences and given first, so the window paints
+      // once, in the language the tray speaks; a shell that cannot say leaves it to the webview's.
+      const session = api.prefs.session?.().catch(() => null) ?? Promise.resolve(null);
+      void Promise.all([api.prefs.get().catch(() => null), session]).then(([prefs, language]) => {
+        if (stopped) return;
+        if (language !== null) dispatch({ kind: 'session-language', language });
+        if (state.prefs !== null) return;
+        if (prefs !== null) {
+          dispatch({ kind: 'prefs', prefs });
+          return;
+        }
+        dispatch({ kind: 'prefs', prefs: DEFAULT_PREFS });
+        dispatch({ kind: 'toast', toast: { kind: 'warn', title: 'notice.prefsRestored', description: 'notice.prefsRestoredBody' } });
+      });
       return () => {
         stopped = true;
         stop();

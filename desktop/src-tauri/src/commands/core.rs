@@ -24,6 +24,7 @@
 //! reason the trait of [`Bridge`] is one method per command).
 
 use inference_brain::desktop::facts::ProfileFacts;
+use inference_brain::desktop::prefs::SessionLanguage;
 use inference_brain::desktop::preview::{KnobEdit, ProfilePreview};
 use inference_brain::desktop::preview_costs::{CostCandidate, CostPreview};
 use inference_brain::desktop::{
@@ -277,6 +278,14 @@ pub(crate) async fn prefs_set(bridge: State<'_, Shared>, prefs: UiPrefs) -> Resu
     blocking(&bridge, move |shell| shell.prefs_set(prefs)).await
 }
 
+/// The language `auto` follows in this session, read beside the preferences.
+#[tauri::command]
+pub(crate) async fn session_language(
+    bridge: State<'_, Shared>,
+) -> Result<SessionLanguage, ShellError> {
+    blocking(&bridge, |shell| shell.session_language()).await
+}
+
 /// Hides the window to the tray.
 #[tauri::command]
 pub(crate) async fn window_hide(bridge: State<'_, Shared>) -> Result<(), ShellError> {
@@ -402,6 +411,7 @@ registry![
     token_regenerate,
     prefs_get,
     prefs_set,
+    session_language,
     window_hide,
     quit_app,
     force_quit,

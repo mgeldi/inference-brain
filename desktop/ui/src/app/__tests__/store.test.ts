@@ -197,6 +197,38 @@ describe('the store over an API', () => {
     stop();
   });
 
+  it('reads the session’s language beside the preferences and has it before them (review L7)', async () => {
+    const api = await createFixtureApi(parseFixtureOptions('?scenario=ready'));
+    Object.assign(api.prefs, { session: () => Promise.resolve('de' as const) });
+    const store = createStore(api);
+    const seen: AppState['sessionLanguage'][] = [];
+    store.subscribe(() => {
+      const state = store.getState();
+      if (state.prefs === null) return;
+      if (seen.length === 0) seen.push(state.sessionLanguage);
+    });
+    const stop = store.start();
+    await vi.waitFor(() => {
+      expect(store.getState().prefs).not.toBeNull();
+    });
+    // The first state with the preferences already carries the language: the window paints once.
+    expect(seen).toEqual(['de']);
+    stop();
+  });
+
+  it('leaves the language to the webview when the shell cannot say it', async () => {
+    const api = await createFixtureApi(parseFixtureOptions('?scenario=ready'));
+    Object.assign(api.prefs, { session: () => Promise.reject(new IbError('failed', 'no')) });
+    const store = createStore(api);
+    const stop = store.start();
+    await vi.waitFor(() => {
+      expect(store.getState().prefs).not.toBeNull();
+    });
+    expect(store.getState().sessionLanguage).toBeNull();
+    expect(store.getState().toasts).toEqual([]);
+    stop();
+  });
+
   it('uses the defaults, and says so, when the preferences cannot be read', async () => {
     const api = await createFixtureApi(parseFixtureOptions('?scenario=ready'));
     vi.spyOn(api.prefs, 'get').mockRejectedValue(new IbError('failed', 'no'));

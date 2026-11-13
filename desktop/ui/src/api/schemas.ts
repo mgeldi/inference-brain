@@ -905,6 +905,12 @@ export const UiPrefsSchema = z.object({
     .catch('EUR'),
 });
 
+/**
+ * The language `auto` follows in this session (`SessionLanguage` of src/desktop/prefs.rs): the shell
+ * reads it from the session's locale, as the tray does, and the window resolves `auto` with it.
+ */
+export const SessionLanguageSchema = z.enum(['en', 'de']);
+
 // --- the credentials ------------------------------------------------------------------------------
 
 /** Whether the operating-system store answered the shell's questions (src/desktop/credentials.rs). */

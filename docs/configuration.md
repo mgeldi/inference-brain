@@ -1232,7 +1232,7 @@ newer build survives in the file. A key the file leaves out takes its default.
 
 | Key | Type | Required | Default | Meaning |
 | --- | --- | --- | --- | --- |
-| `language` | string | no | `auto` | `auto` (the language of the session), `en` or `de`. Words in any case; a word this build does not know is not a refusal, it is the default of this key. The tray app (`ib app`) reads this key too, at every poll, for the language of its menu, tooltip and notifications ([operation](operation.md#tray-app)). |
+| `language` | string | no | `auto` | `auto` (the language of the session: its locale, on Windows the display language, read by the desktop shell and handed to the window, so the window, the tray and the shell agree), `en` or `de`. Words in any case; a word this build does not know is not a refusal, it is the default of this key. The tray app (`ib app`) reads this key too, at every poll, for the language of its menu, tooltip and notifications ([operation](operation.md#tray-app)). |
 | `theme` | string | no | `system` | `system` (the desktop's own light/dark setting), `dark` or `light`. Any case; an unknown word is the default of this key. |
 | `contrast` | string | no | `normal` | `normal` or `high`, for the text on the surfaces. Any case; an unknown word is the default of this key. |
 | `mode` | string | no | `simple` | `simple` (everyday words first, the term in parentheses) or `expert`. One choice for the whole app, never per model (D-049). Any case; an unknown word is the default of this key. |

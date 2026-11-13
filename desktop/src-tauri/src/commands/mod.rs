@@ -26,6 +26,7 @@ use serde::{Serialize, Serializer};
 use serde_json::Value;
 
 use inference_brain::desktop::facts::ProfileFacts;
+use inference_brain::desktop::prefs::SessionLanguage;
 use inference_brain::desktop::preview::{KnobEdit, ProfilePreview};
 use inference_brain::desktop::preview_costs::{CostCandidate, CostPreview};
 use inference_brain::desktop::{
@@ -140,6 +141,9 @@ pub(crate) trait Bridge: Send + Sync {
     fn prefs_get(&self) -> Result<UiPrefs, ShellError>;
     /// Writes them to `ui.toml` (atomically, privately).
     fn prefs_set(&self, prefs: UiPrefs) -> Result<(), ShellError>;
+    /// The language `auto` follows in this session, read once from the session's locale: the
+    /// window reads it beside the preferences, so the window, the tray and the shell agree.
+    fn session_language(&self) -> Result<SessionLanguage, ShellError>;
     /// Hides the window to the tray. The daemon keeps running.
     fn window_hide(&self) -> Result<(), ShellError>;
     /// Stops the daemon and leaves: on a thread of its own, counting the seconds to the window.

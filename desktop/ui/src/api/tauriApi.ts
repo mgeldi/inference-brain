@@ -14,6 +14,7 @@ import {
   GatewayInfoSchema,
   NoticeSchema,
   ProductSnapshotSchema,
+  SessionLanguageSchema,
   TelemetryHistorySchema,
   TelemetryRequestsSchema,
   UiPrefsSchema,
@@ -58,6 +59,7 @@ const COMMAND = {
   engineOffersSet: 'engine_offers_set',
   prefsGet: 'prefs_get',
   prefsSet: 'prefs_set',
+  sessionLanguage: 'session_language',
   hide: 'window_hide',
   quit: 'quit_app',
   forceQuit: 'force_quit',
@@ -321,6 +323,9 @@ export function createTauriApi(): IbApi {
         return read(UiPrefsSchema, await call(COMMAND.prefsGet), 'the preferences');
       },
       set: (prefs) => nothing(COMMAND.prefsSet, { prefs }),
+      async session() {
+        return read(SessionLanguageSchema, await call(COMMAND.sessionLanguage), 'the session language');
+      },
     },
     daemon: {
       start: () => nothing(COMMAND.daemonStart),

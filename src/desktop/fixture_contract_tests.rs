@@ -11,8 +11,9 @@
 //! the byte, is read and compared by its keys.
 //!
 //! The types the desktop core itself puts on the wire — the connection word, the window state, every
-//! notice, the preferences, the catalog state, the gateway read and the channels — are written once
-//! into `desktop/ui/src/api/wire/shell.json` by the Rust types, compared here with that file, and
+//! notice, the preferences, the session language, the catalog state, the gateway read and the
+//! channels — are written once into `desktop/ui/src/api/wire/shell.json` by the Rust types,
+//! compared here with that file, and
 //! parsed by the TypeScript schemas in `wire.test.ts`: a Rust type that changes its words fails here
 //! until the file is regenerated (`cargo test --locked regenerate_shell_wire -- --ignored`), and the
 //! file then fails the schemas until they agree. The shapes the window reads are the Rust types'.
@@ -20,7 +21,9 @@ use super::credentials::{CredentialEntry, CredentialsView, KeyringState};
 use super::dashboard::{DashboardView, GatewayInfo, GatewayReply};
 use super::energy_price::PricePerKwh;
 use super::events::{ConnectionState, DesktopEvent, Notice, WindowState};
-use super::prefs::{Contrast, Language, ModelsSort, ModelsView, Theme, UiMode, UiPrefs, UiSize};
+use super::prefs::{
+    Contrast, Language, ModelsSort, ModelsView, SessionLanguage, Theme, UiMode, UiPrefs, UiSize,
+};
 use crate::product::{CatalogState, ProductSnapshot};
 use crate::protocol::gateway::{GatewayAuthWord, GatewayDto};
 use crate::protocol::models::ModelsDto;
@@ -383,6 +386,7 @@ fn shell_wire() -> Value {
         ],
         "notices": every_notice(),
         "prefs": [UiPrefs::default(), full_prefs()],
+        "session_language": [SessionLanguage::En, SessionLanguage::De],
         "credentials": [credentials_view(true), credentials_view(false)],
         "catalog_state": [
             CatalogState::Present,

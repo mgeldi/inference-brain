@@ -93,6 +93,10 @@
       "energy_currency": "USD"
     }
   ],
+  "session_language": [
+    "en",
+    "de"
+  ],
   "credentials": [
     {
       "keyring": "available",

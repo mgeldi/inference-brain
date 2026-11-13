@@ -36,6 +36,7 @@
     "allow-token-regenerate",
     "allow-prefs-get",
     "allow-prefs-set",
+    "allow-session-language",
     "allow-window-hide",
     "allow-quit-app",
     "allow-force-quit",

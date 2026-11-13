@@ -8,6 +8,7 @@ import {
   CredentialsViewSchema,
   GatewayInfoSchema,
   NoticeSchema,
+  SessionLanguageSchema,
   UiPrefsSchema,
   WindowStateSchema,
 } from '../schemas';
@@ -25,6 +26,7 @@ interface Wire {
   readonly window: readonly unknown[];
   readonly notices: readonly unknown[];
   readonly prefs: readonly unknown[];
+  readonly session_language: readonly unknown[];
   readonly credentials: readonly unknown[];
   readonly catalog_state: readonly unknown[];
   readonly gateway: readonly unknown[];
@@ -71,6 +73,10 @@ describe('the words the desktop core writes', () => {
     for (const prefs of wire().prefs) {
       expect(UiPrefsSchema.parse(prefs)).toEqual(prefs);
     }
+  });
+
+  it('the session language is the two words a fixed language preference uses', () => {
+    expect(wire().session_language.map((word) => SessionLanguageSchema.parse(word))).toEqual(['en', 'de']);
   });
 
   it('preferences of a newer build keep every key and default only the word they do not know', () => {
