@@ -216,14 +216,14 @@ describe('the words of a served verdict', () => {
     expect(item.fit.overGb).toBeNull();
     expect(verdictOf(item, createI18n('en')).label).toBe('Does not fit');
     expect(verdictOf(item, createI18n('de')).label).toBe('Passt nicht');
-    expect(barLabel(item, createI18n('en'))).toBe('44\u00A0GB on the graphics card, 0\u00A0GB in memory');
+    expect(barLabel(item, createI18n('en'))).toBe('44\u00A0GB graphics card');
   });
 
   it('`system_memory` and `gpu` keep their words, and the bar reads the parts', async () => {
     const { items } = await withFits({ [ITEM]: served('system_memory', OFFLOAD), 'aster-35b-a3b': served('gpu', RESIDENT) });
     const en = createI18n('en');
     expect(verdictOf(find(items, ITEM), en)).toEqual({ tone: 'half', label: 'Also uses system memory' });
-    expect(barLabel(find(items, ITEM), en)).toBe('3 GB on the graphics card, 64 GB in memory');
+    expect(barLabel(find(items, ITEM), en)).toBe('3 GB graphics card · 64 GB system memory');
     expect(verdictOf(find(items, 'aster-35b-a3b'), en)).toEqual({ tone: 'good', label: 'Fits the graphics card' });
   });
 

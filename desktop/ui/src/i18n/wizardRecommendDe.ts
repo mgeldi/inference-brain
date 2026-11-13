@@ -66,7 +66,6 @@ export const recommendDe: Catalog['wizard']['recommend'] = {
   },
   runsOn: {
     card: 'Grafikkarte · {used} von {card}',
-    experts: 'Grafikkarte und Arbeitsspeicher · {card} + {ram}',
     processor: 'Prozessor · {used} von {ram} Arbeitsspeicher',
   },
   memory: {

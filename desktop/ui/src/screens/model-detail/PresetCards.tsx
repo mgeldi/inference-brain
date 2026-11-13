@@ -27,7 +27,7 @@ import { layersOf, placementOf } from './expert/profile';
 import { otherOnCard } from './rail';
 import { kText, noHeadWords, presetHelper, presetName, whyNot } from './words';
 import type { ModelDetail } from './useModelDetail';
-import { MIB_PER_GIB } from '../../lib/size';
+import { MIB_PER_GIB, placementFromMib } from '../../lib/size';
 
 const HEADING = 'm-0 text-sm font-semibold';
 const DASH = '\u2013';
@@ -156,12 +156,8 @@ function PresetFoot({ i18n, price, blocked, otherMib, card, tokens, stops, runni
 
 /** The chip's tooltip for a foot: the spill says where the weights stand, the rest reads the card. */
 function titleOf(i18n: I18n, price: CostOption, used: number, card: number, spill: boolean): string {
-  const { t, format } = i18n;
   if (!spill) return chipTitle(i18n, price, used, card);
-  return t('modelDetail.price.titleSpill', {
-    gpu: format.number((price.gpu_mib ?? 0) / MIB_PER_GIB, 1),
-    ram: format.number((price.weights_ram_mib ?? 0) / MIB_PER_GIB, 1),
-  });
+  return placementFromMib(i18n, price.gpu_mib ?? 0, price.weights_ram_mib ?? 0);
 }
 
 /** The wide card of values that are none of the three: what is set, where it came from, the way back. */

@@ -67,7 +67,6 @@ export const recommend = {
   },
   runsOn: {
     card: 'Graphics card · {used} of {card}',
-    experts: 'Graphics card and system memory · {card} + {ram}',
     processor: 'Processor · {used} of {ram} system memory',
   },
   memory: {

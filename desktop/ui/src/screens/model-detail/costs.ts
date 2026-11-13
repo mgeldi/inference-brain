@@ -12,7 +12,7 @@ import type { CostGapState, CostOption } from '../../api/costs';
 import { presetOffer, type PresetId } from './choices';
 import type { ProfilePreview } from '../../api/preview';
 import { KNOB, valueOf } from './knobs';
-import { MIB_PER_GIB, gbFromMib } from '../../lib/size';
+import { MIB_PER_GIB, gbFromMib, placementFromMib } from '../../lib/size';
 
 /** The ids the page asks its prices by, in one place: the shell answers each candidate by its id. */
 export const COST_ID = {
@@ -188,7 +188,7 @@ export function priceWords(i18n: I18n, option: CostOption | null | undefined, ki
     return {
       text: `${format.number(part / MIB_PER_GIB, 1)}${MIDDLE_DOT}${format.number(ram / MIB_PER_GIB, 1)}`,
       tone,
-      title: t('modelDetail.price.titleSpill', { gpu: gbFromMib(i18n, part), ram: gbFromMib(i18n, ram) }),
+      title: placementFromMib(i18n, part, ram),
     };
   }
   if (kind === 'cache') {

@@ -17,7 +17,7 @@ import type { ModelFile } from './remove';
 import { MIN_DECODE_TOKENS, MIN_SESSIONS, measurable, measuredOf } from './measured';
 import { speedWords } from '../wizard/pairWords';
 import { rowEngineName } from '../engines/words';
-import { BYTES_PER_GIB, gbText } from '../../lib/size';
+import { BYTES_PER_GIB, gbText, placementText } from '../../lib/size';
 
 /** The fit verdict in words, with the tone that draws it. */
 export interface Verdict {
@@ -99,7 +99,7 @@ export function barLabel(item: ModelItem, i18n: I18n): string {
   if (fit.placed && fit.doesNotFit && fit.overGb !== null) {
     return i18n.t('models.bar.over', { gpu: gbText(i18n, fit.gpuGb), over: gbText(i18n, fit.overGb) });
   }
-  if (fit.placed) return i18n.t('models.bar.placed', { gpu: gbText(i18n, fit.gpuGb), ram: gbText(i18n, fit.ramGb) });
+  if (fit.placed) return placementText(i18n, fit.gpuGb, fit.ramGb);
   if (fit.sizeBytes !== null) return i18n.t('models.bar.loose', { size: bytesText(fit.sizeBytes, i18n) });
   return i18n.t('models.bar.none');
 }

@@ -14,7 +14,7 @@ import { hardwareWords } from '../recipes/words';
 import { kText } from '../model-detail/words';
 import { bytesText, commitTightWords } from '../models/words';
 import { backendName } from './engineWords';
-import { MIB_PER_GIB, gbFromMib } from '../../lib/size';
+import { MIB_PER_GIB, gbFromMib, placementFromMib } from '../../lib/size';
 
 /** Stands for a part of the compact line that the library did not say. */
 const MISSING = '–';
@@ -118,7 +118,7 @@ export function runsOnWords(i18n: I18n, placement: Placement | null, machine: Pa
       return i18n.t('wizard.recommend.runsOn.card', { used: gbFromMib(i18n, card), card: gbFromMib(i18n, machine?.card_mib ?? card) });
     case 'experts_in_memory':
       if (card === null || ram === null) return null;
-      return i18n.t('wizard.recommend.runsOn.experts', { card: gbFromMib(i18n, card), ram: gbFromMib(i18n, ram) });
+      return placementFromMib(i18n, card, ram);
     case 'processor':
       if (ram === null) return null;
       return i18n.t('wizard.recommend.runsOn.processor', { used: gbFromMib(i18n, ram), ram: gbFromMib(i18n, machine?.ram_mib ?? ram) });

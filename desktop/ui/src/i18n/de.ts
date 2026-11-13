@@ -289,7 +289,6 @@ export const de: Catalog = {
       reserveShort: 'Reserve für Bildschirm und Browser: {stated} MiB angegeben, die Einrichtung nimmt {floor} MiB.',
     },
     bar: {
-      placed: '{gpu} auf der Grafikkarte, {ram} im Arbeitsspeicher',
       over: '{gpu} auf der Grafikkarte, {over} passen nicht',
       loose: '{size}; die Aufteilung auf GPU und Arbeitsspeicher hängt von den Starteinstellungen ab',
       none: 'Keine Größe bekannt',
@@ -1264,6 +1263,11 @@ export const de: Catalog = {
   preflight: preflightDe,
   hf: hfDe,
   recipes: recipesDe,
+  /** Wo der Speicher eines Starts liegt, Zahlen zuerst (`placementText`). */
+  placement: {
+    card: '{size} Grafikkarte',
+    ram: '{size} Arbeitsspeicher',
+  },
   unit: {
     byte: 'B',
     kilobyte: 'KB',

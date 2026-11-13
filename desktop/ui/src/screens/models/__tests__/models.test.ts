@@ -226,7 +226,7 @@ describe('the words of a row', () => {
     expect(verdictOf(fjord, en)).toEqual({ tone: 'no', label: 'Does not fit \u00b7 34.4\u00A0GB too much' });
     expect(verdictOf(fjord, de)).toEqual({ tone: 'no', label: 'Passt nicht \u00b7 34,4\u00A0GB zu viel' });
     expect(barLabel(fjord, en)).toBe('31\u00A0GB on the graphics card, 34.4\u00A0GB do not fit');
-    expect(barLabel(dune, en)).toBe('3\u00A0GB on the graphics card, 65.4\u00A0GB in memory');
+    expect(barLabel(dune, en)).toBe('3\u00A0GB graphics card · 65.4\u00A0GB system memory');
   });
 
   it('a bar that has no split says why, and a size is gigabytes from one up', async () => {
@@ -241,7 +241,7 @@ describe('the words of a row', () => {
     expect(barLabel(gale, en)).toBe('No size known');
     // The Pack rule's split: 12288 of dense part and 12288 of cached experts + 1024 + 6144 on the
     // card, the other 77824 of experts in the file cache.
-    expect(barLabel(ember, en)).toBe('31\u00A0GB on the graphics card, 76\u00A0GB in memory');
+    expect(barLabel(ember, en)).toBe('31\u00A0GB graphics card · 76\u00A0GB system memory');
     expect(sizeText(dune, en)).toBe('65.4\u00A0GB');
     expect(bytesText(100 * GIB, en)).toBe('100\u00A0GB');
     expect(gbText(createI18n('de'), 21.4)).toBe('21,4\u00A0GB');

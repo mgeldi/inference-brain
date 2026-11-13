@@ -290,7 +290,6 @@ export const en = {
       reserveShort: 'Reserve for screen and browser: {stated} MiB stated, the setup uses {floor} MiB.',
     },
     bar: {
-      placed: '{gpu} on the graphics card, {ram} in memory',
       over: '{gpu} on the graphics card, {over} do not fit',
       loose: '{size}; the split between GPU and system memory depends on the launch settings',
       none: 'No size known',
@@ -1265,6 +1264,11 @@ export const en = {
   preflight,
   hf,
   recipes,
+  /** Where a launch's memory stands, figures first (`placementText`). */
+  placement: {
+    card: '{size} graphics card',
+    ram: '{size} system memory',
+  },
   unit: {
     byte: 'B',
     kilobyte: 'KB',

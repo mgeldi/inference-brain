@@ -144,7 +144,7 @@ describe('the memory, the place and the download', () => {
     expect(runsOnWords(en, top().placement, card32.machine)).toBe(`Graphics card · 19.2${NBSP}GB of 31.8${NBSP}GB`);
     expect(runsOnWords(de, top().placement, card32.machine)).toBe(`Grafikkarte · 19,2${NBSP}GB von 31,8${NBSP}GB`);
     const card8 = fixturePairs('card8');
-    expect(runsOnWords(en, card8.lists[0]?.top?.placement ?? null, card8.machine)).toBe(`Graphics card and system memory · 5.9${NBSP}GB + 16.4${NBSP}GB`);
+    expect(runsOnWords(en, card8.lists[0]?.top?.placement ?? null, card8.machine)).toBe(`5.9${NBSP}GB graphics card · 16.4${NBSP}GB system memory`);
     const nocard = fixturePairs('nocard');
     expect(runsOnWords(en, nocard.lists[0]?.top?.placement ?? null, nocard.machine)).toBe(`Processor · 4.6${NBSP}GB of 16${NBSP}GB system memory`);
     expect(runsOnWords(de, nocard.lists[0]?.top?.placement ?? null, nocard.machine)).toBe(`Prozessor · 4,6${NBSP}GB von 16${NBSP}GB Arbeitsspeicher`);

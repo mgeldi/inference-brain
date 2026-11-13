@@ -16,3 +16,19 @@ export function gbText(i18n: I18n, gb: number): string {
 export function gbFromMib(i18n: I18n, mib: number): string {
   return gbText(i18n, mib / MIB_PER_GIB);
 }
+
+/**
+ * Where a launch's memory stands, figures first and in one form wherever the window says it:
+ * `24 GB graphics card · 26 GB system memory`, and the card alone when nothing goes to system
+ * memory. Sizes in GB; the verdict ("Fits", "Does not fit") is said beside it, never in it.
+ */
+export function placementText(i18n: I18n, cardGb: number, ramGb: number): string {
+  const card = i18n.t('placement.card', { size: gbText(i18n, cardGb) });
+  if (ramGb <= 0) return card;
+  return `${card} · ${i18n.t('placement.ram', { size: gbText(i18n, ramGb) })}`;
+}
+
+/** {@link placementText} of sizes in MiB, the unit of the daemon's memory figures. */
+export function placementFromMib(i18n: I18n, cardMib: number, ramMib: number): string {
+  return placementText(i18n, cardMib / MIB_PER_GIB, ramMib / MIB_PER_GIB);
+}

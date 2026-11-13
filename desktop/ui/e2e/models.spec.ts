@@ -180,12 +180,12 @@ test.describe('the verdicts', () => {
     await expect(card(page, 'Cinder 27B')).toContainText('Engine missing: vLLM is not installed');
 
     // The parts the daemon placed: weights, cache and allowance on the card, and what memory holds.
-    await expect(card(page, 'Aster 35B-A3B').getByRole('img')).toHaveAttribute('aria-label', /27\.4\sGB on the graphics card, 0\sGB in memory/);
-    await expect(card(page, 'Dune Scout 17B-16E').getByRole('img')).toHaveAttribute('aria-label', /3\sGB on the graphics card, 65\.4\sGB in memory/);
+    await expect(card(page, 'Aster 35B-A3B').getByRole('img')).toHaveAttribute('aria-label', /^27\.4\sGB graphics card$/);
+    await expect(card(page, 'Dune Scout 17B-16E').getByRole('img')).toHaveAttribute('aria-label', /3\sGB graphics card · 65\.4\sGB system memory/);
     // The Pack split: `weights_gpu_mib: 24576` (the dense part and the 12288 MiB of experts the
     // card's cache holds), `kv_mib: 1024`, `overhead_mib: 6144` (4096 of reserve and the 2048
     // allowance) on the card, `weights_ram_mib: 77824` of experts in the file cache.
-    await expect(card(page, 'Ember Flash').getByRole('img')).toHaveAttribute('aria-label', /31\sGB on the graphics card, 76\sGB in memory/);
+    await expect(card(page, 'Ember Flash').getByRole('img')).toHaveAttribute('aria-label', /31\sGB graphics card · 76\sGB system memory/);
     // Past its share: `weights_gpu_mib: 64921, kv_mib: null, overhead_mib: 2048` (a vLLM directory
     // states no cache) is 66969 MiB meant for the card; the bar draws it full to the budget
     // (31744 MiB) and the rest as what does not fit.

@@ -16,7 +16,7 @@ import { KNOB, availability } from './knobs';
 import type { RailModel, RailPart, VerdictModel } from './rail';
 import type { ModelDetail } from './useModelDetail';
 import { kText } from './words';
-import { MIB_PER_GIB, gbFromMib } from '../../lib/size';
+import { MIB_PER_GIB, gbFromMib, placementFromMib } from '../../lib/size';
 
 const PARTS: readonly { readonly part: RailPart; readonly kind: RailKind; readonly label: 'weights' | 'cache' | 'engine' | 'other' | 'over' }[] = [
   { part: 'weights', kind: 'weights', label: 'weights' },
@@ -111,10 +111,9 @@ export function verdictWords(rail: RailModel, i18n: I18n, reserves = false): Ver
 /** The served need of the saved row, and what the card has in use while the model runs: two figures, each named. */
 function planWords(rail: RailModel, plan: NonNullable<RailModel['plan']>, i18n: I18n): VerdictWords {
   const { t } = i18n;
-  const card = gbFromMib(i18n, plan.cardMib);
   return {
     state: plan.verdict === 'gpu' ? 'ready' : 'half',
-    statement: plan.ramMib > 0 ? t('modelDetail.rail.plan', { card, ram: gbFromMib(i18n, plan.ramMib) }) : t('modelDetail.rail.planCard', { card }),
+    statement: placementFromMib(i18n, plan.cardMib, plan.ramMib),
     meta:
       rail.modelMib === null
         ? null

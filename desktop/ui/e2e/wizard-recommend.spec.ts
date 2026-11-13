@@ -150,7 +150,7 @@ for (const lang of ['en', 'de'] as const) {
         answers: 'Very strong',
         speed: '118.7 tokens/s · measured on one 31.8 GB graphics card and 93.6 GB of system memory, build 0.1.57 · cuda13',
         memory: '32K tokens',
-        runsOn: 'Graphics card and system memory · 29.9 GB + 46.8 GB',
+        runsOn: '29.9 GB graphics card · 46.8 GB system memory',
         download: '78.0 GB · about 1 h 52 min at 100 Mbit/s',
         engine: 'Strata · installs by itself',
         licence: 'The provider’s own licence',
@@ -165,7 +165,7 @@ for (const lang of ['en', 'de'] as const) {
         answers: 'Sehr stark',
         speed: '118,7 Tokens/s · Messung: eine Grafikkarte mit 31,8 GB und 93,6 GB Arbeitsspeicher, Build 0.1.57 · cuda13',
         memory: '32K Tokens',
-        runsOn: 'Grafikkarte und Arbeitsspeicher · 29,9 GB + 46,8 GB',
+        runsOn: '29,9 GB Grafikkarte · 46,8 GB Arbeitsspeicher',
         download: '78,0 GB · etwa 1 Std. 52 Min. bei 100 Mbit/s',
         engine: 'Strata · installiert sich selbst',
         licence: 'Eigene Lizenz des Anbieters',
@@ -275,7 +275,7 @@ test.describe('other machines', () => {
     await open(page, 'pairs=card8');
     const top = cards(page).first();
     await expect(top).toContainText('Qwen3 30B-A3B Instruct 2507');
-    await expect(fact(top, 'runsOn')).toContainText('Graphics card and system memory · 5.9 GB + 16.4 GB');
+    await expect(fact(top, 'runsOn')).toContainText('5.9 GB graphics card · 16.4 GB system memory');
     // A dense model that the card cannot hold runs on the processor, and says so; two more would answer too slowly.
     await expect(cards(page).nth(2)).toContainText('Qwen3 8B');
     await expect(cards(page).nth(2)).toContainText('Slow');
