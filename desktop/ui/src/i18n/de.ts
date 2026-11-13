@@ -796,11 +796,7 @@ export const de: Catalog = {
       polystrata: { name: 'PolyStrata', desc: 'MoE-Modelle in einer Datei mit Auslagerung' },
       ninfer: { name: 'NInfer', desc: 'Eigene Formate, schnell auf einer GPU' },
       vllm: { name: 'vLLM', desc: 'Viele parallele Anfragen, nur GPU' },
-      freetoken: {
-        name: 'FreeToken',
-        desc: 'Klein und sparsam, auch nur mit CPU',
-        descWindows: 'Klein und sparsam, braucht eine NVIDIA-Grafikkarte',
-      },
+      freetoken: { name: 'FreeToken', desc: 'Klein und sparsam, braucht eine NVIDIA-Grafikkarte' },
     },
     /** The names of the builds of an engine that has a main one of its own name (`family`). */
     flavour: {

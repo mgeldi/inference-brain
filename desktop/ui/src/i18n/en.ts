@@ -801,12 +801,8 @@ export const en = {
       polystrata: { name: 'PolyStrata', desc: 'Single-file MoE models with offloading' },
       ninfer: { name: 'NInfer', desc: 'Own formats, fast on one GPU' },
       vllm: { name: 'vLLM', desc: 'Many parallel requests, GPU only' },
-      freetoken: {
-        name: 'FreeToken',
-        desc: 'Small and frugal, CPU alone works too',
-        /** On Windows the install brings CUDA wheels, so the CPU alone is not enough there. */
-        descWindows: 'Small and frugal, needs an NVIDIA graphics card',
-      },
+      /** Its install brings CUDA 13 wheels on Linux (the `[accel]` extra) and on Windows: no CPU-only build. */
+      freetoken: { name: 'FreeToken', desc: 'Small and frugal, needs an NVIDIA graphics card' },
     },
     /** The names of the builds of an engine that has a main one of its own name (`family`). */
     flavour: {
