@@ -283,6 +283,9 @@ pub(crate) struct ActiveEnergy {
     reported_finished_requests: u64,
     observed_output_tokens: u64,
     reported_output_tokens: u64,
+    /// The public port's count of the model's output when this launch was first observed
+    /// (`gateway_output`): an engine without figures of its own is counted from there.
+    gateway_baseline: Option<u64>,
 }
 
 /// The readings belong to one launch: its counters started from zero again, and a stopped model
@@ -319,6 +322,7 @@ impl ActiveEnergy {
             reported_finished_requests: 0,
             observed_output_tokens: 0,
             reported_output_tokens: 0,
+            gateway_baseline: None,
         }
     }
 
@@ -744,6 +748,7 @@ fn merge_window(counted_windows: &mut Vec<Window>, window: Window) {
     counted_windows.splice(first..last, [joined]);
 }
 
+mod gateway_output;
 #[cfg(test)]
 mod limits_tests;
 #[cfg(test)]

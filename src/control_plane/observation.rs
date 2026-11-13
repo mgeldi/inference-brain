@@ -471,6 +471,10 @@ impl ControlPlane {
             &published.telemetry,
         ));
         active.observe_requests(process.backend, &published.telemetry);
+        // An engine with no output figures of its own: the port's count stands in (WIN-183).
+        if let Some(model) = published.status.model.as_deref() {
+            active.observe_gateway_output(model, &published.status.request_telemetry);
+        }
         let result =
             history.observe_electricity(generation, &active.electricity(), reads.energy_read_at_ms);
         let telemetry = &mut published.telemetry;

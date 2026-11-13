@@ -837,7 +837,9 @@ build's own version with the one Inference Brain tested (`pinned_version`) inste
 installed as the version it pins is never `untested` (`engine_facts::verification`: on Windows, where no engine but
 llama.cpp has a tried version, it is `unverified`, "Installation checked"), and `answered_here` says that a model of the
 catalog that runs on the build holds output in the speed history of this PC, which the window shows instead of "not
-confirmed here". A model row without a
+confirmed here". For an engine that reports no figures of its own (vLLM) that output is what the public port counted
+of its answers' `usage` (`active_energy::gateway_output`), kept in the history like the others, so it outlasts a
+daemon restart. A model row without a
 `backend_runtime` runs on the runtime that carries its kind's name (`BackendKind::default_runtime_id`), so
 `ModelSummary::runtime_id` names it (as the loader assigns it, a legacy `llama_cpp_dir` row's own runtime included). The row
 glyph of the Engines screen is the build's **health** (a check for a build that works, in use or not, a cross for a broken

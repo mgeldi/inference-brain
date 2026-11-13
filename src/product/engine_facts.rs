@@ -159,10 +159,11 @@ pub struct EngineBuildFact {
 
 /// The catalog keys that have answered on this PC (WIN-183): a profile of the speed history with
 /// output tokens — the engine's decode figures, or the output its requests reported
-/// (`reported_output_tokens`), which is all an engine without decode timings gives (FreeToken) —
-/// and the loaded model whose answers the public port counted output tokens of since the daemon
-/// started (`request_telemetry.gateway`), which is all an engine that gives no request figures has
-/// (vLLM).
+/// (`reported_output_tokens`), which is all an engine without decode timings gives (FreeToken) and,
+/// counted by the public port, all an engine without figures gives (vLLM,
+/// `active_energy::gateway_output`) — and the loaded model whose answers the public port counted
+/// output tokens of since the daemon started (`request_telemetry.gateway`), before the history
+/// holds them.
 pub(crate) fn answered_models(
     profiles: &[crate::model_history::ModelProfileHistory],
     status: Option<&crate::protocol::status::StatusDto>,
