@@ -212,7 +212,7 @@ fn write_bytes(path: &std::path::Path, head: &[u8], bytes: u64) {
     std::fs::File::options()
         .write(true)
         .open(path)
-        .and_then(|file| file.set_len(bytes.max(1)))
+        .and_then(|file| crate::testkit::sized(&file, bytes.max(1)))
         .expect("size the artifact");
 }
 

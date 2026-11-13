@@ -13,6 +13,10 @@ pub(crate) use atomic::{
 };
 mod canonical;
 pub(crate) use canonical::{canonical_path, ordinary_path};
+#[cfg(all(test, windows))]
+mod sparse;
+#[cfg(all(test, windows))]
+pub(crate) use sparse::mark_sparse;
 mod direct_io;
 pub(crate) use direct_io::{
     direct_io_unsupported, disable_direct_io, discard_cached, enable_direct_io,
