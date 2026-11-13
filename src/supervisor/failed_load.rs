@@ -69,7 +69,14 @@ impl Supervisor {
             return false;
         }
         request.port = Some(failed.target.public_port);
-        self.parked_target(&request)
-            .is_some_and(|target| self.sleep.park_after_failed_load(target))
+        let parked = self
+            .parked_target(&request)
+            .is_some_and(|target| self.sleep.park_after_failed_load(target));
+        if parked {
+            // The park moved the epoch: the public port's view follows it, so the next request
+            // routes on the parked model and not on the launch that failed.
+            self.publish_routing_view();
+        }
+        parked
     }
 }
