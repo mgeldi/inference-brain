@@ -29,3 +29,23 @@ fn the_model_that_serves_is_the_one_the_next_start_parks() {
         "the last switch wins"
     );
 }
+
+/// The two rules of the last-model file hold together: a switch that served remembers its model
+/// (WIN-229), and a load that failed with nothing in its place forgets it (`park_after_failed_load`),
+/// so the next daemon start does not load the failed model again.
+#[test]
+fn a_served_switch_remembers_and_a_failed_load_forgets() {
+    let temp = TempDir::new("supervisor-forget");
+    let last_model = temp.join("last-model");
+    let owner = supervisor(last_model.clone());
+
+    owner.remember_served_model("gpt-oss-120b");
+    assert!(last_model.exists());
+    owner.forget_last_model_file();
+    assert!(!last_model.exists(), "the failed model is not loaded again");
+    owner.remember_served_model("qwen-plain");
+    assert_eq!(
+        std::fs::read_to_string(&last_model).unwrap(),
+        "qwen-plain\n"
+    );
+}
