@@ -170,6 +170,10 @@ struct State {
     /// The sleep that parked the model kept its conversation (a native capture that saved or
     /// retained one). Set by the sleep only; any start, park or block clears it (WIN-245).
     conversation_kept: bool,
+    /// The endpoint sleeps because the launch it waited for ended before it became ready
+    /// (`park_after_failed_load`), not because a model that served went to sleep. Set by that park
+    /// only; any start, readiness, other park or block clears it.
+    parked_after_failure: bool,
 }
 
 #[derive(Clone)]
@@ -230,6 +234,7 @@ impl Hibernation {
                 cache_usage: ArchiveUsage::default(),
                 ready_at: None,
                 conversation_kept: false,
+                parked_after_failure: false,
             })),
             clock,
         }
@@ -279,6 +284,7 @@ impl Hibernation {
         state.last_activity = now;
         state.ready_at = None;
         state.conversation_kept = false;
+        state.parked_after_failure = false;
     }
     /// The launch became ready. A launch whose start had timed out (`startup_failed`) is taken
     /// as ready too: the backend was never stopped, and keeping a ready engine refused would hold
@@ -298,6 +304,7 @@ impl Hibernation {
             // The dwell of a routed switch (BC-20) counts from the transition into `Loaded`
             // and from nowhere else.
             state.ready_at = Some(now);
+            state.parked_after_failure = false;
         }
     }
     pub(crate) fn block(&self, phase: Phase, reason: BlockReason, clear_target: bool) {
@@ -310,6 +317,7 @@ impl Hibernation {
         state.fence_owner = None;
         state.ready_at = None;
         state.conversation_kept = false;
+        state.parked_after_failure = false;
         if clear_target {
             state.target = None;
         }
@@ -489,6 +497,7 @@ impl Hibernation {
         state.last_activity = now;
         state.ready_at = Some(now);
         state.conversation_kept = false;
+        state.parked_after_failure = false;
         true
     }
     pub(crate) fn begin_wake(&self) {
@@ -511,6 +520,7 @@ impl Hibernation {
             state.target = Some(target);
             state.phase = Phase::Sleeping;
             state.conversation_kept = false;
+            state.parked_after_failure = false;
         }
         untouched
     }
@@ -531,8 +541,21 @@ impl Hibernation {
             state.unsafe_activity = false;
             state.ready_at = None;
             state.conversation_kept = false;
+            state.parked_after_failure = true;
         }
         loading
+    }
+    /// Whether the launch the gate waited for failed to start, as the gate states it: the endpoint
+    /// is parked asleep after a failed load, or the model is unavailable (a wake or a start that
+    /// failed). A lease, a stop and a shutdown are not a failed start: each keeps its own refusal,
+    /// and none arms a switch's backoff (M-6). One leaf read.
+    pub(crate) fn launch_failed(&self) -> bool {
+        let state = self.shared.lock_recover();
+        match state.phase {
+            Phase::Sleeping => state.parked_after_failure,
+            Phase::Unavailable => true,
+            _ => false,
+        }
     }
     /// The catalog lost the row the gate remembers while nothing runs (WIN-273): the gate forgets
     /// it, so no request wakes and no Start offers a model that is gone. A sleep on it becomes
@@ -563,6 +586,7 @@ impl Hibernation {
         let mut state = self.shared.lock_recover();
         state.ready_at = None;
         state.fence_owner = None;
+        state.parked_after_failure = false;
         if state.target.is_some() {
             state.phase = Phase::Sleeping;
         } else {
@@ -1108,6 +1132,7 @@ mod tests {
         assert!(gate.park_after_failed_load(fallback.clone()));
         assert_eq!(gate.phase(), Phase::Sleeping);
         assert_eq!(gate.target().unwrap().command.model_key, "fallback");
+        assert!(gate.launch_failed(), "the park states the failed start");
         assert!(
             waiting.claim_wake().is_err(),
             "the wait on the failed launch ends"
@@ -1117,6 +1142,11 @@ mod tests {
         assert!(
             next.claim_wake().unwrap().is_some(),
             "the next request wakes it"
+        );
+        gate.mark_ready();
+        assert!(
+            !gate.launch_failed(),
+            "a launch that became ready clears it"
         );
 
         let (serving, _) = fixture();

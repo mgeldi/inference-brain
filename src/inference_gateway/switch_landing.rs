@@ -14,6 +14,10 @@
 //!   never became ready `gateway_switch_failed` and the target's backoff window, so the next
 //!   request naming that row is refused for the window and does not stop the port again.
 //!
+//! A sleep on the switch's own model is a landing only when it is not the park after that
+//! launch failed (`Hibernation::launch_failed`): a fallback whose launch fails is parked asleep
+//! on itself.
+//!
 //! Both arm the same window (`switching::arm_window`); arming it twice is one window. No lock is
 //! held across an `.await`: every read of the gate is one leaf lock for one statement.
 
@@ -40,14 +44,17 @@ pub(super) enum Landing {
     Failed { serving: Option<String> },
 }
 
-/// The gate's word on the launch of `model`. One leaf read of the target and one of the phase.
+/// The gate's word on the launch of `model`. One leaf read each of the target, the phase and
+/// whether the launch failed. A sleep on `model` is a landing only when it is not the park after
+/// that launch failed.
 pub(super) fn landing(admission: &Hibernation, model: &str) -> Landing {
     let target = admission.target().map(|target| target.command.model_key);
     let phase = admission.phase();
     if target.as_deref() == Some(model) {
         match phase {
             Phase::Loading | Phase::Waking => return Landing::Pending,
-            Phase::Loaded | Phase::Saving | Phase::Sleeping => return Landing::Landed,
+            Phase::Loaded | Phase::Saving => return Landing::Landed,
+            Phase::Sleeping if !admission.launch_failed() => return Landing::Landed,
             _ => {}
         }
     }
@@ -333,6 +340,44 @@ mod tests {
         assert_eq!(landing(&gate, "healthy"), Landing::Landed);
         gate.startup_failed();
         assert_eq!(landing(&gate, "healthy"), Landing::Failed { serving: None });
+    }
+
+    /// The fallback model's own launch fails and the port parks it asleep on itself: that sleep is
+    /// the failed start, not a landing. A model that became ready and then went to sleep landed.
+    #[test]
+    fn the_fallback_parked_on_itself_after_a_failed_load_is_no_landing() {
+        let gate = Hibernation::new(HibernationPolicy::default());
+        let backoffs = Mutex::new(HashMap::new());
+        let target = SwitchTarget {
+            public: Port::from(8081),
+            model_key: "fallback".into(),
+            mode: None,
+            overridden: false,
+            lock_budget: Duration::from_secs(60),
+        };
+        gate.loading(remembered("fallback"));
+        assert!(gate.park_after_failed_load(remembered("fallback")));
+        assert_eq!(gate.phase(), Phase::Sleeping);
+        assert_eq!(
+            landing(&gate, "fallback"),
+            Landing::Failed { serving: None }
+        );
+        let refused = refusal(&gate, &backoffs, &target).expect("the start failed");
+        assert!(
+            matches!(refused, GatewayError::SwitchFailed { .. }),
+            "{refused:?}"
+        );
+        assert!(
+            backoffs
+                .lock_recover()
+                .contains_key(&(Port::from(8081), "fallback".to_owned())),
+            "the failed fallback is on its backoff"
+        );
+
+        gate.loading(remembered("fallback"));
+        gate.mark_ready();
+        gate.return_to_sleep();
+        assert_eq!(landing(&gate, "fallback"), Landing::Landed);
     }
 
     /// WIN-197: the request that asked for a switch to a row whose launch ended while it waited
