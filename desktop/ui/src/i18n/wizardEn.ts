@@ -240,6 +240,7 @@ export const wizard = {
     readyGpu: '{model} is running on the graphics card',
     ready: '{model} is running',
     other: '{model} · {state}',
+    displaced: '{model} is set up and was stopped again: an app asked for {other}, which runs now',
     lead: 'Enter these three values in an app that accepts an OpenAI-compatible address. Nothing else is needed.',
     group: 'Connection',
     notReady: 'The model is not answering right now, so the test is not offered. The values above stay valid.',

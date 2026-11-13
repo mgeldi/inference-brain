@@ -133,6 +133,7 @@ const STATUS_LINES: readonly string[] = [
   'wizard.done.readyGpu',
   'wizard.done.ready',
   'wizard.done.other',
+  'wizard.done.displaced',
   'wizard.done.autostartLead',
   'wizard.done.autostartBody',
   'wizard.done.autostartPending',

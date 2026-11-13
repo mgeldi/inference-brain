@@ -244,6 +244,7 @@ export const wizardDe: Catalog['wizard'] = {
     readyGpu: '{model} läuft auf der Grafikkarte',
     ready: '{model} läuft',
     other: '{model} · {state}',
+    displaced: '{model} ist eingerichtet und wurde wieder gestoppt: Eine App hat {other} angefragt, das jetzt läuft',
     lead: 'Diese drei Werte in eine App eintragen, die eine OpenAI-kompatible Adresse annimmt. Mehr braucht es nicht.',
     group: 'Verbindung',
     notReady: 'Das Modell antwortet gerade nicht, deshalb gibt es keinen Test. Die Werte oben bleiben gültig.',

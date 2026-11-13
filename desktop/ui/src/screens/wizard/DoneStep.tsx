@@ -25,6 +25,7 @@ import { QuickTest } from '../home/QuickTest';
 import { useGateway } from '../home/useHomeData';
 import type { Nav } from './nav';
 import { type AutostartNote, type Asked, needsWrite, noteOf } from './autostart';
+import { displacedSetup } from './displaced';
 import { StepHead, StepShell } from './StepShell';
 import { PriceCard } from './PriceCard';
 
@@ -72,7 +73,16 @@ export function DoneStep({ product, nav }: { readonly product: ProductSnapshot; 
   const words = describeLive(live, i18n);
   const ready = live.kind === 'ready' && live.model !== null;
   const onGpu = dashboard !== null && modelOnGpu(dashboard);
-  const title = ready ? t(onGpu ? 'wizard.done.readyGpu' : 'wizard.done.ready', { model: words.name }) : t('wizard.done.other', { model: words.name, state: words.state });
+  // WIN-221: a request of an app can switch the port to another model while the setup's own first
+  // start loads. The step then names the model it set up and says it was stopped, never only
+  // "<other model> is running" as if that were the one set up.
+  const setUp = displacedSetup(dashboard?.models.models ?? [], nav.modelKey, live.model?.key ?? null);
+  const title =
+    setUp !== null
+      ? t('wizard.done.displaced', { model: setUp, other: words.name })
+      : ready
+        ? t(onGpu ? 'wizard.done.readyGpu' : 'wizard.done.ready', { model: words.name })
+        : t('wizard.done.other', { model: words.name, state: words.state });
   const system = t(product.hardware.os === 'windows' ? 'wizard.done.systemWindows' : 'wizard.done.systemOther');
   const copied = t('a11y.copied');
   return (
