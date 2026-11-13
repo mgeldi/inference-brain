@@ -216,6 +216,21 @@ export function depthOf(preview: ProfilePreview | null): number | null {
   return value !== null && WHOLE.test(value) ? Number(value) : null;
 }
 
+/**
+ * Whether the draft tokens per step act on this engine and file, so the page offers them at all
+ * (WIN-247). An engine with methods to choose drafts only in a method that drafts (MTP, a draft
+ * model). One without (Strata, PolyStrata) drafts with what it has: the file's MTP head (`mtpHead`
+ * not `false`), a draft model the launch states, or a depth the launch already states. An engine
+ * that declares a draft-model setting (PolyStrata) has nothing else to draft with, so a file without
+ * a head leaves the depth nothing to act on; one that declares none (Strata) looks ahead by prompt
+ * lookup at that depth, head or not.
+ */
+export function depthActs(preview: ProfilePreview | null, mode: Speculative | null, mtpHead: boolean | null): boolean {
+  if (declares(preview, KNOB.speculativeMode)) return mode === 'mtp' || mode === 'draft';
+  if (mtpHead !== false || depthOf(preview) !== null) return true;
+  return !declares(preview, X.draftModel) || valueOf(preview, X.draftModel) !== null;
+}
+
 /** The depth a choice starts with when the launch states none. */
 export const FIRST_DEPTH = 3;
 export const MAX_DEPTH = 16;

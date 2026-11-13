@@ -32,6 +32,7 @@ import {
   X,
   budgetOf,
   declares,
+  depthActs,
   depthOf,
   isBudget,
   kvEdits,
@@ -251,10 +252,11 @@ export function SpeculativeRow({ view }: { readonly view: ExpertView }) {
     return lock === null ? [] : [{ id, lock }];
   });
   const mtp = view.facts?.mtpHead ?? null;
-  // An engine with no method to choose (PolyStrata drafts with a window and a lookup, always) gets
-  // no choice of methods it does not have; its draft tokens stand on their own.
+  // An engine with no method to choose (Strata, PolyStrata) gets no choice of methods it does not
+  // have; its draft tokens stand on their own where they act. Where they act on nothing (no method
+  // that drafts, a PolyStrata file without a head) they are left out, not drawn disabled (WIN-247).
   const methods = declares(view.preview, KNOB.speculativeMode);
-  const showDepth = !methods || mode === 'mtp' || mode === 'draft';
+  const showDepth = depthActs(view.preview, mode, mtp);
   const draftWords = draft === null ? t('modelExpert.lock.draftUnknown') : draft.code === 'unknown' ? t('modelExpert.lock.draftUnsure') : lockWords(i18n, draft, view.detail.row.backend_runtime);
   const draftLead = t(draft?.code === 'unknown' ? 'modelExpert.lock.leadUnknown' : 'modelExpert.lock.lead', { value: t('modelExpert.speculative.draft') });
   // The memory the look-ahead head costs at the depth the launch drafts at: the file's own blocks.
@@ -278,25 +280,27 @@ export function SpeculativeRow({ view }: { readonly view: ExpertView }) {
           }}
         />
       ) : null}
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-        <span className={NAME}>{t('modelExpert.speculative.depth')}</span>
-        <Stepper
-          value={depth ?? FIRST_DEPTH}
-          min={1}
-          max={MAX_DEPTH}
-          disabled={off || !showDepth}
-          labels={{ decrease: t('modelExpert.speculative.fewer'), increase: t('modelExpert.speculative.more'), value: t('modelExpert.speculative.depthLabel') }}
-          onValueChange={(next) => {
-            view.stage([{ field: KNOB.speculativeDepth, value: String(next) }]);
-          }}
-        />
-        {mode === 'mtp' ? (
-          <PriceChip tone={draftCost.tone} title={draftCost.title} swatch="weights">
-            {draftCost.text}
-          </PriceChip>
-        ) : null}
-        {mtp === null || mode !== 'mtp' ? null : <span className={SMALL}>{mtp ? t('modelExpert.speculative.mtpHead') : t('modelExpert.speculative.noMtpHead')}</span>}
-      </div>
+      {showDepth ? (
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+          <span className={NAME}>{t('modelExpert.speculative.depth')}</span>
+          <Stepper
+            value={depth ?? FIRST_DEPTH}
+            min={1}
+            max={MAX_DEPTH}
+            disabled={off}
+            labels={{ decrease: t('modelExpert.speculative.fewer'), increase: t('modelExpert.speculative.more'), value: t('modelExpert.speculative.depthLabel') }}
+            onValueChange={(next) => {
+              view.stage([{ field: KNOB.speculativeDepth, value: String(next) }]);
+            }}
+          />
+          {mode === 'mtp' ? (
+            <PriceChip tone={draftCost.tone} title={draftCost.title} swatch="weights">
+              {draftCost.text}
+            </PriceChip>
+          ) : null}
+          {mtp === null || mode !== 'mtp' ? null : <span className={SMALL}>{mtp ? t('modelExpert.speculative.mtpHead') : t('modelExpert.speculative.noMtpHead')}</span>}
+        </div>
+      ) : null}
       {draftBlocked ? <ReasonLine lead={draftLead}>{draftWords}</ReasonLine> : null}
       {locked.map(({ id, lock }) => (
         <ReasonLine key={id} lead={lockLead(i18n, t(`modelExpert.speculative.${id}`), lock)} link={lock.code === 'needs_build' ? 'engines' : undefined}>
