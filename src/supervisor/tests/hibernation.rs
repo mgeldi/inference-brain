@@ -498,3 +498,73 @@ mod idle_park {
         );
     }
 }
+
+/// WIN-197: a launch that exits before it became ready is a start that failed. Under the default
+/// `stay_stopped` policy the endpoint does not refuse every request until an explicit start: it
+/// parks the fallback model, so the next request loads it as a wake does.
+mod failed_load {
+    use super::super::*;
+
+    #[test]
+    fn a_launch_that_exits_while_loading_parks_the_fallback_for_the_next_request() {
+        let temp = TempDir::new("supervisor-failed-load");
+        let mut config = config_with_fake_server(&temp, "#!/usr/bin/env bash\nexit 1\n");
+        assert_eq!(
+            config.settings.recovery_on_unexpected_exit,
+            RecoveryPolicy::StayStopped
+        );
+        let public = crate::test_ports::reserve_gateway_port_claimed(true);
+        config.settings.default_port = Port::from(public);
+        let owner = Arc::new(Mutex::new(Supervisor::with_terminal_output(
+            config, None, false,
+        )));
+        let admission = owner.lock_recover().sleep.admission();
+        let events = owner.lock_recover().event_log();
+        let gateway =
+            crate::inference_gateway::GatewayPorts::new(&owner, events, admission.clone()).unwrap();
+        let policy = crate::hibernation_policy::HibernationPolicy::default();
+        owner
+            .lock_recover()
+            .configure_gateway(gateway, &policy, temp.join("preferences.json"))
+            .unwrap();
+        assert_ne!(
+            FALLBACK_MODEL_KEY, "dense-test",
+            "the failed row is not the fallback"
+        );
+
+        owner
+            .lock_recover()
+            .switch(
+                LaunchRequest {
+                    model: "dense-test".into(),
+                    preset: "balanced".into(),
+                    port: Some(Port::from(public)),
+                    extra_args: Vec::new(),
+                },
+                EventKind::Started,
+            )
+            .unwrap();
+        wait_until("the recovery of the failed load", PATIENCE, || {
+            let mut supervisor = owner.lock_recover();
+            supervisor.recover_exited_model("test");
+            supervisor.recovery.record().is_some()
+        });
+        owner.lock_recover().maintain_hibernation();
+
+        assert_eq!(admission.phase(), crate::hibernation::Phase::Sleeping);
+        assert_eq!(
+            admission.target().unwrap().command.model_key,
+            FALLBACK_MODEL_KEY,
+            "the fallback is parked in the failed launch's place"
+        );
+        assert_eq!(
+            admission.would_refuse(Port::from(public)),
+            None,
+            "the port is not dead: the next request wakes the parked model"
+        );
+        assert!(
+            owner.lock_recover().primary.child.is_none(),
+            "nothing loads by itself"
+        );
+    }
+}

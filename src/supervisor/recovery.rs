@@ -23,6 +23,7 @@
 //! model and a fallback that cannot start all read as well.
 
 use super::events::{EventSubject, LastEvent};
+use super::failed_load::FailedLoad;
 use super::managed::StartedModel;
 use super::start::{SpawnRequest, SpawnedLaunch};
 use super::stop::{StagedReleaseObligation, termination_status};
@@ -449,6 +450,8 @@ impl Supervisor {
         if self.shutdown_requested() {
             return;
         }
+        // Read before the reap: a launch the gate still waits for never became ready (WIN-197).
+        let failed_load = FailedLoad::of(self);
         self.end_primary_without_engine(source);
         self.reap_exited_model(source);
         if !self.recovery.armed() {
@@ -458,12 +461,13 @@ impl Supervisor {
         }
         if self.config.settings.recovery_on_unexpected_exit == RecoveryPolicy::StayStopped {
             self.stay_stopped_after_unexpected_exit(source);
-            return;
+        } else {
+            // The fallback may be the model that died, and it reads its credential all the same:
+            // this is no restart a stop promised, and the process died for a reason a rotated
+            // credential answers.
+            self.fall_back_after_unexpected_exit(source);
         }
-        // The fallback may be the model that died, and it reads its credential all the same: this
-        // is no restart a stop promised, and the process died for a reason a rotated credential
-        // answers.
-        self.fall_back_after_unexpected_exit(source);
+        self.park_after_failed_load(failed_load);
     }
 
     /// Tells the event log what the power-profile hold has to say since it was last asked: a

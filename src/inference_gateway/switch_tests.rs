@@ -72,7 +72,7 @@ use super::routing_tests::{
 };
 use super::*;
 use crate::control_error::Cause;
-use crate::hibernation::{BlockReason, Phase, RestoreMode, SwitchFence};
+use crate::hibernation::{AdmissionError, BlockReason, Phase, RestoreMode, SwitchFence};
 use crate::protocol::routing::{RoutingModel, RoutingView};
 use crate::testkit::{PATIENCE, wait_until};
 use std::io::Write;

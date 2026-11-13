@@ -1354,8 +1354,9 @@ the task's check and the leader's next poll.
 What an operator sees:
 
 - a `switched` lifecycle event, beside the gateway's `gateway_switched` (info,
-  naming the model and the public port) when a routed switch lands, and
-  `gateway_switch_failed` when the host refused it, the port did not
+  naming the model and the public port) when a routed switch's launch is ready,
+  and `gateway_switch_failed` when the host refused it, its launch ended before
+  it was ready, the port did not
   drain in 60 s (warn, at most once a minute), or the switch's host call ran past
   its deadline (**error**, written by the deadline's own arming, not throttled);
 - 503 `model_switching` with `Retry-After: 30` for a client whose switch will not
@@ -1796,6 +1797,13 @@ unexpected backend exit remains stopped for the owner to handle. The optional
 `"fallback"` policy attempts fallback after a backoff. A replacement failure
 after the old model was stopped can also select fallback under either policy.
 Check the switch outcome's `active_model` and `fallback_cause`.
+A launch that exits before it became ready (a truncated weights file, an engine
+that refuses the model) is a start that failed, not a model that died while it
+served: when nothing was started in its place, the public port parks the
+fallback model (nothing loads; the first request that names it, or none, loads
+it), the remembered model is forgotten so the next daemon start does not load
+the broken one, and a routed request naming the broken row is refused by the
+switch backoff. A fallback that is the broken model is not parked.
 
 ## GPU leases
 

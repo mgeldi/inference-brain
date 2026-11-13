@@ -58,14 +58,22 @@ impl Supervisor {
     /// for a request the catalog cannot plan, or over a gate that is not untouched; the endpoint
     /// then refuses as before.
     pub(crate) fn park_idle(&self, request: &LaunchRequest) -> bool {
+        self.parked_target(request)
+            .is_some_and(|target| self.sleep.park(target))
+    }
+
+    /// The target an endpoint parks for `request`: its plan checked, nothing loaded, restored by a
+    /// cold reload. `None` without a gateway or for a request the catalog cannot plan.
+    pub(super) fn parked_target(
+        &self,
+        request: &LaunchRequest,
+    ) -> Option<crate::hibernation::RememberedTarget> {
         if !self.sleep.has_gateway() {
-            return false;
+            return None;
         }
-        let Ok((plan, _)) = self.plan_for(request, Credentials::AtSpawn) else {
-            return false;
-        };
+        let (plan, _) = self.plan_for(request, Credentials::AtSpawn).ok()?;
         let command = plan.built().clone();
-        self.sleep.park(crate::hibernation::RememberedTarget {
+        Some(crate::hibernation::RememberedTarget {
             public_port: command.port,
             command,
             preset: request.preset.clone(),

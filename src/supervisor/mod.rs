@@ -680,6 +680,7 @@ pub(crate) fn spawn_exit_watchdog_until(
 mod crash_bundle;
 mod error;
 mod events;
+mod failed_load;
 mod gateway_host;
 mod hibernation;
 mod history;

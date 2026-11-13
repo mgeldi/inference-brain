@@ -33,7 +33,7 @@
 //! it and in the keyring (`daemon::gateway_token`) and in nothing an event, an answer, a log, the
 //! `GET /gateway` read, a `Debug` or a `Display` can reach.
 
-use crate::hibernation::{AdmissionError, Hibernation, RememberedTarget};
+use crate::hibernation::{Hibernation, RememberedTarget};
 use crate::launch::plan::Listen;
 use crate::protocol::routing::RoutingView;
 pub(crate) use crate::protocol::routing::{SwitchAnswer, SwitchTarget};
@@ -84,6 +84,7 @@ mod role_usage;
 mod routes;
 mod routing;
 mod slots;
+mod switch_landing;
 mod switch_limit;
 mod switching;
 pub(crate) use auth::{Auth, GatewayToken, TOKEN_CREDENTIAL};
@@ -689,23 +690,18 @@ async fn deliver(
     if resized {
         routing::keep_length(&mut parts, &bytes);
     }
+    // The launch the switch made moved the epoch on purpose; the landing checks the pair it
+    // switched to, and a launch that ended before it was ready is this switch failing (WIN-197).
     if let Some(target) = &routed.switch {
-        switching::switch_to(context, target, routed.name.as_deref()).await?;
-        // The launch the switch made moved the epoch on purpose; what must stand is the gate
-        // answering for the **pair** it switched to (M-1, R-M3-34): the model and, when the request
-        // asked one, the mode. A plain key asks no mode, and the mode that runs is the answer to it.
-        if context.admission.target().is_none_or(|remembered| {
-            remembered.command.model_key != target.model_key
-                || (target.mode.is_some() && remembered.mode != target.mode)
-        }) {
-            return Err(AdmissionError::AuthorityChangedWhileWaiting.into());
-        }
+        switch_landing::switch(context, target, routed.name.as_deref()).await?;
     }
     let (mut permit, meter) =
         counters::admit_metered(context, &parts, routed.epoch, routed.name.as_deref())?;
     // The gate's turn, then the ledger's place (R-M3-49); the place is this future's guard and
     // both it and the ticket end at the backend's upstream EOF (R-9, R-M3-40, R-M3-43).
-    routing::take_turn(permit.as_mut(), context).await?;
+    routing::take_turn(permit.as_mut(), context)
+        .await
+        .map_err(|error| switch_landing::after_wait(context, routed.switch.as_ref(), error))?;
     let slot = routing::claim(context, permit.as_ref(), routed.demand).await?;
     let bytes =
         pinning::write(context, slot.as_ref(), &bytes, &mut parts, &mut reservation).await?;

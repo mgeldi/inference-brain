@@ -342,6 +342,14 @@ impl SleepState {
         self.hibernation.park(target)
     }
 
+    /// Parks `target` in place of a launch that ended before it became ready (WIN-197).
+    pub(crate) fn park_after_failed_load(
+        &self,
+        target: crate::hibernation::RememberedTarget,
+    ) -> bool {
+        self.hibernation.park_after_failed_load(target)
+    }
+
     /// Move to `phase` and block hibernation, clearing the remembered target when the stop that
     /// blocks it also forgets what a wake would restart.
     pub(crate) fn block(

@@ -1777,9 +1777,24 @@ runs. It is one row per launch, not one per request, and it names no path,
 program or model file. A launch that names no count opens no ledger, so it
 writes no such row.
 
-The switch records `gateway_switched` (info) when it lands
-and `gateway_switch_failed` (warn, at most once a minute per kind) when the host
-refuses it; the same kind is recorded for a host call that runs past
+The host answers a switch once the new engine is spawned, not once it serves. A
+launch that ends before it becomes ready — a truncated weights file, an engine
+that refuses the model — is a switch that failed: the request that asked for it
+hears "this port could not start MODEL; the daemon's log says why" (503
+`model_unavailable`), or the fallback's words above when the fallback came up in
+its place; the target is on its `switch_backoff` window, so a client naming the
+broken row again does not stop the port again; and the port is not left dead.
+Under the default `recovery_on_unexpected_exit = "stay_stopped"` it parks the
+fallback model (the hibernation document reads `sleeping`, nothing is loaded), so
+the next request that names it, or names no model, loads it as a wake does, and a
+request naming another model switches as usual. A fallback that is the failed
+model itself is not parked, and the port answers `model_unavailable` until a
+start.
+
+The switch records `gateway_switched` (info) when its launch is ready — never for
+a launch that ended first — and `gateway_switch_failed` (warn, at most once a
+minute per kind) when the host refuses it or its launch ends before it is ready;
+the same kind is recorded for a host call that runs past
 `[settings].gateway_switch_deadline_secs`, naming its deadline's seconds, **at error
 and past the throttle** (M-1): one wedged lifecycle step is a fault of the deployment,
 and no client can flood it. A gate's own refusal — a

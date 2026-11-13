@@ -476,6 +476,25 @@ impl Hibernation {
         }
         untouched
     }
+    /// The launch the gate was waiting for ended before it became ready (WIN-197): the endpoint
+    /// parks `target` in its place, so the next request starts it as a wake does, instead of
+    /// refusing every request until an explicit start. The epoch moves, so a request that waited on
+    /// the failed launch hears that it is over. Only a gate still `Loading` or `Waking` with no
+    /// fence standing is parked over; any other state is left as it is.
+    pub(crate) fn park_after_failed_load(&self, target: RememberedTarget) -> bool {
+        let mut state = self.shared.lock_recover();
+        let loading =
+            matches!(state.phase, Phase::Loading | Phase::Waking) && state.fence_owner.is_none();
+        if loading {
+            state.epoch = state.epoch.wrapping_add(1);
+            state.target = Some(target);
+            state.phase = Phase::Sleeping;
+            state.blocked_reason = None;
+            state.unsafe_activity = false;
+            state.ready_at = None;
+        }
+        loading
+    }
     pub(crate) fn return_to_sleep(&self) {
         let mut state = self.shared.lock_recover();
         state.ready_at = None;
@@ -1009,6 +1028,34 @@ mod tests {
         assert!(second.try_start().unwrap().is_none());
         drop(first);
         assert!(second.try_start().unwrap().is_some());
+    }
+    /// WIN-197: a launch that ended before it became ready parks the endpoint on another target,
+    /// so a request waiting on it hears the authority moved and the next request wakes the parked
+    /// one; a launch that serves, and a fenced endpoint, are never parked over.
+    #[test]
+    fn a_launch_that_failed_to_load_parks_the_endpoint_and_a_serving_one_is_not_parked_over() {
+        let gate = Hibernation::new(HibernationPolicy::default());
+        gate.loading(remembered_target());
+        let mut waiting = gate.admit(Port::from(8081)).unwrap();
+        let mut fallback = remembered_target();
+        fallback.command.model_key = "fallback".into();
+        assert!(gate.park_after_failed_load(fallback.clone()));
+        assert_eq!(gate.phase(), Phase::Sleeping);
+        assert_eq!(gate.target().unwrap().command.model_key, "fallback");
+        assert!(
+            waiting.claim_wake().is_err(),
+            "the wait on the failed launch ends"
+        );
+        assert!(waiting.try_start().is_err());
+        let next = gate.admit(Port::from(8081)).unwrap();
+        assert!(
+            next.claim_wake().unwrap().is_some(),
+            "the next request wakes it"
+        );
+
+        let (serving, _) = fixture();
+        assert!(!serving.park_after_failed_load(fallback));
+        assert_eq!(serving.phase(), Phase::Loaded);
     }
     #[test]
     fn a_parked_target_is_woken_by_the_first_request_and_an_owned_state_is_not_parked() {

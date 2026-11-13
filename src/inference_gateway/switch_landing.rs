@@ -1,0 +1,330 @@
+//! Whether a routed switch landed: the launch it started became ready, or ended before it did.
+//!
+//! The host answers a routed switch once the new engine is spawned, not once it serves
+//! (`switching`): a launch that exits during its load — a truncated weights file, an engine that
+//! refuses the model — is a switch that failed after its host call returned (WIN-197). Two readers
+//! ask the gate the same question, [`landing`]:
+//!
+//! * the **request that asked for the switch** ([`switch`], [`after_wait`]): a wait for its turn
+//!   that ended because the gate moved off the launch it switched to is answered "this port could
+//!   not start MODEL" (503 `model_unavailable`), or the fallback's words when another model came
+//!   up in its place — never the bare `stale_authority` of a request whose route is only old;
+//! * the **watch beside the attempt** ([`LandingWatch`]), which runs whether or not that request is
+//!   still connected: it writes `gateway_switched` when the launch is ready, and for a launch that
+//!   never became ready `gateway_switch_failed` and the target's backoff window, so the next
+//!   request naming that row is refused for the window and does not stop the port again.
+//!
+//! Both arm the same window (`switching::arm_window`); arming it twice is one window. No lock is
+//! held across an `.await`: every read of the gate is one leaf lock for one statement.
+
+use super::ConnectionContext;
+use super::error::GatewayError;
+use super::notices::Notices;
+use super::switching;
+use crate::hibernation::{AdmissionError, Hibernation, Phase};
+use crate::protocol::routing::SwitchTarget;
+use crate::telemetry::{EventKind, EventSeverity};
+use crate::units::Port;
+use std::collections::HashMap;
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
+
+/// The backoff windows of the routed switches, keyed by endpoint and model (`switching`).
+type Backoffs = Mutex<HashMap<(Port, String), Instant>>;
+
+/// Where the launch of a switch to one model stands, as the gate states it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(super) enum Landing {
+    /// The gate still waits for that model's launch.
+    Pending,
+    /// The model became ready on the endpoint (it may since sleep).
+    Landed,
+    /// The gate moved off that launch before it was ready: `serving` is the model the gate is now
+    /// bringing up or running in its place, if any.
+    Failed { serving: Option<String> },
+}
+
+/// The gate's word on the launch of `model`. One leaf read of the target and one of the phase.
+pub(super) fn landing(admission: &Hibernation, model: &str) -> Landing {
+    let target = admission.target().map(|target| target.command.model_key);
+    let phase = admission.phase();
+    if target.as_deref() == Some(model) {
+        match phase {
+            Phase::Loading | Phase::Waking => return Landing::Pending,
+            Phase::Loaded | Phase::Saving | Phase::Sleeping => return Landing::Landed,
+            _ => {}
+        }
+    }
+    let serving =
+        target.filter(|_| matches!(phase, Phase::Loading | Phase::Waking | Phase::Loaded));
+    Landing::Failed { serving }
+}
+
+/// The routed switch of one request, and the check that the endpoint answers for the **pair** it
+/// switched to (M-1, R-M3-34): the model and, when the request asked one, the mode. A plain key
+/// asks no mode, and the mode that runs is the answer to it. A launch that already ended is this
+/// request's switch failing; any other move is the authority word, as before.
+pub(super) async fn switch(
+    context: &ConnectionContext,
+    target: &SwitchTarget,
+    name: Option<&str>,
+) -> Result<(), GatewayError> {
+    switching::switch_to(context, target, name).await?;
+    if context.admission.target().is_none_or(|remembered| {
+        remembered.command.model_key != target.model_key
+            || (target.mode.is_some() && remembered.mode != target.mode)
+    }) {
+        return Err(
+            failed(context, target).unwrap_or(AdmissionError::AuthorityChangedWhileWaiting.into())
+        );
+    }
+    Ok(())
+}
+
+/// The answer of a request whose wait for its turn ended: a request that asked for a switch and
+/// whose launch the gate moved off before it was ready hears the switch failed; every other error,
+/// and every other request, keeps its own word.
+pub(super) fn after_wait(
+    context: &ConnectionContext,
+    switched: Option<&SwitchTarget>,
+    error: GatewayError,
+) -> GatewayError {
+    let moved = matches!(
+        error,
+        GatewayError::Admission(
+            AdmissionError::AuthorityChangedWhileWaiting | AdmissionError::CancelledByAuthority
+        )
+    );
+    match switched {
+        Some(target) if moved => failed(context, target).unwrap_or(error),
+        _ => error,
+    }
+}
+
+/// The refusal of a switch whose launch never became ready, with the target's window armed; `None`
+/// while the launch is still coming up or has landed.
+fn failed(context: &ConnectionContext, target: &SwitchTarget) -> Option<GatewayError> {
+    refusal(&context.admission, &context.switch_backoffs, target)
+}
+
+/// [`failed`] over the two leaves it reads and writes: the gate, and the backoff windows.
+fn refusal(
+    admission: &Hibernation,
+    backoffs: &Backoffs,
+    target: &SwitchTarget,
+) -> Option<GatewayError> {
+    let Landing::Failed { serving } = landing(admission, &target.model_key) else {
+        return None;
+    };
+    switching::arm_window(backoffs, target);
+    let cause = "the launch ended before it became ready".to_owned();
+    Some(match serving {
+        Some(serving) => GatewayError::SwitchFellBack {
+            model: target.model_key.clone(),
+            cause,
+            serving,
+        },
+        None => GatewayError::SwitchFailed {
+            model: target.model_key.clone(),
+            cause,
+        },
+    })
+}
+
+/// The switch that landed: `gateway_switched`, past the gate (a lifecycle fact, not a client
+/// notice), naming the model and the public port. Nothing of the client's text is in it.
+pub(super) fn switched(notices: &Notices, target: &SwitchTarget) {
+    notices.record(
+        EventKind::GatewaySwitched,
+        EventSeverity::Info,
+        format!(
+            "public inference port {} switched to {}",
+            target.public, target.model_key
+        ),
+    );
+}
+
+/// The launch a switch started ended before it became ready: one `gateway_switch_failed`,
+/// throttled like every switch failure (M-6), naming the port and the model.
+fn never_ready(notices: &Notices, target: &SwitchTarget) {
+    notices.report(
+        EventKind::GatewaySwitchFailed,
+        EventSeverity::Warn,
+        format!(
+            "public inference port {} could not switch to {}: its launch ended before it became ready; the daemon's log says why",
+            target.public, target.model_key
+        ),
+    );
+}
+
+/// The watch of one switch's launch, standing beside the attempt: it writes the landing or the
+/// failure whether or not the request that asked for the switch is still there. It ends at the
+/// first of the two, or at `bound` (the readiness bound of a request) with nothing written.
+pub(super) struct LandingWatch {
+    admission: Hibernation,
+    notices: Arc<Notices>,
+    backoffs: Arc<Backoffs>,
+    target: SwitchTarget,
+    pace: Duration,
+    bound: Duration,
+}
+
+impl LandingWatch {
+    pub(super) fn new(context: &ConnectionContext, target: &SwitchTarget) -> Self {
+        Self {
+            admission: context.admission.clone(),
+            notices: Arc::clone(&context.notices),
+            backoffs: Arc::clone(&context.switch_backoffs),
+            target: target.clone(),
+            pace: context
+                .limits
+                .switch_retry
+                .max(context.limits.poll_interval),
+            bound: context.limits.queue_timeout,
+        }
+    }
+
+    /// The host answered `Switched`: settle at once what the gate already says, and watch the rest
+    /// on the runtime. A launch the host marked ready in the same call is written here, before the
+    /// call's guard lets anything else run. Without a runtime, the landing is written as the host
+    /// answered it.
+    pub(super) fn start(self) {
+        if self.settled() {
+            return;
+        }
+        match tokio::runtime::Handle::try_current() {
+            Ok(runtime) => {
+                // The handle is dropped: the task ends at the landing, the failure or the bound.
+                drop(runtime.spawn(self.run()));
+            }
+            Err(_) => switched(&self.notices, &self.target),
+        }
+    }
+
+    async fn run(self) {
+        let started = Instant::now();
+        while started.elapsed() <= self.bound {
+            tokio::time::sleep(self.pace).await;
+            if self.settled() {
+                return;
+            }
+        }
+    }
+
+    /// Write what the gate says of the launch, if it says anything final: `true` once written.
+    fn settled(&self) -> bool {
+        match landing(&self.admission, &self.target.model_key) {
+            Landing::Pending => false,
+            Landing::Landed => {
+                switched(&self.notices, &self.target);
+                true
+            }
+            Landing::Failed { .. } => {
+                switching::arm_window(&self.backoffs, &self.target);
+                never_ready(&self.notices, &self.target);
+                true
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::backend_kind::BackendKind;
+    use crate::hibernation::{RememberedTarget, RestoreMode};
+    use crate::hibernation_policy::HibernationPolicy;
+    use crate::launch::LaunchCommand;
+    use crate::sync::LockExt;
+
+    fn remembered(key: &str) -> RememberedTarget {
+        RememberedTarget {
+            command: LaunchCommand {
+                program: "/bin/false".into(),
+                args: vec![],
+                env: vec![],
+                model_key: key.into(),
+                port: Port::from(8081),
+                backend: BackendKind::LlamaCpp,
+                backend_label: "fixture".into(),
+            },
+            preset: "balanced".into(),
+            mode: None,
+            public_port: Port::from(8081),
+            restore_mode: RestoreMode::None,
+        }
+    }
+
+    /// WIN-197: the gate's word on a switch's launch — pending while it loads, landed once ready,
+    /// failed when the gate parked another model in its place (nothing serves) or brought the
+    /// fallback up (the fallback serves).
+    #[test]
+    fn a_launch_that_ends_before_it_is_ready_is_a_failed_landing() {
+        let gate = Hibernation::new(HibernationPolicy::default());
+        gate.loading(remembered("broken"));
+        assert_eq!(landing(&gate, "broken"), Landing::Pending);
+        assert!(gate.park_after_failed_load(remembered("healthy")));
+        assert_eq!(landing(&gate, "broken"), Landing::Failed { serving: None });
+
+        gate.loading(remembered("broken"));
+        gate.loading(remembered("healthy"));
+        assert_eq!(
+            landing(&gate, "broken"),
+            Landing::Failed {
+                serving: Some("healthy".into())
+            }
+        );
+        gate.mark_ready();
+        assert_eq!(landing(&gate, "healthy"), Landing::Landed);
+        gate.startup_failed();
+        assert_eq!(landing(&gate, "healthy"), Landing::Failed { serving: None });
+    }
+
+    /// WIN-197: the request that asked for a switch to a row whose launch ended while it waited
+    /// hears "this port could not start MODEL" (503 `model_unavailable`, no `Retry-After`), not
+    /// `stale_authority`, and the row is on its backoff window, so the next request naming it is
+    /// refused there instead of stopping the port again. A launch still loading is no refusal.
+    #[test]
+    fn the_requester_of_a_launch_that_never_became_ready_hears_the_switch_failed() {
+        let gate = Hibernation::new(HibernationPolicy::default());
+        let backoffs = Mutex::new(HashMap::new());
+        let target = SwitchTarget {
+            public: Port::from(8081),
+            model_key: "broken".into(),
+            mode: None,
+            overridden: false,
+            lock_budget: Duration::from_secs(60),
+        };
+        gate.loading(remembered("broken"));
+        assert!(
+            refusal(&gate, &backoffs, &target).is_none(),
+            "still loading"
+        );
+        assert!(backoffs.lock_recover().is_empty());
+
+        assert!(gate.park_after_failed_load(remembered("healthy")));
+        let refused = refusal(&gate, &backoffs, &target).expect("the launch ended");
+        assert_eq!(
+            refused.to_string(),
+            "this port could not start broken; the daemon's log says why"
+        );
+        assert_eq!(refused.status(), 503);
+        assert_eq!(
+            refused.code(),
+            crate::protocol::gateway::GatewayCode::ModelUnavailable
+        );
+        assert!(
+            backoffs
+                .lock_recover()
+                .contains_key(&(Port::from(8081), "broken".to_owned())),
+            "the failed row is on its backoff"
+        );
+
+        gate.loading(remembered("healthy"));
+        let fell_back = refusal(&gate, &backoffs, &target).expect("the fallback came up");
+        assert!(
+            matches!(&fell_back, GatewayError::SwitchFellBack { serving, .. } if serving == "healthy"),
+            "{fell_back:?}"
+        );
+    }
+}

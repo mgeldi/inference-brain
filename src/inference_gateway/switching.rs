@@ -111,6 +111,7 @@ use super::GatewayHost;
 use super::error::GatewayError;
 use super::notices::Notices;
 use super::role_usage::{RoleUsage, Switched};
+use super::switch_landing::{LandingWatch, switched};
 use super::switch_limit::{Place, secs_rounded_up};
 use crate::control_error::Cause;
 use crate::hibernation::{
@@ -719,6 +720,7 @@ async fn host_call(
         notices: Arc::clone(&context.notices),
         usage: Arc::clone(&context.role_usage),
         backoffs: Arc::clone(&context.switch_backoffs),
+        landing: Some(LandingWatch::new(context, &asked)),
         target: asked,
         cancel_watchdog: Some(cancel_watchdog),
         keeps: false,
@@ -904,6 +906,10 @@ struct InFlight {
     /// call has returned, so it is where the watchdog standing beside the call is told so: a call
     /// that answered itself never has a deadline of its own land on it.
     cancel_watchdog: Option<tokio::sync::oneshot::Sender<()>>,
+    /// The watch of the launch a `Switched` answer started (`switch_landing`, WIN-197): it writes
+    /// `gateway_switched` once that launch is ready, or the failure and the target's window when
+    /// it ends first. `None` in a guard a test builds by hand.
+    landing: Option<LandingWatch>,
     /// The round continues (the host's `Waiting`): the attempt and its registry entry stay the
     /// flow's, and this guard lands no answer and unregisters nothing — **only while the leader
     /// that runs the rounds takes the round back** (R-M3-28, R-M3-31).
@@ -962,7 +968,13 @@ impl InFlight {
                     to_mode: self.target.mode.clone(),
                     role: self.role.clone(),
                 });
-                switched(&self.notices, &self.target);
+                // The host answered once the engine was spawned: `gateway_switched` is written
+                // when the launch is ready, and a launch that ends first is the switch failing
+                // (WIN-197). Without a watch (a guard built by a test) it is written now.
+                match self.landing.take() {
+                    Some(watch) => watch.start(),
+                    None => switched(&self.notices, &self.target),
+                }
             }
             Ok(SwitchAnswer::Served) => {
                 // The port answers for the target already, so the target is askable: a window
@@ -1160,21 +1172,6 @@ fn gate_words(context: &ConnectionContext, phase: Phase) -> GatewayError {
     GatewayError::Admission(refusal)
 }
 
-/// The switch that landed: `gateway_switched`, past the gate (a lifecycle fact, not a client
-/// notice), naming the model and the public port. Nothing of the client's text is in it. Written
-/// on the host call's task, so a leader that walked away mid-call still records the switch that
-/// did happen (R-M3-21).
-fn switched(notices: &Notices, target: &SwitchTarget) {
-    notices.record(
-        EventKind::GatewaySwitched,
-        EventSeverity::Info,
-        format!(
-            "public inference port {} switched to {}",
-            target.public, target.model_key
-        ),
-    );
-}
-
 /// The switch the host refused, in the log with the host's own detail (the cause, never the
 /// wire): throttled once a minute per kind, because the rate of these is the client's to set
 /// (M-6). A gate refusal is not a switch failure and never reaches this door.
@@ -1225,7 +1222,10 @@ fn stopped_nothing(error: &GatewayError) -> bool {
 /// The window a failed switch arms for its target: the moment it failed. The length a reader
 /// compares it against is the gateway's `Limits.switch_backoff` (see [`backoff_secs`]), which
 /// arms nothing of its own.
-fn arm_window(backoffs: &Mutex<HashMap<(Port, String), Instant>>, target: &SwitchTarget) {
+pub(super) fn arm_window(
+    backoffs: &Mutex<HashMap<(Port, String), Instant>>,
+    target: &SwitchTarget,
+) {
     backoffs
         .lock_recover()
         .insert((target.public, target.model_key.clone()), Instant::now());
@@ -1340,6 +1340,7 @@ mod tests {
             backoffs: Arc::new(Mutex::new(HashMap::new())),
             target,
             cancel_watchdog: None,
+            landing: None,
             keeps: true,
             outcome: None,
         };
