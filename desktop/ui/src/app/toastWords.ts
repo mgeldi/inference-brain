@@ -13,7 +13,13 @@ export function wordsOfToast(entry: ToastEntry, values: ToastValues | undefined,
   const title = said(entry.title, values);
   if (title === null) return null;
   const description = entry.description === undefined ? null : said(entry.description, values);
-  return { id: entry.id, kind: entry.kind, title, ...(description === null ? {} : { description }) };
+  return {
+    id: entry.id,
+    kind: entry.kind,
+    title,
+    ...(description === null ? {} : { description }),
+    ...(entry.passes === true ? { passes: true } : {}),
+  };
 }
 
 const english = createI18n('en');

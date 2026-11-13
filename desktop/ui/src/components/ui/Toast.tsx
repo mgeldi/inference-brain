@@ -18,6 +18,8 @@ export interface ToastData {
   readonly description?: string;
   /** One ghost action ("Details", "View log"). */
   readonly action?: { readonly label: string; readonly onSelect: () => void };
+  /** A refusal that changed nothing: it leaves after the hold like a good toast (WIN-271). */
+  readonly passes?: boolean;
 }
 
 /** Neutral and good toasts leave after `--ib-hold-toast`; warn and bad stay until dismissed. */
@@ -129,7 +131,7 @@ interface ToastItemProps {
 function ToastItem({ toast, dismissLabel, onDismiss }: ToastItemProps) {
   const [engaged, setEngaged] = useState(false);
   const hidden = useWindowHidden();
-  useDismissTimer(dismissesItself(toast.kind), engaged || hidden, () => {
+  useDismissTimer(dismissesItself(toast.kind) || toast.passes === true, engaged || hidden, () => {
     onDismiss(toast.id);
   });
   return (

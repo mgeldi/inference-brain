@@ -112,3 +112,14 @@ describe('the placeholders of a message are known to the compiler', () => {
     expect(english.unfilled(key, {})).toEqual([]);
   });
 });
+
+describe('a refusal that changed nothing passes like a good toast (WIN-271)', () => {
+  it('keeps the mark that lets the toast leave after the hold', () => {
+    const values = { engine: 'PolyStrata' };
+    const refused = wordsOfToast(entry({ title: 'engines.toast.installFailed', values, passes: true }), values, german);
+    const failed = wordsOfToast(entry({ title: 'engines.toast.installFailed', values }), values, german);
+
+    expect(refused?.passes).toBe(true);
+    expect(failed?.passes).toBeUndefined();
+  });
+});

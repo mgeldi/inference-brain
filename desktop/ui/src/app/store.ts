@@ -43,6 +43,11 @@ export interface ToastEntry {
    * at the panel that asked for it.
    */
   readonly action?: 'openLogs' | 'whyCrash' | 'openModel' | 'openEngines';
+  /**
+   * A refusal of an action that changed nothing leaves after the normal hold, whatever its kind: what
+   * it says is about the moment it was refused, not a state to deal with (WIN-271).
+   */
+  readonly passes?: boolean;
   /** The catalog key an `openModel` toast is about: the toast's words name the model, this opens it. */
   readonly modelKey?: string;
   /**

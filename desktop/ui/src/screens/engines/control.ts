@@ -75,7 +75,15 @@ export function useControl(): Control {
         toast:
           fault === null
             ? { kind: 'bad', title: 'engines.toast.installFailed', values: { engine, words: outcome.words }, description: 'engines.toast.words', action: 'openLogs' }
-            : { kind: 'bad', title: 'engines.toast.installFailed', values: { engine, ...fault.values }, description: fault.key, action: 'openLogs' },
+            : {
+                kind: 'bad',
+                title: 'engines.toast.installFailed',
+                values: { engine, ...fault.values },
+                description: fault.key,
+                action: 'openLogs',
+                // A running model refused the install and nothing changed: the toast passes (WIN-271).
+                ...(fault.code === 'runtime_running' ? { passes: true } : {}),
+              },
       });
     },
     [store],
@@ -110,9 +118,15 @@ export function useControl(): Control {
         if (typeof started !== 'string') {
           archives.current.delete(rowKey);
           // Refused before a job exists. The shell's own sentence names sockets and paths and is in the log; the window says it plainly.
+          // It changed nothing, so the toast leaves after the normal hold (WIN-271).
           const plain = refusalKey(started.shell);
-          if (plain === null) toast('bad', 'engines.toast.installFailed', { engine, words: started.words }, 'engines.toast.words');
-          else toast('bad', 'engines.toast.installFailed', { engine }, plain);
+          store.dispatch({
+            kind: 'toast',
+            toast:
+              plain === null
+                ? { kind: 'bad', title: 'engines.toast.installFailed', values: { engine, words: started.words }, description: 'engines.toast.words', passes: true }
+                : { kind: 'bad', title: 'engines.toast.installFailed', values: { engine }, description: plain, passes: true },
+          });
           return;
         }
         setTracked((before) => new Map(before).set(rowKey, started));
