@@ -789,6 +789,13 @@ fn the_preflight_409_surfaces_the_override_words() {
         "the log says which switch failed, and why: {:?}",
         recorded(&gateway, "gateway_switch_failed")
     );
+    // WIN-223: a refusal is not a start that failed, so the next request is asked again and hears
+    // the same refusal, never `switch_backoff` "failed to start … recently".
+    assert!(
+        gateway.switch_windows().is_empty(),
+        "the preflight's refusal arms no backoff window: {:?}",
+        gateway.switch_windows()
+    );
     assert_eq!(
         admission.phase(),
         Phase::Loaded,

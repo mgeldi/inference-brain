@@ -1003,14 +1003,7 @@ impl InFlight {
                 // A state of the gate — a lease, a stop, a shutdown — is not a switch that
                 // failed: it arms no window, reaches no failure event, and its own words are the
                 // refusal every waiter reads (R-M3-15, M-6).
-                if is_switch_failure(error) {
-                    arm(
-                        &self.backoffs,
-                        &self.target,
-                        is_rejection(error).then(|| shared_refusal(error)),
-                    );
-                    failed(&self.notices, &self.target, error);
-                }
+                self.note_failure(error);
                 // R-M3-46: the host refused, and said so **before it stopped anything** — the
                 // attempt started no switch, and the window takes it back.
                 if stopped_nothing(error) {
@@ -1025,6 +1018,24 @@ impl InFlight {
             place: self.place.take(),
             answer,
         }
+    }
+
+    /// A switch failure is logged, and refuses its target for the backoff window unless it is the
+    /// preflight's refusal (`arms_window`): a rejected row's window repeats its 409 (WIN-193), one
+    /// of a start that failed answers 503 `switch_backoff`. A state of the gate is neither
+    /// (`is_switch_failure`).
+    fn note_failure(&self, error: &GatewayError) {
+        if !is_switch_failure(error) {
+            return;
+        }
+        if arms_window(error) {
+            arm(
+                &self.backoffs,
+                &self.target,
+                is_rejection(error).then(|| shared_refusal(error)),
+            );
+        }
+        failed(&self.notices, &self.target, error);
     }
 
     /// The window keeps this attempt's place: the guard is taken out and told to stay, so this
@@ -1226,6 +1237,15 @@ fn is_switch_failure(error: &GatewayError) -> bool {
     !matches!(error, GatewayError::Admission(_))
 }
 
+/// Whether a switch failure refuses its target for the backoff window. The memory preflight's
+/// block (409 `conflict`) is not a start that failed: it is the same answer, with the same words
+/// and the override to send, every time it is asked, and asked before anything was started. A
+/// window armed by it answered the next request `switch_backoff` "failed to start … recently"
+/// for a model nothing had tried to start (WIN-223). It is still logged as the refused switch.
+fn arms_window(error: &GatewayError) -> bool {
+    !matches!(error, GatewayError::Conflict(_))
+}
+
 /// Whether the host refused **before it stopped anything** (R-M3-46): a state of the gate (the
 /// lease, the stop, the shutdown, an endpoint this gateway serves no model on), the memory
 /// preflight's block (409 `conflict`, asked before the lifecycle lock and before any stop), a
@@ -1276,14 +1296,13 @@ fn arm(backoffs: &Backoffs, target: &SwitchTarget, rejected: Option<Arc<SwitchRe
 }
 
 /// Whether the host's refusal says the row cannot start as asked — the catalog row
-/// (`switch_rejected`, 409 `conflict`), the mode (`mode_not_applied`) or the memory preflight's
-/// block (409 `conflict`): asking again changes nothing, so the window repeats that 409.
+/// (`switch_rejected`, 409 `conflict`) or the mode (`mode_not_applied`): asking again changes
+/// nothing, so the window repeats that 409. The memory preflight's block arms no window at all
+/// (`arms_window`): it is asked again and answers its 409 itself.
 fn is_rejection(error: &GatewayError) -> bool {
     matches!(
         error,
-        GatewayError::SwitchRejected { .. }
-            | GatewayError::ModeNotApplied { .. }
-            | GatewayError::Conflict(_)
+        GatewayError::SwitchRejected { .. } | GatewayError::ModeNotApplied { .. }
     )
 }
 
@@ -1372,9 +1391,12 @@ mod tests {
     /// WIN-193: a row the host refused as not startable answered 409 `conflict` ("asking again
     /// changes nothing") once, then 503 `switch_backoff` with `Retry-After: 30` for the window,
     /// then the 409 again — a client honouring `Retry-After` looped. The window of a rejected row
-    /// repeats its 409, with no `Retry-After`; a switch that failed after it started keeps the 503.
+    /// repeats its 409, with no `Retry-After`; a switch that failed after it started keeps the 503;
+    /// and the memory preflight's 409 arms no window at all (WIN-223), so it is asked again.
     #[test]
     fn a_rejected_row_answers_its_409_for_the_whole_window() {
+        let preflight = GatewayError::Conflict(Cause::message(String::from("cannot fit")));
+        assert!(is_switch_failure(&preflight) && !arms_window(&preflight));
         let gate = Hibernation::new(crate::hibernation_policy::HibernationPolicy::default());
         let backoffs: Backoffs = Mutex::new(HashMap::new());
         let target = SwitchTarget {
@@ -1388,7 +1410,7 @@ mod tests {
             model: "missing-file".into(),
             cause: "synthetic".into(),
         };
-        assert!(is_switch_failure(&rejected) && is_rejection(&rejected));
+        assert!(is_switch_failure(&rejected) && arms_window(&rejected) && is_rejection(&rejected));
         arm(
             &backoffs,
             &target,
@@ -1406,7 +1428,7 @@ mod tests {
             model: "missing-file".into(),
             cause: "synthetic".into(),
         };
-        assert!(!is_rejection(&failed));
+        assert!(arms_window(&failed) && !is_rejection(&failed));
         arm_window(&backoffs, &target);
         let (secs, repeated) = window_left(&backoffs, Duration::from_secs(30), &target).unwrap();
         assert!(
