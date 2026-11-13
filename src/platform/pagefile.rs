@@ -26,10 +26,13 @@ const MEMORY_MANAGEMENT: &str =
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum CommitLimit {
     /// No page file, or each of one fixed size: the free commit is the limit.
+    #[cfg(any(windows, test))]
     Fixed,
     /// Custom sizes below their maxima: the limit may rise by this many bytes, and no further.
+    #[cfg(any(windows, test))]
     GrowsBy(u64),
     /// A page file Windows manages, or a line the rule cannot read: no figure is a limit.
+    #[cfg(any(windows, test))]
     Managed,
     /// The setting or the page files' size of the moment cannot be read, or the system has no
     /// commit limit of this kind.
@@ -39,15 +42,22 @@ pub(crate) enum CommitLimit {
 impl CommitLimit {
     /// The commit a launch can have against `available` bytes free now, where that is a limit.
     pub(crate) fn limiting(self, available: u64) -> Option<u64> {
-        match self {
-            Self::Fixed => Some(available),
-            Self::GrowsBy(growth) => Some(available.saturating_add(growth)),
-            Self::Managed | Self::Unknown => None,
-        }
+        let growth = match self {
+            #[cfg(any(windows, test))]
+            Self::Fixed => Some(0),
+            #[cfg(any(windows, test))]
+            Self::GrowsBy(growth) => Some(growth),
+            #[cfg(any(windows, test))]
+            Self::Managed => None,
+            Self::Unknown => None,
+        };
+        growth.map(|growth| available.saturating_add(growth))
     }
 }
 
-/// What the `PagingFiles` setting says, before the page files' size of the moment is known.
+/// What the `PagingFiles` setting says, before the page files' size of the moment is known. The
+/// rule is platform-neutral, so its tests run everywhere; only Windows has the setting to read.
+#[cfg(any(windows, test))]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum PagingSetting {
     /// A page file Windows manages, or a line the rule cannot read: no figure is a limit.
@@ -57,6 +67,7 @@ pub(crate) enum PagingSetting {
     Sized { initial: u64, maximum: u64 },
 }
 
+#[cfg(any(windows, test))]
 impl PagingSetting {
     /// The commit limit while the page files take `current` bytes: a file that has already grown
     /// past its initial size has that growth in the free commit, so only what is left up to the
@@ -77,6 +88,8 @@ impl PagingSetting {
 /// This PC's commit limit while its page files take `current` bytes (`None` when that is not
 /// known). The setting is read until a read succeeds and then kept for the process, since it only
 /// changes with the next boot; a read that fails answers `Unknown` and is tried again next time.
+/// No other system has a commit limit of this kind: its hosts state `CommitLimit::Unknown`.
+#[cfg(windows)]
 pub(crate) fn commit_limit(current: Option<u64>) -> CommitLimit {
     current
         .zip(read_setting())
@@ -96,18 +109,14 @@ fn read_setting() -> Option<PagingSetting> {
     Some(*READ.get_or_init(|| setting_of(&lines)))
 }
 
-/// No other system has a commit limit of this kind.
-#[cfg(not(windows))]
-fn read_setting() -> Option<PagingSetting> {
-    None
-}
-
+#[cfg(any(windows, test))]
 const BYTES_PER_MIB: u64 = 1_048_576;
 
 /// What the `PagingFiles` lines `lines` say: the sums of the initial sizes and of the maxima of
 /// files of a custom size (a fixed size is both, no line is no page file); one file Windows
 /// manages, or a line the rule cannot read, leaves no limit at all, so that a doubt never makes
 /// the limit look smaller than it may become.
+#[cfg(any(windows, test))]
 pub(crate) fn setting_of(lines: &[String]) -> PagingSetting {
     let mib = |size: u64| size.saturating_mul(BYTES_PER_MIB);
     let (mut least, mut most) = (0_u64, 0_u64);
