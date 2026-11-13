@@ -83,9 +83,17 @@ pub(crate) fn split(
 /// of the experts the card's cache holds onto the card, the engine's own fit moves the weights
 /// into system memory when the card cannot hold them, every other rule's parts are already where
 /// they stand.
+///
+/// The Pack rule's share is placed on the card emptied less the screen reserve
+/// ([`screen_reserve::emptied`]), the yardstick the recommendation offers the row with
+/// (`pairs::judge::prepared_card_mib`): what the model needs on the card is one figure, whichever
+/// model happens to run and whatever the other programs hold now (WIN-292). The verdict is still
+/// judged on `memory`.
 pub(crate) fn placed(rule: ResolvedRule, split: FitSplitDto, memory: &MemoryFacts) -> FitSplitDto {
     match rule {
-        ResolvedRule::Pack(figures) => pack::placed(figures, split, memory),
+        ResolvedRule::Pack(figures) => {
+            pack::placed(figures, split, &screen_reserve::emptied(memory))
+        }
         ResolvedRule::AutoFit => resident::auto_fit_placed(split, memory),
         ResolvedRule::Resident | ResolvedRule::Share(_) | ResolvedRule::Stream(_) => split,
     }

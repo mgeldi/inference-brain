@@ -122,8 +122,9 @@ fn a_placed_row_that_states_less_than_the_setup_reserve_carries_the_notice() {
 
 #[test]
 fn a_strata_launch_whose_experts_the_card_cannot_hold_verdicts_system_memory() {
-    // The engine caches on the card the 18926 MiB the launch leaves there; the arena holds all
-    // 32768 MiB of experts in system memory, those copies included.
+    // The engine caches on the card the 19646 MiB the launch leaves of the card emptied less its
+    // screen reserve (30720); the arena holds all 32768 MiB of experts in system memory, those
+    // copies included.
     let temp = TempDir::new("fit-pack");
     let row = strata(&temp, "strata-auto", DENSE_MIB, 32_768);
     let fit = verdict_of(&row, &roomy());
@@ -131,10 +132,29 @@ fn a_strata_launch_whose_experts_the_card_cannot_hold_verdicts_system_memory() {
     let split = parts(&fit);
     assert_eq!(
         split.weights_gpu_mib,
-        Some(DENSE_MIB + 18_926),
-        "the cache holds the card's leftover"
+        Some(DENSE_MIB + 19_646),
+        "the cache holds what the card emptied less its screen reserve leaves"
     );
     assert_eq!(split.weights_ram_mib, Some(32_768));
+}
+
+#[test]
+fn what_a_pack_row_needs_on_the_card_does_not_move_with_the_model_that_runs() {
+    // WIN-292: the wizard, the card bar and the model page said 29,9, 28,9 and 28,2 GB for one
+    // row, depending on which model ran. The parts are placed on the card emptied less its screen
+    // reserve, whatever is free now and whoever holds it; the verdict is still the live one.
+    let temp = TempDir::new("fit-pack");
+    let row = strata(&temp, "strata-auto", DENSE_MIB, 32_768);
+    let idle = verdict_of(&row, &roomy());
+    let another = tests::machine(
+        Some(32_768),
+        Some(18_000),
+        Holding::Known(11_000),
+        Some(65_536),
+    );
+    let busy = verdict_of(&row, &another);
+    assert_eq!(parts(&busy), parts(&idle));
+    assert_eq!(busy.verdict, FitVerdict::SystemMemory);
 }
 
 #[test]
@@ -226,11 +246,12 @@ fn an_owner_like_strata_row_reads_system_memory() {
     let fit = verdict_of(&row, &roomy());
     assert_eq!(fit.verdict, FitVerdict::SystemMemory);
     let split = parts(&fit);
-    // card_min = 4400 + 66 + 512 + 256 + 2048 = 7282; the cache holds the other 22718.
-    assert_eq!(split.weights_gpu_mib, Some(4_400 + 22_718));
+    // card_min = 4400 + 66 + 512 + 256 + 2048 = 7282; on the card emptied less its screen reserve
+    // (30720) the cache holds the other 23438.
+    assert_eq!(split.weights_gpu_mib, Some(4_400 + 23_438));
     assert_eq!(
         split.weights_ram_mib,
-        Some(45_000 + Q2_0_EXPERT_MIB - 22_718),
+        Some(45_000 + Q2_0_EXPERT_MIB - 23_438),
         "the table is in neither"
     );
 }
@@ -642,14 +663,14 @@ fn a_polystrata_launch_caches_experts_on_the_card_and_reads_the_rest_through_the
     );
     assert_eq!(split.overhead_mib, Some(2_048 + 512));
 
-    // 40000 MiB of experts: the card's cache holds 18736, the file cache the other 21264, and a
-    // host of 8192 MiB has no gate to refuse them.
+    // 40000 MiB of experts: the card's cache holds 19456 of the emptied card, the file cache the
+    // other 20544, and a host of 8192 MiB has no gate to refuse them.
     let big = poly(&temp, "polystrata-test", Model::new(DENSE_MIB, 40_000));
     let small_ram = host(30_000, 8_192);
     let fit = verdict_of(&big, &small_ram);
     assert_eq!(fit.verdict, FitVerdict::SystemMemory);
-    assert_eq!(parts(&fit).weights_gpu_mib, Some(DENSE_MIB + 18_736));
-    assert_eq!(parts(&fit).weights_ram_mib, Some(40_000 - 18_736));
+    assert_eq!(parts(&fit).weights_gpu_mib, Some(DENSE_MIB + 19_456));
+    assert_eq!(parts(&fit).weights_ram_mib, Some(40_000 - 19_456));
 }
 
 #[test]
@@ -752,7 +773,7 @@ fn a_host_that_reports_no_commit_leaves_the_verdict_as_it_was() {
     let row = strata(&temp, "strata-auto", DENSE_MIB, 32_768);
     let fit = verdict_of(&row, &with_commit(None));
     assert_eq!(fit.verdict, FitVerdict::SystemMemory);
-    assert_eq!(parts(&fit).weights_gpu_mib, Some(DENSE_MIB + 18_926));
+    assert_eq!(parts(&fit).weights_gpu_mib, Some(DENSE_MIB + 19_646));
 }
 
 #[test]
@@ -783,7 +804,7 @@ fn the_arena_charges_every_expert_and_the_cards_cache_to_the_commit_and_an_equal
             free_mib: need - 1
         })
     );
-    assert_eq!(parts(&fit).weights_gpu_mib, Some(DENSE_MIB + 18_926));
+    assert_eq!(parts(&fit).weights_gpu_mib, Some(DENSE_MIB + 19_646));
     assert_eq!(
         verdict_of(&row, &with_commit(Some(need))).commit_tight,
         None

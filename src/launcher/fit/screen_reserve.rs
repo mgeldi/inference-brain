@@ -32,6 +32,20 @@ pub(crate) fn floor_mib(card_mib: u64) -> u64 {
     SCREEN_RESERVE_MIN_MIB.max(card_mib / SCREEN_RESERVE_DIVISOR)
 }
 
+/// `memory` with its card emptied of every model and every other program, less [`floor_mib`]:
+/// the card a Pack row's parts are placed on, so the figure the window says for what the model
+/// needs on the card does not move with what runs (`fit::rules::placed`). The recommendation's
+/// `pairs::judge::memory_of` is the same card. A card of unknown size stays unknown.
+pub(crate) fn emptied(memory: &MemoryFacts) -> MemoryFacts {
+    MemoryFacts {
+        vram_free_mib: memory
+            .vram_total_mib
+            .map(|total| total.saturating_sub(floor_mib(total))),
+        engine_holds_mib: None,
+        ..*memory
+    }
+}
+
 /// The notice of a Pack row that the card holds (`gpu` or `system_memory`) and whose stated
 /// reserve is below the floor of the card; `None` where the row states no reserve, the card's size
 /// is unknown, or the row does not fit.
