@@ -258,6 +258,9 @@ class PairCandidateContentTests(unittest.TestCase):
         for candidate in candidates:
             self.assertIsNotNone(self.KEY.match(candidate["id"]), f"{candidate['id']}: not a key")
 
+    # The engines that read a Hugging Face model folder (`Offer::is_folder`) name its weights file.
+    FOLDER_ENGINES = ("vllm", "freetoken")
+
     def test_a_candidate_names_a_public_model_and_a_gguf_file_in_it(self):
         for candidate in self.candidates():
             model = candidate["model"]
@@ -266,7 +269,8 @@ class PairCandidateContentTests(unittest.TestCase):
                 self.REPOSITORY.match(model["repo"]), f"{name}: repo is not `owner/name`"
             )
             self.assertTrue(TuningRecipeContentTests.repo_path(model["file"]), f"{name}: file is not a repository path")
-            self.assertTrue(model["file"].endswith(".gguf"), f"{name}: file is not a .gguf file")
+            ending = ".safetensors" if candidate["backend"] in self.FOLDER_ENGINES else ".gguf"
+            self.assertTrue(model["file"].endswith(ending), f"{name}: file is not a {ending} file")
             self.assertTrue(model.get("licence", "").strip(), f"{name}: licence is empty")
 
     def test_a_candidate_states_the_digest_and_size_one_button_needs(self):
