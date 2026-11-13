@@ -3,7 +3,7 @@
 //! command that no document mentions.
 
 pub(super) const HELP_TEXT: &str = "Usage:
-  ib [--config PATH] [--verbose] [command]   # --config PATH: catalog to load; without it the first of: $INFERENCE_BRAIN_CONFIG, ./inference-brain.models.toml when it is there, the catalog `config` of app.toml (<XDG config>/inference-brain/app.toml), for models, doctor, health, print-env and dry-run the catalog the running daemon names (/status); --verbose (before the command): say on stderr which one was read; a command that writes or starts something says so itself, before it acts, unless the path came from --config; ib doctor says so when the catalog came from a lookup
+  ib [--config PATH] [--verbose] [command]   # --config PATH: catalog to load; without it the first of: $INFERENCE_BRAIN_CONFIG, ./inference-brain.models.toml when it is there, the catalog `config` of app.toml ($XDG_CONFIG_HOME/inference-brain/app.toml, default ~/.config; on Windows %LOCALAPPDATA%\\inference-brain\\app.toml; ib app --check-config prints it), for models, doctor, health, print-env and dry-run the catalog the running daemon names (/status); --verbose (before the command): say on stderr which one was read; a command that writes or starts something says so itself, before it acts, unless the path came from --config; ib doctor says so when the catalog came from a lookup
   ib                             # without a command: daemon-backed TUI session
   ib launch [--preset NAME] [--port PORT] <model> [server args]
   ib performance-run [--application-id ID] [--reason TEXT] -- COMMAND [ARGS...]   # no --config: reads no catalog
