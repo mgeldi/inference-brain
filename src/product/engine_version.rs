@@ -286,7 +286,7 @@ pub(crate) fn detect(spec: &ProgramSpec, place: &Place<'_>, run: Run<'_>) -> Det
     }
 }
 
-/// The version a file stated, with the suffix the runtime folder's own name adds to it (WIN-160).
+/// The version a file stated, with the suffix the runtime folder's own name adds to it.
 /// The product installs an engine into a folder named after its whole version
 /// (`polystrata/0.1.45-poly.7`, `freetoken/0.2.2+g9866a699f`), while the files inside state the
 /// release alone (`engine-poly/BUILD.json` says `0.1.45`, a package's `+local` part is dropped):

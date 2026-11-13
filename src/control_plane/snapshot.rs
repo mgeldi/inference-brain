@@ -10,7 +10,7 @@
 //! published status with `configuration`, `transition` and `degraded` attached to it, and
 //! `/dashboard` the fields of [`DASHBOARD_FIELDS`] with the same three inside its `status` and
 //! the first two of them at its top. Every other route serves one part. The `configuration` a read
-//! attaches names the files the running catalog came from ([`configuration_dto`], T-09D), absolute
+//! attaches names the files the running catalog came from ([`configuration_dto`]), absolute
 //! as the daemon resolved them; the copy out of the plane's lock ([`CatalogState::capture`]) and the
 //! resolution are kept apart, because resolving a relative path reads the working directory and no
 //! lock is held across filesystem access (style rule 2).
@@ -57,7 +57,7 @@ mod catalog_path_tests;
 
 /// The fields of the snapshot that the `/status` and `/dashboard` bodies carry, in the order of
 /// the body. `stats` is not one of them: the dashboard's owner reads the statistics from
-/// `/stats`. `fit_machine` is the card the model list's verdicts were judged against (T-09G2): it
+/// `/stats`. `fit_machine` is the card the model list's verdicts were judged against: it
 /// stands beside `gpu`, outside the list a client may hold back with `?models_rev=`, so a client
 /// that holds the list reads the card of every poll, not the card of the poll that last changed
 /// the list.
@@ -110,7 +110,7 @@ pub(super) struct PublishedSnapshot {
     pub(super) gateway: GatewayDto,
     /// What the port counted of the current local day — the requests of every name it routed
     /// and the routed switches — the body of `GET /gateway/usage`
-    /// (`protocol::role_usage::RoleUsageDto`, T-09L). The supervisor fills it from the
+    /// (`protocol::role_usage::RoleUsageDto`). The supervisor fills it from the
     /// gateway's leaf at every publish, and nothing is persisted: a restart starts the day
     /// again, which is what the document's own `since_start` keys tell a reader apart from a
     /// quiet day.
@@ -368,8 +368,8 @@ impl CatalogState {
 }
 
 /// The `configuration` object a `/status` or `/dashboard` read carries, with the path of every file
-/// the running catalog came from absolute as the daemon resolved it (T-09D): an app that attached to
-/// a daemon it did not start edits **that** catalog (O-064), and the public inference port is told
+/// the running catalog came from absolute as the daemon resolved it: an app that attached to
+/// a daemon it did not start edits **that** catalog, and the public inference port is told
 /// nothing of these files — they are no field of `protocol::routing::PublicModelRow`, whose row is
 /// derived from the routing view and never written key by key, so no path can ride it. A file the
 /// daemon has none of is `null`.

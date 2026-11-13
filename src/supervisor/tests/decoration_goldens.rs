@@ -630,7 +630,7 @@ fn balanced(model: &str) -> LaunchRequest {
 // S1: the conversation slot path.
 
 /// The synthetic catalog with `llama-test` stating one slot: a llama.cpp launch without `-np`
-/// runs four, and only a launch of one slot exports its conversations (WIN-218).
+/// runs four, and only a launch of one slot exports its conversations.
 fn one_slot_catalog(world: &World) -> Config {
     let mut config = catalog(world);
     let args = &mut model_mut(&mut config, "llama-test").args;
@@ -693,7 +693,7 @@ fn s1_adds_the_conversation_slot_path_once_for_llama_and_strata_only() {
 }
 
 /// The cache of a conversation start is prepared against the plan decorated with the
-/// conversation directory (Task 17), not against the built one: the directory is part of what a
+/// conversation directory, not against the built one: the directory is part of what a
 /// saved state fits.
 #[test]
 fn the_cache_of_a_conversation_start_is_identified_by_the_decorated_plan() {

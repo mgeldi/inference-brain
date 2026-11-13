@@ -45,7 +45,7 @@ export interface ToastEntry {
   readonly action?: 'openLogs' | 'whyCrash' | 'openModel' | 'openEngines';
   /**
    * A refusal of an action that changed nothing leaves after the normal hold, whatever its kind: what
-   * it says is about the moment it was refused, not a state to deal with (WIN-271).
+   * it says is about the moment it was refused, not a state to deal with.
    */
   readonly passes?: boolean;
   /** The catalog key an `openModel` toast is about: the toast's words name the model, this opens it. */
@@ -281,7 +281,7 @@ export function reduce(state: AppState, action: Action): AppState {
       if (!isNewer(action.dashboard, state.dashboard)) return state;
       return {
         ...state,
-        // A row served without a verdict for a moment (a model loading) keeps its last one (WIN-163).
+        // A row served without a verdict for a moment (a model loading) keeps its last one.
         dashboard: withSteadyFits(action.dashboard, state.dashboard, LOADING.includes(liveStateOf({ connection: state.connection, dashboard: action.dashboard, product: state.product }).kind)),
         connection: state.connection === 'unknown' ? 'connected' : state.connection,
       };

@@ -178,10 +178,10 @@ pub(crate) enum SupervisorError {
 
     // ---- the credentials
     /// The keyring refused the credential read that runs **before** the outgoing model stops
-    /// (`start_plan`'s under-lock re-read of a `BeforeStop` ask, M-3). Nothing has moved: the model
+    /// (`start_plan`'s under-lock re-read of a `BeforeStop` ask). Nothing has moved: the model
     /// that serves keeps serving, and the routed switch that asked for this launch started no
     /// lifecycle step, so its answer is the credential's own (`GatewayError::CredentialRefused`)
-    /// and the switch window takes the attempt's place back (R-M3-46). The words are the
+    /// and the switch window takes the attempt's place back. The words are the
     /// `Credential` variant's, and so is the control category: only the moment of the read differs.
     #[error(transparent)]
     CredentialBeforeStop(CredentialError),

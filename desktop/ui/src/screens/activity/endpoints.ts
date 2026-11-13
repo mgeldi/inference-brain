@@ -2,7 +2,7 @@
 // the gateway's own (`request_telemetry.gateway`), which is what a window can always read. The daemon
 // publishes no counts for the approval sidecar, so its cells say that they are not counted rather than
 // showing zeros. A speed that the engine does not report is "not reported" with the reason the
-// engine's kind declares (T-094): for the public model the status names it, for the sidecar the
+// engine's kind declares: for the public model the status names it, for the sidecar the
 // product snapshot does, never a zero.
 import type { Dashboard, ProductSnapshot } from '../../api';
 import { borrowerHoldsGpu, type LiveState } from '../../app/liveState';

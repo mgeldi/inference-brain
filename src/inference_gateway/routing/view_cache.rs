@@ -141,7 +141,7 @@ pub(super) async fn read_view(context: &ConnectionContext) -> Arc<RoutingView> {
 /// port's own list costs a client while a lifecycle operation holds the host.
 const FIRST_VIEW_WAIT: Duration = Duration::from_secs(2);
 
-/// The view the port's own list answers from (R-M3-26). The list is a read of what the gateway
+/// The view the port's own list answers from. The list is a read of what the gateway
 /// knows, never of what the host is doing: a cache of this launch is the answer, and a cache of a
 /// launch that is gone is the answer too — the refresh it asks for runs as a task of its own,
 /// behind the answer, under the same one-refresh flag every refresh takes. Only a gateway nobody

@@ -8,11 +8,11 @@
 //! each row's `performance_history` — are tolerant in the wider way, of
 //! [`super::history`]: a document this build does not read as its own stays the document.
 //!
-//! The document carries the catalog's `[roles]` table beside the rows (BC-09): the names a client
+//! The document carries the catalog's `[roles]` table beside the rows: the names a client
 //! of the inference port may write in a request's `model`, each with the model it dispatches to
 //! and the mode it asks of it. A key the rows do not name, the table is empty.
 //!
-//! Each row also carries a `fit` object (T-09G): the verdict on the row's launch against the
+//! Each row also carries a `fit` object: the verdict on the row's launch against the
 //! machine and the parts of the estimate where the launch places them. The list carries beside the
 //! rows the one `fit_machine` object those verdicts were judged against. Both are the control
 //! plane's, not the model list cache's: the plane writes them from the board sample of the same
@@ -20,7 +20,7 @@
 //! `null`, and a client of an older daemon with it. The machine's figures move with every MiB of
 //! free memory and stand once per list, never on a row: a row that repeated them would change on
 //! every publish and the list could never be held back from a client (`models_rev`). The dashboard
-//! serves the same object a second time beside its `gpu` part (T-09G2), where a held list does not
+//! serves the same object a second time beside its `gpu` part, where a held list does not
 //! hold it back: that copy is the card as of the poll, the one inside `models` the card as of the
 //! list.
 use super::de::null_default;
@@ -48,7 +48,7 @@ wire_enum! {
 
 wire_enum! {
     /// How the launch of one `/models` row stands against the machine the daemon reads, judged by
-    /// the daemon and not by the client (T-09G). A launch that keeps its weights on the card is
+    /// the daemon and not by the client. A launch that keeps its weights on the card is
     /// judged as the OOM preflight (`launcher::preflight`) judges the same launch: `gpu` is its
     /// "fits", `does_not_fit` its warning or its block. A launch that offloads part of its weights
     /// is the verdict's own rule, which the preflight does not apply (it lets such a switch go
@@ -70,7 +70,7 @@ wire_enum! {
 }
 
 /// What one row's launch places where: the `fit` object of a `GET /models` row, written by the
-/// control plane (T-09G). `launcher::fit` judges it; `desktop::preview` draws the same finding on
+/// control plane. `launcher::fit` judges it; `desktop::preview` draws the same finding on
 /// a rail.
 ///
 /// With no card read the verdict is [`FitVerdict::Unknown`], and a launch the estimate says
@@ -135,14 +135,14 @@ pub(crate) struct FitLaunch {
 }
 
 /// The machine the verdicts of one model list were judged against: the `fit_machine` object of
-/// `GET /models` (T-09G), beside the rows. Each figure is `null` when the host did not report it,
+/// `GET /models`, beside the rows. Each figure is `null` when the host did not report it,
 /// never a zero.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub(crate) struct FitMachineDto {
     /// The device memory a launch will have: what is free on the card, plus what the model that
     /// runs now holds on it, capped at the card — a restart gives that memory back (the reading of
-    /// the profile preview's rail, T-09E). `null` when the board was not read, and when a model
+    /// the profile preview's rail). `null` when the board was not read, and when a model
     /// runs whose holding the host did not report: the budget is then unknown.
     pub gpu_budget_mib: Option<u64>,
     /// The whole card, `null` when the board was not read.
@@ -188,7 +188,7 @@ pub(crate) struct FitSplitDto {
 wire_enum! {
     /// A built-in table of runtime modes (`ib mode`), by the word the catalog writes for it. A
     /// client that previews what a mode sets reads the table from this. The model row's
-    /// `runtime_mode_profile` is the profile's **name** (T-096): a catalog may declare a profile of
+    /// `runtime_mode_profile` is the profile's **name**: a catalog may declare a profile of
     /// its own, and a name this build has no table of its own for is [`Self::Unknown`] to a client.
     RuntimeModeProfile {
         Qwen = "qwen",
@@ -223,13 +223,13 @@ pub(crate) struct ModelsDto {
     #[serde(deserialize_with = "null_default")]
     pub models: Vec<ModelRowDto>,
     /// The catalog's `[roles]` table, in name order: every role name, the model it dispatches to
-    /// and the mode it asks of it. Additive (BC-09): a document written by a build without it
+    /// and the mode it asks of it. Additive: a document written by a build without it
     /// reads as the empty table, and the table is what the gateway routes a name by (R-7). A
     /// `null` reads as that empty table too, as every other collection of this document does.
     #[serde(deserialize_with = "null_default")]
     pub roles: BTreeMap<String, RoleDto>,
     /// The machine the rows' `fit` verdicts were judged against, as of the publish that wrote this
-    /// list (T-09G). `null` from a daemon that serves the list without judging it: the
+    /// list. `null` from a daemon that serves the list without judging it: the
     /// supervisor's own cached document and every older daemon.
     pub fit_machine: Option<FitMachineDto>,
 }
@@ -376,7 +376,7 @@ pub(crate) struct ModelRowDto {
     pub vram_estimate_mib: Option<u64>,
     /// How the row's launch stands against the machine the daemon reads: the verdict a card
     /// draws and the parts of the estimate where the launch places them. The control plane writes
-    /// it from the board sample it publishes, so the row list's cache costs no GPU read (T-09G).
+    /// it from the board sample it publishes, so the row list's cache costs no GPU read.
     /// `null` from a daemon that serves the list without judging it — the supervisor's own cached
     /// document, and every older daemon — and a client then judges the row from
     /// `vram_estimate_mib` and the capacity it reads itself.
@@ -386,14 +386,14 @@ pub(crate) struct ModelRowDto {
     /// `fit` that is a fact of the launch and not of the machine, so the plane compares the parts
     /// with the card and does no arithmetic of its own — and judges them by the rule that made
     /// them, which for a Strata, PolyStrata, vLLM or FreeToken row is not the resident rule the
-    /// preflight uses (T-09G3). Not a wire field: it is the cached row's typed hand-off to the
+    /// preflight uses. Not a wire field: it is the cached row's typed hand-off to the
     /// plane, and `fit.split` is what a client reads.
     #[serde(skip)]
     pub fit_launch: Option<FitLaunch>,
     /// The name of the runtime mode profile this model's `ib mode` launch is rebuilt from: `null`
     /// for a model that has none, because it names no profile or its backend does not apply a mode
     /// by restarting. The built-in names are `qwen`, `qwen38` and `qwen40b`; a catalog declares
-    /// profiles of its own, and their names are published as the catalog wrote them (T-096).
+    /// profiles of its own, and their names are published as the catalog wrote them.
     pub runtime_mode_profile: Option<String>,
     /// What was measured of the model under its profile.
     pub performance_history: PerformanceHistoryDto,

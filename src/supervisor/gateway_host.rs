@@ -8,7 +8,7 @@
 //! stands up is memory the gateway has decided to bound. The order is fixed and it is one order:
 //! count the body — one pass that builds no tree, run **before** the lifecycle lock is taken —
 //! and hand the count to the preparation, which takes the room for the counted peak against the
-//! reservation of that body **only when it will build a tree at all** (BC-13, R-M3-54). The
+//! reservation of that body **only when it will build a tree at all**. The
 //! decision is the launch and caching one of `prepare_inference_context`: hibernation on, a
 //! backend whose context is prepared, the archive open. A request the archive does not serve —
 //! the policy off, which is the default, a backend without preparation — is charged as the body
@@ -20,12 +20,12 @@
 //! There is no room for the peak of a tree that **is** to be built: the call answers the 503 of a
 //! full budget with its `Retry-After: 1`, the request is **not forwarded**, the archive prepares
 //! nothing, and the endpoint's activity is left as it was — no `unknown_activity` is recorded for
-//! a capacity the budget ran out of, and the budget's own event is the record (R-M3-53). A
+//! a capacity the budget ran out of, and the budget's own event is the record. A
 //! refusal takes nothing of the room. The parts of a peak that *is* paid for are given back by
 //! their own guards: with the tree, with the request's completion, and with the archive's live
 //! context.
 //!
-//! `switch_to` is the **one host call of one routed switch attempt** (R-M3-15, C-1): the
+//! `switch_to` is the **one host call of one routed switch attempt** (C-1): the
 //! gateway's flow (`inference_gateway::switching`) takes the fence on the hibernation `State`,
 //! drains the endpoint with leaf reads, and asks this host only when the endpoint is quiet
 //! under its fence. The host's checks are ordered by their cost: the state reads (what the
@@ -35,19 +35,18 @@
 //! taken again (the `credentials_before_lock` shape of `control_protocol` and
 //! `supervisor::prepared`), once per round that reaches them — the `Waiting` answer comes from
 //! the cheap checks, before any of this — and the lock is taken within the
-//! `SwitchTarget::lock_budget` the gateway hands with the rest of its bound (M-7).
+//! `SwitchTarget::lock_budget` the gateway hands with the rest of its bound.
 //!
 //! The fence is the gateway's token and the flow owns it: this host never hands one back — the
 //! guard that carried it into this one call commits a switch that landed and hands every other
-//! back when the call has returned (R-M3-21), and the state a switch never starts from is
+//! back when the call has returned, and the state a switch never starts from is
 //! answered with the words the gate itself gives a request (`would_refuse`), not with words
 //! invented here. A switch that ends in the fallback answers `SwitchFellBack` and launches
 //! nothing more: the fallback's own launch moved the epoch, and the port keeps the fallback.
-//! The control error a step leaves behind is split by its class (M-3): the preflight block
+//! The control error a step leaves behind is split by its class: the preflight block
 //! keeps the control API's verbatim 409 (its sentence names MiB and the model key, no local
 //! paths), a control 4xx becomes `SwitchRejected`, and everything else `SwitchFailed` — the
-//! last two carry the control text for the event log and answer the client a generic sentence
-//! (BC-23, R-M3-16).
+//! last two carry the control text for the event log and answer the client a generic sentence.
 
 use super::hibernation::Preparation;
 use super::prepared::LaunchInputs;
@@ -81,7 +80,7 @@ impl GatewayHost for Mutex<Supervisor> {
         }
         // The room for a tree is the **preparation's** to ask for, and it asks only when it will
         // build one: the launch and caching decision is inside `prepare_inference_context`, ahead
-        // of the parse (R-M3-54). A request the archive does not serve is charged as its body and
+        // of the parse. A request the archive does not serve is charged as its body and
         // refused for no tree; a body the count refused is answered before any of it.
         match supervisor.prepare_inference_context(request, &counted) {
             Ok(Some(prepared)) => Ok(ContextPrepared::of(prepared.launch, prepared.context)
@@ -89,7 +88,7 @@ impl GatewayHost for Mutex<Supervisor> {
             Ok(None) => Ok(ContextPrepared::nothing()),
             // The budget's own refusal of a tree this host **will** build: the 503 with the
             // body-budget code and `Retry-After: 1`, forwarded by the seam unchanged, with the
-            // lifecycle left with the activity it had (R-M3-53).
+            // lifecycle left with the activity it had.
             Err(Preparation::NoRoom(error)) => Err(error),
             // A refusal is a conflict while the request still owns the lifecycle, and an
             // outdated request once it does not.
@@ -177,7 +176,7 @@ impl GatewayHost for Mutex<Supervisor> {
         let request = request?;
         let credentials = read_credentials(self, &inputs, &request, reserved, &target.model_key)?;
         let preflight = ask_for_switch(self, &request, target.overridden);
-        // The lifecycle lock, bounded by what the gateway's switch has left of its bound (M-7):
+        // The lifecycle lock, bounded by what the gateway's switch has left of its bound:
         // a long control operation past that budget costs this attempt the answer, not a worker
         // stood behind the lock forever.
         let Some(mut supervisor) = self.lock_recover_within(target.lock_budget) else {
@@ -234,7 +233,7 @@ fn gate_state(
 /// guard hands the endpoint back. The refusal is `CredentialRefused`, **not** the `SwitchFailed`
 /// of a launch that died after the stop: this one is said before the lock, before the stop and
 /// before the plan, so the attempt started no switch and the switch window takes its place back
-/// (N-m2, R-M3-46). The client's words and code are the host refusal's, unchanged (BC-23).
+/// (N-m2). The client's words and code are the host refusal's, unchanged.
 fn read_credentials(
     supervisor: &Mutex<Supervisor>,
     inputs: &LaunchInputs,
@@ -311,7 +310,7 @@ impl Supervisor {
     /// this one switches nothing. A `Loading` phase under a fence — the gate's reason names a
     /// switch in progress — is no launch coming up for anybody: it is the fenced endpoint
     /// draining, and a request naming the model under that fence is answered by the fence's
-    /// own word (BC-16), not `Served`.
+    /// own word, not `Served`.
     fn answers_for(&self, target: &SwitchTarget) -> bool {
         // A mode the launch does not run is not the pair the request asked for: the role's mode
         // rides the switch, and the model that serves is relaunched in it (R-7). `Served` is the
@@ -337,9 +336,9 @@ impl Supervisor {
 /// entered under the lifecycle lock. The fence is the gateway's token (§2, §4): this host hands
 /// nothing back — the flow's guard does, on every path that did not start a launch. A named
 /// model that failed after the stop leaves the fallback serving: the answer is `SwitchFellBack`
-/// and nothing is launched more (BC-18).
+/// and nothing is launched more.
 ///
-/// The ask carries the role's **mode** into the start (R-M3-35), so the install, the routing view
+/// The ask carries the role's **mode** into the start, so the install, the routing view
 /// it publishes, the hibernation target and the arguments of the launch all name the pair the
 /// request asked for. Nothing is written into the supervisor's state after the launch: a mode set
 /// at the end of this call is a mode the publish, the sleep and the wake never saw.
@@ -359,7 +358,7 @@ fn launched(
     }) {
         Ok(outcome) if outcome.fallback_cause.is_none() => {
             // The model a client's request switched to is the one that serves now: the next
-            // daemon start parks it, as it parks one a control route started (WIN-229).
+            // daemon start parks it, as it parks one a control route started.
             supervisor.remember_served_model(&outcome.active_model);
             Ok(SwitchAnswer::Switched)
         }
@@ -379,7 +378,7 @@ fn launched(
     }
 }
 
-/// The refusal a lifecycle step left behind, split by its class (M-3, BC-23, R-M3-16). The
+/// The refusal a lifecycle step left behind, split by its class. The
 /// memory preflight's block is the control API's own sentence, verbatim: it names MiB and the
 /// model key and the override to send (`ib switch --override`), and no local path — that is the
 /// one detail this port tells its client directly, because it is the client's own decision.
@@ -394,10 +393,10 @@ pub(super) fn host_refusal(error: ControlError, model: String) -> GatewayError {
         return GatewayError::Conflict(Cause::new(error));
     }
     let text = error.to_string();
-    // M-3: the under-lock credential read runs **before** the stop of the model that serves, so a
+    // The under-lock credential read runs **before** the stop of the model that serves, so a
     // keyring that refuses there is the same class as the pre-stop read: a refusal that started no
-    // switch, and the attempt's place in the switch window goes back (R-M3-46). The client's words,
-    // status and code are the host refusal's, unchanged (BC-23, R-M3-16).
+    // switch, and the attempt's place in the switch window goes back. The client's words,
+    // status and code are the host refusal's, unchanged.
     if is_credential_before_stop(&error) {
         return GatewayError::CredentialRefused { model, cause: text };
     }
@@ -409,7 +408,7 @@ pub(super) fn host_refusal(error: ControlError, model: String) -> GatewayError {
 
 /// Whether the lifecycle step refused on the **keyring** at the read that runs before any stop: the
 /// pre-stop read answers `CredentialRefused` where it reads (N-m2), and this is the same sentence
-/// from the re-read under the lifecycle lock (`start.rs`, M-3). Read from the typed error behind the
+/// from the re-read under the lifecycle lock (`start.rs`). Read from the typed error behind the
 /// category, never from the text (rule 3).
 fn is_credential_before_stop(error: &ControlError) -> bool {
     matches!(

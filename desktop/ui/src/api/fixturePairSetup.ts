@@ -1,4 +1,4 @@
-// What the fixture does for the one-button setup of a recommended pair (`pairs.ts`, T-09Z3 c): a chain
+// What the fixture does for the one-button setup of a recommended pair (`pairs.ts`): a chain
 // of three parts that plays out on timers the way the shell's chain does, as one driver job whose
 // `setup` progress the product snapshot carries. FIXTURE-ONLY: nothing here is in the production bundle.
 // The chain is scripted by the address, `?pairsetup=`:

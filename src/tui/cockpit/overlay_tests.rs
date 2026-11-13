@@ -779,7 +779,7 @@ fn tune_modes_and_preserve_do_nothing_without_a_running_or_ready_model() {
 #[test]
 fn tune_shows_no_mode_columns_for_a_profile_the_catalog_declared() {
     // The catalog's own profile is published by its name: the values of its modes are the
-    // daemon's, and the cockpit must not fill the columns with another table's (T-096).
+    // daemon's, and the cockpit must not fill the columns with another table's.
     let mut card = tweaked(RUNNING, |value| {
         load_with_profile(value, "example-27b-awq", "card");
     });

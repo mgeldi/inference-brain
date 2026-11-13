@@ -79,7 +79,7 @@ fn cache_identity_is_taken_after_s1_and_s2() {
     // (S2); the identity follows the directory and ignores the flag.
     for (name, expected) in [
         ("llama prompt cache off", "f48d3b76c3383ae1"),
-        // Re-taken with the Strata goldens by decision (T-029): argv[1] is the adapter script.
+        // Re-taken with the Strata goldens by decision: argv[1] is the adapter script.
         (
             "strata coder profile, options at every level, cache off",
             "e5ca69f800f51d43",
@@ -134,7 +134,7 @@ fn conversation_supported(plan: &LaunchPlan) -> bool {
 #[test]
 fn single_slot_comes_from_plan_facts() {
     let cases: &[(BackendKind, &[&str], bool)] = &[
-        // No `-np` is llama.cpp's auto count, four slots (WIN-218).
+        // No `-np` is llama.cpp's auto count, four slots.
         (BackendKind::LlamaCpp, &[], false),
         (BackendKind::LlamaCpp, &["--parallel", "1"], true),
         (BackendKind::LlamaCpp, &["-np=1"], true),
@@ -151,7 +151,7 @@ fn single_slot_comes_from_plan_facts() {
         // The inline spelling of an unusable value, and a value slot that holds another option.
         (BackendKind::LlamaCpp, &["--parallel=many"], false),
         (BackendKind::LlamaCpp, &["--parallel", "-np", "1"], false),
-        // Strata spells one slot 0, and a count of one is one slot as well (T-029: the engine
+        // Strata spells one slot 0, and a count of one is one slot as well (the engine
         // turns a batch of one off, so `--slots=1` serves one request at a time).
         (BackendKind::Strata, &[], true),
         (BackendKind::Strata, &["--batch", "0"], true),

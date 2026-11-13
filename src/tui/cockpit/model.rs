@@ -81,7 +81,7 @@ pub(crate) struct ViewModel {
     /// nothing is.
     pub warnings: Vec<Warning>,
     /// Where the loaded model's request figures come from, why the engine gives none when it
-    /// does not, and what the public port counted of its requests (T-094). The idle document
+    /// does not, and what the public port counted of its requests. The idle document
     /// from a daemon that says nothing.
     pub request_telemetry: RequestTelemetryDto,
     /// The daemon's energy component: the tariff in force, the sources it reads, and whether
@@ -1321,7 +1321,7 @@ fn is_scalar(value: &Value) -> bool {
 /// What `mode` would set, from the launch table of the model's profile. A model without a profile
 /// is shown the preset table. A profile this build has no table for — a profile the catalog
 /// declared as data, or a built-in of a newer daemon — has no preview: its values are the
-/// daemon's, and the values of another table would be shown as if they were the model's (T-096).
+/// daemon's, and the values of another table would be shown as if they were the model's.
 fn mode_preview(mode: &'static str, profile: Option<RuntimeModeProfile>) -> Option<ModePreview> {
     let built_in = match profile {
         None => crate::config::BuiltInProfile::Qwen,

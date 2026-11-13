@@ -456,7 +456,7 @@ export const en = {
       failedNone: 'The model was not added. Details are in the logs.',
       taken: 'This file is already the model of “{model}”. Open that card instead of adding the file a second time.',
       folderGguf: 'This folder holds the GGUF model file “{file}”, which the chosen engine cannot read. The file is now chosen with an engine for GGUF files: press “Add model” again to add it.',
-      // A file named like a GGUF that is none, or not a whole one (`model_file_unsound`, WIN-210).
+      // A file named like a GGUF that is none, or not a whole one (`model_file_unsound`).
       unsound: {
         empty: 'This file is empty. It is not a model. Nothing was added.',
         not_gguf: 'This file is not a GGUF model, only named like one. Nothing was added.',
@@ -675,7 +675,7 @@ export const en = {
       diskOf: 'of a {total} GB file',
       diskAlone: '{size} GB streams from the disk',
       diskSummary: '{size} of {total} GB of the model’s file streams from the disk',
-      // Task AA4: the same row measured at the backend's own memory map, not computed from a size.
+      // The same row measured at the backend's own memory map, not computed from a size.
       diskNoneLabel: 'On disk',
       diskNone: 'nothing – all of it is in GPU and system memory',
       diskMeasured: 'On disk, read when needed',

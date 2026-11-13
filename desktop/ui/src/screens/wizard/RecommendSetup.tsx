@@ -1,4 +1,4 @@
-// The recommendation step while a setup runs, or after it ended (T-09Z3 c): the progress card of the chain,
+// The recommendation step while a setup runs, or after it ended: the progress card of the chain,
 // the failure of a part with the way on from it, the end of a cancel, and the end of a setup that did not
 // start the model. The chain runs in the shell and its job is read from the product snapshot, so a window
 // that was closed and opened again shows it from where it is. A setup that ended well and started the
@@ -46,7 +46,7 @@ export function RecommendSetup({ product, nav, view }: Props) {
 
 function useRows(product: ProductSnapshot, job: JobSnapshot, setup: SetupProgress) {
   const i18n = useI18n();
-  // The rate of the download that runs, from the byte counts the snapshots bring (WIN-165).
+  // The rate of the download that runs, from the byte counts the snapshots bring.
   const transfer = useTransfer(transferKeyOf(job, setup), job.downloaded_bytes, job.total_bytes);
   return rowsOf(i18n, { job, setup, engine: engineNameOf(i18n, product, setup), transfer });
 }

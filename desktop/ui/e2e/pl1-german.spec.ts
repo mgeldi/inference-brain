@@ -54,7 +54,7 @@ function clipped(scope: Locator): Promise<string[]> {
 }
 
 /** The English sentences the window owns, in any of its areas. The technical words it keeps (a cache
- * type, `args`, `Slots`) are not listed: they stand in both languages by design (D-049). */
+ * type, `args`, `Slots`) are not listed: they stand in both languages by design. */
 const ENGLISH = [
   'cannot be written in the order',
   'the first rule that matches a tensor',

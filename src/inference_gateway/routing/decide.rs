@@ -27,7 +27,7 @@ const ECHO_MAX: usize = 128;
 /// The client's text as the gateway echoes it: at most [`ECHO_MAX`] characters, and an ellipsis
 /// when it was longer. Every name a request carries is client-controlled and unbounded, and a
 /// refusal that quotes it must not double its size on the way out. The models document answers a
-/// name read out of the path with the same cut (`model_list::document`, R-M3-30).
+/// name read out of the path with the same cut (`model_list::document`).
 pub(in crate::inference_gateway) fn echoed(text: &str) -> String {
     if text.chars().count() <= ECHO_MAX {
         return text.to_owned();
@@ -40,7 +40,7 @@ pub(in crate::inference_gateway) fn echoed(text: &str) -> String {
 /// request. This is the decision table of `docs/control-api.md`, applied once per inference
 /// request. A name of the client's own that a refusal repeats is cut by [`echoed`] where the
 /// decision is made, so that no later step can echo more of it. The client's preflight override
-/// header is not read here: the public port ignores it (BC-22).
+/// header is not read here: the public port ignores it.
 pub(super) enum Decision {
     /// Send the request to this model: the key it resolved to, and the id its backend serves. A
     /// request that named no model is routed to the model this port answers for, and the name the
@@ -49,7 +49,7 @@ pub(super) enum Decision {
         key: String,
         id: String,
         stream: bool,
-        /// What the body said of a slot, read at the edge and carried to the ledger (R-M3-44).
+        /// What the body said of a slot, read at the edge and carried to the ledger.
         slot: SlotPin,
         /// The name the request carried, as the table routed by it: a role name when a role asked,
         /// the key, alias or served id when the client sent one of those, and the key of the model
@@ -62,16 +62,15 @@ pub(super) enum Decision {
     /// A name the catalog has, and not the model this port answers for: switch the endpoint to
     /// it. `key` is the catalog key it resolved to — never the client's text — and `id` the
     /// served id the answer has to name. The client's header is not read: the public port
-    /// ignores the preflight override (BC-22), and the switch carries the gateway's own drain
-    /// bound as the host's lock budget (M-7). The ticket is taken after the switch lands, so the
+    /// ignores the preflight override, and the switch carries the gateway's own drain
+    /// bound as the host's lock budget. The ticket is taken after the switch lands, so the
     /// fence cancels nothing: the request that triggered the switch is admitted under the launch
-    /// it made, and a ticket queued when the fence landed waits for the switch's outcome
-    /// (R-M3-24).
+    /// it made, and a ticket queued when the fence landed waits for the switch's outcome.
     Switch {
         key: String,
         id: String,
         stream: bool,
-        /// What the body said of a slot, read at the edge and carried to the ledger (R-M3-44).
+        /// What the body said of a slot, read at the edge and carried to the ledger.
         slot: SlotPin,
         /// The mode the request's **role** asked for, carried to the host so the launch it starts
         /// runs in it (R-7). A key, an alias and a served id ask for no mode.
@@ -102,7 +101,7 @@ pub(super) enum Decision {
     /// sent. A body the port does not read a name out of is never this: it names no model.
     Malformed,
     /// A chat completion whose `messages` an engine would answer with invented text: 400
-    /// `invalid_request` with the sentence that says why (WIN-191).
+    /// `invalid_request` with the sentence that says why.
     InvalidMessages(&'static str),
     /// The view has no rows: a gateway nobody has published to. The body goes to the launch as the
     /// client sent it.
@@ -162,7 +161,7 @@ fn table(view: &RoutingView, scan: &Scan, wake: Option<&str>) -> Decision {
     }) else {
         return Decision::Unrouted;
     };
-    // R-M3-59: a served id several rows share is a **family name**: it names no row on its own,
+    // A served id several rows share is a **family name**: it names no row on its own,
     // and the table answers it by the model that runs.
     let family = view.served_family(named);
     if family.len() > 1 {
@@ -190,7 +189,7 @@ fn table(view: &RoutingView, scan: &Scan, wake: Option<&str>) -> Decision {
     if target.is_some_and(|answers| answers.key == model.key) && !asks_another_mode {
         return forward(model, scan);
     }
-    // A routable name the port does not answer for is the switch (BC-03): the endpoint moves to
+    // A routable name the port does not answer for is the switch: the endpoint moves to
     // that model, and this request is served by it.
     Decision::Switch {
         key: model.key.clone(),
@@ -209,12 +208,12 @@ fn routed_name(scan: &Scan, model: &RoutingModel) -> String {
     scan.model.clone().unwrap_or_else(|| model.key.clone())
 }
 
-/// The route of a **family name** (R-M3-59, R-M3-59b): served by the model this port answers
+/// The route of a **family name**: served by the model this port answers
 /// for — the one that runs, or the sleeping one it would wake — when that model is one of the
 /// rows sharing the id, with **no switch and no mode change**: every row of the family answers
 /// under the shared id, so the name the client sent is already the id the launch verifies its
 /// answer against. When the model that runs is outside the family, the name resolves to the
-/// family's **preferred member** — the row that aliases the id (R-M3-59b) — in place of the
+/// family's **preferred member** — the row that aliases the id — in place of the
 /// catalog's default, and to the default itself when no member aliases the id and it shares
 /// the id: the switch of BC-03, carrying no mode, which is what a served id always asks. When
 /// neither answers, the family names no request this port can take: the 404, with the public
@@ -226,7 +225,7 @@ fn family_route(
     scan: &Scan,
 ) -> Decision {
     // The member is chosen by the rule the list shows the id with (`RoutingView::family_answer`):
-    // the model that runs, else the preferred member (R-M3-59b), else the default if it shares.
+    // the model that runs, else the preferred member, else the default if it shares.
     let Some(answers) = view.family_answer(family, target) else {
         // The family's own id is the catalog's word for the refused name; the client sent it.
         let id = family
@@ -241,9 +240,9 @@ fn family_route(
     }
 }
 
-/// The switch a family name takes (R-M3-59, R-M3-59b), carrying no mode: a key, an alias and
+/// The switch a family name takes, carrying no mode: a key, an alias and
 /// a served id ask for none, and the launch that lands serves the request in the mode its
-/// own launch states (R-M3-34).
+/// own launch states.
 fn switch_to(model: &RoutingModel, scan: &Scan) -> Decision {
     Decision::Switch {
         key: model.key.clone(),
@@ -279,7 +278,7 @@ pub(in crate::inference_gateway) enum Route {
     /// The body the backend gets, the id its answer has to name (`None` for a request that
     /// asked for a stream, whose answer the gateway never reads), the launch epoch the
     /// decision was read from (`None` for a view with no rows): the admission refuses the
-    /// request when the gate has moved on under it (M-1) — and what the routed row says of the
+    /// request when the gate has moved on under it — and what the routed row says of the
     /// slots this request asks the ledger for (R-9).
     Forward {
         body: Bytes,

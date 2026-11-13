@@ -1,5 +1,5 @@
-//! The downloads that ended with a verified file and without the row they were asked to add
-//! (T-09Q), and the one notice each of them becomes.
+//! The downloads that ended with a verified file and without the row they were asked to add,
+//! and the one notice each of them becomes.
 //!
 //! A Hugging Face download that was sent with the row to add (`add`) can end as a job that
 //! succeeded — the file is in the models folder — whose result says `add_error` and not `added`

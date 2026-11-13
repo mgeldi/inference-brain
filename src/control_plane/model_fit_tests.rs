@@ -1,4 +1,4 @@
-//! The `fit` object the plane writes into every row of the model list it publishes (T-09G): the
+//! The `fit` object the plane writes into every row of the model list it publishes: the
 //! served document, judged against the board of the same publish.
 //!
 //! The rows come from a real supervisor over the fixture catalog with weights of a stated size on
@@ -378,7 +378,7 @@ fn a_running_model_whose_holding_the_host_did_not_report_holds_at_most_the_cards
 
 #[test]
 fn a_model_that_runs_leaves_the_other_rows_judged_against_its_holding() {
-    // The rail's rule for every row of the list, not only the running one (T-09E): one board
+    // The rail's rule for every row of the list, not only the running one: one board
     // sample, one budget, and the model that runs gives its memory back to a restart of any row.
     // The list states that budget once.
     let temp = TempDir::new("model-fit");
@@ -410,7 +410,7 @@ fn a_model_that_runs_leaves_the_other_rows_judged_against_its_holding() {
 
 #[test]
 fn the_dashboard_serves_the_card_beside_the_gpu_part_and_not_only_inside_the_list() {
-    // T-09G2: a poller that holds the list reads the card of the poll, not the card of the poll
+    // A poller that holds the list reads the card of the poll, not the card of the poll
     // that last changed the list. The same object stands in `GET /models`.
     let temp = TempDir::new("model-fit");
     let (plane, supervisor) = plane_over(&temp, WEIGHTS_MIB);

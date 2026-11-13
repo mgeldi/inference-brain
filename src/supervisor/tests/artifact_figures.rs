@@ -1,5 +1,5 @@
 //! What the memo of an artifact's figures (`supervisor::kv_shapes`) says of the weights it reads
-//! (T-09G3, fix round 1): a split GGUF is one split only when **every** shard parsed, a file that
+//! (fix round 1): a split GGUF is one split only when **every** shard parsed, a file that
 //! states experts and holds none has no split, and a directory artifact is stamped by every file
 //! the walk of it reaches.
 
@@ -124,7 +124,7 @@ fn a_directory_changed_in_place_or_one_level_down_is_read_again() {
 #[test]
 fn a_model_folder_states_its_cache_dimensions_in_its_config() {
     // A vLLM or FreeToken folder has no GGUF header; its `config.json` states the layers and the
-    // heads, so its row's cache is sized and the row is judged (WIN-163).
+    // heads, so its row's cache is sized and the row is judged.
     let temp = TempDir::new("artifact-figures");
     let model = temp.join("folder");
     write(&model.join("model.safetensors"), &[0_u8; 100]);

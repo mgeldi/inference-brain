@@ -1,4 +1,4 @@
-//! WIN-262: the partial an interrupted download left in staging is deleted on "Discard", with the
+//! The partial an interrupted download left in staging is deleted on "Discard", with the
 //! empty folders of its staging path, and a partial that is not there is nothing to do.
 
 use super::fake_hub_tests::{FakeHub, Fixture, REPO, Serving, repo_info, staged_parts, weights};

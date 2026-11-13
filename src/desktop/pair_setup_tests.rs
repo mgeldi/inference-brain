@@ -1,4 +1,4 @@
-//! The recommended setup through the doors of the desktop core (T-09Z3): the chain's actions are
+//! The recommended setup through the doors of the desktop core: the chain's actions are
 //! the window's own, so the engine adopted again makes the starter catalog on a first run, the
 //! start brings the idle daemon up by itself, one chain runs at a time, and a cancel of the driver
 //! job reaches the sub-job that runs. The candidate is the machine's own (`<data root>/pairs`), a

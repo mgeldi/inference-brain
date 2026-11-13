@@ -1,4 +1,4 @@
-// A Hugging Face download the end of the app cut off (WIN-262): a line above the cards, beside the
+// A Hugging Face download the end of the app cut off: a line above the cards, beside the
 // downloads that run, that says so and offers to continue it (the same request again: the product
 // continues the partial it kept) or to discard the part that came in. Both forget the record; a
 // continue remembers the new job instead. `downloadRecord.ts` says when a download counts as

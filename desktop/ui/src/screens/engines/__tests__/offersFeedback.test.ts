@@ -6,7 +6,7 @@ import type { ProductSnapshot } from '../../../api/types';
 import { overview } from '../model';
 import { offersOf, offersState, versionsNote } from '../offers';
 
-// AA2 (owner finding 2026-11-05): "I toggle it on several backends, nothing happens." The switch of
+// "I toggle it on several backends, nothing happens." The switch of
 // the Versions card is the release feed's opt-in, and its result has to stand in the window: what the
 // feed found, that it is still looking, and which engines the switch applies to at all. The card is
 // pure logic here, so the states are proved without a browser.

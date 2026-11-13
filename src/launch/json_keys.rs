@@ -1,4 +1,4 @@
-//! Setting keys in a JSON object without writing the rest of it again (M-8). An argument such as
+//! Setting keys in a JSON object without writing the rest of it again. An argument such as
 //! `--chat-template-kwargs '{"preserve_thinking":true,"enable_thinking":false}'` is text the
 //! engine reads; an edit of one key rewrites the text of that key's value and leaves every other
 //! byte of the object (its other keys, their order, the blank space between them) as it was.
@@ -247,7 +247,7 @@ struct Place {
 /// walk reads each member's key **as it goes** ([`key_matches`], no string per member), takes each
 /// value's range, and builds nothing: no table of members, no decoded key, no value. A body of ten
 /// million members costs the time of its bytes and no memory beside them, which is what a caller
-/// editing one member of a client's body pays for (R-M3-52). `None` when `text` is not one JSON
+/// editing one member of a client's body pays for. `None` when `text` is not one JSON
 /// object.
 fn member_place(text: &str, key: &str) -> Option<Place> {
     let mut scan = Scan { text, at: 0 };

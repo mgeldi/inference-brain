@@ -9,7 +9,7 @@ export interface Staged {
   /** Tokens per slot, or `null` while the slider is where the catalog has it. */
   readonly context: number | null;
   readonly preset: PresetId | null;
-  /** "No preset": the preset's fields leave the row's typed profile, so the engine's own values apply (WIN-226). */
+  /** "No preset": the preset's fields leave the row's typed profile, so the engine's own values apply. */
   readonly clearPreset: boolean;
   readonly vision: boolean | null;
   readonly thinking: ThinkingId | null;

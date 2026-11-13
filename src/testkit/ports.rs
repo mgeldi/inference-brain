@@ -16,7 +16,7 @@ use std::fs::File;
 use std::net::TcpListener;
 
 /// The host [`Bound::bind`] binds on: the loopback, which is what an open gateway port is
-/// published on (D-003).
+/// published on.
 const LOOPBACK: &str = "127.0.0.1";
 
 /// A listener on one host and the port the kernel gave it. The listener lives as long as the

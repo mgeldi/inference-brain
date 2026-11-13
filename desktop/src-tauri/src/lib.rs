@@ -21,7 +21,7 @@
 //!   ([`DesktopCore::window_only`]): it builds no tray icon, owns nothing, and the process ends
 //!   when the window closes while the tray app and its daemon run on;
 //! - the window: closing it hides it (also while a stop runs) by destroying the webview, which a
-//!   show builds again on the page it closed on (T-09M: the hidden state is the tray and nothing
+//!   show builds again on the page it closed on (the hidden state is the tray and nothing
 //!   else), the events of its focus and visibility set the poller's pace, an exit request waits for
 //!   a stop that has begun, and a page that never paints is reported (`window`);
 //! - the tray: the state of the daemon as an icon, a tooltip and a menu (`tray`), with the words of

@@ -1,5 +1,5 @@
 //! What the shell writes for the Expert view, written once by the library and read by the window's
-//! own schemas (T-09U): the facts behind the options of a model and the parts of a preview over raw
+//! own schemas: the facts behind the options of a model and the parts of a preview over raw
 //! arguments that are being typed. `desktop/ui/src/api/wire/expert.json` is compared with what the
 //! library answers now and parsed by `expertWire.test.ts`, which holds the fixture's words to the
 //! same shapes. A renamed word or a changed lock fails here until the file is regenerated

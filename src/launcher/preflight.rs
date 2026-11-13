@@ -182,7 +182,7 @@ impl MemoryFacts {
     /// The machine's memory a launch's weights are measured against, when both of its totals are
     /// reported and `weights_mib` is more than the card and the host together hold: the figure
     /// the block rule names, `None` when the weights are within it and when either total is
-    /// unknown. The one rule the preflight's `Block` and the fit of a model row (T-09G) share.
+    /// unknown. The one rule the preflight's `Block` and the fit of a model row share.
     pub(crate) fn exceeded_by(&self, weights_mib: u64) -> Option<u64> {
         let (Some(vram), Some(ram)) = (self.vram_total_mib, self.ram_total_mib) else {
             return None;
@@ -207,17 +207,17 @@ impl MemoryFacts {
 /// `None` for a remote artifact, for a file that is not there, and for the engines that keep their
 /// weights outside VRAM (Strata and PolyStrata place the experts in system memory, vLLM fetches
 /// its weights into a share of the card). The one floor every judgement of a row's launch shares:
-/// the preflight's, and the `fit` the control plane publishes beside each row of `/models` (T-09G).
+/// the preflight's, and the `fit` the control plane publishes beside each row of `/models`.
 ///
 /// This is the **engine's** answer, the gate the OOM preflight judges with; a FreeToken launch the
 /// adapter puts on the card is judged by its own rule, not by this one
-/// ([`LaunchPlan::weights_on_the_card`], T-09G3), and the row's `artifact_bytes` is published for
+/// ([`LaunchPlan::weights_on_the_card`]), and the row's `artifact_bytes` is published for
 /// every engine whose artifact is local.
 pub(crate) fn weights_on_the_card(kind: BackendKind, weights_bytes: Option<u64>) -> Option<u64> {
     card_weights(kind.capabilities().weights_in_vram, weights_bytes)
 }
 
-/// [`weights_on_the_card`] for the **launch's** own answer (T-09G3): a FreeToken row that states
+/// [`weights_on_the_card`] for the **launch's** own answer: a FreeToken row that states
 /// no knob that moves weights stands them on its card, and the fit places them by the resident
 /// arithmetic; a row that states such a knob or `--device`, and a row with no plan, do not. The
 /// floor is the same 1 MiB: a smaller file is no model's weights.
@@ -321,7 +321,7 @@ pub(crate) struct LaunchFacts {
     pub(crate) shape: KvShape,
     /// The projector its card holds, weighed.
     pub(crate) projector: ProjectorBytes,
-    /// The flags of the launch its engine's fit rule reads, off the plan (T-09G3).
+    /// The flags of the launch its engine's fit rule reads, off the plan.
     pub(crate) flags: PlanFlags,
     /// The draft head its card holds (Strata's `--mtp` directory), weighed.
     pub(crate) draft_head: DraftHead,
@@ -407,7 +407,7 @@ impl LaunchFacts {
     /// cache types the plan states over the dimensions of the model file, for `tokens` cells of
     /// one cache and the launch's copies of it. `None` when the estimate cannot size the cache
     /// (a type the engine's table does not name). The fit's Pack and Share rules read a window
-    /// of the footprint through this (T-09G3).
+    /// of the footprint through this.
     pub(crate) fn kv_mib(&self, tokens: u64) -> Option<u64> {
         KvSize::of(&self.cache, &self.shape, self.sequences)
             .map(|size| size.mib(tokens, self.copies.max(1)))
@@ -600,7 +600,7 @@ impl LaunchPlan {
     }
 
     /// Where this launch puts its weights, as its engine's fit rule reads the built command: the
-    /// answer the row's estimate is gated on (T-09G3). The OOM preflight's own gate stays the
+    /// answer the row's estimate is gated on. The OOM preflight's own gate stays the
     /// engine's (`judged_weights_bytes`): the preflight judges no launch of these engines.
     pub(crate) fn weights_on_the_card(&self) -> bool {
         launch_weights_on_the_card(self)

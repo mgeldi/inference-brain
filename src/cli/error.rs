@@ -36,7 +36,7 @@ pub(crate) enum CliError {
     Config(#[from] ConfigError),
     #[error("unknown command: {command}")]
     UnknownCommand { command: String },
-    /// A command that takes no argument was given one (WIN-204): refused, with its usage line.
+    /// A command that takes no argument was given one: refused, with its usage line.
     #[error("ib {command} takes no argument, and `{extra}` was given; usage: {usage}")]
     UnexpectedArgument {
         command: String,
@@ -61,7 +61,7 @@ pub(crate) enum CliError {
     /// credential, never its value.
     #[error(transparent)]
     Credential(#[from] CredentialError),
-    /// `ib gateway token` on a keyring that holds no token (R-M3-48): the words say what that
+    /// `ib gateway token` on a keyring that holds no token: the words say what that
     /// means for the public port and what the operator can do, because a daemon that could not
     /// read the keyring generated no token — there is no value to print, and its token-mode port
     /// answers 503 `gateway_token_unavailable` to every request.

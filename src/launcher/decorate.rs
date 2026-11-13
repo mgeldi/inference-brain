@@ -61,7 +61,7 @@ impl LaunchPlan {
     /// decorations of a `Primary` launch with nothing the caller prepares (no conversation or
     /// stage directory), then the engine listening on `backend_port` behind the gateway. `ib
     /// dry-run --effective` prints it and the window's model page draws it, so neither states a
-    /// start line the start does not run (WIN-215).
+    /// start line the start does not run.
     pub(crate) fn started(&self, backend_port: Port) -> LaunchPlan {
         self.decorate_as(LaunchRole::Primary, &DecorateCtx::default())
             .physical(backend_port)

@@ -3,7 +3,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import { LANGS } from '../src/api/fixtureOptions.ts';
 import { overflow, ready, seriousViolations, settled, shotPath, watch } from './helpers.ts';
 
-// The model page of a Strata row (md1): an engine whose memory is the adapter's option (a slider that
+// The model page of a Strata row: an engine whose memory is the adapter's option (a slider that
 // moves), whose thinking is a level for the requests that name none, and whose picture reader is a
 // flag of the row's arguments (a switch that shows the state and cannot change it). The fixture
 // switch `?engine=strata` makes the scenario's model that row with the reader and a level in its

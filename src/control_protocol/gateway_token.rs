@@ -1,4 +1,4 @@
-//! `POST /gateway/token`: the public port takes up the bearer token the keyring holds now (WIN-217).
+//! `POST /gateway/token`: the public port takes up the bearer token the keyring holds now.
 //!
 //! The window's "Generate new" stores a fresh token in the OS keyring (`desktop::token`), and the
 //! daemon read the keyring only at its start: until a restart the key the window showed and copied
@@ -7,7 +7,7 @@
 //! [`Auth`](crate::inference_gateway::Auth) — from the next request head on the new value is the
 //! only one accepted, and the old one is refused.
 //!
-//! The rules of the token's life hold here as at a start (R-M3-48): a keyring that answers nothing
+//! The rules of the token's life hold here as at a start: a keyring that answers nothing
 //! leaves the token the port holds in place (a refused read never rotates or drops a value), and
 //! the value is never in the reply, an event or a log line. A port in `off` mode has no token to
 //! take up and says so. Answered without the lifecycle worker: it starts, stops and reloads
@@ -66,7 +66,7 @@ mod tests {
     const OLD: &str = "synthetic-old-token-value";
     const NEW: &str = "synthetic-new-token-value";
 
-    /// WIN-217: the key the window stored is the port's from the next request on, and the old
+    /// The key the window stored is the port's from the next request on, and the old
     /// one is refused from that moment. The reply carries no value.
     #[test]
     fn a_new_key_is_taken_up_at_once_and_the_old_one_is_refused() {
@@ -81,7 +81,7 @@ mod tests {
         );
     }
 
-    /// A keyring that could not be read leaves the token the port holds (R-M3-48): nothing is
+    /// A keyring that could not be read leaves the token the port holds: nothing is
     /// dropped or rotated on a refusal, and the refusal names no value.
     #[test]
     fn a_refused_read_keeps_the_token_the_port_holds() {

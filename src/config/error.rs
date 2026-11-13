@@ -215,7 +215,7 @@ pub(crate) enum ConfigError {
         #[source]
         source: Box<toml::de::Error>,
     },
-    // The runtime mode profiles a catalog declares as data (`config::runtime_mode_profile`, T-096).
+    // The runtime mode profiles a catalog declares as data (`config::runtime_mode_profile`).
     #[error(
         "runtime mode profile `{profile}` is a built-in name, case aside: {names} are this build's \
          tables, so a profile of the catalog has a name of its own",

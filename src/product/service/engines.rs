@@ -1,6 +1,6 @@
 //! The Engines facts and the one setting behind them: `engine_facts` reads the registered runtimes
 //! and the hardware the service holds and makes the document of `product::engine_facts`;
-//! `set_engine_offers` keeps the opt-in for offers of newer, untested versions (D-047) in
+//! `set_engine_offers` keeps the opt-in for offers of newer, untested versions in
 //! `product-state.json`, where the service already keeps the runtimes and the autostart flag.
 //!
 //! An offer of a newer llama.cpp build comes from the document the release feed keeps

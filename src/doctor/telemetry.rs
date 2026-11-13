@@ -1,4 +1,4 @@
-//! The request-telemetry line of `ib doctor`'s inventory (T-094): per catalog row, whether the
+//! The request-telemetry line of `ib doctor`'s inventory: per catalog row, whether the
 //! model's request figures come from the engine (and from which source) or only from the
 //! gateway's own counts (and why). Both answers are the backend kind's declaration
 //! (`backend_kind::telemetry`), so the doctor, the published status and the TUI say the same.

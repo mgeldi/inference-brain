@@ -1,4 +1,4 @@
-//! The `fit` object the plane writes into every row of the model list it publishes (T-09G).
+//! The `fit` object the plane writes into every row of the model list it publishes.
 //!
 //! The model list is the supervisor's cached document: its rows carry the figures of the launch
 //! (`vram_estimate_mib`, `offloads_weights`, `artifact_bytes`, and the parts of the estimate the
@@ -23,7 +23,7 @@
 //! added to the cache's revision. The card's figures (`fit_machine`) are not counted: they move
 //! with every MiB of free memory, and a list re-sent for each would be sent on every poll. They
 //! stand beside `gpu` in the dashboard, outside the list a client holds back, so a poll that
-//! answers `unchanged` for the list still carries the card as it is now (T-09G2).
+//! answers `unchanged` for the list still carries the card as it is now.
 //!
 //! The rows of the cached list keep `fit: null`: the supervisor's own listing, the public
 //! inference port's rows (the allow-list of `protocol::routing::PublicModelRow`) and the

@@ -2,7 +2,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 
 import { calls, overflow, ready, seriousViolations, settled, shotPath, watch } from './helpers.ts';
 
-// The Engines screen over a product that has the facts but no source of newer versions (T-09J): the
+// The Engines screen over a product that has the facts but no source of newer versions: the
 // state of the real product today. The switch is held back with its reason, nothing is offered, and
 // every other fact still draws. Screenshots go to target/desktop-shots/engines/engines-nofeed-<theme>-<lang>.png.
 

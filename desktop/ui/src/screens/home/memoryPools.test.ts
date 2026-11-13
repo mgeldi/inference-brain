@@ -55,7 +55,7 @@ describe('the three bars of the memory card', () => {
 
   it('leaves the system memory bar out when the daemon reports no figure', async () => {
     const dashboard = await scene('strata');
-    // No measured figures either (AA4), which is what makes this the arithmetic's own path: the
+    // No measured figures either, which is what makes this the arithmetic's own path: the
     // row that needs all three figures, and has two.
     const pools = memoryPoolsOf(
       board(dashboard, { model_rss_mib: null, model_mapped_mib: null, model_disk_only_mib: null }),
@@ -69,7 +69,7 @@ describe('the three bars of the memory card', () => {
 
   it('draws no disk bar for a model whose file the daemon has not weighed', async () => {
     const dashboard = await scene('strata');
-    // The unweighed file is the arithmetic's case (AA4): with the measured figures present the row
+    // The unweighed file is the arithmetic's case: with the measured figures present the row
     // would stand on its own, so this board answers `null` for them, as a host that cannot read
     // `smaps` does.
     const pools = memoryPoolsOf(
@@ -90,7 +90,7 @@ describe('the three bars of the memory card', () => {
 
   it('keeps the GPU bar with its own figures when the card cannot be read', async () => {
     const dashboard = await scene('strata');
-    // The card says nothing, and this board answers no mapping figures (AA4), which is the case
+    // The card says nothing, and this board answers no mapping figures, which is the case
     // where the disk row is the arithmetic's and needs the card's figure to be drawn at all.
     const mute = board(dashboard, { model_mapped_mib: null, model_disk_only_mib: null });
     const pools = memoryPoolsOf(mute, null, INSTALLED_MIB);
@@ -141,7 +141,7 @@ describe('the three bars of the memory card', () => {
     expect(memoryPoolsOf(mute, gpuMemoryOf(mute), INSTALLED_MIB).usedMib).toBeNull();
   });
 
-  // --- the measured disk row (Task AA4) ---------------------------------------------------------
+  // --- the measured disk row ---------------------------------------------------------
 
   it('draws the disk row from the measured mapping, where the daemon read it (AA4)', async () => {
     const dashboard = await scene('strata');

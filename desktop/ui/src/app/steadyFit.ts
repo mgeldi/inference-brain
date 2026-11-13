@@ -1,4 +1,4 @@
-// The last verdict of a model row stays while a new one is being worked out (WIN-163). While a model
+// The last verdict of a model row stays while a new one is being worked out. While a model
 // loads, the daemon serves its list for a moment without a verdict (`fit: null` from the
 // supervisor's own cached document, or `unknown` from a publish whose board sample the load held
 // back), and every card flickered "Not judged yet" for about a second and a half before its verdict

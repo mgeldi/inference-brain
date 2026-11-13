@@ -13,7 +13,7 @@
 //! `performance_history` and `model_ref` are not fields, and no code writes them here. The row is
 //! **derived** from a [`RoutingModel`] ([`RoutingModel::public`]) and never written field by field,
 //! which is what makes that rule structural rather than a filter. Its eighteen keys are the public
-//! contract of `GET /v1/models`, of the document of one model (`GET /v1/models/{id}`, R-M3-30) and
+//! contract of `GET /v1/models`, of the document of one model (`GET /v1/models/{id}`) and
 //! of the list beside a refused name: the id a client sends,
 //! `object`, `created`, `owned_by`, the catalog key, the context (`context_window`, mirrored as
 //! `context_length` and `meta.n_ctx` for the clients that read those names), the engine kind
@@ -22,13 +22,13 @@
 //! `slot_policy`), the derived ability `worker_pool`, which is the catalog's pool token **and** a
 //! stated count of two slots or more (R-10), and the derived shape `slot_admission`, which says how
 //! the port admits parallel streams to those slots — `pinned`, `count`, `emulated` for a pool whose
-//! unequal slots the gateway's quota stands in for, or `unbounded` (R-9, BC-10, D-059).
+//! unequal slots the gateway's quota stands in for, or `unbounded` (R-9).
 //!
 //! The two types of the routed switch live here for the same reason: [`SwitchTarget`] is what a
 //! request asks the host to do, [`SwitchAnswer`] is the host's answer before any client
 //! mapping, and [`SwitchRefusal`] is the gateway's answer for a switch that did not happen —
 //! shared by every request that joined the one attempt, by value, with the host's detail left
-//! in the event log (R-M3-16). The gateway (L3) may not import the supervisor (L4), so a switch
+//! in the event log. The gateway (L3) may not import the supervisor (L4), so a switch
 //! crosses the `GatewayHost` seam as these values and nothing else. **The mode a role asked for
 //! rides the switch as one of them** (R-7): `SwitchTarget::mode` is the mode word of the role the
 //! request named, and the host builds the launch of the model the role names *in* that mode.
@@ -38,14 +38,14 @@
 //! [`RoutingView::named`] to the row that owns it — a key, an alias, the id a server reports — and
 //! with [`RoutingView::resolve`] to that row **or to the role of that row** the name names, which
 //! is the row plus the mode the role asks for. A key, an alias and a role name belong to one row;
-//! a served id that several rows share is a **family name** (R-M3-59), answered by
+//! a served id that several rows share is a **family name**, answered by
 //! [`RoutingView::served_family`] and routed by the table to the row that runs — and a family name
 //! never reaches the role tier, because the catalog refuses a role named like the served id of a
 //! row it does not name. The model a request with no name means is
 //! [`RoutingView::loaded`] or, while none is, [`RoutingView::default`], and the rows of the view
 //! are the list a refused name is answered with, the answer of `GET /v1/models`, and the document
 //! of the one model a name of `GET /v1/models/{id}` resolves to — the same [`RoutingView::resolve`]
-//! of the same name (`crate::inference_gateway::model_list`, R-M3-30). A view with no rows is the
+//! of the same name (`crate::inference_gateway::model_list`). A view with no rows is the
 //! state of a gateway nobody has published to: it routes nothing, and its list is empty.
 //!
 //! The list shows **each served id once** (`listing`): a served id several rows share is the entry
@@ -89,7 +89,7 @@ pub(crate) struct RoutingView {
     pub(crate) default: Option<String>,
     /// The whole seconds since the Unix epoch of the moment the daemon **loaded the catalog** this
     /// view is built from: stable across publishes of one catalog and moved only by a reload, which
-    /// is what makes it the `created` of every row of the publish (R-M3-27). The port stamps
+    /// is what makes it the `created` of every row of the publish. The port stamps
     /// nothing of its own: a gateway nobody has published to has 0, the second of no catalog at all.
     pub(crate) created: u64,
     /// One row per routable model of the catalog, in the catalog's order.
@@ -119,7 +119,7 @@ impl RoutingView {
     /// has told nothing to. It is not the empty list — a catalog with no models is a publish, and
     /// its rows are none — and it is the one state of the cache whose reader has nothing at all to
     /// answer with, which is why only that reader waits for the host
-    /// (`crate::inference_gateway::routing::read_list_view`, R-M3-26).
+    /// (`crate::inference_gateway::routing::read_list_view`).
     pub(crate) fn never_published(&self) -> bool {
         self.version == UNPUBLISHED
     }
@@ -148,9 +148,9 @@ impl RoutingView {
     /// A key, an alias and a role name are names of one model: a name of those kinds that two
     /// rows claim is refused when the catalog is read, so at most one row owns such a name, and
     /// the order is what makes the answer of a valid catalog not depend on the row order. A
-    /// **served id** is the exception (R-M3-59): shared by several rows it is a family name,
+    /// **served id** is the exception: shared by several rows it is a family name,
     /// and this answers the member that aliases it — the family's preferred member
-    /// (R-M3-59b, [`Self::preferred_member`]) — or, when no member aliases it, the first row
+    /// ([`Self::preferred_member`]) — or, when no member aliases it, the first row
     /// that carries it; the routing table reads the family itself
     /// ([`Self::served_family`], `crate::inference_gateway::routing::decide`) and the models
     /// under one family id share every fact a forwarded request is answered from.
@@ -161,14 +161,14 @@ impl RoutingView {
     }
 
     /// The model a name in a request's `model` field resolves to: a catalog key, an alias, the
-    /// id a server reports, or the name of a role, **in that order** (R-7, BC-08). Role names are
+    /// id a server reports, or the name of a role, **in that order** (R-7). Role names are
     /// the last tier: a role is a name for a job, and a client that names a model by its key means
     /// that model. A key, an alias and a role name belong to one row, and a role named like
     /// another row's key, alias or served id is refused with them, so the tiers cannot disagree.
     /// A served id **shared** by several rows names a family, not a row: this answers the
-    /// member the alias of the id names — the family's preferred member (R-M3-59b,
+    /// member the alias of the id names — the family's preferred member (
     /// [`Self::preferred_member`]) — or the first family row for the document of one name, and
-    /// the routing table answers the family by the model that runs (R-M3-59,
+    /// the routing table answers the family by the model that runs (
     /// [`Self::served_family`]).
     ///
     /// The answer carries the mode the role asked for — the only name of the view that asks for a
@@ -194,9 +194,9 @@ impl RoutingView {
     }
 
     /// The rows that report under the served id `wanted`, in the catalog's order: **more than
-    /// one** is a family, and `wanted` is then a family name (R-M3-59). A name with a family
+    /// one** is a family, and `wanted` is then a family name. A name with a family
     /// behind it reaches the port on the served tier, and on the alias tier when one row of
-    /// the family aliases it (R-M3-59b) — the routing table of
+    /// the family aliases it — the routing table of
     /// `crate::inference_gateway::routing` answers it by the model that runs, by the
     /// family's preferred member ([`Self::preferred_member`]) when a stranger runs, by the
     /// catalog's default when that model is of the family and no member aliases the id, and
@@ -208,8 +208,8 @@ impl RoutingView {
             .collect()
     }
 
-    /// The member of the family behind the shared id `wanted` that the id **names**
-    /// (R-M3-59b): the row that reports under the id and carries it as one of its aliases —
+    /// The member of the family behind the shared id `wanted` that the id **names**:
+    /// the row that reports under the id and carries it as one of its aliases —
     /// the alias of the shared id names the family's preferred member. The catalog refuses a
     /// second such row, so the answer of a valid catalog does not depend on the row order, and
     /// `None` when no row of the family aliases the id.
@@ -228,7 +228,7 @@ pub(crate) struct Resolved<'a> {
     /// The row the name belongs to.
     pub(crate) model: &'a RoutingModel,
     /// The mode the role asked for, `None` for every other name: a plain key asks for no mode,
-    /// and the mode of the launch that runs is the mode that serves it (R-M3-34).
+    /// and the mode of the launch that runs is the mode that serves it.
     pub(crate) mode: Option<&'a str>,
 }
 
@@ -289,9 +289,9 @@ pub(crate) struct RoutingModel {
     /// The mode the launch that runs this model is in, `None` when the launch runs no mode of its
     /// own or this model does not run. The port compares a role's mode with it: the row that runs
     /// in the mode the role asks is forwarded, and the row that runs in another is the switch that
-    /// carries it (R-7). With the key it is the **pair** the endpoint answers for (R-M3-34): the
+    /// carries it (R-7). With the key it is the **pair** the endpoint answers for: the
     /// same number the hibernation gate remembers of its launch, and the mode a wake of a model
-    /// that slept in one comes back in (R-M3-35).
+    /// that slept in one comes back in.
     pub(crate) mode: Option<String>,
     /// The context the catalog states for the model, the `context_window` of the public row.
     pub(crate) context_window: u32,
@@ -317,7 +317,7 @@ pub(crate) struct RoutingModel {
     /// Whether the catalog entry carries the catalog's pool token — `preferred_roles` naming
     /// `model_slots::WORKER_POOL_ROLE`, spelled `swarm` in the catalog. It is **private to the
     /// view**: one of the two facts the public `worker_pool` is derived from, never a key, a value
-    /// or a word of a public row (R-10, D-034, R-M3-25).
+    /// or a word of a public row (R-10).
     pub(crate) worker_pool_tag: bool,
     /// Whether this is the model the daemon runs.
     pub(crate) loaded: bool,
@@ -332,7 +332,7 @@ impl RoutingModel {
         PublicModelRow::of(self, created)
     }
 
-    /// The ability behind the row's `worker_pool` (R-10, D-034, R-M3-25): this launch is a **pool**
+    /// The ability behind the row's `worker_pool` (R-10): this launch is a **pool**
     /// the catalog says so, and it runs several requests at once. Both facts, never one: the
     /// catalog's pool token (`worker_pool_tag`, spelled `swarm` in the catalog, which keeps that
     /// spelling there and is never a key, a value or a word of a public row), **and** a stated slot
@@ -345,7 +345,7 @@ impl RoutingModel {
         self.worker_pool_tag && self.effective_slots.is_some_and(|slots| slots >= 2)
     }
 
-    /// How the gateway's slot ledger admits to this launch (R-9, BC-10, R-M3-41), derived from the
+    /// How the gateway's slot ledger admits to this launch (R-9), derived from the
     /// same facts the row publishes and nothing else: a pool is the gateway's **emulated** quota,
     /// because its slots are not equal; a launch that can be told which slot to take (`pin: true`,
     /// the declaration of `capabilities.rs`) **and states** two slots or more is **pinned**, and
@@ -394,7 +394,7 @@ impl RoutingModel {
     }
 }
 
-/// How the port admits to the slots of one launch (R-9, BC-10, D-059): the shape the row's own
+/// How the port admits to the slots of one launch (R-9): the shape the row's own
 /// facts derive, and the word the public row states. The gateway's ledger is the reader
 /// (`inference_gateway::slots`); this type is the fact it reads, and the fact a client sees.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -404,7 +404,7 @@ pub(crate) enum SlotAdmission {
     /// that named none. A request that names a slot a live stream holds queues behind it.
     Pinned,
     /// A count to admit by, on an engine that places its own requests — a launch that states one
-    /// slot, and a launch whose count is the engine's default (R-M3-41). Admitted by number, and
+    /// slot, and a launch whose count is the engine's default. Admitted by number, and
     /// the request's body is never rewritten.
     Count,
     /// A pooled launch, whose slots are not equal: the gateway's named quota stands in for them,
@@ -452,7 +452,7 @@ pub(crate) struct PublicModelRow {
     /// Always `model`, the OpenAI spelling of a list entry.
     pub object: String,
     /// Whole seconds since the Unix epoch of the moment the daemon loaded the catalog this row
-    /// comes from ([`RoutingView::created`], R-M3-27): the OpenAI model object's `created`, the
+    /// comes from ([`RoutingView::created`]): the OpenAI model object's `created`, the
     /// same number in every row of one publish, and a number that names no file, path or machine.
     pub created: u64,
     /// The owner of the served model, as the gateway's list has always said.
@@ -497,10 +497,10 @@ pub(crate) struct PublicModelRow {
     /// key, no value and no word of this port's answer.
     pub worker_pool: bool,
     /// How this port admits parallel streams to the launch's slots, derived from the facts above
-    /// ([`RoutingModel::slot_admission`], R-9, BC-10): `pinned`, when the port numbers the slots
+    /// ([`RoutingModel::slot_admission`], R-9): `pinned`, when the port numbers the slots
     /// and writes `id_slot` into a request that named none; `count`, for an engine that places its
     /// own requests and is admitted by number with its bodies left alone; `emulated`, for a pooled
-    /// launch whose unequal slots the gateway's own quota stands in for (D-059); and `unbounded`
+    /// launch whose unequal slots the gateway's own quota stands in for; and `unbounded`
     /// for a launch that states no count, where the port names no capacity at all. The number
     /// behind the word is `effective_slots`, capped by the gateway's quota for a pool.
     pub slot_admission: String,
@@ -551,10 +551,10 @@ impl PublicModelRow {
 /// with that mode's arguments, and a mode the row cannot apply is the refusal of the request
 /// (R-7). The mode rides the lifecycle **ask** from its first step, so the install of the launch,
 /// the routing view it publishes, the hibernation target and the wake that restores it name the
-/// pair the request asked for (R-M3-35). `overridden` is the whole of what a client may say about the preflight: on the public
-/// port it is always `false` (the header is ignored until Task 8 adds token scopes, BC-22), and
+/// pair the request asked for. `overridden` is the whole of what a client may say about the preflight: on the public
+/// port it is always `false` (the header is ignored until the token gains scopes), and
 /// only the control socket's `--override` sets it. `lock_budget` is the most the host may wait
-/// for the lifecycle lock (M-7): the gateway passes what is left of its `switch_wait`, so a long
+/// for the lifecycle lock: the gateway passes what is left of its `switch_wait`, so a long
 /// control operation cannot make the switch's bound unbounded.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct SwitchTarget {
@@ -585,7 +585,7 @@ pub(crate) enum SwitchAnswer {
 
 /// The gateway's answer for a routed switch that did not happen, shared by every request that
 /// joined the one attempt: the status, the word and the generic sentence a client reads. The
-/// host's own detail never enters it (R-M3-16, BC-23): the cause goes to the event log, and
+/// host's own detail never enters it: the cause goes to the event log, and
 /// what crosses the seam by value is the whole of what a waiter reads.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct SwitchRefusal {
@@ -593,7 +593,7 @@ pub(crate) struct SwitchRefusal {
     pub code: GatewayCode,
     pub message: String,
     /// The `Retry-After` the refusal named when it was decided — the seconds left of a dwell, a
-    /// backoff or the per-minute cap — carried so every waiter of the attempt reads the same hint
-    /// (WIN-195). `None` where the code's own rule names the wait, or no wait helps.
+    /// backoff or the per-minute cap — carried so every waiter of the attempt reads the same hint.
+    /// `None` where the code's own rule names the wait, or no wait helps.
     pub retry_after: Option<u32>,
 }

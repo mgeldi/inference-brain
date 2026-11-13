@@ -1,4 +1,4 @@
-//! NInfer request-log schema 29 (T-036). The engine declares the schemas the performance session
+//! NInfer request-log schema 29. The engine declares the schemas the performance session
 //! reads (`EngineSpec::telemetry_schemas`, a union of the numbers the engine lines wrote); this
 //! module pins that 29 is among them, that it reads the counters the other schemas do, and that
 //! the numbers in between that were never checked (22, 26 and 28) stay refused.

@@ -5,7 +5,7 @@ import { JobSnapshotSchema } from '../../../api/schemas';
 import wire from '../../../api/wire/setup-progress.json';
 import { downloadStateOf, forgetDownload, readDownload, rememberDownload, type StartedDownload } from '../downloadRecord';
 
-// WIN-262: a Hugging Face download the end of the app cut off was mentioned nowhere after the
+// A Hugging Face download the end of the app cut off was mentioned nowhere after the
 // restart, while its partial waited in staging. The window remembers the download it started; a job
 // the product no longer lists, for a file that is no model here, was interrupted.
 

@@ -1,4 +1,4 @@
-//! The engine's rule, with one launch's figures read into it: what the fit judges (T-09G3).
+//! The engine's rule, with one launch's figures read into it: what the fit judges.
 //!
 //! `row_fit` asks **this** module for the rule of a launch, and the rule of the verdict, and it
 //! dispatches on the data of `backend_kind::fit_rules` — never on `BackendKind` (rule 12). The
@@ -87,7 +87,7 @@ pub(crate) fn split(
 /// The Pack rule's share is placed on the card emptied less the screen reserve
 /// ([`screen_reserve::emptied`]), the yardstick the recommendation offers the row with
 /// (`pairs::judge::prepared_card_mib`): what the model needs on the card is one figure, whichever
-/// model happens to run and whatever the other programs hold now (WIN-292). The verdict is still
+/// model happens to run and whatever the other programs hold now. The verdict is still
 /// judged on `memory`.
 pub(crate) fn placed(rule: ResolvedRule, split: FitSplitDto, memory: &MemoryFacts) -> FitSplitDto {
     match rule {

@@ -1,4 +1,4 @@
-//! A role's mode of a runtime mode profile the catalog declares as data (T-096, R-T096-1): the
+//! A role's mode of a runtime mode profile the catalog declares as data: the
 //! gateway applies it as the mode of the launch (R-7), from the rows the file declared, on the
 //! same fence and switch a built-in profile rides. The host is the daemon's gateway over a fake
 //! backend, as `gateway_host`'s own switch tests build it, on a catalog that adds a profile table
@@ -83,7 +83,7 @@ fn card_host(temp: &TempDir, log: &Path) -> (Arc<Mutex<Supervisor>>, Port, Hiber
 }
 
 /// The gate's fence for one routed switch, taken as the flow takes it and kept alive by the
-/// caller: while this stands the endpoint admits nothing new (BC-19).
+/// caller: while this stands the endpoint admits nothing new.
 fn take_fence(admission: &Hibernation, public: Port, model: &str) -> Box<SwitchReservation> {
     match admission.reserve_switch(public, model, None, Duration::ZERO) {
         SwitchFence::Fenced(reservation) => reservation,

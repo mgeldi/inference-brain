@@ -180,7 +180,7 @@ fn models_json_flags_the_launches_that_offload_weights() {
 
 #[test]
 fn models_json_sizes_every_local_artifact() {
-    // T-09G3: the size of the row's artifact is published for **every** engine whose artifact is
+    // The size of the row's artifact is published for **every** engine whose artifact is
     // local, not only for the two whose weights stand on the card. What the size *means* is the
     // engine's fit rule (`backend_kind::fit_rules`): the directory artifact of vLLM and FreeToken
     // is weighed because their rules place a launch from the bytes on disk, and a remote
@@ -2459,7 +2459,7 @@ fn occupied_port_is_rejected_before_model_process_spawns() {
             .events_json()
             .contains("\"kind\":\"model_started\"")
     );
-    // WIN-200: the refusal is in the event log too, which is what the window shows.
+    // The refusal is in the event log too, which is what the window shows.
     assert!(
         supervisor
             .events_json()
@@ -2678,7 +2678,7 @@ fn unavailable_gpu_probe_keeps_the_pending_release_wait_and_warning() {
     assert!(supervisor.lease.pending_release().is_none());
 }
 
-/// WIN-192: a stop whose holding the board does not report (WDDM lists the process with no
+/// A stop whose holding the board does not report (WDDM lists the process with no
 /// memory) waits for the card's free memory to be still, not the blind wait, and writes no
 /// `gpu_memory_release_unknown` warning for that platform fact.
 #[test]

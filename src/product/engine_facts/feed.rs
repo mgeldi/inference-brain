@@ -1,6 +1,6 @@
 //! Where newer versions of an engine come from.
 //!
-//! The Engines screen can offer a version newer than the one this release has tried (D-047), but
+//! The Engines screen can offer a version newer than the one this release has tried, but
 //! only the person's click installs it, and only while the setting is on. Naming a newer version
 //! needs a list of releases and a plan with a pinned digest for each. [`llama`] is that feed for
 //! llama.cpp: the build of the newest **stable** release, digest-pinned by what the release

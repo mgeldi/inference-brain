@@ -1,4 +1,4 @@
-// WIN-220: a start refused because another program holds the port reads, under the head, as the
+// A start refused because another program holds the port reads, under the head, as the
 // window's own sentence that names the port and the way out, in both languages, never the operating
 // system's line; any other refusal keeps the daemon's words.
 import { describe, expect, it } from 'vitest';

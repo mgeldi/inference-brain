@@ -263,7 +263,7 @@ fn regenerate_stores_a_new_value_and_never_returns_it() {
         words.contains("restart"),
         "the notice says in words what the owner has to do: {words}"
     );
-    // WIN-217: a daemon that has the route takes the new key up at once, and no restart is asked.
+    // A daemon that has the route takes the new key up at once, and no restart is asked.
     fake.set_answers(Answers::up());
     let notices_before = sink.notices().len();
     let taken_up = core.token_regenerate().expect("a second draw");

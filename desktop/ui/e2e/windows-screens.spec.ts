@@ -62,7 +62,7 @@ test('Settings: GPU lending, the models folder and the API speak of this Windows
   await open(page, '/settings');
   await expect(row(page, 'lending-now')).toContainText('Nothing is lent.');
   // The models folder is below %LOCALAPPDATA%, never a Linux place.
-  // No user name on the screen (WIN-257): the home folder is abbreviated.
+  // No user name on the screen: the home folder is abbreviated.
   await expect(page.getByRole('main')).toContainText('%USERPROFILE%\\AppD');
   await expect(page.getByRole('main')).not.toContainText('C:\\Users\\user');
   await expect(page.getByRole('main')).not.toContainText('~/.local');

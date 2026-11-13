@@ -1,4 +1,4 @@
-//! WIN-261: an engine that refuses every conversation snapshot does not keep its model awake. The
+//! An engine that refuses every conversation snapshot does not keep its model awake. The
 //! sleep goes on as a cold one (the default `unsupported_backend = "unload"`), the refusal is
 //! asked once and remembered, and the next request loads the model cold.
 

@@ -1,42 +1,42 @@
 //! The routed switch: one attempt per `(endpoint, model, mode)`, fence then drain, one host call.
 //!
 //! Start reading at [`switch_to`]: the request the routing table sent to a pair this port does
-//! not answer for (R-6, BC-03) — another model, **or the model that runs in another mode**
-//! (R-M3-34) — is switched here, on the gateway's own async path.
+//! not answer for (R-6) — another model, **or the model that runs in another mode**
+//! — is switched here, on the gateway's own async path.
 //!
 //! What a reader must not break:
 //!
-//! * **The fence is taken and handed back here** (BC-19, R-M3-18): the fence is the hibernation
+//! * **The fence is taken and handed back here**: the fence is the hibernation
 //!   `State` — a leaf the gateway takes without the Supervisor lock — and its reservation is a
 //!   token whose `Drop` hands the endpoint back. The fence lands first, over any streams that
 //!   run; the *drain* to quiet is this module's, a leaf read of the gate
 //!   (`switch_fenced_for`) polled at `limits.poll_interval`, with no host call and no blocked
 //!   thread (C-1). The fence is released only **when the host's switch attempt has finished** —
-//!   success, refusal or error — and never while the blocking call is in flight (R-M3-21): the
+//!   success, refusal or error — and never while the blocking call is in flight: the
 //!   [`InFlight`] guard carries it into that task and settles the attempt there. A leader whose
 //!   request future is dropped mid-call therefore **detaches**: the attempt runs to its end, its
 //!   joiners are answered by its real outcome, and no second attempt opens at the same target.
 //!   A host call that outlives **its deadline** (`limits.switch_deadline`,
-//!   `[settings].gateway_switch_deadline_secs`, R-M3-50) detaches the same way, and the deadline
-//!   is armed **beside the call**, never inside the request that started it (R-M3-57): its expiry
+//!   `[settings].gateway_switch_deadline_secs`) detaches the same way, and the deadline
+//!   is armed **beside the call**, never inside the request that started it: its expiry
 //!   answers the attempt's waiters with the switching word and writes the one event **even when the
 //!   leader's client is gone**, and the call keeps the fence, the entry, the window's place and the
 //!   settlement until the host returns.
 //! * **The host is called at most once per round**, on a blocking thread, only when the
-//!   endpoint is quiet under its fence (R-M3-15), and a round the host answered `Waiting` to is
-//!   asked for again (R-M3-23) — never a second call for one round. Concurrent requests naming
+//!   endpoint is quiet under its fence, and a round the host answered `Waiting` to is
+//!   asked for again — never a second call for one round. Concurrent requests naming
 //!   the same target *join* the one attempt through a watch channel and ask the host nothing.
-//! * **A round that asks again is paced and bounded** (R-M3-23): after a host `Waiting`, and
+//! * **A round that asks again is paced and bounded**: after a host `Waiting`, and
 //!   after a fence a lease, a stop or a launch took over, the attempt waits `limits.switch_retry`
-//!   — clamped to what the switch's bound has left, so no round runs past the deadline (R-M3-23)
+//!   — clamped to what the switch's bound has left, so no round runs past the deadline
 //!   — and gives up at `limits.switch_wait`. An endpoint fenced and reopened at the poll's
 //!   pace is the flap this pause exists to stop.
-//! * **An attempt is never kept without an owner** (R-M3-28): a leader that walks away **during**
+//! * **An attempt is never kept without an owner**: a leader that walks away **during**
 //!   the host call leaves the attempt to the task that carries it, and that task settles it —
 //!   commit, refusal, the switching word for a round the host answered `Waiting` to, and the
 //!   registry entry removed. An attempt left `Running` in the registry with no leader to continue
 //!   its rounds is a ghost every later request of that target joins until the daemon restarts.
-//!   The handoff between the two guards is **one atomic state** (R-M3-31): `ATTACHED`, `DETACHED`
+//!   The handoff between the two guards is **one atomic state**: `ATTACHED`, `DETACHED`
 //!   and `KEPT`, moved only by compare-exchange, so exactly one side settles the attempt in every
 //!   interleaving — including the one where the client walks away after the flight handed its
 //!   round back and before the leader's task is polled again.
@@ -44,32 +44,32 @@
 //!   attempt for a target, and a settled attempt removes **its own** entry, by the identity of the
 //!   `Arc` and not by the key (NB-2): an entry a later request opened at the same key stands. A
 //!   request for a target the endpoint is not fenced for is answered by the fence's word,
-//!   `model_switching` (BC-16). The entry leaves with the attempt's **settlement**, not with the
-//!   leader's answer: past the host call's deadline (R-M3-50) the entry stands while the call
+//!   `model_switching`. The entry leaves with the attempt's **settlement**, not with the
+//!   leader's answer: past the host call's deadline the entry stands while the call
 //!   runs, so a later request for that target **joins the answered attempt** — the switching word
 //!   at once — and asks the host nothing. A second launch at an endpoint a lifecycle step is
 //!   stopping is the state R-6 ends.
 //! * **No gateway leaf and no hibernation guard is held across an `.await`.** Every leaf here
 //!   (`switches`, `switch_backoffs`, `switch_fences`, `switch_starts`) is taken for one
 //!   statement. The reservation is a token, not a lock; the token is carried into the one
-//!   blocking task, which is its owner there (R-M3-21).
-//! * **The fence cancels nothing** (R-M3-24): it advances no epoch, so a ticket queued under it,
+//!   blocking task, which is its owner there.
+//! * **The fence cancels nothing**: it advances no epoch, so a ticket queued under it,
 //!   a request prepared under it and a stream running under it keep the authority they had. A
 //!   queued ticket waits for the switch's outcome — the launch that lands ends that wait with the
 //!   authority word, a fence handed back with nothing moved runs the ticket — and the stream that
 //!   outlives a handed-back fence keeps `complete_context` and the `uncertain` rule.
-//! * **Anti-thrash** (BC-20, BC-21): a model that became ready less than `limits.switch_dwell`
+//! * **Anti-thrash**: a model that became ready less than `limits.switch_dwell`
 //!   ago is not switched away while it runs requests (`switch_dwell`), and a target whose switch
 //!   just failed is refused for `limits.switch_backoff` (`switch_backoff`). The two brakes read
 //!   **different keys**: the dwell is away from the model *and* the mode the launch runs, so a mode
 //!   change of the model that has just come ready is held by the same brake as a switch to another
-//!   model (R-M3-34), and a request that asks **no** mode is held by it only while the endpoint runs
+//!   model, and a request that asks **no** mode is held by it only while the endpoint runs
 //!   *another model* — the mode that runs is the mode it is served by. The backoff window is keyed
 //!   by **endpoint and model**, which means a failed switch of one mode refuses that model in its
 //!   other modes, and by its plain key, for its window. A gate refusal (a
-//!   lease, a stop) is a state, not a failure: it arms no backoff and is not logged as one (M-6).
+//!   lease, a stop) is a state, not a failure: it arms no backoff and is not logged as one.
 //!   A row the host refused as not startable (a 409: the row, the mode, the preflight) arms a
-//!   window that repeats that 409 instead of the 503 `switch_backoff` (WIN-193): asking again
+//!   window that repeats that 409 instead of the 503 `switch_backoff`: asking again
 //!   changes nothing, and a `Retry-After` would say it does.
 //!   A pair this port already answers for is askable: the peek of the gate's own state reads the
 //!   model **and** the mode, runs **before** the window, and a switch that ends `Served` clears it —
@@ -77,7 +77,7 @@
 //!   naming the plain key asks for no mode, and the mode that runs is the pair it is served by. The
 //!   dwell of a model a fence drained and handed back is read from the ready time the fence carried,
 //!   not from a cleared one.
-//! * **The window counts attempts that start** (R-M3-38, R-M3-46): the leader that opens a fresh
+//! * **The window counts attempts that start**: the leader that opens a fresh
 //!   attempt takes **one** place in the gateway's switch window, by the single operation
 //!   `SwitchLimit::reserve`, which checks and records under one lock and runs **before the fence**.
 //!   The place is the **attempt's**, never a round's: the host call is where the answer is read,
@@ -90,23 +90,23 @@
 //!   only the first (N-m1). A leader that ends before its host call — the dwell, a gate state, a
 //!   future dropped on the way — gives the place back with its guard, and a request refused at
 //!   `reserve` fences and starts nothing.
-//! * **The day's figures count one landing and one rule refusal** (T-09L): the switch that
+//! * **The day's figures count one landing and one rule refusal**: the switch that
 //!   landed is written by the guard that carries the fence, on the host call's task, from the pair
 //!   the endpoint ran **when the fence of that attempt was taken** (the same lock acquisition of
 //!   the gate that fenced it, so no other switch sits between the pair and the move) and the name
 //!   of the request that opened it; the dwell, the per-minute cap and the backoff each write one
 //!   refusal **for the attempt that asked the rule**, so the joiners of a refused attempt add
 //!   none, and the `Served` answer and the peek that skips a switch are in no count at all.
-//! * **The client reads generic words** (BC-23, R-M3-16): a host refusal reaches the wire as the
+//! * **The client reads generic words**: a host refusal reaches the wire as the
 //!   status, the code and the sentence of a `SwitchRefusal` — never the host's paths, programs
 //!   or sentences; the cause goes to the event log, through `GatewayError::detail()`.
 //!
 //! A switch that cannot start inside `limits.switch_wait` answers 503 `model_switching` with
 //! `Retry-After: 30`; the ticket is taken after the switch, so nothing the switch does can cancel
 //! the wait of the request that triggered it. The one host call of an attempt is bounded by
-//! `limits.switch_deadline` (R-M3-50), armed **beside the call** (R-M3-57): the same 503 and the
+//! `limits.switch_deadline`, armed **beside the call**: the same 503 and the
 //! same 30 s for every waiter of the attempt, one `gateway_switch_failed` that names the deadline —
-//! recorded past the throttle, at Error (M-1) — and the fence, the entry and the settlement left
+//! recorded past the throttle, at Error — and the fence, the entry and the settlement left
 //! with the call that ran past it.
 
 use super::ConnectionContext;
@@ -169,7 +169,7 @@ pub(super) type Attempts = Arc<Mutex<HashMap<AttemptKey, Arc<Attempt>>>>;
 pub(super) struct Attempt {
     /// Where the attempt stands, watched by every waiter of it.
     state: watch::Sender<AttemptState>,
-    /// R-M3-57: the deadline of the attempt's one host call is armed **beside the call**, and two
+    /// The deadline of the attempt's one host call is armed **beside the call**, and two
     /// sides can reach it — the leader's own bound, and that arming. This flag is the attempt's
     /// promise that its deadline is written to the log **once**, by whichever side got there first,
     /// and that a wedged lifecycle step reaches the log even when no leader is left to say so.
@@ -207,8 +207,8 @@ impl Attempt {
         });
     }
 
-    /// Take the attempt's one deadline event: `true` for the side that reaches the deadline first
-    /// (R-M3-57). The writing side is the leader's bound or the arming beside the call; the log
+    /// Take the attempt's one deadline event: `true` for the side that reaches the deadline first.
+    /// The writing side is the leader's bound or the arming beside the call; the log
     /// reads one sentence either way.
     fn claim_the_deadline(&self) -> bool {
         !self.deadline_recorded.swap(true, Ordering::AcqRel)
@@ -218,8 +218,8 @@ impl Attempt {
 /// The routed switch: the gate's own answer first (a model this port already answers for switches
 /// nothing, and keeps no window), then the backoff, then join, then lead (fence, drain, one host
 /// call). A leader that walks away **before** the host call settles its attempt and hands its
-/// fence back with its future ([`Leader::Drop`], M-7); one that walks away **during** the call
-/// leaves the attempt to the task that holds it ([`InFlight`], R-M3-21).
+/// fence back with its future ([`Leader::Drop`]); one that walks away **during** the call
+/// leaves the attempt to the task that holds it ([`InFlight`]).
 pub(super) async fn switch_to(
     context: &ConnectionContext,
     target: &SwitchTarget,
@@ -227,8 +227,8 @@ pub(super) async fn switch_to(
 ) -> Result<(), GatewayError> {
     let started = Instant::now();
     // The gateway's own peek, before the window, the join and the lead: the gate already runs, or
-    // is bringing up, the **pair** the request named — the model key and the mode a role asked for
-    // (R-M3-34). The decision rode a view of the state before it. No switch is needed, so no fence
+    // is bringing up, the **pair** the request named — the model key and the mode a role asked for.
+    // The decision rode a view of the state before it. No switch is needed, so no fence
     // is taken, the host is asked nothing, and **no window of a past failure is read**: a pair this
     // port answers for is askable, and the backoff of the switch that failed before it came up ends
     // here. The host's own `Served` answer clears the window for the race this peek cannot see.
@@ -248,7 +248,7 @@ pub(super) async fn switch_to(
         clear_backoff(context, target);
         return Ok(());
     }
-    // WIN-193: a row the host refused as not startable (a 409) answers that same refusal for the
+    // A row the host refused as not startable (a 409) answers that same refusal for the
     // window, not a 503 that asks the client to come back: asking again changes nothing. A switch
     // that failed after it started is the 503 `switch_backoff` with the seconds left.
     if let Some((secs, rejected)) = backoff(context, target) {
@@ -263,10 +263,10 @@ pub(super) async fn switch_to(
     }
     match open(context, target, name) {
         // A joiner asks the limiter nothing: it starts no switch, the attempt it joins has
-        // already spent (or not yet spent) the window's place (R-M3-38, BC-24).
+        // already spent (or not yet spent) the window's place.
         Opened::Joined(receiver) => join(context, target, receiver).await,
         Opened::Leading(mut leader) => {
-            // R-M3-46: the global rate limit is **one** operation, `reserve`, that checks and
+            // The global rate limit is **one** operation, `reserve`, that checks and
             // records the fresh attempt's place under a single lock, before the fence is taken —
             // a request refused here starts nothing and fences nothing, and two leaders at two
             // endpoints cannot both pass the same count. The place rides the attempt: a `Waiting`
@@ -294,8 +294,8 @@ pub(super) async fn switch_to(
 /// The refusal from the head of an inference request, before its body is received: what
 /// admission is certain to turn away is not worth receiving first. The one exception is the
 /// fence of a routed switch in flight: the endpoint is closed under it, and a request naming
-/// the switch's model must reach the attempt to join it (R-M3-15) — that refusal is answered
-/// later, by the admission and the attempt, in the same carried word (BC-16).
+/// the switch's model must reach the attempt to join it — that refusal is answered
+/// later, by the admission and the attempt, in the same carried word.
 pub(super) fn refuse_at_the_head(
     context: &ConnectionContext,
     admission: &Hibernation,
@@ -334,9 +334,9 @@ fn open(context: &ConnectionContext, target: &SwitchTarget, name: Option<&str>) 
         switches: Arc::clone(&context.switches),
         attempt,
         fence: None,
-        // R-M3-31: no round is stood at the host call until `host_call` starts one.
+        // No round is stood at the host call until `host_call` starts one.
         round: None,
-        // R-M3-46: the window's place is taken by the leader that opens the attempt, right here.
+        // The window's place is taken by the leader that opens the attempt, right here.
         place: None,
         // The record the day's figures take if this attempt lands: who asked now, and where it
         // started once the fence is taken (`take_fence`).
@@ -349,23 +349,23 @@ fn open(context: &ConnectionContext, target: &SwitchTarget, name: Option<&str>) 
 /// The attempt in flight, as its leader holds it: the registry entry, the fence token, and the
 /// answer. A client that walks away **before** the host call is dropped with this guard: the
 /// joiners get the switching refusal, the fence goes back with it, and the entry is removed. A
-/// client that walks away **during** the host call leaves the attempt to it (R-M3-21): the
+/// client that walks away **during** the host call leaves the attempt to it: the
 /// [`InFlight`] guard that travelled into the blocking task owns the fence, the answer and the
 /// entry, and none of them moves before the host's lifecycle step has finished. Which of the two
-/// guards settles the attempt is the [`Handoff`]'s single atomic decision (R-M3-31).
+/// guards settles the attempt is the [`Handoff`]'s single atomic decision.
 #[derive(Debug)]
 struct Leader {
     key: AttemptKey,
     switches: Attempts,
     attempt: Arc<Attempt>,
     /// The [`Handoff`] of the round stood at the host call, `None` while this leader owns the
-    /// attempt. Its `Drop` moves the handoff by compare-exchange and nothing else (R-M3-31): a
+    /// attempt. Its `Drop` moves the handoff by compare-exchange and nothing else: a
     /// round the host answered `Waiting` to is continued by **this** loop, so with the loop over
-    /// the attempt is settled, not kept (R-M3-28) — and the settlement is decided with the flight
+    /// the attempt is settled, not kept — and the settlement is decided with the flight
     /// that carries it, not after reading what that flight did.
     round: Option<Arc<Handoff>>,
     fence: Option<Box<SwitchReservation>>,
-    /// The window's place this attempt opened with (R-M3-46): `Some` while the leader owns it,
+    /// The window's place this attempt opened with: `Some` while the leader owns it,
     /// `None` once the host call has taken it into the task that reads the host's answer. A
     /// leader that ends before that — a dwell answer, a gate state, a walked-away future — drops
     /// it, and the place goes back to the window.
@@ -404,7 +404,7 @@ impl Handoff {
         Self(AtomicU8::new(Self::ATTACHED))
     }
 
-    /// The flight's side (R-M3-31): the host answered `Waiting`, so the next step is the leader's
+    /// The flight's side: the host answered `Waiting`, so the next step is the leader's
     /// loop's. `true` says the leader stands to run it, and this guard settles nothing; `false`
     /// says the leader is gone, and this guard settles the attempt.
     fn hand_round_back(&self) -> bool {
@@ -418,7 +418,7 @@ impl Handoff {
             .is_ok()
     }
 
-    /// The leader's side (R-M3-31): its future is gone while the host call stands. `true` says the
+    /// The leader's side: its future is gone while the host call stands. `true` says the
     /// flight owns the settlement, and this guard hands it the attempt; `false` says the round is
     /// already back with the leader (`KEPT`), whose loop will never run it — this guard settles.
     fn leader_walked_away(&self) -> bool {
@@ -439,7 +439,7 @@ impl Leader {
     fn settle(&mut self, outcome: &Result<(), GatewayError>) {
         self.settled = true;
         if self.flight_owns_the_settlement() {
-            // R-M3-50, and R-M3-21's rule read the same way (R-M3-31): the round of this attempt
+            // And R-M3-21's rule read the same way: the round of this attempt
             // stands at a host call that has not come back to this leader. The [`InFlight`]
             // guard carries the fence, the answer, the window's place and the registry entry,
             // and its `Drop` is the settlement. A leader that settled here would land an answer
@@ -456,18 +456,18 @@ impl Leader {
         // The fence goes back before the entry leaves: a head check between the two steps
         // reads either a fence with its attempt (and joins it) or an open endpoint (and
         // routes), never a fence standing over no attempt — which answers `model_switching`
-        // with nothing left to join (BC-16).
+        // with nothing left to join.
         self.fence.take();
         unregister(&self.switches, &self.key, &self.attempt);
     }
 
-    /// The fence this attempt holds, taken into the host call's keeping (R-M3-21).
+    /// The fence this attempt holds, taken into the host call's keeping.
     fn fence_for_host_call(&mut self) -> Option<Box<SwitchReservation>> {
         self.fence.take()
     }
 
     /// Whether the [`InFlight`] guard of a stood round owns this attempt's settlement: the leader
-    /// that ends here lands nothing and unregisters nothing (R-M3-21, R-M3-31). Today only a call
+    /// that ends here lands nothing and unregisters nothing. Today only a call
     /// that ran past its deadline reaches the leader's paths with a round standing; a caller that
     /// did not ask first would remove the entry the call is answering under (R-6), so the question
     /// has one name and a doc, not a bare `if` on a field.
@@ -475,8 +475,8 @@ impl Leader {
         self.round.is_some()
     }
 
-    /// The window's place this attempt opened with, taken into the host call's keeping
-    /// (R-M3-46): the host call is the only step that can tell whether the attempt started a
+    /// The window's place this attempt opened with, taken into the host call's keeping:
+    /// the host call is the only step that can tell whether the attempt started a
     /// switch, and the answer is read on the task. A round the host answered `Waiting` to hands
     /// the place back to this leader (N-m1), so every round of the one attempt carries the same
     /// place and no round takes a new one.
@@ -485,7 +485,7 @@ impl Leader {
     }
 
     /// Says the blocking task holds the attempt, so this guard hands back nothing for as long as
-    /// the round stands: the handoff travels with it (R-M3-31).
+    /// the round stands: the handoff travels with it.
     fn detach(&mut self, round: Arc<Handoff>) {
         self.round = Some(round);
     }
@@ -503,13 +503,13 @@ impl Drop for Leader {
             return;
         }
         if let Some(round) = self.round.take() {
-            // Detach (R-M3-21): the host call is a lifecycle step in flight, and its own guard
+            // Detach: the host call is a lifecycle step in flight, and its own guard
             // carries the fence, the answer every waiter reads, and the registry entry to its
             // end. A client that walked away opens no endpoint under a step that is stopping the
             // model it is serving, and starts no second attempt at the same target: the switch
             // lands, and the joiners are served by it.
             //
-            // R-M3-28: an attempt kept for a leader that is gone is a ghost every later request
+            // An attempt kept for a leader that is gone is a ghost every later request
             // of the target joins for the whole of `switch_wait`, because the rounds are this
             // loop's. R-M3-31: say so **in the handoff**, and let the flight settle.
             if round.leader_walked_away() {
@@ -517,7 +517,7 @@ impl Drop for Leader {
             }
             // The flight handed its `Waiting` round back and is gone: its `Drop` settled nothing,
             // because the leader stood then. With this future ending, nobody runs the round, so
-            // this guard settles it — the same abandoned attempt as below (R-M3-31).
+            // this guard settles it — the same abandoned attempt as below.
         }
         self.attempt
             .finish(Err(model_switching_refusal(&self.key.1)));
@@ -538,7 +538,7 @@ async fn lead(
         match drain_and_host(context, target, leader, started).await {
             Ok(Round::Done) => return Ok(()),
             Ok(Round::Again) => {
-                // R-M3-23: **every** round that asks again — the host's `Waiting`, a fence a
+                // **every** round that asks again — the host's `Waiting`, a fence a
                 // lease or a launch took over — is bounded by `switch_wait` and paced by
                 // `switch_retry`, the longer pause of the two. A round ends with its fence handed
                 // back, so an endpoint that flaps closed and open at the poll's 20 ms is the bug
@@ -555,7 +555,7 @@ async fn lead(
 }
 
 /// The pause between two rounds of one attempt: `switch_retry`, **clamped to what the switch's own
-/// bound has left** (R-M3-23). A pause that runs past the deadline is a round the client
+/// bound has left**. A pause that runs past the deadline is a round the client
 /// was told would not happen: the attempt gives the switching word at `switch_wait`, and the round
 /// it slept into spends its `lock_budget` of zero reading the keyring and measuring the machine
 /// before the lifecycle lock gives up.
@@ -571,7 +571,7 @@ enum Round {
 }
 
 /// Take the fence, asking again at `poll_interval` while a lifecycle step is mid-flight. The
-/// dwell, the unknown activity and a state a switch never starts from answer at once (M-2).
+/// dwell, the unknown activity and a state a switch never starts from answer at once.
 async fn take_fence(
     context: &ConnectionContext,
     target: &SwitchTarget,
@@ -633,7 +633,7 @@ async fn drain_and_host(
             SwitchFenced::Ready => {
                 // The bound is checked **before** the call: a round that starts at the deadline
                 // carries a `lock_budget` of zero, and the real host reads the keyring and
-                // measures the machine before that budget gives up (R-M3-23).
+                // measures the machine before that budget gives up.
                 if past_bound(context, started) {
                     return Err(model_switching(target));
                 }
@@ -662,19 +662,19 @@ async fn drain_and_host(
 }
 
 /// The one host call of the attempt, on a blocking thread: the endpoint is quiet under its
-/// fence, and the host reads the credentials, runs the preflight and starts the launch — once
-/// (R-M3-15). The lifecycle-lock budget is what is left of the drain bound (M-7), so a long
+/// fence, and the host reads the credentials, runs the preflight and starts the launch — once.
+/// The lifecycle-lock budget is what is left of the drain bound, so a long
 /// control operation cannot make the switch's bound unbounded.
 ///
-/// The fence goes into that task **with** the attempt (R-M3-21): the [`InFlight`] guard that
+/// The fence goes into that task **with** the attempt: the [`InFlight`] guard that
 /// carries it commits a switch that landed and hands every other back when the host has returned,
 /// and it is the guard that lands the answer, arms the window and unregisters the entry. The
 /// leader marks itself detached for the duration: a client that walks away mid-call leaves the
 /// attempt to its end and opens no endpoint under a lifecycle step that is stopping the model the
 /// port serves.
 ///
-/// The call is **bounded** by `limits.switch_deadline` (R-M3-50), armed beside it and not inside
-/// the request that started it (R-M3-57): a call that runs past the deadline cancels nothing — the
+/// The call is **bounded** by `limits.switch_deadline`, armed beside it and not inside
+/// the request that started it: a call that runs past the deadline cancels nothing — the
 /// task keeps running, keeps the fence, the entry, the window's place and the settlement, and
 /// answers itself when the host returns. [`SwitchDeadline`] is that arming and [`SwitchDeadline::expire`]
 /// what its expiry leaves; [`deadline_exceeded`] is the leader's reading of the same instant, and a
@@ -692,7 +692,7 @@ async fn host_call(
             "the switch reached its host call holding no fence",
         )));
     };
-    // R-M3-46: the window's place for this attempt — taken once, when the leader opened it. The
+    // The window's place for this attempt — taken once, when the leader opened it. The
     // host call is the only step that can tell whether the attempt started a switch, so the
     // place travels into the task with the fence and is kept or given back there: a leader whose
     // future is dropped mid-call loses neither half of the deal.
@@ -700,7 +700,7 @@ async fn host_call(
     let mut asked = target.clone();
     asked.lock_budget = context.limits.switch_wait.saturating_sub(started.elapsed());
     let round = Arc::new(Handoff::attached());
-    // R-M3-57: the deadline is **armed beside the call**, not awaited inside the request that
+    // The deadline is **armed beside the call**, not awaited inside the request that
     // started it. A leader whose client walked away leaves the call running, and a timer that died
     // with its future is a wedged lifecycle step no operator ever hears of: this one lands the
     // attempt's answer for every waiter of it and writes the event whoever is left to read it. The
@@ -753,10 +753,10 @@ async fn host_call(
 /// channel the [`InFlight`] guard's `Drop` sends to, or drops: a call that ends before the deadline
 /// cancels the arming early, and the deadline on a call that has not come back is its answer.
 ///
-/// The event has **one writer**: the attempt's own claim (R-M3-57) says so. The leader whose bound
+/// The event has **one writer**: the attempt's own claim says so. The leader whose bound
 /// fires first writes it, and this arming writes it when the leader is gone. `Attempt::finish` is
 /// first-wins, so the switching word reaches the waiters from whichever side lands it, and the
-/// fence, the entry, the window's place and the settlement stay with the call (R-M3-21).
+/// fence, the entry, the window's place and the settlement stay with the call.
 struct SwitchDeadline {
     deadline: Duration,
     attempt: Arc<Attempt>,
@@ -769,7 +769,7 @@ struct SwitchDeadline {
 impl SwitchDeadline {
     async fn run(mut self) {
         // The channel the guard's `Drop` closes is a future: a send, or a dropped sender, is the
-        // call's return, and the arming stands down early (R-M3-57). `Elapsed` is the deadline on
+        // call's return, and the arming stands down early. `Elapsed` is the deadline on
         // a call that has not come back, and the deadline's answer is what it leaves behind.
         if tokio::time::timeout(self.deadline, &mut self.cancel)
             .await
@@ -779,7 +779,7 @@ impl SwitchDeadline {
         }
     }
 
-    /// The deadline landed on the call: the event, claimed once by the attempt (M-1: recorded past
+    /// The deadline landed on the call: the event, claimed once by the attempt (recorded past
     /// the throttle, at **error**, because one wedged lifecycle step per endpoint per deadline is a
     /// fault of the deployment and no client can flood it), and the switching word as the attempt's
     /// answer for every waiter of it — the leader's request, and every joiner of this instant and of
@@ -801,7 +801,7 @@ impl SwitchDeadline {
 }
 
 /// The deadline's sentence in the log: the seconds, the port and the model's catalog key. Nothing of
-/// a client and no host detail is in it (BC-23).
+/// a client and no host detail is in it.
 fn deadline_words(target: &SwitchTarget, deadline: Duration) -> String {
     format!(
         "public inference port {} is past its {} s switch deadline, still switching to {}: its host call keeps the fence until the host returns",
@@ -820,7 +820,7 @@ fn host_answer(
 ) -> Result<Round, GatewayError> {
     leader.reattach();
     let answer = answer.map_err(|task| GatewayError::Internal(Cause::new(task)))?;
-    // R-M3-46 with N-m1: the round that asks the host again travels home **with the place**. The
+    // With N-m1: the round that asks the host again travels home **with the place**. The
     // attempt owns that one place over every round, so a refusal of a later round — the lease,
     // the stop, the preflight's 409, a row the host cannot start, the mode it applies not,
     // `Served`, a credential the keyring would not give — gives it back, and the leader that ends
@@ -834,26 +834,26 @@ fn host_answer(
         // fence handed back by the task.
         Ok(SwitchAnswer::Switched) | Ok(SwitchAnswer::Served) => Ok(Round::Done),
         // The host found the endpoint not its quiet fenced self: the task handed the fence back,
-        // and the round is asked for again — paced and bounded by `lead` (R-M3-23).
+        // and the round is asked for again — paced and bounded by `lead`.
         Ok(SwitchAnswer::Waiting) => Ok(Round::Again),
         Err(error) => {
             // The task armed the window, wrote the event, landed the shared refusal and handed
-            // the fence back. The leader reads that same refusal (BC-23, R-M3-16).
+            // the fence back. The leader reads that same refusal.
             Err(GatewayError::SwitchRefused(shared_refusal(&error)))
         }
     }
 }
 
-/// R-M3-50 with R-M3-57: the leader's side of a host call that ran past its deadline. **The leader
+/// With R-M3-57: the leader's side of a host call that ran past its deadline. **The leader
 /// takes nothing back**: the call is a lifecycle step in flight, and the fence it carries is the
 /// endpoint's, the window's place its attempt's, and the registry entry the one every later request
-/// for that target joins (R-6, R-M3-21) — the endpoint stays closed under it, a later request for
+/// for that target joins (R-6) — the endpoint stays closed under it, a later request for
 /// that target joins the answered attempt, and no second host call opens at the target. The
-/// deadline's event has **one writer**: the attempt's claim (R-M3-57) says which side reached it
+/// deadline's event has **one writer**: the attempt's claim says which side reached it
 /// first, this leader or the [`SwitchDeadline`] beside the call. `Attempt::finish` is first-wins, so
 /// the switching word — the 503 with its 30 s — reaches the leader and every joiner of this instant
 /// and of every one after, until the host returns, from whichever side landed it, and the call's own
-/// settlement is unchanged (R-M3-21, R-M3-31). A call that had already handed its round back
+/// settlement is unchanged. A call that had already handed its round back
 /// (`KEPT`) is settled here, as for a leader that walked away with no round standing.
 fn deadline_exceeded(
     context: &ConnectionContext,
@@ -882,7 +882,7 @@ fn deadline_exceeded(
     model_switching(target)
 }
 
-/// The attempt's keeping across the one host call (R-M3-21): the fence, the answer every waiter
+/// The attempt's keeping across the one host call: the fence, the answer every waiter
 /// of the attempt reads, the target's window, the event of the outcome and the registry entry —
 /// carried into the blocking task, and settled there once the host's lifecycle step has finished.
 /// Its `Drop` is the settlement, so the same rules hold when the host panics: the fence is
@@ -891,16 +891,16 @@ fn deadline_exceeded(
 struct InFlight {
     key: AttemptKey,
     /// The pair the endpoint ran when this round's fence was taken, and the name that asked for
-    /// the switch: written into the day's figures when this call lands (T-09L).
+    /// the switch: written into the day's figures when this call lands.
     from: Pair,
     role: Option<String>,
     switches: Attempts,
     attempt: Arc<Attempt>,
-    /// The handoff of this round (R-M3-31): the leader's `Drop` and this guard's `Drop` move it by
+    /// The handoff of this round: the leader's `Drop` and this guard's `Drop` move it by
     /// compare-exchange, so exactly one of the two settles the attempt.
     handoff: Arc<Handoff>,
     fence: Option<Box<SwitchReservation>>,
-    /// The window's place of this attempt (`switch_limit`, R-M3-46), `None` once an answer has
+    /// The window's place of this attempt (`switch_limit`), `None` once an answer has
     /// settled it — kept for the window, or given back. A `Waiting` answer settles neither way:
     /// the place rides home with the [`FlightAnswer`] and the leader carries it into the next
     /// round (N-m1).
@@ -911,17 +911,17 @@ struct InFlight {
     usage: Arc<RoleUsage>,
     backoffs: Arc<Backoffs>,
     target: SwitchTarget,
-    /// R-M3-57: the arming of this round's deadline. This guard's `Drop` is the moment the host
+    /// The arming of this round's deadline. This guard's `Drop` is the moment the host
     /// call has returned, so it is where the watchdog standing beside the call is told so: a call
     /// that answered itself never has a deadline of its own land on it.
     cancel_watchdog: Option<tokio::sync::oneshot::Sender<()>>,
-    /// The watch of the launch a `Switched` answer started (`switch_landing`, WIN-197): it writes
+    /// The watch of the launch a `Switched` answer started (`switch_landing`): it writes
     /// `gateway_switched` once that launch is ready, or the failure and the target's window when
     /// it ends first. `None` in a guard a test builds by hand.
     landing: Option<LandingWatch>,
     /// The round continues (the host's `Waiting`): the attempt and its registry entry stay the
     /// flow's, and this guard lands no answer and unregisters nothing — **only while the leader
-    /// that runs the rounds takes the round back** (R-M3-28, R-M3-31).
+    /// that runs the rounds takes the round back**.
     keeps: bool,
     /// The answer to land, set for a terminal outcome. `None` at the settlement is an attempt
     /// that ended without one — a panic in the host, or a fence the flow never asked it over —
@@ -948,7 +948,7 @@ impl InFlight {
     /// mid-call loses none of it: the fence, the window's place, the event, the answer to the
     /// joiners.
     ///
-    /// The place (R-M3-46) is kept for the window by the two answers that **moved the endpoint**
+    /// The place is kept for the window by the two answers that **moved the endpoint**
     /// — a switch that landed, and a launch that failed after the stop — and given back by the
     /// answers that started nothing: `Served` (the port already answers for the target, so this
     /// attempt switched nothing) and a refusal the host gave before it stopped anything (a state
@@ -978,8 +978,8 @@ impl InFlight {
                     role: self.role.clone(),
                 });
                 // The host answered once the engine was spawned: `gateway_switched` is written
-                // when the launch is ready, and a launch that ends first is the switch failing
-                // (WIN-197). Without a watch (a guard built by a test) it is written now.
+                // when the launch is ready, and a launch that ends first is the switch failing.
+                // Without a watch (a guard built by a test) it is written now.
                 match self.landing.take() {
                     Some(watch) => watch.start(),
                     None => switched(&self.notices, &self.target),
@@ -990,7 +990,7 @@ impl InFlight {
                 // armed by an earlier failure of the same target ends here, as it ends for a
                 // switch that landed. No event: no switch of this attempt happened.
                 clear_window(&self.backoffs, &self.target);
-                // R-M3-46: and no switch of this attempt started, so its place goes back.
+                // And no switch of this attempt started, so its place goes back.
                 self.release_place();
                 self.outcome = Some(Ok(()));
             }
@@ -1002,9 +1002,9 @@ impl InFlight {
             Err(error) => {
                 // A state of the gate — a lease, a stop, a shutdown — is not a switch that
                 // failed: it arms no window, reaches no failure event, and its own words are the
-                // refusal every waiter reads (R-M3-15, M-6).
+                // refusal every waiter reads.
                 self.note_failure(error);
-                // R-M3-46: the host refused, and said so **before it stopped anything** — the
+                // The host refused, and said so **before it stopped anything** — the
                 // attempt started no switch, and the window takes it back.
                 if stopped_nothing(error) {
                     self.release_place();
@@ -1021,7 +1021,7 @@ impl InFlight {
     }
 
     /// A switch failure is logged, and refuses its target for the backoff window unless it is the
-    /// preflight's refusal (`arms_window`): a rejected row's window repeats its 409 (WIN-193), one
+    /// preflight's refusal (`arms_window`): a rejected row's window repeats its 409, one
     /// of a start that failed answers 503 `switch_backoff`. A state of the gate is neither
     /// (`is_switch_failure`).
     fn note_failure(&self, error: &GatewayError) {
@@ -1057,7 +1057,7 @@ impl InFlight {
 
 impl Drop for InFlight {
     fn drop(&mut self) {
-        // R-M3-57: the call is over, so the deadline armed beside it is off. The send is the only
+        // The call is over, so the deadline armed beside it is off. The send is the only
         // thing this does: a watchdog that already fired has nothing left to stop, and its answer
         // stands for the waiters of the attempt.
         if let Some(cancel) = self.cancel_watchdog.take() {
@@ -1066,11 +1066,11 @@ impl Drop for InFlight {
         }
         // The fence first: a joiner woken by the answer must find the endpoint the answer says it
         // is — the launch of a switch that landed, or the reopened one of a fence handed back.
-        // With the host call returned, this is the only moment the fence may leave (R-M3-21).
+        // With the host call returned, this is the only moment the fence may leave.
         drop(self.fence.take());
         if self.keeps && self.handoff.hand_round_back() {
             // The leader took the round back and is here to run the next one: the attempt stays
-            // the flow's (R-M3-31). A `false` says the leader is gone, or that its future is
+            // the flow's. A `false` says the leader is gone, or that its future is
             // already being dropped, and this guard settles.
             return;
         }
@@ -1098,7 +1098,7 @@ fn unregister(switches: &Attempts, key: &AttemptKey, attempt: &Arc<Attempt>) {
 }
 
 /// The waiter's side of the one attempt: watch it to its answer, bounded by `switch_wait`, and
-/// ask the host nothing on the way (zero host calls, R-M3-15).
+/// ask the host nothing on the way (zero host calls).
 async fn join(
     context: &ConnectionContext,
     target: &SwitchTarget,
@@ -1117,7 +1117,7 @@ async fn join(
 /// The watch loop of [`join`]: `None` for a dropped sender, `Some` for the attempt's answer. The
 /// value the attempt stands at **now** is read before the watch is waited on, so a request that
 /// subscribes in the gap between the answer landing and the registry entry leaving — the gap a
-/// detached attempt opens on purpose (R-M3-21) — is answered by that answer and not by the
+/// detached attempt opens on purpose — is answered by that answer and not by the
 /// sender's drop. The borrow ends with the statement: the watch's guard is not carried into the
 /// `if let`, which would hold it across the return of the loop body.
 async fn watch_the_attempt(
@@ -1160,7 +1160,7 @@ fn model_switching_refusal(model: &str) -> Arc<SwitchRefusal> {
 }
 
 /// The answer every waiter of the one attempt shares: the leader's failure in the shape of the
-/// struct — status, code, and the generic sentence. The host's detail never enters it (R-M3-16).
+/// struct — status, code, and the generic sentence. The host's detail never enters it.
 fn shared_refusal(error: &GatewayError) -> Arc<SwitchRefusal> {
     match error {
         GatewayError::SwitchRefused(shared) => Arc::clone(shared),
@@ -1174,7 +1174,7 @@ fn shared_refusal(error: &GatewayError) -> Arc<SwitchRefusal> {
 }
 
 /// The seconds a refusal names itself — the dwell's, the backoff's and the per-minute cap's —
-/// which the shared answer carries to every joiner of the attempt (WIN-195): a request held through
+/// which the shared answer carries to every joiner of the attempt: a request held through
 /// a switch and then refused by the dwell reads the same `Retry-After` as one refused at once.
 fn named_wait(error: &GatewayError) -> Option<u32> {
     match error {
@@ -1186,7 +1186,7 @@ fn named_wait(error: &GatewayError) -> Option<u32> {
 }
 
 /// The gate's own refusal of the unknown-activity state, read from the reason it states and
-/// answered at once (M-2): the phase's words, not a wait in front of them.
+/// answered at once: the phase's words, not a wait in front of them.
 fn activity_refusal(context: &ConnectionContext) -> GatewayError {
     match context.admission.blocked_reason() {
         Some(reason) => GatewayError::Admission(AdmissionError::Blocked(reason)),
@@ -1196,7 +1196,7 @@ fn activity_refusal(context: &ConnectionContext) -> GatewayError {
 
 /// The words of a state a switch never starts from: `would_refuse` answers the same refusal a
 /// request of this endpoint hears in this state at any other time (the lease's 30 s and the
-/// stop's no-time both come from the reason the refusal carries, BC-25).
+/// stop's no-time both come from the reason the refusal carries).
 fn gate_words(context: &ConnectionContext, phase: Phase) -> GatewayError {
     let refusal =
         context
@@ -1211,8 +1211,8 @@ fn gate_words(context: &ConnectionContext, phase: Phase) -> GatewayError {
 }
 
 /// The switch the host refused, in the log with the host's own detail (the cause, never the
-/// wire): throttled once a minute per kind, because the rate of these is the client's to set
-/// (M-6). A gate refusal is not a switch failure and never reaches this door.
+/// wire): throttled once a minute per kind, because the rate of these is the client's to set.
+/// A gate refusal is not a switch failure and never reaches this door.
 fn failed(notices: &Notices, target: &SwitchTarget, error: &GatewayError) {
     if !is_switch_failure(error) {
         return;
@@ -1231,7 +1231,7 @@ fn failed(notices: &Notices, target: &SwitchTarget, error: &GatewayError) {
 /// Whether the host's `Err` says the **switch** failed. A `GatewayError::Admission` is the gate's
 /// own state — a lease, a stop, a shutdown, an endpoint this gateway does not serve — and a state
 /// is not a failure: it arms no window, it is not logged as a switch failure, and the client hears
-/// that state's words (R-M3-15, M-6). Anything else is the host's answer about the launch, and the
+/// that state's words. Anything else is the host's answer about the launch, and the
 /// target is refused for the window's length.
 fn is_switch_failure(error: &GatewayError) -> bool {
     !matches!(error, GatewayError::Admission(_))
@@ -1241,12 +1241,12 @@ fn is_switch_failure(error: &GatewayError) -> bool {
 /// block (409 `conflict`) is not a start that failed: it is the same answer, with the same words
 /// and the override to send, every time it is asked, and asked before anything was started. A
 /// window armed by it answered the next request `switch_backoff` "failed to start … recently"
-/// for a model nothing had tried to start (WIN-223). It is still logged as the refused switch.
+/// for a model nothing had tried to start. It is still logged as the refused switch.
 fn arms_window(error: &GatewayError) -> bool {
     !matches!(error, GatewayError::Conflict(_))
 }
 
-/// Whether the host refused **before it stopped anything** (R-M3-46): a state of the gate (the
+/// Whether the host refused **before it stopped anything**: a state of the gate (the
 /// lease, the stop, the shutdown, an endpoint this gateway serves no model on), the memory
 /// preflight's block (409 `conflict`, asked before the lifecycle lock and before any stop), a
 /// catalog row this host cannot start (409 `switch_rejected`), a mode the model applies not (409
@@ -1271,7 +1271,7 @@ pub(super) type Backoffs = Mutex<HashMap<(Port, String), Window>>;
 
 /// One target's backoff window: the moment its switch failed, and — for a row the host refused
 /// as not startable, a 409 that asking again does not change — the refusal every request naming
-/// it hears for the window (WIN-193). The length a reader compares the moment against is the
+/// it hears for the window. The length a reader compares the moment against is the
 /// gateway's `Limits.switch_backoff` (see [`backoff`]), which arms nothing of its own.
 #[derive(Clone, Debug)]
 pub(super) struct Window {
@@ -1347,12 +1347,12 @@ pub(super) fn window_left(
     })
 }
 
-/// The first answer of a start that failed names its window (WIN-303): "this port could not start
+/// The first answer of a start that failed names its window: "this port could not start
 /// MODEL" (503 `model_unavailable`) for a target whose backoff window stands carries the seconds
 /// left of that window as its `Retry-After` — the wait every `switch_backoff` after it names, so a
 /// client that only sees the first answer knows when asking again starts the model again. Its
 /// status, code and words are the failure's. The fallback's answer is not one: the port serves the
-/// fallback, and asking again cures nothing (BC-18); nor is any other answer, or one that names a
+/// fallback, and asking again cures nothing; nor is any other answer, or one that names a
 /// wait already.
 pub(super) fn naming_the_window(
     error: GatewayError,
@@ -1417,7 +1417,7 @@ impl super::GatewayPorts {
     /// The targets that stand in the registry of the attempts in flight, as `port:model:mode`
     /// (`-` for a request that asked no mode): the leaf the tests read to see that a settled
     /// attempt removed **its own** entry (NB-2), that a call past its deadline leaves it standing
-    /// while the call runs, and that the call's own return takes it (R-M3-57).
+    /// while the call runs, and that the call's own return takes it.
     pub(crate) fn switch_attempts(&self) -> Vec<String> {
         self.switches
             .lock_recover()
@@ -1434,11 +1434,11 @@ mod tests {
     use super::*;
     use crate::telemetry::EventLog;
 
-    /// WIN-193: a row the host refused as not startable answered 409 `conflict` ("asking again
+    /// A row the host refused as not startable answered 409 `conflict` ("asking again
     /// changes nothing") once, then 503 `switch_backoff` with `Retry-After: 30` for the window,
     /// then the 409 again — a client honouring `Retry-After` looped. The window of a rejected row
     /// repeats its 409, with no `Retry-After`; a switch that failed after it started keeps the 503;
-    /// and the memory preflight's 409 arms no window at all (WIN-223), so it is asked again.
+    /// and the memory preflight's 409 arms no window at all, so it is asked again.
     #[test]
     fn a_rejected_row_answers_its_409_for_the_whole_window() {
         let preflight = GatewayError::Conflict(Cause::message(String::from("cannot fit")));
@@ -1484,7 +1484,7 @@ mod tests {
         assert!(secs > 0 && secs <= 30);
     }
 
-    /// WIN-303: the 503 `model_unavailable` of a start that failed — the host's own failure, or
+    /// The 503 `model_unavailable` of a start that failed — the host's own failure, or
     /// the shared answer every waiter of the attempt reads — carries the seconds left of the window
     /// it armed, like the `switch_backoff` after it; without a window, or with a wait of its own,
     /// an answer is unchanged.
@@ -1534,7 +1534,7 @@ mod tests {
         };
         let kept = naming_the_window(dwell, &backoffs, length, &target);
         assert_eq!(wait(&kept).as_deref(), Some("7"));
-        // BC-18: the port serves the fallback, and its answer names no time to wait.
+        // The port serves the fallback, and its answer names no time to wait.
         let fell_back = || GatewayError::SwitchFellBack {
             model: "broken".into(),
             cause: "synthetic".into(),
@@ -1551,7 +1551,7 @@ mod tests {
         }
     }
 
-    /// WIN-195: a request held through a switch and then refused by the dwell (or the backoff, or
+    /// A request held through a switch and then refused by the dwell (or the backoff, or
     /// the per-minute cap) joined the attempt and read its shared answer, which had lost the
     /// seconds: its 503 carried no `Retry-After`. The shared answer carries the wait the refusal
     /// named, and every waiter's answer says it.
@@ -1668,7 +1668,7 @@ mod tests {
         );
     }
 
-    /// R-M3-31 (N1): the leader's `Drop` and the flight's `Drop` are **one** atomic decision. The
+    /// The leader's `Drop` and the flight's `Drop` are **one** atomic decision. The
     /// flight handed its `Waiting` round back to the leader, and the client walked away in the gap
     /// before `reattach()` ran. A plain read of `attached` by the flight and a plain write by the
     /// leader, in that order, settle nothing: the flight keeps a round for a leader it believes is
@@ -1696,7 +1696,7 @@ mod tests {
         assert_the_attempt_is_settled(&switches, &attempt);
     }
 
-    /// R-M3-31, the other order of the same pair (R-M3-28's case, pinned at the guard level): the
+    /// The other order of the same pair (R-M3-28's case, pinned at the guard level): the
     /// leader walks away **while** the host call stands, and the flight settles the attempt when
     /// the host answers `Waiting` to a leader that is gone.
     #[test]
@@ -1765,7 +1765,7 @@ mod tests {
         );
     }
 
-    /// R-M3-57: the arming stands down early when the call it arms beside has returned. The
+    /// The arming stands down early when the call it arms beside has returned. The
     /// channel the [`InFlight`] guard's `Drop` sends to is a future, so a call that ends before
     /// the deadline cancels the arming at once: the task ends with it instead of sleeping the
     /// deadline out — a call that returned in a tenth of a second must not hold its arming for

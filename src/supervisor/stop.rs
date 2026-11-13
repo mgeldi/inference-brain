@@ -37,7 +37,7 @@ const GPU_RELEASE_DEADLINE: Duration = Duration::from_secs(60);
 /// Poll interval while waiting. Short enough that a fast release costs nothing measurable.
 const GPU_RELEASE_POLL: Duration = Duration::from_millis(100);
 /// How long the card's free memory has to be still before a stop whose holding the board does not
-/// report is taken as released (WIN-192). The stop has already waited for the process tree to be
+/// report is taken as released. The stop has already waited for the process tree to be
 /// gone; the driver may still hand the memory back a moment later, so the quiet time is a
 /// margin over that, and the blind wait bounds the whole of it.
 const GPU_SETTLE_QUIET: Duration = Duration::from_millis(2000);
@@ -179,7 +179,7 @@ impl Supervisor {
             // No figure of what the model held: the board lists its processes with no memory
             // (`nvidia-smi` under WDDM, on every Windows PC), or could not be read at the stop.
             // Treating that as "nothing was held" is what silently disables this gate, so the
-            // card's own free memory is watched until it is still (WIN-192); only a card that
+            // card's own free memory is watched until it is still; only a card that
             // cannot be read now either holds the blind wait and says so.
             self.await_unattributed_release(sample);
             return false;

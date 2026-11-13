@@ -287,7 +287,7 @@ pub struct BackendCapabilities {
     /// qualifies and nothing for one that does not. A backend that streams its weights from RAM,
     /// keeps them in a directory of shards, or takes a share of the card does not qualify. This
     /// is the **estimate's** gate, not the size's: the row's `artifact_bytes` is published for
-    /// every engine whose artifact is local (T-09G3), and one launch's answer to "are the weights
+    /// every engine whose artifact is local, and one launch's answer to "are the weights
     /// on the card" is its rule's (`fit`), which for a FreeToken row the adapter decides.
     pub weights_in_vram: bool,
     /// How a launch of this engine is placed on the machine, and what the fit reads of the plan

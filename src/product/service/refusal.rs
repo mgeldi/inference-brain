@@ -113,7 +113,7 @@ impl PreflightRefusal {
 mod tests {
     use super::*;
 
-    /// WIN-220: the daemon's `port_in_use` refusal reaches the failed job as its code and the port,
+    /// The daemon's `port_in_use` refusal reaches the failed job as its code and the port,
     /// so that the window words it in its own language; the words stay the daemon's.
     #[test]
     fn a_port_another_program_holds_reaches_the_job_as_its_code_and_port() {

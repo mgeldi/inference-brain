@@ -10,7 +10,7 @@
 //! the pinned ones. Other cases carry a knob flag in a preset that the adapter does not pass on.
 //!
 //! Task 28 reuses the route: it adds its engine's `ADAPTER_OWNED` fields, and the pinned commands
-//! of its adapter go through it. NInfer's (Task 20), FreeToken's (Task 21) and llama.cpp's (Task
+//! of its adapter go through it. NInfer's, FreeToken's and llama.cpp's (Task
 //! 23) are checked further in `ninfer_knobs`, `freetoken_knobs` and `llama_knobs`; the shared
 //! test below covers every engine, so their route entries are here.
 

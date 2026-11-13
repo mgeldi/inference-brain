@@ -7,9 +7,9 @@
 //! `a_request_that_is_certain_to_be_refused_is_refused_before_its_body_is_read`.
 //! The last six tests are the body budget's peak of one request: what a parse of the body
 //! **counts** as, charged on top of the body and given back at the end of each part it pays for
-//! — with the tree, with the completion, and with the archive's live context (BC-13, R-M3-52,
+//! — with the tree, with the completion, and with the archive's live context (
 //! R-M3-53) — and the rule that the room is asked for only where a tree **will** be built, so a
-//! request the archive does not serve is never refused for one (R-M3-54). The fixture host charges
+//! request the archive does not serve is never refused for one. The fixture host charges
 //! what the real one does, and prepares a tree only when a test arms it, so the port's accounting
 //! of one request's peak is what these tests read; the real host's own ordering is pinned in
 //! `supervisor::gateway_host` (`a_request_whose_counted_peak_has_no_room_is_refused_by_the_host`,
@@ -309,7 +309,7 @@ fn the_parse_allowance_is_released_when_the_context_is_prepared() {
     );
 }
 
-/// A body the budget will not pay for is **refused, not skipped** (R-M3-53): the counted peak has
+/// A body the budget will not pay for is **refused, not skipped**: the counted peak has
 /// no room, so the request never reaches the backend, the host prepares nothing, and the answer is
 /// the 503 of a full budget with the body-budget code and `Retry-After: 1`. Nothing is left
 /// standing charged, and the budget's own event is the record.
@@ -368,7 +368,7 @@ fn a_huge_body_leaves_no_parsed_tree_behind_it() {
     );
 }
 
-/// R-M3-54: the tree room is taken **only when the host will build the tree**. The launch/caching
+/// The tree room is taken **only when the host will build the tree**. The launch/caching
 /// decision — hibernation on, a backend whose context is prepared — comes first, as it did in
 /// `b01221f`, and a request the archive does not serve is never refused for a tree it will not
 /// stand up: here the fixture host prepares no conversation, which is its mirror of the policy

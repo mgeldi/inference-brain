@@ -9,7 +9,7 @@
 //! shape has always
 //! had, and a refusal that cannot be answered by reading the launch's state keeps the word of its
 //! own failure. A refusal that *is* a state of the launch is named from the **reason the refusal
-//! carries** (BC-25) — a fenced switch, a lease, a shutdown, a stop — and from the gate's phase
+//! carries** — a fenced switch, a lease, a shutdown, a stop — and from the gate's phase
 //! only for free text, because the refusal was decided under one look at the gate and a second
 //! look at a state that has moved on cannot decide the code and the `Retry-After` of the first:
 //! the fence of a switch puts the endpoint in the `Stopped` phase and must not answer
@@ -77,9 +77,9 @@ pub(super) fn error_reply(error: &GatewayError, admission: &Hibernation) -> Resp
     );
     let response = match error {
         // A 401 without the challenge is a 401 no client can answer: the scheme is `Bearer`,
-        // and nothing of the token rides the header (T-043).
+        // and nothing of the token rides the header.
         GatewayError::NotAuthorised => with_close_after_refusal(with_bearer_challenge(response)),
-        // The other two refusals of the head (BC-11), answered before a byte of the body was
+        // The other two refusals of the head, answered before a byte of the body was
         // read: M-13 says so **in the answer**, and not only in hyper's drain-or-close
         // behaviour. A client that pipelined a second request behind a body this port never read
         // must find the connection ended, whichever way its HTTP framing was built.
@@ -122,7 +122,7 @@ fn code_of(error: &GatewayError, admission: &Hibernation) -> GatewayCode {
 }
 
 /// The word of an admission refusal. The refusals that are a state of the launch are named by
-/// the **reason the refusal carries** (BC-25, M-5): a switch in progress is not a stop, a lease
+/// the **reason the refusal carries**: a switch in progress is not a stop, a lease
 /// is not a shutdown, and the phase the fence puts the endpoint in — `Stopped` — is no word for
 /// a switch. The refusal was decided under one lock on the gate; reading the gate again to
 /// decide the code could answer a moved-on state, so the code comes from what the refusal
@@ -204,7 +204,7 @@ fn retry_hint(error: &GatewayError, admission: &Hibernation) -> Option<u32> {
 
 /// The wait to ask for while the card is not the model's to serve: a GPU lease owns it, and the
 /// lease ends; a routed switch fences the endpoint, and the fence ends with the launch. A
-/// refusal carries its reason, and the wait is read from what it carries (BC-25) — the two
+/// refusal carries its reason, and the wait is read from what it carries — the two
 /// states that end by themselves name the half minute. A stop is not one of them: the model is
 /// coming back when the operator says so, and this answers nothing about a time to wait (pinned
 /// by `a_refusal_after_a_stop_does_not_promise_that_asking_again_helps` and
@@ -247,10 +247,10 @@ fn state_retry(admission: &Hibernation) -> Option<u32> {
 /// [`super::model_list::rows`]: `id`, `object`, `created`, `owned_by`, `model_key`,
 /// `context_window`, `aliases`, `roles`, `parallel_slots`, `slot_context`, `effective_slots`,
 /// `slot_policy`, the derived `worker_pool` and the derived `slot_admission` — and no key that
-/// names a file, a path, a program, a hint, a history or a remote reference (BC-06).
+/// names a file, a path, a program, a hint, a history or a remote reference.
 /// The port's own subtree under the list answers with this same 404: the document of a name the
 /// view has no row for, and every request of a path below `/v1/models/`, whatever its method
-/// (`model_list::document`, R-M3-30).
+/// (`model_list::document`).
 pub(super) fn model_not_found_reply(name: &str, rows: &[PublicModelRow]) -> Response<ProxyBody> {
     let refused = GatewayError::ModelNotFound {
         name: name.to_owned(),
@@ -312,7 +312,7 @@ pub(super) fn unavailable_reply(admission: &Hibernation) -> Option<Response<Prox
 
 /// What the gateway answers itself to a read while the model is not loaded: its health, from the
 /// gate. The model list is **not** here — `GET /v1/models` is the gateway's own answer in every
-/// phase, loaded included, and lives in `model_list` (BC-05).
+/// phase, loaded included, and lives in `model_list`.
 pub(super) fn unloaded_reply(
     method: &Method,
     path: &str,
@@ -451,7 +451,7 @@ mod tests {
         }
     }
 
-    /// BC-25 (M-5): the code and the `Retry-After` of an admission refusal are read from the
+    /// The code and the `Retry-After` of an admission refusal are read from the
     /// reason the refusal carries, not from a second look at the gate. The gate here is a plain
     /// stopped one with no reason recorded at all — the fence is in the refusal, and the answer
     /// is the fence's word.
@@ -488,7 +488,7 @@ mod tests {
         );
     }
 
-    /// BC-10: a full slot ledger is a capacity, and answers the capacity hint — 503,
+    /// A full slot ledger is a capacity, and answers the capacity hint — 503,
     /// `slots_full`, one second, the same hint the connection and body caps give.
     #[test]
     fn the_full_ledger_answers_the_capacity_hint() {
@@ -500,7 +500,7 @@ mod tests {
         assert_eq!(answer.headers()[RETRY_AFTER], "1");
     }
 
-    /// BC-20 and BC-21: the dwell and the backoff answer their own codes and their own seconds.
+    /// The dwell and the backoff answer their own codes and their own seconds.
     #[test]
     fn the_dwell_and_the_backoff_answer_their_own_codes_and_their_own_seconds() {
         let gate = Hibernation::new(crate::hibernation_policy::HibernationPolicy::default());
@@ -529,7 +529,7 @@ mod tests {
         }
     }
 
-    /// BC-23: the switch's failures answer generic words — the model and no path — and the
+    /// The switch's failures answer generic words — the model and no path — and the
     /// host's cause reaches only the log, through `detail()`. BC-18: the fallback names the
     /// model and the fallback, and no time to wait.
     #[test]

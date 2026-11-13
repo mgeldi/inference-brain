@@ -330,7 +330,7 @@ fn loading_progress_status() -> Value {
 
 /// The loaded model of a daemon whose engine gives no request figures at all: `vllm` is the one
 /// backend kind that declares a reason (`not_read`), so the status carries `source: null` and a
-/// filled `gap` beside the port's zeros. The wire shape of the only real reason, frozen (M7).
+/// filled `gap` beside the port's zeros. The wire shape of the only real reason, frozen.
 /// The launch is the silent fake server, so the model is read while it is coming up: the gap is
 /// the running kind's declaration, and the daemon needs no readiness of its own to publish it.
 fn vllm_gap_status() -> Value {
@@ -555,7 +555,7 @@ fn models_situations() -> Vec<(&'static str, Value)> {
 
 /// The day figures of a port that routed nothing: a daemon whose public port stands with no
 /// request behind it. Every count is zero and no name is in the map — the document of a day
-/// that has not started (`GET /gateway/usage`, T-09L).
+/// that has not started (`GET /gateway/usage`).
 fn gateway_usage_idle() -> Value {
     let served = Served::with_server(READY_SERVER, |_| {});
     served.normalized(served.read("/gateway/usage"))
@@ -747,7 +747,7 @@ fn switch_warning_reply_matches_golden_preflight_warning() {
     );
 }
 
-/// BC-30 (M4 Task 24): the reply of a `POST /switch` the memory preflight had something to say
+/// The reply of a `POST /switch` the memory preflight had something to say
 /// about gained the typed `preflight_facts` object — the model key and the MiB figures the
 /// sentence was written from — on the success that warned, on the success of the request that
 /// overrode a block, and on the `409` that refused, beside the additive
@@ -831,7 +831,7 @@ fn models_match_golden_fit() {
     assert_eq!(models_fit(), golden("models-fit"));
 }
 
-/// T-09G: every row of a served model list carries the `fit` object the daemon judged: the verdict
+/// Every row of a served model list carries the `fit` object the daemon judged: the verdict
 /// word and the parts of the estimate where the launch places them; the list carries beside the
 /// rows the card the verdicts were drawn from, once. The rows of a daemon that has read no card
 /// answer `unknown` with every figure of that card absent, and the daemon writes no word of the
@@ -1096,7 +1096,7 @@ fn models_rows_have_the_keys_dsh_reads() {
     }
 }
 
-/// BC-09: the control socket's model document gained the `roles` table — every `[roles]` name of
+/// The control socket's model document gained the `roles` table — every `[roles]` name of
 /// the catalog, the model it dispatches to and the mode it asks for, `null` when it names a model
 /// alone. It is additive: the document's other keys are where they were, the goldens
 /// (`models-slots`, `models-catalog`) carry the table, and a reader of a document without it reads

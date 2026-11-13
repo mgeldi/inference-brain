@@ -16,7 +16,7 @@ import { followersOf, memoryNoteOf, shownOf } from '../shown';
 import { NOTHING_STAGED } from '../staging';
 import type { ModelDetail } from '../useModelDetail';
 
-// What the Memory control says under the slider (md1, fix round): the figures the memory bounds,
+// What the Memory control says under the slider (fix round): the figures the memory bounds,
 // shown as following it when the row states them above the bound, and what the memory and a rope
 // scaling of the row say of each other. And the memory of a slot that a row only states as a total.
 

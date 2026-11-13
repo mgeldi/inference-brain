@@ -1,7 +1,7 @@
 // The downloads that have no card yet. A download from the hub adds its row to the catalog only once
 // the file is verified, so while it runs no card can show it, and after the sheet was closed it was
 // visible nowhere. A one-button setup is the same: its model comes in long before a card exists, and
-// outside the wizard it was visible nowhere either (WIN-166). Each one is a line above the cards with
+// outside the wizard it was visible nowhere either. Each one is a line above the cards with
 // the card's own download row: the name, the amount, the bar and the cancel. A setup's line names the
 // model it sets up, leads to its progress in the wizard, and its cancel asks first, as the wizard's
 // does, when it would delete what has come in. A download a card already shows is not repeated here,

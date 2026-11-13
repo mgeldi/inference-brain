@@ -27,7 +27,7 @@ const MODELS_GOLDENS: [&str; 4] = [
     "models-polystrata",
     "models-fit",
 ];
-/// The day figures of the public port, the body of `GET /gateway/usage` (T-09L).
+/// The day figures of the public port, the body of `GET /gateway/usage`.
 const GATEWAY_USAGE_GOLDENS: [&str; 2] = ["gateway-usage-idle", "gateway-usage-day"];
 
 fn golden(name: &str) -> Value {
@@ -158,7 +158,7 @@ fn every_other_enum_keeps_its_words() {
             "archived",
         ],
     );
-    // T-09G: the verdict a row's `fit` carries. The fourth word of the closed set is the macro's
+    // The verdict a row's `fit` carries. The fourth word of the closed set is the macro's
     // own `unknown`, which our daemon writes for a row it has too little to judge and never as a
     // variant of its own.
     assert_words(FitVerdict::KNOWN, &["gpu", "system_memory", "does_not_fit"]);
@@ -228,7 +228,7 @@ fn a_key_that_is_missing_reads_as_its_default() {
     assert!(partial.lease.holders.is_empty());
 }
 
-/// T-09G: the `fit` object of a model row. A row written by a build that judges nothing carries no
+/// The `fit` object of a model row. A row written by a build that judges nothing carries no
 /// such key and reads as `None`, which is what tells a client to judge the row from
 /// `vram_estimate_mib` and the capacity it reads itself; a served row's object reads whole, a
 /// figure the host did not report is `null` and never a zero, and the parts of the split stay a
@@ -333,7 +333,7 @@ fn every_models_golden_reads_into_the_type_and_writes_the_same_bytes() {
 
 /// The day figures read into the daemon's type and write the same bytes, so the keys of
 /// `gateway-usage-*.json` are exactly the keys of `protocol::role_usage` — and those are the keys
-/// the window's schema of the same name reads (`desktop/ui/src/api/roleUsage.ts`, T-09L).
+/// the window's schema of the same name reads (`desktop/ui/src/api/roleUsage.ts`).
 #[test]
 fn every_gateway_usage_golden_reads_into_the_type_and_writes_the_same_bytes() {
     for name in GATEWAY_USAGE_GOLDENS {

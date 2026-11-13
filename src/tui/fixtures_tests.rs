@@ -651,7 +651,7 @@ fn old_daemon_has_none_of_them() {
     assert_eq!(old["runtime"]["slots"], running["runtime"]["slots"]);
 }
 
-/// T-094: every fixture of a daemon that publishes the key says where the loaded model's request
+/// Every fixture of a daemon that publishes the key says where the loaded model's request
 /// figures come from or why they are not read, never neither; the idle fixtures have the idle
 /// document and the old daemon none.
 #[test]

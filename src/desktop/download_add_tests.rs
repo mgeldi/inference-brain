@@ -1,4 +1,4 @@
-//! A download that carries the row it will add (T-09Q) is a write to the catalog, and takes the
+//! A download that carries the row it will add is a write to the catalog, and takes the
 //! door every write takes: the catalog the daemon names now, refused when there is none. A download
 //! that carries none writes no catalog and takes no door. The service half (the row written
 //! through the pin, no row replaced) is `product::service::hf::add_tests`.

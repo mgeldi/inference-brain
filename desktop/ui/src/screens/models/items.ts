@@ -150,7 +150,7 @@ function datesOf(product: ProductSnapshot | null): ReadonlyMap<string, number> {
   return dates;
 }
 
-/** What is wrong with each catalog row's model file, by key: the product service read the file (WIN-210). */
+/** What is wrong with each catalog row's model file, by key: the product service read the file. */
 function faultsOf(product: ProductSnapshot | null): ReadonlyMap<string, string> {
   const faults = new Map<string, string>();
   for (const row of product?.catalog.models ?? []) {

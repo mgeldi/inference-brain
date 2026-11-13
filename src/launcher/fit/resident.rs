@@ -1,7 +1,7 @@
 //! The resident rule: the launch that stands its weights on the card, as llama.cpp and NInfer
 //! place them and as a FreeToken row the adapter put on the card places them.
 //!
-//! This is the rule the OOM preflight judges with, moved here unchanged (T-09G3): the block rule
+//! This is the rule the OOM preflight judges with, moved here unchanged: the block rule
 //! on the weights, then the card's share — the weights on it, the KV cache at the launch's
 //! precision, the projector it loads and the engine's allowance — against the device memory the
 //! launch will have. `launcher::fit_tests` pins the two together for every resident fixture row:

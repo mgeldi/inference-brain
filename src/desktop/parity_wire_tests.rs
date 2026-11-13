@@ -1,5 +1,5 @@
 //! The documents the window parses, written by the daemon's own types and held in
-//! `desktop/ui/src/api/wire/parity.json` (M4 Task 30, T-05D): the context probe the Expert view
+//! `desktop/ui/src/api/wire/parity.json` (M4 Task 30): the context probe the Expert view
 //! reads, the status of a lent card, the events of two pre-start hooks and the samples of the
 //! energy chart. The front end's `parityWire.test.ts` reads the file with the schemas and screens'
 //! functions the window uses, so a key the daemon renames fails here first and there second, and

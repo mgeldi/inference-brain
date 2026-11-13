@@ -1,4 +1,4 @@
-//! The day figures over a real listener (T-09L): what a proxied request leaves under the **name
+//! The day figures over a real listener: what a proxied request leaves under the **name
 //! the client sent**, what a routed switch leaves in the day's switches, and what a rule that turns
 //! a switch away leaves in the refusals. The subject is a socket and a process, so this module is
 //! gated to Unix; the counters as plain logic, the injected clock and the local midnight are in

@@ -28,7 +28,7 @@ pub(crate) const SETUP_REQUIRED: &str = "__setup_required__";
 
 pub(super) fn empty_catalog(model_dir: &Path) -> String {
     let mut root = toml::map::Map::new();
-    // The current schema (T-09N): a starter catalog the product writes must take the typed
+    // The current schema: a starter catalog the product writes must take the typed
     // profile edits the desktop applies; a file without the key is the v1 form, and its knobs
     // are refused there until `ib migrate` converts the file.
     root.insert("schema".into(), toml::Value::Integer(2));

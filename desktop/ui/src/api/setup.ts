@@ -1,13 +1,13 @@
 // What the setup wizard reads that the product snapshot does not carry: the read-only look for
-// installs the machine already holds (`desktop::scan::existing_installs`, T-052 SET-002). The Rust
+// installs the machine already holds (`desktop::scan::existing_installs`). The Rust
 // half of a finding is `FoundInstall` and `InstallKind` of src/desktop/scan.rs.
 //
 // A finding is a place, never a copy: adoption reads it where it is, through the actions that
 // already exist (`AdoptRuntime` for a program, `RegisterModel` for a model file). The scan lists
 // folders, not files, so a models folder tells how many models are in it and nothing more.
 //
-// An optional slice of `IbApi`: the shell answers it with the command `scan_installs` (`tauriApi.ts`,
-// T-09Q) and the fixture with its own, and a build that has neither leaves it out. The wizard works
+// An optional slice of `IbApi`: the shell answers it with the command `scan_installs` (`tauriApi.ts`)
+// and the fixture with its own, and a build that has neither leaves it out. The wizard works
 // without it and says what it cannot tell. The reader is tolerant the way
 // `schemas.ts` is and repeats its private helpers: a key that is missing reads as its default, a
 // word this build does not know reads as `unknown`.

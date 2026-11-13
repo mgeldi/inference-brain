@@ -25,7 +25,7 @@ use std::process::Command;
 pub(crate) const DESKTOP_BIN_ENV: &str = "INFERENCE_BRAIN_DESKTOP_BIN";
 
 /// The file name of the desktop shell on this platform. The Tauri shell's bin is
-/// `inference-brain` (the egui binary of that name is gone; task T23 renamed the shell).
+/// `inference-brain` (the egui binary of that name is gone).
 pub(crate) const fn program_name() -> &'static str {
     if cfg!(windows) {
         "inference-brain.exe"

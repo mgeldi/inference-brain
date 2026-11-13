@@ -1,4 +1,4 @@
-//! The contract of the telemetry declaration (T-094): a backend kind either names the source its
+//! The contract of the telemetry declaration: a backend kind either names the source its
 //! request figures come from, or declares, as data, why the engine gives none. There is no third
 //! state, so the UI never has to guess why a busy model shows nothing.
 use super::BackendKind;
@@ -116,7 +116,7 @@ fn vllm_is_the_kind_that_declares_a_gap() {
 
 /// The words a client can read are written down in `docs/control-api.md`, in the
 /// `## Request telemetry` section that documents the keys carrying them, and in the backticked
-/// form the table uses (M8). A substring search over the whole file would pass on prose that
+/// form the table uses. A substring search over the whole file would pass on prose that
 /// names nothing: the section and the backticks are what make the check mean what it says.
 #[test]
 fn the_docs_name_every_declared_word_in_their_own_section() {
@@ -161,7 +161,7 @@ fn telemetry_section(docs: &str) -> Option<&str> {
     Some(&rest[..end])
 }
 
-/// M8: a docs file whose section heading is gone (renamed, or moved) fails the check, even when
+/// A docs file whose section heading is gone (renamed, or moved) fails the check, even when
 /// every word is still written somewhere else in the file.
 #[test]
 fn a_docs_file_without_the_section_fails_the_check_even_if_it_names_every_word() {

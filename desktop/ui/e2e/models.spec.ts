@@ -170,7 +170,7 @@ test.describe('the verdicts', () => {
     // A placed launch says where it stands, figures first, as its bar's label does.
     await expect(card(page, 'Aster 35B-A3B')).toContainText(/\d\sGB graphics card/);
     await expect(card(page, 'Dune Scout 17B-16E')).toContainText(/GB graphics card · [\d.]+\sGB system memory/);
-    // The daemon judges every engine by its own rule (T-09G3): the PolyStrata pack whose experts
+    // The daemon judges every engine by its own rule: the PolyStrata pack whose experts
     // the card's cache cannot all hold is system memory, the vLLM row whose weights alone are past
     // its share of the card is too big, and the rows with no figures to place (Gale, whose file is
     // still downloading, and the FreeToken row that moves weights off its card, which no source
@@ -413,7 +413,7 @@ test.describe('add a model', () => {
     const panel = page.getByRole('dialog', { name: 'Add a model' });
     await panel.getByRole('button', { name: 'Choose file' }).click();
     await expect(panel.getByRole('textbox', { name: /Model file or folder/ })).toHaveValue('~/models/picked-model/picked-model-q4.gguf');
-    // WIN-175: the name the card gets (the library's proposal), not the file's own name.
+    // The name the card gets (the library's proposal), not the file's own name.
     await expect(panel.getByRole('textbox', { name: 'Name' })).toHaveValue('picked-model');
     expect(await calls(page)).toContain('pickPath file');
     expect(await calls(page)).toContain('modelName');
@@ -451,7 +451,7 @@ test.describe('add a model', () => {
     const alert = panel.getByRole('alert');
     await expect(alert).toContainText('Diese Datei ist schon das Modell von „Qwen3.5-2B-Q4_K_M“.');
     await expect(alert).not.toContainText('already the model');
-    // WIN-212: "open that card" is a way there, not only words.
+    // "open that card" is a way there, not only words.
     await alert.getByRole('button', { name: 'Diese Karte öffnen' }).click();
     await expect(panel).toBeHidden();
     await expect(page).toHaveURL(/models\/qwen3-5-2b-q4-k-m$/);

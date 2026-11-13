@@ -1,4 +1,4 @@
-// WIN-226: once a preset was chosen there was no way back to "No preset: the engine's own values".
+// Once a preset was chosen there was no way back to "No preset: the engine's own values".
 // "No preset" takes the preset's fields out of the row's typed profile and nothing else, and is
 // offered only where that brings the engine's values back.
 import { describe, expect, it } from 'vitest';

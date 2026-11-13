@@ -1,7 +1,7 @@
-//! `ProductAction::ApplyProfileEdits` on the service's catalog doors (T-09N): the typed edits
+//! `ProductAction::ApplyProfileEdits` on the service's catalog doors: the typed edits
 //! apply through the shared lift path and the next profile preview shows them; a schema-1 catalog
 //! is refused naming `ib migrate` and its file stays byte-identical; the write is pinned to the
-//! binding like every other catalog write (T-09D2); comments and formatting outside the edited
+//! binding like every other catalog write; comments and formatting outside the edited
 //! row survive. The guards of the write (a row the user catalog redefines, the loader's view of
 //! the candidate, an edit that changes nothing, the validator and the pin under way, the revision
 //! of the preview) are in `profile_apply_tests`, which uses this module's catalog and fixture.

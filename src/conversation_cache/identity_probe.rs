@@ -25,7 +25,7 @@ impl RequestContext {
             .unwrap_or_default()
     }
     /// The bytes of the identity this context **is**: its digests, its kept text and its own
-    /// words. The test that pins a clone of a live context copying no part of it (R-M3-56)
+    /// words. The test that pins a clone of a live context copying no part of it
     /// measures against this; it is a `ConversationCache` test, so the read is gated with them.
     #[cfg(unix)]
     pub(crate) fn identity_bytes(&self) -> usize {

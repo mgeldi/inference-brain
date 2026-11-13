@@ -1,4 +1,4 @@
-//! The first read of an artifact's figures is made with the Supervisor lock released (T-09S,
+//! The first read of an artifact's figures is made with the Supervisor lock released (
 //! after the T-09N2 review; T-09G3 widened the read from a GGUF's cache dimensions to the whole
 //! artifact): the publisher asks the supervisor which artifacts a rebuild of the model list
 //! would read, reads them without the lock, and builds with the figures in the memo

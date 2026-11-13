@@ -2,7 +2,7 @@
 //! itself — address, port, auth mode, LAN exposure. **Never the token**: the read is the shape
 //! an operator shows a peer, and the secret stays in the keyring and in memory. It also holds the
 //! daemon-level test of the counts the public port makes of the requests it proxies, which
-//! `GET /status` carries beside the backend kind's telemetry declaration (T-094).
+//! `GET /status` carries beside the backend kind's telemetry declaration.
 //!
 //! The plane's fixture keeps the pool's **claimed pair** for its public port: the number goes
 //! into the config the daemon publishes a launch with, the backend child binds the port derived
@@ -59,7 +59,7 @@ fn gateway_for(supervisor: &Arc<Mutex<Supervisor>>, auth: Arc<Auth>) -> Arc<Gate
     GatewayPorts::with_auth(supervisor, events, admission, Limits::DEFAULT, auth).unwrap()
 }
 
-/// The new read of the day figures (T-09L): `GET /gateway/usage` answers what the port counted —
+/// The new read of the day figures: `GET /gateway/usage` answers what the port counted —
 /// the requests of every name it routed, of the day and since the start, and the routed switches
 /// with the last one and the refusals of a rule. The plane, the supervisor and the gateway are the
 /// daemon's own, and the counts come from the port's leaf, so the route is proven against the

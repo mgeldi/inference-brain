@@ -6,7 +6,7 @@
 //! sampler values and the reasoning budget. The presets are data: one table of `ModeProfile` rows
 //! per profile, chosen by the catalog's `runtime_mode_profile`. Three tables are Rust consts
 //! (`QWEN`, `QWEN38`, `QWEN40B`); a catalog may declare a profile of its own as data
-//! (`runtime_mode_profiles`), validated at the load (T-096). A launch reads a row of either source
+//! (`runtime_mode_profiles`), validated at the load. A launch reads a row of either source
 //! through `Mode`, which borrows a `ModeProfile` row of a const or a `config::ModeRow` of the
 //! catalog; `rows` is the one door that turns a profile — built-in or the catalog's — into `Mode`s.
 //! `manual` takes explicit `params`, checked against `MANUAL_PARAMS`, and refuses any other key.
@@ -221,7 +221,7 @@ pub(crate) struct ModeProfile {
 
 /// One mode of a profile, of either source: a row of a built-in table, or a row the catalog
 /// declared as data. A launch reads its mode through this, so the two sources build arguments the
-/// same way (T-096). The catalog's words are the load's to validate; a row of a word this build
+/// same way. The catalog's words are the load's to validate; a row of a word this build
 /// has no name for is read as its own `name`, which is what the built-in row of one spelling of a
 /// mode does, and the mode is then refused as one no table has.
 #[derive(Clone, Copy)]

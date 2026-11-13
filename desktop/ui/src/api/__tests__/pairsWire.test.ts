@@ -5,7 +5,7 @@ import { NO_PAIRS, PairRecommendationSchema, SnapshotPairsSchema, type Pair, typ
 import { loadScenario } from '../fixtureData';
 import { differences } from './deepWire';
 
-// T-09Z3: the recommendation of a model and an engine is the library's. `wire/pairs.json` is what the
+// The recommendation of a model and an engine is the library's. `wire/pairs.json` is what the
 // Rust types write for `pairs` of the product snapshot (src/product/pairs/wire_tests.rs compares it with
 // the types and regenerates it), and the fixture writes the same shapes by hand for its scenarios
 // (`fixturePairs.ts`). The reader is tolerant and turns a word it does not know into `unknown`, and

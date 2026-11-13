@@ -62,7 +62,7 @@ pub(crate) fn write(name: &str, value: &[u8]) -> Result<(), WriteError> {
 /// no credential of that name" (`CredReadW` failing with `ERROR_NOT_FOUND`), and it is the only
 /// answer that is. `Err` is a store that **refused to answer** — access denied, no logon session
 /// for a service account, a credential with no blob, bytes that are no text — and nothing is
-/// known about the item then (R-M3-48, N-1: reading a refusal as "there is none" is what rotated
+/// known about the item then (N-1: reading a refusal as "there is none" is what rotated
 /// the gateway's token, and an empty value is a port that answers 401 to everyone with nothing
 /// said). The text is the caller's secret: it reaches memory and the store, and no error names it.
 pub(crate) fn read(name: &str) -> Result<Option<String>, io::Error> {

@@ -34,7 +34,7 @@ export function isHere(pair: Pick<Pair, 'already_here' | 'repo' | 'file'>, rows:
  * The pairs the section shows: what the recommendation step offers on the purpose its link opens
  * (`OPENING_PURPOSE`), read the same way (`choicesOf`, then `engineGroupsOf`, "More engines"), once
  * each, none already here. The other purpose's pairs are the step's switch away: the section listed
- * them beside these, and its link led to a list without them (WIN-250).
+ * them beside these, and its link led to a list without them.
  */
 export function pairSuggestionsOf(lists: readonly PurposeList[], rows: readonly Pick<ModelRow, 'file' | 'model_ref'>[]): readonly Pair[] {
   const seen = new Set<string>();

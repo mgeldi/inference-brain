@@ -17,7 +17,7 @@ function kwhDigits(kwh: number): number {
  * Whether the graphics driver of this PC reports no energy counter: the board is read, and states no
  * cumulative energy. Then no answer's energy can be measured here, and every screen that would show a
  * per-answer figure says so in the same words (`energy.rates.noCounter`) — the Energy page and the
- * model page alike (WIN-155).
+ * model page alike.
  */
 export function noEnergyCounter(gpu: { readonly available: boolean; readonly energy_mj?: number | null } | null | undefined): boolean {
   return gpu?.available === true && gpu.energy_mj == null;

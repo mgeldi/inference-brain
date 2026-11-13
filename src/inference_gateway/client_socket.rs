@@ -14,7 +14,7 @@
 //! feels like reading. Without it a request of a few bytes and a client that never reads pin a place
 //! on the model for as long as the client keeps the connection open.
 //!
-//! And it closes **lingering** (WIN-198): when hyper ends the connection, the write half is shut
+//! And it closes **lingering**: when hyper ends the connection, the write half is shut
 //! after the last answer and what the client still sends is read and thrown away until it closes,
 //! bounded by [`LINGER_TIME`] and [`LINGER_BYTES`]. An answer given before the request's body was
 //! read — the 401 of a missing token, the 503 of a stopped port — leaves that body in the socket's
@@ -546,7 +546,7 @@ mod tests {
         std::task::Waker::from(Arc::new(Nobody))
     }
 
-    /// WIN-198: an answer given before the request's body was read reaches the client. The server
+    /// An answer given before the request's body was read reaches the client. The server
     /// writes its refusal without reading a byte of the 4 MiB body and closes; the lingering close
     /// reads the rest of the body away, so the socket is not reset over unread bytes and the
     /// client, which sends its whole body before it reads, reads the status.

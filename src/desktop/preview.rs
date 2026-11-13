@@ -19,7 +19,7 @@
 //! same figure. The model file is read **once** (the findings of the file rules and the facts the
 //! cache and the ceiling are sized from are one read).
 //!
-//! It is `ib profile set`'s dry run (M2) and the `/models` row facts, run on a candidate catalog
+//! It is `ib profile set`'s dry run and the `/models` row facts, run on a candidate catalog
 //! *text*: the catalog file is read, the weights file's metadata is read, the projector the launch
 //! loads is weighed, and **nothing is written**
 //! — no catalog, no state file, no daemon call, no process. That is the invariant a caller must
@@ -71,7 +71,7 @@ const RAW_LINK: &str = "raw-args";
 pub use crate::profile_edit::KnobEdit;
 
 /// Who stated a value of a knob, lowest rank first. `Row` is the row's typed profile, which the
-/// window edits; `Raw` is the row's own `args`, which outrank it in the command (M-6).
+/// window edits; `Raw` is the row's own `args`, which outrank it in the command.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Source {
@@ -339,12 +339,12 @@ pub enum PreviewError {
         /// The most one call answers: [`preview_costs::MAX_COST_CANDIDATES`].
         max: usize,
     },
-    /// A typed raw argument states an option Inference Brain sets itself (WIN-225): the words of
+    /// A typed raw argument states an option Inference Brain sets itself: the words of
     /// `backends::managed::ManagedArgument`.
     #[error(transparent)]
     Managed(Cause),
     /// A typed raw argument names an option the installed engine does not have: the engine would
-    /// refuse it and the start would fail after the model that serves was stopped (WIN-224).
+    /// refuse it and the start would fail after the model that serves was stopped.
     #[error(
         "the raw argument `{option}` was refused: the installed engine does not know it, and would not start with it. Check the spelling or remove it"
     )]
@@ -681,7 +681,7 @@ impl Catalog {
         {
             return Err(PreviewError::Managed(Cause::new(refusal)));
         }
-        // WIN-224: an option the installed engine does not know stops the start after the model
+        // An option the installed engine does not know stops the start after the model
         // that serves was stopped. The engine's files say so cheaply; the row's own are kept.
         let typed: Vec<String> = args
             .iter()
@@ -1370,7 +1370,7 @@ fn counting(decl: &KnobDecl, found: &[(usize, usize, Option<String>)]) -> Vec<us
 /// is one span, struck when the command states it again later and that one counts, marked new when
 /// the row's own `args` do not state it. The command is the one a start runs
 /// (`LaunchPlan::started`: the decorations and the private port behind the gateway), not the
-/// catalog's rendering, so the page states what the start line states (WIN-215).
+/// catalog's rendering, so the page states what the start line states.
 fn arg_spans(parts: &Built<'_>) -> Vec<ArgSpan> {
     let started = crate::inference_gateway::private_port(parts.plan.built().port)
         .map(|backend_port| parts.plan.started(backend_port));

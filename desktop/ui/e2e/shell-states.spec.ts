@@ -268,7 +268,7 @@ test.describe('the palette', () => {
     await open(page, 'scenario=many-models&lang=en');
     await page.keyboard.press('Control+k');
     await expect(page.getByRole('dialog').getByRole('option')).toHaveCount(8 + 8 + 3);
-    // the models the empty palette leaves out are said, not hidden (WIN-230)
+    // the models the empty palette leaves out are said, not hidden
     await expect(page.getByRole('dialog')).toContainText(/more models: type to find them/);
     await page.getByRole('combobox').fill('qq');
     expect(await page.getByRole('dialog').getByRole('option').count()).toBeLessThanOrEqual(8 + 40 + 40);

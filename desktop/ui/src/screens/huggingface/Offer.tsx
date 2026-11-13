@@ -20,7 +20,7 @@ interface Offer {
   /** The file is not chosen yet. */
   readonly choose: boolean;
   readonly size: number | null;
-  /** The chosen file is larger than the card and the system memory together (WIN-222). */
+  /** The chosen file is larger than the card and the system memory together. */
   readonly large: boolean;
 }
 

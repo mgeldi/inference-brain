@@ -23,7 +23,7 @@
 //! `--kv-dtype`, Strata's `--kv`) is one type for both sides. A field of the cache knob that
 //! takes a **whole number** (Strata's `--kv-resident`, the tokens of KV the engine keeps on the
 //! card) is no type at all and takes no part in this reading: it is a figure of how much cache
-//! stands where, and `launcher::fit`'s Pack rule reads it (T-09G3). Folding it as a type would
+//! stands where, and `launcher::fit`'s Pack rule reads it. Folding it as a type would
 //! make the whole cache of a resident-window launch unknown, which is not what the row says.
 //!
 //! The context probe sizes its own search a different way, and this is not a second copy of it:

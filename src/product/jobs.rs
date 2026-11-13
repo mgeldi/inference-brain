@@ -165,7 +165,7 @@ impl JobHandle {
 
     /// The same job for one download of several: its [`progress`](Self::progress) counts `before`
     /// bytes as done and `whole` as the total, so the bar of an install of many parts runs once
-    /// from zero to the sum and its total stays put (WIN-168).
+    /// from zero to the sum and its total stays put.
     pub(super) fn within(&self, before: u64, whole: u64) -> JobHandle {
         JobHandle {
             span: Some((before, whole)),

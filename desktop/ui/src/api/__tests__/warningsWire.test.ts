@@ -6,7 +6,7 @@ import { modelPreview } from '../fixtureModelDetail';
 import { ProfilePreviewSchema, type KnobEdit, type PlanWarning } from '../preview';
 import warningsWire from '../wire/warnings.json';
 
-// T-093: the profile preview judges a launch against the model file and answers `PlanWarning`s.
+// The profile preview judges a launch against the model file and answers `PlanWarning`s.
 // `wire/warnings.json` is what the library writes for two real previews (src/desktop/
 // warning_wire_tests.rs compares it with the library and regenerates it). These tests read it with
 // the schema the Tauri API uses, and hold the fixture's invented warnings to the same words: the

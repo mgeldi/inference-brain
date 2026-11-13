@@ -1,5 +1,5 @@
 //! The gateway's bearer token: read from the OS keyring at the daemon's start, generated and
-//! stored on a genuine first start, and never rotated by a read error (T-043, R-1, R-M3-48).
+//! stored on a genuine first start, and never rotated by a read error (R-1).
 //!
 //! The one secret the product generates for itself. `prepare` is the daemon's whole life of it,
 //! and it answers three facts of the keyring, in order:
@@ -24,7 +24,7 @@
 //! mode stays the mode (`GET /gateway` says `auth: token`), the publish rule is the token mode's,
 //! and **every request of the public port is answered 503 `gateway_token_unavailable`** — the
 //! fixed words naming the keyring and the remedy, no `Retry-After` and no token text. One `Error`
-//! event says the same at the start. That is deliberate (R-M3-48, and the review's Scenario A and
+//! event says the same at the start. That is deliberate (and the review's Scenario A and
 //! B): an unreadable token is not a secret, it is a door nobody can open, and a daemon that drew
 //! a fresh token on a read error overwrites the value its clients were configured with, or runs
 //! with a value `ib gateway token` cannot print. The operator fixes the keyring, or sets
@@ -37,7 +37,7 @@
 //!
 //! The keyring read carries the budget of a start (the daemon holds no lock here); the token
 //! rides the `Auth` the gateway is built with. A non-loopback bind of a tokenless port (the `off`
-//! mode) is published nowhere (D-003) — the rule lives at the gateway's door,
+//! mode) is published nowhere — the rule lives at the gateway's door,
 //! `GatewayPorts::ensure_host`.
 
 use super::error::DaemonError;
@@ -96,7 +96,7 @@ pub(crate) fn prepare(
         GatewayAuth::Token => {
             match credentials::read(TOKEN_CREDENTIAL) {
                 Ok(stored) => Ok(Auth::token(GatewayToken::new(stored), allowed_hosts)),
-                // R-M3-48: only the keyring's own "no such item" is a first start.
+                // Only the keyring's own "no such item" is a first start.
                 Err(read) if is_first_start(&read) => first_start(allowed_hosts, events),
                 // Anything else is a keyring that could not be asked: no token is generated,
                 // none is kept, and the port serves nobody until the keyring works.
@@ -110,7 +110,7 @@ pub(crate) fn prepare(
 }
 
 /// The first start: generate one token, store it, and use it. A store that is refused is **not**
-/// an in-memory token (R-M3-48): the generated value is dropped, the port is left answering 503
+/// an in-memory token: the generated value is dropped, the port is left answering 503
 /// `gateway_token_unavailable`, and one `Error` event says so — because a token nobody can read
 /// out of the keyring is a token no client can be given. The entropy the token is drawn from is
 /// the daemon's to fail on: a machine that answers no random bytes starts no guarded port.
@@ -151,7 +151,7 @@ pub(crate) fn token_for_operator() -> Result<String, credentials::CredentialErro
 }
 
 /// Whether the keyring answered that no token is stored yet (the first start), as opposed to a
-/// keyring that could not be asked (R-M3-48). One question, answered the same way on both stores:
+/// keyring that could not be asked. One question, answered the same way on both stores:
 /// `credentials::get_within` answers `Missing` for Linux's **bare** exit 1 with nothing on either
 /// stream, and `credentials::read_answer` answers the same variant for Windows' `ERROR_NOT_FOUND`
 /// (N-1) — so this is the narrow question it looks like on every platform, and a locked,

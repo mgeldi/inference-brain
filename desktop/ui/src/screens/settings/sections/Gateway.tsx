@@ -2,7 +2,7 @@
 // switch. Each is a catalog setting. The daemon reads the three limits when it starts, so each says
 // "restart needed"; it reads the port each time a launch is built, so that one applies at the next
 // start of a model. A port another program holds is refused at the field when it is entered, in the
-// window's words (WIN-220), and not saved: the next start would fail on it.
+// window's words, and not saved: the next start would fail on it.
 import { useApi, useAppState } from '../../../app/AppContext';
 import { useI18n } from '../../../i18n/react';
 import { SetSection } from '../layout';

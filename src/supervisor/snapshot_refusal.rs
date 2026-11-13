@@ -1,6 +1,6 @@
 //! A launch whose engine refuses to snapshot its conversation sleeps cold instead of staying awake.
 //!
-//! WIN-261: a Strata build answered every `save` of a launch with a 500 ("conversation snapshot:
+//! A Strata build answered every `save` of a launch with a 500 ("conversation snapshot:
 //! invalid K/V extent"). The sleep capture failed, the model stayed loaded with its memory and the
 //! idle timer started over, so it never slept; every switch away asked again and failed again. The
 //! request is the engine's documented one (`POST /slots/0?action=save {"filename": …}`, one slot),

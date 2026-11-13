@@ -1,7 +1,7 @@
 //! A runtime mode profile declared as catalog data (`[runtime_mode_profiles.<name>]`): the load,
 //! the names and the value rules of its rows. A row carries the fields of a `ModeProfile` row of
 //! `runtime_modes`, so a catalog that names its own profile needs no new Rust variant, and the
-//! built-in `qwen`, `qwen38` and `qwen40b` stay the default set (T-096, R-T096-1, R-T096-2).
+//! built-in `qwen`, `qwen38` and `qwen40b` stay the default set.
 //!
 //! Every refusal is a typed `ConfigError` that names the profile and the mode it is about: those
 //! words are what a person reads to fix their file, so the tests pin them.

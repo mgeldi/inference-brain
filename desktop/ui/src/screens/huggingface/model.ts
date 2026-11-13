@@ -117,7 +117,7 @@ export function fileBlock(file: HubFile): Block | null {
 
 /**
  * Whether the file is larger than what the library judged this PC by (the card and the system memory
- * together, less what it keeps free): a download of it needs the person's explicit word (WIN-222).
+ * together, less what it keeps free): a download of it needs the person's explicit word.
  * `false` where the library judged nothing.
  */
 export function tooLarge(repo: RepoHit, file: HubFile): boolean {

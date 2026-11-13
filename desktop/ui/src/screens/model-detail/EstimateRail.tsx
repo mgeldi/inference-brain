@@ -35,7 +35,7 @@ function segmentsOf(rail: RailModel, i18n: I18n): readonly RailSegment[] {
   const shown = (part: RailPart): boolean =>
     part === 'over' ? rail.parts.over > 0 : rail.totalMib !== null || part === 'other' || (part === 'weights' && rail.modelMib !== null);
   const list = PARTS.filter(({ part }) => shown(part));
-  // The legend's figures add up to the head (WIN-290); the part past the card is no part of it.
+  // The legend's figures add up to the head; the part past the card is no part of it.
   const summed = list.filter(({ part }) => part !== 'over');
   const tenths = tenthsOf(summed.map(({ part }) => rail.parts[part]));
   return list.map(({ part, kind, label }) => {
@@ -75,7 +75,7 @@ const VLLM_DEFAULT_SHARE = 0.9;
 /**
  * The engine takes a share of the card at its start, whatever the model needs (vLLM's
  * `--gpu-memory-utilization`): the page says so, and its "no estimate" names no reason that is not
- * this one (WIN-249: "part of the model sits in system memory" for a model wholly on the card).
+ * this one ("part of the model sits in system memory" for a model wholly on the card).
  */
 export function reservesCard(row: { readonly backend_kind: string }): boolean {
   return row.backend_kind === 'vllm';
@@ -99,7 +99,7 @@ export function verdictWords(rail: RailModel, i18n: I18n, reserves = false): Ver
         reason: null,
       };
     case 'tight': {
-      // The words follow the figures (WIN-214): a launch past the whole card is moved in part to
+      // The words follow the figures: a launch past the whole card is moved in part to
       // system memory by the engine; one within the card needs more than is free now.
       const need = rail.totalMib ?? 0;
       const figures = { need: gbFromMib(i18n, need), free: gbFromMib(i18n, verdict.availableMib), total: gbFromMib(i18n, capacity) };
@@ -147,7 +147,7 @@ function figureWords(rail: RailModel, i18n: I18n): VerdictWords {
   }
   // The figures the head and the legend say, in tenths: what stays free is the card less the head.
   // The plan is the daemon's fit verdict and the page keeps it: the head is drawn within the card
-  // (`railOf`), so a fitting need reads "Passt", with 0,0 free where it takes the rest (WIN-301).
+  // (`railOf`), so a fitting need reads "Passt", with 0,0 free where it takes the rest.
   const [model = 0, other = 0] = tenthsOf([rail.modelMib ?? 0, rail.otherMib]).map((gb) => Math.round(gb * 10));
   const free = tenths(rail.capacityMib ?? 0) - (model + other);
   const gb = (count: number): string => gbText(i18n, Math.max(0, count) / 10);

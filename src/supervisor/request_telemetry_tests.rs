@@ -1,4 +1,4 @@
-//! The `request_telemetry` of the supervisor's status (T-094): the declaration of the backend
+//! The `request_telemetry` of the supervisor's status: the declaration of the backend
 //! kind of the model that is loaded, and the idle document when none is.
 use super::Supervisor;
 use crate::backend_kind::BackendKind;

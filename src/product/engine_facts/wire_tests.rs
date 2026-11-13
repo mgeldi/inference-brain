@@ -1,5 +1,5 @@
 //! What `engine_facts` puts on the wire, written once by the Rust types and read by the window's own
-//! schema (T-09J).
+//! schema.
 //!
 //! The window reads the document with the tolerant schema of `api/engines.ts`, and a tolerant reader
 //! would hide a key the Rust side renamed. So the document is written here from the real types —

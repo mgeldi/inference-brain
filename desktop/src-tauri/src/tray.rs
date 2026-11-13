@@ -491,7 +491,7 @@ pub(crate) fn build<R: Runtime>(
 /// The tooltip the icon is registered with, before the live status is set. Windows 11 keeps the
 /// first tooltip of a notification icon as its name and reads it out ahead of the live one (the
 /// icon's UI Automation name), so a status written there goes stale at once and was read as
-/// "daemon not running" beside the live line (WIN-178). The icon is registered under the app's
+/// "daemon not running" beside the live line. The icon is registered under the app's
 /// name alone, which never goes stale.
 pub(crate) const fn registered_tooltip(lang: Lang) -> &'static str {
     title(lang)

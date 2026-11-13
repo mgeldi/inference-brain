@@ -1,17 +1,17 @@
-//! T-043 core (R-1, R-8): the token, the Host and the Origin of every request of the public
+//! The token, the Host and the Origin of every request of the public
 //! port, checked **after the head and before the body is read**, and the gateway's own token
 //! never reaching the backend.
 //!
-//! BC-11: a request the port will not serve is answered 401 `not_authorised` (no token, a foreign
+//! A request the port will not serve is answered 401 `not_authorised` (no token, a foreign
 //! token) or 403 `host_forbidden` (a `Host` that names no allowed address, an `Origin` that names
-//! one — R-M3-39), and its body is never read: the body budget, the queue and the model see only
+//! one), and its body is never read: the body budget, the queue and the model see only
 //! requests that came through. R-8: every peer of the port presents the token, the clients on this
 //! machine included. R-M3-37 (BC-22 unchanged): `x-inference-brain-override` is ignored on the
 //! public port **with the token as without it** — the preflight's only door is `ib switch
 //! --override` on the control socket — and the gateway strips the header before forwarding. The
 //! gateway strips its own `Authorization` value before forwarding; every other value reaches the
 //! backend unchanged (pinned beside the 50k upload by `the_gateway_token_never_reaches_the_backend`).
-//! A non-loopback bind without a token is not published (D-003), and the rejections reach the
+//! A non-loopback bind without a token is not published, and the rejections reach the
 //! event log as `gateway_auth_rejected` and `gateway_host_forbidden`, throttled by the notices
 //! gate. No event, answer, log line or document ever carries the token's value.
 
@@ -146,7 +146,7 @@ fn a_request_without_the_token_is_refused_before_the_body_is_read() {
     // The shape of the suite's own early refusals (`post_with_length` + `read_until_closed`
     // in `failure_tests`): the head declares 100 kB of body and no byte of it arrives, the
     // connection stays open. A gateway that answered only after the upload ends leaves this
-    // read at its deadline; this one answers 401 from the head (BC-11), and the budget, the
+    // read at its deadline; this one answers 401 from the head, and the budget, the
     // admission queue and the backend never see the request.
     let mut client = post_with_length(public, 100_000, b"");
     let mut received = Vec::new();
@@ -211,7 +211,7 @@ fn the_token_is_required_on_every_route_of_the_public_port() {
     for (method, path) in [
         ("GET", "/health"),
         ("GET", "/v1/models"),
-        // The port's own subtree is a route of the public port too (M-5): the head check is
+        // The port's own subtree is a route of the public port too: the head check is
         // structurally first, and this is the regression insurance that it stays so.
         ("GET", "/v1/models/alpha"),
         ("POST", "/completion"),
@@ -352,7 +352,7 @@ fn a_host_header_that_is_not_the_bound_address_is_refused() {
     assert!(!notices.is_empty(), "a foreign Host reaches the event log");
 }
 
-/// R-M3-39: a request that carries an `Origin` must name an allowed host — the same rule as
+/// A request that carries an `Origin` must name an allowed host — the same rule as
 /// `Host` — or it is 403 `host_forbidden`. A request without `Origin` (every non-browser
 /// client) is not refused for that. The gateway answers no CORS preflight: `OPTIONS` rides the
 /// existing method path (no `Access-Control-*` headers).
@@ -499,7 +499,7 @@ fn a_foreign_origin_is_refused() {
     assert!(!lower.contains("access-control"), "{options}");
 }
 
-/// D-003 (BC-11): LAN exposure is explicit — a non-loopback bind of the public port without a
+/// LAN exposure is explicit — a non-loopback bind of the public port without a
 /// token is **not published**. The listener is never made, the port stays closed, and the
 /// refusal names the key that opens the door. With a token, the same bind is published.
 #[test]
@@ -558,7 +558,7 @@ fn a_public_bind_with_a_token_is_published() {
     );
 }
 
-/// R-M3-37 (BC-22 unchanged): the client's `x-inference-brain-override` header is ignored on
+/// The client's `x-inference-brain-override` header is ignored on
 /// the public port **with the token as without it** — the preflight's only door is
 /// `ib switch --override` on the control socket — and the header is stripped from the
 /// forwarded request.
@@ -666,7 +666,7 @@ fn the_auth_rejections_reach_the_event_log_once_a_minute() {
     }
 }
 
-/// R-M3-48: the port the daemon built **without a token** — a keyring that could not be read,
+/// The port the daemon built **without a token** — a keyring that could not be read,
 /// or a store that failed after a genuine miss (the daemon's `a_failed_store_leaves_no_token_and
 /// _one_error_event`) — is bound and unusable: **every** request, with a bearer value and
 /// without one, is answered 503 `gateway_token_unavailable`. The words name the keyring and the
@@ -684,7 +684,7 @@ fn a_failed_store_leaves_the_port_answering_token_unavailable() {
         ("POST /completion", None),
         ("GET /health", Some(BEARER)),
         ("GET /v1/models", None),
-        // The document route of the port's own subtree (M-5): the head check is structurally
+        // The document route of the port's own subtree: the head check is structurally
         // first, and a token the store would not give is answered before this route is read.
         ("GET /v1/models/alpha", None),
     ] {
@@ -755,7 +755,7 @@ fn a_failed_store_leaves_the_port_answering_token_unavailable() {
 /// M-3 over the wire: a request that carries **two** `Host` values names two addresses, and the
 /// second of them is read by no rule and forwarded to the backend. The port refuses the request.
 /// A second `Origin` is the same story, and a `Host` with text behind the closing `]`
-/// (`[::1]@evil.example`) is not an IPv6 loopback (M-4).
+/// (`[::1]@evil.example`) is not an IPv6 loopback.
 #[test]
 fn a_second_host_or_origin_value_is_refused() {
     let (_host, _gateway, _admission, public, private) = auth_fixture(token_auth());
@@ -804,7 +804,7 @@ fn a_second_host_or_origin_value_is_refused() {
     assert_untouched(&backend);
 }
 
-/// M-13: an early refusal of the head says **in its answer** that the connection is over. The
+/// An early refusal of the head says **in its answer** that the connection is over. The
 /// closure rested on hyper's drain-or-close behaviour, tested only for a body of zero bytes;
 /// behind a 100-byte body, and behind a chunked one, a client that pipelined a second request
 /// must find the connection ended and its own second request unanswered — bytes the port never
@@ -940,7 +940,7 @@ fn the_host_and_the_tokenless_refusals_close_the_connection_too() {
     assert_untouched(&backend);
 }
 
-/// M-12: the publish rule is **one function**, read on the addresses a bind resolved, and
+/// The publish rule is **one function**, read on the addresses a bind resolved, and
 /// `bind_public` asks it at the bind — the path that puts a previous listener back resolves its
 /// host a second time, and what that resolution names is held to the rule, not skipped. The unit
 /// is the rule's own door: an open port publishes a vector that is all loopback and refuses one
@@ -1004,7 +1004,7 @@ fn the_publish_rule_is_read_on_the_addresses_of_every_bind() {
         "with a token, the LAN bind is published (D-003: exposure is explicit)"
     );
 
-    // The bind site is the door (M-12): `bind_public` asks the rule of the addresses it is
+    // The bind site is the door: `bind_public` asks the rule of the addresses it is
     // handed, so the path that puts a **previous** listener back — which resolved its host a
     // second time, after `ensure_host`'s own read — cannot bind what the rule refuses. The
     // refusal lands before a socket is made; the loopback bind, which is allowed, is aborted

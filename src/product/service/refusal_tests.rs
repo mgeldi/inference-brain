@@ -1,4 +1,4 @@
-//! The memory preflight's refusal on its way to the window (T-09P): the `409` of the daemon becomes
+//! The memory preflight's refusal on its way to the window: the `409` of the daemon becomes
 //! `ProductError::MemoryPreflightBlocked`, a failed job carries its body as `result`, and the
 //! window's "Start anyway" is the `override` key of `ControlAction::StartModel`.
 //!

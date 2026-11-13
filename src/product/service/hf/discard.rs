@@ -1,4 +1,4 @@
-//! Throwing away the staged partial of a download that an app that ended left behind (WIN-262).
+//! Throwing away the staged partial of a download that an app that ended left behind.
 //!
 //! A download whose app was killed keeps its partial in staging
 //! (`staging/<owner>/<repo>/<file>.<16 digits>.part`), so that the same download started again

@@ -27,7 +27,7 @@ pub(crate) struct UserCatalog {
     pub(crate) backends: BTreeMap<String, BackendRuntime>,
     pub(crate) presets: BTreeMap<String, Vec<String>>,
     /// The profiles the file declares as data; a name of the shared catalog is refused, so the
-    /// file adds names and replaces no profile (R-T096-3).
+    /// file adds names and replaces no profile.
     pub(crate) runtime_mode_profiles: BTreeMap<String, Arc<DeclaredProfile>>,
     pub(crate) models: Vec<ModelConfig>,
     pub(crate) roles: BTreeMap<String, Role>,
@@ -104,7 +104,7 @@ impl Config {
         }
         self.presets.extend(user.presets);
         // A profile of the user catalog **adds** a name: it overrides no profile of the catalog,
-        // so a name both files declare is a refusal (R-T096-3), as a built-in name is.
+        // so a name both files declare is a refusal, as a built-in name is.
         for name in user.runtime_mode_profiles.keys() {
             if self.runtime_mode_profiles.contains_key(name) {
                 return Err(ConfigError::ModeProfileOverride {

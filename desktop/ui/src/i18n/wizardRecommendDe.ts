@@ -144,7 +144,7 @@ export const recommendDe: Catalog['wizard']['recommend'] = {
     byHand: 'Dieses Paar wird von Hand eingerichtet; „Selbst wählen“ führt dorthin.',
     placeUnknown: 'Dieser Build kann nicht sagen, wo dieses Paar läuft, und richtet es daher nicht selbst ein.',
   },
-  // --- die Einrichtung mit einem Knopf: Fortschritt, Fehler, Abbruch, fertig (T-09Z3 c) ---
+  // --- die Einrichtung mit einem Knopf: Fortschritt, Fehler, Abbruch, fertig ---
   progress: {
     title: '{model} wird eingerichtet',
     lead: 'Erst die Engine, dann das Modell, dann der Start. Das Fenster zu schließen hält nichts an.',

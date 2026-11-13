@@ -551,7 +551,7 @@ fn models_and_health_are_answered_without_a_backend() {
     let (_host, admission, clock, public, _private, gateway) = host_fixture();
     let none = serde_json::json!([]);
 
-    // BC-05: the list is the gateway's own answer in every phase, and the phase decides nothing
+    // The list is the gateway's own answer in every phase, and the phase decides nothing
     // about it — the rows are the published view's, and a gateway nobody has published to knows
     // no model, so its list is empty. The backend's own list is not proxied: in the `Loaded`
     // phase the port answers the list itself, and health is the read that still goes to the
@@ -603,7 +603,7 @@ fn models_and_health_are_answered_without_a_backend() {
 /// `serve_answers_health_itself_while_the_model_is_not_loaded` test carried in its name — the list
 /// is the port's own read in the phases a switch, a sleep and a stop put the port in, not only in
 /// the `Loaded` phase, and the rows of a stale cache are the answer while the refresh runs behind
-/// it (R-M3-26).
+/// it.
 #[test]
 fn the_published_rows_answer_the_list_in_every_phase() {
     let (_host, admission, clock, public, _private, gateway) = host_fixture();

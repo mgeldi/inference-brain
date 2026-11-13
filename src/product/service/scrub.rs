@@ -1,4 +1,4 @@
-//! The scrubber of the diagnostic package (T-05D): what makes a text, a JSON document or a path
+//! The scrubber of the diagnostic package: what makes a text, a JSON document or a path
 //! safe to put in a file a person hands to someone else — on a best-effort basis, never a
 //! guarantee. Start at [`scrub_text`] and [`scrub_json`].
 //!

@@ -16,7 +16,7 @@ pub(crate) enum RestoreMode {
     NativeCache,
     /// The model loads again from scratch: the backend has no exporter, or this launch cannot
     /// export (several slots, or an export it was not prepared for), and the policy's
-    /// `unsupported_backend` decides whether it sleeps (WIN-218).
+    /// `unsupported_backend` decides whether it sleeps.
     ColdReload,
 }
 

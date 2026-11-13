@@ -73,7 +73,7 @@ export function DoneStep({ product, nav }: { readonly product: ProductSnapshot; 
   const words = describeLive(live, i18n);
   const ready = live.kind === 'ready' && live.model !== null;
   const onGpu = dashboard !== null && modelOnGpu(dashboard);
-  // WIN-221: a request of an app can switch the port to another model while the setup's own first
+  // A request of an app can switch the port to another model while the setup's own first
   // start loads. The step then names the model it set up and says it was stopped, never only
   // "<other model> is running" as if that were the one set up.
   const setUp = displacedSetup(dashboard?.models.models ?? [], nav.modelKey, live.model?.key ?? null);

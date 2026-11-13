@@ -1,5 +1,5 @@
 //! The gateway's bearer token in the keyring: read at every start, generated and stored on a
-//! genuine first start only, and **never rotated by a read error** (R-M3-48). The keyring is a
+//! genuine first start only, and **never rotated by a read error**. The keyring is a
 //! `secret-tool` fake over files in the test's `TempDir`; the real store is never touched. No
 //! value of it ever reaches the event log, in any form.
 //!
@@ -28,7 +28,7 @@ use std::sync::{Arc, Mutex};
 /// A `secret-tool` that keeps each stored credential in a file under the test directory:
 /// `store` writes stdin to the name's file, `lookup` prints it, `clear` removes it. A lookup of a
 /// name it does not have is the tool's own **bare** exit 1: nothing on stdout, nothing on stderr,
-/// which is the only answer that says "no such item" (R-M3-48).
+/// which is the only answer that says "no such item".
 fn fake_keyring(temp: &TempDir) -> PathBuf {
     keyring_script(temp, "ok")
 }
@@ -183,7 +183,7 @@ fn a_generated_token_survives_a_restart_and_never_reaches_the_event_log() {
     );
 }
 
-/// R-M3-48: a keyring that **could not be asked** is not an empty one. The token the working
+/// A keyring that **could not be asked** is not an empty one. The token the working
 /// keyring stored stays the stored value; the daemon generates nothing, stores nothing, and keeps
 /// nothing in memory. The mode is still `token` for the `GET /gateway` read, one `Error` event
 /// says what the keyring answered and names the remedy, and the port's compare accepts nothing —
@@ -258,7 +258,7 @@ fn a_keyring_read_error_never_rotates_the_token() {
     );
 }
 
-/// R-M3-48: a store that fails after a genuine miss leaves **no token**: the generated value is
+/// A store that fails after a genuine miss leaves **no token**: the generated value is
 /// dropped, not kept in memory, and the port is the same unusable one. The reviewed promise
 /// ("the run keeps it in memory, the port is guarded all the same") was the door with no key: the
 /// value could not be learned by the operator, and every client was answered 401 forever.

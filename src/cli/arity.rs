@@ -1,4 +1,4 @@
-//! The commands that take no argument, and the refusal of one given anyway (WIN-204).
+//! The commands that take no argument, and the refusal of one given anyway.
 //!
 //! `ib status extra`, `ib version extra` and `ib events --bogus` did their normal work and exited
 //! 0, so a typo in an option was never reported. The commands of `HELP_TEXT` that take nothing
@@ -88,7 +88,7 @@ mod tests {
         words.iter().map(|word| (*word).to_owned()).collect()
     }
 
-    /// WIN-204: an extra word after a command that takes none is refused with its usage; the
+    /// An extra word after a command that takes none is refused with its usage; the
     /// command alone, and a command that takes arguments, are not.
     #[test]
     fn an_argument_a_command_does_not_take_is_refused_with_its_usage() {

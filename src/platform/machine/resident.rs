@@ -430,7 +430,7 @@ mod tests {
         );
     }
 
-    // --- what of the model's files stands on the disk (Task AA4) -------------------------------
+    // --- what of the model's files stands on the disk -------------------------------
 
     /// One file mapping of a synthetic `smaps`, as the kernel writes its block: a header naming
     /// the file, then the figures of the region. `index` moves the address, the offset and the

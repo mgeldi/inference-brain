@@ -173,7 +173,7 @@ export function presetsUnset(preview: ProfilePreview | null, mtpHead: boolean | 
 /**
  * Whether "No preset" can take the launch back to the engine's own values: a field the presets state
  * is set in the row's typed profile, and none is held by a raw argument (taking the profile's fields
- * out would leave that one in place). WIN-226.
+ * out would leave that one in place).
  */
 export function presetsClearable(preview: ProfilePreview | null, mtpHead: boolean | null): boolean {
   const fields = new Set(PRESET_IDS.flatMap((id) => presetsFor(mtpHead)[id].map((edit) => edit.field)));

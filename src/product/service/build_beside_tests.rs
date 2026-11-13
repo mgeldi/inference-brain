@@ -203,7 +203,7 @@ fn the_same_build_of_the_same_version_installed_again_replaces_the_registered_on
         .install(&fixture.plan("b11574", Some("vulkan")))
         .unwrap();
 
-    // WIN-258: a reinstall of the registered build swaps a fresh copy into its folder.
+    // A reinstall of the registered build swaps a fresh copy into its folder.
     fixture
         .install(&fixture.plan("b11574", Some("vulkan")))
         .unwrap();

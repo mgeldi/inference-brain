@@ -360,7 +360,7 @@ fn a_client_that_read_the_document_before_still_reads_it_and_hands_it_on() {
                 ..ModelRowDto::default()
             },
         ],
-        // The roles table this build writes beside the rows (BC-09): empty here, and the
+        // The roles table this build writes beside the rows: empty here, and the
         // round-trip below is the proof that the added key is written and read as it stands.
         roles: std::collections::BTreeMap::new(),
         fit_machine: None,

@@ -126,7 +126,7 @@ describe('the strip of the running model', () => {
     const latest = speedOf(scenario.telemetry_history, RANGES.m5).latest;
 
     expect(latest?.value).toBe(128);
-    // AA6: the row shows the engine's own speed per request, token-weighted by the answers, over the
+    // The row shows the engine's own speed per request, token-weighted by the answers, over the
     // requests of the last five minutes — not the newest 5-second sample — and keeps the mark that
     // says this engine inferred its requests from samples. The fixture's requests answer at 128.
     expect(figure(model, 'tps').value).toBe(`${TTFT_APPROXIMATE}${NBSP}128`);

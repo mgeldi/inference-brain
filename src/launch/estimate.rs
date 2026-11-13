@@ -33,7 +33,7 @@ use super::projector::ProjectorBytes;
 use crate::backend_kind::BackendKind;
 
 /// The CUDA context and compute buffers a model needs whatever its size. The fit's rules count
-/// the same allowance for a launch they place by hand (T-09G3), so it is the one statement.
+/// the same allowance for a launch they place by hand, so it is the one statement.
 pub(crate) const FIXED_MIB: u64 = 2_048;
 const BYTES_PER_MIB: u64 = 1_048_576;
 
@@ -47,7 +47,7 @@ pub(crate) struct EstimateInput {
     /// Whether the launch keeps part of its weights in system RAM.
     pub(crate) offloads_weights: bool,
     /// Whether **this launch** stands its weights on the card: the answer of the engine's fit rule
-    /// as the plan reads it (T-09G3), not the engine's `weights_in_vram`. A FreeToken row the
+    /// as the plan reads it, not the engine's `weights_in_vram`. A FreeToken row the
     /// adapter put on the card (its command carries `--gpu`) is a resident launch and is counted
     /// here; the row that states `--device cpu`, and every engine that places its weights
     /// outside the resident estimate, are not.
@@ -140,7 +140,7 @@ mod tests {
             offloads_weights: false,
             // The engine's answer: llama.cpp and NInfer stand every weight on the card. A test
             // of an engine that does not, and of a launch the row places in system memory, says
-            // so where it builds the input (T-09G3).
+            // so where it builds the input.
             weights_on_the_card: true,
             tokens: context,
             copies: 1,

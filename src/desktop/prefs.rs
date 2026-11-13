@@ -131,7 +131,7 @@ pub enum Contrast {
     High,
 }
 
-/// Simple or Expert, for the whole app (D-049): one global preference, never per model.
+/// Simple or Expert, for the whole app: one global preference, never per model.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum UiMode {
@@ -142,7 +142,7 @@ pub enum UiMode {
     Expert,
 }
 
-/// How the model inventory is drawn (D-017).
+/// How the model inventory is drawn.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum ModelsView {

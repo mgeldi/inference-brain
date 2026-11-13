@@ -124,7 +124,7 @@ test('a model page does not count the running model’s system memory as other p
   await ready(page);
   const main = page.getByRole('main');
   await expect(main).not.toContainText('Grau: belegt');
-  // The system memory row is drawn as the card's (WIN-294): head, model, "Andere Apps", no sentence.
+  // The system memory row is drawn as the card's: head, model, "Andere Apps", no sentence.
   await expect(main).not.toContainText('Grau:');
   await expect(main.getByText('Andere Apps', { exact: true })).toHaveCount(2);
 });

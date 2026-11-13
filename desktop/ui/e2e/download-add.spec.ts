@@ -2,7 +2,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 
 import { chooseManually, ready, watch } from './helpers.ts';
 
-// T-09Q: a Hugging Face download asks the library to add its row (`add` of `download_model`), so a
+// A Hugging Face download asks the library to add its row (`add` of `download_model`), so a
 // download that ends while no panel is open still leaves a model, and a row the library could not
 // write leaves the file and the person's own "Add it again". The fixture plays the library's end of
 // a download (`fixtureHuggingFace.ts`): `?hf=fast` ends it in about a second, `?hfadd=refused` is a

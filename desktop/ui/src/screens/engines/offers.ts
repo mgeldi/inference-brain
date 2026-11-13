@@ -1,4 +1,4 @@
-// What the Versions card says of its switch (D-047), worked out from the facts the window read:
+// What the Versions card says of its switch, worked out from the facts the window read:
 // whether the person turned the offers on, whether the window is still reading, which engines the
 // switch applies to at all (only the ones Inference Brain installed: the product lists an offer for a
 // build of its own), and what the release feed found. Pure: the words and the drawing live in the card.

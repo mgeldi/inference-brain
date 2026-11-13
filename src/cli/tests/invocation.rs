@@ -17,7 +17,7 @@ fn help_args_keep_printing_usage() {
     }
 }
 
-/// T-043: `ib gateway token` is a listed operator command. It reads the OS keyring directly:
+/// `ib gateway token` is a listed operator command. It reads the OS keyring directly:
 /// not a control-socket read, not a catalog load. The keyring's patience and the value's
 /// single sanctioned door are pinned at their source (`daemon::gateway_token_tests`).
 #[test]

@@ -1,4 +1,4 @@
-//! NInfer, FreeToken and vLLM render the typed knobs of a row (Task 32): an unedited v1 row renders
+//! NInfer, FreeToken and vLLM render the typed knobs of a row: an unedited v1 row renders
 //! the bytes it always did, a lifted row renders the same launch (up to the spelling the typed
 //! form fixes), a stated slot count is the only way a count gets written, and the knobs these
 //! engines have no option for are refused by name. The harness of Task 31 does the lifting for

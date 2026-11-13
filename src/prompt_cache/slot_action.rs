@@ -2,7 +2,7 @@
 //!
 //! `post_slot_action` is the one request of a `save` or a `restore` (llama-server's
 //! `POST /slots/0?action=…`). [`SnapshotRefusal`] is what one launch learned from a `save` the
-//! engine answered in words that say it cannot snapshot (WIN-261: a Strata build answered every
+//! engine answered in words that say it cannot snapshot (a Strata build answered every
 //! save of a launch with a 500, "conversation snapshot: invalid K/V extent"; a llama-server
 //! without a slot directory answers 501): the launch keeps it in all its clones, so a
 //! later save of the same launch, at a sleep or a switch away, is not asked again, and the

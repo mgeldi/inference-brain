@@ -139,7 +139,7 @@ export function useArchiveModel(fallback: () => string | null): ArchiveModel {
 
   const chooseFile = useCallback(
     async (item: ModelItem): Promise<void> => {
-      // A folder engine's card is given back a folder, never a file it cannot read (WIN-211).
+      // A folder engine's card is given back a folder, never a file it cannot read.
       const kind = pickKindFor(store.getState().product?.support ?? [], item.row.backend_kind);
       const file = await api.pickPath(kind).catch(() => null);
       if (file === null) {

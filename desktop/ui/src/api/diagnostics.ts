@@ -1,4 +1,4 @@
-// The wire shape of the diagnostic package (T-05D): the action that writes it, the answer its job
+// The wire shape of the diagnostic package: the action that writes it, the answer its job
 // ends with, and the `manifest.json` the archive carries. The Rust half of each is named beside it —
 // `ProductAction::ExportDiagnostics` of `src/product/types.rs`, carried out by
 // `src/product/service/diagnostics.rs`, whose manifest is the document of the last schema here.

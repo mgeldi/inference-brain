@@ -191,7 +191,7 @@ fn another_credential_and_the_everyday_actions_stay_open() {
             from: "a".into(),
             to: "b".into(),
         },
-        // The typed profile edit: the model-detail Apply door (T-09N).
+        // The typed profile edit: the model-detail Apply door.
         ProductAction::ApplyProfileEdits(ProfileEditRequest {
             key: "m".into(),
             edits: Vec::new(),
@@ -211,7 +211,7 @@ fn another_credential_and_the_everyday_actions_stay_open() {
         },
         ProductAction::SetAutostart { enabled: true },
         // The Hugging Face search reads the hub; the download writes one verified weights file
-        // into the product's models folder and registers nothing (Task 20).
+        // into the product's models folder and registers nothing.
         ProductAction::SearchModels {
             query: "gguf".into(),
         },

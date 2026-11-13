@@ -4,7 +4,7 @@ import { fixturePairs } from '../../../api/fixturePairs';
 import { NO_PAIRS, type Pair, type PurposeList } from '../../../api/pairs';
 import { barOf, choicesOf, chosenPair, engineGroupsOf, hasTopPair, initialChoice, listOf, pairsOfEngine, primaryOf, requestOf, usesProcessor, wantsPlan } from '../pairs';
 
-// T-09Z3: what the recommendation step does with the library's lists. The lists come from the fixture,
+// What the recommendation step does with the library's lists. The lists come from the fixture,
 // which writes them the way the Rust types do (api/__tests__/pairsWire.test.ts reads them back).
 
 const snapshot = (name: Parameters<typeof fixturePairs>[0]) => ({ pairs: fixturePairs(name) });

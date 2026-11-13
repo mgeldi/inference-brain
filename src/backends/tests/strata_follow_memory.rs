@@ -1,4 +1,4 @@
-//! The two figures Strata bounds by the memory follow it (md1, fix round): the length of a reply
+//! The two figures Strata bounds by the memory follow it (fix round): the length of a reply
 //! (`max_output_tokens`, `--default-max-tokens`, below the memory) and the resident window of the KV
 //! cache (`kv_resident`, `--kv-resident`, within it). A typed figure is lowered to what the engine
 //! takes for the memory the row has, so the row loads and launches at every size of memory with

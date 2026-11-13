@@ -1,4 +1,4 @@
-//! The day figures as plain logic (T-09L): the counts of each name the port routed, the routed
+//! The day figures as plain logic: the counts of each name the port routed, the routed
 //! switches of the day, the refusals of a rule, and the roll of the local day. The subject is a
 //! counter, a clock and a zone, not a process or a socket, so this module builds on every target;
 //! the same figures over a real listener are in `role_usage_tests`.

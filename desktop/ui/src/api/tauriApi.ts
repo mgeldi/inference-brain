@@ -223,7 +223,7 @@ export function createTauriApi(): IbApi {
     async productSnapshot() {
       return read(ProductSnapshotSchema, await call(COMMAND.snapshot), 'the product snapshot');
     },
-    /** The day the port counted, per name it routed, and its routed switches (T-09L). A daemon of a
+    /** The day the port counted, per name it routed, and its routed switches. A daemon of a
      * build without the read answers the shell's words for a route it does not speak, and the page
      * then says what it cannot tell. */
     roleUsage: {
@@ -238,7 +238,7 @@ export function createTauriApi(): IbApi {
         return read(EnergyHistorySchema, await call(COMMAND.energyHistory, { query }), 'the energy history');
       },
     },
-    /** The facts of the Engines screen, read from the files of the registered runtimes (T-09J), and
+    /** The facts of the Engines screen, read from the files of the registered runtimes, and
      * the one switch behind them. A shell without the command rejects, and the screen then says what
      * it cannot tell. */
     engines: {

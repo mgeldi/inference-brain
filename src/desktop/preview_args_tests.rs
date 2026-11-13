@@ -298,7 +298,7 @@ fn typed_arguments_that_repair_a_row_that_cannot_launch_preview() {
     assert!(preview.identity_change.is_none());
 }
 
-/// WIN-215: the page's effective command said `--port 8081` while the engine listened on the
+/// The page's effective command said `--port 8081` while the engine listened on the
 /// gateway's private port with `--metrics --host 127.0.0.1`. The command drawn is the one a start
 /// runs (`LaunchPlan::started`).
 #[test]
@@ -322,7 +322,7 @@ fn the_effective_command_is_the_start_line() {
     assert!(!line.contains("--port 18081"), "{line}");
 }
 
-/// WIN-225: a typed option the adapter owns (the port the engine listens on, the memory, the model file)
+/// A typed option the adapter owns (the port the engine listens on, the memory, the model file)
 /// was shown as the winner while the start dropped it. The preview refuses it in plain words, and
 /// the same rule refuses its save.
 #[test]
@@ -340,7 +340,7 @@ fn an_option_the_launch_sets_itself_is_refused_when_typed() {
             panic!("{typed:?} is not refused: {refused:?}");
         };
         assert!(error.to_string().contains("is refused"), "{error}");
-        // WIN-272: the window words the refusal itself, from the word and the option it names.
+        // The window words the refusal itself, from the word and the option it names.
         let raw = error.raw_refusal().expect("a refusal of the product's own");
         assert!(
             ["raw_listen", "raw_memory", "raw_model_file"].contains(&raw.word.word()),
@@ -374,7 +374,7 @@ fn the_host_option_is_accepted_when_typed() {
     assert!(line.contains("--host 127.0.0.1 --port"), "{line}");
 }
 
-/// WIN-224: `--gibts-nicht 5` was applied without a check, the model that served was stopped, and
+/// `--gibts-nicht 5` was applied without a check, the model that served was stopped, and
 /// the start failed at the engine's argument parser. Where the installed engine's files hold its
 /// parser, an option it does not have is refused while it is typed; an option it has passes.
 #[test]
@@ -437,7 +437,7 @@ fn launch_of(mut preview: ProfilePreview) -> ProfilePreview {
 
 /// The rows, the raw arguments typed over them and the typed edits staged beside them. The
 /// arguments conflict with each other (`-ngl` twice; what the adapter
-/// owns, `-c`, `--port`, `-m`, is refused when typed, WIN-225), carry characters a text format treats specially (quotes, `=`, braces, a
+/// owns, `-c`, `--port`, `-m`, is refused when typed), carry characters a text format treats specially (quotes, `=`, braces, a
 /// backslash, a space), or are empty.
 fn typed_cases() -> Vec<(&'static str, Vec<&'static str>, Vec<KnobEdit>)> {
     vec![

@@ -1,6 +1,6 @@
 //! The room of an identity the archive keeps, and the token that hands it back: the live
 //! context's reserve rides the context, retires with it into `suspended`, and leaves when the
-//! archive lets go (BC-13). The fixtures are the parent module's, reached through `use super::*`.
+//! archive lets go. The fixtures are the parent module's, reached through `use super::*`.
 
 use super::*;
 
@@ -15,7 +15,7 @@ impl Drop for Released {
     }
 }
 
-/// A clone of a live context holds no memory the charge does not name (R-M3-56): the identity is
+/// A clone of a live context holds no memory the charge does not name: the identity is
 /// **shared** — `Active::context` is an `Arc<RequestContext>` — so capturing a predecessor,
 /// retiring it into `suspended`, parking it in `pending_legacy` and continuing it from a request's
 /// completion all copy a pointer, not the digest chain and not a kept prompt text. Measured with
@@ -73,7 +73,7 @@ fn a_clone_of_the_live_context_shares_the_identity_it_charges() {
 /// context**: it is given back when a matching request replaces that context, it rides the
 /// context into `suspended` when the context is retired (the bytes are still resident), and it
 /// leaves with the archive. The archive names no budget type and does no accounting: the
-/// token's `Drop` is the release, and it happens at the end of the memory's life (R-M3-52).
+/// token's `Drop` is the release, and it happens at the end of the memory's life.
 #[test]
 fn the_reserve_of_a_live_context_leaves_with_the_context_it_pays_for() {
     let temp = disk_temp();

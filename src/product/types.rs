@@ -142,7 +142,7 @@ pub struct ProductSnapshot {
     /// recipes; `snapshot` leaves it empty, as does a producer that does not say.
     #[serde(default)]
     pub engine_ranking: EngineRanking,
-    /// The model + engine pair to offer first on this PC, per purpose, with alternatives (T-09Z3).
+    /// The model + engine pair to offer first on this PC, per purpose, with alternatives.
     /// `ProductService::ranked_snapshot`, which the window reads, fills it after `engine_ranking`
     /// from the hardware, the catalog, the free disk space and the measured recipes; `snapshot`
     /// leaves it empty, as does a producer that does not say.
@@ -400,7 +400,7 @@ pub struct BackendSupport {
     pub model_formats: Vec<ModelFormat>,
     pub requirements: Vec<String>,
     pub limitations: Vec<String>,
-    /// What the kind declares about its request telemetry (T-094): a source, or the reason the
+    /// What the kind declares about its request telemetry: a source, or the reason the
     /// engine gives none. `None` from a producer that does not say (an older shell).
     #[serde(default)]
     pub request_telemetry: Option<RequestTelemetrySupport>,
@@ -477,7 +477,7 @@ pub struct JobSnapshot {
     pub error: Option<String>,
     pub result: Option<Value>,
     /// How far the one-button setup has got: only the driver job of that setup carries it
-    /// (`pairs::setup`, T-09Z3).
+    /// (`pairs::setup`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub setup: Option<SetupProgress>,
 }
@@ -697,7 +697,7 @@ pub enum ControlAction {
     Restart,
     Fallback,
     Shutdown,
-    /// Stops the daemon and starts it again (T-09H), for the daemon the shell owns (AD-4): the
+    /// Stops the daemon and starts it again, for the daemon the shell owns (AD-4): the
     /// window offers it after a new gateway key, which a running daemon does not read. The shell
     /// asks the daemon to shut down, waits for its exit, and starts the idle daemon again the way
     /// it starts one at launch; the model the daemon served is not loaded again unless
@@ -790,22 +790,22 @@ pub enum ProductAction {
         backend: String,
         variant: Option<String>,
     },
-    /// Ask the Hugging Face hub for the GGUF repositories that answer to `query` (T-058a). The
+    /// Ask the Hugging Face hub for the GGUF repositories that answer to `query`. The
     /// answer lists each repository's files with their quant, size, licence and the SHA-256 the hub
     /// publishes, and the quant this machine's memory fits, with the reason. Nothing is downloaded
     /// and nothing is written; the hub is contacted over HTTPS only.
     SearchModels {
         query: String,
     },
-    /// Download one GGUF file of a Hugging Face repository into the product's models folder
-    /// (T-058a). The bytes are verified against `expected_sha256`, which must be the digest the hub
+    /// Download one GGUF file of a Hugging Face repository into the product's models folder.
+    /// The bytes are verified against `expected_sha256`, which must be the digest the hub
     /// itself publishes for the file: a card that records no licence, a file with no published
     /// digest, a digest that is not the hub's, and a gated repository with no token stored are all
     /// refused before a byte is asked for. A partial file is deleted on a cancellation and on every
     /// failure; nothing is overwritten in the models folder.
     ///
     /// The catalog is written only when `add` is set — a flow that told the person the file would
-    /// be added (T-09Q): once the file is verified and in place, the same step as `RegisterModel`
+    /// be added: once the file is verified and in place, the same step as `RegisterModel`
     /// adds a row for it, on the binding the job is pinned to. Without `add`, no model is
     /// registered and the file waits in the models folder for the person's own action.
     DownloadModel {
@@ -816,7 +816,7 @@ pub enum ProductAction {
         add: Option<DownloadAdd>,
     },
     /// Delete the staged partial a `DownloadModel` of `file` of `repo` at `expected_sha256` left when
-    /// its app ended (WIN-262): the window's "Discard" of an interrupted download. A partial a
+    /// its app ended: the window's "Discard" of an interrupted download. A partial a
     /// running download holds is refused; one that is not there is nothing to do. Writes no
     /// catalog.
     DiscardDownload {
@@ -862,7 +862,7 @@ pub enum ProductAction {
         key: String,
         fields: Value,
     },
-    /// Apply typed knob edits to one model row's profile through the catalog's own lift (T-09N):
+    /// Apply typed knob edits to one model row's profile through the catalog's own lift:
     /// the same path the profile preview computes (`profile_edit`), written through the binding
     /// every catalog write uses. A schema-1 catalog is answered by the typed refusal naming
     /// `ib migrate`, never by a half-applied edit; a row the user catalog redefines, or a
@@ -933,7 +933,7 @@ pub enum ProductAction {
     UnarchiveModel {
         key: String,
     },
-    /// Set one role of the **user catalog** (D-034): the name a client sends in a request's
+    /// Set one role of the **user catalog**: the name a client sends in a request's
     /// `model`, the catalog key it dispatches to and the mode it asks of it. `mode: None` names the
     /// model alone. The shared catalog is never written.
     SetRole {
@@ -972,7 +972,7 @@ pub enum ProductAction {
     ExportCatalog {
         destination: PathBuf,
     },
-    /// The diagnostic package (T-05D): one archive of the state a person hands a maintainer —
+    /// The diagnostic package: one archive of the state a person hands a maintainer —
     /// versions, platform, status, the public model rows, the doctor report, the gateway as it
     /// stands, the configuration through an allow-list of keys and the hardware inventory, all
     /// typed data. `include_request_history` adds the control call history and `include_logs` adds

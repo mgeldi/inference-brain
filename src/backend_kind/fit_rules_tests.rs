@@ -1,4 +1,4 @@
-//! The fit rules the engines declare, and the cache types the table of one engine names (T-09G3).
+//! The fit rules the engines declare, and the cache types the table of one engine names.
 //!
 //! Rule 12 says a difference between backends is data, so the check here is that **every** kind
 //! declares a rule and that the rule names the flags of its own engine. The second half is the

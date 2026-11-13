@@ -100,7 +100,7 @@ export function ThinkingControl({ detail }: { readonly detail: ModelDetail }) {
   // template whether the model thinks: the file's answer makes the choice capable too, and only a
   // file that states no template leaves the row's capabilities to decide alone. A row with no
   // capability words whose file says nothing (a .ninfer file, a model folder) is not known not to
-  // think: NInfer's Qwen3 thinks by default, and its page said "does not think" (WIN-248).
+  // think: NInfer's Qwen3 thinks by default, and its page said "does not think".
   const unknown = detail.thinks === null && detail.row.capabilities.length === 0;
   const capable = detail.row.capabilities.includes('reasoning') || detail.thinks === true || unknown;
   const reading = detail.thinking;

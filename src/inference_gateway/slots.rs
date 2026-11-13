@@ -8,14 +8,14 @@
 //! Because it can only reduce concurrency, over-admission is impossible here: a request the ledger
 //! turns away reaches the engine's own queue, which is latency, not loss.
 //!
-//! **The line belongs to the request that took it** (R-M3-40): a place is an RAII guard, and it
+//! **The line belongs to the request that took it**: a place is an RAII guard, and it
 //! leaves the line — and gives back the slot it took — the moment its owner is dropped: the client
 //! gone, the wait outlasted, the future dropped at any `.await`. A request that gave up is never a
 //! ghost that holds the endpoint's whole line. `slot_queue` bounds the line, and a request that
 //! would exceed it is refused 503 `slots_full` with `Retry-After: 1` at once; a request the ledger
 //! can serve at once is never refused for the length of the line.
 //!
-//! **The line is entered in the gate's order** (R-M3-43, R-M3-49): a request takes its place only
+//! **The line is entered in the gate's order**: a request takes its place only
 //! after the gate has given it its turn — `RequestPermit::try_start` succeeded — so the ledger
 //! never numbers a slot for a request the gate has not started, and the gate's serial
 //! native-cache rule never waits on a place the ledger is holding back. A request that waits for a
@@ -25,7 +25,7 @@
 //! head of it: the line is kept in the gate's order, and no request waits behind one the gate
 //! would have served first.
 //!
-//! **The ledger is epoch-ordered** (R-M3-42): it counts one launch, and a ledger is replaced only
+//! **The ledger is epoch-ordered**: it counts one launch, and a ledger is replaced only
 //! by a claim of a **newer** epoch. A claim of an epoch the ledger has moved past, and a claim
 //! whose permit is no longer current, ends at once the way the gate's own stale-epoch cancellation
 //! ends — with [`AdmissionError::CancelledByAuthority`], the answer `RequestPermit::try_start`
@@ -36,15 +36,15 @@
 //!
 //! Capacity is the count the running launch has, as the routing view states it, capped at the
 //! connections this port may hold at once ([`MAX_LEDGER_SLOTS`]). The shape of the admission is
-//! the row's own derivation ([`RoutingModel::slot_admission`], R-9, R-M3-41, D-059):
+//! the row's own derivation ([`RoutingModel::slot_admission`], R-9):
 //!
 //! - [`SlotAdmission::Pinned`] — the backend declares `pin: true` (llama.cpp) **and** the launch
 //!   states two slots or more: the ledger hands out slot numbers. A request whose `id_slot` is an
 //!   integer in `0..count` takes **that** slot; one that writes `-1`, `null` or nothing takes the
 //!   lowest free one and has the number written into its body; one that writes any other value —
 //!   a negative that is not `-1` included — is **foreign**: the port names no slot and its body is
-//!   left as the client wrote it, for the engine to answer as it answers a name it does not serve
-//!   (R-M3-44). A slot a live stream holds is a queue: the request that named it waits for it, in
+//!   left as the client wrote it, for the engine to answer as it answers a name it does not serve.
+//!   A slot a live stream holds is a queue: the request that named it waits for it, in
 //!   order, ahead of the ones behind it.
 //! - [`SlotAdmission::Count`] — a count to admit by, on an engine that places its own requests:
 //!   which includes a pin-capable launch that **states** no count and one that states one slot.
@@ -58,7 +58,7 @@
 //!
 //! A ticket is released at the backend's **upstream EOF**: not when the client stops reading, and
 //! not at the end of a streamed answer's downstream, where the request's permit outlives the place
-//! and the gate's serial rule covers the gap (M-4). A request refused by the gate, cancelled by the
+//! and the gate's serial rule covers the gap. A request refused by the gate, cancelled by the
 //! lifecycle, or dropped by its client on the way gives its place back when its guard drops.
 //!
 //! Locks: the `ledger` map is a leaf of the gateway, taken for one statement and never across an
@@ -82,7 +82,7 @@ use std::collections::{HashMap, VecDeque};
 use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
-/// The gateway's quota for a **pooled** launch, standing in for slots that are not equal (D-059,
+/// The gateway's quota for a **pooled** launch, standing in for slots that are not equal (
 /// R-9): a pool shares its context, so one request may hold what another leaves and the slots are
 /// not the same room. The count the launch states is the ceiling; this is the number of streams
 /// the port admits at once beneath it, and it is what the row marks `emulated` and the event log
@@ -91,13 +91,13 @@ pub(crate) const EMULATED_QUOTA_SLOTS: u32 = 4;
 
 /// The most places one ledger numbers: the connections this port may hold at once
 /// (`limits::MAX_CONNECTIONS`). A ledger allocates a place for every slot it names, and a catalog
-/// that states a count in the billions must not become gigabytes of the gateway's memory (M-7):
+/// that states a count in the billions must not become gigabytes of the gateway's memory:
 /// a request that cannot be held as a connection cannot be run at this port either, so a count
 /// above it is no place to wait for. Documented in `docs/control-api.md` (parallel streams).
 const MAX_LEDGER_SLOTS: usize = MAX_CONNECTIONS;
 
-/// What the client's body said of a slot, read once at the edge by the routing's scan
-/// (R-M3-44). Only a **pinned** launch acts on it, and only a number it has.
+/// What the client's body said of a slot, read once at the edge by the routing's scan.
+/// Only a **pinned** launch acts on it, and only a number it has.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(super) enum SlotPin {
     /// The body named no slot: no `id_slot`, a `null`, or a `-1`, which is the client's word for
@@ -110,7 +110,7 @@ pub(super) enum SlotPin {
     Named(u32),
     /// A number the launch has no slot for — any negative that is not `-1` included — or a value
     /// that is not an integer at all: the gateway names no slot and rewrites nothing, and the
-    /// engine answers the request as it answers a name it does not serve (R-M3-44). On a launch
+    /// engine answers the request as it answers a name it does not serve. On a launch
     /// that counts, every `id_slot` is this: the number means nothing to that engine.
     Foreign,
 }
@@ -156,7 +156,7 @@ impl Demand {
     /// capped by the gateway's quota, never by the launch's count alone; a pinned launch is
     /// numbered by the count it **states**, because that is the number of places the engine was
     /// told to build; a launch that counts, states or defaults, is admitted by the number it runs
-    /// at, and a launch that names nothing asks for no limit (R-M3-41).
+    /// at, and a launch that names nothing asks for no limit.
     pub(super) fn of(model: &RoutingModel, slot: SlotPin) -> Self {
         let admission = model.slot_admission();
         let stated = model.parallel_slots.filter(|slots| *slots > 0);
@@ -177,7 +177,7 @@ impl Demand {
     }
 
     /// The one event row of a launch's ledger: what the port admits, and in whose words. An
-    /// emulated quota says so, because the number is the gateway's and not the engine's (D-059).
+    /// emulated quota says so, because the number is the gateway's and not the engine's.
     /// A launch that names no count opens no ledger, so its arm is never written: the match stays
     /// total over the shape the row derives (M-1d).
     fn announced(&self, public: Port) -> String {
@@ -206,11 +206,11 @@ impl Demand {
 /// One endpoint's ledger of one launch: the places that are free, and the line in front of them.
 struct Ledger {
     /// The launch epoch this ledger counts for. A place of an older launch gives back nothing of
-    /// the new one, and a claim of an epoch this ledger has moved past ends at once (R-M3-42).
+    /// the new one, and a claim of an epoch this ledger has moved past ends at once.
     epoch: u64,
     admission: SlotAdmission,
     capacity: usize,
-    /// The line in front of the places, in the order of the **gate's tickets** (R-M3-43, R-M3-49):
+    /// The line in front of the places, in the order of the **gate's tickets**:
     /// the line is entered after the gate's turn and kept at the ticket's order, so a grant never
     /// runs ahead of a request the gate would serve first.
     queue: VecDeque<Waiting>,
@@ -243,7 +243,7 @@ impl Ledger {
     }
 
     /// Takes this request's place in the line, at the gate's order, and refuses it when the line
-    /// has room for no more and no place stands free for it (R-M3-40). The bound is the line's, and
+    /// has room for no more and no place stands free for it. The bound is the line's, and
     /// the one request it never refuses is the one it serves at once: a place stands free and no
     /// other place stands in the line ahead of it (m1).
     fn enter(&mut self, at: &Claim) -> Result<(), GatewayError> {
@@ -269,7 +269,7 @@ impl Ledger {
     /// The slot a request's body named, for a launch the port may number: only a **pinned** launch
     /// honours a client's `id_slot` as a pin, and only a number the launch has. A count launch and
     /// a quota have no named places for a client's number to mean, and a number out of the count
-    /// is the engine's to answer, not the ledger's (R-M3-44).
+    /// is the engine's to answer, not the ledger's.
     fn number(&self, demand: &Demand) -> Option<usize> {
         (self.admission == SlotAdmission::Pinned)
             .then(|| demand.slot.named())
@@ -329,14 +329,14 @@ pub(super) struct Claim {
     pub(super) public: Port,
     pub(super) epoch: u64,
     /// The hibernation gate's ticket of the request's admission permit: the number that orders
-    /// this ledger's line. The claim follows the gate's turn (R-M3-49), so the requests in the line
-    /// are exactly the ones the gate has started, numbered in the gate's order (R-M3-43).
+    /// this ledger's line. The claim follows the gate's turn, so the requests in the line
+    /// are exactly the ones the gate has started, numbered in the gate's order.
     pub(super) ticket: u64,
     pub(super) demand: Demand,
     pub(super) limits: Limits,
 }
 
-/// A place a request **owns** in the line of its endpoint (R-M3-40): it leaves the line, and gives
+/// A place a request **owns** in the line of its endpoint: it leaves the line, and gives
 /// back the place it took, the moment it drops. `Slots::claim` holds it across the wait, so a
 /// client that went away, a wait that ran out, and a future dropped at any `.await` — which is
 /// what hyper does to the service future on a client EOF — every one of them gives the line back,
@@ -358,14 +358,14 @@ impl Drop for Place {
 /// The place of one admitted request, won: the guard that gives it back, and the slot number the
 /// routing writes into the request's body. It drops at the end of the request's answer **at the
 /// backend** — the upstream EOF of the relay, not the client's last read, and not the permit of a
-/// streamed answer, which outlives the stream to the end of the downstream (M-4).
+/// streamed answer, which outlives the stream to the end of the downstream.
 pub(super) struct Ticket {
     /// The place this request owns in its endpoint's line: its drop is the rule the ticket exists
-    /// to keep (R-M3-40), and its endpoint and epoch are what the port's once-per-launch words
+    /// to keep, and its endpoint and epoch are what the port's once-per-launch words
     /// are said for (m5).
     place: Place,
     /// The `id_slot` to write into the body: a slot the ledger chose for a request that named
-    /// none, on a launch that can be told which slot to take (R-M3-44). `None` is the client's own
+    /// none, on a launch that can be told which slot to take. `None` is the client's own
     /// body: a request that named its slot, a value the launch has none of, an engine that places
     /// its own requests, and a quota that names no places at all.
     splice: Option<u32>,
@@ -396,7 +396,7 @@ enum Opening {
     /// This claim opens the ledger: the first of its launch, whose words the event log says once.
     Fresh,
     /// The ledger of this launch stands, with the shape and the capacity of the **first** demand
-    /// of the epoch (R-M3-42): a later demand of the same epoch that reads another row changes
+    /// of the epoch: a later demand of the same epoch that reads another row changes
     /// nothing, so the tickets it holds and the places queued in it are never discarded.
     Kept,
     /// The ledger of this endpoint counts a **newer** launch, and this claim is of a generation
@@ -404,7 +404,7 @@ enum Opening {
     Stale,
 }
 
-/// The number of places a ledger allocates for the count a launch names (M-7): the count, capped
+/// The number of places a ledger allocates for the count a launch names: the count, capped
 /// at the connections this port may hold at once, so no catalog number can grow the gateway's
 /// memory past the requests it could ever run.
 fn bounded(count: u32) -> usize {
@@ -415,14 +415,14 @@ fn bounded(count: u32) -> usize {
 
 /// The end of a claim the launch has moved past: the gate's own stale-epoch cancellation, the same
 /// answer [`RequestPermit::try_start`] gives a ticket whose epoch is gone, which the port writes
-/// 503 `stale_authority` (R-M3-42). The place a claim took is given back by its guard on the way
+/// 503 `stale_authority`. The place a claim took is given back by its guard on the way
 /// out, so an ended wait leaves the line moving.
 fn stale_authority() -> GatewayError {
     GatewayError::Admission(AdmissionError::CancelledByAuthority)
 }
 
 /// The place one request won at the head of its line: the slot it came with, and the **ledger's**
-/// shape. A `Kept` ledger of the standing epoch numbers the places it was opened with (R-M3-42),
+/// shape. A `Kept` ledger of the standing epoch numbers the places it was opened with,
 /// and it is that shape — not the row this request happened to read — that decides whether a slot
 /// number rides the body: the splice and the queueing follow one ledger, never two (m2).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -434,7 +434,7 @@ struct Won {
 impl Place {
     /// The won place: the guard carries on as the request's ticket, and the slot it names rides
     /// the body the routing writes, on a launch the **ledger** numbers and for a request that named
-    /// no slot of its own (R-M3-44, m2).
+    /// no slot of its own (m2).
     fn into_ticket(self, at: &Claim, won: Won) -> Ticket {
         let splice = (won.admission == SlotAdmission::Pinned && at.demand.slot.unnamed())
             .then_some(u32::try_from(won.slot).unwrap_or(u32::MAX));
@@ -453,13 +453,13 @@ impl Slots {
     }
 
     /// The place of one request that has **its gate turn** in the ledger of its endpoint, and the
-    /// slot it came with (R-M3-49): the caller asks the gate for its turn first, so a request the
+    /// slot it came with: the caller asks the gate for its turn first, so a request the
     /// gate has not started never numbers a place here. `Ok(None)` is a launch the ledger puts no
     /// limit on. A request that must wait for its place waits here, counted as running by the gate
-    /// and holding its ticket, and **gives its place back the moment this future is dropped**
-    /// (R-M3-40): a line that is full is [`GatewayError::SlotsFull`], a wait outlasted is the
+    /// and holding its ticket, and **gives its place back the moment this future is dropped**:
+    /// a line that is full is [`GatewayError::SlotsFull`], a wait outlasted is the
     /// queue's own 504, and a claim the launch has moved past, or a permit the lifecycle has ended,
-    /// is the gate's cancellation at once (R-M3-42).
+    /// is the gate's cancellation at once.
     pub(super) async fn claim(
         self: &Arc<Self>,
         at: &Claim,
@@ -490,7 +490,7 @@ impl Slots {
     }
 
     /// Takes the place, and announces the ledger of a launch once: the row of the event log that
-    /// states what this endpoint admits, and in whose words (D-059 marks an emulated quota).
+    /// states what this endpoint admits, and in whose words (an emulated quota is marked).
     fn enter(
         self: &Arc<Self>,
         at: &Claim,
@@ -523,7 +523,7 @@ impl Slots {
     /// Opens the ledger of the launch `at` asks about and takes its place in the line, in one leaf
     /// read. A ledger is replaced only by a claim of a **newer** epoch; a claim of an older one is
     /// stale, and a demand of the epoch that stands keeps the shape, the capacity, the tickets and
-    /// the places of the first demand of that epoch (R-M3-42).
+    /// the places of the first demand of that epoch.
     fn open(&self, at: &Claim, capacity: usize) -> Result<Opening, GatewayError> {
         let mut ledgers = self.ledger.lock_recover();
         let fresh = match ledgers.entry(at.public) {
@@ -630,7 +630,7 @@ impl Slots {
     }
 
     /// The line this endpoint's ledger is holding, in the order it grants from, for the test that
-    /// reads the gate's ticket in it (R-M3-43).
+    /// reads the gate's ticket in it.
     #[cfg(all(test, unix))]
     pub(super) fn line(&self, public: Port) -> Vec<u64> {
         self.ledger
@@ -701,7 +701,7 @@ mod tests {
         )
     }
 
-    /// R-M3-43: the line is ordered by the **gate's ticket**, so two places that arrive in the
+    /// The line is ordered by the **gate's ticket**, so two places that arrive in the
     /// reverse of the gate's order are granted in the gate's order, and neither stalls under the
     /// serial native-cache rule.
     #[test]
@@ -735,7 +735,7 @@ mod tests {
         );
     }
 
-    /// R-M3-44: only a **pinned** launch is numbered by a client's `id_slot`, and only a number it
+    /// Only a **pinned** launch is numbered by a client's `id_slot`, and only a number it
     /// has. A count launch, a quota, a number out of the count, and a value that named no number
     /// all take the lowest free place.
     #[test]
@@ -759,7 +759,7 @@ mod tests {
         }
     }
 
-    /// R-M3-40: a place that leaves gives back the slot it took, and the line moves for the place
+    /// A place that leaves gives back the slot it took, and the line moves for the place
     /// behind it. A granted place leaves the queue with the grant, so a request that ends without
     /// ever being granted leaves nothing standing at the front of the line.
     #[test]
@@ -925,7 +925,7 @@ mod tests {
         );
     }
 
-    /// M-7: a catalog count above the connections the port may hold is a capacity the ledger caps,
+    /// A catalog count above the connections the port may hold is a capacity the ledger caps,
     /// so no launch argument can grow the gateway's memory.
     #[test]
     fn the_capacity_of_one_ledger_is_capped() {
@@ -943,7 +943,7 @@ mod tests {
         );
     }
 
-    /// R-M3-42: the ledger is **epoch-ordered**. A claim of an older epoch is stale and replaces
+    /// The ledger is **epoch-ordered**. A claim of an older epoch is stale and replaces
     /// nothing; a demand of the standing epoch keeps the ledger of the first demand, with the
     /// tickets it holds and the places it queued; and only a claim of a newer launch opens a new
     /// ledger.

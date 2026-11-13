@@ -4,7 +4,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 import { ready, settled } from './helpers.ts';
 
-// T-094 against the real DTOs (Task 26): an engine can report no request figures, and then the
+// T-094 against the real DTOs: an engine can report no request figures, and then the
 // screens say why and show what the gateway counted instead. This sweep opens every scenario on every
 // screen that can speak of requests and fails when a screen prints a bare "no requests" (or "0
 // requests"): the sentence that would tell a person nothing happened while the model is busy. It runs

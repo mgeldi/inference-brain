@@ -1,8 +1,8 @@
 //! Which catalog the window edits: the one the daemon on the socket names **now**.
 //!
-//! The daemon's catalog is the one truth (O-064), and a daemon can be reloaded, restarted or
+//! The daemon's catalog is the one truth, and a daemon can be reloaded, restarted or
 //! replaced onto another file at any time. So the core keeps one [`CatalogLink`]: it settles what
-//! a status says (`GET /status`'s `configuration`, T-09D) into the binding of the product service
+//! a status says (`GET /status`'s `configuration`) into the binding of the product service
 //! (`ProductService::bind`), and every reader of the catalog — the snapshot, the preview, the
 //! export, the preflight, the validation of a role, the writes — reads that binding. The link is
 //! fed by every status the poller sees, by the read of the start, and by the door of every write,
@@ -45,7 +45,7 @@ use std::sync::{Arc, Mutex};
 /// What a status says of the catalogs the daemon runs.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum Published {
-    /// No `configuration` at all: a daemon older than T-09D.
+    /// No `configuration` at all: a daemon too old to name its catalog.
     Older,
     /// A `configuration` whose `catalog_path` is `null` (or empty): the daemon loaded no catalog
     /// file.
@@ -134,7 +134,7 @@ pub(crate) enum Standing {
 /// Why a write is refused.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum Refusal {
-    /// The daemon answers, and is older than T-09D: it names nothing.
+    /// The daemon answers, and is too old to name its catalog: it names nothing.
     Older,
     /// The daemon answers and runs without a catalog file.
     NoCatalogFile,

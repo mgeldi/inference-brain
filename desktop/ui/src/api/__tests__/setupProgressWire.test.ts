@@ -5,7 +5,7 @@ import { JobSnapshotSchema } from '../schemas';
 import wire from '../wire/setup-progress.json';
 import { differences } from './deepWire';
 
-// T-09Z3 c: the progress of the one-button setup is the driver job's `setup`, and `wire/setup-progress.json` is
+// The progress of the one-button setup is the driver job's `setup`, and `wire/setup-progress.json` is
 // what the Rust types write for it (src/desktop/pair_setup_wire_tests.rs compares it with the types and
 // regenerates it). The reader is tolerant, so these tests require that every key and every value arrives
 // unchanged, and that no word of the chain reads as `unknown`.

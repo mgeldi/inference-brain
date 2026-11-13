@@ -4,7 +4,7 @@ import { BUILD_VERIFICATIONS, EngineFactsSchema } from '../engines';
 import { PINNED } from '../fixtureEngines';
 import enginesWire from '../wire/engines.json';
 
-// T-09J: the real window answers the Engines screen with two commands of the shell. `wire/engines.json`
+// The real window answers the Engines screen with two commands of the shell. `wire/engines.json`
 // is what the Rust types write for `engine_facts` (src/product/engine_facts/wire_tests.rs compares it
 // with the types and regenerates it), and these tests read it with the schema the Tauri API uses. The
 // reader is tolerant and fills defaults, which would hide a key the Rust side renamed, so each test

@@ -140,7 +140,7 @@ test.describe('the speed card', () => {
     await expect(card.getByText('tokens per second')).toBeVisible();
     await expect(card.getByText('Average')).toBeVisible();
     await expect(card.getByText('Peak')).toBeVisible();
-    // AA6: the hero and the read-out are the engine's per-request speed, token-weighted, with the
+    // The hero and the read-out are the engine's per-request speed, token-weighted, with the
     // context depth it was measured at — not the newest 5-second sample.
     await expect(card.getByRole('img', { name: /Answer speed, last 5\s?min: average 128, peak 128 tokens per second at ~2\.9K context/ })).toBeVisible();
     await expect(card.getByText('5 min ago')).toBeVisible();
@@ -393,7 +393,7 @@ test.describe('the memory card and the recent events', () => {
   });
 
   test('says the context is not reported when the engine reports none, in the Expert mode only', async ({ page }) => {
-    // WIN-296: the Simple mode has no row that only says nothing was reported.
+    // The Simple mode has no row that only says nothing was reported.
     await open(page, 'notel');
     await expect(page.getByRole('region', { name: 'Memory' }).getByText('not reported')).toHaveCount(0);
     await page.goto('/?scenario=notel&theme=dark&lang=en&mode=expert#/');

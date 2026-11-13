@@ -1,6 +1,6 @@
 //! What the public port counted of **one local day**: the requests of each name a client sent as
 //! `model`, and the routed switches (how many landed, the last one, how many a rule refused).
-//! The Roles screen reads it (T-09L); the wire type is `protocol::role_usage` and the read is
+//! The Roles screen reads it; the wire type is `protocol::role_usage` and the read is
 //! `GET /gateway/usage`.
 //!
 //! Start at [`RoleUsage`]: one leaf, [`RoleUsage::note_request`] at the gate's admission (the same
@@ -31,7 +31,7 @@
 //! The one exception is a port with `[settings].gateway_routing = "loaded"`, which serves a name
 //! the catalog has no row for with the model that runs: the map then holds that text of the
 //! client, which is what tells the owner what a client calls the model. Every name is cut by
-//! [`super::routing::echoed`], the one bound the port puts on client text it repeats (R-M3-36).
+//! [`super::routing::echoed`], the one bound the port puts on client text it repeats.
 //! As a second bound that does not rest on the exact matching of the routing table, a map holds at
 //! most [`MAX_NAMES`] names; a name past it is counted under [`OTHER_NAMES`], so the sum of a day
 //! stays the sum of its requests.
@@ -44,7 +44,7 @@
 //! day, the previous last switch) is dropped **after** it. The one allocation under it is the
 //! first sighting of a name, which is bounded by [`MAX_NAMES`]; the read copies the two maps once
 //! per publish. The switch's record is written on the host call's blocking task, which is why the
-//! pair the endpoint moved **from** travels in the guard that carries the fence (R-M3-21): nothing
+//! pair the endpoint moved **from** travels in the guard that carries the fence: nothing
 //! of the gate is read under this lock.
 
 use super::GatewayPorts;

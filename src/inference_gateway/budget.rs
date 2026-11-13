@@ -15,13 +15,13 @@
 //! chain that outlives the tree. That peak is **counted** from the body's own shape
 //! ([`parse_cost::count`]), not estimated by a multiplier: a fixed factor of the body's bytes is
 //! not an upper bound for a body of many tiny nodes. The counted peak is charged to the
-//! reservation of the body it is built from ([`Reservation::allowance`], BC-13) in the three parts
+//! reservation of the body it is built from ([`Reservation::allowance`]) in the three parts
 //! the preparation spends it in ([`ParseRoom`]): the tree and what dies with it, the identity the
 //! request's completion carries, and the identity the archive keeps live. Each part is given back
 //! by its own guard ([`ParseCharge`]), at the end of the thing it pays for, on every path the
 //! preparation ends by. The room is asked for **where the preparation will build the tree** — the
 //! host takes it after its launch and caching decision, and a request the archive does not serve
-//! is charged as the body it is (R-M3-54). No room for a peak that is to be spent means a
+//! is charged as the body it is. No room for a peak that is to be spent means a
 //! **refusal**: the request is answered the 503 of a full budget, with its body not forwarded, and
 //! no tree built.
 
@@ -171,8 +171,8 @@ impl BodyBudget {
     }
 
     fn take_share(&self, peer: IpAddr, more: usize) -> Result<(), GatewayError> {
-        // The share keys on the same /64 as the connection caps (BC-12, `peers::peer_key`, which
-        // canonicalizes a dual-stack socket's mapped address for both of them — M-11).
+        // The share keys on the same /64 as the connection caps (`peers::peer_key`, which
+        // canonicalizes a dual-stack socket's mapped address for both of them).
         let peer = super::peers::peer_key(peer);
         let mut held = self.held.lock_recover();
         let bytes = held.entry(peer).or_insert(0);
@@ -214,7 +214,7 @@ impl BodyBudget {
 /// pays for, the tree is built inside the closure, and the room is given back when the closure
 /// returns. This is the whole of the ordering of BC-13 in one call — the charge is taken before a
 /// byte of the tree exists, the tree has no scope wider than the parse, and the room leaves with
-/// it (M-1, I-3). A `None` room is a preparation that was given no room to spend, and runs the
+/// it (I-3). A `None` room is a preparation that was given no room to spend, and runs the
 /// parse with nothing charged.
 pub(crate) fn charged<T>(room: Option<ParseCharge>, parse: impl FnOnce() -> T) -> T {
     let _room = room;
@@ -263,7 +263,7 @@ impl Reservation {
 
     /// The handle this request's parsed tree is charged to: the same budget, the same share of
     /// the address that sent the body, and the cap checked against these bytes plus the tree's.
-    /// It travels into the host's preparation of the request's conversation (BC-13), where the
+    /// It travels into the host's preparation of the request's conversation, where the
     /// tree is built and dropped, and the peak is handed back by the guard the charge returns
     /// ([`Allowance::tree`]). It is deliberately not a second reservation: one request has one
     /// place in the budget, the peak of a body and its tree is bounded by the one cap that
@@ -758,7 +758,7 @@ mod tests {
 
     /// The ordering of BC-13 in the one call that owns it: [`charged`] runs the parse **inside**
     /// the room that was taken for its peak, so the room stands while the tree stands and is given
-    /// back when the parse returns — not when the preparation that called it does (M-1, I-3). The
+    /// back when the parse returns — not when the preparation that called it does (I-3). The
     /// tree of a client's body has no wider scope in the preparation than the parse that built it.
     #[test]
     fn the_parse_runs_inside_its_room_and_the_room_leaves_with_the_parse() {
@@ -985,7 +985,7 @@ mod tests {
 
     /// The same rule on a dual-stack socket: an IPv4-mapped `::ffff:` address of a body is keyed
     /// with the IPv4 address it maps, so the body's charge and the charge of its parsed tree land
-    /// on one share (R-M3-47, M-11).
+    /// on one share.
     #[test]
     fn a_mapped_address_pays_its_tree_charge_on_the_share_of_its_ipv4() {
         let mapped = IpAddr::from(Ipv6Addr::new(0, 0, 0, 0, 0, 0xffff, 0x0a00, 0x01));
@@ -1010,7 +1010,7 @@ mod tests {
         assert_eq!(budget.addresses_holding(), 0);
     }
 
-    /// BC-12: the per-address share keys on the same /64 as the connection caps. The temporary
+    /// The per-address share keys on the same /64 as the connection caps. The temporary
     /// addresses of one IPv6 /64 fill one share, not one share each, and the bytes held by the
     /// /64 are what the reservation hands back.
     #[test]

@@ -1,4 +1,4 @@
-//! The recommended model + engine pair (T-09Z3): which model to offer with which engine on this PC,
+//! The recommended model + engine pair: which model to offer with which engine on this PC,
 //! computed in the library and not in the window, as the engine ranking is (R2-1). For each purpose
 //! (everyday use, coding) the top pair, up to three alternatives with the role each plays, and the
 //! pair that must be set up by hand.

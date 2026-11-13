@@ -84,7 +84,7 @@ pub(crate) enum CredentialError {
     /// exited 1 with an empty stdout *and* an empty stderr; on Windows `CredReadW` failed with
     /// `ERROR_NOT_FOUND`. This is the only answer that says the credential is not stored; every
     /// other failure is [`Self::Unreadable`], because a locked, unreachable, or failing keyring
-    /// must never be read as an empty one (R-M3-48: the gateway's token is not regenerated on a
+    /// must never be read as an empty one (the gateway's token is not regenerated on a
     /// read error). One variant for both stores, because the daemon's first start and the
     /// operator's door ask the **same question** on Windows as on Linux, and a Windows read that
     /// was refused must not answer it (N-1).
@@ -496,7 +496,7 @@ fn get_within(name: &str, _timeout: Duration) -> Result<String, CredentialError>
     windows_get(name)
 }
 
-/// What a failed `secret-tool lookup` says (R-M3-48): **only** the tool's bare exit 1, with
+/// What a failed `secret-tool lookup` says: **only** the tool's bare exit 1, with
 /// nothing on either stream, is "no such item". Anything else — another code, a signal, text on
 /// stderr — is a keyring that could not be asked, and the caller must not treat it as an empty
 /// one. The detail is the tool's own message and the code it left; stdout is never read here, and
@@ -657,7 +657,7 @@ fn windows_get(name: &str) -> Result<String, CredentialError> {
 /// is `secret-tool lookup`'s bare exit 1 with nothing on either stream), which is the store's
 /// `Missing`; and every `Err`, a store that **could not be asked**, which is `Unreadable` on every
 /// platform. The two answers are never the same, and a caller that confuses them generates a
-/// gateway token over a refusal and overwrites the value the clients hold (R-M3-48, N-1) — so the
+/// gateway token over a refusal and overwrites the value the clients hold (N-1) — so the
 /// split is one function, portable, and `a_refused_read_is_no_missing_item_on_either_store` pins it
 /// where it runs: the FFI that decides `Ok(None)` from `Err` is the Windows target's to compile.
 #[cfg(any(windows, test))]

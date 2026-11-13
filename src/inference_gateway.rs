@@ -6,18 +6,18 @@
 //! A request is read whole before it is admitted (`body`), so a slow client holds a connection,
 //! which is capped, and never a queue place; its body's memory is bounded across all connections
 //! (`budget`) and per address (`peers`: the cap is the peer's **own** address — `::1` and a mapped
-//! `::ffff:127.0.0.1` are this machine; only a non-loopback IPv6 peer is keyed by its /64, R-M3-47).
-//! The host's tree is charged beside the body (`parse_cost`, BC-13); no tree, no charge (R-M3-54).
+//! `::ffff:127.0.0.1` are this machine; only a non-loopback IPv6 peer is keyed by its /64).
+//! The host's tree is charged beside the body (`parse_cost`); no tree, no charge.
 //! A request's `model` is routed between the body and the admission (`routing`); the head check of
 //! `auth` runs **before the body is read** (token, `Host`, `Origin` — R-8, BC-11; a port whose
-//! keyring gave no token answers 503 to everyone, R-M3-48), and a name the port does not answer for
+//! keyring gave no token answers 503 to everyone), and a name the port does not answer for
 //! is the switch (`switching`) — **one place** in the switch window, taken atomically when the
-//! attempt opens (R-M3-46), then fence on the hibernation `State`, drain on leaf reads of the gate,
+//! attempt opens, then fence on the hibernation `State`, drain on leaf reads of the gate,
 //! the host called once per round on a blocking thread, and the ticket taken after the switch,
 //! under the epoch it moved. The port answers its health (`reply`) and its list and document
-//! (`model_list`, BC-05, R-M3-30) itself; a client that stops reading is cut off (`client_socket`),
+//! (`model_list`) itself; a client that stops reading is cut off (`client_socket`),
 //! the caps are in `limits`, `relay` and `forward` carry a backend's answer, and `slots` counts it
-//! (R-9, BC-10) at the place `pinning` wrote in; every answer has one shape.
+//! (R-9) at the place `pinning` wrote in; every answer has one shape.
 //!
 //! Lock order: the host's lifecycle lock (the Supervisor lock), held by callers of `ensure_host`
 //! and inside every `GatewayHost` call, is outermost. The routed switch's fence is the
@@ -157,12 +157,12 @@ pub(crate) struct GatewayPorts {
     limits: Limits,
     budget: Arc<BodyBudget>,
     peers: Arc<PeerCounts>,
-    /// The slot ledger (R-9, BC-10): what each endpoint admits at once, downstream of the gate's
+    /// The slot ledger (R-9): what each endpoint admits at once, downstream of the gate's
     /// admission. A leaf, taken for one statement and never across an `.await`.
     slots: Arc<Slots>,
-    /// What the port counted of the requests it proxied (`counters`, T-094): a leaf.
+    /// What the port counted of the requests it proxied (`counters`): a leaf.
     counters: Arc<RequestCounters>,
-    /// The current local day's requests per name and routed switches (`role_usage`, T-09L): a leaf.
+    /// The current local day's requests per name and routed switches (`role_usage`): a leaf.
     role_usage: Arc<RoleUsage>,
     host: Weak<dyn GatewayHost>,
     admission: Hibernation,
@@ -178,9 +178,9 @@ pub(crate) struct GatewayPorts {
     switch_backoffs: Arc<switching::Backoffs>,
     switch_fences: Arc<Mutex<Vec<u64>>>,
     switch_starts: Arc<Mutex<Vec<u64>>>,
-    /// The head policy of every request (`auth`, T-043), built once, read, never locked.
+    /// The head policy of every request (`auth`), built once, read, never locked.
     auth: Arc<Auth>,
-    /// The global routed-switch rate limit (R-M3-38): a leaf, one statement, no `.await`.
+    /// The global routed-switch rate limit: a leaf, one statement, no `.await`.
     switch_limit: Arc<SwitchLimit>,
 }
 #[derive(Debug)]
@@ -317,7 +317,7 @@ impl GatewayPorts {
         });
         previous.host
     }
-    /// The publish rule of `auth` on the addresses a bind resolved (D-003, BC-11, M-12): an open
+    /// The publish rule of `auth` on the addresses a bind resolved: an open
     /// port is bound on the loopback only. [`Self::take_over`] asks it for **every** path — the
     /// bind of `ensure_host` and the hand-over of `serve_on` — before the old listener moves, and
     /// `bind_public` asks it again at the bind, because the path that puts a previous listener
@@ -343,7 +343,7 @@ impl GatewayPorts {
             .map_err(|source| ListenError::bind(host, public, source))?;
         self.attach(listener, host, public, private)
     }
-    /// Puts a previous listener back on the host it served; the publish rule is at the bind (M-12).
+    /// Puts a previous listener back on the host it served; the publish rule is at the bind.
     fn restore_previous(&self, host: &str, public: Port, private: Port) -> Result<(), ListenError> {
         let addresses = resolve_public_host(host, public)?;
         let listener = self.bind_public(host, &addresses, public, private)?;
@@ -422,9 +422,9 @@ struct ConnectionContext {
     bound_host: Arc<str>,
     /// The canonical peer address of the connection (`auth`, `peers` BC-12).
     peer: IpAddr,
-    /// The head policy, shared by every connection of every listener (`auth`, T-043).
+    /// The head policy, shared by every connection of every listener (`auth`).
     auth: Arc<Auth>,
-    /// The gateway's global switch rate limit (R-M3-38, `switch_limit`).
+    /// The gateway's global switch rate limit (`switch_limit`).
     switch_limit: Arc<SwitchLimit>,
     host: Weak<dyn GatewayHost>,
     admission: Hibernation,
@@ -629,7 +629,7 @@ async fn serve(
     context: &ConnectionContext,
 ) -> Result<Response<ProxyBody>, GatewayError> {
     let admission = &context.admission;
-    // The head check (T-043, BC-11, R-8, R-M3-48): before the body is read, so a peer the port
+    // The head check (R-8): before the body is read, so a peer the port
     // will not serve never charges the budget, queues, or dials the backend.
     if let Err(refusal) = context.auth.check(req.headers(), &context.bound_host) {
         context.notices.report(
@@ -643,7 +643,7 @@ async fn serve(
     classify(req.method(), &path, admission)?;
     body::refuse_declared(req.body(), context.limits.body_bytes)?;
     // The port's own routes, decided before anything is routed, with no body read: its list, and
-    // everything strictly below it (`model_list`, BC-05, R-M3-30).
+    // everything strictly below it (`model_list`).
     if let Some(response) = model_list::own_route(req.method(), &path, context).await {
         return Ok(response);
     }
@@ -672,7 +672,7 @@ async fn serve(
 }
 /// The request after its body is in: the route, the switch it asked for, the admission, the gate's
 /// turn, the ledger's place, the host's preparation of its conversation, and the forward. The route
-/// comes first, the switch before the ticket, and the ticket's turn before the place (R-M3-49).
+/// comes first, the switch before the ticket, and the ticket's turn before the place.
 async fn deliver(
     mut parts: hyper::http::request::Parts,
     mut bytes: Bytes,
@@ -689,14 +689,14 @@ async fn deliver(
         routing::keep_length(&mut parts, &bytes);
     }
     // The launch the switch made moved the epoch on purpose; the landing checks the pair it
-    // switched to, and a launch that ended before it was ready is this switch failing (WIN-197).
+    // switched to, and a launch that ended before it was ready is this switch failing.
     if let Some(target) = &routed.switch {
         switch_landing::switch(context, target, routed.name.as_deref()).await?;
     }
     let (mut permit, meter) =
         counters::admit_metered(context, &parts, routed.epoch, routed.name.as_deref())?;
-    // The gate's turn, then the ledger's place (R-M3-49); the place is this future's guard and
-    // both it and the ticket end at the backend's upstream EOF (R-9, R-M3-40, R-M3-43).
+    // The gate's turn, then the ledger's place; the place is this future's guard and
+    // both it and the ticket end at the backend's upstream EOF (R-9).
     routing::take_turn(permit.as_mut(), context)
         .await
         .map_err(|error| switch_landing::after_wait(context, routed.switch.as_ref(), error))?;

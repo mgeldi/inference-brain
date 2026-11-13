@@ -1,6 +1,6 @@
 // The ways out of a refused start, each one checked before it is offered. Nothing here is promised
 // from the figures of the refusal alone: "less memory" is the largest memory the profile preview
-// (Task 10) says fits now, "part in system memory" is the engine's own placement as the preview
+// says fits now, "part in system memory" is the engine's own placement as the preview
 // reads it, and "ask the holding app" exists only when a hook is set up that applies to the model.
 // A way that cannot be taken stays in its place and says why (a `locked` way), in words the screen
 // writes from these reasons: the refusal's code is worded by the window, and a code it has no words

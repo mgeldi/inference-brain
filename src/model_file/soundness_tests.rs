@@ -1,4 +1,4 @@
-//! WIN-210: an empty file, a text file named `.gguf` and a GGUF cut off inside its tensor data are
+//! An empty file, a text file named `.gguf` and a GGUF cut off inside its tensor data are
 //! told apart from a whole one by the header and the tensor table alone.
 
 use super::soundness::{FileFault, fault_of};

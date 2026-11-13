@@ -42,8 +42,7 @@
 //! listeners, including the moment in which one of them is closed and bound again. The pool
 //! reaches no further: it says nothing about a process that ignores it, and a listener inherited
 //! across a `fork` by a parallel test of the same process keeps its port whatever its number is,
-//! so that recorded cause of the rebind flake is not proven fixed by it (tracker `T-018` stays
-//! open). A pair whose slices are all claimed by someone else — the process-global pool of one
+//! so that recorded cause of the rebind flake is not proven fixed by it. A pair whose slices are all claimed by someone else — the process-global pool of one
 //! test binary claims a slice for every 50 ports it draws, and to `flock` a second open
 //! description of one lock file is a second holder, in the same process — falls back to the band
 //! ports of the slices it does not hold, as [`Pool::reserve`] does, and is never a pair it handed
@@ -480,7 +479,7 @@ impl Pool {
     /// `testkit::ports_tests::an_exhausted_band_panics_instead_of_repeating_a_pair`. The two known
     /// leaks are unchanged: a public half marked and lost at the private mark costs this pool one
     /// number of the band, and a listener inherited across a `fork` by a parallel test holds its
-    /// port whatever its number is (tracker `T-018` stays open).
+    /// port whatever its number is (the flake is not closed).
     pub(crate) fn try_reserve_pair(&self) -> Option<(u16, u16)> {
         while let Ok(drawn) =
             self.pair_drawn
@@ -639,7 +638,7 @@ pub(crate) fn reserve_gateway_port() -> u16 {
 /// it guarantees: a process that ignores the pool takes a number of the band as easily as one
 /// outside it, and a listener inherited across a `fork` by a parallel test of this process holds
 /// its port whatever its number is, so the recorded fork cause of the rebind flake is not proven
-/// fixed by this (tracker `T-018` stays open).
+/// fixed by this (the flake is not closed).
 pub(crate) fn reserve_gateway_port_claimed(claimed: bool) -> u16 {
     // why: one function and a `bool`, not two functions: the integration-test crates include
     // this file with `#[path]` and call only `reserve_gateway_port`, so an entry point that only

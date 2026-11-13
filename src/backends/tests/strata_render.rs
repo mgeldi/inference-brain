@@ -1,4 +1,4 @@
-//! Strata and PolyStrata render the typed knobs of a row (Task 33): an unedited row renders the
+//! Strata and PolyStrata render the typed knobs of a row: an unedited row renders the
 //! bytes it always did, a lifted row is the same launch in the adapter's normal form, Strata keeps
 //! hoisting its expert-profile kind and its vision options out of the policy, the slots become one
 //! `--batch` and never the server's `--parallel`, and a typed knob the engine has no option for

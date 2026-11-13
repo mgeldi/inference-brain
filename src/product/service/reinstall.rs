@@ -1,5 +1,5 @@
 //! Installing the version a runtime is registered with again: the tested build replaces the one in
-//! its folder (WIN-258).
+//! its folder.
 //!
 //! "Reinstall tested version" asks for the install of the very version the runtime runs, into the
 //! very folder its registration names. The install refused that folder as one "a registered runtime

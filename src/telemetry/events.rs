@@ -162,7 +162,7 @@ event_kinds! {
     ConversationLegacyImport = "conversation_legacy_import",
     HibernationBlocked = "hibernation_blocked",
     /// The hibernation preferences of an earlier build were moved to where the file lives now, or
-    /// could not be (WIN-253).
+    /// could not be.
     HibernationPolicyMoved = "hibernation_policy_moved",
     // ---- telemetry, history and crash bundles
     ModelTelemetryUnavailable = "model_telemetry_unavailable",
@@ -195,27 +195,27 @@ event_kinds! {
     GatewayBodyBudgetFull = "gateway_body_budget_full",
     GatewayRequestRouted = "gateway_request_routed",
     /// The slot ledger of an endpoint, stated once per launch: the capacity it admits, and the
-    /// shape the row derived (R-9, BC-10). A pool's quota is the gateway's own standing, and this
-    /// is the row that says so (D-059).
+    /// shape the row derived (R-9). A pool's quota is the gateway's own standing, and this
+    /// is the row that says so.
     GatewaySlotsAdmitted = "gateway_slots_admitted",
     GatewaySwitched = "gateway_switched",
     GatewaySwitchFailed = "gateway_switch_failed",
-    /// A request of the public port came with no bearer token, or not this port's (T-043, R-8).
+    /// A request of the public port came with no bearer token, or not this port's (R-8).
     /// Throttled by the notices gate: a client that can reach the port can cause these.
     GatewayAuthRejected = "gateway_auth_rejected",
-    /// A request came with a `Host` or an `Origin` that names no address of the port (R-M3-39,
+    /// A request came with a `Host` or an `Origin` that names no address of the port (
     /// BC-11): the shape of a DNS-rebinding attempt. Throttled like the token refusals.
     GatewayHostForbidden = "gateway_host_forbidden",
     /// A request of the public port met a port that holds no token to check it against, because
-    /// the keyring could not be read when the daemon started (R-M3-48): every request is turned
+    /// the keyring could not be read when the daemon started: every request is turned
     /// away, and this says so, throttled like the token refusals. Its own kind, so that a window
     /// can word it apart from a client that sent no valid key.
     GatewayTokenUnavailable = "gateway_token_unavailable",
     /// The gateway's bearer token and the keyring: stored on a genuine first start, and — for a
     /// keyring that could not be read, or that refused the store — one `Error` event that says the
-    /// port answers 503 `gateway_token_unavailable` to every request (R-M3-48: no token is drawn
+    /// port answers 503 `gateway_token_unavailable` to every request (no token is drawn
     /// on a read error, and none is kept in memory when the store failed). The event names the
-    /// keyring and the credential, **never** the value (T-043).
+    /// keyring and the credential, **never** the value.
     GatewayTokenKeyring = "gateway_token_keyring",
 }
 

@@ -1,8 +1,8 @@
-//! The gateway's two reads of the published side (T-094, T-09L): the `request_telemetry` key of
-//! the status (T-094), and the `role_usage` document of `GET /gateway/usage` (T-09L). Both are
+//! The gateway's two reads of the published side: the `request_telemetry` key of
+//! the status, and the `role_usage` document of `GET /gateway/usage`. Both are
 //! the port's own counts, read from its leaf; neither is kept here.
 //!
-//! The original subject (T-094): what the running model's backend
+//! The original subject: what the running model's backend
 //! kind declares about its request telemetry, beside what the public inference port counted of the
 //! requests it proxied to that model. The kind's declaration is `backend_kind::telemetry`, the
 //! counts are the gateway's (`inference_gateway::counters`); the wire type is

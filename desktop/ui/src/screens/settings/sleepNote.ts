@@ -1,7 +1,7 @@
 // What "Sleep when idle" does for the model that runs now, in the daemon's own terms: whether it
 // sleeps by a plain unload (its launch cannot keep its conversation), stays loaded by the policy, or
 // is held off for a reason the daemon names. Nothing is said while the switch is off, while no
-// model is loaded, or when the model sleeps with its conversation kept (WIN-218).
+// model is loaded, or when the model sleeps with its conversation kept.
 import type { Status } from '../../api';
 
 type Hibernation = Status['hibernation'];

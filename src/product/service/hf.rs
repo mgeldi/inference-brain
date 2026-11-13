@@ -1,5 +1,5 @@
 //! The Hugging Face GGUF client: the hub calls the product service makes on a person's behalf
-//! (T-058a, D-020) — search, the files of a repository with quant, size, licence and the checksum
+//! — search, the files of a repository with quant, size, licence and the checksum
 //! the hub publishes, and a download that reports progress, can be cancelled and resumes a
 //! connection that dropped.
 //!

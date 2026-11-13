@@ -25,7 +25,7 @@ import {
   speedWords,
 } from '../pairWords';
 
-// T-09Z3: every code of a pair has words in both languages, the numbers go through the formatters of
+// Every code of a pair has words in both languages, the numbers go through the formatters of
 // the language, and an estimate is never a number.
 
 const en = createI18n('en');
@@ -122,7 +122,7 @@ describe('the speed', () => {
     expect(speedWords(en, measured, true)).toBe('118.4 tokens/s · measured on the same hardware with build b11200');
     expect(speedWords(en, { ...measured, tokens_per_second: 96, build_differs: false }, true)).toBe('96 tokens/s · measured on the same hardware');
     expect(speedWords(en, measured, true, 'curated')).toBe('118.4 tokens/s · comparison measurement with build b11200');
-    // WIN-173: a build the person gets, named with its flavour, is not "another build".
+    // A build the person gets, named with its flavour, is not "another build".
     const same = { ...measured, build_differs: false, flavour: 'cuda-13.4' };
     expect(speedWords(de, same, true)).toBe('118,4 Tokens/s · gemessen auf gleicher Hardware');
   });

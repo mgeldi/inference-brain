@@ -1,4 +1,4 @@
-//! What the window can set on a Strata or PolyStrata row (md1): the memory of one request
+//! What the window can set on a Strata or PolyStrata row: the memory of one request
 //! (`context_per_slot`, the engine's `--max-context`, which the adapter writes from the row) and the
 //! thinking level (`reasoning.mode`, the engine's `--reasoning-effort`). Both go through the typed
 //! profile edit that every other knob takes: the same lift, the same render. What stays out is

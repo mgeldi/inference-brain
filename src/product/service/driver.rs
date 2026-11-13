@@ -1,4 +1,4 @@
-//! The driver job of the one-button setup (T-09Z3): what the service lends the chain
+//! The driver job of the one-button setup: what the service lends the chain
 //! (`pairs::run_setup`), which a process other than the service runs (the desktop core).
 //!
 //! The chain is a composition of the service's own actions, so its job is a job of the store like

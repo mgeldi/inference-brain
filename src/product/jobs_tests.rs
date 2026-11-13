@@ -61,7 +61,7 @@ fn a_new_job_is_queued_with_a_unique_id_and_shares_the_store_with_its_clones() {
 
 #[test]
 fn a_download_of_several_parts_counts_against_their_sum() {
-    // WIN-168: an engine of two archives showed "446.1 of 637.3 MB", then "383.3 of 383.3 MB": each
+    // An engine of two archives showed "446.1 of 637.3 MB", then "383.3 of 383.3 MB": each
     // part's download reported its own size as the total.
     let store = JobStore::default();
     let job = new_job(&store, "Install PolyStrata");
@@ -379,7 +379,7 @@ fn a_job_that_finishes_late_is_kept_and_the_one_that_finished_first_goes() {
     );
 }
 
-// --- the driver job of the one-button setup (T-09Z3) ----------------------------------------------
+// --- the driver job of the one-button setup ----------------------------------------------
 
 use super::pairs::{PartState, SetupPart, SetupProgress, SkipBecause};
 

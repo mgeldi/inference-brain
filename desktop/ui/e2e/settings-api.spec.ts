@@ -39,7 +39,7 @@ interface Fixture {
 /** Opens Settings in the fixture and waits for the API section to be drawn. */
 async function open(page: Page, query: string, theme: 'dark' | 'light' = 'dark'): Promise<void> {
   await page.emulateMedia({ colorScheme: theme });
-  // The section's routes, socket and commands are Expert's (WIN-257): the tests read them there.
+  // The section's routes, socket and commands are Expert's: the tests read them there.
   await page.goto(`/?${query}${query.includes('mode=') ? '' : '&mode=expert'}&theme=${theme}#/settings`);
   await ready(page);
   await expect(page.locator('#api')).toBeVisible();

@@ -7,7 +7,7 @@ import { loadScenario } from '../fixtureData';
 import { SCENARIO_NAMES } from '../fixtureOptions';
 import { StatusSchema } from '../schemas';
 
-// T-094 against the real DTOs (Task 26): the contract tests of Task 4 on the goldens that carry the
+// T-094 against the real DTOs: the contract tests of Task 4 on the goldens that carry the
 // request telemetry. The daemon's golden of an engine that reports no figures and the dashboard of
 // the TUI fixtures (which the daemon's own contract test holds to its keys) are what the `notel`
 // scenario must look like; the product snapshot of every scenario states what each kind declares.

@@ -6,7 +6,7 @@
 //! (`limits::MAX_CONNECTIONS_PER_PEER`); the clients on this machine, a swarm of agents behind one
 //! loopback address, are bounded by the cap on all connections alone.
 //!
-//! Two questions, answered in that order (R-M3-47): **which cap** applies, read off the peer's own
+//! Two questions, answered in that order: **which cap** applies, read off the peer's own
 //! canonical address (`::1` and an IPv4-mapped `::ffff:127.0.0.1` are this machine, and keeping
 //! them under the peer cap was the regression this rule fixes); and **who shares** it, the /64 key
 //! of BC-12, which moves a non-loopback IPv6 client into its prefix so that a host rotating its
@@ -46,11 +46,11 @@ impl PeerCounts {
         peer: IpAddr,
         limits: &Limits,
     ) -> Result<PeerSlot, usize> {
-        // R-M3-47: the **peer's own address** decides which cap applies, before any keying: the
+        // The **peer's own address** decides which cap applies, before any keying: the
         // clients of this machine — `127.0.0.1`, `::1`, and an IPv4-mapped loopback, which is not
         // `is_loopback` until it is canonicalized — keep the loopback cap. Then the counts key on
         // [`peer_key`]: an IPv4 client of a dual-stack socket as its own address, and a moving
-        // non-loopback IPv6 client as one /64 (BC-12).
+        // non-loopback IPv6 client as one /64.
         let canonical = peer.to_canonical();
         let limit = if canonical.is_loopback() {
             limits.loopback_connections
@@ -95,11 +95,11 @@ impl Drop for PeerSlot {
 }
 
 /// The key a remote address counts under: an IPv4 address — a mapped one canonicalized to it
-/// first (M-11) — as itself, and an IPv6 address as the **/64** it lives in (BC-12). A client
+/// first — as itself, and an IPv6 address as the **/64** it lives in. A client
 /// that rotates its temporary addresses is one client: the caps of this port — the open
 /// connections here, the body share in `budget` — key on the same /64, so the same prefix
 /// cannot buy itself a new allowance by changing its address. The key says **who shares a cap**;
-/// which cap that is is decided from the peer's own address, before this keying (R-M3-47).
+/// which cap that is is decided from the peer's own address, before this keying.
 pub(super) fn peer_key(address: IpAddr) -> IpAddr {
     match address.to_canonical() {
         IpAddr::V4(v4) => IpAddr::V4(v4),
@@ -131,7 +131,7 @@ impl Refusal {
         }
     }
 
-    /// The `code` of that answer, which says which of the two caps was reached (BC-01).
+    /// The `code` of that answer, which says which of the two caps was reached.
     pub(super) fn code(self) -> GatewayCode {
         match self {
             Self::Total => GatewayCode::ConnectionsFull,
@@ -218,7 +218,7 @@ mod tests {
         drop(first);
     }
 
-    /// R-M3-47: the peer's **own** address decides the cap, and only a non-loopback IPv6 peer is
+    /// The peer's **own** address decides the cap, and only a non-loopback IPv6 peer is
     /// moved into its /64. A client of `::1` — the address a dual-stack `localhost` bind answers
     /// first — is a client of this machine and keeps the loopback cap, and so is an IPv4-mapped
     /// loopback (`::ffff:127.0.0.1`), which is not `is_loopback` before it is canonicalized.
@@ -267,10 +267,10 @@ mod tests {
         drop(far_one);
     }
 
-    /// M-11: the key canonicalizes on its own, so a caller that hands it the peer as the socket
+    /// The key canonicalizes on its own, so a caller that hands it the peer as the socket
     /// saw it — an IPv4 client of a dual-stack socket, mapped — lands on the same key as the
     /// plain IPv4 address. The loopback decision is **not** here: `admit` reads it off the
-    /// peer's own address before the /64 (R-M3-47).
+    /// peer's own address before the /64.
     #[test]
     fn the_key_canonicalizes_first_and_an_ipv6_address_is_its_sixty_four() {
         let mapped = IpAddr::from(std::net::Ipv4Addr::new(10, 0, 0, 1).to_ipv6_mapped());
@@ -289,7 +289,7 @@ mod tests {
         );
     }
 
-    /// BC-12: a moving IPv6 client is one address. The counts key on the **/64**, so the
+    /// A moving IPv6 client is one address. The counts key on the **/64**, so the
     /// temporary addresses of one subnet — the clients of a whole LAN segment — share one cap,
     /// and a host that changes its address gains no new places.
     #[test]

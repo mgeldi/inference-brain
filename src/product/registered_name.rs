@@ -10,7 +10,7 @@
 //!
 //! A name the person typed stands: only the file's own name (or none) is replaced. A file of another
 //! size, another repository, or a folder that is not the repository's, is no library file; its row is
-//! named readably all the same (WIN-175): the name the GGUF header states (`general.name`), else the
+//! named readably all the same: the name the GGUF header states (`general.name`), else the
 //! name of the repository the row names, else the file's or folder's name without the quantisation
 //! and shard words at its end (`Qwen3.5-2B-Q4_K_M` is `Qwen3.5-2B`).
 //!
@@ -65,7 +65,7 @@ fn is_file_name(name: &str, artifact: &Path) -> bool {
 
 /// The name the window proposes for the file or folder `artifact` a person chose, before it is
 /// added: the name the row gets when the proposal is kept (the library candidate's label, else
-/// [`readable_name`]), so that the dialog and the card say one name (WIN-175).
+/// [`readable_name`]), so that the dialog and the card say one name.
 pub fn proposed_name(artifact: &Path) -> String {
     library_offer(artifact, None).map_or_else(
         || readable_name(artifact, None),

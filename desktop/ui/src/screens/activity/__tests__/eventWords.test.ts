@@ -9,7 +9,7 @@ import { createI18n, de as deCatalog, en as enCatalog, type Catalog } from '../.
 import { recentEvents } from '../../home/recent';
 import { eventRows } from '../events';
 
-// AA2 (owner findings 2026-11-05): the events a person is shown have words of their own, from the
+// The events a person is shown have words of their own, from the
 // typed kind, in both languages, and an icon that follows the meaning. What is an internal
 // diagnostic (a startup marker, where a process was placed, the per-request bookkeeping of the port)
 // is no event at all: it stays in the logs. A row whose event has finished never spins.
@@ -99,7 +99,7 @@ describe('every kind of the daemon\'s event log', () => {
     }
     expect(wordsOf('prompt_cache_restored')?.icon).toBe('info');
     expect(wordsOf('prompt_cache_saved')?.icon).toBe('info');
-    // WIN-261: a save the engine refused is a warning, never "memory saved".
+    // A save the engine refused is a warning, never "memory saved".
     expect(wordsOf('prompt_cache_saved', 'warn')).toEqual({ icon: 'warn', title: 'activity.events.kinds.conversationNotSaved' });
     expect(wordsOf('model_stopped')?.icon).toBe('stopped');
     expect(wordsOf('model_exited_unexpected')?.icon).toBe('failed');

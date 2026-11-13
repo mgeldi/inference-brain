@@ -112,7 +112,7 @@ const REQUESTS: Readonly<Record<string, number>> = {
 const LAST_FROM = 'borealis-27b';
 const LAST_TO = 'aster-35b-a3b';
 
-/** What the daemon counts, in the shape the daemon answers (T-09L): requests per role and the day's
+/** What the daemon counts, in the shape the daemon answers: requests per role and the day's
  * routed switches. The mockup's figures, and nothing else of it changes: the counts that stand since
  * the start are the day's, because the fixture has one day. */
 export function fixtureUsage(roles: RoleTable, now: number): RoleUsage {

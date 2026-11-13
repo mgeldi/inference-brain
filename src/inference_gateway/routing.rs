@@ -20,7 +20,7 @@
 //! From a view that has rows, a request is routed: [`scan`] reads the top level of the body the
 //! gateway owns (`model`, `stream`, `id_slot`) and reads every other member's value past without
 //! building it, and [`route`] applies the table of `docs/control-api.md` to what it read. The
-//! `id_slot` is read as the three shapes the ledger acts on (R-M3-44), and the number the ledger
+//! `id_slot` is read as the three shapes the ledger acts on, and the number the ledger
 //! chose is written into the body by `pinning`, not here. The scan
 //! is for a body that is JSON: one its `Content-Type` declares — `application/json`, or any
 //! structured type of the `application` tree whose subtype ends in `+json` with a name in front of
@@ -32,13 +32,13 @@
 //! that is JSON and cannot be read is the 400.
 //!
 //! The key, the alias, the served id **and the role name** name a model, in that order (R-7,
-//! BC-08). A **served id shared by several rows is a family name** (R-M3-59): a request naming
+//! BC-08). A **served id shared by several rows is a family name**: a request naming
 //! it is served by the model that runs (or would wake) when that model is one of the rows
 //! sharing the id — no switch, no mode change —, while a stranger runs the name resolves to
-//! the member that aliases the id — the family's preferred member (R-M3-59b) — and to the
+//! the member that aliases the id — the family's preferred member — and to the
 //! catalog's default when no member aliases it and it is of the family, and by nothing else;
 //! a name the port does not have is a 404 with the public list beside it; a routable name
-//! that is not the model this port answers for is the switch (BC-03), and the mode a role asked
+//! that is not the model this port answers for is the switch, and the mode a role asked
 //! for rides that switch to the launch the host starts; a role mode the model it names cannot
 //! apply is a 409 `mode_not_applied`, written by the port before it fences anything (R-7); and a
 //! request that names no model is the model this port answers for — the one that is
@@ -50,14 +50,14 @@
 //! with the rows it builds.
 //!
 //! What the port answers for is a **pair**: the model key, and the mode when the name is a role
-//! that asks one (R-M3-34). A plain key asks for no mode, and the request is served by the mode of
+//! that asks one. A plain key asks for no mode, and the request is served by the mode of
 //! the launch that runs — nothing restarts for a name that asks nothing — and a role that asks the
 //! same model in another mode names a pair this port does not answer for, which is the switch that
 //! carries the mode. The row's `mode` is the fact the table reads, and `switching` reads the pair
 //! the same way at its peek and at the fence.
 //!
 //! After the ticket comes the gate's **turn** ([`take_turn`]) and only then the ledger
-//! (`inference_gateway::slots`, R-9, R-M3-49): the claim is made on the permit's epoch, for a
+//! (`inference_gateway::slots`, R-9): the claim is made on the permit's epoch, for a
 //! request the gate has started, and the slot the ledger chose is written into the body the host
 //! then prepares its conversation key from — the pin and the cache's identity are the same bytes.
 //!
@@ -92,26 +92,26 @@
 //! A routable name this port does not answer for is the switch (R-6): the port has one model,
 //! and a request naming another asks the host to move that one model out and the named one in.
 //! The switch is a fenced lifecycle mutation and never a per-request event, and it is **fence
-//! then drain** (BC-19): the gateway takes the fence first (the endpoint admits no new request),
+//! then drain**: the gateway takes the fence first (the endpoint admits no new request),
 //! drains the running streams by leaf reads of the hibernation `State` with no host call, and
-//! calls the host once per round, on the quiet fenced endpoint (R-M3-15) — a round the host
-//! answers `Waiting` to is asked again, paced and bounded (R-M3-23) — while concurrent requests
-//! naming one target join that one attempt and ask nothing (BC-24). The decision runs after the body is read and
+//! calls the host once per round, on the quiet fenced endpoint — a round the host
+//! answers `Waiting` to is asked again, paced and bounded — while concurrent requests
+//! naming one target join that one attempt and ask nothing. The decision runs after the body is read and
 //! before the ticket is taken, which is what keeps the switch from cancelling the ticket of the
 //! request that triggered it: that request is admitted under the new epoch, keeps
 //! its admission permit over the whole stream, and has its answer verified against the routed
 //! id. The flow is `switching::switch_to`; `limits.switch_wait` is its bound and
 //! `limits.poll_interval` the pace the fence and the drain are asked at. A switch that will not
 //! start in the bound is the 503 `model_switching` with `Retry-After: 30`, and every request the
-//! fenced endpoint turns away while a switch runs answers that word (BC-16). The anti-thrash
+//! fenced endpoint turns away while a switch runs answers that word. The anti-thrash
 //! rules ride the same flow: the **dwell** refuses a switch away from a model that became ready
-//! less than `limits.switch_dwell` ago while it is not idle (`switch_dwell`, BC-20), and the
+//! less than `limits.switch_dwell` ago while it is not idle (`switch_dwell`), and the
 //! **backoff** refuses a target whose switch just failed for `limits.switch_backoff`
-//! (`switch_backoff`, BC-21). A state a switch never starts from (a lease, a stop, a shutdown,
+//! (`switch_backoff`). A state a switch never starts from (a lease, a stop, a shutdown,
 //! an unavailable model) is answered with that state's own words, and a lease is refused before
 //! the body is read at all. The client's `x-inference-brain-override` header is ignored on the
-//! public port (BC-22): the door to the preflight override is `ib switch --override` on the
-//! control socket, until Task 8 adds token scopes; the header is the gateway's own and is
+//! public port: the door to the preflight override is `ib switch --override` on the
+//! control socket, until the token gains scopes; the header is the gateway's own and is
 //! stripped from the forwarded request, and control never rides the body.
 //!
 //! An answer of a routed request that did not ask for a stream is read whole and its `model` is
@@ -132,7 +132,7 @@
 //! by the drop of the request that asked.
 //!
 //! The port's own list is read by [`read_list_view`], and it never waits on the host: a stale cache
-//! is answered from, and the refresh it asks for runs as a task of its own (R-M3-26). Only a
+//! is answered from, and the refresh it asks for runs as a task of its own. Only a
 //! gateway nobody has ever published to waits, and that wait is bounded by `FIRST_VIEW_WAIT`.
 //!
 //! The catalog's routing word (`[settings].gateway_routing`) decides what the table does with a
@@ -319,7 +319,7 @@ async fn plan_route(
     made.unwrap_or((Decision::Unrouted, None, std::thread::current().id()))
 }
 
-/// The route whose JSON body must carry a list of messages with known roles (WIN-191).
+/// The route whose JSON body must carry a list of messages with known roles.
 const CHAT_COMPLETIONS: &str = "/v1/chat/completions";
 
 /// Why a chat completion is refused before it is routed: its `messages` are missing, empty, not a
@@ -333,7 +333,7 @@ fn chat_refusal(chat: bool, scan: &Scan) -> Option<&'static str> {
 
 /// The header that is the control socket's door to the memory preflight override: the
 /// `--override` of `ib switch` is honoured by the host, and the client's header on the public
-/// port is **ignored until Task 8 adds token scopes** (BC-22, R-M3-17c): the switch carries
+/// port is **ignored until the token gains scopes**: the switch carries
 /// `overridden: false` whatever the header says. The header is named here because it is the
 /// gateway's own: it is stripped before the request reaches the backend (`backend_request`),
 /// the backend is told nothing by it, and no control key rides the body.
@@ -409,7 +409,7 @@ fn decided(
         } => {
             let demand = demanded(state, &key, slot);
             let (body, expectation) = forwarded(state, spliced, &id, stream);
-            // The decision is bound to the epoch the view was read from (M-1): a gateway
+            // The decision is bound to the epoch the view was read from: a gateway
             // switch that fences the endpoint between the read and the admission is caught
             // by the admission, which refuses the stale decision and re-routes the next.
             Ok(Route::Forward {
@@ -440,9 +440,9 @@ fn decided(
                     // starts (R-7). Nothing of the client's text is in it: the role's name is
                     // resolved to the catalog's pair.
                     mode,
-                    // The public port ignores the override header (BC-22): the host is
+                    // The public port ignores the override header: the host is
                     // asked with the control socket's own door closed. The lock budget is
-                    // the switch's whole bound; the flow lowers it to what is left (M-7).
+                    // the switch's whole bound; the flow lowers it to what is left.
                     overridden: false,
                     lock_budget: state.context.limits.switch_wait,
                 },
@@ -454,7 +454,7 @@ fn decided(
 }
 
 /// What the ledger is asked for, read off the row the request was routed to: the shape its slot
-/// facts derive, the count they state, and what the client's body said of a slot (R-9, R-M3-44).
+/// facts derive, the count they state, and what the client's body said of a slot (R-9).
 /// A view with no row for the key — which the table cannot produce, and the type does not prevent
 /// — asks for no limit.
 fn demanded(state: &Routing<'_>, key: &str, slot: SlotPin) -> Demand {
@@ -467,8 +467,8 @@ fn demanded(state: &Routing<'_>, key: &str, slot: SlotPin) -> Demand {
 /// The slot of one admitted request, taken after the gate gave it its ticket (R-9). A request with
 /// no ticket is no inference at all, and a launch that names no slot count is no limit: both come
 /// back as `None`, and nothing is written into their bodies. The claim carries the gate's ticket,
-/// which is the order of the ledger's line (R-M3-43) and the permit the ledger polls so that a
-/// request whose launch moved on ends at once, the way the gate ends it (R-M3-42).
+/// which is the order of the ledger's line and the permit the ledger polls so that a
+/// request whose launch moved on ends at once, the way the gate ends it.
 pub(super) async fn claim(
     context: &ConnectionContext,
     permit: Option<&RequestPermit>,
@@ -770,8 +770,8 @@ async fn released(
 
 /// The permit of an inference request, which waits for its turn; any other request has none.
 /// The gate is asked first: a refusal it carries — a fenced switch, a lease, a stop — is the
-/// word of this request (BC-25), and a fence answers `model_switching` to every name. A
-/// `Forward` decision is bound to the launch epoch it was read from (M-1): when the gate has
+/// word of this request, and a fence answers `model_switching` to every name. A
+/// `Forward` decision is bound to the launch epoch it was read from: when the gate has
 /// moved on under the decision — a switch fenced the endpoint and its launch landed in the gap
 /// between the body and this admission — the ticket's own epoch says so, the request is refused
 /// with the authority word, and the client's next request re-routes on the new view.
@@ -808,7 +808,7 @@ pub(super) fn moved_past(admission: &Hibernation) -> GatewayError {
 
 /// The gate's turn of one admitted request: the queue and readiness bound and its pace are this
 /// gateway's limits, so a test lowers them instead of waiting out a launch. The turn is taken
-/// **before** the slot ledger's place (R-M3-49): the ledger then numbers no request the gate has
+/// **before** the slot ledger's place: the ledger then numbers no request the gate has
 /// not started, and a request that waits for a slot is one the gate counts as running, so the
 /// serial native-cache rule and the `uncertain` accounting never under-count.
 pub(super) async fn take_turn(
@@ -818,7 +818,7 @@ pub(super) async fn take_turn(
     let Some(permit) = permit else {
         return Ok(());
     };
-    // A wait on a wake is watched as a switch is (WIN-280, `wake_backoff`).
+    // A wait on a wake is watched as a switch is (`wake_backoff`).
     let mut watch = WakeWatch::of(context);
     let waited = wait_for_turn(
         permit,
@@ -840,9 +840,9 @@ pub(super) async fn take_turn(
 /// BC-13): the counted peak of the parse is taken on top of the body's bytes, against the same cap
 /// and the same share of the address, and each part is given back at the end of the thing it pays
 /// for. The host asks for that room only when it will build the tree, after its launch and caching
-/// decision (R-M3-54), and a request the archive does not serve is charged as its body and
+/// decision, and a request the archive does not serve is charged as its body and
 /// nothing more. No room is the 503 of a full budget — the request is not forwarded, the host
-/// parses nothing, and the gate's activity is left as it was (R-M3-53).
+/// parses nothing, and the gate's activity is left as it was.
 ///
 /// The blocking step owns a clone of the body, and a `spawn_blocking` step is not cancelled by the
 /// death of the future that asked for it: the client can reset its connection while this thread

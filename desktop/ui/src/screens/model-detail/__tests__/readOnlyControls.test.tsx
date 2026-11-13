@@ -21,7 +21,7 @@ import { followersOf, memoryNoteOf, shownOf, type Shown } from '../shown';
 import type { ModelDetail } from '../useModelDetail';
 import { kText } from '../words';
 
-// The controls of the Simple view that cannot be changed show what the row really has (md1). The
+// The controls of the Simple view that cannot be changed show what the row really has. The
 // owner's Strata row showed "4K" on a disabled memory slider, a picture reader that was "on" and a
 // thinking level that was "Thorough", none of which the row stated: the controls fell back to the
 // first stop, to "on" and to the default of an editable control. These tests put every way a

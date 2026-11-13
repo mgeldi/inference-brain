@@ -1,4 +1,4 @@
-//! The Memory slider over a Strata row whose figures the memory bounds (md1, fix round). The row
+//! The Memory slider over a Strata row whose figures the memory bounds (fix round). The row
 //! at a million tokens states a reply length of 131072 and a resident window of 32768 as typed
 //! figures: at every size of memory the window offers, from 4K to the row's own, the preview
 //! answers, the edit applies to the catalog text and the catalog loads, and the command carries

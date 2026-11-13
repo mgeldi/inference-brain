@@ -1,4 +1,4 @@
-//! The rate limit of the routed switch, beside the dwell and the backoff (R-M3-38, R-M3-46).
+//! The rate limit of the routed switch, beside the dwell and the backoff.
 //!
 //! The dwell holds a switch away from a model that just became ready, and the backoff refuses
 //! a target whose last switch failed; neither bounds how many switches a gateway **starts** in
@@ -7,9 +7,9 @@
 //! models on every request is a switch on every request. `[settings].gateway_switch_max_per_minute`
 //! (default 6, `0` is no limit) caps the starts: a routed request that would begin a switch
 //! beyond the cap is answered 503 `switch_rate_limited` with a `Retry-After` of the seconds
-//! until the oldest start in the window leaves it — **rounded up** (M-2), at least 1.
+//! until the oldest start in the window leaves it — **rounded up**, at least 1.
 //!
-//! **What the window counts is a switch attempt that starts, once each** (R-M3-46), not a round
+//! **What the window counts is a switch attempt that starts, once each**, not a round
 //! of one and not an answer of the host. One operation, [`SwitchLimit::reserve`], checks and
 //! records under a single lock: the leader that opens a fresh attempt asks for a place, and two
 //! leaders at two endpoints cannot both read the same count and pass (I-2). The place is a guard,
@@ -134,7 +134,7 @@ impl SwitchLimit {
     }
 
     /// The one operation of the window: prune, compare, record — **under a single lock**
-    /// (R-M3-46, I-2). `Ok(place)` is a fresh attempt's place, taken at `now`; `Err(hint)` is the
+    /// (I-2). `Ok(place)` is a fresh attempt's place, taken at `now`; `Err(hint)` is the
     /// refusal, and it changed nothing, so a request refused here started and fenced nothing.
     /// Two leaders that ask at the same instant are answered one after the other and the second
     /// reads the first one's entry: the cap holds under concurrency.
@@ -176,7 +176,7 @@ impl SwitchLimit {
 #[cfg(all(test, unix))]
 impl super::GatewayPorts {
     /// The places the switch window holds: the attempts that started and kept their place inside
-    /// the width (R-M3-46). The leaf this module owns, read by the tests of the window — the
+    /// the width. The leaf this module owns, read by the tests of the window — the
     /// gateway-level pair in `switch_limit_tests`, which is where "many rounds, one place" and
     /// "the cap holds under concurrency" are pinned.
     pub(crate) fn switch_window_places(&self) -> usize {
@@ -208,7 +208,7 @@ mod tests {
 
         let first = limit.reserve(now).expect("the window is empty");
         let second = limit.reserve(now).expect("the window has one place left");
-        // R-M3-46: the place is the attempt's, and both attempts started their switch.
+        // The place is the attempt's, and both attempts started their switch.
         first.keep();
         second.keep();
 
@@ -248,7 +248,7 @@ mod tests {
         );
     }
 
-    /// M-2: the hint is rounded up, not down. A window with 59.4 s left is a `Retry-After` of 60:
+    /// The hint is rounded up, not down. A window with 59.4 s left is a `Retry-After` of 60:
     /// a client that obeys 59 is refused again for the fraction of a second the floor dropped.
     #[test]
     fn the_hint_rounds_up_over_a_partial_second() {
@@ -273,7 +273,7 @@ mod tests {
         );
     }
 
-    /// R-M3-46: the give-back. A place released leaves the window exactly as it was; a place that
+    /// The give-back. A place released leaves the window exactly as it was; a place that
     /// was kept stands to the end of its width, and one entry is never given twice.
     #[test]
     fn a_released_place_frees_the_window_and_a_kept_one_does_not() {
@@ -318,7 +318,7 @@ mod tests {
         limit.reserve(now).ok()
     }
 
-    /// R-M3-46 (I-2): the check and the record are **one** operation, so concurrent leaders are
+    /// The check and the record are **one** operation, so concurrent leaders are
     /// answered one place at a time and the cap holds.
     #[test]
     fn concurrent_reserves_never_take_the_window_past_its_cap() {

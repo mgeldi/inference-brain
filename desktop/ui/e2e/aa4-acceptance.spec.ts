@@ -4,7 +4,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 
 import { calls, overflow, ready, seriousViolations, settled, watch } from './helpers.ts';
 
-// Task AA4 (owner, 2026-11-05): "how much lies on the SSD?" The memory card's disk row used to be a
+// "how much lies on the SSD?" The memory card's disk row used to be a
 // subtraction — the file's size, less the card, less system memory — shown only when it came out
 // positive, which for a Strata pack whose tables the engine maps never did. The daemon now measures
 // it at the backend's own memory map (`model_mapped_mib`, `model_disk_only_mib`), and the row states

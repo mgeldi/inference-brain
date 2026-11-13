@@ -1,4 +1,4 @@
-//! The diagnostic package (T-05D): one archive of the state a person hands a maintainer, redacted
+//! The diagnostic package: one archive of the state a person hands a maintainer, redacted
 //! on a best-effort basis — known secret names and shapes are removed, nothing more is promised,
 //! and the person is told to read it before sharing. Start at `export`.
 //!

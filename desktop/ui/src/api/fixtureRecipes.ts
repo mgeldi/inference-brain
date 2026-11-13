@@ -19,7 +19,7 @@ function provenance(vramMib: number, ramMib: number, hardware: string): Recipe['
     backend_revision: BACKEND,
     method: METHOD,
     vram_mib: vramMib,
-    // The machine as numbers (T-09Q): a window words it in its own language and keeps `hardware` for
+    // The machine as numbers: a window words it in its own language and keeps `hardware` for
     // a recipe that states no numbers.
     gpu_count: 1,
     ram_mib: ramMib,

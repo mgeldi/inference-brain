@@ -1,4 +1,4 @@
-// Which Hugging Face download was cut off by the end of the app (WIN-262), the way `recipes/
+// Which Hugging Face download was cut off by the end of the app, the way `recipes/
 // interruptedSetup.ts` knows it of a one-button setup. The product keeps its jobs in memory only, so a
 // download still running when the app was killed leaves no job behind, while its partial stays in
 // staging and the same download started again continues it. The window remembers the download it

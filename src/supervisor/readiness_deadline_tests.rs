@@ -3,7 +3,7 @@
 //! `readiness_timeout_ms` or the settings' says otherwise, in that order.
 //!
 //! Portable: the deadline is arithmetic over the catalog and starts nothing, so it runs on Windows
-//! too (WIN-84, the long start of vLLM).
+//! too (the long start of vLLM).
 
 use super::Supervisor;
 use crate::backend_kind::BackendKind;
@@ -32,7 +32,7 @@ fn readiness_deadline_for_log_backends_is_1800_seconds_unless_the_row_overrides(
         seconds(1_800)
     );
     // The engines that are polled keep the timeouts of their readiness spec: vLLM compiles its
-    // graphs before `/health` answers and gets the half hour too (WIN-84), nInfer keeps 30 s.
+    // graphs before `/health` answers and gets the half hour too, nInfer keeps 30 s.
     assert_eq!(
         plain.readiness_deadline(BackendKind::Vllm, "vllm-test"),
         seconds(1_800)

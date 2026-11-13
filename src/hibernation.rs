@@ -16,7 +16,7 @@
 //! The routed switch's fence is `fence`'s: the state of a switch that fenced the endpoint
 //! and has not started it, its owner token, the facts a writer records under it, and the
 //! hand-back that applies them. That module states the fence-then-drain rule and the
-//! rulings of a fence (R-M3-22, R-M3-24, R-M3-29, R-M3-32); the gate's `State` holds the
+//! rulings of a fence; the gate's `State` holds the
 //! token (`fence_owner`, `next_fence`) and the fact (`fenced_fact`) it operates on.
 //!
 //! A poisoned mutex is recovered (`sync::LockExt`), so a section that writes several fields must
@@ -51,7 +51,7 @@ pub(crate) use words::{BlockReason, RestoreMode};
 
 /// Why an inference request is not admitted, or stops waiting for its turn. The `Display` text
 /// of each variant is what the gateway answers the client with. A `Blocked` refusal **carries
-/// the reason it was decided on** (BC-25): the answer's code and `Retry-After` are read from
+/// the reason it was decided on**: the answer's code and `Retry-After` are read from
 /// what the refusal states, not from a second look at the gate, whose state may have moved on
 /// between the refusal and the answer.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
@@ -148,7 +148,7 @@ struct State {
     blocked_reason: Option<BlockReason>,
     /// The id of the `SwitchReservation` that owns the standing routed-switch fence, `None` when
     /// no fence stands. Ownership is this token and never the `Switching` text of
-    /// `blocked_reason` (R-M3-22): a writer that takes the state over clears it, a writer that
+    /// `blocked_reason`: a writer that takes the state over clears it, a writer that
     /// does not own the fence leaves the reason it carries standing, and only the reservation
     /// whose id this is may hand the fence back.
     fence_owner: Option<u64>,
@@ -159,16 +159,16 @@ struct State {
     cache_usage: ArchiveUsage,
     unsafe_activity: bool,
     /// What a writer of this state learned **while a routed switch's fence stood**, stamped with
-    /// the id of that fence ([`FencedFact`], R-M3-29, R-M3-32): the fact belongs to the
+    /// the id of that fence ([`FencedFact`]): the fact belongs to the
     /// reservation whose token it was recorded under, and only that hand-back applies it. `None`
     /// when nothing is recorded.
     fenced_fact: Option<(u64, FencedFact)>,
     /// When the loaded model became ready, as the clock read the transition into `Loaded`: the
-    /// dwell of a routed switch (BC-20) counts from here. Set only by that transition, and
+    /// dwell of a routed switch counts from here. Set only by that transition, and
     /// cleared whenever the phase leaves `Loaded`, so no stale ready time ever holds a dwell.
     ready_at: Option<Duration>,
     /// The sleep that parked the model kept its conversation (a native capture that saved or
-    /// retained one). Set by the sleep only; any start, park or block clears it (WIN-245).
+    /// retained one). Set by the sleep only; any start, park or block clears it.
     conversation_kept: bool,
     /// The endpoint sleeps because the launch it waited for ended before it became ready
     /// (`park_after_failed_load`), not because a model that served went to sleep. Set by that park
@@ -263,7 +263,7 @@ impl Hibernation {
             state.last_activity = now;
         }
         state.policy = policy;
-        // A routed switch's fence is not a policy update's to clear (R-M3-22): the reservation
+        // A routed switch's fence is not a policy update's to clear: the reservation
         // that took it owns the endpoint until it hands the fence back, and a reason dropped
         // here would leave the fence standing over a state no hand-back recognizes — the port
         // answering for a stopped model with nobody left to open it.
@@ -301,7 +301,7 @@ impl Hibernation {
             }
             state.phase = Phase::Loaded;
             state.last_activity = now;
-            // The dwell of a routed switch (BC-20) counts from the transition into `Loaded`
+            // The dwell of a routed switch counts from the transition into `Loaded`
             // and from nowhere else.
             state.ready_at = Some(now);
             state.parked_after_failure = false;
@@ -313,7 +313,7 @@ impl Hibernation {
         state.phase = phase;
         state.blocked_reason = Some(reason);
         // The state is this step's now: a routed switch's fence that stood here is ended, and
-        // its reservation's hand-back declines on the token (R-M3-22).
+        // its reservation's hand-back declines on the token.
         state.fence_owner = None;
         state.ready_at = None;
         state.conversation_kept = false;
@@ -359,7 +359,7 @@ impl Hibernation {
     /// Check quietness and close admission under the same lock. A request can
     /// either be admitted first (this refuses) or arrive after the fence (it
     /// refuses); no inference starts between a busy check and manual teardown. A routed
-    /// switch's fence is a lifecycle step in flight (R-M3-22): the teardown is refused
+    /// switch's fence is a lifecycle step in flight: the teardown is refused
     /// `LifecycleBusy` while one owns the state, so it never captures a `Switching` reason it
     /// would then write back over a leaderless endpoint.
     pub(crate) fn reserve_manual_unload(
@@ -458,7 +458,7 @@ impl Hibernation {
     }
     /// Remember what the running launch is, as a wake and the archive's restore mode need it. A
     /// policy update reaches here on a **running** endpoint, and a routed switch's fence may stand
-    /// under it (R-M3-29, R-M3-32): the write is recorded as the hand-back's to keep, so the new
+    /// under it: the write is recorded as the hand-back's to keep, so the new
     /// restore mode survives the attempt that restores the fence-time target.
     pub(crate) fn retarget(&self, target: RememberedTarget) {
         let mut state = self.shared.lock_recover();
@@ -475,7 +475,7 @@ impl Hibernation {
         }
         state.target = Some(target);
     }
-    /// The model `target` names runs and is ready, so the gate stands on it (WIN-259): a gate that
+    /// The model `target` names runs and is ready, so the gate stands on it: a gate that
     /// still says sleeping, waking or loading — for that launch or a stale one — is set loaded on
     /// it, so no request wakes another model over the one that serves. A routed switch's fence,
     /// a lease, a stop and an unavailable model are left as they are: those states are someone
@@ -513,7 +513,7 @@ impl Hibernation {
         let mut state = self.shared.lock_recover();
         state.phase = Phase::Waking;
         // A wake that starts takes the endpoint over: a switch fence that stood here is ended,
-        // and its hand-back declines on the token (R-M3-22).
+        // and its hand-back declines on the token.
         state.fence_owner = None;
     }
     /// Parks `target` on a gate nothing has touched yet (stopped, for no reason, with no fence):
@@ -533,7 +533,7 @@ impl Hibernation {
         }
         untouched
     }
-    /// The launch the gate was waiting for ended before it became ready (WIN-197): the endpoint
+    /// The launch the gate was waiting for ended before it became ready: the endpoint
     /// parks `target` in its place, so the next request starts it as a wake does, instead of
     /// refusing every request until an explicit start. The epoch moves, so a request that waited on
     /// the failed launch hears that it is over. Only a gate still `Loading` or `Waking` with no
@@ -557,7 +557,7 @@ impl Hibernation {
     /// Whether the launch the gate waited for failed to start, as the gate states it: the endpoint
     /// is parked asleep after a failed load, or the model is unavailable (a wake or a start that
     /// failed). A lease, a stop and a shutdown are not a failed start: each keeps its own refusal,
-    /// and none arms a switch's backoff (M-6). One leaf read.
+    /// and none arms a switch's backoff. One leaf read.
     pub(crate) fn launch_failed(&self) -> bool {
         let state = self.shared.lock_recover();
         match state.phase {
@@ -566,7 +566,7 @@ impl Hibernation {
             _ => false,
         }
     }
-    /// The catalog lost the row the gate remembers while nothing runs (WIN-273): the gate forgets
+    /// The catalog lost the row the gate remembers while nothing runs: the gate forgets
     /// it, so no request wakes and no Start offers a model that is gone. A sleep on it becomes
     /// `Stopped`; a gate that runs, loads or stands under a fence is left as it is. Returns whether
     /// it forgot.
@@ -604,7 +604,7 @@ impl Hibernation {
     }
     /// The activity on the card cannot be named: sleeping, a manual unload and a routed switch
     /// all refuse, and admission carries the reason as its note. Under a routed switch's fence the
-    /// fact is **recorded, not written** (R-M3-29): the fence keeps the word a client reads, the
+    /// fact is **recorded, not written**: the fence keeps the word a client reads, the
     /// drain keeps reading its own fence, and the hand-back of the reservation that owns the fence
     /// applies this. Clearing the token here is what left an endpoint `Stopped` with no owner.
     pub(crate) fn unknown_activity(&self, reason: String) {
@@ -627,7 +627,7 @@ impl Hibernation {
     /// The activity on the card is known again (a validated generation request reached it): the
     /// note goes, the flag goes, and the ready time goes with the state the probe speaks of. A
     /// fence the probe does not own stands untouched, and its hand-back applies the fact
-    /// (R-M3-29) — the endpoint opens **with** its ready time, because the dwell is the model's
+    /// — the endpoint opens **with** its ready time, because the dwell is the model's
     /// and the fence carried it, not the probe's to drop.
     pub(crate) fn confirm_known_activity(&self) {
         let mut state = self.shared.lock_recover();
@@ -647,11 +647,11 @@ impl Hibernation {
         state.ready_at = None;
     }
     /// The lifecycle's own note on why inference is blocked. A routed switch's fence is not
-    /// this writer's to overwrite (R-M3-22): the reservation that took it owns the endpoint
+    /// this writer's to overwrite: the reservation that took it owns the endpoint
     /// until it hands the fence back, so a note that would strand the fence is not written.
     /// The note is **dropped** there: a lifecycle note about a `Stopped` endpoint has no meaning
     /// once the endpoint is the model's again, and the hand-back's reason is the one the fence
-    /// found: a note written for a fenced endpoint is the fence's to drop (R-M3-29).
+    /// found: a note written for a fenced endpoint is the fence's to drop.
     pub(crate) fn set_blocked_reason(&self, reason: String) {
         let mut state = self.shared.lock_recover();
         if state.fence_owner.is_some() {
@@ -739,7 +739,7 @@ impl Hibernation {
 }
 
 /// Why admission turns a request on `public_port` away in the state `state`, if it does. The
-/// refusal **carries the reason** it is decided on (BC-25): the answer's code and `Retry-After`
+/// refusal **carries the reason** it is decided on: the answer's code and `Retry-After`
 /// are read from what it states, not from a second look at a gate that may have moved.
 fn refusal(state: &State, public_port: Port) -> Option<AdmissionError> {
     if matches!(
@@ -775,7 +775,7 @@ impl RequestPermit {
         Ok(None)
     }
     /// The permit's turn to run. A routed switch's fence is **not** an authority that cancels a
-    /// request that was queued when the fence was taken (R-M3-24): under a fence the ticket keeps
+    /// request that was queued when the fence was taken: under a fence the ticket keeps
     /// waiting, and the switch's outcome answers it — the launch that lands moves the epoch and
     /// ends the wait with the authority word, and a fence handed back with nothing moved lets the
     /// ticket run on the model it was routed to. A stop, a lease, a shutdown, an unavailable
@@ -812,8 +812,8 @@ impl RequestPermit {
         self.epoch
     }
     /// The gate's place of this request in its queue: the ticket, from the gate's one counter of
-    /// admissions and therefore monotonic. The slot ledger orders its line by it (R-M3-43) and
-    /// takes the place only **after** [`Self::try_start`] granted the turn (R-M3-49): the ledger
+    /// admissions and therefore monotonic. The slot ledger orders its line by it and
+    /// takes the place only **after** [`Self::try_start`] granted the turn: the ledger
     /// numbers no slot for a request the gate has not started, the serial native-cache rule of
     /// [`Self::try_start`] never waits on a place the ledger is holding back, and a request that
     /// waits for a slot counts here as running — a request the ledger turned away is a request the
@@ -823,7 +823,7 @@ impl RequestPermit {
     }
     /// The response of this request ended in a way that leaves the gate unable to name what ran
     /// on the card: automatic unload is blocked until an explicit launch. The epoch is the permit's
-    /// authority, and a routed switch's fence is not its writer's to take over (R-M3-29): under a
+    /// authority, and a routed switch's fence is not its writer's to take over: under a
     /// standing fence the fact is recorded for the hand-back, which reopens admission over the
     /// stream that wrote it. Writing it over the fence left the endpoint `Stopped` with a token no
     /// living reservation owned, and every queued ticket waiting out the queue's bound on it.
@@ -1128,7 +1128,7 @@ mod tests {
         drop(first);
         assert!(second.try_start().unwrap().is_some());
     }
-    /// WIN-197: a launch that ended before it became ready parks the endpoint on another target,
+    /// A launch that ended before it became ready parks the endpoint on another target,
     /// so a request waiting on it hears the authority moved and the next request wakes the parked
     /// one; a launch that serves, and a fenced endpoint, are never parked over.
     #[test]
@@ -1162,7 +1162,7 @@ mod tests {
         assert!(!serving.park_after_failed_load(fallback));
         assert_eq!(serving.phase(), Phase::Loaded);
     }
-    /// WIN-273: a sleep on a row the catalog lost forgets it and stops; a kept row and a model
+    /// A sleep on a row the catalog lost forgets it and stops; a kept row and a model
     /// that serves are left as they are.
     #[test]
     fn a_gone_row_is_forgotten_by_an_idle_gate_and_a_serving_one_is_kept() {

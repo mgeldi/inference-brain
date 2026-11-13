@@ -1,5 +1,5 @@
-//! The model the next daemon start parks: the one that served last, whichever door started it
-//! (WIN-229). A switch a client's request routed writes it as the control routes do.
+//! The model the next daemon start parks: the one that served last, whichever door started it.
+//! A switch a client's request routed writes it as the control routes do.
 use super::Supervisor;
 use crate::config;
 use crate::testkit::TempDir;
@@ -30,8 +30,8 @@ fn the_model_that_serves_is_the_one_the_next_start_parks() {
     );
 }
 
-/// The two rules of the last-model file hold together: a switch that served remembers its model
-/// (WIN-229), and a load that failed with nothing in its place forgets it (`park_after_failed_load`),
+/// The two rules of the last-model file hold together: a switch that served remembers its model,
+/// and a load that failed with nothing in its place forgets it (`park_after_failed_load`),
 /// so the next daemon start does not load the failed model again.
 #[test]
 fn a_served_switch_remembers_and_a_failed_load_forgets() {

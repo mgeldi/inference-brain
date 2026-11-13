@@ -1,4 +1,4 @@
-// The four controls of the Simple view, in the order they are drawn. The Expert view (Task 12) adds
+// The four controls of the Simple view, in the order they are drawn. The Expert view adds
 // ahead of them: the shared controls retain their values, and a test pins that
 // the page keeps these ids in this order in both views.
 

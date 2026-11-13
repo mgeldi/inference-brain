@@ -1,4 +1,4 @@
-//! WIN-211: a folder that holds a GGUF is that file to a GGUF engine and is refused to a folder
+//! A folder that holds a GGUF is that file to a GGUF engine and is refused to a folder
 //! engine; a Hugging Face folder stays a folder.
 
 use super::folder_model::{FolderModel, folder_model, with_folder_model};

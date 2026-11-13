@@ -84,7 +84,7 @@ fn run() -> Result<(), CliError> {
     if args.first().map(String::as_str) == Some("performance-run") {
         return Err(CliError::PerformanceRunConfig);
     }
-    // A command that takes no argument refuses one before anything runs (WIN-204).
+    // A command that takes no argument refuses one before anything runs.
     arity::refuse_extra(&args)?;
     let request = CatalogRequest {
         option,

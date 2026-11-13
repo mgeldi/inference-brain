@@ -540,7 +540,7 @@ fn a_new_minute_rebuilds_the_view_model_so_relative_times_move() {
 pub(super) fn quiet(body: &str) -> String {
     let mut value: Value = serde_json::from_str(body).expect("a fixture is valid JSON");
     value["telemetry"]["recent_requests"] = Value::Array(Vec::new());
-    // The public port saw no request either (T-094): its count would say the model is not idle.
+    // The public port saw no request either: its count would say the model is not idle.
     for key in ["in_flight", "started_1m", "started_10m", "started_1h"] {
         value["status"]["request_telemetry"]["gateway"][key] = serde_json::json!(0);
     }

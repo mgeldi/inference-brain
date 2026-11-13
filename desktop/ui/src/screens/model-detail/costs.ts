@@ -202,7 +202,7 @@ const SHOWN_AS_ZERO_MIB = 1024 / 20;
 
 /**
  * Whether the words of an option say it leaves weights in system memory: the price says it spills
- * and the system memory it names is a figure the page shows as more than 0.0 GB (WIN-214: "partly
+ * and the system memory it names is a figure the page shows as more than 0.0 GB ("partly
  * in RAM ⚠ 0.0 GB"). A spill with no figure at all still says so.
  */
 export function spillsInWords(option: CostOption | null | undefined): boolean {

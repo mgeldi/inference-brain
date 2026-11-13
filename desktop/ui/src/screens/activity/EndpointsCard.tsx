@@ -1,6 +1,6 @@
 // The "Requests" card: one row per endpoint with what runs, what waits, how many it served since the
 // service started and how fast it answers. The counts are the gateway's own, so they are right with
-// no engine data; an endpoint whose engine reports no speed says "not reported" and why (T-094),
+// no engine data; an endpoint whose engine reports no speed says "not reported" and why,
 // and a count nobody has read is a dash, never a zero.
 import { Info } from 'lucide-react';
 

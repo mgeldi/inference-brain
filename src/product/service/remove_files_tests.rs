@@ -1,4 +1,4 @@
-//! WIN-227: "Remove … Also delete the model file" deletes every member the row owns — all shards of
+//! "Remove … Also delete the model file" deletes every member the row owns — all shards of
 //! a split GGUF, the prepared folder its arguments name, the folders of a download left empty — and
 //! nothing the row cannot prove is its own.
 

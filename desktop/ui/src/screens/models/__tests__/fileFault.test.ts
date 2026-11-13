@@ -10,7 +10,7 @@ import { readinessOf } from '../pick';
 import type { ModelItem } from '../items';
 import { actionOf, verdictOf } from '../words';
 
-// WIN-210 and WIN-213: a file that is no whole model is a card that needs attention, is no start
+// A file that is no whole model is a card that needs attention, is no start
 // target and has no start; the add and the start say what is wrong in the window's own words.
 
 const MACHINE: Machine = { gpuMib: 32768, budgetMib: 31744, ramBytes: 64 * 1024 ** 3 };

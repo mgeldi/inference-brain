@@ -2,9 +2,9 @@
 //! told to stop using the DMABUF renderer and to composite on the CPU, and the only place in the
 //! crate that writes the process environment.
 //!
-//! The finding this policy answers (the Tauri spike's C1, then T-09Y): with the proprietary NVIDIA
+//! The finding this policy answers (the Tauri spike's, then a later check): with the proprietary NVIDIA
 //! driver, WebKitGTK renders a blank window unless `WEBKIT_DISABLE_DMABUF_RENDERER=1` is in the
-//! environment before any thread starts. The spike saw it under XWayland; T-09Y saw it on a native
+//! environment before any thread starts. The spike saw it under XWayland; the later check saw it on a native
 //! Wayland session too, where `WEBKIT_DISABLE_COMPOSITING_MODE` made no difference. So the rule has
 //! no session in it: the proprietary NVIDIA driver being loaded, or the project's own switch, asks
 //! for the workaround whatever the windowing system is. A session on another driver keeps the
@@ -19,7 +19,7 @@
 //! The blank-window failure is a fact of a Linux webview: on another system the driver probe
 //! answers that there is nothing to work around.
 //!
-//! The second finding (T-09K): the normal state of this product is a card that is nearly full — the
+//! The second finding: the normal state of this product is a card that is nearly full — the
 //! model holds 30.6 of 32.6 GB — and a webview that composites on the GPU wants a few hundred
 //! megabytes of the last gigabyte, or two. Under that pressure the window glitched. WebKitGTK
 //! composites on the CPU with `WEBKIT_DISABLE_COMPOSITING_MODE=1`, and the policy asks for that
@@ -49,7 +49,7 @@ const ON: &str = "1";
 const FORCED: &str = "forced by INFERENCE_BRAIN_DESKTOP_SAFE_RENDER=1";
 /// The line of a session that needs nothing. Only Linux probes the driver: elsewhere the webview is
 /// not WebKitGTK and the probe answers "nothing to work around" without looking, so the line says
-/// that and not that the machine has no NVIDIA driver (WIN-180).
+/// that and not that the machine has no NVIDIA driver.
 const UNTOUCHED: &str = if cfg!(target_os = "linux") {
     "render: the toolkit's defaults (no NVIDIA driver, nothing forced)"
 } else {
@@ -279,7 +279,7 @@ mod tests {
 
     #[test]
     fn the_render_policy_table() {
-        // the proprietary driver: the workaround, in every session type (T-09Y: native Wayland
+        // the proprietary driver: the workaround, in every session type (native Wayland
         // renders blank without it too, so the table has no session column)
         assert!(needed_in(&env(Driver::Nvidia, false)));
         // another driver keeps the toolkit's defaults, and its fast path

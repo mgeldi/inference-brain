@@ -1,4 +1,4 @@
-// The speed card of an engine that reports no request figures (T-094): the reason it declares, in
+// The speed card of an engine that reports no request figures: the reason it declares, in
 // its own words, and what the gateway counted itself. Never a bare "no requests": the person is told
 // why there is no speed and still sees how busy the model is.
 import { ChevronRight } from 'lucide-react';

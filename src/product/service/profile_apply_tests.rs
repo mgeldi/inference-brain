@@ -1,4 +1,4 @@
-//! The guards of `ProductAction::ApplyProfileEdits` (T-09N, fix round 1): everything that must
+//! The guards of `ProductAction::ApplyProfileEdits` (fix round 1): everything that must
 //! refuse before the owner's catalog is written, and the one case that must not write at all.
 //! Each test compares the file byte for byte after the refusal; the cases that stand a job still
 //! inside its validator use the gate of `binding_tests`. The catalog and the fixture are those of

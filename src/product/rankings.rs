@@ -1,5 +1,5 @@
 //! The recommendations a ranked snapshot carries (`ProductService::ranked_snapshot`): the order of
-//! the engines (`engine_recommendation`, R2-1) and the model + engine pairs (`pairs`, T-09Z3). Both
+//! the engines (`engine_recommendation`, R2-1) and the model + engine pairs (`pairs`). Both
 //! read directories (the recipes, a machine's own candidates), and the window's watch asks for the
 //! snapshot several times a second, so each keeps what it read until its directory changes. They
 //! share the recipes' cache: the pairs read the same measured evidence the engines are ordered by.

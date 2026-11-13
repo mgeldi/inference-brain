@@ -11,17 +11,17 @@
 //! the capture of a predecessor, the retirement into `suspended`, the park in `pending_legacy`, the
 //! continuation from a completion — copies a pointer and this module's small words (the id, the
 //! model, the fingerprint), never the chain and never a kept prompt text, so no clone stands
-//! resident with bytes the charge does not name (R-M3-56).
+//! resident with bytes the charge does not name.
 //!
 //! The live context carries the room those bytes hold in the gateway's body budget as an **opaque**
 //! drop token (`Active::reserve`): this module names no budget type, owns no accounting, and the
 //! token's `Drop` is the release — replaced with the context, retired into `suspended` with it, and
-//! given back when the live context is discarded (BC-13, R-M3-52). The **lifetime** of that token
+//! given back when the live context is discarded. The **lifetime** of that token
 //! is the lifetime of the memory it pays for, and it is long: the room rides every clone, so a big
 //! prompt keeps its retained part charged while the live context is current (until the next request
 //! replaces it), while it is retired into `suspended` through a whole hibernation sleep
 //! (`discard_live` clears only `active`), and while a legacy write parks a copy in `pending_legacy`
-//! until that SAVE is imported (M-N4). Nothing here holds a second copy of the identity for that
+//! until that SAVE is imported. Nothing here holds a second copy of the identity for that
 //! time, which is what sharing the `Arc` is for.
 
 use crate::identity;
@@ -90,7 +90,7 @@ struct Active {
     /// The request identity, **shared** and not copied: every clone of an `Active` — the capture
     /// of a predecessor, the `suspended` retirement, the pending legacy write, the live context
     /// the completion continues — takes the same chain and the same kept text, so a clone holds
-    /// no memory the charge does not name (R-M3-56).
+    /// no memory the charge does not name.
     context: std::sync::Arc<RequestContext>,
     dirty: bool,
     durable_filename: Option<String>,
@@ -863,7 +863,7 @@ impl ConversationCache {
         {
             // The completion's context is the **same** one the live slot holds, shared: the
             // request that made it and the archive that keeps it are one identity, not two
-            // copies of it (R-M3-56).
+            // copies of it.
             active.context = std::sync::Arc::clone(context);
         }
     }
@@ -2052,7 +2052,7 @@ mod tests {
             (LlamaCpp, vec!["--parallel", "auto"], false),
             (Strata, vec![], true),
             (Strata, vec!["--batch", "2"], false),
-            // A count of one is one slot (T-029): the engine turns a batch of one off.
+            // A count of one is one slot: the engine turns a batch of one off.
             (Strata, vec!["--slots=1"], true),
             (Strata, vec!["--batch", "0"], true),
             (NInfer, vec![], false),

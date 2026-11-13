@@ -231,7 +231,7 @@ fn check(
     if archived > 0 {
         push_line(out, format_args!("  archived={archived}"));
     }
-    // R-M3-59: a served id several rows share is a family name, and the catalog shape that
+    // A served id several rows share is a family name, and the catalog shape that
     // loads says so: one note per shared id, naming the id and the number of rows that carry
     // it. A note, never a refusal.
     findings.notes.extend(shared_served_id_notes(config));
@@ -441,10 +441,10 @@ fn preflight_note(
     ))
 }
 
-/// One note per served model id **shared** by rows of the catalog (R-M3-59): the id names a
+/// One note per served model id **shared** by rows of the catalog: the id names a
 /// family, the count says how many rows carry it, and the note says what the name routes and
 /// what it resolves to. A row of the family that aliases the id names it — the family's
-/// preferred member (R-M3-59b) — and the note names that member beside the count. A note,
+/// preferred member — and the note names that member beside the count. A note,
 /// never a refusal.
 fn shared_served_id_notes(config: &Config) -> Vec<String> {
     config
@@ -749,7 +749,7 @@ mod tests {
         (result, notes)
     }
 
-    /// R-M3-59: a served model id shared by several rows is a family name, and the doctor
+    /// A served model id shared by several rows is a family name, and the doctor
     /// **notes** it: one `note:` line per shared served id, naming the id and the number of
     /// rows that carry it. A note, never a refusal.
     #[test]
@@ -783,7 +783,7 @@ mod tests {
         );
     }
 
-    /// R-M3-59b: the note for a shared id **names the preferred member** when there is one —
+    /// The note for a shared id **names the preferred member** when there is one —
     /// the row of the family that aliases the id — and a family no row aliases keeps the
     /// note without a member.
     #[test]

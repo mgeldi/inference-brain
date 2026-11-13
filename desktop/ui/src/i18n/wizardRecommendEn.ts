@@ -145,7 +145,7 @@ export const recommend = {
     byHand: 'This pair is set up by hand; “Choose manually” leads there.',
     placeUnknown: 'This build cannot tell where this pair runs, so it cannot set it up by itself.',
   },
-  // --- the one-button setup: progress, failure, cancel, done (T-09Z3 c) ---
+  // --- the one-button setup: progress, failure, cancel, done ---
   progress: {
     title: 'Setting up {model}',
     lead: 'The engine, then the model, then the start. Closing the window does not stop it.',

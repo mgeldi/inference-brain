@@ -7,7 +7,7 @@ import { I18nProvider } from '../../../i18n/react';
 import { overview, type Build } from '../model';
 import { StatusCell } from '../StatusCell';
 
-// WIN-169 and WIN-183: an engine the product installed as the version it pins reads "Installation
+// An engine the product installed as the version it pins reads "Installation
 // checked" (never "Untested"), and once a model answered on it on this PC the screen says that
 // instead of "has not been confirmed here".
 

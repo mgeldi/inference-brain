@@ -18,9 +18,9 @@
 //! The product service is opened on the catalog of `app.toml` — the file the daemon is started
 //! with, [`AppConfig::catalog_path`] — so an edit from the window lands in the catalog the daemon
 //! runs. A daemon that answers on the socket names its own catalog there (`configuration.catalog_path`
-//! of `GET /status`, T-09D), and the core points the service at that file before its first snapshot
+//! of `GET /status`), and the core points the service at that file before its first snapshot
 //! and again at the door of every catalog write, so a window that attached to a daemon edits **that**
-//! daemon's catalog (O-064) and never a file of its own data root. It makes no catalog: a file that
+//! daemon's catalog and never a file of its own data root. It makes no catalog: a file that
 //! is not there is the snapshot's `catalog_state`, and [`open_daemon`] starts no daemon for it, nor
 //! for one that holds no model (the daemon cannot load either) until the setup has made it good:
 //! the setup's first write makes the starter catalog (`catalog_link`), at the file `app.toml`
@@ -93,7 +93,7 @@ pub(crate) struct Tuning {
     pub(crate) say: Option<fn(&str)>,
     /// The paces of the poller.
     pub(crate) paces: Paces,
-    /// Whether a daemon of this core that died is started again on its own (`revive`, WIN-229):
+    /// Whether a daemon of this core that died is started again on its own (`revive`):
     /// yes by default. The harness of the tests that kill their daemon to watch the exit says no.
     pub(crate) revive: bool,
 }
@@ -487,7 +487,7 @@ mod catalog_dir_tests {
         assert_eq!(catalog_working_dir(&build, &app_config, exe), here);
     }
 
-    /// WIN-77: the window and the tray work on the catalog `app.toml` names, below its `workdir`,
+    /// The window and the tray work on the catalog `app.toml` names, below its `workdir`,
     /// whatever the directory they were started in holds and whatever their origin; the daemon is
     /// started on that same path (`catalog_path`).
     #[test]

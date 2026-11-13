@@ -4,7 +4,7 @@ import type { Dashboard, ModelRow } from '../../api';
 import { loadScenario } from '../../api/fixtureData';
 import { withSteadyFits } from '../steadyFit';
 
-// WIN-163: while a model loads the daemon serves its list for a moment without a verdict; each card
+// While a model loads the daemon serves its list for a moment without a verdict; each card
 // keeps the verdict it had for the same file instead of flickering "Not judged yet".
 
 async function ready(): Promise<Dashboard> {

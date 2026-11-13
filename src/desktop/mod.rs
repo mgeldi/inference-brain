@@ -19,7 +19,7 @@
 //!
 //! `usage` is the day of the Roles screen: the requests of every name the public port
 //! routed and its routed switches, read from `GET /gateway/usage` and handed to the window
-//! by the one command `role_usage` (T-09L). The keys are the daemon's and the window's at
+//! by the one command `role_usage`. The keys are the daemon's and the window's at
 //! once; nothing of it is persisted, so a restart of the daemon starts the day again.
 //!
 //! One thing of `scan` is not the daemon's: it is the read-only look at what the machine already
@@ -105,9 +105,9 @@
 //!   catalog holding its first model starts the idle daemon by itself (`poller`, `idle_start`) and
 //!   so does the start of a model with no daemon held (`core::first_run`); every other
 //!   write is refused for a file that is not there. The catalog a rewrite lands in is the file the
-//!   daemon on the socket names in `GET /status` (T-09D) **now**: `catalog_link` binds the service
+//!   daemon on the socket names in `GET /status` **now**: `catalog_link` binds the service
 //!   to it from every status the poller reads and at the door of every write, because the
-//!   daemon's catalog is the one truth (O-064). A write is refused while that file is missing or
+//!   daemon's catalog is the one truth. A write is refused while that file is missing or
 //!   not this user's, while a daemon that was not started here names no usable catalog (an older
 //!   daemon, one without a catalog file, a relative path) or has gone, and when the daemon has
 //!   moved off the file the window was showing; a queued write is pinned to the file its door saw.

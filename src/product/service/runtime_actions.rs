@@ -191,7 +191,7 @@ impl ProductService {
         let renamed = self.plan_with_free_id(&mut operation, plan)?;
         let plan = &renamed;
         validate_install_plan(plan)?;
-        // The version the runtime runs, installed again, replaces its folder (WIN-258).
+        // The version the runtime runs, installed again, replaces its folder.
         let replaces = self.reinstall_of(pin, &operation.text()?, plan)?;
         let site = self.prepare_install_site(plan, job, replaces)?;
         let ctx = self.probe_ctx();

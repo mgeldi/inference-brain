@@ -1,4 +1,4 @@
-//! The gate stands on the model that runs: no policy change and no request replaces it (WIN-259).
+//! The gate stands on the model that runs: no policy change and no request replaces it.
 //!
 //! On the tester's machine, switching "Sleep when idle" on stopped the ready model and started
 //! another one, with no request routed to it: the gate remembered a model a refused routed switch

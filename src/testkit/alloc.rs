@@ -15,7 +15,7 @@
 //! direction the pinning tests need: `counted >= measured` is the claim they can make from here,
 //! and it is the claim the constants of `inference_gateway::budget::parse_cost` are made to satisfy.
 //!
-//! Two consequences of counting **requested** sizes, and both are in the safe direction (M-N5):
+//! Two consequences of counting **requested** sizes, and both are in the safe direction:
 //!
 //! * `realloc` is not overridden, so the default of the trait runs `alloc` + copy + `dealloc`: a
 //!   vector growing by doubling is seen with its **old block and its new block alive at once**,

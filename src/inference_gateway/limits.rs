@@ -92,7 +92,7 @@ pub(super) const RESPONSE_STALL_TIMEOUT: Duration = Duration::from_secs(120);
 /// How much a client must read within [`RESPONSE_STALL_TIMEOUT`] to be reading at all.
 pub(super) const RESPONSE_STALL_PROGRESS_BYTES: usize = 4096;
 
-/// The lingering close of a client connection (WIN-198): after the last answer the write half is
+/// The lingering close of a client connection: after the last answer the write half is
 /// shut, and what the client still sends — the body of a request refused before it was read, a
 /// 401 or the 503 of a stopped port — is read and thrown away until the client closes, for at most
 /// this long and this many bytes. A socket closed with unread bytes in its receive buffer is reset,
@@ -136,7 +136,7 @@ pub(super) const SWITCH_RETRY_AFTER_SECS: u32 = 30;
 /// behind finish in peace.
 pub(super) const SWITCH_WAIT: Duration = Duration::from_secs(60);
 
-/// The longest the routed switch's **host call** may stand (R-M3-50): the lifecycle step on the
+/// The longest the routed switch's **host call** may stand: the lifecycle step on the
 /// blocking thread — the credentials read, the preflight, the stop and the start — from the
 /// moment the fence is taken into the task to the answer it lands. This is not the drain bound:
 /// [`SWITCH_WAIT`] (60 s) bounds the *waiting for a quiet endpoint*, a leaf read of the gate on
@@ -169,7 +169,7 @@ pub(super) const QUEUE_TIMEOUT: Duration = Duration::from_secs(1800);
 
 /// The pace of the rounds of one switch attempt: after the host answers `Waiting` — the endpoint
 /// is not its quiet fenced self, a lifecycle step is moving, the lock budget ran out — the
-/// attempt hands its fence back, waits this long, and asks for the fence again (R-M3-23). Longer
+/// attempt hands its fence back, waits this long, and asks for the fence again. Longer
 /// than [`POLL_INTERVAL`], which paces a *wait*, and shorter than [`SWITCH_WAIT`], which bounds
 /// the whole attempt: a round that cost nothing would fence and reopen the endpoint at every
 /// poll of the drain, and the drain would be the least of its costs.
@@ -245,7 +245,7 @@ pub(crate) struct Limits {
     pub(super) response_stall_timeout: Duration,
     pub(super) queue_timeout: Duration,
     pub(super) switch_wait: Duration,
-    /// How long the routed switch's **host call** may stand (R-M3-50):
+    /// How long the routed switch's **host call** may stand:
     /// `[settings].gateway_switch_deadline_secs`. Beside [`switch_wait`], which bounds the
     /// drain of the endpoint and the rounds of the attempt: this one bounds the one lifecycle
     /// step the attempt takes, on the blocking thread, and its expiry answers the waiters
@@ -253,7 +253,7 @@ pub(crate) struct Limits {
     pub(super) switch_deadline: Duration,
     pub(super) switch_dwell: Duration,
     pub(super) switch_backoff: Duration,
-    /// `[settings].gateway_switch_max_per_minute` (R-M3-38): the routed switches one gateway
+    /// `[settings].gateway_switch_max_per_minute`: the routed switches one gateway
     /// may start in a minute, `0` for no limit. The window itself lives in `switch_limit`.
     pub(super) switch_max_per_minute: u64,
     /// `[settings].gateway_routing`: whether a name the port does not answer for is a switch
@@ -382,7 +382,7 @@ mod tests {
         assert_eq!(off.switch_max_per_minute, 0, "zero is no limit");
     }
 
-    /// R-M3-50: the host call's deadline is the catalog's default, and the catalog's seconds
+    /// The host call's deadline is the catalog's default, and the catalog's seconds
     /// ride it — beside the drain bound of [`SWITCH_WAIT`], which it is not: the drain is the
     /// wait for a quiet endpoint, this is the bound on the step the quiet endpoint asks for.
     #[test]

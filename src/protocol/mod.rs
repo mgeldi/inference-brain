@@ -11,8 +11,8 @@
 //! `preflight_facts` object a switch reply carries when the memory preflight had something to
 //! say, [`gateway`] names the `code` words of
 //! the refusals of the public inference port, [`role_usage`] is the body of `GET /gateway/usage`
-//! (what the port counted of the current local day, per name it routed, and its routed switches,
-//! T-09L), [`energy`] the energy ledger's history, tariff and priced rates, and
+//! (what the port counted of the current local day, per name it routed, and its routed switches),
+//! [`energy`] the energy ledger's history, tariff and priced rates, and
 //! [`client::ControlClient`] makes
 //! the calls (over `http_lite`, with the headers the daemon reads).
 //!

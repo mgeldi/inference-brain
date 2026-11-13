@@ -81,7 +81,7 @@ export function useControl(): Control {
                 values: { engine, ...fault.values },
                 description: fault.key,
                 action: 'openLogs',
-                // A running model, or a service that did not say whether one runs, refused the install and nothing changed: the toast passes (WIN-271).
+                // A running model, or a service that did not say whether one runs, refused the install and nothing changed: the toast passes.
                 ...(fault.code === 'runtime_running' || fault.code === 'runtime_state_unknown' ? { passes: true } : {}),
               },
       });
@@ -118,7 +118,7 @@ export function useControl(): Control {
         if (typeof started !== 'string') {
           archives.current.delete(rowKey);
           // Refused before a job exists. The shell's own sentence names sockets and paths and is in the log; the window says it plainly.
-          // It changed nothing, so the toast leaves after the normal hold (WIN-271).
+          // It changed nothing, so the toast leaves after the normal hold.
           const plain = refusalKey(started.shell);
           store.dispatch({
             kind: 'toast',
@@ -169,7 +169,7 @@ export function useControl(): Control {
   const refused = useCallback(
     (outcome: Outcome): void => {
       const plain = refusalKey(outcome.shell);
-      // Refused before a job existed: nothing changed, so the toast passes (WIN-271). A job that
+      // Refused before a job existed: nothing changed, so the toast passes. A job that
       // failed keeps its toast.
       const passes = outcome.job === null ? { passes: true } : {};
       store.dispatch({

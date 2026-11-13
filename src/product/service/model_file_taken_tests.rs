@@ -30,7 +30,7 @@ fn a_file_another_card_names_is_taken_and_an_archived_card_holds_none() {
 
 #[test]
 fn a_download_added_as_it_is_is_refused_like_a_file_on_this_pc() {
-    // WIN-255: "Diese Datei hinzufügen" on a download whose file already was "gpt-oss 20B" gave a
+    // "Diese Datei hinzufügen" on a download whose file already was "gpt-oss 20B" gave a
     // second card `gpt-oss-20b-mxfp4-2`: the check skipped every draft that names its repository.
     let temp = TempDir::new("model-file-taken-hf");
     let file = temp.write("models/gpt-oss-20b-MXFP4.gguf", "GGUF");

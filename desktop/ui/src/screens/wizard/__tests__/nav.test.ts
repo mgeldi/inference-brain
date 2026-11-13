@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { RECOMMENDATION_ASK, wizardAskOf } from '../nav';
 
 // Another screen opens the wizard on its recommendation with a location state: a pair chosen
-// ("Suitable for this PC") or none ("Recommended for this PC", the palette; WIN-170).
+// ("Suitable for this PC") or none ("Recommended for this PC", the palette).
 describe('the ask of a location state', () => {
   it('opens the recommendation with a pair, or with the library’s own first choice', () => {
     expect(wizardAskOf({ step: 'recommend', pair: 'gpt-oss-20b' })).toEqual({ step: 'recommend', pair: 'gpt-oss-20b' });

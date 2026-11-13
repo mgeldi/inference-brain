@@ -32,7 +32,7 @@ interface ModelListProps {
 /** One `<col>` per column, in the table's order; a hidden column hides with its cells. */
 const COLUMNS = [
   { id: 'model', width: undefined, hide: undefined },
-  // Room for a format as long as `MXFP4_MOE`; a longer one truncates with its tooltip (WIN-300).
+  // Room for a format as long as `MXFP4_MOE`; a longer one truncates with its tooltip.
   { id: 'format', width: '108px', hide: ROW_COLUMN_HIDING.quant },
   { id: 'size', width: '76px', hide: ROW_COLUMN_HIDING.size },
   { id: 'engine', width: '92px', hide: ROW_COLUMN_HIDING.engine },

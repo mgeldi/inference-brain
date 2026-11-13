@@ -6,12 +6,12 @@
 //! [`reveal`] returns a [`RevealedToken`] a component shows for thirty seconds, and [`regenerate`]
 //! draws 32 OS-random bytes, stores them, and answers with nothing but the fact. The value is
 //! never in an event, an error, a `Debug`, a `Display`, a preference file, a store, a route, a log
-//! line or a return of `regenerate` — the tests of Task 2 plant a canary and look.
+//! line or a return of `regenerate` — the tests plant a canary and look.
 //!
-//! The rules the daemon's own token life keeps (R-M3-48) are the rules here: the keyring is the
+//! The rules the daemon's own token life keeps are the rules here: the keyring is the
 //! source, a read that fails is reported and never answers with a fresh value, and a new value is
 //! stored before anything is said about it. The daemon reads the keyring at its start, and takes a
-//! new value up at once when the core asks it to (`POST /gateway/token`, WIN-217); a daemon that
+//! new value up at once when the core asks it to (`POST /gateway/token`); a daemon that
 //! cannot needs a restart, the word of [`Notice::TokenRegenerated`].
 //!
 //! [`RevealedToken`] is the crate's discipline for a value it must not leave: redacted in `Debug`

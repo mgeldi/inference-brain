@@ -1,5 +1,5 @@
 //! What the cockpit says about a model's requests when the engine's own figures are missing or
-//! silent (T-094): the reason its backend kind declares, and what the public port counted. The
+//! silent: the reason its backend kind declares, and what the public port counted. The
 //! daemon publishes both in `request_telemetry` of the status (`protocol::request_telemetry`);
 //! this module words them for the SESSION line, the SPEED chart and the NOW section, which used
 //! to say "telemetry unavailable", "no requests" and "waiting for requests" of a model that was

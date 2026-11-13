@@ -1,4 +1,4 @@
-// Task AA6: the speed figures that mean what a person reads. Fixture mode, headless Chromium at the
+// The speed figures that mean what a person reads. Fixture mode, headless Chromium at the
 // brief's 1280 x 860, dark, German (English for the words). Nothing here reaches the network, the
 // daemon or port 8081.
 //

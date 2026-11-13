@@ -10,7 +10,7 @@
 //! `dto` answers the question the local read `GET /gateway` asks: where the public port
 //! stands (the listener that serves the model, else the one of the lowest port), and how it guards itself — the auth mode and
 //! whether the bind reaches beyond this machine. **Never the token**: the read is the
-//! operator's fact; the secret stays in the keyring and in memory (`auth`, T-043). Takes the
+//! operator's fact; the secret stays in the keyring and in memory (`auth`). Takes the
 //! `listeners` leaf for one statement, asks no DNS (the exposure is the name the plan bound).
 
 use super::auth::is_loopback_bind;
@@ -42,12 +42,12 @@ impl GatewayPorts {
     /// (`[settings].gateway_max_body_mib`), a switch dwell of `catalog.switch_dwell_secs`
     /// (`[settings].gateway_switch_dwell_secs`, `0` is no dwell), a switch rate limit of
     /// `catalog.switch_max_per_minute` (`[settings].gateway_switch_max_per_minute`, `0` is no
-    /// limit, R-M3-38), a host-call deadline of `catalog.switch_deadline_secs`
-    /// (`[settings].gateway_switch_deadline_secs`, R-M3-50), the routing word `catalog.routing`
+    /// limit), a host-call deadline of `catalog.switch_deadline_secs`
+    /// (`[settings].gateway_switch_deadline_secs`), the routing word `catalog.routing`
     /// (`[settings].gateway_routing`: `route` switches for a name the port does not answer for,
     /// `fixed` refuses it, `loaded` serves it with the model that runs), and the head policy
     /// `catalog.auth`
-    /// (`[settings].gateway_auth`, T-043: the bearer token every peer must present, the
+    /// (`[settings].gateway_auth`: the bearer token every peer must present, the
     /// `Host`/`Origin` rule, and the publish rule for a non-loopback bind). The rest are the
     /// constants of [`super::limits`]. `events` is the daemon's event log; `host` is kept weakly.
     pub(crate) fn with_catalog<H: GatewayHost + 'static>(
@@ -82,15 +82,14 @@ impl GatewayPorts {
     }
 
     /// The head policy of the port, for the one route that changes it: `POST /gateway/token`
-    /// swaps the token the keyring holds now into it (WIN-217).
+    /// swaps the token the keyring holds now into it.
     pub(crate) fn auth(&self) -> Arc<Auth> {
         Arc::clone(&self.auth)
     }
 
     /// The `GET /gateway` document, from the gateway's own state: address, port, mode,
     /// exposure. No token, in any shape. The port named is `serving` — the port of the model that
-    /// runs, or the catalog's default — when it listens, else the lowest one (`retire::shown_port`,
-    /// WIN-219).
+    /// runs, or the catalog's default — when it listens, else the lowest one (`retire::shown_port`).
     pub(crate) fn dto(&self, serving: Option<Port>) -> GatewayDto {
         let shown = shown_port(&self.listening_ports(), serving);
         let listeners = self.listeners.lock_recover();

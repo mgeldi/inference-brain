@@ -52,7 +52,7 @@ export function servedNamesOf(alias: string, key: string): { readonly served: st
  */
 export function savedOf(live: LiveState, status: Dashboard['status'], cacheBytes: number): { readonly model: string; readonly bytes: number } | null {
   if ((live.kind !== 'lent' && live.kind !== 'sleeping') || live.model === null || cacheBytes <= 0) return null;
-  // A sleep that kept nothing names no saved memory: the bytes are other models' (WIN-245).
+  // A sleep that kept nothing names no saved memory: the bytes are other models'.
   if (live.kind === 'sleeping' && !status.hibernation.conversation_kept) return null;
   if (borrowerHoldsGpu(live) && status.hibernation.remembered_model !== live.model.key) return null;
   return { model: live.model.name, bytes: cacheBytes };
@@ -168,8 +168,8 @@ export interface MemoryPools {
   readonly usedMib: number | null;
   /** The model's file, in MiB; `null` when the daemon has not weighed it. */
   readonly fileMib: number | null;
-  /** What of the model's **own files** the backend has mapped, in MiB (`model_mapped_mib`, Task
-   *  AA4); `null` where the host read no mappings. */
+  /** What of the model's **own files** the backend has mapped, in MiB (`model_mapped_mib`);
+   *  `null` where the host read no mappings. */
   readonly mappedMib: number | null;
   /** Whether the disk row is the measured mapping (`true`) or the arithmetic of the file's size
    *  (`false`). Measured is `true` as soon as the daemon answered `model_disk_only_mib` at all: a
@@ -189,7 +189,7 @@ function positiveDifference(mib: number): number | null {
 /**
  * The card's three bars from the dashboard: the GPU as `gpuMemoryOf` split it, the model's
  * resident system memory beside it, and the part of the model that stays on the disk. Where the
- * daemon read the backend's mappings (Task AA4) the third is that measurement — mapped model
+ * daemon read the backend's mappings the third is that measurement — mapped model
  * files less what of them is in RAM now — and the file's size enters nowhere; where it answered
  * `null`, the older arithmetic of the three figures stands. A bar whose figure the daemon does not
  * report is absent (`null`), and so is a disk part that would be negative: nothing is estimated and

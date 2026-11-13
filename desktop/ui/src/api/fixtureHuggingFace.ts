@@ -15,7 +15,7 @@
 // Paces: the default is a download of about five seconds, so that a spec can see it and cancel it;
 // `?hf=fast` makes it about a second, for the specs that only need it to end, and `?hf=hold` stops
 // it for good at 43 % (until it is cancelled), for a shot of the middle of a download. A download that
-// carries the row to add (`add`, T-09Q) ends by adding it, as the library does; `?hfadd=refused` is the
+// carries the row to add (`add`) ends by adding it, as the library does; `?hfadd=refused` is the
 // catalog that moved while the bytes came down: the file is there, the row is not, and the result
 // says why (`add_error`).
 import {

@@ -233,7 +233,7 @@ fn an_unresolvable_row_keeps_its_old_slot_facts() {
     );
 }
 
-/// The typed parts a row hands the control plane for its `fit` (T-09G), read off the supervisor's
+/// The typed parts a row hands the control plane for its `fit`, read off the supervisor's
 /// snapshot: they are no wire field, so the served JSON cannot show them.
 fn parts_of(supervisor: &Supervisor, key: &str) -> crate::protocol::models::FitSplitDto {
     supervisor

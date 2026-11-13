@@ -53,7 +53,7 @@ mod slot_launch {
     fn a_multi_slot_launch_gets_no_slot_save_path() {
         // A stated pool, and the launches that state no count or llama.cpp's auto spellings:
         // the server runs four slots for each, which is not the one slot a hibernation export
-        // can prove idle, so sleeping unloads them instead (WIN-218).
+        // can prove idle, so sleeping unloads them instead.
         for slot_args in [
             &["--parallel", "4"][..],
             &["-np", "2"][..],

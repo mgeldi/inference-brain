@@ -1,4 +1,4 @@
-//! A wake of a model whose launch never became ready (WIN-280).
+//! A wake of a model whose launch never became ready.
 //!
 //! A start that fails parks the port on the fallback, also when the fallback is the model that
 //! failed (`supervisor::failed_load`): the port sleeps on it, and a request that names no model,
@@ -171,7 +171,7 @@ mod tests {
         }
     }
 
-    /// WIN-280: the port parked on the model whose start failed. The request that wakes it and
+    /// The port parked on the model whose start failed. The request that wakes it and
     /// waits while the launch ends hears the switch failed and arms the window; the next request
     /// is refused for the window instead of starting the engine again.
     #[test]
@@ -197,7 +197,7 @@ mod tests {
             "this port could not start broken; the daemon's log says why"
         );
         assert_eq!(answer.status(), 503);
-        // WIN-303: the first answer names the window it armed, as the refusals after it do.
+        // The first answer names the window it armed, as the refusals after it do.
         let reply = super::super::super::reply::error_reply(&answer, &gate);
         assert_eq!(reply.headers()[hyper::header::RETRY_AFTER], "30");
         assert!(

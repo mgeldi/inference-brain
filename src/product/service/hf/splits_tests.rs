@@ -1,4 +1,4 @@
-//! WIN-222: a quant split over several files is one model of all its parts, a set with a part
+//! A quant split over several files is one model of all its parts, a set with a part
 //! missing stays shards, and the fit chooses the whole model by the sum of its parts.
 
 use super::files::{FileRole, FitBudget, RepoFiles, RepoInfo};

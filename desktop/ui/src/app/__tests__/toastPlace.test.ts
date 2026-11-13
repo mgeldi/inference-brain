@@ -1,4 +1,4 @@
-// WIN-212: a toast never covers the primary button of a dialog, a side panel or a model's page, all of
+// A toast never covers the primary button of a dialog, a side panel or a model's page, all of
 // which sit at the bottom right: the toasts stand at the top right of a dialog or a panel, and above
 // the bar of the wizard and of a model's page, whose head holds its own actions at the top right.
 import { describe, expect, it } from 'vitest';

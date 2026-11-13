@@ -323,7 +323,7 @@ impl LaunchPlan {
             .map(|value| value.value.as_str())
     }
 
-    #[cfg_attr(not(test), expect(dead_code, reason = "used from Task 19/23"))]
+    #[cfg_attr(not(test), expect(dead_code, reason = "not used outside tests yet"))]
     pub(crate) fn build(&self) -> &EngineBuild {
         &self.build
     }
@@ -420,7 +420,7 @@ impl LaunchPlan {
     }
 
     /// The launch parameters shown to users, read from the current command.
-    #[cfg_attr(not(test), expect(dead_code, reason = "used from Task 16"))]
+    #[cfg_attr(not(test), expect(dead_code, reason = "not used outside tests yet"))]
     pub(crate) fn params_json(&self) -> serde_json::Value {
         launch_params_json(&self.command.args)
     }

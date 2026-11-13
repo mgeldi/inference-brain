@@ -53,7 +53,7 @@ pub(crate) enum GatewayError {
     BodyShareFull,
     /// 503 with `Retry-After: 1`: the slot ledger of this endpoint runs all the slots the launch
     /// states (or the gateway's quota for a pool), and its line has no place left for this request
-    /// (R-9, BC-10). The number is the capacity the port named in its own row of the event log —
+    /// (R-9). The number is the capacity the port named in its own row of the event log —
     /// never a client's text — and a slot is soon free, which is the whole of the hint.
     #[error("this port runs {slots} requests at once, and its line is full; try again shortly")]
     SlotsFull { slots: usize },
@@ -74,30 +74,30 @@ pub(crate) enum GatewayError {
     #[error("request queue/readiness wait timed out")]
     QueueTimedOut,
 
-    // ---- who may ask, and how often (T-043, R-M3-38)
+    // ---- who may ask, and how often
     /// 401 `not_authorised`: the request carries no bearer token, or not this port's (R-8).
-    /// Checked after the head and before the body is read (BC-11); the answer carries
+    /// Checked after the head and before the body is read; the answer carries
     /// `WWW-Authenticate: Bearer`, which `reply` adds. The words are the gateway's own: a
     /// refusal never prints a token, the client's or its own.
     #[error("this port demands a bearer token; the request presented none it accepts")]
     NotAuthorised,
     /// 403 `host_forbidden`: the `Host` names no address of this port, or the `Origin` of a
-    /// browser does (R-M3-39). Neither the refused name nor the bound address is echoed:
+    /// browser does. Neither the refused name nor the bound address is echoed:
     /// the words are the gateway's own.
     #[error("the Host or Origin of this request names no address of this port")]
     HostForbidden,
-    /// 503 `switch_rate_limited` with a `Retry-After` of `secs` (R-M3-38, R-M3-46): the routed
+    /// 503 `switch_rate_limited` with a `Retry-After` of `secs`: the routed
     /// switches of this gateway have used up `[settings].gateway_switch_max_per_minute`. The
     /// numbers are the catalog's and the window's, never client text; the request started nothing
     /// and fenced nothing, and `secs` is the whole seconds the oldest place in the window still
-    /// needs, rounded up (M-2).
+    /// needs, rounded up.
     #[error(
         "this port starts {max} model switches at most per minute; this one is beyond them, ask again in {secs} s"
     )]
     SwitchRateLimited { max: u64, secs: u32 },
     /// 503 `gateway_token_unavailable`: the port is in token mode and the daemon holds no token
     /// to compare against, because the OS keyring could not be read or refused the store of a
-    /// first start (R-M3-48). Nothing is generated and nothing is kept in memory, so every
+    /// first start. Nothing is generated and nothing is kept in memory, so every
     /// request of this port is answered the same way until the keyring works: the words name the
     /// keyring and the remedy, and they carry **no** token text and **no** `Retry-After` — no
     /// asking again cures a locked keyring, the operator does.
@@ -116,7 +116,7 @@ pub(crate) enum GatewayError {
     /// the model that is loaded, or the one it would wake, or none of them while the daemon runs
     /// and wakes nothing. Only a port with `[settings].gateway_routing = "fixed"` answers with it:
     /// by default a routable name the port does not answer for is the switch
-    /// (`Self::ModelSwitching`), which replaced this refusal (BC-03), and the word stays because a
+    /// (`Self::ModelSwitching`), which replaced this refusal, and the word stays because a
     /// code is a word a client acts on and is never renamed.
     #[error("{}", model_not_served(.name, .served.as_ref()))]
     ModelNotServed {
@@ -130,23 +130,23 @@ pub(crate) enum GatewayError {
     #[error("this port is switching to {model}; ask again in a moment")]
     ModelSwitching { model: String },
     /// 503 with `Retry-After` of `secs`: the switch to this model failed a moment ago and the
-    /// port refuses it for the window (BC-21). The name is the catalog's key; the words are the
+    /// port refuses it for the window. The name is the catalog's key; the words are the
     /// gateway's own and carry nothing of the failure.
     #[error("this port failed to start {model} recently; ask again in {secs} s")]
     SwitchBackoff { model: String, secs: u32 },
     /// 503 with `Retry-After` of `secs`: the model that is loaded became ready less than the
-    /// dwell ago and is not idle, and the port will not switch it away (BC-20). The name is the
+    /// dwell ago and is not idle, and the port will not switch it away. The name is the
     /// catalog's key; the words are the gateway's own.
     #[error("this port will not switch to {model} for another {secs} s")]
     SwitchDwell { model: String, secs: u32 },
     /// 503 `model_unavailable`: the switch's host refused, and every request that joined the
-    /// one attempt reads this shared answer (BC-24). The status, the word and the sentence are
+    /// one attempt reads this shared answer. The status, the word and the sentence are
     /// the struct's — a generic sentence naming the model, never the host's paths, programs or
-    /// sentences (BC-23, R-M3-16): the cause of the refusal goes to the event log.
+    /// sentences: the cause of the refusal goes to the event log.
     #[error("{}", .0.message)]
     SwitchRefused(std::sync::Arc<crate::protocol::routing::SwitchRefusal>),
     /// 503 `model_unavailable`: the host could not start the model a routed request named, for a
-    /// reason whose text belongs to the daemon's log and not to the public port (BC-23). The
+    /// reason whose text belongs to the daemon's log and not to the public port. The
     /// client's sentence names the model — the catalog's key, never client text — and says where
     /// the why is; `detail()` carries the cause.
     #[error("this port could not start {model}; the daemon's log says why")]
@@ -156,11 +156,11 @@ pub(crate) enum GatewayError {
     /// credential the launch names could not be read. It is a variant of its own because of
     /// **where** it is said — outside the lifecycle lock, before the fence's first stop (N-m2) —
     /// which is the fact the switch window reads: the attempt started no switch, so its place
-    /// goes back (R-M3-46). `detail()` carries the keyring's sentence.
+    /// goes back. `detail()` carries the keyring's sentence.
     #[error("this port could not start {model}; the daemon's log says why")]
     CredentialRefused { model: String, cause: String },
     /// 409 `conflict`: the catalog row the request named cannot be started as asked — a control
-    /// 4xx the host answered before it launched (M-3), so a client retrying the request gains
+    /// 4xx the host answered before it launched, so a client retrying the request gains
     /// nothing. The client's sentence says the row is not startable; `detail()` carries the
     /// control text for the log.
     #[error(
@@ -183,7 +183,7 @@ pub(crate) enum GatewayError {
     },
     /// 503: the switch ran, the model the request named did not start, and the fallback is
     /// serving this port. The words name the two facts the client needs — the model asked for
-    /// and the model that runs now — and **not the failure's cause** (BC-18, R-M3-16): the
+    /// and the model that runs now — and **not the failure's cause**: the
     /// cause is a launch text with paths, and it goes to the event log through `detail()`. Its
     /// code is the launch's own word for a model that is not there, and no time to wait is
     /// named: a fallback is not a state a request cures by asking again.
@@ -202,7 +202,7 @@ pub(crate) enum GatewayError {
     #[error("the request body is not a JSON object this port can read")]
     MalformedBody,
     /// 400 `invalid_request`: a chat completion whose `messages` are missing, empty, not a list or
-    /// hold a message without a known role; an engine would answer it with invented text (WIN-191).
+    /// hold a message without a known role; an engine would answer it with invented text.
     #[error("{0}")]
     InvalidMessages(&'static str),
     /// 502: the answer of a routed request names a model other than the one the gateway routed it
@@ -351,7 +351,7 @@ impl GatewayError {
     /// The text for the daemon's event log, and for it alone: the host's cause behind a
     /// switch refusal, in full. `error_reply` never reads this door — a routed switch's
     /// refusal names the model on the wire and the paths, programs and sentences of the
-    /// failure go here (BC-23, R-M3-16). `None` is a failure with nothing behind it.
+    /// failure go here. `None` is a failure with nothing behind it.
     pub(crate) fn detail(&self) -> Option<String> {
         match self {
             Self::SwitchFailed { cause, .. }
@@ -454,7 +454,7 @@ pub(crate) enum ListenError {
     PortCollision,
     /// The bind reaches beyond the loopback and the port has no token to guard it with:
     /// `[settings].gateway_auth = off` is honoured for a loopback bind, and the bind is
-    /// published nowhere (D-003: LAN exposure is explicit). The refusal names the key, so the
+    /// published nowhere (LAN exposure is explicit). The refusal names the key, so the
     /// load says where to change it; the display of `host` is the catalog's own address, which
     /// is a published fact, not a secret.
     #[error(
@@ -465,7 +465,7 @@ pub(crate) enum ListenError {
     ResolveHost(#[source] io::Error),
     #[error("public inference host resolves to no address")]
     NoAddress,
-    /// Another program holds the port (WIN-201, WIN-220): the one wording of that fact, which the
+    /// Another program holds the port: the one wording of that fact, which the
     /// daemon's exit message, the event and the refusal carry ([`port_in_use_words`]); the window
     /// words it again in its own language from the `port_in_use` code of the refusal. Made by
     /// [`ListenError::bind`] from the bind's `AddrInUse`.
@@ -655,7 +655,7 @@ mod tests {
                 "this port could not start beta; the daemon's log says why".into(),
             ),
             (
-                // BC-18 (R-M3-16): the client's sentence names the model and the fallback and
+                // The client's sentence names the model and the fallback and
                 // not the cause — `detail()` carries it, to the event log.
                 GatewayError::SwitchFellBack {
                     model: "beta".into(),
@@ -739,13 +739,13 @@ mod tests {
                 "the backend answered as served-somewhere-else, not the routed model served-alpha"
                     .into(),
             ),
-            // M-1: the refusal a client reads is one sentence, not a run of spaces.
+            // The refusal a client reads is one sentence, not a run of spaces.
             (
                 GatewayError::SwitchRateLimited { max: 6, secs: 12 },
                 503,
                 "this port starts 6 model switches at most per minute; this one is beyond them, ask again in 12 s".into(),
             ),
-            // R-M3-48: the words name the keyring and the remedy, carry no value, and the status
+            // The words name the keyring and the remedy, carry no value, and the status
             // is the port's own 503.
             (
                 GatewayError::GatewayTokenUnavailable,
@@ -762,7 +762,7 @@ mod tests {
         }
     }
 
-    /// M-1: a client reads these sentences, the launch error shows one of them, and none of them
+    /// A client reads these sentences, the launch error shows one of them, and none of them
     /// is a joined string with a run of spaces in the middle of it. Every message of this module,
     /// and the listener refusals beside them, are sentences.
     #[test]
@@ -918,7 +918,7 @@ mod tests {
         }
     }
 
-    /// BC-23: the host's cause reaches the log through `detail()` — for the failures that
+    /// The host's cause reaches the log through `detail()` — for the failures that
     /// carry one — and never through `Display`, and a refusal whose detail is `None` is a
     /// failure the gateway answers with its own words alone.
     #[test]
@@ -1006,7 +1006,7 @@ mod tests {
                 "bind public inference 127.0.0.1:8080: denied".into(),
             ),
             (
-                // WIN-201, WIN-220: a port another program holds is one refusal with one wording,
+                // A port another program holds is one refusal with one wording,
                 // which names the port and both ways to move it.
                 ListenError::bind(
                     "127.0.0.1",

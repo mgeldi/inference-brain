@@ -1,4 +1,4 @@
-//! PolyStrata's option table as knob rows (T-029, as Strata's in `strata_knobs`): every option
+//! PolyStrata's option table as knob rows (as Strata's in `strata_knobs`): every option
 //! the old allowlist took is still taken, with the same refusal texts, `--batch`/`--slots` enter
 //! as the slots knob, and PolyStrata is a variant of the Strata family under its own wire id.
 //! The old rules stand here as the oracle, word for word. The pinned commands do not move:

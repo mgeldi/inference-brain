@@ -442,7 +442,7 @@ fn a_build_or_a_system_without_the_feature_has_no_manager() {
     );
 }
 
-/// WIN-139: a platform with no systemd at all records no scope event at every start; every other
+/// A platform with no systemd at all records no scope event at every start; every other
 /// absence (switched off, a test process, a Linux host without a manager) is still told.
 #[test]
 fn only_a_platform_without_systemd_is_an_absence_that_is_not_told() {

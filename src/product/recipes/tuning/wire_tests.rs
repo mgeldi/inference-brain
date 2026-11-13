@@ -1,5 +1,5 @@
 //! What a recipe now states for a window to word: the size of its file, its summary in German and
-//! the machine as numbers (T-09Q). Every number is optional and every refusal names the recipe and
+//! the machine as numbers. Every number is optional and every refusal names the recipe and
 //! the field; the shipped examples carry all of them, so the format has a readable sample.
 //! Invented public names, no file of this machine.
 use super::*;

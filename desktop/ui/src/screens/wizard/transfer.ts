@@ -1,4 +1,4 @@
-// How fast a download of the setup goes and how long it still takes (WIN-165). The job says the bytes so
+// How fast a download of the setup goes and how long it still takes. The job says the bytes so
 // far and the total, not a rate: the window keeps the byte counts it saw over the last seconds, with the
 // time it saw them, and works the rate out from the first and the last of them. Pure: no React, no words.
 

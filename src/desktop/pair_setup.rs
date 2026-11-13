@@ -1,4 +1,4 @@
-//! The recommended setup from the desktop's side (T-09Z3): the door the chain runs through. The chain
+//! The recommended setup from the desktop's side: the door the chain runs through. The chain
 //! itself, its state machine and its parts are `product::pairs::run_setup`, and its job and its one-at-a-time
 //! rule are the service's (`ProductService::start_pair_setup`); this module only lends the chain the process
 //! it runs in.

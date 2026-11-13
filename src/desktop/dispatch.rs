@@ -65,7 +65,7 @@ pub(crate) fn allow(action: &ProductAction) -> Result<(), DesktopError> {
         | ProductAction::ExportCatalog { .. }
         // The diagnostic package is a read of state the shell can already show, published private
         // (0600) and create-only into a folder of the person's choosing, redacted on a best-effort
-        // basis, with the logs and the request history left out unless the person asked (Task 13).
+        // basis, with the logs and the request history left out unless the person asked.
         | ProductAction::ExportDiagnostics { .. } => Ok(()),
         ProductAction::StoreCredential { name, .. } => credential("store_credential", name),
         ProductAction::RemoveCredential { name } => credential("remove_credential", name),

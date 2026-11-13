@@ -63,7 +63,7 @@ function measuredOn(i18n: I18n, speed: Extract<PairSpeed, { kind: 'measured' }>)
  */
 /**
  * The one short form of a measured figure, which the recommendation's compact line and the Models
- * screen's card both say (WIN-173): "measured on the same hardware" where the pair's basis is a
+ * screen's card both say: "measured on the same hardware" where the pair's basis is a
  * measurement of this PC's class, "comparison measurement" where it is not, and the build only when
  * the figure is not for the build the person gets.
  */

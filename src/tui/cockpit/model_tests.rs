@@ -1527,7 +1527,7 @@ fn tuning_does_not_guess_a_mode_table_from_the_models_name() {
         Some(RuntimeModeProfile::Qwen38)
     );
     // A profile this build has no table for reads as unknown, and shows no preview: the preset
-    // table would be the values of another profile (T-096).
+    // table would be the values of another profile.
     let newer = tweaked(RUNNING, |value| {
         value["models"]["models"][0]["runtime_mode_profile"] = json!("qwen50");
     });

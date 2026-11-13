@@ -90,7 +90,7 @@ export function readsFormat(support: readonly FormatSupport[], backend: string, 
 /**
  * What a person picks for a model of `backend`: a folder for an engine that reads model folders and
  * no file format (FreeToken, vLLM), a file for every other one. "Choose file…" of an archived card
- * asks for this, so a folder engine's card never comes back pointing at a file it cannot read (WIN-211).
+ * asks for this, so a folder engine's card never comes back pointing at a file it cannot read.
  */
 export function pickKindFor(support: readonly FormatSupport[], backend: string): 'file' | 'folder' {
   const formats = support.find((entry) => entry.backend === backend)?.model_formats ?? [];
@@ -184,7 +184,7 @@ export const FILE_FAULTS = ['empty', 'not_gguf', 'unreadable', 'truncated'] as c
 export type FileFault = (typeof FILE_FAULTS)[number];
 
 /**
- * What is wrong with a refused file (`model_file_unsound`, WIN-210), as the word the window says in
+ * What is wrong with a refused file (`model_file_unsound`), as the word the window says in
  * its own language; `null` for any other refusal.
  */
 export function faultOf(result: unknown): FileFault | null {
@@ -194,7 +194,7 @@ export function faultOf(result: unknown): FileFault | null {
 }
 
 /**
- * The GGUF model file a refused folder holds (`model_folder_holds_gguf`, WIN-211): the engine chosen
+ * The GGUF model file a refused folder holds (`model_folder_holds_gguf`): the engine chosen
  * reads model folders, and the window offers the file with an engine that reads GGUF files instead.
  */
 export function folderGgufOf(result: unknown): string | null {

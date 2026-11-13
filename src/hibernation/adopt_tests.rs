@@ -1,4 +1,4 @@
-//! WIN-259: a gate that says asleep over the model that runs is put back on that model, and the
+//! A gate that says asleep over the model that runs is put back on that model, and the
 //! states other writers own are left alone.
 use super::tests::{fixture, remembered_target};
 use super::*;

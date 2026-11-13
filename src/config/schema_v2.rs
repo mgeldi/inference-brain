@@ -320,8 +320,8 @@ impl Profile {
         }
     }
 
-    /// The pool a shared-pool engine is given: the stated size, else the per-request ceiling
-    /// (M-13), never the per-slot figure times the slots, which would multiply the memory.
+    /// The pool a shared-pool engine is given: the stated size, else the per-request ceiling,
+    /// never the per-slot figure times the slots, which would multiply the memory.
     #[cfg_attr(
         not(test),
         expect(dead_code, reason = "used from Task 32 (the NInfer render)")
@@ -332,7 +332,7 @@ impl Profile {
             .or_else(|| self.context_per_slot.map(KvPool::Tokens))
     }
 
-    /// The `context` a v1 row would carry for these fields (M-12): the per-slot context times the
+    /// The `context` a v1 row would carry for these fields: the per-slot context times the
     /// slots where the budget is split, the per-slot context everywhere else. `None` when the
     /// profile states no per-slot context or the product does not fit.
     pub(crate) fn v1_context(&self, kind: BackendKind) -> Option<u32> {

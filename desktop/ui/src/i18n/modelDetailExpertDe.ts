@@ -2,7 +2,7 @@
 // Rohargumente mit ihrem Vorrang, die Kontext-Probe und die Befunde der Modelldatei. Sie müssen
 // genau die Schlüssel und Platzhalter von `modelDetailExpertEn.ts` haben (der Compiler und ein Test
 // prüfen es). Technische Namen (ein Profilfeld, eine Roh-Option, ein Cache-Typ) sind kein Text und
-// kommen als Werte hinein. Experte bleibt technisch (D-049).
+// kommen als Werte hinein. Experte bleibt technisch.
 import type { Catalog } from './en';
 
 export const modelExpertDe: Catalog['modelExpert'] = {

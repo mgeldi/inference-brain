@@ -8,7 +8,7 @@
 //! The rows are the former name lists and value function, one to one, with the same limits.
 //! `--skip-weight` and `--tail-skip` are deliberately absent from the rows and listed as
 //! reserved: they leave experts out and move the answers, which a supervised profile must not do
-//! silently. `--batch`/`--slots` is the one row that was not there (T-029).
+//! silently. `--batch`/`--slots` is the one row that was not there.
 //!
 //! A leaf of the catalog and of the launch types, like the rest of `backend_kind`.
 
@@ -47,8 +47,8 @@ pub(super) const POLYSTRATA_RESERVED: &[&str] = &[
 pub(super) const POLYSTRATA_FEATURES: &[FeatureDecl] = &[POLY_ENGINE_RULE];
 
 /// The PolyStrata options that are knobs or pass through, as the engine reads them (`--opt value`;
-/// the adapter forwards what it does not read itself as written). The options that name no knob
-/// of D-019 are `Passthrough` rows.
+/// the adapter forwards what it does not read itself as written). The options that name no typed
+/// knob are `Passthrough` rows.
 pub(super) const POLYSTRATA_KNOBS: &[KnobDecl] = &[
     // The memory of one request. The adapter writes `--max-context` itself, from the row's
     // `context`, and refuses the option in every source (`POLYSTRATA_RESERVED`): the flag is here so

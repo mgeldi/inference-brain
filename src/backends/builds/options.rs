@@ -1,7 +1,7 @@
 //! Whether the option parser of an installed engine knows the long options a row's raw arguments
-//! name, read from its files the way the feature rules read them: no process is started (M-21),
+//! name, read from its files the way the feature rules read them: no process is started,
 //! nothing is written. An argument the engine does not know made the start fail after the model
-//! that served had been stopped, which the window then called a crash (WIN-224); the preview of
+//! that served had been stopped, which the window then called a crash; the preview of
 //! typed raw arguments asks here first and refuses such an argument in plain words.
 //!
 //! Where the options live is the engine's own data: the program-scanning feature rules whose

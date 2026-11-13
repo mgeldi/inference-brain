@@ -220,7 +220,7 @@ fn say_fifty_lines(log: &ShellLog, thread: u32) {
 
 // Unix only for now: under Wine one of the 300 concurrent appends now and then fails with
 // "Insufficient buffer (os error 122)", which says nothing about Windows itself. The Windows
-// behavior of concurrent appends is checked on a real Windows machine (tracker T-063c).
+// behavior of concurrent appends is checked on a real Windows machine.
 #[cfg(unix)]
 #[test]
 fn threads_that_write_together_leave_whole_lines() {

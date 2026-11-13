@@ -9,7 +9,7 @@ import wire from '../../../api/wire/engines.json';
 import { overview, type Build, type Overview, type Row } from '../model';
 import { primaryOf } from '../rowActions';
 
-// T-09J: the Engines screen over the document the shell writes (`api/wire/engines.json`, written by the
+// The Engines screen over the document the shell writes (`api/wire/engines.json`, written by the
 // Rust types) instead of the fixture's. The runtimes are the ones that document is about.
 
 function registration(id: string, version: string, ownership: 'managed' | 'adopted', backend = 'llama-cpp'): RuntimeRegistration {

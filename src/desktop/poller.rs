@@ -36,7 +36,7 @@
 //! model, and a core that only attaches never starts a daemon.
 //!
 //! A daemon this core owns that **died** (exited with a failure: killed, crashed) is started again
-//! on this thread, through the same idle start, a few times and no more ([`Revival`], WIN-229); one
+//! on this thread, through the same idle start, a few times and no more ([`Revival`]); one
 //! that exited with success was stopped on purpose and stays stopped, and a daemon this core only
 //! attached to is never started in its place.
 //!
@@ -359,7 +359,7 @@ struct Loop {
     /// A daemon has been held at some turn of this core: opened at the start, attached to, or
     /// started by the poller. With `answered_once` it closes the first run (see `watch_product`).
     ever_held: bool,
-    /// The starts of an owned daemon that died (WIN-229), when the idle start makes them.
+    /// The starts of an owned daemon that died, when the idle start makes them.
     revival: Revival,
 }
 

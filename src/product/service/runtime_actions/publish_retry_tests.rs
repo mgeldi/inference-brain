@@ -1,4 +1,4 @@
-//! WIN-28: on Windows the atomic publish of an installed runtime retries a move that the system
+//! On Windows the atomic publish of an installed runtime retries a move that the system
 //! briefly refuses (a file of the tree is still open) and stops at once on any other error or on
 //! a cancelled job. The refusal is made by a real open handle inside the staged tree.
 use super::publish_payload;

@@ -1,4 +1,4 @@
-//! WIN-196: vLLM answers every request that carries `tools` with a 400 unless it was started with
+//! VLLM answers every request that carries `tools` with a 400 unless it was started with
 //! `--enable-auto-tool-choice` and a `--tool-call-parser`. The adapter adds both for a model family
 //! vLLM has a parser for — read from the row's `architecture`, else the name of its model — and
 //! leaves the launch alone for a family it does not know, and for a row or request that already

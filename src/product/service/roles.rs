@@ -1,5 +1,5 @@
 //! The role assignments of this user: `SetRole` and `ClearRole` write the **user catalog**, the
-//! file the daemon layers over the catalog it loads (D-034, `docs/configuration.md#user-catalog`).
+//! file the daemon layers over the catalog it loads (`docs/configuration.md#user-catalog`).
 //!
 //! A role is the user's own: the shared catalog is the machine's file and is never written here.
 //! That is why this module does not go through `save_catalog` like the model actions do — the

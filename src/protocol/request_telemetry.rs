@@ -1,6 +1,6 @@
 //! The `request_telemetry` key of `GET /status`: where the loaded model's request figures come
 //! from, why the engine gives none when it does not, and what the public inference port counted
-//! of the requests it proxied to that model either way (T-094).
+//! of the requests it proxied to that model either way.
 //!
 //! The daemon builds a [`RequestTelemetryDto`] from the backend kind's declaration
 //! (`backend_kind::telemetry`) and the gateway's counters (`inference_gateway::counters`); the

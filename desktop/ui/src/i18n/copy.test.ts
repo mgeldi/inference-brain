@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { de, en } from './index';
 
-// The copy rule of D-049 that a machine can check (docs/development/copy.md): a status line of the
+// The copy rule that a machine can check (docs/development/copy.md): a status line of the
 // Simple view addresses nobody. No "you" in English, no "du" and no "Sie" in German. A status line
 // is a state name, a fact beside it, a verdict, an event in a list, a toast title or a step of a
 // progress list: the words that say what is, not what to do.
@@ -297,12 +297,12 @@ describe('no_simple_string_uses_second_person_in_a_status_line', () => {
 // text, so a value that is a sentence has German words in `de.ts`: a key whose German value repeats
 // its English one is a bug. What carries no language of its own may stand in both: a unit, an
 // acronym, a number, a path, a route, code, a placeholder, a product name, and the technical
-// vocabulary D-049 keeps technical (Expert, Engines and the log).
+// vocabulary the copy rule keeps technical (Expert, Engines and the log).
 
 /**
  * The words the window uses in both languages: a product's name, an engine's own word, a unit, and
  * the technical vocabulary of the Expert view, the Engines screen and the log (docs/development/copy.md
- * and D-049). A word is listed because it names the thing, not because translating it is a trouble.
+ * and the copy rule). A word is listed because it names the thing, not because translating it is a trouble.
  */
 const SHARED_WORDS: readonly string[] = [
   // The app's own names and the things they name.

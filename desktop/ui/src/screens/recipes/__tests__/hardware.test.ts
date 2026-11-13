@@ -5,7 +5,7 @@ import { RecipeSchema, type Recipe } from '../../../api/recipes';
 import { createI18n } from '../../../i18n';
 import { hardwareWords, sizeWords, summaryOf } from '../words';
 
-// T-09Q: the library now says a recipe's machine as numbers (cards, their memory, the system memory),
+// The library now says a recipe's machine as numbers (cards, their memory, the system memory),
 // its file's size and its summary in German, and the window words them per language. A recipe that
 // states none of it still reads: the data's own text, and a size that is unknown.
 

@@ -28,8 +28,7 @@
 //! core drops.
 //!
 //! The catalog the window edits is the one the daemon on the socket names **now**
-//! (`configuration.catalog_path` of `GET /status`, T-09D; the daemon's catalog is the one truth,
-//! O-064). `catalog_link` settles it into the product service's binding from every status the
+//! (`configuration.catalog_path` of `GET /status`; the daemon's catalog is the one truth). `catalog_link` settles it into the product service's binding from every status the
 //! poller reads, and a product action that rewrites the catalog (or the user catalog, for a role)
 //! goes through its door first (`catalog_door`): a fresh look at the daemon, the typed refusals of
 //! a daemon that names nothing usable, of a file that is not there or not this user's, and of a
@@ -149,8 +148,8 @@ pub struct DesktopOptions {
 /// The shell's one owner of the daemon, the poller, the product service and the preferences.
 ///
 /// One per process: the `app.lock` it holds is the lock the tray app takes, so a second window and
-/// `ib app` cannot own a daemon at once. The methods are the vocabulary of the Tauri commands of
-/// Task 3; they take `&self`, because the shell shares the core between its threads.
+/// `ib app` cannot own a daemon at once. The methods are the vocabulary of the Tauri commands;
+/// they take `&self`, because the shell shares the core between its threads.
 pub struct DesktopCore {
     /// Where the daemon answers: the socket of the app config of this run.
     socket: PathBuf,
@@ -427,7 +426,7 @@ impl DesktopCore {
 
     /// The day of the public inference port: the requests of each name it routed, and its routed
     /// switches — how many landed, the last one, how many a rule refused. `GET /gateway/usage`,
-    /// read on demand for the Roles screen (T-09L); the window asks it every ten seconds while the
+    /// read on demand for the Roles screen; the window asks it every ten seconds while the
     /// screen is shown, and the figures live in the daemon's memory only, so a restart of the
     /// daemon starts the day again. A daemon of a build without the read answers the command with
     /// its own words for a route it does not speak.
@@ -524,7 +523,7 @@ impl DesktopCore {
         self.link.door(&self.client, need).map(Some)
     }
 
-    /// The recommended setup of a model and an engine pair (T-09Z3): installs the engine, downloads the
+    /// The recommended setup of a model and an engine pair: installs the engine, downloads the
     /// model and starts it, as one job whose progress the window follows. One at a time; see
     /// `pair_setup` for the doors it passes.
     pub fn set_up_pair(
@@ -739,7 +738,7 @@ impl DesktopCore {
             })
     }
 
-    /// Turns the offers of newer, untested versions on or off (D-047). Off is the default.
+    /// Turns the offers of newer, untested versions on or off. Off is the default.
     ///
     /// # Errors
     ///
@@ -765,7 +764,7 @@ impl DesktopCore {
     }
 
     /// The third way: a fresh token drawn from the operating system and stored, then taken up by
-    /// the daemon at once (`POST /gateway/token`, WIN-217): from that moment the new key serves
+    /// the daemon at once (`POST /gateway/token`): from that moment the new key serves
     /// and the old one is refused. Nothing of the value comes back; the answer is whether the
     /// daemon took it up. A daemon that could not (an older build, one that does not answer, a
     /// keyring it could not read) checks the old key until it restarts, and the notice says so.

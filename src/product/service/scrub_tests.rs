@@ -1,4 +1,4 @@
-//! The scrubber of the diagnostic package (T-05D), one test per spelling class of a secret. The
+//! The scrubber of the diagnostic package, one test per spelling class of a secret. The
 //! security review of Task 13 (`I-1`..`I-4`, `M-5`) proved a secret leaves the machine in the
 //! spellings its first draft never planted: a URL with `user:pass@`, a `?token=` query, the
 //! product's own compact JSON log records, an `Authorization` header in any quoting, a key the word

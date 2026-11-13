@@ -131,7 +131,7 @@ fn a_row_is_sized_from_the_cache_dimensions_its_model_file_states() {
 #[test]
 fn a_split_model_file_is_weighed_and_read_once_as_a_whole() {
     // The memo keys on the **row's artifact path** and reads every shard of a split GGUF in one
-    // pass (T-09G3): the size the row publishes is the sum of its shards, the cache dimensions
+    // pass: the size the row publishes is the sum of its shards, the cache dimensions
     // are the metadata of the shard the row names, and the weight split is the tensors of every
     // shard added up (`WeightBytes::sum`). `kv_shapes.reads()` counts **artifact reads** — one per
     // version, the shard walk and the directory weigh included — as it does everywhere here.

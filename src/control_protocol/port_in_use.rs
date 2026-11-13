@@ -1,5 +1,5 @@
 //! The `port_in_use` code of a lifecycle refusal: the start stopped because another program holds
-//! the public port the launch was to listen on (WIN-220).
+//! the public port the launch was to listen on.
 //!
 //! The words name the port and the remedy in English, for the log and a client that reads no
 //! code; the window branches on this code and the `port` beside it and words the refusal in its
@@ -47,7 +47,7 @@ mod tests {
     use super::*;
     use crate::units::Port;
 
-    /// WIN-220: a start whose public port another program holds is refused with the code and the
+    /// A start whose public port another program holds is refused with the code and the
     /// port, and words that name the port and the remedy and carry no operating-system line.
     #[test]
     fn a_start_whose_port_another_program_holds_is_coded_with_the_port() {

@@ -296,7 +296,7 @@ fn a_llama_cpp_restart_decorates_once_like_the_first_start() {
         Port::from(crate::test_ports::reserve_gateway_port_claimed(true));
     config.settings.prompt_cache_dir = disk.path().to_path_buf();
     config.settings.prompt_cache_writeback = false;
-    // One slot: a launch without `-np` runs four and exports no conversation (WIN-218).
+    // One slot: a launch without `-np` runs four and exports no conversation.
     for model in &mut config.models {
         if model.key == FALLBACK_MODEL_KEY {
             model.args.extend(["--parallel".into(), "1".into()]);

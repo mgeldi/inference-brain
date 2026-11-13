@@ -1,4 +1,4 @@
-// The wire shapes of a tuning recipe (T-059a): what `recipes/*.toml` states and what
+// The wire shapes of a tuning recipe: what `recipes/*.toml` states and what
 // `src/product/recipes/tuning/` answers from it. The Rust half of each document is named beside
 // it: `RecipeView`, `ProvenanceView`, `MeasurementView` and `RequirementView` of `view.rs`, and
 // `AutoFit` and `Lowering` of `fit.rs`.
@@ -16,7 +16,7 @@
 // its upstream fallback beside it, and `fallback_available` says whether there is one.
 //
 // No screen imports this module over the API: the one seam is `IbApi.recipes`, which the shell
-// answers with the commands `recipes_list` and `recipes_fit` (`tauriApi.ts`, T-09Q) and the fixture
+// answers with the commands `recipes_list` and `recipes_fit` (`tauriApi.ts`) and the fixture
 // with its own. The interface at the bottom is the shape of that slice.
 import { z } from 'zod';
 
@@ -84,7 +84,7 @@ export const RecipeProvenanceSchema = z.object({
   method: text,
   /** The card the measurement is for, in MiB: what auto-fit compares with. */
   vram_mib: maybe(num),
-  /** How many cards the measurement used, when the recipe states it (T-09Q). */
+  /** How many cards the measurement used, when the recipe states it. */
   gpu_count: maybe(num),
   /** The system memory of the measured machine in MiB, when the recipe states it. */
   ram_mib: maybe(num),
@@ -126,13 +126,13 @@ export const RecipeSchema = z.object({
   measurement: RecipeMeasurementSchema,
   requires: list(RecipeRequirementSchema),
   /**
-   * The size of the file in bytes (`size_bytes` of `[model]`, T-09Q): what the recipe states, and `null`
+   * The size of the file in bytes (`size_bytes` of `[model]`): what the recipe states, and `null`
    * where it does not, which the window shows as unknown. Never estimated from the quant, and never
    * asked of the hub.
    */
   size_bytes: maybe(num),
   /**
-   * The summary in German (`summary_de`, T-09Q): a window in German shows this text where the data has
+   * The summary in German (`summary_de`): a window in German shows this text where the data has
    * it and `summary` where it has not.
    */
   summary_de: text,

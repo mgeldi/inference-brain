@@ -1,5 +1,5 @@
 //! What the pair recommendation puts on the wire, written once by the Rust types and read by the
-//! window's own schema (T-09Z3).
+//! window's own schema.
 //!
 //! The window reads `pairs` of the product snapshot with a tolerant schema (`api/pairs.ts`), and a
 //! tolerant reader would hide a key the Rust side renamed. So the document is written here from the

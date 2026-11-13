@@ -5,7 +5,7 @@
 //! this module the listener of the old number stayed in the map for the daemon's whole life,
 //! answering 503 `model_not_loaded` to every request, and the `GET /gateway` read named the
 //! lowest port it held — the old one — so the window kept showing and copying an address that
-//! served nothing (WIN-219). Once the new one stands, the listener of the default port the
+//! served nothing. Once the new one stands, the listener of the default port the
 //! catalog named before is closed ([`replaced_default`], [`GatewayPorts::retire_port`]): only
 //! that one. A port a launch asked for itself (`ib launch --port`) is no default and keeps its
 //! listener, so a client of it is still answered, or routed to the model it names. [`shown_port`]
@@ -61,7 +61,7 @@ mod tests {
         numbers.iter().copied().map(Port::from).collect()
     }
 
-    /// WIN-219: after the default port moved from 8081 to 8082 and a model started on 8082, the
+    /// After the default port moved from 8081 to 8082 and a model started on 8082, the
     /// listener of 8081 is the stale one. A port a launch asked for itself is no default: a model
     /// started on 8081 while another listens on its own 9000 closes nothing, and 9000 stays.
     #[test]

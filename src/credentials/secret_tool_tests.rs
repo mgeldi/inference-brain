@@ -180,7 +180,7 @@ fn a_secret_that_is_not_utf8_is_never_printed_by_its_error_in_display_or_debug()
     assert!(format!("{error:?}").contains("valid_up_to: 3"), "{error:?}");
 }
 
-/// R-M3-48: the difference between "no such item" and "the keyring could not be asked" is the
+/// The difference between "no such item" and "the keyring could not be asked" is the
 /// whole of the gateway token's safety: a read error that reads as a miss makes the daemon
 /// generate and store a **new** token over the one its clients were given. The fake answers with
 /// the three shapes `secret-tool` leaves behind — the bare exit 1, an exit 1 that said something,

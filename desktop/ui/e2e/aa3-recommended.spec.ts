@@ -1,4 +1,4 @@
-// Task AA3: the Models screen sorted "Empfohlen" ("Recommended") — the model this PC runs well comes
+// The Models screen sorted "Empfohlen" ("Recommended") — the model this PC runs well comes
 // first, and the largest of them above the others. Fixture mode, headless Chromium at the brief's
 // 1280 x 860, dark, German (and English for the words). Nothing here reaches the network, the daemon
 // or port 8081.

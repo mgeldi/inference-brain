@@ -4814,7 +4814,7 @@ llamacpp:spec_decode_num_accepted_tokens_total 9
             assert!(!record.approximate);
         }
 
-        /// AA6: the prefill the log times for one request is that request's own prompt-read time.
+        /// The prefill the log times for one request is that request's own prompt-read time.
         #[test]
         fn the_ninfer_record_carries_its_own_prefill_time() {
             let log = TestNinferLog::new();
@@ -5227,7 +5227,7 @@ llamacpp:spec_decode_num_accepted_tokens_total 9
             assert_eq!(idle.recent_requests, snapshot.recent_requests);
         }
 
-        /// AA6: the prefill seconds the counters moved are spread over the requests completed, as
+        /// The prefill seconds the counters moved are spread over the requests completed, as
         /// every other figure of this approximate record is.
         #[test]
         fn the_freetoken_record_divides_its_prefill_seconds_over_the_requests() {
@@ -5562,7 +5562,7 @@ llamacpp:spec_decode_num_accepted_tokens_total 9
             assert!(!request.approximate);
         }
 
-        /// AA6: the request's own prompt-read time is what a prefill speed is worked out of, so
+        /// The request's own prompt-read time is what a prefill speed is worked out of, so
         /// the record carries it beside the first-token time it feeds.
         #[test]
         fn the_strata_record_carries_its_own_prompt_read_time() {

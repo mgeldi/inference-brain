@@ -174,7 +174,7 @@ test.describe('the ranges', () => {
 
     await expect(card(page, 'energy').getByText('in the last 24 h')).toBeVisible();
     await expect(card(page, 'energy').getByText('24 h ago')).toBeVisible();
-    // AA6: the speed card is no longer bound to the hour of samples — over the day it draws the
+    // The speed card is no longer bound to the hour of samples — over the day it draws the
     // daemon's per-request history, one dot per request, and states the prompt speed of the new
     // tokens beside the decode figure. The sentence "Answer speed is kept for the last hour" is
     // gone, because the requests a speed figure reads are kept past the hour.
@@ -516,7 +516,7 @@ test.describe('no_telemetry_endpoint_shows_reason_not_zero', () => {
   });
 
   test('the sidecar has no counts the daemon publishes, and its engine declares a source: its cells are dashes, never zeros', async ({ page }) => {
-    // The daemon publishes request counts for the model on the public port only (T-094), and the
+    // The daemon publishes request counts for the model on the public port only, and the
     // sidecar's engine (FreeToken) declares a source, so there is no gap to state either.
     for (const query of ['scenario=ready', 'scenario=ready&activity=off']) {
       await open(page, query);

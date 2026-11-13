@@ -1,4 +1,4 @@
-//! WIN-160: an engine adopted from the folder the product installed it in keeps the whole version
+//! An engine adopted from the folder the product installed it in keeps the whole version
 //! the folder is named after (`0.1.45-poly.7`, `0.2.2+g9866a699f`), where the files inside state
 //! only the release.
 

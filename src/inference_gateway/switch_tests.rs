@@ -1,34 +1,34 @@
 //! The gate's Switch set: a request naming a routable model this port does not answer for
-//! switches the endpoint to it (BC-03, R-6, BC-15). The switch is **fence then drain** (BC-19,
+//! switches the endpoint to it (R-6). The switch is **fence then drain** (
 //! R-M3-18): the gateway takes the fence first (the endpoint admits no new request), the drain
-//! runs on the gateway's own leaf reads with no host call, and the host is asked once per round
-//! (BC-24, R-M3-15, R-M3-23), on the quiet fenced endpoint, while the joiners of one attempt ask
+//! runs on the gateway's own leaf reads with no host call, and the host is asked once per round,
+//! on the quiet fenced endpoint, while the joiners of one attempt ask
 //! nothing. A switch that cannot start in its bound is
 //! the 503 `model_switching` with `Retry-After: 30`, and every request the fenced endpoint
-//! turns away while a switch runs answers that word (BC-16).
+//! turns away while a switch runs answers that word.
 //!
-//! The anti-thrash rules are pinned here (BC-20, BC-21): the **dwell** — a model that became
+//! The anti-thrash rules are pinned here: the **dwell** — a model that became
 //! ready less than `gateway_switch_dwell_secs` (30 s) ago is not switched away while it is not
 //! idle, and the answer is 503 `switch_dwell` with the seconds left — and the **backoff** —
 //! after a failed routed switch to a model, routed switches to that model are refused for 30 s
 //! with 503 `switch_backoff`. The client's `x-inference-brain-override` header is ignored on
-//! the public port (BC-22), and a routed switch's refusal names the model and not the
-//! failure's paths (BC-23): the detail goes to the event log.
+//! the public port, and a routed switch's refusal names the model and not the
+//! failure's paths: the detail goes to the event log.
 //!
 //! The fence's own rules are pinned here too. It is released only when the host's switch
 //! attempt has finished, never while the blocking call is in flight, and a leader that walks
-//! away mid-call leaves the attempt to the task that carries it (R-M3-21). **The host call has a
-//! deadline** (R-M3-50): `limits.switch_deadline` is the most the one call may stand; past it the
+//! away mid-call leaves the attempt to the task that carries it. **The host call has a
+//! deadline**: `limits.switch_deadline` is the most the one call may stand; past it the
 //! requests that wait for it — the leader and every joiner of its attempt — are answered with the
 //! 503 `model_switching` and the 30 s, the deadline's seconds reach the log as
 //! `gateway_switch_failed`, and **nothing is taken back**: the call owns the fence, the registry
 //! entry and the settlement, so the endpoint stays closed under it, no second host call opens at
 //! the target, and the call's own return settles the fence as it always did. **An attempt is
-//! never kept without an owner** (R-M3-28): a round the host answered `Waiting` to, with the
+//! never kept without an owner**: a round the host answered `Waiting` to, with the
 //! leader's
 //! future gone, is settled by that task — the fence handed back, the answer landed, the registry
 //! entry removed — and the next request for that target opens an attempt of its own. **Which of
-//! the two guards settles is one atomic decision** (R-M3-31): the handoff of a round moves
+//! the two guards settles is one atomic decision**: the handoff of a round moves
 //! `ATTACHED` → `DETACHED` (the leader walked away) or `ATTACHED` → `KEPT` (the task handed the
 //! round back) by compare-exchange alone, and the side that finds it moved settles the attempt;
 //! the interleaving where the client disconnects between the task's check and the leader's next
@@ -36,14 +36,14 @@
 //! host answers `Waiting` to is bounded by the switch's deadline and separated from the next by
 //! `limits.switch_retry`, clamped to what the deadline has left, so the endpoint is fenced and
 //! reopened at the attempt's pace and not at the poll's, and a round at the bound asks the host
-//! nothing (R-M3-23). And the fence cancels nothing: it advances no epoch, a request
+//! nothing. And the fence cancels nothing: it advances no epoch, a request
 //! queued under it waits for the switch's outcome and answers with the routing table's code,
-//! and a stream that outlives a handed-back fence keeps its `complete_context` (R-M3-24). Every
-//! writer of the endpoint's state is fence-aware (R-M3-29): the activity a running request
+//! and a stream that outlives a handed-back fence keeps its `complete_context`. Every
+//! writer of the endpoint's state is fence-aware: the activity a running request
 //! settles between the fence and the hand-back is recorded for the hand-back, which opens the
 //! endpoint the fence found — with no `stopped_by_user` word left on the port and no stale token
 //! in the state. The fact is **stamped with the fence that recorded it** and applied by that
-//! hand-back only (R-M3-32): a launch that takes the endpoint over — the fallback of a switch
+//! hand-back only: a launch that takes the endpoint over — the fallback of a switch
 //! whose named model failed — drops it, so the port switches again instead of answering the old
 //! endpoint's `activity_unknown` for the rest of the daemon's life. At the gate's own level these
 //! rules are `hibernation::tests`.
@@ -342,7 +342,7 @@ fn a_request_for_an_unloaded_model_switches_and_serves() {
     wait_for_release(&admission, "the switched request to release admission");
 }
 
-/// R-M3-15 (BC-24): eight concurrent requests for one model behind a host whose switch is
+/// Eight concurrent requests for one model behind a host whose switch is
 /// parked. The first to be routed leads the one attempt and the rest join it: the host is
 /// called exactly once, no keyring read and no launch per waiter; when the switch lands every
 /// request is served by `served-beta`, and `gateway_switched` stands recorded once.
@@ -390,7 +390,7 @@ fn many_requests_for_one_model_make_one_host_call() {
 
 /// One request for `beta` fences the endpoint and the host is parked mid-switch; a concurrent
 /// request for `gamma` is answered by the fence the endpoint is under — 503 `model_switching`
-/// with the 30 s — and asks the host nothing (R-M3-18, BC-16): the endpoint is fenced for `beta`
+/// with the 30 s — and asks the host nothing: the endpoint is fenced for `beta`
 /// the whole time.
 #[test]
 fn a_switch_for_another_model_is_refused_with_the_switching_word() {
@@ -555,8 +555,8 @@ fn a_switch_waits_for_a_running_stream_to_end() {
 }
 
 /// The queued stream on the old model is not cut by a switch: the fence lands with the stream
-/// admitted (`switch_fences` last `== 1`, BC-19) and the host is called only when the endpoint is
-/// quiet (`switch_starts` last `== 0`, R-M3-15); the stream is answered complete and the routed
+/// admitted (`switch_fences` last `== 1`) and the host is called only when the endpoint is
+/// quiet (`switch_starts` last `== 0`); the stream is answered complete and the routed
 /// request is served by the switched model.
 #[test]
 fn the_queued_stream_on_the_old_model_is_not_cut_by_a_switch() {
@@ -761,7 +761,7 @@ fn the_queue_timeout_still_ends_in_504() {
 /// The memory preflight of the switch surfaces the control API's own 409: the sentence that names
 /// `ib switch --override` reaches the client verbatim, beside the `conflict` code, and the
 /// refusal is in the log. The flow fenced the endpoint and its guard handed it back — the
-/// endpoint is serving and open to a new request (BC-19) — and the backend is never dialled.
+/// endpoint is serving and open to a new request — and the backend is never dialled.
 #[test]
 fn the_preflight_409_surfaces_the_override_words() {
     let (host, admission, _clock, public, private, gateway) = switch_fixture(Limits::DEFAULT);
@@ -791,7 +791,7 @@ fn the_preflight_409_surfaces_the_override_words() {
         "the log says which switch failed, and why: {:?}",
         recorded(&gateway, "gateway_switch_failed")
     );
-    // WIN-223: a refusal is not a start that failed, so the next request is asked again and hears
+    // A refusal is not a start that failed, so the next request is asked again and hears
     // the same refusal, never `switch_backoff` "failed to start … recently".
     assert!(
         gateway.switch_windows().is_empty(),
@@ -816,7 +816,7 @@ fn the_preflight_409_surfaces_the_override_words() {
     wait_for_release(&admission, "the refused request to release admission");
 }
 
-/// BC-22 (R-M3-17c): the `x-inference-brain-override` header is ignored on the public port — the
+/// The `x-inference-brain-override` header is ignored on the public port — the
 /// door to the preflight override is `ib switch --override` on the control socket, until Task 8
 /// adds token scopes. The host is asked with `overridden: false` even with the header, the switch
 /// goes ahead, and the head the backend read carries no `x-inference-brain-override` line: the
@@ -886,7 +886,7 @@ fn the_override_header_is_ignored_on_the_public_port() {
     drop(admission.admit(public).unwrap());
 }
 
-/// BC-21 (R-M3-17b): a routed switch that fails arms a 30 s backoff for its target. The first
+/// A routed switch that fails arms a 30 s backoff for its target. The first
 /// request gets the host's refusal; the second for the same target is 503 `switch_backoff` with
 /// a `Retry-After` and asks the host nothing; a request for a **different** target is not
 /// refused by the backoff; and with the window lowered to a millisecond the same target is asked
@@ -969,7 +969,7 @@ fn a_switch_that_fails_backs_off_the_same_target() {
     drop(arrived);
     wait_for_release(&admission, "the served request to release admission");
 }
-/// BC-20 (R-M3-17a): a model that became ready less than the dwell ago is not switched away
+/// A model that became ready less than the dwell ago is not switched away
 /// while it is not idle: the routed request is 503 `switch_dwell` with a `Retry-After` of the
 /// seconds left and asks the host nothing. Past the dwell the same request switches; and with the
 /// endpoint **idle** inside the dwell the switch goes ahead — the dwell guards a model at work,
@@ -1152,7 +1152,7 @@ fn a_mode_switch_of_the_ready_model_waits_for_its_dwell() {
     );
 }
 
-/// BC-23 (R-M3-16): a routed switch's refusal names the model, never the host's paths. The host
+/// A routed switch's refusal names the model, never the host's paths. The host
 /// fails the launch with a sentence that carries a program path; the client's body carries the
 /// `model_unavailable` code and the gateway's own words and **no path**, and the event log carries
 /// the cause.
@@ -1253,7 +1253,7 @@ fn the_driven_fallback_answers_the_fallback_and_hands_the_fence_back() {
     drop(admission.admit(public).unwrap());
 }
 
-/// BC-19 (I-4): a stop that lands **during the drain** is answered by the gate, not by the
+/// A stop that lands **during the drain** is answered by the gate, not by the
 /// switch: the fence is handed back to the stop's state (the phase is the stop's, not the
 /// fence's), the request is 503 `stopped_by_user` with no `Retry-After`, and the host is asked
 /// nothing.
@@ -1532,11 +1532,11 @@ fn a_walked_away_leader_hands_its_fence_back_only_when_the_host_returns() {
     wait_for_release(&admission, "the served requests to release admission");
 }
 
-/// R-M3-50: the routed switch's **host call has a deadline**. A call that stands past it answers
+/// The routed switch's **host call has a deadline**. A call that stands past it answers
 /// the requests that wait for it — the leader's own request and every joiner of its attempt — with
 /// the 503 `model_switching` and the `Retry-After: 30`, and the deadline's seconds reach the event
 /// log through `gateway_switch_failed`. It takes **nothing** back: the blocking call owns the
-/// fence, the attempt's registry entry, the window's place and the settlement (R-M3-21, R-6), so
+/// fence, the attempt's registry entry, the window's place and the settlement (R-6), so
 /// the endpoint stays closed under it, no second host call opens at the target, and a request for
 /// that target joins the attempt the deadline answered. The call's own return settles the fence
 /// exactly as it always did: the switch it made lands, its fence commits, and the endpoint is the
@@ -1609,8 +1609,8 @@ fn a_host_call_past_its_deadline_answers_the_waiters_and_keeps_the_fence_until_i
 
     // The event names the deadline: the port and the model's catalog key, in the deadline's own
     // sentence. Nothing of a client and no host detail is in it. **One** event, at **error** and
-    // past the throttle (M-1); and the attempt's entry and its window place stand with the call,
-    // which is the half of "released exactly once" the first version of this test never read (M-2).
+    // past the throttle; and the attempt's entry and its window place stand with the call,
+    // which is the half of "released exactly once" the first version of this test never read.
     let events = recorded(&gateway, "gateway_switch_failed");
     assert_eq!(events.len(), 1, "the deadline is one event: {events:?}");
     assert_eq!(
@@ -1697,14 +1697,14 @@ fn a_host_call_past_its_deadline_answers_the_waiters_and_keeps_the_fence_until_i
     wait_for_release(&admission, "the served request to release admission");
 }
 
-/// R-M3-57: the deadline is armed **beside the call**, and a leader's bound is not the only way to
+/// The deadline is armed **beside the call**, and a leader's bound is not the only way to
 /// its deadline. The client walks away mid-call, the leader's future dies with its timer, and the
 /// wedged lifecycle step runs on: the request that joins the detached attempt is answered the
 /// switching word with its 30 s, and the one `gateway_switch_failed` that names the deadline is
-/// recorded — at **error**, past the throttle (M-1) — with no leader left to write it. Before this
+/// recorded — at **error**, past the throttle — with no leader left to write it. Before this
 /// rule the same wedged call was silent: the version that armed the timer in the leader's future
 /// cancelled it when the client timed out below the deadline, the log said nothing, and the waiters
-/// were answered only by their own 60 s. What the call owns is unchanged (R-M3-21): the fence, the
+/// were answered only by their own 60 s. What the call owns is unchanged: the fence, the
 /// registry entry, the window's place and the settlement, and its return settles the fence as it
 /// always did.
 #[test]
@@ -1727,7 +1727,7 @@ fn a_deadline_past_a_departed_leader_still_records_the_event() {
     assert_eq!(host.switch_calls(), 1, "the attempt asked the host once");
 
     // The client is gone, and its bound dies with its future. A request for the same target joins
-    // the detached attempt: the entry stands, the host is asked nothing (R-M3-21, BC-24).
+    // the detached attempt: the entry stands, the host is asked nothing.
     drop(leader);
     let joiner = std::thread::spawn(move || post(public, "/completion", BETA_REQUEST));
 
@@ -2101,7 +2101,7 @@ fn a_host_that_answers_waiting_is_asked_at_the_pace_of_the_attempt() {
     wait_for_release(&admission, "the attempt's own ticket to be gone");
 }
 
-/// R-M3-24: a request queued when the fence lands is not cancelled by the fence. It waits for the
+/// A request queued when the fence lands is not cancelled by the fence. It waits for the
 /// switch's outcome — the launch that lands ends its wait, and the routing table's word with a
 /// `code` is what the client reads — and the fence itself leaves its authority where it found it:
 /// the same epoch, the same place in the queue. A fence that advanced the epoch answered every
@@ -2253,7 +2253,7 @@ fn a_stream_that_outlives_a_handed_back_fence_is_archived() {
     wait_for_release(&admission, "the archived stream to release admission");
 }
 
-/// R-M3-28: an attempt is never kept without an owner. The leader that walks away **during** a
+/// An attempt is never kept without an owner. The leader that walks away **during** a
 /// host call that answers `Waiting` has no round left to continue — the round was the leader's
 /// loop, and its future is gone. The guard that carried the attempt into the host call settles it
 /// as terminal: the switching word for whoever watches it, the fence handed back, and the registry
@@ -2326,7 +2326,7 @@ fn a_walked_away_leader_whose_host_answers_waiting_leaves_no_attempt_behind() {
     wait_for_release(&admission, "the served request to release admission");
 }
 
-/// The other outcome of a detached attempt (R-M3-28): the host **refused** the switch. The guard
+/// The other outcome of a detached attempt: the host **refused** the switch. The guard
 /// that carried the attempt lands the refusal to its watchers, arms the target's window, writes
 /// the failure once, hands the fence back and removes the entry: the endpoint is open over the
 /// model it never stopped serving, and the next request reads the window — not a 60 s join of an
@@ -2494,7 +2494,7 @@ fn a_fact_recorded_under_a_fallen_back_fence_leaves_the_port_switchable() {
     });
 
     // The fence lands over the running stream; the stream's `prepare_context` answers, and declares
-    // its activity unknown **under** that fence (R-M3-29: recorded, not written over the word).
+    // its activity unknown **under** that fence (recorded, not written over the word).
     let beta = ask_for_beta(public);
     wait_until("the fence to land", PATIENCE, || {
         admission.blocked_reason()

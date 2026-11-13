@@ -1,4 +1,4 @@
-//! R-M3-38: the global routed-switch rate limit beside the dwell and the backoff. A routed
+//! The global routed-switch rate limit beside the dwell and the backoff. A routed
 //! request that would start a switch beyond `[settings].gateway_switch_max_per_minute` (default
 //! 6, `0` is no limit) is answered 503 `switch_rate_limited` with `Retry-After` of the seconds
 //! until the oldest switch in the window leaves it (at least 1), starts nothing and fences
@@ -87,7 +87,7 @@ fn limited_fixture(max_per_minute: u64) -> HostFixture {
     fixture
 }
 
-/// R-M3-38: with a limit of one switch a minute, the request that would start the second gets
+/// With a limit of one switch a minute, the request that would start the second gets
 /// 503 `switch_rate_limited`, a `Retry-After` of the seconds left (at least one), and the
 /// endpoint is exactly as it was: no fence, no host call, no start.
 #[test]
@@ -136,7 +136,7 @@ fn a_routed_switch_beyond_the_rate_limit_is_refused_with_retry_after() {
     );
 }
 
-/// R-M3-38: `0` is no limit — switches keep starting, the window never fills.
+/// `0` is no limit — switches keep starting, the window never fills.
 #[test]
 fn a_zero_rate_limit_means_no_limit() {
     let (host, _admission, _clock, public, private, gateway) = limited_fixture(0);
@@ -176,7 +176,7 @@ fn ask(
     (rx, handle)
 }
 
-/// R-M3-46 (I-1): the window counts a switch **attempt that starts, once each**. A host that
+/// The window counts a switch **attempt that starts, once each**. A host that
 /// answers `Waiting` nine times — a lifecycle step is moving, the endpoint is not its quiet
 /// fenced self — costs the attempt ten host calls and **one** place in the window: the phantom
 /// starts the round-counting version left behind are gone, and the client whose request follows
@@ -247,7 +247,7 @@ fn a_slow_switch_with_many_waiting_rounds_takes_one_place() {
     );
 }
 
-/// R-M3-46 (I-2): check and record are **one** operation, taken when the leader opens its
+/// Check and record are **one** operation, taken when the leader opens its
 /// attempt. A leader that stands in its drain — the fence taken over a stream that runs, the host
 /// call not reached — already holds the window's place, so the concurrent leader at the **other
 /// endpoint** is refused by the cap and asks its host nothing. The version that checked the cap
@@ -338,7 +338,7 @@ fn concurrent_leaders_on_two_endpoints_never_exceed_the_cap() {
     drop(bound_b);
 }
 
-/// R-M3-46: the place is **given back** when the host refuses the attempt before it stopped
+/// The place is **given back** when the host refuses the attempt before it stopped
 /// anything — the memory preflight's 409, a state of the gate (the lease) — and **kept** when the
 /// answer is a launch that failed after the stop. A cap of one is the shape: after a refusal that
 /// stopped nothing the next switch starts, and after a failure of the launch it is refused.
@@ -551,7 +551,7 @@ fn a_refusal_on_a_later_round_of_one_attempt_gives_its_place_back() {
 /// **before** any stop — the host reads it outside the lifecycle lock, and the model that serves
 /// keeps serving. That is the class of refusal whose place goes back, exactly as the preflight's
 /// 409 and the gate's states; the client's answer is the same generic 503 words as any other host
-/// refusal (BC-23), and the keyring's sentence goes to the event log. A locked keyring on a model
+/// refusal, and the keyring's sentence goes to the event log. A locked keyring on a model
 /// that names a credential must not cost the gateway a place per attempt per target.
 #[test]
 fn a_credential_read_refusal_gives_its_place_back() {
@@ -625,7 +625,7 @@ fn current_thread_runtime() -> tokio::runtime::Runtime {
 /// The context of one endpoint of `gateway`: everything the listener of that port hands to its
 /// connections, with the gateway's **shared** switch leaves — the window, the registry, the
 /// backoffs, the notices — and this endpoint's own gate and host. The window is the gateway's,
-/// shared by every endpoint (R-M3-38), which is what a leader at a second endpoint races on.
+/// shared by every endpoint, which is what a leader at a second endpoint races on.
 fn context_at(
     gateway: &Arc<GatewayPorts>,
     public: Port,

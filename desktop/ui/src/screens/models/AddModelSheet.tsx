@@ -61,7 +61,7 @@ export function AddModelSheet({ open, onOpenChange, taken, opener, start = null 
   const [tried, setTried] = useState(false);
   const [busy, setBusy] = useState(false);
   const [refusal, setRefusal] = useState<string | null>(null);
-  /** The card that already holds the refused file: the refusal offers it as a link (WIN-212). */
+  /** The card that already holds the refused file: the refusal offers it as a link. */
   const [holderCard, setHolderCard] = useState<string | null>(null);
   const [source, setSource] = useState<Source>('pc');
   const opened = useRef(open);
@@ -119,7 +119,7 @@ export function AddModelSheet({ open, onOpenChange, taken, opener, start = null 
   const choose = async (kind: 'file' | 'folder'): Promise<void> => {
     // One native picker at a time, and none once the form is being sent: a second press (or a key
     // that reached the button while the first picker closed) opened a picker over the window after
-    // the submit (WIN-211).
+    // the submit.
     if (picking.current || busy || !open) return;
     picking.current = true;
     const path = await api.pickPath(kind, {
@@ -139,7 +139,7 @@ export function AddModelSheet({ open, onOpenChange, taken, opener, start = null 
       runtimeId: runtimeFor(path, installed, support ?? []) ?? current.runtimeId,
     }));
     // The name the card will get (the file's header, the library's label): proposed in place of the
-    // file's name as long as the person has not typed one (WIN-175). The file's name stands meanwhile.
+    // file's name as long as the person has not typed one. The file's name stands meanwhile.
     const proposed = await api.modelName(path).catch(() => null);
     if (proposed === null || proposed.trim() === '') return;
     setForm((current) => (current.path === path && current.name === stand ? { ...current, name: proposed } : current));
@@ -164,7 +164,7 @@ export function AddModelSheet({ open, onOpenChange, taken, opener, start = null 
       const reader = inside === null ? null : runtimeFor(inside, installed, support ?? []);
       if (inside !== null && reader !== null) {
         // The folder holds a GGUF model: the form now names that file and an engine that reads it,
-        // and the person adds it with one more press (WIN-211).
+        // and the person adds it with one more press.
         setForm((current) => ({ ...current, path: inside, runtimeId: reader }));
         setRefusal(t('models.addSheet.folderGguf', { file: nameOfPath(inside) }));
       } else if (fault !== null) setRefusal(t(`models.addSheet.unsound.${fault}`));

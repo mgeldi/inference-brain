@@ -228,7 +228,7 @@ describe('rail_matches_the_preview_numbers', () => {
     // The head figure is the use: the model's part and the other programs' part, one sum.
     expect(rail.usedMib).toBe(30_822);
     expect(rail.ram).toEqual({ totalMib: 95_846, modelMib: 25_000, otherMib: 12_478 });
-    // While it does not run it is drawn by its served need, against the card a switch leaves (WIN-291).
+    // While it does not run it is drawn by its served need, against the card a switch leaves.
     const idle = railOf(windows.preview, { plan, card: null, ramModelMib: 0 });
     expect(idle.modelMib).toBe(30_285);
     expect(idle.measured).toBe(false);

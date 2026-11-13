@@ -123,8 +123,8 @@ pub(super) fn state_fixture(port: Port) -> (Hibernation, Arc<Mutex<Duration>>) {
 /// The fixture's gate, holding the model `key` in the mode `mode`. A test whose published view
 /// names a loaded model needs the gate to run **that** model, in the mode its row states: the
 /// pre-switch peek of `switching` reads the pair the request carries against the gate's own state,
-/// and a fixture whose gate names a model no view resolves never lets a test of that peek fail
-/// (R-M3-34). `mode` is the mode of the launch the gate remembers — the pair, not the model alone,
+/// and a fixture whose gate names a model no view resolves never lets a test of that peek fail.
+/// `mode` is the mode of the launch the gate remembers — the pair, not the model alone,
 /// is what the endpoint answers for.
 pub(super) fn state_holding(
     port: Port,
@@ -367,7 +367,7 @@ pub(super) fn gateway_fixture() -> GatewayFixture {
 /// across the moment between the two binds. That is the whole guarantee: a process that ignores
 /// the pool can take the number, and a listener inherited across a `fork` by a parallel test of
 /// this process holds its port whatever its number is, so the recorded fork cause of the rebind
-/// flake is not proven fixed here (tracker `T-018` stays open).
+/// flake is not proven fixed here.
 fn gateway_fixture_claimed(auth: Arc<Auth>) -> GatewayFixture {
     let public = Port::from(crate::test_ports::reserve_gateway_port_claimed(true));
     gateway_fixture_over(public, auth, move |gateway| gateway.ensure(public))
@@ -386,7 +386,7 @@ fn gateway_fixture_on(bound: Bound, auth: Arc<Auth>) -> GatewayFixture {
 }
 /// The claimed pair with the head policy of a token ([`FIXTURE_TOKEN`]): the tests that use it
 /// rebind the port to an address that is not a loopback one, and such a port is published only
-/// with a token (D-003). The pair is the pool's claimed one, because the port is bound, closed
+/// with a token. The pair is the pool's claimed one, because the port is bound, closed
 /// and bound **again**, and the number of the second bind is the one that must be this test's
 /// own.
 pub(super) fn claimed_token_gateway_fixture() -> GatewayFixture {
@@ -504,24 +504,24 @@ pub(super) struct FakeHost {
     /// A switch that leaves the launch `Loading` forever: the queue-timeout test's fixture.
     switch_stays_loading: AtomicBool,
     /// A switch that parks: the call stands at the channel until the test releases it, the
-    /// fixture of the one attempt the other waiters join (BC-24).
+    /// fixture of the one attempt the other waiters join.
     switch_park: Mutex<Option<std::sync::mpsc::Receiver<()>>>,
-    /// A switch whose named model fails after the stop and leaves the fallback serving (BC-18):
+    /// A switch whose named model fails after the stop and leaves the fallback serving:
     /// the key the port ends up answering for.
     switch_falls_to: Mutex<Option<String>>,
-    /// A switch that answers `Waiting` for its next rounds, and installs nothing while they last
-    /// (R-M3-23): the shape of the real host finding an endpoint that is not its quiet fenced
+    /// A switch that answers `Waiting` for its next rounds, and installs nothing while they last:
+    /// the shape of the real host finding an endpoint that is not its quiet fenced
     /// self. The flow's pause between the rounds is what a test counts these calls over.
     switch_waiting: AtomicUsize,
     /// A `prepare_context` that stands at the channel until the test says so: the request that is
-    /// **running** and stood at the host's door, which is the drain's work (R-M3-29).
+    /// **running** and stood at the host's door, which is the drain's work.
     prepare_park: Mutex<Option<std::sync::mpsc::Receiver<()>>>,
     /// Makes every `prepare_context` confirm the endpoint's activity on the shared gate, the way
-    /// `Supervisor::prepare_inference_context` does for a validated generation request (R-M3-29).
+    /// `Supervisor::prepare_inference_context` does for a validated generation request.
     prepare_confirms: AtomicBool,
     /// Makes every `prepare_context` declare the endpoint's activity **unknown** on the shared
     /// gate, the way `Supervisor::prepare_inference_context` does for a request the archive cannot
-    /// account for: the writer of a fenced state whose fact a take-over must not land (R-M3-32).
+    /// account for: the writer of a fenced state whose fact a take-over must not land.
     prepare_declares_unknown: AtomicBool,
 }
 impl FakeHost {
@@ -586,13 +586,12 @@ impl FakeHost {
     }
     /// Says the launch this host runs is in the mode `mode`: the pair the fixture's gate remembers
     /// and the host's eye on its own launch (`Supervisor::current_mode`) stand for the same
-    /// launch, so a test of the mode a role asked for starts from a host that agrees with its gate
-    /// (R-M3-34).
+    /// launch, so a test of the mode a role asked for starts from a host that agrees with its gate.
     pub(super) fn installs_mode(&self, mode: Option<&str>) {
         *self.mode.lock_recover() = mode.map(str::to_owned);
     }
     /// The next `switch_to` answers this failure once. The flow has fenced the endpoint when
-    /// the host is asked (fence then drain, BC-19): the refusal lands on the fenced endpoint,
+    /// the host is asked (fence then drain): the refusal lands on the fenced endpoint,
     /// and the flow's guard hands the fence back — the test's "unfenced after refusal" check
     /// reads the real handback.
     pub(super) fn switch_refused_once(&self, failure: GatewayError) {
@@ -612,18 +611,18 @@ impl FakeHost {
     }
     /// Makes the next `switch_to` stand at the channel until the returned sender is sent to or
     /// dropped: the test parks the one attempt on the host — the switch that lands mid-air —
-    /// and the concurrent requests naming the same target must join it (BC-24).
+    /// and the concurrent requests naming the same target must join it.
     pub(super) fn park_switch(&self) -> std::sync::mpsc::Sender<()> {
         let (sent, arrived) = std::sync::mpsc::channel();
         *self.switch_park.lock_recover() = Some(arrived);
         sent
     }
     /// A switch whose named model fails after the stop and leaves the fallback `serving`
-    /// installed: the driven shape of `SwitchFellBack` (BC-18).
+    /// installed: the driven shape of `SwitchFellBack`.
     pub(super) fn switch_falls_back(&self, serving: &str) {
         *self.switch_falls_to.lock_recover() = Some(serving.to_owned());
     }
-    /// Makes the next `rounds` switches answer `Waiting` and install nothing (R-M3-23): the host
+    /// Makes the next `rounds` switches answer `Waiting` and install nothing: the host
     /// found the endpoint not its quiet fenced self, so the attempt hands its fence back and asks
     /// again. A test of the pause between the rounds counts the calls a window leaves room for.
     pub(super) fn switch_waits_for(&self, rounds: usize) {
@@ -643,7 +642,7 @@ impl FakeHost {
     /// Makes the next `prepare_context` stand at the channel until the returned sender is sent to
     /// or dropped: the request that has its place on the model and is **at the host's door** — the
     /// state a routed switch's fence drains, and the one whose writer reaches the gate between the
-    /// fence and the hand-back (R-M3-29).
+    /// fence and the hand-back.
     pub(super) fn park_prepare(&self) -> std::sync::mpsc::Sender<()> {
         let (sent, arrived) = std::sync::mpsc::channel();
         *self.prepare_park.lock_recover() = Some(arrived);
@@ -663,21 +662,21 @@ impl FakeHost {
             .collect()
     }
     /// Makes every `prepare_context` confirm the endpoint's activity on the shared gate, as the
-    /// generation path of `Supervisor::prepare_inference_context` does (R-M3-29): the writer of
+    /// generation path of `Supervisor::prepare_inference_context` does: the writer of
     /// the fenced state a test is stood in front of.
     pub(super) fn confirms_activity_when_asked(&self) {
         self.prepare_confirms.store(true, Ordering::SeqCst);
     }
     /// Makes every `prepare_context` declare the endpoint's activity unknown on the shared gate, as
     /// the generation path of `Supervisor::prepare_inference_context` does for a request the
-    /// archive cannot account for (R-M3-32): the writer whose fact a take-over must drop.
+    /// archive cannot account for: the writer whose fact a take-over must drop.
     pub(super) fn declares_activity_unknown_when_asked(&self) {
         self.prepare_declares_unknown.store(true, Ordering::SeqCst);
     }
 
     /// The fixture's standing at the host's door, **inside** the room its tree was given: parked
     /// for a test that watches the request at the preparation, with the gate's activity facts
-    /// written as the real generation path writes them (R-M3-29, R-M3-32). The real host stands
+    /// written as the real generation path writes them. The real host stands
     /// here between the parse and the archive, with the tree's part of the counted peak standing.
     fn stand_at_the_door(&self) {
         let parked = self.prepare_park.lock_recover().take();
@@ -698,8 +697,8 @@ impl GatewayHost for FakeHost {
     /// The preparation of a conversation, as the real host's stands: the body is **counted**, and
     /// the room for the counted peak is taken **only when this host will build a tree** — the
     /// fixture's mirror of the launch and caching decision of
-    /// `Supervisor::prepare_inference_context`, armed here by [`FakeHost::prepares_a_conversation`]
-    /// (R-M3-54). A host that prepares no conversation charges nothing beside the body, parses
+    /// `Supervisor::prepare_inference_context`, armed here by [`FakeHost::prepares_a_conversation`].
+    /// A host that prepares no conversation charges nothing beside the body, parses
     /// nothing, and is never refused for a tree. No room is the same refusal the real host answers
     /// with — the 503 of a full budget, and this fixture, like the host, builds no tree and
     /// forwards nothing. A body the count refuses is answered like an unparseable body (C-N1):
@@ -768,16 +767,16 @@ impl GatewayHost for FakeHost {
             .unwrap_or_else(RoutingView::empty)
     }
 
-    /// The host's switch, as the flow (fence then drain, BC-19) reaches it: the fence is the
+    /// The host's switch, as the flow (fence then drain) reaches it: the fence is the
     /// gateway's, taken on the shared `Hibernation` on the async side, so this host installs
     /// what it is asked for — it fences nothing. A switch that lands moves the epoch, loads the
     /// named model, marks it ready, and publishes a view of the launch it installed. It records
     /// every `SwitchTarget` it was given, and it counts its calls, so a test can see that N
-    /// waiters of one target cost one host call (BC-24). The modes answer in this order: a parked
-    /// call, `Waiting` for the rounds [`Self::switch_waits_for`] armed (R-M3-23), then the
+    /// waiters of one target cost one host call. The modes answer in this order: a parked
+    /// call, `Waiting` for the rounds [`Self::switch_waits_for`] armed, then the
     /// once-only refusal, a target the port already serves, the fallback, and the launch. The
     /// `Waiting` rounds come **before** the refusal so a test can arm the shape of the attempt
-    /// that is refused on a later round (R-M3-46, N-m1).
+    /// that is refused on a later round (N-m1).
     fn switch_to(&self, target: &SwitchTarget) -> Result<SwitchAnswer, GatewayError> {
         self.switch_calls.fetch_add(1, Ordering::SeqCst);
         self.switches.lock_recover().push(target.clone());
@@ -871,8 +870,8 @@ impl FakeHost {
     }
     /// The launch a switch installs: the fixture's own target, retitled to the model the request
     /// named, in the mode the request carried. The mode rides the launch the fixture installs, as
-    /// `install_primary` remembers the mode of the ask (R-M3-35): the gate's pair is what the
-    /// pre-switch peek and the dwell read (R-M3-34).
+    /// `install_primary` remembers the mode of the ask: the gate's pair is what the
+    /// pre-switch peek and the dwell read.
     fn target_of(&self, target: &SwitchTarget) -> crate::hibernation::RememberedTarget {
         let mut remembered = self
             .admission
@@ -904,7 +903,7 @@ pub(super) fn host_fixture_with(limits: Limits) -> HostFixture {
 /// The same over a gate that runs the model `key` in the mode `mode`, and a host that knows its
 /// launch by that pair: the tests whose view names `key` loaded get the fixture the daemon has,
 /// where the pre-switch peek of `switching` can fire for the pair and must not fire for a mode
-/// change of the same model (R-M3-34).
+/// change of the same model.
 pub(super) fn host_fixture_holding(limits: Limits, key: &str, mode: Option<&str>) -> HostFixture {
     // The claimed pair, kept on the pool: the tests of this fixture bind the backend port the
     // gateway derives from the public one (`backend_says_ok`, the scripted backends of
@@ -959,7 +958,7 @@ pub(super) fn conversation(dir: &std::path::Path) -> ContextPrepared {
         },
         &crate::testkit::plan_of(&LaunchCommand {
             program: "/missing/native".into(),
-            // One slot: a llama.cpp launch without `-np` runs four (WIN-218).
+            // One slot: a llama.cpp launch without `-np` runs four.
             args: vec!["--parallel".into(), "1".into()],
             env: vec![],
             model_key: "fixture".into(),
@@ -975,7 +974,7 @@ pub(super) fn conversation(dir: &std::path::Path) -> ContextPrepared {
     )
     .unwrap();
     // The identity is shared with the archive's live context, as the real preparation hands it:
-    // an answer that rides a completion is an `Arc`, not a second copy of the chain (R-M3-56).
+    // an answer that rides a completion is an `Arc`, not a second copy of the chain.
     ContextPrepared::of(launch, std::sync::Arc::new(context))
 }
 #[test]
@@ -1196,9 +1195,9 @@ fn sleeping_discovery_is_reachable_without_wake_and_manual_stop_rejects_inferenc
             assert!(response.contains("\"ready\":false"));
             assert!(response.contains("\"can_wake\":true"));
         } else {
-            // BC-05: the list is the gateway's own rows, never the launch it remembers. Nobody has
+            // The list is the gateway's own rows, never the launch it remembers. Nobody has
             // published a view to this gateway, so the read waits its bounded moment for the
-            // daemon's first publish (R-M3-26) and answers the catalog: the keys and ids of the
+            // daemon's first publish and answers the catalog: the keys and ids of the
             // models, and nothing of the sleeping launch. The sleep stays a sleep.
             assert!(response.contains("\"object\":\"list\""), "{response}");
             assert!(
@@ -1465,7 +1464,7 @@ fn configured_public_host_rebind_preserves_established_http_connections() {
     // is asked for again for as long as that is the only thing in its way. Claiming the pair from
     // the pool does not remove that cause, and this test does not show it removed: a forked child
     // keeps the socket whatever its number is. The retry loop, unchanged, is what waits the child
-    // out, and tracker `T-018` stays open for this test.
+    // out, and the flake is not closed for this test.
     wait_until(
         "the public port to be free to bind again",
         PATIENCE,
@@ -1486,9 +1485,9 @@ fn configured_public_host_rebind_preserves_established_http_connections() {
     let mut response = String::new();
     reader.read_to_string(&mut response).unwrap();
     assert!(response.starts_with("HTTP/1.1 200"));
-    // The list the surviving connection reads is the gateway's own (BC-05), not a backend's and
+    // The list the surviving connection reads is the gateway's own, not a backend's and
     // not the launch this port remembers: nobody published a view to this gateway, so the read
-    // waits its bounded moment for the daemon's first publish (R-M3-26) and answers the catalog.
+    // waits its bounded moment for the daemon's first publish and answers the catalog.
     // The connection that was established before the rebind is the point of the test.
     assert!(response.contains("\"object\":\"list\""), "{response}");
     assert!(
@@ -1527,7 +1526,7 @@ impl GatewayPorts {
     pub(super) fn slot_taken(&self, public: Port) -> Vec<usize> {
         self.slots.taken(public)
     }
-    /// The gate's tickets in the line, in the order the ledger grants from (R-M3-43).
+    /// The gate's tickets in the line, in the order the ledger grants from.
     pub(super) fn slot_line(&self, public: Port) -> Vec<u64> {
         self.slots.line(public)
     }

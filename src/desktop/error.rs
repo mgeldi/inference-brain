@@ -172,7 +172,7 @@ pub enum DesktopError {
     },
     /// The window opened onto a daemon that was already running, and that daemon names no catalog
     /// of its own: its `GET /status` carries no `configuration.catalog_path`, which is what a daemon
-    /// older than T-09D answers. A change to the catalog of `app.toml` might not reach it, and the
+    /// too old to name its catalog answers. A change to the catalog of `app.toml` might not reach it, and the
     /// core does not guess which file it runs.
     #[error(
         "the daemon on {} was already running when this window opened, and it does not say which \

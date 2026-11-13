@@ -265,7 +265,7 @@ pub(super) const IDENTITY_GOLDENS: &[(&str, IdentityGolden)] = &[
             script_digest: None,
         },
     ),
-    // The three Strata commands were re-taken by decision (T-029): argv[1] is the embedded
+    // The three Strata commands were re-taken by decision: argv[1] is the embedded
     // adapter, which now reads `--batch`/`--slots`. With the earlier script as argv[1] the earlier
     // identities come out again, so nothing else in these commands changed.
     (

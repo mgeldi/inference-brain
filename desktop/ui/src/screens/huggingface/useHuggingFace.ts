@@ -6,7 +6,7 @@
 //
 // A search never runs on typing: `search` is called by the button or by Enter, and by a suggestion
 // that asks for its own repository (the person pressed the button on it). The download is asked to add
-// the row itself (`add` of `download_model`, T-09Q): the library writes it when the file is in place,
+// the row itself (`add` of `download_model`): the library writes it when the file is in place,
 // so the model is there to load even when no panel is open at that moment, and the panel only reads
 // how that went (`added`, or `add_error` and its words). A row that was not written leaves the file in
 // the models folder, and the panel says so and offers "Add it again" (`register_model`), which is the
@@ -51,7 +51,7 @@ export interface Run {
   readonly cancelling: boolean;
   /**
    * The parts of a split model still to fetch after the job in view, the first part (with the row)
-   * last (WIN-222); empty for one file. Each starts when the one before it is in place.
+   * last; empty for one file. Each starts when the one before it is in place.
    */
   readonly queue?: readonly PartDownload[];
 }
@@ -300,7 +300,7 @@ export function useHuggingFace({ onAdded, visible = true }: Options = {}): Huggi
     void (async () => {
       try {
         const jobId = await api.dispatch({ action: 'download_model', repo, file: head.file, expected_sha256: head.sha256, ...(head.add === null ? {} : { add: head.add }) });
-        // Remembered, so that Models can offer to continue it if the app ends before it does (WIN-262).
+        // Remembered, so that Models can offer to continue it if the app ends before it does.
         rememberDownload({ job: jobId, repo, file: head.file, sha256: head.sha256, add: head.add });
         if (alive()) setRun({ jobId, repo, file: file.path, quant: file.quant, add: { phase: 'waiting' }, cancelling: false, queue });
       } catch (rejection) {
@@ -311,7 +311,7 @@ export function useHuggingFace({ onAdded, visible = true }: Options = {}): Huggi
   }, [api, alive, open, chosen, product, taken, largeConfirmed]);
 
   // A part of a split model is in place (or was already): the next part starts, and the run follows
-  // it. A part that failed or was cancelled ends the run as any download ends (WIN-222).
+  // it. A part that failed or was cancelled ends the run as any download ends.
   const advanced = useRef(new Set<JobId>());
   useEffect(() => {
     const queue = run?.queue ?? [];

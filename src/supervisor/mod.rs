@@ -111,8 +111,8 @@ pub(crate) struct Supervisor {
     config_generation: u64,
     /// The whole seconds since the Unix epoch of the moment the catalog this daemon runs on was
     /// loaded: taken by the constructor that installed it, and by every `replace_config` that
-    /// installs a new one. It is the `created` every row of a published routing view carries
-    /// (R-M3-27): stable across requests, and a catalog reload is the only thing that moves it.
+    /// installs a new one. It is the `created` every row of a published routing view carries:
+    /// stable across requests, and a catalog reload is the only thing that moves it.
     catalog_loaded_at: u64,
     /// Counts the routing views this daemon has published. Every change of what the public
     /// inference port is told — a catalog reload, a launch, a switch, a stop, an unexpected exit —
@@ -403,7 +403,7 @@ impl Supervisor {
         self.config = config;
         self.config_generation = self.config_generation.saturating_add(1);
         // The new catalog was loaded now: every row of every view published from it carries this
-        // second as its `created`, and nothing else moves that number (R-M3-27).
+        // second as its `created`, and nothing else moves that number.
         self.catalog_loaded_at = crate::clock::unix_seconds();
         self.forget_all_kept_secrets();
         self.forget_gone_model();
@@ -415,7 +415,7 @@ impl Supervisor {
         Ok(())
     }
 
-    /// A row the new catalog no longer has is not remembered (WIN-273): neither by the gate, which
+    /// A row the new catalog no longer has is not remembered: neither by the gate, which
     /// would wake it and whose `remembered_model` the window's Start offers, nor by the last-model
     /// file a restart reads.
     fn forget_gone_model(&self) {

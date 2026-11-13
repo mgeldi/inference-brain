@@ -1,5 +1,5 @@
 // The recommendation of a model and an engine together, as the product service writes it (`pairs` of
-// the product snapshot; `src/product/pairs`, T-09Z3): per purpose, the best pair for this PC, up to
+// the product snapshot; `src/product/pairs`): per purpose, the best pair for this PC, up to
 // three alternatives each with its role, and at most one pair that must be set up by hand. The
 // library judges what fits, how fast it would answer and in which order; this file only reads the
 // codes, and the wizard words them (`screens/wizard/pairWords.ts`). A code is never a sentence.

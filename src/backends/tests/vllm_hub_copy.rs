@@ -1,5 +1,5 @@
 //! A vLLM row that names a hub id and has its downloaded copy in the models folder (a pair set up
-//! by button, WIN-252) runs from the copy and is a local model: vLLM is not sent to fetch the id
+//! by button) runs from the copy and is a local model: vLLM is not sent to fetch the id
 //! again, and the model list weighs the folder instead of calling the model remote.
 
 use super::{catalog, model_mut, request};

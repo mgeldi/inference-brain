@@ -4,7 +4,7 @@
 //! parsed out of the bytes into a `serde_json::Value` tree — a node per value, a `String` per
 //! object key, a table per object — and the preparation hashes that identity from canonically
 //! sorted text of the same tree, and keeps a digest per item of the sequence the prompt is made
-//! of. The peak of all of that is what the body budget has to bound (BC-13), and a fixed
+//! of. The peak of all of that is what the body budget has to bound, and a fixed
 //! multiple of the body's bytes does not bound it: `{"messages":[0,0,…]}` puts a whole node's
 //! slot behind two bytes of text, and an object of tiny members puts a key, a map entry and an
 //! index slot behind six.
@@ -23,10 +23,10 @@
 //! up to the length of the longest decoded string — bounded by the body it is reading, whose bytes
 //! the request already holds reserved. What the pass builds is no tree, and it runs **before** the
 //! money is promised because its own cost is one pass over bytes that are paid for, and not a copy
-//! of what the parse will stand up (M-N1).
+//! of what the parse will stand up.
 //!
 //! The count is **never below** what the parse builds, and the two shapes that used to hide under
-//! it are charged for what they cost (R-M3-55): an object key the body repeats charges **every**
+//! it are charged for what they cost: an object key the body repeats charges **every**
 //! occurrence, because the map keeps one of them and no-one can tell in advance which of them is
 //! the larger; and a number is charged by an upper bound of the text the canonical writer writes
 //! for it — the fixed [`NUMBER_CANONICAL`], the most any `f64`, `i64` or `u64` canonical form is —
@@ -102,7 +102,7 @@ const ARRAY_FLOOR: usize = 4 * VALUE_NODE;
 /// block and, for as long as the copy lasts, keeps the old one: the peak of an array of `n`
 /// elements is its `n` slots, the capacity's other half, and up to the whole of the previous
 /// capacity — three slots each, which is what a counting allocator sees and what the measured
-/// test pins (R-M3-55).
+/// test pins.
 const ELEMENT_SLACK: usize = 2 * VALUE_NODE;
 
 /// The scratch a canonically sorted write needs per object: the keys of the object collected as
@@ -177,7 +177,7 @@ pub(crate) struct Counted {
     /// The direct children of every array of the subtree, added up, and the members of every
     /// object. A nested array's children are counted at the parent's level as well, which is
     /// above the length of any one of them: the conservative direction, and the reason a chat
-    /// body's content-part arrays over-charge its chain (M-N2).
+    /// body's content-part arrays over-charge its chain.
     elements: usize,
     members: usize,
     /// The decoded bytes of every object key and of every string value.
@@ -210,7 +210,7 @@ pub(crate) struct Counted {
 /// What the pass saw of the value one of the three sequence keys names. The identity is chained
 /// over the **one** value the map keeps, and serde_json's map keeps the last of a repeated key
 /// while the pass cannot tell which of them is the larger: so every occurrence is charged, and
-/// the sum is the bound (R-M3-55).
+/// the sum is the bound.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 struct Named {
     /// The key's kind, from the first occurrence that has one. `Missing` is the body not naming
@@ -441,7 +441,7 @@ impl Counted {
 
     /// What one occurrence of one of the three sequence keys at the top level costs: its kind, and
     /// the chain and the kept text of its value. Presence decides the precedence, as
-    /// `messages.or(input)` does, and **every** occurrence of the name is charged (R-M3-55): the
+    /// `messages.or(input)` does, and **every** occurrence of the name is charged: the
     /// map keeps the last value of a repeated key and drops the others, and the sum over the
     /// occurrences is the bound that does not depend on which of them the body meant to win.
     fn note(&mut self, name: Name, value: &Counted) {
@@ -631,7 +631,7 @@ mod tests {
         // NUL is 17, so a chunk of 32 and a header of 24 is the pair `PREFIX_ENTRY` stands for.
         assert!(PREFIX_ENTRY >= size_of::<String>() + 32);
         // The 32-byte floor of glibc's chunk is above `n + 24` for a string under eight bytes,
-        // which is why the slack is 32 and not 24 (M-N3).
+        // which is why the slack is 32 and not 24.
         assert_eq!(STRING_SLACK, 32);
         // The allocation rules the model's floors stand for are constants of this module, and
         // are checked at compile time: a floor that stops covering its rule does not build.
@@ -663,7 +663,7 @@ mod tests {
             "the header of the `String` and the chunk of a 17-byte text, of which 32 is the floor"
         );
         // The 32-byte floor of glibc's chunk is above `n + 24` for a string under eight bytes,
-        // which is why the slack is 32 and not 24 (M-N3): every length the model can price.
+        // which is why the slack is 32 and not 24: every length the model can price.
         for bytes in 0..=512usize {
             let chunk = (bytes + 9).next_multiple_of(16).max(32);
             assert!(
@@ -677,7 +677,7 @@ mod tests {
     /// A number's canonical text is what the writer pays for, and it is longer than the bytes that
     /// were parsed: `1e15` is eighteen, `-0` is four, and `f64::MAX` is the widest of all. The
     /// constant is the bound of every `f64`, `i64` and `u64` serde_json can write, measured over
-    /// the extremes and over a hundred thousand bit patterns (R-M3-55).
+    /// the extremes and over a hundred thousand bit patterns.
     #[test]
     fn the_canonical_text_of_a_number_never_exceeds_its_constant() {
         let mut longest = 0usize;
@@ -756,7 +756,7 @@ mod tests {
         );
     }
 
-    /// Every occurrence of a key the body repeats is charged (R-M3-55): the map keeps one value —
+    /// Every occurrence of a key the body repeats is charged: the map keeps one value —
     /// serde_json's insert replaces in place, so the last — and the pass cannot tell which of them
     /// the chain will be built from, so the sum of them is the bound. The mirror shape, an array
     /// first and a long string last, is the same charge seen from the other side.

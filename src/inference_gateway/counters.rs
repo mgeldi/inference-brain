@@ -1,5 +1,5 @@
 //! The gateway's own request counters: what the public port saw of the requests it proxied, per
-//! served model key, whatever the engine behind it reports (T-094).
+//! served model key, whatever the engine behind it reports.
 //!
 //! Some engines give Inference Brain no request telemetry (`backend_kind::telemetry`). The port
 //! sees every request it forwards, so it counts them: **started** (admitted for the model),

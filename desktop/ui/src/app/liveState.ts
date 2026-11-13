@@ -224,7 +224,7 @@ function detailsOf(kind: LiveKind, dashboard: Dashboard): readonly Detail[] {
     }
     case 'sleeping':
       // A model whose conversation was not kept (an engine that reloads cold, a save it refused) is
-      // never called one whose memory was saved (WIN-245).
+      // never called one whose memory was saved.
       if (status.hibernation.state !== 'sleeping') return [];
       return [{ key: status.hibernation.conversation_kept ? 'live.cacheSaved' : 'live.reloadsCold' }];
     case 'lent': {
@@ -290,7 +290,7 @@ export function liveStateOf(input: {
   const resolved = kind === 'stopped' && !isSetUp(dashboard, product) ? 'none' : kind;
   // Set up, nothing loaded and nothing remembered: the state is still about a model, the one a
   // start would load. It is "not loaded"; a model that the owner stopped on purpose is "stopped".
-  // A remembered model the catalog no longer has is not what a start would load (WIN-273).
+  // A remembered model the catalog no longer has is not what a start would load.
   const known = model !== null && dashboard.models.models.some((row) => row.key === model.key);
   const idleKey = resolved === 'stopped' && !known ? configuredModel(dashboard) : null;
   if (idleKey !== null) {

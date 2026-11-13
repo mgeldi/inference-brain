@@ -106,7 +106,7 @@ export const AVAILABILITIES = [
   'backend-missing',
   'archived',
 ] as const;
-// The verdict of a row's `fit` (T-09G): the daemon's word, judged by the OOM preflight's rules. A
+// The verdict of a row's `fit`: the daemon's word, judged by the OOM preflight's rules. A
 // daemon that serves no `fit` at all leaves the row's `fit` `null`, which a client reads as "not
 // judged": it shows no verdict and judges nothing itself.
 export const FIT_VERDICTS = ['gpu', 'system_memory', 'does_not_fit'] as const;
@@ -266,7 +266,7 @@ const GatewayRequestsSchema = z.object({
 const TelemetryGapSchema = z.object({ code: text, reason: text });
 
 /**
- * What a backend kind declares about its request telemetry (T-094): the source its figures come
+ * What a backend kind declares about its request telemetry: the source its figures come
  * from, or the reason it gives none. `GET /status` states it for the model that runs; the product
  * snapshot states it for every kind (`BackendSupport::request_telemetry`).
  */
@@ -359,7 +359,7 @@ export const FitSchema = z.object({
 });
 
 // The card the list's verdicts were judged against. `GET /models` carries it inside the list, as of
-// the publish that wrote the list; the dashboard serves it again beside `gpu` (T-09G2), outside the
+// the publish that wrote the list; the dashboard serves it again beside `gpu`, outside the
 // list a poll may hold back, so the copy at the dashboard's top level is the card of the poll. A
 // figure the host did not report is `null`, never a zero and never a guess.
 export const FitMachineSchema = z.object({
@@ -423,7 +423,7 @@ export const ModelRowSchema = z.object({
   offloads_weights: flag,
   vram_estimate_mib: maybe(num),
   // The daemon's verdict on this row's launch against this machine, with the parts of the estimate
-  // where the launch places them (T-09G). `null` from a daemon that publishes no model list of its
+  // where the launch places them. `null` from a daemon that publishes no model list of its
   // own (the supervisor's cached document) and from every older daemon: a reader of `null` says that
   // the fit is not known, and does not judge the row from `vram_estimate_mib`.
   fit: maybe(FitSchema),
@@ -854,7 +854,7 @@ export const ProductSnapshotSchema = z.object({
   catalog_state: CatalogStateSchema.nullish().transform((value) => value ?? ({ state: 'present' } as const)),
   /** Every engine in order of recommendation, with the reasons and the way it gets onto the PC (`engine_recommendation`). */
   engine_ranking: SnapshotRankingSchema,
-  /** The model and engine pairs the setup recommends for this PC, one list per purpose (`pairs`, T-09Z3). */
+  /** The model and engine pairs the setup recommends for this PC, one list per purpose (`pairs`). */
   pairs: SnapshotPairsSchema,
 });
 
@@ -875,7 +875,7 @@ export const NoticeSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('prefs_restored'), path: str }),
   z.object({ kind: z.literal('token_regenerated') }),
   z.object({ kind: z.literal('poll_failed'), message: str }),
-  /** A download left its verified file and no row (T-09Q): told once per job by the core. */
+  /** A download left its verified file and no row: told once per job by the core. */
   z.object({ kind: z.literal('download_not_added'), job: str, file: str }),
   /** The first daemon could not be started: the shell notes it; the setup says it in its own words. */
   z.object({ kind: z.literal('daemon_start_failed'), message: str }),

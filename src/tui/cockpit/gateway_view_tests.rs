@@ -1,4 +1,4 @@
-//! What the cockpit says when the engine gives no request figures (T-094): the declared reason
+//! What the cockpit says when the engine gives no request figures: the declared reason
 //! and the public port's live counts, where it used to say "telemetry unavailable" and "no
 //! requests". A model that is busy serving is never shown as idle because its engine is silent.
 use super::app_tests::{

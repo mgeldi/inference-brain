@@ -36,7 +36,7 @@ export interface HeadStartInput {
    */
   readonly archived?: boolean;
   /**
-   * The model file is not on this PC, or is no whole model (WIN-213, WIN-210): the service refuses
+   * The model file is not on this PC, or is no whole model: the service refuses
    * the start before anything is stopped, so the head offers none. Optional, like `archived`.
    */
   readonly unusableFile?: boolean;

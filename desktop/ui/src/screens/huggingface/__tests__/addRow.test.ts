@@ -6,7 +6,7 @@ import { loadScenario } from '../../../api/fixtureData';
 import { addDownloaded, type WizardHost } from '../../../api/fixtureWizard';
 import { addDraft } from '../model';
 
-// T-09Q: a download asks the library to add its row (`add` of `download_model`) and reads how that
+// A download asks the library to add its row (`add` of `download_model`) and reads how that
 // went (`added`, `add_error` of the job's result). What the panel sends, what it reads, and what the
 // fixture does at the end of a download are the same three things the library's tests pin
 // (`src/product/service/hf/add_tests.rs`), here for the window's half.

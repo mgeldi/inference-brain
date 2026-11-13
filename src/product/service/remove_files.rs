@@ -1,4 +1,4 @@
-//! The files "Remove … Also delete the model file" takes with a row (WIN-227): every member the row
+//! The files "Remove … Also delete the model file" takes with a row: every member the row
 //! owns, and only what the product can prove is the row's.
 //!
 //! Start at [`OwnedFiles::of`]. A row owns:

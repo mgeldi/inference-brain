@@ -99,7 +99,7 @@ pub(crate) struct CacheLaunch {
     slot_cache_disabled: bool,
     capture_process_group: Option<Pid>,
     conversation_restore: Option<String>,
-    /// The engine refused a snapshot of this launch: no save is asked of it again (WIN-261).
+    /// The engine refused a snapshot of this launch: no save is asked of it again.
     snapshot_refusal: SnapshotRefusal,
 }
 

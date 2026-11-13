@@ -188,7 +188,7 @@ export const EngineBackendFactSchema = z.object({
 });
 
 export const EngineFactsSchema = z.object({
-  /** The opt-in of D-047: newer, untested versions appear as offers. Off by default. */
+  /** The opt-in: newer, untested versions appear as offers. Off by default. */
   offers_enabled: flag,
   /**
    * Whether the product has any source of newer versions. `false`: the switch has nothing behind it

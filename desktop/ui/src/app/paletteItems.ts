@@ -1,6 +1,6 @@
 // What the palette lists and how it ranks it. Pure: the component draws what these return. The
 // palette searches what is on this PC (the pages, the catalog's models) and the window's main actions,
-// each one a function the window already has (WIN-230): start or stop the model, switch to a model,
+// each one a function the window already has: start or stop the model, switch to a model,
 // add a model, open a section of the settings, copy the address for apps. Searching Hugging Face
 // arrives with the download screens.
 import type { Dashboard, ModelRow } from '../api';

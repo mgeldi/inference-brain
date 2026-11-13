@@ -1,4 +1,4 @@
-//! The scope of the board's mapping reading (Task AA4): which files the observer asks the kernel
+//! The scope of the board's mapping reading: which files the observer asks the kernel
 //! about, as the plane builds it from the row of the model that runs.
 //!
 //! `ControlPlane::model_files` is the one place that turns a row's artifact into a

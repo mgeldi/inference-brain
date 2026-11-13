@@ -1,4 +1,4 @@
-//! What keeps a download's row from doing harm to the owner's real catalog (T-09Q, fix round 1):
+//! What keeps a download's row from doing harm to the owner's real catalog (fix round 1):
 //! the names the daemon knows are never reused, everything about the row that needs no byte is
 //! refused before one is asked for, a validator that refuses leaves the catalog as it was, and the
 //! key is chosen at the write, not when the window picked it. The hub is the loopback one of

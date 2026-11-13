@@ -1,7 +1,7 @@
 // What the Roles screen shows of the day: how many requests each role name got, and how the routed
 // switches went (how many, the last one, refused by rule).
 //
-// The daemon counts them (T-09L). The public inference port keeps the requests of the current
+// The daemon counts them. The public inference port keeps the requests of the current
 // **local day** under the name a client sent as `model` — a role name, a key, an alias, a served id
 // — and the routed switches of that day, and serves both on `GET /gateway/usage`; the desktop core
 // reads that route (`src/desktop/usage.rs`), the shell answers the command `role_usage`, and

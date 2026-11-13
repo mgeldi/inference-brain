@@ -19,7 +19,7 @@ fn gateway_with(public: Port, auth: Arc<Auth>) -> (Arc<FakeHost>, Arc<GatewayPor
     (host, gateway)
 }
 
-/// The gateway of a token, which publishes a bind on the world too (D-003).
+/// The gateway of a token, which publishes a bind on the world too.
 fn token_gateway(public: Port) -> (Arc<FakeHost>, Arc<GatewayPorts>) {
     let token = GatewayToken::new(FIXTURE_TOKEN.into());
     gateway_with(public, Auth::token(token, Vec::new()))

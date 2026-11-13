@@ -66,7 +66,7 @@ pub(crate) fn remember_last_model(path: &Path, model: &str) -> Result<(), Rememb
     })
 }
 
-/// Whether the file names a model `config` no longer has (WIN-273): a removed row is not the model
+/// Whether the file names a model `config` no longer has: a removed row is not the model
 /// a restart, or the window's Start, offers.
 pub(crate) fn names_a_gone_model(path: &Path, config: &Config) -> bool {
     read_last_model(path).is_some_and(|model| config.model(&model).is_none())

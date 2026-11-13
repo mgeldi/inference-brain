@@ -1,5 +1,4 @@
-//! Who may ask this port, and of what address: the bearer token, the `Host` and the `Origin`
-//! (T-043 core, R-1, R-8, R-M3-39).
+//! Who may ask this port, and of what address: the bearer token, the `Host` and the `Origin`.
 //!
 //! The public port answers whoever can reach its host, so every peer — the clients on this
 //! machine included (R-8) — presents the token in `Authorization: Bearer <token>`, and the
@@ -7,21 +6,21 @@
 //! `host:port` form, or an entry of `[settings].gateway_allowed_hosts`. A `Host` that names
 //! none is 403 `host_forbidden`: the DNS-rebinding rule, stated against the HTTP/1.1-only gate,
 //! where the header is the whole of what the client claims to be addressed as. A request that
-//! carries an `Origin` (a browser) is held to the same name rule (R-M3-39); a request without
+//! carries an `Origin` (a browser) is held to the same name rule; a request without
 //! one is not refused for that, and the port answers no CORS preflight — `OPTIONS` rides the
 //! existing method path and no `Access-Control-*` header is ever sent (an engine's own are
 //! stripped from its answer by `forward`).
 //!
-//! The check runs **after the head and before the body is read** (BC-11): a peer the port will
+//! The check runs **after the head and before the body is read**: a peer the port will
 //! not serve never charges the body budget, takes a queue place, or dials the backend. The
 //! compare against the token is constant time over the whole presented value: the length
 //! mismatch folds into the same accumulator as the bytes, and no `==` on slices short-circuits.
-//! The header counts are part of the rule (M-3): exactly one `Host` value and at most one
+//! The header counts are part of the rule: exactly one `Host` value and at most one
 //! `Origin`, or the request is 403 — a second value is read by no rule here and would reach the
-//! backend unchecked, and after a bracketed IPv6 only a port may follow (M-4).
+//! backend unchecked, and after a bracketed IPv6 only a port may follow.
 //!
 //! A port built in token mode **without a token** is the refusal of the keyring, not of the
-//! client (R-M3-48): the daemon could not read the credential, or the store of a first start
+//! client: the daemon could not read the credential, or the store of a first start
 //! failed, and it generated nothing and keeps nothing in memory. Every request of such a port is
 //! answered 503 `gateway_token_unavailable` — the fixed words naming the keyring and the remedy,
 //! no `Retry-After`, no token text — and the mode the `GET /gateway` read states stays `token`.
@@ -29,7 +28,7 @@
 //! What the gateway forwards: its **own** bearer value is stripped from `Authorization`
 //! (`strip_own_token`) — the backend is not the port's client — and every other value, and any
 //! other header the client sent, reaches the backend unchanged. `x-inference-brain-override` is
-//! ignored on the public port with the token as without it (R-M3-37, BC-22 unchanged: the
+//! ignored on the public port with the token as without it (BC-22 unchanged: the
 //! preflight's only door is `ib switch --override` on the control socket), and `backend_request`
 //! strips it as before.
 //!
@@ -39,12 +38,12 @@
 //! an identity.
 //!
 //! `gateway_auth = off` builds an [`Auth`] with no token; the `Host` and `Origin` rules still
-//! hold (R-M3-45). It is honoured for a loopback bind, and [`Auth::can_publish`] is the rule that
-//! keeps the open port off the world (D-003).
+//! hold. It is honoured for a loopback bind, and [`Auth::can_publish`] is the rule that
+//! keeps the open port off the world.
 //!
 //! An `Auth` is built once and shared by `Arc`. The token alone can change under it: a new key
 //! the window stored in the keyring is taken up at once through `POST /gateway/token`
-//! ([`Auth::replace_token`], WIN-217), and from that moment the old value is refused. The token
+//! ([`Auth::replace_token`]), and from that moment the old value is refused. The token
 //! sits behind an `RwLock`, a leaf taken for one statement (the compare, the strip, the swap) and
 //! never across I/O or an `.await`.
 
@@ -147,7 +146,7 @@ impl Auth {
     }
 
     /// The port demands its token, and **has none**: the keyring could not be read, or refused
-    /// the store of a first start (R-M3-48). Nothing is generated here and nothing is kept in
+    /// the store of a first start. Nothing is generated here and nothing is kept in
     /// memory — a token nobody can read is not a secret, it is a door nobody can open, and a
     /// daemon that drew one on a read error would rotate the value its clients were given. The
     /// mode stays `token`: the `GET /gateway` read says so, the publish rule is the token mode's,
@@ -182,7 +181,7 @@ impl Auth {
             .map(|token| token.expose().to_owned())
     }
 
-    /// Takes up `token` in place of the one the port holds (WIN-217): the new key the window
+    /// Takes up `token` in place of the one the port holds: the new key the window
     /// stored is the only one accepted from the next request head on, and the old value is
     /// refused. A port in `off` mode asks for no token and keeps none: `false`, nothing changed.
     pub(crate) fn replace_token(&self, token: GatewayToken) -> bool {
@@ -204,7 +203,7 @@ impl Auth {
     }
 
     /// Whether a bind to a loopback (`loopback` naming one) may be published: an open port is
-    /// published on the loopback only (D-003 — LAN exposure is explicit and needs a token).
+    /// published on the loopback only (LAN exposure is explicit and needs a token).
     pub(crate) fn can_publish(&self, loopback: bool) -> bool {
         self.mode == AuthMode::Token || loopback
     }
@@ -212,7 +211,7 @@ impl Auth {
     /// The head check: the token, then the `Host`, then the `Origin` of a browser. With
     /// `gateway_auth = off` only the token is not asked for; `Host` and `Origin` are checked in
     /// every mode. A port in token mode that holds no token answers `gateway_token_unavailable`
-    /// first (R-M3-48): the compare has nothing to compare against, and no request of the port is
+    /// first: the compare has nothing to compare against, and no request of the port is
     /// served until the keyring works. M-3: exactly one `Host` value and at most one `Origin` —
     /// the rules below read one value, and a second value of either header would be forwarded to
     /// the backend unchecked.
@@ -307,7 +306,7 @@ impl Auth {
 
     /// The name rule, shared by `Host` and `Origin`: cut to the host, and equal — case-free —
     /// to the bound host, a loopback name, or one of the `gateway_allowed_hosts` entries. A name
-    /// that is empty matches **nothing** (M-4, M-5): it is the shape of a value that is not a host
+    /// that is empty matches **nothing**: it is the shape of a value that is not a host
     /// at all — an empty header, a bracketed value with text behind the `]`, a catalog entry of
     /// spaces — and an empty bound host or entry must not make it an address of this port.
     fn name_allowed(&self, text: &str, bound_host: &str) -> bool {
@@ -361,10 +360,10 @@ pub(super) enum AuthRefusal {
     /// 401 `not_authorised`: no bearer token, or not this port's.
     Token,
     /// 403 `host_forbidden`: a `Host` or an `Origin` that names no address of this port, a
-    /// second `Host` value, or more than one `Origin` (M-3).
+    /// second `Host` value, or more than one `Origin`.
     Host,
     /// 503 `gateway_token_unavailable`: the port is in token mode and holds no token to compare
-    /// against, because the keyring could not be read or refused the store (R-M3-48).
+    /// against, because the keyring could not be read or refused the store.
     TokenUnavailable,
 }
 
@@ -414,7 +413,7 @@ impl AuthRefusal {
 
 /// Whether the bound host names this machine: a loopback address, `localhost` or a loopback
 /// name. The bind fact as the plan wrote it — `ensure_host` resolves where it may, the
-/// `GET /gateway` read never asks DNS. The publish rule of `gateway_auth = off` (D-003) and
+/// `GET /gateway` read never asks DNS. The publish rule of `gateway_auth = off` and
 /// the exposure the read states are both this one question.
 pub(crate) fn is_loopback_bind(host: &str) -> bool {
     host.eq_ignore_ascii_case("localhost")
@@ -688,7 +687,7 @@ mod tests {
         );
     }
 
-    /// R-M3-48: a port in token mode with no token answers the **same 503** to every request —
+    /// A port in token mode with no token answers the **same 503** to every request —
     /// with a bearer value, without one, on any name — and the mode stays `token`. Nothing is
     /// compared, because nothing was generated: no presented value can be its token.
     #[test]
@@ -747,9 +746,9 @@ mod tests {
         );
     }
 
-    /// M-3: exactly one `Host` value and at most one `Origin`. A second value of either is not
+    /// Exactly one `Host` value and at most one `Origin`. A second value of either is not
     /// read by any rule here, and it reaches the backend unchecked — so the request is refused.
-    /// M-4: after a bracketed IPv6 only a port may follow.
+    /// After a bracketed IPv6 only a port may follow.
     #[test]
     fn a_second_host_or_origin_value_and_a_bracket_with_text_behind_it_are_refused() {
         let auth = auth();

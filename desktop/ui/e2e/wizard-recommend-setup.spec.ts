@@ -3,7 +3,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import { THEMES } from '../src/api/fixtureOptions.ts';
 import { overflow, ready, seriousViolations, settled, shotPath, watch } from './helpers.ts';
 
-// T-09Z3c: the one-button setup, seen from the recommendation step. The fixture plays the chain of the shell
+// The one-button setup, seen from the recommendation step. The fixture plays the chain of the shell
 // on timers (`?pairsetup=`, `fixturePairSetup.ts`): the engine installs in 1.5 s, the model downloads in 4 s in
 // eight steps, the start takes half a second. The step shows the driver job's progress, a failure with the way
 // on, a cancel that asks first while the model comes down, and the end. Screenshots go to
@@ -104,7 +104,7 @@ test.describe('the chain runs to its end', () => {
     await shot(page, 'running-en-800x520', { width: 800, height: 520 });
 
     // The chain ended well and started the model: the loading step, with the model it set up.
-    // The running chain is on that step too (WIN-165): its end is the heading without the model's name.
+    // The running chain is on that step too: its end is the heading without the model's name.
     await expect.poll(() => stepNumber(page), { timeout: 15_000 }).toBe(6);
     await expect(heading(page)).toHaveText('Setting up', { timeout: 15_000 });
     // The dashboard goes loading and then ready (the fixture's switch): the step offers to go on.
@@ -295,7 +295,7 @@ test.describe('the window closed and opened again', () => {
     await page.evaluate(() => {
       window.location.hash = '#/wizard';
     });
-    // The running chain is the download and the start: the list marks "Load" (WIN-165).
+    // The running chain is the download and the start: the list marks "Load".
     await expect.poll(() => stepNumber(page)).toBe(6);
     await expect(heading(page)).toHaveText(`Setting up ${TOP}`);
     await expect(row(page, 'engine')).toContainText('Strata 0.9.2 · installed');
@@ -321,14 +321,14 @@ test.describe('the window closed and opened again', () => {
     const strip = page.getByRole('region', { name: 'Downloads in progress' });
     await expect(strip).toContainText(`Setting up ${TOP}`);
     await expect(strip.getByRole('progressbar')).toBeVisible();
-    // The cancel of a setup is said in words, as the wizard says it (WIN-166).
+    // The cancel of a setup is said in words, as the wizard says it.
     await strip.getByRole('button', { name: `Cancel setup: ${TOP}` }).click();
     const dialog = page.getByRole('dialog', { name: 'Cancel the setup?' });
     await expect(dialog).toBeVisible();
     await dialog.getByRole('button', { name: 'Keep setting up' }).click();
     await expect(dialog).toBeHidden();
 
-    // The way back lands on the running chain's progress, the "Load" step (WIN-165).
+    // The way back lands on the running chain's progress, the "Load" step.
     await strip.getByRole('button', { name: `Show the setup of ${TOP}` }).click();
     await expect.poll(() => stepNumber(page)).toBe(6);
     await expect(heading(page)).toHaveText(`Setting up ${TOP}`);

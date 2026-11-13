@@ -182,7 +182,7 @@ impl ProductService {
             )));
         }
         // A file chosen for an engine that reads folders (or the other way round) is there and is
-        // still no model of this card: it would come back as "not on this PC" (WIN-211).
+        // still no model of this card: it would come back as "not on this PC".
         if !row
             .backend_kind()
             .artifact_available(row.model_ref.as_deref(), &artifact.root)

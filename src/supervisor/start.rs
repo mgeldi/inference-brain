@@ -322,8 +322,8 @@ impl Supervisor {
     /// read ahead if they are the secrets of the credentials the plan's command names, else read
     /// now, under the lock. A launch that reads at the spawn reads nothing here. An error leaves
     /// the old model serving: nothing has stopped. The refusal of the read under the lock is
-    /// therefore the class that **started no switch** (`CredentialBeforeStop`, M-3), and the routed
-    /// switch that asked for this launch gives its place in the window back on it (R-M3-46).
+    /// therefore the class that **started no switch** (`CredentialBeforeStop`), and the routed
+    /// switch that asked for this launch gives its place in the window back on it.
     fn read_before_stop(
         &self,
         plan: &LaunchPlan,
@@ -374,7 +374,7 @@ impl Supervisor {
         Ok(backend_port)
     }
 
-    /// A start refused before it touched anything, because the engine's port is taken (WIN-200):
+    /// A start refused before it touched anything, because the engine's port is taken:
     /// the caller hears the refusal, and the event log keeps it too, because the window shows
     /// events and not the answer of a command line or of a wake a request asked for.
     fn record_start_refused(&self, model: &str, refusal: &SupervisorError) {
@@ -404,7 +404,7 @@ impl Supervisor {
                 "the gateway's private port is a function of the public one"
             );
             // The new port stands: the listener of the default port the catalog no longer names
-            // (WIN-219) closes. A port a launch asked for itself, the new default and the port
+            // closes. A port a launch asked for itself, the new default and the port
             // of this launch all stay.
             let default = self.config.settings.default_port;
             let previous = std::mem::replace(&mut self.listened_default, default);
@@ -449,7 +449,7 @@ impl Supervisor {
             Ok(kept) => kept,
             Err(error) => {
                 // The model this start named never ran: the gate goes back to the one that still
-                // serves, so a refused start is never what the port remembers (WIN-259).
+                // serves, so a refused start is never what the port remembers.
                 self.adopt_running_launch();
                 return Err(SupervisorError::StopFailed(Box::new(error)));
             }
@@ -519,7 +519,7 @@ impl Supervisor {
     /// hibernation policy that needs them, on a backend that can, and only when the launch runs
     /// exactly one slot (the plan's one reading of that, as the conversation cache has it). A
     /// llama.cpp launch without `-np` runs four slots: it gets no slot-save path for the archive,
-    /// and sleeping unloads it as the policy's `unsupported_backend` says (WIN-218).
+    /// and sleeping unloads it as the policy's `unsupported_backend` says.
     fn launch_keeps_conversations(&self, plan: &LaunchPlan) -> bool {
         self.sleep.has_gateway()
             && (self.sleep.policy_enabled() || self.sleep.automatic_wake())

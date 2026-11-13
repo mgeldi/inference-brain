@@ -159,7 +159,7 @@ fn the_snapshot_keeps_the_keys_in_their_order() {
     );
 }
 
-/// WIN-245: the status says whether the sleep kept a conversation, so a model that comes back by
+/// The status says whether the sleep kept a conversation, so a model that comes back by
 /// loading again is never called one whose memory was saved.
 #[test]
 fn the_status_says_whether_the_sleep_kept_the_conversation() {

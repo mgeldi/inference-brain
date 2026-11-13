@@ -31,7 +31,7 @@ impl Forward for Recorded {
     }
 }
 
-/// WIN-216: a second start of the app brings a minimized window back: it is restored before it
+/// A second start of the app brings a minimized window back: it is restored before it
 /// is shown and focused, not only shown and focused in the task bar.
 #[test]
 fn bringing_the_window_forward_restores_a_minimized_one_first() {

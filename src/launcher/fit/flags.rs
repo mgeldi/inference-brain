@@ -1,4 +1,4 @@
-//! What the fit reads of a launch's flags, taken off the resolved plan (T-09G3).
+//! What the fit reads of a launch's flags, taken off the resolved plan.
 //!
 //! The flags a rule asks for are the engine's own data (`backend_kind::fit_rules`): a knob field
 //! is read through [`LaunchPlan::command_states`], the way [`StatedCache::of_plan`] takes the

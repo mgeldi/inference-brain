@@ -1,4 +1,4 @@
-// The keyring of the fixture (T-09H): which of the credentials the product uses it holds, by name,
+// The keyring of the fixture: which of the credentials the product uses it holds, by name,
 // and never a value. `credentials()` answers what the shell's read answers (the Hugging Face token
 // and every `@credential:name` of the catalog's models, sorted); `store_credential` and
 // `remove_credential` move the stored flag, so the section sees what its own writes did. The value

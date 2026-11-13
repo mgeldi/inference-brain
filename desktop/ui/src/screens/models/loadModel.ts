@@ -21,8 +21,8 @@ export interface LoadModel {
 /**
  * The words of a refused start, by its `error_code`: the ones the window says itself, in its own
  * language and without the path the English sentence names — a file of the model's folder its engine
- * needs (`member_missing`), a model file that is not on this PC (`model_file_gone`, WIN-213) and one
- * that is no whole model (`model_file_unsound`, WIN-210); the last two are refused before anything was
+ * needs (`member_missing`), a model file that is not on this PC (`model_file_gone`) and one
+ * that is no whole model (`model_file_unsound`); the last two are refused before anything was
  * stopped. Any other refusal keeps the sentence.
  */
 export function refusalWords(code: string | null, words: string): MessageKey {

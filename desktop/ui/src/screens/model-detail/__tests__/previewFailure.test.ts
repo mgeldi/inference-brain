@@ -4,7 +4,7 @@ import { IbError } from '../../../api';
 import { createI18n } from '../../../i18n';
 import { wordsOfPreviewFailure } from '../usePreview';
 
-// WIN-272: the product's own refusals of a raw argument were English inside the German page. They
+// The product's own refusals of a raw argument were English inside the German page. They
 // come with the shell's word and the argument, and the page says them in its language; an engine's
 // words (or any refusal without the word) are passed on as they came.
 describe('the words of a refused preview', () => {
@@ -17,7 +17,7 @@ describe('the words of a refused preview', () => {
     expect(wordsOfPreviewFailure(listen, de)).toMatch(/^`--port` geht nicht: Inference Brain legt den Port fest/);
     const value = new IbError('refused', 'model swift: invalid Strata option `--kv` value `f16`', 'raw_invalid_value', { option: '--kv', value: 'f16' });
     expect(wordsOfPreviewFailure(value, de)).toBe('`--kv` nimmt den Wert `f16` nicht an.');
-    // WIN-297: an option the supervised adapter does not pass read half English.
+    // An option the supervised adapter does not pass read half English.
     const unsupported = new IbError('refused', 'model swift: model option `--gibts-nicht` is not supported by supervised Strata', 'raw_unsupported_option', {
       option: '--gibts-nicht',
       value: null,

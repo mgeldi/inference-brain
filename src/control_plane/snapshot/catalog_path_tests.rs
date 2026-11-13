@@ -1,5 +1,5 @@
 //! `GET /status` names the catalog the daemon runs on, so a desktop app that attached to a daemon
-//! it did not start can edit **that** daemon's catalog (O-064): the catalog, the machine overlay it
+//! it did not start can edit **that** daemon's catalog: the catalog, the machine overlay it
 //! loaded beside it and the user catalog it layers over the catalog, each as an absolute path as the
 //! daemon resolved it.
 //!
@@ -77,7 +77,7 @@ impl Daemon {
     }
 }
 
-/// BC-27: `GET /status` carries the catalog files the daemon runs on, absolute, for every file the
+/// `GET /status` carries the catalog files the daemon runs on, absolute, for every file the
 /// running catalog was layered from.
 #[test]
 fn the_status_names_the_files_the_daemon_runs_its_catalog_from() {

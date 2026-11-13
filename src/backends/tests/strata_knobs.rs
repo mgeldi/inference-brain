@@ -1,4 +1,4 @@
-//! Strata's option table as knob rows (T-029). The rows replace the name lists and the value
+//! Strata's option table as knob rows. The rows replace the name lists and the value
 //! function the adapter had: every option the old table took is still taken, with the same
 //! refusal texts, and `--batch`/`--slots` enter as the slots knob. The old rules stand here as
 //! the oracle, word for word, and are compared with the rows over a corpus of values.

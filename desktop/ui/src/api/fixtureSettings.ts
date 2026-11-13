@@ -1,4 +1,4 @@
-// The Settings actions of the fixture that touch the daemon (T-09H): the hibernation policy the
+// The Settings actions of the fixture that touch the daemon: the hibernation policy the
 // window writes with `set_hibernation`, and the restart the shell does for "Restart now" after a new
 // gateway key. Fixture-only (nothing here is in the production bundle). The policy edit is checked
 // the way the library and the daemon check it (`HibernationEdit::apply`, `HibernationPolicy::validate`),

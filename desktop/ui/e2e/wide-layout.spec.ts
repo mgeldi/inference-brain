@@ -193,7 +193,7 @@ test('the memory card draws each bar on its own scale', async ({ page }) => {
   const named = (wanted: string): Rail | undefined => rails.find((rail) => rail.label.includes(wanted));
   const gpu = named('GPU memory in use');
   const ram = named('of system memory in use');
-  // AA4: the strata fixture answers the kernel's mapping figures, so this bar is the measured one —
+  // The strata fixture answers the kernel's mapping figures, so this bar is the measured one —
   // 12.4 GiB of the 46 GiB the engine has mapped, not the 8 GiB the file's size would leave.
   const disk = named('stand on the disk');
   expect(gpu, `the card has a GPU bar: ${rails.map((rail) => rail.label).join(' | ')}`).toBeDefined();
@@ -252,7 +252,7 @@ test('a model that stands whole on the card has no disk row, and the German card
   await expect(page.getByText('On disk, streamed')).toHaveCount(0);
 
   await open(page, 'scenario=strata&lang=de', WIDE);
-  // The same model in German: the measured row (AA4), named and spoken with its own words.
+  // The same model in German: the measured row, named and spoken with its own words.
   await expect(page.locator('#main').getByText('Auf der Platte, bei Bedarf gelesen')).toBeVisible();
   await expect(page.locator('#main').getByText('Arbeitsspeicher')).toBeVisible();
   await expect(page.getByRole('img', { name: /stehen auf der Platte und werden bei Bedarf gelesen/ })).toBeVisible();

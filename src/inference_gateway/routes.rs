@@ -134,7 +134,7 @@ pub(super) fn classify(
 /// dialects are conservatively admitted, because a route the gateway does not know may still be
 /// one that computes; a utility route is never one that wakes an idle model, and is never routed.
 /// A `POST` below the port's own list path is decided before this and is never the model's to
-/// serve: `model_list::is_subtree` answers the whole subtree (R-M3-30).
+/// serve: `model_list::is_subtree` answers the whole subtree.
 pub(super) fn is_inference(method: &str, path: &str) -> bool {
     if method != "POST" {
         return false;

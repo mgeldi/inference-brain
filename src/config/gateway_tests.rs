@@ -91,7 +91,7 @@ fn the_switch_dwell_is_what_the_catalog_says_and_zero_means_no_dwell() {
     );
 }
 
-/// R-M3-50: `[settings].gateway_switch_deadline_secs` — how long the routed switch's **host
+/// `[settings].gateway_switch_deadline_secs` — how long the routed switch's **host
 /// call** may stand. The default is ten minutes: a real switch stops one launch and starts
 /// another on the same card.
 #[test]
@@ -142,7 +142,7 @@ fn a_switch_deadline_that_is_not_a_whole_number_of_seconds_is_refused() {
     }
 }
 
-/// T-043: `[settings].gateway_auth` — `token` (the default) demands the bearer token on every
+/// `[settings].gateway_auth` — `token` (the default) demands the bearer token on every
 /// route of the public port; `off` is honoured for a loopback bind only.
 #[test]
 fn a_catalog_that_says_nothing_demands_the_token() {
@@ -169,7 +169,7 @@ fn the_auth_word_is_the_catalogs_and_an_unknown_word_is_refused() {
     }
 }
 
-/// T-043: `[settings].gateway_allowed_hosts` — the names a `Host` may carry beside the bound
+/// `[settings].gateway_allowed_hosts` — the names a `Host` may carry beside the bound
 /// host and the loopback names. The default is no extra names.
 #[test]
 fn the_allowed_hosts_default_to_nothing_and_read_the_list() {
@@ -190,7 +190,7 @@ fn the_allowed_hosts_default_to_nothing_and_read_the_list() {
         matches!(empty, Err(ConfigError::SettingsGatewayAllowedHosts)),
         "an empty name is a typo, not a rule: {empty:?}"
     );
-    // M-5: a name of spaces is the same typo. `host_name` trims, so it would be the empty name,
+    // A name of spaces is the same typo. `host_name` trims, so it would be the empty name,
     // and the empty name is what a `Host` of `:80` and an empty `Origin` authority carry.
     for blank in [
         "[\" \"]",
@@ -209,7 +209,7 @@ fn the_allowed_hosts_default_to_nothing_and_read_the_list() {
     );
 }
 
-/// R-M3-38: `[settings].gateway_switch_max_per_minute` — the routed switches one gateway may
+/// `[settings].gateway_switch_max_per_minute` — the routed switches one gateway may
 /// start in a minute; `0` is no limit. The default is six.
 #[test]
 fn the_switch_rate_limit_defaults_to_six_and_zero_is_no_limit() {

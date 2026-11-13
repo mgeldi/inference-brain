@@ -210,7 +210,7 @@ pub(crate) struct StatusDto {
     pub last_crash_log_dir: Option<String>,
     pub startup: Option<StartupDto>,
     /// Where the loaded model's request figures come from, why the engine gives none when it
-    /// does not, and what the public port counted of its requests (T-094).
+    /// does not, and what the public port counted of its requests.
     #[serde(deserialize_with = "null_default")]
     pub request_telemetry: RequestTelemetryDto,
     /// Filled in by the control plane when it serves the document; the supervisor leaves it
@@ -411,7 +411,7 @@ pub(crate) struct HibernationDto {
     pub cache_usage: Option<CacheUsageDto>,
     pub blocked_reason: Option<String>,
     /// Whether the sleep that parked the remembered model kept its conversation: `false` for a
-    /// model that comes back by loading again, or whose engine did not save it (WIN-245). Written
+    /// model that comes back by loading again, or whose engine did not save it. Written
     /// only when `true`, so a document of every other state reads as it did before the field.
     #[serde(
         deserialize_with = "null_default",
@@ -440,8 +440,8 @@ pub(crate) struct ConfigurationDto {
     #[serde(deserialize_with = "null_default")]
     pub pending: bool,
     /// The catalog file the daemon runs on, absolute as the daemon resolved it; `null` for a daemon
-    /// that loaded no catalog file (T-09D). The desktop app reads it to edit the catalog **of the
-    /// daemon it attached to** (O-064). Additive: a client reads a daemon that writes none as `null`.
+    /// that loaded no catalog file. The desktop app reads it to edit the catalog **of the
+    /// daemon it attached to**. Additive: a client reads a daemon that writes none as `null`.
     pub catalog_path: Option<String>,
     /// The overlay path the daemon **would load**, which may not exist: `inference-brain.local.toml`
     /// beside the catalog (the ordinary case is that there is no such file), or the file

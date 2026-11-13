@@ -7,7 +7,7 @@ import wire from '../../../api/wire/setup-progress.json';
 import { createI18n, NBSP } from '../../../i18n';
 import { NO_SETUP, afterSuccess, driversOf, engineNameOf, failureOf, lowerMemory, pairOfSetup, partialBytes, rowsOf, setupFactOf, setupViewOf } from '../setupJob';
 
-// T-09Z3 c: what the recommendation step does with the driver job of the one-button setup. The jobs are the
+// What the recommendation step does with the driver job of the one-button setup. The jobs are the
 // ones the Rust types write (`wire/setup-progress.json`), read with the schema the window reads the real ones with.
 
 const en = createI18n('en');

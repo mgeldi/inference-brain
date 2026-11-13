@@ -1,7 +1,7 @@
 // Connection: the address an app is given and the key it sends. The key is masked until the person
 // asks, revealed for 30 s through the shell's own door and copied by the shell without the window
 // ever reading it; a new one is generated after a confirmation that says what it breaks, and the
-// daemon takes it up at once (WIN-217). Only a daemon that could not (an older build) gets the note
+// daemon takes it up at once. Only a daemon that could not (an older build) gets the note
 // that offers "Restart now" (the shell restarts the daemon it owns, which is when it reads the key).
 // Whether a key is asked at all (`gateway_auth`) and whether other devices
 // can reach the address are shown, and are not this window's to change: the daemon has no control

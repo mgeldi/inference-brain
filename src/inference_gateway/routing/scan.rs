@@ -44,12 +44,12 @@ pub(in crate::inference_gateway) struct Scan {
     /// The `stream` the request states: `None` is the request's silence, which is a stream of one
     /// answer.
     pub(in crate::inference_gateway) stream: Option<bool>,
-    /// What the body said of a slot (R-M3-44): a number the client wrote, the client's word for
+    /// What the body said of a slot: a number the client wrote, the client's word for
     /// "you choose" (`-1`, `null`, absent), or a value the port has no slot for. The ledger
     /// honours the first only on a pinned launch, and the port writes a number into a body only
     /// for the second.
     pub(in crate::inference_gateway) slot: SlotPin,
-    /// What the body's `messages` member is (WIN-191): the chat route refuses a list that is
+    /// What the body's `messages` member is: the chat route refuses a list that is
     /// empty, is not a list, or holds a message without a known role.
     pub(in crate::inference_gateway) messages: MessagesCheck,
     /// The top level could not be read: the body is not a JSON object, is nested deeper than the
@@ -91,7 +91,7 @@ impl Scalar {
 
 /// The kind of value one of the gateway's two scalar fields owns: the model is text, the stream is
 /// a truth. The third, `id_slot`, is read by its own visitor, because what it is says what the
-/// ledger may do with it (R-M3-44).
+/// ledger may do with it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Owns {
     Text,
@@ -212,8 +212,8 @@ impl<'de> Deserialize<'de> for TruthValue {
 
 /// The value of the `id_slot` member, read for what it says of a slot: a whole number the client
 /// wrote is a name it gave, `-1` and `null` are its word for "you choose", and a value that is not
-/// a whole number — a string, a truth, a float, a container — is a value the port has no slot for
-/// (R-M3-44). This is the one field of the body whose **kind** the gateway keeps: read as a plain
+/// a whole number — a string, a truth, a float, a container — is a value the port has no slot for.
+/// This is the one field of the body whose **kind** the gateway keeps: read as a plain
 /// number, a client's `"id_slot":"1"` and its silence would look the same, and the first is a
 /// request the engine is owed to answer in its own words.
 struct SlotValue(SlotPin);
@@ -237,12 +237,12 @@ impl<'de> Visitor<'de> for SlotNumber {
 
     /// **Only** `-1` is the client's word for "you choose" (llama.cpp spells the automatic slot
     /// `-1`); every other negative is a value the launch has no slot for, and a number too wide for
-    /// any count a launch states names no slot the port has (R-M3-44).
+    /// any count a launch states names no slot the port has.
     fn visit_i64<E: serde::de::Error>(self, value: i64) -> Result<SlotPin, E> {
         Ok(match value {
             -1 => SlotPin::Unnamed,
             // A negative the launch has no slot for: `-2` is a name the engine is owed to answer,
-            // not the port's to choose (R-M3-44).
+            // not the port's to choose.
             ..0 => SlotPin::Foreign,
             _ => u32::try_from(value).map_or(SlotPin::Foreign, SlotPin::Named),
         })

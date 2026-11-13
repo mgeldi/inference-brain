@@ -618,7 +618,7 @@ pub(crate) struct ControlPlane {
     /// The energy ledger the sampler (`energy::spawn_sampler`) fills and the routes read.
     energy: Arc<crate::energy::EnergyLedger>,
     /// The system memory of the host, in bytes: the machine an offloading launch's weights are
-    /// judged against, beside the card, when the plane publishes a model row's `fit` (T-09G). The
+    /// judged against, beside the card, when the plane publishes a model row's `fit`. The
     /// host's total does not move while the daemon runs, so it is read once, here, and never in a
     /// lock or on a read path.
     ram_total_bytes: Option<u64>,
@@ -656,7 +656,7 @@ impl ControlPlane {
         config_path: Option<PathBuf>,
         shutdown: Arc<AtomicBool>,
     ) -> (Arc<Self>, mpsc::Receiver<Command>) {
-        // The host's total memory, read once for every row's `fit` (T-09G): the plane answers
+        // The host's total memory, read once for every row's `fit`: the plane answers
         // `null` for a host that does not report it, and a row of an offloading launch is
         // `unknown` with it.
         Self::build(
@@ -995,7 +995,7 @@ impl ControlPlane {
         }
         published.gpu = gpu.unwrap_or_else(GpuDto::pending);
         // The rows of the list this publish serves are judged against the board of the same
-        // publish (T-09G), so `/models` and the dashboard's model list answer one verdict per row.
+        // publish, so `/models` and the dashboard's model list answer one verdict per row.
         model_fit::apply_fit(&mut published, self.ram_total_bytes, memory.commit_free_mib);
         if progress.is_some() {
             published.set_load_progress(progress);
@@ -1074,7 +1074,7 @@ impl ControlPlane {
                 ))
             }
             "/gateway" => {
-                // T-043: where the public inference port stands and how it guards itself. The
+                // Where the public inference port stands and how it guards itself. The
                 // supervisor fills this part from the gateway's own leaf; the token is not in
                 // the document, in any shape.
                 let published = self.published.read_recover();
@@ -2409,7 +2409,7 @@ mod llama_request_tracker_tests {
         assert!(recent_requests(&fixture).is_null());
     }
 
-    /// AA6: `GET /telemetry/requests` is the plane's record of the launch's finished requests past
+    /// `GET /telemetry/requests` is the plane's record of the launch's finished requests past
     /// the last few, so a speed figure of a longer range reads generation speeds, and a cheap
     /// dashboard poll carries none of it.
     #[test]

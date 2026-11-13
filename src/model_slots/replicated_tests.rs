@@ -116,8 +116,7 @@ fn a_count_of_zero_or_one_is_a_single_slot_on_both_strata_kinds() {
         }
     }
     // The control: a count of one is single on llama.cpp and NInfer, and none is single where the
-    // engine's own default is one slot (NInfer) but not on llama.cpp, whose default is four
-    // (WIN-218).
+    // engine's own default is one slot (NInfer) but not on llama.cpp, whose default is four.
     assert!(!single_slot(BackendKind::LlamaCpp, &[]));
     assert!(single_slot(BackendKind::NInfer, &[]));
     assert!(single_slot(BackendKind::LlamaCpp, &["-np", "1"]));

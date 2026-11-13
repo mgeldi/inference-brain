@@ -382,7 +382,7 @@ fn every_fixture_renders_at_every_size_and_says_what_its_state_shows() {
                     &context,
                 ),
                 "running-gateway-only" => {
-                    // T-094: the engine reports nothing; the declared reason and the port's
+                    // The engine reports nothing; the declared reason and the port's
                     // live count stand where "telemetry unavailable" and "no requests" were.
                     // U1: where a row has room the reason is the sentence's own words; the code
                     // form is what a row too short for them falls back to.

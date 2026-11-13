@@ -1,9 +1,9 @@
-//! The gateway's counters, end to end over a real listener (T-094): what a proxied request, a
+//! The gateway's counters, end to end over a real listener: what a proxied request, a
 //! routed answer, a stream, a connect that failed, a cut answer and a refusal leave in the counts.
 //! The subject is a process and a socket, so this module is gated to Unix; the counts, the windows
 //! and the usage reader as plain logic are in `counters_unit_tests`.
 //!
-//! The exit paths are pinned one by one (M1): a request the port refused **after** it admitted it
+//! The exit paths are pinned one by one: a request the port refused **after** it admitted it
 //! is failed exactly once, a client that walks away while queued is failed, a client that walks
 //! away mid-stream is finished at the backend's end, an answer that names another model is
 //! failed, and a request the port refused **before** admitting it — at the head (401) or for its
@@ -88,7 +88,7 @@ fn a_routed_non_stream_answer_gives_its_tokens_to_the_count() {
 /// The one branch that counts an answer by **not** calling `count_answer`: an answer that names a
 /// model other than the routed one is a 502 to the client, the meter is dropped unfinished, and
 /// the request is failed. Moving `count_answer` above the identity check would make this a
-/// finished request, and this test is what catches that (M1).
+/// finished request, and this test is what catches that.
 #[test]
 fn an_answer_that_names_another_model_is_a_failed_request() {
     let (_host, _admission, public, private, gateway) = routing_fixture();
@@ -177,7 +177,7 @@ fn a_streamed_answer_is_in_flight_until_the_backend_ends_it_and_then_gives_its_f
 
 /// The rule the drain is built on: EOF from the backend, not the client's reading, proves the
 /// model finished. A client that walks away mid-stream is therefore **finished** at the backend's
-/// end (M1).
+/// end.
 #[test]
 fn a_client_that_hangs_up_mid_stream_is_finished_at_the_backends_end() {
     let (_host, _admission, _clock, public, private, gateway) = host_fixture();
@@ -239,7 +239,7 @@ fn a_client_that_hangs_up_mid_stream_is_finished_at_the_backends_end() {
 
 /// A client that walks away while its request stands in the gate's queue: the request never gets
 /// an answer, its future ends with the connection, and it settles failed and leaves the in-flight
-/// count (M1).
+/// count.
 #[test]
 fn a_client_that_hangs_up_while_queued_is_a_failed_request() {
     let (_host, admission, _clock, public, private, gateway) = host_fixture();
@@ -293,7 +293,7 @@ fn a_client_that_hangs_up_while_queued_is_a_failed_request() {
 
 /// The slot ledger's line is downstream of the gate's admission: a request that got past the gate
 /// and is turned away for a full line is refused **after** admission, so it counts, as failed,
-/// exactly once (M1).
+/// exactly once.
 #[test]
 fn a_refusal_after_admission_is_a_failed_request_exactly_once() {
     let limits = Limits {
@@ -431,7 +431,7 @@ fn an_answer_cut_short_is_a_failed_request() {
 }
 
 /// Refused **before** admission: the port never had the request as a request for a model, so it
-/// counts nothing (M1). The head refusal (401 in token mode) is checked before the body is read,
+/// counts nothing. The head refusal (401 in token mode) is checked before the body is read,
 /// and the 413 before the body is admitted.
 #[test]
 fn a_request_refused_before_it_is_admitted_is_not_counted() {
@@ -477,7 +477,7 @@ fn a_request_refused_before_it_is_admitted_is_not_counted() {
 }
 
 /// The port's own routes — its model list and the document of one model — are no request for a
-/// model and are never counted. (M1: this is the test that used to be named for a refusal before
+/// model and are never counted. (this is the test that used to be named for a refusal before
 /// a model was chosen; `GET /v1/models` is an own route, and the refusals — a route's 404, the
 /// head's 401, a 413 — are pinned by their own tests above and below.)
 #[test]
@@ -503,7 +503,7 @@ fn the_port_s_own_routes_are_not_counted() {
 }
 
 /// A model the port has no row for is refused by the route, before the gate admits the request:
-/// not counted (M1).
+/// not counted.
 #[test]
 fn a_route_refusal_is_not_counted() {
     let (_host, _admission, public, _private, gateway) = routing_fixture();

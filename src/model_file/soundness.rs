@@ -1,4 +1,4 @@
-//! Whether a GGUF file is a model file at all (WIN-210): not empty, opened by the GGUF magic, a
+//! Whether a GGUF file is a model file at all: not empty, opened by the GGUF magic, a
 //! header and tensor-info table the bounded reader (`gguf::read`) can walk, and tensor data that
 //! lies inside the file. The check reads the header and the tensor infos and never the tensor data,
 //! so a file of any size costs the few megabytes of its table.

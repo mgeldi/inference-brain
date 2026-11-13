@@ -70,7 +70,7 @@ export function SetupCard({ jobs }: { readonly jobs: readonly JobSnapshot[] }) {
 }
 
 /**
- * A setup runs while a model is already set up (WIN-166): Home says so with the line the Models
+ * A setup runs while a model is already set up: Home says so with the line the Models
  * screen shows for it — the progress, the way back to the wizard and the cancel. Nothing while none runs.
  */
 export function RunningSetupCard({ jobs }: { readonly jobs: readonly JobSnapshot[] }) {

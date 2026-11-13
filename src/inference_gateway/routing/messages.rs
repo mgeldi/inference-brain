@@ -1,4 +1,4 @@
-//! The read of a chat body's `messages` member into a [`MessagesCheck`] (WIN-191), in the same
+//! The read of a chat body's `messages` member into a [`MessagesCheck`], in the same
 //! single visit as the scan's other fields: each message's `role` is read, every other member
 //! (the content above all) is read past and built into nothing. Start at [`MessagesValue`].
 

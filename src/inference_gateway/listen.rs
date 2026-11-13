@@ -5,7 +5,7 @@
 //! the bind's two steps.
 //!
 //! Start at [`GatewayPorts::replace_listener`], the one path that `ensure_host` and the test-only
-//! `serve_on` both end in. The lock order and the publish rule (D-003, BC-11, M-12) are the
+//! `serve_on` both end in. The lock order and the publish rule are the
 //! parent's: the `listeners` map is a leaf taken for one statement, never held across a bind, the
 //! retire of a task, DNS, disk or an `.await`.
 
@@ -61,7 +61,7 @@ impl GatewayPorts {
     /// the kernel's own number and names it only once it is bound. What it shares with
     /// `ensure_host` is production code: [`Self::replace_listener`] (the retire, the put-back
     /// and the tracking), [`Self::take_over`] and [`Self::attach`]. `listener` must stand on
-    /// `public` at an address `host` resolves to, which is what the publish rule (D-003) read;
+    /// `public` at an address `host` resolves to, which is what the publish rule read;
     /// any other listener is refused as a failed bind, with the previous listener put back.
     #[cfg(all(test, unix))]
     pub(crate) fn serve_on(
@@ -84,7 +84,7 @@ impl GatewayPorts {
         if self.already_listening(public, private, host)? {
             return Ok(None);
         }
-        // Resolution and the publish rule (D-003, BC-11, M-12), before the old listener moves.
+        // Resolution and the publish rule, before the old listener moves.
         let addresses = super::bind::resolve_public_host(host, public)?;
         self.publishable(host, &addresses)?;
         let previous = self.listeners.lock_recover().remove(&public);

@@ -1,4 +1,4 @@
-//! The draft head a Strata launch loads onto the card (T-09G3).
+//! The draft head a Strata launch loads onto the card.
 //!
 //! Strata's MTP draft layer is a directory (`--mtp`, optional: a row without it runs no draft
 //! layer) of

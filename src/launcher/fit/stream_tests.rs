@@ -1,5 +1,5 @@
 //! The Stream rule's verdicts: FreeToken rows, whose `--gpu` is a device index and whose
-//! placement knobs say where the weights stand (T-09G3).
+//! placement knobs say where the weights stand.
 //!
 //! A row that states none of the knobs that move weights off the card (`--moe-strategy`,
 //! `--moe-cache-size`, `--memory-ratio`, `--ple-backend`) stands on its card, the one `--gpu`

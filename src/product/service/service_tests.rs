@@ -698,7 +698,7 @@ fi
             .tmp
             .write("app/runtimes/demo/1.0/left-over.txt", "old");
 
-        // WIN-258: "Reinstall tested version" stages the build and swaps it in.
+        // "Reinstall tested version" stages the build and swaps it in.
         fixture
             .service
             .install_runtime(

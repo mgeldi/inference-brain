@@ -70,7 +70,7 @@ export function Api() {
   const noKey = gateway?.auth === 'off';
   const routing = routingOf(settings ?? {});
   // The Simple view is the address and the key an app needs, in plain words; the routes, the routing
-  // word, the socket and the commands are Expert's (WIN-257).
+  // word, the socket and the commands are Expert's.
   const expert = useAppState((state) => state.prefs?.mode === 'expert');
 
   return (

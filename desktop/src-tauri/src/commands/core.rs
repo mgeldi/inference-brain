@@ -280,7 +280,7 @@ pub(crate) async fn prefs_set(bridge: State<'_, Shared>, prefs: UiPrefs) -> Resu
 }
 
 /// Whether another program holds `port` on the loopback, in the family of `address` (the address
-/// the public port is bound on): the check of a port when it is entered (WIN-220).
+/// the public port is bound on): the check of a port when it is entered.
 #[tauri::command]
 pub(crate) async fn port_taken(
     bridge: State<'_, Shared>,
@@ -291,7 +291,7 @@ pub(crate) async fn port_taken(
 }
 
 /// The name the add dialog proposes for the model file or folder `path` a person chose: the name
-/// the card gets when the proposal is kept (WIN-175). The file's header is read; nothing is written.
+/// the card gets when the proposal is kept. The file's header is read; nothing is written.
 #[tauri::command]
 pub(crate) async fn model_name(
     bridge: State<'_, Shared>,

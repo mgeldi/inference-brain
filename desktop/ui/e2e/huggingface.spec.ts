@@ -177,7 +177,7 @@ test.describe('add a model, from Hugging Face', () => {
     await expect(panel.getByRole('button', { name: /^Download 25\.1/ })).toBeEnabled();
 
     // Another version can be chosen; the button follows it. One larger than the card the check
-    // compares with needs the person's word first (WIN-222).
+    // compares with needs the person's word first.
     await panel.getByRole('radio', { name: /Q8_0/ }).click();
     await expect(panel.getByText(/larger than the memory it is compared with above/)).toBeVisible();
     await expect(panel.getByRole('button', { name: /^Download 37\.6/ })).toBeDisabled();
@@ -282,7 +282,7 @@ test.describe('add a model, from Hugging Face', () => {
     await expect(panel.getByText('Downloaded and checked')).toBeVisible({ timeout: 15_000 });
     await expect(panel.getByText(/matches the checksum Hugging Face publishes/)).toBeVisible();
     await expect(panel.getByText('borealis-27b is added to your models.')).toBeVisible();
-    // The download asked for the row, and the library wrote it (T-09Q): the panel sent no `register_model`.
+    // The download asked for the row, and the library wrote it: the panel sent no `register_model`.
     expect(await sentOf(page, 'register_model')).toEqual([]);
     const [asked] = await sentOf(page, 'download_model');
     expect(asked).toMatchObject({ add: { key: 'borealis-27b-2', display_name: 'borealis-27b', backend: 'llama-cpp', context: 32768 } });

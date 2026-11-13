@@ -100,7 +100,7 @@ fn a_name_the_person_typed_stands_and_another_file_keeps_its_own() {
         ("not there", temp.join(format!("absent/{REPO}/{FILE}"))),
     ] {
         let draft = with_library_name(chosen(artifact));
-        // Not the library's file: still named readably, without the quantisation (WIN-175).
+        // Not the library's file: still named readably, without the quantisation.
         assert_eq!(draft.display_name, "Qwen3.5-2B", "{case}");
         assert_eq!(draft.model_ref, None, "{case}");
     }
@@ -159,7 +159,7 @@ fn the_name_a_gguf_header_states_comes_first() {
 
 #[test]
 fn the_dialog_proposes_the_name_the_card_gets() {
-    // WIN-175: the add dialog proposed "Qwen3-0.6B-Q8_0" and the card became "Qwen3 0.6B Instruct".
+    // The add dialog proposed "Qwen3-0.6B-Q8_0" and the card became "Qwen3 0.6B Instruct".
     let temp = TempDir::new("registered-name-proposed");
     let path = temp.join("own/Qwen3-0.6B-Q8_0.gguf");
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();

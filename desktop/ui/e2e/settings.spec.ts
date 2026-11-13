@@ -369,7 +369,7 @@ test.describe('connection and the key', () => {
     await expect(page.getByRole('dialog')).toHaveCount(0);
     expect(await calls(page)).toContain('token.regenerate');
     await expect(row(page, 'connection-key').getByText('A new key is stored.')).toBeVisible();
-    // WIN-217: the daemon took the new key up; nothing asks for a restart.
+    // The daemon took the new key up; nothing asks for a restart.
     await expect(row(page, 'connection-key')).toContainText('uses the new key now');
     await expect(row(page, 'connection-key').getByRole('button', { name: 'Restart now' })).toHaveCount(0);
     expect(await calls(page)).not.toContain('token.reveal');

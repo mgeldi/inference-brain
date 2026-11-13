@@ -1,5 +1,5 @@
 //! The day of the Roles screen, as the shell reads it: the requests of every name the public port
-//! routed, and the routed switches of the current local day (`GET /gateway/usage`, T-09L).
+//! routed, and the routed switches of the current local day (`GET /gateway/usage`).
 //!
 //! [`RoleUsage`] is the webview's document and the daemon's at once: the same keys, the same
 //! names. The daemon writes them (`protocol::role_usage`, from the port's own leaf

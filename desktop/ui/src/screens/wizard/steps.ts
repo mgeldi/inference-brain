@@ -55,7 +55,7 @@ const UNDER_WAY: readonly LiveKind[] = ['loading', 'restoring'];
 /**
  * The first step that is not done. Only a setup job is a setup: a model that loads beside none (a
  * client switched the endpoint to it) is the app at work, and the window opens at the end, which
- * says what runs, never at "Wird eingerichtet · Schritt 6 von 7" for a setup nobody started (WIN-260).
+ * says what runs, never at "Wird eingerichtet · Schritt 6 von 7" for a setup nobody started.
  */
 export function resumeStep(facts: Facts): StepId {
   if (facts.model) {

@@ -1,5 +1,5 @@
 //! A runtime mode profile the catalog declares as data: the launch its rows build, the mode names
-//! it offers, and the `<profile>-<mode>` sampling presets of its rows (T-096, R-T096-1, R-T096-2).
+//! it offers, and the `<profile>-<mode>` sampling presets of its rows.
 //!
 //! The built-in tables are the yardstick. A data profile that spells the rows of the `qwen`,
 //! `qwen38` or `qwen40b` table in the file must launch exactly what that table launches, because

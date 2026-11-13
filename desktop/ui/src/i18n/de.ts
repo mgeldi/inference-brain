@@ -672,7 +672,7 @@ export const de: Catalog = {
       diskOf: 'von einer {total}-GB-Datei',
       diskAlone: '{size} GB werden von der Platte gestreamt',
       diskSummary: '{size} von {total} GB der Modelldatei werden von der Platte gestreamt',
-      // Aufgabe AA4: dieselbe Zeile am eigenen Speicherplan des Backends gemessen, nicht aus einer Dateigröße gerechnet.
+      // Dieselbe Zeile am eigenen Speicherplan des Backends gemessen, nicht aus einer Dateigröße gerechnet.
       diskNoneLabel: 'Auf der Platte',
       diskNone: 'nichts – alles liegt in GPU und Arbeitsspeicher',
       diskMeasured: 'Auf der Platte, bei Bedarf gelesen',

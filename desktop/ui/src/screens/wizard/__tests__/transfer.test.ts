@@ -7,7 +7,7 @@ import { createI18n, NBSP } from '../../../i18n';
 import { rowsOf, transferKeyOf } from '../setupJob';
 import { RATE_WINDOW_MS, transferOf, withSample, type Sample } from '../transfer';
 
-// WIN-165: a 78 GB download showed its bytes and percent but no rate and no time left. The window works
+// A 78 GB download showed its bytes and percent but no rate and no time left. The window works
 // both out from the byte counts the snapshots bring, with the time it saw them.
 
 const MB = 1024 * 1024;

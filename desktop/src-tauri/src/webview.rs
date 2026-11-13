@@ -39,7 +39,7 @@ const START_PAGE: &str = "index.html";
 /// What bringing the window to the front asks of it. A window that is there may be minimized: a
 /// second start of the app (the single-instance handler), the tray's "Open" and a notification all
 /// end in a show, and a show that only called `show` and `set_focus` left a minimized window in
-/// the task bar (WIN-216). Each step is best effort: a window the toolkit will not bring forward
+/// the task bar. Each step is best effort: a window the toolkit will not bring forward
 /// is the tray's to open.
 pub(crate) trait Forward {
     fn unminimize(&self);

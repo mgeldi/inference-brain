@@ -1,4 +1,4 @@
-//! What the service refuses before it asks the daemon to switch (WIN-210, WIN-213): a card whose
+//! What the service refuses before it asks the daemon to switch: a card whose
 //! model file is not on this PC, and one whose file is named like a GGUF and is none, or not a whole
 //! one. The daemon's switch stops the model that runs before the new engine reads the file, so a
 //! file the engine cannot load would take the working model down and fail only then; refused

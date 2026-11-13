@@ -12,8 +12,8 @@
 //! `Config` also answers what the rest of the crate asks of a catalog. `resolve_model` takes a
 //! stable key first, then an alias, a `model_ref` or a file name, refuses an ambiguous match,
 //! and refuses a served model id several rows share: that name is a family, not a model
-//! (R-M3-59) — unless one of the family's rows aliases it, in which case it resolves to that
-//! row, the family's preferred member (R-M3-59b).
+//! — unless one of the family's rows aliases it, in which case it resolves to that
+//! row, the family's preferred member.
 //! `prompt_cache_enabled` needs the setting, the model's consent and a backend that can save slot
 //! state.
 
@@ -99,27 +99,27 @@ pub(crate) struct Settings {
     /// ago and is not idle is not switched away by a request naming another model. `0` means
     /// no dwell: an endpoint that is quiet under its fence switches.
     pub gateway_switch_dwell_secs: u64,
-    /// `[settings].gateway_auth`: how the public inference port guards itself (T-043). `token`
+    /// `[settings].gateway_auth`: how the public inference port guards itself. `token`
     /// (the default) demands the bearer token from every peer, loopback included (R-8); `off`
     /// is honoured for a loopback bind only — a non-loopback bind without a token is not
-    /// published (D-003).
+    /// published.
     pub gateway_auth: GatewayAuth,
     /// `[settings].gateway_routing`: what a request that names a model other than the one that
     /// runs does. `route` (the default) switches to it; `fixed` answers 409 `model_not_served`
     /// and starts and stops nothing; `loaded` serves the model that runs under any name and
     /// starts and stops nothing. It is read when the daemon starts.
     pub gateway_routing: GatewayRouting,
-    /// `[settings].gateway_allowed_hosts`: the names a `Host` (or an `Origin`, R-M3-39) may
+    /// `[settings].gateway_allowed_hosts`: the names a `Host` (or an `Origin`) may
     /// carry beside the bound host, the loopback names and the `host:port` form. Empty by
     /// default: the port answers to its own address and nothing else.
     pub gateway_allowed_hosts: Vec<String>,
-    /// `[settings].gateway_switch_max_per_minute` (R-M3-38): the routed switches this gateway
+    /// `[settings].gateway_switch_max_per_minute`: the routed switches this gateway
     /// may start in a minute; `0` is no limit. A request that would start one beyond it is
     /// refused 503 `switch_rate_limited` with a `Retry-After`.
     pub gateway_switch_max_per_minute: u64,
-    /// `[settings].gateway_switch_deadline_secs` (R-M3-50): how long the routed switch's **host
-    /// call** may stand — the lifecycle step on the blocking thread, armed **beside the call**
-    /// (R-M3-57), from the moment it is handed to that thread to the answer. Past it the requests
+    /// `[settings].gateway_switch_deadline_secs`: how long the routed switch's **host
+    /// call** may stand — the lifecycle step on the blocking thread, armed **beside the call**,
+    /// from the moment it is handed to that thread to the answer. Past it the requests
     /// that wait get 503 `model_switching` with `Retry-After: 30`, the deadline is recorded in the
     /// event log at error (once per call, ungated), and the fence stays with the call
     /// that owns it until the host returns. `0` is refused at the load: a switch asked of the
@@ -268,7 +268,7 @@ pub(crate) struct Config {
     pub backends: BTreeMap<String, BackendRuntime>,
     pub presets: BTreeMap<String, Vec<String>>,
     /// The runtime mode profiles this catalog declares as data, by name (`runtime_mode_profile`).
-    /// The built-in tables are not in it; a row's name resolves against it and them (T-096).
+    /// The built-in tables are not in it; a row's name resolves against it and them.
     pub runtime_mode_profiles: BTreeMap<String, Arc<DeclaredProfile>>,
     pub models: Vec<ModelConfig>,
     /// Role name to model and mode (`roles`); empty unless a catalog file has a `[roles]` table.
@@ -317,10 +317,10 @@ impl Config {
     }
 
     /// Stable keys take precedence over human aliases and artifact shortcuts. A served model id
-    /// **shared** by several rows names no single model (R-M3-59): the CLI and the control
+    /// **shared** by several rows names no single model: the CLI and the control
     /// socket, `ib switch <name>`, are refused with the id and the number of rows named — unless
     /// one of the family's rows aliases the id, in which case the name is the alias of that row
-    /// and resolves to it, the family's preferred member (R-M3-59b).
+    /// and resolves to it, the family's preferred member.
     pub(crate) fn resolve_model(&self, requested: &str) -> Result<&ModelConfig, ConfigError> {
         if let Some(model) = self.models.iter().find(|model| model.key == requested) {
             return Ok(model);
@@ -374,7 +374,7 @@ impl Config {
     }
 
     /// Every served model id carried by **more than one** row, with the number of rows that
-    /// carry it, in name order: the catalog's families (R-M3-59). The doctor notes each.
+    /// carry it, in name order: the catalog's families. The doctor notes each.
     pub(crate) fn shared_served_ids(&self) -> Vec<(&str, usize)> {
         let mut counts: BTreeMap<&str, usize> = BTreeMap::new();
         for model in &self.models {
@@ -385,7 +385,7 @@ impl Config {
         counts.into_iter().filter(|(_, rows)| *rows > 1).collect()
     }
 
-    /// The member a family's shared id `id` **names** (R-M3-59b): the row that reports under
+    /// The member a family's shared id `id` **names**: the row that reports under
     /// the id and carries it as one of its aliases — the alias of the shared id names the
     /// family's preferred member. Validation keeps at most one such row, so the answer of a
     /// valid catalog does not depend on the row order; `None` when no row aliases the id.
@@ -484,7 +484,7 @@ pub(crate) const DEFAULT_GATEWAY_SWITCH_DWELL_SECS: u64 = 30;
 /// `[settings].gateway_switch_deadline_secs` says otherwise. A real switch stops one launch
 /// and starts another on this card, so minutes are the shape of it; a call that runs **past**
 /// this is the one that stopped answering, and the requests that wait for it are refused and
-/// told to ask again, while the call keeps its fence (R-M3-50).
+/// told to ask again, while the call keeps its fence.
 pub(crate) const DEFAULT_GATEWAY_SWITCH_DEADLINE_SECS: u64 = 600;
 
 fn default_prompt_cache_dir() -> PathBuf {
@@ -712,7 +712,7 @@ fn checked_settings(raw: RawSettings) -> Result<(Settings, LegacyBackendSettings
             value: raw.gateway_routing.unwrap_or_default(),
         });
     }
-    // M-5: the name is read trimmed — the `Host` rule cuts its value the same way (`host_name`),
+    // The name is read trimmed — the `Host` rule cuts its value the same way (`host_name`),
     // and a name of spaces would be the empty name that matches an empty `Host` of `:80`. An
     // empty entry, written as `""` or as `"   "`, is a typo, and the load says so.
     if raw
@@ -1039,9 +1039,9 @@ fn validate_readiness_timeout(model: Option<&str>, value: Option<u64>) -> Result
 
 /// The id a row's server reports it under and a client sends for it, trimmed: the catalog's
 /// `served_model_id`. Carried by exactly one row it names that row; carried by several it is a
-/// **family name** (R-M3-59): the public port answers it with the model that runs, a resolve
+/// **family name**: the public port answers it with the model that runs, a resolve
 /// that must name one model answers it with the family's preferred member when a row of the
-/// family aliases it (R-M3-59b) and refuses it otherwise, and `ib doctor` notes it. An empty
+/// family aliases it and refuses it otherwise, and `ib doctor` notes it. An empty
 /// name claims nothing.
 fn model_served_name(model: &ModelConfig) -> Option<&str> {
     model
@@ -1053,13 +1053,12 @@ fn model_served_name(model: &ModelConfig) -> Option<&str> {
 
 /// The rows that claim a name: the row that owns it on the **unique tier** (a key, an alias, a
 /// role name — a name of that tier names one model), and the rows that report under it as their
-/// **served id** — a name of that tier may be shared, and shared it is a family name
-/// (R-M3-59).
+/// **served id** — a name of that tier may be shared, and shared it is a family name.
 #[derive(Default)]
 struct Claim<'a> {
     unique: Option<&'a str>,
     /// Whether `unique` owns the name as an alias of a served id its row carries — the one way
-    /// a unique-tier name may stand on a shared id (R-M3-59b). A key never does.
+    /// a unique-tier name may stand on a shared id. A key never does.
     unique_is_family_alias: bool,
     served: Vec<&'a str>,
 }
@@ -1097,7 +1096,7 @@ fn claim_unique<'a>(
 }
 
 /// Claim `key`'s served id: only names of `key` itself may stand on it, and rows that carry
-/// the id stack up into the family (R-M3-59). The exception R-M3-59b adds: a name a family
+/// the id stack up into the family. The exception R-M3-59b adds: a name a family
 /// row **aliases** may stand on the id too — the alias names the family's preferred member —
 /// so the collision is refused unless the owner of the name carries the id **and** owns the
 /// name as such an alias. A key that is a shared id is refused whichever row comes first.
@@ -1122,7 +1121,7 @@ fn claim_served<'a>(
 
 /// Claim a role name: unique among role names, and owned by no other row in either tier. A
 /// name of the model the role names — its key, one of its aliases, the id it reports under,
-/// family or not — is refused as the own-model defect (R-M3-36, R-M3-59): a role named like a
+/// family or not — is refused as the own-model defect: a role named like a
 /// name of its own model is a name `named` wins over the role tier, so the role's mode is
 /// dropped without a word.
 fn claim_role<'a>(
@@ -1162,7 +1161,7 @@ fn validate_model_identities(config: &Config) -> Result<(), ConfigError> {
             });
         }
     }
-    // R-M3-59: a key, an alias and a role name are unique across the catalog, and none of
+    // A key, an alias and a role name are unique across the catalog, and none of
     // them may equal the served id of a **different** row. A served id may be shared by
     // several rows; the shared id is a family name, not a collision. R-M3-59b: an alias of
     // the shared id is allowed when the aliasing row itself carries it — the alias names
@@ -1494,7 +1493,7 @@ args = []
     /// model id** is the exception R-M3-59 rules in: several rows may carry one, and that name
     /// is a family, not a model.
     /// A key that is the id a family shares is refused in either order of the rows: the key
-    /// would name one model while the id names the family (R-M3-59). The alias exception of
+    /// would name one model while the id names the family. The alias exception of
     /// R-M3-59b covers an alias, never a key.
     #[test]
     fn a_key_that_is_a_shared_served_id_is_refused_in_either_order() {
@@ -1530,7 +1529,7 @@ args = []
         assert!(error.contains("collision `minimal`"), "{error}");
         assert!(error.contains("`second`"), "{error}");
 
-        // One served id for two rows is **no collision** (R-M3-59). This is the part of this
+        // One served id for two rows is **no collision**. This is the part of this
         // test that pinned "one served id cannot name two models" — the behaviour the ruling
         // reverses. The family load, its routing, its CLI refusal and its doctor note are pinned
         // by the R-M3-59 tests beside this one; the served id here is only checked to load.
@@ -1556,7 +1555,7 @@ args = []
 
         // A role named after the model it names is no collision and no role: the name is the key
         // of the model the role names, `named` wins over the role tier, and the role's mode is
-        // dropped without a word. It is refused at the load, naming the role (R-M3-36).
+        // dropped without a word. It is refused at the load, naming the role.
         let own = format!("{base}\n[roles]\nsecond = {{ model = \"second\" }}\n");
         let error = parse_config(&own)
             .expect_err("a role may not be named like its own model's key")
@@ -1611,7 +1610,7 @@ args = []
         parse_config(&job).expect("a role of a job-name is the catalog's business");
     }
 
-    /// R-M3-59: a served id several rows carry is a **family name**, not a collision. The
+    /// A served id several rows carry is a **family name**, not a collision. The
     /// catalog shape that loaded on `main` — many rows under one served id — loads: the name
     /// rule refuses a shared key, alias or role name, and a unique name of one row that is the
     /// served id of another, and it lets the family stand.
@@ -1630,7 +1629,7 @@ args = []
         );
     }
 
-    /// R-M3-59: a shared served id names no single model. `Config::resolve_model` — the CLI's
+    /// A shared served id names no single model. `Config::resolve_model` — the CLI's
     /// and the control socket's door, `ib switch <name>` — refuses it with a typed error naming
     /// the id, the number of rows that share it, and the way out: name a key or an alias.
     #[test]
@@ -1704,7 +1703,7 @@ args = []
         assert!(error.contains("row3"), "{error}");
     }
 
-    /// R-M3-59b: the catalog shape that still does not load on top of R-M3-59 — a family whose
+    /// The catalog shape that still does not load on top of R-M3-59 — a family whose
     /// **default row** also aliases the shared id, the alias naming the family's preferred
     /// member — loads: an alias equal to a shared served id is allowed when the aliasing row
     /// itself carries the id.
@@ -1723,7 +1722,7 @@ args = []
         );
     }
 
-    /// R-M3-59b: a shared served id aliased by one of its own rows no longer refuses a
+    /// A shared served id aliased by one of its own rows no longer refuses a
     /// resolve that must name one model: `Config::resolve_model` answers it with the member
     /// the alias names. A shared id no row aliases keeps the typed refusal of R-M3-59.
     #[test]
@@ -1748,7 +1747,7 @@ args = []
         assert!(error.to_string().contains("`fam`"), "{error}");
     }
 
-    /// R-M3-59b: at most one row may alias a given shared served id. Two rows that alias it
+    /// At most one row may alias a given shared served id. Two rows that alias it
     /// are refused with the existing collision error that names both of them.
     #[test]
     fn two_rows_aliasing_the_same_shared_id_are_refused() {

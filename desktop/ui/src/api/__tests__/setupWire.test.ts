@@ -4,7 +4,7 @@ import { RecipeFitSchema, RecipeSchema } from '../recipes';
 import { FoundInstallSchema } from '../setup';
 import setupWire from '../wire/setup.json';
 
-// T-09Q: the real window answers the wizard's scan and the tuning recipes with three commands of the
+// The real window answers the wizard's scan and the tuning recipes with three commands of the
 // shell. `wire/setup.json` is what the Rust types write for them (src/desktop/setup_wire_tests.rs
 // compares it with the types and regenerates it), and these tests read it with the schemas the
 // Tauri API uses. A reader that fills in a default would hide a key the Rust side renamed, so each

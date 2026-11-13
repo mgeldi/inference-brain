@@ -37,7 +37,7 @@ describe('the rows of the ready scenario', () => {
   it('every row carries the daemon\'s word on its fit, and the groups are the ones a person would name', async () => {
     const items = await itemsOf('ready');
     const by = Object.fromEntries(items.map((item) => [item.key, [item.fit.kind, item.group]]));
-    // The daemon judges every engine by its own rule (T-09G3) and the window draws what it served:
+    // The daemon judges every engine by its own rule and the window draws what it served:
     // a PolyStrata row whose experts the card's cache cannot all hold is `system_memory`; a vLLM
     // row whose weights alone are past its share of the card is `does_not_fit`, and a
     // `does_not_fit` is said even of a row whose engine is missing; a FreeToken row that states no

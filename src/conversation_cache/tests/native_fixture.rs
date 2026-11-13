@@ -11,7 +11,7 @@ pub(super) fn disk_temp() -> TempDir {
 #[allow(clippy::needless_pass_by_value)] // every call site hands over a fresh `json!` literal
 pub(super) fn request(id: Option<&str>, messages: serde_json::Value) -> Arc<RequestContext> {
     // The live context is **shared**, not copied: the fixture hands out the same shape the
-    // preparation does, an `Arc` an `Active` clone takes a pointer to (R-M3-56).
+    // preparation does, an `Arc` an `Active` clone takes a pointer to.
     Arc::new(
         RequestContext::from_request(
             "/v1/chat/completions",

@@ -398,7 +398,7 @@ pub(crate) struct Answers {
     pub(crate) gateway: String,
     /// A reply for `GET /gateway`, byte for byte, replacing the body above.
     pub(crate) gateway_raw: Option<Vec<u8>>,
-    /// The body of `GET /gateway/usage`: the day the port counted (T-09L).
+    /// The body of `GET /gateway/usage`: the day the port counted.
     pub(crate) role_usage: String,
     /// A reply for `GET /gateway/usage`, byte for byte: the 404 of a daemon without the route.
     pub(crate) role_usage_raw: Option<Vec<u8>>,
@@ -520,11 +520,11 @@ const STATUS_RUNNING: &str =
 const GATEWAY_TOKEN: &str =
     r#"{"listening":true,"address":"127.0.0.1","port":18080,"auth":"token","lan_exposed":false}"#;
 /// A port that has counted nothing today: the document of a daemon whose public port routed no
-/// request of this day (T-09L).
+/// request of this day.
 const GATEWAY_IDLE: &str = r#"{"requests":{},"requests_total":{},"switches":{"today":0,"since_start":0,"last":null,"refused":0,"refused_since_start":0}}"#;
 const HISTORY_EMPTY: &str = r#"{"interval_ms":5000,"generation":null,"samples":[]}"#;
 
-/// The status of a daemon that **names the catalog it runs on** (T-09D): `configuration` carries
+/// The status of a daemon that **names the catalog it runs on**: `configuration` carries
 /// `catalog_path`, absolute as the daemon resolved it. The desktop core reads that path to point
 /// its catalog edits at the file of the daemon on the socket, so a test chooses the file by
 /// naming it here. [`status_naming_nothing`] is the other half: an older daemon.
@@ -560,7 +560,7 @@ pub(crate) fn status_with_paths(catalog: Option<&str>, user_catalog: Option<&str
 }
 
 /// The status of a daemon that names **no** catalog: no `configuration` object at all, as the
-/// `/status` of a daemon older than T-09D answers. A tolerant reader takes every key of that
+/// `/status` of a daemon too old to name its catalog answers. A tolerant reader takes every key of that
 /// object as absent, which is what a client sees: no path.
 pub(crate) fn status_naming_nothing() -> String {
     STATUS_RUNNING.to_owned()

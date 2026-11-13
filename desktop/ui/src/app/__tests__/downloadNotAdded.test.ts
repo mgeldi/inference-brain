@@ -4,7 +4,7 @@ import type { JobSnapshot, Notice } from '../../api';
 import { loadScenario } from '../../api/fixtureData';
 import { INITIAL_STATE, reduce, toastOf, type Action, type AppState } from '../store';
 
-// T-09Q (after its review, T-09S): a download whose row the library refused while no panel follows
+// A download whose row the library refused while no panel follows
 // it must reach the person. The core tells each such job once, as the notice `download_not_added`
 // (src/desktop/unadded.rs), so that a reloaded page does not tell it again: the store only turns the
 // notice into a toast. A panel that follows the job says it in place and the store stays silent.

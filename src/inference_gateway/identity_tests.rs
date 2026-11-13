@@ -12,17 +12,17 @@
 //!
 //! The other half of the gate's Identity set is the way a client learns what it is talking to:
 //! `GET /v1/models` is answered by the gateway's own rows, in every phase of the launch, and the
-//! backend's list is never proxied (BC-05). The read is of the port's cache and never of the host:
+//! backend's list is never proxied. The read is of the port's cache and never of the host:
 //! a cache of a launch that is gone answers at once, and the refresh it asks for runs behind the
-//! answer (R-M3-26). The rows are the allowlisted ones (BC-06): the keys a
+//! answer. The rows are the allowlisted ones: the keys a
 //! client names a model by — key, aliases, the served id, the role names — the slot facts of
-//! each model's launch, the second the catalog was loaded (`created`, R-M3-27) and the derived
-//! `worker_pool` ability, which is the catalog's pool token **and** a stated count of two slots
-//! (BC-07, R-M3-25). Six keys of
+//! each model's launch, the second the catalog was loaded (`created`) and the derived
+//! `worker_pool` ability, which is the catalog's pool token **and** a stated count of two slots.
+//! Six keys of
 //! the catalog (`local_path`, `file`, `backend_program`, `hint`, `performance_history`,
 //! `model_ref`) are not keys of a public row, and the answer carries no path at all.
 //!
-//! The subtree under the list is the port's own read as well (R-M3-30): `GET /v1/models/{id}` is
+//! The subtree under the list is the port's own read as well: `GET /v1/models/{id}` is
 //! **that row** — the object the list carries, for the key, an alias, the served id or the role
 //! name the name resolves to — a name the view has no row for is the 404 with the list beside it,
 //! and no path below `/v1/models/` reaches a backend, whatever its method.
@@ -443,7 +443,7 @@ fn a_routing_refusal_never_dials_the_backend() {
             r#"{"model":"gamma","messages":[{"role":"user","content":"hi"}]}"#,
             "model_not_found",
         ),
-        // A role name routes now (BC-08); a name of none of the four kinds is the 404.
+        // A role name routes now; a name of none of the four kinds is the 404.
         (
             r#"{"model":"role-gamma","messages":[{"role":"user","content":"hi"}]}"#,
             "model_not_found",
@@ -617,8 +617,8 @@ const PUBLIC_KEYS: [&str; 18] = [
 
 /// The keys of the catalog that may never be keys of a public row, and the words of the catalog's
 /// own lists: they are the daemon's spelling, not a public contract. The three catalog paths the
-/// control socket publishes (T-09D) are on the list: the public port names no file. The `fit`
-/// verdict of a row (T-09G) is on it too: a model list the port serves names no card of this
+/// control socket publishes are on the list: the public port names no file. The `fit`
+/// verdict of a row is on it too: a model list the port serves names no card of this
 /// machine, and the allow-list of the public row did not change with it.
 const PRIVATE_KEYS: [&str; 12] = [
     "fit",
@@ -635,7 +635,7 @@ const PRIVATE_KEYS: [&str; 12] = [
     "capabilities",
 ];
 
-/// BC-05: `GET /v1/models` is the gateway's own rows, and the port answers it in the `Loaded`
+/// `GET /v1/models` is the gateway's own rows, and the port answers it in the `Loaded`
 /// phase too. The backend's list is not proxied — nothing dials the backend — the answer is the
 /// rows of the published view, key for key, and the read asks for no place in the queue.
 #[test]
@@ -745,7 +745,7 @@ fn the_model_list_is_the_gateways_rows_while_the_model_is_loaded() {
     );
 }
 
-/// BC-06 (T-042, R-2): the six private keys are never built for this surface. Every row of the
+/// The six private keys are never built for this surface. Every row of the
 /// port's list, and of the list a refused name is answered with, names exactly the allowlist, and
 /// the body of the answer carries no key of the catalog and no path.
 #[test]
@@ -796,10 +796,10 @@ fn no_private_field_ever_reaches_the_public_list() {
     assert_untouched(&backend);
 }
 
-/// R-M3-30: `GET /v1/models/{id}` is the port's own document — **the row** `/v1/models` answers
+/// `GET /v1/models/{id}` is the port's own document — **the row** `/v1/models` answers
 /// for that model, object for object, and not wrapped in a list: the key, every alias, the served
 /// id and every role name of the row resolve to it as the routing resolves a request's `model`.
-/// The answer carries exactly the allowlist (BC-06: the document is derived, like the list, and
+/// The answer carries exactly the allowlist (the document is derived, like the list, and
 /// has no field a private key could be written into), asks for no place in the queue, dials no
 /// backend, and stands in every phase the list stands in: a stopped port answers it 200.
 #[test]
@@ -863,7 +863,7 @@ fn a_model_document_is_the_rows_own() {
         "the port's own document asks for no place in the queue"
     );
 
-    // A closed phase: the stop. The list answers 200 there (BC-05), and so does the document of a
+    // A closed phase: the stop. The list answers 200 there, and so does the document of a
     // name it has, with the same row: the phase decides nothing about this read either.
     admission.block(
         Phase::Stopped,
@@ -888,7 +888,7 @@ fn a_model_document_is_the_rows_own() {
     );
 }
 
-/// R-M3-30 read to the end (C2, c1-review M-3, M-4): the document route resolves the name the
+/// R-M3-30 read to the end (C2, c1-review M-3): the document route resolves the name the
 /// client sent, **whole**, and cuts it only where it echoes the name back in a 404. A key, an alias,
 /// a served id and a role name have no length the catalog bounds, so the version that cut first
 /// answered a long alias of its own catalog with `model_not_found`. And the subtree's prefix is read
@@ -954,7 +954,7 @@ fn a_long_name_of_the_catalog_is_resolved_whole() {
     );
 }
 
-/// R-M3-30: a name the port does not have is the 404 of the routing table's own shape:
+/// A name the port does not have is the 404 of the routing table's own shape:
 /// `model_not_found`, the message naming the name the client sent, and `data` carrying **the
 /// list's pointer** — the rows `GET /v1/models` answers with, key for key. A name is resolved
 /// case-sensitively, as the routing resolves it, and in every phase that has rows.
@@ -1008,7 +1008,7 @@ fn an_unknown_model_document_is_404() {
     );
 }
 
-/// R-M3-30: nothing below `/v1/models/` is proxied. The document of a name the port has, asked
+/// Nothing below `/v1/models/` is proxied. The document of a name the port has, asked
 /// for by a method that is not a read, and any longer path under the list, are the 404 with the
 /// list — on `GET` and on `POST` — and the port dials no backend and admits nothing for them. The
 /// path is read as a backend resolves it, so every spelling of the document route answers the
@@ -1199,7 +1199,7 @@ fn the_list_names_every_key_alias_and_role() {
     }
 }
 
-/// R-M3-26 (BC-25): the list read never waits on the lifecycle lock. A cache of a launch that is
+/// The list read never waits on the lifecycle lock. A cache of a launch that is
 /// gone is answered from, at once, and the refresh the stale cache asks for runs behind the
 /// answer: a host whose lock is held by a long start costs the list nothing. The refresh lands
 /// when the host answers, so the next read is the newer view.
@@ -1255,7 +1255,7 @@ fn a_list_read_answers_from_the_cache_while_the_lifecycle_lock_is_held() {
     });
 }
 
-/// R-M3-26 (BC-25): only a gateway nobody has **ever** published to waits for the host, and that
+/// Only a gateway nobody has **ever** published to waits for the host, and that
 /// wait is bounded: the answer is the empty list — what the port has — and it comes while the
 /// host's answer is still parked. The refresh keeps running: the first publish lands, and the
 /// next read is the published rows.
@@ -1300,7 +1300,7 @@ fn a_list_read_of_an_unpublished_view_waits_bounded_and_answers_what_it_has() {
     });
 }
 
-/// R-M3-27 (BC-26): every row carries `created`, the second the catalog the rows come from was
+/// Every row carries `created`, the second the catalog the rows come from was
 /// loaded. It is an integer, the same in every row of one answer, the same across requests, and
 /// moved only by a publish; the list beside a refused name carries the same key, because it is the
 /// same derivation. A typed client that requires the OpenAI model object's `created` finds it.
@@ -1362,7 +1362,7 @@ fn every_row_carries_the_catalogs_load_second() {
     );
 }
 
-/// BC-07 (R-10, R-M3-25): `worker_pool` on a public row is the **derived** ability — the catalog's
+/// `worker_pool` on a public row is the **derived** ability — the catalog's
 /// pool token **and** a launch of two slots or more — and the token keeps its spelling in the
 /// catalog, so it is never a key, a value or a word of the answer. A row with the token and two
 /// slots says so; a row of one slot, a row whose launch states no count, and a row whose launch

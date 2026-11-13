@@ -151,7 +151,7 @@ function PaletteBody({ onChoose, onRun, canCopy }: BodyProps) {
   }, [dynamic, query]);
   const foundModels = useMemo(() => filterEntries(modelEntries(dashboard), query), [dashboard, query]);
   const models = useMemo(() => foundModels.slice(0, query.trim() === '' ? SUGGESTED_MODELS : MAX_MODEL_RESULTS), [foundModels, query]);
-  // The models the empty palette does not list are said, so the person knows to type (WIN-230).
+  // The models the empty palette does not list are said, so the person knows to type.
   const moreModels = query.trim() === '' ? foundModels.length - models.length : 0;
   const actions = useMemo(() => {
     const words: ActionWords = {

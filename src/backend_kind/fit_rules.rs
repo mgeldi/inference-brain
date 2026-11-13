@@ -1,4 +1,4 @@
-//! What each engine's **fit** reads of a launch, as data (T-09G3).
+//! What each engine's **fit** reads of a launch, as data.
 //!
 //! `launcher::fit` answers whether a `/models` row's launch stands on this machine. The answer
 //! is a rule, and the rule is a different question per engine: llama.cpp and NInfer put their

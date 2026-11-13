@@ -305,7 +305,7 @@ impl Serialize for ShellError {
         let mut map = serializer.serialize_map(None)?;
         map.serialize_entry("message", &self.to_string())?;
         map.serialize_entry("kind", self.kind())?;
-        // The argument a raw refusal names, for the window's own sentence (WIN-272).
+        // The argument a raw refusal names, for the window's own sentence.
         if let Some(raw) = raw {
             map.serialize_entry("option", &raw.option)?;
             map.serialize_entry("value", &raw.value)?;

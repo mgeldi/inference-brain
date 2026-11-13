@@ -1,4 +1,4 @@
-//! WIN-259: turning sleep on, or a request that finds a stale "asleep" on the gate, never stops or
+//! Turning sleep on, or a request that finds a stale "asleep" on the gate, never stops or
 //! replaces the model that runs.
 
 use super::snapshot_refusal::{REFUSING_ENGINE, wait_loaded};

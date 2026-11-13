@@ -43,7 +43,7 @@ export function useJob(id: string | null): JobSnapshot | null {
 
 /**
  * The window's own words for a refusal it has a code for: another program holds the port the start
- * was to listen on (`port_in_use`, WIN-220), named with the port and the way out. `null` for any other.
+ * was to listen on (`port_in_use`), named with the port and the way out. `null` for any other.
  */
 export function codedWords(code: string | null | undefined, port: number | null | undefined, t: I18n['t']): string | null {
   if (code === 'port_in_use' && port !== null && port !== undefined) return t('home.action.portInUse', { port });

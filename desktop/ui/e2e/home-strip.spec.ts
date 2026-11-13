@@ -167,7 +167,7 @@ test.describe('the row of the running model', () => {
       'Open logs',
     ]);
     await page.keyboard.press('Escape');
-    // The row's Stop button unloads the model; nothing on the page puts it to sleep by hand (T-097).
+    // The row's Stop button unloads the model; nothing on the page puts it to sleep by hand.
     await expect(page.getByRole('menuitem', { name: /Stop/i })).toHaveCount(0);
     await expect(page.getByRole('button', { name: /sleep|schlaf/i })).toHaveCount(0);
   });

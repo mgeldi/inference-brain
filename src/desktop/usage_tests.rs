@@ -1,4 +1,4 @@
-//! The day of the public port, as the shell reads it (T-09L): the core's read of
+//! The day of the public port, as the shell reads it: the core's read of
 //! `GET /gateway/usage`, the figures it hands the window, and the words of a daemon that does not
 //! speak the route. The subject is a Unix socket, so this module is gated to Unix.
 

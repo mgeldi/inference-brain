@@ -16,7 +16,7 @@
 //! with the failure. That is the ledger's whole part in it: the place comes back with the request,
 //! and the gate is the one that records the activity as unknown — a model that was handed a request
 //! whose send failed may still be computing on it, and the ledger keeps no clock of its own to wait
-//! out what it cannot observe (M-3). A send that failed **before** the dispatch is a request that
+//! out what it cannot observe. A send that failed **before** the dispatch is a request that
 //! ran on no slot.
 //!
 //! Locks: none. The permit, the ticket, the task driving the backend connection and the
@@ -190,8 +190,8 @@ async fn connect_backend(
 
 /// The request as the backend receives it: hop headers and the gateway's own control header
 /// removed, the target in origin form. Host reaches the backend; the client's authorization
-/// reaches it — the **gateway's own token is stripped** (`auth`, T-043: the backend is not
-/// this port's client), and the override never reaches it (BC-22, R-M3-37).
+/// reaches it — the **gateway's own token is stripped** (`auth`: the backend is not
+/// this port's client), and the override never reaches it.
 pub(super) fn backend_request(
     mut parts: hyper::http::request::Parts,
     body: Held,
@@ -209,7 +209,7 @@ pub(super) fn backend_request(
 }
 
 /// The headers of the backend's answer as the client gets them: the hop headers removed, and
-/// **every `Access-Control-*` header** the engine sends (WIN-190). llama.cpp answers a request
+/// **every `Access-Control-*` header** the engine sends. llama.cpp answers a request
 /// that carries an `Origin` with `access-control-allow-origin` set to that origin (and
 /// `allow-credentials`), which would let any page on a loopback origin read the model's answers
 /// of an open port; this port answers no CORS preflight and sends no such header, whatever the
@@ -254,7 +254,7 @@ mod tests {
     use hyper::HeaderMap;
     use hyper::header::HeaderValue;
 
-    /// WIN-190: an engine's CORS headers never reach the client of the public port; the rest of
+    /// An engine's CORS headers never reach the client of the public port; the rest of
     /// its answer's headers do.
     #[test]
     fn the_engines_cors_headers_are_stripped_from_its_answer() {

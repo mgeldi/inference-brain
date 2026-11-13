@@ -3,7 +3,7 @@
 //! Before the policy file sat beside `app.toml`, its default was `$XDG_CONFIG_HOME/inference-brain`
 //! or `$HOME/.config/inference-brain`; a Windows session has no `HOME`, so the file landed below
 //! the daemon's working directory (`.config\inference-brain\hibernation.json`) and an update that
-//! moved the default lost "Sleep when idle" (WIN-253). Start at [`adopt_legacy`]: it reads the old
+//! moved the default lost "Sleep when idle". Start at [`adopt_legacy`]: it reads the old
 //! file only when the new one does not exist, publishes it at the new place atomically (rule 7,
 //! through `HibernationPolicy::save`) and then removes the old one. A file at the new place always
 //! wins; nothing is merged.

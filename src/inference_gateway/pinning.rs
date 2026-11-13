@@ -6,7 +6,7 @@
 //! one-key writer, used here for a member the client's body may not have at all. The routed
 //! `model` is spliced by [`crate::launch::json_keys::value_at`] for the same reason: a body
 //! handed to this port is walked, and **no table of its members and no string per member is
-//! built** on the way (R-M3-52). Every other body leaves this port as its client wrote it: a request that named its
+//! built** on the way. Every other body leaves this port as its client wrote it: a request that named its
 //! own slot, a request whose `id_slot` the launch has no place for, and every request of a `Count`
 //! launch or of an emulated pool. A number the launch has no slot for is the engine's to answer,
 //! not the gateway's to rewrite, and a number the launch has is a name the client chose.
@@ -42,7 +42,7 @@ use hyper::http::request::Parts as RequestParts;
 
 /// The body for a request whose slot the ledger **named**: an unpinned request of a pinned launch
 /// gets its `id_slot` written in. `None` from the ticket is the whole of the cases that write
-/// nothing (R-M3-44), so this step asks the ledger's ticket and no shape of its own.
+/// nothing, so this step asks the ledger's ticket and no shape of its own.
 pub(super) async fn write(
     context: &ConnectionContext,
     slot: Option<&Ticket>,
@@ -77,7 +77,7 @@ pub(super) async fn write(
     let applied = match made {
         // best effort: a copy whose thread died took its charge with it, and the client's own body
         // goes to the backend; the log names the loss, because a body the port meant to write and
-        // did not is a fact an operator reads (M-7).
+        // did not is a fact an operator reads.
         Err(_) => {
             unrewritable(
                 context,

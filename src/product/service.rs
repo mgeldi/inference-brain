@@ -4,7 +4,7 @@
 //! catalog is the daemon's own file, and the snapshot's `catalog_state` says the file is missing.
 //! The catalog every action reads and writes is the one the service's binding names (`binding`): the
 //! file of the open, and afterwards the file the owner moved the service to with `bind` — the
-//! desktop core binds it to the catalog the daemon on its socket names (T-09D, O-064), and the
+//! desktop core binds it to the catalog the daemon on its socket names, and the
 //! snapshot's `paths.catalog`, `catalog_state` and `catalog` are that same file. A change is pinned
 //! to the binding it was queued on and never written into another file (`binding`).
 //!
@@ -176,7 +176,7 @@ struct Inner {
     paths: ProductPaths,
     /// The catalog this service reads and edits, and where its roles go: `paths.catalog` at the
     /// open, and after that whatever its owner binds it to — the desktop core binds it to the
-    /// catalog **the daemon on its socket names** (O-064, T-09D). Every read of the catalog goes
+    /// catalog **the daemon on its socket names**. Every read of the catalog goes
     /// through it, and a change is pinned to the value it had when the change was queued
     /// (`binding`). A `Mutex` because the service is shared: a shell's window, its poller and its
     /// job threads all reach it.
@@ -438,7 +438,7 @@ struct PersistedState {
     runtimes: Vec<RuntimeRegistration>,
     #[serde(default)]
     autostart_enabled: bool,
-    /// The opt-in of D-047: the Engines screen lists newer, untested versions as offers. Off until
+    /// The opt-in: the Engines screen lists newer, untested versions as offers. Off until
     /// the person turns it on (`ProductService::set_engine_offers`).
     #[serde(default)]
     offer_untested_engines: bool,
@@ -691,7 +691,7 @@ impl ProductService {
 
     /// [`ProductService::snapshot`] with `engine_ranking` filled: the order in which the engines
     /// are recommended for this PC, which the window reads (R2-1), and `pairs`, the model + engine
-    /// pair (T-09Z3). Separate because it reads the recipes directory (kept until the directory
+    /// pair. Separate because it reads the recipes directory (kept until the directory
     /// changes), which the many internal readers of the snapshot have no use for, and because it
     /// asks for this PC's own memory bandwidth (`system_bandwidth`), which the plain snapshot has
     /// no use for. No lock is held while it reads.

@@ -66,7 +66,7 @@ fn view(revision: u64) -> DashboardView {
 
 #[test]
 fn a_poll_that_answers_unchanged_still_carries_the_card_of_that_poll() {
-    // T-09G2: the list is held back and put back from the view the window holds; the card stands
+    // The list is held back and put back from the view the window holds; the card stands
     // beside `gpu`, outside the list, so the merged view has the card of the poll that answered.
     let held = DashboardView::from_body(
         r#"{"models":{"models":[{"key":"a"}],"fit_machine":{"gpu_budget_mib":30000}},

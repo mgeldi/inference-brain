@@ -1,7 +1,7 @@
 //! Which catalog the core edits, and what it does when there is none: a missing file is a state
 //! the window reads (and nothing is made for it), the daemon is not started without one, and the
 //! file a write lands in is **the catalog the daemon on the socket names** in `GET /status`
-//! (`status_naming_catalog`, T-09D and O-064) — a daemon that names none is refused, not guessed
+//! (`status_naming_catalog`) — a daemon that names none is refused, not guessed
 //! at, and a relative `config` means the same file to the daemon and to the product service.
 
 use super::core::DesktopCore;
@@ -292,7 +292,7 @@ fn a_daemon_somebody_else_started_after_ours_exited_is_not_guessed_either() {
 
 /// A daemon this core **started**: `spawned_in` with a socket of the test's answering for it. The
 /// cell holds an owned handle, so the door knows the daemon is ours; the file it names, when it
-/// names one, is the file the write lands in (O-064).
+/// names one, is the file the write lands in.
 #[test]
 fn the_catalog_a_daemon_names_is_where_the_write_lands_when_this_core_started_it() {
     let harness = Harness::new("catalog-spawned-named");

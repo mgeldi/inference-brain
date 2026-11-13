@@ -2,7 +2,7 @@
 //!
 //! The host answers a routed switch once the new engine is spawned, not once it serves
 //! (`switching`): a launch that exits during its load — a truncated weights file, an engine that
-//! refuses the model — is a switch that failed after its host call returned (WIN-197). Two readers
+//! refuses the model — is a switch that failed after its host call returned. Two readers
 //! ask the gate the same question, [`landing`]:
 //!
 //! * the **request that asked for the switch** ([`switch`], [`after_wait`]): a wait for its turn
@@ -17,7 +17,7 @@
 //! A launch fails only as the gate states it (`Hibernation::launch_failed`): parked asleep after a
 //! failed load — also on itself, when it is the fallback — or unavailable. A lease, a stop or a
 //! shutdown that takes the port while the launch loads is no failed switch: it keeps its own
-//! refusal, writes neither event and arms no window (M-6).
+//! refusal, writes neither event and arms no window.
 //!
 //! Both arm the same window (`switching::arm_window`); arming it twice is one window. No lock is
 //! held across an `.await`: every read of the gate is one leaf lock for one statement.
@@ -71,7 +71,7 @@ pub(super) fn landing(admission: &Hibernation, model: &str) -> Landing {
 }
 
 /// The routed switch of one request, and the check that the endpoint answers for the **pair** it
-/// switched to (M-1, R-M3-34): the model and, when the request asked one, the mode. A plain key
+/// switched to: the model and, when the request asked one, the mode. A plain key
 /// asks no mode, and the mode that runs is the answer to it. A launch that already ended is this
 /// request's switch failing; any other move is the authority word, as before.
 pub(super) async fn switch(
@@ -102,7 +102,7 @@ async fn landed(
     Ok(())
 }
 
-/// A start that failed answers with the seconds left of the window it armed (WIN-303).
+/// A start that failed answers with the seconds left of the window it armed.
 fn naming_the_window(
     context: &ConnectionContext,
     target: &SwitchTarget,
@@ -120,7 +120,7 @@ fn naming_the_window(
 /// whose launch the gate moved off before it was ready hears the switch failed. Any other request
 /// whose wait the gate moved past while another launch is still coming up — a switch fenced and
 /// started over the launch it waited on — hears that switch's 503 `model_switching` with its
-/// `Retry-After` (WIN-194), as a route read before such a launch does at its admission
+/// `Retry-After`, as a route read before such a launch does at its admission
 /// (`routing::moved_past`). Every other error keeps its own word: a request whose launch moved on
 /// to one that serves is only stale.
 pub(super) fn after_wait(
@@ -211,7 +211,7 @@ pub(super) fn switched(notices: &Notices, target: &SwitchTarget) {
 }
 
 /// The launch a switch started ended before it became ready: one `gateway_switch_failed`,
-/// throttled like every switch failure (M-6), naming the port and the model.
+/// throttled like every switch failure, naming the port and the model.
 fn never_ready(notices: &Notices, target: &SwitchTarget) {
     notices.report(
         EventKind::GatewaySwitchFailed,
@@ -325,7 +325,7 @@ mod tests {
         }
     }
 
-    /// WIN-197: the gate's word on a switch's launch — pending while it loads, landed once ready,
+    /// The gate's word on a switch's launch — pending while it loads, landed once ready,
     /// failed when the gate parked another model in its place (nothing serves) or brought the
     /// fallback up (the fallback serves).
     #[test]
@@ -388,7 +388,7 @@ mod tests {
         assert_eq!(landing(&gate, "fallback"), Landing::Landed);
     }
 
-    /// M-6: a lease, a stop or a shutdown that takes the port while the switch's launch loads is
+    /// A lease, a stop or a shutdown that takes the port while the switch's launch loads is
     /// no failed switch: no refusal of the switch's own, no window, and the watch ends with
     /// nothing written.
     #[test]
@@ -436,7 +436,7 @@ mod tests {
         }
     }
 
-    /// WIN-197: the request that asked for a switch to a row whose launch ended while it waited
+    /// The request that asked for a switch to a row whose launch ended while it waited
     /// hears "this port could not start MODEL" (503 `model_unavailable`, no `Retry-After`), not
     /// `stale_authority`, and the row is on its backoff window, so the next request naming it is
     /// refused there instead of stopping the port again. A launch still loading is no refusal.
@@ -484,7 +484,7 @@ mod tests {
         );
     }
 
-    /// WIN-194, at the routing level: a request admitted to a launch that is loading (one that
+    /// A request admitted to a launch that is loading (one that
     /// names no model, or the model that ran before) waits for its turn; a routed switch starts
     /// another launch over it. While that launch is coming up the wait ends with the switch's 503
     /// `model_switching` and its `Retry-After: 30`, not an immediate `stale_authority` with none;

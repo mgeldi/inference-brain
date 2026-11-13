@@ -1,4 +1,4 @@
-// The wire shapes of the **user** catalog's role table (T-054 prerequisite): the two actions that
+// The wire shapes of the **user** catalog's role table: the two actions that
 // write it and the two documents a write answers. The Rust half of each is named beside it —
 // `RoleAssigned`, `RoleCleared` and `RoleAssignment` of `src/product/types.rs`, written by
 // `src/product/service/roles.rs`. The role entry as the daemon publishes it (the `roles` of

@@ -1,5 +1,5 @@
 //! What a backend kind declares about its request telemetry: the source its figures come from, or,
-//! when the engine gives none, the reason, as data (T-094).
+//! when the engine gives none, the reason, as data.
 //!
 //! The declaration is a closed choice. A kind names one of the sources Inference Brain reads, or
 //! [`TelemetryStrategy::Unavailable`] with a [`TelemetryGap`] that has a stable machine word and a

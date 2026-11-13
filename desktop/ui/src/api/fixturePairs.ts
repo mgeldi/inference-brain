@@ -2,7 +2,7 @@
 // would write for a few machines, chosen by the address with `?pairs=`. FIXTURE-ONLY: nothing here is
 // in the production bundle. The window computes no recommendation, so neither does the fixture: each
 // list below is the library's own answer for its machine, worked out by hand over the shipped
-// candidates with the judge, the speed estimate and the ranking of the brief (T-09Z3), and written as
+// candidates with the judge, the speed estimate and the ranking of the brief, and written as
 // the Rust types write them, so that the fixture also exercises the schema.
 //
 //   card32    the demo PC (the default): one RTX 5090 with 32 GB and about 94 GiB of system memory, the machine of the native

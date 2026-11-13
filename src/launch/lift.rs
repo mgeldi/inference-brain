@@ -1,5 +1,5 @@
-//! The lift of raw arguments into the typed profile (M-3, M-8). A lift changes only the spelling
-//! of a row, never what the engine does (R-M2-13); where it cannot show that it refuses.
+//! The lift of raw arguments into the typed profile. A lift changes only the spelling
+//! of a row, never what the engine does; where it cannot show that it refuses.
 //!
 //! An edit of one field moves its whole group (the `closure`, followed to its end: `kv.v` lifts
 //! `kv.k`, the slots lift their three fields) out of the row's `args` and into the profile. Every
@@ -7,7 +7,7 @@
 //! A token the profile has no word for stays raw, and so does a field whose order the typed
 //! render cannot reproduce (`ordered`) or that a raw argument of another name sets too
 //! (`carriers`); editing such a field is refused. A slot count the row does not state is the
-//! engine's, and a lift never states it. A JSON object argument is edited key by key (M-8).
+//! engine's, and a lift never states it. A JSON object argument is edited key by key.
 //! Lifting writes nothing: the caller renders the result and shows it first (Q9).
 //!
 //! A leaf of the catalog and of the backend adapters: it names `backend_kind` and the profile.
@@ -659,7 +659,7 @@ impl<'a> Lifting<'a> {
         Ok(())
     }
 
-    /// The slots the row states (M-12). The row's `-c` is the total, so the per-slot figure
+    /// The slots the row states. The row's `-c` is the total, so the per-slot figure
     /// follows from the count and the policy. A count that is absent is the server's own: four
     /// slots, in one pool whatever the switches say; a stated count splits the context evenly
     /// unless the unified switch pools it.
@@ -705,7 +705,7 @@ impl<'a> Lifting<'a> {
         }
     }
 
-    /// Lifts the slots as a triple (M-12) and sets the edited one. Where the context does not
+    /// Lifts the slots as a triple and sets the edited one. Where the context does not
     /// come out as a whole figure per slot the context stays the row's. A row that states no
     /// count runs the engine's own, which a lift never states: an edit of the context then sets
     /// the figure of the pool and leaves the count to the engine, and an edit of the policy is

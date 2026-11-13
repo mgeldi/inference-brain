@@ -10,7 +10,7 @@
 //! belongs to the machine: the control plane compares those parts with the card it has just read
 //! ([`row_memory`], the board sample of the same publish) and does no arithmetic of its own.
 //!
-//! The parts came from **one** rule until T-09G3, because one placement was known: the launch that
+//! The parts came from **one** rule at first, because one placement was known: the launch that
 //! stands every weight on the card, as llama.cpp and NInfer do. Three more engines state their
 //! placement in their own flags, and the rules are the engine's data
 //! (`backend_kind::fit_rules`, rule 12), read off the resolved plan the way the estimate reads

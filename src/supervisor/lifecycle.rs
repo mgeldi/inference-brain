@@ -3,7 +3,7 @@
 //! children through the stop and start paths. The switch step is one [`SwitchAsk`], and its
 //! `mode` rides the [`LaunchAsk`](crate::supervisor::LaunchAsk) into the install: the install,
 //! the routing view it publishes, the hibernation target and the wake that restores it all name
-//! the pair the request asked for (R-M3-35).
+//! the pair the request asked for.
 
 use super::events::{EventSubject, LastEvent};
 use super::{
@@ -26,7 +26,7 @@ use crate::telemetry::{EventKind, EventSeverity};
 /// the launch runs in (`mode`).
 ///
 /// The mode is part of the ask from the first step, and rides the [`LaunchAsk`] into
-/// `install_primary` (R-M3-35): the install writes it into `current_mode`, into the routing view
+/// `install_primary`: the install writes it into `current_mode`, into the routing view
 /// it publishes for the launch, and into the hibernation target a wake restores. A mode assigned
 /// **after** the launch was published leaves the view, the remembered target and the wake each
 /// telling something else than the launch that runs: the port then fences and re-switches a model
@@ -489,8 +489,8 @@ impl Supervisor {
 
     /// Writes `model` as the one the next daemon start parks or loads: the model that serves now.
     /// The control routes (`POST /switch`, `POST /start`) wrote it before; a switch a client's
-    /// request routed did not, so a restart of the daemon parked the model that served before it
-    /// (WIN-229). A file that cannot be written is a daemon event, not a failed switch.
+    /// request routed did not, so a restart of the daemon parked the model that served before it.
+    /// A file that cannot be written is a daemon event, not a failed switch.
     pub(crate) fn remember_served_model(&self, model: &str) {
         let Some(path) = &self.last_model_file else {
             return;

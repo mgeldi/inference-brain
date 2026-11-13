@@ -1,4 +1,4 @@
-//! Whether a port the person enters is already taken (WIN-220): one bind probe on the loopback, in
+//! Whether a port the person enters is already taken: one bind probe on the loopback, in
 //! the family of the address the public port is bound on, made when the port is entered and not
 //! when a model next starts.
 //!
@@ -57,7 +57,7 @@ pub fn port_taken(port: u16, family: LoopbackFamily) -> bool {
 mod tests {
     use super::*;
 
-    /// WIN-220: a port another listener holds is taken, as often as it is asked; port `0` never is.
+    /// A port another listener holds is taken, as often as it is asked; port `0` never is.
     #[test]
     fn a_port_a_listener_holds_is_taken() {
         let held = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).expect("a loopback port");

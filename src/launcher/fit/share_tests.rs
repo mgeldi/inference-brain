@@ -1,5 +1,4 @@
-//! The Share rule's verdicts: vLLM rows, judged against the share of the card the row asks for
-//! (T-09G3).
+//! The Share rule's verdicts: vLLM rows, judged against the share of the card the row asks for.
 //!
 //! The share is `--gpu-memory-utilization` of the **whole** card, read off the built command in
 //! the `--flag value`, the `--flag=value` and the underscore spelling vLLM's parser maps to the

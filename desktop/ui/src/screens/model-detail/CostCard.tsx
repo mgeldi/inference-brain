@@ -3,7 +3,7 @@
 // at its current price. The card shows the daemon's figure and its qualifiers; it computes nothing.
 // A model that has not answered while being measured has no figure and says when one appears, or,
 // on a PC whose driver reports no energy counter, that none can (the Energy page's words) in the
-// Expert view, while the Simple view has no card then (WIN-296);
+// Expert view, while the Simple view has no card then;
 // without a price the card shows the energy of a million tokens and offers to set one.
 import { useRef, useState } from 'react';
 
@@ -32,7 +32,7 @@ export function CostCard({ row, plain = false }: { readonly row: ModelRow; reado
     rate === null
       ? []
       : [t(rate.basis === 'gpu' ? 'modelDetail.cost.basis.gpu' : 'modelDetail.cost.basis.both'), ...rateQualifiers(rate, i18n)];
-  // The Simple view says no sentence that only excuses a figure the PC cannot have (WIN-296).
+  // The Simple view says no sentence that only excuses a figure the PC cannot have.
   if (rate === null && noCounter && plain) return null;
   return (
     <Card aria-label={t('modelDetail.cost.title')} data-cost-card>

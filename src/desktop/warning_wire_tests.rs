@@ -1,5 +1,5 @@
 //! The warnings of the profile preview that read the model file (R-02, R-10), written once by the
-//! library and read by the window's own schemas and its fixture (T-093, Task 26).
+//! library and read by the window's own schemas and its fixture.
 //!
 //! `profile_preview` judges the launch against the GGUF it names and answers `PlanWarning`s. The
 //! fixture API cannot read a model file, so it states warnings of its own for the invented models;

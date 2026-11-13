@@ -1,7 +1,7 @@
 //! The read-only look for what the machine already holds: an LM Studio install, a Hugging Face
 //! hub cache, a `llama-server` on `PATH`.
 //!
-//! The wizard's "found → adopt, nothing is copied" step (T-052, SET-002) asks this module what is
+//! The wizard's "found → adopt, nothing is copied" step (SET-002) asks this module what is
 //! there. Start at [`existing_installs`]: it takes the roots from `platform::paths` (the only
 //! place that names them), walks them, and answers one [`FoundInstall`] per thing found. Adoption
 //! is not this module's business: an answer is the input of the actions that already exist,

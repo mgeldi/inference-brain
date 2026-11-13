@@ -5,7 +5,7 @@
 //! adapter adds `--host 127.0.0.1`, the port, `--served-model-name` (the row's aliases) and
 //! `--max-model-len` (the context) unless the row or the request already sets them, and
 //! `--enable-auto-tool-choice --tool-call-parser P` for a model family vLLM has a parser for
-//! ([`TOOL_PARSERS`], WIN-196) unless either is set there, then appends
+//! ([`TOOL_PARSERS`]) unless either is set there, then appends
 //! the row's typed knobs, its own arguments and the request's. Unlike the llama.cpp adapter it
 //! removes nothing, so an option written there reaches vLLM as written. Of the preset only a
 //! context option in the llama.cpp spellings (`-c`, `--ctx-size`, `--ctx_size`) is read, for
@@ -203,7 +203,7 @@ fn notes_of(
     notes
 }
 
-/// vLLM's tool-call parser for a model family, first match wins (WIN-196). Without one, vLLM
+/// vLLM's tool-call parser for a model family, first match wins. Without one, vLLM
 /// answers every request that carries `tools` with a 400, `tool_choice` or not; with one it
 /// returns `tool_calls` as llama.cpp does from the model's own template. The words are vLLM's
 /// parser names; the families are the ones whose parser vLLM documents. Plain Qwen and its

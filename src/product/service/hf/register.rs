@@ -1,4 +1,4 @@
-//! What a download does to the catalog: nothing, unless it was asked to (T-09Q).
+//! What a download does to the catalog: nothing, unless it was asked to.
 //!
 //! A download writes one verified file into the models folder and, on its own, never the catalog.
 //! The flows of the window that tell the person "added once the checksum matches" — the Hugging

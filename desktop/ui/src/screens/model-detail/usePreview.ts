@@ -26,7 +26,7 @@ const RAW_REFUSALS = ['raw_listen', 'raw_memory', 'raw_model_file', 'raw_unknown
 
 /**
  * The words of a failed preview: a raw argument the product refuses itself in the page's own
- * language (WIN-272), else the shell's own sentence, empty when it said none. An engine's words are
+ * language, else the shell's own sentence, empty when it said none. An engine's words are
  * never reworded: they come as the shell's sentence.
  */
 export function wordsOfPreviewFailure(failure: unknown, i18n: I18n): string {

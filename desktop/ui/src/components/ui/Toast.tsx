@@ -18,7 +18,7 @@ export interface ToastData {
   readonly description?: string;
   /** One ghost action ("Details", "View log"). */
   readonly action?: { readonly label: string; readonly onSelect: () => void };
-  /** A refusal that changed nothing: it leaves after the hold like a good toast (WIN-271). */
+  /** A refusal that changed nothing: it leaves after the hold like a good toast. */
   readonly passes?: boolean;
 }
 

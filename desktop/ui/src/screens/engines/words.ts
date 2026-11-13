@@ -153,7 +153,7 @@ export function gapLine(telemetry: Extract<Telemetry, { state: 'gap' }>, i18n: I
 /**
  * The whole reason, for the side panel and the row's tooltip: the start page's sentence for the
  * code (`home/gapReason`, one sentence for both screens), else the daemon's. The row's tooltip
- * showed the daemon's English sentence in the German window (WIN-256).
+ * showed the daemon's English sentence in the German window.
  */
 export function gapReason(telemetry: Extract<Telemetry, { state: 'gap' }>, i18n: I18n): string {
   const words = reasonOfGap(telemetry.code, telemetry.reason, i18n);

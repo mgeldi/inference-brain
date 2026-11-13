@@ -1,4 +1,4 @@
-//! The lift of the thinking-history flag into `reasoning.preserve` (Task 34): a row with a lone
+//! The lift of the thinking-history flag into `reasoning.preserve`: a row with a lone
 //! `--reasoning-preserve` or `--no-reasoning-preserve` and its lifted twin are the same launch for
 //! every request that does not set the history through the `preserve_thinking` key alone. The
 //! request beats the row, so next to a mode of the qwen or qwen40b tables (the key alone) the

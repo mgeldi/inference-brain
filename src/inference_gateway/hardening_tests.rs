@@ -504,7 +504,7 @@ fn uploads_that_pass_the_budget_between_them_are_refused_before_their_bodies_are
 #[test]
 fn a_request_in_the_queue_keeps_its_place_in_the_budget() {
     // Room for the bodies, the counted peaks of their parses and the host's own copies of the
-    // bytes it holds (R-M3-52): this test is about the queue, and every request that reaches it
+    // bytes it holds: this test is about the queue, and every request that reaches it
     // has been paid for.
     let limits = Limits {
         body_bytes: 64,
@@ -855,7 +855,7 @@ fn a_refusal_while_a_gpu_lease_is_active_says_when_to_ask_again() {
         "native slot mutation requires an already loaded backend",
     );
     let body = body_of(&discovery);
-    // The lease is the word a client acts on (BC-04): the inference route, the slot mutation that
+    // The lease is the word a client acts on: the inference route, the slot mutation that
     // needs a loaded backend, and the read the gateway answers itself all name it.
     assert_eq!(body_of(&inference)["error"]["code"], "gpu_lease_active");
     assert_eq!(

@@ -1,5 +1,5 @@
 //! What the setup wizard's three commands put on the wire, written once by the Rust types and read
-//! by the window's own schemas (T-09Q).
+//! by the window's own schemas.
 //!
 //! `scan_installs` answers a list of [`FoundInstall`], `recipes_list` a list of `RecipeView` and
 //! `recipes_fit` an `AutoFit`. The window reads each with a tolerant schema (`api/setup.ts`,

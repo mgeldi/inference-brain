@@ -4,7 +4,7 @@ import type { FormatSupport } from '../addModel';
 import { createI18n } from '../../../i18n';
 import { folderGgufOf, nameOfPath, pickKindFor } from '../addModel';
 
-// WIN-211: a folder that holds a GGUF is offered as that file with a GGUF engine, and an archived
+// A folder that holds a GGUF is offered as that file with a GGUF engine, and an archived
 // card of a folder engine is given back a folder, never a file.
 
 const SUPPORT = [

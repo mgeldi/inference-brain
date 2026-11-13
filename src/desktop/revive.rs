@@ -1,4 +1,4 @@
-//! The daemon this core started died: it is started again, a few times and no more (WIN-229).
+//! The daemon this core started died: it is started again, a few times and no more.
 //!
 //! A daemon the shell owns that exits with a failure — killed, crashed — left the window on
 //! "not answering" until the person pressed "Start again", while an engine that crashed is brought

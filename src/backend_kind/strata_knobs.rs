@@ -9,7 +9,7 @@
 //! The rows are the former name lists and value function, one to one, with the same limits. The
 //! engine accepts more than the adapter lets through (`--kv` has four types and only `int8` is
 //! qualified); a limit here is the adapter's, not the engine's. `--batch`/`--slots` is the one
-//! row that was not there: the slots knob (T-029).
+//! row that was not there: the slots knob.
 //!
 //! A leaf of the catalog and of the launch types, like the rest of `backend_kind`.
 
@@ -72,7 +72,7 @@ pub(super) const STRATA_RESERVED: &[&str] = &[
 
 /// The Strata options that are knobs or pass through, as the embedded adapter's `argparse` reads
 /// them (`--opt value` or `--opt=value`; a flag stands alone, with no `=value`). The options that
-/// name no knob of D-019 are `Passthrough` rows: the artifacts and the loader switches that an
+/// name no typed knob are `Passthrough` rows: the artifacts and the loader switches that an
 /// operator sets and Inference Brain only forwards.
 pub(super) const STRATA_KNOBS: &[KnobDecl] = &[
     // The memory of one request. The adapter writes `--max-context` itself, from the row's

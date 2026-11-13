@@ -305,7 +305,7 @@ fn configure_gateway(
 }
 
 /// The default policy file of an earlier build, moved beside `app.toml` once when no file is there
-/// yet (WIN-253). A file the environment names (`INFERENCE_BRAIN_HIBERNATION_FILE`) is its own and
+/// yet. A file the environment names (`INFERENCE_BRAIN_HIBERNATION_FILE`) is its own and
 /// is never replaced by an old default. The move, or why it failed, is one event.
 fn adopt_legacy_policy(policy_path: &Path, events: &Arc<Mutex<crate::telemetry::EventLog>>) {
     if std::env::var_os("INFERENCE_BRAIN_HIBERNATION_FILE").is_some_and(|path| !path.is_empty()) {

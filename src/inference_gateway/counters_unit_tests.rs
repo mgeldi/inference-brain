@@ -1,4 +1,4 @@
-//! The counters' own logic, with no process, socket or file in it (T-094): what a model's counts
+//! The counters' own logic, with no process, socket or file in it: what a model's counts
 //! do with a start, a finish and a drop; the windows of the last hour, kept as whole minutes of
 //! the counters' monotonic clock; and the reading of a `usage` object out of the end of an
 //! answer. The subject is a data structure, so these tests build on every target (see
@@ -332,7 +332,7 @@ fn a_start_that_lies_after_the_read_is_in_no_window_of_that_read() {
 
 /// The counters read a clock of their own, monotonic from the gateway's start: a start is stamped
 /// on it, a read is of it, and the wall clock (NTP, a manual set) cannot move a count between
-/// the two (M3).
+/// the two.
 #[test]
 fn the_windows_run_on_their_own_monotonic_clock() {
     let counters = RequestCounters::new();
@@ -425,7 +425,7 @@ fn an_answer_split_into_frames_reads_as_one_and_only_its_end_is_kept() {
     );
 
     // A long answer: the usage is at the end, the bytes before it are not kept. The tail holds
-    // at most twice `KEPT_BYTES` between trims, and reads only the last `KEPT_BYTES` (M5).
+    // at most twice `KEPT_BYTES` between trims, and reads only the last `KEPT_BYTES`.
     let mut long = UsageTail::new();
     for _ in 0..200 {
         long.push(&[b'x'; 1_000]);

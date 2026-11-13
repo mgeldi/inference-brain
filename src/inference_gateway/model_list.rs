@@ -1,6 +1,6 @@
 //! `GET /v1/models` is the gateway's own list, and it answers in every phase of the launch.
 //!
-//! The backend's list is never proxied (BC-05). The port answers from the routing view
+//! The backend's list is never proxied. The port answers from the routing view
 //! (`protocol::routing`), the one catalog knowledge that crosses the `GatewayHost` seam: one row
 //! for each served id, then one for each role name, in the catalog's order, derived from the
 //! view's facts by [`PublicModelRow::of`] and [`PublicModelRow::listed_as`]. Start at
@@ -9,20 +9,20 @@
 //! The eighteen keys of a row are the public contract, and the row is **derived**, never written:
 //! the six private keys of a catalog row (`local_path`, `file`, `backend_program`, `hint`,
 //! `performance_history`, `model_ref`) have no field to be written into, so no answer of this port
-//! carries a path, a program, a file, a hint, a history or a remote reference (T-042, R-2, BC-06).
+//! carries a path, a program, a file, a hint, a history or a remote reference (R-2).
 //! A row names every id a client can send — the key, its aliases, the id its server reports, the
 //! role names that resolve to it — the context its entry states (`context_window`, also as
 //! `context_length` and `meta.n_ctx`), the engine kind (`engine`), whether the daemon runs it
 //! (`loaded`), the slot facts of its launch, and the second the catalog the view was built from
-//! was loaded (`created`, the same number in every row of one publish, R-M3-27), with
-//! `worker_pool` derived from the catalog's pool token **and** those slot facts (R-10, BC-07) and
+//! was loaded (`created`, the same number in every row of one publish), with
+//! `worker_pool` derived from the catalog's pool token **and** those slot facts (R-10) and
 //! `slot_admission` from the same facts, the backend's `pin` declaration and the count the launch
-//! **states** (R-9, BC-10, D-059, R-M3-41); the token's own word `swarm` is left in the catalog.
+//! **states** (R-9); the token's own word `swarm` is left in the catalog.
 //! `owned_by` is the product's word on every row, for every engine.
 //!
 //! The list is the same rows a refused name is answered with ([`rows`], the `data` of the 404 in
-//! `reply`), so a client reads one shape from both. The read is of the cache, not of the host
-//! (R-M3-26): a cache of this launch answers at once, and a cache of a launch that is gone answers
+//! `reply`), so a client reads one shape from both. The read is of the cache, not of the host:
+//! a cache of this launch answers at once, and a cache of a launch that is gone answers
 //! from what it has while the refresh runs behind the answer, so a lifecycle lock held by a long
 //! start never holds up this route — which is the call a harness polls while a model loads. The
 //! rows of a cache can be old; they can never be wider, because every view of the cache is a view
@@ -32,12 +32,12 @@
 //! request's own answer, which `routing` verifies against the routed id.
 //!
 //! The subtree below the list is the port's own, in the same reading ([`is_subtree`],
-//! [`document`], R-M3-30): `GET /v1/models/{id}` answers **that row** — the same object one entry
+//! [`document`]): `GET /v1/models/{id}` answers **that row** — the same object one entry
 //! of the list carries, from the same derivation, and not wrapped in a list — for a name the view
 //! resolves as the routing resolves a request's `model`, and every other request of the subtree,
 //! and every name the port does not have, is the 404 with the list's pointer under `data`. Nothing
 //! under `/v1/models/` reaches a backend, in any phase, whatever its method: a `POST` to the exact
-//! list path is the one inference request of this name (BC-05), and a path below it is not a
+//! list path is the one inference request of this name, and a path below it is not a
 //! backend's route.
 //!
 //! The answer asks for no place in the queue, takes no admission permit and dials no backend: it
@@ -55,11 +55,11 @@ use crate::protocol::routing::{PublicModelRow, RoutingView};
 use hyper::{Method, Response};
 
 /// The route this port answers with its own list: a `GET` whose path, read as a backend resolves
-/// it, is `/v1/models`, the case **not** the port's own exact word (M-7), for the same reason the
-/// subtree's prefix is read without regard to case (M-4): a backend that folds case would serve
+/// it, is `/v1/models`, the case **not** the port's own exact word, for the same reason the
+/// subtree's prefix is read without regard to case: a backend that folds case would serve
 /// `/V1/Models` from the model's own list, and a `GET` of it is this route's. A `POST` to it is an
 /// inference request like any other, and any other path is not this one: `/v1/models/x` is the
-/// port's own document ([`document`], R-M3-30), and `/models` never was this port's.
+/// port's own document ([`document`]), and `/models` never was this port's.
 pub(super) fn is_list(method: &Method, path: &str) -> bool {
     method == Method::GET && canonical(path).eq_ignore_ascii_case("/v1/models")
 }
@@ -79,9 +79,9 @@ fn subtree_name(path: &str) -> Option<String> {
 
 /// The whole of the port's own subtree: every path that begins, read as a backend resolves it,
 /// under the list path with a name after it. The list path itself is not one of these — a `POST`
-/// to it is an inference request (BC-05) — and a canonical path has no trailing slash, so what
-/// follows the prefix is never empty. The case of the prefix is **not** the port's own exact word
-/// (M-4): `routes` answers the lifecycle prefixes of a subtree case-insensitively for the same
+/// to it is an inference request — and a canonical path has no trailing slash, so what
+/// follows the prefix is never empty. The case of the prefix is **not** the port's own exact word:
+/// `routes` answers the lifecycle prefixes of a subtree case-insensitively for the same
 /// reason, and a backend that folds case would serve `/V1/Models/x` from the model's own list. A
 /// name whose bytes do not break at the prefix's length is no route of this port, as no path of a
 /// canonical form can be.
@@ -94,13 +94,13 @@ const SUBTREE: &str = "/v1/models/";
 
 /// The name of the subtree route the client asked for: [`subtree_name`], **whole**. A key, an
 /// alias, a served id and a role name of the catalog have no length the catalog bounds, and a name
-/// cut before it is resolved is a long alias the port has and does not find (M-3). The cut belongs
+/// cut before it is resolved is a long alias the port has and does not find. The cut belongs
 /// to the 404's text, which echoes what the client sent, at a bounded length.
 fn name_of(path: &str) -> String {
     subtree_name(path).unwrap_or_default()
 }
 
-/// The document of this port's own subtree, read as its list is read (R-M3-30): a `GET` of
+/// The document of this port's own subtree, read as its list is read: a `GET` of
 /// `/v1/models/{id}` answers **that row** — [`PublicModelRow::of`] of the model the name resolves
 /// to, key, alias, served id and role name in that order, exactly as `routing` resolves the
 /// `model` of a request — and no wrapper, so a client reads the very object the list carries.
@@ -122,7 +122,7 @@ pub(super) async fn document(
     match row {
         Some(row) => reply(200, &serde_json::json!(row)),
         // The name is resolved whole and echoed cut: a long alias of the catalog is found, and a
-        // long name of the client's own is not repeated back at its full length (M-3).
+        // long name of the client's own is not repeated back at its full length.
         None => model_not_found_reply(&echoed(&name), &rows(&view, wake.as_deref())),
     }
 }
@@ -130,7 +130,7 @@ pub(super) async fn document(
 /// The routes of this name the port answers **itself**, decided before a request is routed: the
 /// list (`is_list`, BC-05 — its own rows in every phase, `Loaded` included, so the backend's list
 /// with its paths and programs in it is never proxied here) and everything strictly below it
-/// (`is_subtree`, R-M3-30). `None` says the path is not this port's own to answer.
+/// (`is_subtree`). `None` says the path is not this port's own to answer.
 pub(super) async fn own_route(
     method: &Method,
     path: &str,
@@ -198,7 +198,7 @@ mod tests {
 
     /// The route the port answers with its own list, read the way a backend resolves a path: every
     /// spelling of `/v1/models` is this route and a longer path is not. The case is **not** the
-    /// port's own exact word (M-7), like the subtree's prefix (M-4): a backend that folds case
+    /// port's own exact word, like the subtree's prefix: a backend that folds case
     /// would serve `/V1/Models` from the model's own list, and a `GET` of it is this route's.
     #[test]
     fn the_list_route_is_the_get_of_the_models_path() {

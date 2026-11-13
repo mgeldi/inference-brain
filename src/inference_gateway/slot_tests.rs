@@ -1,4 +1,4 @@
-//! Task 7 (T-045, R-9, BC-10): parallel streams are admitted per slot.
+//! Parallel streams are admitted per slot.
 //!
 //! The ledger is a **gateway-side** count that sits **after** the hibernation gate's admission
 //! (R-9): the gate and its counters stay the lifecycle authority, the serial native-cache rule is
@@ -7,37 +7,37 @@
 //! admission permit, which is to say until the backend's upstream EOF, and a client walking away
 //! releases nothing.
 //!
-//! Four shapes of admission, all derived from the row's facts (`protocol::routing`, R-M3-41):
+//! Four shapes of admission, all derived from the row's facts (`protocol::routing`):
 //!
 //! - **pinned** — a backend whose capability declares `pin: true` (llama.cpp) **and** whose launch
 //!   states two slots or more: the ledger hands out slot numbers. A client's `id_slot` in
 //!   `0..count` pins that slot and rides the body as written; `-1`, `null` and an absent key ask
 //!   the port to choose, and the lowest free number is spliced into the body; any other value is
-//!   no pin and no rewrite, and the engine answers it (R-M3-44). A request that names a busy slot
-//!   queues behind the stream that holds it, in the ledger's line (R-M3-44);
+//!   no pin and no rewrite, and the engine answers it. A request that names a busy slot
+//!   queues behind the stream that holds it, in the ledger's line;
 //! - **count** — an engine that places its own requests, which includes a pin-capable launch that
 //!   states no count and one that states one slot: admitted by number, and its bodies are **never
 //!   rewritten**;
 //! - **emulated** — a pooled launch (the catalog's pool token and two slots or more, R-10): its
 //!   slots are not equal, so the gateway's named quota ([`super::slots::EMULATED_QUOTA_SLOTS`])
-//!   stands in for them, and the row and the event log say `emulated` (D-059);
+//!   stands in for them, and the row and the event log say `emulated`;
 //! - and no ledger at all for a launch that names no count: the port admits every stream, as it
 //!   did before, because the ledger may only reduce concurrency and has nothing to reduce to.
 //!
 //! The line a request takes is its own: it leaves when the request is dropped, and the next place
-//! is granted (R-M3-40). It is taken **after the gate has given the request its turn** (R-M3-49):
+//! is granted. It is taken **after the gate has given the request its turn**:
 //! the ledger numbers no slot for a request the gate has not started, and a request that waits for
 //! a slot counts as running in the gate; inside the line the places stand in the **gate's ticket**
-//! order, so the line is served in the gate's order (R-M3-43). The ledger is epoch-ordered: a
+//! order, so the line is served in the gate's order. The ledger is epoch-ordered: a
 //! claim of a launch the ledger has moved past ends at once with the gate's 503
 //! `stale_authority`, and a demand of the standing epoch never discards the tickets and places
-//! already in the ledger (R-M3-42). A switch fence taken over a ledger waiter counts it (R-9).
+//! already in the ledger. A switch fence taken over a ledger waiter counts it (R-9).
 //!
 //! The losses of a multi-slot launch survive the ledger (R-9): no slot-save, no snapshot, the
 //! prompt cache off (`model_slots`, `DISABLES_PROMPT_CACHE`). What the ledger numbers rides the
 //! body the host prepares from, so the archive's key follows the pin; a launch of one slot is
 //! never pinned by the port, which is why the archive's `SlotNotZero` is a client's own number,
-//! not the port's (`docs/hibernation.md`, R-M3-41).
+//! not the port's (`docs/hibernation.md`).
 //!
 //! The gateway, the listener, the wire, the routing and the admission gate here are the real
 //! ones: the backend is a fake that serves several streams at once and ends each one only when
@@ -109,7 +109,7 @@ enum Shape {
     Pinned,
     /// The catalog's pool token, `pin: true` and a shared pool: the gateway's quota stands in.
     Pool,
-    /// `pin: false` and a stated count: an engine that places its own requests (R-M3-44).
+    /// `pin: false` and a stated count: an engine that places its own requests.
     Count,
     /// No count stated: the port names no capacity.
     Unbounded,
@@ -141,7 +141,7 @@ fn pinned_row(slots: u32) -> RoutingModel {
 }
 
 /// A worker pool of `slots` slots: the catalog's pool token, `pin: true`, and a shared context —
-/// slots that are not equal, so the gateway's quota stands in for them (D-059).
+/// slots that are not equal, so the gateway's quota stands in for them.
 fn pool_row(slots: u32) -> RoutingModel {
     row(Some(slots), Shape::Pool)
 }
@@ -152,13 +152,13 @@ fn unbounded_row() -> RoutingModel {
 }
 
 /// A launch of `slots` slots on an engine that places its own requests (`pin: false`): admitted by
-/// count, a client's `id_slot` names the ledger nothing, and no body is rewritten (R-M3-44).
+/// count, a client's `id_slot` names the ledger nothing, and no body is rewritten.
 fn count_row(slots: u32) -> RoutingModel {
     row(Some(slots), Shape::Count)
 }
 
 /// A **pin-capable** launch that states no count: the engine's own default of `defaulted` slots is
-/// the only number the row carries, and the port has nothing it was told to number (R-M3-41). The
+/// the only number the row carries, and the port has nothing it was told to number. The
 /// pair `parallel_slots: None` and `effective_slots: Some(defaulted)` is what a llama.cpp row
 /// without `-np` publishes, and the conversation cache is live on such a launch.
 fn unstated_pin_row(defaulted: u32) -> RoutingModel {
@@ -471,7 +471,7 @@ fn row_of(body: &serde_json::Value, key: &str) -> serde_json::Value {
 
 // ---- the tests ------------------------------------------------------------------------------
 
-/// BC-10, T-045: two streams on a two-slot pool are at the model together. The ledger's capacity
+/// Two streams on a two-slot pool are at the model together. The ledger's capacity
 /// is the running launch's `effective_slots`, so a pool of two admits two, and the pool sees two
 /// connections while both are computing. An emulated quota names no slot, so no body is rewritten.
 #[test]
@@ -718,7 +718,7 @@ fn a_multi_slot_launch_carries_the_ledgers_slot_to_the_host() {
     backend.join().unwrap();
 }
 
-/// D-059, BC-10: the unequal slots of a pooled launch are stood in for by the gateway's named
+/// The unequal slots of a pooled launch are stood in for by the gateway's named
 /// quota, and **the row says so**: the public row of a pool carries `slot_admission: "emulated"`,
 /// and the event log says the same in its own row. The cap is the gateway's, not the launch's: a
 /// pool that states eight slots is admitted to the quota's number.
@@ -835,7 +835,7 @@ fn the_admission_gate_sees_every_running_request() {
 }
 
 /// The answer of a full ledger with no place left in its line: 503 with `Retry-After: 1`, the
-/// capacity hint every other cap of this port gives (BC-10). A slot is soon free; the request is
+/// capacity hint every other cap of this port gives. A slot is soon free; the request is
 /// not queued into a second one.
 #[test]
 fn a_request_over_the_ledgers_line_is_refused_with_the_capacity_hint() {
@@ -902,9 +902,9 @@ fn a_launch_that_states_no_slot_count_runs_every_stream() {
     }
 }
 
-// ---- the fix round of Task 7 (R-M3-40, R-M3-41, R-M3-42) -----------------------------------
+// ---- the fix round of Task 7 -----------------------------------
 
-/// R-M3-40 (C1): a place in the line is the waiting request's own, and it leaves the line when the
+/// A place in the line is the waiting request's own, and it leaves the line when the
 /// request is dropped — here, a client that sends its request and closes its connection. hyper
 /// drops the service future at the `.await` of the ledger's wait (the same rule the gate relies on
 /// in `cancellation_during_prefill_headers_keeps_admission_until_upstream_finishes`), and the
@@ -1060,7 +1060,7 @@ fn a_full_line_refuses_at_once_and_a_request_it_can_serve_does_not() {
     assert!(answer.starts_with("HTTP/1.1 200"), "{answer}");
 }
 
-/// R-M3-41: a backend that declares `pin: true` is **not** pinned by the port when its launch
+/// A backend that declares `pin: true` is **not** pinned by the port when its launch
 /// states no count. The engine's default is a number the launch never stated: the row reads
 /// `count`, the ledger admits by that number, and no byte of any body moves — the conversation
 /// cache of such a launch is live, and a slot number written into a request of it is the archive's
@@ -1101,7 +1101,7 @@ fn a_pin_capable_launch_that_states_no_count_rewrites_no_body() {
     );
 
     // A client that writes its own `id_slot` to a `Count` launch: the number means nothing to the
-    // ledger, and the port leaves the body as it came (R-M3-44).
+    // ledger, and the port leaves the body as it came.
     let named = Client::reading(public, &stream_pinned("mine", "1"));
     let bodies = pool.bodies(3);
     assert!(
@@ -1119,7 +1119,7 @@ fn a_pin_capable_launch_that_states_no_count_rewrites_no_body() {
     }
 }
 
-/// R-M3-42: a launch that moves on ends the requests the ledger was holding **at once**, with the
+/// A launch that moves on ends the requests the ledger was holding **at once**, with the
 /// gate's own stale-epoch cancellation — the same 503 `stale_authority` `RequestPermit::try_start`
 /// answers — and the place each one took leaves the line with it. Before this rule a waiter of the
 /// old launch sat in the line, holding its **started** gate ticket, for the whole 1800 s of the
@@ -1173,8 +1173,8 @@ fn a_launch_that_moves_on_ends_a_queued_request_at_once() {
 }
 
 /// R-9, I5 and R-M3-49: a routed switch's fence, taken while the ledger holds a **waiting**
-/// request, never under-counts the endpoint. The fence advances no epoch and cancels nothing
-/// (R-M3-24): the request the ledger is holding has its turn at the gate already — the claim
+/// request, never under-counts the endpoint. The fence advances no epoch and cancels nothing:
+/// the request the ledger is holding has its turn at the gate already — the claim
 /// follows the turn — so the gate runs it, the fence's quietness test is of what the gate **runs**
 /// (the line is drained too, bounded by the switch's own bound), and the hand-back opens the
 /// endpoint the fence found — with the waiter still in the line, which the first request after it
@@ -1542,9 +1542,9 @@ fn a_negative_id_slot_that_is_not_minus_one_is_left_to_the_engine() {
     let _ = below.answer.join();
 }
 
-// ---- the second fix round of Task 7 (R-M3-49, I-B, I-C) -------------------------------------
+// ---- the second fix round of Task 7 (I-B, I-C) -------------------------------------
 
-/// R-M3-49 (I-A): the ledger's place is taken **after** the request has its gate turn, not
+/// The ledger's place is taken **after** the request has its gate turn, not
 /// between the admission and it. Under the serial native-cache rule that is what keeps the two
 /// FIFOs in one order: the gate holds a request at its queue and the ledger takes **no** place for
 /// a request it has not started. Two requests arriving one after the other at a launch with one

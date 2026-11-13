@@ -1,4 +1,4 @@
-// What the recommendation step does with the driver job of the one-button setup (T-09Z3): which of its
+// What the recommendation step does with the driver job of the one-button setup: which of its
 // views it shows, the rows of the progress card and their words, whether a cancel asks first, and
 // where the wizard goes when the chain has ended. Pure: no React. The chain runs in the shell and the job
 // is read from the product snapshot (`jobs`, `setup` of the driver); the window computes no progress of its

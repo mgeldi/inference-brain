@@ -262,7 +262,7 @@ mod tests {
     /// The projector is read by the **flag** the engine's artifact table declares for it, not by
     /// a knob field of the engine: Strata's adapter writes `--mmproj <path>` for a `--vision`
     /// launch (R-14) from the row's `mmproj`, and the engine names no `Vision` field for it. The
-    /// Pack rule of T-09G3 places that file on the card, so it has to be found.
+    /// pack rule of the fit places that file on the card, so it has to be found.
     #[test]
     fn a_strata_vision_launch_names_the_projector_its_adapter_writes() {
         let strata = plan_in(

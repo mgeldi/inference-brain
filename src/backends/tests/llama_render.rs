@@ -1,4 +1,4 @@
-//! llama.cpp renders the typed knobs of a row (Task 31): an unedited v1 row renders the bytes it
+//! llama.cpp renders the typed knobs of a row: an unedited v1 row renders the bytes it
 //! always did, a lifted row renders the same launch (the same arguments up to the spelling the
 //! typed form fixes), a raw argument that states a typed field counts, the rules of the engine
 //! are warnings on the raw arguments and refusals on typed knobs, and an engine with no option for

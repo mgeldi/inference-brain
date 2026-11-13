@@ -32,7 +32,7 @@ export type Verification = 'tested' | 'untested' | 'unverified' | 'unknown';
 /** Why a build does not work. Known codes have words of their own; any other shows the daemon's sentence. */
 export type Health = { readonly state: 'ok' } | { readonly state: 'broken'; readonly code: string; readonly subject: string; readonly detail: string };
 
-/** What an engine says of its request figures (T-094). `unknown`: nobody has said. */
+/** What an engine says of its request figures. `unknown`: nobody has said. */
 export type Telemetry =
   | { readonly state: 'reported' }
   | { readonly state: 'gap'; readonly code: string; readonly reason: string }
@@ -197,7 +197,7 @@ function reportedGap(product: ProductSnapshot, dashboard: Dashboard | null): { r
 }
 
 /**
- * What the kind declares about its request telemetry (T-094), as the product snapshot states it for
+ * What the kind declares about its request telemetry, as the product snapshot states it for
  * every backend: a source, or the reason it reports no speed. `unknown` when the shell does not say.
  */
 function declaredTelemetry(product: ProductSnapshot, backend: string): Telemetry {

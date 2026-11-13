@@ -255,7 +255,7 @@ pub enum ProductError {
     #[error("{message}")]
     ModelMemberMissing { message: String },
     /// The daemon refused a start because another program holds its public port
-    /// (`port_in_use`, WIN-220); the words are the daemon's, the window words it from the code.
+    /// (`port_in_use`); the words are the daemon's, the window words it from the code.
     #[error("{message}")]
     PortInUse { message: String, port: Option<u16> },
     #[error("model artifact {} does not exist", path.display())]
@@ -265,7 +265,7 @@ pub enum ProductError {
     /// The file is already the model of another card: a second card would run the same file twice.
     #[error("{} is already the model `{key}`; open that card instead of adding the file again", path.display())]
     ModelFileTaken { path: PathBuf, key: String },
-    /// The file is named like a GGUF model and is none, or not a whole one (WIN-210): refused when
+    /// The file is named like a GGUF model and is none, or not a whole one: refused when
     /// it is added, and before a start would stop the model that runs.
     #[error("{} is not a usable model file: {reason}", path.display())]
     ModelFileUnsound {
@@ -276,14 +276,14 @@ pub enum ProductError {
         reason: String,
     },
     /// The folder holds a GGUF model file and the engine chosen for it reads model folders, not
-    /// GGUF files (WIN-211): the window offers the file with a GGUF engine instead.
+    /// GGUF files: the window offers the file with a GGUF engine instead.
     #[error(
         "{} holds the GGUF model file {}; an engine that reads model folders cannot run it, choose an engine for GGUF files",
         path.display(),
         file.display()
     )]
     ModelFolderHoldsGguf { path: PathBuf, file: PathBuf },
-    /// The model file of the card is not on this PC (WIN-213): refused before a start would stop
+    /// The model file of the card is not on this PC: refused before a start would stop
     /// the model that runs. The window says it without the path.
     #[error("the model file of `{key}` is not on this PC: {}", path.display())]
     ModelFileGone { key: String, path: PathBuf },
@@ -308,7 +308,7 @@ pub enum ProductError {
     /// deleted.
     #[error(transparent)]
     CardArchive(Cause),
-    // ---- a typed profile edit (T-09N)
+    // ---- a typed profile edit
     /// The shared lift path's refusal of a `ProductAction::ApplyProfileEdits`: the unknown field,
     /// the refusal of the lift, the text edit's refusal of the file, the key no row carries, a
     /// candidate the loader refuses as the daemon loads it, and a row the user catalog redefines
@@ -500,7 +500,7 @@ pub enum ProductError {
     VersionDirectoryUnmarked { path: PathBuf },
     #[error("runtime version directory already exists: {}. A process that is still running (pid {pid}) started an install here, so it was left alone; if that install is finished or abandoned, remove the directory by hand and retry.", path.display())]
     VersionDirectoryBusy { path: PathBuf, pid: u32 },
-    /// A reinstall of the version a runtime runs while a model runs on it (WIN-258).
+    /// A reinstall of the version a runtime runs while a model runs on it.
     #[error(
         "{id} cannot be reinstalled while the model `{model}` runs on it; stop the model first"
     )]
@@ -1323,7 +1323,7 @@ mod tests {
 
     #[test]
     fn a_download_of_a_file_that_is_already_there_hands_the_window_its_file_to_add() {
-        // WIN-172: the window words this in its own language and offers to add the file.
+        // The window words this in its own language and offers to add the file.
         let error = ProductError::from(HfError::TargetExists { path: path() });
         assert_eq!(
             error.job_result(),

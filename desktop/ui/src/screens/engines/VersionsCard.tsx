@@ -1,5 +1,5 @@
-// The "Versions" card: the one switch that decides whether newer, untested versions are offered
-// (D-047). Off, the pinned and tested versions are all there is. The switch is the product's to keep
+// The "Versions" card: the one switch that decides whether newer, untested versions are offered.
+// Off, the pinned and tested versions are all there is. The switch is the product's to keep
 // (a flag in its state file); a window whose product has no source of newer versions, or cannot say,
 // shows it held back, with the reason, and no offer ever appears.
 //

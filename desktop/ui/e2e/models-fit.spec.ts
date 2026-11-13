@@ -3,8 +3,8 @@ import { expect, test, type Page } from '@playwright/test';
 import { LANGS, THEMES } from '../src/api/fixtureOptions.ts';
 import { overflow, ready, seriousViolations, settled, shotPath, watch } from './helpers.ts';
 
-// The Models screen shows the fit the daemon served and judges nothing (T-09G2). The ready scenario
-// carries the verdicts the daemon's per-engine rules give its catalog (T-09G3), a `does_not_fit`
+// The Models screen shows the fit the daemon served and judges nothing. The ready scenario
+// carries the verdicts the daemon's per-engine rules give its catalog, a `does_not_fit`
 // among them. The cases the catalog has no row for (a `does_not_fit` on a row whose engine is
 // installed and that can still be asked for a launch, an older daemon that serves no verdict, a
 // card that moves while the list is held) are published through the fixture the way the shell

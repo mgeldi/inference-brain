@@ -38,7 +38,7 @@ use std::path::Path;
 
 /// What the archive serves of one request: the launch its conversation belongs to, the identity
 /// that conversation is keyed by, and the part of the gateway's body budget that identity is
-/// charged to (BC-13). The guard rides the answer the host hands the gateway, and the bytes leave
+/// charged to. The guard rides the answer the host hands the gateway, and the bytes leave
 /// the budget with it — which is when the response has drained and the request's completion is
 /// dropped, the last moment the request itself still holds that identity.
 pub(crate) struct PreparedContext {
@@ -50,7 +50,7 @@ pub(crate) struct PreparedContext {
 pub(crate) type PreparedInference = Option<PreparedContext>;
 
 /// The two ways a preparation of one request's conversation ends without an answer, kept apart
-/// because they are answered apart (R-M3-53, R-M3-54):
+/// because they are answered apart:
 ///
 /// * [`Self::NoRoom`] is the **gateway's own budget** refusing the room for the tree the host is
 ///   about to build. It carries the `GatewayError` the budget gives — the 503 with the body-budget
@@ -140,7 +140,7 @@ pub(crate) struct SleepState {
     /// failed, a start of any model, a catalog reload — drops them, and that start reads again.
     wake_secrets: Option<KeptSecrets>,
     /// The launch identities whose engine refused a conversation snapshot in this daemon's life:
-    /// a next launch of the same command is not asked again (WIN-261, `snapshot_refusal`).
+    /// a next launch of the same command is not asked again (`snapshot_refusal`).
     snapshot_refusals: std::collections::BTreeSet<String>,
 }
 
@@ -356,7 +356,7 @@ impl SleepState {
         self.hibernation.park(target)
     }
 
-    /// Parks `target` in place of a launch that ended before it became ready (WIN-197).
+    /// Parks `target` in place of a launch that ended before it became ready.
     pub(crate) fn park_after_failed_load(
         &self,
         target: crate::hibernation::RememberedTarget,
@@ -638,7 +638,7 @@ impl SleepState {
 
     /// The capture completed and the gate moved to Sleeping. A capture the gate refuses leaves
     /// the launch not captured, which is what the status shows.
-    /// Whether the sleep that has just parked the model kept its conversation (WIN-245).
+    /// Whether the sleep that has just parked the model kept its conversation.
     fn kept_conversation(&self, kept: bool) {
         self.hibernation.kept_conversation(kept);
     }
@@ -755,12 +755,12 @@ impl Supervisor {
     }
 
     /// How long the routed switch's host call may stand, in seconds
-    /// (`[settings].gateway_switch_deadline_secs`, R-M3-50).
+    /// (`[settings].gateway_switch_deadline_secs`).
     pub(crate) fn gateway_switch_deadline_secs(&self) -> u64 {
         self.config.settings.gateway_switch_deadline_secs
     }
 
-    /// How the catalog says the public port guards itself (`[settings].gateway_auth`, T-043).
+    /// How the catalog says the public port guards itself (`[settings].gateway_auth`).
     pub(crate) fn gateway_auth(&self) -> crate::config::GatewayAuth {
         self.config.settings.gateway_auth
     }
@@ -771,7 +771,7 @@ impl Supervisor {
         self.config.settings.gateway_routing
     }
 
-    /// The names `gateway_allowed_hosts` adds to the `Host`/`Origin` rule (R-M3-39).
+    /// The names `gateway_allowed_hosts` adds to the `Host`/`Origin` rule.
     pub(crate) fn gateway_allowed_hosts(&self) -> Vec<String> {
         self.config.settings.gateway_allowed_hosts.clone()
     }
@@ -839,8 +839,8 @@ impl Supervisor {
         policy.save(path)?;
         self.sleep.set_policy(policy)?;
         self.sleep.apply_archive_retention(policy);
-        // The policy never stops or replaces the model that runs: the gate stands on its launch
-        // (WIN-259), whatever an earlier step left it remembering.
+        // The policy never stops or replaces the model that runs: the gate stands on its launch,
+        // whatever an earlier step left it remembering.
         if !self.adopt_running_launch()
             && let (Some(built), Some(preset)) =
                 (self.primary.built().cloned(), self.current_preset.clone())
@@ -905,7 +905,7 @@ impl Supervisor {
         // A launch whose engine cannot export its conversation as this launch runs (several slots,
         // or an export the launch was not prepared for because the policy came on after it
         // started) sleeps like a backend without an exporter: the policy's `unsupported_backend`
-        // decides, which by default unloads it and reloads it cold on the next request (WIN-218).
+        // decides, which by default unloads it and reloads it cold on the next request.
         let restore_mode = if native && usable {
             RestoreMode::NativeCache
         } else {
@@ -991,7 +991,7 @@ impl Supervisor {
             return Err(SupervisorError::SleepingTargetLost);
         }
         // A gate that says asleep over a model that runs and is ready is stale: the wake stops
-        // nothing, and the request is served by the model that runs (WIN-259).
+        // nothing, and the request is served by the model that runs.
         if self.adopt_running_launch() {
             return Ok(());
         }
@@ -1023,8 +1023,8 @@ impl Supervisor {
     ///
     /// The body is the client's, and so is the memory it stands to cost, **counted** from its own
     /// shape and not estimated from its length: the caller read the bytes once, built no tree, and
-    /// hands the count in ([`ContextRequest::count`], BC-13). The room for the counted peak is
-    /// taken **here, and only here** (R-M3-54): the decision above — `conversation_launch_for_request`,
+    /// hands the count in ([`ContextRequest::count`]). The room for the counted peak is
+    /// taken **here, and only here**: the decision above — `conversation_launch_for_request`,
     /// and the idle, archive and export checks behind it — says whether this host will build a tree
     /// at all, and a request the archive does not serve is charged as the body it is and refused
     /// for no tree. A body the count **refuses** — not one JSON document, text behind the value
@@ -1032,7 +1032,7 @@ impl Supervisor {
     /// asked, no parse runs, and the endpoint's activity is unknown (C-N1). A budget with no room
     /// for the counted peak of a tree that **is** to be built answers the client 503 with the
     /// body-budget code and `Retry-After: 1`: the request is not forwarded, this preparation is
-    /// never reached past the room, and the endpoint's activity is not declared unknown (R-M3-53).
+    /// never reached past the room, and the endpoint's activity is not declared unknown.
     /// `room` holds the three parts of that peak, and this is the code that spends them:
     ///
     /// - the tree's part is moved into [`Self::prepare_request_context`], the one function that
@@ -1050,8 +1050,7 @@ impl Supervisor {
         counted: &Result<Counted, CountError>,
     ) -> Result<PreparedInference, Preparation> {
         // The host builds a tree for this request, or it builds none: the launch and the caching
-        // facts decide first, and a request they turn away is charged nothing beside its body
-        // (R-M3-54).
+        // facts decide first, and a request they turn away is charged nothing beside its body.
         let Some(launch) = self
             .conversation_launch_for_request()
             .map_err(Preparation::Lifecycle)?
@@ -1079,7 +1078,7 @@ impl Supervisor {
                 .map_err(Preparation::Lifecycle);
         };
         // **Will** build the tree: the room for its counted peak is taken before a byte of it
-        // exists, and no room is the budget's own refusal, not the lifecycle's (R-M3-53).
+        // exists, and no room is the budget's own refusal, not the lifecycle's.
         let mut room = request.room(counted).map_err(Preparation::NoRoom)?;
         self.prepare_request_context(&launch, request, &mut room)
             .map_err(Preparation::Lifecycle)
@@ -1100,7 +1099,7 @@ impl Supervisor {
         let body = request.body.as_ref();
         // The tree's room moves into the parse: it is taken before a node exists, the tree has no
         // scope outside the closure, and the room is given back when the closure returns — before
-        // the archive is asked for anything over HTTP (M-1).
+        // the archive is asked for anything over HTTP.
         let context = crate::inference_gateway::charged(room.tree(), || {
             crate::conversation_cache::RequestContext::from_request(
                 path,
@@ -1116,7 +1115,7 @@ impl Supervisor {
         }
         // One copy of the identity, shared: the answer that rides the request's completion and the
         // archive's live context hold the **same** context, and a clone of the archive's `Active`
-        // clones the pointer and not the chain (R-M3-56).
+        // clones the pointer and not the chain.
         let context = std::sync::Arc::new(context?);
         self.sleep.confirm_known_activity();
         // The tree is gone and its room is given back; the archive is about to hold a live context
@@ -1349,7 +1348,7 @@ impl Supervisor {
         self.sleep.begin_capture();
         if let Err(error) = self.capture_for_sleep(target.restore_mode) {
             // An engine that refused the snapshot does not keep the model awake: it sleeps cold,
-            // as the policy's `unsupported_backend` says (WIN-261).
+            // as the policy's `unsupported_backend` says.
             if let Some(after) = self.sleep_cold_after_refusal(&target) {
                 self.settle_refused_capture(after);
                 return;
@@ -1477,7 +1476,7 @@ pub(super) fn is_generation_path(path: &str) -> bool {
 /// Whether the request body continues a stored response, which no restart-safe prompt identity
 /// can cover. The name is **walked** out of the bytes and nothing is built on the way: no tree,
 /// no key string, no table of members. A second parse of the client's body, charged or not, is
-/// memory this preparation has no reason to spend (R-M3-52).
+/// memory this preparation has no reason to spend.
 pub(super) fn is_stateful_request(body: &[u8]) -> bool {
     std::str::from_utf8(body).is_ok_and(|text| {
         crate::launch::json_keys::value_at(text, "previous_response_id").is_some()

@@ -1,5 +1,5 @@
 //! The `fit` of one `/models` row: the verdict, the parts of the estimate, and the card they were
-//! judged against (T-09G).
+//! judged against.
 //!
 //! A row's parts and a machine reading are all the judging takes, so these tests are portable: no
 //! process, no socket, no GPU helper. Every verdict class has its case, and so does the offload's
@@ -88,7 +88,7 @@ fn split(fit: &FitDto) -> FitSplitDto {
 }
 
 /// The parts the supervisor handed the plane for `row`'s launch: `fit_launch` is the row's typed
-/// hand-off (never a wire field), and its `split` is what the plane publishes (T-09G3).
+/// hand-off (never a wire field), and its `split` is what the plane publishes.
 fn parts_of(row: &ModelRowDto) -> Option<FitSplitDto> {
     row.fit_launch.map(|launch| launch.split)
 }
@@ -541,7 +541,7 @@ pub(super) fn catalog() -> Config {
             &["-ngl", "99", "-fit", "off", "-np", "4"],
             262_144,
         ),
-        // T-09N2: a row whose cache types the estimate reads: the key side at ggml's 34 bytes of
+        // A row whose cache types the estimate reads: the key side at ggml's 34 bytes of
         // 32 values, the value side at 18 of 32. The parity runs over it so that a quantised row
         // cannot drift from the preflight that judges the same launch.
         (

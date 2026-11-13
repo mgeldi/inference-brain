@@ -1,5 +1,5 @@
 //! Which credentials the product uses, and whether the operating-system store holds them: the read
-//! behind the Credentials section of Settings (T-09H).
+//! behind the Credentials section of Settings.
 //!
 //! The names are the ones the product knows: the optional Hugging Face token, and every
 //! `@credential:name` a model of the catalog refers to in its `env`. The gateway token is not one

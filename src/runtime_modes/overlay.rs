@@ -11,7 +11,7 @@
 //! the sampling half of one overlay. The names are a namespace of their own: they are never looked
 //! up in the launch presets of `[presets]`, and a name that is not one of them is refused with the
 //! names that are. A profile the catalog declared as data is in the namespace of the row that names
-//! it, by the same construction: `<profile>-<mode>` of its own rows (T-096). [`effective_profile`]
+//! it, by the same construction: `<profile>-<mode>` of its own rows. [`effective_profile`]
 //! is the profile an adapter renders: the row's own with its preset replaced by the values it
 //! names, wherever the typed profile leaves a field unset (a typed field next to the preset
 //! overrides it, field by field). Only the sampling fields the engine has an option for are
@@ -85,8 +85,7 @@ fn budget_of(reasoning: Reasoning) -> ReasoningBudget {
 
 /// Every sampling preset: its name, `<profile>-<mode>`, and the row it expands from. The built-in
 /// tables are every row's namespace; a profile the catalog declared as data adds its own rows for
-/// the row that names it, which is what keeps the namespace of a data profile whole (T-096,
-/// R-T096-2).
+/// the row that names it, which is what keeps the namespace of a data profile whole.
 fn presets(own: Option<&RuntimeModeProfile>) -> Vec<(String, Mode<'_>)> {
     let built_in = BuiltInProfile::ALL.iter().flat_map(|profile| {
         table(*profile).iter().filter_map(move |row| {

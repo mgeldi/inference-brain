@@ -37,7 +37,7 @@ export type FitKind =
   | 'engine-missing'
   /** The weights are not on this PC and no download is running. */
   | 'not-here'
-  /** The file is there and is no whole model: empty, another kind of file, or cut off (WIN-210). */
+  /** The file is there and is no whole model: empty, another kind of file, or cut off. */
   | 'damaged'
   /** The model runs on another machine: nothing is stored here. */
   | 'remote'

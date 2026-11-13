@@ -14,7 +14,7 @@
 //   ?events=start   the daemon's events of one fresh model start laid over the scenario's own: the
 //                   start, its readiness marker, the scope the process was placed in, the memory of
 //                   the last conversation coming back, and the note of a build that saves it
-//                   synchronously — the lines the owner read as events (AA2).
+//                   synchronously — the lines the owner read as events.
 // (`?price=none`, the daemon's tariff, and `?energy=`, its ledger, are read by `fixtureEnergy.ts`.)
 import {
   GatewayCountersSchema,

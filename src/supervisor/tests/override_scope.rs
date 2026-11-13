@@ -1,4 +1,4 @@
-//! `"override": true` of `POST /switch` lifts the memory preflight and nothing else (T-09P): the
+//! `"override": true` of `POST /switch` lifts the memory preflight and nothing else: the
 //! window's "Start anyway" sends it, so a request that is refused for any other reason must stay
 //! refused with it. The refusal of the preflight itself, and the start that overrides it, are in
 //! `tests/preflight.rs`; here the override is set where another gate holds.

@@ -167,7 +167,7 @@ export function useModelDetail(row: ModelRow): ModelDetail {
   const gated = staged.args === null ? baseline.state.preview : shown;
   // What the controls read as their value: the staged preview once an Expert edit is in, else what is saved.
   const reading = Object.keys(staged.expert).length > 0 ? shown : baseline.state.preview;
-  // The longest memory one slot can use: the slider offers nothing past it (WIN-214).
+  // The longest memory one slot can use: the slider offers nothing past it.
   const modelMax = (shown ?? baseline.state.preview)?.max_context?.tokens ?? null;
   const { stops, shownContext, contextIndex, contextAvailability, preset, vision, thinking } = useMemo(
     () => shownOf({ row, baseline: baseline.state.preview, gated, reading, staged, launchMemory, mtpHead, ceiling: modelMax }),

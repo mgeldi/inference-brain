@@ -1,4 +1,4 @@
-//! The preview of a Strata row (md1): what the Simple view reads and may change on an engine whose
+//! The preview of a Strata row: what the Simple view reads and may change on an engine whose
 //! memory is the adapter's option, whose thinking is a level and whose picture reader is a flag of
 //! the row's arguments. The window shows the state of each control from these knobs, so the test
 //! pins them on a synthetic catalog: the memory is a field of the profile that takes an edit, the

@@ -373,7 +373,7 @@ fn the_verdict_follows_the_reading_and_the_tried_versions() {
 
 #[test]
 fn the_pin_the_product_installed_is_never_untested_where_no_version_was_tried() {
-    // WIN-169: PolyStrata 0.1.45-poly.7, installed by the product's own button as the version it
+    // PolyStrata 0.1.45-poly.7, installed by the product's own button as the version it
     // pins, read "Untested · nobody verified it" on Windows, where no engine but llama.cpp has a
     // qualified model launch and so no tried version.
     let build = read_as(BuildVerification::Verified, None);
@@ -398,7 +398,7 @@ fn the_pin_the_product_installed_is_never_untested_where_no_version_was_tried() 
 
 #[test]
 fn a_build_has_answered_here_once_a_model_of_it_holds_output_in_the_speed_history() {
-    // WIN-183: "whether a model runs with this engine here was not confirmed" stood after models
+    // "whether a model runs with this engine here was not confirmed" stood after models
     // had answered on it. The catalog row ties a model of the history to its runtime.
     let row = |key: &str, runtime: &str| -> crate::product::ModelSummary {
         serde_json::from_value(serde_json::json!({
@@ -416,7 +416,7 @@ fn a_build_has_answered_here_once_a_model_of_it_holds_output_in_the_speed_histor
 
 #[test]
 fn a_model_answered_when_its_requests_reported_output_or_the_port_counted_it() {
-    // WIN-183 rest: FreeToken gives no decode timings, only the output its requests report, and
+    // FreeToken gives no decode timings, only the output its requests report, and
     // vLLM gives no request figures at all; the public port counts the output of both.
     let profile =
         |model: &str, decode: u64, reported: u64| crate::model_history::ModelProfileHistory {

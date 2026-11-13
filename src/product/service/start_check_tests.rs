@@ -1,4 +1,4 @@
-//! WIN-210 and WIN-213: a start the engine could not load is refused before the daemon is asked
+//! A start the engine could not load is refused before the daemon is asked
 //! (so the model that runs keeps running), with a code the window words; and a file that is no
 //! whole GGUF is refused when it is added.
 

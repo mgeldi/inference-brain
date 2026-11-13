@@ -42,8 +42,8 @@ impl RoutingView {
 
     /// The member of `family` — the rows that report under one served id, more than one of them —
     /// that answers the shared id, `target` being the model the port answers for
-    /// ([`Self::answering`]): the model that runs when it is a member (R-M3-59), else the member
-    /// that aliases the id, the family's preferred member (R-M3-59b), else the catalog's default
+    /// ([`Self::answering`]): the model that runs when it is a member, else the member
+    /// that aliases the id, the family's preferred member, else the catalog's default
     /// when it is a member. `None` when none of the three is: the family names no request the port
     /// can take, and a request for it is the 404.
     pub(crate) fn family_answer<'a>(

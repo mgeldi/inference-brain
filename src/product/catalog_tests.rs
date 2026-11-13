@@ -366,7 +366,7 @@ fn edit_model_cannot_change_identity_fields() {
     );
 }
 
-/// WIN-225: raw arguments that state where the engine listens or the memory were saved and then
+/// Raw arguments that state where the engine listens or the memory were saved and then
 /// dropped at the start while the page said they win. They are refused when entered; an option the
 /// row already states is kept, so a catalog written by hand can still be edited.
 #[test]

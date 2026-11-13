@@ -186,8 +186,8 @@ fn publish_reads(
         ));
     }
     published.gpu = reads.gpu;
-    // The rows of the model list this pass serves are judged against the board it just wrote
-    // (T-09G): the same figures `GET /gpu` answers with, so a card and the dashboard's rail
+    // The rows of the model list this pass serves are judged against the board it just wrote:
+    // the same figures `GET /gpu` answers with, so a card and the dashboard's rail
     // cannot disagree about what the launch will have.
     model_fit::apply_fit(published, ram_total_bytes, commit_free_mib);
 }

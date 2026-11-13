@@ -450,7 +450,7 @@ impl Supervisor {
         if self.shutdown_requested() {
             return;
         }
-        // Read before the reap: a launch the gate still waits for never became ready (WIN-197).
+        // Read before the reap: a launch the gate still waits for never became ready.
         let failed_load = FailedLoad::of(self);
         self.end_primary_without_engine(source);
         self.reap_exited_model(source);

@@ -704,7 +704,7 @@ fn the_view_names_every_key_alias_and_role() {
     );
 
     // The public row is an allowlist: the keys a client has a use for, and no key that is not
-    // one of them (BC-06). `views` states the facts of a model and the row is **derived** from
+    // one of them. `views` states the facts of a model and the row is **derived** from
     // them, so the six private keys of a catalog row have no field to be written into, and the
     // catalog's own words — its `traits` and `capabilities` lists — are not keys here either.
     let public = serde_json::to_value(llama.public(view.created)).unwrap();
@@ -780,7 +780,7 @@ fn the_view_names_every_key_alias_and_role() {
         serde_json::json!(["auditor", "coder"]),
         "every role that resolves to the model is in the public row"
     );
-    // The slot facts of the row, and the one ability they derive (BC-07, R-10, R-M3-25): the
+    // The slot facts of the row, and the one ability they derive (R-10): the
     // catalog's pool token **and** the slots, never the slots alone.
     assert_eq!(
         public["worker_pool"],
@@ -806,7 +806,7 @@ fn the_view_names_every_key_alias_and_role() {
         "model_ref",
         "traits",
         "capabilities",
-        // T-09D: the catalog files the control socket names are no key of a public row.
+        // The catalog files the control socket names are no key of a public row.
         "catalog_path",
         "local_config_path",
         "user_catalog_path",
@@ -856,7 +856,7 @@ fn the_public_rows_carry_no_path_of_the_catalogs_the_daemon_runs_on() {
     }
 }
 
-/// R-M3-25 (R-10, D-034, BC-07): the row's `worker_pool` is the catalog's pool token **and** a
+/// The row's `worker_pool` is the catalog's pool token **and** a
 /// launch of at least two slots. The llama.cpp row that names no `-np` runs at the engine's
 /// default of four slots and claims nothing; the tagged row whose launch states four is the
 /// pool; a tagged row that states one slot is no pool, and neither is a tagged row the engine
@@ -897,7 +897,7 @@ fn a_llama_row_that_states_no_slot_count_is_no_worker_pool() {
     );
 }
 
-/// R-M3-27 (BC-26): the view carries the second the daemon **loaded the catalog** its rows are
+/// The view carries the second the daemon **loaded the catalog** its rows are
 /// built from, and every public row of that view carries the same number: it is a whole-seconds
 /// integer, it is the same across publishes of one catalog — a client polling the list sees no
 /// movement — and a catalog reload is the one thing that moves it.
@@ -1420,7 +1420,7 @@ fn a_config_reload_moves_the_view() {
 }
 // ---- the routed switch: `GatewayHost::switch_to` on the real lifecycle
 //
-// The fence is the gateway's (BC-19): these tests take it on the gate with
+// The fence is the gateway's: these tests take it on the gate with
 // `admission.reserve_switch` and keep the reservation alive, as the flow's guard does, and
 // then call the host — one attempt on a quiet fenced endpoint, with the cheap checks first
 // (C-1). The host never hands the fence back: its `Drop` is the gateway's token.
@@ -1484,7 +1484,7 @@ fn launches(log: &Path) -> usize {
 }
 
 /// The gate's fence for one routed switch, taken as the flow takes it and kept alive by the
-/// caller: while this stands the endpoint admits nothing new (BC-19).
+/// caller: while this stands the endpoint admits nothing new.
 fn take_fence(admission: &Hibernation, public: Port, model: &str) -> Box<SwitchReservation> {
     match admission.reserve_switch(public, model, None, Duration::ZERO) {
         SwitchFence::Fenced(reservation) => reservation,
@@ -1655,7 +1655,7 @@ fn a_leased_gate_refuses_the_switch_at_once_and_reads_no_credential() {
 
 /// A lifecycle transition that is moving is not a state to start a switch from, exactly as
 /// the control plane's worker treats it: the answer is `Waiting` and nothing launches. The
-/// fence stays: admission is closed for its model (BC-19), and the endpoint admits again
+/// fence stays: admission is closed for its model, and the endpoint admits again
 /// when the flow hands the fence back.
 #[test]
 fn a_moving_transition_answers_waiting_and_launches_nothing() {
@@ -1695,7 +1695,7 @@ fn a_moving_transition_answers_waiting_and_launches_nothing() {
 /// sentence that names `ib switch --override`, nothing stopped, and the fence the flow took
 /// stands until its guard hands it back. The same switch, with `overridden: true`, goes
 /// ahead: the host honours the override — it is the gateway that ignores the client header
-/// on the public port (BC-22).
+/// on the public port.
 #[test]
 fn the_preflight_block_surfaces_the_control_words_and_the_override_opens_the_same_switch() {
     let temp = TempDir::new("supervisor-gateway");
@@ -1851,7 +1851,7 @@ fn a_credential_that_cannot_be_read_leaves_the_fence_untaken_and_the_model_servi
     assert_eq!(error.status(), 503);
     // N-m2: the refusal is the **pre-stop** class, said where the keyring is read. The
     // client's words are the host refusal's generic sentence and its code is
-    // `model_unavailable` — unchanged from the `SwitchFailed` answer (BC-23, R-M3-16) — while
+    // `model_unavailable` — unchanged from the `SwitchFailed` answer — while
     // the keyring's own sentence rides `detail()` to the event log. The switch flow reads
     // this variant as a refusal that stopped nothing, which is what gives its place back.
     assert!(
@@ -2235,7 +2235,7 @@ fn a_role_of_the_user_catalog_wins_for_the_gateway() {
     });
 }
 
-/// The mode a role asked for **rides the switch** (R-7, BC-08), at the lifecycle step that
+/// The mode a role asked for **rides the switch** (R-7), at the lifecycle step that
 /// applies it. The host starts the model the request named **with that mode's arguments**, and
 /// knows the launch it installed by the mode, so the next request naming the same role and mode
 /// is `Served` and launches nothing, and a request naming the same model in **another** mode is
@@ -2305,7 +2305,7 @@ fn the_switch_of_a_role_mode_starts_the_model_in_that_mode() {
     owner.lock_recover().shutdown();
 }
 
-/// R-M3-35 (review I1): the mode rides the **ask**, not a step taken after the launch is
+/// The mode rides the **ask**, not a step taken after the launch is
 /// published. The switch of a role's mode publishes the view with that mode, remembers it in
 /// the hibernation target, and the wake of a launch that slept in the mode comes back **in**
 /// it: the pair is what the port reads, so a request of the same role after a wake asks for no

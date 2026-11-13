@@ -189,7 +189,7 @@ impl Shell {
     }
 
     /// Shows the window and gives it the focus. The window is built when it is not there: the
-    /// hidden state is no window at all (the webview is destroyed on a close, T-09M), so every show
+    /// hidden state is no window at all (the webview is destroyed on a close), so every show
     /// after a close is a new page, and a new page has to paint and report on its own. The
     /// first-paint watchdog is therefore put back to the build, before the page can load; a window
     /// that was never shown has no frame to paint, and a tray-only run never builds one.

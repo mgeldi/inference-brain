@@ -335,7 +335,7 @@ fn decorating_with_another_ctx_replaces_the_earlier_decoration() {
 }
 
 /// A plan that describes a launch and starts nothing is not decorated. The same `matches!` keeps
-/// the sidecar and the probe plans (Task 11) undecorated; their tests pin that where they build
+/// the sidecar and the probe plans undecorated; their tests pin that where they build
 /// them.
 #[test]
 fn a_preview_plan_is_not_decorated() {

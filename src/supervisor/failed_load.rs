@@ -1,5 +1,5 @@
 //! A launch that ended before it became ready is a start that failed, not a model that died
-//! while serving (WIN-197).
+//! while serving.
 //!
 //! The exit watchdog reaps both the same way — the event, the crash folder, the recovery policy —
 //! but what the public port is left with differs. A model that served and died stays stopped under
@@ -10,7 +10,7 @@
 //! by the gateway's switch backoff. A fallback that is the failed model itself is parked too: the
 //! port sleeps on it, so a request naming another model switches as from any sleep and the next
 //! request that names it, or none, tries it once more, instead of the whole port answering
-//! `model_unavailable` until someone starts a model by hand (the native WIN-197 variant).
+//! `model_unavailable` until someone starts a model by hand (the variant seen on Windows).
 //!
 //! Start at [`FailedLoad::of`], read before the reap, and [`Supervisor::park_after_failed_load`],
 //! called once the recovery policy has run. Covers every platform.

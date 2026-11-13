@@ -119,11 +119,11 @@ pub(crate) struct ControlSnapshot {
     pub(crate) telemetry: serde_json::Value,
     /// The public inference port as the gateway last stood: address, port, auth mode, exposure
     /// (`protocol::gateway::GatewayDto`, the body of `GET /gateway`). The daemon's read of the
-    /// gateway's leaf; no token rides it (T-043).
+    /// gateway's leaf; no token rides it.
     pub(crate) gateway: crate::protocol::gateway::GatewayDto,
     /// What the port counted of the current local day, per name it routed, and its routed
-    /// switches (`protocol::role_usage::RoleUsageDto`, the body of `GET /gateway/usage`,
-    /// T-09L). The daemon's read of the gateway's leaf; nothing of it is persisted.
+    /// switches (`protocol::role_usage::RoleUsageDto`, the body of `GET /gateway/usage`).
+    /// The daemon's read of the gateway's leaf; nothing of it is persisted.
     pub(crate) role_usage: crate::protocol::role_usage::RoleUsageDto,
 }
 
@@ -617,7 +617,7 @@ impl Supervisor {
                 .iter()
                 .map(|model| self.model_row(model))
                 .collect(),
-            // BC-09: the catalog's `[roles]` table, as the merged catalog states it — a role of
+            // The catalog's `[roles]` table, as the merged catalog states it — a role of
             // the user catalog has replaced the shared one of the same name whole. The gateway
             // routes these names, and the document is where a client reads them.
             roles: self
@@ -635,7 +635,7 @@ impl Supervisor {
                 })
                 .collect(),
             // Like each row's `fit`, the machine the verdicts are judged against is the control
-            // plane's to write: the cached list reads no GPU (T-09G).
+            // plane's to write: the cached list reads no GPU.
             fit_machine: None,
         }
     }
@@ -684,8 +684,7 @@ impl Supervisor {
     /// the projector its card holds, and `context` once for a model with no plan. The figures
     /// come from the one memoised read of the artifact per version of it (`kv_shapes`; the
     /// publisher has read it before the build, with the lock released:
-    /// [`Supervisor::kv_shape_reads`]), which is also where the row's `artifact_bytes` comes from
-    /// (T-09G3).
+    /// [`Supervisor::kv_shape_reads`]), which is also where the row's `artifact_bytes` comes from.
     fn launch_figures_of(
         &self,
         model: &ModelConfig,
@@ -772,7 +771,7 @@ impl Supervisor {
             // The verdict on this row is the control plane's to write from the board of its own
             // publish: the cached list reads no GPU, and its bytes must not move with the load of
             // the card. The parts it compares with the card are the launch's, worked out here from
-            // the plan (T-09G).
+            // the plan.
             fit: None,
             fit_launch: figures.launch(),
             runtime_mode_profile: crate::runtime_modes::runtime_mode_profile(model)
@@ -812,9 +811,9 @@ impl Supervisor {
     /// out of the model list's cache, so a publish costs no listing work of its own; the names are
     /// the catalog's (`config` resolves a key, an alias and a role name, refuses a name two rows
     /// claim on those tiers, and lets a served id be shared by rows — a family name, routed by
-    /// the port to the model that runs, R-M3-59), the slot facts of the model that runs are those
+    /// the port to the model that runs), the slot facts of the model that runs are those
     /// of the plan it runs under, and the view carries the second the catalog it is built from
-    /// was loaded, which every row of the publish carries as its `created` (R-M3-27).
+    /// was loaded, which every row of the publish carries as its `created`.
     ///
     /// The view is built under the Supervisor lock, published into the gateway's leaf cache, and
     /// read from there, so what the port routes is what the daemon was doing when the lock last
@@ -894,8 +893,8 @@ impl Supervisor {
     /// The public row is not written here: it is **derived** from these facts
     /// ([`RoutingModel::public`]), so a private key of the catalog row has no field to be written
     /// into. The catalog's pool token is carried as a private marker (`worker_pool_tag`), and the
-    /// public `worker_pool` is that token **and** the stated slots: neither alone (R-10, D-034,
-    /// R-M3-25). The token's own word is never a key, a value or a word of a public row.
+    /// public `worker_pool` is that token **and** the stated slots: neither alone (R-10).
+    /// The token's own word is never a key, a value or a word of a public row.
     fn routing_row(&self, row: &ModelRowDto, launch: &RoutingLaunch<'_>) -> RoutingModel {
         let serving = launch.serving == Some(row.key.as_str());
         let facts = serving.then_some(launch.facts.as_ref()).flatten();
@@ -1141,7 +1140,7 @@ impl Supervisor {
         // read and which performs one pass per **version** of the artifact: the walk of a
         // directory artifact (vLLM, FreeToken) and of a split GGUF's shards therefore does not
         // cost one per availability epoch. Every engine whose artifact is local states its
-        // bytes (T-09G3); the fit's rules, not `weights_in_vram`, decide what the size means.
+        // bytes; the fit's rules, not `weights_in_vram`, decide what the size means.
         let figures = path
             .as_ref()
             .filter(|_| artifact_available)

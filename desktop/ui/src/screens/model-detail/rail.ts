@@ -37,8 +37,8 @@ export interface RailModel {
   /**
    * The model's part of the card where the rail draws no estimate, in the model colour: while this
    * model runs, its share as the daemon measured or attributed it (`measured`), the figure Home
-   * draws (WIN-293); while it does not and the preview has no estimate, the card part of the
-   * row's served need (WIN-291). `null` otherwise.
+   * draws; while it does not and the preview has no estimate, the card part of the
+   * row's served need. `null` otherwise.
    */
   readonly modelMib: number | null;
   /** Whether `modelMib` is the running model's share, as against the served need of the row. */
@@ -110,7 +110,7 @@ export interface RailContext {
 const NO_CONTEXT: RailContext = { plan: null, card: null, ramModelMib: 0 };
 
 /**
- * The host's memory as the card row draws it (WIN-294): while this model runs, its share and the
+ * The host's memory as the card row draws it: while this model runs, its share and the
  * rest of the use; on another model's page, what the row's served need puts in system memory and
  * the use less the running model's share, which a switch gives back.
  */
@@ -126,8 +126,8 @@ function ramOf(preview: ProfilePreview, context: RailContext): RailModel['ram'] 
 
 /**
  * What the rail draws as the model's part in place of an estimate: the running model's share while
- * this model runs and nothing is staged (also beside an estimate: the share is what the model holds,
- * WIN-293), else the served need of a row the preview cannot estimate. `null` for neither.
+ * this model runs and nothing is staged (also beside an estimate: the share is what the model holds),
+ * else the served need of a row the preview cannot estimate. `null` for neither.
  */
 function figureOf(preview: ProfilePreview, context: RailContext): { readonly modelMib: number; readonly usedMib: number; readonly measured: boolean } | null {
   const { card } = context;
@@ -177,7 +177,7 @@ export function railOf(preview: ProfilePreview, context: RailContext = NO_CONTEX
   // The model is drawn by one figure where the rail has one (`figureOf`): the rest of the card's
   // use, or what the preview leaves of the card, is the other programs'. The estimate is never drawn
   // beside the running model's share: that use is this model's own part, and adding it would count
-  // the model twice (WIN-240).
+  // the model twice.
   const figure = figureOf(preview, context);
   const modelMib = figure?.modelMib ?? null;
   const verdict = verdictOf(preview);

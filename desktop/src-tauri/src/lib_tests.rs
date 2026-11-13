@@ -13,7 +13,7 @@ fn dmabuf_env_policy_table() {
     };
 
     let rows = [
-        // T-09Y: the proprietary driver renders blank on native Wayland as well as under XWayland,
+        // The proprietary driver renders blank on native Wayland as well as under XWayland,
         // so the session is not a fact of the table
         ("the NVIDIA driver, any session", driver(true), true),
         ("any other driver", driver(false), false),

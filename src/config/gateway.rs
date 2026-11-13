@@ -2,7 +2,7 @@
 //!
 //! `gateway_auth` names how the port guards itself — `token` (the default) demands the bearer
 //! token from every peer, `off` opens the port and is honoured for a loopback bind only
-//! (D-003: LAN exposure is explicit). `gateway_allowed_hosts` lists the names a `Host` (or an
+//! (LAN exposure is explicit). `gateway_allowed_hosts` lists the names a `Host` (or an
 //! `Origin`) may carry beside the bound host and the loopback names — the DNS-rebinding rule of
 //! R-M3-39. `gateway_switch_max_per_minute` is the routed-switch rate limit of R-M3-38: the
 //! switches one gateway may start in a minute, `0` for no limit. `gateway_routing` names whether a
@@ -24,7 +24,7 @@ pub(crate) enum GatewayAuth {
     #[default]
     Token,
     /// No token is demanded. Honoured for a loopback bind only: a non-loopback bind of an open
-    /// port is published nowhere (D-003), and the gateway refuses the bind by name.
+    /// port is published nowhere, and the gateway refuses the bind by name.
     Off,
 }
 

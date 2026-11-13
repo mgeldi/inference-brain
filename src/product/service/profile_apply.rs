@@ -1,4 +1,4 @@
-//! `ProductAction::ApplyProfileEdits` (T-09N): typed knob edits applied to one model row through
+//! `ProductAction::ApplyProfileEdits`: typed knob edits applied to one model row through
 //! the lift the profile preview computes (`profile_edit`), written through the binding like every
 //! other catalog change. This is the owner's real catalog, so every refusal is made before
 //! anything is written, in this order:

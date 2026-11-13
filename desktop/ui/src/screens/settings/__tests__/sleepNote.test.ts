@@ -1,4 +1,4 @@
-// WIN-218: with "Sleep when idle" on, the row says what the running model does: a plain unload when
+// With "Sleep when idle" on, the row says what the running model does: a plain unload when
 // its launch cannot keep its conversation, kept loaded by the policy, or held off for the daemon's
 // reason. A model that sleeps with its conversation, or a switch that is off, says nothing.
 import { describe, expect, it } from 'vitest';

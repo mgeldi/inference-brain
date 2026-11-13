@@ -165,7 +165,7 @@ fn finished_listener_task_is_respawned_by_ensure_host() {
 
 #[test]
 fn failed_rebind_restores_the_previous_listener() {
-    // A port that may reach beyond the loopback is published only with a token (D-003).
+    // A port that may reach beyond the loopback is published only with a token.
     let (_owner, gateway, state, clock, public, _) = claimed_token_gateway_fixture();
     make_sleeping(&state, &clock);
     // TEST-NET-2 is never assigned to this host, so the bind fails with a non-retried error.

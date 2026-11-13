@@ -34,7 +34,7 @@ describe('a_finished_engine_step_is_skipped_on_resume', () => {
     expect(resumeStep({ engine: false, model: false, pairs: false, setupJob: null, live: 'none' })).toBe('check');
     expect(resumeStep({ engine: true, model: false, pairs: false, setupJob: null, live: 'none' })).toBe('model');
     expect(resumeStep({ engine: true, model: true, pairs: false, setupJob: null, live: 'stopped' })).toBe('memory');
-    // Only a setup job is a setup (WIN-260): a load beside none is a client's switch, said at the end.
+    // Only a setup job is a setup: a load beside none is a client's switch, said at the end.
     expect(resumeStep({ engine: true, model: true, pairs: false, setupJob: null, live: 'loading' })).toBe('done');
     expect(resumeStep({ engine: true, model: true, pairs: false, setupJob: null, live: 'restoring' })).toBe('done');
     expect(resumeStep({ engine: true, model: true, pairs: false, setupJob: null, live: 'failed' })).toBe('memory');
@@ -144,7 +144,7 @@ describe('what the first step says of the PC', () => {
     expect(wslOf(facts([{ ...guided(false), guided: null }]))).toBeNull();
     expect(wslOf(facts([guided(false)]))).toEqual({ done: false, found: null, backends: ['vllm'] });
     expect(wslOf(facts([guided(true)]))).toEqual({ done: true, found: 'WSL 2.6 with Ubuntu 24.04', backends: ['vllm'] });
-    // WIN-251: vLLM installed natively and answering, and the row still said "Nur für vLLM nötig".
+    // VLLM installed natively and answering, and the row still said "Nur für vLLM nötig".
     expect(wslOf(facts([guided(false)]), new Set(['vllm']))).toBeNull();
   });
 

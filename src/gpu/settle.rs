@@ -1,4 +1,4 @@
-//! The release wait of a stopped model whose holding the board does not report (WIN-192).
+//! The release wait of a stopped model whose holding the board does not report.
 //!
 //! `nvidia-smi` under the Windows display driver model (WDDM) names a process that uses the card
 //! and lists no memory for it, so a stop has no figure of what the model held and the release

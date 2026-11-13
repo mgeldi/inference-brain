@@ -1,5 +1,5 @@
 // The setup's last step names the model it set up. An app's request can switch the port to another
-// model while the setup's first start loads (WIN-221); the step then says that the model it set up
+// model while the setup's first start loads; the step then says that the model it set up
 // was stopped, instead of reading "<other model> is running" as if that one had been set up.
 import type { ModelRow } from '../../api';
 

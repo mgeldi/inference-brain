@@ -6,7 +6,7 @@
 // system rail shows the model's part and, where the host reports its memory in use
 // (`memory_used_mib`, FT1), the other apps' part beside it, as the sidebar meter does. A bar whose
 // figure is missing is absent, never a zero and never a guess. The disk rail names its source: the
-// kernel's measured mapping where the daemon read one (Task AA4), the arithmetic of the file's size
+// kernel's measured mapping where the daemon read one, the arithmetic of the file's size
 // where it answered `null`.
 import { Card, CardHeader } from '../../components/ui/Card';
 import { InfoBubble } from '../../components/ui/InfoBubble';
@@ -42,7 +42,7 @@ export function MemoryCard({ gpu, gpuName, pools, hasModel, context, showContext
   const { t, format } = i18n;
   const plain = useAppState((state) => (state.prefs?.mode ?? 'simple') === 'simple');
   const gb = (mib: number): string => format.number(toGb(mib), 1);
-  // The legend's figures add up to the head (WIN-290): rounded together, not each on its own.
+  // The legend's figures add up to the head: rounded together, not each on its own.
   const summed = (segments: readonly (Omit<RailSegment, 'valueText'> & { readonly mib: number })[]): RailSegment[] => {
     const tenths = tenthsOf(segments.map((segment) => segment.mib));
     return segments.map((segment, index) => ({ kind: segment.kind, amount: segment.amount, label: segment.label, valueText: format.number(tenths[index] ?? 0, 1) }));
@@ -78,7 +78,7 @@ export function MemoryCard({ gpu, gpuName, pools, hasModel, context, showContext
         ]);
   const ramMib = pools.ram === null ? 0 : pools.ram.modelMib + (pools.ram.othersMib ?? 0);
 
-  // The disk row has two sources, and the words say which one is shown (Task AA4): where the daemon
+  // The disk row has two sources, and the words say which one is shown: where the daemon
   // read the backend's memory map, the figure is measured — the model's mapped files less the part
   // of them that stands in RAM now — and the caption states the mapped size it stands against.
   // Where the daemon answered `null`, the older arithmetic of the file's size stands. The two are
@@ -197,7 +197,7 @@ export function MemoryCard({ gpu, gpuName, pools, hasModel, context, showContext
               summary={`${t('home.memory.context')}: ${tokens(peak)} ${t('home.memory.contextValue', { total: tokens(total) })}`}
             />
           ) : plain ? null : (
-            // The Simple view has no row that only says nothing was reported (WIN-296).
+            // The Simple view has no row that only says nothing was reported.
             <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
               <span className="flex items-center gap-1.5 text-fg-2">
                 {t('home.memory.context')}

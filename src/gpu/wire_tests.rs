@@ -32,7 +32,7 @@ fn old_sample_json(
         // Task UI7: the shape grew this key beside the device memory. The oracle is the old
         // builder plus every key the document has gained since, so a new one is added here whole.
         "model_rss_mib": model_rss_mib(model_pid),
-        // Task AA4: the two figures of the model's mapped files, read of the kernel's `smaps`.
+        // The two figures of the model's mapped files, read of the kernel's `smaps`.
         "model_mapped_mib": mapping.map(|read| read.mapped),
         "model_disk_only_mib": mapping.map(|read| read.disk_only),
         "approval_pid": approval_pid,

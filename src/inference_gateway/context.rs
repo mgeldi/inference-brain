@@ -7,13 +7,13 @@
 //! request was admitted under — the host asks under its own lock, so a stale request is refused
 //! before it changes any state. It carries one more thing: the handle of that body's reservation,
 //! which is what the peak of the host's parse is charged to, on top of the body's bytes and
-//! against the same cap and the same share of the address (BC-13). The handle is not a second
+//! against the same cap and the same share of the address. The handle is not a second
 //! reservation: a request has one place in the budget.
 //!
 //! The host asks the body what it will cost ([`ContextRequest::count`], one pass over the bytes
 //! that builds no tree) and takes the room for that counted peak ([`ContextRequest::room`],
 //! [`ParseRoom`]) **before** anything is built from them — and only **where the host will build a
-//! tree at all** (R-M3-54): the launch and caching decision comes first, and a request the archive
+//! tree at all**: the launch and caching decision comes first, and a request the archive
 //! does not serve is charged as the body it is and asked for no tree room. A body whose peak the
 //! budget will not pay for is answered the 503 of a full budget, and stands up no tree, no
 //! canonical text and no digest chain. A body the count **refuses** — one that is not a single
@@ -52,7 +52,7 @@ pub(crate) struct ContextRequest {
     /// The admission state `epoch` belongs to.
     pub(crate) admission: Hibernation,
     /// The handle of the reservation that holds this body's bytes: what the tree the host parses
-    /// from `body` is charged to, for as long as that tree lives (BC-13).
+    /// from `body` is charged to, for as long as that tree lives.
     pub(crate) allowance: Allowance,
 }
 
@@ -66,7 +66,7 @@ impl ContextRequest {
     /// The one pass over this request's body: what a parse of it costs, counted from its shape.
     /// It builds **no tree**, which is the whole of why it can run **before** the money is
     /// promised; its reader's own scratch is bounded by the body's bytes, which are reserved
-    /// already (M-N1). It is the same read of the bytes every part of the preparation is charged
+    /// already. It is the same read of the bytes every part of the preparation is charged
     /// from — the host's tree, the archive's identity, and the copy a splice makes. The pass is
     /// the same reading `from_slice` does — the one value, and only blank space behind it — so a
     /// body that is not one JSON document comes back as [`CountError`], and the preparation
@@ -77,11 +77,11 @@ impl ContextRequest {
     }
 
     /// The room for the counted peak of this request's preparation, charged on top of the bytes
-    /// the gateway already holds for its body. Only the preparation that **will** parse asks
-    /// (R-M3-54). `Ok` carries the parts of it ([`ParseRoom`]), each given back at the end of what
+    /// the gateway already holds for its body. Only the preparation that **will** parse asks.
+    /// `Ok` carries the parts of it ([`ParseRoom`]), each given back at the end of what
     /// it pays for. `Err` is the budget saying there is no room for the peak: the host builds
     /// **no tree at all**, the request is not forwarded, and the answer is the 503 of a full
-    /// budget with its `Retry-After: 1` (BC-13). A refusal of the room takes nothing, so the
+    /// budget with its `Retry-After: 1`. A refusal of the room takes nothing, so the
     /// body's own reservation stands where it was.
     pub(crate) fn room(&self, counted: &Counted) -> Result<ParseRoom, GatewayError> {
         self.allowance.room(counted)
@@ -97,7 +97,7 @@ impl ContextRequest {
 pub(crate) struct ContextPrepared {
     /// The launch and the identity, **shared** with the archive's live context: the answer that
     /// rides the completion and the `Active` the archive keeps are one context, and a clone of
-    /// either holds no bytes the charge does not name (R-M3-56).
+    /// either holds no bytes the charge does not name.
     conversation: Option<(CacheLaunch, std::sync::Arc<RequestContext>)>,
     /// The room of the counted peak that lives as long as this answer does.
     identity: Option<ParseCharge>,

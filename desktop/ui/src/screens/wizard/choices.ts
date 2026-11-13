@@ -83,7 +83,7 @@ export function entriesOf(recipes: readonly Recipe[], fits: Readonly<Record<stri
 
 /**
  * The cards of the step after the person chose `engine` on the engine step: only what that engine
- * runs, its models on this PC and its suggestions (WIN-254). Every card when no engine was chosen.
+ * runs, its models on this PC and its suggestions. Every card when no engine was chosen.
  */
 export function entriesFor(recipes: readonly Recipe[], fits: Readonly<Record<string, RecipeFit>>, rows: readonly ModelRow[], engine: string | null): readonly Entry[] {
   if (engine === null) return entriesOf(recipes, fits, rows);

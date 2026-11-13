@@ -1,5 +1,5 @@
 //! What the recommended setup puts on the wire, written once by the Rust types and read by the
-//! window's own schema (T-09Z3).
+//! window's own schema.
 //!
 //! The request is `setup_pair`'s argument, and the progress is `setup` of the driver job in the
 //! product snapshot's `jobs`. The window reads both with tolerant schemas (`api/pairs.ts`), and a

@@ -1,4 +1,4 @@
-//! A model split over several files, offered as the one model it is (WIN-222). Large GGUF
+//! A model split over several files, offered as the one model it is. Large GGUF
 //! repositories publish every quant in parts (`Model-Q4_K_M-00001-of-00003.gguf`, often in a folder
 //! of its own), and the picker listed each part as "not a complete model": a repository of split
 //! quants offered nothing, and a repository with one unsplit file offered only that one.

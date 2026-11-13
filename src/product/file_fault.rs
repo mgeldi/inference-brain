@@ -1,4 +1,4 @@
-//! Whether the model file of a card is a whole GGUF (WIN-210), asked of every shard of a split
+//! Whether the model file of a card is a whole GGUF, asked of every shard of a split
 //! model, and remembered per version of each file so that the catalog summary a window polls reads
 //! a table once per change of the file and not once per poll.
 //!

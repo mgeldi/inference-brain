@@ -1,11 +1,11 @@
 //! `ib gateway <what>`: the operator's doors to the public inference port.
 //!
 //! `ib gateway token` prints the gateway's bearer token — read from the OS keyring — to the
-//! operator's terminal, the one sanctioned door the value passes through (T-043). It is the
+//! operator's terminal, the one sanctioned door the value passes through. It is the
 //! value every peer of the public port must present (R-8), so this is how a person hands it
 //! to a client. The read carries the keyring's patience: a locked store asks its owner.
 //! Nothing is printed when the keyring has no token, and the answer says so in the words a
-//! person can act on (R-M3-48): no daemon has stored one, so there is no value to hand a
+//! person can act on: no daemon has stored one, so there is no value to hand a
 //! client, and a token-mode port whose keyring was unreadable answers 503 to everyone. A
 //! command's failure is `cli::error`; the token never reaches an argument list, a log, a
 //! plan, or a control answer.
@@ -24,7 +24,7 @@ pub(crate) fn gateway(args: &[String]) -> Result<(), CliError> {
             }
             // The keyring answered "no such item": there is no value to print. Anything else is
             // the keyring's own sentence (a locked store, an unreachable service), which names
-            // the door the operator has to fix (R-M3-48).
+            // the door the operator has to fix.
             Err(read) if is_missing(&read) => Err(CliError::NoGatewayToken),
             Err(other) => Err(other.into()),
         },
@@ -49,7 +49,7 @@ fn is_missing(error: &CredentialError) -> bool {
 mod tests {
     use super::*;
 
-    /// R-M3-48: the operator's door names the empty keyring in words that say what to do, and a
+    /// The operator's door names the empty keyring in words that say what to do, and a
     /// keyring that could not be asked keeps its own sentence — neither of them a value. The two
     /// answers are the two variants both stores hand out, so the door tells the Windows operator
     /// "no daemon has stored a token" only when Credential Manager said there is none, and the

@@ -1,4 +1,4 @@
-//! The shared fixtures of the per-engine fit tests, in the module's own `tests.rs` (T-09G3).
+//! The shared fixtures of the per-engine fit tests, in the module's own `tests.rs`.
 //!
 //! Every rule is judged from three things: a **resolved plan** (the row's placement flags, read
 //! the way the estimate reads the cache types), the **artifact** on disk (its bytes, and for a

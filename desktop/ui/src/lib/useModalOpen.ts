@@ -1,6 +1,6 @@
 // Whether a modal layer (a dialog, an alert dialog or a side panel) is open in the window. The toasts
 // read it to stand at the top while one is open: a dialog's footer, with its primary button, is at
-// the bottom right, where the toasts stand otherwise (WIN-212).
+// the bottom right, where the toasts stand otherwise.
 import { useEffect, useState } from 'react';
 
 const OPEN_MODAL = '[role="dialog"][data-state="open"], [role="alertdialog"][data-state="open"]';

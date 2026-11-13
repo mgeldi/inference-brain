@@ -2,7 +2,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 
 import { calls, overflow, push, ready, refuseNext, seriousViolations, settled, shotPath, watch } from './helpers.ts';
 
-// T-09H: the Settings rows that write what they show. Restart now after a new key; the sleep policy
+// The Settings rows that write what they show. Restart now after a new key; the sleep policy
 // (switch, minutes, saved conversations, disk space) written to the daemon one field at a time; load
 // the last model; the electricity price (the daemon's tariff, also read by Activity and the Energy page); the credentials the keyring says it
 // holds; and the badge on default_port. Screenshots go to target/desktop-shots/settings/.
@@ -290,7 +290,7 @@ test.describe('load the last model at once', () => {
     await expect(toggle).toBeEnabled();
     await expect(toggle).not.toBeChecked();
     await expect(last.getByText('Not available yet:')).toHaveCount(0);
-    // AA1: the rule stands as text in the row; the badge marks a change that awaits a restart, and
+    // The rule stands as text in the row; the badge marks a change that awaits a restart, and
     // on load — before the person changed anything — nothing awaits.
     await expect(last.locator('[data-when-applies]')).toHaveText('It applies after the background service restarts.');
     await expect(last.getByText('Restart needed')).toHaveCount(0);
@@ -347,7 +347,7 @@ test.describe('default_port', () => {
 
   test('says it in German', async ({ page }) => {
     await open(page, 'scenario=ready&lang=de&mode=expert');
-    // AA1: no badge on load; the rule is the row's own sentence.
+    // No badge on load; the rule is the row's own sentence.
     await expect(row(page, 'gateway-port').getByText('Beim nächsten Modellstart')).toHaveCount(0);
     await expect(row(page, 'gateway-port').locator('[data-when-applies]')).toHaveText('Wirkt beim nächsten Start eines Modells.');
     await row(page, 'gateway-port').getByRole('textbox').fill('8090');

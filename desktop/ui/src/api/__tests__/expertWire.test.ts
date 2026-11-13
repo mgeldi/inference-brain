@@ -7,7 +7,7 @@ import { ProfileFactsSchema, closesChoice, lockOf } from '../expert';
 import { ProfilePreviewSchema, type KnobEdit } from '../preview';
 import expertWire from '../wire/expert.json';
 
-// T-09U: the Expert view reads two documents of the library: the facts behind the options of a model
+// The Expert view reads two documents of the library: the facts behind the options of a model
 // (`profile_facts`) and the preview over raw arguments that are being typed (`profile_preview` with
 // `args`). `wire/expert.json` is what the library writes for a real catalog of three rows on two
 // builds, and for a row on a build whose program is gone (src/desktop/expert_wire_tests.rs compares it with the library and regenerates it). These

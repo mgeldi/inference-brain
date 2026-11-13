@@ -150,7 +150,7 @@ const fn hid() -> WindowState {
 }
 
 /// A close request on the window named `label`: the main window is hidden to the tray and the
-/// process stays (D-058), also while a stop runs: a person who closes the window to get it out of
+/// process stays, also while a stop runs: a person who closes the window to get it out of
 /// the way must not cut a model's shutdown short, and only the Force stop button does that. Any
 /// other window is left to close for good and answers for nothing: it hides no main window, marks
 /// no stop as over, and above all never asks the process to leave. That request is the main

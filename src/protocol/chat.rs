@@ -1,4 +1,4 @@
-//! What the public port checks of a chat request's `messages` before it forwards it (WIN-191).
+//! What the public port checks of a chat request's `messages` before it forwards it.
 //!
 //! An engine answers an empty list, or a message with a role it does not know, with an invented
 //! text (or a template error) rather than the 400 a client's mistake deserves. The port reads the

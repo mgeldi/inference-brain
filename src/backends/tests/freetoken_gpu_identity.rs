@@ -1,7 +1,7 @@
 //! The speed-history profile of a FreeToken launch when the overlay names a GPU. `--gpu` is a
 //! performance input and in no identity ignore list, so the host setting is part of the launch the
 //! profile id is taken from: setting or changing `gpu` starts a new history for every FreeToken
-//! row (a register entry, T21), and a host without the key keeps the ids it had. The commands are
+//! row (a register entry), and a host without the key keeps the ids it had. The commands are
 //! made machine-independent first, as the identity goldens do, so the ids are the same on every
 //! host of this architecture.
 

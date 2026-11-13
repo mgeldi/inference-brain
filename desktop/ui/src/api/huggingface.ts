@@ -1,4 +1,4 @@
-// The wire shapes of the Hugging Face actions (T-058a): what `SearchModels` answers and what
+// The wire shapes of the Hugging Face actions: what `SearchModels` answers and what
 // `DownloadModel` ends with, as the job's `result`. The Rust half of each is named beside it:
 // `SearchHits`, `RepoHit`, `HubFile`, `QuantFit` and `FileRole` of `src/product/service/hf/`
 // (search.rs, files.rs), and the JSON `done` of `hf/publish.rs` for the download.
@@ -74,7 +74,7 @@ export const HubFileSchema = z.object({
   sha256: maybe(z.string()),
   /**
    * A model split over several files (`hf/splits.rs`): every part in order, the entry's own path being
-   * the first part's. A download fetches every part, the first one last with the row (WIN-222).
+   * the first part's. A download fetches every part, the first one last with the row.
    */
   parts: list(HubPartSchema),
 });

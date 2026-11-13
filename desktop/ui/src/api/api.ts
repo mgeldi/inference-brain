@@ -43,7 +43,7 @@ export class IbError extends Error {
   readonly kind: IbErrorKind;
   /** The word the shell sent beside the refusal, when it sent one; the page branches on it, and never on `message`. */
   readonly shell: string | null;
-  /** The raw argument a `raw_*` refusal names, and the value it refused, for the page's own sentence (WIN-272). */
+  /** The raw argument a `raw_*` refusal names, and the value it refused, for the page's own sentence. */
   readonly argument: { readonly option: string; readonly value: string | null } | null;
 
   constructor(kind: IbErrorKind, message: string, shell: string | null = null, argument: IbError['argument'] = null) {
@@ -70,7 +70,7 @@ export interface IbApi {
   gateway(): Promise<GatewayInfo>;
   /**
    * The credentials the product uses and whether the operating-system keyring holds each, by name,
-   * never by value (T-09H). The keyring may be locked: then the answer says so and no name is known.
+   * never by value. The keyring may be locked: then the answer says so and no name is known.
    */
   credentials(): Promise<CredentialsView>;
   /** Starts a job; its progress arrives as `product` events. */
@@ -79,13 +79,13 @@ export interface IbApi {
   productSnapshot(): Promise<ProductSnapshot>;
   /**
    * Whether another program holds `port` on the loopback, in the family of `address` (the address the
-   * public port is bound on): asked when a port is entered, before it is saved (WIN-220).
+   * public port is bound on): asked when a port is entered, before it is saved.
    */
   portTaken(port: number, address: string): Promise<boolean>;
   /**
    * The name the add dialog proposes for the model file or folder `path`: the one the card gets when
    * the proposal is kept (the header's `general.name`, the library's label, else the file's name
-   * without its quantisation, WIN-175).
+   * without its quantisation).
    */
   modelName(path: string): Promise<string>;
   /** The gateway token. The window never holds it except through `reveal`, for 30 s. */
@@ -114,7 +114,7 @@ export interface IbApi {
   /**
    * What the Engines screen reads beyond the product snapshot (how far a build is tested, whether
    * its program is there, the pinned versions, the guided setup, the offers of newer versions). The
-   * real shell answers it with `engine_facts` and `engine_offers_set` (T-09J); the member is absent on
+   * real shell answers it with `engine_facts` and `engine_offers_set`; the member is absent on
    * a page whose API cannot say, and the screen then says what it cannot tell.
    */
   readonly engines?: EnginesApi;
@@ -154,8 +154,8 @@ export interface IbApi {
    */
   readonly crash?: CrashApi;
   /**
-   * What the Roles screen reads of the day: requests per role name and how the routed switches went
-   * (T-09L). The real shell answers it from `GET /gateway/usage`; the fixture answers the mockup's
+   * What the Roles screen reads of the day: requests per role name and how the routed switches went.
+   * The real shell answers it from `GET /gateway/usage`; the fixture answers the mockup's
    * figures. The member is absent on a page whose API cannot say — an older shell, a fixture scenario
    * without it — and the screen then says what it cannot tell.
    */

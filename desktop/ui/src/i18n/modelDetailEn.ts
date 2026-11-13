@@ -130,7 +130,7 @@ export const modelDetail = {
     vision: 'picture reader',
     placement: 'placement',
   },
-  /** The product's own refusals of a raw argument (WIN-272); an engine's words come raw. */
+  /** The product's own refusals of a raw argument; an engine's words come raw. */
   rawRefusal: {
     raw_listen: '`{option}` is refused: Inference Brain sets the port the engine listens on (a private port at every start). Remove it from the raw arguments.',
     raw_memory: '`{option}` is refused: the memory is set with the Memory control. Remove it from the raw arguments and set it there.',

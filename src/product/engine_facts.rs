@@ -1,7 +1,7 @@
 //! The facts the Engines screen reads beyond the product snapshot: how far each registered build is
 //! known, whether its program is there, the version this release has tried for each engine, the
-//! steps of a guided setup that can be seen from here, and the opt-in for offers of newer versions
-//! (D-047). `desktop/ui/src/api/engines.ts` is the reader of this document; its keys are the keys
+//! steps of a guided setup that can be seen from here, and the opt-in for offers of newer versions.
+//! `desktop/ui/src/api/engines.ts` is the reader of this document; its keys are the keys
 //! below, and `desktop/ui/src/api/wire/engines.json`, written by `engine_facts::wire_tests`, is the proof
 //! that the two halves agree.
 //!
@@ -157,7 +157,7 @@ pub struct EngineBuildFact {
     pub answered_here: bool,
 }
 
-/// The catalog keys that have answered on this PC (WIN-183): a profile of the speed history with
+/// The catalog keys that have answered on this PC: a profile of the speed history with
 /// output tokens — the engine's decode figures, or the output its requests reported
 /// (`reported_output_tokens`), which is all an engine without decode timings gives (FreeToken) and,
 /// counted by the public port, all an engine without figures gives (vLLM,
@@ -214,7 +214,7 @@ pub struct EngineBackendFact {
 /// Everything the Engines screen reads beyond the snapshot.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct EngineFacts {
-    /// The opt-in of D-047: newer, untested versions appear as offers. Off by default.
+    /// The opt-in: newer, untested versions appear as offers. Off by default.
     pub offers_enabled: bool,
     /// Whether the product can name a newer version at all. `false`: the switch has nothing behind
     /// it, however it stands.

@@ -1,4 +1,4 @@
-// The figures of the day the daemon counts (`api/roleUsage.ts`, T-09L): requests per role and the
+// The figures of the day the daemon counts (`api/roleUsage.ts`): requests per role and the
 // routed switches. Read by the page that draws them, again every ten seconds while the window is
 // shown (the pause contract) and once after a role was written. `null` is "this daemon cannot say",
 // and the screen then says so; it never shows a figure it made up.

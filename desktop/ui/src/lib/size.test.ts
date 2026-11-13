@@ -32,7 +32,7 @@ describe('parts that add up to the head (WIN-290)', () => {
     const model = 27.945 * 1024;
     expect(gbFromMib(createI18n('en'), model)).toBe(gbText(createI18n('en'), 27.9));
     expect(tenthsOf([model, 1.83 * 1024])).toEqual([27.9, 1.9]);
-    // WIN-301: the need of 46.84 GB is 46.8 in the line and in the legend, the rest takes the tenth.
+    // The need of 46.84 GB is 46.8 in the line and in the legend, the rest takes the tenth.
     const [need = 0, rest = 0] = tenthsOf([46.84 * 1024, 16.52 * 1024]);
     expect([need, rest]).toEqual([46.8, 16.6]);
     // The first part rounded up leaves the others the tenths that are left of the sum.

@@ -3,8 +3,8 @@
 //! restarts to change mode (`restart_modes`); `runtime_modes` holds the tables.
 //!
 //! A profile is a name and the rows of its table. Three names are built in — `qwen`, `qwen38` and
-//! `qwen40b` — and their rows are Rust consts of `runtime_modes` (R-T096-2). A catalog, and a [user
-//! catalog](super::user_catalog) too, may declare a profile as **data** (R-T096-1), in a table of
+//! `qwen40b` — and their rows are Rust consts of `runtime_modes`. A catalog, and a [user
+//! catalog](super::user_catalog) too, may declare a profile as **data**, in a table of
 //! its own beside the rows:
 //!
 //! ```toml
@@ -32,7 +32,7 @@
 //! and the mode it is about, because the launch trusts what it read: `runtime_modes` builds a
 //! mode's arguments out of these rows. A row's `runtime_mode_profile` resolves against the
 //! built-ins plus the catalog's profiles; a name that is none of them is refused naming the names
-//! that are, and a profile of a built-in name, in any case, is refused (R-T096-2).
+//! that are, and a profile of a built-in name, in any case, is refused.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
@@ -241,7 +241,7 @@ pub(crate) fn build_mode_profiles(
 
 impl DeclaredProfile {
     /// The profile of the table `raw`, with its name checked: a name follows the rules of every
-    /// catalog name, and takes nothing of the built-in set (R-T096-2) in any case, because a
+    /// catalog name, and takes nothing of the built-in set in any case, because a
     /// built-in name is the word of a table this build holds, an override of it would be silent
     /// and `Qwen38` next to `qwen38` is a collision waiting to be misread.
     fn built(name: &str, raw: RawProfile) -> Result<Self, ConfigError> {
@@ -456,7 +456,7 @@ impl Config {
     }
 
     /// Resolves every row's profile name against the built-ins and the profiles this catalog
-    /// declares, and refuses a name neither answers, listing the names (R-T096-2). A row of a
+    /// declares, and refuses a name neither answers, listing the names. A row of a
     /// [user catalog](super::user_catalog) is resolved against the catalog it ends up in, which is
     /// what makes a profile of one file usable by a row of the other.
     pub(crate) fn resolve_runtime_mode_profiles(&mut self) -> Result<(), ConfigError> {

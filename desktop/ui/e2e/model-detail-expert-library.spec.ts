@@ -2,7 +2,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 
 import { overflow, ready, seriousViolations, settled, shotPath, watch } from './helpers.ts';
 
-// T-09U: the Expert view reads the library. The preview over raw arguments that are typed and not
+// The Expert view reads the library. The preview over raw arguments that are typed and not
 // saved lists the arguments no typed field holds, and the facts say what each choice of a setting
 // can be: locked by the engine, by the build with the build that has it (or none), or unknown. The
 // fixture stands in for the shell here (`?facts=sparse` is a library that can tell little); the

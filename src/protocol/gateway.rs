@@ -32,8 +32,8 @@ pub(crate) enum GatewayCode {
     /// 404: the name is not a key, an alias or a served id of this port's catalog.
     ModelNotFound,
     /// 409: the name is a routable model, and the launch does not run it. The word stays, and the
-    /// port no longer answers with it: a routable name the port does not answer for is the switch
-    /// (BC-03), answered by `model_switching` when the port will not drain in time.
+    /// port no longer answers with it: a routable name the port does not answer for is the switch,
+    /// answered by `model_switching` when the port will not drain in time.
     ModelNotServed,
     /// 409: the name is a role, and the model it names cannot be launched in the mode the role
     /// asks for — the name routes, the mode does not (R-7). Asking again changes nothing: the
@@ -55,10 +55,10 @@ pub(crate) enum GatewayCode {
     /// or the switch did not start in its bound.
     ModelSwitching,
     /// 503 with `Retry-After` of the seconds left: the model that is loaded became ready less
-    /// than the dwell ago and is not idle, and the port will not switch it away (BC-20).
+    /// than the dwell ago and is not idle, and the port will not switch it away.
     SwitchDwell,
     /// 503 with `Retry-After: 30`: the port failed to start this model a moment ago, and a
-    /// routed switch to it is refused for the window (BC-21).
+    /// routed switch to it is refused for the window.
     SwitchBackoff,
     /// 503: the daemon is going down.
     ShuttingDown,
@@ -83,26 +83,26 @@ pub(crate) enum GatewayCode {
     /// 503: a native slot mutation needs a backend that is already loaded.
     SlotMutationNeedsLoaded,
 
-    // ---- who may ask, and of what address (T-043, R-1, R-8, R-M3-39)
+    // ---- who may ask, and of what address (R-1, R-8)
     /// 401 with `WWW-Authenticate: Bearer`: no bearer token, or not this port's. Checked after
     /// the head and **before the body is read**, so the body budget is never open to a peer the
     /// port will not serve (R-8: every peer, the clients on this machine included).
     NotAuthorised,
     /// 403: the `Host` names no address of this port — not the bound host, not a loopback name,
     /// not the `host:port` form, not an entry of `gateway_allowed_hosts` — or the `Origin` of a
-    /// request is present and names one. The DNS-rebinding rule (R-M3-39); the gate is
+    /// request is present and names one. The DNS-rebinding rule; the gate is
     /// HTTP/1.1-only, so the header is the whole of what the client claims to be addressed as.
     HostForbidden,
     /// 503 with a `Retry-After` of the whole seconds left in the window, **rounded up** and at
-    /// least 1 (M-2): the routed switches of this gateway have used up
-    /// `[settings].gateway_switch_max_per_minute` (R-M3-38, R-M3-46). The window counts the
+    /// least 1: the routed switches of this gateway have used up
+    /// `[settings].gateway_switch_max_per_minute`. The window counts the
     /// attempts that **start**, once each, taken atomically when a leader opens one; a place is
     /// given back when the host refuses before it stops anything. The request starts nothing and
     /// fences nothing.
     SwitchRateLimited,
     /// 503 with **no** `Retry-After`: the port is in token mode and the daemon holds no token to
     /// compare against, because the OS keyring could not be read, or refused the store of a first
-    /// start (R-M3-48). Nothing was generated and nothing is kept in memory, so every request of
+    /// start. Nothing was generated and nothing is kept in memory, so every request of
     /// this port answers the same way until the operator's keyring works; the words name the
     /// keyring and the remedy, and no answer carries a token.
     GatewayTokenUnavailable,
@@ -119,7 +119,7 @@ pub(crate) enum GatewayCode {
     /// 503 with `Retry-After: 1`: the client's address has as many open connections as it may.
     PeerConnectionsFull,
     /// 503 with `Retry-After: 1`: the slot ledger of this endpoint has all its slots running and
-    /// its line has no place left for this request (R-9, BC-10) — the capacity hint, one second,
+    /// its line has no place left for this request (R-9) — the capacity hint, one second,
     /// because a slot is soon free.
     SlotsFull,
     /// 400: hyper could not parse the request head, so the gateway answered in its place.
@@ -330,7 +330,7 @@ impl fmt::Display for GatewayCode {
 
 wire_enum! {
     /// The word `[settings].gateway_auth` writes and the `GET /gateway` read answers: how the
-    /// public port guards itself. The `off` word is honoured for a loopback bind only (D-003:
+    /// public port guards itself. The `off` word is honoured for a loopback bind only (
     /// LAN exposure is explicit, and a non-loopback bind without a token is not published).
     /// Never the token: the read names the mode; the secret stays in the keyring and in memory.
     GatewayAuthWord {
@@ -355,14 +355,14 @@ pub(crate) struct GatewayDto {
     pub port: u16,
     /// The mode of `[settings].gateway_auth`, as the daemon runs it.
     pub auth: GatewayAuthWord,
-    /// Whether the bind reaches beyond this machine (D-003: true only of a published
+    /// Whether the bind reaches beyond this machine (true only of a published
     /// non-loopback bind, which is a bind with a token).
     pub lan_exposed: bool,
 }
 
 impl Default for GatewayDto {
     /// The state of a daemon that has served no public port (yet): nothing listens, and `auth`
-    /// names the mode the port is **built in** — `token`, the product's default (M-8). The idle
+    /// names the mode the port is **built in** — `token`, the product's default. The idle
     /// read said `off` beside `listening: false`, which is the pair a client reads as an open
     /// port at rest: a mode that is not in force says nothing about a port that is not bound,
     /// while the default is the honest answer for a daemon that has not been told otherwise.
@@ -395,7 +395,7 @@ mod tests {
     }
 
     /// The `GET /gateway` document: five keys, the mode word and the exposure fact, and no
-    /// place a token could ride (T-043).
+    /// place a token could ride.
     #[test]
     fn the_gateway_read_names_the_mode_and_carries_no_token() {
         let doc = crate::protocol::to_value(&GatewayDto {
@@ -415,7 +415,7 @@ mod tests {
             !doc.to_string().contains("token\" : \"synthetic"),
             "the document has no value-shaped token key: {doc}"
         );
-        // M-8: the idle read names the mode the port is built in, not the open one: `off`
+        // The idle read names the mode the port is built in, not the open one: `off`
         // beside `listening: false` is what a client read as an open port at rest.
         let idle = GatewayDto::default();
         assert!(!idle.listening);

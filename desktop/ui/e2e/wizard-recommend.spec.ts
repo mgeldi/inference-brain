@@ -4,7 +4,7 @@ import { THEMES } from '../src/api/fixtureOptions.ts';
 import { PAIR_SCENARIOS } from '../src/api/fixturePairs.ts';
 import { overflow, ready, seriousViolations, settled, shotPath, watch } from './helpers.ts';
 
-// T-09Z3b: the recommendation step of the setup wizard, read-only. The fixture serves the library's
+// The recommendation step of the setup wizard, read-only. The fixture serves the library's
 // lists for a few machines (`?pairs=`, `fixturePairs.ts`); the step words them and shows the top pair, the
 // alternatives with their roles, the pair that is set up by hand, and what was left out. The button that
 // sets a pair up by itself is the shell's (`?pairsetup=`, `fixturePairSetup.ts`; the chain is in

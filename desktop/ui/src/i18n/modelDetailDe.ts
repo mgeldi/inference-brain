@@ -131,7 +131,7 @@ export const modelDetailDe: Catalog['modelDetail'] = {
     vision: 'Bildleser',
     placement: 'Platzierung',
   },
-  /** Die eigenen Ablehnungen eines Roharguments (WIN-272); die Worte einer Engine kommen roh. */
+  /** Die eigenen Ablehnungen eines Roharguments; die Worte einer Engine kommen roh. */
   rawRefusal: {
     raw_listen: '`{option}` geht nicht: Inference Brain legt den Port fest, auf dem die Engine lauscht (bei jedem Start ein eigener). Aus den Rohargumenten entfernen.',
     raw_memory: '`{option}` geht nicht: Das Gedächtnis stellt der Regler „Gedächtnis“ ein. Aus den Rohargumenten entfernen und dort einstellen.',

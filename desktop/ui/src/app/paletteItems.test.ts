@@ -67,7 +67,7 @@ describe('the palette search', () => {
     expect(filterEntries(entries, '').slice(0, MAX_MODEL_RESULTS)).toHaveLength(MAX_MODEL_RESULTS);
   });
 
-  // WIN-230: the palette finds the window's main actions, worded in the window's language.
+  // The palette finds the window's main actions, worded in the window's language.
   const words: ActionWords = {
     start: (model) => `Start ${model}`,
     stop: (model) => `Stop ${model}`,

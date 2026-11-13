@@ -3,8 +3,8 @@
 //! The memory estimate of a row (`launcher::fit`) sizes the KV cache from the model's own layers,
 //! heads and head sizes (`launch::kv_shape`), the same as the OOM preflight of a switch and the
 //! desktop's profile preview do, so that the three state one figure for one launch. The fit of a
-//! Strata, PolyStrata, vLLM or FreeToken row needs **two** more figures of the same artifact
-//! (T-09G3): the bytes of its weights split into the dense part and the routed experts
+//! Strata, PolyStrata, vLLM or FreeToken row needs **two** more figures of the same artifact:
+//! the bytes of its weights split into the dense part and the routed experts
 //! (`model_file::gguf_weights`, from the GGUF's tensor-info table), and the size of the artifact
 //! on disk, which is what the row publishes as `artifact_bytes`.
 //!

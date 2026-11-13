@@ -1,4 +1,4 @@
-//! What model a folder a person picked holds (WIN-211): a Hugging Face model folder
+//! What model a folder a person picked holds: a Hugging Face model folder
 //! (`config.json` beside `*.safetensors`), which the folder engines read, or one GGUF model file,
 //! which the GGUF engines read as a file. The add of a folder reads the answer: a GGUF engine is
 //! given the file inside, and a folder engine is refused with the file named, so a folder that

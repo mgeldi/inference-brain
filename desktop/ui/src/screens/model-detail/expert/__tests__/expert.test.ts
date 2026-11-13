@@ -155,12 +155,12 @@ describe('every_locked_knob_shows_its_reason', () => {
       knobs: [...preview.knobs, { name: 'rope.scaling', knob: 'rope', fields: ['scaling'], value: null, source: null, takes: 'off, linear or yarn', gate: { state: 'locked', reason: 'edit args', link: 'raw-args' } }],
     };
     expect(otherLocked(strange).map((knob) => knob.name)).toEqual(['rope.scaling']);
-    // WIN-215: a setting the launch does not state, locked only because the typed profile has no
+    // A setting the launch does not state, locked only because the typed profile has no
     // place for it, limits nothing and is not listed; once the launch states it, it is.
     const untyped = { name: 'load_mode', knob: 'load', fields: ['mode'], takes: 'a word', gate: { state: 'locked' as const, reason: 'no place', code: 'no_typed_form', link: 'raw-args' } };
     expect(otherLocked({ ...preview, knobs: [...preview.knobs, { ...untyped, value: null, source: null }] })).toEqual([]);
     expect(otherLocked({ ...preview, knobs: [...preview.knobs, { ...untyped, value: 'mmap', source: 'raw' as const }] }).map((knob) => knob.name)).toEqual(['load_mode']);
-    // WIN-257: nor one whose value is the engine's own default (PolyStrata listed 18 for a bare row).
+    // Nor one whose value is the engine's own default (PolyStrata listed 18 for a bare row).
     expect(otherLocked({ ...preview, knobs: [...preview.knobs, { ...untyped, value: '0', source: 'default' as const }] })).toEqual([]);
     const row = rowGate({ ...preview, knobs: preview.knobs.map((knob) => (knob.name === 'kv.k' ? { ...knob, gate: { state: 'locked' as const, reason: 'because', link: 'engines' } } : knob)) }, ROW_KNOBS.kv);
     expect(row).toEqual({ kind: 'locked', reason: 'because', link: 'engines' });

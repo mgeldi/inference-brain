@@ -16,9 +16,9 @@ export function gbText(i18n: I18n, gb: number): string {
  * Parts in MiB as GB to one decimal that add up to their sum rounded the same way. The first part,
  * the model's where there is one, keeps its own rounding: it is the figure the window says of the
  * model in words beside the legend ({@link gbFromMib}), and a legend that moved it read "Modell
- * 28,0" over "hält gerade 27,9" (WIN-302). The tenths left of the rounded sum go to the other parts,
+ * 28,0" over "hält gerade 27,9". The tenths left of the rounded sum go to the other parts,
  * each rounded down and the rest to the largest remainders. A legend whose parts were rounded each
- * on its own read "30,2" over "27,8 + 2,5" (WIN-290).
+ * on its own read "30,2" over "27,8 + 2,5".
  */
 export function tenthsOf(partsMib: readonly number[]): number[] {
   const scaled = partsMib.map((mib) => (Math.max(0, mib) / MIB_PER_GIB) * 10);

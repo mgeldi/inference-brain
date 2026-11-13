@@ -44,7 +44,7 @@ const WORDS_STEP = 1000;
  * dropped. With a `ceiling` (the longest memory the model reads as the row sets it up: the length
  * its file states, widened by a rope scaling of the row), the ladder stops past it are left out and
  * the ceiling itself is a stop: a longer memory reserves its cache on the card while the engine
- * caps every slot at the ceiling anyway (WIN-214). A given value past the ceiling (the row's own,
+ * caps every slot at the ceiling anyway. A given value past the ceiling (the row's own,
  * or the running launch's) stays reachable.
  */
 export function stopsFor(extra: readonly (number | null)[], ceiling: number | null = null): readonly number[] {

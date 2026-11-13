@@ -1,4 +1,4 @@
-// WIN-214: a Qwen3 0.6B file states 40K, the slider offered 256K, the launch reserved the whole card
+// A Qwen3 0.6B file states 40K, the slider offered 256K, the launch reserved the whole card
 // while the engine capped every slot at 40K, the verdict said "Tight" for a launch that needs more
 // than is free, and a preset said "partly in RAM ⚠ 0.0 GB". The slider stops at the model's ceiling,
 // and the words follow the figures.

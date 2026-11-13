@@ -3,9 +3,9 @@
 //! cache of an earlier launch is refreshed on a blocking thread through the host trait. From a view
 //! that has rows, the request's `model` is read (a top-level scan of the scalars the gateway owns,
 //! never a body tree, and only for a body that is JSON), resolved to a row — a key, an alias, the
-//! id a server reports, and a **role name**, in that order (BC-08) — spliced into the body the
+//! id a server reports, and a **role name**, in that order — spliced into the body the
 //! backend gets, and answered: 404 with the public list for a name of none of those four, the
-//! switch for a routable name this port does not answer for (BC-03) with the role's mode riding it,
+//! switch for a routable name this port does not answer for with the role's mode riding it,
 //! 409 `mode_not_applied` for a role mode the model cannot apply (R-7), 400 for a body that names two
 //! models or a JSON body that cannot be read, and the `code` word beside the `message` and the
 //! `type` of every refusal. An empty body, and a body of a content type that is not JSON — one of
@@ -45,7 +45,7 @@ use crate::testkit::TempDir;
 use std::io::Write;
 use std::sync::mpsc::Receiver;
 
-/// The second the fixture catalog was loaded, as a view's `created` (R-M3-27): a fixed synthetic
+/// The second the fixture catalog was loaded, as a view's `created`: a fixed synthetic
 /// number, so a test reads the row's value against the view it was published from. The daemon's
 /// own wall clock is checked where the view is built (`supervisor::gateway_host`).
 pub(super) const CREATED: u64 = 1_700_000_000;
@@ -92,7 +92,7 @@ pub(super) fn idle_view(epoch: u64, version: u64) -> Arc<RoutingView> {
     })
 }
 
-/// One row of the family catalog (R-M3-59): `alpha` and `beta` report under the shared served
+/// One row of the family catalog: `alpha` and `beta` report under the shared served
 /// id `fam`, and `gamma` under its own. Plain rows: one slot, no roles, no modes — the family
 /// rule is a rule about **names**, and the fixture states only what the rule reads.
 pub(super) fn family_row(key: &str, id: &str, serving: &str, default: &str) -> RoutingModel {
@@ -131,7 +131,7 @@ pub(super) fn family_view(
 }
 
 /// The rows of the family catalog, the row named by `preferred` (if any) aliasing the shared
-/// id `fam` beside its own alias: the alias names the family's preferred member (R-M3-59b).
+/// id `fam` beside its own alias: the alias names the family's preferred member.
 fn family_rows(serving: &str, default: &str, preferred: Option<&str>) -> Vec<RoutingModel> {
     let row = |key: &str, id: &str| {
         let mut model = family_row(key, id, serving, default);
@@ -160,7 +160,7 @@ pub(super) fn family_view_value(version: u64, serving: &str, default: &str) -> R
     }
 }
 
-/// The family catalog with a **preferred member** (R-M3-59b): the row `preferred` aliases the
+/// The family catalog with a **preferred member**: the row `preferred` aliases the
 /// shared id `fam`, so the family name resolves to that member. The same view a switch
 /// publishes, whose epoch the host stamps with the launch it installs.
 pub(super) fn preferred_family_view_value(
@@ -195,7 +195,7 @@ pub(super) fn preferred_family_view(
 
 /// The routable row of `alpha`, the loaded one of the fixture catalog: one slot, and nothing to
 /// derive a pool ability from. Its role names the model and asks no mode: the plain shape of a
-/// role, which is routed to this row's key (BC-08).
+/// role, which is routed to this row's key.
 pub(super) fn alpha_row(loaded: bool) -> RoutingModel {
     RoutingModel {
         key: "alpha".to_owned(),
@@ -283,8 +283,7 @@ pub(super) fn role_mode_view(epoch: u64) -> Arc<RoutingView> {
 /// The same catalog with the launch of `alpha` in the mode `running`: the pair the fixture's gate
 /// remembers, the pair the host knows its launch by, and the row the view names loaded. The peek
 /// of `switching` and the dwell of the gate read this pair, so a fixture whose gate runs the model
-/// its view resolves is a fixture where a mode change of that model is a switch the test can see
-/// (R-M3-34).
+/// its view resolves is a fixture where a mode change of that model is a switch the test can see.
 pub(super) fn role_mode_view_running(epoch: u64, running: Option<&str>) -> Arc<RoutingView> {
     Arc::new(RoutingView {
         version: 1,
@@ -300,7 +299,7 @@ pub(super) fn role_mode_view_running(epoch: u64, running: Option<&str>) -> Arc<R
 /// `alpha` — in the mode `running`, the host knows its launch by that pair, and a switch publishes
 /// the view of a launch in the role's mode. This is the pairing the daemon has; a gate that names
 /// a model no view resolves answers the pre-switch peek nothing and lets a mode change through it
-/// (R-M3-34, review C1).
+/// (review C1).
 pub(super) fn role_mode_fixture(running: Option<&str>) -> HostFixture {
     let (host, admission, clock, public, private, gateway) =
         host_fixture_holding(Limits::DEFAULT, "alpha", running);
@@ -527,7 +526,7 @@ fn a_nameless_request_means_the_default_of_the_catalog() {
     );
 }
 
-/// R-M3-59: a shared served id is a **family name**. While a row of the family runs, a request
+/// A shared served id is a **family name**. While a row of the family runs, a request
 /// naming it is served by the model that runs: no switch, no mode change. The name is already
 /// the routed id, so the body reaches the backend byte for byte, and the answer's identity is
 /// verified against the family id as against any other served id.
@@ -568,7 +567,7 @@ fn a_shared_served_id_is_served_by_the_model_that_runs() {
     wait_for_release(&admission, "the family request to release admission");
 }
 
-/// R-M3-59: while a row **outside** the family runs, a request naming the shared id resolves to
+/// While a row **outside** the family runs, a request naming the shared id resolves to
 /// the catalog's default when that row shares the id: the switch of BC-03 to it, carrying no
 /// mode (a served id asks for none).
 #[test]
@@ -608,7 +607,7 @@ fn a_shared_served_id_switches_to_the_default_when_a_stranger_runs() {
     assert_eq!(admitted_after, 0, "the served request released its place");
 }
 
-/// R-M3-59: when the model that runs is outside the family **and** the catalog's default is
+/// When the model that runs is outside the family **and** the catalog's default is
 /// outside it, the family name answers nothing: 404 `model_not_found` with the public list
 /// beside it. The list carries the shared id once, as the entry of its first row (nothing of the
 /// family runs and nothing answers it), which is how a client learns the names it may send.
@@ -647,7 +646,7 @@ fn a_shared_served_id_is_404_when_the_default_does_not_share_it() {
     assert_eq!(admitted(&admission), 0, "a refusal never entered the queue");
 }
 
-/// R-M3-59b: the shared id is aliased by the family's preferred member, and another member
+/// The shared id is aliased by the family's preferred member, and another member
 /// of the family runs: a request naming the id is served by the member that runs, with **no
 /// switch** and no splice — the alias only says which member the switch takes while a
 /// stranger runs.
@@ -694,7 +693,7 @@ fn a_family_name_with_a_preferred_member_is_served_by_the_model_that_runs() {
     wait_for_release(&admission, "the family request to release admission");
 }
 
-/// R-M3-59b: while a row **outside** the family runs, the name of the family switches to its
+/// While a row **outside** the family runs, the name of the family switches to its
 /// **preferred member** — the row that aliases the shared id — in place of the catalog's
 /// default. The default of the family here is `beta`, which the switch does not take:
 /// `alpha` is the member the alias names.
@@ -834,7 +833,7 @@ fn a_model_without_the_field_is_forwarded_unchanged() {
 /// A name the port does not have is refused with a 404, the machine-readable code, and the public
 /// rows of the models a client can name. Nothing of the request reaches the backend, and it never
 /// asks for a place in the queue. The refused name is one of **none** of the four tiers: a key, an
-/// alias, a served id and a role name all route (BC-08), and the list the refusal is answered with
+/// alias, a served id and a role name all route, and the list the refusal is answered with
 /// names the role names among the names a client may send.
 #[test]
 fn a_request_naming_an_unknown_key_is_refused_with_the_list() {
@@ -887,7 +886,7 @@ fn a_request_naming_an_unknown_key_is_refused_with_the_list() {
         );
     }
 
-    // A role name is not one of these any more (BC-08): the port routes it to the model the role
+    // A role name is not one of these any more: the port routes it to the model the role
     // names, which is the request of `a_role_name_in_the_request_routes_to_its_model`. The name
     // this leg pins is one of none of the four kinds — no key, no alias, no served id, no role.
     let role = post(
@@ -1394,7 +1393,7 @@ fn a_spliced_body_pays_for_its_copy_in_the_budget() {
     // The whole request's standing number: the body read, the copy the splice makes of it with
     // the served id written in (`Plan::cost`: the body's bytes and the id's text), the guard of
     // the host's step — which holds **the spliced bytes**, the body it parses — and the counted
-    // peak of the parse of those bytes (R-M3-52). The bound below is that number minus one byte:
+    // peak of the parse of those bytes. The bound below is that number minus one byte:
     // the step that crosses it is the copy, and it is refused with the copy never made.
     let value = r#""served-alpha""#.len();
     let spliced = r#"{"model":"served-alpha","prompt":"hi"}"#;
@@ -1404,7 +1403,7 @@ fn a_spliced_body_pays_for_its_copy_in_the_budget() {
     let standing = body.len() + (body.len() + value) + spliced.len() + peak;
     // The host of these two tests prepares a conversation, so the counted peak of the tree it
     // parses is part of the standing number — and it is asked for that room only **because** the
-    // host will build the tree (R-M3-54).
+    // host will build the tree.
     let tree = TempDir::new("spliced-tree");
     let (host, admission, _clock, public, _private, gateway) = host_fixture_with(Limits {
         body_budget: standing - 1,
@@ -1491,7 +1490,7 @@ fn a_splice_of_a_body_of_many_members_is_charged_what_it_allocates() {
     // backend is never dialled.
     // The host of these two tests prepares a conversation, so the counted peak of the tree it
     // parses is part of the standing number — and it is asked for that room only **because** the
-    // host will build the tree (R-M3-54).
+    // host will build the tree.
     let tree = TempDir::new("spliced-tree");
     let (host, admission, _clock, public, _private, gateway) = host_fixture_with(Limits {
         body_budget: two - 1,
@@ -1629,7 +1628,7 @@ fn a_refusal_json_carries_a_machine_readable_code() {
         gateway.publish_routing_view(routable_view(admission.epoch()));
         // A request **running** on the model holds the fence in `Draining`, so the quiet-endpoint
         // rule never lets the switch start and the routed request is answered by the bound running
-        // out. A ticket that is only queued is no work to drain (R-M3-24): it waits for the
+        // out. A ticket that is only queued is no work to drain: it waits for the
         // switch's outcome, and the drain does not stop for it.
         let mut holding = admission
             .admit(public)
@@ -2041,7 +2040,7 @@ fn the_request_model_is_read_without_a_full_parse() {
         SlotPin::Named(3),
         "the slot the gateway owns is read the same way"
     );
-    // R-M3-44: the shapes of an `id_slot` the port must tell apart, read at the edge. Only `-1` is
+    // The shapes of an `id_slot` the port must tell apart, read at the edge. Only `-1` is
     // the client's word for "you choose": every other negative is a value the launch has no slot
     // for, and the port writes nothing into the body that carries it.
     for (body, named) in [
@@ -2220,7 +2219,7 @@ pub(super) fn stopped_fixture() -> (Arc<FakeHost>, Hibernation, Port, Port, Arc<
 
 /// The role names of the catalog route: a request whose `model` is a role name resolves to the row
 /// that owns the role, in the catalog's order — a key, then an alias, then the served id, then a
-/// role name — and is spliced to the id that row's backend serves (BC-08). The role is the
+/// role name — and is spliced to the id that row's backend serves. The role is the
 /// client's name for a job, not a name of a model: the wire never carries it.
 #[test]
 fn a_role_name_in_the_request_routes_to_its_model() {
@@ -2298,7 +2297,7 @@ fn a_role_mode_the_backend_cannot_apply_is_refused() {
     budget_is_empty_again(&gateway, "the refused role-mode request");
 }
 
-/// The role's mode rides the switch (R-7, BC-08, R-M3-34): a role that names the model this port
+/// The role's mode rides the switch (R-7): a role that names the model this port
 /// answers for, in a mode the running launch is not in, is the switch of that model **into that
 /// mode** — the same fence, the same drain, one host call carrying the mode, and the launch that
 /// lands runs it. The fixture's gate runs `alpha`, the model the view resolves, in no mode: this is
@@ -2500,7 +2499,7 @@ fn a_role_asking_the_mode_the_launch_runs_switches_nothing() {
     budget_is_empty_again(&gateway, "the request of the running pair");
 }
 
-/// The peek reads the pair in every phase a launch is coming up in (R-M3-34, review C1: one test
+/// The peek reads the pair in every phase a launch is coming up in (review C1: one test
 /// per phase): `alpha` is `Loading` **in the mode the role asks** — the launch of the pair is
 /// on its way — so the request of that role takes no fence, asks the host nothing, and is served
 /// by the launch when it becomes ready.

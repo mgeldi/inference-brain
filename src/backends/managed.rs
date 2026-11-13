@@ -3,7 +3,7 @@
 //! every start), the memory (the row's `context`, which the adapter writes and
 //! after which it drops every other context option of the row), and the model file (the row's
 //! `file`). A raw argument for one of them is dropped or rewritten at the start, so the window that
-//! accepted it would show a launch that does not run (WIN-225).
+//! accepted it would show a launch that does not run.
 //!
 //! The host option is not one of them: the start reads it as the host the gateway's public port
 //! binds (`Listen::public_host`), so `--host 0.0.0.0` in the raw arguments is how the port is made

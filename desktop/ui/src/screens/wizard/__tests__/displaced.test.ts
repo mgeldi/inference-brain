@@ -1,4 +1,4 @@
-// WIN-221: a setup whose first start an app's request interrupted ended on "<other model> is
+// A setup whose first start an app's request interrupted ended on "<other model> is
 // running". The last step names the model it set up and says it was stopped.
 import { describe, expect, it } from 'vitest';
 

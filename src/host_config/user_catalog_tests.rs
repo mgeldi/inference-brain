@@ -811,7 +811,7 @@ fn the_directory_of_a_test_process_can_never_be_created_and_a_load_creates_nothi
     );
 }
 
-// ---- runtime mode profiles declared as data (T-096) -----------------------------------------
+// ---- runtime mode profiles declared as data -----------------------------------------
 /// The table of a profile named `name`, with one mode row.
 fn profile_table(name: &str) -> String {
     format!(

@@ -236,7 +236,7 @@ server.serve_forever()
                 .unwrap()
         );
         // The launch can no longer export into an accounted archive, so it sleeps as a backend
-        // without an exporter: the default policy unloads it, to be reloaded cold (WIN-218).
+        // without an exporter: the default policy unloads it, to be reloaded cold.
         assert_eq!(
             admission.target().unwrap().restore_mode,
             crate::hibernation::RestoreMode::ColdReload
@@ -265,7 +265,7 @@ server.serve_forever()
                 model: FALLBACK_MODEL_KEY.into(),
                 preset: "balanced".into(),
                 port: Some(Port::from(1)),
-                // One slot: only such a launch exports its conversations (WIN-218).
+                // One slot: only such a launch exports its conversations.
                 extra_args: vec!["--parallel".into(), "1".into()],
             },
         )
@@ -338,7 +338,7 @@ server.serve_forever()
                 model: FALLBACK_MODEL_KEY.into(),
                 preset: "balanced".into(),
                 port: Some(Port::from(1)),
-                // One slot: only such a launch exports its conversations (WIN-218).
+                // One slot: only such a launch exports its conversations.
                 extra_args: vec!["--parallel".into(), "1".into()],
             },
         )
@@ -451,7 +451,7 @@ mod conversation_archive_phase {
     }
 }
 
-/// WIN-182: an idle daemon (how the app starts it, after a Quit too) parks the model its endpoint
+/// An idle daemon (how the app starts it, after a Quit too) parks the model its endpoint
 /// answers for, so the first request loads it instead of being refused as an explicit stop.
 mod idle_park {
     use super::super::*;
@@ -504,7 +504,7 @@ mod idle_park {
     }
 }
 
-/// WIN-197: a launch that exits before it became ready is a start that failed. Under the default
+/// A launch that exits before it became ready is a start that failed. Under the default
 /// `stay_stopped` policy the endpoint does not refuse every request until an explicit start: it
 /// parks the fallback model, so the next request loads it as a wake does.
 mod failed_load {

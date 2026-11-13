@@ -1,4 +1,4 @@
-//! The diagnostic package (T-05D): what may never be in it, what must be, and how it lands on
+//! The diagnostic package: what may never be in it, what must be, and how it lands on
 //! disk. The fixture is a product root, a catalog with a credential reference and secret-shaped
 //! arguments, a log with a resolved keyring value and a token-shaped header, and a supervisor that
 //! answers the package's reads and keeps every request line it saw.

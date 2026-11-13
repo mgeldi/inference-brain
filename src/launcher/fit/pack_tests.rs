@@ -1,6 +1,6 @@
 //! The Pack rule's verdicts: Strata and PolyStrata rows, judged by the dense part on the card,
 //! the KV window the engine keeps there, the reserve it leaves free, the draft head, and the
-//! routed experts in its cache or in system memory (T-09G3).
+//! routed experts in its cache or in system memory.
 //!
 //! The figures come from a **resolved plan** (the row's placement flags, read the way the
 //! estimate reads the cache types) and a synthetic GGUF on disk whose tensor-info names the
@@ -140,7 +140,7 @@ fn a_strata_launch_whose_experts_the_card_cannot_hold_verdicts_system_memory() {
 
 #[test]
 fn what_a_pack_row_needs_on_the_card_does_not_move_with_the_model_that_runs() {
-    // WIN-292: the wizard, the card bar and the model page said 29,9, 28,9 and 28,2 GB for one
+    // The wizard, the card bar and the model page said 29,9, 28,9 and 28,2 GB for one
     // row, depending on which model ran. The parts are placed on the card emptied less its screen
     // reserve, whatever is free now and whoever holds it; the verdict is still the live one.
     let temp = TempDir::new("fit-pack");

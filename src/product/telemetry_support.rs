@@ -1,5 +1,5 @@
 //! What a backend kind declares about its request telemetry, stated for every kind in the product
-//! snapshot (T-094, `BackendSupport::request_telemetry`).
+//! snapshot (`BackendSupport::request_telemetry`).
 //!
 //! `GET /status` names the declaration of the model that runs (`request_telemetry.source` or
 //! `.gap`), and `ib doctor` prints it per catalog row. Both read `backend_kind::telemetry`; this is

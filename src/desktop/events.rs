@@ -4,7 +4,7 @@
 //! forwards every [`DesktopEvent`] it is given on the channel [`DesktopEvent::channel`] names, with
 //! the bare payload [`DesktopEvent::payload`] writes — the shapes the webview's schemas read
 //! (`desktop/ui/src/api/schemas.ts`), pinned by `fixture_contract_tests`. The five kinds are the
-//! whole vocabulary of Task 2: the dashboard, the product jobs, the state of the connection, what
+//! whole vocabulary: the dashboard, the product jobs, the state of the connection, what
 //! the shell did to the window, and a notice a person should hear about. The countdown of a quit
 //! is the shell's own (`ib://quit-progress`): the shell started the quit and knows when.
 //!
@@ -164,7 +164,7 @@ pub enum Notice {
     /// A poll answered with nothing usable; the last snapshot stays on screen.
     PollFailed { message: String },
     /// A download ended with its verified file in the models folder and no row for it in the
-    /// catalog (T-09Q): `job` is the download, `file` the file's name without its folders. Told
+    /// catalog: `job` is the download, `file` the file's name without its folders. Told
     /// once per job by the core, whatever the window did in between; the library's words (which
     /// can hold the catalog's path) are not part of it.
     DownloadNotAdded { job: String, file: String },

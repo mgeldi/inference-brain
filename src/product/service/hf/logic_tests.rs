@@ -518,7 +518,7 @@ fn a_repository_of_draft_models_alone_offers_them_as_models() {
 
 #[test]
 fn an_eagle_head_is_a_helper_and_never_a_quant_of_the_model() {
-    // WIN-171: ggml-org/gpt-oss-20b-GGUF lists two EAGLE3 draft heads beside the model, and the
+    // Ggml-org/gpt-oss-20b-GGUF lists two EAGLE3 draft heads beside the model, and the
     // picker offered them as "Q8_0" and "BF16" versions of gpt-oss 20B.
     let files = listing(&json!({ "siblings": [
         sibling("gpt-oss-20b-MXFP4.gguf", 12),

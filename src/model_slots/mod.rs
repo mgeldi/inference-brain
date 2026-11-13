@@ -304,7 +304,7 @@ fn last_kv_switch(args: &[String], pooled: &[&str], separate: &[&str]) -> Option
 /// there is none and the engine's own default is one slot. llama.cpp runs four slots when `-np`
 /// is absent (`default_when_absent`), so its launch without `-np` is not one slot: its runtime
 /// shows four slots, and the single-slot proof of a hibernation request would refuse every
-/// request (WIN-218). A value that is not a number is not one slot. A count of one is one slot on
+/// request. A value that is not a number is not one slot. A count of one is one slot on
 /// every backend, however it spells zero (Strata's `0` and `1` both run one request at a time).
 pub(crate) fn is_single_slot(args: &[String], capability: ParallelSlotsCapability) -> bool {
     let mut parallel = Some(
@@ -813,7 +813,7 @@ args = ["--parallel", "4"]
             assert!(launch_is_multi_slot(&command), "{key}");
 
             // The restore mode `remember_hibernation_launch` assigns when the backend has a
-            // native conversation cache but this launch cannot use it: a cold reload (WIN-218).
+            // native conversation cache but this launch cannot use it: a cold reload.
             let admission = admission_for(&command, crate::hibernation::RestoreMode::ColdReload);
             let mut permits_held = Vec::new();
             for index in 0..permits {

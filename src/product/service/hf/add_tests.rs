@@ -1,4 +1,4 @@
-//! What a download does to the catalog (T-09Q, `register`): nothing unless the action carries the
+//! What a download does to the catalog (`register`): nothing unless the action carries the
 //! row, the row written through the binding the job is pinned to when it does, no row replaced,
 //! and a row that cannot be written leaving the verified file where it is. The hub is the loopback
 //! one of `fake_hub_tests`; the repository, the file and every name are invented.

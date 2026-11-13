@@ -10,7 +10,7 @@ import { buildItems, machineOf, type ModelItem } from '../items';
 import { actionOf, barLabel, verdictOf } from '../words';
 
 // The Models page shows the daemon's verdict and the parts it served, and judges nothing of its
-// own (T-09G2): every kind comes from a served `fit`, the bar from its split, and a row with no
+// own: every kind comes from a served `fit`, the bar from its split, and a row with no
 // `fit` is `unknown`.
 
 const GIB = 1024 ** 3;

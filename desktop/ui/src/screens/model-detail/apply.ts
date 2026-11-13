@@ -89,7 +89,7 @@ export interface FieldsInput {
   readonly lift: ArgvDiff | null;
   /** The raw arguments the person typed, when they differ from the saved ones; `null` leaves `args` as it is. */
   readonly args?: readonly string[] | null;
-  /** Fields that leave the row's typed profile ("No preset", WIN-226). */
+  /** Fields that leave the row's typed profile ("No preset"). */
   readonly unset?: readonly string[];
   /** The name and the names for apps the person changed (`identity.ts`); a `null` leaves the row's as it is. */
   readonly names?: { readonly name: string | null; readonly alias: string | null };

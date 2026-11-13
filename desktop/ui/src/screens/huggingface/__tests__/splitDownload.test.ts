@@ -4,7 +4,7 @@ import { HubFileSchema, type HubFile, type RepoHit } from '../../../api/huggingf
 import type { DownloadAdd } from '../../../api';
 import { downloadsOf, tooLarge } from '../model';
 
-// WIN-222: a split quant is one choice whose download fetches every part, the first one (with the
+// A split quant is one choice whose download fetches every part, the first one (with the
 // row) last; a choice larger than what the check compares with needs the person's word.
 
 const GIB = 1024 ** 3;

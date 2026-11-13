@@ -1,13 +1,13 @@
 //! The routed switch's fence: the state of a switch that has fenced the endpoint and has not
 //! started it, and the operations on that state.
 //!
-//! The rule is **fence, then drain, then switch** (BC-19, R-M3-15): `reserve_switch` checks the
+//! The rule is **fence, then drain, then switch**: `reserve_switch` checks the
 //! endpoint and closes admission under that one lock, so no inference starts between the check
 //! and the fence. The fence is taken **first**, over any streams that run; draining the endpoint
 //! to quiet is the caller's, read through `switch_fenced_for` as `Ready`, `Draining` or `Lost`,
-//! and the switch starts only from a fence that reads `Ready`. The dwell (BC-20, R-M3-17a) keeps
+//! and the switch starts only from a fence that reads `Ready`. The dwell keeps
 //! a model that became ready less than `dwell` ago and is at work from being switched away,
-//! counted from the pair the endpoint runs — the model and the mode (R-M3-34). A fence carries
+//! counted from the pair the endpoint runs — the model and the mode. A fence carries
 //! the state it found: its `Drop` hands the endpoint back, and `commit` hands it to the launch
 //! that follows. Start at [`Hibernation::reserve_switch`].
 //!
@@ -54,7 +54,7 @@ use std::time::Duration;
 /// A failed teardown may reopen only this reservation's unchanged admission state.
 /// The epoch stays advanced, so pre-fence permits can never become valid again. A routed
 /// switch's fence is not this writer's to reopen: while one owns the state (`fence_owner`), the
-/// teardown's rollback writes nothing (R-M3-22).
+/// teardown's rollback writes nothing.
 #[derive(Debug)]
 pub(crate) struct ManualUnloadReservation {
     pub(super) owner: Hibernation,
@@ -100,10 +100,10 @@ pub(crate) enum SwitchFence {
     /// an endpoint this gate does not serve): answer with that state's own words.
     Blocked(Phase),
     /// The gate cannot say what runs on it (`unsafe_activity`): answer at once, not after a
-    /// wait (M-2). The gate's reason is the text of the answer.
+    /// wait. The gate's reason is the text of the answer.
     ActivityUnknown,
     /// The loaded model became ready less than `dwell` ago and is not idle: the switch is
-    /// refused for `remaining` (BC-20, R-M3-17a).
+    /// refused for `remaining`.
     Dwell { remaining: Duration },
 }
 
@@ -119,15 +119,15 @@ pub(crate) enum SwitchFenced {
     Lost(Phase),
 }
 
-/// What a writer of the endpoint's state learned **while a routed switch's fence stood**
-/// (R-M3-29): the activity of the card, the note admission carries with it, and the target a
+/// What a writer of the endpoint's state learned **while a routed switch's fence stood**:
+/// the activity of the card, the note admission carries with it, and the target a
 /// policy update remembered. `None` in a field says the writer settled nothing of that field.
 ///
 /// A fence is the reservation's, and a writer that is not its owner may neither clear it nor
 /// write over its word: a writer that took the state over left the endpoint `Stopped` with no
 /// owner and no hand-back that recognized it — the port answering for a model it had stopped,
 /// until an explicit launch. So the fact waits for the hand-back of the reservation that owns the
-/// fence, stamped with that fence's **id** (R-M3-32): it is applied where the state still records
+/// fence, stamped with that fence's **id**: it is applied where the state still records
 /// that id, and nowhere else. A fence whose switch committed drops it, and so does a state a
 /// lease, a stop, a launch or a wake took over — every take-over ends in a launch or an explicit
 /// start that reads the activity of the model it began, and landing a fact of the old endpoint on
@@ -138,15 +138,15 @@ pub(super) struct FencedFact {
     pub(super) activity: Option<bool>,
     /// `Some(None)` is "admission carries no note"; `Some(Some(reason))` is the note to carry.
     pub(super) note: Option<Option<BlockReason>>,
-    /// The target a `retarget` wrote under the fence (R-M3-29): the hand-back restores **this**
+    /// The target a `retarget` wrote under the fence: the hand-back restores **this**
     /// target, not the one the fence carried, so a policy's new restore mode survives the attempt.
     pub(super) target: Option<RememberedTarget>,
 }
 
-/// A fenced switch that has not happened yet. The fence is the gateway flow's token (BC-19):
+/// A fenced switch that has not happened yet. The fence is the gateway flow's token:
 /// its `Drop` reopens admission — hands the endpoint back — when the switch did not start, and
-/// only while this reservation's **id** is the owner the state records (R-M3-22). A `commit()`ed
-/// fence ends with the launch that follows. The fence advances no epoch (R-M3-24): a ticket
+/// only while this reservation's **id** is the owner the state records. A `commit()`ed
+/// fence ends with the launch that follows. The fence advances no epoch: a ticket
 /// queued, a request prepared and a stream running under it are still what they were when the
 /// fence is handed back, and only the launch the switch starts takes their authority away.
 #[derive(Debug)]
@@ -179,11 +179,11 @@ impl SwitchReservation {
     /// back opens nothing.
     pub(crate) fn commit(&mut self) {
         self.committed = true;
-        // R-M3-29: a fact a draining stream recorded under this fence is the hand-back's to
+        // A fact a draining stream recorded under this fence is the hand-back's to
         // apply, and a committed fence hands back nothing. The launch that landed reads the
         // activity of the model it started; a note carried past the commit would be applied
         // late, by a later attempt's hand-back that never saw the request that wrote it.
-        // R-M3-32: only **this** fence's fact leaves — a later fence recorded its own.
+        // Only **this** fence's fact leaves — a later fence recorded its own.
         drop_fenced_fact(&mut self.owner.shared.lock_recover(), self.id);
     }
 }
@@ -191,19 +191,19 @@ impl SwitchReservation {
 impl Drop for SwitchReservation {
     /// The switch did not start: reopen admission, and leave the model that was serving in
     /// place. Only this fence is opened, and only while the state still records **this
-    /// reservation's id** as its owner (R-M3-22).
+    /// reservation's id** as its owner.
     ///
     /// The dead `epoch == fence + 1` disjunct of the old `restore()` is gone with its reasons,
     /// and so is the epoch of the token's: a launch that lands moves the phase to
     /// `Loading` and clears the token, a lease, a stop, a policy note or an activity probe that
     /// took the state over clears the token, and a fence the flow committed opens nothing — in
     /// every one of those cases the id check declines, which is what keeps a fence from being
-    /// stranded on a `Switching` text no living reservation owns (R-M3-22). What a stream does is
+    /// stranded on a `Switching` text no living reservation owns. What a stream does is
     /// not part of the condition either: the fence is taken **before** the drain, so a flow
     /// handing its fence back at its bound must reopen the endpoint over the streams it was
     /// draining, and a fence left standing there would keep the port answering `model_switching`
     /// with no switch in progress. The `!unsafe_activity` clause the old hand-back added is gone
-    /// for the same reason: with every writer of the state fence-aware (R-M3-29) a flag set here
+    /// for the same reason: with every writer of the state fence-aware a flag set here
     /// is a write no model names, and declining on it strands the token on a `Stopped` endpoint
     /// whose queued tickets then wait out the queue's bound under a fence nobody owns.
     fn drop(&mut self) {
@@ -213,7 +213,7 @@ impl Drop for SwitchReservation {
         let mut state = self.owner.shared.lock_recover();
         if state.fence_owner != Some(self.id) {
             // The state was taken over: a lease, a stop, a launch, a wake. The fence owns nothing
-            // to hand back, and its fact is not the taker's state to carry (R-M3-32): the launch
+            // to hand back, and its fact is not the taker's state to carry: the launch
             // that follows the take-over reads the activity of the model it started, and a fact of
             // the endpoint that is gone would be an `ActivityUnknown` that outlives it.
             drop_fenced_fact(&mut state, self.id);
@@ -269,18 +269,18 @@ impl Hibernation {
         ));
     }
 
-    /// The fence-then-drain rule of a routed switch (BC-19, R-M3-15), beside
+    /// The fence-then-drain rule of a routed switch, beside
     /// [`Self::reserve_manual_unload`]: check the state and close admission under one lock, so
     /// no inference starts between the check and the fence. The fence is taken **first**, over
     /// any streams that run: draining the endpoint to quiet is the caller's
     /// ([`Self::switch_fenced_for`]), and the switch starts only once the endpoint is quiet and
     /// fenced. A model that became ready less than `dwell` ago and is not idle is not switched
-    /// away (BC-20): the answer is `Dwell` with the time left. The fence carries the model's ready
+    /// away: the answer is `Dwell` with the time left. The fence carries the model's ready
     /// time with it, and a fence handed back puts it back: the dwell is the model's, not the
     /// attempt's, so a drain that timed out leaves the model it drained under the dwell it stood
     /// under.
     ///
-    /// The switch names a **pair** (R-M3-34): `model` and the `mode` a role asked for, and the
+    /// The switch names a **pair**: `model` and the `mode` a role asked for, and the
     /// dwell is away from the pair the endpoint runs. A mode change of the model that serves is a
     /// switch, and the brake the dwell exists for — two clients alternating two modes of one
     /// model — applies to it as to any other: a model that has just come ready and is at work is
@@ -289,7 +289,7 @@ impl Hibernation {
     /// ([`dwell_left`], the same rule the gateway's peek reads).
     ///
     /// The fence is stamped with an id, and the id — not the `Switching` text — is what its
-    /// hand-back owns (R-M3-22). It advances **no epoch** (R-M3-24): a ticket queued under it, a
+    /// hand-back owns. It advances **no epoch**: a ticket queued under it, a
     /// request prepared under it and a stream running under it are not cancelled by it, and the
     /// permit that outlives a handed-back fence keeps `complete_context` and the `uncertain` rule.
     /// The poison rule of the header:
@@ -336,7 +336,7 @@ impl Hibernation {
         state.next_fence = id.wrapping_add(1);
         state.fence_owner = Some(id);
         // This fence carries no fact of an earlier one: its hand-back applies only what a writer
-        // recorded while its own token stood (R-M3-29).
+        // recorded while its own token stood.
         state.fenced_fact = None;
         state.phase = Phase::Stopped;
         state.blocked_reason = Some(BlockReason::Switching {
@@ -350,7 +350,7 @@ impl Hibernation {
     /// host's one check, both under the same leaf lock. `Ready` answers for the switch that may
     /// start; `Draining` for the fence that closes admission while inference runs out; `Lost`
     /// for a state the fence no longer stands in — a lease, a stop, a launch, another switch.
-    /// A ticket that was queued when the fence was taken is not work to drain (R-M3-24): it waits
+    /// A ticket that was queued when the fence was taken is not work to drain: it waits
     /// for the switch's outcome under the fence, so quietness here is what **runs**, and admission
     /// is closed against anything new by the fence itself.
     pub(crate) fn switch_fenced_for(&self, public_port: Port, model: &str) -> SwitchFenced {
@@ -376,8 +376,8 @@ impl Hibernation {
     }
 }
 
-/// Record what a writer of the state learned **under a standing fence** (R-M3-29), stamped with
-/// the id of the fence that stands (R-M3-32). The later writer settles the field it speaks of and
+/// Record what a writer of the state learned **under a standing fence**, stamped with
+/// the id of the fence that stands. The later writer settles the field it speaks of and
 /// leaves the earlier fact's other field alone, so two writers of one drain — a stream that turns
 /// uncertain and the probe that confirms the activity it was waiting for — land as the last word on
 /// each, in the order they came. A fact of a fence that is not the one standing is replaced, never
@@ -401,8 +401,8 @@ pub(super) fn record_fenced_fact(state: &mut State, fact: FencedFact) {
 
 /// Apply **this** fence's fact at the hand-back, after the endpoint is the model's again: the
 /// phase, the target's ready time and the reason are the fence's, the activity, the note and a
-/// retarget are the writer's. A fact stamped with another fence's id stands for that hand-back
-/// (R-M3-32), which is the only one that may land it.
+/// retarget are the writer's. A fact stamped with another fence's id stands for that hand-back,
+/// which is the only one that may land it.
 fn apply_fenced_fact(state: &mut State, id: u64) {
     let (_, fact) = match state.fenced_fact.take() {
         Some(stamped) if stamped.0 == id => stamped,
@@ -422,7 +422,7 @@ fn apply_fenced_fact(state: &mut State, id: u64) {
     }
 }
 
-/// Drop **this** fence's fact and no other's (R-M3-32): the fence committed, so its switch landed
+/// Drop **this** fence's fact and no other's: the fence committed, so its switch landed
 /// and its writers are the launch's to replace; or the state was taken over, so its words are the
 /// taker's and its activity is what the taker's launch reads. A newer fence's fact stands.
 fn drop_fenced_fact(state: &mut State, id: u64) {
@@ -435,15 +435,15 @@ fn drop_fenced_fact(state: &mut State, id: u64) {
     }
 }
 
-/// The time the dwell still holds this endpoint (R-M3-17a, BC-20): the model that is `Loaded`, is
+/// The time the dwell still holds this endpoint: the model that is `Loaded`, is
 /// not idle (`running` or a queued ticket), is **not** the pair the switch names — the model and
-/// the mode a role asked for (R-M3-34): a switch to the model that runs **in the mode it runs** is
+/// the mode a role asked for: a switch to the model that runs **in the mode it runs** is
 /// no switch away from it, and a mode change of the model that runs is one — and became ready less
 /// than `dwell` ago. `now` is the gate's clock, read by the caller before it assigns anything.
 /// `None` says the dwell has nothing to protect: the switch may fence.
 ///
 /// The mode is read as the gateway's own peek reads it, and not as a mode of its own: a switch that
-/// asks **no** mode is answered by the mode that runs (R-M3-34), so it is no switch away from this
+/// asks **no** mode is answered by the mode that runs, so it is no switch away from this
 /// launch and the dwell has nothing to keep for it. A peek that asked the pair and a dwell that
 /// asks the key are two rules on one endpoint, and the window between them is a 503 `switch_dwell`
 /// — and past it a drain of a launch that already serves the request — for a plain-key request the
@@ -476,9 +476,9 @@ mod tests {
     use crate::units::Port;
     use std::time::Duration;
 
-    /// The routed switch fences a quiet endpoint (BC-19): the phase is the fence's `Stopped`,
+    /// The routed switch fences a quiet endpoint: the phase is the fence's `Stopped`,
     /// the reason names the model the fence stands for, admission refuses, and the epoch **does
-    /// not move** (R-M3-24): the permits the fence found standing keep the authority they had.
+    /// not move**: the permits the fence found standing keep the authority they had.
     /// Handing the fence back (its `Drop`) reopens the endpoint.
     #[test]
     fn a_quiet_endpoint_fences_for_the_model_a_routed_request_named() {
@@ -567,7 +567,7 @@ mod tests {
     }
 
     /// The gate cannot say what runs on it (`unsafe_activity`): the answer is at once, not
-    /// after a 60 s wait (M-2), and the fence is not taken.
+    /// after a 60 s wait, and the fence is not taken.
     #[test]
     fn unknown_activity_is_answered_at_once_and_fences_nothing() {
         let (state, _) = fixture();
@@ -581,7 +581,7 @@ mod tests {
         );
     }
 
-    /// The dwell (BC-20): a model that became ready less than `dwell` ago and is not idle is
+    /// The dwell: a model that became ready less than `dwell` ago and is not idle is
     /// not switched away — the answer is `Dwell` with the seconds left, and nothing fences.
     /// Idle (nothing running, nothing queued) the switch goes ahead inside the dwell; busy
     /// past the dwell it goes ahead too.
@@ -633,7 +633,7 @@ mod tests {
         assert!(matches!(fence, SwitchFence::Fenced(_)));
     }
 
-    /// R-M3-34: the endpoint's identity is the **pair** (model, mode), and the dwell reads it the
+    /// The endpoint's identity is the **pair** (model, mode), and the dwell reads it the
     /// same way. A switch naming the model that runs, in a mode the launch is not in, is a switch
     /// away from it: the dwell of the model that just came ready holds it while the endpoint is at
     /// work, the answer is `Dwell` with the time left, and nothing fences. The switch that names
@@ -775,7 +775,7 @@ mod tests {
 
     /// Handing a fence back (its `Drop`) reopens only its own fence: after the launch that
     /// the fence made room for (`loading`), and after another switch's fence, it opens
-    /// nothing: the dead `epoch == fence + 1` disjunct is gone with the reasons (R-M3-22).
+    /// nothing: the dead `epoch == fence + 1` disjunct is gone with the reasons.
     #[test]
     fn handing_back_an_uncommitted_fence_reopens_only_its_own_fence() {
         let (state, _) = fixture();
@@ -833,7 +833,7 @@ mod tests {
         };
         state.unknown_activity("native activity changed".into());
         drop(own);
-        // R-M3-29: the writer of an unknown activity is no fence's owner, so the fence stands and
+        // The writer of an unknown activity is no fence's owner, so the fence stands and
         // its hand-back reopens the endpoint **with** the fact applied. The old clause that
         // declined the hand-back on `unsafe_activity` left the endpoint `Stopped` with a token no
         // living reservation owned, which is the state nothing recovers from.
@@ -876,7 +876,7 @@ mod tests {
         assert!(state.admit(Port::from(8081)).is_err());
     }
 
-    /// The fence of one routed switch, as the gate states it (BC-19): `Ready` when fenced for
+    /// The fence of one routed switch, as the gate states it: `Ready` when fenced for
     /// this model and quiet, `Draining` when fenced and inference runs, `Lost` when a lease,
     /// a stop, a launch or another switch ended the fence.
     #[test]
@@ -938,8 +938,8 @@ mod tests {
         assert_eq!(state.phase(), Phase::Leased, "and opens nothing");
     }
 
-    /// Ownership of a fence is the id stamped on it, never the `Switching` text the state carries
-    /// (R-M3-22): a writer that took the endpoint over cleared the token and left the text, and
+    /// Ownership of a fence is the id stamped on it, never the `Switching` text the state carries:
+    /// a writer that took the endpoint over cleared the token and left the text, and
     /// the reservation whose token is gone opens nothing — the text alone is no hand-back.
     #[test]
     fn the_token_of_a_fence_is_its_owner_and_its_text_alone_is_not() {
@@ -969,7 +969,7 @@ mod tests {
         );
     }
 
-    /// A hibernation-policy update is not a fence's owner (R-M3-22): it writes its policy, leaves
+    /// A hibernation-policy update is not a fence's owner: it writes its policy, leaves
     /// the `Switching` fence standing, and the endpoint opens when the reservation that owns the
     /// fence hands it back. A reason dropped here strands the fence on a state no hand-back
     /// recognizes, which is the port answering for a stopped model with nobody left to open it.
@@ -1020,7 +1020,7 @@ mod tests {
     }
 
     /// A lifecycle note on why inference is blocked (`set_blocked_reason`) is no fence's owner
-    /// either (R-M3-22): the note is not written over a fence it does not own, the fence keeps
+    /// either: the note is not written over a fence it does not own, the fence keeps
     /// the word a client reads, and the hand-back opens the endpoint and its reason with it.
     #[test]
     fn a_blocked_reason_note_never_overwrites_a_fence_it_does_not_own() {
@@ -1052,7 +1052,7 @@ mod tests {
     }
 
     /// A manual unload asked for while a routed switch's fence stands is refused with the
-    /// lifecycle's own busy word (R-M3-22): a teardown that captured a `Switching` state would
+    /// lifecycle's own busy word: a teardown that captured a `Switching` state would
     /// write that fence back with no leader on a failed teardown, and every request would read
     /// `model_switching` until the daemon restarts.
     #[test]
@@ -1087,8 +1087,8 @@ mod tests {
         );
     }
 
-    /// A failed teardown restores only the admission state its own reservation fenced
-    /// (R-M3-22): a switch fence the gate states over that endpoint is written over by nothing
+    /// A failed teardown restores only the admission state its own reservation fenced:
+    /// a switch fence the gate states over that endpoint is written over by nothing
     /// the rollback carries, and a token standing in the state declines the rollback outright.
     #[test]
     fn a_teardown_rollback_writes_back_no_fence_it_does_not_own() {
@@ -1135,7 +1135,7 @@ mod tests {
         assert!(state.admit(Port::from(8081)).is_err());
     }
 
-    /// The fence is quiet at once over a ticket that was queued when it was taken (R-M3-24): such
+    /// The fence is quiet at once over a ticket that was queued when it was taken: such
     /// a ticket waits for the switch's outcome, so the drain has nothing to wait for — only what
     /// **runs** is work to drain, and admission is closed against anything new by the fence.
     #[test]
@@ -1163,7 +1163,7 @@ mod tests {
         );
     }
 
-    /// A permit the fence found running is current across the hand-back (R-M3-24): the stream
+    /// A permit the fence found running is current across the hand-back: the stream
     /// that outlives a fence handed back keeps `complete_context` — which is gated on
     /// `is_current` — and keeps the `uncertain` rule, which is gated on the same epoch. A fence
     /// that advanced the epoch silently turned both of those into no-ops for every stream it
@@ -1201,7 +1201,7 @@ mod tests {
         );
     }
 
-    /// The switch's outcome, not the fence, answers a queued ticket (R-M3-24): under the fence it
+    /// The switch's outcome, not the fence, answers a queued ticket: under the fence it
     /// waits, a fence handed back with nothing moved lets it run on the model it was routed to,
     /// and the launch that lands ends the wait with the authority word of the routing table.
     #[test]
@@ -1428,7 +1428,7 @@ mod tests {
         );
     }
 
-    /// R-M3-32: a fact recorded under a fence is **dropped** when the state is taken over. A lease
+    /// A fact recorded under a fence is **dropped** when the state is taken over. A lease
     /// lands, the fence's owner is gone and the hand-back declines: the lease keeps the words a
     /// client acts on (`gpu_lease_active`, 30 s), and the fact the fence carried goes with it.
     /// Landing it was the stale flag that outlived the take-over: the launch that follows — every
@@ -1515,7 +1515,7 @@ mod tests {
         );
     }
 
-    /// The stamp is the fence's **id**, not its word (R-M3-32): a fact belongs to the reservation
+    /// The stamp is the fence's **id**, not its word: a fact belongs to the reservation
     /// that recorded it, and only that hand-back applies it. Reservation A's fence was taken over
     /// and its hand-back is late — a lease, then the launch that ends it, then a new fence B with
     /// a fact of its own. A's drop writes nothing: B keeps the fence word its client reads and the
@@ -1641,7 +1641,7 @@ mod tests {
         );
     }
 
-    /// R-M3-29: a switch that commits owns the endpoint, and a fact a draining stream recorded
+    /// A switch that commits owns the endpoint, and a fact a draining stream recorded
     /// under its fence is dropped by the commit — the launch that lands reads the activity of the
     /// model it started, and a note carried past the commit would be applied late, by a hand-back
     /// of a later attempt that never saw the request that wrote it.

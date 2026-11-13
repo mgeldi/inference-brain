@@ -1,7 +1,7 @@
 // The toasts: what the store describes, in the window's language, bottom right, newest on top. While
 // a dialog or a side panel is open they stand at the top right instead, and on a model's page above
 // its apply bar: the primary buttons of those sit at the bottom right, the page's own in its head at
-// the top right, and a toast must never cover them (WIN-212).
+// the top right, and a toast must never cover them.
 import { useEffect, useMemo, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 
@@ -160,7 +160,7 @@ export interface StopSeen {
 /**
  * Whether the toast of a model stopped from outside is over: a model runs again after the stop was
  * seen, or runs as another process than the one the toast was raised beside (a restart the window
- * saw only as running, WIN-246). A view that still runs the process that stopped is not over: the
+ * saw only as running). A view that still runs the process that stopped is not over: the
  * dashboard catches up a moment after the notice. Answers what the toast has seen now.
  */
 export function stopOver(seen: StopSeen | undefined, status: { readonly state: string; readonly process_generation?: number | null }): { readonly over: boolean; readonly seen: StopSeen } {

@@ -1,5 +1,5 @@
 //! The `role_usage` document: what the public inference port counted of the **current local day**,
-//! per the name a client sent as `model`, and of the routed switches of that day (T-09L).
+//! per the name a client sent as `model`, and of the routed switches of that day.
 //!
 //! The body of `GET /gateway/usage`. The port counts the requests it **admitted** (the same rule as
 //! [`super::request_telemetry`]: a request it turned away before admission is in no count) under

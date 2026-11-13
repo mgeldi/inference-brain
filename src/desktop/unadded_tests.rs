@@ -1,5 +1,5 @@
 //! The core tells a download that left a file and no row once, however often the window is rebuilt
-//! (T-09S, after the T-09Q review): the watch over the product service names the job in a notice,
+//! (after the T-09Q review): the watch over the product service names the job in a notice,
 //! the first time it sees the job ended that way, and never again.
 
 use super::events::Notice;

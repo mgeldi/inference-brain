@@ -1,4 +1,4 @@
-//! The admission of a routed decision whose view the gate has moved past (WIN-177): while the
+//! The admission of a routed decision whose view the gate has moved past: while the
 //! launch that moved it is still coming up the port is switching, and a request (one that names
 //! no model among them) hears `model_switching` with the switch's `Retry-After`, not an immediate
 //! `stale_authority`; once that launch serves, the stale decision keeps its own word.

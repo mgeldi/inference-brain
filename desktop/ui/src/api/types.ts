@@ -89,13 +89,13 @@ export type ControlAction =
   | { readonly action: 'fallback' }
   | { readonly action: 'shutdown' }
   /**
-   * `ControlAction::RestartDaemon` (T-09H): the shell stops the daemon it owns and starts the idle one
+   * `ControlAction::RestartDaemon`: the shell stops the daemon it owns and starts the idle one
    * again; the job ends when it has (up to a couple of minutes), with the result `{ restarted: true }`.
    * An attach-only window is refused in the shell's words.
    */
   | { readonly action: 'restart_daemon' }
   /**
-   * `ControlAction::SetHibernation` (T-09H): the policy fields beside the tag, each optional; an absent
+   * `ControlAction::SetHibernation`: the policy fields beside the tag, each optional; an absent
    * one keeps what the daemon runs now. `idle_minutes` and `max_contexts` are at least 1,
    * `max_cache_bytes` is more than 0 (bytes). The daemon takes the policy up at once.
    */
@@ -153,7 +153,7 @@ export interface ModelDraft {
 }
 
 /**
- * `DownloadAdd` of src/product/types.rs (T-09Q): the row a download adds to the catalog once its file is
+ * `DownloadAdd` of src/product/types.rs: the row a download adds to the catalog once its file is
  * verified and in place. A `ModelDraft` without the file (which does not exist until the download has
  * placed it) and without `model_ref` (the repository the download came from). The key is a request: a
  * key a row has by then is numbered, never replaced.
@@ -222,7 +222,7 @@ export interface ArchiveSource {
 export type ProductAction =
   | { readonly action: 'refresh' }
   | { readonly action: 'find_install_plan'; readonly backend: string; readonly variant: string | null }
-  /** `ProductAction::SearchModels` (T-058a): the hub's GGUF repositories for a query; the job's `result` is `SearchHitsSchema`. */
+  /** `ProductAction::SearchModels`: the hub's GGUF repositories for a query; the job's `result` is `SearchHitsSchema`. */
   | { readonly action: 'search_models'; readonly query: string }
   /**
    * `ProductAction::DownloadModel`: one verified GGUF file into the models folder; the job's `result` is
@@ -237,7 +237,7 @@ export type ProductAction =
       readonly expected_sha256: string;
       readonly add?: DownloadAdd;
     }
-  /** `ProductAction::DiscardDownload` (WIN-262): deletes the partial an interrupted `download_model` left in staging. */
+  /** `ProductAction::DiscardDownload`: deletes the partial an interrupted `download_model` left in staging. */
   | { readonly action: 'discard_download'; readonly repo: string; readonly file: string; readonly expected_sha256: string }
   | { readonly action: 'sample_inference'; readonly model: string; readonly prompt: string }
   | { readonly action: 'preflight'; readonly model: string | null; readonly strict: boolean }
@@ -247,7 +247,7 @@ export type ProductAction =
   | { readonly action: 'register_model'; readonly draft: ModelDraft }
   | { readonly action: 'edit_model'; readonly key: string; readonly fields: JsonValue }
   /**
-   * `ProductAction::ApplyProfileEdits` (T-09N): typed knob edits applied through the catalog's
+   * `ProductAction::ApplyProfileEdits`: typed knob edits applied through the catalog's
    * own lift, writing the catalog the service is bound to. `edits` are the pairs `preview.ts`
    * stages. A schema-1 catalog answers with the refusal naming `ib migrate`; nothing is
    * half-applied. `key` is the row's catalog key, never an alias. `catalog_revision` is the
