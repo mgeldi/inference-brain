@@ -59,7 +59,7 @@ pub(crate) enum SupervisorError {
         model: String,
     },
     #[error(
-        "runtime modes are only supported for Qwen3.6 and Qwen3.8 llama.cpp models; current model is {model}"
+        "runtime modes need a llama.cpp row with a `runtime_mode_profile` (a built-in profile: qwen, qwen38, qwen40b, or one the catalog declares); current model is {model}"
     )]
     ModeModelUnsupported { model: String },
 
@@ -332,7 +332,7 @@ mod tests {
                 SupervisorError::ModeModelUnsupported {
                     model: "alpha".into(),
                 },
-                "runtime modes are only supported for Qwen3.6 and Qwen3.8 llama.cpp models; current model is alpha"
+                "runtime modes need a llama.cpp row with a `runtime_mode_profile` (a built-in profile: qwen, qwen38, qwen40b, or one the catalog declares); current model is alpha"
                     .into(),
             ),
             (
