@@ -8,15 +8,24 @@
 //! the folder that was moved aside is removed (a removal that fails is a warning, not a failed
 //! install). A publish that fails puts the old folder back. The folder of a **previous** revision is
 //! still refused, because a rollback returns to it, and so is a reinstall while a model runs on the
-//! runtime ([`ProductError::ReinstallWhileRunning`]): its program is in use. Start at
-//! [`ProductService::reinstall_of`] and [`replace_version_root`].
+//! runtime ([`ProductError::ReinstallWhileRunning`]): its program is in use. A daemon that does not
+//! answer in time may run one, so it refuses the reinstall too
+//! ([`ProductError::ReinstallStateUnknown`]); only a daemon that is not there runs nothing.
+//!
+//! A swap is two renames, and the app can die between them (Defender holding the fresh build makes
+//! the second one retry for seconds): the registration then names a folder that is gone while the
+//! old build waits beside it as `.<version>.replaced-<job>`. The next install of that version puts
+//! it back before anything else, and removes the leftovers of swaps that did finish
+//! ([`recover_replaced`]). Start at [`ProductService::reinstall_of`] and [`replace_version_root`].
 
 use super::{CatalogBinding, ProductService, job_slug};
+use crate::http_lite::HttpError;
 use crate::product::ProductError;
 use crate::product::error::RemoveFailed;
 use crate::product::jobs::JobHandle;
 use crate::product::types::{InstallPlan, RuntimeRegistration, RuntimeRevision};
 use crate::protocol::client::ControlClient;
+use crate::protocol::error::ClientError;
 use crate::protocol::status::StatusDto;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
@@ -40,6 +49,7 @@ impl ProductService {
         plan: &InstallPlan,
     ) -> Result<bool, ProductError> {
         let version_root = self.inner.paths.runtimes.join(&plan.id).join(plan.folder());
+        recover_replaced(&version_root);
         if !std::fs::symlink_metadata(&version_root).is_ok_and(|metadata| metadata.is_dir()) {
             return Ok(false);
         }
@@ -53,7 +63,7 @@ impl ProductService {
         if !current {
             return Ok(false);
         }
-        if let Some(model) = self.model_running_on(pin, text, &plan.id) {
+        if let Some(model) = self.model_running_on(pin, text, &plan.id)? {
             return Err(ProductError::ReinstallWhileRunning {
                 id: plan.id.clone(),
                 model,
@@ -63,16 +73,67 @@ impl ProductService {
     }
 
     /// The model the daemon runs right now when its row runs on runtime `id`. No daemon, or a
-    /// daemon that runs nothing, runs nothing on it.
-    fn model_running_on(&self, pin: &CatalogBinding, text: &str, id: &str) -> Option<String> {
-        let status = ControlClient::new(&self.inner.paths.socket)
+    /// daemon that runs nothing, runs nothing on it; a daemon that did not answer in time, or
+    /// answered something else, may run one, and that is the refusal.
+    fn model_running_on(
+        &self,
+        pin: &CatalogBinding,
+        text: &str,
+        id: &str,
+    ) -> Result<Option<String>, ProductError> {
+        let status = match ControlClient::new(&self.inner.paths.socket)
             .get::<StatusDto>("/status", Duration::from_secs(2))
-            .ok()?;
-        status.pid?;
-        let model = status.model?;
-        self.models_on(pin, text, id)
+        {
+            Ok(status) => status,
+            Err(error) if no_daemon(&error) => return Ok(None),
+            Err(_) => return Err(ProductError::ReinstallStateUnknown { id: id.to_owned() }),
+        };
+        let (Some(_), Some(model)) = (status.pid, status.model) else {
+            return Ok(None);
+        };
+        Ok(self
+            .models_on(pin, text, id)
             .contains(&model)
-            .then_some(model)
+            .then_some(model))
+    }
+}
+
+/// Whether a failed read of the daemon's status means there is no daemon: nothing listens where its
+/// socket is. A deadline, a broken answer or a refusal is a daemon that may run a model.
+fn no_daemon(error: &ClientError) -> bool {
+    matches!(
+        error,
+        ClientError::Transport(HttpError::Connect(_) | HttpError::Refused(_))
+    )
+}
+
+/// Puts back what a reinstall that died between its two renames left beside `version_root`: when
+/// the folder is missing and a `.<name>.replaced-*` folder of it is there, the newest of those is
+/// renamed back, so the registration names a folder again. The leftovers of swaps that finished
+/// are removed. Best effort: what cannot be moved or removed stays for the next install to try.
+pub(super) fn recover_replaced(version_root: &Path) {
+    let (Some(parent), Some(name)) = (version_root.parent(), version_root.file_name()) else {
+        return;
+    };
+    let prefix = format!(".{}.replaced-", name.to_string_lossy());
+    let Ok(entries) = std::fs::read_dir(parent) else {
+        return;
+    };
+    let mut leftovers: Vec<PathBuf> = entries
+        .filter_map(Result::ok)
+        .filter(|entry| entry.file_name().to_string_lossy().starts_with(&prefix))
+        .map(|entry| entry.path())
+        .collect();
+    leftovers.sort();
+    if std::fs::symlink_metadata(version_root).is_err()
+        && let Some(back) = leftovers.pop()
+        && std::fs::rename(&back, version_root).is_err()
+    {
+        return;
+    }
+    for stale in leftovers {
+        // best effort: a leftover that cannot be removed now is tried again at the next install
+        drop(std::fs::remove_dir_all(stale));
     }
 }
 
@@ -190,6 +251,46 @@ mod tests {
             kept.job_result(),
             Some(serde_json::json!({"error_code": "version_folder_kept"}))
         );
+    }
+
+    /// WIN-258: the app died between the two renames of a swap. The registered folder is gone and
+    /// the old build waits beside it; the next install puts it back. The leftover of a swap that
+    /// finished is removed, and the registered folder is left as it is.
+    #[test]
+    fn a_swap_cut_between_its_renames_is_put_back_and_finished_leftovers_go() {
+        let temp = TempDir::new("reinstall-recover");
+        let root = temp.join("runtimes/poly/1.0");
+        let aside = temp.join("runtimes/poly/.1.0.replaced-job-1");
+        std::fs::create_dir_all(&aside).unwrap();
+        std::fs::write(aside.join("old.bin"), b"old").unwrap();
+
+        recover_replaced(&root);
+
+        assert!(root.join("old.bin").is_file(), "the old build is back");
+        assert!(!aside.exists());
+
+        let finished = temp.join("runtimes/poly/.1.0.replaced-job-2");
+        std::fs::create_dir_all(&finished).unwrap();
+        recover_replaced(&root);
+        assert!(!finished.exists(), "a finished swap's leftover goes");
+        assert!(root.join("old.bin").is_file(), "the registered build stays");
+    }
+
+    /// A daemon that is not there runs nothing; one that did not answer in time may run a model.
+    #[test]
+    fn only_a_daemon_that_is_not_there_runs_nothing() {
+        assert!(no_daemon(&ClientError::Transport(HttpError::Connect(
+            "connect: no such file".into()
+        ))));
+        assert!(no_daemon(&ClientError::Transport(HttpError::Refused(
+            "connect: refused".into()
+        ))));
+        assert!(!no_daemon(&ClientError::Transport(HttpError::Timeout)));
+        assert!(!no_daemon(&ClientError::Transport(HttpError::Malformed(
+            "no status line"
+        ))));
+        let unknown = ProductError::ReinstallStateUnknown { id: "poly".into() };
+        assert!(unknown.to_string().contains("did not say"), "{unknown}");
     }
 
     #[test]

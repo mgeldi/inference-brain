@@ -17,8 +17,13 @@ An install of the version a runtime is registered with ("Reinstall tested
 version") replaces that version directory: the build is staged and checked like
 any install, the registered directory is moved aside, the staged one takes its
 place, and the old one is removed. It is refused while a model runs on the
-runtime. The directory of a previous revision is never installed over, because a
-rollback returns to it.
+runtime, and also when the background service does not answer in time (it may
+run one); only a service that is not running runs nothing. An app that ends
+between the two moves leaves the registered directory missing and the old build
+beside it as `.<version>.replaced-<job>`: the next install of that version puts
+it back first, and removes such leftovers of swaps that finished. The directory
+of a previous revision is never installed over, because a rollback returns to
+it.
 
 | System | Variant | Artifact | SHA-256 | Download |
 | --- | --- | --- | --- | ---: |

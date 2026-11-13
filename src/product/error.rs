@@ -505,6 +505,12 @@ pub enum ProductError {
         "{id} cannot be reinstalled while the model `{model}` runs on it; stop the model first"
     )]
     ReinstallWhileRunning { id: String, model: String },
+    /// A reinstall of the version a runtime runs while the background service did not say in time
+    /// whether a model runs on it: the program may be in use, so nothing is touched.
+    #[error(
+        "{id} cannot be reinstalled now: the background service did not say whether a model runs on it; try again"
+    )]
+    ReinstallStateUnknown { id: String },
     #[error("runtime version directory {} was left by an unfinished install and could not be removed: {source}", path.display())]
     VersionDirectoryStuck {
         path: PathBuf,
