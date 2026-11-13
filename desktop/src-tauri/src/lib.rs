@@ -140,7 +140,8 @@ use inference_brain::desktop::prefs::session_locale;
 pub(crate) struct Flags {
     /// Never start a daemon: attach to one that answers. The smoke and the gate run the shell so.
     pub attach_only: bool,
-    /// The session started us: obey the "Start at login" toggle and leave when it is off.
+    /// The session started us: obey the "Start at login" toggle and leave when it is off, and
+    /// wait in the tray without opening the window.
     pub autostart: bool,
     /// No window: the tray only, which is how a session with no display is tested.
     pub no_window: bool,

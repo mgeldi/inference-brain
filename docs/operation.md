@@ -158,7 +158,7 @@ Flags of the shell:
 | Flag | Effect |
 | --- | --- |
 | `--attach-only` | Never start a daemon: attach to one that answers, and say so when none does. It never stops one either: Quit and Force stop end the window and ask the daemon for nothing. The smoke run and the gate start the shell this way. |
-| `--autostart` | Started by the session: obey the "Start at login" toggle and leave at once when it is off. |
+| `--autostart` | Started by the session: obey the "Start at login" toggle and leave at once when it is off; when it is on, wait in the tray without opening the window. |
 | `--no-window` | No window, the tray only: how a session with no display is exercised. |
 | `--app-config PATH` | Run on this `app.toml` (its socket, catalog and log folder) instead of the default one. The tray app passes the file it runs on when it opens the window, so the window reads that tray's daemon. |
 

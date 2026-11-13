@@ -218,10 +218,11 @@ impl Shell {
         });
     }
 
-    /// The window of the run: shown, or never shown for a tray-only run (`--no-window`). A window
+    /// The window of the run: shown, or never shown for a tray-only run (`--no-window`) and for a
+    /// start at login (`--autostart`), which "Start at login" promises waits in the tray. A window
     /// beside the tray app has no tray to be "only" with: the window is all it is, so it is shown.
     pub(crate) fn present(&self, flags: &Flags) {
-        if flags.no_window && !self.window_only() {
+        if (flags.no_window || flags.autostart) && !self.window_only() {
             self.window_never_shown();
         } else {
             self.show_main();

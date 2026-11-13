@@ -199,6 +199,23 @@ fn a_tray_only_run_never_starts_the_first_paint_watchdog() {
 }
 
 #[test]
+fn a_start_at_login_waits_in_the_tray_without_a_window() {
+    let (door, seen) = DoorLog::new("main");
+    let shell = shell_over(&door, None);
+
+    shell.present(&Flags {
+        autostart: true,
+        ..Flags::default()
+    });
+
+    assert!(!shell.watchdog_running(), "no window was shown");
+    assert!(
+        not_waits_for(&seen, |asked| matches!(asked, Asked::Show { .. })),
+        "the session's start opens no window"
+    );
+}
+
+#[test]
 fn a_run_with_a_window_shows_it_and_starts_the_watchdog() {
     let (door, seen) = DoorLog::new("main");
     let shell = shell_over(&door, None);
