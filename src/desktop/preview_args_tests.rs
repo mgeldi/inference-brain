@@ -344,6 +344,41 @@ fn an_option_the_launch_sets_itself_is_refused_when_typed() {
     }
 }
 
+/// WIN-224: `--gibts-nicht 5` was applied without a check, the model that served was stopped, and
+/// the start failed at the engine's argument parser. Where the installed engine's files hold its
+/// parser, an option it does not have is refused while it is typed; an option it has passes.
+#[test]
+fn an_option_the_installed_engine_does_not_know_is_refused_when_typed() {
+    let case = Case::new();
+    case.dir.write(
+        "bin/llama-server",
+        b"\0--ctx-size\0--threads\0--jinja\0-ngl\0".as_slice(),
+    );
+    let typed = |items: &[&str]| -> Vec<String> { items.iter().map(ToString::to_string).collect() };
+
+    let refused = profile_preview_over(
+        &case.source,
+        "plain",
+        &[],
+        Some(&typed(&["--gibts-nicht", "5"])),
+    );
+    let Err(error @ PreviewError::UnknownOption { .. }) = refused else {
+        panic!("an unknown option is not refused: {refused:?}");
+    };
+    assert!(
+        error.to_string().contains("`--gibts-nicht` was refused"),
+        "{error}"
+    );
+
+    let known = profile_preview_over(
+        &case.source,
+        "plain",
+        &[],
+        Some(&typed(&["--threads", "6"])),
+    );
+    assert!(known.is_ok(), "{known:?}");
+}
+
 #[test]
 fn an_unknown_model_is_the_previews_refusal_with_or_without_arguments() {
     let case = Case::new();

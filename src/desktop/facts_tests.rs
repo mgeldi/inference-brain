@@ -14,9 +14,9 @@ use std::path::{Path, PathBuf};
 pub(super) const MIB: usize = 1_048_576;
 
 /// A build with the TurboQuant types: the type names are in a library beside the program.
-const TURBO_BUILD: &str = "turbo2 turbo3 turbo4 --ctx-size";
+const TURBO_BUILD: &str = "turbo2 turbo3 turbo4 --ctx-size --jinja --chat-template-file";
 /// A build of the upstream options only.
-const PLAIN_BUILD: &str = "q8_0 q4_0 --ctx-size";
+const PLAIN_BUILD: &str = "q8_0 q4_0 --ctx-size --jinja --chat-template-file";
 
 const SETTINGS: &str = r#"schema = 2
 

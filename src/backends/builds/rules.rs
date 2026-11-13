@@ -296,7 +296,7 @@ impl Scans {
 /// followed, so that the libraries are looked for beside the real file (the loader finds them
 /// there). `None` for a bare name `PATH` does not find: the working directory is no place to look
 /// for an engine.
-fn program_path(runtime: &BackendRuntime) -> Option<PathBuf> {
+pub(super) fn program_path(runtime: &BackendRuntime) -> Option<PathBuf> {
     let found = super::program_file(&runtime.program);
     if found.components().count() == 1 {
         return None;
@@ -305,7 +305,7 @@ fn program_path(runtime: &BackendRuntime) -> Option<PathBuf> {
 }
 
 /// The shared `libraries` beside the program. Without a program to look beside there are none.
-fn library_paths(runtime: &BackendRuntime, libraries: &[&str]) -> Vec<PathBuf> {
+pub(super) fn library_paths(runtime: &BackendRuntime, libraries: &[&str]) -> Vec<PathBuf> {
     let program = program_path(runtime);
     let Some(directory) = program.as_deref().and_then(Path::parent) else {
         return Vec::new();

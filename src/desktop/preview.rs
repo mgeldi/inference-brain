@@ -343,6 +343,15 @@ pub enum PreviewError {
     /// `backends::managed::ManagedArgument`.
     #[error(transparent)]
     Managed(Cause),
+    /// A typed raw argument names an option the installed engine does not have: the engine would
+    /// refuse it and the start would fail after the model that serves was stopped (WIN-224).
+    #[error(
+        "the raw argument `{option}` was refused: the installed engine does not know it, and would not start with it. Check the spelling or remove it"
+    )]
+    UnknownOption {
+        /// The option as typed, without an inline value.
+        option: String,
+    },
     /// The launch of the row does not resolve, so there is nothing to preview.
     #[error("model {model}: {source}")]
     Launch {
@@ -671,6 +680,23 @@ impl Catalog {
         if let Some(refusal) = crate::backends::managed::managed_option(spec, args, &self.file.args)
         {
             return Err(PreviewError::Managed(Cause::new(refusal)));
+        }
+        // WIN-224: an option the installed engine does not know stops the start after the model
+        // that serves was stopped. The engine's files say so cheaply; the row's own are kept.
+        let typed: Vec<String> = args
+            .iter()
+            .filter(|arg| !self.file.args.contains(arg))
+            .cloned()
+            .collect();
+        if let Some(option) = self
+            .config
+            .backend_runtime(&self.row)
+            .ok()
+            .and_then(|runtime| {
+                crate::backends::builds::options::unknown_option(spec, runtime, &typed)
+            })
+        {
+            return Err(PreviewError::UnknownOption { option });
         }
         self.text = profile_edit::with_args(&self.original, &self.file.key, args)
             .map_err(|source| profile_edit::ProfileEditError::Text { source })?;
