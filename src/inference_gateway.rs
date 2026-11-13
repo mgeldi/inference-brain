@@ -174,7 +174,7 @@ pub(crate) struct GatewayPorts {
     /// The routed switch (`switching`): attempts in flight per `(endpoint, model)`, targets whose
     /// last switch failed, and the admitted counts the tests read — leaves, never across `.await`.
     switches: switching::Attempts,
-    switch_backoffs: Arc<Mutex<HashMap<(Port, String), Instant>>>,
+    switch_backoffs: Arc<switching::Backoffs>,
     switch_fences: Arc<Mutex<Vec<u64>>>,
     switch_starts: Arc<Mutex<Vec<u64>>>,
     /// The head policy of every request (`auth`, T-043), built once, read, never locked.
@@ -448,7 +448,7 @@ struct ConnectionContext {
     routing_refresh: Arc<AtomicBool>,
     /// The routed switch's leaves, shared with every connection (`switching`).
     switches: switching::Attempts,
-    switch_backoffs: Arc<Mutex<HashMap<(Port, String), Instant>>>,
+    switch_backoffs: Arc<switching::Backoffs>,
     switch_fences: Arc<Mutex<Vec<u64>>>,
     switch_starts: Arc<Mutex<Vec<u64>>>,
 }

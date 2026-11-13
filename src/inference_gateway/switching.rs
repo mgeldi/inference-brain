@@ -68,6 +68,9 @@
 //!   by **endpoint and model**, which means a failed switch of one mode refuses that model in its
 //!   other modes, and by its plain key, for its window. A gate refusal (a
 //!   lease, a stop) is a state, not a failure: it arms no backoff and is not logged as one (M-6).
+//!   A row the host refused as not startable (a 409: the row, the mode, the preflight) arms a
+//!   window that repeats that 409 instead of the 503 `switch_backoff` (WIN-193): asking again
+//!   changes nothing, and a `Retry-After` would say it does.
 //!   A pair this port already answers for is askable: the peek of the gate's own state reads the
 //!   model **and** the mode, runs **before** the window, and a switch that ends `Served` clears it —
 //!   a refusal of a pair the port is serving is the refusal of a switch nobody needs. A request
@@ -245,7 +248,13 @@ pub(super) async fn switch_to(
         clear_backoff(context, target);
         return Ok(());
     }
-    if let Some(secs) = backoff_secs(context, target) {
+    // WIN-193: a row the host refused as not startable (a 409) answers that same refusal for the
+    // window, not a 503 that asks the client to come back: asking again changes nothing. A switch
+    // that failed after it started is the 503 `switch_backoff` with the seconds left.
+    if let Some((secs, rejected)) = backoff(context, target) {
+        if let Some(rejected) = rejected {
+            return Err(GatewayError::SwitchRefused(rejected));
+        }
         context.role_usage.note_refused();
         return Err(GatewayError::SwitchBackoff {
             model: target.model_key.clone(),
@@ -900,7 +909,7 @@ struct InFlight {
     /// The port's day figures, shared with every connection (`role_usage`): the leaf this guard
     /// writes on the host call's task, taken for one statement.
     usage: Arc<RoleUsage>,
-    backoffs: Arc<Mutex<HashMap<(Port, String), Instant>>>,
+    backoffs: Arc<Backoffs>,
     target: SwitchTarget,
     /// R-M3-57: the arming of this round's deadline. This guard's `Drop` is the moment the host
     /// call has returned, so it is where the watchdog standing beside the call is told so: a call
@@ -995,7 +1004,11 @@ impl InFlight {
                 // failed: it arms no window, reaches no failure event, and its own words are the
                 // refusal every waiter reads (R-M3-15, M-6).
                 if is_switch_failure(error) {
-                    arm_window(&self.backoffs, &self.target);
+                    arm(
+                        &self.backoffs,
+                        &self.target,
+                        is_rejection(error).then(|| shared_refusal(error)),
+                    );
                     failed(&self.notices, &self.target, error);
                 }
                 // R-M3-46: the host refused, and said so **before it stopped anything** — the
@@ -1233,20 +1246,49 @@ fn stopped_nothing(error: &GatewayError) -> bool {
     )
 }
 
-/// The window a failed switch arms for its target: the moment it failed. The length a reader
-/// compares it against is the gateway's `Limits.switch_backoff` (see [`backoff_secs`]), which
-/// arms nothing of its own.
-pub(super) fn arm_window(
-    backoffs: &Mutex<HashMap<(Port, String), Instant>>,
-    target: &SwitchTarget,
-) {
-    backoffs
-        .lock_recover()
-        .insert((target.public, target.model_key.clone()), Instant::now());
+/// The backoff windows of the routed switches, keyed by endpoint and model.
+pub(super) type Backoffs = Mutex<HashMap<(Port, String), Window>>;
+
+/// One target's backoff window: the moment its switch failed, and — for a row the host refused
+/// as not startable, a 409 that asking again does not change — the refusal every request naming
+/// it hears for the window (WIN-193). The length a reader compares the moment against is the
+/// gateway's `Limits.switch_backoff` (see [`backoff`]), which arms nothing of its own.
+#[derive(Clone, Debug)]
+pub(super) struct Window {
+    at: Instant,
+    rejected: Option<Arc<SwitchRefusal>>,
+}
+
+/// The window a failed switch arms for its target: the moment it failed, and nothing to repeat.
+pub(super) fn arm_window(backoffs: &Backoffs, target: &SwitchTarget) {
+    arm(backoffs, target, None);
+}
+
+/// The window of a failed switch, with the refusal to repeat for a rejected row.
+fn arm(backoffs: &Backoffs, target: &SwitchTarget, rejected: Option<Arc<SwitchRefusal>>) {
+    backoffs.lock_recover().insert(
+        (target.public, target.model_key.clone()),
+        Window {
+            at: Instant::now(),
+            rejected,
+        },
+    );
+}
+
+/// Whether the host's refusal says the row cannot start as asked — the catalog row
+/// (`switch_rejected`, 409 `conflict`), the mode (`mode_not_applied`) or the memory preflight's
+/// block (409 `conflict`): asking again changes nothing, so the window repeats that 409.
+fn is_rejection(error: &GatewayError) -> bool {
+    matches!(
+        error,
+        GatewayError::SwitchRejected { .. }
+            | GatewayError::ModeNotApplied { .. }
+            | GatewayError::Conflict(_)
+    )
 }
 
 /// A switch that landed clears the window: the target is askable again.
-fn clear_window(backoffs: &Mutex<HashMap<(Port, String), Instant>>, target: &SwitchTarget) {
+fn clear_window(backoffs: &Backoffs, target: &SwitchTarget) {
     backoffs
         .lock_recover()
         .remove(&(target.public, target.model_key.clone()));
@@ -1257,13 +1299,33 @@ fn clear_backoff(context: &ConnectionContext, target: &SwitchTarget) {
     clear_window(&context.switch_backoffs, target);
 }
 
-/// The seconds left of a failed target's window, if it is inside it.
-fn backoff_secs(context: &ConnectionContext, target: &SwitchTarget) -> Option<u32> {
+/// The seconds left of a failed target's window, if it is inside it, and the refusal it repeats.
+fn backoff(
+    context: &ConnectionContext,
+    target: &SwitchTarget,
+) -> Option<(u32, Option<Arc<SwitchRefusal>>)> {
+    window_left(
+        &context.switch_backoffs,
+        context.limits.switch_backoff,
+        target,
+    )
+}
+
+/// [`backoff`] over the windows and their length.
+fn window_left(
+    backoffs: &Backoffs,
+    length: Duration,
+    target: &SwitchTarget,
+) -> Option<(u32, Option<Arc<SwitchRefusal>>)> {
     let key = (target.public, target.model_key.clone());
-    let last = *context.switch_backoffs.lock_recover().get(&key)?;
-    let window = context.limits.switch_backoff;
-    let elapsed = last.elapsed();
-    (elapsed < window).then(|| secs_rounded_up(window.saturating_sub(elapsed)))
+    let window = backoffs.lock_recover().get(&key)?.clone();
+    let elapsed = window.at.elapsed();
+    (elapsed < length).then(|| {
+        (
+            secs_rounded_up(length.saturating_sub(elapsed)),
+            window.rejected,
+        )
+    })
 }
 
 /// Record the admitted count a leaf of the tests reads: the fence at its taking, the attempt at
@@ -1306,6 +1368,53 @@ impl super::GatewayPorts {
 mod tests {
     use super::*;
     use crate::telemetry::EventLog;
+
+    /// WIN-193: a row the host refused as not startable answered 409 `conflict` ("asking again
+    /// changes nothing") once, then 503 `switch_backoff` with `Retry-After: 30` for the window,
+    /// then the 409 again — a client honouring `Retry-After` looped. The window of a rejected row
+    /// repeats its 409, with no `Retry-After`; a switch that failed after it started keeps the 503.
+    #[test]
+    fn a_rejected_row_answers_its_409_for_the_whole_window() {
+        let gate = Hibernation::new(crate::hibernation_policy::HibernationPolicy::default());
+        let backoffs: Backoffs = Mutex::new(HashMap::new());
+        let target = SwitchTarget {
+            public: Port::from(8081),
+            model_key: "missing-file".into(),
+            mode: None,
+            overridden: false,
+            lock_budget: Duration::from_secs(60),
+        };
+        let rejected = GatewayError::SwitchRejected {
+            model: "missing-file".into(),
+            cause: "synthetic".into(),
+        };
+        assert!(is_switch_failure(&rejected) && is_rejection(&rejected));
+        arm(
+            &backoffs,
+            &target,
+            is_rejection(&rejected).then(|| shared_refusal(&rejected)),
+        );
+        let (_, repeated) = window_left(&backoffs, Duration::from_secs(30), &target)
+            .expect("the row is inside its window");
+        let again = GatewayError::SwitchRefused(repeated.expect("the 409 is repeated"));
+        let answer = super::super::reply::error_reply(&again, &gate);
+        assert_eq!(answer.status(), 409);
+        assert_eq!(again.to_string(), rejected.to_string());
+        assert!(answer.headers().get(hyper::header::RETRY_AFTER).is_none());
+
+        let failed = GatewayError::SwitchFailed {
+            model: "missing-file".into(),
+            cause: "synthetic".into(),
+        };
+        assert!(!is_rejection(&failed));
+        arm_window(&backoffs, &target);
+        let (secs, repeated) = window_left(&backoffs, Duration::from_secs(30), &target).unwrap();
+        assert!(
+            repeated.is_none(),
+            "a start that failed is the backoff's 503"
+        );
+        assert!(secs > 0 && secs <= 30);
+    }
 
     /// WIN-195: a request held through a switch and then refused by the dwell (or the backoff, or
     /// the per-minute cap) joined the attempt and read its shared answer, which had lost the

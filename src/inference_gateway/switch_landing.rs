@@ -21,17 +21,12 @@ use super::ConnectionContext;
 use super::error::GatewayError;
 use super::notices::Notices;
 use super::routing;
-use super::switching;
+use super::switching::{self, Backoffs};
 use crate::hibernation::{AdmissionError, Hibernation, Phase};
 use crate::protocol::routing::SwitchTarget;
 use crate::telemetry::{EventKind, EventSeverity};
-use crate::units::Port;
-use std::collections::HashMap;
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
 use std::time::{Duration, Instant};
-
-/// The backoff windows of the routed switches, keyed by endpoint and model (`switching`).
-type Backoffs = Mutex<HashMap<(Port, String), Instant>>;
 
 /// Where the launch of a switch to one model stands, as the gate states it.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -264,6 +259,9 @@ mod tests {
     use crate::hibernation_policy::HibernationPolicy;
     use crate::launch::LaunchCommand;
     use crate::sync::LockExt;
+    use crate::units::Port;
+    use std::collections::HashMap;
+    use std::sync::Mutex;
 
     fn remembered(key: &str) -> RememberedTarget {
         RememberedTarget {
