@@ -37,6 +37,8 @@ export type FitKind =
   | 'engine-missing'
   /** The weights are not on this PC and no download is running. */
   | 'not-here'
+  /** The file is there and is no whole model: empty, another kind of file, or cut off (WIN-210). */
+  | 'damaged'
   /** The model runs on another machine: nothing is stored here. */
   | 'remote'
   /** The daemon does not say: it has nothing to judge, or it served no verdict at all. */
@@ -143,8 +145,11 @@ function served(row: CatalogRow, machine: Machine): Fit {
  * download in flight is `unknown` until the file is there). A model that is too big says so first:
  * no engine to install changes that.
  */
-export function fitOf(row: CatalogRow, machine: Machine, downloading: boolean): Fit {
+export function fitOf(row: CatalogRow, machine: Machine, downloading: boolean, fileFault: string | null = null): Fit {
   if (row.availability === 'remote') return { ...BARE, kind: 'remote' };
+  // The product service read the file and found no whole model in it: no verdict on its size is
+  // worth drawing, and the card is not one a start may stop the working model for.
+  if (fileFault !== null && !downloading && row.availability !== 'missing') return { ...BARE, kind: 'damaged', sizeBytes: row.artifact_bytes };
   if (row.availability === 'missing' && !downloading) return { ...BARE, kind: 'not-here' };
   const fit = served(row, machine);
   if (row.availability === 'backend-missing' && fit.kind !== 'too-big') return { ...fit, kind: 'engine-missing' };

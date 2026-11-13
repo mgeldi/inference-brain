@@ -1864,6 +1864,9 @@ mod runtime_ids;
 pub(super) mod sample;
 pub(super) mod scrub;
 mod set_engine;
+mod start_check;
+#[cfg(test)]
+mod start_check_tests;
 mod starter;
 mod tariff;
 use binding::catalog_state_of;

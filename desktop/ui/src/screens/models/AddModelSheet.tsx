@@ -19,7 +19,7 @@ import { HuggingFacePanel } from '../huggingface/HuggingFacePanel';
 import { OfferButton, OfferSummary } from '../huggingface/Offer';
 import { useHuggingFace, type Target } from '../huggingface/useHuggingFace';
 import { modelsFolderOf } from '../settings/defaultModels';
-import { DEFAULT_CONTEXT, draftOf, errorsOf, holderOf, nameFrom, runtimeChoice, runtimeFor, type AddForm } from './addModel';
+import { DEFAULT_CONTEXT, draftOf, errorsOf, faultOf, holderOf, nameFrom, runtimeChoice, runtimeFor, type AddForm } from './addModel';
 import { useRunAction } from './jobs';
 
 interface AddModelSheetProps {
@@ -138,7 +138,9 @@ export function AddModelSheet({ open, onOpenChange, taken, opener, start = null 
     if (!outcome.ok) {
       const holder = holderOf(outcome.result);
       const name = rows?.find((row) => row.key === holder)?.display_name ?? holder;
-      if (name !== null) setRefusal(t('models.addSheet.taken', { model: name }));
+      const fault = faultOf(outcome.result);
+      if (fault !== null) setRefusal(t(`models.addSheet.unsound.${fault}`));
+      else if (name !== null) setRefusal(t('models.addSheet.taken', { model: name }));
       else setRefusal(outcome.words === '' ? t('models.addSheet.failedNone') : t('models.addSheet.failed', { reason: outcome.words }));
       return;
     }

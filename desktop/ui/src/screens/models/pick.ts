@@ -45,6 +45,7 @@ export function readinessOf(item: ModelItem, purpose: Purpose): Readiness {
   if (item.download !== null) return { ready: false, why: 'download' };
   switch (item.fit.kind) {
     case 'not-here':
+    case 'damaged':
       return { ready: false, why: 'file' };
     case 'engine-missing':
       return { ready: false, why: 'engine' };

@@ -32,6 +32,12 @@ mod test_ports;
 use common::tempdir::TempDir;
 use common::wait::{PATIENCE, wait_until};
 
+/// The smallest whole GGUF: the magic, version 3, no tensor and no key. The add refuses a file that
+/// is no GGUF, so the model the setup registers is this one.
+const WHOLE_GGUF_BYTES: [u8; 24] = [
+    b'G', b'G', b'U', b'F', 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+];
+
 const SANDBOX: &str = "IB_FIRST_RUN_SANDBOX";
 const PORT: &str = "IB_FIRST_RUN_PORT";
 const CHILD: &str = "first_run_in_its_sandbox";
@@ -261,7 +267,7 @@ fn first_run_in_its_sandbox() {
     // the model step
     let weights = sandbox.join("models/first-model.gguf");
     fs::create_dir_all(weights.parent().unwrap()).unwrap();
-    fs::write(&weights, b"GGUF").unwrap();
+    fs::write(&weights, WHOLE_GGUF_BYTES).unwrap();
     let register = core
         .dispatch(ProductAction::RegisterModel {
             draft: ModelDraft {

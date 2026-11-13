@@ -329,6 +329,13 @@ pub(crate) struct GgufFacts {
     /// those alone. Layer `i` (0-based) attends when `(i + 1) % n == 0` — the rule of
     /// `qwen35.cpp` / `qwen3next.cpp`, which marks the rest recurrent.
     pub(crate) full_attention_interval: Option<u64>,
+    /// `general.alignment`: the alignment of the tensor data, 32 when the file states none.
+    pub(crate) alignment: Option<u64>,
+    /// The bytes the file must hold for every tensor's data to lie inside it: the end of the
+    /// tensor-info table rounded up to the alignment, plus the furthest end of a tensor (its
+    /// offset and its size). Read for [`Want::TensorNames`] and deeper; `None` for a shallower
+    /// read and when a tensor's size has no figure. A file shorter than this is truncated.
+    pub(crate) data_end: Option<u64>,
     /// `<arch>.ssm.conv_kernel`, `.ssm.state_size`, `.ssm.group_count` and `.ssm.inner_size`:
     /// the dimensions of the fixed recurrent state a recurrent layer holds per sequence
     /// (`launch::kv_shape::recurrent_state_f32`). A model of the architectures above states them;
@@ -428,6 +435,8 @@ struct TensorRecord {
     /// The ggml type the tensor is quantised to: the numbering of the format's table of quantised
     /// types (`model_file::gguf_weights`).
     type_id: u32,
+    /// Where the tensor's data starts, counted from the start of the data section.
+    offset: u64,
 }
 
 impl TensorRecord {
@@ -462,6 +471,9 @@ struct TensorScan {
     weights: Option<WeightBytes>,
     layers: Option<WeightLayers>,
     elements: u64,
+    /// The furthest end of a tensor in the data section (offset plus size), `None` when a tensor's
+    /// size has no figure.
+    extent: Option<u64>,
 }
 
 /// One tensor of a weighing read: its bytes to the dense/expert split, and to the layer table
@@ -512,6 +524,16 @@ pub(crate) fn read_from<R: BufRead>(reader: &mut R, want: Want) -> Result<GgufFa
         facts.weights = scan.weights;
         facts.weight_layers = scan.layers;
         facts.tensor_elements = Some(scan.elements);
+        facts.data_end = scan.extent.and_then(|extent| {
+            if extent == 0 {
+                // No tensor holds data: nothing lies past the table, padding included.
+                return Some(file.consumed);
+            }
+            let alignment = facts.alignment.filter(|value| *value > 0).unwrap_or(32);
+            file.consumed
+                .checked_next_multiple_of(alignment)?
+                .checked_add(extent)
+        });
     }
     Ok(facts)
 }
@@ -643,6 +665,10 @@ impl<R: BufRead> Gguf<'_, R> {
             // stepped over so that the keys behind it are reached.
             return self.skip_value(typ);
         }
+        if key == "general.alignment" {
+            facts.alignment = self.optional_integer(typ)?;
+            return Ok(());
+        }
         match Fact::named(key) {
             Some(fact) => self.take(fact, typ, facts),
             None => self.skip_value(typ),
@@ -721,11 +747,16 @@ impl<R: BufRead> Gguf<'_, R> {
         let mut layers = weigh.then(|| WeightLayers::read(block_count)).flatten();
         let mut known = true;
         let mut elements = 0_u64;
+        let mut extent = Some(0_u64);
         for _ in 0..self.tensors {
             let record = self.tensor_record()?;
             head |= is_nextn_tensor(&record.name);
             table |= gguf_weights::is_ple_table(&record.name);
             elements = elements.saturating_add(record.elements());
+            let end = record
+                .bytes()
+                .and_then(|bytes| record.offset.checked_add(bytes));
+            extent = extent.zip(end).map(|(furthest, end)| furthest.max(end));
             if weigh {
                 weigh_record(&record, &mut weights, &mut layers, &mut known);
             }
@@ -736,6 +767,7 @@ impl<R: BufRead> Gguf<'_, R> {
             weights: weigh.then_some(weights).filter(|_| known),
             layers,
             elements,
+            extent,
         })
     }
 
@@ -762,14 +794,15 @@ impl<R: BufRead> Gguf<'_, R> {
             *dim = self.u64()?;
         }
         let type_id = self.u32()?;
-        // The offset is the record's last field, and this reader has no use for it: the bytes of a
-        // tensor are what its type and its dimensions say.
-        self.u64()?;
+        // The offset is the record's last field: where the tensor's data starts in the data
+        // section, which the bounds of the file are checked against (`GgufFacts::data_end`).
+        let offset = self.u64()?;
         Ok(TensorRecord {
             name,
             shape,
             dims,
             type_id,
+            offset,
         })
     }
 

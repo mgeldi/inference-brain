@@ -228,6 +228,9 @@ export function DetailHead({
     pending: page.pending,
     canApply: page.canApply,
     archived,
+    unusableFile:
+      detail.row.availability === 'missing' ||
+      (product?.catalog.models.find((candidate) => candidate.key === detail.row.key)?.file_fault ?? null) !== null,
   });
   const { row } = detail;
   const engine = rowEngineName(i18n, row);

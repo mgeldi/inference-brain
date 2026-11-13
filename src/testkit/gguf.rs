@@ -30,6 +30,13 @@ pub(crate) const UINT64: u32 = 10;
 pub(crate) const INT64: u32 = 11;
 pub(crate) const FLOAT64: u32 = 12;
 
+/// The smallest whole GGUF: the magic, version 3, no tensor and no key. A test that registers a
+/// model file writes it (and may grow the file with zeroes past it): the add refuses a file that is
+/// no GGUF (`model_file::soundness`).
+pub(crate) const WHOLE_GGUF: [u8; 24] = [
+    b'G', b'G', b'U', b'F', 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+];
+
 /// The width of an integer type, in bytes.
 fn width(typ: u32) -> usize {
     match typ {

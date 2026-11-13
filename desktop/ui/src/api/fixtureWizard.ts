@@ -188,6 +188,7 @@ function appendRow(host: WizardHost, draft: ModelDraft): void {
     available: true,
     // the file arrived now: the newest-first list puts this row at its top
     artifact_modified_ms: Date.now(),
+    file_fault: null,
     fields: {},
   };
   host.setProduct({

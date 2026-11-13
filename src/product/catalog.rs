@@ -556,6 +556,12 @@ fn model_summary(row: &toml::Value, model_dir: &Path) -> ModelSummary {
         .and_then(toml::Value::as_str)
         .unwrap_or("unknown")
         .to_owned();
+    // A remote row names no file of this PC; every other one is judged (memoised per version).
+    let file_fault = model_ref
+        .is_none()
+        .then(|| crate::product::file_fault::artifact_fault(&resolved))
+        .flatten()
+        .map(|(_, fault)| fault.code().to_owned());
     ModelSummary {
         key: string("key"),
         display_name: row
@@ -575,6 +581,7 @@ fn model_summary(row: &toml::Value, model_dir: &Path) -> ModelSummary {
             .unwrap_or_default(),
         available,
         artifact_modified_ms: artifact_modified_ms(&resolved),
+        file_fault,
         fields,
     }
 }

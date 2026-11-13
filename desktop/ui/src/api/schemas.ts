@@ -777,6 +777,13 @@ export const ProductSnapshotSchema = z.object({
          * those last when it sorts by date.
          */
         artifact_modified_ms: maybe(num),
+        /**
+         * What is wrong with the row's model file when it is named like a GGUF and is none, or not
+         * a whole one: `empty`, `not_gguf`, `unreadable`, `truncated` (`model_file::soundness`).
+         * Absent for a file that holds; such a card is not ready, and a start of it is refused
+         * before anything is stopped.
+         */
+        file_fault: maybe(str),
         fields: JsonRecord,
       }),
     ),

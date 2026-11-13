@@ -159,6 +159,7 @@ fn row(key: &str, artifact: &str, available: bool) -> ModelSummary {
         context: 8_192,
         available,
         artifact_modified_ms: None,
+        file_fault: None,
         fields: Value::Null,
     }
 }

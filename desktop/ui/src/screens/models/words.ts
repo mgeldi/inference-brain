@@ -33,6 +33,7 @@ const TONE: Readonly<Record<ModelItem['fit']['kind'], FitTone>> = {
   'too-big': 'no',
   'engine-missing': 'missing',
   'not-here': 'idle',
+  damaged: 'no',
   remote: 'idle',
   unknown: 'idle',
 };
@@ -83,6 +84,8 @@ export function verdictOf(item: ModelItem, i18n: I18n): Verdict {
       return { tone, label: i18n.t('models.fit.engineMissing', { engine: engineOf(item, i18n) }) };
     case 'not-here':
       return { tone, label: i18n.t('models.fit.notHere') };
+    case 'damaged':
+      return { tone, label: i18n.t('models.fit.damaged') };
     case 'remote':
       return { tone, label: i18n.t('models.fit.remote') };
     case 'unknown':
@@ -271,6 +274,7 @@ export function actionOf(item: ModelItem, live: LiveState): RowAction {
     case 'engine-missing':
       return { kind: 'set-up' };
     case 'not-here':
+    case 'damaged':
     case 'remote':
       return { kind: 'none' };
     // A verdict refuses nothing: the daemon's `does_not_fit` also covers the preflight's warning case, so the
@@ -287,6 +291,7 @@ export function actionOf(item: ModelItem, live: LiveState): RowAction {
 export function stateWords(item: ModelItem, i18n: I18n): string {
   if (item.live !== null) return i18n.dynamic(item.live.label);
   if (item.download !== null) return i18n.t('models.download.label');
+  if (item.fit.kind === 'damaged') return i18n.t('models.fit.damaged');
   return i18n.dynamic(item.fit.kind === 'not-here' ? 'models.fit.notHere' : 'state.stopped');
 }
 

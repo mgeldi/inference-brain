@@ -113,7 +113,8 @@
 //!   them), `tensor_count` a count the header states instead, `tail` bytes after the tables,
 //!   `bytes` the document and `metadata_end` the offset its key/value table ends at.
 //!   `synthetic_gguf(&[(key, value)])` is the one-integer-per-key shape the context-probe
-//!   fixtures use.
+//!   fixtures use. `WHOLE_GGUF` is the smallest whole GGUF (a header that states no key and no
+//!   tensor): the file a test registers as a model, which the add refuses when it is no GGUF.
 //! - `park_the_archive()` stands the host's **archive step** of a conversation preparation still —
 //!   the moment the tree is parsed, its room given back, and the live context not yet asked for —
 //!   and hands back the sender that lets it go; `stand_still_at_the_archive()` is the step's own
@@ -177,9 +178,9 @@ pub(crate) use alloc::measured;
 pub(crate) use cache_dirs::isolate_cache_dirs;
 #[cfg(unix)]
 pub(crate) use gates::{park_the_archive, stand_still_at_the_archive};
-pub(crate) use gguf::Gguf;
 #[cfg(unix)]
 pub(crate) use gguf::synthetic_gguf;
+pub(crate) use gguf::{Gguf, WHOLE_GGUF};
 pub(crate) use hang::finishes;
 #[cfg(unix)]
 pub(crate) use hang::make_fifo;

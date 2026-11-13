@@ -156,8 +156,25 @@ export function draftOf(
  * is English and names the key.
  */
 export function holderOf(result: unknown): string | null {
-  if (typeof result !== 'object' || result === null) return null;
-  const code: unknown = Reflect.get(result, 'error_code');
-  const model: unknown = Reflect.get(result, 'model');
+  const { code, model } = codeOf(result);
   return code === 'model_file_taken' && typeof model === 'string' ? model : null;
+}
+
+/** The faults of a file named like a GGUF that is none, or not a whole one (`model_file::soundness`). */
+export const FILE_FAULTS = ['empty', 'not_gguf', 'unreadable', 'truncated'] as const;
+export type FileFault = (typeof FILE_FAULTS)[number];
+
+/**
+ * What is wrong with a refused file (`model_file_unsound`, WIN-210), as the word the window says in
+ * its own language; `null` for any other refusal.
+ */
+export function faultOf(result: unknown): FileFault | null {
+  const { code } = codeOf(result);
+  const fault: unknown = typeof result === 'object' && result !== null ? Reflect.get(result, 'fault') : null;
+  return code === 'model_file_unsound' ? (FILE_FAULTS.find((known) => known === fault) ?? null) : null;
+}
+
+function codeOf(result: unknown): { readonly code: unknown; readonly model: unknown } {
+  if (typeof result !== 'object' || result === null) return { code: null, model: null };
+  return { code: Reflect.get(result, 'error_code'), model: Reflect.get(result, 'model') };
 }

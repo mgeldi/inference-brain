@@ -183,6 +183,12 @@ pub struct ModelSummary {
     /// cannot be read; a front end that sorts by it puts those last.
     #[serde(default)]
     pub artifact_modified_ms: Option<u64>,
+    /// What is wrong with the row's model file when it is named like a GGUF and is none, or not a
+    /// whole one (`model_file::soundness`: `empty`, `not_gguf`, `unreadable`, `truncated`). Absent
+    /// for a file that holds, one that is not there, a folder and a remote row. A window does not
+    /// count such a card as ready, and a start of it is refused before anything is stopped.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub file_fault: Option<String>,
     pub fields: Value,
 }
 /// One knob of a model row's typed profile: the field as the catalog names it

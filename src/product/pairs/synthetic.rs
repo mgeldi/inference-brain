@@ -99,6 +99,7 @@ pub(super) fn catalog_row(key: &str, repo: &str, file: &str, available: bool) ->
         context: 8_192,
         available,
         artifact_modified_ms: None,
+        file_fault: None,
         fields: serde_json::Value::Null,
     }
 }

@@ -125,7 +125,7 @@ function glyphOf(fit: Fit, badge: LiveBadge | null, download: Download | null, a
   if (download !== null) return 'dl';
   // An archived card is not a model this PC can start: the dashed "nothing here" glyph, muted.
   if (archived) return 'none';
-  return fit.kind === 'not-here' ? 'none' : 'stopped';
+  return fit.kind === 'not-here' || fit.kind === 'damaged' ? 'none' : 'stopped';
 }
 
 function groupOf(fit: Fit, badge: LiveBadge | null, download: Download | null, available: boolean, archived: boolean): Group {
@@ -133,7 +133,7 @@ function groupOf(fit: Fit, badge: LiveBadge | null, download: Download | null, a
   if (archived) return 'archived';
   if (download !== null) return 'other';
   if (badge?.kind === 'failed') return 'attention';
-  if (fit.kind === 'engine-missing' || fit.kind === 'too-big' || fit.kind === 'not-here') return 'attention';
+  if (fit.kind === 'engine-missing' || fit.kind === 'too-big' || fit.kind === 'not-here' || fit.kind === 'damaged') return 'attention';
   return available || badge !== null ? 'ready' : 'other';
 }
 
@@ -148,6 +148,15 @@ function datesOf(product: ProductSnapshot | null): ReadonlyMap<string, number> {
     if (row.artifact_modified_ms !== null) dates.set(row.key, row.artifact_modified_ms);
   }
   return dates;
+}
+
+/** What is wrong with each catalog row's model file, by key: the product service read the file (WIN-210). */
+function faultsOf(product: ProductSnapshot | null): ReadonlyMap<string, string> {
+  const faults = new Map<string, string>();
+  for (const row of product?.catalog.models ?? []) {
+    if (row.file_fault !== null) faults.set(row.key, row.file_fault);
+  }
+  return faults;
 }
 
 function referenceOf(pair: { readonly speed: PairSpeed | null; readonly basis: PickBasisId } | null): Reference | null {
@@ -170,13 +179,14 @@ export function buildItems(input: {
   const machine = machineOf(dashboard, product);
   const jobs = product?.jobs ?? [];
   const dates = datesOf(product);
+  const faults = faultsOf(product);
   const approval = dashboard.status.approval;
   // the saved catalog first: it is current as soon as a write ends, the daemon's own reading a poll later
   const lists = product?.pairs.lists ?? [];
   const defaultKey = shownKey(defaultName(product?.catalog.settings ?? null, dashboard.models.default_model), dashboard.models.models);
   return dashboard.models.models.map((row) => {
     const download = downloadOf(row, jobs);
-    const fit = fitOf(row, machine, download !== null);
+    const fit = fitOf(row, machine, download !== null, faults.get(row.key) ?? null);
     const badge = badgeOf(live, row.key);
     const archived = row.availability === 'archived';
     return {

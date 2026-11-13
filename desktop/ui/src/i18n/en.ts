@@ -255,6 +255,7 @@ export const en = {
       noFit: 'Does not fit',
       engineMissing: 'Engine missing: {engine} is not installed',
       notHere: 'Not on this PC',
+      damaged: 'The model file is damaged or no model',
       remote: 'Runs on another machine',
       unknown: 'Not judged yet',
       reserveShort: 'Reserve for screen and browser: {stated} MiB stated, the setup uses {floor} MiB.',
@@ -311,6 +312,8 @@ export const en = {
       none: 'The background service gave no reason.',
       engine: 'The engine of this model is not on this PC. Under “Engines” it can be set up or taken over from a folder.',
       member: 'A file the engine needs beside the model file is missing (such as the tokenizer folder). The logs name the file; for a PolyStrata model added from a file, removing the card and adding the file again writes the folder anew.',
+      gone: 'Its model file is not on this PC any more. Nothing was stopped. Choose the file again from the card’s menu, or remove the card.',
+      damaged: 'Its model file is damaged or no model. Nothing was stopped: the model that runs keeps running.',
       openEngines: 'Set up the engine',
     },
     added: '{model} was added',
@@ -416,6 +419,13 @@ export const en = {
       failed: 'The model was not added: {reason}',
       failedNone: 'The model was not added. Details are in the logs.',
       taken: 'This file is already the model of “{model}”. Open that card instead of adding the file a second time.',
+      // A file named like a GGUF that is none, or not a whole one (`model_file_unsound`, WIN-210).
+      unsound: {
+        empty: 'This file is empty. It is not a model. Nothing was added.',
+        not_gguf: 'This file is not a GGUF model, only named like one. Nothing was added.',
+        unreadable: 'This GGUF file is damaged: its header cannot be read. Nothing was added.',
+        truncated: 'This GGUF file is incomplete: it ends before its data. Download or copy it again. Nothing was added.',
+      },
     },
   },
   error: {

@@ -19,6 +19,7 @@ fn model(key: &str, fields: Value) -> ModelSummary {
         context: 4096,
         available: true,
         artifact_modified_ms: None,
+        file_fault: None,
         fields,
     }
 }

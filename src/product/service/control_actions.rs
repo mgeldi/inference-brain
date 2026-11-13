@@ -145,6 +145,10 @@ impl ProductService {
     fn start_model(&self, request: &SwitchRequest) -> ActionResult {
         let _guard = self.lock_operations();
         self.require_lifecycle_permission()?;
+        // A file the engine cannot load is refused before the daemon stops the model that runs.
+        if let Ok(text) = self.catalog_text() {
+            super::start_check::refuse_unstartable(&text, &request.model)?;
+        }
         let body = to_value(request);
         let result = self.control_request("POST", "/switch", &body, Duration::from_secs(120))?;
         Ok((

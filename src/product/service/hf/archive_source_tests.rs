@@ -105,9 +105,17 @@ fn the_card_of_a_downloaded_model_keeps_its_origin_through_the_archive() {
     // A second row, of a file the test made, takes the default: a card is a row nothing in the
     // catalog points at, and the product's refusal of the default is the rule that keeps it so.
     std::fs::create_dir_all(&paths.models).expect("the models folder");
-    std::fs::File::create(paths.models.join("handmade.gguf"))
-        .and_then(|file| file.set_len(1024))
-        .expect("the file the second row names");
+    std::fs::write(
+        paths.models.join("handmade.gguf"),
+        crate::testkit::WHOLE_GGUF,
+    )
+    .and_then(|()| {
+        std::fs::OpenOptions::new()
+            .write(true)
+            .open(paths.models.join("handmade.gguf"))
+    })
+    .and_then(|file| file.set_len(1024))
+    .expect("the file the second row names");
     fixture
         .run(ProductAction::RegisterModel {
             draft: ModelDraft {
@@ -195,9 +203,17 @@ fn a_row_the_person_registers_by_hand_states_no_origin() {
     with_engine(&fixture);
     let paths: &ProductPaths = &fixture.service.inner.paths;
     std::fs::create_dir_all(&paths.models).expect("the models folder");
-    std::fs::File::create(paths.models.join("handmade.gguf"))
-        .and_then(|file| file.set_len(1024))
-        .expect("the file the row names");
+    std::fs::write(
+        paths.models.join("handmade.gguf"),
+        crate::testkit::WHOLE_GGUF,
+    )
+    .and_then(|()| {
+        std::fs::OpenOptions::new()
+            .write(true)
+            .open(paths.models.join("handmade.gguf"))
+    })
+    .and_then(|file| file.set_len(1024))
+    .expect("the file the row names");
     let draft = ModelDraft {
         key: "handmade".to_owned(),
         display_name: "Handmade".to_owned(),

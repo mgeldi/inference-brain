@@ -9,6 +9,7 @@ mod engine_recommendation;
 mod engine_version;
 mod error;
 mod fetch;
+mod file_fault;
 mod gguf_py;
 mod glibcxx;
 mod gpu_adapters;

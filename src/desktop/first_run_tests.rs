@@ -153,7 +153,7 @@ pub(super) fn catalog_reading_daemon(harness: &Harness) -> PathBuf {
 fn register_a_model(harness: &Harness) -> ProductAction {
     let file = harness.dir.join("models/first-model.gguf");
     std::fs::create_dir_all(file.parent().expect("a parent")).expect("the models directory");
-    std::fs::write(&file, b"GGUF").expect("a model file");
+    std::fs::write(&file, crate::testkit::WHOLE_GGUF).expect("a model file");
     ProductAction::RegisterModel {
         draft: ModelDraft {
             key: "first-model".into(),

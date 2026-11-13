@@ -187,7 +187,9 @@ fn catalog_and_model_actions_are_refused_with_these_texts() {
         }),
         format!("model artifact {} does not exist", missing.display())
     );
-    let weights = workspace.tmp.write("alpha.gguf", "weights");
+    let weights = workspace
+        .tmp
+        .write("alpha.gguf", crate::testkit::WHOLE_GGUF);
     let mut no_context = draft("alpha", "llama-cpp", weights.clone());
     no_context.context = 0;
     assert_eq!(
@@ -284,7 +286,7 @@ fn runtime_actions_are_refused_with_these_texts() {
         "adopted runtime files are externally managed and cannot be deleted here"
     );
 
-    let weights = workspace.tmp.write("m.gguf", "weights");
+    let weights = workspace.tmp.write("m.gguf", crate::testkit::WHOLE_GGUF);
     workspace.message(ProductAction::RegisterModel {
         draft: draft("m", "adopted", weights),
     });
@@ -522,7 +524,9 @@ fn export_destinations_are_refused_with_these_texts() {
 #[test]
 fn a_catalog_the_validator_refuses_is_reported_as_the_validator_said_it() {
     let workspace = Workspace::with_validator(Arc::new(Reject));
-    let weights = workspace.tmp.write("alpha.gguf", "weights");
+    let weights = workspace
+        .tmp
+        .write("alpha.gguf", crate::testkit::WHOLE_GGUF);
     let program = workspace.tmp.write("server", "#!/bin/sh\n");
     // The adopted runtime is saved without validation (no model yet); the model is then refused.
     workspace.message(ProductAction::AdoptRuntime {
@@ -539,7 +543,9 @@ fn a_catalog_the_validator_refuses_is_reported_as_the_validator_said_it() {
 #[test]
 fn a_preflight_the_validator_refuses_fails_the_job_with_its_report() {
     let workspace = Workspace::with_validator(Arc::new(Reject));
-    let weights = workspace.tmp.write("alpha.gguf", "weights");
+    let weights = workspace
+        .tmp
+        .write("alpha.gguf", crate::testkit::WHOLE_GGUF);
     std::fs::write(
         &workspace.service.inner.paths.catalog,
         format!(

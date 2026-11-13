@@ -348,6 +348,7 @@ impl SetupDoor for Scripted {
             context: draft.context,
             available: true,
             artifact_modified_ms: None,
+            file_fault: None,
             fields: draft.fields.clone(),
         });
         Ok(key)

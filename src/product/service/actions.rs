@@ -175,6 +175,13 @@ impl ProductService {
         draft: &ModelDraft,
         job: &JobHandle,
     ) -> ActionResult {
+        // A file named like a GGUF that is none, or not a whole one, is no model: refused here, in
+        // words, and never a card that is "ready" and fails only once it stopped the model that ran.
+        if draft.model_ref.is_none()
+            && let Some((path, fault)) = crate::product::file_fault::artifact_fault(&draft.artifact)
+        {
+            return Err(crate::product::file_fault::refusal(path, fault));
+        }
         self.require_runtime(&draft.runtime_id)?;
         if draft.model_ref.is_none() && !draft.artifact.exists() {
             return Err(ProductError::ArtifactMissing {

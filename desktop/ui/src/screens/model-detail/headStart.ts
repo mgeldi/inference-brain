@@ -35,6 +35,11 @@ export interface HeadStartInput {
    * nothing keeps the words it always had.
    */
   readonly archived?: boolean;
+  /**
+   * The model file is not on this PC, or is no whole model (WIN-213, WIN-210): the service refuses
+   * the start before anything is stopped, so the head offers none. Optional, like `archived`.
+   */
+  readonly unusableFile?: boolean;
 }
 
 export type HeadStart =
@@ -50,10 +55,10 @@ export type HeadStart =
  * its one primary: with nothing staged the bar's apply is off, so the start is the page's primary
  * action; with a staged page the bar's apply is the page's primary, and the head's start is quiet.
  */
-export function headStartOf({ thisRuns, otherRuns, dirty, pending, canApply, archived = false }: HeadStartInput): HeadStart {
+export function headStartOf({ thisRuns, otherRuns, dirty, pending, canApply, archived = false, unusableFile = false }: HeadStartInput): HeadStart {
   const variant: Variant = dirty ? 'secondary' : 'primary';
   // An archived card starts nothing: the daemon refuses it, so the page offers no button for it.
-  if (thisRuns || archived) return { kind: 'none' };
+  if (thisRuns || archived || unusableFile) return { kind: 'none' };
   if (pending) return { kind: 'busy', label: LABEL.busy, variant };
   if (dirty) return { kind: 'save-and-start', label: LABEL['save-and-start'], enabled: canApply, variant };
   return otherRuns

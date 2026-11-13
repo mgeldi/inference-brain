@@ -8,6 +8,7 @@ import { useStore } from '../../app/AppContext';
 import { engineMissing } from '../../app/setupUnderway';
 import { useStartModel } from '../preflight/PreflightProvider';
 import { DEFAULT_PRESET } from '../preflight/startFlow';
+import type { MessageKey } from '../../i18n';
 
 export { DEFAULT_PRESET };
 
@@ -15,6 +16,20 @@ export interface LoadModel {
   /** The keys whose start has been sent and has not ended. */
   readonly loading: ReadonlySet<string>;
   readonly load: (key: string) => Promise<void>;
+}
+
+/**
+ * The words of a refused start, by its `error_code`: the ones the window says itself, in its own
+ * language and without the path the English sentence names — a file of the model's folder its engine
+ * needs (`member_missing`), a model file that is not on this PC (`model_file_gone`, WIN-213) and one
+ * that is no whole model (`model_file_unsound`, WIN-210); the last two are refused before anything was
+ * stopped. Any other refusal keeps the sentence.
+ */
+export function refusalWords(code: string | null, words: string): MessageKey {
+  if (code === 'member_missing') return 'models.refused.member';
+  if (code === 'model_file_gone') return 'models.refused.gone';
+  if (code === 'model_file_unsound') return 'models.refused.damaged';
+  return words === '' ? 'models.refused.none' : 'models.refused.reason';
 }
 
 export function useLoadModel(): LoadModel {
@@ -58,15 +73,12 @@ export function useLoadModel(): LoadModel {
         });
         return;
       }
-      // A file of the model's folder its engine needs is missing: the daemon's sentence names it in
-      // English, for the log.
-      const member = outcome.code === 'member_missing';
       store.dispatch({
         kind: 'toast',
         toast: {
           kind: 'bad',
           title: 'models.refused.title',
-          description: member ? 'models.refused.member' : outcome.words === '' ? 'models.refused.none' : 'models.refused.reason',
+          description: refusalWords(outcome.code ?? null, outcome.words),
           values: { model: key, reason: outcome.words },
           modelKey: key,
         },

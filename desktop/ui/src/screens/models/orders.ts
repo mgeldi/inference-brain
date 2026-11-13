@@ -29,6 +29,7 @@ const FIT_RANK: Readonly<Record<FitKind, number>> = {
   remote: 3,
   unknown: 3,
   'not-here': 5,
+  damaged: 5,
   'engine-missing': 6,
   'too-big': 7,
 };

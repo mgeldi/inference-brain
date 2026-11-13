@@ -7,7 +7,9 @@
 //! `directory_weights` is the weight files
 //! of a serving directory and `hf_config` the cache dimensions its `config.json` states; `quant` names the quantisation a GGUF's file type states; `parameters`
 //! works out the total parameters a header states, for a `/models` row;
-//! `chat_template` answers, from a path, whether a file's chat template asks the model to think.
+//! `chat_template` answers, from a path, whether a file's chat template asks the model to think;
+//! `soundness` says whether a file named like a GGUF is one, whole (empty, another kind of file,
+//! an unreadable table, tensor data beyond the end of the file).
 //! The reader is
 //! shared by `context_probe` (the context estimate), `launch` (the rules that need a fact of the
 //! file: R-02 and R-10), the fit of a `/models` row and the registration of a model file, which
@@ -23,6 +25,7 @@ pub(crate) mod gguf_weights;
 pub(crate) mod hf_config;
 pub(crate) mod parameters;
 pub(crate) mod quant;
+pub(crate) mod soundness;
 
 #[cfg(test)]
 mod gguf_cache_tests;
@@ -34,3 +37,5 @@ mod gguf_template_tests;
 mod gguf_tests;
 #[cfg(test)]
 mod parameters_tests;
+#[cfg(test)]
+mod soundness_tests;

@@ -261,6 +261,20 @@ pub enum ProductError {
     /// The file is already the model of another card: a second card would run the same file twice.
     #[error("{} is already the model `{key}`; open that card instead of adding the file again", path.display())]
     ModelFileTaken { path: PathBuf, key: String },
+    /// The file is named like a GGUF model and is none, or not a whole one (WIN-210): refused when
+    /// it is added, and before a start would stop the model that runs.
+    #[error("{} is not a usable model file: {reason}", path.display())]
+    ModelFileUnsound {
+        path: PathBuf,
+        /// The fault as a stable word (`model_file::soundness::FileFault::code`).
+        fault: &'static str,
+        /// The fault in words.
+        reason: String,
+    },
+    /// The model file of the card is not on this PC (WIN-213): refused before a start would stop
+    /// the model that runs. The window says it without the path.
+    #[error("the model file of `{key}` is not on this PC: {}", path.display())]
+    ModelFileGone { key: String, path: PathBuf },
     #[error("inspect selected artifact {}: {source}", path.display())]
     InspectArtifact {
         path: PathBuf,
@@ -582,6 +596,16 @@ impl ProductError {
             // The card that holds the file, so that the window names it by its own name.
             Self::ModelFileTaken { key, .. } => Some(serde_json::json!({
                 "error_code": "model_file_taken",
+                "model": key,
+            })),
+            // What is wrong with the file, as a word the window says in its own language; the
+            // sentence names the path, the window does not.
+            Self::ModelFileUnsound { fault, .. } => Some(serde_json::json!({
+                "error_code": "model_file_unsound",
+                "fault": fault,
+            })),
+            Self::ModelFileGone { key, .. } => Some(serde_json::json!({
+                "error_code": "model_file_gone",
                 "model": key,
             })),
             // The file a download asked for is already in the models folder: the window offers to add
