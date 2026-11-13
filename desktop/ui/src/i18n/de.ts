@@ -693,6 +693,8 @@ export const de: Catalog = {
       keysUnreadable: 'Anfragen werden abgewiesen: kein Schlüssel im Schlüsselbund des Systems',
       performanceMissing: 'Der PC ist nicht im Leistungsprofil',
       performanceBack: 'Der PC ist wieder im Leistungsprofil',
+      memoryUnread: 'Der Grafikspeicher ließ sich beim Stoppen nicht lesen; der Start wartete kurz',
+      memoryNotBack: 'Nicht der ganze Grafikspeicher kam nach dem Stoppen zurück',
       loadedIn: 'geladen in {time}',
     },
     setup: {

@@ -697,6 +697,8 @@ export const en = {
       keysUnreadable: 'Requests are turned away: no key in the system key store',
       performanceMissing: 'The PC is not on its performance power profile',
       performanceBack: 'The PC is back on its performance power profile',
+      memoryUnread: 'The graphics memory could not be read at the stop; the start waited a moment',
+      memoryNotBack: 'Not all graphics memory came back after the stop',
       loadedIn: 'loaded in {time}',
     },
     setup: {

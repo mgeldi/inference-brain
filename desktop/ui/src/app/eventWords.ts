@@ -76,9 +76,8 @@ export const LOGS_ONLY: readonly string[] = [
   'approval_start_failed',
   'approval_exited_unexpected',
   // The card's memory byte by byte: the lease is the event, the waiting for the memory is the machinery.
+  // A memory that could not be read or did not come back is a warning, with words of its own below.
   'gpu_memory_released',
-  'gpu_memory_release_timeout',
-  'gpu_memory_release_unknown',
   'lease_resume_cancelled',
   'pre_start_hook',
   'fallback_recovery_backoff',
@@ -124,8 +123,13 @@ const WORDS: Readonly<Record<string, EventWords>> = {
   hibernation_wake: { icon: 'sleeping', title: 'activity.events.kinds.woke' },
   // ---- the engine becoming ready
   backend_ready: { icon: 'ready', title: 'activity.events.kinds.engineAnswers' },
-  backend_unavailable: { icon: 'warn', title: 'activity.events.kinds.engineNoAnswer' },
+  // The daemon's sentence of an engine that stopped answering is an operator's (its health route, its
+  // fields): the row says it in the window's language, and "Why?" and the logs keep the sentence.
+  backend_unavailable: { icon: 'warn', title: 'activity.events.kinds.engineNoAnswer', quiet: true },
   readiness_timeout: { icon: 'warn', title: 'activity.events.kinds.engineSlow' },
+  // ---- the card's memory around a stop: a reading that failed, or memory that did not come back
+  gpu_memory_release_unknown: { icon: 'warn', title: 'home.recent.memoryUnread', quiet: true },
+  gpu_memory_release_timeout: { icon: 'warn', title: 'home.recent.memoryNotBack', quiet: true },
   // ---- the life of a model
   model_started: { icon: 'ready', title: 'home.recent.started', model: true, duration: 'home.recent.loadedIn' },
   model_stopped: { icon: 'stopped', title: 'home.recent.stopped', model: true },

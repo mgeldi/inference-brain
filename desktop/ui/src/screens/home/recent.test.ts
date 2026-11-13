@@ -41,6 +41,32 @@ describe('the recent events of the start page', () => {
     expect(recentEvents(dashboard, 0, english)).toEqual([]);
   });
 
+  it('words the daemon events of a switch and of an engine that stopped answering in German, never in its English', async () => {
+    const dashboard = await dashboardOf('ready');
+    const base = { timestamp_ms: (dashboard.sampled_at_ms ?? 0) - 1000, pid: null, model: null };
+    const english = {
+      unread: 'device memory could not be sampled at stop; waited 5000 ms before starting',
+      engine: 'native engine unavailable: /health reports loaded=false; HTTP server remains running',
+    };
+    const withDaemonWords: Dashboard = {
+      ...dashboard,
+      events: {
+        events: [
+          { ...base, id: 92, kind: 'gpu_memory_release_unknown', severity: 'warn', duration_ms: 5000, message: english.unread },
+          { ...base, id: 93, kind: 'backend_unavailable', severity: 'error', duration_ms: null, message: english.engine },
+        ],
+      },
+    };
+
+    const items = recentEvents(withDaemonWords, dashboard.sampled_at_ms ?? 0, createI18n('de'));
+
+    expect(items.map((item) => item.title)).toEqual([
+      'Die Engine antwortet nicht',
+      'Der Grafikspeicher ließ sich beim Stoppen nicht lesen; der Start wartete kurz',
+    ]);
+    for (const item of items) expect([english.unread, english.engine]).not.toContain(item.detail);
+  });
+
   it('shows an event it does not know only when it is a warning, in the daemon\'s own words', async () => {
     const dashboard = await dashboardOf('ready');
     const base = { id: 90, timestamp_ms: (dashboard.sampled_at_ms ?? 0) - 1000, pid: null, duration_ms: null, model: null };
