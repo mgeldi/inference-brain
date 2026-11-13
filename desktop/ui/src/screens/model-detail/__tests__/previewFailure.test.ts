@@ -1,0 +1,28 @@
+import { describe, expect, it } from 'vitest';
+
+import { IbError } from '../../../api';
+import { createI18n } from '../../../i18n';
+import { wordsOfPreviewFailure } from '../usePreview';
+
+// WIN-272: the product's own refusals of a raw argument were English inside the German page. They
+// come with the shell's word and the argument, and the page says them in its language; an engine's
+// words (or any refusal without the word) are passed on as they came.
+describe('the words of a refused preview', () => {
+  const de = createI18n('de');
+
+  it('says a refusal of the product in the page’s language, naming the argument', () => {
+    const unknown = new IbError('refused', 'the raw argument `--gibts-nicht` was refused: …', 'raw_unknown_option', { option: '--gibts-nicht', value: null });
+    expect(wordsOfPreviewFailure(unknown, de)).toBe('`--gibts-nicht` kennt die installierte Engine nicht und würde damit nicht starten. Schreibweise prüfen oder entfernen.');
+    const listen = new IbError('refused', 'the raw argument `--port` is refused: …', 'raw_listen', { option: '--port', value: null });
+    expect(wordsOfPreviewFailure(listen, de)).toMatch(/^`--port` geht nicht: Inference Brain legt fest/);
+    const value = new IbError('refused', 'model swift: invalid Strata option `--kv` value `f16`', 'raw_invalid_value', { option: '--kv', value: 'f16' });
+    expect(wordsOfPreviewFailure(value, de)).toBe('`--kv` nimmt den Wert `f16` nicht an.');
+  });
+
+  it('passes an engine’s words and any other refusal on as they came', () => {
+    const engine = new IbError('refused', 'model swift: pack is a native (IQ) pack: it needs --native SHARD1', 'daemon');
+    expect(wordsOfPreviewFailure(engine, de)).toBe('model swift: pack is a native (IQ) pack: it needs --native SHARD1');
+    expect(wordsOfPreviewFailure(new Error(' plain '), de)).toBe('plain');
+    expect(wordsOfPreviewFailure('nothing', de)).toBe('');
+  });
+});

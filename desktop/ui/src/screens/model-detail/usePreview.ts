@@ -5,6 +5,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { IbError } from '../../api';
+import type { I18n } from '../../i18n';
+import { useI18n } from '../../i18n/react';
 import type { KnobEdit, ProfilePreview } from '../../api/preview';
 import { useApi } from '../../app/AppContext';
 import { BROWSER_TIMERS, PREVIEW_DEBOUNCE_MS, debounced } from './debounce';
@@ -19,8 +21,19 @@ export interface PreviewState {
 
 const FIRST: PreviewState = { preview: null, pending: true, error: null };
 
-/** The words of a failed preview: the shell's own sentence, empty when it said none. */
-export function wordsOfPreviewFailure(failure: unknown): string {
+/** The refusals of a raw argument the product makes itself, by the shell's word (`desktop::raw_refusal`). */
+const RAW_REFUSALS = ['raw_listen', 'raw_memory', 'raw_model_file', 'raw_unknown_option', 'raw_needs_value', 'raw_invalid_value'] as const;
+
+/**
+ * The words of a failed preview: a raw argument the product refuses itself in the page's own
+ * language (WIN-272), else the shell's own sentence, empty when it said none. An engine's words are
+ * never reworded: they come as the shell's sentence.
+ */
+export function wordsOfPreviewFailure(failure: unknown, i18n: I18n): string {
+  if (failure instanceof IbError && failure.argument !== null) {
+    const word = RAW_REFUSALS.find((candidate) => candidate === failure.shell);
+    if (word !== undefined) return i18n.t(`modelDetail.rawRefusal.${word}`, { option: failure.argument.option, value: failure.argument.value ?? '' });
+  }
   return (failure instanceof IbError || failure instanceof Error ? failure.message : '').trim();
 }
 
@@ -50,6 +63,7 @@ export function useProfilePreview(
   args: readonly string[] | null = null,
 ): UsePreview {
   const api = useApi();
+  const i18n = useI18n();
   const [state, setState] = useState<PreviewState>(FIRST);
   const sequence = useRef(0);
   const signature = JSON.stringify([edits, args]);
@@ -72,14 +86,14 @@ export function useProfilePreview(
               if (mine === sequence.current) setState({ preview, pending: false, error: null });
             },
             (failure: unknown) => {
-              if (mine === sequence.current) setState((before) => ({ ...before, pending: false, error: wordsOfPreviewFailure(failure) }));
+              if (mine === sequence.current) setState((before) => ({ ...before, pending: false, error: wordsOfPreviewFailure(failure, i18n) }));
             },
           );
         },
         PREVIEW_DEBOUNCE_MS,
         BROWSER_TIMERS,
       ),
-    [api, modelKey],
+    [api, modelKey, i18n],
   );
 
   const empty = edits.length === 0 && args === null;

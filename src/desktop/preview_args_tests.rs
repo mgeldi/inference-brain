@@ -341,6 +341,16 @@ fn an_option_the_launch_sets_itself_is_refused_when_typed() {
             panic!("{typed:?} is not refused: {refused:?}");
         };
         assert!(error.to_string().contains("is refused"), "{error}");
+        // WIN-272: the window words the refusal itself, from the word and the option it names.
+        let raw = error.raw_refusal().expect("a refusal of the product's own");
+        assert!(
+            ["raw_listen", "raw_memory", "raw_model_file"].contains(&raw.word),
+            "{raw:?}"
+        );
+        assert!(
+            typed.iter().any(|arg| arg.starts_with(raw.option.as_str())),
+            "{raw:?}"
+        );
     }
 }
 
@@ -368,6 +378,11 @@ fn an_option_the_installed_engine_does_not_know_is_refused_when_typed() {
     assert!(
         error.to_string().contains("`--gibts-nicht` was refused"),
         "{error}"
+    );
+    let raw = error.raw_refusal().expect("a refusal of the product's own");
+    assert_eq!(
+        (raw.word, raw.option.as_str()),
+        ("raw_unknown_option", "--gibts-nicht")
     );
 
     let known = profile_preview_over(

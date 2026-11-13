@@ -118,11 +118,18 @@ function shellKind(rejection: unknown): string | null {
   return null;
 }
 
+/** The raw argument a `raw_*` refusal names (`{ option, value }` beside the `kind`), or `null`. */
+function refusedArgument(rejection: unknown): IbError['argument'] {
+  if (typeof rejection !== 'object' || rejection === null || !('option' in rejection) || typeof rejection.option !== 'string') return null;
+  const value = 'value' in rejection && typeof rejection.value === 'string' ? rejection.value : null;
+  return { option: rejection.option, value };
+}
+
 async function call(command: string, args?: Record<string, unknown>): Promise<unknown> {
   try {
     return await invoke<unknown>(command, args);
   } catch (rejection) {
-    throw new IbError('refused', words(rejection), shellKind(rejection));
+    throw new IbError('refused', words(rejection), shellKind(rejection), refusedArgument(rejection));
   }
 }
 

@@ -130,6 +130,15 @@ export const modelDetail = {
     vision: 'picture reader',
     placement: 'placement',
   },
+  /** The product's own refusals of a raw argument (WIN-272); an engine's words come raw. */
+  rawRefusal: {
+    raw_listen: '`{option}` is refused: Inference Brain sets where the engine listens (a private port at every start). Remove it from the raw arguments.',
+    raw_memory: '`{option}` is refused: the memory is set with the Memory control. Remove it from the raw arguments and set it there.',
+    raw_model_file: '`{option}` is refused: the model file is this model’s own file, which Inference Brain passes itself. Remove it from the raw arguments.',
+    raw_unknown_option: 'The installed engine does not know `{option}` and would not start with it. Check the spelling or remove it.',
+    raw_needs_value: '`{option}` needs a value.',
+    raw_invalid_value: '`{option}` does not take the value `{value}`.',
+  },
   rail: {
     title: 'Memory',
     estimate: 'Estimate',

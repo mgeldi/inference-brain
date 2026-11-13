@@ -138,6 +138,7 @@ pub mod port_probe;
 pub mod prefs;
 pub mod preview;
 pub mod preview_costs;
+pub mod raw_refusal;
 pub mod restart_guard;
 pub mod scan;
 pub mod shell_log;

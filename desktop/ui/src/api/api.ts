@@ -43,12 +43,15 @@ export class IbError extends Error {
   readonly kind: IbErrorKind;
   /** The word the shell sent beside the refusal, when it sent one; the page branches on it, and never on `message`. */
   readonly shell: string | null;
+  /** The raw argument a `raw_*` refusal names, and the value it refused, for the page's own sentence (WIN-272). */
+  readonly argument: { readonly option: string; readonly value: string | null } | null;
 
-  constructor(kind: IbErrorKind, message: string, shell: string | null = null) {
+  constructor(kind: IbErrorKind, message: string, shell: string | null = null, argument: IbError['argument'] = null) {
     super(message);
     this.name = 'IbError';
     this.kind = kind;
     this.shell = shell;
+    this.argument = argument;
   }
 }
 

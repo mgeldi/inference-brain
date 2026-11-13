@@ -243,6 +243,8 @@ impl ShellError {
     /// `daemon_silent`, `catalog_moved`, `catalog_missing`, `catalog_unconfigured`), and a refused
     /// "Start at login" by `autostart_foreign_entry` or `autostart_build_folder`: a refused crash
     /// path by `crash_path`, the one word for the two crash commands, which refuse the same rule.
+    /// A raw argument the product refuses itself is named by its `raw_*` word
+    /// (`inference_brain::desktop::raw_refusal`), with the option and the value beside it.
     /// The window says each in its own words, in its own language, and keeps the `message` out of
     /// the toast.
     pub(crate) fn kind(&self) -> &'static str {
@@ -250,7 +252,9 @@ impl ShellError {
             Self::Core(error) => match (error.catalog_refusal(), error.autostart_issue()) {
                 (Some(refusal), _) => refusal.word(),
                 (None, Some(issue)) => issue.refusal_word(),
-                (None, None) => crash_word(error),
+                (None, None) => error
+                    .raw_refusal()
+                    .map_or_else(|| crash_word(error), |raw| raw.word),
             },
             Self::Window { .. } => "window",
             Self::Tray { .. } => "tray",
@@ -294,9 +298,18 @@ impl Serialize for ShellError {
     /// The shape the front end reads: `message` for a person, `kind` for a page that branches. The
     /// chain below the typed error is not sent: a lower layer's text may name a path.
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut map = serializer.serialize_map(Some(2))?;
+        let raw = match self {
+            Self::Core(error) => error.raw_refusal(),
+            _ => None,
+        };
+        let mut map = serializer.serialize_map(None)?;
         map.serialize_entry("message", &self.to_string())?;
         map.serialize_entry("kind", self.kind())?;
+        // The argument a raw refusal names, for the window's own sentence (WIN-272).
+        if let Some(raw) = raw {
+            map.serialize_entry("option", &raw.option)?;
+            map.serialize_entry("value", &raw.value)?;
+        }
         map.end()
     }
 }

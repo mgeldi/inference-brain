@@ -162,3 +162,16 @@ fn an_answer_is_not_a_line_of_the_log() {
     assert_eq!(result.ok(), Some(7));
     assert!(written.borrow().is_empty());
 }
+
+#[test]
+fn a_raw_argument_the_product_refuses_carries_its_word_and_option() {
+    use inference_brain::desktop::preview::PreviewError;
+    let error = ShellError::Core(DesktopError::Preview(PreviewError::UnknownOption {
+        option: "--gibts-nicht".into(),
+    }));
+    let sent = rejection(&error);
+    assert_eq!(sent["kind"], "raw_unknown_option", "{sent}");
+    assert_eq!(sent["option"], "--gibts-nicht", "{sent}");
+    assert_eq!(sent["value"], Value::Null, "{sent}");
+    assert_eq!(sent["message"], json!(error.to_string()));
+}
