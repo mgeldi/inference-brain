@@ -243,12 +243,15 @@ test.describe('charts_pause_when_the_window_is_hidden_and_resume_without_animati
       });
     });
     await open(page, 'scenario=ready');
+    const reads = (key: 'history' | 'log' | 'counters' | 'energy'): Promise<number> =>
+      page.evaluate((name) => (Reflect.get(window, 'reads') as Record<string, number>)[name] ?? 0, key);
+    // The page's first reads are made when it mounts; the count starts once they are in, so that a
+    // first read that comes late on a loaded machine is not counted as one of the timers'.
+    for (const key of ['history', 'log', 'counters'] as const) await expect.poll(() => reads(key)).toBeGreaterThan(0);
     await page.evaluate(() => {
       const counter = Reflect.get(window, 'reads') as Record<string, number>;
       for (const key of Object.keys(counter)) counter[key] = 0;
     });
-    const reads = (key: 'history' | 'log' | 'counters' | 'energy'): Promise<number> =>
-      page.evaluate((name) => (Reflect.get(window, 'reads') as Record<string, number>)[name] ?? 0, key);
 
     // The speed history every 5 s, the live log every 2 s, the counters every 5 s, the energy of the hour every 30 s.
     await page.clock.runFor(11_000);
