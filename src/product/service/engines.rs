@@ -42,8 +42,8 @@ use crate::clock;
 use crate::platform::fs::{Mode, write_atomic};
 use crate::platform::paths::is_test_process;
 use crate::product::engine_facts::{
-    EngineFacts, FeedDocument, FeedError, LlamaReleases, check_releases, document_path,
-    read_document,
+    EngineFacts, FeedDocument, FeedError, LlamaReleases, answered_runtimes, check_releases,
+    document_path, read_document,
 };
 use crate::product::{ProductError, storage};
 use crate::sync::LockExt;
@@ -82,12 +82,28 @@ impl ProductService {
         if offers {
             self.start_release_check();
         }
-        let (runtimes, hardware) = {
+        let (runtimes, hardware, models) = {
             let snapshot = self.inner.snapshot.lock_recover();
-            (snapshot.runtimes.clone(), snapshot.hardware.clone())
+            (
+                snapshot.runtimes.clone(),
+                snapshot.hardware.clone(),
+                snapshot.catalog.models.clone(),
+            )
         };
         let mut facts = self.inner.engines.facts(&runtimes, &hardware, offers);
         facts.configuration_error = self.configuration_error();
+        // A model that answered on a build is the fact behind "runs here": the speed history says
+        // it, read without its writer's lock; a history that is not there says nothing.
+        let history = crate::model_history::history_path(&self.inner.paths.logs);
+        let profiles = crate::model_history::read_profiles(&history).unwrap_or_default();
+        let answered = profiles
+            .iter()
+            .filter(|profile| profile.history.decode_tokens > 0)
+            .map(|profile| profile.model.as_str());
+        let answered = answered_runtimes(&models, answered);
+        for build in &mut facts.builds {
+            build.answered_here = answered.contains(&build.runtime_id);
+        }
         Ok(facts)
     }
 

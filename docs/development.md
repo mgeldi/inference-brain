@@ -833,7 +833,11 @@ configuration", not even for a moment; removing a registration whose block is al
 log: why the catalog does not load, or could not be read again, is in the facts (`configuration_error`), and the shell logs it
 once for as long as it stays the same (`told`). "Check again" on the Engines screen dispatches `refresh`. The window compares the
 build's own version with the one Inference Brain tested (`pinned_version`) instead of using the verdict of the facts, and the
-"Tested: <version>" of a row that would install an engine reads "Installs version <version> (tested)". A model row without a
+"Tested: <version>" of a row that would install an engine reads "Installs version <version> (tested)". A build the product
+installed as the version it pins is never `untested` (`engine_facts::verification`: on Windows, where no engine but
+llama.cpp has a tried version, it is `unverified`, "Installation checked"), and `answered_here` says that a model of the
+catalog that runs on the build holds output in the speed history of this PC, which the window shows instead of "not
+confirmed here". A model row without a
 `backend_runtime` runs on the runtime that carries its kind's name (`BackendKind::default_runtime_id`), so
 `ModelSummary::runtime_id` names it (as the loader assigns it, a legacy `llama_cpp_dir` row's own runtime included). The row
 glyph of the Engines screen is the build's **health** (a check for a build that works, in use or not, a cross for a broken

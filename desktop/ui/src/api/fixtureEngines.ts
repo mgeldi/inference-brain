@@ -311,6 +311,7 @@ export function engineFacts(product: ProductSnapshot, platform: Platform, offers
       installed_ms: known?.installed_ms ?? null,
       health,
       compute,
+      answered_here: false,
     };
   });
   const backends = product.support.map((entry) => backendFacts(entry, platform));

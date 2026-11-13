@@ -211,7 +211,9 @@ export function BuildCard({ build, family, product, job, onRepair, onSwitch, onC
       <OnTheProcessor build={build} onSwitch={onSwitch} i18n={i18n} />
       <OptIn build={build} onSwitch={onSwitch} i18n={i18n} />
       {runtime.ownership === 'managed' && build.verification !== 'tested' && build.status !== 'broken' ? (
-        <div className="border-b border-line px-4 py-3"><Note>{t('engines.details.installChecked')}</Note></div>
+        <div className="border-b border-line px-4 py-3">
+          <Note>{t(build.answeredHere ? 'engines.details.answeredHere' : 'engines.details.installChecked')}</Note>
+        </div>
       ) : null}
       {build.verification === 'untested' ? (
         <div className="border-b border-line px-4 py-3">

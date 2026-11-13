@@ -150,6 +150,23 @@ pub struct EngineBuildFact {
     /// build nothing was asked of (`compute`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub compute: Option<BuildCompute>,
+    /// A model of the catalog that runs on this build has answered on this PC: the speed history
+    /// (`model_history`) holds output tokens of it. What "a model runs here" rests on, beside the
+    /// installation check of `verification` (`answered_runtimes`).
+    #[serde(default)]
+    pub answered_here: bool,
+}
+
+/// The runtimes on which a model of `models` has answered on this PC: `answered` names the catalog
+/// keys the speed history holds output tokens of, and a row of one of them runs on its runtime.
+pub(crate) fn answered_runtimes<'a>(
+    models: &[crate::product::ModelSummary],
+    answered: impl Iterator<Item = &'a str>,
+) -> std::collections::BTreeSet<String> {
+    answered
+        .filter_map(|key| models.iter().find(|row| row.key == key))
+        .map(|row| row.runtime_id.clone())
+        .collect()
 }
 
 /// One engine (a backend kind), as the product reads it for this system.
@@ -351,11 +368,13 @@ impl Sources {
                 managed: managed || read_from_files(registration),
                 version: &registration.version,
                 tried: &tried,
+                pinned_install: managed && pinned == Some(registration.version.as_str()),
             }),
             pinned_version: pinned.map(str::to_owned),
             newer,
             health: health_of(&registration.program),
             compute: None,
+            answered_here: false,
         }
     }
 

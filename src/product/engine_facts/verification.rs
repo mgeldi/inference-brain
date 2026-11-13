@@ -13,7 +13,11 @@
 //!   `Tested`. A version somebody typed when adopting a build is a word, not a fact: `Unverified`;
 //! - the version is not a tried one: `Untested`, and so is a readable build of an engine of which no
 //!   version was ever tried. An engine with no rules and no tried version is `Unverified`: nothing
-//!   was read and nothing is known to compare it to.
+//!   was read and nothing is known to compare it to;
+//! - except that the build the product installed **as the version this release pins** is never
+//!   `Untested`: on Windows no model launch of an engine but llama.cpp is qualified, so its tried
+//!   versions are none, and the pin it installed is `Unverified` (its installation was checked; a
+//!   model that answered on this PC is the window's next fact, `EngineBuildFact::answered_here`).
 
 use crate::backend_kind::BackendKind;
 use crate::backend_kind::engine::EngineBuild;
@@ -35,6 +39,8 @@ pub(super) struct Reading<'a> {
     pub(super) version: &'a str,
     /// The versions this release has tried for the engine.
     pub(super) tried: &'a [&'static str],
+    /// The product installed the build as the version this release pins for the engine.
+    pub(super) pinned_install: bool,
 }
 
 /// The versions this release has tried for `kind`: the pin of its recipe and the versions its spec
@@ -62,6 +68,9 @@ pub(super) fn of(reading: &Reading<'_>) -> Verification {
         } else {
             Verification::Unverified
         };
+    }
+    if reading.pinned_install {
+        return Verification::Unverified;
     }
     if !reading.tried.is_empty() || read == BuildVerification::Verified {
         Verification::Untested

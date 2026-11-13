@@ -803,6 +803,7 @@ export const de: Catalog = {
       untestedWhy: 'Nicht mit Inference Brain erprobt',
       unverified: 'Noch nicht geprüft',
         installChecked: 'Installation geprüft',
+      answeredHere: 'Ein Modell hat auf diesem PC geantwortet',
       installedByApp: 'Von Inference Brain installiert',
       adoptedKept: 'Übernommen, unverändert',
       configured: 'Aus der Konfiguration',
@@ -956,6 +957,7 @@ export const de: Catalog = {
       matchesTested: 'dieser Build ist diese Version',
       differsTested: 'dieser Build ist eine andere Version',
       installChecked: 'Download und Installationsprüfung waren erfolgreich. Ob ein Modell mit dieser Engine auf diesem PC läuft, ist eine eigene Prüfung und wurde hier noch nicht bestätigt.',
+      answeredHere: 'Download und Installationsprüfung waren erfolgreich, und ein Modell hat mit dieser Engine auf diesem PC geantwortet.',
       untestedBody:
         'Diese Version wurde nicht mit Inference Brain erprobt. Sie kann funktionieren; geprüft hat es niemand.',
       brokenLead: 'Braucht Reparatur.',

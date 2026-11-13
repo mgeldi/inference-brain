@@ -69,6 +69,8 @@ export interface Build {
   readonly previous: string | null;
   /** The version this release pins for the engine, when known. */
   readonly pinned: string | null;
+  /** A model that runs on this build has answered on this PC: "runs here" is a fact, not a hope. */
+  readonly answeredHere: boolean;
 }
 
 /** An engine of the product with no build registered: the row says so and what it takes to set it up. */
@@ -255,6 +257,7 @@ function buildOf(runtime: RuntimeRegistration, family: FamilyDef, inputs: Inputs
     // The daemon keeps the revisions oldest first, and a roll back restores the newest.
     previous: runtime.previous.at(-1)?.version ?? null,
     pinned: fact?.pinned_version ?? null,
+    answeredHere: fact?.answered_here ?? false,
   };
 }
 

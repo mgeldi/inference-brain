@@ -75,6 +75,7 @@ function verificationLine(build: Build, i18n: I18n): ReactNode {
         </Line>
       );
     case 'unverified':
+      if (build.answeredHere) return <Line>{t('engines.status.answeredHere')}</Line>;
       return <Line>{t(build.runtime.ownership === 'managed' ? 'engines.status.installChecked' : 'engines.status.unverified')}</Line>;
     case 'unknown':
       return <Line>{build.runtime.ownership === 'managed' ? t('engines.status.installedByApp') : t('engines.status.adoptedKept')}</Line>;

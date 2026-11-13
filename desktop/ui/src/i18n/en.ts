@@ -807,6 +807,7 @@ export const en = {
       untestedWhy: 'Not tried with Inference Brain',
       unverified: 'Not checked yet',
         installChecked: 'Installation checked',
+      answeredHere: 'A model answered on this PC',
       installedByApp: 'Installed by Inference Brain',
       adoptedKept: 'Adopted, not changed',
       configured: 'From your configuration',
@@ -960,6 +961,7 @@ export const en = {
       differsTested: 'this build is another version',
       untestedBody: 'This version is not one that was tried with Inference Brain. It may work; nobody has checked.',
       installChecked: 'The download and installation checks passed. Running a model with this engine on this PC is a separate check and has not been confirmed here.',
+      answeredHere: 'The download and installation checks passed, and a model has answered with this engine on this PC.',
       brokenLead: 'Needs repair.',
     },
     compute: {

@@ -159,6 +159,8 @@ export const EngineBuildFactSchema = z.object({
   health: HealthSchema,
   /** Where a build of the product's own runs on this PC; `null` for any other and for one nobody asked. */
   compute: maybe(BuildComputeSchema),
+  /** A model that runs on this build has answered on this PC (the speed history holds its output). */
+  answered_here: flag,
 });
 
 /** The step of a guided manual setup, as the daemon detects it. */

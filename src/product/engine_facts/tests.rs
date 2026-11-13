@@ -361,6 +361,7 @@ fn the_verdict_follows_the_reading_and_the_tried_versions() {
             managed: row.managed,
             version: row.registered,
             tried: row.tried,
+            pinned_install: false,
         });
         assert_eq!(
             verdict, row.expected,
@@ -368,6 +369,49 @@ fn the_verdict_follows_the_reading_and_the_tried_versions() {
             row.read, row.rules, row.managed, row.probed, row.registered, row.tried
         );
     }
+}
+
+#[test]
+fn the_pin_the_product_installed_is_never_untested_where_no_version_was_tried() {
+    // WIN-169: PolyStrata 0.1.45-poly.7, installed by the product's own button as the version it
+    // pins, read "Untested · nobody verified it" on Windows, where no engine but llama.cpp has a
+    // qualified model launch and so no tried version.
+    let build = read_as(BuildVerification::Verified, None);
+    let reading = |pinned_install| Reading {
+        build: &build,
+        rules: true,
+        managed: true,
+        version: "0.1.45-poly.7",
+        tried: &[],
+        pinned_install,
+    };
+    assert_eq!(verification::of(&reading(true)), Verification::Unverified);
+    assert_eq!(verification::of(&reading(false)), Verification::Untested);
+    // A reading that says untested still wins: the pin is no proof against the build's own files.
+    let untested = read_as(BuildVerification::Untested, None);
+    let read_untested = Reading {
+        build: &untested,
+        ..reading(true)
+    };
+    assert_eq!(verification::of(&read_untested), Verification::Untested);
+}
+
+#[test]
+fn a_build_has_answered_here_once_a_model_of_it_holds_output_in_the_speed_history() {
+    // WIN-183: "whether a model runs with this engine here was not confirmed" stood after models
+    // had answered on it. The catalog row ties a model of the history to its runtime.
+    let row = |key: &str, runtime: &str| -> crate::product::ModelSummary {
+        serde_json::from_value(serde_json::json!({
+            "key": key, "display_name": key, "backend": "polystrata", "runtime_id": runtime,
+            "artifact": "m.gguf", "model_ref": null, "context": 4096, "available": true,
+            "fields": {}
+        }))
+        .expect("a row")
+    };
+    let models = [row("qwen", "polystrata"), row("other", "ninfer")];
+    let answered = super::answered_runtimes(&models, ["qwen", "gone"].into_iter());
+    assert_eq!(answered.into_iter().collect::<Vec<_>>(), ["polystrata"]);
+    assert!(super::answered_runtimes(&models, std::iter::empty()).is_empty());
 }
 
 #[test]
