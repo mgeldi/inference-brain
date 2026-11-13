@@ -41,7 +41,7 @@ export const wizard = {
     noGpu: 'None found. Models would run on the processor, much slower.',
     notRead: 'Not read',
     wslFound: 'Set up',
-    wslMissing: 'Not set up. Only needed for the vLLM engine.',
+    wslMissing: 'Not set up. Only needed for {engines}.',
     verdictGpu: 'A graphics card was found',
     verdictNoGpu: 'No graphics card found',
     verdictGpuBody: 'Models that fit the card run fast, larger ones slower.',

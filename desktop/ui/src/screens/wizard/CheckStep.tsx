@@ -6,7 +6,7 @@ import { FolderOpen } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 import type { ProductSnapshot, UiPrefs } from '../../api';
-import { useAppState, useStore } from '../../app/AppContext';
+import { useApi, useAppState, useStore } from '../../app/AppContext';
 import { Verdict } from '../../components/state/Verdict';
 import { StateGlyph } from '../../components/state/StateGlyph';
 import type { GlyphName } from '../../components/state/glyphs';
@@ -16,9 +16,11 @@ import { Note } from '../../components/ui/Note';
 import { SegmentedControl } from '../../components/ui/SegmentedControl';
 import { useI18n } from '../../i18n/react';
 import { MIDDLE_DOT } from '../../lib/symbols';
+import { useFacts } from '../engines/useFacts';
+import { backendName } from './engineWords';
 import { holdsModels, isProgram, rowsOf, type FoundRow } from './found';
 import type { Nav } from './nav';
-import { pcFactsOf } from './pc';
+import { pcFactsOf, wslOf } from './pc';
 import { StepHead, StepShell } from './StepShell';
 import type { Scan } from './useWizardData';
 import { gbText } from '../../lib/size';
@@ -36,7 +38,12 @@ function Row({ glyph, label, children }: { readonly glyph: GlyphName; readonly l
 function Hardware({ product }: { readonly product: ProductSnapshot }) {
   const i18n = useI18n();
   const { t } = i18n;
+  const api = useApi();
   const pc = pcFactsOf(product.hardware);
+  // WSL2 only where an engine here needs it, as its guided setup detected it (the engine facts).
+  const watch = product.runtimes.map((runtime) => `${runtime.id}@${runtime.version}`).join(' ');
+  const wsl = wslOf(useFacts(api, watch).facts);
+  const engines = i18n.format.list(wsl?.backends.map((backend) => backendName(i18n, backend)) ?? []);
   const card = pc.gpu === null ? null : pc.gpu.gb === null ? pc.gpu.name : `${pc.gpu.name} ${MIDDLE_DOT} ${gbText(i18n, pc.gpu.gb)}`;
   return (
     <>
@@ -52,9 +59,9 @@ function Hardware({ product }: { readonly product: ProductSnapshot }) {
         <Row glyph={pc.ramGb === null ? 'stopped' : 'ready'} label={t('wizard.check.memory')}>
           {pc.ramGb === null ? <span className="text-fg-2">{t('wizard.check.notRead')}</span> : gbText(i18n, pc.ramGb)}
         </Row>
-        {pc.wsl === null ? null : (
-          <Row glyph={pc.wsl === 'found' ? 'ready' : 'stopped'} label={t('wizard.check.wsl')}>
-            <span className={pc.wsl === 'found' ? undefined : 'text-fg-2'}>{t(pc.wsl === 'found' ? 'wizard.check.wslFound' : 'wizard.check.wslMissing')}</span>
+        {wsl === null ? null : (
+          <Row glyph={wsl.done ? 'ready' : 'stopped'} label={t('wizard.check.wsl')}>
+            <span className={wsl.done ? undefined : 'text-fg-2'}>{wsl.done ? (wsl.found ?? t('wizard.check.wslFound')) : t('wizard.check.wslMissing', { engines })}</span>
           </Row>
         )}
       </Card>

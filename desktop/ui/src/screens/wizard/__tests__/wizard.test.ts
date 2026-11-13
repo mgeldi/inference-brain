@@ -14,7 +14,8 @@ import { MAX_CARDS, entriesOf, firstChoice, leftOut, recipeVerdict, rowOfRecipe 
 import { LLAMA, installedOf } from '../engines';
 import { adoptableProgram, holdsModels, modelsFound, rowsOf } from '../found';
 import { percentOf, phasesOf } from '../load';
-import { pcFactsOf } from '../pc';
+import { pcFactsOf, wslOf } from '../pc';
+import type { EngineFacts } from '../../../api/engines';
 import { OPTIONAL_STEPS, STEPS, factsOf, fallbackModel, resumeStep, stepAfter, stepBefore } from '../steps';
 
 async function scene(name: ScenarioName, platform: 'linux' | 'windows' = 'linux') {
@@ -120,13 +121,26 @@ describe('the registered build of an engine', () => {
 });
 
 describe('what the first step says of the PC', () => {
-  it('reads the card, the driver and the memory, and WSL2 only on Windows', async () => {
+  it('reads the card, the driver and the memory', async () => {
     const linux = pcFactsOf((await scene('empty', 'linux')).product.hardware);
     expect(linux.gpu).toEqual({ name: 'NVIDIA GeForce RTX 5090', gb: 32 });
     expect(linux.driver).toBe('621.14');
     expect(linux.ramGb).toBeCloseTo(92, 0);
-    expect(linux.wsl).toBeNull();
-    expect(pcFactsOf((await scene('empty', 'windows')).product.hardware).wsl).toBe('missing');
+  });
+
+  it('says WSL2 only where an engine’s guided setup needs it, as that setup detected it', () => {
+    const guided = (done: boolean): EngineFacts['backends'][number] => ({
+      backend: 'vllm',
+      pinned_version: null,
+      runs_on: ['WSL2'],
+      guided: { steps: [{ id: 'wsl', done, found: done ? 'WSL 2.6 with Ubuntu 24.04' : null }, { id: 'install', done: false, found: null }], command: null },
+    });
+    const facts = (backends: EngineFacts['backends']): EngineFacts => ({ offers_enabled: false, offers_available: false, builds: [], backends, configuration_error: null });
+    // No facts, or no engine with the step (vLLM installs natively): no row, never a false "Not set up".
+    expect(wslOf(null)).toBeNull();
+    expect(wslOf(facts([{ ...guided(false), guided: null }]))).toBeNull();
+    expect(wslOf(facts([guided(false)]))).toEqual({ done: false, found: null, backends: ['vllm'] });
+    expect(wslOf(facts([guided(true)]))).toEqual({ done: true, found: 'WSL 2.6 with Ubuntu 24.04', backends: ['vllm'] });
   });
 
   it('says a machine without a card has none', async () => {

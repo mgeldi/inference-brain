@@ -85,8 +85,19 @@ test('Setup: the done step names the running model and the check step reads this
   await page.getByRole('button', { name: /Check this PC/ }).click();
   await expect(main).toContainText('NVIDIA GeForce RTX 5090');
   await expect(main).toContainText('621.14');
-  // On Windows the step has a WSL2 row; elsewhere it has none.
+  // vLLM installs natively on this PC, so no engine needs WSL2 and the step has no row for it: the
+  // hardware read lists no WSL tool, and a row read from it said "Not set up" on every Windows PC.
+  await expect(main).not.toContainText('WSL2');
+});
+
+test('Setup: the check step says WSL2 as the guided setup of an engine that needs it detected it', async ({ page }) => {
+  await page.goto('/?scenario=ready&lang=en&platform=windows&legacywsl=1&mode=simple#/wizard');
+  await ready(page);
+  await settled(page);
+  const main = page.getByRole('main');
+  await page.getByRole('button', { name: /Check this PC/ }).click();
   await expect(main).toContainText('WSL2');
+  await expect(main).toContainText('WSL 2.6 with Ubuntu 24.04');
 });
 
 test('Hugging Face: the panel searches and draws a result against this card', async ({ page }) => {

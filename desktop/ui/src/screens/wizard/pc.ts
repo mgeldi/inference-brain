@@ -1,22 +1,23 @@
-// What the first step says about this PC, worked out from the product snapshot's hardware read:
-// the card, its driver, the system memory and, on Windows, whether WSL2 is there (only one engine
-// needs it). Nothing is measured or guessed here: a fact the snapshot does not carry is left out
-// (it carries no free disk space, so the step says nothing of it). Pure, no words.
+// What the first step says about this PC, worked out from the product snapshot's hardware read: the
+// card, its driver and the system memory. Whether WSL2 is set up comes from the engine facts instead
+// (`wslOf`): the guided setup of an engine that runs only in WSL2 here detects it with `wsl.exe`. The
+// hardware read lists no WSL tool, so a row read from it said "Not set up" on every Windows PC.
+// Nothing is measured or guessed here: a fact the snapshot does not carry is left out (it carries no
+// free disk space, so the step says nothing of it). Pure, no words.
 import type { ProductSnapshot } from '../../api';
+import type { EngineFacts } from '../../api/engines';
 import { BYTES_PER_GIB, MIB_PER_GIB } from '../../lib/size';
 
 type Hardware = ProductSnapshot['hardware'];
 
-/** The name the product service gives the Windows subsystem tool it looks for on `PATH`. */
-export const WSL_TOOL = 'wsl';
+/** The id of the guided step that sets WSL2 up (`product::engine_facts::guided`). */
+export const WSL_STEP = 'wsl';
 
 export interface PcFacts {
   /** The first card the probe found, with its memory in GB when it read it. */
   readonly gpu: { readonly name: string; readonly gb: number | null } | null;
   readonly driver: string | null;
   readonly ramGb: number | null;
-  /** `null` off Windows, where the question does not arise. */
-  readonly wsl: 'found' | 'missing' | null;
 }
 
 export function pcFactsOf(hardware: Hardware): PcFacts {
@@ -25,6 +26,29 @@ export function pcFactsOf(hardware: Hardware): PcFacts {
     gpu: card === undefined ? null : { name: card.name, gb: card.memory_mib === null ? null : card.memory_mib / MIB_PER_GIB },
     driver: card?.driver ?? null,
     ramGb: hardware.memory_bytes === null ? null : hardware.memory_bytes / BYTES_PER_GIB,
-    wsl: hardware.os === 'windows' ? (hardware.tools.some((tool) => tool.name === WSL_TOOL) ? 'found' : 'missing') : null,
   };
+}
+
+/** WSL2 as the engines that need it here see it: set up (with what was found) or not, and which engines. */
+export interface WslFact {
+  readonly done: boolean;
+  /** What the step found (`WSL 2.6 with Ubuntu 24.04`), for one that is done. */
+  readonly found: string | null;
+  /** The engines whose guided setup has the step, in the facts' order. */
+  readonly backends: readonly string[];
+}
+
+/**
+ * The WSL2 step of the engines' guided setups. `null` when no engine on this PC needs WSL2, or the
+ * facts are not read (an older shell, a daemon that does not answer): the step then has no row, never
+ * one that says "Not set up" for a check nobody ran.
+ */
+export function wslOf(facts: EngineFacts | null): WslFact | null {
+  const needing = (facts?.backends ?? []).flatMap((backend) => {
+    const step = backend.guided?.steps.find((candidate) => candidate.id === WSL_STEP);
+    return step === undefined ? [] : [{ backend: backend.backend, step }];
+  });
+  if (needing.length === 0) return null;
+  const done = needing.find((entry) => entry.step.done);
+  return { done: done !== undefined, found: done?.step.found ?? null, backends: needing.map((entry) => entry.backend) };
 }

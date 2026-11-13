@@ -41,7 +41,7 @@ export const wizardDe: Catalog['wizard'] = {
     noGpu: 'Keine gefunden. Modelle liefen auf dem Prozessor, deutlich langsamer.',
     notRead: 'Nicht gelesen',
     wslFound: 'Eingerichtet',
-    wslMissing: 'Nicht eingerichtet. Nur für die Engine vLLM nötig.',
+    wslMissing: 'Nicht eingerichtet. Nur für {engines} nötig.',
     verdictGpu: 'Eine Grafikkarte wurde gefunden',
     verdictNoGpu: 'Keine Grafikkarte gefunden',
     verdictGpuBody: 'Passende Modelle laufen schnell, größere langsamer.',
