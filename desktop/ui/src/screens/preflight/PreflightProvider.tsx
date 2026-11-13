@@ -4,14 +4,20 @@
 // start the model again through the same function. A warning of a start that went ahead is a toast:
 // the figures in the window's language, as the Start screen's list words them, and the
 // daemon's own sentence only when it wrote no figures.
-import { createContext, useCallback, useContext, useRef, useState } from 'react';
+import { Suspense, createContext, lazy, useCallback, useContext, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 
 import { useApi, useStore } from '../../app/AppContext';
 import { useI18n } from '../../i18n/react';
 import { bodyOf } from './words';
-import { PreflightDialog } from './PreflightDialog';
 import { runStart, type Session, type StartEnd, type StartRequest, type StartResult } from './startFlow';
+
+// The dialog is a chunk of its own: it loads when a start is held by the memory check, which keeps
+// the window's first paint inside the initial-JavaScript budget (`tools/audit-config.json`).
+const PreflightDialog = lazy(async () => {
+  const module = await import('./PreflightDialog');
+  return { default: module.PreflightDialog };
+});
 
 type Start = (request: StartRequest) => Promise<StartResult>;
 
@@ -101,7 +107,11 @@ export function PreflightProvider({ children }: { readonly children: ReactNode }
   return (
     <Context.Provider value={start}>
       {children}
-      {held === null ? null : <PreflightDialog open={held.open} session={held.session} onCancel={close} attempt={attempt} />}
+      {held === null ? null : (
+        <Suspense fallback={null}>
+          <PreflightDialog open={held.open} session={held.session} onCancel={close} attempt={attempt} />
+        </Suspense>
+      )}
     </Context.Provider>
   );
 }
