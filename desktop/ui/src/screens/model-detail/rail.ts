@@ -35,8 +35,9 @@ export interface RailModel {
   /** The served need of the saved row, where the preview has no estimate; `null` otherwise. */
   readonly plan: RailPlan | null;
   /**
-   * What the card has in use now, measured, while this model runs and the host names no memory of
-   * its own: its part is at most this, and the rest of it is not "other programs". `null` otherwise.
+   * What the card has in use now, measured, while this model runs, the host names no memory of
+   * its own and the preview has no estimate: its part is at most this, and the rest of it is not
+   * "other programs". `null` otherwise.
    */
   readonly inUseMib: number | null;
   /** The estimate of the launch alone, or `null` when it says nothing. */
@@ -115,7 +116,10 @@ function carve(parts: Readonly<Record<RailPart, number>>, over: number): Readonl
 
 export function railOf(preview: ProfilePreview, context: RailContext = NO_CONTEXT): RailModel {
   const { estimate, gpu, ram } = preview;
-  const inUse = context.inUseMib;
+  // The card's use stands in for the model only where there is no estimate. Beside an estimate that
+  // use holds this model's own part, which the preview already bounds (`held_by_model_mib`): adding
+  // it would count the model twice, so the other programs are what the preview leaves of the card.
+  const inUse = estimate.total_mib === null ? context.inUseMib : null;
   const verdict = verdictOf(preview);
   const otherMib = inUse ?? otherOnCard(preview);
   const parts: Record<RailPart, number> =

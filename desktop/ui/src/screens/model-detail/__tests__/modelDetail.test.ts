@@ -228,6 +228,17 @@ describe('rail_matches_the_preview_numbers', () => {
     expect(railOf(windows.preview, { plan, inUseMib: null, ramInUse: false }).inUseMib).toBeNull();
     expect(railOf(preview('aster-35b-a3b'), { plan, inUseMib: 30_822, ramInUse: false }).plan).toBeNull();
   });
+
+  it('does not add the running model’s own holding to its estimate (WIN-240)', () => {
+    // The running NInfer page read "41,4 GB · Modell 19,0 · Gedächtnis 0,5 · Engine 2,0 · Belegt 19,9"
+    // and "Passt · 8,3 GB frei": the card's use, which is this model, was drawn beside its estimate.
+    const running: ProfilePreview = { ...preview('aster-35b-a3b'), gpu: { total_mib: 32_768, free_mib: 12_000, held_by_model_mib: 18_768 } };
+    const rail = railOf(running, { plan: null, inUseMib: 20_768, ramInUse: true });
+    expect(rail.inUseMib).toBeNull();
+    expect(rail.otherMib).toBe(2000);
+    expect(rail.usedMib).toBe((running.estimate.total_mib ?? 0) + 2000);
+    expect(rail.usedMib).toBeLessThanOrEqual(32_768);
+  });
 });
 
 describe('the knobs a model offers', () => {
