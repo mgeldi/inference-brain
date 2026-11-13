@@ -23,7 +23,8 @@ export function modelFiles(repo: RepoHit): readonly HubFile[] {
   return repo.files.filter((file) => file.role === 'model');
 }
 
-/** How many listed files are not a complete model (shown as one line, so that a person knows). */
+/** How many listed files are not a complete model (shown as one line, so that a person knows); the
+ *  parts of a split model are the model's, not set aside. */
 export function setAside(repo: RepoHit): number {
   return repo.files.length - modelFiles(repo).length;
 }
@@ -81,6 +82,38 @@ export function blockOf(repo: RepoHit, file: HubFile | null, hasEngine: boolean)
 /** The files that cannot be chosen, each with its own reason: a file with no published checksum. */
 export function fileBlock(file: HubFile): Block | null {
   return file.sha256 === null || file.sha256 === '' ? 'noChecksum' : null;
+}
+
+/**
+ * Whether the file is larger than what the library judged this PC by (the card and the system memory
+ * together, less what it keeps free): a download of it needs the person's explicit word (WIN-222).
+ * `false` where the library judged nothing.
+ */
+export function tooLarge(repo: RepoHit, file: HubFile): boolean {
+  const budget = repo.fit?.budget ?? null;
+  const reserve = repo.fit?.reserve_bytes ?? 0;
+  return budget !== null && budget.bytes > 0 && file.bytes > Math.max(0, budget.bytes - reserve);
+}
+
+/** One file a download fetches, and the row it adds once it is in place (`null`: none). */
+export interface PartDownload {
+  readonly file: string;
+  readonly sha256: string;
+  readonly add: DownloadAdd | null;
+}
+
+/**
+ * The downloads one choice is: the file itself, or every part of a split model with the first part
+ * last, so that the row is added (it names the first part, which the engine is given) only once every
+ * part is in place. `null` when a part publishes no checksum: it could not be verified.
+ */
+export function downloadsOf(file: HubFile, add: DownloadAdd): readonly PartDownload[] | null {
+  if (file.parts.length === 0) return file.sha256 === null ? null : [{ file: file.path, sha256: file.sha256, add }];
+  const [first, ...rest] = file.parts;
+  if (first === undefined) return null;
+  const ordered = [...rest, first];
+  if (ordered.some((part) => part.sha256 === null)) return null;
+  return ordered.map((part) => ({ file: part.path, sha256: part.sha256 ?? '', add: part === first ? add : null }));
 }
 
 // --- a download job -------------------------------------------------------------------------------

@@ -74,6 +74,7 @@ function fileOf(repo: string, draft: FileDraft): HubFile {
     role: draft.role ?? 'model',
     bytes: Math.round(draft.gib * BYTES_PER_GIB),
     sha256: draft.checksum === false ? null : digestOf(`${repo}/${draft.name}`),
+    parts: [],
   };
 }
 
@@ -219,7 +220,7 @@ function fitOf(repo: string, files: readonly HubFile[], budget: Budget): RepoHit
   const usable = Math.max(0, budget.bytes - HEADROOM_BYTES);
   const aside = files.length - models.length;
   const asideWords = aside === 0 ? '' : ` (${String(aside)} listed file(s) are shards, projectors or importance matrices, which are no complete model on their own and were not considered)`;
-  const budgetWords = `${humanBytes(budget.bytes)} on ${budget.gpu ?? 'the system memory'} (${humanBytes(usable)} of it, with ${humanBytes(HEADROOM_BYTES)} kept free for the key/value cache and the engine)`;
+  const budgetWords = `${humanBytes(budget.bytes)} on ${budget.gpu ?? 'the system memory'} (${humanBytes(usable)} of it, compared by file size, with ${humanBytes(HEADROOM_BYTES)} kept free for the key/value cache and the engine)`;
   const capacity = { budget, reserve_bytes: HEADROOM_BYTES };
   if (models.length === 0) return { ...capacity, chosen: null, reason: `\`${repo}\` has no complete GGUF model to choose from${asideWords}.` };
   const fitting = models.filter((file) => file.bytes <= usable).sort((a, b) => b.bytes - a.bytes)[0];

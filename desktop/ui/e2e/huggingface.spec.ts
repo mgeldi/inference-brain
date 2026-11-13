@@ -169,15 +169,19 @@ test.describe('add a model, from Hugging Face', () => {
     // In the repository: it is the checked one, first, tagged, with the library's reason under it.
     const chosen = panel.getByRole('radio', { checked: true });
     await expect(chosen).toContainText('Q5_K_M');
-    await expect(chosen).toContainText('Chosen by total memory');
+    await expect(chosen).toContainText('Chosen by file size');
     await expect(panel.getByText('Why this one')).toBeVisible();
-    await expect(panel.getByText(/This estimate reserves 2\sGB/)).toBeVisible();
+    await expect(panel.getByText(/The check keeps 2\sGB free/)).toBeVisible();
     await expect(panel.getByText(/15\sGB of VRAM is currently free/)).toBeVisible();
     await expect(panel.getByRole('radio', { name: /Q2_K.*Smaller option for currently free VRAM/ })).toBeEnabled();
     await expect(panel.getByRole('button', { name: /^Download 25\.1/ })).toBeEnabled();
 
-    // Another version can be chosen; the button follows it.
+    // Another version can be chosen; the button follows it. One larger than the card the check
+    // compares with needs the person's word first (WIN-222).
     await panel.getByRole('radio', { name: /Q8_0/ }).click();
+    await expect(panel.getByText(/larger than the memory it is compared with above/)).toBeVisible();
+    await expect(panel.getByRole('button', { name: /^Download 37\.6/ })).toBeDisabled();
+    await panel.getByRole('checkbox', { name: 'Download it anyway' }).click();
     await expect(panel.getByRole('button', { name: /^Download 37\.6/ })).toBeEnabled();
 
     // Where nothing fits no version is chosen, the reason says so, and the person decides.
@@ -186,7 +190,7 @@ test.describe('add a model, from Hugging Face', () => {
     await results(panel).getByRole('button', { name: 'Dune-Scout-17B-16E-Instruct-GGUF' }).click();
     await expect(panel.getByRole('radio', { checked: true })).toHaveCount(0);
     await expect(panel.getByText('Why none is chosen')).toBeVisible();
-    await expect(panel.getByText('None of the available versions are estimated to fit in total memory.')).toBeVisible();
+    await expect(panel.getByText(/^This compares file sizes only: no version’s file is smaller than that memory./)).toBeVisible();
     await expect(download(panel)).toBeDisabled();
     await expect(panel.getByText('Choose a version first.')).toBeVisible();
     expect(DUNE).toContain('Dune');

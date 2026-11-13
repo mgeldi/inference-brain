@@ -60,6 +60,7 @@ pub(super) mod files;
 mod publish;
 mod register;
 pub(super) mod search;
+mod splits;
 mod text;
 mod transfer;
 
@@ -719,5 +720,7 @@ mod logic_tests;
 mod register_thinking_tests;
 #[cfg(all(test, unix))]
 mod search_tests;
+#[cfg(test)]
+mod splits_tests;
 #[cfg(all(test, unix))]
 mod transfer_tests;

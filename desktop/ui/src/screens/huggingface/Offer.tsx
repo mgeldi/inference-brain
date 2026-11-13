@@ -6,9 +6,10 @@ import { Download, TriangleAlert } from 'lucide-react';
 
 import type { RepoHit } from '../../api/huggingface';
 import { Button } from '../../components/ui/Button';
+import { Checkbox } from '../../components/ui/Checkbox';
 import { Icon } from '../../components/ui/Icon';
 import { useI18n } from '../../i18n/react';
-import { BLOCK_KEY, blockOf, fileOf, type Block } from './model';
+import { BLOCK_KEY, blockOf, fileOf, tooLarge, type Block } from './model';
 import type { HuggingFace } from './useHuggingFace';
 import { bytesText } from './words';
 
@@ -19,26 +20,42 @@ interface Offer {
   /** The file is not chosen yet. */
   readonly choose: boolean;
   readonly size: number | null;
+  /** The chosen file is larger than the card and the system memory together (WIN-222). */
+  readonly large: boolean;
 }
 
 function offerOf(hf: HuggingFace): Offer | null {
   const { open } = hf;
   if (open === null) return null;
   const file = hf.chosen === null ? null : fileOf(open, hf.chosen);
-  return { repo: open, block: blockOf(open, file, hf.hasEngine), choose: file === null, size: file?.bytes ?? null };
+  return { repo: open, block: blockOf(open, file, hf.hasEngine), choose: file === null, size: file?.bytes ?? null, large: file !== null && tooLarge(open, file) };
 }
 
-/** The sentence beside the button: why it is off, or what pressing it does. */
+/** The sentence beside the button: why it is off, or what pressing it does; for a file larger than
+ *  this PC holds, the warning and the box that says "download it anyway". */
 export function OfferSummary({ hf, id }: { readonly hf: HuggingFace; readonly id: string }) {
   const { t, dynamic } = useI18n();
   const offer = offerOf(hf);
   if (offer === null) return null;
   const reason = offer.block !== null ? dynamic(BLOCK_KEY[offer.block]) : offer.choose ? t('hf.download.chooseFirst') : null;
+  const warn = offer.block !== null || (reason === null && offer.large);
   return (
-    <p id={id} className="m-0 flex min-w-0 items-start gap-1.5 text-xs leading-[18px] text-fg-2">
-      {offer.block === null ? null : <Icon icon={TriangleAlert} size={14} className="mt-0.5 text-warn" />}
-      <span className="min-w-0">{reason ?? t('hf.download.what')}</span>
-    </p>
+    <div id={id} className="grid min-w-0 gap-1.5">
+      <p className="m-0 flex min-w-0 items-start gap-1.5 text-xs leading-[18px] text-fg-2">
+        {warn ? <Icon icon={TriangleAlert} size={14} className="mt-0.5 text-warn" /> : null}
+        <span className="min-w-0">{reason ?? (offer.large ? t('hf.large.warning') : t('hf.download.what'))}</span>
+      </p>
+      {reason === null && offer.large ? (
+        <Checkbox
+          checked={hf.largeConfirmed}
+          onCheckedChange={(next) => {
+            hf.confirmLarge(next === true);
+          }}
+          label={t('hf.large.confirm')}
+          className="text-xs"
+        />
+      ) : null}
+    </div>
   );
 }
 
@@ -52,7 +69,7 @@ export function OfferButton({ hf, describedBy, variant = 'primary' }: { readonly
     <Button
       variant={variant}
       icon={Download}
-      disabled={offer.block !== null || offer.choose}
+      disabled={offer.block !== null || offer.choose || (offer.large && !hf.largeConfirmed)}
       aria-describedby={describedBy}
       onClick={hf.start}
     >

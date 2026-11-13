@@ -54,6 +54,13 @@ export const FILE_ROLES = ['model', 'shard', 'projector', 'importance_matrix', '
 /** The name of the credential the hub client reads (`TOKEN_CREDENTIAL`). */
 export const HF_TOKEN_CREDENTIAL = 'huggingface-token';
 
+/** One part of a model split over several files (`parts` of `HubFile`): a file of its own. */
+export const HubPartSchema = z.object({
+  path: z.string(),
+  bytes: count,
+  sha256: maybe(z.string()),
+});
+
 /** `HubFile` of files.rs: one file of a repository. */
 export const HubFileSchema = z.object({
   /** The path inside the repository, exactly as the hub names it. */
@@ -61,10 +68,15 @@ export const HubFileSchema = z.object({
   /** The quantisation its name states (`Q4_K_M`), when it states one. */
   quant: maybe(z.string()),
   role: word(FILE_ROLES),
-  /** Its published size in bytes. */
+  /** Its published size in bytes; for a split model, the sum of its parts. */
   bytes: count,
   /** The SHA-256 the hub publishes for it; `null` when it publishes none (then it is not downloaded). */
   sha256: maybe(z.string()),
+  /**
+   * A model split over several files (`hf/splits.rs`): every part in order, the entry's own path being
+   * the first part's. A download fetches every part, the first one last with the row (WIN-222).
+   */
+  parts: list(HubPartSchema),
 });
 
 /** `QuantFit` of files.rs: the file this machine's memory fits, with the words that say why. */

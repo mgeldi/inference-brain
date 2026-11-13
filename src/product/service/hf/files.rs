@@ -10,10 +10,13 @@
 //! it is (a model, one shard of a split model, a multimodal projector, an importance matrix), its
 //! bytes and its published digest. `FitBudget` is what this machine can hold, and `RepoFiles::fit`
 //! answers with the largest **complete model** that fits it, in a sentence that states the device,
-//! the budget, what was kept free, the choice, and why the larger ones were refused. A shard, a
-//! projector or an importance matrix is listed and never chosen: this client downloads one file,
-//! and none of them is a model on its own. The answer is a recommendation with its reasoning,
-//! never a promise about a launch.
+//! the budget, what was kept free, the choice, and why the larger ones were refused. A model split
+//! over several files is one complete model when every part is listed (`splits`): one entry, its
+//! bytes the sum, its parts listed with it, and a download fetches every part. A lone shard, a
+//! projector or an importance matrix is listed and never chosen: none of them is a model on its
+//! own. The check compares a file's size with the biggest card (the system memory without one) and
+//! is no promise about a launch: a launch that keeps part of the weights in system memory runs a
+//! larger file, which the window offers behind an explicit "download it anyway".
 //!
 //! A file the hub gives **no SHA-256** for is listed with `sha256: None`, and the download refuses
 //! it: an LFS pointer's digest is what "verified" means here, and a git object id is a SHA-1, which
@@ -78,6 +81,12 @@ pub(super) struct HubFile {
     pub(super) bytes: u64,
     /// The SHA-256 the hub publishes for it, in lowercase hex. `None` when it publishes none.
     pub(super) sha256: Option<String>,
+    /// For a model split over several files (`splits`): every part, in order, each a file of its
+    /// own with its size and digest. The entry itself is then the whole model — its path the first
+    /// part's, its bytes the sum, its digest the first part's when every part has one — and a
+    /// download fetches every part. Empty for a file that is a model by itself.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub(super) parts: Vec<HubFile>,
 }
 
 /// One repository, as the hub describes it.
@@ -140,15 +149,19 @@ impl RepoFiles {
             licence: licence.word(),
             licence_link_only: licence.is_link_only(),
             revision: info.revision(),
-            files: info.gguf_files(),
+            files: super::splits::grouped(info.gguf_files()),
             folder: info.folder_files(),
         }
     }
 
     /// The file the hub names `name`, if the repository has it: a GGUF file, or a file of its folder.
     pub(super) fn file(&self, name: &str) -> Option<&HubFile> {
+        // A part of a split model first: the whole model's entry carries the first part's path
+        // and the sum of the parts' bytes, and a download is of one file.
         self.files
             .iter()
+            .flat_map(|file| &file.parts)
+            .chain(self.files.iter().filter(|file| file.parts.is_empty()))
             .chain(&self.folder)
             .find(|file| file.path == name)
     }
@@ -222,7 +235,7 @@ impl RepoFiles {
             );
         }
         let budget_words = format!(
-            "{} on {} ({} of it, with {} kept free for the key/value cache and the engine)",
+            "{} on {} ({} of it, compared by file size, with {} kept free for the key/value cache and the engine)",
             human::bytes(budget.bytes),
             budget.gpu.as_deref().unwrap_or("the system memory"),
             human::bytes(usable),
@@ -496,6 +509,7 @@ impl Sibling {
                 .and_then(|lfs| lfs.sha256.clone())
                 .map(|digest| digest.to_ascii_lowercase())
                 .filter(|digest| is_sha256_hex(digest)),
+            parts: Vec::new(),
         })
     }
 }

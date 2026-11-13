@@ -17,7 +17,7 @@ import type { JobId, JobSnapshot } from '../../api';
 import { DownloadResultSchema, SearchHitsSchema, type DownloadResult, type RepoHit, type SearchHits } from '../../api/huggingface';
 import { useApi, useAppState, useStore } from '../../app/AppContext';
 import { useRunAction, wordsOfRejection } from '../models/jobs';
-import { addDraft, fileOf, isRunning, labelParts, registerDraft, repoOf, runningDownload, startFile } from './model';
+import { addDraft, downloadsOf, fileHere, fileOf, isRunning, labelParts, registerDraft, repoOf, runningDownload, startFile, tooLarge, type PartDownload } from './model';
 import { useHubToken, type HubToken } from './useHubToken';
 
 /** What the person sees of a search. */
@@ -45,6 +45,11 @@ export interface Run {
   readonly add: AddState;
   /** Cancel was pressed; the job ends at its next read. */
   readonly cancelling: boolean;
+  /**
+   * The parts of a split model still to fetch after the job in view, the first part (with the row)
+   * last (WIN-222); empty for one file. Each starts when the one before it is in place.
+   */
+  readonly queue?: readonly PartDownload[];
 }
 
 /** A suggestion that names its own repository and file (the wizard's recipes). */
@@ -73,6 +78,9 @@ export interface HuggingFace {
   readonly openRepo: (repo: RepoHit) => void;
   readonly closeRepo: () => void;
   readonly choose: (path: string) => void;
+  /** The person's word for a chosen file larger than the card and the system memory together. */
+  readonly largeConfirmed: boolean;
+  readonly confirmLarge: (confirmed: boolean) => void;
   /** An engine is installed to register a file with. */
   readonly hasEngine: boolean;
   readonly run: Run | null;
@@ -129,6 +137,8 @@ export function useHuggingFace({ onAdded, visible = true }: Options = {}): Huggi
   const [chosen, setChosen] = useState<string | null>(null);
   const [run, setRun] = useState<Run | null>(null);
   const [startWords, setStartWords] = useState<string | null>(null);
+  /** The person ticked "Download it anyway" for the chosen file that is larger than this PC holds. */
+  const [largeConfirmed, setLargeConfirmed] = useState(false);
   const wanted = useRef<Target | null>(null);
   const added = useRef(new Set<JobId>());
   const mounted = useRef(true);
@@ -167,6 +177,7 @@ export function useHuggingFace({ onAdded, visible = true }: Options = {}): Huggi
     setReturnTo(null);
     setChosen(startFile(repo, file)?.path ?? null);
     setStartWords(null);
+    setLargeConfirmed(false);
   }, []);
 
   // A search ends: its hits (and, for a suggestion, the repository it asked for), or its words.
@@ -231,7 +242,9 @@ export function useHuggingFace({ onAdded, visible = true }: Options = {}): Huggi
     void send(term);
   }, [query, search.phase, cancelling, send]);
 
-  const active = run !== null && (job === null || isRunning(job));
+  // A split model is under way between its parts too: the part in place hands over to the next.
+  const between = run !== null && job !== null && (run.queue?.length ?? 0) > 0 && (job.status === 'succeeded' || fileHere(job) !== null);
+  const active = run !== null && (job === null || isRunning(job) || between);
   const seek = useCallback(
     (target: Target): void => {
       if (search.phase === 'searching' || cancelling) return;
@@ -267,23 +280,47 @@ export function useHuggingFace({ onAdded, visible = true }: Options = {}): Huggi
   const start = useCallback((): void => {
     if (open === null || chosen === null) return;
     const file = fileOf(open, chosen);
-    const sha256 = file?.sha256 ?? null;
-    if (file === null || sha256 === null) return;
+    if (file === null) return;
+    // A file larger than the card and the system memory together starts only on the person's word.
+    if (tooLarge(open, file) && !largeConfirmed) return;
     const { repo } = open;
     // The row the download adds when the file is in place: this panel said it would, and says so again.
     const add = addDraft({ file: file.path, runtimes: product?.runtimes ?? [], support: product?.support ?? [], taken });
     if (add === null) return;
+    // One file, or every part of a split model with the first one (and the row) last.
+    const downloads = downloadsOf(file, add);
+    const [head, ...queue] = downloads ?? [];
+    if (head === undefined) return;
     setStartWords(null);
     void (async () => {
       try {
-        const jobId = await api.dispatch({ action: 'download_model', repo, file: file.path, expected_sha256: sha256, add });
-        if (alive()) setRun({ jobId, repo, file: file.path, quant: file.quant, add: { phase: 'waiting' }, cancelling: false });
+        const jobId = await api.dispatch({ action: 'download_model', repo, file: head.file, expected_sha256: head.sha256, ...(head.add === null ? {} : { add: head.add }) });
+        if (alive()) setRun({ jobId, repo, file: file.path, quant: file.quant, add: { phase: 'waiting' }, cancelling: false, queue });
       } catch (rejection) {
         // The shell refused to start it: nothing was asked of the hub.
         if (alive()) setStartWords(wordsOfRejection(rejection));
       }
     })();
-  }, [api, alive, open, chosen, product, taken]);
+  }, [api, alive, open, chosen, product, taken, largeConfirmed]);
+
+  // A part of a split model is in place (or was already): the next part starts, and the run follows
+  // it. A part that failed or was cancelled ends the run as any download ends (WIN-222).
+  const advanced = useRef(new Set<JobId>());
+  useEffect(() => {
+    const queue = run?.queue ?? [];
+    const [next, ...rest] = queue;
+    if (run === null || job === null || next === undefined || isRunning(job) || advanced.current.has(run.jobId)) return;
+    if (job.status !== 'succeeded' && fileHere(job) === null) return;
+    advanced.current.add(run.jobId);
+    void (async () => {
+      try {
+        const jobId = await api.dispatch({ action: 'download_model', repo: run.repo, file: next.file, expected_sha256: next.sha256, ...(next.add === null ? {} : { add: next.add }) });
+        if (alive()) setRun((current) => (current === null ? current : { ...current, jobId, queue: rest }));
+      } catch (rejection) {
+        if (alive()) setStartWords(wordsOfRejection(rejection));
+      }
+    })();
+  }, [api, alive, run, job]);
 
   const cancelRun = useCallback((): void => {
     if (run === null) return;
@@ -331,7 +368,8 @@ export function useHuggingFace({ onAdded, visible = true }: Options = {}): Huggi
   // job that states neither was not asked to add one): the panel reads that, once per job (the effect
   // runs twice in development).
   useEffect(() => {
-    if (run === null || result === null || run.add.phase !== 'waiting' || added.current.has(run.jobId)) return;
+    // A part of a split model before the last brings no row: the last part does.
+    if (run === null || result === null || run.add.phase !== 'waiting' || added.current.has(run.jobId) || (run.queue?.length ?? 0) > 0) return;
     added.current.add(run.jobId);
     if (result.added === null) {
       say({ phase: 'failed', words: result.add_error ?? '' });
@@ -377,7 +415,10 @@ export function useHuggingFace({ onAdded, visible = true }: Options = {}): Huggi
     choose: (path) => {
       setChosen(path);
       setStartWords(null);
+      setLargeConfirmed(false);
     },
+    largeConfirmed,
+    confirmLarge: setLargeConfirmed,
     hasEngine,
     run,
     active,

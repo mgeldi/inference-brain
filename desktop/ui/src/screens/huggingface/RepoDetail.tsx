@@ -109,13 +109,15 @@ function Files({ repo, hf }: { readonly repo: RepoHit; readonly hf: HuggingFace 
 
 function FileOption({ file, tag }: { readonly file: HubFile; readonly tag: string | null }) {
   const i18n = useI18n();
-  const { dynamic } = i18n;
+  const { dynamic, tn } = i18n;
   const block = fileBlock(file);
+  // A split model is one choice of all its parts: the size is their sum, and the count is said.
+  const size = bytesText(file.bytes, i18n);
   return (
     <OptionCard
       value={file.path}
       title={quantOf(file)}
-      aside={<span className="tabular-nums">{bytesText(file.bytes, i18n)}</span>}
+      aside={<span className="tabular-nums">{file.parts.length > 1 ? tn('hf.files.parts', file.parts.length, { size }) : size}</span>}
       description={<span className="block min-w-0 truncate font-mono text-code text-fg-3" title={file.path}>{file.path}</span>}
       tags={tag === null ? undefined : <Tag>{tag}</Tag>}
       {...(block === null ? {} : { whyNot: dynamic(BLOCK_KEY[block]) })}

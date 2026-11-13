@@ -194,6 +194,7 @@ fn quant_fixture() -> RepoFiles {
         role: FileRole::Model,
         bytes,
         sha256: Some(format!("{:064x}", bytes)),
+        parts: Vec::new(),
     };
     RepoFiles {
         repo: REPO.to_owned(),
