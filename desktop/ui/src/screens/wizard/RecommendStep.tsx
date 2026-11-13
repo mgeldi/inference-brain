@@ -18,7 +18,7 @@ import { pairOfId, readStarted, setUpIn, startedBy, startedStateOf } from '../re
 import type { Nav } from './nav';
 import { EngineGroups } from './EngineGroups';
 import { PairCard } from './PairCard';
-import { choicesOf, chosenPair, engineGroupsOf, listOf, primaryOf, purposeOfPair, requestOf, usesProcessor } from './pairs';
+import { OPENING_PURPOSE, choicesOf, chosenPair, engineGroupsOf, listOf, primaryOf, purposeOfPair, requestOf, usesProcessor } from './pairs';
 import { judgedWords } from './pairWords';
 import { RecommendSetup } from './RecommendSetup';
 import { ByHand, Notes, NothingFits, PcLine, Purposes } from './RecommendParts';
@@ -50,7 +50,7 @@ function RecommendChoice({ product, nav }: { readonly product: ProductSnapshot; 
   const cut = started.kind === 'interrupted' ? pairOfId(product.pairs.lists, started.pair) : null;
   // A pair another screen sent the person here for is chosen, on the list it is on.
   const hint = nav.pairHint ?? cut?.id ?? null;
-  const [purpose, setPurpose] = useState<PurposeId>(() => purposeOfPair(product, hint) ?? 'general');
+  const [purpose, setPurpose] = useState<PurposeId>(() => purposeOfPair(product, hint) ?? OPENING_PURPOSE);
   const [picked, setPicked] = useState<string | null>(hint);
   const [starting, setStarting] = useState(false);
   const [refusal, setRefusal] = useState<string | null>(null);

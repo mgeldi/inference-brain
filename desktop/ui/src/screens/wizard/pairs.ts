@@ -11,6 +11,9 @@ const MIB_PER_GB = 1024;
 /** The purposes of the step, in the order of its switch. */
 export const PURPOSE_ORDER: readonly PurposeId[] = ['general', 'coding'];
 
+/** The purpose the recommendation step opens on when nothing names another: the first of its switch. */
+export const OPENING_PURPOSE: PurposeId = 'general';
+
 /** A list that says nothing: a producer without a list for the purpose has no candidate for it. */
 function emptyList(purpose: PurposeId): PurposeList {
   return {
