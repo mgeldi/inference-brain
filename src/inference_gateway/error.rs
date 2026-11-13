@@ -410,6 +410,17 @@ pub(super) fn is_disconnect(error: &(dyn std::error::Error + 'static)) -> bool {
 #[error("the client closed the connection")]
 pub(super) struct ClientGone;
 
+/// The words of a failed bind of the public port: the address and the OS's own sentence, and for
+/// a port in use, which program to look for and the catalog key that moves the port.
+fn bind_words(host: &str, public: Port, source: &io::Error) -> String {
+    if source.kind() == io::ErrorKind::AddrInUse {
+        return format!(
+            "public inference port {host}:{public} is in use by another program ({source}); stop that program, or move this port with `default_port` under `[settings]` of the catalog"
+        );
+    }
+    format!("bind public inference {host}:{public}: {source}")
+}
+
 /// Why a public inference listener could not be made to serve.
 #[derive(Debug, thiserror::Error)]
 pub(crate) enum ListenError {
@@ -432,7 +443,10 @@ pub(crate) enum ListenError {
     ResolveHost(#[source] io::Error),
     #[error("public inference host resolves to no address")]
     NoAddress,
-    #[error("bind public inference {host}:{public}: {source}")]
+    /// The bind failed. A port another program holds names the remedy (WIN-201): the daemon's
+    /// exit message is what the desktop shows of a start that failed, and the raw OS sentence
+    /// alone says neither which setting moves the port nor that another program holds it.
+    #[error("{}", bind_words(.host, *.public, .source))]
     Bind {
         host: String,
         public: Port,
@@ -964,6 +978,15 @@ mod tests {
                     source: io(),
                 },
                 "bind public inference 127.0.0.1:8080: denied".into(),
+            ),
+            (
+                // WIN-201: a port another program holds names the remedy.
+                ListenError::Bind {
+                    host: "127.0.0.1".into(),
+                    public: Port::from(8190),
+                    source: io::Error::new(io::ErrorKind::AddrInUse, "in use"),
+                },
+                "public inference port 127.0.0.1:8190 is in use by another program (in use); stop that program, or move this port with `default_port` under `[settings]` of the catalog".into(),
             ),
             (
                 ListenError::NonBlocking(io()),
