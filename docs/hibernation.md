@@ -14,6 +14,14 @@ Preferences live in `$XDG_CONFIG_HOME/inference-brain/hibernation.json`
 (default `~/.config/inference-brain/hibernation.json`; on Windows
 `%LOCALAPPDATA%\inference-brain\hibernation.json`).
 `INFERENCE_BRAIN_HIBERNATION_FILE` selects another private preferences file.
+Earlier builds put the default file in `$XDG_CONFIG_HOME/inference-brain` or
+`$HOME/.config/inference-brain`, and a Windows session without `HOME` below the
+daemon's working directory (`.config\inference-brain\hibernation.json`). When
+the default file does not exist yet, the daemon reads that old file once at its
+start, writes it to the default place atomically and removes the old one; the
+`hibernation_policy_moved` event says so (or why the old file was left alone).
+A file at the default place always wins, and a file named by
+`INFERENCE_BRAIN_HIBERNATION_FILE` is never replaced by an old default.
 The control API provides GET/POST `/hibernation`.
 
 Enabling the policy does not restart an already running model. A launch whose

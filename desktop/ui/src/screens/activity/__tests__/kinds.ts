@@ -73,6 +73,7 @@ export const EVENT_KINDS: readonly string[] = [
   'conversation_capture_unrecorded',
   'conversation_legacy_import',
   'hibernation_blocked',
+  'hibernation_policy_moved',
   'model_telemetry_unavailable',
   'model_history_unavailable',
   'crash_log_written',

@@ -161,6 +161,9 @@ event_kinds! {
     ConversationCaptureUnrecorded = "conversation_capture_unrecorded",
     ConversationLegacyImport = "conversation_legacy_import",
     HibernationBlocked = "hibernation_blocked",
+    /// The hibernation preferences of an earlier build were moved to where the file lives now, or
+    /// could not be (WIN-253).
+    HibernationPolicyMoved = "hibernation_policy_moved",
     // ---- telemetry, history and crash bundles
     ModelTelemetryUnavailable = "model_telemetry_unavailable",
     ModelHistoryUnavailable = "model_history_unavailable",

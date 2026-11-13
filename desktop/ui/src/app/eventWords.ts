@@ -61,6 +61,8 @@ export const LOGS_ONLY: readonly string[] = [
   'context_probe_restored',
   'conversation_prepared',
   'conversation_legacy_import',
+  // An earlier build's preferences file moved to where it lives now: bookkeeping of the service's files.
+  'hibernation_policy_moved',
   // The service's own steps of its life: the window says what the service is, not every step of it.
   'initialized',
   'shutdown_requested',

@@ -18,7 +18,7 @@ use crate::platform::signals;
 use crate::platform::stdio::{error_line, out_line, release_stderr};
 use crate::supervisor::{StopFailure, Supervisor, spawn_exit_watchdog_until};
 use crate::sync::LockExt;
-use crate::telemetry::{EventKind, RequestHistory};
+use crate::telemetry::{EventKind, EventSeverity, RequestHistory};
 use crate::{hibernation_policy, inference_gateway};
 use connections::{
     ConnectionTask, MAX_CONNECTION_TASKS, disconnect_and_join_connection_tasks,
@@ -259,9 +259,12 @@ fn configure_gateway(
     } else {
         hibernation_policy::default_policy_path()
     };
+    let events = supervisor.lock_recover().event_log();
+    if !cfg!(test) {
+        adopt_legacy_policy(&policy_path, &events);
+    }
     let policy = hibernation_policy::HibernationPolicy::load(&policy_path)?;
     let admission = supervisor.lock_recover().sleep.admission();
-    let events = supervisor.lock_recover().event_log();
     // The gateway keys of the catalog, read in one leaf statement; the keyring is not touched
     // under the lifecycle lock (rule 2): the token is prepared after this guard is released.
     let (
@@ -299,6 +302,42 @@ fn configure_gateway(
         .lock_recover()
         .configure_gateway(gateway, &policy, policy_path)
         .map_err(DaemonError::ConfigureGateway)
+}
+
+/// The default policy file of an earlier build, moved beside `app.toml` once when no file is there
+/// yet (WIN-253). A file the environment names (`INFERENCE_BRAIN_HIBERNATION_FILE`) is its own and
+/// is never replaced by an old default. The move, or why it failed, is one event.
+fn adopt_legacy_policy(policy_path: &Path, events: &Arc<Mutex<crate::telemetry::EventLog>>) {
+    if std::env::var_os("INFERENCE_BRAIN_HIBERNATION_FILE").is_some_and(|path| !path.is_empty()) {
+        return;
+    }
+    let Some(legacy) = hibernation_policy::legacy_policy_path() else {
+        return;
+    };
+    let (severity, message) = match hibernation_policy::adopt_legacy(policy_path, &legacy) {
+        Ok(None) => return,
+        Ok(Some(from)) => (
+            EventSeverity::Info,
+            format!(
+                "hibernation preferences moved from {} to {}",
+                from.display(),
+                policy_path.display()
+            ),
+        ),
+        Err(error) => (
+            EventSeverity::Warn,
+            format!("the earlier hibernation preferences were not moved: {error}"),
+        ),
+    };
+    events.lock_recover().record(crate::telemetry::EventRecord {
+        kind: EventKind::HibernationPolicyMoved,
+        severity,
+        message,
+        model: None,
+        pid: None,
+        duration_ms: None,
+        preflight_facts: None,
+    });
 }
 
 /// Where context probes write their results: below the log directory, else next to the socket.

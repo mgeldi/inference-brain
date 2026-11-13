@@ -4,6 +4,9 @@ use crate::platform::fs::{Mode, write_atomic_guarded};
 use std::fs;
 use std::path::{Path, PathBuf};
 
+mod legacy;
+pub(crate) use legacy::{adopt_legacy, legacy_policy_path};
+
 pub(crate) const GIB_BYTES: u64 = 1024 * 1024 * 1024;
 
 /// Why the preferences are not valid, or could not be read or written.
