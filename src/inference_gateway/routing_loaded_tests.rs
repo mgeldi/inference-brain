@@ -79,8 +79,10 @@ fn every_kind_of_name_is_served_by_the_model_that_runs_and_nothing_switches() {
         None,
     ] {
         let body = match name {
-            Some(name) => format!(r#"{{"model":"{name}","messages":[]}}"#),
-            None => r#"{"messages":[]}"#.to_owned(),
+            Some(name) => {
+                format!(r#"{{"model":"{name}","messages":[{{"role":"user","content":"hi"}}]}}"#)
+            }
+            None => r#"{"messages":[{"role":"user","content":"hi"}]}"#.to_owned(),
         };
 
         let (response, wire) = served_once(public, private, &admission, &body);
@@ -92,8 +94,8 @@ fn every_kind_of_name_is_served_by_the_model_that_runs_and_nothing_switches() {
             "the answer is what the backend says: {response}"
         );
         let expected = match name {
-            Some(_) => r#"{"model":"served-alpha","messages":[]}"#,
-            None => r#"{"messages":[]}"#,
+            Some(_) => r#"{"model":"served-alpha","messages":[{"role":"user","content":"hi"}]}"#,
+            None => r#"{"messages":[{"role":"user","content":"hi"}]}"#,
         };
         assert_eq!(
             wire, expected,
@@ -117,7 +119,7 @@ fn the_names_that_are_the_models_own_say_nothing_and_a_foreign_one_is_said_once_
     for name in [
         "alpha", "quick", "alpha", "beta", "beta", "beta", "gpt-4", "gpt-4", "beta",
     ] {
-        let body = format!(r#"{{"model":"{name}","messages":[]}}"#);
+        let body = format!(r#"{{"model":"{name}","messages":[{{"role":"user","content":"hi"}}]}}"#);
         let (response, _) = served_once(public, private, &admission, &body);
         assert!(response.starts_with("HTTP/1.1 200"), "{name}: {response}");
     }
@@ -154,7 +156,7 @@ fn a_long_name_is_said_cut_and_the_names_said_are_bounded() {
     gateway.publish_routing_view(routable_view(admission.epoch()));
     let long = "q".repeat(400);
 
-    let body = format!(r#"{{"model":"{long}","messages":[]}}"#);
+    let body = format!(r#"{{"model":"{long}","messages":[{{"role":"user","content":"hi"}}]}}"#);
     let (response, _) = served_once(public, private, &admission, &body);
 
     assert!(response.starts_with("HTTP/1.1 200"), "{response}");
@@ -179,13 +181,13 @@ fn the_sleeping_model_the_gate_would_wake_serves_a_name_of_another_model() {
     let response = post(
         public,
         "/v1/chat/completions",
-        r#"{"model":"beta","messages":[]}"#,
+        r#"{"model":"beta","messages":[{"role":"user","content":"hi"}]}"#,
     );
 
     assert!(response.starts_with("HTTP/1.1 200"), "{response}");
     assert_eq!(
         String::from_utf8_lossy(&arrived.recv_timeout(PATIENCE).unwrap()),
-        r#"{"model":"served-alpha","messages":[]}"#,
+        r#"{"model":"served-alpha","messages":[{"role":"user","content":"hi"}]}"#,
         "the sleeping model woke for beta's name and is told its own id"
     );
     backend.join().unwrap();
@@ -257,7 +259,7 @@ fn a_lease_is_the_gates_answer_whatever_the_name() {
     let response = post(
         public,
         "/v1/chat/completions",
-        r#"{"model":"beta","messages":[]}"#,
+        r#"{"model":"beta","messages":[{"role":"user","content":"hi"}]}"#,
     );
 
     assert_gateway_error(&response, 503, "GPU lease is active");

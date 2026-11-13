@@ -66,7 +66,7 @@ fn a_routed_non_stream_answer_gives_its_tokens_to_the_count() {
     let response = post(
         public,
         "/v1/chat/completions",
-        r#"{"model":"quick","messages":[]}"#,
+        r#"{"model":"quick","messages":[{"role":"user","content":"hi"}]}"#,
     );
 
     assert!(response.starts_with("HTTP/1.1 200"), "{response}");
@@ -104,7 +104,7 @@ fn an_answer_that_names_another_model_is_a_failed_request() {
     let response = post(
         public,
         "/v1/chat/completions",
-        r#"{"model":"quick","messages":[]}"#,
+        r#"{"model":"quick","messages":[{"role":"user","content":"hi"}]}"#,
     );
 
     assert!(response.starts_with("HTTP/1.1 502"), "{response}");
@@ -511,7 +511,7 @@ fn a_route_refusal_is_not_counted() {
     let response = post(
         public,
         "/v1/chat/completions",
-        r#"{"model":"no-such-model","messages":[]}"#,
+        r#"{"model":"no-such-model","messages":[{"role":"user","content":"hi"}]}"#,
     );
 
     assert!(response.starts_with("HTTP/1.1 404"), "{response}");

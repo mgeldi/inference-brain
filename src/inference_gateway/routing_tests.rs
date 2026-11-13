@@ -326,7 +326,8 @@ pub(super) fn beta_serving_view(epoch: u64) -> Arc<RoutingView> {
 
 /// The request of `role-alpha`, whose model is `Loading` in the mode the role asks: sent from a
 /// thread of the test, because the request waits for the readiness of the launch it joins.
-const ROLE_ALPHA_REQUEST: &str = r#"{"model":"role-alpha","messages":[]}"#;
+const ROLE_ALPHA_REQUEST: &str =
+    r#"{"model":"role-alpha","messages":[{"role":"user","content":"hi"}]}"#;
 
 /// The same catalog as the publish that lands after a switch of `alpha` into its role's mode: the
 /// row is loaded, and the launch runs the mode the role asked for. The epoch is the host's to
@@ -542,14 +543,14 @@ fn a_shared_served_id_is_served_by_the_model_that_runs() {
     let response = post(
         public,
         "/v1/chat/completions",
-        r#"{"model":"fam","messages":[]}"#,
+        r#"{"model":"fam","messages":[{"role":"user","content":"hi"}]}"#,
     );
 
     assert!(response.starts_with("HTTP/1.1 200"), "{response}");
     assert_eq!(body_of(&response)["model"], "fam", "{response}");
     assert_eq!(
         String::from_utf8_lossy(&arrived.recv_timeout(PATIENCE).unwrap()),
-        r#"{"model":"fam","messages":[]}"#,
+        r#"{"model":"fam","messages":[{"role":"user","content":"hi"}]}"#,
         "the family name is the routed id: the body needs no splice"
     );
     assert!(
@@ -583,7 +584,7 @@ fn a_shared_served_id_switches_to_the_default_when_a_stranger_runs() {
     let response = post(
         public,
         "/v1/chat/completions",
-        r#"{"model":"fam","messages":[]}"#,
+        r#"{"model":"fam","messages":[{"role":"user","content":"hi"}]}"#,
     );
 
     assert!(
@@ -621,7 +622,7 @@ fn a_shared_served_id_is_404_when_the_default_does_not_share_it() {
     let response = post(
         public,
         "/v1/chat/completions",
-        r#"{"model":"fam","messages":[]}"#,
+        r#"{"model":"fam","messages":[{"role":"user","content":"hi"}]}"#,
     );
 
     assert_gateway_error(&response, 404, "fam");
@@ -668,14 +669,14 @@ fn a_family_name_with_a_preferred_member_is_served_by_the_model_that_runs() {
     let response = post(
         public,
         "/v1/chat/completions",
-        r#"{"model":"fam","messages":[]}"#,
+        r#"{"model":"fam","messages":[{"role":"user","content":"hi"}]}"#,
     );
 
     assert!(response.starts_with("HTTP/1.1 200"), "{response}");
     assert_eq!(body_of(&response)["model"], "fam", "{response}");
     assert_eq!(
         String::from_utf8_lossy(&arrived.recv_timeout(PATIENCE).unwrap()),
-        r#"{"model":"fam","messages":[]}"#,
+        r#"{"model":"fam","messages":[{"role":"user","content":"hi"}]}"#,
         "the family name is the routed id: the body needs no splice"
     );
     assert!(
@@ -716,7 +717,7 @@ fn a_family_name_with_a_preferred_member_switches_to_the_preferred_when_a_strang
     let response = post(
         public,
         "/v1/chat/completions",
-        r#"{"model":"fam","messages":[]}"#,
+        r#"{"model":"fam","messages":[{"role":"user","content":"hi"}]}"#,
     );
 
     assert!(
@@ -843,7 +844,7 @@ fn a_request_naming_an_unknown_key_is_refused_with_the_list() {
     let response = post(
         public,
         "/v1/chat/completions",
-        r#"{"model":"gamma","messages":[]}"#,
+        r#"{"model":"gamma","messages":[{"role":"user","content":"hi"}]}"#,
     );
 
     assert_gateway_error(&response, 404, "gamma");
@@ -892,7 +893,7 @@ fn a_request_naming_an_unknown_key_is_refused_with_the_list() {
     let role = post(
         public,
         "/v1/chat/completions",
-        r#"{"model":"role-gamma","messages":[]}"#,
+        r#"{"model":"role-gamma","messages":[{"role":"user","content":"hi"}]}"#,
     );
     assert_gateway_error(&role, 404, "role-gamma");
     assert_eq!(body_of(&role)["error"]["code"], "model_not_found");
@@ -962,7 +963,7 @@ fn a_body_that_names_two_models_is_refused() {
     for body in [
         r#"{"model":"beta","model":"alpha","prompt":"hi"}"#,
         r#"{"model":"alpha","model":null,"prompt":"hi"}"#,
-        r#"{"model":"quick","messages":[],"model":"served-beta"}"#,
+        r#"{"model":"quick","messages":[{"role":"user","content":"hi"}],"model":"served-beta"}"#,
     ] {
         let response = post(public, "/completion", body);
         assert_eq!(
@@ -1220,7 +1221,7 @@ fn a_structured_json_content_type_names_the_model() {
         public,
         "/v1/chat/completions",
         Some("application/vnd.api+json"),
-        r#"{"model":"quick","messages":[]}"#,
+        r#"{"model":"quick","messages":[{"role":"user","content":"hi"}]}"#,
     );
 
     assert_gateway_error(
@@ -1561,7 +1562,7 @@ fn the_answer_is_verified_against_the_routed_model() {
     let response = post(
         public,
         "/v1/chat/completions",
-        r#"{"model":"quick","messages":[]}"#,
+        r#"{"model":"quick","messages":[{"role":"user","content":"hi"}]}"#,
     );
 
     assert_gateway_error(
@@ -2265,7 +2266,7 @@ fn a_role_mode_the_backend_cannot_apply_is_refused() {
     let response = post(
         public,
         "/v1/chat/completions",
-        r#"{"model":"role-beta","messages":[]}"#,
+        r#"{"model":"role-beta","messages":[{"role":"user","content":"hi"}]}"#,
     );
 
     assert!(response.starts_with("HTTP/1.1 409 "), "{response}");
@@ -2307,7 +2308,7 @@ fn a_role_mode_the_backend_cannot_apply_is_refused() {
 #[test]
 fn a_role_mode_change_switches_the_model_with_its_mode() {
     let (host, admission, _clock, public, private, gateway) = role_mode_fixture(None);
-    let request = r#"{"model":"role-alpha","messages":[]}"#;
+    let request = r#"{"model":"role-alpha","messages":[{"role":"user","content":"hi"}]}"#;
 
     let (arrived, backend) = answering(private, &json_answer(SERVED_ANSWER));
     let first = post(public, "/v1/chat/completions", request);
@@ -2343,7 +2344,7 @@ fn a_role_mode_change_switches_the_model_with_its_mode() {
     assert!(second.starts_with("HTTP/1.1 200"), "{second}");
     assert_eq!(
         String::from_utf8_lossy(&wire),
-        r#"{"model":"served-alpha","messages":[]}"#,
+        r#"{"model":"served-alpha","messages":[{"role":"user","content":"hi"}]}"#,
         "the request of the role is served by the model in its mode"
     );
     assert_eq!(
@@ -2372,7 +2373,7 @@ fn a_plain_key_request_keeps_the_mode_the_launch_runs() {
     let response = post(
         public,
         "/v1/chat/completions",
-        r#"{"model":"alpha","messages":[]}"#,
+        r#"{"model":"alpha","messages":[{"role":"user","content":"hi"}]}"#,
     );
 
     assert!(response.starts_with("HTTP/1.1 200"), "{response}");
@@ -2380,7 +2381,7 @@ fn a_plain_key_request_keeps_the_mode_the_launch_runs() {
     backend.join().unwrap();
     assert_eq!(
         String::from_utf8_lossy(&wire),
-        r#"{"model":"served-alpha","messages":[]}"#,
+        r#"{"model":"served-alpha","messages":[{"role":"user","content":"hi"}]}"#,
         "the plain key is spliced to the id of its row, and the mode of the launch is untouched"
     );
     assert_eq!(
@@ -2424,7 +2425,7 @@ fn a_plain_key_on_the_switch_path_is_answered_by_the_mode_that_runs() {
     let response = post(
         public,
         "/v1/chat/completions",
-        r#"{"model":"alpha","messages":[]}"#,
+        r#"{"model":"alpha","messages":[{"role":"user","content":"hi"}]}"#,
     );
 
     assert!(response.starts_with("HTTP/1.1 200"), "{response}");
@@ -2432,7 +2433,7 @@ fn a_plain_key_on_the_switch_path_is_answered_by_the_mode_that_runs() {
     backend.join().unwrap();
     assert_eq!(
         String::from_utf8_lossy(&wire),
-        r#"{"model":"served-alpha","messages":[]}"#,
+        r#"{"model":"served-alpha","messages":[{"role":"user","content":"hi"}]}"#,
         "the whole name is spliced to the id of the row it resolved to"
     );
     assert_eq!(
@@ -2475,7 +2476,7 @@ fn a_role_asking_the_mode_the_launch_runs_switches_nothing() {
     let response = post(
         public,
         "/v1/chat/completions",
-        r#"{"model":"role-alpha","messages":[]}"#,
+        r#"{"model":"role-alpha","messages":[{"role":"user","content":"hi"}]}"#,
     );
 
     assert!(response.starts_with("HTTP/1.1 200"), "{response}");
@@ -2483,7 +2484,7 @@ fn a_role_asking_the_mode_the_launch_runs_switches_nothing() {
     backend.join().unwrap();
     assert_eq!(
         String::from_utf8_lossy(&wire),
-        r#"{"model":"served-alpha","messages":[]}"#
+        r#"{"model":"served-alpha","messages":[{"role":"user","content":"hi"}]}"#
     );
     assert_eq!(
         host.switch_calls(),
@@ -2545,7 +2546,7 @@ fn a_role_mode_the_launch_is_coming_up_in_asks_for_no_second_switch() {
     assert!(response.starts_with("HTTP/1.1 200"), "{response}");
     assert_eq!(
         String::from_utf8_lossy(&wire),
-        r#"{"model":"served-alpha","messages":[]}"#,
+        r#"{"model":"served-alpha","messages":[{"role":"user","content":"hi"}]}"#,
         "the request is served by the launch that came up in the mode its role asks"
     );
     assert_eq!(
@@ -2582,7 +2583,7 @@ fn a_plain_key_request_for_an_unloaded_model_uses_its_default_mode() {
     let response = post(
         public,
         "/v1/chat/completions",
-        r#"{"model":"beta","messages":[]}"#,
+        r#"{"model":"beta","messages":[{"role":"user","content":"hi"}]}"#,
     );
     let wire = arrived.recv_timeout(PATIENCE).unwrap();
     backend.join().unwrap();
@@ -2590,7 +2591,7 @@ fn a_plain_key_request_for_an_unloaded_model_uses_its_default_mode() {
     assert!(response.starts_with("HTTP/1.1 200"), "{response}");
     assert_eq!(
         String::from_utf8_lossy(&wire),
-        r#"{"model":"served-beta","messages":[]}"#,
+        r#"{"model":"served-beta","messages":[{"role":"user","content":"hi"}]}"#,
         "the switch is to the row the key names"
     );
     let asked = host.switches();
@@ -2620,7 +2621,7 @@ fn preferred_roles_stay_a_suggestion() {
     let response = post(
         public,
         "/v1/chat/completions",
-        r#"{"model":"swarm","messages":[]}"#,
+        r#"{"model":"swarm","messages":[{"role":"user","content":"hi"}]}"#,
     );
 
     assert!(response.starts_with("HTTP/1.1 404 "), "{response}");

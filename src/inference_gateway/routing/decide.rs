@@ -101,6 +101,9 @@ pub(super) enum Decision {
     /// no name to route, and forwarding to the model it happens to have answers a request nobody
     /// sent. A body the port does not read a name out of is never this: it names no model.
     Malformed,
+    /// A chat completion whose `messages` an engine would answer with invented text: 400
+    /// `invalid_request` with the sentence that says why (WIN-191).
+    InvalidMessages(&'static str),
     /// The view has no rows: a gateway nobody has published to. The body goes to the launch as the
     /// client sent it.
     Unrouted,

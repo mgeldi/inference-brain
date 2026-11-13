@@ -147,12 +147,15 @@
 
 #[cfg(test)]
 mod admit_tests;
+#[cfg(all(test, unix))]
+mod chat_tests;
 mod decide;
 #[cfg(test)]
 mod fixed_tests;
 mod loaded;
 #[cfg(test)]
 mod loaded_tests;
+mod messages;
 mod scan;
 mod view_cache;
 
@@ -288,6 +291,7 @@ async fn plan_route(
     // Only a body that is JSON has a name to read out of it; every other body of this port is
     // forwarded as it came, answered by the rows of a request that names no model.
     let json = names_a_model(parts, bytes);
+    let chat = json && super::routes::canonical(parts.uri.path()) == CHAT_COMPLETIONS;
     let body = bytes.clone();
     let scanned = Arc::clone(view);
     let notices = Arc::clone(&context.notices);
@@ -295,7 +299,10 @@ async fn plan_route(
     let made = tokio::task::spawn_blocking(move || {
         let ran_on = std::thread::current().id();
         let scan = if json { scan(&body) } else { Scan::default() };
-        let decision = decide(&scanned, &scan, wake.as_deref(), routing);
+        let decision = match chat_refusal(chat, &scan) {
+            Some(why) => Decision::InvalidMessages(why),
+            None => decide(&scanned, &scan, wake.as_deref(), routing),
+        };
         let plan = match &decision {
             Decision::Forward { id, .. } | Decision::Switch { id, .. } => {
                 splice(&scan, id, &notices)
@@ -308,6 +315,18 @@ async fn plan_route(
     // best effort: a route that died in a panic forwards the body as the client sent it, which is
     // the answer of a gateway that routes nothing.
     made.unwrap_or((Decision::Unrouted, None, std::thread::current().id()))
+}
+
+/// The route whose JSON body must carry a list of messages with known roles (WIN-191).
+const CHAT_COMPLETIONS: &str = "/v1/chat/completions";
+
+/// Why a chat completion is refused before it is routed: its `messages` are missing, empty, not a
+/// list, or hold a message without a known role. A body that cannot be read at all is the
+/// table's `Malformed`, and every other route is not checked. A valid body is forwarded untouched.
+fn chat_refusal(chat: bool, scan: &Scan) -> Option<&'static str> {
+    (chat && !scan.malformed)
+        .then(|| scan.messages.refusal())
+        .flatten()
 }
 
 /// The header that is the control socket's door to the memory preflight override: the
@@ -377,6 +396,7 @@ fn decided(
         Decision::NotServed { name, served } => Err(GatewayError::ModelNotServed { name, served }),
         Decision::DuplicateName => Err(GatewayError::DuplicateModelKey),
         Decision::Malformed => Err(GatewayError::MalformedBody),
+        Decision::InvalidMessages(why) => Err(GatewayError::InvalidMessages(why)),
         Decision::Forward {
             key,
             id,

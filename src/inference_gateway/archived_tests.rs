@@ -31,7 +31,7 @@ fn a_route_mode_request_naming_a_card_is_the_unknown_name_answer_with_the_list()
         let response = post(
             public,
             "/v1/chat/completions",
-            &format!(r#"{{"model":"{name}","messages":[]}}"#),
+            &format!(r#"{{"model":"{name}","messages":[{{"role":"user","content":"hi"}}]}}"#),
         );
         assert_gateway_error(&response, 404, name);
         let body = body_of(&response);
@@ -109,7 +109,7 @@ fn a_loaded_mode_request_naming_a_card_is_served_by_the_model_that_runs() {
     let response = post(
         public,
         "/v1/chat/completions",
-        &format!(r#"{{"model":"{CARD}","messages":[]}}"#),
+        &format!(r#"{{"model":"{CARD}","messages":[{{"role":"user","content":"hi"}}]}}"#),
     );
 
     assert!(response.starts_with("HTTP/1.1 200 "), "{response}");

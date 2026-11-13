@@ -141,7 +141,7 @@ fn a_streamed_request_passes_its_frames_through_unchanged() {
     let response = post_and_read(
         public,
         "/v1/chat/completions",
-        r#"{"model":"quick","stream":true,"messages":[]}"#,
+        r#"{"model":"quick","stream":true,"messages":[{"role":"user","content":"hi"}]}"#,
     );
 
     assert!(response.starts_with("HTTP/1.1 200"), "{response}");
@@ -174,7 +174,7 @@ fn an_answer_that_names_the_routed_model_reaches_the_client_byte_for_byte() {
     let response = post(
         public,
         "/v1/chat/completions",
-        r#"{"model":"quick","messages":[]}"#,
+        r#"{"model":"quick","messages":[{"role":"user","content":"hi"}]}"#,
     );
 
     let (_, body) = response.split_once("\r\n\r\n").unwrap();
@@ -232,7 +232,7 @@ fn an_answer_of_a_content_type_written_in_upper_case_is_verified() {
     let response = post(
         public,
         "/v1/chat/completions",
-        r#"{"model":"quick","messages":[]}"#,
+        r#"{"model":"quick","messages":[{"role":"user","content":"hi"}]}"#,
     );
 
     assert_eq!(
@@ -268,7 +268,7 @@ fn a_chunked_answer_is_not_buffered() {
     let response = post_and_read(
         public,
         "/v1/chat/completions",
-        r#"{"model":"quick","messages":[]}"#,
+        r#"{"model":"quick","messages":[{"role":"user","content":"hi"}]}"#,
     );
 
     assert!(response.starts_with("HTTP/1.1 200"), "{response}");
@@ -291,7 +291,7 @@ fn a_chunked_answer_is_not_buffered() {
 fn a_gateway_that_has_never_been_published_to_routes_nothing() {
     let (_host, admission, _clock, public, private, _gateway) = host_fixture();
     let (arrived, backend) = answering(private, &json_answer(SERVED_ANSWER));
-    let request = r#"{"model":"gamma","messages":[]}"#;
+    let request = r#"{"model":"gamma","messages":[{"role":"user","content":"hi"}]}"#;
 
     let response = post(public, "/v1/chat/completions", request);
 
@@ -439,11 +439,17 @@ fn a_routing_refusal_never_dials_the_backend() {
     let backend = unserved_backend(private);
 
     for (body, code) in [
-        (r#"{"model":"gamma","messages":[]}"#, "model_not_found"),
-        // A role name routes now (BC-08); a name of none of the four kinds is the 404.
-        (r#"{"model":"role-gamma","messages":[]}"#, "model_not_found"),
         (
-            r#"{"model":"beta","model":"alpha","messages":[]}"#,
+            r#"{"model":"gamma","messages":[{"role":"user","content":"hi"}]}"#,
+            "model_not_found",
+        ),
+        // A role name routes now (BC-08); a name of none of the four kinds is the 404.
+        (
+            r#"{"model":"role-gamma","messages":[{"role":"user","content":"hi"}]}"#,
+            "model_not_found",
+        ),
+        (
+            r#"{"model":"beta","model":"alpha","messages":[{"role":"user","content":"hi"}]}"#,
             "duplicate_model_key",
         ),
     ] {
@@ -752,7 +758,7 @@ fn no_private_field_ever_reaches_the_public_list() {
     let refused = post(
         public,
         "/v1/chat/completions",
-        r#"{"model":"epsilon","messages":[]}"#,
+        r#"{"model":"epsilon","messages":[{"role":"user","content":"hi"}]}"#,
     );
     assert_gateway_error(&refused, 404, "epsilon");
 
@@ -1026,7 +1032,11 @@ fn a_path_below_a_model_is_not_proxied() {
             ("a read", get(public, path)),
             (
                 "a write",
-                post(public, path, r#"{"model":"beta","messages":[]}"#),
+                post(
+                    public,
+                    path,
+                    r#"{"model":"beta","messages":[{"role":"user","content":"hi"}]}"#,
+                ),
             ),
         ] {
             assert_gateway_error(&response, 404, name);
@@ -1061,7 +1071,11 @@ fn a_path_below_a_model_is_not_proxied() {
             row_of(&listing, "beta"),
             "{spelling} is the document route, answered with `beta`'s row"
         );
-        let write = post(public, spelling, r#"{"model":"beta","messages":[]}"#);
+        let write = post(
+            public,
+            spelling,
+            r#"{"model":"beta","messages":[{"role":"user","content":"hi"}]}"#,
+        );
         assert_gateway_error(&write, 404, "beta");
     }
     for spelling in [
@@ -1323,7 +1337,7 @@ fn every_row_carries_the_catalogs_load_second() {
     let refused = post(
         public,
         "/v1/chat/completions",
-        r#"{"model":"epsilon","messages":[]}"#,
+        r#"{"model":"epsilon","messages":[{"role":"user","content":"hi"}]}"#,
     );
     assert_gateway_error(&refused, 404, "epsilon");
     assert_eq!(

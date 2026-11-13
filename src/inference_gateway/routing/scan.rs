@@ -8,7 +8,9 @@
 //! [`Field`], [`Scalars`] and [`SlotNumber`] are the visitors that read one member each.
 
 use super::super::slots::SlotPin;
+use super::messages::MessagesValue;
 use crate::launch::json_keys::value_at;
+use crate::protocol::chat::MessagesCheck;
 use hyper::body::Bytes;
 use hyper::header::CONTENT_TYPE;
 use hyper::http::request::Parts as RequestParts;
@@ -47,6 +49,9 @@ pub(in crate::inference_gateway) struct Scan {
     /// honours the first only on a pinned launch, and the port writes a number into a body only
     /// for the second.
     pub(in crate::inference_gateway) slot: SlotPin,
+    /// What the body's `messages` member is (WIN-191): the chat route refuses a list that is
+    /// empty, is not a list, or holds a message without a known role.
+    pub(in crate::inference_gateway) messages: MessagesCheck,
     /// The top level could not be read: the body is not a JSON object, is nested deeper than the
     /// reader goes, or breaks part-way through. The gateway refuses such a body, and does not
     /// answer for a model it could not read out of it. Only a body the port reads a name out of is
@@ -176,8 +181,15 @@ impl<'de> Visitor<'de> for Scalars {
     }
 }
 
-/// The value of the `model` member, read for its text.
-struct ModelValue(Scalar);
+/// The value of the `model` member, read for its text (and a message's `role`, by `messages`).
+pub(super) struct ModelValue(Scalar);
+
+impl ModelValue {
+    /// The text of the value, `None` for anything that is not text.
+    pub(super) fn into_text(self) -> Option<String> {
+        self.0.text()
+    }
+}
 
 impl<'de> Deserialize<'de> for ModelValue {
     fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
@@ -286,6 +298,7 @@ enum Field {
     Model,
     Stream,
     Slot,
+    Messages,
     Other,
 }
 
@@ -304,6 +317,7 @@ impl<'de> Visitor<'de> for Fields {
             MODEL_KEY => Field::Model,
             "stream" => Field::Stream,
             "id_slot" => Field::Slot,
+            "messages" => Field::Messages,
             _ => Field::Other,
         })
     }
@@ -337,6 +351,7 @@ impl<'de> Visitor<'de> for ScanVisitor {
                 }
                 Field::Stream => scan.stream = map.next_value::<TruthValue>()?.0.boolean(),
                 Field::Slot => scan.slot = map.next_value::<SlotValue>()?.0,
+                Field::Messages => scan.messages = map.next_value::<MessagesValue>()?.0,
                 // Every other member: read past, and built into nothing.
                 Field::Other => {
                     map.next_value::<IgnoredAny>()?;

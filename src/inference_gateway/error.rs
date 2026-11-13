@@ -201,6 +201,10 @@ pub(crate) enum GatewayError {
     /// no `stream` to answer by. It does not fall back to the model it happens to have.
     #[error("the request body is not a JSON object this port can read")]
     MalformedBody,
+    /// 400 `invalid_request`: a chat completion whose `messages` are missing, empty, not a list or
+    /// hold a message without a known role; an engine would answer it with invented text (WIN-191).
+    #[error("{0}")]
+    InvalidMessages(&'static str),
     /// 502: the answer of a routed request names a model other than the one the gateway routed it
     /// to, so what served it is not what the client was told it would.
     #[error("the backend answered as {answered}, not the routed model {routed}")]
@@ -278,7 +282,8 @@ impl GatewayError {
             | Self::InvalidConversationHeader
             | Self::InvalidTarget(_)
             | Self::DuplicateModelKey
-            | Self::MalformedBody => 400,
+            | Self::MalformedBody
+            | Self::InvalidMessages(_) => 400,
             Self::ClientDisconnected => 499,
             Self::QueueTimedOut => 504,
             Self::UpstreamStopped
@@ -310,6 +315,7 @@ impl GatewayError {
             Self::SwitchFellBack { .. } => GatewayCode::ModelUnavailable,
             Self::DuplicateModelKey => GatewayCode::DuplicateModelKey,
             Self::MalformedBody => GatewayCode::MalformedJson,
+            Self::InvalidMessages(_) => GatewayCode::InvalidRequest,
             Self::IdentityMismatch { .. } => GatewayCode::IdentityMismatch,
             Self::Conflict(_) => GatewayCode::Conflict,
             Self::Unavailable(_) => GatewayCode::Unavailable,
@@ -840,6 +846,7 @@ mod tests {
             ),
             (GatewayError::DuplicateModelKey, "duplicate_model_key"),
             (GatewayError::MalformedBody, "malformed_json"),
+            (GatewayError::InvalidMessages("why"), "invalid_request"),
             (
                 GatewayError::IdentityMismatch {
                     answered: "other".into(),

@@ -317,7 +317,7 @@ mod over_http {
             let response = post(
                 public,
                 "/v1/chat/completions",
-                &format!(r#"{{"model":"{role}","messages":[]}}"#),
+                &format!(r#"{{"model":"{role}","messages":[{{"role":"user","content":"hi"}}]}}"#),
             );
 
             assert!(response.starts_with("HTTP/1.1 200"), "{role}: {response}");

@@ -19,6 +19,7 @@
 //! It depends on `http_lite` and on nothing above it, so the daemon side (`control_protocol`)
 //! and every client share it.
 
+pub(crate) mod chat;
 pub(crate) mod client;
 pub(crate) mod context_probe;
 pub(crate) mod dashboard;

@@ -33,7 +33,7 @@ fn a_name_of_another_model_is_refused_and_nothing_switches() {
     let response = post(
         public,
         "/v1/chat/completions",
-        r#"{"model":"beta","messages":[]}"#,
+        r#"{"model":"beta","messages":[{"role":"user","content":"hi"}]}"#,
     );
 
     assert_gateway_error(
@@ -62,14 +62,14 @@ fn the_name_of_the_model_that_runs_is_served_and_switches_nothing() {
     let response = post(
         public,
         "/v1/chat/completions",
-        r#"{"model":"quick","messages":[]}"#,
+        r#"{"model":"quick","messages":[{"role":"user","content":"hi"}]}"#,
     );
 
     assert!(response.starts_with("HTTP/1.1 200"), "{response}");
     assert_eq!(body_of(&response)["model"], "served-alpha", "{response}");
     assert_eq!(
         String::from_utf8_lossy(&arrived.recv_timeout(PATIENCE).unwrap()),
-        r#"{"model":"served-alpha","messages":[]}"#,
+        r#"{"model":"served-alpha","messages":[{"role":"user","content":"hi"}]}"#,
         "the alias is spliced to the id the backend serves, as under `route`"
     );
     assert_eq!(host.switch_calls(), 0);
@@ -89,7 +89,7 @@ fn the_shared_alias_of_a_family_evicts_nothing_while_a_stranger_runs() {
     let response = post(
         public,
         "/v1/chat/completions",
-        r#"{"model":"fam","messages":[]}"#,
+        r#"{"model":"fam","messages":[{"role":"user","content":"hi"}]}"#,
     );
 
     assert_gateway_error(
@@ -117,7 +117,7 @@ fn an_unknown_name_is_still_the_404_with_the_list() {
     let response = post(
         public,
         "/v1/chat/completions",
-        r#"{"model":"gamma","messages":[]}"#,
+        r#"{"model":"gamma","messages":[{"role":"user","content":"hi"}]}"#,
     );
 
     assert_gateway_error(&response, 404, "gamma");
@@ -147,7 +147,7 @@ fn route_is_what_a_gateway_without_the_word_does() {
     let response = post(
         public,
         "/v1/chat/completions",
-        r#"{"model":"beta","messages":[]}"#,
+        r#"{"model":"beta","messages":[{"role":"user","content":"hi"}]}"#,
     );
 
     assert!(response.starts_with("HTTP/1.1 200"), "{response}");

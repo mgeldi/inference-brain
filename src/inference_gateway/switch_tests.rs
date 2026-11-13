@@ -85,9 +85,11 @@ const SSE_HEAD: &str =
 /// the backend, which is what the gateway's permit waits for.
 const STREAM_EOF: &str = "0\r\n\r\n";
 /// The streaming request for the model the switch installs.
-const BETA_STREAM: &str = r#"{"model":"beta","stream":true,"messages":[]}"#;
+const BETA_STREAM: &str =
+    r#"{"model":"beta","stream":true,"messages":[{"role":"user","content":"hi"}]}"#;
 /// The streaming request for the model the port is serving when a switch is asked for.
-const ALPHA_STREAM: &str = r#"{"model":"alpha","stream":true,"messages":[]}"#;
+const ALPHA_STREAM: &str =
+    r#"{"model":"alpha","stream":true,"messages":[{"role":"user","content":"hi"}]}"#;
 /// The routed request for `beta`, in the shape every test of this file sends.
 const BETA_REQUEST: &str = r#"{"model":"beta","prompt":"hi"}"#;
 
@@ -1078,7 +1080,7 @@ fn a_mode_switch_of_the_ready_model_waits_for_its_dwell() {
     let response = post(
         public,
         "/v1/chat/completions",
-        r#"{"model":"role-alpha","messages":[]}"#,
+        r#"{"model":"role-alpha","messages":[{"role":"user","content":"hi"}]}"#,
     );
 
     assert_gateway_error(
@@ -1121,7 +1123,7 @@ fn a_mode_switch_of_the_ready_model_waits_for_its_dwell() {
     let response = post(
         public,
         "/v1/chat/completions",
-        r#"{"model":"role-alpha","messages":[]}"#,
+        r#"{"model":"role-alpha","messages":[{"role":"user","content":"hi"}]}"#,
     );
     let wire = arrived.recv_timeout(PATIENCE).unwrap();
     backend.join().unwrap();
@@ -1132,7 +1134,7 @@ fn a_mode_switch_of_the_ready_model_waits_for_its_dwell() {
     );
     assert_eq!(
         String::from_utf8_lossy(&wire),
-        r#"{"model":"served-alpha","messages":[]}"#,
+        r#"{"model":"served-alpha","messages":[{"role":"user","content":"hi"}]}"#,
         "the request is served by the model in the mode its role asks"
     );
     let asked = host.switches();
