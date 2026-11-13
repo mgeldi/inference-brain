@@ -197,20 +197,19 @@ fn another_build_of_the_registered_version_is_installed_beside_it_and_the_first_
 }
 
 #[test]
-fn the_same_build_of_the_same_version_is_still_refused_while_it_is_registered() {
+fn the_same_build_of_the_same_version_installed_again_replaces_the_registered_one() {
     let fixture = Fixture::new();
     fixture
         .install(&fixture.plan("b11574", Some("vulkan")))
         .unwrap();
 
-    let error = fixture
+    // WIN-258: a reinstall of the registered build swaps a fresh copy into its folder.
+    fixture
         .install(&fixture.plan("b11574", Some("vulkan")))
-        .unwrap_err();
+        .unwrap();
 
-    assert!(
-        matches!(error, ProductError::VersionDirectoryInUse { .. }),
-        "{error}"
-    );
+    assert!(fixture.paths.runtimes.join("demo/b11574-vulkan").is_dir());
+    assert!(fixture.registered().previous.is_empty());
 }
 
 #[test]

@@ -1854,6 +1854,7 @@ mod preflight;
 mod prepare_model;
 mod profile_apply;
 pub(super) mod refusal;
+mod reinstall;
 mod remove_configured;
 mod remove_files;
 #[cfg(test)]

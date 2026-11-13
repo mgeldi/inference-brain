@@ -500,6 +500,11 @@ pub enum ProductError {
     VersionDirectoryUnmarked { path: PathBuf },
     #[error("runtime version directory already exists: {}. A process that is still running (pid {pid}) started an install here, so it was left alone; if that install is finished or abandoned, remove the directory by hand and retry.", path.display())]
     VersionDirectoryBusy { path: PathBuf, pid: u32 },
+    /// A reinstall of the version a runtime runs while a model runs on it (WIN-258).
+    #[error(
+        "{id} cannot be reinstalled while the model `{model}` runs on it; stop the model first"
+    )]
+    ReinstallWhileRunning { id: String, model: String },
     #[error("runtime version directory {} was left by an unfinished install and could not be removed: {source}", path.display())]
     VersionDirectoryStuck {
         path: PathBuf,
@@ -704,6 +709,14 @@ impl ProductError {
             Self::Archive(error) => error.fault_code(),
             Self::Recipe(error) => error.fault_code(),
             Self::WithCleanup { error, .. } => error.fault_code(),
+            // The window says these in its own words, without the path the sentence names.
+            Self::ReinstallWhileRunning { .. } => Some("runtime_running"),
+            Self::VersionDirectoryNotPlain { .. }
+            | Self::VersionDirectoryInUse { .. }
+            | Self::VersionDirectoryMisplaced { .. }
+            | Self::VersionDirectoryUnmarked { .. }
+            | Self::VersionDirectoryBusy { .. }
+            | Self::VersionDirectoryStuck { .. } => Some("version_folder_kept"),
             _ => None,
         }
     }

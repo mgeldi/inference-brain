@@ -13,6 +13,13 @@ over HTTPS, checked against the upstream SHA-256 value, extracted into an
 isolated version directory, then checked with `llama-server --version` before
 the runtime registration is published.
 
+An install of the version a runtime is registered with ("Reinstall tested
+version") replaces that version directory: the build is staged and checked like
+any install, the registered directory is moved aside, the staged one takes its
+place, and the old one is removed. It is refused while a model runs on the
+runtime. The directory of a previous revision is never installed over, because a
+rollback returns to it.
+
 | System | Variant | Artifact | SHA-256 | Download |
 | --- | --- | --- | --- | ---: |
 | Linux x86-64 | CPU | `llama-b11960-bin-ubuntu-x64.tar.gz` | `31cc3a6bc638ac6c48dc4b1b74888f1eaadf3d14227c1e5f67daf9a49541d97a` | 21.6 MB |

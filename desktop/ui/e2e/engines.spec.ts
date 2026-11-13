@@ -490,7 +490,7 @@ test.describe('the other actions', () => {
     await row(page, 'llama-cpp-b11960').getByRole('button', { name: /More actions/ }).click();
     const remove = page.getByRole('menuitem', { name: /Remove…/ });
     await expect(remove).toHaveAttribute('aria-disabled', 'true');
-    await expect(remove).toContainText('3 models run on it');
+    await expect(remove).toContainText('3 models use it');
   });
 
   test('removing a build that nothing uses asks first and takes it out of the list', async ({ page }) => {

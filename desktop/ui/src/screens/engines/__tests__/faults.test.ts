@@ -43,6 +43,16 @@ describe('the cause of a failed install', () => {
     expect(createI18n('de').dynamic(key, fault?.values)).toBe('Der NVIDIA-Treiber 570.86 ist zu alt für Strata; nötig ist 575.51 oder neuer. Den Treiber aktualisieren und es erneut versuchen.');
   });
 
+  it('words a reinstall that met a running model or a kept folder without the path (WIN-258)', () => {
+    const running = faultOf(job('failed', { error_code: 'runtime_running' }));
+    expect(createI18n('de').dynamic(running?.key ?? 'engines.fault.installer_failed', running?.values)).toBe(
+      'Gerade läuft ein Modell mit dieser Engine. Das Modell stoppen und dann erneut installieren.',
+    );
+    const kept = faultOf(job('failed', { error_code: 'version_folder_kept' }));
+    expect(kept?.key).toBe('engines.fault.version_folder_kept');
+    expect(createI18n('en').dynamic(kept?.key ?? 'engines.fault.installer_failed', kept?.values)).not.toMatch(/[\\/]/);
+  });
+
   it('is nothing for a job that succeeded, has no result, or names a cause this build has no words for', () => {
     expect(faultOf(null)).toBeNull();
     expect(faultOf(job('succeeded', { error_code: 'disk_full' }))).toBeNull();

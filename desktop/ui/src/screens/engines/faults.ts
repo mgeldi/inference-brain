@@ -24,6 +24,8 @@ const KEYS = {
   install_timeout: 'engines.fault.install_timeout',
   check_failed: 'engines.fault.check_failed',
   installer_failed: 'engines.fault.installer_failed',
+  runtime_running: 'engines.fault.runtime_running',
+  version_folder_kept: 'engines.fault.version_folder_kept',
 } as const satisfies Record<string, MessageKey>;
 
 /** The causes the window has words for. */

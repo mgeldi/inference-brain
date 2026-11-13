@@ -9,6 +9,7 @@
 //! job (`archive::cache`): a cancelled install leaves its bytes there, and the next install of the
 //! same file continues them.
 use super::actions::ActionResult;
+use super::reinstall::{replace_version_root, revisions_after_reinstall};
 use super::runtime_ids::is_held_as_is;
 use super::{
     CatalogBinding, InstallMarker, ProductService, cleanup_failure, forget_install_marker,
@@ -190,7 +191,9 @@ impl ProductService {
         let renamed = self.plan_with_free_id(&mut operation, plan)?;
         let plan = &renamed;
         validate_install_plan(plan)?;
-        let site = self.prepare_install_site(plan, job)?;
+        // The version the runtime runs, installed again, replaces its folder (WIN-258).
+        let replaces = self.reinstall_of(pin, &operation.text()?, plan)?;
+        let site = self.prepare_install_site(plan, job, replaces)?;
         let ctx = self.probe_ctx();
         let probe = DeviceProbe {
             host: &SystemProbeHost,
@@ -205,13 +208,21 @@ impl ProductService {
             (&probe, fetch),
         )?;
         let mut warnings = publish_install(&site, &payload, job)?;
-        let previous = self.previous_revisions(&plan.id)?;
+        let previous = if site.replaces {
+            revisions_after_reinstall(self.registration_of(&plan.id)?.as_ref(), &site.version_root)
+        } else {
+            self.previous_revisions(&plan.id)?
+        };
         let registration = managed_registration(plan, &site.version_root, previous);
         let candidate = self.write_runtime_block(&mut operation, &registration)?;
         let before = self.registration_of(&registration.id)?;
         self.upsert_registration(registration.clone())?;
         if let Err(error) = operation.save(&candidate) {
             let error = self.restore_registration(&registration.id, before, error);
+            // A reinstall's folder is the one the restored registration names: it stays.
+            if site.replaces {
+                return Err(error);
+            }
             return Err(error.with_cleanup(cleanup_failure(&site.version_root)));
         }
         // The runtime is registered: the directory is no longer an unfinished install.
@@ -231,12 +242,15 @@ impl ProductService {
         &self,
         plan: &InstallPlan,
         job: &JobHandle,
+        replaces: bool,
     ) -> Result<InstallSite, ProductError> {
         let runtime_root = self.inner.paths.runtimes.join(&plan.id);
         storage::ensure_private_layout(&self.inner.paths)?;
         std::fs::create_dir_all(&runtime_root).map_err(ProductError::CreateRuntimeDirectory)?;
         let version_root = runtime_root.join(plan.folder());
-        self.clear_stale_version_root(&plan.id, &version_root)?;
+        if !replaces {
+            self.clear_stale_version_root(&plan.id, &version_root)?;
+        }
         let stage = self.inner.paths.staging.join(format!(
             "{}-{}-{}",
             plan.id,
@@ -250,6 +264,7 @@ impl ProductService {
         Ok(InstallSite {
             version_root,
             stage,
+            replaces,
         })
     }
 
@@ -270,6 +285,8 @@ impl ProductService {
 struct InstallSite {
     version_root: PathBuf,
     stage: PathBuf,
+    /// The install is a reinstall: the staged build replaces the registered folder.
+    replaces: bool,
 }
 
 /// The plan names a runtime this host can run, in names that are safe as directory names.
@@ -412,9 +429,12 @@ fn publish_install(
     payload: &Path,
     job: &JobHandle,
 ) -> Result<Vec<String>, ProductError> {
-    publish_payload(payload, &site.version_root, job)
-        .map_err(|error| error.with_cleanup(cleanup_failure(&site.stage)))?;
-    let mut warnings = Vec::new();
+    let mut warnings = if site.replaces {
+        replace_version_root(payload, &site.version_root, job, publish_payload)
+    } else {
+        publish_payload(payload, &site.version_root, job).map(|()| Vec::new())
+    }
+    .map_err(|error| error.with_cleanup(cleanup_failure(&site.stage)))?;
     if payload != site.stage {
         warnings.extend(cleanup_failure(&site.stage).map(|failure| failure.to_string()));
     }

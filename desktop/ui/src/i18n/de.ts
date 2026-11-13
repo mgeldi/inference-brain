@@ -914,8 +914,8 @@ export const de: Catalog = {
       rollbackAdopted: 'Nur Builds, die Inference Brain installiert hat, lassen sich zurücksetzen.',
       repairConfigured: 'Diese Engine ist in der Konfiguration eingerichtet. Das Programm dorthin zurücklegen, wo es erwartet wird, die Konfiguration darauf zeigen lassen oder die Engine unten aus der Konfiguration entfernen.',
       removeInUse: {
-        one: 'Ein Modell läuft darauf. Zuerst eine andere Engine für das Modell wählen.',
-        other: '{count} Modelle laufen darauf. Zuerst eine andere Engine für sie wählen.',
+        one: 'Ein Modell nutzt diese Engine. Zuerst eine andere Engine für das Modell wählen.',
+        other: '{count} Modelle nutzen diese Engine. Zuerst eine andere Engine für sie wählen.',
       },
     },
     panel: {
@@ -1209,6 +1209,8 @@ export const de: Catalog = {
       install_timeout: 'Die Installation hat zu lange gedauert und wurde gestoppt. Es erneut versuchen.',
       check_failed: 'Die Engine ist installiert, hat die Startprüfung aber nicht bestanden. Details stehen in den Logs.',
       installer_failed: 'Der Installer wurde mit einem Fehler beendet. Details stehen in den Logs.',
+      runtime_running: 'Gerade läuft ein Modell mit dieser Engine. Das Modell stoppen und dann erneut installieren.',
+      version_folder_kept: 'Der Ordner dieser Version wird verwendet oder stammt nicht von Inference Brain und blieb deshalb unangetastet. Details stehen in den Logs.',
     },
     note: {
       untested: 'Nicht jedes Modell wurde mit dieser Engine auf jedem PC ausprobiert.',

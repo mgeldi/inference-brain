@@ -683,7 +683,7 @@ fi
     }
 
     #[test]
-    fn a_registered_version_directory_is_never_installed_over() {
+    fn a_reinstall_of_the_registered_version_replaces_its_directory() {
         let fixture = Fixture::new();
         let python = fake_python(&fixture, "exit 0");
         fixture
@@ -694,26 +694,29 @@ fi
                 &fixture.job(),
             )
             .unwrap();
-        fixture.tmp.write("app/runtimes/demo/1.0/keep.txt", "mine");
+        fixture
+            .tmp
+            .write("app/runtimes/demo/1.0/left-over.txt", "old");
 
-        let error = fixture
+        // WIN-258: "Reinstall tested version" stages the build and swaps it in.
+        fixture
             .service
             .install_runtime(
                 &fixture.service.binding(),
                 &python_plan(&python, "1.0"),
                 &fixture.job(),
             )
-            .unwrap_err()
-            .to_string();
+            .unwrap();
 
-        assert!(
-            error.contains("runtime version directory already exists"),
-            "{error}"
-        );
-        let kept = names(&fixture.paths.runtimes.join("demo/1.0"));
-        assert!(kept.contains(&"keep.txt".to_string()), "{kept:?}");
-        assert!(kept.contains(&"bin".to_string()), "{kept:?}");
+        let now = names(&fixture.paths.runtimes.join("demo/1.0"));
+        assert!(!now.contains(&"left-over.txt".to_string()), "{now:?}");
+        assert!(now.contains(&"bin".to_string()), "{now:?}");
+        assert_eq!(names(&fixture.paths.runtimes.join("demo")), ["1.0"]);
         assert!(names(&fixture.paths.staging).is_empty());
+        assert!(
+            state(&fixture).runtimes[0].previous.is_empty(),
+            "the replaced folder is no revision to return to"
+        );
     }
 
     #[test]

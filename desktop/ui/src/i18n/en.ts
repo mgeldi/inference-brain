@@ -917,7 +917,7 @@ export const en = {
       rollbackNone: 'No earlier version is kept.',
       rollbackAdopted: 'Only builds that Inference Brain installed can be rolled back.',
       repairConfigured: 'This engine is set up in your configuration. Put the program back where it is expected, point the configuration at it, or remove the engine from the configuration below.',
-      removeInUse: { one: 'One model runs on it. Choose another engine for the model first.', other: '{count} models run on it. Choose another engine for them first.' },
+      removeInUse: { one: 'One model uses it. Choose another engine for the model first.', other: '{count} models use it. Choose another engine for them first.' },
     },
     panel: {
       setUp: 'Set up {engine}',
@@ -1211,6 +1211,8 @@ export const en = {
       install_timeout: 'The installation took too long and was stopped. Try again.',
       check_failed: 'The engine was installed but did not pass its start-up check. Details are in the logs.',
       installer_failed: 'The installer stopped with an error. Details are in the logs.',
+      runtime_running: 'A model runs on this engine right now. Stop the model, then install again.',
+      version_folder_kept: 'The folder of this version is in use or was not made by Inference Brain, so it was left alone. Details are in the logs.',
     },
     // The sentences the product writes about an engine (src/product/recipes/notes.rs), by exact text
     // (screens/engines/words.ts, `noteWords`). A sentence that is not here is shown as the product wrote it.
