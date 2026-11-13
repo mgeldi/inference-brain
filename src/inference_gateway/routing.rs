@@ -145,6 +145,8 @@
 //! the decision table, `routing/loaded.rs` the table of a `loaded` port, and this file the flow of
 //! one routed request — the plan, the splice, the ticket, the turn and the answer.
 
+#[cfg(test)]
+mod admit_tests;
 mod decide;
 #[cfg(test)]
 mod fixed_tests;
@@ -172,7 +174,7 @@ use super::reply::{error_object, mode_not_applied_reply, model_not_found_reply, 
 use super::slots::{Claim, Demand, SlotPin, Ticket};
 use super::{ConnectionContext, ContextRequest, GatewayHost, ProxyBody, is_inference};
 use crate::control_error::Cause;
-use crate::hibernation::{AdmissionError, Hibernation, RequestPermit};
+use crate::hibernation::{AdmissionError, Hibernation, Phase, RequestPermit};
 use crate::protocol::gateway::GatewayCode;
 use crate::protocol::routing::RoutingView;
 use crate::protocol::routing::SwitchTarget;
@@ -763,11 +765,23 @@ pub(super) fn admit(
     }
     let permit = admission.admit(public)?;
     if epoch.is_some_and(|epoch| permit.epoch() != epoch) {
-        return Err(GatewayError::Admission(
-            AdmissionError::AuthorityChangedWhileWaiting,
-        ));
+        return Err(moved_past(admission));
     }
     Ok(Some(permit))
+}
+
+/// The answer to a decision read from a view the gate has moved past. While the launch that moved
+/// it is still coming up (`Loading`, `Waking`: a switch stopped the old model and has not published
+/// the new one) the port is switching, and the request hears the switch's own 503
+/// `model_switching` with its `Retry-After`; a request that names no model is one of these. Once
+/// that launch serves, the decision is only stale and says `stale_authority`.
+fn moved_past(admission: &Hibernation) -> GatewayError {
+    match (admission.phase(), admission.target()) {
+        (Phase::Loading | Phase::Waking, Some(target)) => GatewayError::ModelSwitching {
+            model: target.command.model_key,
+        },
+        _ => GatewayError::Admission(AdmissionError::AuthorityChangedWhileWaiting),
+    }
 }
 
 /// The gate's turn of one admitted request: the queue and readiness bound and its pace are this
