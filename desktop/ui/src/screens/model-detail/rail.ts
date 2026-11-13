@@ -137,7 +137,7 @@ function figureOf(preview: ProfilePreview, context: RailContext): { readonly mod
   if (preview.estimate.total_mib !== null || context.plan === null) return null;
   // A plan is a need the daemon judged to fit (`planOf`), and the window never overrides that
   // verdict: a need placed on the card less its screen reserve, beside other programs that hold
-  // more than that reserve now, is drawn in what the card has left, as the engine places it (WIN-301).
+  // more than that reserve now, is drawn in what the card has left, as the engine places it.
   const otherMib = otherOnCard(preview);
   const total = preview.gpu.total_mib;
   const modelMib = total === null ? context.plan.cardMib : Math.min(context.plan.cardMib, Math.max(0, total - otherMib));

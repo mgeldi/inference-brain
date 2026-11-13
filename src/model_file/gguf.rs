@@ -86,7 +86,7 @@ const THINK_BLOCK: &str = "<think>";
 /// carries for a model that can think.
 const THINK_SWITCH: &str = "enable_thinking";
 /// The same two in the harmony format (gpt-oss), which has no `<think>`: the channel the model
-/// reasons in before its answer, and the level a request sets (WIN-276).
+/// reasons in before its answer, and the level a request sets.
 const HARMONY_BLOCK: &str = "<|channel|>analysis";
 const HARMONY_SWITCH: &str = "reasoning_effort";
 /// The most tensors a header may state.

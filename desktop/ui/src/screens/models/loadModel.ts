@@ -56,7 +56,7 @@ export function useLoadModel(): LoadModel {
         });
       }
       if (outcome.kind !== 'refused') return;
-      // A refused start changed nothing: its toast leaves after the normal hold (WIN-271).
+      // A refused start changed nothing: its toast leaves after the normal hold.
       const row = store.getState().dashboard?.models.models.find((candidate) => candidate.key === key);
       if (row !== undefined && engineMissing(row)) {
         // The daemon's sentence ("backend executable missing or not executable: C:\…") is for

@@ -108,7 +108,7 @@ export function XRow({ id, title, hint, titleId, children }: XRowProps) {
         </b>
         {hint === undefined ? null : <span className="text-xs text-fg-3">{hint}</span>}
       </div>
-      {/* One column the width of the row: a long argument wraps in it and never widens it (WIN-270). */}
+      {/* One column the width of the row: a long argument wraps in it and never widens it. */}
       <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-2">{children}</div>
     </div>
   );

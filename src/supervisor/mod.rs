@@ -161,7 +161,7 @@ pub(crate) struct Supervisor {
     /// spawn: what the observer measures the model's share against (`gpu::model_share`).
     launch_baseline: LaunchBaseline,
     /// The catalog's default port as the public port last listened for it: the port a launch
-    /// closes once the catalog names another default (WIN-219, `inference_gateway::retire`).
+    /// closes once the catalog names another default (`inference_gateway::retire`).
     listened_default: Port,
     /// The share of the card and of system memory the running launch's load took, kept from its
     /// first ready reading; the observer writes it into each board it publishes.

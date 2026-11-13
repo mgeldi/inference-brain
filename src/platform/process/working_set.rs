@@ -1,6 +1,6 @@
 //! The system memory a backend's processes hold on Windows: the sum of the **working sets** of the
 //! processes in the Job the backend was started in (every process it started is in it), else of the
-//! backend's own process (WIN-295).
+//! backend's own process.
 //!
 //! The working set counts the pages of the model file an engine maps (llama.cpp's mmap) while they
 //! are in RAM, as Task Manager and Resource Monitor count them for the process: the figure is what

@@ -98,7 +98,7 @@ export function ModelRow({ model, selected = false, onSelect, trailing, collapse
           </span>
         </span>
       </Cell>
-      {/* A format longer than its column truncates and says itself in full in the tooltip (WIN-300). */}
+      {/* A format longer than its column truncates and says itself in full in the tooltip. */}
       <Cell className={hide('quant')}>
         {model.quant === '' ? null : (
           <Tag className="max-w-full align-middle" title={model.quant}>

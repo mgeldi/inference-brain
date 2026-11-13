@@ -253,7 +253,7 @@ mod tests {
         );
     }
 
-    /// WIN-258: the app died between the two renames of a swap. The registered folder is gone and
+    /// The app died between the two renames of a swap. The registered folder is gone and
     /// the old build waits beside it; the next install puts it back. The leftover of a swap that
     /// finished is removed, and the registered folder is left as it is.
     #[test]

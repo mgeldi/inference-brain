@@ -217,8 +217,8 @@ export function depthOf(preview: ProfilePreview | null): number | null {
 }
 
 /**
- * Whether the draft tokens per step act on this engine and file, so the page offers them at all
- * (WIN-247). An engine with methods to choose drafts only in a method that drafts (MTP, a draft
+ * Whether the draft tokens per step act on this engine and file, so the page offers them at all.
+ * An engine with methods to choose drafts only in a method that drafts (MTP, a draft
  * model). One without (Strata, PolyStrata) drafts with what it has: the file's MTP head (`mtpHead`
  * not `false`), a draft model the launch states, or a depth the launch already states. An engine
  * that declares a draft-model setting (PolyStrata) has nothing else to draft with, so a file without

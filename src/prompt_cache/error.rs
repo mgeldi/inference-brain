@@ -72,7 +72,7 @@ impl SlotCacheError {
 }
 
 /// The text the snapshot builder of an engine puts in the error of a save it cannot build (a
-/// Strata build: `conversation snapshot: invalid K/V extent`, WIN-261).
+/// Strata build: `conversation snapshot: invalid K/V extent`).
 const SNAPSHOT_BUILDER_ERROR: &str = "conversation snapshot";
 
 /// Whether an answer to a slot action says the engine cannot snapshot: `501` (llama-server

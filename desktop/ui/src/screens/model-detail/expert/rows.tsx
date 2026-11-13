@@ -254,7 +254,7 @@ export function SpeculativeRow({ view }: { readonly view: ExpertView }) {
   const mtp = view.facts?.mtpHead ?? null;
   // An engine with no method to choose (Strata, PolyStrata) gets no choice of methods it does not
   // have; its draft tokens stand on their own where they act. Where they act on nothing (no method
-  // that drafts, a PolyStrata file without a head) they are left out, not drawn disabled (WIN-247).
+  // that drafts, a PolyStrata file without a head) they are left out, not drawn disabled.
   const methods = declares(view.preview, KNOB.speculativeMode);
   const showDepth = depthActs(view.preview, mode, mtp);
   const draftWords = draft === null ? t('modelExpert.lock.draftUnknown') : draft.code === 'unknown' ? t('modelExpert.lock.draftUnsure') : lockWords(i18n, draft, view.detail.row.backend_runtime);

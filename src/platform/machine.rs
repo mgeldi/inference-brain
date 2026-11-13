@@ -269,7 +269,7 @@ pub(crate) fn backend_resident_mib(pid: Pid) -> Option<Mib> {
 
 /// The system memory a backend's processes hold on Windows: the working sets of its Job, mapped
 /// model pages in RAM included, as Task Manager counts them
-/// ([`crate::platform::process::family_working_set_mib`], WIN-295).
+/// ([`crate::platform::process::family_working_set_mib`]).
 #[cfg(windows)]
 pub(crate) fn backend_resident_mib(pid: Pid) -> Option<Mib> {
     crate::platform::process::family_working_set_mib(pid)

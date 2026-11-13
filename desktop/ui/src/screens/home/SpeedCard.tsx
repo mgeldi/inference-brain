@@ -157,7 +157,7 @@ export function SpeedCard({ history, measured, idle }: SpeedCardProps) {
           {stale ? <Figure label={t('home.speed.lastMeasured', { time: format.ago(endMs - latestAtMs) })} /> : null}
           {hasData && average !== null ? <Figure label={t('home.speed.average')} value={decimal(Math.round(average * 10) / 10)} /> : null}
           {hasData && peak !== null ? <Figure label={t('home.speed.peak')} value={decimal(Math.round(peak * 10) / 10)} /> : null}
-          {/* The requests measured in the range, not the port's count of the hour the strip above shows (WIN-185). */}
+          {/* The requests measured in the range, not the port's count of the hour the strip above shows. */}
           {hasData && kept !== null ? (
             <Figure label={t('home.speed.requests')} tip={t('home.speed.requestsTip')} value={`${format.number(kept.count)}${kept.capped ? '+' : ''}`} />
           ) : null}

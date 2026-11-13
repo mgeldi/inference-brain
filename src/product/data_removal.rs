@@ -1,6 +1,5 @@
 //! The removal of everything the product keeps for one person, for `ib uninstall-data --yes`, which
-//! the Windows uninstaller runs when its box "Also delete models, engines and settings" is ticked
-//! (WIN-274, WIN-275).
+//! the Windows uninstaller runs when its box "Also delete models, engines and settings" is ticked.
 //!
 //! [`data_places`] names the folders from the same resolvers the product writes them with: the data
 //! root (`ProductPaths`: models, engines, logs, downloads), the settings folder beside `app.toml`,
@@ -216,7 +215,7 @@ mod tests {
         assert!(temp.path().exists());
     }
 
-    /// WIN-274: the uninstaller's `RMDir /r` left files whose full path was beyond 260 characters.
+    /// The uninstaller's `RMDir /r` left files whose full path was beyond 260 characters.
     #[cfg(windows)]
     #[test]
     fn a_file_beyond_the_windows_path_limit_goes_too() {

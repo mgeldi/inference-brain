@@ -1,5 +1,5 @@
-//! The output of an engine that reports no figures of its own (vLLM), as the public port counted it
-//! (WIN-183): the `usage.completion_tokens` its answers carried, per launch, into the reported
+//! The output of an engine that reports no figures of its own (vLLM), as the public port counted it:
+//! the `usage.completion_tokens` its answers carried, per launch, into the reported
 //! output the speed history keeps (`ElectricityTotals::reported_output_tokens`), so that "a model
 //! answered on this PC" (`product::engine_facts::answered_models`) survives a daemon restart.
 //!
