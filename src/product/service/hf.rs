@@ -54,6 +54,7 @@ use std::time::Duration;
 // re-exported for `product`, the way the other module errors of the product are.
 mod answer;
 mod claim;
+pub(super) mod discard;
 pub(super) mod download;
 mod error;
 pub(super) mod files;
@@ -702,6 +703,8 @@ mod add_guard_tests;
 mod add_tests;
 #[cfg(all(test, unix))]
 mod archive_source_tests;
+#[cfg(all(test, unix))]
+mod discard_tests;
 #[cfg(all(test, unix))]
 mod download_tests;
 #[cfg(all(test, unix))]

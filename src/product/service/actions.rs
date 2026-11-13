@@ -9,6 +9,7 @@
 //! (`binding`): it reads the text it edits through the operation and writes through it, so one
 //! change reads and writes one file, and a service that moved meanwhile refuses the write.
 use super::autostart::set_autostart;
+use super::hf::discard::discard_download;
 use super::hf::download::{Request, download_model};
 use super::hf::search::search_models;
 use super::remove_files::OwnedFiles;
@@ -58,6 +59,7 @@ impl ProductService {
                 &Request::new(repo, file, expected_sha256, add),
                 job,
             ),
+            action @ ProductAction::DiscardDownload { .. } => discard_download(self, &action),
             ProductAction::PrepareModel { pair, runtime } => self.prepare(&pair, &runtime, job),
             ProductAction::FetchPrepareNeeds { pair } => self.fetch_needs(&pair, job),
             ProductAction::SampleInference { model, prompt } => self.sample(&model, &prompt, job),

@@ -17,6 +17,7 @@ import type { JobId, JobSnapshot } from '../../api';
 import { DownloadResultSchema, SearchHitsSchema, type DownloadResult, type RepoHit, type SearchHits } from '../../api/huggingface';
 import { useApi, useAppState, useStore } from '../../app/AppContext';
 import { useRunAction, wordsOfRejection } from '../models/jobs';
+import { rememberDownload } from '../models/downloadRecord';
 import { addDraft, downloadsOf, fileHere, fileOf, isRunning, labelParts, registerDraft, repoOf, runningDownload, startFile, tooLarge, type PartDownload } from './model';
 import { useHubToken, type HubToken } from './useHubToken';
 
@@ -295,6 +296,8 @@ export function useHuggingFace({ onAdded, visible = true }: Options = {}): Huggi
     void (async () => {
       try {
         const jobId = await api.dispatch({ action: 'download_model', repo, file: head.file, expected_sha256: head.sha256, ...(head.add === null ? {} : { add: head.add }) });
+        // Remembered, so that Models can offer to continue it if the app ends before it does (WIN-262).
+        rememberDownload({ job: jobId, repo, file: head.file, sha256: head.sha256, add: head.add });
         if (alive()) setRun({ jobId, repo, file: file.path, quant: file.quant, add: { phase: 'waiting' }, cancelling: false, queue });
       } catch (rejection) {
         // The shell refused to start it: nothing was asked of the hub.
@@ -315,6 +318,7 @@ export function useHuggingFace({ onAdded, visible = true }: Options = {}): Huggi
     void (async () => {
       try {
         const jobId = await api.dispatch({ action: 'download_model', repo: run.repo, file: next.file, expected_sha256: next.sha256, ...(next.add === null ? {} : { add: next.add }) });
+        rememberDownload({ job: jobId, repo: run.repo, file: next.file, sha256: next.sha256, add: next.add });
         if (alive()) setRun((current) => (current === null ? current : { ...current, jobId, queue: rest }));
       } catch (rejection) {
         if (alive()) setStartWords(wordsOfRejection(rejection));

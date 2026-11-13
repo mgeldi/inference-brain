@@ -237,6 +237,8 @@ export type ProductAction =
       readonly expected_sha256: string;
       readonly add?: DownloadAdd;
     }
+  /** `ProductAction::DiscardDownload` (WIN-262): deletes the partial an interrupted `download_model` left in staging. */
+  | { readonly action: 'discard_download'; readonly repo: string; readonly file: string; readonly expected_sha256: string }
   | { readonly action: 'sample_inference'; readonly model: string; readonly prompt: string }
   | { readonly action: 'preflight'; readonly model: string | null; readonly strict: boolean }
   | { readonly action: 'save_catalog'; readonly toml: string }

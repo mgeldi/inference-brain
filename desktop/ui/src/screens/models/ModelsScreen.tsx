@@ -31,6 +31,7 @@ import { useArchiveModel, fallbackKeyOf } from './useArchiveModel';
 import { useLoadModel } from './loadModel';
 import { useRemoveModel } from './useRemoveModel';
 import { HubDownloads, hubDownloadsOf } from './HubDownloads';
+import { InterruptedDownload } from './InterruptedDownload';
 import { useSetDefault } from './useSetDefault';
 import { MIB_PER_GIB } from '../../lib/size';
 
@@ -135,6 +136,7 @@ export function ModelsScreen() {
           void api.cancelJob(job.id).catch(() => undefined);
         }}
       />
+      <InterruptedDownload jobs={product?.jobs ?? null} rows={rows} />
       {items === null ? (
         connection === 'gone' || connection === 'lost' ? (
           <EmptyState icon={Layers} title={t('models.title')} description={t('models.waiting')} />

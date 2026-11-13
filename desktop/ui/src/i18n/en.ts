@@ -309,6 +309,13 @@ export const en = {
       hubLabel: 'Downloads in progress',
       setupNamed: 'Setting up {model}',
       setupShow: 'Show setup',
+      interruptedTitle: 'Interrupted download',
+      interruptedNamed: 'Download of {file} interrupted',
+      interruptedBody: 'The app closed while it ran. The part that came in is kept: Continue picks up there, Discard deletes it.',
+      resume: 'Continue',
+      resumeNamed: 'Continue the download of {file}',
+      discard: 'Discard',
+      discardNamed: 'Discard the download of {file}',
     },
     approval: 'Approval',
     legend: {

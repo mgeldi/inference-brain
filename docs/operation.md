@@ -1970,6 +1970,15 @@ model or touches the daemon, and a search writes nothing. A download writes the 
 it carries `add`, the row of a flow that told the person the file would be added (see "Whether a
 download adds a model" below).
 
+**A download the end of the app cut off.** A download whose app was killed keeps its partial in
+staging, and the same download started again continues it. The window remembers the download it
+started (the job and the request); after a restart, a job the product no longer lists for a file
+that is no model here is shown on Models as interrupted, with **Continue** (the same
+`DownloadModel` again) and **Discard**, which sends `ProductAction::DiscardDownload { repo, file,
+expected_sha256 }`: the partial of that file at that version is deleted with the staging folders
+it leaves empty, a partial a running download holds is refused, and one that is not there is
+nothing to do. No catalog is written.
+
 **What is contacted, and only that.** A request goes to the hub over **HTTPS**, on `huggingface.co`
 (or `hf.co`) and on a subdomain of either — that is where the hub's own API is and where its signed
 download URLs live. Nothing else is reached: the client does not let the HTTP library follow

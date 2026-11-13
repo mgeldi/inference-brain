@@ -308,6 +308,13 @@ export const de: Catalog = {
       hubLabel: 'Laufende Downloads',
       setupNamed: '{model} wird eingerichtet',
       setupShow: 'Einrichtung ansehen',
+      interruptedTitle: 'Unterbrochener Download',
+      interruptedNamed: 'Download von {file} unterbrochen',
+      interruptedBody: 'Die App wurde beendet, während er lief. Der bisher geladene Teil ist noch da: „Fortsetzen“ macht dort weiter, „Verwerfen“ löscht ihn.',
+      resume: 'Fortsetzen',
+      resumeNamed: 'Download von {file} fortsetzen',
+      discard: 'Verwerfen',
+      discardNamed: 'Download von {file} verwerfen',
     },
     approval: 'Freigabe',
     legend: {

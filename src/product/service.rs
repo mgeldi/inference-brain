@@ -1202,6 +1202,9 @@ fn action_label(action: &ProductAction) -> String {
         ProductAction::FindInstallPlan { backend, .. } => format!("Prepare {backend} recipe"),
         ProductAction::SearchModels { query } => format!("Search Hugging Face for {query}"),
         ProductAction::DownloadModel { repo, file, .. } => format!("Download {file} of {repo}"),
+        ProductAction::DiscardDownload { repo, file, .. } => {
+            format!("Discard the partial download {file} of {repo}")
+        }
         ProductAction::PrepareModel { .. } => "Prepare model".into(),
         ProductAction::FetchPrepareNeeds { .. } => "Fetch what the preparation needs".into(),
         ProductAction::SampleInference { model, .. } => format!("Sample inference: {model}"),

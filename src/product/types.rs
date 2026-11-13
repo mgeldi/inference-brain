@@ -815,6 +815,15 @@ pub enum ProductAction {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         add: Option<DownloadAdd>,
     },
+    /// Delete the staged partial a `DownloadModel` of `file` of `repo` at `expected_sha256` left when
+    /// its app ended (WIN-262): the window's "Discard" of an interrupted download. A partial a
+    /// running download holds is refused; one that is not there is nothing to do. Writes no
+    /// catalog.
+    DiscardDownload {
+        repo: String,
+        file: String,
+        expected_sha256: String,
+    },
     /// Make the downloaded model of candidate `pair` ready for the engine of the installed runtime
     /// `runtime`. The steps come from the candidate, never from the caller. Writes no
     /// catalog row.
