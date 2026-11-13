@@ -8,7 +8,7 @@ import type { Catalog } from './en';
 export const modelExpertDe: Catalog['modelExpert'] = {
   head: {
     title: 'Experte',
-    lead: 'Die Einstellungen in einer Form, die für jede Engine gleich ist (typisiertes Profil). Was eine Engine nicht kann, bleibt sichtbar und nennt den Grund.',
+    lead: 'Die Einstellungen in einer Form, die für jede Engine gleich ist. Was eine Engine nicht kann, bleibt sichtbar und nennt den Grund.',
   },
   precedence: {
     heading: 'Vorrang',
@@ -18,7 +18,7 @@ export const modelExpertDe: Catalog['modelExpert'] = {
     preset: 'Voreinstellung',
     engine: 'Engine-Standard',
   },
-  profile: { label: 'Typisiertes Profil' },
+  profile: { label: 'Einstellungen für jede Engine' },
   byRaw: 'Durch Rohargument gesetzt',
   byRawWhich: 'Das Rohargument {args} legt das fest und gilt. Unten bei den Rohargumenten ändern.',
   absent: 'Diese Engine hat dafür keine Einstellung.',
@@ -135,7 +135,7 @@ export const modelExpertDe: Catalog['modelExpert'] = {
     commandLabel: 'Effektiver Aufruf',
     embedded: '(eingebettetes Skript, {count} Zeichen)',
     appended: 'Unverändert angehängt',
-    appendedLead: 'Kein typisiertes Feld deckt diese ab. Sie gehen genau so wie geschrieben an die Engine, und nur dieses Feld ändert sie.',
+    appendedLead: 'Keine Einstellung oben deckt diese ab. Sie gehen genau so wie geschrieben an die Engine, und nur dieses Feld ändert sie.',
     marked: 'Markiert: aus Rohargumenten.',
     struck: 'Durchgestrichen: von einem Rohargument ersetzt.',
     argument: 'Rohargument',

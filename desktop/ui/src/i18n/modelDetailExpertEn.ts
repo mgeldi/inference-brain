@@ -6,7 +6,7 @@
 export const modelExpert = {
   head: {
     title: 'Expert',
-    lead: 'The settings in one form that is the same for every engine (the typed profile). What an engine cannot do stays visible and says why.',
+    lead: 'The settings in one form that is the same for every engine. What an engine cannot do stays visible and says why.',
   },
   precedence: {
     heading: 'Precedence',
@@ -16,7 +16,7 @@ export const modelExpert = {
     preset: 'Preset',
     engine: 'Engine default',
   },
-  profile: { label: 'Typed profile' },
+  profile: { label: 'Settings for every engine' },
   byRaw: 'Set by raw argument',
   byRawWhich: 'The raw argument {args} sets this and counts. Change it in the raw arguments below.',
   absent: 'This engine has no such setting.',
@@ -133,7 +133,7 @@ export const modelExpert = {
     commandLabel: 'Effective command',
     embedded: '(embedded script, {count} characters)',
     appended: 'Added as written',
-    appendedLead: 'No typed field covers these. They go to the engine exactly as written, and only this field changes them.',
+    appendedLead: 'No setting above covers these. They go to the engine exactly as written, and only this field changes them.',
     marked: 'Marked: from raw arguments.',
     struck: 'Struck: replaced by a raw argument.',
     argument: 'raw argument',

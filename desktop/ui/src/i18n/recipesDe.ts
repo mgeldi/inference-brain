@@ -107,7 +107,7 @@ export const recipesDe: Catalog['recipes'] = {
       rawWhich: 'Ersetzt das Rohargument {arg}. Die Änderung wird vor dem Speichern gezeigt.',
       locked: 'Von der Engine gesperrt',
       absent: 'Diese Engine hat dafür keine Einstellung',
-      unmapped: 'Keine typisierte Einstellung; die Rohargumente nutzen',
+      unmapped: 'Keine Einstellung der Modellseite; die Rohargumente nutzen',
       build: 'Braucht den Build {build}',
     },
     upstream: {

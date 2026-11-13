@@ -274,7 +274,7 @@ export const modelDetail = {
   },
   lift: {
     title: 'The arguments of this model change once',
-    description: 'The chosen settings replace raw arguments of this model. From now on the catalog holds them as typed settings.',
+    description: 'The chosen settings replace raw arguments of this model. From now on the catalog keeps them as settings of this page, no longer as raw arguments.',
     before: 'Before',
     after: 'After',
     taken: 'struck: taken out of the arguments',

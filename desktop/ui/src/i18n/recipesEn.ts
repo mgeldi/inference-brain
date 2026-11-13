@@ -106,7 +106,7 @@ export const recipes = {
       rawWhich: 'Replaces the raw argument {arg}. The change is shown before it is saved.',
       locked: 'Locked by the engine',
       absent: 'This engine has no such setting',
-      unmapped: 'Not a typed setting; use the raw arguments',
+      unmapped: 'No setting of the model page; use the raw arguments',
       build: 'Needs the {build} build',
     },
     upstream: {

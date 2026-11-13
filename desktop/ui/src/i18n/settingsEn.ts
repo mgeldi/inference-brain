@@ -302,7 +302,7 @@ export const settings = {
     package: 'Diagnostic package',
     packageHint: 'One ZIP file for a bug report. It is written to the folder you choose and never uploaded.',
     always:
-      'Always in it: versions and platform, status, the model list (public fields only), the configuration check, the gateway state (never the key), hardware and a typed view of the configuration.',
+      'Always in it: versions and platform, status, the model list (public fields only), the configuration check, the gateway state (never the key), hardware and the settings of the catalog (known fields only, never a copy of the file).',
     history: 'Include the request history',
     historyHint: 'The calls apps and tools made to the control interface. Only tick it if the recipient may see them.',
     logs: 'Include the logs',

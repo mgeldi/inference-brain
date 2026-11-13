@@ -275,7 +275,7 @@ export const modelDetailDe: Catalog['modelDetail'] = {
   },
   lift: {
     title: 'Die Argumente dieses Modells ändern sich einmalig',
-    description: 'Die gewählten Einstellungen ersetzen Rohargumente dieses Modells. Der Katalog führt sie ab jetzt als typisierte Einstellungen.',
+    description: 'Die gewählten Einstellungen ersetzen Rohargumente dieses Modells. Der Katalog führt sie ab jetzt als Einstellungen dieser Seite, nicht mehr als Rohargumente.',
     before: 'Vorher',
     after: 'Nachher',
     taken: 'durchgestrichen: aus den Argumenten genommen',

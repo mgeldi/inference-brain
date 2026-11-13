@@ -40,7 +40,7 @@ test('the raw arguments no typed field holds are listed as written, beside the c
 
   await expect(page.getByRole('list', { name: 'Conflicts' }).getByRole('listitem')).toHaveText([/--ctx-size\s+overrides memory above/]);
   await expect(appended(page).getByRole('listitem')).toHaveText(['--no-mmap', '--chat-template-file qwen.jinja']);
-  await expect(page.locator('#md-raw')).toContainText('No typed field covers these.');
+  await expect(page.locator('#md-raw')).toContainText('No setting above covers these.');
   expect(await overflow(page)).toBeLessThanOrEqual(0);
   expect(await seriousViolations(page)).toEqual([]);
   await page.locator('#md-raw').scrollIntoViewIfNeeded();

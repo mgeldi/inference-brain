@@ -305,7 +305,7 @@ export const settingsDe: Catalog['settings'] = {
     packageHint:
       'Eine ZIP-Datei für eine Fehlermeldung. Sie wird in den gewählten Ordner geschrieben und nirgends hochgeladen.',
     always:
-      'Immer enthalten: Versionen und Plattform, Status, die Modellliste (nur öffentliche Felder), die Konfigurationsprüfung, der Zustand des Gateways (nie der Schlüssel), Hardware und eine typisierte Sicht auf die Konfiguration.',
+      'Immer enthalten: Versionen und Plattform, Status, die Modellliste (nur öffentliche Felder), die Konfigurationsprüfung, der Zustand des Gateways (nie der Schlüssel), Hardware und die Einstellungen des Katalogs (nur bekannte Felder, nie eine Kopie der Datei).',
     history: 'Anfrageverlauf einschließen',
     historyHint:
       'Die Aufrufe, die Apps und Werkzeuge an die Steuerschnittstelle gerichtet haben. Nur anhaken, wenn der Empfänger sie sehen darf.',

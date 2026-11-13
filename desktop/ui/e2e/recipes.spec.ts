@@ -433,7 +433,7 @@ test.describe('the recipe block of the model page', () => {
   test('a setting that has no typed place is listed with the way to set it, and is not staged', async ({ page }) => {
     await openDetail(page, 'aster-35b-a3b', 'scenario=ready&lang=en&mode=expert');
     for (const key of ['batch', 'threads']) {
-      await expect(block(page).locator(`[data-setting="${key}"]`)).toContainText('Not a typed setting; use the raw arguments');
+      await expect(block(page).locator(`[data-setting="${key}"]`)).toContainText('No setting of the model page; use the raw arguments');
     }
     await block(page).getByRole('button', { name: 'Use these settings' }).click();
     // Four settings change the page: the memory, the placement, the slots and the cache precision.
