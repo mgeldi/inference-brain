@@ -74,6 +74,11 @@ export interface IbApi {
   dispatch(action: ProductAction): Promise<JobId>;
   cancelJob(id: JobId): Promise<void>;
   productSnapshot(): Promise<ProductSnapshot>;
+  /**
+   * Whether another program holds `port` on the loopback, in the family of `address` (the address the
+   * public port is bound on): asked when a port is entered, before it is saved (WIN-220).
+   */
+  portTaken(port: number, address: string): Promise<boolean>;
   /** The gateway token. The window never holds it except through `reveal`, for 30 s. */
   readonly token: {
     copy(): Promise<void>;

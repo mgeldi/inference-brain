@@ -913,6 +913,12 @@ A start whose model folder lacks a file its engine needs (a PolyStrata `--tokeni
 `vocab.json`) carries `"error_code": "member_missing"` beside the same words, which name the file
 and the engine's tool for the log; the window words the refusal in its own language from the code.
 
+A start whose public port another program holds carries `"error_code": "port_in_use"` and the
+`port` beside words that name the port and the remedy (`port 8083 is already used by another
+program on this PC: choose another port in the settings (Expert, Gateway), or close the program
+that uses it`) instead of the operating system's own line, which is in the system's language; the
+window words it in its own language from the code and the port.
+
 ### Memory preflight
 
 Before `POST /switch` stops the running model it checks the launch against the

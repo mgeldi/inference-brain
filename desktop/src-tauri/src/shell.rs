@@ -734,6 +734,13 @@ impl Bridge for Shell {
         Ok(self.core()?.prefs())
     }
 
+    fn port_taken(&self, port: u16, address: &str) -> Result<bool, ShellError> {
+        Ok(inference_brain::desktop::port_taken(
+            port,
+            inference_brain::desktop::LoopbackFamily::of_address(address),
+        ))
+    }
+
     fn session_language(&self) -> Result<SessionLanguage, ShellError> {
         // The locale `language()` reads for `auto`, so the tray, the shell's words and the window agree.
         Ok(SessionLanguage::of_locale(self.locale.as_deref()))

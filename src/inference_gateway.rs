@@ -339,11 +339,8 @@ impl GatewayPorts {
         private: Port,
     ) -> Result<PublicListener, ListenError> {
         self.publishable(host, addresses)?;
-        let listener = bind_public_addresses(addresses).map_err(|source| ListenError::Bind {
-            host: host.to_owned(),
-            public,
-            source,
-        })?;
+        let listener = bind_public_addresses(addresses)
+            .map_err(|source| ListenError::bind(host, public, source))?;
         self.attach(listener, host, public, private)
     }
     /// Puts a previous listener back on the host it served; the publish rule is at the bind (M-12).

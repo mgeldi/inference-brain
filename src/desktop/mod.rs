@@ -134,6 +134,7 @@ pub mod energy_price;
 pub mod error;
 pub mod events;
 pub mod facts;
+pub mod port_probe;
 pub mod prefs;
 pub mod preview;
 pub mod preview_costs;
@@ -175,6 +176,7 @@ pub use energy::{
 };
 pub use error::{CatalogRefusal, DesktopError};
 pub use events::{ConnectionState, DesktopEvent, EventSink, Notice, WindowState};
+pub use port_probe::{LoopbackFamily, port_taken};
 pub use prefs::{Contrast, Language, ModelsSort, ModelsView, Theme, UiMode, UiPrefs, UiSize};
 pub use restart_guard::RestartBusy;
 pub use scan::{FoundInstall, InstallKind};

@@ -473,6 +473,7 @@ export const de: Catalog = {
     action: {
       dismiss: 'Schließen',
       refused: 'Ein Fehler ist aufgetreten. Details stehen in den Logs.',
+      portInUse: 'Port {port} ist schon von einem anderen Programm auf diesem PC belegt. Wählen Sie unter Einstellungen, Experte, Gateway einen anderen Port oder beenden Sie das Programm, das ihn nutzt.',
       copyFailed: 'Das Kopieren ist fehlgeschlagen. Den Text markieren und von Hand kopieren.',
     },
     failed: {

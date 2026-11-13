@@ -34,6 +34,7 @@ mod conditional_unload;
 pub(crate) mod context;
 mod gateway_token;
 mod member_missing;
+mod port_in_use;
 #[cfg(test)]
 mod preflight_block_tests;
 
@@ -93,6 +94,9 @@ pub(crate) fn outcome(result: Result<SwitchOutcome, ControlError>) -> Response {
         // sentence (rule 3).
         Err(ref error) if is_archived_refusal(error) => error.coded_reply(MODEL_ARCHIVED),
         Err(ref error) if is_member_missing(error) => error.coded_reply(MEMBER_MISSING),
+        Err(ref error) if let Some(port) = port_in_use::port_in_use(error) => {
+            port_in_use::reply(error, port)
+        }
         Err(error) => error.reply(),
     }
 }

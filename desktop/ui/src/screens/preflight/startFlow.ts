@@ -30,15 +30,15 @@ export interface StartRequest {
 export type StartEnd =
   | { readonly kind: 'started'; readonly warning: string | null; readonly facts: PreflightFacts | null }
   | { readonly kind: 'blocked'; readonly block: PreflightBlock }
-  /** `code` is the refusal's `error_code`, when the daemon named one the window words itself. */
-  | { readonly kind: 'refused'; readonly words: string; readonly code?: string | null };
+  /** `code` is the refusal's `error_code`, when the daemon named one the window words itself; `port` the port of a `port_in_use`. */
+  | { readonly kind: 'refused'; readonly words: string; readonly code?: string | null; readonly port?: number | null };
 
 /** How a start ended, for the screen that asked. A `blocked` start is in the modal's hands now. */
 export type StartResult =
   | { readonly kind: 'started' }
   /** `words` is the daemon's sentence, for a page that has to say what happened if the modal is left. */
   | { readonly kind: 'blocked'; readonly words: string }
-  | { readonly kind: 'refused'; readonly words: string; readonly code?: string | null };
+  | { readonly kind: 'refused'; readonly words: string; readonly code?: string | null; readonly port?: number | null };
 
 /** A refused start the modal is deciding. */
 export interface Session {
@@ -122,11 +122,18 @@ export async function runStart(api: IbApi, store: AppStore, request: StartReques
   if (job.status === 'succeeded') return { kind: 'started', warning: warningOf(job), facts: warningFactsOf(job) };
   const block = blockOf(job);
   if (block !== null) return { kind: 'blocked', block };
-  return { kind: 'refused', words: wordsOfJob(job), code: codeOf(job.result) };
+  return { kind: 'refused', words: wordsOfJob(job), code: codeOf(job.result), port: portOf(job.result) };
+}
+
+/** The `port` a failed job's `result` names (a `port_in_use` refusal), `null` when it names none. */
+export function portOf(result: unknown): number | null {
+  if (typeof result !== 'object' || result === null) return null;
+  const port: unknown = Reflect.get(result, 'port');
+  return typeof port === 'number' && Number.isInteger(port) ? port : null;
 }
 
 /** The `error_code` of a failed job's `result`, `null` when it names none. */
-function codeOf(result: unknown): string | null {
+export function codeOf(result: unknown): string | null {
   if (typeof result !== 'object' || result === null) return null;
   const code: unknown = Reflect.get(result, 'error_code');
   return typeof code === 'string' ? code : null;

@@ -1419,7 +1419,7 @@ fn all_five_backend_dialects_keep_program_arguments_and_loopback_private_bind() 
 /// previous listener back failed for the same reason.
 fn is_address_in_use(error: &ListenError) -> bool {
     match error {
-        ListenError::Bind { source, .. } => source.kind() == io::ErrorKind::AddrInUse,
+        ListenError::PortInUse { .. } => true,
         ListenError::RestoreFailed { error, .. } => is_address_in_use(error),
         _ => false,
     }

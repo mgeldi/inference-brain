@@ -774,6 +774,13 @@ class Fixture implements FixtureApi, FixtureHandle {
     return Promise.resolve();
   }
 
+  /** `taken=8083,9000` names the ports another program holds; none by default. */
+  portTaken(port: number): Promise<boolean> {
+    this.recorded.push('portTaken');
+    const taken = (new URLSearchParams(this.search).get('taken') ?? '').split(',').filter((word) => word !== '');
+    return Promise.resolve(taken.includes(String(port)));
+  }
+
   readonly token = {
     copy: () => this.record('token.copy'),
     reveal: () => {

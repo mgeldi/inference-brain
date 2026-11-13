@@ -43,6 +43,7 @@ permissions = [
   "allow-token-regenerate",
   "allow-prefs-get",
   "allow-prefs-set",
+  "allow-port-taken",
   "allow-session-language",
   "allow-window-hide",
   "allow-quit-app",
@@ -186,6 +187,11 @@ commands.allow = ["prefs_get"]
 identifier = "allow-prefs-set"
 description = "Lets the main window write the window preferences of `ui.toml`."
 commands.allow = ["prefs_set"]
+
+[[permission]]
+identifier = "allow-port-taken"
+description = "Lets the main window ask whether another program holds a port on the loopback, when a port is entered. It binds and lets go at once."
+commands.allow = ["port_taken"]
 
 [[permission]]
 identifier = "allow-session-language"

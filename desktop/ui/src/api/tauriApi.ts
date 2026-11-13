@@ -47,6 +47,7 @@ const COMMAND = {
   tokenCopy: 'token_copy',
   tokenReveal: 'token_reveal',
   tokenRegenerate: 'token_regenerate',
+  portTaken: 'port_taken',
   preview: 'profile_preview',
   profileFacts: 'profile_facts',
   costs: 'profile_costs',
@@ -310,6 +311,9 @@ export function createTauriApi(): IbApi {
     async pickPath(kind, options) {
       const chosen = await call(PICKER, { options: { ...options, directory: kind === 'folder', multiple: false } });
       return typeof chosen === 'string' && chosen !== '' ? chosen : null;
+    },
+    async portTaken(port, address) {
+      return read(z.boolean(), await call(COMMAND.portTaken, { port, address }), 'the port check');
     },
     token: {
       copy: () => nothing(COMMAND.tokenCopy),

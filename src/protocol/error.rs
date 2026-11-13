@@ -7,6 +7,10 @@ use serde::{Deserialize, Serialize};
 /// needs (`control_protocol::member_missing`).
 pub(crate) const MEMBER_MISSING: &str = "member_missing";
 
+/// The `error_code` of a refused start whose public port another program holds
+/// (`control_protocol::port_in_use`); the reply names the `port` beside it.
+pub(crate) const PORT_IN_USE: &str = "port_in_use";
+
 /// The `error_code` of the `409` that refuses a switch whose weights cannot fit the machine
 /// (`docs/control-api.md`, "Memory preflight"). The daemon writes it and the clients branch on
 /// it, so both name this one spelling; the words beside it are for people.
@@ -28,6 +32,9 @@ pub(crate) struct ErrorBody {
         deserialize_with = "super::preflight::facts_field"
     )]
     pub preflight_facts: Option<super::preflight::PreflightFacts>,
+    /// The public port of a `port_in_use` refusal.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub port: Option<u16>,
 }
 
 impl ErrorBody {
@@ -118,6 +125,7 @@ mod tests {
                 error: "transition already running".into(),
                 error_code: None,
                 preflight_facts: None,
+                port: None,
             })
         );
         assert_eq!(
@@ -126,6 +134,7 @@ mod tests {
                 error: "another model is loaded".into(),
                 error_code: Some("not_current".into()),
                 preflight_facts: None,
+                port: None,
             })
         );
         assert_eq!(
@@ -138,6 +147,7 @@ mod tests {
                 error: "x".into(),
                 error_code: None,
                 preflight_facts: None,
+                port: None,
             })
             .unwrap(),
             r#"{"error":"x"}"#
@@ -147,6 +157,7 @@ mod tests {
                 error: "x".into(),
                 error_code: Some("y".into()),
                 preflight_facts: None,
+                port: None,
             })
             .unwrap(),
             r#"{"error":"x","error_code":"y"}"#

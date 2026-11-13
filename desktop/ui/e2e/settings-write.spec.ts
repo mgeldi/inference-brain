@@ -356,6 +356,31 @@ test.describe('default_port', () => {
     // The change now awaits the next model start: the badge stands.
     await expect(row(page, 'gateway-port').getByText('Beim nächsten Modellstart')).toBeVisible();
   });
+
+  test('refuses a port another program holds when it is entered, in plain words, and saves nothing', async ({ page }) => {
+    await open(page, 'scenario=ready&lang=en&mode=expert&taken=8083');
+    const port = row(page, 'gateway-port');
+    await port.getByRole('textbox').fill('8083');
+    await port.getByRole('textbox').press('Enter');
+    await expect(port).toContainText('Port 8083 is already used by another program on this PC. Choose another port, or close the program that uses it.');
+    await expect(port.getByRole('textbox')).toHaveAttribute('aria-invalid', 'true');
+    expect((await sent(page)).filter((action) => action.action === 'save_settings')).toEqual([]);
+    expect(await calls(page)).toContain('portTaken');
+
+    // A free port is saved as before.
+    await port.getByRole('textbox').fill('8084');
+    await port.getByRole('textbox').press('Enter');
+    await expect(port).toContainText('Saved. It applies the next time a model starts.');
+    expect((await sent(page)).filter((action) => action.action === 'save_settings')).toEqual([{ action: 'save_settings', settings: { default_port: 8084 } }]);
+  });
+
+  test('says a taken port in German', async ({ page }) => {
+    await open(page, 'scenario=ready&lang=de&mode=expert&taken=8083');
+    const port = row(page, 'gateway-port');
+    await port.getByRole('textbox').fill('8083');
+    await port.getByRole('textbox').press('Enter');
+    await expect(port).toContainText('Port 8083 ist schon von einem anderen Programm auf diesem PC belegt.');
+  });
 });
 
 test.describe('electricity price', () => {

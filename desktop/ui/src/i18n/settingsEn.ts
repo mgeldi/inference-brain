@@ -366,6 +366,7 @@ export const settings = {
     meta: 'public port in front of the engines',
     port: 'Port',
     portHint: 'Changing it disconnects the apps that are connected. Engines keep running behind it on private ports.',
+    portTaken: 'Port {port} is already used by another program on this PC. Choose another port, or close the program that uses it.',
     dwell: 'Minimum run time before a switch',
     dwellHint:
       'A model that has run for less than this and is busy is not switched away. The request gets a 503 with a waiting time.',

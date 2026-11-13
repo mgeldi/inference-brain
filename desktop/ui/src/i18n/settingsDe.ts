@@ -371,6 +371,7 @@ export const settingsDe: Catalog['settings'] = {
     meta: 'öffentlicher Port vor den Engines',
     port: 'Port',
     portHint: 'Ändern trennt verbundene Apps. Engines laufen dahinter auf privaten Ports.',
+    portTaken: 'Port {port} ist schon von einem anderen Programm auf diesem PC belegt. Wählen Sie einen anderen Port oder beenden Sie das Programm, das ihn nutzt.',
     dwell: 'Mindestlaufzeit vor Wechsel',
     dwellHint:
       'Ein Modell, das kürzer läuft und gerade arbeitet, wird nicht weggewechselt. Die Anfrage bekommt 503 mit Wartezeit.',

@@ -6,9 +6,10 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { IbError, type ControlAction, type JobSnapshot, type ProductAction } from '../../api';
 import { useApi, useAppState } from '../../app/AppContext';
+import { type I18n } from '../../i18n';
 import { useI18n } from '../../i18n/react';
 import { useStartModel } from '../preflight/PreflightProvider';
-import { DEFAULT_PRESET, type StartRequest } from '../preflight/startFlow';
+import { codeOf, DEFAULT_PRESET, portOf, type StartRequest } from '../preflight/startFlow';
 
 export { DEFAULT_PRESET };
 
@@ -40,6 +41,15 @@ export function useJob(id: string | null): JobSnapshot | null {
   return useAppState((state) => (id === null ? null : (state.product?.jobs.find((job) => job.id === id) ?? null)));
 }
 
+/**
+ * The window's own words for a refusal it has a code for: another program holds the port the start
+ * was to listen on (`port_in_use`, WIN-220), named with the port and the way out. `null` for any other.
+ */
+export function codedWords(code: string | null | undefined, port: number | null | undefined, t: I18n['t']): string | null {
+  if (code === 'port_in_use' && port !== null && port !== undefined) return t('home.action.portInUse', { port });
+  return null;
+}
+
 /** The words of a failure: the shell's own for a refusal, else the fallback; never a payload. */
 export function failureWords(error: unknown, fallback: string): string {
   return error instanceof IbError && error.message !== '' ? error.message : fallback;
@@ -63,7 +73,7 @@ export function useHomeActions(): HomeActions {
   // come up): the failed job's own error is what the person reads.
   useEffect(() => {
     if (job === null || job.status === 'queued' || job.status === 'running') return;
-    if (job.status === 'failed') setFailure(job.error ?? t('home.action.refused'));
+    if (job.status === 'failed') setFailure(codedWords(codeOf(job.result), portOf(job.result), t) ?? job.error ?? t('home.action.refused'));
     setWatched(null);
   }, [job, t]);
 
@@ -96,7 +106,7 @@ export function useHomeActions(): HomeActions {
       void startModel(request).then((result) => {
         starting.current = false;
         setPending(null);
-        if (result.kind === 'refused') setFailure(result.words === '' ? t('home.action.refused') : result.words);
+        if (result.kind === 'refused') setFailure(codedWords(result.code, result.port, t) ?? (result.words === '' ? t('home.action.refused') : result.words));
       });
     },
     [startModel, t],

@@ -279,6 +279,17 @@ pub(crate) async fn prefs_set(bridge: State<'_, Shared>, prefs: UiPrefs) -> Resu
     blocking(&bridge, move |shell| shell.prefs_set(prefs)).await
 }
 
+/// Whether another program holds `port` on the loopback, in the family of `address` (the address
+/// the public port is bound on): the check of a port when it is entered (WIN-220).
+#[tauri::command]
+pub(crate) async fn port_taken(
+    bridge: State<'_, Shared>,
+    port: u16,
+    address: String,
+) -> Result<bool, ShellError> {
+    blocking(&bridge, move |shell| shell.port_taken(port, &address)).await
+}
+
 /// The language `auto` follows in this session, read beside the preferences.
 #[tauri::command]
 pub(crate) async fn session_language(
@@ -412,6 +423,7 @@ registry![
     token_regenerate,
     prefs_get,
     prefs_set,
+    port_taken,
     session_language,
     window_hide,
     quit_app,

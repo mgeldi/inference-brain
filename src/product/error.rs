@@ -254,6 +254,10 @@ pub enum ProductError {
     /// missing (`member_missing`); the words are the daemon's.
     #[error("{message}")]
     ModelMemberMissing { message: String },
+    /// The daemon refused a start because another program holds its public port
+    /// (`port_in_use`, WIN-220); the words are the daemon's, the window words it from the code.
+    #[error("{message}")]
+    PortInUse { message: String, port: Option<u16> },
     #[error("model artifact {} does not exist", path.display())]
     ArtifactMissing { path: PathBuf },
     #[error("the model artifact path is missing")]
@@ -601,6 +605,10 @@ impl ProductError {
             Self::ModelMemberMissing { .. } => {
                 Some(serde_json::json!({"error_code": crate::protocol::error::MEMBER_MISSING}))
             }
+            Self::PortInUse { port, .. } => Some(serde_json::json!({
+                "error_code": crate::protocol::error::PORT_IN_USE,
+                "port": port,
+            })),
             // The card that holds the file, so that the window names it by its own name.
             Self::ModelFileTaken { key, .. } => Some(serde_json::json!({
                 "error_code": "model_file_taken",

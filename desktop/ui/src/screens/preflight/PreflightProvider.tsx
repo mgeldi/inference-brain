@@ -68,7 +68,7 @@ export function PreflightProvider({ children }: { readonly children: ReactNode }
         setHeld({ open: true, session: { id: counter.current, request, block: end.block, measuredAt: Date.now(), opener } });
         return { kind: 'blocked', words: end.block.words };
       }
-      return { kind: 'refused', words: end.words, code: end.code ?? null };
+      return { kind: 'refused', words: end.words, code: end.code ?? null, port: end.port ?? null };
     },
     [store, i18n],
   );

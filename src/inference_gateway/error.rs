@@ -410,15 +410,31 @@ pub(super) fn is_disconnect(error: &(dyn std::error::Error + 'static)) -> bool {
 #[error("the client closed the connection")]
 pub(super) struct ClientGone;
 
-/// The words of a failed bind of the public port: the address and the OS's own sentence, and for
-/// a port in use, which program to look for and the catalog key that moves the port.
-fn bind_words(host: &str, public: Port, source: &io::Error) -> String {
-    if source.kind() == io::ErrorKind::AddrInUse {
-        return format!(
-            "public inference port {host}:{public} is in use by another program ({source}); stop that program, or move this port with `default_port` under `[settings]` of the catalog"
-        );
+/// The words of a public port that another program holds: the port, and both ways to move it —
+/// the window's setting and the catalog key a daemon run by hand reads — or to free it. Never the
+/// operating system's own line, which is in the system's language.
+fn port_in_use_words(host: &str, public: Port) -> String {
+    format!(
+        "public inference port {host}:{public} is already used by another program on this PC: choose another port in the settings (Expert, Gateway) or with `default_port` under `[settings]` of the catalog, or close the program that uses it"
+    )
+}
+
+impl ListenError {
+    /// The refusal of a failed bind of `host:public`: [`ListenError::PortInUse`] when another
+    /// program holds the port, else the OS's own sentence ([`ListenError::Bind`]).
+    pub(crate) fn bind(host: &str, public: Port, source: io::Error) -> Self {
+        if source.kind() == io::ErrorKind::AddrInUse {
+            return Self::PortInUse {
+                host: host.to_owned(),
+                public,
+            };
+        }
+        Self::Bind {
+            host: host.to_owned(),
+            public,
+            source,
+        }
     }
-    format!("bind public inference {host}:{public}: {source}")
 }
 
 /// Why a public inference listener could not be made to serve.
@@ -443,10 +459,13 @@ pub(crate) enum ListenError {
     ResolveHost(#[source] io::Error),
     #[error("public inference host resolves to no address")]
     NoAddress,
-    /// The bind failed. A port another program holds names the remedy (WIN-201): the daemon's
-    /// exit message is what the desktop shows of a start that failed, and the raw OS sentence
-    /// alone says neither which setting moves the port nor that another program holds it.
-    #[error("{}", bind_words(.host, *.public, .source))]
+    /// Another program holds the port (WIN-201, WIN-220): the one wording of that fact, which the
+    /// daemon's exit message, the event and the refusal carry ([`port_in_use_words`]); the window
+    /// words it again in its own language from the `port_in_use` code of the refusal. Made by
+    /// [`ListenError::bind`] from the bind's `AddrInUse`.
+    #[error("{}", port_in_use_words(.host, *.public))]
+    PortInUse { host: String, public: Port },
+    #[error("bind public inference {host}:{public}: {source}")]
     Bind {
         host: String,
         public: Port,
@@ -980,19 +999,27 @@ mod tests {
                 "bind public inference 127.0.0.1:8080: denied".into(),
             ),
             (
-                // WIN-201: a port another program holds names the remedy.
-                ListenError::Bind {
-                    host: "127.0.0.1".into(),
-                    public: Port::from(8190),
-                    source: io::Error::new(io::ErrorKind::AddrInUse, "in use"),
-                },
-                "public inference port 127.0.0.1:8190 is in use by another program (in use); stop that program, or move this port with `default_port` under `[settings]` of the catalog".into(),
+                // WIN-201, WIN-220: a port another program holds is one refusal with one wording,
+                // which names the port and both ways to move it.
+                ListenError::bind(
+                    "127.0.0.1",
+                    Port::from(8190),
+                    io::Error::new(io::ErrorKind::AddrInUse, "in use"),
+                ),
+                "public inference port 127.0.0.1:8190 is already used by another program on this PC: choose another port in the settings (Expert, Gateway) or with `default_port` under `[settings]` of the catalog, or close the program that uses it".into(),
             ),
             (
                 ListenError::NonBlocking(io()),
                 "gateway nonblocking: denied".into(),
             ),
             (ListenError::Register(io()), "denied".into()),
+            (
+                ListenError::PortInUse {
+                    host: "127.0.0.1".into(),
+                    public: Port::from(8083),
+                },
+                "public inference port 127.0.0.1:8083 is already used by another program on this PC: choose another port in the settings (Expert, Gateway) or with `default_port` under `[settings]` of the catalog, or close the program that uses it".into(),
+            ),
             (
                 ListenError::RestoreFailed {
                     error: Box::new(ListenError::PortCollision),

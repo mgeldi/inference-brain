@@ -16,7 +16,9 @@
 use super::reply_value;
 use crate::control_error::Cause;
 use crate::product::ProductError;
-use crate::protocol::error::{ClientError, ErrorBody, MEMBER_MISSING, PREFLIGHT_BLOCKED};
+use crate::protocol::error::{
+    ClientError, ErrorBody, MEMBER_MISSING, PORT_IN_USE, PREFLIGHT_BLOCKED,
+};
 use crate::protocol::preflight::PreflightFacts;
 use crate::protocol::to_value;
 use serde::Serialize;
@@ -45,6 +47,7 @@ fn status_error(body: &str) -> ProductError {
         error,
         error_code,
         preflight_facts,
+        port,
     } = parsed;
     match (error_code.as_deref(), preflight_facts) {
         (Some(PREFLIGHT_BLOCKED), Some(facts)) => {
@@ -54,6 +57,10 @@ fn status_error(body: &str) -> ProductError {
             }))
         }
         (Some(MEMBER_MISSING), _) => ProductError::ModelMemberMissing { message: error },
+        (Some(PORT_IN_USE), _) => ProductError::PortInUse {
+            message: error,
+            port,
+        },
         _ => ProductError::Control { message: error },
     }
 }
@@ -99,5 +106,35 @@ impl PreflightRefusal {
             error_code: PREFLIGHT_BLOCKED,
             preflight_facts: &self.facts,
         })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// WIN-220: the daemon's `port_in_use` refusal reaches the failed job as its code and the port,
+    /// so that the window words it in its own language; the words stay the daemon's.
+    #[test]
+    fn a_port_another_program_holds_reaches_the_job_as_its_code_and_port() {
+        let body = r#"{"ok":false,"error":"port 8083 is already used by another program on this PC","error_code":"port_in_use","port":8083}"#;
+        let refused = status_error(body);
+        assert!(
+            matches!(
+                &refused,
+                ProductError::PortInUse {
+                    port: Some(8083),
+                    ..
+                }
+            ),
+            "{refused:?}"
+        );
+        assert_eq!(
+            refused.to_string(),
+            "port 8083 is already used by another program on this PC"
+        );
+        let result = refused.job_result().expect("a coded result");
+        assert_eq!(result["error_code"], PORT_IN_USE);
+        assert_eq!(result["port"], 8083);
     }
 }

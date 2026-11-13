@@ -1,13 +1,14 @@
 // Gateway (Expert): the public port in front of the engines and the three limits of the routed
 // switch. Each is a catalog setting. The daemon reads the three limits when it starts, so each says
 // "restart needed"; it reads the port each time a launch is built, so that one applies at the next
-// start of a model.
-import { useAppState } from '../../../app/AppContext';
+// start of a model. A port another program holds is refused at the field when it is entered, in the
+// window's words (WIN-220), and not saved: the next start would fail on it.
+import { useApi, useAppState } from '../../../app/AppContext';
 import { useI18n } from '../../../i18n/react';
 import { SetSection } from '../layout';
 import { NumberRow } from '../rows';
 import { DEFAULTS, KEYS, LIMITS, NEXT_START_KEYS, RESTART_KEYS, whole } from '../model';
-import { useGateway, useRunAction } from '../useAction';
+import { useGateway, useRunAction, type Outcome } from '../useAction';
 
 export const GATEWAY_ID = 'gateway';
 
@@ -22,6 +23,17 @@ export function Gateway() {
   const read = (key: string, fallback: number): number => (settings === null ? fallback : (whole(settings, key) ?? fallback));
   const save = (key: string) => (next: number) => run({ action: 'save_settings', settings: { [key]: next } });
   const portNow = settings === null ? undefined : whole(settings, KEYS.port);
+  const api = useApi();
+  // The port the daemon serves on is ours, and so "in use"; any other is probed before it is saved.
+  const savePort = async (next: number): Promise<Outcome> => {
+    const served = gateway === undefined || gateway === null ? null : gateway.port;
+    if (next !== served) {
+      const address = gateway === undefined || gateway === null ? '127.0.0.1' : gateway.address;
+      const taken = await api.portTaken(next, address).catch(() => false);
+      if (taken) return { ok: false, message: t('settings.gateway.portTaken', { port: next }), result: null };
+    }
+    return save(KEYS.port)(next);
+  };
   return (
     <SetSection id={GATEWAY_ID} title={t('settings.gateway.title')} meta={t('settings.gateway.meta')}>
       <NumberRow
@@ -34,7 +46,7 @@ export function Gateway() {
         limits={LIMITS.port}
         restartNeeded={RESTART_KEYS.has(KEYS.port)}
         appliesAt={NEXT_START_KEYS.has(KEYS.port) ? 'model-start' : undefined}
-        write={save(KEYS.port)}
+        write={savePort}
       />
       <NumberRow
         id="gateway-dwell"

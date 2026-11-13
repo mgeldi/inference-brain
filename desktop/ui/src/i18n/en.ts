@@ -474,6 +474,7 @@ export const en = {
     action: {
       dismiss: 'Dismiss',
       refused: 'An error occurred. Details are in the logs.',
+      portInUse: 'Port {port} is already used by another program on this PC. Choose another port under Settings, Expert, Gateway, or close the program that uses it.',
       copyFailed: 'Copying failed. Select the text and copy it by hand.',
     },
     failed: {
