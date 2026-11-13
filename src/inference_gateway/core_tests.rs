@@ -1246,6 +1246,7 @@ fn queue_timeout_does_not_revoke_a_healthy_active_stream() {
         &host,
         Duration::from_millis(5),
         POLL_INTERVAL,
+        &mut routing::WakeWatch::none(),
     ));
     let error = result.unwrap_err();
     assert!(matches!(error, GatewayError::QueueTimedOut), "{error:?}");

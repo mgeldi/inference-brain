@@ -1330,8 +1330,8 @@ fn backoff(
     )
 }
 
-/// [`backoff`] over the windows and their length.
-fn window_left(
+/// [`backoff`] over the windows and their length; a wake reads it too (`routing::wake_backoff`).
+pub(super) fn window_left(
     backoffs: &Backoffs,
     length: Duration,
     target: &SwitchTarget,

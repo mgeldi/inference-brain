@@ -158,6 +158,7 @@ mod loaded_tests;
 mod messages;
 mod scan;
 mod view_cache;
+mod wake_backoff;
 
 pub(super) use self::decide::Served;
 use self::decide::{Decision, decide};
@@ -166,6 +167,7 @@ pub(super) use self::scan::scan;
 use self::scan::{Scan, declares_json, names_a_model};
 pub(super) use self::view_cache::read_list_view;
 use self::view_cache::read_view;
+pub(super) use self::wake_backoff::WakeWatch;
 use super::budget::{BodyBudget, Reservation};
 use super::counters::{RequestMeter, count_answer};
 use super::error::GatewayError;
@@ -816,13 +818,17 @@ pub(super) async fn take_turn(
     let Some(permit) = permit else {
         return Ok(());
     };
-    wait_for_turn(
+    // A wait on a wake is watched as a switch is (WIN-280, `wake_backoff`).
+    let mut watch = WakeWatch::of(context);
+    let waited = wait_for_turn(
         permit,
         &context.host,
         context.limits.queue_timeout,
         context.limits.poll_interval,
+        &mut watch,
     )
-    .await
+    .await;
+    waited.map_err(|error| watch.after(error))
 }
 
 /// The conversation the host prepares for a request that has its gate turn and its place in the
@@ -902,12 +908,14 @@ pub(super) async fn wait_for_turn(
     host: &Weak<dyn GatewayHost>,
     timeout: Duration,
     poll: Duration,
+    watch: &mut WakeWatch<'_>,
 ) -> Result<(), GatewayError> {
     let waiting = Instant::now();
     loop {
         if waiting.elapsed() > timeout {
             return Err(GatewayError::QueueTimedOut);
         }
+        watch.before_wake()?;
         if let Some(target) = permit.claim_wake()? {
             let owner = host.upgrade().ok_or(GatewayError::HostStopped)?;
             tokio::task::spawn_blocking(move || owner.wake_hibernated(target))

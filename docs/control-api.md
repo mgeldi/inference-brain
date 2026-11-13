@@ -1664,7 +1664,7 @@ help. A backend that closes or resets the connection before it answers is a 502
 | `gpu_lease_active` | 503 | A GPU lease owns the card. `Retry-After: 30`. |
 | `model_switching` | 503 | The port is switching to the model a routed request named, or the switch did not start in its bound. `Retry-After: 30`. The same word answers any request the fenced endpoint turns away while the switch runs, and the 503 that carries `status`/`ready`/`hibernation` uses it too: the code and the `Retry-After` are read from the reason the refusal carries, and the phase is only the fallback. A request routed on the view of the launch a switch has just stopped (one that names no model among them) is answered with this word and its `Retry-After` while the new launch is still coming up, not with `stale_authority`: the switch is not over yet. So is a request that was already waiting for its turn on a launch a switch then started another launch over. A request held through a switch and then refused by a rule (`switch_dwell`, `switch_backoff`, `switch_rate_limited`) carries that rule's `Retry-After` like one refused at once. |
 | `switch_dwell` | 503 | The loaded model became ready less than `gateway_switch_dwell_secs` ago and is not idle: the port will not switch it away, into another model or into another mode of it (R-M3-34). `Retry-After` of the seconds left. |
-| `switch_backoff` | 503 | A routed switch to this model failed less than 30 s ago: the same target is refused for the window, with `Retry-After` of the seconds left. A row that cannot start as asked (409 `conflict`, `mode_not_applied`) is not this: it answers its own 409 again for the window. |
+| `switch_backoff` | 503 | A routed switch to this model, or a wake of it, failed less than 30 s ago (a request that would wake it is refused too): the same target is refused for the window, with `Retry-After` of the seconds left. A row that cannot start as asked (409 `conflict`, `mode_not_applied`) is not this: it answers its own 409 again for the window. |
 | `shutting_down` | 503 | The daemon is going down. |
 | `model_unavailable` | 503 | The model failed to start, or its backend is gone. |
 | `model_not_loaded` | 503 | No model is loaded, and no state above says why. |
@@ -1819,7 +1819,12 @@ fallback model (the hibernation document reads `sleeping`, nothing is loaded), s
 the next request that names it, or names no model, loads it as a wake does, and a
 request naming another model switches as usual. A fallback that is the failed
 model itself is parked as well: a request naming another model still switches,
-and the next request that names the failed model, or none, tries it once more.
+and the next request that names the failed model, or none, tries it once more. A wake is held to the same window (WIN-280): the request that
+woke the parked model, and every request that waited on that wake, hears 503
+`model_unavailable` (not `stale_authority`) when the launch ends again with nothing
+in its place, and the window is armed; inside the window a request that would wake
+that model is answered 503 `switch_backoff` with the seconds left and starts nothing,
+so the broken engine is not launched once per request.
 
 The switch records `gateway_switched` (info) when its launch is ready — never for
 a launch that ended first — and `gateway_switch_failed` (warn, at most once a
