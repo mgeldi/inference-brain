@@ -176,14 +176,11 @@ function speedText(tps: number, i18n: I18n): string {
   return tps >= 10 ? i18n.format.number(Math.round(tps)) : i18n.format.number(tps, 1);
 }
 
-/** The recommendation's speed of the row's model in words: a figure measured on the same hardware, else the figure or class with its basis. */
+/** The recommendation's speed of the row's model in words: the recommendation's own short form (`speedWords`), one wording for one figure. */
 function referenceWords(item: ModelItem, i18n: I18n): string | null {
   const reference = item.reference ?? null;
   if (reference === null) return null;
   const { speed, basis } = reference;
-  if (speed.kind === 'measured' && basis === 'measured' && !speed.build_differs) {
-    return i18n.t('models.measured.reference', { rate: i18n.format.rate(speed.tokens_per_second) });
-  }
   // A class says its basis ("Fast · estimated"): alone, the word read as a cut-off line.
   return speedWords(i18n, speed, speed.kind !== 'estimated', basis);
 }

@@ -59,6 +59,8 @@ export const recommendDe: Catalog['wizard']['recommend'] = {
     measured: '{rate} Tokens/s · Messung: {machine}',
     measuredOtherBuild: '{rate} Tokens/s · Messung: {machine}, Build {build}',
     measuredShort: '{rate} Tokens/s · Vergleichsmessung',
+    sameHardware: '{rate} Tokens/s · gemessen auf gleicher Hardware',
+    sameHardwareOtherBuild: '{rate} Tokens/s · gemessen auf gleicher Hardware mit Build {build}',
     measuredShortOtherBuild: '{rate} Tokens/s · Vergleichsmessung mit Build {build}',
     machineUnknown: 'ein ähnlicher PC',
   },

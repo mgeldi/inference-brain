@@ -234,7 +234,6 @@ export const en = {
       none: 'Not measured yet',
       plain: 'About {rate} tokens per second',
       hint: 'Average over every session measured on this PC with this model\'s current launch settings',
-      reference: '{rate} tokens/s · measured on the same hardware',
       referenceHint: 'This PC has measured too little of this model yet (at least {sessions} sessions and {tokens} tokens); until then the recommendation\'s figure stands, with what it rests on.',
     },
     view: { label: 'View', cards: 'Cards', list: 'List' },

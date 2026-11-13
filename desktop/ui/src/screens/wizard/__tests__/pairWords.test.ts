@@ -119,8 +119,12 @@ describe('the speed', () => {
   it('says a similar PC where the measurement does not state its machine, and the figure alone in the compact line', () => {
     expect(speedWords(en, { ...measured, gpu_count: null, vram_mib: null, ram_mib: null, build_differs: false })).toBe('118.4 tokens/s · measured on a similar PC');
     expect(speedWords(de, { ...measured, gpu_count: null, vram_mib: null, ram_mib: null, build_differs: false })).toBe('118,4 Tokens/s · Messung: ein ähnlicher PC');
-    expect(speedWords(en, measured, true)).toBe('118.4 tokens/s · comparison measurement with build b11200');
-    expect(speedWords(en, { ...measured, tokens_per_second: 96, build_differs: false }, true)).toBe('96 tokens/s · comparison measurement');
+    expect(speedWords(en, measured, true)).toBe('118.4 tokens/s · measured on the same hardware with build b11200');
+    expect(speedWords(en, { ...measured, tokens_per_second: 96, build_differs: false }, true)).toBe('96 tokens/s · measured on the same hardware');
+    expect(speedWords(en, measured, true, 'curated')).toBe('118.4 tokens/s · comparison measurement with build b11200');
+    // WIN-173: a build the person gets, named with its flavour, is not "another build".
+    const same = { ...measured, build_differs: false, flavour: 'cuda-13.4' };
+    expect(speedWords(de, same, true)).toBe('118,4 Tokens/s · gemessen auf gleicher Hardware');
   });
 });
 

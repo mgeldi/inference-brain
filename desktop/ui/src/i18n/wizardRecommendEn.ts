@@ -60,6 +60,8 @@ export const recommend = {
     measured: '{rate} tokens/s · measured on {machine}',
     measuredOtherBuild: '{rate} tokens/s · measured on {machine}, build {build}',
     measuredShort: '{rate} tokens/s · comparison measurement',
+    sameHardware: '{rate} tokens/s · measured on the same hardware',
+    sameHardwareOtherBuild: '{rate} tokens/s · measured on the same hardware with build {build}',
     measuredShortOtherBuild: '{rate} tokens/s · comparison measurement with build {build}',
     machineUnknown: 'a similar PC',
   },

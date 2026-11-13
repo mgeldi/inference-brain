@@ -61,6 +61,21 @@ function measuredOn(i18n: I18n, speed: Extract<PairSpeed, { kind: 'measured' }>)
  * pair whose basis is not `measured` comes from another machine and is only a comparison
  * measurement, so it takes the compact wording whatever the form.
  */
+/**
+ * The one short form of a measured figure, which the recommendation's compact line and the Models
+ * screen's card both say (WIN-173): "measured on the same hardware" where the pair's basis is a
+ * measurement of this PC's class, "comparison measurement" where it is not, and the build only when
+ * the figure is not for the build the person gets.
+ */
+function briefMeasured(i18n: I18n, speed: Extract<PairSpeed, { kind: 'measured' }>, rate: string, basis: PickBasisId): string {
+  const same = basis === 'measured';
+  if (speed.build_differs && speed.build !== '') {
+    const build = speed.flavour ? `${speed.build} · ${speed.flavour}` : speed.build;
+    return i18n.t(same ? 'wizard.recommend.speed.sameHardwareOtherBuild' : 'wizard.recommend.speed.measuredShortOtherBuild', { rate, build });
+  }
+  return i18n.t(same ? 'wizard.recommend.speed.sameHardware' : 'wizard.recommend.speed.measuredShort', { rate });
+}
+
 export function speedWords(i18n: I18n, speed: PairSpeed | null, short = false, basis: PickBasisId = 'measured'): string | null {
   if (speed === null || speed.kind === 'unknown') return null;
   if (speed.kind === 'estimated') {
@@ -70,15 +85,11 @@ export function speedWords(i18n: I18n, speed: PairSpeed | null, short = false, b
   }
   const rate = i18n.format.rate(speed.tokens_per_second);
   const brief = short || basis !== 'measured';
+  if (brief) return briefMeasured(i18n, speed, rate, basis);
   if (speed.flavour && speed.build !== '') {
     const build = `${speed.build} · ${speed.flavour}`;
-    return brief
-      ? i18n.t('wizard.recommend.speed.measuredShortOtherBuild', { rate, build })
-      : i18n.t('wizard.recommend.speed.measuredOtherBuild', { rate, build, machine: measuredOn(i18n, speed) });
+    return i18n.t('wizard.recommend.speed.measuredOtherBuild', { rate, build, machine: measuredOn(i18n, speed) });
   }
-  if (brief) return speed.build_differs && speed.build !== ''
-    ? i18n.t('wizard.recommend.speed.measuredShortOtherBuild', { rate, build: speed.build })
-    : i18n.t('wizard.recommend.speed.measuredShort', { rate });
   const machine = measuredOn(i18n, speed);
   return speed.build_differs && speed.build !== ''
     ? i18n.t('wizard.recommend.speed.measuredOtherBuild', { rate, machine, build: speed.build })
