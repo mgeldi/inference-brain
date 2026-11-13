@@ -65,7 +65,7 @@ test('a library that can tell little locks a choice and says why, in its own wor
   await expect(speculative).toContainText('n-gram is not available: this engine has no such choice.');
   // A smaller model is there and its tokenizer is not compared: the draft model is "cannot tell".
   await expect(speculative.getByRole('radio', { name: 'Draft model' })).toBeDisabled();
-  await expect(speculative).toContainText('cannot tell: a smaller model is on this PC, and its tokenizer is not compared with this one.');
+  await expect(speculative).toContainText('Cannot tell for Draft model: a smaller model is on this PC, but this page does not compare its tokenizer with this one, so it is not offered.');
   // The TurboQuant type is in no build the library knows of.
   await expect(row(page, 'kv')).toContainText('turbo3 is not available: not in the active build');
   await expect(row(page, 'kv')).toContainText('no other build on this PC is known to have it.');
@@ -89,7 +89,7 @@ test('the same facts in German keep the words of the library and add none of the
   await open(page, 'scenario=ready&lang=de&profile=full&facts=sparse');
 
   await expect(row(page, 'speculative')).toContainText('diese Engine kennt diese Auswahl nicht.');
-  await expect(row(page, 'speculative')).toContainText('Tokenizer wird nicht mit diesem verglichen');
+  await expect(row(page, 'speculative')).toContainText('vergleicht seinen Tokenizer nicht mit diesem');
   await expect(row(page, 'kv')).toContainText('kein anderer Build auf diesem PC ist bekannt');
   await expect(row(page, 'kv')).toContainText('Keine Aussage möglich zu turbo4: die Dateien, die das entscheiden, lassen sich hier nicht lesen.');
   expect(await overflow(page)).toBeLessThanOrEqual(0);
