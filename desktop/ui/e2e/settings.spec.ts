@@ -335,7 +335,7 @@ test.describe('connection and the key', () => {
     await row(page, 'connection-address').getByRole('button', { name: 'Copy address' }).click();
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('http://127.0.0.1:8081/v1');
 
-    const key = page.getByRole('group', { name: 'Gateway key' });
+    const key = page.getByRole('group', { name: 'Key for apps' });
     expect(await visibleAndStored(page)).not.toMatch(TOKEN);
     await key.getByRole('button', { name: 'Show key' }).click();
     await expect(key.getByText(TOKEN)).toBeVisible();

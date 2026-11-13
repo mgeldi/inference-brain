@@ -160,6 +160,8 @@ describe('every_locked_knob_shows_its_reason', () => {
     const untyped = { name: 'load_mode', knob: 'load', fields: ['mode'], takes: 'a word', gate: { state: 'locked' as const, reason: 'no place', code: 'no_typed_form', link: 'raw-args' } };
     expect(otherLocked({ ...preview, knobs: [...preview.knobs, { ...untyped, value: null, source: null }] })).toEqual([]);
     expect(otherLocked({ ...preview, knobs: [...preview.knobs, { ...untyped, value: 'mmap', source: 'raw' as const }] }).map((knob) => knob.name)).toEqual(['load_mode']);
+    // WIN-257: nor one whose value is the engine's own default (PolyStrata listed 18 for a bare row).
+    expect(otherLocked({ ...preview, knobs: [...preview.knobs, { ...untyped, value: '0', source: 'default' as const }] })).toEqual([]);
     const row = rowGate({ ...preview, knobs: preview.knobs.map((knob) => (knob.name === 'kv.k' ? { ...knob, gate: { state: 'locked' as const, reason: 'because', link: 'engines' } } : knob)) }, ROW_KNOBS.kv);
     expect(row).toEqual({ kind: 'locked', reason: 'because', link: 'engines' });
   });

@@ -195,7 +195,7 @@ test('toasts: good dismisses after 5 s, a failure stays, a hidden window pauses 
   await open(page);
   await page.getByRole('button', { name: 'Show a good toast' }).click();
   await page.getByRole('button', { name: 'Show a failure toast' }).click();
-  const region = page.getByRole('region', { name: /Notifications/ });
+  const region = page.getByRole('region', { name: /Notifications|Benachrichtigungen/ });
   await expect(region.getByText('Ready on :8081')).toBeVisible();
   await expect(region.getByRole('alert')).toBeVisible();
 

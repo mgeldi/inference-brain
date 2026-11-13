@@ -137,7 +137,7 @@ test.describe('the field', () => {
     await field(page).blur();
     await expect(applyButton(page)).toHaveText('Save');
     await applyButton(page).click();
-    await expect(page.getByRole('region', { name: /Notifications/ }).getByRole('listitem').filter({ hasText: 'Settings saved' })).toBeVisible();
+    await expect(page.getByRole('region', { name: /Notifications|Benachrichtigungen/ }).getByRole('listitem').filter({ hasText: 'Settings saved' })).toBeVisible();
     expect(await edits(page)).toEqual([{ action: 'edit_model', key: CEILING_MODEL, fields: { context: 40_000 } }]);
     await expect(field(page)).toHaveValue('40000');
     await expect(slider(page)).toHaveAttribute('aria-valuetext', '39K tokens');

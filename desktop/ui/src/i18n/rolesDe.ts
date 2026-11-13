@@ -119,7 +119,7 @@ export const rolesDe: Catalog['roles'] = {
     listed: 'Jeder Rollenname steht mit seinem Modell in {path}.',
     ownPort: 'Der Freigabe-Sidecar bedient diese Rolle auf einem eigenen Port, deshalb geht das Beispiel an diesen Port.',
     noAddress: 'Die Adresse erscheint, sobald der Hintergrunddienst antwortet.',
-    notListening: 'Der öffentliche Port ist nicht offen, die Adresse antwortet daher noch nicht.',
+    notListening: 'Die Adresse für Apps ist noch nicht offen und antwortet daher noch nicht.',
     key: 'Das Beispiel enthält nie den Schlüssel: ihn von der Startseite anstelle von <key> einsetzen.',
   },
   rules: {

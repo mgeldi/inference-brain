@@ -6,7 +6,7 @@
 export const modelExpert = {
   head: {
     title: 'Expert',
-    lead: 'Typed profile, the same for every engine. What an engine cannot do stays visible and says why.',
+    lead: 'The settings in one form that is the same for every engine (the typed profile). What an engine cannot do stays visible and says why.',
   },
   precedence: {
     heading: 'Precedence',
@@ -108,7 +108,7 @@ export const modelExpert = {
     hint: 'Set of values',
     label: 'Sampling set',
     none: 'No set chosen',
-    unavailable: 'The list of sampling sets is not available from the background service yet. The values below are what the launch uses.',
+    unavailable: 'No sets of sampling values are known for this model. The values below are what the launch uses.',
     values: 'No sampling value is set: the engine’s own are used.',
   },
   vision: {
@@ -122,7 +122,7 @@ export const modelExpert = {
   },
   raw: {
     title: 'Raw arguments',
-    hint: 'Go to the engine and take precedence',
+    hint: 'Your own launch arguments: they go to the engine as written and take precedence',
     label: 'Raw arguments',
     placeholder: 'e.g. --no-mmap',
     refused: 'These arguments cannot be applied:',

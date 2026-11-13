@@ -192,7 +192,7 @@ describe('no_speed_reporting_reason_is_shown_for_vllm', () => {
     const de = createI18n('de');
     const known = { state: 'gap', code: 'not_read', reason: 'daemon words' } as const;
     expect(gapLine(known, en)).toBe('Reports no speed; the gateway counts requests');
-    expect(gapLine(known, de)).toBe('Meldet kein Tempo; das Gateway zählt Anfragen');
+    expect(gapLine(known, de)).toBe('Meldet kein Tempo; nur die Anfragen werden gezählt');
     expect(gapReason(known, en)).toMatch(/does not read this engine's request figures/);
     expect(gapReason(known, de)).toMatch(/liest die Anfragezahlen/);
     const unknown = { state: 'gap', code: 'newer_word', reason: 'Words of a newer daemon.' } as const;

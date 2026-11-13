@@ -39,7 +39,8 @@ interface Fixture {
 /** Opens Settings in the fixture and waits for the API section to be drawn. */
 async function open(page: Page, query: string, theme: 'dark' | 'light' = 'dark'): Promise<void> {
   await page.emulateMedia({ colorScheme: theme });
-  await page.goto(`/?${query}&theme=${theme}#/settings`);
+  // The section's routes, socket and commands are Expert's (WIN-257): the tests read them there.
+  await page.goto(`/?${query}${query.includes('mode=') ? '' : '&mode=expert'}&theme=${theme}#/settings`);
   await ready(page);
   await expect(page.locator('#api')).toBeVisible();
   await settled(page);
@@ -77,7 +78,7 @@ test.use({ permissions: ['clipboard-read', 'clipboard-write'] });
 test.describe('the section and its place', () => {
   for (const lang of ['en', 'de'] as const) {
     test(`sits before Diagnostics, and the side navigation names it (${lang})`, async ({ page }) => {
-      await open(page, `scenario=ready&lang=${lang}`);
+      await open(page, `scenario=ready&lang=${lang}&mode=simple`);
       const ids = await page.evaluate(() => [...document.querySelectorAll('#main section[id]')].map((section) => section.id));
       expect(ids.indexOf('api'), 'API comes after Credentials').toBe(ids.indexOf('credentials') + 1);
       expect(ids.indexOf('diagnostics'), 'Diagnostics stays the last section').toBe(ids.length - 1);
@@ -90,6 +91,16 @@ test.describe('the section and its place', () => {
       await expect(row(page, 'api-address')).toBeInViewport();
     });
   }
+
+  test('in the Simple view says the address and the key, and none of the words of a program (WIN-257)', async ({ page }) => {
+    await open(page, 'scenario=ready&lang=de&mode=simple');
+    const section = page.locator('#api');
+    await expect(row(page, 'api-address')).toBeVisible();
+    await expect(row(page, 'api-key')).toBeVisible();
+    for (const word of ['gateway_routing', '409', 'Socket', 'Harness', 'GET /status', 'POST /v1/chat/completions']) {
+      await expect(section).not.toContainText(word);
+    }
+  });
 
   test('shows the live address and the two request routes of the port', async ({ page }) => {
     await open(page, 'scenario=ready&lang=en');
@@ -198,7 +209,7 @@ test.describe('the key and the examples', () => {
     await expect(row(page, 'api-examples')).toContainText('Eine Chat-Anfrage');
     await expect(row(page, 'api-examples')).toContainText(PLACEHOLDER);
     await expect(row(page, 'api-socket').getByRole('button', { name: 'Socket-Pfad kopieren' })).toBeVisible();
-    await expect(row(page, 'api-routes')).toContainText('Die Routen, die ein Harness braucht');
+    await expect(row(page, 'api-routes')).toContainText('Die Routen, die ein Werkzeug auf diesem PC braucht');
     await expect(row(page, 'api-reference')).toContainText('docs/control-api.md');
   });
 });

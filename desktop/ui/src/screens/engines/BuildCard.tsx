@@ -16,6 +16,7 @@ import { FactRow } from './Facts';
 import { InstallProgress } from './InstallProgress';
 import { MIDDLE_DOT } from '../../lib/symbols';
 import { copyText } from './clipboard';
+import { shownPath } from '../../lib/pathText';
 import type { Build } from './model';
 import { moveNames } from './moveModels';
 import { repairByReinstall } from './rowActions';
@@ -230,7 +231,7 @@ export function BuildCard({ build, family, product, job, onRepair, onSwitch, onC
         )}
         <FactRow label={t('engines.details.origin')}>{originWords(runtime.ownership, t)}</FactRow>
         <TestedRow build={build} t={t} />
-        <KeyValueRow label={t('engines.details.program')} value={runtime.program} copyLabel={t('engines.action.copyPath')} copiedLabel={t('engines.guided.copied')} onCopy={copy} />
+        <KeyValueRow label={t('engines.details.program')} value={runtime.program} valueSlot={shownPath(runtime.program)} valueTitle={shownPath(runtime.program)} copyLabel={t('engines.action.copyPath')} copiedLabel={t('engines.guided.copied')} onCopy={copy} />
         {build.runsOn.length === 0 ? null : <FactRow label={t('engines.details.runsOn')}>{build.runsOn.join(COMMA)}</FactRow>}
         {formats.length === 0 ? null : <FactRow label={t('engines.details.formats')}>{formats.join(COMMA)}</FactRow>}
         <FactRow label={t('engines.details.models')}>

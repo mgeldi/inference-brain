@@ -199,7 +199,7 @@ export const de: Catalog = {
     order_not_representable:
       '`{field}` lässt sich nicht in der Reihenfolge schreiben, die seine Optionen in `args` haben (die erste Regel, die einen Tensor trifft, entscheidet): `args` bearbeiten',
     carrier_in_tail: '`{field}` wird auch durch `{option}` in `args` gesetzt; das später von beiden gilt: `args` bearbeiten',
-    no_typed_form: '`{field}` hat keinen Platz im typisierten Profil',
+    no_typed_form: '`{field}` lässt sich nur über die Rohargumente einstellen',
     slot_count_unstated: 'Der Eintrag nennt keine Slot-Anzahl, daher wählt sie der Server; zuerst die Anzahl festlegen (`slots` bearbeiten)',
     slot_count_unreadable: 'Die Slot-Anzahl in `args` ist keine Zahl, die der Server annimmt: `args` bearbeiten',
     raw_outranks_key:
@@ -583,7 +583,7 @@ export const de: Catalog = {
       tpsTip: 'Dekodierung: das Mittel der eigenen Geschwindigkeit je Anfrage über {count} Anfragen, nach Tokens gewichtet, {depth}',
       tpsTipSamples: 'Durchsatz über die Wanduhrzeit: das Mittel der 5-Sekunden-Messungen; Einlesen des Prompts, Werkzeugzeit und Leerlauf zählen hinein',
       depth: 'bei ~{size} Kontext',
-      requestsTip: 'Anfragen an das geladene Modell, die der öffentliche Port in der letzten Stunde angenommen hat',
+      requestsTip: 'Anfragen an das geladene Modell, die in der letzten Stunde über die Adresse für Apps kamen',
       ttft: 'Erster Token',
       ttftTip: 'Zeit bis zum ersten Token, Median der letzten {count} Anfragen',
       notReported: 'nicht gemeldet',
@@ -608,7 +608,7 @@ export const de: Catalog = {
       average: 'Mittel',
       peak: 'Spitze',
       requests: 'Gemessene Anfragen',
-      requestsTip: 'Anfragen im gewählten Zeitraum, deren Tempo die Engine gemeldet hat. „Anfragen · 1 Std.“ oben zählt jede Anfrage, die der Port in der letzten Stunde angenommen hat.',
+      requestsTip: 'Anfragen im gewählten Zeitraum, deren Tempo die Engine gemeldet hat. „Anfragen · 1 Std.“ oben zählt jede Anfrage, die in der letzten Stunde über die Adresse für Apps kam.',
       prompt: 'Prompt',
       promptUnit: 'Tokens/s',
       lastMeasured: 'Zuletzt gemessen vor {time}',
@@ -638,15 +638,15 @@ export const de: Catalog = {
     },
     gap: {
       title: 'Diese Engine meldet kein Tempo',
-      body: 'Die Zahlen darunter zählt das Gateway selbst. Sie zeigen die Auslastung, nicht das Tempo.',
-      counted: 'Gezählt vom Gateway',
+      body: 'Die Zahlen darunter zählt Inference Brain an der Adresse für Apps. Sie zeigen die Auslastung, nicht das Tempo.',
+      counted: 'Gezählt an der Adresse für Apps',
       inFlight: 'In Bearbeitung',
       waiting: 'Wartend',
       lastMinute: 'Anfragen · 1 Min.',
       lastHour: 'Anfragen · 1 Std.',
       failed: 'Fehlgeschlagen',
       why: 'Warum? Engine-Details',
-      reasonNotRead: 'Inference Brain liest die Anfragezahlen dieser Engine noch nicht. Nur das Gateway (der öffentliche Port) zählt Anfragen.',
+      reasonNotRead: 'Inference Brain liest die Anfragezahlen dieser Engine noch nicht. Gezählt werden nur die Anfragen, die über die Adresse für Apps kommen.',
     },
     memory: {
       title: 'Speicher',
@@ -883,10 +883,8 @@ export const de: Catalog = {
       complete: 'Fertig',
     },
     gap: {
-      notRead: 'Meldet kein Tempo; das Gateway zählt Anfragen',
+      notRead: 'Meldet kein Tempo; nur die Anfragen werden gezählt',
       unknown: 'Meldet kein Tempo',
-      reasonNotRead:
-        'Inference Brain liest die Anfragezahlen dieser Engine noch nicht. Nur das Gateway (der öffentliche Port) zählt Anfragen.',
     },
     cause: {
       programMissing: 'Programm nicht gefunden: {subject}',

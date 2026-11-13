@@ -4,6 +4,22 @@
 // path, it only shortens one the shell resolved.
 import { ELLIPSIS } from './symbols';
 
+/** A Windows path's home folder (`C:\Users\<name>`), the part of it that names the person. */
+const WINDOWS_HOME = /^[A-Za-z]:[\\/]Users[\\/][^\\/]+(?=[\\/]|$)/i;
+/** A Unix home folder (`/home/<name>`, `/Users/<name>`). */
+const UNIX_HOME = /^\/(?:home|Users)\/[^/]+(?=\/|$)/;
+
+/**
+ * A path as the window shows it: in the form of its system, one kind of separator (a Windows path
+ * the library joined as `…\python/python.exe` reads `…\python\python.exe`), and with the home folder
+ * abbreviated, so that no user name stands on a screen (`%USERPROFILE%\…` on Windows, `~/…`
+ * elsewhere). Shown only: what is copied stays the path as it is.
+ */
+export function shownPath(path: string): string {
+  if (/^[A-Za-z]:[\\/]/.test(path)) return path.replaceAll('/', '\\').replace(WINDOWS_HOME, '%USERPROFILE%');
+  return path.replace(UNIX_HOME, '~');
+}
+
 /** How many characters stand at each end of a middle-cut path. */
 const EDGE = 18;
 

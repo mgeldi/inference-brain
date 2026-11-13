@@ -93,14 +93,16 @@ export function declares(preview: ProfilePreview | null, name: string): boolean 
  * Every locked knob that no row names: the page lists them with their reasons so that none is hidden.
  * A knob the launch does not set and that is locked only because the typed profile has no place for
  * it limits nothing: it is a raw argument like any other, and listing it called eleven settings of a
- * file added a minute earlier "locked" (WIN-215).
+ * file added a minute earlier "locked" (WIN-215). Nor does one whose value is the engine's own
+ * default, which nobody set: the PolyStrata page listed 18 of those for a model with no settings.
  */
 export function otherLocked(preview: ProfilePreview | null): readonly KnobState[] {
   if (preview === null) return [];
   const owned = new Set<string>([...ROWS.flatMap((row) => ROW_KNOBS[row]), ...SIMPLE_ONLY]);
   return preview.knobs.filter((knob) => {
     if (owned.has(knob.name) || knob.gate.state !== 'locked') return false;
-    return knob.value !== null || knob.gate.code !== 'no_typed_form';
+    const set = knob.value !== null && knob.source !== 'default' && knob.source !== null;
+    return set || knob.gate.code !== 'no_typed_form';
   });
 }
 

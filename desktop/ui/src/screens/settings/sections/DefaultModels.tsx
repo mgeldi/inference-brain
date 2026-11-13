@@ -9,7 +9,7 @@ import { useApi, useAppState } from '../../../app/AppContext';
 import { Button } from '../../../components/ui/Button';
 import { useI18n } from '../../../i18n/react';
 import { defaultName, fallbackName, shownKey } from '../../../lib/defaultModel';
-import { middleTruncate } from '../../../lib/pathText';
+import { middleTruncate, shownPath } from '../../../lib/pathText';
 import { modelsFolderOf, NONE, fallbackValue, modelEntries, namedModels, saveSetting } from '../defaultModels';
 import { SetRow } from '../layout';
 import { KEYS, text } from '../model';
@@ -89,8 +89,8 @@ export function ModelsFolderRow() {
       description={t('settings.general.modelsFolderHint')}
       message={setting.message}
     >
-      <code className="min-w-0 truncate font-mono text-code text-fg-2" title={folder ?? undefined}>
-        {folder === null ? t('settings.general.modelsFolderNone') : middleTruncate(folder)}
+      <code className="min-w-0 truncate font-mono text-code text-fg-2" title={folder === null ? undefined : shownPath(folder)}>
+        {folder === null ? t('settings.general.modelsFolderNone') : middleTruncate(shownPath(folder))}
       </code>
       <Button variant="ghost" size="sm" disabled={setting.busy} onClick={choose}>
         {t('settings.general.modelsFolderChange')}

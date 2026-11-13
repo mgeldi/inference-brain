@@ -23,8 +23,8 @@ const cards = (page: Page) => page.getByRole('main').getByRole('list').getByRole
 const rows = (page: Page) => page.locator('table').getByRole('row').filter({ has: page.getByRole('cell') });
 const card = (page: Page, name: string) => cards(page).filter({ has: page.getByRole('heading', { name }) });
 /** A toast that has to be seen is an alert; one that only informs is an item of the list. */
-const toasts = (page: Page) => page.getByRole('region', { name: /Notifications/ }).getByRole('listitem');
-const alerts = (page: Page) => page.getByRole('region', { name: /Notifications/ }).getByRole('alert');
+const toasts = (page: Page) => page.getByRole('region', { name: /Notifications|Benachrichtigungen/ }).getByRole('listitem');
+const alerts = (page: Page) => page.getByRole('region', { name: /Notifications|Benachrichtigungen/ }).getByRole('alert');
 const hash = (page: Page) => page.evaluate(() => window.location.hash);
 
 /** The fixture's own API object, overridden for one call: a refusal the scenarios do not have. */

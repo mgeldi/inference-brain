@@ -114,7 +114,7 @@ test.describe('the model page’s Expert view in German', () => {
 
     const locked = page.locator('#md-x-locked');
     await locked.scrollIntoViewIfNeeded();
-    await expect(locked).toContainText('`enabled` hat keinen Platz im typisierten Profil');
+    await expect(locked).toContainText('`enabled` lässt sich nur über die Rohargumente einstellen');
     await expect(locked).not.toContainText('has no place in the typed profile');
     await expectNoEnglish(locked);
 

@@ -131,8 +131,8 @@ pub(crate) fn label(label: Label, lang: Lang) -> &'static str {
         (Label::StartAtLogin, Lang::De) => "Beim Anmelden starten",
         (Label::Quit, Lang::En) => "Quit",
         (Label::Quit, Lang::De) => "Beenden",
-        (Label::Hibernation, Lang::En) => "Hibernation",
-        (Label::Hibernation, Lang::De) => "Winterschlaf",
+        (Label::Hibernation, Lang::En) => "Sleep and memory",
+        (Label::Hibernation, Lang::De) => "Schlaf und Gedächtnis",
         (Label::SleepAfterInactivity, Lang::En) => "Sleep after inactivity",
         (Label::SleepAfterInactivity, Lang::De) => "Bei Leerlauf schlafen legen",
         (Label::IdleTimeout, Lang::En) => "Idle timeout",
@@ -333,8 +333,8 @@ pub(crate) fn failed_title(what: Failed, lang: Lang) -> String {
         (Failed::SwitchModel, Lang::De) => "Modell wechseln",
         (Failed::TakeBackGpu, Lang::En) => "Take back GPU",
         (Failed::TakeBackGpu, Lang::De) => "GPU zurückholen",
-        (Failed::Hibernation, Lang::En) => "Hibernation settings",
-        (Failed::Hibernation, Lang::De) => "Winterschlaf-Einstellungen",
+        (Failed::Hibernation, Lang::En) => "Sleep and memory",
+        (Failed::Hibernation, Lang::De) => "Schlaf und Gedächtnis",
     };
     match lang {
         Lang::En => format!("Inference Brain: {name} failed"),

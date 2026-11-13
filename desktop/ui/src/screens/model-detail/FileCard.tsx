@@ -6,6 +6,7 @@ import { Check, Copy } from 'lucide-react';
 import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { copyText } from '../../lib/copyText';
+import { shownPath } from '../../lib/pathText';
 import { useCopyFeedback } from '../../lib/useCopyFeedback';
 import { useI18n } from '../../i18n/react';
 import type { ModelRow } from '../../api';
@@ -32,7 +33,7 @@ export function FileCard({ row }: { readonly row: ModelRow }) {
     <Card aria-label={t('modelDetail.file.title')}>
       <div className="grid gap-0.5 p-4">
         <span className="text-xs text-fg-3">{t('modelDetail.file.title')}</span>
-        <span className="truncate font-mono text-code" title={path ?? row.file}>
+        <span className="truncate font-mono text-code" title={shownPath(path ?? row.file)}>
           {baseName(row.file)}
         </span>
         {repo === null ? null : (

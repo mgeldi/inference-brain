@@ -29,7 +29,7 @@ const discardButton = (page: Page): Locator => bar(page).getByRole('button').fir
 const card = (page: Page): Locator => page.locator('#md-identity');
 const nameField = (page: Page, name = 'Name'): Locator => card(page).getByRole('textbox', { name, exact: true });
 const aliasField = (page: Page, name = 'Name for apps'): Locator => card(page).getByRole('textbox', { name, exact: true });
-const toasts = (page: Page): Locator => page.getByRole('region', { name: /Notifications/ }).getByRole('listitem');
+const toasts = (page: Page): Locator => page.getByRole('region', { name: /Notifications|Benachrichtigungen/ }).getByRole('listitem');
 
 /** Sends everything the page dispatches to `window.sent`, so that a test reads the action as it went out. */
 async function record(page: Page): Promise<void> {

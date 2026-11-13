@@ -61,10 +61,14 @@ test('Settings: GPU lending, the models folder and the API speak of this Windows
   await open(page, '/settings');
   await expect(row(page, 'lending-now')).toContainText('Nothing is lent.');
   // The models folder is below %LOCALAPPDATA%, never a Linux place.
-  await expect(page.getByRole('main')).toContainText('C:\\Users\\user\\AppD');
+  // No user name on the screen (WIN-257): the home folder is abbreviated.
+  await expect(page.getByRole('main')).toContainText('%USERPROFILE%\\AppD');
+  await expect(page.getByRole('main')).not.toContainText('C:\\Users\\user');
   await expect(page.getByRole('main')).not.toContainText('~/.local');
   await expect(page.getByRole('main')).not.toContainText('XDG_RUNTIME_DIR');
-  // The API examples are PowerShell with the per-user socket below %ProgramData%.
+  // The API examples (Expert) are PowerShell with the per-user socket below %ProgramData%.
+  await page.goto('/?scenario=windows&lang=en&mode=expert&theme=dark#/settings');
+  await ready(page);
   const api = page.locator('#api');
   await expect(api).toContainText('Invoke-RestMethod');
   await expect(api).toContainText("$env:INFERENCE_BRAIN_SOCKET = 'C:\\ProgramData\\IB-3f2a9c1e5b7d40a8c6e2f914\\control.sock'");

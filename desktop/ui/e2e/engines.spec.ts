@@ -401,7 +401,9 @@ test.describe('no_speed_reporting_reason_is_shown_for_vllm', () => {
     test(`says it in the row and gives the whole reason in the panel in ${lang}`, async ({ page }) => {
       await open(page, `scenario=notel&lang=${lang}`);
       const vllm = row(page, 'vllm-0.29.0');
-      const short = lang === 'en' ? 'Reports no speed; the gateway counts requests' : 'Meldet kein Tempo; das Gateway zählt Anfragen';
+      const short = lang === 'en' ? 'Reports no speed; the gateway counts requests' : 'Meldet kein Tempo; nur die Anfragen werden gezählt';
+      // WIN-256: the line's tooltip is the window's own sentence, in the window's language.
+      await expect(vllm.getByTitle(lang === 'en' ? /does not read this engine/ : /Gezählt werden nur die Anfragen/)).toHaveCount(1);
       await expect(vllm).toContainText(short);
       // An engine that does report speed says nothing of the kind.
       await expect(row(page, 'llama-cpp-b11960')).not.toContainText(lang === 'en' ? 'Reports no speed' : 'Meldet kein Tempo');

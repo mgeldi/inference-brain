@@ -51,7 +51,7 @@ async function openModel(page: Page, query: string, key: string): Promise<void> 
 const bar = (page: Page): Locator => page.locator('#md-bar');
 const applyButton = (page: Page): Locator => bar(page).getByRole('button').last();
 const preset = (page: Page): Locator => page.locator('#md-preset');
-const toasts = (page: Page): Locator => page.getByRole('region', { name: /Notifications/ }).getByRole('listitem');
+const toasts = (page: Page): Locator => page.getByRole('region', { name: /Notifications|Benachrichtigungen/ }).getByRole('listitem');
 const liftDialog = (page: Page): Locator => page.getByRole('dialog', { name: 'The arguments of this model change once' });
 const crashDialog = (page: Page): Locator => page.getByRole('dialog', { name: /The crash of|Absturz/ });
 const startButton = (page: Page, label: RegExp): Locator => page.getByRole('button', { name: label });

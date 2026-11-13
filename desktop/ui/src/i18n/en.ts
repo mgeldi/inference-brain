@@ -200,7 +200,7 @@ export const en = {
     order_not_representable:
       '`{field}` cannot be written in the order its options have in `args` (the first rule that matches a tensor decides): edit `args`',
     carrier_in_tail: '`{field}` is also set by `{option}` in `args`, and the later of the two wins: edit `args`',
-    no_typed_form: '`{field}` has no place in the typed profile',
+    no_typed_form: '`{field}` can be set only through the raw arguments',
     slot_count_unstated: 'the row states no slot count, so the server picks it; state the count first (edit `slots`)',
     slot_count_unreadable: 'the slot count in `args` is not a count the server accepts: edit `args`',
     raw_outranks_key:
@@ -586,7 +586,7 @@ export const en = {
       tpsTip: 'Answer speed (decoding): the mean of the engine\'s own speed per request over {count} requests, weighted by their tokens, {depth}',
       tpsTipSamples: 'Throughput over wall-clock time: the mean of the 5-second measurements; prefill, tool time and idle count in',
       depth: 'at ~{size} context',
-      requestsTip: 'Requests for the loaded model the public port admitted in the last hour',
+      requestsTip: 'Requests for the loaded model that came in through the address for apps in the last hour',
       ttft: 'First token',
       ttftTip: 'Time to the first token, median of the last {count} requests',
       notReported: 'not reported',
@@ -611,7 +611,7 @@ export const en = {
       average: 'Average',
       peak: 'Peak',
       requests: 'Measured requests',
-      requestsTip: 'Requests in the chosen time range whose speed the engine reported. “Requests · 1 h” above counts every request the port accepted in the last hour.',
+      requestsTip: 'Requests in the chosen time range whose speed the engine reported. “Requests · 1 h” above counts every request that came in through the address for apps in the last hour.',
       prompt: 'Prompt',
       promptUnit: 'tokens/s',
       lastMeasured: 'Last measured {time} ago',
@@ -890,8 +890,6 @@ export const en = {
     gap: {
       notRead: 'Reports no speed; the gateway counts requests',
       unknown: 'Reports no speed',
-      reasonNotRead:
-        "Inference Brain does not read this engine's request figures yet; only the public port's own request counts exist.",
     },
     cause: {
       programMissing: 'Program not found: {subject}',

@@ -356,7 +356,7 @@ mod tests {
             "{:?}",
             menu_items(&model, false, WindowEntry::Installed, Lang::En)
         );
-        assert!(shown.contains("Hibernation"), "{shown}");
+        assert!(shown.contains("Sleep and memory"), "{shown}");
         assert!(shown.contains("37 minutes"), "{shown}");
         assert!(shown.contains("7 conversations"), "{shown}");
         assert!(shown.contains("9 GiB"), "{shown}");
@@ -368,7 +368,7 @@ mod tests {
             Lang::En,
         )
         .into_iter()
-        .find(|item| matches!(item, MenuSpec::SubMenu { label, .. } if label == "Hibernation"))
+        .find(|item| matches!(item, MenuSpec::SubMenu { label, .. } if label == "Sleep and memory"))
         .unwrap() else {
             panic!("hibernation menu missing")
         };
@@ -654,7 +654,7 @@ mod tests {
         for word in [
             "Beenden",
             "Beim Anmelden starten",
-            "Winterschlaf",
+            "Schlaf und Gedächtnis",
             "1 Minute",
             "4 Gespräche",
         ] {

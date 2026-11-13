@@ -1,6 +1,7 @@
 // The API section: what a program can use to drive this PC. Two doors — the OpenAI-compatible
 // address of the public port, with the key an app sends beside it, and the control socket with the
-// handful of routes a harness needs. Every value on the page is the live one: the address and the
+// handful of routes a tool on this PC needs. The Simple view is the address and the key; the routes,
+// the routing word, the socket and the commands are Expert's. Every value on the page is the live one: the address and the
 // mode of the port come from `GET /gateway` (`useGateway`), the socket and the catalog's routing
 // word from the product snapshot (`paths.socket`, `catalog.settings`). The key itself never enters
 // an example: the reveal door shows it for thirty seconds and Copy hands it to the shell, and every
@@ -24,6 +25,7 @@ import {
   pythonExample,
   routingKey,
   routingOf,
+  type RoutingWord,
   statusExample,
 } from '../apiExamples';
 import { SetRow, SetSection } from '../layout';
@@ -55,7 +57,7 @@ function Lines({ children }: { readonly children: ReactNode }) {
 export const API_ID = 'api';
 
 export function Api() {
-  const { t, dynamic } = useI18n();
+  const { t } = useI18n();
   const api = useApi();
   const gateway = useGateway();
   const settings = useAppState((state) => state.product?.catalog.settings ?? null);
@@ -67,6 +69,9 @@ export function Api() {
   const listening = gateway?.listening ?? true;
   const noKey = gateway?.auth === 'off';
   const routing = routingOf(settings ?? {});
+  // The Simple view is the address and the key an app needs, in plain words; the routes, the routing
+  // word, the socket and the commands are Expert's (WIN-257).
+  const expert = useAppState((state) => state.prefs?.mode === 'expert');
 
   return (
     <SetSection id={API_ID} title={t('settings.api.title')} meta={t('settings.api.meta')}>
@@ -80,8 +85,12 @@ export function Api() {
           </div>
         )}
       </SetRow>
-      <SetRow id="api-models" label={t('settings.api.modelsRoute')} description={t('settings.api.modelsHint')} />
-      <SetRow id="api-chat" label={t('settings.api.chatRoute')} description={t('settings.api.chatHint')} />
+      {expert ? (
+        <>
+          <SetRow id="api-models" label={t('settings.api.modelsRoute')} description={t('settings.api.modelsHint')} />
+          <SetRow id="api-chat" label={t('settings.api.chatRoute')} description={t('settings.api.chatHint')} />
+        </>
+      ) : null}
       <SetRow
         id="api-key"
         label={t('settings.api.key')}
@@ -105,6 +114,25 @@ export function Api() {
           />
         )}
       </SetRow>
+      {expert ? <ExpertRows routing={routing} socket={socket} address={address} model={model} windows={windows} /> : null}
+    </SetSection>
+  );
+}
+
+interface ExpertProps {
+  readonly routing: RoutingWord;
+  readonly socket: string | null;
+  readonly address: string | null;
+  readonly model: string | null;
+  readonly windows: boolean;
+}
+
+/** The part of the section a program's author reads: the routing word, the socket, its routes and the commands. */
+function ExpertRows({ routing, socket, address, model, windows }: ExpertProps) {
+  const { t, dynamic } = useI18n();
+  const copied = t('a11y.copied');
+  return (
+    <>
       <SetRow
         id="api-routing"
         label={t('settings.api.routing')}
@@ -156,6 +184,6 @@ export function Api() {
         </div>
       </SetRow>
       <SetRow id="api-reference" label={t('settings.api.reference')} description={t('settings.api.referenceHint')} />
-    </SetSection>
+    </>
   );
 }

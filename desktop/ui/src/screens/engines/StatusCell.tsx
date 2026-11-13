@@ -14,7 +14,7 @@ import { cn } from '../../lib/cn';
 import type { Build, Missing, Row, System } from './model';
 import { percentOf } from './model';
 import { isGuided } from './rowActions';
-import { computeWhy, gapLine } from './words';
+import { computeWhy, gapLine, gapReason } from './words';
 
 const LINE = 'flex items-start gap-1.5 text-xs leading-[18px]';
 
@@ -123,7 +123,7 @@ function BuildLines({ build, i18n }: { readonly build: Build; readonly i18n: I18
       ) : null}
       {gap === null ? null : (
         <Line sub icon={<Icon icon={Info} size={12} />}>
-          <span title={gap.reason === '' ? undefined : gap.reason}>{gapLine(gap, i18n)}</span>
+          <span title={gapReason(gap, i18n)}>{gapLine(gap, i18n)}</span>
         </Line>
       )}
     </>

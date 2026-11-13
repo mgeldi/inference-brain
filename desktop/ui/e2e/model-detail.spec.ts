@@ -34,8 +34,8 @@ const bar = (page: Page): Locator => page.locator('#md-bar');
 const applyButton = (page: Page): Locator => bar(page).getByRole('button').last();
 const preset = (page: Page): Locator => page.locator('#md-preset');
 const thinking = (page: Page): Locator => page.locator('#md-thinking');
-const toasts = (page: Page): Locator => page.getByRole('region', { name: /Notifications/ }).getByRole('listitem');
-const alerts = (page: Page): Locator => page.getByRole('region', { name: /Notifications/ }).getByRole('alert');
+const toasts = (page: Page): Locator => page.getByRole('region', { name: /Notifications|Benachrichtigungen/ }).getByRole('listitem');
+const alerts = (page: Page): Locator => page.getByRole('region', { name: /Notifications|Benachrichtigungen/ }).getByRole('alert');
 const verdict = (page: Page): Locator =>
   page.locator('[aria-labelledby="md-rail-title"]').locator('b').filter({ hasText: /^(Fits|Tight|Does not fit|Cannot tell yet)$/ });
 

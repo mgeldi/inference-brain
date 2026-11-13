@@ -8,7 +8,7 @@ import type { Catalog } from './en';
 export const modelExpertDe: Catalog['modelExpert'] = {
   head: {
     title: 'Experte',
-    lead: 'Typisiertes Profil, für jede Engine gleich. Was eine Engine nicht kann, bleibt sichtbar und nennt den Grund.',
+    lead: 'Die Einstellungen in einer Form, die für jede Engine gleich ist (typisiertes Profil). Was eine Engine nicht kann, bleibt sichtbar und nennt den Grund.',
   },
   precedence: {
     heading: 'Vorrang',
@@ -110,7 +110,7 @@ export const modelExpertDe: Catalog['modelExpert'] = {
     hint: 'Satz von Werten',
     label: 'Sampling-Satz',
     none: 'Kein Satz gewählt',
-    unavailable: 'Die Liste der Sampling-Sätze liefert der Hintergrunddienst noch nicht. Die Werte darunter nutzt der Start.',
+    unavailable: 'Für dieses Modell sind keine Sätze von Sampling-Werten hinterlegt. Die Werte darunter nutzt der Start.',
     values: 'Kein Sampling-Wert gesetzt: Die Engine nutzt ihre eigenen.',
   },
   vision: {
@@ -124,7 +124,7 @@ export const modelExpertDe: Catalog['modelExpert'] = {
   },
   raw: {
     title: 'Rohargumente',
-    hint: 'Gehen an die Engine und haben Vorrang',
+    hint: 'Eigene Startargumente: gehen unverändert an die Engine und haben Vorrang',
     label: 'Rohargumente',
     placeholder: 'z. B. --no-mmap',
     refused: 'Diese Argumente lassen sich nicht übernehmen:',

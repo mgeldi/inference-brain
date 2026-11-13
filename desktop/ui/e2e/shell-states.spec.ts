@@ -490,7 +490,7 @@ test.describe('toasts and announcements', () => {
 
     await push(page, { kind: 'notice', notice: { kind: 'model_reloaded', model: 'aster-35b-a3b' } });
     await push(page, { kind: 'notice', notice: { kind: 'token_regenerated' } });
-    const toasts = page.getByRole('region', { name: /Notifications/ }).getByRole('listitem');
+    const toasts = page.getByRole('region', { name: /Notifications|Benachrichtigungen/ }).getByRole('listitem');
     await expect(toasts).toHaveCount(2);
     // The newest is on top: the DOM keeps the order they came in, the stack is turned over.
     await expect(toasts.first()).toContainText('Aster 35B-A3B is loaded again');
@@ -512,7 +512,7 @@ test.describe('toasts and announcements', () => {
 
     await push(page, { kind: 'notice', notice: { kind: 'model_stopped_from_outside', model: 'aster-35b-a3b' } });
     await push(page, { kind: 'notice', notice: { kind: 'poll_failed', message: 'x' } });
-    const toasts = page.getByRole('region', { name: /Notifications/ }).getByRole('listitem');
+    const toasts = page.getByRole('region', { name: /Notifications|Benachrichtigungen/ }).getByRole('listitem');
     await expect(toasts).toHaveCount(1);
     await page.waitForTimeout(5600);
     await expect(toasts).toHaveCount(1);
@@ -524,7 +524,7 @@ test.describe('toasts and announcements', () => {
     for (const model of ['aster-35b-a3b', 'borealis-27b', 'cinder-27b-awq', 'unknown-model']) {
       await push(page, { kind: 'notice', notice: { kind: 'model_stopped_from_outside', model } });
     }
-    const toasts = page.getByRole('region', { name: /Notifications/ }).getByRole('listitem');
+    const toasts = page.getByRole('region', { name: /Notifications|Benachrichtigungen/ }).getByRole('listitem');
 
     await expect(toasts).toHaveCount(3);
     await expect(toasts.last()).toContainText('unknown-model stopped unexpectedly and remains stopped');
@@ -536,7 +536,7 @@ test.describe('toasts and announcements', () => {
 
     await push(page, { kind: 'invalid', source: 'ib://dashboard', detail: 'status.secret_key' });
     await push(page, { kind: 'invalid', source: 'ib://dashboard', detail: 'status.other' });
-    const toasts = page.getByRole('region', { name: /Notifications/ }).getByRole('listitem');
+    const toasts = page.getByRole('region', { name: /Notifications|Benachrichtigungen/ }).getByRole('listitem');
 
     await expect(toasts).toHaveCount(1);
     await expect(toasts).toContainText('Received data could not be read');

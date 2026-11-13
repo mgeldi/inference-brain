@@ -5,6 +5,7 @@ import type { BuildChoice, ModelRow, RuntimeRegistration } from '../../api';
 import type { BuildCompute, EngineFacts } from '../../api/engines';
 import { createI18n, type I18n, type MessageKey } from '../../i18n';
 import { MIDDLE_DOT } from '../../lib/symbols';
+import { gapReason as reasonOfGap } from '../home/gapReason';
 import { FAMILIES, familyOf, type FamilyId, type Health, type Telemetry } from './model';
 
 /** The separator of a short list of facts in one line (`CPU, CUDA`). */
@@ -148,10 +149,14 @@ export function gapLine(telemetry: Extract<Telemetry, { state: 'gap' }>, i18n: I
   return telemetry.code === 'not_read' ? i18n.t('engines.gap.notRead') : i18n.t('engines.gap.unknown');
 }
 
-/** The whole reason, for the side panel: the catalog's sentence for the code, else the daemon's. */
+/**
+ * The whole reason, for the side panel and the row's tooltip: the start page's sentence for the
+ * code (`home/gapReason`, one sentence for both screens), else the daemon's. The row's tooltip
+ * showed the daemon's English sentence in the German window (WIN-256).
+ */
 export function gapReason(telemetry: Extract<Telemetry, { state: 'gap' }>, i18n: I18n): string {
-  if (telemetry.code === 'not_read') return i18n.t('engines.gap.reasonNotRead');
-  return telemetry.reason === '' ? i18n.t('engines.gap.unknown') : telemetry.reason;
+  const words = reasonOfGap(telemetry.code, telemetry.reason, i18n);
+  return words === '' ? i18n.t('engines.gap.unknown') : words;
 }
 
 /** `Oct 24` in English, `24. Okt.` in German: a day, without the year. */

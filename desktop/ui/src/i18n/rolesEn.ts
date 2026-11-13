@@ -118,7 +118,7 @@ export const roles = {
     listed: 'Each role name is listed with its model in {path}.',
     ownPort: 'This role is served by the approval sidecar on its own port, so the example goes to that port.',
     noAddress: 'The address is shown as soon as the background service answers.',
-    notListening: 'The public port is not open, so this address does not answer yet.',
+    notListening: 'The address for apps is not open yet, so it does not answer yet.',
     key: 'The example never carries the key: put it in place of <key>, from the Start page.',
   },
   rules: {

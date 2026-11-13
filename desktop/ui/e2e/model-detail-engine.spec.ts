@@ -34,7 +34,7 @@ async function open(page: Page, query: string, theme: Theme = 'dark'): Promise<v
 
 const card = (page: Page): Locator => page.locator('#md-engine');
 const select = (page: Page): Locator => card(page).getByRole('combobox', { name: 'Engine' });
-const toasts = (page: Page): Locator => page.getByRole('region', { name: /Notifications/ }).getByRole('listitem');
+const toasts = (page: Page): Locator => page.getByRole('region', { name: /Notifications|Benachrichtigungen/ }).getByRole('listitem');
 const dialog = (page: Page): Locator => page.getByRole('dialog');
 
 /** Sends everything the page dispatches to `window.sent`, so that a test reads the action as it went out. */

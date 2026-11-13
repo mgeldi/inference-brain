@@ -55,7 +55,7 @@ const download = (panel: Locator): Locator => panel.getByRole('button', { name: 
 
 /** The notifications (toasts) the window shows; an open sheet hides them from the accessibility tree, and they are still drawn. */
 const notices = (page: Page): Locator =>
-  page.getByRole('region', { name: /Notifications/, includeHidden: true }).getByRole('listitem', { includeHidden: true });
+  page.getByRole('region', { name: /Notifications|Benachrichtigungen/, includeHidden: true }).getByRole('listitem', { includeHidden: true });
 
 const models = (page: Page): Promise<string[]> =>
   page.evaluate(() =>

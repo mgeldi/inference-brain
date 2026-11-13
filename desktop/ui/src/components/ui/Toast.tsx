@@ -182,7 +182,9 @@ export function Toaster({ toasts, onDismiss, dismissLabel, regionLabel, classNam
       {toasts.slice(0, MAX_VISIBLE_TOASTS).map((toast) => (
         <ToastItem key={toast.id} toast={toast} dismissLabel={dismissLabel} onDismiss={onDismiss} />
       ))}
+      {/* The region's own name: Radix's default is "Notifications ({hotkey})", English in a German window (WIN-256). */}
       <Primitive.Viewport
+        label={`${regionLabel} ({hotkey})`}
         className={cn(
           'fixed right-4 bottom-4 z-(--ib-z-toast) m-0 flex w-(--ib-toast-w) max-w-[calc(100vw-32px)] list-none flex-col-reverse gap-2 p-0 outline-none',
           className,

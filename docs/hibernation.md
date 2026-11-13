@@ -6,7 +6,7 @@ ten-minute idle timeout, four saved conversations, and a 64 GiB archive limit.
 
 ## Enable deliberately
 
-The tray's **Hibernation** menu controls idle unload, timeout, retained
+The tray's **Sleep and memory** menu (the window's section of the same name) controls idle unload, timeout, retained
 conversation count, archive size, and the policy for backends without native
 export. The CLI provides `hibernation` and `hibernation settings`.
 

@@ -46,7 +46,7 @@ const raw = (page: Page): Locator => page.locator('#md-raw-field');
 const bar = (page: Page): Locator => page.locator('#md-bar');
 const applyButton = (page: Page): Locator => bar(page).getByRole('button').last();
 const row = (page: Page, id: string): Locator => page.locator(`#md-x-${id}`);
-const toasts = (page: Page): Locator => page.getByRole('region', { name: /Notifications/ }).getByRole('listitem');
+const toasts = (page: Page): Locator => page.getByRole('region', { name: /Notifications|Benachrichtigungen/ }).getByRole('listitem');
 
 /** Types the raw arguments and waits for the preview that follows them. */
 async function typeRaw(page: Page, text: string): Promise<void> {
@@ -294,7 +294,7 @@ test.describe('every_locked_knob_shows_its_reason', () => {
     await expect(row(page, 'speculative').getByRole('radio', { name: 'Draft model' })).toBeDisabled();
     await expect(row(page, 'speculative')).toContainText('this page cannot tell yet which small models on this PC match');
     await expect(row(page, 'sampling').getByRole('combobox', { name: 'Sampling set' })).toBeDisabled();
-    await expect(row(page, 'sampling')).toContainText('The list of sampling sets is not available');
+    await expect(row(page, 'sampling')).toContainText('No sets of sampling values are known for this model');
     await expect(row(page, 'kv').getByRole('radio', { name: 'turbo3' })).toHaveCount(0);
     await expect(row(page, 'vision')).toContainText('The projector file is not known to this page yet.');
   });
