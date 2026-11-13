@@ -5,9 +5,10 @@
 ; so the removal is repeated here for that name. An update keeps the value, like the template does.
 ;
 ; The template's uninstall page has one box, "Delete the application data", that removes only the
-; window's web data. Here that box gets a plain label and also removes the two folders the app
+; window's web data. Here that box gets a plain label and also removes the three folders the app
 ; keeps its data in: models, engines, logs and downloads in %LOCALAPPDATA%\InferenceBrain, settings
-; and the app's catalog in %LOCALAPPDATA%\inference-brain. A note under the box says what stays when
+; and the app's catalog in %LOCALAPPDATA%\inference-brain, the user catalog in
+; %APPDATA%\inference-brain (WIN-275). A note under the box says what stays when
 ; it is not ticked. Nothing else is deleted: not a model file added from another folder, not the
 ; gateway key in the Windows Credential Manager. Off by default; a silent or update run never ticks it.
 ;
@@ -18,8 +19,8 @@
 
 LangString ibDeleteData 1033 "Also delete models, engines and settings"
 LangString ibDeleteData 1031 "Auch Modelle, Engines und Einstellungen löschen"
-LangString ibDataStays 1033 "Your models, engines and logs stay in %LOCALAPPDATA%\InferenceBrain, your settings in %LOCALAPPDATA%\inference-brain, and the gateway key in the Windows Credential Manager. Tick the box to delete both folders too; model files you added from other folders stay where they are."
-LangString ibDataStays 1031 "Ihre Modelle, Engines und Logs bleiben in %LOCALAPPDATA%\InferenceBrain, Ihre Einstellungen in %LOCALAPPDATA%\inference-brain und der Gateway-Schlüssel in der Windows-Anmeldeinformationsverwaltung. Mit dem Häkchen werden beide Ordner mitgelöscht; Modelldateien, die Sie aus anderen Ordnern hinzugefügt haben, bleiben, wo sie sind."
+LangString ibDataStays 1033 "Your models, engines and logs stay in %LOCALAPPDATA%\InferenceBrain, your settings in %LOCALAPPDATA%\inference-brain and %APPDATA%\inference-brain, and the gateway key in the Windows Credential Manager. Tick the box to delete these folders too; model files you added from other folders stay where they are."
+LangString ibDataStays 1031 "Ihre Modelle, Engines und Logs bleiben in %LOCALAPPDATA%\InferenceBrain, Ihre Einstellungen in %LOCALAPPDATA%\inference-brain und %APPDATA%\inference-brain und der Gateway-Schlüssel in der Windows-Anmeldeinformationsverwaltung. Mit dem Häkchen werden diese Ordner mitgelöscht; Modelldateien, die Sie aus anderen Ordnern hinzugefügt haben, bleiben, wo sie sind."
 
 ; The template defines its own show function for the uninstall confirm page (un.ConfirmShow, which
 ; adds the box) right before it inserts MUI_UNPAGE_CONFIRM. This replacement of that page macro
@@ -65,5 +66,6 @@ LangString ibDataStays 1031 "Ihre Modelle, Engines und Logs bleiben in %LOCALAPP
     SetShellVarContext current
     RMDir /r "$LOCALAPPDATA\InferenceBrain"
     RMDir /r "$LOCALAPPDATA\inference-brain"
+    RMDir /r "$APPDATA\inference-brain"
   ${EndIf}
 !macroend

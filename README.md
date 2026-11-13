@@ -75,9 +75,9 @@ tray menu.
 **Uninstall.** Quit the app from the tray icon first. Then remove "Inference Brain" under Settings,
 Apps, Installed apps, or run `uninstall.exe` in the install folder. This removes the programs, the
 shortcuts and the "Start at login" entry. Your models, engines, logs, settings and
-catalog in `%LOCALAPPDATA%\InferenceBrain` and `%LOCALAPPDATA%\inference-brain` stay, as the
-uninstaller's page says, unless you tick its box "Also delete models, engines and settings": that
-deletes those two folders and the window's own web data
+catalog in `%LOCALAPPDATA%\InferenceBrain`, `%LOCALAPPDATA%\inference-brain` and
+`%APPDATA%\inference-brain` stay, as the uninstaller's page says, unless you tick its box "Also
+delete models, engines and settings": that deletes those three folders and the window's own web data
 (`%LOCALAPPDATA%\io.github.mgeldi.inference-brain`), nothing else. Model files you added from
 another folder stay where they are, and so do the keys the app stored in the Windows Credential
 Manager (entries named `InferenceBrain/...`; remove them there by hand). The box is off by default,

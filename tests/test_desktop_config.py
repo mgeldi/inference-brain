@@ -788,10 +788,13 @@ class WindowsInstallerIsPerUserTest(unittest.TestCase):
         hook = (self.PACKAGING / "hooks.nsh").read_text(encoding="utf-8")
         # Exactly the two folders, nothing else, and only under the box (off by default) outside an update.
         removed = re.findall(r"^\s*RMDir /r \"([^\"]+)\"", hook, re.MULTILINE)
-        self.assertEqual(removed, [r"$LOCALAPPDATA\InferenceBrain", r"$LOCALAPPDATA\inference-brain"])
+        self.assertEqual(
+            removed,
+            [r"$LOCALAPPDATA\InferenceBrain", r"$LOCALAPPDATA\inference-brain", r"$APPDATA\inference-brain"],
+        )
         guard = re.search(r"\$\{If\} \$DeleteAppDataCheckboxState = 1\s+\$\{AndIf\} \$UpdateMode <> 1(.*?)\$\{EndIf\}", hook, re.S)
         self.assertIsNotNone(guard)
-        self.assertEqual(re.findall(r"RMDir /r", guard.group(1)), ["RMDir /r", "RMDir /r"])
+        self.assertEqual(re.findall(r"RMDir /r", guard.group(1)), ["RMDir /r"] * 3)
         self.assertNotIn("cmdkey", hook)
         # The page says what stays and where, and the box says what it deletes.
         stays = re.findall(r"^LangString ibDataStays \d+ \"(.*)\"$", hook, re.MULTILINE)
@@ -799,6 +802,7 @@ class WindowsInstallerIsPerUserTest(unittest.TestCase):
         for text in stays:
             self.assertIn(r"%LOCALAPPDATA%\InferenceBrain", text)
             self.assertIn(r"%LOCALAPPDATA%\inference-brain", text)
+            self.assertIn(r"%APPDATA%\inference-brain", text)
 
 
 if __name__ == "__main__":

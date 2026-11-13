@@ -1177,11 +1177,11 @@ application data", which removes only the window's web data (`%APPDATA%` and `%L
 `\io.github.mgeldi.inference-brain`). `hooks.nsh` replaces MUI2's `MUI_UNPAGE_CONFIRM` macro with a
 wrapper around the template's show function: the box is relabelled "Also delete models, engines and
 settings", and a note under it says that models, engines and logs stay in
-`%LOCALAPPDATA%\InferenceBrain`, settings in `%LOCALAPPDATA%\inference-brain` and the gateway key in
-the Credential Manager. Ticked, the hook's `NSIS_HOOK_POSTUNINSTALL` also removes exactly those two
-folders (`RMDir /r`); an update (`/UPDATE`) or a silent run never does, since the box is off by
+`%LOCALAPPDATA%\InferenceBrain`, settings in `%LOCALAPPDATA%\inference-brain` and
+`%APPDATA%\inference-brain` (the user catalog) and the gateway key in the Credential Manager.
+Ticked, the hook's `NSIS_HOOK_POSTUNINSTALL` also removes exactly those three folders (`RMDir /r`); an update (`/UPDATE`) or a silent run never does, since the box is off by
 default. The Credential Manager entries are never removed, and a model file registered from another
-folder is not inside either folder. `tests/test_desktop_config.py` pins the two paths and the guard.
+folder is not inside any of them. `tests/test_desktop_config.py` pins the three paths and the guard.
 
 **Languages and artwork.** The installer and the uninstaller speak English and German
 (`languages: ["English", "German"]`, `displayLanguageSelector: false`): Windows' display language
