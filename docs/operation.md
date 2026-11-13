@@ -147,7 +147,7 @@ its exit status alone. A daemon the app only attached to leaves no handle and no
 trust, so it is told by its missed pings, with no status or reason.
 
 The desktop window starts a daemon it started itself **again** when that daemon exits with a
-failure (killed, crashed; WIN-229): at once the first time, then no sooner than 5 seconds after
+failure (killed, crashed): at once the first time, then no sooner than 5 seconds after
 the last try, and at most 3 starts within 5 minutes. A daemon that keeps dying is left down, the
 window says so once, and its "Start again" stays the way back. A daemon that exits cleanly (a
 shutdown someone asked for, from the window, the tray or a terminal) is a stop and is not started
