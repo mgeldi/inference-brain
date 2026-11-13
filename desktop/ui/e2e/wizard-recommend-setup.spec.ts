@@ -104,8 +104,9 @@ test.describe('the chain runs to its end', () => {
     await shot(page, 'running-en-800x520', { width: 800, height: 520 });
 
     // The chain ended well and started the model: the loading step, with the model it set up.
+    // The running chain is on that step too (WIN-165): its end is the heading without the model's name.
     await expect.poll(() => stepNumber(page), { timeout: 15_000 }).toBe(6);
-    await expect(heading(page)).toHaveText('Setting up');
+    await expect(heading(page)).toHaveText('Setting up', { timeout: 15_000 });
     // The dashboard goes loading and then ready (the fixture's switch): the step offers to go on.
     await expect(primary(page)).toHaveText('Continue', { timeout: 15_000 });
     await primary(page).click();
