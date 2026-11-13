@@ -16,7 +16,7 @@ import { KNOB, availability } from './knobs';
 import type { RailModel, RailPart, VerdictModel } from './rail';
 import type { ModelDetail } from './useModelDetail';
 import { kText } from './words';
-import { MIB_PER_GIB, gbFromMib, placementFromMib, tenthsOf } from '../../lib/size';
+import { MIB_PER_GIB, gbFromMib, gbText, placementFromMib, tenthsOf } from '../../lib/size';
 
 const PARTS: readonly { readonly part: RailPart; readonly kind: RailKind; readonly label: 'weights' | 'cache' | 'engine' | 'other' | 'over' }[] = [
   { part: 'weights', kind: 'weights', label: 'weights' },
@@ -145,13 +145,32 @@ function figureWords(rail: RailModel, i18n: I18n): VerdictWords {
       reason: null,
     };
   }
-  const free = Math.max(0, (rail.capacityMib ?? 0) - rail.usedMib);
+  // The figures the head and the legend say, in tenths: what stays free is the card less the head.
+  // The need is placed on the card less its screen reserve; while other programs hold more than
+  // that reserve, the need and their use pass the card, and the page says so (WIN-301).
+  const [model = 0, other = 0] = tenthsOf([rail.modelMib ?? 0, rail.otherMib]).map((gb) => Math.round(gb * 10));
+  const capacity = tenths(rail.capacityMib ?? 0);
+  const free = capacity - (model + other);
+  const gb = (count: number): string => gbText(i18n, Math.max(0, count) / 10);
+  if (free < 0) {
+    return {
+      state: 'half',
+      statement: t('modelDetail.rail.tight'),
+      meta: t('modelDetail.rail.tightMeta', { need: gb(model), free: gb(capacity - other), total: gb(capacity) }),
+      reason: null,
+    };
+  }
   return {
     state: plan.verdict === 'gpu' ? 'ready' : 'half',
     statement: t('modelDetail.rail.fits'),
-    meta: t('modelDetail.rail.planMeta', { placement, free: gbFromMib(i18n, free) }),
+    meta: t('modelDetail.rail.planMeta', { placement, free: gb(free) }),
     reason: null,
   };
+}
+
+/** A size in MiB as the whole tenths of a GB the page says it with. */
+function tenths(mib: number): number {
+  return Math.round((mib / MIB_PER_GIB) * 10);
 }
 
 function Pools({ rail }: { readonly rail: RailModel }) {

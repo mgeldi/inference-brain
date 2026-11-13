@@ -249,7 +249,25 @@ describe('rail_matches_the_preview_numbers', () => {
     expect(rail.ram).toEqual({ totalMib: 95_846, modelMib: 47_923, otherMib: 29_000 - 8_232 });
     const words = verdictWords(rail, de);
     expect(words.statement).toBe('Passt');
-    expect(words.meta?.replaceAll(NBSP, ' ')).toBe('27,3 GB Grafikkarte · 46,8 GB Arbeitsspeicher · 2,3 GB frei');
+    // What stays free is the card less the head, from the figures the page says: 31,8 − 29,6.
+    expect(words.meta?.replaceAll(NBSP, ' ')).toBe('27,3 GB Grafikkarte · 46,8 GB Arbeitsspeicher · 2,2 GB frei');
+  });
+
+  it('says a need that passes the card beside what other programs hold now is not free now, not "Passt · 0 GB frei" (WIN-301)', async () => {
+    const windows = await loadScenario('windows');
+    if (windows.preview === null) throw new Error('the windows scenario has no preview');
+    // Swift's need is placed on the card less its screen reserve of 2037 MiB; with nothing loaded
+    // the desktop held 2150 MiB, and the page read 31,9 GB on a card of 31,8 with "Passt · 0 GB frei".
+    const shown: ProfilePreview = { ...windows.preview, gpu: { total_mib: 32_607, free_mib: 32_607 - 2_150, held_by_model_mib: null } };
+    const plan = { cardMib: 32_607 - 2_037, ramMib: 47_964, verdict: 'gpu' as const };
+    const rail = railOf(shown, { plan, card: null, ramModelMib: 0, ramOwn: false });
+    const words = verdictWords(rail, de);
+    expect(words.state).toBe('half');
+    expect(words.statement).toBe('Jetzt nicht genug frei');
+    expect(words.meta?.replaceAll(NBSP, ' ')).toBe('braucht 29,9 GB · jetzt 29,7 GB frei · die leere Karte fasst 31,8 GB');
+    // With the desktop inside the reserve the need fits, and what stays free is the card less the head.
+    const quiet = railOf({ ...shown, gpu: { total_mib: 32_607, free_mib: 32_607 - 1_700, held_by_model_mib: null } }, { plan, card: null, ramModelMib: 0 });
+    expect(verdictWords(quiet, de).meta?.replaceAll(NBSP, ' ')).toBe('29,9 GB Grafikkarte · 46,8 GB Arbeitsspeicher · 0,3 GB frei');
   });
 
   it('draws the running model by its share also where the preview has an estimate, as Home does (WIN-293)', () => {
