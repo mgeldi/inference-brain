@@ -1,8 +1,7 @@
 // The toasts: what the store describes, in the window's language, bottom right, newest on top. While
-// a dialog or a side panel is open they stand at the top right instead: the primary buttons of those
-// sit at the bottom right, and a toast must never cover them (WIN-212). In the wizard and on a
-// model's page they stand above the bar that holds the primary buttons: the top right of a model's
-// page holds its own actions (Unload, Start).
+// a dialog or a side panel is open they stand at the top right instead, and on a model's page above
+// its apply bar: the primary buttons of those sit at the bottom right, the page's own in its head at
+// the top right, and a toast must never cover them (WIN-212).
 import { useEffect, useMemo, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 
@@ -121,14 +120,14 @@ export function Toasts() {
   // A refused start's toast goes once the situation it told of is over: the model runs now,
   // or, for a missing engine, its row has its engine again. A model that stopped from outside is over
   // once a model runs again, that one or another: its "Why?" stays on the card and in the events.
-  const stoppedSeen = useRef(new Set<string>());
+  const stoppedSeen = useRef(new Map<string, StopSeen>());
   useEffect(() => {
-    const running = dashboard?.status.state === 'running';
     for (const entry of entries) {
       if (entry.title === 'notice.modelStoppedFromOutside') {
-        // Over once a model runs again after the stop was seen, not while the stale view still runs.
-        if (!running) stoppedSeen.current.add(entry.id);
-        else if (stoppedSeen.current.has(entry.id)) store.dispatch({ kind: 'dismiss', id: entry.id });
+        if (dashboard === null) continue;
+        const { over, seen } = stopOver(stoppedSeen.current.get(entry.id), dashboard.status);
+        stoppedSeen.current.set(entry.id, seen);
+        if (over) store.dispatch({ kind: 'dismiss', id: entry.id });
         continue;
       }
       if (entry.title !== 'models.refused.title' || entry.modelKey === undefined) continue;
@@ -152,10 +151,32 @@ export function Toasts() {
   );
 }
 
+/** What a toast of a model stopped from outside has seen: the stop itself, and the process it was raised beside. */
+export interface StopSeen {
+  readonly stopped: boolean;
+  readonly generation: number | null;
+}
+
+/**
+ * Whether the toast of a model stopped from outside is over: a model runs again after the stop was
+ * seen, or runs as another process than the one the toast was raised beside (a restart the window
+ * saw only as running, WIN-246). A view that still runs the process that stopped is not over: the
+ * dashboard catches up a moment after the notice. Answers what the toast has seen now.
+ */
+export function stopOver(seen: StopSeen | undefined, status: { readonly state: string; readonly process_generation?: number | null }): { readonly over: boolean; readonly seen: StopSeen } {
+  const running = status.state === 'running';
+  const generation = status.process_generation ?? null;
+  const first: StopSeen = seen ?? { stopped: false, generation };
+  const now: StopSeen = { stopped: first.stopped || !running, generation: first.generation };
+  const restarted = generation !== null && first.generation !== null && generation !== first.generation;
+  return { over: running && (now.stopped || restarted), seen: now };
+}
+
 /**
  * Where the toasts stand: at the top right, under the top bar, while a dialog or a side panel is
- * open, whose primary buttons are at the bottom right; above the bar of the wizard and of a model's
- * page, whose head holds the page's own actions at the top right; else at the bottom right.
+ * open, whose primary buttons are at the bottom right; above the bar along the bottom edge of the
+ * wizard and of a model's page (its apply bar), so that neither the bar nor the buttons of the
+ * page's head (Unload, Switch) are covered; else at the bottom right.
  */
 export function toastPlace(pathname: string, aboveBar: boolean, modal: boolean): string {
   if (modal) return 'right-6! top-[calc(var(--ib-topbar-h)+16px)]! bottom-auto!';
