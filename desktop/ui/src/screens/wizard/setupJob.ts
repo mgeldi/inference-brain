@@ -9,6 +9,7 @@ import type { GlyphName } from '../../components/state/glyphs';
 import { NBSP, type I18n } from '../../i18n';
 import { bytesText } from '../models/words';
 import { backendName } from './engineWords';
+import { choicesOf, engineGroupsOf } from './pairs';
 import type { Transfer } from './transfer';
 
 /** A driver job: a job that carries the progress of a setup. */
@@ -79,8 +80,9 @@ export function setupFactOf(jobs: readonly JobSnapshot[]): SetupFact {
 
 /** The pair of the lists that a setup was about: the list the person chooses from may have moved since. */
 export function pairOfSetup(product: Pick<ProductSnapshot, 'pairs'>, setup: SetupProgress): Pair | null {
+  // Every pair the step offers, "More engines" included: a setup of one of those is retried and named too.
   for (const list of product.pairs.lists) {
-    for (const pair of [...(list.top === null ? [] : [list.top]), ...list.alternatives]) {
+    for (const pair of [...choicesOf(list), ...engineGroupsOf(list).flatMap((group) => group.pairs)]) {
       if (pair.id === setup.pair) return pair;
     }
   }

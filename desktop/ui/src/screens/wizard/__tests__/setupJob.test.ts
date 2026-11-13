@@ -94,6 +94,13 @@ describe('where the chain goes after it ended', () => {
     expect(engineNameOf(en, product, setup)).toBe('Strata');
     expect(engineNameOf(en, product, job('begin').setup)).toBe('Engine');
   });
+
+  it('finds a pair of "More engines" too, so its setup is named and can be tried again', () => {
+    const strata = { pairs: fixturePairs('strata'), runtimes: [] };
+    const setup = { ...job('begin').setup, pair: 'gpt-oss-120b' };
+    expect(pairOfSetup(strata, setup)?.backend).toBe('llama-cpp');
+    expect(engineNameOf(en, strata, setup)).toBe('llama.cpp');
+  });
 });
 
 describe('a cancel that asks first', () => {
