@@ -310,7 +310,8 @@ export function SlotsRow({ view }: { readonly view: ExpertView }) {
   const i18n = useI18n();
   const { t } = i18n;
   const gate = view.gate('slots');
-  const slots = slotsOf(view.preview);
+  // A launch that states no count runs the engine's own (llama.cpp: four), which the row knows.
+  const slots = slotsOf(view.preview) ?? view.detail.row.effective_slots;
   const perSlot = perSlotOf(view.preview);
   const policy = slotPolicyOf(view.preview);
   const off = !usable(gate) || view.busy;

@@ -1342,9 +1342,17 @@ fn counting(decl: &KnobDecl, found: &[(usize, usize, Option<String>)]) -> Vec<us
 
 /// The command the edited launch runs, in the pieces the window draws: every option with its value
 /// is one span, struck when the command states it again later and that one counts, marked new when
-/// the row's own `args` do not state it.
+/// the row's own `args` do not state it. The command is the one a start runs
+/// (`LaunchPlan::started`: the decorations and the private port behind the gateway), not the
+/// catalog's rendering, so the page states what the start line states (WIN-215).
 fn arg_spans(parts: &Built<'_>) -> Vec<ArgSpan> {
-    let args = parts.plan.built().args.as_slice();
+    let started = crate::inference_gateway::private_port(parts.plan.built().port)
+        .map(|backend_port| parts.plan.started(backend_port));
+    let args = match &started {
+        Ok(plan) => plan.command().args.as_slice(),
+        // A row on port 0 has no private port: its rendering is all there is to show.
+        Err(_) => parts.plan.built().args.as_slice(),
+    };
     let mut taken = vec![false; args.len()];
     let mut spans: Vec<(usize, ArgSpan)> = Vec::new();
     for decl in parts.plan.spec().knobs {

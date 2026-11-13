@@ -175,9 +175,7 @@ pub(super) fn effective_plan(
         LaunchRole::Primary,
     )?;
     let backend_port = private_port(plan.built().port)?;
-    Ok(plan
-        .decorate(&DecorateCtx::default())
-        .physical(backend_port))
+    Ok(plan.started(backend_port))
 }
 
 /// The process `ib launch` runs for `plan`: the backend with its credentials resolved, as the

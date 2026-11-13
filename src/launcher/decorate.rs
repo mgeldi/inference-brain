@@ -54,6 +54,20 @@ impl LaunchPlan {
         if !matches!(role, LaunchRole::Primary | LaunchRole::Foreground) {
             return self.clone();
         }
+        self.decorate_as(role, ctx)
+    }
+
+    /// The command a primary start of this plan runs, as far as the plan alone decides it: the
+    /// decorations of a `Primary` launch with nothing the caller prepares (no conversation or
+    /// stage directory), then the engine listening on `backend_port` behind the gateway. `ib
+    /// dry-run --effective` prints it and the window's model page draws it, so neither states a
+    /// start line the start does not run (WIN-215).
+    pub(crate) fn started(&self, backend_port: Port) -> LaunchPlan {
+        self.decorate_as(LaunchRole::Primary, &DecorateCtx::default())
+            .physical(backend_port)
+    }
+
+    fn decorate_as(&self, role: LaunchRole, ctx: &DecorateCtx) -> LaunchPlan {
         let spec = self.spec();
         let mut command = self.built().clone();
         let mut args = Arguments::take(&mut command);

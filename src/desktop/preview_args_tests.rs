@@ -298,6 +298,30 @@ fn typed_arguments_that_repair_a_row_that_cannot_launch_preview() {
     assert!(preview.identity_change.is_none());
 }
 
+/// WIN-215: the page's effective command said `--port 8081` while the engine listened on the
+/// gateway's private port with `--metrics --host 127.0.0.1`. The command drawn is the one a start
+/// runs (`LaunchPlan::started`).
+#[test]
+fn the_effective_command_is_the_start_line() {
+    let case = Case::new();
+    let preview = profile_preview(&case.source, "plain", &[]).expect("the row previews");
+    let line = preview
+        .effective_args
+        .iter()
+        .filter(|span| !span.struck)
+        .map(|span| span.text.as_str())
+        .collect::<Vec<_>>()
+        .join(" ");
+    let private = crate::inference_gateway::private_port(crate::units::Port::from(18_081))
+        .expect("a private port");
+    assert!(
+        line.ends_with(&format!("--host 127.0.0.1 --port {private}")),
+        "{line}"
+    );
+    assert!(line.contains("--metrics"), "{line}");
+    assert!(!line.contains("--port 18081"), "{line}");
+}
+
 /// WIN-225: a typed option the adapter owns (where the engine listens, the memory, the model file)
 /// was shown as the winner while the start dropped it. The preview refuses it in plain words, and
 /// the same rule refuses its save.
