@@ -147,7 +147,7 @@ export const settingsDe: Catalog['settings'] = {
     lan: 'Im Heimnetz erreichbar',
     lanOff: 'Nein. Nur dieser PC erreicht die Adresse.',
     lanOn: 'Ja. Andere Geräte im Netz erreichen die Adresse mit dem Schlüssel.',
-    lanWhy: 'Das legen die Rohargumente des Modells fest: Mit --host 0.0.0.0 erreichen andere Geräte im Heimnetz die Adresse, mit dem Schlüssel; ohne die Option bleibt sie auf diesem PC.',
+    lanHow: 'Festgelegt in den Rohargumenten des Modells: --host 0.0.0.0 öffnet die Adresse fürs Heimnetz, ohne die Option bleibt sie auf diesem PC. Unter Windows fragt die Firewall dabei einmal nach der Erlaubnis.',
     stop: {
       title: 'Dienst beenden',
       hint: 'Beendet den Hintergrunddienst und alle Modelle, die er ausführt. Das Fenster bleibt offen; neu starten lässt er sich hier oder beim nächsten Öffnen der App.',

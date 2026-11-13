@@ -226,8 +226,7 @@ export function Connection() {
       <SetRow
         id="connection-lan"
         label={t('settings.connection.lan')}
-        description={known ? (lan ? t('settings.connection.lanOn') : t('settings.connection.lanOff')) : t('settings.common.unknown')}
-        reason={t('settings.connection.lanWhy')}
+        description={`${known ? (lan ? t('settings.connection.lanOn') : t('settings.connection.lanOff')) : t('settings.common.unknown')} ${t('settings.connection.lanHow')}`}
       >
         <Switch
           ariaLabel={t('settings.connection.lan')}

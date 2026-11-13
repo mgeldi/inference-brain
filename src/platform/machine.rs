@@ -128,6 +128,42 @@ pub(crate) fn cpu_name() -> Option<String> {
     None
 }
 
+/// This machine's host name, the name other devices of the home network reach it by:
+/// `gethostname(2)` on Unix, the DNS host name (`GetComputerNameExW`) on Windows. `None` when the
+/// system reports none.
+#[cfg(unix)]
+pub(crate) fn host_name() -> Option<String> {
+    let mut buffer = [0u8; 256];
+    // SAFETY: `buffer` is a live local of the length passed; the call writes at most that many
+    // bytes into it.
+    let code = unsafe { libc::gethostname(buffer.as_mut_ptr().cast(), buffer.len()) };
+    if code != 0 {
+        return None;
+    }
+    let end = buffer.iter().position(|byte| *byte == 0)?;
+    let name = String::from_utf8_lossy(&buffer[..end]).trim().to_owned();
+    (!name.is_empty()).then_some(name)
+}
+
+#[cfg(windows)]
+pub(crate) fn host_name() -> Option<String> {
+    use windows_sys::Win32::System::SystemInformation::{
+        ComputerNameDnsHostname, GetComputerNameExW,
+    };
+    let mut buffer = [0u16; 256];
+    let mut size = crate::units::saturating_u32_from_usize(buffer.len());
+    // SAFETY: `buffer` is a live local whose length in UTF-16 units `size` states; on success the
+    // call writes the name and sets `size` to its length without the terminating NUL.
+    let ok = unsafe { GetComputerNameExW(ComputerNameDnsHostname, buffer.as_mut_ptr(), &mut size) };
+    if ok == 0 {
+        return None;
+    }
+    let name = String::from_utf16_lossy(buffer.get(..usize::try_from(size).ok()?)?)
+        .trim()
+        .to_owned();
+    (!name.is_empty()).then_some(name)
+}
+
 /// The first `model name` of a `cpuinfo` text, its spaces collapsed; `None` for none or an empty one.
 /// Windows has no `cpuinfo`: there the parser exists for its tests only.
 #[cfg(any(unix, test))]

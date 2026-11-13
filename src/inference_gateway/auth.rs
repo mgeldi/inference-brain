@@ -3,8 +3,9 @@
 //! The public port answers whoever can reach its host, so every peer — the clients on this
 //! machine included (R-8) — presents the token in `Authorization: Bearer <token>`, and the
 //! request's `Host` must name an address of the port: the bound host, a loopback name, the
-//! `host:port` form, or an entry of `[settings].gateway_allowed_hosts`. A `Host` that names
-//! none is 403 `host_forbidden`: the DNS-rebinding rule, stated against the HTTP/1.1-only gate,
+//! `host:port` form, or an entry of `[settings].gateway_allowed_hosts`; a port bound beyond the
+//! loopback (`0.0.0.0`, a LAN address) is also reached by the machine's own interface addresses
+//! and its host name (`lan`). A `Host` that names none is 403 `host_forbidden`: the DNS-rebinding rule, stated against the HTTP/1.1-only gate,
 //! where the header is the whole of what the client claims to be addressed as. A request that
 //! carries an `Origin` (a browser) is held to the same name rule; a request without
 //! one is not refused for that, and the port answers no CORS preflight — `OPTIONS` rides the
@@ -46,6 +47,8 @@
 //! ([`Auth::replace_token`]), and from that moment the old value is refused. The token
 //! sits behind an `RwLock`, a leaf taken for one statement (the compare, the strip, the swap) and
 //! never across I/O or an `.await`.
+
+mod lan;
 
 use super::error::GatewayError;
 use crate::platform::machine::random_bytes;
@@ -305,7 +308,8 @@ impl Auth {
     }
 
     /// The name rule, shared by `Host` and `Origin`: cut to the host, and equal — case-free —
-    /// to the bound host, a loopback name, or one of the `gateway_allowed_hosts` entries. A name
+    /// to the bound host, a loopback name, or one of the `gateway_allowed_hosts` entries; for a
+    /// bind beyond the loopback also an address or the host name of this machine. A name
     /// that is empty matches **nothing**: it is the shape of a value that is not a host
     /// at all — an empty header, a bracketed value with text behind the `]`, a catalog entry of
     /// spaces — and an empty bound host or entry must not make it an address of this port.
@@ -317,9 +321,15 @@ impl Auth {
         if is_loopback_name(name) || name.eq_ignore_ascii_case(host_name(bound_host)) {
             return true;
         }
-        self.allowed_hosts
+        if self
+            .allowed_hosts
             .iter()
             .any(|entry| name.eq_ignore_ascii_case(host_name(entry)))
+        {
+            return true;
+        }
+        // A port bound beyond the loopback is reached by the machine's own network names.
+        !is_loopback_bind(host_name(bound_host)) && lan::names_this_machine(name)
     }
 }
 
@@ -590,6 +600,48 @@ mod tests {
             );
         }
         assert!(auth.host_allowed(b"brain.local:9", "brain.local"));
+    }
+
+    /// A port bound to every interface ("Im Heimnetz erreichbar") is reached from the network by
+    /// this machine's own names, with the key; a loopback port is not, and a foreign name is
+    /// refused on both (the DNS-rebinding rule).
+    #[test]
+    fn a_port_bound_beyond_the_loopback_answers_to_the_machines_own_names() {
+        let auth = auth();
+        let with_host = |host: &str| {
+            headers(&[
+                ("authorization", &format!("Bearer {SECRET}")),
+                ("host", host),
+            ])
+        };
+        let mut own = Vec::new();
+        if let Some(name) = crate::platform::machine::host_name() {
+            own.push(format!("{name}:8081"));
+        }
+        if let Some(lan) = lan::tests::outbound_address() {
+            own.push(match lan {
+                IpAddr::V4(ip) => format!("{ip}:8081"),
+                IpAddr::V6(ip) => format!("[{ip}]:8081"),
+            });
+        }
+        for host in &own {
+            assert_eq!(auth.check(&with_host(host), "0.0.0.0"), Ok(()), "{host}");
+            assert_eq!(auth.check(&with_host(host), "::"), Ok(()), "{host}");
+            assert_eq!(
+                auth.check(&with_host(host), "127.0.0.1"),
+                Err(AuthRefusal::Host),
+                "{host} on a loopback port"
+            );
+        }
+        for foreign in ["evil.example:8081", "192.0.2.1:8081"] {
+            assert_eq!(
+                auth.check(&with_host(foreign), "0.0.0.0"),
+                Err(AuthRefusal::Host),
+                "{foreign}"
+            );
+        }
+        let no_key = headers(&[("host", "127.0.0.1:8081")]);
+        assert_eq!(auth.check(&no_key, "0.0.0.0"), Err(AuthRefusal::Token));
     }
 
     #[test]

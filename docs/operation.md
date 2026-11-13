@@ -1541,7 +1541,9 @@ is constant time over the whole presented value, the length difference included.
   the backend is not this port's client. Every other value the client sent
   reaches the backend unchanged.
 - **The `Host` must name an address of the port** — the bound host, a loopback
-  name, the `host:port` form, or an entry of `[settings].gateway_allowed_hosts`
+  name, the `host:port` form, or an entry of `[settings].gateway_allowed_hosts`;
+  a port bound beyond the loopback (`0.0.0.0`, the home network) also answers
+  to this machine's interface addresses, its host name and `<host name>.local`
   — else 403 `host_forbidden`: the DNS-rebinding protection, stated against the
   HTTP/1.1-only gate. Exactly one `Host` value and at most one `Origin` are
   allowed: a second value is read by no rule and would reach the backend

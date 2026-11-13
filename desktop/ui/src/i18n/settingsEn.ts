@@ -146,7 +146,7 @@ export const settings = {
     lan: 'Reachable from the home network',
     lanOff: 'No. Only this PC reaches the address.',
     lanOn: 'Yes. Other devices on the network reach the address with the key.',
-    lanWhy: 'set in the raw arguments of the model: --host 0.0.0.0 makes the address reachable from the home network, with the key; without it the address stays on this PC.',
+    lanHow: 'Set in the raw arguments of the model: --host 0.0.0.0 opens the address to the home network; without it the address stays on this PC. On Windows, the firewall asks once for permission.',
     stop: {
       title: 'Stop the service',
       hint: 'Stops the background service and every model it runs. The window stays open; start it again from here or by opening the app.',
