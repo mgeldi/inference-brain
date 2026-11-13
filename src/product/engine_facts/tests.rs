@@ -415,6 +415,50 @@ fn a_build_has_answered_here_once_a_model_of_it_holds_output_in_the_speed_histor
 }
 
 #[test]
+fn a_model_answered_when_its_requests_reported_output_or_the_port_counted_it() {
+    // WIN-183 rest: FreeToken gives no decode timings, only the output its requests report, and
+    // vLLM gives no request figures at all; the public port counts the output of both.
+    let profile =
+        |model: &str, decode: u64, reported: u64| crate::model_history::ModelProfileHistory {
+            model: model.into(),
+            profile_id: "p".into(),
+            label: "l".into(),
+            history: crate::model_history::HistoryView {
+                prompt_tps: None,
+                decode_tps: None,
+                prompt_tokens: 0,
+                decode_tokens: decode,
+                prompt_seconds: 0.0,
+                decode_seconds: 0.0,
+                sessions: 1,
+                last_used_ms: None,
+                electricity: crate::electricity::ElectricityTotals {
+                    reported_output_tokens: reported,
+                    ..Default::default()
+                },
+            },
+            peak_vram_mib: None,
+        };
+    let profiles = [
+        profile("swift", 40, 0),
+        profile("freetoken-qwen", 0, 47),
+        profile("never", 0, 0),
+    ];
+    let mut status = crate::protocol::status::StatusDto::default();
+    status.request_telemetry.model = Some("vllm-qwen".into());
+    status.request_telemetry.gateway.completion_tokens = 12;
+
+    let answered = super::answered_models(&profiles, Some(&status));
+
+    assert_eq!(
+        answered.into_iter().collect::<Vec<_>>(),
+        ["freetoken-qwen", "swift", "vllm-qwen"]
+    );
+    status.request_telemetry.gateway.completion_tokens = 0;
+    assert!(!super::answered_models(&profiles, Some(&status)).contains("vllm-qwen"));
+}
+
+#[test]
 fn the_tried_versions_are_the_pin_and_what_the_spec_qualifies() {
     assert_eq!(
         verification::tried(BackendKind::LlamaCpp, Some(pin())),

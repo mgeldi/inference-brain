@@ -157,6 +157,33 @@ pub struct EngineBuildFact {
     pub answered_here: bool,
 }
 
+/// The catalog keys that have answered on this PC (WIN-183): a profile of the speed history with
+/// output tokens — the engine's decode figures, or the output its requests reported
+/// (`reported_output_tokens`), which is all an engine without decode timings gives (FreeToken) —
+/// and the loaded model whose answers the public port counted output tokens of since the daemon
+/// started (`request_telemetry.gateway`), which is all an engine that gives no request figures has
+/// (vLLM).
+pub(crate) fn answered_models(
+    profiles: &[crate::model_history::ModelProfileHistory],
+    status: Option<&crate::protocol::status::StatusDto>,
+) -> std::collections::BTreeSet<String> {
+    let mut answered: std::collections::BTreeSet<String> = profiles
+        .iter()
+        .filter(|profile| {
+            profile.history.decode_tokens > 0
+                || profile.history.electricity.reported_output_tokens > 0
+        })
+        .map(|profile| profile.model.clone())
+        .collect();
+    if let Some(telemetry) = status.map(|status| &status.request_telemetry)
+        && telemetry.gateway.completion_tokens > 0
+        && let Some(model) = &telemetry.model
+    {
+        answered.insert(model.clone());
+    }
+    answered
+}
+
 /// The runtimes on which a model of `models` has answered on this PC: `answered` names the catalog
 /// keys the speed history holds output tokens of, and a row of one of them runs on its runtime.
 pub(crate) fn answered_runtimes<'a>(

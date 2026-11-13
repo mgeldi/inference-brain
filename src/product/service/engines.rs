@@ -42,8 +42,8 @@ use crate::clock;
 use crate::platform::fs::{Mode, write_atomic};
 use crate::platform::paths::is_test_process;
 use crate::product::engine_facts::{
-    EngineFacts, FeedDocument, FeedError, LlamaReleases, answered_runtimes, check_releases,
-    document_path, read_document,
+    EngineFacts, FeedDocument, FeedError, LlamaReleases, answered_models, answered_runtimes,
+    check_releases, document_path, read_document,
 };
 use crate::product::{ProductError, storage};
 use crate::sync::LockExt;
@@ -82,12 +82,13 @@ impl ProductService {
         if offers {
             self.start_release_check();
         }
-        let (runtimes, hardware, models) = {
+        let (runtimes, hardware, models, status) = {
             let snapshot = self.inner.snapshot.lock_recover();
             (
                 snapshot.runtimes.clone(),
                 snapshot.hardware.clone(),
                 snapshot.catalog.models.clone(),
+                snapshot.status.clone(),
             )
         };
         let mut facts = self.inner.engines.facts(&runtimes, &hardware, offers);
@@ -96,11 +97,11 @@ impl ProductService {
         // it, read without its writer's lock; a history that is not there says nothing.
         let history = crate::model_history::history_path(&self.inner.paths.logs);
         let profiles = crate::model_history::read_profiles(&history).unwrap_or_default();
-        let answered = profiles
-            .iter()
-            .filter(|profile| profile.history.decode_tokens > 0)
-            .map(|profile| profile.model.as_str());
-        let answered = answered_runtimes(&models, answered);
+        let status = status.and_then(|status| {
+            serde_json::from_value::<crate::protocol::status::StatusDto>(status).ok()
+        });
+        let answered = answered_models(&profiles, status.as_ref());
+        let answered = answered_runtimes(&models, answered.iter().map(String::as_str));
         for build in &mut facts.builds {
             build.answered_here = answered.contains(&build.runtime_id);
         }
