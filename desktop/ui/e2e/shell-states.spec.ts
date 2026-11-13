@@ -189,7 +189,7 @@ test.describe('the palette', () => {
     const input = dialog.getByRole('combobox');
     await expect(dialog).toBeVisible();
     await expect(input).toBeFocused();
-    await expect(dialog.getByRole('option')).toHaveCount(7 + 8);
+    await expect(dialog.getByRole('option')).toHaveCount(8 + 8);
     await settled(page);
     expect(await seriousViolations(page)).toEqual([]);
 
@@ -245,10 +245,28 @@ test.describe('the palette', () => {
     await expect(dialog.getByRole('status')).toHaveText('0 results');
   });
 
+  test('leads back to the recommendation after the first setup, from the palette and from Models (WIN-170)', async ({ page }) => {
+    await open(page, 'scenario=ready&lang=de');
+    await page.keyboard.press('Control+k');
+    const dialog = page.getByRole('dialog');
+    await dialog.getByRole('combobox').fill('Einricht');
+    await expect(dialog.getByRole('option')).toHaveText([/^Empfehlung für diesen PC/]);
+    await page.keyboard.press('Enter');
+    expect(await hash(page)).toBe('#/wizard');
+    await expect(page.getByRole('navigation', { name: 'Schritte der Einrichtung' }).locator('[aria-current="step"]')).toContainText('Empfehlung');
+
+    await page.evaluate(() => {
+      window.location.hash = '#/models';
+    });
+    await page.locator('[data-slot="open-recommendation"]').click();
+    expect(await hash(page)).toBe('#/wizard');
+    await expect(page.getByRole('navigation', { name: 'Schritte der Einrichtung' }).locator('[aria-current="step"]')).toContainText('Empfehlung');
+  });
+
   test('keeps a long catalog short and lists no models while the daemon is gone', async ({ page }) => {
     await open(page, 'scenario=many-models&lang=en');
     await page.keyboard.press('Control+k');
-    await expect(page.getByRole('dialog').getByRole('option')).toHaveCount(7 + 8);
+    await expect(page.getByRole('dialog').getByRole('option')).toHaveCount(8 + 8);
     await page.getByRole('combobox').fill('a');
     expect(await page.getByRole('dialog').getByRole('option').count()).toBeLessThanOrEqual(6 + 40);
     await page.keyboard.press('Escape');
@@ -256,7 +274,7 @@ test.describe('the palette', () => {
     await open(page, 'scenario=daemon-gone&lang=en');
     await page.keyboard.press('Control+k');
     const dialog = page.getByRole('dialog');
-    await expect(dialog.getByRole('option')).toHaveCount(7);
+    await expect(dialog.getByRole('option')).toHaveCount(8);
     await expect(dialog).toContainText('Models are not listed while the background service is not answering.');
   });
 

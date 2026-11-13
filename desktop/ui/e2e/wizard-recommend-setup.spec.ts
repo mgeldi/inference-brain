@@ -294,7 +294,8 @@ test.describe('the window closed and opened again', () => {
     await page.evaluate(() => {
       window.location.hash = '#/wizard';
     });
-    await expect.poll(() => stepNumber(page)).toBe(2);
+    // The running chain is the download and the start: the list marks "Load" (WIN-165).
+    await expect.poll(() => stepNumber(page)).toBe(6);
     await expect(heading(page)).toHaveText(`Setting up ${TOP}`);
     await expect(row(page, 'engine')).toContainText('Strata 0.9.2 · installed');
     await expect(row(page, 'model')).toContainText(/Downloading · |Downloaded and added/);
