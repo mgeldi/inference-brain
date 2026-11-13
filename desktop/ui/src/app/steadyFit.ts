@@ -7,9 +7,13 @@
 // as served. A verdict the daemon serves again replaces the kept one at once.
 import type { Dashboard, ModelRow } from '../api';
 
-/** `next`, with the verdict of `previous` on each row that `next` serves without one. */
-export function withSteadyFits(next: Dashboard, previous: Dashboard | null): Dashboard {
-  if (previous === null) return next;
+/**
+ * `next`, with the verdict of `previous` on each row that `next` serves without one, while a model
+ * loads (`loading`: the moment the verdicts go missing). Outside a load, a list without verdicts is
+ * what the daemon says (an older daemon judges nothing) and is read as served.
+ */
+export function withSteadyFits(next: Dashboard, previous: Dashboard | null, loading: boolean): Dashboard {
+  if (previous === null || !loading) return next;
   const before = new Map(previous.models.models.map((row) => [row.key, row]));
   const models = next.models.models.map((row) => {
     const last = before.get(row.key);

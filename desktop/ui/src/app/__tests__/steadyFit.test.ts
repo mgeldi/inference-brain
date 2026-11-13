@@ -23,20 +23,23 @@ describe('a verdict that is being worked out again', () => {
     const judged = before.models.models.find((row) => row.fit !== null && row.fit.verdict !== 'unknown');
     if (judged === undefined) throw new Error('the scenario judges a row');
     const loading = withRows(before, (row) => ({ ...row, fit: null }));
-    const kept = withSteadyFits(loading, before);
+    const kept = withSteadyFits(loading, before, true);
     expect(kept.models.models.find((row) => row.key === judged.key)?.fit).toEqual(judged.fit);
 
     const unknown = withRows(before, (row) => (row.fit === null ? row : { ...row, fit: { ...row.fit, verdict: 'unknown' } }));
-    expect(withSteadyFits(unknown, before).models.models.find((row) => row.key === judged.key)?.fit).toEqual(judged.fit);
+    expect(withSteadyFits(unknown, before, true).models.models.find((row) => row.key === judged.key)?.fit).toEqual(judged.fit);
 
     // A new verdict replaces it at once, and a row whose file changed reads as served.
-    expect(withSteadyFits(before, kept)).toBe(before);
+    expect(withSteadyFits(before, kept, true)).toBe(before);
     const replaced = withRows(loading, (row) => (row.key === judged.key ? { ...row, artifact_bytes: (row.artifact_bytes ?? 0) + 1 } : row));
-    expect(withSteadyFits(replaced, before).models.models.find((row) => row.key === judged.key)?.fit).toBeNull();
+    expect(withSteadyFits(replaced, before, true).models.models.find((row) => row.key === judged.key)?.fit).toBeNull();
   });
 
-  it('leaves the first sample as it came', async () => {
+  it('leaves the first sample as it came, and a list without verdicts outside a load', async () => {
     const first = await ready();
-    expect(withSteadyFits(first, null)).toBe(first);
+    expect(withSteadyFits(first, null, true)).toBe(first);
+    // An older daemon judges nothing: outside a load that is what it says.
+    const unjudged = withRows(first, (row) => ({ ...row, fit: null }));
+    expect(withSteadyFits(unjudged, first, false)).toBe(unjudged);
   });
 });

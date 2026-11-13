@@ -17,7 +17,11 @@ import type {
 import type { MessageKey } from '../i18n';
 import type { PreflightFacts } from '../api/preflight';
 import { DownloadResultSchema, type AddedRow } from '../api/huggingface';
+import { liveStateOf, type LiveKind } from './liveState';
 import { withSteadyFits } from './steadyFit';
+
+/** The live states in which a model is on its way up: the moment the daemon serves its list without verdicts. */
+const LOADING: readonly LiveKind[] = ['loading', 'restoring'];
 import { missingValues } from './toastWords';
 
 /** What the window knows about the daemon: the shell's word, or nothing yet. */
@@ -273,7 +277,7 @@ export function reduce(state: AppState, action: Action): AppState {
       return {
         ...state,
         // A row served without a verdict for a moment (a model loading) keeps its last one (WIN-163).
-        dashboard: withSteadyFits(action.dashboard, state.dashboard),
+        dashboard: withSteadyFits(action.dashboard, state.dashboard, LOADING.includes(liveStateOf({ connection: state.connection, dashboard: action.dashboard, product: state.product }).kind)),
         connection: state.connection === 'unknown' ? 'connected' : state.connection,
       };
     case 'product':
