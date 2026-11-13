@@ -205,12 +205,12 @@ fn notes_of(
 /// vLLM's tool-call parser for a model family, first match wins (WIN-196). Without one, vLLM
 /// answers every request that carries `tools` with a 400, `tool_choice` or not; with one it
 /// returns `tool_calls` as llama.cpp does from the model's own template. The words are vLLM's
-/// parser names; the families are the ones whose parser vLLM documents.
+/// parser names; the families are the ones whose parser vLLM documents. Plain Qwen and its
+/// relatives are not in it: vLLM's parser for them bears the name this repository may not carry
+/// (`tests/test_repository_boundary.py`), so their rows state the two options in `args`.
 const TOOL_PARSERS: &[(&str, &str)] = &[
     ("qwen3-coder", "qwen3_coder"),
     ("qwen3coder", "qwen3_coder"),
-    ("qwen", "hermes"),
-    ("hermes", "hermes"),
     ("llama-3", "llama3_json"),
     ("llama3", "llama3_json"),
     ("mistral", "mistral"),

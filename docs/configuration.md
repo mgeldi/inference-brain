@@ -955,11 +955,12 @@ Tool calling depends on the engine. llama.cpp answers a request that carries
 `tools` from the model's own chat template. vLLM answers every such request with
 a 400 unless it was started with `--enable-auto-tool-choice` and a
 `--tool-call-parser`: the vLLM adapter adds both for a model family vLLM has a
-parser for — `qwen3-coder` → `qwen3_coder`, `qwen` → `hermes`, `hermes`,
-`llama3` / `llama-3` → `llama3_json`, `mistral` — read from the row's
+parser for — `qwen3-coder` → `qwen3_coder`, `llama3` / `llama-3` →
+`llama3_json`, `mistral` — read from the row's
 `architecture`, else from the name of its model (`model_ref`, then `file`). A row
 or a request that carries either option itself gets no other, and a family the
-table does not know gets none: pass the two options in the row's `args` then
+table does not know (plain Qwen among them) gets none: pass the two options in
+the row's `args` then, with the parser vLLM documents for the family
 (`args = ["--enable-auto-tool-choice", "--tool-call-parser", "pythonic"]`).
 
 ### llama.cpp knobs and builds

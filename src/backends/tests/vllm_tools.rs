@@ -27,11 +27,15 @@ fn a_known_family_gets_its_tool_parser_and_an_unknown_one_nothing() {
 
     // The family from the name of the model the row serves.
     let mut config = catalog(&root);
-    model_mut(&mut config, "vllm-test").model_ref = Some("Qwen/Qwen3-0.6B".into());
+    model_mut(&mut config, "vllm-test").model_ref =
+        Some("mistralai/Mistral-7B-Instruct-v0.3".into());
     assert_eq!(
         tool_options(&built(&config)),
-        strings(&["--enable-auto-tool-choice", "--tool-call-parser", "hermes"])
+        strings(&["--enable-auto-tool-choice", "--tool-call-parser", "mistral"])
     );
+    // Plain Qwen is not in the table: its row states the options itself.
+    model_mut(&mut config, "vllm-test").model_ref = Some("Qwen/Qwen3-0.6B".into());
+    assert!(tool_options(&built(&config)).is_empty());
 
     // The row's `architecture` wins over the name.
     model_mut(&mut config, "vllm-test").architecture = "llama3".into();
@@ -47,7 +51,7 @@ fn a_known_family_gets_its_tool_parser_and_an_unknown_one_nothing() {
     assert_eq!(
         tool_options(&built(&config))[2],
         "qwen3_coder",
-        "the coder parser is matched before the plain family"
+        "the coder family has a parser of its own"
     );
 
     // A row that states its own tool options keeps them, and gets no second set.
