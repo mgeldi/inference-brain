@@ -25,8 +25,8 @@ interface RemoveModelDialogProps {
 export function RemoveModelDialog({ item, onRemove, onClose, onCloseAutoFocus }: RemoveModelDialogProps) {
   const i18n = useI18n();
   const { t } = i18n;
-  const args = useAppState((state) => catalogArgsOf(state.product, item.key));
-  const file = deletableFile(item, args);
+  const product = useAppState((state) => state.product);
+  const file = deletableFile(item, catalogArgsOf(product, item.key));
   const [deleteFile, setDeleteFile] = useState(false);
   const [busy, setBusy] = useState(false);
   const [refusal, setRefusal] = useState<string | null>(null);
