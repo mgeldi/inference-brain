@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { ProductSnapshot } from '../../../api';
 import { loadScenario } from '../../../api/fixtureData';
-import { GGUF, unreadingEngine } from '../readers';
+import { GGUF, pickFor, unreadingEngine } from '../readers';
 
 // R2-1 (F-b, the small part): a file the wizard adds goes to the engine that is set up. When that
 // engine cannot start it as it is, the step says so before Loading does. A model that is already a row
@@ -43,5 +43,25 @@ describe('the engine a file that the wizard adds would be handed to, when it can
     expect(unreadingEngine(base, 'safetensors')).toBe('strata');
     const reading = { ...base, support: base.support.map((entry) => (entry.backend === 'strata' ? { ...entry, model_formats: ['safetensors'] } : entry)) };
     expect(unreadingEngine(reading, 'safetensors')).toBeNull();
+  });
+});
+
+describe('what "Choose" asks for after an engine was chosen', () => {
+  const support = [
+    { backend: 'llama-cpp', model_formats: ['gguf'] },
+    { backend: 'vllm', model_formats: ['hf_directory'] },
+    { backend: 'freetoken', model_formats: ['hf_directory', 'ftw_directory'] },
+    { backend: 'ninfer', model_formats: ['ninfer_artifact'] },
+  ];
+
+  it('is a GGUF file with no engine chosen or for an engine that reads one', () => {
+    expect(pickFor({ support }, null)).toBe('gguf');
+    expect(pickFor({ support }, 'llama-cpp')).toBe('gguf');
+  });
+
+  it('is a .ninfer file for NInfer and a model folder for vLLM and FreeToken', () => {
+    expect(pickFor({ support }, 'ninfer')).toBe('ninfer');
+    expect(pickFor({ support }, 'vllm')).toBe('folder');
+    expect(pickFor({ support }, 'freetoken')).toBe('folder');
   });
 });

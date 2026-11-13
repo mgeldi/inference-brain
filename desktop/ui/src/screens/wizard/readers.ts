@@ -4,10 +4,23 @@
 // catalog is never judged by its extension: it was configured for its engine, with whatever that engine
 // needs (Strata's pack among them). Pure, no words.
 import type { ProductSnapshot } from '../../api';
-import { readsFormat } from '../models/addModel';
+import { readsFormat, type FormatSupport } from '../models/addModel';
 
 /** The format of the files the wizard adds and offers: GGUF. */
 export const GGUF = 'gguf';
+
+/** What "Choose" asks for: a GGUF file, a NInfer artifact, or a model folder. */
+export type PickKind = 'gguf' | 'ninfer' | 'folder';
+
+/**
+ * What the picker of the model step asks for when the person chose `engine`: a GGUF file for an
+ * engine that reads one (and while no engine was chosen), a `.ninfer` artifact for NInfer, and a
+ * model folder for an engine that reads the Hugging Face layout (vLLM, FreeToken).
+ */
+export function pickFor(product: { readonly support: readonly FormatSupport[] }, engine: string | null): PickKind {
+  if (engine === null || readsFormat(product.support, engine, GGUF)) return 'gguf';
+  return readsFormat(product.support, engine, 'ninfer_artifact') ? 'ninfer' : 'folder';
+}
 
 /**
  * The engine a file of `format` that the wizard adds would be handed to, when it cannot read it as it

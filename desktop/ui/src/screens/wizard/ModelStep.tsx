@@ -2,6 +2,8 @@
 // PC) and the models already here, each with the bar every model of the app has. "Choose a file"
 // adds any GGUF file in place; it works without a single suggestion, and it is the way to use one
 // whose file is not here yet. The Hugging Face search of a later step gets its place beside it.
+// After the engine step the pairs of the chosen engine come first (`EnginePairs`), or a sentence that
+// there is none, and "Choose" asks for what that engine reads: a GGUF file, a `.ninfer` file or a folder.
 import { File, Search } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
@@ -33,7 +35,8 @@ import { modelsFound } from './found';
 import { HuggingFaceCard } from './HuggingFaceCard';
 import type { Nav } from './nav';
 import { backendName } from './engineWords';
-import { GGUF, unreadingEngine } from './readers';
+import { EnginePairs } from './EnginePairs';
+import { GGUF, pickFor, unreadingEngine, type PickKind } from './readers';
 import { StepHead, StepShell } from './StepShell';
 import { useSuggestions } from './useWizardData';
 import { WaitFailure } from './WaitFailure';
@@ -132,8 +135,18 @@ function EntryCard({ entry, item, selected, markGb, gpuMib, onSelect, onGet, get
   );
 }
 
-/** The row that adds a file in place, and tells what was found on this PC. */
-function ChooseFile({ product, found, onAdded }: { readonly product: ProductSnapshot; readonly found: number; readonly onAdded: (key: string) => void }) {
+/** What the picker offers for each kind: its filter (none for a folder) and the words of the row. */
+const PICK = {
+  gguf: { extensions: ['gguf'], body: 'wizard.model.choose.body', button: 'wizard.model.choose.button' },
+  ninfer: { extensions: ['ninfer'], body: 'wizard.model.choose.bodyNinfer', button: 'wizard.model.choose.button' },
+  folder: { extensions: null, body: 'wizard.model.choose.bodyFolder', button: 'wizard.model.choose.buttonFolder' },
+} as const satisfies Record<PickKind, unknown>;
+
+/**
+ * The row that adds a file or a folder in place, and tells what was found on this PC. With an engine
+ * chosen it asks for what that engine reads and hands it to that engine.
+ */
+function ChooseFile({ product, found, engine, onAdded }: { readonly product: ProductSnapshot; readonly found: number; readonly engine: string | null; readonly onAdded: (key: string) => void }) {
   const i18n = useI18n();
   const { t, tn } = i18n;
   const api = useApi();
@@ -149,24 +162,31 @@ function ChooseFile({ product, found, onAdded }: { readonly product: ProductSnap
     };
   }, []);
   const noEngine = product.runtimes.length === 0;
-  const body = [t('wizard.model.choose.body'), ...(found === 0 ? [] : [tn('wizard.model.choose.found', found)]), ...(noEngine ? [t('wizard.model.choose.noEngine')] : [])].join(SPACE);
+  const kind = pickFor(product, engine);
+  const pick = PICK[kind];
+  const body = [t(pick.body), ...(found === 0 ? [] : [tn('wizard.model.choose.found', found)]), ...(noEngine ? [t('wizard.model.choose.noEngine')] : [])].join(SPACE);
 
   const choose = async (): Promise<void> => {
     const modelDir = modelsFolderOf(product);
-    const path = await api.pickPath('file', {
-      ...(modelDir ? { defaultPath: modelDir } : {}),
-      filters: [{ name: 'GGUF', extensions: ['gguf'] }, { name: t('models.addSheet.allFiles'), extensions: ['*'] }],
-    }).catch(() => null);
+    const path = await api
+      .pickPath(pick.extensions === null ? 'folder' : 'file', {
+        ...(modelDir ? { defaultPath: modelDir } : {}),
+        ...(pick.extensions === null
+          ? {}
+          : { filters: [{ name: pick.extensions[0].toUpperCase(), extensions: [...pick.extensions] }, { name: t('models.addSheet.allFiles'), extensions: ['*'] }] }),
+      })
+      .catch(() => null);
     if (path === null || !alive()) return;
     // A file is handed to the engine that is set up: one that cannot start it as it is is told now, not at Loading.
     const format = extensionOf(path);
-    const unreading = format === null ? null : unreadingEngine(product, format);
+    const unreading = format === null || engine !== null ? null : unreadingEngine(product, format);
     if (unreading !== null) {
       setFailure(t('wizard.model.cannotRead', { engine: backendName(i18n, unreading) }));
       return;
     }
     const name = nameFrom(path);
-    const form = { path, name, runtimeId: runtimeFor(path, product.runtimes, product.support) ?? '', context: DEFAULT_CONTEXT };
+    const chosenRuntime = engine === null ? undefined : product.runtimes.find((runtime) => runtime.backend === engine)?.id;
+    const form = { path, name, runtimeId: chosenRuntime ?? runtimeFor(path, product.runtimes, product.support) ?? '', context: DEFAULT_CONTEXT };
     const draft = draftOf(form, product.runtimes, new Set(product.catalog.models.map((model) => model.key)));
     if (draft === null) {
       setFailure(t('wizard.model.choose.failedNone'));
@@ -193,7 +213,7 @@ function ChooseFile({ product, found, onAdded }: { readonly product: ProductSnap
           if (!busy) void choose();
         }}
       >
-        {busy ? t('wizard.model.choose.busy') : t('wizard.model.choose.button')}
+        {busy ? t('wizard.model.choose.busy') : t(pick.button)}
       </Button>
       <span className="col-start-2 text-xs leading-[18px] text-fg-3">{body}</span>
       {failure === null ? null : <p role="alert" className="col-[2/4] m-0 mt-1 text-xs text-bad-fg">{failure}</p>}
@@ -290,7 +310,8 @@ export function ModelStep({ product, nav }: { readonly product: ProductSnapshot;
     if (reveal > 0) panel.current?.scrollIntoView({ block: 'start' });
   }, [reveal]);
   // Files the wizard adds are handed to the engine that is set up: say so when it cannot start them as they are.
-  const unreading = unreadingEngine(product, GGUF);
+  // With an engine chosen the picker asks for what that engine reads, so nothing is handed to another.
+  const unreading = nav.engine === null ? unreadingEngine(product, GGUF) : null;
   const reason = pending === null ? t('wizard.model.needChoice') : t('wizard.model.appearing');
   // A row that was added is listed by the background service, which starts by itself with the first
   // model; the wait for it has an end.
@@ -326,6 +347,7 @@ export function ModelStep({ product, nav }: { readonly product: ProductSnapshot;
           </Button>
         </div>
       )}
+      {nav.engine === null ? null : <EnginePairs product={product} engine={nav.engine} onSetUp={nav.choosePair} />}
       {suggestions.state === 'loading' ? (
         <Skeleton aria-busy="true" className="h-44 w-full" />
       ) : entries.length === 0 ? (
@@ -349,7 +371,7 @@ export function ModelStep({ product, nav }: { readonly product: ProductSnapshot;
         }}
         frame={panel}
       />
-      <ChooseFile product={product} found={found} onAdded={setPending} />
+      <ChooseFile product={product} found={found} engine={nav.engine} onAdded={setPending} />
     </StepShell>
   );
 }

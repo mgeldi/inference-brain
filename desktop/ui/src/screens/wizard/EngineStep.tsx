@@ -322,7 +322,10 @@ export function EngineStep({ product, nav }: { readonly product: ProductSnapshot
     setBusy(false);
     // The product snapshot of the end of the job is in the store: an engine that is there is the step done.
     const after = store.getState().product ?? product;
-    if (after.runtimes.some((runtime) => runtime.backend === target.backend)) nav.next();
+    if (after.runtimes.some((runtime) => runtime.backend === target.backend)) {
+      nav.chooseEngine(target.backend);
+      nav.next();
+    }
   };
   /** Installs the build that would use the graphics card beside the one that runs on the processor; the old one is kept. */
   const switchBuild = async (target: EngineCard, offer: { readonly variant: string; readonly kept: boolean }): Promise<void> => {
@@ -361,7 +364,11 @@ export function EngineStep({ product, nav }: { readonly product: ProductSnapshot
       install: () => {
         if (card !== null) void install(card);
       },
-      next: nav.next,
+      next: () => {
+        // The model step shows the pairs of the engine the person went on with first.
+        if (chosen !== null) nav.chooseEngine(chosen);
+        nav.next();
+      },
       adopt: () => {
         // The program the scan found for this engine, when it found one, is what the dialog starts with.
         if (chosen !== null) setAdopting({ backend: chosen, program: programs.find((program) => program.backend === chosen)?.path ?? '' });

@@ -23,6 +23,11 @@ export interface Nav {
   /** The engine of the pair the person chose to leave ("Choose manually"), or `null`: the engine step starts on it. */
   readonly engineHint: string | null;
   readonly hintEngine: (backend: string | null) => void;
+  /** The engine the person went on with from the engine step, or `null`: the model step shows its pairs first. */
+  readonly engine: string | null;
+  readonly chooseEngine: (backend: string) => void;
+  /** Opens the recommendation with this pair chosen, so that its one button sets it up. */
+  readonly choosePair: (id: string) => void;
   readonly scan: Scan;
   readonly starter: Starter;
   readonly setup: SetupLedger;

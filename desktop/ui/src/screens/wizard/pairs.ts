@@ -58,6 +58,25 @@ export function engineGroupsOf(list: PurposeList): readonly EngineGroup[] {
   });
 }
 
+/**
+ * The pairs the library offers for one engine, over both purposes: its group of the list by engine,
+ * then the overall choices on that engine, each pair once. What the model step shows first after the
+ * person chose that engine; empty when the library has no pair for it on this PC.
+ */
+export function pairsOfEngine(product: { readonly pairs: { readonly lists: readonly PurposeList[] } }, backend: string): readonly Pair[] {
+  const seen = new Set<string>();
+  return product.pairs.lists
+    .flatMap((list) => [
+      ...(list.by_engine ?? []).filter((entry) => entry.backend === backend).flatMap((entry) => [entry.top, ...entry.alternatives]),
+      ...choicesOf(list).filter((pair) => pair.backend === backend),
+    ])
+    .filter((pair) => {
+      if (seen.has(pair.id)) return false;
+      seen.add(pair.id);
+      return true;
+    });
+}
+
 /** The pair that is chosen before the person chooses: the top of the list. */
 export function initialChoice(list: PurposeList): string | null {
   return list.top?.id ?? null;

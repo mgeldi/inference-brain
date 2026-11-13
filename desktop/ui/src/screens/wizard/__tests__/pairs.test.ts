@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { fixturePairs } from '../../../api/fixturePairs';
 import { NO_PAIRS, type Pair, type PurposeList } from '../../../api/pairs';
-import { barOf, choicesOf, chosenPair, engineGroupsOf, hasTopPair, initialChoice, listOf, primaryOf, requestOf, usesProcessor, wantsPlan } from '../pairs';
+import { barOf, choicesOf, chosenPair, engineGroupsOf, hasTopPair, initialChoice, listOf, pairsOfEngine, primaryOf, requestOf, usesProcessor, wantsPlan } from '../pairs';
 
 // T-09Z3: what the recommendation step does with the library's lists. The lists come from the fixture,
 // which writes them the way the Rust types do (api/__tests__/pairsWire.test.ts reads them back).
@@ -201,5 +201,24 @@ describe('the groups by engine', () => {
     const list = { ...general(), by_engine: [engine('vllm', { ...third, id: 'v-top' })] };
     expect(chosenPair(list, 'v-top')?.backend).toBe('vllm');
     expect(chosenPair(list, 'nope')?.id).toBe(general().top?.id);
+  });
+});
+
+describe('the pairs of the engine the person chose (the model step, WIN-174)', () => {
+  const general = (): PurposeList => listOf(snapshot('card32'), 'general');
+  const third = pairOf(general(), 'gpt-oss-20b');
+
+  it('are its group of the list by engine, then its overall choices, each once', () => {
+    const vllm = { ...third, id: 'qwen3-4b-vllm', backend: 'vllm' };
+    const list = { ...general(), by_engine: [{ backend: 'vllm', top: vllm, alternatives: [] }] };
+    const product = { pairs: { ...fixturePairs('card32'), lists: [list, list] } };
+    expect(pairsOfEngine(product, 'vllm').map((pair) => pair.id)).toEqual(['qwen3-4b-vllm']);
+    const llama = pairsOfEngine(snapshot('card32'), 'llama-cpp').map((pair) => pair.id);
+    expect(llama).toContain('gpt-oss-20b');
+    expect(new Set(llama).size).toBe(llama.length);
+  });
+
+  it('are none for an engine the library has no pair for on this PC', () => {
+    expect(pairsOfEngine(snapshot('card32'), 'ninfer')).toEqual([]);
   });
 });

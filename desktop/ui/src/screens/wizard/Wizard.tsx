@@ -47,6 +47,8 @@ export function Wizard() {
   const [step, setStep] = useState<StepId | null>(ask === null ? null : ask.step);
   const [chosen, setChosen] = useState<string | null>(null);
   const [engineHint, setEngineHint] = useState<string | null>(null);
+  const [engine, setEngine] = useState<string | null>(null);
+  const [pairChoice, setPairChoice] = useState<string | null>(null);
   const [setup, setSetup] = useState<SetupMemory>(NO_SETUP);
   const scan = useInstalls();
   const starter = useStarter();
@@ -110,9 +112,15 @@ export function Wizard() {
       },
       modelKey,
       chooseModel: setChosen,
-      pairHint: ask?.pair ?? null,
+      pairHint: pairChoice ?? ask?.pair ?? null,
       engineHint,
       hintEngine: setEngineHint,
+      engine,
+      chooseEngine: setEngine,
+      choosePair: (id) => {
+        setPairChoice(id);
+        go('recommend');
+      },
       scan,
       starter,
       setup: {
@@ -125,7 +133,7 @@ export function Wizard() {
         },
       },
     };
-  }, [step, go, modelKey, engineHint, scan, starter, setup, ask, navigate]);
+  }, [step, go, modelKey, engineHint, engine, pairChoice, scan, starter, setup, ask, navigate]);
 
   if (product === null || step === null || nav === null) return <Waiting />;
   switch (step) {
