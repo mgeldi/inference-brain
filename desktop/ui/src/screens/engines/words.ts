@@ -6,7 +6,7 @@ import type { BuildCompute, EngineFacts } from '../../api/engines';
 import { createI18n, type I18n, type MessageKey } from '../../i18n';
 import { MIDDLE_DOT } from '../../lib/symbols';
 import { gapReason as reasonOfGap } from '../home/gapReason';
-import { FAMILIES, familyOf, type FamilyId, type Health, type Telemetry } from './model';
+import { FAMILIES, familyOf, type FamilyId, type Health, type System, type Telemetry } from './model';
 
 /** The separator of a short list of facts in one line (`CPU, CUDA`). */
 export const COMMA = ', ';
@@ -28,7 +28,12 @@ export function backendName(i18n: I18n, backend: string, family: FamilyId): stri
   return flavour === undefined ? backend : i18n.dynamic(`engines.flavour.${flavour}`);
 }
 
-export function familyDesc(i18n: I18n, id: FamilyId): string {
+/**
+ * The one-line description of an engine family on this system. FreeToken's differs on Windows: its
+ * install there brings CUDA wheels and needs an NVIDIA card, where on Linux the CPU alone works.
+ */
+export function familyDesc(i18n: I18n, id: FamilyId, system: System): string {
+  if (id === 'freetoken' && system === 'windows') return i18n.t('engines.family.freetoken.descWindows');
   return i18n.dynamic(`engines.family.${id}.desc`);
 }
 

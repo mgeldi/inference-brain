@@ -61,7 +61,7 @@ export function BuildTable({ overview, selected, jobOf, ...handlers }: BuildTabl
                           {t('engines.projectPage.link')}
                         </a>
                       )}
-                      <span className="min-w-0 truncate">{familyDesc(i18n, family.def.id)}</span>
+                      <span className="min-w-0 truncate">{familyDesc(i18n, family.def.id, overview.system)}</span>
                     </span>
                   </th>
                   {/* One cell per column that can go: a cell that spans a column that is not there makes the table a column wider. */}
