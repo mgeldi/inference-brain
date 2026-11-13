@@ -1,6 +1,8 @@
 // The toasts: what the store describes, in the window's language, bottom right, newest on top. While
-// a dialog or a side panel is open, and on a model's page, they stand at the top right instead: the
-// primary buttons of those sit at the bottom right, and a toast must never cover them (WIN-212).
+// a dialog or a side panel is open they stand at the top right instead: the primary buttons of those
+// sit at the bottom right, and a toast must never cover them (WIN-212). In the wizard and on a
+// model's page they stand above the bar that holds the primary buttons: the top right of a model's
+// page holds its own actions (Unload, Start).
 import { useEffect, useMemo, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 
@@ -152,10 +154,10 @@ export function Toasts() {
 
 /**
  * Where the toasts stand: at the top right, under the top bar, while a dialog or a side panel is
- * open and on a model's page, whose primary buttons are at the bottom right; above the wizard's bar;
- * else at the bottom right.
+ * open, whose primary buttons are at the bottom right; above the bar of the wizard and of a model's
+ * page, whose head holds the page's own actions at the top right; else at the bottom right.
  */
 export function toastPlace(pathname: string, aboveBar: boolean, modal: boolean): string {
-  if (modal || pathname.startsWith(modelPath(''))) return 'right-6! top-[calc(var(--ib-topbar-h)+16px)]! bottom-auto!';
-  return aboveBar ? 'right-6! bottom-24!' : 'right-6! bottom-6!';
+  if (modal) return 'right-6! top-[calc(var(--ib-topbar-h)+16px)]! bottom-auto!';
+  return aboveBar || pathname.startsWith(modelPath('')) ? 'right-6! bottom-24!' : 'right-6! bottom-6!';
 }

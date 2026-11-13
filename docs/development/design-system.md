@@ -737,7 +737,7 @@ Radix exposes states as attributes; style those, not classes: `data-[state=open]
 
 ### Toast
 - **Base:** Radix Toast (or Sonner) with timers owned by the app (see Motion: pause contract).
-- Bottom right, 16 px inset from the panel edge, 360 px wide, newest on top, 8 px apart, at most three visible. While a dialog or a side panel is open, and on a model's page, they stand at the top right under the top bar instead: the primary buttons of those sit at the bottom right, and a toast never covers them. In the wizard they stand above its bar.
+- Bottom right, 16 px inset from the panel edge, 360 px wide, newest on top, 8 px apart, at most three visible. While a dialog or a side panel is open they stand at the top right under the top bar instead: the primary buttons of those sit at the bottom right, and a toast never covers them. In the wizard and on a model's page they stand above the bar that holds the primary buttons, since the head of a model's page holds its own actions at the top right.
 - **Anatomy:** glyph 16 (state glyph or Lucide icon in its status colour) · title 13 / 500 · optional description 12 / 18 `fg-2` · optional ghost sm action · dismiss icon button 26. `surface-2`, radius `lg`, pop shadow, padding 12.
 - **Kinds:** neutral (`check`/`info` in `fg-2`), good (`ready` glyph), warn (`triangle-alert` in `warn`), bad (`failed` glyph, `role="alert"`).
 - Neutral and good dismiss after `--ib-hold-toast` (5 s); warn and bad persist until dismissed, or until the situation they told of is over (a refused start's model runs, a model that stopped from outside is followed by a model that runs again). Timers pause on hover, on focus and while the window is hidden.
