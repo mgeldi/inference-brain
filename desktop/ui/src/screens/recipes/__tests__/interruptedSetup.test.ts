@@ -47,6 +47,15 @@ describe('a setup the window started', () => {
     expect(startedStateOf(null, [])).toEqual({ kind: 'none' });
   });
 
+  it('has ended, not been interrupted, when its pair is set up although the product lists no job', () => {
+    const storage = memory();
+    rememberStarted({ job: 'gone-after-restart', pair: 'mistral-small' }, storage);
+    const started = readStarted(storage);
+
+    expect(startedStateOf(started, [], (pair) => pair === 'mistral-small')).toEqual({ kind: 'ended' });
+    expect(startedStateOf(started, [], (pair) => pair === 'another')).toEqual({ kind: 'interrupted', pair: 'mistral-small' });
+  });
+
   it('reads a record that is not one as none', () => {
     const storage = memory();
     storage.setItem('ib.setup.started', '{"job": 7}');
@@ -68,5 +77,16 @@ describe('the pair of an interrupted setup', () => {
       expect(pairOfId(lists, pair.id)?.label).toBe(pair.label);
     }
     expect(pairOfId(lists, 'no-such-pair')).toBeNull();
+  });
+
+  it('is set up once a catalog row is its model', async () => {
+    const { fixturePairs } = await import('../../../api/fixturePairs');
+    const { setUpIn } = await import('../interruptedSetup');
+    const { lists } = fixturePairs('card32');
+    const pair = lists.map((list) => list.top).find((top) => top?.already_here === null);
+    if (pair == null) throw new Error('the fixture has a pair that is not here');
+    expect(setUpIn(lists, [])(pair.id)).toBe(false);
+    expect(setUpIn(lists, [{ file: `C:\\models\\${pair.repo}\\${pair.file}`, model_ref: null }])(pair.id)).toBe(true);
+    expect(setUpIn(lists, [])('no-such-pair')).toBe(false);
   });
 });

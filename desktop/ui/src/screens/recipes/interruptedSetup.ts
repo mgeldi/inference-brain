@@ -4,10 +4,12 @@
 // pair it was for; a job the product lists has its own state (running, ended), and one it does not
 // list belonged to an app that ended before it did: that setup was interrupted, and its row offers to
 // continue (the chain picks up the files that are already there). A setup that ended in any way is
-// forgotten as soon as the window sees it end. The record is a per-window convenience in the
+// forgotten as soon as the window sees it end (the list, or the setup's own "done" view), and a record
+// whose pair is set up already is one that ended unseen, never an interrupted setup. The record is a per-window convenience in the
 // webview's storage: without it the row simply offers "Set up", as it did before.
-import type { JobSnapshot, Pair, PurposeList } from '../../api';
+import type { JobSnapshot, ModelRow, Pair, PurposeList } from '../../api';
 import { driversOf } from '../wizard/setupJob';
+import { isHere } from './pairRows';
 
 const KEY = 'ib.setup.started';
 
@@ -69,11 +71,27 @@ export function forgetStarted(storage: SetupStorage = pageStorage()): void {
 /** What the record means against the product's jobs now. */
 export type StartedState = { readonly kind: 'none' | 'listed' | 'ended' } | { readonly kind: 'interrupted'; readonly pair: string };
 
-export function startedStateOf(started: StartedSetup | null, jobs: readonly JobSnapshot[]): StartedState {
+/**
+ * A record whose job the product no longer lists was interrupted, unless its pair is set up already
+ * (`isSetUp`): then the setup ended before the app did, and the record is only left over.
+ */
+export function startedStateOf(
+  started: StartedSetup | null,
+  jobs: readonly JobSnapshot[],
+  isSetUp: (pair: string) => boolean = () => false,
+): StartedState {
   if (started === null) return { kind: 'none' };
   const job = driversOf(jobs).find((candidate) => candidate.id === started.job);
-  if (job === undefined) return { kind: 'interrupted', pair: started.pair };
+  if (job === undefined) return isSetUp(started.pair) ? { kind: 'ended' } : { kind: 'interrupted', pair: started.pair };
   return job.status === 'queued' || job.status === 'running' ? { kind: 'listed' } : { kind: 'ended' };
+}
+
+/** Whether the pair `id` of the recommendation is set up: its model is one of the catalog's `rows`. */
+export function setUpIn(lists: readonly PurposeList[], rows: readonly Pick<ModelRow, 'file' | 'model_ref'>[]): (id: string) => boolean {
+  return (id) => {
+    const pair = pairOfId(lists, id);
+    return pair !== null && isHere(pair, rows);
+  };
 }
 
 /** The pair `id` wherever the recommendation names it: a top, an alternative, or one engine's own list. */

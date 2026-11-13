@@ -26,7 +26,7 @@ import { useI18n } from '../../i18n/react';
 import { bytesText } from '../models/words';
 import type { WizardAsk } from '../wizard/nav';
 import { compactWords } from '../wizard/pairWords';
-import { forgetStarted, pairOfId, readStarted, startedStateOf } from './interruptedSetup';
+import { forgetStarted, pairOfId, readStarted, setUpIn, startedStateOf } from './interruptedSetup';
 import { pairSuggestionsOf, runningSetupOf } from './pairRows';
 import { CELL, GRID } from './suggestionGrid';
 
@@ -146,7 +146,7 @@ interface PairSuggestionsProps {
 export function PairSuggestions({ lists, jobs, rows, onGet, empty }: PairSuggestionsProps) {
   const { t } = useI18n();
   const pairs = pairSuggestionsOf(lists, rows);
-  const started = startedStateOf(readStarted(), jobs);
+  const started = startedStateOf(readStarted(), jobs, setUpIn(lists, rows));
   useEffect(() => {
     if (started.kind === 'ended') forgetStarted();
   }, [started.kind]);

@@ -13,7 +13,7 @@ import { Note } from '../../components/ui/Note';
 import { useI18n } from '../../i18n/react';
 import { wordsOfRejection } from '../engines/jobs';
 import { bytesText } from '../models/words';
-import { startedBy } from '../recipes/interruptedSetup';
+import { forgetStarted, startedBy } from '../recipes/interruptedSetup';
 import { CancelSetupDialog } from './CancelSetupDialog';
 import type { Nav } from './nav';
 import { requestOf } from './pairs';
@@ -170,6 +170,10 @@ function Finished({ nav, job, setup }: { readonly nav: Nav; readonly job: JobSna
   const went = useRef(false);
   const { chooseModel, go, setup: ledger } = nav;
   const key = after.step === 'load' ? after.key : null;
+  // The setup ended well: its record goes, so no later start of the app calls it interrupted.
+  useEffect(() => {
+    forgetStarted();
+  }, [job.id]);
   useEffect(() => {
     if (key === null || went.current) return;
     went.current = true;
