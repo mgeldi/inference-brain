@@ -156,6 +156,8 @@ export const recommendDe: Catalog['wizard']['recommend'] = {
     waitEngine: 'Wartet auf die Engine',
     waitModel: 'Wartet auf das Modell',
     downloading: 'Wird heruntergeladen · {done} von {total} · {percent}',
+    pace: '{speed}/s · noch etwa {left}',
+    paceNoTotal: '{speed}/s',
     checking: 'Dateien werden geprüft',
     checkingAmount: 'Dateien werden geprüft · {done} von {total} · {percent}',
     installing: 'Wird installiert',

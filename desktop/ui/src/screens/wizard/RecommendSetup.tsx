@@ -18,8 +18,9 @@ import { CancelSetupDialog } from './CancelSetupDialog';
 import type { Nav } from './nav';
 import { requestOf } from './pairs';
 import { SetupProgressCard } from './SetupProgress';
-import { afterSuccess, engineNameOf, lowerMemory, pairOfSetup, partialBytes, rowsOf, type SetupView } from './setupJob';
+import { afterSuccess, engineNameOf, lowerMemory, pairOfSetup, partialBytes, rowsOf, transferKeyOf, type SetupView } from './setupJob';
 import { StepHead, StepShell, type Primary } from './StepShell';
+import { useTransfer } from './useTransfer';
 
 type Shown = Exclude<SetupView, { readonly kind: 'choose' }>;
 
@@ -45,7 +46,9 @@ export function RecommendSetup({ product, nav, view }: Props) {
 
 function useRows(product: ProductSnapshot, job: JobSnapshot, setup: SetupProgress) {
   const i18n = useI18n();
-  return rowsOf(i18n, { job, setup, engine: engineNameOf(i18n, product, setup) });
+  // The rate of the download that runs, from the byte counts the snapshots bring (WIN-165).
+  const transfer = useTransfer(transferKeyOf(job, setup), job.downloaded_bytes, job.total_bytes);
+  return rowsOf(i18n, { job, setup, engine: engineNameOf(i18n, product, setup), transfer });
 }
 
 /** The chain runs: the three parts, a cancel that asks first while the model comes down, and no way back. */
@@ -85,8 +88,9 @@ function Running({ product, nav, view }: Props) {
       disabled: stopping || setup.now === 'start',
     },
   };
+  // The download and the start are the "Load" step of the list, which the one button reaches without the three by hand.
   return (
-    <StepShell step="recommend" onGo={nav.go} onBack={nav.back} primary={primary} backDisabled>
+    <StepShell step="recommend" marker="load" onGo={nav.go} onBack={nav.back} primary={primary} backDisabled>
       <StepHead title={t('wizard.recommend.progress.title', { model: setup.label })} lead={t('wizard.recommend.progress.lead')} />
       <SetupProgressCard rows={rows} />
       {setup.model.state === 'running' ? <Note className="mt-4">{t('wizard.recommend.cancelNote')}</Note> : null}

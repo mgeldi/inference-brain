@@ -157,6 +157,8 @@ export const recommend = {
     waitEngine: 'Waits for the engine',
     waitModel: 'Waits for the model',
     downloading: 'Downloading · {done} of {total} · {percent}',
+    pace: '{speed}/s · about {left} left',
+    paceNoTotal: '{speed}/s',
     checking: 'Checking the files',
     checkingAmount: 'Checking the files · {done} of {total} · {percent}',
     installing: 'Installing',

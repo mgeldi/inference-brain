@@ -9,6 +9,7 @@ import type { GlyphName } from '../../components/state/glyphs';
 import { NBSP, type I18n } from '../../i18n';
 import { bytesText } from '../models/words';
 import { backendName } from './engineWords';
+import type { Transfer } from './transfer';
 
 /** A driver job: a job that carries the progress of a setup. */
 export type Driver = JobSnapshot & { readonly setup: SetupProgress };
@@ -144,7 +145,17 @@ export interface PartRow {
   readonly percent: number | null;
   /** The job's own words under a failure, in `fg-3`. */
   readonly words: string | null;
+  /** How fast a download goes and the time left at that rate (`transfer.ts`), under its bar. */
+  readonly pace: string | null;
   readonly state: PartState['state'];
+}
+
+/** `45.3 MB/s · about 25 min left`; the rate alone without a time left. */
+export function paceWords(i18n: I18n, transfer: Transfer): string {
+  const speed = i18n.format.bytes(transfer.bytesPerSecond);
+  return transfer.secondsLeft === null
+    ? i18n.t('wizard.recommend.progress.paceNoTotal', { speed })
+    : i18n.t('wizard.recommend.progress.pace', { speed, left: i18n.format.duration(transfer.secondsLeft * 1000) });
 }
 
 const DOWNLOAD_STAGES = ['downloading'] as const;
@@ -202,6 +213,8 @@ interface Context {
   readonly job: JobSnapshot;
   /** The chain is over (failed or cancelled), so a part that never began says so. */
   readonly over: boolean;
+  /** The rate of the download that runs now, when the window has seen enough of it. */
+  readonly transfer: Transfer | null;
 }
 
 function engineWords({ i18n, engine, setup }: Context, state: PartState): string | null {
@@ -284,12 +297,22 @@ function rowOf(context: Context, part: SetupPartId): PartRow {
       status = SETTLED[part](context, state) ?? i18n.t('wizard.recommend.progress.working');
   }
   const announce = state.state === 'running' ? i18n.t('wizard.recommend.progress.working') : status;
-  return { part, glyph: glyphOf(state, running.percent), name, status, announce, percent: running.percent, words: words === '' ? null : words, state: state.state };
+  const downloading = state.state === 'running' && running.percent !== null && job.stage === 'downloading';
+  const pace = downloading && context.transfer !== null ? paceWords(i18n, context.transfer) : null;
+  return { part, glyph: glyphOf(state, running.percent), name, status, announce, percent: running.percent, words: words === '' ? null : words, pace, state: state.state };
+}
+
+/** The key of the download that runs now, for `useTransfer`: a new job, part or stage starts its rate over. */
+export function transferKeyOf(job: JobSnapshot, setup: SetupProgress): string | null {
+  return isOpen(job) && job.stage === 'downloading' ? `${job.id}:${setup.now}` : null;
 }
 
 /** The three rows of the progress card, in the order the parts run. */
-export function rowsOf(i18n: I18n, input: { readonly job: JobSnapshot; readonly setup: SetupProgress; readonly engine: string }): readonly PartRow[] {
+export function rowsOf(
+  i18n: I18n,
+  input: { readonly job: JobSnapshot; readonly setup: SetupProgress; readonly engine: string; readonly transfer?: Transfer | null },
+): readonly PartRow[] {
   const { job, setup, engine } = input;
-  const context: Context = { i18n, engine, setup, job, over: !isOpen(job) };
+  const context: Context = { i18n, engine, setup, job, over: !isOpen(job), transfer: input.transfer ?? null };
   return SETUP_PARTS.map((part) => rowOf(context, part));
 }

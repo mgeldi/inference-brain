@@ -40,19 +40,24 @@ interface StepShellProps {
   readonly backDisabled?: boolean;
   /** Room for a rail beside the step (the memory step's estimate); the others are one column. */
   readonly wide?: boolean;
+  /**
+   * The step the list marks as current when it is not `step`: a one-button setup that runs is drawn by the
+   * recommendation but is the download and start of "Load".
+   */
+  readonly marker?: StepId;
 }
 
-function Steps({ step, onGo }: { readonly step: StepId; readonly onGo: (step: StepId) => void }) {
+function Steps({ step, marker, onGo }: { readonly step: StepId; readonly marker: StepId; readonly onGo: (step: StepId) => void }) {
   const { t } = useI18n();
-  const current = indexOfStep(step);
+  const current = indexOfStep(marker);
   return (
     <nav aria-label={t('wizard.steps.label')} className="border-r border-line px-5 py-7 max-[959px]:px-2 max-[959px]:py-5">
       <ol className="m-0 grid list-none gap-0.5 p-0">
         {STEPS.map((id, index) => {
-          const done = index < current;
-          const here = index === current;
-          // On the recommendation the way ends after this step; the three after it are the by-hand way.
+          // On the recommendation the way skips the three steps after it: they are the by-hand way, never done.
           const optional = step === 'recommend' && OPTIONAL_STEPS.includes(id);
+          const done = index < current && !optional;
+          const here = index === current;
           const body = (
             <>
               <span
@@ -104,13 +109,13 @@ function Steps({ step, onGo }: { readonly step: StepId; readonly onGo: (step: St
 }
 
 /** The window of the wizard around one step. */
-export function StepShell({ step, onGo, onBack, primary, children, backDisabled = false, wide = false }: StepShellProps) {
+export function StepShell({ step, onGo, onBack, primary, children, backDisabled = false, wide = false, marker = step }: StepShellProps) {
   const { t } = useI18n();
   const first = step === STEPS[0];
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className="grid min-h-0 flex-1 grid-cols-[280px_minmax(0,1fr)] max-[959px]:grid-cols-[56px_minmax(0,1fr)]">
-        <Steps step={step} onGo={onGo} />
+        <Steps step={step} marker={marker} onGo={onGo} />
         <div className="min-h-0 overflow-auto">
           <div className={cn('px-12 pt-9 pb-10 max-[959px]:px-6 max-[959px]:pt-6 [@media(max-height:600px)]:pt-4', wide ? 'max-w-[1100px]' : 'max-w-[760px]')}>{children}</div>
         </div>

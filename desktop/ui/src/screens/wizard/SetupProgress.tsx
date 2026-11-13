@@ -1,6 +1,7 @@
 // The progress card of the one-button setup: three rows, the engine, the model and the start, each with
 // the glyph of its state, its name and its words. A row that runs a download adds the bar with the
-// percent and the size in its words (there is no time left to show: the window works none out); a row
+// percent and the size in its words, and under it the rate and the time left the window works out from
+// the byte counts it saw (`transfer.ts`), once it has seen a few seconds of them; a row
 // that failed says what failed in one sentence and keeps the job's own words under it in `fg-3`.
 import { StateGlyph } from '../../components/state/StateGlyph';
 import { Card } from '../../components/ui/Card';
@@ -31,6 +32,11 @@ export function SetupProgressCard({ rows }: { readonly rows: readonly PartRow[] 
             <div className="min-w-0">
               <span className={cn('[overflow-wrap:anywhere]', row.state === 'failed' ? 'text-bad-fg' : row.state === 'waiting' ? 'text-fg-2' : undefined)}>{row.status}</span>
               {row.percent === null ? null : <Progress className="mt-2" value={row.percent} label={`${row.name}: ${row.status}`} />}
+              {row.pace === null ? null : (
+                <p data-slot="setup-pace" className="m-0 mt-1 text-xs text-fg-3 tabular-nums">
+                  {row.pace}
+                </p>
+              )}
               {row.words === null ? null : <p className="m-0 mt-1 text-xs text-fg-3 [overflow-wrap:anywhere]">{row.words}</p>}
             </div>
           </li>

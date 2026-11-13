@@ -8,10 +8,10 @@ import type { StepId } from '../steps';
 // On the recommendation the way is one step long: the three by-hand steps are dashed and say so,
 // and there is no "Step 2 of 7". Every other step keeps its counter and its hints.
 
-function html(step: StepId): string {
+function html(step: StepId, marker?: StepId): string {
   return renderToStaticMarkup(
     <I18nProvider language="en">
-      <StepShell step={step} onGo={() => undefined} onBack={() => undefined} primary={{ label: 'Go', onClick: () => undefined }}>
+      <StepShell step={step} {...(marker === undefined ? {} : { marker })} onGo={() => undefined} onBack={() => undefined} primary={{ label: 'Go', onClick: () => undefined }}>
         <div />
       </StepShell>
     </I18nProvider>,
@@ -24,6 +24,15 @@ describe('the step list and the bar of the wizard', () => {
     expect(page.match(/border-dashed/g)).toHaveLength(3);
     expect(page.match(/Only with ‘Choose manually’/g)).toHaveLength(3);
     expect(page).not.toContain('Step 2 of 7');
+  });
+
+  it('marks "Load" while a one-button setup runs, with the by-hand steps still optional and not done (WIN-165)', () => {
+    const page = html('recommend', 'load');
+    expect(page.match(/aria-current="step"/g)).toHaveLength(1);
+    expect(page).toMatch(/aria-current="step"[^>]*>(?:(?!<\/li>).)*Load/s);
+    expect(page.match(/border-dashed/g)).toHaveLength(3);
+    // "Check" and "Recommendation" are done; the three by-hand steps are not.
+    expect(page.match(/>finished</g)).toHaveLength(2);
   });
 
   it('keeps the counter and the plain hints on the other steps', () => {
