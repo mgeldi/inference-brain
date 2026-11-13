@@ -50,6 +50,10 @@ pub enum CatalogError {
     RuntimeNotInCatalog { id: String },
     #[error(transparent)]
     TomlWrite(toml::ser::Error),
+    /// A row's new raw arguments state an option Inference Brain sets itself (WIN-225): the
+    /// words of `backends::managed::ManagedArgument`.
+    #[error(transparent)]
+    ManagedArgument(crate::product::Cause),
 }
 
 #[cfg(test)]

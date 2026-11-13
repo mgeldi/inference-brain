@@ -298,6 +298,28 @@ fn typed_arguments_that_repair_a_row_that_cannot_launch_preview() {
     assert!(preview.identity_change.is_none());
 }
 
+/// WIN-225: a typed option the adapter owns (where the engine listens, the memory, the model file)
+/// was shown as the winner while the start dropped it. The preview refuses it in plain words, and
+/// the same rule refuses its save.
+#[test]
+fn an_option_the_launch_sets_itself_is_refused_when_typed() {
+    let case = Case::new();
+    for typed in [
+        &["--threads", "6", "--port", "9999"][..],
+        &["-c", "4096"],
+        &["--ctx-size=4096"],
+        &["-m", "other.gguf"],
+        &["--host", "0.0.0.0"],
+    ] {
+        let args: Vec<String> = typed.iter().map(ToString::to_string).collect();
+        let refused = profile_preview_over(&case.source, "plain", &[], Some(&args));
+        let Err(error @ PreviewError::Managed(_)) = refused else {
+            panic!("{typed:?} is not refused: {refused:?}");
+        };
+        assert!(error.to_string().contains("is refused"), "{error}");
+    }
+}
+
 #[test]
 fn an_unknown_model_is_the_previews_refusal_with_or_without_arguments() {
     let case = Case::new();
@@ -320,18 +342,18 @@ fn launch_of(mut preview: ProfilePreview) -> ProfilePreview {
 }
 
 /// The rows, the raw arguments typed over them and the typed edits staged beside them. The
-/// arguments conflict with what the row states or the adapter owns (`-c` beside the row's context,
-/// `--port`, `-m`), carry characters a text format treats specially (quotes, `=`, braces, a
+/// arguments conflict with each other (`-ngl` twice; what the adapter
+/// owns, `-c`, `--port`, `-m`, is refused when typed, WIN-225), carry characters a text format treats specially (quotes, `=`, braces, a
 /// backslash, a space), or are empty.
 fn typed_cases() -> Vec<(&'static str, Vec<&'static str>, Vec<KnobEdit>)> {
     vec![
-        ("plain", vec!["-c", "4096", "-ngl", "99"], vec![]),
+        ("plain", vec!["-ngl", "20", "-ngl", "99"], vec![]),
         (
             "plain",
-            vec!["-ngl", "99", "--port", "1", "--jinja"],
+            vec!["-ngl", "99", "--threads", "1", "--jinja"],
             vec![],
         ),
-        ("plain", vec!["-m", "other.gguf", "-ngl", "99"], vec![]),
+        ("plain", vec!["-t", "4", "-ngl", "99"], vec![]),
         (
             "plain",
             vec![
@@ -341,23 +363,15 @@ fn typed_cases() -> Vec<(&'static str, Vec<&'static str>, Vec<KnobEdit>)> {
             ],
             vec![],
         ),
+        ("plain", vec!["-ctk", "q8_0", "-ctv", "q8_0"], vec![]),
         (
             "plain",
-            vec!["-ctk", "q8_0", "-ctv", "q8_0", "-c", "4096"],
-            vec![],
-        ),
-        (
-            "plain",
-            vec!["-ctk", "q8_0", "-c", "4096", "--port", "1"],
+            vec!["-ctk", "q8_0", "--threads", "1"],
             vec![KnobEdit::new("kv.k", "q4_0")],
         ),
         ("plain", vec![], vec![KnobEdit::new("kv.k", "q4_0")]),
         ("plain", vec![], vec![]),
-        (
-            "bare",
-            vec!["-ngl", "20", "--port", "1", "--ctx-size=4096"],
-            vec![],
-        ),
+        ("bare", vec!["-ngl", "20", "--threads", "1"], vec![]),
         ("bare", vec![], vec![]),
     ]
 }
@@ -387,7 +401,7 @@ fn the_table_has_a_conflict_a_lift_and_a_warning_to_compare() {
         profile_preview_over(&case.source, model, edits, Some(&args)).expect("the row previews")
     };
 
-    let conflict = over("plain", &["-c", "4096", "-ngl", "99"], &[]);
+    let conflict = over("plain", &["-ngl", "20", "-ngl", "99"], &[]);
     let struck: Vec<&str> = conflict
         .effective_args
         .iter()
@@ -396,21 +410,17 @@ fn the_table_has_a_conflict_a_lift_and_a_warning_to_compare() {
         .collect();
     assert!(
         !struck.is_empty() || conflict.precedence.iter().any(|row| !row.counts),
-        "a raw -c beside the row's context overrides or is overridden: {conflict:?}"
+        "a raw -ngl stated twice: one of them is overridden: {conflict:?}"
     );
 
     let lift = over(
         "plain",
-        &["-ctk", "q8_0", "-c", "4096", "--port", "1"],
+        &["-ctk", "q8_0", "--threads", "1"],
         &[KnobEdit::new("kv.k", "q4_0")],
     );
     assert!(lift.lift_required.is_some(), "{lift:?}");
 
-    let rule = over(
-        "plain",
-        &["-ctk", "q8_0", "-ctv", "q8_0", "-c", "4096"],
-        &[],
-    );
+    let rule = over("plain", &["-ctk", "q8_0", "-ctv", "q8_0"], &[]);
     assert!(
         rule.warnings.iter().any(|warning| warning.rule == "R-02"),
         "{:?}",

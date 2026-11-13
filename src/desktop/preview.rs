@@ -339,6 +339,10 @@ pub enum PreviewError {
         /// The most one call answers: [`preview_costs::MAX_COST_CANDIDATES`].
         max: usize,
     },
+    /// A typed raw argument states an option Inference Brain sets itself (WIN-225): the words of
+    /// `backends::managed::ManagedArgument`.
+    #[error(transparent)]
+    Managed(Cause),
     /// The launch of the row does not resolve, so there is nothing to preview.
     #[error("model {model}: {source}")]
     Launch {
@@ -663,6 +667,11 @@ impl Catalog {
     /// revision of the answer stays the file's. The saved plan the identity change is measured
     /// against stays the saved one.
     fn stage_args(&mut self, args: &[String]) -> Result<(), PreviewError> {
+        let spec = self.row.backend_kind().spec();
+        if let Some(refusal) = crate::backends::managed::managed_option(spec, args, &self.file.args)
+        {
+            return Err(PreviewError::Managed(Cause::new(refusal)));
+        }
         self.text = profile_edit::with_args(&self.original, &self.file.key, args)
             .map_err(|source| profile_edit::ProfileEditError::Text { source })?;
         self.file.args = args.to_vec();

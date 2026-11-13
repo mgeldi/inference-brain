@@ -366,6 +366,28 @@ fn edit_model_cannot_change_identity_fields() {
     );
 }
 
+/// WIN-225: raw arguments that state where the engine listens or the memory were saved and then
+/// dropped at the start while the page said they win. They are refused when entered; an option the
+/// row already states is kept, so a catalog written by hand can still be edited.
+#[test]
+fn edit_model_refuses_new_raw_arguments_that_inference_brain_sets_itself() {
+    let text = upsert_model(&base(), &draft("alpha")).unwrap();
+    for args in [
+        json!(["--threads", "6", "--port", "9999"]),
+        json!(["-c", "4096"]),
+    ] {
+        let refusal = edit_model(&text, "alpha", &json!({ "args": args }))
+            .unwrap_err()
+            .to_string();
+        assert!(refusal.contains("is refused"), "{refusal}");
+    }
+    let threads = edit_model(&text, "alpha", &json!({"args": ["--threads", "6"]})).unwrap();
+    let hand = edit_model(&threads, "alpha", &json!({"args": ["--host", "0.0.0.0"]}));
+    assert!(hand.is_err(), "a new managed option is refused");
+    let row = &parse(&threads)["models"][0];
+    assert_eq!(row["args"].as_array().map(Vec::len), Some(2));
+}
+
 // ---- default, removal, settings ---------------------------------------------------------
 
 #[test]
@@ -511,7 +533,7 @@ fn a_portable_export_has_no_machine_paths_environment_values_or_secret_arguments
     text = edit_model(
         &text,
         "alpha",
-        &json!({"env": ["HF_TOKEN=@credential:hf"], "args": ["--api-key", "sk-live", "-c", "4096", "--token=abc"]}),
+        &json!({"env": ["HF_TOKEN=@credential:hf"], "args": ["--api-key", "sk-live", "-ngl", "99", "--token=abc"]}),
     )
     .unwrap();
     text = save_preset(
@@ -542,7 +564,7 @@ fn a_portable_export_has_no_machine_paths_environment_values_or_secret_arguments
         .iter()
         .filter_map(toml::Value::as_str)
         .collect();
-    assert_eq!(args, ["-c", "4096"]);
+    assert_eq!(args, ["-ngl", "99"]);
     let preset: Vec<_> = value["presets"]["secret"]["args"]
         .as_array()
         .unwrap()

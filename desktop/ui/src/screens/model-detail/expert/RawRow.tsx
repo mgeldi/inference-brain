@@ -140,6 +140,13 @@ export function RawRow({ view }: { readonly view: ExpertView }) {
         }}
       />
       {unseen ? <Note>{t('modelExpert.raw.notPreviewed')}</Note> : null}
+      {/* The background service refuses arguments it cannot run as typed (an option it sets itself,
+          WIN-225): the refusal stands at the field, and Apply waits until the field is changed. */}
+      {detail.staged.args !== null && detail.error !== null && detail.error !== '' ? (
+        <Note tone="warn" lead={t('modelExpert.raw.refused')}>
+          {detail.error}
+        </Note>
+      ) : null}
       {conflicts.length === 0 ? null : (
         <ul aria-label={t('modelExpert.raw.conflicts')} className="m-0 grid list-none gap-1 p-0">
           {conflicts.map((conflict) => (

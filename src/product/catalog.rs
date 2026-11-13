@@ -211,6 +211,7 @@ pub(super) fn edit_model(
         .iter_mut()
         .find(|row| row.get("key").and_then(toml::Value::as_str) == Some(key))
         .ok_or_else(|| model_not_registered(key))?;
+    refuse_managed_args(row, updates)?;
     let row = row
         .as_table_mut()
         .ok_or_else(|| CatalogError::ModelNotTable {
@@ -223,6 +224,46 @@ pub(super) fn edit_model(
         }
     }
     serialize(&root)
+}
+
+/// Refuses new raw arguments (`args` of `updates`) that state an option Inference Brain sets
+/// itself, by the one rule of `backends::managed`; an option the row already states is kept.
+fn refuse_managed_args(row: &toml::Value, updates: &JsonValue) -> Result<(), CatalogError> {
+    let strings = |values: Option<Vec<String>>| values.unwrap_or_default();
+    let Some(args) = updates.get("args").and_then(JsonValue::as_array) else {
+        return Ok(());
+    };
+    let args = strings(
+        args.iter()
+            .map(|arg| arg.as_str().map(str::to_owned))
+            .collect(),
+    );
+    let kept = strings(row.get("args").and_then(toml::Value::as_array).map(|list| {
+        list.iter()
+            .filter_map(toml::Value::as_str)
+            .map(str::to_owned)
+            .collect()
+    }));
+    let Some(kind) = kind_of(row) else {
+        return Ok(());
+    };
+    match crate::backends::managed::managed_option(kind.spec(), &args, &kept) {
+        Some(refusal) => Err(CatalogError::ManagedArgument(crate::product::Cause::new(
+            refusal,
+        ))),
+        None => Ok(()),
+    }
+}
+
+/// The kind of a row: its `backend_kind`, or what its legacy `backend` label stands for.
+fn kind_of(row: &toml::Value) -> Option<BackendKind> {
+    let word = |name: &str| row.get(name).and_then(toml::Value::as_str);
+    match word("backend_kind") {
+        Some(kind) => kind.parse::<BackendKind>().ok(),
+        None => Some(BackendKind::from_legacy_label(
+            word("backend").unwrap_or_default(),
+        )),
+    }
 }
 
 pub(super) fn remove_model(text: &str, key: &str) -> Result<String, CatalogError> {
@@ -551,13 +592,8 @@ fn runtime_id_of(row: &toml::Value, key: &str) -> String {
     if row.get("llama_cpp_dir").is_some() {
         return format!("{LEGACY_MODEL_RUNTIME_PREFIX}{key}");
     }
-    let kind = match word("backend_kind") {
-        Some(kind) => kind.parse::<BackendKind>().ok(),
-        None => Some(BackendKind::from_legacy_label(
-            word("backend").unwrap_or_default(),
-        )),
-    };
-    kind.map(|kind| kind.default_runtime_id().to_owned())
+    kind_of(row)
+        .map(|kind| kind.default_runtime_id().to_owned())
         .unwrap_or_default()
 }
 
