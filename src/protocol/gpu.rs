@@ -144,8 +144,10 @@ pub(crate) struct GpuBoardDto {
     pub model_memory_mib: Option<u32>,
     /// What the model's processes hold in **system** memory, in MiB: the resident part
     /// (`anon` + `shmem`) of the systemd scope the backend runs in, else the `VmRSS` of the
-    /// backend's processes summed. `null` when the host cannot read it — no model on the board,
-    /// no scope and no `/proc`, a system that is not Linux. Never a guess: the figure is read
+    /// backend's processes summed; on Windows the working sets of the backend's Job (mapped model
+    /// pages in RAM included, as Task Manager counts them). `null` when the host cannot read it —
+    /// no model on the board, no scope and no `/proc`, a process that is gone, a system that is
+    /// neither Linux nor Windows. Never a guess: the figure is read
     /// from the kernel next to the device memory (`platform::machine::backend_resident_mib`).
     pub model_rss_mib: Option<u32>,
     /// What the model's **own files** the backend's processes have mapped, in MiB: the sum of the

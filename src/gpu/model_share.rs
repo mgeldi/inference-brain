@@ -2,8 +2,9 @@
 //! figure while a model the daemon started is loaded, and always the best source there is.
 //!
 //! A board that lists the model's processes reports the share (`reported`). `nvidia-smi` under the
-//! Windows display driver model (WDDM) names the processes and lists no memory for any of them, and
-//! the host reads no resident memory of a Windows process tree; there the share is what this
+//! Windows display driver model (WDDM) names the processes and lists no memory for any of them; there
+//! the system-memory share is the working set of the backend's Job (`reported`, mapped model pages
+//! in RAM included, as Task Manager shows them), and where a figure is not read the share is what this
 //! launch's load took: the free card memory the supervisor read just before the spawn less the free
 //! memory now (`load_rise`), and the same of the machine's memory in use. The rise is taken while
 //! the model loads and kept from the first reading after it is ready, so a program started later is

@@ -31,6 +31,11 @@ fn jobs() -> &'static Mutex<HashMap<Pid, Job>> {
     static JOBS: OnceLock<Mutex<HashMap<Pid, Job>>> = OnceLock::new();
     JOBS.get_or_init(|| Mutex::new(HashMap::new()))
 }
+/// `read` of the Job `root` was started in, under the table's lock; `None` when this process
+/// holds no Job for `root`.
+pub(super) fn with_job<R>(root: Pid, read: impl FnOnce(&OwnedHandle) -> R) -> Option<R> {
+    jobs().lock_recover().get(&root).map(|job| read(&job.0))
+}
 
 pub(crate) fn spawn(command: &mut Command) -> io::Result<Child> {
     use std::os::windows::process::CommandExt;
@@ -240,7 +245,7 @@ fn birth(pid: Pid) -> Option<u64> {
 }
 /// A handle to `pid` with `access`, or `None` when it cannot be opened (the process is gone, or
 /// Windows refuses the access). The error code of the refusal is left for the caller to read.
-fn open_process(access: u32, pid: Pid) -> Option<OwnedHandle> {
+pub(super) fn open_process(access: u32, pid: Pid) -> Option<OwnedHandle> {
     // SAFETY: the call takes no pointers; the handle it returns is new and is adopted here by its
     // only owner. `OwnedHandle::from_raw` makes no system call, so the error code is untouched.
     unsafe { OwnedHandle::from_raw(OpenProcess(access, 0, pid.get())) }

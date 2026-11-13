@@ -64,10 +64,15 @@ memory — the `anon` and `shmem` keys of its `memory.stat` below the cgroup mou
 is not in it: that is the page cache, where a memory-mapped engine's weights sit while the kernel
 may drop them, and counting it would show a model as holding RAM it does not hold. Where no scope
 is readable (no D-Bus build, cgroup v1, a move the manager refused) the figure is `VmRSS` of
-`/proc/<pid>/status`, summed over the backend's process family.
+`/proc/<pid>/status`, summed over the backend's process family. On Windows the figure is the sum
+of the **working sets** of the processes in the Job the backend was started in (every process it
+started is in it), read with `K32GetProcessMemoryInfo`: there the pages of a model file the engine
+maps (llama.cpp) count while they are in RAM, as Task Manager counts them for the process, so the
+figure is what the person sees there.
 
 `model_rss_mib` is `null` when the host cannot say, and the figure is never a guess: no model on
-the board, a kernel file that is not there, a system that is not Linux. Each read is bounded
+the board, a kernel file that is not there, a process that is gone, a system that is neither Linux
+nor Windows. Each read is bounded
 (64 KiB a file, at most 4096 process ids) and no process is started for it. The reading is the
 moment's: it is computed again for every answer, as the device-memory attribution is, while the
 board behind it may be up to a second old.
@@ -77,7 +82,7 @@ While a model the daemon started is loaded the board also answers **`model_share
 window draws in the model's colour, each with its source in `model_share_source` and
 `model_ram_share_source`. `reported` is the per-process figure above (`model_memory_mib`,
 `model_rss_mib`). Where the host lists none — `nvidia-smi` under the Windows display driver model
-names the engine's process with no memory, and Windows reads no resident memory of a process tree —
+names the engine's process with no memory, and a working set that cannot be read —
 the share is `load_rise`: what this launch's load took, the card's free memory and the machine's
 memory in use read by the supervisor just before the spawn, against the reading now while the model
 loads, and kept from its first reading after it is ready, so a program started later is not counted

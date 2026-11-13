@@ -93,6 +93,21 @@ fn without_per_process_figures_the_share_is_the_rise_of_the_load() {
     assert_eq!(share(&later).model_ram_share_mib, Some(10_000));
 }
 
+/// WIN-295: under WDDM the card lists no memory per process, but the engine's working set is read:
+/// system memory is that figure (mapped model pages in RAM included), the card stays the rise.
+#[test]
+fn a_read_working_set_is_the_ram_share_where_the_card_lists_none() {
+    let mut gpu = board(21_000, None);
+    if let GpuDto::Board(board) = &mut gpu {
+        board.model_rss_mib = Some(11_700);
+    }
+    ModelShare::default().attribute(&mut gpu, &reading(true, 31_500));
+    let share = share(&gpu);
+    assert_eq!(share.model_ram_share_mib, Some(11_700));
+    assert_eq!(share.model_ram_share_source, Some(ShareSource::Reported));
+    assert_eq!(share.model_share_source, Some(ShareSource::LoadRise));
+}
+
 #[test]
 fn a_new_launch_measures_its_own_rise() {
     let mut tracker = ModelShare::default();

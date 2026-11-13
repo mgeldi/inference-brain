@@ -36,6 +36,10 @@ use unix as imp;
 mod windows;
 #[cfg(windows)]
 use windows as imp;
+#[cfg(windows)]
+mod working_set;
+#[cfg(windows)]
+pub(crate) use working_set::family_working_set_mib;
 
 pub(crate) use escaped::Escaped;
 #[cfg(target_os = "linux")]
