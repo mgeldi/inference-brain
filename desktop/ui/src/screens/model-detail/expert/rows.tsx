@@ -31,6 +31,7 @@ import {
   SPECULATIVE,
   X,
   budgetOf,
+  declares,
   depthOf,
   isBudget,
   kvEdits,
@@ -250,26 +251,36 @@ export function SpeculativeRow({ view }: { readonly view: ExpertView }) {
     return lock === null ? [] : [{ id, lock }];
   });
   const mtp = view.facts?.mtpHead ?? null;
-  const showDepth = mode === 'mtp' || mode === 'draft';
+  // An engine with no method to choose (PolyStrata drafts with a window and a lookup, always) gets
+  // no choice of methods it does not have; its draft tokens stand on their own.
+  const methods = declares(view.preview, KNOB.speculativeMode);
+  const showDepth = !methods || mode === 'mtp' || mode === 'draft';
+  // A file without a look-ahead head cannot run MTP: the choice is not offered, as the Simple view says.
+  const noHead = mtp === false;
+  const draftWords = draft === null ? t('modelExpert.lock.draftUnknown') : draft.code === 'unknown' ? t('modelExpert.lock.draftUnsure') : lockWords(i18n, draft, view.detail.row.backend_runtime);
+  const draftLead = t(draft?.code === 'unknown' ? 'modelExpert.lock.leadUnknown' : 'modelExpert.lock.lead', { value: t('modelExpert.speculative.draft') });
   // The memory the look-ahead head costs at the depth the launch drafts at: the file's own blocks.
   const draftCost = priceWords(i18n, view.detail.costs.prices.get(COST_ID.depth(depth ?? FIRST_DEPTH)), 'draft');
   if (gate.kind === 'absent') return <AbsentRow id="md-x-speculative" title={t('modelExpert.speculative.title')} hint={t('modelExpert.speculative.hint')} />;
   return (
     <XRow id="md-x-speculative" title={t('modelExpert.speculative.title')} hint={t('modelExpert.speculative.hint')}>
-      <ChoiceControl<Speculative>
-        label={t('modelExpert.speculative.label')}
-        value={mode ?? ''}
-        placeholder={t('modelExpert.speculative.custom', { mode: valueOf(view.preview, KNOB.speculativeMode) ?? '' })}
-        disabled={off}
-        options={SPECULATIVE.map((id) => ({
-          value: id,
-          label: t(`modelExpert.speculative.${id}`),
-          disabled: (id === 'draft' && draftBlocked) || locked.some((entry) => entry.id === id && closesChoice(entry.lock)),
-        }))}
-        onValueChange={(next) => {
-          view.stage(speculativeEdits(next));
-        }}
-      />
+      {methods ? (
+        <ChoiceControl<Speculative>
+          label={t('modelExpert.speculative.label')}
+          value={mode ?? ''}
+          placeholder={t('modelExpert.speculative.custom', { mode: valueOf(view.preview, KNOB.speculativeMode) ?? '' })}
+          disabled={off}
+          options={SPECULATIVE.map((id) => ({
+            value: id,
+            label: t(`modelExpert.speculative.${id}`),
+            disabled:
+              (id === 'draft' && draftBlocked) || (id === 'mtp' && noHead && mode !== 'mtp') || locked.some((entry) => entry.id === id && closesChoice(entry.lock)),
+          }))}
+          onValueChange={(next) => {
+            view.stage(speculativeEdits(next));
+          }}
+        />
+      ) : null}
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
         <span className={NAME}>{t('modelExpert.speculative.depth')}</span>
         <Stepper
@@ -289,11 +300,10 @@ export function SpeculativeRow({ view }: { readonly view: ExpertView }) {
         ) : null}
         {mtp === null || mode !== 'mtp' ? null : <span className={SMALL}>{mtp ? t('modelExpert.speculative.mtpHead') : t('modelExpert.speculative.noMtpHead')}</span>}
       </div>
-      {draftBlocked ? (
-        <ReasonLine lead={t('modelExpert.lock.lead', { value: t('modelExpert.speculative.draft') })}>
-          {draft === null ? t('modelExpert.lock.draftUnknown') : draft.code === 'unknown' ? t('modelExpert.lock.draftUnsure') : lockWords(i18n, draft, view.detail.row.backend_runtime)}
-        </ReasonLine>
+      {methods && noHead && mode !== 'mtp' ? (
+        <ReasonLine lead={t('modelExpert.lock.lead', { value: t('modelExpert.speculative.mtp') })}>{t('modelExpert.speculative.noMtpHead')}</ReasonLine>
       ) : null}
+      {draftBlocked ? <ReasonLine lead={draftLead}>{draftWords}</ReasonLine> : null}
       {locked.map(({ id, lock }) => (
         <ReasonLine key={id} lead={lockLead(i18n, t(`modelExpert.speculative.${id}`), lock)} link={lock.code === 'needs_build' ? 'engines' : undefined}>
           {lockWords(i18n, lock, view.detail.row.backend_runtime)}

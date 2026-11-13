@@ -34,7 +34,7 @@ export const modelExpertDe: Catalog['modelExpert'] = {
     unsupported: 'diese Engine kennt diese Auswahl nicht.',
     unknown: 'die Dateien, die das entscheiden, lassen sich hier nicht lesen. Wählbar ist es trotzdem; die Engine entscheidet beim Start.',
     draftUnknown: 'diese Seite kann noch nicht sagen, welche kleinen Modelle auf diesem PC passen.',
-    draftUnsure: 'nicht zu sagen: Ein kleineres Modell liegt auf diesem PC, und sein Tokenizer wird nicht mit diesem verglichen.',
+    draftUnsure: 'Ein kleineres Modell liegt auf diesem PC, aber diese Seite vergleicht seinen Tokenizer nicht mit diesem; darum wird es nicht angeboten.',
     lead: '{value} nicht verfügbar:',
     leadUnknown: 'Keine Aussage möglich zu {value}:',
     locked: 'Von der Engine gesperrt:',

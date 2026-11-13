@@ -32,7 +32,7 @@ export const modelExpert = {
     unsupported: 'this engine has no such choice.',
     unknown: 'the files that decide this cannot be read here. It can still be chosen; the engine decides at launch.',
     draftUnknown: 'this page cannot tell yet which small models on this PC match.',
-    draftUnsure: 'cannot tell: a smaller model is on this PC, and its tokenizer is not compared with this one.',
+    draftUnsure: 'a smaller model is on this PC, but this page does not compare its tokenizer with this one, so it is not offered.',
     lead: '{value} is not available:',
     leadUnknown: 'Cannot tell for {value}:',
     locked: 'Locked by the engine:',
