@@ -392,9 +392,12 @@ test.describe('the memory card and the recent events', () => {
     await expect(card.getByText('/ 32K tokens')).toBeVisible();
   });
 
-  test('says the context is not reported when the engine reports none', async ({ page }) => {
+  test('says the context is not reported when the engine reports none, in the Expert mode only', async ({ page }) => {
+    // WIN-296: the Simple mode has no row that only says nothing was reported.
     await open(page, 'notel');
-
+    await expect(page.getByRole('region', { name: 'Memory' }).getByText('not reported')).toHaveCount(0);
+    await page.goto('/?scenario=notel&theme=dark&lang=en&mode=expert#/');
+    await ready(page);
     await expect(page.getByRole('region', { name: 'Memory' }).getByText('not reported')).toBeVisible();
   });
 

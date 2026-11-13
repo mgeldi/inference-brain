@@ -12,6 +12,7 @@ import { Card, CardHeader } from '../../components/ui/Card';
 import { InfoBubble } from '../../components/ui/InfoBubble';
 import { MemoryRail, type RailSegment } from '../../components/domain/MemoryRail';
 import { Note } from '../../components/ui/Note';
+import { useAppState } from '../../app/AppContext';
 import { useI18n } from '../../i18n/react';
 import type { ContextUse, GpuMemory, MemoryPools } from './homeData';
 import { tokensShort, toGb } from './homeData';
@@ -39,6 +40,7 @@ interface MemoryCardProps {
 export function MemoryCard({ gpu, gpuName, pools, hasModel, context, showContext, installedMib, saved }: MemoryCardProps) {
   const i18n = useI18n();
   const { t, format } = i18n;
+  const plain = useAppState((state) => (state.prefs?.mode ?? 'simple') === 'simple');
   const gb = (mib: number): string => format.number(toGb(mib), 1);
   // The legend's figures add up to the head (WIN-290): rounded together, not each on its own.
   const summed = (segments: readonly (Omit<RailSegment, 'valueText'> & { readonly mib: number })[]): RailSegment[] => {
@@ -194,7 +196,8 @@ export function MemoryCard({ gpu, gpuName, pools, hasModel, context, showContext
               legend={false}
               summary={`${t('home.memory.context')}: ${tokens(peak)} ${t('home.memory.contextValue', { total: tokens(total) })}`}
             />
-          ) : (
+          ) : plain ? null : (
+            // The Simple view has no row that only says nothing was reported (WIN-296).
             <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
               <span className="flex items-center gap-1.5 text-fg-2">
                 {t('home.memory.context')}

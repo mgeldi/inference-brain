@@ -145,7 +145,7 @@ function DetailPage({ row }: { readonly row: ModelRow }) {
           </Tabs>
           <aside className="grid min-w-0 gap-(--ib-gap) @min-[760px]:sticky @min-[760px]:top-6">
             <EstimateRail detail={detail} />
-            <CostCard row={row} />
+            <CostCard row={row} plain={mode !== 'expert'} />
             <FileCard row={row} />
           </aside>
         </div>
