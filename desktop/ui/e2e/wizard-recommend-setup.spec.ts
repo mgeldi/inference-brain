@@ -326,8 +326,9 @@ test.describe('the window closed and opened again', () => {
     await dialog.getByRole('button', { name: 'Keep setting up' }).click();
     await expect(dialog).toBeHidden();
 
+    // The way back lands on the running chain's progress, the "Load" step (WIN-165).
     await strip.getByRole('button', { name: `Show the setup of ${TOP}` }).click();
-    await expect.poll(() => stepNumber(page)).toBe(2);
+    await expect.poll(() => stepNumber(page)).toBe(6);
     await expect(heading(page)).toHaveText(`Setting up ${TOP}`);
   });
 });
