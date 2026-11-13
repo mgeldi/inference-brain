@@ -146,6 +146,14 @@ run, one killed by a signal (`signal: 9 (SIGKILL)`) or one that stopped without 
 its exit status alone. A daemon the app only attached to leaves no handle and no file of ours to
 trust, so it is told by its missed pings, with no status or reason.
 
+The desktop window starts a daemon it started itself **again** when that daemon exits with a
+failure (killed, crashed; WIN-229): at once the first time, then no sooner than 5 seconds after
+the last try, and at most 3 starts within 5 minutes. A daemon that keeps dying is left down, the
+window says so once, and its "Start again" stays the way back. A daemon that exits cleanly (a
+shutdown someone asked for, from the window, the tray or a terminal) is a stop and is not started
+again, nor is a daemon the window only attached to; and nothing is started once a quit has begun.
+The daemon it starts parks the model that served last, so the next request loads it again.
+
 A control socket path has to fit the address of a Unix socket: at most 107 bytes on Linux
 (`sun_path` is 108 with its NUL; 103 on macOS and the BSDs, 107 on Windows). `ib daemon` refuses a
 longer one before it makes a directory or takes the lock, `ib app` and the desktop window refuse it
