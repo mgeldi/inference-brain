@@ -175,6 +175,18 @@ export function decodeSpeedOf(requests: readonly SpeedRequest[]): DecodeSpeed | 
   };
 }
 
+/**
+ * The least answer tokens a decode figure of the latest requests is said as the model's speed on:
+ * one short answer (a dozen tokens, a load counted in) read "≈ 19 Tokens/s" for a model measured at
+ * 426,5. Below it the figure is no speed of the model.
+ */
+export const MIN_SPEED_TOKENS = 256;
+
+/** Whether `decode` rests on enough answer tokens to be said as the model's speed. */
+export function enoughTokens(decode: DecodeSpeed | null): decode is DecodeSpeed {
+  return decode !== null && decode.tokens >= MIN_SPEED_TOKENS;
+}
+
 /** The requests that ended inside `(fromMs, toMs]`, oldest first. */
 export function requestsInRange(requests: readonly SpeedRequest[], fromMs: number, toMs: number): readonly SpeedRequest[] {
   return requests

@@ -138,6 +138,27 @@ describe('the strip of the running model', () => {
     expect(figure(model, 'ttft').note).toBeNull();
   });
 
+  it('says no speed of answers too short for one, and the measured speed of the model where there is one', async () => {
+    // Home read "≈ 19 Tokens/s" after one short answer while the card said 426,5 measured.
+    const short = (dashboard: Dashboard): Dashboard =>
+      dashboard.telemetry === null
+        ? dashboard
+        : { ...dashboard, telemetry: { ...dashboard.telemetry, recent_requests: dashboard.telemetry.recent_requests.slice(0, 1).map((one) => ({ ...one, output_tokens: 12 })) } };
+    const none = await shown('ready', 'en', short);
+    expect(figure(none, 'tps').value).toBeNull();
+    const measured = await shown('ready', 'en', (dashboard) => {
+      const cut = short(dashboard);
+      const models = cut.models.models.map((row) =>
+        row.key === cut.status.model
+          ? { ...row, performance_history: { status: 'ok', history: { sessions: 5, decode_tokens: 9_000, decode_tps: 426.5, prompt_tps: 2_000 } } }
+          : row,
+      ) as Dashboard['models']['models'];
+      return { ...cut, models: { ...cut.models, models } };
+    });
+    expect(figure(measured, 'tps').value).toBe('427');
+    expect(figure(measured, 'tps').tooltip).toContain('too short');
+  });
+
   it('names the window of the first token in the figure\'s tooltip, in both languages', async () => {
     const en = figure(await shown('ready'), 'ttft');
     const de = figure(await shown('ready', 'de'), 'ttft');

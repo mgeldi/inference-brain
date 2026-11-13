@@ -13,7 +13,8 @@ import type { I18n } from '../../i18n';
 import { NBSP } from '../../i18n';
 import { EN_DASH, MIDDLE_DOT } from '../../lib/symbols';
 import { contextOf, engineOf, RANGES, rowOf, speedOf, tokensShort } from './homeData';
-import { decodeSpeedOf, requestsInRange, type SpeedRequest } from '../speed/speedMath';
+import { decodeSpeedOf, enoughTokens, requestsInRange, type SpeedRequest } from '../speed/speedMath';
+import { measuredOf } from '../models/measured';
 import { readyForMs, type HeadAction, type HeadModel, type MoreEntry } from './headModel';
 
 /** How many of the running model's last requests the median of the first token reads. */
@@ -147,14 +148,29 @@ function figuresOf(input: StripInput, i18n: I18n): StripFigure[] {
   // 5-second samples, whose mean counts prefill, tool time and idle in: the row shows it and says
   // in its tooltip that it is a throughput over wall-clock time.
   const inside = serving ? requestsInRange(requests, nowMs - RANGES.m5, nowMs) : [];
-  const decode = decodeSpeedOf(inside);
-  const latest = serving ? speedOf(history, RANGES.m5).latest : null;
-  const speed = decode === null ? (latest === null ? null : format.number(latest.value, 0)) : `${decode.approximate ? `${TTFT_APPROXIMATE}${NBSP}` : ''}${format.number(decode.tps, 0)}`;
+  const answered = decodeSpeedOf(inside);
+  // Requests whose answers are too short for a speed (`MIN_SPEED_TOKENS`) say the model's measured
+  // speed on this PC where there is one, and none where there is not; never the short answers' own.
+  const decode = enoughTokens(answered) ? answered : null;
+  const short = answered !== null && decode === null;
+  const row = rowOf(dashboard, dashboard.status.model);
+  const measured = short && row !== undefined ? (measuredOf(row)?.decode ?? null) : null;
+  const latest = serving && !short ? speedOf(history, RANGES.m5).latest : null;
+  const speed =
+    decode !== null
+      ? `${decode.approximate ? `${TTFT_APPROXIMATE}${NBSP}` : ''}${format.number(decode.tps, 0)}`
+      : measured !== null
+        ? format.number(measured, 0)
+        : latest === null
+          ? null
+          : format.number(latest.value, 0);
   const depth = decode === null ? null : t('home.strip.depth', { size: tokensShort(decode.depthTokens, format, t('unit.thousand')) });
   const speedTip =
-    decode === null
-      ? t('home.strip.tpsTipSamples')
-      : t('home.strip.tpsTip', { count: format.number(decode.requests), depth: depth ?? '' });
+    decode !== null
+      ? t('home.strip.tpsTip', { count: format.number(decode.requests), depth: depth ?? '' })
+      : measured !== null
+        ? t('home.strip.tpsTipMeasured')
+        : t('home.strip.tpsTipSamples');
   const gateway = dashboard.status.request_telemetry.gateway;
   const requests1h = format.number(gateway.started_1h);
   const first = serving ? ttftOf(dashboard.telemetry?.recent_requests ?? []) : null;

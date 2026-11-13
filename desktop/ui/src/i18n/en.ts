@@ -584,6 +584,7 @@ export const en = {
       context: '{size} context',
       tps: 'Tokens/s',
       tpsTip: 'Answer speed (decoding): the mean of the engine\'s own speed per request over {count} requests, weighted by their tokens, {depth}',
+      tpsTipMeasured: 'Measured on this PC over its sessions; the latest answers were too short for a speed of their own',
       tpsTipSamples: 'Throughput over wall-clock time: the mean of the 5-second measurements; prefill, tool time and idle count in',
       depth: 'at ~{size} context',
       requestsTip: 'Requests for the loaded model that came in through the address for apps in the last hour',

@@ -19,7 +19,7 @@ import { EN_DASH } from '../../lib/symbols';
 import type { TelemetryHistory } from '../../api';
 import { tokensShort } from './homeData';
 import { RANGES, availableRanges, speedOf, STALE_MS, type RangeId } from './homeData';
-import { decodeSpeedOf, promptSpeedOf, requestsInRange, slotValuesOf } from '../speed/speedMath';
+import { decodeSpeedOf, enoughTokens, promptSpeedOf, requestsInRange, slotValuesOf } from '../speed/speedMath';
 import type { SpeedRequests } from '../speed/speedRequests';
 import { TTFT_APPROXIMATE as APPROXIMATE } from './stripModel';
 
@@ -64,7 +64,9 @@ export function SpeedCard({ history, measured, idle }: SpeedCardProps) {
   const decode = decodeSpeedOf(inside);
   const prompt = promptSpeedOf(inside);
   const hasData = decode !== null || view.values.some((value) => value !== null);
-  const hero = decode === null ? view.latest?.value ?? null : decode.tps;
+  // Answers too short for a speed (`MIN_SPEED_TOKENS`) draw their dots and give no hero figure:
+  // a dozen tokens are no speed of the model, and the samples of the same seconds are not either.
+  const hero = decode === null ? view.latest?.value ?? null : enoughTokens(decode) ? decode.tps : null;
   const fromRequests = decode !== null;
   const average = decode === null ? view.average : decode.tps;
   const peak = decode === null ? view.peak : Math.max(...inside.flatMap((request) => (request.decode_tps === null ? [] : [request.decode_tps])));

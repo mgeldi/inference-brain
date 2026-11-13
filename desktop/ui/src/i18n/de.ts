@@ -581,6 +581,7 @@ export const de: Catalog = {
       context: '{size} Kontext',
       tps: 'Tokens/s',
       tpsTip: 'Dekodierung: das Mittel der eigenen Geschwindigkeit je Anfrage über {count} Anfragen, nach Tokens gewichtet, {depth}',
+      tpsTipMeasured: 'Auf diesem PC gemessen, über seine Sitzungen; die letzten Antworten waren für ein eigenes Tempo zu kurz',
       tpsTipSamples: 'Durchsatz über die Wanduhrzeit: das Mittel der 5-Sekunden-Messungen; Einlesen des Prompts, Werkzeugzeit und Leerlauf zählen hinein',
       depth: 'bei ~{size} Kontext',
       requestsTip: 'Anfragen an das geladene Modell, die in der letzten Stunde über die Adresse für Apps kamen',
