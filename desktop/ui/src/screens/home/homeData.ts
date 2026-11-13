@@ -8,6 +8,7 @@ import type { Dashboard, ModelRow, TelemetryHistory } from '../../api';
 import { borrowerHoldsGpu, type LiveState } from '../../app/liveState';
 import { type Format, type I18n } from '../../i18n';
 import { rowEngineName } from '../engines/words';
+import { MIN_SPEED_TOKENS } from '../speed/speedMath';
 
 const MIB_PER_GB = 1024;
 
@@ -286,31 +287,54 @@ function mean(values: readonly number[]): number | null {
  * one read 0.3 t/s after a 12.6 t/s stretch. The answer is then the highest sample of its
  * unbroken run, the one nearest to the speed the engine answered at.
  */
-function latestOf(all: readonly TelemetryHistory['samples'][number][]): { readonly value: number; readonly atMs: number } | null {
+function latestOf(all: readonly Sample[]): { readonly value: number; readonly atMs: number } | null {
   let end = all.length - 1;
   while (end >= 0 && decoded(all[end]?.decode_tps ?? null) === null) end -= 1;
   const last = all[end];
   if (last === undefined) return null;
-  const newest = decoded(last.decode_tps) ?? 0;
-  if (end === all.length - 1) return { value: newest, atMs: last.t_ms };
+  let start = end;
   let value = 0;
-  for (let index = end; index >= 0; index -= 1) {
-    const speed = decoded(all[index]?.decode_tps ?? null);
+  while (start >= 0) {
+    const speed = decoded(all[start]?.decode_tps ?? null);
     if (speed === null) break;
     value = Math.max(value, speed);
+    start -= 1;
   }
-  return { value, atMs: last.t_ms };
+  // The answer's tokens, by the rule the requests follow (`MIN_SPEED_TOKENS`): a 4-token answer read
+  // "282" on the samples of a llama.cpp model while the same answer of Strata read "–".
+  if (tooFew(generatedBetween(all, start + 1, end))) return null;
+  const newest = decoded(last.decode_tps) ?? 0;
+  return { value: end === all.length - 1 ? newest : value, atMs: last.t_ms };
 }
+
+type Sample = TelemetryHistory['samples'][number];
+
+/**
+ * The tokens the engine generated from the sample before `from` to the sample `to` (indexes of
+ * `all`), read off its running total; `null` where it reports none. With no sample before `from`,
+ * the count starts at `from` itself.
+ */
+function generatedBetween(all: readonly Sample[], from: number, to: number): number | null {
+  const end = all[to]?.generated ?? null;
+  const start = all[Math.max(0, from - 1)]?.generated ?? null;
+  return end === null || start === null ? null : Math.max(0, end - start);
+}
+
+/** Whether a known token count is too small for a speed: an unknown one is not judged. */
+const tooFew = (tokens: number | null): boolean => tokens !== null && tokens < MIN_SPEED_TOKENS;
 
 /** The speed figures of the last `rangeMs` of `history`. Idle samples are gaps, never zeros. */
 export function speedOf(history: TelemetryHistory | null, rangeMs: number): SpeedView {
   const all = history?.samples ?? [];
   const endMs = all.at(-1)?.t_ms ?? null;
   const inRange = endMs === null ? [] : all.filter((sample) => sample.t_ms > endMs - rangeMs);
-  const decodes = inRange.flatMap((sample) => decoded(sample.decode_tps) ?? []);
+  // Answers too short for a speed (`MIN_SPEED_TOKENS`) in the whole range give no line, average or
+  // peak, as the engines' per-request figures do (`rangeSpeedOf`).
+  const short = tooFew(generatedBetween(all, all.length - inRange.length, all.length - 1));
+  const decodes = short ? [] : inRange.flatMap((sample) => decoded(sample.decode_tps) ?? []);
   const prompts = inRange.flatMap((sample) => decoded(sample.prompt_tps) ?? []);
   return {
-    values: inRange.map((sample) => decoded(sample.decode_tps)),
+    values: inRange.map((sample) => (short ? null : decoded(sample.decode_tps))),
     times: inRange.map((sample) => sample.t_ms),
     latest: latestOf(all),
     average: mean(decodes),

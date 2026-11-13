@@ -18,7 +18,7 @@ import { createI18n } from '../../i18n';
 
 const format = createI18n('en').format;
 
-function history(samples: readonly { t: number; decode: number | null; prompt?: number | null }[]): TelemetryHistory {
+function history(samples: readonly { t: number; decode: number | null; prompt?: number | null; generated?: number }[]): TelemetryHistory {
   return {
     interval_ms: 5000,
     generation: 1,
@@ -31,7 +31,7 @@ function history(samples: readonly { t: number; decode: number | null; prompt?: 
       gpu_util: null,
       power_w: null,
       energy_mj: null,
-      generated: null,
+      generated: sample.generated ?? null,
     })),
   };
 }
@@ -175,6 +175,34 @@ describe('the speed of a time range', () => {
     );
 
     expect(view.latest).toEqual({ value: 12.6, atMs: start + 5000 });
+  });
+
+  it('says no speed for answers too short for one, as the requests do, and one for a long answer', () => {
+    // A llama.cpp model whose speed comes from the samples: a 16-token answer, then a 4-token one.
+    const short = history([
+      { t: start, decode: null, generated: 100 },
+      { t: start + 5000, decode: 310, generated: 116 },
+      { t: start + 10_000, decode: null, generated: 116 },
+      { t: start + 15_000, decode: 282.3, generated: 120 },
+      { t: start + 20_000, decode: null, generated: 120 },
+    ]);
+    const view = speedOf(short, RANGES.m5);
+
+    expect(view.values.every((value) => value === null)).toBe(true);
+    expect(view.average).toBeNull();
+    expect(view.peak).toBeNull();
+    expect(view.latest).toBeNull();
+
+    const long = history([
+      { t: start, decode: null, generated: 120 },
+      { t: start + 5000, decode: 291.6, generated: 1580 },
+      { t: start + 10_000, decode: 292.4, generated: 2620 },
+      { t: start + 15_000, decode: null, generated: 2620 },
+    ]);
+    const after = speedOf(long, RANGES.m5);
+
+    expect(after.peak).toBe(292.4);
+    expect(after.latest).toEqual({ value: 292.4, atMs: start + 10_000 });
   });
 
   it('has nothing for a daemon with no history', () => {
