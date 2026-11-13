@@ -623,6 +623,7 @@ export const de: Catalog = {
       summaryIdle: 'Antworttempo der letzten {range}: noch keine Messung',
       heroTipRequests: 'Dekodierung: das Mittel der eigenen Geschwindigkeit je Anfrage über {count} Anfragen, nach Tokens gewichtet',
       heroTipSamples: 'Durchsatz über die Wanduhrzeit: die neueste 5-Sekunden-Messung; Einlesen des Prompts, Werkzeugzeit und Leerlauf zählen hinein',
+      heroTipShort: 'Kein Tempo: die letzten Antworten waren dafür zu kurz (weniger als {count} Antwort-Tokens)',
       depth: 'bei ~{size} Kontext',
       promptReal: 'Prompt (neue Tokens)',
       newTokens: 'Meist {count} neue Tokens je Anfrage (Median)',

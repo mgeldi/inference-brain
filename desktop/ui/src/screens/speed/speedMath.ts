@@ -187,6 +187,23 @@ export function enoughTokens(decode: DecodeSpeed | null): decode is DecodeSpeed 
   return decode !== null && decode.tokens >= MIN_SPEED_TOKENS;
 }
 
+/**
+ * What a speed card says and draws of the requests of a range, by the one rule of {@link enoughTokens}:
+ * the decode figure said as the model's speed and the line of the requests' speeds on the grid of
+ * `times`, or neither where the answers are too short for a speed. After answers of 16 and 4 tokens
+ * the head said "–" while the line drew 59 to 69 tok/s of a model measured at 117,7. `answered` says
+ * the engine gave per-request figures at all, so the samples do not stand in for answers too short.
+ */
+export function rangeSpeedOf(
+  times: readonly number[],
+  requests: readonly SpeedRequest[],
+): { readonly answered: boolean; readonly decode: DecodeSpeed | null; readonly values: readonly (number | null)[] } {
+  const decode = decodeSpeedOf(requests);
+  const answered = decode !== null;
+  if (enoughTokens(decode)) return { answered, decode, values: slotValuesOf(times, requests) };
+  return { answered, decode: null, values: times.map(() => null) };
+}
+
 /** The requests that ended inside `(fromMs, toMs]`, oldest first. */
 export function requestsInRange(requests: readonly SpeedRequest[], fromMs: number, toMs: number): readonly SpeedRequest[] {
   return requests

@@ -9,6 +9,7 @@ import {
   medianOf,
   newTokensOf,
   promptSpeedOf,
+  rangeSpeedOf,
   slotValuesOf,
   SPEED_HOLD_MS,
   requestSeriesOf,
@@ -286,5 +287,27 @@ describe('the median', () => {
     expect(medianOf([4, 1, 3, 2])).toBe(2.5);
     expect(medianOf([7])).toBe(7);
     expect(medianOf([])).toBeNull();
+  });
+});
+
+describe('what the start page says and draws of a range', () => {
+  const at = 20 * MINUTE;
+  const grid = [at - 4 * SECOND, at - 3 * SECOND, at - 2 * SECOND, at - SECOND, at];
+
+  it('draws no line of answers too short for a speed, as the head gives no figure of them', () => {
+    // Answers of 16 and 4 tokens: the head said "–", the line drew 59 to 69 tok/s of a model measured at 117,7.
+    const short = [request({ ended_ms: at - 3 * SECOND, output_tokens: 16, decode_tps: 58.9 }), request({ ended_ms: at - SECOND, output_tokens: 4, decode_tps: 68.8 })];
+    expect(rangeSpeedOf(grid, short)).toEqual({ answered: true, decode: null, values: [null, null, null, null, null] });
+  });
+
+  it('draws the line and gives the figure from enough answer tokens on', () => {
+    const long = [request({ ended_ms: at - 2 * SECOND, output_tokens: 300, decode_tps: 117.7 })];
+    const spoken = rangeSpeedOf(grid, long);
+    expect(spoken.decode?.tps).toBe(117.7);
+    expect(spoken.values).toEqual([null, null, 117.7, 117.7, 117.7]);
+  });
+
+  it('says the engine gave no request figure at all, so the samples stand in', () => {
+    expect(rangeSpeedOf(grid, [request({ ended_ms: at, decode_tps: null })])).toEqual({ answered: false, decode: null, values: [null, null, null, null, null] });
   });
 });

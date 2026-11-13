@@ -626,6 +626,7 @@ export const en = {
       summaryIdle: 'Answer speed, last {range}: no measurement yet',
       heroTipRequests: 'Answer speed (decoding): the mean of the engine\'s own speed per request over {count} requests, weighted by their tokens',
       heroTipSamples: 'Throughput over wall-clock time: the newest 5-second measurement; prefill, tool time and idle count in',
+      heroTipShort: 'No speed: the latest answers were too short for one (fewer than {count} answer tokens)',
       depth: 'at ~{size} context',
       promptReal: 'Prompt (new tokens)',
       newTokens: 'Typically {count} new tokens per request (median)',

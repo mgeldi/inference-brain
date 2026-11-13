@@ -19,7 +19,7 @@ import { EN_DASH } from '../../lib/symbols';
 import type { TelemetryHistory } from '../../api';
 import { tokensShort } from './homeData';
 import { RANGES, availableRanges, speedOf, STALE_MS, type RangeId } from './homeData';
-import { decodeSpeedOf, enoughTokens, promptSpeedOf, requestsInRange, slotValuesOf } from '../speed/speedMath';
+import { MIN_SPEED_TOKENS, promptSpeedOf, rangeSpeedOf, requestsInRange } from '../speed/speedMath';
 import type { SpeedRequests } from '../speed/speedRequests';
 import { TTFT_APPROXIMATE as APPROXIMATE } from './stripModel';
 
@@ -61,15 +61,21 @@ export function SpeedCard({ history, measured, idle }: SpeedCardProps) {
   // figure, they are the speed the card shows; the samples of the ring stand in only for an engine
   // that reports none, and the card then says it measures a throughput over wall-clock time.
   const inside = requestsInRange(measured.requests, endMs - rangeMs, endMs);
-  const decode = decodeSpeedOf(inside);
+  // Answers too short for a speed (`MIN_SPEED_TOKENS`) give no hero figure, no average, no peak and
+  // no line, by one rule (`rangeSpeedOf`): a dozen tokens are no speed of the model, and the samples
+  // of the same seconds are not either.
+  const spoken = rangeSpeedOf(view.times, inside);
+  const decode = spoken.decode;
+  const fromRequests = spoken.answered;
   const prompt = promptSpeedOf(inside);
-  const hasData = decode !== null || view.values.some((value) => value !== null);
-  // Answers too short for a speed (`MIN_SPEED_TOKENS`) draw their dots and give no hero figure:
-  // a dozen tokens are no speed of the model, and the samples of the same seconds are not either.
-  const hero = decode === null ? view.latest?.value ?? null : enoughTokens(decode) ? decode.tps : null;
-  const fromRequests = decode !== null;
-  const average = decode === null ? view.average : decode.tps;
-  const peak = decode === null ? view.peak : Math.max(...inside.flatMap((request) => (request.decode_tps === null ? [] : [request.decode_tps])));
+  const hasData = fromRequests || view.values.some((value) => value !== null);
+  const hero = fromRequests ? (decode?.tps ?? null) : (view.latest?.value ?? null);
+  const average = fromRequests ? (decode?.tps ?? null) : view.average;
+  const peak = !fromRequests
+    ? view.peak
+    : decode === null
+      ? null
+      : Math.max(...inside.flatMap((request) => (request.decode_tps === null ? [] : [request.decode_tps])));
   const kept = history === null ? null : requestsOf(measured, endMs, rangeMs);
   // The chart shows the same number the hero shows: the engine's speed of each request, laid on the
   // grid at the moment the request ended, a gap where none ended. Only an engine that reports no
@@ -77,7 +83,7 @@ export function SpeedCard({ history, measured, idle }: SpeedCardProps) {
   // throughput, both in the table's header and in the read-out.
   const seriesKey: MessageKey = fromRequests ? 'home.speed.seriesRequests' : 'home.speed.seriesSamples';
   const seriesLabel = t(seriesKey);
-  const chartValues = fromRequests ? slotValuesOf(view.times, inside) : view.values;
+  const chartValues = fromRequests ? spoken.values : view.values;
   const decimal = (value: number): string => format.rate(value);
   const age = (ms: number): string => (ms < JUST_NOW_MS ? t('unit.now') : t('home.speed.ago', { time: format.ago(ms) }));
   const latestAtMs = view.latest === null ? endMs : view.latest.atMs;
@@ -109,7 +115,7 @@ export function SpeedCard({ history, measured, idle }: SpeedCardProps) {
           });
   const promptAverage = prompt === null ? view.promptAverage : prompt.tps;
   /** The hero, with the mark that says the engine inferred its requests from samples. */
-  const heroText = hero === null ? EN_DASH : `${mark(fromRequests && decode.approximate)}${format.number(hero, 0)}`;
+  const heroText = hero === null ? EN_DASH : `${mark(decode?.approximate === true)}${format.number(hero, 0)}`;
 
   return (
     <Card aria-labelledby="home-speed">
@@ -135,7 +141,13 @@ export function SpeedCard({ history, measured, idle }: SpeedCardProps) {
       <CardBody>
         <div
           className="flex flex-wrap items-baseline gap-x-2"
-          title={fromRequests ? t('home.speed.heroTipRequests', { count: String(decode.requests) }) : t('home.speed.heroTipSamples')}
+          title={
+            decode !== null
+              ? t('home.speed.heroTipRequests', { count: String(decode.requests) })
+              : fromRequests
+                ? t('home.speed.heroTipShort', { count: format.number(MIN_SPEED_TOKENS) })
+                : t('home.speed.heroTipSamples')
+          }
         >
           <b className={hasData || hero !== null ? 'text-display font-medium tabular-nums' : 'text-display font-medium text-fg-3'}>{heroText}</b>
           <span className="text-fg-2">{t('home.speed.unit')}</span>
