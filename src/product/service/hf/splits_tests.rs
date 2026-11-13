@@ -80,3 +80,29 @@ fn a_split_with_a_part_that_publishes_no_digest_is_not_verified_as_a_whole() {
         .expect("the parts are one model");
     assert_eq!(split.sha256, None);
 }
+
+/// The EAGLE rule and the split rule meet here: a draft head split over parts is a helper, part by
+/// part, and never becomes the model a fit chooses.
+#[test]
+fn a_split_draft_head_stays_a_helper() {
+    let files = listing(&[
+        sibling("eagle3-Big-Q8_0-00001-of-00002.gguf", 2 * GIB),
+        sibling("eagle3-Big-Q8_0-00002-of-00002.gguf", 2 * GIB),
+        sibling("Big-Q4_K_M.gguf", 40 * GIB),
+    ]);
+    for part in [
+        "eagle3-Big-Q8_0-00001-of-00002.gguf",
+        "eagle3-Big-Q8_0-00002-of-00002.gguf",
+    ] {
+        let file = files.file(part).expect("each part is listed");
+        assert_eq!(file.role, FileRole::Helper, "{part}");
+        assert!(file.parts.is_empty(), "{part} is not grouped into a model");
+    }
+    assert!(
+        files
+            .files
+            .iter()
+            .filter(|file| file.role == FileRole::Model)
+            .all(|file| file.path == "Big-Q4_K_M.gguf")
+    );
+}
