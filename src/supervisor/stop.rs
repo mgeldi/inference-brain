@@ -36,6 +36,11 @@ use std::time::{Duration, Instant};
 const GPU_RELEASE_DEADLINE: Duration = Duration::from_secs(60);
 /// Poll interval while waiting. Short enough that a fast release costs nothing measurable.
 const GPU_RELEASE_POLL: Duration = Duration::from_millis(100);
+/// How long the card's free memory has to be still before a stop whose holding the board does not
+/// report is taken as released (WIN-192). The stop has already waited for the process tree to be
+/// gone; the driver may still hand the memory back a moment later, so the quiet time is a
+/// margin over that, and the blind wait bounds the whole of it.
+const GPU_SETTLE_QUIET: Duration = Duration::from_millis(2000);
 /// How long the workers a stopped model started outside its process group get, after the stop and
 /// their SIGTERM, to follow the model before they are killed (and up to a second more to be seen
 /// gone). The same two seconds as the model's own SIGTERM grace (`process_lifecycle`), but its own
@@ -171,14 +176,12 @@ impl Supervisor {
         };
         self.publish_phase(TransitionPhase::ReleasingGpu);
         let Some((free_at_stop, held)) = sampled else {
-            // The GPU could not be read at stop time. Treating that as "nothing was held"
-            // is what silently disables this gate, so hold for a bounded moment instead and
-            // say so: a short unnecessary pause is cheaper than the crash it prevents.
-            self.wait_blind(|waited| {
-                format!(
-                    "device memory could not be sampled at stop; waited {waited} ms before starting"
-                )
-            });
+            // No figure of what the model held: the board lists its processes with no memory
+            // (`nvidia-smi` under WDDM, on every Windows PC), or could not be read at the stop.
+            // Treating that as "nothing was held" is what silently disables this gate, so the
+            // card's own free memory is watched until it is still (WIN-192); only a card that
+            // cannot be read now either holds the blind wait and says so.
+            self.await_unattributed_release(sample);
             return false;
         };
         let outcome = crate::gpu::wait_for_memory_return(
@@ -201,6 +204,48 @@ impl Supervisor {
         );
         self.record_gpu_release(&outcome, held);
         confirmed
+    }
+
+    /// The release of a stop that sampled no holding: the card's free memory, read now, is
+    /// waited for until it has been still for [`GPU_SETTLE_QUIET`], bounded by the blind wait. The
+    /// board's silence about per-process memory is a platform fact, so the settle is an `info`
+    /// event and no warning; a card that cannot be read now is the blind wait and its warning.
+    fn await_unattributed_release(&self, sample: impl FnMut() -> Result<Mib, GpuError>) {
+        let outcome = crate::gpu::settle::wait_for_memory_settle(
+            crate::gpu::settle::SettleWait {
+                quiet: GPU_SETTLE_QUIET,
+                poll: GPU_RELEASE_POLL,
+                deadline: self.lease.blind_wait(),
+            },
+            sample,
+            std::thread::sleep,
+            {
+                let origin = Instant::now();
+                move || origin.elapsed()
+            },
+        );
+        let waited = match outcome {
+            crate::gpu::GpuRelease::Returned(waited) | crate::gpu::GpuRelease::TimedOut(waited) => {
+                waited
+            }
+            crate::gpu::GpuRelease::NothingHeld | crate::gpu::GpuRelease::Unavailable => {
+                self.wait_blind(|waited| {
+                    format!(
+                        "device memory could not be sampled at stop; waited {waited} ms before starting"
+                    )
+                });
+                return;
+            }
+        };
+        self.record_event(
+            EventKind::GpuMemoryReleased,
+            EventSeverity::Info,
+            format!(
+                "device memory settled after {} ms; the card reports no memory for the stopped model's processes",
+                waited.as_millis()
+            ),
+            EventSubject::model(self.primary.model.clone()).with_duration(waited.as_millis()),
+        );
     }
 
     /// Holds for the blind wait and records that the release could not be confirmed; `describe`

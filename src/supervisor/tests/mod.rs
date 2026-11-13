@@ -2668,6 +2668,30 @@ fn unavailable_gpu_probe_keeps_the_pending_release_wait_and_warning() {
     assert!(supervisor.lease.pending_release().is_none());
 }
 
+/// WIN-192: a stop whose holding the board does not report (WDDM lists the process with no
+/// memory) waits for the card's free memory to be still, not the blind wait, and writes no
+/// `gpu_memory_release_unknown` warning for that platform fact.
+#[test]
+fn an_unattributed_holding_waits_for_the_card_to_settle_without_a_warning() {
+    let temp = TempDir::new("supervisor");
+    let config = config_with_fake_server(&temp, &ready_script(&temp.join("fake.log")));
+    let mut supervisor = Supervisor::with_terminal_output(config, None, false);
+    supervisor.lease.record_pending_release(None);
+    supervisor
+        .lease
+        .set_blind_wait_for_test(Duration::from_secs(30));
+    let started = Instant::now();
+    supervisor.await_gpu_release_with(|| Ok(Mib::from(20_000)));
+    assert!(
+        started.elapsed() < supervisor.lease.blind_wait(),
+        "a card that is still settles before the blind wait"
+    );
+    let events = supervisor.events_json();
+    assert!(!events.contains("gpu_memory_release_unknown"), "{events}");
+    assert!(events.contains("device memory settled after"), "{events}");
+    assert!(supervisor.lease.pending_release().is_none());
+}
+
 #[test]
 fn unexpected_exit_preserves_the_gpu_release_gate() {
     let temp = TempDir::new("supervisor");

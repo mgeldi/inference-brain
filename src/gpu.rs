@@ -977,6 +977,7 @@ pub(crate) fn wait_for_memory_return(
 
 pub(crate) mod lease_holder;
 mod query_ladder;
+pub(crate) mod settle;
 
 use query_ladder::board_query;
 #[cfg(test)]

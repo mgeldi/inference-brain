@@ -603,7 +603,7 @@ impl<P: Reapable> Reaper<P> {
             Ok(Some(status)) => {
                 if self.terminal_output {
                     error_line!(
-                        "[inference-brain] background reaper collected pid={pid} status={status:?} after {} ms",
+                        "[inference-brain] background reaper collected pid={pid} status={status} after {} ms",
                         self.started.elapsed().as_millis()
                     );
                 }

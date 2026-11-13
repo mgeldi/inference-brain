@@ -1773,6 +1773,12 @@ Lifecycle operations are serialized. Reads remain available while a command
 saves cache, stops a process group, waits for GPU release, or spawns a backend.
 `transition.phase` exposes this progress. `/switch` returns after spawn; callers
 must wait for `startup.state == "ready"`.
+The GPU release wait after a stop waits for the card's free memory to rise by
+what the stopped model held. Where the driver lists no memory per process
+(`nvidia-smi` under WDDM, on every Windows PC) there is no such figure: the wait
+then watches the card's free memory until it has been still for 2 s, at most the
+5 s blind wait, and records `gpu_memory_released` (info). Only a card that cannot
+be read at all holds the blind wait and warns `gpu_memory_release_unknown`.
 
 When state restoration is attempted, `restoring_cache` precedes readiness.
 Cache errors are recorded and normally allow cold serving. For Strata, an
