@@ -505,7 +505,7 @@ fn already_downloading(repo: &str, file: &str) -> ProductError {
 }
 
 /// A SHA-256 in the shape of one: 64 hex digits.
-fn require_digest_shape(digest: &str) -> Result<(), ProductError> {
+pub(super) fn require_digest_shape(digest: &str) -> Result<(), ProductError> {
     if digest.len() == 64 && digest.bytes().all(|byte| byte.is_ascii_hexdigit()) {
         return Ok(());
     }

@@ -9,7 +9,7 @@
 //! [`discard_download`].
 
 use super::claim::Part;
-use super::download::Names;
+use super::download::{Names, require_digest_shape};
 use super::error::HfError;
 use super::publish::discard;
 use crate::product::service::ProductService;
@@ -31,6 +31,8 @@ pub(in crate::product::service) fn discard_download(
     else {
         return Ok((json!({"discarded": false}), "Nothing to discard".into()));
     };
+    // The digest names the partial's path, so it is checked before it names one.
+    require_digest_shape(sha256)?;
     let names = Names::read(repo, file)?;
     let path = names.part(&service.inner.paths, sha256);
     if !path.is_file() {
