@@ -10,7 +10,7 @@ import { useI18n } from '../../i18n/react';
 import { DownloadRow } from './DownloadRow';
 import type { ModelItem } from './items';
 import { RowActions } from './RowActions';
-import { actionOf, archivedLine, barLabel, cardTagsOf, measuredLineOf, plainNameOf, sizeText, stateWords, verdictOf } from './words';
+import { actionOf, archivedLine, barLabel, cardTagsOf, fileSizeText, measuredLineOf, plainNameOf, stateWords, verdictOf } from './words';
 
 interface ModelCardsProps {
   readonly items: readonly ModelItem[];
@@ -70,8 +70,8 @@ export function ModelCards({
               markGb,
               label: barLabel(item, i18n),
             }}
-            verdict={verdictOf(item, i18n)}
-            sizeText={item.archived ? undefined : sizeText(item, i18n)}
+            verdict={verdictOf(item, i18n, true)}
+            sizeText={item.archived ? undefined : fileSizeText(item, i18n)}
             measured={measuredLineOf(item, i18n, plain)}
             tags={cardTagsOf(item, i18n, plain && !twins.has(plainNameOf(item)))}
             downloading={

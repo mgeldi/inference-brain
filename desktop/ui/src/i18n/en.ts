@@ -277,6 +277,7 @@ export const en = {
       verdict: 'Fits this PC',
       action: 'Action',
     },
+    fileSize: 'File {size}',
     fit: {
       gpu: 'Fits the graphics card',
       system: 'Also uses system memory',

@@ -112,9 +112,9 @@ test.describe('the daemon\'s word is what the page says', () => {
       card: CARD,
     });
     await expect(card(page, 'Borealis 27B')).toContainText('Does not fit');
-    await expect(card(page, 'Ember Flash')).toContainText('Also uses system memory');
+    await expect(card(page, 'Ember Flash')).toContainText(/GB graphics card · [\d.]+\sGB system memory/);
     await expect(card(page, 'Halo E4B')).toContainText('Not judged yet');
-    await expect(card(page, 'Aster 35B-A3B')).toContainText('Fits the graphics card');
+    await expect(card(page, 'Aster 35B-A3B')).toContainText(/\d\sGB graphics card/);
     const glyphs = async (name: string): Promise<string[]> =>
       card(page, name).locator('svg[data-glyph]').evaluateAll((svgs) => svgs.map((svg) => svg.getAttribute('data-glyph') ?? ''));
     expect(await glyphs('Borealis 27B')).toContain('failed');

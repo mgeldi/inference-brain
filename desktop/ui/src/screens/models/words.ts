@@ -51,33 +51,41 @@ export function commitTightWords(i18n: I18n, needsMib: number, freeMib: number):
   });
 }
 
-export function verdictOf(item: ModelItem, i18n: I18n): Verdict {
+/**
+ * The fit verdict in words. `figures` says a placed launch by where it stands (`placementText`:
+ * "29,9 GB Grafikkarte · 46,8 GB Arbeitsspeicher") in place of "Nutzt auch Arbeitsspeicher": the
+ * card, whose other figure is the size of the file, says the placement visibly and not only in
+ * its bar's label.
+ */
+export function verdictOf(item: ModelItem, i18n: I18n, figures = false): Verdict {
   const { fit } = item;
-  const placement = fit.kind === 'gpu' || fit.kind === 'system' ? i18n.t(fit.kind === 'gpu' ? 'models.fit.gpu' : 'models.fit.system') : null;
+  const words = fit.kind === 'gpu' || fit.kind === 'system' ? i18n.t(fit.kind === 'gpu' ? 'models.fit.gpu' : 'models.fit.system') : null;
+  const shown = words !== null && figures && fit.placed;
+  const placement = shown ? placementText(i18n, fit.gpuGb, fit.ramGb) : words;
   if (fit.commitTight && placement !== null) {
     // The daemon marks it only where the page file has a fixed size and is too small: the placement
-    // stays, the wizard's short lead follows it, and the figures and the remedy are the tooltip.
-    return {
-      tone: 'tight',
-      label: `${placement} · ${i18n.t('wizard.recommend.caution.lead')}`,
-      detail: `${commitTightWords(i18n, fit.commitTight.needsMib, fit.commitTight.freeMib)} ${i18n.t('wizard.recommend.caution.help')}`,
-    };
+    // stays, the wizard's short lead follows it, and the figures and the remedy are the tooltip. The
+    // figures of the card leave no room for the lead on its two lines: the warning sign stays, and
+    // the lead goes to the tooltip with the rest.
+    const lead = i18n.t('wizard.recommend.caution.lead');
+    const why = `${commitTightWords(i18n, fit.commitTight.needsMib, fit.commitTight.freeMib)} ${i18n.t('wizard.recommend.caution.help')}`;
+    return shown ? { tone: 'tight', label: placement, detail: `${lead} ${why}` } : { tone: 'tight', label: `${placement} · ${lead}`, detail: why };
   }
   if (fit.reserveShort && placement !== null) {
     // The verdict and its tone stay; the notice (figures only) is added to the one line, and the
-    // commit caution above has precedence.
+    // commit caution above has precedence. Beside the card's figures it is the tooltip.
     const notice = i18n.t('models.fit.reserveShort', {
       stated: i18n.format.number(fit.reserveShort.statedMib),
       floor: i18n.format.number(fit.reserveShort.floorMib),
     });
-    return { tone: TONE[fit.kind], label: `${placement} · ${notice}` };
+    return shown ? { tone: TONE[fit.kind], label: placement, detail: notice } : { tone: TONE[fit.kind], label: `${placement} · ${notice}` };
   }
   const tone = TONE[fit.kind];
   switch (fit.kind) {
     case 'gpu':
-      return { tone, label: i18n.t('models.fit.gpu') };
+      return { tone, label: placement ?? i18n.t('models.fit.gpu') };
     case 'system':
-      return { tone, label: i18n.t('models.fit.system') };
+      return { tone, label: placement ?? i18n.t('models.fit.system') };
     case 'too-big':
       return { tone, label: fit.overGb === null ? i18n.t('models.fit.noFit') : i18n.t('models.fit.tooBig', { over: gbText(i18n, fit.overGb) }) };
     case 'engine-missing':
@@ -122,6 +130,15 @@ export function deleteFileText(file: ModelFile, i18n: I18n): string {
 export function sizeText(item: ModelItem, i18n: I18n): string | undefined {
   const bytes = item.fit.sizeBytes ?? item.row.artifact_bytes ?? item.download?.job.total_bytes ?? null;
   return bytes === null ? undefined : bytesText(bytes, i18n);
+}
+
+/**
+ * The size on disk as the card says it, named as the file's: beside the placement's figures a bare
+ * "78,0 GB" read as memory the model takes. `undefined` as {@link sizeText}.
+ */
+export function fileSizeText(item: ModelItem, i18n: I18n): string | undefined {
+  const size = sizeText(item, i18n);
+  return size === undefined ? undefined : i18n.t('models.fileSize', { size });
 }
 
 /** `256K` for 262,144 tokens: the context the way people say it. */

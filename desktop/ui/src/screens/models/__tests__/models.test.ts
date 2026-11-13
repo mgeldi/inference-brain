@@ -7,7 +7,7 @@ import { createI18n } from '../../../i18n';
 import { DEFAULT_CONTEXT, draftOf, errorsOf, extensionOf, keyOf, nameFrom, runtimeFor } from '../addModel';
 import { buildItems, downloadOf, type ModelItem } from '../items';
 import { countsOf, narrow, ordered, shownFilter, visibleFilters } from '../list';
-import { actionOf, barLabel, bytesText, contextText, sizeText, tagsOf, verdictOf } from '../words';
+import { actionOf, barLabel, bytesText, contextText, fileSizeText, sizeText, tagsOf, verdictOf } from '../words';
 import { gbText } from '../../../lib/size';
 
 /** The test runner's process clock (Node's `process.cpuUsage`); the app's types carry no Node globals. */
@@ -226,6 +226,11 @@ describe('the words of a row', () => {
     expect(verdictOf(fjord, en)).toEqual({ tone: 'no', label: 'Does not fit \u00b7 34.4\u00A0GB too much' });
     expect(verdictOf(fjord, de)).toEqual({ tone: 'no', label: 'Passt nicht \u00b7 34,4\u00A0GB zu viel' });
     expect(barLabel(fjord, en)).toBe('31\u00A0GB on the graphics card, 34.4\u00A0GB do not fit');
+    // The card says the placement visibly, figures first, and names its other figure as the file's.
+    expect(verdictOf(dune, de, true)).toEqual({ tone: 'half', label: barLabel(dune, de) });
+    expect(verdictOf(dune, de, true).label).not.toContain('Nutzt auch');
+    expect(verdictOf(fjord, de, true)).toEqual(verdictOf(fjord, de));
+    expect(fileSizeText(dune, de)).toBe(`Datei ${sizeText(dune, de) ?? ''}`);
     expect(barLabel(dune, en)).toBe('3\u00A0GB graphics card · 65.4\u00A0GB system memory');
   });
 

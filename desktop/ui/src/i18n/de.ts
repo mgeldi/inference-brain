@@ -276,6 +276,7 @@ export const de: Catalog = {
       verdict: 'Passt auf den PC',
       action: 'Aktion',
     },
+    fileSize: 'Datei {size}',
     fit: {
       gpu: 'Passt auf die Grafikkarte',
       system: 'Nutzt auch Arbeitsspeicher',
