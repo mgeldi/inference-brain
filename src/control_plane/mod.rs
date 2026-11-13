@@ -449,21 +449,16 @@ impl SlotRequest {
 
     /// Tokens per second between the first sample that showed output and the
     /// last busy one, which leaves out what was decoded before sampling
-    /// started. With one decoding sample only, the whole output over the time
-    /// until the end was noticed.
-    fn decode_tps(&self, ended_ms: u64) -> Option<f64> {
+    /// started. With one decoding sample only there is no speed: the time to
+    /// the end the next sample noticed is mostly idle, and a 64-token answer at
+    /// 280 tokens/s read as 8 there.
+    fn decode_tps(&self) -> Option<f64> {
         let first = self.first_decode?;
-        let (tokens, ms) = if self.last_busy_ms > first.at_ms {
-            (
-                self.last.decoded_tokens.checked_sub(first.decoded_tokens)?,
-                self.last_busy_ms - first.at_ms,
-            )
-        } else {
-            (
-                self.last.decoded_tokens,
-                ended_ms.saturating_sub(first.at_ms),
-            )
-        };
+        if self.last_busy_ms <= first.at_ms {
+            return None;
+        }
+        let tokens = self.last.decoded_tokens.checked_sub(first.decoded_tokens)?;
+        let ms = self.last_busy_ms - first.at_ms;
         let rate = tokens as f64 / (ms as f64 / 1000.0);
         (rate.is_finite() && rate > 0.0).then_some(rate)
     }
@@ -487,7 +482,7 @@ impl SlotRequest {
                 .map(|first| first.at_ms - self.first_seen_ms),
             // llama.cpp reports no per-request prompt time, so a reader falls back to `ttft_ms`.
             prompt_ms: None,
-            decode_tps: self.decode_tps(ended_ms),
+            decode_tps: self.decode_tps(),
             duration_ms: ended_ms.saturating_sub(self.first_seen_ms),
             approximate: true,
         }
@@ -2174,14 +2169,16 @@ mod llama_request_tracker_tests {
             "the 20 tokens decoded before the first sample are not in the rate"
         );
 
-        // Seen decoding once only: the whole output over the time to the end.
+        // Seen decoding once only: no speed, because the time to the end the
+        // next sample noticed is mostly idle (a throughput, not a speed).
         let finished = feed(
             &mut tracker,
             1,
             &[(1000, 10, true, 0, 100, 20), (1250, 11, true, 0, 5, 0)],
         );
         assert_eq!(finished[0].ttft_ms, None);
-        assert_eq!(finished[0].decode_tps, Some(20.0 / 0.25));
+        assert_eq!(finished[0].output_tokens, 20);
+        assert_eq!(finished[0].decode_tps, None);
     }
 
     #[test]
