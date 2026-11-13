@@ -503,7 +503,6 @@ export const de: Catalog = {
       lentTo: 'an {holder}',
       lentFor: 'seit {time}',
       memorySaved: 'Gedächtnis gesichert',
-      reloadsCold: 'lädt bei der nächsten Anfrage neu',
       loadingFor: 'seit {time}',
       detected: '{gpu} · {size} erkannt',
       installed: '{engine} installiert',
@@ -511,7 +510,7 @@ export const de: Catalog = {
     action: {
       dismiss: 'Schließen',
       refused: 'Ein Fehler ist aufgetreten. Details stehen in den Logs.',
-      portInUse: 'Port {port} ist schon von einem anderen Programm auf diesem PC belegt. Wählen Sie unter Einstellungen, Experte, Gateway einen anderen Port oder beenden Sie das Programm, das ihn nutzt.',
+      portInUse: 'Port {port} ist schon von einem anderen Programm auf diesem PC belegt. Unter Einstellungen, Experte, Gateway einen anderen Port wählen oder das Programm beenden, das ihn nutzt.',
       copyFailed: 'Das Kopieren ist fehlgeschlagen. Den Text markieren und von Hand kopieren.',
     },
     failed: {

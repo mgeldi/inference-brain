@@ -143,7 +143,7 @@ export const settingsDe: Catalog['settings'] = {
     auth: 'Schlüssel nötig',
     authToken: 'Ja. Jede App sendet den Schlüssel mit jeder Anfrage.',
     authOff: 'Nein. Die Adresse verlangt keinen Schlüssel und antwortet nur auf diesem PC.',
-    authWhy: 'Das ist die Einstellung gateway_auth der Katalogdatei ([settings], "token" oder "off"); der Hintergrunddienst liest sie beim Start, dieses Fenster ändert sie nicht.',
+    authWhy: 'Das legt gateway_auth in [settings] der Katalogdatei fest ("token" oder "off"); der Hintergrunddienst liest es beim Start.',
     lan: 'Im Heimnetz erreichbar',
     lanOff: 'Nein. Nur dieser PC erreicht die Adresse.',
     lanOn: 'Ja. Andere Geräte im Netz erreichen die Adresse mit dem Schlüssel.',
@@ -375,7 +375,7 @@ export const settingsDe: Catalog['settings'] = {
     meta: 'öffentlicher Port vor den Engines',
     port: 'Port',
     portHint: 'Ändern trennt verbundene Apps. Engines laufen dahinter auf privaten Ports.',
-    portTaken: 'Port {port} ist schon von einem anderen Programm auf diesem PC belegt. Wählen Sie einen anderen Port oder beenden Sie das Programm, das ihn nutzt.',
+    portTaken: 'Port {port} ist schon von einem anderen Programm auf diesem PC belegt. Einen anderen Port wählen oder das Programm beenden, das ihn nutzt.',
     dwell: 'Mindestlaufzeit vor Wechsel',
     dwellHint:
       'Ein Modell, das kürzer läuft und gerade arbeitet, wird nicht weggewechselt. Die Anfrage bekommt 503 mit Wartezeit.',

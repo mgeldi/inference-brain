@@ -504,7 +504,6 @@ export const en = {
       lentTo: 'to {holder}',
       lentFor: 'for {time}',
       memorySaved: 'memory saved',
-      reloadsCold: 'reloads on the next request',
       loadingFor: 'for {time}',
       detected: '{gpu} · {size} found',
       installed: '{engine} installed',
