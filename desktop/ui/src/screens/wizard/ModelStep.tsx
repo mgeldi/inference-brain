@@ -4,6 +4,8 @@
 // whose file is not here yet. The Hugging Face search of a later step gets its place beside it.
 // After the engine step the pairs of the chosen engine come first (`EnginePairs`), or a sentence that
 // there is none, and "Choose" asks for what that engine reads: a GGUF file, a `.ninfer` file or a folder.
+// The cards are then that engine's alone, a pair already set up is taken as it is, and the Hugging
+// Face search, which finds GGUF files, is offered only to an engine that reads one.
 import { File, Search } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
@@ -30,7 +32,7 @@ import { barLabel, sizeText, tagsOf, verdictOf } from '../models/words';
 import { RecipeFacts } from '../recipes/parts';
 import { sizeWords, summaryOf } from '../recipes/words';
 import { suggestionVerdict } from './cards';
-import { entriesOf, firstChoice, leftOut, type Entry } from './choices';
+import { entriesFor, firstChoice, leftOut, type Entry } from './choices';
 import { modelsFound } from './found';
 import { HuggingFaceCard } from './HuggingFaceCard';
 import type { Nav } from './nav';
@@ -292,10 +294,14 @@ export function ModelStep({ product, nav }: { readonly product: ProductSnapshot;
       setPending(null);
     }
   }, [pending, rows, chooseModel]);
+  // After the engine step the cards are what that engine runs: its models on this PC and its suggestions.
+  const engine = nav.engine;
   const entries = useMemo(
-    () => (suggestions.state === 'ready' ? entriesOf(suggestions.recipes, suggestions.fits, rows) : entriesOf([], {}, rows)),
-    [suggestions, rows],
+    () => (suggestions.state === 'ready' ? entriesFor(suggestions.recipes, suggestions.fits, rows, engine) : entriesFor([], {}, rows, engine)),
+    [suggestions, rows, engine],
   );
+  // The search finds GGUF files: it is offered only where the engine reads one.
+  const searchHelps = pickFor(product, engine) === 'gguf';
   const selected = entries.some((entry) => entry.row?.key === nav.modelKey) ? nav.modelKey : firstChoice(entries);
   const found = nav.scan.state === 'ready' ? modelsFound(nav.scan.installs) : 0;
   const hasEngine = product.runtimes.length > 0;
@@ -347,7 +353,7 @@ export function ModelStep({ product, nav }: { readonly product: ProductSnapshot;
           </Button>
         </div>
       )}
-      {nav.engine === null ? null : <EnginePairs product={product} engine={nav.engine} onSetUp={nav.choosePair} />}
+      {nav.engine === null ? null : <EnginePairs product={product} engine={nav.engine} onSetUp={nav.choosePair} onChoose={nav.chooseModel} />}
       {suggestions.state === 'loading' ? (
         <Skeleton aria-busy="true" className="h-44 w-full" />
       ) : entries.length === 0 ? (
@@ -358,19 +364,21 @@ export function ModelStep({ product, nav }: { readonly product: ProductSnapshot;
           selected={selected}
           product={product}
           onSelect={nav.chooseModel}
-          onGet={hasEngine && unreading === null ? get : null}
-          getWhy={unreading === null ? t('hf.wizard.noEngine') : ''}
+          onGet={hasEngine && unreading === null && searchHelps ? get : null}
+          getWhy={unreading === null && searchHelps ? t('hf.wizard.noEngine') : ''}
         />
       )}
-      <HuggingFaceCard
-        hf={hf}
-        open={searching}
-        onOpenChange={(open) => {
-          setSearching(open);
-          if (open) setReveal((count) => count + 1);
-        }}
-        frame={panel}
-      />
+      {searchHelps ? (
+        <HuggingFaceCard
+          hf={hf}
+          open={searching}
+          onOpenChange={(open) => {
+            setSearching(open);
+            if (open) setReveal((count) => count + 1);
+          }}
+          frame={panel}
+        />
+      ) : null}
       <ChooseFile product={product} found={found} engine={nav.engine} onAdded={setPending} />
     </StepShell>
   );

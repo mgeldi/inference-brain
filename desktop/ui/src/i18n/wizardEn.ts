@@ -173,6 +173,8 @@ export const wizard = {
     engine: {
       title: 'Offered for {engine} on this PC',
       setUp: 'Set up',
+      here: 'Already set up on this PC',
+      choose: 'Choose',
       noneTitle: 'No model offered for {engine} yet',
       none: 'Inference Brain has no model it can download for {engine} on this PC. Choose a model you already have for it below, or go back and choose another engine.',
     },

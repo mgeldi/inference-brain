@@ -155,7 +155,7 @@ export const wizardDe: Catalog['wizard'] = {
       unknown: 'Passform noch nicht berechnet',
     },
     barNone: 'Die Größe ist nicht bekannt',
-    noSuggestions: 'Für diese Engine sind hier keine getesteten Modelle gelistet. Suche bei Hugging Face oder wähle eine vorhandene Modelldatei.',
+    noSuggestions: 'Für diese Engine sind hier keine getesteten Modelle gelistet. Bei Hugging Face suchen oder eine vorhandene Modelldatei wählen.',
     more: { one: '{count} weiteres Modell auf diesem PC steht unter „Modelle“.', other: '{count} weitere Modelle auf diesem PC stehen unter „Modelle“.' },
     choose: {
       bodyFolder: 'Ein Modellordner, wie Hugging Face ihn veröffentlicht: config.json und der Tokenizer neben den .safetensors-Dateien. Er bleibt, wo er ist, und wird nicht kopiert.',
@@ -176,8 +176,10 @@ export const wizardDe: Catalog['wizard'] = {
     engine: {
       title: 'Für {engine} auf diesem PC angeboten',
       setUp: 'Einrichten',
+      here: 'Schon auf diesem PC eingerichtet',
+      choose: 'Wählen',
       noneTitle: 'Für {engine} noch kein Modell im Angebot',
-      none: 'Inference Brain hat für {engine} auf diesem PC kein Modell zum Herunterladen. Wähle unten ein Modell, das du schon hast, oder geh zurück und wähle eine andere Engine.',
+      none: 'Inference Brain hat für {engine} auf diesem PC kein Modell zum Herunterladen. Unten ein vorhandenes Modell für sie wählen oder zurückgehen und eine andere Engine wählen.',
     },
     take: 'Dieses Modell nehmen',
     needChoice: 'Zuerst ein Modell wählen',

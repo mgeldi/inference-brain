@@ -10,7 +10,7 @@ import { FoundInstallSchema } from '../../../api/setup';
 import { liveStateOf } from '../../../app/liveState';
 import { createI18n } from '../../../i18n';
 import { suggestionVerdict, provenanceLine } from '../cards';
-import { MAX_CARDS, entriesOf, firstChoice, leftOut, recipeVerdict, rowOfRecipe } from '../choices';
+import { MAX_CARDS, entriesFor, entriesOf, firstChoice, leftOut, recipeVerdict, rowOfRecipe } from '../choices';
 import { LLAMA, installedOf } from '../engines';
 import { adoptableProgram, holdsModels, modelsFound, rowsOf } from '../found';
 import { percentOf, phasesOf } from '../load';
@@ -214,6 +214,17 @@ describe('the cards of the model step', () => {
     expect(entries[5]?.row?.key).toBe('strata-swift-1-5-iq3-s');
     expect(firstChoice(entries)).toBe('aster-35b-a3b');
     expect(leftOut(entries, rows)).toBe(0);
+  });
+
+  it('lists only what the engine chosen on the engine step runs (WIN-254)', async () => {
+    const { dashboard } = await scene('ready');
+    const rows = dashboard?.models.models ?? [];
+    const fits = Object.fromEntries(FIXTURE_RECIPES.map((recipe) => [recipe.id, fixtureFit(recipe.id)]));
+    const strata = entriesFor(FIXTURE_RECIPES, fits, rows, 'strata');
+    expect(strata.length).toBeGreaterThan(0);
+    expect(strata.every((entry) => (entry.row?.backend_kind ?? entry.recipe?.backend) === 'strata')).toBe(true);
+    expect(entriesFor(FIXTURE_RECIPES, fits, rows, 'ninfer')).toEqual([]);
+    expect(entriesFor(FIXTURE_RECIPES, fits, rows, null)).toEqual(entriesOf(FIXTURE_RECIPES, fits, rows));
   });
 
   it('counts the models on this PC that the six cards leave out', () => {

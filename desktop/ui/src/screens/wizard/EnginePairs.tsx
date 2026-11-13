@@ -11,7 +11,15 @@ import { backendName } from './engineWords';
 import { compactWords } from './pairWords';
 import { pairsOfEngine } from './pairs';
 
-export function EnginePairs(props: { readonly product: ProductSnapshot; readonly engine: string; readonly onSetUp: (id: string) => void }) {
+interface EnginePairsProps {
+  readonly product: ProductSnapshot;
+  readonly engine: string;
+  readonly onSetUp: (id: string) => void;
+  /** Takes the model of a pair that is already set up (`already_here`, its catalog key). */
+  readonly onChoose: (key: string) => void;
+}
+
+export function EnginePairs(props: EnginePairsProps) {
   const i18n = useI18n();
   const { t } = i18n;
   const engine = backendName(i18n, props.engine);
@@ -29,7 +37,7 @@ export function EnginePairs(props: { readonly product: ProductSnapshot; readonly
       <ul className="m-0 grid list-none gap-2 p-0">
         {pairs.map((pair) => (
           <li key={pair.id}>
-            <PairRow pair={pair} onSetUp={props.onSetUp} />
+            <PairRow pair={pair} onSetUp={props.onSetUp} onChoose={props.onChoose} />
           </li>
         ))}
       </ul>
@@ -37,10 +45,12 @@ export function EnginePairs(props: { readonly product: ProductSnapshot; readonly
   );
 }
 
-function PairRow({ pair, onSetUp }: { readonly pair: Pair; readonly onSetUp: (id: string) => void }) {
+/** One pair: set up by its button, or, when it already is a card here, said so and taken as it is. */
+function PairRow({ pair, onSetUp, onChoose }: { readonly pair: Pair; readonly onSetUp: (id: string) => void; readonly onChoose: (key: string) => void }) {
   const i18n = useI18n();
   const { t } = i18n;
-  const byHand = pair.setup.kind !== 'one_button';
+  const here = pair.already_here;
+  const byHand = here === null && pair.setup.kind !== 'one_button';
   return (
     <Card className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-4 py-3" data-pair={pair.id}>
       <b className="font-medium">{pair.label}</b>
@@ -49,12 +59,15 @@ function PairRow({ pair, onSetUp }: { readonly pair: Pair; readonly onSetUp: (id
         size="sm"
         disabled={byHand}
         onClick={() => {
-          onSetUp(pair.id);
+          if (here === null) onSetUp(pair.id);
+          else onChoose(here);
         }}
       >
-        {t('wizard.model.engine.setUp')}
+        {t(here === null ? 'wizard.model.engine.setUp' : 'wizard.model.engine.choose')}
       </Button>
-      <span className="text-xs text-fg-3">{byHand ? t('wizard.recommend.reason.byHand') : compactWords(i18n, pair)}</span>
+      <span className="text-xs text-fg-3">
+        {here !== null ? t('wizard.model.engine.here') : byHand ? t('wizard.recommend.reason.byHand') : compactWords(i18n, pair)}
+      </span>
     </Card>
   );
 }

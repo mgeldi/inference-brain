@@ -81,6 +81,19 @@ export function entriesOf(recipes: readonly Recipe[], fits: Readonly<Record<stri
   return ordered.slice(0, MAX_CARDS).map((entry) => ({ ...entry, recommended: entry.id === recommendedId }));
 }
 
+/**
+ * The cards of the step after the person chose `engine` on the engine step: only what that engine
+ * runs, its models on this PC and its suggestions (WIN-254). Every card when no engine was chosen.
+ */
+export function entriesFor(recipes: readonly Recipe[], fits: Readonly<Record<string, RecipeFit>>, rows: readonly ModelRow[], engine: string | null): readonly Entry[] {
+  if (engine === null) return entriesOf(recipes, fits, rows);
+  return entriesOf(
+    recipes.filter((recipe) => recipe.backend === engine),
+    fits,
+    rows.filter((row) => row.backend_kind === engine),
+  );
+}
+
 /** How many models are on this PC that the cards leave out. */
 export function leftOut(entries: readonly Entry[], rows: readonly ModelRow[]): number {
   const shown = new Set(entries.flatMap((entry) => (entry.row === null ? [] : [entry.row.key])));
