@@ -139,6 +139,9 @@ pub(crate) struct SleepState {
     /// moves them into its own launch; a sleep that ends any other way — an unload, a wake that
     /// failed, a start of any model, a catalog reload — drops them, and that start reads again.
     wake_secrets: Option<KeptSecrets>,
+    /// The launch identities whose engine refused a conversation snapshot in this daemon's life:
+    /// a next launch of the same command is not asked again (WIN-261, `snapshot_refusal`).
+    snapshot_refusals: std::collections::BTreeSet<String>,
 }
 
 /// The archive's quota, as the policy states it.
@@ -186,7 +189,18 @@ impl SleepState {
             conversations: LaunchConversations::idle(),
             retention_pending: None,
             wake_secrets: None,
+            snapshot_refusals: std::collections::BTreeSet::new(),
         }
+    }
+
+    /// Remember that the engine refused a snapshot of the launch with this identity.
+    pub(super) fn remember_snapshot_refusal(&mut self, identity: &str) {
+        self.snapshot_refusals.insert(identity.to_owned());
+    }
+
+    /// Whether the engine refused a snapshot of a launch with this identity before.
+    pub(super) fn snapshot_refused(&self, identity: &str) -> bool {
+        self.snapshot_refusals.contains(identity)
     }
 
     /// Park what the hibernation stop handed over for the wake of the model it parked.
@@ -617,7 +631,7 @@ impl SleepState {
 
     /// The capture failed: the gate records why, and the launch is not one that was captured with
     /// an empty slot.
-    fn capture_failed(&mut self, reason: String) {
+    pub(super) fn capture_failed(&mut self, reason: String) {
         self.conversations.captured_without_context = false;
         self.hibernation.capture_failed(reason);
     }
@@ -634,7 +648,7 @@ impl SleepState {
 
     /// The capture found the native slot empty: the wake has nothing to restore and needs no
     /// prepared export.
-    fn mark_captured_without_context(&mut self) {
+    pub(super) fn mark_captured_without_context(&mut self) {
         self.conversations.captured_without_context = true;
     }
 
@@ -657,7 +671,7 @@ impl SleepState {
 
     /// Remember what a wake would restart: the launch that is running now, as the gateway and the
     /// archive's restore mode need it.
-    fn retarget(&self, target: crate::hibernation::RememberedTarget) {
+    pub(super) fn retarget(&self, target: crate::hibernation::RememberedTarget) {
         self.hibernation.retarget(target);
     }
 
@@ -876,7 +890,9 @@ impl Supervisor {
         });
         let usable = self.sleep.native_export_ready(directory_matches)
             && self.current_prompt_cache.as_ref().is_some_and(|cache| {
-                cache.conversation_supported() && cache.preparation_error().is_none()
+                cache.conversation_supported()
+                    && cache.preparation_error().is_none()
+                    && !cache.snapshot_refusal().refused()
             });
         // A launch whose engine cannot export its conversation as this launch runs (several slots,
         // or an export the launch was not prepared for because the policy came on after it
@@ -1162,10 +1178,11 @@ impl Supervisor {
             self.sleep.unknown_activity("effective native export directory differs from the globally accounted archive; warm hibernation is blocked".into());
             return Ok(None);
         }
-        Ok(self
-            .current_prompt_cache
-            .clone()
-            .filter(|cache| cache.conversation_supported() && cache.preparation_error().is_none()))
+        Ok(self.current_prompt_cache.clone().filter(|cache| {
+            cache.conversation_supported()
+                && cache.preparation_error().is_none()
+                && !cache.snapshot_refusal().refused()
+        }))
     }
 
     /// Prove the native slot idle before a request touches it: the engine's slots endpoint
@@ -1318,6 +1335,12 @@ impl Supervisor {
         };
         self.sleep.begin_capture();
         if let Err(error) = self.capture_for_sleep(target.restore_mode) {
+            // An engine that refused the snapshot does not keep the model awake: it sleeps cold,
+            // as the policy's `unsupported_backend` says (WIN-261).
+            if let Some(after) = self.sleep_cold_after_refusal(&target) {
+                self.settle_refused_capture(after);
+                return;
+            }
             self.sleep.capture_failed(error.to_string());
             self.record_event(
                 EventKind::HibernationBlocked,
@@ -1388,7 +1411,7 @@ impl Supervisor {
     }
 
     /// Stops the captured model and settles into sleep.
-    fn sleep_after_capture(&mut self, target: crate::hibernation::RememberedTarget) {
+    pub(super) fn sleep_after_capture(&mut self, target: crate::hibernation::RememberedTarget) {
         if !self.sleep.finish_capture() {
             return;
         }

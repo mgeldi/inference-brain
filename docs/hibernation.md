@@ -82,6 +82,18 @@ for the proof. Inference Brain does not add `-np 1` by itself: that would cut a
 default launch to one request at a time merely because sleeping was switched
 on. A row that wants its conversation kept across a sleep states `-np 1`. Unknown
 conversation formats, failed exports, and oversize state are reported as limits.
+
+An engine that **answers** a save with an error (a status other than `200`: a
+Strata build answered every save of a launch with `500` "conversation snapshot:
+invalid K/V extent") has refused the snapshot of that launch. The refusal does
+not keep the model awake: the sleep goes on as the sleep of a backend without an
+exporter (`unsupported_backend`; by default the model is unloaded and loaded cold
+on the next request, `restore_mode` turns `cold_reload`), and a
+`conversation_capture_unrecorded` event says so. The launch is not asked for a
+snapshot again, at a sleep or a switch away, and neither is a later launch of the
+same command until the daemon restarts; the switch cache of such a launch is
+skipped without an event. A save that got no answer (a deadline, a refused
+connection) says nothing about the engine and keeps blocking the sleep as before.
 Native validation may still require processing a new suffix. Exporting KV state
 does not persist process-local HTTP response/session IDs.
 

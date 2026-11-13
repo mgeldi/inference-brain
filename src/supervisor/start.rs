@@ -533,6 +533,9 @@ impl Supervisor {
                 .filter(|model| self.config.prompt_cache_enabled(model))
                 .map(|_| crate::prompt_cache::prepare(self.config.prompt_cache_settings(), plan))
         };
+        if let Some(cache) = &prompt_cache {
+            self.apply_snapshot_refusal(cache);
+        }
         let strip_slot_cache = prompt_cache
             .as_ref()
             .is_some_and(|cache| self.report_prompt_cache_preparation(command, cache));

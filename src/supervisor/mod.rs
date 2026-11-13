@@ -696,6 +696,7 @@ mod process_logs;
 mod recovery;
 mod request_telemetry;
 mod scope;
+mod snapshot_refusal;
 mod start;
 mod stop;
 mod views;

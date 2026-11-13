@@ -71,6 +71,7 @@ mod restart_decoration;
 mod shutdown;
 mod sidecar_plan;
 mod slots;
+mod snapshot_refusal;
 mod total_parameters;
 mod writeback;
 

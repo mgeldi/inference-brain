@@ -171,6 +171,10 @@ export function wordsOf(kind: string, severity?: string): EventWords | undefined
   if (kind === 'gateway_token_keyring' && severity === 'info') {
     return { icon: 'ready', title: 'activity.events.kinds.keyStored' };
   }
+  // A save of the switch cache that failed is a warning: the memory was not kept, and the row says so.
+  if (kind === 'prompt_cache_saved' && (severity === 'warn' || severity === 'error')) {
+    return { icon: 'warn', title: 'activity.events.kinds.conversationNotSaved' };
+  }
   return LOGS_ONLY.includes(kind) ? undefined : WORDS[kind];
 }
 

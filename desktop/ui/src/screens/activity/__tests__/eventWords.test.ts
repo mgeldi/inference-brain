@@ -99,6 +99,8 @@ describe('every kind of the daemon\'s event log', () => {
     }
     expect(wordsOf('prompt_cache_restored')?.icon).toBe('info');
     expect(wordsOf('prompt_cache_saved')?.icon).toBe('info');
+    // WIN-261: a save the engine refused is a warning, never "memory saved".
+    expect(wordsOf('prompt_cache_saved', 'warn')).toEqual({ icon: 'warn', title: 'activity.events.kinds.conversationNotSaved' });
     expect(wordsOf('model_stopped')?.icon).toBe('stopped');
     expect(wordsOf('model_exited_unexpected')?.icon).toBe('failed');
   });

@@ -670,6 +670,7 @@ impl Supervisor {
         }
         match crate::prompt_cache::capture_launch(&cache, pre_capture_gpu_sample) {
             crate::prompt_cache::Capture::Complete(outcome) => {
+                self.learn_snapshot_refusal(&cache);
                 self.import_legacy_conversation(&model_key, &outcome);
                 self.record_prompt_cache_event(EventKind::PromptCacheSaved, &model_key, &outcome);
                 None
@@ -710,7 +711,11 @@ impl Supervisor {
         // launch states several slots (documented in `hibernation.md`).
         let off_by_design = matches!(
             outcome.detail.as_deref(),
-            Some("disabled" | crate::prompt_cache::SEVERAL_SLOTS)
+            Some(
+                "disabled"
+                    | crate::prompt_cache::SEVERAL_SLOTS
+                    | crate::prompt_cache::SNAPSHOT_REFUSED
+            )
         );
         if outcome.state == CacheState::Skipped && off_by_design {
             return;

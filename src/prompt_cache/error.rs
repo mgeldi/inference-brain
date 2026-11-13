@@ -276,6 +276,9 @@ pub(crate) enum CaptureError {
     PublishConversationMetadata(#[source] io::Error),
     #[error("backend/profile does not export the single conversation slot")]
     ConversationSlotUnsupported,
+    /// The engine refused a snapshot of this launch before: it is not asked again (WIN-261).
+    #[error("the engine refused to save this launch's conversation before; it is not asked again")]
+    SnapshotRefused,
     #[error("reserve capture: {0}")]
     ReserveCapture(#[source] io::Error),
     #[error("reserve native export: {0}")]

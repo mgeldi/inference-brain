@@ -258,6 +258,9 @@ pub(crate) fn capture_named(
             CaptureError::ConversationSlotUnsupported,
         ));
     }
+    if launch.snapshot_refusal().refused() {
+        return Err(CacheError::Capture(CaptureError::SnapshotRefused));
+    }
     let (mut capture, meta_path) = reserve_capture(launch)?;
     export_to_reservation(launch, &mut capture, &meta_path, unrecorded)?;
     measure_export(&mut capture)?;
@@ -322,6 +325,7 @@ fn export_to_reservation(
     let body = serde_json::json!({"filename":capture.filename}).to_string();
     capture.native_completed = false;
     if let Err(error) = post_slot_action(launch.port, "save", &body, launch.settings.timeout) {
+        launch.snapshot_refusal().note(&error);
         capture.native_completed = error.answered();
         if capture.native_completed {
             capture.claim["native_completed"] = true.into();

@@ -56,6 +56,8 @@ pub(crate) use state::CacheState;
 mod state_tests;
 
 mod capture;
+mod slot_action;
+pub(crate) use slot_action::{SNAPSHOT_REFUSED, SlotTarget, SnapshotRefusal, post_slot_action};
 #[cfg(all(test, unix))]
 mod metadata_write_tests;
 #[cfg(all(test, unix))]
@@ -97,6 +99,8 @@ pub(crate) struct CacheLaunch {
     slot_cache_disabled: bool,
     capture_process_group: Option<Pid>,
     conversation_restore: Option<String>,
+    /// The engine refused a snapshot of this launch: no save is asked of it again (WIN-261).
+    snapshot_refusal: SnapshotRefusal,
 }
 
 /// How much of the cache directory Inference Brain may decide: its mode, and whether a
@@ -151,6 +155,9 @@ impl CacheLaunch {
     }
     pub(crate) fn conversation_supported(&self) -> bool {
         self.conversation_supported
+    }
+    pub(crate) fn snapshot_refusal(&self) -> &SnapshotRefusal {
+        &self.snapshot_refusal
     }
     pub(crate) fn cache_directory(&self) -> &Path {
         &self.settings.dir
@@ -229,6 +236,7 @@ fn prepare_inner(
         slot_cache_disabled: slot_cache_disabled(plan),
         capture_process_group: None,
         conversation_restore: None,
+        snapshot_refusal: SnapshotRefusal::default(),
     }
 }
 
@@ -341,11 +349,19 @@ pub(crate) fn save_launch(launch: &CacheLaunch) -> PromptCacheOutcome {
     if let Some(error) = &launch.preparation_error {
         return PromptCacheOutcome::failed(error);
     }
+    if launch.snapshot_refusal.refused() {
+        return PromptCacheOutcome::skipped(SNAPSHOT_REFUSED);
+    }
+    let refusal = Some(&launch.snapshot_refusal);
+    let target = SlotTarget {
+        port: launch.port,
+        refusal,
+    };
     save_identity(
         &launch.settings,
         &launch.model_key,
         &launch.identity,
-        launch.port,
+        target,
         launch.directory_mode,
     )
 }
@@ -611,7 +627,7 @@ fn save(
         settings,
         model_key,
         &fingerprint(args),
-        port,
+        SlotTarget::bare(port),
         DirectoryMode::Private,
     )
 }
@@ -671,7 +687,7 @@ fn save_identity(
     settings: &PromptCacheSettings,
     model_key: &str,
     identity: &str,
-    port: Port,
+    target: SlotTarget<'_>,
     mode: DirectoryMode,
 ) -> PromptCacheOutcome {
     if !settings.enabled {
@@ -692,9 +708,10 @@ fn save_identity(
 
     let started = Instant::now();
     let body = serde_json::json!({ "filename": state_file_name(model_key) }).to_string();
-    let response = match post_slot_action(port, "save", &body, settings.timeout) {
+    let response = match post_slot_action(target.port, "save", &body, settings.timeout) {
         Ok(response) => response,
         Err(error) => {
+            target.note(&error);
             return failed_save(settings, model_key, error.into(), mode);
         }
     };
@@ -945,27 +962,6 @@ impl EntryGroup {
 #[cfg(all(test, unix))]
 fn prune(dir: &Path, max_entries: usize) {
     prune_to_budget(dir, max_entries, u64::MAX, DirectoryMode::Private).unwrap();
-}
-
-fn post_slot_action(
-    port: Port,
-    action: &str,
-    body: &str,
-    timeout: Duration,
-) -> Result<serde_json::Value, SlotCacheError> {
-    let reply = crate::backend_http::post_json(
-        port,
-        &format!("/slots/{SLOT_ID}?action={action}"),
-        body.as_bytes(),
-        &crate::http_lite::Limits::new(timeout, MAX_RESPONSE_BYTES),
-    )?;
-    let payload = reply.text()?;
-    serde_json::from_str::<serde_json::Value>(payload.trim()).map_err(|source| {
-        SlotCacheError::UnreadableJson {
-            action: action.to_owned(),
-            source,
-        }
-    })
 }
 
 #[cfg(test)]
@@ -1705,7 +1701,7 @@ mod tests {
             &settings(&dir),
             "model",
             &fingerprint(&[]),
-            Port::from(1),
+            SlotTarget::bare(Port::from(1)),
             DirectoryMode::Preserve,
         );
         assert_eq!(outcome.state, CacheState::Skipped, "{outcome:?}");
