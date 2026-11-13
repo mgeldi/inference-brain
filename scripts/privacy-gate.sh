@@ -43,7 +43,10 @@
 #              host with a repository (git@github.com:o/r.git,
 #              ssh://git@github.com/o/r.git) and image names with a density
 #              suffix (icon@2x.png). A self-hosted forge, a bare git@host and any
-#              other address with a TLD are found.
+#              other address with a TLD are found. THIRD-PARTY-NOTICES.txt (at any
+#              depth) is not read for addresses: it quotes the copyright lines of
+#              third-party licences, which name their authors; every other pattern
+#              reads it.
 #   home-path  /home/<name> (case-sensitive) at the end of an absolute path or URL
 #              path, however deep (file:///home/me, /mnt/backup/home/me); a relative
 #              path such as src/home/lib.rs is a directory, not a home. And
@@ -332,6 +335,7 @@ scan() {
       path=${copy_names[index]}
       [[ -z ${copy_offsets[index]-} ]] || line=@$(sed -n "${line}p" "${copy_offsets[index]}")
     fi
+    [[ $id == email && ${path##*/} == THIRD-PARTY-NOTICES.txt ]] && continue
     printf '%s\t%s\t%s\n' "${name_index["$path"]}" "$line" "$id" >>"$scan_out"
   done <"$hits"
 }

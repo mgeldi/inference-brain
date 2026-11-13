@@ -335,6 +335,16 @@ class PrivacyGateTests(unittest.TestCase):
         code, output = self.gate()
         self.assertEqual(code, 0, output)
 
+    def test_the_third_party_notices_are_read_for_everything_but_addresses(self):
+        self.write("THIRD-PARTY-NOTICES.txt", "Copyright Ann <ann" + "@" + "mailbox.net>\n", track=True)
+        self.write("pkg/THIRD-PARTY-NOTICES.txt", "Copyright Bo <bo" + "@" + "mailbox.net>\n", track=True)
+        code, output = self.gate()
+        self.assertEqual(code, 0, output)
+        self.write("THIRD-PARTY-NOTICES.txt", "Copyright Ann\n" + HOME_PATH + "\n", track=True)
+        code, output = self.gate()
+        self.assertEqual(code, 1, output)
+        self.assertIn("THIRD-PARTY-NOTICES.txt:2: home-path", output)
+
     def test_retina_asset_name_is_not_an_email(self):
         self.write(
             "doc.md",

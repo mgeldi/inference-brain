@@ -156,14 +156,15 @@ jobs:
           fi
           grep -Eq '(^|[ \\/])ib\.exe[[:space:]]*$' <<< "$listing" || { echo "::error::ib.exe is not in the installer"; exit 1; }
 
-      # Zip ib.exe and inference-brain.exe side by side: a copy that needs no installer.
+      # Zip ib.exe and inference-brain.exe side by side, with the licences and the third-party
+      # notices: a copy that needs no installer.
       - name: Zip the executables
         shell: pwsh
         run: |
           $name = "inference-brain-$env:VERSION-x86_64-windows"
           $stage = Join-Path $env:RUNNER_TEMP $name
           New-Item -ItemType Directory -Force -Path $stage | Out-Null
-          Copy-Item target/release/ib.exe, target/desktop-release/inference-brain.exe, LICENSE-APACHE, LICENSE-MIT -Destination $stage
+          Copy-Item target/release/ib.exe, target/desktop-release/inference-brain.exe, LICENSE-APACHE, LICENSE-MIT, THIRD-PARTY-NOTICES.txt -Destination $stage
           Compress-Archive -Path $stage -DestinationPath "dist/$name-portable.zip"
 
       # One SHA256SUMS.txt in the format of `sha256sum -c`, with LF line endings.

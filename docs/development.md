@@ -10,7 +10,7 @@
 | `pairs/` | The model + engine pairs the setup recommends (T-09Z3): `candidates.toml`, the curated public candidates (model file, size, SHA-256, licence and the GGUF header's own figures), embedded in the binary by `src/product/pairs/shipped.rs`; `gpus.toml`, embedded by `src/product/pairs/gpus.rs`, is the memory bandwidth each maker publishes for its cards, which the pair speed estimate looks up by the card's name; `pairs/measured/` holds the tuning recipes that measure them: five candidates on one 32 GB card, llama.cpp b11960 CUDA 13.4. The format is in [Model and engine pairs](configuration.md#model-and-engine-pairs); `scripts/check-pair-candidates.py` checks the figures against the hub |
 | `python-locks/` | The pinned Python engines (vLLM, FreeToken) and their hash locks, one directory per engine and platform: `spec.toml` is the one place a version is chosen, `scripts/generate-python-locks.py` writes the rest, and the gate checks it (`--check`); see [Pinned Python recipes](backend-installers.md#pinned-python-recipes) |
 | `desktop/` | The desktop app: `desktop/src-tauri/` (crate `inference-brain-desktop`, the Tauri shell, a workspace member that is not a default member) and `desktop/ui/` (the React front end with its pnpm lock file, vendored fonts and browser specs); see [Desktop](#desktop) |
-| `scripts/` | The local gate `check.sh`, the desktop gate `check-desktop.sh`, `privacy-gate.sh`, `install-app.sh`, `test-inventory.py`, `generate-tui-fixtures.py`, `generate-python-locks.py`, `generate-desktop-scenarios.py`, `check-pair-candidates.py` (the curator's check of `pairs/candidates.toml` against the Hugging Face hub and the GGUF headers: it needs the network and is **not** a step of the gate; its parser is tested offline by `tests/test_pair_candidates_script.py`), `measure-candidates.py` (the measured figures of the candidates on the card a person has, written as `pairs/measured/` recipes: [Measuring the candidates on your hardware](#measuring-the-candidates-on-your-hardware); it needs a card and the network and is **not** a step of the gate; its parsing and its file are tested offline by `tests/test_measure_candidates.py`), `desktop-smoke.sh`, `render-tray-icons.sh`, `private-bus.sh` and `dbus-no-activation.conf` (the private bus the gate, the smoke harness and every probe use, see [Private D-Bus](#private-d-bus)), `install-app.sh`'s and `package-linux.sh`'s shared build functions in `scripts/lib/app-build.sh`, `package-linux.sh` (the Linux release package: [Building a Linux release package](#building-a-linux-release-package)), `test-package-linux.sh` (that package installed, run and removed in two containers: it needs Docker and the network and is **not** a step of the gate), and the dashboard dev tools `tui_fake_daemon.py` and `tui_render.py` |
+| `scripts/` | The local gate `check.sh`, the desktop gate `check-desktop.sh`, `privacy-gate.sh`, `install-app.sh`, `test-inventory.py`, `generate-tui-fixtures.py`, `generate-python-locks.py`, `generate-desktop-scenarios.py`, `generate-third-party-notices.py` (`THIRD-PARTY-NOTICES.txt`: [Third-party notices](#third-party-notices)), `check-pair-candidates.py` (the curator's check of `pairs/candidates.toml` against the Hugging Face hub and the GGUF headers: it needs the network and is **not** a step of the gate; its parser is tested offline by `tests/test_pair_candidates_script.py`), `measure-candidates.py` (the measured figures of the candidates on the card a person has, written as `pairs/measured/` recipes: [Measuring the candidates on your hardware](#measuring-the-candidates-on-your-hardware); it needs a card and the network and is **not** a step of the gate; its parsing and its file are tested offline by `tests/test_measure_candidates.py`), `desktop-smoke.sh`, `render-tray-icons.sh`, `private-bus.sh` and `dbus-no-activation.conf` (the private bus the gate, the smoke harness and every probe use, see [Private D-Bus](#private-d-bus)), `install-app.sh`'s and `package-linux.sh`'s shared build functions in `scripts/lib/app-build.sh`, `package-linux.sh` (the Linux release package: [Building a Linux release package](#building-a-linux-release-package)), `test-package-linux.sh` (that package installed, run and removed in two containers: it needs Docker and the network and is **not** a step of the gate), and the dashboard dev tools `tui_fake_daemon.py` and `tui_render.py` |
 | `packaging/` | What a release package is made of: `packaging/linux/install.sh` and `uninstall.sh` (the installer the tarball carries and its manifest-following removal), `packaging/linux/README.md` (the package's own short README, with the runtime libraries per distro), `packaging/aur/` (the `inference-brain-bin` `PKGBUILD` and its `.SRCINFO`), and `packaging/windows/` (the Tauri overlay `tauri-nsis.conf.json`, the NSIS hook `hooks.nsh`, and the installer bitmaps with `make-installer-art.py`, which draws them, of the hosted Windows build; the workflow itself is `.github/workflows/windows-build.yml`) |
 | `.githooks/` | The pre-commit hook; see [Hooks](#hooks) |
 | `deny.toml` | The licence, advisory and source policy that `cargo deny check` enforces (an optional step of the gate) |
@@ -116,7 +116,7 @@ and refuses the file otherwise; `ib migrate` makes that check, which is why the 
 is on (the lock gains `toml_writer`, already in the tree through `toml`).
 
 Step 15 gates the desktop app (the front end under `desktop/ui` and the Tauri shell crate): the
-pnpm install, typecheck, lint, unit tests, the production build with its dist audit, the fixture
+pnpm install, the [third-party notices](#third-party-notices) check, typecheck, lint, unit tests, the production build with its dist audit, the fixture
 build with its Playwright run, and format, clippy and tests of `inference-brain-desktop`. It needs
 node and pnpm, plus `pkg-config webkit2gtk-4.1` on Linux. Windows uses its native WebView2 shell
 and runs the same front-end and Tauri checks without the Linux WebKitGTK prerequisite.
@@ -1194,10 +1194,12 @@ library only. Run it after the icon changes and commit the two files.
 
 **Licence files.** The project is dual-licensed (`Apache-2.0 OR MIT`), so the overlay lists
 `LICENSE-APACHE` and `LICENSE-MIT` of the repository root in `bundle.resources` (paths relative to
-`desktop/src-tauri`, like `installerHooks`; the map form installs them under their own names). The
-installer puts both beside `inference-brain.exe`, and the uninstaller removes them with the other
+`desktop/src-tauri`, like `installerHooks`; the map form installs them under their own names),
+with `THIRD-PARTY-NOTICES.txt`, the licences of the crates, npm packages and fonts the programs
+include ([Third-party notices](#third-party-notices)). The
+installer puts the three beside `inference-brain.exe`, and the uninstaller removes them with the other
 program files. There is no licence page in the installer (`bundle.licenseFile` is not set), so the
-dialog stays short. The portable zip carries the same two files. `tests/test_desktop_config.py`
+dialog stays short. The portable zip carries the same three files. `tests/test_desktop_config.py`
 asserts the overlay entries and the zip step; what a built installer contains is checked by hand
 (`7z l` on the setup file).
 
@@ -1257,6 +1259,34 @@ on the Git Bash `PATH` as well. The Windows cross-check steps 7 and 8 need the
 `x86_64-pc-windows-gnu` target and a mingw `x86_64-w64-mingw32-gcc`; without them they are skipped
 with a warning, as on Linux.
 
+## Third-party notices
+
+The binaries link Rust crates, the window runs a bundle built from npm packages, and the bundle
+carries the Inter and Geist Mono fonts. Their licences ask that their texts and copyright notices go
+with the program, so the installer, the portable zip and the Linux package ship
+`THIRD-PARTY-NOTICES.txt` beside `LICENSE-APACHE` and `LICENSE-MIT`. The file is committed and
+written by `scripts/generate-third-party-notices.py` (Python standard library only), which reads:
+
+- `cargo metadata --locked --all-features` of the workspace, following the normal dependencies of
+  the library, `ib` and the desktop shell for every target (build-only and dev-only dependencies
+  are left out), with the licence files of each crate's sources in the Cargo registry;
+- the production dependencies of `desktop/ui` as installed in `desktop/ui/node_modules`, with the
+  licence files of each package;
+- the OFL texts of the fonts in `desktop/ui/src/assets/fonts/`.
+
+Packages that ship the same licence text share one copy, and the standard Apache-2.0 terms are
+printed once, so the file stays readable. The MPL-2.0 crates (all used unmodified) are listed with
+their crates.io source. The output is sorted and written with LF line endings
+(`.gitattributes`), so it is the same on Windows and Linux.
+
+After a change to `Cargo.lock` or `desktop/ui/pnpm-lock.yaml`, run
+`python3 scripts/generate-third-party-notices.py` (it needs `pnpm --dir desktop/ui install` first)
+and commit the file. The desktop gate runs it with `--check` right after its pnpm install and fails
+when the file is stale; `tests/test_generate_third_party_notices.py` tests the generator on
+synthetic packages. `cargo deny check` (`deny.toml`) is the policy on which licences are allowed;
+this file only carries their texts. The copyright lines it quotes name their authors' addresses, so
+the privacy gate does not read a file of this name for e-mail addresses; every other pattern reads it.
+
 ## Public release preparation
 
 The working repository is a private preparation copy; public release has not
@@ -1282,13 +1312,15 @@ retain raw experiments and private operational history elsewhere.
    the files after `Cargo.toml` and warns when the tag differs.
 2. `scripts/check.sh --release` ends with `[check] ok` on Linux, and the gate passes on Windows
    ([the gate on Windows](#building-on-windows)).
-3. `CHANGELOG.md` has the section of the version, with its date, the platforms it was verified on
+3. `THIRD-PARTY-NOTICES.txt` is current: `python3 scripts/generate-third-party-notices.py --check`
+   passes (the desktop gate runs it; see [Third-party notices](#third-party-notices)).
+4. `CHANGELOG.md` has the section of the version, with its date, the platforms it was verified on
    and the known issues.
-4. The README's pictures in `docs/images/` show the current app (see
+5. The README's pictures in `docs/images/` show the current app (see
    [hosted Windows build](#hosted-windows-build)), and every speed the README states names its
    hardware, engine build, configuration and method.
-5. Push the tag `v<version>`. The workflow makes a draft prerelease with the installer, the
+6. Push the tag `v<version>`. The workflow makes a draft prerelease with the installer, the
    portable zip and `SHA256SUMS.txt`; install it on a clean Windows account, check the hashes, and
    publish the draft with the changelog section as its notes.
-6. A Linux package, when one is published, comes from `scripts/package-linux.sh`, tested with
+7. A Linux package, when one is published, comes from `scripts/package-linux.sh`, tested with
    `scripts/test-package-linux.sh`, with its `SHA256SUMS`.

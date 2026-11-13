@@ -8,7 +8,8 @@
     "externalBin": ["binaries/ib"],
     "resources": {
       "../../LICENSE-APACHE": "LICENSE-APACHE",
-      "../../LICENSE-MIT": "LICENSE-MIT"
+      "../../LICENSE-MIT": "LICENSE-MIT",
+      "../../THIRD-PARTY-NOTICES.txt": "THIRD-PARTY-NOTICES.txt"
     },
     "windows": {
       "nsis": {

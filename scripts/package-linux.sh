@@ -18,7 +18,7 @@
 #   share/applications/*.desktop.in    the two launcher entries, as templates with @EXEC@
 #   share/icons/hicolor/…              the tray icon, scalable and at the six tray sizes
 #   install.sh, uninstall.sh           the installer of this layout, and its way off again
-#   README.md, LICENSE-APACHE, LICENSE-MIT
+#   README.md, LICENSE-APACHE, LICENSE-MIT, THIRD-PARTY-NOTICES.txt
 #
 # The tarball is packed reproducibly: sorted by name, one fixed mtime (SOURCE_DATE_EPOCH, else the
 # time of the commit that was built, else the epoch), owner and group 0 and numeric. The binaries
@@ -137,6 +137,7 @@ pack packaging/linux/uninstall.sh uninstall.sh 755
 pack packaging/linux/README.md README.md 644
 pack LICENSE-APACHE LICENSE-APACHE 644
 pack LICENSE-MIT LICENSE-MIT 644
+pack THIRD-PARTY-NOTICES.txt THIRD-PARTY-NOTICES.txt 644
 
 run tar --sort=name --mtime="@$epoch" --owner=0 --group=0 --numeric-owner -czf "$tarball" -C "$out" "$name"
 if ((dry)); then

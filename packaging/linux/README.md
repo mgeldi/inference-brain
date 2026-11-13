@@ -74,4 +74,5 @@ token in front of the public port.
 
 ## Licence
 
-Apache-2.0 and MIT, dual, as shipped in `LICENSE-APACHE` and `LICENSE-MIT`.
+Apache-2.0 and MIT, dual, as shipped in `LICENSE-APACHE` and `LICENSE-MIT`. The licences and
+copyright notices of the third-party code the programs include are in `THIRD-PARTY-NOTICES.txt`.

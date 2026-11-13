@@ -755,11 +755,11 @@ class WindowsInstallerIsPerUserTest(unittest.TestCase):
         workflow = (ROOT / ".github" / "workflows" / "windows-build.yml").read_text(encoding="utf-8")
         self.assertIn("packaging/windows/tauri-nsis.conf.json", workflow)
 
-    def test_the_installer_and_the_zip_ship_both_licence_files(self):
+    def test_the_installer_and_the_zip_ship_the_licence_files_and_the_notices(self):
         overlay = json.loads((self.PACKAGING / "tauri-nsis.conf.json").read_text(encoding="utf-8"))
         resources = overlay["bundle"]["resources"]
         workflow = (ROOT / ".github" / "workflows" / "windows-build.yml").read_text(encoding="utf-8")
-        for name in ("LICENSE-APACHE", "LICENSE-MIT"):
+        for name in ("LICENSE-APACHE", "LICENSE-MIT", "THIRD-PARTY-NOTICES.txt"):
             self.assertTrue((ROOT / name).is_file())
             # Relative to desktop/src-tauri, installed under its own name beside the program.
             self.assertEqual(resources.get("../../" + name), name)

@@ -35,6 +35,10 @@
 # the privacy gate then scans that store. A store inside the repository is refused, on Windows
 # whether its path is written C:\x, C:/x or /c/x.
 #
+# Third-party notices: after the install, `scripts/generate-third-party-notices.py --check` compares
+# THIRD-PARTY-NOTICES.txt with the licences of the installed npm packages and of the crates
+# `cargo metadata` names. It runs here because it needs desktop/ui/node_modules.
+#
 # The root package is the library; the desktop crate is excluded from the default workspace members
 # (so no other step of the gate needs WebKitGTK) and is built here by name. `cargo fmt --check` of
 # scripts/check.sh covers the root package only, hence the format step for the desktop crate.
@@ -153,6 +157,7 @@ if ! step pnpm --dir "$ui" install --frozen-lockfile --offline --store-dir "$sto
     "$ui" "$store" >&2
   exit 1
 fi
+step python3 -B scripts/generate-third-party-notices.py --check
 step pnpm --dir "$ui" run typecheck
 step pnpm --dir "$ui" run lint
 step pnpm --dir "$ui" run test
