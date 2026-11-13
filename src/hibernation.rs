@@ -39,6 +39,8 @@ use std::collections::VecDeque;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
+#[cfg(test)]
+mod adopt_tests;
 mod fence;
 #[cfg(test)]
 mod wire_tests;
@@ -464,6 +466,30 @@ impl Hibernation {
             return;
         }
         state.target = Some(target);
+    }
+    /// The model `target` names runs and is ready, so the gate stands on it (WIN-259): a gate that
+    /// still says sleeping, waking or loading — for that launch or a stale one — is set loaded on
+    /// it, so no request wakes another model over the one that serves. A routed switch's fence,
+    /// a lease, a stop and an unavailable model are left as they are: those states are someone
+    /// else's to end. Answers whether the gate moved.
+    pub(crate) fn adopt_running(&self, target: RememberedTarget) -> bool {
+        let mut state = self.shared.lock_recover();
+        let now = (self.clock)();
+        let stale = state.fence_owner.is_none()
+            && matches!(
+                state.phase,
+                Phase::Sleeping | Phase::Waking | Phase::Loading
+            );
+        if !stale {
+            return false;
+        }
+        state.target = Some(target);
+        state.phase = Phase::Loaded;
+        state.blocked_reason = None;
+        state.last_activity = now;
+        state.ready_at = Some(now);
+        state.conversation_kept = false;
+        true
     }
     pub(crate) fn begin_wake(&self) {
         let mut state = self.shared.lock_recover();

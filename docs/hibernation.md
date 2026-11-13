@@ -24,7 +24,12 @@ A file at the default place always wins, and a file named by
 `INFERENCE_BRAIN_HIBERNATION_FILE` is never replaced by an old default.
 The control API provides GET/POST `/hibernation`.
 
-Enabling the policy does not restart an already running model. A launch whose
+Enabling the policy does not restart an already running model, and no policy
+change stops or replaces it: the gate is put back on the launch that runs and
+is ready. A wake asked for while a ready model runs stops nothing, and a start
+whose stop of the old model failed leaves the gate on the model that still
+serves, so a model a refused request named is never the one a later request
+wakes. A launch whose
 exporter was not prepared at its start (the policy came on later) cannot keep
 its conversation until the next explicit start or switch; until then it sleeps
 as a backend without an exporter, as the policy's `unsupported_backend` says

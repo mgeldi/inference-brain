@@ -68,6 +68,7 @@ mod prepared_credentials;
 mod projector_rows;
 mod recovery_view;
 mod restart_decoration;
+mod running_gate;
 mod shutdown;
 mod sidecar_plan;
 mod slots;

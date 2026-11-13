@@ -6,7 +6,7 @@ use super::*;
 
 /// A fake engine whose `save` always answers 500, as the Strata build of WIN-261 did; every save
 /// asked of it is one line `save` on the tape.
-const REFUSING_ENGINE: &str = r#"#!/usr/bin/env python3
+pub(super) const REFUSING_ENGINE: &str = r#"#!/usr/bin/env python3
 import http.server,json,pathlib,sys
 args=sys.argv[1:]
 def option(name): return args[args.index(name)+1]
@@ -35,7 +35,7 @@ event('launch');print('main: starting the main loop...',file=sys.stderr,flush=Tr
 server.serve_forever()
 "#;
 
-fn wait_loaded(owner: &Arc<Mutex<Supervisor>>) {
+pub(super) fn wait_loaded(owner: &Arc<Mutex<Supervisor>>) {
     wait_for_describing("the model to be ready behind the gateway", PATIENCE, || {
         let mut supervisor = owner.lock_recover();
         supervisor.refresh_hibernation_readiness();

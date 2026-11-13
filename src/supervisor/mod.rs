@@ -695,6 +695,7 @@ mod prepared;
 mod process_logs;
 mod recovery;
 mod request_telemetry;
+mod running_gate;
 mod scope;
 mod snapshot_refusal;
 mod start;

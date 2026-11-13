@@ -556,7 +556,7 @@ impl SleepState {
 
     /// Whether the archive has seen the first readiness of the current launch, so its wake is
     /// settled and needs no second look.
-    fn wake_settled(&self) -> bool {
+    pub(super) fn wake_settled(&self) -> bool {
         self.conversations.readiness_checked
     }
 
@@ -839,8 +839,11 @@ impl Supervisor {
         policy.save(path)?;
         self.sleep.set_policy(policy)?;
         self.sleep.apply_archive_retention(policy);
-        if let (Some(built), Some(preset)) =
-            (self.primary.built().cloned(), self.current_preset.clone())
+        // The policy never stops or replaces the model that runs: the gate stands on its launch
+        // (WIN-259), whatever an earlier step left it remembering.
+        if !self.adopt_running_launch()
+            && let (Some(built), Some(preset)) =
+                (self.primary.built().cloned(), self.current_preset.clone())
         {
             self.remember_hibernation_launch(&built, &preset, self.current_mode.clone());
         }
@@ -986,6 +989,11 @@ impl Supervisor {
         self.ensure_primary_lifecycle_available()?;
         if !self.sleep.can_wake() {
             return Err(SupervisorError::SleepingTargetLost);
+        }
+        // A gate that says asleep over a model that runs and is ready is stale: the wake stops
+        // nothing, and the request is served by the model that runs (WIN-259).
+        if self.adopt_running_launch() {
+            return Ok(());
         }
         self.sleep.begin_automatic_wake();
         // The wake is the restart the hibernation stop named, so it carries what that stop handed

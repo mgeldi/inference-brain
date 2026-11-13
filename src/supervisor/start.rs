@@ -435,9 +435,15 @@ impl Supervisor {
                 restore_mode: crate::hibernation::RestoreMode::None,
             });
         }
-        let kept = self
-            .stop_child_for_restart()
-            .map_err(|error| SupervisorError::StopFailed(Box::new(error)))?;
+        let kept = match self.stop_child_for_restart() {
+            Ok(kept) => kept,
+            Err(error) => {
+                // The model this start named never ran: the gate goes back to the one that still
+                // serves, so a refused start is never what the port remembers (WIN-259).
+                self.adopt_running_launch();
+                return Err(SupervisorError::StopFailed(Box::new(error)));
+            }
+        };
         self.recovery.mark_passed_stop_point();
         // NInfer never prepares/maintains prompt-cache files. Its startup is
         // allowed to overlap the pending parent copy; a parent return waits.
