@@ -1,4 +1,5 @@
-//! A launch whose engine refuses to snapshot its conversation sleeps cold instead of staying awake.
+//! A launch whose engine refuses to snapshot its conversation sleeps cold instead of staying awake,
+//! and a conversation save that fails on this side never blocks the model or its requests.
 //!
 //! A Strata build answered every `save` of a launch with a 500 ("conversation snapshot:
 //! invalid K/V extent"). The sleep capture failed, the model stayed loaded with its memory and the
@@ -14,13 +15,22 @@
 //!   `unload` (the default) parks the model and the next request loads it cold, `keep_loaded`
 //!   keeps it loaded and the status says why.
 //!
+//! A save the engine answered but that this side could not keep (the export could not be read,
+//! synced or published: an I/O error of the archive) is no refusal of the engine and is asked
+//! again at the next launch. It must still not hold the card: the sleep it failed goes on cold the
+//! same way (`sleep_cold_after_failed_save`), and a request whose conversation change needed that
+//! save is served without the archive instead of being refused (`serve_without_archive`). Before,
+//! one such failure (Windows refused to flush the export, os error 5) kept the model loaded and
+//! answered every later request for it with a 409 carrying the OS text.
+//!
 //! Start at `Supervisor::sleep_cold_after_refusal`.
 
-use super::Supervisor;
 use super::events::EventSubject;
+use super::hibernation::PreparedInference;
+use super::{Supervisor, SupervisorError};
 use crate::hibernation::{RememberedTarget, RestoreMode};
 use crate::hibernation_policy::UnsupportedBackendPolicy;
-use crate::prompt_cache::CacheLaunch;
+use crate::prompt_cache::{CacheError, CacheLaunch};
 use crate::telemetry::{EventKind, EventSeverity};
 
 /// What a sleep the engine refused to snapshot becomes.
@@ -54,8 +64,8 @@ impl Supervisor {
 
     /// The sleep capture of `target` failed: when the engine refused the snapshot, the launch is
     /// remembered as one that is not asked again, the target becomes a cold reload and the policy
-    /// decides what the sleep becomes. `None` is a failure the engine did not answer, which keeps
-    /// blocking the sleep as before.
+    /// decides what the sleep becomes. `None` is a failure the engine did not refuse:
+    /// `sleep_cold_after_failed_save` judges it.
     pub(super) fn sleep_cold_after_refusal(
         &mut self,
         target: &RememberedTarget,
@@ -65,6 +75,58 @@ impl Supervisor {
             .clone()
             .filter(|cache| cache.snapshot_refusal().refused())?;
         self.learn_snapshot_refusal(&cache);
+        Some(self.sleep_cold(target, "the engine refused to save the conversation"))
+    }
+
+    /// The sleep capture of `target` failed on this side of the engine — the archive could not
+    /// keep the export, or the slot holds a conversation it never tracked: the sleep goes on cold
+    /// for this launch, as a refused one does, but nothing is remembered, so the next launch is
+    /// asked to save again. `None` for a failure that says the engine may be busy (its slot is
+    /// processing, or its idleness cannot be proven) and for the engine's own answer to the save
+    /// (`CacheError::Slot`: a busy slot, a write of its own that failed, no answer), which keep
+    /// blocking the sleep as before and are asked again at the next one.
+    pub(super) fn sleep_cold_after_failed_save(
+        &mut self,
+        target: &RememberedTarget,
+        error: &SupervisorError,
+    ) -> Option<RefusedSleep> {
+        let this_side = match error {
+            SupervisorError::Cache(cache) => !matches!(cache, CacheError::Slot(_)),
+            SupervisorError::NativeSlotNoIdentity => true,
+            _ => false,
+        };
+        if !this_side {
+            return None;
+        }
+        Some(self.sleep_cold(
+            target,
+            &format!("the conversation could not be saved ({error})"),
+        ))
+    }
+
+    /// The archive could not prepare a request's conversation (`error`, typically the save of
+    /// the conversation it replaces): the live one is let go and the request is served without
+    /// the archive, cold, instead of being refused. The next sleep finds no tracked conversation
+    /// and sleeps cold.
+    pub(super) fn serve_without_archive(&mut self, error: &CacheError) -> PreparedInference {
+        if let Some(archive) = self.sleep.conversation_cache_mut() {
+            archive.discard_live();
+        }
+        self.record_event(
+            EventKind::ConversationCaptureUnrecorded,
+            EventSeverity::Warn,
+            format!(
+                "the conversation could not be kept ({error}); the request is served without it"
+            ),
+            EventSubject::model(self.primary.model.clone()),
+        );
+        None
+    }
+
+    /// The sleep of `target` goes on without its conversation, `why` names the cause: the target
+    /// becomes a cold reload, the live conversation is let go, and the policy's
+    /// `unsupported_backend` decides whether the model sleeps or stays loaded.
+    fn sleep_cold(&mut self, target: &RememberedTarget, why: &str) -> RefusedSleep {
         let cold = RememberedTarget {
             restore_mode: RestoreMode::ColdReload,
             ..target.clone()
@@ -79,7 +141,7 @@ impl Supervisor {
             EventKind::ConversationCaptureUnrecorded,
             EventSeverity::Warn,
             format!(
-                "the engine refused to save the conversation; {}",
+                "{why}; {}",
                 if keep {
                     "the policy keeps the model loaded"
                 } else {
@@ -88,11 +150,11 @@ impl Supervisor {
             ),
             EventSubject::model(self.primary.model.clone()),
         );
-        Some(if keep {
+        if keep {
             RefusedSleep::KeptLoaded
         } else {
             RefusedSleep::Cold(cold)
-        })
+        }
     }
 
     /// Carry out what a refused sleep became.

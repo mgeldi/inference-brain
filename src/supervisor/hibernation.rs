@@ -1124,7 +1124,12 @@ impl Supervisor {
         crate::testkit::stand_still_at_the_archive();
         let reserve = room.archive();
         let preparation =
-            self.with_archive(|archive| archive.prepare_context(launch, &context, reserve))?;
+            match self.with_archive(|archive| archive.prepare_context(launch, &context, reserve)) {
+                Ok(preparation) => preparation,
+                // A save or restore the archive could not do never refuses the request.
+                Err(SupervisorError::Cache(error)) => return Ok(self.serve_without_archive(&error)),
+                Err(error) => return Err(error),
+            };
         self.sleep.update_conversation_usage();
         self.record_event(
             EventKind::ConversationPrepared,
@@ -1347,9 +1352,12 @@ impl Supervisor {
         };
         self.sleep.begin_capture();
         if let Err(error) = self.capture_for_sleep(target.restore_mode) {
-            // An engine that refused the snapshot does not keep the model awake: it sleeps cold,
-            // as the policy's `unsupported_backend` says.
-            if let Some(after) = self.sleep_cold_after_refusal(&target) {
+            // An engine that refused the snapshot, or a save this side could not keep, does not
+            // keep the model awake: it sleeps cold, as the policy's `unsupported_backend` says.
+            let after = self
+                .sleep_cold_after_refusal(&target)
+                .or_else(|| self.sleep_cold_after_failed_save(&target, &error));
+            if let Some(after) = after {
                 self.settle_refused_capture(after);
                 return;
             }

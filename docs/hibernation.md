@@ -108,6 +108,13 @@ snapshot again, at a sleep or a switch away, and neither is a later launch of th
 same command until the daemon restarts; the switch cache of such a launch is
 skipped without an event. A save that got no answer (a deadline, a refused
 connection) says nothing about the engine and keeps blocking the sleep as before.
+A save the engine answered but that Inference Brain cannot keep (the export
+cannot be read, flushed or published, or it is empty) is no refusal of the
+engine: that one sleep goes on cold the same way and the event names the cause,
+but nothing is remembered and the next launch is asked again. A request whose
+change of conversation needs such a save, or a restore that fails, is served
+without the archive (cold) and a `conversation_capture_unrecorded` event says
+so; the request is never refused for it.
 Native validation may still require processing a new suffix. Exporting KV state
 does not persist process-local HTTP response/session IDs.
 
