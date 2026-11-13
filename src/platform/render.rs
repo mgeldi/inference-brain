@@ -47,6 +47,14 @@ pub const SAFE_RENDER_ENV: &str = "INFERENCE_BRAIN_DESKTOP_SAFE_RENDER";
 const ON: &str = "1";
 /// Why a variable was set when the project's own switch asked for it.
 const FORCED: &str = "forced by INFERENCE_BRAIN_DESKTOP_SAFE_RENDER=1";
+/// The line of a session that needs nothing. Only Linux probes the driver: elsewhere the webview is
+/// not WebKitGTK and the probe answers "nothing to work around" without looking, so the line says
+/// that and not that the machine has no NVIDIA driver (WIN-180).
+const UNTOUCHED: &str = if cfg!(target_os = "linux") {
+    "render: the toolkit's defaults (no NVIDIA driver, nothing forced)"
+} else {
+    "render: the toolkit's defaults (the webview is not WebKitGTK, nothing to work around)"
+};
 /// The file the proprietary NVIDIA driver leaves behind while it is loaded.
 #[cfg(target_os = "linux")]
 const NVIDIA_DRIVER: &str = "/proc/driver/nvidia/version";
@@ -145,7 +153,7 @@ impl RenderDecision {
         ];
         let told: Vec<String> = parts.into_iter().flatten().collect();
         if told.is_empty() {
-            "render: the toolkit's defaults (no NVIDIA driver, nothing forced)".to_owned()
+            UNTOUCHED.to_owned()
         } else {
             format!("render: {}", told.join("; "))
         }
@@ -328,9 +336,11 @@ mod tests {
         let other = env(Driver::Other, false);
         assert_eq!(decide(&other).compositing, Setting::Untouched);
         assert_eq!(decide(&other).dmabuf, Setting::Untouched);
+        assert_eq!(decide(&other).line(), UNTOUCHED);
+        // only the system that probes the driver says it found none
         assert_eq!(
-            decide(&other).line(),
-            "render: the toolkit's defaults (no NVIDIA driver, nothing forced)"
+            decide(&other).line().contains("NVIDIA"),
+            cfg!(target_os = "linux")
         );
         let decision = decide(&env(Driver::Other, true));
         assert_eq!(decision.compositing, Setting::Set);
