@@ -1666,7 +1666,7 @@ help. A backend that closes or resets the connection before it answers is a 502
 | `switch_dwell` | 503 | The loaded model became ready less than `gateway_switch_dwell_secs` ago and is not idle: the port will not switch it away, into another model or into another mode of it (R-M3-34). `Retry-After` of the seconds left. |
 | `switch_backoff` | 503 | A routed switch to this model, or a wake of it, failed less than 30 s ago (a request that would wake it is refused too): the same target is refused for the window, with `Retry-After` of the seconds left. A row that cannot start as asked (409 `conflict`, `mode_not_applied`) is not this: it answers its own 409 again for the window. |
 | `shutting_down` | 503 | The daemon is going down. |
-| `model_unavailable` | 503 | The model failed to start, or its backend is gone. The answer of a routed switch or a wake whose start failed carries a `Retry-After` of the seconds left of the `switch_backoff` window that failure armed (WIN-303), the same wait the `switch_backoff` refusals after it name. |
+| `model_unavailable` | 503 | The model failed to start, or its backend is gone. The answer of a routed switch or a wake whose start failed carries a `Retry-After` of the seconds left of the `switch_backoff` window that failure armed (WIN-303), the same wait the `switch_backoff` refusals after it name; the answer of a switch that fell back to the fallback names none. |
 | `model_not_loaded` | 503 | No model is loaded, and no state above says why. |
 | `queue_timeout` | 504 | The request gave up waiting for its turn. No `Retry-After`. |
 | `daemon_stopped`, `stale_authority`, `conflict`, `unavailable`, `internal` | 503, 503, 409, 503, 500 | The lifecycle host's own refusal, and the words of what happened to the request: a request whose authority ended says so, and does not borrow the state the daemon is in when the answer is written. The slot ledger ends a request whose launch moved past it while it waited, with this same word (R-M3-42). A route read before a launch that already serves is `stale_authority` too; one read before a launch that is still loading is `model_switching` (above). |
@@ -1811,9 +1811,9 @@ The host answers a switch once the new engine is spawned, not once it serves. A
 launch that ends before it becomes ready — a truncated weights file, an engine
 that refuses the model — is a switch that failed: the request that asked for it
 hears "this port could not start MODEL; the daemon's log says why" (503
-`model_unavailable`), or the fallback's words above when the fallback came up in
-its place, with a `Retry-After` of the window's seconds left; the target is on its
-`switch_backoff` window, so a client naming the broken row again does not stop the
+`model_unavailable`, with a `Retry-After` of the window's seconds left), or the
+fallback's words above, with no `Retry-After`, when the fallback came up in its
+place; the target is on its `switch_backoff` window, so a client naming the broken row again does not stop the
 port again; and the port is not left dead.
 Under the default `recovery_on_unexpected_exit = "stay_stopped"` it parks the
 fallback model (the hibernation document reads `sleeping`, nothing is loaded), so

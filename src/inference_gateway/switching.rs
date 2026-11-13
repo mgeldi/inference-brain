@@ -1347,20 +1347,20 @@ pub(super) fn window_left(
     })
 }
 
-/// The first answer of a start that failed names its window (WIN-303): a 503 `model_unavailable`
-/// for a target whose backoff window stands carries the seconds left of that window as its
-/// `Retry-After` — the wait every `switch_backoff` after it names, so a client that only sees the
-/// first answer knows when asking again starts the model again. Its status, code and words are
-/// the failure's; every other answer, and one that names a wait already, is unchanged.
+/// The first answer of a start that failed names its window (WIN-303): "this port could not start
+/// MODEL" (503 `model_unavailable`) for a target whose backoff window stands carries the seconds
+/// left of that window as its `Retry-After` — the wait every `switch_backoff` after it names, so a
+/// client that only sees the first answer knows when asking again starts the model again. Its
+/// status, code and words are the failure's. The fallback's answer is not one: the port serves the
+/// fallback, and asking again cures nothing (BC-18); nor is any other answer, or one that names a
+/// wait already.
 pub(super) fn naming_the_window(
     error: GatewayError,
     backoffs: &Backoffs,
     length: Duration,
     target: &SwitchTarget,
 ) -> GatewayError {
-    let named =
-        matches!(&error, GatewayError::SwitchRefused(shared) if shared.retry_after.is_some());
-    if named || error.status() != 503 || error.code() != GatewayCode::ModelUnavailable {
+    if !could_not_start(&error, &target.model_key) {
         return error;
     }
     let Some((secs, None)) = window_left(backoffs, length, target) else {
@@ -1372,6 +1372,25 @@ pub(super) fn naming_the_window(
         message: error.to_string(),
         retry_after: Some(secs),
     }))
+}
+
+/// Whether `error` is the answer "this port could not start `model`" with no wait of its own: the
+/// host's failure, the keyring's refusal in the same words, or the shared answer every waiter of the
+/// attempt reads, which carries those words.
+fn could_not_start(error: &GatewayError, model: &str) -> bool {
+    match error {
+        GatewayError::SwitchFailed { .. } | GatewayError::CredentialRefused { .. } => true,
+        GatewayError::SwitchRefused(shared) => {
+            let words = GatewayError::SwitchFailed {
+                model: model.to_owned(),
+                cause: String::new(),
+            };
+            shared.retry_after.is_none()
+                && shared.code == GatewayCode::ModelUnavailable
+                && shared.message == words.to_string()
+        }
+        _ => false,
+    }
 }
 
 /// Record the admitted count a leaf of the tests reads: the fence at its taking, the attempt at
@@ -1515,6 +1534,21 @@ mod tests {
         };
         let kept = naming_the_window(dwell, &backoffs, length, &target);
         assert_eq!(wait(&kept).as_deref(), Some("7"));
+        // BC-18: the port serves the fallback, and its answer names no time to wait.
+        let fell_back = || GatewayError::SwitchFellBack {
+            model: "broken".into(),
+            cause: "synthetic".into(),
+            serving: "alpha".into(),
+        };
+        for error in [
+            fell_back(),
+            GatewayError::SwitchRefused(shared_refusal(&fell_back())),
+        ] {
+            assert_eq!(
+                wait(&naming_the_window(error, &backoffs, length, &target)),
+                None
+            );
+        }
     }
 
     /// WIN-195: a request held through a switch and then refused by the dwell (or the backoff, or
