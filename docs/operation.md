@@ -1275,6 +1275,12 @@ controls; run `start`, `unload`, and `shutdown` with `ib` itself. Per-launch
 backend flags belong in the catalog. A configured approval sidecar is an
 additional owned backend, not another primary GPU tenant.
 
+Tool calling (`tools` in a request) depends on the engine: llama.cpp serves it
+from the model's chat template; vLLM needs a tool-call parser at its start, which
+its adapter adds for the model families vLLM has one for and which a row of any
+other family states in its `args` (see
+[Adapter differences](configuration.md#adapter-differences)).
+
 ## The routed switch on the public inference port
 
 A catalog that must never lose a model to a request sets `[settings].gateway_routing = "fixed"`

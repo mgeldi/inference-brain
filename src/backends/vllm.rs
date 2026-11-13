@@ -2,7 +2,9 @@
 //!
 //! The model is the row's `model_ref` (a hub id or a path), or its file under `model_dir`. The
 //! adapter adds `--host 127.0.0.1`, the port, `--served-model-name` (the row's aliases) and
-//! `--max-model-len` (the context) unless the row or the request already sets them, then appends
+//! `--max-model-len` (the context) unless the row or the request already sets them, and
+//! `--enable-auto-tool-choice --tool-call-parser P` for a model family vLLM has a parser for
+//! ([`TOOL_PARSERS`], WIN-196) unless either is set there, then appends
 //! the row's typed knobs, its own arguments and the request's. Unlike the llama.cpp adapter it
 //! removes nothing, so an option written there reaches vLLM as written. Of the preset only a
 //! context option in the llama.cpp spellings (`-c`, `--ctx-size`, `--ctx_size`) is read, for
@@ -200,6 +202,54 @@ fn notes_of(
     notes
 }
 
+/// vLLM's tool-call parser for a model family, first match wins (WIN-196). Without one, vLLM
+/// answers every request that carries `tools` with a 400, `tool_choice` or not; with one it
+/// returns `tool_calls` as llama.cpp does from the model's own template. The words are vLLM's
+/// parser names; the families are the ones whose parser vLLM documents.
+const TOOL_PARSERS: &[(&str, &str)] = &[
+    ("qwen3-coder", "qwen3_coder"),
+    ("qwen3coder", "qwen3_coder"),
+    ("qwen", "hermes"),
+    ("hermes", "hermes"),
+    ("llama-3", "llama3_json"),
+    ("llama3", "llama3_json"),
+    ("mistral", "mistral"),
+];
+
+/// The parser of the row's model family: its `architecture` when it names one, else the name of
+/// its model (`model_ref`, `file`). `None` for a family vLLM's table does not know, which leaves
+/// the launch as it was: tool calling then depends on the arguments the row passes.
+fn tool_parser(model: &ModelConfig) -> Option<&'static str> {
+    let parser_of = |name: &str| {
+        let name = name.to_ascii_lowercase();
+        TOOL_PARSERS
+            .iter()
+            .find(|(family, _)| name.contains(family))
+            .map(|(_, parser)| *parser)
+    };
+    if !model.architecture.is_empty() {
+        return parser_of(&model.architecture);
+    }
+    model
+        .model_ref
+        .as_deref()
+        .and_then(parser_of)
+        .or_else(|| parser_of(&model.file))
+}
+
+/// Turns on vLLM's tool calling for a model family it has a parser for, unless the row or the
+/// request already says anything about it.
+fn push_tool_calling(args: &mut Vec<String>, sources: [&[String]; 2], model: &ModelConfig) {
+    if is_set(sources, "--enable-auto-tool-choice") || is_set(sources, "--tool-call-parser") {
+        return;
+    }
+    if let Some(parser) = tool_parser(model) {
+        args.push("--enable-auto-tool-choice".to_owned());
+        args.push("--tool-call-parser".to_owned());
+        args.push(parser.to_owned());
+    }
+}
+
 fn build_command(
     config: &Config,
     request: &LaunchRequest,
@@ -233,6 +283,7 @@ fn build_command(
         );
     }
     push_default_option(&mut args, sources, CONTEXT_FLAG, context.to_string());
+    push_tool_calling(&mut args, sources, model);
     args.extend(typed.args.iter().cloned());
     args.extend(model.args.clone());
     args.extend(request.extra_args.clone());

@@ -42,6 +42,7 @@ mod typed_preserve;
 mod typed_render;
 mod vllm_precedence;
 mod vllm_request_field;
+mod vllm_tools;
 
 type Case = (&'static str, Result<LaunchCommand, LaunchError>);
 

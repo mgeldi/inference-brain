@@ -951,6 +951,17 @@ The arguments (`args` of the row, the preset and the request):
 | Strata | Only the options listed in [Strata models](#strata-models), from all three sources. Any other option is refused. |
 | PolyStrata | Only the policy options the adapter lists (`VALUE_OPTIONS` and `FLAG_OPTIONS` in its module; see [PolyStrata models](#polystrata-models)), from all three sources. Any other option is refused. |
 
+Tool calling depends on the engine. llama.cpp answers a request that carries
+`tools` from the model's own chat template. vLLM answers every such request with
+a 400 unless it was started with `--enable-auto-tool-choice` and a
+`--tool-call-parser`: the vLLM adapter adds both for a model family vLLM has a
+parser for — `qwen3-coder` → `qwen3_coder`, `qwen` → `hermes`, `hermes`,
+`llama3` / `llama-3` → `llama3_json`, `mistral` — read from the row's
+`architecture`, else from the name of its model (`model_ref`, then `file`). A row
+or a request that carries either option itself gets no other, and a family the
+table does not know gets none: pass the two options in the row's `args` then
+(`args = ["--enable-auto-tool-choice", "--tool-call-parser", "pythonic"]`).
+
 ### llama.cpp knobs and builds
 
 Inference Brain reads the meaning of the llama.cpp options below from a row's, a preset's and a
