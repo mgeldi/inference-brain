@@ -17,7 +17,8 @@
 //! CPU row: `--device` is in no knob table, no adapter and no document of this repository, and a
 //! row that carries it is `unknown`.
 //!
-//! A directory artifact states no cache dimensions, so the cache of a FreeToken row is the
+//! A directory artifact states its cache dimensions in its `config.json` (`model_file::hf_config`);
+//! where it states too little, the cache of a FreeToken row is the
 //! estimate's calibration (`KvShape::CALIBRATION`, one measured model's 16 KiB a token at f16),
 //! as the estimate of every engine is where the file says nothing: the row is judged on it.
 

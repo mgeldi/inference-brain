@@ -28,7 +28,7 @@
 //!   the cache have to live inside it.
 //! - [`fit::stream`](stream) — FreeToken: `--gpu` is a device index; a row that states it and
 //!   no knob that moves weights is a resident launch, any other FreeToken row is `unknown`, and
-//!   a directory artifact states no cache.
+//!   a directory artifact whose `config.json` states no cache dimensions.
 //! - [`fit::draft`](draft) and [`fit::flags`](flags) are the readers of the plan the Pack, Share
 //!   and Stream rules share: the draft head a Strata launch loads, and the flags of the row.
 //!

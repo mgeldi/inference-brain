@@ -25,8 +25,9 @@
 //! states no size.
 //!
 //! The key is the **row's artifact path** (`model_dir` joined with the row's `file`), not a test
-//! of the name: a FreeToken artifact is a directory and its size is published too. The cache
-//! dimensions and the weight split are read only for a path that is a file named like a GGUF;
+//! of the name: a FreeToken artifact is a directory and its size is published too. A directory's
+//! cache dimensions are the ones its `config.json` states (`model_file::hf_config`). The cache
+//! dimensions and the weight split of a file are read only for a file named like a GGUF;
 //! a split GGUF (`name-00001-of-00004.gguf`) is read in **every shard**
 //! (`backend_kind::artifacts::artifact_files`, the same list `artifact_bytes` weighs) and the
 //! parts are added by `gguf::weights_of_shards` — a shard that is not there or does not parse, a
@@ -56,6 +57,7 @@ use crate::model_file::directory_weights;
 use crate::model_file::gguf;
 use crate::model_file::gguf::Want;
 use crate::model_file::gguf_weights::WeightBytes;
+use crate::model_file::hf_config;
 use crate::model_file::parameters::{self, ParameterCount};
 use crate::sync::LockExt;
 use std::collections::HashMap;
@@ -298,11 +300,13 @@ impl KvShapeReads {
 }
 
 /// One read of `path`: its bytes, and for a file named like a GGUF the metadata and the tensor
-/// tables of every shard. **This reads files**, and the caller holds no lock across it.
+/// tables of every shard; for a directory its weight files and the cache dimensions its
+/// `config.json` states. **This reads files**, and the caller holds no lock across it.
 fn read(path: &Path) -> ArtifactFigures {
     let bytes = crate::model_profile::artifact_bytes(path);
     if path.is_dir() {
         return ArtifactFigures {
+            shape: hf_config::facts_of(path).as_ref().and_then(KvShape::of),
             weights: directory_weights::of(path),
             bytes,
             ..ArtifactFigures::default()

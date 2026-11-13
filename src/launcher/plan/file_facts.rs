@@ -23,6 +23,7 @@ use crate::launch::knobs::Finding;
 use crate::launch::plan::LaunchPlan;
 use crate::model_file::gguf;
 use crate::model_file::gguf::{GgufFacts, Want};
+use crate::model_file::hf_config;
 use std::path::{Path, PathBuf};
 
 #[cfg(test)]
@@ -74,15 +75,22 @@ pub(crate) fn reads() -> Vec<(PathBuf, Want)> {
 }
 
 /// The metadata of the GGUF artifact `plan` names: the context the model was trained at and the
-/// attention dimensions, read no further than the key/value table. `None` when the launch names
-/// no file that reads as a GGUF, when the file is not there, and when the reader cannot parse
-/// it — an unknown, never a zero.
+/// attention dimensions, read no further than the key/value table; for a model folder the same
+/// figures from its `config.json` (`model_file::hf_config`). `None` when the launch names no file
+/// that reads as a GGUF and no folder that states them, when the file is not there, and when the
+/// reader cannot parse it — an unknown, never a zero.
 ///
 /// **This reads a file**, like [`LaunchPlan::judge_model_file`], and for the same callers. A
 /// caller that wants the findings of the file rules **and** the metadata reads once, with
 /// [`LaunchPlan::judge_and_read_model_file`]; this is for one that wants the metadata alone (the
 /// switch's preflight, `ib doctor`).
 pub(crate) fn read_metadata(plan: &LaunchPlan) -> Option<GgufFacts> {
+    // A model folder (vLLM, FreeToken) states the same dimensions in its `config.json`, which the
+    // `/models` row reads too (`supervisor::kv_shapes`): the switch's preflight sizes it alike.
+    let folder = PathBuf::from(plan.facts().model_artifact.as_deref()?);
+    if folder.is_dir() {
+        return hf_config::facts_of(&folder);
+    }
     read_artifact(&gguf_artifact(plan)?)
 }
 

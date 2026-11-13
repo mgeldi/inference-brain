@@ -25,12 +25,13 @@
 //! card it was promised is not the card it will have.
 //!
 //! The cache is sized from the **model's own dimensions** or not at all. A directory artifact
-//! (a vLLM model) states none, and the calibration is one measured model's 16 KiB a token: a
-//! 128k-context row of a bigger model would read `gpu` while vLLM refuses to start because
-//! `max_model_len` does not fit its cache. So the cache of such a row is unstated (`kv_mib:
-//! null`), and the rule says what is certain without it: a share past the card, or weights, the
-//! allowance and the projector alone past the share, are `does_not_fit` (the cache only adds);
-//! everything else is `unknown`.
+//! (a vLLM model) states them in its `config.json` (`model_file::hf_config`), which the row reads
+//! as a GGUF's header. The calibration is one measured model's 16 KiB a token: a 128k-context row
+//! of a bigger model would read `gpu` while vLLM refuses to start because `max_model_len` does not
+//! fit its cache. So the cache of a folder whose `config.json` states too little is unstated
+//! (`kv_mib: null`), and the rule says what is certain without it: a share past the card, or
+//! weights, the allowance and the projector alone past the share, are `does_not_fit` (the cache
+//! only adds); everything else is `unknown`.
 //!
 //! No local artifact (a remote model reference the backend fetches), a directory whose weight
 //! files are of more than one format (the safetensors beside a `.bin` copy, an `original/`

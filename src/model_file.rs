@@ -5,7 +5,7 @@
 //! routed experts and the per-layer token-embedding table; `gguf_layers` is the same walk kept
 //! layer by layer, which is what prices a placement option of a launch that offloads;
 //! `directory_weights` is the weight files
-//! of a serving directory; `quant` names the quantisation a GGUF's file type states; `parameters`
+//! of a serving directory and `hf_config` the cache dimensions its `config.json` states; `quant` names the quantisation a GGUF's file type states; `parameters`
 //! works out the total parameters a header states, for a `/models` row;
 //! `chat_template` answers, from a path, whether a file's chat template asks the model to think.
 //! The reader is
@@ -20,6 +20,7 @@ pub(crate) mod directory_weights;
 pub(crate) mod gguf;
 pub(crate) mod gguf_layers;
 pub(crate) mod gguf_weights;
+pub(crate) mod hf_config;
 pub(crate) mod parameters;
 pub(crate) mod quant;
 

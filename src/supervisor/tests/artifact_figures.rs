@@ -120,3 +120,27 @@ fn a_directory_changed_in_place_or_one_level_down_is_read_again() {
         "a change one level down is a new version"
     );
 }
+
+#[test]
+fn a_model_folder_states_its_cache_dimensions_in_its_config() {
+    // A vLLM or FreeToken folder has no GGUF header; its `config.json` states the layers and the
+    // heads, so its row's cache is sized and the row is judged (WIN-163).
+    let temp = TempDir::new("artifact-figures");
+    let model = temp.join("folder");
+    write(&model.join("model.safetensors"), &[0_u8; 100]);
+    let memo = ShapeMemo::default();
+    assert_eq!(
+        memo.figures_of(&model).shape,
+        None,
+        "no config, no dimensions"
+    );
+    write(
+        &model.join("config.json"),
+        br#"{"num_hidden_layers": 36, "num_attention_heads": 32, "num_key_value_heads": 8, "head_dim": 128}"#,
+    );
+    let shape = memo
+        .figures_of(&model)
+        .shape
+        .expect("the config states them");
+    assert_eq!(shape.layers, 36);
+}
