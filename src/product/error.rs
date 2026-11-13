@@ -609,6 +609,31 @@ impl ProductError {
                 "error_code": crate::protocol::error::PORT_IN_USE,
                 "port": port,
             })),
+            Self::ModelFileTaken { .. }
+            | Self::ModelFileUnsound { .. }
+            | Self::ModelFolderHoldsGguf { .. }
+            | Self::ModelFileGone { .. }
+            | Self::HuggingFace(HfError::TargetExists { .. }) => self.model_file_result(),
+            Self::MoveOntoItself { .. } => Some(serde_json::json!({"error_code": "same_runtime"})),
+            Self::ConfiguredFilesProtected { .. } => {
+                Some(serde_json::json!({"error_code": "configured_files"}))
+            }
+            Self::ConfiguredRuntimeInOverlay { .. } => {
+                Some(serde_json::json!({"error_code": "configured_in_overlay"}))
+            }
+            Self::ConfiguredRuntimeShadowed { .. } => {
+                Some(serde_json::json!({"error_code": "configured_shadowed"}))
+            }
+            Self::ConfiguredRuntimeUnreadable { .. } => {
+                Some(serde_json::json!({"error_code": "configured_unreadable"}))
+            }
+            _ => self.fault_result(),
+        }
+    }
+
+    /// The body of a refusal about a model's file, with what the window needs to word it itself.
+    fn model_file_result(&self) -> Option<serde_json::Value> {
+        match self {
             // The card that holds the file, so that the window names it by its own name.
             Self::ModelFileTaken { key, .. } => Some(serde_json::json!({
                 "error_code": "model_file_taken",
@@ -635,20 +660,7 @@ impl ProductError {
                 "error_code": "model_file_here",
                 "path": path,
             })),
-            Self::MoveOntoItself { .. } => Some(serde_json::json!({"error_code": "same_runtime"})),
-            Self::ConfiguredFilesProtected { .. } => {
-                Some(serde_json::json!({"error_code": "configured_files"}))
-            }
-            Self::ConfiguredRuntimeInOverlay { .. } => {
-                Some(serde_json::json!({"error_code": "configured_in_overlay"}))
-            }
-            Self::ConfiguredRuntimeShadowed { .. } => {
-                Some(serde_json::json!({"error_code": "configured_shadowed"}))
-            }
-            Self::ConfiguredRuntimeUnreadable { .. } => {
-                Some(serde_json::json!({"error_code": "configured_unreadable"}))
-            }
-            _ => self.fault_result(),
+            _ => None,
         }
     }
 
