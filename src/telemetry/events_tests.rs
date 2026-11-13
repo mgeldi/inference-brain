@@ -23,7 +23,7 @@ fn every_kind_is_a_unique_snake_case_word_that_reads_back() {
 
 /// Every kind, spelled out: a typo in the table fails here, since the macro's round trip would
 /// only agree with itself. The order is the order of the table.
-const WORDS: [&str; 95] = [
+const WORDS: [&str; 96] = [
     "started",
     "default_started",
     "last_model_started",
@@ -54,6 +54,7 @@ const WORDS: [&str; 95] = [
     "model_stayed_stopped_after_unexpected_exit",
     "fallback_recovery_backoff",
     "switch_failed_fallback",
+    "model_start_refused",
     "fallback_started_after_stop",
     "fallback_after_unexpected_exit_failed",
     "daemon_started_idle",

@@ -2457,6 +2457,14 @@ fn occupied_port_is_rejected_before_model_process_spawns() {
             .events_json()
             .contains("\"kind\":\"model_started\"")
     );
+    // WIN-200: the refusal is in the event log too, which is what the window shows.
+    assert!(
+        supervisor
+            .events_json()
+            .contains("\"kind\":\"model_start_refused\""),
+        "{}",
+        supervisor.events_json()
+    );
 }
 
 #[test]

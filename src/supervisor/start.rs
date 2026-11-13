@@ -367,9 +367,22 @@ impl Supervisor {
         // The currently owned primary port becomes available only after stop.
         // Other target ports can be checked without disturbing that process.
         if !self.primary.is_running() || self.primary.backend_port != Some(backend_port) {
-            ensure_loopback_port_available(&command.model_key, backend_port)?;
+            ensure_loopback_port_available(&command.model_key, backend_port)
+                .inspect_err(|refusal| self.record_start_refused(&command.model_key, refusal))?;
         }
         Ok(backend_port)
+    }
+
+    /// A start refused before it touched anything, because the engine's port is taken (WIN-200):
+    /// the caller hears the refusal, and the event log keeps it too, because the window shows
+    /// events and not the answer of a command line or of a wake a request asked for.
+    fn record_start_refused(&self, model: &str, refusal: &SupervisorError) {
+        self.record_event(
+            EventKind::ModelStartRefused,
+            EventSeverity::Warn,
+            refusal.to_string(),
+            EventSubject::model(Some(model.to_owned())),
+        );
     }
 
     /// Behind the gateway, makes the public side of the launch listen. It rebinds the public

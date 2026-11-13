@@ -202,6 +202,7 @@ export const activityDe: Catalog['activity'] = {
       fallbackAfterStop: 'Nach dem Stopp sprang ein Ausweichmodell an',
       fallbackFailed: 'Auch das Ausweichmodell sprang nicht an',
       switchFailed: 'Der Wechsel klappte nicht; das Modell bleibt, wie es ist',
+      startRefused: 'Das Modell konnte nicht starten; der Grund steht in den Details',
       woke: 'Das Modell ist aus dem Schlaf zurück',
       hookNoAnswer: 'Die App zur Kartenfreigabe antwortete nicht',
       engineAnswers: 'Die Engine antwortet',

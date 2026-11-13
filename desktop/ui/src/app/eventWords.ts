@@ -118,6 +118,7 @@ const WORDS: Readonly<Record<string, EventWords>> = {
   fallback_started_after_stop: { icon: 'ready', title: 'activity.events.kinds.fallbackAfterStop' },
   fallback_after_unexpected_exit_failed: { icon: 'warn', title: 'activity.events.kinds.fallbackFailed' },
   switch_failed_fallback: { icon: 'warn', title: 'activity.events.kinds.switchFailed' },
+  model_start_refused: { icon: 'warn', title: 'activity.events.kinds.startRefused', model: true },
   preflight_warning: { icon: 'warn', title: 'home.recent.memoryCheck' },
   pre_start_hook_failed: { icon: 'warn', title: 'activity.events.kinds.hookNoAnswer' },
   hibernation_wake: { icon: 'sleeping', title: 'activity.events.kinds.woke' },

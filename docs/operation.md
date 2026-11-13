@@ -1779,6 +1779,11 @@ what the stopped model held. Where the driver lists no memory per process
 then watches the card's free memory until it has been still for 2 s, at most the
 5 s blind wait, and records `gpu_memory_released` (info). Only a card that cannot
 be read at all holds the blind wait and warns `gpu_memory_release_unknown`.
+A start whose engine port another program holds is refused before anything
+stops: the command says so, and the event log keeps it as `model_start_refused`
+(warn), so the window shows it too. A daemon whose public port another program
+holds does not start; its message names the port and the remedy, `default_port`
+under `[settings]` of the catalog.
 
 When state restoration is attempted, `restoring_cache` precedes readiness.
 Cache errors are recorded and normally allow cold serving. For Strata, an

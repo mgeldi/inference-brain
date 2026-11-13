@@ -118,6 +118,7 @@ event_kinds! {
     ModelStayedStoppedAfterUnexpectedExit = "model_stayed_stopped_after_unexpected_exit",
     FallbackRecoveryBackoff = "fallback_recovery_backoff",
     SwitchFailedFallback = "switch_failed_fallback",
+    ModelStartRefused = "model_start_refused",
     FallbackStartedAfterStop = "fallback_started_after_stop",
     FallbackAfterUnexpectedExitFailed = "fallback_after_unexpected_exit_failed",
     DaemonStartedIdle = "daemon_started_idle",

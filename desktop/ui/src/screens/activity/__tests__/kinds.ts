@@ -34,6 +34,7 @@ export const EVENT_KINDS: readonly string[] = [
   'model_stayed_stopped_after_unexpected_exit',
   'fallback_recovery_backoff',
   'switch_failed_fallback',
+  'model_start_refused',
   'fallback_started_after_stop',
   'fallback_after_unexpected_exit_failed',
   'daemon_started_idle',

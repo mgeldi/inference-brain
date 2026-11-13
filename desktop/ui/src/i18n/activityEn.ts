@@ -202,6 +202,7 @@ export const activity = {
       fallbackAfterStop: 'A fallback model started after the stop',
       fallbackFailed: 'The fallback model did not start either',
       switchFailed: 'The switch failed; the model stays as it is',
+      startRefused: 'The model could not start; the reason is in the details',
       woke: 'The model woke from sleep',
       hookNoAnswer: 'The app that should free the card did not answer',
       engineAnswers: 'The engine answers',
