@@ -357,7 +357,12 @@ fn launched(
         event: EventKind::Switched,
         mode: target.mode.clone(),
     }) {
-        Ok(outcome) if outcome.fallback_cause.is_none() => Ok(SwitchAnswer::Switched),
+        Ok(outcome) if outcome.fallback_cause.is_none() => {
+            // The model a client's request switched to is the one that serves now: the next
+            // daemon start parks it, as it parks one a control route started (WIN-229).
+            supervisor.remember_served_model(&outcome.active_model);
+            Ok(SwitchAnswer::Switched)
+        }
         Ok(outcome) => {
             // The named model did not start, and the fallback is serving: the fence was consumed
             // by the fallback's launch, the port answers for the fallback, and this request is

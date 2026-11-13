@@ -487,6 +487,24 @@ impl Supervisor {
         }
     }
 
+    /// Writes `model` as the one the next daemon start parks or loads: the model that serves now.
+    /// The control routes (`POST /switch`, `POST /start`) wrote it before; a switch a client's
+    /// request routed did not, so a restart of the daemon parked the model that served before it
+    /// (WIN-229). A file that cannot be written is a daemon event, not a failed switch.
+    pub(crate) fn remember_served_model(&self, model: &str) {
+        let Some(path) = &self.last_model_file else {
+            return;
+        };
+        if let Err(error) = crate::last_model::remember_last_model(path, model) {
+            self.record_event(
+                EventKind::LastModelWriteFailed,
+                EventSeverity::Warn,
+                error.to_string(),
+                EventSubject::model(Some(model.to_owned())),
+            );
+        }
+    }
+
     /// Removes the remembered model so the next daemon start does not load it again. A file that
     /// cannot be removed is a daemon event: the old model would come back after a restart.
     pub(crate) fn forget_last_model_file(&self) {
