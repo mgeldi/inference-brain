@@ -1,6 +1,7 @@
 //! The vLLM adapter: the launch command of `vllm serve`.
 //!
-//! The model is the row's `model_ref` (a hub id or a path), or its file under `model_dir`. The
+//! The model is the row's `model_ref` (a hub id or a path), or its file under `model_dir`; a hub
+//! id whose copy is there (`ModelConfig::hub_copy`, a pair set up by button) runs from the copy. The
 //! adapter adds `--host 127.0.0.1`, the port, `--served-model-name` (the row's aliases) and
 //! `--max-model-len` (the context) unless the row or the request already sets them, and
 //! `--enable-auto-tool-choice --tool-call-parser P` for a model family vLLM has a parser for
@@ -260,14 +261,13 @@ fn build_command(
     reject_request_fields(BackendKind::Vllm.spec(), model, preset_args, request)?;
     let context = preset_context(preset_args).unwrap_or(model.context);
     let port = requested_port(config, request);
-    let model_ref = model.model_ref.clone().unwrap_or_else(|| {
-        config
-            .settings
-            .model_dir
-            .join(&model.file)
-            .display()
-            .to_string()
-    });
+    // A hub id with its downloaded copy runs from the copy: vLLM would fetch the id again.
+    let model_dir = &config.settings.model_dir;
+    let model_ref = model
+        .hub_copy(model_dir)
+        .map(|copy| copy.display().to_string())
+        .or_else(|| model.model_ref.clone())
+        .unwrap_or_else(|| model_dir.join(&model.file).display().to_string());
     let sources = [model.args.as_slice(), request.extra_args.as_slice()];
     let mut args = vec!["serve".to_string(), model_ref];
     push_default_option(&mut args, sources, "--host", "127.0.0.1");

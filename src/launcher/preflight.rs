@@ -264,13 +264,10 @@ pub(crate) fn judged_weights_bytes(
 /// file; `None` for any other (a remote artifact, weights streamed from RAM) and for a file that
 /// is not there.
 pub(crate) fn weights_on_disk(config: &Config, model: &ModelConfig) -> Option<u64> {
-    let capabilities = model.backend_kind().capabilities();
-    if !capabilities.weights_in_vram
-        || !capabilities.requires_local_artifact(model.model_ref.as_deref())
-    {
+    if !model.backend_kind().capabilities().weights_in_vram {
         return None;
     }
-    artifact_bytes(&config.settings.model_dir.join(&model.file))
+    artifact_bytes(&model.local_artifact(&config.settings.model_dir)?)
 }
 
 /// The projector of `plan`'s launch, weighed: the path its command names and the engine's

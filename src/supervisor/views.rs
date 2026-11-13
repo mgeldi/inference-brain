@@ -1094,11 +1094,7 @@ impl Supervisor {
     /// The path of the artifact of `model` in the model directory, `None` for a model the backend
     /// fetches itself.
     fn local_artifact(&self, model: &ModelConfig) -> Option<PathBuf> {
-        model
-            .backend_kind()
-            .capabilities()
-            .requires_local_artifact(model.model_ref.as_deref())
-            .then(|| self.config.settings.model_dir.join(&model.file))
+        model.local_artifact(&self.config.settings.model_dir)
     }
 
     /// Whether the artifact `path` of `model` is there (`None`, a model with no local artifact,

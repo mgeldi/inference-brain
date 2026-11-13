@@ -40,6 +40,7 @@ mod typed_paths;
 mod typed_precedence;
 mod typed_preserve;
 mod typed_render;
+mod vllm_hub_copy;
 mod vllm_precedence;
 mod vllm_request_field;
 mod vllm_tools;

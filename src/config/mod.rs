@@ -235,6 +235,31 @@ impl ModelConfig {
     pub(crate) fn mmproj_path(&self, model_dir: &Path) -> Option<PathBuf> {
         self.mmproj.as_ref().map(|path| model_dir.join(path))
     }
+
+    /// The downloaded copy of a row whose engine could fetch its hub id itself (vLLM): its `file`
+    /// under `model_dir`, when `model_ref` is a hub id and that file or folder is there. A pair set
+    /// up by button records its repository as `model_ref` and downloads it into the models folder;
+    /// the row then runs from the copy, and its artifact is local. `None` otherwise.
+    pub(crate) fn hub_copy(&self, model_dir: &Path) -> Option<PathBuf> {
+        let capabilities = self.backend_kind.capabilities();
+        if self.file.trim().is_empty()
+            || capabilities.requires_local_artifact(self.model_ref.as_deref())
+        {
+            return None;
+        }
+        let path = model_dir.join(&self.file);
+        (path.is_file() || path.is_dir()).then_some(path)
+    }
+
+    /// The row's local artifact, its `file` under `model_dir`: for an engine that needs one, and
+    /// for a hub id with its downloaded copy (`hub_copy`). `None` for a model the engine fetches.
+    pub(crate) fn local_artifact(&self, model_dir: &Path) -> Option<PathBuf> {
+        self.backend_kind
+            .capabilities()
+            .requires_local_artifact(self.model_ref.as_deref())
+            .then(|| model_dir.join(&self.file))
+            .or_else(|| self.hub_copy(model_dir))
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
