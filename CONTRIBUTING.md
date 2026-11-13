@@ -10,6 +10,8 @@ Bug reports, fixes, documentation corrections and backend adapters are welcome.
 For a larger change, open an issue first so that the direction is agreed before
 you write it.
 
+Everyone taking part follows the [code of conduct](CODE_OF_CONDUCT.md).
+
 ## Build and run the gate
 
 There is no hosted CI that runs the tests. The gate is one local script, and it
