@@ -292,10 +292,10 @@ test('the list gives a long format its column, and truncates a longer one with i
           truncated: text !== null && text.scrollWidth > text.clientWidth,
         };
       });
-      expect(box.right, `${format} at ${size.width} px`).toBeLessThanOrEqual(box.roomRight + 0.5);
-      expect(box.right, `${format} at ${size.width} px`).toBeLessThan(box.nextLeft);
+      expect(box.right, `${format} at ${String(size.width)} px`).toBeLessThanOrEqual(box.roomRight + 0.5);
+      expect(box.right, `${format} at ${String(size.width)} px`).toBeLessThan(box.nextLeft);
       // The common long format reads whole; a longer one is cut and says itself in the tooltip.
-      expect(box.truncated, `${format} at ${size.width} px`).toBe(format !== 'MXFP4_MOE');
+      expect(box.truncated, `${format} at ${String(size.width)} px`).toBe(format !== 'MXFP4_MOE');
     }
   }
 });
