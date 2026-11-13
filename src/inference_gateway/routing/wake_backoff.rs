@@ -109,10 +109,11 @@ impl<'a> WakeWatch<'a> {
             return error;
         }
         switching::arm_window(leaves.backoffs, target);
-        GatewayError::SwitchFailed {
+        let failed = GatewayError::SwitchFailed {
             model: target.model_key.clone(),
             cause: "the launch ended before it became ready".to_owned(),
-        }
+        };
+        switching::naming_the_window(failed, leaves.backoffs, leaves.length, target)
     }
 }
 
@@ -194,11 +195,14 @@ mod tests {
         assert!(gate.park_after_failed_load(remembered("broken")));
         let ended = waiting.claim_wake().expect_err("the launch ended");
         let answer = first.after(GatewayError::Admission(ended));
-        assert!(
-            matches!(&answer, GatewayError::SwitchFailed { model, .. } if model == "broken"),
-            "{answer:?}"
+        assert_eq!(
+            answer.to_string(),
+            "this port could not start broken; the daemon's log says why"
         );
         assert_eq!(answer.status(), 503);
+        // WIN-303: the first answer names the window it armed, as the refusals after it do.
+        let reply = super::super::super::reply::error_reply(&answer, &gate);
+        assert_eq!(reply.headers()[hyper::header::RETRY_AFTER], "30");
         assert!(
             backoffs
                 .lock_recover()

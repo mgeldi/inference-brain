@@ -1347,6 +1347,33 @@ pub(super) fn window_left(
     })
 }
 
+/// The first answer of a start that failed names its window (WIN-303): a 503 `model_unavailable`
+/// for a target whose backoff window stands carries the seconds left of that window as its
+/// `Retry-After` — the wait every `switch_backoff` after it names, so a client that only sees the
+/// first answer knows when asking again starts the model again. Its status, code and words are
+/// the failure's; every other answer, and one that names a wait already, is unchanged.
+pub(super) fn naming_the_window(
+    error: GatewayError,
+    backoffs: &Backoffs,
+    length: Duration,
+    target: &SwitchTarget,
+) -> GatewayError {
+    let named =
+        matches!(&error, GatewayError::SwitchRefused(shared) if shared.retry_after.is_some());
+    if named || error.status() != 503 || error.code() != GatewayCode::ModelUnavailable {
+        return error;
+    }
+    let Some((secs, None)) = window_left(backoffs, length, target) else {
+        return error;
+    };
+    GatewayError::SwitchRefused(Arc::new(SwitchRefusal {
+        status: 503,
+        code: GatewayCode::ModelUnavailable,
+        message: error.to_string(),
+        retry_after: Some(secs),
+    }))
+}
+
 /// Record the admitted count a leaf of the tests reads: the fence at its taking, the attempt at
 /// the host call. One leaf lock and one number: a request's path builds no JSON document, and
 /// `snapshot()` is the whole status for the wire.
@@ -1436,6 +1463,58 @@ mod tests {
             "a start that failed is the backoff's 503"
         );
         assert!(secs > 0 && secs <= 30);
+    }
+
+    /// WIN-303: the 503 `model_unavailable` of a start that failed — the host's own failure, or
+    /// the shared answer every waiter of the attempt reads — carries the seconds left of the window
+    /// it armed, like the `switch_backoff` after it; without a window, or with a wait of its own,
+    /// an answer is unchanged.
+    #[test]
+    fn a_failed_start_names_the_window_it_armed() {
+        let gate = Hibernation::new(crate::hibernation_policy::HibernationPolicy::default());
+        let backoffs: Backoffs = Mutex::new(HashMap::new());
+        let target = SwitchTarget {
+            public: Port::from(8081),
+            model_key: "broken".into(),
+            mode: None,
+            overridden: false,
+            lock_budget: Duration::from_secs(60),
+        };
+        let length = Duration::from_secs(30);
+        let failed = || GatewayError::SwitchFailed {
+            model: "broken".into(),
+            cause: "synthetic".into(),
+        };
+        let wait = |error: &GatewayError| {
+            super::super::reply::error_reply(error, &gate)
+                .headers()
+                .get(hyper::header::RETRY_AFTER)
+                .and_then(|value| value.to_str().ok().map(str::to_owned))
+        };
+        let unarmed = naming_the_window(failed(), &backoffs, length, &target);
+        assert!(matches!(unarmed, GatewayError::SwitchFailed { .. }));
+        assert_eq!(wait(&unarmed), None);
+
+        arm_window(&backoffs, &target);
+        for error in [
+            failed(),
+            GatewayError::SwitchRefused(shared_refusal(&failed())),
+        ] {
+            let answer = naming_the_window(error, &backoffs, length, &target);
+            assert_eq!(answer.status(), 503);
+            assert_eq!(answer.code(), GatewayCode::ModelUnavailable);
+            assert_eq!(
+                answer.to_string(),
+                "this port could not start broken; the daemon's log says why"
+            );
+            assert_eq!(wait(&answer).as_deref(), Some("30"));
+        }
+        let dwell = GatewayError::SwitchDwell {
+            model: "broken".into(),
+            secs: 7,
+        };
+        let kept = naming_the_window(dwell, &backoffs, length, &target);
+        assert_eq!(wait(&kept).as_deref(), Some("7"));
     }
 
     /// WIN-195: a request held through a switch and then refused by the dwell (or the backoff, or

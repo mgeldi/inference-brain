@@ -65,6 +65,17 @@ pub(super) async fn switch(
     target: &SwitchTarget,
     name: Option<&str>,
 ) -> Result<(), GatewayError> {
+    landed(context, target, name)
+        .await
+        .map_err(|error| naming_the_window(context, target, error))
+}
+
+/// [`switch`] before its failure names the target's window.
+async fn landed(
+    context: &ConnectionContext,
+    target: &SwitchTarget,
+    name: Option<&str>,
+) -> Result<(), GatewayError> {
     switching::switch_to(context, target, name).await?;
     if context.admission.target().is_none_or(|remembered| {
         remembered.command.model_key != target.model_key
@@ -75,6 +86,20 @@ pub(super) async fn switch(
         );
     }
     Ok(())
+}
+
+/// A start that failed answers with the seconds left of the window it armed (WIN-303).
+fn naming_the_window(
+    context: &ConnectionContext,
+    target: &SwitchTarget,
+    error: GatewayError,
+) -> GatewayError {
+    switching::naming_the_window(
+        error,
+        &context.switch_backoffs,
+        context.limits.switch_backoff,
+        target,
+    )
 }
 
 /// The answer of a request whose wait for its turn ended: a request that asked for a switch and
@@ -89,12 +114,16 @@ pub(super) fn after_wait(
     switched: Option<&SwitchTarget>,
     error: GatewayError,
 ) -> GatewayError {
-    answer_after_wait(
+    let answer = answer_after_wait(
         &context.admission,
         &context.switch_backoffs,
         switched,
         error,
-    )
+    );
+    match switched {
+        Some(target) => naming_the_window(context, target, answer),
+        None => answer,
+    }
 }
 
 /// [`after_wait`] over the two leaves it reads and writes: the gate, and the backoff windows.
