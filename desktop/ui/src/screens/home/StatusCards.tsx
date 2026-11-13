@@ -69,6 +69,30 @@ export function SetupCard({ jobs }: { readonly jobs: readonly JobSnapshot[] }) {
   );
 }
 
+/**
+ * A setup runs while a model is already set up (WIN-166): Home says so with the line the Models
+ * screen shows for it — the progress, the way back to the wizard and the cancel. Nothing while none runs.
+ */
+export function RunningSetupCard({ jobs }: { readonly jobs: readonly JobSnapshot[] }) {
+  const { t } = useI18n();
+  const api = useApi();
+  const running = setupDownloadsOf(jobs);
+  if (running.length === 0) return null;
+  return (
+    <Card aria-label={t('home.setup.runningTitle')}>
+      <div className="grid gap-2 px-4 pt-4">
+        <h2 className="m-0 text-md leading-5 font-medium">{t('home.setup.runningTitle')}</h2>
+        <HubDownloads
+          downloads={running}
+          onCancel={(job) => {
+            void api.cancelJob(job.id).catch(() => undefined);
+          }}
+        />
+      </div>
+    </Card>
+  );
+}
+
 /** The service does not answer: what will come back, and why nothing is shown now. */
 export function GoneCard({ stoppedByUser }: { readonly stoppedByUser: boolean }) {
   const { t } = useI18n();

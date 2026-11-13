@@ -24,7 +24,7 @@ import { MemoryCard } from './MemoryCard';
 import { RecentCard } from './RecentCard';
 import { RunningStrip } from './RunningStrip';
 import { SpeedCard, type SpeedIdle } from './SpeedCard';
-import { GoneCard, SetupCard } from './StatusCards';
+import { GoneCard, RunningSetupCard, SetupCard } from './StatusCards';
 import { TakeBackDialog } from './TakeBackDialog';
 import { gapReason } from './gapReason';
 import { headOf, startTarget } from './headModel';
@@ -317,6 +317,7 @@ function HomeView({ dashboard, product, live, gateway, actions, daemonStopped }:
       <Columns
         main={
           <>
+            {kind === 'none' ? null : <RunningSetupCard jobs={product?.jobs ?? []} />}
             {kind === 'none' ? speed : connect}
             {kind === 'none' ? connect : speed}
           </>

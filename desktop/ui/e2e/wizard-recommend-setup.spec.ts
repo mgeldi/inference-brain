@@ -321,7 +321,8 @@ test.describe('the window closed and opened again', () => {
     const strip = page.getByRole('region', { name: 'Downloads in progress' });
     await expect(strip).toContainText(`Setting up ${TOP}`);
     await expect(strip.getByRole('progressbar')).toBeVisible();
-    await strip.getByRole('button', { name: `Cancel download: ${TOP}` }).click();
+    // The cancel of a setup is said in words, as the wizard says it (WIN-166).
+    await strip.getByRole('button', { name: `Cancel setup: ${TOP}` }).click();
     const dialog = page.getByRole('dialog', { name: 'Cancel the setup?' });
     await expect(dialog).toBeVisible();
     await dialog.getByRole('button', { name: 'Keep setting up' }).click();
@@ -331,6 +332,23 @@ test.describe('the window closed and opened again', () => {
     await strip.getByRole('button', { name: `Show the setup of ${TOP}` }).click();
     await expect.poll(() => stepNumber(page)).toBe(6);
     await expect(heading(page)).toHaveText(`Setting up ${TOP}`);
+  });
+
+  test('Home shows a setup that runs beside a model that is already set up, with its cancel (WIN-166)', async ({ page }) => {
+    // The tester's way: a model runs, and Models opens the recommendation for this PC.
+    await page.goto(`/?scenario=ready&lang=de&theme=dark&pairsetup=ok#/models`);
+    await ready(page);
+    await page.locator('[data-slot="open-recommendation"]').first().click();
+    await expect.poll(() => stepNumber(page)).toBe(2);
+    await press(page);
+    await downloaded(page, /Wird heruntergeladen · /);
+    await page.evaluate(() => {
+      window.location.hash = '#/';
+    });
+    const card = page.getByRole('region', { name: 'Eine Einrichtung läuft' });
+    await expect(card).toBeVisible();
+    await expect(card).toContainText(`${TOP} wird eingerichtet`);
+    await expect(card.getByRole('button', { name: `Einrichtung abbrechen: ${TOP}` })).toBeVisible();
   });
 });
 

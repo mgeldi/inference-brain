@@ -103,6 +103,8 @@ export function HubDownloads({ downloads, onCancel }: HubDownloadsProps) {
             <DownloadRow
               download={download}
               name={download.file}
+              // A setup's cancel is said in words, as the wizard says it: the cross alone was missed.
+              {...(pair === null ? {} : { cancelText: t('wizard.recommend.cancel') })}
               onCancel={() => {
                 cancel(download);
               }}

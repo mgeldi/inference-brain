@@ -2,7 +2,7 @@
 // percent in words, the bar, and the way to stop it. Progress is not a verdict, so the bar is neutral.
 import { X } from 'lucide-react';
 
-import { IconButton } from '../../components/ui/Button';
+import { Button, IconButton } from '../../components/ui/Button';
 import { Progress } from '../../components/ui/Progress';
 import { useI18n } from '../../i18n/react';
 import { MIDDLE_DOT, SPACE } from '../../lib/symbols';
@@ -13,9 +13,11 @@ interface DownloadRowProps {
   readonly download: Download;
   readonly name: string;
   readonly onCancel: () => void;
+  /** A cancel said in words (a setup's "Cancel setup") in place of the bare cross. */
+  readonly cancelText?: string;
 }
 
-export function DownloadRow({ download, name, onCancel }: DownloadRowProps) {
+export function DownloadRow({ download, name, onCancel, cancelText }: DownloadRowProps) {
   const i18n = useI18n();
   const { t, format } = i18n;
   const { job, percent } = download;
@@ -32,14 +34,26 @@ export function DownloadRow({ download, name, onCancel }: DownloadRowProps) {
           {percent === null ? null : SPACE + MIDDLE_DOT + SPACE}
           {amount}
         </span>
-        <IconButton
-          dense
-          small
-          icon={X}
-          label={t('models.action.named', { action: t('models.action.cancelDownload'), model: name })}
-          onClick={onCancel}
-          className="relative z-1 ml-auto"
-        />
+        {cancelText === undefined ? (
+          <IconButton
+            dense
+            small
+            icon={X}
+            label={t('models.action.named', { action: t('models.action.cancelDownload'), model: name })}
+            onClick={onCancel}
+            className="relative z-1 ml-auto"
+          />
+        ) : (
+          <Button
+            size="sm"
+            variant="ghost"
+            className="relative z-1 ml-auto"
+            aria-label={t('models.action.named', { action: cancelText, model: name })}
+            onClick={onCancel}
+          >
+            {cancelText}
+          </Button>
+        )}
       </div>
       <Progress value={percent ?? 0} label={t('models.download.label')} />
     </>
