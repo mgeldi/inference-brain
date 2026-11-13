@@ -8,11 +8,12 @@ import { Button } from '../../components/ui/Button';
 import { Checkbox } from '../../components/ui/Checkbox';
 import { Dialog, DialogBody, DialogClose, DialogContent, DialogFooter } from '../../components/ui/Dialog';
 import { FieldMessage } from '../../components/ui/Field';
+import { useAppState } from '../../app/AppContext';
 import { useI18n } from '../../i18n/react';
 import type { Outcome } from './jobs';
 import type { ModelItem } from './items';
-import { deletableFile } from './remove';
-import { bytesText } from './words';
+import { catalogArgsOf, deletableFile } from './remove';
+import { deleteFileText } from './words';
 
 interface RemoveModelDialogProps {
   readonly item: ModelItem;
@@ -24,7 +25,8 @@ interface RemoveModelDialogProps {
 export function RemoveModelDialog({ item, onRemove, onClose, onCloseAutoFocus }: RemoveModelDialogProps) {
   const i18n = useI18n();
   const { t } = i18n;
-  const file = deletableFile(item);
+  const args = useAppState((state) => catalogArgsOf(state.product, item.key));
+  const file = deletableFile(item, args);
   const [deleteFile, setDeleteFile] = useState(false);
   const [busy, setBusy] = useState(false);
   const [refusal, setRefusal] = useState<string | null>(null);
@@ -49,13 +51,12 @@ export function RemoveModelDialog({ item, onRemove, onClose, onCloseAutoFocus }:
               onCheckedChange={(next) => {
                 setDeleteFile(next === true);
               }}
-              label={
-                file.bytes === null
-                  ? t('models.remove.deleteFileUnknown')
-                  : t('models.remove.deleteFile', { size: bytesText(file.bytes, i18n) })
-              }
+              label={deleteFileText(file, i18n)}
             />
           )}
+          {file?.prepared === true ? (
+            <span className="pl-6 text-xs text-fg-3">{t('models.remove.deletePrepared')}</span>
+          ) : null}
           {refusal === null ? null : <FieldMessage tone="error">{refusal}</FieldMessage>}
         </DialogBody>
         <DialogFooter>

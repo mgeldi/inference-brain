@@ -8,7 +8,7 @@ import { liveStateOf } from '../../../app/liveState';
 import { createI18n } from '../../../i18n';
 import { buildItems, type ModelItem } from '../items';
 import { deletableFile, isLoaded, removeAction, removeStateOf } from '../remove';
-import { bytesText } from '../words';
+import { bytesText, deleteFileText } from '../words';
 
 // Which rows may be removed, and which can take their file with them, read over the same scenario files
 // the fixture build draws.
@@ -66,7 +66,7 @@ describe('a model that is loaded cannot be removed', () => {
 describe('the box that deletes the model file', () => {
   it('is offered for a row whose file is here, with the size the row has', async () => {
     const items = await itemsOf('ready');
-    expect(deletableFile(itemOf(items, 'borealis-27b'))).toEqual({ bytes: 17_716_740_096 });
+    expect(deletableFile(itemOf(items, 'borealis-27b'))).toEqual({ bytes: 17_716_740_096, parts: 1, prepared: false });
   });
 
   it('is not offered for a row whose file is not on this PC', async () => {
@@ -80,7 +80,17 @@ describe('the box that deletes the model file', () => {
     const borealis = itemOf(await itemsOf('ready'), 'borealis-27b');
     expect(deletableFile(withRow(borealis, { file: '' }))).toBeNull();
     const unsized = { ...withRow(borealis, { artifact_bytes: null }), fit: { ...borealis.fit, sizeBytes: null } };
-    expect(deletableFile(unsized)).toEqual({ bytes: null });
+    expect(deletableFile(unsized)).toEqual({ bytes: null, parts: 1, prepared: false });
+  });
+
+  it('names every part of a split model and the prepared folder its arguments name (WIN-227)', async () => {
+    const borealis = itemOf(await itemsOf('ready'), 'borealis-27b');
+    const split = withRow(borealis, { file: 'org/Big-UD-IQ3_XXS-00001-of-00002.gguf', artifact_bytes: 70_700_000_000 });
+    const file = deletableFile({ ...split, fit: { ...split.fit, sizeBytes: null } }, ['--pack', 'C:\\models\\Big-UD-IQ3_XXS-00001-of-00002.prepared/pack']);
+    expect(file).toEqual({ bytes: 70_700_000_000, parts: 2, prepared: true });
+    expect(deleteFileText(file ?? { bytes: null, parts: 1, prepared: false }, createI18n('en'))).toBe(`Also delete all 2 parts of the model file (${bytesText(70_700_000_000, createI18n('en'))})`);
+    expect(deleteFileText({ bytes: null, parts: 3, prepared: false }, createI18n('de'))).toBe('Alle 3 Teile der Modelldatei auch löschen');
+    expect(deletableFile(borealis, ['--threads', '6'])?.prepared).toBe(false);
   });
 
   it('reads as the size in the words of the language', async () => {

@@ -639,7 +639,7 @@ fn normalise(path: &Path) -> PathBuf {
 /// under it. A path that is not there is `0`, and a tree that cannot be read is counted as far as
 /// it can be read: the number is what the dialog shows and what `freed_bytes` records, never a
 /// check anything refuses on. A symlink, a socket or a device counts nothing and is never followed.
-fn tree_bytes(path: &Path) -> u64 {
+pub(super) fn tree_bytes(path: &Path) -> u64 {
     let found = match std::fs::symlink_metadata(path) {
         Ok(found) => found,
         Err(_) => return 0,

@@ -11,7 +11,8 @@
 use super::autostart::set_autostart;
 use super::hf::download::{Request, download_model};
 use super::hf::search::search_models;
-use super::{CatalogBinding, ProductService, remove_artifact_explicitly, write_export};
+use super::remove_files::OwnedFiles;
+use super::{CatalogBinding, ProductService, write_export};
 use crate::backend_kind::BackendKind;
 use crate::platform::fs::Mode;
 use crate::product::jobs::JobHandle;
@@ -224,17 +225,18 @@ impl ProductService {
     fn remove_model(&self, pin: &CatalogBinding, key: &str, delete_artifact: bool) -> ActionResult {
         let mut operation = self.begin(pin)?;
         let current = operation.text()?;
-        let artifact = registered_artifact(&current, key);
+        let owned = OwnedFiles::of(&current, key);
         let candidate = catalog::remove_model(&current, key)?;
         operation.save(&candidate)?;
+        let mut result = json!({"removed": key, "artifact_deleted": delete_artifact});
         if delete_artifact {
-            let artifact = artifact.ok_or(ProductError::ArtifactPathUnknown)?;
-            remove_artifact_explicitly(&artifact)?;
+            let removed = owned.ok_or(ProductError::ArtifactPathUnknown)?.delete()?;
+            if let (Some(result), Value::Object(files)) = (result.as_object_mut(), removed.value())
+            {
+                result.extend(files);
+            }
         }
-        Ok((
-            json!({"removed": key, "artifact_deleted": delete_artifact}),
-            "Model registration removed".into(),
-        ))
+        Ok((result, "Model registration removed".into()))
     }
 
     /// A job that is done the moment it is made, for an action another owner carried out itself:

@@ -13,6 +13,7 @@ import type { ModelRow } from '../../api';
 import type { ArchivePlan, KeptFile, PlanFile } from './archive';
 import { planBytes } from './archive';
 import type { ModelItem } from './items';
+import type { ModelFile } from './remove';
 import { MIN_DECODE_TOKENS, MIN_SESSIONS, measurable, measuredOf } from './measured';
 import { speedWords } from '../wizard/pairWords';
 import { rowEngineName } from '../engines/words';
@@ -103,6 +104,15 @@ export function barLabel(item: ModelItem, i18n: I18n): string {
 /** A size on disk: gigabytes from one gigabyte up (`21.4 GB`, `100 GB`), the plain unit below. */
 export function bytesText(bytes: number, i18n: I18n): string {
   return bytes >= BYTES_PER_GIB ? gbText(i18n, bytes / BYTES_PER_GIB) : i18n.format.bytes(bytes);
+}
+
+/** The words of the removal's box: the one model file, or all parts of a split model, with their size when it is known. */
+export function deleteFileText(file: ModelFile, i18n: I18n): string {
+  if (file.bytes === null) {
+    return file.parts > 1 ? i18n.t('models.remove.deletePartsUnknown', { count: file.parts }) : i18n.t('models.remove.deleteFileUnknown');
+  }
+  const size = bytesText(file.bytes, i18n);
+  return file.parts > 1 ? i18n.t('models.remove.deleteParts', { count: file.parts, size }) : i18n.t('models.remove.deleteFile', { size });
 }
 
 /** The size on disk, or `undefined` where the daemon does not say (the weights are not here). */

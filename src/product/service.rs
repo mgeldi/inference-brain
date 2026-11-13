@@ -1855,6 +1855,9 @@ mod prepare_model;
 mod profile_apply;
 pub(super) mod refusal;
 mod remove_configured;
+mod remove_files;
+#[cfg(test)]
+mod remove_files_tests;
 mod roles;
 mod runtime_actions;
 mod runtime_ids;

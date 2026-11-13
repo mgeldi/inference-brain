@@ -2,7 +2,7 @@
 // Pure: the row says what it is, this says what the menu and the dialog offer. The product service
 // removes the entry from the catalog and, when asked, the file the entry names; it does not look at
 // the daemon, so the window holds back a model the daemon has loaded.
-import type { ProductAction } from '../../api';
+import type { ProductAction, ProductSnapshot } from '../../api';
 import type { LiveKind } from '../../app/liveState';
 import type { ModelItem } from './items';
 
@@ -23,18 +23,39 @@ export function removeStateOf(item: ModelItem): RemoveState {
 
 /** The file of a row the dialog may offer to delete, with its size when the daemon says it. */
 export interface ModelFile {
+  /** Every part of the model file together: the daemon's `artifact_bytes` sums all shards. */
   readonly bytes: number | null;
+  /** How many files the model is: the shards of a split GGUF (`name-00001-of-00003.gguf`), else 1. */
+  readonly parts: number;
+  /** Whether the row's arguments name a folder the preparation made (`….prepared`), which goes too. */
+  readonly prepared: boolean;
 }
+
+const SHARD = /-\d{5}-of-(\d{5})\.gguf$/i;
+const PREPARED = /\.prepared([\\/]|$)/i;
 
 /**
  * The file that goes with the entry when the person asks for it, or `null` when there is none to
- * offer. The service deletes the file the catalog row names, and refuses the whole removal when
- * that file is not there: a row whose weights are not on this PC offers nothing.
+ * offer. The service deletes every member the catalog row owns (`remove_files.rs`): every shard of a
+ * split model, the prepared folder its arguments name, and the download folders left empty; it
+ * refuses the whole removal when the file is not there, so a row whose weights are not on this PC
+ * offers nothing. `args` are the row's arguments as the saved catalog states them.
  */
-export function deletableFile(item: ModelItem): ModelFile | null {
+export function deletableFile(item: ModelItem, args: readonly unknown[] = []): ModelFile | null {
   const { row } = item;
   if (!row.artifact_available || row.file === '') return null;
-  return { bytes: item.fit.sizeBytes ?? row.artifact_bytes ?? null };
+  const total = SHARD.exec(row.file)?.[1];
+  return {
+    bytes: item.fit.sizeBytes ?? row.artifact_bytes ?? null,
+    parts: total === undefined ? 1 : Math.max(1, Number(total)),
+    prepared: args.some((arg) => typeof arg === 'string' && PREPARED.test(arg)),
+  };
+}
+
+/** The arguments of catalog row `key` as the saved catalog states them; empty when it states none. */
+export function catalogArgsOf(product: ProductSnapshot | null, key: string): readonly unknown[] {
+  const args = product?.catalog.models.find((row) => row.key === key)?.fields.args;
+  return Array.isArray(args) ? args : [];
 }
 
 /** The action the dialog sends: the file only goes when the box is on and there is a file to offer. */
