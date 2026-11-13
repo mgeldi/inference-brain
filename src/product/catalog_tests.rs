@@ -382,8 +382,11 @@ fn edit_model_refuses_new_raw_arguments_that_inference_brain_sets_itself() {
         assert!(refusal.contains("is refused"), "{refusal}");
     }
     let threads = edit_model(&text, "alpha", &json!({"args": ["--threads", "6"]})).unwrap();
-    let hand = edit_model(&threads, "alpha", &json!({"args": ["--host", "0.0.0.0"]}));
+    let hand = edit_model(&threads, "alpha", &json!({"args": ["--port", "9000"]}));
     assert!(hand.is_err(), "a new managed option is refused");
+    // The host option is the gateway's public host, how the port reaches the home network.
+    let lan = edit_model(&threads, "alpha", &json!({"args": ["--host", "0.0.0.0"]}));
+    assert!(lan.is_ok(), "the host option is saved: {lan:?}");
     let row = &parse(&threads)["models"][0];
     assert_eq!(row["args"].as_array().map(Vec::len), Some(2));
 }
