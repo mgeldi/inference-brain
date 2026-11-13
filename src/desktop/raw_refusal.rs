@@ -12,19 +12,58 @@ use super::preview::PreviewError;
 use crate::backends::managed::ManagedArgument;
 use crate::launch::LaunchError;
 
+/// Why the product refused a raw argument: the closed set of words a page branches on.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum RawWord {
+    /// The port the engine listens on, which the gateway sets.
+    Listen,
+    /// The memory, which the Memory control sets.
+    Memory,
+    /// The model file, which is the row's own.
+    ModelFile,
+    /// An option the installed engine's files do not name.
+    UnknownOption,
+    /// An option the supervised adapter does not pass to its engine.
+    UnsupportedOption,
+    /// An option written without the value it needs.
+    NeedsValue,
+    /// A value the launch builder refuses.
+    InvalidValue,
+}
+
+impl RawWord {
+    /// The word as the window reads it: `raw_listen`, `raw_memory`, `raw_model_file`,
+    /// `raw_unknown_option`, `raw_unsupported_option`, `raw_needs_value` or `raw_invalid_value`.
+    pub fn word(self) -> &'static str {
+        match self {
+            Self::Listen => "raw_listen",
+            Self::Memory => "raw_memory",
+            Self::ModelFile => "raw_model_file",
+            Self::UnknownOption => "raw_unknown_option",
+            Self::UnsupportedOption => "raw_unsupported_option",
+            Self::NeedsValue => "raw_needs_value",
+            Self::InvalidValue => "raw_invalid_value",
+        }
+    }
+}
+
+impl std::fmt::Display for RawWord {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter.write_str(self.word())
+    }
+}
+
 /// One refused raw argument: the word a page branches on, the option as typed and, for a refused
 /// value, the value.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct RawRefusal {
-    /// `raw_listen`, `raw_memory`, `raw_model_file`, `raw_unknown_option`,
-    /// `raw_unsupported_option`, `raw_needs_value` or `raw_invalid_value`.
-    pub word: &'static str,
+    pub word: RawWord,
     pub option: String,
     pub value: Option<String>,
 }
 
 impl RawRefusal {
-    fn of(word: &'static str, option: &str, value: Option<&str>) -> Self {
+    fn of(word: RawWord, option: &str, value: Option<&str>) -> Self {
         Self {
             word,
             option: option.to_owned(),
@@ -49,29 +88,29 @@ impl PreviewError {
         match self {
             Self::Managed(cause) => match cause.get().downcast_ref::<ManagedArgument>()? {
                 ManagedArgument::Listen { option } => {
-                    Some(RawRefusal::of("raw_listen", option, None))
+                    Some(RawRefusal::of(RawWord::Listen, option, None))
                 }
                 ManagedArgument::Memory { option } => {
-                    Some(RawRefusal::of("raw_memory", option, None))
+                    Some(RawRefusal::of(RawWord::Memory, option, None))
                 }
                 ManagedArgument::ModelFile { option } => {
-                    Some(RawRefusal::of("raw_model_file", option, None))
+                    Some(RawRefusal::of(RawWord::ModelFile, option, None))
                 }
             },
             Self::UnknownOption { option } => {
-                Some(RawRefusal::of("raw_unknown_option", option, None))
+                Some(RawRefusal::of(RawWord::UnknownOption, option, None))
             }
             Self::Launch { source, .. } => match source.get().downcast_ref::<LaunchError>()? {
                 // An option the supervised adapter does not pass to its engine (WIN-297): the
                 // product's own refusal, whatever the engine's files say of it.
                 LaunchError::UnsupportedOption { name, .. } => {
-                    Some(RawRefusal::of("raw_unsupported_option", name, None))
+                    Some(RawRefusal::of(RawWord::UnsupportedOption, name, None))
                 }
                 LaunchError::OptionNeedsValue { name, .. } => {
-                    Some(RawRefusal::of("raw_needs_value", name, None))
+                    Some(RawRefusal::of(RawWord::NeedsValue, name, None))
                 }
                 LaunchError::InvalidOptionValue { name, value, .. } => {
-                    Some(RawRefusal::of("raw_invalid_value", name, Some(value)))
+                    Some(RawRefusal::of(RawWord::InvalidValue, name, Some(value)))
                 }
                 _ => None,
             },
@@ -97,12 +136,12 @@ mod tests {
         };
         assert_eq!(
             error.raw_refusal(),
-            Some(RawRefusal::of("raw_invalid_value", "--kv", Some("f16")))
+            Some(RawRefusal::of(RawWord::InvalidValue, "--kv", Some("f16")))
         );
         assert_eq!(
             DesktopError::Preview(error)
                 .raw_refusal()
-                .map(|raw| raw.word),
+                .map(|raw| raw.word.word()),
             Some("raw_invalid_value")
         );
     }
@@ -122,7 +161,7 @@ mod tests {
         assert_eq!(
             error.raw_refusal(),
             Some(RawRefusal::of(
-                "raw_unsupported_option",
+                RawWord::UnsupportedOption,
                 "--gibts-nicht",
                 None
             ))

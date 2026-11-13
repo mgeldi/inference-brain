@@ -254,7 +254,7 @@ impl ShellError {
                 (None, Some(issue)) => issue.refusal_word(),
                 (None, None) => error
                     .raw_refusal()
-                    .map_or_else(|| crash_word(error), |raw| raw.word),
+                    .map_or_else(|| crash_word(error), |raw| raw.word.word()),
             },
             Self::Window { .. } => "window",
             Self::Tray { .. } => "tray",
