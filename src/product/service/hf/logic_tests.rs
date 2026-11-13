@@ -516,6 +516,31 @@ fn a_repository_of_draft_models_alone_offers_them_as_models() {
 }
 
 #[test]
+fn an_eagle_head_is_a_helper_and_never_a_quant_of_the_model() {
+    // WIN-171: ggml-org/gpt-oss-20b-GGUF lists two EAGLE3 draft heads beside the model, and the
+    // picker offered them as "Q8_0" and "BF16" versions of gpt-oss 20B.
+    let files = listing(&json!({ "siblings": [
+        sibling("gpt-oss-20b-MXFP4.gguf", 12),
+        sibling("eagle3-gpt-oss-20b-Q8_0.gguf", 1),
+        sibling("eagle3-gpt-oss-20b-BF16.gguf", 2),
+        sibling("Widget-Eagle-Q4_K_M.gguf", 3),
+    ]}));
+    let role = |name: &str| files.file(name).map(|file| file.role);
+    assert_eq!(role("gpt-oss-20b-MXFP4.gguf"), Some(FileRole::Model));
+    assert_eq!(role("eagle3-gpt-oss-20b-Q8_0.gguf"), Some(FileRole::Helper));
+    assert_eq!(role("eagle3-gpt-oss-20b-BF16.gguf"), Some(FileRole::Helper));
+    assert_eq!(role("Widget-Eagle-Q4_K_M.gguf"), Some(FileRole::Helper));
+    // Alone in a repository an EAGLE head is still no model: it drafts for one.
+    let alone = listing(&json!({ "siblings": [sibling("eagle3-gpt-oss-20b-Q8_0.gguf", 1)] }));
+    assert_eq!(
+        alone
+            .file("eagle3-gpt-oss-20b-Q8_0.gguf")
+            .map(|file| file.role),
+        Some(FileRole::Helper)
+    );
+}
+
+#[test]
 fn the_fit_never_chooses_a_shard_a_projector_or_an_importance_matrix() {
     let gib = 1024 * 1024 * 1024;
     let files = listing(&json!({ "siblings": [

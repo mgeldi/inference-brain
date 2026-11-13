@@ -608,15 +608,26 @@ fn role_of(name: &str) -> FileRole {
 }
 
 /// Whether the file of a lowercase path names itself a draft head or a tokenizer: one of the words
-/// of its name, cut at every mark that is no letter or digit, is `mtp`, `draft` or `tokenizer`.
+/// of its name, cut at every mark that is no letter or digit, is a draft word ([`is_draft_word`]) or
+/// `tokenizer`.
 fn is_helper(lower: &str) -> bool {
-    file_words(lower).any(|word| matches!(word, "mtp" | "draft" | "tokenizer"))
+    file_words(lower).any(|word| is_draft_word(word) || word == "tokenizer")
 }
 
-/// Whether the file of `path` names itself a draft head (`mtp` or `draft`, as [`is_helper`] reads
-/// the words).
+/// Whether the file of `path` names itself a draft model (`mtp` or `draft`, as [`is_helper`] reads
+/// the words): one that a repository of drafts alone offers as its models. An EAGLE head is not one:
+/// it runs nothing by itself, wherever it is.
 fn names_a_draft(path: &str) -> bool {
     file_words(&path.to_ascii_lowercase()).any(|word| matches!(word, "mtp" | "draft"))
+}
+
+/// A word of a file name that marks a draft head for speculative decoding: `mtp`, `draft`, or an
+/// EAGLE head (`eagle`, `eagle3`: `eagle3-gpt-oss-20b-Q8_0.gguf` drafts for gpt-oss 20B).
+fn is_draft_word(word: &str) -> bool {
+    matches!(word, "mtp" | "draft")
+        || word
+            .strip_prefix("eagle")
+            .is_some_and(|rest| rest.bytes().all(|byte| byte.is_ascii_digit()))
 }
 
 /// The words of the file name of a lowercase path, cut at every mark that is no letter or digit.
