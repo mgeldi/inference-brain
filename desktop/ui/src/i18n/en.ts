@@ -273,7 +273,13 @@ export const en = {
       named: '{action}: {model}',
       cancelDownload: 'Cancel download',
     },
-    download: { label: 'Downloading', amount: '{done} of {total}', hubLabel: 'Downloads from Hugging Face' },
+    download: {
+      label: 'Downloading',
+      amount: '{done} of {total}',
+      hubLabel: 'Downloads in progress',
+      setupNamed: 'Setting up {model}',
+      setupShow: 'Show setup',
+    },
     approval: 'Approval',
     legend: {
       label: 'Legend',
@@ -706,6 +712,8 @@ export const en = {
       body: 'Setup checks this PC, suggests suitable models and loads one. After that the address, model and key are ready.',
       start: 'Start setup',
       models: 'See models',
+      runningTitle: 'A setup is running',
+      runningBody: 'The model is being set up. It is ready here once the setup has finished.',
     },
     loading: 'Loading the start page',
   },

@@ -223,7 +223,7 @@ function HomeView({ dashboard, product, live, gateway, actions, daemonStopped }:
   // With no model the card with the one action ("set up") comes first, ahead of the address nothing answers on yet.
   const speed =
     kind === 'none' ? (
-      <SetupCard />
+      <SetupCard jobs={product?.jobs ?? []} />
     ) : gap !== null ? (
       <GapCard
         reason={gapReason(gap.code, gap.reason, i18n)}
@@ -371,7 +371,7 @@ function SetUpView({ live, product, actions }: Pick<ViewProps, 'live' | 'product
       <HomeHead head={head} handlers={handlers} pending={actions.pending}>
         {actions.failure === null ? null : <Failure words={actions.failure} onDismiss={actions.clearFailure} />}
       </HomeHead>
-      <SetupCard />
+      <SetupCard jobs={product?.jobs ?? []} />
     </Page>
   );
 }

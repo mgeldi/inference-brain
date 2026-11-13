@@ -272,7 +272,13 @@ export const de: Catalog = {
       named: '{action}: {model}',
       cancelDownload: 'Download abbrechen',
     },
-    download: { label: 'Lädt herunter', amount: '{done} von {total}', hubLabel: 'Downloads von Hugging Face' },
+    download: {
+      label: 'Lädt herunter',
+      amount: '{done} von {total}',
+      hubLabel: 'Laufende Downloads',
+      setupNamed: '{model} wird eingerichtet',
+      setupShow: 'Einrichtung ansehen',
+    },
     approval: 'Freigabe',
     legend: {
       label: 'Legende',
@@ -702,6 +708,8 @@ export const de: Catalog = {
       body: 'Die Einrichtung prüft den PC, schlägt passende Modelle vor und lädt eines. Danach stehen Adresse, Modell und Schlüssel bereit.',
       start: 'Einrichtung starten',
       models: 'Modelle ansehen',
+      runningTitle: 'Eine Einrichtung läuft',
+      runningBody: 'Das Modell wird eingerichtet. Es steht hier bereit, sobald die Einrichtung fertig ist.',
     },
     loading: 'Startseite wird geladen',
   },

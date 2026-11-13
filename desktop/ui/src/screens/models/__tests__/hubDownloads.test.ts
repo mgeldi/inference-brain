@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { JobSnapshot } from '../../../api';
 import { JobSnapshotSchema } from '../../../api/schemas';
 import wire from '../../../api/wire/setup-progress.json';
-import { hubDownloadsOf } from '../HubDownloads';
+import { hubDownloadsOf, setupDownloadsOf } from '../HubDownloads';
 
 // A download from Hugging Face adds its card only once the file is verified, so while it ran
 // it was visible nowhere once the sheet was closed. The jobs are the shape the Rust types write
@@ -34,6 +34,15 @@ describe('the downloads of the hub on the Models screen', () => {
     expect(hubDownloadsOf([download('a', { status: 'succeeded' })], new Set())).toEqual([]);
     expect(hubDownloadsOf([download('a')], new Set(['a']))).toEqual([]);
     const driver = { ...begin, status: 'running' as const, setup: begin.setup === null ? null : { ...begin.setup, now: 'model' as const } };
-    expect(hubDownloadsOf([driver, download('a')], new Set())).toEqual([]);
+    expect(hubDownloadsOf([driver, download('a')], new Set()).map((shown) => shown.job.id)).toEqual([driver.id]);
+  });
+
+  it('shows a running setup outside the wizard, named after its model, with its progress (WIN-166)', () => {
+    if (begin.setup === null) throw new Error('the wire job drives a setup');
+    const driver = { ...begin, id: 's', status: 'running' as const, progress: null, downloaded_bytes: 3, total_bytes: 12 };
+
+    expect(setupDownloadsOf([driver])).toEqual([{ job: driver, percent: 25, file: begin.setup.label, setup: begin.setup }]);
+    expect(setupDownloadsOf([{ ...driver, status: 'cancelled' }])).toEqual([]);
+    expect(setupDownloadsOf([download('a')])).toEqual([]);
   });
 });

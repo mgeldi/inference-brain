@@ -300,6 +300,35 @@ test.describe('the window closed and opened again', () => {
     await expect(row(page, 'model')).toContainText(/Downloading · |Downloaded and added/);
     await expect.poll(() => stepNumber(page), { timeout: 15_000 }).toBe(6);
   });
+
+  test('outside the wizard the setup is seen on Home and Models, with its progress, the way back and a cancel that asks (WIN-166)', async ({ page }) => {
+    await open(page, 'ok');
+    await press(page);
+    await downloaded(page, /Downloading · /);
+    await page.evaluate(() => {
+      window.location.hash = '#/';
+    });
+    const home = page.getByRole('region', { name: 'A setup is running' });
+    await expect(home).toBeVisible();
+    await expect(home).toContainText(`Setting up ${TOP}`);
+    await expect(page.getByRole('main')).not.toContainText('Set up your first model');
+
+    await page.evaluate(() => {
+      window.location.hash = '#/models';
+    });
+    const strip = page.getByRole('region', { name: 'Downloads in progress' });
+    await expect(strip).toContainText(`Setting up ${TOP}`);
+    await expect(strip.getByRole('progressbar')).toBeVisible();
+    await strip.getByRole('button', { name: `Cancel download: ${TOP}` }).click();
+    const dialog = page.getByRole('dialog', { name: 'Cancel the setup?' });
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole('button', { name: 'Keep setting up' }).click();
+    await expect(dialog).toBeHidden();
+
+    await strip.getByRole('button', { name: `Show the setup of ${TOP}` }).click();
+    await expect.poll(() => stepNumber(page)).toBe(2);
+    await expect(heading(page)).toHaveText(`Setting up ${TOP}`);
+  });
 });
 
 test.describe('a catalog of the older format', () => {
