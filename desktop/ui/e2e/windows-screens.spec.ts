@@ -18,24 +18,25 @@ async function open(page: Page, route: string, lang: 'en' | 'de' = 'en'): Promis
 const section = (page: Page, id: string): Locator => page.locator(`section[aria-labelledby="${id}"]`);
 const row = (page: Page, id: string): Locator => page.locator(`[data-setting="${id}"]`);
 
-test('Home: the memory card counts the card as in use and says the driver names no share of it', async ({ page }) => {
+test('Home: the memory card draws the model by the share the daemon attributed, with no word about the driver', async ({ page }) => {
   await open(page, '/');
   const memory = page.getByRole('main').locator('section:has(#home-memory)');
   await expect(memory).toContainText('30.1 / 31.8 GB');
-  // The host has the memory figures; the model's share of them is not named on Windows.
-  await expect(memory).toContainText('55.1 / 93.6 GB');
-  await expect(memory).toContainText('The driver does not report GPU memory for this model process.');
+  // Windows names no memory of the model's processes; the daemon attributes what the load took.
+  await expect(memory).toContainText('Model');
+  await expect(memory).toContainText('27.8');
+  await expect(memory).not.toContainText('driver');
   expect(await overflow(page)).toBe(0);
 });
 
-test('the sidebar meter draws both pools in the grey of "in use" and no CPU figure', async ({ page }) => {
+test('the sidebar meter draws the model’s share of both pools and no CPU figure', async ({ page }) => {
   await open(page, '/');
   const meter = page.getByRole('complementary').getByRole('link', { name: /^Memory:/ });
   await expect(meter).toHaveAccessibleName(/^Memory: GPU 30\.1 of 31\.8 GB; system memory 55\.1 of 93\.6 GB/);
-  // Windows names no memory of the model's processes, on the card or in the machine.
-  await expect(meter.getByRole('img', { name: 'GPU memory: 30.1 of 31.8 GB used; the model’s share is unknown' })).toBeVisible();
-  await expect(meter.getByRole('img', { name: 'System memory: 55.1 of 93.6 GB used; the model’s share is unknown' })).toBeVisible();
-  await expect(meter.locator('[data-meter-legend-unattributed]')).toHaveText('In use');
+  // Windows names no memory of the model's processes; the daemon's share of the load is the model's.
+  await expect(meter.getByRole('img', { name: /^GPU memory: 30\.1 of 31\.8 GB in use, the model holds 27\.8/ })).toBeVisible();
+  await expect(meter.getByRole('img', { name: /^System memory: 55\.1 of 93\.6 GB in use, the model holds 24\.4/ })).toBeVisible();
+  await expect(meter.locator('[data-meter-legend-unattributed]')).toHaveCount(0);
   await expect(meter).not.toContainText(' W');
 });
 

@@ -194,7 +194,7 @@ export function useModelDetail(row: ModelRow): ModelDetail {
   const card = dashboard === null || !running ? null : gpuMemoryOf(dashboard);
   const cardUsedMib = card?.usedMib ?? null;
   const cardModelMib = card?.modelMib ?? null;
-  const ramModelMib = dashboard === null || !running ? 0 : (modelRamMibOf(dashboard) ?? 0);
+  const ramModelMib = dashboard === null ? 0 : (modelRamMibOf(dashboard) ?? 0);
   const hostTotal = dashboard?.host?.memory_total_mib ?? null;
   const hostUsed = dashboard?.host?.memory_used_mib ?? null;
   const rail = useMemo(
@@ -205,9 +205,10 @@ export function useModelDetail(row: ModelRow): ModelDetail {
             plan,
             card: cardUsedMib === null || cardModelMib === null ? null : { usedMib: cardUsedMib, modelMib: cardModelMib },
             ramModelMib,
+            ramOwn: running,
             host: hostTotal !== null && hostUsed !== null ? { totalMib: hostTotal, usedMib: hostUsed } : null,
           }),
-    [shown, plan, cardUsedMib, cardModelMib, ramModelMib, hostTotal, hostUsed],
+    [shown, plan, cardUsedMib, cardModelMib, ramModelMib, running, hostTotal, hostUsed],
   );
   // The options the page draws, as candidate launches of the same row: each is what is staged, with
   // that option's knobs in place of the staged ones. The shell prices the whole list in one read.

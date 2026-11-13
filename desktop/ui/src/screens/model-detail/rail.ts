@@ -81,8 +81,14 @@ export interface RailContext {
    * while it does not run.
    */
   readonly card: { readonly usedMib: number; readonly modelMib: number } | null;
-  /** While this model runs, its share of system memory (`modelRamMibOf`); `0` otherwise. */
+  /**
+   * The running model's share of system memory (`modelRamMibOf`), whichever model runs; `0` when
+   * none does. A switch gives it back, so it is never "other programs"; it is drawn as the model's
+   * on this model's own page (`ramOwn`) and left out of the bar on another's.
+   */
   readonly ramModelMib: number;
+  /** Whether the model that runs is the one of this page. */
+  readonly ramOwn?: boolean;
   /**
    * The host's memory on the live dashboard, the figures the sidebar meter says: the rail's system
    * memory reads these when they are there, so one figure has one value. `null` falls back to the preview's.
@@ -96,8 +102,8 @@ function ramOf(preview: ProfilePreview, context: RailContext): RailModel['ram'] 
   const { ram } = preview;
   const usedMib =
     context.host != null ? Math.max(0, context.host.usedMib) : ram.total_mib !== null && ram.free_mib !== null ? Math.max(0, ram.total_mib - ram.free_mib) : 0;
-  const modelMib = Math.min(usedMib, Math.max(0, context.ramModelMib));
-  return { totalMib: context.host?.totalMib ?? ram.total_mib, modelMib, otherMib: usedMib - modelMib };
+  const running = Math.min(usedMib, Math.max(0, context.ramModelMib));
+  return { totalMib: context.host?.totalMib ?? ram.total_mib, modelMib: context.ramOwn === true ? running : 0, otherMib: usedMib - running };
 }
 
 function verdictOf(preview: ProfilePreview): VerdictModel {

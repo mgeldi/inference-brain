@@ -218,7 +218,7 @@ describe('rail_matches_the_preview_numbers', () => {
     if (swift === undefined) throw new Error('no Swift row');
     const plan = planOf(swift);
     expect(plan).toEqual({ cardMib: 30_285, ramMib: 26_699, verdict: 'system' });
-    const rail = railOf(windows.preview, { plan, card: { usedMib: 30_822, modelMib: 28_500 }, ramModelMib: 25_000, host: { totalMib: 95_846, usedMib: 37_478 } });
+    const rail = railOf(windows.preview, { plan, card: { usedMib: 30_822, modelMib: 28_500 }, ramModelMib: 25_000, ramOwn: true, host: { totalMib: 95_846, usedMib: 37_478 } });
     expect(rail.verdict).toEqual({ kind: 'unknown', why: 'no-estimate' });
     expect(rail.plan).toEqual(plan);
     expect(rail.modelMib).toBe(28_500);
@@ -248,6 +248,12 @@ describe('rail_matches_the_preview_numbers', () => {
     const shown = preview('aster-35b-a3b');
     const rail = railOf(shown, { plan: null, card: null, ramModelMib: 0, host: { totalMib: 95_846, usedMib: 37_478 } });
     expect(rail.ram).toEqual({ totalMib: 95_846, modelMib: 0, otherMib: 37_478 });
+    // On another model's page the running model's share is not other programs: a switch gives it back.
+    expect(railOf(shown, { plan: null, card: null, ramModelMib: 25_000, host: { totalMib: 95_846, usedMib: 37_478 } }).ram).toEqual({
+      totalMib: 95_846,
+      modelMib: 0,
+      otherMib: 12_478,
+    });
   });
 });
 

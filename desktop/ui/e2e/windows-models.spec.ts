@@ -81,39 +81,41 @@ test('"Set up" of a suggestion opens the setup on that pair and starts nothing y
   await expect(page.getByRole('heading', { name: /wird eingerichtet/ })).toHaveCount(0);
 });
 
-test('the sidebar names no model part its bars cannot show', async ({ page }) => {
-  // On Windows the driver names no memory of the model's process, so the bars are grey; the
-  // legend promised a blue "Model" part that never came.
+test('the sidebar draws the running model in its colour on a board that names no memory of it', async ({ page }) => {
+  // On Windows the driver names no memory of the model's process; the bars were grey and the
+  // legend said "Belegt" ("Still nothing is blue"). The daemon attributes the share the load took.
   await open(page);
   const meter = page.locator('[data-meter="resources"]');
-  await expect(meter.locator('[data-meter-legend-unattributed]')).toHaveText('Belegt');
-  await expect(meter.locator('[data-meter-legend-unattributed]')).not.toContainText('Modell');
+  await expect(meter.locator('[data-meter-legend-unattributed]')).toHaveCount(0);
+  await expect(meter).toContainText('Modell');
 });
 
 test('the model page says "Grafikkarte" in the simple view and cuts no label of its memory', async ({ page }) => {
-  // "GPU · 31,8 GB" and "Andere Ap…" on the page of the running Swift. The card's use is the
-  // model's as much as anyone's there, so the part reads "Belegt", not "Andere Apps".
+  // "GPU · 31,8 GB" and "Andere Ap…" on the page of the running Swift. The model's part is its
+  // share of the card ("Modell"), the rest "Andere Apps"; no label is cut.
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto('/?scenario=windows&lang=de&mode=simple&theme=dark#/models/strata-swift-1-5-iq3-s');
   await ready(page);
   const main = page.getByRole('main');
   await expect(main).toContainText('Grafikkarte · ');
   await expect(main).not.toContainText('GPU · ');
-  const inUse = main.getByText('Belegt', { exact: true }).first();
-  await expect(inUse).toBeVisible();
-  expect(await inUse.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
-  await expect(main.getByText('Andere Apps', { exact: true })).toHaveCount(0);
+  for (const label of ['Modell', 'Andere Apps']) {
+    const part = main.getByText(label, { exact: true }).first();
+    await expect(part).toBeVisible();
+    expect(await part.evaluate((element) => element.scrollWidth <= element.clientWidth), label).toBe(true);
+  }
+  await expect(main.getByText('Belegt', { exact: true })).toHaveCount(0);
 });
 
-test('a model page counts the running model’s system memory as in use, not as other programs', async ({ page }) => {
+test('a model page does not count the running model’s system memory as other programs', async ({ page }) => {
   // Beside the running Swift the page of another model read "Grau: andere Programme, 64,4 GB",
-  // of which 46,8 GB were Swift’s. Windows names no memory of the model's processes, so the grey is "belegt".
+  // of which 46,8 GB were Swift’s. The daemon attributes Swift's share, which a switch gives back.
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto('/?scenario=windows&lang=de&mode=simple&theme=dark#/models/qwen3-5-2b-q4-k-m');
   await ready(page);
   const main = page.getByRole('main');
-  await expect(main).toContainText('Grau: belegt');
-  await expect(main).not.toContainText('andere Programme');
+  await expect(main).not.toContainText('Grau: belegt');
+  await expect(main).toContainText('Grau: andere Programme');
 });
 
 test('the model card and the model page say one need, and the page names what is in use', async ({ page }) => {
@@ -123,13 +125,13 @@ test('the model card and the model page say one need, and the page names what is
   await open(page);
   const swift = cards(page).filter({ has: page.getByRole('heading', { name: 'Swift 1.5 IQ3_S' }) });
   const bar = (await swift.getByRole('img').first().getAttribute('aria-label')) ?? '';
-  const [, gpu = '', ram = ''] = /^([\d,]+)\sGB auf der Grafikkarte, ([\d,]+)\sGB im Arbeitsspeicher$/.exec(bar) ?? [];
+  const [, gpu = '', ram = ''] = /^([\d,]+)\sGB Grafikkarte · ([\d,]+)\sGB Arbeitsspeicher$/.exec(bar) ?? [];
   expect(gpu, bar).not.toBe('');
   await page.goto('/?scenario=windows&lang=de&mode=simple&theme=dark#/models/strata-swift-1-5-iq3-s');
   await ready(page);
   const main = page.getByRole('main');
-  await expect(main).toContainText(`Braucht etwa ${gpu}${NBSP}GB auf der Grafikkarte und ${ram}${NBSP}GB im Arbeitsspeicher`);
-  await expect(main).toContainText('Belegt gerade');
+  await expect(main).toContainText(`${gpu}${NBSP}GB Grafikkarte · ${ram}${NBSP}GB Arbeitsspeicher`);
+  await expect(main).toContainText('Das Modell hält gerade');
   await expect(main).not.toContainText('Noch nicht zu sagen');
 });
 
@@ -177,11 +179,13 @@ test('the memory ladder measures the empty card and says why the model list says
 
 test('the card in use has one name on the start page, the sidebar and the model page', async ({ page }) => {
   // The same 30 GB read "Belegt" in the sidebar, "Nicht zugeordnet" on the start page and
-  // "Andere Apps" on the model page.
+  // "Andere Apps" on the model page. Now the model's share is "Modell" everywhere, the rest
+  // "Andere Apps", and nothing is left unnamed.
   await page.goto('/?scenario=windows&lang=de&mode=simple&theme=dark#/');
   await ready(page);
   await expect(page.getByRole('main')).not.toContainText('Nicht zugeordnet');
-  await expect(page.getByRole('main').getByText('Belegt', { exact: true }).first()).toBeVisible();
+  await expect(page.getByRole('main').getByText('Belegt', { exact: true })).toHaveCount(0);
+  await expect(page.getByRole('main').getByText('Modell', { exact: true }).first()).toBeVisible();
 });
 
 test('a start refused for a missing engine says so in plain words, leads to Engines, and goes when the engine is back', async ({ page }) => {
