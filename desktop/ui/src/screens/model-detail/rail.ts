@@ -32,15 +32,18 @@ export interface RailPlan {
 
 export interface RailModel {
   readonly capacityMib: number | null;
-  /** The served need of the saved row, where the preview has no estimate; `null` otherwise. */
+  /** The served need of the saved row, where the rail draws no estimate; `null` otherwise. */
   readonly plan: RailPlan | null;
   /**
-   * The running model's share of the card, measured or attributed by the daemon, where the preview
-   * has no estimate: drawn as the model's part, and the rest of the card's use as other programs.
-   * `null` otherwise.
+   * The model's part of the card where the rail draws no estimate, in the model colour: while this
+   * model runs, its share as the daemon measured or attributed it (`measured`), the figure Home
+   * draws (WIN-293); while it does not and the preview has no estimate, the card part of the
+   * row's served need (WIN-291). `null` otherwise.
    */
   readonly modelMib: number | null;
-  /** The estimate of the launch alone, or `null` when it says nothing. */
+  /** Whether `modelMib` is the running model's share, as against the served need of the row. */
+  readonly measured: boolean;
+  /** The estimate of the launch alone, or `null` when it says nothing or the share is drawn in its place. */
   readonly totalMib: number | null;
   /** What other programs hold on the card. */
   readonly otherMib: number;
@@ -50,7 +53,10 @@ export interface RailModel {
   /** The amounts the segments are drawn with: the part past the card is carved out of the end. */
   readonly drawn: Readonly<Record<RailPart, number>>;
   readonly verdict: VerdictModel;
-  /** The host's memory: the running model's share of it (`0` when none runs) and the other programs' part. */
+  /**
+   * The host's memory: the model's part (its share while it runs, else what its served need puts
+   * there), the other programs' part, and the head figure, which is the two added up.
+   */
   readonly ram: { readonly totalMib: number | null; readonly modelMib: number; readonly otherMib: number };
 }
 
@@ -90,6 +96,11 @@ export interface RailContext {
   /** Whether the model that runs is the one of this page. */
   readonly ramOwn?: boolean;
   /**
+   * Edits are staged: the rail shows a launch that does not run, so an estimate is drawn and not
+   * the running model's share.
+   */
+  readonly staging?: boolean;
+  /**
    * The host's memory on the live dashboard, the figures the sidebar meter says: the rail's system
    * memory reads these when they are there, so one figure has one value. `null` falls back to the preview's.
    */
@@ -98,12 +109,34 @@ export interface RailContext {
 
 const NO_CONTEXT: RailContext = { plan: null, card: null, ramModelMib: 0 };
 
+/**
+ * The host's memory as the card row draws it (WIN-294): while this model runs, its share and the
+ * rest of the use; on another model's page, what the row's served need puts in system memory and
+ * the use less the running model's share, which a switch gives back.
+ */
 function ramOf(preview: ProfilePreview, context: RailContext): RailModel['ram'] {
   const { ram } = preview;
   const usedMib =
     context.host != null ? Math.max(0, context.host.usedMib) : ram.total_mib !== null && ram.free_mib !== null ? Math.max(0, ram.total_mib - ram.free_mib) : 0;
   const running = Math.min(usedMib, Math.max(0, context.ramModelMib));
-  return { totalMib: context.host?.totalMib ?? ram.total_mib, modelMib: context.ramOwn === true ? running : 0, otherMib: usedMib - running };
+  const own = context.ramOwn === true;
+  const modelMib = own ? running : Math.max(0, context.plan?.ramMib ?? 0);
+  return { totalMib: context.host?.totalMib ?? ram.total_mib, modelMib, otherMib: usedMib - running };
+}
+
+/**
+ * What the rail draws as the model's part in place of an estimate: the running model's share while
+ * this model runs and nothing is staged (also beside an estimate: the share is what the model holds,
+ * WIN-293), else the served need of a row the preview cannot estimate. `null` for neither.
+ */
+function figureOf(preview: ProfilePreview, context: RailContext): { readonly modelMib: number; readonly usedMib: number; readonly measured: boolean } | null {
+  const { card } = context;
+  if (card !== null && context.staging !== true) {
+    return { modelMib: Math.min(card.usedMib, Math.max(0, card.modelMib)), usedMib: card.usedMib, measured: true };
+  }
+  if (preview.estimate.total_mib !== null || context.plan === null) return null;
+  const otherMib = otherOnCard(preview);
+  return { modelMib: context.plan.cardMib, usedMib: context.plan.cardMib + otherMib, measured: false };
 }
 
 function verdictOf(preview: ProfilePreview): VerdictModel {
@@ -136,16 +169,17 @@ function carve(parts: Readonly<Record<RailPart, number>>, over: number): Readonl
 
 export function railOf(preview: ProfilePreview, context: RailContext = NO_CONTEXT): RailModel {
   const { estimate, gpu } = preview;
-  // Without an estimate the running model is drawn by its share of the card's use, the rest of the
-  // use as other programs. Beside an estimate that use holds this model's own part, which the preview
-  // already counts as the model's (`held_by_model_mib`, the same share): adding it would count the
-  // model twice, so the other programs are what the preview leaves of the card.
-  const card = estimate.total_mib === null ? context.card : null;
-  const modelMib = card === null ? null : Math.min(card.usedMib, Math.max(0, card.modelMib));
+  // The model is drawn by one figure where the rail has one (`figureOf`): the rest of the card's
+  // use, or what the preview leaves of the card, is the other programs'. The estimate is never drawn
+  // beside the running model's share: that use is this model's own part, and adding it would count
+  // the model twice (WIN-240).
+  const figure = figureOf(preview, context);
+  const modelMib = figure?.modelMib ?? null;
   const verdict = verdictOf(preview);
-  const otherMib = card === null || modelMib === null ? otherOnCard(preview) : card.usedMib - modelMib;
+  const otherMib = figure === null ? otherOnCard(preview) : figure.usedMib - figure.modelMib;
+  const total = figure === null ? estimate.total_mib : null;
   const parts: Record<RailPart, number> =
-    estimate.total_mib === null
+    total === null
       ? { ...NONE, weights: modelMib ?? 0, other: otherMib }
       : {
           weights: estimate.weights_mib ?? 0,
@@ -155,11 +189,11 @@ export function railOf(preview: ProfilePreview, context: RailContext = NO_CONTEX
           over: verdict.kind === 'nofit' ? verdict.overMib : 0,
         };
   const drawn = carve({ ...parts, over: 0 }, parts.over);
-  const total = estimate.total_mib;
   return {
     capacityMib: gpu.total_mib,
     plan: total === null ? context.plan : null,
     modelMib,
+    measured: figure?.measured ?? false,
     totalMib: total,
     otherMib,
     usedMib: (total ?? modelMib ?? 0) + otherMib,

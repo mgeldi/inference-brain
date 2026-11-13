@@ -16,7 +16,7 @@ import { KNOB, availability } from './knobs';
 import type { RailModel, RailPart, VerdictModel } from './rail';
 import type { ModelDetail } from './useModelDetail';
 import { kText } from './words';
-import { MIB_PER_GIB, gbFromMib, placementFromMib } from '../../lib/size';
+import { MIB_PER_GIB, gbFromMib, placementFromMib, tenthsOf } from '../../lib/size';
 
 const PARTS: readonly { readonly part: RailPart; readonly kind: RailKind; readonly label: 'weights' | 'cache' | 'engine' | 'other' | 'over' }[] = [
   { part: 'weights', kind: 'weights', label: 'weights' },
@@ -30,15 +30,35 @@ const PARTS: readonly { readonly part: RailPart; readonly kind: RailKind; readon
 function segmentsOf(rail: RailModel, i18n: I18n): readonly RailSegment[] {
   const { t, format } = i18n;
   // With no estimate there are no parts of the launch to draw: a row of 0,0 would read as a figure.
-  // A running model without an estimate is drawn by its share of the card: the model and the rest.
+  // A model drawn by one figure (its share while it runs, its served need while it does not) is
+  // the model and the rest.
   const shown = (part: RailPart): boolean =>
     part === 'over' ? rail.parts.over > 0 : rail.totalMib !== null || part === 'other' || (part === 'weights' && rail.modelMib !== null);
-  return PARTS.filter(({ part }) => shown(part)).map(({ part, kind, label }) => ({
-    kind,
-    amount: rail.drawn[part] / MIB_PER_GIB,
-    label: t(`modelDetail.rail.${label}`),
-    valueText: format.number(rail.parts[part] / MIB_PER_GIB, 1),
-  }));
+  const list = PARTS.filter(({ part }) => shown(part));
+  // The legend's figures add up to the head (WIN-290); the part past the card is no part of it.
+  const summed = list.filter(({ part }) => part !== 'over');
+  const tenths = tenthsOf(summed.map(({ part }) => rail.parts[part]));
+  return list.map(({ part, kind, label }) => {
+    const at = summed.findIndex((entry) => entry.part === part);
+    return {
+      kind,
+      amount: rail.drawn[part] / MIB_PER_GIB,
+      label: t(`modelDetail.rail.${label}`),
+      valueText: format.number(at < 0 ? rail.parts[part] / MIB_PER_GIB : (tenths[at] ?? 0), 1),
+    };
+  });
+}
+
+/** The system memory row, as the card's: the model's part in the model colour and the other apps, their sum at the head. */
+function ramSegmentsOf(rail: RailModel, i18n: I18n): readonly RailSegment[] {
+  const { t, format } = i18n;
+  const [model = 0, other = 0] = tenthsOf([rail.ram.modelMib, rail.ram.otherMib]);
+  return [
+    ...(rail.ram.modelMib > 0
+      ? [{ kind: 'weights' as const, amount: rail.ram.modelMib / MIB_PER_GIB, label: t('modelDetail.rail.weights'), valueText: format.number(model, 1) }]
+      : []),
+    { kind: 'other' as const, amount: rail.ram.otherMib / MIB_PER_GIB, label: t('modelDetail.rail.other'), valueText: format.number(other, 1) },
+  ];
 }
 
 interface VerdictWords {
@@ -63,6 +83,7 @@ export function reservesCard(row: { readonly backend_kind: string }): boolean {
 
 export function verdictWords(rail: RailModel, i18n: I18n, reserves = false): VerdictWords {
   const { t } = i18n;
+  if (rail.modelMib !== null) return figureWords(rail, i18n);
   const verdict: VerdictModel = rail.verdict;
   const capacity = rail.capacityMib ?? 0;
   switch (verdict.kind) {
@@ -98,7 +119,6 @@ export function verdictWords(rail: RailModel, i18n: I18n, reserves = false): Ver
         reason: null,
       };
     case 'unknown':
-      if (verdict.why === 'no-estimate' && rail.plan !== null) return planWords(rail, rail.plan, i18n);
       return {
         state: 'unknown',
         statement: t('modelDetail.rail.unknown'),
@@ -108,16 +128,28 @@ export function verdictWords(rail: RailModel, i18n: I18n, reserves = false): Ver
   }
 }
 
-/** The served need of the saved row, and what the card has in use while the model runs: two figures, each named. */
-function planWords(rail: RailModel, plan: NonNullable<RailModel['plan']>, i18n: I18n): VerdictWords {
+/**
+ * A model drawn by one figure. While it runs: the served need of the saved row and what the model
+ * holds of the card now, two figures, each named. While it does not: the fit of the served need
+ * against the card as a switch leaves it, and what it would leave free.
+ */
+function figureWords(rail: RailModel, i18n: I18n): VerdictWords {
   const { t } = i18n;
+  const { plan } = rail;
+  const placement = plan === null ? null : placementFromMib(i18n, plan.cardMib, plan.ramMib);
+  if (rail.measured || plan === null || placement === null) {
+    return {
+      state: plan === null || plan.verdict === 'gpu' ? 'ready' : 'half',
+      statement: placement ?? t('modelDetail.rail.fits'),
+      meta: t('modelDetail.rail.holdsMeta', { model: gbFromMib(i18n, rail.modelMib ?? 0), total: gbFromMib(i18n, rail.capacityMib ?? 0) }),
+      reason: null,
+    };
+  }
+  const free = Math.max(0, (rail.capacityMib ?? 0) - rail.usedMib);
   return {
     state: plan.verdict === 'gpu' ? 'ready' : 'half',
-    statement: placementFromMib(i18n, plan.cardMib, plan.ramMib),
-    meta:
-      rail.modelMib === null
-        ? null
-        : t('modelDetail.rail.holdsMeta', { model: gbFromMib(i18n, rail.modelMib), total: gbFromMib(i18n, rail.capacityMib ?? 0) }),
+    statement: t('modelDetail.rail.fits'),
+    meta: t('modelDetail.rail.planMeta', { placement, free: gbFromMib(i18n, free) }),
     reason: null,
   };
 }
@@ -126,57 +158,36 @@ function Pools({ rail }: { readonly rail: RailModel }) {
   const i18n = useI18n();
   const { t, format } = i18n;
   const known = rail.totalMib !== null;
-  const measured = !known && rail.modelMib !== null;
+  const figure = !known && rail.modelMib !== null;
   const capacity = rail.capacityMib;
   const gpuSummary =
-    capacity === null || !(known || measured)
+    capacity === null || !(known || figure)
       ? t('modelDetail.rail.summaryUnknown')
-      : t(known ? 'modelDetail.rail.summary' : 'modelDetail.rail.summaryInUse', { used: gbFromMib(i18n, rail.usedMib), total: gbFromMib(i18n, capacity) });
+      : t(rail.measured ? 'modelDetail.rail.summaryInUse' : 'modelDetail.rail.summary', { used: gbFromMib(i18n, rail.usedMib), total: gbFromMib(i18n, capacity) });
+  const ramUsed = rail.ram.modelMib + rail.ram.otherMib;
   return (
     <>
       <MemoryRail
         pool={capacity === null ? t('modelDetail.rail.gpuUnknown') : t('modelDetail.rail.gpu', { size: gbFromMib(i18n, capacity) })}
-        used={known || measured ? format.number(rail.usedMib / MIB_PER_GIB, 1) : DASH}
+        used={known || figure ? format.number(rail.usedMib / MIB_PER_GIB, 1) : DASH}
         capacityText={t('unit.gigabyte')}
         capacity={(capacity ?? 0) / MIB_PER_GIB}
         segments={segmentsOf(rail, i18n)}
         summary={gpuSummary}
         columns={2}
       />
-      <div>
-        <MemoryRail
-          pool={rail.ram.totalMib === null ? t('modelDetail.rail.ram', { size: DASH }) : t('modelDetail.rail.ram', { size: gbFromMib(i18n, rail.ram.totalMib) })}
-          used={rail.ram.modelMib > 0 ? format.number(rail.ram.modelMib / MIB_PER_GIB, 1) : known ? format.number(0, 1) : DASH}
-          capacityText={t('unit.gigabyte')}
-          capacity={(rail.ram.totalMib ?? 0) / MIB_PER_GIB}
-          segments={[
-            ...(rail.ram.modelMib > 0
-              ? [
-                  {
-                    kind: 'weights' as const,
-                    amount: rail.ram.modelMib / MIB_PER_GIB,
-                    label: t('modelDetail.rail.weights'),
-                    valueText: format.number(rail.ram.modelMib / MIB_PER_GIB, 1),
-                  },
-                ]
-              : []),
-            {
-              kind: 'other',
-              amount: rail.ram.otherMib / MIB_PER_GIB,
-              label: t('modelDetail.rail.other'),
-              valueText: format.number(rail.ram.otherMib / MIB_PER_GIB, 1),
-            },
-          ]}
-          summary={t('modelDetail.rail.ramSummary', {
-            total: rail.ram.totalMib === null ? DASH : gbFromMib(i18n, rail.ram.totalMib),
-            other: gbFromMib(i18n, rail.ram.otherMib),
-          })}
-          legend={false}
-        />
-        <p className="mt-2 mb-0 text-xs text-fg-3">
-          {t('modelDetail.rail.ramOther', { size: gbFromMib(i18n, rail.ram.otherMib) })}
-        </p>
-      </div>
+      <MemoryRail
+        pool={rail.ram.totalMib === null ? t('modelDetail.rail.ram', { size: DASH }) : t('modelDetail.rail.ram', { size: gbFromMib(i18n, rail.ram.totalMib) })}
+        used={rail.ram.totalMib === null ? DASH : format.number(ramUsed / MIB_PER_GIB, 1)}
+        capacityText={t('unit.gigabyte')}
+        capacity={Math.max(rail.ram.totalMib ?? 0, ramUsed) / MIB_PER_GIB}
+        segments={ramSegmentsOf(rail, i18n)}
+        summary={t('modelDetail.rail.ramSummary', {
+          total: rail.ram.totalMib === null ? DASH : gbFromMib(i18n, rail.ram.totalMib),
+          other: gbFromMib(i18n, rail.ram.otherMib),
+        })}
+        columns={rail.ram.modelMib > 0 ? 2 : 1}
+      />
     </>
   );
 }

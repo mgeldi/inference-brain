@@ -148,7 +148,7 @@ export const modelDetailDe: Catalog['modelDetail'] = {
     gpu: 'Grafikkarte · {size}',
     gpuUnknown: 'Grafikkarte',
     ram: 'Arbeitsspeicher · {size}',
-    ramOther: 'Grau: andere Programme, {size}',
+    planMeta: '{placement} · {free} frei',
     ramSummary: 'Arbeitsspeicher, {total}: {other} von anderen Programmen belegt',
     summary: 'Grafikspeicher, geschätzt {used} von {total}',
     summaryUnknown: 'Grafikspeicher, keine Schätzung',

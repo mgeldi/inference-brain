@@ -156,7 +156,8 @@ test.describe('the memory slider', () => {
       expect(answer.kv_mib).toBe(Math.floor(tokens / 64));
       await expect(card.getByRole('img', { name: /GPU memory, estimated/ })).toHaveAttribute('aria-label', new RegExp(`estimated ${(answer.total_mib / 1024).toFixed(1)}`));
       await expect(card).toContainText((answer.total_mib / 1024).toFixed(1));
-      await expect(card.locator('li', { hasText: 'Model' })).toContainText((answer.weights_mib / 1024).toFixed(1));
+      // The first legend is the card's; the system memory row has a model part of its own.
+      await expect(card.locator('ul').first().locator('li', { hasText: 'Model' })).toContainText((answer.weights_mib / 1024).toFixed(1));
       await expect(card.locator('li', { hasText: /^Memory/ })).toContainText((Number(answer.kv_mib) / 1024).toFixed(1));
     }
   });

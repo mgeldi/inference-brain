@@ -5,7 +5,7 @@ import { loadScenario, type Scenario } from '../../../api/fixtureData';
 import { modelPreview, editModelEffect, restartedDashboard } from '../../../api/fixtureModelDetail';
 import type { KnobEdit, ProfilePreview } from '../../../api/preview';
 import type { Dashboard, ModelRow } from '../../../api';
-import { createI18n } from '../../../i18n';
+import { NBSP, createI18n } from '../../../i18n';
 import { argsAfterLift, fieldsFor, slotFactor } from '../apply';
 import { barOf } from '../bar';
 import { CHOICE_FIELDS, presetOf, presetOffer, presetsUnset, thinkingOf, thinkingOffer, visionOn } from '../choices';
@@ -13,6 +13,7 @@ import { ANCHORS, LADDER, holdsOf, indexOfStop, runningContext, stopsFor, tokens
 import { SIMPLE_CONTROLS, controlId } from '../controls';
 import { PREVIEW_DEBOUNCE_MS, debounced, type Timers } from '../debounce';
 import { availability, KNOB, valueOf } from '../knobs';
+import { verdictWords } from '../EstimateRail';
 import { planOf, railOf } from '../rail';
 import { restartOf, savesConversation } from '../restart';
 import { NOTHING_STAGED, changeKinds, editsOf } from '../staging';
@@ -227,16 +228,53 @@ describe('rail_matches_the_preview_numbers', () => {
     // The head figure is the use: the model's part and the other programs' part, one sum.
     expect(rail.usedMib).toBe(30_822);
     expect(rail.ram).toEqual({ totalMib: 95_846, modelMib: 25_000, otherMib: 12_478 });
-    // While it does not run there is no share; an estimate the preview made wins over the plan.
-    expect(railOf(windows.preview, { plan, card: null, ramModelMib: 0 }).modelMib).toBeNull();
-    expect(railOf(preview('aster-35b-a3b'), { plan, card: { usedMib: 30_822, modelMib: 28_500 }, ramModelMib: 0 }).plan).toBeNull();
+    // While it does not run it is drawn by its served need, against the card a switch leaves (WIN-291).
+    const idle = railOf(windows.preview, { plan, card: null, ramModelMib: 0 });
+    expect(idle.modelMib).toBe(30_285);
+    expect(idle.measured).toBe(false);
+    expect(idle.usedMib).toBe(30_285 + idle.otherMib);
+  });
+
+  it('draws another model’s page while a model runs by its served need, the running one not counted as other programs (WIN-291)', async () => {
+    const windows = await loadScenario('windows');
+    if (windows.preview === null) throw new Error('the windows scenario has no preview');
+    // gpt-oss holds 11 328 MiB of a card of 32 607 that has 19 000 free: the other programs hold 2 279.
+    const shown: ProfilePreview = { ...windows.preview, gpu: { total_mib: 32_607, free_mib: 19_000, held_by_model_mib: 11_328 } };
+    const plan = { cardMib: 28_000, ramMib: 47_923, verdict: 'system' as const };
+    const rail = railOf(shown, { plan, card: null, ramModelMib: 8_232, ramOwn: false, host: { totalMib: 95_846, usedMib: 29_000 } });
+    expect(rail.modelMib).toBe(28_000);
+    expect(rail.parts.weights).toBe(28_000);
+    expect(rail.otherMib).toBe(2_279);
+    expect(rail.usedMib).toBe(30_279);
+    expect(rail.ram).toEqual({ totalMib: 95_846, modelMib: 47_923, otherMib: 29_000 - 8_232 });
+    const words = verdictWords(rail, de);
+    expect(words.statement).toBe('Passt');
+    expect(words.meta?.replaceAll(NBSP, ' ')).toBe('27,3 GB Grafikkarte · 46,8 GB Arbeitsspeicher · 2,3 GB frei');
+  });
+
+  it('draws the running model by its share also where the preview has an estimate, as Home does (WIN-293)', () => {
+    // gpt-oss on llama.cpp: its page read "17,6 · Modell 11,3 · Gedächtnis 0,8 · Engine 2,0 · Andere Apps 3,5"
+    // while Home said 11,1 and 3,0. The share is the model; the estimate stays for a staged launch.
+    const running: ProfilePreview = { ...preview('aster-35b-a3b'), gpu: { total_mib: 32_768, free_mib: 12_000, held_by_model_mib: 18_768 } };
+    const plan = { cardMib: 20_000, ramMib: 0, verdict: 'gpu' as const };
+    const rail = railOf(running, { plan, card: { usedMib: 20_768, modelMib: 18_768 }, ramModelMib: 0 });
+    expect(rail.modelMib).toBe(18_768);
+    expect(rail.measured).toBe(true);
+    expect(rail.totalMib).toBeNull();
+    expect(rail.parts).toEqual({ weights: 18_768, cache: 0, engine: 0, other: 2_000, over: 0 });
+    expect(rail.usedMib).toBe(20_768);
+    expect(verdictWords(rail, de).meta?.replaceAll(NBSP, ' ')).toBe('Das Modell hält gerade 18,3 GB der Grafikkarte (32 GB)');
+    const staged = railOf(running, { plan: null, card: { usedMib: 20_768, modelMib: 18_768 }, ramModelMib: 0, staging: true });
+    expect(staged.modelMib).toBeNull();
+    expect(staged.totalMib).toBe(running.estimate.total_mib);
   });
 
   it('does not add the running model’s own holding to its estimate (WIN-240)', () => {
     // The running NInfer page read "41,4 GB · Modell 19,0 · Gedächtnis 0,5 · Engine 2,0 · Belegt 19,9"
     // and "Passt · 8,3 GB frei": the card's use, which is this model, was drawn beside its estimate.
+    // A staged launch is the estimate, and the other programs are what the preview leaves of the card.
     const running: ProfilePreview = { ...preview('aster-35b-a3b'), gpu: { total_mib: 32_768, free_mib: 12_000, held_by_model_mib: 18_768 } };
-    const rail = railOf(running, { plan: null, card: { usedMib: 20_768, modelMib: 18_768 }, ramModelMib: 0 });
+    const rail = railOf(running, { plan: null, card: { usedMib: 20_768, modelMib: 18_768 }, ramModelMib: 0, staging: true });
     expect(rail.modelMib).toBeNull();
     expect(rail.otherMib).toBe(2000);
     expect(rail.usedMib).toBe((running.estimate.total_mib ?? 0) + 2000);

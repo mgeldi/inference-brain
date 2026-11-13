@@ -38,6 +38,7 @@ function rail(totalMib: number, availableMib: number, capacityMib = 32 * GIB): R
     capacityMib,
     plan: null,
     modelMib: null,
+    measured: false,
     totalMib,
     otherMib: 0,
     usedMib: totalMib,

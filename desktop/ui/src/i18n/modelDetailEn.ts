@@ -147,7 +147,7 @@ export const modelDetail = {
     gpu: 'Graphics card · {size}',
     gpuUnknown: 'Graphics card',
     ram: 'System memory · {size}',
-    ramOther: 'Grey: other programs, {size}',
+    planMeta: '{placement} · {free} free',
     ramSummary: 'System memory, {total}: {other} in use by other programs',
     summary: 'GPU memory, estimated {used} of {total}',
     summaryUnknown: 'GPU memory, no estimate',

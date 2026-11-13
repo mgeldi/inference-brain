@@ -24,10 +24,13 @@ test('every card is rated, names its engine and a readable name', async ({ page 
   await expect(list).toHaveCount(2);
   await expect(page.getByRole('main')).not.toContainText('Noch nicht bewertet');
   const swift = list.filter({ has: page.getByRole('heading', { name: 'Swift 1.5 IQ3_S' }) });
-  await expect(swift).toContainText('Nutzt auch Arbeitsspeicher');
+  // The card says where the launch stands, figures first, and names the file's size as the file's.
+  await expect(swift).toContainText(/[\d,]+\sGB Grafikkarte · [\d,]+\sGB Arbeitsspeicher/);
+  await expect(swift).toContainText(/Datei [\d,]+\sGB/);
+  await expect(swift).not.toContainText('Nutzt auch Arbeitsspeicher');
   await expect(swift).toContainText('Strata');
   const qwen = list.filter({ has: page.getByRole('heading', { name: 'Qwen3.5-2B', exact: true }) });
-  await expect(qwen).toContainText('Passt auf die Grafikkarte');
+  await expect(qwen).toContainText(/[\d,]+\sGB Grafikkarte/);
   await expect(qwen).toContainText('llama.cpp');
   await expect(page.getByRole('main')).not.toContainText('llama-cpp');
 });
@@ -39,12 +42,18 @@ test('a page file too small keeps the placement, adds the short lead and puts th
     await page.goto(`/?scenario=windows&lang=de&mode=simple&view=${view}&theme=dark#/models`);
     await ready(page);
     const main = page.getByRole('main');
-    const label = main.getByText('Nutzt auch Arbeitsspeicher · Auslagerungsdatei zu klein.', { exact: true });
+    // The card says the placement's figures, which leave no room for the lead on its two lines: the
+    // warning sign stays and the lead opens the tooltip. The list keeps the words and the lead.
+    const cardsView = view === 'cards';
+    const label = main.getByText(cardsView ? /^[\d,]+\sGB Grafikkarte · [\d,]+\sGB Arbeitsspeicher$/ : 'Nutzt auch Arbeitsspeicher · Auslagerungsdatei zu klein.', { exact: true });
     await expect(label).toBeVisible();
-    await expect(label).toHaveAttribute('title', /^Windows darf die Auslagerungsdatei auf diesem PC nicht vergrößern\. Das Modell braucht etwa 77 GB .* 74 GB\. .*automatisch verwalten/);
+    await expect(label).toHaveAttribute(
+      'title',
+      new RegExp(`^${cardsView ? 'Auslagerungsdatei zu klein\\. ' : ''}Windows darf die Auslagerungsdatei auf diesem PC nicht vergrößern\\. Das Modell braucht etwa 77 GB .* 74 GB\\. .*automatisch verwalten`),
+    );
     expect(await label.evaluate((element) => element.scrollHeight <= element.clientHeight + 1)).toBe(true);
     await expect(main.getByText('Auslagerungsdatei zu klein.')).toHaveCount(1);
-    await expect(main.getByText('Passt auf die Grafikkarte', { exact: true }).first()).toBeVisible();
+    await expect(main.getByText(cardsView ? /^[\d,]+\sGB Grafikkarte$/ : 'Passt auf die Grafikkarte', { exact: true }).first()).toBeVisible();
     await expect(main).not.toContainText('Commit');
   }
 });
@@ -115,7 +124,9 @@ test('a model page does not count the running model’s system memory as other p
   await ready(page);
   const main = page.getByRole('main');
   await expect(main).not.toContainText('Grau: belegt');
-  await expect(main).toContainText('Grau: andere Programme');
+  // The system memory row is drawn as the card's (WIN-294): head, model, "Andere Apps", no sentence.
+  await expect(main).not.toContainText('Grau:');
+  await expect(main.getByText('Andere Apps', { exact: true })).toHaveCount(2);
 });
 
 test('the model card and the model page say one need, and the page names what is in use', async ({ page }) => {

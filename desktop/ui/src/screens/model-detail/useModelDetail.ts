@@ -206,9 +206,10 @@ export function useModelDetail(row: ModelRow): ModelDetail {
             card: cardUsedMib === null || cardModelMib === null ? null : { usedMib: cardUsedMib, modelMib: cardModelMib },
             ramModelMib,
             ramOwn: running,
+            staging,
             host: hostTotal !== null && hostUsed !== null ? { totalMib: hostTotal, usedMib: hostUsed } : null,
           }),
-    [shown, plan, cardUsedMib, cardModelMib, ramModelMib, running, hostTotal, hostUsed],
+    [shown, plan, cardUsedMib, cardModelMib, ramModelMib, running, staging, hostTotal, hostUsed],
   );
   // The options the page draws, as candidate launches of the same row: each is what is staged, with
   // that option's knobs in place of the staged ones. The shell prices the whole list in one read.
