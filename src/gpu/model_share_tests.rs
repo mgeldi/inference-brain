@@ -114,6 +114,7 @@ fn a_new_launch_measures_its_own_rise() {
     tracker.attribute(&mut board(21_000, None), &reading(true, 30_000));
     let next = ShareReading {
         generation: Some(Generation::from(2)),
+        estimate_card_mib: Some(8_000),
         ..reading(true, 24_000)
     };
     let mut gpu = board(9_000, None);
@@ -163,4 +164,69 @@ fn the_share_is_on_the_wire_with_its_source() {
     assert_eq!(value["model_share_source"], "load_rise");
     assert_eq!(value["model_ram_share_mib"], 10_000);
     assert_eq!(value["model_memory_mib"], serde_json::Value::Null);
+}
+
+/// A game holding 16 000 MiB exits while a 25 000 MiB model loads: the card's rise is 9 000 MiB,
+/// far below the launch's estimate, and would leave 16 000 MiB of "other programs" that are gone.
+/// The estimate stands in.
+#[test]
+fn a_program_that_exits_during_the_load_does_not_shrink_the_share() {
+    let game = ShareReading {
+        baseline: LaunchBaseline {
+            card_free_mib: Some(32_607 - 18_000),
+            ram_used_mib: Some(20_000),
+        },
+        ..reading(true, 21_000)
+    };
+    let mut gpu = board(2_000 + 25_000, None);
+    ModelShare::default().attribute(&mut gpu, &game);
+    assert_eq!(share(&gpu).model_share_mib, Some(25_000));
+    assert_eq!(share(&gpu).model_share_source, Some(ShareSource::Estimate));
+}
+
+/// A program allocates 8 000 MiB on the card while a 10 000 MiB model loads: the rise of
+/// 18 000 MiB is above the estimate by half and is capped there, and kept so once ready.
+#[test]
+fn a_program_that_starts_during_the_load_is_capped_at_the_estimate_and_its_tolerance() {
+    let estimate = ShareReading {
+        estimate_card_mib: Some(10_000),
+        ..reading(false, 21_000)
+    };
+    let mut tracker = ModelShare::default();
+    let mut loading = board(2_000 + 18_000, None);
+    tracker.attribute(&mut loading, &estimate);
+    assert_eq!(share(&loading).model_share_mib, Some(15_000));
+    assert_eq!(
+        share(&loading).model_share_source,
+        Some(ShareSource::LoadRise)
+    );
+
+    let mut ready = board(2_000 + 18_000, None);
+    tracker.attribute(
+        &mut ready,
+        &ShareReading {
+            ready: true,
+            ..estimate
+        },
+    );
+    assert_eq!(share(&ready).model_share_mib, Some(15_000));
+}
+
+/// A launch with no estimate (a Strata row) keeps its rise; a ready rise of nothing is no figure,
+/// never a share of 0 for a model that holds memory, and the fit reads the card's use instead.
+#[test]
+fn without_an_estimate_the_rise_stands_and_a_rise_of_nothing_is_no_figure() {
+    let no_estimate = ShareReading {
+        estimate_card_mib: None,
+        ..reading(true, 21_000)
+    };
+    let mut gpu = board(21_000, None);
+    ModelShare::default().attribute(&mut gpu, &no_estimate);
+    assert_eq!(share(&gpu).model_share_mib, Some(19_000));
+    assert_eq!(share(&gpu).model_share_source, Some(ShareSource::LoadRise));
+
+    let mut nothing = board(2_000, None);
+    ModelShare::default().attribute(&mut nothing, &no_estimate);
+    assert_eq!(share(&nothing).model_share_mib, None);
+    assert_eq!(share(&nothing).model_share_source, None);
 }

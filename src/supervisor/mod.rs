@@ -574,14 +574,20 @@ impl Supervisor {
     }
 
     /// Reads the baseline of the spawn that follows: the card's free memory through the host's GPU
-    /// probe and the machine's memory in use. A reading that fails is `None`, never a zero.
+    /// probe and the machine's memory in use. A reading that fails is `None`, never a zero. The
+    /// card is asked only where the host lists no per-process device memory
+    /// (`CARD_BASELINE_NEEDED`): elsewhere the board reports the share, and the helper call would
+    /// only lengthen the start.
     fn read_launch_baseline(&mut self) {
         let ram_used_mib = crate::platform::machine::host_memory().and_then(|memory| {
             let available = memory.available_bytes?;
             Some(memory.total_bytes.saturating_sub(available) / (1024 * 1024))
         });
+        let card_free_mib = crate::gpu::model_share::CARD_BASELINE_NEEDED
+            .then(|| self.host.gpu.free_mib().ok().map(Mib::get))
+            .flatten();
         self.launch_baseline = LaunchBaseline {
-            card_free_mib: self.host.gpu.free_mib().ok().map(Mib::get),
+            card_free_mib,
             ram_used_mib,
         };
     }
