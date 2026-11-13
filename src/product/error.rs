@@ -717,6 +717,7 @@ impl ProductError {
             Self::WithCleanup { error, .. } => error.fault_code(),
             // The window says these in its own words, without the path the sentence names.
             Self::ReinstallWhileRunning { .. } => Some("runtime_running"),
+            Self::ReinstallStateUnknown { .. } => Some("runtime_state_unknown"),
             Self::VersionDirectoryNotPlain { .. }
             | Self::VersionDirectoryInUse { .. }
             | Self::VersionDirectoryMisplaced { .. }

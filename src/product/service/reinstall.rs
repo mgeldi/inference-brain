@@ -291,6 +291,11 @@ mod tests {
         ))));
         let unknown = ProductError::ReinstallStateUnknown { id: "poly".into() };
         assert!(unknown.to_string().contains("did not say"), "{unknown}");
+        // The window says it in its own language, by its code.
+        assert_eq!(
+            unknown.job_result(),
+            Some(serde_json::json!({"error_code": "runtime_state_unknown"}))
+        );
     }
 
     #[test]

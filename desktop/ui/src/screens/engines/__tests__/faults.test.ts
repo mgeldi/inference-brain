@@ -48,6 +48,9 @@ describe('the cause of a failed install', () => {
     expect(createI18n('de').dynamic(running?.key ?? 'engines.fault.installer_failed', running?.values)).toBe(
       'Gerade läuft ein Modell mit dieser Engine. Das Modell stoppen und dann erneut installieren.',
     );
+    const unknown = faultOf(job('failed', { error_code: 'runtime_state_unknown' }));
+    expect(unknown?.key).toBe('engines.fault.runtime_state_unknown');
+    expect(createI18n('de').dynamic(unknown?.key ?? 'engines.fault.installer_failed', unknown?.values)).toContain('Hintergrunddienst');
     const kept = faultOf(job('failed', { error_code: 'version_folder_kept' }));
     expect(kept?.key).toBe('engines.fault.version_folder_kept');
     expect(createI18n('en').dynamic(kept?.key ?? 'engines.fault.installer_failed', kept?.values)).not.toMatch(/[\\/]/);

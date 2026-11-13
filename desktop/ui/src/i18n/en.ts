@@ -1218,6 +1218,7 @@ export const en = {
       check_failed: 'The engine was installed but did not pass its start-up check. Details are in the logs.',
       installer_failed: 'The installer stopped with an error. Details are in the logs.',
       runtime_running: 'A model runs on this engine right now. Stop the model, then install again.',
+      runtime_state_unknown: 'The background service did not say in time whether a model runs on this engine. Nothing was changed. Try again.',
       version_folder_kept: 'The folder of this version is in use or was not made by Inference Brain, so it was left alone. Details are in the logs.',
     },
     // The sentences the product writes about an engine (src/product/recipes/notes.rs), by exact text

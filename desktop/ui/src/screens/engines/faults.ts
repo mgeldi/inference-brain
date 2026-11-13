@@ -25,6 +25,7 @@ const KEYS = {
   check_failed: 'engines.fault.check_failed',
   installer_failed: 'engines.fault.installer_failed',
   runtime_running: 'engines.fault.runtime_running',
+  runtime_state_unknown: 'engines.fault.runtime_state_unknown',
   version_folder_kept: 'engines.fault.version_folder_kept',
 } as const satisfies Record<string, MessageKey>;
 

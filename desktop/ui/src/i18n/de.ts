@@ -1215,6 +1215,7 @@ export const de: Catalog = {
       check_failed: 'Die Engine ist installiert, hat die Startprüfung aber nicht bestanden. Details stehen in den Logs.',
       installer_failed: 'Der Installer wurde mit einem Fehler beendet. Details stehen in den Logs.',
       runtime_running: 'Gerade läuft ein Modell mit dieser Engine. Das Modell stoppen und dann erneut installieren.',
+      runtime_state_unknown: 'Der Hintergrunddienst hat nicht rechtzeitig gemeldet, ob ein Modell mit dieser Engine läuft. Es wurde nichts verändert. Bitte erneut versuchen.',
       version_folder_kept: 'Der Ordner dieser Version wird verwendet oder stammt nicht von Inference Brain und blieb deshalb unangetastet. Details stehen in den Logs.',
     },
     note: {

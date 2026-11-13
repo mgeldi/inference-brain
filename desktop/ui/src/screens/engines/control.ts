@@ -81,8 +81,8 @@ export function useControl(): Control {
                 values: { engine, ...fault.values },
                 description: fault.key,
                 action: 'openLogs',
-                // A running model refused the install and nothing changed: the toast passes (WIN-271).
-                ...(fault.code === 'runtime_running' ? { passes: true } : {}),
+                // A running model, or a service that did not say whether one runs, refused the install and nothing changed: the toast passes (WIN-271).
+                ...(fault.code === 'runtime_running' || fault.code === 'runtime_state_unknown' ? { passes: true } : {}),
               },
       });
     },
