@@ -31,7 +31,8 @@
      "error": null,
      "enforcement": "enforced"
     },
-    "blocked_reason": null
+    "blocked_reason": null,
+    "conversation_kept": true
    },
    "backend": null,
    "pid": null,
@@ -1323,7 +1324,8 @@
      "error": null,
      "enforcement": "enforced"
     },
-    "blocked_reason": null
+    "blocked_reason": null,
+    "conversation_kept": true
    },
    "backend": null,
    "pid": null,

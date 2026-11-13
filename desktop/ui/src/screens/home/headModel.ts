@@ -90,7 +90,7 @@ function factsOf(input: HeadInput, i18n: I18n): string[] {
       facts.push(engine);
       break;
     case 'sleeping':
-      facts.push(saved ? t('home.fact.memorySaved') : null);
+      facts.push(t(status.hibernation.conversation_kept ? 'home.fact.memorySaved' : 'home.fact.reloadsCold'));
       break;
     case 'lent': {
       const holder = status.lease.holders[0];

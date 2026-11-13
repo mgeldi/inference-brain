@@ -222,7 +222,10 @@ function detailsOf(kind: LiveKind, dashboard: Dashboard): readonly Detail[] {
       return percent === null ? [] : [{ key: 'live.percent', values: { percent } }];
     }
     case 'sleeping':
-      return status.hibernation.state === 'sleeping' ? [{ key: 'live.cacheSaved' }] : [];
+      // A model whose conversation was not kept (an engine that reloads cold, a save it refused) is
+      // never called one whose memory was saved (WIN-245).
+      if (status.hibernation.state !== 'sleeping') return [];
+      return [{ key: status.hibernation.conversation_kept ? 'live.cacheSaved' : 'live.reloadsCold' }];
     case 'lent': {
       const holder = status.lease.holders[0]?.holder ?? '';
       return holder === '' ? [] : [{ key: 'live.holder', values: { holder } }];

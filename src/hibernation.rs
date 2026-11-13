@@ -165,6 +165,9 @@ struct State {
     /// dwell of a routed switch (BC-20) counts from here. Set only by that transition, and
     /// cleared whenever the phase leaves `Loaded`, so no stale ready time ever holds a dwell.
     ready_at: Option<Duration>,
+    /// The sleep that parked the model kept its conversation (a native capture that saved or
+    /// retained one). Set by the sleep only; any start, park or block clears it (WIN-245).
+    conversation_kept: bool,
 }
 
 #[derive(Clone)]
@@ -224,6 +227,7 @@ impl Hibernation {
                 fenced_fact: None,
                 cache_usage: ArchiveUsage::default(),
                 ready_at: None,
+                conversation_kept: false,
             })),
             clock,
         }
@@ -272,6 +276,7 @@ impl Hibernation {
         state.unsafe_activity = false;
         state.last_activity = now;
         state.ready_at = None;
+        state.conversation_kept = false;
     }
     /// The launch became ready. A launch whose start had timed out (`startup_failed`) is taken
     /// as ready too: the backend was never stopped, and keeping a ready engine refused would hold
@@ -302,6 +307,7 @@ impl Hibernation {
         // its reservation's hand-back declines on the token (R-M3-22).
         state.fence_owner = None;
         state.ready_at = None;
+        state.conversation_kept = false;
         if clear_target {
             state.target = None;
         }
@@ -426,6 +432,11 @@ impl Hibernation {
         state.phase = Phase::Sleeping;
         true
     }
+    /// Whether the sleep that has just parked the model kept its conversation, as the status
+    /// says while it sleeps (`conversation_kept`).
+    pub(crate) fn kept_conversation(&self, kept: bool) {
+        self.shared.lock_recover().conversation_kept = kept;
+    }
     pub(crate) fn capture_failed(&self, error: String) {
         let mut state = self.shared.lock_recover();
         let now = (self.clock)();
@@ -473,6 +484,7 @@ impl Hibernation {
         if untouched {
             state.target = Some(target);
             state.phase = Phase::Sleeping;
+            state.conversation_kept = false;
         }
         untouched
     }
@@ -492,6 +504,7 @@ impl Hibernation {
             state.blocked_reason = None;
             state.unsafe_activity = false;
             state.ready_at = None;
+            state.conversation_kept = false;
         }
         loading
     }
@@ -621,6 +634,8 @@ impl Hibernation {
             ),
             cache_usage: Some(CacheUsageDto::from(&state.cache_usage)),
             blocked_reason: state.blocked_reason.as_ref().map(ToString::to_string),
+            conversation_kept: state.conversation_kept
+                && matches!(state.phase, Phase::Sleeping | Phase::Waking | Phase::Leased),
         }
     }
 

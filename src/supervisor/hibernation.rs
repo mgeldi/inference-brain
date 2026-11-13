@@ -638,6 +638,11 @@ impl SleepState {
 
     /// The capture completed and the gate moved to Sleeping. A capture the gate refuses leaves
     /// the launch not captured, which is what the status shows.
+    /// Whether the sleep that has just parked the model kept its conversation (WIN-245).
+    fn kept_conversation(&self, kept: bool) {
+        self.hibernation.kept_conversation(kept);
+    }
+
     fn finish_capture(&mut self) -> bool {
         if !self.hibernation.finish_capture() {
             self.conversations.captured_without_context = false;
@@ -1416,6 +1421,8 @@ impl Supervisor {
             return;
         }
         let native = target.restore_mode == RestoreMode::NativeCache;
+        self.sleep
+            .kept_conversation(native && !self.sleep.captured_without_context());
         if native
             && !self.sleep.captured_without_context()
             && let Some(archive) = self.sleep.conversation_cache_mut()

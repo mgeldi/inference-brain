@@ -30,7 +30,11 @@ its conversation until the next explicit start or switch; until then it sleeps
 as a backend without an exporter, as the policy's `unsupported_backend` says
 (`unload`, the default: unloaded after the idle time and loaded cold on the next
 request; `keep_loaded`: it stays loaded, and the status says why). A sleeping
-model is unloaded, not ready. Wake loads the exact selection and waits for
+model is unloaded, not ready. The hibernation status (`/status`, `/hibernation`)
+carries `conversation_kept: true` while the model sleeps after a capture that
+kept its conversation; the field is left out otherwise (a cold reload, an engine
+that refused the save, a launch that had nothing to keep), and the window then
+says the model reloads on the next request instead of "memory saved". Wake loads the exact selection and waits for
 available state restoration before forwarding inference.
 
 ## Activity and wake

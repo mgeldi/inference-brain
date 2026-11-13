@@ -22,6 +22,7 @@ function hibernation(edit: Partial<Hibernation> = {}, unsupported = 'unload'): H
     idle_ms: 0,
     cache_usage: null,
     blocked_reason: null,
+    conversation_kept: false,
     ...edit,
   };
 }

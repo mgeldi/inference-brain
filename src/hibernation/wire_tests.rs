@@ -158,3 +158,32 @@ fn the_snapshot_keeps_the_keys_in_their_order() {
         ]
     );
 }
+
+/// WIN-245: the status says whether the sleep kept a conversation, so a model that comes back by
+/// loading again is never called one whose memory was saved.
+#[test]
+fn the_status_says_whether_the_sleep_kept_the_conversation() {
+    let (state, clock) = super::tests::fixture();
+    let sleep = |at: u64, kept: bool| {
+        *clock.lock_recover() = Duration::from_secs(at);
+        assert!(state.reserve_sleep().is_some());
+        assert!(state.finish_capture());
+        state.kept_conversation(kept);
+    };
+    assert!(
+        !state.status().conversation_kept,
+        "a loaded model has nothing kept"
+    );
+    sleep(3600, true);
+    assert!(state.status().conversation_kept);
+    assert_eq!(
+        serde_json::to_value(state.status()).unwrap()["conversation_kept"],
+        json!(true)
+    );
+    state.loading(super::tests::remembered_target());
+    assert!(!state.status().conversation_kept, "a start clears it");
+    state.mark_ready();
+    sleep(7200, false);
+    assert_eq!(state.phase(), Phase::Sleeping);
+    assert!(!state.status().conversation_kept);
+}

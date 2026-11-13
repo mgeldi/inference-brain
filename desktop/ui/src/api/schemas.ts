@@ -220,6 +220,8 @@ const HibernationSchema = z.object({
   idle_ms: count,
   cache_usage: maybe(CacheUsageSchema),
   blocked_reason: maybe(str),
+  // Whether the sleep that parked the model kept its conversation (written only when it did).
+  conversation_kept: flag,
 });
 
 const ConfigurationSchema = z.object({

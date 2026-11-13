@@ -101,6 +101,20 @@ describe('the live state of every scenario', () => {
     expect(describeLive(await live('empty'), english).detail).toBe('Not set up yet');
   });
 
+  it('calls a sleep that kept nothing one that reloads, never one whose memory was saved (WIN-245)', async () => {
+    const scenario = await loadScenario('sleeping');
+    if (scenario.dashboard === null) throw new Error('the sleeping scenario has a dashboard');
+    const hibernation = { ...scenario.dashboard.status.hibernation, restore_mode: 'cold_reload', conversation_kept: false };
+    const cold = liveStateOf({
+      connection: scenario.connection,
+      dashboard: { ...scenario.dashboard, status: { ...scenario.dashboard.status, hibernation } },
+      product: scenario.product,
+    });
+
+    expect(describeLive(cold, createI18n('en')).detail).toBe('Sleeping · reloads on the next request');
+    expect(describeLive(cold, createI18n('de')).detail).toBe('Schläft · lädt bei der nächsten Anfrage neu');
+  });
+
   it('shows how far a load is', async () => {
     const loading = await live('loading');
 

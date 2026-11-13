@@ -410,6 +410,14 @@ pub(crate) struct HibernationDto {
     pub idle_ms: u64,
     pub cache_usage: Option<CacheUsageDto>,
     pub blocked_reason: Option<String>,
+    /// Whether the sleep that parked the remembered model kept its conversation: `false` for a
+    /// model that comes back by loading again, or whose engine did not save it (WIN-245). Written
+    /// only when `true`, so a document of every other state reads as it did before the field.
+    #[serde(
+        deserialize_with = "null_default",
+        skip_serializing_if = "std::ops::Not::not"
+    )]
+    pub conversation_kept: bool,
 }
 
 impl HibernationDto {

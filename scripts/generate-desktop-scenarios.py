@@ -1307,7 +1307,7 @@ def build():
         "policy": {"enabled": True, "idle_minutes": 10, "max_contexts": 4, "max_cache_bytes": 68719476736,
                    "unsupported_backend": "unload"},
         "state": "sleeping", "remembered_model": first, "public_port": 8081, "restore_mode": "native_cache",
-        "idle_ms": 600000, "cache_usage": {"contexts": 2, "bytes": 2147483648, "error": None,
+        "conversation_kept": True, "idle_ms": 600000, "cache_usage": {"contexts": 2, "bytes": 2147483648, "error": None,
                                            "enforcement": "enforced"}})
     out["sleeping"] = scenario("sleeping", "The model is asleep to free the GPU; its memory is saved.", sleeping,
                                rows, hist=empty_history(base_history), gate=gateway())

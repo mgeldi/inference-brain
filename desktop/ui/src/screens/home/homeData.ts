@@ -52,6 +52,8 @@ export function servedNamesOf(alias: string, key: string): { readonly served: st
  */
 export function savedOf(live: LiveState, status: Dashboard['status'], cacheBytes: number): { readonly model: string; readonly bytes: number } | null {
   if ((live.kind !== 'lent' && live.kind !== 'sleeping') || live.model === null || cacheBytes <= 0) return null;
+  // A sleep that kept nothing names no saved memory: the bytes are other models' (WIN-245).
+  if (live.kind === 'sleeping' && !status.hibernation.conversation_kept) return null;
   if (borrowerHoldsGpu(live) && status.hibernation.remembered_model !== live.model.key) return null;
   return { model: live.model.name, bytes: cacheBytes };
 }
