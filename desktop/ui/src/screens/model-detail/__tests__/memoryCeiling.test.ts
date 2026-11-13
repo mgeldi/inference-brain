@@ -37,14 +37,14 @@ function rail(totalMib: number, availableMib: number, capacityMib = 32 * GIB): R
   return {
     capacityMib,
     plan: null,
-    inUseMib: null,
+    modelMib: null,
     totalMib,
     otherMib: 0,
     usedMib: totalMib,
     parts,
     drawn: parts,
     verdict: { kind: 'tight', availableMib },
-    ram: { totalMib: null, otherMib: 0, inUse: false },
+    ram: { totalMib: null, modelMib: 0, otherMib: 0 },
   };
 }
 

@@ -31,7 +31,7 @@ have made the directory, name a socket of your own.
 | `GET /telemetry` | Current model lifetime telemetry |
 | `GET /telemetry/requests` | The launch's finished requests past the last few, newest first, as `src/request_history.rs` keeps them: `generation`, `kept` (how many requests the daemon holds, so a range that reaches that number counts a floor) and `requests` with `ended_ms`, `prompt_tokens`, `cached_tokens`, `output_tokens`, `ttft_ms`, `prompt_ms` (the engine's own time of reading the prompt, absent when the engine reports none), `decode_tps` (that request's own generation speed), `duration_ms`, `approximate`; `request_id` where the engine names one. Bounded by count (`CAP` = 240) and kept in memory for one launch only, so it is never in the dashboard a poll reads |
 | `GET /telemetry/history` | The last hour of speed, busy time and power of the current launch: `interval_ms` (5000), `generation`, and `samples` with `t_ms`, `prompt_tps`, `decode_tps`, `prompt_s`, `decode_s`, `gpu_util`, `power_w`, `energy_mj`, `generated`; a value the backend does not report is `null` |
-| `GET /gpu` | GPU observation: utilization, memory, temperature, power, clocks, and the memory held by the model and approval processes, each with everything it started (a worker in a process group of its own counts: Strata's); beside the model's device memory, its **resident system memory** (`model_rss_mib`) and how much of the model's own files the backend has **mapped** (`model_mapped_mib`, `model_disk_only_mib` — [Where the model keeps its memory](#where-the-model-keeps-its-memory)); `available: false` with an `error` when the GPU cannot be read. Without NVML (Windows) the board is asked through `nvidia-smi`, fullest query first: a driver that refuses one field (621.14 knows no `total_energy_consumption`) answers the next query without it, kept for the process, so `energy_mj` is absent and the clocks and throttle reasons stay |
+| `GET /gpu` | GPU observation: utilization, memory, temperature, power, clocks, and the memory held by the model and approval processes, each with everything it started (a worker in a process group of its own counts: Strata's); beside the model's device memory, its **resident system memory** (`model_rss_mib`) and how much of the model's own files the backend has **mapped** (`model_mapped_mib`, `model_disk_only_mib`), and while a model runs its **share** of the card and of system memory with the source of each (`model_share_mib`, `model_share_source`, `model_ram_share_mib`, `model_ram_share_source` — [Where the model keeps its memory](#where-the-model-keeps-its-memory)); `available: false` with an `error` when the GPU cannot be read. Without NVML (Windows) the board is asked through `nvidia-smi`, fullest query first: a driver that refuses one field (621.14 knows no `total_energy_consumption`) answers the next query without it, kept for the process, so `energy_mj` is absent and the clocks and throttle reasons stay |
 | `GET /host` | Host CPU power: `cpu_power_w` (when readable) and `cpu_source`; and the machine's memory: `memory_total_mib` and `memory_used_mib` ([Where the model keeps its memory](#where-the-model-keeps-its-memory)). `{}` when the host has no readable source and the system says nothing of its memory |
 | `GET /slots` | The backend's slot state, for backends that expose one (llama.cpp); `[]` for the others. 503 `model is not running` without a running model, and 502 `slots proxy: ...` when the last read failed |
 | `GET /stats` | Persistent model performance history |
@@ -71,6 +71,20 @@ the board, a kernel file that is not there, a system that is not Linux. Each rea
 (64 KiB a file, at most 4096 process ids) and no process is started for it. The reading is the
 moment's: it is computed again for every answer, as the device-memory attribution is, while the
 board behind it may be up to a second old.
+
+While a model the daemon started is loaded the board also answers **`model_share_mib`** and
+**`model_ram_share_mib`**: the model's share of the card and of system memory, the figures the
+window draws in the model's colour, each with its source in `model_share_source` and
+`model_ram_share_source`. `reported` is the per-process figure above (`model_memory_mib`,
+`model_rss_mib`). Where the host lists none — `nvidia-smi` under the Windows display driver model
+names the engine's process with no memory, and Windows reads no resident memory of a process tree —
+the share is `load_rise`: what this launch's load took, the card's free memory and the machine's
+memory in use read by the supervisor just before the spawn, against the reading now while the model
+loads, and kept from its first reading after it is ready, so a program started later is not counted
+as the model. Without that baseline the source is `estimate`: the running row's own `fit.split`.
+Every share is clamped to what is in use, and the keys are absent while no model runs. The model
+list's fit (`launcher::fit::board_holding`) and the window's preview count the share as what a
+switch gives back.
 
 Beside those the board answers **`model_mapped_mib`** and **`model_disk_only_mib`**, read of the
 kernel's own map of the backend's processes. Every file-backed mapping in

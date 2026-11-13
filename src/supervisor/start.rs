@@ -869,6 +869,9 @@ impl Supervisor {
         self.reconfirm_staged_release()?;
         ensure_loopback_port_available(&command.model_key, command.port)?;
         let secrets = self.launch_secrets(plan, secrets, carried)?;
+        if log_role == LogRole::Model {
+            self.read_launch_baseline();
+        }
         let mut child = self.spawn_backend_process(plan, &secrets, host_performance)?;
         let child_pid = Pid::from(child.id());
         self.prefer_backend_as_oom_victim(command, child_pid);

@@ -91,9 +91,13 @@ export interface GpuMemory {
   readonly name: string;
   readonly totalMib: number;
   readonly usedMib: number;
-  /** What the model's own process holds; zero while no model is loaded. */
+  /**
+   * The model's share of the card; zero while no model is loaded. Its processes' own figure where
+   * the board lists one, else the share the daemon attributed (`model_share_mib`: the rise of this
+   * launch's load under WDDM, or its estimate), so a loaded model always has its part.
+   */
   readonly modelMib: number;
-  /** A running process whose device allocation the driver cannot attribute (for example WDDM). */
+  /** A running model the daemon attributed no share to at all (a daemon older than the share). */
   readonly modelUnknown: boolean;
   /** What each borrower holds: its process and everything it started (`loansOf`). */
   readonly loans: readonly Loan[];
@@ -107,7 +111,8 @@ export function gpuMemoryOf(dashboard: Dashboard): GpuMemory | null {
   const total = gpu?.memory_total_mib ?? null;
   const used = gpu?.memory_used_mib ?? null;
   if (gpu === null || !gpu.available || total === null || total <= 0 || used === null) return null;
-  const model = Math.max(0, gpu.model_memory_mib ?? 0);
+  const share = gpu.model_memory_mib ?? gpu.model_share_mib;
+  const model = Math.min(used, Math.max(0, share ?? 0));
   const loans = loansOf(dashboard.status.lease.holders, gpu.processes);
   const lent = loans.reduce((sum, loan) => sum + loan.mib, 0);
   return {
@@ -115,10 +120,21 @@ export function gpuMemoryOf(dashboard: Dashboard): GpuMemory | null {
     totalMib: total,
     usedMib: used,
     modelMib: model,
-    modelUnknown: gpu.model_pid !== null && gpu.model_memory_mib === null,
+    modelUnknown: gpu.model_pid !== null && share === null,
     loans,
     othersMib: Math.max(0, used - model - lent),
   };
+}
+
+/**
+ * What the model holds in system memory: its processes' resident figure where the host reads one,
+ * else the share the daemon attributed (`model_ram_share_mib`, the rise of this launch's load on
+ * Windows); `null` with no model or no figure.
+ */
+export function modelRamMibOf(dashboard: Dashboard): number | null {
+  const gpu = dashboard.gpu;
+  if (gpu?.model_pid == null) return null;
+  return gpu.model_rss_mib ?? gpu.model_ram_share_mib;
 }
 
 /** MiB as GB (1024 to the unit, as the card is sold). */
@@ -180,7 +196,7 @@ function positiveDifference(mib: number): number | null {
  * nothing is clamped to zero to fill a bar.
  */
 export function memoryPoolsOf(dashboard: Dashboard, gpu: GpuMemory | null, installedMib: number | null): MemoryPools {
-  const resident = positive(dashboard.gpu?.model_rss_mib);
+  const resident = positive(modelRamMibOf(dashboard));
   const usedMib = positive(dashboard.host?.memory_used_mib);
   // The other apps' part is what the host has in use less the model's own; the sidebar meter draws
   // the same split, so the two never disagree on the machine's memory.

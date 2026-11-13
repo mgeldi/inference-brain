@@ -661,10 +661,14 @@
    "throttle": [
     "power_cap"
    ],
-   "energy_mj": 341100000
+   "energy_mj": 341100000,
+   "model_share_mib": 28500,
+   "model_share_source": "load_rise",
+   "model_ram_share_mib": 25000,
+   "model_ram_share_source": "load_rise"
   },
   "fit_machine": {
-   "gpu_budget_mib": 30570,
+   "gpu_budget_mib": 30285,
    "gpu_total_mib": 32607,
    "gpu_held_by_model_mib": null
   },
@@ -761,8 +765,8 @@
      "fit": {
       "verdict": "system_memory",
       "split": {
-       "weights_gpu_mib": 25973,
-       "weights_ram_mib": 26414,
+       "weights_gpu_mib": 25688,
+       "weights_ram_mib": 26699,
        "kv_mib": 512,
        "projector_mib": 0,
        "overhead_mib": 4085
@@ -872,7 +876,7 @@
    },
    "roles": {},
    "fit_machine": {
-    "gpu_budget_mib": 30570,
+    "gpu_budget_mib": 30285,
     "gpu_total_mib": 32607,
     "gpu_held_by_model_mib": null
    }
@@ -9731,7 +9735,7 @@
   "gpu": {
    "total_mib": 32607,
    "free_mib": 1785,
-   "held_by_model_mib": 28785
+   "held_by_model_mib": 28500
   },
   "ram": {
    "total_mib": 95862,

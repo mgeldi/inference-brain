@@ -1987,6 +1987,8 @@ fn a_host_asked_without_a_fence_starts_nothing_and_reads_no_credential() {
     admission.mark_ready();
     let source = crate::testkit::credentials::StandInSource::storing(&[("hf-token", "synthetic")]);
     owner.lock_recover().use_keyring(source.keyring());
+    // The start read the card for the baseline of the model's share; only what follows counts.
+    let started = owner.lock_recover().fake().calls().len();
 
     for _ in 0..100 {
         assert_eq!(
@@ -2004,14 +2006,16 @@ fn a_host_asked_without_a_fence_starts_nothing_and_reads_no_credential() {
         source.asked_for()
     );
     assert_eq!(launches(&log), 1, "and start nothing");
-    let measured = owner.lock_recover().fake().calls().iter().any(|call| {
-        matches!(
-            call,
-            crate::supervisor::tests::fake_host::HostCall::MemoryMib
-                | crate::supervisor::tests::fake_host::HostCall::FreeMib
-                | crate::supervisor::tests::fake_host::HostCall::ReleaseSample { .. }
-        )
-    });
+    let measured = owner.lock_recover().fake().calls()[started..]
+        .iter()
+        .any(|call| {
+            matches!(
+                call,
+                crate::supervisor::tests::fake_host::HostCall::MemoryMib
+                    | crate::supervisor::tests::fake_host::HostCall::FreeMib
+                    | crate::supervisor::tests::fake_host::HostCall::ReleaseSample { .. }
+            )
+        });
     assert!(!measured, "100 unasked-for calls measure no machine");
     assert_eq!(
         admission.phase(),

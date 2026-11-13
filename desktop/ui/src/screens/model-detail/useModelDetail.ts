@@ -7,7 +7,7 @@ import type { ModelRow } from '../../api';
 import type { ProfileFacts } from '../../api/expert';
 import type { KnobEdit, ProfilePreview } from '../../api/preview';
 import { useApi, useAppState } from '../../app/AppContext';
-import { gpuMemoryOf } from '../home/homeData';
+import { gpuMemoryOf, modelRamMibOf } from '../home/homeData';
 import { fieldsFor, catalogRowOf, slotFactor } from './apply';
 import type { PresetId, ThinkingId } from './choices';
 import { runningContext } from './context';
@@ -191,18 +191,23 @@ export function useModelDetail(row: ModelRow): ModelDetail {
   const plan = useMemo(() => (staging ? null : planOf(row)), [staging, row]);
   // What is in use is read off the live dashboard, so the rail follows the card while the page is open,
   // and from the same figures the sidebar meter reads (`gpuMemoryOf`, the host's use): one value a figure.
-  const board = dashboard?.gpu?.model_pid != null ? dashboard.gpu : null;
-  const card = dashboard === null ? null : gpuMemoryOf(dashboard);
-  const inUseMib = running && board !== null && board.model_memory_mib == null && card !== null ? card.usedMib : null;
-  const ramInUse = board !== null && board.model_rss_mib == null;
+  const card = dashboard === null || !running ? null : gpuMemoryOf(dashboard);
+  const cardUsedMib = card?.usedMib ?? null;
+  const cardModelMib = card?.modelMib ?? null;
+  const ramModelMib = dashboard === null || !running ? 0 : (modelRamMibOf(dashboard) ?? 0);
   const hostTotal = dashboard?.host?.memory_total_mib ?? null;
   const hostUsed = dashboard?.host?.memory_used_mib ?? null;
   const rail = useMemo(
     () =>
       shown === null
         ? null
-        : railOf(shown, { plan, inUseMib, ramInUse, host: hostTotal !== null && hostUsed !== null ? { totalMib: hostTotal, usedMib: hostUsed } : null }),
-    [shown, plan, inUseMib, ramInUse, hostTotal, hostUsed],
+        : railOf(shown, {
+            plan,
+            card: cardUsedMib === null || cardModelMib === null ? null : { usedMib: cardUsedMib, modelMib: cardModelMib },
+            ramModelMib,
+            host: hostTotal !== null && hostUsed !== null ? { totalMib: hostTotal, usedMib: hostUsed } : null,
+          }),
+    [shown, plan, cardUsedMib, cardModelMib, ramModelMib, hostTotal, hostUsed],
   );
   // The options the page draws, as candidate launches of the same row: each is what is staged, with
   // that option's knobs in place of the staged ones. The shell prices the whole list in one read.

@@ -29,7 +29,12 @@ fn supervisor_uses_the_injected_host() {
     let position = |wanted: HostCall| calls.iter().position(|call| *call == wanted);
     let sampled = position(HostCall::ReleaseSample { pid }).expect("held memory sampled");
     let terminated = position(HostCall::Terminate { pid, scope }).expect("the child torn down");
-    let polled = position(HostCall::FreeMib).expect("the release gate read the free memory");
+    // The start read the free memory too, for the baseline of the model's share; the release gate
+    // reads it again after the teardown.
+    let polled = calls
+        .iter()
+        .rposition(|call| *call == HostCall::FreeMib)
+        .expect("the release gate read the free memory");
     assert!(
         sampled < terminated && terminated < polled,
         "sample, then terminate, then wait for the memory: {calls:?}"

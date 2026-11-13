@@ -473,8 +473,8 @@ def machine_of(board):
     card = board.get("memory_total_mib")
     free = board.get("memory_free_mib")
     held = board.get("model_memory_mib")
-    bound = held
-    if held is None and board.get("model_pid") is not None and None not in (card, free):
+    bound = held if held is not None else board.get("model_share_mib")
+    if bound is None and board.get("model_pid") is not None and None not in (card, free):
         bound = max(0, card - free - max(1024, card // 16))
     budget = None if free is None else min(free + (bound or 0), card)
     return {"gpu_budget_mib": budget, "gpu_total_mib": card, "gpu_held_by_model_mib": held}
@@ -1087,7 +1087,9 @@ def preview_of(rows, dashboard, ram_mib=RAM_BYTES // MIB):
         # reads the card as it is and counts its use less the screen reserve as the model's holding,
         # a bound (`launcher::fit::board_holding`), since a switch unloads the model.
         card, free = board["memory_total_mib"], board["memory_free_mib"]
-        held = max(0, card - free - max(1024, card // 16))
+        held = board.get("model_share_mib")
+        if held is None:
+            held = max(0, card - free - max(1024, card // 16))
     available = min(free + (held or 0), card)
     context = row["context"]
     kv = context // TOKENS_PER_KV_MIB
@@ -1396,7 +1398,10 @@ def build():
     wddm = copy.deepcopy(running)
     board = wddm["gpu"]
     board.update({"memory_total_mib": DEMO_GPU_MIB, "memory_used_mib": 30_822,
-                  "memory_free_mib": DEMO_GPU_MIB - 30_822, "model_memory_mib": None, "model_rss_mib": None})
+                  "memory_free_mib": DEMO_GPU_MIB - 30_822, "model_memory_mib": None, "model_rss_mib": None,
+                  # The daemon attributes the share the launch's load took (`gpu::model_share`).
+                  "model_share_mib": 28_500, "model_share_source": "load_rise",
+                  "model_ram_share_mib": 25_000, "model_ram_share_source": "load_rise"})
     board.pop("processes", None)
     wddm = demo_dashboard(with_models(wddm, windows_rows))
     wddm["models"]["roles"] = {}

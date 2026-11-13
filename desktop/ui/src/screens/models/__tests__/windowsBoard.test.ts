@@ -17,12 +17,13 @@ async function windowsItems() {
 }
 
 describe('a model that runs on a board that attributes no memory to it', () => {
-  it('serves the budget of the card less the screen reserve and names no holding', async () => {
+  it('serves the budget of the free card and the share the daemon attributed, and names no holding', async () => {
     const { dashboard } = await windowsItems();
     expect(dashboard.gpu?.model_pid).not.toBeNull();
     expect(dashboard.gpu?.model_memory_mib).toBeNull();
-    // 32607 MiB less a sixteenth of it: the share the desktop and the other programs are counted with.
-    expect(dashboard.models.fit_machine?.gpu_budget_mib).toBe(32_607 - 2037);
+    // What is free, plus the share the running launch's load took (`gpu::model_share`), which a
+    // switch gives back.
+    expect(dashboard.models.fit_machine?.gpu_budget_mib).toBe((dashboard.gpu?.memory_free_mib ?? 0) + 28_500);
     expect(dashboard.models.fit_machine?.gpu_held_by_model_mib).toBeNull();
   });
 

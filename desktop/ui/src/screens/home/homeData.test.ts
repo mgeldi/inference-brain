@@ -58,6 +58,18 @@ describe('the GPU memory of the scenarios', () => {
     expect(gpuMemoryOf({ ...base, gpu })?.modelUnknown).toBe(true);
     expect(gpuMemoryOf({ ...base, gpu: { ...gpu, model_memory_mib: 0 } })?.modelUnknown).toBe(false);
   });
+
+  it('draws the share the daemon attributed when the driver lists no per-process memory (WDDM)', async () => {
+    // "Still nothing is blue": under WDDM the board names the model's process and no memory of it;
+    // the daemon attributes the rise of the launch's load, and the model's part is that figure.
+    const { dashboard } = await loadScenario('ready');
+    const base = dashboard ?? failure();
+    const gpu = { ...(base.gpu ?? failure()), model_memory_mib: null, model_rss_mib: null, model_share_mib: 15_000, model_share_source: 'load_rise' as const };
+    const memory = gpuMemoryOf({ ...base, gpu });
+    expect(memory).toMatchObject({ usedMib: 17408, modelMib: 15_000, modelUnknown: false, othersMib: 2408 });
+    // A share past the use is clamped to it: the parts never add up to more than the head figure.
+    expect(gpuMemoryOf({ ...base, gpu: { ...gpu, model_share_mib: 40_000 } })).toMatchObject({ modelMib: 17408, othersMib: 0 });
+  });
   it('splits the card into the model and the rest while a model runs', async () => {
     const { dashboard } = await loadScenario('ready');
     const memory = gpuMemoryOf(dashboard ?? failure());

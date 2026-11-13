@@ -102,7 +102,6 @@ export function MemoryCard({ gpu, gpuName, pools, hasModel, context, showContext
             summary={t('home.memory.gpuSummary', { used: gb(gpu.usedMib), total: gb(gpu.totalMib) })}
           />
         )}
-        {hasModel && gpu?.modelUnknown === true ? <Note>{t('home.memory.modelGpuUnknown')}</Note> : null}
         {pools.ram === null
           ? installedMib === null
             ? null

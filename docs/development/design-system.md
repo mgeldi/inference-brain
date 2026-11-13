@@ -638,6 +638,7 @@ Radix exposes states as attributes; style those, not classes: `data-[state=open]
 - **Legend:** 8 px swatches (radius 2) + label (12 `fg-2`) + value (tabular `fg`, right). One column in the rail, two columns in the side panel.
 - **Verdict** (estimates): `lg` box on `surface` with glyph + 13 / 500 statement + right meta: `ready` “Fits on the GPU · 3.9 GB to spare”, `half` “Fits, partly in system memory · slower”, `failed` “Does not fit · 1.1 GB over” (the over part is a `mem-over` segment and the rail rescales to the total).
 - `role="img"` with an `aria-label` that reads the numbers; the legend repeats them as text.
+- **A loaded model is always `mem-weights`.** Its share of the card and of system memory is the daemon's `model_share_mib` / `model_ram_share_mib` (the host's per-process figure, else the rise of the launch's load, else its estimate), so the sidebar meter, the Home memory card and the model page draw the same model part, and "Other apps" is the use less it (less a loan). The head figure, the segments and "Fits · X free" are one sum. No sentence about the driver stands in for the model's part.
 
 ### Fit bar
 - Placement of a whole model: GPU portion (`mem-weights`) then RAM portion (`mem-offload`, or `mem-over` when this engine cannot run it), 6 px, radius 3, track `mem-free`.

@@ -11,6 +11,7 @@ use crate::backend_kind::BackendKind;
 use crate::context_probe::ContextProbeManager;
 use crate::gpu::GpuCollector;
 use crate::gpu::lease_holder::{LeaseOwner, mark_borrowers};
+use crate::gpu::model_share::ShareReading;
 use crate::http_lite::HttpError;
 use crate::model_history::ModelHistory;
 use crate::platform::machine::ModelFiles;
@@ -191,6 +192,47 @@ fn publish_reads(
     model_fit::apply_fit(published, ram_total_bytes, commit_free_mib);
 }
 
+/// Writes the running model's share into the board this pass publishes (`gpu::model_share`):
+/// measured against the supervisor's baseline of the launch, with the running row's own estimate
+/// (`fit.split`, the parts the model list placed) as the last resort.
+fn attribute_share(
+    supervisor: &mut Supervisor,
+    published: &PublishedSnapshot,
+    process: &ObservedProcess,
+    gpu: &mut GpuDto,
+    ram_used_mib: Option<u64>,
+) {
+    let split = published
+        .status
+        .model
+        .as_deref()
+        .and_then(|key| published.models.models.iter().find(|row| row.key == key))
+        .and_then(|row| row.fit.as_ref())
+        .and_then(|fit| fit.split.as_ref());
+    let on_card = split.map(|split| {
+        [
+            split.weights_gpu_mib,
+            split.kv_mib,
+            split.projector_mib,
+            split.overhead_mib,
+        ]
+        .into_iter()
+        .flatten()
+        .sum::<u64>()
+    });
+    supervisor.attribute_model_share(
+        gpu,
+        ShareReading {
+            generation: process.generation,
+            ready: process.ready,
+            ram_used_mib,
+            estimate_card_mib: on_card,
+            estimate_ram_mib: split.and_then(|split| split.weights_ram_mib),
+            ..ShareReading::default()
+        },
+    );
+}
+
 /// What the board sample says for one point of the telemetry ring: the utilisation, the power and
 /// the running energy counter. A sample that is not a board — the pending one, a board that could
 /// not be read — says nothing, and each field stays the `null` the ring writes for an unknown.
@@ -276,9 +318,9 @@ impl ControlPlane {
         self.host_cpu
             .lock_recover()
             .observe(process.generation, Instant::now());
-        let reads = self.read_backend(&process, sensors);
-        let commit_free_mib = (self.host_memory)().commit_free_mib;
-        let Some(guard) = supervisor.try_lock_recover() else {
+        let mut reads = self.read_backend(&process, sensors);
+        let host = (self.host_memory)();
+        let Some(mut guard) = supervisor.try_lock_recover() else {
             return;
         };
         if !process.still_runs_in(&guard) {
@@ -290,6 +332,13 @@ impl ControlPlane {
         if !process.is_published(&published) {
             return;
         }
+        attribute_share(
+            &mut guard,
+            &published,
+            &process,
+            &mut reads.gpu,
+            host.used_mib,
+        );
         let slot_speeds = self.track_requests(&mut published, &process, &reads);
         self.follow_request_history(&published, process.generation);
         self.account_energy(&mut published, &process, &reads, &model_history);
@@ -299,7 +348,7 @@ impl ControlPlane {
             reads,
             recorded_peak,
             self.ram_total_bytes,
-            commit_free_mib,
+            host.commit_free_mib,
         );
         self.observed
             .store(true, std::sync::atomic::Ordering::Release);

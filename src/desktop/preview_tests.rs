@@ -281,6 +281,7 @@ fn board(total: u64, free: u64, model: Option<Pid>, held: Option<u64>) -> BoardM
         memory_free_mib: Some(free),
         model_pid: model,
         model_memory_mib: held,
+        model_share_mib: None,
     }
 }
 
@@ -1187,4 +1188,20 @@ fn the_window_samples_the_board_the_daemon_attributed() {
     }))
     .expect("a dashboard document");
     assert_eq!(pending.gpu_memory(), BoardMemory::default());
+}
+
+#[test]
+fn the_share_the_daemon_attributed_is_what_the_model_holds() {
+    // Under WDDM the daemon attributes the model's share from the rise of its load
+    // (`gpu::model_share`): the preview counts that as the model's, so "other programs" is the use
+    // less it, as the sidebar draws it.
+    let view = DashboardView::from_json(&serde_json::json!({
+        "gpu": {"available": true, "memory_total_mib": 32_607, "memory_used_mib": 30_619,
+                "memory_free_mib": 1_569, "model_pid": 4_242, "model_memory_mib": null,
+                "model_share_mib": 27_000, "model_share_source": "load_rise"}
+    }))
+    .expect("a dashboard document");
+    let machine = MachineMemory::sample(&view.gpu_memory());
+    assert_eq!(machine.gpu_held_by_model_mib, Some(27_000));
+    assert_eq!(machine.available_mib(), Some(28_569));
 }

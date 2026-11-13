@@ -30,12 +30,13 @@ const PARTS: readonly { readonly part: RailPart; readonly kind: RailKind; readon
 function segmentsOf(rail: RailModel, i18n: I18n): readonly RailSegment[] {
   const { t, format } = i18n;
   // With no estimate there are no parts of the launch to draw: a row of 0,0 would read as a figure.
-  const shown = (part: RailPart): boolean => (part === 'over' ? rail.parts.over > 0 : rail.totalMib !== null || part === 'other');
+  // A running model without an estimate is drawn by its share of the card: the model and the rest.
+  const shown = (part: RailPart): boolean =>
+    part === 'over' ? rail.parts.over > 0 : rail.totalMib !== null || part === 'other' || (part === 'weights' && rail.modelMib !== null);
   return PARTS.filter(({ part }) => shown(part)).map(({ part, kind, label }) => ({
     kind,
     amount: rail.drawn[part] / MIB_PER_GIB,
-    // While this model runs and the host names none of its memory, the card's use is not "other programs".
-    label: t(part === 'other' && rail.inUseMib !== null ? 'modelDetail.rail.inUse' : `modelDetail.rail.${label}`),
+    label: t(`modelDetail.rail.${label}`),
     valueText: format.number(rail.parts[part] / MIB_PER_GIB, 1),
   }));
 }
@@ -115,9 +116,9 @@ function planWords(rail: RailModel, plan: NonNullable<RailModel['plan']>, i18n: 
     state: plan.verdict === 'gpu' ? 'ready' : 'half',
     statement: plan.ramMib > 0 ? t('modelDetail.rail.plan', { card, ram: gbFromMib(i18n, plan.ramMib) }) : t('modelDetail.rail.planCard', { card }),
     meta:
-      rail.inUseMib === null
+      rail.modelMib === null
         ? null
-        : t('modelDetail.rail.inUseMeta', { used: gbFromMib(i18n, rail.inUseMib), total: gbFromMib(i18n, rail.capacityMib ?? 0) }),
+        : t('modelDetail.rail.holdsMeta', { model: gbFromMib(i18n, rail.modelMib), total: gbFromMib(i18n, rail.capacityMib ?? 0) }),
     reason: null,
   };
 }
@@ -126,7 +127,7 @@ function Pools({ rail }: { readonly rail: RailModel }) {
   const i18n = useI18n();
   const { t, format } = i18n;
   const known = rail.totalMib !== null;
-  const measured = !known && rail.inUseMib !== null;
+  const measured = !known && rail.modelMib !== null;
   const capacity = rail.capacityMib;
   const gpuSummary =
     capacity === null || !(known || measured)
@@ -146,25 +147,35 @@ function Pools({ rail }: { readonly rail: RailModel }) {
       <div>
         <MemoryRail
           pool={rail.ram.totalMib === null ? t('modelDetail.rail.ram', { size: DASH }) : t('modelDetail.rail.ram', { size: gbFromMib(i18n, rail.ram.totalMib) })}
-          used={known ? format.number(0, 1) : DASH}
+          used={rail.ram.modelMib > 0 ? format.number(rail.ram.modelMib / MIB_PER_GIB, 1) : known ? format.number(0, 1) : DASH}
           capacityText={t('unit.gigabyte')}
           capacity={(rail.ram.totalMib ?? 0) / MIB_PER_GIB}
           segments={[
+            ...(rail.ram.modelMib > 0
+              ? [
+                  {
+                    kind: 'weights' as const,
+                    amount: rail.ram.modelMib / MIB_PER_GIB,
+                    label: t('modelDetail.rail.weights'),
+                    valueText: format.number(rail.ram.modelMib / MIB_PER_GIB, 1),
+                  },
+                ]
+              : []),
             {
               kind: 'other',
               amount: rail.ram.otherMib / MIB_PER_GIB,
-              label: t(rail.ram.inUse ? 'modelDetail.rail.inUse' : 'modelDetail.rail.other'),
+              label: t('modelDetail.rail.other'),
               valueText: format.number(rail.ram.otherMib / MIB_PER_GIB, 1),
             },
           ]}
-          summary={t(rail.ram.inUse ? 'modelDetail.rail.ramSummaryInUse' : 'modelDetail.rail.ramSummary', {
+          summary={t('modelDetail.rail.ramSummary', {
             total: rail.ram.totalMib === null ? DASH : gbFromMib(i18n, rail.ram.totalMib),
             other: gbFromMib(i18n, rail.ram.otherMib),
           })}
           legend={false}
         />
         <p className="mt-2 mb-0 text-xs text-fg-3">
-          {t(rail.ram.inUse ? 'modelDetail.rail.ramInUse' : 'modelDetail.rail.ramOther', { size: gbFromMib(i18n, rail.ram.otherMib) })}
+          {t('modelDetail.rail.ramOther', { size: gbFromMib(i18n, rail.ram.otherMib) })}
         </p>
       </div>
     </>

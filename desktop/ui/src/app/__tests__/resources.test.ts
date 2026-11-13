@@ -78,6 +78,23 @@ describe('the meter of the sidebar', () => {
     });
     expect(resourcesOf(measured, product).ram?.modelKnown).toBe(true);
   });
+  it('draws the attributed share as the model’s where the host lists no per-process memory (WDDM)', () => {
+    const wddm = of((dashboard) => {
+      if (dashboard.gpu === null) throw new Error('board fixture');
+      dashboard.gpu.model_pid = 4242;
+      dashboard.gpu.model_memory_mib = null;
+      dashboard.gpu.model_rss_mib = null;
+      dashboard.gpu.model_share_mib = 15 * MIB;
+      dashboard.gpu.model_share_source = 'load_rise';
+      dashboard.gpu.model_ram_share_mib = 4 * MIB;
+      dashboard.gpu.model_ram_share_source = 'load_rise';
+      dashboard.host = { cpu_power_w: null, cpu_source: null, memory_total_mib: 94208, memory_used_mib: 20 * MIB };
+    });
+    const resources = resourcesOf(wddm, product);
+    // 17 GB in use: 15 the model's, 2 the other programs'; the head figure and the parts are one sum.
+    expect(resources.gpu).toEqual(pool(17, 32, 15, 2));
+    expect(resources.ram).toEqual(pool(20, 92, 4, 16));
+  });
   it('splits the card into the model and the other programs, as the board reports them', () => {
     const gpu = resourcesOf(ready, product).gpu;
 
@@ -179,13 +196,16 @@ describe('the meter of the sidebar', () => {
     expect(isTight(resourcesOf(board(31 * MIB, MIB), product).gpu)).toBe(true);
   });
 
-  it('is not tight on a board that names the model and attributes no memory to it', async () => {
+  it('is not tight on a WDDM board the engine fills, and draws the model by the share the daemon attributed', async () => {
     // `windows`: the installed daemon's board on Windows, `nvidia-smi` under WDDM, with the card
-    // filled by the Strata engine that runs. The sidebar said "Tight: only 1.8 GB free".
+    // filled by the Strata engine that runs. The sidebar said "Tight: only 1.8 GB free", and later
+    // drew the engine's memory grey ("Still nothing is blue").
     const windows = dashboardOf(await loadScenario('windows'));
     const gpu = resourcesOf(windows, product).gpu;
     expect(fillOf(gpu)).toBeGreaterThan(TIGHT_FILL);
-    expect(gpu?.modelKnown).toBe(false);
+    expect(gpu?.modelKnown).toBe(true);
+    expect(gpu?.modelGb).toBeCloseTo(28_500 / MIB, 10);
+    expect(gpu?.otherGb).toBeCloseTo((30_822 - 28_500) / MIB, 10);
     expect(isTight(gpu)).toBe(false);
   });
 

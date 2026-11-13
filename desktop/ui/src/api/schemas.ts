@@ -605,6 +605,16 @@ export const GpuSchema = z.looseObject({
   model_disk_only_mib: maybe(num),
   approval_pid: maybe(num),
   approval_memory_mib: maybe(num),
+  /**
+   * The running model's share of the card as the daemon attributed it (`gpu::model_share`): the
+   * reported figure, else the rise of this launch's load, else its estimate; `null` with no model.
+   */
+  model_share_mib: maybe(num),
+  /** Where `model_share_mib` came from. */
+  model_share_source: word(['reported', 'load_rise', 'estimate'] as const),
+  /** The same of system memory. */
+  model_ram_share_mib: maybe(num),
+  model_ram_share_source: word(['reported', 'load_rise', 'estimate'] as const),
   throttle: list(str),
   energy_mj: maybe(num),
   processes: list(

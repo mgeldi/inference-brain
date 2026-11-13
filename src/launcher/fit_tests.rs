@@ -1246,6 +1246,7 @@ fn board(model_pid: Option<u32>, model_memory_mib: Option<u32>) -> GpuDto {
         model_disk_only_mib: None,
         approval_pid: None,
         approval_memory_mib: None,
+        share: crate::protocol::gpu::ModelShareDto::default(),
         graphics_clock_mhz: None,
         memory_clock_mhz: None,
         throttle: None,

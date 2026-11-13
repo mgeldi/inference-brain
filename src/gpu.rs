@@ -36,7 +36,7 @@ use crate::platform::gpu::nvml::{self, NvmlSample};
 use crate::platform::host::{CardMemory, GpuError, GpuProbe};
 use crate::platform::machine::ModelFiles;
 use crate::platform::process::{OwnedProcess, output_too_large};
-use crate::protocol::gpu::{GpuBoardDto, GpuDto, GpuProcessDto, GpuUnavailableDto};
+use crate::protocol::gpu::{GpuBoardDto, GpuDto, GpuProcessDto, GpuUnavailableDto, ModelShareDto};
 use crate::protocol::to_json;
 use crate::sync::LockExt;
 use crate::units::{Mib, Pid, saturating_u32};
@@ -585,6 +585,7 @@ fn sample_dto(
         model_disk_only_mib: mapping.map(|read| read.disk_only),
         approval_pid,
         approval_memory_mib: memory_for_pid(apps, approval_pid),
+        share: ModelShareDto::default(),
         graphics_clock_mhz: gpu.graphics_clock_mhz,
         memory_clock_mhz: gpu.memory_clock_mhz,
         throttle: gpu.throttle_mask.map(nvml::throttle_reasons),
@@ -976,6 +977,7 @@ pub(crate) fn wait_for_memory_return(
 }
 
 pub(crate) mod lease_holder;
+pub(crate) mod model_share;
 mod query_ladder;
 pub(crate) mod settle;
 
@@ -986,6 +988,8 @@ pub(crate) use query_ladder::{answer_energy_mj, inventory_csv};
 
 #[cfg(test)]
 mod card_memory_tests;
+#[cfg(test)]
+mod model_share_tests;
 #[cfg(test)]
 mod smi_tests;
 

@@ -193,14 +193,15 @@ function kindOf(status: Status): LiveKind {
 
 /**
  * Whether the running model holds memory on the card. The board names it where it can; under WDDM
- * (Windows) it names the model's process and no memory of it, and the daemon bounds that holding by
- * the card's use less the screen reserve (`launcher::fit::board_holding`). Its budget is the free
+ * (Windows) it names the model's process and no memory of it; the daemon then attributes the share
+ * its load took (`model_share_mib`), and without one bounds that holding by the card's use less the screen reserve (`launcher::fit::board_holding`). Its budget is the free
  * memory plus that holding, so the budget above what is free is the model's share.
  */
 export function modelOnGpu(dashboard: Dashboard): boolean {
   const gpu = dashboard.gpu;
   if (gpu === null) return false;
   if (gpu.model_memory_mib !== null) return gpu.model_memory_mib > 0;
+  if (gpu.model_share_mib !== null) return gpu.model_share_mib > 0;
   const budget = dashboard.fit_machine?.gpu_budget_mib ?? null;
   return gpu.model_pid !== null && budget !== null && gpu.memory_free_mib !== null && budget > gpu.memory_free_mib;
 }

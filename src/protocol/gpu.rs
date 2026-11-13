@@ -72,6 +72,10 @@ impl GpuDto {
             memory_free_mib: self.memory_free_mib(),
             model_pid: self.model_pid(),
             model_memory_mib: self.model_memory_mib().map(u64::from),
+            model_share_mib: self
+                .board()
+                .and_then(|board| board.share.model_share_mib)
+                .map(u64::from),
         }
     }
 
@@ -113,6 +117,9 @@ pub(crate) struct BoardMemory {
     pub memory_free_mib: Option<u64>,
     pub model_pid: Option<Pid>,
     pub model_memory_mib: Option<u64>,
+    /// The model's share of the card as the daemon attributed it (`gpu::model_share`): the
+    /// reported figure, else the rise of this launch's load, else its estimate.
+    pub model_share_mib: Option<u64>,
 }
 
 /// A board that was read. `cached` says the sample is the one a request up to a second ago
@@ -156,6 +163,10 @@ pub(crate) struct GpuBoardDto {
     pub model_disk_only_mib: Option<u32>,
     pub approval_pid: Option<Pid>,
     pub approval_memory_mib: Option<u32>,
+    /// The running model's share of the card and of system memory, with where each came from
+    /// (`gpu::model_share`); every key absent while no model runs.
+    #[serde(flatten)]
+    pub share: ModelShareDto,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub graphics_clock_mhz: Option<u32>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -170,6 +181,31 @@ pub(crate) struct GpuBoardDto {
     /// well as compute ones, so only its samples carry the key.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub processes: Option<Vec<GpuProcessDto>>,
+}
+
+/// The running model's share of the card (`model_share_mib`) and of system memory
+/// (`model_ram_share_mib`), each with its source. Set by the control plane's observer, never by
+/// the collector; a key is absent when there is no model or no figure to attribute.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize)]
+pub(crate) struct ModelShareDto {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub model_share_mib: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub model_share_source: Option<ShareSource>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub model_ram_share_mib: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub model_ram_share_source: Option<ShareSource>,
+}
+
+/// Where a share came from: the host's per-process figure, the rise of the launch's load, or the
+/// launch's estimate.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub(crate) enum ShareSource {
+    Reported,
+    LoadRise,
+    Estimate,
 }
 
 /// One process holding device memory.

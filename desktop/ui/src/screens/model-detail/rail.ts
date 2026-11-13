@@ -35,11 +35,11 @@ export interface RailModel {
   /** The served need of the saved row, where the preview has no estimate; `null` otherwise. */
   readonly plan: RailPlan | null;
   /**
-   * What the card has in use now, measured, while this model runs, the host names no memory of
-   * its own and the preview has no estimate: its part is at most this, and the rest of it is not
-   * "other programs". `null` otherwise.
+   * The running model's share of the card, measured or attributed by the daemon, where the preview
+   * has no estimate: drawn as the model's part, and the rest of the card's use as other programs.
+   * `null` otherwise.
    */
-  readonly inUseMib: number | null;
+  readonly modelMib: number | null;
   /** The estimate of the launch alone, or `null` when it says nothing. */
   readonly totalMib: number | null;
   /** What other programs hold on the card. */
@@ -50,8 +50,8 @@ export interface RailModel {
   /** The amounts the segments are drawn with: the part past the card is carved out of the end. */
   readonly drawn: Readonly<Record<RailPart, number>>;
   readonly verdict: VerdictModel;
-  /** The host's memory: `otherMib` is all of its use, and `inUse` says that use holds a running model's part. */
-  readonly ram: { readonly totalMib: number | null; readonly otherMib: number; readonly inUse: boolean };
+  /** The host's memory: the running model's share of it (`0` when none runs) and the other programs' part. */
+  readonly ram: { readonly totalMib: number | null; readonly modelMib: number; readonly otherMib: number };
 }
 
 const NONE: Readonly<Record<RailPart, number>> = { weights: 0, cache: 0, engine: 0, other: 0, over: 0 };
@@ -76,12 +76,13 @@ export function planOf(row: Pick<ModelRow, 'fit'>): RailPlan | null {
 export interface RailContext {
   readonly plan: RailPlan | null;
   /**
-   * What the card has in use now, when this model runs and the board names none of its memory
-   * (`nvidia-smi` under WDDM): the rail draws that use as "In use". `null` otherwise.
+   * While this model runs, the card's use and the model's share of it, the figures the sidebar meter
+   * draws (`gpuMemoryOf`): the daemon's attribution, so the share is a figure under WDDM too. `null`
+   * while it does not run.
    */
-  readonly inUseMib: number | null;
-  /** A model runs and the host names none of its system memory: the host's use is not "other programs" alone. */
-  readonly ramInUse: boolean;
+  readonly card: { readonly usedMib: number; readonly modelMib: number } | null;
+  /** While this model runs, its share of system memory (`modelRamMibOf`); `0` otherwise. */
+  readonly ramModelMib: number;
   /**
    * The host's memory on the live dashboard, the figures the sidebar meter says: the rail's system
    * memory reads these when they are there, so one figure has one value. `null` falls back to the preview's.
@@ -89,13 +90,14 @@ export interface RailContext {
   readonly host?: { readonly totalMib: number; readonly usedMib: number } | null;
 }
 
-const NO_CONTEXT: RailContext = { plan: null, inUseMib: null, ramInUse: false };
+const NO_CONTEXT: RailContext = { plan: null, card: null, ramModelMib: 0 };
 
 function ramOf(preview: ProfilePreview, context: RailContext): RailModel['ram'] {
   const { ram } = preview;
-  if (context.host != null) return { totalMib: context.host.totalMib, otherMib: Math.max(0, context.host.usedMib), inUse: context.ramInUse };
-  const otherMib = ram.total_mib !== null && ram.free_mib !== null ? Math.max(0, ram.total_mib - ram.free_mib) : 0;
-  return { totalMib: ram.total_mib, otherMib, inUse: context.ramInUse };
+  const usedMib =
+    context.host != null ? Math.max(0, context.host.usedMib) : ram.total_mib !== null && ram.free_mib !== null ? Math.max(0, ram.total_mib - ram.free_mib) : 0;
+  const modelMib = Math.min(usedMib, Math.max(0, context.ramModelMib));
+  return { totalMib: context.host?.totalMib ?? ram.total_mib, modelMib, otherMib: usedMib - modelMib };
 }
 
 function verdictOf(preview: ProfilePreview): VerdictModel {
@@ -128,15 +130,17 @@ function carve(parts: Readonly<Record<RailPart, number>>, over: number): Readonl
 
 export function railOf(preview: ProfilePreview, context: RailContext = NO_CONTEXT): RailModel {
   const { estimate, gpu } = preview;
-  // The card's use stands in for the model only where there is no estimate. Beside an estimate that
-  // use holds this model's own part, which the preview already bounds (`held_by_model_mib`): adding
-  // it would count the model twice, so the other programs are what the preview leaves of the card.
-  const inUse = estimate.total_mib === null ? context.inUseMib : null;
+  // Without an estimate the running model is drawn by its share of the card's use, the rest of the
+  // use as other programs. Beside an estimate that use holds this model's own part, which the preview
+  // already counts as the model's (`held_by_model_mib`, the same share): adding it would count the
+  // model twice, so the other programs are what the preview leaves of the card.
+  const card = estimate.total_mib === null ? context.card : null;
+  const modelMib = card === null ? null : Math.min(card.usedMib, Math.max(0, card.modelMib));
   const verdict = verdictOf(preview);
-  const otherMib = inUse ?? otherOnCard(preview);
+  const otherMib = card === null || modelMib === null ? otherOnCard(preview) : card.usedMib - modelMib;
   const parts: Record<RailPart, number> =
     estimate.total_mib === null
-      ? { ...NONE, other: otherMib }
+      ? { ...NONE, weights: modelMib ?? 0, other: otherMib }
       : {
           weights: estimate.weights_mib ?? 0,
           cache: estimate.kv_mib ?? 0,
@@ -149,10 +153,10 @@ export function railOf(preview: ProfilePreview, context: RailContext = NO_CONTEX
   return {
     capacityMib: gpu.total_mib,
     plan: total === null ? context.plan : null,
-    inUseMib: inUse,
+    modelMib,
     totalMib: total,
     otherMib,
-    usedMib: (total ?? 0) + otherMib,
+    usedMib: (total ?? modelMib ?? 0) + otherMib,
     parts,
     drawn,
     verdict,

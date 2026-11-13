@@ -347,6 +347,7 @@ pub(crate) fn board_naming_no_memory(total_mib: u32, used_mib: u32) -> GpuDto {
         model_disk_only_mib: None,
         approval_pid: None,
         approval_memory_mib: None,
+        share: crate::protocol::gpu::ModelShareDto::default(),
         graphics_clock_mhz: None,
         memory_clock_mhz: None,
         throttle: None,

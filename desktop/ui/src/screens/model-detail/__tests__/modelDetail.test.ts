@@ -209,32 +209,35 @@ describe('rail_matches_the_preview_numbers', () => {
     expect(railOf(shown).otherMib).toBe(8768);
   });
 
-  it('says the served need of a model the preview cannot estimate, and the card in use while it runs', async () => {
-    // On the board of the `windows` scenario: a Strata pack keeps its experts in system
-    // memory, and `nvidia-smi` under WDDM names none of its memory.
+  it('draws a running model without an estimate by its share of the card, in the model colour', async () => {
+    // On the board of the `windows` scenario: a Strata pack keeps its experts in system memory, and
+    // `nvidia-smi` under WDDM names none of its memory; the daemon attributes the share its load took.
     const windows = await loadScenario('windows');
     if (windows.preview === null || windows.dashboard === null) throw new Error('the windows scenario has no preview');
     const swift = windows.dashboard.models.models.find((candidate) => candidate.key === 'strata-swift-1-5-iq3-s');
     if (swift === undefined) throw new Error('no Swift row');
     const plan = planOf(swift);
-    expect(plan).toEqual({ cardMib: 30_570, ramMib: 26_414, verdict: 'system' });
-    const rail = railOf(windows.preview, { plan, inUseMib: 30_822, ramInUse: true });
+    expect(plan).toEqual({ cardMib: 30_285, ramMib: 26_699, verdict: 'system' });
+    const rail = railOf(windows.preview, { plan, card: { usedMib: 30_822, modelMib: 28_500 }, ramModelMib: 25_000, host: { totalMib: 95_846, usedMib: 37_478 } });
     expect(rail.verdict).toEqual({ kind: 'unknown', why: 'no-estimate' });
     expect(rail.plan).toEqual(plan);
-    expect(rail.inUseMib).toBe(30_822);
-    expect(rail.ram.inUse).toBe(true);
-    // A board that names the model's memory has no unattributed use; an estimate the preview made
-    // wins over the plan.
-    expect(railOf(windows.preview, { plan, inUseMib: null, ramInUse: false }).inUseMib).toBeNull();
-    expect(railOf(preview('aster-35b-a3b'), { plan, inUseMib: 30_822, ramInUse: false }).plan).toBeNull();
+    expect(rail.modelMib).toBe(28_500);
+    expect(rail.parts.weights).toBe(28_500);
+    expect(rail.otherMib).toBe(2_322);
+    // The head figure is the use: the model's part and the other programs' part, one sum.
+    expect(rail.usedMib).toBe(30_822);
+    expect(rail.ram).toEqual({ totalMib: 95_846, modelMib: 25_000, otherMib: 12_478 });
+    // While it does not run there is no share; an estimate the preview made wins over the plan.
+    expect(railOf(windows.preview, { plan, card: null, ramModelMib: 0 }).modelMib).toBeNull();
+    expect(railOf(preview('aster-35b-a3b'), { plan, card: { usedMib: 30_822, modelMib: 28_500 }, ramModelMib: 0 }).plan).toBeNull();
   });
 
   it('does not add the running model’s own holding to its estimate (WIN-240)', () => {
     // The running NInfer page read "41,4 GB · Modell 19,0 · Gedächtnis 0,5 · Engine 2,0 · Belegt 19,9"
     // and "Passt · 8,3 GB frei": the card's use, which is this model, was drawn beside its estimate.
     const running: ProfilePreview = { ...preview('aster-35b-a3b'), gpu: { total_mib: 32_768, free_mib: 12_000, held_by_model_mib: 18_768 } };
-    const rail = railOf(running, { plan: null, inUseMib: 20_768, ramInUse: true });
-    expect(rail.inUseMib).toBeNull();
+    const rail = railOf(running, { plan: null, card: { usedMib: 20_768, modelMib: 18_768 }, ramModelMib: 0 });
+    expect(rail.modelMib).toBeNull();
     expect(rail.otherMib).toBe(2000);
     expect(rail.usedMib).toBe((running.estimate.total_mib ?? 0) + 2000);
     expect(rail.usedMib).toBeLessThanOrEqual(32_768);
@@ -243,8 +246,8 @@ describe('rail_matches_the_preview_numbers', () => {
   it('says the system memory the sidebar says, from the live host (WIN-244)', () => {
     // The Swift page read "Grau: belegt, 25,7 GB" from its preview while the sidebar said 36,6 / 93,6.
     const shown = preview('aster-35b-a3b');
-    const rail = railOf(shown, { plan: null, inUseMib: null, ramInUse: true, host: { totalMib: 95_846, usedMib: 37_478 } });
-    expect(rail.ram).toEqual({ totalMib: 95_846, otherMib: 37_478, inUse: true });
+    const rail = railOf(shown, { plan: null, card: null, ramModelMib: 0, host: { totalMib: 95_846, usedMib: 37_478 } });
+    expect(rail.ram).toEqual({ totalMib: 95_846, modelMib: 0, otherMib: 37_478 });
   });
 });
 

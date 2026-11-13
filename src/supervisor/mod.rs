@@ -25,6 +25,7 @@ use crate::backend_kind::BackendKind;
 use crate::backends::builds::EngineBuilds;
 use crate::config::Config;
 use crate::credentials::Keyring;
+use crate::gpu::model_share::{LaunchBaseline, ModelShare, ShareReading};
 use crate::launch::{LaunchCommand, LaunchRequest};
 #[cfg(all(test, unix))]
 use crate::launcher::{build_command, fallback_request};
@@ -37,6 +38,7 @@ use crate::platform::process::signal_pid;
 use crate::platform::process::{Output, Scope, Teardown};
 #[cfg(all(test, unix))]
 use crate::process_lifecycle::{configure_process_group, spawn_backend};
+use crate::protocol::gpu::GpuDto;
 use crate::protocol::preflight::PreflightFacts;
 use crate::protocol::status::TransitionPhase;
 use crate::raw_logs::RawLogStore;
@@ -155,6 +157,12 @@ pub(crate) struct Supervisor {
     #[cfg(unix)]
     writeback_notes: WritebackNotes,
     current_mode: Option<String>,
+    /// The free card memory and the machine's memory in use read just before the primary's last
+    /// spawn: what the observer measures the model's share against (`gpu::model_share`).
+    launch_baseline: LaunchBaseline,
+    /// The share of the card and of system memory the running launch's load took, kept from its
+    /// first ready reading; the observer writes it into each board it publishes.
+    model_share: ModelShare,
     next_primary_process_generation: Generation,
     /// The performance state: the session that samples the running model, the history its
     /// observations go to, the profile they are filed under, the electricity checkpoint, the
@@ -296,6 +304,8 @@ impl Supervisor {
             #[cfg(unix)]
             writeback_notes: WritebackNotes::default(),
             current_mode: None,
+            launch_baseline: LaunchBaseline::default(),
+            model_share: ModelShare::default(),
             next_primary_process_generation: Generation::from(1),
             performance: PerformanceState::new(model_history, hold),
             recovery: recovery::RecoveryState::new(),
@@ -551,6 +561,29 @@ impl Supervisor {
 
     pub(crate) fn current_pids(&self) -> (Option<Pid>, Option<Pid>) {
         (self.primary.pid(), self.approval.pid())
+    }
+
+    /// Writes the running model's share of the card and of system memory into `gpu`, measured
+    /// against the baseline of the primary's last spawn (`gpu::model_share`).
+    pub(crate) fn attribute_model_share(&mut self, gpu: &mut GpuDto, reading: ShareReading) {
+        let reading = ShareReading {
+            baseline: self.launch_baseline,
+            ..reading
+        };
+        self.model_share.attribute(gpu, &reading);
+    }
+
+    /// Reads the baseline of the spawn that follows: the card's free memory through the host's GPU
+    /// probe and the machine's memory in use. A reading that fails is `None`, never a zero.
+    fn read_launch_baseline(&mut self) {
+        let ram_used_mib = crate::platform::machine::host_memory().and_then(|memory| {
+            let available = memory.available_bytes?;
+            Some(memory.total_bytes.saturating_sub(available) / (1024 * 1024))
+        });
+        self.launch_baseline = LaunchBaseline {
+            card_free_mib: self.host.gpu.free_mib().ok().map(Mib::get),
+            ram_used_mib,
+        };
     }
 
     /// Records one stderr line of the model `qwen` (pid 42) in the raw logs.

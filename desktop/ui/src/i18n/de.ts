@@ -654,7 +654,6 @@ export const de: Catalog = {
       gpuUnit: '/ {total} GB',
       gpuSummary: '{used} von {total} GB Grafikspeicher belegt',
       gpuUnreadable: 'Die Grafikkarte ließ sich nicht auslesen, darum fehlt ihr Speicher.',
-      modelGpuUnknown: 'Der Treiber meldet keinen Grafikspeicher für diesen Modellprozess. Sein Anteil am Gesamtverbrauch ist unbekannt.',
       meterBarUnknown: '{pool}: {used} von {total} {unit} belegt; der Anteil des Modells ist unbekannt',
       unattributed: 'Belegt',
       legendModel: 'Modell',

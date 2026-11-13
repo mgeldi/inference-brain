@@ -5,7 +5,7 @@
 // a figure the daemon does not report stays absent and is never a zero, a difference that would go
 // under zero is `null`, and the meter never estimates what it was not given.
 import type { Dashboard, ProductSnapshot } from '../api';
-import { gpuMemoryOf, toGb, type GpuMemory, type Loan } from '../screens/home/homeData';
+import { gpuMemoryOf, modelRamMibOf, toGb, type GpuMemory, type Loan } from '../screens/home/homeData';
 
 /**
  * The fill from which a pool is *tight*: 92 % of its own size held by programs that are not the
@@ -113,13 +113,14 @@ function gpuPool(gpu: GpuMemory | null): ResourcePool | null {
 }
 
 /** The machine's memory: the daemon's whole-machine figures, the model's share from the board. */
-function ramPool(dashboard: Dashboard, installedMib: number | null, modelRssMib: number): ResourcePool | null {
+function ramPool(dashboard: Dashboard, installedMib: number | null): ResourcePool | null {
   const total = dashboard.host?.memory_total_mib ?? installedMib;
   const used = dashboard.host?.memory_used_mib ?? null;
+  const model = modelRamMibOf(dashboard);
   // A host that names a total and no use: the bar shows the model's part of it, which is measured,
   // and says no more (the start page's system rail does the same, F7).
-  const pool = poolOf(used, total, modelRssMib, used !== null);
-  const unknown = dashboard.gpu?.model_pid != null && dashboard.gpu.model_rss_mib === null;
+  const pool = poolOf(used, total, Math.max(0, model ?? 0), used !== null);
+  const unknown = dashboard.gpu?.model_pid != null && model === null;
   return pool === null ? null : { ...pool, modelKnown: !unknown };
 }
 
@@ -140,7 +141,7 @@ export function resourcesOf(dashboard: Dashboard, product: ProductSnapshot | nul
   const installed = product?.hardware.memory_bytes ?? null;
   return {
     gpu: gpuPool(gpu),
-    ram: ramPool(dashboard, installed === null || installed <= 0 ? null : Math.floor(installed / (1024 * 1024)), Math.max(0, dashboard.gpu?.model_rss_mib ?? 0)),
+    ram: ramPool(dashboard, installed === null || installed <= 0 ? null : Math.floor(installed / (1024 * 1024))),
     gpuName: gpuNameOf(dashboard),
     threads: product?.hardware.cpu_threads ?? null,
     cpuName: product?.hardware.cpu_name ?? null,

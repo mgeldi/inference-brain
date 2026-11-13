@@ -187,9 +187,14 @@ pub(crate) fn row_memory(
 /// reports no per-process allocation) at most the card's use less the screen reserve
 /// ([`screen_reserve::floor_mib`]). The reserve is the share the desktop and the other programs are
 /// counted with while the model's own figure is unknown, the share the recommendation leaves them
-/// on an empty card, so a row is judged against the card less it either way.
+/// on an empty card, so a row is judged against the card less it either way. Where the daemon
+/// attributed the model's share without a listed figure (`gpu::model_share`: the rise of its load),
+/// that share is the holding, the figure the window draws as the model's.
 pub(crate) fn board_holding(board: &BoardMemory) -> Holding {
-    match (board.model_memory_mib, board.model_pid) {
+    match (
+        board.model_memory_mib.or(board.model_share_mib),
+        board.model_pid,
+    ) {
         (Some(held), _) => Holding::Known(held),
         (None, Some(_)) => board.memory_total_mib.zip(board.memory_free_mib).map_or(
             Holding::Unreadable,
