@@ -5,6 +5,10 @@ use crate::testkit::TempDir;
 use std::fs;
 use std::time::Duration;
 
+/// How long a replacement is watched to show it neither finished nor failed while refused; well
+/// inside the 1.3 s that `replace` waits.
+const OBSERVATION: Duration = Duration::from_millis(150);
+
 #[test]
 fn a_reader_that_closes_the_target_soon_is_waited_out() {
     let temp = TempDir::new("fs-replace-reader");
@@ -12,13 +16,18 @@ fn a_reader_that_closes_the_target_soon_is_waited_out() {
     fs::write(&source, b"new").unwrap();
     fs::write(&target, b"old").unwrap();
     let reader = fs::File::open(&target).unwrap();
-    std::thread::scope(|scope| {
-        scope.spawn(move || {
-            std::thread::sleep(Duration::from_millis(100));
-            drop(reader);
-        });
-        replace(&source, &target).unwrap();
+    let result = std::thread::scope(|scope| {
+        let replacing = scope.spawn(|| replace(&source, &target));
+        // negative assertion: bounded observation window
+        std::thread::sleep(OBSERVATION);
+        assert!(
+            !replacing.is_finished(),
+            "a refused replacement is retried, not reported"
+        );
+        drop(reader);
+        replacing.join().unwrap()
     });
+    result.unwrap();
     assert_eq!(fs::read(&target).unwrap(), b"new");
     assert!(!source.exists());
 }
