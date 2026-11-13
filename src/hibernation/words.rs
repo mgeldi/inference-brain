@@ -14,18 +14,17 @@ pub(crate) enum RestoreMode {
     None,
     /// The conversation is exported into the archive before the unload and restored on wake.
     NativeCache,
-    /// The backend can export but this launch cannot: sleeping is not offered. It reads as
-    /// [`Self::None`] on the status document.
-    UnavailableNativeCache,
-    /// The model loads again from scratch.
+    /// The model loads again from scratch: the backend has no exporter, or this launch cannot
+    /// export (several slots, or an export it was not prepared for), and the policy's
+    /// `unsupported_backend` decides whether it sleeps (WIN-218).
     ColdReload,
 }
 
 impl RestoreMode {
-    /// The word of the status document: [`Self::UnavailableNativeCache`] is reported as `none`.
+    /// The word of the status document.
     pub(crate) const fn reported(self) -> &'static str {
         match self {
-            Self::None | Self::UnavailableNativeCache => "none",
+            Self::None => "none",
             Self::NativeCache => "native_cache",
             Self::ColdReload => "cold_reload",
         }
@@ -39,10 +38,7 @@ impl RestoreMode {
 
 impl fmt::Display for RestoreMode {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str(match self {
-            Self::UnavailableNativeCache => "unavailable_native_cache",
-            other => other.reported(),
-        })
+        f.write_str(self.reported())
     }
 }
 
@@ -107,12 +103,6 @@ mod tests {
                 "native_cache",
                 "native_cache",
                 true,
-            ),
-            (
-                RestoreMode::UnavailableNativeCache,
-                "none",
-                "unavailable_native_cache",
-                false,
             ),
             (RestoreMode::ColdReload, "cold_reload", "cold_reload", true),
         ] {

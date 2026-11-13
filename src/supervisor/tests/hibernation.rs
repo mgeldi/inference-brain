@@ -235,14 +235,17 @@ server.serve_forever()
                 .as_bool()
                 .unwrap()
         );
+        // The launch can no longer export into an accounted archive, so it sleeps as a backend
+        // without an exporter: the default policy unloads it, to be reloaded cold (WIN-218).
         assert_eq!(
             admission.target().unwrap().restore_mode,
-            crate::hibernation::RestoreMode::UnavailableNativeCache
+            crate::hibernation::RestoreMode::ColdReload
         );
         wait_quiet(&admission);
         *clock.lock_recover() = Duration::from_secs(180);
         owner.lock_recover().maintain_hibernation();
-        assert!(owner.lock_recover().primary.child.is_some());
+        assert!(owner.lock_recover().primary.child.is_none());
+        assert_eq!(admission.phase(), crate::hibernation::Phase::Sleeping);
         owner.lock_recover().shutdown();
         drop(owner);
     }
@@ -262,7 +265,8 @@ server.serve_forever()
                 model: FALLBACK_MODEL_KEY.into(),
                 preset: "balanced".into(),
                 port: Some(Port::from(1)),
-                extra_args: vec![],
+                // One slot: only such a launch exports its conversations (WIN-218).
+                extra_args: vec!["--parallel".into(), "1".into()],
             },
         )
         .unwrap();
@@ -334,7 +338,8 @@ server.serve_forever()
                 model: FALLBACK_MODEL_KEY.into(),
                 preset: "balanced".into(),
                 port: Some(Port::from(1)),
-                extra_args: vec![],
+                // One slot: only such a launch exports its conversations (WIN-218).
+                extra_args: vec!["--parallel".into(), "1".into()],
             },
         )
         .unwrap();

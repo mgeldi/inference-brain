@@ -16,10 +16,14 @@ Preferences live in `$XDG_CONFIG_HOME/inference-brain/hibernation.json`
 `INFERENCE_BRAIN_HIBERNATION_FILE` selects another private preferences file.
 The control API provides GET/POST `/hibernation`.
 
-Enabling the policy does not restart an already running model. An exporter that
-must be prepared at launch can remain blocked until the next explicit start or
-switch. A sleeping model is unloaded, not ready. Wake loads the exact selection
-and waits for available state restoration before forwarding inference.
+Enabling the policy does not restart an already running model. A launch whose
+exporter was not prepared at its start (the policy came on later) cannot keep
+its conversation until the next explicit start or switch; until then it sleeps
+as a backend without an exporter, as the policy's `unsupported_backend` says
+(`unload`, the default: unloaded after the idle time and loaded cold on the next
+request; `keep_loaded`: it stays loaded, and the status says why). A sleeping
+model is unloaded, not ready. Wake loads the exact selection and waits for
+available state restoration before forwarding inference.
 
 ## Activity and wake
 
@@ -39,7 +43,7 @@ avoid repeated prefix processing; it does not make loading instantaneous.
 
 | Adapter | Context across unload |
 | --- | --- |
-| llama.cpp | Matching native slot state, with a compatible single-slot launch |
+| llama.cpp | Matching native slot state, with a launch that states one slot (`-np 1`) |
 | Strata | Matching native KV/recurrent state with compatible engine/export support and a safe slot configuration |
 | vLLM, NInfer, FreeToken, PolyStrata | No native exporter in these adapters; reload and prefill, or keep loaded according to policy |
 
@@ -58,7 +62,17 @@ saving a wide pool was slow and large for state nothing can restore. Its switch
 cache is off as well: it neither saves nor restores slot state and is not
 staged, and no event says so at every switch. A launch that states no count,
 one slot, or llama.cpp's auto spelling (`-np -1`) keeps all of it, so a llama.cpp
-row without `-np` saves slot 0 of its four automatic slots on a switch. Unknown
+row without `-np` saves slot 0 of its four automatic slots on a switch.
+
+Hibernation's conversation export is narrower: it needs a launch that **runs**
+exactly one slot, because a sleep capture first proves through the engine's
+`/slots` that one idle slot exists. A llama.cpp launch without `-np`, or with
+its auto spelling, runs four, so it gets no slot-save path for the archive and
+sleeps as a backend without an exporter (`unsupported_backend`: by default an
+unload and a cold reload on the next request); its requests are never refused
+for the proof. Inference Brain does not add `-np 1` by itself: that would cut a
+default launch to one request at a time merely because sleeping was switched
+on. A row that wants its conversation kept across a sleep states `-np 1`. Unknown
 conversation formats, failed exports, and oversize state are reported as limits.
 Native validation may still require processing a new suffix. Exporting KV state
 does not persist process-local HTTP response/session IDs.

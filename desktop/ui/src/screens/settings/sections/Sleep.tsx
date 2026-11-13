@@ -17,6 +17,7 @@ import { SLASH_SEPARATOR, SPACE } from '../../../lib/symbols';
 import { describedBy, SetRow, SetSection } from '../layout';
 import { SwitchRow } from '../rows';
 import { DEFAULTS, GIB, IDLE_MINUTES, KEYS, MOST_SAVED, diskChoices, flag, setHibernation, text, withCurrent } from '../model';
+import { sleepNote, type SleepNote } from '../sleepNote';
 import { useRunAction, useSetting, type Setting } from '../useAction';
 
 export const SLEEP_ID = 'cache';
@@ -25,6 +26,19 @@ const MILLISECONDS_PER_MINUTE = 60_000;
 export const STEP_WRITE_MS = 450;
 
 type Policy = NonNullable<Status['hibernation']['policy']>;
+type Translate = ReturnType<typeof useI18n>['t'];
+
+/** The words of a note about the running model's sleep. */
+function noteText(note: SleepNote, t: Translate): string {
+  switch (note.kind) {
+    case 'cold':
+      return t('settings.sleep.idleCold', { model: note.model });
+    case 'kept':
+      return t('settings.sleep.idleKept', { model: note.model });
+    case 'blocked':
+      return t('settings.sleep.idleBlocked', { model: note.model, reason: note.reason });
+  }
+}
 
 /** Sleep when idle: the switch, and how long "idle" is. Each writes its own field and nothing else. */
 function IdleRow({ policy }: { readonly policy: Policy }) {
@@ -36,8 +50,13 @@ function IdleRow({ policy }: { readonly policy: Policy }) {
     value: String(value),
     label: t('settings.sleep.idleAfter', { time: format.duration(value * MILLISECONDS_PER_MINUTE) }),
   }));
-  // One answer per row: a refusal of either control wins over a note.
-  const message = [enabled.message, minutes.message].find((entry) => entry?.tone === 'error') ?? enabled.message ?? minutes.message;
+  const hibernation = useAppState((state) => state.dashboard?.status.hibernation ?? null);
+  const note = hibernation === null ? null : sleepNote(hibernation);
+  const noteMessage = note === null ? null : { tone: 'neutral' as const, text: noteText(note, t) };
+  // One answer per row: a refusal of either control wins over a note, and a note of the save
+  // over what the running model does.
+  const message =
+    [enabled.message, minutes.message].find((entry) => entry?.tone === 'error') ?? enabled.message ?? minutes.message ?? noteMessage;
   return (
     <SetRow id="sleep-idle" label={t('settings.sleep.idle')} description={t('settings.sleep.idleHint')} message={message}>
       <Select

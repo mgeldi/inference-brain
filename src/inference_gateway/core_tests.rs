@@ -959,7 +959,8 @@ pub(super) fn conversation(dir: &std::path::Path) -> ContextPrepared {
         },
         &crate::testkit::plan_of(&LaunchCommand {
             program: "/missing/native".into(),
-            args: vec![],
+            // One slot: a llama.cpp launch without `-np` runs four (WIN-218).
+            args: vec!["--parallel".into(), "1".into()],
             env: vec![],
             model_key: "fixture".into(),
             port: Port::from(1),

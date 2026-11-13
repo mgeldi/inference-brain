@@ -167,6 +167,10 @@ export const settings = {
     idleHint: 'Frees GPU memory when nobody asks. The next request wakes the model; loading still takes a while.',
     idleAfter: 'after {time}',
     idleTime: 'Idle time before sleeping',
+    idleCold:
+      '{model} sleeps by unloading: the next request loads it from the start, without its conversation. A conversation is kept only by an engine that can save it, started for one request at a time (llama.cpp: -np 1).',
+    idleKept: '{model} does not sleep: it cannot keep its conversation, and the policy keeps such a model loaded.',
+    idleBlocked: '{model} does not sleep right now: {reason}',
     saved: 'Saved conversations',
     savedHint: 'Older ones drop out when a limit is reached.',
     count: 'At most',

@@ -115,8 +115,11 @@ fn a_count_of_zero_or_one_is_a_single_slot_on_both_strata_kinds() {
             assert!(!single_slot(kind, items), "{} {items:?}", kind.as_str());
         }
     }
-    // The control: llama.cpp and NInfer keep their rules (a count of one, or none, is single).
-    assert!(single_slot(BackendKind::LlamaCpp, &[]));
+    // The control: a count of one is single on llama.cpp and NInfer, and none is single where the
+    // engine's own default is one slot (NInfer) but not on llama.cpp, whose default is four
+    // (WIN-218).
+    assert!(!single_slot(BackendKind::LlamaCpp, &[]));
+    assert!(single_slot(BackendKind::NInfer, &[]));
     assert!(single_slot(BackendKind::LlamaCpp, &["-np", "1"]));
     assert!(!single_slot(BackendKind::LlamaCpp, &["-np", "0"]));
     assert!(!single_slot(BackendKind::LlamaCpp, &["-np", "2"]));

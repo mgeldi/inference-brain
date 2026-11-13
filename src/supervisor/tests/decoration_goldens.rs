@@ -47,15 +47,15 @@ struct DecorationGolden {
 #[rustfmt::skip]
 const S1_LLAMA: &[&str] = &[
     "-m", "@root/models/test.gguf", "--alias", "llama-test", "-c", "153600", "-n", "32768", "-b",
-    "2048", "-ub", "1024", "-ctk", "q8_0", "-ctv", "q8_0", "-t", "15", "-tb", "15", "--port",
-    "8081", "--slot-save-path", "@disk/cache", "--metrics",
+    "2048", "-ub", "1024", "-ctk", "q8_0", "-ctv", "q8_0", "-np", "1", "-t", "15", "-tb", "15",
+    "--port", "8081", "--slot-save-path", "@disk/cache", "--metrics",
 ];
 
 #[rustfmt::skip]
 const S1_LLAMA_OWN: &[&str] = &[
     "-m", "@root/models/test.gguf", "--alias", "llama-test", "-c", "153600", "-n", "32768", "-b",
-    "2048", "-ub", "1024", "-ctk", "q8_0", "-ctv", "q8_0", "--slot-save-path", "@disk/own-slots",
-    "-t", "15", "-tb", "15", "--port", "8081", "--metrics",
+    "2048", "-ub", "1024", "-ctk", "q8_0", "-ctv", "q8_0", "-np", "1", "--slot-save-path",
+    "@disk/own-slots", "-t", "15", "-tb", "15", "--port", "8081", "--metrics",
 ];
 
 #[rustfmt::skip]
@@ -629,15 +629,27 @@ fn balanced(model: &str) -> LaunchRequest {
 
 // S1: the conversation slot path.
 
+/// The synthetic catalog with `llama-test` stating one slot: a llama.cpp launch without `-np`
+/// runs four, and only a launch of one slot exports its conversations (WIN-218).
+fn one_slot_catalog(world: &World) -> Config {
+    let mut config = catalog(world);
+    let args = &mut model_mut(&mut config, "llama-test").args;
+    args.extend(strings(&["-np", "1"]));
+    config
+}
+
 fn s1_rows() -> Vec<Row> {
     let cache_off = row("s1 llama", |world| {
-        let mut config = catalog(world);
+        let mut config = one_slot_catalog(world);
         config.settings.prompt_cache = false;
         config
     });
-    let builder_put_it = row("s1 llama, the builder put the slot path in", catalog);
+    let builder_put_it = row(
+        "s1 llama, the builder put the slot path in",
+        one_slot_catalog,
+    );
     let row_owns_it = row("s1 llama, the row owns the slot path", |world| {
-        let mut config = catalog(world);
+        let mut config = one_slot_catalog(world);
         let own = world.disk.join("own-slots").display().to_string();
         let args = &mut model_mut(&mut config, "llama-test").args;
         args.extend(strings(&["--slot-save-path", &own]));

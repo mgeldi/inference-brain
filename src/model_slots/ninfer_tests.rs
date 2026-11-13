@@ -577,11 +577,7 @@ fn an_ninfer_pool_gets_no_snapshot_no_cache_and_admits_every_lane() {
     assert!(!capabilities.prompt_cache);
 
     // What `remember_hibernation_launch` records for a backend without a native cache.
-    let restore_mode = if capabilities.conversation_cache {
-        RestoreMode::UnavailableNativeCache
-    } else {
-        RestoreMode::ColdReload
-    };
+    let restore_mode = RestoreMode::ColdReload;
     let clock = Arc::new(Mutex::new(Duration::ZERO));
     let read = clock;
     let admission = Hibernation::with_clock(

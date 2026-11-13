@@ -51,26 +51,29 @@ mod slot_launch {
 
     #[test]
     fn a_multi_slot_launch_gets_no_slot_save_path() {
-        for slot_args in [&["--parallel", "4"][..], &["-np", "2"][..]] {
+        // A stated pool, and the launches that state no count or llama.cpp's auto spellings:
+        // the server runs four slots for each, which is not the one slot a hibernation export
+        // can prove idle, so sleeping unloads them instead (WIN-218).
+        for slot_args in [
+            &["--parallel", "4"][..],
+            &["-np", "2"][..],
+            &[][..],
+            &["-np", "-1"][..],
+            &["--parallel=-1"][..],
+            &["--parallel", "auto"][..],
+        ] {
             let log = fallback_launch_under_hibernation(slot_args);
             assert!(
                 !log.contains("--slot-save-path"),
-                "{slot_args:?}: a worker pool is never given the single-slot snapshot path: {log}"
+                "{slot_args:?}: a launch of several slots is never given the single-slot snapshot path: {log}"
             );
         }
     }
 
     #[test]
     fn a_single_slot_launch_still_gets_the_slot_save_path() {
-        // One slot, none stated, and the auto spellings of llama.cpp (`-1`, a word): none states
-        // more than one slot, so the conversation gate reads them as the cache does.
-        for slot_args in [
-            &["--parallel", "1"][..],
-            &[][..],
-            &["-np", "-1"][..],
-            &["--parallel=-1"][..],
-            &["--parallel", "auto"][..],
-        ] {
+        // One slot, in either spelling: the conversation gate reads it as the cache does.
+        for slot_args in [&["--parallel", "1"][..], &["-np=1"][..]] {
             let log = fallback_launch_under_hibernation(slot_args);
             assert!(
                 log.contains("--slot-save-path"),

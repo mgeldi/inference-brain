@@ -227,8 +227,9 @@ fn the_prompt_cache_decision_for_a_launch_without_np_is_unchanged() {
             .unwrap()
     };
 
-    // Four slots are what the server will run, and the launch states none: it is still read as
-    // the one-slot launch the conversation cache can save, as it always was.
+    // Four slots are what the server will run, and the launch states none: it is not a pool by
+    // count, but it is not one slot either, so hibernation exports no conversation of it and its
+    // single-slot proof is never asked (WIN-218).
     let without = command(&[]);
     assert!(!crate::model_slots::launch_is_multi_slot(&without));
     let plan = LaunchPlan::from_built(
@@ -237,7 +238,7 @@ fn the_prompt_cache_decision_for_a_launch_without_np_is_unchanged() {
         without,
         LaunchRole::Preview,
     );
-    assert!(plan.facts().single_slot);
+    assert!(!plan.facts().single_slot);
     assert_eq!(plan.facts().slots.parallel_slots, None);
     assert_eq!(plan.facts().shape.effective_slots, Some(4));
 

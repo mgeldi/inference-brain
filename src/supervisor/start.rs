@@ -496,13 +496,15 @@ impl Supervisor {
     }
 
     /// Whether the launch exports its conversations: only behind the gateway, with a wake or
-    /// hibernation policy that needs them, on a backend that can, and not with several slots (the
-    /// plan's one reading of that, as the prompt cache has it).
+    /// hibernation policy that needs them, on a backend that can, and only when the launch runs
+    /// exactly one slot (the plan's one reading of that, as the conversation cache has it). A
+    /// llama.cpp launch without `-np` runs four slots: it gets no slot-save path for the archive,
+    /// and sleeping unloads it as the policy's `unsupported_backend` says (WIN-218).
     fn launch_keeps_conversations(&self, plan: &LaunchPlan) -> bool {
         self.sleep.has_gateway()
             && (self.sleep.policy_enabled() || self.sleep.automatic_wake())
             && plan.spec().caps.conversation_cache
-            && !plan.facts().slots.is_several()
+            && plan.facts().single_slot
     }
 
     /// Prepares the prompt cache of the launch `plan` describes (the plan decorated with what the

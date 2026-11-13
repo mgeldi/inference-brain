@@ -878,10 +878,12 @@ impl Supervisor {
             && self.current_prompt_cache.as_ref().is_some_and(|cache| {
                 cache.conversation_supported() && cache.preparation_error().is_none()
             });
+        // A launch whose engine cannot export its conversation as this launch runs (several slots,
+        // or an export the launch was not prepared for because the policy came on after it
+        // started) sleeps like a backend without an exporter: the policy's `unsupported_backend`
+        // decides, which by default unloads it and reloads it cold on the next request (WIN-218).
         let restore_mode = if native && usable {
             RestoreMode::NativeCache
-        } else if native {
-            RestoreMode::UnavailableNativeCache
         } else {
             RestoreMode::ColdReload
         };
@@ -893,9 +895,6 @@ impl Supervisor {
             restore_mode,
         };
         self.sleep.retarget(target);
-        if native && !usable {
-            self.sleep.set_blocked_reason("native cache export is unavailable for this launch; enable before the next explicit launch and use a qualified single-slot persistent cache directory".into());
-        }
     }
 
     /// The idle lifecycle at a maintenance tick: once the running model is ready, settle the

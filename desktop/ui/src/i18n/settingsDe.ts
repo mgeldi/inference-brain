@@ -169,6 +169,10 @@ export const settingsDe: Catalog['settings'] = {
       'Gibt GPU-Speicher frei, wenn niemand fragt. Die nächste Anfrage weckt das Modell; Laden dauert trotzdem eine Weile.',
     idleAfter: 'nach {time}',
     idleTime: 'Leerlaufzeit bis zum Schlafen',
+    idleCold:
+      '{model} schläft durch Entladen: Die nächste Anfrage lädt es von vorn, ohne sein Gespräch. Ein Gespräch behält nur eine Engine, die es sichern kann, gestartet für eine Anfrage auf einmal (llama.cpp: -np 1).',
+    idleKept: '{model} schläft nicht: Es kann sein Gespräch nicht sichern, und die Regel lässt ein solches Modell geladen.',
+    idleBlocked: '{model} schläft gerade nicht: {reason}',
     saved: 'Gesicherte Gespräche',
     savedHint: 'Ältere fallen heraus, wenn eine der Grenzen erreicht ist.',
     count: 'Höchstens',

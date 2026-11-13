@@ -134,7 +134,8 @@ fn conversation_supported(plan: &LaunchPlan) -> bool {
 #[test]
 fn single_slot_comes_from_plan_facts() {
     let cases: &[(BackendKind, &[&str], bool)] = &[
-        (BackendKind::LlamaCpp, &[], true),
+        // No `-np` is llama.cpp's auto count, four slots (WIN-218).
+        (BackendKind::LlamaCpp, &[], false),
         (BackendKind::LlamaCpp, &["--parallel", "1"], true),
         (BackendKind::LlamaCpp, &["-np=1"], true),
         (BackendKind::LlamaCpp, &["--parallel", "2"], false),

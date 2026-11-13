@@ -301,11 +301,19 @@ fn last_kv_switch(args: &[String], pooled: &[&str], separate: &[&str]) -> Option
 
 /// Whether `args` run exactly one slot, the shape the conversation cache can save and restore:
 /// the last parallel-slots option states the backend's single-slot value or a count of one, or
-/// there is none (the launch then runs its one default slot). A value that is not a number is not
-/// one slot. A count of one is one slot on every backend, however it spells zero (Strata's `0` and
-/// `1` both run one request at a time).
+/// there is none and the engine's own default is one slot. llama.cpp runs four slots when `-np`
+/// is absent (`default_when_absent`), so its launch without `-np` is not one slot: its runtime
+/// shows four slots, and the single-slot proof of a hibernation request would refuse every
+/// request (WIN-218). A value that is not a number is not one slot. A count of one is one slot on
+/// every backend, however it spells zero (Strata's `0` and `1` both run one request at a time).
 pub(crate) fn is_single_slot(args: &[String], capability: ParallelSlotsCapability) -> bool {
-    let mut parallel = Some(capability.single_slot_value);
+    let mut parallel = Some(
+        capability
+            .default_when_absent
+            .map_or(capability.single_slot_value, |default| {
+                u64::from(default.count)
+            }),
+    );
     let mut args = args.iter();
     while let Some(arg) = args.next() {
         if capability.flags.contains(&arg.as_str()) {
@@ -805,17 +813,8 @@ args = ["--parallel", "4"]
             assert!(launch_is_multi_slot(&command), "{key}");
 
             // The restore mode `remember_hibernation_launch` assigns when the backend has a
-            // native conversation cache but this launch cannot use it.
-            let restore_mode = if command.backend.capabilities().conversation_cache {
-                crate::hibernation::RestoreMode::UnavailableNativeCache
-            } else {
-                crate::hibernation::RestoreMode::ColdReload
-            };
-            let admission = admission_for(&command, restore_mode);
-            // The informational note `remember_hibernation_launch` leaves behind must not gate.
-            admission.set_blocked_reason(
-                "native cache export is unavailable for this launch".to_string(),
-            );
+            // native conversation cache but this launch cannot use it: a cold reload (WIN-218).
+            let admission = admission_for(&command, crate::hibernation::RestoreMode::ColdReload);
             let mut permits_held = Vec::new();
             for index in 0..permits {
                 let mut permit = admission.admit(command.port).unwrap();
@@ -826,7 +825,7 @@ args = ["--parallel", "4"]
                 permits_held.push(permit);
             }
             assert_eq!(admission.snapshot()["running_requests"], permits, "{key}");
-            assert_eq!(admission.snapshot()["restore_mode"], "none", "{key}");
+            assert_eq!(admission.snapshot()["restore_mode"], "cold_reload", "{key}");
         }
     }
 
