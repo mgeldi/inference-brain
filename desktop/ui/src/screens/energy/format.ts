@@ -13,6 +13,16 @@ function kwhDigits(kwh: number): number {
   return pick(Number(kwh.toFixed(first)));
 }
 
+/**
+ * Whether the graphics driver of this PC reports no energy counter: the board is read, and states no
+ * cumulative energy. Then no answer's energy can be measured here, and every screen that would show a
+ * per-answer figure says so in the same words (`energy.rates.noCounter`) — the Energy page and the
+ * model page alike (WIN-155).
+ */
+export function noEnergyCounter(gpu: { readonly available: boolean; readonly energy_mj?: number | null } | null | undefined): boolean {
+  return gpu?.available === true && gpu.energy_mj == null;
+}
+
 /** A quantity of energy: three digits under 1 kWh, two under 10 and one above, as a meter reads. */
 export function kwhText(kwh: number, i18n: I18n): string {
   return i18n.format.number(kwh, kwhDigits(kwh));

@@ -20,6 +20,7 @@ import { GoneCard } from '../home/StatusCards';
 import { ByModelCard } from './ByModelCard';
 import { ChartCard } from './ChartCard';
 import { EnergyHead } from './EnergyHead';
+import { noEnergyCounter } from './format';
 import { checkCustom, dateValue, periodOf, shift, type CustomError, type Period, type PeriodKind } from './period';
 import { PriceDialog } from './PriceDialog';
 import { RatesCard } from './RatesCard';
@@ -163,7 +164,7 @@ function EnergyView({ dashboard }: { readonly dashboard: Dashboard }) {
           <ChartCard period={period} history={page.history} />
           <Pair>
             <ByModelCard history={page.history} />
-            <RatesCard models={dashboard.models.models} noCounter={dashboard.gpu?.available === true && dashboard.gpu.energy_mj == null} />
+            <RatesCard models={dashboard.models.models} noCounter={noEnergyCounter(dashboard.gpu)} />
           </Pair>
         </div>
       )}

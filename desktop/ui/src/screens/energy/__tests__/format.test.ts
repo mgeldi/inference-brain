@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { ElectricityRate } from '../../../api/energy';
 import { createI18n } from '../../../i18n';
-import { energyText, kwhText, money, priceText, rateQualifiers, rateWords } from '../format';
+import { energyText, kwhText, money, noEnergyCounter, priceText, rateQualifiers, rateWords } from '../format';
 
 const en = createI18n('en');
 const de = createI18n('de');
@@ -103,5 +103,20 @@ describe('the qualifiers of a rate', () => {
     expect(rateWords(odd, en)).toEqual(['GPU only', '62% measured', 'approximate', 'few answers so far']);
     expect(rateQualifiers(odd, en)).toEqual(['62% measured', 'approximate', 'few answers so far']);
     expect(rateWords(odd, de)).toEqual(['nur GPU', expect.stringMatching(/^62\s?% gemessen$/) as unknown as string, 'ungefähr', 'erst wenige Antworten']);
+  });
+});
+
+describe('a PC whose driver reports no energy counter (WIN-155)', () => {
+  it('is a board that is read and states no cumulative energy, and nothing else', () => {
+    expect(noEnergyCounter({ available: true, energy_mj: null })).toBe(true);
+    expect(noEnergyCounter({ available: true })).toBe(true);
+    expect(noEnergyCounter({ available: true, energy_mj: 12 })).toBe(false);
+    expect(noEnergyCounter({ available: false, energy_mj: null })).toBe(false);
+    expect(noEnergyCounter(null)).toBe(false);
+  });
+
+  it('is said in one sentence, which the model page reads from the Energy page', () => {
+    expect(de.t('energy.rates.noCounter')).toContain('meldet keinen Energiezähler');
+    expect(en.t('energy.rates.noCounter')).not.toBe(en.t('modelDetail.cost.none'));
   });
 });
