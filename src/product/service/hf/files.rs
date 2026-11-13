@@ -17,9 +17,11 @@
 //!
 //! A file the hub gives **no SHA-256** for is listed with `sha256: None`, and the download refuses
 //! it: an LFS pointer's digest is what "verified" means here, and a git object id is a SHA-1, which
-//! is not offered as a substitute.
+//! is not offered as a substitute. The one exception is a small file of a model folder
+//! (`config.json`, `merges.txt`), which the hub keeps in git: it is downloaded only for a caller that
+//! states its SHA-256 (a shipped pair, whose curator recorded it), and the bytes must arrive as that.
 
-use super::download::is_downloadable_file;
+use super::download::{is_downloadable_file, is_folder_file};
 use super::text::plain_text;
 use super::{Endpoint, HfError, Hub, MAX_MODEL_BYTES};
 use crate::human;
@@ -97,6 +99,10 @@ pub(super) struct RepoFiles {
     pub(super) revision: Option<String>,
     /// The GGUF files of the repository a download accepts, smallest first, all of them.
     pub(super) files: Vec<HubFile>,
+    /// The files of a model folder (`download::is_folder_file`), which a one-button pair of an engine
+    /// that reads the Hugging Face layout downloads by name. Never listed to a person.
+    #[serde(skip)]
+    pub(super) folder: Vec<HubFile>,
 }
 
 /// The quant a machine fits, with the words that say why.
@@ -135,25 +141,38 @@ impl RepoFiles {
             licence_link_only: licence.is_link_only(),
             revision: info.revision(),
             files: info.gguf_files(),
+            folder: info.folder_files(),
         }
     }
 
-    /// The file the hub names `name`, if the repository has it.
+    /// The file the hub names `name`, if the repository has it: a GGUF file, or a file of its folder.
     pub(super) fn file(&self, name: &str) -> Option<&HubFile> {
-        self.files.iter().find(|file| file.path == name)
+        self.files
+            .iter()
+            .chain(&self.folder)
+            .find(|file| file.path == name)
     }
 
     /// The published SHA-256 of `name`, refused with the words the plan asks for when the hub
-    /// publishes none.
-    pub(super) fn checksum_of(&self, name: &str) -> Result<String, HfError> {
+    /// publishes none — except that a folder file the hub keeps in git (no published SHA-256)
+    /// takes `stated`, the digest the caller recorded for it.
+    pub(super) fn checksum_or(&self, name: &str, stated: Option<&str>) -> Result<String, HfError> {
         let file = self.file(name).ok_or_else(|| HfError::FileNotFound {
             repo: self.repo.clone(),
             file: name.to_owned(),
         })?;
-        file.sha256.clone().ok_or_else(|| HfError::NoChecksum {
-            repo: self.repo.clone(),
-            file: file.path.clone(),
-        })
+        let in_git = || {
+            stated
+                .filter(|_| is_folder_file(name) && !is_downloadable_file(name))
+                .map(str::to_ascii_lowercase)
+        };
+        file.sha256
+            .clone()
+            .or_else(in_git)
+            .ok_or_else(|| HfError::NoChecksum {
+                repo: self.repo.clone(),
+                file: file.path.clone(),
+            })
     }
 
     /// The licence rule, said in words: a card that records none blocks a download, and so does a
@@ -442,6 +461,16 @@ impl RepoInfo {
         }
         files.sort_by_key(|file| (file.bytes, file.path.clone()));
         files
+    }
+
+    /// The files of the model folder, as the hub lists them. A small one is kept in git and has no
+    /// published SHA-256 (`sha256: None`): only a caller that states the digest downloads it.
+    fn folder_files(&self) -> Vec<HubFile> {
+        self.siblings
+            .iter()
+            .filter(|sibling| is_folder_file(&sibling.rfilename))
+            .filter_map(Sibling::as_hub_file)
+            .collect()
     }
 }
 

@@ -42,7 +42,7 @@ use super::judge::PROCESSOR_GPU_LAYERS;
 use super::progress::{FailBecause, PartState, SetupPart, SetupProgress, SkipBecause};
 use super::setup::{Resolved, SetupDoor, SetupError};
 use super::types::PlacementKind;
-use super::world::available_row;
+use super::world::row_of;
 use crate::config::schema_v2::takes_profile;
 use crate::product::engine_recommendation::version_numbers;
 use crate::product::jobs::JobHandle;
@@ -380,7 +380,7 @@ impl Chain<'_> {
         self.begin(SetupPart::Model)?;
         let facts = self.door.facts();
         let offer = &self.resolved.offer;
-        if let Some(key) = available_row(&facts.catalog.models, &offer.repo, &offer.file) {
+        if let Some(key) = row_of(&facts.catalog.models, offer) {
             self.progress.model_key = Some(key.clone());
             self.skip(SetupPart::Model, SkipBecause::AlreadyHere);
             return Ok(key);
@@ -392,7 +392,7 @@ impl Chain<'_> {
                 OLD_CATALOG_WORDS.to_owned(),
             ));
         }
-        if offer.prepares() {
+        if offer.prepares() || offer.is_folder() {
             return self.prepared_model(runtime);
         }
         let target = model_target(&facts.paths, &offer.repo, &offer.file).map_err(|error| {
@@ -605,7 +605,7 @@ fn names_memory_check(job: &JobSnapshot) -> bool {
 /// there). The typed profile of a schema 2 catalog. The profile spells the logical batch
 /// (`prefill_chunk`, rendered as `-b`); it has no field for the physical one, so the experts row
 /// states `-ub` among its arguments.
-fn fields_of(placement: PlacementKind) -> Value {
+pub(super) fn fields_of(placement: PlacementKind) -> Value {
     match placement {
         PlacementKind::Card => json!({}),
         PlacementKind::ExpertsInMemory => json!({

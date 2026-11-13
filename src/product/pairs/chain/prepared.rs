@@ -5,8 +5,11 @@
 //! skips the steps an earlier run finished), and only then the row is written, with the arguments
 //! the candidate states for it. A file that is already whole in the models folder is not fetched
 //! again, so "Try again" after a failed preparation goes on at the preparation.
+//!
+//! A model folder (`Offer::is_folder`: vLLM, FreeToken) takes the same way without the steps: its
+//! files are downloaded side by side, and the row names the folder they are in.
 
-use super::Chain;
+use super::{Chain, fields_of};
 use crate::product::ProductError;
 use crate::product::engine_recommendation::Machine;
 use crate::product::pairs::PrepareNeed;
@@ -40,12 +43,14 @@ impl Chain<'_> {
             self.span.0 += size;
         }
         self.span = (0, None);
-        let pair = offer.id.clone();
-        let action = ProductAction::PrepareModel {
-            pair,
-            runtime: runtime.to_owned(),
-        };
-        self.sub(SetupPart::Model, FailBecause::Prepare, action)?;
+        if offer.prepares() {
+            let pair = offer.id.clone();
+            let action = ProductAction::PrepareModel {
+                pair,
+                runtime: runtime.to_owned(),
+            };
+            self.sub(SetupPart::Model, FailBecause::Prepare, action)?;
+        }
         let key = self.register_prepared(&facts, runtime)?;
         self.progress.model_key = Some(key.clone());
         self.settle(SetupPart::Model, PartState::Done);
@@ -99,10 +104,18 @@ impl Chain<'_> {
         let offer = &resolved.offer;
         let model = model_target(&facts.paths, &offer.repo, &offer.file)
             .map_err(|error| self.fail(part, FailBecause::AddRow, error.to_string()))?;
-        let card_mib = Pools::of(&Machine::of(&facts.hardware)).card_mib;
-        let args = row_fields(offer, &places(offer, &model), card_mib)
-            .map_err(|error| self.fail(part, FailBecause::Prepare, error.to_string()))?;
-        let fields = json!({ "args": args });
+        let (model, fields) = match model.parent() {
+            // A model folder is the folder its files were downloaded into, placed like any pair.
+            Some(folder) if offer.is_folder() => {
+                (folder.to_path_buf(), fields_of(resolved.placement))
+            }
+            _ => {
+                let card_mib = Pools::of(&Machine::of(&facts.hardware)).card_mib;
+                let args = row_fields(offer, &places(offer, &model), card_mib)
+                    .map_err(|error| self.fail(part, FailBecause::Prepare, error.to_string()))?;
+                (model, json!({ "args": args }))
+            }
+        };
         let draft = ModelDraft {
             key: offer.id.clone(),
             display_name: offer.label.clone(),

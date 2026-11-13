@@ -110,18 +110,16 @@ pub(crate) fn validate(
             id: request.id.clone(),
         })?;
     let engine = engines.iter().find(|engine| engine.kind == offer.backend);
-    let (
-        ModelFormat::Gguf | ModelFormat::GgufPrepared,
-        Some(size_bytes),
-        Some(sha256),
-        SetupRoute::OneButton,
-    ) = (
-        offer.format(),
+    let (true, Some(size_bytes), Some(sha256), SetupRoute::OneButton) = (
+        offer.is_folder()
+            || matches!(
+                offer.format(),
+                ModelFormat::Gguf | ModelFormat::GgufPrepared
+            ),
         offer.size_bytes,
         offer.sha256.clone(),
         route_for(engine, offer),
-    )
-    else {
+    ) else {
         return Err(SetupError::SetUpByHand {
             label: offer.label.clone(),
             summary: offer.summary.clone(),

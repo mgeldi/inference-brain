@@ -198,7 +198,8 @@ fn overall(mut fits: Vec<Scored>, best: Option<usize>) -> (Option<Pair>, Vec<Pai
     (Some(top), alternatives)
 }
 
-/// The candidates of `purpose` whose engine can be used, one engine per model file.
+/// The candidates of `purpose` whose engine can be used, one engine per model file (a model folder
+/// excepted).
 fn usable_offers<'a>(
     world: &World<'_>,
     offers: &[&'a Offer],
@@ -222,18 +223,20 @@ fn usable_offers<'a>(
             .map_or(u32::MAX, |engine| engine.rank.place)
     };
     // A pair by hand does not take the place of the pair by one button of the same repository, nor
-    // the other way: each route keeps its best-placed engine.
+    // the other way: each route keeps its best-placed engine. A model folder is a pair the curator
+    // states for each engine that reads it (vLLM, FreeToken), so each engine keeps its own.
     let by_hand = |offer: &Offer| route_of(world, offer) != SetupRoute::OneButton;
     usable
         .iter()
         .copied()
         .filter(|(index, offer)| {
-            !usable.iter().any(|(other_index, other)| {
-                other.repo == offer.repo
-                    && other.file == offer.file
-                    && by_hand(other) == by_hand(offer)
-                    && (place(other), *other_index) < (place(offer), *index)
-            })
+            offer.is_folder()
+                || !usable.iter().any(|(other_index, other)| {
+                    other.repo == offer.repo
+                        && other.file == offer.file
+                        && by_hand(other) == by_hand(offer)
+                        && (place(other), *other_index) < (place(offer), *index)
+                })
         })
         .collect()
 }
@@ -252,10 +255,11 @@ pub(super) fn route_for(engine: Option<&EngineFact>, offer: &Offer) -> SetupRout
             because: ManualBecause::NeedsPreparedModel,
         };
     };
-    // A prepared model with a preparation to run (and, by `check`, a download to verify) is set up
-    // like a GGUF one.
+    // A prepared model with a preparation to run (and, by `check`, a download to verify), and a model
+    // folder whose files the candidate states, are set up like a GGUF one.
     let format = match offer.format() {
         ModelFormat::GgufPrepared if offer.prepares() => ModelFormat::Gguf,
+        ModelFormat::Own if offer.is_folder() => ModelFormat::Gguf,
         other => other,
     };
     let because = match (format, &engine.rank.route, &engine.installed) {
@@ -340,7 +344,7 @@ fn pair_of(
     judged: Option<(Placement, PairSpeed)>,
 ) -> Pair {
     let engine = world.engine(offer.backend);
-    let already_here = world.already_here(&offer.repo, &offer.file);
+    let already_here = world.already_here(offer);
     let download_bytes = if already_here.is_some() {
         0
     } else {

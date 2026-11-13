@@ -325,7 +325,8 @@ fn an_installed_engine_counts_as_usable_and_at_most_one_pair_is_listed_by_hand()
         check::parse("a.toml", STRATA).expect("valid"),
         check::parse("b.toml", &second).expect("valid"),
     );
-    let mut offers = shipped_offers();
+    // The llama.cpp list: the engines that need a card (vLLM, FreeToken) are not what is counted here.
+    let mut offers = llama_cpp_offers();
     offers.extend(first.iter().chain(&second));
     // No card, but the engine is registered: it is installed, so it is usable.
     let mut fixture = Fixture::new(None, 64);
@@ -806,7 +807,7 @@ fn an_engine_is_installed_only_in_a_catalog_that_is_there() {
     assert_eq!(installed(true).as_deref(), Some("b1"));
     assert_eq!(installed(false), None);
     // The shipped list is the one the ranking reads.
-    assert_eq!(shipped::candidates().len(), 19);
+    assert_eq!(shipped::candidates().len(), 21);
     assert_eq!(llama_cpp_offers().len(), 16);
 }
 

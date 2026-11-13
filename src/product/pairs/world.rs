@@ -75,10 +75,28 @@ impl World<'_> {
         );
     }
 
-    /// The key of an available catalog row that is this repository's file: nothing to download.
-    pub(crate) fn already_here(&self, repo: &str, file: &str) -> Option<String> {
-        available_row(self.models, repo, file)
+    /// The key of an available catalog row that is this candidate's model: nothing to download.
+    pub(crate) fn already_here(&self, offer: &Offer) -> Option<String> {
+        row_of(self.models, offer)
     }
+}
+
+/// The key of an available row of `models` that is `offer`'s model: its file (`available_row`), or
+/// for a model folder a row of the candidate's engine that names the repository's folder.
+pub(crate) fn row_of(models: &[ModelSummary], offer: &Offer) -> Option<String> {
+    if !offer.is_folder() {
+        return available_row(models, &offer.repo, &offer.file);
+    }
+    let folder = offer.repo.split('/').collect::<std::path::PathBuf>();
+    models
+        .iter()
+        .find(|model| {
+            model.available
+                && model.backend == offer.backend.as_str()
+                && model.model_ref.as_deref() == Some(offer.repo.as_str())
+                && Path::new(&model.artifact).ends_with(&folder)
+        })
+        .map(|model| model.key.clone())
 }
 
 /// The key of an available row of `models` whose artifact is `file` of `repo`: the file's path

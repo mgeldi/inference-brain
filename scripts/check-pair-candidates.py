@@ -16,12 +16,18 @@ release. For each candidate it checks
    A model in shards (`model` the first, the others in `[[candidate.extra]]`) is checked file by
    file, and the two byte figures are summed over the shards.
 
+A model folder (a `.safetensors` model for vLLM or FreeToken, its other files in `extra`) has no GGUF
+header: its figures are its `config.json` (`max_position_embeddings`, `num_hidden_layers`, the heads
+and `head_dim`), and `dense_bytes` is the sum of its `.safetensors` files. A small file the hub keeps
+in git has no LFS SHA-256: it is downloaded (at most 64 MiB) and hashed.
+
 On a mismatch it prints `id: field stated X, hub/header says Y` and exits 1. It never writes the
 file: the curator edits it. Exit 2 means the check itself could not run (network, a header that
 does not parse).
 """
 
 import argparse
+import hashlib
 import json
 import struct
 import sys
@@ -47,6 +53,16 @@ STRING, ARRAY = 8, 9
 # over the shards of a model.
 TABLE_MARK = "per_layer_token_embd"
 SUMMED = ("dense_bytes", "table_bytes")
+# The most bytes of a folder's small file the check downloads to hash it.
+MAX_SMALL_FILE = 64 * 1024 * 1024
+# A folder's `config.json` keys, by the header field each one is.
+CONFIG_KEYS = {
+    "max_position_embeddings": "context_length",
+    "num_hidden_layers": "block_count",
+    "num_attention_heads": "head_count",
+    "num_key_value_heads": "head_count_kv",
+    "head_dim": "key_length",
+}
 
 # The header keys that carry the figures of a candidate, after `<arch>.`, and the key of the file's
 # `[candidate.header]` table each one is compared with.
@@ -199,6 +215,12 @@ class Hub:
         body, _ = self.get(url, {"Range": f"bytes=0-{count - 1}"}, limit=count)
         return body
 
+    def whole(self, repo, file):
+        """A small file of a folder, whole (at most MAX_SMALL_FILE bytes)."""
+        url = f"{HUB}/{repo}/resolve/main/{urllib.parse.quote(file)}"
+        body, _ = self.get(url, limit=MAX_SMALL_FILE)
+        return body
+
 
 def next_page(link):
     """The URL of rel="next" in a Link header, or None."""
@@ -222,6 +244,22 @@ def read_header(hub, repo, file, size_bytes):
             count *= 2
 
 
+def figures_of(hub, repo, file, size):
+    """The header figures one file of a model states: a GGUF's header, a folder's `config.json`,
+    a folder's `.safetensors` weights as dense bytes, and nothing for its other files."""
+    if file.endswith(".gguf"):
+        return read_header(hub, repo, file, size)
+    if file.endswith(".safetensors"):
+        return {"dense_bytes": size}
+    if file.rsplit("/", 1)[-1] != "config.json":
+        return {}
+    config = json.loads(hub.whole(repo, file))
+    figures = {name: config[key] for key, name in CONFIG_KEYS.items() if key in config}
+    if "key_length" in figures:
+        figures["value_length"] = figures["key_length"]
+    return figures
+
+
 def check_candidate(hub, candidate):
     """[(field, stated, found)] for one candidate: every mismatch, in the order of the file."""
     model, header = candidate["model"], candidate.get("header", {})
@@ -241,9 +279,11 @@ def check_candidate(hub, candidate):
         if entry.get("size") != part.get("size_bytes"):
             problems.append((f"{prefix}.size_bytes", part.get("size_bytes"), entry.get("size")))
         digest = (entry.get("lfs") or {}).get("oid")
+        if digest is None and not part["file"].endswith(".gguf"):
+            digest = hashlib.sha256(hub.whole(model["repo"], part["file"])).hexdigest()
         if digest != part.get("sha256"):
             problems.append((f"{prefix}.sha256", part.get("sha256"), digest))
-        shard = read_header(hub, model["repo"], part["file"], entry.get("size") or 0)
+        shard = figures_of(hub, model["repo"], part["file"], entry.get("size") or 0)
         for field, value in shard.items():
             found[field] = found.get(field, 0) + value if field in SUMMED else found.get(field, value)
     for field, value in found.items():

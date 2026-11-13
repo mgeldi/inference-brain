@@ -9,10 +9,12 @@ use crate::product::recipes::tuning::{self, RecipeStatus};
 use std::collections::BTreeSet;
 use std::path::Path;
 
-const IDS: [&str; 19] = [
+const IDS: [&str; 21] = [
     "qwen3-0.6b",
     "qwen3-1.7b",
     "qwen3-4b",
+    "qwen3-4b-vllm",
+    "qwen3-4b-freetoken",
     "qwen3-8b",
     "qwen3-14b",
     "qwen3-32b",
@@ -57,9 +59,11 @@ fn it_holds_the_eleven_candidates_in_order_with_one_per_model_and_engine() {
         })
         .collect::<BTreeSet<_>>();
     assert_eq!(models.len(), IDS.len());
+    // One model folder is offered for each engine that reads it: a digest belongs to one file on one
+    // engine.
     let digests = candidates()
         .iter()
-        .filter_map(|offer| offer.sha256.as_deref())
+        .filter_map(|offer| Some((offer.sha256.as_deref()?, offer.backend.as_str())))
         .collect::<BTreeSet<_>>();
     assert_eq!(digests.len(), IDS.len());
 }
@@ -72,6 +76,9 @@ fn every_candidate_is_ungated_with_a_32k_context_and_all_but_one_are_apache_on_l
         let swift = offer.id.starts_with("strata-swift-");
         let (backend, licence) = if strata {
             (BackendKind::Strata, "other")
+        } else if offer.is_folder() {
+            // A model folder runs on the engine that reads that layout.
+            (offer.backend, "apache-2.0")
         } else {
             (BackendKind::LlamaCpp, "apache-2.0")
         };

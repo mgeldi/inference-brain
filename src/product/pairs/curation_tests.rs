@@ -49,7 +49,7 @@ fn a_candidate_that_states_nothing_has_the_default_statements_and_so_has_every_u
     assert_eq!(offers[0].curation, Curation::default());
     assert_eq!(Curation::default().standing, Standing::Current);
     assert_eq!(Curation::default().leads, Leads::Anywhere);
-    assert_eq!(shipped_offers().len(), 19);
+    assert_eq!(shipped_offers().len(), 21);
     // Only what the maintainer has stated: the Qwen3 generation is legacy; Swift leads where backed
     // and is the balanced pick of the class of 24 GB + 64 GiB (and so of every larger one).
     for offer in shipped_offers() {
@@ -57,6 +57,8 @@ fn a_candidate_that_states_nothing_has_the_default_statements_and_so_has_every_u
             "qwen3-0.6b"
             | "qwen3-1.7b"
             | "qwen3-4b"
+            | "qwen3-4b-vllm"
+            | "qwen3-4b-freetoken"
             | "qwen3-8b"
             | "qwen3-14b"
             | "qwen3-32b"

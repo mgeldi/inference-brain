@@ -21,7 +21,7 @@ use crate::ident::{self, IdentKind, MAX_KEY_BYTES};
 use crate::product::recipes::tuning::{
     MAX_CONTEXT, MAX_FILE_BYTES, MAX_TEXT_CHARS, looks_like_path, looks_private,
 };
-use crate::product::service::hf::is_repo_path;
+use crate::product::service::hf::{is_folder_file, is_repo_path};
 
 /// The one version of the format this build reads.
 const SCHEMA: u32 = 1;
@@ -473,18 +473,24 @@ fn check_experts(name: &str, header: &CandidateHeader) -> Result<(), PairsError>
 }
 
 /// The preparation fields belong to a prepared format only; there the extra files state a name,
-/// a size and a digest, and `check_steps` reads the steps.
+/// a size and a digest, and `check_steps` reads the steps. A model folder (`Offer::is_folder`) states
+/// its further files as `extra` too, and nothing else of a preparation.
 fn check_prepared(
     name: &str,
     format: ModelFormat,
     candidate: &Candidate,
 ) -> Result<(), PairsError> {
+    let folder = format == ModelFormat::Own && candidate.model.file.ends_with(".safetensors");
     let stated = [
-        ("extra", !candidate.extra.is_empty()),
+        ("extra", !candidate.extra.is_empty() && !folder),
         ("prepare", !candidate.prepare.is_empty()),
         ("row_args", !candidate.row_args.is_empty()),
         ("floor", candidate.floor.is_some()),
     ];
+    if folder {
+        check_folder_file(name, "model.file", &candidate.model.file)?;
+        check_extras(name, candidate, check_folder_file)?;
+    }
     if format != ModelFormat::GgufPrepared {
         return match stated.iter().find(|(_, stated)| *stated) {
             Some((field, _)) => Err(PairsError::NotPrepared {
@@ -494,15 +500,19 @@ fn check_prepared(
             None => Ok(()),
         };
     }
+    check_extras(name, candidate, check_gguf_file)?;
+    check_steps(name, candidate)
+}
+
+/// Each extra file: a path inside the repository that `accepts` takes, a size and a digest.
+fn check_extras(
+    name: &str,
+    candidate: &Candidate,
+    accepts: fn(&str, &'static str, &str) -> Result<(), PairsError>,
+) -> Result<(), PairsError> {
     for extra in &candidate.extra {
         repo_path(name, "extra.file", &extra.file)?;
-        if !downloadable_gguf(&extra.file) {
-            return Err(PairsError::ModelFile {
-                name: name.to_owned(),
-                field: "extra.file",
-                value: extra.file.clone(),
-            });
-        }
+        accepts(name, "extra.file", &extra.file)?;
         ranged(
             name,
             "extra.size_bytes",
@@ -517,7 +527,31 @@ fn check_prepared(
             });
         }
     }
-    check_steps(name, candidate)
+    Ok(())
+}
+
+/// A GGUF file the button can fetch.
+fn check_gguf_file(name: &str, field: &'static str, file: &str) -> Result<(), PairsError> {
+    if downloadable_gguf(file) {
+        return Ok(());
+    }
+    Err(PairsError::ModelFile {
+        name: name.to_owned(),
+        field,
+        value: file.to_owned(),
+    })
+}
+
+/// A file of a model folder the button can fetch (`.safetensors`, `.json`, `.txt`).
+fn check_folder_file(name: &str, field: &'static str, file: &str) -> Result<(), PairsError> {
+    if is_folder_file(file) {
+        return Ok(());
+    }
+    Err(PairsError::ModelFile {
+        name: name.to_owned(),
+        field,
+        value: file.to_owned(),
+    })
 }
 
 /// The steps: the tool is a file under `tools/`, the file a step makes is under `{work}/`, no
@@ -607,10 +641,10 @@ fn under(name: &str, field: &str, value: &str, prefix: &'static str) -> Result<(
     rest.split('/').try_for_each(|part| key(name, field, part))
 }
 
-/// A candidate whose engine reads the GGUF file as it comes from the hub must state what the
-/// button needs.
+/// A candidate whose engine reads the GGUF file as it comes from the hub, or a model folder, must
+/// state what the button needs.
 fn check_one_button(name: &str, offer: &Offer) -> Result<(), PairsError> {
-    if offer.format() != ModelFormat::Gguf && !offer.prepares() {
+    if offer.format() != ModelFormat::Gguf && !offer.prepares() && !offer.is_folder() {
         return Ok(());
     }
     for (field, stated) in [

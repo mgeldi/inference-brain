@@ -42,7 +42,9 @@
 //! The hub's own listing of the repository is consulted for the licence, the published size, the
 //! commit and the published SHA-256. A card with no licence, a card whose `other` states only a
 //! link, a file with no published digest, a digest that is not the one the caller expects, and a
-//! gated repository with no token are refused **before** a byte is asked for.
+//! gated repository with no token are refused **before** a byte is asked for. A small file of a model
+//! folder that the hub keeps in git publishes no digest; it is taken only with the SHA-256 the
+//! caller states for it (`RepoFiles::checksum_or`), and the bytes must arrive as that.
 //!
 //! # The row, when the flow asked for one
 //!
@@ -184,13 +186,34 @@ fn split_repository(repo: &str) -> Result<(&str, &str), ProductError> {
 /// leading `/`, no backslash, no drive or stream colon, no space) that Windows keeps as written (no
 /// device name, no trailing dot). Nothing else becomes a path.
 fn check_file(file: &str) -> Result<(), ProductError> {
-    if !file.ends_with(".gguf") || file.ends_with("/.gguf") || file == ".gguf" {
+    if !(is_gguf_name(file) || is_folder_file(file)) {
         return Err(ProductError::from(HfError::UnsafeName {
             name: format!("model file `{file}`"),
-            detail: "only a GGUF file is downloaded, by a path that ends in .gguf".to_owned(),
+            detail: "only a GGUF file, or a file of a model folder (`.safetensors`, `.json`, \
+                     `.txt`), is downloaded"
+                .to_owned(),
         }));
     }
     repo_path(file)
+}
+
+/// A path that ends in `.gguf` and is more than that ending.
+fn is_gguf_name(file: &str) -> bool {
+    file.ends_with(".gguf") && !file.ends_with("/.gguf") && file != ".gguf"
+}
+
+/// The endings of the files of a model folder that an engine reading the Hugging Face layout loads
+/// (vLLM, FreeToken): the weights and the configuration and tokenizer files beside them.
+const FOLDER_ENDINGS: [&str; 3] = [".safetensors", ".json", ".txt"];
+
+/// Whether `file` is a file of a model folder (`model-00001-of-00003.safetensors`, `config.json`,
+/// `merges.txt`): a one-button pair of such an engine downloads its folder file by file
+/// (`pairs::Offer::is_folder`). The search and the picker still list GGUF files only.
+pub(crate) fn is_folder_file(file: &str) -> bool {
+    let leaf = file.rsplit('/').next().unwrap_or(file);
+    FOLDER_ENDINGS
+        .iter()
+        .any(|ending| leaf.len() > ending.len() && leaf.ends_with(ending))
 }
 
 /// `file` as components joined by `/`, each a name that stays inside its folder and that every
@@ -210,7 +233,7 @@ pub(super) fn is_repository(id: &str) -> bool {
 
 /// Whether `name` is a file this client can download: the listing offers only such files.
 pub(super) fn is_downloadable_file(name: &str) -> bool {
-    check_file(name).is_ok()
+    is_gguf_name(name) && repo_path(name).is_ok()
 }
 
 /// Whether `file` is a path inside a repository this client can write: the rule the candidate check
@@ -434,7 +457,9 @@ fn read_listing(
         .require_licence()
         .map_err(ProductError::from)?
         .to_owned();
-    let published = listed.checksum_of(file).map_err(ProductError::from)?;
+    let published = listed
+        .checksum_or(file, Some(expected_sha256))
+        .map_err(ProductError::from)?;
     if !published.eq_ignore_ascii_case(expected_sha256) {
         return Err(ProductError::from(HfError::DigestDisagreement {
             repo: repo.to_owned(),

@@ -64,7 +64,7 @@ fn the_hub_listing_is_read_as_quant_size_and_sha256() {
     assert_eq!(chosen.bytes, 4096);
     assert_eq!(
         chosen.sha256.as_deref(),
-        Some(&files.checksum_of("Widget-7B-Q4_K_M.gguf").unwrap()[..]),
+        Some(&files.checksum_or("Widget-7B-Q4_K_M.gguf", None).unwrap()[..]),
         "the published digest is the one the client reports"
     );
     assert_eq!(
@@ -125,13 +125,17 @@ fn licence_of(answer: &serde_json::Value) -> Option<String> {
 #[test]
 fn a_file_with_no_published_digest_is_refused_with_words() {
     let (_hub, files) = listed(4096, Some("mit"), false);
-    let error = files.checksum_of("Widget-7B-no-digest.gguf").unwrap_err();
+    let error = files
+        .checksum_or("Widget-7B-no-digest.gguf", None)
+        .unwrap_err();
     let words = error.to_string();
     assert!(words.contains("publishes no SHA-256"), "{words}");
     assert!(words.contains("cannot be verified"), "{words}");
     assert!(words.contains("Widget-7B-no-digest.gguf"), "{words}");
     // A file the repository does not have is named as such.
-    let missing = files.checksum_of("Widget-7B-absent.gguf").unwrap_err();
+    let missing = files
+        .checksum_or("Widget-7B-absent.gguf", None)
+        .unwrap_err();
     assert!(
         missing.to_string().contains("is not a file of"),
         "{missing}"

@@ -70,6 +70,8 @@ mod curation_tests;
 #[cfg(test)]
 mod engine_lists_tests;
 #[cfg(test)]
+mod folder_tests;
+#[cfg(test)]
 mod gpus_tests;
 #[cfg(test)]
 mod judge_tests;

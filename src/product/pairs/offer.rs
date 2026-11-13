@@ -69,6 +69,14 @@ impl Offer {
         self.backend.capabilities().profile.models
     }
 
+    /// Whether the model is a Hugging Face model folder for an engine that reads that layout (vLLM,
+    /// FreeToken): its engine reads its own format and its file is a `.safetensors` weights file. The
+    /// setup downloads the file and every `extra` file (the other shards, the configuration and the
+    /// tokenizer) into one folder, and the row names that folder.
+    pub(crate) fn is_folder(&self) -> bool {
+        self.format() == ModelFormat::Own && self.file.ends_with(".safetensors")
+    }
+
     /// Whether the candidate states what one button needs from the hub: the size and the digest.
     pub(crate) fn has_download_facts(&self) -> bool {
         self.size_bytes.is_some() && self.sha256.is_some()

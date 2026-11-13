@@ -124,6 +124,7 @@ fn one(hit: HubHit, hub: &Hub, budget: Option<&FitBudget>) -> Result<RepoHit, Pr
                 licence_link_only: false,
                 revision: None,
                 files: Vec::new(),
+                folder: Vec::new(),
             },
             Some(words_of(&error)),
         ),

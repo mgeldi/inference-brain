@@ -6,6 +6,7 @@ table: no network, no model file. What it cannot prove is that the hub still say
 pairs/candidates.toml states; running the script is how a curator finds that out.
 """
 import contextlib
+import hashlib
 import importlib.util
 import io
 import struct
@@ -236,6 +237,32 @@ class ComparisonTests(unittest.TestCase):
         self.assertEqual(found["header.dense_bytes"], (128, 192))
         self.assertEqual(found["header.table_bytes"], (0, 192))
         self.assertEqual(found["extra.sha256"], ("ef" * 32, "cd" * 32))
+
+    def test_a_model_folder_is_checked_by_its_config_its_weights_and_the_hash_of_its_small_files(self):
+        config = (b'{"max_position_embeddings": 4096, "num_hidden_layers": 2, "num_attention_heads": 8, '
+                  b'"num_key_value_heads": 2, "head_dim": 16}')
+        candidate = {
+            "id": "example-folder",
+            "model": {"repo": "example-org/Example", "file": "model.safetensors", "licence": "apache-2.0",
+                      "size_bytes": 300, "sha256": "ab" * 32},
+            "extra": [{"file": "config.json", "size_bytes": len(config),
+                       "sha256": hashlib.sha256(config).hexdigest()}],
+            "header": {"context_length": 4096, "block_count": 2, "head_count": 8, "head_count_kv": 2,
+                       "key_length": 16, "value_length": 16, "dense_bytes": 300},
+        }
+        hub = FakeHub(
+            {"gated": False, "cardData": {"license": "apache-2.0"}},
+            [{"path": "model.safetensors", "size": 300, "lfs": {"oid": "ab" * 32}},
+             {"path": "config.json", "size": len(config)}],
+            b"",
+        )
+        hub.whole = lambda repo, file: config
+        self.assertEqual(self.script.check_candidate(hub, candidate), [])
+        candidate["extra"][0]["sha256"] = "ef" * 32
+        candidate["header"]["block_count"] = 3
+        found = {field: (stated, says) for field, stated, says in self.script.check_candidate(hub, candidate)}
+        self.assertEqual(found["extra.sha256"], ("ef" * 32, hashlib.sha256(config).hexdigest()))
+        self.assertEqual(found["header.block_count"], (3, 2))
 
     def test_the_report_names_the_candidate_and_the_exit_code_says_it_failed(self):
         with tempfile.TemporaryDirectory() as directory:

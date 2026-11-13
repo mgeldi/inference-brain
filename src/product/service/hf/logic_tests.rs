@@ -201,6 +201,7 @@ fn quant_fixture() -> RepoFiles {
         licence: Some("mit".to_owned()),
         licence_link_only: false,
         revision: None,
+        folder: Vec::new(),
         files: vec![
             file("Widget-7B-Q4_K_M.gguf", "Q4_K_M", gib),
             file("Widget-7B-Q5_K_M.gguf", "Q5_K_M", 2 * gib),
@@ -958,4 +959,34 @@ fn the_staged_partial_is_counted_against_the_path_limit_too() {
     assert!(part_units > target_units);
     assert!(refuse_unwritable_target(&part, Some(part_units - 1)).is_err());
     assert!(refuse_unwritable_target(&part, Some(part_units)).is_ok());
+}
+
+#[test]
+fn a_model_folder_is_never_listed_and_its_files_in_git_take_the_digest_the_caller_states() {
+    let stated = "b".repeat(64);
+    let files = listing(&json!({ "siblings": [
+        sibling("model-00001-of-00002.safetensors", 4000),
+        // A small file the hub keeps in git: a size and no LFS digest.
+        { "rfilename": "config.json", "size": 726 },
+        sibling("Widget-7B-Q4_K_M.gguf", 4000),
+    ] }));
+    // The picker lists the GGUF file alone; the folder's files are found by name.
+    assert_eq!(files.files.len(), 1);
+    assert!(files.file("config.json").is_some());
+    let weights = files.checksum_or("model-00001-of-00002.safetensors", Some(&stated));
+    assert_eq!(
+        weights.expect("published"),
+        format!("{:064x}", 4000),
+        "the hub's digest wins"
+    );
+    let config = files
+        .checksum_or("config.json", Some(&stated))
+        .expect("the stated digest");
+    assert_eq!(config, stated);
+    // Without a stated digest nothing stands in for the hub's.
+    assert!(files.checksum_or("config.json", None).is_err());
+    // The download takes the folder's files by name and still refuses any other kind.
+    let paths = ProductPaths::from_root(std::path::PathBuf::from("root"));
+    assert!(model_target(&paths, REPO, "config.json").is_ok());
+    assert!(model_target(&paths, REPO, "README.md").is_err());
 }
