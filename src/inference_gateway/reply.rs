@@ -193,11 +193,11 @@ fn retry_hint(error: &GatewayError, admission: &Hibernation) -> Option<u32> {
             Some(*secs)
         }
         GatewayError::SwitchRateLimited { secs, .. } => Some(*secs),
-        GatewayError::SwitchRefused(refusal) => match refusal.code {
+        GatewayError::SwitchRefused(refusal) => refusal.retry_after.or(match refusal.code {
             GatewayCode::ModelSwitching => Some(SWITCH_RETRY_AFTER_SECS),
             GatewayCode::GpuLeaseActive => Some(LEASE_RETRY_AFTER_SECS),
             _ => None,
-        },
+        }),
         other => lease_or_switch_retry(other, admission),
     }
 }
@@ -609,6 +609,7 @@ mod tests {
                 status: 503,
                 code: GatewayCode::ModelUnavailable,
                 message: "this port could not start beta; the daemon's log says why".into(),
+                retry_after: None,
             },
         ));
         assert_eq!(code_of(&shared, &gate), GatewayCode::ModelUnavailable);

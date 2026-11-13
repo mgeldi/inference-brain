@@ -775,7 +775,7 @@ pub(super) fn admit(
 /// the new one) the port is switching, and the request hears the switch's own 503
 /// `model_switching` with its `Retry-After`; a request that names no model is one of these. Once
 /// that launch serves, the decision is only stale and says `stale_authority`.
-fn moved_past(admission: &Hibernation) -> GatewayError {
+pub(super) fn moved_past(admission: &Hibernation) -> GatewayError {
     match (admission.phase(), admission.target()) {
         (Phase::Loading | Phase::Waking, Some(target)) => GatewayError::ModelSwitching {
             model: target.command.model_key,

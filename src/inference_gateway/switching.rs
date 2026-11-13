@@ -1131,6 +1131,7 @@ fn model_switching_refusal(model: &str) -> Arc<SwitchRefusal> {
             model: model.to_owned(),
         }
         .to_string(),
+        retry_after: None,
     })
 }
 
@@ -1143,7 +1144,20 @@ fn shared_refusal(error: &GatewayError) -> Arc<SwitchRefusal> {
             status: other.status(),
             code: other.code(),
             message: other.to_string(),
+            retry_after: named_wait(other),
         }),
+    }
+}
+
+/// The seconds a refusal names itself — the dwell's, the backoff's and the per-minute cap's —
+/// which the shared answer carries to every joiner of the attempt (WIN-195): a request held through
+/// a switch and then refused by the dwell reads the same `Retry-After` as one refused at once.
+fn named_wait(error: &GatewayError) -> Option<u32> {
+    match error {
+        GatewayError::SwitchDwell { secs, .. }
+        | GatewayError::SwitchBackoff { secs, .. }
+        | GatewayError::SwitchRateLimited { secs, .. } => Some(*secs),
+        _ => None,
     }
 }
 
@@ -1292,6 +1306,54 @@ impl super::GatewayPorts {
 mod tests {
     use super::*;
     use crate::telemetry::EventLog;
+
+    /// WIN-195: a request held through a switch and then refused by the dwell (or the backoff, or
+    /// the per-minute cap) joined the attempt and read its shared answer, which had lost the
+    /// seconds: its 503 carried no `Retry-After`. The shared answer carries the wait the refusal
+    /// named, and every waiter's answer says it.
+    #[test]
+    fn a_joiner_refused_by_the_dwell_reads_the_seconds_left_like_the_leader() {
+        let gate = Hibernation::new(crate::hibernation_policy::HibernationPolicy::default());
+        for (refused, secs) in [
+            (
+                GatewayError::SwitchDwell {
+                    model: "old".into(),
+                    secs: 28,
+                },
+                28,
+            ),
+            (
+                GatewayError::SwitchBackoff {
+                    model: "old".into(),
+                    secs: 12,
+                },
+                12,
+            ),
+            (GatewayError::SwitchRateLimited { max: 2, secs: 45 }, 45),
+        ] {
+            let shared = GatewayError::SwitchRefused(shared_refusal(&refused));
+            let answer = super::super::reply::error_reply(&shared, &gate);
+            assert_eq!(
+                answer
+                    .headers()
+                    .get(hyper::header::RETRY_AFTER)
+                    .and_then(|value| value.to_str().ok()),
+                Some(secs.to_string().as_str()),
+                "{refused:?}"
+            );
+        }
+        let failed = GatewayError::SwitchRefused(shared_refusal(&GatewayError::SwitchFailed {
+            model: "old".into(),
+            cause: "synthetic".into(),
+        }));
+        assert!(
+            super::super::reply::error_reply(&failed, &gate)
+                .headers()
+                .get(hyper::header::RETRY_AFTER)
+                .is_none(),
+            "a failed start names no wait"
+        );
+    }
 
     /// The two guards of one attempt stood at the host call, exactly as `open` and `host_call`
     /// leave them: the registry holds the attempt, the leader has handed its fence into the

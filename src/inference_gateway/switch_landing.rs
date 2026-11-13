@@ -20,6 +20,7 @@
 use super::ConnectionContext;
 use super::error::GatewayError;
 use super::notices::Notices;
+use super::routing;
 use super::switching;
 use crate::hibernation::{AdmissionError, Hibernation, Phase};
 use crate::protocol::routing::SwitchTarget;
@@ -82,10 +83,29 @@ pub(super) async fn switch(
 }
 
 /// The answer of a request whose wait for its turn ended: a request that asked for a switch and
-/// whose launch the gate moved off before it was ready hears the switch failed; every other error,
-/// and every other request, keeps its own word.
+/// whose launch the gate moved off before it was ready hears the switch failed. Any other request
+/// whose wait the gate moved past while another launch is still coming up — a switch fenced and
+/// started over the launch it waited on — hears that switch's 503 `model_switching` with its
+/// `Retry-After` (WIN-194), as a route read before such a launch does at its admission
+/// (`routing::moved_past`). Every other error keeps its own word: a request whose launch moved on
+/// to one that serves is only stale.
 pub(super) fn after_wait(
     context: &ConnectionContext,
+    switched: Option<&SwitchTarget>,
+    error: GatewayError,
+) -> GatewayError {
+    answer_after_wait(
+        &context.admission,
+        &context.switch_backoffs,
+        switched,
+        error,
+    )
+}
+
+/// [`after_wait`] over the two leaves it reads and writes: the gate, and the backoff windows.
+fn answer_after_wait(
+    admission: &Hibernation,
+    backoffs: &Backoffs,
     switched: Option<&SwitchTarget>,
     error: GatewayError,
 ) -> GatewayError {
@@ -95,8 +115,16 @@ pub(super) fn after_wait(
             AdmissionError::AuthorityChangedWhileWaiting | AdmissionError::CancelledByAuthority
         )
     );
-    match switched {
-        Some(target) if moved => failed(context, target).unwrap_or(error),
+    if !moved {
+        return error;
+    }
+    if let Some(target) = switched
+        && let Some(refused) = refusal(admission, backoffs, target)
+    {
+        return refused;
+    }
+    match routing::moved_past(admission) {
+        switching @ GatewayError::ModelSwitching { .. } => switching,
         _ => error,
     }
 }
@@ -325,6 +353,48 @@ mod tests {
         assert!(
             matches!(&fell_back, GatewayError::SwitchFellBack { serving, .. } if serving == "healthy"),
             "{fell_back:?}"
+        );
+    }
+
+    /// WIN-194, at the routing level: a request admitted to a launch that is loading (one that
+    /// names no model, or the model that ran before) waits for its turn; a routed switch starts
+    /// another launch over it. While that launch is coming up the wait ends with the switch's 503
+    /// `model_switching` and its `Retry-After: 30`, not an immediate `stale_authority` with none;
+    /// once the new launch serves, a request it moved past is only stale.
+    #[test]
+    fn a_wait_a_switch_moved_past_hears_model_switching_while_the_switch_loads() {
+        let gate = Hibernation::new(HibernationPolicy::default());
+        let backoffs = Mutex::new(HashMap::new());
+        gate.loading(remembered("old"));
+        let waiting = gate.admit(Port::from(8081)).unwrap();
+        gate.loading(remembered("new"));
+        let ended = waiting.claim_wake().expect_err("the launch moved");
+
+        let answer = answer_after_wait(&gate, &backoffs, None, GatewayError::Admission(ended));
+        assert!(
+            matches!(&answer, GatewayError::ModelSwitching { model } if model == "new"),
+            "{answer:?}"
+        );
+        let reply = super::super::reply::error_reply(&answer, &gate);
+        assert_eq!(reply.status(), 503);
+        assert_eq!(
+            reply.headers().get(hyper::header::RETRY_AFTER).unwrap(),
+            "30"
+        );
+
+        gate.mark_ready();
+        let stale = answer_after_wait(
+            &gate,
+            &backoffs,
+            None,
+            GatewayError::Admission(AdmissionError::AuthorityChangedWhileWaiting),
+        );
+        assert!(
+            matches!(
+                stale,
+                GatewayError::Admission(AdmissionError::AuthorityChangedWhileWaiting)
+            ),
+            "{stale:?}"
         );
     }
 }

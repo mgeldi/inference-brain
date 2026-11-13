@@ -592,4 +592,8 @@ pub(crate) struct SwitchRefusal {
     pub status: u16,
     pub code: GatewayCode,
     pub message: String,
+    /// The `Retry-After` the refusal named when it was decided — the seconds left of a dwell, a
+    /// backoff or the per-minute cap — carried so every waiter of the attempt reads the same hint
+    /// (WIN-195). `None` where the code's own rule names the wait, or no wait helps.
+    pub retry_after: Option<u32>,
 }
