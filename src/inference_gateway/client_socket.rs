@@ -13,8 +13,15 @@
 //! backend, so the model's place is released when the backend is done and not when the client
 //! feels like reading. Without it a request of a few bytes and a client that never reads pin a place
 //! on the model for as long as the client keeps the connection open.
+//!
+//! And it closes **lingering** (WIN-198): when hyper ends the connection, the write half is shut
+//! after the last answer and what the client still sends is read and thrown away until it closes,
+//! bounded by [`LINGER_TIME`] and [`LINGER_BYTES`]. An answer given before the request's body was
+//! read — the 401 of a missing token, the 503 of a stopped port — leaves that body in the socket's
+//! receive buffer, and a socket closed over unread bytes is reset: Windows then discards the answer
+//! the client had not read yet, and the client sees a connection reset instead of the status.
 
-use super::limits::RESPONSE_STALL_PROGRESS_BYTES;
+use super::limits::{LINGER_BYTES, LINGER_TIME, RESPONSE_STALL_PROGRESS_BYTES};
 use super::raw_reply::rewrite_parse_error;
 use std::future::Future;
 use std::io;
@@ -78,6 +85,45 @@ pub(super) struct ClientSocket<S> {
     /// The write in progress was looked at already, and is passed on as it is.
     passing: bool,
     stall: Stall,
+    /// The lingering close, once the write half is shut.
+    linger: Option<Linger>,
+}
+
+/// What a lingering close has left: its time and its bytes.
+struct Linger {
+    deadline: Pin<Box<Sleep>>,
+    left: usize,
+}
+
+impl Linger {
+    fn new() -> Self {
+        Self {
+            deadline: Box::pin(tokio::time::sleep(LINGER_TIME)),
+            left: LINGER_BYTES,
+        }
+    }
+
+    /// Reads and throws away what `inner` still has, until it ends, fails, or the bound is out.
+    fn drain<S: AsyncRead + Unpin>(
+        &mut self,
+        inner: &mut S,
+        cx: &mut Context<'_>,
+    ) -> Poll<io::Result<()>> {
+        let mut scratch = [0_u8; 8192];
+        loop {
+            if self.left == 0 || self.deadline.as_mut().poll(cx).is_ready() {
+                return Poll::Ready(Ok(()));
+            }
+            let mut buf = ReadBuf::new(&mut scratch);
+            match Pin::new(&mut *inner).poll_read(cx, &mut buf) {
+                Poll::Ready(Ok(())) if buf.filled().is_empty() => return Poll::Ready(Ok(())),
+                Poll::Ready(Ok(())) => self.left = self.left.saturating_sub(buf.filled().len()),
+                // A client that reset its side has nothing left to read: the close is done.
+                Poll::Ready(Err(_)) => return Poll::Ready(Ok(())),
+                Poll::Pending => return Poll::Pending,
+            }
+        }
+    }
 }
 
 struct Replacement {
@@ -140,6 +186,7 @@ impl<S> ClientSocket<S> {
                 limit: stall_limit,
                 running: None,
             },
+            linger: None,
         }
     }
 }
@@ -189,7 +236,7 @@ impl<S: AsyncRead + Unpin> AsyncRead for ClientSocket<S> {
     }
 }
 
-impl<S: AsyncWrite + Unpin> AsyncWrite for ClientSocket<S> {
+impl<S: AsyncRead + AsyncWrite + Unpin> AsyncWrite for ClientSocket<S> {
     fn poll_write(
         self: Pin<&mut Self>,
         cx: &mut Context<'_>,
@@ -236,8 +283,21 @@ impl<S: AsyncWrite + Unpin> AsyncWrite for ClientSocket<S> {
         Pin::new(&mut self.get_mut().inner).poll_flush(cx)
     }
 
+    /// The write half is shut after the last answer, and then the close lingers: what the client
+    /// still sends is read and dropped, within its bound, so the socket is not reset over unread
+    /// bytes and the answer reaches the client.
     fn poll_shutdown(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<io::Result<()>> {
-        Pin::new(&mut self.get_mut().inner).poll_shutdown(cx)
+        let this = self.get_mut();
+        if this.linger.is_none() {
+            match Pin::new(&mut this.inner).poll_shutdown(cx) {
+                Poll::Ready(Ok(())) => this.linger = Some(Linger::new()),
+                other => return other,
+            }
+        }
+        match this.linger.as_mut() {
+            Some(linger) => linger.drain(&mut this.inner, cx),
+            None => Poll::Ready(Ok(())),
+        }
     }
 
     /// hyper then writes each answer as one buffer, which is what [`rewrite_parse_error`] reads;
@@ -289,6 +349,17 @@ mod tests {
             Poll::Ready(Ok(()))
         }
         fn poll_shutdown(self: Pin<&mut Self>, _: &mut Context<'_>) -> Poll<io::Result<()>> {
+            Poll::Ready(Ok(()))
+        }
+    }
+
+    /// The client of these sockets sends nothing more: a read is the end of its stream.
+    impl AsyncRead for Slow {
+        fn poll_read(
+            self: Pin<&mut Self>,
+            _: &mut Context<'_>,
+            _: &mut ReadBuf<'_>,
+        ) -> Poll<io::Result<()>> {
             Poll::Ready(Ok(()))
         }
     }
@@ -473,5 +544,51 @@ mod tests {
             fn wake(self: Arc<Self>) {}
         }
         std::task::Waker::from(Arc::new(Nobody))
+    }
+
+    /// WIN-198: an answer given before the request's body was read reaches the client. The server
+    /// writes its refusal without reading a byte of the 4 MiB body and closes; the lingering close
+    /// reads the rest of the body away, so the socket is not reset over unread bytes and the
+    /// client, which sends its whole body before it reads, reads the status.
+    #[test]
+    fn a_refusal_given_before_the_body_was_read_reaches_the_client() {
+        use std::io::{Read, Write};
+        use tokio::io::AsyncWriteExt;
+        const REFUSAL: &[u8] =
+            b"HTTP/1.1 401 Unauthorized\r\nconnection: close\r\ncontent-length: 0\r\n\r\n";
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .unwrap();
+        let listener = runtime
+            .block_on(tokio::net::TcpListener::bind("127.0.0.1:0"))
+            .unwrap();
+        let address = listener.local_addr().unwrap();
+        let client = std::thread::spawn(move || {
+            let mut stream = std::net::TcpStream::connect(address).unwrap();
+            stream.set_read_timeout(Some(PATIENCE)).unwrap();
+            stream.set_write_timeout(Some(PATIENCE)).unwrap();
+            let body = vec![b'x'; 4 * 1024 * 1024];
+            let head = format!(
+                "POST /v1/chat/completions HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Length: {}\r\n\r\n",
+                body.len()
+            );
+            stream.write_all(head.as_bytes()).unwrap();
+            stream.write_all(&body).unwrap();
+            let mut answer = Vec::new();
+            stream.read_to_end(&mut answer).unwrap();
+            answer
+        });
+        runtime.block_on(async {
+            let (stream, _) = listener.accept().await.unwrap();
+            let mut socket = ClientSocket::new(stream, Owed::new(), LONG);
+            socket.write_all(REFUSAL).await.unwrap();
+            tokio::time::timeout(PATIENCE, socket.shutdown())
+                .await
+                .expect("the lingering close is bounded")
+                .unwrap();
+        });
+        let answer = client.join().expect("the client was not reset");
+        assert_eq!(answer, REFUSAL);
     }
 }

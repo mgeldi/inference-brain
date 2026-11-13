@@ -92,6 +92,15 @@ pub(super) const RESPONSE_STALL_TIMEOUT: Duration = Duration::from_secs(120);
 /// How much a client must read within [`RESPONSE_STALL_TIMEOUT`] to be reading at all.
 pub(super) const RESPONSE_STALL_PROGRESS_BYTES: usize = 4096;
 
+/// The lingering close of a client connection (WIN-198): after the last answer the write half is
+/// shut, and what the client still sends — the body of a request refused before it was read, a
+/// 401 or the 503 of a stopped port — is read and thrown away until the client closes, for at most
+/// this long and this many bytes. A socket closed with unread bytes in its receive buffer is reset,
+/// and Windows then throws away the answer the client had not read yet.
+pub(super) const LINGER_TIME: Duration = Duration::from_secs(2);
+/// The most a lingering close reads and throws away; see [`LINGER_TIME`].
+pub(super) const LINGER_BYTES: usize = 16 * 1024 * 1024;
+
 /// The largest answer the gateway reads whole, to verify the model that sent it (the identity rule
 /// of the routing): an answer of a request that did not ask for a stream is one JSON document of a
 /// declared length, and the gateway holds it in memory to read its `model`. Four MiB is a hundred

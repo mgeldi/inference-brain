@@ -1402,7 +1402,13 @@ admission, the idle timer and a manual unload see a request only once it is
 complete. A request that admission is certain to turn away (the model was stopped
 or is leased) is refused from its head, and its body is not read. A declared
 `Content-Length` over the size limit is refused at once, before a byte of the body
-is read; for a chunked body the limit is checked on the bytes as they arrive. A
+is read; for a chunked body the limit is checked on the bytes as they arrive.
+The port closes every connection lingering: after its last answer it shuts its
+sending side and reads, and throws away, what the client still sends — the body
+of a request refused from its head — until the client closes, for at most 2 s and
+16 MiB. A socket closed over bytes it never read is reset, and on Windows the
+reset destroys the answer the client had not read yet; the linger is what lets an
+early 401 or 503 reach a client that sends its whole body before it reads. A
 body that is broken (a bad chunk) while its client is still there is a 400. A
 client that closes its connection before the body is complete gets no reply
 (nobody is left to read it): the event log records `gateway_client_disconnected`,
