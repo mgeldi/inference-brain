@@ -22,6 +22,10 @@ use crate::ident::{self, IdentKind, MAX_KEY_BYTES};
 use serde_json::Value as JsonValue;
 use std::path::{Path, PathBuf};
 
+/// The default model of a catalog that holds no model yet: the first setup still has to come. It
+/// names no model, so the daemon does not load such a catalog, and no window shows it as a name.
+pub(crate) const SETUP_REQUIRED: &str = "__setup_required__";
+
 pub(super) fn empty_catalog(model_dir: &Path) -> String {
     let mut root = toml::map::Map::new();
     // The current schema (T-09N): a starter catalog the product writes must take the typed
@@ -29,7 +33,7 @@ pub(super) fn empty_catalog(model_dir: &Path) -> String {
     // are refused there until `ib migrate` converts the file.
     root.insert("schema".into(), toml::Value::Integer(2));
     let mut settings = toml::map::Map::new();
-    put(&mut settings, "default_model", "__setup_required__");
+    put(&mut settings, "default_model", SETUP_REQUIRED);
     put(&mut settings, "default_preset", "balanced");
     put(&mut settings, "default_port", 8081_u64);
     put(
@@ -188,7 +192,7 @@ fn default_to_model(settings: &mut toml::map::Map<String, toml::Value>, key: &st
         .get("default_model")
         .and_then(toml::Value::as_str)
         .unwrap_or_default();
-    if current_default.is_empty() || current_default == "__setup_required__" {
+    if current_default.is_empty() || current_default == SETUP_REQUIRED {
         settings.insert("default_model".into(), toml::Value::String(key.to_owned()));
     }
     if settings.get("fallback_model").is_none() {
@@ -234,7 +238,7 @@ pub(super) fn remove_model(text: &str, key: &str) -> Result<String, CatalogError
             .first()
             .and_then(|model| model.get("key"))
             .and_then(toml::Value::as_str)
-            .unwrap_or("__setup_required__")
+            .unwrap_or(SETUP_REQUIRED)
             .to_owned()
     };
     let settings = table_mut(&mut root, "settings")?;

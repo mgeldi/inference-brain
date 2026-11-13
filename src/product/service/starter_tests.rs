@@ -46,6 +46,22 @@ fn the_starter_catalog_is_made_at_the_pinned_path_and_the_snapshot_says_so() {
 }
 
 #[test]
+fn the_starter_catalog_is_a_setup_to_come_and_no_configuration_error() {
+    let tmp = TempDir::new("starter-no-error");
+    let (service, _) = missing_service(&tmp);
+    service
+        .make_starter_catalog(&service.binding())
+        .expect("the starter catalog is made");
+
+    let facts = service.engine_facts().expect("facts");
+
+    assert_eq!(
+        facts.configuration_error, None,
+        "a fresh install has no model yet, which is no unreadable configuration"
+    );
+}
+
+#[test]
 fn a_catalog_that_is_there_is_left_as_it_is() {
     let tmp = TempDir::new("starter-kept");
     let (service, paths) = missing_service(&tmp);

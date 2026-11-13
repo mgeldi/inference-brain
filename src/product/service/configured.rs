@@ -18,6 +18,7 @@
 
 use super::binding::catalog_state_of;
 use super::{CatalogBinding, ProductService};
+use crate::config::ConfigError;
 use crate::product::configured_runtimes::{from_config, from_text, merge};
 use crate::product::types::{RuntimeOwnership, RuntimeRegistration};
 use crate::product::{ProductError, catalog, storage};
@@ -39,6 +40,17 @@ pub(super) fn defined(binding: &CatalogBinding, text: &str) -> Vec<RuntimeRegist
     match binding.load_as_daemon(text) {
         Ok(config) => from_config(&config),
         Err(_) => from_text(&binding.catalog, text),
+    }
+}
+
+/// Whether `error` is only the starter catalog's default, which names no model before the first
+/// setup (`catalog::SETUP_REQUIRED`).
+/// The catalog's own error wraps it (`ConfigError::Parse`), so the chain is read down to it.
+fn awaits_setup(error: &ConfigError) -> bool {
+    match error {
+        ConfigError::DefaultModel { model, .. } => model == catalog::SETUP_REQUIRED,
+        ConfigError::Parse { source, .. } => awaits_setup(source),
+        _ => false,
     }
 }
 
@@ -115,11 +127,14 @@ impl ProductService {
 
     /// Why the catalog the service is bound to does not load as the daemon loads it, or could not be
     /// read again (`EngineFacts::configuration_error`), when that is so.
+    /// The starter catalog's placeholder default is a setup still to come, not a configuration
+    /// that does not load: it is no error here.
     pub(super) fn configuration_error(&self) -> Option<String> {
         let text = self.inner.snapshot.lock_recover().catalog.toml.clone();
         self.binding()
             .load_as_daemon(&text)
             .err()
+            .filter(|error| !awaits_setup(error))
             .map(|error| error.to_string())
             .or_else(|| self.inner.reread_error.lock_recover().clone())
     }

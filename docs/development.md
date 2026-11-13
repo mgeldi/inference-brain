@@ -822,7 +822,7 @@ catalog **the daemon names** (`CatalogBinding::local_config`, `user_catalog`, fr
 so they apply here only when this process has the same environment (a known gap). A catalog that does not load whole
 shows the blocks of the catalog file's own `[backends]` table, never an empty list, and the facts carry why
 (`EngineFacts::configuration_error`, logged by the shell; the window says "The configuration could not be read in
-full."). **The service owns the rule that the product never writes over such a block**: `install_runtime`,
+full."). The starter catalog of a fresh install, whose default model is the placeholder `__setup_required__` until the first setup, is no such catalog: it carries no `configuration_error`. **The service owns the rule that the product never writes over such a block**: `install_runtime`,
 `adopt_runtime` and the roll back write a runtime block only through `ProductService::write_runtime_block`, which
 refuses (`ProductError::ConfiguredRuntimeBlock`, naming the block) one the effective catalog defines and the state
 file does not register; an install or an adoption whose default id (`llama-cpp`, `strata`) is such a block gets

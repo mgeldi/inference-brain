@@ -39,6 +39,12 @@ describe('what the settings say', () => {
     expect(defaultName({ default_model: 7 }, null)).toBeNull();
   });
 
+  it('the starter catalog\'s placeholder before the first setup names no model and is never shown', () => {
+    expect(defaultName({ default_model: '__setup_required__' }, '__setup_required__')).toBeNull();
+    expect(defaultName({ default_model: '__setup_required__' }, 'aster-35b-a3b')).toBe('aster-35b-a3b');
+    expect(shownKey(defaultName({ default_model: '__setup_required__' }, null), [])).toBeNull();
+  });
+
   it('the fallback is the one the catalog names, else none', () => {
     expect(fallbackName({ fallback_model: 'coder' })).toBe('coder');
     expect(fallbackName({})).toBeNull();

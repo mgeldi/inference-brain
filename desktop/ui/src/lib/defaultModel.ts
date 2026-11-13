@@ -20,9 +20,20 @@ export function keyOfName(name: string, models: readonly NamedModel[]): string |
   return byAlias.length === 1 && byAlias[0] !== undefined ? byAlias[0].key : null;
 }
 
+/**
+ * The default of a catalog that holds no model yet (`product::catalog::SETUP_REQUIRED`): the first
+ * setup is still to come. It names no model, and the window never shows it as a name.
+ */
+const SETUP_REQUIRED = '__setup_required__';
+
+/** `value` as a name: trimmed, and `null` for an empty one or the placeholder of no model yet. */
+function nameOf(value: unknown): string | null {
+  const name = typeof value === 'string' ? value.trim() : '';
+  return name === '' || name === SETUP_REQUIRED ? null : name;
+}
+
 function named(settings: Settings | null, key: string): string | null {
-  const value = settings?.[key];
-  return typeof value === 'string' && value.trim() !== '' ? value.trim() : null;
+  return nameOf(settings?.[key]);
 }
 
 /**
@@ -30,7 +41,7 @@ function named(settings: Settings | null, key: string): string | null {
  * daemon serves it. A name no row has comes back as it is, so that the screen shows what is set.
  */
 export function defaultName(settings: Settings | null, served: string | null): string | null {
-  return named(settings, 'default_model') ?? (served === null || served.trim() === '' ? null : served.trim());
+  return named(settings, 'default_model') ?? nameOf(served);
 }
 
 /** The fallback the catalog names, or `null` for none (the daemon then falls back to the default model). */
