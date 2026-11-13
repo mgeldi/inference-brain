@@ -1803,8 +1803,8 @@ Under the default `recovery_on_unexpected_exit = "stay_stopped"` it parks the
 fallback model (the hibernation document reads `sleeping`, nothing is loaded), so
 the next request that names it, or names no model, loads it as a wake does, and a
 request naming another model switches as usual. A fallback that is the failed
-model itself is not parked, and the port answers `model_unavailable` until a
-start.
+model itself is parked as well: a request naming another model still switches,
+and the next request that names the failed model, or none, tries it once more.
 
 The switch records `gateway_switched` (info) when its launch is ready — never for
 a launch that ended first — and `gateway_switch_failed` (warn, at most once a

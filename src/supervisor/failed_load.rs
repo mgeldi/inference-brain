@@ -7,8 +7,10 @@
 //! (a truncated weights file, an engine that refuses the model) leaves nothing the owner chose to
 //! keep: the port parks the fallback model in its place, so the next request that names it, or
 //! names no model, starts it the way a wake does, and a request naming the failed row is refused
-//! by the gateway's switch backoff. A fallback that is the failed model itself is not parked: the
-//! port then answers `model_unavailable` until a start, as before.
+//! by the gateway's switch backoff. A fallback that is the failed model itself is parked too: the
+//! port sleeps on it, so a request naming another model switches as from any sleep and the next
+//! request that names it, or none, tries it once more, instead of the whole port answering
+//! `model_unavailable` until someone starts a model by hand (the native WIN-197 variant).
 //!
 //! Start at [`FailedLoad::of`], read before the reap, and [`Supervisor::park_after_failed_load`],
 //! called once the recovery policy has run. Covers every platform.
@@ -45,7 +47,8 @@ impl FailedLoad {
 impl Supervisor {
     /// After the recovery of a launch that never became ready: when nothing was started in its
     /// place (the `stay_stopped` policy, a fallback in its backoff, a fallback that failed), the
-    /// endpoint parks the fallback model on the failed launch's port, and the remembered model is
+    /// endpoint parks the fallback model on the failed launch's port (also when the fallback is
+    /// the model that failed), and the remembered model is
     /// forgotten so the next daemon start does not load the failed one again. Returns whether it
     /// parked.
     pub(super) fn park_after_failed_load(&self, failed: Option<FailedLoad>) -> bool {
@@ -65,9 +68,6 @@ impl Supervisor {
         }
         self.forget_last_model_file();
         let mut request = fallback_request(&self.config);
-        if request.model == failed.model() {
-            return false;
-        }
         request.port = Some(failed.target.public_port);
         let parked = self
             .parked_target(&request)

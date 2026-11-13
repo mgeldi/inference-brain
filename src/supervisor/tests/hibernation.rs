@@ -572,4 +572,57 @@ mod failed_load {
             "nothing loads by itself"
         );
     }
+
+    /// The native variant: the row that failed is the fallback itself (a raw line the engine
+    /// refuses, applied with a restart). The port parks it rather than answering every request,
+    /// one naming another model included, `model_unavailable` until a start by hand.
+    #[test]
+    fn a_failed_fallback_is_parked_so_the_port_still_routes() {
+        let temp = TempDir::new("supervisor-failed-fallback");
+        let mut config = config_with_fake_server(&temp, "#!/usr/bin/env bash\nexit 1\n");
+        let public = crate::test_ports::reserve_gateway_port_claimed(true);
+        config.settings.default_port = Port::from(public);
+        let owner = Arc::new(Mutex::new(Supervisor::with_terminal_output(
+            config, None, false,
+        )));
+        let admission = owner.lock_recover().sleep.admission();
+        let events = owner.lock_recover().event_log();
+        let gateway =
+            crate::inference_gateway::GatewayPorts::new(&owner, events, admission.clone()).unwrap();
+        let policy = crate::hibernation_policy::HibernationPolicy::default();
+        owner
+            .lock_recover()
+            .configure_gateway(gateway, &policy, temp.join("preferences.json"))
+            .unwrap();
+
+        owner
+            .lock_recover()
+            .switch(
+                LaunchRequest {
+                    model: FALLBACK_MODEL_KEY.into(),
+                    preset: "balanced".into(),
+                    port: Some(Port::from(public)),
+                    extra_args: Vec::new(),
+                },
+                EventKind::Started,
+            )
+            .unwrap();
+        wait_until("the recovery of the failed load", PATIENCE, || {
+            let mut supervisor = owner.lock_recover();
+            supervisor.recover_exited_model("test");
+            supervisor.recovery.record().is_some()
+        });
+        owner.lock_recover().maintain_hibernation();
+
+        assert_eq!(admission.phase(), crate::hibernation::Phase::Sleeping);
+        assert_eq!(
+            admission.target().unwrap().command.model_key,
+            FALLBACK_MODEL_KEY
+        );
+        assert_eq!(
+            admission.would_refuse(Port::from(public)),
+            None,
+            "the port is not dead: a request naming another model switches from the sleep"
+        );
+    }
 }

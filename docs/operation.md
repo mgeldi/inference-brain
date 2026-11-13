@@ -1831,7 +1831,8 @@ served: when nothing was started in its place, the public port parks the
 fallback model (nothing loads; the first request that names it, or none, loads
 it), the remembered model is forgotten so the next daemon start does not load
 the broken one, and a routed request naming the broken row is refused by the
-switch backoff. A fallback that is the broken model is not parked.
+switch backoff. A fallback that is the broken model is parked as well, so a
+request naming another model still loads that model.
 
 ## GPU leases
 
