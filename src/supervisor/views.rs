@@ -407,8 +407,17 @@ impl Supervisor {
     fn gateway_dto(&self) -> crate::protocol::gateway::GatewayDto {
         self.sleep
             .gateway()
-            .map(|gateway| gateway.dto())
+            .map(|gateway| gateway.dto(Some(self.serving_public_port())))
             .unwrap_or_default()
+    }
+
+    /// The public port a client is shown: the one the running launch listens on, else the
+    /// catalog's default port, which is the one a request to an idle daemon reaches.
+    fn serving_public_port(&self) -> crate::units::Port {
+        self.primary
+            .launch
+            .as_ref()
+            .map_or(self.config.settings.default_port, |command| command.port)
     }
 
     /// Published reads must never reap, restore, stop, or recover a child. One key for both

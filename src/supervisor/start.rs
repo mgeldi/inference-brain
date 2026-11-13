@@ -392,11 +392,15 @@ impl Supervisor {
     /// runs goes out at the end of this pipeline, when the state it describes is in place.
     fn bind_gateway(&self, plan: &LaunchPlan, backend_port: Port) -> Result<(), SupervisorError> {
         if let Some(gateway) = self.sleep.gateway() {
-            let bound = gateway.ensure_listen(&plan.facts().listen)?;
+            let listen = &plan.facts().listen;
+            let bound = gateway.ensure_listen(listen)?;
             debug_assert_eq!(
                 bound, backend_port,
                 "the gateway's private port is a function of the public one"
             );
+            // The new port stands: a listener of a port the catalog no longer names (the old
+            // default port, WIN-219) closes, and the default port stays for the idle requests.
+            gateway.retire_except(&[listen.public_port, self.config.settings.default_port]);
         }
         Ok(())
     }

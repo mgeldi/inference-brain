@@ -8,7 +8,7 @@
 //! (the seam, R-3).
 //!
 //! `dto` answers the question the local read `GET /gateway` asks: where the public port
-//! stands (the listener of the lowest port), and how it guards itself — the auth mode and
+//! stands (the listener that serves the model, else the one of the lowest port), and how it guards itself — the auth mode and
 //! whether the bind reaches beyond this machine. **Never the token**: the read is the
 //! operator's fact; the secret stays in the keyring and in memory (`auth`, T-043). Takes the
 //! `listeners` leaf for one statement, asks no DNS (the exposure is the name the plan bound).
@@ -16,12 +16,14 @@
 use super::auth::is_loopback_bind;
 use super::error::ListenError;
 use super::limits::Limits;
+use super::retire::shown_port;
 use super::{Auth, GatewayHost, GatewayPorts};
 use crate::config::GatewayRouting;
 use crate::hibernation::Hibernation;
 use crate::protocol::gateway::GatewayDto;
 use crate::sync::LockExt;
 use crate::telemetry::EventLog;
+use crate::units::Port;
 use std::sync::{Arc, Mutex};
 
 /// The catalog's words for one gateway, read by the daemon and handed over: the settings'
@@ -80,10 +82,13 @@ impl GatewayPorts {
     }
 
     /// The `GET /gateway` document, from the gateway's own state: address, port, mode,
-    /// exposure. No token, in any shape.
-    pub(crate) fn dto(&self) -> GatewayDto {
+    /// exposure. No token, in any shape. The port named is `serving` — the port of the model that
+    /// runs, or the catalog's default — when it listens, else the lowest one (`retire::shown_port`,
+    /// WIN-219).
+    pub(crate) fn dto(&self, serving: Option<Port>) -> GatewayDto {
+        let shown = shown_port(&self.listening_ports(), serving);
         let listeners = self.listeners.lock_recover();
-        let first = listeners.iter().min_by_key(|(port, _)| *port);
+        let first = shown.and_then(|port| listeners.get(&port).map(|listener| (port, listener)));
         GatewayDto {
             listening: !listeners.is_empty(),
             address: first.map_or(String::new(), |(_, l)| l.host.clone()),

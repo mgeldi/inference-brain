@@ -3,6 +3,7 @@
 // asks for a write (so that a wrong value is answered at its field, not by a failed job), how a
 // hook's last answer is read from the daemon's event log, and the few strings that are data, not
 // copy (a key name, a file name). Pure: the tests pin it.
+import { addressOf } from '../../lib/address';
 import type { CredentialEntry, CredentialsView, DaemonEvents, GatewayInfo, HibernationEdit, JsonValue, ProductAction, ProductSnapshot } from '../../api/types';
 
 /** The keys of `[settings]` this screen writes (docs/configuration.md "`[settings]`"). */
@@ -133,14 +134,11 @@ export function checkSeconds(input: string, max: number): NumberCheck {
 // --- the gateway --------------------------------------------------------------------------------
 
 /**
- * The address an app puts in its settings. A server that listens on every interface is reached
- * through the loopback by the apps on this PC, which is the address worth copying.
+ * The address an app puts in its settings: the start page's own (`addressOf`), so Settings, the
+ * examples and the start page never show two addresses for one port.
  */
 export function publicAddress(gateway: Pick<GatewayInfo, 'address' | 'port'>): string {
-  const host = gateway.address === '0.0.0.0' || gateway.address === '::' || gateway.address === '' ? '127.0.0.1' : gateway.address;
-  const shown = host.includes(':') && !host.startsWith('[') ? `[${host}]` : host;
-  // Joined from its parts: the dist audit reads a literal scheme in the bundle as a URL it might fetch.
-  return ['http:', '', `${shown}:${String(gateway.port)}`, 'v1'].join('/');
+  return addressOf(gateway);
 }
 
 // --- credentials --------------------------------------------------------------------------------

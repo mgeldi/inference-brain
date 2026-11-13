@@ -217,7 +217,7 @@ fn the_dto_names_the_exposure_and_the_gateway_that_listens_nowhere_says_so() {
         Auth::token(GatewayToken::new(TOKEN.into()), vec![]),
     );
 
-    let idle = to_value(&gateway.dto());
+    let idle = to_value(&gateway.dto(None));
     assert_eq!(idle["listening"], json!(false));
     assert_eq!(idle["address"], json!(""));
     assert_eq!(idle["auth"], json!("token"));
@@ -235,7 +235,7 @@ fn the_dto_names_the_exposure_and_the_gateway_that_listens_nowhere_says_so() {
     let public = standing.port();
     let bound = gateway.serve_on(standing.into_listener(), "0.0.0.0", public);
     assert!(bound.is_ok(), "a token publishes the world bind: {bound:?}");
-    let doc = to_value(&gateway.dto());
+    let doc = to_value(&gateway.dto(None));
     assert_eq!(doc["listening"], json!(true));
     assert_eq!(doc["address"], json!("0.0.0.0"));
     assert_eq!(doc["port"], json!(public.get()));

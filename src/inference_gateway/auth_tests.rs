@@ -553,7 +553,7 @@ fn a_public_bind_with_a_token_is_published() {
 
     assert!(bound.is_ok(), "a token publishes the bind: {bound:?}");
     assert!(
-        gateway.dto().lan_exposed,
+        gateway.dto(None).lan_exposed,
         "the read says the port stands on the world"
     );
 }
@@ -726,7 +726,7 @@ fn a_failed_store_leaves_the_port_answering_token_unavailable() {
     );
     assert_untouched(&backend);
     assert_eq!(
-        gateway.dto().auth,
+        gateway.dto(None).auth,
         crate::protocol::gateway::GatewayAuthWord::Token,
         "the read of the port keeps the mode it was built in"
     );

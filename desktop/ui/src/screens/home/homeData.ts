@@ -4,7 +4,7 @@
 // context in use; and the speed figures of a time range. Pure, so that a test can run them over the
 // scenario files. Nothing here is estimated: a number the daemon does not report stays `null` and
 // the page says so, and a difference that would go under zero is `null` too.
-import type { Dashboard, GatewayInfo, ModelRow, TelemetryHistory } from '../../api';
+import type { Dashboard, ModelRow, TelemetryHistory } from '../../api';
 import { borrowerHoldsGpu, type LiveState } from '../../app/liveState';
 import { type Format, type I18n } from '../../i18n';
 import { rowEngineName } from '../engines/words';
@@ -25,18 +25,8 @@ export function engineOf(row: ModelRow | undefined, i18n: I18n): string | null {
 
 // --- the public address ------------------------------------------------------------------------
 
-/** What an app types: `http://127.0.0.1:8081/v1`. A port that listens everywhere answers on loopback too. */
-export function addressOf(gateway: GatewayInfo): string {
-  const wildcard = gateway.address === '' || gateway.address === '0.0.0.0' || gateway.address === '::';
-  const host = wildcard ? '127.0.0.1' : gateway.address;
-  const bracketed = host.includes(':') && !host.startsWith('[') ? `[${host}]` : host;
-  // The URL object spells the scheme, from the one base the dist audit already knows (react-router's).
-  const url = new URL('http://localhost');
-  url.hostname = bracketed;
-  url.port = String(gateway.port);
-  url.pathname = '/v1';
-  return url.href;
-}
+/** What an app types, from the one source every screen uses (`lib/address`). */
+export { addressOf } from '../../lib/address';
 
 /**
  * The names a client can send in the `model` field, taken out of the catalog row's alias list
