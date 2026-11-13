@@ -10,6 +10,7 @@ mod engine_version;
 mod error;
 mod fetch;
 mod file_fault;
+mod folder_model;
 mod gguf_py;
 mod glibcxx;
 mod gpu_adapters;
@@ -93,6 +94,8 @@ pub(crate) fn catalog_holds_a_model(text: &str) -> Option<bool> {
 mod catalog_load_tests;
 #[cfg(test)]
 mod catalog_tests;
+#[cfg(test)]
+mod folder_model_tests;
 #[cfg(test)]
 mod gguf_py_tests;
 #[cfg(test)]

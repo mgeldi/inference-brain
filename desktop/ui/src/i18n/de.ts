@@ -418,6 +418,7 @@ export const de: Catalog = {
       failed: 'Das Modell wurde nicht hinzugefügt: {reason}',
       failedNone: 'Das Modell wurde nicht hinzugefügt. Details stehen in den Logs.',
       taken: 'Diese Datei ist schon das Modell von „{model}“. Diese Karte öffnen, statt die Datei ein zweites Mal hinzuzufügen.',
+      folderGguf: 'Dieser Ordner enthält die GGUF-Modelldatei „{file}“, die die gewählte Engine nicht lesen kann. Jetzt ist die Datei mit einer Engine für GGUF-Dateien gewählt: Noch einmal „Modell hinzufügen“ drücken, um sie hinzuzufügen.',
       unsound: {
         empty: 'Diese Datei ist leer. Sie ist kein Modell. Es wurde nichts hinzugefügt.',
         not_gguf: 'Diese Datei ist kein GGUF-Modell, sie heißt nur so. Es wurde nichts hinzugefügt.',

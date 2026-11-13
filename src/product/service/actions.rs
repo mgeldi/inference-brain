@@ -175,6 +175,9 @@ impl ProductService {
         draft: &ModelDraft,
         job: &JobHandle,
     ) -> ActionResult {
+        // A folder that holds one GGUF model is that file to a GGUF engine, and no model to a
+        // folder engine: never a card of an engine that cannot read it.
+        let draft = &crate::product::folder_model::with_folder_model(draft.clone())?;
         // A file named like a GGUF that is none, or not a whole one, is no model: refused here, in
         // words, and never a card that is "ready" and fails only once it stopped the model that ran.
         if draft.model_ref.is_none()

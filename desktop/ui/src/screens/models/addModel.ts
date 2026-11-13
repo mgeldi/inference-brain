@@ -40,6 +40,11 @@ export function nameFrom(path: string): string {
   return dot > 0 && /^[a-z]/i.test(last.slice(dot + 1)) ? last.slice(0, dot) : last;
 }
 
+/** The last part of a path, the file's own name: what a sentence names instead of the whole path. */
+export function nameOfPath(path: string): string {
+  return path.trim().replace(/[\\/]+$/, '').split(/[\\/]/).pop() ?? '';
+}
+
 /** A catalog key made from a name: lower case, letters and digits, single dashes; made unique with a number. */
 export function keyOf(name: string, taken: ReadonlySet<string>): string {
   const base =
@@ -81,6 +86,20 @@ export function runtimeChoice(runtime: RuntimeRegistration): string {
 export function readsFormat(support: readonly FormatSupport[], backend: string, format: string): boolean {
   return support.some((entry) => entry.backend === backend && entry.model_formats.some((code) => code === format.toLowerCase()));
 }
+
+/**
+ * What a person picks for a model of `backend`: a folder for an engine that reads model folders and
+ * no file format (FreeToken, vLLM), a file for every other one. "Choose file…" of an archived card
+ * asks for this, so a folder engine's card never comes back pointing at a file it cannot read (WIN-211).
+ */
+export function pickKindFor(support: readonly FormatSupport[], backend: string): 'file' | 'folder' {
+  const formats = support.find((entry) => entry.backend === backend)?.model_formats ?? [];
+  const folders = formats.length > 0 && formats.every((code) => FOLDER_FORMATS.includes(code));
+  return folders ? 'folder' : 'file';
+}
+
+/** The format codes of a model folder. */
+const FOLDER_FORMATS: readonly string[] = ['hf_directory', 'ftw_directory'];
 
 /**
  * The format codes of the support matrix a file of this extension is: a GGUF is `gguf`, and a NInfer
@@ -172,6 +191,16 @@ export function faultOf(result: unknown): FileFault | null {
   const { code } = codeOf(result);
   const fault: unknown = typeof result === 'object' && result !== null ? Reflect.get(result, 'fault') : null;
   return code === 'model_file_unsound' ? (FILE_FAULTS.find((known) => known === fault) ?? null) : null;
+}
+
+/**
+ * The GGUF model file a refused folder holds (`model_folder_holds_gguf`, WIN-211): the engine chosen
+ * reads model folders, and the window offers the file with an engine that reads GGUF files instead.
+ */
+export function folderGgufOf(result: unknown): string | null {
+  const { code } = codeOf(result);
+  const file: unknown = typeof result === 'object' && result !== null ? Reflect.get(result, 'file') : null;
+  return code === 'model_folder_holds_gguf' && typeof file === 'string' && file !== '' ? file : null;
 }
 
 function codeOf(result: unknown): { readonly code: unknown; readonly model: unknown } {

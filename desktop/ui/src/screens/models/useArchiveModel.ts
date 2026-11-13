@@ -11,6 +11,7 @@ import { useApi, useStore } from '../../app/AppContext';
 import { fallbackName, shownKey } from '../../lib/defaultModel';
 import { useI18n } from '../../i18n/react';
 import type { ArchiveSource, ProductSnapshot } from '../../api';
+import { pickKindFor } from './addModel';
 import { archiveAction, downloadSource, gateOf, originOf, setFileAction, sourceOfRecorded, unarchiveAction, type ArchiveGate } from './archive';
 import { useRunAction, type Outcome } from './jobs';
 import type { ModelItem } from './items';
@@ -138,7 +139,9 @@ export function useArchiveModel(fallback: () => string | null): ArchiveModel {
 
   const chooseFile = useCallback(
     async (item: ModelItem): Promise<void> => {
-      const file = await api.pickPath('file').catch(() => null);
+      // A folder engine's card is given back a folder, never a file it cannot read (WIN-211).
+      const kind = pickKindFor(store.getState().product?.support ?? [], item.row.backend_kind);
+      const file = await api.pickPath(kind).catch(() => null);
       if (file === null) {
         store.dispatch({ kind: 'toast', toast: { kind: 'neutral', title: 'models.archived.noFile' } });
         return;

@@ -419,6 +419,7 @@ export const en = {
       failed: 'The model was not added: {reason}',
       failedNone: 'The model was not added. Details are in the logs.',
       taken: 'This file is already the model of “{model}”. Open that card instead of adding the file a second time.',
+      folderGguf: 'This folder holds the GGUF model file “{file}”, which the chosen engine cannot read. The file is now chosen with an engine for GGUF files: press “Add model” again to add it.',
       // A file named like a GGUF that is none, or not a whole one (`model_file_unsound`, WIN-210).
       unsound: {
         empty: 'This file is empty. It is not a model. Nothing was added.',

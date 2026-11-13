@@ -181,6 +181,19 @@ impl ProductService {
                 },
             )));
         }
+        // A file chosen for an engine that reads folders (or the other way round) is there and is
+        // still no model of this card: it would come back as "not on this PC" (WIN-211).
+        if !row
+            .backend_kind()
+            .artifact_available(row.model_ref.as_deref(), &artifact.root)
+        {
+            return Err(ProductError::CardArchive(Cause::new(
+                ArchiveError::WrongKind {
+                    model: key.to_owned(),
+                    path: artifact.root,
+                },
+            )));
+        }
         let candidate = crate::config_edit::clear_archive(&text, key)
             .map_err(|source| ProductError::CardArchive(Cause::new(source)))?;
         operation.save(&candidate)?;
@@ -266,6 +279,11 @@ pub(super) enum ArchiveError {
     ArtifactThere { model: String, path: PathBuf },
     #[error("model `{model}` cannot be unarchived: its artifact is not at {}", .path.display())]
     ArtifactGone { model: String, path: PathBuf },
+    #[error(
+        "model `{model}` cannot be unarchived: {} is not the kind of model its engine reads (a file where it reads a folder, or a folder where it reads a file)",
+        .path.display()
+    )]
+    WrongKind { model: String, path: PathBuf },
 }
 
 /// The refusal every action starts with, for a key the catalog does not have.

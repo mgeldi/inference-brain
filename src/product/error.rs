@@ -271,6 +271,14 @@ pub enum ProductError {
         /// The fault in words.
         reason: String,
     },
+    /// The folder holds a GGUF model file and the engine chosen for it reads model folders, not
+    /// GGUF files (WIN-211): the window offers the file with a GGUF engine instead.
+    #[error(
+        "{} holds the GGUF model file {}; an engine that reads model folders cannot run it, choose an engine for GGUF files",
+        path.display(),
+        file.display()
+    )]
+    ModelFolderHoldsGguf { path: PathBuf, file: PathBuf },
     /// The model file of the card is not on this PC (WIN-213): refused before a start would stop
     /// the model that runs. The window says it without the path.
     #[error("the model file of `{key}` is not on this PC: {}", path.display())]
@@ -603,6 +611,11 @@ impl ProductError {
             Self::ModelFileUnsound { fault, .. } => Some(serde_json::json!({
                 "error_code": "model_file_unsound",
                 "fault": fault,
+            })),
+            // The file the window offers in place of the folder, with a GGUF engine.
+            Self::ModelFolderHoldsGguf { file, .. } => Some(serde_json::json!({
+                "error_code": "model_folder_holds_gguf",
+                "file": file,
             })),
             Self::ModelFileGone { key, .. } => Some(serde_json::json!({
                 "error_code": "model_file_gone",

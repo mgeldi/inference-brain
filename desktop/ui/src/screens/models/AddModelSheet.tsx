@@ -19,7 +19,7 @@ import { HuggingFacePanel } from '../huggingface/HuggingFacePanel';
 import { OfferButton, OfferSummary } from '../huggingface/Offer';
 import { useHuggingFace, type Target } from '../huggingface/useHuggingFace';
 import { modelsFolderOf } from '../settings/defaultModels';
-import { DEFAULT_CONTEXT, draftOf, errorsOf, faultOf, holderOf, nameFrom, runtimeChoice, runtimeFor, type AddForm } from './addModel';
+import { DEFAULT_CONTEXT, draftOf, errorsOf, faultOf, folderGgufOf, holderOf, nameFrom, nameOfPath, runtimeChoice, runtimeFor, type AddForm } from './addModel';
 import { useRunAction } from './jobs';
 
 interface AddModelSheetProps {
@@ -65,6 +65,8 @@ export function AddModelSheet({ open, onOpenChange, taken, opener, start = null 
   const opened = useRef(open);
   opened.current = open;
   const mounted = useRef(true);
+  /** A native picker is open: a second one is not asked for until it closes. */
+  const picking = useRef(false);
   useEffect(() => {
     mounted.current = true;
     return () => {
@@ -113,10 +115,19 @@ export function AddModelSheet({ open, onOpenChange, taken, opener, start = null 
   };
 
   const choose = async (kind: 'file' | 'folder'): Promise<void> => {
+    // One native picker at a time, and none once the form is being sent: a second press (or a key
+    // that reached the button while the first picker closed) opened a picker over the window after
+    // the submit (WIN-211).
+    if (picking.current || busy || !open) return;
+    picking.current = true;
     const path = await api.pickPath(kind, {
       ...(modelDir ? { defaultPath: modelDir } : {}),
       ...(kind === 'file' ? { filters: [{ name: 'GGUF', extensions: ['gguf'] }, { name: t('models.addSheet.allFiles'), extensions: ['*'] }] } : {}),
-    }).catch(() => null);
+    })
+      .catch(() => null)
+      .finally(() => {
+        picking.current = false;
+      });
     if (path === null || !mounted.current) return;
     setForm((current) => ({
       ...current,
@@ -139,7 +150,14 @@ export function AddModelSheet({ open, onOpenChange, taken, opener, start = null 
       const holder = holderOf(outcome.result);
       const name = rows?.find((row) => row.key === holder)?.display_name ?? holder;
       const fault = faultOf(outcome.result);
-      if (fault !== null) setRefusal(t(`models.addSheet.unsound.${fault}`));
+      const inside = folderGgufOf(outcome.result);
+      const reader = inside === null ? null : runtimeFor(inside, installed, support ?? []);
+      if (inside !== null && reader !== null) {
+        // The folder holds a GGUF model: the form now names that file and an engine that reads it,
+        // and the person adds it with one more press (WIN-211).
+        setForm((current) => ({ ...current, path: inside, runtimeId: reader }));
+        setRefusal(t('models.addSheet.folderGguf', { file: nameOfPath(inside) }));
+      } else if (fault !== null) setRefusal(t(`models.addSheet.unsound.${fault}`));
       else if (name !== null) setRefusal(t('models.addSheet.taken', { model: name }));
       else setRefusal(outcome.words === '' ? t('models.addSheet.failedNone') : t('models.addSheet.failed', { reason: outcome.words }));
       return;
