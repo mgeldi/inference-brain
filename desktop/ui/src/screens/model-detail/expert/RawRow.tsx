@@ -28,13 +28,13 @@ function ConflictLine({ conflict }: { readonly conflict: Conflict }) {
     <li className="flex items-start gap-2 text-xs text-fg-2">
       <Icon icon={TriangleAlert} size={14} className="mt-0.5 flex-none text-warn" />
       {conflict.kind === 'held' ? (
-        <span>
+        <span className="min-w-0 [overflow-wrap:anywhere]">
           <code className="font-mono text-code text-fg">{conflict.arg}</code>
           {SPACE}
           {t('modelExpert.raw.held', { setting: settingName(i18n, conflict.name) })}
         </span>
       ) : (
-        <span>
+        <span className="min-w-0 [overflow-wrap:anywhere]">
           <code className="font-mono text-code text-fg">{conflict.field}</code>
           {SPACE}
           {conflict.words}
@@ -55,7 +55,7 @@ function AppendedList({ args }: { readonly args: readonly string[] }) {
         {args.map((arg, index) => (
           <li key={`${String(index)}-${arg}`} className="flex items-start gap-2 text-xs text-fg-2">
             <Icon icon={Info} size={14} className="mt-0.5 flex-none text-fg-3" />
-            <code className="font-mono text-code text-fg">{arg}</code>
+            <code className="min-w-0 font-mono text-code text-fg [overflow-wrap:anywhere]">{arg}</code>
           </li>
         ))}
       </ul>
@@ -71,7 +71,7 @@ function Command({ view }: { readonly view: ExpertView }) {
   const embedded = (chars: number): string => t('modelExpert.raw.embedded', { count: format.number(chars) });
   const program = view.detail.row.backend_program;
   return (
-    <Collapsible.Root defaultOpen className="grid gap-1.5">
+    <Collapsible.Root defaultOpen className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-1.5">
       <div className="flex items-center gap-2">
         <Collapsible.Trigger className="group/fold inline-flex items-center gap-1 rounded-sm text-xs font-medium text-fg-2 hover:text-fg">
           <Icon icon={ChevronDown} size={14} className="transition-transform duration-(--ib-duration-fast) group-data-[state=closed]/fold:-rotate-90" />
@@ -91,7 +91,7 @@ function Command({ view }: { readonly view: ExpertView }) {
           </Button>
         )}
       </div>
-      <Collapsible.Content className="grid gap-1.5">
+      <Collapsible.Content className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-1.5">
         {spans.length === 0 ? (
           <p className="m-0 text-xs text-fg-3">{t('modelExpert.raw.empty')}</p>
         ) : (

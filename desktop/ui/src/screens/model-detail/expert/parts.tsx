@@ -101,14 +101,15 @@ interface XRowProps {
 /** `200 px` for the name and what it is, the rest for the controls; one column in a narrow card. */
 export function XRow({ id, title, hint, titleId, children }: XRowProps) {
   return (
-    <div id={id} className="grid gap-x-4 gap-y-2 p-4 @min-[560px]:grid-cols-[200px_minmax(0,1fr)]">
+    <div id={id} className="grid grid-cols-[minmax(0,1fr)] gap-x-4 gap-y-2 p-4 @min-[560px]:grid-cols-[200px_minmax(0,1fr)]">
       <div className="grid content-start gap-0.5 @min-[560px]:pt-1">
         <b id={titleId} className="font-medium">
           {title}
         </b>
         {hint === undefined ? null : <span className="text-xs text-fg-3">{hint}</span>}
       </div>
-      <div className="grid min-w-0 content-start gap-2">{children}</div>
+      {/* One column the width of the row: a long argument wraps in it and never widens it (WIN-270). */}
+      <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-2">{children}</div>
     </div>
   );
 }

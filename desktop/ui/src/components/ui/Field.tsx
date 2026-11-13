@@ -89,7 +89,7 @@ export function Field({ label, hint, message, tone = 'neutral', className, child
 }
 
 const CONTROL =
-  'min-w-0 rounded-md border border-line-field bg-field text-fg placeholder:text-fg-3 transition-[border-color,box-shadow] duration-(--ib-duration-fast) hover:border-line-hover focus-visible:border-iris focus-visible:shadow-field-halo focus-visible:outline-none aria-invalid:border-bad aria-invalid:focus-visible:border-bad aria-invalid:focus-visible:shadow-field-halo-bad disabled:cursor-not-allowed disabled:opacity-(--ib-disabled-opacity) read-only:border-dashed read-only:bg-transparent';
+  'min-w-0 max-w-full rounded-md border border-line-field bg-field text-fg placeholder:text-fg-3 transition-[border-color,box-shadow] duration-(--ib-duration-fast) hover:border-line-hover focus-visible:border-iris focus-visible:shadow-field-halo focus-visible:outline-none aria-invalid:border-bad aria-invalid:focus-visible:border-bad aria-invalid:focus-visible:shadow-field-halo-bad disabled:cursor-not-allowed disabled:opacity-(--ib-disabled-opacity) read-only:border-dashed read-only:bg-transparent';
 
 interface InputProps extends ComponentProps<'input'> {
   /** A literal the user copies or types exactly (path, port, id): Geist Mono. */

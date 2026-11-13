@@ -165,6 +165,29 @@ test('a 720 x 450 window at 200 % zoom does not overflow in the Expert view', as
   await context.close();
 });
 
+test('a very long raw-argument line stays in its column at 1280 x 800, never under the rail (WIN-270)', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1, baseURL });
+  const page = await context.newPage();
+  await open(page, `scenario=resident&lang=de&${FULL}`);
+  const path = `C:\\Users\\Someone\\AppData\\Local\\InferenceBrain\\models\\${'a-very-long-directory-name-without-any-break-'.repeat(4)}\\model.gguf`;
+  await typeRaw(page, `--ctx-size 131072 --lora ${path} --override-kv ${'x'.repeat(160)}`);
+  await page.locator(`#md-raw`).scrollIntoViewIfNeeded();
+  await settled(page);
+  const column = await page.locator('#md-raw > div').last().boundingBox();
+  const rail = await page.locator('[aria-labelledby="md-rail-title"]').boundingBox();
+  if (column === null || rail === null) throw new Error('the raw row and the rail are drawn');
+  expect(column.x + column.width).toBeLessThanOrEqual(rail.x);
+  for (const part of [raw(page), page.getByRole('group', { name: 'Effektiver Aufruf' })]) {
+    const box = await part.boundingBox();
+    if (box === null) throw new Error('the field and the command are drawn');
+    expect(box.x + box.width, await part.evaluate((node) => node.tagName)).toBeLessThanOrEqual(column.x + column.width + 0.5);
+  }
+  // The copy button keeps its words: the header row is not squeezed by the command under it.
+  await expect(page.locator('#md-raw').getByRole('button', { name: 'Aufruf kopieren' })).toBeVisible();
+  expect(await overflow(page)).toBeLessThanOrEqual(0);
+  await context.close();
+});
+
 test.describe('the typed profile', () => {
   test('shows what the launch has, row by row, under the Simple card', async ({ page }) => {
     await open(page, `scenario=resident&lang=en&${FULL}`);

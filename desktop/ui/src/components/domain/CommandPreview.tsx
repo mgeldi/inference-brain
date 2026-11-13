@@ -31,7 +31,7 @@ export function CommandPreview({ parts, label, overrideLabel, replacedLabel, cla
       role="group"
       aria-label={label}
       className={cn(
-        'rounded-lg border border-line bg-field px-3 py-2.5 font-mono text-code leading-[22px] break-words text-fg-2',
+        'rounded-lg border border-line bg-field px-3 py-2.5 font-mono text-code leading-[22px] [overflow-wrap:anywhere] text-fg-2',
         className,
       )}
     >
