@@ -37,6 +37,7 @@
     "allow-prefs-get",
     "allow-prefs-set",
     "allow-port-taken",
+    "allow-model-name",
     "allow-session-language",
     "allow-window-hide",
     "allow-quit-app",

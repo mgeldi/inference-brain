@@ -406,17 +406,19 @@ test.describe('add a model', () => {
     await expect(toasts(page).first()).toContainText('My test model was added');
   });
 
-  test('the picker fills the path, suggests a name and the engine that reads the file', async ({ page }) => {
+  test('the picker fills the path, suggests the name the card will get and the engine that reads the file', async ({ page }) => {
     await open(page, 'scenario=ready&lang=en');
     await page.getByRole('button', { name: 'Add model' }).click();
     const panel = page.getByRole('dialog', { name: 'Add a model' });
     await panel.getByRole('button', { name: 'Choose file' }).click();
     await expect(panel.getByRole('textbox', { name: /Model file or folder/ })).toHaveValue('~/models/picked-model/picked-model-q4.gguf');
-    await expect(panel.getByRole('textbox', { name: 'Name' })).toHaveValue('picked-model-q4');
+    // WIN-175: the name the card gets (the library's proposal), not the file's own name.
+    await expect(panel.getByRole('textbox', { name: 'Name' })).toHaveValue('picked-model');
     expect(await calls(page)).toContain('pickPath file');
+    expect(await calls(page)).toContain('modelName');
     await panel.getByRole('button', { name: 'Choose folder' }).click();
     await expect(panel.getByRole('textbox', { name: /Model file or folder/ })).toHaveValue('~/models/picked-model');
-    await expect(panel.getByRole('textbox', { name: 'Name' })).toHaveValue('picked-model-q4');
+    await expect(panel.getByRole('textbox', { name: 'Name' })).toHaveValue('picked-model');
   });
 
   test('a path the service refuses stays in the panel with its words', async ({ page }) => {

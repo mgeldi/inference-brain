@@ -65,6 +65,7 @@ pub use pairs::{
 pub use paths::{ProductPaths, models_dir_of};
 pub use recipes::RecipeError;
 pub use recipes::TuningError;
+pub use registered_name::proposed_name;
 pub use service::hf::HfError;
 pub(crate) use service::hf::TOKEN_CREDENTIAL as HUGGING_FACE_CREDENTIAL;
 #[cfg(test)]

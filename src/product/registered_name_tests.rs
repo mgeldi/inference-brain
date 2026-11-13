@@ -7,7 +7,7 @@
 //! size as a sparse file, so the size costs nothing.
 
 use super::catalog;
-use super::registered_name::with_library_name;
+use super::registered_name::{proposed_name, with_library_name};
 use super::types::ModelDraft;
 use crate::testkit::TempDir;
 use serde_json::json;
@@ -155,4 +155,29 @@ fn the_name_a_gguf_header_states_comes_first() {
         ..chosen(path)
     });
     assert_eq!(draft.display_name, "Qwen3.8 27B");
+}
+
+#[test]
+fn the_dialog_proposes_the_name_the_card_gets() {
+    // WIN-175: the add dialog proposed "Qwen3-0.6B-Q8_0" and the card became "Qwen3 0.6B Instruct".
+    let temp = TempDir::new("registered-name-proposed");
+    let path = temp.join("own/Qwen3-0.6B-Q8_0.gguf");
+    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+    let bytes = crate::testkit::Gguf::new()
+        .string("general.architecture", "qwen3")
+        .string("general.name", "Qwen3 0.6B Instruct")
+        .bytes();
+    std::fs::write(&path, bytes).unwrap();
+    let proposed = proposed_name(&path);
+    assert_eq!(proposed, "Qwen3 0.6B Instruct");
+    let kept = with_library_name(ModelDraft {
+        display_name: proposed.clone(),
+        ..chosen(path)
+    });
+    assert_eq!(kept.display_name, proposed);
+    // A library file is proposed by its label, any other by its name less the words of storage.
+    let library = file_at(&temp, &format!("models/{REPO}/{FILE}"), SIZE);
+    assert_eq!(proposed_name(&library), "Qwen3.5 2B");
+    let loose = file_at(&temp, "loose/gpt-oss-20b-MXFP4.gguf", 1);
+    assert_eq!(proposed_name(&loose), "gpt-oss-20b");
 }

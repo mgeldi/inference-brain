@@ -741,6 +741,12 @@ impl Bridge for Shell {
         ))
     }
 
+    fn model_name(&self, path: String) -> Result<String, ShellError> {
+        Ok(inference_brain::product::proposed_name(
+            std::path::Path::new(&path),
+        ))
+    }
+
     fn session_language(&self) -> Result<SessionLanguage, ShellError> {
         // The locale `language()` reads for `auto`, so the tray, the shell's words and the window agree.
         Ok(SessionLanguage::of_locale(self.locale.as_deref()))

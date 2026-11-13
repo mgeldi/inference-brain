@@ -774,6 +774,16 @@ class Fixture implements FixtureApi, FixtureHandle {
     return Promise.resolve();
   }
 
+  /**
+   * The library's proposal stands in as the file's name without its quantisation words: the fixture
+   * reads no header (`product::proposed_name` does).
+   */
+  modelName(path: string): Promise<string> {
+    this.recorded.push('modelName');
+    const last = path.replace(/[\\/]+$/, '').split(/[\\/]/).pop() ?? '';
+    return Promise.resolve(last.replace(/\.gguf$/i, '').replace(/[-.](?:UD-)?(?:I?Q\d\w*|BF16|F16|F32|MXFP4)$/i, ''));
+  }
+
   /** `taken=8083,9000` names the ports another program holds; none by default. */
   portTaken(port: number): Promise<boolean> {
     this.recorded.push('portTaken');

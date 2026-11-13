@@ -27,7 +27,7 @@ use std::path::{Path, PathBuf};
 pub(crate) fn with_library_name(mut draft: ModelDraft) -> ModelDraft {
     let Some(offer) = library_offer(&draft.artifact, draft.model_ref.as_deref()) else {
         if is_file_name(&draft.display_name, &draft.artifact) {
-            draft.display_name = readable_name(&draft);
+            draft.display_name = readable_name(&draft.artifact, draft.model_ref.as_deref());
         }
         return draft;
     };
@@ -63,24 +63,34 @@ fn is_file_name(name: &str, artifact: &Path) -> bool {
     name.is_empty() || is(artifact.file_stem()) || is(artifact.file_name())
 }
 
-/// A name a person reads for a row of `draft` that is no library file: the GGUF header's
-/// `general.name`, else the name part of the repository the row names, else the artifact's name
-/// without its extension and the quantisation and shard words at its end.
-fn readable_name(draft: &ModelDraft) -> String {
-    let stated = gguf::named_gguf(&draft.artifact)
-        .then(|| gguf::read(&draft.artifact, Want::Metadata).ok())
+/// The name the window proposes for the file or folder `artifact` a person chose, before it is
+/// added: the name the row gets when the proposal is kept (the library candidate's label, else
+/// [`readable_name`]), so that the dialog and the card say one name (WIN-175).
+pub fn proposed_name(artifact: &Path) -> String {
+    library_offer(artifact, None).map_or_else(
+        || readable_name(artifact, None),
+        |offer| offer.label.clone(),
+    )
+}
+
+/// A name a person reads for a row of `artifact` that is no library file: the GGUF header's
+/// `general.name`, else the name part of the repository `model_ref` names, else the artifact's
+/// name without its extension and the quantisation and shard words at its end.
+fn readable_name(artifact: &Path, model_ref: Option<&str>) -> String {
+    let stated = gguf::named_gguf(artifact)
+        .then(|| gguf::read(artifact, Want::Metadata).ok())
         .flatten()
         .and_then(|facts| facts.name)
         .map(|name| name.trim().to_owned())
         .filter(|name| !name.is_empty());
     let repository = || {
-        let name = draft.model_ref.as_deref()?.rsplit('/').next()?;
+        let name = model_ref?.rsplit('/').next()?;
         Some(cleaned(name.strip_suffix("-GGUF").unwrap_or(name)))
     };
     stated
         .or_else(repository)
         .filter(|name| !name.is_empty())
-        .unwrap_or_else(|| cleaned(&stem_of(&draft.artifact)))
+        .unwrap_or_else(|| cleaned(&stem_of(artifact)))
 }
 
 /// The artifact's name without the extension of a file (`.gguf`, `.ninfer`), a folder's whole.

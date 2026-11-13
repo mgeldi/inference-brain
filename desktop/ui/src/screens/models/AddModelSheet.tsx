@@ -131,12 +131,18 @@ export function AddModelSheet({ open, onOpenChange, taken, opener, start = null 
         picking.current = false;
       });
     if (path === null || !mounted.current) return;
+    const stand = nameFrom(path);
     setForm((current) => ({
       ...current,
       path,
-      name: current.name.trim() === '' ? nameFrom(path) : current.name,
+      name: current.name.trim() === '' ? stand : current.name,
       runtimeId: runtimeFor(path, installed, support ?? []) ?? current.runtimeId,
     }));
+    // The name the card will get (the file's header, the library's label): proposed in place of the
+    // file's name as long as the person has not typed one (WIN-175). The file's name stands meanwhile.
+    const proposed = await api.modelName(path).catch(() => null);
+    if (proposed === null || proposed.trim() === '') return;
+    setForm((current) => (current.path === path && current.name === stand ? { ...current, name: proposed } : current));
   };
 
   const submit = async (): Promise<void> => {

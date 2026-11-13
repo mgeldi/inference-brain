@@ -290,6 +290,16 @@ pub(crate) async fn port_taken(
     blocking(&bridge, move |shell| shell.port_taken(port, &address)).await
 }
 
+/// The name the add dialog proposes for the model file or folder `path` a person chose: the name
+/// the card gets when the proposal is kept (WIN-175). The file's header is read; nothing is written.
+#[tauri::command]
+pub(crate) async fn model_name(
+    bridge: State<'_, Shared>,
+    path: String,
+) -> Result<String, ShellError> {
+    blocking(&bridge, move |shell| shell.model_name(path)).await
+}
+
 /// The language `auto` follows in this session, read beside the preferences.
 #[tauri::command]
 pub(crate) async fn session_language(
@@ -424,6 +434,7 @@ registry![
     prefs_get,
     prefs_set,
     port_taken,
+    model_name,
     session_language,
     window_hide,
     quit_app,

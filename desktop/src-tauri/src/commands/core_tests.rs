@@ -54,7 +54,7 @@ const PATIENCE: Duration = Duration::from_secs(30);
 /// A token value no command may carry anywhere but through `token_reveal`.
 const CANARY: &str = "ib_test_canary_0f1e2d3c4b5a";
 /// The commands of the shell task, in the order the shell registers them.
-const DOCUMENTED: [&str; 39] = [
+const DOCUMENTED: [&str; 40] = [
     "app_info",
     "dashboard",
     "telemetry_history",
@@ -82,6 +82,7 @@ const DOCUMENTED: [&str; 39] = [
     "prefs_get",
     "prefs_set",
     "port_taken",
+    "model_name",
     "session_language",
     "window_hide",
     "quit_app",
@@ -645,6 +646,11 @@ impl Bridge for Fake {
         Ok(port == 8083 && address == "127.0.0.1")
     }
 
+    fn model_name(&self, path: String) -> Result<String, ShellError> {
+        self.asked("model_name");
+        Ok(path)
+    }
+
     fn session_language(&self) -> Result<SessionLanguage, ShellError> {
         self.asked("session_language");
         Ok(SessionLanguage::De)
@@ -801,6 +807,7 @@ fn every_call(app: &App<MockRuntime>) -> Vec<(String, Value)> {
                 "engine_offers_set" => json!({ "enabled": true }),
                 "prefs_set" => json!({ "prefs": prefs() }),
                 "port_taken" => json!({ "port": 8083, "address": "127.0.0.1" }),
+                "model_name" => json!({ "path": "/models/Qwen3-0.6B-Q8_0.gguf" }),
                 "energy_history" => {
                     json!({ "query": { "from_ms": 0, "to_ms": 3_600_000, "step": "1h" } })
                 }

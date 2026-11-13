@@ -194,6 +194,11 @@ description = "Lets the main window ask whether another program holds a port on 
 commands.allow = ["port_taken"]
 
 [[permission]]
+identifier = "allow-model-name"
+description = "Lets the main window ask the name the add dialog proposes for a model file or folder a person chose. The file's header is read; nothing is written."
+commands.allow = ["model_name"]
+
+[[permission]]
 identifier = "allow-session-language"
 description = "Lets the main window read the language `auto` follows in this session (`en` or `de`), the one the tray reads from the session locale."
 commands.allow = ["session_language"]

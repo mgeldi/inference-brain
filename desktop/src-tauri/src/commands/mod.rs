@@ -144,6 +144,9 @@ pub(crate) trait Bridge: Send + Sync {
     fn prefs_set(&self, prefs: UiPrefs) -> Result<(), ShellError>;
     /// Whether another program holds `port` on the loopback of the family of `address`.
     fn port_taken(&self, port: u16, address: &str) -> Result<bool, ShellError>;
+    /// The name the add dialog proposes for the model file or folder `path`: the one the card gets
+    /// when the proposal is kept (`product::proposed_name`). It reads the file's header and writes nothing.
+    fn model_name(&self, path: String) -> Result<String, ShellError>;
     /// The language `auto` follows in this session, read once from the session's locale: the
     /// window reads it beside the preferences, so the window, the tray and the shell agree.
     fn session_language(&self) -> Result<SessionLanguage, ShellError>;

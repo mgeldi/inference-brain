@@ -79,6 +79,12 @@ export interface IbApi {
    * public port is bound on): asked when a port is entered, before it is saved (WIN-220).
    */
   portTaken(port: number, address: string): Promise<boolean>;
+  /**
+   * The name the add dialog proposes for the model file or folder `path`: the one the card gets when
+   * the proposal is kept (the header's `general.name`, the library's label, else the file's name
+   * without its quantisation, WIN-175).
+   */
+  modelName(path: string): Promise<string>;
   /** The gateway token. The window never holds it except through `reveal`, for 30 s. */
   readonly token: {
     copy(): Promise<void>;
