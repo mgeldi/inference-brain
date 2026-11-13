@@ -584,6 +584,12 @@ impl ProductError {
                 "error_code": "model_file_taken",
                 "model": key,
             })),
+            // The file a download asked for is already in the models folder: the window offers to add
+            // it as it is, in its own words, and names the file and not the folder it is in.
+            Self::HuggingFace(HfError::TargetExists { path }) => Some(serde_json::json!({
+                "error_code": "model_file_here",
+                "path": path,
+            })),
             Self::MoveOntoItself { .. } => Some(serde_json::json!({"error_code": "same_runtime"})),
             Self::ConfiguredFilesProtected { .. } => {
                 Some(serde_json::json!({"error_code": "configured_files"}))
@@ -1236,5 +1242,15 @@ mod tests {
         assert!(!cleaned.is_cancelled());
         let untouched = ProductError::Cancelled(Cancelled).with_cleanup(None);
         assert!(untouched.is_cancelled());
+    }
+
+    #[test]
+    fn a_download_of_a_file_that_is_already_there_hands_the_window_its_file_to_add() {
+        // WIN-172: the window words this in its own language and offers to add the file.
+        let error = ProductError::from(HfError::TargetExists { path: path() });
+        assert_eq!(
+            error.job_result(),
+            Some(serde_json::json!({"error_code": "model_file_here", "path": "/data/thing"}))
+        );
     }
 }

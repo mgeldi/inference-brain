@@ -9,6 +9,7 @@ import {
   blockOf,
   endingOf,
   fileBlock,
+  fileHere,
   fileOf,
   gpuGbOf,
   jobWords,
@@ -230,6 +231,19 @@ describe('a download job in stages and endings', () => {
     expect(endingOf(job({ status: 'failed', stage: 'publishing', error: 'kept at' }))).toBe('placing');
     expect(endingOf(job({ status: 'failed', stage: 'queued', error: 'no licence' }))).toBe('refused');
     expect(jobWords(job({ status: 'failed', error: null, message: ' words ' }))).toBe('words');
+  });
+
+  it('a file already in the models folder is an end of its own that can be added as it is (WIN-172)', () => {
+    const path = 'C:\\Users\\someone\\models\\ggml-org\\gpt-oss-20b-GGUF\\gpt-oss-20b-MXFP4.gguf';
+    const here = job({ status: 'failed', stage: 'queued', error: `the model file ${path} already exists`, result: { error_code: 'model_file_here', path } });
+    expect(endingOf(here)).toBe('here');
+    expect(fileHere(here)).toBe(path);
+    // Any other refusal, and a result of another code, stay what they were.
+    expect(fileHere(job({ status: 'failed', stage: 'queued', error: 'no licence' }))).toBeNull();
+    expect(fileHere(job({ status: 'failed', stage: 'queued', result: { error_code: 'model_file_taken', model: 'x' } }))).toBeNull();
+    const de = createI18n('de');
+    expect(de.t('hf.end.here.title')).toBe('Diese Datei liegt schon im Modellordner');
+    expect(de.t('hf.end.here.add')).toBe('Diese Datei hinzufügen');
   });
 
   it('finds the download that is still running by its label, and ignores every other job', () => {

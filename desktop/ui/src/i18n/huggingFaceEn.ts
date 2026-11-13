@@ -187,6 +187,11 @@ export const hf = {
       title: 'The download did not start',
       body: 'Nothing was downloaded.',
     },
+    here: {
+      title: 'This file is already in your models folder',
+      body: 'Nothing was downloaded and nothing was overwritten. The file can be added to your models as it is.',
+      add: 'Add this file',
+    },
     words: 'Details: {words}',
     back: 'Back',
   },

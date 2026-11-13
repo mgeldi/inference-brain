@@ -12,7 +12,7 @@ import { Progress } from '../../components/ui/Progress';
 import { StateGlyph } from '../../components/state/StateGlyph';
 import { useI18n } from '../../i18n/react';
 import { MIDDLE_DOT, SPACE } from '../../lib/symbols';
-import { endingOf, isRunning, jobWords, percentOf, stageOf, type Ending } from './model';
+import { endingOf, fileHere, isRunning, jobWords, percentOf, stageOf, type Ending } from './model';
 import { useFocusOnMount } from './useFocusOnMount';
 import type { HuggingFace, Run } from './useHuggingFace';
 import { bytesText, shortDigest } from './words';
@@ -26,6 +26,7 @@ const TITLE: Readonly<Record<Ending, MessageKey>> = {
   placing: 'hf.end.placing.title',
   transfer: 'hf.end.transfer.title',
   refused: 'hf.end.refused.title',
+  here: 'hf.end.here.title',
 };
 
 const BODY: Readonly<Record<Ending, MessageKey>> = {
@@ -34,6 +35,7 @@ const BODY: Readonly<Record<Ending, MessageKey>> = {
   placing: 'hf.end.placing.body',
   transfer: 'hf.end.transfer.body',
   refused: 'hf.end.refused.body',
+  here: 'hf.end.here.body',
 };
 
 function Head({ run, quant }: { readonly run: Run; readonly quant: string | null }) {
@@ -143,10 +145,45 @@ function Added({ run, result, hf, onDone }: { readonly run: Run; readonly result
   );
 }
 
+/** A download that found its file already in the models folder: it says so and adds the file as it is. */
+function AlreadyHere({ path, run, hf }: { readonly path: string; readonly run: Run; readonly hf: HuggingFace }) {
+  const { t } = useI18n();
+  const { add } = run;
+  return (
+    <div className="grid gap-2">
+      <p className="m-0 font-mono text-code text-fg-3 [overflow-wrap:anywhere]">{path.split(/[\\/]/).pop() ?? path}</p>
+      {add.phase === 'added' ? (
+        <p role="status" className="m-0 text-fg-2">
+          {t('hf.add.done', { name: add.name })}
+        </p>
+      ) : add.phase === 'failed' ? (
+        <p role="alert" className="m-0 text-bad-fg">
+          {add.words === '' ? t('hf.add.failedNone') : t('hf.add.failed', { words: add.words })}
+        </p>
+      ) : null}
+      {add.phase === 'added' ? null : (
+        <div className="flex">
+          <Button
+            variant="primary"
+            busy={add.phase === 'adding'}
+            disabled={add.phase === 'adding'}
+            onClick={() => {
+              hf.addExisting(path);
+            }}
+          >
+            {t('hf.end.here.add')}
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function Ended({ job, run, hf }: { readonly job: JobSnapshot; readonly run: Run; readonly hf: HuggingFace }) {
   const { t, dynamic } = useI18n();
   const ending = endingOf(job);
   const words = jobWords(job);
+  const here = fileHere(job);
   return (
     <div className="grid gap-3">
       <div role="alert" className="grid gap-1.5">
@@ -155,7 +192,8 @@ function Ended({ job, run, hf }: { readonly job: JobSnapshot; readonly run: Run;
           {dynamic(TITLE[ending])}
         </p>
         <p className="m-0 max-w-[64ch] text-fg-2">{dynamic(BODY[ending])}</p>
-        {words === '' || ending === 'cancelled' ? null : (
+        {here === null ? null : <AlreadyHere path={here} run={run} hf={hf} />}
+        {words === '' || ending === 'cancelled' || ending === 'here' ? null : (
           <p className="m-0 max-w-[64ch] text-xs leading-[18px] text-fg-3 [overflow-wrap:anywhere]">{t('hf.end.words', { words })}</p>
         )}
       </div>

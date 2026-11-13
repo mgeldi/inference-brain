@@ -188,6 +188,11 @@ export const hfDe: Catalog['hf'] = {
       title: 'Der Download hat nicht begonnen',
       body: 'Es wurde nichts heruntergeladen.',
     },
+    here: {
+      title: 'Diese Datei liegt schon im Modellordner',
+      body: 'Es wurde nichts heruntergeladen und nichts überschrieben. Die Datei kann so, wie sie ist, zu den Modellen hinzugefügt werden.',
+      add: 'Diese Datei hinzufügen',
+    },
     words: 'Details: {words}',
     back: 'Zurück',
   },

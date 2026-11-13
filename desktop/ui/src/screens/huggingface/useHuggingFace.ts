@@ -87,6 +87,8 @@ export interface HuggingFace {
   readonly cancelRun: () => void;
   readonly leaveRun: () => void;
   readonly retryAdd: () => void;
+  /** Adds the file a refused download found already in the models folder, as it is (`fileHere`). */
+  readonly addExisting: (path: string) => void;
   readonly token: HubToken;
 }
 
@@ -307,7 +309,7 @@ export function useHuggingFace({ onAdded, visible = true }: Options = {}): Huggi
 
   // The person adds a file the library did not (or could not) add: the draft of `register_model`.
   const register = useCallback(
-    async (finished: DownloadResult): Promise<void> => {
+    async (finished: Pick<DownloadResult, 'path' | 'repo'>): Promise<void> => {
       const draft = registerDraft({ path: finished.path, repo: finished.repo, runtimes: product?.runtimes ?? [], support: product?.support ?? [], taken });
       if (draft === null) {
         say({ phase: 'failed', words: '' });
@@ -342,6 +344,13 @@ export function useHuggingFace({ onAdded, visible = true }: Options = {}): Huggi
   const retryAdd = useCallback((): void => {
     if (run !== null && result !== null) void register(result);
   }, [run, result, register]);
+
+  const addExisting = useCallback(
+    (path: string): void => {
+      if (run !== null) void register({ path, repo: run.repo });
+    },
+    [run, register],
+  );
 
   return {
     query,
@@ -379,6 +388,7 @@ export function useHuggingFace({ onAdded, visible = true }: Options = {}): Huggi
     cancelRun,
     leaveRun,
     retryAdd,
+    addExisting,
     token,
   };
 }

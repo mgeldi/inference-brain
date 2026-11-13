@@ -126,10 +126,25 @@ export type Ending =
   /** The transfer stopped: dropped connection, no room, a size that disagreed. */
   | 'transfer'
   /** Nothing was asked for: no licence, gated, the name is taken, a path the system will not open. */
-  | 'refused';
+  | 'refused'
+  /** Nothing was asked for because the file is already in the models folder: it can be added as it is. */
+  | 'here';
+
+/**
+ * The file in the models folder that a refused download asked for (`model_file_here`, the result of
+ * the failed job), `null` for any other end. The window adds it as it is and names it by its file name
+ * alone: the folder it is in is the person's own.
+ */
+export function fileHere(job: JobSnapshot): string | null {
+  if (job.status !== 'failed' || typeof job.result !== 'object' || job.result === null) return null;
+  const code: unknown = Reflect.get(job.result, 'error_code');
+  const path: unknown = Reflect.get(job.result, 'path');
+  return code === 'model_file_here' && typeof path === 'string' && path !== '' ? path : null;
+}
 
 export function endingOf(job: JobSnapshot): Ending {
   if (job.status === 'cancelled') return 'cancelled';
+  if (fileHere(job) !== null) return 'here';
   switch (stageOf(job)) {
     case 'verifying':
       return 'checksum';
