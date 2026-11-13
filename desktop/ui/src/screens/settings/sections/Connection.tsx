@@ -2,8 +2,11 @@
 // asks, revealed for 30 s through the shell's own door and copied by the shell without the window
 // ever reading it; a new one is generated after a confirmation that says what it breaks, and the
 // daemon takes it up at once (WIN-217). Only a daemon that could not (an older build) gets the note
-// that offers "Restart now" (the shell restarts the daemon it owns, which is when it reads the key). Whether other devices can reach the address is shown, and is not this
-// window's to change. The last row stops the service itself (`StopService.tsx`).
+// that offers "Restart now" (the shell restarts the daemon it owns, which is when it reads the key).
+// Whether a key is asked at all (`gateway_auth`) and whether other devices
+// can reach the address are shown, and are not this window's to change: the daemon has no control
+// route for either, both are read when it starts. The last row stops the service itself
+// (`StopService.tsx`).
 import { Check, Copy, RefreshCw, RotateCw } from 'lucide-react';
 import { useState } from 'react';
 
@@ -160,6 +163,7 @@ export function Connection() {
   const [generated, setGenerated] = useState<'no' | 'taken' | 'restart'>('no');
   const known = gateway !== undefined && gateway !== null;
   const lan = known && gateway.lan_exposed;
+  const auth = known ? gateway.auth : 'unknown';
   return (
     <SetSection id={CONNECTION_ID} title={t('settings.connection.title')}>
       <SetRow id="connection-address" label={t('settings.connection.address')} description={t('settings.connection.addressHint')}>
@@ -205,6 +209,19 @@ export function Connection() {
         >
           {t('settings.connection.regenerate')}
         </Button>
+      </SetRow>
+      <SetRow
+        id="connection-auth"
+        label={t('settings.connection.auth')}
+        description={auth === 'token' ? t('settings.connection.authToken') : auth === 'off' ? t('settings.connection.authOff') : t('settings.common.unknown')}
+        reason={t('settings.connection.authWhy')}
+      >
+        <Switch
+          ariaLabel={t('settings.connection.auth')}
+          aria-describedby={describedBy('connection-auth', true, false)}
+          checked={auth === 'token'}
+          disabled
+        />
       </SetRow>
       <SetRow
         id="connection-lan"

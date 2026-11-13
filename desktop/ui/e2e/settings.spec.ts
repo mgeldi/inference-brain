@@ -314,6 +314,13 @@ test.describe('general', () => {
     await expect(row(page, 'lending-allowed').getByText('Not available yet:')).toBeVisible();
     await expect(row(page, 'connection-lan').getByRole('switch')).toBeDisabled();
     await expect(row(page, 'connection-lan').getByText('Not available yet:')).toBeVisible();
+    // Whether a key is asked: the mode the daemon runs in, in plain words, and where it is changed.
+    const auth = row(page, 'connection-auth');
+    await expect(auth).toContainText('Key required');
+    await expect(auth).toContainText('Yes. Every app sends the key with each request.');
+    await expect(auth.getByRole('switch')).toBeDisabled();
+    await expect(auth.getByRole('switch')).toBeChecked();
+    await expect(auth).toContainText('gateway_auth');
     for (const id of ['general-load-last', 'energy-price', 'sleep-idle', 'sleep-saved']) await expect(row(page, id).getByText('Not available yet:')).toHaveCount(0);
     expect((await calls(page)).filter((call) => call.startsWith('dispatch'))).toEqual([]);
   });
