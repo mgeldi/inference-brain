@@ -143,7 +143,10 @@ export function SpeedCard({ history, measured, idle }: SpeedCardProps) {
           {stale ? <Figure label={t('home.speed.lastMeasured', { time: format.ago(endMs - latestAtMs) })} /> : null}
           {hasData && average !== null ? <Figure label={t('home.speed.average')} value={decimal(Math.round(average * 10) / 10)} /> : null}
           {hasData && peak !== null ? <Figure label={t('home.speed.peak')} value={decimal(Math.round(peak * 10) / 10)} /> : null}
-          {hasData && kept !== null ? <Figure label={t('home.speed.requests')} value={`${format.number(kept.count)}${kept.capped ? '+' : ''}`} /> : null}
+          {/* The requests measured in the range, not the port's count of the hour the strip above shows (WIN-185). */}
+          {hasData && kept !== null ? (
+            <Figure label={t('home.speed.requests')} tip={t('home.speed.requestsTip')} value={`${format.number(kept.count)}${kept.capped ? '+' : ''}`} />
+          ) : null}
           {hasData && promptAverage !== null ? (
             <Figure
               label={prompt === null ? t('home.speed.prompt') : t('home.speed.promptReal')}
@@ -199,9 +202,9 @@ function requestsOf(
 }
 
 /** `Average 112.6`: a label and its number, the number a step stronger. */
-function Figure({ label, value }: { readonly label: string; readonly value?: string }) {
+function Figure({ label, value, tip }: { readonly label: string; readonly value?: string; readonly tip?: string }) {
   return (
-    <span className="inline-flex gap-1">
+    <span className="inline-flex gap-1" title={tip}>
       {label}
       {value === undefined ? null : <b className="font-medium text-fg-2 tabular-nums">{value}</b>}
     </span>
