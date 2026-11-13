@@ -863,7 +863,7 @@ cannot be written does not fail the request, it is recorded as a
 | Route | Effect |
 | --- | --- |
 | `POST /start` | Start last/default selection if needed |
-| `POST /unload` | Stop owned model resources without fallback. The last-model file stays for `ib start`; a mark beside it keeps an idle daemon's `load_last_model` from loading the model again at its next start, until a model is started |
+| `POST /unload` | Stop owned model resources without fallback. The last-model file stays for `ib start`; a mark beside it keeps an idle daemon from loading the model again at its next start (`load_last_model`) or parking it for the first request, until a model is started |
 | `POST /stop` / `POST /fallback` | Select configured fallback |
 | `POST /restart` | Restart current selection |
 | `POST /shutdown` | Shut down supervisor and backends |

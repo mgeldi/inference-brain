@@ -445,3 +445,56 @@ mod conversation_archive_phase {
         );
     }
 }
+
+/// WIN-182: an idle daemon (how the app starts it, after a Quit too) parks the model its endpoint
+/// answers for, so the first request loads it instead of being refused as an explicit stop.
+mod idle_park {
+    use super::super::*;
+
+    #[test]
+    fn an_idle_start_parks_the_model_and_the_first_request_loads_it() {
+        let temp = TempDir::new("supervisor-idle-park");
+        let log = temp.join("fake.log");
+        let mut config = config_with_fake_server(&temp, &ready_script(&log));
+        let public = crate::test_ports::reserve_gateway_port_claimed(true);
+        config.settings.default_port = Port::from(public);
+        let request = crate::launcher::fallback_request(&config);
+
+        let bare = Supervisor::new(config.clone(), None);
+        assert!(
+            !bare.park_idle(&request),
+            "no gateway, no endpoint to park on"
+        );
+
+        let owner = Arc::new(Mutex::new(Supervisor::new(config, None)));
+        let admission = owner.lock_recover().sleep.admission();
+        let events = owner.lock_recover().event_log();
+        let gateway =
+            crate::inference_gateway::GatewayPorts::new(&owner, events, admission.clone()).unwrap();
+        let policy = crate::hibernation_policy::HibernationPolicy::default();
+        owner
+            .lock_recover()
+            .configure_gateway(gateway, &policy, temp.join("preferences.json"))
+            .unwrap();
+        assert!(owner.lock_recover().park_idle(&request));
+        assert_eq!(admission.phase(), crate::hibernation::Phase::Sleeping);
+        assert_eq!(admission.would_refuse(Port::from(public)), None);
+        assert!(
+            owner.lock_recover().primary.child.is_none(),
+            "nothing loads at the start"
+        );
+
+        let first = admission.admit(Port::from(public)).unwrap();
+        let target = first
+            .claim_wake()
+            .unwrap()
+            .expect("the first request wakes it");
+        assert_eq!(target.command.model_key, FALLBACK_MODEL_KEY);
+        owner.lock_recover().wake_hibernated(target).unwrap();
+        wait_for_file_contains(&log, "fake");
+        assert!(
+            owner.lock_recover().primary.child.is_some(),
+            "the model loads"
+        );
+    }
+}

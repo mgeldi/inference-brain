@@ -956,7 +956,7 @@ in the supervisor (a lease or a shutdown refuses a start first).
 | `Loading` | A launch is in progress. | Queued until `Loaded`. |
 | `Loaded` | Serving. | Admitted; the request runs. |
 | `Saving` | Idle sleep is capturing native state. | Queued until `Loaded` or `Sleeping`. |
-| `Sleeping` | Parked: the model is stopped and its state is saved. | Queued; the first request wakes the model. |
+| `Sleeping` | Parked: the model is stopped and its state is saved, or an idle daemon parked the model it would load (`Hibernation::park`, restore mode `cold_reload`). | Queued; the first request wakes the model. |
 | `Waking` | The remembered model is being started again. | Queued until `Loaded`. |
 | `Leased` | A GPU lease is active. | Refused. |
 | `Unavailable` | The last start or wake failed. | Refused. |

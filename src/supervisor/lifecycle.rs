@@ -52,6 +52,28 @@ impl Supervisor {
         );
     }
 
+    /// An idle daemon's endpoint answers for `request` without loading it: the plan is checked
+    /// and parked on the gate, and the first request on its port starts it as a wake starts a
+    /// sleeping model (credentials are read at that spawn). Nothing is parked without a gateway,
+    /// for a request the catalog cannot plan, or over a gate that is not untouched; the endpoint
+    /// then refuses as before.
+    pub(crate) fn park_idle(&self, request: &LaunchRequest) -> bool {
+        if !self.sleep.has_gateway() {
+            return false;
+        }
+        let Ok((plan, _)) = self.plan_for(request, Credentials::AtSpawn) else {
+            return false;
+        };
+        let command = plan.built().clone();
+        self.sleep.park(crate::hibernation::RememberedTarget {
+            public_port: command.port,
+            command,
+            preset: request.preset.clone(),
+            mode: None,
+            restore_mode: crate::hibernation::RestoreMode::ColdReload,
+        })
+    }
+
     pub(crate) fn reserve_manual_unload_admission(
         &self,
     ) -> Result<

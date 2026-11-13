@@ -337,6 +337,11 @@ impl SleepState {
         self.hibernation.loading(target);
     }
 
+    /// Parks `target` on a gate nothing has touched: the first request starts it as a wake does.
+    pub(crate) fn park(&self, target: crate::hibernation::RememberedTarget) -> bool {
+        self.hibernation.park(target)
+    }
+
     /// Move to `phase` and block hibernation, clearing the remembered target when the stop that
     /// blocks it also forgets what a wake would restart.
     pub(crate) fn block(

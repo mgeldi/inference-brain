@@ -461,6 +461,21 @@ impl Hibernation {
         // and its hand-back declines on the token (R-M3-22).
         state.fence_owner = None;
     }
+    /// Parks `target` on a gate nothing has touched yet (stopped, for no reason, with no fence):
+    /// the endpoint sleeps on it, so the first request starts it as a wake does. Any other state
+    /// is left as it is, and the answer says whether the target was parked.
+    pub(crate) fn park(&self, target: RememberedTarget) -> bool {
+        let mut state = self.shared.lock_recover();
+        let untouched = state.phase == Phase::Stopped
+            && state.blocked_reason.is_none()
+            && state.fence_owner.is_none()
+            && state.target.is_none();
+        if untouched {
+            state.target = Some(target);
+            state.phase = Phase::Sleeping;
+        }
+        untouched
+    }
     pub(crate) fn return_to_sleep(&self) {
         let mut state = self.shared.lock_recover();
         state.ready_at = None;
@@ -994,6 +1009,37 @@ mod tests {
         assert!(second.try_start().unwrap().is_none());
         drop(first);
         assert!(second.try_start().unwrap().is_some());
+    }
+    #[test]
+    fn a_parked_target_is_woken_by_the_first_request_and_an_owned_state_is_not_parked() {
+        let state = Hibernation::new(HibernationPolicy::default());
+        assert_eq!(
+            state.would_refuse(Port::from(8081)),
+            Some(AdmissionError::Stopped),
+            "a gate nobody parked refuses"
+        );
+        assert!(state.park(remembered_target()));
+        assert_eq!(state.phase(), Phase::Sleeping);
+        assert_eq!(state.would_refuse(Port::from(8081)), None);
+        let request = state.admit(Port::from(8081)).unwrap();
+        assert!(
+            request.claim_wake().unwrap().is_some(),
+            "the request wakes it"
+        );
+
+        let unloaded = Hibernation::new(HibernationPolicy::default());
+        unloaded.block(Phase::Stopped, BlockReason::ManuallyUnloaded, true);
+        assert!(
+            !unloaded.park(remembered_target()),
+            "an unload is the owner's"
+        );
+        assert_eq!(unloaded.phase(), Phase::Stopped);
+        let (loaded, _) = fixture();
+        assert!(
+            !loaded.park(remembered_target()),
+            "a launch is never parked over"
+        );
+        assert_eq!(loaded.phase(), Phase::Loaded);
     }
     #[test]
     fn admission_during_capture_aborts_sleep_and_failed_save_keeps_exact_target() {

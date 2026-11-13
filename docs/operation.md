@@ -843,6 +843,13 @@ unless `load_last_model = true` is set in `[settings]`
 and only that one, once it listens and answers; the load runs as a job of its own,
 so a locked keyring or a slow pre-start hook never keeps the daemon from
 answering. A model you unloaded (`POST /unload`) is not loaded again this way.
+Without that setting an idle daemon parks the remembered model (or the default)
+on its public port: the hibernation document reads `sleeping`, nothing is
+loaded, and the first inference request loads it as a wake does (its
+credentials are read then). This is what the app's start at login and a Quit
+followed by a relaunch leave: neither is a stop, so the port does not answer
+`stopped_by_user`. A model you unloaded is not parked: its port keeps
+answering `stopped_by_user` until a start.
 `--release-stderr` points the daemon's standard error at the null device once it serves; the app
 passes it, because it reads the stream through a pipe only to learn why a start failed (see
 `daemon-start.log` under "Desktop app"). With it, and a log folder, the daemon leaves its last

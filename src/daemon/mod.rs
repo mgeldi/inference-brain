@@ -319,6 +319,8 @@ struct Initial {
     request: LaunchRequest,
     event: EventKind,
     resumes: bool,
+    /// The owner unloaded the remembered model on purpose: an idle daemon parks nothing either.
+    unloaded: bool,
 }
 
 impl Initial {
@@ -331,6 +333,7 @@ impl Initial {
             request,
             event,
             resumes: resume::resumes(options.idle, config, event, last_model_file),
+            unloaded: last_model_file.is_some_and(crate::last_model::is_unloaded),
         }
     }
 }
@@ -338,7 +341,9 @@ impl Initial {
 /// The first thing a daemon does before it serves: an idle one waits; one that is not idle loads
 /// the model the last run served, or the default one. An idle daemon that resumes the remembered
 /// model waits too, and hands back the start to make once it serves (see `resume`): a load can
-/// take longer than the shell waits for the daemon's first answer.
+/// take longer than the shell waits for the daemon's first answer. An idle daemon that resumes
+/// nothing parks that model on its endpoint, so the first request loads it, unless the owner
+/// unloaded it on purpose: a Quit and a relaunch of the app is not a stop.
 fn start_first(
     supervisor: &mut Supervisor,
     options: &DaemonOptions,
@@ -346,6 +351,9 @@ fn start_first(
 ) -> Option<resume::Resume> {
     if options.idle {
         supervisor.record_idle_start();
+        if !first.resumes && !first.unloaded {
+            supervisor.park_idle(&first.request);
+        }
         return first
             .resumes
             .then(|| resume::Resume::new(first.request, first.event));
