@@ -33,7 +33,10 @@
 //! record holds, has none (`RuntimeDirError`) and states no version.
 //!
 //! The text of a version is held to what a window may show and a registration may name
-//! (`VersionRead::clean`: letters, digits, `.`, `-`, `_`, at most 64 characters).
+//! (`VersionRead::clean`: letters, digits, `.`, `-`, `_`, at most 64 characters). A version a file
+//! states is completed by the runtime folder's own name when that name is the version and a `-` or
+//! `+` suffix (`with_folder_suffix`): the product names an install's folder after its whole version
+//! (`0.1.45-poly.7`), which the files inside state without the suffix.
 
 mod files;
 
@@ -270,7 +273,8 @@ pub(crate) fn detect(spec: &ProgramSpec, place: &Place<'_>, run: Run<'_>) -> Det
         .iter()
         .find_map(|file| files::read(*file, &place).map(|text| (*file, text)))
     {
-        return Detected::found(found.1, Source::File(found.0));
+        let text = with_folder_suffix(found.1, place.runtime_dir);
+        return Detected::found(text, Source::File(found.0));
     }
     match run {
         Run::Never => Detected::NONE,
@@ -279,6 +283,36 @@ pub(crate) fn detect(spec: &ProgramSpec, place: &Place<'_>, run: Run<'_>) -> Det
             ctx,
             deadline,
         } => ask_program(spec, place.program, host, ctx, deadline),
+    }
+}
+
+/// The version a file stated, with the suffix the runtime folder's own name adds to it (WIN-160).
+/// The product installs an engine into a folder named after its whole version
+/// (`polystrata/0.1.45-poly.7`, `freetoken/0.2.2+g9866a699f`), while the files inside state the
+/// release alone (`engine-poly/BUILD.json` says `0.1.45`, a package's `+local` part is dropped):
+/// adopted from that folder, the engine was "0.1.45", untested, beside an offer to install the
+/// tested 0.1.45-poly.7 it already was. A folder whose name is the version, a `-` or `+`, and more
+/// characters a version may have names the whole version; any other folder leaves the text alone.
+fn with_folder_suffix(text: String, runtime_dir: Option<&Path>) -> String {
+    let Some(name) = runtime_dir
+        .and_then(Path::file_name)
+        .and_then(|name| name.to_str())
+    else {
+        return text;
+    };
+    let suffixed = name
+        .strip_prefix(text.as_str())
+        .and_then(|rest| rest.strip_prefix(['-', '+']))
+        .is_some_and(|suffix| {
+            !suffix.is_empty()
+                && suffix.bytes().all(|byte| {
+                    byte.is_ascii_alphanumeric() || matches!(byte, b'.' | b'-' | b'_' | b'+')
+                })
+        });
+    if suffixed && name.len() <= 64 {
+        name.to_owned()
+    } else {
+        text
     }
 }
 
@@ -315,5 +349,7 @@ fn ask_program(
         })
 }
 
+#[cfg(test)]
+mod suffix_tests;
 #[cfg(test)]
 mod tests;
