@@ -20,7 +20,7 @@ import type { I18n } from '../../i18n';
 import { useI18n } from '../../i18n/react';
 import { SPACE } from '../../lib/symbols';
 import { PRESET_IDS, presetOffer, presetOf, presetsUnset, plain, type PresetId } from './choices';
-import { COST_ID, cacheBits, chipTone, fitsUpTo, presetSettings } from './costs';
+import { COST_ID, cacheBits, chipTone, fitsUpTo, presetSettings, spillsInWords } from './costs';
 import { controlId } from './controls';
 import { KNOB, valueOf } from './knobs';
 import { layersOf, placementOf } from './expert/profile';
@@ -95,11 +95,12 @@ function PresetFoot({ i18n, price, blocked, otherMib, card, tokens, stops, runni
     return <span className="inline-flex min-h-5 items-center text-xs text-fg-3">{t('modelDetail.price.pending')}</span>;
   }
   const tone = chipTone(price);
+  const spills = spillsInWords(price);
   const used = price.gpu_mib === null ? null : price.gpu_mib + otherMib;
   const over = price.verdict.state === 'nofit' ? price.verdict.shortfall_mib : 0;
   const word = running
     ? t('modelDetail.preset.runningNow')
-    : price.spills
+    : spills
       ? t('modelDetail.preset.spill')
       : tone === 'nofit'
         ? t('modelDetail.preset.nofit', { over: format.number(over / MIB_PER_GIB, 1) })
@@ -124,7 +125,7 @@ function PresetFoot({ i18n, price, blocked, otherMib, card, tokens, stops, runni
       </span>
     );
   }
-  const lead = price.spills ? (
+  const lead = spills ? (
     <StateGlyph name="half" size={12} />
   ) : tone === 'tight' ? (
     <Icon icon={TriangleAlert} className="text-warn" />
@@ -132,7 +133,7 @@ function PresetFoot({ i18n, price, blocked, otherMib, card, tokens, stops, runni
     <StateGlyph name="ready" size={12} />
   ) : null;
   const ram = price.weights_ram_mib;
-  const spill = price.spills && ram !== null;
+  const spill = spills && ram !== null;
   return (
     <span className="flex w-full items-center gap-2 text-xs">
       {lead}

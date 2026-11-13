@@ -39,9 +39,18 @@ export type AnchorWord = (typeof ANCHORS)[number]['word'];
 const WORDS_PER_TOKEN = 0.75;
 const WORDS_STEP = 1000;
 
-/** The stops of the slider: the ladder plus the given values, each once, in order. Zero and below are dropped. */
-export function stopsFor(extra: readonly (number | null)[]): readonly number[] {
-  const all = new Set<number>(LADDER);
+/**
+ * The stops of the slider: the ladder plus the given values, each once, in order. Zero and below are
+ * dropped. With a `ceiling` (the longest memory the model reads as the row sets it up: the length
+ * its file states, widened by a rope scaling of the row), the ladder stops past it are left out and
+ * the ceiling itself is a stop: a longer memory reserves its cache on the card while the engine
+ * caps every slot at the ceiling anyway (WIN-214). A given value past the ceiling (the row's own,
+ * or the running launch's) stays reachable.
+ */
+export function stopsFor(extra: readonly (number | null)[], ceiling: number | null = null): readonly number[] {
+  const cap = ceiling !== null && Number.isSafeInteger(ceiling) && ceiling > 0 ? ceiling : null;
+  const all = new Set<number>(cap === null ? LADDER : LADDER.filter((stop) => stop <= cap));
+  if (cap !== null) all.add(cap);
   for (const value of extra) {
     if (value !== null && Number.isInteger(value) && value > 0) all.add(value);
   }

@@ -197,6 +197,20 @@ export function priceWords(i18n: I18n, option: CostOption | null | undefined, ki
   return { text: `+${gbFromMib(i18n, part)}`, tone: 'neutral', title: t('modelDetail.price.titleDraft', { size: gbFromMib(i18n, part) }) };
 }
 
+/** System memory below this shows as "0.0 GB": a spill of that size is not one the words can name. */
+const SHOWN_AS_ZERO_MIB = 1024 / 20;
+
+/**
+ * Whether the words of an option say it leaves weights in system memory: the price says it spills
+ * and the system memory it names is a figure the page shows as more than 0.0 GB (WIN-214: "partly
+ * in RAM ⚠ 0.0 GB"). A spill with no figure at all still says so.
+ */
+export function spillsInWords(option: CostOption | null | undefined): boolean {
+  if (option?.spills !== true) return false;
+  const ram = option.weights_ram_mib;
+  return ram === null || ram >= SHOWN_AS_ZERO_MIB;
+}
+
 /** The value of the knob a placement option states, read off the option's own price. */
 export function spillsWeights(option: CostOption | null | undefined): boolean {
   return option?.spills ?? false;

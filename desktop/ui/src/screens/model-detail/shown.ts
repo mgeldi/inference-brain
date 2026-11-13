@@ -25,6 +25,8 @@ export interface ShownInput {
   readonly launchMemory: number | null;
   /** What the model file says of its MTP head (`null`: the library could not read it). The presets are built for it. */
   readonly mtpHead: boolean | null;
+  /** The longest memory the model reads as the row sets it up (`max_context` of the preview); `null`: unknown. */
+  readonly ceiling?: number | null;
 }
 
 export interface Shown {
@@ -41,9 +43,9 @@ export interface Shown {
   readonly thinking: Reading<ThinkingId | null>;
 }
 
-export function shownOf({ row, baseline, gated, reading, staged, launchMemory, mtpHead }: ShownInput): Shown {
+export function shownOf({ row, baseline, gated, reading, staged, launchMemory, mtpHead, ceiling = null }: ShownInput): Shown {
   const savedContext = configuredContext(row, baseline);
-  const stops = stopsFor([savedContext, launchMemory, staged.context]);
+  const stops = stopsFor([savedContext, launchMemory, staged.context], ceiling);
   const shownContext = staged.context ?? savedContext;
   return {
     savedContext,

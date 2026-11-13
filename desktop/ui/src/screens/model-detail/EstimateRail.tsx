@@ -64,13 +64,19 @@ export function verdictWords(rail: RailModel, i18n: I18n): VerdictWords {
         }),
         reason: null,
       };
-    case 'tight':
+    case 'tight': {
+      // The words follow the figures (WIN-214): a launch past the whole card is moved in part to
+      // system memory by the engine; one within the card needs more than is free now.
+      const need = rail.totalMib ?? 0;
+      const figures = { need: gbFromMib(i18n, need), free: gbFromMib(i18n, verdict.availableMib), total: gbFromMib(i18n, capacity) };
+      const spill = capacity > 0 && need > capacity;
       return {
         state: 'half',
-        statement: t('modelDetail.rail.tight'),
-        meta: t('modelDetail.rail.tightMeta', { need: gbFromMib(i18n, rail.totalMib ?? 0), free: gbFromMib(i18n, verdict.availableMib) }),
+        statement: t(spill ? 'modelDetail.rail.tightSpill' : 'modelDetail.rail.tight'),
+        meta: t(spill ? 'modelDetail.rail.tightSpillMeta' : 'modelDetail.rail.tightMeta', figures),
         reason: null,
       };
+    }
     case 'nofit':
       return {
         state: 'failed',

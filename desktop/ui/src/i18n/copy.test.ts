@@ -84,6 +84,8 @@ const STATUS_LINES: readonly string[] = [
   'modelDetail.rail.fitsMeta',
   'modelDetail.rail.tight',
   'modelDetail.rail.tightMeta',
+  'modelDetail.rail.tightSpill',
+  'modelDetail.rail.tightSpillMeta',
   'modelDetail.rail.nofit',
   'modelDetail.rail.nofitMeta',
   'modelDetail.rail.unknown',
