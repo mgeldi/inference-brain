@@ -100,7 +100,59 @@ fn a_name_the_person_typed_stands_and_another_file_keeps_its_own() {
         ("not there", temp.join(format!("absent/{REPO}/{FILE}"))),
     ] {
         let draft = with_library_name(chosen(artifact));
-        assert_eq!(draft.display_name, "Qwen3.5-2B-Q4_K_M", "{case}");
+        // Not the library's file: still named readably, without the quantisation (WIN-175).
+        assert_eq!(draft.display_name, "Qwen3.5-2B", "{case}");
         assert_eq!(draft.model_ref, None, "{case}");
     }
+}
+
+#[test]
+fn a_file_or_folder_that_is_no_library_model_is_named_readably() {
+    let temp = TempDir::new("registered-name-readable");
+    let named = |artifact: PathBuf, display: &str, model_ref: Option<&str>| {
+        with_library_name(ModelDraft {
+            display_name: display.into(),
+            model_ref: model_ref.map(str::to_owned),
+            ..chosen(artifact)
+        })
+        .display_name
+    };
+    // The file's own name, less the words of how it is stored.
+    let gguf = file_at(&temp, "loose/gpt-oss-20b-MXFP4.gguf", 1);
+    assert_eq!(named(gguf, "gpt-oss-20b-MXFP4", None), "gpt-oss-20b");
+    let shard = file_at(&temp, "loose/Model-UD-IQ4_XS-00001-of-00004.gguf", 1);
+    assert_eq!(
+        named(shard, "Model-UD-IQ4_XS-00001-of-00004", None),
+        "Model"
+    );
+    // A folder keeps the dot of its name, and a repository the row names speaks for it.
+    let folder = temp.join("hf/qwen3-0.6b");
+    std::fs::create_dir_all(&folder).unwrap();
+    assert_eq!(named(folder.clone(), "qwen3-0.6b", None), "qwen3-0.6b");
+    assert_eq!(
+        named(folder, "qwen3-0.6b", Some("Qwen/Qwen3-0.6B")),
+        "Qwen3-0.6B"
+    );
+    // A name that is only such words, and a name somebody typed, stand.
+    let odd = file_at(&temp, "loose/Q8_0.gguf", 1);
+    assert_eq!(named(odd, "Q8_0", None), "Q8_0");
+    let typed = file_at(&temp, "loose/x-Q4_K_M.gguf", 1);
+    assert_eq!(named(typed, "Mein Modell", None), "Mein Modell");
+}
+
+#[test]
+fn the_name_a_gguf_header_states_comes_first() {
+    let temp = TempDir::new("registered-name-header");
+    let path = temp.join("loose/qwen3_8_27b-Q4_K_M.gguf");
+    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+    let bytes = crate::testkit::Gguf::new()
+        .string("general.architecture", "llama")
+        .string("general.name", "Qwen3.8 27B")
+        .bytes();
+    std::fs::write(&path, bytes).unwrap();
+    let draft = with_library_name(ModelDraft {
+        display_name: "qwen3_8_27b-Q4_K_M".into(),
+        ..chosen(path)
+    });
+    assert_eq!(draft.display_name, "Qwen3.8 27B");
 }

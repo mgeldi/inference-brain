@@ -78,6 +78,8 @@ pub(crate) const MAX_TEMPLATE_BYTES: u64 = 256 * 1024;
 /// The most bytes of `general.size_label` the reader keeps ("512x56B" is 7). A longer one is not a
 /// size class and is stepped over whole.
 pub(crate) const MAX_LABEL_BYTES: u64 = 64;
+/// The most bytes of `general.name` the reader keeps: a model's name, never a paragraph.
+pub(crate) const MAX_NAME_BYTES: u64 = 128;
 /// The block a model that thinks reasons in, as the template of one writes it.
 const THINK_BLOCK: &str = "<think>";
 /// The switch a template tests for the same, which a request sets: the words a converter's template
@@ -283,6 +285,9 @@ pub(crate) struct GgufFacts {
     /// `general.size_label`: the size class the converter wrote (`27B`, `35B-A3B`, `8x7B`). Kept
     /// only when it is text of at most [`MAX_LABEL_BYTES`]; `model_file::parameters` reads it.
     pub(crate) size_label: Option<String>,
+    /// `general.name`: the model's name as the converter wrote it (`Qwen3 4B`). Kept only when it is
+    /// text of at most [`MAX_NAME_BYTES`]; the name of a row registered from the file reads it.
+    pub(crate) name: Option<String>,
     /// `general.parameter_count`: the total parameters, when a converter states them as a number.
     pub(crate) parameter_count: Option<u64>,
     /// The elements of every tensor of the file added up (the product of each tensor's dimensions),
@@ -617,7 +622,14 @@ impl<R: BufRead> Gguf<'_, R> {
         }
         if key == "general.size_label" {
             if typ == STRING {
-                facts.size_label = self.size_label()?;
+                facts.size_label = self.bounded_text(MAX_LABEL_BYTES)?;
+                return Ok(());
+            }
+            return self.skip_value(typ);
+        }
+        if key == "general.name" {
+            if typ == STRING {
+                facts.name = self.bounded_text(MAX_NAME_BYTES)?;
                 return Ok(());
             }
             return self.skip_value(typ);
@@ -789,12 +801,12 @@ impl<R: BufRead> Gguf<'_, R> {
         Ok(String::from_utf8(bytes).ok())
     }
 
-    /// The size class (`general.size_label`), **bounded**: text of at most [`MAX_LABEL_BYTES`] is
-    /// kept, anything longer or not text is unknown, and the bytes are read or stepped over so the
-    /// keys behind it are reached.
-    fn size_label(&mut self) -> Result<Option<String>, GgufError> {
+    /// A short text (`general.size_label`, `general.name`), **bounded**: text of at most `max` bytes
+    /// is kept, anything longer or not text is unknown, and the bytes are read or stepped over so
+    /// the keys behind it are reached.
+    fn bounded_text(&mut self, max: u64) -> Result<Option<String>, GgufError> {
         let len = self.u64()?;
-        if len > MAX_LABEL_BYTES {
+        if len > max {
             return self.skip(len).map(|()| None);
         }
         let size = usize::try_from(len).map_err(|_| GgufError::StringTooLarge)?;
