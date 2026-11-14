@@ -221,10 +221,10 @@ fn files_already_whole_in_the_models_folder_are_found_and_not_announced_as_a_dow
     fixture.models_dir = Some(temp.join("models"));
     assert_eq!(fixture.world().found_bytes(offer), 0, "nothing there yet");
 
-    temp.write("models/example-org/Example-Edge0/experts.bin", &[0; 4000]);
+    temp.write("models/example-org/Example-Edge0/experts.bin", [0; 4000]);
     temp.write(
         "models/example-org/Example-Edge0/model-skeleton.gguf",
-        &[0; 999],
+        [0; 999],
     );
     assert_eq!(
         fixture.world().found_bytes(offer),
@@ -233,7 +233,7 @@ fn files_already_whole_in_the_models_folder_are_found_and_not_announced_as_a_dow
     );
     temp.write(
         "models/example-org/Example-Edge0/model-skeleton.gguf",
-        &[0; 1000],
+        [0; 1000],
     );
     assert_eq!(fixture.world().found_bytes(offer), 5000, "the whole folder");
     fixture.models_dir = None;

@@ -40,7 +40,7 @@ fn folder() -> TempDir {
         ("experts.bin", 64),
         ("ple-fp8.gguf", 128),
     ] {
-        temp.write(file, &vec![0_u8; kib * 1024]);
+        temp.write(file, vec![0_u8; kib * 1024]);
     }
     temp
 }

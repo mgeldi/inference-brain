@@ -96,7 +96,7 @@ fn a_pair_that_is_not_a_pack_is_never_cautioned() {
     // and system memory; every other pair is no pack.
     for offer in shipped_offers()
         .into_iter()
-        .filter(|offer| !offer.prepares() && !(offer.is_folder() && offer.floor.is_some()))
+        .filter(|offer| !(offer.prepares() || offer.is_folder() && offer.floor.is_some()))
     {
         let pools = pools(Some(1));
         if let Some(placement) = judge::place(offer, &pools) {
