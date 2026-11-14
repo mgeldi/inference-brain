@@ -1,6 +1,6 @@
 //! The screen-reserve floor and the notice of a Pack row below it, over synthetic figures.
 
-use super::screen_reserve::{floor_mib, short};
+use super::screen_reserve::{floor_mib, launch_mib, short};
 use crate::backend_kind::fit_rules::{ExpertCache, ExpertHold, PackFigures, PleIo};
 use crate::launcher::fit::tests::machine;
 use crate::launcher::preflight::{Holding, MemoryFacts};
@@ -35,6 +35,17 @@ fn host(card: Option<u64>) -> MemoryFacts {
 fn the_floor_is_one_gib_or_a_sixteenth_of_the_card() {
     assert_eq!(floor_mib(12_288), 1_024);
     assert_eq!(floor_mib(32_607), 2_037);
+}
+
+#[test]
+fn the_setup_launches_with_a_twelfth_of_the_card_and_never_below_the_floor() {
+    // 2037 MiB on a 32 GB card left 1.4 to 1.75 GiB free once the engine had sized its cache
+    assert_eq!(launch_mib(32_607), 2_717);
+    assert_eq!(launch_mib(24_576), 2_048);
+    assert_eq!(launch_mib(8_192), 1_024);
+    for card in [4_096, 12_288, 16_384, 32_607, 98_304] {
+        assert!(launch_mib(card) >= floor_mib(card), "{card}");
+    }
 }
 
 #[test]

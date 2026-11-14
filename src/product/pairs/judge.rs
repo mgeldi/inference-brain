@@ -160,6 +160,11 @@ pub(super) fn card_reserve(card_mib: u64) -> u64 {
     screen_reserve::floor_mib(card_mib)
 }
 
+/// The `--vram-reserve-mib` the setup writes on a card of `card_mib` (`{reserve}` of a row).
+pub(super) fn launch_reserve(card_mib: u64) -> u64 {
+    screen_reserve::launch_mib(card_mib)
+}
+
 fn ram_reserve(ram_mib: u64) -> u64 {
     RAM_RESERVE_MIN_MIB.max(ram_mib / RAM_RESERVE_DIVISOR)
 }
@@ -303,7 +308,7 @@ fn with_experts(offer: &Offer, kv: KvSize, pools: &Pools, card: u64) -> Option<P
 fn prepared_card_mib(offer: &Offer, pools: &Pools, card: u64, context: u32) -> Option<u64> {
     splits_experts(offer).then_some(())?;
     let figures = PackFigures {
-        reserve_mib: Some(card_reserve(card)),
+        reserve_mib: Some(launch_reserve(card)),
         default_reserve_mib: None,
         ..pack_figures(offer, context)?
     };

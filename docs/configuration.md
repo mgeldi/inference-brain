@@ -327,10 +327,13 @@ the row and are refused in every source.
 | `--vision`, `--mmap-experts`, `--resident-experts` | none: flags |
 
 `--vram-reserve-mib` is the device memory the engine leaves free. The setup writes the larger of
-1024 MiB and a sixteenth of the card (2037 MiB on a 32607 MiB card) for the desktop and the
-browser. A row that states less still launches: the model screen judges it by the free memory the
-card has, and a row that fits carries a notice with both figures (`fit.reserve_short`, see the
-[control API](control-api.md)). Nothing is refused or raised.
+1024 MiB, a sixteenth and a twelfth of the card (2717 MiB on a 32607 MiB card) for the desktop and
+the browser: the engine spends about 600 MiB of its reserve once it has sized its cache, and a
+sixteenth (2037 MiB) left only 1.4 to 1.75 GiB free, too little for a desktop with a browser and
+chat apps open. Edge0's row states the same 2717. The floor of the notice below stays the larger of
+1024 MiB and a sixteenth. A row that states less still launches: the model screen judges it by the
+free memory the card has, and a row that fits carries a notice with both figures
+(`fit.reserve_short`, see the [control API](control-api.md)). Nothing is refused or raised.
 
 `--batch N` (or `--slots N`, the same option; the last one stated counts) is how
 many requests the engine decodes together. Each of them gets the full `context`,

@@ -924,7 +924,7 @@ quality = "very_strong"
 purposes = ["general", "coding"]
 context = 131072
 min_context = 8192
-row_args = ["--model-option", "du=q8", "--model-option", "ple-io=direct", "--strata-arg", "--vram-reserve-mib", "--strata-arg", "2048"]
+row_args = ["--model-option", "du=q8", "--model-option", "ple-io=direct", "--strata-arg", "--vram-reserve-mib", "--strata-arg", "2717"]
 
 [candidate.model]
 repo = "Edge0/Edge0-145B-q3k"

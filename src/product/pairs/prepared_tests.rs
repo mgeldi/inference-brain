@@ -2,7 +2,7 @@
 //! extra files, two steps, and a row.
 
 use super::check;
-use super::judge::card_reserve;
+use super::judge::launch_reserve;
 use super::offer::Offer;
 use super::prepared::{ExpandError, Places, expand, places, row_fields, runs, unknown_word};
 use super::synthetic::{PREPARED_TAIL, prepared_file};
@@ -146,6 +146,9 @@ fn every_row_the_setup_writes_reaches_the_floor_of_the_screen_reserve() {
         );
     }
     assert_eq!(screen_reserve::floor_mib(32_607), 2_037);
+    // the setup writes a twelfth of a 32 GB card: the floor left 1.4 to 1.75 GiB free (2026-11-14)
+    let row = row_fields(&offer, &here(&offer), Some(32_607)).expect("expands");
+    assert_eq!(row.last().map(String::as_str), Some("2717"));
 }
 
 #[test]
@@ -167,7 +170,7 @@ fn the_reserve_of_the_card_is_a_placeholder_of_the_row_only() {
             "--model".to_owned(),
             model.clone(),
             "--reserve".to_owned(),
-            card_reserve(24_576).to_string(),
+            launch_reserve(24_576).to_string(),
         ])
     );
     // Without a known card there is no reserve to put in, and a step has none ever.

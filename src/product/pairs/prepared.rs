@@ -4,7 +4,7 @@
 //! unknown when it is expanded is an error, never passed through. `service::prepare_model` runs
 //! what `runs` returns.
 
-use super::judge::card_reserve;
+use super::judge::launch_reserve;
 use super::offer::Offer;
 use std::path::{Path, PathBuf};
 
@@ -190,7 +190,7 @@ pub(crate) fn row_fields(
     card_mib: Option<u64>,
 ) -> Result<Vec<String>, ExpandError> {
     let places = Places {
-        reserve: card_mib.map(card_reserve),
+        reserve: card_mib.map(launch_reserve),
         ..places.clone()
     };
     offer

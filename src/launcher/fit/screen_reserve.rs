@@ -1,8 +1,9 @@
 //! The screen reserve of a Pack row: the floor the setup writes, and the notice a hand-written
 //! row below it carries.
 //!
-//! The setup writes `--vram-reserve-mib` as [`floor_mib`] of the card (`pairs::prepared`): the
-//! card keeps 1 GiB, or a sixteenth of itself when that is more, for the desktop and the browser.
+//! The card keeps [`floor_mib`] — 1 GiB, or a sixteenth of itself when that is more — for the
+//! desktop and the browser, and the setup writes `--vram-reserve-mib` as [`launch_mib`], a little
+//! more, because the engine spends part of its reserve (`pairs::prepared`).
 //! A hand-written Pack row (Strata, PolyStrata) states any value, and the fit counts it against
 //! the card's live free memory, which is arithmetically honest. It does not tell that the same
 //! card gets two yardsticks. [`short`] adds that one sentence: a row that fits and states less
@@ -26,10 +27,22 @@ pub(crate) const SCREEN_RESERVE_MIN_MIB: u64 = 1_024;
 /// `SCREEN_RESERVE_MIN_MIB`.
 pub(crate) const SCREEN_RESERVE_DIVISOR: u64 = 16;
 
-/// The reserve the setup writes for a card of `card_mib`, and the floor below which a Pack row
-/// carries the notice.
+/// The floor below which a Pack row carries the notice, and the share of the card the fit and the
+/// recommendation keep off it.
 pub(crate) fn floor_mib(card_mib: u64) -> u64 {
     SCREEN_RESERVE_MIN_MIB.max(card_mib / SCREEN_RESERVE_DIVISOR)
+}
+
+/// The setup's launch reserve is a twelfth of the card where that is more than the floor.
+pub(crate) const LAUNCH_RESERVE_DIVISOR: u64 = 12;
+
+/// The `--vram-reserve-mib` the setup writes for a card of `card_mib`: the floor, or a twelfth of
+/// the card when that is more. The engine spends about 600 MiB of its reserve once it has sized its
+/// cache, so the floor of a 32 GB card (2037 MiB) left only 1.4 to 1.75 GiB free, and with a
+/// browser, chat apps and the desktop growing after the load the card stood at 31.6 of 31.8 GiB
+/// and the owner's screen flickered (2026-11-14). A twelfth (2717 MiB there) leaves about 2 GiB.
+pub(crate) fn launch_mib(card_mib: u64) -> u64 {
+    floor_mib(card_mib).max(card_mib / LAUNCH_RESERVE_DIVISOR)
 }
 
 /// `memory` with its card emptied of every model and every other program, less [`floor_mib`]:
