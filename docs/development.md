@@ -427,10 +427,11 @@ says so.
 with their licence texts and `SOURCES.txt` (origin, version, checksum); the page links no font host.
 The dist audit (`tools/audit-dist.mjs`, budgets and allow-list in `tools/audit-config.json`) fails
 `pnpm build` on an `http(s)://` string that is not an XML namespace or another named entry, on a
-missing font, on the fixture sentinel, and when the initial JavaScript passes 410 KiB gzip (raised
+missing font, on the fixture sentinel, and when the initial JavaScript passes 420 KiB gzip (raised
 from 400 KiB on 2026-11-12: every catalog of words, both languages, is in the eagerly loaded chunk,
 and the words of the quit question, the setup's check and the memory rail's need and use took it
-549 bytes past) or the
+549 bytes past; raised from 410 KiB on 2026-11-14: the seventh engine's words in both languages
+left 4 bytes, and the memory card's Edge0 rule took it 35 bytes past) or the
 build passes 2.5 MiB (raised from 2 MiB on 2026-11-05: the charts, archive and cost views filled it; the lazy screens load from the app, not the network, and the initial-JavaScript budget is what keeps the start fast; zod's own vocabulary strings, `http://json-schema.org/...` and the IPv6 template of its URL check, are on the allow-list: they are never fetched). `tests/test_desktop_config.py` pins the content security policy, the capability
 file, the exact pins and the lint table.
 
