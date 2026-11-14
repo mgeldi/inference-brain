@@ -106,3 +106,51 @@ fn a_split_draft_head_stays_a_helper() {
             .all(|file| file.path == "Big-Q4_K_M.gguf")
     );
 }
+
+// Found natively: in Unsloth's Qwen3.8 Flash Next repository every model is split and an MTP head
+// lies beside them; the listing promoted the heads to models and chose "BF16 7,2 GB
+// MTP/mtp-Qwen3.8-Flash-Next-BF16.gguf" by size for a Strata download.
+#[test]
+fn a_draft_head_beside_split_models_stays_a_helper_and_is_never_chosen() {
+    let files = listing(&[
+        sibling(
+            "UD-IQ1_S/Qwen3.8-Flash-Next-UD-IQ1_S-00001-of-00002.gguf",
+            30 * GIB,
+        ),
+        sibling(
+            "UD-IQ1_S/Qwen3.8-Flash-Next-UD-IQ1_S-00002-of-00002.gguf",
+            30 * GIB,
+        ),
+        sibling("MTP/mtp-Qwen3.8-Flash-Next-BF16.gguf", 7 * GIB),
+        sibling("mtp-Qwen3.8-Flash-Next-Q8_0.gguf", 4 * GIB),
+    ]);
+    let models: Vec<&str> = files
+        .files
+        .iter()
+        .filter(|file| file.role == FileRole::Model)
+        .map(|file| file.path.as_str())
+        .collect();
+    assert_eq!(
+        models,
+        ["UD-IQ1_S/Qwen3.8-Flash-Next-UD-IQ1_S-00001-of-00002.gguf"]
+    );
+    for head in [
+        "MTP/mtp-Qwen3.8-Flash-Next-BF16.gguf",
+        "mtp-Qwen3.8-Flash-Next-Q8_0.gguf",
+    ] {
+        let file = files
+            .files
+            .iter()
+            .find(|file| file.path == head)
+            .expect("listed");
+        assert_eq!(file.role, FileRole::Helper, "{head}");
+    }
+    let fit = files.fit(&FitBudget {
+        gpu: None,
+        bytes: 200 * GIB,
+    });
+    assert_eq!(
+        fit.chosen.map(|file| file.path),
+        Some("UD-IQ1_S/Qwen3.8-Flash-Next-UD-IQ1_S-00001-of-00002.gguf".to_owned())
+    );
+}

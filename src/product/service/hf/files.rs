@@ -491,8 +491,13 @@ impl RepoInfo {
             .collect::<Vec<_>>();
         // A draft head is a helper beside the model it drafts for. A repository whose only
         // models name themselves drafts holds a small model of its own (`…-DRAFT-0.6B…`), which
-        // runs by itself: its files are the models.
-        if !files.iter().any(|file| file.role == FileRole::Model) {
+        // runs by itself: its files are the models. The parts of a split model are a model too:
+        // a repository of split models and an MTP head beside them (Unsloth's) keeps the head a
+        // helper, never the "file chosen by size".
+        if !files
+            .iter()
+            .any(|file| matches!(file.role, FileRole::Model | FileRole::Shard))
+        {
             for file in files
                 .iter_mut()
                 .filter(|file| file.role == FileRole::Helper && names_a_draft(&file.path))
