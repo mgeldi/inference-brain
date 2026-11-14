@@ -918,8 +918,8 @@ memory_mib = 79104
 [[candidate]]
 id = "edge0-145b-q3k"
 label = "Edge0 145B Q3_K"
-summary = "Edge0 145B (Q3_K, latent mixture of experts from Qwen3.8 Flash Next) on its own engine: the released folder of about 105 GB, with MTP. Edge0 Community Model License 1.0; base model: Qwen Community License."
-summary_de = "Edge0 145B (Q3_K, Latent-Mixture-of-Experts aus Qwen3.8 Flash Next) auf seiner eigenen Engine: der veröffentlichte Ordner mit rund 105 GB, mit MTP. Edge0 Community Model License 1.0; Basismodell: Qwen Community License."
+summary = "Edge0 145B (Q3_K, latent mixture of experts from Qwen3.8 Flash Next) on its own engine: the released folder of about 98 GB, with MTP. Edge0 Community Model License 1.0; base model: Qwen Community License."
+summary_de = "Edge0 145B (Q3_K, Latent-Mixture-of-Experts aus Qwen3.8 Flash Next) auf seiner eigenen Engine: der veröffentlichte Ordner mit rund 98 GB, mit MTP. Edge0 Community Model License 1.0; Basismodell: Qwen Community License."
 backend = "edge0"
 quality = "very_strong"
 purposes = ["general", "coding"]

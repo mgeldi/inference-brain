@@ -1263,7 +1263,7 @@ export const de: Catalog = {
         'Die Installation lädt die Engine und die benötigten NVIDIA-Bibliotheken aus dem Python-Paketindex (PyPI) herunter. Das sind mehrere Gigabyte.',
       ownEnvironment: 'Die Engine bekommt eine eigene Python-Umgebung im Datenordner von Inference Brain; das eigene Python bleibt unverändert.',
       edge0Requirement: 'Windows x64 und eine NVIDIA RTX der Serie 20, 30, 40 oder 50 mit Treiber 580.88 oder neuer.',
-      edge0RuntimeOnly: 'Inference Brain installiert edge0-infer und seine Engine edge0-strata mit den cuBLAS-Bibliotheken, aber kein Modell. Der Edge0-Modellordner ist ein eigener Download von rund 105 GB.',
+      edge0RuntimeOnly: 'Inference Brain installiert edge0-infer und seine Engine edge0-strata mit den cuBLAS-Bibliotheken, aber kein Modell. Der Edge0-Modellordner ist ein eigener Download von rund 98 GB.',
       edge0LinuxRequirement: 'Linux auf einem 64-Bit-PC, eine NVIDIA-Grafikkarte sowie CUDA-13-Toolkit, CMake, Ninja, ein C++17-Compiler und uv, um Edge0 aus dem Quellcode zu bauen.',
       edge0Installer: 'Edge0 veröffentlicht keine Linux-Programme. edge0-infer und edge0-strata wie in der Dokumentation beschrieben aus dem Quellcode bauen und dann das Programm edge0-infer übernehmen.',
       pythonVersion: 'Auf diesem PC muss Python {from} bis {to} installiert sein.',

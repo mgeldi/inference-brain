@@ -777,7 +777,7 @@ It requires Windows x64 and an NVIDIA RTX 20, 30, 40 or 50 series card (compute 
 server's packages with the bundled interpreter and run `edge0-infer.exe serve --help` (the bare `--help` exits 2); the required
 files are the engine, its DLL, both cuBLAS DLLs, the contract, the 145B template, the server and
 the interpreter. The runtime is registered with `program` `edge0-infer.exe` and version 0.2.0. No
-model is installed: the Edge0 145B Q3_K folder (about 105 GB) is the one-button pair
+model is installed: the Edge0 145B Q3_K folder (98.1 GiB, 105.4 GB) is the one-button pair
 `edge0-145b-q3k` of `pairs/candidates.toml`, downloaded file by file from the hub at its pinned
 revision.
 

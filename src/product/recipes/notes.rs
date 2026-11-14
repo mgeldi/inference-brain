@@ -68,7 +68,7 @@ pub(super) const EDGE0_REQUIREMENT: &str =
     "Windows x64 and an NVIDIA RTX 20, 30, 40 or 50 series card with driver 580.88 or newer.";
 
 /// What the install of Edge0 leaves to be done: the model.
-pub(super) const EDGE0_RUNTIME_ONLY: &str = "Inference Brain installs edge0-infer and its edge0-strata engine with the cuBLAS libraries, but no model. The Edge0 model folder is a separate download of about 105 GB.";
+pub(super) const EDGE0_RUNTIME_ONLY: &str = "Inference Brain installs edge0-infer and its edge0-strata engine with the cuBLAS libraries, but no model. The Edge0 model folder is a separate download of about 98 GB.";
 
 /// What Edge0 needs on Linux, where upstream publishes no binaries.
 pub(super) const EDGE0_LINUX_REQUIREMENT: &str = "Linux on a 64-bit PC, an NVIDIA graphics card and the CUDA 13 toolkit, CMake, Ninja, a C++17 compiler and uv to build Edge0 from its source.";

@@ -31,6 +31,16 @@ fn the_shipped_edge0_folder_is_a_folder_with_its_ggufs_its_arguments_and_its_flo
         assert!(offer.extra.iter().any(|extra| extra.file == file), "{file}");
     }
     assert_eq!(offer.total_bytes(), Some(105_367_159_157));
+    // The words state the folder in the unit the window states every size in (GiB, written GB),
+    // so the summary, the engine's note and the download line say one figure: 98.1 of them.
+    let gib = (offer.total_bytes().unwrap_or(0) + (1 << 29)) >> 30;
+    assert_eq!(gib, 98, "whole GiB, rounded");
+    assert!(offer.summary.contains("about 98 GB"), "{}", offer.summary);
+    assert!(
+        offer.summary_de.contains("rund 98 GB"),
+        "{}",
+        offer.summary_de
+    );
     assert_eq!(
         offer.row_args,
         [
