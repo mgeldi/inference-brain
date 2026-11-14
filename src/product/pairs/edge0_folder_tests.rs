@@ -253,3 +253,47 @@ fn files_already_whole_in_the_models_folder_are_found_and_not_announced_as_a_dow
         "a world that reads no disk"
     );
 }
+
+/// A setup that was interrupted left part of a file in the staging folder: the offer counts that
+/// part as already here, so a resumed setup announces what is left, never more than the file.
+#[test]
+fn the_part_an_interrupted_setup_left_in_staging_is_not_announced_again() {
+    let text = released_folder("du=q8")
+        .replace("size_bytes = 4000000000", "size_bytes = 4000")
+        .replace("size_bytes = 1000000000", "size_bytes = 1000")
+        .replace("dense_bytes = 1000000000", "dense_bytes = 1000");
+    let offers = check::parse("e.toml", &text).expect("valid");
+    let offer = &offers[0];
+    let temp = TempDir::new("pairs-edge0-staged");
+    let mut fixture = Fixture::new(Some(32), 94);
+    fixture.models_dir = Some(temp.join("models"));
+    fixture.staging_dir = Some(temp.join("staging"));
+    let part = format!(
+        "staging/example-org/Example-Edge0/experts.bin.{}.part",
+        "a".repeat(16)
+    );
+    temp.write(&part, [0; 1500]);
+    assert_eq!(fixture.world().found_bytes(offer), 1500, "the part arrived");
+    temp.write(
+        "staging/example-org/Example-Edge0/model-skeleton.gguf.bbbbbbbbbbbbbbbb.part",
+        [0; 700],
+    );
+    assert_eq!(
+        fixture.world().found_bytes(offer),
+        1500,
+        "a part of another version counts for nothing"
+    );
+    temp.write(&part, [0; 4500]);
+    assert_eq!(
+        fixture.world().found_bytes(offer),
+        4000,
+        "never more than the file"
+    );
+    temp.write("models/example-org/Example-Edge0/experts.bin", [0; 4000]);
+    fixture.staging_dir = None;
+    assert_eq!(
+        fixture.world().found_bytes(offer),
+        4000,
+        "the whole file is found"
+    );
+}

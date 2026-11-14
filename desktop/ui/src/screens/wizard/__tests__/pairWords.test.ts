@@ -173,7 +173,8 @@ describe('the memory, the place and the download', () => {
       'Keiner · Dateien schon im Modellordner',
     );
     const part = downloadWords(en, { ...top(), download_bytes: 5_000_000, download_seconds: 40, found_bytes: 17_000_000_000 }) ?? '';
-    expect(part).toContain('already in the models folder');
+    expect(part).toContain('left · ');
+    expect(part).toContain('already downloaded');
     expect(part).toContain(`about 40${NBSP}s at`);
   });
 });

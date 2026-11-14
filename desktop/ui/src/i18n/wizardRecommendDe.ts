@@ -77,7 +77,7 @@ export const recommendDe: Catalog['wizard']['recommend'] = {
     withDraft: '{size}, davon {draft} Entwurfsschichten (MTP) für mehr Tempo · etwa {time} bei {mbit} Mbit/s',
     here: 'Keiner · das Modell ist schon auf diesem PC',
     found: 'Keiner · Dateien schon im Modellordner',
-    partlyFound: '{size} · {found} schon im Modellordner · etwa {time} bei {mbit} Mbit/s',
+    partlyFound: 'noch {size} · {found} schon geladen · etwa {time} bei {mbit} Mbit/s',
     upgrade: 'Nur die Entwurfsschichten (MTP) · {size} · etwa {time} bei {mbit} Mbit/s · das Modell ist schon auf diesem PC',
   },
   engineRoute: {

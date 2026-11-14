@@ -113,12 +113,17 @@ impl Names {
 
     /// The staged partial of this file at the version whose SHA-256 is `digest`.
     pub(super) fn part(&self, paths: &ProductPaths, digest: &str) -> PathBuf {
+        self.part_below(&paths.staging, digest)
+    }
+
+    /// The staged partial of this file below the staging folder `staging`.
+    fn part_below(&self, staging: &Path, digest: &str) -> PathBuf {
         let version = digest
             .chars()
             .take(PART_DIGITS)
             .collect::<String>()
             .to_ascii_lowercase();
-        let root = paths.staging.join(&self.owner).join(&self.repo);
+        let root = staging.join(&self.owner).join(&self.repo);
         self.folders(root)
             .join(format!("{}.{version}{PART_SUFFIX}", self.leaf()))
     }
@@ -166,6 +171,15 @@ pub(crate) fn model_target(
     file: &str,
 ) -> Result<PathBuf, ProductError> {
     Ok(Names::read(repo, file)?.target(paths))
+}
+
+/// Where an interrupted download of the file `file` of `repo` at the version whose SHA-256 is
+/// `digest` keeps what already arrived, below the staging folder `staging`: the next download of
+/// that file continues from it. `None` for a name that is no path.
+pub(crate) fn staged_part(staging: &Path, repo: &str, file: &str, digest: &str) -> Option<PathBuf> {
+    Names::read(repo, file)
+        .ok()
+        .map(|names| names.part_below(staging, digest))
 }
 
 /// `repo` as `owner` and `name`, each a name that stays inside its folder.

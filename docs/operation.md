@@ -493,7 +493,7 @@ newer on Windows), the download (about
 and engine are installed and checked; **no model is downloaded or started** by that card. A model is set
 up by the wizard's one button. Strata's recommended model, on hardware that meets its floor, is the shipped candidate Swift 1.5 IQ3_S
 (`strata-swift-1-5-iq3-s`, about 84 GB in two files, 62 GB of RAM and 67 GB of RAM plus card memory at
-the least). It is shown as Strata's pick; the overall top pick is the same with and without it on every machine the tests cover. The one button takes over files already in the models folder by their size (not their digest), makes the pack
+the least). It is shown as Strata's pick; the overall top pick is the same with and without it on every machine the tests cover. The one button takes over files already in the models folder by their size (not their digest), and its download line leaves them out, together with the part a setup that was interrupted left in the staging folder (the pair's `found_bytes`: a resumed setup announces what is left), makes the pack
 with `tools/iq_pack.py` (no download, a few seconds), then makes the **draft layers (MTP)** as Strata's
 own setup does: `tools/mtp_fetch.py` takes the layer's tensors (4.86 GiB) from the base model's
 checkpoint on Hugging Face at the revision the tool pins and checks each against the SHA-256 written

@@ -13,6 +13,7 @@ use crate::backend_kind::BackendKind;
 use crate::product::engine_recommendation::{
     EngineRank, EngineRanking, Evidence, Machine, reference_build,
 };
+use crate::product::service::hf::staged_part;
 use crate::product::{
     BackendSupport, CatalogState, ModelSummary, ProductPlatform, ProductSnapshot,
     RuntimeRegistration,
@@ -54,6 +55,9 @@ pub(crate) struct World<'a> {
     /// The models folder the setup downloads into (`<models>/<owner>/<repo>/<file>`); `None` in a
     /// world that reads no disk.
     pub(crate) models_dir: Option<&'a Path>,
+    /// The staging folder an interrupted download keeps its partial in (`hf::staged_part`); `None`
+    /// in a world that reads no disk.
+    pub(crate) staging_dir: Option<&'a Path>,
     pub(crate) evidence: &'a [Evidence],
     /// What this PC's own measured figures say an estimate is worth here, per placement kind
     /// (`calibrate`). Asked once, by [`World::calibrate`], before the ranking reads a speed.
@@ -83,10 +87,12 @@ impl World<'_> {
         row_of(self.models, offer)
     }
 
-    /// The bytes of `offer`'s files (the model file and every `extra`) that are already whole in the
-    /// models folder, where the setup's download would put them: a file the folder has is not
-    /// fetched again (`hf::download`). A file of another size counts for nothing. **This stats
-    /// files**, one per file of the candidate.
+    /// The bytes of `offer`'s files (the model file and every `extra`) that are already on this PC
+    /// where the setup's download would take them up: a file whole in the models folder is not
+    /// fetched again (`hf::download`), and a file an interrupted setup left part of in the staging
+    /// folder continues from that part, so only the rest is still to come. A whole file of another
+    /// size counts for nothing, a partial at most the size the candidate states. **This stats
+    /// files**, up to two per file of the candidate.
     pub(crate) fn found_bytes(&self, offer: &Offer) -> u64 {
         let Some(models) = self.models_dir else {
             return 0;
@@ -95,22 +101,42 @@ impl World<'_> {
             .repo
             .split('/')
             .fold(models.to_path_buf(), |path, part| path.join(part));
-        let files = std::iter::once((offer.file.as_str(), offer.size_bytes)).chain(
-            offer
-                .extra
-                .iter()
-                .map(|extra| (extra.file.as_str(), Some(extra.size_bytes))),
-        );
+        let files = std::iter::once((
+            offer.file.as_str(),
+            offer.size_bytes,
+            offer.sha256.as_deref(),
+        ))
+        .chain(offer.extra.iter().map(|extra| {
+            (
+                extra.file.as_str(),
+                Some(extra.size_bytes),
+                Some(extra.sha256.as_str()),
+            )
+        }));
         files
-            .filter_map(|(file, size)| {
+            .filter_map(|(file, size, digest)| {
                 let size = size?;
                 let path = file
                     .split('/')
                     .fold(root.clone(), |path, part| path.join(part));
-                let metadata = std::fs::metadata(path).ok()?;
-                (metadata.is_file() && metadata.len() == size).then_some(size)
+                match std::fs::metadata(path) {
+                    Ok(metadata) => (metadata.is_file() && metadata.len() == size).then_some(size),
+                    Err(_) => self
+                        .staged_bytes(offer, file, digest?)
+                        .map(|part| part.min(size)),
+                }
             })
             .fold(0_u64, u64::saturating_add)
+    }
+
+    /// The bytes an interrupted download of `file` of `offer` at the version `digest` left in the
+    /// staging folder, `None` where it left nothing.
+    fn staged_bytes(&self, offer: &Offer, file: &str, digest: &str) -> Option<u64> {
+        let part = staged_part(self.staging_dir?, &offer.repo, file, digest)?;
+        std::fs::metadata(part)
+            .ok()
+            .filter(std::fs::Metadata::is_file)
+            .map(|metadata| metadata.len())
     }
 
     /// What the setup would still add to the row of [`Self::already_here`]: a product row the

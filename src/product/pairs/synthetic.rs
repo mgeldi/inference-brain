@@ -113,6 +113,8 @@ pub(super) struct Fixture {
     pub(super) free_disk_bytes: Option<u64>,
     /// The models folder the world reads files of; `None`: no disk.
     pub(super) models_dir: Option<std::path::PathBuf>,
+    /// The staging folder the world reads partials of; `None`: no disk.
+    pub(super) staging_dir: Option<std::path::PathBuf>,
 }
 
 impl Fixture {
@@ -130,6 +132,7 @@ impl Fixture {
             registered: Vec::new(),
             free_disk_bytes: Some(2_048 * GIB * 1_048_576),
             models_dir: None,
+            staging_dir: None,
         }
     }
 
@@ -146,6 +149,7 @@ impl Fixture {
             models: &self.models,
             free_disk_bytes: self.free_disk_bytes,
             models_dir: self.models_dir.as_deref(),
+            staging_dir: self.staging_dir.as_deref(),
             evidence: &self.evidence,
             calibration: Calibration::default(),
         };

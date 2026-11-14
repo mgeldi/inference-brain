@@ -213,7 +213,7 @@ const PairSchema = z
     download_bytes: count,
     /** Of `download_bytes`, what the preparation fetches beside the model's files (the draft layers, MTP). */
     prepare_bytes: count,
-    /** Of the model's files, the bytes already whole in the models folder (a folder fetched before); left out of `download_bytes`. */
+    /** Of the model's files, the bytes already on this PC (whole in the models folder, or the part an interrupted setup left in staging); left out of `download_bytes`. */
     found_bytes: count,
     download_seconds: count,
     reference_mbit: count.transform((value) => (value > 0 ? value : DEFAULT_REFERENCE_MBIT)),

@@ -148,7 +148,8 @@ export function downloadWords(
   if (pair.already_here !== null) return i18n.t('wizard.recommend.download.here');
   if (pair.size_bytes === null) return null;
   const found = pair.found_bytes ?? 0;
-  // The model's files are already in the models folder (fetched before): the setup takes them as they are.
+  // Part or all of the model's files are already here (fetched before, or by a setup that was
+  // interrupted): the setup takes them as they are and says what is left.
   if (found > 0 && pair.download_bytes === 0) return i18n.t('wizard.recommend.download.found');
   if (found > 0) {
     return i18n.t('wizard.recommend.download.partlyFound', {
