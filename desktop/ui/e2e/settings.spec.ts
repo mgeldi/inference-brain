@@ -320,7 +320,7 @@ test.describe('general', () => {
     await expect(auth).toContainText('Yes. Every app sends the key with each request.');
     await expect(auth.getByRole('switch')).toBeDisabled();
     await expect(auth.getByRole('switch')).toBeChecked();
-    await expect(auth).toContainText('gateway_auth');
+    await expect(auth).toContainText('Expert mode shows where it is set'); // simple mode: a sentence, the key in Expert mode
     for (const id of ['general-load-last', 'energy-price', 'sleep-idle', 'sleep-saved']) await expect(row(page, id).getByText('Not available yet:')).toHaveCount(0);
     expect((await calls(page)).filter((call) => call.startsWith('dispatch'))).toEqual([]);
   });
