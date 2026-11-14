@@ -254,6 +254,9 @@ impl SetupDoor for Recording {
     fn serving(&self) -> Option<String> {
         self.inner.serving()
     }
+    fn serving_draft_layers(&self) -> Option<bool> {
+        self.inner.serving_draft_layers()
+    }
     fn pause(&self) {
         self.inner.pause();
     }
