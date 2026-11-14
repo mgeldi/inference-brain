@@ -146,6 +146,9 @@ describe('what the first step says of the PC', () => {
     expect(wslOf(facts([guided(true)]))).toEqual({ done: true, found: 'WSL 2.6 with Ubuntu 24.04', backends: ['vllm'] });
     // VLLM installed natively and answering, and the row still said "Nur für vLLM nötig".
     expect(wslOf(facts([guided(false)]), new Set(['vllm']))).toBeNull();
+    // A fresh Windows PC: vLLM not installed yet, but it installs natively ("CUDA 13.2"), and the
+    // first step still said "WSL2 · Nicht eingerichtet. Nur für vLLM nötig." (2026-11-14).
+    expect(wslOf(facts([{ ...guided(false), runs_on: ['CUDA 13.2'] }]))).toBeNull();
   });
 
   it('says a machine without a card has none', async () => {

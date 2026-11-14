@@ -48,6 +48,9 @@ export function wslOf(facts: EngineFacts | null, installed: ReadonlySet<string> 
   const needing = (facts?.backends ?? []).flatMap((backend) => {
     // An engine that is installed already runs without it (vLLM natively on Windows): it needs no WSL2.
     if (installed.has(backend.backend)) return [];
+    // Nor one the product installs natively before it is here: the daemon says where it runs
+    // (`runs_on` "CUDA 13.2" for vLLM on Windows) and keeps the WSL2 route only as a manual fallback.
+    if (!backend.runs_on.includes('WSL2')) return [];
     const step = backend.guided?.steps.find((candidate) => candidate.id === WSL_STEP);
     return step === undefined ? [] : [{ backend: backend.backend, step }];
   });
