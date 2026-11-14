@@ -330,8 +330,9 @@ the row and are refused in every source.
 1024 MiB, a sixteenth and a twelfth of the card (2717 MiB on a 32607 MiB card) for the desktop and
 the browser: the engine spends about 600 MiB of its reserve once it has sized its cache, and a
 sixteenth (2037 MiB) left only 1.4 to 1.75 GiB free, too little for a desktop with a browser and
-chat apps open. Edge0's row states the same 2717. The floor of the notice below stays the larger of
-1024 MiB and a sixteenth. A row that states less still launches: the model screen judges it by the
+chat apps open. Edge0's row states 4096 MiB: at 2717 its engine still filled the card to 97.1 % while
+it answered (31.7 of 31.8 GiB, RTX 5090, 2026-11-14), and 4096 cost no measured speed. The floor of the
+notice below stays the larger of 1024 MiB and a sixteenth. A row that states less still launches: the model screen judges it by the
 free memory the card has, and a row that fits carries a notice with both figures
 (`fit.reserve_short`, see the [control API](control-api.md)). Nothing is refused or raised.
 

@@ -41,7 +41,7 @@ fn the_shipped_edge0_folder_is_a_folder_with_its_ggufs_its_arguments_and_its_flo
             "--strata-arg",
             "--vram-reserve-mib",
             "--strata-arg",
-            "2717"
+            "4096"
         ]
     );
     let floor = offer.floor.expect("the measured floor");

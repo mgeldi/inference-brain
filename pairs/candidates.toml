@@ -911,7 +911,8 @@ memory_mib = 79104
 # with the engine's 4 GiB headroom; the card holds about 12.5 GiB beside the expert cache, so card
 # and system memory together need 66 GiB. The row's arguments are the start profile of a 32 GB card,
 # the best measured (du=q4, 8 or 12 pool workers and a 4096 MiB reserve were within the run-to-run
-# spread, a 1024 MiB reserve paged the card); 131072 tokens of context cost about 1 GiB of expert
+# spread, a 1024 MiB reserve paged the card), and the row states the 4096 MiB reserve because 2717 MiB
+# still filled the card to 97.1 % while it answered; 131072 tokens of context cost about 1 GiB of expert
 # cache and no measurable speed (2026-11-14, `target/agent-logs/e2e7/edge0/result.md` of the Windows
 # checkout).
 [[candidate]]
@@ -924,7 +925,7 @@ quality = "very_strong"
 purposes = ["general", "coding"]
 context = 131072
 min_context = 8192
-row_args = ["--model-option", "du=q8", "--model-option", "ple-io=direct", "--strata-arg", "--vram-reserve-mib", "--strata-arg", "2717"]
+row_args = ["--model-option", "du=q8", "--model-option", "ple-io=direct", "--strata-arg", "--vram-reserve-mib", "--strata-arg", "4096"]
 
 [candidate.model]
 repo = "Edge0/Edge0-145B-q3k"
