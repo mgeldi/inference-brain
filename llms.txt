@@ -1,0 +1,40 @@
+# Inference Brain
+
+> A desktop app and background service for Windows 11 and Linux (NVIDIA first) that installs local LLM engines (llama.cpp, Strata, PolyStrata, Edge0, NInfer, vLLM, FreeToken), sets up models by button and serves every model behind one OpenAI-compatible address, by default `http://127.0.0.1:8081/v1` with a bearer key. One model runs at a time; naming another model in a request switches to it (tens of seconds).
+
+## Using a running Inference Brain
+
+- [For agents](docs/integrations/for-agents.md): base URL and key, model ids, streaming, tools, reasoning fields, context limits, switch latency and status codes, health checks and useful `ib` commands, on one page.
+- [Client integrations](docs/integrations/README.md): the public port in eight lines and where each rule is written.
+- [OpenAI-compatible chat clients](docs/integrations/openai-clients.md): one chat client end to end, with every error `code` and what to do.
+- [Agent harnesses](docs/integrations/agent-harnesses.md): a harness that names models by role, groups work by model and fans out over slots.
+
+## User manual (English)
+
+- [Index](docs/user/en/README.md): the manual for people who use the desktop app.
+- [Overview](docs/user/en/overview.md): what the app does, hardware needs, the seven engines.
+- [Install on Windows](docs/user/en/install-windows.md): install, SmartScreen, update, uninstall with or without data, file locations.
+- [First start](docs/user/en/first-start.md): the setup wizard, the recommendation, "Choose manually", estimated vs measured speed.
+- [Start screen](docs/user/en/home.md): running model, speed, memory card, the Connect values.
+- [Models](docs/user/en/models.md): the model list, fit verdicts, suggestions, downloads.
+- [Model page](docs/user/en/model-page.md): memory (context), presets, thinking, vision, the memory estimate.
+- [Engines](docs/user/en/engines.md): install, adopt, update, repair, roll back, remove engines.
+- [Activity and Energy](docs/user/en/activity.md): speed, requests, events, logs, energy and cost.
+- [Settings](docs/user/en/settings.md): every section in the Simple and Expert views.
+- [Adding models](docs/user/en/adding-models.md): Hugging Face, own files per engine, where models are stored.
+- [Running models](docs/user/en/running-models.md): load, stop, switch, sleep, wake, what the memory bars show.
+- [Connect an app](docs/user/en/connect-apps.md): address, key, model names, copy-paste examples.
+- [Troubleshooting](docs/user/en/troubleshooting.md): interrupted downloads, a model that does not fit, screen flicker and the reserve, port in use, logs, diagnostic package.
+- [Glossary](docs/user/en/glossary.md): engine, quant, context, MTP, reserve and other terms.
+
+## Benutzerhandbuch (Deutsch)
+
+- [Übersicht](docs/user/de/README.md): das Handbuch auf Deutsch, mit denselben Seiten wie das englische unter `docs/user/de/`.
+
+## Reference
+
+- [Control API](docs/control-api.md): the control socket's routes and the public inference endpoint's limits and error codes.
+- [Operation](docs/operation.md): desktop, tray, commands, lifecycle, runtime data, downloads, diagnostic package.
+- [Configuration](docs/configuration.md): catalog, overlay, settings and adapter differences between engines.
+- [Hibernation](docs/hibernation.md): sleep, wake and the saved conversation cache.
+- [README](README.md): project overview, Windows install, measured speeds.

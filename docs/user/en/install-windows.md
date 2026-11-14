@@ -1,0 +1,91 @@
+# Install, update and uninstall on Windows
+
+The Windows installer is an unsigned preview for Windows 10 or 11 on a 64-bit PC (x86-64). It
+installs for your own user account and asks for no administrator rights.
+
+## Install
+
+1. **Get the files.** You were sent them, or you take them from the project's
+   [Releases](https://github.com/mgeldi/inference-brain/releases) page. There are three:
+   `inference-brain-<version>-x86_64-windows-setup.exe` (the installer),
+   `inference-brain-<version>-x86_64-windows-portable.zip` (the same programs without an
+   installer) and `SHA256SUMS.txt` (checksums).
+2. **Check the files (recommended).** Open PowerShell in the folder with the files and run
+   `Get-FileHash -Algorithm SHA256 .\*.exe, .\*.zip`. Each hash must be the one in
+   `SHA256SUMS.txt`. If one differs, do not run it.
+3. **Run the installer.** Because the preview is not code-signed, Windows SmartScreen shows
+   "Windows protected your PC". Choose "More info", then "Run anyway". On a German Windows the
+   buttons read „Weitere Informationen" and „Trotzdem ausführen".
+4. If the WebView2 runtime is missing, the installer downloads it. The installer speaks German on
+   a German Windows and English otherwise.
+5. **Start "Inference Brain"** from the Start menu. The window opens on the setup
+   ([the first start](first-start.md)), and an icon appears in the notification area at the bottom
+   right of the taskbar.
+
+**The window and the icon.** Closing the window only hides it: Inference Brain keeps running in
+the notification area, and your apps can still use it. Click the icon, or "Open window" in its
+menu, to bring the window back. "Quit" in the icon's menu stops everything, the running model
+included. The icon's menu can also start and stop the model, switch models, open the logs and
+turn "Start at login" on or off.
+
+**Start at login** is on after the setup: Inference Brain then starts with Windows and waits in
+the notification area. The model loads at the first request. Turn it off in Settings, General,
+"Start at login", or in the icon's menu.
+
+## Where Inference Brain puts things
+
+| What | Where |
+| --- | --- |
+| The programs (`inference-brain.exe`, `ib.exe`, `uninstall.exe`, licence files) | `%LOCALAPPDATA%\Inference Brain\` |
+| Models, engines, downloads and logs | `%LOCALAPPDATA%\InferenceBrain\` (models in `models\`, logs in `logs\`) |
+| Your settings and the model list the app keeps | `%LOCALAPPDATA%\inference-brain\` |
+| A model list you write yourself (optional) | `%APPDATA%\inference-brain\catalog.toml` |
+| The key for apps | Windows Credential Manager, entries named `InferenceBrain/...` |
+
+Type a path such as `%LOCALAPPDATA%\InferenceBrain` into the address bar of File Explorer to open
+it. Model files you added from another folder stay where they are; Inference Brain does not copy
+them. The models folder can be changed in Settings, General, "Models folder".
+
+## Update
+
+1. Quit Inference Brain from the notification-area icon ("Quit").
+2. Run the installer of the new version, as above (SmartScreen asks again).
+
+The installer replaces the programs. Your models, engines, settings, logs and the key stay where
+they are.
+
+Engines are updated separately, inside the app: the Engines screen shows "Update" when a newer
+tested version is available ([Engines](engines.md)).
+
+## Uninstall
+
+1. Quit Inference Brain from the notification-area icon ("Quit").
+2. Open Windows Settings, Apps, Installed apps, find "Inference Brain" and choose Uninstall. Or
+   run `uninstall.exe` in `%LOCALAPPDATA%\Inference Brain\`.
+3. The uninstaller has one box: **"Also delete models, engines and settings"**. It is off by
+   default.
+
+| You leave the box off | You tick the box |
+| --- | --- |
+| The programs, the shortcuts and the "Start at login" entry are removed. Your models, engines, logs, settings and model list stay, so a later install finds them again. | The same, and also the folders `%LOCALAPPDATA%\InferenceBrain`, `%LOCALAPPDATA%\inference-brain` and `%APPDATA%\inference-brain`, the app's control folder in `%ProgramData%` (`IB-` and a code of your account) and the window's own web data. |
+
+Even with the box ticked, two things stay:
+
+- **Model files you added from another folder.** Delete them yourself if you no longer want them.
+- **The key for apps** in the Windows Credential Manager. To remove it, open Credential Manager,
+  Windows Credentials, and remove the entries that start with `InferenceBrain/`.
+
+A silent uninstall (`uninstall.exe /S`) never deletes your data.
+
+## The portable zip
+
+The zip holds the same two programs without an installer. Unpack it, start
+`inference-brain.exe`. To remove it, turn "Start at login" off in Settings first, then delete the
+folder. Your models and settings live in the same folders as above.
+
+## Linux
+
+The code supports Linux, but this version's Linux package has not been checked again yet. The
+steps are in [install from the release package](../../operation.md#install-from-the-release-package).
+
+Next: [the first start](first-start.md).

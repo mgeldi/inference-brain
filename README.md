@@ -41,6 +41,14 @@ system memory, and the context length you can choose.
 
 ![A model's page with the context length and the memory it needs](docs/images/model-detail.png)
 
+## Documentation
+
+The [user manual](docs/user/README.md), in [English](docs/user/en/README.md) and
+[German](docs/user/de/README.md), walks through install, setup, every screen and troubleshooting.
+An AI agent that uses a running Inference Brain as its model provider reads
+[for agents](docs/integrations/for-agents.md); `llms.txt` indexes both. The operator and developer
+reference is listed under [Contributing](#contributing).
+
 ## Install on Windows (preview)
 
 Windows 10 or 11 on x86-64. The installer is an unsigned preview; it installs for your own account

@@ -1,0 +1,71 @@
+# The Engines screen
+
+"Engines" (under "Advanced" in the sidebar) shows every engine in one place: which are installed,
+which version the app installs, and which models use each. An engine is the program that runs a
+model; [the overview](overview.md#the-engines) says what each one is for.
+
+![The Engines screen](../../images/engines.png)
+
+Engines are installed one at a time and only when you ask. The setup installs the one it needs.
+
+## The overview
+
+The strip at the top ("Engines at a glance") shows each engine's state: "Running now", "Ready",
+"Needs repair" or "Not installed", and how many models use it. The table lists each engine's
+builds with:
+
+- **Build**: the build (for llama.cpp, for example, a CUDA, Vulkan or CPU build).
+- **Status**: "Tested" (the version Inference Brain tested), "Untested", "Installation checked"
+  (download and install checks passed) or "A model answered on this PC".
+- **Runs on**: the graphics card or the processor. "Runs on the processor here" comes with the
+  reason, for example missing CUDA libraries.
+- **Models**: the models that use this build.
+
+A click on a row shows its details on the right: version, origin ("Installed by Inference Brain",
+"Adopted"), the program, the model files it reads, and "Project page".
+
+## Install an engine
+
+1. Click the engine in the list. The panel on the right says "… is not installed".
+2. Press **"Install the tested version"**. A dialog shows the version, the download size, where it
+   comes from and what it needs.
+3. Press **"Install"**. Progress shows as "Downloading", "Verifying", "Unpacking", "Checking" and
+   "Done".
+
+No model is loaded by an install. If you cancel, what was downloaded is kept, and a new try
+continues where it stopped. Some installs are large: vLLM and FreeToken on Windows bring their own
+Python and CUDA libraries (several gigabytes).
+
+Some engines need a supported NVIDIA card and driver. The app refuses an install the driver of
+this PC is too old for and says which driver is needed. NInfer's Windows port needs an RTX 5090.
+
+## Adopt an engine that is already on this PC
+
+If an engine is already installed (for example by LM Studio, or by hand), press **"Adopt
+existing"**, choose the engine's folder, and Inference Brain finds the server program in it.
+Nothing is copied, moved or changed; Inference Brain never deletes adopted files.
+
+## Update, repair, roll back, remove
+
+The row's menu ("More actions for …") holds:
+
+- **Update**: installs a newer tested version. The current one is kept, so "Roll back" can restore
+  it.
+- **Repair**: installs the tested version again over a broken one.
+- **Roll back to …**: returns to the version kept before the last update.
+- **Switch to the …**: for llama.cpp, changes between its builds (for example CUDA and Vulkan).
+- **Remove…**: removes the engine. Tick "Also delete its files" to free the disk space. An engine
+  that models use cannot be removed until they use another one; "Move all … to … and remove" does
+  both in one step when another build of the same engine is there.
+- **Copy program path**.
+
+## Newer, untested versions
+
+Under "Versions", the switch **"Offer newer, untested versions"** lets the app offer newer versions
+of the engines it installed. Tested versions stay pinned; an offer is never installed by itself.
+
+## When an engine has no model on offer
+
+"No model on offer" means Inference Brain has no model it can download for that engine on this PC
+(PolyStrata and NInfer, for example). You add one by hand under "Models" with "Add model":
+see [adding models](adding-models.md).

@@ -1,0 +1,161 @@
+# The first start: the setup
+
+On the first start the window opens on the **setup**. It checks your PC, recommends a model with a
+matching engine, installs both and starts the model. At the end you get the three values an app
+needs. You can leave the setup at any time with "Set up later" at the top; "Start setup" on the
+Start screen brings you back.
+
+The setup has seven steps. The usual way uses four of them; the steps "Engine", "Model" and
+"Memory and speed" are marked "Only with ‘Choose manually’".
+
+| Step | What it is for |
+| --- | --- |
+| Check this PC | Graphics card, memory, driver |
+| Recommendation | Model and engine together |
+| Engine | The program that runs models (only with "Choose manually") |
+| Model | Matches the graphics card (only with "Choose manually") |
+| Memory and speed | Can be changed later (only with "Choose manually") |
+| Loading | Download and start |
+| Done | Address for apps |
+
+## Step 1: Check this PC
+
+"A look at this PC" shows what the check found: the graphics card, its driver, the memory, and
+WSL2 (only needed for some engines). If no graphics card is found, the step says models would run
+on the processor, much slower.
+
+Under "Installs from other programs" the setup lists what it found of LM Studio, the Hugging Face
+cache or a `llama-server` already on this PC. Those files stay where they are and are not copied;
+you can pick them later in the model step.
+
+When the setup already has a recommendation for your PC, the window opens straight on step 2, with
+a short line about your PC at the top ("PC details" shows the rest).
+
+## Step 2: The recommendation
+
+![The recommendation for this PC](../../images/setup-recommendation.png)
+
+"Recommended for this PC" shows one top pick and up to three alternatives. Choose what you mostly
+want under "Mostly for": "Everyday use" or "Coding".
+
+Each suggestion carries a role:
+
+- **Recommended**: the top pick. Its "Why" line says why: the best answers at a comfortable speed
+  that fit this PC, the best answers that fit but come slowly, or the only model that fits.
+- **Better answers**, **Faster**, **Longer memory**, **Smaller download**, **Also a good fit**:
+  alternatives, each with the reason it is there.
+- **Set up by hand**: a pair the setup cannot install by itself (for example an engine that needs
+  a prepared model). It has no button; "Choose manually" leads there.
+
+Under "Other engines" you find one suggestion per engine.
+
+### What the facts mean
+
+| Fact | What it says |
+| --- | --- |
+| Answers | How good the answers are, as the maintainer ranks the models: Basic, Good, Strong, Very strong. |
+| Answer speed | How fast the answer is written, in tokens per second (a token is about three quarters of a word). See below. |
+| Basis | What the speed rests on: "Measured on the same hardware", "Maintainer's recommendation" or "Estimated". |
+| Memory (context) | How much text the model keeps in view, in tokens. "lowered from … to fit" means the setup chose less so that it fits your card. |
+| Runs on | "Graphics card · X of Y" when it fits the card, "Processor · X of Y system memory" when it runs on the processor. |
+| Download | How much is downloaded and about how long it takes. "None · the model is on this PC" when it is already here. |
+| Engine | The engine and whether it "installs by itself" or is already installed. |
+| Licence | The licence the model's author states. Read it before you use the model. |
+
+### Estimated or measured: the speed labels
+
+- **"Fast · estimated", "Smooth · estimated", "Slow · estimated"**: nobody has measured this model
+  on hardware like yours. The setup works the class out from the model's size and your card and
+  memory. It is a guess, not a promise.
+- **"N tokens/s · measured on the same hardware"**: this model was measured on a PC with the same
+  card and memory class. The figure is a real measurement, but your PC can still differ.
+- **"N tokens/s · measured on …" or "comparison measurement"**: measured on another PC, shown for
+  comparison.
+- After you have used a model on this PC for a while (at least three sessions and 2000 generated
+  tokens), the setup and the Models screen show the speed **your own PC** measured.
+
+If Windows cannot grow its page file enough for a model, the suggestion carries the caution "Page
+file too small." with what helps: set the page file to "automatically manage" in the Windows
+settings, or choose a smaller variant.
+
+### Set up and start
+
+Press **"Set up and start"**. The setup installs the engine, downloads the model, checks it and
+starts it, in that order.
+
+![The setup downloads and checks the model](../../images/setup-progress.png)
+
+- You may close the window: the setup carries on in the notification area.
+- **"Cancel setup"** deletes only what was newly downloaded. Files that were already on this PC,
+  and the engine, stay.
+- If a part fails, the setup says which one. **"Try again"** continues where it stopped; what is
+  done stays done.
+- If the memory check stops the start because the model does not fit, the button is
+  **"Lower the memory"**: it takes you to the memory step, where you choose a smaller memory
+  (context).
+- If you quit the app during a download, the part that came in is kept. "Continue" under Models,
+  "Suitable for this PC", goes on from there.
+
+When it is done, "Continue" leads to the last step.
+
+## "Choose manually": your own choice
+
+"Choose manually" lets you choose the engine and the model yourself. Use it when you want a
+particular engine, a model file you already have, or a model from Hugging Face.
+
+### Engine
+
+"Choose an engine" lists every engine, the best fit for this PC first, each with a "Why" and a
+"Note" line. Engines that cannot run here are listed under "Not available on this PC" with the
+reason. Choose one and press **"Install and continue"**, or "Continue" if it is already installed.
+
+If an engine is already on this PC (for example LM Studio's llama.cpp), you can use it instead:
+"Use the llama-server found on this PC" or "Adopt an existing installation". Nothing is copied or
+moved.
+
+### Model
+
+"Choose a model" shows, under "Offered for … on this PC", the models the setup can download for
+that engine. The bars show how much of a model fits on the graphics card. The labels:
+
+| Label | Meaning |
+| --- | --- |
+| Fits as measured | Fits the card with the memory (context) that was measured. |
+| Fits with … of memory | Fits when the memory is set to this size. |
+| Also uses system memory | Part of the model goes to system memory; it runs, but slower. |
+| Needs the … build | The model needs a special build of the engine. |
+| Fit not worked out yet | The size is not known yet. |
+
+Below that you can take a model you already have ("A file you already have": **"Choose a
+file"**, or "Choose a folder" for engines that read folders), or **"Search Hugging Face"** to find
+one. Then press **"Take this model"**.
+
+If the chosen engine cannot read the file as it is, the step says so; go back and choose
+llama.cpp, or see [adding models](adding-models.md).
+
+### Memory and speed
+
+Two settings are enough to start; both can be changed later on the model's page:
+
+- **Memory (context)**: how much text the model keeps in view. More memory needs more graphics
+  memory. The slider has the stops "Chat", "Report" and "Book".
+- **Preset**: "Quality", "Balanced" or "Speed" (see [a model's page](model-page.md)).
+
+The estimate beside it shows whether it fits the card. Press **"Set up"**.
+
+## Loading
+
+"Setting up" shows the engine, the download and the start. It takes a few minutes. You can close
+the window or press "Continue in the background"; the address and the key are already fixed, so
+you can set up your apps now.
+
+## Done
+
+The last step shows the three values an app needs: **Address**, **Model** and **Key**, each with a
+copy button, and a "Test" that sends one short message. How to use them is in
+[connect an app](connect-apps.md).
+
+The step also asks for your electricity price (to show costs later; "Later" skips it) and says
+that Inference Brain now starts with Windows. **"Go to the overview"** opens the Start screen.
+
+Next: [the Start screen](home.md).
