@@ -52,7 +52,7 @@ GGUF, is empty or is incomplete is refused with a sentence that says which.
 | --- | --- |
 | llama.cpp | Any GGUF file (also split into parts). The safe choice for your own files. |
 | PolyStrata | A single GGUF file (split parts allowed) of a MoE model; the app prepares the tokenizer folder the engine needs. |
-| Strata | A GGUF file **plus a pack prepared for Strata** (with its MTP draft layers, tokenizer and expert profile). In this version the app prepares that only for the Strata models it offers in the setup; for any other GGUF, choose llama.cpp or PolyStrata. |
+| Strata | A GGUF file of a Qwen3.8 Flash Next model (the original, Swift 1.5, the Coder, Unsloth's files; split parts allowed). Strata needs a pack prepared from it: the app writes it when the file is added (seconds for the GSQ-RCO files, minutes for others) and chooses the settings for this PC. Other models, Qwen3.6-35B-A3B included, are refused with the reason; choose llama.cpp for them. |
 | Edge0 | The released Edge0 model folder, as provided. |
 | NInfer | A `.ninfer` file of format version 3. |
 | vLLM | A model folder as Hugging Face publishes it: `config.json` and the tokenizer beside the `.safetensors` files. |

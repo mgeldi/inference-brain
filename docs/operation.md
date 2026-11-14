@@ -550,6 +550,21 @@ adopt an existing Strata instead. The build reads as unverified rather than test
 and `prompt_cache_writeback` keeps the synchronous save, until the release's engine can be recognised
 (see [Strata on Linux](backend-installers.md#strata-on-linux-with-an-nvidia-card)).
 
+**A model file of the person's own on Strata.** Every way a model is added (the wizard's own file,
+Models "Add model", a Hugging Face download added to Strata, a found file) ends in `RegisterModel` or
+the download's add, which give a Strata GGUF without `--pack` its pack first (`service::strata_own`):
+the form comes from the file's header by Strata upstream's model table (`backends::strata_own`).
+`qwen4exp` files (Qwen3.8 Flash Next, Swift 1.5, the Coder, Unsloth's) are packed with
+`tools/iq_pack.py` into `<models>/<key>.prepared/pack`, with `--compat-bf16` and the pinned gguf-py
+for a file that is not a GSQ-RCO build; the row gets the pack, `--expert-cache auto --prefill auto
+--spec 4 --kv int8`, the card's reserve, the expert placement of upstream's low-RAM rule
+(`--resident-experts` or `--mmap-experts` when RAM does not hold every expert with 10 GB beside) and,
+for the Coder's 256 experts, its profile; the context stays the one asked, at most the file's own.
+Qwen3.6-35B-A3B (`qwen35moe`, upstream's own path with `--native` and `--mtp 2`, which this adapter
+does not build) and every other architecture are refused with `strata_cannot_run` and the reason. A
+card of an older Strata row without its pack offers "Finish setup", which adds the row again and so
+prepares it.
+
 Adopting an engine by its folder reads the version of every engine for the person, files first: a
 Strata or PolyStrata checkout states it in `engine/BUILD.json`, llama.cpp in the build info of its build tree,
 a Python environment in the metadata of the engine's package, a source build in the `VERSION` of its

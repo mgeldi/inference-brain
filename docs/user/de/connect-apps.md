@@ -81,8 +81,9 @@ answer = client.chat.completions.create(
 print(answer.choices[0].message.content)
 ```
 
-Den Modellnamen durch den eigenen ersetzen. Einstellungen, „API“, enthält in der Ansicht „Experte“
-dieselben Beispiele mit der eigenen Adresse und dem eigenen Modell, fertig zum Kopieren.
+Den Modellnamen durch den eigenen ersetzen. Einstellungen, „API“, enthält unter „Kopieren und
+ausführen“ dieselben Beispiele mit der eigenen Adresse und dem eigenen Modell, fertig zum Kopieren,
+schon in der Ansicht „Einfach“.
 
 ## Gut zu wissen
 

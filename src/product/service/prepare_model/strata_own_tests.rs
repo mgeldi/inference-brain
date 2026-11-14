@@ -136,3 +136,44 @@ fn the_row_of_a_flash_next_file_names_the_pack_the_tool_wrote() {
     assert_eq!(args.iter().filter(|a| *a == "--kv").count(), 1);
     assert!(pack.join("native_experts.txt").is_file());
 }
+
+/// The real thing, on a PC with an installed Strata runtime and a model file: `IB_STRATA_PYTHON`
+/// (its interpreter), `IB_STRATA_RUNTIME` (its folder) and `IB_OWN_GGUF` (the file's first shard).
+/// Ignored: it runs the runtime's own pack tool on a real file.
+#[test]
+#[ignore = "needs an installed Strata runtime and a real model file"]
+fn native_an_own_file_is_packed_by_the_installed_runtime() {
+    let (Ok(python), Ok(runtime), Ok(gguf)) = (
+        std::env::var("IB_STRATA_PYTHON"),
+        std::env::var("IB_STRATA_RUNTIME"),
+        std::env::var("IB_OWN_GGUF"),
+    ) else {
+        return;
+    };
+    let temp = TempDir::new("strata-own-native");
+    let mut runtime_registration = registration(&temp, "strata", python.into());
+    runtime_registration.runtime_dir = Some(runtime.into());
+    let service = service_with(&temp, runtime_registration);
+    let job = service.inner.jobs.create("add", temp.join("job.log"));
+    let draft = ModelDraft {
+        key: "own".to_owned(),
+        display_name: "Own".to_owned(),
+        backend: "strata".to_owned(),
+        runtime_id: "rt".to_owned(),
+        artifact: gguf.into(),
+        model_ref: None,
+        context: 262_144,
+        fields: json!({}),
+    };
+    let started = std::time::Instant::now();
+    let row = service.with_strata_pack(&draft, &job).expect("packed");
+    println!(
+        "packed in {:.1} s; context {}; args {}",
+        started.elapsed().as_secs_f64(),
+        row.context,
+        row.fields["args"]
+    );
+    let pack = service.inner.paths.models.join("own.prepared").join("pack");
+    assert!(pack.join("native_experts.txt").is_file());
+    assert!(pack.join("tokenizer").join("vocab.json").is_file());
+}

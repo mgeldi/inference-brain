@@ -47,7 +47,7 @@ Auswählen muss man keine: Das erledigt die Einrichtung. Der Bildschirm „Engin
 | Engine | Gut für | Läuft auf | Liest | Modelle mit einem Knopf in der Einrichtung |
 | --- | --- | --- | --- | --- |
 | llama.cpp | Fast jedes Modell, auf der Karte, dem Prozessor oder beiden | Jeder PC: NVIDIA (CUDA), AMD und andere (Vulkan) oder der Prozessor | GGUF-Dateien | Ja, viele Größen |
-| Strata | Sehr große Mixture-of-Experts-Modelle (MoE), mit den Experten im Arbeitsspeicher | NVIDIA | Eine GGUF-Datei plus vorbereitetes Pack | Ja (die Modelle Swift 1.5 und Flash Next) |
+| Strata | Sehr große Mixture-of-Experts-Modelle (MoE), mit den Experten im Arbeitsspeicher | NVIDIA | Eine GGUF-Datei eines Qwen3.8-Flash-Next-Modells; das Pack bereitet die App beim Hinzufügen vor | Ja (die Modelle Swift 1.5 und Flash Next) |
 | PolyStrata | MoE-Modelle in einer einzigen Datei, eine Strata-Variante | NVIDIA | Eine einzelne GGUF-Datei plus Tokenizer | Nein; eine Datei selbst hinzufügen |
 | Edge0 | Die eigenen MoE-Modelle 145B und 120B von Edge0 | NVIDIA | Den veröffentlichten Edge0-Modellordner | Ja (Edge0 145B) |
 | NInfer | Eigenes Modellformat, schnell auf einer Karte | NVIDIA; die Windows-Version zielt auf die RTX 5090 | `.ninfer`-Dateien (Formatversion 3) | Nein; eine Datei selbst hinzufügen |

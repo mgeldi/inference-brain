@@ -58,7 +58,7 @@ nennt.
 | --- | --- |
 | llama.cpp | Jede GGUF-Datei (auch in Teile geteilt). Die sichere Wahl für eigene Dateien. |
 | PolyStrata | Eine einzelne GGUF-Datei (geteilte Teile erlaubt) eines MoE-Modells; die App bereitet den Tokenizer-Ordner vor, den die Engine braucht. |
-| Strata | Eine GGUF-Datei **plus ein für Strata vorbereitetes Pack** (mit MTP-Entwurfsschichten, Tokenizer und Expertenprofil). In dieser Version bereitet die App das nur für die Strata-Modelle vor, die die Einrichtung anbietet; für jede andere GGUF-Datei llama.cpp oder PolyStrata wählen. |
+| Strata | Eine GGUF-Datei eines Qwen3.8-Flash-Next-Modells (Original, Swift 1.5, Coder, die Dateien von Unsloth; geteilte Teile erlaubt). Strata braucht dazu ein vorbereitetes Pack: Die App schreibt es beim Hinzufügen (Sekunden bei den GSQ-RCO-Dateien, Minuten bei anderen) und wählt die Einstellungen für diesen PC. Andere Modelle, auch Qwen3.6-35B-A3B, lehnt sie mit dem Grund ab; dafür llama.cpp wählen. |
 | Edge0 | Den veröffentlichten Edge0-Modellordner, unverändert. |
 | NInfer | Eine `.ninfer`-Datei der Formatversion 3. |
 | vLLM | Einen Modellordner, wie Hugging Face ihn veröffentlicht: `config.json` und der Tokenizer neben den `.safetensors`-Dateien. |

@@ -71,6 +71,23 @@ that runs the models does not respond. Press **"Try again"**. If it stays, "Open
 "Another Inference Brain owns the daemon" at the start means an earlier copy is still running.
 Quit it from its notification-area icon, or end it in Task Manager, then start again.
 
+Right after you sign in to Windows the notification area can still be busy. Inference Brain then says
+"Inference Brain is running without its tray icon" and starts all the same: the window opens, the icon
+is asked for again in the background, and until it is there closing the window minimises it instead
+of hiding it. Nothing to do.
+
+## A card says "Does not start like this"
+
+Under Models a card says why its engine cannot start it as it is, and offers no start:
+
+- "Does not start like this: Strata needs the model prepared. …": a Strata card without its pack,
+  for example from an older version. **"Finish setup"** on the card prepares it (a few seconds for the
+  GSQ-RCO files); then it starts. If Strata cannot run the file at all, the message says why; add the
+  file with llama.cpp then.
+- "Does not start like this: no complete model folder for Edge0. …": a file of the folder is missing.
+  Remove the card and choose the released folder.
+- "The model file is damaged or no model": download or copy the file again.
+
 ## A model stopped or did not start
 
 "The model stopped unexpectedly and stayed stopped." or "The model did not start." on Start: press

@@ -27,6 +27,11 @@ word).
 - **Exact size (tokens)** takes any whole number up to what the model reads.
 - "Running with … now." shows the memory the running model was started with when it differs.
 
+For a Strata model the slider reaches what the model file reads (for Qwen3.8 Flash Next and Swift 1.5
+"256K", 262,144 tokens), a model of your own that was prepared when it was added too. The pack does
+not depend on the memory: another value only needs a restart. The estimate beside it says whether it
+fits; a long memory takes room on the card from the experts, so the model runs a little slower.
+
 Some engines do not offer the memory on this page. The page then says "This engine does not offer
 a memory setting here. It runs with the memory the model is set up with." If an expert setting
 sets the memory, the page says "Set by raw argument" and points to Expert.

@@ -78,8 +78,8 @@ answer = client.chat.completions.create(
 print(answer.choices[0].message.content)
 ```
 
-Replace the model name with yours. Settings, "API", in the Expert view, has the same examples
-filled in with your address and model, ready to copy.
+Replace the model name with yours. Settings, "API", under "Copy and run", has the same examples
+filled in with your address and model, ready to copy, in the Simple view too.
 
 ## Good to know
 

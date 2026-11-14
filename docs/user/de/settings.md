@@ -85,12 +85,15 @@ Für Programme, die mit Inference Brain sprechen:
 
 - **OpenAI-Adresse**: die Basisadresse, mit „Basisadresse kopieren“. Sie bleibt über einen
   Modellwechsel gleich.
+- **Die zwei Routen**, die eine App braucht: `GET /v1/models` (die Namen, die ein Client senden darf)
+  und `POST /v1/chat/completions` (die Chat-Anfrage).
 - **Schlüssel**: der API-Schlüssel, mit „Schlüssel anzeigen“ und „Schlüssel kopieren“.
+- **Kopieren und ausführen**: „Eine Chat-Anfrage“ und „Ein Python-Client“, fertig mit der eigenen
+  Adresse und dem eigenen Modell. Der Schlüssel steht nie im Beispiel.
 
-In der Ansicht „Experte“ listet dieser Abschnitt außerdem die zwei wichtigsten Routen
-(`GET /v1/models`, `POST /v1/chat/completions`), was das Feld `model` bewirkt, die
-Steuerschnittstelle mit ihren Routen, Beispiele zum Kopieren (eine Chat-Anfrage, der Status, ein
-Python-Client) und wo die vollständige Referenz steht. Siehe [eine App verbinden](connect-apps.md)
+In der Ansicht „Experte“ kommen dazu, was das Feld `model` bewirkt, die Steuerschnittstelle mit
+ihren Routen, „Der Status über den Socket“ als weiteres Beispiel und wo die vollständige Referenz
+steht. Siehe [eine App verbinden](connect-apps.md)
 und [for agents](../../integrations/for-agents.md) (englisch).
 
 ### Diagnose

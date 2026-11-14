@@ -75,11 +75,14 @@ pages.
 For programs that talk to Inference Brain:
 
 - **OpenAI address**: the base URL, with "Copy base URL". It stays the same across a model switch.
+- **The two routes** an app needs: `GET /v1/models` (the names a client may send) and
+  `POST /v1/chat/completions` (the chat request).
 - **Key**: the API key, with "Show key" and "Copy key".
+- **Copy and run**: "A chat request" and "A Python client", filled in with your address and model.
+  The key is never in an example.
 
-In Expert this section also lists the two main routes (`GET /v1/models`, `POST /v1/chat/completions`),
-what the `model` field does, the control socket and its routes, copy-and-run examples (a chat
-request, the status, a Python client) and where the full reference is. See
+In Expert this section adds what the `model` field does, the control socket and its routes, "The
+status over the socket" as one more example, and where the full reference is. See
 [connect an app](connect-apps.md) and [for agents](../../integrations/for-agents.md).
 
 ### Diagnostics

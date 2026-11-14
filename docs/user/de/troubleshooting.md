@@ -81,6 +81,24 @@ endete) nachsehen.
 „Another Inference Brain owns the daemon“ beim Start heißt: Eine frühere Instanz läuft noch. Sie über
 ihr Symbol im Infobereich beenden oder im Task-Manager beenden, dann neu starten.
 
+Beim Anmelden an Windows kann der Infobereich noch beschäftigt sein. Dann meldet Inference Brain
+„Inference Brain läuft ohne Tray-Symbol“ und startet trotzdem: Das Fenster öffnet sich, das Symbol
+wird im Hintergrund erneut angefragt, und bis es da ist, minimiert Schließen das Fenster, statt es
+zu verstecken. Nichts ist zu tun.
+
+## Eine Karte zeigt „Startet so nicht“
+
+Unter „Modelle“ sagt eine Karte, warum ihre Engine sie so nicht starten kann, und bietet keinen Start
+an:
+
+- „Startet so nicht: Strata braucht das Modell vorbereitet. …“: eine Strata-Karte ohne ihr Pack,
+  etwa aus einer älteren Version. **„Einrichtung abschließen“** auf der Karte bereitet es vor (bei
+  den GSQ-RCO-Dateien einige Sekunden); danach startet sie. Kann Strata die Datei gar nicht
+  ausführen, sagt die Meldung warum; dann die Datei mit llama.cpp hinzufügen.
+- „Startet so nicht: kein vollständiger Modellordner für Edge0. …“: dem Ordner fehlt eine Datei. Die
+  Karte entfernen und den veröffentlichten Ordner wählen.
+- „Die Modelldatei ist beschädigt oder kein Modell“: die Datei erneut herunterladen oder kopieren.
+
 ## Ein Modell ist gestoppt oder nicht gestartet
 
 „Das Modell hat sich unerwartet beendet und bleibt aus.“ oder „Das Modell ist nicht gestartet.“ auf

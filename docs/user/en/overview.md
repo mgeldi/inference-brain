@@ -44,7 +44,7 @@ You do not have to pick one: the setup chooses. The Engines screen lists them al
 | Engine | Good for | Runs on | Models it reads | One-button models in the setup |
 | --- | --- | --- | --- | --- |
 | llama.cpp | Almost every model, on the card, the processor or both | Any PC: NVIDIA (CUDA), AMD and others (Vulkan), or the processor | GGUF files | Yes, many sizes |
-| Strata | Very large mixture-of-experts (MoE) models, with the experts in system memory | NVIDIA | A GGUF file plus a prepared pack | Yes (the Swift 1.5 and Flash Next models) |
+| Strata | Very large mixture-of-experts (MoE) models, with the experts in system memory | NVIDIA | A GGUF file of a Qwen3.8 Flash Next model; the app prepares its pack when it is added | Yes (the Swift 1.5 and Flash Next models) |
 | PolyStrata | MoE models in a single file, a Strata variant | NVIDIA | A single GGUF file plus its tokenizer | No; add a file yourself |
 | Edge0 | Edge0's own 145B and 120B MoE models | NVIDIA | The released Edge0 model folder | Yes (Edge0 145B) |
 | NInfer | Its own model format, fast on one card | NVIDIA; on Windows the port targets the RTX 5090 | `.ninfer` files (format version 3) | No; add a file yourself |

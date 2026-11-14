@@ -49,6 +49,14 @@ Each suggestion carries a role:
 
 Under "Other engines" you find one suggestion per engine.
 
+The last entry of the list is **"None of these – I’ll set it up myself"**. With it chosen, the button
+reads **"Continue to engines"** and takes the same way as "Choose manually": choose the engine and
+the model yourself, a model of your own too.
+
+Below the list it says how many models were left out and why, such as "2 models of the list need
+more memory than this PC has." Those models are listed under "Choose manually" with their engine,
+with a warning (see below).
+
 ### What the facts mean
 
 | Fact | What it says |
@@ -126,9 +134,21 @@ that engine. The bars show how much of a model fits on the graphics card. The la
 | Needs the … build | The model needs a special build of the engine. |
 | Fit not worked out yet | The size is not known yet. |
 
+The models of this engine that probably do not fit this PC come after the ones that fit, with a
+short warning and the figures, such as "Probably does not fit: needs 73 GB of system memory, this PC
+has 47 GB". They are never recommended. "Set up" asks once; **"Set up anyway"** sets one up, "Cancel"
+leaves it. Such a model may fail to load or be very slow.
+
 Below that you can take a model you already have ("A file you already have": **"Choose a
 file"**, or "Choose a folder" for engines that read folders), or **"Search Hugging Face"** to find
 one. Then press **"Take this model"**.
+
+**A model of your own for Strata.** Strata starts only models prepared (packed) for it. Inference
+Brain prepares a GGUF file of your own when it is added; for the GSQ-RCO files of ISTA-DASLab and
+Swift 1.5 that takes a few seconds, for other files (such as Unsloth's) a few minutes. Strata runs
+Qwen3.8 Flash Next models only (the original, Swift 1.5, the Coder and Unsloth's files). Any other
+file, Qwen3.6-35B-A3B included, is refused when it is added, with the reason; it runs with
+llama.cpp.
 
 If the chosen engine cannot read the file as it is, the step says so; go back and choose
 llama.cpp, or see [adding models](adding-models.md).

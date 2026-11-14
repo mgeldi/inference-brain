@@ -50,6 +50,14 @@ Jeder Vorschlag hat eine Rolle:
 
 Unter „Weitere Engines“ steht ein Vorschlag je Engine.
 
+Der letzte Eintrag der Liste heißt **„Keins davon – ich richte es selbst ein“**. Ist er gewählt,
+heißt der Knopf **„Weiter zu Engines“** und führt denselben Weg wie „Selbst wählen“: Engine und
+Modell selbst wählen, auch ein eigenes Modell.
+
+Unter der Liste steht, wie viele Modelle aus welchem Grund fehlen, etwa „2 Modelle der Liste
+brauchen mehr Speicher, als dieser PC hat.“ Diese Modelle stehen unter „Selbst wählen“ bei ihrer
+Engine, mit einer Warnung (siehe unten).
+
 ### Was die Angaben bedeuten
 
 | Angabe | Was sie sagt |
@@ -130,9 +138,22 @@ passt. Die Angaben:
 | Braucht den Build … | Das Modell braucht eine besondere Variante der Engine. |
 | Passform noch nicht berechnet | Die Größe ist noch nicht bekannt. |
 
+Modelle dieser Engine, die auf diesen PC wahrscheinlich nicht passen, stehen nach den passenden,
+mit einer kurzen Warnung und den Zahlen, etwa „Passt wahrscheinlich nicht: braucht 73 GB
+Arbeitsspeicher, dieser PC hat 47 GB“. Sie werden nie empfohlen. „Einrichten“ fragt einmal nach;
+**„Trotzdem einrichten“** richtet sie ein, „Abbrechen“ lässt es. Ein solches Modell kann beim Laden
+scheitern oder sehr langsam sein.
+
 Darunter lässt sich ein vorhandenes Modell nehmen („Eine Datei, die schon da ist“: **„Datei
 wählen“**, bei Engines, die Ordner lesen, „Ordner wählen“) oder mit **„Bei Hugging Face suchen“**
 eines finden. Dann **„Dieses Modell nehmen“** drücken.
+
+**Ein eigenes Modell für Strata.** Strata startet nur Modelle, die für Strata vorbereitet (gepackt)
+sind. Eine eigene GGUF-Datei bereitet Inference Brain beim Hinzufügen vor; das dauert bei den
+GSQ-RCO-Dateien von ISTA-DASLab und Swift 1.5 einige Sekunden, bei anderen Dateien (etwa denen von
+Unsloth) einige Minuten. Strata führt nur Qwen3.8-Flash-Next-Modelle aus (das Original, Swift 1.5,
+den Coder und die Dateien von Unsloth). Eine andere Datei, auch Qwen3.6-35B-A3B, lehnt das
+Hinzufügen ab und sagt warum; sie läuft mit llama.cpp.
 
 Kann die gewählte Engine die Datei so nicht lesen, sagt der Schritt das; dann zurückgehen und
 llama.cpp wählen oder [Modelle hinzufügen](adding-models.md) lesen.

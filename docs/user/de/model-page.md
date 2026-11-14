@@ -30,6 +30,12 @@ als ein Wort).
 - „Läuft gerade mit ….“ zeigt das Gedächtnis, mit dem das laufende Modell gestartet wurde, wenn es
   abweicht.
 
+Bei einem Strata-Modell reicht der Regler bis zu dem, was die Modelldatei liest (bei Qwen3.8 Flash
+Next und Swift 1.5 „256K“, 262.144 Tokens); auch ein eigenes Modell, das beim Hinzufügen vorbereitet
+wurde. Das Pack hängt nicht vom Gedächtnis ab: Ein anderer Wert braucht nur einen Neustart. Ob es
+passt, sagt die Schätzung daneben; ein langes Gedächtnis nimmt den Experten auf der Grafikkarte
+Platz weg, das Modell läuft dann etwas langsamer.
+
 Manche Engines bieten das Gedächtnis auf dieser Seite nicht an. Die Seite sagt dann „Diese Engine
 bietet hier keine Gedächtnis-Einstellung an. Sie läuft mit dem Gedächtnis, mit dem das Modell
 eingerichtet ist.“ Legt eine Experten-Einstellung das Gedächtnis fest, steht dort „Durch Rohargument
