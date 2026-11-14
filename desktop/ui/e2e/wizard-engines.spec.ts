@@ -75,7 +75,7 @@ test.describe('every engine is a card, in the library order', () => {
   test('each card says how the engine gets onto the PC', async ({ page }) => {
     await openEngineStep(page, 'scenario=empty&lang=en');
     await expect(page.locator('[data-route="automatic"]')).toHaveCount(4);
-    await expect(page.locator('[data-route="adopt"]')).toHaveCount(2);
+    await expect(page.locator('[data-route="adopt"]')).toHaveCount(3);
     await expect(card(page, 'llama-cpp').getByText('Installs automatically')).toBeVisible();
     await expect(card(page, 'llama-cpp').getByText('Tested version b11960')).toBeVisible();
     await expect(card(page, 'strata').getByText('Installs automatically')).toBeVisible();
@@ -201,7 +201,7 @@ test.describe('the recommendation follows the machine and the measurements', () 
     await expect(page.getByText('Recommended', { exact: true })).toHaveCount(1);
     await sayRanking(page, 'nvidia_linux_llama_newer_build_faster');
     // llama.cpp and Strata trade the slots they held; PolyStrata and NInfer, which were not compared, keep theirs.
-    await expect.poll(() => order(page)).toEqual(['llama-cpp', 'polystrata', 'ninfer', 'strata', 'vllm', 'freetoken']);
+    await expect.poll(() => order(page)).toEqual(['llama-cpp', 'polystrata', 'edge0', 'ninfer', 'strata', 'vllm', 'freetoken']);
     // The pair that was shown stays chosen (Strata's), and its card says it comes from the recommendation of the pair:
     // the ranking has moved on, so the card is no longer "Recommended" as an engine.
     await expect(card(page, 'strata')).toBeChecked();
@@ -220,10 +220,10 @@ test.describe('the recommendation follows the machine and the measurements', () 
   test('an AMD card: llama.cpp leads and the NVIDIA engines stay listed, not available, with the reason', async ({ page }) => {
     await openEngineStep(page, 'scenario=empty&lang=en');
     await sayRanking(page, 'amd_linux');
-    await expect.poll(() => order(page)).toEqual(['llama-cpp', 'freetoken', 'vllm', 'ninfer', 'strata', 'polystrata']);
+    await expect.poll(() => order(page)).toEqual(['llama-cpp', 'freetoken', 'vllm', 'ninfer', 'strata', 'polystrata', 'edge0']);
     await expect(card(page, 'llama-cpp')).toBeChecked();
-    for (const backend of ['vllm', 'ninfer', 'strata', 'polystrata']) await expect(card(page, backend)).toBeDisabled();
-    await expect(page.getByText('it needs a graphics card from NVIDIA.')).toHaveCount(4);
+    for (const backend of ['vllm', 'ninfer', 'strata', 'polystrata', 'edge0']) await expect(card(page, backend)).toBeDisabled();
+    await expect(page.getByText('it needs a graphics card from NVIDIA.')).toHaveCount(5);
     await settled(page);
     await page.screenshot({ path: shotPath('r2c', 'engine-step', 'en-amd-1280x1200') });
   });
@@ -345,9 +345,11 @@ test.describe('an engine that is there', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Choose an engine');
     await expect(card(page, 'llama-cpp')).toBeChecked();
     await expect(page.locator('[data-note="llama-cpp"]')).toContainText('The measurement used another version of the engine than the one used here');
-    // Strata is there too: what it takes to set it up is not said again.
+    // Strata is there too: what it takes to set it up is not said again. Edge0, which the scenario
+    // has no build of, is the one engine still to adopt.
     await expect(page.locator('[data-note="strata"]')).toHaveCount(0);
-    await expect(page.locator('[data-route="adopt"]')).toHaveCount(0);
+    await expect(page.locator('[data-route="adopt"]')).toHaveCount(1);
+    await expect(card(page, 'edge0').locator('[data-route="adopt"]')).toHaveCount(1);
   });
 });
 
