@@ -347,3 +347,48 @@ fn a_retry_after_a_failed_second_file_starts_at_the_bytes_of_the_first() {
 
     assert_eq!(bytes, [1_000, 1_300], "never below the first file's bytes");
 }
+
+/// A row of the candidate that lacks an option the candidate's row states now (a model set up
+/// before its candidate gained a step) is brought up to date under its own key: no download, no
+/// second row, the steps not done, the options it lacks added; a model that runs is restarted.
+#[test]
+fn a_row_the_candidate_moved_past_is_prepared_again_and_gets_what_it_lacks() {
+    let temp = TempDir::new("pairs-chain-prepared-upgrade");
+    let mut facts = with_engine(&temp);
+    put_files(&facts, &[FILE, "draft.gguf"]);
+    facts
+        .catalog
+        .models
+        .push(crate::product::types::ModelSummary {
+            backend: "strata".to_owned(),
+            fields: json!({ "args": ["--own", "kept"] }),
+            ..super::synthetic::catalog_row("example-prepared", REPO, FILE, true)
+        });
+    let rest = vec![
+        Reply::done(json!({})),
+        Reply::done(json!({})),
+        Reply::done(json!({})),
+    ];
+    let door = Scripted::new(facts, rest).serving_model("example-prepared");
+
+    let (result, progress) = drive(&door, &prepared());
+
+    assert!(result.is_ok(), "{result:?}");
+    assert_eq!(door.names(), ["prepare_model", "edit_model", "control"]);
+    let queued = door.queued();
+    let ProductAction::EditModel { key, fields } = &queued[1] else {
+        panic!("an edit of the row, not {:?}", queued[1]);
+    };
+    assert_eq!(key, "example-prepared");
+    let args = fields["args"].as_array().expect("the row's arguments");
+    assert_eq!(
+        &args[..3],
+        [json!("--own"), json!("kept"), json!("--model")]
+    );
+    assert!(
+        args[3].as_str().is_some_and(|path| path.ends_with(FILE)),
+        "{args:?}"
+    );
+    assert!(door.registered().is_empty(), "no second row");
+    assert_eq!(progress.model, PartState::Done);
+}

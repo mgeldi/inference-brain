@@ -1,0 +1,98 @@
+//! The product's row of a prepared candidate that the candidate has moved past (`upgrade`): Swift
+//! 1.5 IQ3_S set up before its draft layers, or with draft layers whose folder is not there.
+
+use super::synthetic::{catalog_row, shipped_offer};
+use super::upgrade::{behind, merged_args, row_args};
+use crate::product::types::ModelSummary;
+use crate::testkit::TempDir;
+
+const SWIFT: &str = "strata-swift-1-5-iq3-s";
+
+fn swift_row(key: &str, args: &[String]) -> ModelSummary {
+    let offer = shipped_offer(SWIFT);
+    ModelSummary {
+        backend: "strata".to_owned(),
+        fields: serde_json::json!({ "args": args }),
+        ..catalog_row(key, &offer.repo, &offer.file, true)
+    }
+}
+
+fn strings(list: &[&str]) -> Vec<String> {
+    list.iter().map(ToString::to_string).collect()
+}
+
+#[test]
+fn a_row_set_up_before_the_draft_layers_is_behind_and_gets_only_what_it_lacks() {
+    let temp = TempDir::new("upgrade-before-mtp");
+    let pack = temp.join("m.prepared/pack").display().to_string();
+    let before = strings(&[
+        "--pack",
+        &pack,
+        "--expert-cache",
+        "auto",
+        "--prefill",
+        "auto",
+        "--spec",
+        "4",
+        "--kv",
+        "int8",
+        "--vram-reserve-mib",
+        "3000",
+    ]);
+    std::fs::create_dir_all(&pack).unwrap();
+    let offer = shipped_offer(SWIFT);
+    assert!(behind(&swift_row(SWIFT, &before), offer), "no --mtp");
+    assert!(behind(&swift_row(&format!("{SWIFT}-2"), &before), offer));
+    assert!(
+        !behind(&swift_row("my-own-swift", &before), offer),
+        "a row of the person's own is never touched"
+    );
+
+    let rt = temp.join("m.prepared/mtp/rt").display().to_string();
+    let wanted = strings(&[
+        "--pack",
+        &pack,
+        "--expert-cache",
+        "auto",
+        "--prefill",
+        "auto",
+        "--spec",
+        "4",
+        "--spec-min-p",
+        "0.5",
+        "--mtp",
+        &rt,
+        "--kv",
+        "int8",
+        "--vram-reserve-mib",
+        "2037",
+    ]);
+    let merged = merged_args(&before, &wanted);
+    assert_eq!(
+        &merged[..before.len()],
+        before.as_slice(),
+        "its own values stay"
+    );
+    assert_eq!(
+        &merged[before.len()..],
+        strings(&["--spec-min-p", "0.5", "--mtp", &rt]).as_slice()
+    );
+
+    // With every switch but a draft folder that is not there, it is still behind (the optional
+    // steps failed); once the folder is there, it is current.
+    let row = swift_row(SWIFT, &merged);
+    assert_eq!(row_args(&row), merged);
+    assert!(behind(&row, offer));
+    std::fs::create_dir_all(&rt).unwrap();
+    assert!(!behind(&row, offer));
+}
+
+#[test]
+fn a_candidate_that_prepares_nothing_has_no_row_behind() {
+    let offer = shipped_offer("qwen3-8b");
+    let row = ModelSummary {
+        fields: serde_json::json!({ "args": [] }),
+        ..catalog_row("qwen3-8b", &offer.repo, &offer.file, true)
+    };
+    assert!(!behind(&row, offer));
+}

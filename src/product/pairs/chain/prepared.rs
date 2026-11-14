@@ -8,6 +8,11 @@
 //!
 //! A model folder (`Offer::is_folder`: vLLM, FreeToken) takes the same way without the steps: its
 //! files are downloaded side by side, and the row names the folder they are in.
+//!
+//! A row of the candidate that the candidate has moved past (`upgrade::behind`: Swift 1.5 IQ3_S set
+//! up before its draft layers) is brought up to date instead (`upgrade_prepared`): its files are
+//! there, so nothing is downloaded; the steps not done run, and the options the row lacks are added
+//! to it under its own key (`ProductAction::EditModel`).
 
 use super::{Chain, fields_of};
 use crate::product::ProductError;
@@ -16,8 +21,9 @@ use crate::product::pairs::PrepareNeed;
 use crate::product::pairs::judge::Pools;
 use crate::product::pairs::prepared::{places, row_fields};
 use crate::product::pairs::progress::{FailBecause, PartState, SetupPart};
+use crate::product::pairs::upgrade::{merged_args, row_args};
 use crate::product::service::hf::model_target;
-use crate::product::types::{ModelDraft, ProductAction, ProductSnapshot};
+use crate::product::types::{ModelDraft, ModelSummary, ProductAction, ProductSnapshot};
 use serde_json::json;
 
 impl Chain<'_> {
@@ -55,6 +61,41 @@ impl Chain<'_> {
         self.progress.model_key = Some(key.clone());
         self.settle(SetupPart::Model, PartState::Done);
         Ok(key)
+    }
+
+    /// The product's row `row` of the candidate, brought up to date: the steps not done run (an
+    /// optional one that fails leaves the row as ready as before), and the options of the
+    /// candidate's row that it lacks are added under its key. Its key is the model's.
+    pub(super) fn upgrade_prepared(
+        &mut self,
+        runtime: &str,
+        row: ModelSummary,
+    ) -> Result<String, ProductError> {
+        let (part, facts) = (SetupPart::Model, self.door.facts());
+        let offer = &self.resolved.offer;
+        self.progress.model_key = Some(row.key.clone());
+        let action = ProductAction::PrepareModel {
+            pair: offer.id.clone(),
+            runtime: runtime.to_owned(),
+        };
+        self.sub(part, FailBecause::Prepare, action)?;
+        let model = model_target(&facts.paths, &offer.repo, &offer.file)
+            .map_err(|error| self.fail(part, FailBecause::AddRow, error.to_string()))?;
+        let card_mib = Pools::of(&Machine::of(&facts.hardware)).card_mib;
+        let wanted = row_fields(offer, &places(offer, &model), card_mib)
+            .map_err(|error| self.fail(part, FailBecause::Prepare, error.to_string()))?;
+        let now = row_args(&row);
+        let args = merged_args(&now, &wanted);
+        if args != now {
+            let action = ProductAction::EditModel {
+                key: row.key.clone(),
+                fields: json!({ "args": args }),
+            };
+            self.sub(part, FailBecause::AddRow, action)?;
+            self.edited = true;
+        }
+        self.settle(part, PartState::Done);
+        Ok(row.key)
     }
 
     /// `file` of the candidate's repository in the models folder: left as it is when whole, else

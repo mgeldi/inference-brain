@@ -54,6 +54,7 @@ mod setup;
 mod shipped;
 mod speed;
 mod types;
+mod upgrade;
 mod usage;
 mod world;
 
@@ -101,6 +102,8 @@ mod snapshot_tests;
 mod speed_tests;
 #[cfg(test)]
 pub(crate) mod synthetic;
+#[cfg(test)]
+mod upgrade_tests;
 #[cfg(test)]
 mod usage_tests;
 #[cfg(test)]

@@ -503,7 +503,10 @@ in the tool, `mtp_pack.py` and `mtp_rt.py` build the engine's files with llama.c
 are optional: one that fails (no connection to huggingface.co or raw.githubusercontent.com, a tensor
 whose digest is not the pinned one) is named in the job's log, the model is ready all the same, and its
 start leaves `--mtp` off while the folder is incomplete; pressing the setup again goes on at the first
-MTP step not done. Measured on 2026-11-14 on the PC below (32K, temperature 0, 300- and 1000-token
+MTP step not done. A row set up before (an older Swift row without `--mtp`, or one whose MTP steps
+failed) is not counted as set up: its card offers the setup again, which runs only the steps not done,
+adds the options the row lacks under the same key (nothing is downloaded, the person's own values stay)
+and restarts the model if it runs. Measured on 2026-11-14 on the PC below (32K, temperature 0, 300- and 1000-token
 answers, decode tokens/s through a streamed client, first token excluded): with MTP 222 to 247 median, drafts accepted 70 to
 78 %; without MTP 149 to 166; the layer takes about 1.05 GiB of the expert cache, not of the reserve. The
 card names both licences: Swift Open License 1.0 (commercial use only up to 1 million USD annual revenue)

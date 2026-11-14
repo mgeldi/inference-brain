@@ -11,7 +11,9 @@
 //!   for again exactly as the state file holds it, which writes its block and changes nothing about what it
 //!   is: a managed install stays managed. Otherwise the plan is looked up and installed.
 //! - *Model.* A row of the catalog that names this repository and file, and is available, is used
-//!   (`Skipped{AlreadyHere}`). A whole file of the same name and size in the models folder is registered
+//!   (`Skipped{AlreadyHere}`), unless it is the product's row of a prepared candidate that has moved
+//!   past it (`upgrade::behind`): then the steps not done run and the options it lacks are added
+//!   under its key (`prepared::upgrade_prepared`), and a model that runs is restarted. A whole file of the same name and size in the models folder is registered
 //!   (`Skipped{FoundInModelsFolder}`: the part downloaded nothing; a part that did is `Done`) under the key
 //!   the catalog has free at the moment of the write, which the door numbers inside the write and gives
 //!   back; a file of another size, or of another SHA-256 than the hub's (`verify`), stops the part and is
@@ -155,6 +157,9 @@ struct Chain<'a> {
     /// The bytes of the files before the one that downloads and the bytes of all of them, when one
     /// bar covers several files (`jobs::mirror`); `(0, None)` shows each job as it is.
     span: (u64, Option<u64>),
+    /// The model part changed the arguments of a row that may be running (`upgrade_prepared`): a
+    /// model that runs is restarted, so that the new line is the one it runs with.
+    edited: bool,
 }
 
 /// Runs the setup to its end. The driver job shows every transition (`set_setup`) and the progress
@@ -167,6 +172,7 @@ pub(crate) fn run(door: &dyn SetupDoor, resolved: &Resolved, driver: &JobHandle)
         driver,
         progress: SetupProgress::begin(&resolved.offer.id, &resolved.offer.label),
         span: (0, None),
+        edited: false,
     };
     chain.publish();
     let done = chain.go()?;
@@ -381,6 +387,10 @@ impl Chain<'_> {
         let facts = self.door.facts();
         let offer = &self.resolved.offer;
         if let Some(key) = row_of(&facts.catalog.models, offer) {
+            let row = (facts.catalog.models.iter()).find(|row| row.key == key);
+            if let Some(row) = row.filter(|row| super::upgrade::behind(row, offer)) {
+                return self.upgrade_prepared(runtime, row.clone());
+            }
             self.progress.model_key = Some(key.clone());
             self.skip(SetupPart::Model, SkipBecause::AlreadyHere);
             return Ok(key);
@@ -481,8 +491,16 @@ impl Chain<'_> {
                 self.skip(SetupPart::Start, SkipBecause::AnotherModelRuns);
                 return Ok(false);
             }
-            Some(_) => {
+            Some(_) if !self.edited => {
                 // this very model is running (a second press after a finished setup): nothing to do
+                self.settle(SetupPart::Start, PartState::Done);
+                return Ok(true);
+            }
+            Some(_) => {
+                // it runs with the line its row had before the model part added to it
+                let command = ControlAction::Restart;
+                let action = ProductAction::Control { command };
+                self.sub(SetupPart::Start, FailBecause::Start, action)?;
                 self.settle(SetupPart::Start, PartState::Done);
                 return Ok(true);
             }
