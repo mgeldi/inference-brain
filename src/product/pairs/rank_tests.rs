@@ -142,9 +142,10 @@ fn a_24_gib_card_shows_three_alternatives_by_their_roles() {
             .map(|pair| (pair.id.as_str(), pair.role))
             .collect::<Vec<_>>(),
         [
-            ("qwen3.6-35b-a3b-iq4-xs", PairRole::Faster),
-            ("gpt-oss-20b", PairRole::SmallerDownload),
-            ("mistral-small-3.2-24b", PairRole::AlsoGood),
+            // The maintainer's faster pick of the class, another quantisation of the top's file.
+            ("strata-swift-1-5-iq2-xs", PairRole::Faster),
+            ("qwen3.6-35b-a3b-iq4-xs", PairRole::SmallerDownload),
+            ("gpt-oss-20b", PairRole::AlsoGood),
         ]
     );
     // The legacy Qwen3 pairs are left out while current pairs fit. Swift keeps the experts in
@@ -154,7 +155,7 @@ fn a_24_gib_card_shows_three_alternatives_by_their_roles() {
         (placement.kind, placement.context, placement.lowered_from),
         (PlacementKind::ExpertsInMemory, 32_768, None)
     );
-    // Only the top has a lead, and no repository shows twice.
+    // Only the top has a lead, and no repository shows twice but the top's stated faster quantisation.
     assert!(general.alternatives.iter().all(|pair| pair.lead.is_none()));
     let mut repos = general
         .alternatives
@@ -164,15 +165,19 @@ fn a_24_gib_card_shows_three_alternatives_by_their_roles() {
         .collect::<Vec<_>>();
     repos.sort_unstable();
     repos.dedup();
-    assert_eq!(repos.len(), 4);
+    assert_eq!(repos.len(), 3);
 }
 
 #[test]
 fn a_faster_pair_is_offered_when_it_is_much_faster_and_nearly_as_good() {
     // The top, Swift, is the balanced pick; the Qwen3.6 mixture of experts answers at several times
-    // its speed.
+    // its speed. Swift's own faster quantisation, a stated role, is left out to see the merit.
     let fixture = Fixture::new(Some(24), 64);
-    let recommendation = recommended(&fixture, &shipped_offers());
+    let offers: Vec<_> = shipped_offers()
+        .into_iter()
+        .filter(|offer| offer.id != "strata-swift-1-5-iq2-xs")
+        .collect();
+    let recommendation = recommended(&fixture, &offers);
     let general = list(&recommendation, Purpose::General);
     let first = &general.alternatives[0];
     assert_eq!(

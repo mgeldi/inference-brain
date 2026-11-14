@@ -873,8 +873,8 @@ stated_on = "2026-11-14"
 [[candidate]]
 id = "strata-swift-1-5-iq2-xs"
 label = "Swift 1.5 IQ2_XS"
-summary = "Swift 1.5 (Qwen3.8 Flash Next) in its 2-bit file, for PCs with less memory, without the draft layers (MTP). Swift Open License 1.0 (commercial use only up to 1 million USD annual revenue); base model: Qwen Community License."
-summary_de = "Swift 1.5 (Qwen3.8 Flash Next) als 2-Bit-Datei für PCs mit weniger Speicher, ohne die Entwurfsschichten (MTP). Swift Open License 1.0 (kommerziell nur bis 1 Mio. USD Jahresumsatz); Basismodell: Qwen Community License."
+summary = "Swift 1.5's 2-bit file for PCs with less memory, without MTP: 141 to 171 tokens/s on an RTX 5090 held to 24 GB. Swift Open License 1.0 (commercial use only up to 1 million USD annual revenue); base model: Qwen Community License."
+summary_de = "Swift 1.5 als 2-Bit-Datei für PCs mit weniger Speicher, ohne MTP: 141 bis 171 Token/s auf einer RTX 5090, auf 24 GB begrenzt. Swift Open License 1.0 (kommerziell nur bis 1 Mio. USD Jahresumsatz); Basismodell: Qwen Community License."
 backend = "strata"
 quality = "good"
 leads = "where_backed"
@@ -922,10 +922,22 @@ makes = "{work}/pack/native_experts.txt"
 ram_mib = 49152
 memory_mib = 54272
 
+# Measured 2026-11-14 on the RTX 5090 with the card emulated as 24 GB (`--vram-reserve-mib 10090`),
+# `--resident-experts`, RAM not limited: 152 to 171 tokens/s in 1000-token answers at temperature 0
+# (32K), 141 to 151 at 262144 tokens of context; the card's cache held 13.1 GiB of experts and RAM
+# 24.1 to 27.2 GiB (page-locked), nothing read from the file.
 [candidate.low_ram]
 ram_mib = 27136
 memory_mib = 44032
 row_args = ["--resident-experts"]
+
+# The faster choice on a 24 GB card with about 48 GiB of RAM, beside IQ3_XXS: every expert the card
+# does not hold fits the RAM there, so nothing is read from the SSD while it answers (measured above).
+[[candidate.curated]]
+role = "speed"
+card_mib = 23000
+ram_mib = 46000
+stated_on = "2026-11-14"
 
 [[candidate]]
 id = "strata-unsloth-ud-iq4-xs"

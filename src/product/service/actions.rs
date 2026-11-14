@@ -196,6 +196,7 @@ impl ProductService {
         // A PolyStrata GGUF gets the tokenizer folder its engine needs, before the catalog is
         // opened: the tool reads the file for seconds, and no catalog edit waits for it.
         let draft = &self.with_poly_tokenizer(draft, job)?;
+        refuse_unprepared(draft)?;
         let mut operation = self.begin(pin)?;
         refuse_taken_file(&operation.text()?, draft)?;
         // The row says what the file says it is: its quantisation is in its header, and the name
@@ -376,3 +377,33 @@ pub(super) fn stack_for(
         _ => recipes::GpuStack::default(),
     }
 }
+
+/// A row of an engine that starts only from prepared files (`BackendKind::prepared_row_flag`) is
+/// registered only when its arguments name them: the pair setup writes them, and every other way of
+/// adding a model (the wizard's own file, the Models screen, the Hugging Face download, an adopt) is
+/// refused here with the way that works, instead of a card every start refuses.
+fn refuse_unprepared(draft: &ModelDraft) -> Result<(), ProductError> {
+    let Ok(kind) = draft.backend.parse::<BackendKind>() else {
+        return Ok(());
+    };
+    let Some(flag) = kind.prepared_row_flag() else {
+        return Ok(());
+    };
+    let named = (draft.fields.get("args"))
+        .and_then(Value::as_array)
+        .is_some_and(|args| args.iter().any(|arg| arg.as_str() == Some(flag)));
+    if named {
+        return Ok(());
+    }
+    Err(ProductError::ModelNeedsPreparing {
+        engine: match kind {
+            BackendKind::Strata => "Strata".to_owned(),
+            other => other.as_str().to_owned(),
+        },
+        flag,
+    })
+}
+
+#[cfg(test)]
+#[path = "prepared_row_tests.rs"]
+mod prepared_row_tests;

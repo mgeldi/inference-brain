@@ -45,7 +45,9 @@ mod slot_context_tests;
 #[cfg(test)]
 mod telemetry_tests;
 
-pub use profile::{EngineProfile, GpuNeed, GpuVendor, ModelFormat, ThroughputFocus};
+pub use profile::{
+    EngineProfile, GpuNeed, GpuVendor, ModelFormat, STRATA_PACK_FLAG, ThroughputFocus,
+};
 pub use sample::SampleThinking;
 use std::str::FromStr;
 

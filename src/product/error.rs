@@ -265,6 +265,13 @@ pub enum ProductError {
     /// The file is already the model of another card: a second card would run the same file twice.
     #[error("{} is already the model `{key}`; open that card instead of adding the file again", path.display())]
     ModelFileTaken { path: PathBuf, key: String },
+    /// The engine starts only from files prepared from the model (Strata's pack), and the row names
+    /// none: refused at registration, where every way of adding a model passes, so no card is made
+    /// that every start refuses.
+    #[error(
+        "{engine} starts only models prepared for it (`{flag}`), and this model is not: set {engine} up with a model of the recommendation, or add this file to an engine that reads GGUF files as they are (llama.cpp)"
+    )]
+    ModelNeedsPreparing { engine: String, flag: &'static str },
     /// The file is named like a GGUF model and is none, or not a whole one: refused when
     /// it is added, and before a start would stop the model that runs.
     #[error("{} is not a usable model file: {reason}", path.display())]
@@ -613,6 +620,10 @@ impl ProductError {
                 "kept": KeptModel::list(kept),
             })),
             Self::NoModelsOnRuntime { .. } => Some(serde_json::json!({"error_code": "no_models"})),
+            Self::ModelNeedsPreparing { engine, .. } => Some(serde_json::json!({
+                "error_code": "model_needs_preparing",
+                "engine": engine,
+            })),
             Self::ModelMemberMissing { .. } => {
                 Some(serde_json::json!({"error_code": crate::protocol::error::MEMBER_MISSING}))
             }

@@ -110,7 +110,7 @@ fn build_command(
         vision |= flags.contains("--vision");
         policy.extend(filter_options(arguments, &["--expert-profile-kind"]));
     }
-    let pack = required_value("Strata", &values, "--pack")?;
+    let pack = required_value("Strata", &values, crate::backend_kind::STRATA_PACK_FLAG)?;
     // A ready-made pack (NVFP4) keeps its n-gram table and token embedding in
     // files of their own; the adapter needs both or neither.
     if values.contains_key("--ple-file") != values.contains_key("--embd-file") {

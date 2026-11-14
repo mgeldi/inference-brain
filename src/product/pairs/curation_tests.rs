@@ -126,7 +126,12 @@ fn a_candidate_that_states_nothing_has_the_default_statements_and_so_has_every_u
                 Curation {
                     standing: Standing::Current,
                     leads: Leads::WhereBacked,
-                    curated: Vec::new(),
+                    curated: vec![Curated {
+                        role: CuratedRole::Speed,
+                        card_mib: 23_000,
+                        ram_mib: 46_000,
+                        stated_on: "2026-11-14".to_owned(),
+                    }],
                 }
             ),
             other => assert_eq!(offer.curation, Curation::default(), "{other}"),

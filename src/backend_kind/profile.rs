@@ -134,6 +134,23 @@ pub(super) const STRATA_PROFILE: EngineProfile = EngineProfile {
     models: ModelFormat::GgufPrepared,
 };
 
+/// The row argument that names Strata's pack: the adapter refuses a launch without it
+/// (`backends::strata`), so a row of Strata is only registered with it ([`BackendKind::prepared_row_flag`]).
+pub const STRATA_PACK_FLAG: &str = "--pack";
+
+impl crate::backend_kind::BackendKind {
+    /// The argument a row of this kind must carry because its engine starts only from files prepared
+    /// from the model (Strata's pack): a row registered without it would be refused at every start.
+    /// `None` for a kind that starts from the model's own files, or gets what it needs itself
+    /// (PolyStrata's tokenizer folder is made at registration).
+    pub fn prepared_row_flag(self) -> Option<&'static str> {
+        match self {
+            Self::Strata => Some(STRATA_PACK_FLAG),
+            _ => None,
+        }
+    }
+}
+
 /// PolyStrata's `strata-poly` engine runs single-file mixture-of-experts models behind Strata's
 /// server, on the same NVIDIA cards. The support row asks for a prepared checkout and the model
 /// comes with its tokenizer, so a GGUF file alone does not start it.
