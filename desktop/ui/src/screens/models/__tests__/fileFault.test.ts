@@ -44,6 +44,25 @@ describe('a model file that is no whole model', () => {
   });
 });
 
+describe('a card its engine cannot start as it is set up (the colleague’s rows)', () => {
+  it('says why and the way out, in both languages, with no start: a Strata row without its pack, an Edge0 folder without its files', () => {
+    const live = { model: null, kind: 'idle' } as unknown as Parameters<typeof actionOf>[1];
+    for (const [fault, de, en] of [
+      ['model_needs_preparing', 'braucht das Modell vorbereitet', 'needs the model prepared'],
+      ['member_missing', 'kein vollständiger Modellordner', 'no complete model folder'],
+    ] as const) {
+      const fit = fitOf(row({}), MACHINE, false, fault);
+      expect(fit.kind).toBe('damaged');
+      const item = { key: 'q2-0-2', archived: false, live: null, approval: false, download: null, fit, row: row({ backend_kind: 'strata' }) } as unknown as ModelItem;
+      expect(actionOf(item, live)).toEqual({ kind: 'none' });
+      expect(readinessOf(item, 'start')).toEqual({ ready: false, why: 'file' });
+      expect(verdictOf(item, createI18n('de')).label).toContain(de);
+      expect(verdictOf(item, createI18n('en')).label).toContain(en);
+      expect(verdictOf(item, createI18n('de')).label).not.toContain('Noch nicht bewertet');
+    }
+  });
+});
+
 describe('the words of a refusal', () => {
   it('reads the fault of a refused add, and nothing else as one', () => {
     expect(faultOf({ error_code: 'model_file_unsound', fault: 'truncated' })).toBe('truncated');

@@ -289,6 +289,8 @@ export const de: Catalog = {
       engineMissing: 'Engine fehlt: {engine} nicht installiert',
       notHere: 'Nicht auf diesem PC',
       damaged: 'Die Modelldatei ist beschädigt oder kein Modell',
+      needsPreparing: 'Startet so nicht: {engine} braucht das Modell vorbereitet. Entfernen und über die Empfehlung einrichten',
+      folderIncomplete: 'Startet so nicht: kein vollständiger Modellordner für {engine}. Entfernen und den veröffentlichten Ordner wählen',
       remote: 'Läuft auf einem anderen Rechner',
       unknown: 'Noch nicht bewertet',
       reserveShort: 'Reserve für Bildschirm und Browser: {stated} MiB angegeben, die Einrichtung nimmt {floor} MiB.',

@@ -107,24 +107,24 @@ describe('the speed', () => {
   it('is the figure and the machine it was measured on, in the recipes screen\'s words', () => {
     const machine = hardwareWords({ provenance: { gpu_count: 1, vram_mib: 24576, ram_mib: 65536, hardware: '' } }, en);
     expect(machine).toBe(`one 24${NBSP}GB graphics card and 64${NBSP}GB of system memory`);
-    expect(speedWords(en, { ...measured, build_differs: false })).toBe(`118.4 tokens/s · measured on ${machine}`);
-    expect(speedWords(de, { ...measured, build_differs: false })).toBe(`118,4 Tokens/s · Messung: ${hardwareWords({ provenance: { gpu_count: 1, vram_mib: 24576, ram_mib: 65536, hardware: '' } }, de)}`);
+    expect(speedWords(en, { ...measured, build_differs: false }, false, 'measured')).toBe(`118.4 tokens/s · measured on ${machine}`);
+    expect(speedWords(de, { ...measured, build_differs: false }, false, 'measured')).toBe(`118,4 Tokens/s · Messung: ${hardwareWords({ provenance: { gpu_count: 1, vram_mib: 24576, ram_mib: 65536, hardware: '' } }, de)}`);
   });
 
   it('names the build when the figure is not for the one the person gets', () => {
-    expect(speedWords(en, measured)).toMatch(/, build b11200$/);
-    expect(speedWords(de, measured)).toMatch(/, Build b11200$/);
+    expect(speedWords(en, measured, false, 'measured')).toMatch(/, build b11200$/);
+    expect(speedWords(de, measured, false, 'measured')).toMatch(/, Build b11200$/);
   });
 
   it('says a similar PC where the measurement does not state its machine, and the figure alone in the compact line', () => {
-    expect(speedWords(en, { ...measured, gpu_count: null, vram_mib: null, ram_mib: null, build_differs: false })).toBe('118.4 tokens/s · measured on a similar PC');
-    expect(speedWords(de, { ...measured, gpu_count: null, vram_mib: null, ram_mib: null, build_differs: false })).toBe('118,4 Tokens/s · Messung: ein ähnlicher PC');
-    expect(speedWords(en, measured, true)).toBe('118.4 tokens/s · measured on the same hardware with build b11200');
-    expect(speedWords(en, { ...measured, tokens_per_second: 96, build_differs: false }, true)).toBe('96 tokens/s · measured on the same hardware');
+    expect(speedWords(en, { ...measured, gpu_count: null, vram_mib: null, ram_mib: null, build_differs: false }, false, 'measured')).toBe('118.4 tokens/s · measured on a similar PC');
+    expect(speedWords(de, { ...measured, gpu_count: null, vram_mib: null, ram_mib: null, build_differs: false }, false, 'measured')).toBe('118,4 Tokens/s · Messung: ein ähnlicher PC');
+    expect(speedWords(en, measured, true, 'measured')).toBe('118.4 tokens/s · measured on the same hardware with build b11200');
+    expect(speedWords(en, { ...measured, tokens_per_second: 96, build_differs: false }, true, 'measured')).toBe('96 tokens/s · measured on the same hardware');
     expect(speedWords(en, measured, true, 'curated')).toBe('118.4 tokens/s · comparison measurement with build b11200');
     // A build the person gets, named with its flavour, is not "another build".
     const same = { ...measured, build_differs: false, flavour: 'cuda-13.4' };
-    expect(speedWords(de, same, true)).toBe('118,4 Tokens/s · gemessen auf gleicher Hardware');
+    expect(speedWords(de, same, true, 'measured')).toBe('118,4 Tokens/s · gemessen auf gleicher Hardware');
   });
 });
 
@@ -282,5 +282,16 @@ describe('the basis of a pair', () => {
     expect(speedWords(en, speed, false, 'curated')).toBe('96 tokens/s · comparison measurement');
     expect(speedWords(en, speed, false, 'estimated')).toBe('96 tokens/s · comparison measurement');
     expect(speedWords(en, speed, false, 'measured')).toBe('96 tokens/s · measured on a similar PC');
+  });
+
+  it('keeps the compact line of a pair measured elsewhere a comparison (a 5090 figure on a 4090), and a caller that says no basis never claims the same hardware', () => {
+    const speed: PairSpeed = { kind: 'measured', tokens_per_second: 426.5, build: 'b11960', build_differs: false, measured_on: '2026-11-03', vram_mib: 32607, gpu_count: 1, ram_mib: 93184 };
+    const pair = choicesOf(listOf({ pairs: fixturePairs('card32') }, 'general'))[0];
+    if (pair === undefined) throw new Error('a pair');
+    const elsewhere: Pair = { ...pair, speed, basis: 'estimated' };
+    expect(compactWords(de, elsewhere)).toContain('Vergleichsmessung');
+    expect(compactWords(de, elsewhere)).not.toContain('gleicher Hardware');
+    expect(compactWords(en, { ...elsewhere, basis: 'measured' })).toContain('measured on the same hardware');
+    expect(speedWords(en, speed, true)).toBe('426.5 tokens/s · comparison measurement');
   });
 });

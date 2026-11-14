@@ -1,11 +1,15 @@
-//! A Strata row is registered only with its pack: every way of adding a model passes
-//! `register_model`, which refuses one without it in words and with a code the window reads.
+//! A Strata row without its pack and an Edge0 folder without its files are faults where they are
+//! added (`register_model` refuses them) and on every card of the catalog summary.
 
-use super::refuse_unprepared;
+use super::setup_fault;
 use crate::product::ProductError;
 use crate::product::types::ModelDraft;
 use serde_json::json;
 use std::path::PathBuf;
+
+fn fault(draft: &ModelDraft) -> Result<(), ProductError> {
+    setup_fault(&draft.backend, &draft.fields, &draft.artifact, &draft.key).map_or(Ok(()), Err)
+}
 
 fn draft(backend: &str, fields: serde_json::Value) -> ModelDraft {
     ModelDraft {
@@ -25,7 +29,7 @@ fn an_own_gguf_for_strata_is_refused_with_the_way_that_works() {
     // The wizard's own file, the Models screen, a Hugging Face download and an adopt all send a
     // draft without arguments.
     for fields in [json!({}), json!({ "args": ["--kv", "int8"] })] {
-        let refused = refuse_unprepared(&draft("strata", fields)).expect_err("no pack");
+        let refused = fault(&draft("strata", fields)).expect_err("no pack");
         assert!(matches!(
             refused,
             ProductError::ModelNeedsPreparing { flag: "--pack", .. }
@@ -43,7 +47,7 @@ fn an_own_gguf_for_strata_is_refused_with_the_way_that_works() {
 #[test]
 fn the_pair_setup_s_row_and_other_engines_pass() {
     let packed = json!({ "args": ["--pack", "/m/x.prepared/pack", "--expert-cache", "auto"] });
-    assert!(refuse_unprepared(&draft("strata", packed)).is_ok());
+    assert!(fault(&draft("strata", packed)).is_ok());
     for backend in [
         "llama-cpp",
         "polystrata",
@@ -53,9 +57,26 @@ fn the_pair_setup_s_row_and_other_engines_pass() {
         "ninfer",
         "someone-else",
     ] {
-        assert!(
-            refuse_unprepared(&draft(backend, json!({}))).is_ok(),
-            "{backend}"
-        );
+        assert!(fault(&draft(backend, json!({}))).is_ok(), "{backend}");
     }
+}
+
+#[test]
+fn a_folder_that_is_no_released_edge0_folder_is_refused_where_it_is_chosen() {
+    // The colleague's `T:\Strata-data\models\Edge0`: a folder of other files.
+    let temp = crate::testkit::TempDir::new("edge0-own-folder");
+    let folder = temp.join("Edge0");
+    std::fs::create_dir_all(&folder).expect("a folder");
+    std::fs::write(folder.join("notes.txt"), "x").expect("a file");
+    let mut own = draft("edge0", json!({}));
+    own.artifact = folder;
+    let refused = fault(&own).expect_err("no model.json");
+    assert!(matches!(refused, ProductError::ModelMemberMissing { .. }));
+    assert!(refused.to_string().contains("model.json"), "{refused}");
+    assert_eq!(
+        refused.job_result().expect("a code")["error_code"],
+        "member_missing"
+    );
+    // A GGUF engine's file is not judged here.
+    assert!(fault(&draft("llama-cpp", json!({}))).is_ok());
 }

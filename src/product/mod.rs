@@ -29,6 +29,7 @@ mod registered_name;
 mod registered_quant;
 mod registered_reasoning;
 mod service;
+pub(crate) mod setup_fault;
 mod storage;
 mod storage_error;
 mod tariff_edit;

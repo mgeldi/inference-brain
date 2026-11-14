@@ -55,6 +55,8 @@ export interface Fit {
   readonly overGb: number | null;
   /** The size on disk, in bytes, when the daemon knows it. */
   readonly sizeBytes: number | null;
+  /** For `damaged`: the product service's code of what keeps the row from starting (`file_fault`). */
+  readonly fault?: string;
   /** Whether the bar says where the parts sit (false: the daemon served no split). */
   readonly placed: boolean;
   /** The placed launch charges more Windows commit than is free: it may start, with almost no reservation left. */
@@ -149,7 +151,7 @@ export function fitOf(row: CatalogRow, machine: Machine, downloading: boolean, f
   if (row.availability === 'remote') return { ...BARE, kind: 'remote' };
   // The product service read the file and found no whole model in it: no verdict on its size is
   // worth drawing, and the card is not one a start may stop the working model for.
-  if (fileFault !== null && !downloading && row.availability !== 'missing') return { ...BARE, kind: 'damaged', sizeBytes: row.artifact_bytes };
+  if (fileFault !== null && !downloading && row.availability !== 'missing') return { ...BARE, kind: 'damaged', sizeBytes: row.artifact_bytes, fault: fileFault };
   if (row.availability === 'missing' && !downloading) return { ...BARE, kind: 'not-here' };
   const fit = served(row, machine);
   if (row.availability === 'backend-missing' && fit.kind !== 'too-big') return { ...fit, kind: 'engine-missing' };

@@ -93,7 +93,7 @@ export function verdictOf(item: ModelItem, i18n: I18n, figures = false): Verdict
     case 'not-here':
       return { tone, label: i18n.t('models.fit.notHere') };
     case 'damaged':
-      return { tone, label: i18n.t('models.fit.damaged') };
+      return { tone, label: damagedWords(item, i18n) };
     case 'remote':
       return { tone, label: i18n.t('models.fit.remote') };
     case 'unknown':
@@ -304,11 +304,28 @@ export function actionOf(item: ModelItem, live: LiveState): RowAction {
   }
 }
 
+/**
+ * Why a card cannot start, in words: a file that is no whole model, a model its engine must have
+ * prepared first (Strata's pack), or a folder that is no complete model folder (Edge0), each with the
+ * way out.
+ */
+function damagedWords(item: ModelItem, i18n: I18n): string {
+  const engine = engineOf(item, i18n);
+  switch (item.fit.fault) {
+    case 'model_needs_preparing':
+      return i18n.t('models.fit.needsPreparing', { engine });
+    case 'member_missing':
+      return i18n.t('models.fit.folderIncomplete', { engine });
+    default:
+      return i18n.t('models.fit.damaged');
+  }
+}
+
 /** The state of a row in words, for assistive technology. */
 export function stateWords(item: ModelItem, i18n: I18n): string {
   if (item.live !== null) return i18n.dynamic(item.live.label);
   if (item.download !== null) return i18n.t('models.download.label');
-  if (item.fit.kind === 'damaged') return i18n.t('models.fit.damaged');
+  if (item.fit.kind === 'damaged') return damagedWords(item, i18n);
   return i18n.dynamic(item.fit.kind === 'not-here' ? 'models.fit.notHere' : 'state.stopped');
 }
 

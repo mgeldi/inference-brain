@@ -290,6 +290,8 @@ export const en = {
       engineMissing: 'Engine missing: {engine} is not installed',
       notHere: 'Not on this PC',
       damaged: 'The model file is damaged or no model',
+      needsPreparing: 'Does not start like this: {engine} needs the model prepared. Remove it and set it up through the recommendation',
+      folderIncomplete: 'Does not start like this: no complete model folder for {engine}. Remove it and choose the released folder',
       remote: 'Runs on another machine',
       unknown: 'Not judged yet',
       reserveShort: 'Reserve for screen and browser: {stated} MiB stated, the setup uses {floor} MiB.',

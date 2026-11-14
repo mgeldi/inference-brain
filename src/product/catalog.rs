@@ -561,7 +561,8 @@ fn model_summary(row: &toml::Value, model_dir: &Path) -> ModelSummary {
         .is_none()
         .then(|| crate::product::file_fault::artifact_fault(&resolved))
         .flatten()
-        .map(|(_, fault)| fault.code().to_owned());
+        .map(|(_, fault)| fault.code().to_owned())
+        .or_else(|| setup_code(row, &fields, &resolved));
     ModelSummary {
         key: string("key"),
         display_name: row
@@ -584,6 +585,22 @@ fn model_summary(row: &toml::Value, model_dir: &Path) -> ModelSummary {
         file_fault,
         fields,
     }
+}
+
+/// The code of what keeps the row's engine from starting it as it is set up
+/// (`product::setup_fault`), for a row whose model is on this PC; `None` when it can start.
+fn setup_code(row: &toml::Value, fields: &JsonValue, resolved: &Path) -> Option<String> {
+    let backend =
+        (row.get("backend_kind").or_else(|| row.get("backend"))).and_then(toml::Value::as_str)?;
+    let key = row
+        .get("key")
+        .and_then(toml::Value::as_str)
+        .unwrap_or_default();
+    (resolved.exists())
+        .then(|| crate::product::setup_fault::setup_fault(backend, fields, resolved, key))
+        .flatten()
+        .as_ref()
+        .and_then(crate::product::setup_fault::code_of)
 }
 
 /// The runtime a row runs on, as the loader assigns it (`config::model_runtime_id`): the one it

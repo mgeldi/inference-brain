@@ -76,7 +76,7 @@ function briefMeasured(i18n: I18n, speed: Extract<PairSpeed, { kind: 'measured' 
   return i18n.t(same ? 'wizard.recommend.speed.sameHardware' : 'wizard.recommend.speed.measuredShort', { rate });
 }
 
-export function speedWords(i18n: I18n, speed: PairSpeed | null, short = false, basis: PickBasisId = 'measured'): string | null {
+export function speedWords(i18n: I18n, speed: PairSpeed | null, short = false, basis: PickBasisId = 'estimated'): string | null {
   if (speed === null || speed.kind === 'unknown') return null;
   if (speed.kind === 'estimated') {
     if (speed.class === 'unknown') return null;
@@ -196,7 +196,8 @@ function sizeWords(i18n: I18n, pair: Pick<Pair, 'size_bytes'>): string {
 export function compactWords(i18n: I18n, pair: Pair): string {
   return i18n.t('wizard.recommend.compact', {
     quality: qualityWords(i18n, pair) ?? MISSING,
-    speed: speedWords(i18n, pair.speed, true) ?? MISSING,
+    // The pair's own basis: a figure of other hardware is a comparison, never "the same hardware".
+    speed: speedWords(i18n, pair.speed, true, pair.basis) ?? MISSING,
     memory: memoryWords(i18n, pair.placement, true) ?? MISSING,
     size: sizeWords(i18n, pair),
   });
