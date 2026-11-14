@@ -28,7 +28,7 @@ test.describe('the_engines_of_the_configuration_are_installed_engines', () => {
     // No row is **named** "Not installed". EN4 adds a row of its own beside such a family — the offer of
     // the tested version — and the state that word names belongs to that offer, never to the engine.
     await expect(page.getByRole('button', { name: 'Not installed', exact: true })).toHaveCount(0);
-    await expect(page.getByText('6 builds ready')).toBeVisible();
+    await expect(page.getByText('7 builds ready')).toBeVisible();
     await expect(page.getByText('1 needs repair')).toBeVisible();
     await expect(row(page, 'llama-cpp')).toContainText('From your configuration');
     await expect(row(page, 'llama-cpp')).toContainText('Same version as the tested one');
