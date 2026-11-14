@@ -62,6 +62,20 @@ pub(super) const STRATA_DISK_OLDER: &str =
 /// What the plan of Strata says about what it brings and what it leaves alone.
 pub(super) const STRATA_SELF_CONTAINED: &str = "Strata brings its own Python. No compiler, CUDA toolkit or administrator rights are needed, and no model is downloaded or started.";
 
+/// What Edge0 needs of a Windows PC: the release's engine is built for these cards (CUDA 13.5,
+/// architectures 7.5, 8.6, 8.9 and 12.0), and its cuBLAS needs a CUDA 13 driver.
+pub(super) const EDGE0_REQUIREMENT: &str =
+    "Windows x64 and an NVIDIA RTX 20, 30, 40 or 50 series card with driver 580.88 or newer.";
+
+/// What the install of Edge0 leaves to be done: the model.
+pub(super) const EDGE0_RUNTIME_ONLY: &str = "Inference Brain installs edge0-infer and its edge0-strata engine with the cuBLAS libraries, but no model. The Edge0 model folder is a separate download of about 105 GB.";
+
+/// What Edge0 needs on Linux, where upstream publishes no binaries.
+pub(super) const EDGE0_LINUX_REQUIREMENT: &str = "Linux on a 64-bit PC, an NVIDIA graphics card and the CUDA 13 toolkit, CMake, Ninja, a C++17 compiler and uv to build Edge0 from its source.";
+
+/// Why Edge0 is adopted and not installed on Linux.
+pub(super) const EDGE0_INSTALLER: &str = "Edge0 publishes no Linux binaries. Build edge0-infer and edge0-strata from the source as its documentation describes, then adopt the edge0-infer program.";
+
 /// Why PolyStrata is adopted and not installed.
 pub(super) const POLYSTRATA_INSTALLER: &str = "PolyStrata’s own installer also downloads and starts a model, so Inference Brain does not run it. If PolyStrata is already on this PC, adopt it.";
 

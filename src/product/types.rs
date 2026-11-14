@@ -372,6 +372,8 @@ pub enum ModelFormat {
     GgufPack,
     /// A single GGUF file (split shards allowed) with its tokenizer (PolyStrata).
     GgufSingle,
+    /// A released Edge0 model folder, used as provided (Edge0).
+    Edge0Folder,
 }
 
 impl ModelFormat {
@@ -384,6 +386,7 @@ impl ModelFormat {
             Self::FtwDirectory => "ftw_directory",
             Self::GgufPack => "gguf_pack",
             Self::GgufSingle => "gguf_single",
+            Self::Edge0Folder => "edge0_folder",
         }
     }
 }

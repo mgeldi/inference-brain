@@ -25,6 +25,7 @@ pub(crate) enum EngineFamily {
     NInfer,
     FreeToken,
     Strata,
+    Edge0,
 }
 
 impl EngineFamily {
@@ -36,6 +37,7 @@ impl EngineFamily {
             Self::NInfer => "ninfer",
             Self::FreeToken => "freetoken",
             Self::Strata => "strata",
+            Self::Edge0 => "edge0",
         }
     }
 }
@@ -289,6 +291,7 @@ impl BackendKind {
             Self::FreeToken => &capabilities::FREETOKEN_SPEC,
             Self::Strata => &capabilities::STRATA_SPEC,
             Self::PolyStrata => &capabilities::POLYSTRATA_SPEC,
+            Self::Edge0 => &super::edge0::EDGE0_SPEC,
         }
     }
 }
@@ -395,6 +398,7 @@ mod tests {
                 },
             ),
             (BackendKind::PolyStrata, none),
+            (BackendKind::Edge0, none),
         ];
         assert_eq!(expected.map(|(kind, _)| kind), BackendKind::ALL);
         for (kind, hooks) in expected {
@@ -532,6 +536,7 @@ mod tests {
                 (EngineFamily::FreeToken, None),
                 (EngineFamily::Strata, None),
                 (EngineFamily::Strata, Some("poly")),
+                (EngineFamily::Edge0, None),
             ]
         );
     }

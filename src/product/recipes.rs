@@ -15,6 +15,7 @@ use crate::backend_kind::BackendKind;
 use crate::backends::adapter::adapter;
 use std::path::PathBuf;
 
+mod edge0;
 mod error;
 mod gpu_stack;
 mod ld_cache;
@@ -114,6 +115,7 @@ pub(crate) fn find_on(
         }
         BackendKind::Strata if platform == ProductPlatform::Linux => strata::plan(facts),
         BackendKind::Strata if platform == ProductPlatform::Windows => strata::windows_plan(facts),
+        BackendKind::Edge0 if platform == ProductPlatform::Windows => edge0::windows_plan(facts),
         kind => Err(RecipeError::NoInstaller {
             backend: kind.as_str(),
             platform,
@@ -137,6 +139,7 @@ pub fn tested_version(kind: BackendKind, platform: &ProductPlatform) -> Option<&
         }
         (BackendKind::PolyStrata, ProductPlatform::Windows) => Some(windows_optional::POLY_VERSION),
         (BackendKind::NInfer, ProductPlatform::Windows) => Some(windows_optional::NINFER_VERSION),
+        (BackendKind::Edge0, ProductPlatform::Windows) => Some(edge0::VERSION),
         (BackendKind::Vllm, ProductPlatform::Linux) => python_lock::pinned_version("vllm"),
         (BackendKind::Vllm | BackendKind::FreeToken, ProductPlatform::Windows) => {
             windows_python::lock_for(kind.as_str()).map(|lock| lock.version)
@@ -182,7 +185,10 @@ pub(crate) fn support_matrix_for(platform: &ProductPlatform) -> Vec<super::types
                 matches!(platform, ProductPlatform::Linux | ProductPlatform::Windows);
             let install_available = platform == ProductPlatform::Windows
                 || (platform == ProductPlatform::Linux
-                    && !matches!(kind, BackendKind::PolyStrata | BackendKind::NInfer));
+                    && !matches!(
+                        kind,
+                        BackendKind::PolyStrata | BackendKind::NInfer | BackendKind::Edge0
+                    ));
             let mut requirements = Vec::new();
             let mut limitations = vec![notes::UNTESTED.into()];
             runtime_notes(kind, &platform, &mut requirements, &mut limitations);
@@ -230,6 +236,14 @@ fn runtime_notes(
         (BackendKind::PolyStrata, _) => {
             requirements.push("A prepared PolyStrata checkout with its server and `strata-poly` engine, and a Python interpreter for the server.".into());
             limitations.push(notes::POLYSTRATA_INSTALLER.into());
+        }
+        (BackendKind::Edge0, ProductPlatform::Windows) => {
+            requirements.push(notes::EDGE0_REQUIREMENT.into());
+            limitations.push(notes::EDGE0_RUNTIME_ONLY.into());
+        }
+        (BackendKind::Edge0, _) => {
+            requirements.push(notes::EDGE0_LINUX_REQUIREMENT.into());
+            limitations.push(notes::EDGE0_INSTALLER.into());
         }
         _ => {}
     }
@@ -692,6 +706,7 @@ fn formats(kind: BackendKind) -> Vec<ModelFormat> {
         BackendKind::FreeToken => ModelFormat::FtwDirectory,
         BackendKind::Strata => ModelFormat::GgufPack,
         BackendKind::PolyStrata => ModelFormat::GgufSingle,
+        BackendKind::Edge0 => ModelFormat::Edge0Folder,
     }]
 }
 

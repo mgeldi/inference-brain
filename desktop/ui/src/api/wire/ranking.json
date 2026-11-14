@@ -39,8 +39,26 @@
         ]
       },
       {
-        "backend": "ninfer",
+        "backend": "edge0",
         "place": 3,
+        "recommended": false,
+        "route": {
+          "kind": "adopt"
+        },
+        "reasons": [
+          {
+            "code": "moe_offload"
+          }
+        ],
+        "cautions": [
+          {
+            "code": "own_model_format"
+          }
+        ]
+      },
+      {
+        "backend": "ninfer",
+        "place": 4,
         "recommended": false,
         "route": {
           "kind": "adopt"
@@ -58,7 +76,7 @@
       },
       {
         "backend": "llama-cpp",
-        "place": 4,
+        "place": 5,
         "recommended": false,
         "route": {
           "kind": "automatic"
@@ -72,7 +90,7 @@
       },
       {
         "backend": "vllm",
-        "place": 5,
+        "place": 6,
         "recommended": false,
         "route": {
           "kind": "automatic"
@@ -90,7 +108,7 @@
       },
       {
         "backend": "freetoken",
-        "place": 6,
+        "place": 7,
         "recommended": false,
         "route": {
           "kind": "automatic"
@@ -153,8 +171,26 @@
         ]
       },
       {
-        "backend": "ninfer",
+        "backend": "edge0",
         "place": 3,
+        "recommended": false,
+        "route": {
+          "kind": "adopt"
+        },
+        "reasons": [
+          {
+            "code": "moe_offload"
+          }
+        ],
+        "cautions": [
+          {
+            "code": "own_model_format"
+          }
+        ]
+      },
+      {
+        "backend": "ninfer",
+        "place": 4,
         "recommended": false,
         "route": {
           "kind": "adopt"
@@ -172,7 +208,7 @@
       },
       {
         "backend": "llama-cpp",
-        "place": 4,
+        "place": 5,
         "recommended": false,
         "route": {
           "kind": "automatic"
@@ -192,7 +228,7 @@
       },
       {
         "backend": "vllm",
-        "place": 5,
+        "place": 6,
         "recommended": false,
         "route": {
           "kind": "automatic"
@@ -210,7 +246,7 @@
       },
       {
         "backend": "freetoken",
-        "place": 6,
+        "place": 7,
         "recommended": false,
         "route": {
           "kind": "automatic"
@@ -270,8 +306,26 @@
         ]
       },
       {
-        "backend": "ninfer",
+        "backend": "edge0",
         "place": 3,
+        "recommended": false,
+        "route": {
+          "kind": "adopt"
+        },
+        "reasons": [
+          {
+            "code": "moe_offload"
+          }
+        ],
+        "cautions": [
+          {
+            "code": "own_model_format"
+          }
+        ]
+      },
+      {
+        "backend": "ninfer",
+        "place": 4,
         "recommended": false,
         "route": {
           "kind": "adopt"
@@ -289,7 +343,7 @@
       },
       {
         "backend": "strata",
-        "place": 4,
+        "place": 5,
         "recommended": false,
         "route": {
           "kind": "automatic"
@@ -313,7 +367,7 @@
       },
       {
         "backend": "vllm",
-        "place": 5,
+        "place": 6,
         "recommended": false,
         "route": {
           "kind": "automatic"
@@ -331,7 +385,7 @@
       },
       {
         "backend": "freetoken",
-        "place": 6,
+        "place": 7,
         "recommended": false,
         "route": {
           "kind": "automatic"
@@ -394,8 +448,26 @@
         ]
       },
       {
-        "backend": "ninfer",
+        "backend": "edge0",
         "place": 3,
+        "recommended": false,
+        "route": {
+          "kind": "adopt"
+        },
+        "reasons": [
+          {
+            "code": "moe_offload"
+          }
+        ],
+        "cautions": [
+          {
+            "code": "own_model_format"
+          }
+        ]
+      },
+      {
+        "backend": "ninfer",
+        "place": 4,
         "recommended": false,
         "route": {
           "kind": "adopt"
@@ -413,7 +485,7 @@
       },
       {
         "backend": "llama-cpp",
-        "place": 4,
+        "place": 5,
         "recommended": false,
         "route": {
           "kind": "automatic"
@@ -433,7 +505,7 @@
       },
       {
         "backend": "vllm",
-        "place": 5,
+        "place": 6,
         "recommended": false,
         "route": {
           "kind": "automatic"
@@ -451,7 +523,7 @@
       },
       {
         "backend": "freetoken",
-        "place": 6,
+        "place": 7,
         "recommended": false,
         "route": {
           "kind": "automatic"
@@ -509,8 +581,26 @@
         ]
       },
       {
-        "backend": "ninfer",
+        "backend": "edge0",
         "place": 3,
+        "recommended": false,
+        "route": {
+          "kind": "adopt"
+        },
+        "reasons": [
+          {
+            "code": "moe_offload"
+          }
+        ],
+        "cautions": [
+          {
+            "code": "own_model_format"
+          }
+        ]
+      },
+      {
+        "backend": "ninfer",
+        "place": 4,
         "recommended": false,
         "route": {
           "kind": "adopt"
@@ -528,7 +618,7 @@
       },
       {
         "backend": "llama-cpp",
-        "place": 4,
+        "place": 5,
         "recommended": false,
         "route": {
           "kind": "automatic"
@@ -542,7 +632,7 @@
       },
       {
         "backend": "vllm",
-        "place": 5,
+        "place": 6,
         "recommended": false,
         "route": {
           "kind": "automatic"
@@ -560,7 +650,7 @@
       },
       {
         "backend": "freetoken",
-        "place": 6,
+        "place": 7,
         "recommended": false,
         "route": {
           "kind": "automatic"
@@ -618,8 +708,26 @@
         ]
       },
       {
-        "backend": "ninfer",
+        "backend": "edge0",
         "place": 3,
+        "recommended": false,
+        "route": {
+          "kind": "adopt"
+        },
+        "reasons": [
+          {
+            "code": "moe_offload"
+          }
+        ],
+        "cautions": [
+          {
+            "code": "own_model_format"
+          }
+        ]
+      },
+      {
+        "backend": "ninfer",
+        "place": 4,
         "recommended": false,
         "route": {
           "kind": "adopt"
@@ -637,7 +745,7 @@
       },
       {
         "backend": "llama-cpp",
-        "place": 4,
+        "place": 5,
         "recommended": false,
         "route": {
           "kind": "automatic"
@@ -651,7 +759,7 @@
       },
       {
         "backend": "vllm",
-        "place": 5,
+        "place": 6,
         "recommended": false,
         "route": {
           "kind": "automatic"
@@ -669,7 +777,7 @@
       },
       {
         "backend": "freetoken",
-        "place": 6,
+        "place": 7,
         "recommended": false,
         "route": {
           "kind": "automatic"
@@ -730,8 +838,26 @@
         ]
       },
       {
-        "backend": "ninfer",
+        "backend": "edge0",
         "place": 3,
+        "recommended": false,
+        "route": {
+          "kind": "automatic"
+        },
+        "reasons": [
+          {
+            "code": "moe_offload"
+          }
+        ],
+        "cautions": [
+          {
+            "code": "own_model_format"
+          }
+        ]
+      },
+      {
+        "backend": "ninfer",
+        "place": 4,
         "recommended": false,
         "route": {
           "kind": "automatic"
@@ -749,7 +875,7 @@
       },
       {
         "backend": "llama-cpp",
-        "place": 4,
+        "place": 5,
         "recommended": false,
         "route": {
           "kind": "automatic"
@@ -763,7 +889,7 @@
       },
       {
         "backend": "vllm",
-        "place": 5,
+        "place": 6,
         "recommended": false,
         "route": {
           "kind": "automatic"
@@ -781,7 +907,7 @@
       },
       {
         "backend": "freetoken",
-        "place": 6,
+        "place": 7,
         "recommended": false,
         "route": {
           "kind": "automatic"
@@ -892,6 +1018,20 @@
         },
         "reasons": [],
         "cautions": []
+      },
+      {
+        "backend": "edge0",
+        "place": 7,
+        "recommended": false,
+        "route": {
+          "kind": "unavailable",
+          "because": "needs_gpu",
+          "vendors": [
+            "nvidia"
+          ]
+        },
+        "reasons": [],
+        "cautions": []
       }
     ]
   },
@@ -992,6 +1132,20 @@
         },
         "reasons": [],
         "cautions": []
+      },
+      {
+        "backend": "edge0",
+        "place": 7,
+        "recommended": false,
+        "route": {
+          "kind": "unavailable",
+          "because": "needs_gpu",
+          "vendors": [
+            "nvidia"
+          ]
+        },
+        "reasons": [],
+        "cautions": []
       }
     ]
   },
@@ -1056,6 +1210,17 @@
       {
         "backend": "polystrata",
         "place": 6,
+        "recommended": false,
+        "route": {
+          "kind": "unavailable",
+          "because": "platform"
+        },
+        "reasons": [],
+        "cautions": []
+      },
+      {
+        "backend": "edge0",
+        "place": 7,
         "recommended": false,
         "route": {
           "kind": "unavailable",

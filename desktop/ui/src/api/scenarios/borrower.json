@@ -1322,6 +1322,28 @@
      "gap": null
     },
     "project_url": null
+   },
+   {
+    "backend": "edge0",
+    "platform": "linux",
+    "adapter_present": true,
+    "native_supported": true,
+    "install_available": false,
+    "locally_qualified": true,
+    "model_formats": [
+     "edge0_folder"
+    ],
+    "requirements": [
+     "Linux on a 64-bit PC, an NVIDIA graphics card and the CUDA 13 toolkit, CMake, Ninja, a C++17 compiler and uv to build Edge0 from its source."
+    ],
+    "limitations": [
+     "Edge0 publishes no Linux binaries. Build edge0-infer and edge0-strata from the source as its documentation describes, then adopt the edge0-infer program."
+    ],
+    "request_telemetry": {
+     "source": "strata-metrics",
+     "gap": null
+    },
+    "project_url": null
    }
   ],
   "jobs": [],
@@ -1480,8 +1502,26 @@
      ]
     },
     {
-     "backend": "ninfer",
+     "backend": "edge0",
      "place": 3,
+     "recommended": false,
+     "route": {
+      "kind": "adopt"
+     },
+     "reasons": [
+      {
+       "code": "moe_offload"
+      }
+     ],
+     "cautions": [
+      {
+       "code": "own_model_format"
+      }
+     ]
+    },
+    {
+     "backend": "ninfer",
+     "place": 4,
      "recommended": false,
      "route": {
       "kind": "adopt"
@@ -1499,7 +1539,7 @@
     },
     {
      "backend": "llama-cpp",
-     "place": 4,
+     "place": 5,
      "recommended": false,
      "route": {
       "kind": "automatic"
@@ -1513,7 +1553,7 @@
     },
     {
      "backend": "vllm",
-     "place": 5,
+     "place": 6,
      "recommended": false,
      "route": {
       "kind": "automatic"
@@ -1531,7 +1571,7 @@
     },
     {
      "backend": "freetoken",
-     "place": 6,
+     "place": 7,
      "recommended": false,
      "route": {
       "kind": "automatic"

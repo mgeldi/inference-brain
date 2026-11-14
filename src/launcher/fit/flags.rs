@@ -75,6 +75,7 @@ impl PlanFlags {
                 on_the_card: stands_on_the_card(plan, stream),
                 ..Self::default()
             },
+            FitRule::Unread => Self::default(),
         }
     }
 

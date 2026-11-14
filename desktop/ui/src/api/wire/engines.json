@@ -335,6 +335,12 @@
         "pinned_version": null,
         "runs_on": [],
         "guided": null
+      },
+      {
+        "backend": "edge0",
+        "pinned_version": null,
+        "runs_on": [],
+        "guided": null
       }
     ]
   },
@@ -494,6 +500,12 @@
         "pinned_version": null,
         "runs_on": [],
         "guided": null
+      },
+      {
+        "backend": "edge0",
+        "pinned_version": null,
+        "runs_on": [],
+        "guided": null
       }
     ]
   },
@@ -650,6 +662,12 @@
       },
       {
         "backend": "polystrata",
+        "pinned_version": null,
+        "runs_on": [],
+        "guided": null
+      },
+      {
+        "backend": "edge0",
         "pinned_version": null,
         "runs_on": [],
         "guided": null
@@ -841,6 +859,12 @@
         "pinned_version": "0.1.45-poly.7",
         "runs_on": [],
         "guided": null
+      },
+      {
+        "backend": "edge0",
+        "pinned_version": "0.2.0",
+        "runs_on": [],
+        "guided": null
       }
     ]
   },
@@ -1012,6 +1036,12 @@
       {
         "backend": "polystrata",
         "pinned_version": "0.1.45-poly.7",
+        "runs_on": [],
+        "guided": null
+      },
+      {
+        "backend": "edge0",
+        "pinned_version": "0.2.0",
         "runs_on": [],
         "guided": null
       }
@@ -1200,6 +1230,12 @@
       {
         "backend": "polystrata",
         "pinned_version": "0.1.45-poly.7",
+        "runs_on": [],
+        "guided": null
+      },
+      {
+        "backend": "edge0",
+        "pinned_version": "0.2.0",
         "runs_on": [],
         "guided": null
       }

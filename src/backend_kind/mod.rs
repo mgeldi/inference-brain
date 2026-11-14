@@ -5,7 +5,8 @@
 //! installed build can do (`features`) and the knobs it exposes and the rules that tie them
 //! together (`knobs`; the rows of llama.cpp, NInfer, Strata and PolyStrata are in
 //! `llama_cpp_knobs`, `ninfer_knobs`, `strata_knobs` and `polystrata_knobs`) and what it declares
-//! for the choice of an engine on a machine (`profile`).
+//! for the choice of an engine on a machine (`profile`). Edge0's record is `edge0`, a table of its
+//! own beside the others.
 //!
 //! The fit of a row on the machine is a rule per engine, and the rules are data too:
 //! `fit_rules` declares which flag of each engine states which placement, and the rule with one
@@ -21,6 +22,7 @@
 
 pub(crate) mod artifacts;
 pub(crate) mod capabilities;
+pub(crate) mod edge0;
 pub(crate) mod engine;
 pub(crate) mod features;
 pub(crate) mod fit_rules;
@@ -65,17 +67,22 @@ pub enum BackendKind {
     /// PolyStrata's `strata-poly` engine (single-file MoE models) behind Strata's HTTP server.
     #[serde(rename = "polystrata")]
     PolyStrata,
+    /// Edge0's `edge0-infer serve`, which starts its `edge0-strata` engine (a Strata fork for the
+    /// Edge0 145B and 120B latent-MoE models) and proxies its HTTP API.
+    #[serde(rename = "edge0")]
+    Edge0,
 }
 
 impl BackendKind {
     /// Every kind, in declaration order. A new variant goes here and into [`Self::as_str`].
-    pub const ALL: [Self; 6] = [
+    pub const ALL: [Self; 7] = [
         Self::LlamaCpp,
         Self::Vllm,
         Self::NInfer,
         Self::FreeToken,
         Self::Strata,
         Self::PolyStrata,
+        Self::Edge0,
     ];
 
     pub fn as_str(self) -> &'static str {
@@ -86,6 +93,7 @@ impl BackendKind {
             Self::FreeToken => "freetoken",
             Self::Strata => "strata",
             Self::PolyStrata => "polystrata",
+            Self::Edge0 => "edge0",
         }
     }
 
@@ -120,6 +128,7 @@ mod tests {
             BackendKind::FreeToken => 3,
             BackendKind::Strata => 4,
             BackendKind::PolyStrata => 5,
+            BackendKind::Edge0 => 6,
         }
     }
 

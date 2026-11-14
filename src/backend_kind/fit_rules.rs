@@ -161,6 +161,10 @@ pub(crate) enum FitRule {
     /// Resident, on the card `--gpu` names or the first, while the row states no placement knob
     /// (FreeToken).
     Stream(StreamRule),
+    /// The engine places the model itself and its placement options reach it inside a wrapper
+    /// option the daemon does not read (Edge0's `--strata-arg`, one word each), so no launch of it
+    /// is judged: the fit is `unknown`, never a guess.
+    Unread,
 }
 
 /// The llama.cpp rule, with the weights on the card.

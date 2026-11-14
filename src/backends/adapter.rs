@@ -26,6 +26,7 @@ use std::borrow::Cow;
 use std::path::Path;
 use std::sync::LazyLock;
 
+use super::edge0::Edge0Adapter;
 use super::freetoken::FreeTokenAdapter;
 use super::llama_cpp::LlamaCppAdapter;
 use super::ninfer::NInferAdapter;
@@ -312,6 +313,8 @@ static STRATA: StrataAdapter = StrataAdapter;
 
 static POLYSTRATA: PolyStrataAdapter = PolyStrataAdapter;
 
+static EDGE0: Edge0Adapter = Edge0Adapter;
+
 /// The adapter of `kind`.
 pub(crate) fn adapter(kind: BackendKind) -> &'static dyn EngineAdapter {
     match kind {
@@ -321,6 +324,7 @@ pub(crate) fn adapter(kind: BackendKind) -> &'static dyn EngineAdapter {
         BackendKind::FreeToken => &FREETOKEN,
         BackendKind::Strata => &STRATA,
         BackendKind::PolyStrata => &POLYSTRATA,
+        BackendKind::Edge0 => &EDGE0,
     }
 }
 

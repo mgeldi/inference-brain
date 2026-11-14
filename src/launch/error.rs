@@ -159,6 +159,13 @@ pub(crate) enum LaunchError {
         jit_off: bool,
         cache: PathBuf,
     },
+    /// The engine's own check of the model folder (`edge0-infer inspect`) names required files
+    /// the folder lacks for the launch's options.
+    #[error(
+        "model `{model}`: the model folder is incomplete for this launch; missing: {}",
+        .missing.join(", ")
+    )]
+    ModelIncomplete { model: String, missing: Vec<String> },
     /// A typed knob of the row has no option in the engine, or no spelling the engine reads.
     #[error("model `{model}`: {family} has no option for the typed knob `{field}`")]
     TypedKnobUnsupported {
@@ -232,6 +239,7 @@ impl LaunchError {
             Self::ExecutableMissing { .. } => "executable_missing",
             Self::KernelsNotCached { jit_off: true, .. } => "kernels_jit_off",
             Self::KernelsNotCached { .. } => "kernels_not_cached",
+            Self::ModelIncomplete { .. } => "member_missing",
             _ => "other",
         }
     }
@@ -243,6 +251,7 @@ impl LaunchError {
             Self::Artifact(error) => error.path(),
             Self::ExecutableMissing { program, .. } => Some(program.display().to_string()),
             Self::KernelsNotCached { cache, .. } => Some(cache.display().to_string()),
+            Self::ModelIncomplete { missing, .. } => missing.first().cloned(),
             _ => None,
         }
     }

@@ -890,6 +890,7 @@ TELEMETRY = {
     "ninfer": {"source": "ninfer-request-log", "gap": None},
     "vllm": {"source": None, "gap": NOT_READ},
     "freetoken": {"source": "freetoken-stats", "gap": None},
+    "edge0": {"source": "strata-metrics", "gap": None},
 }
 
 
@@ -903,6 +904,7 @@ FORMATS = {
     "freetoken": "ftw_directory",
     "strata": "gguf_pack",
     "polystrata": "gguf_single",
+    "edge0": "edge0_folder",
 }
 
 
@@ -926,13 +928,16 @@ def support():
             entry("vllm",
                   requirements=["Linux on a 64-bit PC and an NVIDIA graphics card with driver 580 or newer."],
                   limitations=["vLLM has no Windows version of its own; on Windows it runs inside WSL2."]),
-            entry("freetoken", requirements=["Linux on a 64-bit PC and an NVIDIA graphics card with driver 580 or newer."])]
+            entry("freetoken", requirements=["Linux on a 64-bit PC and an NVIDIA graphics card with driver 580 or newer."]),
+            entry("edge0", install=False,
+                  requirements=["Linux on a 64-bit PC, an NVIDIA graphics card and the CUDA 13 toolkit, CMake, Ninja, a C++17 compiler and uv to build Edge0 from its source."],
+                  limitations=["Edge0 publishes no Linux binaries. Build edge0-infer and edge0-strata from the source as its documentation describes, then adopt the edge0-infer program."])]
 
 
 def ranking():
     """The recommendation of the library for this machine: Linux, one NVIDIA card with 32 GiB, 92 GiB of
     system memory, and no measurements (`product::engine_recommendation`, R2-1). Strata and PolyStrata
-    declare the strength this machine can use, NInfer is built for one card, llama.cpp and vLLM are the
+    declare the strength this machine can use, and Edge0 too for its own model folders, NInfer is built for one card, llama.cpp and vLLM are the
     general baseline, FreeToken is frugal. A reason is a strength, a caution is a caveat.
     `engine_recommendation::wire_tests` pins this table to the library."""
     def engine(place, backend, route, reasons, cautions=()):
@@ -941,10 +946,11 @@ def ranking():
     return {"basis": "declared", "engines": [
         engine(1, "strata", "automatic", ["moe_offload"], ["prepared_models"]),
         engine(2, "polystrata", "adopt", ["moe_offload"], ["prepared_models"]),
-        engine(3, "ninfer", "adopt", ["single_card"], ["own_model_format"]),
-        engine(4, "llama-cpp", "automatic", ["reads_most_models"]),
-        engine(5, "vllm", "automatic", ["many_requests"], ["own_model_format"]),
-        engine(6, "freetoken", "automatic", ["frugal"], ["own_model_format"])]}
+        engine(3, "edge0", "adopt", ["moe_offload"], ["own_model_format"]),
+        engine(4, "ninfer", "adopt", ["single_card"], ["own_model_format"]),
+        engine(5, "llama-cpp", "automatic", ["reads_most_models"]),
+        engine(6, "vllm", "automatic", ["many_requests"], ["own_model_format"]),
+        engine(7, "freetoken", "automatic", ["frugal"], ["own_model_format"])]}
 
 
 def pairs():

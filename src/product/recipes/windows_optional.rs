@@ -1,4 +1,5 @@
-//! Pinned portable CUDA packages for PolyStrata and the RTX 5090 port of NInfer on Windows.
+//! Pinned portable CUDA packages for PolyStrata and the RTX 5090 port of NInfer on Windows, and the
+//! pinned-ZIP helpers the Edge0 recipe (`edge0`) shares.
 
 pub(super) use super::notes::{NINFER_MODEL, NINFER_REQUIREMENT, POLY_REQUIREMENT};
 use super::{PcFacts, RecipeError, strata};
@@ -166,18 +167,24 @@ pub(super) fn require_card(
     }
 }
 
-fn total_bytes(parts: &[ArchivePart]) -> Option<u64> {
+pub(super) fn total_bytes(parts: &[ArchivePart]) -> Option<u64> {
     parts.iter().map(|part| part.bytes).sum()
 }
 
-struct Zip {
-    url: &'static str,
-    sha256: &'static str,
-    bytes: u64,
+/// One pinned ZIP (or wheel) download: where, its digest and its size.
+pub(super) struct Zip {
+    pub(super) url: &'static str,
+    pub(super) sha256: &'static str,
+    pub(super) bytes: u64,
 }
 
 impl Zip {
-    fn part(&self, dest: &str, strip_components: usize, include: &[&str]) -> ArchivePart {
+    pub(super) fn part(
+        &self,
+        dest: &str,
+        strip_components: usize,
+        include: &[&str],
+    ) -> ArchivePart {
         ArchivePart {
             url: self.url.into(),
             sha256: self.sha256.into(),

@@ -1,5 +1,5 @@
 //! The backend adapters: one module per server the supervisor can launch (`llama_cpp`, `vllm`,
-//! `ninfer`, `freetoken`, `strata`, `polystrata`). Each turns a catalog row, a preset and a launch
+//! `ninfer`, `freetoken`, `strata`, `polystrata`, `edge0`). Each turns a catalog row, a preset and a launch
 //! request into a `LaunchCommand`, and holds only what is particular to its server. The steps they
 //! share are in `common`; `strata_ple` finds the shard of a split Strata model that holds its
 //! per-layer token-embedding table, and `strata_mtp` keeps a Strata row's draft layers on the line
@@ -19,6 +19,7 @@
 pub(crate) mod adapter;
 pub(crate) mod builds;
 pub(crate) mod common;
+pub(crate) mod edge0;
 pub(crate) mod freetoken;
 pub(crate) mod llama_cpp;
 pub(crate) mod managed;

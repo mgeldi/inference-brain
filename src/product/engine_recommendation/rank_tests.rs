@@ -56,9 +56,10 @@ fn fastest(build: &str, tokens_per_second: f64) -> Reason {
     }
 }
 
-const DECLARED_ON_NVIDIA: [&str; 6] = [
+const DECLARED_ON_NVIDIA: [&str; 7] = [
     "strata",
     "polystrata",
+    "edge0",
     "ninfer",
     "llama-cpp",
     "vllm",
@@ -126,12 +127,13 @@ fn every_engine_is_listed_with_the_way_it_gets_onto_the_pc() {
     assert_eq!(engine(&ranking, "freetoken").route, InstallRoute::Automatic);
     assert_eq!(engine(&ranking, "ninfer").route, InstallRoute::Adopt);
     assert_eq!(engine(&ranking, "polystrata").route, InstallRoute::Adopt);
+    assert_eq!(engine(&ranking, "edge0").route, InstallRoute::Adopt);
     let places = ranking
         .engines
         .iter()
         .map(|engine| engine.place)
         .collect::<Vec<_>>();
-    assert_eq!(places, [1, 2, 3, 4, 5, 6]);
+    assert_eq!(places, [1, 2, 3, 4, 5, 6, 7]);
 }
 
 #[test]
@@ -146,7 +148,8 @@ fn too_little_system_memory_takes_the_offload_engines_off_the_top_and_says_why()
             "vllm",
             "freetoken",
             "strata",
-            "polystrata"
+            "polystrata",
+            "edge0"
         ]
     );
     let strata = engine(&ranking, "strata");
@@ -189,7 +192,7 @@ fn an_amd_card_leaves_the_nvidia_engines_unavailable_and_llama_cpp_on_top() {
         .iter()
         .map(|engine| engine.route.is_available())
         .collect::<Vec<_>>();
-    assert_eq!(usable, [true, true, false, false, false, false]);
+    assert_eq!(usable, [true, true, false, false, false, false, false]);
 }
 
 #[test]
@@ -267,6 +270,7 @@ fn a_measurement_reorders_only_the_engines_it_compared_inside_the_slots_they_hel
         [
             "strata",
             "polystrata",
+            "edge0",
             "ninfer",
             "vllm",
             "llama-cpp",
@@ -306,6 +310,7 @@ fn two_groups_that_share_no_model_do_not_mix_their_shares() {
         [
             "strata",
             "polystrata",
+            "edge0",
             "ninfer",
             "llama-cpp",
             "freetoken",
@@ -327,6 +332,7 @@ fn a_measurement_that_puts_llama_cpp_ahead_of_strata_trades_their_slots_only() {
         [
             "llama-cpp",
             "polystrata",
+            "edge0",
             "ninfer",
             "strata",
             "vllm",

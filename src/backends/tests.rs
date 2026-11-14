@@ -14,6 +14,7 @@ use crate::units::Port;
 
 pub(crate) mod adapter_resolution;
 mod current_slots_path;
+mod edge0_command;
 mod errors;
 #[cfg(all(unix, target_arch = "x86_64"))]
 mod freetoken_gpu_identity;

@@ -307,6 +307,10 @@ pub struct BackendCapabilities {
     /// The tools the engine needs to build a kernel its prebuilt cache lacks, for a start
     /// precondition (`launcher::kernel_jit`). `None` for an engine with no such fallback.
     pub kernel_jit: Option<&'static KernelJit>,
+    /// The engine's own completeness check of the model before a start, run by
+    /// `launcher::validate_launch` before the running model is stopped
+    /// (`launcher::inspect`). `None` for an engine that offers none.
+    pub(crate) inspect: Option<&'static super::edge0::InspectCheck>,
 }
 
 impl BackendCapabilities {
@@ -338,7 +342,7 @@ impl BackendKind {
 }
 
 /// The launch adds no flag of its own.
-const NO_LAUNCH_HOOKS: LaunchHooks = LaunchHooks {
+pub(super) const NO_LAUNCH_HOOKS: LaunchHooks = LaunchHooks {
     slot_cache: None,
     metrics_flag: None,
     request_log: None,
@@ -352,7 +356,7 @@ const LISTEN_HOST_FROM_LAUNCH: ListenSpec = ListenSpec {
 };
 
 /// `--host` and `--port`, and Inference Brain always passes the loopback host.
-const LISTEN_ON_LOOPBACK: ListenSpec = ListenSpec {
+pub(super) const LISTEN_ON_LOOPBACK: ListenSpec = ListenSpec {
     host_flag: "--host",
     port_flag: "--port",
     host: HostPolicy::Fixed("127.0.0.1"),
@@ -405,6 +409,7 @@ const LLAMA_CPP_CAPABILITIES: BackendCapabilities = BackendCapabilities {
     request_fields: &[],
     profile: LLAMA_CPP_PROFILE,
     kernel_jit: None,
+    inspect: None,
 };
 
 /// The lines `llama-server` writes when it is up, and the longest a start may take: a large model
@@ -490,6 +495,7 @@ const VLLM_CAPABILITIES: BackendCapabilities = BackendCapabilities {
     request_fields: VLLM_REQUEST_FIELDS,
     profile: VLLM_PROFILE,
     kernel_jit: None,
+    inspect: None,
 };
 
 /// The vLLM options that are knobs. vLLM's argument parser reads `_` for `-` in a long option, so
@@ -627,6 +633,7 @@ const NINFER_CAPABILITIES: BackendCapabilities = BackendCapabilities {
     request_fields: &[],
     profile: NINFER_PROFILE,
     kernel_jit: None,
+    inspect: None,
 };
 
 /// The request-log schemas NInfer's performance session reads, a union of the numbers the engine
@@ -703,6 +710,7 @@ const FREETOKEN_CAPABILITIES: BackendCapabilities = BackendCapabilities {
     request_fields: &[],
     profile: FREETOKEN_PROFILE,
     kernel_jit: Some(&FREETOKEN_JIT),
+    inspect: None,
 };
 
 /// The FreeToken options that are knobs, as its `argparse` CLI reads them (0.1.3): `--flag value`
@@ -853,6 +861,7 @@ const STRATA_CAPABILITIES: BackendCapabilities = BackendCapabilities {
     request_fields: &[],
     profile: STRATA_PROFILE,
     kernel_jit: None,
+    inspect: None,
 };
 
 pub(super) static STRATA_SPEC: EngineSpec = EngineSpec {
@@ -942,6 +951,7 @@ const POLYSTRATA_CAPABILITIES: BackendCapabilities = BackendCapabilities {
     request_fields: &[],
     profile: POLYSTRATA_PROFILE,
     kernel_jit: None,
+    inspect: None,
 };
 
 /// PolyStrata keeps its own wire and catalog id and runs as the `poly` variant of the Strata family.
@@ -1141,6 +1151,7 @@ mod tests {
         assert!(BackendKind::NInfer.capabilities().process_group);
         assert!(BackendKind::FreeToken.capabilities().process_group);
         assert!(BackendKind::Strata.capabilities().process_group);
+        assert!(BackendKind::Edge0.capabilities().process_group);
     }
 
     #[test]

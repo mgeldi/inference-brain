@@ -433,6 +433,7 @@ fn config_and_key(kind: BackendKind, root: &TempDir) -> (Config, &'static str) {
         BackendKind::Vllm => (super::catalog(root), "vllm-test"),
         BackendKind::NInfer => (super::catalog(root), "ninfer-test"),
         BackendKind::FreeToken => (super::catalog(root), "freetoken-test"),
+        BackendKind::Edge0 => (super::edge0_command::catalog(root), "edge0-test"),
     }
 }
 

@@ -20,6 +20,7 @@ fn every_kind_declares_the_rule_that_judges_its_rows() {
         FitRule::Pack(_) => "pack",
         FitRule::Share(_) => "share",
         FitRule::Stream(_) => "stream",
+        FitRule::Unread => "unread",
     };
     for (kind, rule) in [
         (BackendKind::LlamaCpp, "resident"),
@@ -28,12 +29,13 @@ fn every_kind_declares_the_rule_that_judges_its_rows() {
         (BackendKind::PolyStrata, "pack"),
         (BackendKind::Vllm, "share"),
         (BackendKind::FreeToken, "stream"),
+        (BackendKind::Edge0, "unread"),
     ] {
         assert_eq!(declared(kind), rule, "{kind:?}");
     }
     assert_eq!(
         BackendKind::ALL.len(),
-        6,
+        7,
         "a new kind needs its rule in the table above, and the tests of the rules"
     );
 }

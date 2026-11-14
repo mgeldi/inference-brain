@@ -38,13 +38,14 @@ fn windows(backend: &str, driver: &str) -> Result<InstallPlan, RecipeError> {
 
 /// Each Windows NVIDIA engine: the lowest driver it accepts, the one just below it, and a library
 /// its files must hold (`None` where the recipe names none: NInfer, see the policy section).
-const ENGINES: [(&str, &str, &str, Option<&str>); 6] = [
+const ENGINES: [(&str, &str, &str, Option<&str>); 7] = [
     ("llama-cpp", "615.00", "614.99", Some("cudart64_13.dll")),
     ("polystrata", "580.88", "580.87", Some("cublas64_")),
     ("ninfer", "591.44", "591.43", None),
     ("vllm", "595.58", "595.57", None),
     ("freetoken", "580.88", "580.87", None),
     ("strata", "576.02", "576.01", Some("cublas64_")),
+    ("edge0", "580.88", "580.87", Some("cublas64_")),
 ];
 
 fn parts(source: &InstallSource) -> (Vec<&str>, &[std::path::PathBuf]) {
