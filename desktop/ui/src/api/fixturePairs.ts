@@ -474,7 +474,7 @@ type Commit = 'ample' | 'tight' | 'other_build';
  */
 function card32(commit: Commit, manual: boolean) {
   const swift: Row = {
-    ...row(SWIFT, 'recommended', 'experts_in_memory', CONTEXT, 30570, 47973, commit === 'other_build' ? { ...SWIFT_MEASURED, build: '0.1.55', build_differs: true } : SWIFT_MEASURED),
+    ...row(SWIFT, 'recommended', 'experts_in_memory', CONTEXT, 30570, 50373, commit === 'other_build' ? { ...SWIFT_MEASURED, build: '0.1.55', build_differs: true } : SWIFT_MEASURED),
     ...(commit === 'tight' ? { cautions: COMMIT_TIGHT } : {}),
   };
   const qwen36 = (role: Role) => row(QWEN36, role, 'card', CONTEXT, 19659, null, 'fast');

@@ -117,7 +117,7 @@ describe('the bar of a chosen pair', () => {
 
   it('places the experts of the top pair of the demo PC in its 94 GiB beyond the mark of the card', () => {
     const { machine, lists } = fixturePairs('card32');
-    expect(barOf(lists[0]?.top?.placement ?? null, machine)).toEqual({ gpuGb: 30570 / GB, ramGb: 47973 / GB, scaleGb: (32607 + 95862) / GB, markGb: 32607 / GB });
+    expect(barOf(lists[0]?.top?.placement ?? null, machine)).toEqual({ gpuGb: 30570 / GB, ramGb: 50373 / GB, scaleGb: (32607 + 95862) / GB, markGb: 32607 / GB });
   });
 
   it('places a model on the processor against the system memory', () => {

@@ -7,6 +7,7 @@ use super::synthetic::{
     GIB, PREPARED_TAIL, machine, machine_mib, prepared_file, sharded_file, shipped_offer,
 };
 use super::types::{JudgedOn, PlacementKind, Pool, ProcessorBecause};
+use crate::backend_kind::fit_rules::STRATA_ENGINE_HOST_MIB;
 use crate::launch::estimate::{EstimateInput, FIXED_MIB};
 use crate::launch::projector::ProjectorBytes;
 use crate::product::engine_recommendation::Machine;
@@ -124,7 +125,8 @@ fn a_prepared_model_is_placed_with_its_experts_in_memory_above_its_floor_only() 
         placed.card_mib,
         Some(prepared_card(offer, dense, experts, 16 * GIB))
     );
-    assert_eq!(placed.ram_mib, Some(experts));
+    // system memory holds the experts and the engine's own host part beside them
+    assert_eq!(placed.ram_mib, Some(experts + STRATA_ENGINE_HOST_MIB));
     assert!(
         at(16 * GIB, 47_999).is_none(),
         "system memory is below its threshold"
@@ -157,7 +159,10 @@ fn a_model_in_shards_puts_its_dense_bytes_on_the_card_and_all_the_rest_in_memory
     assert!(dense + table > 16 * GIB * MIB);
     // System memory holds the other shard's experts; the table is read from disk and stands in
     // neither pool.
-    assert_eq!(placed.ram_mib, Some((total - dense - table) / MIB));
+    assert_eq!(
+        placed.ram_mib,
+        Some((total - dense - table) / MIB + STRATA_ENGINE_HOST_MIB)
+    );
 }
 
 #[test]

@@ -292,7 +292,7 @@ fn with_experts(offer: &Offer, kv: KvSize, pools: &Pools, card: u64) -> Option<P
                 offer,
                 context,
                 Some(on_card),
-                Some(expert_mib),
+                Some(expert_mib.saturating_add(engine_host_mib(offer))),
             )
         })
     })
@@ -313,6 +313,24 @@ fn prepared_card_mib(offer: &Offer, pools: &Pools, card: u64, context: u32) -> O
         ..pack_figures(offer, context)?
     };
     pack::card_holds_mib(figures, &memory_of(card, pools.ram_mib))
+}
+
+/// What the engine's own process holds in system memory beside the experts, MiB: Swift 1.5 IQ3_S
+/// was announced with 46.8 GB of system memory (its experts alone) and its Strata process held
+/// 51.7 GB once loaded (RTX 5090, 94 GiB, 2026-11-14), of which the engine's host part is counted
+/// here; the rest is the conversation cache the engine sizes from the free memory. Only a model
+/// whose engine splits the experts over the card and system memory (a prepared model, Edge0's
+/// folder); an engine that states none adds nothing.
+fn engine_host_mib(offer: &Offer) -> u64 {
+    if !splits_experts(offer) {
+        return 0;
+    }
+    offer
+        .backend
+        .capabilities()
+        .fit
+        .engine_host_mib()
+        .unwrap_or(0)
 }
 
 /// What the shared tensors, the allowance and the cache hold on the card at `context`, MiB.
