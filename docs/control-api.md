@@ -126,7 +126,9 @@ combine. Where the daemon read the mappings it publishes the measured figure,
 less `model_memory_mib` less `model_rss_mib`, shown only when all three figures are there and the
 difference is positive. The two are not the same quantity, and the measured one wins where both
 exist: a file's size says what the launch started from, `model_disk_only_mib` says what the engine
-has open and does not hold in RAM right now. The daemon does not publish the arithmetic.
+has open and does not hold in RAM right now. The daemon does not publish the arithmetic. The
+desktop app draws no disk row for an Edge0 row: its folder holds files a launch does not read, and
+its PLE table is read from the disk with direct I/O, which neither figure sees.
 
 The **whole machine's** memory stands in the `host` component of `GET /host` and of
 `GET /dashboard`, read once a publish. `memory_total_mib` is the physical memory visible to the

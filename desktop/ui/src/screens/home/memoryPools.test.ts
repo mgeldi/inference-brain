@@ -183,6 +183,21 @@ describe('the three bars of the memory card', () => {
     expect(pools.mappedMib).toBe((46 * GIB) / MIB);
   });
 
+  it('draws no disk row for Edge0, whose disk table neither source sees (native run 2026-11-14)', async () => {
+    const dashboard = await scene('strata');
+    // The Strata figures with an Edge0 row: the arithmetic would say 8 GiB, the mapping 12.4 GiB,
+    // and Edge0 reads its ~48 GiB PLE table from the disk with direct I/O, outside both.
+    const edge0 = row(dashboard, { engine_family: 'edge0', backend: 'edge0', backend_kind: 'edge0' });
+    const pools = memoryPoolsOf(edge0, gpuMemoryOf(edge0), INSTALLED_MIB);
+    expect(pools.streamedMib).toBeNull();
+    expect(pools.measured).toBe(false);
+    const arithmetic = board(edge0, { model_mapped_mib: null, model_disk_only_mib: null });
+    expect(memoryPoolsOf(arithmetic, gpuMemoryOf(arithmetic), INSTALLED_MIB).streamedMib).toBeNull();
+    // The other bars stand.
+    expect(pools.ram?.modelMib).toBe((48 * GIB) / MIB);
+    expect(pools.fileMib).toBe((85 * GIB) / MIB);
+  });
+
   it('keeps the disk row out for a model whole on the card, whose daemon answers no mapping (AA4)', async () => {
     const dashboard = await scene('resident');
     const pools = memoryPoolsOf(dashboard, gpuMemoryOf(dashboard), INSTALLED_MIB);

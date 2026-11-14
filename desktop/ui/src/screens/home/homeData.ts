@@ -203,8 +203,12 @@ export function memoryPoolsOf(dashboard: Dashboard, gpu: GpuMemory | null, insta
   // the same split, so the two never disagree on the machine's memory.
   const others = usedMib === null || resident === null ? null : Math.max(0, usedMib - resident);
   const ram: RamPool | null = resident === null ? null : { modelMib: resident, othersMib: others, installedMib };
-  const bytes = rowOf(dashboard, dashboard.status.model)?.artifact_bytes ?? null;
+  const running = rowOf(dashboard, dashboard.status.model);
+  const bytes = running?.artifact_bytes ?? null;
   const fileMib = bytes !== null && bytes > 0 ? Math.floor(bytes / BYTES_PER_MIB) : null;
+  if (running !== undefined && NO_DISK_ROW.has(running.engine_family)) {
+    return { ram, usedMib, fileMib, mappedMib: null, measured: false, streamedMib: null };
+  }
   const diskOnly = dashboard.gpu?.model_disk_only_mib ?? null;
   const measured = diskOnly !== null;
   const mappedMib = positive(dashboard.gpu?.model_mapped_mib);
@@ -213,6 +217,15 @@ export function memoryPoolsOf(dashboard: Dashboard, gpu: GpuMemory | null, insta
   const streamedMib = measured ? positiveDifference(diskOnly) : arithmetic;
   return { ram, usedMib, fileMib, mappedMib, measured, streamedMib };
 }
+
+/**
+ * Engines for which neither source of the disk row is true, so the card draws none. Edge0's folder
+ * holds files a launch never reads (the other D/U precision), its card holds a copy of experts its
+ * RAM arena already holds, and its PLE table (`ple-fp8.gguf`, ~48 GiB) is read from the disk with
+ * direct I/O (`ple-io=direct`), which neither the file arithmetic nor a kernel mapping sees: the
+ * arithmetic said 24 GB where ~48 GiB is read from the disk (native run, 2026-11-14).
+ */
+const NO_DISK_ROW: ReadonlySet<string> = new Set(['edge0']);
 
 // --- the context --------------------------------------------------------------------------------
 
