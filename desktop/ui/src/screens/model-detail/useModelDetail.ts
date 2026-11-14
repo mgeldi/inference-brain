@@ -292,7 +292,8 @@ export function useModelDetail(row: ModelRow): ModelDetail {
     factsKnown: read.known,
     facts: read.facts,
     mtpHead,
-    draftLayers: read.facts?.draftLayers ?? false,
+    // While the model runs, what its engine runs with, not what the row would start with now.
+    draftLayers: running ? (dashboard?.status.draft_layers ?? false) : (read.facts?.draftLayers ?? false),
     thinks,
     preset,
     vision,

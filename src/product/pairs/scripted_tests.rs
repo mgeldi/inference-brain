@@ -193,6 +193,8 @@ struct Live {
 struct Inner {
     facts: ProductSnapshot,
     serving: Option<String>,
+    /// What the serving launch says of its draft layers (`serving_draft_layers`).
+    draft_layers: Option<bool>,
     replies: VecDeque<Reply>,
     jobs: HashMap<JobId, Live>,
     queued: Vec<ProductAction>,
@@ -224,6 +226,7 @@ impl Scripted {
             inner: Mutex::new(Inner {
                 facts,
                 serving: None,
+                draft_layers: None,
                 replies: replies.into(),
                 jobs: HashMap::new(),
                 queued: Vec::new(),
@@ -240,6 +243,12 @@ impl Scripted {
 
     pub(super) fn serving_model(self, key: &str) -> Self {
         self.inner.lock_recover().serving = Some(key.to_owned());
+        self
+    }
+
+    /// The serving launch says whether it loads draft layers.
+    pub(super) fn serving_draft_layers_as(self, loads: bool) -> Self {
+        self.inner.lock_recover().draft_layers = Some(loads);
         self
     }
 
@@ -383,6 +392,10 @@ impl SetupDoor for Scripted {
 
     fn serving(&self) -> Option<String> {
         self.inner.lock_recover().serving.clone()
+    }
+
+    fn serving_draft_layers(&self) -> Option<bool> {
+        self.inner.lock_recover().draft_layers
     }
 
     fn pause(&self) {

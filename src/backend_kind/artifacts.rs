@@ -397,7 +397,7 @@ impl ArtifactOption {
         Ok(())
     }
 
-    fn validate_members(&self, path: &str, key: &str) -> Result<(), ArtifactError> {
+    pub(crate) fn validate_members(&self, path: &str, key: &str) -> Result<(), ArtifactError> {
         let root = Path::new(path);
         for member in self.required_members {
             let packed_experts =

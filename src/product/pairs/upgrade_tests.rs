@@ -25,6 +25,9 @@ fn strings(list: &[&str]) -> Vec<String> {
 fn a_row_set_up_before_the_draft_layers_is_behind_and_gets_only_what_it_lacks() {
     let temp = TempDir::new("upgrade-before-mtp");
     let pack = temp.join("m.prepared/pack").display().to_string();
+    for member in ["index.txt", "dense.bin", "native_experts.txt"] {
+        temp.write(format!("m.prepared/pack/{member}"), b"pack");
+    }
     let before = strings(&[
         "--pack",
         &pack,
@@ -84,6 +87,18 @@ fn a_row_set_up_before_the_draft_layers_is_behind_and_gets_only_what_it_lacks() 
     assert_eq!(row_args(&row), merged);
     assert!(behind(&row, offer));
     std::fs::create_dir_all(&rt).unwrap();
+    assert!(
+        behind(&row, offer),
+        "an empty folder is not the draft layers"
+    );
+    for member in ["dense.txt", "dense.bin", "experts.bin"] {
+        std::fs::write(std::path::Path::new(&rt).join(member), b"layer").unwrap();
+    }
+    assert!(
+        behind(&row, offer),
+        "one file missing (draft_vocab.bin): the start leaves --mtp off, so the setup is offered"
+    );
+    std::fs::write(std::path::Path::new(&rt).join("draft_vocab.bin"), b"ids").unwrap();
     assert!(!behind(&row, offer));
 }
 

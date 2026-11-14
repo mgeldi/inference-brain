@@ -86,6 +86,10 @@ impl SetupDoor for CoreDoor {
         self.service.active_model()
     }
 
+    fn serving_draft_layers(&self) -> Option<bool> {
+        self.service.active_draft_layers()
+    }
+
     fn pause(&self) {
         std::thread::sleep(SETUP_POLL);
     }

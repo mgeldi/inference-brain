@@ -186,6 +186,12 @@ pub(crate) struct StatusDto {
     pub state: ProcessState,
     pub model: Option<String>,
     pub preset: Option<String>,
+    /// Whether the running launch's line loads draft layers of their own (Strata's `--mtp`, kept
+    /// only while its folder is complete, `backends::strata_mtp`): what the window says of
+    /// look-ahead for the model that runs, and whether a setup that made those layers restarts it.
+    /// Written only when true.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub draft_layers: bool,
     /// The port clients talk to: the inference gateway's when one fronts the backend.
     pub port: Option<u16>,
     /// The port the backend process listens on.

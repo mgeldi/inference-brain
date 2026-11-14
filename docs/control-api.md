@@ -24,7 +24,7 @@ have made the directory, name a socket of your own.
 
 | Route | Result |
 | --- | --- |
-| `GET /status` | Current model, startup, transition, configuration, recovery, and lease state, and `request_telemetry`: where the model's request figures come from and what the public inference port counted of its requests (see [Request telemetry](#request-telemetry)); `configuration` names the catalog files the daemon runs on (see [The catalog the daemon runs on](#the-catalog-the-daemon-runs-on)) |
+| `GET /status` | Current model, startup, transition, configuration, recovery, and lease state, `draft_layers` (written only when true: the running launch's line loads draft layers of their own, Strata's `--mtp`), and `request_telemetry`: where the model's request figures come from and what the public inference port counted of its requests (see [Request telemetry](#request-telemetry)); `configuration` names the catalog files the daemon runs on (see [The catalog the daemon runs on](#the-catalog-the-daemon-runs-on)) |
 | `GET /models` | Model inventory; every row carries the daemon's [fit verdict](#the-fit-verdict-in-the-model-rows) |
 | `GET /runtime` | Launch facts of the running servers: `primary` and `approval` entries (`state`, `model`, `preset`, `mode`, `backend`, `pid`, `port`, `program`, `args`, and `launch_params`, the common launch options found in `args` by name), and the `slots` (with `slots_error`) of a backend that has them |
 | `GET /dashboard` | Combined status, inventory, runtime, telemetry, GPU and host observations, events, and probe status; see [Dashboard polling](#dashboard-polling) |

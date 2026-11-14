@@ -33,7 +33,7 @@ pub(crate) fn behind(row: &ModelSummary, offer: &Offer) -> bool {
             .peek()
             .is_some_and(|next| next.starts_with("{work}/"));
         let place = args.get(at + 1).map(Path::new);
-        if names_work && !place.is_some_and(|place| place.is_absolute() && place.exists()) {
+        if names_work && !place.is_some_and(|place| ready(offer, option, place)) {
             return true;
         }
     }
@@ -85,6 +85,29 @@ fn work_of(row: &ModelSummary, offer: &Offer) -> Option<PathBuf> {
         }
         Some(path)
     })
+}
+
+/// Whether the place `place` that `option` names is what the launch needs of it: absolute and
+/// there, and for a folder whose engine names the files that make it usable (Strata's `--mtp`:
+/// `backend_kind::artifacts`), each of them a file with bytes in it; the launch leaves an
+/// incomplete draft folder off its line by the same members (`backends::strata_mtp`).
+fn ready(offer: &Offer, option: &str, place: &Path) -> bool {
+    if !place.is_absolute() || !place.exists() {
+        return false;
+    }
+    let Some(rule) = (offer.backend.spec().artifacts.additional.iter())
+        .find(|rule| rule.names.contains(&option))
+    else {
+        return true;
+    };
+    // The launch's own check of the members (a packed pack stands in for its index), and none of
+    // those that are there empty.
+    rule.validate_members(&place.to_string_lossy(), &offer.id)
+        .is_ok()
+        && rule
+            .required_members
+            .iter()
+            .all(|member| std::fs::metadata(place.join(member)).map_or(true, |meta| meta.len() > 0))
 }
 
 /// `now` with every option of `wanted` (the candidate's expanded row arguments) that it does not

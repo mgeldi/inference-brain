@@ -26,6 +26,16 @@ pub(super) fn status_active_model(status: Option<&Value>) -> Option<&str> {
         })
 }
 
+/// Whether the running launch loads draft layers of their own (`draft_layers` of `/status`);
+/// `None` when no process runs or the document does not say.
+pub(super) fn status_draft_layers(status: Option<&Value>) -> Option<bool> {
+    let status = status?;
+    if status.get("state").and_then(Value::as_str) != Some("running") {
+        return None;
+    }
+    status.get("draft_layers").and_then(Value::as_bool)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -45,5 +55,19 @@ mod tests {
             Some("alpha")
         );
         assert_eq!(status_active_model(None), None);
+    }
+
+    #[test]
+    fn the_running_lines_draft_layers_are_read_only_while_it_runs() {
+        let with = json!({ "state": "running", "model": "m", "draft_layers": true });
+        assert_eq!(status_draft_layers(Some(&with)), Some(true));
+        let without = json!({ "state": "running", "model": "m", "draft_layers": false });
+        assert_eq!(status_draft_layers(Some(&without)), Some(false));
+        let stopped = json!({ "state": "stopped", "draft_layers": true });
+        assert_eq!(status_draft_layers(Some(&stopped)), None);
+        assert_eq!(
+            status_draft_layers(Some(&json!({ "state": "running" }))),
+            None
+        );
     }
 }

@@ -422,3 +422,50 @@ fn a_failed_optional_step_is_said_and_restarts_nothing() {
     assert_eq!(progress.optional_failed.as_deref(), Some(words));
     assert_eq!(progress.model, PartState::Done);
 }
+
+/// The model runs without its draft layers although its row names them (the folder was not
+/// complete when it started); the setup makes them and must restart it, since the row does not
+/// change. A launch that says it loads them already is left running.
+#[test]
+fn steps_that_made_draft_layers_restart_a_model_whose_line_lacks_them() {
+    for (loads, restarted) in [(false, true), (true, false)] {
+        let temp = TempDir::new("pairs-chain-prepared-draft");
+        let mut facts = with_engine(&temp);
+        put_files(&facts, &[FILE, "draft.gguf"]);
+        facts
+            .catalog
+            .models
+            .push(crate::product::types::ModelSummary {
+                backend: "strata".to_owned(),
+                fields: json!({ "args": [] }),
+                ..super::synthetic::catalog_row("example-prepared", REPO, FILE, true)
+            });
+        // The candidate's row names a place below the work folder; the row states it, and the
+        // place is not there yet: behind, and nothing for the setup to add to the row.
+        let draft = temp.join("work/draft").display().to_string();
+        facts.catalog.models[0].fields = json!({ "args": ["--draft", draft] });
+        let rest = vec![
+            Reply::done(json!({ "ran": 1, "skipped": 1, "left_out": 0 })),
+            Reply::done(json!({})),
+        ];
+        let door = Scripted::new(facts, rest)
+            .serving_model("example-prepared")
+            .serving_draft_layers_as(loads);
+
+        let mut resolved = prepared();
+        resolved.offer.row_args = vec!["--draft".to_owned(), "{work}/draft".to_owned()];
+        let (result, _) = drive(&door, &resolved);
+
+        assert!(result.is_ok(), "{result:?}");
+        let expected: &[&str] = if restarted {
+            &["prepare_model", "control"]
+        } else {
+            &["prepare_model"]
+        };
+        assert_eq!(
+            door.names(),
+            expected,
+            "running line loads draft layers: {loads}"
+        );
+    }
+}

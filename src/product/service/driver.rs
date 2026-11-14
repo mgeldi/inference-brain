@@ -62,6 +62,12 @@ impl ProductService {
         status_active_model(snapshot.status.as_ref()).map(str::to_owned)
     }
 
+    /// Whether the launch that serves loads draft layers of their own, as `/status` says it.
+    pub(crate) fn active_draft_layers(&self) -> Option<bool> {
+        let snapshot = self.inner.snapshot.lock_recover();
+        super::active_model::status_draft_layers(snapshot.status.as_ref())
+    }
+
     /// The candidate a request names among the shipped and the machine's own, checked for the place
     /// and the memory (context) it asks.
     pub(crate) fn resolve_pair(&self, request: &PairSetupRequest) -> Result<Resolved, SetupError> {

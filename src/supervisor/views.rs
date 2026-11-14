@@ -368,6 +368,9 @@ impl Supervisor {
             },
             model: self.primary.model.clone(),
             preset: self.current_preset.clone(),
+            draft_layers: self.primary.is_running()
+                && (self.primary.launch.as_ref())
+                    .is_some_and(|command| command.args.iter().any(|arg| arg == "--mtp")),
             port: self.current_public_port().map(Port::get),
             backend_port: self.primary.backend_port.map(Port::get),
             hibernation: self.sleep.status(),

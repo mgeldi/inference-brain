@@ -39,6 +39,9 @@ pub(crate) trait SetupDoor: Send + Sync {
     fn facts(&self) -> ProductSnapshot;
     /// The catalog key of the model the daemon serves or loads, if any.
     fn serving(&self) -> Option<String>;
+    /// Whether the launch that serves loads draft layers of their own (`/status` `draft_layers`);
+    /// `None` when nothing serves or the daemon does not say.
+    fn serving_draft_layers(&self) -> Option<bool>;
     /// Waits between two looks at a sub-job (a quarter of a second in production).
     fn pause(&self);
 }

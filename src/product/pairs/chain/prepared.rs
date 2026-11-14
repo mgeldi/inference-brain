@@ -83,6 +83,14 @@ impl Chain<'_> {
         };
         let job = self.sub(part, FailBecause::Prepare, action)?;
         self.note_optional(&job);
+        // Steps that ran made files the row names (the draft layers); a launch that started before
+        // them does not load them, so the model that runs is restarted unless it says it does.
+        let ran = (job.result.as_ref())
+            .and_then(|result| result.get("ran"))
+            .and_then(serde_json::Value::as_u64)
+            .is_some_and(|ran| ran > 0);
+        let made = ran && self.progress.optional_failed.is_none();
+        self.edited = made && self.door.serving_draft_layers() != Some(true);
         let model = model_target(&facts.paths, &offer.repo, &offer.file)
             .map_err(|error| self.fail(part, FailBecause::AddRow, error.to_string()))?;
         let card_mib = Pools::of(&Machine::of(&facts.hardware)).card_mib;
@@ -97,7 +105,7 @@ impl Chain<'_> {
             };
             self.sub(part, FailBecause::AddRow, action)?;
             // A restart brings what the steps made; after a failed optional step it brings nothing.
-            self.edited = self.progress.optional_failed.is_none();
+            self.edited |= self.progress.optional_failed.is_none();
         }
         self.settle(part, PartState::Done);
         Ok(row.key)

@@ -29,6 +29,9 @@ impl SetupDoor for Panicking {
     fn serving(&self) -> Option<String> {
         None
     }
+    fn serving_draft_layers(&self) -> Option<bool> {
+        None
+    }
     fn pause(&self) {}
 }
 

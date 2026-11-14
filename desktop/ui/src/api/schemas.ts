@@ -287,6 +287,8 @@ export const StatusSchema = z.object({
   state: word(PROCESS_STATES),
   model: maybe(str),
   preset: maybe(str),
+  /** The running launch's line loads draft layers (Strata's `--mtp`); written only when true. */
+  draft_layers: z.boolean().optional().default(false),
   port: maybe(num),
   backend_port: maybe(num),
   hibernation: section(HibernationSchema),
