@@ -36,6 +36,7 @@ use crate::product::gguf_py::{self, GgufPyError};
 use crate::product::jobs::JobHandle;
 pub(super) use crate::product::pairs::marker_of;
 use crate::product::pairs::{ExpandError, Offer, PrepareNeed, Run, places, runs, step_done};
+use crate::product::types::JobStage;
 use serde_json::json;
 use std::ffi::OsStr;
 use std::path::{Path, PathBuf};
@@ -359,6 +360,10 @@ fn run_step(
     };
     let marker = marker_of(&run.makes);
     remove_stale(&run.makes).map_err(files(&run.makes))?;
+    if run.download_bytes.is_none() {
+        // The bar of a step that fetched before is over: this one prepares and shows no bytes.
+        job.running(JobStage::Preparing, format!("Preparing with {}", run.tool));
+    }
     if let Some(check) = python.before_step.filter(|_| run.gguf_py) {
         check(log)?;
     }

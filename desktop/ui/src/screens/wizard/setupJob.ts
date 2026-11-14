@@ -195,6 +195,9 @@ function runningWords(i18n: I18n, part: SetupPartId, job: JobSnapshot): { readon
       return { status: t(part === 'engine' ? 'wizard.recommend.progress.testing' : 'wizard.recommend.progress.checking'), percent: null };
     case 'publishing':
       return { status: t(part === 'engine' ? 'wizard.recommend.progress.installing' : 'wizard.recommend.progress.adding'), percent: null };
+    case 'preparing':
+      // A tool turns the downloaded files into what the engine reads: no bytes, no rate, no time left.
+      return { status: t('wizard.recommend.progress.preparing'), percent: null };
     default:
       return { status: t('wizard.recommend.progress.working'), percent: null };
   }

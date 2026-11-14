@@ -452,6 +452,9 @@ pub enum JobStage {
     Installing,
     Validating,
     Publishing,
+    /// A tool of the engine's runtime turns a downloaded model into what the engine reads (a prepare
+    /// step that fetches nothing): no bytes, no rate, no time left.
+    Preparing,
     Complete,
 }
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]

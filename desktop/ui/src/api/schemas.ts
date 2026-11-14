@@ -121,6 +121,7 @@ export const JOB_STAGES = [
   'installing',
   'validating',
   'publishing',
+  'preparing',
   'complete',
 ] as const;
 export const JOB_STATUSES = ['queued', 'running', 'succeeded', 'failed', 'cancelled'] as const;

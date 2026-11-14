@@ -166,6 +166,7 @@ export const recommendDe: Catalog['wizard']['recommend'] = {
     testing: 'Engine wird getestet',
     adding: 'Modell wird hinzugefügt',
     starting: 'Wird gestartet',
+    preparing: 'Wird aufbereitet …',
     engineDone: '{engine} {version} · installiert',
     engineDoneNoVersion: '{engine} · installiert',
     engineHere: '{engine} {version} · schon installiert',
