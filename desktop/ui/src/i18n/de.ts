@@ -789,6 +789,10 @@ export const de: Catalog = {
       title: 'Noch keine Engine bekannt',
       body: 'Der Hintergrunddienst hat für dieses System keine Engine gemeldet.',
     },
+    noOffer: {
+      title: 'Kein Modell im Angebot',
+      body: 'Für {engine} bietet Inference Brain auf diesem PC kein Modell zum Herunterladen an. Ein Modell dafür wird unter „Modelle“ mit „Modell hinzufügen“ selbst eingetragen.',
+    },
     family: {
       llama: { name: 'llama.cpp', desc: 'GGUF, GPU und Arbeitsspeicher gemischt' },
       strata: { name: 'Strata', desc: 'Sehr große MoE-Modelle mit Auslagerung' },

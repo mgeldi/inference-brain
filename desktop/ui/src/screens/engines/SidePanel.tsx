@@ -4,6 +4,9 @@
 // Windows shows its guided steps.
 import type { JobSnapshot, ProductSnapshot } from '../../api';
 import type { BuildSwitch } from '../../api/engines';
+import { Note } from '../../components/ui/Note';
+import { useI18n } from '../../i18n/react';
+import { hasTopPair, pairsOfEngine } from '../wizard/pairs';
 import { BuildCard } from './BuildCard';
 import { GuidedCard } from './GuidedCard';
 import { MissingCard } from './MissingCard';
@@ -37,6 +40,11 @@ interface SidePanelProps {
 }
 
 export function SidePanel({ row, overview, product, family, engine, job, onOffers, offersState, engineName, onRepair, onSwitch, onCheckAgain, onCancel, onInstall, onAdopt, onRemove, onMove }: SidePanelProps) {
+  const { t } = useI18n();
+  // An engine the library offers no model for on this PC is installed by a button like the others;
+  // that nothing then sets a model up for it by a button is said before anyone installs it. Only
+  // beside a recommendation the library made: with none at all, nothing is known of any engine.
+  const noOffer = row !== null && hasTopPair(product) && pairsOfEngine(product, row.kind === 'build' ? row.runtime.backend : row.backend).length === 0;
   const builds = overview.families.flatMap((entry) => entry.rows.filter((candidate): candidate is Build => candidate.kind === 'build'));
   return (
     <div className="grid min-w-0 gap-(--ib-gap) [@media(min-height:1000px)]:sticky [@media(min-height:1000px)]:top-0">
@@ -47,6 +55,11 @@ export function SidePanel({ row, overview, product, family, engine, job, onOffer
       ) : (
         <MissingCard row={row} engine={engine} job={job} onCancel={onCancel} onInstall={onInstall} onAdopt={onAdopt} />
       )}
+      {noOffer ? (
+        <Note lead={t('engines.noOffer.title')}>
+          {t('engines.noOffer.body', { engine })}
+        </Note>
+      ) : null}
       <VersionsCard system={overview.system} offers={overview.offersEnabled} state={offersState} engineName={engineName} onOffers={onOffers} />
     </div>
   );

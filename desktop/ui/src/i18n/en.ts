@@ -794,6 +794,10 @@ export const en = {
       title: 'No engine is known yet',
       body: 'The background service has not listed any engine for this system.',
     },
+    noOffer: {
+      title: 'No model on offer',
+      body: 'Inference Brain offers no model to download for {engine} on this PC. A model for it is added by hand under “Models” with “Add model”.',
+    },
     family: {
       llama: { name: 'llama.cpp', desc: 'GGUF, GPU and system memory mixed' },
       strata: { name: 'Strata', desc: 'Very large MoE models with offloading' },
