@@ -1275,23 +1275,6 @@ fn remove_backend_table(text: &str, id: &str) -> Result<Option<String>, CatalogE
         .map_err(CatalogError::TomlWrite)
 }
 
-fn status_active_model(status: Option<&serde_json::Value>) -> Option<&str> {
-    let status = status?;
-    status
-        .get("current_model")
-        .and_then(serde_json::Value::as_str)
-        .or_else(|| {
-            status
-                .pointer("/active_model/key")
-                .and_then(serde_json::Value::as_str)
-        })
-        .or_else(|| {
-            status
-                .pointer("/model/key")
-                .and_then(serde_json::Value::as_str)
-        })
-}
-
 fn remove_artifact_explicitly(path: &Path) -> Result<(), ProductError> {
     let metadata =
         std::fs::symlink_metadata(path).map_err(|source| ProductError::InspectArtifact {
@@ -1837,6 +1820,8 @@ args = []
 }
 
 mod actions;
+mod active_model;
+use active_model::status_active_model;
 #[cfg(all(test, unix))]
 mod archive_model_tests;
 mod archiving;
