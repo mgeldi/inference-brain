@@ -584,7 +584,7 @@ fn check_steps(name: &str, candidate: &Candidate) -> Result<(), PairsError> {
                 value: text.clone(),
             });
         }
-        if let Some(word) = unknown_word(text, candidate.extra.len(), field == "row_args") {
+        if let Some(word) = unknown_word(text, candidate.extra.len(), field) {
             return Err(PairsError::Placeholder {
                 name: name.to_owned(),
                 field: field.to_owned(),
@@ -595,6 +595,14 @@ fn check_steps(name: &str, candidate: &Candidate) -> Result<(), PairsError> {
     }
     if candidate.prepare.is_empty() {
         return Ok(());
+    }
+    // A required step after an optional one could need what the optional one did not make.
+    let first_optional = candidate.prepare.iter().position(|step| step.optional);
+    if first_optional.is_some_and(|at| candidate.prepare.iter().skip(at).any(|step| !step.optional))
+    {
+        return Err(PairsError::RequiredAfterOptional {
+            name: name.to_owned(),
+        });
     }
     for (field, stated) in [
         ("floor", candidate.floor.is_some()),

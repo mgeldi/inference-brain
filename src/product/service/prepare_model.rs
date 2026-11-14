@@ -9,6 +9,10 @@
 //! is written, atomically, only after the tool succeeded and made the file, so a run that was
 //! aborted or timed out leaves a file that is removed and made again, not one that counts.
 //!
+//! An optional step (`CandidatePrepare::optional`, they come last) that fails, or whose need
+//! cannot be fetched, does not fail the preparation: the log says so, it and the optional steps
+//! after it are left undone, and the next run asks them again. A cancel stays a cancel.
+//!
 //! A step gets the app's environment less the variables in [`REMOVED`], with which Strata's tools
 //! would read another gguf-py, another revision or source of the MTP layers, or skip the check of
 //! their digests: what a tool reads of these is what the product sets.
@@ -17,8 +21,8 @@
 //! `product::gguf_py`, pinned, and its steps get `STRATA_GGUF_PY` set to it. The setup fetches it
 //! before the model download (`ProductAction::FetchPrepareNeeds`, [`ProductService::fetch_needs`]),
 //! so that a missing need ends the setup before many gigabytes are taken; the preparation checks it
-//! again before every step that runs (a step may take an hour, and what Python imports must be the
-//! pinned bytes when it starts) and fetches it when it is gone or changed, in the job's log.
+//! again before every step that needs it (a step may take an hour, and what Python imports must be
+//! the pinned bytes when it starts) and fetches it when it is gone or changed, in the job's log.
 
 use super::ProductService;
 use super::actions::ActionResult;
@@ -112,6 +116,8 @@ struct Plan {
     runs: Vec<Run>,
     /// Whether a step needs llama.cpp's gguf-py.
     gguf_py: bool,
+    /// Whether a required step needs it, so that it is fetched before the first step.
+    gguf_py_first: bool,
 }
 
 impl ProductService {
@@ -119,7 +125,7 @@ impl ProductService {
     pub(super) fn prepare(&self, pair: &str, runtime: &str, job: &JobHandle) -> ActionResult {
         let plan = self.plan(pair, runtime).map_err(failed)?;
         let paths = &self.inner.paths;
-        let gguf_py = (plan.gguf_py)
+        let gguf_py = (plan.gguf_py_first)
             .then(|| ToolLog::open(job).map(|log| gguf_py::ensure(paths, job, Some(&log))))
             .transpose()
             .map_err(|error| failed(error.into()))?
@@ -133,11 +139,14 @@ impl ProductService {
             env: &env,
             before_step: plan.gguf_py.then_some(&again),
         };
-        let (ran, skipped) =
+        let done =
             prepare(&python, &plan.runtime_dir, &plan.work, &plan.runs, job).map_err(failed)?;
+        let (ran, skipped, left) = (done.ran, done.skipped, done.left_out);
         Ok((
-            json!({"ran": ran, "skipped": skipped}),
-            format!("Prepared the model: {ran} steps run, {skipped} already done"),
+            json!({"ran": ran, "skipped": skipped, "left_out": left}),
+            format!(
+                "Prepared the model: {ran} steps run, {skipped} already done, {left} optional left out"
+            ),
         ))
     }
 
@@ -196,13 +205,14 @@ impl ProductService {
             .ok_or_else(|| PrepareError::NoRuntimeDirectory { id: runtime.into() })?;
         let model = model_target(paths, &offer.repo, &offer.file)
             .map_err(|error| PrepareError::Model(error.to_string()))?;
-        let places = places(offer, &model);
+        let places = places(offer, &model).with_runtime(&runtime_dir);
         Ok(Plan {
             program: registration.program.clone(),
-            runtime_dir,
             work: places.work().to_path_buf(),
             runs: runs(offer, &places)?,
-            gguf_py: offer.needs(PrepareNeed::GgufPy),
+            runtime_dir,
+            gguf_py: offer.any_step_needs(PrepareNeed::GgufPy),
+            gguf_py_first: offer.needs(PrepareNeed::GgufPy),
         })
     }
 }
@@ -244,63 +254,116 @@ pub(super) struct Interpreter<'a> {
     pub(super) before_step: Option<BeforeStep<'a>>,
 }
 
-/// Runs the steps of `runs` in order with `python` and returns how many ran and how many were
-/// already done. A step stops the preparation when its tool fails or does not make its file.
+/// What a preparation did: the steps it ran, the steps an earlier run had done, and the optional
+/// steps it left undone after one of them failed.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) struct Prepared {
+    pub(super) ran: usize,
+    pub(super) skipped: usize,
+    pub(super) left_out: usize,
+}
+
+/// Runs the steps of `runs` in order with `python`. A required step stops the preparation when
+/// its tool fails or does not make its file; an optional one that fails ends the optional steps.
 pub(super) fn prepare(
     python: &Interpreter<'_>,
     runtime_dir: &Path,
     work: &Path,
     runs: &[Run],
     job: &JobHandle,
-) -> Result<(usize, usize), PrepareError> {
-    let files = |step, path: &Path| {
+) -> Result<Prepared, PrepareError> {
+    std::fs::create_dir_all(work).map_err(|source| PrepareError::Files {
+        step: 0,
+        path: work.to_path_buf(),
+        source,
+    })?;
+    let log = ToolLog::open(job)?;
+    let mut done = Prepared {
+        ran: 0,
+        skipped: 0,
+        left_out: 0,
+    };
+    for (index, run) in runs.iter().enumerate() {
+        let step = index + 1;
+        if run.makes.exists() && marker_of(&run.makes).exists() {
+            done.skipped += 1;
+            continue;
+        }
+        match run_step(python, runtime_dir, (step, run), &log, job) {
+            Ok(()) => done.ran += 1,
+            Err(error) if run.optional && !cancelled(&error) => {
+                log.note(&format!(
+                    "step {step} ({}) is optional and failed: {error}. The model is ready without it \
+                     and the optional steps after it; the next setup asks them again.",
+                    run.tool
+                ));
+                done.left_out = runs.len() - index;
+                break;
+            }
+            Err(error) => return Err(error),
+        }
+    }
+    Ok(done)
+}
+
+/// Whether `error` is a cancel, which no optional step swallows.
+fn cancelled(error: &PrepareError) -> bool {
+    matches!(
+        error,
+        PrepareError::Step {
+            source: ArchiveError::Cancelled(_),
+            ..
+        } | PrepareError::Need(GgufPyError::Cancelled(_))
+    )
+}
+
+/// Step `step` of the preparation: what an earlier run left of it is removed, its need is checked,
+/// its tool runs, and its marker is written once it made its file.
+fn run_step(
+    python: &Interpreter<'_>,
+    runtime_dir: &Path,
+    (step, run): (usize, &Run),
+    log: &ToolLog,
+    job: &JobHandle,
+) -> Result<(), PrepareError> {
+    let files = |path: &Path| {
         let path = path.to_path_buf();
         move |source| PrepareError::Files { step, path, source }
     };
-    std::fs::create_dir_all(work).map_err(files(0, work))?;
-    let log = ToolLog::open(job)?;
-    let mut skipped = 0;
-    for (index, run) in runs.iter().enumerate() {
-        let step = index + 1;
-        let marker = marker_of(&run.makes);
-        if run.makes.exists() && marker.exists() {
-            skipped += 1;
-            continue;
-        }
-        remove_stale(&run.makes).map_err(files(step, &run.makes))?;
-        if let Some(check) = python.before_step {
-            check(&log)?;
-        }
-        let tool = tool_path(step, runtime_dir, &run.tool)?;
-        let mut args = python
-            .flags
-            .iter()
-            .map(|flag| (*flag).to_owned())
-            .collect::<Vec<_>>();
-        args.push(tool.to_string_lossy().into_owned());
-        args.extend(run.args.iter().cloned());
-        let tool = Tool {
-            path: python.program,
-            args: &args,
-            timeout: STEP_DEADLINE,
-            env: python.env,
-        };
-        log.run_tool(&tool, job)
-            .map_err(|source| PrepareError::Step {
-                step,
-                tool: run.tool.clone(),
-                source,
-            })?;
-        if !run.makes.exists() {
-            return Err(PrepareError::MakesMissing {
-                step,
-                tool: run.tool.clone(),
-                path: run.makes.clone(),
-            });
-        }
-        write_atomic(&marker, b"done\n", Mode::Private).map_err(files(step, &marker))?;
+    let marker = marker_of(&run.makes);
+    remove_stale(&run.makes).map_err(files(&run.makes))?;
+    if let Some(check) = python.before_step.filter(|_| run.gguf_py) {
+        check(log)?;
     }
-    Ok((runs.len() - skipped, skipped))
+    let tool = tool_path(step, runtime_dir, &run.tool)?;
+    let mut args = python
+        .flags
+        .iter()
+        .map(|flag| (*flag).to_owned())
+        .collect::<Vec<_>>();
+    args.push(tool.to_string_lossy().into_owned());
+    args.extend(run.args.iter().cloned());
+    let tool = Tool {
+        path: python.program,
+        args: &args,
+        timeout: STEP_DEADLINE,
+        env: python.env,
+    };
+    log.run_tool(&tool, job)
+        .map_err(|source| PrepareError::Step {
+            step,
+            tool: run.tool.clone(),
+            source,
+        })?;
+    if !run.makes.exists() {
+        return Err(PrepareError::MakesMissing {
+            step,
+            tool: run.tool.clone(),
+            path: run.makes.clone(),
+        });
+    }
+    write_atomic(&marker, b"done\n", Mode::Private).map_err(files(&marker))?;
+    Ok(())
 }
 
 /// The file that says the tool finished: `<makes>.done`.

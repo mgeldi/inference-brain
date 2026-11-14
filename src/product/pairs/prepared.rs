@@ -15,6 +15,10 @@ pub(crate) struct Run {
     pub(crate) tool: String,
     pub(crate) args: Vec<String>,
     pub(crate) makes: PathBuf,
+    /// The model is ready without this step (`CandidatePrepare::optional`).
+    pub(crate) optional: bool,
+    /// The step imports llama.cpp's gguf-py, checked right before it starts.
+    pub(crate) gguf_py: bool,
 }
 
 /// A placeholder that has no place, or a place that is not text.
@@ -26,7 +30,8 @@ pub(crate) enum ExpandError {
     NotText { path: PathBuf },
 }
 
-/// The places a candidate's text names: `{model}`, `{work}`, `{extraN}` and, in a row, `{reserve}`.
+/// The places a candidate's text names: `{model}`, `{work}`, `{extraN}`, in a row `{reserve}`, and
+/// in a step's arguments `{runtime}`, the folder of the engine's runtime (its `data/` files).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct Places {
     model: PathBuf,
@@ -34,12 +39,22 @@ pub(crate) struct Places {
     extras: Vec<PathBuf>,
     /// The engine's memory reserve on the largest card, in MiB, where the card is known.
     reserve: Option<u64>,
+    /// The runtime's folder, where the steps run.
+    runtime: Option<PathBuf>,
 }
 
 impl Places {
     /// The folder the preparation works in.
     pub(crate) fn work(&self) -> &Path {
         &self.work
+    }
+
+    /// These places with the runtime's folder, for the steps that run there.
+    pub(crate) fn with_runtime(self, runtime: &Path) -> Self {
+        Self {
+            runtime: Some(runtime.to_path_buf()),
+            ..self
+        }
     }
 
     fn value(&self, word: &str) -> Result<String, ExpandError> {
@@ -50,6 +65,7 @@ impl Places {
             "model" => &self.model,
             "work" => &self.work,
             "reserve" => return self.reserve.map(|mib| mib.to_string()).ok_or_else(unknown),
+            "runtime" => self.runtime.as_ref().ok_or_else(unknown)?,
             _ => self
                 .extras
                 .get(extra_index(word).ok_or_else(unknown)?)
@@ -90,6 +106,7 @@ pub(crate) fn places(offer: &Offer, model: &Path) -> Places {
             })
             .collect(),
         reserve: None,
+        runtime: None,
     }
 }
 
@@ -111,13 +128,16 @@ pub(crate) fn expand(text: &str, places: &Places) -> Result<String, ExpandError>
 }
 
 /// The first placeholder of `text` that a candidate with `extras` extra files cannot fill, asked
-/// of `expand` itself; `reserve` says whether the text is a row's.
-pub(super) fn unknown_word(text: &str, extras: usize, reserve: bool) -> Option<String> {
+/// of `expand` itself; `field` is where the text stands: `row_args` may name `{reserve}`, and
+/// `prepare.args` `{runtime}`.
+pub(super) fn unknown_word(text: &str, extras: usize, field: &str) -> Option<String> {
+    let (reserve, runtime) = (field == "row_args", field == "prepare.args");
     let dummy = Places {
         model: PathBuf::new(),
         work: PathBuf::new(),
         extras: vec![PathBuf::new(); extras],
         reserve: reserve.then_some(0),
+        runtime: runtime.then(PathBuf::new),
     };
     match expand(text, &dummy) {
         Err(ExpandError::Unknown { word }) => Some(word),
@@ -139,6 +159,8 @@ pub(crate) fn runs(offer: &Offer, places: &Places) -> Result<Vec<Run>, ExpandErr
                     .map(|arg| expand(arg, places))
                     .collect::<Result<_, _>>()?,
                 makes: PathBuf::from(expand(&step.makes, places)?),
+                optional: step.optional,
+                gguf_py: step.needs.contains(&super::candidate::PrepareNeed::GgufPy),
             })
         })
         .collect()

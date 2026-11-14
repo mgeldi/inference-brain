@@ -87,8 +87,14 @@ impl Offer {
         !self.prepare.is_empty()
     }
 
-    /// Whether a preparation step needs `need`, which the product fetches before the download.
+    /// Whether a required preparation step needs `need`, which the product fetches before the
+    /// download. An optional step's needs are fetched right before it, and their failure is its own.
     pub(crate) fn needs(&self, need: PrepareNeed) -> bool {
+        (self.prepare.iter()).any(|step| !step.optional && step.needs.contains(&need))
+    }
+
+    /// Whether any preparation step, optional ones included, needs `need`.
+    pub(crate) fn any_step_needs(&self, need: PrepareNeed) -> bool {
         self.prepare.iter().any(|step| step.needs.contains(&need))
     }
 

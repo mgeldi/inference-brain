@@ -102,6 +102,8 @@ impl ProductService {
             ],
             // The file the engine opens first: the step is done when the folder holds it.
             makes: folder.join("vocab.json"),
+            optional: false,
+            gguf_py: false,
         };
         let python = Interpreter {
             program: &registration.program,

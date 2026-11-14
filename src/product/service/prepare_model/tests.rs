@@ -4,7 +4,7 @@
 //! with success when given a filter that matches nothing and with failure on an unknown flag.
 
 use super::super::{PersistedState, ProductService, storage};
-use super::{Interpreter, PrepareError, REMOVED, environment, marker_of, prepare};
+use super::{Interpreter, PrepareError, Prepared, REMOVED, environment, marker_of, prepare};
 use crate::product::fetch::range_server_tests::{Behavior, RangeServer};
 use crate::product::gguf_py::{Pinned, UseSource};
 use crate::product::jobs::{JobHandle, JobStore};
@@ -46,6 +46,8 @@ impl Fixture {
             tool: tool.to_owned(),
             args: args.iter().map(|arg| (*arg).to_owned()).collect(),
             makes: self.work().join(makes),
+            optional: false,
+            gguf_py: true,
         }
     }
 
@@ -62,6 +64,7 @@ impl Fixture {
             before_step: None,
         };
         prepare(&python, &self.runtime(), &self.work(), runs, &self.job)
+            .map(|done| (done.ran, done.skipped))
     }
 }
 
@@ -124,6 +127,54 @@ fn a_failing_tool_names_its_step_and_stops() {
         panic!("not a step failure: {error}");
     };
     assert_eq!((*step, tool.as_str()), (1, "tools/two.py"));
+}
+
+/// An optional step that fails (the draft layers of a Strata model) leaves the model ready: it
+/// and the optional steps after it are left out, the log says so, and nothing is an error.
+#[test]
+fn a_failing_optional_step_leaves_the_model_ready_without_it_and_the_rest() {
+    let fixture = Fixture::new("prepare-optional");
+    let done = fixture.run("tools/pack.py", &[], "pack");
+    std::fs::create_dir_all(fixture.work()).unwrap();
+    std::fs::write(&done.makes, b"pack").unwrap();
+    std::fs::write(
+        marker_of(&done.makes),
+        b"done
+",
+    )
+    .unwrap();
+    let optional = |tool: &str, makes: &str| Run {
+        optional: true,
+        ..fixture.run(&fixture.tool(tool), &["--no-such-flag"], makes)
+    };
+    let runs = [
+        done,
+        optional("mtp_fetch.py", "mtp/a"),
+        optional("mtp_rt.py", "mtp/b"),
+    ];
+    let python = Interpreter {
+        program: &this_binary(),
+        flags: &[],
+        env: &[],
+        before_step: None,
+    };
+    let prepared = prepare(
+        &python,
+        &fixture.runtime(),
+        &fixture.work(),
+        &runs,
+        &fixture.job,
+    )
+    .expect("an optional failure is no error");
+    assert_eq!(
+        prepared,
+        Prepared {
+            ran: 0,
+            skipped: 1,
+            left_out: 2
+        }
+    );
+    assert!(!marker_of(&fixture.work().join("mtp/a")).exists());
 }
 
 #[test]

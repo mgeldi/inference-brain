@@ -86,9 +86,15 @@ pub(crate) struct CandidatePrepare {
     pub(crate) args: Vec<String>,
     pub(crate) makes: String,
     /// What the step needs that no runtime the product installs carries, and that the product
-    /// fetches itself before anything else of the setup (`product::gguf_py`).
+    /// fetches itself (`product::gguf_py`): before anything else of the setup for a required step,
+    /// right before the step for an optional one.
     #[serde(default)]
     pub(crate) needs: Vec<PrepareNeed>,
+    /// A step the model runs without: when it fails, it and the optional steps after it are left
+    /// undone and the model is ready all the same; a row argument that names its files falls back
+    /// at the start (Strata's draft layers, `backends::strata_mtp`). Optional steps come last.
+    #[serde(default)]
+    pub(crate) optional: bool,
 }
 
 /// Something a preparation tool needs beside the engine's runtime.

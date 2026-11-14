@@ -175,10 +175,25 @@ fn the_reserve_of_the_card_is_a_placeholder_of_the_row_only() {
         row_fields(&offer_with, &places, None),
         Err(ExpandError::Unknown { .. })
     ));
-    assert_eq!(unknown_word("{reserve}", 0, true), None);
+    assert_eq!(unknown_word("{reserve}", 0, "row_args"), None);
     assert_eq!(
-        unknown_word("{reserve}", 0, false),
+        unknown_word("{reserve}", 0, "prepare.args"),
         Some("reserve".to_owned())
+    );
+    // The runtime's folder is a step's place only: a row never names it.
+    assert_eq!(
+        unknown_word("{runtime}/data/x.bin", 0, "prepare.args"),
+        None
+    );
+    assert_eq!(
+        unknown_word("{runtime}/data/x.bin", 0, "row_args"),
+        Some("runtime".to_owned())
+    );
+    let runtime = std::path::Path::new("/runtime");
+    let filled = here(&offer).with_runtime(runtime);
+    assert_eq!(
+        crate::product::pairs::prepared::expand("{runtime}/data/v.bin", &filled),
+        Ok(format!("{}/data/v.bin", runtime.display()))
     );
     assert_eq!(
         row_fields(&offer, &here(&offer), None),

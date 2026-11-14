@@ -454,6 +454,45 @@ fn a_tool_outside_tools_and_an_unknown_placeholder_are_refused() {
     }
 }
 
+/// An optional step comes after the required ones, may name the runtime's folder in its arguments,
+/// and a row may not: `{runtime}` is a step's place only.
+#[test]
+fn optional_steps_come_last_and_only_a_step_names_the_runtime() {
+    let step = |optional: bool, makes: &str| {
+        format!(
+            "
+[[candidate.prepare]]
+tool = \"tools/draft_vocab.py\"
+args = [\"--base\", \"{{runtime}}/data/v.bin\"]
+makes = \"{{work}}/{makes}\"
+optional = {optional}
+"
+        )
+    };
+    let tail = |steps: &str| {
+        PREPARED_TAIL.replacen(
+            "
+[candidate.floor]",
+            &format!(
+                "{steps}
+[candidate.floor]"
+            ),
+            1,
+        )
+    };
+    let fine = prepared_file(&tail(&step(true, "mtp/v.bin")));
+    let offers = check::parse("p.toml", &fine).expect("an optional step after the required one");
+    assert!(
+        offers
+            .first()
+            .is_some_and(|offer| offer.prepare.last().is_some_and(|step| step.optional))
+    );
+    let backwards = prepared_file(&tail(&format!("{}{}", step(true, "a"), step(false, "b"))));
+    assert!(refusal(&backwards).contains("optional steps come last"));
+    let in_row = prepared_file(PREPARED_TAIL).replacen("\"{model}\"]", "\"{runtime}/x\"]", 1);
+    assert!(refusal(&in_row).contains("placeholder {runtime}"));
+}
+
 #[test]
 fn the_files_the_steps_make_and_the_arguments_stay_inside_their_places() {
     let with = |from: &str, to: &str| refusal(&prepared_file(PREPARED_TAIL).replacen(from, to, 1));

@@ -182,7 +182,8 @@ pub(crate) enum PairsError {
     },
     #[error(
         "{name}: {field} = {value:?} has the placeholder {{{word}}}, which is not {{model}}, \
-         {{work}}, {{reserve}} (a row's) or {{extraN}} of a listed extra file"
+         {{work}}, {{reserve}} (a row's), {{runtime}} (a step's argument) or {{extraN}} of a \
+         listed extra file"
     )]
     Placeholder {
         name: String,
@@ -190,6 +191,8 @@ pub(crate) enum PairsError {
         value: String,
         word: String,
     },
+    #[error("{name}: a required prepare step follows an optional one; optional steps come last")]
+    RequiredAfterOptional { name: String },
     #[error("{name}: id is the id of {other}, which is already listed")]
     DuplicateId { name: String, other: String },
     #[error("{name}: {repo} (the same file) on {backend} is also listed as {other}")]
