@@ -161,10 +161,54 @@ pub(crate) enum FitRule {
     /// Resident, on the card `--gpu` names or the first, while the row states no placement knob
     /// (FreeToken).
     Stream(StreamRule),
-    /// The engine places the model itself and its placement options reach it inside a wrapper
-    /// option the daemon does not read (Edge0's `--strata-arg`, one word each), so no launch of it
-    /// is judged: the fit is `unknown`, never a guess.
-    Unread,
+    /// A released model folder whose files are the parts, behind a launcher that hands the
+    /// engine's placement options on inside a wrapper option (Edge0's `--strata-arg`, one word
+    /// each): the Pack rule's arithmetic over the folder's files weighed (`launcher::fit::folder`).
+    Folder(FolderRule),
+}
+
+/// The parts of a released model folder and the words of its launcher that place them (Edge0).
+/// The engine below the launcher is a Strata fork (0.1.55), so the placement is the Pack rule's:
+/// the files the card holds, the routed experts in a GPU cache the engine sizes (`--expert-cache
+/// auto`, the launch template's) and the resident arena in RAM, the per-layer table where
+/// `ple-io` says.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) struct FolderRule {
+    /// The launcher's model option: the folder.
+    pub(crate) model_option: &'static str,
+    /// The launcher's option whose value is a `key=value` word of the model's own options.
+    pub(crate) model_options: &'static str,
+    /// The launcher's option whose value is one word of the engine's command line.
+    pub(crate) engine_word: &'static str,
+    /// The files the card holds whatever the options: the skeleton (with the token embedding the
+    /// template puts on the card) and the dense layers.
+    pub(crate) card_files: &'static [&'static str],
+    /// The model option that picks the D/U projection file, and the file of each word; the first
+    /// is the launcher's default.
+    pub(crate) projection_key: &'static str,
+    pub(crate) projection_files: &'static [(&'static str, &'static str)],
+    /// The draft head the template loads onto the card (`--mtp <folder>/mtp`).
+    pub(crate) draft_files: &'static [&'static str],
+    /// The routed experts.
+    pub(crate) expert_file: &'static str,
+    /// The per-layer token-embedding table, and the model option that says where it is read from.
+    pub(crate) table_file: &'static str,
+    pub(crate) table_key: &'static str,
+    /// The table's place when the launch states no `table_key`: the launcher's default.
+    pub(crate) table_default: PleIo,
+    /// The engine's words that place: the reserve, the KV window, and the opt-outs of the arena.
+    pub(crate) reserve_word: &'static str,
+    pub(crate) kv_resident_word: &'static str,
+    pub(crate) mapped_words: &'static [&'static str],
+    /// The reserve when the launch states none, MiB.
+    pub(crate) default_reserve_mib: u64,
+    /// The KV of one context token on the card, bytes: the template's `--kv int8` over the layers
+    /// with full attention.
+    pub(crate) kv_bytes_per_token: u64,
+    /// The recurrent state and the compute buffers beside the KV, MiB.
+    pub(crate) state_mib: u64,
+    /// The commit of the engine's host process ([`PackRule::engine_host_mib`]).
+    pub(crate) engine_host_mib: u64,
 }
 
 /// The llama.cpp rule, with the weights on the card.
@@ -466,16 +510,28 @@ pub(crate) enum ResolvedRule {
     Stream(StreamFigures),
 }
 
-/// The three readings below ask one rule of every kind. They belong to the **tests of this
+/// The three `as_*` readings below ask one rule of every kind. They belong to the **tests of this
 /// table** (`fit_rules_tests`), which read what each engine declares; the production readers of
 /// the rule are a `match` on the variant, in `launcher::fit` and `launcher::fit::flags`, each
-/// arm asking its own rule, so no call site outside a test needs one.
+/// arm asking its own rule, so no call site outside a test needs one. `engine_host_mib` is the one
+/// figure the pair recommendation reads of a rule.
 impl FitRule {
     /// The Pack rule's data, for a reader that asks the engine for its placement flags: `None`
     /// for an engine the rule places another way.
+    #[cfg(test)]
     pub(crate) fn as_pack(self) -> Option<PackRule> {
         match self {
             Self::Pack(rule) => Some(rule),
+            _ => None,
+        }
+    }
+
+    /// The commit of the engine's host process, for a rule that splits the model over the card and
+    /// system memory (Pack, Folder); `None` for every other rule.
+    pub(crate) fn engine_host_mib(self) -> Option<u64> {
+        match self {
+            Self::Pack(rule) => Some(rule.engine_host_mib),
+            Self::Folder(rule) => Some(rule.engine_host_mib),
             _ => None,
         }
     }

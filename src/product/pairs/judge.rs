@@ -239,7 +239,9 @@ fn placement(
 pub(crate) fn place(offer: &Offer, pools: &Pools) -> Option<Placement> {
     let kv = offer.kv()?;
     offer.total_bytes()?;
-    if offer.prepares() {
+    // A prepared model and a folder that states its floor (Edge0) run only with their experts split
+    // over the card and system memory: never on the processor alone.
+    if splits_experts(offer) {
         return with_experts(offer, kv, pools, pools.card_mib?);
     }
     let Some(card) = pools.card_mib else {
@@ -296,9 +298,10 @@ fn with_experts(offer: &Offer, kv: KvSize, pools: &Pools, card: u64) -> Option<P
 /// has left) on the card emptied less the share the desktop and the other programs are counted
 /// with ([`memory_of`]), which is the figure the model list shows for that row once it is set up
 /// and runs (`launcher::fit::board_holding` counts them with the same share). `card_part` is only the least the card must hold; the engine takes the rest for experts.
-/// `None` for a model that does not prepare, or that the rule does not place.
+/// `None` for a model that does not prepare (or is no folder with a floor), or that the rule does not
+/// place.
 fn prepared_card_mib(offer: &Offer, pools: &Pools, card: u64, context: u32) -> Option<u64> {
-    offer.prepares().then_some(())?;
+    splits_experts(offer).then_some(())?;
     let figures = PackFigures {
         reserve_mib: Some(card_reserve(card)),
         default_reserve_mib: None,
@@ -370,6 +373,12 @@ pub(crate) fn needs(offer: &Offer) -> Needs {
     }
 }
 
+/// Whether the engine of `offer` splits its experts over the card and system memory by itself: a
+/// prepared model, and a folder that states its floor (Edge0).
+fn splits_experts(offer: &Offer) -> bool {
+    offer.prepares() || prepared(offer).is_some()
+}
+
 /// The floor and the experts of a prepared model, which `with_experts` places by.
 fn prepared(offer: &Offer) -> Option<(CandidateFloor, Experts)> {
     // A model folder whose engine caches experts on the card states its floor too (Edge0).
@@ -419,7 +428,7 @@ pub(crate) fn cautions(offer: &Offer, placement: &Placement, pools: &Pools) -> V
 /// card's budget in place of the card's free memory.
 fn commit_caution(offer: &Offer, placement: &Placement, pools: &Pools) -> Option<PairCaution> {
     let free = pools.commit_free_mib?;
-    if !offer.prepares() || placement.kind != PlacementKind::ExpertsInMemory {
+    if !splits_experts(offer) || placement.kind != PlacementKind::ExpertsInMemory {
         return None;
     }
     let figures = pack_figures(offer, placement.context)?;
@@ -456,6 +465,6 @@ fn pack_figures(offer: &Offer, context: u32) -> Option<PackFigures> {
         hold: ExpertHold::Arena,
         ple_io: Some(PleIo::Direct),
         allowance_mib: FIXED_MIB,
-        engine_host_mib: offer.backend.capabilities().fit.as_pack()?.engine_host_mib,
+        engine_host_mib: offer.backend.capabilities().fit.engine_host_mib()?,
     })
 }

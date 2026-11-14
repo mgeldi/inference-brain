@@ -62,6 +62,9 @@ use crate::protocol::models::{
 
 pub(crate) mod draft;
 pub(crate) mod flags;
+pub(crate) mod folder;
+#[cfg(test)]
+mod folder_tests;
 pub(crate) mod pack;
 pub(crate) mod resident;
 pub(crate) use resident::ResidentSplit;

@@ -19,8 +19,8 @@
 //!   rest, held as the engine's arena or through its file cache.
 //! - [`FitRule::Share`] — vLLM: a share of the card, decided by the row's own
 //!   `--gpu-memory-utilization`, and the weights and the cache have to live inside it.
-//! - [`FitRule::Unread`] — Edge0: its placement options travel inside `--strata-arg`, so no
-//!   figure is read and the row is `unknown`.
+//! - [`FitRule::Folder`] — Edge0: the Pack rule's arithmetic over the files of its released
+//!   folder and the engine words inside `--strata-arg` ([`folder`]).
 //! - [`FitRule::Stream`] — FreeToken: resident while the row states no knob that moves weights,
 //!   on the card its `--gpu` names or the first.
 //!
@@ -30,6 +30,7 @@
 //! add up the same way for the launches they both describe.
 
 use super::super::preflight::LaunchFacts;
+use super::folder;
 use super::pack;
 use super::resident;
 use super::resident::ResidentSplit;
@@ -59,7 +60,7 @@ pub(crate) fn resolve(
         ))),
         FitRule::Share(rule) => share::figures(rule, facts, weights_bytes).map(ResolvedRule::Share),
         FitRule::Stream(_) => stream::figures(facts).map(ResolvedRule::Stream),
-        FitRule::Unread => None,
+        FitRule::Folder(rule) => folder::figures(rule, facts).map(ResolvedRule::Pack),
     }
 }
 

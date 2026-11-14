@@ -17,10 +17,13 @@
 //!   serves this kind as well.
 //! - **Request.** Generation requests reach edge0-strata unchanged, so the request vocabulary is
 //!   Strata's (`reasoning_effort` for the short sample).
-//! - **Placement.** The engine's placement options (`--vram-reserve-mib`, `--pool-workers`,
-//!   `--kv-resident`) travel inside `--strata-arg`, one word each, and the expert cache is the
-//!   template's `auto`, so the fit reads no flag and says `unknown` ([`FitRule::Unread`]); the
-//!   memory floor of the one-button pair stands in for it.
+//! - **Placement.** edge0-strata is Strata 0.1.55 underneath, so the fit is the Pack rule's over
+//!   the folder's files ([`FitRule::Folder`], [`FIT_EDGE0`]): the skeleton, the dense layers, the
+//!   D/U projection file `du=` picks and the MTP head on the card, the routed experts in the
+//!   template's `--expert-cache auto` and the resident arena, the FP8 per-layer table read from
+//!   the disk (`ple-io=direct`, the default) or locked in RAM (`ple-io=ram`). The engine's own
+//!   placement words (`--vram-reserve-mib`, `--kv-resident`, `--mmap-experts`) are read out of
+//!   `--strata-arg`.
 //!
 //! A leaf of the catalog, like the rest of `backend_kind`.
 
@@ -31,7 +34,7 @@ use super::capabilities::{
     SlotContext,
 };
 use super::engine::{EngineFamily, EngineSpec, ReadinessSpec};
-use super::fit_rules::FitRule;
+use super::fit_rules::{FitRule, FolderRule, PleIo, STRATA_ENGINE_HOST_MIB};
 use super::knobs::{Knob, KnobDecl, KvEngineRules, ValueRule};
 use super::profile::{EngineProfile, GpuNeed, GpuVendor, ModelFormat, ThroughputFocus};
 use super::telemetry::TelemetryStrategy;
@@ -124,6 +127,33 @@ pub(crate) const EDGE0_INSPECT: InspectCheck = InspectCheck {
     deadline: std::time::Duration::from_secs(30),
 };
 
+/// The parts of a released 145B (or 120B) folder and the words that place them, read off the
+/// launch template (`edge0-strata/edge0/models/edge0-145b.json`: `--expert-cache auto`, `--kv
+/// int8`, `--mtp ${MODEL_DIR}/mtp`, `STRATA_EMBED_VRAM=1`, `STRATA_LATENT_U_GPU=1`) and edge0-strata's
+/// help (`--kv int8` is 1,056 bytes per cell of each full-attention layer; `--ple-io direct` is the
+/// default). The 145B skeleton has 12 full-attention layers (every 4th of 48), so a context token
+/// costs 12 x 1,056 bytes on the card.
+pub(crate) const FIT_EDGE0: FolderRule = FolderRule {
+    model_option: "--model",
+    model_options: "--model-option",
+    engine_word: "--strata-arg",
+    card_files: &["model-skeleton.gguf", "dense.bin"],
+    projection_key: "du",
+    projection_files: &[("q8", "latent_dense_q8.bin"), ("q4", "latent_dense_q4.bin")],
+    draft_files: &["mtp/dense.bin", "mtp/experts.bin"],
+    expert_file: "experts.bin",
+    table_file: "ple-fp8.gguf",
+    table_key: "ple-io",
+    table_default: PleIo::Direct,
+    reserve_word: "--vram-reserve-mib",
+    kv_resident_word: "--kv-resident",
+    mapped_words: &["--mmap-experts", "--resident-experts"],
+    default_reserve_mib: 512,
+    kv_bytes_per_token: 12 * 1_056,
+    state_mib: 256,
+    engine_host_mib: STRATA_ENGINE_HOST_MIB,
+};
+
 /// One NVIDIA card with CUDA 13 (Linux and Windows); the Metal build of upstream is not a host
 /// Inference Brain installs for. The model is a released folder, not a GGUF file.
 const EDGE0_PROFILE: EngineProfile = EngineProfile {
@@ -153,7 +183,7 @@ const EDGE0_CAPABILITIES: BackendCapabilities = BackendCapabilities {
     process_group: true,
     weights_in_vram: false,
     gpu_layer_offload: false,
-    fit: FitRule::Unread,
+    fit: FitRule::Folder(FIT_EDGE0),
     telemetry: TelemetryStrategy::StrataMetrics,
     request_fields: &[],
     profile: EDGE0_PROFILE,
@@ -241,7 +271,7 @@ mod tests {
         assert_eq!(caps.http_shutdown, None);
         assert!(caps.process_group);
         assert!(!caps.weights_in_vram);
-        assert_eq!(caps.fit, FitRule::Unread);
+        assert_eq!(caps.fit, FitRule::Folder(FIT_EDGE0));
         assert_eq!(caps.artifact_policy, ArtifactPolicy::RequiredDirectory);
         assert_eq!(caps.inspect, Some(&EDGE0_INSPECT));
     }

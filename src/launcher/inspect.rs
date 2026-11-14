@@ -23,8 +23,9 @@ struct InspectReport {
     files: Vec<InspectedFile>,
 }
 
-/// One file of the report. `required` is `yes` or the option that requires it (`du=q8`,
-/// `experts=q3k`); a file the selected configuration does not need is not counted.
+/// One file of the report. `required` is `always` or the option that requires it (`du=q8`,
+/// `du=q4`, `experts=q3k`), as edge0-infer 0.2.0 writes it; the report lists the files of every
+/// option, so a file for an option word the launch does not state is not counted.
 #[derive(Debug, Deserialize)]
 struct InspectedFile {
     filename: String,
@@ -42,7 +43,7 @@ pub(crate) fn check(command: &LaunchCommand) -> Result<(), LaunchError> {
     let Some(stdout) = run(command, inspect) else {
         return Ok(());
     };
-    match missing_files(&stdout) {
+    match missing_files(&stdout, &inspect_args(inspect, &command.args)) {
         Some(missing) if !missing.is_empty() => Err(LaunchError::ModelIncomplete {
             model: command.model_key.clone(),
             missing,
@@ -80,8 +81,10 @@ pub(crate) fn inspect_args(inspect: &InspectCheck, launch: &[String]) -> Vec<Str
     args
 }
 
-/// The required files the report says are missing; `None` for output that is no report.
-pub(crate) fn missing_files(stdout: &str) -> Option<Vec<String>> {
+/// The required files the report says are missing; `None` for output that is no report. `checked`
+/// is the check's own command line ([`inspect_args`]): a file required by a `key=value` word counts
+/// unless the launch states that key with another value (the D/U file the launch does not pick).
+pub(crate) fn missing_files(stdout: &str, checked: &[String]) -> Option<Vec<String>> {
     let report: InspectReport = serde_json::from_str(stdout.trim()).ok()?;
     if report.ok {
         return Some(Vec::new());
@@ -90,10 +93,30 @@ pub(crate) fn missing_files(stdout: &str) -> Option<Vec<String>> {
         report
             .files
             .into_iter()
-            .filter(|file| !file.exists && file.required.as_deref() != Some("no"))
+            .filter(|file| !file.exists && needed(file.required.as_deref(), checked))
             .map(|file| file.filename)
             .collect(),
     )
+}
+
+/// Whether a file the report requires as `required` is needed by the launch whose check is
+/// `checked`: `no` never, a `key=value` word unless `checked` states `key=` another value.
+fn needed(required: Option<&str>, checked: &[String]) -> bool {
+    match required {
+        Some("no") => false,
+        Some(word) => match word.split_once('=') {
+            Some((key, _)) => {
+                let prefix = format!("{key}=");
+                let stated: Vec<&String> = checked
+                    .iter()
+                    .filter(|arg| arg.starts_with(&prefix))
+                    .collect();
+                stated.is_empty() || stated.iter().any(|arg| arg.as_str() == word)
+            }
+            None => true,
+        },
+        None => true,
+    }
 }
 
 /// The check's standard output, or `None` when it could not be run in time.
@@ -152,19 +175,35 @@ mod tests {
         );
     }
 
-    /// The report shape of `serve_delegate_commands.cpp` (synthetic values).
+    /// The report shape edge0-infer 0.2.0 writes (`inspect --json` on a folder without its table,
+    /// 2026-11-14; the other files cut).
     #[test]
     fn a_report_that_is_not_ok_names_its_missing_required_files() {
-        let report = r#"{"ok":false,"files":[
-            {"filename":"model.json","exists":true,"bytes":1531,"required":"yes"},
-            {"filename":"latent_dense_q8.bin","exists":false,"bytes":0,"required":"du=q8"},
-            {"filename":"ple-fp8.gguf","exists":false,"bytes":0,"required":"yes"}]}"#;
+        let report = r#"{"adapter":"edge0_145b","delegated":true,"engine":"edge0-strata","ok":false,"files":[
+            {"filename":"model.json","required":"always","exists":true,"bytes":1531},
+            {"filename":"latent_dense_q8.bin","required":"du=q8","exists":false,"bytes":0},
+            {"filename":"latent_dense_q4.bin","required":"du=q4","exists":false,"bytes":0},
+            {"filename":"ple-fp8.gguf","required":"always","exists":false,"bytes":0}]}"#;
+        let q8 = strings(&["inspect", "--model-option", "du=q8", "--json"]);
         assert_eq!(
-            missing_files(report),
-            Some(strings(&["latent_dense_q8.bin", "ple-fp8.gguf"]))
+            missing_files(report, &q8),
+            Some(strings(&["latent_dense_q8.bin", "ple-fp8.gguf"])),
+            "the q4 file is not the launch's"
         );
-        assert_eq!(missing_files(r#"{"ok":true,"files":[]}"#), Some(Vec::new()));
-        assert_eq!(missing_files("usage: edge0-infer inspect"), None);
+        assert_eq!(
+            missing_files(report, &strings(&["inspect", "--json"])),
+            Some(strings(&[
+                "latent_dense_q8.bin",
+                "latent_dense_q4.bin",
+                "ple-fp8.gguf"
+            ])),
+            "a launch that states no D/U word is not judged for the engine"
+        );
+        assert_eq!(
+            missing_files(r#"{"ok":true,"files":[]}"#, &q8),
+            Some(Vec::new())
+        );
+        assert_eq!(missing_files("usage: edge0-infer inspect", &q8), None);
     }
 
     #[test]

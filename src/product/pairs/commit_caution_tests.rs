@@ -92,9 +92,11 @@ fn enough_free_commit_a_host_that_reports_none_and_the_boundary_are_not_cautione
 
 #[test]
 fn a_pair_that_is_not_a_pack_is_never_cautioned() {
+    // A prepared model and a folder that states its floor (Edge0) split their experts over the card
+    // and system memory; every other pair is no pack.
     for offer in shipped_offers()
         .into_iter()
-        .filter(|offer| !offer.prepares())
+        .filter(|offer| !offer.prepares() && !(offer.is_folder() && offer.floor.is_some()))
     {
         let pools = pools(Some(1));
         if let Some(placement) = judge::place(offer, &pools) {

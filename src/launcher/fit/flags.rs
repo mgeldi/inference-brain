@@ -10,6 +10,7 @@
 //!
 //! [`StatedCache::of_plan`]: crate::launch::kv_precision::StatedCache::of_plan
 
+use super::folder::{self, FolderReading};
 use crate::backend_kind::fit_rules::{
     ExpertCache, ExpertHold, ExpertsRule, FitRule, KnobField, PackRule, PleIo, ShareRule,
     StreamRule,
@@ -58,6 +59,9 @@ pub(crate) struct PlanFlags {
     /// The launch stands on the card its `--gpu` names (the first where it names none) and
     /// nothing in the row moves weights.
     pub(crate) on_the_card: bool,
+    /// The parts of a released model folder and the words that place them (the Folder rule);
+    /// `None` for every other rule and for a folder the reading could not weigh.
+    pub(crate) folder: Option<FolderReading>,
 }
 
 impl PlanFlags {
@@ -75,7 +79,10 @@ impl PlanFlags {
                 on_the_card: stands_on_the_card(plan, stream),
                 ..Self::default()
             },
-            FitRule::Unread => Self::default(),
+            FitRule::Folder(rule) => Self {
+                folder: folder::read(rule, &plan.built().args),
+                ..Self::default()
+            },
         }
     }
 
