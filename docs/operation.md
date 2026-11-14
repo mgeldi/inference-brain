@@ -494,8 +494,18 @@ and engine are installed and checked; **no model is downloaded or started** by t
 up by the wizard's one button. Strata's recommended model, on hardware that meets its floor, is the shipped candidate Swift 1.5 IQ3_S
 (`strata-swift-1-5-iq3-s`, about 84 GB in two files, 62 GB of RAM and 67 GB of RAM plus card memory at
 the least). It is shown as Strata's pick; the overall top pick is the same with and without it on every machine the tests cover. The one button takes over files already in the models folder by their size (not their digest), makes the pack
-with `tools/iq_pack.py` (no download, a few seconds), registers the row and starts it, with no manual
-step, and it runs **without MTP** (`--spec 4` is accepted without it; no draft layer is prepared). The
+with `tools/iq_pack.py` (no download, a few seconds), then makes the **draft layers (MTP)** as Strata's
+own setup does: `tools/mtp_fetch.py` takes the layer's tensors (4.86 GiB) from the base model's
+checkpoint on Hugging Face at the revision the tool pins and checks each against the SHA-256 written
+in the tool, `mtp_pack.py` and `mtp_rt.py` build the engine's files with llama.cpp's gguf-py, and
+`draft_vocab.py` writes the runtime's draft vocabulary beside them. It registers the row with
+`--spec 4 --spec-min-p 0.5 --mtp <work>/mtp/rt` and starts it, with no manual step. The four MTP steps
+are optional: one that fails (no connection to huggingface.co or raw.githubusercontent.com, a tensor
+whose digest is not the pinned one) is named in the job's log, the model is ready all the same, and its
+start leaves `--mtp` off while the folder is incomplete; pressing the setup again goes on at the first
+MTP step not done. Measured on 2026-11-14 on the PC below (32K, temperature 0, 300- and 1000-token
+answers, decode tokens/s through a streamed client, first token excluded): with MTP 222 to 247 median, drafts accepted 70 to
+78 %; without MTP 149 to 166; the layer takes about 1.05 GiB of the expert cache, not of the reserve. The
 card names both licences: Swift Open License 1.0 (commercial use only up to 1 million USD annual revenue)
 and, for the base model, the Qwen Community License. **Verified natively once, on one PC** (RTX 5090 with
 32 GB, driver 621.14, about 94 GiB of RAM, Windows, Strata 0.1.57 cuda13, 2026-11-11): ready after 52 s,

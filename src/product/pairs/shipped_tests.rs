@@ -262,3 +262,44 @@ fn the_hybrid_candidates_size_their_cache_by_the_layers_that_attend_as_the_daemo
     };
     assert_eq!(plain.kv().expect("a cache").mib(32_768, 1), 4_096);
 }
+
+/// Swift 1.5 IQ3_S makes its draft layers after its pack, every MTP step optional, and its row
+/// names the folder they fill: a setup whose MTP steps fail still starts the model, without MTP
+/// (`backends::strata_mtp`). The other Strata candidates were not measured with MTP and make none.
+#[test]
+fn swift_iq3_s_prepares_its_draft_layers_as_optional_steps_and_its_row_names_them() {
+    let offer = |id: &str| {
+        candidates()
+            .iter()
+            .find(|offer| offer.id == id)
+            .expect("listed")
+    };
+    let swift = offer("strata-swift-1-5-iq3-s");
+    let steps = swift
+        .prepare
+        .iter()
+        .map(|step| (step.tool.as_str(), step.optional))
+        .collect::<Vec<_>>();
+    assert_eq!(
+        steps,
+        [
+            ("tools/iq_pack.py", false),
+            ("tools/mtp_fetch.py", true),
+            ("tools/mtp_pack.py", true),
+            ("tools/mtp_rt.py", true),
+            ("tools/draft_vocab.py", true),
+        ]
+    );
+    let row = swift.row_args.join(" ");
+    assert!(
+        row.contains("--spec 4 --spec-min-p 0.5 --mtp {work}/mtp/rt"),
+        "{row}"
+    );
+    assert!(
+        !swift.needs(super::PrepareNeed::GgufPy),
+        "gguf-py is an optional step's need: it never stops the download"
+    );
+    for id in ["strata-swift-1-5-iq3-xxs", "strata-unsloth-ud-iq4-xs"] {
+        assert!(!offer(id).row_args.iter().any(|arg| arg == "--mtp"), "{id}");
+    }
+}

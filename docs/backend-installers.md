@@ -597,15 +597,16 @@ install, see below); `BUNDLE.json` inside the Control bundle describes another a
   `data/expert-profile.bin`, and the Control bundle and the engine package supply exactly those.
 - **What is not installed.** A model. A Strata row still needs the pack (`--pack`) folder, and the MTP
   (`--mtp`) folder if it wants the draft layer, that upstream's preparation tools make from a GGUF; the support row says so.
-  MTP is optional for the adapter: a row without `--mtp` starts the engine without the draft layer
-  (upstream's `--mtp off`, `strata_control/draft_layer.py`), which drops `--spec-min-p` too and keeps `--spec`;
-  decode is slower according to upstream (about half), not measured by us. The product does not build the MTP
-  files yet: no shipped candidate states those steps, although llama.cpp's gguf-py, which two of the
-  tools import, is now fetched for a step that needs it ([below](#strata-on-windows-with-an-nvidia-card)). The
-  Control bundle carries those tools (`tools/iq_pack.py`, `mtp_fetch.py`, `mtp_pack.py`, `mtp_rt.py`),
-  and the one-button setup runs them from a candidate's prepare steps (`PrepareModel`). The shipped
-  candidate Swift 1.5 IQ3_S states one (`tools/iq_pack.py`, no MTP); it was set up natively once, on
-  Windows ([Strata on Windows](#strata-on-windows-with-an-nvidia-card)), and not on Linux.
+  MTP is optional for the adapter: a row without `--mtp`, or with a folder that is not complete, starts
+  the engine without the draft layer (upstream's `--mtp off`, `strata_control/draft_layer.py`), which drops
+  `--spec-min-p` too and keeps `--spec`. The Control bundle carries the tools (`tools/iq_pack.py`,
+  `mtp_fetch.py`, `mtp_pack.py`, `mtp_rt.py`, `draft_vocab.py`), and the one-button setup runs them from
+  a candidate's prepare steps (`PrepareModel`). The shipped candidate Swift 1.5 IQ3_S states the pack step
+  and, as optional steps, the four MTP steps (llama.cpp's gguf-py, which two of them import, is fetched
+  right before them, [below](#strata-on-windows-with-an-nvidia-card)); measured on an RTX 5090 it decodes
+  222 to 247 tokens/s with MTP against 149 to 166 without (operation guide). It was set up natively on
+  Windows ([Strata on Windows](#strata-on-windows-with-an-nvidia-card)), and not on Linux; the MTP steps
+  through the one button are verified synthetically only.
 
 Verification is synthetic and says so. The recipe's own plan is run against a synthetic copy of the
 real layout (no top folders, the interpreter stub, the terminfo links, the engine's nine files;
@@ -712,7 +713,7 @@ interpreter into `python/` and the engine and its CUDA DLLs into `engine/`. It v
 Python imports and `strata.exe --version` before publishing the runtime. No separate CUDA Toolkit
 is needed for this route. The NVIDIA driver must be at least 580.65 for CUDA 13 or 576.02 for CUDA
 12. The recipe checks the driver version and the GPU's compute capability before downloading.
-This route installs the runtime. A prepared model pack and its launch configuration are separate: a candidate's prepare steps make the pack after the model download. Three are shipped (Swift 1.5 IQ3_S, Swift 1.5 IQ3_XXS and Unsloth's UD-IQ4_XS of Qwen3.8 Flash Next); the wizard set up IQ3_S with one click on one PC (RTX 5090 32 GB, driver 621.14, Strata 0.1.57 cuda13, 2026-11-11): files already present were taken over by size, `tools/iq_pack.py` took about 4 s, no step by hand, no MTP. It decoded 112 to 126 tokens per second; the engine held 78.8 GiB of commit and the system-managed page file grew by itself while it loaded. The other two were measured on the same PC on 2026-11-12 (operation guide). UD-IQ4_XS is one button as well: its step `iq_pack.py --compat-bf16` needs llama.cpp's gguf-py (`needs = ["gguf-py"]`), which the setup fetches before the model download (below). Not verified on other NVIDIA cards.
+This route installs the runtime. A prepared model pack and its launch configuration are separate: a candidate's prepare steps make the pack after the model download. Three are shipped (Swift 1.5 IQ3_S, Swift 1.5 IQ3_XXS and Unsloth's UD-IQ4_XS of Qwen3.8 Flash Next); the wizard set up IQ3_S with one click on one PC (RTX 5090 32 GB, driver 621.14, Strata 0.1.57 cuda13, 2026-11-11): files already present were taken over by size, `tools/iq_pack.py` took about 4 s, no step by hand (that run made no MTP; the MTP steps came later and are verified synthetically only). It decoded 112 to 126 tokens per second; the engine held 78.8 GiB of commit and the system-managed page file grew by itself while it loaded. The other two were measured on the same PC on 2026-11-12 (operation guide). UD-IQ4_XS is one button as well: its step `iq_pack.py --compat-bf16` needs llama.cpp's gguf-py (`needs = ["gguf-py"]`), which the setup fetches before the model download (below). Not verified on other NVIDIA cards.
 
 llama.cpp's gguf-py, the Python package that `iq_pack.py --compat-bf16` and the MTP tools import, is in
 neither archive. The product fetches it itself (`product::gguf_py`) for a candidate whose prepare step

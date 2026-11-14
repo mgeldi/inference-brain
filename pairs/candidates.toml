@@ -661,15 +661,15 @@ expert_used_count = 8
 [[candidate]]
 id = "strata-swift-1-5-iq3-s"
 label = "Swift 1.5 IQ3_S"
-summary = "Swift 1.5 (Qwen3.8 Flash Next, 3-bit) runs without the draft layers (MTP): 95 to 140 tokens/s measured on one RTX 5090. Swift Open License 1.0 (commercial use only up to 1 million USD annual revenue); base model: Qwen Community License."
-summary_de = "Swift 1.5 (Qwen3.8 Flash Next, 3 Bit) läuft ohne die Entwurfsschichten (MTP): 95 bis 140 Token/s gemessen auf einer RTX 5090. Swift Open License 1.0 (kommerziell nur bis 1 Mio. USD Jahresumsatz); Basismodell: Qwen Community License."
+summary = "Swift 1.5 with its draft layers (MTP, 5.2 GB more): 210-250 tokens/s in long answers on an RTX 5090, 150-165 without. Swift Open License 1.0 (commercial use only up to 1 million USD annual revenue); base model: Qwen Community License."
+summary_de = "Swift 1.5 mit Entwurfsschichten (MTP, 5,2 GB mehr): 210-250 Token/s bei langen Antworten auf einer RTX 5090, ohne 150-165. Swift Open License 1.0 (kommerziell nur bis 1 Mio. USD Jahresumsatz); Basismodell: Qwen Community License."
 backend = "strata"
 quality = "very_strong"
 leads = "where_backed"
 purposes = ["general", "coding"]
 context = 32768
 min_context = 8192
-row_args = ["--pack", "{work}/pack", "--expert-cache", "auto", "--prefill", "auto", "--spec", "4", "--kv", "int8", "--vram-reserve-mib", "{reserve}"]
+row_args = ["--pack", "{work}/pack", "--expert-cache", "auto", "--prefill", "auto", "--spec", "4", "--spec-min-p", "0.5", "--mtp", "{work}/mtp/rt", "--kv", "int8", "--vram-reserve-mib", "{reserve}"]
 
 [candidate.model]
 repo = "ukisai/Swift-1.5-Qwen3.8-Flash-Next-GSQ-RCO-GGUF"
@@ -705,6 +705,43 @@ sha256 = "70ce6fb48a94fe34bd7e9a53a526be68066c64b5a5077cdc82fb31350b66b608"
 tool = "tools/iq_pack.py"
 args = ["--gguf", "{model}", "--out", "{work}/pack"]
 makes = "{work}/pack/native_experts.txt"
+
+# The draft layers (MTP), as Strata upstream's own setup makes them (setup.py, the MTP steps). The
+# Swift GGUFs do not carry the layer: mtp_fetch.py takes its tensors (4.86 GiB) by range requests
+# from the base model's checkpoint on Hugging Face at the revision the tool pins, and checks each
+# against the SHA-256 written in the tool (the product removes the variables that would change the
+# revision or the source). mtp_pack.py and mtp_rt.py turn them into the engine's files with
+# llama.cpp's gguf-py; draft_vocab.py writes the runtime's draft vocabulary (data/draft_vocab.bin)
+# into the folder after checking it against the model's vocabulary. All four are optional: a
+# failure leaves the model ready, and its start leaves --mtp off while the folder is incomplete.
+# Measured 2026-11-14 (RTX 5090 32 GB, 94 GiB RAM, Strata 0.1.57 cuda13, 32K, temperature 0):
+# 222 to 247 tokens/s median in 300- and 1000-token answers with MTP, 149 to 166 without, drafts
+# accepted 70 to 78 %; the layer takes about 1.05 GiB of the expert cache, not of the reserve.
+[[candidate.prepare]]
+tool = "tools/mtp_fetch.py"
+args = ["fetch", "--out", "{work}/mtp"]
+makes = "{work}/mtp/mtp-manifest.json"
+optional = true
+
+[[candidate.prepare]]
+tool = "tools/mtp_pack.py"
+args = ["--src", "{work}/mtp", "--experts", "q2_0", "--out", "{work}/mtp/mtp-q2_0.gguf"]
+makes = "{work}/mtp/mtp-q2_0.gguf"
+needs = ["gguf-py"]
+optional = true
+
+[[candidate.prepare]]
+tool = "tools/mtp_rt.py"
+args = ["--gguf", "{work}/mtp/mtp-q2_0.gguf", "--out", "{work}/mtp/rt"]
+makes = "{work}/mtp/rt/dense.txt"
+needs = ["gguf-py"]
+optional = true
+
+[[candidate.prepare]]
+tool = "tools/draft_vocab.py"
+args = ["--gguf", "{model}", "--base", "{runtime}/data/draft_vocab.bin", "--out", "{work}/mtp/rt/draft_vocab.bin"]
+makes = "{work}/mtp/rt/draft_vocab.bin"
+optional = true
 
 # Strata upstream's own tier rule (Niko1221/Strata, setup.py: MEMORY_TIERS, tier_pick) takes the
 # first tier whose RAM + VRAM - 5 GB reaches its floor, and puts IQ3_S at 62 GB, so a 24 GB card with
