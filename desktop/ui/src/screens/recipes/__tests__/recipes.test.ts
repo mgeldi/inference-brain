@@ -155,6 +155,7 @@ describe('what applying a recipe stages', () => {
       options: [],
       draftModel: null,
       mtpHead: null,
+      draftLayers: false,
       thinks: null,
       samplingSets: [],
       projector: null,

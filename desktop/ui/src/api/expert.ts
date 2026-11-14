@@ -72,6 +72,8 @@ export interface ProfileFacts {
   readonly draftModel: OptionLock | null;
   /** Whether the weights carry an MTP head; `null` when not read. */
   readonly mtpHead: boolean | null;
+  /** Whether the start loads draft layers of their own (Strata's complete `--mtp` folder). */
+  readonly draftLayers: boolean;
   /** Whether the file's chat template asks the model to think; `null` when no template could be read. */
   readonly thinks: boolean | null;
   readonly samplingSets: readonly SamplingSetFact[];
@@ -154,6 +156,7 @@ export const ProfileFactsSchema = z
     options: list(OptionSchema),
     draft_model: z.unknown().transform((value) => readLock(value)),
     mtp_head: maybe(z.boolean()),
+    draft_layers: z.boolean().optional().default(false),
     thinks: maybe(z.boolean()),
     sampling_sets: list(SamplingSetSchema),
     projector: maybe(z.object({ file: text, size_mib: maybe(z.number()) })),
@@ -165,6 +168,7 @@ export const ProfileFactsSchema = z
       options: wire.options,
       draftModel: wire.draft_model,
       mtpHead: wire.mtp_head,
+      draftLayers: wire.draft_layers,
       thinks: wire.thinks,
       samplingSets: wire.sampling_sets,
       projector: wire.projector === null ? null : { file: wire.projector.file, sizeMib: wire.projector.size_mib },

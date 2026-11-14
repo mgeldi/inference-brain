@@ -71,6 +71,7 @@ export const modelDetail = {
     speedHelper: 'Like Balanced, but it looks further ahead. The fastest.',
     speedHelperNoMtp: 'Like Balanced. The fastest.',
     noMtp: 'This model file has no look-ahead head (MTP).',
+    mtpLayers: 'The engine loads this model’s draft layers (MTP) and writes up to {depth} tokens ahead. It checks every guess, so the answers stay the same.',
     noMtpLookup: 'This model file has no look-ahead head (MTP). The engine still guesses up to {depth} tokens ahead from text already in the conversation (prompt lookup) and checks every guess, so the answers stay the same.',
     cacheBits: 'Cache {bits}-bit',
     ahead: 'MTP, {depth} tokens ahead',

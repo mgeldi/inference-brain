@@ -75,6 +75,8 @@ export interface ModelDetail {
   readonly facts: ProfileFacts | null;
   /** Whether the model file carries the MTP head; `null` when the library could not read it. The presets are built for it. */
   readonly mtpHead: boolean | null;
+  /** Whether the start loads draft layers of their own (Strata's complete `--mtp` folder). */
+  readonly draftLayers: boolean;
   /** Whether the model file's chat template asks the model to think; `null` when it says nothing. */
   readonly thinks: boolean | null;
   readonly preset: PresetId | null;
@@ -290,6 +292,7 @@ export function useModelDetail(row: ModelRow): ModelDetail {
     factsKnown: read.known,
     facts: read.facts,
     mtpHead,
+    draftLayers: read.facts?.draftLayers ?? false,
     thinks,
     preset,
     vision,

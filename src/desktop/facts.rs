@@ -111,6 +111,11 @@ pub struct ProfileFacts {
     pub draft_model: Option<OptionLock>,
     /// Whether the weights carry an MTP head; `None` when the file said nothing either way.
     pub mtp_head: Option<bool>,
+    /// Whether the start loads draft layers of their own (Strata's `--mtp` folder), which the
+    /// launch keeps only while the folder is complete (`backends::strata_mtp`): what the page says
+    /// of look-ahead follows the line the model starts with.
+    #[serde(default)]
+    pub draft_layers: bool,
     /// Whether the model thinks before answering, as the chat template of its file says; `None`
     /// when no template could be read (the file states none, states one of another shape, is not
     /// text, or is past the reader's bound). Unknown is never "does not think".
@@ -143,6 +148,10 @@ pub fn profile_facts(catalog: &Path, model_key: &str) -> Result<ProfileFacts, Pr
         options: options(row.backend_kind().spec(), &builds),
         draft_model: draft_model(&config, row, &plan),
         mtp_head: file.as_ref().and_then(GgufFacts::has_mtp_head),
+        draft_layers: !matches!(
+            crate::launcher::fit::draft::draft_head_bytes(&plan),
+            crate::launcher::fit::draft::DraftHead::Absent
+        ),
         thinks: file.as_ref().and_then(GgufFacts::thinks),
         sampling_sets: sampling_sets(row),
         projector: projector(&plan),

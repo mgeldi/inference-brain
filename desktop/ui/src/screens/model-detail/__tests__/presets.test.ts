@@ -125,6 +125,11 @@ describe('a model whose file has no MTP head, and one the library cannot read', 
     expect(noHeadWords(en, false, null)).toBe('This model file has no look-ahead head (MTP).');
     expect(noHeadWords(en, true, '4')).toBeNull();
     expect(noHeadWords(en, null, '4')).toBeNull();
+    // Strata's start with its draft layers (a complete `--mtp` folder) says it looks ahead with them,
+    // whatever the file's own head: the words follow the line the model starts with.
+    expect(noHeadWords(en, false, '4', true)).toContain('draft layers (MTP)');
+    expect(noHeadWords(de, false, '4', true)).toContain('Entwurfsschichten (MTP)');
+    expect(noHeadWords(de, false, '4', true)).not.toContain('keinen Vorausschau-Kopf');
   });
 });
 

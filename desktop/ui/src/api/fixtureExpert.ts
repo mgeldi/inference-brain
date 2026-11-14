@@ -455,6 +455,7 @@ export function factsOf(modelKey: string, engine: string, sparse = false): Profi
     options,
     draftModel: sparse ? { code: 'unknown' } : { code: 'no_draft_model' },
     mtpHead: file?.mtpHead ?? null,
+    draftLayers: false,
     thinks: file?.thinks ?? null,
     samplingSets: llama ? SAMPLING_SETS : [],
     projector: modelKey === 'aster-35b-a3b' ? { file: 'mmproj-F16.gguf', sizeMib: 922 } : null,

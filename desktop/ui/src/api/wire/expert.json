@@ -202,6 +202,7 @@
         "code": "unknown"
       },
       "mtp_head": true,
+      "draft_layers": false,
       "thinks": true,
       "sampling_sets": [
         {
@@ -582,6 +583,7 @@
         "code": "no_draft_model"
       },
       "mtp_head": false,
+      "draft_layers": false,
       "thinks": false,
       "sampling_sets": [],
       "projector": null
@@ -782,6 +784,7 @@
         "code": "no_draft_model"
       },
       "mtp_head": false,
+      "draft_layers": false,
       "thinks": null,
       "sampling_sets": [],
       "projector": null
