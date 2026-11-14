@@ -46,6 +46,9 @@ pub(crate) struct Candidate {
     pub(crate) row_args: Vec<String>,
     /// The memory the pair needs at the least; prepared formats only.
     pub(crate) floor: Option<CandidateFloor>,
+    /// A lower floor at which the pair still runs, with arguments added to its row (Strata's
+    /// low-RAM mode); the pair must state `floor` too.
+    pub(crate) low_ram: Option<CandidateLowRam>,
     /// Whether the maintainer still stands behind the model: `current` (absent) or `legacy`.
     pub(crate) standing: Option<String>,
     /// Where the pair may be the overall top: `anywhere` (absent) or `where_backed`.
@@ -117,6 +120,27 @@ pub(crate) enum PrepareNeed {
 pub(crate) struct CandidateFloor {
     pub(crate) ram_mib: u64,
     pub(crate) memory_mib: u64,
+}
+
+/// The low-RAM floor of a pair: on a machine below its `floor` but at or above this one, the row
+/// gets `row_args` as well (Strata's `--resident-experts`: system memory holds only the experts the
+/// card's cache does not, and the engine reads the rest from the file).
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct CandidateLowRam {
+    pub(crate) ram_mib: u64,
+    pub(crate) memory_mib: u64,
+    pub(crate) row_args: Vec<String>,
+}
+
+impl CandidateLowRam {
+    /// The floor this low-RAM floor stands for.
+    pub(crate) fn floor(&self) -> CandidateFloor {
+        CandidateFloor {
+            ram_mib: self.ram_mib,
+            memory_mib: self.memory_mib,
+        }
+    }
 }
 
 /// The hub's facts about the file.

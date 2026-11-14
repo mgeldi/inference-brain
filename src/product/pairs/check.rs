@@ -109,6 +109,7 @@ fn offer_of(name: &str, candidate: Candidate) -> Result<Offer, PairsError> {
     check_model(name, backend, &candidate.model)?;
     check_header(name, &candidate)?;
     check_prepared(name, backend.capabilities().profile.models, &candidate)?;
+    check_low_ram(name, &candidate)?;
     let curation = curation_of(name, &candidate)?;
     let Candidate {
         id,
@@ -121,6 +122,7 @@ fn offer_of(name: &str, candidate: Candidate) -> Result<Offer, PairsError> {
         prepare,
         row_args,
         floor,
+        low_ram,
         ..
     } = candidate;
     let offer = Offer {
@@ -144,6 +146,7 @@ fn offer_of(name: &str, candidate: Candidate) -> Result<Offer, PairsError> {
         prepare,
         row_args,
         floor,
+        low_ram,
         curation,
     };
     check_shares(name, &offer)?;
@@ -488,6 +491,7 @@ fn check_prepared(
         ("prepare", !candidate.prepare.is_empty()),
         ("row_args", !candidate.row_args.is_empty() && !folder),
         ("floor", candidate.floor.is_some() && !folder),
+        ("low_ram", candidate.low_ram.is_some() && !folder),
     ];
     if folder {
         // A Hugging Face folder holds no GGUF file; a released Edge0 folder holds two.
@@ -547,6 +551,44 @@ fn check_folder_args(name: &str, row_args: &[String]) -> Result<(), PairsError> 
             name: name.to_owned(),
             field: "row_args".to_owned(),
             value: arg.clone(),
+        }),
+        None => Ok(()),
+    }
+}
+
+/// The low-RAM floor stands below the pair's `floor`, which the pair states, and adds plain words to
+/// its row (no place, no path).
+fn check_low_ram(name: &str, candidate: &Candidate) -> Result<(), PairsError> {
+    let Some(low) = &candidate.low_ram else {
+        return Ok(());
+    };
+    let Some(floor) = candidate.floor else {
+        return Err(PairsError::Missing {
+            name: name.to_owned(),
+            field: "floor".to_owned(),
+        });
+    };
+    ranged(name, "low_ram.ram_mib", low.ram_mib, 1, floor.ram_mib)?;
+    ranged(
+        name,
+        "low_ram.memory_mib",
+        low.memory_mib,
+        1,
+        floor.memory_mib,
+    )?;
+    match low
+        .row_args
+        .iter()
+        .find(|arg| arg.contains(['/', '\\', '{']))
+    {
+        Some(arg) => Err(PairsError::Separator {
+            name: name.to_owned(),
+            field: "low_ram.row_args".to_owned(),
+            value: arg.clone(),
+        }),
+        None if low.row_args.is_empty() => Err(PairsError::Empty {
+            name: name.to_owned(),
+            field: "low_ram.row_args".to_owned(),
         }),
         None => Ok(()),
     }

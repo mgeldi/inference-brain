@@ -186,7 +186,7 @@ fn the_setup_downloads_the_folder_and_registers_it_with_the_candidates_arguments
 }
 
 /// The machines the folder is judged on: the 32 GB card with 94 GiB of memory it was measured on,
-/// a 16 GB card, and two hosts with too little system memory for the engine's resident arena.
+/// a 16 GB card, a host whose 48 GiB hold it only in the low-RAM mode, and one with too little.
 #[test]
 fn the_folder_is_placed_on_a_32_gb_card_with_96_gb_and_refused_where_the_memory_is_short() {
     let offer = shipped_offer(ID);
@@ -198,10 +198,12 @@ fn the_folder_is_placed_on_a_32_gb_card_with_96_gb_and_refused_where_the_memory_
         (24_000..=32_768).contains(&card),
         "the card figure is the Pack rule's, the engine fills the card with experts: {card}"
     );
+    let low = Pools::of(&machine(Some(32), 48));
     assert!(
-        judge::place(offer, &Pools::of(&machine(Some(32), 48))).is_none(),
-        "48 GiB of RAM"
+        judge::low_ram_applies(offer, &low),
+        "48 GiB of RAM: the low-RAM mode"
     );
+    assert!(judge::place(offer, &low).is_some(), "48 GiB of RAM");
     assert!(
         judge::place(offer, &Pools::of(&machine(Some(32), 32))).is_none(),
         "32 GiB of RAM"

@@ -817,7 +817,7 @@ fn an_engine_is_installed_only_in_a_catalog_that_is_there() {
     assert_eq!(installed(true).as_deref(), Some("b1"));
     assert_eq!(installed(false), None);
     // The shipped list is the one the ranking reads.
-    assert_eq!(shipped::candidates().len(), 22);
+    assert_eq!(shipped::candidates().len(), 23);
     assert_eq!(llama_cpp_offers().len(), 16);
 }
 
@@ -883,8 +883,9 @@ fn swift_carries_the_caution_and_stays_the_top_when_the_commit_is_tight() {
 }
 
 #[test]
-fn swift_is_not_offered_below_its_memory_floor() {
-    // A 16 GB card with 32 GB of memory is under the 62 GB of RAM the engine's own table asks for.
+fn swift_iq3_is_not_offered_below_its_memory_floor_and_iq2_xs_takes_its_tier() {
+    // A 16 GB card with 32 GB of memory is under the 62 GB of RAM the engine's own table asks for
+    // IQ3_S, and in upstream's 40 GB tier (RAM + VRAM - 5 GB from 38): Swift's IQ2_XS, low-RAM.
     let recommendation = on_swift_pc(16_384, 32_768, 90 * GIB);
     for purpose in [Purpose::General, Purpose::Coding] {
         let list = list(&recommendation, purpose);
@@ -898,7 +899,8 @@ fn swift_is_not_offered_below_its_memory_floor() {
                 .clone()
                 .all(|pair| pair.id != "strata-swift-1-5-iq3-s")
         );
-        assert!(strata_pick(list).is_none());
+        let pick = strata_pick(list).expect("IQ2_XS in its low-RAM mode");
+        assert_eq!(pick.id, "strata-swift-1-5-iq2-xs");
         assert!(list.left_out.too_big >= 1);
     }
 }

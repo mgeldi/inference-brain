@@ -221,6 +221,19 @@ pub(crate) fn card_holds_mib(figures: PackFigures, memory: &MemoryFacts) -> Opti
     )
 }
 
+/// What a placed launch keeps in system memory, in MiB: `weights_ram_mib` of [`placed`] (the
+/// experts the row's hold keeps there, the table where it stands in RAM, the engine's host part).
+/// `None` for a launch that is not placed.
+pub(crate) fn ram_holds_mib(figures: PackFigures, memory: &MemoryFacts) -> Option<u64> {
+    if !matches!(
+        verdict(figures, memory),
+        FitVerdict::Gpu | FitVerdict::SystemMemory
+    ) {
+        return None;
+    }
+    placed(figures, split(figures)?, memory).weights_ram_mib
+}
+
 /// The verdict on a Pack launch against `memory`, per the module header. A figure the row does
 /// not state, and a machine figure the host did not report, leave `unknown`.
 pub(crate) fn verdict(figures: PackFigures, memory: &MemoryFacts) -> FitVerdict {

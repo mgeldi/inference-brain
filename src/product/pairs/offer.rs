@@ -5,7 +5,7 @@
 //! same row agree.
 
 use super::candidate::{
-    CandidateExtra, CandidateFloor, CandidateHeader, CandidatePrepare, PrepareNeed,
+    CandidateExtra, CandidateFloor, CandidateHeader, CandidateLowRam, CandidatePrepare, PrepareNeed,
 };
 use super::curation::Curation;
 use super::types::{Purpose, QualityTier};
@@ -40,6 +40,8 @@ pub(crate) struct Offer {
     pub(crate) prepare: Vec<CandidatePrepare>,
     pub(crate) row_args: Vec<String>,
     pub(crate) floor: Option<CandidateFloor>,
+    /// The lower floor the pair runs at with arguments added to its row (`CandidateLowRam`).
+    pub(crate) low_ram: Option<CandidateLowRam>,
     /// The maintainer's standing, lead and role statements; the default states none.
     pub(crate) curation: Curation,
 }

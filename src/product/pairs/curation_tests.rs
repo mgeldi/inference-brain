@@ -49,7 +49,7 @@ fn a_candidate_that_states_nothing_has_the_default_statements_and_so_has_every_u
     assert_eq!(offers[0].curation, Curation::default());
     assert_eq!(Curation::default().standing, Standing::Current);
     assert_eq!(Curation::default().leads, Leads::Anywhere);
-    assert_eq!(shipped_offers().len(), 22);
+    assert_eq!(shipped_offers().len(), 23);
     // Only what the maintainer has stated: the Qwen3 generation is legacy; Swift leads where backed
     // and is the balanced pick of the class of 24 GB + 64 GiB (and so of every larger one).
     for offer in shipped_offers() {
@@ -75,12 +75,20 @@ fn a_candidate_that_states_nothing_has_the_default_statements_and_so_has_every_u
                 Curation {
                     standing: Standing::Current,
                     leads: Leads::WhereBacked,
-                    curated: vec![Curated {
-                        role: CuratedRole::Balanced,
-                        card_mib: 23_000,
-                        ram_mib: 60_000,
-                        stated_on: "2026-11-11".to_owned(),
-                    }],
+                    curated: vec![
+                        Curated {
+                            role: CuratedRole::Balanced,
+                            card_mib: 23_000,
+                            ram_mib: 60_000,
+                            stated_on: "2026-11-11".to_owned(),
+                        },
+                        Curated {
+                            role: CuratedRole::Quality,
+                            card_mib: 23_000,
+                            ram_mib: 46_000,
+                            stated_on: "2026-11-14".to_owned(),
+                        },
+                    ],
                 }
             ),
             "strata-swift-1-5-iq3-xxs" | "strata-unsloth-ud-iq4-xs" => {
@@ -89,20 +97,38 @@ fn a_candidate_that_states_nothing_has_the_default_statements_and_so_has_every_u
                 } else {
                     CuratedRole::Quality
                 };
+                let mut curated = vec![Curated {
+                    role,
+                    card_mib: 32_000,
+                    ram_mib: 90_000,
+                    stated_on: "2026-11-12".to_owned(),
+                }];
+                // IQ3_XXS is also the balanced pick of a 24 GB card with about 48 GiB.
+                if offer.id.ends_with("xxs") {
+                    curated.push(Curated {
+                        role: CuratedRole::Balanced,
+                        card_mib: 23_000,
+                        ram_mib: 46_000,
+                        stated_on: "2026-11-14".to_owned(),
+                    });
+                }
                 assert_eq!(
                     offer.curation,
                     Curation {
                         standing: Standing::Current,
                         leads: Leads::WhereBacked,
-                        curated: vec![Curated {
-                            role,
-                            card_mib: 32_000,
-                            ram_mib: 90_000,
-                            stated_on: "2026-11-12".to_owned(),
-                        }],
+                        curated,
                     }
                 );
             }
+            "strata-swift-1-5-iq2-xs" => assert_eq!(
+                offer.curation,
+                Curation {
+                    standing: Standing::Current,
+                    leads: Leads::WhereBacked,
+                    curated: Vec::new(),
+                }
+            ),
             other => assert_eq!(offer.curation, Curation::default(), "{other}"),
         }
     }

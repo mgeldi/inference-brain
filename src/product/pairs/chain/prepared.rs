@@ -19,7 +19,7 @@ use crate::product::ProductError;
 use crate::product::engine_recommendation::Machine;
 use crate::product::pairs::PrepareNeed;
 use crate::product::pairs::judge::Pools;
-use crate::product::pairs::prepared::{places, row_fields};
+use crate::product::pairs::prepared::{low_ram_args, places, row_fields_on};
 use crate::product::pairs::progress::{FailBecause, PartState, SetupPart};
 use crate::product::pairs::upgrade::{merged_args, row_args};
 use crate::product::service::hf::model_target;
@@ -93,8 +93,8 @@ impl Chain<'_> {
         self.edited = made && self.door.serving_draft_layers() != Some(true);
         let model = model_target(&facts.paths, &offer.repo, &offer.file)
             .map_err(|error| self.fail(part, FailBecause::AddRow, error.to_string()))?;
-        let card_mib = Pools::of(&Machine::of(&facts.hardware)).card_mib;
-        let wanted = row_fields(offer, &places(offer, &model), card_mib)
+        let pools = Pools::of(&Machine::of(&facts.hardware));
+        let wanted = row_fields_on(offer, &places(offer, &model), &pools)
             .map_err(|error| self.fail(part, FailBecause::Prepare, error.to_string()))?;
         let now = row_args(&row);
         let args = merged_args(&now, &wanted);
@@ -172,16 +172,19 @@ impl Chain<'_> {
             // whose candidate states its row's arguments (an Edge0 folder's model options) has those
             // and nothing else, as a prepared model has: its engine places the model itself.
             Some(folder) if offer.is_folder() => {
+                let pools = Pools::of(&Machine::of(&facts.hardware));
                 let fields = if offer.row_args.is_empty() {
                     fields_of(resolved.placement)
                 } else {
-                    json!({ "args": offer.row_args })
+                    let mut args = offer.row_args.clone();
+                    args.extend(low_ram_args(offer, &pools));
+                    json!({ "args": args })
                 };
                 (folder.to_path_buf(), fields)
             }
             _ => {
-                let card_mib = Pools::of(&Machine::of(&facts.hardware)).card_mib;
-                let args = row_fields(offer, &places(offer, &model), card_mib)
+                let pools = Pools::of(&Machine::of(&facts.hardware));
+                let args = row_fields_on(offer, &places(offer, &model), &pools)
                     .map_err(|error| self.fail(part, FailBecause::Prepare, error.to_string()))?;
                 (model, json!({ "args": args }))
             }

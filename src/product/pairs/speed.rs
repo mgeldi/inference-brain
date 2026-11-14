@@ -198,10 +198,13 @@ pub(crate) fn speed_of(offer: &Offer, placement: &Placement, world: &World<'_>) 
     let reference = world
         .engine(offer.backend)
         .and_then(|engine| engine.reference.as_deref());
+    // A figure measured with every expert in RAM says nothing of the low-RAM mode, which reads
+    // experts from the file: that placement is estimated.
+    let low_ram = super::judge::low_ram_applies(offer, &world.pools);
     let comparable = world
         .evidence
         .iter()
-        .filter(|figure| same_placement(offer, figure, placement.kind))
+        .filter(|figure| !low_ram && same_placement(offer, figure, placement.kind))
         .cloned()
         .collect::<Vec<_>>();
     if let Some(measured) = measured_for(

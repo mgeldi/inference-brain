@@ -1721,6 +1721,7 @@ the same kind the engine with the better place in the engine ranking stays.
 | `prepare` | array of tables | no | empty | The tool steps that make the downloaded model ready for its engine; see [`[candidate.prepare]`](#candidateprepare). Only for a prepared engine. A candidate with a step is set up by one button, and must state `floor`, the size and digest, and the experts in `header`. |
 | `row_args` | array of strings | no | empty | Arguments of the model's row, with the placeholders `{model}`, `{work}`, `{extraN}` and `{reserve}` (the engine's memory reserve on the largest card, in MiB, so the option that takes it is spelled by the candidate). Only for a prepared engine; for a prepared candidate it is the whole row (nothing of the placement is added). |
 | `floor` | table | no | none | The memory the pair needs at the least (required when `prepare` has a step); see [`[candidate.floor]`](#candidatefloor). Only for a prepared engine. |
+| `low_ram` | table | no | none | A lower floor at which the pair still runs in its engine's low-RAM mode, with arguments added to its row; see [`[candidate.low_ram]`](#candidatelow_ram). Only with `floor`. |
 | `standing` | string | no | `current` | Whether the maintainer still stands behind the model: `current` or `legacy`. A legacy pair is left out of a purpose's list while any current pair is on it, and those hidden pairs are not counted under left out (the list per engine keeps the best one of an engine with no current pair as `older_model`); otherwise it stays, behind every current pair. |
 | `leads` | string | no | `anywhere` | Where the pair may be the overall top: `anywhere` or `where_backed`: the pair may be the overall top only where it is *backed*, that is measured on this very rig (same card count and card memory to the MiB, at least 15/16 of the measured system memory when it places weights there) or curated for a class this PC reaches. Elsewhere it ranks behind every pair that may lead, but stays offered. |
 | `curated` | array of tables | no | empty | The maintainer's statements of the pair's role on a class of hardware; see [`[candidate.curated]`](#candidatecurated). |
@@ -1794,6 +1795,21 @@ experts, so a 32 GB card reads as used in full and the offer and the model's car
 | --- | --- | --- | --- | --- |
 | `ram_mib` | integer | yes | none | The system memory the PC must have, MiB. |
 | `memory_mib` | integer | yes | none | System memory plus the largest card, MiB. |
+
+### `[candidate.low_ram]`
+
+A machine below the pair's `floor` that reaches this one runs the pair in its engine's low-RAM mode:
+the setup adds `row_args` to the row it writes (Strata's `--resident-experts`, which keeps in system
+memory only the experts the card's cache does not hold and reads the rest from the file), the
+recommendation places it with that hold (the Pack rule's mapping: system memory says only those
+experts), and a speed measured with every expert in RAM is not shown for it (it is estimated). The
+pair's hardware class follows this lower floor. Both figures are at most the floor's.
+
+| Key | Type | Required | Default | Meaning |
+| --- | --- | --- | --- | --- |
+| `ram_mib` | integer | yes | none | The system memory the PC must have in the low-RAM mode, MiB. |
+| `memory_mib` | integer | yes | none | System memory plus the largest card in the low-RAM mode, MiB. |
+| `row_args` | array of strings | yes | none | The arguments added to the row in the low-RAM mode: plain words, no placeholder and no path. |
 
 ### `[candidate.model]`
 

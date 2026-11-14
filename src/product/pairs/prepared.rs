@@ -4,7 +4,7 @@
 //! unknown when it is expanded is an error, never passed through. `service::prepare_model` runs
 //! what `runs` returns.
 
-use super::judge::launch_reserve;
+use super::judge::{Pools, launch_reserve, low_ram_applies};
 use super::offer::Offer;
 use std::path::{Path, PathBuf};
 
@@ -198,4 +198,26 @@ pub(crate) fn row_fields(
         .iter()
         .map(|arg| expand(arg, &places))
         .collect()
+}
+
+/// The arguments the setup writes into the row on a machine with `pools`: [`row_fields`] on its
+/// largest card, and the candidate's low-RAM arguments where the machine reaches only its low-RAM
+/// floor (`judge::low_ram_applies`).
+pub(crate) fn row_fields_on(
+    offer: &Offer,
+    places: &Places,
+    pools: &Pools,
+) -> Result<Vec<String>, ExpandError> {
+    let mut args = row_fields(offer, places, pools.card_mib)?;
+    args.extend(low_ram_args(offer, pools));
+    Ok(args)
+}
+
+/// The low-RAM arguments of `offer` on a machine with `pools`: none unless it runs there only in its
+/// low-RAM mode. Plain words, never a place (`check`).
+pub(crate) fn low_ram_args(offer: &Offer, pools: &Pools) -> Vec<String> {
+    match &offer.low_ram {
+        Some(low) if low_ram_applies(offer, pools) => low.row_args.clone(),
+        _ => Vec::new(),
+    }
 }

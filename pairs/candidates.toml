@@ -756,9 +756,30 @@ card_mib = 23000
 ram_mib = 60000
 stated_on = "2026-11-11"
 
+# On a 24 GB card with about 48 GiB of RAM IQ3_XXS leads (see there) and IQ3_S, upstream's own tier
+# pick, is the better-answers choice in its low-RAM mode.
+[[candidate.curated]]
+role = "quality"
+card_mib = 23000
+ram_mib = 46000
+stated_on = "2026-11-14"
+
 [candidate.floor]
 ram_mib = 63488
 memory_mib = 68608
+
+# The low-RAM mode, by upstream's own rule (setup.py: `low_ram_needed`, `low_ram_resident`,
+# `tier_pick`): below 62 GiB of RAM the experts the card's cache does not hold are copied into RAM
+# once (`--resident-experts`) and the rest are read from the file. The RAM floor is upstream's
+# resident line for a 24 GB card (experts 50.3 GB less the 18 GB the card holds with MTP, plus its
+# 10 GB of room: 42.3 GiB); card and RAM together stay at the IQ3_S tier (62 + 5 GiB). Measured
+# 2026-11-14 on the RTX 5090 with the card emulated as 24 GB (`--vram-reserve-mib 10090`) and the
+# RAM held to about 31 GiB available: 51 to 57 tokens/s in 1000-token answers at temperature 0,
+# with about 30 GB read from the SSD per answer; IQ3_XXS is the steadier pick there.
+[candidate.low_ram]
+ram_mib = 43315
+memory_mib = 68608
+row_args = ["--resident-experts"]
 
 [[candidate]]
 id = "strata-swift-1-5-iq3-xxs"
@@ -819,6 +840,92 @@ stated_on = "2026-11-12"
 [candidate.floor]
 ram_mib = 61440
 memory_mib = 66560
+
+# The low-RAM mode by upstream's rule (as for IQ3_S above): its tier is RAM + VRAM - 5 GB from 46
+# (51 GiB together), and its resident line on a 24 GB card is 42.9 GB of experts less the 19 GB the
+# card holds, plus 10 GB of room (33.9 GiB of RAM). Measured 2026-11-14 on the RTX 5090 with the card
+# emulated as 24 GB (`--vram-reserve-mib 10090`) and the RAM held to about 37 GiB available: 75 to 85
+# tokens/s in 1000-token answers at temperature 0, about 7 GB read from the SSD per answer, the
+# engine's working set 30 GiB.
+[candidate.low_ram]
+ram_mib = 34714
+memory_mib = 52224
+row_args = ["--resident-experts"]
+
+# The balanced pick on a 24 GB card with about 48 GiB of RAM (an RTX 4090 with 47.6 GiB, a
+# colleague's PC): upstream's tier rule names IQ3_S there in its low-RAM mode, which read about four
+# times as much from the SSD per answer as this file in the emulation above and answered 30 % slower,
+# so the steadier IQ3_XXS leads and IQ3_S stays the better-answers choice. The class sits below what
+# such a PC reports (24 GB cards read 23.5 to 24 GiB; 48 GiB reads 46 to 47.6 GiB).
+[[candidate.curated]]
+role = "balanced"
+card_mib = 23000
+ram_mib = 46000
+stated_on = "2026-11-14"
+
+# Swift 1.5's 2-bit file, upstream's pick for the 40 GB tier (setup.py: MEMORY_TIERS, RAM + VRAM - 5
+# GB from 38): a 16 GB card with 32 GiB of RAM, or a 24 GB card with 32 GiB. The facts are revision
+# 1641ba4f7d71ae3976e05f7c9f621f160bc47a13 of the repository (the digests match upstream's pins,
+# SWIFT_FILES). Its floor is upstream's: 48 GB of RAM holds every expert (`ram_gb`), 5 GiB more with
+# the card; below it the low-RAM mode keeps in RAM the experts the card does not hold (35.5 GB less
+# the 19 GB a 24 GB card holds, plus upstream's 10 GB of room: 26.5 GiB), and card and RAM together
+# stay at the tier (38 + 5 GiB). Without the draft layers, as IQ3_XXS.
+[[candidate]]
+id = "strata-swift-1-5-iq2-xs"
+label = "Swift 1.5 IQ2_XS"
+summary = "Swift 1.5 (Qwen3.8 Flash Next) in its 2-bit file, for PCs with less memory, without the draft layers (MTP). Swift Open License 1.0 (commercial use only up to 1 million USD annual revenue); base model: Qwen Community License."
+summary_de = "Swift 1.5 (Qwen3.8 Flash Next) als 2-Bit-Datei für PCs mit weniger Speicher, ohne die Entwurfsschichten (MTP). Swift Open License 1.0 (kommerziell nur bis 1 Mio. USD Jahresumsatz); Basismodell: Qwen Community License."
+backend = "strata"
+quality = "good"
+leads = "where_backed"
+purposes = ["general", "coding"]
+context = 32768
+min_context = 8192
+row_args = ["--pack", "{work}/pack", "--expert-cache", "auto", "--prefill", "auto", "--spec", "4", "--kv", "int8", "--vram-reserve-mib", "{reserve}"]
+
+[candidate.model]
+repo = "ukisai/Swift-1.5-Qwen3.8-Flash-Next-GSQ-RCO-GGUF"
+file = "Swift-Qwen3.8-Flash-Next-GSQ-RCO-IQ2_XS-00001-of-00002.gguf"
+quant = "IQ2_XS"
+licence = "other"
+size_bytes = 39788473344
+sha256 = "ca3b302d3d1eb6eddce3ea4acc79854e6cc5fdc0583e374a6a8b6bb67327743b"
+
+[candidate.header]
+context_length = 262144
+block_count = 48
+head_count = 24
+head_count_kv = 2
+key_length = 256
+value_length = 256
+expert_count = 512
+expert_used_count = 10
+full_attention_interval = 4
+ssm_conv_kernel = 4
+ssm_state_size = 128
+ssm_group_count = 16
+ssm_inner_size = 6144
+dense_bytes = 3886028800
+table_bytes = 28800138240
+
+[[candidate.extra]]
+file = "Swift-Qwen3.8-Flash-Next-GSQ-RCO-IQ2_XS-00002-of-00002.gguf"
+size_bytes = 28363693824
+sha256 = "e4996a6de18fd49c58d9a0040fcfd73787db6407c51973f29884bee7b14c9dbb"
+
+[[candidate.prepare]]
+tool = "tools/iq_pack.py"
+args = ["--gguf", "{model}", "--out", "{work}/pack"]
+makes = "{work}/pack/native_experts.txt"
+
+[candidate.floor]
+ram_mib = 49152
+memory_mib = 54272
+
+[candidate.low_ram]
+ram_mib = 27136
+memory_mib = 44032
+row_args = ["--resident-experts"]
 
 [[candidate]]
 id = "strata-unsloth-ud-iq4-xs"
@@ -1290,3 +1397,15 @@ sha256 = "4ba64f0332abcfb0b600b7df1537d1e836e68009d5fb7cdb77339738dc6365c4"
 [candidate.floor]
 ram_mib = 51200
 memory_mib = 67584
+
+# The low-RAM mode: `--resident-experts` keeps in RAM only the experts the card's cache does not hold
+# (the vendor's "GPU / RAM, avoid duplicate experts"; on a 24 GB card the vendor states 23.14 GiB of
+# card and 31.28 GiB of RAM for this build with it, and ran it in a 16 GiB card + 20 GiB RAM budget).
+# The RAM floor is that 31.3 GiB with the engine's 4 GiB of headroom and 5 GiB for the system, card and
+# RAM together a 22 GiB card beside it. Measured 2026-11-14 on the RTX 5090 with the card emulated as
+# 24 GB (`--vram-reserve-mib 12139`), RAM not limited: 72 to 83 tokens/s in 1000-token answers at
+# temperature 0, the engine's working set 39 GiB (it maps every expert while the RAM is free).
+[candidate.low_ram]
+ram_mib = 40960
+memory_mib = 63488
+row_args = ["--strata-arg", "--resident-experts"]

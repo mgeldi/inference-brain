@@ -465,6 +465,7 @@ TABLE_HEADINGS = {
     "CandidatesFile.candidate.extra": "### `[candidate.extra]`",
     "CandidatesFile.candidate.prepare": "### `[candidate.prepare]`",
     "CandidatesFile.candidate.floor": "### `[candidate.floor]`",
+    "CandidatesFile.candidate.low_ram": "### `[candidate.low_ram]`",
     "CandidatesFile.candidate.curated": "### `[candidate.curated]`",
     "UiPrefs": "### `ui.toml`",
 }

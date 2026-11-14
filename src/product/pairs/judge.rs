@@ -280,22 +280,64 @@ fn with_experts(offer: &Offer, kv: KvSize, pools: &Pools, card: u64) -> Option<P
     let expert_mib = offer.expert_bytes()? / MIB;
     let ram = pools.ram_mib?;
     let in_memory = match offer.floor {
-        Some(floor) => ram >= floor.ram_mib && card.saturating_add(ram) >= floor.memory_mib,
+        Some(floor) => meets(floor, card, ram) || low_ram_applies(offer, pools),
         None => expert_mib <= ram_budget && memory.exceeded_by(size / MIB).is_none(),
     };
     ladder(offer).find_map(|context| {
         let card_part = card_part(experts, kv, context);
         (in_memory && card_part <= card_budget).then(|| {
             let on_card = prepared_card_mib(offer, pools, card, context).unwrap_or(card_part);
+            let in_ram = prepared_ram_mib(offer, pools, card, context)
+                .unwrap_or_else(|| expert_mib.saturating_add(engine_host_mib(offer)));
             placement(
                 PlacementKind::ExpertsInMemory,
                 offer,
                 context,
                 Some(on_card),
-                Some(expert_mib.saturating_add(engine_host_mib(offer))),
+                Some(in_ram),
             )
         })
     })
+}
+
+/// Whether a machine with a card of `card` MiB and `ram` MiB of system memory reaches `floor`.
+fn meets(floor: CandidateFloor, card: u64, ram: u64) -> bool {
+    ram >= floor.ram_mib && card.saturating_add(ram) >= floor.memory_mib
+}
+
+/// Whether the pair runs on `pools` only in its low-RAM mode: the machine is below its `floor` and
+/// reaches its `low_ram` floor. The setup then adds the low-RAM arguments to the row
+/// (`prepared::row_fields_on`), and the placement holds in system memory only the experts the card's
+/// cache does not (`ExpertHold::FileCache`).
+pub(crate) fn low_ram_applies(offer: &Offer, pools: &Pools) -> bool {
+    let (Some(floor), Some(low), Some(card), Some(ram)) = (
+        offer.floor,
+        offer.low_ram.as_ref(),
+        pools.card_mib,
+        pools.ram_mib,
+    ) else {
+        return false;
+    };
+    !meets(floor, card, ram) && meets(low.floor(), card, ram)
+}
+
+/// How the experts the card does not hold stand in system memory for the row the setup writes on
+/// `pools`.
+fn hold_on(offer: &Offer, pools: &Pools) -> ExpertHold {
+    if low_ram_applies(offer, pools) {
+        ExpertHold::FileCache
+    } else {
+        ExpertHold::Arena
+    }
+}
+
+/// The least floor of a pair: its low-RAM floor where it states one, else its floor.
+fn least_floor(offer: &Offer) -> Option<CandidateFloor> {
+    offer
+        .low_ram
+        .as_ref()
+        .map(super::candidate::CandidateLowRam::floor)
+        .or(offer.floor)
 }
 
 /// What a prepared model keeps on the card at `context`, MiB: the Pack rule's placement of the row
@@ -307,12 +349,27 @@ fn with_experts(offer: &Offer, kv: KvSize, pools: &Pools, card: u64) -> Option<P
 /// place.
 fn prepared_card_mib(offer: &Offer, pools: &Pools, card: u64, context: u32) -> Option<u64> {
     splits_experts(offer).then_some(())?;
-    let figures = PackFigures {
+    let figures = setup_figures(offer, pools, card, context)?;
+    pack::card_holds_mib(figures, &memory_of(card, pools.ram_mib))
+}
+
+/// What a prepared model keeps in system memory at `context`, MiB, by the same placement as
+/// [`prepared_card_mib`]: every expert under the arena, only those the card does not hold in the
+/// low-RAM mode, with the engine's host part.
+fn prepared_ram_mib(offer: &Offer, pools: &Pools, card: u64, context: u32) -> Option<u64> {
+    splits_experts(offer).then_some(())?;
+    let figures = setup_figures(offer, pools, card, context)?;
+    pack::ram_holds_mib(figures, &memory_of(card, pools.ram_mib))
+}
+
+/// The pack figures of the row the setup writes on `pools`: its reserve and how its experts stand.
+fn setup_figures(offer: &Offer, pools: &Pools, card: u64, context: u32) -> Option<PackFigures> {
+    Some(PackFigures {
         reserve_mib: Some(launch_reserve(card)),
         default_reserve_mib: None,
+        hold: hold_on(offer, pools),
         ..pack_figures(offer, context)?
-    };
-    pack::card_holds_mib(figures, &memory_of(card, pools.ram_mib))
+    })
 }
 
 /// What the engine's own process holds in system memory beside the experts, MiB: Swift 1.5 IQ3_S
@@ -373,7 +430,7 @@ pub(crate) fn needs(offer: &Offer) -> Needs {
         };
     };
     let least = offer.min_context;
-    if let Some((floor, experts)) = prepared(offer) {
+    if let (Some((_, experts)), Some(floor)) = (prepared(offer), least_floor(offer)) {
         let card = smallest_total(
             card_part(experts, kv, least),
             CARD_RESERVE_MIN_MIB,
@@ -417,7 +474,7 @@ fn prepared(offer: &Offer) -> Option<(CandidateFloor, Experts)> {
 pub(crate) fn demand_mib(offer: &Offer, pool: Pool) -> Option<u64> {
     let (kv, size) = (offer.kv()?, offer.total_bytes()?);
     let least = offer.min_context;
-    if let Some((floor, experts)) = prepared(offer) {
+    if let (Some((_, experts)), Some(floor)) = (prepared(offer), least_floor(offer)) {
         return Some(match pool {
             Pool::System => floor.ram_mib,
             Pool::Card => card_part(experts, kv, least),
@@ -454,7 +511,10 @@ fn commit_caution(offer: &Offer, placement: &Placement, pools: &Pools) -> Option
     if !splits_experts(offer) || placement.kind != PlacementKind::ExpertsInMemory {
         return None;
     }
-    let figures = pack_figures(offer, placement.context)?;
+    let figures = PackFigures {
+        hold: hold_on(offer, pools),
+        ..pack_figures(offer, placement.context)?
+    };
     let mut memory = memory_of(pools.card_mib?, pools.ram_mib);
     memory.commit_free_mib = Some(free);
     let short = pack::commit_shortfall(figures, &memory, COMMIT_HEADROOM_MIB)?;

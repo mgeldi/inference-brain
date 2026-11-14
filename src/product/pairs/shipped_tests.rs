@@ -9,7 +9,7 @@ use crate::product::recipes::tuning::{self, RecipeStatus};
 use std::collections::BTreeSet;
 use std::path::Path;
 
-const IDS: [&str; 22] = [
+const IDS: [&str; 23] = [
     "qwen3-0.6b",
     "qwen3-1.7b",
     "qwen3-4b",
@@ -30,6 +30,7 @@ const IDS: [&str; 22] = [
     "qwen3.6-35b-a3b-iq4-xs",
     "strata-swift-1-5-iq3-s",
     "strata-swift-1-5-iq3-xxs",
+    "strata-swift-1-5-iq2-xs",
     "strata-unsloth-ud-iq4-xs",
     "edge0-145b-q3k",
 ];
@@ -136,6 +137,7 @@ fn the_mixture_of_experts_models_state_their_experts() {
             "qwen3.6-35b-a3b-iq4-xs",
             "strata-swift-1-5-iq3-s",
             "strata-swift-1-5-iq3-xxs",
+            "strata-swift-1-5-iq2-xs",
             "strata-unsloth-ud-iq4-xs",
             "edge0-145b-q3k"
         ]
