@@ -99,9 +99,10 @@ pub(super) fn windows_plan(facts: &PcFacts<'_>) -> Result<InstallPlan, RecipeErr
                         .to_vec(),
                 },
                 ValidationCheck {
-                    label: "the edge0-infer help".into(),
+                    // `edge0-infer --help` exits 2 (usage); `serve --help` exits 0 (checked on v0.2.0).
+                    label: "the edge0-infer serve help".into(),
                     program: PROGRAM.into(),
-                    args: vec!["--help".into()],
+                    args: vec!["serve".into(), "--help".into()],
                 },
             ],
             system_requirements: Vec::new(),

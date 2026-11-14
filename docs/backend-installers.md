@@ -774,7 +774,7 @@ release) beside `strata.exe`, where Windows finds a DLL first. `edge0-infer` the
 
 It requires Windows x64 and an NVIDIA RTX 20, 30, 40 or 50 series card (compute capability 7.5, 8.6,
 8.9 or 12.0) with driver 580.88 or newer, judged before the download. The checks import the
-server's packages with the bundled interpreter and run `edge0-infer.exe --help`; the required
+server's packages with the bundled interpreter and run `edge0-infer.exe serve --help` (the bare `--help` exits 2); the required
 files are the engine, its DLL, both cuBLAS DLLs, the contract, the 145B template, the server and
 the interpreter. The runtime is registered with `program` `edge0-infer.exe` and version 0.2.0. No
 model is installed: the Edge0 145B Q3_K folder (about 105 GB) is the one-button pair
