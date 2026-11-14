@@ -176,6 +176,7 @@ export const settingsDe: Catalog['settings'] = {
     idleTime: 'Leerlaufzeit bis zum Schlafen',
     idleCold:
       '{model} schläft durch Entladen: Die nächste Anfrage lädt es von vorn, ohne sein Gespräch. Ein Gespräch behält nur eine Engine, die es sichern kann, gestartet für eine Anfrage auf einmal (llama.cpp: -np 1).',
+    idleColdOneSlot: '{model} schläft durch Entladen: Die nächste Anfrage lädt es von vorn, ohne sein Gespräch. Diese Engine behält ein Gespräch über den Schlaf nicht.',
     idleKept: '{model} schläft nicht: Es kann sein Gespräch nicht sichern, und die Regel lässt ein solches Modell geladen.',
     idleBlocked: '{model} schläft gerade nicht: {reason}',
     saved: 'Gesicherte Gespräche',

@@ -17,7 +17,7 @@ import { SLASH_SEPARATOR, SPACE } from '../../../lib/symbols';
 import { describedBy, SetRow, SetSection } from '../layout';
 import { SwitchRow } from '../rows';
 import { DEFAULTS, GIB, IDLE_MINUTES, KEYS, MOST_SAVED, diskChoices, flag, setHibernation, text, withCurrent } from '../model';
-import { sleepNote, type SleepNote } from '../sleepNote';
+import { noteModelOf, sleepNote, type NoteModel, type SleepNote } from '../sleepNote';
 import { useRunAction, useSetting, type Setting } from '../useAction';
 
 export const SLEEP_ID = 'cache';
@@ -28,15 +28,19 @@ export const STEP_WRITE_MS = 450;
 type Policy = NonNullable<Status['hibernation']['policy']>;
 type Translate = ReturnType<typeof useI18n>['t'];
 
-/** The words of a note about the running model's sleep. */
-function noteText(note: SleepNote, t: Translate): string {
+/**
+ * The words of a note about the running model's sleep. A cold sleep names the way to keep a
+ * conversation (one slot) only to a launch that runs several: one that already runs one slot and
+ * still sleeps cold is told so, not to do what it does.
+ */
+function noteText(note: SleepNote, model: NoteModel, t: Translate): string {
   switch (note.kind) {
     case 'cold':
-      return t('settings.sleep.idleCold', { model: note.model });
+      return t(model.oneSlot ? 'settings.sleep.idleColdOneSlot' : 'settings.sleep.idleCold', { model: model.name });
     case 'kept':
-      return t('settings.sleep.idleKept', { model: note.model });
+      return t('settings.sleep.idleKept', { model: model.name });
     case 'blocked':
-      return t('settings.sleep.idleBlocked', { model: note.model, reason: note.reason });
+      return t('settings.sleep.idleBlocked', { model: model.name, reason: note.reason });
   }
 }
 
@@ -51,8 +55,9 @@ function IdleRow({ policy }: { readonly policy: Policy }) {
     label: t('settings.sleep.idleAfter', { time: format.duration(value * MILLISECONDS_PER_MINUTE) }),
   }));
   const hibernation = useAppState((state) => state.dashboard?.status.hibernation ?? null);
+  const rows = useAppState((state) => state.dashboard?.models.models);
   const note = hibernation === null ? null : sleepNote(hibernation);
-  const noteMessage = note === null ? null : { tone: 'neutral' as const, text: noteText(note, t) };
+  const noteMessage = note === null ? null : { tone: 'neutral' as const, text: noteText(note, noteModelOf(note.model, rows), t) };
   // One answer per row: a refusal of either control wins over a note, and a note of the save
   // over what the running model does.
   const message =

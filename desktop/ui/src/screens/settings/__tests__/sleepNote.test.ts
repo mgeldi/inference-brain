@@ -3,9 +3,9 @@
 // reason. A model that sleeps with its conversation, or a switch that is off, says nothing.
 import { describe, expect, it } from 'vitest';
 
-import type { Status } from '../../../api';
+import type { ModelRow, Status } from '../../../api';
 import { createI18n } from '../../../i18n';
-import { sleepNote } from '../sleepNote';
+import { noteModelOf, sleepNote } from '../sleepNote';
 
 type Hibernation = Status['hibernation'];
 
@@ -55,5 +55,18 @@ describe('the note of the running model under "Sleep when idle"', () => {
         expect(i18n.t(key, { model: 'qwen-plain', reason: 'x' })).toContain('qwen-plain');
       }
     }
+  });
+});
+
+describe('the model a sleep note names', () => {
+  it('is the catalog name, and says whether the launch runs one slot', () => {
+    const row = { key: 'gpt-oss-20b', display_name: 'gpt-oss 20B', effective_slots: 1, parallel_slots: 1 } as unknown as ModelRow;
+    expect(noteModelOf('gpt-oss-20b', [row])).toEqual({ name: 'gpt-oss 20B', oneSlot: true });
+    expect(noteModelOf('gpt-oss-20b', [{ ...row, effective_slots: 4, parallel_slots: 4 }])).toEqual({ name: 'gpt-oss 20B', oneSlot: false });
+    expect(noteModelOf('gone', [row])).toEqual({ name: 'gone', oneSlot: false });
+    // A launch of one slot that sleeps cold is not told to start with one slot.
+    const de = createI18n('de');
+    expect(de.t('settings.sleep.idleColdOneSlot', { model: 'gpt-oss 20B' })).not.toContain('-np 1');
+    expect(de.t('settings.sleep.idleCold', { model: 'gpt-oss 20B' })).toContain('-np 1');
   });
 });

@@ -174,6 +174,7 @@ export const settings = {
     idleTime: 'Idle time before sleeping',
     idleCold:
       '{model} sleeps by unloading: the next request loads it from the start, without its conversation. A conversation is kept only by an engine that can save it, started for one request at a time (llama.cpp: -np 1).',
+    idleColdOneSlot: '{model} sleeps by unloading: the next request loads it from the start, without its conversation. This engine does not keep a conversation over a sleep.',
     idleKept: '{model} does not sleep: it cannot keep its conversation, and the policy keeps such a model loaded.',
     idleBlocked: '{model} does not sleep right now: {reason}',
     saved: 'Saved conversations',
