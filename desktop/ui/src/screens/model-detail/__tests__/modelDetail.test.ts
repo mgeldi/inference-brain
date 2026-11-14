@@ -263,7 +263,7 @@ describe('rail_matches_the_preview_numbers', () => {
     const plan = { cardMib: 32_607 - 2_037, ramMib: 47_964, verdict: 'gpu' as const };
     const rail = railOf(shown, { plan, card: null, ramModelMib: 0, ramOwn: false });
     expect(rail.usedMib).toBe(32_607);
-    // The legend says the need the line says and the other programs as they are (WIN-311); only the
+    // The legend says the need the line says and the other programs as they are; only the
     // drawing is cut to the card.
     expect(rail.modelMib).toBe(32_607 - 2_037);
     expect(rail.parts.weights).toBe(32_607 - 2_037);

@@ -220,7 +220,7 @@ export function railOf(preview: ProfilePreview, context: RailContext = NO_CONTEX
     measured: figure?.measured ?? false,
     totalMib: total,
     otherMib,
-    // A planned need the daemon judged to fit is said at the card, not past it (WIN-301).
+    // A planned need the daemon judged to fit is said at the card, not past it.
     usedMib: planned && gpu.total_mib !== null ? Math.min(gpu.total_mib, used) : used,
     parts,
     drawn,
