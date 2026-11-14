@@ -253,7 +253,7 @@ mod tests {
             root.write(member, b"x");
         }
         let folder = root.path().display().to_string();
-        let args = vec!["serve".to_owned(), "--model".to_owned(), folder.clone()];
+        let args = vec!["serve".to_owned(), "--model".to_owned(), folder];
         let caps = BackendKind::Edge0.capabilities();
         assert!(
             caps.artifact_arguments
