@@ -180,27 +180,35 @@ The project is pre-1.0.
   for Windows have not been verified on Linux again yet.
 
 Measured on that machine (RTX 5090 32 GB) with Strata 0.1.57 (cuda13), through the product's
-endpoint, warm, as the mean of 15 short prompts at temperature 0.7: Swift 1.5 IQ3_S 117.7 tokens per
+endpoint, warm, as the mean of 15 short prompts at temperature 0.7, before the draft layers (MTP) and
+the engine's own kernel choice shipped (2026-11-12): Swift 1.5 IQ3_S 117.7 tokens per
 second, Swift 1.5 IQ3_XXS 128.7, Unsloth UD-IQ4_XS 106.2. The measurement files are in
 [pairs/measured](pairs/measured/), and the method is in
 [operation](docs/operation.md#the-engine-the-setup-installs). Other hardware gives other numbers.
 
 One model per engine on the same machine (Windows 11 Pro, RTX 5090 32 GB, driver 621.14, 93.6 GiB
-RAM, 16 threads), measured on 2026-11-13 with the 0.1.0 release candidate and nothing else running.
-Method: through the product's endpoint with the key; per model one cold request and one warm-up,
-then 15 different streamed prompts at temperature 0.7 and `max_tokens` 300 (every answer reached
-300 tokens; reasoning text counts). Decode speed is (completion tokens - 1) / (time from the first
-to the last token); the figure is the median, with the range in brackets. Context 32768 for every
-row; the other launch arguments are the ones the app chose.
+RAM, 16 threads), nothing else running. Method: through the product's endpoint with the key; per
+model one cold request (a switch from the previous model) and one warm-up, then 15 different
+streamed prompts at temperature 0.7 and `max_tokens` 300 (every answer reached 300 tokens; reasoning
+text counts). Decode speed is (completion tokens - 1) / (time from the first to the last token); the
+figure is the median, with the range in brackets. Context 32768 for every row; the other launch
+arguments are the ones the app chose. The GPU ran at its full memory clock (13801 MHz) in every run
+of 2026-11-14. Four rows were measured on 2026-11-14 with the release candidate rc7; the PolyStrata
+and NInfer rows are from 2026-11-13 (an earlier release candidate, same method), as neither engine
+has a model the app sets up by itself.
 
-| Engine (build) | Model | Launch arguments the app set | Decode tokens/s | First token |
-| --- | --- | --- | --- | --- |
-| llama.cpp b11960 (CUDA 13.4) | gpt-oss 20B MXFP4, 11.3 GB | `-c 32768 --metrics` | 330.4 (328.7-343.6) | 0.056 s |
-| Strata 0.1.57 (cuda13) | Swift 1.5 IQ3_S, 78 GB, card and RAM | `--expert-cache auto --prefill auto --spec 4 --kv int8 --vram-reserve-mib 2037` | 110.6 (98.3-122.2) | 0.243 s |
-| PolyStrata 0.1.45-poly.7 | Qwen3.6 35B-A3B UD-IQ4_XS, 16.5 GB | `--expert-profile` (app-managed) | 245.1 (232.1-256.4) | 0.100 s |
-| NInfer 0.9.1 (CUDA 13.1, Windows port) | qwen3_8_27b, 19.0 GB | `--kv-capacity 32768` | 81.4 (81.3-81.6) | 0.086 s |
-| vLLM 0.29.0 (Windows CUDA port) | Qwen3 4B BF16, 7.5 GB | `serve <folder> --max-model-len 32768` | 147.4 (147.0-147.7) | 0.024 s |
-| FreeToken 0.2.2+g9866a699f | Qwen3 4B, 7.5 GB | `serve --num-tokens 32768` | 160.1 (153.9-172.8) | 0.032 s |
+| Engine (build) | Model | Launch arguments the app set | Decode tokens/s | First token | Measured |
+| --- | --- | --- | --- | --- | --- |
+| llama.cpp b11960 (CUDA 13.4) | gpt-oss 20B MXFP4, 11.3 GB | `-c 32768 --metrics` | 359.5 (356.1-363.4) | 0.064 s | 2026-11-14 |
+| Strata 0.1.57 (cuda13), draft layers (MTP) | Swift 1.5 IQ3_S, 78 GB, card and RAM | `--expert-cache auto --prefill auto --spec 4 --spec-min-p 0.5 --mtp <work>/mtp/rt --kv int8 --vram-reserve-mib 2037`; the engine chooses its kernels | 183.1 (155.5-217.3), warm: the third pass of the run; the first pass after a fresh start read 138.7 | 0.207 s | 2026-11-14 |
+| PolyStrata 0.1.45-poly.7 | Qwen3.6 35B-A3B UD-IQ4_XS, 16.5 GB | `--expert-profile` (app-managed) | 245.1 (232.1-256.4) | 0.100 s | 2026-11-13 |
+| NInfer 0.9.1 (CUDA 13.1, Windows port) | qwen3_8_27b, 19.0 GB | `--kv-capacity 32768` | 81.4 (81.3-81.6) | 0.086 s | 2026-11-13 |
+| vLLM 0.29.0 (Windows CUDA port) | Qwen3 4B BF16, 7.5 GB | `serve <folder> --max-model-len 32768` | 160.8 (160.6-161.1) | 0.030 s | 2026-11-14 |
+| FreeToken 0.2.2+g9866a699f | Qwen3 4B, 7.5 GB | `serve --num-tokens 32768` | 171.7 (171.4-172.1) | 0.035 s | 2026-11-14 |
+
+Swift with MTP gains more on long answers than on these short, reasoning-heavy ones: at temperature
+0, warm, in 300- and 1000-token answers, it decoded 201 to 245 tokens per second (median per class,
+drafts accepted about 69 %), against 106 to 131 without the draft layers on the same day.
 
 These figures show that each engine ran through the one endpoint on this PC; they are not a
 comparison of the engines, since every row runs a different model.
