@@ -24,6 +24,12 @@ The first public version.
   API on a private socket.
 - Model downloads from Hugging Face with the licence shown before the download, GPU memory
   preflight, GPU leases, hibernation of an idle model and a context cache.
+- Strata runs with its own choice of kernels per card and, for Swift 1.5 IQ3_S, with its draft layers
+  (MTP), which the one-button setup fetches (about 5 GB, checked against the digests Strata pins) and
+  builds. Measured on one RTX 5090 with 94 GiB of RAM: 222 to 247 tokens/s in long answers, against
+  about 120 before. The draft layers are optional: a setup that cannot fetch them leaves the model
+  ready without them, a start never fails for an incomplete folder, and a model set up earlier gets
+  them when its setup is pressed again.
 
 ### Platforms
 
