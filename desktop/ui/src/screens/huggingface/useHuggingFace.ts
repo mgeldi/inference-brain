@@ -19,7 +19,7 @@ import { useApi, useAppState, useStore } from '../../app/AppContext';
 import { holderOf } from '../models/addModel';
 import { useRunAction, wordsOfRejection } from '../models/jobs';
 import { rememberDownload } from '../models/downloadRecord';
-import { addDraft, downloadsOf, fileHere, fileOf, isOnThisPc, isRunning, labelParts, registerDraft, repoOf, runningDownload, startFile, tooLarge, type PartDownload } from './model';
+import { addDraft, blockOf, downloadsOf, fileHere, fileOf, isOnThisPc, isRunning, labelParts, registerDraft, repoOf, runningDownload, startFile, tooLarge, type PartDownload } from './model';
 import { useHubToken, type HubToken } from './useHubToken';
 
 /** What the person sees of a search. */
@@ -87,6 +87,9 @@ export interface HuggingFace {
   readonly confirmLarge: (confirmed: boolean) => void;
   /** An engine is installed to register a file with. */
   readonly hasEngine: boolean;
+  /** The engine the person chose for the file (the wizard's engine step), 
+ull for the first that reads it. */
+  readonly engine: string | null;
   readonly run: Run | null;
   /** A download is under way (or just asked for): what must not be walked away from unseen. */
   readonly active: boolean;
@@ -119,9 +122,11 @@ interface Options {
    * the panel is not on screen is told by the window as a notification instead. Default: it is.
    */
   readonly visible?: boolean;
+  /** The engine a downloaded file is added to (the wizard's engine step); none: the first that reads it. */
+  readonly engine?: string | null;
 }
 
-export function useHuggingFace({ onAdded, visible = true }: Options = {}): HuggingFace {
+export function useHuggingFace({ onAdded, visible = true, engine = null }: Options = {}): HuggingFace {
   const api = useApi();
   const store = useStore();
   const runAction = useRunAction();
@@ -290,7 +295,9 @@ export function useHuggingFace({ onAdded, visible = true }: Options = {}): Huggi
     if (tooLarge(open, file) && !largeConfirmed) return;
     const { repo } = open;
     // The row the download adds when the file is in place: this panel said it would, and says so again.
-    const add = addDraft({ file: file.path, runtimes: product?.runtimes ?? [], support: product?.support ?? [], taken });
+    // A file the chosen engine cannot run is not downloaded (Strata, by the hub's architecture).
+    if (blockOf(open, file, hasEngine, engine) !== null) return;
+    const add = addDraft({ file: file.path, runtimes: product?.runtimes ?? [], support: product?.support ?? [], taken, engine });
     if (add === null) return;
     // One file, or every part of a split model with the first one (and the row) last.
     const downloads = downloadsOf(file, add);
@@ -308,7 +315,7 @@ export function useHuggingFace({ onAdded, visible = true }: Options = {}): Huggi
         if (alive()) setStartWords(wordsOfRejection(rejection));
       }
     })();
-  }, [api, alive, open, chosen, product, taken, largeConfirmed]);
+  }, [api, alive, open, chosen, product, taken, largeConfirmed, hasEngine, engine]);
 
   // A part of a split model is in place (or was already): the next part starts, and the run follows
   // it. A part that failed or was cancelled ends the run as any download ends.
@@ -355,7 +362,7 @@ export function useHuggingFace({ onAdded, visible = true }: Options = {}): Huggi
   // The person adds a file the library did not (or could not) add: the draft of `register_model`.
   const register = useCallback(
     async (finished: Pick<DownloadResult, 'path' | 'repo'>): Promise<void> => {
-      const draft = registerDraft({ path: finished.path, repo: finished.repo, runtimes: product?.runtimes ?? [], support: product?.support ?? [], taken });
+      const draft = registerDraft({ path: finished.path, repo: finished.repo, runtimes: product?.runtimes ?? [], support: product?.support ?? [], taken, engine });
       if (draft === null) {
         say({ phase: 'failed', words: '' });
         return;
@@ -371,7 +378,7 @@ export function useHuggingFace({ onAdded, visible = true }: Options = {}): Huggi
       say({ phase: 'added', key: draft.key, name: draft.display_name });
       onAdded?.({ key: draft.key, name: draft.display_name });
     },
-    [product, taken, runAction, say, onAdded],
+    [product, taken, runAction, say, onAdded, engine],
   );
 
   // A verified file ends the job with the row the library added, or with the words why it did not (a
@@ -430,6 +437,7 @@ export function useHuggingFace({ onAdded, visible = true }: Options = {}): Huggi
     largeConfirmed,
     confirmLarge: setLargeConfirmed,
     hasEngine,
+    engine,
     run,
     active,
     job,

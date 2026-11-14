@@ -39,7 +39,7 @@ import { entriesFor, firstChoice, leftOut, type Entry } from './choices';
 import { modelsFound } from './found';
 import { HuggingFaceCard } from './HuggingFaceCard';
 import type { Nav } from './nav';
-import { requestOf } from './pairs';
+import { engineOffers, requestOf } from './pairs';
 import { backendName } from './engineWords';
 import { EnginePairs } from './EnginePairs';
 import { GGUF, pickFor, unreadingEngine, type PickKind } from './readers';
@@ -309,7 +309,10 @@ export function ModelStep({ product, nav }: { readonly product: ProductSnapshot;
   const [reveal, setReveal] = useState(0);
   const panel = useRef<HTMLDivElement>(null);
   // A verified download is a model of the catalog; like a chosen file it is taken as soon as the list has it.
+  // A download is added to the engine chosen on the step before (Strata packs it), and a file that
+  // engine cannot run is refused before it is downloaded.
   const hf = useHuggingFace({
+    engine: nav.engine,
     onAdded: ({ key }) => {
       setPending(key);
     },
@@ -386,7 +389,7 @@ export function ModelStep({ product, nav }: { readonly product: ProductSnapshot;
       {suggestions.state === 'loading' ? (
         <Skeleton aria-busy="true" className="h-44 w-full" />
       ) : entries.length === 0 ? (
-        <Note>{t('wizard.model.noSuggestions')}</Note>
+        engineOffers(product, nav.engine) ? null : <Note>{t('wizard.model.noSuggestions')}</Note>
       ) : (
         <Cards
           entries={entries}

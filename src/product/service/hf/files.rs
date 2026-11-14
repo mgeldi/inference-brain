@@ -112,6 +112,19 @@ pub(super) struct RepoFiles {
     /// that reads the Hugging Face layout downloads by name. Never listed to a person.
     #[serde(skip)]
     pub(super) folder: Vec<HubFile>,
+    /// The model architecture the hub read from the repository's GGUF header
+    /// (`general.architecture`, `qwen4exp`), when it states one: what an engine that runs only some
+    /// architectures (Strata) is judged by **before** a download, not after it.
+    pub(super) architecture: Option<String>,
+}
+
+/// An architecture as the hub states it, as one short lower-case word: anything else is not used.
+fn plain_architecture(word: &str) -> String {
+    word.chars()
+        .filter(|c| c.is_ascii_alphanumeric() || *c == '_' || *c == '-')
+        .take(64)
+        .collect::<String>()
+        .to_ascii_lowercase()
 }
 
 /// The quant a machine fits, with the words that say why.
@@ -151,6 +164,11 @@ impl RepoFiles {
             revision: info.revision(),
             files: super::splits::grouped(info.gguf_files()),
             folder: info.folder_files(),
+            architecture: info
+                .gguf
+                .as_ref()
+                .and_then(|gguf| gguf.architecture.as_deref())
+                .map(plain_architecture),
         }
     }
 
@@ -389,6 +407,16 @@ pub(super) struct RepoInfo {
     card_data: Option<CardData>,
     #[serde(default)]
     siblings: Vec<Sibling>,
+    /// What the hub read from the repository's GGUF header (`gguf.architecture`).
+    #[serde(default)]
+    gguf: Option<HubGguf>,
+}
+
+/// The part of the hub's own reading of a GGUF repository this client keeps.
+#[derive(Debug, Deserialize)]
+struct HubGguf {
+    #[serde(default)]
+    architecture: Option<String>,
 }
 
 #[derive(Debug, Deserialize)]

@@ -9,7 +9,7 @@ import { Button } from '../../components/ui/Button';
 import { Checkbox } from '../../components/ui/Checkbox';
 import { Icon } from '../../components/ui/Icon';
 import { useI18n } from '../../i18n/react';
-import { BLOCK_KEY, blockOf, fileOf, tooLarge, type Block } from './model';
+import { BLOCK_KEY, blockOf, fileOf, strataUnknown, tooLarge, type Block } from './model';
 import type { HuggingFace } from './useHuggingFace';
 import { bytesText } from './words';
 
@@ -28,7 +28,7 @@ function offerOf(hf: HuggingFace): Offer | null {
   const { open } = hf;
   if (open === null) return null;
   const file = hf.chosen === null ? null : fileOf(open, hf.chosen);
-  return { repo: open, block: blockOf(open, file, hf.hasEngine), choose: file === null, size: file?.bytes ?? null, large: file !== null && tooLarge(open, file) };
+  return { repo: open, block: blockOf(open, file, hf.hasEngine, hf.engine), choose: file === null, size: file?.bytes ?? null, large: file !== null && tooLarge(open, file) };
 }
 
 /** The sentence beside the button: why it is off, or what pressing it does; for a file larger than
@@ -37,13 +37,15 @@ export function OfferSummary({ hf, id }: { readonly hf: HuggingFace; readonly id
   const { t, dynamic } = useI18n();
   const offer = offerOf(hf);
   if (offer === null) return null;
-  const reason = offer.block !== null ? dynamic(BLOCK_KEY[offer.block]) : offer.choose ? t('hf.download.chooseFirst') : null;
-  const warn = offer.block !== null || (reason === null && offer.large);
+  const reason = offer.block !== null ? dynamic(BLOCK_KEY[offer.block], { architecture: offer.repo.architecture ?? '' }) : offer.choose ? t('hf.download.chooseFirst') : null;
+  // For Strata the hub states no architecture: the download is not refused, and the sentence says the file decides.
+  const unknown = reason === null && strataUnknown(offer.repo, hf.engine);
+  const warn = offer.block !== null || (reason === null && (offer.large || unknown));
   return (
     <div id={id} className="grid min-w-0 gap-1.5">
       <p className="m-0 flex min-w-0 items-start gap-1.5 text-xs leading-[18px] text-fg-2">
         {warn ? <Icon icon={TriangleAlert} size={14} className="mt-0.5 text-warn" /> : null}
-        <span className="min-w-0">{reason ?? (offer.large ? t('hf.large.warning') : t('hf.download.what'))}</span>
+        <span className="min-w-0">{reason ?? (offer.large ? t('hf.large.warning') : unknown ? t('hf.download.strataUnknown') : t('hf.download.what'))}</span>
       </p>
       {reason === null && offer.large ? (
         <Checkbox

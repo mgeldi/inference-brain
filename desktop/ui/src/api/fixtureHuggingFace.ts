@@ -84,6 +84,8 @@ interface RepoDraft {
   readonly likes: number;
   readonly licence: string | null;
   readonly gated?: boolean;
+  /** The architecture the hub read from the GGUF header; none stated when absent. */
+  readonly architecture?: string;
   readonly files: readonly FileDraft[];
 }
 
@@ -257,6 +259,7 @@ function listing(product: ProductSnapshot): RepoHit[] {
       fit: budget === null ? null : fitOf(draft.repo, files, budget),
       note: null,
       task: null,
+      architecture: draft.architecture ?? null,
     };
   });
 }

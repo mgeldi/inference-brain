@@ -203,6 +203,7 @@ fn quant_fixture() -> RepoFiles {
         licence_link_only: false,
         revision: None,
         folder: Vec::new(),
+        architecture: None,
         files: vec![
             file("Widget-7B-Q4_K_M.gguf", "Q4_K_M", gib),
             file("Widget-7B-Q5_K_M.gguf", "Q5_K_M", 2 * gib),
@@ -398,6 +399,21 @@ fn a_hf_error_that_carries_a_cause_shows_it_once() {
 }
 
 // ---- the reading of a listing
+
+#[test]
+fn a_listing_keeps_the_architecture_the_hub_read_from_the_gguf_header() {
+    let stated = listing(&json!({
+        "siblings": [sibling("Widget-Q2_0-00001-of-00002.gguf", 1 << 30)],
+        "gguf": { "architecture": "qwen4exp", "context_length": 262144, "chat_template": "x" }
+    }));
+    assert_eq!(stated.architecture.as_deref(), Some("qwen4exp"));
+    let odd = listing(&json!({ "siblings": [], "gguf": { "architecture": "Qwen 35<MoE>" } }));
+    assert_eq!(odd.architecture.as_deref(), Some("qwen35moe"));
+    let none = listing(&json!({ "siblings": [] }));
+    assert_eq!(none.architecture, None);
+    let wire = serde_json::to_value(&stated).expect("json");
+    assert_eq!(wire["architecture"], "qwen4exp");
+}
 
 /// The listing of a repository the hub described with `answer`.
 fn listing(answer: &serde_json::Value) -> RepoFiles {

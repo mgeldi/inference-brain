@@ -124,9 +124,12 @@ export const hfDe: Catalog['hf'] = {
     noEngine: 'Es ist noch keine Engine eingerichtet, eine geladene Datei ließe sich also nicht hinzufügen. Zuerst unter Engines eine einrichten.',
     noLicence: 'Auf der Modellseite ist keine Lizenz vermerkt, deshalb wird es nicht heruntergeladen.',
     noChecksum: 'Hugging Face veröffentlicht für diese Datei keine Prüfsumme, sie ließe sich also nicht prüfen und wird nicht heruntergeladen.',
+    strataOther: 'Strata führt nur Qwen3.8-Flash-Next-Modelle aus (Swift 1.5, Coder, Unsloth-Dateien); laut Hugging Face ist dies ein anderes Modell ({architecture}). Es wird nicht heruntergeladen: mit llama.cpp als Engine lässt es sich laden.',
+    strataOwnPath: 'Strata führt Qwen3.6-35B-A3B ({architecture}) nur über seine eigene Einrichtung aus, die Inference Brain noch nicht anbietet. Es wird nicht heruntergeladen: mit llama.cpp als Engine lässt es sich laden.',
   },
   download: {
     what: 'Verbindet mit huggingface.co. Wird hinzugefügt, sobald die Prüfsumme stimmt.',
+    strataUnknown: 'Hugging Face nennt für dieses Modell keine Architektur. Ob Strata es ausführen kann, zeigt erst die geladene Datei; sonst wird sie nicht hinzugefügt und lässt sich mit llama.cpp nutzen.',
     button: 'Herunterladen',
     buttonSize: '{size} herunterladen',
     chooseFirst: 'Zuerst eine Version wählen.',

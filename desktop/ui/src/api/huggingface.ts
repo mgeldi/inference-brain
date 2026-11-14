@@ -105,6 +105,8 @@ export const RepoHitSchema = z.object({
   note: maybe(z.string()),
   /** The hub's task when it is not text (`text-to-speech`): no engine here chats with it. */
   task: maybe(z.string()),
+  /** The architecture the hub read from its GGUF header (`qwen4exp`); `null` when it states none. */
+  architecture: maybe(z.string()),
 });
 
 /** `SearchHits` of search.rs: a whole search answer. */

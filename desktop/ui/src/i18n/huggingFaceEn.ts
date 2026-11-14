@@ -124,9 +124,12 @@ export const hf = {
     noEngine: 'No engine is set up yet, so a downloaded file could not be added. Set one up first under Engines.',
     noLicence: 'No licence is recorded on the model page, so it is not downloaded.',
     noChecksum: 'Hugging Face publishes no checksum for this file, so it could not be checked and is not downloaded.',
+    strataOther: 'Strata runs only Qwen3.8 Flash Next models (Swift 1.5, the Coder, Unsloth’s files); Hugging Face says this is another model ({architecture}). It is not downloaded: with llama.cpp as the engine it can be loaded.',
+    strataOwnPath: 'Strata runs Qwen3.6-35B-A3B ({architecture}) only through its own setup, which Inference Brain does not offer yet. It is not downloaded: with llama.cpp as the engine it can be loaded.',
   },
   download: {
     what: 'Contacts huggingface.co. Added once the checksum matches.',
+    strataUnknown: 'Hugging Face states no architecture for this model. Whether Strata runs it shows only once the file is here; if not, it is not added and can be used with llama.cpp.',
     button: 'Download',
     buttonSize: 'Download {size}',
     chooseFirst: 'Choose a version first.',

@@ -52,6 +52,9 @@ pub(super) struct RepoHit {
     /// `feature-extraction`): a model no engine here chats with. `None` for a text model and for one
     /// the hub files under no task, which is most GGUF repositories.
     pub(super) task: Option<String>,
+    /// The model architecture the hub read from the repository's GGUF header (`qwen4exp`), when it
+    /// states one: a window judges an engine that runs only some architectures by it before a download.
+    pub(super) architecture: Option<String>,
 }
 
 /// A whole search answer, as a window reads it.
@@ -125,6 +128,7 @@ fn one(hit: HubHit, hub: &Hub, budget: Option<&FitBudget>) -> Result<RepoHit, Pr
                 revision: None,
                 files: Vec::new(),
                 folder: Vec::new(),
+                architecture: None,
             },
             Some(words_of(&error)),
         ),
@@ -145,6 +149,7 @@ fn one(hit: HubHit, hub: &Hub, budget: Option<&FitBudget>) -> Result<RepoHit, Pr
         fit,
         note,
         task,
+        architecture: files.architecture,
     })
 }
 

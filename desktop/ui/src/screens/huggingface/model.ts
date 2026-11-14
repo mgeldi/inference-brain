@@ -89,13 +89,37 @@ export function quantOf(file: HubFile): string {
 }
 
 /** What stops a download of `file` before it starts; `null` when nothing does. */
-export type Block = 'noEngine' | 'noLicence' | 'noChecksum';
+export type Block = 'noEngine' | 'noLicence' | 'noChecksum' | 'strataOther' | 'strataOwnPath';
 
 export const BLOCK_KEY: Readonly<Record<Block, MessageKey>> = {
   noEngine: 'hf.block.noEngine',
   noLicence: 'hf.block.noLicence',
   noChecksum: 'hf.block.noChecksum',
+  strataOther: 'hf.block.strataOther',
+  strataOwnPath: 'hf.block.strataOwnPath',
 };
+
+/** The architecture of the models Strata packs (`backends::strata_own::PACK_ARCHITECTURE`). */
+const STRATA_ARCHITECTURE = 'qwen4exp';
+/** Qwen3.6-35B-A3B, which Strata runs only on its own path (`OWN_PATH_ARCHITECTURE`). */
+const STRATA_OWN_PATH = 'qwen35moe';
+
+/**
+ * Whether Strata cannot run the repository's model, judged **before** the download by the
+ * architecture the hub read from its GGUF header (the rule `strata_own` applies to the file after it):
+ * `null` for another engine, for a model Strata packs, and where the hub states no architecture
+ * (`strataUnknown` says so then).
+ */
+export function strataBlockOf(repo: RepoHit, engine: string | null): Block | null {
+  if (engine !== 'strata' || repo.architecture === null) return null;
+  if (repo.architecture === STRATA_ARCHITECTURE) return null;
+  return repo.architecture === STRATA_OWN_PATH ? 'strataOwnPath' : 'strataOther';
+}
+
+/** For Strata, the hub states no architecture: whether Strata runs the file is known only once it is here. */
+export function strataUnknown(repo: RepoHit, engine: string | null): boolean {
+  return engine === 'strata' && repo.architecture === null;
+}
 
 /**
  * The reason a download is not offered: the card records no licence (the library refuses it with
@@ -103,11 +127,11 @@ export const BLOCK_KEY: Readonly<Record<Block, MessageKey>> = {
  * installed to register the file with afterwards. A gated repository is not a block: whether a
  * token that was given access is stored is the keyring's to say, and the refusal arrives in words.
  */
-export function blockOf(repo: RepoHit, file: HubFile | null, hasEngine: boolean): Block | null {
+export function blockOf(repo: RepoHit, file: HubFile | null, hasEngine: boolean, engine: string | null = null): Block | null {
   if (repo.licence === null || repo.licence.trim() === '') return 'noLicence';
   if (file !== null && (file.sha256 === null || file.sha256 === '')) return 'noChecksum';
   if (!hasEngine) return 'noEngine';
-  return null;
+  return strataBlockOf(repo, engine);
 }
 
 /** The files that cannot be chosen, each with its own reason: a file with no published checksum. */
@@ -257,6 +281,8 @@ export function runningDownload(jobs: readonly JobSnapshot[]): JobSnapshot | nul
 
 /** What the engine picker and the catalog need to register a verified file. */
 export interface RegisterInput {
+  /** The engine the person chose for the file, `null` for the first that reads it. */
+  readonly engine?: string | null;
   readonly path: string;
   readonly repo: string;
   readonly runtimes: readonly RuntimeRegistration[];
@@ -264,8 +290,19 @@ export interface RegisterInput {
   readonly taken: ReadonlySet<string>;
 }
 
+/**
+ * The runtime a downloaded file is added to: the one of the engine the person chose (the wizard's
+ * engine step, Strata among them, which packs the file when it is added), else the first that reads it.
+ */
+function runtimeOf(file: string, input: { readonly runtimes: readonly RuntimeRegistration[]; readonly support: readonly FormatSupport[]; readonly engine?: string | null }): string {
+  const chosen = input.engine == null ? undefined : input.runtimes.find((runtime) => runtime.backend === input.engine);
+  return chosen?.id ?? runtimeFor(file, input.runtimes, input.support) ?? '';
+}
+
 /** What the row of a download needs: the file as the hub names it, the engines and the keys that are taken. */
 export interface AddInput {
+  /** The engine the person chose for the file, `null` for the first that reads it. */
+  readonly engine?: string | null;
   /** The file's path inside the repository, as the listing names it. */
   readonly file: string;
   readonly runtimes: readonly RuntimeRegistration[];
@@ -280,7 +317,7 @@ export interface AddInput {
  */
 export function addDraft(input: AddInput): DownloadAdd | null {
   const name = nameFrom(input.file);
-  const runtimeId = runtimeFor(input.file, input.runtimes, input.support) ?? '';
+  const runtimeId = runtimeOf(input.file, input);
   const draft = draftOf({ path: input.file, name, runtimeId, context: DEFAULT_CONTEXT }, input.runtimes, input.taken);
   if (draft === null) return null;
   return { key: draft.key, display_name: draft.display_name, backend: draft.backend, runtime_id: draft.runtime_id, context: draft.context, fields: {} };
@@ -289,7 +326,7 @@ export function addDraft(input: AddInput): DownloadAdd | null {
 /** The draft of `register_model` for a downloaded file: its own name, this repository, in place. */
 export function registerDraft(input: RegisterInput): ModelDraft | null {
   const name = nameFrom(input.path);
-  const runtimeId = runtimeFor(input.path, input.runtimes, input.support) ?? '';
+  const runtimeId = runtimeOf(input.path, input);
   const form = { path: input.path, name, runtimeId, context: DEFAULT_CONTEXT };
   const draft = draftOf(form, input.runtimes, input.taken);
   return draft === null ? null : { ...draft, model_ref: input.repo };

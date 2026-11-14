@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
 import type { ModelRow, ProductSnapshot } from '../../../api';
-import { DownloadResultSchema } from '../../../api/huggingface';
+import { DownloadResultSchema, SearchHitsSchema, type RepoHit } from '../../../api/huggingface';
 import { loadScenario } from '../../../api/fixtureData';
 import { addDownloaded, type WizardHost } from '../../../api/fixtureWizard';
-import { addDraft } from '../model';
+import { createI18n } from '../../../i18n';
+import { addDraft, BLOCK_KEY, blockOf, registerDraft, strataUnknown } from '../model';
 
 // A download asks the library to add its row (`add` of `download_model`) and reads how that
 // went (`added`, `add_error` of the job's result). What the panel sends, what it reads, and what the
@@ -31,6 +32,46 @@ describe('the row a download asks the library to add', () => {
   it('does not exist without an engine to write the row with', async () => {
     const product = await machine();
     expect(addDraft({ file: FILE, runtimes: [], support: product.support, taken: new Set() })).toBeNull();
+  });
+});
+
+// Found natively: in the wizard's Strata step a download was added to the first engine that reads
+// GGUF (llama.cpp), and a file Strata cannot run was known only after the whole download.
+describe('a download for the engine the person chose', () => {
+  const strata = { id: 'strata', backend: 'strata', label: 'Strata', version: '0.1.57', program: 'p', runtime_dir: null, ownership: 'managed', source: null, integrity: null, previous: [] };
+  const llama = { ...strata, id: 'llama-cpp', backend: 'llama-cpp', label: 'llama.cpp' };
+  const runtimes = [llama, strata] as unknown as ProductSnapshot['runtimes'];
+  const support = [
+    { backend: 'llama-cpp', model_formats: ['gguf'] },
+    { backend: 'strata', model_formats: ['gguf_pack'] },
+  ];
+  const repo = (architecture: string | null) => ({ repo: 'a/b', downloads: 0, likes: 0, gated: false, licence: 'mit', files: [], fit: null, note: null, task: null, architecture }) as RepoHit;
+
+  it('is added to that engine, and to the first reader without one', () => {
+    expect(addDraft({ file: FILE, runtimes, support, taken: new Set(), engine: 'strata' })?.runtime_id).toBe('strata');
+    expect(addDraft({ file: FILE, runtimes, support, taken: new Set() })?.runtime_id).toBe('llama-cpp');
+    expect(registerDraft({ path: FILE, repo: 'a/b', runtimes, support, taken: new Set(), engine: 'strata' })?.backend).toBe('strata');
+  });
+
+  it('is refused before it starts when Strata cannot run the architecture the hub states', () => {
+    const file = { path: FILE, quant: null, role: 'model', bytes: 1, sha256: 'a'.repeat(64), parts: [] } as unknown as RepoHit['files'][number];
+    expect(blockOf(repo('qwen3'), file, true, 'strata')).toBe('strataOther');
+    expect(blockOf(repo('qwen35moe'), file, true, 'strata')).toBe('strataOwnPath');
+    expect(blockOf(repo('qwen4exp'), file, true, 'strata')).toBeNull();
+    expect(blockOf(repo('qwen3'), file, true, 'llama-cpp')).toBeNull();
+    expect(blockOf(repo(null), file, true, 'strata')).toBeNull();
+    expect(strataUnknown(repo(null), 'strata')).toBe(true);
+    expect(strataUnknown(repo('qwen3'), 'strata')).toBe(false);
+    for (const language of ['de', 'en'] as const) {
+      const i18n = createI18n(language);
+      for (const block of ['strataOther', 'strataOwnPath'] as const) expect(i18n.dynamic(BLOCK_KEY[block], { architecture: 'qwen3' })).toContain('qwen3');
+      expect(i18n.t('hf.download.strataUnknown')).not.toBe('hf.download.strataUnknown');
+    }
+  });
+
+  it('reads the architecture of the listing, and none from an older shell', () => {
+    const parsed = SearchHitsSchema.parse({ query: 'q', repos: [{ repo: 'a/b', architecture: 'qwen4exp' }, { repo: 'c/d' }], token_credential: 't' });
+    expect(parsed.repos.map((hit) => hit.architecture)).toEqual(['qwen4exp', null]);
   });
 });
 
