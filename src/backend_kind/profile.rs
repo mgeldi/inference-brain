@@ -125,8 +125,8 @@ pub(super) const FREETOKEN_PROFILE: EngineProfile = EngineProfile {
 
 /// Strata keeps its weights in system memory and streams the experts a token needs (the capability
 /// table says `weights_in_vram: false`); the adapter reserves device memory with
-/// `--vram-reserve-mib` and sets the engine's SM120 switches, an NVIDIA architecture. It starts
-/// from a pack and an MTP directory, not from the GGUF file alone.
+/// `--vram-reserve-mib` and leaves the engine's SM120 kernel switches (an NVIDIA architecture) to
+/// the engine. It starts from a pack and an MTP directory, not from the GGUF file alone.
 pub(super) const STRATA_PROFILE: EngineProfile = EngineProfile {
     gpu: GpuNeed::Required,
     vendors: &[GpuVendor::Nvidia],

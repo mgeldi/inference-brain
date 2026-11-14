@@ -13,8 +13,10 @@
 //! vision paths the adapter adds come before the policy.
 //!
 //! With the prompt cache enabled it adds the slot save path and a per-model expert-profile save
-//! file. It sets the engine's SM120 performance switches (`STRATA_SM120_PERF` and six more) to `0`
-//! unless the catalog sets one, so no inherited variable turns one on. Start at `build_command`.
+//! file. It leaves the engine's kernel switches (`STRATA_SM120_PERF` and six more) to the engine,
+//! which picks them per card, unless the catalog's `env` sets one; on an RTX 5090 the engine's own
+//! choice decodes Swift 1.5 about a fifth faster than all of them off, in the same memory. Start at
+//! `build_command`.
 
 use crate::backend_kind::BackendKind;
 use crate::backend_kind::engine::EngineSpec;
@@ -229,26 +231,11 @@ fn native_engine(root: &Path, name: &str) -> PathBuf {
         .join(format!("{name}{}", std::env::consts::EXE_SUFFIX))
 }
 
-/// The supervised catalog owns policy, including explicit performance opt-ins.
-/// Do not inherit beta's new SM120 defaults from the desktop environment.
+/// The environment of a launch: the catalog's `env`, with saved engine presets blocked
+/// (`strata_env`). The kernel switches are the engine's to choose per card; a catalog that wants
+/// one set states it in `env`.
 fn environment(model: &ModelConfig) -> Vec<(String, String)> {
-    let mut env = strata_env(model);
-    // Individual switches override STRATA_SM120_PERF in the native engine.
-    // Pin them too so an inherited desktop variable cannot bypass this policy.
-    // A future catalog opt-in must therefore set each desired switch explicitly;
-    // setting only STRATA_SM120_PERF=1 leaves these conservative overrides intact.
-    for name in [
-        "STRATA_SM120_PERF",
-        "STRATA_PF_FUSED",
-        "STRATA_GU_SWIGLU",
-        "STRATA_SIDE_MIXER",
-        "STRATA_ATTN_DAILY",
-        "STRATA_GR_UP75",
-        "STRATA_GR_DOWN_TG",
-    ] {
-        env.entry(name.into()).or_insert_with(|| "0".into());
-    }
-    env.into_iter().collect()
+    strata_env(model).into_iter().collect()
 }
 
 #[cfg(test)]
@@ -396,7 +383,7 @@ mod tests {
         }
     }
     #[test]
-    fn strata_environment_blocks_saved_presets_and_defaults_to_conservative_kernels() {
+    fn strata_environment_blocks_saved_presets_and_leaves_the_kernels_to_the_engine() {
         let mut f = Fixture::new();
         f.model_mut().env.clear();
         let performance_flags = [
@@ -412,7 +399,7 @@ mod tests {
         let env: BTreeMap<_, _> = c.env.iter().cloned().collect();
         assert_eq!(env.get("STRATA_NO_PRESET").map(String::as_str), Some("1"));
         for name in performance_flags {
-            assert_eq!(env.get(name).map(String::as_str), Some("0"), "{name}");
+            assert_eq!(env.get(name), None, "{name}: the engine picks it per card");
         }
         std::fs::write(
             f.root.join("runtime/serve/server.py"),
@@ -433,10 +420,21 @@ mod tests {
             "{}",
             String::from_utf8_lossy(&output.stderr)
         );
+        // A saved preset stays blocked; a switch set in the environment of the desktop is the
+        // person's own and reaches the engine as it is.
         let observed: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
         let expected: BTreeMap<_, _> = performance_flags
             .iter()
-            .map(|name| (*name, "0"))
+            .map(|name| {
+                (
+                    *name,
+                    if *name == "STRATA_SIDE_MIXER" {
+                        "2"
+                    } else {
+                        "1"
+                    },
+                )
+            })
             .chain([("STRATA_NO_PRESET", "1")])
             .collect();
         assert_eq!(observed, serde_json::to_value(expected).unwrap());
