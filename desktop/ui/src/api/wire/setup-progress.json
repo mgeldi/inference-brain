@@ -41,7 +41,8 @@
         },
         "start": {
           "state": "waiting"
-        }
+        },
+        "optional_failed": null
       }
     },
     "model_running": {
@@ -69,7 +70,8 @@
         "start": {
           "state": "waiting"
         },
-        "engine_version": "b11574"
+        "engine_version": "b11574",
+        "optional_failed": null
       }
     },
     "skips": {
@@ -101,7 +103,8 @@
           "because": "another_model_runs"
         },
         "model_key": "qwen3-8b",
-        "engine_version": "b11574"
+        "engine_version": "b11574",
+        "optional_failed": null
       }
     },
     "found_in_folder": {
@@ -130,7 +133,8 @@
         "start": {
           "state": "done"
         },
-        "model_key": "qwen3-8b"
+        "model_key": "qwen3-8b",
+        "optional_failed": null
       }
     },
     "done": {
@@ -159,7 +163,8 @@
           "state": "done"
         },
         "model_key": "qwen3-8b",
-        "engine_version": "b11574"
+        "engine_version": "b11574",
+        "optional_failed": null
       }
     },
     "cancelled": {
@@ -186,7 +191,8 @@
         },
         "start": {
           "state": "waiting"
-        }
+        },
+        "optional_failed": null
       }
     },
     "failed_install": {
@@ -215,7 +221,8 @@
         "start": {
           "state": "waiting"
         },
-        "engine_version": "b11574"
+        "engine_version": "b11574",
+        "optional_failed": null
       }
     },
     "failed_download": {
@@ -245,7 +252,8 @@
         "start": {
           "state": "waiting"
         },
-        "engine_version": "b11574"
+        "engine_version": "b11574",
+        "optional_failed": null
       }
     },
     "failed_add_row": {
@@ -275,7 +283,8 @@
         "start": {
           "state": "waiting"
         },
-        "engine_version": "b11574"
+        "engine_version": "b11574",
+        "optional_failed": null
       }
     },
     "failed_add_found": {
@@ -305,7 +314,8 @@
         "start": {
           "state": "waiting"
         },
-        "engine_version": "b11574"
+        "engine_version": "b11574",
+        "optional_failed": null
       }
     },
     "failed_old_catalog": {
@@ -335,7 +345,8 @@
         "start": {
           "state": "waiting"
         },
-        "engine_version": "b11574"
+        "engine_version": "b11574",
+        "optional_failed": null
       }
     },
     "failed_other_file_there": {
@@ -365,7 +376,8 @@
         "start": {
           "state": "waiting"
         },
-        "engine_version": "b11574"
+        "engine_version": "b11574",
+        "optional_failed": null
       }
     },
     "failed_prepare": {
@@ -395,7 +407,8 @@
         "start": {
           "state": "waiting"
         },
-        "engine_version": "b11574"
+        "engine_version": "b11574",
+        "optional_failed": null
       }
     },
     "failed_start": {
@@ -426,7 +439,8 @@
           "because": "start"
         },
         "model_key": "qwen3-8b",
-        "engine_version": "b11574"
+        "engine_version": "b11574",
+        "optional_failed": null
       }
     },
     "failed_memory_check": {
@@ -457,7 +471,8 @@
           "because": "memory_check"
         },
         "model_key": "qwen3-8b",
-        "engine_version": "b11574"
+        "engine_version": "b11574",
+        "optional_failed": null
       }
     }
   }

@@ -204,6 +204,8 @@ const PairSchema = z
     licence: text,
     size_bytes: maybe(z.number()),
     already_here: maybe(z.string()),
+    /** The model is here and usable, and its setup would still add what the row lacks (Swift's draft layers): the row and the bytes. */
+    upgrade: tolerantMaybe(z.object({ key: z.string(), download_bytes: count })),
     quality: word(QUALITY_TIERS),
     purposes: list(word(PURPOSES)),
     placement: tolerantMaybe(PlacementSchema),
@@ -385,6 +387,8 @@ export const SetupProgressSchema = z.object({
   start: PartStateSchema,
   model_key: maybe(z.string()),
   engine_version: maybe(z.string()),
+  /** An optional step of the preparation failed (Strata's draft layers): its tool and its own words, raw. */
+  optional_failed: maybe(z.string()),
 });
 
 export type SetupProgress = z.output<typeof SetupProgressSchema>;

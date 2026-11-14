@@ -35,6 +35,7 @@
           "licence": "apache-2.0",
           "size_bytes": 17730509792,
           "already_here": null,
+          "upgrade": null,
           "quality": "strong",
           "purposes": [
             "general",
@@ -79,6 +80,7 @@
             "licence": "apache-2.0",
             "size_bytes": 2740937888,
             "already_here": null,
+            "upgrade": null,
             "quality": "good",
             "purposes": [
               "general",
@@ -121,6 +123,7 @@
             "licence": "apache-2.0",
             "size_bytes": 12109566624,
             "already_here": null,
+            "upgrade": null,
             "quality": "strong",
             "purposes": [
               "general",
@@ -163,6 +166,7 @@
             "licence": "apache-2.0",
             "size_bytes": 14333915264,
             "already_here": null,
+            "upgrade": null,
             "quality": "strong",
             "purposes": [
               "general"
@@ -208,6 +212,7 @@
               "licence": "apache-2.0",
               "size_bytes": 17730509792,
               "already_here": null,
+              "upgrade": null,
               "quality": "strong",
               "purposes": [
                 "general",
@@ -252,6 +257,7 @@
                 "licence": "apache-2.0",
                 "size_bytes": 2740937888,
                 "already_here": null,
+                "upgrade": null,
                 "quality": "good",
                 "purposes": [
                   "general",
@@ -294,6 +300,7 @@
                 "licence": "apache-2.0",
                 "size_bytes": 12109566624,
                 "already_here": null,
+                "upgrade": null,
                 "quality": "strong",
                 "purposes": [
                   "general",
@@ -336,6 +343,7 @@
                 "licence": "apache-2.0",
                 "size_bytes": 14333915264,
                 "already_here": null,
+                "upgrade": null,
                 "quality": "strong",
                 "purposes": [
                   "general"
@@ -390,6 +398,7 @@
           "licence": "apache-2.0",
           "size_bytes": 17730509792,
           "already_here": null,
+          "upgrade": null,
           "quality": "strong",
           "purposes": [
             "general",
@@ -434,6 +443,7 @@
             "licence": "apache-2.0",
             "size_bytes": 2740937888,
             "already_here": null,
+            "upgrade": null,
             "quality": "good",
             "purposes": [
               "general",
@@ -476,6 +486,7 @@
             "licence": "apache-2.0",
             "size_bytes": 12109566624,
             "already_here": null,
+            "upgrade": null,
             "quality": "strong",
             "purposes": [
               "general",
@@ -518,6 +529,7 @@
             "licence": "apache-2.0",
             "size_bytes": 5680522464,
             "already_here": null,
+            "upgrade": null,
             "quality": "good",
             "purposes": [
               "general",
@@ -564,6 +576,7 @@
               "licence": "apache-2.0",
               "size_bytes": 17730509792,
               "already_here": null,
+              "upgrade": null,
               "quality": "strong",
               "purposes": [
                 "general",
@@ -608,6 +621,7 @@
                 "licence": "apache-2.0",
                 "size_bytes": 2740937888,
                 "already_here": null,
+                "upgrade": null,
                 "quality": "good",
                 "purposes": [
                   "general",
@@ -650,6 +664,7 @@
                 "licence": "apache-2.0",
                 "size_bytes": 12109566624,
                 "already_here": null,
+                "upgrade": null,
                 "quality": "strong",
                 "purposes": [
                   "general",
@@ -692,6 +707,7 @@
                 "licence": "apache-2.0",
                 "size_bytes": 5680522464,
                 "already_here": null,
+                "upgrade": null,
                 "quality": "good",
                 "purposes": [
                   "general",
@@ -761,6 +777,7 @@
           "licence": "apache-2.0",
           "size_bytes": 12109566624,
           "already_here": null,
+          "upgrade": null,
           "quality": "strong",
           "purposes": [
             "general",
@@ -805,6 +822,7 @@
             "licence": "apache-2.0",
             "size_bytes": 2740937888,
             "already_here": null,
+            "upgrade": null,
             "quality": "good",
             "purposes": [
               "general",
@@ -847,6 +865,7 @@
             "licence": "apache-2.0",
             "size_bytes": 5680522464,
             "already_here": null,
+            "upgrade": null,
             "quality": "good",
             "purposes": [
               "general",
@@ -890,6 +909,7 @@
             "licence": "apache-2.0",
             "size_bytes": 1280835840,
             "already_here": null,
+            "upgrade": null,
             "quality": "basic",
             "purposes": [
               "general"
@@ -935,6 +955,7 @@
               "licence": "apache-2.0",
               "size_bytes": 12109566624,
               "already_here": null,
+              "upgrade": null,
               "quality": "strong",
               "purposes": [
                 "general",
@@ -979,6 +1000,7 @@
                 "licence": "apache-2.0",
                 "size_bytes": 2740937888,
                 "already_here": null,
+                "upgrade": null,
                 "quality": "good",
                 "purposes": [
                   "general",
@@ -1021,6 +1043,7 @@
                 "licence": "apache-2.0",
                 "size_bytes": 5680522464,
                 "already_here": null,
+                "upgrade": null,
                 "quality": "good",
                 "purposes": [
                   "general",
@@ -1064,6 +1087,7 @@
                 "licence": "apache-2.0",
                 "size_bytes": 1280835840,
                 "already_here": null,
+                "upgrade": null,
                 "quality": "basic",
                 "purposes": [
                   "general"
@@ -1118,6 +1142,7 @@
           "licence": "apache-2.0",
           "size_bytes": 12109566624,
           "already_here": null,
+          "upgrade": null,
           "quality": "strong",
           "purposes": [
             "general",
@@ -1162,6 +1187,7 @@
             "licence": "apache-2.0",
             "size_bytes": 2740937888,
             "already_here": null,
+            "upgrade": null,
             "quality": "good",
             "purposes": [
               "general",
@@ -1204,6 +1230,7 @@
             "licence": "apache-2.0",
             "size_bytes": 5680522464,
             "already_here": null,
+            "upgrade": null,
             "quality": "good",
             "purposes": [
               "general",
@@ -1251,6 +1278,7 @@
               "licence": "apache-2.0",
               "size_bytes": 12109566624,
               "already_here": null,
+              "upgrade": null,
               "quality": "strong",
               "purposes": [
                 "general",
@@ -1295,6 +1323,7 @@
                 "licence": "apache-2.0",
                 "size_bytes": 2740937888,
                 "already_here": null,
+                "upgrade": null,
                 "quality": "good",
                 "purposes": [
                   "general",
@@ -1337,6 +1366,7 @@
                 "licence": "apache-2.0",
                 "size_bytes": 5680522464,
                 "already_here": null,
+                "upgrade": null,
                 "quality": "good",
                 "purposes": [
                   "general",
@@ -1408,6 +1438,7 @@
           "licence": "apache-2.0",
           "size_bytes": 2740937888,
           "already_here": null,
+          "upgrade": null,
           "quality": "good",
           "purposes": [
             "general",
@@ -1453,6 +1484,7 @@
             "licence": "apache-2.0",
             "size_bytes": 1280835840,
             "already_here": null,
+            "upgrade": null,
             "quality": "basic",
             "purposes": [
               "general"
@@ -1495,6 +1527,7 @@
             "licence": "apache-2.0",
             "size_bytes": 5680522464,
             "already_here": null,
+            "upgrade": null,
             "quality": "good",
             "purposes": [
               "general",
@@ -1542,6 +1575,7 @@
               "licence": "apache-2.0",
               "size_bytes": 2740937888,
               "already_here": null,
+              "upgrade": null,
               "quality": "good",
               "purposes": [
                 "general",
@@ -1587,6 +1621,7 @@
                 "licence": "apache-2.0",
                 "size_bytes": 1280835840,
                 "already_here": null,
+                "upgrade": null,
                 "quality": "basic",
                 "purposes": [
                   "general"
@@ -1629,6 +1664,7 @@
                 "licence": "apache-2.0",
                 "size_bytes": 5680522464,
                 "already_here": null,
+                "upgrade": null,
                 "quality": "good",
                 "purposes": [
                   "general",
@@ -1685,6 +1721,7 @@
           "licence": "apache-2.0",
           "size_bytes": 2740937888,
           "already_here": null,
+          "upgrade": null,
           "quality": "good",
           "purposes": [
             "general",
@@ -1730,6 +1767,7 @@
             "licence": "apache-2.0",
             "size_bytes": 5680522464,
             "already_here": null,
+            "upgrade": null,
             "quality": "good",
             "purposes": [
               "general",
@@ -1777,6 +1815,7 @@
               "licence": "apache-2.0",
               "size_bytes": 2740937888,
               "already_here": null,
+              "upgrade": null,
               "quality": "good",
               "purposes": [
                 "general",
@@ -1822,6 +1861,7 @@
                 "licence": "apache-2.0",
                 "size_bytes": 5680522464,
                 "already_here": null,
+                "upgrade": null,
                 "quality": "good",
                 "purposes": [
                   "general",
@@ -1893,6 +1933,7 @@
           "licence": "apache-2.0",
           "size_bytes": 63387346208,
           "already_here": null,
+          "upgrade": null,
           "quality": "very_strong",
           "purposes": [
             "general",
@@ -1938,6 +1979,7 @@
             "licence": "apache-2.0",
             "size_bytes": 17730509792,
             "already_here": null,
+            "upgrade": null,
             "quality": "strong",
             "purposes": [
               "general",
@@ -1981,6 +2023,7 @@
             "licence": "apache-2.0",
             "size_bytes": 12109566624,
             "already_here": null,
+            "upgrade": null,
             "quality": "strong",
             "purposes": [
               "general",
@@ -2024,6 +2067,7 @@
             "licence": "apache-2.0",
             "size_bytes": 2740937888,
             "already_here": null,
+            "upgrade": null,
             "quality": "good",
             "purposes": [
               "general",
@@ -2071,6 +2115,7 @@
               "licence": "apache-2.0",
               "size_bytes": 63387346208,
               "already_here": null,
+              "upgrade": null,
               "quality": "very_strong",
               "purposes": [
                 "general",
@@ -2116,6 +2161,7 @@
                 "licence": "apache-2.0",
                 "size_bytes": 17730509792,
                 "already_here": null,
+                "upgrade": null,
                 "quality": "strong",
                 "purposes": [
                   "general",
@@ -2159,6 +2205,7 @@
                 "licence": "apache-2.0",
                 "size_bytes": 12109566624,
                 "already_here": null,
+                "upgrade": null,
                 "quality": "strong",
                 "purposes": [
                   "general",
@@ -2202,6 +2249,7 @@
                 "licence": "apache-2.0",
                 "size_bytes": 2740937888,
                 "already_here": null,
+                "upgrade": null,
                 "quality": "good",
                 "purposes": [
                   "general",
@@ -2258,6 +2306,7 @@
           "licence": "apache-2.0",
           "size_bytes": 63387346208,
           "already_here": null,
+          "upgrade": null,
           "quality": "very_strong",
           "purposes": [
             "general",
@@ -2303,6 +2352,7 @@
             "licence": "apache-2.0",
             "size_bytes": 17730509792,
             "already_here": null,
+            "upgrade": null,
             "quality": "strong",
             "purposes": [
               "general",
@@ -2346,6 +2396,7 @@
             "licence": "apache-2.0",
             "size_bytes": 12109566624,
             "already_here": null,
+            "upgrade": null,
             "quality": "strong",
             "purposes": [
               "general",
@@ -2389,6 +2440,7 @@
             "licence": "apache-2.0",
             "size_bytes": 2740937888,
             "already_here": null,
+            "upgrade": null,
             "quality": "good",
             "purposes": [
               "general",
@@ -2436,6 +2488,7 @@
               "licence": "apache-2.0",
               "size_bytes": 63387346208,
               "already_here": null,
+              "upgrade": null,
               "quality": "very_strong",
               "purposes": [
                 "general",
@@ -2481,6 +2534,7 @@
                 "licence": "apache-2.0",
                 "size_bytes": 17730509792,
                 "already_here": null,
+                "upgrade": null,
                 "quality": "strong",
                 "purposes": [
                   "general",
@@ -2524,6 +2578,7 @@
                 "licence": "apache-2.0",
                 "size_bytes": 12109566624,
                 "already_here": null,
+                "upgrade": null,
                 "quality": "strong",
                 "purposes": [
                   "general",
@@ -2567,6 +2622,7 @@
                 "licence": "apache-2.0",
                 "size_bytes": 2740937888,
                 "already_here": null,
+                "upgrade": null,
                 "quality": "good",
                 "purposes": [
                   "general",
@@ -2638,6 +2694,7 @@
           "licence": "apache-2.0",
           "size_bytes": 1000000000,
           "already_here": null,
+          "upgrade": null,
           "quality": "basic",
           "purposes": [
             "general"
@@ -2682,6 +2739,7 @@
             "licence": "apache-2.0",
             "size_bytes": 10000000000,
             "already_here": null,
+            "upgrade": null,
             "quality": "good",
             "purposes": [
               "general"
@@ -2728,6 +2786,7 @@
               "licence": "apache-2.0",
               "size_bytes": 1000000000,
               "already_here": null,
+              "upgrade": null,
               "quality": "basic",
               "purposes": [
                 "general"
@@ -2772,6 +2831,7 @@
                 "licence": "apache-2.0",
                 "size_bytes": 10000000000,
                 "already_here": null,
+                "upgrade": null,
                 "quality": "good",
                 "purposes": [
                   "general"
@@ -2857,6 +2917,7 @@
           "licence": "apache-2.0",
           "size_bytes": 2740937888,
           "already_here": null,
+          "upgrade": null,
           "quality": "good",
           "purposes": [
             "general",
@@ -2902,6 +2963,7 @@
             "licence": "apache-2.0",
             "size_bytes": 1280835840,
             "already_here": null,
+            "upgrade": null,
             "quality": "basic",
             "purposes": [
               "general"
@@ -2944,6 +3006,7 @@
             "licence": "apache-2.0",
             "size_bytes": 5680522464,
             "already_here": null,
+            "upgrade": null,
             "quality": "good",
             "purposes": [
               "general",
@@ -2991,6 +3054,7 @@
               "licence": "apache-2.0",
               "size_bytes": 2740937888,
               "already_here": null,
+              "upgrade": null,
               "quality": "good",
               "purposes": [
                 "general",
@@ -3036,6 +3100,7 @@
                 "licence": "apache-2.0",
                 "size_bytes": 1280835840,
                 "already_here": null,
+                "upgrade": null,
                 "quality": "basic",
                 "purposes": [
                   "general"
@@ -3078,6 +3143,7 @@
                 "licence": "apache-2.0",
                 "size_bytes": 5680522464,
                 "already_here": null,
+                "upgrade": null,
                 "quality": "good",
                 "purposes": [
                   "general",
@@ -3134,6 +3200,7 @@
           "licence": "apache-2.0",
           "size_bytes": 2740937888,
           "already_here": null,
+          "upgrade": null,
           "quality": "good",
           "purposes": [
             "general",
@@ -3179,6 +3246,7 @@
             "licence": "apache-2.0",
             "size_bytes": 5680522464,
             "already_here": null,
+            "upgrade": null,
             "quality": "good",
             "purposes": [
               "general",
@@ -3226,6 +3294,7 @@
               "licence": "apache-2.0",
               "size_bytes": 2740937888,
               "already_here": null,
+              "upgrade": null,
               "quality": "good",
               "purposes": [
                 "general",
@@ -3271,6 +3340,7 @@
                 "licence": "apache-2.0",
                 "size_bytes": 5680522464,
                 "already_here": null,
+                "upgrade": null,
                 "quality": "good",
                 "purposes": [
                   "general",
@@ -3396,6 +3466,7 @@
           "licence": "apache-2.0",
           "size_bytes": 2740937888,
           "already_here": null,
+          "upgrade": null,
           "quality": "good",
           "purposes": [
             "general",
@@ -3441,6 +3512,7 @@
             "licence": "apache-2.0",
             "size_bytes": 1280835840,
             "already_here": null,
+            "upgrade": null,
             "quality": "basic",
             "purposes": [
               "general"
@@ -3483,6 +3555,7 @@
             "licence": "apache-2.0",
             "size_bytes": 5680522464,
             "already_here": null,
+            "upgrade": null,
             "quality": "good",
             "purposes": [
               "general",
@@ -3530,6 +3603,7 @@
               "licence": "apache-2.0",
               "size_bytes": 2740937888,
               "already_here": null,
+              "upgrade": null,
               "quality": "good",
               "purposes": [
                 "general",
@@ -3575,6 +3649,7 @@
                 "licence": "apache-2.0",
                 "size_bytes": 1280835840,
                 "already_here": null,
+                "upgrade": null,
                 "quality": "basic",
                 "purposes": [
                   "general"
@@ -3617,6 +3692,7 @@
                 "licence": "apache-2.0",
                 "size_bytes": 5680522464,
                 "already_here": null,
+                "upgrade": null,
                 "quality": "good",
                 "purposes": [
                   "general",
@@ -3673,6 +3749,7 @@
           "licence": "apache-2.0",
           "size_bytes": 2740937888,
           "already_here": null,
+          "upgrade": null,
           "quality": "good",
           "purposes": [
             "general",
@@ -3718,6 +3795,7 @@
             "licence": "apache-2.0",
             "size_bytes": 5680522464,
             "already_here": null,
+            "upgrade": null,
             "quality": "good",
             "purposes": [
               "general",
@@ -3765,6 +3843,7 @@
               "licence": "apache-2.0",
               "size_bytes": 2740937888,
               "already_here": null,
+              "upgrade": null,
               "quality": "good",
               "purposes": [
                 "general",
@@ -3810,6 +3889,7 @@
                 "licence": "apache-2.0",
                 "size_bytes": 5680522464,
                 "already_here": null,
+                "upgrade": null,
                 "quality": "good",
                 "purposes": [
                   "general",
@@ -3927,6 +4007,7 @@
           "licence": "apache-2.0",
           "size_bytes": 1280835840,
           "already_here": null,
+          "upgrade": null,
           "quality": "basic",
           "purposes": [
             "general"
@@ -3974,6 +4055,7 @@
               "licence": "apache-2.0",
               "size_bytes": 1280835840,
               "already_here": null,
+              "upgrade": null,
               "quality": "basic",
               "purposes": [
                 "general"
@@ -4064,6 +4146,7 @@
           "licence": "apache-2.0",
           "size_bytes": 5027783488,
           "already_here": null,
+          "upgrade": null,
           "quality": "strong",
           "purposes": [
             "general"
@@ -4108,6 +4191,7 @@
             "licence": "apache-2.0",
             "size_bytes": 5027783488,
             "already_here": null,
+            "upgrade": null,
             "quality": "good",
             "purposes": [
               "general"
@@ -4153,6 +4237,7 @@
               "licence": "apache-2.0",
               "size_bytes": 5027783488,
               "already_here": null,
+              "upgrade": null,
               "quality": "strong",
               "purposes": [
                 "general"
@@ -4197,6 +4282,7 @@
                 "licence": "apache-2.0",
                 "size_bytes": 5027783488,
                 "already_here": null,
+                "upgrade": null,
                 "quality": "good",
                 "purposes": [
                   "general"
@@ -4281,6 +4367,7 @@
           "licence": "apache-2.0",
           "size_bytes": 17730509792,
           "already_here": null,
+          "upgrade": null,
           "quality": "strong",
           "purposes": [
             "general",
@@ -4325,6 +4412,7 @@
             "licence": "apache-2.0",
             "size_bytes": 2740937888,
             "already_here": null,
+            "upgrade": null,
             "quality": "good",
             "purposes": [
               "general",
@@ -4367,6 +4455,7 @@
             "licence": "apache-2.0",
             "size_bytes": 12109566624,
             "already_here": null,
+            "upgrade": null,
             "quality": "strong",
             "purposes": [
               "general",
@@ -4409,6 +4498,7 @@
             "licence": "apache-2.0",
             "size_bytes": 14333915264,
             "already_here": null,
+            "upgrade": null,
             "quality": "strong",
             "purposes": [
               "general"
@@ -4454,6 +4544,7 @@
               "licence": "apache-2.0",
               "size_bytes": 17730509792,
               "already_here": null,
+              "upgrade": null,
               "quality": "strong",
               "purposes": [
                 "general",
@@ -4498,6 +4589,7 @@
                 "licence": "apache-2.0",
                 "size_bytes": 2740937888,
                 "already_here": null,
+                "upgrade": null,
                 "quality": "good",
                 "purposes": [
                   "general",
@@ -4540,6 +4632,7 @@
                 "licence": "apache-2.0",
                 "size_bytes": 12109566624,
                 "already_here": null,
+                "upgrade": null,
                 "quality": "strong",
                 "purposes": [
                   "general",
@@ -4582,6 +4675,7 @@
                 "licence": "apache-2.0",
                 "size_bytes": 14333915264,
                 "already_here": null,
+                "upgrade": null,
                 "quality": "strong",
                 "purposes": [
                   "general"
@@ -4627,6 +4721,7 @@
             "licence": "apache-2.0",
             "size_bytes": null,
             "already_here": null,
+            "upgrade": null,
             "quality": "very_strong",
             "purposes": [
               "general"
@@ -4671,6 +4766,7 @@
           "licence": "apache-2.0",
           "size_bytes": 17730509792,
           "already_here": null,
+          "upgrade": null,
           "quality": "strong",
           "purposes": [
             "general",
@@ -4715,6 +4811,7 @@
             "licence": "apache-2.0",
             "size_bytes": 2740937888,
             "already_here": null,
+            "upgrade": null,
             "quality": "good",
             "purposes": [
               "general",
@@ -4757,6 +4854,7 @@
             "licence": "apache-2.0",
             "size_bytes": 12109566624,
             "already_here": null,
+            "upgrade": null,
             "quality": "strong",
             "purposes": [
               "general",
@@ -4799,6 +4897,7 @@
             "licence": "apache-2.0",
             "size_bytes": 5680522464,
             "already_here": null,
+            "upgrade": null,
             "quality": "good",
             "purposes": [
               "general",
@@ -4845,6 +4944,7 @@
               "licence": "apache-2.0",
               "size_bytes": 17730509792,
               "already_here": null,
+              "upgrade": null,
               "quality": "strong",
               "purposes": [
                 "general",
@@ -4889,6 +4989,7 @@
                 "licence": "apache-2.0",
                 "size_bytes": 2740937888,
                 "already_here": null,
+                "upgrade": null,
                 "quality": "good",
                 "purposes": [
                   "general",
@@ -4931,6 +5032,7 @@
                 "licence": "apache-2.0",
                 "size_bytes": 12109566624,
                 "already_here": null,
+                "upgrade": null,
                 "quality": "strong",
                 "purposes": [
                   "general",
@@ -4973,6 +5075,7 @@
                 "licence": "apache-2.0",
                 "size_bytes": 5680522464,
                 "already_here": null,
+                "upgrade": null,
                 "quality": "good",
                 "purposes": [
                   "general",
@@ -5020,6 +5123,7 @@
             "licence": "apache-2.0",
             "size_bytes": null,
             "already_here": null,
+            "upgrade": null,
             "quality": "very_strong",
             "purposes": [
               "general"
@@ -5054,6 +5158,7 @@
             "licence": "apache-2.0",
             "size_bytes": null,
             "already_here": null,
+            "upgrade": null,
             "quality": "very_strong",
             "purposes": [
               "general"
@@ -5112,6 +5217,7 @@
           "licence": "apache-2.0",
           "size_bytes": 17730509792,
           "already_here": null,
+          "upgrade": null,
           "quality": "strong",
           "purposes": [
             "general",
@@ -5161,6 +5267,7 @@
             "licence": "apache-2.0",
             "size_bytes": 2740937888,
             "already_here": null,
+            "upgrade": null,
             "quality": "good",
             "purposes": [
               "general",
@@ -5209,6 +5316,7 @@
             "licence": "apache-2.0",
             "size_bytes": 12109566624,
             "already_here": null,
+            "upgrade": null,
             "quality": "strong",
             "purposes": [
               "general",
@@ -5251,6 +5359,7 @@
             "licence": "apache-2.0",
             "size_bytes": 14333915264,
             "already_here": null,
+            "upgrade": null,
             "quality": "strong",
             "purposes": [
               "general"
@@ -5296,6 +5405,7 @@
               "licence": "apache-2.0",
               "size_bytes": 17730509792,
               "already_here": null,
+              "upgrade": null,
               "quality": "strong",
               "purposes": [
                 "general",
@@ -5345,6 +5455,7 @@
                 "licence": "apache-2.0",
                 "size_bytes": 2740937888,
                 "already_here": null,
+                "upgrade": null,
                 "quality": "good",
                 "purposes": [
                   "general",
@@ -5393,6 +5504,7 @@
                 "licence": "apache-2.0",
                 "size_bytes": 12109566624,
                 "already_here": null,
+                "upgrade": null,
                 "quality": "strong",
                 "purposes": [
                   "general",
@@ -5435,6 +5547,7 @@
                 "licence": "apache-2.0",
                 "size_bytes": 14333915264,
                 "already_here": null,
+                "upgrade": null,
                 "quality": "strong",
                 "purposes": [
                   "general"
@@ -5489,6 +5602,7 @@
           "licence": "apache-2.0",
           "size_bytes": 17730509792,
           "already_here": null,
+          "upgrade": null,
           "quality": "strong",
           "purposes": [
             "general",
@@ -5538,6 +5652,7 @@
             "licence": "apache-2.0",
             "size_bytes": 2740937888,
             "already_here": null,
+            "upgrade": null,
             "quality": "good",
             "purposes": [
               "general",
@@ -5586,6 +5701,7 @@
             "licence": "apache-2.0",
             "size_bytes": 12109566624,
             "already_here": null,
+            "upgrade": null,
             "quality": "strong",
             "purposes": [
               "general",
@@ -5628,6 +5744,7 @@
             "licence": "apache-2.0",
             "size_bytes": 5680522464,
             "already_here": null,
+            "upgrade": null,
             "quality": "good",
             "purposes": [
               "general",
@@ -5674,6 +5791,7 @@
               "licence": "apache-2.0",
               "size_bytes": 17730509792,
               "already_here": null,
+              "upgrade": null,
               "quality": "strong",
               "purposes": [
                 "general",
@@ -5723,6 +5841,7 @@
                 "licence": "apache-2.0",
                 "size_bytes": 2740937888,
                 "already_here": null,
+                "upgrade": null,
                 "quality": "good",
                 "purposes": [
                   "general",
@@ -5771,6 +5890,7 @@
                 "licence": "apache-2.0",
                 "size_bytes": 12109566624,
                 "already_here": null,
+                "upgrade": null,
                 "quality": "strong",
                 "purposes": [
                   "general",
@@ -5813,6 +5933,7 @@
                 "licence": "apache-2.0",
                 "size_bytes": 5680522464,
                 "already_here": null,
+                "upgrade": null,
                 "quality": "good",
                 "purposes": [
                   "general",
@@ -5934,6 +6055,7 @@
           "licence": "apache-2.0",
           "size_bytes": 5027783488,
           "already_here": null,
+          "upgrade": null,
           "quality": "good",
           "purposes": [
             "general"
@@ -5980,6 +6102,7 @@
               "licence": "apache-2.0",
               "size_bytes": 5027783488,
               "already_here": null,
+              "upgrade": null,
               "quality": "good",
               "purposes": [
                 "general"

@@ -201,7 +201,7 @@ pub struct Pair {
     pub already_here: Option<String>,
     /// The model is here, set up and usable, and its setup would add what the candidate states now
     /// and the row lacks (Swift's draft layers): the row and the bytes the steps not done fetch.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(default)]
     pub upgrade: Option<PairUpgrade>,
     pub quality: QualityTier,
     pub purposes: Vec<Purpose>,

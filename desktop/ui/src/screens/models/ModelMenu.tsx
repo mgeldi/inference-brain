@@ -15,6 +15,7 @@ import { BLOCK_LABEL, gateOf, type ArchiveGate } from './archive';
 import type { ModelItem } from './items';
 import { removeStateOf } from './remove';
 import { canSetDefault } from './setDefault';
+import { upgradeLabel, useOpenUpgrade } from '../recipes/UpgradeAction';
 
 interface ModelMenuProps {
   readonly item: ModelItem;
@@ -113,7 +114,10 @@ function ArchivedEntries({
 }
 
 export function ModelMenu({ item, onRemove, onSetDefault, onArchive, onDownloadAgain, onChooseFile, fallbackKey }: ModelMenuProps) {
-  const { t } = useI18n();
+  const i18n = useI18n();
+  const { t } = i18n;
+  const openUpgrade = useOpenUpgrade();
+  const upgrade = item.upgrade ?? null;
   const held = removeStateOf(item).kind === 'loaded';
   const gate = gateOf(item, fallbackKey());
   return (
@@ -138,6 +142,16 @@ export function ModelMenu({ item, onRemove, onSetDefault, onArchive, onDownloadA
             />
           ) : (
             <>
+              {upgrade === null ? null : (
+                <DropdownMenu.Item
+                  onSelect={() => {
+                    openUpgrade(upgrade);
+                  }}
+                  className={MENU_ITEM}
+                >
+                  {upgradeLabel(i18n, upgrade)}
+                </DropdownMenu.Item>
+              )}
               {canSetDefault(item) ? (
                 <DropdownMenu.Item
                   onSelect={() => {

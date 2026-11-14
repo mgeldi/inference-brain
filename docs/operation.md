@@ -504,9 +504,13 @@ are optional: one that fails (no connection to huggingface.co or raw.githubuserc
 whose digest is not the pinned one) is named in the job's log, the model is ready all the same, and its
 start leaves `--mtp` off while the folder is incomplete; pressing the setup again goes on at the first
 MTP step not done. A row set up before (an older Swift row without `--mtp`, or one whose MTP steps
-failed) is not counted as set up: its card offers the setup again, which runs only the steps not done,
-adds the options the row lacks under the same key (nothing is downloaded, the person's own values stay)
-and restarts the model if it runs. Measured on 2026-11-14 on the PC below (32K, temperature 0, 300- and 1000-token
+failed) stays set up and usable; its card menu and its page offer "Schneller machen (MTP nachladen ·
+4,9 GB)" / "Make it faster (load MTP · 4.9 GB)", with the bytes of the steps not done only, which opens
+the setup on that pair. It runs only the steps not done and shows the fetch's bytes as it goes, adds the
+options the row lacks under the same key (the model is not downloaded again, the person's own values
+stay) and restarts the model if it runs and the steps succeeded. When an optional step fails, the setup
+says the model is ready and the speed-up was not set up, with the tool's own last line, and the action
+stays offered. Measured on 2026-11-14 on the PC below (32K, temperature 0, 300- and 1000-token
 answers, decode tokens/s through a streamed client, first token excluded): with MTP 222 to 247 median, drafts accepted 70 to
 78 %; without MTP 149 to 166; the layer takes about 1.05 GiB of the expert cache, not of the reserve. The
 card names both licences: Swift Open License 1.0 (commercial use only up to 1 million USD annual revenue)

@@ -351,6 +351,7 @@ function wirePair(entry: Row, top: boolean, lead: Lead) {
     licence: fact.licence ?? 'apache-2.0',
     size_bytes: fact.size,
     already_here: null,
+    upgrade: null,
     quality: fact.quality,
     purposes: fact.purposes,
     placement: {
@@ -391,6 +392,7 @@ function manualPair() {
     licence: 'apache-2.0',
     size_bytes: null,
     already_here: null,
+    upgrade: null,
     quality: 'strong',
     purposes: ['general', 'coding'],
     placement: null,

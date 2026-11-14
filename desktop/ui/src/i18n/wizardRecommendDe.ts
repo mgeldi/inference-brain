@@ -75,6 +75,7 @@ export const recommendDe: Catalog['wizard']['recommend'] = {
   download: {
     size: '{size} · etwa {time} bei {mbit} Mbit/s',
     here: 'Keiner · das Modell ist schon auf diesem PC',
+    upgrade: 'Nur die Entwurfsschichten (MTP) · {size} · etwa {time} bei {mbit} Mbit/s · das Modell ist schon auf diesem PC',
   },
   engineRoute: {
     automatic: '{engine} · installiert sich selbst',
@@ -213,5 +214,7 @@ export const recommendDe: Catalog['wizard']['recommend'] = {
   done: {
     title: '{model} ist eingerichtet',
     anotherModel: 'Ein anderes Modell läuft, daher wurde es nicht gestartet. „Modelle“ startet es.',
+    optionalFailed: 'Das Modell ist bereit und läuft wie bisher. Die Beschleunigung (Entwurfsschichten, MTP) ließ sich nicht einrichten; „Schneller machen“ in seinem Menü versucht es erneut.',
+    optionalWhy: 'Meldung des Werkzeugs:',
   },
 };

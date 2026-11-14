@@ -173,7 +173,10 @@ function Finished({ nav, job, setup }: { readonly nav: Nav; readonly job: JobSna
   const after = afterSuccess(setup);
   const went = useRef(false);
   const { chooseModel, go, setup: ledger } = nav;
-  const key = after.step === 'load' ? after.key : null;
+  // A setup that ended well but whose optional step failed (the draft layers) says so before it moves
+  // on: the model is ready, the speed-up is not, in the tool's own words, and the setup can be pressed again.
+  const optionalFailed = setup.optional_failed;
+  const key = after.step === 'load' && optionalFailed === null ? after.key : null;
   // The setup ended well: its record goes, so no later start of the app calls it interrupted.
   useEffect(() => {
     forgetStarted();
@@ -194,11 +197,21 @@ function Finished({ nav, job, setup }: { readonly nav: Nav; readonly job: JobSna
         label: t('wizard.recommend.continue'),
         onClick: () => {
           nav.setup.dismiss(job.id);
-          nav.go('done');
+          if (after.step === 'load') {
+            nav.chooseModel(after.key);
+            nav.go('load');
+          } else nav.go('done');
         },
       }}
     >
-      {key === null ? (
+      {optionalFailed !== null ? (
+        <>
+          <StepHead glyph={<StateGlyph name="ready" size={24} />} title={t('wizard.recommend.done.title', { model: setup.label })} lead={t('wizard.recommend.done.optionalFailed')} />
+          <Note lead={t('wizard.recommend.done.optionalWhy')}>
+            <span className="[overflow-wrap:anywhere]">{optionalFailed}</span>
+          </Note>
+        </>
+      ) : key === null ? (
         <StepHead
           glyph={<StateGlyph name="ready" size={24} />}
           title={t('wizard.recommend.done.title', { model: setup.label })}

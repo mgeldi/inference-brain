@@ -26,6 +26,7 @@ import { headStartOf } from './headStart';
 import type { HeadStart } from './headStart';
 import type { ModelDetail } from './useModelDetail';
 import { kText } from './words';
+import { UpgradeButton, upgradeOf } from '../recipes/UpgradeAction';
 
 /** The kinds of live state that belong to the model the card is about (the others are about the service). */
 const OF_THE_MODEL = new Set(['ready', 'loading', 'restoring', 'sleeping', 'lent', 'failed']);
@@ -235,6 +236,7 @@ export function DetailHead({
       (product?.catalog.models.find((candidate) => candidate.key === detail.row.key)?.file_fault ?? null) !== null,
   });
   const { row } = detail;
+  const upgrade = archived ? null : upgradeOf(product?.pairs.lists ?? [], row);
   const engine = rowEngineName(i18n, row);
   const size = row.artifact_bytes === null ? null : format.bytes(row.artifact_bytes);
   const facts = [
@@ -252,6 +254,11 @@ export function DetailHead({
           label={archived ? archivedWords(row, i18n) : mine ? dynamic(live.label) : t('modelDetail.head.notLoaded')}
           facts={archived ? facts.slice(1) : facts}
         />
+        {upgrade === null ? null : (
+          <div className="mt-2">
+            <UpgradeButton upgrade={upgrade} />
+          </div>
+        )}
       </div>
       <HeadActions
         start={start}

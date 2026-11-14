@@ -76,6 +76,7 @@ export const recommend = {
   download: {
     size: '{size} · about {time} at {mbit} Mbit/s',
     here: 'None · the model is on this PC',
+    upgrade: 'Only the draft layers (MTP) · {size} · about {time} at {mbit} Mbit/s · the model is on this PC',
   },
   engineRoute: {
     automatic: '{engine} · installs by itself',
@@ -214,5 +215,7 @@ export const recommend = {
   done: {
     title: '{model} is set up',
     anotherModel: 'Another model is running, so it was not started. Models starts it.',
+    optionalFailed: 'The model is ready and runs as before. The speed-up (draft layers, MTP) could not be set up; “Make it faster” in its menu tries again.',
+    optionalWhy: 'What the tool said:',
   },
 } as const;

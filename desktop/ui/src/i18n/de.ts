@@ -229,6 +229,10 @@ export const de: Catalog = {
     fitFor: 'Bewertet für eine Grafikkarte mit {gpu} und {ram} Arbeitsspeicher',
     fitForGpu: 'Bewertet für eine Grafikkarte mit {gpu}',
     add: 'Modell hinzufügen',
+    upgrade: {
+      action: 'Schneller machen (MTP nachladen · {size})',
+      actionNoSize: 'Schneller machen (MTP nachladen)',
+    },
     filter: { label: 'Filter', all: 'Alle', ready: 'Startbereit', attention: 'Braucht Aufmerksamkeit', archive: 'Archiv' },
     find: { label: 'Modelle filtern', placeholder: 'Name, Schlüssel, Repo' },
     sort: {

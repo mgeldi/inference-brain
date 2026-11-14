@@ -230,6 +230,10 @@ export const en = {
     fitFor: 'Judged for a {gpu} graphics card and {ram} of memory',
     fitForGpu: 'Judged for a {gpu} graphics card',
     add: 'Add model',
+    upgrade: {
+      action: 'Make it faster (load MTP · {size})',
+      actionNoSize: 'Make it faster (load MTP)',
+    },
     filter: { label: 'Filter', all: 'All', ready: 'Ready to start', attention: 'Needs attention', archive: 'Archive' },
     find: { label: 'Filter models', placeholder: 'Name, key or repo' },
     sort: {

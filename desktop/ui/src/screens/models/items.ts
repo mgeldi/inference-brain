@@ -10,6 +10,7 @@ import { defaultName, shownKey } from '../../lib/defaultModel';
 import { fitOf, type Fit, type Machine } from './fit';
 import type { PairSpeed, PickBasisId } from '../../api/pairs';
 import { pairOfRow } from '../recipes/pairRows';
+import { upgradeOf, type Upgrade } from '../recipes/UpgradeAction';
 
 /** The recommendation's speed of a row's model, and what it rests on: what the card says until this PC has measured enough. */
 export interface Reference {
@@ -69,6 +70,8 @@ export interface ModelItem {
   readonly haystack: string;
   /** The recommendation's speed of this model, `null` when it names none (`pairOfRow`). */
   readonly reference?: Reference | null;
+  /** What its setup would still add (Swift's draft layers), `null` when nothing (`upgradeOf`). */
+  readonly upgrade?: Upgrade | null;
 }
 
 /**
@@ -205,6 +208,7 @@ export function buildItems(input: {
       group: groupOf(fit, badge, download, row.available, archived),
       haystack: haystackOf(row),
       reference: referenceOf(pairOfRow(lists, row)),
+      upgrade: upgradeOf(lists, row),
     };
   });
 }

@@ -78,6 +78,7 @@ const begin = (pair: string, label: string): SetupProgress => ({
   start: { state: 'waiting' },
   model_key: null,
   engine_version: null,
+  optional_failed: null,
 });
 
 function registration(backend: string, version: string): RuntimeRegistration {
