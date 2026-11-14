@@ -635,6 +635,14 @@ impl Supervisor {
         Err(error)
     }
 
+    /// Whether the prompt cache ("keep the conversation on a switch") is on for `model_key`. The
+    /// launch's cache may be prepared for the sleep's conversations alone (its settings then say
+    /// enabled whatever the setting is), and a save asked of an engine started without a slot path
+    /// is refused and was logged as a conversation that could not be kept.
+    fn saves_on_switch(&self, model_key: &str) -> bool {
+        (self.config.model(model_key)).is_some_and(|model| self.config.prompt_cache_enabled(model))
+    }
+
     /// Save the outgoing model's slot state while it is still serving. Only a
     /// model that reached ready has a slot worth keeping, and only backends with
     /// the prompt-cache capability write one. Every failure is recorded and
@@ -651,7 +659,7 @@ impl Supervisor {
             return None;
         };
         self.primary.child.as_ref()?;
-        if !self.startup_is_ready() {
+        if !self.startup_is_ready() || !self.saves_on_switch(&model_key) {
             return None;
         }
 
