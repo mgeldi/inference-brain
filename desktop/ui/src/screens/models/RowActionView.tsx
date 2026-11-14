@@ -1,9 +1,14 @@
 // The one action of a row, drawn the same in a card and in the list: a status pill where the model
 // is in a state, a small button where there is something to press, nothing where there is nothing.
+import { useState } from 'react';
+
+import { useAppState, useStore } from '../../app/AppContext';
 import { Button } from '../../components/ui/Button';
 import { StatusPill } from '../../components/state/StatusPill';
 import { useI18n } from '../../i18n/react';
+import { finishDraft, strataRefusalOf } from './finishSetup';
 import type { ModelItem } from './items';
+import { useRunAction } from './jobs';
 import { engineOf, type RowAction } from './words';
 
 interface RowActionViewProps {
@@ -51,7 +56,51 @@ export function RowActionView({ item, action, busy, onLoad, onSetUp }: RowAction
         </Button>
       );
     }
+    case 'finish':
+      return <FinishSetup item={item} />;
     case 'none':
       return null;
   }
+}
+
+/** "Finish setup" of a Strata card without its pack: the add again, which prepares the pack. */
+function FinishSetup({ item }: { readonly item: ModelItem }) {
+  const { t } = useI18n();
+  const run = useRunAction();
+  const store = useStore();
+  const row = useAppState((state) => state.product?.catalog.models.find((model) => model.key === item.key));
+  const [busy, setBusy] = useState(false);
+  const label = busy ? t('models.action.finishing') : t('models.action.finishSetup');
+  const finish = async (): Promise<void> => {
+    if (row === undefined || busy) return;
+    setBusy(true);
+    const outcome = await run({ action: 'register_model', draft: finishDraft(row) });
+    setBusy(false);
+    const refusal = outcome.ok ? null : strataRefusalOf(outcome.result);
+    store.dispatch({
+      kind: 'toast',
+      toast: outcome.ok
+        ? { kind: 'good', title: 'models.finish.done', values: { model: item.name } }
+        : {
+            kind: 'bad',
+            title: 'models.finish.failed',
+            description: refusal === null ? 'models.finish.failedWhy' : refusal.reason === 'own_path' ? 'models.addSheet.strata.own_path' : 'models.addSheet.strata.architecture',
+            values: { model: item.name, architecture: refusal?.architecture ?? '' },
+            ...(refusal === null ? { action: 'openLogs' as const } : {}),
+          },
+    });
+  };
+  return (
+    <Button
+      size="sm"
+      busy={busy}
+      disabled={row === undefined}
+      aria-label={t('models.action.named', { action: t('models.action.finishSetup'), model: item.name })}
+      onClick={() => {
+        void finish();
+      }}
+    >
+      {label}
+    </Button>
+  );
 }

@@ -240,7 +240,7 @@ pub(super) fn failed(error: PrepareError) -> ProductError {
 /// What a step is given of the environment: every variable of [`REMOVED`] taken away, and
 /// `STRATA_GGUF_PY` set to `gguf_py` when there is one (set after its removal: the last word on a
 /// variable is the one the step gets).
-fn environment(gguf_py: Option<&Path>) -> Vec<(&'static str, Option<&OsStr>)> {
+pub(super) fn environment(gguf_py: Option<&Path>) -> Vec<(&'static str, Option<&OsStr>)> {
     let mut env = (REMOVED.iter())
         .map(|name| (*name, None))
         .collect::<Vec<_>>();

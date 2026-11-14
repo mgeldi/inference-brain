@@ -197,6 +197,8 @@ impl ProductService {
         // A PolyStrata GGUF gets the tokenizer folder its engine needs, before the catalog is
         // opened: the tool reads the file for seconds, and no catalog edit waits for it.
         let draft = &self.with_poly_tokenizer(draft, job)?;
+        // A Strata GGUF gets the pack its engine starts from, or the reason Strata cannot run it.
+        let draft = &self.with_strata_pack(draft, job)?;
         if let Some(refused) =
             setup_fault(&draft.backend, &draft.fields, &draft.artifact, &draft.key)
         {

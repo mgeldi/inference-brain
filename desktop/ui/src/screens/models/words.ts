@@ -273,6 +273,8 @@ export type RowAction =
   | { readonly kind: 'load'; readonly label: 'load' | 'switch' | 'retry'; readonly blocked: boolean }
   /** The engine to set up is the row's own (`engineOf`), named where the button is drawn. */
   | { readonly kind: 'set-up' }
+  /** A Strata row without its pack: "Finish setup" prepares it (`finishSetup`). */
+  | { readonly kind: 'finish' }
   | { readonly kind: 'none' };
 
 const BUSY_KINDS: readonly LiveState['kind'][] = ['ready', 'loading', 'restoring', 'sleeping'];
@@ -290,8 +292,9 @@ export function actionOf(item: ModelItem, live: LiveState): RowAction {
   switch (item.fit.kind) {
     case 'engine-missing':
       return { kind: 'set-up' };
-    case 'not-here':
     case 'damaged':
+      return item.fit.fault === 'model_needs_preparing' ? { kind: 'finish' } : { kind: 'none' };
+    case 'not-here':
     case 'remote':
       return { kind: 'none' };
     // A verdict refuses nothing: the daemon's `does_not_fit` also covers the preflight's warning case, so the

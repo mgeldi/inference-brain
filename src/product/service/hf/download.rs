@@ -408,7 +408,7 @@ pub(in crate::product::service) fn download_model(
         register::precheck(service, add)?;
     }
     let placed = fetch_verified(service, request, job)?;
-    Ok(register::finish(service, pin, request, placed))
+    Ok(register::finish(service, pin, request, placed, job))
 }
 
 /// The file, claimed, staged, verified and placed in the models folder.

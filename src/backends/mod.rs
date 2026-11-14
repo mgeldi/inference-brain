@@ -28,6 +28,7 @@ pub(crate) mod polystrata;
 pub(crate) mod program;
 pub(crate) mod strata;
 pub(crate) mod strata_mtp;
+pub(crate) mod strata_own;
 pub(crate) mod strata_ple;
 pub(crate) mod vllm;
 

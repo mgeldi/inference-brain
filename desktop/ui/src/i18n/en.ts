@@ -290,7 +290,7 @@ export const en = {
       engineMissing: 'Engine missing: {engine} is not installed',
       notHere: 'Not on this PC',
       damaged: 'The model file is damaged or no model',
-      needsPreparing: 'Does not start like this: {engine} needs the model prepared. Remove it and set it up through the recommendation',
+      needsPreparing: 'Does not start like this: {engine} needs the model prepared. “Finish setup” prepares it',
       folderIncomplete: 'Does not start like this: no complete model folder for {engine}. Remove it and choose the released folder',
       remote: 'Runs on another machine',
       unknown: 'Not judged yet',
@@ -308,6 +308,13 @@ export const en = {
       setUp: 'Set up {engine}',
       named: '{action}: {model}',
       cancelDownload: 'Cancel download',
+      finishSetup: 'Finish setup',
+      finishing: 'Setting up',
+    },
+    finish: {
+      done: '{model} is set up and starts now',
+      failed: 'Setup of {model} not finished',
+      failedWhy: 'The preparation did not succeed. Details are in the logs.',
     },
     download: {
       label: 'Downloading',
@@ -470,6 +477,10 @@ export const en = {
         truncated: 'This GGUF file is incomplete: it ends before its data. Download or copy it again. Nothing was added.',
       },
       openCard: 'Open that card',
+      strata: {
+        own_path: 'Strata runs Qwen3.6-35B-A3B only through its own setup, which Inference Brain does not offer yet. Add the file with llama.cpp; nothing was added.',
+        architecture: 'Strata runs only Qwen3.8 Flash Next models (Swift 1.5, the Coder, Unsloth’s files); this file is another model ({architecture}). Add the file with llama.cpp; nothing was added.',
+      },
     },
   },
   error: {

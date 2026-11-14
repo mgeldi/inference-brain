@@ -4,6 +4,7 @@ import type { ModelRow } from '../../../api';
 import { createI18n } from '../../../i18n';
 import { headStartOf } from '../../model-detail/headStart';
 import { faultOf, holderOf } from '../addModel';
+import { finishDraft, strataRefusalOf } from '../finishSetup';
 import { fitOf, type Machine } from '../fit';
 import { refusalWords } from '../loadModel';
 import { readinessOf } from '../pick';
@@ -45,7 +46,7 @@ describe('a model file that is no whole model', () => {
 });
 
 describe('a card its engine cannot start as it is set up (the colleague’s rows)', () => {
-  it('says why and the way out, in both languages, with no start: a Strata row without its pack, an Edge0 folder without its files', () => {
+  it('says why and the way out, in both languages, with no start: a Strata row without its pack (finished in one press), an Edge0 folder without its files', () => {
     const live = { model: null, kind: 'idle' } as unknown as Parameters<typeof actionOf>[1];
     for (const [fault, de, en] of [
       ['model_needs_preparing', 'braucht das Modell vorbereitet', 'needs the model prepared'],
@@ -54,7 +55,7 @@ describe('a card its engine cannot start as it is set up (the colleague’s rows
       const fit = fitOf(row({}), MACHINE, false, fault);
       expect(fit.kind).toBe('damaged');
       const item = { key: 'q2-0-2', archived: false, live: null, approval: false, download: null, fit, row: row({ backend_kind: 'strata' }) } as unknown as ModelItem;
-      expect(actionOf(item, live)).toEqual({ kind: 'none' });
+      expect(actionOf(item, live)).toEqual({ kind: fault === 'model_needs_preparing' ? 'finish' : 'none' });
       expect(readinessOf(item, 'start')).toEqual({ ready: false, why: 'file' });
       expect(verdictOf(item, createI18n('de')).label).toContain(de);
       expect(verdictOf(item, createI18n('en')).label).toContain(en);
@@ -81,5 +82,22 @@ describe('the words of a refusal', () => {
     const de = createI18n('de');
     expect(de.t('models.refused.gone')).toContain('Es wurde nichts angehalten');
     expect(de.t('models.refused.gone')).not.toContain('D:');
+  });
+});
+
+describe('a Strata card finished in one press', () => {
+  it('adds its row again as it stands, and reads why Strata cannot run a file', () => {
+    const row = { key: 'q2-0-2', display_name: 'Q2_0', backend: 'strata', runtime_id: 'strata', artifact: 'C:/m/q.gguf', model_ref: null, context: 262144, fields: { args: ['--kv', 'int8'] } };
+    const draft = finishDraft(row as unknown as Parameters<typeof finishDraft>[0]);
+    expect(draft).toEqual({ ...row, fields: row.fields });
+    expect(strataRefusalOf({ error_code: 'strata_cannot_run', reason: 'own_path', architecture: 'qwen35moe' })).toEqual({ reason: 'own_path', architecture: 'qwen35moe' });
+    expect(strataRefusalOf({ error_code: 'strata_cannot_run', reason: 'architecture', architecture: '' })).toEqual({ reason: 'architecture', architecture: '?' });
+    expect(strataRefusalOf({ error_code: 'strata_cannot_run', reason: 'other' })).toBeNull();
+    expect(strataRefusalOf({ error_code: 'model_file_taken' })).toBeNull();
+    for (const language of ['de', 'en'] as const) {
+      const i18n = createI18n(language);
+      expect(i18n.t('models.addSheet.strata.architecture', { architecture: 'qwen35' })).toContain('qwen35');
+      expect(i18n.t('models.action.finishSetup')).not.toBe('models.action.finishSetup');
+    }
   });
 });

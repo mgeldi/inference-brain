@@ -40,6 +40,7 @@ use super::download::Request;
 use super::publish::Placed;
 use crate::config::{Config, alias_names};
 use crate::ident::{self, IdentKind, MAX_KEY_BYTES};
+use crate::product::jobs::JobHandle;
 use crate::product::registered_name::with_library_name;
 use crate::product::registered_quant::with_file_quant;
 use crate::product::registered_reasoning::with_file_reasoning;
@@ -81,6 +82,7 @@ pub(super) fn finish(
     pin: &CatalogBinding,
     request: &Request,
     placed: Placed,
+    job: &JobHandle,
 ) -> (Value, String) {
     // The origin is read off the file that arrived, before its parts are split out: the row that
     // is written beside it records where the bytes came from (`[models.source]`).
@@ -105,7 +107,7 @@ pub(super) fn finish(
         target: &target,
         origin: origin.as_ref(),
     };
-    match add_row(service, pin, add, &arrived) {
+    match add_row(service, pin, add, &arrived, job) {
         Ok(key) => {
             result.insert(
                 "added".to_owned(),
@@ -144,18 +146,17 @@ fn add_row(
     pin: &CatalogBinding,
     add: &DownloadAdd,
     arrived: &Arrived<'_>,
+    job: &JobHandle,
 ) -> Result<String, ProductError> {
-    write_numbered(
-        service,
-        pin,
-        &draft_of(
-            add,
-            add.key.clone(),
-            Some(arrived.repo),
-            arrived.target,
-            arrived.origin,
-        ),
-    )
+    let draft = draft_of(
+        add,
+        add.key.clone(),
+        Some(arrived.repo),
+        arrived.target,
+        arrived.origin,
+    );
+    // A file added to Strata gets its pack first, as `RegisterModel` gives it (`strata_own`).
+    write_numbered(service, pin, &service.with_strata_pack(&draft, job)?)
 }
 
 /// The origin of the file that arrived, as `[models.source]` states it: the repository the job

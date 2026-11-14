@@ -289,7 +289,7 @@ export const de: Catalog = {
       engineMissing: 'Engine fehlt: {engine} nicht installiert',
       notHere: 'Nicht auf diesem PC',
       damaged: 'Die Modelldatei ist beschädigt oder kein Modell',
-      needsPreparing: 'Startet so nicht: {engine} braucht das Modell vorbereitet. Entfernen und über die Empfehlung einrichten',
+      needsPreparing: 'Startet so nicht: {engine} braucht das Modell vorbereitet. „Einrichtung abschließen“ bereitet es vor',
       folderIncomplete: 'Startet so nicht: kein vollständiger Modellordner für {engine}. Entfernen und den veröffentlichten Ordner wählen',
       remote: 'Läuft auf einem anderen Rechner',
       unknown: 'Noch nicht bewertet',
@@ -307,6 +307,13 @@ export const de: Catalog = {
       setUp: '{engine} einrichten',
       named: '{action}: {model}',
       cancelDownload: 'Download abbrechen',
+      finishSetup: 'Einrichtung abschließen',
+      finishing: 'Wird eingerichtet',
+    },
+    finish: {
+      done: '{model} ist eingerichtet und startet jetzt',
+      failed: 'Einrichtung von {model} nicht abgeschlossen',
+      failedWhy: 'Die Vorbereitung ist nicht gelungen. Details stehen in den Logs.',
     },
     download: {
       label: 'Lädt herunter',
@@ -468,6 +475,10 @@ export const de: Catalog = {
         truncated: 'Diese GGUF-Datei ist unvollständig: Sie endet vor ihren Daten. Bitte erneut herunterladen oder kopieren. Es wurde nichts hinzugefügt.',
       },
       openCard: 'Diese Karte öffnen',
+      strata: {
+        own_path: 'Strata führt Qwen3.6-35B-A3B nur über seine eigene Einrichtung aus, die Inference Brain noch nicht anbietet. Die Datei mit llama.cpp hinzufügen; es wurde nichts hinzugefügt.',
+        architecture: 'Strata führt nur Qwen3.8-Flash-Next-Modelle aus (Swift 1.5, Coder, Unsloth-Dateien); diese Datei ist ein anderes Modell ({architecture}). Die Datei mit llama.cpp hinzufügen; es wurde nichts hinzugefügt.',
+      },
     },
   },
   error: {

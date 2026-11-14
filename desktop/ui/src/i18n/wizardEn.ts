@@ -144,7 +144,6 @@ export const wizard = {
     cannotRead: '{engine} cannot start a model file that is added here as it is. Go back and install llama.cpp, or prepare the model for {engine}.',
     group: 'Model',
     backToEngine: 'Back to the engine',
-    packOnly: '{engine} starts only models prepared (packed) for {engine}. Inference Brain prepares the models above; a model file of your own cannot be used with {engine} here yet. For a GGUF file of your own, choose another engine, such as llama.cpp.',
     recommended: 'Recommended',
     here: 'Already on this PC',
     notHere: 'Not on this PC',

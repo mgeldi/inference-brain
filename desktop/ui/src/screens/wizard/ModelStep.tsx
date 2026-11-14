@@ -26,6 +26,7 @@ import type { Recipe } from '../../api/recipes';
 import { useHuggingFace } from '../huggingface/useHuggingFace';
 import { DEFAULT_CONTEXT, draftOf, extensionOf, nameFrom, runtimeFor } from '../models/addModel';
 import { buildItems, machineOf, type ModelItem } from '../models/items';
+import { strataRefusalOf } from '../models/finishSetup';
 import { useRunAction } from '../models/jobs';
 import { Legend } from '../models/Legend';
 import { barLabel, sizeText, tagsOf, verdictOf } from '../models/words';
@@ -38,7 +39,7 @@ import { HuggingFaceCard } from './HuggingFaceCard';
 import type { Nav } from './nav';
 import { backendName } from './engineWords';
 import { EnginePairs } from './EnginePairs';
-import { GGUF, needsPack, pairKeys, pickFor, unreadingEngine, type PickKind } from './readers';
+import { GGUF, pickFor, unreadingEngine, type PickKind } from './readers';
 import { StepHead, StepShell } from './StepShell';
 import { useSuggestions } from './useWizardData';
 import { WaitFailure } from './WaitFailure';
@@ -200,7 +201,11 @@ function ChooseFile({ product, found, engine, onAdded }: { readonly product: Pro
     if (!alive()) return;
     setBusy(false);
     if (outcome.ok) onAdded(draft.key);
-    else setFailure(outcome.words === '' ? t('wizard.model.choose.failedNone') : t('wizard.model.choose.failed', { words: outcome.words }));
+    else {
+      const strata = strataRefusalOf(outcome.result);
+      if (strata !== null) setFailure(t(`models.addSheet.strata.${strata.reason}`, { architecture: strata.architecture }));
+      else setFailure(outcome.words === '' ? t('wizard.model.choose.failedNone') : t('wizard.model.choose.failed', { words: outcome.words }));
+    }
   };
   return (
     <Card className="mt-4 grid grid-cols-[16px_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-4 py-3.5">
@@ -296,17 +301,12 @@ export function ModelStep({ product, nav }: { readonly product: ProductSnapshot;
   }, [pending, rows, chooseModel]);
   // After the engine step the cards are what that engine runs: its models on this PC and its suggestions.
   const engine = nav.engine;
-  // An engine that runs only prepared models (Strata) is offered the models the setup prepared for it:
-  // a row of it added by hand has no pack and cannot start, so it is not a choice here.
-  const pack = needsPack(product, engine);
-  const prepared = useMemo(() => pairKeys(product), [product]);
-  const usable = useMemo(() => (pack ? rows.filter((row) => prepared.has(row.key)) : rows), [pack, prepared, rows]);
   const entries = useMemo(
-    () => (suggestions.state === 'ready' ? entriesFor(suggestions.recipes, suggestions.fits, usable, engine) : entriesFor([], {}, usable, engine)),
-    [suggestions, usable, engine],
+    () => (suggestions.state === 'ready' ? entriesFor(suggestions.recipes, suggestions.fits, rows, engine) : entriesFor([], {}, rows, engine)),
+    [suggestions, rows, engine],
   );
-  // The search finds GGUF files: it is offered only where the engine reads one.
-  const searchHelps = !pack && pickFor(product, engine) === 'gguf';
+  // The search finds GGUF files: it is offered where the engine reads one or packs one (Strata).
+  const searchHelps = pickFor(product, engine) === 'gguf';
   const selected = entries.some((entry) => entry.row?.key === nav.modelKey) ? nav.modelKey : firstChoice(entries);
   const found = nav.scan.state === 'ready' ? modelsFound(nav.scan.installs) : 0;
   const hasEngine = product.runtimes.length > 0;
@@ -384,21 +384,7 @@ export function ModelStep({ product, nav }: { readonly product: ProductSnapshot;
           frame={panel}
         />
       ) : null}
-      {pack && engine !== null ? (
-        <div role="note" className="mt-4 grid justify-items-start gap-2" data-pack-only>
-          <Note>{t('wizard.model.packOnly', { engine: backendName(i18n, engine) })}</Note>
-          <Button
-            size="sm"
-            onClick={() => {
-              nav.go('engine');
-            }}
-          >
-            {t('wizard.model.backToEngine')}
-          </Button>
-        </div>
-      ) : (
-        <ChooseFile product={product} found={found} engine={nav.engine} onAdded={setPending} />
-      )}
+      <ChooseFile product={product} found={found} engine={nav.engine} onAdded={setPending} />
     </StepShell>
   );
 }

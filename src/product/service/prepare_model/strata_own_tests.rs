@@ -1,0 +1,138 @@
+//! A model file of a person's own added to Strata (`service::strata_own`): the pack is prepared by
+//! the runtime's tool through the preparation runner and the row names it, or the add is refused
+//! with the reason Strata cannot run the file.
+
+use super::{registration, service_with, this_binary};
+use crate::product::ProductError;
+use crate::product::types::ModelDraft;
+use crate::testkit::TempDir;
+use crate::testkit::gguf::Gguf;
+use serde_json::json;
+
+/// A GGUF of architecture `architecture` at `file`, and the draft that adds it to `backend`.
+fn own_file(
+    temp: &TempDir,
+    backend: &str,
+    file: &str,
+    architecture: &str,
+    args: &serde_json::Value,
+) -> ModelDraft {
+    let bytes = Gguf::new()
+        .string("general.architecture", architecture)
+        .bytes();
+    temp.write(file, &bytes);
+    ModelDraft {
+        key: "own".to_owned(),
+        display_name: "Own".to_owned(),
+        backend: backend.to_owned(),
+        runtime_id: "rt".to_owned(),
+        artifact: temp.join(file),
+        model_ref: None,
+        context: 32_768,
+        fields: json!({ "args": args }),
+    }
+}
+
+#[test]
+fn a_row_with_its_pack_and_rows_of_other_engines_pass_as_they_came() {
+    let temp = TempDir::new("strata-own-left");
+    let never = temp.join("never-started");
+    let service = service_with(&temp, registration(&temp, "strata", never));
+    let job = service.inner.jobs.create("add", temp.join("job.log"));
+    for draft in [
+        own_file(&temp, "llama-cpp", "a.gguf", "qwen35", &json!([])),
+        own_file(
+            &temp,
+            "strata",
+            "b.gguf",
+            "qwen4exp",
+            &json!(["--pack", "/p"]),
+        ),
+    ] {
+        let kept = service
+            .with_strata_pack(&draft, &job)
+            .expect("no tool runs");
+        assert_eq!(kept.fields, draft.fields);
+    }
+}
+
+#[test]
+fn a_file_strata_cannot_run_is_refused_with_the_reason() {
+    let temp = TempDir::new("strata-own-refused");
+    let never = temp.join("never-started");
+    let service = service_with(&temp, registration(&temp, "strata", never));
+    let job = service.inner.jobs.create("add", temp.join("job.log"));
+    for (architecture, reason) in [("qwen35moe", "own_path"), ("qwen35", "architecture")] {
+        let draft = own_file(&temp, "strata", "m.gguf", architecture, &json!([]));
+        let refused = service
+            .with_strata_pack(&draft, &job)
+            .expect_err("Strata cannot run it");
+        assert!(matches!(refused, ProductError::StrataCannotRun { .. }));
+        let body = refused.job_result().expect("a code");
+        assert_eq!(body["error_code"], "strata_cannot_run");
+        assert_eq!(body["reason"], reason);
+        assert_eq!(body["architecture"], architecture);
+        assert!(refused.to_string().contains("llama.cpp"), "{refused}");
+    }
+}
+
+/// The tool is the runtime's own: one that fails stops the add with the step's words.
+#[test]
+fn a_flash_next_file_runs_the_runtimes_pack_tool() {
+    let temp = TempDir::new("strata-own-fails");
+    temp.write("runtime/tools/iq_pack.py", b"# a tool\n");
+    // The test binary refuses the interpreter's flags: the step fails.
+    let service = service_with(&temp, registration(&temp, "strata", this_binary()));
+    let job = service.inner.jobs.create("add", temp.join("job.log"));
+    let draft = own_file(
+        &temp,
+        "strata",
+        "Qwen3.8-Flash-Next-GSQ-RCO-Q2_0-00001-of-00001.gguf",
+        "qwen4exp",
+        &json!([]),
+    );
+    let words = service
+        .with_strata_pack(&draft, &job)
+        .expect_err("the tool failed")
+        .to_string();
+    assert!(words.contains("tools/iq_pack.py"), "{words}");
+}
+
+#[cfg(unix)]
+#[test]
+fn the_row_of_a_flash_next_file_names_the_pack_the_tool_wrote() {
+    let temp = TempDir::new("strata-own-row");
+    let python = temp.join("python");
+    // -B -E -s <tool> --gguf <model> --out <pack>: as the real tool, it writes the pack's index.
+    crate::testkit::backend::write_fake_server(
+        &python,
+        "#!/bin/sh\nmkdir -p \"$8\" && touch \"$8/native_experts.txt\"\n",
+    );
+    temp.write("runtime/tools/iq_pack.py", b"# a tool\n");
+    let service = service_with(&temp, registration(&temp, "strata", python));
+    let job = service.inner.jobs.create("add", temp.join("job.log"));
+    let draft = own_file(
+        &temp,
+        "strata",
+        "Qwen3.8-Flash-Next-GSQ-RCO-Q2_0-00001-of-00001.gguf",
+        "qwen4exp",
+        &json!(["--kv", "q4_0", "--temperature", "0.6"]),
+    );
+    let pack = service.inner.paths.models.join("own.prepared").join("pack");
+
+    let row = service
+        .with_strata_pack(&draft, &job)
+        .expect("the tool ran");
+
+    let args = row.fields["args"].as_array().expect("arguments").clone();
+    let pack_text = pack.to_string_lossy().into_owned();
+    assert_eq!(args[..2], [json!("--pack"), json!(pack_text)]);
+    for (name, value) in [("--kv", "int8"), ("--spec", "4"), ("--temperature", "0.6")] {
+        assert!(
+            args.windows(2).any(|p| p == [json!(name), json!(value)]),
+            "{name} {value}: {args:?}"
+        );
+    }
+    assert_eq!(args.iter().filter(|a| *a == "--kv").count(), 1);
+    assert!(pack.join("native_experts.txt").is_file());
+}

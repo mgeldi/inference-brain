@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { ProductSnapshot } from '../../../api';
 import { loadScenario } from '../../../api/fixtureData';
-import { GGUF, needsPack, pairKeys, pickFor, unreadingEngine } from '../readers';
+import { GGUF, needsPack, pickFor, unreadingEngine } from '../readers';
 
 // R2-1 (F-b, the small part): a file the wizard adds goes to the engine that is set up. When that
 // engine cannot start it as it is, the step says so before Loading does. A model that is already a row
@@ -74,12 +74,8 @@ describe('an engine that runs only prepared models (Strata)', () => {
     expect(needsPack(snapshot, null)).toBe(false);
   });
 
-  it('takes as its models only the rows of the pairs of the library, keyed by the pair', async () => {
+  it('asks for a GGUF file, which the add prepares into its pack', async () => {
     const snapshot = await product(['strata']);
-    const keys = pairKeys(snapshot);
-    const listed = snapshot.pairs.lists.flatMap((list) => [list.top, ...list.alternatives].filter((pair) => pair !== null).map((pair) => pair.id));
-    for (const id of listed) expect(keys.has(id)).toBe(true);
-    // A row added by hand (the colleague's `q2-0-2`) is no pair's.
-    expect(keys.has('q2-0-2')).toBe(false);
+    expect(pickFor(snapshot, 'strata')).toBe('gguf');
   });
 });

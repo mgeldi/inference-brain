@@ -1857,6 +1857,7 @@ mod start_check;
 #[cfg(test)]
 mod start_check_tests;
 mod starter;
+mod strata_own;
 mod tariff;
 use binding::catalog_state_of;
 pub(crate) use binding::{CatalogBinding, UserCatalog};

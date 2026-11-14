@@ -14,34 +14,23 @@ export type PickKind = 'gguf' | 'ninfer' | 'folder';
 
 /**
  * What the picker of the model step asks for when the person chose `engine`: a GGUF file for an
- * engine that reads one (and while no engine was chosen), a `.ninfer` artifact for NInfer, and a
+ * engine that reads one or packs one (Strata), and while no engine was chosen; a `.ninfer` artifact for NInfer, and a
  * model folder for an engine that reads the Hugging Face layout (vLLM, FreeToken).
  */
 export function pickFor(product: { readonly support: readonly FormatSupport[] }, engine: string | null): PickKind {
-  if (engine === null || readsFormat(product.support, engine, GGUF)) return 'gguf';
+  if (engine === null || readsFormat(product.support, engine, GGUF) || needsPack(product, engine)) return 'gguf';
   return readsFormat(product.support, engine, 'ninfer_artifact') ? 'ninfer' : 'folder';
 }
 
 /** The format of an engine that runs only models prepared into its pack (Strata). */
 export const PACK = 'gguf_pack';
 
-/** Whether `engine` runs only models prepared into its pack: a file added by hand cannot start on it. */
+/**
+ * Whether `engine` runs only models prepared into its pack (Strata): a GGUF file added for it gets its
+ * pack when it is added (`RegisterModel`), or the reason the engine cannot run it.
+ */
 export function needsPack(product: { readonly support: readonly FormatSupport[] }, engine: string | null): boolean {
   return engine !== null && readsFormat(product.support, engine, PACK);
-}
-
-/**
- * The keys of the models the setup prepared for a pack engine: the rows of the library's pairs (a pair's
- * row is keyed by its id). A row of a pack engine with another key was added by hand and lacks the pack.
- */
-export function pairKeys(product: { readonly pairs: { readonly lists: readonly { readonly top: { readonly id: string } | null; readonly alternatives: readonly { readonly id: string }[]; readonly by_engine?: readonly { readonly top: { readonly id: string }; readonly alternatives: readonly { readonly id: string }[] }[]; readonly manual: readonly { readonly id: string }[] }[] } }): ReadonlySet<string> {
-  const ids = product.pairs.lists.flatMap((list) => [
-    ...(list.top === null ? [] : [list.top.id]),
-    ...list.alternatives.map((pair) => pair.id),
-    ...(list.by_engine ?? []).flatMap((group) => [group.top.id, ...group.alternatives.map((pair) => pair.id)]),
-    ...list.manual.map((pair) => pair.id),
-  ]);
-  return new Set(ids);
 }
 
 /**

@@ -144,7 +144,6 @@ export const wizardDe: Catalog['wizard'] = {
     cannotRead: '{engine} kann eine hier hinzugefügte Modelldatei so nicht starten. Zurückgehen und llama.cpp installieren oder das Modell für {engine} vorbereiten.',
     group: 'Modell',
     backToEngine: 'Zurück zur Engine',
-    packOnly: '{engine} startet nur Modelle, die für {engine} vorbereitet (gepackt) sind. Inference Brain bereitet die Modelle oben vor; eine eigene Modelldatei kann {engine} hier noch nicht nutzen. Für eine eigene GGUF-Datei eine andere Engine wählen, etwa llama.cpp.',
     recommended: 'Empfohlen',
     here: 'Schon da',
     notHere: 'Nicht auf diesem PC',

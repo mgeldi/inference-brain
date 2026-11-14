@@ -272,6 +272,18 @@ pub enum ProductError {
         "{engine} starts only models prepared for it (`{flag}`), and this model is not: set {engine} up with a model of the recommendation, or add this file to an engine that reads GGUF files as they are (llama.cpp)"
     )]
     ModelNeedsPreparing { engine: String, flag: &'static str },
+    /// Strata cannot run the file a person chose for it (`backends::strata_own`): Qwen3.6-35B-A3B
+    /// runs on upstream's own path, which this adapter does not build, and an architecture the engine
+    /// does not run is no Strata model. `reason` is the window's word for it.
+    #[error(
+        "Strata cannot run this model ({}): {}; add the file to llama.cpp, which reads GGUF files as they are",
+        if architecture.is_empty() { "its architecture is not stated" } else { architecture.as_str() },
+        if *reason == "own_path" { "Strata runs Qwen3.6-35B-A3B only through its own setup, which Inference Brain does not offer yet" } else { "Strata runs Qwen3.8 Flash Next models (Swift 1.5, the Coder, Unsloth's files) only" }
+    )]
+    StrataCannotRun {
+        reason: &'static str,
+        architecture: String,
+    },
     /// The file is named like a GGUF model and is none, or not a whole one: refused when
     /// it is added, and before a start would stop the model that runs.
     #[error("{} is not a usable model file: {reason}", path.display())]
@@ -623,6 +635,14 @@ impl ProductError {
             Self::ModelNeedsPreparing { engine, .. } => Some(serde_json::json!({
                 "error_code": "model_needs_preparing",
                 "engine": engine,
+            })),
+            Self::StrataCannotRun {
+                reason,
+                architecture,
+            } => Some(serde_json::json!({
+                "error_code": "strata_cannot_run",
+                "reason": reason,
+                "architecture": architecture,
             })),
             Self::ModelMemberMissing { .. } => {
                 Some(serde_json::json!({"error_code": crate::protocol::error::MEMBER_MISSING}))

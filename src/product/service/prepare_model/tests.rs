@@ -807,3 +807,6 @@ fn a_step_after_a_need_was_fetched_shows_it_prepares() {
         .next();
     assert_eq!(stage, Some(crate::product::types::JobStage::Preparing));
 }
+
+#[path = "strata_own_tests.rs"]
+mod strata_own;
