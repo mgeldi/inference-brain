@@ -909,7 +909,11 @@ memory_mib = 79104
 # into its resident arena (`arena_mib` 38220) and its process peaked at 45,000 MiB of working set
 # (the arena, a pinned conversation cache of up to 7 GiB, the buffers), so system memory needs 50 GiB
 # with the engine's 4 GiB headroom; the card holds about 12.5 GiB beside the expert cache, so card
-# and system memory together need 66 GiB. The row's arguments are the start profile of a 32 GB card.
+# and system memory together need 66 GiB. The row's arguments are the start profile of a 32 GB card,
+# the best measured (du=q4, 8 or 12 pool workers and a 4096 MiB reserve were within the run-to-run
+# spread, a 1024 MiB reserve paged the card); 131072 tokens of context cost about 1 GiB of expert
+# cache and no measurable speed (2026-11-14, `target/agent-logs/e2e7/edge0/result.md` of the Windows
+# checkout).
 [[candidate]]
 id = "edge0-145b-q3k"
 label = "Edge0 145B Q3_K"
@@ -918,7 +922,7 @@ summary_de = "Edge0 145B (Q3_K, Latent-Mixture-of-Experts aus Qwen3.8 Flash Next
 backend = "edge0"
 quality = "very_strong"
 purposes = ["general", "coding"]
-context = 65536
+context = 131072
 min_context = 8192
 row_args = ["--model-option", "du=q8", "--model-option", "ple-io=direct", "--strata-arg", "--vram-reserve-mib", "--strata-arg", "2048"]
 

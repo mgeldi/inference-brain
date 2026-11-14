@@ -112,7 +112,7 @@ fn resolved() -> Resolved {
     fixture.registered = vec![(BackendKind::Edge0, "0.2.0".to_owned())];
     let asked = PairSetupRequest {
         id: offer.id.clone(),
-        context: 65_536,
+        context: 131_072,
         placement: PlacementKind::ExpertsInMemory,
     };
     validate(&asked, &[offer], &fixture.world().engines).expect("one button")
@@ -182,7 +182,7 @@ fn the_folder_is_placed_on_a_32_gb_card_with_96_gb_and_refused_where_the_memory_
     let offer = shipped_offer(ID);
     let placed = judge::place(offer, &Pools::of(&machine(Some(32), 94))).expect("the measured PC");
     assert_eq!(placed.kind, PlacementKind::ExpertsInMemory);
-    assert_eq!(placed.context, 65_536);
+    assert_eq!(placed.context, 131_072);
     let card = placed.card_mib.expect("a card figure");
     assert!(
         (24_000..=32_768).contains(&card),

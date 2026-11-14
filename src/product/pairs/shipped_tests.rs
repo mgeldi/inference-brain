@@ -94,8 +94,8 @@ fn every_candidate_is_ungated_with_a_32k_context_and_all_but_one_are_apache_on_l
         assert!(
             !edge0 || says("Edge0 Community Model License 1.0") && says("Qwen Community License")
         );
-        // Edge0 offers the 64K of its start profile on a 32 GB card; every other candidate 32K.
-        let context = if edge0 { 65_536 } else { 32_768 };
+        // Edge0 offers 128K, measured on a 32 GB card at no cost in speed; every other candidate 32K.
+        let context = if edge0 { 131_072 } else { 32_768 };
         assert_eq!(offer.context, context, "{}", offer.id);
         assert!(offer.min_context <= offer.context, "{}", offer.id);
         assert!(!offer.summary.is_empty() && !offer.summary_de.is_empty());
