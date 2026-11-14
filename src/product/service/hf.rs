@@ -437,8 +437,15 @@ impl Hub {
         query: &[(&str, String)],
     ) -> Result<T, HfError> {
         let url = self.endpoint.url(path)?;
-        let response = self.get(&url, query, None)?;
-        let body = self.read_answer(&url, response)?;
+        let body = asked_again(
+            API_ATTEMPTS,
+            self.endpoint.retry_pause,
+            || self.cancelled(),
+            || {
+                let response = self.get(&url, query, None)?;
+                self.read_answer(&url, response)
+            },
+        )?;
         serde_json::from_slice(&body).map_err(|error| HfError::Malformed {
             detail: format!(
                 "{:?} at line {} column {}",
@@ -617,6 +624,32 @@ impl Hub {
     }
 }
 
+/// How many times one API question (a repository's listing, a search) is asked when the
+/// connection fails before an answer. A download of a model folder asks for the listing once per
+/// file, and one failed TLS handshake behind a VPN ended a 105 GB setup at 38 GB.
+const API_ATTEMPTS: u32 = 4;
+
+/// `ask`, asked again after a pause that grows by `pause` each time while it fails to reach the
+/// hub, up to `attempts` times in all and never once `cancelled`. Any other answer — a success, a
+/// refusal of the hub, a malformed answer — is the answer.
+fn asked_again<T>(
+    attempts: u32,
+    pause: Duration,
+    cancelled: impl Fn() -> bool,
+    mut ask: impl FnMut() -> Result<T, HfError>,
+) -> Result<T, HfError> {
+    let mut tried = 1;
+    loop {
+        match ask() {
+            Err(HfError::Unreachable { .. }) if tried < attempts && !cancelled() => {
+                std::thread::sleep(pause.saturating_mul(tried));
+                tried += 1;
+            }
+            answer => return answer,
+        }
+    }
+}
+
 /// The client: no automatic redirects (the guard takes each hop), a connect deadline, and a
 /// per-read stall deadline.
 fn client() -> Result<reqwest::blocking::Client, HfError> {
@@ -693,16 +726,18 @@ fn request_kind(error: &reqwest::Error) -> String {
     "the transfer ended early".to_owned()
 }
 
-/// The tests of this client stand a hub on the loopback and a credential table in the keyring's
-/// place. Both are the Unix half of `testkit`, so the group runs on Unix; what the Windows target
-/// proves is that the client itself compiles there (`cargo clippy --target x86_64-pc-windows-gnu
-/// --all-targets`).
 #[cfg(all(test, unix))]
 mod add_guard_tests;
 #[cfg(all(test, unix))]
 mod add_tests;
 #[cfg(all(test, unix))]
 mod archive_source_tests;
+/// The tests of this client stand a hub on the loopback and a credential table in the keyring's
+/// place. Both are the Unix half of `testkit`, so the group runs on Unix; what the Windows target
+/// proves is that the client itself compiles there (`cargo clippy --target x86_64-pc-windows-gnu
+/// --all-targets`).
+#[cfg(test)]
+mod asked_again_tests;
 #[cfg(all(test, unix))]
 mod discard_tests;
 #[cfg(all(test, unix))]
