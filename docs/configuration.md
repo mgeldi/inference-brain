@@ -430,9 +430,16 @@ as `edge0-infer` spells it and passed on in order:
   the release layout does not need: `serve` finds `edge0-strata/` beside an ancestor of its own
   program.
 
-Because the placement options travel inside `--strata-arg`, the daemon reads none of them: the
-`fit` of an Edge0 row is `unknown`, and the memory floor of the one-button pair (16 GiB of card
-and 20 GiB of system memory, upstream's minimum) stands in for it. The request figures are
+edge0-strata is Strata 0.1.55 underneath, so an Edge0 row is judged by the Pack rule over the
+folder's files (`launcher/fit/folder.rs`): the skeleton, `dense.bin`, the D/U file `du=` picks and
+the MTP head on the card, the routed experts in the template's `--expert-cache auto` and in the
+engine's resident arena (all of `experts.bin` in RAM, about 37 GiB), the FP8 table read from the
+disk (`ple-io=direct`) or locked in RAM (`ple-io=ram`, about 48 GiB more), the int8 KV of the
+context, and the reserve, read out of `--strata-arg --vram-reserve-mib`. Measured on an RTX 5090
+with 94 GiB of RAM (start profile, context 65,536): 29 GB of the card, about 45 GB of RAM. The
+one-button pair asks 50 GiB of system memory and 66 GiB of card and system memory together
+(upstream's 16 + 20 GiB do not hold the arena), and a folder already whole in the models folder
+is taken as it is, not downloaded again. The request figures are
 edge0-strata's `/metrics`, which `serve` passes through; `/unload` is not passed through, so a stop
 is the signal to `serve`, which stops its engine (and the process group, or the Job on Windows,
 owns both). An example catalog is [examples/edge0.models.toml](../examples/edge0.models.toml).

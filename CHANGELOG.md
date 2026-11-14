@@ -13,7 +13,8 @@ The first public version.
 - One OpenAI-compatible address (`http://127.0.0.1:8081/v1` by default) for every model, guarded by
   a bearer token kept in the operating system's keyring (`ib gateway token` prints it). Naming
   another model in a request switches the running engine.
-- Six engine adapters: llama.cpp, Strata, PolyStrata, NInfer, vLLM and FreeToken. Engines are
+- Seven engine adapters: llama.cpp, Strata, PolyStrata, NInfer, vLLM, FreeToken and Edge0 (its
+  `edge0-infer serve` in front of edge0-strata, for the released Edge0 145B folder). Engines are
   downloaded from their publishers only on request, checked against a pinned SHA-256 and kept in
   the app's own folder.
 - A setup that reads the graphics card and memory, recommends a model and an engine for this PC

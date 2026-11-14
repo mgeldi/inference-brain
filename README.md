@@ -1,6 +1,6 @@
 # Inference Brain
 
-Inference Brain is an inference manager: like LM Studio, but with six engines under the hood
+Inference Brain is an inference manager: like LM Studio, but with seven engines under the hood
 instead of one. It looks at your PC, recommends a model and an engine that fit it, and one button
 downloads, installs and starts both. Every model you have is then reachable through one
 OpenAI-compatible address that switches models on the fly, which a single engine cannot do.
@@ -30,9 +30,9 @@ on the graphics card and how much in system memory.
 
 ![The Models screen with two installed models and a list of further models that suit this PC](docs/images/models.png)
 
-**Engines shows all six engines in one place:** which are installed, which version the app
+**Engines shows every engine in one place:** which are installed, which version the app
 installs, and a link to each project. Engines are installed one by one and only when you ask; in
-this picture all six are installed. The table [below](#the-six-engines) has the same overview.
+this picture the first six are installed. The table [below](#the-seven-engines) has the same overview.
 
 ![The Engines screen with all six engines installed, their builds and versions](docs/images/engines.png)
 
@@ -125,7 +125,7 @@ tens of seconds. Which request fields and routes work beyond chat completions de
 that runs. More: [client integrations](docs/integrations/README.md) and
 [the routed switch](docs/operation.md#the-routed-switch-on-the-public-inference-port).
 
-## The six engines
+## The seven engines
 
 | Engine | Good for | On Windows with an NVIDIA card |
 | --- | --- | --- |
@@ -135,12 +135,13 @@ that runs. More: [client integrations](docs/integrations/README.md) and
 | [NInfer](https://github.com/Neroued/ninfer) | Its own `.ninfer` model format on selected NVIDIA cards | Installed (community port, RTX 5090 only), started, answered |
 | [vLLM](https://github.com/vllm-project/vllm) | Many parallel requests on an NVIDIA card | Installed (community port), started, answered |
 | [FreeToken](https://github.com/FlashML-org/FreeToken) | Small, frugal models from a local folder | Installed, started, answered |
+| [Edge0](https://github.com/Edge0-AI/Edge0) | The released Edge0 145B folder on its own engine (a Strata fork behind `edge0-infer`) | Installed, started, answered; speed measured |
 
-All six were set up through the app and answered through the endpoint on one Windows 11 PC with an
+All seven were set up through the app and answered through the endpoint on one Windows 11 PC with an
 NVIDIA RTX 5090. AMD cards: llama.cpp uses Vulkan by default, and its ROCm build is offered,
 untested (no AMD hardware).
 
-On Linux the same six adapters exist; there the table's Windows column does not apply, and the
+On Linux the same seven adapters exist (Edge0 only as an engine you build and adopt); there the table's Windows column does not apply, and the
 Linux re-check is pending (see [Status](#status)).
 
 ### Engines and models come from their publishers
@@ -172,7 +173,7 @@ engines differ for a client is in
 The project is pre-1.0.
 
 - **Windows 11 with an NVIDIA card: tested** on one machine (RTX 5090 with 32 GB, driver 621.14,
-  about 94 GiB of RAM): all six engines were set up, started and answered natively. The installer is
+  about 94 GiB of RAM): all seven engines were set up, started and answered natively. The installer is
   an unsigned preview.
 - **AMD cards: offered, untested (no AMD hardware).** This covers llama.cpp with Vulkan and its
   opt-in ROCm build.
