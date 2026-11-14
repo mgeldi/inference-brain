@@ -413,7 +413,7 @@ fn the_action_resolves_its_steps_from_the_candidate_and_runs_them() {
     temp.write("runtime/tools/pack.py", b"# a tool\n");
     let service = service_with(&temp, registration(&temp, "strata", python));
     let result = act(&service, &temp, "example-prepared");
-    assert_eq!(result, r#"{"ran":1,"skipped":0}"#);
+    assert_eq!(result, r#"{"ran":1,"skipped":0,"left_out":0}"#);
 }
 
 /// The synthetic candidate with its step needing llama.cpp's gguf-py.
@@ -522,7 +522,7 @@ fn the_steps_of_a_candidate_that_needs_gguf_py_get_its_folder() {
 
     assert_eq!(
         act(&service, &temp, "example-prepared"),
-        r#"{"ran":1,"skipped":0}"#
+        r#"{"ran":1,"skipped":0,"left_out":0}"#
     );
     let folder = service
         .inner
@@ -581,7 +581,7 @@ touch \"$7/pack\" \"$7/pack2\"
 
     assert_eq!(
         act(&service, &temp, "example-prepared"),
-        r#"{"ran":2,"skipped":0}"#
+        r#"{"ran":2,"skipped":0,"left_out":0}"#
     );
 
     // Two requests for the first fetch, none before step 1 (whole), two before step 2 (changed).
@@ -697,5 +697,70 @@ fn the_row_of_a_polystrata_gguf_names_the_folder_the_tool_wrote() {
     assert!(
         folder.join("vocab.json").is_file(),
         "the row names the folder that holds the files"
+    );
+}
+
+/// A preparation whose only steps that need gguf-py are optional ones (the draft layers of a model
+/// set up earlier) gives them the folder too: before, it was set only when a required step needed
+/// it, and `mtp_pack.py` failed with "gguf-py was not found" after the package had been fetched.
+#[test]
+fn optional_steps_that_need_gguf_py_are_given_its_folder() {
+    let temp = TempDir::new("prepare-needs-optional-folder");
+    let paths = ProductPaths::from_root(temp.join("root"));
+    assert_eq!(
+        super::steps_gguf_py(&paths, true),
+        Some(paths.root.join("support/gguf-py-3cf0325/gguf-py"))
+    );
+    assert_eq!(super::steps_gguf_py(&paths, false), None);
+}
+
+/// [`needing_gguf_py`] with the step that needs it optional, after a required one that does not:
+/// only optional steps are left that need the package.
+#[cfg(unix)]
+fn optional_step_needing_gguf_py() -> String {
+    let tail = crate::product::pairs::synthetic::PREPARED_TAIL;
+    let optional = "[[candidate.prepare]]
+tool = \"tools/pack.py\"
+args = [\"{model}\", \"{extra0}\", \"{work}\"]
+makes = \"{work}/pack2\"
+needs = [\"gguf-py\"]
+optional = true
+";
+    tail.replacen(
+        "\n[candidate.floor]",
+        &format!("\n{optional}\n[candidate.floor]"),
+        1,
+    )
+}
+
+#[cfg(unix)]
+#[test]
+fn an_optional_step_that_needs_gguf_py_gets_its_folder_when_no_required_step_does() {
+    let temp = TempDir::new("prepare-needs-optional-env");
+    let server = RangeServer::start(MODULE, vec![Behavior::Serve { cut: None }]);
+    let _source = UseSource::new(format!("http://127.0.0.1:{}", server.port), package(false));
+    let python = temp.join("python");
+    let seen = temp.join("seen");
+    let script = format!(
+        "#!/bin/sh\nprintf %s \"$STRATA_GGUF_PY\" > '{}'\ntouch \"$7/pack\" \"$7/pack2\"\n",
+        seen.display()
+    );
+    crate::testkit::backend::write_fake_server(&python, &script);
+    temp.write("runtime/tools/pack.py", b"# a tool\n");
+    let runtime = registration(&temp, "strata", python);
+    let service = service_with_tail(&temp, runtime, &optional_step_needing_gguf_py());
+
+    assert_eq!(
+        act(&service, &temp, "example-prepared"),
+        r#"{"ran":2,"skipped":0,"left_out":0}"#
+    );
+    let folder = service
+        .inner
+        .paths
+        .root
+        .join("support/gguf-py-3cf0325/gguf-py");
+    assert_eq!(
+        std::fs::read_to_string(&seen).unwrap(),
+        folder.display().to_string()
     );
 }

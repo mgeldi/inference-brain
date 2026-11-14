@@ -30,6 +30,7 @@ use super::hf::model_target;
 use crate::control_error::Cause;
 use crate::platform::fs::{Mode, write_atomic};
 use crate::product::ProductError;
+use crate::product::ProductPaths;
 use crate::product::archive::{ArchiveError, Env, Tool, ToolLog};
 use crate::product::gguf_py::{self, GgufPyError};
 use crate::product::jobs::JobHandle;
@@ -125,12 +126,11 @@ impl ProductService {
     pub(super) fn prepare(&self, pair: &str, runtime: &str, job: &JobHandle) -> ActionResult {
         let plan = self.plan(pair, runtime).map_err(failed)?;
         let paths = &self.inner.paths;
-        let gguf_py = (plan.gguf_py_first)
-            .then(|| ToolLog::open(job).map(|log| gguf_py::ensure(paths, job, Some(&log))))
-            .transpose()
-            .map_err(|error| failed(error.into()))?
-            .transpose()
-            .map_err(|error| failed(error.into()))?;
+        if plan.gguf_py_first {
+            let log = ToolLog::open(job).map_err(|error| failed(error.into()))?;
+            gguf_py::ensure(paths, job, Some(&log)).map_err(|error| failed(error.into()))?;
+        }
+        let gguf_py = steps_gguf_py(paths, plan.gguf_py);
         let env = environment(gguf_py.as_deref());
         let again = |log: &ToolLog| gguf_py::ensure(paths, job, Some(log)).map(drop);
         let python = Interpreter {
@@ -240,6 +240,14 @@ fn environment(gguf_py: Option<&Path>) -> Vec<(&'static str, Option<&OsStr>)> {
         .collect::<Vec<_>>();
     env.extend(gguf_py.map(|folder| ("STRATA_GGUF_PY", Some(folder.as_os_str()))));
     env
+}
+
+/// The gguf-py folder every step is given when any step, required or optional, needs it: its place
+/// is fixed, and each step that needs it is preceded by the fetch that puts it there (`before_step`),
+/// so a preparation whose only steps that need it are optional ones (the draft layers of a model set
+/// up earlier) gives them the folder as well.
+fn steps_gguf_py(paths: &ProductPaths, needed: bool) -> Option<PathBuf> {
+    needed.then(|| gguf_py::folder(paths))
 }
 
 /// What a step needs to be in place, checked (and made good) right before it starts.

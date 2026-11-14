@@ -195,6 +195,20 @@ impl Drop for UseSource {
     }
 }
 
+/// Where [`ensure`] puts the pinned package: the value of `STRATA_GGUF_PY` for a step that needs
+/// it, known before the package is there (each such step is preceded by an [`ensure`]).
+pub(super) fn folder(paths: &ProductPaths) -> PathBuf {
+    folder_of(paths, COMMIT)
+}
+
+/// `<root>/support/gguf-py-<first 7 of commit>/gguf-py`.
+fn folder_of(paths: &ProductPaths, commit: &str) -> PathBuf {
+    let short = commit.get(..7).unwrap_or(commit);
+    (paths.root.join("support"))
+        .join(format!("gguf-py-{short}"))
+        .join("gguf-py")
+}
+
 /// [`ensure`] for the package `source` names.
 pub(super) fn ensure_from(
     source: &Source<'_>,
@@ -208,9 +222,7 @@ pub(super) fn ensure_from(
         }
     };
     let short = source.commit.get(..7).unwrap_or(source.commit);
-    let target = (paths.root.join("support"))
-        .join(format!("gguf-py-{short}"))
-        .join("gguf-py");
+    let target = folder_of(paths, source.commit);
     if holds(&target, source.files, job)? {
         note(format!(
             "llama.cpp's gguf-py {short} is in place: {}",
