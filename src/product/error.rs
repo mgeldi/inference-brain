@@ -284,6 +284,13 @@ pub enum ProductError {
         reason: &'static str,
         architecture: String,
     },
+    /// Strata's pack tool refused the file a person chose (a quantisation whose layers it cannot
+    /// pack, such as Unsloth's UD-IQ1_S: "layer 18: gate and up differ in type"): the tool's own
+    /// last words, which the job's log holds, and the way on. A second try changes nothing.
+    #[error(
+        "Strata's pack tool (`tools/iq_pack.py`) cannot prepare this file: {words}; this quantisation does not run on Strata, add the file to llama.cpp or choose another quantisation"
+    )]
+    StrataCannotPack { words: String },
     /// The file is named like a GGUF model and is none, or not a whole one: refused when
     /// it is added, and before a start would stop the model that runs.
     #[error("{} is not a usable model file: {reason}", path.display())]
@@ -609,6 +616,29 @@ impl ProductError {
         )
     }
 
+    /// The codes of a row its engine cannot start as it is set up, or cannot be prepared for:
+    /// what the window words in its own language beside the job's words.
+    fn preparing_result(&self) -> Option<serde_json::Value> {
+        match self {
+            Self::ModelNeedsPreparing { engine, .. } => Some(serde_json::json!({
+                "error_code": "model_needs_preparing",
+                "engine": engine,
+            })),
+            Self::StrataCannotRun {
+                reason,
+                architecture,
+            } => Some(serde_json::json!({
+                "error_code": "strata_cannot_run",
+                "reason": reason,
+                "architecture": architecture,
+            })),
+            Self::StrataCannotPack { words } => Some(serde_json::json!({
+                "error_code": "strata_cannot_pack",
+                "words": words,
+            })),
+            _ => None,
+        }
+    }
     /// The structured body a failed job carries beside its words: the memory preflight's `409` as
     /// the daemon wrote it (`error`, `error_code`, `preflight_facts`), the sample prompt's refusals
     /// (an `error_code` only), or just the `error_code` of a cause the window words itself
@@ -640,18 +670,9 @@ impl ProductError {
                 "kept": KeptModel::list(kept),
             })),
             Self::NoModelsOnRuntime { .. } => Some(serde_json::json!({"error_code": "no_models"})),
-            Self::ModelNeedsPreparing { engine, .. } => Some(serde_json::json!({
-                "error_code": "model_needs_preparing",
-                "engine": engine,
-            })),
-            Self::StrataCannotRun {
-                reason,
-                architecture,
-            } => Some(serde_json::json!({
-                "error_code": "strata_cannot_run",
-                "reason": reason,
-                "architecture": architecture,
-            })),
+            Self::ModelNeedsPreparing { .. }
+            | Self::StrataCannotRun { .. }
+            | Self::StrataCannotPack { .. } => self.preparing_result(),
             Self::ModelMemberMissing { .. } => {
                 Some(serde_json::json!({"error_code": crate::protocol::error::MEMBER_MISSING}))
             }

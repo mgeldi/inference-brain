@@ -177,3 +177,42 @@ fn native_an_own_file_is_packed_by_the_installed_runtime() {
     assert!(pack.join("native_experts.txt").is_file());
     assert!(pack.join("tokenizer").join("vocab.json").is_file());
 }
+
+// Found natively: Unsloth's UD-IQ1_S came down whole and the add said only "step 1
+// (`tools/iq_pack.py`) failed: python.exe stopped with exit code 1", with "Noch einmal hinzufügen"
+// beside it; the tool had written why ("layer 18: gate and up differ in type"). The refusal now
+// carries the tool's words and its own code.
+#[cfg(unix)]
+#[test]
+fn a_file_the_pack_tool_refuses_is_refused_with_the_tools_words() {
+    let temp = TempDir::new("strata-own-cannot-pack");
+    let python = temp.join("python");
+    crate::testkit::backend::write_fake_server(
+        &python,
+        "#!/bin/sh\necho 'layer 18: gate and up differ in type'\nexit 1\n",
+    );
+    temp.write("runtime/tools/iq_pack.py", b"# a tool\n");
+    let service = service_with(&temp, registration(&temp, "strata", python));
+    let job = service.inner.jobs.create("add", temp.join("job.log"));
+    let draft = own_file(
+        &temp,
+        "strata",
+        "UD-IQ1_S/Qwen3.8-Flash-Next-UD-IQ1_S-00001-of-00001.gguf",
+        "qwen4exp",
+        &json!([]),
+    );
+    let refused = service
+        .with_strata_pack(&draft, &job)
+        .expect_err("the tool refused the file");
+    assert!(
+        matches!(refused, ProductError::StrataCannotPack { .. }),
+        "{refused}"
+    );
+    assert_eq!(
+        refused.job_result().expect("a code")["error_code"],
+        "strata_cannot_pack"
+    );
+    let words = refused.to_string();
+    assert!(words.contains("gate and up differ in type"), "{words}");
+    assert!(words.contains("llama.cpp"), "{words}");
+}

@@ -69,7 +69,9 @@ impl ProductService {
                 });
             }
         };
-        let pack = self.write_pack(draft, form, job).map_err(failed)?;
+        let pack = self
+            .write_pack(draft, form, job)
+            .map_err(|error| refused_pack(error, job))?;
         Ok(self.packed_draft(draft, form, &pack, &read))
     }
 
@@ -159,6 +161,23 @@ impl ProductService {
             None => draft.fields = serde_json::json!({ "args": args }),
         }
         draft
+    }
+}
+
+/// Why the pack was not made: the pack tool's own last words where it ran and refused the file
+/// (`strata_cannot_pack`), else the preparation's error as it stands (a cancel stays a cancel).
+fn refused_pack(error: PrepareError, job: &JobHandle) -> ProductError {
+    let tool_refused = matches!(
+        &error,
+        PrepareError::Step { source, .. }
+            if !matches!(source, crate::product::archive::ArchiveError::Cancelled(_))
+    );
+    match tool_refused
+        .then(|| super::prepare_model::tool_words_of(job))
+        .flatten()
+    {
+        Some(words) => ProductError::StrataCannotPack { words },
+        None => failed(error),
     }
 }
 

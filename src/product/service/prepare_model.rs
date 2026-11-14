@@ -334,6 +334,11 @@ fn optional_words(run: &Run, error: &PrepareError, job: &JobHandle) -> String {
     format!("{}: {words}", run.tool)
 }
 
+/// The last words the tool of the job's latest step wrote to the job's log, `None` when it wrote none.
+pub(super) fn tool_words_of(job: &JobHandle) -> Option<String> {
+    watch::tool_words(&job.log_path())
+}
+
 /// Whether `error` is a cancel, which no optional step swallows.
 fn cancelled(error: &PrepareError) -> bool {
     matches!(
