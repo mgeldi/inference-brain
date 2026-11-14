@@ -274,7 +274,10 @@ They are templates, not promises that an arbitrary artifact will work.
 
 A Strata row names its split GGUF in `file` and states the pack directory
 (`--pack`) and, optionally, the MTP directory (`--mtp`) in `args`; without `--mtp` the
-adapter leaves out `--spec-min-p` as well, as upstream does. The pack holds `index.txt`,
+adapter leaves out `--spec-min-p` as well, as upstream does. An absolute `--mtp` folder that
+does not hold all four files (`dense.txt`, `dense.bin`, `experts.bin`, `draft_vocab.bin`, none
+empty) never fails a start: the launch leaves `--mtp` and `--spec-min-p` out and the model runs
+without the draft layer. The pack holds `index.txt`,
 `dense.bin` and either `native_experts.txt` or `experts.bin`. For a split GGUF with
 its PLE table (`per_layer_token_embd.weight`) in a later shard, such as the original
 Flash-Next Q2_0 or Unsloth's UD-IQ4_XS, the launch reads the shards' tensor names and

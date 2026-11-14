@@ -407,7 +407,7 @@ fn the_streamed_kv_is_pinned_in_system_memory() {
 }
 
 #[test]
-fn the_draft_head_is_on_the_card_and_a_missing_one_is_unknown() {
+fn the_draft_head_is_on_the_card_and_a_missing_one_is_not_loaded() {
     // The engine's log: "expert cache auto: %.2f GiB free, %d MiB reserved (+%lld MiB for the
     // draft head)". At 15000 MiB free the launch needs 11074 + 4096 = 15170: the 256 MiB of the
     // head move the last experts to RAM.
@@ -420,15 +420,18 @@ fn the_draft_head_is_on_the_card_and_a_missing_one_is_unknown() {
         FitVerdict::Gpu
     );
 
-    // The same row with no `--mtp` directory on disk: the head is not weighed.
+    // The same row with no `--mtp` directory on disk: the launch leaves `--mtp` out
+    // (`backends::strata_mtp`), so no head stands on the card and the rest still fits there.
     let config = catalog(&temp, "strata-resident", &[]);
     std::fs::remove_dir_all(config.settings.model_dir.join("strata/mtp")).expect("remove");
-    let unweighed = tests::figures_of(&config, "strata-resident").0;
+    let without = tests::figures_of(&config, "strata-resident").0;
+    let fit = verdict_of(&without, &host(15_000, 65_536));
     assert_eq!(
-        verdict_of(&unweighed, &roomy()).verdict,
-        FitVerdict::Unknown,
-        "a draft head not weighed is no zero"
+        fit.verdict,
+        FitVerdict::Gpu,
+        "the head's MiB are free again"
     );
+    assert_eq!(parts(&fit).overhead_mib, Some(2_048 + 512));
 }
 
 #[test]

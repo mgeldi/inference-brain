@@ -196,6 +196,10 @@ pub(crate) fn write_draft_head(config: &Config) {
     for (file, mib) in [("dense.bin", 64), ("experts.bin", 192)] {
         write_bytes(&directory.join(file), b"", mib * MIB);
     }
+    // The two small files of a complete folder (`backends::strata_mtp`), below a MiB.
+    for file in ["dense.txt", "draft_vocab.bin"] {
+        std::fs::write(directory.join(file), b"draft").expect("a small draft file");
+    }
 }
 
 /// A directory artifact of `bytes` (vLLM, FreeToken): one sparse file of the size.

@@ -2,7 +2,8 @@
 //! `ninfer`, `freetoken`, `strata`, `polystrata`). Each turns a catalog row, a preset and a launch
 //! request into a `LaunchCommand`, and holds only what is particular to its server. The steps they
 //! share are in `common`; `strata_ple` finds the shard of a split Strata model that holds its
-//! per-layer token-embedding table.
+//! per-layer token-embedding table, and `strata_mtp` keeps a Strata row's draft layers on the line
+//! only while their folder is complete.
 //!
 //! Start at `crate::launcher::build_command`, which picks the adapter of the model's
 //! `BackendKind` from the registry in `adapter`, then at the `build_command` of that backend.
@@ -25,6 +26,7 @@ pub(crate) mod ninfer;
 pub(crate) mod polystrata;
 pub(crate) mod program;
 pub(crate) mod strata;
+pub(crate) mod strata_mtp;
 pub(crate) mod strata_ple;
 pub(crate) mod vllm;
 

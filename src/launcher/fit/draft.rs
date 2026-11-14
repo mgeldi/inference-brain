@@ -13,9 +13,11 @@
 //!
 //! The weighing is a `stat` of each file, like the projector's: a launch whose `--mtp` is stated
 //! as a relative path (the engine resolves it against **its** working directory, which this
-//! module does not know) or whose files are not there says `Unknown`, and the Pack rule is then
+//! module does not know) or whose files cannot be weighed says `Unknown`, and the Pack rule is then
 //! `unknown` — never a draft head of zero. A launch that states no `--mtp` runs without a draft
-//! layer: the engine's own words, "the server also runs without it".
+//! layer: the engine's own words, "the server also runs without it". An absolute folder that is
+//! not complete is left off the line by the launch itself (`backends::strata_mtp`), so the plan
+//! weighed here names no `--mtp` for it.
 
 use super::flags::stated_knob;
 use crate::backend_kind::fit_rules::{FitRule, PackRule};

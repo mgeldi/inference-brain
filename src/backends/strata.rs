@@ -6,7 +6,7 @@
 //! preset and the request, in that order, may carry only the options the Strata knob rows declare
 //! (`backend_kind::strata_knobs`), each value judged by the rule of its row; any other option, and
 //! those the adapter sets itself (the spec's `reserved`), is refused with a typed `LaunchError`.
-//! `--pack` is required; `--mtp` is optional (without it the adapter drops `--spec-min-p`, as upstream). `--ple-shard` selects the PLE table's model shard;
+//! `--pack` is required; `--mtp` is optional (without it the adapter drops `--spec-min-p`, as upstream), and a folder it names that is not complete leaves the line with `--spec-min-p` (`strata_mtp`), so it never fails the start. `--ple-shard` selects the PLE table's model shard;
 //! without it, a split model whose table is in a later shard gets that shard (`strata_ple`).
 //! `--ple-file` and `--embd-file` come as a pair for separate tables. `--vision` needs the
 //! row's projector, `--image-max-tokens` and `--vram-reserve-mib`. `--expert-profile-kind` and the
@@ -133,7 +133,10 @@ fn build_command(
     if vision {
         args.extend(vision_args(config, model, root, &values)?);
     }
-    args.extend(policy);
+    args.extend(crate::backends::strata_mtp::usable_policy(
+        policy,
+        values.get("--mtp").copied(),
+    ));
     assemble_command(
         config,
         model,
