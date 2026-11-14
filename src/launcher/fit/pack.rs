@@ -145,7 +145,7 @@ pub(crate) fn split(figures: PackFigures) -> Option<FitSplitDto> {
         weights_gpu_mib: Some(dense),
         weights_ram_mib: figures
             .expert_mib
-            .map(|experts| experts.saturating_add(table_in_ram(figures).unwrap_or(0))),
+            .map(|experts| in_memory(figures, experts)),
         kv_mib: figures.kv_window_mib,
         projector_mib: figures.projector_mib,
         // What the engine itself takes beside the model: the reserve it leaves free, the draft
@@ -164,7 +164,7 @@ pub(crate) fn split(figures: PackFigures) -> Option<FitSplitDto> {
 /// The parts of the row as the verdict places them on `memory`: the experts the card's cache
 /// holds are on the card (`weights_gpu_mib`), so a `gpu` row has every expert there. One meaning
 /// for `weights_ram_mib` for every rule: what system memory holds — under the arena every expert,
-/// the card's copies beside it, and under the mapping only the rest. A row with no verdict to
+/// the card's copies beside it, and under the mapping only the rest; with the engine's host part. A row with no verdict to
 /// place (unknown, or past the card) keeps the parts of the file.
 pub(crate) fn placed(
     figures: PackFigures,
@@ -183,12 +183,21 @@ pub(crate) fn placed(
     };
     FitSplitDto {
         weights_gpu_mib: Some(dense.saturating_add(on_card)),
-        weights_ram_mib: Some(
-            experts_in_ram(figures.hold, expert, on_card)
-                .saturating_add(table_in_ram(figures).unwrap_or(0)),
-        ),
+        weights_ram_mib: Some(in_memory(
+            figures,
+            experts_in_ram(figures.hold, expert, on_card),
+        )),
         ..split
     }
+}
+
+/// What system memory holds for the launch beside `experts`: the per-layer table where the row
+/// reads it from memory, and the engine's own host part (`PackRule::engine_host_mib`), so the
+/// model list says the figure the recommendation offers the model with (`pairs::judge`).
+fn in_memory(figures: PackFigures, experts: u64) -> u64 {
+    experts
+        .saturating_add(table_in_ram(figures).unwrap_or(0))
+        .saturating_add(figures.engine_host_mib)
 }
 
 /// What a placed launch keeps on the card, in MiB: the card parts of [`placed`] added up (the

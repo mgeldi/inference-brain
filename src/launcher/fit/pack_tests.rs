@@ -78,7 +78,7 @@ fn a_strata_launch_the_card_holds_whole_verdicts_gpu() {
     );
     assert_eq!(
         split.weights_ram_mib,
-        Some(EXPERT_MIB),
+        Some(EXPERT_MIB + STRATA_ENGINE_HOST_MIB),
         "the arena keeps every expert in RAM beside the card's copies"
     );
     assert_eq!(
@@ -135,7 +135,7 @@ fn a_strata_launch_whose_experts_the_card_cannot_hold_verdicts_system_memory() {
         Some(DENSE_MIB + 19_646),
         "the cache holds what the card emptied less its screen reserve leaves"
     );
-    assert_eq!(split.weights_ram_mib, Some(32_768));
+    assert_eq!(split.weights_ram_mib, Some(32_768 + STRATA_ENGINE_HOST_MIB));
 }
 
 #[test]
@@ -251,7 +251,7 @@ fn an_owner_like_strata_row_reads_system_memory() {
     assert_eq!(split.weights_gpu_mib, Some(4_400 + 23_438));
     assert_eq!(
         split.weights_ram_mib,
-        Some(45_000 + Q2_0_EXPERT_MIB - 23_438),
+        Some(45_000 + Q2_0_EXPERT_MIB - 23_438 + STRATA_ENGINE_HOST_MIB),
         "the table is in neither"
     );
 }
@@ -324,8 +324,8 @@ fn the_per_layer_table_is_never_on_the_card_and_ple_io_ram_locks_it_in_ram() {
     assert_eq!(fit.verdict, FitVerdict::Gpu, "the table is on no card");
     assert_eq!(
         parts(&fit).weights_ram_mib,
-        Some(EXPERT_MIB),
-        "and in no RAM: the arena's experts alone"
+        Some(EXPERT_MIB + STRATA_ENGINE_HOST_MIB),
+        "and in no RAM: the arena's experts and the engine's host part"
     );
 
     let (_, locked) = row_of(&temp, "strata-ple-ram", table);
@@ -333,7 +333,7 @@ fn the_per_layer_table_is_never_on_the_card_and_ple_io_ram_locks_it_in_ram() {
     assert_eq!(fit.verdict, FitVerdict::Gpu);
     assert_eq!(
         parts(&fit).weights_ram_mib,
-        Some(28_800 + EXPERT_MIB),
+        Some(28_800 + EXPERT_MIB + STRATA_ENGINE_HOST_MIB),
         "`ram` puts the table in system memory"
     );
     // 28800 + 264 pinned MiB do not fit a host of 20000 (15904 usable), `direct` does.
@@ -721,7 +721,7 @@ fn a_model_with_no_routed_expert_is_placed_wholly_on_the_card() {
     assert_eq!(fit.verdict, FitVerdict::Gpu);
     let split = parts(&fit);
     assert_eq!(split.weights_gpu_mib, Some(DENSE_MIB));
-    assert_eq!(split.weights_ram_mib, Some(0));
+    assert_eq!(split.weights_ram_mib, Some(STRATA_ENGINE_HOST_MIB));
 }
 
 #[test]
@@ -937,7 +937,11 @@ fn the_arena_of_a_measured_strata_launch_holds_every_expert_in_ram() {
     );
     let split = pack::split(figures).expect("the dense part is known");
     let placed = pack::placed(figures, split, &host(95_846));
-    assert_eq!(placed.weights_ram_mib, Some(47_962), "every expert");
+    assert_eq!(
+        placed.weights_ram_mib,
+        Some(47_962 + STRATA_ENGINE_HOST_MIB),
+        "every expert and the engine's host part"
+    );
     assert_eq!(placed.weights_gpu_mib, Some(4_425 + 20_974));
 }
 

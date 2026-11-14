@@ -161,7 +161,8 @@ pub(crate) struct FitSplitDto {
     /// says nothing about the share the engine moves up, so the daemon states none.
     pub weights_gpu_mib: Option<u64>,
     /// The weights system memory holds: `0` for a launch that keeps every weight on the card, and
-    /// the size of the file on disk for one that offloads them.
+    /// the size of the file on disk for one that offloads them. A launch of an engine that splits
+    /// the model over the card and system memory (the Pack rule) adds the engine's own host part.
     pub weights_ram_mib: Option<u64>,
     /// The KV cache of the launch, which stands on the card: the context tokens the default
     /// launch's plan keeps (a shared pool counts its sized pool, a replicating engine one cache
