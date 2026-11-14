@@ -18,7 +18,7 @@ import { DownloadResultSchema, SearchHitsSchema, type DownloadResult, type RepoH
 import { useApi, useAppState, useStore } from '../../app/AppContext';
 import { holderOf } from '../models/addModel';
 import { useRunAction, wordsOfRejection } from '../models/jobs';
-import { rememberDownload } from '../models/downloadRecord';
+import { claimNextPart, readDownload, releaseClaim, rememberDownload } from '../models/downloadRecord';
 import { addDraft, blockOf, downloadsOf, fileHere, fileOf, isOnThisPc, isRunning, labelParts, registerDraft, repoOf, runningDownload, startFile, tooLarge, type PartDownload } from './model';
 import { useHubToken, type HubToken } from './useHubToken';
 
@@ -308,7 +308,7 @@ export function useHuggingFace({ onAdded, visible = true, engine = null }: Optio
       try {
         const jobId = await api.dispatch({ action: 'download_model', repo, file: head.file, expected_sha256: head.sha256, ...(head.add === null ? {} : { add: head.add }) });
         // Remembered, so that Models can offer to continue it if the app ends before it does.
-        rememberDownload({ job: jobId, repo, file: head.file, sha256: head.sha256, add: head.add });
+        rememberDownload({ job: jobId, repo, file: head.file, sha256: head.sha256, add: head.add, queue });
         if (alive()) setRun({ jobId, repo, file: file.path, quant: file.quant, add: { phase: 'waiting' }, cancelling: false, queue });
       } catch (rejection) {
         // The shell refused to start it: nothing was asked of the hub.
@@ -326,16 +326,31 @@ export function useHuggingFace({ onAdded, visible = true, engine = null }: Optio
     if (run === null || job === null || next === undefined || isRunning(job) || advanced.current.has(run.jobId)) return;
     if (job.status !== 'succeeded' && fileHere(job) === null) return;
     advanced.current.add(run.jobId);
+    // Once per part in the window: the window's continuation may have taken it already (the record
+    // then names the part it started, which the effect below follows).
+    const claimed = claimNextPart(run.jobId);
+    if (claimed === null) return;
     void (async () => {
       try {
         const jobId = await api.dispatch({ action: 'download_model', repo: run.repo, file: next.file, expected_sha256: next.sha256, ...(next.add === null ? {} : { add: next.add }) });
-        rememberDownload({ job: jobId, repo: run.repo, file: next.file, sha256: next.sha256, add: next.add });
+        rememberDownload({ ...claimed.download, job: jobId });
         if (alive()) setRun((current) => (current === null ? current : { ...current, jobId, queue: rest }));
       } catch (rejection) {
+        releaseClaim(claimed);
         if (alive()) setStartWords(wordsOfRejection(rejection));
       }
     })();
   }, [api, alive, run, job]);
+
+  // The next part was started by the window's continuation (`useDownloadContinuation`) while this
+  // panel was away or before it acted: the run follows the part the record names.
+  useEffect(() => {
+    if (run === null || jobs === undefined) return;
+    const record = readDownload();
+    if (record?.repo !== run.repo || record.job === run.jobId || !jobs.some((candidate) => candidate.id === record.job)) return;
+    if (!(run.queue ?? []).some((part) => part.file === record.file)) return;
+    setRun((current) => (current === null ? current : { ...current, jobId: record.job, queue: record.queue ?? [] }));
+  }, [run, jobs]);
 
   const cancelRun = useCallback((): void => {
     if (run === null) return;

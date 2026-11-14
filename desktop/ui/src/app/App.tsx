@@ -25,6 +25,7 @@ import { Toasts } from './Toasts';
 import { WizardFrame } from './WizardFrame';
 import { Home } from '../screens/home/Home';
 import { PreflightProvider } from '../screens/preflight/PreflightProvider';
+import { useDownloadContinuation } from '../screens/models/useDownloadContinuation';
 
 /** The cost history is an Advanced page with its own charts: its code loads when the page is first opened,
  * which keeps the window's first paint inside the initial-JavaScript budget (tools/audit-config.json). */
@@ -122,6 +123,7 @@ function Routing() {
   const [launchedAtRoot] = useState(() => window.location.hash === '');
   usePauseContract();
   useAnnouncements();
+  useDownloadContinuation();
   useEffect(() => {
     document.documentElement.setAttribute('data-app-ready', 'true');
   }, []);

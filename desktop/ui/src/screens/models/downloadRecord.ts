@@ -12,13 +12,36 @@ import type { SetupStorage } from '../recipes/interruptedSetup';
 
 const KEY = 'ib.download.started';
 
-/** The download a window started: its job, and the request that started it. */
+/** One part of a split model still to download after the one that runs: the request for it. */
+export interface QueuedPart {
+  readonly file: string;
+  readonly sha256: string;
+  readonly add: DownloadAdd | null;
+}
+
+/**
+ * The download a window started: its job, and the request that started it; for a split model, the
+ * parts still to come (the part that adds the row last). The queue is part of the record so that
+ * the next part starts whichever screen is open when one ends (`useDownloadContinuation`), not only
+ * while the panel that started it is on screen.
+ */
 export interface StartedDownload {
   readonly job: string;
   readonly repo: string;
   readonly file: string;
   readonly sha256: string;
   readonly add: DownloadAdd | null;
+  readonly queue?: readonly QueuedPart[];
+}
+
+/** The job word of a record whose next part is being started: no job of the product has it. */
+const CLAIMED = 'claimed:';
+
+function partOf(value: unknown): QueuedPart | null {
+  if (typeof value !== 'object' || value === null) return null;
+  const { file, sha256, add } = value as Record<string, unknown>;
+  if (typeof file !== 'string' || typeof sha256 !== 'string') return null;
+  return { file, sha256, add: typeof add === 'object' && add !== null ? (add as DownloadAdd) : null };
 }
 
 function pageStorage(): SetupStorage {
@@ -34,9 +57,11 @@ export function readDownload(storage: SetupStorage = pageStorage()): StartedDown
   try {
     const value: unknown = JSON.parse(storage?.getItem(KEY) ?? 'null');
     if (typeof value !== 'object' || value === null) return null;
-    const { job, repo, file, sha256, add } = value as Record<string, unknown>;
+    const { job, repo, file, sha256, add, queue } = value as Record<string, unknown>;
     if (typeof job !== 'string' || typeof repo !== 'string' || typeof file !== 'string' || typeof sha256 !== 'string') return null;
-    return { job, repo, file, sha256, add: typeof add === 'object' && add !== null ? (add as DownloadAdd) : null };
+    const parts = Array.isArray(queue) ? queue.map(partOf) : [];
+    if (parts.some((part) => part === null)) return null;
+    return { job, repo, file, sha256, add: typeof add === 'object' && add !== null ? (add as DownloadAdd) : null, ...(parts.length > 0 ? { queue: parts.filter((part) => part !== null) } : {}) };
   } catch {
     return null;
   }
@@ -60,10 +85,40 @@ export function forgetDownload(storage: SetupStorage = pageStorage()): void {
   }
 }
 
+/**
+ * Takes the next part of the split model whose part `ended` has just ended, once: the record moves
+ * on to the claimed part before anything is asked, so a second caller in the same window (the panel
+ * that started the download, and the window's continuation) finds it taken and starts nothing.
+ * `null` when the record is not that download's or has no part left.
+ */
+export interface ClaimedPart {
+  /** The record as the next part's request makes it (its job is set once the product names it). */
+  readonly download: StartedDownload;
+  readonly next: QueuedPart;
+  /** The record before the claim: what a refused request puts back. */
+  readonly previous: StartedDownload;
+}
+
+export function claimNextPart(ended: string, storage: SetupStorage = pageStorage()): ClaimedPart | null {
+  const record = readDownload(storage);
+  const [next, ...rest] = record?.queue ?? [];
+  if (record?.job !== ended || next === undefined) return null;
+  const download = { ...record, file: next.file, sha256: next.sha256, add: next.add, queue: rest };
+  rememberDownload({ ...download, job: `${CLAIMED}${ended}` }, storage);
+  return { download, next, previous: record };
+}
+
+/** A claim whose request the product refused: the record goes back to the part that ended, to be tried again. */
+export function releaseClaim(claimed: ClaimedPart, storage: SetupStorage = pageStorage()): void {
+  rememberDownload(claimed.previous, storage);
+}
+
 /** What the record means against the product's jobs and the models now. */
 export type DownloadState =
   | { readonly kind: 'none' | 'listed' | 'ended' }
-  | { readonly kind: 'interrupted'; readonly download: StartedDownload };
+  | { readonly kind: 'interrupted'; readonly download: StartedDownload }
+  /** A part of a split model ended well and parts are still to come: the next one is started. */
+  | { readonly kind: 'next'; readonly download: StartedDownload };
 
 /** Whether `file` (a repository path) is the file of a model of `rows`. */
 function isModelHere(file: string, rows: readonly Pick<ModelRow, 'file'>[]): boolean {
@@ -81,7 +136,10 @@ export function downloadStateOf(
   rows: readonly Pick<ModelRow, 'file'>[],
 ): DownloadState {
   if (started === null) return { kind: 'none' };
+  // A next part being asked for: in flight, no job of its own yet.
+  if (started.job.startsWith(CLAIMED)) return { kind: 'listed' };
   const job = jobs.find((candidate) => candidate.id === started.job);
+  if (job?.status === 'succeeded' && (started.queue?.length ?? 0) > 0) return { kind: 'next', download: started };
   if (job !== undefined) return job.status === 'queued' || job.status === 'running' ? { kind: 'listed' } : { kind: 'ended' };
   return isModelHere(started.file, rows) ? { kind: 'ended' } : { kind: 'interrupted', download: started };
 }
