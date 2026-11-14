@@ -297,3 +297,60 @@ fn the_part_an_interrupted_setup_left_in_staging_is_not_announced_again() {
         "the whole file is found"
     );
 }
+
+/// This PC's own use of an Edge0 folder speaks for its candidate: the row names the folder, which no
+/// file size matches, so the folder is matched by the repository's path and the size of the
+/// candidate's `model.file` inside it.
+#[test]
+fn the_use_of_a_folder_on_this_pc_is_a_measurement_of_its_candidate() {
+    use super::usage::{MIN_SESSIONS, Usage, usage_evidence};
+    use crate::model_history::{HistoryView, ModelProfileHistory};
+    let text = released_folder("du=q8").replace("size_bytes = 4000000000", "size_bytes = 4000");
+    let offers = check::parse("e.toml", &text).expect("valid");
+    let temp = TempDir::new("pairs-edge0-used");
+    let folder = temp.join("models/example-org/Example-Edge0");
+    temp.write("models/example-org/Example-Edge0/experts.bin", [0; 4000]);
+    let mut fixture = Fixture::new(Some(32), 94);
+    fixture.registered = vec![(BackendKind::Edge0, "0.2.0".to_owned())];
+    fixture.models = vec![crate::product::ModelSummary {
+        backend: "edge0".to_owned(),
+        artifact: folder.to_string_lossy().into_owned(),
+        ..super::synthetic::catalog_row("example-edge0", "example-org/Example-Edge0", "x", true)
+    }];
+    let history = [ModelProfileHistory {
+        model: "example-edge0".to_owned(),
+        profile_id: "0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f".to_owned(),
+        label: "edge0".to_owned(),
+        history: HistoryView {
+            prompt_tps: None,
+            decode_tps: Some(115.0),
+            prompt_tokens: 0,
+            decode_tokens: 11_000,
+            prompt_seconds: 0.0,
+            decode_seconds: 95.7,
+            sessions: MIN_SESSIONS,
+            last_used_ms: Some(1_793_491_200_000),
+            electricity: crate::electricity::ElectricityTotals::default(),
+        },
+        peak_vram_mib: None,
+    }];
+    let evidence = |fixture: &Fixture| {
+        let world = fixture.world();
+        usage_evidence(&Usage {
+            history: &history,
+            models: &fixture.models,
+            offers: &[&offers[0]],
+            engines: &world.engines,
+            machine: world.machine,
+        })
+    };
+    let found = evidence(&fixture);
+    assert_eq!(found.len(), 1, "the folder the person ran here speaks");
+    assert_eq!(found[0].backend, BackendKind::Edge0);
+    assert!((found[0].tokens_per_second - 115.0).abs() < f64::EPSILON);
+    temp.write("models/example-org/Example-Edge0/experts.bin", [0; 3999]);
+    assert!(
+        evidence(&fixture).is_empty(),
+        "another size is another model"
+    );
+}

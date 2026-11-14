@@ -6,8 +6,9 @@
 //! **catalog key** of the model. For every profile of **enough use** — `MIN_DECODE_TOKENS` generated
 //! tokens over `MIN_SESSIONS` model processes, enough that one slow or fast request does not decide
 //! — the catalog row of that key names the model file; when that file is on disk with the size a
-//! candidate states, the candidate whose `model.file` is that file is the model the person ran, and
-//! its figure is `decode_tokens / decode_seconds`.
+//! candidate states, the candidate whose `model.file` is that file is the model the person ran (for a
+//! model folder, Edge0's: the row names the repository's folder and the folder holds the candidate's
+//! `model.file` at its size), and its figure is `decode_tokens / decode_seconds`.
 //!
 //! The figure joins the evidence of the tuning recipes as one `Evidence` made exactly as
 //! `engine_recommendation::library` makes one from a recipe: the rate, the engine the row runs, the
@@ -127,12 +128,11 @@ fn model_run_here<'a>(usage: &'a Usage<'_>, profile: &ModelProfileHistory) -> Op
     let backend = row.backend.parse::<BackendKind>().ok()?;
     let (build, flavour) = registered_build(usage.engines, backend)?;
     let rate = profile.history.decode_tps?;
-    let bytes = artifact_bytes(&row.artifact)?;
-    let offer = usage
-        .offers
-        .iter()
-        .copied()
-        .find(|offer| is_the_row_file(offer, &row.artifact, bytes))?;
+    let bytes = artifact_bytes(Path::new(&row.artifact));
+    let offer = usage.offers.iter().copied().find(|offer| match bytes {
+        Some(bytes) => is_the_row_file(offer, &row.artifact, bytes),
+        None => is_the_row_folder(offer, &row.artifact),
+    })?;
     Some(Found {
         offer,
         backend,
@@ -153,7 +153,7 @@ fn registered_build(engines: &[EngineFact], backend: BackendKind) -> Option<(Str
 
 /// The bytes of the model file a catalog row names, at the path the catalog resolves it to: one
 /// `metadata` call. `None` when the file is not there, is not a file, or cannot be read.
-fn artifact_bytes(artifact: &str) -> Option<u64> {
+fn artifact_bytes(artifact: &Path) -> Option<u64> {
     std::fs::metadata(artifact)
         .ok()
         .filter(|meta| meta.is_file())
@@ -167,6 +167,22 @@ fn is_the_row_file(offer: &Offer, artifact: &str, bytes: u64) -> bool {
     let file = Path::new(artifact);
     let named = Path::new(&offer.file);
     file.file_name() == named.file_name() && offer.size_bytes == Some(bytes)
+}
+
+/// Whether a model folder (Edge0's) is the model of the row: the row names the repository's folder,
+/// as the setup registers it (`world::row_of`), and the candidate's `model.file` inside it has the
+/// size the candidate states. Edge0's row names a folder, which no file size matches, so without
+/// this its own use never spoke for it.
+fn is_the_row_folder(offer: &Offer, artifact: &str) -> bool {
+    let folder = Path::new(artifact);
+    offer.is_folder()
+        && folder.ends_with(offer.repo.split('/').collect::<std::path::PathBuf>())
+        && artifact_bytes(
+            &offer
+                .file
+                .split('/')
+                .fold(folder.to_path_buf(), |path, part| path.join(part)),
+        ) == offer.size_bytes
 }
 
 /// The figure of one profile: the rate this PC answered at, the engine, build and variant of the row, and
