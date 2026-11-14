@@ -1321,8 +1321,8 @@ A missing file or one that does not read as below is no place. Deleting the file
 | --- | --- | --- | --- | --- |
 | `x` | integer | yes | none | Left edge of the outer frame, in physical pixels of the virtual desktop (negative on a monitor left of the primary one). |
 | `y` | integer | yes | none | Top edge, the same way. |
-| `width` | integer | yes | none | Width of the outer frame in physical pixels. |
-| `height` | integer | yes | none | Height of the outer frame in physical pixels. |
+| `width` | integer | yes | none | Width of the window's content (the inner size, without the frame) in physical pixels. |
+| `height` | integer | yes | none | Height of the window's content in physical pixels. |
 
 ### `tui.toml`
 

@@ -5,7 +5,7 @@
 //! tray needs is the core, the poller and the icon, not a page. So closing destroys the webview,
 //! and the web processes behind it go with it; showing builds a new one from the window's entry in
 //! `tauri.conf.json` (`create: false`, so the app starts with none), on the page and at the size
-//! the last one closed on, and where it was left on the desktop: the outer frame is kept in
+//! the last one closed on, and where it was left on the desktop: its place and size are kept in
 //! `window.toml` (`inference_brain::desktop::placement`) at every close and at the end of the run,
 //! and a new window — in this run or the next — is put there while a monitor still shows it.
 //!
@@ -339,7 +339,9 @@ impl<R: Runtime> Frame<R> {
         let (Some(path), Ok(position), Ok(size)) = (
             self.placement_file(),
             window.outer_position(),
-            window.outer_size(),
+            // the inner size, which is what `set_size` sets: the outer one grew the window by its
+            // frame at every reopening
+            window.inner_size(),
         ) else {
             return;
         };

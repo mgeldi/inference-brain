@@ -2,11 +2,12 @@
 //! after a close to the tray, or in the next run of the app — opens on the monitor and at the place
 //! and size it was left at, instead of the toolkit's default place on the primary monitor.
 //!
-//! The figures are the toolkit's physical pixels of the outer frame: the position of its top-left
+//! The figures are the toolkit's physical pixels: the position of the outer frame's top-left
 //! corner in the virtual desktop (negative on a monitor left of or above the primary one) and its
-//! size. They are only a wish: [`Placement::shows_on`] keeps a place whose title bar no monitor of
-//! this moment shows (a monitor unplugged, a smaller desktop) from being used, and the window then
-//! opens where the toolkit puts it.
+//! content's size (the inner size, which is what the toolkit sets). They are only a wish:
+//! [`Placement::shows_on`] keeps a place whose title bar no monitor of this moment shows (a monitor
+//! unplugged, a smaller desktop) from being used, and the window then opens where the toolkit puts
+//! it.
 //!
 //! Reading never fails the window: a missing file, one that is not TOML or a value out of range is
 //! no placement. The file is a state file the next start reads back, so it is written through
@@ -23,7 +24,7 @@ const FILE_NAME: &str = "window.toml";
 /// the title bar, which is what a person needs to see to move the window.
 const TITLE_BAR_PX: i64 = 16;
 
-/// The outer frame of the window in physical pixels of the virtual desktop.
+/// Where the window is: its outer top-left corner and its inner size, in physical pixels.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Placement {
     /// Left edge.
