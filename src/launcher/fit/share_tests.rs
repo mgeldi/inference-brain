@@ -140,6 +140,10 @@ fn a_share_larger_than_the_memory_the_launch_will_has_verdicts_does_not_fit() {
         FitVerdict::Gpu,
         "the budget is what is free plus what the model that runs holds, capped at the card"
     );
+    // The desktop holds a little more than the share leaves (29491 asked, 29300 free): no red
+    // card for what is within the allowance; the launch is judged inside its share.
+    let desktop = tests::machine(Some(32_768), Some(29_300), Holding::Absent, Some(65_536));
+    assert_eq!(verdict_of(&row, &desktop).verdict, FitVerdict::Gpu);
 }
 
 #[test]
