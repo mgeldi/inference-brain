@@ -77,7 +77,11 @@ pub(crate) fn from_launch(
         ("spec", "spec"),
         ("draft_tokens", "draft"),
     ] {
-        if let Some(value) = params.get(key).and_then(serde_json::Value::as_str) {
+        // A value with a space in it is no setting but the text of an option an engine does not
+        // have: the `-c` of a Python launcher (vLLM, Strata) states a script, not a context.
+        if let Some(value) = (params.get(key).and_then(serde_json::Value::as_str))
+            .filter(|value| !value.is_empty() && !value.contains(char::is_whitespace))
+        {
             labels.push(format!("{label} {value}"));
         }
     }
@@ -428,6 +432,26 @@ mod tests {
         assert!(mtp.label.contains("spec mtp"));
         assert!(none.label.contains("spec none"));
         assert_ne!(mtp.id, none.id);
+    }
+
+    #[test]
+    fn a_python_launchers_script_is_never_a_label_and_vllms_window_is_its_context() {
+        let artifact = Path::new("/nonexistent/model");
+        let launcher = "import os, sys
+from pathlib import Path
+run()";
+        let vllm = from_launch(
+            &command(&["-c", launcher, "serve", "m", "--max-model-len", "32768"]),
+            artifact,
+            None,
+        );
+        assert!(vllm.label.ends_with("· ctx 32768"), "{}", vllm.label);
+        let script_only = from_launch(&command(&["-c", launcher]), artifact, None);
+        assert!(
+            !script_only.label.contains("import"),
+            "{}",
+            script_only.label
+        );
     }
 
     #[test]

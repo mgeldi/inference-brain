@@ -23,6 +23,8 @@ const VALUE_PARAMS: &[(&str, &[&str])] = &[
             "--ctx_size",
             "--max-context",
             "--max-seq-len-override",
+            // vLLM's window, stated after the `-c` that starts its Python launcher.
+            "--max-model-len",
         ],
     ),
     ("predict", &["-n", "--predict", "--n-predict"]),
