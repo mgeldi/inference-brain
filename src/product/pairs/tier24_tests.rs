@@ -207,3 +207,45 @@ fn a_low_ram_floor_stands_below_a_stated_floor_and_adds_plain_words_to_the_row()
     );
     assert!(check::parse("p.toml", &prepared_file(&format!("{no_floor}{low}"))).is_err());
 }
+
+/// The pairs that fit nowhere are listed after the ones that fit, one for each the footnote counts,
+/// with what they need and the place a setup would ask: on 32 GiB Swift IQ3_S and the Unsloth file
+/// need more memory than the PC has.
+#[test]
+fn the_pairs_that_do_not_fit_are_listed_with_what_they_need() {
+    let small = on_windows(&rtx_4090(32_358));
+    for list in &small.lists {
+        assert_eq!(
+            list.too_big.len(),
+            usize::try_from(list.left_out.too_big).unwrap(),
+            "{:?}",
+            list.purpose
+        );
+        for pair in &list.too_big {
+            let place = pair.placement.as_ref().expect("the place a setup asks");
+            assert_eq!(place.card_mib, None, "{}", pair.id);
+            assert!(pair.needs_ram_mib.is_some() || pair.needs_card_mib.is_some());
+            let fits = list
+                .top
+                .iter()
+                .chain(&list.alternatives)
+                .any(|shown| shown.id == pair.id);
+            assert!(!fits, "{} is listed as fitting too", pair.id);
+        }
+    }
+    let general = general(&small);
+    let ids: Vec<&str> = general
+        .too_big
+        .iter()
+        .map(|pair| pair.id.as_str())
+        .collect();
+    assert!(ids.contains(&"strata-swift-1-5-iq3-s"), "{ids:?}");
+    let iq3s = (general.too_big.iter())
+        .find(|pair| pair.id == "strata-swift-1-5-iq3-s")
+        .unwrap();
+    assert_eq!(
+        iq3s.placement.as_ref().unwrap().kind,
+        PlacementKind::ExpertsInMemory
+    );
+    assert!(iq3s.needs_ram_mib.unwrap() > 32_358);
+}

@@ -203,6 +203,24 @@ export function compactWords(i18n: I18n, pair: Pair): string {
   });
 }
 
+/**
+ * The compact warning of a pair that fits nowhere on this PC, with its figures: the system memory it
+ * needs against this PC's when that falls short, else the graphics card's. Whole GB, the need rounded up
+ * and what the PC has down, so that the words never look better than the figures.
+ */
+export function tooBigWords(i18n: I18n, pair: Pick<Pair, 'needs_ram_mib' | 'needs_card_mib'>, machine: PairMachine | null): string {
+  const gb = (mib: number, up: boolean): string => `${i18n.format.number(up ? Math.ceil(mib / MIB_PER_GIB) : Math.floor(mib / MIB_PER_GIB), 0)}${NBSP}${i18n.t('unit.gigabyte')}`;
+  const ram = machine?.ram_mib ?? null;
+  const card = machine?.card_mib ?? null;
+  if (pair.needs_ram_mib !== null && ram !== null && pair.needs_ram_mib > ram) {
+    return i18n.t('wizard.model.engine.tooBig.ram', { needs: gb(pair.needs_ram_mib, true), has: gb(ram, false) });
+  }
+  if (pair.needs_card_mib !== null && card !== null && pair.needs_card_mib > card) {
+    return i18n.t('wizard.model.engine.tooBig.card', { needs: gb(pair.needs_card_mib, true), has: gb(card, false) });
+  }
+  return i18n.t('wizard.model.engine.tooBig.memory');
+}
+
 /** The warnings of a pair as one text each: whole GB, the need rounded up and the free part down, so that the words never look better than the figures. */
 export function cautionWords(i18n: I18n, pair: Pick<Pair, 'cautions'>): readonly string[] {
   return pair.cautions.map((caution) => commitTightWords(i18n, caution.needs_mib, caution.free_mib));

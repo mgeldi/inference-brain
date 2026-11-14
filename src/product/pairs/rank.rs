@@ -36,6 +36,7 @@
 //!    least demanding candidate being too big for the memory.
 
 mod engines;
+mod too_big;
 
 use super::curation::{Curated, CuratedRole, Standing, measured_here};
 use super::judge::{self, DISK_MARGIN_BYTES};
@@ -109,6 +110,8 @@ impl Scored {
 struct Judged {
     fits: Vec<Scored>,
     short: Vec<Scored>,
+    /// The pairs counted `too_big`, listed after the ones that fit (`too_big`).
+    too_big: Vec<Pair>,
 }
 
 /// The recommendation for `world` over `offers`, in file order: one list per purpose.
@@ -165,6 +168,7 @@ fn list_for(world: &World<'_>, offers: &[&Offer], purpose: Purpose) -> PurposeLi
     } else {
         judge_all(world, &one_button, &mut left_out)
     };
+    let too_big = judged.too_big;
     let (fits, older) = split_legacy(trim_slow(judged.fits, &mut left_out));
     let groups = engine_groups(&fits);
     let best = groups.first().map(|group| group[0].index);
@@ -183,6 +187,7 @@ fn list_for(world: &World<'_>, offers: &[&Offer], purpose: Purpose) -> PurposeLi
         manual,
         left_out,
         nothing,
+        too_big,
     }
 }
 
@@ -282,7 +287,10 @@ fn judge_all(world: &World<'_>, one_button: &[(usize, &Offer)], left_out: &mut L
     let mut judged = Judged::default();
     for (index, offer) in one_button {
         match judge_one(world, *index, offer) {
-            None => left_out.too_big += 1,
+            None => {
+                left_out.too_big += 1;
+                judged.too_big.push(too_big::pair(world, offer));
+            }
             Some(scored) if scored.short_disk => {
                 left_out.disk_short += 1;
                 judged.short.push(scored);

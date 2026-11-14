@@ -66,8 +66,10 @@ export interface PairSetupHost {
   startModel(key: string): void;
 }
 
+// The library's setup takes any pair of its candidates (the fit is not judged again): the ones that fit
+// nowhere (`too_big`) among them, which the way an engine is chosen by hand sets up after a confirmation.
 const allPairs = (product: ProductSnapshot): readonly Pair[] =>
-  product.pairs.lists.flatMap((list) => [...(list.top === null ? [] : [list.top]), ...list.alternatives, ...list.manual]);
+  product.pairs.lists.flatMap((list) => [...(list.top === null ? [] : [list.top]), ...list.alternatives, ...list.manual, ...(list.too_big ?? [])]);
 
 const begin = (pair: string, label: string): SetupProgress => ({
   pair,

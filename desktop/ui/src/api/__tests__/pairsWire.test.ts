@@ -73,7 +73,7 @@ describe('what the shell writes for the pairs', () => {
   });
 
   it('reads every scenario of the fixture the same way', () => {
-    expect(PAIR_SCENARIOS.length).toBe(8);
+    expect(PAIR_SCENARIOS.length).toBe(9);
     for (const name of PAIR_SCENARIOS) expect(lost(name, fixturePairsWire(name)), name).toEqual([]);
   });
 });

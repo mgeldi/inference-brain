@@ -316,6 +316,13 @@ pub struct PurposeList {
     pub left_out: LeftOut,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub nothing: Option<NothingFits>,
+    /// The pairs `left_out.too_big` counts, one each, in file order: the way an engine is chosen by
+    /// hand lists them after the ones that fit, with what they need (`needs_card_mib`,
+    /// `needs_ram_mib`), never as a recommendation. Their `placement` is the place a setup would
+    /// ask at the pair's least context, judged by nothing: the daemon's memory check at the start is
+    /// the gate.
+    #[serde(default)]
+    pub too_big: Vec<Pair>,
 }
 
 /// One engine's recommendation for this machine, with its alternatives.

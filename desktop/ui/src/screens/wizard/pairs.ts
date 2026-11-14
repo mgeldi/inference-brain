@@ -80,6 +80,22 @@ export function pairsOfEngine(product: { readonly pairs: { readonly lists: reado
     });
 }
 
+/**
+ * The pairs of `backend` that fit nowhere on this PC (`too_big` of the lists), each once and none that
+ * fits: the way an engine is chosen by hand lists them after the ones that fit, with what they need.
+ */
+export function tooBigOfEngine(product: { readonly pairs: { readonly lists: readonly PurposeList[] } }, backend: string): readonly Pair[] {
+  const fitting = new Set(pairsOfEngine(product, backend).map((pair) => pair.id));
+  const seen = new Set<string>();
+  return product.pairs.lists
+    .flatMap((list) => list.too_big ?? [])
+    .filter((pair) => {
+      if (pair.backend !== backend || fitting.has(pair.id) || seen.has(pair.id)) return false;
+      seen.add(pair.id);
+      return true;
+    });
+}
+
 /** The value of the last choice of the list, "None of these – I'll set it up myself": no pair, the manual way. */
 export const OWN_CHOICE = '__own__';
 

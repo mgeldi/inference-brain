@@ -288,26 +288,18 @@ async function adoptEngine(page: Page, backend: 'strata' | 'llama-cpp', language
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Choose a model|Modell wählen/);
 }
 
-test.describe('a model file that the engine set up cannot start as it is', () => {
-  test('is said when it is added, with the way out, and nothing is registered, instead of Loading failing', async ({ page }) => {
+test.describe('a model file added for an engine that packs it (Strata)', () => {
+  test('is added, and the add prepares its pack: nothing holds it back at the model step', async ({ page }) => {
     await adoptEngine(page, 'strata');
-    const alert = page.getByRole('main').getByRole('alert');
-    // The way out is said at the top, before a file is chosen, and again where the file is refused.
-    await expect(alert).toContainText('Strata cannot start a model file that is added here as it is. Go back and install llama.cpp, or prepare the model for Strata.');
+    await expect(page.getByRole('main').getByRole('alert')).toHaveCount(0);
     await page.getByRole('button', { name: 'Choose a file' }).click();
-    await expect(page.getByRole('main').getByRole('alert')).toHaveCount(2);
-    expect((await calls(page)).filter((call) => call === 'dispatch register_model')).toEqual([]);
-    expect((await calls(page)).filter((call) => call === 'pickPath file')).toHaveLength(1);
-    await expect(page.getByRole('button', { name: 'Take this model' })).toBeDisabled();
-    await settled(page);
-    await page.screenshot({ path: shotPath('r2c', 'engine-step', 'en-model-step-cannot-read') });
+    await expect.poll(async () => (await calls(page)).filter((call) => call === 'dispatch register_model')).toHaveLength(1);
   });
 
   test('and the same in German', async ({ page }) => {
     await adoptEngine(page, 'strata', 'de');
-    await expect(page.getByRole('main').getByRole('alert')).toContainText(
-      'Strata kann eine hier hinzugefügte Modelldatei so nicht starten. Zurückgehen und llama.cpp installieren oder das Modell für Strata vorbereiten.',
-    );
+    await expect(page.getByRole('main').getByRole('alert')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Datei wählen' })).toBeEnabled();
   });
 
   test('a model of the catalog that was configured for the engine is taken as it is', async ({ page }) => {

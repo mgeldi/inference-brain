@@ -110,8 +110,8 @@ export const recommendDe: Catalog['wizard']['recommend'] = {
   },
   leftOut: {
     tooBig: {
-      one: '{count} Modell der Liste braucht mehr Speicher, als dieser PC hat.',
-      other: '{count} Modelle der Liste brauchen mehr Speicher, als dieser PC hat.',
+      one: '{count} Modell der Liste braucht mehr Speicher, als dieser PC hat. Unter „Selbst wählen“ steht es bei seiner Engine, mit Warnung.',
+      other: '{count} Modelle der Liste brauchen mehr Speicher, als dieser PC hat. Unter „Selbst wählen“ stehen sie bei ihrer Engine, mit Warnung.',
     },
     diskShort: {
       one: '{count} Modell braucht mehr freien Speicherplatz als die vorhandenen {free}.',

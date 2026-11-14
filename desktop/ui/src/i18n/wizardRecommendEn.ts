@@ -111,8 +111,8 @@ export const recommend = {
   },
   leftOut: {
     tooBig: {
-      one: '{count} model of the list needs more memory than this PC has.',
-      other: '{count} models of the list need more memory than this PC has.',
+      one: '{count} model of the list needs more memory than this PC has. Under “Choose manually” it is listed with its engine, with a warning.',
+      other: '{count} models of the list need more memory than this PC has. Under “Choose manually” they are listed with their engine, with a warning.',
     },
     diskShort: {
       one: '{count} model needs more free disk space than the {free} there are.',

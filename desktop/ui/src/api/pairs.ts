@@ -290,6 +290,11 @@ const PurposeListSchema = z.object({
   manual: tolerantList(PairSchema),
   left_out: LeftOutSchema.nullish().transform((value) => value ?? { too_big: 0, too_slow: 0, disk_short: 0, engine_unavailable: 0 }),
   nothing: tolerantMaybe(NothingSchema),
+  /**
+   * The pairs `left_out.too_big` counts, one each: listed after the ones that fit where an engine is
+   * chosen by hand, with what they need, never recommended. Absent from an older producer.
+   */
+  too_big: tolerantList(PairSchema).optional(),
 });
 
 export type PurposeList = z.output<typeof PurposeListSchema>;

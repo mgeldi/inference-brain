@@ -23,6 +23,7 @@ import {
   roleWords,
   runsOnWords,
   speedWords,
+  tooBigWords,
 } from '../pairWords';
 
 // Every code of a pair has words in both languages, the numbers go through the formatters of
@@ -223,12 +224,12 @@ describe('the sentences around the list', () => {
     const first = card32.lists[0];
     if (first === undefined) throw new Error('a list');
     const list = { ...first, left_out: { ...first.left_out, too_big: 1 } };
-    expect(leftOutWords(en, list, card32.machine)).toEqual(['1 model of the list needs more memory than this PC has.']);
-    expect(leftOutWords(de, list, card32.machine)).toEqual(['1 Modell der Liste braucht mehr Speicher, als dieser PC hat.']);
+    expect(leftOutWords(en, list, card32.machine)).toEqual(['1 model of the list needs more memory than this PC has. Under “Choose manually” it is listed with its engine, with a warning.']);
+    expect(leftOutWords(de, list, card32.machine)).toEqual(['1 Modell der Liste braucht mehr Speicher, als dieser PC hat. Unter „Selbst wählen“ steht es bei seiner Engine, mit Warnung.']);
     const many = { ...list, left_out: { too_big: 3, too_slow: 1, disk_short: 2, engine_unavailable: 2 } };
     const machine = card32.machine === null ? null : { ...card32.machine, free_disk_bytes: 12 * 1024 ** 3 };
     expect(leftOutWords(en, many, machine)).toEqual([
-      '3 models of the list need more memory than this PC has.',
+      '3 models of the list need more memory than this PC has. Under “Choose manually” they are listed with their engine, with a warning.',
       `2 models need more free disk space than the 12${NBSP}GB there are.`,
       '1 model would answer too slowly here.',
       '2 models need an engine this PC cannot run.',
@@ -293,5 +294,15 @@ describe('the basis of a pair', () => {
     expect(compactWords(de, elsewhere)).not.toContain('gleicher Hardware');
     expect(compactWords(en, { ...elsewhere, basis: 'measured' })).toContain('measured on the same hardware');
     expect(speedWords(en, speed, true)).toBe('426.5 tokens/s · comparison measurement');
+  });
+});
+
+describe('a pair that fits nowhere on this PC', () => {
+  it('says what it needs against what this PC has, the need rounded up and what the PC has down', () => {
+    const machine = { judged_on: { kind: 'card' as const }, card_mib: 24564, cards: 1, ram_mib: 48742, free_disk_bytes: null };
+    expect(tooBigWords(en, { needs_ram_mib: 73984, needs_card_mib: 7644 }, machine)).toBe(`Probably does not fit: needs 73${NBSP}GB of system memory, this PC has 47${NBSP}GB`);
+    expect(tooBigWords(de, { needs_ram_mib: 73984, needs_card_mib: 7644 }, machine)).toBe(`Passt wahrscheinlich nicht: braucht 73${NBSP}GB Arbeitsspeicher, dieser PC hat 47${NBSP}GB`);
+    expect(tooBigWords(en, { needs_ram_mib: 30000, needs_card_mib: 67278 }, machine)).toBe(`Probably does not fit: needs 66${NBSP}GB of graphics memory, this card has 23${NBSP}GB`);
+    expect(tooBigWords(de, { needs_ram_mib: null, needs_card_mib: null }, null)).toBe('Passt wahrscheinlich nicht: braucht mehr Speicher, als dieser PC hat');
   });
 });

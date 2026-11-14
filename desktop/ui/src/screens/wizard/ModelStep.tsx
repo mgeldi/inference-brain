@@ -9,7 +9,7 @@
 import { File, Search } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
-import type { ModelRow, ProductSnapshot } from '../../api';
+import type { ModelRow, Pair, ProductSnapshot } from '../../api';
 import { useApi, useAppState } from '../../app/AppContext';
 import { liveStateOf } from '../../app/liveState';
 import { ModelCard } from '../../components/domain/ModelCard';
@@ -26,7 +26,9 @@ import type { Recipe } from '../../api/recipes';
 import { useHuggingFace } from '../huggingface/useHuggingFace';
 import { DEFAULT_CONTEXT, draftOf, extensionOf, nameFrom, runtimeFor } from '../models/addModel';
 import { buildItems, machineOf, type ModelItem } from '../models/items';
+import { wordsOfRejection } from '../engines/jobs';
 import { strataRefusalOf } from '../models/finishSetup';
+import { startedBy } from '../recipes/interruptedSetup';
 import { useRunAction } from '../models/jobs';
 import { Legend } from '../models/Legend';
 import { barLabel, sizeText, tagsOf, verdictOf } from '../models/words';
@@ -37,6 +39,7 @@ import { entriesFor, firstChoice, leftOut, type Entry } from './choices';
 import { modelsFound } from './found';
 import { HuggingFaceCard } from './HuggingFaceCard';
 import type { Nav } from './nav';
+import { requestOf } from './pairs';
 import { backendName } from './engineWords';
 import { EnginePairs } from './EnginePairs';
 import { GGUF, pickFor, unreadingEngine, type PickKind } from './readers';
@@ -228,6 +231,26 @@ function ChooseFile({ product, found, engine, onAdded }: { readonly product: Pro
   );
 }
 
+/**
+ * The setup of a pair that fits nowhere on this PC, which the person confirmed: the one button's request
+ * at the place the library names for it, and the recommendation step then shows its progress. Answers
+ * the words of a refusal, or `null` once the setup runs.
+ */
+function useSetUpAnyway(nav: Nav): (pair: Pair) => Promise<string | null> {
+  const api = useApi();
+  return async (pair) => {
+    const request = requestOf(pair);
+    if (request === null || api.pairs === undefined) return '';
+    try {
+      startedBy(request.id, nav.setup.track)(await api.pairs.setUp(request));
+    } catch (rejection: unknown) {
+      return wordsOfRejection(rejection);
+    }
+    nav.go('recommend');
+    return null;
+  };
+}
+
 interface CardsProps {
   readonly entries: readonly Entry[];
   readonly selected: string | null;
@@ -275,6 +298,7 @@ function Cards({ entries, selected, product, onSelect, onGet, getWhy }: CardsPro
 
 /** Step four: choose a model. */
 export function ModelStep({ product, nav }: { readonly product: ProductSnapshot; readonly nav: Nav }) {
+  const setUpAnyway = useSetUpAnyway(nav);
   const i18n = useI18n();
   const { t } = i18n;
   const dashboard = useAppState((state) => state.dashboard);
@@ -358,7 +382,7 @@ export function ModelStep({ product, nav }: { readonly product: ProductSnapshot;
           </Button>
         </div>
       )}
-      {nav.engine === null ? null : <EnginePairs product={product} engine={nav.engine} onSetUp={nav.choosePair} onChoose={nav.chooseModel} />}
+      {nav.engine === null ? null : <EnginePairs product={product} engine={nav.engine} onSetUp={nav.choosePair} onChoose={nav.chooseModel} onSetUpAnyway={setUpAnyway} />}
       {suggestions.state === 'loading' ? (
         <Skeleton aria-busy="true" className="h-44 w-full" />
       ) : entries.length === 0 ? (

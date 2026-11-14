@@ -41,5 +41,7 @@ export function needsPack(product: { readonly support: readonly FormatSupport[] 
 export function unreadingEngine(product: ProductSnapshot, format: string = GGUF): string | null {
   const first = product.runtimes[0];
   if (first === undefined) return null;
-  return product.runtimes.some((runtime) => readsFormat(product.support, runtime.backend, format)) ? null : first.backend;
+  // A GGUF file added for an engine that packs it (Strata) is prepared when it is added.
+  const reads = (backend: string): boolean => readsFormat(product.support, backend, format) || (format === GGUF && needsPack(product, backend));
+  return product.runtimes.some((runtime) => reads(runtime.backend)) ? null : first.backend;
 }

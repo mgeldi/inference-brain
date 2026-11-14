@@ -15,11 +15,14 @@
 //   disk      the 32 GB card, with 1.2 GB of disk space left: nothing fits, for want of disk space
 //   measured  card32, with the speed of the top measured on another build of its engine than the one installed
 //   strata    card32 with a fixed-size page file and the free Windows commit short (Swift carries the caution: 78592 MiB needed, 75776 MiB free), and a pair of an engine that needs the model prepared first (set up by hand)
+//   rtx4090   a colleague's PC: an RTX 4090 (24564 MiB) with 47.6 GiB of system memory; Strata leads with Swift 1.5 IQ3_XXS
+//             in its low-RAM mode, and gpt-oss 120B and Unsloth's UD-IQ4_XS on Strata fit nowhere (listed under `too_big`),
+//             as `tier24_tests` finds them with the shipped candidates
 //   off       a build whose library has no recommendation at all
 import { NO_PAIRS, PairRecommendationSchema, type PairRecommendation } from './pairs';
 import type { ProductSnapshot } from './types';
 
-export const PAIR_SCENARIOS = ['card32', 'card8', 'nocard', 'none', 'disk', 'measured', 'strata', 'off'] as const;
+export const PAIR_SCENARIOS = ['card32', 'card8', 'nocard', 'none', 'disk', 'measured', 'strata', 'rtx4090', 'off'] as const;
 export type PairScenario = (typeof PAIR_SCENARIOS)[number];
 
 /** The scenario the address asks for with `?pairs=`; a missing or unknown value is `card32`; `card24` stays as the old name of it. */
@@ -272,6 +275,52 @@ const CANDIDATES: Readonly<Record<string, Candidate>> = {
     backend: 'strata',
     licence: 'other',
   },
+  // Three more Strata candidates of `pairs/candidates.toml`, with what they need by `judge::needs`.
+  'strata-swift-1-5-iq3-xxs': {
+    label: 'Swift 1.5 IQ3_XXS',
+    repo: 'ukisai/Swift-1.5-Qwen3.8-Flash-Next-GSQ-RCO-GGUF',
+    file: 'Swift-Qwen3.8-Flash-Next-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf',
+    quant: 'IQ3_XXS',
+    size: 75966073120,
+    quality: 'strong',
+    purposes: ['general', 'coding'],
+    summary: 'Swift 1.5 (Qwen3.8 Flash Next, IQ3_XXS) runs without the draft layers (MTP).',
+    summaryDe: 'Swift 1.5 (Qwen3.8 Flash Next, IQ3_XXS) läuft ohne die Entwurfsschichten (MTP).',
+    needsCard: 17510,
+    needsRam: 34714,
+    backend: 'strata',
+    licence: 'other',
+  },
+  'strata-swift-1-5-iq2-xs': {
+    label: 'Swift 1.5 IQ2_XS',
+    repo: 'ukisai/Swift-1.5-Qwen3.8-Flash-Next-GSQ-RCO-GGUF',
+    file: 'Swift-Qwen3.8-Flash-Next-GSQ-RCO-IQ2_XS-00001-of-00002.gguf',
+    quant: 'IQ2_XS',
+    size: 68152167168,
+    quality: 'good',
+    purposes: ['general', 'coding'],
+    summary: 'Swift 1.5’s 2-bit file for PCs with less memory, without MTP.',
+    summaryDe: 'Swift 1.5 als 2-Bit-Datei für PCs mit weniger Speicher, ohne MTP.',
+    needsCard: 16896,
+    needsRam: 27136,
+    backend: 'strata',
+    licence: 'other',
+  },
+  'strata-unsloth-ud-iq4-xs': {
+    label: 'Qwen3.8 Flash Next UD-IQ4_XS (Unsloth)',
+    repo: 'unsloth/Qwen3.8-Flash-Next-GGUF',
+    file: 'UD-IQ4_XS/Qwen3.8-Flash-Next-UD-IQ4_XS-00001-of-00004.gguf',
+    quant: 'UD-IQ4_XS',
+    size: 93672359738,
+    quality: 'very_strong',
+    purposes: ['general', 'coding'],
+    summary: 'Qwen3.8 Flash Next (Unsloth UD-IQ4_XS) without MTP.',
+    summaryDe: 'Qwen3.8 Flash Next (Unsloth UD-IQ4_XS) ohne MTP.',
+    needsCard: 7644,
+    needsRam: 73984,
+    backend: 'strata',
+    licence: 'other',
+  },
 };
 
 // --- the rows of a list -----------------------------------------------------------------------------------
@@ -423,6 +472,8 @@ interface Listing {
   readonly lead?: Lead;
   /** The lists by engine: the rows of each engine, the best of them first. */
   readonly groups?: readonly (readonly Row[])[];
+  /** The pairs that fit nowhere, listed one each (`too_big`); `tooBig` is their count then. */
+  readonly tooBigRows?: readonly Row[];
 }
 
 /** The lists by engine: each group is the rows of one engine, the best of them (the top of its group) first. */
@@ -451,6 +502,7 @@ function wireList(listing: Listing) {
     ...(listing.groups === undefined ? {} : { by_engine: wireByEngine(listing.groups, lead) }),
     left_out: { too_big: listing.tooBig, too_slow: listing.tooSlow ?? 0, disk_short: listing.diskShort ?? 0, engine_unavailable: 0 },
     ...(listing.nothing === undefined ? {} : { nothing: listing.nothing }),
+    ...(listing.tooBigRows === undefined ? {} : { too_big: listing.tooBigRows.map((entry) => wirePair(entry, false, lead)) }),
   };
 }
 
@@ -494,6 +546,35 @@ function card32(commit: Commit, manual: boolean) {
     basis: 'measured',
     machine: { ...CARD, card_mib: 32607, cards: 1, ram_mib: 95862, free_disk_bytes: 1_254_935_756_800 },
     lists: [list('general', mistral), list('coding', qwen35)],
+  };
+}
+
+/**
+ * A colleague's PC: an RTX 4090 (24564 MiB) with 47.6 GiB (48742 MiB) of system memory, Strata
+ * installed. The lists of `tier24_tests` with the shipped candidates: Strata leads with Swift 1.5
+ * IQ3_XXS in its low-RAM mode; gpt-oss 120B and Unsloth's UD-IQ4_XS fit nowhere and are listed under
+ * `too_big` at their least context, with what they need.
+ */
+function rtx4090() {
+  const xxs = row('strata-swift-1-5-iq3-xxs', 'recommended', 'experts_in_memory', CONTEXT, 23029, 29326, 'fast');
+  const iq2 = row('strata-swift-1-5-iq2-xs', 'faster', 'experts_in_memory', CONTEXT, 23029, 21875, 'fast');
+  const iq3s = row(SWIFT, 'better_answers', 'experts_in_memory', CONTEXT, 23029, 36744, 'fast');
+  // Measured on a 32 GB card: a comparison here, never "measured" on this PC (`same_rig`).
+  const gptOss20 = (role: Role) => row('gpt-oss-20b', role, 'card', CONTEXT, 15132, null, 'fast');
+  const qwen36 = row(QWEN36, 'also_good', 'card', CONTEXT, 19659, null, 'fast');
+  const tooBigRows = [row('gpt-oss-120b', 'also_good', 'experts_in_memory', 8192, null, null, 'fast'), row('strata-unsloth-ud-iq4-xs', 'also_good', 'experts_in_memory', 8192, null, null, 'fast')];
+  const list = (purpose: Purpose) =>
+    wireList({
+      purpose,
+      rows: [xxs, iq2, iq3s, gptOss20('also_good')],
+      groups: [[xxs, iq2, iq3s], [gptOss20('recommended'), qwen36]],
+      tooBig: tooBigRows.length,
+      tooBigRows,
+    });
+  return {
+    basis: 'estimated',
+    machine: { ...CARD, card_mib: 24564, cards: 1, ram_mib: 48742, free_disk_bytes: 1_254_935_756_800 },
+    lists: [list('general'), list('coding')],
   };
 }
 
@@ -594,6 +675,8 @@ export function fixturePairsWire(name: PairScenario): unknown {
       return card32('other_build', false);
     case 'strata':
       return card32('tight', true);
+    case 'rtx4090':
+      return rtx4090();
     case 'off':
       return NO_PAIRS;
     case 'card32':
@@ -633,6 +716,7 @@ export function withPairs(product: ProductSnapshot, search: string): ProductSnap
         alternatives: list.alternatives.map(withEngine),
         by_engine: list.by_engine?.map((entry) => ({ ...entry, top: withEngine(entry.top), alternatives: entry.alternatives.map(withEngine) })),
         manual: list.manual.map(withEngine),
+        too_big: list.too_big?.map(withEngine),
       })),
     },
   };
