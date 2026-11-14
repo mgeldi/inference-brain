@@ -1,14 +1,15 @@
 //! The Edge0 145B folder as a one-button pair: the shipped candidate is a released folder (named by
 //! its `experts.bin`, two GGUF files among its files), it states its row's arguments and the floor
-//! upstream names, and the setup downloads every file and registers the folder with exactly those
+//! measured on a 32 GB card, and the setup downloads every file and registers the folder with exactly those
 //! arguments. Synthetic: the downloads are scripted, nothing reaches the hub.
 
 use super::chain::{SetupResult, run};
 use super::check;
+use super::judge::{self, Pools};
 use super::progress::{PairSetupRequest, SetupProgress};
 use super::scripted_tests::{Reply, Scripted, catalog_text, facts, runtime};
 use super::setup::{Resolved, validate};
-use super::synthetic::{Fixture, shipped_offer};
+use super::synthetic::{Fixture, machine, shipped_offer};
 use super::types::PlacementKind;
 use crate::backend_kind::BackendKind;
 use crate::product::ProductSnapshot;
@@ -43,8 +44,8 @@ fn the_shipped_edge0_folder_is_a_folder_with_its_ggufs_its_arguments_and_its_flo
             "2048"
         ]
     );
-    let floor = offer.floor.expect("upstream's minimum");
-    assert_eq!((floor.ram_mib, floor.memory_mib), (20_480, 36_864));
+    let floor = offer.floor.expect("the measured floor");
+    assert_eq!((floor.ram_mib, floor.memory_mib), (51_200, 67_584));
 }
 
 /// A released folder in the shape of the shipped one, with `row_arg` as its one argument.
@@ -171,5 +172,36 @@ fn the_setup_downloads_the_folder_and_registers_it_with_the_candidates_arguments
         drafts[0].fields,
         json!({ "args": resolved.offer.row_args }),
         "no placement of another engine"
+    );
+}
+
+/// The machines the folder is judged on: the 32 GB card with 94 GiB of memory it was measured on,
+/// a 16 GB card, and two hosts with too little system memory for the engine's resident arena.
+#[test]
+fn the_folder_is_placed_on_a_32_gb_card_with_96_gb_and_refused_where_the_memory_is_short() {
+    let offer = shipped_offer(ID);
+    let placed = judge::place(offer, &Pools::of(&machine(Some(32), 94))).expect("the measured PC");
+    assert_eq!(placed.kind, PlacementKind::ExpertsInMemory);
+    assert_eq!(placed.context, 65_536);
+    let card = placed.card_mib.expect("a card figure");
+    assert!(
+        (24_000..=32_768).contains(&card),
+        "the card figure is the Pack rule's, the engine fills the card with experts: {card}"
+    );
+    assert!(
+        judge::place(offer, &Pools::of(&machine(Some(32), 48))).is_none(),
+        "48 GiB of RAM"
+    );
+    assert!(
+        judge::place(offer, &Pools::of(&machine(Some(32), 32))).is_none(),
+        "32 GiB of RAM"
+    );
+    assert!(
+        judge::place(offer, &Pools::of(&machine(Some(8), 128))).is_none(),
+        "an 8 GB card"
+    );
+    assert!(
+        judge::place(offer, &Pools::of(&machine(None, 256))).is_none(),
+        "no card"
     );
 }

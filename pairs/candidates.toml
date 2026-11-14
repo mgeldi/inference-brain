@@ -904,9 +904,12 @@ memory_mib = 79104
 # request); `dense_bytes` is what the card holds whatever the expert cache takes (the skeleton with the
 # token embedding, `dense.bin`, `latent_dense_q8.bin` and the MTP head's two weight files, the launch
 # template's placement), `table_bytes` the FP8 per-layer embedding table `ple-fp8.gguf` that
-# `ple-io=direct` reads from the disk. The floor is upstream's own minimum on Linux and Windows
-# (16 GiB of GPU memory and 20 GiB of system memory, `edge0-infer/docs/edge0-145b.md`); no speed is
-# stated, nothing of it was measured here. The row's arguments are the start profile of a 32 GB card.
+# `ple-io=direct` reads from the disk. The floor is measured, not upstream's 16 + 20 GiB: on Windows
+# 11 with an RTX 5090 (edge0-infer 0.2.0, engine 0.1.55, 2026-11-14) the engine copies every expert
+# into its resident arena (`arena_mib` 38220) and its process peaked at 45,000 MiB of working set
+# (the arena, a pinned conversation cache of up to 7 GiB, the buffers), so system memory needs 50 GiB
+# with the engine's 4 GiB headroom; the card holds about 12.5 GiB beside the expert cache, so card
+# and system memory together need 66 GiB. The row's arguments are the start profile of a 32 GB card.
 [[candidate]]
 id = "edge0-145b-q3k"
 label = "Edge0 145B Q3_K"
@@ -1280,5 +1283,5 @@ size_bytes = 5737005
 sha256 = "4ba64f0332abcfb0b600b7df1537d1e836e68009d5fb7cdb77339738dc6365c4"
 
 [candidate.floor]
-ram_mib = 20480
-memory_mib = 36864
+ram_mib = 51200
+memory_mib = 67584

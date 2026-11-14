@@ -34,7 +34,7 @@ use super::capabilities::{
     SlotContext,
 };
 use super::engine::{EngineFamily, EngineSpec, ReadinessSpec};
-use super::fit_rules::{FitRule, FolderRule, PleIo, STRATA_ENGINE_HOST_MIB};
+use super::fit_rules::{FitRule, FolderRule, PleIo};
 use super::knobs::{Knob, KnobDecl, KvEngineRules, ValueRule};
 use super::profile::{EngineProfile, GpuNeed, GpuVendor, ModelFormat, ThroughputFocus};
 use super::telemetry::TelemetryStrategy;
@@ -151,8 +151,14 @@ pub(crate) const FIT_EDGE0: FolderRule = FolderRule {
     default_reserve_mib: 512,
     kv_bytes_per_token: 12 * 1_056,
     state_mib: 256,
-    engine_host_mib: STRATA_ENGINE_HOST_MIB,
+    engine_host_mib: EDGE0_ENGINE_HOST_MIB,
 };
+
+/// The commit of edge0-strata's process beyond the arena and the card: measured on 2026-11-14 on an
+/// RTX 5090 under Windows 11 (start profile, context 65536), the engine's peak private commit was
+/// 73,346 MiB with the arena at 38,220 and the card holding 30,256, which leaves 4,870 MiB for the
+/// host (its pinned conversation cache, the CUDA host context, the staging buffers).
+const EDGE0_ENGINE_HOST_MIB: u64 = 4_800;
 
 /// One NVIDIA card with CUDA 13 (Linux and Windows); the Metal build of upstream is not a host
 /// Inference Brain installs for. The model is a released folder, not a GGUF file.
