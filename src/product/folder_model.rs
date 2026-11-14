@@ -68,8 +68,10 @@ pub(crate) fn with_folder_model(draft: ModelDraft) -> Result<ModelDraft, Product
     if draft.model_ref.is_some() || !draft.artifact.is_dir() {
         return Ok(draft);
     }
-    let FolderModel::Gguf(file) = folder_model(&draft.artifact) else {
-        return Ok(draft);
+    let file = match folder_model(&draft.artifact) {
+        FolderModel::Gguf(file) => file,
+        FolderModel::Weights => return Ok(draft),
+        FolderModel::Other => return refuse_unless_weights(draft),
     };
     let reads_gguf = draft
         .backend
@@ -86,6 +88,25 @@ pub(crate) fn with_folder_model(draft: ModelDraft) -> Result<ModelDraft, Product
             file,
         })
     }
+}
+
+/// A folder that is neither a Hugging Face model folder nor one GGUF model, given to an engine that
+/// reads only Hugging Face model folders (vLLM): refused with the reason. Any other engine's draft
+/// passes as it came (Edge0 names the members of its own folder, `setup_fault`).
+fn refuse_unless_weights(draft: ModelDraft) -> Result<ModelDraft, ProductError> {
+    let kind = draft.backend.parse::<BackendKind>().ok();
+    let hf_only = kind.is_some_and(|kind| {
+        kind.capabilities().profile.models == ModelFormat::Own
+            && crate::product::recipes::support_formats(kind)
+                == [crate::product::types::ModelFormat::HfDirectory]
+    });
+    if !hf_only {
+        return Ok(draft);
+    }
+    Err(ProductError::ModelFolderNotWeights {
+        path: draft.artifact,
+        engine: kind.map_or_else(String::new, |kind| kind.as_str().to_owned()),
+    })
 }
 
 /// Whether a GGUF file name is a whole model or the first shard of a split one; a later shard is

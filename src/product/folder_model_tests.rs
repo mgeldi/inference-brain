@@ -62,3 +62,29 @@ fn a_gguf_engine_gets_the_file_and_a_folder_engine_is_refused_naming_it() {
         hf
     );
 }
+
+// Found natively: a copy of an Edge0 folder (no config.json, no safetensors) was added to vLLM and
+// became a card "not judged yet" that every start would refuse.
+#[test]
+fn a_folder_that_is_no_model_folder_is_refused_to_vllm_and_left_to_the_others() {
+    let temp = TempDir::new("folder-model-vllm");
+    temp.write("edge0/model.json", "{}");
+    temp.write("edge0/index.txt", "x");
+    let folder = temp.join("edge0");
+    let refused = with_folder_model(draft("vllm", &folder)).expect_err("no model folder");
+    assert!(
+        matches!(refused, ProductError::ModelFolderNotWeights { .. }),
+        "{refused}"
+    );
+    assert!(refused.to_string().contains("config.json"), "{refused}");
+    // An engine that names its own folder's members (Edge0) and the GGUF engines judge it themselves.
+    for backend in ["edge0", "llama-cpp", "freetoken"] {
+        assert!(
+            with_folder_model(draft(backend, &folder)).is_ok(),
+            "{backend}"
+        );
+    }
+    temp.write("hf/config.json", "{}");
+    temp.write("hf/model.safetensors", "x");
+    assert!(with_folder_model(draft("vllm", &temp.join("hf"))).is_ok());
+}

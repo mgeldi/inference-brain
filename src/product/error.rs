@@ -302,6 +302,14 @@ pub enum ProductError {
         file.display()
     )]
     ModelFolderHoldsGguf { path: PathBuf, file: PathBuf },
+    /// The folder chosen for an engine that reads Hugging Face model folders (vLLM) holds no such
+    /// model: no `config.json` beside `*.safetensors`. Refused at the add, never a card that is
+    /// "not judged yet" and fails at its start.
+    #[error(
+        "{} is no Hugging Face model folder (config.json beside *.safetensors files): {engine} cannot run it; choose the folder of a model as Hugging Face publishes it",
+        path.display()
+    )]
+    ModelFolderNotWeights { path: PathBuf, engine: String },
     /// The model file of the card is not on this PC: refused before a start would stop
     /// the model that runs. The window says it without the path.
     #[error("the model file of `{key}` is not on this PC: {}", path.display())]

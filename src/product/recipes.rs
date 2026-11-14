@@ -698,6 +698,11 @@ fn find_program_in(path: &std::ffi::OsStr, name: &str) -> Option<PathBuf> {
 }
 
 /// What each engine reads, by code (`ModelFormat`); the window words them.
+/// The formats kind reads, as the support matrix publishes them.
+pub(crate) fn support_formats(kind: BackendKind) -> Vec<ModelFormat> {
+    formats(kind)
+}
+
 fn formats(kind: BackendKind) -> Vec<ModelFormat> {
     vec![match kind {
         BackendKind::LlamaCpp => ModelFormat::Gguf,
