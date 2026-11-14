@@ -1,0 +1,167 @@
+# Der erste Start: die Einrichtung
+
+Beim ersten Start öffnet das Fenster die **Einrichtung**. Sie prüft den PC, empfiehlt ein Modell mit
+passender Engine, installiert beides und startet das Modell. Am Ende stehen die drei Werte bereit,
+die eine App braucht. Mit „Später einrichten“ oben lässt sich die Einrichtung jederzeit verlassen;
+„Einrichtung starten“ auf dem Startbildschirm führt zurück.
+
+Die Einrichtung hat sieben Schritte. Der übliche Weg nutzt vier davon; die Schritte „Engine“,
+„Modell“ und „Gedächtnis und Tempo“ tragen den Hinweis „Nur bei „Selbst wählen““.
+
+| Schritt | Wofür |
+| --- | --- |
+| PC prüfen | Grafikkarte, Speicher, Treiber |
+| Empfehlung | Modell und Engine zusammen |
+| Engine | Das Programm, das Modelle ausführt (nur bei „Selbst wählen“) |
+| Modell | Passend zur Grafikkarte (nur bei „Selbst wählen“) |
+| Gedächtnis und Tempo | Später änderbar (nur bei „Selbst wählen“) |
+| Laden | Herunterladen und starten |
+| Fertig | Adresse für Apps |
+
+## Schritt 1: PC prüfen
+
+„Ein Blick auf diesen PC“ zeigt, was die Prüfung gefunden hat: Grafikkarte, Treiber,
+Arbeitsspeicher und WSL2 (nur für manche Engines nötig). Ohne Grafikkarte sagt der Schritt, dass
+Modelle auf dem Prozessor liefen, deutlich langsamer.
+
+Unter „Installationen anderer Programme“ steht, was die Einrichtung von LM Studio, dem
+Hugging-Face-Zwischenspeicher oder einem vorhandenen `llama-server` gefunden hat. Diese Dateien
+bleiben, wo sie sind, und werden nicht kopiert; im Schritt „Modell“ lassen sie sich auswählen.
+
+Hat die Einrichtung schon eine Empfehlung für den PC, öffnet das Fenster direkt Schritt 2, mit einer
+kurzen Zeile zum PC oben („Details zum PC“ zeigt den Rest).
+
+## Schritt 2: Die Empfehlung
+
+![Die Empfehlung für diesen PC](../../images/setup-recommendation.png)
+
+„Empfehlung für diesen PC“ zeigt einen Favoriten und bis zu drei Alternativen. Unter „Vor allem
+für“ wählen, wofür das Modell hauptsächlich dient: „Alltag“ oder „Programmieren“.
+
+Jeder Vorschlag hat eine Rolle:
+
+- **Empfohlen**: der Favorit. Die Zeile „Warum“ sagt, warum: die besten Antworten bei angenehmem
+  Tempo, die auf den PC passen; die besten Antworten, die passen, aber langsam kommen; oder das
+  einzige Modell, das passt.
+- **Bessere Antworten**, **Schneller**, **Längeres Gedächtnis**, **Kleinerer Download**, **Passt
+  auch gut**: Alternativen, jede mit ihrem Grund.
+- **Von Hand einrichten**: ein Paar, das die Einrichtung nicht selbst installieren kann (etwa eine
+  Engine, die ein vorbereitetes Modell braucht). Es hat keinen Knopf; „Selbst wählen“ führt dorthin.
+
+Unter „Weitere Engines“ steht ein Vorschlag je Engine.
+
+### Was die Angaben bedeuten
+
+| Angabe | Was sie sagt |
+| --- | --- |
+| Antworten | Wie gut die Antworten sind, nach der Einschätzung des Maintainers: Einfach, Gut, Stark, Sehr stark. |
+| Antworttempo | Wie schnell die Antwort geschrieben wird, in Tokens pro Sekunde (ein Token ist etwas weniger als ein Wort). Siehe unten. |
+| Grundlage | Worauf das Tempo beruht: „Gemessen auf gleicher Hardware“, „Empfehlung des Maintainers“ oder „Geschätzt“. |
+| Gedächtnis (Kontext) | Wie viel Text das Modell im Blick behält, in Tokens. „von … gesenkt, damit es passt“ heißt: Die Einrichtung hat weniger gewählt, damit es auf die Karte passt. |
+| Läuft auf | „Grafikkarte · X von Y“, wenn es auf die Karte passt; „Prozessor · X von Y Arbeitsspeicher“, wenn es auf dem Prozessor läuft. |
+| Download | Wie viel heruntergeladen wird und wie lange das etwa dauert. „Keiner · das Modell ist schon auf diesem PC“, wenn es schon da ist. |
+| Engine | Die Engine und ob sie sich selbst installiert oder schon installiert ist. |
+| Lizenz | Die Lizenz, die der Autor des Modells angibt. Vor der Nutzung lesen. |
+
+### Geschätzt oder gemessen: die Tempo-Angaben
+
+- **„Schnell · geschätzt“, „Flüssig · geschätzt“, „Langsam · geschätzt“**: Niemand hat dieses
+  Modell auf vergleichbarer Hardware gemessen. Die Einrichtung schätzt die Klasse aus der Größe des
+  Modells, der Karte und dem Arbeitsspeicher. Eine Schätzung, kein Versprechen.
+- **„N Tokens/s · gemessen auf gleicher Hardware“**: Das Modell wurde auf einem PC mit derselben
+  Karte und derselben Speicherklasse gemessen. Der Wert ist echt gemessen, der eigene PC kann
+  trotzdem abweichen.
+- **„N Tokens/s · Messung: …“ oder „Vergleichsmessung“**: auf einem anderen PC gemessen, zum
+  Vergleich gezeigt.
+- Nachdem ein Modell eine Weile auf diesem PC lief (mindestens drei Sitzungen und 2000 erzeugte
+  Tokens), zeigen Einrichtung und Modellliste das Tempo, das **dieser PC** gemessen hat.
+
+Darf Windows die Auslagerungsdatei für ein Modell nicht weit genug vergrößern, trägt der Vorschlag
+den Hinweis „Auslagerungsdatei zu klein.“ mit dem, was hilft: die Auslagerungsdatei in den
+Windows-Einstellungen auf „automatisch verwalten“ stellen oder eine kleinere Variante wählen.
+
+### Einrichten und starten
+
+**„Einrichten und starten“** drücken. Die Einrichtung installiert die Engine, lädt das Modell
+herunter, prüft es und startet es, in dieser Reihenfolge.
+
+![Die Einrichtung lädt das Modell herunter und prüft es](../../images/setup-progress.png)
+
+- Das Fenster darf geschlossen werden: Die Einrichtung läuft im Infobereich weiter.
+- **„Einrichtung abbrechen“** löscht nur, was neu heruntergeladen wurde. Dateien, die schon auf dem
+  PC lagen, und die Engine bleiben.
+- Schlägt ein Teil fehl, sagt die Einrichtung welcher. **„Erneut versuchen“** macht dort weiter, wo
+  es stehen blieb; was fertig ist, bleibt.
+- Hält die Speicherprüfung den Start an, weil das Modell nicht passt, heißt der Knopf
+  **„Gedächtnis senken“**: Er führt zum Schritt „Gedächtnis und Tempo“, wo sich ein kleineres
+  Gedächtnis (Kontext) wählen lässt.
+- Wird die App während eines Downloads beendet, bleibt der bisher geladene Teil. „Fortsetzen“ unter
+  Modelle, „Passend für diesen PC“, macht dort weiter.
+
+Ist alles fertig, führt „Weiter“ zum letzten Schritt.
+
+## „Selbst wählen“: die eigene Wahl
+
+Mit „Selbst wählen“ lassen sich Engine und Modell selbst aussuchen. Das ist der Weg für eine
+bestimmte Engine, eine schon vorhandene Modelldatei oder ein Modell von Hugging Face.
+
+### Engine
+
+„Engine wählen“ listet alle Engines, die beste für diesen PC zuerst, jede mit einer Zeile „Warum“
+und „Hinweis“. Engines, die hier nicht laufen, stehen unter „Auf diesem PC nicht verfügbar“ mit dem
+Grund. Eine wählen und **„Installieren und weiter“** drücken, oder „Weiter“, wenn sie schon
+installiert ist.
+
+Liegt eine Engine schon auf dem PC (etwa das llama.cpp von LM Studio), lässt sie sich stattdessen
+nutzen: „Den gefundenen llama-server verwenden“ oder „Vorhandene Installation übernehmen“. Nichts
+wird kopiert oder verschoben.
+
+### Modell
+
+„Modell wählen“ zeigt unter „Für … auf diesem PC angeboten“ die Modelle, die die Einrichtung für
+diese Engine herunterladen kann. Die Balken zeigen, wie viel eines Modells auf die Grafikkarte
+passt. Die Angaben:
+
+| Angabe | Bedeutung |
+| --- | --- |
+| Passt wie gemessen | Passt mit dem gemessenen Gedächtnis (Kontext) auf die Karte. |
+| Passt mit … Gedächtnis | Passt, wenn das Gedächtnis auf diese Größe gestellt wird. |
+| Nutzt auch Arbeitsspeicher | Ein Teil des Modells kommt in den Arbeitsspeicher; es läuft, aber langsamer. |
+| Braucht den Build … | Das Modell braucht eine besondere Variante der Engine. |
+| Passform noch nicht berechnet | Die Größe ist noch nicht bekannt. |
+
+Darunter lässt sich ein vorhandenes Modell nehmen („Eine Datei, die schon da ist“: **„Datei
+wählen“**, bei Engines, die Ordner lesen, „Ordner wählen“) oder mit **„Bei Hugging Face suchen“**
+eines finden. Dann **„Dieses Modell nehmen“** drücken.
+
+Kann die gewählte Engine die Datei so nicht lesen, sagt der Schritt das; dann zurückgehen und
+llama.cpp wählen oder [Modelle hinzufügen](adding-models.md) lesen.
+
+### Gedächtnis und Tempo
+
+Zwei Einstellungen reichen für den Anfang; beide lassen sich später auf der Seite des Modells ändern:
+
+- **Gedächtnis (Kontext)**: wie viel Text das Modell im Blick behält. Mehr Gedächtnis braucht mehr
+  Grafikspeicher. Der Regler hat die Stufen „Chat“, „Bericht“ und „Buch“.
+- **Voreinstellung**: „Qualität“, „Ausgewogen“ oder „Tempo“ (siehe
+  [die Seite eines Modells](model-page.md)).
+
+Die Schätzung daneben zeigt, ob es auf die Karte passt. **„Einrichten“** drücken.
+
+## Laden
+
+„Wird eingerichtet“ zeigt Engine, Download und Start. Das dauert einige Minuten. Das Fenster darf
+geschlossen werden, oder „Im Hintergrund weiter“ drücken; Adresse und Schlüssel stehen schon fest,
+Apps lassen sich also schon einrichten.
+
+## Fertig
+
+Der letzte Schritt zeigt die drei Werte, die eine App braucht: **Adresse**, **Modell** und
+**Schlüssel**, jeweils mit Kopierknopf, und „Testen“, das eine kurze Nachricht schickt. Wie man
+sie nutzt, steht unter [eine App verbinden](connect-apps.md).
+
+Der Schritt fragt außerdem nach dem Strompreis (für spätere Kostenangaben; „Später“ überspringt
+ihn) und meldet, dass Inference Brain ab jetzt mit Windows startet. **„Zur Übersicht“** öffnet den
+Startbildschirm.
+
+Weiter: [der Startbildschirm](home.md).

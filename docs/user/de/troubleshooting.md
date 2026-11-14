@@ -1,0 +1,160 @@
+# Fehlerbehebung
+
+Die meisten Meldungen der App sagen, was passiert ist, und den einen nächsten Schritt. „Details
+stehen in den Logs“ heißt: Der vollständige Grund steht in den Logdateien
+([unten](#wo-die-logs-liegen)).
+
+## Ein Download oder eine Einrichtung wurde unterbrochen
+
+Nichts geht verloren, wenn die App beendet wird, das Netz abbricht oder eine Engine-Installation
+abgebrochen wird:
+
+- **Ein Modell-Download** behält den bisher geladenen Teil. Unter **Modelle** zeigt ein
+  „Unterbrochener Download“ **„Fortsetzen“** (macht dort weiter) und **„Verwerfen“** (löscht die
+  Teildatei).
+- **Eine Einrichtung mit einem Knopf** behält die Dateien, die vollständig ankamen. Unter
+  **Modelle**, „Passend für diesen PC“, bei diesem Modell **„Fortsetzen“** drücken.
+- **Eine Engine-Installation** behält das Heruntergeladene; eine neue Installation macht dort
+  weiter.
+- **„Einrichtung abbrechen“** ist etwas anderes: Es löscht absichtlich, was neu heruntergeladen
+  wurde.
+
+Stimmt die Prüfsumme eines Downloads nicht, wird die Datei gelöscht und nichts hinzugefügt. Später
+erneut versuchen; meist war die Übertragung beschädigt.
+
+## Ein Modell passt nicht
+
+Wird ein Modell gestartet, das nicht passt, öffnet sich ein Dialog, bevor etwas gestoppt wird: „…
+passt gerade nicht ganz“ (andere Programme belegen den nötigen Speicher) oder „… passt nicht auf
+diesen PC“. Das laufende Modell läuft weiter. Der Dialog bietet die Auswege an, die hier
+funktionieren:
+
+- **„Mit … statt … Gedächtnis starten“**: ein kleineres Gedächtnis (Kontext). Das Modell vergisst
+  früher, sonst ändert sich nichts; später lässt es sich wieder erhöhen.
+- **„Teil des Modells in den Arbeitsspeicher“**: läuft, aber langsamer.
+- **„Erst … bitten, Speicher freizugeben“**: nur, wenn für ein anderes Programm ein Hook eingerichtet
+  ist (Einstellungen, Experte, „Hooks vor dem Start“).
+- **„Trotzdem starten“**: kann mit „zu wenig Speicher“ abbrechen oder andere Apps von der Karte
+  verdrängen.
+
+Dauerhaft hilft: auf der [Seite des Modells](model-page.md) das Gedächtnis (Kontext) senken, bis die
+Schätzung „Passt“ sagt, oder eine kleinere Variante (Quant) des Modells wählen. Programme, die die
+Grafikkarte stark nutzen (Spiele, Videoschnitt), vor dem Start eines großen Modells schließen.
+
+In der Einrichtung kommt „Die Speicherprüfung hat den Start angehalten. Ein kleineres Gedächtnis
+(Kontext) hilft.“ mit dem Knopf „Gedächtnis senken“.
+
+## Der Bildschirm flackert oder ruckelt, während ein Modell läuft
+
+Windows, der Browser und das Modell teilen sich die Grafikkarte. Füllt das Modell die Karte bis zum
+letzten Megabyte, bleibt Windows kein Platz zum Zeichnen, und das Bild kann flackern, ruckeln oder
+kurz schwarz werden.
+
+Die Einrichtung lässt darum eine **Reserve** an Grafikspeicher für Bildschirm und Browser frei: bei
+den Strata-Modellen, die sie einrichtet, etwa ein Zwölftel der Karte (rund 2,7 GB bei einer
+32-GB-Karte), bei Edge0 4 GB. Was hilft:
+
+1. **Das Gedächtnis (Kontext) des Modells** auf seiner Seite senken. Das gibt bei jeder Engine
+   Grafikspeicher frei.
+2. **Programme schließen, die die Grafikkarte nutzen**, etwa Spiele oder Videoplayer, solange ein
+   großes Modell läuft.
+3. **Bei einem Strata-Modell** zeigt „Modelle“ unter Umständen „Reserve für Bildschirm und Browser: …
+   MiB angegeben, die Einrichtung nimmt … MiB.“ Dann lässt das Modell weniger frei, als die
+   Einrichtung es täte. Auf der Seite des Modells unter „Experte“, „Rohargumente“ anheben: Der Wert
+   nach `--vram-reserve-mib` ist die Reserve in MiB. Mindestens den Wert aus der Meldung nehmen. Eine
+   größere Reserve lässt weniger Platz für das Gedächtnis des Modells.
+
+## Port 8081 ist belegt
+
+„Port 8081 ist schon von einem anderen Programm auf diesem PC belegt.“ heißt: Ein anderes Programm
+hat die Adresse belegt, auf der Inference Brain antwortet. Entweder das Programm beenden oder einen
+anderen Port wählen: die Einstellungen auf „Experte“ stellen, „Gateway“ öffnen, „Port“ ändern. Danach
+den Apps die neue Adresse geben (Start zeigt sie).
+
+## Der Hintergrunddienst antwortet nicht
+
+Der Hinweis „Der Hintergrunddienst (Daemon) antwortet nicht“ heißt: Der Teil von Inference Brain, der
+die Modelle betreibt, reagiert nicht. **„Erneut versuchen“** drücken. Bleibt es so, „Logs öffnen“ und
+in `daemon-start.log` (warum er nicht startete) und `daemon-last-words.txt` (warum er nach dem Laufen
+endete) nachsehen.
+
+„Another Inference Brain owns the daemon“ beim Start heißt: Eine frühere Instanz läuft noch. Sie über
+ihr Symbol im Infobereich beenden oder im Task-Manager beenden, dann neu starten.
+
+## Ein Modell ist gestoppt oder nicht gestartet
+
+„Das Modell hat sich unerwartet beendet und bleibt aus.“ oder „Das Modell ist nicht gestartet.“ auf
+„Start“: **„Warum?“** zeigt den Grund der Engine, oder „Logs öffnen“. Häufige Ursachen: Die Engine
+fehlt (unter „Engines“ installieren), die Modelldatei wurde verschoben (im Menü der Karte neu
+wählen), oder der Grafikkarte ging der Speicher aus (siehe
+[ein Modell passt nicht](#ein-modell-passt-nicht)).
+
+## Der Test auf „Start“ schlägt fehl
+
+- „Das Modell hat das Testlimit von 128 Tokens ohne sichtbare Antwort erreicht“: Das Modell hat den
+  Test mit Nachdenken verbracht. Auf seiner Seite „Nachdenken“ auf „Aus“ oder „Kurz“ stellen und neu
+  testen. Apps sind nicht auf 128 Tokens begrenzt.
+- „Der Hintergrunddienst hat den Schlüssel dieses Tests nicht angenommen“: den Hintergrunddienst neu
+  starten. Nach einem neuen Schlüssel bietet Einstellungen, „Verbindung“, „Jetzt neu starten“ an;
+  sonst Inference Brain über das Symbol im Infobereich beenden und wieder öffnen.
+- „Der Schlüssel für Apps wurde im Schlüsselbund des Systems nicht gefunden“: ein Neustart des
+  Hintergrunddienstes auf dieselbe Weise erzeugt einen neuen; ihn den Apps geben.
+
+## Eine App wird abgewiesen
+
+„Eine App wurde abgewiesen: kein gültiger Schlüssel“ unter „Zuletzt“: Der Schlüssel der App ist
+falsch oder alt. Den Schlüssel auf „Start“ neu kopieren und in der App eintragen. Nach „Neu
+erzeugen …“ braucht jede App den neuen Schlüssel.
+
+## Eine Engine lässt sich nicht installieren
+
+Die Meldung nennt Ursache und nächsten Schritt, zum Beispiel:
+
+- „Der Download wurde unterbrochen. Die Internetverbindung prüfen und es erneut versuchen; er setzt
+  dort fort, wo er aufgehört hat.“
+- „Nicht genug Speicherplatz. Platz schaffen und es erneut versuchen.“
+- „Der NVIDIA-Treiber … ist zu alt für Strata; nötig ist … oder neuer. Den Treiber aktualisieren und
+  es erneut versuchen.“
+- „Gerade läuft ein Modell mit dieser Engine. Das Modell stoppen und dann erneut installieren.“
+
+## „Auslagerungsdatei zu klein.“
+
+Windows darf die Auslagerungsdatei für ein großes Modell unter Umständen nicht weit genug
+vergrößern. In Windows unter System, Info, „Erweiterte Systemeinstellungen“, Leistung
+„Einstellungen“, „Erweitert“, „Virtueller Arbeitsspeicher“, „Ändern“ den Haken „Auslagerungsdateigröße
+für alle Laufwerke automatisch verwalten“ setzen. Oder ein kleineres Modell wählen.
+
+## Wo die Logs liegen
+
+Unter Windows: `%LOCALAPPDATA%\InferenceBrain\logs`. Den Ordner öffnen über:
+
+- das Menü oben links in der Seitenleiste, „Logs öffnen“;
+- das Symbol im Infobereich, „Logs öffnen“;
+- Aktivität, „Logs“, „Logs öffnen“.
+
+Die wichtigsten Dateien:
+
+| Datei | Inhalt |
+| --- | --- |
+| `desktop.log` | Was Fenster und Symbol im Infobereich getan haben und welche Fehler auftraten. |
+| `daemon-start.log` | Warum der Hintergrunddienst nicht gestartet ist. |
+| `daemon-last-words.txt` | Warum der Hintergrunddienst nach dem Laufen endete. |
+| `jobs\<Name>.log` | Was eine Engine-Installation geschrieben hat. |
+
+Die Zeilen des Hintergrunddienstes selbst, auch die Ausgabe der Engines, stehen außerdem unter
+Aktivität, „Logs“. Logs können den Text der eigenen Anfragen enthalten: privat halten.
+
+## Ein Diagnosepaket erstellen
+
+Für eine Fehlermeldung eine ZIP-Datei mit allem, was hilft:
+
+1. Einstellungen, „Diagnose“, „Diagnosepaket“.
+2. „Logs einschließen“ anhaken, wenn das Problem in den Logs steht (meist ja). „Anfrageverlauf
+   einschließen“ nur anhaken, wenn der Empfänger sehen darf, welche Aufrufe Apps gemacht haben.
+3. **„Paket erstellen …“** drücken und einen Ordner wählen. Die Zeile „Gespeichert unter“ zeigt, wo
+   die Datei liegt, mit „Pfad kopieren“.
+4. Das Paket vor dem Weitergeben durchsehen: Bekannte Geheimnisse sind entfernt, ein Log kann aber
+   Text enthalten, den die Bereinigung nicht kennt.
+
+Das Paket wird nie hochgeladen. Es so weitergeben, wie darum gebeten wurde (etwa als Anhang an ein
+Issue auf der Projektseite).
