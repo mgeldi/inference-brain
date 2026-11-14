@@ -8,6 +8,11 @@ two shapes a public v1 ships examples for:
 - [An agent harness](agent-harnesses.md) — one harness: names models by role, fans work out
   over the slots of a launch, and streams.
 
+An AI coding agent that uses a running Inference Brain as its model provider starts with
+[for agents](for-agents.md): the base URL and key, model ids, streaming, tools, reasoning
+fields, context limits, switches and the status codes, on one page. People who use the desktop
+app read the [user manual](../user/README.md).
+
 Everything here is generic. The host and port are the starter catalog's (`127.0.0.1:8081`),
 the token is a placeholder (`$INFERENCE_BRAIN_TOKEN`), and the model names are the starter
 catalog's key and alias (`example-gguf`, `default`) plus role names a reader invents
