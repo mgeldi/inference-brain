@@ -13,6 +13,7 @@ import type { ReactNode } from 'react';
 import { useAppState, useStore } from '../../app/AppContext';
 import { borrowerHoldsGpu, liveStateOf } from '../../app/liveState';
 import { StateLine } from '../../components/state/StateLine';
+import { Note } from '../../components/ui/Note';
 import { Button, IconButton } from '../../components/ui/Button';
 import { MENU_ITEM, MENU_PANEL } from '../../components/ui/menuStyles';
 import { cn } from '../../lib/cn';
@@ -224,6 +225,9 @@ export function DetailHead({
   // the model last requested: this page's model is then "not loaded" like any other.
   const mine = !borrowerHoldsGpu(live) && live.model?.key === detail.row.key && OF_THE_MODEL.has(live.kind);
   const archived = detail.row.availability === 'archived';
+  // The saved row could not be read for its launch (the preview refused it, nothing staged): the start
+  // would be refused the same way, so the head offers none and says why, beside the check's own words.
+  const unstartable = !archived && !detail.launchDirty && detail.baseline === null && detail.error !== null && !detail.pending;
   const start = headStartOf({
     thisRuns: detail.running,
     otherRuns: live.model !== null && live.model.key !== detail.row.key && RUNNING.has(live.kind),
@@ -232,6 +236,7 @@ export function DetailHead({
     canApply: page.canApply,
     archived,
     unusableFile:
+      unstartable ||
       detail.row.availability === 'missing' ||
       (product?.catalog.models.find((candidate) => candidate.key === detail.row.key)?.file_fault ?? null) !== null,
   });
@@ -259,6 +264,13 @@ export function DetailHead({
             <UpgradeButton upgrade={upgrade} />
           </div>
         )}
+        {unstartable ? (
+          <div className="mt-2 max-w-[72ch]" data-unstartable="">
+            <Note tone="warn" lead={t('modelDetail.head.unstartable')}>
+              {t('modelDetail.head.unstartableHelp', { engine })}
+            </Note>
+          </div>
+        ) : null}
       </div>
       <HeadActions
         start={start}

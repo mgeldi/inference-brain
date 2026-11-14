@@ -144,6 +144,11 @@ export const recommend = {
   },
   setUp: 'Set up and start',
   chooseManually: 'Choose manually',
+  own: {
+    title: 'None of these – I’ll set it up myself',
+    description: 'Choose the engine and the model yourself, a model of your own too.',
+    continue: 'Continue to engines',
+  },
   unavailable: 'Setting up by itself is not available in this build yet.',
   reason: {
     byHand: 'This pair is set up by hand; “Choose manually” leads there.',

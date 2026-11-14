@@ -143,6 +143,11 @@ export const recommendDe: Catalog['wizard']['recommend'] = {
   },
   setUp: 'Einrichten und starten',
   chooseManually: 'Selbst wählen',
+  own: {
+    title: 'Keins davon – ich richte es selbst ein',
+    description: 'Engine und Modell selbst wählen, auch ein eigenes Modell.',
+    continue: 'Weiter zu Engines',
+  },
   unavailable: 'Das selbstständige Einrichten gibt es in diesem Build noch nicht.',
   reason: {
     byHand: 'Dieses Paar wird von Hand eingerichtet; „Selbst wählen“ führt dorthin.',

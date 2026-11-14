@@ -9,7 +9,7 @@ import { useState } from 'react';
 import type { ProductSnapshot } from '../../api';
 import type { PurposeId } from '../../api/pairs';
 import { useApi } from '../../app/AppContext';
-import { OptionGroup } from '../../components/domain/OptionCard';
+import { OptionCard, OptionGroup } from '../../components/domain/OptionCard';
 import { Note } from '../../components/ui/Note';
 import { useI18n } from '../../i18n/react';
 import { wordsOfRejection } from '../engines/jobs';
@@ -18,7 +18,7 @@ import { pairOfId, readStarted, setUpIn, startedBy, startedStateOf } from '../re
 import type { Nav } from './nav';
 import { EngineGroups } from './EngineGroups';
 import { PairCard } from './PairCard';
-import { OPENING_PURPOSE, choicesOf, chosenPair, engineGroupsOf, listOf, primaryOf, purposeOfPair, requestOf, usesProcessor } from './pairs';
+import { OPENING_PURPOSE, OWN_CHOICE, choicesOf, chosenPair, engineGroupsOf, listOf, primaryOf, purposeOfPair, requestOf, usesProcessor } from './pairs';
 import { judgedWords } from './pairWords';
 import { RecommendSetup } from './RecommendSetup';
 import { ByHand, Notes, NothingFits, PcLine, Purposes } from './RecommendParts';
@@ -58,13 +58,15 @@ function RecommendChoice({ product, nav }: { readonly product: ProductSnapshot; 
   const { machine } = product.pairs;
   const choices = choicesOf(list);
   const chosen = chosenPair(list, picked);
+  // "None of these": the person sets engine and model up by hand, the same way "Choose manually" leads.
+  const own = picked === OWN_CHOICE && chosen !== null;
   const build = usePlanBuild(chosen, machine);
   const cpuBuild = usesProcessor(build) ? t('wizard.recommend.engineRoute.cpuBuild', { why: planBuildWords(i18n, build) }) : null;
   const judged = judgedWords(i18n, machine);
 
   const manually = (): void => {
     // The engine step starts on the engine of the pair that was shown, not on the ranking's own pick.
-    nav.hintEngine(chosen?.backend ?? null);
+    nav.hintEngine(own ? null : (chosen?.backend ?? null));
     nav.go('engine');
   };
   const choice = primaryOf({ chosen, canSetUp: api.pairs !== undefined });
@@ -81,8 +83,9 @@ function RecommendChoice({ product, nav }: { readonly product: ProductSnapshot; 
       setStarting(false);
     });
   };
-  const primary: Primary =
-    choice.action === 'choose_manually'
+  const primary: Primary = own
+    ? { label: t('wizard.recommend.own.continue'), onClick: manually }
+    : choice.action === 'choose_manually'
       ? { label: t('wizard.recommend.chooseManually'), onClick: manually }
       : {
           label: t('wizard.recommend.setUp'),
@@ -119,10 +122,11 @@ function RecommendChoice({ product, nav }: { readonly product: ProductSnapshot; 
         <NothingFits list={list} />
       ) : (
         <>
-          <OptionGroup label={t('wizard.recommend.group')} value={chosen.id} onValueChange={setPicked}>
+          <OptionGroup label={t('wizard.recommend.group')} value={own ? OWN_CHOICE : chosen.id} onValueChange={setPicked}>
             {choices.map((pair) => (
-              <PairCard key={pair.id} pair={pair} machine={machine} chosen={pair.id === chosen.id} top={pair.id === list.top?.id} cpuBuild={pair.id === chosen.id ? cpuBuild : null} />
+              <PairCard key={pair.id} pair={pair} machine={machine} chosen={!own && pair.id === chosen.id} top={pair.id === list.top?.id} cpuBuild={!own && pair.id === chosen.id ? cpuBuild : null} />
             ))}
+            <OptionCard value={OWN_CHOICE} title={t('wizard.recommend.own.title')} description={t('wizard.recommend.own.description')} />
           </OptionGroup>
           <EngineGroups
             groups={engineGroupsOf(list)}

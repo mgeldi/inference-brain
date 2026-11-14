@@ -1,7 +1,8 @@
 // The API section: what a program can use to drive this PC. Two doors — the OpenAI-compatible
 // address of the public port, with the key an app sends beside it, and the control socket with the
-// handful of routes a tool on this PC needs. The Simple view is the address and the key; the routes,
-// the routing word, the socket and the commands are Expert's. Every value on the page is the live one: the address and the
+// handful of routes a tool on this PC needs. The Simple view is what an app needs to connect: the
+// address, the two routes, the key and the ready-to-copy chat commands; the routing word, the socket,
+// its routes and its command are Expert's. Every value on the page is the live one: the address and the
 // mode of the port come from `GET /gateway` (`useGateway`), the socket and the catalog's routing
 // word from the product snapshot (`paths.socket`, `catalog.settings`). The key itself never enters
 // an example: the reveal door shows it for thirty seconds and Copy hands it to the shell, and every
@@ -69,8 +70,8 @@ export function Api() {
   const listening = gateway?.listening ?? true;
   const noKey = gateway?.auth === 'off';
   const routing = routingOf(settings ?? {});
-  // The Simple view is the address and the key an app needs, in plain words; the routes, the routing
-  // word, the socket and the commands are Expert's.
+  // The Simple view is what an app needs to connect, in plain words; the routing word, the socket,
+  // its routes and its command are Expert's.
   const expert = useAppState((state) => state.prefs?.mode === 'expert');
 
   return (
@@ -85,12 +86,8 @@ export function Api() {
           </div>
         )}
       </SetRow>
-      {expert ? (
-        <>
-          <SetRow id="api-models" label={t('settings.api.modelsRoute')} description={t('settings.api.modelsHint')} />
-          <SetRow id="api-chat" label={t('settings.api.chatRoute')} description={t('settings.api.chatHint')} />
-        </>
-      ) : null}
+      <SetRow id="api-models" label={t('settings.api.modelsRoute')} description={t('settings.api.modelsHint')} />
+      <SetRow id="api-chat" label={t('settings.api.chatRoute')} description={t('settings.api.chatHint')} />
       <SetRow
         id="api-key"
         label={t('settings.api.key')}
@@ -114,21 +111,36 @@ export function Api() {
           />
         )}
       </SetRow>
-      {expert ? <ExpertRows routing={routing} socket={socket} address={address} model={model} windows={windows} /> : null}
+      <SetRow id="api-examples" label={t('settings.api.examples')} description={t('settings.api.examplesHint', { key: KEY_PLACEHOLDER })} stack>
+        <div className="grid w-full gap-3">
+          {address === null ? null : <Example label={t('settings.api.chatExample')} value={chatExample(address, model, windows)} />}
+          {expert && socket !== null ? <Example label={t('settings.api.statusExample')} value={statusExample(socket, windows)} /> : null}
+          {address === null ? null : <Example label={t('settings.api.pythonExample')} value={pythonExample(address, model)} />}
+        </div>
+      </SetRow>
+      {expert ? <ExpertRows routing={routing} socket={socket} /> : null}
     </SetSection>
+  );
+}
+
+/** One ready-to-copy command with its caption. */
+function Example({ label, value }: { readonly label: string; readonly value: string }) {
+  const { t } = useI18n();
+  return (
+    <div className="grid gap-1">
+      <span className="text-xs font-medium text-fg-2">{label}</span>
+      <CopyRow value={value} copyLabel={t('settings.api.exampleCopy')} copiedLabel={t('a11y.copied')} onCopy={copyText} code />
+    </div>
   );
 }
 
 interface ExpertProps {
   readonly routing: RoutingWord;
   readonly socket: string | null;
-  readonly address: string | null;
-  readonly model: string | null;
-  readonly windows: boolean;
 }
 
-/** The part of the section a program's author reads: the routing word, the socket, its routes and the commands. */
-function ExpertRows({ routing, socket, address, model, windows }: ExpertProps) {
+/** The part of the section only a program's author on this PC needs: the routing word, the socket and its routes. */
+function ExpertRows({ routing, socket }: ExpertProps) {
   const { t, dynamic } = useI18n();
   const copied = t('a11y.copied');
   return (
@@ -160,28 +172,6 @@ function ExpertRows({ routing, socket, address, model, windows }: ExpertProps) {
             <RouteLine key={route.name} name={route.name} body={route.body} purpose={dynamic(route.key)} />
           ))}
         </Lines>
-      </SetRow>
-      <SetRow id="api-examples" label={t('settings.api.examples')} description={t('settings.api.examplesHint', { key: KEY_PLACEHOLDER })} stack>
-        <div className="grid w-full gap-3">
-          {address === null ? null : (
-            <div className="grid gap-1">
-              <span className="text-xs font-medium text-fg-2">{t('settings.api.chatExample')}</span>
-              <CopyRow value={chatExample(address, model, windows)} copyLabel={t('settings.api.exampleCopy')} copiedLabel={copied} onCopy={copyText} code />
-            </div>
-          )}
-          {socket === null ? null : (
-            <div className="grid gap-1">
-              <span className="text-xs font-medium text-fg-2">{t('settings.api.statusExample')}</span>
-              <CopyRow value={statusExample(socket, windows)} copyLabel={t('settings.api.exampleCopy')} copiedLabel={copied} onCopy={copyText} code />
-            </div>
-          )}
-          {address === null ? null : (
-            <div className="grid gap-1">
-              <span className="text-xs font-medium text-fg-2">{t('settings.api.pythonExample')}</span>
-              <CopyRow value={pythonExample(address, model)} copyLabel={t('settings.api.exampleCopy')} copiedLabel={copied} onCopy={copyText} code />
-            </div>
-          )}
-        </div>
       </SetRow>
       <SetRow id="api-reference" label={t('settings.api.reference')} description={t('settings.api.referenceHint')} />
     </>

@@ -122,6 +122,24 @@ test.describe('the recommendation comes after the check', () => {
     await expect.poll(() => stepNumber(page)).toBe(1);
   });
 
+  for (const lang of ['en', 'de'] as const) {
+    test(`"None of these" is the last choice and turns the button into the way to the engines (${lang})`, async ({ page }) => {
+      await open(page, '', 'dark', lang);
+      const own = cards(page, lang).last();
+      await expect(own).toContainText(lang === 'de' ? 'Keins davon – ich richte es selbst ein' : 'None of these – I’ll set it up myself');
+      await own.click();
+      await expect(own).toBeChecked();
+      await expect(primary(page)).toHaveText(lang === 'de' ? 'Weiter zu Engines' : 'Continue to engines');
+      await expect(primary(page)).toBeEnabled();
+      // The way is one: the button leads where "Choose manually" leads.
+      await expect(footer(page).getByRole('button')).toHaveCount(2);
+      expect(await overflow(page)).toBeLessThanOrEqual(0);
+      await primary(page).click();
+      await expect.poll(() => stepNumber(page)).toBe(3);
+      await expect(heading(page)).toHaveText(lang === 'de' ? 'Engine wählen' : 'Choose an engine');
+    });
+  }
+
   test('the primary button sets the chosen pair up, and "Choose manually" is the way beside it', async ({ page }) => {
     await open(page);
     await expect(primary(page)).toHaveText('Set up and start');
@@ -181,7 +199,8 @@ for (const lang of ['en', 'de'] as const) {
       const seen = await watch(page, baseURL ?? '');
       await open(page, '', 'dark', lang);
       const expected = words[lang];
-      await expect(cards(page, lang)).toHaveCount(4);
+      // The top, three alternatives, and "None of these" last.
+      await expect(cards(page, lang)).toHaveCount(5);
       await expect(tags(page, lang)).toHaveText(expected.tags);
       const top = cards(page, lang).first();
       await expect(top).toBeChecked();
@@ -322,7 +341,7 @@ test.describe('other machines', () => {
     await expect(manual.getByRole('button')).toHaveCount(0);
     await expect(manual.getByRole('radio')).toHaveCount(0);
     await expect(page.getByRole('heading', { level: 2, name: 'Also possible, set up by hand' })).toBeVisible();
-    await expect(cards(page)).toHaveCount(4);
+    await expect(cards(page)).toHaveCount(5); // four pairs and "None of these"
   });
 
   test('lists the other engines below, each with its models, and choosing one of them chooses it for the button', async ({ page }) => {

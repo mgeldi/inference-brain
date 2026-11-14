@@ -17,6 +17,8 @@ export const modelDetail = {
     withMemory: 'with {context} memory',
     start: 'Start',
     switchTo: 'Switch to this model',
+    unstartable: 'Set up like this, this model does not start.',
+    unstartableHelp: 'The check of its start line refused it; its message is under the estimate. Under Expert the arguments for {engine} can be completed. A model {engine} must prepare first (Strata) is set up through the recommendation.',
     saveAndStart: 'Save and start',
     unload: 'Unload',
     unloadRefused: '{model} could not be unloaded',

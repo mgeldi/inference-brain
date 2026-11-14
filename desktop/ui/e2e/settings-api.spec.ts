@@ -92,15 +92,27 @@ test.describe('the section and its place', () => {
     });
   }
 
-  test('in the Simple view says the address and the key, and none of the words of a program (WIN-257)', async ({ page }) => {
-    await open(page, 'scenario=ready&lang=de&mode=simple');
-    const section = page.locator('#api');
-    await expect(row(page, 'api-address')).toBeVisible();
-    await expect(row(page, 'api-key')).toBeVisible();
-    for (const word of ['gateway_routing', '409', 'Socket', 'Harness', 'GET /status', 'POST /v1/chat/completions']) {
-      await expect(section).not.toContainText(word);
-    }
-  });
+  for (const lang of ['de', 'en'] as const) {
+    test(`in the Simple view says what an app needs to connect, and nothing of the socket (WIN-257, ${lang})`, async ({ page }) => {
+      await open(page, `scenario=ready&lang=${lang}&mode=simple`);
+      const section = page.locator('#api');
+      for (const id of ['api-address', 'api-models', 'api-chat', 'api-key', 'api-examples']) {
+        await expect(row(page, id)).toBeVisible();
+      }
+      await expect(row(page, 'api-models')).toContainText('GET /v1/models');
+      await expect(row(page, 'api-chat')).toContainText('POST /v1/chat/completions');
+      await expect(row(page, 'api-examples').getByRole('button')).toHaveCount(2);
+      await expect(row(page, 'api-examples')).toContainText(PLACEHOLDER);
+      for (const id of ['api-routing', 'api-socket', 'api-routes', 'api-reference']) {
+        await expect(row(page, id)).toHaveCount(0);
+      }
+      for (const word of ['gateway_routing', '409', 'Socket', 'Harness', 'GET /status']) {
+        await expect(section).not.toContainText(word);
+      }
+      const overflow = await section.evaluate((el) => el.scrollWidth - el.clientWidth);
+      expect(overflow, 'no sideways overflow').toBeLessThanOrEqual(0);
+    });
+  }
 
   test('shows the live address and the two request routes of the port', async ({ page }) => {
     await open(page, 'scenario=ready&lang=en');

@@ -80,6 +80,9 @@ export function pairsOfEngine(product: { readonly pairs: { readonly lists: reado
     });
 }
 
+/** The value of the last choice of the list, "None of these – I'll set it up myself": no pair, the manual way. */
+export const OWN_CHOICE = '__own__';
+
 /** The pair that is chosen before the person chooses: the top of the list. */
 export function initialChoice(list: PurposeList): string | null {
   return list.top?.id ?? null;
