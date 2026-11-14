@@ -242,7 +242,7 @@ control a daemon started with `--socket`, export the same path.
 ## Models and presets
 
 A model row selects its adapter with `backend_kind` (`llama-cpp`, `vllm`,
-`ninfer`, `freetoken`, `strata`, or `polystrata`) and its declared runtime with
+`ninfer`, `freetoken`, `strata`, `polystrata`, or `edge0`) and its declared runtime with
 `backend_runtime`. The runtime ID names a `[backends.<id>]` entry; its `kind`
 must match the model's `backend_kind`.
 
@@ -396,6 +396,47 @@ and `slot_policy` follow the count (see
 The adapter keeps no conversation snapshots for hibernation; a switch reloads
 and prefills.
 
+### Edge0 models
+
+An Edge0 row runs `edge0-infer serve` (the runtime's `program` is `edge0-infer`, or
+`edge0-infer.exe` on Windows), which starts Edge0's own engine `edge0-strata` on a loopback port of
+its own and forwards the OpenAI and Anthropic requests to it. `file` names the released model
+folder as provided, the one that holds `model.json` (for example `Edge0-145B-q3k`); the files every
+configuration needs are checked before a start (`model.json`, `experts.bin`, `labels.bin`,
+`dense.bin`, `index.txt`, `native_experts.txt`, `model-skeleton.gguf`, `ple-fp8.gguf`,
+`profile.bin`, the `mtp/` draft layer and the `tokenizer/` folder), and then the engine's own
+`edge0-infer inspect --model <folder> --json`, with the row's `--model-option` words, says whether
+the folder is complete for them (the D/U file of `du=q8` or `du=q4`, the `scales/` of a Q3_K
+folder). A report that names a missing file refuses the start with `member_missing` before the
+running model is stopped; a check that cannot run lets the start go on.
+
+The adapter writes `--model`, `--alias` (the row's served id, `edge0_145b` in the examples),
+`--host 127.0.0.1`, `--port` (the port Inference Brain assigns, never the engine's default 8000)
+and `--context` (the row's context, which `serve` passes on as the engine's `--max-context`), and
+`--device cuda:<n>` from the host's `gpu` when no source names `--device`; these, `--api-key-file`
+and `--prefill-device` are refused in `args`, a preset and a request. Everything else is written
+as `edge0-infer` spells it and passed on in order:
+
+- `--model-option du=q8` or `du=q4`: the D/U projection file (Q8 is upstream's default on Linux and
+  Windows);
+- `--model-option ple-io=direct` or `ple-io=ram`: the FP8 per-layer embedding table (about 51 GB)
+  read from the disk as needed, or loaded into system memory;
+- `--strata-arg <word>`, once per word of the engine's own command line, for its tuning:
+  `--strata-arg --vram-reserve-mib --strata-arg 2048`, `--strata-arg --pool-workers --strata-arg
+  12`. Options the engine's launch template sets (`--kv`, `--pack`, `--spec`, `--mtp`,
+  `--expert-cache`, `--prefill`) and `--max-context` are refused by `serve` before it starts
+  anything;
+- `--strata-ready-timeout <seconds>` (default 1800), `--strata-dir` and `--strata-python`, which
+  the release layout does not need: `serve` finds `edge0-strata/` beside an ancestor of its own
+  program.
+
+Because the placement options travel inside `--strata-arg`, the daemon reads none of them: the
+`fit` of an Edge0 row is `unknown`, and the memory floor of the one-button pair (16 GiB of card
+and 20 GiB of system memory, upstream's minimum) stands in for it. The request figures are
+edge0-strata's `/metrics`, which `serve` passes through; `/unload` is not passed through, so a stop
+is the signal to `serve`, which stops its engine (and the process group, or the Job on Windows,
+owns both). An example catalog is [examples/edge0.models.toml](../examples/edge0.models.toml).
+
 ## Catalog reference
 
 Every key the catalog parser accepts, table by table. The parser lives in
@@ -508,7 +549,7 @@ uses the adapter's own name. Two IDs that give the same
 
 | Key | Type | Required | Default | Meaning |
 | --- | --- | --- | --- | --- |
-| `kind` | string | yes | none | Adapter: `llama-cpp`, `vllm`, `ninfer`, `freetoken`, `strata` or `polystrata`. A model that names this runtime must have the same `backend_kind`. |
+| `kind` | string | yes | none | Adapter: `llama-cpp`, `vllm`, `ninfer`, `freetoken`, `strata`, `polystrata` or `edge0`. A model that names this runtime must have the same `backend_kind`. |
 | `program` | path | yes | none | The executable. For FreeToken, Strata and PolyStrata it is the Python interpreter. A bare name is a path, not a `PATH` lookup. |
 | `runtime_dir` | path | no | none | The runtime's checkout, for adapters that need one (Strata, PolyStrata). |
 
@@ -632,7 +673,7 @@ data profile launches them in that order, and builds them the way a built-in row
 | `quant` | string | yes | none | Free text; the quantization (`Q4_K_M`, `backend-defined`). Shown, not interpreted. A row that the desktop app registers from a GGUF file (a chosen file, a finished download) gets the name its header states (`general.file_type`: `17` is `Q5_K_M`) unless the registration states one; a file whose header states none this build knows, and a file that is not a GGUF, leave the default `unspecified`. |
 | `kv` | string | yes | none | KV-cache type label, such as `K=q8_0,V=q8_0` or `backend-default`. The context probe reads the `K=` and `V=` types from it for its memory estimate. The label is **not** what the launch caches at: the VRAM estimate, the OOM preflight and the fit of the row read the cache types of the launch itself (the profile's `kv`, or `-ctk` and `-ctv` in its arguments), and a row whose label and launch disagree is estimated by its launch. |
 | `backend` | string | yes | none | Display label. It also selects the adapter when `backend_kind` is absent: a label containing `vllm` selects vLLM, any other label llama.cpp. |
-| `backend_kind` | string | no | from `backend` | Adapter: `llama-cpp`, `vllm`, `ninfer`, `freetoken`, `strata` or `polystrata`. Set it on every row. |
+| `backend_kind` | string | no | from `backend` | Adapter: `llama-cpp`, `vllm`, `ninfer`, `freetoken`, `strata`, `polystrata` or `edge0`. Set it on every row. |
 | `backend_runtime` | string | no | the adapter's name | ID of the `[backends.<id>]` entry to run on. Its `kind` must equal `backend_kind`. The desktop app's engine choice moves a row onto a registered runtime by writing this key and `backend_kind` for that one row (`ProductAction::SetModelEngine`, refused for a runtime that cannot read the row's file, whose program is gone, or of a row the user catalog redefines); `ProductAction::MoveModels` writes the same two keys for every row that runs on one runtime, in one edit (see [Moving every model of an engine](operation.md#moving-every-model-of-an-engine)). |
 | `hint` | string | yes | none | Free text; a short note for people choosing a model. May be empty. |
 | `traits` | string list | no | empty | Routing metadata: free-form tags (`high-throughput`) in the token form below. |

@@ -627,7 +627,7 @@ engine package (its signed `engine-component.json`) and a lease run exist.
 ## Adopt-only adapters
 
 All existing adapters remain present: llama.cpp, vLLM, NInfer, FreeToken,
-Strata and PolyStrata. When a platform has no managed recipe for an engine, users can register an existing
+Strata, PolyStrata and Edge0. When a platform has no managed recipe for an engine, users can register an existing
 runtime by selecting its folder: the product finds the server program in it (the file names
 each adapter declares, at most three folders deep, never through a link that leaves the folder). The
 program of a Python engine is the interpreter of a Python environment of its own, which the product
@@ -665,6 +665,11 @@ version label without moving or changing the external installation.
   hardware. See [Strata on Linux](#strata-on-linux-with-an-nvidia-card) and
   [Strata on Windows](#strata-on-windows-with-an-nvidia-card). Upstream's setup also fetches and
   starts a model, so the managed runtime installer uses the release archives directly.
+- **Edge0:** upstream publishes no Linux binaries, so a Linux PC builds `edge0-infer` (CMake preset
+  `cpu`) and `edge0-strata` (CUDA 13 toolkit, CMake, Ninja, a C++17 compiler and uv) from the source
+  as `edge0-strata/EDGE0.md` and `edge0-infer/docs/getting-started.md` describe, and adopts the
+  `edge0-infer` program; its version is the CMake project's or the commit of the checkout. Windows
+  has a managed recipe, see [Edge0 on Windows](#edge0-on-windows-with-an-nvidia-card).
 - **PolyStrata:** a Strata derivative whose own `strata-poly` engine runs
   single-file models behind Strata's HTTP server. Engines lists PolyStrata separately. The managed
   Windows recipe uses pinned archives and the Linux adapter accepts an existing installation. See
@@ -687,6 +692,7 @@ Four rules hold for every NVIDIA engine the setup installs on Windows:
 | vLLM | the CUDA wheels of the hash lock | 595.58 | refused before the download |
 | FreeToken | the CUDA wheels of the hash lock | 580.88 | refused before the download |
 | Strata | the engine archive | 576.02 (CUDA 12) / 580.65 (CUDA 13) | refused before the download |
+| Edge0 | the cuBLAS 13.5.1.27 wheel, beside `strata.exe` | 580.88 | refused before the download |
 
 Tests enforce the table (`windows_cuda_policy_tests`, `tests/test_desktop_config.py`): the floors, a CUDA
 library per recipe, no toolkit in a recipe or lock, and a per-user package. They do not run an engine.
@@ -749,6 +755,34 @@ The install job log records check output, elapsed time and the outcome.
 Both installers verify the SHA-256 of every archive and install into the app's data directory.
 They require neither a separate CUDA Toolkit nor system Python. Model files and inference
 qualification are separate.
+
+## Edge0 on Windows with an NVIDIA card
+
+The recipe (`src/product/recipes/edge0.rs`) installs upstream's own Windows x64 binary release,
+`edge0-chat-0.2.0-windows-x64.zip` of release `v0.2.0` of `Edge0-AI/Edge0` (276,395,590 bytes,
+SHA-256 `c7146b76d51c7986723b81a3643893e1ccbb09ce4f365a5090dc99e476bb31b9`, built from commit
+`3203c39809586d6629280706dde6b9c59809ad29`). Of it, `edge0-infer.exe`, the `edge0-strata` folder
+(the engine `build\strata.exe` with `strata_kq.dll`, its launch contract, version 4 in this release,
+the server `serve\server.py` and a bundled Python 3.12 in `.venv\Scripts\`), `LICENSE` and `NOTICE`
+are unpacked; the desktop chat app of the archive is not. Both programs come from one commit, so the
+contract matches. The release's engine is built with the CUDA toolkit 13.5 for compute capability
+7.5, 8.6, 8.9 and 12.0 and loads `cublas64_13.dll`, which the release leaves to a CUDA Toolkit; the
+recipe puts the two DLLs of NVIDIA's `nvidia-cublas` 13.5.1.27 wheel (391,875,500 bytes, SHA-256
+`234a2e89682080421431d2f2ea422fc2ad7d0b462336ccdfde76c559c906c670`, the cuBLAS of that toolkit
+release) beside `strata.exe`, where Windows finds a DLL first. `edge0-infer` then warns that
+`CUDA_PATH` holds no cuBLAS and starts the engine anyway, as its documentation states.
+
+It requires Windows x64 and an NVIDIA RTX 20, 30, 40 or 50 series card (compute capability 7.5, 8.6,
+8.9 or 12.0) with driver 580.88 or newer, judged before the download. The checks import the
+server's packages with the bundled interpreter and run `edge0-infer.exe --help`; the required
+files are the engine, its DLL, both cuBLAS DLLs, the contract, the 145B template, the server and
+the interpreter. The runtime is registered with `program` `edge0-infer.exe` and version 0.2.0. No
+model is installed: the Edge0 145B Q3_K folder (about 105 GB) is the one-button pair
+`edge0-145b-q3k` of `pairs/candidates.toml`, downloaded file by file from the hub at its pinned
+revision.
+
+Verified synthetically only: the archive's listing and its README were read with ranged requests,
+nothing was downloaded, unpacked or run, and no model was loaded.
 
 ## Native Windows Python engines
 

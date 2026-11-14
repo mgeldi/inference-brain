@@ -258,8 +258,10 @@ class PairCandidateContentTests(unittest.TestCase):
         for candidate in candidates:
             self.assertIsNotNone(self.KEY.match(candidate["id"]), f"{candidate['id']}: not a key")
 
-    # The engines that read a Hugging Face model folder (`Offer::is_folder`) name its weights file.
+    # The engines that read a Hugging Face model folder (`Offer::is_folder`) name its weights file;
+    # Edge0's released folder is named by its experts file.
     FOLDER_ENGINES = ("vllm", "freetoken")
+    RELEASED_FOLDER_ENGINES = ("edge0",)
 
     def test_a_candidate_names_a_public_model_and_a_gguf_file_in_it(self):
         for candidate in self.candidates():
@@ -269,7 +271,13 @@ class PairCandidateContentTests(unittest.TestCase):
                 self.REPOSITORY.match(model["repo"]), f"{name}: repo is not `owner/name`"
             )
             self.assertTrue(TuningRecipeContentTests.repo_path(model["file"]), f"{name}: file is not a repository path")
-            ending = ".safetensors" if candidate["backend"] in self.FOLDER_ENGINES else ".gguf"
+            ending = (
+                ".safetensors"
+                if candidate["backend"] in self.FOLDER_ENGINES
+                else ".bin"
+                if candidate["backend"] in self.RELEASED_FOLDER_ENGINES
+                else ".gguf"
+            )
             self.assertTrue(model["file"].endswith(ending), f"{name}: file is not a {ending} file")
             self.assertTrue(model.get("licence", "").strip(), f"{name}: licence is empty")
 
