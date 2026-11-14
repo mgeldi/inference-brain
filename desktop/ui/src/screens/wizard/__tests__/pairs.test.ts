@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { fixturePairs } from '../../../api/fixturePairs';
 import { NO_PAIRS, type Pair, type PurposeList } from '../../../api/pairs';
-import { barOf, choicesOf, chosenPair, engineGroupsOf, hasTopPair, initialChoice, listOf, pairsOfEngine, primaryOf, requestOf, usesProcessor, wantsPlan } from '../pairs';
+import { barOf, choicesOf, chosenPair, engineGroupsOf, engineOffers, hasTopPair, initialChoice, listOf, pairsOfEngine, primaryOf, requestOf, usesProcessor, wantsPlan } from '../pairs';
 
 // What the recommendation step does with the library's lists. The lists come from the fixture,
 // which writes them the way the Rust types do (api/__tests__/pairsWire.test.ts reads them back).
@@ -220,5 +220,21 @@ describe('the pairs of the engine the person chose (the model step, WIN-174)', (
 
   it('are none for an engine the library has no pair for on this PC', () => {
     expect(pairsOfEngine(snapshot('card32'), 'ninfer')).toEqual([]);
+  });
+});
+
+// Found natively (vLLM, 5090): the model step listed "Qwen3 4B (vLLM)" under "Offered for vLLM on this PC"
+// and said under it "No tested models are listed for this engine".
+describe('the model step says it lists nothing only when it lists nothing', () => {
+  it('knows an engine with pairs, one with pairs that fit nowhere, and one without', () => {
+    const product = snapshot('rtx4090');
+    const engines = ['strata', 'llama-cpp', 'vllm', 'free-token', 'edge0', 'ninfer', 'polystrata'];
+    for (const engine of engines) {
+      const listed = pairsOfEngine(product, engine).length > 0 || product.pairs.lists.some((list) => (list.too_big ?? []).some((pair) => pair.backend === engine));
+      expect(engineOffers(product, engine), engine).toBe(listed);
+    }
+    expect(engineOffers(product, 'strata')).toBe(true);
+    expect(engineOffers(product, null)).toBe(false);
+    expect(engineOffers({ pairs: NO_PAIRS }, 'strata')).toBe(false);
   });
 });

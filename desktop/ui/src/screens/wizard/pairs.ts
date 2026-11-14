@@ -96,6 +96,14 @@ export function tooBigOfEngine(product: { readonly pairs: { readonly lists: read
     });
 }
 
+/**
+ * Whether the model step lists pairs of `backend` (those that fit, or those that fit nowhere with a
+ * warning): the step's "no tested models are listed for this engine" is not said beside them.
+ */
+export function engineOffers(product: { readonly pairs: { readonly lists: readonly PurposeList[] } }, backend: string | null): boolean {
+  return backend !== null && (pairsOfEngine(product, backend).length > 0 || tooBigOfEngine(product, backend).length > 0);
+}
+
 /** The value of the last choice of the list, "None of these – I'll set it up myself": no pair, the manual way. */
 export const OWN_CHOICE = '__own__';
 
