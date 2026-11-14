@@ -133,6 +133,7 @@ export function downloadWords(
   pair: Pick<Pair, 'already_here' | 'size_bytes' | 'download_bytes' | 'download_seconds' | 'reference_mbit'> & {
     readonly upgrade?: Pair['upgrade'];
     readonly prepare_bytes?: number;
+    readonly found_bytes?: number;
   },
 ): string | null {
   // A model that is here and whose setup would still add something (its draft layers) says what that
@@ -146,6 +147,17 @@ export function downloadWords(
   }
   if (pair.already_here !== null) return i18n.t('wizard.recommend.download.here');
   if (pair.size_bytes === null) return null;
+  const found = pair.found_bytes ?? 0;
+  // The model's files are already in the models folder (fetched before): the setup takes them as they are.
+  if (found > 0 && pair.download_bytes === 0) return i18n.t('wizard.recommend.download.found');
+  if (found > 0) {
+    return i18n.t('wizard.recommend.download.partlyFound', {
+      size: bytesText(pair.download_bytes, i18n),
+      found: bytesText(found, i18n),
+      time: downloadTime(i18n, pair.download_seconds),
+      mbit: pair.reference_mbit,
+    });
+  }
   const extra = pair.prepare_bytes ?? 0;
   if (extra > 0) {
     // The draft layers the setup fetches beside the model are in the size and the time, and named.

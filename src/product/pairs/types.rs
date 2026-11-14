@@ -215,6 +215,11 @@ pub struct Pair {
     /// draft layers, MTP), so the window can say it; `0` when they fetch nothing.
     #[serde(default)]
     pub prepare_bytes: u64,
+    /// Of the model's files, the bytes already whole in the models folder where the setup puts them
+    /// (a folder fetched before, or by hand): the setup takes them as they are and `download_bytes`
+    /// leaves them out. `0` when none is there.
+    #[serde(default)]
+    pub found_bytes: u64,
     pub download_seconds: u64,
     pub reference_mbit: u32,
     pub setup: SetupRoute,

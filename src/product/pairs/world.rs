@@ -51,6 +51,9 @@ pub(crate) struct World<'a> {
     pub(crate) models: &'a [ModelSummary],
     /// Free bytes of the disk the models folder is on; `None` when it could not be read.
     pub(crate) free_disk_bytes: Option<u64>,
+    /// The models folder the setup downloads into (`<models>/<owner>/<repo>/<file>`); `None` in a
+    /// world that reads no disk.
+    pub(crate) models_dir: Option<&'a Path>,
     pub(crate) evidence: &'a [Evidence],
     /// What this PC's own measured figures say an estimate is worth here, per placement kind
     /// (`calibrate`). Asked once, by [`World::calibrate`], before the ranking reads a speed.
@@ -78,6 +81,36 @@ impl World<'_> {
     /// The key of an available catalog row that is this candidate's model: nothing to download.
     pub(crate) fn already_here(&self, offer: &Offer) -> Option<String> {
         row_of(self.models, offer)
+    }
+
+    /// The bytes of `offer`'s files (the model file and every `extra`) that are already whole in the
+    /// models folder, where the setup's download would put them: a file the folder has is not
+    /// fetched again (`hf::download`). A file of another size counts for nothing. **This stats
+    /// files**, one per file of the candidate.
+    pub(crate) fn found_bytes(&self, offer: &Offer) -> u64 {
+        let Some(models) = self.models_dir else {
+            return 0;
+        };
+        let root = offer
+            .repo
+            .split('/')
+            .fold(models.to_path_buf(), |path, part| path.join(part));
+        let files = std::iter::once((offer.file.as_str(), offer.size_bytes)).chain(
+            offer
+                .extra
+                .iter()
+                .map(|extra| (extra.file.as_str(), Some(extra.size_bytes))),
+        );
+        files
+            .filter_map(|(file, size)| {
+                let size = size?;
+                let path = file
+                    .split('/')
+                    .fold(root.clone(), |path, part| path.join(part));
+                let metadata = std::fs::metadata(path).ok()?;
+                (metadata.is_file() && metadata.len() == size).then_some(size)
+            })
+            .fold(0_u64, u64::saturating_add)
     }
 
     /// What the setup would still add to the row of [`Self::already_here`]: a product row the

@@ -77,6 +77,8 @@ export const recommend = {
     size: '{size} · about {time} at {mbit} Mbit/s',
     withDraft: '{size}, of which {draft} draft layers (MTP) for more speed · about {time} at {mbit} Mbit/s',
     here: 'None · the model is on this PC',
+    found: 'None · the files are already in the models folder',
+    partlyFound: '{size} · {found} already in the models folder · about {time} at {mbit} Mbit/s',
     upgrade: 'Only the draft layers (MTP) · {size} · about {time} at {mbit} Mbit/s · the model is on this PC',
   },
   engineRoute: {

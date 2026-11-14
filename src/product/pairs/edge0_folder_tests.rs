@@ -205,3 +205,41 @@ fn the_folder_is_placed_on_a_32_gb_card_with_96_gb_and_refused_where_the_memory_
         "no card"
     );
 }
+
+/// A folder already in the models folder, where the setup would download it, is counted as found and
+/// left out of the download; a file of another size counts for nothing.
+#[test]
+fn files_already_whole_in_the_models_folder_are_found_and_not_announced_as_a_download() {
+    let text = released_folder("du=q8")
+        .replace("size_bytes = 4000000000", "size_bytes = 4000")
+        .replace("size_bytes = 1000000000", "size_bytes = 1000")
+        .replace("dense_bytes = 1000000000", "dense_bytes = 1000");
+    let offers = check::parse("e.toml", &text).expect("valid");
+    let offer = &offers[0];
+    let temp = TempDir::new("pairs-edge0-found");
+    let mut fixture = Fixture::new(Some(32), 94);
+    fixture.models_dir = Some(temp.join("models"));
+    assert_eq!(fixture.world().found_bytes(offer), 0, "nothing there yet");
+
+    temp.write("models/example-org/Example-Edge0/experts.bin", &[0; 4000]);
+    temp.write(
+        "models/example-org/Example-Edge0/model-skeleton.gguf",
+        &[0; 999],
+    );
+    assert_eq!(
+        fixture.world().found_bytes(offer),
+        4000,
+        "the skeleton is short"
+    );
+    temp.write(
+        "models/example-org/Example-Edge0/model-skeleton.gguf",
+        &[0; 1000],
+    );
+    assert_eq!(fixture.world().found_bytes(offer), 5000, "the whole folder");
+    fixture.models_dir = None;
+    assert_eq!(
+        fixture.world().found_bytes(offer),
+        0,
+        "a world that reads no disk"
+    );
+}

@@ -167,6 +167,15 @@ describe('the memory, the place and the download', () => {
     expect(downloadWords(de, { ...top(), already_here: 'qwen3-14b', download_bytes: 0, download_seconds: 0 })).toBe('Keiner · das Modell ist schon auf diesem PC');
     expect(downloadWords(en, { ...top(), size_bytes: null })).toBeNull();
   });
+
+  it('says the files are in the models folder already, whole or in part', () => {
+    expect(downloadWords(de, { ...top(), download_bytes: 0, download_seconds: 0, found_bytes: 105_367_159_157 })).toBe(
+      'Keiner · die Dateien liegen schon im Modellordner',
+    );
+    const part = downloadWords(en, { ...top(), download_bytes: 5_000_000, download_seconds: 40, found_bytes: 17_000_000_000 }) ?? '';
+    expect(part).toContain('already in the models folder');
+    expect(part).toContain(`about 40${NBSP}s at`);
+  });
 });
 
 describe('the engine and the line of a card that is not chosen', () => {

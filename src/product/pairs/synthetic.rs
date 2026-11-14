@@ -111,6 +111,8 @@ pub(super) struct Fixture {
     pub(super) evidence: Vec<Evidence>,
     pub(super) registered: Vec<(BackendKind, String)>,
     pub(super) free_disk_bytes: Option<u64>,
+    /// The models folder the world reads files of; `None`: no disk.
+    pub(super) models_dir: Option<std::path::PathBuf>,
 }
 
 impl Fixture {
@@ -127,6 +129,7 @@ impl Fixture {
             evidence: Vec::new(),
             registered: Vec::new(),
             free_disk_bytes: Some(2_048 * GIB * 1_048_576),
+            models_dir: None,
         }
     }
 
@@ -142,6 +145,7 @@ impl Fixture {
             engines: engine_facts(&ranking, &self.registered, &support, true),
             models: &self.models,
             free_disk_bytes: self.free_disk_bytes,
+            models_dir: self.models_dir.as_deref(),
             evidence: &self.evidence,
             calibration: Calibration::default(),
         };

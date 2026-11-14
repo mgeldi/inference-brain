@@ -353,6 +353,7 @@ function wirePair(entry: Row, top: boolean, lead: Lead) {
     already_here: null,
     upgrade: null,
     prepare_bytes: 0,
+    found_bytes: 0,
     quality: fact.quality,
     purposes: fact.purposes,
     placement: {
@@ -395,6 +396,7 @@ function manualPair() {
     already_here: null,
     upgrade: null,
     prepare_bytes: 0,
+    found_bytes: 0,
     quality: 'strong',
     purposes: ['general', 'coding'],
     placement: null,

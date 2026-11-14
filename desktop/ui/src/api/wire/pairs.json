@@ -53,6 +53,7 @@
           },
           "download_bytes": 17730509792,
           "prepare_bytes": 0,
+          "found_bytes": 0,
           "download_seconds": 1419,
           "reference_mbit": 100,
           "setup": {
@@ -99,6 +100,7 @@
             },
             "download_bytes": 2740937888,
             "prepare_bytes": 0,
+            "found_bytes": 0,
             "download_seconds": 220,
             "reference_mbit": 100,
             "setup": {
@@ -143,6 +145,7 @@
             },
             "download_bytes": 12109566624,
             "prepare_bytes": 0,
+            "found_bytes": 0,
             "download_seconds": 969,
             "reference_mbit": 100,
             "setup": {
@@ -186,6 +189,7 @@
             },
             "download_bytes": 14333915264,
             "prepare_bytes": 0,
+            "found_bytes": 0,
             "download_seconds": 1147,
             "reference_mbit": 100,
             "setup": {
@@ -234,6 +238,7 @@
               },
               "download_bytes": 17730509792,
               "prepare_bytes": 0,
+              "found_bytes": 0,
               "download_seconds": 1419,
               "reference_mbit": 100,
               "setup": {
@@ -280,6 +285,7 @@
                 },
                 "download_bytes": 2740937888,
                 "prepare_bytes": 0,
+                "found_bytes": 0,
                 "download_seconds": 220,
                 "reference_mbit": 100,
                 "setup": {
@@ -324,6 +330,7 @@
                 },
                 "download_bytes": 12109566624,
                 "prepare_bytes": 0,
+                "found_bytes": 0,
                 "download_seconds": 969,
                 "reference_mbit": 100,
                 "setup": {
@@ -367,6 +374,7 @@
                 },
                 "download_bytes": 14333915264,
                 "prepare_bytes": 0,
+                "found_bytes": 0,
                 "download_seconds": 1147,
                 "reference_mbit": 100,
                 "setup": {
@@ -424,6 +432,7 @@
           },
           "download_bytes": 17730509792,
           "prepare_bytes": 0,
+          "found_bytes": 0,
           "download_seconds": 1419,
           "reference_mbit": 100,
           "setup": {
@@ -470,6 +479,7 @@
             },
             "download_bytes": 2740937888,
             "prepare_bytes": 0,
+            "found_bytes": 0,
             "download_seconds": 220,
             "reference_mbit": 100,
             "setup": {
@@ -514,6 +524,7 @@
             },
             "download_bytes": 12109566624,
             "prepare_bytes": 0,
+            "found_bytes": 0,
             "download_seconds": 969,
             "reference_mbit": 100,
             "setup": {
@@ -558,6 +569,7 @@
             },
             "download_bytes": 5680522464,
             "prepare_bytes": 0,
+            "found_bytes": 0,
             "download_seconds": 455,
             "reference_mbit": 100,
             "setup": {
@@ -606,6 +618,7 @@
               },
               "download_bytes": 17730509792,
               "prepare_bytes": 0,
+              "found_bytes": 0,
               "download_seconds": 1419,
               "reference_mbit": 100,
               "setup": {
@@ -652,6 +665,7 @@
                 },
                 "download_bytes": 2740937888,
                 "prepare_bytes": 0,
+                "found_bytes": 0,
                 "download_seconds": 220,
                 "reference_mbit": 100,
                 "setup": {
@@ -696,6 +710,7 @@
                 },
                 "download_bytes": 12109566624,
                 "prepare_bytes": 0,
+                "found_bytes": 0,
                 "download_seconds": 969,
                 "reference_mbit": 100,
                 "setup": {
@@ -740,6 +755,7 @@
                 },
                 "download_bytes": 5680522464,
                 "prepare_bytes": 0,
+                "found_bytes": 0,
                 "download_seconds": 455,
                 "reference_mbit": 100,
                 "setup": {
@@ -811,6 +827,7 @@
           },
           "download_bytes": 12109566624,
           "prepare_bytes": 0,
+          "found_bytes": 0,
           "download_seconds": 969,
           "reference_mbit": 100,
           "setup": {
@@ -857,6 +874,7 @@
             },
             "download_bytes": 2740937888,
             "prepare_bytes": 0,
+            "found_bytes": 0,
             "download_seconds": 220,
             "reference_mbit": 100,
             "setup": {
@@ -902,6 +920,7 @@
             },
             "download_bytes": 5680522464,
             "prepare_bytes": 0,
+            "found_bytes": 0,
             "download_seconds": 455,
             "reference_mbit": 100,
             "setup": {
@@ -945,6 +964,7 @@
             },
             "download_bytes": 1280835840,
             "prepare_bytes": 0,
+            "found_bytes": 0,
             "download_seconds": 103,
             "reference_mbit": 100,
             "setup": {
@@ -993,6 +1013,7 @@
               },
               "download_bytes": 12109566624,
               "prepare_bytes": 0,
+              "found_bytes": 0,
               "download_seconds": 969,
               "reference_mbit": 100,
               "setup": {
@@ -1039,6 +1060,7 @@
                 },
                 "download_bytes": 2740937888,
                 "prepare_bytes": 0,
+                "found_bytes": 0,
                 "download_seconds": 220,
                 "reference_mbit": 100,
                 "setup": {
@@ -1084,6 +1106,7 @@
                 },
                 "download_bytes": 5680522464,
                 "prepare_bytes": 0,
+                "found_bytes": 0,
                 "download_seconds": 455,
                 "reference_mbit": 100,
                 "setup": {
@@ -1127,6 +1150,7 @@
                 },
                 "download_bytes": 1280835840,
                 "prepare_bytes": 0,
+                "found_bytes": 0,
                 "download_seconds": 103,
                 "reference_mbit": 100,
                 "setup": {
@@ -1184,6 +1208,7 @@
           },
           "download_bytes": 12109566624,
           "prepare_bytes": 0,
+          "found_bytes": 0,
           "download_seconds": 969,
           "reference_mbit": 100,
           "setup": {
@@ -1230,6 +1255,7 @@
             },
             "download_bytes": 2740937888,
             "prepare_bytes": 0,
+            "found_bytes": 0,
             "download_seconds": 220,
             "reference_mbit": 100,
             "setup": {
@@ -1275,6 +1301,7 @@
             },
             "download_bytes": 5680522464,
             "prepare_bytes": 0,
+            "found_bytes": 0,
             "download_seconds": 455,
             "reference_mbit": 100,
             "setup": {
@@ -1323,6 +1350,7 @@
               },
               "download_bytes": 12109566624,
               "prepare_bytes": 0,
+              "found_bytes": 0,
               "download_seconds": 969,
               "reference_mbit": 100,
               "setup": {
@@ -1369,6 +1397,7 @@
                 },
                 "download_bytes": 2740937888,
                 "prepare_bytes": 0,
+                "found_bytes": 0,
                 "download_seconds": 220,
                 "reference_mbit": 100,
                 "setup": {
@@ -1414,6 +1443,7 @@
                 },
                 "download_bytes": 5680522464,
                 "prepare_bytes": 0,
+                "found_bytes": 0,
                 "download_seconds": 455,
                 "reference_mbit": 100,
                 "setup": {
@@ -1487,6 +1517,7 @@
           },
           "download_bytes": 2740937888,
           "prepare_bytes": 0,
+          "found_bytes": 0,
           "download_seconds": 220,
           "reference_mbit": 100,
           "setup": {
@@ -1533,6 +1564,7 @@
             },
             "download_bytes": 1280835840,
             "prepare_bytes": 0,
+            "found_bytes": 0,
             "download_seconds": 103,
             "reference_mbit": 100,
             "setup": {
@@ -1578,6 +1610,7 @@
             },
             "download_bytes": 5680522464,
             "prepare_bytes": 0,
+            "found_bytes": 0,
             "download_seconds": 455,
             "reference_mbit": 100,
             "setup": {
@@ -1627,6 +1660,7 @@
               },
               "download_bytes": 2740937888,
               "prepare_bytes": 0,
+              "found_bytes": 0,
               "download_seconds": 220,
               "reference_mbit": 100,
               "setup": {
@@ -1673,6 +1707,7 @@
                 },
                 "download_bytes": 1280835840,
                 "prepare_bytes": 0,
+                "found_bytes": 0,
                 "download_seconds": 103,
                 "reference_mbit": 100,
                 "setup": {
@@ -1718,6 +1753,7 @@
                 },
                 "download_bytes": 5680522464,
                 "prepare_bytes": 0,
+                "found_bytes": 0,
                 "download_seconds": 455,
                 "reference_mbit": 100,
                 "setup": {
@@ -1776,6 +1812,7 @@
           },
           "download_bytes": 2740937888,
           "prepare_bytes": 0,
+          "found_bytes": 0,
           "download_seconds": 220,
           "reference_mbit": 100,
           "setup": {
@@ -1823,6 +1860,7 @@
             },
             "download_bytes": 5680522464,
             "prepare_bytes": 0,
+            "found_bytes": 0,
             "download_seconds": 455,
             "reference_mbit": 100,
             "setup": {
@@ -1872,6 +1910,7 @@
               },
               "download_bytes": 2740937888,
               "prepare_bytes": 0,
+              "found_bytes": 0,
               "download_seconds": 220,
               "reference_mbit": 100,
               "setup": {
@@ -1919,6 +1958,7 @@
                 },
                 "download_bytes": 5680522464,
                 "prepare_bytes": 0,
+                "found_bytes": 0,
                 "download_seconds": 455,
                 "reference_mbit": 100,
                 "setup": {
@@ -1992,6 +2032,7 @@
           },
           "download_bytes": 63387346208,
           "prepare_bytes": 0,
+          "found_bytes": 0,
           "download_seconds": 5071,
           "reference_mbit": 100,
           "setup": {
@@ -2039,6 +2080,7 @@
             },
             "download_bytes": 17730509792,
             "prepare_bytes": 0,
+            "found_bytes": 0,
             "download_seconds": 1419,
             "reference_mbit": 100,
             "setup": {
@@ -2084,6 +2126,7 @@
             },
             "download_bytes": 12109566624,
             "prepare_bytes": 0,
+            "found_bytes": 0,
             "download_seconds": 969,
             "reference_mbit": 100,
             "setup": {
@@ -2129,6 +2172,7 @@
             },
             "download_bytes": 2740937888,
             "prepare_bytes": 0,
+            "found_bytes": 0,
             "download_seconds": 220,
             "reference_mbit": 100,
             "setup": {
@@ -2178,6 +2222,7 @@
               },
               "download_bytes": 63387346208,
               "prepare_bytes": 0,
+              "found_bytes": 0,
               "download_seconds": 5071,
               "reference_mbit": 100,
               "setup": {
@@ -2225,6 +2270,7 @@
                 },
                 "download_bytes": 17730509792,
                 "prepare_bytes": 0,
+                "found_bytes": 0,
                 "download_seconds": 1419,
                 "reference_mbit": 100,
                 "setup": {
@@ -2270,6 +2316,7 @@
                 },
                 "download_bytes": 12109566624,
                 "prepare_bytes": 0,
+                "found_bytes": 0,
                 "download_seconds": 969,
                 "reference_mbit": 100,
                 "setup": {
@@ -2315,6 +2362,7 @@
                 },
                 "download_bytes": 2740937888,
                 "prepare_bytes": 0,
+                "found_bytes": 0,
                 "download_seconds": 220,
                 "reference_mbit": 100,
                 "setup": {
@@ -2373,6 +2421,7 @@
           },
           "download_bytes": 63387346208,
           "prepare_bytes": 0,
+          "found_bytes": 0,
           "download_seconds": 5071,
           "reference_mbit": 100,
           "setup": {
@@ -2420,6 +2469,7 @@
             },
             "download_bytes": 17730509792,
             "prepare_bytes": 0,
+            "found_bytes": 0,
             "download_seconds": 1419,
             "reference_mbit": 100,
             "setup": {
@@ -2465,6 +2515,7 @@
             },
             "download_bytes": 12109566624,
             "prepare_bytes": 0,
+            "found_bytes": 0,
             "download_seconds": 969,
             "reference_mbit": 100,
             "setup": {
@@ -2510,6 +2561,7 @@
             },
             "download_bytes": 2740937888,
             "prepare_bytes": 0,
+            "found_bytes": 0,
             "download_seconds": 220,
             "reference_mbit": 100,
             "setup": {
@@ -2559,6 +2611,7 @@
               },
               "download_bytes": 63387346208,
               "prepare_bytes": 0,
+              "found_bytes": 0,
               "download_seconds": 5071,
               "reference_mbit": 100,
               "setup": {
@@ -2606,6 +2659,7 @@
                 },
                 "download_bytes": 17730509792,
                 "prepare_bytes": 0,
+                "found_bytes": 0,
                 "download_seconds": 1419,
                 "reference_mbit": 100,
                 "setup": {
@@ -2651,6 +2705,7 @@
                 },
                 "download_bytes": 12109566624,
                 "prepare_bytes": 0,
+                "found_bytes": 0,
                 "download_seconds": 969,
                 "reference_mbit": 100,
                 "setup": {
@@ -2696,6 +2751,7 @@
                 },
                 "download_bytes": 2740937888,
                 "prepare_bytes": 0,
+                "found_bytes": 0,
                 "download_seconds": 220,
                 "reference_mbit": 100,
                 "setup": {
@@ -2768,6 +2824,7 @@
           },
           "download_bytes": 1000000000,
           "prepare_bytes": 0,
+          "found_bytes": 0,
           "download_seconds": 80,
           "reference_mbit": 100,
           "setup": {
@@ -2814,6 +2871,7 @@
             },
             "download_bytes": 10000000000,
             "prepare_bytes": 0,
+            "found_bytes": 0,
             "download_seconds": 800,
             "reference_mbit": 100,
             "setup": {
@@ -2862,6 +2920,7 @@
               },
               "download_bytes": 1000000000,
               "prepare_bytes": 0,
+              "found_bytes": 0,
               "download_seconds": 80,
               "reference_mbit": 100,
               "setup": {
@@ -2908,6 +2967,7 @@
                 },
                 "download_bytes": 10000000000,
                 "prepare_bytes": 0,
+                "found_bytes": 0,
                 "download_seconds": 800,
                 "reference_mbit": 100,
                 "setup": {
@@ -2996,6 +3056,7 @@
           },
           "download_bytes": 2740937888,
           "prepare_bytes": 0,
+          "found_bytes": 0,
           "download_seconds": 220,
           "reference_mbit": 100,
           "setup": {
@@ -3042,6 +3103,7 @@
             },
             "download_bytes": 1280835840,
             "prepare_bytes": 0,
+            "found_bytes": 0,
             "download_seconds": 103,
             "reference_mbit": 100,
             "setup": {
@@ -3087,6 +3149,7 @@
             },
             "download_bytes": 5680522464,
             "prepare_bytes": 0,
+            "found_bytes": 0,
             "download_seconds": 455,
             "reference_mbit": 100,
             "setup": {
@@ -3136,6 +3199,7 @@
               },
               "download_bytes": 2740937888,
               "prepare_bytes": 0,
+              "found_bytes": 0,
               "download_seconds": 220,
               "reference_mbit": 100,
               "setup": {
@@ -3182,6 +3246,7 @@
                 },
                 "download_bytes": 1280835840,
                 "prepare_bytes": 0,
+                "found_bytes": 0,
                 "download_seconds": 103,
                 "reference_mbit": 100,
                 "setup": {
@@ -3227,6 +3292,7 @@
                 },
                 "download_bytes": 5680522464,
                 "prepare_bytes": 0,
+                "found_bytes": 0,
                 "download_seconds": 455,
                 "reference_mbit": 100,
                 "setup": {
@@ -3285,6 +3351,7 @@
           },
           "download_bytes": 2740937888,
           "prepare_bytes": 0,
+          "found_bytes": 0,
           "download_seconds": 220,
           "reference_mbit": 100,
           "setup": {
@@ -3332,6 +3399,7 @@
             },
             "download_bytes": 5680522464,
             "prepare_bytes": 0,
+            "found_bytes": 0,
             "download_seconds": 455,
             "reference_mbit": 100,
             "setup": {
@@ -3381,6 +3449,7 @@
               },
               "download_bytes": 2740937888,
               "prepare_bytes": 0,
+              "found_bytes": 0,
               "download_seconds": 220,
               "reference_mbit": 100,
               "setup": {
@@ -3428,6 +3497,7 @@
                 },
                 "download_bytes": 5680522464,
                 "prepare_bytes": 0,
+                "found_bytes": 0,
                 "download_seconds": 455,
                 "reference_mbit": 100,
                 "setup": {
@@ -3555,6 +3625,7 @@
           },
           "download_bytes": 2740937888,
           "prepare_bytes": 0,
+          "found_bytes": 0,
           "download_seconds": 220,
           "reference_mbit": 100,
           "setup": {
@@ -3601,6 +3672,7 @@
             },
             "download_bytes": 1280835840,
             "prepare_bytes": 0,
+            "found_bytes": 0,
             "download_seconds": 103,
             "reference_mbit": 100,
             "setup": {
@@ -3646,6 +3718,7 @@
             },
             "download_bytes": 5680522464,
             "prepare_bytes": 0,
+            "found_bytes": 0,
             "download_seconds": 455,
             "reference_mbit": 100,
             "setup": {
@@ -3695,6 +3768,7 @@
               },
               "download_bytes": 2740937888,
               "prepare_bytes": 0,
+              "found_bytes": 0,
               "download_seconds": 220,
               "reference_mbit": 100,
               "setup": {
@@ -3741,6 +3815,7 @@
                 },
                 "download_bytes": 1280835840,
                 "prepare_bytes": 0,
+                "found_bytes": 0,
                 "download_seconds": 103,
                 "reference_mbit": 100,
                 "setup": {
@@ -3786,6 +3861,7 @@
                 },
                 "download_bytes": 5680522464,
                 "prepare_bytes": 0,
+                "found_bytes": 0,
                 "download_seconds": 455,
                 "reference_mbit": 100,
                 "setup": {
@@ -3844,6 +3920,7 @@
           },
           "download_bytes": 2740937888,
           "prepare_bytes": 0,
+          "found_bytes": 0,
           "download_seconds": 220,
           "reference_mbit": 100,
           "setup": {
@@ -3891,6 +3968,7 @@
             },
             "download_bytes": 5680522464,
             "prepare_bytes": 0,
+            "found_bytes": 0,
             "download_seconds": 455,
             "reference_mbit": 100,
             "setup": {
@@ -3940,6 +4018,7 @@
               },
               "download_bytes": 2740937888,
               "prepare_bytes": 0,
+              "found_bytes": 0,
               "download_seconds": 220,
               "reference_mbit": 100,
               "setup": {
@@ -3987,6 +4066,7 @@
                 },
                 "download_bytes": 5680522464,
                 "prepare_bytes": 0,
+                "found_bytes": 0,
                 "download_seconds": 455,
                 "reference_mbit": 100,
                 "setup": {
@@ -4105,6 +4185,7 @@
           },
           "download_bytes": 1280835840,
           "prepare_bytes": 0,
+          "found_bytes": 0,
           "download_seconds": 103,
           "reference_mbit": 100,
           "setup": {
@@ -4154,6 +4235,7 @@
               },
               "download_bytes": 1280835840,
               "prepare_bytes": 0,
+              "found_bytes": 0,
               "download_seconds": 103,
               "reference_mbit": 100,
               "setup": {
@@ -4246,6 +4328,7 @@
           },
           "download_bytes": 5027783488,
           "prepare_bytes": 0,
+          "found_bytes": 0,
           "download_seconds": 403,
           "reference_mbit": 100,
           "setup": {
@@ -4291,6 +4374,7 @@
             },
             "download_bytes": 5027783488,
             "prepare_bytes": 0,
+            "found_bytes": 0,
             "download_seconds": 403,
             "reference_mbit": 100,
             "setup": {
@@ -4339,6 +4423,7 @@
               },
               "download_bytes": 5027783488,
               "prepare_bytes": 0,
+              "found_bytes": 0,
               "download_seconds": 403,
               "reference_mbit": 100,
               "setup": {
@@ -4384,6 +4469,7 @@
                 },
                 "download_bytes": 5027783488,
                 "prepare_bytes": 0,
+                "found_bytes": 0,
                 "download_seconds": 403,
                 "reference_mbit": 100,
                 "setup": {
@@ -4471,6 +4557,7 @@
           },
           "download_bytes": 17730509792,
           "prepare_bytes": 0,
+          "found_bytes": 0,
           "download_seconds": 1419,
           "reference_mbit": 100,
           "setup": {
@@ -4517,6 +4604,7 @@
             },
             "download_bytes": 2740937888,
             "prepare_bytes": 0,
+            "found_bytes": 0,
             "download_seconds": 220,
             "reference_mbit": 100,
             "setup": {
@@ -4561,6 +4649,7 @@
             },
             "download_bytes": 12109566624,
             "prepare_bytes": 0,
+            "found_bytes": 0,
             "download_seconds": 969,
             "reference_mbit": 100,
             "setup": {
@@ -4604,6 +4693,7 @@
             },
             "download_bytes": 14333915264,
             "prepare_bytes": 0,
+            "found_bytes": 0,
             "download_seconds": 1147,
             "reference_mbit": 100,
             "setup": {
@@ -4652,6 +4742,7 @@
               },
               "download_bytes": 17730509792,
               "prepare_bytes": 0,
+              "found_bytes": 0,
               "download_seconds": 1419,
               "reference_mbit": 100,
               "setup": {
@@ -4698,6 +4789,7 @@
                 },
                 "download_bytes": 2740937888,
                 "prepare_bytes": 0,
+                "found_bytes": 0,
                 "download_seconds": 220,
                 "reference_mbit": 100,
                 "setup": {
@@ -4742,6 +4834,7 @@
                 },
                 "download_bytes": 12109566624,
                 "prepare_bytes": 0,
+                "found_bytes": 0,
                 "download_seconds": 969,
                 "reference_mbit": 100,
                 "setup": {
@@ -4785,6 +4878,7 @@
                 },
                 "download_bytes": 14333915264,
                 "prepare_bytes": 0,
+                "found_bytes": 0,
                 "download_seconds": 1147,
                 "reference_mbit": 100,
                 "setup": {
@@ -4824,6 +4918,7 @@
             "speed": null,
             "download_bytes": 0,
             "prepare_bytes": 0,
+            "found_bytes": 0,
             "download_seconds": 0,
             "reference_mbit": 100,
             "setup": {
@@ -4879,6 +4974,7 @@
           },
           "download_bytes": 17730509792,
           "prepare_bytes": 0,
+          "found_bytes": 0,
           "download_seconds": 1419,
           "reference_mbit": 100,
           "setup": {
@@ -4925,6 +5021,7 @@
             },
             "download_bytes": 2740937888,
             "prepare_bytes": 0,
+            "found_bytes": 0,
             "download_seconds": 220,
             "reference_mbit": 100,
             "setup": {
@@ -4969,6 +5066,7 @@
             },
             "download_bytes": 12109566624,
             "prepare_bytes": 0,
+            "found_bytes": 0,
             "download_seconds": 969,
             "reference_mbit": 100,
             "setup": {
@@ -5013,6 +5111,7 @@
             },
             "download_bytes": 5680522464,
             "prepare_bytes": 0,
+            "found_bytes": 0,
             "download_seconds": 455,
             "reference_mbit": 100,
             "setup": {
@@ -5061,6 +5160,7 @@
               },
               "download_bytes": 17730509792,
               "prepare_bytes": 0,
+              "found_bytes": 0,
               "download_seconds": 1419,
               "reference_mbit": 100,
               "setup": {
@@ -5107,6 +5207,7 @@
                 },
                 "download_bytes": 2740937888,
                 "prepare_bytes": 0,
+                "found_bytes": 0,
                 "download_seconds": 220,
                 "reference_mbit": 100,
                 "setup": {
@@ -5151,6 +5252,7 @@
                 },
                 "download_bytes": 12109566624,
                 "prepare_bytes": 0,
+                "found_bytes": 0,
                 "download_seconds": 969,
                 "reference_mbit": 100,
                 "setup": {
@@ -5195,6 +5297,7 @@
                 },
                 "download_bytes": 5680522464,
                 "prepare_bytes": 0,
+                "found_bytes": 0,
                 "download_seconds": 455,
                 "reference_mbit": 100,
                 "setup": {
@@ -5235,6 +5338,7 @@
             "speed": null,
             "download_bytes": 0,
             "prepare_bytes": 0,
+            "found_bytes": 0,
             "download_seconds": 0,
             "reference_mbit": 100,
             "setup": {
@@ -5271,6 +5375,7 @@
             "speed": null,
             "download_bytes": 0,
             "prepare_bytes": 0,
+            "found_bytes": 0,
             "download_seconds": 0,
             "reference_mbit": 100,
             "setup": {
@@ -5345,6 +5450,7 @@
           },
           "download_bytes": 17730509792,
           "prepare_bytes": 0,
+          "found_bytes": 0,
           "download_seconds": 1419,
           "reference_mbit": 100,
           "setup": {
@@ -5397,6 +5503,7 @@
             },
             "download_bytes": 2740937888,
             "prepare_bytes": 0,
+            "found_bytes": 0,
             "download_seconds": 220,
             "reference_mbit": 100,
             "setup": {
@@ -5441,6 +5548,7 @@
             },
             "download_bytes": 12109566624,
             "prepare_bytes": 0,
+            "found_bytes": 0,
             "download_seconds": 969,
             "reference_mbit": 100,
             "setup": {
@@ -5484,6 +5592,7 @@
             },
             "download_bytes": 14333915264,
             "prepare_bytes": 0,
+            "found_bytes": 0,
             "download_seconds": 1147,
             "reference_mbit": 100,
             "setup": {
@@ -5537,6 +5646,7 @@
               },
               "download_bytes": 17730509792,
               "prepare_bytes": 0,
+              "found_bytes": 0,
               "download_seconds": 1419,
               "reference_mbit": 100,
               "setup": {
@@ -5589,6 +5699,7 @@
                 },
                 "download_bytes": 2740937888,
                 "prepare_bytes": 0,
+                "found_bytes": 0,
                 "download_seconds": 220,
                 "reference_mbit": 100,
                 "setup": {
@@ -5633,6 +5744,7 @@
                 },
                 "download_bytes": 12109566624,
                 "prepare_bytes": 0,
+                "found_bytes": 0,
                 "download_seconds": 969,
                 "reference_mbit": 100,
                 "setup": {
@@ -5676,6 +5788,7 @@
                 },
                 "download_bytes": 14333915264,
                 "prepare_bytes": 0,
+                "found_bytes": 0,
                 "download_seconds": 1147,
                 "reference_mbit": 100,
                 "setup": {
@@ -5738,6 +5851,7 @@
           },
           "download_bytes": 17730509792,
           "prepare_bytes": 0,
+          "found_bytes": 0,
           "download_seconds": 1419,
           "reference_mbit": 100,
           "setup": {
@@ -5790,6 +5904,7 @@
             },
             "download_bytes": 2740937888,
             "prepare_bytes": 0,
+            "found_bytes": 0,
             "download_seconds": 220,
             "reference_mbit": 100,
             "setup": {
@@ -5834,6 +5949,7 @@
             },
             "download_bytes": 12109566624,
             "prepare_bytes": 0,
+            "found_bytes": 0,
             "download_seconds": 969,
             "reference_mbit": 100,
             "setup": {
@@ -5878,6 +5994,7 @@
             },
             "download_bytes": 5680522464,
             "prepare_bytes": 0,
+            "found_bytes": 0,
             "download_seconds": 455,
             "reference_mbit": 100,
             "setup": {
@@ -5931,6 +6048,7 @@
               },
               "download_bytes": 17730509792,
               "prepare_bytes": 0,
+              "found_bytes": 0,
               "download_seconds": 1419,
               "reference_mbit": 100,
               "setup": {
@@ -5983,6 +6101,7 @@
                 },
                 "download_bytes": 2740937888,
                 "prepare_bytes": 0,
+                "found_bytes": 0,
                 "download_seconds": 220,
                 "reference_mbit": 100,
                 "setup": {
@@ -6027,6 +6146,7 @@
                 },
                 "download_bytes": 12109566624,
                 "prepare_bytes": 0,
+                "found_bytes": 0,
                 "download_seconds": 969,
                 "reference_mbit": 100,
                 "setup": {
@@ -6071,6 +6191,7 @@
                 },
                 "download_bytes": 5680522464,
                 "prepare_bytes": 0,
+                "found_bytes": 0,
                 "download_seconds": 455,
                 "reference_mbit": 100,
                 "setup": {
@@ -6193,6 +6314,7 @@
           },
           "download_bytes": 5027783488,
           "prepare_bytes": 0,
+          "found_bytes": 0,
           "download_seconds": 403,
           "reference_mbit": 100,
           "setup": {
@@ -6241,6 +6363,7 @@
               },
               "download_bytes": 5027783488,
               "prepare_bytes": 0,
+              "found_bytes": 0,
               "download_seconds": 403,
               "reference_mbit": 100,
               "setup": {

@@ -350,11 +350,18 @@ fn pair_of(
     let steps: u64 = (offer.prepare.iter())
         .filter_map(|step| step.download_bytes)
         .sum();
+    // Files already whole in the models folder are taken as they are (a folder fetched before).
+    let found_bytes = match already_here {
+        Some(_) => 0,
+        None => world.found_bytes(offer),
+    };
     let (download_bytes, prepare_bytes) = match (&already_here, &upgrade) {
         (_, Some(upgrade)) => (upgrade.download_bytes, upgrade.download_bytes),
         (Some(_), None) => (0, 0),
         (None, None) => (
-            offer.total_bytes().unwrap_or(0).saturating_add(steps),
+            (offer.total_bytes().unwrap_or(0))
+                .saturating_sub(found_bytes)
+                .saturating_add(steps),
             steps,
         ),
     };
@@ -384,6 +391,7 @@ fn pair_of(
         speed,
         download_bytes,
         prepare_bytes,
+        found_bytes,
         download_seconds: seconds_for(download_bytes),
         reference_mbit: REFERENCE_MBIT,
         setup,

@@ -264,6 +264,7 @@ fn recommend_on(
         engines,
         models: &snapshot.catalog.models,
         free_disk_bytes: host.free_disk_bytes,
+        models_dir: Some(&snapshot.paths.models),
         evidence: &evidence,
         calibration: Calibration::default(),
     };
