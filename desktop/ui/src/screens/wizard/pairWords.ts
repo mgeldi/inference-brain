@@ -130,7 +130,10 @@ export function runsOnWords(i18n: I18n, placement: Placement | null, machine: Pa
 /** What is to download and how long it takes at the reference line rate; nothing when the file is already here. */
 export function downloadWords(
   i18n: I18n,
-  pair: Pick<Pair, 'already_here' | 'size_bytes' | 'download_bytes' | 'download_seconds' | 'reference_mbit'> & { readonly upgrade?: Pair['upgrade'] },
+  pair: Pick<Pair, 'already_here' | 'size_bytes' | 'download_bytes' | 'download_seconds' | 'reference_mbit'> & {
+    readonly upgrade?: Pair['upgrade'];
+    readonly prepare_bytes?: number;
+  },
 ): string | null {
   // A model that is here and whose setup would still add something (its draft layers) says what that
   // fetches, not the model's size.
@@ -143,6 +146,16 @@ export function downloadWords(
   }
   if (pair.already_here !== null) return i18n.t('wizard.recommend.download.here');
   if (pair.size_bytes === null) return null;
+  const extra = pair.prepare_bytes ?? 0;
+  if (extra > 0) {
+    // The draft layers the setup fetches beside the model are in the size and the time, and named.
+    return i18n.t('wizard.recommend.download.withDraft', {
+      size: bytesText(pair.download_bytes, i18n),
+      draft: bytesText(extra, i18n),
+      time: downloadTime(i18n, pair.download_seconds),
+      mbit: pair.reference_mbit,
+    });
+  }
   return i18n.t('wizard.recommend.download.size', {
     size: bytesText(pair.download_bytes, i18n),
     time: downloadTime(i18n, pair.download_seconds),

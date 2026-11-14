@@ -183,7 +183,8 @@ Measured on that machine (RTX 5090 32 GB) with Strata 0.1.57 (cuda13), through t
 endpoint, warm, as the mean of 15 short prompts at temperature 0.7, before the draft layers (MTP) and
 the engine's own kernel choice shipped (2026-11-12): Swift 1.5 IQ3_S 117.7 tokens per
 second, Swift 1.5 IQ3_XXS 128.7, Unsloth UD-IQ4_XS 106.2. The measurement files are in
-[pairs/measured](pairs/measured/), and the method is in
+[pairs/measured](pairs/measured/); the IQ3_S file now carries the figure with MTP of the table below
+(183.1, 2026-11-14), which the setup shows for that model. The method is in
 [operation](docs/operation.md#the-engine-the-setup-installs). Other hardware gives other numbers.
 
 One model per engine on the same machine (Windows 11 Pro, RTX 5090 32 GB, driver 621.14, 93.6 GiB

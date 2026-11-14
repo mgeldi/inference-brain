@@ -360,12 +360,13 @@ fn run_step(
     };
     let marker = marker_of(&run.makes);
     remove_stale(&run.makes).map_err(files(&run.makes))?;
-    if run.download_bytes.is_none() {
-        // The bar of a step that fetched before is over: this one prepares and shows no bytes.
-        job.running(JobStage::Preparing, format!("Preparing with {}", run.tool));
-    }
     if let Some(check) = python.before_step.filter(|_| run.gguf_py) {
         check(log)?;
+    }
+    if run.download_bytes.is_none() {
+        // After any fetch before it (a step that fetched, or the gguf-py its need fetched just
+        // now), this step prepares and shows no bytes.
+        job.running(JobStage::Preparing, format!("Preparing with {}", run.tool));
     }
     let tool = tool_path(step, runtime_dir, &run.tool)?;
     let mut args = python

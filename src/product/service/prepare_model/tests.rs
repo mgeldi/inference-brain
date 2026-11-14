@@ -17,13 +17,15 @@ use std::path::{Path, PathBuf};
 struct Fixture {
     tmp: TempDir,
     job: JobHandle,
+    store: JobStore,
 }
 
 impl Fixture {
     fn new(name: &str) -> Self {
         let tmp = TempDir::new(name);
-        let job = JobStore::default().create("prepare", tmp.join("job.log"));
-        Self { tmp, job }
+        let store = JobStore::default();
+        let job = store.create("prepare", tmp.join("job.log"));
+        Self { tmp, job, store }
     }
 
     fn runtime(&self) -> PathBuf {
@@ -762,4 +764,46 @@ fn an_optional_step_that_needs_gguf_py_gets_its_folder_when_no_required_step_doe
         std::fs::read_to_string(&seen).unwrap(),
         folder.display().to_string()
     );
+}
+
+/// A step that fetches nothing shows that it prepares, also after the gguf-py its need fetched
+/// right before it (the fresh setup's pack step): the job's stage is not left on that download.
+#[test]
+fn a_step_after_a_need_was_fetched_shows_it_prepares() {
+    let fixture = Fixture::new("prepare-stage-after-need");
+    let run = fixture.run(
+        &fixture.tool("mtp_pack.py"),
+        &["--no-such-flag"],
+        "mtp/pack",
+    );
+    let job = fixture.job.clone();
+    let fetched = move |_: &crate::product::archive::ToolLog| {
+        job.progress(
+            crate::product::types::JobStage::Downloading,
+            41,
+            Some(41),
+            "Fetching llama.cpp's gguf-py",
+        );
+        Ok(())
+    };
+    let python = Interpreter {
+        program: &this_binary(),
+        flags: &[],
+        env: &[],
+        before_step: Some(&fetched),
+    };
+    let _ = prepare(
+        &python,
+        &fixture.runtime(),
+        &fixture.work(),
+        &[run],
+        &fixture.job,
+    );
+    let stage = fixture
+        .store
+        .snapshots()
+        .into_iter()
+        .map(|job| job.stage)
+        .next();
+    assert_eq!(stage, Some(crate::product::types::JobStage::Preparing));
 }

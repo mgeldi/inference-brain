@@ -211,6 +211,8 @@ const PairSchema = z
     placement: tolerantMaybe(PlacementSchema),
     speed: tolerantMaybe(SpeedSchema),
     download_bytes: count,
+    /** Of `download_bytes`, what the preparation fetches beside the model's files (the draft layers, MTP). */
+    prepare_bytes: count,
     download_seconds: count,
     reference_mbit: count.transform((value) => (value > 0 ? value : DEFAULT_REFERENCE_MBIT)),
     setup: SetupRouteSchema,

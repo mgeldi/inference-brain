@@ -528,7 +528,8 @@ came without stalls and nothing failed (the desktop itself was not tried). On
 2026-11-12 the same PC measured three quantizations the same way, which is what `pairs/measured/`
 ships: warm, after a warm-up (short prompts and one long one until the page file stopped growing),
 15 short prompts at temperature 0.7, through the product's endpoint. IQ3_S 117.7 tokens per second
-(median 114.5), IQ3_XXS 128.7 (median 127.2; `strata-swift-1-5-iq3-xxs`, the curated faster pick of
+(median 114.5; its file now carries 183.1, measured with MTP on 2026-11-14 by the method its file
+states), IQ3_XXS 128.7 (median 127.2; `strata-swift-1-5-iq3-xxs`, the curated faster pick of
 a 32 GB card with 90 GB of RAM) and Unsloth's UD-IQ4_XS 106.2 (median 103.8;
 `strata-unsloth-ud-iq4-xs`, set up through the chain with no shard passed by hand). The first two
 answers after ready were 5 to 16 % slower (means 98.6, 121.6 and 93.5): the files keep them. IQ3_S stays the top pick.

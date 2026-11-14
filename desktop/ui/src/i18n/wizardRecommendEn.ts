@@ -75,6 +75,7 @@ export const recommend = {
   },
   download: {
     size: '{size} · about {time} at {mbit} Mbit/s',
+    withDraft: '{size}, of which {draft} draft layers (MTP) for more speed · about {time} at {mbit} Mbit/s',
     here: 'None · the model is on this PC',
     upgrade: 'Only the draft layers (MTP) · {size} · about {time} at {mbit} Mbit/s · the model is on this PC',
   },

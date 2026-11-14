@@ -211,6 +211,10 @@ pub struct Pair {
     /// Model bytes to download (0 when already here), and the seconds they take at the reference
     /// line rate `reference_mbit`: `ceil(bytes * 8 / (reference_mbit * 1_000_000))`.
     pub download_bytes: u64,
+    /// Of `download_bytes`, what the preparation's steps fetch beside the model's files (Swift's
+    /// draft layers, MTP), so the window can say it; `0` when they fetch nothing.
+    #[serde(default)]
+    pub prepare_bytes: u64,
     pub download_seconds: u64,
     pub reference_mbit: u32,
     pub setup: SetupRoute,

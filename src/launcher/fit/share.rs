@@ -21,8 +21,10 @@
 //!
 //! The card's **budget** is the memory the launch will have once the model that runs gives its
 //! own back; the **share** is what the engine lets itself take of the whole card. A share above
-//! the budget is a launch that will not get what it asked for, and says `does_not_fit`: the
-//! card it was promised is not the card it will have.
+//! the budget by more than the allowance is a launch that will not get what it asked for, and
+//! says `does_not_fit`: the card it was promised is not the card it will have. A share above it by
+//! less is judged inside the share like any other (the desktop holding a few hundred MiB more than
+//! the share leaves is no reason for a red card; vLLM started natively in that case).
 //!
 //! The cache is sized from the **model's own dimensions** or not at all. A directory artifact
 //! (a vLLM model) states them in its `config.json` (`model_file::hf_config`), which the row reads
@@ -125,7 +127,11 @@ pub(crate) fn verdict(figures: ShareFigures, memory: &MemoryFacts) -> FitVerdict
         return FitVerdict::Unknown;
     };
     let share = total.saturating_mul(u64::from(figures.permille)) / PERMILLE;
-    if share > budget {
+    // A share past the budget by more than the allowance is a card the launch will not get. Past
+    // it by less (the desktop's own few hundred MiB on a 32 GB card at the default 0.9), the
+    // launch is judged inside its share: it starts there, as a freshly set-up vLLM pair did
+    // natively while this rule had painted its card "does not fit".
+    if share > budget.saturating_add(figures.allowance_mib) {
         return FitVerdict::DoesNotFit;
     }
     let Some(kv) = figures.kv_mib else {

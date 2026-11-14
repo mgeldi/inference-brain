@@ -1014,6 +1014,8 @@ installation recipe. Keep upstream provenance and compatibility markers intact.
 
 ## Building a Linux release package
 
+After the Windows round, the first run on a Linux machine follows [Linux acceptance](development/linux-acceptance.md).
+
 `scripts/package-linux.sh` builds the package a person installs without building anything. It runs
 the build of `scripts/install-app.sh` — the shared functions of `scripts/lib/app-build.sh`: the
 release `ib`, then the front end with pnpm, then the Tauri shell with `--profile desktop-release
