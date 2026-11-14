@@ -169,6 +169,8 @@ test.describe('a part fails', () => {
     await press(page);
     await expect(heading(page)).toHaveText(`${TOP} ist noch nicht eingerichtet`, { timeout: 15_000 });
     await expect(row(page, 'model')).toContainText('Das Modell ließ sich nicht herunterladen. Details stehen in den Logs.');
+    // The spoken summary joins the parts with ". ": a part that ends a sentence got a second period.
+    await expect(page.getByRole('status').filter({ hasText: 'Modell:' })).toContainText('in den Logs. Start:');
     await expect(primary(page)).toHaveText('Erneut versuchen');
     await shot(page, 'failed-de');
     await footer(page).getByRole('button', { name: 'Selbst wählen' }).click();

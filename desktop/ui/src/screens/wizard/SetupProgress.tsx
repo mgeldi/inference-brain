@@ -17,7 +17,8 @@ export function SetupProgressCard({ rows }: { readonly rows: readonly PartRow[] 
     <Card aria-label={t('wizard.recommend.progress.group')}>
       {/* the parts as they change, said once; the byte counters are not a live region (the bar has its own value) */}
       <p role="status" className="sr-only">
-        {rows.map((row) => `${row.name}: ${row.announce}`).join('. ')}
+        {/* a part that already ends a sentence ("… in den Logs.") is not given a second period */}
+        {rows.map((row) => `${row.name}: ${row.announce.replace(/\.$/, '')}`).join('. ')}
       </p>
       <ul className="m-0 list-none p-0">
         {rows.map((row) => (
