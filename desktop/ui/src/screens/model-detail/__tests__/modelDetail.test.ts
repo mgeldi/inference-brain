@@ -14,7 +14,7 @@ import { SIMPLE_CONTROLS, controlId } from '../controls';
 import { PREVIEW_DEBOUNCE_MS, debounced, type Timers } from '../debounce';
 import { availability, KNOB, valueOf } from '../knobs';
 import { verdictWords } from '../EstimateRail';
-import { planOf, railOf } from '../rail';
+import { needOf, planOf, railOf } from '../rail';
 import { restartOf, savesConversation } from '../restart';
 import { NOTHING_STAGED, changeKinds, editsOf } from '../staging';
 import { settingName, whyNot, restartText } from '../words';
@@ -595,5 +595,28 @@ describe('expert_adds_below_and_never_moves_simple_controls', () => {
 
   it('the values of a choice a person read back are the values of the preview', () => {
     expect(valueOf(preview('aster-35b-a3b'), KNOB.context)).toBe('262144');
+  });
+});
+
+// Found natively (Swift 1.5 and an own Q2_0 file on Strata, 5090): every step of the memory slider but
+// the saved one read "cannot say yet", because a staged launch of a row with its experts in system
+// memory has no resident estimate. The preview now carries the daemon's fit of that launch.
+describe('a staged memory of a Strata row is judged by the fit the preview carries', () => {
+  it('draws the staged fit, says it fits, and stays unknown only where the preview carries none', async () => {
+    const windows = await loadScenario('windows');
+    if (windows.preview === null) throw new Error('the windows scenario has no preview');
+    const row = { fit: { verdict: 'system_memory' as const, split: { weights_gpu_mib: 20_000, weights_ram_mib: 30_000, kv_mib: 500, projector_mib: 0, overhead_mib: 2_000 } } };
+    const staged = { ...windows.preview, estimate: { ...windows.preview.estimate, total_mib: null }, verdict: { state: 'unknown' as const }, fit: { verdict: 'system_memory' as const, split: { weights_gpu_mib: 20_000, weights_ram_mib: 30_000, kv_mib: 3_300, projector_mib: 0, overhead_mib: 2_000 }, commit_tight: null, reserve_short: null } };
+    const plan = needOf(true, staged, row);
+    expect(plan).toEqual({ cardMib: 25_300, ramMib: 30_000, verdict: 'system' });
+    const rail = railOf(staged, { plan, card: null, ramModelMib: 0, staging: true });
+    expect(rail.modelMib).toBe(25_300);
+    for (const language of ['de', 'en'] as const) {
+      const words = verdictWords(rail, createI18n(language));
+      expect(words.state).toBe('half');
+      expect(words.reason).toBeNull();
+    }
+    expect(needOf(true, { ...staged, fit: null }, row as unknown as Pick<ModelRow, 'fit'>)).toBeNull();
+    expect(needOf(false, staged, row as unknown as Pick<ModelRow, 'fit'>)).toEqual({ cardMib: 22_500, ramMib: 30_000, verdict: 'system' });
   });
 });

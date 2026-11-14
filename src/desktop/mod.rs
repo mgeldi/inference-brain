@@ -157,6 +157,7 @@ pub(crate) mod manual_start;
 pub(crate) mod open;
 pub(crate) mod pair_setup;
 pub(crate) mod poller;
+pub(crate) mod preview_fit;
 pub(crate) mod product_link;
 pub(crate) mod revive;
 pub(crate) mod route;
@@ -302,6 +303,8 @@ mod preview_cache_tests;
 mod preview_core_tests;
 #[cfg(test)]
 mod preview_costs_tests;
+#[cfg(test)]
+mod preview_fit_tests;
 #[cfg(test)]
 mod preview_hybrid_tests;
 #[cfg(test)]

@@ -20,6 +20,7 @@
 // types and no projector, so its figures are the plain ones; a real row's come from the library.
 import { z } from 'zod';
 import { MIB_PER_GIB } from '../lib/size';
+import { FitSchema } from './fit';
 
 // --- the document -------------------------------------------------------------------------------
 
@@ -186,6 +187,12 @@ export const ProfilePreviewSchema = z.object({
    * neither show nor change them. Absent from an older core's answer.
    */
   untyped_args: list(text),
+  /**
+   * The daemon's fit of this launch (`preview_fit`): the parts its engine's rule places and the
+   * verdict, what a launch the estimate says nothing about (experts in system memory) is judged by.
+   * Absent from an older core's answer and where the rule has nothing to place.
+   */
+  fit: maybe(FitSchema),
 });
 
 /** One staged knob edit, as the window sends it: the field as the catalog names it, and the word. */

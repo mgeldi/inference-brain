@@ -226,7 +226,14 @@ pub(crate) fn fit_machine(memory: &MemoryFacts) -> FitMachineDto {
 /// them, and the parts. A row the supervisor worked no parts out for — nothing to place, no rule
 /// that judges this launch — is `unknown` and carries no split.
 pub(crate) fn row_fit(row: &ModelRowDto, memory: &MemoryFacts) -> FitDto {
-    let (split, verdict, commit_tight, reserve_short) = match row.fit_launch {
+    launch_fit(row.fit_launch, memory)
+}
+
+/// The `fit` of one launch's parts against `memory`: what [`row_fit`] answers for a published row,
+/// and what the window's preview answers for a launch that is only staged (a new memory size on
+/// the slider), so the two never judge one launch by two rules.
+pub(crate) fn launch_fit(launch: Option<FitLaunch>, memory: &MemoryFacts) -> FitDto {
+    let (split, verdict, commit_tight, reserve_short) = match launch {
         None => (None, FitVerdict::Unknown, None, None),
         Some(FitLaunch { split, rule }) => (
             Some(rules::placed(rule, split, memory)),

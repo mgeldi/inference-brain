@@ -14,7 +14,7 @@ import { runningContext } from './context';
 import { ceilingOf, checkExact, exactEntryOf, type ExactEntry } from './exact';
 import { bookOf, identityOf, savedIdentity, type IdentityState } from './identity';
 import { KNOB, type Availability } from './knobs';
-import { planOf, railOf, type RailModel } from './rail';
+import { needOf, railOf, type RailModel } from './rail';
 import type { Reading } from './reading';
 import { followersOf, memoryNoteOf, shownOf, type Follower, type MemoryNote } from './shown';
 import { isRunning, restartOf, savesConversation, type Restart } from './restart';
@@ -189,8 +189,10 @@ export function useModelDetail(row: ModelRow): ModelDetail {
   const restarts = launchDirty || identity.alias !== null;
   const dirty = launchDirty || identity.name !== null || identity.alias !== null || held;
 
-  // The served need is the saved row's: a staged edit is a launch the daemon has not judged.
-  const plan = useMemo(() => (staging ? null : planOf(row)), [staging, row]);
+  // The served need is the saved row's; a staged edit is the launch the preview's own fit judged
+  // (`preview_fit`, the daemon's rule for the same row), so every step of the memory slider of a
+  // launch the estimate says nothing about (experts in system memory) is judged, not only the saved one.
+  const plan = useMemo(() => needOf(staging, shown, row), [staging, shown, row]);
   // What is in use is read off the live dashboard, so the rail follows the card while the page is open,
   // and from the same figures the sidebar meter reads (`gpuMemoryOf`, the host's use): one value a figure.
   const meter = dashboard === null ? null : gpuMemoryOf(dashboard);

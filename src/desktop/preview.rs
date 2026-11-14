@@ -585,6 +585,12 @@ pub struct ProfilePreview {
     /// document when there are none, so a document written without the field is the same document.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub untyped_args: Vec<String>,
+    /// The daemon's fit of this launch (`fit` of a `/models` row, `preview_fit`): the parts the
+    /// engine's rule places and the verdict on them. What the window judges a launch by where the
+    /// estimate says nothing (a launch that keeps experts in system memory). Absent when the rule
+    /// has nothing to place.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) fit: Option<crate::protocol::models::FitDto>,
 }
 
 /// The system memory as the caller measured it.
@@ -964,6 +970,13 @@ fn assemble(parts: &Built<'_>) -> ProfilePreview {
         lift_required: argv_diff(parts),
         identity_change: identity(parts),
         untyped_args: untyped::untyped_args(parts.plan.spec(), &parts.lifted.row.args),
+        fit: super::preview_fit::staged_fit(
+            parts.after,
+            parts.row,
+            &parts.plan,
+            parts.facts.as_ref(),
+            &machine,
+        ),
     }
 }
 

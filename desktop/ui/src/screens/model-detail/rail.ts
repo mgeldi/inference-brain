@@ -78,6 +78,17 @@ export function planOf(row: Pick<ModelRow, 'fit'>): RailPlan | null {
   return { cardMib: parts.onCard, ramMib: parts.inMemory, verdict: fit.verdict === 'gpu' ? 'gpu' : 'system' };
 }
 
+/**
+ * The need the rail draws where the estimate says nothing: the saved row's served need, and for a
+ * staged edit the fit the preview worked out for that launch (`preview_fit`, the daemon's rule), so
+ * every step of the memory slider of a launch with experts in system memory is judged.
+ */
+export function needOf(staging: boolean, preview: { readonly fit: ModelRow['fit'] } | null, row: Pick<ModelRow, 'fit'>): RailPlan | null {
+  if (!staging) return planOf(row);
+  const fit = preview?.fit ?? null;
+  return fit === null ? null : planOf({ fit });
+}
+
 /** What the rail is told beside the preview, from the live dashboard: the row's served need and what is in use now. */
 export interface RailContext {
   readonly plan: RailPlan | null;
