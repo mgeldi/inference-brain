@@ -170,7 +170,7 @@ describe('the memory, the place and the download', () => {
 
   it('says the files are in the models folder already, whole or in part', () => {
     expect(downloadWords(de, { ...top(), download_bytes: 0, download_seconds: 0, found_bytes: 105_367_159_157 })).toBe(
-      'Keiner · die Dateien liegen schon im Modellordner',
+      'Keiner · Dateien schon im Modellordner',
     );
     const part = downloadWords(en, { ...top(), download_bytes: 5_000_000, download_seconds: 40, found_bytes: 17_000_000_000 }) ?? '';
     expect(part).toContain('already in the models folder');
