@@ -3,6 +3,7 @@
 // pack its engine starts from (`service::strata_own`) or says why Strata cannot run the file. Pure, no
 // words.
 import type { JsonValue, ModelDraft, ProductSnapshot } from '../../api';
+import { holderOf } from './addModel';
 
 type CatalogSummary = ProductSnapshot['catalog']['models'][number];
 
@@ -19,6 +20,25 @@ export function finishDraft(row: CatalogSummary): ModelDraft {
     // The catalog's own row, as JSON: the fields the window was given are what it sends back.
     fields: row.fields as JsonValue,
   };
+}
+
+/**
+ * What a failed finish says: Strata's refusal, the card that already holds the file (`model_file_taken`,
+ * as when an older build left a second row on the same file), or the job's own words. "Details are in
+ * the logs" only where the job gave no words: the add's log holds the preparation, not the refusal.
+ */
+export type FinishFailure =
+  | { readonly kind: 'strata'; readonly reason: StrataRefusal; readonly architecture: string }
+  | { readonly kind: 'taken'; readonly holder: string }
+  | { readonly kind: 'words'; readonly words: string }
+  | { readonly kind: 'logs' };
+
+export function finishFailureOf(result: unknown, words: string): FinishFailure {
+  const strata = strataRefusalOf(result);
+  if (strata !== null) return { kind: 'strata', ...strata };
+  const holder = holderOf(result);
+  if (holder !== null) return { kind: 'taken', holder };
+  return words.trim() === '' ? { kind: 'logs' } : { kind: 'words', words };
 }
 
 /** Why Strata cannot run a file it was given (`strata_cannot_run`): its own path or another architecture. */

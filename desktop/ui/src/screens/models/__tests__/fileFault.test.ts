@@ -4,7 +4,7 @@ import type { ModelRow } from '../../../api';
 import { createI18n } from '../../../i18n';
 import { headStartOf } from '../../model-detail/headStart';
 import { faultOf, holderOf } from '../addModel';
-import { finishDraft, strataRefusalOf } from '../finishSetup';
+import { finishDraft, finishFailureOf, strataRefusalOf } from '../finishSetup';
 import { fitOf, type Machine } from '../fit';
 import { refusalWords } from '../loadModel';
 import { readinessOf } from '../pick';
@@ -98,6 +98,20 @@ describe('a Strata card finished in one press', () => {
       const i18n = createI18n(language);
       expect(i18n.t('models.addSheet.strata.architecture', { architecture: 'qwen35' })).toContain('qwen35');
       expect(i18n.t('models.action.finishSetup')).not.toBe('models.action.finishSetup');
+    }
+  });
+
+  // Found natively: a finish refused because another card holds the file said "the preparation did
+  // not succeed, see the logs", while the pack had been written and the log ended in "OK".
+  it('says why a finish failed instead of pointing at the logs whenever the job gave a reason', () => {
+    expect(finishFailureOf({ error_code: 'model_file_taken', model: 'own-q2' }, 'C:/m/q.gguf is already the model `own-q2`')).toEqual({ kind: 'taken', holder: 'own-q2' });
+    expect(finishFailureOf({ error_code: 'strata_cannot_run', reason: 'architecture', architecture: 'llama' }, 'x')).toEqual({ kind: 'strata', reason: 'architecture', architecture: 'llama' });
+    expect(finishFailureOf({ error_code: 'other' }, 'the catalog changed')).toEqual({ kind: 'words', words: 'the catalog changed' });
+    expect(finishFailureOf(null, ' ')).toEqual({ kind: 'logs' });
+    for (const language of ['de', 'en'] as const) {
+      const i18n = createI18n(language);
+      expect(i18n.t('models.finish.taken', { holder: 'Own Q2' })).toContain('Own Q2');
+      expect(i18n.t('models.finish.failedWords', { reason: 'the catalog changed' })).toContain('the catalog changed');
     }
   });
 });

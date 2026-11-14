@@ -315,6 +315,8 @@ export const en = {
       done: '{model} is set up and starts now',
       failed: 'Setup of {model} not finished',
       failedWhy: 'The preparation did not succeed. Details are in the logs.',
+      failedWords: 'Not set up: {reason}',
+      taken: 'The file is already the model of “{holder}”. Open that card and start it there; this one is not needed for it.',
     },
     download: {
       label: 'Downloading',

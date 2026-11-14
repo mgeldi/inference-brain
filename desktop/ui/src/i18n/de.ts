@@ -314,6 +314,8 @@ export const de: Catalog = {
       done: '{model} ist eingerichtet und startet jetzt',
       failed: 'Einrichtung von {model} nicht abgeschlossen',
       failedWhy: 'Die Vorbereitung ist nicht gelungen. Details stehen in den Logs.',
+      failedWords: 'Nicht eingerichtet: {reason}',
+      taken: 'Die Datei ist schon das Modell von „{holder}“. Diese Karte öffnen und dort starten; diese hier wird dafür nicht gebraucht.',
     },
     download: {
       label: 'Lädt herunter',

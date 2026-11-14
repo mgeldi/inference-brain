@@ -6,7 +6,8 @@ import { useAppState, useStore } from '../../app/AppContext';
 import { Button } from '../../components/ui/Button';
 import { StatusPill } from '../../components/state/StatusPill';
 import { useI18n } from '../../i18n/react';
-import { finishDraft, strataRefusalOf } from './finishSetup';
+import type { MessageKey } from '../../i18n';
+import { finishDraft, finishFailureOf } from './finishSetup';
 import type { ModelItem } from './items';
 import { useRunAction } from './jobs';
 import { engineOf, type RowAction } from './words';
@@ -63,12 +64,22 @@ export function RowActionView({ item, action, busy, onLoad, onSetUp }: RowAction
   }
 }
 
+/** The toast's description for each way a finish fails. */
+const FAILURE_WORDS = {
+  own_path: 'models.addSheet.strata.own_path',
+  architecture: 'models.addSheet.strata.architecture',
+  taken: 'models.finish.taken',
+  words: 'models.finish.failedWords',
+  logs: 'models.finish.failedWhy',
+} as const satisfies Record<string, MessageKey>;
+
 /** "Finish setup" of a Strata card without its pack: the add again, which prepares the pack. */
 function FinishSetup({ item }: { readonly item: ModelItem }) {
   const { t } = useI18n();
   const run = useRunAction();
   const store = useStore();
-  const row = useAppState((state) => state.product?.catalog.models.find((model) => model.key === item.key));
+  const models = useAppState((state) => state.product?.catalog.models) ?? [];
+  const row = models.find((model) => model.key === item.key);
   const [busy, setBusy] = useState(false);
   const label = busy ? t('models.action.finishing') : t('models.action.finishSetup');
   const finish = async (): Promise<void> => {
@@ -76,18 +87,26 @@ function FinishSetup({ item }: { readonly item: ModelItem }) {
     setBusy(true);
     const outcome = await run({ action: 'register_model', draft: finishDraft(row) });
     setBusy(false);
-    const refusal = outcome.ok ? null : strataRefusalOf(outcome.result);
+    if (outcome.ok) {
+      store.dispatch({ kind: 'toast', toast: { kind: 'good', title: 'models.finish.done', values: { model: item.name } } });
+      return;
+    }
+    const failure = finishFailureOf(outcome.result, outcome.words);
+    const holder = failure.kind === 'taken' ? (models.find((model) => model.key === failure.holder)?.display_name ?? failure.holder) : '';
     store.dispatch({
       kind: 'toast',
-      toast: outcome.ok
-        ? { kind: 'good', title: 'models.finish.done', values: { model: item.name } }
-        : {
-            kind: 'bad',
-            title: 'models.finish.failed',
-            description: refusal === null ? 'models.finish.failedWhy' : refusal.reason === 'own_path' ? 'models.addSheet.strata.own_path' : 'models.addSheet.strata.architecture',
-            values: { model: item.name, architecture: refusal?.architecture ?? '' },
-            ...(refusal === null ? { action: 'openLogs' as const } : {}),
-          },
+      toast: {
+        kind: 'bad',
+        title: 'models.finish.failed',
+        description: FAILURE_WORDS[failure.kind === 'strata' ? failure.reason : failure.kind],
+        values: {
+          model: item.name,
+          architecture: failure.kind === 'strata' ? failure.architecture : '',
+          holder,
+          reason: failure.kind === 'words' ? failure.words : '',
+        },
+        ...(failure.kind === 'logs' ? { action: 'openLogs' as const } : {}),
+      },
     });
   };
   return (
