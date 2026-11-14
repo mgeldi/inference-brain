@@ -73,6 +73,56 @@ fn the_log_a_setup_job_names_exists_once_the_setup_has_begun() {
     );
 }
 
+/// A door that reads this service's facts and refuses every job it is asked to queue, as a setup
+/// whose download cannot start does.
+struct Refusing(ProductSnapshot);
+
+impl SetupDoor for Refusing {
+    fn queue(&self, _action: ProductAction) -> Result<JobId, SetupError> {
+        Err(SetupError::AlreadyRunning)
+    }
+    fn register(&self, _draft: &ModelDraft) -> Result<String, SetupError> {
+        Err(SetupError::AlreadyRunning)
+    }
+    fn job(&self, _id: &str) -> Option<JobSnapshot> {
+        None
+    }
+    fn cancel(&self, _id: &str) {}
+    fn facts(&self) -> ProductSnapshot {
+        self.0.clone()
+    }
+    fn serving(&self) -> Option<String> {
+        None
+    }
+    fn serving_draft_layers(&self) -> Option<bool> {
+        None
+    }
+    fn pause(&self) {}
+}
+
+#[test]
+fn the_log_of_a_setup_that_fails_says_why() {
+    // The window says "Details stehen in den Logs"; the log said only that the setup had started.
+    let temp = TempDir::new("driver-log-failed");
+    let service = service_in(&temp);
+    let resolved = service.resolve_pair(&request()).expect("a shipped pair");
+
+    let id = service
+        .start_pair_setup(Arc::new(Refusing(service.snapshot())), resolved)
+        .expect("the chain is started");
+
+    wait_until("the job ends", PATIENCE, || {
+        service
+            .job(&id)
+            .is_some_and(|job| job.status == JobStatus::Failed)
+    });
+    let job = service.job(&id).expect("the job");
+    let error = job.error.expect("a failed job names its error");
+    let log = std::fs::read_to_string(&job.log_path).expect("the log exists");
+    assert!(log.starts_with("== Setup started\n"), "{log}");
+    assert!(log.contains(&format!("Setup failed: {error}")), "{log}");
+}
+
 #[test]
 fn a_chain_that_panics_fails_its_job_and_the_next_setup_may_begin() {
     let temp = TempDir::new("driver-panic");

@@ -115,11 +115,16 @@ impl ProductService {
                 let unsettled = Unsettled::of(&handle);
                 handle.running(JobStage::Preflight, "Preparing the setup");
                 // The sub-jobs keep their own logs; this one is the setup's, created so that the path
-                // the job names exists. Best effort: a setup without a log still runs.
-                if let Ok(log) = ToolLog::open(&handle) {
+                // the job names exists, and it says why the setup failed: the window's failure
+                // sentence sends the person to the logs. Best effort: a setup without a log still runs.
+                let log = ToolLog::open(&handle).ok();
+                if let Some(log) = &log {
                     log.note("Setup started");
                 }
                 let result = run_setup(door.as_ref(), &resolved, &handle);
+                if let (Some(log), Err(error)) = (&log, &result) {
+                    log.note(&format!("Setup failed: {error}"));
+                }
                 unsettled.settled();
                 service.settle(&handle, result);
             });
