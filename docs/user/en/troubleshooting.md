@@ -1,0 +1,147 @@
+# Troubleshooting
+
+Most messages in the app say what happened and the one next step. "Details are in the logs" means
+the full reason is in the log files ([below](#where-the-logs-are)).
+
+## A download or setup was interrupted
+
+Nothing is lost when the app closes, the network drops or you cancel an engine install:
+
+- **A model download** keeps the part that came in. On **Models** an "Interrupted download" shows
+  **"Continue"** (picks up where it stopped) and **"Discard"** (deletes the partial file).
+- **A one-button setup** keeps the files that came in whole. On **Models**, "Suitable for this PC",
+  press **"Continue"** for that model.
+- **An engine install** keeps what was downloaded; installing again continues where it stopped.
+- **"Cancel setup"** is different: it deletes what was newly downloaded on purpose.
+
+If the checksum of a download does not match, the file is deleted and nothing is added. Try again
+later; a damaged transfer is the usual cause.
+
+## A model does not fit
+
+When you start a model that does not fit, a dialog opens before anything is stopped: "… does not
+quite fit right now" (other programs use the memory it needs) or "… does not fit this PC". The
+model that runs keeps running. The dialog offers the ways out that work here:
+
+- **"Start with … instead of … memory"**: a smaller memory (context). The model forgets sooner;
+  nothing else changes, and you can raise it again later.
+- **"Move part of the model to system memory"**: it runs, but slower.
+- **"Ask … to free memory first"**: only when you set up a hook for another program (Settings,
+  Expert, "Hooks before start").
+- **"Start anyway"**: may stop with "out of memory" or push other apps off the card.
+
+To fix it for good, lower the memory (context) on the [model's page](model-page.md) until the
+estimate says "Fits", or choose a smaller version (quant) of the model. Close programs that use the
+graphics card a lot (games, video editing) before you start a large model.
+
+In the setup, "The memory check stopped the start. A smaller memory (context) helps." comes with
+the button "Lower the memory".
+
+## The screen flickers or stutters while a model runs
+
+Windows, your browser and the model share the graphics card. When the model fills the card to the
+last megabyte, Windows has no room left to draw the screen, and the picture can flicker, stutter or
+go black for a moment.
+
+The setup therefore leaves a **reserve** of graphics memory free for the screen and the browser:
+for the Strata models it sets up, about a twelfth of the card (about 2.7 GB on a 32 GB card), and
+4 GB for Edge0. What helps:
+
+1. **Lower the memory (context)** of the model on its page. That frees graphics memory for any
+   engine.
+2. **Close programs that use the graphics card**, such as games or video players, while a large
+   model runs.
+3. **For a Strata model**, Models may show "Reserve for screen and browser: … MiB stated, the setup
+   uses … MiB." Then the model leaves less free than the setup would. Raise it on the model's page,
+   Expert, "Raw arguments": the value after `--vram-reserve-mib` is the reserve in MiB. Use at
+   least the figure the message names. A larger reserve leaves less room for the model's memory.
+
+## Port 8081 is in use
+
+"Port 8081 is already used by another program on this PC." means another program took the address
+Inference Brain answers on. Either close that program, or choose another port: switch Settings to
+"Expert", open "Gateway", change "Port". Then give your apps the new address (Start shows it).
+
+## The background service does not answer
+
+The banner "The background service (daemon) is not answering" means the part of Inference Brain
+that runs the models does not respond. Press **"Try again"**. If it stays, "Open logs" and look at
+`daemon-start.log` (why it did not start) and `daemon-last-words.txt` (why it stopped).
+
+"Another Inference Brain owns the daemon" at the start means an earlier copy is still running.
+Quit it from its notification-area icon, or end it in Task Manager, then start again.
+
+## A model stopped or did not start
+
+"The model stopped unexpectedly and stayed stopped." or "The model did not start." on Start: press
+**"Why?"** for the reason the engine gave, or "Open logs". Common causes: the engine is missing
+(install it under Engines), the model file was moved (choose it again from the card's menu), or the
+graphics card ran out of memory (see [a model does not fit](#a-model-does-not-fit)).
+
+## The test on Start fails
+
+- "The model reached the test's 128-token limit without a visible answer": the model spent the test
+  thinking. Set "Thinking" to "Off" or "Short" on its page and test again. Apps are not limited to
+  128 tokens.
+- "The background service did not accept the key of this test": restart the background service.
+  After a new key, Settings, "Connection" offers "Restart now"; otherwise quit Inference Brain from
+  its notification-area icon and open it again.
+- "The key for apps was not found in the system key store": restarting the background service the
+  same way creates a new one; give it to your apps.
+
+## An app is turned away
+
+"An app was turned away: it sent no valid key" in "Recent": the app's key is wrong or old. Copy the
+key again from Start and enter it in the app. After "Generate new …" every app needs the new key.
+
+## An engine does not install
+
+The message names the cause and the next step, for example:
+
+- "The download was interrupted. Check the internet connection and try again; it continues where it
+  stopped."
+- "Not enough disk space. Free some space and try again."
+- "The NVIDIA driver … is too old for Strata. It needs … or newer. Update the driver and try again."
+- "A model runs on this engine right now. Stop the model, then install again."
+
+## "Page file too small."
+
+Windows may not be allowed to grow its page file far enough for a large model. Open Windows
+Settings, System, About, "Advanced system settings", Performance "Settings", "Advanced", "Virtual
+memory", "Change", and tick "Automatically manage paging file size for all drives". Or choose a
+smaller model.
+
+## Where the logs are
+
+On Windows: `%LOCALAPPDATA%\InferenceBrain\logs`. Open the folder with:
+
+- the menu at the top left of the sidebar, "Open logs";
+- the notification-area icon, "Open logs";
+- Activity, "Logs", "Open logs".
+
+The files that matter most:
+
+| File | What it holds |
+| --- | --- |
+| `desktop.log` | What the window and the notification-area icon did, and errors they met. |
+| `daemon-start.log` | Why the background service did not start. |
+| `daemon-last-words.txt` | Why the background service stopped after it ran. |
+| `jobs\<name>.log` | What an engine install wrote. |
+
+The background service's own lines, including the engines' output, are also in Activity, "Logs".
+Logs can contain the text of your prompts: keep them private.
+
+## Make a diagnostic package
+
+For a bug report, make one ZIP file with everything that helps:
+
+1. Settings, "Diagnostics", "Diagnostic package".
+2. Tick "Include the logs" if the problem shows in the logs (usually yes). Tick "Include the
+   request history" only if the recipient may see which calls apps made.
+3. Press **"Create package …"** and choose a folder. The line "Saved to" shows where the file is,
+   with "Copy path".
+4. Look through the package before you share it: known secrets are removed, but a log can hold text
+   the scrubber does not know.
+
+The package is never uploaded. Send it the way you were asked to (for example attached to an issue
+on the project page).
