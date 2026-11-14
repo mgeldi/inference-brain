@@ -4,7 +4,7 @@
 //! with success when given a filter that matches nothing and with failure on an unknown flag.
 
 use super::super::{PersistedState, ProductService, storage};
-use super::{Interpreter, PrepareError, Prepared, REMOVED, environment, marker_of, prepare};
+use super::{Interpreter, PrepareError, REMOVED, environment, marker_of, prepare};
 use crate::product::fetch::range_server_tests::{Behavior, RangeServer};
 use crate::product::gguf_py::{Pinned, UseSource};
 use crate::product::jobs::{JobHandle, JobStore};
@@ -48,6 +48,7 @@ impl Fixture {
             makes: self.work().join(makes),
             optional: false,
             gguf_py: true,
+            download_bytes: None,
         }
     }
 
@@ -167,13 +168,11 @@ fn a_failing_optional_step_leaves_the_model_ready_without_it_and_the_rest() {
     )
     .expect("an optional failure is no error");
     assert_eq!(
-        prepared,
-        Prepared {
-            ran: 0,
-            skipped: 1,
-            left_out: 2
-        }
+        (prepared.ran, prepared.skipped, prepared.left_out),
+        (0, 1, 2)
     );
+    let why = prepared.why.expect("why the optional step failed");
+    assert!(why.starts_with("tools/mtp_fetch.py: "), "{why}");
     assert!(!marker_of(&fixture.work().join("mtp/a")).exists());
 }
 

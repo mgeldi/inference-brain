@@ -40,6 +40,11 @@ pub struct SetupProgress {
     /// The version of the engine once the chain knows it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub engine_version: Option<String>,
+    /// An optional step of the model's preparation failed (Strata's draft layers): its tool and
+    /// its own words, raw. The model is ready without it; the window says so, and that the setup
+    /// can be pressed again.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub optional_failed: Option<String>,
 }
 
 /// The three parts, in the order they run.
@@ -120,6 +125,7 @@ impl SetupProgress {
             start: PartState::Waiting,
             model_key: None,
             engine_version: None,
+            optional_failed: None,
         }
     }
 

@@ -121,7 +121,7 @@ pub(crate) use candidate::PrepareNeed;
 pub(crate) use chain::run as run_setup;
 pub(crate) use library::Library;
 pub(crate) use offer::Offer;
-pub(crate) use prepared::{ExpandError, Run, places, runs};
+pub(crate) use prepared::{ExpandError, Run, marker_of, places, runs, step_done};
 pub use progress::{
     FailBecause, PairSetupRequest, PartState, SetupPart, SetupProgress, SkipBecause,
 };

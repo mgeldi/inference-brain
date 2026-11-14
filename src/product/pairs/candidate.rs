@@ -95,6 +95,11 @@ pub(crate) struct CandidatePrepare {
     /// at the start (Strata's draft layers, `backends::strata_mtp`). Optional steps come last.
     #[serde(default)]
     pub(crate) optional: bool,
+    /// What the step fetches from the network, in bytes, where the curator states it (Strata's
+    /// `mtp_fetch.py`): what an upgrade that runs this step says it downloads, and the whole of the
+    /// bar the step's progress is shown on (the bytes below the folder of its `makes`).
+    #[serde(default)]
+    pub(crate) download_bytes: Option<u64>,
 }
 
 /// Something a preparation tool needs beside the engine's runtime.

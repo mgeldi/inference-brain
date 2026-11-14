@@ -166,6 +166,16 @@ pub enum PairCaution {
     CommitTight { needs_mib: u64, free_mib: u64 },
 }
 
+/// What the setup of a pair whose model is here would still add (`Pair::upgrade`).
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PairUpgrade {
+    /// The catalog key of the row it brings up to date.
+    pub key: String,
+    /// What its steps not done fetch, in bytes (`CandidatePrepare::download_bytes`); `0` when they
+    /// state none.
+    pub download_bytes: u64,
+}
+
 /// One model with one engine, as the window shows it.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Pair {
@@ -186,8 +196,13 @@ pub struct Pair {
     pub quant: String,
     pub licence: String,
     pub size_bytes: Option<u64>,
-    /// The catalog key of an available row of this repo and file; then nothing is downloaded.
+    /// The catalog key of an available row of this repo and file; then the model is downloaded no
+    /// more (`upgrade` says what its setup would still add).
     pub already_here: Option<String>,
+    /// The model is here, set up and usable, and its setup would add what the candidate states now
+    /// and the row lacks (Swift's draft layers): the row and the bytes the steps not done fetch.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub upgrade: Option<PairUpgrade>,
     pub quality: QualityTier,
     pub purposes: Vec<Purpose>,
     /// Absent for a manual pair: it is not judged.

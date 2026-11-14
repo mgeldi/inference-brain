@@ -76,13 +76,18 @@ impl World<'_> {
     }
 
     /// The key of an available catalog row that is this candidate's model: nothing to download.
-    /// A product row the candidate has moved past (`upgrade::behind`) is not: its setup is offered
-    /// again, and adds what the row lacks.
     pub(crate) fn already_here(&self, offer: &Offer) -> Option<String> {
+        row_of(self.models, offer)
+    }
+
+    /// What the setup would still add to the row of [`Self::already_here`]: a product row the
+    /// candidate has moved past (`upgrade::behind`) stays set up and usable, and its setup adds
+    /// what it lacks.
+    pub(crate) fn upgrade(&self, offer: &Offer) -> Option<super::types::PairUpgrade> {
         let key = row_of(self.models, offer)?;
-        let behind =
-            (self.models.iter()).any(|row| row.key == key && super::upgrade::behind(row, offer));
-        (!behind).then_some(key)
+        (self.models.iter())
+            .find(|row| row.key == key)
+            .and_then(|row| super::upgrade::upgrade_of(row, offer))
     }
 }
 

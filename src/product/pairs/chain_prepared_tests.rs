@@ -392,3 +392,33 @@ fn a_row_the_candidate_moved_past_is_prepared_again_and_gets_what_it_lacks() {
     assert!(door.registered().is_empty(), "no second row");
     assert_eq!(progress.model, PartState::Done);
 }
+
+/// An optional step that failed during the upgrade is kept in the progress with its words, and the
+/// model that runs is not restarted for a line that brings nothing new.
+#[test]
+fn a_failed_optional_step_is_said_and_restarts_nothing() {
+    let temp = TempDir::new("pairs-chain-prepared-optional");
+    let mut facts = with_engine(&temp);
+    put_files(&facts, &[FILE, "draft.gguf"]);
+    facts
+        .catalog
+        .models
+        .push(crate::product::types::ModelSummary {
+            backend: "strata".to_owned(),
+            fields: json!({ "args": [] }),
+            ..super::synthetic::catalog_row("example-prepared", REPO, FILE, true)
+        });
+    let words = "tools/mtp_pack.py: llama.cpp's gguf-py was not found";
+    let rest = vec![
+        Reply::done(json!({ "ran": 0, "skipped": 1, "left_out": 1, "optional_failed": words })),
+        Reply::done(json!({})),
+    ];
+    let door = Scripted::new(facts, rest).serving_model("example-prepared");
+
+    let (result, progress) = drive(&door, &prepared());
+
+    assert!(result.is_ok(), "{result:?}");
+    assert_eq!(door.names(), ["prepare_model", "edit_model"]);
+    assert_eq!(progress.optional_failed.as_deref(), Some(words));
+    assert_eq!(progress.model, PartState::Done);
+}

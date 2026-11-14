@@ -23,7 +23,9 @@ use crate::product::pairs::prepared::{places, row_fields};
 use crate::product::pairs::progress::{FailBecause, PartState, SetupPart};
 use crate::product::pairs::upgrade::{merged_args, row_args};
 use crate::product::service::hf::model_target;
-use crate::product::types::{ModelDraft, ModelSummary, ProductAction, ProductSnapshot};
+use crate::product::types::{
+    JobSnapshot, ModelDraft, ModelSummary, ProductAction, ProductSnapshot,
+};
 use serde_json::json;
 
 impl Chain<'_> {
@@ -55,7 +57,8 @@ impl Chain<'_> {
                 pair,
                 runtime: runtime.to_owned(),
             };
-            self.sub(SetupPart::Model, FailBecause::Prepare, action)?;
+            let job = self.sub(SetupPart::Model, FailBecause::Prepare, action)?;
+            self.note_optional(&job);
         }
         let key = self.register_prepared(&facts, runtime)?;
         self.progress.model_key = Some(key.clone());
@@ -78,7 +81,8 @@ impl Chain<'_> {
             pair: offer.id.clone(),
             runtime: runtime.to_owned(),
         };
-        self.sub(part, FailBecause::Prepare, action)?;
+        let job = self.sub(part, FailBecause::Prepare, action)?;
+        self.note_optional(&job);
         let model = model_target(&facts.paths, &offer.repo, &offer.file)
             .map_err(|error| self.fail(part, FailBecause::AddRow, error.to_string()))?;
         let card_mib = Pools::of(&Machine::of(&facts.hardware)).card_mib;
@@ -92,10 +96,20 @@ impl Chain<'_> {
                 fields: json!({ "args": args }),
             };
             self.sub(part, FailBecause::AddRow, action)?;
-            self.edited = true;
+            // A restart brings what the steps made; after a failed optional step it brings nothing.
+            self.edited = self.progress.optional_failed.is_none();
         }
         self.settle(part, PartState::Done);
         Ok(row.key)
+    }
+
+    /// What the preparation `job` says of an optional step that failed (`optional_failed` of its
+    /// result: the tool and its own words), kept in the progress for the window to say.
+    fn note_optional(&mut self, job: &JobSnapshot) {
+        self.progress.optional_failed = (job.result.as_ref())
+            .and_then(|result| result.get("optional_failed"))
+            .and_then(serde_json::Value::as_str)
+            .map(str::to_owned);
     }
 
     /// `file` of the candidate's repository in the models folder: left as it is when whole, else

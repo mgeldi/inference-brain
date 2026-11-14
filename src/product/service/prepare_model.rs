@@ -34,7 +34,8 @@ use crate::product::ProductPaths;
 use crate::product::archive::{ArchiveError, Env, Tool, ToolLog};
 use crate::product::gguf_py::{self, GgufPyError};
 use crate::product::jobs::JobHandle;
-use crate::product::pairs::{ExpandError, Offer, PrepareNeed, Run, places, runs};
+pub(super) use crate::product::pairs::marker_of;
+use crate::product::pairs::{ExpandError, Offer, PrepareNeed, Run, places, runs, step_done};
 use serde_json::json;
 use std::ffi::OsStr;
 use std::path::{Path, PathBuf};
@@ -142,8 +143,12 @@ impl ProductService {
         let done =
             prepare(&python, &plan.runtime_dir, &plan.work, &plan.runs, job).map_err(failed)?;
         let (ran, skipped, left) = (done.ran, done.skipped, done.left_out);
+        let mut result = json!({"ran": ran, "skipped": skipped, "left_out": left});
+        if let Some(why) = done.why {
+            result["optional_failed"] = why.into();
+        }
         Ok((
-            json!({"ran": ran, "skipped": skipped, "left_out": left}),
+            result,
             format!(
                 "Prepared the model: {ran} steps run, {skipped} already done, {left} optional left out"
             ),
@@ -263,12 +268,14 @@ pub(super) struct Interpreter<'a> {
 }
 
 /// What a preparation did: the steps it ran, the steps an earlier run had done, and the optional
-/// steps it left undone after one of them failed.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// steps it left undone after one of them failed, with why: the step's tool and, for a tool that
+/// failed, its own last words (`watch::tool_words`), raw.
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct Prepared {
     pub(super) ran: usize,
     pub(super) skipped: usize,
     pub(super) left_out: usize,
+    pub(super) why: Option<String>,
 }
 
 /// Runs the steps of `runs` in order with `python`. A required step stops the preparation when
@@ -290,10 +297,11 @@ pub(super) fn prepare(
         ran: 0,
         skipped: 0,
         left_out: 0,
+        why: None,
     };
     for (index, run) in runs.iter().enumerate() {
         let step = index + 1;
-        if run.makes.exists() && marker_of(&run.makes).exists() {
+        if step_done(&run.makes) {
             done.skipped += 1;
             continue;
         }
@@ -306,12 +314,23 @@ pub(super) fn prepare(
                     run.tool
                 ));
                 done.left_out = runs.len() - index;
+                done.why = Some(optional_words(run, &error, job));
                 break;
             }
             Err(error) => return Err(error),
         }
     }
     Ok(done)
+}
+
+/// Why the optional step `run` failed: its tool and the tool's own last words when it ran and
+/// failed, else the product's sentence.
+fn optional_words(run: &Run, error: &PrepareError, job: &JobHandle) -> String {
+    let words = matches!(error, PrepareError::Step { .. })
+        .then(|| watch::tool_words(&job.log_path()))
+        .flatten()
+        .unwrap_or_else(|| error.to_string());
+    format!("{}: {words}", run.tool)
 }
 
 /// Whether `error` is a cancel, which no optional step swallows.
@@ -357,12 +376,13 @@ fn run_step(
         timeout: STEP_DEADLINE,
         env: python.env,
     };
-    log.run_tool(&tool, job)
-        .map_err(|source| PrepareError::Step {
+    watch::while_fetching(run, job, || log.run_tool(&tool, job)).map_err(|source| {
+        PrepareError::Step {
             step,
             tool: run.tool.clone(),
             source,
-        })?;
+        }
+    })?;
     if !run.makes.exists() {
         return Err(PrepareError::MakesMissing {
             step,
@@ -372,13 +392,6 @@ fn run_step(
     }
     write_atomic(&marker, b"done\n", Mode::Private).map_err(files(&marker))?;
     Ok(())
-}
-
-/// The file that says the tool finished: `<makes>.done`.
-fn marker_of(makes: &Path) -> PathBuf {
-    let mut name = makes.as_os_str().to_owned();
-    name.push(".done");
-    PathBuf::from(name)
 }
 
 /// Removes what an earlier run left at `makes`: a file or tree that no marker vouches for.
@@ -409,6 +422,8 @@ fn tool_path(step: usize, runtime_dir: &Path, tool: &str) -> Result<PathBuf, Pre
         Err(outside())
     }
 }
+
+mod watch;
 
 #[cfg(test)]
 mod tests;

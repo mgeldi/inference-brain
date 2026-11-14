@@ -19,6 +19,8 @@ pub(crate) struct Run {
     pub(crate) optional: bool,
     /// The step imports llama.cpp's gguf-py, checked right before it starts.
     pub(crate) gguf_py: bool,
+    /// What the step fetches, in bytes, where the candidate states it (`CandidatePrepare`).
+    pub(crate) download_bytes: Option<u64>,
 }
 
 /// A placeholder that has no place, or a place that is not text.
@@ -145,6 +147,19 @@ pub(super) fn unknown_word(text: &str, extras: usize, field: &str) -> Option<Str
     }
 }
 
+/// Whether the step that makes `makes` is done: the file and its marker `<makes>.done`, which is
+/// written only after the tool succeeded and made the file (`service::prepare_model`).
+pub(crate) fn step_done(makes: &Path) -> bool {
+    makes.exists() && marker_of(makes).exists()
+}
+
+/// The marker of the step that makes `makes`: `<makes>.done`.
+pub(crate) fn marker_of(makes: &Path) -> PathBuf {
+    let mut name = makes.as_os_str().to_owned();
+    name.push(".done");
+    PathBuf::from(name)
+}
+
 /// The steps of `offer` with every argument and made file expanded.
 pub(crate) fn runs(offer: &Offer, places: &Places) -> Result<Vec<Run>, ExpandError> {
     offer
@@ -161,6 +176,7 @@ pub(crate) fn runs(offer: &Offer, places: &Places) -> Result<Vec<Run>, ExpandErr
                 makes: PathBuf::from(expand(&step.makes, places)?),
                 optional: step.optional,
                 gguf_py: step.needs.contains(&super::candidate::PrepareNeed::GgufPy),
+                download_bytes: step.download_bytes,
             })
         })
         .collect()

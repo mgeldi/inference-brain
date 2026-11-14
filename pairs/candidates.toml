@@ -722,6 +722,8 @@ tool = "tools/mtp_fetch.py"
 args = ["fetch", "--out", "{work}/mtp"]
 makes = "{work}/mtp/mtp-manifest.json"
 optional = true
+# The 31 tensors the tool fetches, as measured on 2026-11-12 (4.86 GiB).
+download_bytes = 5214301696
 
 [[candidate.prepare]]
 tool = "tools/mtp_pack.py"

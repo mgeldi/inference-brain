@@ -104,6 +104,7 @@ impl ProductService {
             makes: folder.join("vocab.json"),
             optional: false,
             gguf_py: false,
+            download_bytes: None,
         };
         let python = Interpreter {
             program: &registration.program,

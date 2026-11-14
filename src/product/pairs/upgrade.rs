@@ -10,8 +10,10 @@
 //! of a value the row states stays as it is. Start at [`behind`].
 
 use super::offer::Offer;
+use super::prepared::step_done;
+use super::types::PairUpgrade;
 use crate::product::types::ModelSummary;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 /// Whether `row` is the product's row of `offer` and lacks what the candidate states now.
 pub(crate) fn behind(row: &ModelSummary, offer: &Offer) -> bool {
@@ -36,6 +38,53 @@ pub(crate) fn behind(row: &ModelSummary, offer: &Offer) -> bool {
         }
     }
     false
+}
+
+/// What the setup of `row` would add, when it is the product's row of `offer` and `behind`: its key
+/// and the bytes of the steps not done (`CandidatePrepare::download_bytes`). The work folder is read
+/// off a place the row names below it; a row that names none counts every step that states bytes.
+pub(crate) fn upgrade_of(row: &ModelSummary, offer: &Offer) -> Option<PairUpgrade> {
+    if !behind(row, offer) {
+        return None;
+    }
+    let work = work_of(row, offer);
+    let download_bytes = (offer.prepare.iter())
+        .filter(|step| {
+            let makes =
+                (step.makes.strip_prefix("{work}/"))
+                    .zip(work.as_ref())
+                    .map(|(rest, work)| {
+                        rest.split('/')
+                            .fold(work.clone(), |path, part| path.join(part))
+                    });
+            !makes.is_some_and(|makes| step_done(&makes))
+        })
+        .filter_map(|step| step.download_bytes)
+        .sum();
+    Some(PairUpgrade {
+        key: row.key.clone(),
+        download_bytes,
+    })
+}
+
+/// The work folder of `row`: the value of an option whose template is `{work}/<rest>`, less `<rest>`.
+fn work_of(row: &ModelSummary, offer: &Offer) -> Option<PathBuf> {
+    let args = row_args(row);
+    offer.row_args.windows(2).find_map(|pair| {
+        let [option, template] = pair else {
+            return None;
+        };
+        let rest = template.strip_prefix("{work}/")?;
+        let at = args.iter().position(|arg| arg == option)?;
+        let mut path = PathBuf::from(args.get(at + 1)?);
+        for part in rest.split('/').rev() {
+            if path.file_name()? != part {
+                return None;
+            }
+            path.pop();
+        }
+        Some(path)
+    })
 }
 
 /// `now` with every option of `wanted` (the candidate's expanded row arguments) that it does not

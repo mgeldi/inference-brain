@@ -345,10 +345,11 @@ fn pair_of(
 ) -> Pair {
     let engine = world.engine(offer.backend);
     let already_here = world.already_here(offer);
-    let download_bytes = if already_here.is_some() {
-        0
-    } else {
-        offer.total_bytes().unwrap_or(0)
+    let upgrade = world.upgrade(offer);
+    let download_bytes = match (&already_here, &upgrade) {
+        (_, Some(upgrade)) => upgrade.download_bytes,
+        (Some(_), None) => 0,
+        (None, None) => offer.total_bytes().unwrap_or(0),
     };
     let needs = judge::needs(offer);
     let (placement, speed) = judged.unzip();
@@ -369,6 +370,7 @@ fn pair_of(
         licence: offer.licence.clone(),
         size_bytes: offer.total_bytes(),
         already_here,
+        upgrade,
         quality: offer.quality,
         purposes: offer.purposes.clone(),
         placement,

@@ -2,7 +2,7 @@
 //! 1.5 IQ3_S set up before its draft layers, or with draft layers whose folder is not there.
 
 use super::synthetic::{catalog_row, shipped_offer};
-use super::upgrade::{behind, merged_args, row_args};
+use super::upgrade::{behind, merged_args, row_args, upgrade_of};
 use crate::product::types::ModelSummary;
 use crate::testkit::TempDir;
 
@@ -95,4 +95,32 @@ fn a_candidate_that_prepares_nothing_has_no_row_behind() {
         ..catalog_row("qwen3-8b", &offer.repo, &offer.file, true)
     };
     assert!(!behind(&row, offer));
+}
+
+/// What the setup of a row that is behind would still fetch: the bytes of the steps not done,
+/// read in the work folder the row names, and nothing for a step whose file and marker are there.
+#[test]
+fn an_upgrade_counts_the_bytes_of_the_steps_not_done_only() {
+    let temp = TempDir::new("upgrade-bytes");
+    let work = temp.join("m.prepared");
+    let pack = work.join("pack").display().to_string();
+    let before = strings(&["--pack", &pack, "--spec", "4"]);
+    let offer = shipped_offer(SWIFT);
+    let row = swift_row(SWIFT, &before);
+    let fetch = offer
+        .prepare
+        .iter()
+        .find_map(|step| step.download_bytes)
+        .expect("the fetch states its bytes");
+    let upgrade = upgrade_of(&row, offer).expect("behind");
+    assert_eq!(
+        (upgrade.key.as_str(), upgrade.download_bytes),
+        (SWIFT, fetch)
+    );
+
+    std::fs::create_dir_all(work.join("mtp")).unwrap();
+    std::fs::write(work.join("mtp/mtp-manifest.json"), b"{}").unwrap();
+    std::fs::write(work.join("mtp/mtp-manifest.json.done"), b"done\n").unwrap();
+    assert_eq!(upgrade_of(&row, offer).map(|up| up.download_bytes), Some(0));
+    assert_eq!(upgrade_of(&swift_row("my-own", &before), offer), None);
 }
