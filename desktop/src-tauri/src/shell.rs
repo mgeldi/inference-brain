@@ -141,6 +141,21 @@ impl Shell {
         self.window_only.store(true, Ordering::SeqCst);
     }
 
+    /// Whether the icon exists: Windows may not have taken it yet (`tray_start`).
+    pub(crate) fn has_tray(&self) -> bool {
+        self.tray.get().is_some()
+    }
+
+    /// Whether the run has an icon a hidden window can be reached from: its own, or (beside the tray
+    /// app) the tray app's (`tray_start`).
+    pub(crate) fn icon(&self) -> crate::tray_start::Icon {
+        if self.has_tray() || self.window_only() {
+            crate::tray_start::Icon::Present
+        } else {
+            crate::tray_start::Icon::Missing
+        }
+    }
+
     pub(crate) fn set_tray(&self, tray: Arc<dyn TrayView>) {
         arm_once(&self.tray, tray, "the shell's tray");
     }
@@ -230,7 +245,8 @@ impl Shell {
     /// start at login (`--autostart`), which "Start at login" promises waits in the tray. A window
     /// beside the tray app has no tray to be "only" with: the window is all it is, so it is shown.
     pub(crate) fn present(&self, flags: &Flags) {
-        if (flags.no_window || flags.autostart) && !self.window_only() {
+        let unreachable = crate::tray_start::window_despite_flags(self.icon());
+        if (flags.no_window || flags.autostart) && !self.window_only() && !unreachable {
             self.window_never_shown();
         } else {
             self.show_main();

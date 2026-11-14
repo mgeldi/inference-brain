@@ -83,6 +83,7 @@ pub(crate) mod startup;
 pub(crate) mod text;
 pub(crate) mod told;
 pub(crate) mod tray;
+mod tray_start;
 pub(crate) mod webkit;
 pub(crate) mod webview;
 pub(crate) mod window;
@@ -108,6 +109,8 @@ mod startup_tests;
 mod text_tests;
 #[cfg(test)]
 mod told_tests;
+#[cfg(test)]
+mod tray_start_tests;
 #[cfg(test)]
 mod tray_tests;
 #[cfg(test)]
@@ -332,23 +335,63 @@ fn boot(handle: &AppHandle<Wry>, parts: &Parts) -> Result<(), Leave> {
     shell.set_core(core);
     // A window beside the tray app has no icon of its own: the tray app is the icon, and a second
     // one would be the same daemon twice in the panel.
-    if !shell.window_only() {
-        build_tray(handle, shell)?;
+    // An icon Windows does not take yet (os error 1460 while Explorer is busy) does not end the
+    // start: the window opens, a close minimises it, and the icon is asked again (`tray_start`).
+    if !shell.window_only()
+        && let Err(error) = build_tray(handle, shell)
+    {
+        let (title, body) = tray_start::missing_words(&error.to_string(), shell.language());
+        say!("inference-brain: {title}: {body}");
+        shell.notify(&title, &body);
+        ask_for_the_tray_again(handle, shell);
     }
     shell.start_background();
     shell.present(&parts.flags);
     Ok(())
 }
 
-/// The shell's tray, built from the state the core is in. A tray that cannot be built ends the run
-/// (`startup::tray_outcome`).
-fn build_tray(handle: &AppHandle<Wry>, shell: &Arc<Shell>) -> Result<(), Leave> {
-    let refused = |error: ShellError| startup::tray_outcome(&error, shell.language());
-    let state = shell.tray_state().map_err(refused)?;
-    let tray =
-        tray::build(handle, &state, shell.language(), &on_tray_click(shell)).map_err(refused)?;
+/// The shell's tray, built from the state the core is in.
+fn build_tray(handle: &AppHandle<Wry>, shell: &Arc<Shell>) -> Result<(), ShellError> {
+    let state = shell.tray_state()?;
+    let tray = tray::build(handle, &state, shell.language(), &on_tray_click(shell))?;
     shell.set_tray(Arc::new(tray));
     Ok(())
+}
+
+/// Asks for the icon again on a thread of its own, each attempt on the toolkit's main thread,
+/// until it is made or the run ends (`tray_start::keep_asking`).
+fn ask_for_the_tray_again(handle: &AppHandle<Wry>, shell: &Arc<Shell>) {
+    let (handle, shell) = (handle.clone(), Arc::downgrade(shell));
+    let spawned = std::thread::Builder::new()
+        .name("tray-again".to_owned())
+        .spawn(move || {
+            let mut make = || attempt_on_main(&handle, &shell);
+            let made = tray_start::keep_asking(&mut make, &mut std::thread::sleep, &|| {
+                shell.strong_count() > 0
+            });
+            let how = if made {
+                "made on a later attempt"
+            } else {
+                "not made; a close minimises the window"
+            };
+            say!("inference-brain: the tray icon was {how}");
+        });
+    if let Err(error) = spawned {
+        say!("inference-brain: the tray icon is not asked again: {error}");
+    }
+}
+
+/// One attempt at the icon, made on the main thread and waited for here.
+fn attempt_on_main(handle: &AppHandle<Wry>, shell: &std::sync::Weak<Shell>) -> bool {
+    let (answer, heard) = std::sync::mpsc::channel();
+    let (on_main, shell) = (handle.clone(), shell.clone());
+    let asked = handle.run_on_main_thread(move || {
+        let made = shell
+            .upgrade()
+            .is_some_and(|shell| shell.has_tray() || build_tray(&on_main, &shell).is_ok());
+        let _ = answer.send(made); // the asking thread may have ended: there is nobody to tell
+    });
+    asked.is_ok() && heard.recv().unwrap_or(false)
 }
 
 /// A run that does not go on: what this start began is stopped, the owner is told (a notification
@@ -381,6 +424,19 @@ fn on_window(
         let label = window.label();
         match event {
             WindowEvent::CloseRequested { api, .. } => {
+                // With no icon (Windows has not taken it yet) a hidden window could not be reached
+                // again: the close minimises it instead (`tray_start::close_of`).
+                let close = window
+                    .app_handle()
+                    .try_state::<Arc<Shell>>()
+                    .map_or(tray_start::Close::HideToTray, |shell| {
+                        tray_start::close_of(shell.icon())
+                    });
+                if close == tray_start::Close::Minimise && label == door.main_label() {
+                    api.prevent_close();
+                    let _ = window.minimize(); // best effort: a close that cannot minimise stays open
+                    return;
+                }
                 window::close_requested(door.as_ref(), label, &|| api.prevent_close());
             }
             WindowEvent::Focused(focused) => {

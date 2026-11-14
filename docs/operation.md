@@ -23,7 +23,11 @@ cargo build --locked -p inference-brain-desktop --profile desktop-release --feat
 
 Closing the window hides it to the tray; only Quit stops the daemon. (A window that sits beside
 the tray app, opened from its menu, has no tray of its own and ends when it closes: see [the window
-beside the tray app](#the-window-beside-the-tray-app).) A close destroys the
+beside the tray app](#the-window-beside-the-tray-app).) When Windows does not take the tray icon
+at the start (`Shell_NotifyIcon` timing out, os error 1460, while Explorer is busy after a sign-in),
+the start goes on: the window opens even for `--autostart` or `--no-window`, a notification says so
+with the system's words, closing the window minimises it until the icon exists, and the icon is
+asked again in the background for about four minutes. A close destroys the
 webview and ends its web process, so the hidden state holds no page, and showing the
 window again — the tray, a second launch — builds a new one on the page and at the size
 the last one closed on. The shell's own process stays, with the WebKit libraries the

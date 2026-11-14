@@ -6,7 +6,7 @@ use inference_brain::desktop::DesktopError;
 use inference_brain::product::Cause;
 
 use crate::commands::ShellError;
-use crate::startup::{outcome, tray_outcome};
+use crate::startup::outcome;
 use crate::text::Lang;
 
 fn failed(error: &DesktopError) -> (i32, String, String) {
@@ -76,15 +76,6 @@ fn a_session_start_that_the_toggle_refuses_is_a_plain_leave_with_nothing_to_say(
 
     assert_eq!(leave.code, 0);
     assert_eq!(leave.words, None);
-}
-
-#[test]
-fn a_tray_that_cannot_be_made_is_a_failure_with_words() {
-    let leave = tray_outcome(&ShellError::tray("no host"), Lang::En);
-
-    assert_eq!(leave.code, 1);
-    let (_, body) = leave.words.expect("words");
-    assert!(body.contains("no host"), "{body}");
 }
 
 #[test]

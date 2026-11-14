@@ -13,7 +13,6 @@
 
 use inference_brain::desktop::DesktopError;
 
-use crate::commands::ShellError;
 use crate::text::{Lang, start_failure_words};
 
 /// How a run that did not start leaves.
@@ -37,28 +36,5 @@ pub(crate) fn outcome(error: &DesktopError, lang: Lang) -> Leave {
     Leave {
         code: 1,
         words: Some(start_failure_words(error, lang)),
-    }
-}
-
-/// What a tray that could not be built means. A window that hides to a tray that is not there
-/// cannot be reached again, so the run leaves instead of going on without it.
-pub(crate) fn tray_outcome(error: &ShellError, lang: Lang) -> Leave {
-    let (title, body) = match lang {
-        Lang::En => (
-            "Inference Brain could not start",
-            format!(
-                "The tray icon could not be made, and a window that hides to it could not be opened again: {error}"
-            ),
-        ),
-        Lang::De => (
-            "Inference Brain konnte nicht starten",
-            format!(
-                "Das Tray-Symbol konnte nicht angelegt werden, und ein Fenster, das sich dorthin zurückzieht, ließe sich nicht wieder öffnen: {error}"
-            ),
-        ),
-    };
-    Leave {
-        code: 1,
-        words: Some((title.to_string(), body)),
     }
 }

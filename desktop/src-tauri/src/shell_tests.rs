@@ -181,6 +181,7 @@ fn an_auto_language_follows_the_locale_of_the_session() {
 fn a_tray_only_run_never_starts_the_first_paint_watchdog() {
     let (door, seen) = DoorLog::new("main");
     let shell = shell_over(&door, None);
+    shell.set_tray(TrayLog::new().0);
 
     shell.present(&Flags {
         no_window: true,
@@ -202,6 +203,7 @@ fn a_tray_only_run_never_starts_the_first_paint_watchdog() {
 fn a_start_at_login_waits_in_the_tray_without_a_window() {
     let (door, seen) = DoorLog::new("main");
     let shell = shell_over(&door, None);
+    shell.set_tray(TrayLog::new().0);
 
     shell.present(&Flags {
         autostart: true,
@@ -700,5 +702,22 @@ fn a_look_before_the_core_exists_holds_its_version_probe() {
             .iter()
             .all(|candidate| candidate.version.is_none()),
         "the program was not run next to a model that might serve"
+    );
+}
+
+#[test]
+fn a_start_at_login_with_no_icon_yet_shows_its_window_so_the_app_can_be_reached() {
+    // Windows did not take the icon (os error 1460): a run with no window would be invisible.
+    let (door, seen) = DoorLog::new("main");
+    let shell = shell_over(&door, None);
+
+    shell.present(&Flags {
+        autostart: true,
+        ..Flags::default()
+    });
+
+    assert!(
+        !not_waits_for(&seen, |asked| matches!(asked, Asked::Show { .. })),
+        "the window is shown"
     );
 }
