@@ -16,7 +16,7 @@ import { Dialog, DialogBody, DialogContent, DialogFooter } from '../../../compon
 import { FieldMessage } from '../../../components/ui/Field';
 import { Note } from '../../../components/ui/Note';
 import { Switch } from '../../../components/ui/Switch';
-import { useApi } from '../../../app/AppContext';
+import { useApi, useAppState } from '../../../app/AppContext';
 import { useI18n } from '../../../i18n/react';
 import { copyText } from '../../../lib/copyText';
 import { MASK_BULLET } from '../../../lib/symbols';
@@ -164,6 +164,8 @@ export function Connection() {
   const known = gateway !== undefined && gateway !== null;
   const lan = known && gateway.lan_exposed;
   const auth = known ? gateway.auth : 'unknown';
+  // Simple mode says in a sentence why the switch is fixed; Expert mode names the catalog key.
+  const plain = useAppState((state) => (state.prefs?.mode ?? 'simple') === 'simple');
   return (
     <SetSection id={CONNECTION_ID} title={t('settings.connection.title')}>
       <SetRow id="connection-address" label={t('settings.connection.address')} description={t('settings.connection.addressHint')}>
@@ -214,7 +216,7 @@ export function Connection() {
         id="connection-auth"
         label={t('settings.connection.auth')}
         description={auth === 'token' ? t('settings.connection.authToken') : auth === 'off' ? t('settings.connection.authOff') : t('settings.common.unknown')}
-        reason={t('settings.connection.authWhy')}
+        reason={t(plain ? 'settings.connection.authWhyPlain' : 'settings.connection.authWhy')}
       >
         <Switch
           ariaLabel={t('settings.connection.auth')}

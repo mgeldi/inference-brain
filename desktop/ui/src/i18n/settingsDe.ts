@@ -143,6 +143,7 @@ export const settingsDe: Catalog['settings'] = {
     auth: 'Schlüssel nötig',
     authToken: 'Ja. Jede App sendet den Schlüssel mit jeder Anfrage.',
     authOff: 'Nein. Die Adresse verlangt keinen Schlüssel und antwortet nur auf diesem PC.',
+    authWhyPlain: 'Das wird beim Start des Hintergrunddienstes festgelegt und lässt sich hier nicht ändern; der Expertenmodus zeigt, wo.',
     authWhy: 'Das legt gateway_auth in [settings] der Katalogdatei fest ("token" oder "off"); der Hintergrunddienst liest es beim Start.',
     lan: 'Im Heimnetz erreichbar',
     lanOff: 'Nein. Nur dieser PC erreicht die Adresse.',

@@ -142,6 +142,7 @@ export const settings = {
     auth: 'Key required',
     authToken: 'Yes. Every app sends the key with each request.',
     authOff: 'No. The address asks for no key and answers only on this PC.',
+    authWhyPlain: 'this is set when the background service starts and cannot be changed here; Expert mode shows where it is set.',
     authWhy: 'set by gateway_auth in the [settings] of the catalog file ("token" or "off"); the background service reads it when it starts.',
     lan: 'Reachable from the home network',
     lanOff: 'No. Only this PC reaches the address.',

@@ -243,3 +243,16 @@ test('a catalog with no models disables the selects instead of offering nothing'
   await expect(row(page, 'default-model').getByRole('combobox')).toBeDisabled();
   await expect(row(page, 'fallback-model').getByRole('combobox')).toBeDisabled();
 });
+
+// The key switch cannot be changed in the window: Simple mode says so in a sentence, Expert mode
+// names the catalog key that sets it.
+for (const lang of ['en', 'de'] as const) {
+  test(`the key row words why it is fixed per mode (${lang})`, async ({ page }) => {
+    await open(page, `scenario=ready&lang=${lang}&mode=simple`);
+    const auth = page.locator('[data-setting="connection-auth"]');
+    await expect(auth).toContainText(lang === 'en' ? 'Expert mode shows where it is set' : 'der Expertenmodus zeigt, wo');
+    await expect(auth).not.toContainText('gateway_auth');
+    await open(page, `scenario=ready&lang=${lang}&mode=expert`);
+    await expect(page.locator('[data-setting="connection-auth"]')).toContainText('gateway_auth');
+  });
+}
