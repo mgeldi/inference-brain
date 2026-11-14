@@ -67,6 +67,8 @@ Update the docs in the same change as the behavior:
 | A command or option | `HELP_TEXT` in `src/cli/help.rs`, the usage text in `start-inference-brain.sh`, and the command tables in [docs/operation.md](docs/operation.md) |
 | A module or a process boundary | [docs/architecture.md](docs/architecture.md) |
 | The Windows build workflow, its Tauri overlay or the NSIS hook | [docs/development.md](docs/development.md#hosted-windows-build) and the Windows install section of [README.md](README.md) |
+| A screen, a flow, a label a person reads, or the installer and uninstaller | the matching page of the user manual in both [docs/user/en/](docs/user/en/README.md) and [docs/user/de/](docs/user/de/README.md), with the labels quoted from the catalogs |
+| What a client of the public port meets (a route, a field, an error `code`, a limit) | [docs/integrations/for-agents.md](docs/integrations/for-agents.md) beside [docs/control-api.md](docs/control-api.md), and `llms.txt` when a page is added or renamed |
 
 `tests/test_docs_drift.py` (part of the gate) fails on an undocumented
 environment variable, route or command, on a catalog, overlay, `app.toml` or
