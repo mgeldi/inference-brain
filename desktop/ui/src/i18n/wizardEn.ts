@@ -82,6 +82,7 @@ export const wizard = {
     llama: 'Runs almost every model, on the graphics card or the processor, and uses system memory too when needed.',
     strata: 'Very large mixture-of-experts (MoE) models, with the experts moved to system memory.',
     polystrata: 'A Strata variant for mixture-of-experts (MoE) models in a single file.',
+    edge0: 'Runs Edge0’s own 145B and 120B mixture-of-experts (MoE) models from their released folder; needs an NVIDIA graphics card.',
     ninfer: 'Its own model format, fast on a single graphics card.',
     freetoken: 'Small and frugal; needs an NVIDIA graphics card. Reports no reply speed.',
     vllm: 'Fast with many requests at the same time.',

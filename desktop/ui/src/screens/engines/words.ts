@@ -101,7 +101,7 @@ export function pinnedVersionOf(facts: EngineFacts | null, backend: string): str
 }
 
 /** The codes of `ModelFormat` (src/product/types.rs), each with its words in `engines.format.<code>`. */
-const MODEL_FORMATS = ['gguf', 'hf_directory', 'ninfer_artifact', 'ftw_directory', 'gguf_pack', 'gguf_single'] as const;
+const MODEL_FORMATS = ['gguf', 'hf_directory', 'ninfer_artifact', 'ftw_directory', 'gguf_pack', 'gguf_single', 'edge0_folder'] as const;
 
 /** What an engine reads, in the window's language; a code this build has no words for shows as it is. */
 export function modelFormatWords(i18n: I18n, code: string): string {
@@ -208,6 +208,10 @@ const NOTES = [
   'engines.note.strataDiskOlder',
   'engines.note.strataSelfContained',
   'engines.note.polystrataInstaller',
+  'engines.note.edge0Requirement',
+  'engines.note.edge0RuntimeOnly',
+  'engines.note.edge0LinuxRequirement',
+  'engines.note.edge0Installer',
   'engines.note.pypiDownload',
   'engines.note.ownEnvironment',
 ] as const satisfies readonly MessageKey[];

@@ -106,12 +106,12 @@ test('vLLM that runs and reports no speed, and the machine with nothing set up, 
   expect(seen.foreign).toEqual([]);
 });
 
-test.describe('the strip shows the six engines at a glance', () => {
+test.describe('the strip shows the seven engines at a glance', () => {
   const strip = (page: Page): Locator => page.getByRole('list', { name: 'Engines at a glance' });
 
   test('says each engine in one word, and a tile selects its row', async ({ page }) => {
     await open(page, 'scenario=ready&lang=en');
-    await expect(strip(page).getByRole('button')).toHaveCount(6);
+    await expect(strip(page).getByRole('button')).toHaveCount(7);
     await expect(strip(page).locator('[data-family="vllm"]')).toContainText('Not installed');
     await expect(strip(page).locator('[data-family="llama"]')).toContainText('One build needs repair');
     await strip(page).locator('[data-family="vllm"]').click();
@@ -120,9 +120,9 @@ test.describe('the strip shows the six engines at a glance', () => {
     await expect(page.locator('#engine-card-title')).toContainText('vLLM');
   });
 
-  test('says "Not installed" six times on a machine with nothing, and is hidden in a low window', async ({ page }) => {
+  test('says "Not installed" seven times on a machine with nothing, and is hidden in a low window', async ({ page }) => {
     await open(page, 'scenario=empty&lang=en');
-    await expect(strip(page).getByText('Not installed')).toHaveCount(6);
+    await expect(strip(page).getByText('Not installed')).toHaveCount(7);
     await page.setViewportSize({ width: 800, height: 520 });
     await settled(page);
     await expect(strip(page)).toBeHidden();

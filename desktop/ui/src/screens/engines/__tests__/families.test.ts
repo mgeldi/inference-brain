@@ -26,7 +26,7 @@ describe('the_strip_has_one_tile_per_engine', () => {
   it('tiles every family of the screen once, in the order of the table', async () => {
     const { view, tiles: found } = await tiles('ready');
     expect(found.map((tile) => tile.id)).toEqual(view.families.map((family) => family.def.id));
-    expect(found).toHaveLength(6);
+    expect(found).toHaveLength(7);
   });
 
   it('says missing for every engine on a PC with none, each tile selecting its own row', async () => {

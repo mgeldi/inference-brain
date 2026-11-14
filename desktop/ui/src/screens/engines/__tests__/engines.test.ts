@@ -118,7 +118,7 @@ describe('what the screen can say without facts', () => {
 describe('the groups and their rows', () => {
   it('gives Strata and PolyStrata separate groups', async () => {
     const { view } = await scene('ready');
-    expect(view.families.map((family) => family.def.id)).toEqual(['llama', 'strata', 'polystrata', 'ninfer', 'vllm', 'freetoken']);
+    expect(view.families.map((family) => family.def.id)).toEqual(['llama', 'strata', 'polystrata', 'edge0', 'ninfer', 'vllm', 'freetoken']);
     const strata = view.families.find((family) => family.def.id === 'strata');
     expect(strata?.rows.map((row) => (row.kind === 'build' ? row.runtime.backend : row.backend))).toEqual(['strata']);
     const polystrata = view.families.find((family) => family.def.id === 'polystrata');
@@ -135,7 +135,7 @@ describe('the groups and their rows', () => {
     // UI8 adds two llama.cpp builds to the fixture: the configured fork (ready) and one whose
     // program is gone (broken, not counted here).
     expect(view.ready).toBe(8);
-    expect(view.missing).toEqual(['vllm']);
+    expect(view.missing).toEqual(['edge0', 'vllm']);
   });
 });
 

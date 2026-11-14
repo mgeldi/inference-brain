@@ -15,7 +15,7 @@ import { calls, chooseManually, overflow, push, ready, seriousViolations, settle
 
 const primary = (page: Page): Locator => page.locator('footer').getByRole('button').last();
 const card = (page: Page, backend: string): Locator => page.locator(`[role="radio"][value="${backend}"]`);
-const BACKENDS = ['strata', 'polystrata', 'ninfer', 'llama-cpp', 'vllm', 'freetoken'];
+const BACKENDS = ['strata', 'polystrata', 'edge0', 'ninfer', 'llama-cpp', 'vllm', 'freetoken'];
 
 async function openEngineStep(page: Page, query: string, theme: (typeof THEMES)[number] = 'dark'): Promise<void> {
   await page.emulateMedia({ colorScheme: theme });
@@ -46,7 +46,7 @@ async function order(page: Page): Promise<(string | null)[]> {
 }
 
 test.describe('every engine is a card, in the library order', () => {
-  test('all six are listed, the first one that can be used is recommended and chosen, and each says why', async ({ page, baseURL }) => {
+  test('all seven are listed, the first one that can be used is recommended and chosen, and each says why', async ({ page, baseURL }) => {
     const seen = await watch(page, baseURL ?? '');
     await openEngineStep(page, 'scenario=empty&lang=en');
     expect(await order(page)).toEqual(BACKENDS);
@@ -55,7 +55,7 @@ test.describe('every engine is a card, in the library order', () => {
     await expect(card(page, 'strata').getByText('Recommended', { exact: true })).toHaveCount(1);
     await expect(page.getByText('Recommended', { exact: true })).toHaveCount(1);
     // The reasons are short words, and the old promise of "later, under Engines" is gone.
-    await expect(page.locator('[data-why]')).toHaveCount(6);
+    await expect(page.locator('[data-why]')).toHaveCount(7);
     await expect(page.locator('[data-why="strata"]')).toContainText('Built for large mixture-of-experts (MoE) models');
     // What to know is kept apart from why: a caveat is not a reason to choose an engine.
     await expect(page.locator('[data-why="strata"]')).not.toContainText('prepared');
@@ -179,11 +179,11 @@ test.describe('the primary button follows the route of the chosen card', () => {
     expect(installs).toHaveLength(1);
   });
 
-  test('on Windows all six engines offer an installation on the RTX 5090 fixture', async ({ page }) => {
+  test('on Windows all seven engines offer an installation on the RTX 5090 fixture', async ({ page }) => {
     await openEngineStep(page, 'scenario=empty&lang=en&platform=windows');
     await card(page, 'strata').click();
     await expect(card(page, 'strata')).toBeChecked();
-    for (const backend of ['strata', 'llama-cpp', 'ninfer', 'polystrata', 'vllm', 'freetoken']) {
+    for (const backend of ['strata', 'llama-cpp', 'ninfer', 'polystrata', 'edge0', 'vllm', 'freetoken']) {
       const engine = card(page, backend);
       await expect(engine).toBeEnabled();
       await engine.click();

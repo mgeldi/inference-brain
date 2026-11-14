@@ -58,11 +58,11 @@ describe('the scenarios say what those goldens say', () => {
     expect(telemetry?.gateway.in_flight).toBeGreaterThan(0);
   });
 
-  it('states in every snapshot what each of the six kinds declares: vLLM a reason, every other kind a source', async () => {
+  it('states in every snapshot what each of the seven kinds declares: vLLM a reason, every other kind a source', async () => {
     for (const name of SCENARIO_NAMES) {
       const { product } = await loadScenario(name);
       const declared = new Map(product.support.map((entry) => [entry.backend, entry.request_telemetry]));
-      expect([...declared.keys()].sort(), name).toEqual(['freetoken', 'llama-cpp', 'ninfer', 'polystrata', 'strata', 'vllm']);
+      expect([...declared.keys()].sort(), name).toEqual(['edge0', 'freetoken', 'llama-cpp', 'ninfer', 'polystrata', 'strata', 'vllm']);
       for (const [backend, telemetry] of declared) {
         if (backend === 'vllm') {
           expect(telemetry?.source, name).toBeNull();

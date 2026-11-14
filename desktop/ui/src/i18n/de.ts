@@ -801,6 +801,7 @@ export const de: Catalog = {
       llama: { name: 'llama.cpp', desc: 'GGUF, GPU und Arbeitsspeicher gemischt' },
       strata: { name: 'Strata', desc: 'Sehr große MoE-Modelle mit Auslagerung' },
       polystrata: { name: 'PolyStrata', desc: 'MoE-Modelle in einer Datei mit Auslagerung' },
+      edge0: { name: 'Edge0', desc: 'Die MoE-Modelle 145B und 120B von Edge0 auf eigener Engine' },
       ninfer: { name: 'NInfer', desc: 'Eigene Formate, schnell auf einer GPU' },
       vllm: { name: 'vLLM', desc: 'Viele parallele Anfragen, nur GPU' },
       freetoken: { name: 'FreeToken', desc: 'Klein und sparsam, braucht eine NVIDIA-Grafikkarte' },
@@ -823,6 +824,7 @@ export const de: Catalog = {
       ftw_directory: 'FTW-Ordnerartefakt',
       gguf_pack: 'GGUF plus passendes Pack, MTP, Tokenizer und Expertenprofil',
       gguf_single: 'Einzelne GGUF-Datei (geteilte Teile erlaubt) plus Tokenizer',
+      edge0_folder: 'Veröffentlichter Edge0-Modellordner, unverändert',
     },
     summary: {
       ready: { one: '{count} Build bereit', other: '{count} Builds bereit' },
@@ -1260,6 +1262,10 @@ export const de: Catalog = {
       pypiDownload:
         'Die Installation lädt die Engine und die benötigten NVIDIA-Bibliotheken aus dem Python-Paketindex (PyPI) herunter. Das sind mehrere Gigabyte.',
       ownEnvironment: 'Die Engine bekommt eine eigene Python-Umgebung im Datenordner von Inference Brain; das eigene Python bleibt unverändert.',
+      edge0Requirement: 'Windows x64 und eine NVIDIA RTX der Serie 20, 30, 40 oder 50 mit Treiber 580.88 oder neuer.',
+      edge0RuntimeOnly: 'Inference Brain installiert edge0-infer und seine Engine edge0-strata mit den cuBLAS-Bibliotheken, aber kein Modell. Der Edge0-Modellordner ist ein eigener Download von rund 105 GB.',
+      edge0LinuxRequirement: 'Linux auf einem 64-Bit-PC, eine NVIDIA-Grafikkarte sowie CUDA-13-Toolkit, CMake, Ninja, ein C++17-Compiler und uv, um Edge0 aus dem Quellcode zu bauen.',
+      edge0Installer: 'Edge0 veröffentlicht keine Linux-Programme. edge0-infer und edge0-strata wie in der Dokumentation beschrieben aus dem Quellcode bauen und dann das Programm edge0-infer übernehmen.',
       pythonVersion: 'Auf diesem PC muss Python {from} bis {to} installiert sein.',
     },
   },

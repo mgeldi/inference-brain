@@ -50,13 +50,22 @@ describe('the engines of a catalog written by hand are installed engines', () =>
     // the tested version **beside** a family whose own build has no version to call its own (EN4) —
     // never an engine the head of the page would count as missing.
     const rows = view.families.flatMap((family) => family.rows);
-    expect(rows.filter((row) => row.kind === 'build').length).toBe(7);
+    expect(rows.filter((row) => row.kind === 'build').length).toBe(8);
     expect(rows.every((row) => row.kind === 'build' || row.beside)).toBe(true);
-    // In the order of the screen's groups: llama.cpp, Strata and PolyStrata, NInfer, vLLM, FreeToken.
-    expect(builds(view).map((candidate) => candidate.runtime.id)).toEqual(['llama-cpp', 'strata', 'polystrata', 'ninfer', 'ninfer-gsq', 'vllm', 'freetoken']);
+    // In the order of the screen's groups: llama.cpp, Strata and PolyStrata, Edge0, NInfer, vLLM, FreeToken.
+    expect(builds(view).map((candidate) => candidate.runtime.id)).toEqual([
+      'llama-cpp',
+      'strata',
+      'polystrata',
+      'edge0',
+      'ninfer',
+      'ninfer-gsq',
+      'vllm',
+      'freetoken',
+    ]);
     expect(builds(view).every((candidate) => candidate.runtime.ownership === 'configured')).toBe(true);
-    // Six work and one has lost its program: the line says so instead of "No engine installed".
-    expect(view.ready).toBe(6);
+    // Seven work and one has lost its program: the line says so instead of "No engine installed".
+    expect(view.ready).toBe(7);
     expect(view.needRepair).toBe(1);
     expect(build(view, 'llama-cpp').models).toBeGreaterThan(0);
     expect(build(view, 'freetoken').models).toBeGreaterThan(0);
@@ -65,7 +74,7 @@ describe('the engines of a catalog written by hand are installed engines', () =>
   it('shows the head of the page with builds ready, never "No engine installed"', async () => {
     const { view } = await scene();
     const english = createI18n('en');
-    expect(english.tn('engines.summary.ready', view.ready)).toBe('6 builds ready');
+    expect(english.tn('engines.summary.ready', view.ready)).toBe('7 builds ready');
   });
 
   it('offers no update, no roll back and no removal over a block of the configuration', async () => {
@@ -126,7 +135,7 @@ describe('the configuration that could not be read', () => {
     expect(refused.configurationUnreadable).toBe(true);
     expect(fine.configurationUnreadable).toBe(false);
     // The list is not empty: the engines the catalog file names are there.
-    expect(builds(refused).length).toBe(7);
+    expect(builds(refused).length).toBe(8);
     const english = createI18n('en');
     expect(english.t('engines.configUnreadable.lead')).toBe('The configuration could not be read in full.');
     expect(createI18n('de').t('engines.configUnreadable.lead')).toBe('Die Konfiguration ließ sich nicht vollständig lesen.');

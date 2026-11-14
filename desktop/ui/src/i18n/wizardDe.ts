@@ -82,6 +82,7 @@ export const wizardDe: Catalog['wizard'] = {
     llama: 'Läuft mit fast allen Modellen, auf der Grafikkarte oder dem Prozessor, und nutzt wenn nötig zusätzlich den Arbeitsspeicher.',
     strata: 'Sehr große Mixture-of-Experts-Modelle (MoE), mit den Experten ausgelagert im Arbeitsspeicher.',
     polystrata: 'Eine Strata-Variante für Mixture-of-Experts-Modelle (MoE) in einer einzigen Datei.',
+    edge0: 'Führt die eigenen Mixture-of-Experts-Modelle (MoE) 145B und 120B von Edge0 aus ihrem veröffentlichten Ordner aus; braucht eine NVIDIA-Grafikkarte.',
     ninfer: 'Eigenes Modellformat, schnell auf einer einzelnen Grafikkarte.',
     freetoken: 'Klein und sparsam, braucht eine NVIDIA-Grafikkarte. Meldet kein Antworttempo.',
     vllm: 'Schnell bei vielen gleichzeitigen Anfragen.',

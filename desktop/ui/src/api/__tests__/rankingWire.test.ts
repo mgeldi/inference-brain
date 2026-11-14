@@ -21,7 +21,7 @@ describe('what the shell writes for the engine ranking', () => {
     for (const name of CASES) {
       const ranking = read(name);
       expect(ranking.basis, name).not.toBe('unknown');
-      expect(ranking.engines.length, name).toBe(6);
+      expect(ranking.engines.length, name).toBe(7);
       for (const engine of ranking.engines) {
         expect(engine.route.kind, `${name}/${engine.backend}`).not.toBe('unknown');
         for (const reason of [...engine.reasons, ...engine.cautions]) expect(reason.code, `${name}/${engine.backend}`).not.toBe('unknown');
@@ -35,8 +35,8 @@ describe('what the shell writes for the engine ranking', () => {
   it('lists every engine once, in place order, and recommends at most the first one', () => {
     for (const name of CASES) {
       const { engines } = read(name);
-      expect(engines.map((engine) => engine.place), name).toEqual([1, 2, 3, 4, 5, 6]);
-      expect(new Set(engines.map((engine) => engine.backend)).size, name).toBe(6);
+      expect(engines.map((engine) => engine.place), name).toEqual([1, 2, 3, 4, 5, 6, 7]);
+      expect(new Set(engines.map((engine) => engine.backend)).size, name).toBe(7);
       const recommended = engines.filter((engine) => engine.recommended);
       expect(recommended.length, name).toBeLessThanOrEqual(1);
       const first = engines[0];

@@ -30,11 +30,11 @@ function card(cards: readonly EngineCard[], backend: string): EngineCard {
 }
 
 describe('every engine the product has an adapter for is a card', () => {
-  it('lists all six, in the library order, on either system', async () => {
+  it('lists all seven, in the library order, on either system', async () => {
     for (const platform of ['linux', 'windows'] as const) {
       const cards = engineCards(await scene('empty', platform));
-      expect(cards.map((entry) => entry.backend).sort()).toEqual(['freetoken', 'llama-cpp', 'ninfer', 'polystrata', 'strata', 'vllm']);
-      expect(cards.map((entry) => entry.place)).toEqual([1, 2, 3, 4, 5, 6]);
+      expect(cards.map((entry) => entry.backend).sort()).toEqual(['edge0', 'freetoken', 'llama-cpp', 'ninfer', 'polystrata', 'strata', 'vllm']);
+      expect(cards.map((entry) => entry.place)).toEqual([1, 2, 3, 4, 5, 6, 7]);
       expect(cards.filter((entry) => entry.recommended)).toHaveLength(1);
     }
   });
@@ -49,9 +49,9 @@ describe('every engine the product has an adapter for is a card', () => {
 
   it('leaves an engine this build has no name for out of the list', async () => {
     const product = await scene('empty');
-    const engines = [...product.engine_ranking.engines, { backend: 'future-engine', place: 7, recommended: false, route: { kind: 'adopt' as const }, reasons: [], cautions: [] }];
+    const engines = [...product.engine_ranking.engines, { backend: 'future-engine', place: 8, recommended: false, route: { kind: 'adopt' as const }, reasons: [], cautions: [] }];
     const cards = engineCards({ ...product, engine_ranking: { ...product.engine_ranking, engines } });
-    expect(cards).toHaveLength(6);
+    expect(cards).toHaveLength(7);
   });
 
   it('has no cards for a producer that does not say', async () => {
@@ -121,7 +121,7 @@ describe('the primary button follows the route of the chosen card', () => {
 
   it('looks up the tested version of the engines that install by themselves, and of no other', async () => {
     expect(installable(engineCards(await scene('empty')))).toEqual(['strata', 'llama-cpp', 'vllm', 'freetoken']);
-    expect([...installable(engineCards(await scene('empty', 'windows')))].sort()).toEqual(['freetoken', 'llama-cpp', 'ninfer', 'polystrata', 'strata', 'vllm']);
+    expect([...installable(engineCards(await scene('empty', 'windows')))].sort()).toEqual(['edge0', 'freetoken', 'llama-cpp', 'ninfer', 'polystrata', 'strata', 'vllm']);
   });
 });
 
@@ -149,7 +149,7 @@ describe('the recommendation changes with the machine and with the measurements'
 
   it('offers nothing to choose on a system the product does not run on', async () => {
     const cards = engineCards(ranked(await scene('empty'), 'mac'));
-    expect(cards).toHaveLength(6);
+    expect(cards).toHaveLength(7);
     expect(firstChoice(cards)).toBeNull();
     expect(cards.every((entry) => actionOf(entry) === 'blocked')).toBe(true);
   });

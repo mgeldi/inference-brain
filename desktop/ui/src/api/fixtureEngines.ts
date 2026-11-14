@@ -30,10 +30,16 @@ function windowsSupport(entry: Support, legacyWsl: boolean): Support {
     freetoken: note.freetokenWindowsCuda,
     ninfer: note.ninferWindowsCuda,
     polystrata: note.polyWindowsCuda,
+    edge0: note.edge0Requirement,
     strata: note.nvidiaStrataWindows,
     vllm: note.vllmWindowsCuda,
   };
-  const limitation = entry.backend === 'strata' ? note.strataRuntimeOnly : entry.backend === 'ninfer' ? note.ninferWindowsModel : null;
+  const limitations: Readonly<Record<string, string>> = {
+    strata: note.strataRuntimeOnly,
+    ninfer: note.ninferWindowsModel,
+    edge0: note.edge0RuntimeOnly,
+  };
+  const limitation = limitations[entry.backend] ?? null;
   const requirement = requirements[entry.backend];
   return {
     ...entry,
@@ -50,6 +56,7 @@ const PROJECT_PAGES: Readonly<Record<string, string>> = {
   'llama-cpp': 'https://github.com/ggml-org/llama.cpp',
   strata: 'https://github.com/Niko1221/Strata',
   polystrata: 'https://github.com/simplexai-labs/PolyStrata',
+  edge0: 'https://github.com/Edge0-AI/Edge0',
   ninfer: 'https://github.com/Neroued/ninfer',
   vllm: 'https://github.com/vllm-project/vllm',
   freetoken: 'https://github.com/FlashML-org/FreeToken',
@@ -126,6 +133,7 @@ const CONFIGURED_BUILDS: Readonly<Record<string, BuildFacts>> = {
   'ninfer-gsq': { verification: 'unverified', variant: null, runs_on: [], installed_ms: null, pinned: '0.7.0' },
   strata: { verification: 'unverified', variant: null, runs_on: [], installed_ms: null, pinned: '0.9.2' },
   polystrata: { verification: 'unverified', variant: null, runs_on: [], installed_ms: null, pinned: '0.9.2' },
+  edge0: { verification: 'unverified', variant: null, runs_on: [], installed_ms: null },
   freetoken: { verification: 'unverified', variant: null, runs_on: [], installed_ms: null, pinned: '0.4.1' },
   vllm: {
     verification: 'unverified',
@@ -152,6 +160,7 @@ const CONFIGURED: readonly RuntimeRegistration[] = [
   configuredBuild('ninfer-gsq', 'ninfer', '', '/opt/engines/ninfer-gsq/build/bin/ninfer-serve'),
   configuredBuild('strata', 'strata', '0.9.1', '/opt/engines/strata/.venv/bin/python'),
   configuredBuild('polystrata', 'polystrata', '0.9.2', '/opt/engines/polystrata/.venv/bin/python'),
+  configuredBuild('edge0', 'edge0', '0.2.0', '/opt/engines/edge0/edge0-infer/build/cpu/bin/edge0-infer'),
   configuredBuild('freetoken', 'freetoken', '', '/opt/engines/freetoken/.venv/bin/python'),
   configuredBuild('vllm', 'vllm', '0.29.0', '/opt/engines/vllm-env/.venv/bin/vllm'),
 ];
@@ -245,7 +254,13 @@ const GUIDED_STEPS = [
   { id: 'check', done: false, found: null },
 ] as const;
 
-const WINDOWS_PINS: Readonly<Record<string, string>> = { strata: '0.1.57', polystrata: '0.1.45-poly.7', ninfer: '0.9.1', freetoken: '0.2.2+g9866a699f' };
+const WINDOWS_PINS: Readonly<Record<string, string>> = {
+  strata: '0.1.57',
+  polystrata: '0.1.45-poly.7',
+  edge0: '0.2.0',
+  ninfer: '0.9.1',
+  freetoken: '0.2.2+g9866a699f',
+};
 
 function pinnedVersion(backend: string, platform: Platform): string | null {
   return (platform === 'windows' ? WINDOWS_PINS[backend] : undefined) ?? PINNED[backend] ?? null;
@@ -394,6 +409,7 @@ const LABELS: Readonly<Record<string, string>> = {
   'llama-cpp': 'llama.cpp',
   strata: 'Strata',
   polystrata: 'PolyStrata',
+  edge0: 'Edge0',
   ninfer: 'NInfer',
   vllm: 'vLLM',
   freetoken: 'FreeToken',
@@ -418,7 +434,7 @@ function noPlan(backend: string, platform: Platform): string | null {
   if (backend === 'ninfer' && platform === 'linux') {
     return 'NInfer has no official binary release. Its source build has CUDA, compiler, and model-architecture constraints, so this GUI does not offer an unqualified automatic build yet. You can adopt an existing installation.';
   }
-  if (backend === 'polystrata' && platform === 'linux') {
+  if ((backend === 'polystrata' || backend === 'edge0') && platform === 'linux') {
     return `${backend} has no verified automatic installer for Linux yet; existing installations can still be adopted`;
   }
   return null;
@@ -434,6 +450,7 @@ const PROGRAMS: Readonly<Record<string, string>> = {
   freetoken: 'python',
   strata: 'python',
   polystrata: 'python',
+  edge0: 'edge0-infer',
 };
 
 /** The folder below an engine's folder that holds its program in the fixture's synthetic installs. */
@@ -444,6 +461,7 @@ const PROGRAM_FOLDER: Readonly<Record<string, string>> = {
   freetoken: '.venv/bin',
   strata: '.venv/bin',
   polystrata: '.venv/bin',
+  edge0: 'edge0-infer/build/cpu/bin',
 };
 
 /** The engines whose registration keeps the folder that holds their Python environment as its runtime directory. */
@@ -463,7 +481,14 @@ const READ_BUILD = 'b7001';
  * from the files of the folder (a build record, the metadata of a package, the project of a source tree,
  * the commit of a checkout) and, when they state none, from the program's own `--version`.
  */
-const READ_VERSION: Readonly<Record<string, string>> = { strata: '0.1.44', polystrata: '0.1.44', ninfer: '0.3.1', vllm: '0.11.0', freetoken: '0.1.3' };
+const READ_VERSION: Readonly<Record<string, string>> = {
+  strata: '0.1.44',
+  polystrata: '0.1.44',
+  edge0: '0.2.0',
+  ninfer: '0.3.1',
+  vllm: '0.11.0',
+  freetoken: '0.1.3',
+};
 
 /** How long the `slow` folder takes to answer, so that a second pick can overtake it. */
 const SLOW_MS = 400;

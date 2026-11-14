@@ -241,7 +241,7 @@ export interface EnginesApi {
 // `model_formats` — the rows this screen reads — name the format of the row's artifact. A format
 // is read from the artifact's name: a `.ninfer` artifact, a GGUF file (plain, Strata's pack,
 // PolyStrata's single file, by the row's kind), a `.ftw` artifact, and anything else a model
-// folder. The two derivations are pinned to each other by the tests on both sides.
+// folder (an Edge0 row's is Edge0's released folder). The two derivations are pinned to each other by the tests on both sides.
 
 /** The format code of the row's artifact, the code the support matrix names (`engines.format.<code>`). */
 export function modelFormatCode(file: string, kind: string): string {
@@ -253,6 +253,7 @@ export function modelFormatCode(file: string, kind: string): string {
     return 'gguf';
   }
   if (lower.endsWith('.ftw')) return 'ftw_directory';
+  if (kind === 'edge0') return 'edge0_folder';
   return kind === 'freetoken' ? 'ftw_directory' : 'hf_directory';
 }
 

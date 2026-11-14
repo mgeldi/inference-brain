@@ -307,7 +307,7 @@ describe('no_simple_string_uses_second_person_in_a_status_line', () => {
 const SHARED_WORDS: readonly string[] = [
   // The app's own names and the things they name.
   'inference', 'brain', 'hugging', 'face', 'nvidia', 'amd', 'intel', 'apple', 'windows', 'linux',
-  'llama', 'strata', 'polystrata', 'ninfer', 'vllm', 'freetoken', 'gguf', 'safetensors', 'wsl',
+  'llama', 'strata', 'polystrata', 'edge0', 'ninfer', 'vllm', 'freetoken', 'gguf', 'safetensors', 'wsl',
   // A control's word, kept technical on purpose.
   'engine', 'engines', 'expert', 'sampling', 'slots', 'slot', 'chat', 'prompt', 'gateway', 'hooks',
   'hook', 'sidecar', 'token', 'api', 'socket', 'port', 'logs', 'log', 'info', 'live', 'build',
