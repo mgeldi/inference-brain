@@ -29,6 +29,7 @@ interface RowProps {
   /** This is the row the person came back from: it takes the focus once, as the list is drawn. */
   readonly focusMe: boolean;
   readonly gpuGb: number | null;
+  readonly ramGb: number | null;
   readonly markGb: number;
   readonly onOpen: (repo: RepoHit) => void;
 }
@@ -44,7 +45,7 @@ function LicenceTag({ licence }: { readonly licence: string | null }) {
   );
 }
 
-function ResultRow({ repo, focusMe, gpuGb, markGb, onOpen }: RowProps) {
+function ResultRow({ repo, focusMe, gpuGb, ramGb, markGb, onOpen }: RowProps) {
   const i18n = useI18n();
   const button = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -53,7 +54,7 @@ function ResultRow({ repo, focusMe, gpuGb, markGb, onOpen }: RowProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const { t } = i18n;
-  const fit = repoFit(repo, gpuGb);
+  const fit = repoFit(repo, gpuGb, ramGb);
   const verdict = fitVerdict(fit, i18n);
   return (
     <li className="relative grid min-w-0 gap-1.5 px-4 py-3 transition-colors duration-(--ib-duration-fast) hover:bg-hover">
@@ -102,12 +103,14 @@ interface ResultsProps {
   readonly returnTo: string | null;
   readonly repos: readonly RepoHit[];
   readonly gpuGb: number | null;
+  /** The system memory in GB, which a launch that keeps part of the weights there adds to the card. */
+  readonly ramGb?: number | null;
   readonly markGb: number;
   readonly onOpen: (repo: RepoHit) => void;
   readonly className?: string;
 }
 
-export function Results({ query, returnTo, repos, gpuGb, markGb, onOpen, className }: ResultsProps) {
+export function Results({ query, returnTo, repos, gpuGb, ramGb = null, markGb, onOpen, className }: ResultsProps) {
   const { t, tn, format } = useI18n();
   if (repos.length === 0) {
     return (
@@ -124,7 +127,7 @@ export function Results({ query, returnTo, repos, gpuGb, markGb, onOpen, classNa
       </p>
       <ul className="m-0 grid list-none divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface p-0 shadow-hi">
         {repos.map((repo) => (
-          <ResultRow key={repo.repo} repo={repo} focusMe={repo.repo === returnTo} gpuGb={gpuGb} markGb={markGb} onOpen={onOpen} />
+          <ResultRow key={repo.repo} repo={repo} focusMe={repo.repo === returnTo} gpuGb={gpuGb} ramGb={ramGb} markGb={markGb} onOpen={onOpen} />
         ))}
       </ul>
       <Legend markGb={markGb} scale={t('hf.legend.scale', { max: format.number(SCALE.max) })} />

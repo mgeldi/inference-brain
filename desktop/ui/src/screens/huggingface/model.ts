@@ -303,7 +303,9 @@ export type FitKind =
   | 'gpu'
   /** The chosen quant fits only because system memory is counted (no card, or one the file outgrows). */
   | 'system'
-  /** Nothing the repository publishes fits. */
+  /** No quant fits the card, but the smallest fits the card and system memory together. */
+  | 'spill'
+  /** Nothing the repository publishes fits, not even with system memory. */
   | 'none'
   /** The search did not say what this PC holds, so no quant was chosen. */
   | 'unknown'
@@ -325,9 +327,11 @@ export interface RepoFit {
 /**
  * Where the chosen quant of a repository sits next to the card. The library chose it (the largest
  * quant under the memory the inventory states, with room kept for the cache); this only draws that
- * choice against the card the dashboard reports, and does not judge again.
+ * choice against the card the dashboard reports, and does not judge again. With none chosen, the
+ * smallest quant is drawn: "too big for this PC" only past the card and the system memory
+ * (`ramGb`) together, as a launch that keeps part of the weights there runs it.
  */
-export function repoFit(repo: RepoHit, gpuGb: number | null): RepoFit {
+export function repoFit(repo: RepoHit, gpuGb: number | null, ramGb: number | null = null): RepoFit {
   if (repo.task !== null) return { kind: 'unsupported', gpuGb: 0, ramGb: 0, doesNotFit: false, file: null };
   const models = modelFiles(repo);
   if (models.length === 0) return { kind: 'unread', gpuGb: 0, ramGb: 0, doesNotFit: false, file: null };
@@ -342,7 +346,15 @@ export function repoFit(repo: RepoHit, gpuGb: number | null): RepoFit {
   const smallest = models.reduce((least, file) => (file.bytes < least.bytes ? file : least));
   const sizeGb = smallest.bytes / BYTES_PER_GIB;
   const onCard = Math.min(gpuGb ?? 0, sizeGb);
-  return { kind: 'none', gpuGb: onCard, ramGb: Math.max(0, sizeGb - onCard), doesNotFit: true, file: smallest };
+  const rest = Math.max(0, sizeGb - onCard);
+  if (gpuGb !== null && ramGb !== null && rest <= ramGb) return { kind: 'spill', gpuGb: onCard, ramGb: rest, doesNotFit: false, file: smallest };
+  return { kind: 'none', gpuGb: onCard, ramGb: rest, doesNotFit: true, file: smallest };
+}
+
+/** The system memory in GB from what the dashboard or the hardware probe reports; `null` when neither does. */
+export function ramGbOf(dashboardMib: number | null | undefined, probeBytes: number | null | undefined): number | null {
+  if (dashboardMib != null) return dashboardMib / 1024;
+  return probeBytes == null ? null : probeBytes / 1024 ** 3;
 }
 
 /** The card's size in GB from what the dashboard or the hardware probe reports; `null` when neither does. */

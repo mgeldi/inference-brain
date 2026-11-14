@@ -19,7 +19,7 @@ import { RepoDetail } from './RepoDetail';
 import { Results } from './Results';
 import { SearchBar } from './SearchBar';
 import { TokenField } from './TokenField';
-import { gpuGbOf } from './model';
+import { gpuGbOf, ramGbOf } from './model';
 import type { HuggingFace } from './useHuggingFace';
 
 const FALLBACK_MARK_GB = 32;
@@ -94,6 +94,7 @@ function Body({ hf, offer }: { readonly hf: HuggingFace; readonly offer: 'inline
   const product = useAppState((state) => state.product);
   const { search } = hf;
   const gpuGb = gpuGbOf(dashboard?.gpu?.memory_total_mib, product?.hardware.gpu[0]?.memory_mib);
+  const ramGb = ramGbOf(dashboard?.host?.memory_total_mib, product?.hardware.memory_bytes);
   switch (search.phase) {
     case 'idle':
     case 'invalid':
@@ -111,6 +112,7 @@ function Body({ hf, offer }: { readonly hf: HuggingFace; readonly offer: 'inline
           returnTo={hf.returnTo}
           repos={search.hits.repos}
           gpuGb={gpuGb}
+          ramGb={ramGb}
           markGb={gpuGb ?? FALLBACK_MARK_GB}
           onOpen={hf.openRepo}
         />

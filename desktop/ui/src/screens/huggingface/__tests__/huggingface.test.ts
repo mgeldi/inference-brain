@@ -162,6 +162,14 @@ describe('the_chosen_quant_states_why', () => {
     expect(repoFit(aster, null)).toMatchObject({ kind: 'system', gpuGb: 0, doesNotFit: false });
     const dune = await repo('acme-labs/Dune-Scout-17B-16E-Instruct-GGUF');
     expect(repoFit(dune, 32)).toMatchObject({ kind: 'none', gpuGb: 32, doesNotFit: true });
+    // With none chosen, the smallest quant past the card but within the card and the system memory
+    // together is no "too big for this PC": a launch that keeps part of it there runs it.
+    const smallest = Math.min(...dune.files.map((file) => file.bytes)) / 1024 ** 3;
+    const spill = repoFit(dune, 32, smallest);
+    expect(spill).toMatchObject({ kind: 'spill', gpuGb: 32, doesNotFit: false });
+    expect(fitVerdict(spill, createI18n('de')).label).toBe('Datei größer als die Grafikkarte');
+    expect(fitBarLabel(spill, createI18n('en'))).toContain('is larger than the graphics card');
+    expect(repoFit(dune, 32, 1)).toMatchObject({ kind: 'none', doesNotFit: true });
     expect(repoFit({ ...aster, fit: null }, 32).kind).toBe('unknown');
     expect(repoFit({ ...aster, files: [] }, 32).kind).toBe('unread');
     // A voice or embedding model is not offered as one that fits.

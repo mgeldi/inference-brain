@@ -76,6 +76,7 @@ export const hf = {
     none: 'No version to compare',
     chosen: '{quant} ({size}) is chosen for this PC',
     smallest: 'The smallest version, {quant} ({size}), does not fit this PC',
+    spill: 'The smallest version, {quant} ({size}), is larger than the graphics card; system memory takes the rest',
   },
   row: { note: 'Its files could not be read: {words}' },
   licence: {

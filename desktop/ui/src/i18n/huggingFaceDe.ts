@@ -76,6 +76,7 @@ export const hfDe: Catalog['hf'] = {
     none: 'Keine Version zum Vergleichen',
     chosen: '{quant} ({size}) ist für diesen PC gewählt',
     smallest: 'Die kleinste Version, {quant} ({size}), passt nicht auf diesen PC',
+    spill: 'Die kleinste Version, {quant} ({size}), ist größer als die Grafikkarte; den Rest nimmt der Arbeitsspeicher',
   },
   row: { note: 'Die Dateien waren nicht lesbar: {words}' },
   licence: {

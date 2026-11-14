@@ -46,6 +46,7 @@ export function fitVerdict(fit: RepoFit, i18n: I18n): Verdict {
     case 'gpu':
       return { tone: 'good', label: i18n.t('hf.fit.gpu'), detail: i18n.t('hf.fit.check') };
     case 'system':
+    case 'spill':
       return { tone: 'half', label: i18n.t('hf.fit.system'), detail: i18n.t('hf.fit.check') };
     case 'none':
       return { tone: 'no', label: i18n.t('hf.fit.none') };
@@ -62,7 +63,8 @@ export function fitVerdict(fit: RepoFit, i18n: I18n): Verdict {
 export function fitBarLabel(fit: RepoFit, i18n: I18n): string {
   if (fit.file === null) return i18n.t('hf.bar.none');
   const size = bytesText(fit.file.bytes, i18n);
-  return i18n.t(fit.kind === 'none' ? 'hf.bar.smallest' : 'hf.bar.chosen', { quant: quantOf(fit.file), size });
+  const key = fit.kind === 'none' ? 'hf.bar.smallest' : fit.kind === 'spill' ? 'hf.bar.spill' : 'hf.bar.chosen';
+  return i18n.t(key, { quant: quantOf(fit.file), size });
 }
 
 /** "Q5_K_M · 25.1 GB": the quant and the size a result offers. */
