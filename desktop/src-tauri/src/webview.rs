@@ -5,7 +5,9 @@
 //! tray needs is the core, the poller and the icon, not a page. So closing destroys the webview,
 //! and the web processes behind it go with it; showing builds a new one from the window's entry in
 //! `tauri.conf.json` (`create: false`, so the app starts with none), on the page and at the size
-//! the last one closed on.
+//! the last one closed on, and where it was left on the desktop: the outer frame is kept in
+//! `window.toml` (`inference_brain::desktop::placement`) at every close and at the end of the run,
+//! and a new window — in this run or the next — is put there while a monitor still shows it.
 //!
 //! The toolkit destroys a window in two steps — the request, and later the event that it is done —
 //! and a window of the same label cannot be built in between. [`Gate`] is that gap: a show that
@@ -24,10 +26,14 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Weak};
 
+use inference_brain::desktop::placement::{self, Area, Placement};
 use inference_brain::desktop::prefs::Theme;
 use tauri::utils::config::WindowConfig;
 use tauri::window::Color;
-use tauri::{AppHandle, Manager, Runtime, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
+use tauri::{
+    AppHandle, Manager, PhysicalPosition, PhysicalSize, Runtime, WebviewUrl, WebviewWindow,
+    WebviewWindowBuilder,
+};
 
 use crate::MAIN_WINDOW;
 use crate::shell::Shell;
@@ -285,7 +291,77 @@ impl<R: Runtime> Frame<R> {
             say!("inference-brain: the window's background was not set: {error}");
         }
         self.zoom(self.size_of_the_run());
+        self.place(&window);
         Ok(window)
+    }
+
+    /// Puts a window that is still hidden where the last one was left (`window.toml`), when a
+    /// monitor of this moment shows that place; otherwise it stays where the toolkit put it.
+    fn place(&self, window: &WebviewWindow<R>) {
+        let Some(placement) = self
+            .placement_file()
+            .and_then(|path| placement::load(&path))
+        else {
+            return;
+        };
+        let monitors: Vec<Area> = window
+            .available_monitors()
+            .unwrap_or_default()
+            .iter()
+            .map(|monitor| Area {
+                x: monitor.position().x,
+                y: monitor.position().y,
+                width: monitor.size().width,
+                height: monitor.size().height,
+            })
+            .collect();
+        if !placement.shows_on(&monitors) {
+            return;
+        }
+        // the position first: a monitor of another scale changes the size the move leaves
+        let moved = window
+            .set_position(PhysicalPosition::new(placement.x, placement.y))
+            .and_then(|()| window.set_size(PhysicalSize::new(placement.width, placement.height)));
+        if let Err(error) = moved {
+            say!("inference-brain: the window was not put where it was left: {error}");
+        }
+    }
+
+    /// Writes where the window is now to `window.toml`, for the next window of this run and of the
+    /// next one. A window that is not there, or whose frame cannot be read, leaves the file alone.
+    pub(crate) fn keep_placement(&self) {
+        if let Some(window) = self.window() {
+            self.keep_placement_of(&window);
+        }
+    }
+
+    fn keep_placement_of(&self, window: &WebviewWindow<R>) {
+        let (Some(path), Ok(position), Ok(size)) = (
+            self.placement_file(),
+            window.outer_position(),
+            window.outer_size(),
+        ) else {
+            return;
+        };
+        // a minimized window reports a place off every monitor; the last real one is kept
+        if window.is_minimized().unwrap_or(false) {
+            return;
+        }
+        let placement = Placement {
+            x: position.x,
+            y: position.y,
+            width: size.width,
+            height: size.height,
+        };
+        if let Err(error) = placement::save(&path, &placement) {
+            say!("inference-brain: {error}");
+        }
+    }
+
+    fn placement_file(&self) -> Option<PathBuf> {
+        self.shell
+            .upgrade()
+            .and_then(|shell| shell.placement_file())
     }
 
     /// The size the run is at: the factor the person left in `ui.toml`, and the window's own 100 %
@@ -336,6 +412,7 @@ impl<R: Runtime> Frame<R> {
             let logical = size.to_logical::<f64>(scale);
             self.gate.remember_size(logical.width, logical.height);
         }
+        self.keep_placement_of(window);
     }
 }
 

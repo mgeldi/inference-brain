@@ -134,6 +134,7 @@ pub mod energy_price;
 pub mod error;
 pub mod events;
 pub mod facts;
+pub mod placement;
 pub mod port_probe;
 pub mod prefs;
 pub mod preview;

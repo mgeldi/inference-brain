@@ -183,6 +183,8 @@ impl<R: Runtime> Door for WindowDoor<R> {
     fn exit(&self) {
         // the stop is over before the exit is asked for: the request is held while one runs
         self.lifecycle.finish();
+        // a window still open at the end of the run is where the next run opens it
+        self.on_main_thread("keep its place", Frame::keep_placement);
         if let Some(app) = self.app.get() {
             app.exit(0);
         }

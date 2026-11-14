@@ -1307,6 +1307,23 @@ newer build survives in the file. A key the file leaves out takes its default.
 | `energy_price` | number | no | none | Read once, to hand an older price over: the price lives in the background service ([control API](control-api.md#energy-history-and-tariff)), and the window sets it there; nothing writes this key any more. **The first client that hands over an old price wins.** When the first dashboard with an `energy` component shows that the service has no price yet and can keep one, the window sends this one (it then applies to the whole history) and removes both keys. When the service already has a price (the terminal dashboard's own hand-over may have been first), the window sends nothing and removes both keys: it never overwrites a price of the service with a value from an old file, and a price that was removed does not come back. While the service cannot keep a price (its history is held by another daemon, or it has no log directory) or does not know the price at all (an older build), the keys stay and the window asks again at the next dashboard. Each outcome is a line in `desktop.log`. Zero or more and at most `10`; an integer is read as a number. A value that is not a price (negative, above `10`, text, `nan`) is not a refusal when it is read from the file, it is no price; the window refuses to send one. |
 | `energy_currency` | string | no | `EUR` | Read once, with `energy_price`, and removed with it: the currency of the price the window hands over. Three letters, an ISO 4217 code in shape (the code itself is not checked). Read in any case; anything else is the default of this key. A currency with no price is not kept in the file. |
 
+### `window.toml`
+
+Beside `ui.toml`: where the window was left on the desktop, so the next window — after a
+close to the tray or in the next run — opens on the same monitor at the same place and
+size instead of the toolkit's default place on the primary monitor. The desktop shell
+writes it at every close of the window and at the end of the run, through the same atomic
+private write; nothing else reads it. A place whose title bar no monitor shows at that
+moment (a monitor unplugged) is not used, and the window opens where the toolkit puts it.
+A missing file or one that does not read as below is no place. Deleting the file resets it.
+
+| Key | Type | Required | Default | Meaning |
+| --- | --- | --- | --- | --- |
+| `x` | integer | yes | none | Left edge of the outer frame, in physical pixels of the virtual desktop (negative on a monitor left of the primary one). |
+| `y` | integer | yes | none | Top edge, the same way. |
+| `width` | integer | yes | none | Width of the outer frame in physical pixels. |
+| `height` | integer | yes | none | Height of the outer frame in physical pixels. |
+
 ### `tui.toml`
 
 `$XDG_CONFIG_HOME/inference-brain/tui.toml`, or

@@ -176,6 +176,14 @@ impl Shell {
             .map_or(1.0, |core| core.prefs().ui_size.zoom())
     }
 
+    /// `window.toml` of this run, beside `ui.toml`: where the window was left. A run whose core is
+    /// not there yet has none.
+    pub(crate) fn placement_file(&self) -> Option<std::path::PathBuf> {
+        self.owner
+            .get()
+            .map(|core| inference_brain::desktop::placement::path_beside(core.prefs_path()))
+    }
+
     /// The page the window is closing on (the part of its address after `#`).
     pub(crate) fn remember_route(&self, fragment: Option<&str>) {
         if let Some(core) = self.owner.get() {
