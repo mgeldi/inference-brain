@@ -116,7 +116,8 @@ impl ProductService {
                 handle.running(JobStage::Preflight, "Preparing the setup");
                 // The sub-jobs keep their own logs; this one is the setup's, created so that the path
                 // the job names exists, and it says why the setup failed: the window's failure
-                // sentence sends the person to the logs. Best effort: a setup without a log still runs.
+                // sentence sends the person to the logs.
+                // best effort: a setup without a log still runs
                 let log = ToolLog::open(&handle).ok();
                 if let Some(log) = &log {
                     log.note("Setup started");
