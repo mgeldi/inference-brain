@@ -107,8 +107,8 @@ export interface RailContext {
   readonly host?: { readonly totalMib: number; readonly usedMib: number } | null;
   /**
    * What other programs hold on the card as the sidebar meter and Home say it (`gpuMemoryOf`): the
-   * card's use less the running model's share. The rail's "other apps" reads it when it is there,
-   * so one figure has one value; `null` falls back to the preview's (`otherOnCard`).
+   * card's use less the running model's share. The legend of a served need (`plan`) reads it when
+   * it is there, so one figure has one value; `null` falls back to the preview's (`otherOnCard`).
    */
   readonly others?: number | null;
 }
@@ -198,7 +198,9 @@ export function railOf(preview: ProfilePreview, context: RailContext = NO_CONTEX
   const figure = figureOf(preview, context);
   const modelMib = figure?.modelMib ?? null;
   const verdict = verdictOf(preview);
-  const otherMib = figure === null ? othersOf(preview, context) : figure.otherMib;
+  // Beside an estimate the other programs are the preview's: the estimate and its verdict are one
+  // reading of the card, and a figure from another moment would move the head away from it.
+  const otherMib = figure === null ? otherOnCard(preview) : figure.otherMib;
   const total = figure === null ? estimate.total_mib : null;
   const parts: Record<RailPart, number> =
     total === null
