@@ -470,8 +470,15 @@ fn the_download_time_is_worked_out_at_the_reference_line_rate() {
     let fixture = Fixture::new(Some(24), 64);
     let recommendation = recommended(&fixture, &shipped_offers());
     let best = top(list(&recommendation, Purpose::General));
-    let bytes = best.size_bytes.expect("a size");
+    // The model's files and what its steps fetch beside them (Swift's draft layers).
+    let bytes = best.size_bytes.expect("a size") + best.prepare_bytes;
     assert_eq!(best.download_bytes, bytes);
+    assert_eq!(
+        best.prepare_bytes,
+        (shipped_offer(&best.id).prepare.iter())
+            .filter_map(|step| step.download_bytes)
+            .sum::<u64>()
+    );
     assert_eq!(best.reference_mbit, REFERENCE_MBIT);
     assert_eq!(
         best.download_seconds,
@@ -707,7 +714,10 @@ fn a_disk_with_less_than_the_margin_left_is_the_cause_and_names_the_best_pair() 
     // Every pair that fits the memory is counted; the best of them is named.
     assert!(general.left_out.disk_short >= 5);
     let best = shipped_offer("strata-swift-1-5-iq3-s");
-    let total = best.total_bytes().expect("a size");
+    let draft: u64 = (best.prepare.iter())
+        .filter_map(|step| step.download_bytes)
+        .sum();
+    let total = best.total_bytes().expect("a size") + draft;
     assert_eq!(
         general.nothing,
         Some(NothingFits::DiskShort {

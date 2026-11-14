@@ -43,3 +43,14 @@ describe('the upgrade of a model that is here', () => {
     expect(downloadWords(createI18n('de'), { ...pair, upgrade: null })).toBe('Keiner · das Modell ist schon auf diesem PC');
   });
 });
+
+describe('the download of a pair whose setup also fetches draft layers', () => {
+  it('counts them in the size and names them', () => {
+    const first = card8.lists[0]?.top;
+    if (first === undefined || first === null) throw new Error('the wire has a top pair');
+    const pair: Pair = { ...first, already_here: null, upgrade: null, size_bytes: 78 * GIB, download_bytes: 82.9 * GIB, prepare_bytes: 4.9 * GIB, download_seconds: 7120 };
+    const de = downloadWords(createI18n('de'), pair) ?? '';
+    expect(de).toMatch(/^82,9\sGB, davon 4,9\sGB Entwurfsschichten \(MTP\)/);
+    expect(downloadWords(createI18n('en'), pair)).toContain('draft layers (MTP)');
+  });
+});

@@ -346,10 +346,17 @@ fn pair_of(
     let engine = world.engine(offer.backend);
     let already_here = world.already_here(offer);
     let upgrade = world.upgrade(offer);
-    let download_bytes = match (&already_here, &upgrade) {
-        (_, Some(upgrade)) => upgrade.download_bytes,
-        (Some(_), None) => 0,
-        (None, None) => offer.total_bytes().unwrap_or(0),
+    // The steps' own fetches (the draft layers) are part of what the setup downloads.
+    let steps: u64 = (offer.prepare.iter())
+        .filter_map(|step| step.download_bytes)
+        .sum();
+    let (download_bytes, prepare_bytes) = match (&already_here, &upgrade) {
+        (_, Some(upgrade)) => (upgrade.download_bytes, upgrade.download_bytes),
+        (Some(_), None) => (0, 0),
+        (None, None) => (
+            offer.total_bytes().unwrap_or(0).saturating_add(steps),
+            steps,
+        ),
     };
     let needs = judge::needs(offer);
     let (placement, speed) = judged.unzip();
@@ -376,6 +383,7 @@ fn pair_of(
         placement,
         speed,
         download_bytes,
+        prepare_bytes,
         download_seconds: seconds_for(download_bytes),
         reference_mbit: REFERENCE_MBIT,
         setup,
