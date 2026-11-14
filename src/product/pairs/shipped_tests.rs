@@ -9,7 +9,7 @@ use crate::product::recipes::tuning::{self, RecipeStatus};
 use std::collections::BTreeSet;
 use std::path::Path;
 
-const IDS: [&str; 21] = [
+const IDS: [&str; 22] = [
     "qwen3-0.6b",
     "qwen3-1.7b",
     "qwen3-4b",
@@ -31,6 +31,7 @@ const IDS: [&str; 21] = [
     "strata-swift-1-5-iq3-s",
     "strata-swift-1-5-iq3-xxs",
     "strata-unsloth-ud-iq4-xs",
+    "edge0-145b-q3k",
 ];
 
 #[test]
@@ -74,8 +75,12 @@ fn every_candidate_is_ungated_with_a_32k_context_and_all_but_one_are_apache_on_l
         // The Strata candidates' Hub licence field says "other"; a Swift summary names both licences.
         let strata = offer.backend == BackendKind::Strata;
         let swift = offer.id.starts_with("strata-swift-");
+        let edge0 = offer.backend == BackendKind::Edge0;
         let (backend, licence) = if strata {
             (BackendKind::Strata, "other")
+        } else if edge0 {
+            // The Edge0 Community Model License beside the Qwen licence of the base model.
+            (BackendKind::Edge0, "other")
         } else if offer.is_folder() {
             // A model folder runs on the engine that reads that layout.
             (offer.backend, "apache-2.0")
@@ -86,7 +91,12 @@ fn every_candidate_is_ungated_with_a_32k_context_and_all_but_one_are_apache_on_l
         assert_eq!(offer.licence, licence, "{}", offer.id);
         let says = |text: &str| offer.summary.contains(text) && offer.summary_de.contains(text);
         assert!(!swift || says("Swift Open License 1.0") && says("Qwen Community License"));
-        assert_eq!(offer.context, 32_768, "{}", offer.id);
+        assert!(
+            !edge0 || says("Edge0 Community Model License 1.0") && says("Qwen Community License")
+        );
+        // Edge0 offers the 64K of its start profile on a 32 GB card; every other candidate 32K.
+        let context = if edge0 { 65_536 } else { 32_768 };
+        assert_eq!(offer.context, context, "{}", offer.id);
         assert!(offer.min_context <= offer.context, "{}", offer.id);
         assert!(!offer.summary.is_empty() && !offer.summary_de.is_empty());
     }
@@ -126,7 +136,8 @@ fn the_mixture_of_experts_models_state_their_experts() {
             "qwen3.6-35b-a3b-iq4-xs",
             "strata-swift-1-5-iq3-s",
             "strata-swift-1-5-iq3-xxs",
-            "strata-unsloth-ud-iq4-xs"
+            "strata-unsloth-ud-iq4-xs",
+            "edge0-145b-q3k"
         ]
     );
 }

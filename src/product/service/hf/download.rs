@@ -190,7 +190,7 @@ fn check_file(file: &str) -> Result<(), ProductError> {
         return Err(ProductError::from(HfError::UnsafeName {
             name: format!("model file `{file}`"),
             detail: "only a GGUF file, or a file of a model folder (`.safetensors`, `.json`, \
-                     `.txt`), is downloaded"
+                     `.txt`, `.bin`, `.f32`, `.jinja`), is downloaded"
                 .to_owned(),
         }));
     }
@@ -202,9 +202,11 @@ fn is_gguf_name(file: &str) -> bool {
     file.ends_with(".gguf") && !file.ends_with("/.gguf") && file != ".gguf"
 }
 
-/// The endings of the files of a model folder that an engine reading the Hugging Face layout loads
-/// (vLLM, FreeToken): the weights and the configuration and tokenizer files beside them.
-const FOLDER_ENDINGS: [&str; 3] = [".safetensors", ".json", ".txt"];
+/// The endings of the files of a model folder: what an engine reading the Hugging Face layout loads
+/// (vLLM, FreeToken: the weights and the configuration and tokenizer files beside them), and the
+/// files of a released Edge0 folder besides its GGUF files (`experts.bin` and the other packs, the
+/// per-layer scales `scales/l<n>.f32` and the tokenizer's `chat_template.jinja`).
+const FOLDER_ENDINGS: [&str; 6] = [".safetensors", ".json", ".txt", ".bin", ".f32", ".jinja"];
 
 /// Whether `file` is a file of a model folder (`model-00001-of-00003.safetensors`, `config.json`,
 /// `merges.txt`): a one-button pair of such an engine downloads its folder file by file

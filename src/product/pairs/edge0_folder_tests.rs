@@ -1,0 +1,175 @@
+//! The Edge0 145B folder as a one-button pair: the shipped candidate is a released folder (named by
+//! its `experts.bin`, two GGUF files among its files), it states its row's arguments and the floor
+//! upstream names, and the setup downloads every file and registers the folder with exactly those
+//! arguments. Synthetic: the downloads are scripted, nothing reaches the hub.
+
+use super::chain::{SetupResult, run};
+use super::check;
+use super::progress::{PairSetupRequest, SetupProgress};
+use super::scripted_tests::{Reply, Scripted, catalog_text, facts, runtime};
+use super::setup::{Resolved, validate};
+use super::synthetic::{Fixture, shipped_offer};
+use super::types::PlacementKind;
+use crate::backend_kind::BackendKind;
+use crate::product::ProductSnapshot;
+use crate::product::jobs::JobStore;
+use crate::product::types::{ProductAction, RuntimeOwnership};
+use crate::testkit::TempDir;
+use serde_json::json;
+use std::path::PathBuf;
+
+const ID: &str = "edge0-145b-q3k";
+
+#[test]
+fn the_shipped_edge0_folder_is_a_folder_with_its_ggufs_its_arguments_and_its_floor() {
+    let offer = shipped_offer(ID);
+    assert_eq!(offer.backend, BackendKind::Edge0);
+    assert!(offer.is_folder());
+    assert_eq!(offer.file, "experts.bin");
+    for file in ["model-skeleton.gguf", "ple-fp8.gguf", "scales/l0.f32"] {
+        assert!(offer.extra.iter().any(|extra| extra.file == file), "{file}");
+    }
+    assert_eq!(offer.total_bytes(), Some(105_367_159_157));
+    assert_eq!(
+        offer.row_args,
+        [
+            "--model-option",
+            "du=q8",
+            "--model-option",
+            "ple-io=direct",
+            "--strata-arg",
+            "--vram-reserve-mib",
+            "--strata-arg",
+            "2048"
+        ]
+    );
+    let floor = offer.floor.expect("upstream's minimum");
+    assert_eq!((floor.ram_mib, floor.memory_mib), (20_480, 36_864));
+}
+
+/// A released folder in the shape of the shipped one, with `row_arg` as its one argument.
+fn released_folder(row_arg: &str) -> String {
+    format!(
+        r#"schema = 1
+
+[[candidate]]
+id = "example-edge0"
+label = "Example Edge0"
+summary = "An example released folder."
+backend = "edge0"
+quality = "good"
+purposes = ["general"]
+context = 32768
+min_context = 4096
+row_args = ["{row_arg}"]
+
+[candidate.model]
+repo = "example-org/Example-Edge0"
+file = "experts.bin"
+quant = "Q3_K"
+licence = "other"
+size_bytes = 4000000000
+sha256 = "{digest}"
+
+[candidate.header]
+context_length = 40960
+block_count = 36
+head_count = 32
+head_count_kv = 8
+key_length = 128
+value_length = 128
+expert_count = 64
+expert_used_count = 8
+dense_bytes = 1000000000
+
+[[candidate.extra]]
+file = "model-skeleton.gguf"
+size_bytes = 1000000000
+sha256 = "{digest}"
+
+[candidate.floor]
+ram_mib = 20480
+memory_mib = 36864
+"#,
+        digest = "a".repeat(64),
+    )
+}
+
+#[test]
+fn a_released_folder_takes_gguf_files_and_plain_arguments_but_no_path() {
+    let offers = check::parse("e.toml", &released_folder("du=q8")).expect("valid");
+    assert!(offers[0].is_folder());
+    let refused = check::parse("e.toml", &released_folder("/models/elsewhere"))
+        .expect_err("a path names a place of this machine")
+        .to_string();
+    assert!(refused.contains("row_args"), "{refused}");
+}
+
+fn resolved() -> Resolved {
+    let offer = shipped_offer(ID).clone();
+    let mut fixture = Fixture::new(Some(32), 94);
+    fixture.registered = vec![(BackendKind::Edge0, "0.2.0".to_owned())];
+    let asked = PairSetupRequest {
+        id: offer.id.clone(),
+        context: 65_536,
+        placement: PlacementKind::ExpertsInMemory,
+    };
+    validate(&asked, &[offer], &fixture.world().engines).expect("one button")
+}
+
+fn with_edge0(temp: &TempDir) -> ProductSnapshot {
+    let mut facts = facts(temp);
+    let mut engine = runtime("edge0", "0.2.0", RuntimeOwnership::Managed);
+    engine.backend = "edge0".to_owned();
+    facts.runtimes.push(engine);
+    facts.catalog.toml = catalog_text(&["edge0"]);
+    facts
+}
+
+fn drive(door: &Scripted, resolved: &Resolved) -> (SetupResult, SetupProgress) {
+    let store = JobStore::default();
+    let handle = store.create("Set up", PathBuf::from("driver.log"));
+    let result = run(door, resolved, &handle);
+    let progress = store
+        .snapshots()
+        .into_iter()
+        .find_map(|job| job.setup)
+        .expect("the driver shows its progress");
+    (result, progress)
+}
+
+#[test]
+fn the_setup_downloads_the_folder_and_registers_it_with_the_candidates_arguments_only() {
+    let temp = TempDir::new("pairs-edge0-setup");
+    let resolved = resolved();
+    let files = 1 + resolved.offer.extra.len();
+    let mut replies = (0..=files)
+        .map(|_| Reply::done(json!({})))
+        .collect::<Vec<_>>();
+    replies.push(Reply::done(json!({})));
+    let door = Scripted::new(with_edge0(&temp), replies);
+
+    let (result, _) = drive(&door, &resolved);
+
+    assert!(result.is_ok(), "{result:?}");
+    let fetched = door
+        .queued()
+        .into_iter()
+        .filter(|action| matches!(action, ProductAction::DownloadModel { .. }))
+        .count();
+    assert_eq!(fetched, files);
+    let drafts = door.registered();
+    assert_eq!(drafts.len(), 1);
+    let folder = facts(&temp)
+        .paths
+        .models
+        .join("Edge0")
+        .join("Edge0-145B-q3k");
+    assert_eq!(drafts[0].artifact, folder, "the row names the folder");
+    assert_eq!(drafts[0].backend, "edge0");
+    assert_eq!(
+        drafts[0].fields,
+        json!({ "args": resolved.offer.row_args }),
+        "no placement of another engine"
+    );
+}

@@ -69,6 +69,8 @@ mod commit_caution_tests;
 #[cfg(test)]
 mod curation_tests;
 #[cfg(test)]
+mod edge0_folder_tests;
+#[cfg(test)]
 mod engine_lists_tests;
 #[cfg(test)]
 mod folder_tests;

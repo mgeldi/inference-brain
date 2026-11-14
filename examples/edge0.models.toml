@@ -1,0 +1,41 @@
+# Copy to the checkout root before use; all paths are relative to this catalog.
+# Edge0 145B Q3_K on edge0-infer serve, with the start profile for a 32 GB card: 64K context,
+# Q8 D/U projections, the per-layer embedding table read from the disk (`ple-io=direct`) and
+# 2048 MiB of VRAM left free. The template's MTP (spec 4) and int8 KV stay as they are.
+[settings]
+default_model = "example-edge0"
+fallback_model = "example-edge0"
+default_preset = "balanced"
+default_port = 8081
+model_dir = "models"
+prompt_cache = false
+
+[backends.edge0]
+kind = "edge0"
+# The Windows release puts `edge0-infer.exe` beside its `edge0-strata` folder; a source build
+# uses `edge0-infer/build/cpu/bin/edge0-infer` and finds `edge0-strata/` beside an ancestor.
+program = "runtimes/edge0/edge0-infer"
+
+[presets.balanced]
+args = []
+
+[[models]]
+key = "example-edge0"
+display_name = "Edge0 145B Q3_K"
+file = "Edge0-145B-q3k"
+alias = "edge0_145b"
+served_model_id = "edge0_145b"
+purpose = "general"
+context = 65536
+quant = "Q3_K"
+kv = "int8"
+backend = "Edge0"
+backend_kind = "edge0"
+backend_runtime = "edge0"
+hint = "The released model folder as provided (about 105 GB); edge0-infer inspect checks it before a start."
+args = [
+  "--model-option", "du=q8",
+  "--model-option", "ple-io=direct",
+  "--strata-arg", "--vram-reserve-mib",
+  "--strata-arg", "2048",
+]

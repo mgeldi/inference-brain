@@ -61,6 +61,7 @@ fn every_optional_backend_example_parses_and_builds_without_launching() {
         ("ninfer", "ninfer-serve"),
         ("freetoken", "freetoken.cli"),
         ("strata", "serve/server.py"),
+        ("edge0", "serve --model"),
     ] {
         let catalog = root.join(format!("examples/{backend}.models.toml"));
         let key = format!("example-{backend}");

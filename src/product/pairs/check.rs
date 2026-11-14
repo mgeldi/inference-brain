@@ -13,7 +13,7 @@
 use super::candidate::{Candidate, CandidateHeader, CandidateModel, CandidatesFile};
 use super::curation::curation_of;
 use super::error::PairsError;
-use super::offer::Offer;
+use super::offer::{Offer, is_folder_weights};
 use super::prepared::unknown_word;
 use super::types::{Purpose, QualityTier};
 use crate::backend_kind::{BackendKind, ModelFormat};
@@ -480,16 +480,25 @@ fn check_prepared(
     format: ModelFormat,
     candidate: &Candidate,
 ) -> Result<(), PairsError> {
-    let folder = format == ModelFormat::Own && candidate.model.file.ends_with(".safetensors");
+    let folder = format == ModelFormat::Own && is_folder_weights(&candidate.model.file);
+    // A folder states its further files as `extra`, and may state the arguments of its row and the
+    // memory floor its engine needs (Edge0); it is never prepared.
     let stated = [
         ("extra", !candidate.extra.is_empty() && !folder),
         ("prepare", !candidate.prepare.is_empty()),
-        ("row_args", !candidate.row_args.is_empty()),
-        ("floor", candidate.floor.is_some()),
+        ("row_args", !candidate.row_args.is_empty() && !folder),
+        ("floor", candidate.floor.is_some() && !folder),
     ];
     if folder {
-        check_folder_file(name, "model.file", &candidate.model.file)?;
-        check_extras(name, candidate, check_folder_file)?;
+        // A Hugging Face folder holds no GGUF file; a released Edge0 folder holds two.
+        let file_check = if candidate.model.file.ends_with(".safetensors") {
+            check_folder_file
+        } else {
+            check_released_folder_file
+        };
+        file_check(name, "model.file", &candidate.model.file)?;
+        check_extras(name, candidate, file_check)?;
+        check_folder_args(name, &candidate.row_args)?;
     }
     if format != ModelFormat::GgufPrepared {
         return match stated.iter().find(|(_, stated)| *stated) {
@@ -530,6 +539,19 @@ fn check_extras(
     Ok(())
 }
 
+/// The arguments of a folder's row are plain words: a folder is never prepared, so there is no place
+/// for a placeholder to name, and a path would name a place of this machine.
+fn check_folder_args(name: &str, row_args: &[String]) -> Result<(), PairsError> {
+    match row_args.iter().find(|arg| arg.contains(['/', '\\', '{'])) {
+        Some(arg) => Err(PairsError::Separator {
+            name: name.to_owned(),
+            field: "row_args".to_owned(),
+            value: arg.clone(),
+        }),
+        None => Ok(()),
+    }
+}
+
 /// A GGUF file the button can fetch.
 fn check_gguf_file(name: &str, field: &'static str, file: &str) -> Result<(), PairsError> {
     if downloadable_gguf(file) {
@@ -542,7 +564,20 @@ fn check_gguf_file(name: &str, field: &'static str, file: &str) -> Result<(), Pa
     })
 }
 
-/// A file of a model folder the button can fetch (`.safetensors`, `.json`, `.txt`).
+/// A file of a released folder the button can fetch: a file of a model folder, or a GGUF file (an
+/// Edge0 folder holds its skeleton and its embedding table as GGUF files).
+fn check_released_folder_file(
+    name: &str,
+    field: &'static str,
+    file: &str,
+) -> Result<(), PairsError> {
+    if downloadable_gguf(file) {
+        return Ok(());
+    }
+    check_folder_file(name, field, file)
+}
+
+/// A file of a model folder the button can fetch (`download::is_folder_file`).
 fn check_folder_file(name: &str, field: &'static str, file: &str) -> Result<(), PairsError> {
     if is_folder_file(file) {
         return Ok(());

@@ -112,6 +112,7 @@ fn catalog_accepts_the_example_catalog() {
         ("ninfer", include_str!("../../examples/ninfer.models.toml")),
         ("strata", include_str!("../../examples/strata.models.toml")),
         ("vllm", include_str!("../../examples/vllm.models.toml")),
+        ("edge0", include_str!("../../examples/edge0.models.toml")),
     ];
     for (name, text) in catalogs {
         let parsed = document(text).unwrap_or_else(|error| panic!("{name}: {error}"));

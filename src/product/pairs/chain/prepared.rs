@@ -168,9 +168,16 @@ impl Chain<'_> {
         let model = model_target(&facts.paths, &offer.repo, &offer.file)
             .map_err(|error| self.fail(part, FailBecause::AddRow, error.to_string()))?;
         let (model, fields) = match model.parent() {
-            // A model folder is the folder its files were downloaded into, placed like any pair.
+            // A model folder is the folder its files were downloaded into, placed like any pair; one
+            // whose candidate states its row's arguments (an Edge0 folder's model options) has those
+            // and nothing else, as a prepared model has: its engine places the model itself.
             Some(folder) if offer.is_folder() => {
-                (folder.to_path_buf(), fields_of(resolved.placement))
+                let fields = if offer.row_args.is_empty() {
+                    fields_of(resolved.placement)
+                } else {
+                    json!({ "args": offer.row_args })
+                };
+                (folder.to_path_buf(), fields)
             }
             _ => {
                 let card_mib = Pools::of(&Machine::of(&facts.hardware)).card_mib;

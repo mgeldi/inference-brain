@@ -372,7 +372,8 @@ pub(crate) fn needs(offer: &Offer) -> Needs {
 
 /// The floor and the experts of a prepared model, which `with_experts` places by.
 fn prepared(offer: &Offer) -> Option<(CandidateFloor, Experts)> {
-    offer.prepares().then_some(())?;
+    // A model folder whose engine caches experts on the card states its floor too (Edge0).
+    (offer.prepares() || offer.is_folder()).then_some(())?;
     Some((offer.floor?, offer.experts()?))
 }
 
