@@ -241,7 +241,9 @@ impl From<VisionSwitch> for VisionSwitchWord {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct VisionOffer {
     pub switch: VisionSwitchWord,
-    /// Whether the model reads images at all: `true`, `false`, or `None` when that is not known.
+    /// Whether the model reads images: `true` when its row, its folder, a pair or its own chat
+    /// template says so, and `None` when that is not known. Never `false` for an engine with a
+    /// switch: a model that is said to read none may still have a reader beside it.
     pub can: Option<bool>,
     /// The picture reader "on" loads, when the row has one or one is known.
     #[serde(default, skip_serializing_if = "Option::is_none")]

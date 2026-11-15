@@ -435,6 +435,22 @@ elsewhere cannot.
   schema 2 cannot take a profile: the part fails before anything is downloaded, saying that the
   catalog is in an older format, that nothing was downloaded and what to do (`ib migrate`, or
   "Choose manually").
+- **The picture reader.** A pair whose model reads images (the candidates that state a
+  `[candidate.projector]`, see [Model and engine pairs](configuration.md#model-and-engine-pairs))
+  gets images **on** by itself when they fit easily, and **off but switchable** when they do not.
+  Before any download the setup places the pair twice, without the reader and with its bytes
+  counted; images are on when both runs agree (the same place, the same memory, the same low-RAM
+  mode, a caution in both runs or in neither) and the disk has room for the reader. A reader that
+  would change the placement, or would not fit the disk, is not downloaded: the pair card says
+  which (less memory, no room beside the model, no room on the disk), and "Understand images" on
+  the model's page switches it on later. When images are on, the model part runs one more sub-job
+  after the row exists and before the part ends, the product's `set_vision` action, which fetches
+  the reader (checked against the pinned SHA-256) and switches images on; the model that runs is
+  restarted once when its row changed. It runs for a model that is already here too, so a second
+  press brings the reader. A reader that cannot be fetched never fails the setup: the model is
+  ready, the progress carries `vision_failed` with the sub-job's words, and the last step says the
+  picture reader could not be fetched. The download size of the pair and its card figure include
+  the reader only when images are on (and the file is not on the PC yet).
 - **Cancel** ends the part that runs. While the model downloads, once bytes have arrived, the
   window asks first, because cancelling deletes the part of the file downloaded so far (the
   download's own cleanup), or the whole file while it is checked; the engine stays installed. Cancelling while the engine installs
@@ -1206,13 +1222,21 @@ model once, and the window's bar says so before it applies.
 the first hit:
 
 1. the file the row's own `mmproj` names, when it is there;
-2. `file`, the projector file the person chose ("Choose file…"), which must be there;
+2. `file`, the projector file the person chose ("Choose file…"), which must be there and is taken
+   as given, unless both headers say it is another model's (what it projects to,
+   `clip.vision.projection_dim`, is not the width of the model's embeddings,
+   `<arch>.embedding_length`): then the job fails with `vision_reader_not_of_model` and says so;
 3. the one a shipped pair pins for the model (`[candidate.projector]`; none is pinned yet);
-4. a `mmproj*.gguf` beside the model file, the one whose quant word comes first in the engine's wanted
-   list (F16 then BF16 for llama.cpp, BF16 then F16 for Strata), else the smallest, ties to the
-   name that starts like the model's;
+4. a `mmproj*.gguf` beside the model file **that is the model's own**: its name, with `mmproj`, the
+   quantisation words and the marks taken out, is empty or part of the model file's name (so
+   `mmproj-gemma-3-27b-it-F16.gguf` for `gemma-3-27b-it-Q4_K_M.gguf`, never
+   `mmproj-gemma-3-12b-it-F16.gguf`), and where both headers state it the reader projects to the
+   width of the model's embeddings. Readers that differ in more than the quantisation are none of
+   them (a folder shared by several models gives none; the search goes on). Among the quantisations of
+   one reader the engine's wanted list decides (F16 then BF16 for llama.cpp, BF16 then F16 for
+   Strata), then the larger file;
 5. the projector files of the repository the model came from (`[models.source].repo`, else
-   `model_ref`), chosen the same way, downloaded and verified against the SHA-256 the hub publishes,
+   `model_ref`), chosen by the wanted list and then the larger file, downloaded and verified against the SHA-256 the hub publishes,
    through the transfer of every model download (cancellable; a digest that disagrees leaves no
    file and no change of the row; a file of that name and size already in the models folder is not
    fetched again).
@@ -1226,8 +1250,9 @@ byte is fetched; the next step is to install Strata under Engines). The job's re
 A model that was just added gets the same default without the click, when its reader fits easily
 (the design "Vision by default", section 3.2). The row is looked at once it is written — after a
 Hugging Face download, and after `RegisterModel` — and nothing is done for an engine with no
-automatic default (NInfer, and the engines with no switch), for a row that reads images already, and
-for a model whose own chat template names no image. The reader is looked for as above (a file
+automatic default (NInfer, and the engines with no switch) and for a row that reads images already.
+The model's own chat template is no reason to skip it, because a template that names no image
+proves nothing (MiniCPM-V, InternVL and Phi-3.5-vision). The reader is looked for as above (a file
 reaches its folder only, a download the repository's listing too), and **nothing is fetched unless
 images come on**. llama.cpp: the resident fit of the row (its own memory, the file's header, the
 largest card emptied less its reserve) says `gpu` both without and with the reader's bytes. Strata:
@@ -1240,13 +1265,14 @@ or not, names it.
 
 What the page is told of the switch is `vision` of each model of the product snapshot
 (`ModelSummary.vision`, absent for an engine this build does not know): `{"switch": "projector" |
-"flag" | "own" | "none", "can": true | false | null, "reader": {"bytes": <number or null>,
+"flag" | "own" | "none", "can": true | null, "reader": {"bytes": <number or null>,
 "here": <bool>}}`. `projector` is llama.cpp and Strata (a reader file; Strata's flag is written beside
 it), `flag` is NInfer, `own` the engines that decide by the model and `none` PolyStrata. `can` is
-`true` when the row names a reader, one lies beside the model file or a pair pins one (for NInfer: the
-row states `--vision` or its `capabilities` hold `vision`); else it is the model file's own word, the
-chat template naming an image part, and `null` for a file that says nothing, which is never
-"cannot". `reader` is what "on" would load: the file the row names or the one beside the model
+`true` when the row names a reader (or a projector URL), one lies beside the model file or a pair pins
+one (for NInfer: the row states `--vision` or its `capabilities` hold `vision`), or the model file's own
+chat template names an image part; else `null`. It is never `false`: a template that names no image
+proves nothing, and a reader beside the model or in its repository is what decides, so the switch
+stays live and "on" looks for the reader. `reader` is what "on" would load: the file the row names or the one beside the model
 (`here: true`, its size), or a pinned one that is to be fetched (`here: false`); absent when "on" has to
 look for it. The word `null` of the daemon's `/models` row (`vision`) says whether the launch reads
 images **now**; this says what the switch can do.

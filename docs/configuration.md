@@ -1555,7 +1555,8 @@ recorded them in a candidates file.
 
 - **The shipped list**, `pairs/candidates.toml` in the repository, is compiled into the program. It
   holds public models only, and `scripts/check-pair-candidates.py` (needs the network; not a step of
-  the gate) checks its figures against the hub and the GGUF headers.
+  the gate) checks its figures against the hub and the GGUF headers, and the readers' files
+  against the hub's listing.
 - **A machine's own candidates** are the `*.toml` files of the directory `pairs` under the product
   data root ([Paths](#paths)): `$XDG_DATA_HOME/inference-brain/pairs`, else
   `~/.local/share/inference-brain/pairs` (Windows: `%LOCALAPPDATA%\InferenceBrain\pairs`). The
@@ -1585,7 +1586,9 @@ candidate whose engine reads the GGUF file as it comes from the hub (`ModelForma
 that sizes its cache, because the download refuses a file it cannot verify and the fit arithmetic
 needs the cache. For the other engines those are optional. Beyond that: `header.dense_bytes` and
 `header.table_bytes` together are at most the size of the model's files (`model.size_bytes` plus
-every `extra.size_bytes`); `header.expert_count`, `header.expert_used_count` and `header.dense_bytes`
+every `extra.size_bytes`); a `[candidate.projector]` belongs to an engine that loads a picture
+reader file (llama.cpp and Strata), names a `.gguf` file whose name says `mmproj`, and states its size
+and SHA-256; `header.expert_count`, `header.expert_used_count` and `header.dense_bytes`
 are stated together or not at all, with `1 <= expert_used_count <= expert_count`; a GGUF engine's
 `model.file` ends in `.gguf` (lowercase, as the downloader asks); and one `(model.repo, model.file, backend)` is listed once across the
 shipped list and the directory. Several quantisations of one repository are separate candidates (one
@@ -1638,6 +1641,24 @@ the same kind the engine with the better place in the engine ranking stays.
   sizes: a file that already grew has that growth in the free commit). A page file Windows
   manages, a setting that cannot be read and a host
   that reports no commit (Linux) caution nothing (`platform::pagefile`).
+- **The picture reader** (`vision` of a judged pair that states a `[candidate.projector]`: `bytes`, `on`,
+  `here` and, when images stay off, `cost`). The recommendation places the pair twice, the second
+  time with the reader's bytes counted where the model runs (beside the weights on the card, in the
+  shared tensors' part of a split placement, in system memory on the processor, and in the Pack
+  rule's commit). **Images are on** when the two places have the same kind, the same context and
+  the same low-RAM mode, a caution in both runs or in neither, and the disk has room for the
+  reader as well as the model. Otherwise they are **off**, nothing is downloaded for them, and
+  `cost` says the first thing that changed: `lowers_memory` (`from` and `to`, the contexts without
+  and with the reader), `no_room` (another place, a new caution or none), or `disk_short` (only
+  the disk). `here` says the reader is whole on this PC already (in the models folder where the
+  setup puts it, or owned by the catalog row of the model that is here). A pair whose images are
+  on is shown as the second run places it: `placement.card_mib` and `placement.ram_mib` count the
+  reader, and `download_bytes` and `download_seconds` include it unless it is `here`; with images
+  off they are what they were without it. Strata starts its reader on demand and holds no memory
+  for it between pictures, which the Pack rule does not model: it counts the file as a part the
+  card holds, so the Strata pairs on the smallest cards they are offered on (about 8 GiB) stay off, with images switchable on the model's page. A pair set up by hand and a pair that
+  fits nowhere state no `vision`. The setup decides again when it runs
+  ([operation](operation.md#the-recommended-setup)), after the model is in place.
 - **The speed.** A figure is **measured** when a [tuning recipe](#tuning-recipes) with
   `status = "measured"` and a `[throughput]` measured this model (`model.repo` and `model.file`) on
   this engine on a rig of this PC's class: the same class rule as the engine recommendation
@@ -1768,6 +1789,7 @@ the same kind the engine with the better place in the engine ranking stays.
 | `context` | integer | yes | none | The memory (context) offered, in tokens, 1024 to 1048576, at most `header.context_length` when that is stated. |
 | `min_context` | integer | yes | none | Below this the pair is not offered, 1024 up to `context`. |
 | `model` | table | yes | none | The model file on the hub; see [`[candidate.model]`](#candidatemodel). |
+| `projector` | table | no | none | The picture reader the model reads images with; see [`[candidate.projector]`](#candidateprojector). Only for an engine that loads a picture reader file (llama.cpp, Strata): the setup downloads it only when images are turned on. |
 | `header` | table | no | empty | The figures of the GGUF header; see [`[candidate.header]`](#candidateheader). Required in effect for a one-button candidate. |
 | `extra` | array of tables | no | empty | Further files of a prepared model, read by its preparation as `{extra0}`, `{extra1}`, ...; see [`[candidate.extra]`](#candidateextra). A model that comes in several GGUF shards names the first in `model` and the others here. Only for an engine whose models are prepared (Strata), or for a **model folder**: a candidate of an engine that reads the Hugging Face layout (vLLM, FreeToken) whose `model.file` is a `.safetensors` file names every other file of the folder here (the other shards, `config.json`, the tokenizer files). Such a candidate is set up by one button: the setup downloads the files side by side into `models/<owner>/<name>/` and the row names that folder. |
 | `prepare` | array of tables | no | empty | The tool steps that make the downloaded model ready for its engine; see [`[candidate.prepare]`](#candidateprepare). Only for a prepared engine. A candidate with a step is set up by one button, and must state `floor`, the size and digest, and the experts in `header`. |
@@ -1874,6 +1896,28 @@ pair's hardware class follows this lower floor. Both figures are at most the flo
 | `licence` | string | yes | none | The licence the hub states for the repository (`apache-2.0`). Not empty. |
 | `size_bytes` | integer | no | none | The size of the file in bytes, as the hub lists it, 1 to 1 TiB. Required in effect for a one-button candidate. For a model in shards this is the first shard, which `model.file` names; the size the window shows, downloads and checks the disk for, and the judge places, is that of all the files (this and every `extra`). |
 | `sha256` | string | no | none | The SHA-256 of the file as the hub lists it (the LFS object id): 64 lowercase hexadecimal digits. The download is refused when the file does not match, so a one-button candidate needs it. |
+
+### `[candidate.projector]`
+
+The picture reader (the projector file, `mmproj-….gguf`) of a model that reads images. A candidate that
+states one is judged with and without the reader, and the setup turns images on and downloads the reader
+when that changes nothing of how the pair is placed ([the picture reader](#what-is-derived-and-never-stated));
+a candidate that states none reads no images here. The engine must load a reader file: it is refused
+for an engine that reads images without one (the weights carry it, or the engine decides by the model).
+
+```toml
+[candidate.projector]
+file = "mmproj-F16.gguf"
+size_bytes = 668227264
+sha256 = "7035e9cb8d7c6a9681d07eef9a364783e86ea4cd73faab2eabb4f43a101830c7"
+```
+
+| Key | Type | Required | Default | Meaning |
+| --- | --- | --- | --- | --- |
+| `repo` | string | no | the model's repository | The public repository of the reader, `owner/name`, when it is not the model's own (the Unsloth Qwen3.8 Flash-Next candidate takes the projector of ISTA-DASLab's repository, which the engine's maker qualified). |
+| `file` | string | yes | none | The reader's name inside that repository, a path as `model.file` is, ending in `.gguf` (lowercase) with `mmproj` in its name. |
+| `size_bytes` | integer | yes | none | Its size in bytes, as the hub lists it, 1 to 1 TiB. The judge counts it and the download is checked against it. |
+| `sha256` | string | yes | none | Its SHA-256 as the hub lists it (the LFS object id): 64 lowercase hexadecimal digits. The download is refused when the file does not match. |
 
 ### `[candidate.header]`
 

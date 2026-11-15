@@ -24,6 +24,11 @@
 //!   A candidate that prepares takes another way (`prepared`): its files, extra ones included, are
 //!   downloaded without a row, its tool steps run (`Prepare` when they fail; "Try again" goes on at the
 //!   first step not done), and the row is written last, with the candidate's own arguments.
+//!   **Images.** Whichever way the row came about (`AlreadyHere` too), a candidate that pins a picture
+//!   reader and turns images on for this PC (`vision::images_on`: the reader changes nothing of how the
+//!   pair is placed, and the disk has room) gets one more sub-job inside the part, before the part is
+//!   settled: `SetVision`, which fetches the reader and switches images on. It never fails the setup:
+//!   a failure is kept as `SetupProgress::vision_failed` and the model is ready without it.
 //! - *Start.* A model that is not this one running is left alone (`Skipped{AnotherModelRuns}`) and
 //!   the chain succeeds; otherwise the model is started with the preset `balanced`, and a refusal of
 //!   the daemon's memory check is `MemoryCheck`.
@@ -44,6 +49,7 @@ use super::judge::PROCESSOR_GPU_LAYERS;
 use super::progress::{FailBecause, PartState, SetupPart, SetupProgress, SkipBecause};
 use super::setup::{Resolved, SetupDoor, SetupError};
 use super::types::PlacementKind;
+use super::vision;
 use super::world::row_of;
 use crate::config::schema_v2::takes_profile;
 use crate::product::engine_recommendation::version_numbers;
@@ -108,6 +114,36 @@ struct DownloadOutcome {
 #[derive(Deserialize)]
 struct Added {
     key: String,
+}
+
+/// The `result` of `SetVision`, as far as the chain reads it: whether the row changed.
+#[derive(Deserialize)]
+struct VisionDone {
+    #[serde(default)]
+    changed: bool,
+}
+
+/// A model part that has its row: the catalog key, and the state the part ends in once the images
+/// step has run.
+struct Ready {
+    key: String,
+    end: PartState,
+}
+
+impl Ready {
+    fn done(key: String) -> Self {
+        Self {
+            key,
+            end: PartState::Done,
+        }
+    }
+
+    fn skipped(key: String, because: SkipBecause) -> Self {
+        Self {
+            key,
+            end: PartState::Skipped { because },
+        }
+    }
 }
 
 /// What a part says when the catalog is of the older format: asked before anything is downloaded, because
@@ -384,6 +420,15 @@ impl Chain<'_> {
     /// The catalog key of the model.
     fn model(&mut self, runtime: &str) -> Result<String, ProductError> {
         self.begin(SetupPart::Model)?;
+        let ready = self.model_row(runtime)?;
+        self.images(&ready.key)?;
+        self.settle(SetupPart::Model, ready.end);
+        Ok(ready.key)
+    }
+
+    /// The row of the model, found, registered, downloaded or prepared; the part is settled by
+    /// [`Self::model`] after the images step.
+    fn model_row(&mut self, runtime: &str) -> Result<Ready, ProductError> {
         let facts = self.door.facts();
         let offer = &self.resolved.offer;
         if let Some(key) = row_of(&facts.catalog.models, offer) {
@@ -392,8 +437,7 @@ impl Chain<'_> {
                 return self.upgrade_prepared(runtime, row.clone());
             }
             self.progress.model_key = Some(key.clone());
-            self.skip(SetupPart::Model, SkipBecause::AlreadyHere);
-            return Ok(key);
+            return Ok(Ready::skipped(key, SkipBecause::AlreadyHere));
         }
         if !can_hold_place(&facts, self.resolved.placement) {
             return Err(self.fail(
@@ -421,7 +465,7 @@ impl Chain<'_> {
     /// row is missing. The row is written under the key the catalog has free at that moment (the door
     /// numbers it inside the write, against the effective catalog), and that key, as the door gives it
     /// back, is the one that is started.
-    fn found(&mut self, runtime: &str, target: &Path, length: u64) -> Result<String, ProductError> {
+    fn found(&mut self, runtime: &str, target: &Path, length: u64) -> Result<Ready, ProductError> {
         let resolved = self.resolved;
         if length != resolved.size_bytes || !self.holds(target, length, &resolved.sha256)? {
             let words = "a file of this name is in the models folder, and it is not this model";
@@ -441,11 +485,10 @@ impl Chain<'_> {
             self.fail(SetupPart::Model, FailBecause::AddFound, error.to_string())
         })?;
         self.progress.model_key = Some(key.clone());
-        self.skip(SetupPart::Model, SkipBecause::FoundInModelsFolder);
-        Ok(key)
+        Ok(Ready::skipped(key, SkipBecause::FoundInModelsFolder))
     }
 
-    fn download(&mut self, runtime: &str) -> Result<String, ProductError> {
+    fn download(&mut self, runtime: &str) -> Result<Ready, ProductError> {
         let resolved = self.resolved;
         let offer = &resolved.offer;
         let add = DownloadAdd {
@@ -471,14 +514,44 @@ impl Chain<'_> {
                 ..
             } => {
                 self.progress.model_key = Some(key.clone());
-                self.settle(SetupPart::Model, PartState::Done);
-                Ok(key)
+                Ok(Ready::done(key))
             }
             DownloadOutcome { add_error, .. } => {
                 let words = add_error.unwrap_or_else(|| "the model was not added".to_owned());
                 Err(self.fail(SetupPart::Model, FailBecause::AddRow, words))
             }
         }
+    }
+
+    /// The images step of the model part: for a pair that turns images on here, `SetVision` brings
+    /// the reader and switches them on. The setup goes on whatever it says (the model is ready
+    /// without a reader); only a cancel ends the chain.
+    fn images(&mut self, key: &str) -> Result<(), ProductError> {
+        if !vision::images_on(&self.resolved.offer, &self.door.facts()) {
+            return Ok(());
+        }
+        let action = ProductAction::SetVision {
+            key: key.to_owned(),
+            on: true,
+            file: None,
+        };
+        match self.job(action) {
+            Ok(job) => {
+                let done = (job.result)
+                    .and_then(|result| serde_json::from_value::<VisionDone>(result).ok());
+                // A row that runs is restarted with the line it has now.
+                self.edited |= done.is_some_and(|done| done.changed);
+            }
+            Err(Stop::Cancelled) => {
+                self.settle(SetupPart::Model, PartState::Cancelled);
+                return Err(Cancelled.into());
+            }
+            Err(Stop::Failed { words, .. }) => {
+                self.progress.vision_failed = Some(words);
+                self.publish();
+            }
+        }
+        Ok(())
     }
 
     // --- the start -------------------------------------------------------------------------------

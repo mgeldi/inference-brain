@@ -1,0 +1,187 @@
+//! The picture reader of a pair: whether the one button turns images on by itself, and what it
+//! costs when it does not. Start at `decide`; the ranking calls `settle`, the chain `images_on`.
+//!
+//! **The rule** (design "Vision by default", 3.2). A candidate that pins a reader
+//! (`[candidate.projector]`) gets images **on** when, with the reader's bytes counted, the product's
+//! own fit gives the answer it gives without them: the same placement kind, the same memory
+//! (context), the same low-RAM mode, a caution in both runs or in neither, and the disk has room for
+//! the reader. It is two runs of `judge::place`, the second with `ProjectorBytes::Known(bytes)`, and
+//! nothing is downloaded to find out. Anything else leaves images **off** and says the first thing
+//! that changed ([`VisionCost`]): less memory (`LowersMemory`), no room beside the model (`NoRoom`),
+//! or only the disk (`DiskShort`). A reader that is off is never downloaded.
+//!
+//! The ranking states the decision on the pair (`Pair::vision`), and an `on` pair is the pair with
+//! the reader counted: its card figure and its download include it, so the wizard's bar agrees with
+//! the model's row once it is set up. The chain decides again when it runs (`images_on`), after the
+//! model is in place, from the same arithmetic on the machine as it is then.
+
+use super::judge::{self, Pools};
+use super::offer::Offer;
+use super::rank::seconds_for;
+use super::types::{Pair, PairCaution, PairVision, Placement, VisionCost};
+use super::world::{World, free_disk_bytes, row_of};
+use crate::launch::projector::ProjectorBytes;
+use crate::platform::machine::host_memory;
+use crate::product::engine_recommendation::Machine;
+use crate::product::types::{ModelSummary, ProductSnapshot};
+use crate::product::vision::ReaderDownload;
+use std::path::Path;
+
+/// What the decision reads of the PC.
+#[derive(Clone, Copy)]
+struct Room<'a> {
+    pools: &'a Pools,
+    /// The rows of the catalog: a model that is here may already own a reader.
+    models: &'a [ModelSummary],
+    /// The models folder, where a reader fetched before lies; `None` in a world that reads no disk.
+    models_dir: Option<&'a Path>,
+    /// Free bytes of the disk the models folder is on, `None` when it could not be read.
+    free_disk_bytes: Option<u64>,
+}
+
+/// The pair as the setup places it without the reader.
+struct Placed<'a> {
+    placement: &'a Placement,
+    cautions: &'a [PairCaution],
+    /// What the setup still downloads for the pair, the reader aside.
+    download_bytes: u64,
+}
+
+/// What the reader decided for a pair, and the pair as it is with the reader counted.
+struct Decision {
+    vision: PairVision,
+    /// The placement and cautions with the reader counted; only when images are on.
+    counted: Option<(Placement, Vec<PairCaution>)>,
+}
+
+/// The decision for `offer`, `None` when it pins no reader.
+fn decide(offer: &Offer, room: &Room<'_>, first: &Placed<'_>) -> Option<Decision> {
+    let reader = offer.reader()?;
+    let here = room.holds(offer, &reader);
+    let projector = ProjectorBytes::Known(reader.bytes);
+    let counted = judge::place_with(offer, room.pools, projector).map(|placement| {
+        let cautions = judge::cautions_with(offer, &placement, room.pools, projector);
+        (placement, cautions)
+    });
+    let added = if here { 0 } else { reader.bytes };
+    let short = added > 0
+        && judge::disk_short(
+            first.download_bytes.saturating_add(added),
+            room.free_disk_bytes,
+        );
+    let cautioned = !first.cautions.is_empty();
+    let cost = changed(first.placement, cautioned, counted.as_ref())
+        .or(short.then_some(VisionCost::DiskShort));
+    let on = cost.is_none();
+    Some(Decision {
+        vision: PairVision {
+            bytes: reader.bytes,
+            on,
+            here,
+            cost,
+        },
+        counted: counted.filter(|_| on),
+    })
+}
+
+/// The first thing the reader changes of how a pair is placed, `None` when it changes nothing:
+/// `before` is the place without it (`cautioned` when that place has a caution), `counted` the place
+/// and cautions with it.
+pub(super) fn changed(
+    before: &Placement,
+    cautioned: bool,
+    counted: Option<&(Placement, Vec<PairCaution>)>,
+) -> Option<VisionCost> {
+    let Some((after, cautions)) = counted else {
+        return Some(VisionCost::NoRoom);
+    };
+    if after.kind != before.kind {
+        Some(VisionCost::NoRoom)
+    } else if after.context < before.context {
+        Some(VisionCost::LowersMemory {
+            from: before.context,
+            to: after.context,
+        })
+    } else if after.low_ram != before.low_ram || cautions.is_empty() == cautioned {
+        Some(VisionCost::NoRoom)
+    } else {
+        None
+    }
+}
+
+impl Room<'_> {
+    /// Whether the reader is on this PC already: its file whole where the setup puts it, or owned
+    /// by the catalog row of the model.
+    fn holds(&self, offer: &Offer, reader: &ReaderDownload) -> bool {
+        let at_pin = self.models_dir.is_some_and(|models| {
+            let path = (reader.repo.split('/').chain(reader.file.split('/')))
+                .fold(models.to_path_buf(), |path, part| path.join(part));
+            std::fs::metadata(path).is_ok_and(|file| file.is_file() && file.len() == reader.bytes)
+        });
+        at_pin || self.row_owns_reader(offer)
+    }
+
+    fn row_owns_reader(&self, offer: &Offer) -> bool {
+        let key = row_of(self.models, offer);
+        let row = self
+            .models
+            .iter()
+            .find(|row| Some(&row.key) == key.as_ref());
+        row.and_then(|row| row.vision.as_ref()?.reader.as_ref())
+            .is_some_and(|reader| reader.here)
+    }
+}
+
+/// States the reader's decision on `pair` (a judged pair of `offer`), and makes the pair the one
+/// with the reader counted when images are on.
+pub(super) fn settle(world: &World<'_>, offer: &Offer, pair: &mut Pair) {
+    let Some(placement) = pair.placement.as_ref() else {
+        return;
+    };
+    let room = Room {
+        pools: &world.pools,
+        models: world.models,
+        models_dir: world.models_dir,
+        free_disk_bytes: world.free_disk_bytes,
+    };
+    let first = Placed {
+        placement,
+        cautions: &pair.cautions,
+        download_bytes: pair.download_bytes,
+    };
+    let Some(decision) = decide(offer, &room, &first) else {
+        return;
+    };
+    if let Some((placement, cautions)) = decision.counted {
+        pair.placement = Some(placement);
+        pair.cautions = cautions;
+        if !decision.vision.here {
+            pair.download_bytes = pair.download_bytes.saturating_add(decision.vision.bytes);
+            pair.download_seconds = seconds_for(pair.download_bytes);
+        }
+    }
+    pair.vision = Some(decision.vision);
+}
+
+/// Whether the setup turns images on for `offer` on the PC `facts` describe, once the model is in
+/// place: the same two runs as the list, with only the reader still to download.
+pub(super) fn images_on(offer: &Offer, facts: &ProductSnapshot) -> bool {
+    let mut pools = Pools::of(&Machine::of(&facts.hardware));
+    pools.commit_free_mib = super::limiting_commit_mib(host_memory());
+    let Some(placement) = judge::place(offer, &pools) else {
+        return false;
+    };
+    let cautions = judge::cautions(offer, &placement, &pools);
+    let room = Room {
+        pools: &pools,
+        models: &facts.catalog.models,
+        models_dir: Some(&facts.paths.models),
+        free_disk_bytes: free_disk_bytes(&facts.paths.models),
+    };
+    let first = Placed {
+        placement: &placement,
+        cautions: &cautions,
+        download_bytes: 0,
+    };
+    decide(offer, &room, &first).is_some_and(|decision| decision.vision.on)
+}

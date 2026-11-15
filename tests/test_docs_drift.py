@@ -461,6 +461,7 @@ TABLE_HEADINGS = {
     "CandidatesFile": "### `pairs/*.toml`",
     "CandidatesFile.candidate": "### `[candidate]`",
     "CandidatesFile.candidate.model": "### `[candidate.model]`",
+    "CandidatesFile.candidate.projector": "### `[candidate.projector]`",
     "CandidatesFile.candidate.header": "### `[candidate.header]`",
     "CandidatesFile.candidate.extra": "### `[candidate.extra]`",
     "CandidatesFile.candidate.prepare": "### `[candidate.prepare]`",

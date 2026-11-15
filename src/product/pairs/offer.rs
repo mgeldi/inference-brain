@@ -5,7 +5,8 @@
 //! same row agree.
 
 use super::candidate::{
-    CandidateExtra, CandidateFloor, CandidateHeader, CandidateLowRam, CandidatePrepare, PrepareNeed,
+    CandidateExtra, CandidateFloor, CandidateHeader, CandidateLowRam, CandidatePrepare,
+    CandidateProjector, PrepareNeed,
 };
 use super::curation::Curation;
 use super::types::{Purpose, QualityTier};
@@ -14,6 +15,7 @@ use crate::launch::kv_precision::StatedCache;
 use crate::launch::kv_shape::{Basis, KvShape};
 use crate::launch::kv_size::KvSize;
 use crate::model_file::gguf::{GgufFacts, LayerCounts};
+use crate::product::vision::ReaderDownload;
 
 /// One model with one engine that the setup may offer.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -35,6 +37,8 @@ pub(crate) struct Offer {
     pub(crate) licence: String,
     pub(crate) size_bytes: Option<u64>,
     pub(crate) sha256: Option<String>,
+    /// The picture reader the model reads images with, when the candidate pins one.
+    pub(crate) projector: Option<CandidateProjector>,
     pub(crate) header: CandidateHeader,
     pub(crate) extra: Vec<CandidateExtra>,
     pub(crate) prepare: Vec<CandidatePrepare>,
@@ -105,6 +109,18 @@ impl Offer {
     /// Whether any preparation step, optional ones included, needs `need`.
     pub(crate) fn any_step_needs(&self, need: PrepareNeed) -> bool {
         self.prepare.iter().any(|step| step.needs.contains(&need))
+    }
+
+    /// The picture reader to download for the model's images: the candidate's pin, in the model's
+    /// own repository unless the pin names another.
+    pub(crate) fn reader(&self) -> Option<ReaderDownload> {
+        let pin = self.projector.as_ref()?;
+        Some(ReaderDownload {
+            repo: pin.repo.clone().unwrap_or_else(|| self.repo.clone()),
+            file: pin.file.clone(),
+            bytes: pin.size_bytes,
+            sha256: pin.sha256.clone(),
+        })
     }
 
     /// The size of the model: its first file and every further file (the other shards), in bytes.

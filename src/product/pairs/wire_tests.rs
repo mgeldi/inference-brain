@@ -10,11 +10,15 @@
 //! until they agree.
 
 use super::check;
+use super::judge::DISK_MARGIN_BYTES;
 use super::rank::recommend;
-use super::synthetic::{Fixture, STRATA, Spec, figure, llama_cpp_offers, offers_of, tested};
+use super::synthetic::{
+    Fixture, STRATA, Spec, figure, llama_cpp_offers, machine_mib, offers_of, shipped_offer, tested,
+};
 use super::types::{ManualBecause, PairRecommendation, SetupRoute};
 use crate::product::engine_recommendation::Machine;
 use crate::product::{HardwareInventory, InstallRoute};
+use crate::testkit::TempDir;
 use serde_json::{Value, json};
 use std::path::{Path, PathBuf};
 
@@ -148,6 +152,49 @@ fn disk_short() -> PairRecommendation {
     on(&fixture)
 }
 
+/// One shipped pair that reads images, alone on a PC with a card of `card_mib` MiB and 64 GiB of
+/// system memory, in the state `change` puts the fixture in: the outcomes of its picture reader.
+fn reading(id: &str, card_mib: u64, change: impl FnOnce(&mut Fixture)) -> PairRecommendation {
+    let mut fixture = Fixture::on(machine_mib(card_mib, 64 << 10));
+    change(&mut fixture);
+    recommend(&fixture.world(), &[shipped_offer(id)])
+}
+
+/// The four outcomes besides images on: less memory, no room, no room on the disk, and a reader that
+/// is on the PC already.
+fn readers() -> [(&'static str, PairRecommendation); 4] {
+    let small = shipped_offer("qwen3.5-2b");
+    let (model, reader) = (
+        small.total_bytes().expect("a size"),
+        small.reader().expect("a pin"),
+    );
+    let temp = TempDir::new("pairs-wire-reader");
+    let file = temp.join("models").join(&reader.repo).join(&reader.file);
+    std::fs::create_dir_all(file.parent().expect("a folder")).expect("the folder");
+    // a sparse file of the pinned size: only its length is looked at
+    let sparse = std::fs::File::create(&file).expect("the file");
+    sparse.set_len(reader.bytes).expect("a length");
+    [
+        (
+            "vision_lowers_memory",
+            reading("qwen3.5-9b", 10_240, |_| {}),
+        ),
+        ("vision_no_room", reading("qwen3.5-4b", 6_144, |_| {})),
+        (
+            "vision_disk_short",
+            reading("qwen3.5-2b", 24_576, |fixture| {
+                fixture.free_disk_bytes = Some(model + DISK_MARGIN_BYTES + reader.bytes - 1);
+            }),
+        ),
+        (
+            "vision_here",
+            reading("qwen3.5-2b", 24_576, |fixture| {
+                fixture.models_dir = Some(temp.join("models"));
+            }),
+        ),
+    ]
+}
+
 fn no_candidates() -> PairRecommendation {
     let general_only = Spec {
         purposes: r#"["general"]"#,
@@ -166,6 +213,15 @@ fn skipped() -> PairRecommendation {
 }
 
 fn wire() -> Value {
+    let mut document = wire_without_readers();
+    let outcomes = document.as_object_mut().expect("an object of scenarios");
+    for (name, recommendation) in readers() {
+        outcomes.insert(name.to_owned(), as_json(&recommendation));
+    }
+    document
+}
+
+fn wire_without_readers() -> Value {
     json!({
         "empty": as_json(&PairRecommendation::default()),
         "card24": as_json(&pc(Some(24), 64)),
@@ -288,6 +344,9 @@ fn the_document_carries_every_code_the_window_must_word() {
         ("kind", "automatic"),
         ("kind", "guided"),
         ("kind", "adopt"),
+        ("kind", "lowers_memory"),
+        ("kind", "no_room"),
+        ("kind", "disk_short"),
     ] {
         assert!(
             found(&document, key, value),
@@ -296,6 +355,7 @@ fn the_document_carries_every_code_the_window_must_word() {
     }
     assert!(document.to_string().contains("\"build_differs\":true"));
     assert!(document.to_string().contains("\"lowered_from\":"));
+    assert!(document.to_string().contains("\"here\":true"));
 }
 
 #[test]
@@ -312,6 +372,35 @@ fn the_document_states_the_shapes_the_window_reads() {
     );
     assert_eq!(top["placement"]["kind"], "card");
     assert_eq!(top["engine_route"], json!({ "kind": "automatic" }));
+    // The picture reader: on, and each reason it stays off, as the window reads them.
+    let reader = |case: &str| wire[case]["lists"][0]["top"]["vision"].clone();
+    assert_eq!(
+        top["vision"],
+        json!({ "bytes": 899_283_680_u64, "on": true, "here": false })
+    );
+    assert_eq!(
+        reader("vision_here"),
+        json!({ "bytes": 668_227_264_u64, "on": true, "here": true })
+    );
+    assert_eq!(
+        reader("vision_lowers_memory"),
+        json!({ "bytes": 918_166_080_u64, "on": false, "here": false,
+                "cost": { "kind": "lowers_memory", "from": 32_768, "to": 16_384 } })
+    );
+    assert_eq!(
+        reader("vision_no_room"),
+        json!({ "bytes": 672_423_616_u64, "on": false, "here": false, "cost": { "kind": "no_room" } })
+    );
+    assert_eq!(
+        reader("vision_disk_short"),
+        json!({ "bytes": 668_227_264_u64, "on": false, "here": false, "cost": { "kind": "disk_short" } })
+    );
+    // A pair that reads no images states none.
+    assert!(
+        wire["card24"]["lists"][0]["alternatives"][1]
+            .get("vision")
+            .is_none()
+    );
     assert_eq!(top["reference_mbit"], 100);
     // An absent optional is a null, and a flag that is off is not written.
     assert_eq!(top["already_here"], Value::Null);

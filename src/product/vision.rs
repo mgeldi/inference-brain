@@ -3,9 +3,9 @@
 //!
 //! The engine's own way is `BackendKind::capabilities().vision` (`VisionSwitch`); this module
 //! applies it to a row and never branches on the kind. Nothing here reaches the network or writes
-//! a file: the two small reads are a model's folder (`beside`) and a file's header
-//! (`file_reads_images`, remembered per version of the file, because the model summary asks on
-//! every poll). The action that downloads and writes is `service::vision`.
+//! a file: the two small reads are a model's folder (`beside`) and a file's header (`file_facts`,
+//! remembered per version of the file, because the model summary asks on every poll). The action
+//! that downloads and writes is `service::vision`.
 //!
 //! **The row edit** ([`edit_row`]) changes the declared flag and its companions and nothing else
 //! of the row: Strata's `--vision`, its `mmproj` key, `--image-max-tokens` and
@@ -14,14 +14,23 @@
 //! refused next to it. Every other token of `args` stays where it is, and an edit that finds the row
 //! as it wants it changes nothing, so "on" twice is one change.
 //!
-//! **The choice** of a reader ([`choose`]) is by the engine's `prefer` words, then by size, then by
-//! the name's likeness to the model file's. **Easily fits** ([`easy_resident`],
+//! **The reader beside a model** ([`beside`]) is a `mmproj*.gguf` of the model's folder that is
+//! *this model's*: its name, with `mmproj`, the quantisation words and the marks taken out, is empty
+//! or part of the model file's name (`mmproj-gemma-3-27b-it-F16.gguf` for `gemma-3-27b-it-Q4_K_M.gguf`,
+//! never `mmproj-gemma-3-12b-it-F16.gguf`), and where both headers say it the reader projects to the
+//! width of the model's embeddings (`clip.vision.projection_dim` against `<arch>.embedding_length`,
+//! [`mismatch`]). Readers that differ in more than the quantisation are none of them: a folder shared
+//! by several models gives no reader, and the search goes on to the repository. Among the quantisations
+//! of one reader ([`choose`]) the engine's `prefer` words decide, then the larger file.
+//! **Easily fits** ([`easy_resident`],
 //! [`easy_on_demand`]) is the rule of the design "Vision by default", section 3.2, for a row: the
 //! reader changes nothing of how the model is placed. Start at [`edit_row`] and [`offer`].
 
 use crate::backend_kind::BackendKind;
 use crate::backend_kind::vision::VisionSwitch;
-use crate::launch::argv::{has_option, last_option_value, split_options};
+use crate::launch::argv::{
+    has_option, last_option_value, matches_abbreviation, names_option_abbreviated, split_options,
+};
 use crate::launch::estimate::EstimateInput;
 use crate::launch::kv_precision::StatedCache;
 use crate::launch::kv_shape::{Basis, KvShape};
@@ -29,12 +38,13 @@ use crate::launch::kv_size::KvSize;
 use crate::launch::projector::ProjectorBytes;
 use crate::launcher::fit::{resident, screen_reserve};
 use crate::launcher::preflight::{Holding, MemoryFacts, MemoryReading};
-use crate::model_file::chat_template::reads_images_in_file;
+use crate::model_file::chat_template::metadata_of;
 use crate::model_file::gguf::GgufFacts;
 use crate::product::types::{VisionOffer, VisionReader, VisionSwitchWord};
 use crate::protocol::models::FitVerdict;
 use crate::sync::LockExt;
 use std::cmp::Reverse;
+use std::collections::BTreeSet;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::{LazyLock, Mutex};
@@ -51,6 +61,8 @@ const IMAGE_TOKENS: &str = "1024";
 const RESERVE_FLAG: &str = "--vram-reserve-mib";
 /// The options that name the picture reader in a row's arguments.
 const PROJECTOR_FLAGS: [&str; 2] = ["--mmproj", "-mm"];
+/// The options that name a picture reader by URL, which llama.cpp downloads and loads.
+const PROJECTOR_URL_FLAGS: [&str; 2] = ["--mmproj-url", "-mmu"];
 /// The reserve below which a Strata reader does not start on demand inside it (upstream wants it).
 const ON_DEMAND_RESERVE_MIB: u64 = 2_048;
 /// Strata's options that set how many requests run at once; the reader stays on the card from two.
@@ -91,23 +103,14 @@ pub(crate) fn is_reader_name(name: &str) -> bool {
     lower.ends_with(".gguf") && lower.contains("mmproj")
 }
 
-/// The reader among `files` for a model file named `model`: the one whose quant word comes first in
-/// `prefer`; else the smallest; ties go to the name that shares the longest start with the model's.
-pub(crate) fn choose<'a>(
-    files: &'a [ReaderFile],
-    prefer: &[&str],
-    model: &str,
-) -> Option<&'a ReaderFile> {
+/// The reader among the quantisations `files` of one reader: the one whose quant word comes first in
+/// `prefer`, then the larger file, then the name.
+pub(crate) fn choose<'a>(files: &'a [ReaderFile], prefer: &[&str]) -> Option<&'a ReaderFile> {
     files.iter().min_by_key(|file| {
         let rank = prefer.iter().position(|word| names_word(&file.path, word));
-        let (rank, size) = match rank {
-            Some(rank) => (rank, 0),
-            None => (prefer.len(), file.bytes),
-        };
         (
-            rank,
-            size,
-            Reverse(shared_start(leaf(&file.path), leaf(model))),
+            rank.unwrap_or(prefer.len()),
+            Reverse(file.bytes),
             file.path.as_str(),
         )
     })
@@ -126,18 +129,49 @@ fn names_word(path: &str, word: &str) -> bool {
         .any(|part| part.eq_ignore_ascii_case(word))
 }
 
-/// How many characters the two names share at their start, in any case.
-fn shared_start(left: &str, right: &str) -> usize {
-    left.chars()
-        .zip(right.chars())
-        .take_while(|(a, b)| a.eq_ignore_ascii_case(b))
-        .count()
+/// The name of a file without its folders and its `.gguf`, in lower case, as letters and digits
+/// alone.
+fn plain_name(path: &str) -> String {
+    let name = leaf(path).to_ascii_lowercase();
+    let stem = name.strip_suffix(".gguf").unwrap_or(&name);
+    stem.chars().filter(char::is_ascii_alphanumeric).collect()
 }
 
-/// The reader that lies in the folder of the model file `model`, chosen by `prefer`, and its size.
-/// A model that is not there has no folder to look in.
+/// What a reader file's name says of the model it belongs to: the name without `mmproj` and the
+/// quantisation words, as letters and digits alone. `mmproj-gemma-3-27b-it-F16.gguf` is
+/// `gemma327bit`; `mmproj-F16.gguf` says nothing.
+fn model_of_reader(path: &str) -> String {
+    let name = leaf(path).to_ascii_lowercase().replace("mmproj", "");
+    let stem = name.strip_suffix(".gguf").unwrap_or(&name);
+    stem.split(['-', '.', ' '])
+        .filter(|piece| !is_quant(piece))
+        .flat_map(|piece| piece.chars().filter(char::is_ascii_alphanumeric))
+        .collect()
+}
+
+/// Whether a lower-case piece of a file name is a quantisation word: `f16`, `bf16`, `f32`, `q8_0`,
+/// `q4_k_m`, `iq3_xs`.
+fn is_quant(piece: &str) -> bool {
+    let tier = |rest: &str| {
+        rest.starts_with(|ch: char| ch.is_ascii_digit())
+            && rest
+                .chars()
+                .all(|ch| ch.is_ascii_alphanumeric() || ch == '_')
+    };
+    matches!(piece, "f16" | "bf16" | "f32" | "fp16" | "fp32")
+        || piece
+            .strip_prefix('i')
+            .unwrap_or(piece)
+            .strip_prefix('q')
+            .is_some_and(tier)
+}
+
+/// The reader that lies in the folder of the model file `model` and is its own (see the module
+/// header), chosen among its quantisations by `prefer`, and its size. A model that is not there has
+/// no folder to look in.
 pub(crate) fn beside(model: &Path, prefer: &[&str]) -> Option<(PathBuf, u64)> {
     let folder = model.parent().filter(|_| model.is_file())?;
+    let model_name = plain_name(&model.file_name()?.to_string_lossy());
     let files: Vec<ReaderFile> = std::fs::read_dir(folder)
         .ok()?
         .flatten()
@@ -152,10 +186,32 @@ pub(crate) fn beside(model: &Path, prefer: &[&str]) -> Option<(PathBuf, u64)> {
                 bytes: found.len(),
             })
         })
+        .filter(|file| {
+            let own = model_of_reader(&file.path);
+            own.is_empty() || model_name.contains(&own)
+        })
         .collect();
-    let model_name = model.file_name()?.to_string_lossy();
-    let chosen = choose(&files, prefer, &model_name)?;
-    Some((folder.join(&chosen.path), chosen.bytes))
+    let readers: BTreeSet<String> = files
+        .iter()
+        .map(|file| model_of_reader(&file.path))
+        .collect();
+    if readers.len() > 1 {
+        return None;
+    }
+    let chosen = choose(&files, prefer)?;
+    let path = folder.join(&chosen.path);
+    mismatch(model, &path)
+        .is_none()
+        .then_some((path, chosen.bytes))
+}
+
+/// What a reader projects to and what the model's embeddings are, as `(reader, model)`, when the
+/// two files state both and they differ: the reader is another model's. `None` when they agree, and
+/// when either file does not say.
+pub(crate) fn mismatch(model: &Path, reader: &Path) -> Option<(u64, u64)> {
+    let projects = file_facts(reader)?.projection_dim?;
+    let embeds = file_facts(model)?.embedding_length?;
+    (projects != embeds).then_some((projects, embeds))
 }
 
 /// The quant words an engine with a reader file wants, the first wanted first; `None` for an engine
@@ -169,10 +225,18 @@ pub(crate) fn prefer_of(switch: VisionSwitch) -> Option<&'static [&'static str]>
     }
 }
 
-/// A picture reader a shipped pair pins for the row, when the row is the model of such a pair.
-/// The pins are the candidates' (`pairs`), which state none yet: this is where they will be read.
-pub(crate) fn pinned(_row: &RowView) -> Option<ReaderDownload> {
-    None
+/// A picture reader a shipped pair pins for the row, when the row is the model of such a pair: the
+/// row came from the candidate's repository and its file ends in the candidate's file, as
+/// `pairs::world::available_row` finds the row of a candidate.
+pub(crate) fn pinned(row: &RowView) -> Option<ReaderDownload> {
+    let repo = row.repo.as_deref()?;
+    super::pairs::shipped_candidates()
+        .iter()
+        .find(|offer| {
+            let file = offer.file.split('/').collect::<PathBuf>();
+            offer.repo == repo && row.file.ends_with(file)
+        })
+        .and_then(super::pairs::Offer::reader)
 }
 
 /// What the switch reads of one catalog row.
@@ -221,13 +285,26 @@ impl RowView {
     /// declares it needs (a reader file, a flag, both) and no typed `off`.
     pub(crate) fn reads(&self, switch: VisionSwitch) -> bool {
         match switch {
-            VisionSwitch::ProjectorKey { .. } => self.reader.is_some() && !self.typed_off,
+            // A projector fetched from a URL reads images, and the typed `off` leaves it as it is.
+            VisionSwitch::ProjectorKey { .. } => {
+                (self.reader.is_some() && !self.typed_off) || self.names_projector_url()
+            }
             VisionSwitch::ProjectorAndFlag { flag, .. } => {
                 self.reader.is_some() && has_option(&self.args, flag)
             }
             VisionSwitch::Flag { flag } => has_option(&self.args, flag),
             VisionSwitch::Own | VisionSwitch::None => false,
         }
+    }
+}
+
+impl RowView {
+    /// Whether the row's arguments name a projector by URL (`--mmproj-url`, `-mmu`), which llama.cpp
+    /// downloads and loads.
+    fn names_projector_url(&self) -> bool {
+        PROJECTOR_URL_FLAGS
+            .iter()
+            .any(|flag| has_option(&self.args, flag))
     }
 }
 
@@ -366,8 +443,10 @@ fn add_flag(args: &mut Vec<String>, flag: &str) {
     }
 }
 
+/// Adds `option value` unless the arguments state the option, in full or as the abbreviation
+/// Strata's argparse reads as the same (`--vram-res`).
 fn add_option(args: &mut Vec<String>, option: &str, value: &str) {
-    if !has_option(args, option) {
+    if !names_option_abbreviated(args, option) {
         args.push(option.to_owned());
         args.push(value.to_owned());
     }
@@ -438,10 +517,12 @@ fn projector_offer(view: &RowView, prefer: &[&str]) -> (Option<bool>, Option<Vis
                 here: false,
             })
         });
-    let can = if reader.is_some() || view.reader.is_some() {
+    // Never "cannot": a template that names no image proves nothing (`GgufFacts::reads_images`), and
+    // a model that has no reader yet is found one when "on" looks for it.
+    let can = if reader.is_some() || view.reader.is_some() || view.names_projector_url() {
         Some(true)
     } else {
-        file_reads_images(&view.file)
+        file_facts(&view.file).and_then(|facts| facts.reads_images)
     };
     (can, reader)
 }
@@ -455,22 +536,33 @@ pub(crate) fn file_len(path: &Path) -> Option<u64> {
 /// One version of a file: its length and modification time.
 type Version = (u64, Option<SystemTime>);
 
+/// What the images switch reads of a GGUF header.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct FileFacts {
+    /// The template names an image part (`Some(true)`) or says nothing.
+    reads_images: Option<bool>,
+    /// The width of the model's embeddings.
+    embedding_length: Option<u64>,
+    /// What a picture reader projects to.
+    projection_dim: Option<u64>,
+}
+
 /// The answer per file, with the version it was read at.
-type Memo = HashMap<PathBuf, (Version, Option<bool>)>;
+type Memo = HashMap<PathBuf, (Version, Option<FileFacts>)>;
 
 /// The files the memo keeps at most; past it, it starts again empty.
 const MEMO_FILES: usize = 512;
 
-static READS_IMAGES: LazyLock<Mutex<Memo>> = LazyLock::new(|| Mutex::new(HashMap::new()));
+static FILE_FACTS: LazyLock<Mutex<Memo>> = LazyLock::new(|| Mutex::new(HashMap::new()));
 
-/// Whether the model file at `path` says in its own chat template that it reads images, read once
-/// per version of the file. `None` for a file that is not there, is no GGUF or says nothing.
-pub(crate) fn file_reads_images(path: &Path) -> Option<bool> {
+/// The facts the switch reads of the GGUF at `path`, read once per version of the file. `None` for
+/// a file that is not there, is no GGUF or cannot be read.
+fn file_facts(path: &Path) -> Option<FileFacts> {
     let found = std::fs::metadata(path)
         .ok()
         .filter(|found| found.is_file())?;
     let version = (found.len(), found.modified().ok());
-    let known = READS_IMAGES
+    let known = FILE_FACTS
         .lock_recover()
         .get(path)
         .filter(|(seen, _)| *seen == version)
@@ -478,8 +570,12 @@ pub(crate) fn file_reads_images(path: &Path) -> Option<bool> {
     if let Some(answer) = known {
         return answer;
     }
-    let answer = reads_images_in_file(path);
-    let mut memo = READS_IMAGES.lock_recover();
+    let answer = metadata_of(path).map(|facts| FileFacts {
+        reads_images: facts.reads_images(),
+        embedding_length: facts.embedding_length,
+        projection_dim: facts.projection_dim,
+    });
+    let mut memo = FILE_FACTS.lock_recover();
     if memo.len() >= MEMO_FILES {
         memo.clear();
     }
@@ -537,8 +633,24 @@ fn resident_verdict(row: &ResidentRow<'_>, projector: ProjectorBytes) -> Option<
 /// of at least what upstream wants for it, and no `--batch` or `--slots` of two or more, which keep
 /// the reader on the card.
 pub(crate) fn easy_on_demand(args: &[String]) -> bool {
-    let number =
-        |options: &[&str]| -> Option<u64> { last_option_value(args, options)?.parse().ok() };
-    number(&[RESERVE_FLAG]).is_some_and(|reserve| reserve >= ON_DEMAND_RESERVE_MIB)
-        && number(&SLOT_FLAGS).is_none_or(|slots| slots < 2)
+    let number = |option: &str| -> Option<u64> { stated_value(args, option)?.parse().ok() };
+    number(RESERVE_FLAG).is_some_and(|reserve| reserve >= ON_DEMAND_RESERVE_MIB)
+        && SLOT_FLAGS
+            .iter()
+            .all(|flag| number(flag).is_none_or(|slots| slots < 2))
+}
+
+/// The value the last statement of `option` in `args` gives, `--option value` or `--option=value`,
+/// the option spelled in full or as the abbreviation Strata's argparse reads as the same.
+fn stated_value<'a>(args: &'a [String], option: &str) -> Option<&'a str> {
+    let mut value = None;
+    for (at, arg) in args.iter().enumerate() {
+        let (name, inline) = arg
+            .split_once('=')
+            .map_or((arg.as_str(), None), |(name, text)| (name, Some(text)));
+        if matches_abbreviation(name, option) {
+            value = inline.or_else(|| args.get(at + 1).map(String::as_str));
+        }
+    }
+    value
 }

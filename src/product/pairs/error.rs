@@ -111,8 +111,12 @@ pub(crate) enum PairsError {
         context: u64,
         limit: u64,
     },
-    #[error("{name}: model.repo = {value:?} is not a public `owner/name` model reference")]
-    ModelRepo { name: String, value: String },
+    #[error("{name}: {field} = {value:?} is not a public `owner/name` model reference")]
+    ModelRepo {
+        name: String,
+        field: &'static str,
+        value: String,
+    },
     #[error("{name}: {field} = {value:?} is not a repository path that ends in .gguf")]
     ModelFile {
         name: String,
@@ -127,8 +131,22 @@ pub(crate) enum PairsError {
         field: String,
         value: String,
     },
-    #[error("{name}: model.sha256 = {value:?} is not 64 lowercase hexadecimal digits")]
-    Digest { name: String, value: String },
+    #[error("{name}: {field} = {value:?} is not 64 lowercase hexadecimal digits")]
+    Digest {
+        name: String,
+        field: &'static str,
+        value: String,
+    },
+    #[error(
+        "{name}: projector is for a model that reads images, and this engine reads images \
+         without a picture reader file of the model's"
+    )]
+    ProjectorEngine { name: String },
+    #[error(
+        "{name}: projector.file = {value:?} is not a picture reader's name: a `.gguf` file whose \
+         name says `mmproj`"
+    )]
+    ProjectorFile { name: String, value: String },
     #[error("{name}: {field} is required for an engine that is set up with one button")]
     Missing { name: String, field: String },
     #[error(

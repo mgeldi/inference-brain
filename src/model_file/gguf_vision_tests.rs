@@ -3,7 +3,7 @@
 //! the OpenAI part), one that is text only, a file with no template, and the door for a path.
 //! Synthetic documents from `testkit::gguf`; no real file is opened.
 
-use super::chat_template::reads_images_in_file;
+use super::chat_template::metadata_of;
 use super::gguf::{Want, read_from};
 use crate::testkit::{Gguf, TempDir};
 use std::io::BufReader;
@@ -72,14 +72,16 @@ fn the_other_spellings_of_an_image_part_read_images() {
 }
 
 #[test]
-fn a_text_only_template_is_read_and_reads_no_images() {
+fn a_template_that_names_no_image_is_no_answer_either_way() {
+    // MiniCPM-V, InternVL and Phi-3.5-vision build the image part in the prompt the client sends:
+    // their templates look like a text model's, so the file cannot say "no".
     assert_eq!(
         reads("<|im_start|>user\n{{ message.content }}<|im_end|>\n<|im_start|>assistant\n"),
-        Some(false)
+        None
     );
     assert_eq!(
         reads("You describe what an image of a cat shows.\n{{ messages }}"),
-        Some(false),
+        None,
         "the word in prose is no image part"
     );
 }
@@ -113,17 +115,66 @@ fn the_door_for_a_path_reads_the_file_and_says_nothing_of_anything_else() {
         "seeing.bin",
         with_template("{{ '<start_of_image>' }}").bytes(),
     );
+    let reads = |path: &std::path::Path| metadata_of(path).and_then(|facts| facts.reads_images());
 
-    assert_eq!(reads_images_in_file(&seeing), Some(true));
-    assert_eq!(reads_images_in_file(&text), Some(false));
+    assert_eq!(reads(&seeing), Some(true));
     assert_eq!(
-        reads_images_in_file(&renamed),
+        reads(&text),
         None,
-        "a name that is no GGUF is not read"
+        "a template that names no image says nothing"
     );
+    assert_eq!(reads(&renamed), None, "a name that is no GGUF is not read");
     assert_eq!(
-        reads_images_in_file(&dir.join("missing.gguf")),
+        reads(&dir.join("missing.gguf")),
         None,
         "a file that is not there says nothing"
+    );
+}
+
+/// The facts of a document's header.
+fn facts_of(document: &Gguf) -> super::gguf::GgufFacts {
+    read_from(
+        &mut BufReader::new(document.bytes().as_slice()),
+        Want::Metadata,
+    )
+    .expect("the fixture parses")
+}
+
+#[test]
+fn a_picture_reader_states_what_it_projects_to_and_a_model_its_embedding_width() {
+    // The keys of a converted mmproj (`clip.vision.projection_dim`, as llama.cpp's gguf-py writes
+    // them) and of the model it belongs to.
+    let reader = facts_of(
+        &Gguf::new()
+            .string("general.architecture", "clip")
+            .number("clip.vision.embedding_length", 1152)
+            .number("clip.vision.projection_dim", 5376),
+    );
+    assert_eq!(reader.projection_dim, Some(5376));
+    let model = facts_of(
+        &Gguf::new()
+            .string("general.architecture", "gemma3")
+            .number("gemma3.embedding_length", 5376),
+    );
+    assert_eq!(model.embedding_length, Some(5376));
+    assert_eq!(model.projection_dim, None, "a text model projects nothing");
+}
+
+#[test]
+fn a_projection_width_of_zero_or_of_another_kind_is_unknown() {
+    let zero = facts_of(
+        &Gguf::new()
+            .string("general.architecture", "clip")
+            .number("clip.vision.projection_dim", 0),
+    );
+    assert_eq!(zero.projection_dim, None, "the older converters wrote 0");
+    let audio = facts_of(
+        &Gguf::new()
+            .string("general.architecture", "clip")
+            .number("clip.audio.projection_dim", 3584),
+    );
+    assert_eq!(
+        audio.projection_dim, None,
+        "the audio side is not the picture reader's"
     );
 }

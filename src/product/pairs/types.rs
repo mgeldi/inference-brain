@@ -171,6 +171,35 @@ pub enum PairCaution {
     CommitTight { needs_mib: u64, free_mib: u64 },
 }
 
+/// What the picture reader means for a pair that reads images: its size, whether the setup turns
+/// images on by itself, and why not when it does not (`pairs::vision`).
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PairVision {
+    /// The reader's file, in bytes.
+    pub bytes: u64,
+    /// The setup turns images on: with the reader counted the pair is placed exactly as without it,
+    /// and the disk has room for it.
+    pub on: bool,
+    /// The reader's file is already whole on this PC, so it adds nothing to the download.
+    pub here: bool,
+    /// Why images stay off, when they do.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cost: Option<VisionCost>,
+}
+
+/// What the picture reader would cost this PC: the first thing that is no longer as without it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum VisionCost {
+    /// The pair holds its place, with less memory (context): `from` tokens without the reader, `to`
+    /// with it.
+    LowersMemory { from: u32, to: u32 },
+    /// The reader does not fit beside the model here: another place, a new caution, or none.
+    NoRoom,
+    /// The fit is the same, and the disk has no room for the reader's file.
+    DiskShort,
+}
+
 /// What the setup of a pair whose model is here would still add (`Pair::upgrade`).
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PairUpgrade {
@@ -247,6 +276,9 @@ pub struct Pair {
     /// What the recommendation of this pair rests on.
     #[serde(default)]
     pub basis: PickBasis,
+    /// The picture reader of a judged pair that reads images; absent for any other pair.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub vision: Option<PairVision>,
 }
 
 /// What the recommendation of one pair rests on, the most honest first: a measurement on exactly

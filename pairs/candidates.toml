@@ -4,7 +4,9 @@
 # curator's judgement — by size within a family and by the model cards' own benchmark tables across
 # families — an order within this list, not a measurement. Speeds are not stated here: a measured
 # speed is a tuning recipe (`pairs/measured/`, Task 29), an estimated one is worked out per PC. No
-# summary states a measured speed; Edge0's quotes its vendor's figures as the vendor's.
+# summary states a measured speed; Edge0's quotes its vendor's figures as the vendor's. A
+# `[candidate.projector]` is the picture reader of a model that reads images (the hub's file, size and
+# SHA-256, checked by the same script): the setup downloads it only when it fits easily.
 schema = 1
 
 [[candidate]]
@@ -479,6 +481,11 @@ licence = "apache-2.0"
 size_bytes = 14333915264
 sha256 = "80f5bda68f156f12650ca03a0a2dbfae06a215ac41caa773b8631a479f82415e"
 
+[candidate.projector]
+file = "mmproj-mistralai_Mistral-Small-3.2-24B-Instruct-2506-f16.gguf"
+size_bytes = 878054144
+sha256 = "e41cc0321dbd0d7e42cdada75862a5ed0b221263313b0f1b55b0b696dfec8647"
+
 [candidate.header]
 context_length = 131072
 block_count = 40
@@ -506,6 +513,11 @@ quant = "Q4_K_M"
 licence = "apache-2.0"
 size_bytes = 2740937888
 sha256 = "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4"
+
+[candidate.projector]
+file = "mmproj-F16.gguf"
+size_bytes = 672423616
+sha256 = "cd88edcf8d031894960bb0c9c5b9b7e1fea6ebee02b9f7ce925a00d12891f864"
 
 [candidate.header]
 context_length = 262144
@@ -540,6 +552,11 @@ licence = "apache-2.0"
 size_bytes = 1280835840
 sha256 = "aaf42c8b7c3cab2bf3d69c355048d4a0ee9973d48f16c731c0520ee914699223"
 
+[candidate.projector]
+file = "mmproj-F16.gguf"
+size_bytes = 668227264
+sha256 = "7035e9cb8d7c6a9681d07eef9a364783e86ea4cd73faab2eabb4f43a101830c7"
+
 [candidate.header]
 context_length = 262144
 block_count = 24
@@ -573,6 +590,11 @@ licence = "apache-2.0"
 size_bytes = 5680522464
 sha256 = "03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8"
 
+[candidate.projector]
+file = "mmproj-F16.gguf"
+size_bytes = 918166080
+sha256 = "f70dc3509053962b0d0d3ee8a7eacebf5d60aa560cad78254ae8698516ae029f"
+
 [candidate.header]
 context_length = 262144
 block_count = 32
@@ -605,6 +627,11 @@ quant = "UD-Q4_K_XL"
 licence = "apache-2.0"
 size_bytes = 22360456160
 sha256 = "707a55a8a4397ecde44de0c499d3e68c1ad1d240d1da65826b4949d1043f4450"
+
+[candidate.projector]
+file = "mmproj-F16.gguf"
+size_bytes = 899283680
+sha256 = "8971ee4f331ff0a4c609374f32984b3d4e6dc086c0aa35f1d637fad1829e887f"
 
 [candidate.header]
 context_length = 262144
@@ -640,6 +667,11 @@ quant = "UD-IQ4_XS"
 licence = "apache-2.0"
 size_bytes = 17730509792
 sha256 = "649d7508507b84638732c4f52c24c8b15843c6dca2f3ff793ae07c14a67ebbb3"
+
+[candidate.projector]
+file = "mmproj-F16.gguf"
+size_bytes = 899283680
+sha256 = "8971ee4f331ff0a4c609374f32984b3d4e6dc086c0aa35f1d637fad1829e887f"
 
 [candidate.header]
 context_length = 262144
@@ -677,6 +709,11 @@ quant = "IQ3_S"
 licence = "other"
 size_bytes = 44900816736
 sha256 = "46cb3996cd1a17fe8bc5ae1f9bb16869480de5a03f17f868d6047a20a46edd3b"
+
+[candidate.projector]
+file = "mmproj-Swift-Qwen3.8-Flash-Next-BF16.gguf"
+size_bytes = 907543520
+sha256 = "cd1140f4abba943ce8d9fa92fed8407e389954d26907efde7b72153c75bd8a60"
 
 [candidate.header]
 context_length = 262144
@@ -796,6 +833,11 @@ licence = "other"
 size_bytes = 39785790560
 sha256 = "3bddaa667c750f63baca766df9433e1afd35a139f401c5ca5e7ff560ceff3d23"
 
+[candidate.projector]
+file = "mmproj-Swift-Qwen3.8-Flash-Next-BF16.gguf"
+size_bytes = 907543520
+sha256 = "cd1140f4abba943ce8d9fa92fed8407e389954d26907efde7b72153c75bd8a60"
+
 [candidate.header]
 context_length = 262144
 block_count = 48
@@ -886,6 +928,11 @@ licence = "other"
 size_bytes = 39788473344
 sha256 = "ca3b302d3d1eb6eddce3ea4acc79854e6cc5fdc0583e374a6a8b6bb67327743b"
 
+[candidate.projector]
+file = "mmproj-Swift-Qwen3.8-Flash-Next-BF16.gguf"
+size_bytes = 907543520
+sha256 = "cd1140f4abba943ce8d9fa92fed8407e389954d26907efde7b72153c75bd8a60"
+
 [candidate.header]
 context_length = 262144
 block_count = 48
@@ -959,6 +1006,12 @@ quant = "UD-IQ4_XS"
 licence = "other"
 size_bytes = 10946618
 sha256 = "93ff23a08e5cd7501f24fa16f5b415d5807d0175e04edd3ed6a7a41b601a4eef"
+
+[candidate.projector]
+repo = "ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF"
+file = "mmproj-Qwen3.8-Flash-Next-BF16.gguf"
+size_bytes = 907543008
+sha256 = "b1a82259702816a5330d7bd7607cd9676b11780e79ff7348c21103ff3ce49bd0"
 
 [candidate.header]
 context_length = 262144

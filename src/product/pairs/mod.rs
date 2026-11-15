@@ -56,14 +56,19 @@ mod speed;
 mod types;
 mod upgrade;
 mod usage;
+mod vision;
 mod world;
 
 #[cfg(test)]
 mod calibrate_tests;
 #[cfg(test)]
+mod candidate_projector_tests;
+#[cfg(test)]
 mod candidate_tests;
 #[cfg(test)]
 mod chain_prepared_tests;
+#[cfg(test)]
+mod chain_vision_tests;
 #[cfg(test)]
 mod commit_caution_tests;
 #[cfg(test)]
@@ -111,6 +116,10 @@ mod upgrade_tests;
 #[cfg(test)]
 mod usage_tests;
 #[cfg(test)]
+mod vision_shipped_tests;
+#[cfg(test)]
+mod vision_tests;
+#[cfg(test)]
 mod windows_table_tests;
 #[cfg(test)]
 mod wire_tests;
@@ -137,8 +146,8 @@ pub(crate) use shipped::MEASURED;
 pub(crate) use shipped::candidates as shipped_candidates;
 pub use types::{
     JudgedOn, LeftOut, ManualBecause, NothingFits, Pair, PairBasis, PairLead, PairMachine,
-    PairRecommendation, PairRole, PairSpeed, PickBasis, Placement, PlacementKind, Pool,
-    ProcessorBecause, Purpose, PurposeList, QualityTier, SetupRoute, SpeedClass,
+    PairRecommendation, PairRole, PairSpeed, PairVision, PickBasis, Placement, PlacementKind, Pool,
+    ProcessorBecause, Purpose, PurposeList, QualityTier, SetupRoute, SpeedClass, VisionCost,
 };
 
 /// The directory of a machine's own candidates, under the product data root.

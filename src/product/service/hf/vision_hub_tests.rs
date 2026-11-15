@@ -39,9 +39,14 @@ fn digest_of(body: &[u8]) -> String {
 
 /// A GGUF whose template names an image part and whose header sizes a cache.
 fn seeing_model() -> Vec<u8> {
+    model_with_template("{{ '<start_of_image>' }}")
+}
+
+/// The same header with a template that is `text`.
+fn model_with_template(text: &str) -> Vec<u8> {
     Gguf::new()
         .string("general.architecture", "widget")
-        .string("tokenizer.chat_template", "{{ '<start_of_image>' }}")
+        .string("tokenizer.chat_template", text)
         .number("widget.context_length", 8192)
         .number("widget.block_count", 32)
         .number("widget.embedding_length", 4096)
@@ -365,27 +370,24 @@ fn a_reader_that_cannot_be_fetched_leaves_the_model_added_and_says_failed_with_t
     assert!(!reader_target(&fixture, "mmproj-F16.gguf").exists());
 }
 
-#[test]
-fn a_model_whose_template_reads_no_image_is_added_with_no_word_and_no_listing_beyond_the_downloads()
-{
-    let body = Gguf::new()
-        .string("general.architecture", "widget")
-        .string("tokenizer.chat_template", "{{ messages }}")
-        .bytes();
+/// The download-add of a model whose template is `template`, on a hub that lists `readers`.
+fn added_with_template(template: &str, readers: bool) -> (FakeHub, Fixture, Value) {
+    let body = model_with_template(template);
     let digest = digest_of(&body);
     let size = body.len() as u64;
+    let listed: Vec<(&str, u64, &str)> = if readers {
+        vec![("mmproj-F16.gguf", size, digest.as_str())]
+    } else {
+        Vec::new()
+    };
     let hub = FakeHub::start(
-        vec![(
-            REPO,
-            listing((size, &digest), &[("mmproj-F16.gguf", size, &digest)]),
-        )],
+        vec![(REPO, listing((size, &digest), &listed))],
         json!([]),
         Serving::Whole(body),
     );
     let fixture = Fixture::at(&hub);
     with_engine(&fixture);
     fixture.set_gpu("Test card", 24 * 1024);
-
     let (result, _) = fixture
         .run(ProductAction::DownloadModel {
             repo: REPO.to_owned(),
@@ -394,13 +396,25 @@ fn a_model_whose_template_reads_no_image_is_added_with_no_word_and_no_listing_be
             add: Some(add()),
         })
         .expect("the model arrives and is added");
+    (hub, fixture, result)
+}
+
+#[test]
+fn a_model_whose_template_names_no_image_still_gets_the_reader_its_repository_lists() {
+    // MiniCPM-V, InternVL and Phi-3.5-vision look like this: the file cannot say "no", the
+    // repository's listing decides.
+    let (hub, fixture, result) = added_with_template("{{ messages }}", true);
+
+    assert_eq!(result["vision"], "on", "{result}");
+    assert!(reader_target(&fixture, "mmproj-F16.gguf").is_file());
+    assert_eq!(resolves(&hub).len(), 2, "the model and its reader");
+}
+
+#[test]
+fn a_model_whose_repository_lists_no_reader_is_added_with_no_word() {
+    let (hub, fixture, result) = added_with_template("{{ messages }}", false);
 
     assert!(result.get("vision").is_none(), "{result}");
-    assert_eq!(resolves(&hub).len(), 1);
-    let listings = hub
-        .requests()
-        .into_iter()
-        .filter(|seen| seen.path == format!("/api/models/{REPO}"))
-        .count();
-    assert_eq!(listings, 1, "the download's own listing and no other");
+    assert_eq!(added_reader(&fixture), None);
+    assert_eq!(resolves(&hub).len(), 1, "only the model");
 }

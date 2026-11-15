@@ -11,7 +11,8 @@
 //!   (`poly_tokenizer`), recognised only when one of the row's `args` names a path inside it — the
 //!   row's own words are the proof — and only when no other card's arguments name it too;
 //! - its **picture reader**: the projector file its `mmproj` names, when that file lies in the
-//!   catalog's `model_dir` (a reader the product fetched or found beside the model) and no other
+//!   catalog's `model_dir` on the disk (a reader the product fetched or found beside the model; a
+//!   path that climbs out with `..` or goes through a link out of the folder is not) and no other
 //!   card, archived or not, names it too — the reader of Unsloth's weights may be another
 //!   repository's file that a second model reads, and then it stays;
 //! - the **folders the product made** for it: once the files are gone, each folder above the model
@@ -137,7 +138,18 @@ fn reader_of(root: &toml::Table, key: &str, model_dir: &Path) -> Option<PathBuf>
         .filter(|row| row.get("key").and_then(toml::Value::as_str) != Some(key))
         .filter_map(named)
         .any(|other| same_file(&other, &own));
-    (own.is_file() && own.starts_with(model_dir) && !shared).then_some(own)
+    (own.is_file() && lies_in(&own, model_dir) && !shared).then_some(own)
+}
+
+/// Whether the folder of `file` is `model_dir` or below it **on the disk**: both are resolved, so a
+/// `..` in the path and a folder that is a link out of the model folder do not pass. A path that
+/// cannot be resolved does not either, and its file is never deleted.
+fn lies_in(file: &Path, model_dir: &Path) -> bool {
+    let real = |path: &Path| -> Option<PathBuf> { crate::platform::fs::canonical_path(path).ok() };
+    let (Some(folder), Some(root)) = (file.parent().and_then(real), real(model_dir)) else {
+        return false;
+    };
+    folder.starts_with(root)
 }
 
 /// Whether two paths are one file on this PC.

@@ -112,6 +112,30 @@ fn a_projector_kept_in_system_memory_still_reads_images() {
 }
 
 #[test]
+fn a_projector_fetched_by_url_reads_images_and_no_mmproj_stops_nothing() {
+    for url in [
+        &["--mmproj-url", "https://example.invalid/mm.gguf"][..],
+        &["-mmu", "https://example.invalid/mm.gguf"][..],
+        &["--mmproj-url=https://example.invalid/mm.gguf"][..],
+    ] {
+        let plan = plan_of(CATALOG, "llama-test", with(url, None));
+        assert_eq!(reads(&plan), Some(true), "{url:?}");
+    }
+    let named = plan_of(
+        CATALOG,
+        "llama-test",
+        with(&["--no-mmproj"], Some("vision/mmproj.gguf")),
+    );
+    assert_eq!(
+        reads(&named),
+        Some(true),
+        "the server loads the path it is given whatever `--no-mmproj` says"
+    );
+    let alone = plan_of(CATALOG, "llama-test", with(&["--no-mmproj"], None));
+    assert_eq!(reads(&alone), Some(false));
+}
+
+#[test]
 fn a_launch_whose_typed_projector_is_off_reads_no_images() {
     let off = plan_of(CATALOG, "llama-test", |model| {
         model.mmproj = Some("vision/mmproj.gguf".to_owned());

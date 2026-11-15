@@ -230,6 +230,64 @@ fn a_chosen_file_is_the_reader_when_nothing_else_is_there_and_a_missing_one_is_r
 }
 
 #[test]
+fn a_chosen_file_that_is_another_models_is_refused_in_words_and_one_that_fits_is_taken() {
+    let tmp = TempDir::new("set-vision-chosen-width");
+    tmp.write(
+        "models/model.gguf",
+        Gguf::new()
+            .string("general.architecture", "gemma3")
+            .number("gemma3.embedding_length", 5376)
+            .bytes(),
+    );
+    let reader = |width: u64| {
+        Gguf::new()
+            .string("general.architecture", "clip")
+            .number("clip.vision.projection_dim", width)
+            .bytes()
+    };
+    let wrong = tmp.write("elsewhere/mm-12b.gguf", reader(3840));
+    let right = tmp.write("elsewhere/mm-27b.gguf", reader(5376));
+    let rows = llama_row("w", "model.gguf", "args = []");
+    let fixture = Fixture::on(&catalog_over(
+        &tmp.join("models"),
+        &tmp.join("strata"),
+        &rows,
+    ));
+    let before = fixture.bytes();
+
+    let refused = run(&fixture, set_vision("w", true, Some(&wrong))).unwrap_err();
+
+    assert!(
+        matches!(
+            refused,
+            ProductError::VisionReaderNotOfModel {
+                reader: 3840,
+                model: 5376,
+                ..
+            }
+        ),
+        "{refused}"
+    );
+    assert!(
+        refused
+            .to_string()
+            .contains("is not the picture reader of this model"),
+        "{refused}"
+    );
+    assert_eq!(
+        refused.job_result(),
+        Some(json!({"error_code": "vision_reader_not_of_model"}))
+    );
+    assert_eq!(fixture.bytes(), before, "nothing was written");
+
+    run(&fixture, set_vision("w", true, Some(&right))).expect("the right one is taken");
+    assert_eq!(
+        row_of(&fixture.text(), "w")["mmproj"].as_str(),
+        right.to_str()
+    );
+}
+
+#[test]
 fn nothing_found_says_so_with_a_code_and_leaves_the_file_byte_for_byte() {
     let tmp = TempDir::new("set-vision-nothing");
     tmp.write("models/model.gguf", "model");
@@ -560,22 +618,38 @@ fn a_reader_that_does_not_fit_easily_is_left_off_and_the_row_is_written_as_it_wa
 }
 
 #[test]
-fn a_model_whose_template_names_no_image_gets_no_reader_and_no_word() {
-    let tmp = TempDir::new("register-vision-blind");
+fn a_reader_that_is_another_models_is_not_attached_whatever_the_template_says() {
+    let tmp = TempDir::new("register-vision-other");
     let service = adopted_service(&tmp, 24 * 1024);
-    let blind = Gguf::new()
-        .string("general.architecture", "widget")
-        .string("tokenizer.chat_template", "{{ messages }}")
-        .bytes();
-    let model = tmp.write("models/all/model.gguf", &blind);
-    // Another model's reader in the same folder is not this model's.
-    tmp.write("models/all/mmproj-F16.gguf", "somebody else's reader");
+    let model = tmp.write("models/all/gemma-3-27b-it-Q4_K_M.gguf", seeing_model());
+    // Readers of other models in the same folder are not this model's.
+    tmp.write("models/all/mmproj-gemma-3-12b-it-F16.gguf", "12b reader");
+    tmp.write("models/all/mmproj-Qwen3-VL-8B-F16.gguf", "qwen reader");
 
-    let result = register(&service, &tmp, "blind", &model);
+    let result = register(&service, &tmp, "gemma", &model);
 
-    assert_eq!(result, json!({"model": "blind"}));
+    assert_eq!(result, json!({"model": "gemma"}));
     let text = std::fs::read_to_string(service.catalog_path()).expect("the catalog");
-    assert!(row_of(&text, "blind").get("mmproj").is_none());
+    assert!(row_of(&text, "gemma").get("mmproj").is_none());
+}
+
+#[test]
+fn a_reader_whose_projection_is_not_the_models_width_is_not_attached() {
+    let tmp = TempDir::new("register-vision-width");
+    let service = adopted_service(&tmp, 24 * 1024);
+    let model = tmp.write("models/seer/model.gguf", seeing_model());
+    // The model's embeddings are 4096 wide (`seeing_model`); this reader projects to 3840.
+    tmp.write(
+        "models/seer/mmproj-F16.gguf",
+        Gguf::new()
+            .string("general.architecture", "clip")
+            .number("clip.vision.projection_dim", 3840)
+            .bytes(),
+    );
+
+    let result = register(&service, &tmp, "seer", &model);
+
+    assert_eq!(result, json!({"model": "seer"}));
 }
 
 #[test]

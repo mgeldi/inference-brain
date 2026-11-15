@@ -526,10 +526,13 @@ file again. The field is new; a client reads a daemon without it as unknown.
 
 ## Images in the model rows
 
-Each row of `GET /models` carries `vision`: whether the launch the row gets with the default preset
-reads images. The daemon reads it off the plan of that launch (what `ib dry-run` prints), by what
-the row's engine declares it can be told to do, so a row's own `capabilities` words and its
-arguments are not read for it.
+Each row of `GET /models` carries `vision`: whether the launch of the model reads images. For the
+model that runs it is the launch that was started, whatever the preset, the runtime mode or the
+request's arguments put into its command, so a catalog edit that has not been restarted into is not
+yet its word; for every other model it is the launch the row gets with the default preset. The
+daemon reads it off the plan of that launch (what `ib dry-run` prints), by what the row's engine
+declares it can be told to do, so a row's own `capabilities` words and its arguments are not read
+for it.
 
 | `vision` | Meaning |
 | --- | --- |

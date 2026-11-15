@@ -107,3 +107,61 @@ fn a_row_with_no_reader_deletes_its_model_alone() {
         "a file the row does not name is not the row's"
     );
 }
+
+#[test]
+fn a_reader_that_climbs_out_of_the_model_folder_is_never_deleted() {
+    let tmp = TempDir::new("remove-reader-dotdot");
+    let models = tmp.join("models");
+    tmp.write("models/one.gguf", "aaaa");
+    let shared = tmp.write("shared/mmproj-F16.gguf", "bbbbbb");
+    let climbing = models.join("../shared/mmproj-F16.gguf");
+    let text = catalog(&models, &row("one", "one.gguf", Some(&climbing)));
+
+    let value = removed(&text, "one");
+
+    assert!(shared.exists(), "a path with `..` is outside: {value}");
+    assert_eq!(value["freed_bytes"], 4);
+
+    // The same file named through a `..` that stays inside is the folder's own.
+    let inside = tmp.write("models/sub/mmproj-F16.gguf", "cc");
+    tmp.write("models/two.gguf", "dd");
+    let text = catalog(
+        &models,
+        &row(
+            "two",
+            "two.gguf",
+            Some(&models.join("sub/../sub/mmproj-F16.gguf")),
+        ),
+    );
+    removed(&text, "two");
+    assert!(!inside.exists());
+}
+
+#[cfg(unix)]
+#[test]
+fn a_reader_reached_through_a_link_out_of_the_model_folder_is_never_deleted() {
+    let tmp = TempDir::new("remove-reader-link");
+    let models = tmp.join("models");
+    tmp.write("models/one.gguf", "aaaa");
+    let outside = tmp.write("outside/mmproj-F16.gguf", "bbbbbb");
+    std::os::unix::fs::symlink(tmp.join("outside"), models.join("link")).expect("a link");
+    let through = models.join("link/mmproj-F16.gguf");
+    assert!(through.is_file(), "the link reaches the file");
+    let text = catalog(&models, &row("one", "one.gguf", Some(&through)));
+
+    let value = removed(&text, "one");
+
+    assert!(outside.exists(), "{value}");
+    assert_eq!(value["freed_bytes"], 4);
+}
+
+#[test]
+fn a_reader_whose_folder_cannot_be_resolved_is_kept() {
+    let tmp = TempDir::new("remove-reader-unresolved");
+    let models = tmp.join("models");
+    tmp.write("models/one.gguf", "aaaa");
+    // No such folder: the file is not there either, and nothing is a member.
+    let gone = models.join("nowhere/mmproj-F16.gguf");
+    let text = catalog(&models, &row("one", "one.gguf", Some(&gone)));
+    assert_eq!(removed(&text, "one")["freed_bytes"], 4);
+}

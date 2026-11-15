@@ -476,8 +476,12 @@ fn the_download_time_is_worked_out_at_the_reference_line_rate() {
     let fixture = Fixture::new(Some(24), 64);
     let recommendation = recommended(&fixture, &shipped_offers());
     let best = top(list(&recommendation, Purpose::General));
-    // The model's files and what its steps fetch beside them (Swift's draft layers).
-    let bytes = best.size_bytes.expect("a size") + best.prepare_bytes;
+    // The model's files and what its steps fetch beside them (Swift's draft layers), and the
+    // picture reader the pair turns images on with: Swift reads images on this PC, and its reader is
+    // not here.
+    let reader = best.vision.as_ref().expect("Swift reads images");
+    assert!(reader.on && !reader.here);
+    let bytes = best.size_bytes.expect("a size") + best.prepare_bytes + reader.bytes;
     assert_eq!(best.download_bytes, bytes);
     assert_eq!(
         best.prepare_bytes,

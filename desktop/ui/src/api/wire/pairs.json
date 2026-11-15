@@ -44,17 +44,17 @@
           "placement": {
             "kind": "card",
             "context": 32768,
-            "card_mib": 19659,
+            "card_mib": 20516,
             "ram_mib": null
           },
           "speed": {
             "kind": "estimated",
             "class": "fast"
           },
-          "download_bytes": 17730509792,
+          "download_bytes": 18629793472,
           "prepare_bytes": 0,
           "found_bytes": 0,
-          "download_seconds": 1419,
+          "download_seconds": 1491,
           "reference_mbit": 100,
           "setup": {
             "kind": "one_button"
@@ -62,7 +62,12 @@
           "lead": "best_balance",
           "needs_card_mib": 20457,
           "needs_ram_mib": 24206,
-          "basis": "estimated"
+          "basis": "estimated",
+          "vision": {
+            "bytes": 899283680,
+            "on": true,
+            "here": false
+          }
         },
         "alternatives": [
           {
@@ -91,24 +96,29 @@
             "placement": {
               "kind": "card",
               "context": 32768,
-              "card_mib": 5735,
+              "card_mib": 6376,
               "ram_mib": null
             },
             "speed": {
               "kind": "estimated",
               "class": "fast"
             },
-            "download_bytes": 2740937888,
+            "download_bytes": 3413361504,
             "prepare_bytes": 0,
             "found_bytes": 0,
-            "download_seconds": 220,
+            "download_seconds": 274,
             "reference_mbit": 100,
             "setup": {
               "kind": "one_button"
             },
             "needs_card_mib": 5991,
             "needs_ram_mib": 8039,
-            "basis": "estimated"
+            "basis": "estimated",
+            "vision": {
+              "bytes": 672423616,
+              "on": true,
+              "here": false
+            }
           },
           {
             "id": "gpt-oss-20b",
@@ -180,24 +190,29 @@
             "placement": {
               "kind": "card",
               "context": 32768,
-              "card_mib": 20837,
+              "card_mib": 21674,
               "ram_mib": null
             },
             "speed": {
               "kind": "estimated",
               "class": "fast"
             },
-            "download_bytes": 14333915264,
+            "download_bytes": 15211969408,
             "prepare_bytes": 0,
             "found_bytes": 0,
-            "download_seconds": 1147,
+            "download_seconds": 1217,
             "reference_mbit": 100,
             "setup": {
               "kind": "one_button"
             },
             "needs_card_mib": 18130,
             "needs_ram_mib": 21297,
-            "basis": "estimated"
+            "basis": "estimated",
+            "vision": {
+              "bytes": 878054144,
+              "on": true,
+              "here": false
+            }
           }
         ],
         "by_engine": [
@@ -229,17 +244,17 @@
               "placement": {
                 "kind": "card",
                 "context": 32768,
-                "card_mib": 19659,
+                "card_mib": 20516,
                 "ram_mib": null
               },
               "speed": {
                 "kind": "estimated",
                 "class": "fast"
               },
-              "download_bytes": 17730509792,
+              "download_bytes": 18629793472,
               "prepare_bytes": 0,
               "found_bytes": 0,
-              "download_seconds": 1419,
+              "download_seconds": 1491,
               "reference_mbit": 100,
               "setup": {
                 "kind": "one_button"
@@ -247,7 +262,12 @@
               "lead": "best_balance",
               "needs_card_mib": 20457,
               "needs_ram_mib": 24206,
-              "basis": "estimated"
+              "basis": "estimated",
+              "vision": {
+                "bytes": 899283680,
+                "on": true,
+                "here": false
+              }
             },
             "alternatives": [
               {
@@ -276,24 +296,29 @@
                 "placement": {
                   "kind": "card",
                   "context": 32768,
-                  "card_mib": 5735,
+                  "card_mib": 6376,
                   "ram_mib": null
                 },
                 "speed": {
                   "kind": "estimated",
                   "class": "fast"
                 },
-                "download_bytes": 2740937888,
+                "download_bytes": 3413361504,
                 "prepare_bytes": 0,
                 "found_bytes": 0,
-                "download_seconds": 220,
+                "download_seconds": 274,
                 "reference_mbit": 100,
                 "setup": {
                   "kind": "one_button"
                 },
                 "needs_card_mib": 5991,
                 "needs_ram_mib": 8039,
-                "basis": "estimated"
+                "basis": "estimated",
+                "vision": {
+                  "bytes": 672423616,
+                  "on": true,
+                  "here": false
+                }
               },
               {
                 "id": "gpt-oss-20b",
@@ -365,24 +390,29 @@
                 "placement": {
                   "kind": "card",
                   "context": 32768,
-                  "card_mib": 20837,
+                  "card_mib": 21674,
                   "ram_mib": null
                 },
                 "speed": {
                   "kind": "estimated",
                   "class": "fast"
                 },
-                "download_bytes": 14333915264,
+                "download_bytes": 15211969408,
                 "prepare_bytes": 0,
                 "found_bytes": 0,
-                "download_seconds": 1147,
+                "download_seconds": 1217,
                 "reference_mbit": 100,
                 "setup": {
                   "kind": "one_button"
                 },
                 "needs_card_mib": 18130,
                 "needs_ram_mib": 21297,
-                "basis": "estimated"
+                "basis": "estimated",
+                "vision": {
+                  "bytes": 878054144,
+                  "on": true,
+                  "here": false
+                }
               }
             ]
           }
@@ -467,17 +497,17 @@
           "placement": {
             "kind": "card",
             "context": 32768,
-            "card_mib": 19659,
+            "card_mib": 20516,
             "ram_mib": null
           },
           "speed": {
             "kind": "estimated",
             "class": "fast"
           },
-          "download_bytes": 17730509792,
+          "download_bytes": 18629793472,
           "prepare_bytes": 0,
           "found_bytes": 0,
-          "download_seconds": 1419,
+          "download_seconds": 1491,
           "reference_mbit": 100,
           "setup": {
             "kind": "one_button"
@@ -485,7 +515,12 @@
           "lead": "best_balance",
           "needs_card_mib": 20457,
           "needs_ram_mib": 24206,
-          "basis": "estimated"
+          "basis": "estimated",
+          "vision": {
+            "bytes": 899283680,
+            "on": true,
+            "here": false
+          }
         },
         "alternatives": [
           {
@@ -514,24 +549,29 @@
             "placement": {
               "kind": "card",
               "context": 32768,
-              "card_mib": 5735,
+              "card_mib": 6376,
               "ram_mib": null
             },
             "speed": {
               "kind": "estimated",
               "class": "fast"
             },
-            "download_bytes": 2740937888,
+            "download_bytes": 3413361504,
             "prepare_bytes": 0,
             "found_bytes": 0,
-            "download_seconds": 220,
+            "download_seconds": 274,
             "reference_mbit": 100,
             "setup": {
               "kind": "one_button"
             },
             "needs_card_mib": 5991,
             "needs_ram_mib": 8039,
-            "basis": "estimated"
+            "basis": "estimated",
+            "vision": {
+              "bytes": 672423616,
+              "on": true,
+              "here": false
+            }
           },
           {
             "id": "gpt-oss-20b",
@@ -604,24 +644,29 @@
             "placement": {
               "kind": "card",
               "context": 32768,
-              "card_mib": 8539,
+              "card_mib": 9414,
               "ram_mib": null
             },
             "speed": {
               "kind": "estimated",
               "class": "fast"
             },
-            "download_bytes": 5680522464,
+            "download_bytes": 6598688544,
             "prepare_bytes": 0,
             "found_bytes": 0,
-            "download_seconds": 455,
+            "download_seconds": 528,
             "reference_mbit": 100,
             "setup": {
               "kind": "one_button"
             },
             "needs_card_mib": 8795,
             "needs_ram_mib": 10843,
-            "basis": "estimated"
+            "basis": "estimated",
+            "vision": {
+              "bytes": 918166080,
+              "on": true,
+              "here": false
+            }
           }
         ],
         "by_engine": [
@@ -653,17 +698,17 @@
               "placement": {
                 "kind": "card",
                 "context": 32768,
-                "card_mib": 19659,
+                "card_mib": 20516,
                 "ram_mib": null
               },
               "speed": {
                 "kind": "estimated",
                 "class": "fast"
               },
-              "download_bytes": 17730509792,
+              "download_bytes": 18629793472,
               "prepare_bytes": 0,
               "found_bytes": 0,
-              "download_seconds": 1419,
+              "download_seconds": 1491,
               "reference_mbit": 100,
               "setup": {
                 "kind": "one_button"
@@ -671,7 +716,12 @@
               "lead": "best_balance",
               "needs_card_mib": 20457,
               "needs_ram_mib": 24206,
-              "basis": "estimated"
+              "basis": "estimated",
+              "vision": {
+                "bytes": 899283680,
+                "on": true,
+                "here": false
+              }
             },
             "alternatives": [
               {
@@ -700,24 +750,29 @@
                 "placement": {
                   "kind": "card",
                   "context": 32768,
-                  "card_mib": 5735,
+                  "card_mib": 6376,
                   "ram_mib": null
                 },
                 "speed": {
                   "kind": "estimated",
                   "class": "fast"
                 },
-                "download_bytes": 2740937888,
+                "download_bytes": 3413361504,
                 "prepare_bytes": 0,
                 "found_bytes": 0,
-                "download_seconds": 220,
+                "download_seconds": 274,
                 "reference_mbit": 100,
                 "setup": {
                   "kind": "one_button"
                 },
                 "needs_card_mib": 5991,
                 "needs_ram_mib": 8039,
-                "basis": "estimated"
+                "basis": "estimated",
+                "vision": {
+                  "bytes": 672423616,
+                  "on": true,
+                  "here": false
+                }
               },
               {
                 "id": "gpt-oss-20b",
@@ -790,24 +845,29 @@
                 "placement": {
                   "kind": "card",
                   "context": 32768,
-                  "card_mib": 8539,
+                  "card_mib": 9414,
                   "ram_mib": null
                 },
                 "speed": {
                   "kind": "estimated",
                   "class": "fast"
                 },
-                "download_bytes": 5680522464,
+                "download_bytes": 6598688544,
                 "prepare_bytes": 0,
                 "found_bytes": 0,
-                "download_seconds": 455,
+                "download_seconds": 528,
                 "reference_mbit": 100,
                 "setup": {
                   "kind": "one_button"
                 },
                 "needs_card_mib": 8795,
                 "needs_ram_mib": 10843,
-                "basis": "estimated"
+                "basis": "estimated",
+                "vision": {
+                  "bytes": 918166080,
+                  "on": true,
+                  "here": false
+                }
               }
             ]
           }
@@ -953,31 +1013,36 @@
             "placement": {
               "kind": "card",
               "context": 32768,
-              "card_mib": 5735,
+              "card_mib": 6376,
               "ram_mib": null
             },
             "speed": {
               "kind": "estimated",
               "class": "fast"
             },
-            "download_bytes": 2740937888,
+            "download_bytes": 3413361504,
             "prepare_bytes": 0,
             "found_bytes": 0,
-            "download_seconds": 220,
+            "download_seconds": 274,
             "reference_mbit": 100,
             "setup": {
               "kind": "one_button"
             },
             "needs_card_mib": 5991,
             "needs_ram_mib": 8039,
-            "basis": "estimated"
+            "basis": "estimated",
+            "vision": {
+              "bytes": 672423616,
+              "on": true,
+              "here": false
+            }
           },
           {
             "id": "qwen3.5-9b",
             "label": "Qwen3.5 9B",
             "summary": "A capable all-rounder for chat, writing and code that fits an 8 GB graphics card.",
             "summary_de": "Ein fähiger Allrounder für Chat, Texte und Code, der auf eine Grafikkarte mit 8 GB passt.",
-            "role": "smaller_download",
+            "role": "also_good",
             "backend": "llama-cpp",
             "engine_installed": null,
             "engine_route": {
@@ -999,24 +1064,29 @@
               "kind": "processor",
               "context": 32768,
               "card_mib": null,
-              "ram_mib": 7515,
+              "ram_mib": 8390,
               "gpu_layers": 0
             },
             "speed": {
               "kind": "estimated",
               "class": "slow"
             },
-            "download_bytes": 5680522464,
+            "download_bytes": 6598688544,
             "prepare_bytes": 0,
             "found_bytes": 0,
-            "download_seconds": 455,
+            "download_seconds": 528,
             "reference_mbit": 100,
             "setup": {
               "kind": "one_button"
             },
             "needs_card_mib": 8795,
             "needs_ram_mib": 10843,
-            "basis": "estimated"
+            "basis": "estimated",
+            "vision": {
+              "bytes": 918166080,
+              "on": true,
+              "here": false
+            }
           },
           {
             "id": "qwen3.5-2b",
@@ -1043,24 +1113,29 @@
             "placement": {
               "kind": "card",
               "context": 32768,
-              "card_mib": 3672,
+              "card_mib": 4309,
               "ram_mib": null
             },
             "speed": {
               "kind": "estimated",
               "class": "fast"
             },
-            "download_bytes": 1280835840,
+            "download_bytes": 1949063104,
             "prepare_bytes": 0,
             "found_bytes": 0,
-            "download_seconds": 103,
+            "download_seconds": 156,
             "reference_mbit": 100,
             "setup": {
               "kind": "one_button"
             },
             "needs_card_mib": 4408,
             "needs_ram_mib": 6456,
-            "basis": "estimated"
+            "basis": "estimated",
+            "vision": {
+              "bytes": 668227264,
+              "on": true,
+              "here": false
+            }
           }
         ],
         "by_engine": [
@@ -1139,31 +1214,36 @@
                 "placement": {
                   "kind": "card",
                   "context": 32768,
-                  "card_mib": 5735,
+                  "card_mib": 6376,
                   "ram_mib": null
                 },
                 "speed": {
                   "kind": "estimated",
                   "class": "fast"
                 },
-                "download_bytes": 2740937888,
+                "download_bytes": 3413361504,
                 "prepare_bytes": 0,
                 "found_bytes": 0,
-                "download_seconds": 220,
+                "download_seconds": 274,
                 "reference_mbit": 100,
                 "setup": {
                   "kind": "one_button"
                 },
                 "needs_card_mib": 5991,
                 "needs_ram_mib": 8039,
-                "basis": "estimated"
+                "basis": "estimated",
+                "vision": {
+                  "bytes": 672423616,
+                  "on": true,
+                  "here": false
+                }
               },
               {
                 "id": "qwen3.5-9b",
                 "label": "Qwen3.5 9B",
                 "summary": "A capable all-rounder for chat, writing and code that fits an 8 GB graphics card.",
                 "summary_de": "Ein fähiger Allrounder für Chat, Texte und Code, der auf eine Grafikkarte mit 8 GB passt.",
-                "role": "smaller_download",
+                "role": "also_good",
                 "backend": "llama-cpp",
                 "engine_installed": null,
                 "engine_route": {
@@ -1185,24 +1265,29 @@
                   "kind": "processor",
                   "context": 32768,
                   "card_mib": null,
-                  "ram_mib": 7515,
+                  "ram_mib": 8390,
                   "gpu_layers": 0
                 },
                 "speed": {
                   "kind": "estimated",
                   "class": "slow"
                 },
-                "download_bytes": 5680522464,
+                "download_bytes": 6598688544,
                 "prepare_bytes": 0,
                 "found_bytes": 0,
-                "download_seconds": 455,
+                "download_seconds": 528,
                 "reference_mbit": 100,
                 "setup": {
                   "kind": "one_button"
                 },
                 "needs_card_mib": 8795,
                 "needs_ram_mib": 10843,
-                "basis": "estimated"
+                "basis": "estimated",
+                "vision": {
+                  "bytes": 918166080,
+                  "on": true,
+                  "here": false
+                }
               },
               {
                 "id": "qwen3.5-2b",
@@ -1229,24 +1314,29 @@
                 "placement": {
                   "kind": "card",
                   "context": 32768,
-                  "card_mib": 3672,
+                  "card_mib": 4309,
                   "ram_mib": null
                 },
                 "speed": {
                   "kind": "estimated",
                   "class": "fast"
                 },
-                "download_bytes": 1280835840,
+                "download_bytes": 1949063104,
                 "prepare_bytes": 0,
                 "found_bytes": 0,
-                "download_seconds": 103,
+                "download_seconds": 156,
                 "reference_mbit": 100,
                 "setup": {
                   "kind": "one_button"
                 },
                 "needs_card_mib": 4408,
                 "needs_ram_mib": 6456,
-                "basis": "estimated"
+                "basis": "estimated",
+                "vision": {
+                  "bytes": 668227264,
+                  "on": true,
+                  "here": false
+                }
               }
             ]
           }
@@ -1586,31 +1676,36 @@
             "placement": {
               "kind": "card",
               "context": 32768,
-              "card_mib": 5735,
+              "card_mib": 6376,
               "ram_mib": null
             },
             "speed": {
               "kind": "estimated",
               "class": "fast"
             },
-            "download_bytes": 2740937888,
+            "download_bytes": 3413361504,
             "prepare_bytes": 0,
             "found_bytes": 0,
-            "download_seconds": 220,
+            "download_seconds": 274,
             "reference_mbit": 100,
             "setup": {
               "kind": "one_button"
             },
             "needs_card_mib": 5991,
             "needs_ram_mib": 8039,
-            "basis": "estimated"
+            "basis": "estimated",
+            "vision": {
+              "bytes": 672423616,
+              "on": true,
+              "here": false
+            }
           },
           {
             "id": "qwen3.5-9b",
             "label": "Qwen3.5 9B",
             "summary": "A capable all-rounder for chat, writing and code that fits an 8 GB graphics card.",
             "summary_de": "Ein fähiger Allrounder für Chat, Texte und Code, der auf eine Grafikkarte mit 8 GB passt.",
-            "role": "smaller_download",
+            "role": "also_good",
             "backend": "llama-cpp",
             "engine_installed": null,
             "engine_route": {
@@ -1632,24 +1727,29 @@
               "kind": "processor",
               "context": 32768,
               "card_mib": null,
-              "ram_mib": 7515,
+              "ram_mib": 8390,
               "gpu_layers": 0
             },
             "speed": {
               "kind": "estimated",
               "class": "slow"
             },
-            "download_bytes": 5680522464,
+            "download_bytes": 6598688544,
             "prepare_bytes": 0,
             "found_bytes": 0,
-            "download_seconds": 455,
+            "download_seconds": 528,
             "reference_mbit": 100,
             "setup": {
               "kind": "one_button"
             },
             "needs_card_mib": 8795,
             "needs_ram_mib": 10843,
-            "basis": "estimated"
+            "basis": "estimated",
+            "vision": {
+              "bytes": 918166080,
+              "on": true,
+              "here": false
+            }
           }
         ],
         "by_engine": [
@@ -1728,31 +1828,36 @@
                 "placement": {
                   "kind": "card",
                   "context": 32768,
-                  "card_mib": 5735,
+                  "card_mib": 6376,
                   "ram_mib": null
                 },
                 "speed": {
                   "kind": "estimated",
                   "class": "fast"
                 },
-                "download_bytes": 2740937888,
+                "download_bytes": 3413361504,
                 "prepare_bytes": 0,
                 "found_bytes": 0,
-                "download_seconds": 220,
+                "download_seconds": 274,
                 "reference_mbit": 100,
                 "setup": {
                   "kind": "one_button"
                 },
                 "needs_card_mib": 5991,
                 "needs_ram_mib": 8039,
-                "basis": "estimated"
+                "basis": "estimated",
+                "vision": {
+                  "bytes": 672423616,
+                  "on": true,
+                  "here": false
+                }
               },
               {
                 "id": "qwen3.5-9b",
                 "label": "Qwen3.5 9B",
                 "summary": "A capable all-rounder for chat, writing and code that fits an 8 GB graphics card.",
                 "summary_de": "Ein fähiger Allrounder für Chat, Texte und Code, der auf eine Grafikkarte mit 8 GB passt.",
-                "role": "smaller_download",
+                "role": "also_good",
                 "backend": "llama-cpp",
                 "engine_installed": null,
                 "engine_route": {
@@ -1774,24 +1879,29 @@
                   "kind": "processor",
                   "context": 32768,
                   "card_mib": null,
-                  "ram_mib": 7515,
+                  "ram_mib": 8390,
                   "gpu_layers": 0
                 },
                 "speed": {
                   "kind": "estimated",
                   "class": "slow"
                 },
-                "download_bytes": 5680522464,
+                "download_bytes": 6598688544,
                 "prepare_bytes": 0,
                 "found_bytes": 0,
-                "download_seconds": 455,
+                "download_seconds": 528,
                 "reference_mbit": 100,
                 "setup": {
                   "kind": "one_button"
                 },
                 "needs_card_mib": 8795,
                 "needs_ram_mib": 10843,
-                "basis": "estimated"
+                "basis": "estimated",
+                "vision": {
+                  "bytes": 918166080,
+                  "on": true,
+                  "here": false
+                }
               }
             ]
           }
@@ -2059,17 +2169,17 @@
             "kind": "processor",
             "context": 32768,
             "card_mib": null,
-            "ram_mib": 4711,
+            "ram_mib": 5352,
             "gpu_layers": 0
           },
           "speed": {
             "kind": "estimated",
             "class": "smooth"
           },
-          "download_bytes": 2740937888,
+          "download_bytes": 3413361504,
           "prepare_bytes": 0,
           "found_bytes": 0,
-          "download_seconds": 220,
+          "download_seconds": 274,
           "reference_mbit": 100,
           "setup": {
             "kind": "one_button"
@@ -2077,7 +2187,12 @@
           "lead": "best_balance",
           "needs_card_mib": 5991,
           "needs_ram_mib": 8039,
-          "basis": "estimated"
+          "basis": "estimated",
+          "vision": {
+            "bytes": 672423616,
+            "on": true,
+            "here": false
+          }
         },
         "alternatives": [
           {
@@ -2106,24 +2221,29 @@
               "kind": "processor",
               "context": 32768,
               "card_mib": null,
-              "ram_mib": 2648,
+              "ram_mib": 3285,
               "gpu_layers": 0
             },
             "speed": {
               "kind": "estimated",
               "class": "fast"
             },
-            "download_bytes": 1280835840,
+            "download_bytes": 1949063104,
             "prepare_bytes": 0,
             "found_bytes": 0,
-            "download_seconds": 103,
+            "download_seconds": 156,
             "reference_mbit": 100,
             "setup": {
               "kind": "one_button"
             },
             "needs_card_mib": 4408,
             "needs_ram_mib": 6456,
-            "basis": "estimated"
+            "basis": "estimated",
+            "vision": {
+              "bytes": 668227264,
+              "on": true,
+              "here": false
+            }
           },
           {
             "id": "qwen3.5-9b",
@@ -2152,24 +2272,29 @@
               "kind": "processor",
               "context": 32768,
               "card_mib": null,
-              "ram_mib": 7515,
+              "ram_mib": 8390,
               "gpu_layers": 0
             },
             "speed": {
               "kind": "estimated",
               "class": "slow"
             },
-            "download_bytes": 5680522464,
+            "download_bytes": 6598688544,
             "prepare_bytes": 0,
             "found_bytes": 0,
-            "download_seconds": 455,
+            "download_seconds": 528,
             "reference_mbit": 100,
             "setup": {
               "kind": "one_button"
             },
             "needs_card_mib": 8795,
             "needs_ram_mib": 10843,
-            "basis": "estimated"
+            "basis": "estimated",
+            "vision": {
+              "bytes": 918166080,
+              "on": true,
+              "here": false
+            }
           }
         ],
         "by_engine": [
@@ -2202,17 +2327,17 @@
                 "kind": "processor",
                 "context": 32768,
                 "card_mib": null,
-                "ram_mib": 4711,
+                "ram_mib": 5352,
                 "gpu_layers": 0
               },
               "speed": {
                 "kind": "estimated",
                 "class": "smooth"
               },
-              "download_bytes": 2740937888,
+              "download_bytes": 3413361504,
               "prepare_bytes": 0,
               "found_bytes": 0,
-              "download_seconds": 220,
+              "download_seconds": 274,
               "reference_mbit": 100,
               "setup": {
                 "kind": "one_button"
@@ -2220,7 +2345,12 @@
               "lead": "best_balance",
               "needs_card_mib": 5991,
               "needs_ram_mib": 8039,
-              "basis": "estimated"
+              "basis": "estimated",
+              "vision": {
+                "bytes": 672423616,
+                "on": true,
+                "here": false
+              }
             },
             "alternatives": [
               {
@@ -2249,24 +2379,29 @@
                   "kind": "processor",
                   "context": 32768,
                   "card_mib": null,
-                  "ram_mib": 2648,
+                  "ram_mib": 3285,
                   "gpu_layers": 0
                 },
                 "speed": {
                   "kind": "estimated",
                   "class": "fast"
                 },
-                "download_bytes": 1280835840,
+                "download_bytes": 1949063104,
                 "prepare_bytes": 0,
                 "found_bytes": 0,
-                "download_seconds": 103,
+                "download_seconds": 156,
                 "reference_mbit": 100,
                 "setup": {
                   "kind": "one_button"
                 },
                 "needs_card_mib": 4408,
                 "needs_ram_mib": 6456,
-                "basis": "estimated"
+                "basis": "estimated",
+                "vision": {
+                  "bytes": 668227264,
+                  "on": true,
+                  "here": false
+                }
               },
               {
                 "id": "qwen3.5-9b",
@@ -2295,24 +2430,29 @@
                   "kind": "processor",
                   "context": 32768,
                   "card_mib": null,
-                  "ram_mib": 7515,
+                  "ram_mib": 8390,
                   "gpu_layers": 0
                 },
                 "speed": {
                   "kind": "estimated",
                   "class": "slow"
                 },
-                "download_bytes": 5680522464,
+                "download_bytes": 6598688544,
                 "prepare_bytes": 0,
                 "found_bytes": 0,
-                "download_seconds": 455,
+                "download_seconds": 528,
                 "reference_mbit": 100,
                 "setup": {
                   "kind": "one_button"
                 },
                 "needs_card_mib": 8795,
                 "needs_ram_mib": 10843,
-                "basis": "estimated"
+                "basis": "estimated",
+                "vision": {
+                  "bytes": 918166080,
+                  "on": true,
+                  "here": false
+                }
               }
             ]
           }
@@ -2648,17 +2788,17 @@
             "kind": "processor",
             "context": 32768,
             "card_mib": null,
-            "ram_mib": 4711,
+            "ram_mib": 5352,
             "gpu_layers": 0
           },
           "speed": {
             "kind": "estimated",
             "class": "smooth"
           },
-          "download_bytes": 2740937888,
+          "download_bytes": 3413361504,
           "prepare_bytes": 0,
           "found_bytes": 0,
-          "download_seconds": 220,
+          "download_seconds": 274,
           "reference_mbit": 100,
           "setup": {
             "kind": "one_button"
@@ -2666,7 +2806,12 @@
           "lead": "best_balance",
           "needs_card_mib": 5991,
           "needs_ram_mib": 8039,
-          "basis": "estimated"
+          "basis": "estimated",
+          "vision": {
+            "bytes": 672423616,
+            "on": true,
+            "here": false
+          }
         },
         "alternatives": [
           {
@@ -2696,24 +2841,29 @@
               "kind": "processor",
               "context": 32768,
               "card_mib": null,
-              "ram_mib": 7515,
+              "ram_mib": 8390,
               "gpu_layers": 0
             },
             "speed": {
               "kind": "estimated",
               "class": "slow"
             },
-            "download_bytes": 5680522464,
+            "download_bytes": 6598688544,
             "prepare_bytes": 0,
             "found_bytes": 0,
-            "download_seconds": 455,
+            "download_seconds": 528,
             "reference_mbit": 100,
             "setup": {
               "kind": "one_button"
             },
             "needs_card_mib": 8795,
             "needs_ram_mib": 10843,
-            "basis": "estimated"
+            "basis": "estimated",
+            "vision": {
+              "bytes": 918166080,
+              "on": true,
+              "here": false
+            }
           }
         ],
         "by_engine": [
@@ -2746,17 +2896,17 @@
                 "kind": "processor",
                 "context": 32768,
                 "card_mib": null,
-                "ram_mib": 4711,
+                "ram_mib": 5352,
                 "gpu_layers": 0
               },
               "speed": {
                 "kind": "estimated",
                 "class": "smooth"
               },
-              "download_bytes": 2740937888,
+              "download_bytes": 3413361504,
               "prepare_bytes": 0,
               "found_bytes": 0,
-              "download_seconds": 220,
+              "download_seconds": 274,
               "reference_mbit": 100,
               "setup": {
                 "kind": "one_button"
@@ -2764,7 +2914,12 @@
               "lead": "best_balance",
               "needs_card_mib": 5991,
               "needs_ram_mib": 8039,
-              "basis": "estimated"
+              "basis": "estimated",
+              "vision": {
+                "bytes": 672423616,
+                "on": true,
+                "here": false
+              }
             },
             "alternatives": [
               {
@@ -2794,24 +2949,29 @@
                   "kind": "processor",
                   "context": 32768,
                   "card_mib": null,
-                  "ram_mib": 7515,
+                  "ram_mib": 8390,
                   "gpu_layers": 0
                 },
                 "speed": {
                   "kind": "estimated",
                   "class": "slow"
                 },
-                "download_bytes": 5680522464,
+                "download_bytes": 6598688544,
                 "prepare_bytes": 0,
                 "found_bytes": 0,
-                "download_seconds": 455,
+                "download_seconds": 528,
                 "reference_mbit": 100,
                 "setup": {
                   "kind": "one_button"
                 },
                 "needs_card_mib": 8795,
                 "needs_ram_mib": 10843,
-                "basis": "estimated"
+                "basis": "estimated",
+                "vision": {
+                  "bytes": 918166080,
+                  "on": true,
+                  "here": false
+                }
               }
             ]
           }
@@ -3169,24 +3329,29 @@
               "kind": "processor",
               "context": 32768,
               "card_mib": null,
-              "ram_mib": 18635,
+              "ram_mib": 19492,
               "gpu_layers": 0
             },
             "speed": {
               "kind": "estimated",
               "class": "smooth"
             },
-            "download_bytes": 17730509792,
+            "download_bytes": 18629793472,
             "prepare_bytes": 0,
             "found_bytes": 0,
-            "download_seconds": 1419,
+            "download_seconds": 1491,
             "reference_mbit": 100,
             "setup": {
               "kind": "one_button"
             },
             "needs_card_mib": 20457,
             "needs_ram_mib": 24206,
-            "basis": "estimated"
+            "basis": "estimated",
+            "vision": {
+              "bytes": 899283680,
+              "on": true,
+              "here": false
+            }
           },
           {
             "id": "gpt-oss-20b",
@@ -3261,24 +3426,29 @@
               "kind": "processor",
               "context": 32768,
               "card_mib": null,
-              "ram_mib": 4711,
+              "ram_mib": 5352,
               "gpu_layers": 0
             },
             "speed": {
               "kind": "estimated",
               "class": "smooth"
             },
-            "download_bytes": 2740937888,
+            "download_bytes": 3413361504,
             "prepare_bytes": 0,
             "found_bytes": 0,
-            "download_seconds": 220,
+            "download_seconds": 274,
             "reference_mbit": 100,
             "setup": {
               "kind": "one_button"
             },
             "needs_card_mib": 5991,
             "needs_ram_mib": 8039,
-            "basis": "estimated"
+            "basis": "estimated",
+            "vision": {
+              "bytes": 672423616,
+              "on": true,
+              "here": false
+            }
           }
         ],
         "by_engine": [
@@ -3359,24 +3529,29 @@
                   "kind": "processor",
                   "context": 32768,
                   "card_mib": null,
-                  "ram_mib": 18635,
+                  "ram_mib": 19492,
                   "gpu_layers": 0
                 },
                 "speed": {
                   "kind": "estimated",
                   "class": "smooth"
                 },
-                "download_bytes": 17730509792,
+                "download_bytes": 18629793472,
                 "prepare_bytes": 0,
                 "found_bytes": 0,
-                "download_seconds": 1419,
+                "download_seconds": 1491,
                 "reference_mbit": 100,
                 "setup": {
                   "kind": "one_button"
                 },
                 "needs_card_mib": 20457,
                 "needs_ram_mib": 24206,
-                "basis": "estimated"
+                "basis": "estimated",
+                "vision": {
+                  "bytes": 899283680,
+                  "on": true,
+                  "here": false
+                }
               },
               {
                 "id": "gpt-oss-20b",
@@ -3451,24 +3626,29 @@
                   "kind": "processor",
                   "context": 32768,
                   "card_mib": null,
-                  "ram_mib": 4711,
+                  "ram_mib": 5352,
                   "gpu_layers": 0
                 },
                 "speed": {
                   "kind": "estimated",
                   "class": "smooth"
                 },
-                "download_bytes": 2740937888,
+                "download_bytes": 3413361504,
                 "prepare_bytes": 0,
                 "found_bytes": 0,
-                "download_seconds": 220,
+                "download_seconds": 274,
                 "reference_mbit": 100,
                 "setup": {
                   "kind": "one_button"
                 },
                 "needs_card_mib": 5991,
                 "needs_ram_mib": 8039,
-                "basis": "estimated"
+                "basis": "estimated",
+                "vision": {
+                  "bytes": 672423616,
+                  "on": true,
+                  "here": false
+                }
               }
             ]
           }
@@ -3559,24 +3739,29 @@
               "kind": "processor",
               "context": 32768,
               "card_mib": null,
-              "ram_mib": 18635,
+              "ram_mib": 19492,
               "gpu_layers": 0
             },
             "speed": {
               "kind": "estimated",
               "class": "smooth"
             },
-            "download_bytes": 17730509792,
+            "download_bytes": 18629793472,
             "prepare_bytes": 0,
             "found_bytes": 0,
-            "download_seconds": 1419,
+            "download_seconds": 1491,
             "reference_mbit": 100,
             "setup": {
               "kind": "one_button"
             },
             "needs_card_mib": 20457,
             "needs_ram_mib": 24206,
-            "basis": "estimated"
+            "basis": "estimated",
+            "vision": {
+              "bytes": 899283680,
+              "on": true,
+              "here": false
+            }
           },
           {
             "id": "gpt-oss-20b",
@@ -3651,24 +3836,29 @@
               "kind": "processor",
               "context": 32768,
               "card_mib": null,
-              "ram_mib": 4711,
+              "ram_mib": 5352,
               "gpu_layers": 0
             },
             "speed": {
               "kind": "estimated",
               "class": "smooth"
             },
-            "download_bytes": 2740937888,
+            "download_bytes": 3413361504,
             "prepare_bytes": 0,
             "found_bytes": 0,
-            "download_seconds": 220,
+            "download_seconds": 274,
             "reference_mbit": 100,
             "setup": {
               "kind": "one_button"
             },
             "needs_card_mib": 5991,
             "needs_ram_mib": 8039,
-            "basis": "estimated"
+            "basis": "estimated",
+            "vision": {
+              "bytes": 672423616,
+              "on": true,
+              "here": false
+            }
           }
         ],
         "by_engine": [
@@ -3749,24 +3939,29 @@
                   "kind": "processor",
                   "context": 32768,
                   "card_mib": null,
-                  "ram_mib": 18635,
+                  "ram_mib": 19492,
                   "gpu_layers": 0
                 },
                 "speed": {
                   "kind": "estimated",
                   "class": "smooth"
                 },
-                "download_bytes": 17730509792,
+                "download_bytes": 18629793472,
                 "prepare_bytes": 0,
                 "found_bytes": 0,
-                "download_seconds": 1419,
+                "download_seconds": 1491,
                 "reference_mbit": 100,
                 "setup": {
                   "kind": "one_button"
                 },
                 "needs_card_mib": 20457,
                 "needs_ram_mib": 24206,
-                "basis": "estimated"
+                "basis": "estimated",
+                "vision": {
+                  "bytes": 899283680,
+                  "on": true,
+                  "here": false
+                }
               },
               {
                 "id": "gpt-oss-20b",
@@ -3841,24 +4036,29 @@
                   "kind": "processor",
                   "context": 32768,
                   "card_mib": null,
-                  "ram_mib": 4711,
+                  "ram_mib": 5352,
                   "gpu_layers": 0
                 },
                 "speed": {
                   "kind": "estimated",
                   "class": "smooth"
                 },
-                "download_bytes": 2740937888,
+                "download_bytes": 3413361504,
                 "prepare_bytes": 0,
                 "found_bytes": 0,
-                "download_seconds": 220,
+                "download_seconds": 274,
                 "reference_mbit": 100,
                 "setup": {
                   "kind": "one_button"
                 },
                 "needs_card_mib": 5991,
                 "needs_ram_mib": 8039,
-                "basis": "estimated"
+                "basis": "estimated",
+                "vision": {
+                  "bytes": 672423616,
+                  "on": true,
+                  "here": false
+                }
               }
             ]
           }
@@ -4149,17 +4349,17 @@
             "kind": "processor",
             "context": 32768,
             "card_mib": null,
-            "ram_mib": 4711,
+            "ram_mib": 5352,
             "gpu_layers": 0
           },
           "speed": {
             "kind": "estimated",
             "class": "smooth"
           },
-          "download_bytes": 2740937888,
+          "download_bytes": 3413361504,
           "prepare_bytes": 0,
           "found_bytes": 0,
-          "download_seconds": 220,
+          "download_seconds": 274,
           "reference_mbit": 100,
           "setup": {
             "kind": "one_button"
@@ -4167,7 +4367,12 @@
           "lead": "best_balance",
           "needs_card_mib": 5991,
           "needs_ram_mib": 8039,
-          "basis": "estimated"
+          "basis": "estimated",
+          "vision": {
+            "bytes": 672423616,
+            "on": true,
+            "here": false
+          }
         },
         "alternatives": [
           {
@@ -4196,24 +4401,29 @@
               "kind": "processor",
               "context": 32768,
               "card_mib": null,
-              "ram_mib": 2648,
+              "ram_mib": 3285,
               "gpu_layers": 0
             },
             "speed": {
               "kind": "estimated",
               "class": "fast"
             },
-            "download_bytes": 1280835840,
+            "download_bytes": 1949063104,
             "prepare_bytes": 0,
             "found_bytes": 0,
-            "download_seconds": 103,
+            "download_seconds": 156,
             "reference_mbit": 100,
             "setup": {
               "kind": "one_button"
             },
             "needs_card_mib": 4408,
             "needs_ram_mib": 6456,
-            "basis": "estimated"
+            "basis": "estimated",
+            "vision": {
+              "bytes": 668227264,
+              "on": true,
+              "here": false
+            }
           },
           {
             "id": "qwen3.5-9b",
@@ -4242,24 +4452,29 @@
               "kind": "processor",
               "context": 32768,
               "card_mib": null,
-              "ram_mib": 7515,
+              "ram_mib": 8390,
               "gpu_layers": 0
             },
             "speed": {
               "kind": "estimated",
               "class": "slow"
             },
-            "download_bytes": 5680522464,
+            "download_bytes": 6598688544,
             "prepare_bytes": 0,
             "found_bytes": 0,
-            "download_seconds": 455,
+            "download_seconds": 528,
             "reference_mbit": 100,
             "setup": {
               "kind": "one_button"
             },
             "needs_card_mib": 8795,
             "needs_ram_mib": 10843,
-            "basis": "estimated"
+            "basis": "estimated",
+            "vision": {
+              "bytes": 918166080,
+              "on": true,
+              "here": false
+            }
           }
         ],
         "by_engine": [
@@ -4292,17 +4507,17 @@
                 "kind": "processor",
                 "context": 32768,
                 "card_mib": null,
-                "ram_mib": 4711,
+                "ram_mib": 5352,
                 "gpu_layers": 0
               },
               "speed": {
                 "kind": "estimated",
                 "class": "smooth"
               },
-              "download_bytes": 2740937888,
+              "download_bytes": 3413361504,
               "prepare_bytes": 0,
               "found_bytes": 0,
-              "download_seconds": 220,
+              "download_seconds": 274,
               "reference_mbit": 100,
               "setup": {
                 "kind": "one_button"
@@ -4310,7 +4525,12 @@
               "lead": "best_balance",
               "needs_card_mib": 5991,
               "needs_ram_mib": 8039,
-              "basis": "estimated"
+              "basis": "estimated",
+              "vision": {
+                "bytes": 672423616,
+                "on": true,
+                "here": false
+              }
             },
             "alternatives": [
               {
@@ -4339,24 +4559,29 @@
                   "kind": "processor",
                   "context": 32768,
                   "card_mib": null,
-                  "ram_mib": 2648,
+                  "ram_mib": 3285,
                   "gpu_layers": 0
                 },
                 "speed": {
                   "kind": "estimated",
                   "class": "fast"
                 },
-                "download_bytes": 1280835840,
+                "download_bytes": 1949063104,
                 "prepare_bytes": 0,
                 "found_bytes": 0,
-                "download_seconds": 103,
+                "download_seconds": 156,
                 "reference_mbit": 100,
                 "setup": {
                   "kind": "one_button"
                 },
                 "needs_card_mib": 4408,
                 "needs_ram_mib": 6456,
-                "basis": "estimated"
+                "basis": "estimated",
+                "vision": {
+                  "bytes": 668227264,
+                  "on": true,
+                  "here": false
+                }
               },
               {
                 "id": "qwen3.5-9b",
@@ -4385,24 +4610,29 @@
                   "kind": "processor",
                   "context": 32768,
                   "card_mib": null,
-                  "ram_mib": 7515,
+                  "ram_mib": 8390,
                   "gpu_layers": 0
                 },
                 "speed": {
                   "kind": "estimated",
                   "class": "slow"
                 },
-                "download_bytes": 5680522464,
+                "download_bytes": 6598688544,
                 "prepare_bytes": 0,
                 "found_bytes": 0,
-                "download_seconds": 455,
+                "download_seconds": 528,
                 "reference_mbit": 100,
                 "setup": {
                   "kind": "one_button"
                 },
                 "needs_card_mib": 8795,
                 "needs_ram_mib": 10843,
-                "basis": "estimated"
+                "basis": "estimated",
+                "vision": {
+                  "bytes": 918166080,
+                  "on": true,
+                  "here": false
+                }
               }
             ]
           }
@@ -4738,17 +4968,17 @@
             "kind": "processor",
             "context": 32768,
             "card_mib": null,
-            "ram_mib": 4711,
+            "ram_mib": 5352,
             "gpu_layers": 0
           },
           "speed": {
             "kind": "estimated",
             "class": "smooth"
           },
-          "download_bytes": 2740937888,
+          "download_bytes": 3413361504,
           "prepare_bytes": 0,
           "found_bytes": 0,
-          "download_seconds": 220,
+          "download_seconds": 274,
           "reference_mbit": 100,
           "setup": {
             "kind": "one_button"
@@ -4756,7 +4986,12 @@
           "lead": "best_balance",
           "needs_card_mib": 5991,
           "needs_ram_mib": 8039,
-          "basis": "estimated"
+          "basis": "estimated",
+          "vision": {
+            "bytes": 672423616,
+            "on": true,
+            "here": false
+          }
         },
         "alternatives": [
           {
@@ -4786,24 +5021,29 @@
               "kind": "processor",
               "context": 32768,
               "card_mib": null,
-              "ram_mib": 7515,
+              "ram_mib": 8390,
               "gpu_layers": 0
             },
             "speed": {
               "kind": "estimated",
               "class": "slow"
             },
-            "download_bytes": 5680522464,
+            "download_bytes": 6598688544,
             "prepare_bytes": 0,
             "found_bytes": 0,
-            "download_seconds": 455,
+            "download_seconds": 528,
             "reference_mbit": 100,
             "setup": {
               "kind": "one_button"
             },
             "needs_card_mib": 8795,
             "needs_ram_mib": 10843,
-            "basis": "estimated"
+            "basis": "estimated",
+            "vision": {
+              "bytes": 918166080,
+              "on": true,
+              "here": false
+            }
           }
         ],
         "by_engine": [
@@ -4836,17 +5076,17 @@
                 "kind": "processor",
                 "context": 32768,
                 "card_mib": null,
-                "ram_mib": 4711,
+                "ram_mib": 5352,
                 "gpu_layers": 0
               },
               "speed": {
                 "kind": "estimated",
                 "class": "smooth"
               },
-              "download_bytes": 2740937888,
+              "download_bytes": 3413361504,
               "prepare_bytes": 0,
               "found_bytes": 0,
-              "download_seconds": 220,
+              "download_seconds": 274,
               "reference_mbit": 100,
               "setup": {
                 "kind": "one_button"
@@ -4854,7 +5094,12 @@
               "lead": "best_balance",
               "needs_card_mib": 5991,
               "needs_ram_mib": 8039,
-              "basis": "estimated"
+              "basis": "estimated",
+              "vision": {
+                "bytes": 672423616,
+                "on": true,
+                "here": false
+              }
             },
             "alternatives": [
               {
@@ -4884,24 +5129,29 @@
                   "kind": "processor",
                   "context": 32768,
                   "card_mib": null,
-                  "ram_mib": 7515,
+                  "ram_mib": 8390,
                   "gpu_layers": 0
                 },
                 "speed": {
                   "kind": "estimated",
                   "class": "slow"
                 },
-                "download_bytes": 5680522464,
+                "download_bytes": 6598688544,
                 "prepare_bytes": 0,
                 "found_bytes": 0,
-                "download_seconds": 455,
+                "download_seconds": 528,
                 "reference_mbit": 100,
                 "setup": {
                   "kind": "one_button"
                 },
                 "needs_card_mib": 8795,
                 "needs_ram_mib": 10843,
-                "basis": "estimated"
+                "basis": "estimated",
+                "vision": {
+                  "bytes": 918166080,
+                  "on": true,
+                  "here": false
+                }
               }
             ]
           }
@@ -6355,17 +6605,17 @@
             "kind": "processor",
             "context": 32768,
             "card_mib": null,
-            "ram_mib": 4711,
+            "ram_mib": 5352,
             "gpu_layers": 0
           },
           "speed": {
             "kind": "estimated",
             "class": "smooth"
           },
-          "download_bytes": 2740937888,
+          "download_bytes": 3413361504,
           "prepare_bytes": 0,
           "found_bytes": 0,
-          "download_seconds": 220,
+          "download_seconds": 274,
           "reference_mbit": 100,
           "setup": {
             "kind": "one_button"
@@ -6373,7 +6623,12 @@
           "lead": "best_balance",
           "needs_card_mib": 5991,
           "needs_ram_mib": 8039,
-          "basis": "estimated"
+          "basis": "estimated",
+          "vision": {
+            "bytes": 672423616,
+            "on": true,
+            "here": false
+          }
         },
         "alternatives": [
           {
@@ -6402,24 +6657,29 @@
               "kind": "processor",
               "context": 32768,
               "card_mib": null,
-              "ram_mib": 2648,
+              "ram_mib": 3285,
               "gpu_layers": 0
             },
             "speed": {
               "kind": "estimated",
               "class": "fast"
             },
-            "download_bytes": 1280835840,
+            "download_bytes": 1949063104,
             "prepare_bytes": 0,
             "found_bytes": 0,
-            "download_seconds": 103,
+            "download_seconds": 156,
             "reference_mbit": 100,
             "setup": {
               "kind": "one_button"
             },
             "needs_card_mib": 4408,
             "needs_ram_mib": 6456,
-            "basis": "estimated"
+            "basis": "estimated",
+            "vision": {
+              "bytes": 668227264,
+              "on": true,
+              "here": false
+            }
           },
           {
             "id": "qwen3.5-9b",
@@ -6448,24 +6708,29 @@
               "kind": "processor",
               "context": 32768,
               "card_mib": null,
-              "ram_mib": 7515,
+              "ram_mib": 8390,
               "gpu_layers": 0
             },
             "speed": {
               "kind": "estimated",
               "class": "slow"
             },
-            "download_bytes": 5680522464,
+            "download_bytes": 6598688544,
             "prepare_bytes": 0,
             "found_bytes": 0,
-            "download_seconds": 455,
+            "download_seconds": 528,
             "reference_mbit": 100,
             "setup": {
               "kind": "one_button"
             },
             "needs_card_mib": 8795,
             "needs_ram_mib": 10843,
-            "basis": "estimated"
+            "basis": "estimated",
+            "vision": {
+              "bytes": 918166080,
+              "on": true,
+              "here": false
+            }
           }
         ],
         "by_engine": [
@@ -6498,17 +6763,17 @@
                 "kind": "processor",
                 "context": 32768,
                 "card_mib": null,
-                "ram_mib": 4711,
+                "ram_mib": 5352,
                 "gpu_layers": 0
               },
               "speed": {
                 "kind": "estimated",
                 "class": "smooth"
               },
-              "download_bytes": 2740937888,
+              "download_bytes": 3413361504,
               "prepare_bytes": 0,
               "found_bytes": 0,
-              "download_seconds": 220,
+              "download_seconds": 274,
               "reference_mbit": 100,
               "setup": {
                 "kind": "one_button"
@@ -6516,7 +6781,12 @@
               "lead": "best_balance",
               "needs_card_mib": 5991,
               "needs_ram_mib": 8039,
-              "basis": "estimated"
+              "basis": "estimated",
+              "vision": {
+                "bytes": 672423616,
+                "on": true,
+                "here": false
+              }
             },
             "alternatives": [
               {
@@ -6545,24 +6815,29 @@
                   "kind": "processor",
                   "context": 32768,
                   "card_mib": null,
-                  "ram_mib": 2648,
+                  "ram_mib": 3285,
                   "gpu_layers": 0
                 },
                 "speed": {
                   "kind": "estimated",
                   "class": "fast"
                 },
-                "download_bytes": 1280835840,
+                "download_bytes": 1949063104,
                 "prepare_bytes": 0,
                 "found_bytes": 0,
-                "download_seconds": 103,
+                "download_seconds": 156,
                 "reference_mbit": 100,
                 "setup": {
                   "kind": "one_button"
                 },
                 "needs_card_mib": 4408,
                 "needs_ram_mib": 6456,
-                "basis": "estimated"
+                "basis": "estimated",
+                "vision": {
+                  "bytes": 668227264,
+                  "on": true,
+                  "here": false
+                }
               },
               {
                 "id": "qwen3.5-9b",
@@ -6591,24 +6866,29 @@
                   "kind": "processor",
                   "context": 32768,
                   "card_mib": null,
-                  "ram_mib": 7515,
+                  "ram_mib": 8390,
                   "gpu_layers": 0
                 },
                 "speed": {
                   "kind": "estimated",
                   "class": "slow"
                 },
-                "download_bytes": 5680522464,
+                "download_bytes": 6598688544,
                 "prepare_bytes": 0,
                 "found_bytes": 0,
-                "download_seconds": 455,
+                "download_seconds": 528,
                 "reference_mbit": 100,
                 "setup": {
                   "kind": "one_button"
                 },
                 "needs_card_mib": 8795,
                 "needs_ram_mib": 10843,
-                "basis": "estimated"
+                "basis": "estimated",
+                "vision": {
+                  "bytes": 918166080,
+                  "on": true,
+                  "here": false
+                }
               }
             ]
           }
@@ -6944,17 +7224,17 @@
             "kind": "processor",
             "context": 32768,
             "card_mib": null,
-            "ram_mib": 4711,
+            "ram_mib": 5352,
             "gpu_layers": 0
           },
           "speed": {
             "kind": "estimated",
             "class": "smooth"
           },
-          "download_bytes": 2740937888,
+          "download_bytes": 3413361504,
           "prepare_bytes": 0,
           "found_bytes": 0,
-          "download_seconds": 220,
+          "download_seconds": 274,
           "reference_mbit": 100,
           "setup": {
             "kind": "one_button"
@@ -6962,7 +7242,12 @@
           "lead": "best_balance",
           "needs_card_mib": 5991,
           "needs_ram_mib": 8039,
-          "basis": "estimated"
+          "basis": "estimated",
+          "vision": {
+            "bytes": 672423616,
+            "on": true,
+            "here": false
+          }
         },
         "alternatives": [
           {
@@ -6992,24 +7277,29 @@
               "kind": "processor",
               "context": 32768,
               "card_mib": null,
-              "ram_mib": 7515,
+              "ram_mib": 8390,
               "gpu_layers": 0
             },
             "speed": {
               "kind": "estimated",
               "class": "slow"
             },
-            "download_bytes": 5680522464,
+            "download_bytes": 6598688544,
             "prepare_bytes": 0,
             "found_bytes": 0,
-            "download_seconds": 455,
+            "download_seconds": 528,
             "reference_mbit": 100,
             "setup": {
               "kind": "one_button"
             },
             "needs_card_mib": 8795,
             "needs_ram_mib": 10843,
-            "basis": "estimated"
+            "basis": "estimated",
+            "vision": {
+              "bytes": 918166080,
+              "on": true,
+              "here": false
+            }
           }
         ],
         "by_engine": [
@@ -7042,17 +7332,17 @@
                 "kind": "processor",
                 "context": 32768,
                 "card_mib": null,
-                "ram_mib": 4711,
+                "ram_mib": 5352,
                 "gpu_layers": 0
               },
               "speed": {
                 "kind": "estimated",
                 "class": "smooth"
               },
-              "download_bytes": 2740937888,
+              "download_bytes": 3413361504,
               "prepare_bytes": 0,
               "found_bytes": 0,
-              "download_seconds": 220,
+              "download_seconds": 274,
               "reference_mbit": 100,
               "setup": {
                 "kind": "one_button"
@@ -7060,7 +7350,12 @@
               "lead": "best_balance",
               "needs_card_mib": 5991,
               "needs_ram_mib": 8039,
-              "basis": "estimated"
+              "basis": "estimated",
+              "vision": {
+                "bytes": 672423616,
+                "on": true,
+                "here": false
+              }
             },
             "alternatives": [
               {
@@ -7090,24 +7385,29 @@
                   "kind": "processor",
                   "context": 32768,
                   "card_mib": null,
-                  "ram_mib": 7515,
+                  "ram_mib": 8390,
                   "gpu_layers": 0
                 },
                 "speed": {
                   "kind": "estimated",
                   "class": "slow"
                 },
-                "download_bytes": 5680522464,
+                "download_bytes": 6598688544,
                 "prepare_bytes": 0,
                 "found_bytes": 0,
-                "download_seconds": 455,
+                "download_seconds": 528,
                 "reference_mbit": 100,
                 "setup": {
                   "kind": "one_button"
                 },
                 "needs_card_mib": 8795,
                 "needs_ram_mib": 10843,
-                "basis": "estimated"
+                "basis": "estimated",
+                "vision": {
+                  "bytes": 918166080,
+                  "on": true,
+                  "here": false
+                }
               }
             ]
           }
@@ -7482,7 +7782,17 @@
           "lead": "only_fit",
           "needs_card_mib": 4408,
           "needs_ram_mib": 6456,
-          "basis": "estimated"
+          "basis": "estimated",
+          "vision": {
+            "bytes": 668227264,
+            "on": false,
+            "here": false,
+            "cost": {
+              "kind": "lowers_memory",
+              "from": 32768,
+              "to": 8192
+            }
+          }
         },
         "alternatives": [],
         "by_engine": [
@@ -7532,7 +7842,17 @@
               "lead": "only_fit",
               "needs_card_mib": 4408,
               "needs_ram_mib": 6456,
-              "basis": "estimated"
+              "basis": "estimated",
+              "vision": {
+                "bytes": 668227264,
+                "on": false,
+                "here": false,
+                "cost": {
+                  "kind": "lowers_memory",
+                  "from": 32768,
+                  "to": 8192
+                }
+              }
             },
             "alternatives": []
           }
@@ -8846,17 +9166,17 @@
           "placement": {
             "kind": "card",
             "context": 32768,
-            "card_mib": 19659,
+            "card_mib": 20516,
             "ram_mib": null
           },
           "speed": {
             "kind": "estimated",
             "class": "fast"
           },
-          "download_bytes": 17730509792,
+          "download_bytes": 18629793472,
           "prepare_bytes": 0,
           "found_bytes": 0,
-          "download_seconds": 1419,
+          "download_seconds": 1491,
           "reference_mbit": 100,
           "setup": {
             "kind": "one_button"
@@ -8864,7 +9184,12 @@
           "lead": "best_balance",
           "needs_card_mib": 20457,
           "needs_ram_mib": 24206,
-          "basis": "estimated"
+          "basis": "estimated",
+          "vision": {
+            "bytes": 899283680,
+            "on": true,
+            "here": false
+          }
         },
         "alternatives": [
           {
@@ -8893,24 +9218,29 @@
             "placement": {
               "kind": "card",
               "context": 32768,
-              "card_mib": 5735,
+              "card_mib": 6376,
               "ram_mib": null
             },
             "speed": {
               "kind": "estimated",
               "class": "fast"
             },
-            "download_bytes": 2740937888,
+            "download_bytes": 3413361504,
             "prepare_bytes": 0,
             "found_bytes": 0,
-            "download_seconds": 220,
+            "download_seconds": 274,
             "reference_mbit": 100,
             "setup": {
               "kind": "one_button"
             },
             "needs_card_mib": 5991,
             "needs_ram_mib": 8039,
-            "basis": "estimated"
+            "basis": "estimated",
+            "vision": {
+              "bytes": 672423616,
+              "on": true,
+              "here": false
+            }
           },
           {
             "id": "gpt-oss-20b",
@@ -8982,24 +9312,29 @@
             "placement": {
               "kind": "card",
               "context": 32768,
-              "card_mib": 20837,
+              "card_mib": 21674,
               "ram_mib": null
             },
             "speed": {
               "kind": "estimated",
               "class": "fast"
             },
-            "download_bytes": 14333915264,
+            "download_bytes": 15211969408,
             "prepare_bytes": 0,
             "found_bytes": 0,
-            "download_seconds": 1147,
+            "download_seconds": 1217,
             "reference_mbit": 100,
             "setup": {
               "kind": "one_button"
             },
             "needs_card_mib": 18130,
             "needs_ram_mib": 21297,
-            "basis": "estimated"
+            "basis": "estimated",
+            "vision": {
+              "bytes": 878054144,
+              "on": true,
+              "here": false
+            }
           }
         ],
         "by_engine": [
@@ -9031,17 +9366,17 @@
               "placement": {
                 "kind": "card",
                 "context": 32768,
-                "card_mib": 19659,
+                "card_mib": 20516,
                 "ram_mib": null
               },
               "speed": {
                 "kind": "estimated",
                 "class": "fast"
               },
-              "download_bytes": 17730509792,
+              "download_bytes": 18629793472,
               "prepare_bytes": 0,
               "found_bytes": 0,
-              "download_seconds": 1419,
+              "download_seconds": 1491,
               "reference_mbit": 100,
               "setup": {
                 "kind": "one_button"
@@ -9049,7 +9384,12 @@
               "lead": "best_balance",
               "needs_card_mib": 20457,
               "needs_ram_mib": 24206,
-              "basis": "estimated"
+              "basis": "estimated",
+              "vision": {
+                "bytes": 899283680,
+                "on": true,
+                "here": false
+              }
             },
             "alternatives": [
               {
@@ -9078,24 +9418,29 @@
                 "placement": {
                   "kind": "card",
                   "context": 32768,
-                  "card_mib": 5735,
+                  "card_mib": 6376,
                   "ram_mib": null
                 },
                 "speed": {
                   "kind": "estimated",
                   "class": "fast"
                 },
-                "download_bytes": 2740937888,
+                "download_bytes": 3413361504,
                 "prepare_bytes": 0,
                 "found_bytes": 0,
-                "download_seconds": 220,
+                "download_seconds": 274,
                 "reference_mbit": 100,
                 "setup": {
                   "kind": "one_button"
                 },
                 "needs_card_mib": 5991,
                 "needs_ram_mib": 8039,
-                "basis": "estimated"
+                "basis": "estimated",
+                "vision": {
+                  "bytes": 672423616,
+                  "on": true,
+                  "here": false
+                }
               },
               {
                 "id": "gpt-oss-20b",
@@ -9167,24 +9512,29 @@
                 "placement": {
                   "kind": "card",
                   "context": 32768,
-                  "card_mib": 20837,
+                  "card_mib": 21674,
                   "ram_mib": null
                 },
                 "speed": {
                   "kind": "estimated",
                   "class": "fast"
                 },
-                "download_bytes": 14333915264,
+                "download_bytes": 15211969408,
                 "prepare_bytes": 0,
                 "found_bytes": 0,
-                "download_seconds": 1147,
+                "download_seconds": 1217,
                 "reference_mbit": 100,
                 "setup": {
                   "kind": "one_button"
                 },
                 "needs_card_mib": 18130,
                 "needs_ram_mib": 21297,
-                "basis": "estimated"
+                "basis": "estimated",
+                "vision": {
+                  "bytes": 878054144,
+                  "on": true,
+                  "here": false
+                }
               }
             ]
           }
@@ -9307,17 +9657,17 @@
           "placement": {
             "kind": "card",
             "context": 32768,
-            "card_mib": 19659,
+            "card_mib": 20516,
             "ram_mib": null
           },
           "speed": {
             "kind": "estimated",
             "class": "fast"
           },
-          "download_bytes": 17730509792,
+          "download_bytes": 18629793472,
           "prepare_bytes": 0,
           "found_bytes": 0,
-          "download_seconds": 1419,
+          "download_seconds": 1491,
           "reference_mbit": 100,
           "setup": {
             "kind": "one_button"
@@ -9325,7 +9675,12 @@
           "lead": "best_balance",
           "needs_card_mib": 20457,
           "needs_ram_mib": 24206,
-          "basis": "estimated"
+          "basis": "estimated",
+          "vision": {
+            "bytes": 899283680,
+            "on": true,
+            "here": false
+          }
         },
         "alternatives": [
           {
@@ -9354,24 +9709,29 @@
             "placement": {
               "kind": "card",
               "context": 32768,
-              "card_mib": 5735,
+              "card_mib": 6376,
               "ram_mib": null
             },
             "speed": {
               "kind": "estimated",
               "class": "fast"
             },
-            "download_bytes": 2740937888,
+            "download_bytes": 3413361504,
             "prepare_bytes": 0,
             "found_bytes": 0,
-            "download_seconds": 220,
+            "download_seconds": 274,
             "reference_mbit": 100,
             "setup": {
               "kind": "one_button"
             },
             "needs_card_mib": 5991,
             "needs_ram_mib": 8039,
-            "basis": "estimated"
+            "basis": "estimated",
+            "vision": {
+              "bytes": 672423616,
+              "on": true,
+              "here": false
+            }
           },
           {
             "id": "gpt-oss-20b",
@@ -9444,24 +9804,29 @@
             "placement": {
               "kind": "card",
               "context": 32768,
-              "card_mib": 8539,
+              "card_mib": 9414,
               "ram_mib": null
             },
             "speed": {
               "kind": "estimated",
               "class": "fast"
             },
-            "download_bytes": 5680522464,
+            "download_bytes": 6598688544,
             "prepare_bytes": 0,
             "found_bytes": 0,
-            "download_seconds": 455,
+            "download_seconds": 528,
             "reference_mbit": 100,
             "setup": {
               "kind": "one_button"
             },
             "needs_card_mib": 8795,
             "needs_ram_mib": 10843,
-            "basis": "estimated"
+            "basis": "estimated",
+            "vision": {
+              "bytes": 918166080,
+              "on": true,
+              "here": false
+            }
           }
         ],
         "by_engine": [
@@ -9493,17 +9858,17 @@
               "placement": {
                 "kind": "card",
                 "context": 32768,
-                "card_mib": 19659,
+                "card_mib": 20516,
                 "ram_mib": null
               },
               "speed": {
                 "kind": "estimated",
                 "class": "fast"
               },
-              "download_bytes": 17730509792,
+              "download_bytes": 18629793472,
               "prepare_bytes": 0,
               "found_bytes": 0,
-              "download_seconds": 1419,
+              "download_seconds": 1491,
               "reference_mbit": 100,
               "setup": {
                 "kind": "one_button"
@@ -9511,7 +9876,12 @@
               "lead": "best_balance",
               "needs_card_mib": 20457,
               "needs_ram_mib": 24206,
-              "basis": "estimated"
+              "basis": "estimated",
+              "vision": {
+                "bytes": 899283680,
+                "on": true,
+                "here": false
+              }
             },
             "alternatives": [
               {
@@ -9540,24 +9910,29 @@
                 "placement": {
                   "kind": "card",
                   "context": 32768,
-                  "card_mib": 5735,
+                  "card_mib": 6376,
                   "ram_mib": null
                 },
                 "speed": {
                   "kind": "estimated",
                   "class": "fast"
                 },
-                "download_bytes": 2740937888,
+                "download_bytes": 3413361504,
                 "prepare_bytes": 0,
                 "found_bytes": 0,
-                "download_seconds": 220,
+                "download_seconds": 274,
                 "reference_mbit": 100,
                 "setup": {
                   "kind": "one_button"
                 },
                 "needs_card_mib": 5991,
                 "needs_ram_mib": 8039,
-                "basis": "estimated"
+                "basis": "estimated",
+                "vision": {
+                  "bytes": 672423616,
+                  "on": true,
+                  "here": false
+                }
               },
               {
                 "id": "gpt-oss-20b",
@@ -9630,24 +10005,29 @@
                 "placement": {
                   "kind": "card",
                   "context": 32768,
-                  "card_mib": 8539,
+                  "card_mib": 9414,
                   "ram_mib": null
                 },
                 "speed": {
                   "kind": "estimated",
                   "class": "fast"
                 },
-                "download_bytes": 5680522464,
+                "download_bytes": 6598688544,
                 "prepare_bytes": 0,
                 "found_bytes": 0,
-                "download_seconds": 455,
+                "download_seconds": 528,
                 "reference_mbit": 100,
                 "setup": {
                   "kind": "one_button"
                 },
                 "needs_card_mib": 8795,
                 "needs_ram_mib": 10843,
-                "basis": "estimated"
+                "basis": "estimated",
+                "vision": {
+                  "bytes": 918166080,
+                  "on": true,
+                  "here": false
+                }
               }
             ]
           }
@@ -9822,7 +10202,7 @@
           "placement": {
             "kind": "card",
             "context": 32768,
-            "card_mib": 19659,
+            "card_mib": 20516,
             "ram_mib": null
           },
           "speed": {
@@ -9834,10 +10214,10 @@
             "gpu_count": 1,
             "ram_mib": 65536
           },
-          "download_bytes": 17730509792,
+          "download_bytes": 18629793472,
           "prepare_bytes": 0,
           "found_bytes": 0,
-          "download_seconds": 1419,
+          "download_seconds": 1491,
           "reference_mbit": 100,
           "setup": {
             "kind": "one_button"
@@ -9845,7 +10225,12 @@
           "lead": "best_balance",
           "needs_card_mib": 20457,
           "needs_ram_mib": 24206,
-          "basis": "measured"
+          "basis": "measured",
+          "vision": {
+            "bytes": 899283680,
+            "on": true,
+            "here": false
+          }
         },
         "alternatives": [
           {
@@ -9874,7 +10259,7 @@
             "placement": {
               "kind": "card",
               "context": 32768,
-              "card_mib": 5735,
+              "card_mib": 6376,
               "ram_mib": null
             },
             "speed": {
@@ -9887,17 +10272,22 @@
               "gpu_count": 1,
               "ram_mib": 65536
             },
-            "download_bytes": 2740937888,
+            "download_bytes": 3413361504,
             "prepare_bytes": 0,
             "found_bytes": 0,
-            "download_seconds": 220,
+            "download_seconds": 274,
             "reference_mbit": 100,
             "setup": {
               "kind": "one_button"
             },
             "needs_card_mib": 5991,
             "needs_ram_mib": 8039,
-            "basis": "measured"
+            "basis": "measured",
+            "vision": {
+              "bytes": 672423616,
+              "on": true,
+              "here": false
+            }
           },
           {
             "id": "gpt-oss-20b",
@@ -9969,24 +10359,29 @@
             "placement": {
               "kind": "card",
               "context": 32768,
-              "card_mib": 20837,
+              "card_mib": 21674,
               "ram_mib": null
             },
             "speed": {
               "kind": "estimated",
               "class": "smooth"
             },
-            "download_bytes": 14333915264,
+            "download_bytes": 15211969408,
             "prepare_bytes": 0,
             "found_bytes": 0,
-            "download_seconds": 1147,
+            "download_seconds": 1217,
             "reference_mbit": 100,
             "setup": {
               "kind": "one_button"
             },
             "needs_card_mib": 18130,
             "needs_ram_mib": 21297,
-            "basis": "estimated"
+            "basis": "estimated",
+            "vision": {
+              "bytes": 878054144,
+              "on": true,
+              "here": false
+            }
           }
         ],
         "by_engine": [
@@ -10018,7 +10413,7 @@
               "placement": {
                 "kind": "card",
                 "context": 32768,
-                "card_mib": 19659,
+                "card_mib": 20516,
                 "ram_mib": null
               },
               "speed": {
@@ -10030,10 +10425,10 @@
                 "gpu_count": 1,
                 "ram_mib": 65536
               },
-              "download_bytes": 17730509792,
+              "download_bytes": 18629793472,
               "prepare_bytes": 0,
               "found_bytes": 0,
-              "download_seconds": 1419,
+              "download_seconds": 1491,
               "reference_mbit": 100,
               "setup": {
                 "kind": "one_button"
@@ -10041,7 +10436,12 @@
               "lead": "best_balance",
               "needs_card_mib": 20457,
               "needs_ram_mib": 24206,
-              "basis": "measured"
+              "basis": "measured",
+              "vision": {
+                "bytes": 899283680,
+                "on": true,
+                "here": false
+              }
             },
             "alternatives": [
               {
@@ -10070,7 +10470,7 @@
                 "placement": {
                   "kind": "card",
                   "context": 32768,
-                  "card_mib": 5735,
+                  "card_mib": 6376,
                   "ram_mib": null
                 },
                 "speed": {
@@ -10083,17 +10483,22 @@
                   "gpu_count": 1,
                   "ram_mib": 65536
                 },
-                "download_bytes": 2740937888,
+                "download_bytes": 3413361504,
                 "prepare_bytes": 0,
                 "found_bytes": 0,
-                "download_seconds": 220,
+                "download_seconds": 274,
                 "reference_mbit": 100,
                 "setup": {
                   "kind": "one_button"
                 },
                 "needs_card_mib": 5991,
                 "needs_ram_mib": 8039,
-                "basis": "measured"
+                "basis": "measured",
+                "vision": {
+                  "bytes": 672423616,
+                  "on": true,
+                  "here": false
+                }
               },
               {
                 "id": "gpt-oss-20b",
@@ -10165,24 +10570,29 @@
                 "placement": {
                   "kind": "card",
                   "context": 32768,
-                  "card_mib": 20837,
+                  "card_mib": 21674,
                   "ram_mib": null
                 },
                 "speed": {
                   "kind": "estimated",
                   "class": "smooth"
                 },
-                "download_bytes": 14333915264,
+                "download_bytes": 15211969408,
                 "prepare_bytes": 0,
                 "found_bytes": 0,
-                "download_seconds": 1147,
+                "download_seconds": 1217,
                 "reference_mbit": 100,
                 "setup": {
                   "kind": "one_button"
                 },
                 "needs_card_mib": 18130,
                 "needs_ram_mib": 21297,
-                "basis": "estimated"
+                "basis": "estimated",
+                "vision": {
+                  "bytes": 878054144,
+                  "on": true,
+                  "here": false
+                }
               }
             ]
           }
@@ -10267,7 +10677,7 @@
           "placement": {
             "kind": "card",
             "context": 32768,
-            "card_mib": 19659,
+            "card_mib": 20516,
             "ram_mib": null
           },
           "speed": {
@@ -10279,10 +10689,10 @@
             "gpu_count": 1,
             "ram_mib": 65536
           },
-          "download_bytes": 17730509792,
+          "download_bytes": 18629793472,
           "prepare_bytes": 0,
           "found_bytes": 0,
-          "download_seconds": 1419,
+          "download_seconds": 1491,
           "reference_mbit": 100,
           "setup": {
             "kind": "one_button"
@@ -10290,7 +10700,12 @@
           "lead": "best_balance",
           "needs_card_mib": 20457,
           "needs_ram_mib": 24206,
-          "basis": "measured"
+          "basis": "measured",
+          "vision": {
+            "bytes": 899283680,
+            "on": true,
+            "here": false
+          }
         },
         "alternatives": [
           {
@@ -10319,7 +10734,7 @@
             "placement": {
               "kind": "card",
               "context": 32768,
-              "card_mib": 5735,
+              "card_mib": 6376,
               "ram_mib": null
             },
             "speed": {
@@ -10332,17 +10747,22 @@
               "gpu_count": 1,
               "ram_mib": 65536
             },
-            "download_bytes": 2740937888,
+            "download_bytes": 3413361504,
             "prepare_bytes": 0,
             "found_bytes": 0,
-            "download_seconds": 220,
+            "download_seconds": 274,
             "reference_mbit": 100,
             "setup": {
               "kind": "one_button"
             },
             "needs_card_mib": 5991,
             "needs_ram_mib": 8039,
-            "basis": "measured"
+            "basis": "measured",
+            "vision": {
+              "bytes": 672423616,
+              "on": true,
+              "here": false
+            }
           },
           {
             "id": "gpt-oss-20b",
@@ -10415,24 +10835,29 @@
             "placement": {
               "kind": "card",
               "context": 32768,
-              "card_mib": 8539,
+              "card_mib": 9414,
               "ram_mib": null
             },
             "speed": {
               "kind": "estimated",
               "class": "fast"
             },
-            "download_bytes": 5680522464,
+            "download_bytes": 6598688544,
             "prepare_bytes": 0,
             "found_bytes": 0,
-            "download_seconds": 455,
+            "download_seconds": 528,
             "reference_mbit": 100,
             "setup": {
               "kind": "one_button"
             },
             "needs_card_mib": 8795,
             "needs_ram_mib": 10843,
-            "basis": "estimated"
+            "basis": "estimated",
+            "vision": {
+              "bytes": 918166080,
+              "on": true,
+              "here": false
+            }
           }
         ],
         "by_engine": [
@@ -10464,7 +10889,7 @@
               "placement": {
                 "kind": "card",
                 "context": 32768,
-                "card_mib": 19659,
+                "card_mib": 20516,
                 "ram_mib": null
               },
               "speed": {
@@ -10476,10 +10901,10 @@
                 "gpu_count": 1,
                 "ram_mib": 65536
               },
-              "download_bytes": 17730509792,
+              "download_bytes": 18629793472,
               "prepare_bytes": 0,
               "found_bytes": 0,
-              "download_seconds": 1419,
+              "download_seconds": 1491,
               "reference_mbit": 100,
               "setup": {
                 "kind": "one_button"
@@ -10487,7 +10912,12 @@
               "lead": "best_balance",
               "needs_card_mib": 20457,
               "needs_ram_mib": 24206,
-              "basis": "measured"
+              "basis": "measured",
+              "vision": {
+                "bytes": 899283680,
+                "on": true,
+                "here": false
+              }
             },
             "alternatives": [
               {
@@ -10516,7 +10946,7 @@
                 "placement": {
                   "kind": "card",
                   "context": 32768,
-                  "card_mib": 5735,
+                  "card_mib": 6376,
                   "ram_mib": null
                 },
                 "speed": {
@@ -10529,17 +10959,22 @@
                   "gpu_count": 1,
                   "ram_mib": 65536
                 },
-                "download_bytes": 2740937888,
+                "download_bytes": 3413361504,
                 "prepare_bytes": 0,
                 "found_bytes": 0,
-                "download_seconds": 220,
+                "download_seconds": 274,
                 "reference_mbit": 100,
                 "setup": {
                   "kind": "one_button"
                 },
                 "needs_card_mib": 5991,
                 "needs_ram_mib": 8039,
-                "basis": "measured"
+                "basis": "measured",
+                "vision": {
+                  "bytes": 672423616,
+                  "on": true,
+                  "here": false
+                }
               },
               {
                 "id": "gpt-oss-20b",
@@ -10612,24 +11047,29 @@
                 "placement": {
                   "kind": "card",
                   "context": 32768,
-                  "card_mib": 8539,
+                  "card_mib": 9414,
                   "ram_mib": null
                 },
                 "speed": {
                   "kind": "estimated",
                   "class": "fast"
                 },
-                "download_bytes": 5680522464,
+                "download_bytes": 6598688544,
                 "prepare_bytes": 0,
                 "found_bytes": 0,
-                "download_seconds": 455,
+                "download_seconds": 528,
                 "reference_mbit": 100,
                 "setup": {
                   "kind": "one_button"
                 },
                 "needs_card_mib": 8795,
                 "needs_ram_mib": 10843,
-                "basis": "estimated"
+                "basis": "estimated",
+                "vision": {
+                  "bytes": 918166080,
+                  "on": true,
+                  "here": false
+                }
               }
             ]
           }
@@ -10973,6 +11413,854 @@
     "lists": [],
     "skipped": [
       "broken.toml"
+    ]
+  },
+  "vision_lowers_memory": {
+    "basis": "estimated",
+    "machine": {
+      "judged_on": {
+        "kind": "card"
+      },
+      "card_mib": 10240,
+      "cards": 1,
+      "ram_mib": 65536,
+      "free_disk_bytes": 2199023255552
+    },
+    "lists": [
+      {
+        "purpose": "general",
+        "top": {
+          "id": "qwen3.5-9b",
+          "label": "Qwen3.5 9B",
+          "summary": "A capable all-rounder for chat, writing and code that fits an 8 GB graphics card.",
+          "summary_de": "Ein fähiger Allrounder für Chat, Texte und Code, der auf eine Grafikkarte mit 8 GB passt.",
+          "role": "recommended",
+          "backend": "llama-cpp",
+          "engine_installed": null,
+          "engine_route": {
+            "kind": "automatic"
+          },
+          "repo": "unsloth/Qwen3.5-9B-GGUF",
+          "file": "Qwen3.5-9B-Q4_K_M.gguf",
+          "quant": "Q4_K_M",
+          "licence": "apache-2.0",
+          "size_bytes": 5680522464,
+          "already_here": null,
+          "upgrade": null,
+          "quality": "good",
+          "purposes": [
+            "general",
+            "coding"
+          ],
+          "placement": {
+            "kind": "card",
+            "context": 32768,
+            "card_mib": 8539,
+            "ram_mib": null
+          },
+          "speed": {
+            "kind": "estimated",
+            "class": "fast"
+          },
+          "download_bytes": 5680522464,
+          "prepare_bytes": 0,
+          "found_bytes": 0,
+          "download_seconds": 455,
+          "reference_mbit": 100,
+          "setup": {
+            "kind": "one_button"
+          },
+          "lead": "only_fit",
+          "needs_card_mib": 8795,
+          "needs_ram_mib": 10843,
+          "basis": "estimated",
+          "vision": {
+            "bytes": 918166080,
+            "on": false,
+            "here": false,
+            "cost": {
+              "kind": "lowers_memory",
+              "from": 32768,
+              "to": 16384
+            }
+          }
+        },
+        "alternatives": [],
+        "by_engine": [
+          {
+            "backend": "llama-cpp",
+            "top": {
+              "id": "qwen3.5-9b",
+              "label": "Qwen3.5 9B",
+              "summary": "A capable all-rounder for chat, writing and code that fits an 8 GB graphics card.",
+              "summary_de": "Ein fähiger Allrounder für Chat, Texte und Code, der auf eine Grafikkarte mit 8 GB passt.",
+              "role": "recommended",
+              "backend": "llama-cpp",
+              "engine_installed": null,
+              "engine_route": {
+                "kind": "automatic"
+              },
+              "repo": "unsloth/Qwen3.5-9B-GGUF",
+              "file": "Qwen3.5-9B-Q4_K_M.gguf",
+              "quant": "Q4_K_M",
+              "licence": "apache-2.0",
+              "size_bytes": 5680522464,
+              "already_here": null,
+              "upgrade": null,
+              "quality": "good",
+              "purposes": [
+                "general",
+                "coding"
+              ],
+              "placement": {
+                "kind": "card",
+                "context": 32768,
+                "card_mib": 8539,
+                "ram_mib": null
+              },
+              "speed": {
+                "kind": "estimated",
+                "class": "fast"
+              },
+              "download_bytes": 5680522464,
+              "prepare_bytes": 0,
+              "found_bytes": 0,
+              "download_seconds": 455,
+              "reference_mbit": 100,
+              "setup": {
+                "kind": "one_button"
+              },
+              "lead": "only_fit",
+              "needs_card_mib": 8795,
+              "needs_ram_mib": 10843,
+              "basis": "estimated",
+              "vision": {
+                "bytes": 918166080,
+                "on": false,
+                "here": false,
+                "cost": {
+                  "kind": "lowers_memory",
+                  "from": 32768,
+                  "to": 16384
+                }
+              }
+            },
+            "alternatives": []
+          }
+        ],
+        "manual": [],
+        "left_out": {
+          "too_big": 0,
+          "too_slow": 0,
+          "disk_short": 0,
+          "engine_unavailable": 0
+        },
+        "too_big": []
+      },
+      {
+        "purpose": "coding",
+        "top": {
+          "id": "qwen3.5-9b",
+          "label": "Qwen3.5 9B",
+          "summary": "A capable all-rounder for chat, writing and code that fits an 8 GB graphics card.",
+          "summary_de": "Ein fähiger Allrounder für Chat, Texte und Code, der auf eine Grafikkarte mit 8 GB passt.",
+          "role": "recommended",
+          "backend": "llama-cpp",
+          "engine_installed": null,
+          "engine_route": {
+            "kind": "automatic"
+          },
+          "repo": "unsloth/Qwen3.5-9B-GGUF",
+          "file": "Qwen3.5-9B-Q4_K_M.gguf",
+          "quant": "Q4_K_M",
+          "licence": "apache-2.0",
+          "size_bytes": 5680522464,
+          "already_here": null,
+          "upgrade": null,
+          "quality": "good",
+          "purposes": [
+            "general",
+            "coding"
+          ],
+          "placement": {
+            "kind": "card",
+            "context": 32768,
+            "card_mib": 8539,
+            "ram_mib": null
+          },
+          "speed": {
+            "kind": "estimated",
+            "class": "fast"
+          },
+          "download_bytes": 5680522464,
+          "prepare_bytes": 0,
+          "found_bytes": 0,
+          "download_seconds": 455,
+          "reference_mbit": 100,
+          "setup": {
+            "kind": "one_button"
+          },
+          "lead": "only_fit",
+          "needs_card_mib": 8795,
+          "needs_ram_mib": 10843,
+          "basis": "estimated",
+          "vision": {
+            "bytes": 918166080,
+            "on": false,
+            "here": false,
+            "cost": {
+              "kind": "lowers_memory",
+              "from": 32768,
+              "to": 16384
+            }
+          }
+        },
+        "alternatives": [],
+        "by_engine": [
+          {
+            "backend": "llama-cpp",
+            "top": {
+              "id": "qwen3.5-9b",
+              "label": "Qwen3.5 9B",
+              "summary": "A capable all-rounder for chat, writing and code that fits an 8 GB graphics card.",
+              "summary_de": "Ein fähiger Allrounder für Chat, Texte und Code, der auf eine Grafikkarte mit 8 GB passt.",
+              "role": "recommended",
+              "backend": "llama-cpp",
+              "engine_installed": null,
+              "engine_route": {
+                "kind": "automatic"
+              },
+              "repo": "unsloth/Qwen3.5-9B-GGUF",
+              "file": "Qwen3.5-9B-Q4_K_M.gguf",
+              "quant": "Q4_K_M",
+              "licence": "apache-2.0",
+              "size_bytes": 5680522464,
+              "already_here": null,
+              "upgrade": null,
+              "quality": "good",
+              "purposes": [
+                "general",
+                "coding"
+              ],
+              "placement": {
+                "kind": "card",
+                "context": 32768,
+                "card_mib": 8539,
+                "ram_mib": null
+              },
+              "speed": {
+                "kind": "estimated",
+                "class": "fast"
+              },
+              "download_bytes": 5680522464,
+              "prepare_bytes": 0,
+              "found_bytes": 0,
+              "download_seconds": 455,
+              "reference_mbit": 100,
+              "setup": {
+                "kind": "one_button"
+              },
+              "lead": "only_fit",
+              "needs_card_mib": 8795,
+              "needs_ram_mib": 10843,
+              "basis": "estimated",
+              "vision": {
+                "bytes": 918166080,
+                "on": false,
+                "here": false,
+                "cost": {
+                  "kind": "lowers_memory",
+                  "from": 32768,
+                  "to": 16384
+                }
+              }
+            },
+            "alternatives": []
+          }
+        ],
+        "manual": [],
+        "left_out": {
+          "too_big": 0,
+          "too_slow": 0,
+          "disk_short": 0,
+          "engine_unavailable": 0
+        },
+        "too_big": []
+      }
+    ]
+  },
+  "vision_no_room": {
+    "basis": "estimated",
+    "machine": {
+      "judged_on": {
+        "kind": "card"
+      },
+      "card_mib": 6144,
+      "cards": 1,
+      "ram_mib": 65536,
+      "free_disk_bytes": 2199023255552
+    },
+    "lists": [
+      {
+        "purpose": "general",
+        "top": {
+          "id": "qwen3.5-4b",
+          "label": "Qwen3.5 4B",
+          "summary": "A compact model for chat, writing and simple code; small enough for a PC without a graphics card.",
+          "summary_de": "Ein kompaktes Modell für Chat, Texte und einfachen Code; klein genug für einen PC ohne Grafikkarte.",
+          "role": "recommended",
+          "backend": "llama-cpp",
+          "engine_installed": null,
+          "engine_route": {
+            "kind": "automatic"
+          },
+          "repo": "unsloth/Qwen3.5-4B-GGUF",
+          "file": "Qwen3.5-4B-Q4_K_M.gguf",
+          "quant": "Q4_K_M",
+          "licence": "apache-2.0",
+          "size_bytes": 2740937888,
+          "already_here": null,
+          "upgrade": null,
+          "quality": "good",
+          "purposes": [
+            "general",
+            "coding"
+          ],
+          "placement": {
+            "kind": "card",
+            "context": 8192,
+            "lowered_from": 32768,
+            "card_mib": 4967,
+            "ram_mib": null
+          },
+          "speed": {
+            "kind": "estimated",
+            "class": "fast"
+          },
+          "download_bytes": 2740937888,
+          "prepare_bytes": 0,
+          "found_bytes": 0,
+          "download_seconds": 220,
+          "reference_mbit": 100,
+          "setup": {
+            "kind": "one_button"
+          },
+          "lead": "only_fit",
+          "needs_card_mib": 5991,
+          "needs_ram_mib": 8039,
+          "basis": "estimated",
+          "vision": {
+            "bytes": 672423616,
+            "on": false,
+            "here": false,
+            "cost": {
+              "kind": "no_room"
+            }
+          }
+        },
+        "alternatives": [],
+        "by_engine": [
+          {
+            "backend": "llama-cpp",
+            "top": {
+              "id": "qwen3.5-4b",
+              "label": "Qwen3.5 4B",
+              "summary": "A compact model for chat, writing and simple code; small enough for a PC without a graphics card.",
+              "summary_de": "Ein kompaktes Modell für Chat, Texte und einfachen Code; klein genug für einen PC ohne Grafikkarte.",
+              "role": "recommended",
+              "backend": "llama-cpp",
+              "engine_installed": null,
+              "engine_route": {
+                "kind": "automatic"
+              },
+              "repo": "unsloth/Qwen3.5-4B-GGUF",
+              "file": "Qwen3.5-4B-Q4_K_M.gguf",
+              "quant": "Q4_K_M",
+              "licence": "apache-2.0",
+              "size_bytes": 2740937888,
+              "already_here": null,
+              "upgrade": null,
+              "quality": "good",
+              "purposes": [
+                "general",
+                "coding"
+              ],
+              "placement": {
+                "kind": "card",
+                "context": 8192,
+                "lowered_from": 32768,
+                "card_mib": 4967,
+                "ram_mib": null
+              },
+              "speed": {
+                "kind": "estimated",
+                "class": "fast"
+              },
+              "download_bytes": 2740937888,
+              "prepare_bytes": 0,
+              "found_bytes": 0,
+              "download_seconds": 220,
+              "reference_mbit": 100,
+              "setup": {
+                "kind": "one_button"
+              },
+              "lead": "only_fit",
+              "needs_card_mib": 5991,
+              "needs_ram_mib": 8039,
+              "basis": "estimated",
+              "vision": {
+                "bytes": 672423616,
+                "on": false,
+                "here": false,
+                "cost": {
+                  "kind": "no_room"
+                }
+              }
+            },
+            "alternatives": []
+          }
+        ],
+        "manual": [],
+        "left_out": {
+          "too_big": 0,
+          "too_slow": 0,
+          "disk_short": 0,
+          "engine_unavailable": 0
+        },
+        "too_big": []
+      },
+      {
+        "purpose": "coding",
+        "top": {
+          "id": "qwen3.5-4b",
+          "label": "Qwen3.5 4B",
+          "summary": "A compact model for chat, writing and simple code; small enough for a PC without a graphics card.",
+          "summary_de": "Ein kompaktes Modell für Chat, Texte und einfachen Code; klein genug für einen PC ohne Grafikkarte.",
+          "role": "recommended",
+          "backend": "llama-cpp",
+          "engine_installed": null,
+          "engine_route": {
+            "kind": "automatic"
+          },
+          "repo": "unsloth/Qwen3.5-4B-GGUF",
+          "file": "Qwen3.5-4B-Q4_K_M.gguf",
+          "quant": "Q4_K_M",
+          "licence": "apache-2.0",
+          "size_bytes": 2740937888,
+          "already_here": null,
+          "upgrade": null,
+          "quality": "good",
+          "purposes": [
+            "general",
+            "coding"
+          ],
+          "placement": {
+            "kind": "card",
+            "context": 8192,
+            "lowered_from": 32768,
+            "card_mib": 4967,
+            "ram_mib": null
+          },
+          "speed": {
+            "kind": "estimated",
+            "class": "fast"
+          },
+          "download_bytes": 2740937888,
+          "prepare_bytes": 0,
+          "found_bytes": 0,
+          "download_seconds": 220,
+          "reference_mbit": 100,
+          "setup": {
+            "kind": "one_button"
+          },
+          "lead": "only_fit",
+          "needs_card_mib": 5991,
+          "needs_ram_mib": 8039,
+          "basis": "estimated",
+          "vision": {
+            "bytes": 672423616,
+            "on": false,
+            "here": false,
+            "cost": {
+              "kind": "no_room"
+            }
+          }
+        },
+        "alternatives": [],
+        "by_engine": [
+          {
+            "backend": "llama-cpp",
+            "top": {
+              "id": "qwen3.5-4b",
+              "label": "Qwen3.5 4B",
+              "summary": "A compact model for chat, writing and simple code; small enough for a PC without a graphics card.",
+              "summary_de": "Ein kompaktes Modell für Chat, Texte und einfachen Code; klein genug für einen PC ohne Grafikkarte.",
+              "role": "recommended",
+              "backend": "llama-cpp",
+              "engine_installed": null,
+              "engine_route": {
+                "kind": "automatic"
+              },
+              "repo": "unsloth/Qwen3.5-4B-GGUF",
+              "file": "Qwen3.5-4B-Q4_K_M.gguf",
+              "quant": "Q4_K_M",
+              "licence": "apache-2.0",
+              "size_bytes": 2740937888,
+              "already_here": null,
+              "upgrade": null,
+              "quality": "good",
+              "purposes": [
+                "general",
+                "coding"
+              ],
+              "placement": {
+                "kind": "card",
+                "context": 8192,
+                "lowered_from": 32768,
+                "card_mib": 4967,
+                "ram_mib": null
+              },
+              "speed": {
+                "kind": "estimated",
+                "class": "fast"
+              },
+              "download_bytes": 2740937888,
+              "prepare_bytes": 0,
+              "found_bytes": 0,
+              "download_seconds": 220,
+              "reference_mbit": 100,
+              "setup": {
+                "kind": "one_button"
+              },
+              "lead": "only_fit",
+              "needs_card_mib": 5991,
+              "needs_ram_mib": 8039,
+              "basis": "estimated",
+              "vision": {
+                "bytes": 672423616,
+                "on": false,
+                "here": false,
+                "cost": {
+                  "kind": "no_room"
+                }
+              }
+            },
+            "alternatives": []
+          }
+        ],
+        "manual": [],
+        "left_out": {
+          "too_big": 0,
+          "too_slow": 0,
+          "disk_short": 0,
+          "engine_unavailable": 0
+        },
+        "too_big": []
+      }
+    ]
+  },
+  "vision_disk_short": {
+    "basis": "estimated",
+    "machine": {
+      "judged_on": {
+        "kind": "card"
+      },
+      "card_mib": 24576,
+      "cards": 1,
+      "ram_mib": 65536,
+      "free_disk_bytes": 3022804927
+    },
+    "lists": [
+      {
+        "purpose": "general",
+        "top": {
+          "id": "qwen3.5-2b",
+          "label": "Qwen3.5 2B",
+          "summary": "A small model for simple chat and short texts that runs on almost any PC, even without a graphics card.",
+          "summary_de": "Ein kleines Modell für einfachen Chat und kurze Texte, das auf fast jedem PC läuft, auch ohne Grafikkarte.",
+          "role": "recommended",
+          "backend": "llama-cpp",
+          "engine_installed": null,
+          "engine_route": {
+            "kind": "automatic"
+          },
+          "repo": "unsloth/Qwen3.5-2B-GGUF",
+          "file": "Qwen3.5-2B-Q4_K_M.gguf",
+          "quant": "Q4_K_M",
+          "licence": "apache-2.0",
+          "size_bytes": 1280835840,
+          "already_here": null,
+          "upgrade": null,
+          "quality": "basic",
+          "purposes": [
+            "general"
+          ],
+          "placement": {
+            "kind": "card",
+            "context": 32768,
+            "card_mib": 3672,
+            "ram_mib": null
+          },
+          "speed": {
+            "kind": "estimated",
+            "class": "fast"
+          },
+          "download_bytes": 1280835840,
+          "prepare_bytes": 0,
+          "found_bytes": 0,
+          "download_seconds": 103,
+          "reference_mbit": 100,
+          "setup": {
+            "kind": "one_button"
+          },
+          "lead": "only_fit",
+          "needs_card_mib": 4408,
+          "needs_ram_mib": 6456,
+          "basis": "estimated",
+          "vision": {
+            "bytes": 668227264,
+            "on": false,
+            "here": false,
+            "cost": {
+              "kind": "disk_short"
+            }
+          }
+        },
+        "alternatives": [],
+        "by_engine": [
+          {
+            "backend": "llama-cpp",
+            "top": {
+              "id": "qwen3.5-2b",
+              "label": "Qwen3.5 2B",
+              "summary": "A small model for simple chat and short texts that runs on almost any PC, even without a graphics card.",
+              "summary_de": "Ein kleines Modell für einfachen Chat und kurze Texte, das auf fast jedem PC läuft, auch ohne Grafikkarte.",
+              "role": "recommended",
+              "backend": "llama-cpp",
+              "engine_installed": null,
+              "engine_route": {
+                "kind": "automatic"
+              },
+              "repo": "unsloth/Qwen3.5-2B-GGUF",
+              "file": "Qwen3.5-2B-Q4_K_M.gguf",
+              "quant": "Q4_K_M",
+              "licence": "apache-2.0",
+              "size_bytes": 1280835840,
+              "already_here": null,
+              "upgrade": null,
+              "quality": "basic",
+              "purposes": [
+                "general"
+              ],
+              "placement": {
+                "kind": "card",
+                "context": 32768,
+                "card_mib": 3672,
+                "ram_mib": null
+              },
+              "speed": {
+                "kind": "estimated",
+                "class": "fast"
+              },
+              "download_bytes": 1280835840,
+              "prepare_bytes": 0,
+              "found_bytes": 0,
+              "download_seconds": 103,
+              "reference_mbit": 100,
+              "setup": {
+                "kind": "one_button"
+              },
+              "lead": "only_fit",
+              "needs_card_mib": 4408,
+              "needs_ram_mib": 6456,
+              "basis": "estimated",
+              "vision": {
+                "bytes": 668227264,
+                "on": false,
+                "here": false,
+                "cost": {
+                  "kind": "disk_short"
+                }
+              }
+            },
+            "alternatives": []
+          }
+        ],
+        "manual": [],
+        "left_out": {
+          "too_big": 0,
+          "too_slow": 0,
+          "disk_short": 0,
+          "engine_unavailable": 0
+        },
+        "too_big": []
+      },
+      {
+        "purpose": "coding",
+        "top": null,
+        "alternatives": [],
+        "by_engine": [],
+        "manual": [],
+        "left_out": {
+          "too_big": 0,
+          "too_slow": 0,
+          "disk_short": 0,
+          "engine_unavailable": 0
+        },
+        "nothing": {
+          "because": "no_candidates"
+        },
+        "too_big": []
+      }
+    ]
+  },
+  "vision_here": {
+    "basis": "estimated",
+    "machine": {
+      "judged_on": {
+        "kind": "card"
+      },
+      "card_mib": 24576,
+      "cards": 1,
+      "ram_mib": 65536,
+      "free_disk_bytes": 2199023255552
+    },
+    "lists": [
+      {
+        "purpose": "general",
+        "top": {
+          "id": "qwen3.5-2b",
+          "label": "Qwen3.5 2B",
+          "summary": "A small model for simple chat and short texts that runs on almost any PC, even without a graphics card.",
+          "summary_de": "Ein kleines Modell für einfachen Chat und kurze Texte, das auf fast jedem PC läuft, auch ohne Grafikkarte.",
+          "role": "recommended",
+          "backend": "llama-cpp",
+          "engine_installed": null,
+          "engine_route": {
+            "kind": "automatic"
+          },
+          "repo": "unsloth/Qwen3.5-2B-GGUF",
+          "file": "Qwen3.5-2B-Q4_K_M.gguf",
+          "quant": "Q4_K_M",
+          "licence": "apache-2.0",
+          "size_bytes": 1280835840,
+          "already_here": null,
+          "upgrade": null,
+          "quality": "basic",
+          "purposes": [
+            "general"
+          ],
+          "placement": {
+            "kind": "card",
+            "context": 32768,
+            "card_mib": 4309,
+            "ram_mib": null
+          },
+          "speed": {
+            "kind": "estimated",
+            "class": "fast"
+          },
+          "download_bytes": 1280835840,
+          "prepare_bytes": 0,
+          "found_bytes": 0,
+          "download_seconds": 103,
+          "reference_mbit": 100,
+          "setup": {
+            "kind": "one_button"
+          },
+          "lead": "only_fit",
+          "needs_card_mib": 4408,
+          "needs_ram_mib": 6456,
+          "basis": "estimated",
+          "vision": {
+            "bytes": 668227264,
+            "on": true,
+            "here": true
+          }
+        },
+        "alternatives": [],
+        "by_engine": [
+          {
+            "backend": "llama-cpp",
+            "top": {
+              "id": "qwen3.5-2b",
+              "label": "Qwen3.5 2B",
+              "summary": "A small model for simple chat and short texts that runs on almost any PC, even without a graphics card.",
+              "summary_de": "Ein kleines Modell für einfachen Chat und kurze Texte, das auf fast jedem PC läuft, auch ohne Grafikkarte.",
+              "role": "recommended",
+              "backend": "llama-cpp",
+              "engine_installed": null,
+              "engine_route": {
+                "kind": "automatic"
+              },
+              "repo": "unsloth/Qwen3.5-2B-GGUF",
+              "file": "Qwen3.5-2B-Q4_K_M.gguf",
+              "quant": "Q4_K_M",
+              "licence": "apache-2.0",
+              "size_bytes": 1280835840,
+              "already_here": null,
+              "upgrade": null,
+              "quality": "basic",
+              "purposes": [
+                "general"
+              ],
+              "placement": {
+                "kind": "card",
+                "context": 32768,
+                "card_mib": 4309,
+                "ram_mib": null
+              },
+              "speed": {
+                "kind": "estimated",
+                "class": "fast"
+              },
+              "download_bytes": 1280835840,
+              "prepare_bytes": 0,
+              "found_bytes": 0,
+              "download_seconds": 103,
+              "reference_mbit": 100,
+              "setup": {
+                "kind": "one_button"
+              },
+              "lead": "only_fit",
+              "needs_card_mib": 4408,
+              "needs_ram_mib": 6456,
+              "basis": "estimated",
+              "vision": {
+                "bytes": 668227264,
+                "on": true,
+                "here": true
+              }
+            },
+            "alternatives": []
+          }
+        ],
+        "manual": [],
+        "left_out": {
+          "too_big": 0,
+          "too_slow": 0,
+          "disk_short": 0,
+          "engine_unavailable": 0
+        },
+        "too_big": []
+      },
+      {
+        "purpose": "coding",
+        "top": null,
+        "alternatives": [],
+        "by_engine": [],
+        "manual": [],
+        "left_out": {
+          "too_big": 0,
+          "too_slow": 0,
+          "disk_short": 0,
+          "engine_unavailable": 0
+        },
+        "nothing": {
+          "because": "no_candidates"
+        },
+        "too_big": []
+      }
     ]
   }
 }

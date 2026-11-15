@@ -1,11 +1,12 @@
-//! What a model file's chat template says of the model — whether it thinks, whether it reads
-//! images — read from the file at a path.
+//! What a model file's chat template says of the model — whether it thinks, whether it names an
+//! image — read from the file at a path.
 //!
-//! `thinks_in_file` and `reads_images_in_file` are the whole read: a name that is a GGUF is parsed
-//! for its key/value table and no further (the tensor tables and the weights are never opened),
-//! and the answer is [`crate::model_file::gguf::GgufFacts::thinks`] (or `reads_images`) of what was
-//! read — `Some(true)` for a template that speaks of thinking (or names an image part),
-//! `Some(false)` for a template that was read and speaks of none.
+//! `thinks_in_file` and [`metadata_of`] are the whole read: a name that is a GGUF is parsed for its
+//! key/value table and no further (the tensor tables and the weights are never opened), and the
+//! answer is [`crate::model_file::gguf::GgufFacts::thinks`] (or `reads_images`) of what was read —
+//! `Some(true)` for a template that speaks of thinking (or names an image part), and for thinking
+//! `Some(false)` for a template that was read and speaks of none. A template that names no image
+//! is no answer: `reads_images` is `Some(true)` or `None`, never "does not read images".
 //!
 //! Every other answer is `None`: **unknown**, never "does not think". A name that is not a GGUF, a
 //! file that cannot be opened, a file that states no template, a template that is not text and one
@@ -22,15 +23,9 @@ pub(crate) fn thinks_in_file(path: &Path) -> Option<bool> {
     metadata_of(path).and_then(|facts| facts.thinks())
 }
 
-/// Whether the chat template of the GGUF at `path` names an image part, which is the file's own
-/// word that the model reads images: `None` for every file [`thinks_in_file`] says nothing of.
-pub(crate) fn reads_images_in_file(path: &Path) -> Option<bool> {
-    metadata_of(path).and_then(|facts| facts.reads_images())
-}
-
 /// The key/value table of the GGUF at `path`: `None` for a name that is no GGUF and for a file
-/// that cannot be read.
-fn metadata_of(path: &Path) -> Option<GgufFacts> {
+/// that cannot be read. The door for a caller that reads several facts of one header.
+pub(crate) fn metadata_of(path: &Path) -> Option<GgufFacts> {
     if !gguf::named_gguf(path) {
         return None;
     }

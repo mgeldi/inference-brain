@@ -47,6 +47,7 @@ use super::types::{
     PairRecommendation, PairRole, PairSpeed, PickBasis, Placement, Pool, Purpose, PurposeList,
     QualityTier, SetupRoute, SpeedClass,
 };
+use super::vision;
 use super::world::{EngineFact, World};
 use crate::backend_kind::ModelFormat;
 use crate::product::{InstallRoute, Unavailable};
@@ -316,6 +317,7 @@ fn judge_one(world: &World<'_>, index: usize, offer: &Offer) -> Option<Scored> {
         Some((placement, rate.shown)),
     );
     pair.cautions = cautions;
+    vision::settle(world, offer, &mut pair);
     // A statement labelled `estimated` orders the list, and the pair it backs reads as estimated.
     let maintainers = stated.iter().any(|statement| statement.maintainer);
     pair.basis = match (measured, maintainers) {
@@ -410,11 +412,12 @@ fn pair_of(
         needs_ram_mib: needs.ram_mib,
         cautions: Vec::new(),
         basis: PickBasis::default(),
+        vision: None,
     }
 }
 
 /// `ceil(bytes * 8 / (REFERENCE_MBIT * 1_000_000))`.
-fn seconds_for(bytes: u64) -> u64 {
+pub(super) fn seconds_for(bytes: u64) -> u64 {
     bytes
         .saturating_mul(8)
         .div_ceil(u64::from(REFERENCE_MBIT) * 1_000_000)

@@ -287,6 +287,10 @@ pub(crate) struct GgufFacts {
     pub(crate) block_count: Option<u64>,
     /// The width of an embedding.
     pub(crate) embedding_length: Option<u64>,
+    /// `clip.vision.projection_dim`: what a picture reader (an `mmproj` file) projects its image
+    /// tokens to, which is the embedding width of the text model it belongs to. A file that states
+    /// none, or a zero (what the older converters wrote), is unknown.
+    pub(crate) projection_dim: Option<u64>,
     /// The fields one attention head holds, for keys: the head size R-02 divides.
     pub(crate) key_length: Option<u64>,
     /// The fields one attention head holds, for values.
@@ -446,13 +450,18 @@ impl GgufFacts {
         )
     }
 
-    /// Whether the model reads images, as its own chat template says: `Some(true)` when the
-    /// template names an image part or token, `Some(false)` when a template was read and names
-    /// none. `None` is **unknown**, for the same files as [`Self::thinks`]: a model file that states
-    /// no template, or none the reader keeps, is never "does not read images".
+    /// Whether the model's own chat template names an image part or token: `Some(true)` when it
+    /// does. Never `Some(false)`: a template that names none is no proof the model reads none
+    /// (MiniCPM-V, InternVL and Phi-3.5-vision write their image tokens in the prompt the client
+    /// builds, and their templates carry none of the words), so the answer is **unknown** (`None`)
+    /// for them, for a file that states no template and for one whose template the reader does not
+    /// keep. A reader file beside the model or in its repository decides for those.
     pub(crate) fn reads_images(&self) -> Option<bool> {
         let template = self.chat_template.as_deref()?;
-        Some(IMAGE_WORDS.iter().any(|word| template.contains(word)))
+        IMAGE_WORDS
+            .iter()
+            .any(|word| template.contains(word))
+            .then_some(true)
     }
 }
 
@@ -712,6 +721,10 @@ impl<R: BufRead> Gguf<'_, R> {
             Fact::ContextLength => facts.context_length = Some(self.integer(typ)?),
             Fact::BlockCount => facts.block_count = Some(self.integer(typ)?),
             Fact::EmbeddingLength => facts.embedding_length = Some(self.integer(typ)?),
+            Fact::ProjectionDim => keep(
+                &mut facts.projection_dim,
+                self.optional_integer(typ)?.filter(|width| *width > 0),
+            ),
             Fact::KeyLength => facts.key_length = Some(self.integer(typ)?),
             Fact::ValueLength => facts.value_length = Some(self.integer(typ)?),
             Fact::HeadCount => keep(
@@ -1117,6 +1130,7 @@ enum Fact {
     ContextLength,
     BlockCount,
     EmbeddingLength,
+    ProjectionDim,
     KeyLength,
     ValueLength,
     KeyLengthSwa,
@@ -1154,6 +1168,7 @@ const NAMED_KEYS: &[(&str, Option<&str>, Fact)] = &[
         Some("embedding_length"),
         Fact::EmbeddingLength,
     ),
+    (".vision.projection_dim", None, Fact::ProjectionDim),
     (".attention.key_length", None, Fact::KeyLength),
     (".attention.value_length", None, Fact::ValueLength),
     (".attention.key_length_swa", None, Fact::KeyLengthSwa),

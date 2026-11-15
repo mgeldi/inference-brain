@@ -14,7 +14,10 @@ release. For each candidate it checks
    and `dense_bytes`, the bytes of the tensors that are not routed experts (their names do not
    contain `_exps`) and not a table, and `table_bytes`, the bytes of a per-layer embedding table.
    A model in shards (`model` the first, the others in `[[candidate.extra]]`) is checked file by
-   file, and the two byte figures are summed over the shards.
+   file, and the two byte figures are summed over the shards;
+4. the picture reader of a candidate that states `[candidate.projector]`: its file is in the hub's
+   listing of the projector's repository (the model's own unless `repo` names another, which must not
+   be gated either), with the stated size and SHA-256.
 
 A model folder (a `.safetensors` model for vLLM or FreeToken, its other files in `extra`) has no GGUF
 header: its figures are its `config.json` (`max_position_embeddings`, `num_hidden_layers`, the heads
@@ -291,6 +294,30 @@ def check_candidate(hub, candidate):
             problems.append((f"header.{field}", header.get(field), value))
     for field in sorted(header.keys() - found.keys()):
         problems.append((f"header.{field}", header[field], None))
+    if "projector" in candidate:
+        problems += check_projector(hub, model, candidate["projector"], tree)
+    return problems
+
+
+def check_projector(hub, model, projector, model_tree):
+    """[(field, stated, found)] for a candidate's picture reader: its repository (the model's own,
+    whose listing is `model_tree`, unless the projector names another) is not gated, and its file is
+    there with the stated size and SHA-256."""
+    repo = projector.get("repo", model["repo"])
+    problems, tree = [], model_tree
+    if repo != model["repo"]:
+        info = hub.json(f"{HUB}/api/models/{repo}")
+        if info.get("gated"):
+            problems.append(("projector.gated", False, info.get("gated")))
+        tree = hub.tree(repo)
+    entry = next((e for e in tree if e.get("path") == projector["file"]), None)
+    if entry is None:
+        return problems + [("projector.file", projector["file"], None)]
+    if entry.get("size") != projector.get("size_bytes"):
+        problems.append(("projector.size_bytes", projector.get("size_bytes"), entry.get("size")))
+    digest = (entry.get("lfs") or {}).get("oid")
+    if digest != projector.get("sha256"):
+        problems.append(("projector.sha256", projector.get("sha256"), digest))
     return problems
 
 

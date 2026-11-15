@@ -31,6 +31,11 @@
 //! or above its `min_context`; the first rung that fits is the offer, and `Placement::lowered_from`
 //! says the candidate's own was lowered.
 //!
+//! **The picture reader.** `place_with` counts a reader's bytes where the model runs: beside the
+//! weights on the card, with the shared tensors of an experts placement and in the Pack rule's card
+//! and commit figures, and in system memory on the processor. `place` is it with no reader. What a
+//! reader changes of a pair is `vision`'s to say.
+//!
 //! **Reserves** are comfort rules of the recommendation, not fit rules. They keep the desktop, the
 //! browser and the rest of the system out of the models' way: a share of the card
 //! (`CARD_RESERVE_*`) and of system memory (`RAM_RESERVE_*`), each with a floor.
@@ -198,7 +203,12 @@ fn ladder(offer: &Offer) -> impl Iterator<Item = u32> {
 }
 
 /// The estimate of a launch that keeps every weight on the card, at `tokens` of context.
-fn resident_parts(offer: &Offer, kv: KvSize, tokens: u32) -> EstimateParts {
+fn resident_parts(
+    offer: &Offer,
+    kv: KvSize,
+    tokens: u32,
+    projector: ProjectorBytes,
+) -> EstimateParts {
     EstimateInput {
         kind: offer.backend,
         weights_bytes: offer.total_bytes(),
@@ -207,7 +217,7 @@ fn resident_parts(offer: &Offer, kv: KvSize, tokens: u32) -> EstimateParts {
         tokens: u64::from(tokens),
         copies: 1,
         kv: Some(kv),
-        projector: ProjectorBytes::Absent,
+        projector,
     }
     .parts()
 }
@@ -243,26 +253,42 @@ fn placement(
 /// Where `offer` runs on a machine with `pools`, and with how much context; `None` when it does not
 /// fit anywhere the judge allows, or when the candidate states too little to size it.
 pub(crate) fn place(offer: &Offer, pools: &Pools) -> Option<Placement> {
+    place_with(offer, pools, ProjectorBytes::Absent)
+}
+
+/// [`place`] with the picture reader of `projector` bytes counted where the model runs: on the card
+/// beside the weights, or in system memory when the model runs on the processor.
+pub(crate) fn place_with(
+    offer: &Offer,
+    pools: &Pools,
+    projector: ProjectorBytes,
+) -> Option<Placement> {
     let kv = offer.kv()?;
     offer.total_bytes()?;
     // A prepared model and a folder that states its floor (Edge0) run only with their experts split
     // over the card and system memory: never on the processor alone.
     if splits_experts(offer) {
-        return with_experts(offer, kv, pools, pools.card_mib?);
+        return with_experts(offer, kv, pools, pools.card_mib?, projector);
     }
     let Some(card) = pools.card_mib else {
-        return on_processor(offer, kv, pools);
+        return on_processor(offer, kv, pools, projector);
     };
-    on_card(offer, kv, pools, card)
-        .or_else(|| with_experts(offer, kv, pools, card))
-        .or_else(|| on_processor(offer, kv, pools))
+    on_card(offer, kv, pools, card, projector)
+        .or_else(|| with_experts(offer, kv, pools, card, projector))
+        .or_else(|| on_processor(offer, kv, pools, projector))
 }
 
 /// Every weight on the card: the resident rule of the fit, on the card less its reserve.
-fn on_card(offer: &Offer, kv: KvSize, pools: &Pools, card: u64) -> Option<Placement> {
+fn on_card(
+    offer: &Offer,
+    kv: KvSize,
+    pools: &Pools,
+    card: u64,
+    projector: ProjectorBytes,
+) -> Option<Placement> {
     let memory = memory_of(card, pools.ram_mib);
     ladder(offer).find_map(|context| {
-        let parts = resident_parts(offer, kv, context);
+        let parts = resident_parts(offer, kv, context, projector);
         let split = resident::resident_split(&parts);
         (resident::verdict(&split, &memory) == FitVerdict::Gpu)
             .then(|| placement(PlacementKind::Card, offer, context, parts.total_mib, None))
@@ -273,7 +299,13 @@ fn on_card(offer: &Offer, kv: KvSize, pools: &Pools, card: u64) -> Option<Placem
 /// rule of the recommendation only (see the module header). A prepared model's `floor` (system
 /// memory, and system memory with the card) stands for the check of the experts, because its
 /// engine also caches experts on the card.
-fn with_experts(offer: &Offer, kv: KvSize, pools: &Pools, card: u64) -> Option<Placement> {
+fn with_experts(
+    offer: &Offer,
+    kv: KvSize,
+    pools: &Pools,
+    card: u64,
+    projector: ProjectorBytes,
+) -> Option<Placement> {
     let experts = offer.experts()?;
     let size = offer.total_bytes()?;
     let (card_budget, ram_budget) = (pools.card_budget()?, pools.ram_budget()?);
@@ -285,10 +317,11 @@ fn with_experts(offer: &Offer, kv: KvSize, pools: &Pools, card: u64) -> Option<P
         None => expert_mib <= ram_budget && memory.exceeded_by(size / MIB).is_none(),
     };
     ladder(offer).find_map(|context| {
-        let card_part = card_part(experts, kv, context);
+        let card_part = card_part(experts, kv, context) + reader_mib(projector);
         (in_memory && card_part <= card_budget).then(|| {
-            let on_card = prepared_card_mib(offer, pools, card, context).unwrap_or(card_part);
-            let in_ram = prepared_ram_mib(offer, pools, card, context)
+            let on_card =
+                prepared_card_mib(offer, pools, card, context, projector).unwrap_or(card_part);
+            let in_ram = prepared_ram_mib(offer, pools, card, context, projector)
                 .unwrap_or_else(|| expert_mib.saturating_add(engine_host_mib(offer)));
             let low_ram = low_ram_applies(offer, pools);
             // In the low-RAM mode the engine holds what the RAM can spare and reads the rest from
@@ -359,28 +392,46 @@ fn least_floor(offer: &Offer) -> Option<CandidateFloor> {
 /// and runs (`launcher::fit::board_holding` counts them with the same share). `card_part` is only the least the card must hold; the engine takes the rest for experts.
 /// `None` for a model that does not prepare (or is no folder with a floor), or that the rule does not
 /// place.
-fn prepared_card_mib(offer: &Offer, pools: &Pools, card: u64, context: u32) -> Option<u64> {
+fn prepared_card_mib(
+    offer: &Offer,
+    pools: &Pools,
+    card: u64,
+    context: u32,
+    projector: ProjectorBytes,
+) -> Option<u64> {
     splits_experts(offer).then_some(())?;
-    let figures = setup_figures(offer, pools, card, context)?;
+    let figures = setup_figures(offer, pools, card, context, projector)?;
     pack::card_holds_mib(figures, &memory_of(card, pools.ram_mib))
 }
 
 /// What a prepared model keeps in system memory at `context`, MiB, by the same placement as
 /// [`prepared_card_mib`]: every expert under the arena, only those the card does not hold in the
 /// low-RAM mode, with the engine's host part.
-fn prepared_ram_mib(offer: &Offer, pools: &Pools, card: u64, context: u32) -> Option<u64> {
+fn prepared_ram_mib(
+    offer: &Offer,
+    pools: &Pools,
+    card: u64,
+    context: u32,
+    projector: ProjectorBytes,
+) -> Option<u64> {
     splits_experts(offer).then_some(())?;
-    let figures = setup_figures(offer, pools, card, context)?;
+    let figures = setup_figures(offer, pools, card, context, projector)?;
     pack::ram_holds_mib(figures, &memory_of(card, pools.ram_mib))
 }
 
 /// The pack figures of the row the setup writes on `pools`: its reserve and how its experts stand.
-fn setup_figures(offer: &Offer, pools: &Pools, card: u64, context: u32) -> Option<PackFigures> {
+fn setup_figures(
+    offer: &Offer,
+    pools: &Pools,
+    card: u64,
+    context: u32,
+    projector: ProjectorBytes,
+) -> Option<PackFigures> {
     Some(PackFigures {
         reserve_mib: Some(launch_reserve(card)),
         default_reserve_mib: None,
         hold: hold_on(offer, pools),
-        ..pack_figures(offer, context)?
+        ..pack_figures(offer, context, projector)?
     })
 }
 
@@ -402,6 +453,11 @@ fn engine_host_mib(offer: &Offer) -> u64 {
         .unwrap_or(0)
 }
 
+/// What the picture reader of `projector` bytes takes where the model runs, MiB.
+fn reader_mib(projector: ProjectorBytes) -> u64 {
+    projector.mib().unwrap_or(0)
+}
+
 /// What the shared tensors, the allowance and the cache hold on the card at `context`, MiB.
 fn card_part(experts: Experts, kv: KvSize, context: u32) -> u64 {
     experts.dense_bytes / MIB + FIXED_MIB + kv.mib(u64::from(context), 1)
@@ -409,11 +465,16 @@ fn card_part(experts: Experts, kv: KvSize, context: u32) -> u64 {
 
 /// The whole model in system memory: the placement of a machine with no card whose memory is known,
 /// and the last resort of one whose card holds the model in no other way.
-fn on_processor(offer: &Offer, kv: KvSize, pools: &Pools) -> Option<Placement> {
+fn on_processor(
+    offer: &Offer,
+    kv: KvSize,
+    pools: &Pools,
+    projector: ProjectorBytes,
+) -> Option<Placement> {
     let budget = pools.ram_budget()?;
     let size = offer.total_bytes()?;
     ladder(offer).find_map(|context| {
-        let need = processor_need(size, kv, context);
+        let need = processor_need(size, kv, context) + reader_mib(projector);
         (need <= budget)
             .then(|| placement(PlacementKind::Processor, offer, context, None, Some(need)))
     })
@@ -454,7 +515,7 @@ pub(crate) fn needs(offer: &Offer) -> Needs {
         };
     }
     Needs {
-        card_mib: resident_parts(offer, kv, least)
+        card_mib: resident_parts(offer, kv, least, ProjectorBytes::Absent)
             .total_mib
             .map(|demand| smallest_total(demand, CARD_RESERVE_MIN_MIB, CARD_RESERVE_DIVISOR)),
         ram_mib: Some(smallest_total(
@@ -494,7 +555,7 @@ pub(crate) fn demand_mib(offer: &Offer, pool: Pool) -> Option<u64> {
     }
     match pool {
         Pool::System => Some(processor_need(size, kv, least)),
-        Pool::Card => resident_parts(offer, kv, least).total_mib,
+        Pool::Card => resident_parts(offer, kv, least, ProjectorBytes::Absent).total_mib,
     }
 }
 
@@ -509,7 +570,17 @@ pub(crate) fn disk_short(download_bytes: u64, free_bytes: Option<u64>) -> bool {
 /// state speaks against, though the hardware holds the pair. Empty where nothing is known or nothing
 /// speaks against it.
 pub(crate) fn cautions(offer: &Offer, placement: &Placement, pools: &Pools) -> Vec<PairCaution> {
-    commit_caution(offer, placement, pools)
+    cautions_with(offer, placement, pools, ProjectorBytes::Absent)
+}
+
+/// [`cautions`] with the picture reader of `projector` bytes counted in the commit.
+pub(crate) fn cautions_with(
+    offer: &Offer,
+    placement: &Placement,
+    pools: &Pools,
+    projector: ProjectorBytes,
+) -> Vec<PairCaution> {
+    commit_caution(offer, placement, pools, projector)
         .into_iter()
         .collect()
 }
@@ -518,14 +589,19 @@ pub(crate) fn cautions(offer: &Offer, placement: &Placement, pools: &Pools) -> V
 /// commit charge, with [`COMMIT_HEADROOM_MIB`] beside it, is more than the host can still grant.
 /// The charge is the launch rule's own (`launcher::fit::pack::commit_shortfall`), asked with the
 /// card's budget in place of the card's free memory.
-fn commit_caution(offer: &Offer, placement: &Placement, pools: &Pools) -> Option<PairCaution> {
+fn commit_caution(
+    offer: &Offer,
+    placement: &Placement,
+    pools: &Pools,
+    projector: ProjectorBytes,
+) -> Option<PairCaution> {
     let free = pools.commit_free_mib?;
     if !splits_experts(offer) || placement.kind != PlacementKind::ExpertsInMemory {
         return None;
     }
     let figures = PackFigures {
         hold: hold_on(offer, pools),
-        ..pack_figures(offer, placement.context)?
+        ..pack_figures(offer, placement.context, projector)?
     };
     let mut memory = memory_of(pools.card_mib?, pools.ram_mib);
     memory.commit_free_mib = Some(free);
@@ -543,7 +619,7 @@ fn commit_caution(offer: &Offer, placement: &Placement, pools: &Pools) -> Option
 /// what a candidate states and what the launch rule reads of a row. The experts are the file less
 /// the dense part and the table; the table stands in no commit (the engine reads it from disk), no
 /// KV is pinned, and the experts the card does not hold stand whole in system memory.
-fn pack_figures(offer: &Offer, context: u32) -> Option<PackFigures> {
+fn pack_figures(offer: &Offer, context: u32, projector: ProjectorBytes) -> Option<PackFigures> {
     let experts = offer.experts()?;
     let table = offer.header.table_bytes.unwrap_or(0);
     Some(PackFigures {
@@ -554,7 +630,7 @@ fn pack_figures(offer: &Offer, context: u32) -> Option<PackFigures> {
         kv_pinned_mib: Some(0),
         reserve_mib: Some(0),
         default_reserve_mib: None,
-        projector_mib: Some(0),
+        projector_mib: projector.mib(),
         draft_mib: Some(0),
         expert_cache: Some(ExpertCache::Auto),
         hold: ExpertHold::Arena,

@@ -22,6 +22,7 @@ use crate::product::recipes::tuning::{
     MAX_CONTEXT, MAX_FILE_BYTES, MAX_TEXT_CHARS, looks_like_path, looks_private,
 };
 use crate::product::service::hf::{is_folder_file, is_repo_path};
+use crate::product::vision::prefer_of;
 
 /// The one version of the format this build reads.
 const SCHEMA: u32 = 1;
@@ -92,21 +93,23 @@ fn name_of(file: &str, index: usize, id: &str) -> String {
     }
 }
 
+fn backend_of(name: &str, word: &str) -> Result<BackendKind, PairsError> {
+    word.parse::<BackendKind>()
+        .map_err(|source| PairsError::Backend {
+            name: name.to_owned(),
+            source,
+        })
+}
+
 fn offer_of(name: &str, candidate: Candidate) -> Result<Offer, PairsError> {
     check_public(name, &candidate)?;
     check_identity(name, &candidate)?;
-    let backend =
-        candidate
-            .backend
-            .parse::<BackendKind>()
-            .map_err(|source| PairsError::Backend {
-                name: name.to_owned(),
-                source,
-            })?;
+    let backend = backend_of(name, &candidate.backend)?;
     let quality = quality_of(name, &candidate.quality)?;
     let purposes = purposes_of(name, &candidate.purposes)?;
     let (context, min_context) = contexts_of(name, &candidate)?;
     check_model(name, backend, &candidate.model)?;
+    check_projector(name, backend, &candidate)?;
     check_header(name, &candidate)?;
     check_prepared(name, backend.capabilities().profile.models, &candidate)?;
     check_low_ram(name, &candidate)?;
@@ -117,6 +120,7 @@ fn offer_of(name: &str, candidate: Candidate) -> Result<Offer, PairsError> {
         summary,
         summary_de,
         model,
+        projector,
         header,
         extra,
         prepare,
@@ -141,6 +145,7 @@ fn offer_of(name: &str, candidate: Candidate) -> Result<Offer, PairsError> {
         licence: model.licence,
         size_bytes: model.size_bytes,
         sha256: model.sha256,
+        projector,
         header,
         extra,
         prepare,
@@ -173,6 +178,12 @@ fn strings(candidate: &Candidate) -> Vec<(String, &str)> {
     }
     if let Some(digest) = &candidate.model.sha256 {
         values.push(("model.sha256".to_owned(), digest.as_str()));
+    }
+    if let Some(projector) = &candidate.projector {
+        let repo = projector.repo.as_deref();
+        values.extend(repo.map(|repo| ("projector.repo".to_owned(), repo)));
+        values.push(("projector.file".to_owned(), projector.file.as_str()));
+        values.push(("projector.sha256".to_owned(), projector.sha256.as_str()));
     }
     for extra in &candidate.extra {
         values.push(("extra.file".to_owned(), extra.file.as_str()));
@@ -242,16 +253,22 @@ fn check_identity(name: &str, candidate: &Candidate) -> Result<(), PairsError> {
             });
         }
     }
-    let parts = candidate.model.repo.split('/').collect::<Vec<_>>();
+    check_repo(name, "model.repo", &candidate.model.repo)
+}
+
+/// A repository named `owner/name`, each side a catalog key.
+fn check_repo(name: &str, field: &'static str, value: &str) -> Result<(), PairsError> {
+    let parts = value.split('/').collect::<Vec<_>>();
     if parts.len() != 2 {
         return Err(PairsError::ModelRepo {
             name: name.to_owned(),
-            value: candidate.model.repo.clone(),
+            field,
+            value: value.to_owned(),
         });
     }
     parts
         .into_iter()
-        .try_for_each(|part| key(name, "model.repo", part))
+        .try_for_each(|part| key(name, field, part))
 }
 
 fn key(name: &str, field: &str, value: &str) -> Result<(), PairsError> {
@@ -370,6 +387,7 @@ fn check_model(name: &str, backend: BackendKind, model: &CandidateModel) -> Resu
     match &model.sha256 {
         Some(digest) if !is_digest(digest) => Err(PairsError::Digest {
             name: name.to_owned(),
+            field: "model.sha256",
             value: digest.clone(),
         }),
         _ => Ok(()),
@@ -388,6 +406,50 @@ fn is_digest(text: &str) -> bool {
         && text
             .bytes()
             .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
+}
+
+/// The picture reader: only an engine that loads one has a use for it, the file is a reader's name
+/// the downloader fetches, and the size and the digest are the hub's.
+fn check_projector(
+    name: &str,
+    backend: BackendKind,
+    candidate: &Candidate,
+) -> Result<(), PairsError> {
+    let Some(projector) = &candidate.projector else {
+        return Ok(());
+    };
+    if prefer_of(backend.capabilities().vision).is_none() {
+        return Err(PairsError::ProjectorEngine {
+            name: name.to_owned(),
+        });
+    }
+    if let Some(repo) = &projector.repo {
+        check_repo(name, "projector.repo", repo)?;
+    }
+    let file = projector.file.as_str();
+    repo_path(name, "projector.file", file)?;
+    // A picture reader's name says `mmproj`, as the readers found beside a model are named.
+    if !downloadable_gguf(file) || !file.to_ascii_lowercase().contains("mmproj") {
+        return Err(PairsError::ProjectorFile {
+            name: name.to_owned(),
+            value: file.to_owned(),
+        });
+    }
+    ranged(
+        name,
+        "projector.size_bytes",
+        projector.size_bytes,
+        1,
+        MAX_FILE_BYTES,
+    )?;
+    match is_digest(&projector.sha256) {
+        true => Ok(()),
+        false => Err(PairsError::Digest {
+            name: name.to_owned(),
+            field: "projector.sha256",
+            value: projector.sha256.clone(),
+        }),
+    }
 }
 
 /// The header's figures in range and the experts stated together.
@@ -536,6 +598,7 @@ fn check_extras(
         if !is_digest(&extra.sha256) {
             return Err(PairsError::Digest {
                 name: name.to_owned(),
+                field: "extra.sha256",
                 value: extra.sha256.clone(),
             });
         }

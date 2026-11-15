@@ -14,13 +14,13 @@
 //! there, so nothing is downloaded; the steps not done run, and the options the row lacks are added
 //! to it under its own key (`ProductAction::EditModel`).
 
-use super::{Chain, fields_of};
+use super::{Chain, Ready, fields_of};
 use crate::product::ProductError;
 use crate::product::engine_recommendation::Machine;
 use crate::product::pairs::PrepareNeed;
 use crate::product::pairs::judge::Pools;
 use crate::product::pairs::prepared::{low_ram_args, places, row_fields_on};
-use crate::product::pairs::progress::{FailBecause, PartState, SetupPart};
+use crate::product::pairs::progress::{FailBecause, SetupPart};
 use crate::product::pairs::upgrade::{merged_args, row_args};
 use crate::product::service::hf::model_target;
 use crate::product::types::{
@@ -29,8 +29,8 @@ use crate::product::types::{
 use serde_json::json;
 
 impl Chain<'_> {
-    /// The catalog key of the model, after its files are here, prepared and registered.
-    pub(super) fn prepared_model(&mut self, runtime: &str) -> Result<String, ProductError> {
+    /// The model, after its files are here, prepared and registered.
+    pub(super) fn prepared_model(&mut self, runtime: &str) -> Result<Ready, ProductError> {
         let (resolved, facts) = (self.resolved, self.door.facts());
         let offer = &resolved.offer;
         if offer.needs(PrepareNeed::GgufPy) {
@@ -62,8 +62,7 @@ impl Chain<'_> {
         }
         let key = self.register_prepared(&facts, runtime)?;
         self.progress.model_key = Some(key.clone());
-        self.settle(SetupPart::Model, PartState::Done);
-        Ok(key)
+        Ok(Ready::done(key))
     }
 
     /// The product's row `row` of the candidate, brought up to date: the steps not done run (an
@@ -73,7 +72,7 @@ impl Chain<'_> {
         &mut self,
         runtime: &str,
         row: ModelSummary,
-    ) -> Result<String, ProductError> {
+    ) -> Result<Ready, ProductError> {
         let (part, facts) = (SetupPart::Model, self.door.facts());
         let offer = &self.resolved.offer;
         self.progress.model_key = Some(row.key.clone());
@@ -107,8 +106,7 @@ impl Chain<'_> {
             // A restart brings what the steps made; after a failed optional step it brings nothing.
             self.edited |= self.progress.optional_failed.is_none();
         }
-        self.settle(part, PartState::Done);
-        Ok(row.key)
+        Ok(Ready::done(row.key))
     }
 
     /// What the preparation `job` says of an optional step that failed (`optional_failed` of its

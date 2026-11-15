@@ -264,6 +264,33 @@ class ComparisonTests(unittest.TestCase):
         self.assertEqual(found["extra.sha256"], ("ef" * 32, hashlib.sha256(config).hexdigest()))
         self.assertEqual(found["header.block_count"], (3, 2))
 
+    def test_a_picture_reader_is_compared_with_the_hub_like_the_model_and_a_gated_repository_is_refused(self):
+        candidate = candidate_for(self.data, self.size)
+        reader = {"file": "mmproj-F16.gguf", "size_bytes": 900, "sha256": "cd" * 32}
+        candidate["projector"] = dict(reader)
+        hub = hub_for(self.data, self.size)
+        hub.entries.append({"path": "mmproj-F16.gguf", "size": 900, "lfs": {"oid": "cd" * 32}})
+        self.assertEqual(self.problems(candidate, hub), [])
+        candidate["projector"].update({"size_bytes": 901, "sha256": "ef" * 32})
+        found = {field: (stated, says) for field, stated, says in self.problems(candidate, hub)}
+        self.assertEqual(found["projector.size_bytes"], (901, 900))
+        self.assertEqual(found["projector.sha256"], ("ef" * 32, "cd" * 32))
+        candidate["projector"] = {**reader, "file": "mmproj-BF16.gguf"}
+        self.assertEqual(self.problems(candidate, hub), [("projector.file", "mmproj-BF16.gguf", None)])
+        # A reader in another repository is listed there, and that repository is not gated either.
+        other = {**reader, "repo": "other-org/Other-GGUF"}
+        candidate["projector"] = other
+        hub.tree = lambda repo: hub.entries if repo == "example-org/Example-GGUF" else [
+            {"path": "mmproj-F16.gguf", "size": 900, "lfs": {"oid": "cd" * 32}}
+        ]
+        hub.json = lambda url: {"gated": False, "cardData": {"license": "apache-2.0"}}
+        self.assertEqual(self.problems(candidate, hub), [])
+        hub.json = lambda url: (
+            {"gated": "auto", "cardData": {"license": "apache-2.0"}} if "other-org" in url
+            else {"gated": False, "cardData": {"license": "apache-2.0"}}
+        )
+        self.assertEqual(self.problems(candidate, hub), [("projector.gated", False, "auto")])
+
     def test_the_report_names_the_candidate_and_the_exit_code_says_it_failed(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "candidates.toml"

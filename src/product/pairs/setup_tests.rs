@@ -1326,6 +1326,7 @@ fn every_transition_is_shown_in_the_driver_job() {
             model_key: Some("tiny-model".into()),
             engine_version: Some("b11574".into()),
             optional_failed: None,
+            vision_failed: None,
         }
     );
     for part in [SetupPart::Engine, SetupPart::Model, SetupPart::Start] {

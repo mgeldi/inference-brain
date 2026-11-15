@@ -33,6 +33,9 @@ pub(crate) struct Candidate {
     /// Below this the pair is not offered.
     pub(crate) min_context: u64,
     pub(crate) model: CandidateModel,
+    /// The picture reader of a model that reads images; the setup downloads it only when it fits
+    /// easily (`pairs::vision`).
+    pub(crate) projector: Option<CandidateProjector>,
     #[serde(default)]
     pub(crate) header: CandidateHeader,
     /// Further files of the model that the preparation reads (`{extraN}`); prepared formats only.
@@ -159,6 +162,17 @@ pub(crate) struct CandidateModel {
     pub(crate) licence: String,
     pub(crate) size_bytes: Option<u64>,
     pub(crate) sha256: Option<String>,
+}
+
+/// The hub's facts about the picture reader (the projector file) a model needs to read images.
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct CandidateProjector {
+    /// The repository of the file, when it is not the model's own.
+    pub(crate) repo: Option<String>,
+    pub(crate) file: String,
+    pub(crate) size_bytes: u64,
+    pub(crate) sha256: String,
 }
 
 /// The GGUF header's own figures, by the names of its keys.

@@ -420,6 +420,17 @@ pub enum ProductError {
         "no picture reader was found for the model `{key}`: none lies beside its file and its repository lists none; choose its projector file (mmproj-....gguf); nothing was changed"
     )]
     NoProjectorFound { key: String },
+    /// The projector file the person chose is another model's: what it projects to is not the width
+    /// of this model's embeddings (`clip.vision.projection_dim` against `<arch>.embedding_length`).
+    #[error(
+        "{} is not the picture reader of this model: it projects to {reader} values and the model's embeddings are {model} wide; choose the projector file that comes with this model; nothing was changed",
+        path.display()
+    )]
+    VisionReaderNotOfModel {
+        path: PathBuf,
+        reader: u64,
+        model: u64,
+    },
     /// "On" for a Strata that has no program for the picture reader: the product does not change a
     /// runtime it did not install, and a managed install always has the program.
     #[error(
@@ -697,16 +708,10 @@ impl ProductError {
                 "kept": KeptModel::list(kept),
             })),
             Self::NoModelsOnRuntime { .. } => Some(serde_json::json!({"error_code": "no_models"})),
-            Self::VisionNoSwitch { .. } => {
-                Some(serde_json::json!({"error_code": "vision_no_switch"}))
-            }
-            Self::NoProjectorFound { key } => Some(serde_json::json!({
-                "error_code": "no_projector_found",
-                "model": key,
-            })),
-            Self::VisionEncoderMissing { .. } => {
-                Some(serde_json::json!({"error_code": "vision_encoder_missing"}))
-            }
+            Self::VisionNoSwitch { .. }
+            | Self::NoProjectorFound { .. }
+            | Self::VisionReaderNotOfModel { .. }
+            | Self::VisionEncoderMissing { .. } => self.vision_result(),
             Self::ModelNeedsPreparing { .. }
             | Self::StrataCannotRun { .. }
             | Self::StrataCannotPack { .. } => self.preparing_result(),
@@ -738,6 +743,20 @@ impl ProductError {
             }
             _ => self.fault_result(),
         }
+    }
+
+    /// The body of a refusal of the images switch: its code, and the model it names when it does.
+    fn vision_result(&self) -> Option<serde_json::Value> {
+        let code = match self {
+            Self::VisionNoSwitch { .. } => "vision_no_switch",
+            Self::NoProjectorFound { key } => {
+                return Some(serde_json::json!({"error_code": "no_projector_found", "model": key}));
+            }
+            Self::VisionReaderNotOfModel { .. } => "vision_reader_not_of_model",
+            Self::VisionEncoderMissing { .. } => "vision_encoder_missing",
+            _ => return None,
+        };
+        Some(serde_json::json!({ "error_code": code }))
     }
 
     /// The body of a refusal about a model's file, with what the window needs to word it itself.
@@ -1160,6 +1179,14 @@ mod tests {
             (
                 ProductError::NoProjectorFound { key: "beta".into() },
                 "no picture reader was found for the model `beta`: none lies beside its file and its repository lists none; choose its projector file (mmproj-....gguf); nothing was changed".to_owned(),
+            ),
+            (
+                ProductError::VisionReaderNotOfModel {
+                    path: path().join("mmproj-F16.gguf"),
+                    reader: 3840,
+                    model: 5376,
+                },
+                "/data/thing/mmproj-F16.gguf is not the picture reader of this model: it projects to 3840 values and the model's embeddings are 5376 wide; choose the projector file that comes with this model; nothing was changed".to_owned(),
             ),
             (
                 ProductError::VisionEncoderMissing {

@@ -45,6 +45,11 @@ pub struct SetupProgress {
     /// can be pressed again.
     #[serde(default)]
     pub optional_failed: Option<String>,
+    /// The picture reader could not be fetched or switched on: its own words, raw. The model is
+    /// ready without it; the window says so, and that "Understand images" on the model's page
+    /// tries again.
+    #[serde(default)]
+    pub vision_failed: Option<String>,
 }
 
 /// The three parts, in the order they run.
@@ -126,6 +131,7 @@ impl SetupProgress {
             model_key: None,
             engine_version: None,
             optional_failed: None,
+            vision_failed: None,
         }
     }
 

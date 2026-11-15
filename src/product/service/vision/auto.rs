@@ -66,7 +66,7 @@ impl ProductService {
         let subject = self.subject(pin, key).ok()?;
         let prefer = plan::prefer_of(subject.switch)?;
         let view = &subject.view;
-        if view.reads(subject.switch) || plan::file_reads_images(&view.file) == Some(false) {
+        if view.reads(subject.switch) {
             return None;
         }
         let search = Search {

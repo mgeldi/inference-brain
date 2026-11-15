@@ -5,7 +5,7 @@
 
 use super::vision::{
     Change, ReaderFile, ResidentRow, Row, RowView, beside, choose, easy_on_demand, easy_resident,
-    edit_row, is_reader_name, offer, prefer_of,
+    edit_row, is_reader_name, mismatch, offer, prefer_of,
 };
 use crate::backend_kind::BackendKind;
 use crate::backend_kind::vision::VisionSwitch;
@@ -69,48 +69,47 @@ fn the_first_quant_word_the_engine_wants_wins_whatever_the_sizes_are() {
     let listed = files(&[
         ("mmproj-BF16.gguf", 700),
         ("mmproj-F16.gguf", 900),
-        ("mmproj-F32.gguf", 100),
+        ("mmproj-F32.gguf", 1_800),
     ]);
-    let pick = |prefer: &[&str]| choose(&listed, prefer, "model-Q4.gguf").map(|f| f.path.as_str());
+    let pick = |prefer: &[&str]| choose(&listed, prefer).map(|f| f.path.as_str());
     assert_eq!(pick(&["F16", "BF16"]), Some("mmproj-F16.gguf"), "llama.cpp");
     assert_eq!(pick(&["BF16", "F16"]), Some("mmproj-BF16.gguf"), "Strata");
 }
 
 #[test]
-fn a_projector_that_states_no_wanted_word_is_chosen_by_size_and_a_wanted_one_beats_it() {
+fn the_larger_file_decides_where_the_wanted_words_do_not() {
+    // No quant word is wanted: the larger of the two, not the smaller.
     let listed = files(&[("mmproj-Q8_0.gguf", 600), ("mmproj-F32.gguf", 1_800)]);
     assert_eq!(
-        choose(&listed, &["F16", "BF16"], "m.gguf").map(|f| f.path.as_str()),
-        Some("mmproj-Q8_0.gguf"),
-        "the smallest when no word is wanted"
+        choose(&listed, &["F16", "BF16"]).map(|f| f.path.as_str()),
+        Some("mmproj-F32.gguf")
     );
-    let with_f16 = files(&[("mmproj-Q8_0.gguf", 100), ("mmproj-F16.gguf", 900)]);
+    // The same word twice (two folders of a listing): the larger file, then the name.
+    let twice = files(&[("a/mmproj-F16.gguf", 900), ("b/mmproj-F16.gguf", 950)]);
     assert_eq!(
-        choose(&with_f16, &["F16", "BF16"], "m.gguf").map(|f| f.path.as_str()),
+        choose(&twice, &["F16"]).map(|f| f.path.as_str()),
+        Some("b/mmproj-F16.gguf")
+    );
+    let same = files(&[("b/mmproj-F16.gguf", 900), ("a/mmproj-F16.gguf", 900)]);
+    assert_eq!(
+        choose(&same, &["F16"]).map(|f| f.path.as_str()),
+        Some("a/mmproj-F16.gguf")
+    );
+    // A wanted word beats size.
+    let with_f16 = files(&[("mmproj-Q8_0.gguf", 5_000), ("mmproj-F16.gguf", 900)]);
+    assert_eq!(
+        choose(&with_f16, &["F16", "BF16"]).map(|f| f.path.as_str()),
         Some("mmproj-F16.gguf")
     );
-}
-
-#[test]
-fn the_name_that_starts_like_the_models_wins_a_tie() {
-    let listed = files(&[
-        ("mmproj-Other-F16.gguf", 900),
-        ("mmproj-Widget-7B-F16.gguf", 900),
-    ]);
-    let chosen = choose(&listed, &["F16", "BF16"], "mmproj-Widget-7B-Q4_K_M.gguf");
-    assert_eq!(
-        chosen.map(|f| f.path.as_str()),
-        Some("mmproj-Widget-7B-F16.gguf")
-    );
-    assert_eq!(choose(&[], &["F16"], "m.gguf"), None, "nothing listed");
+    assert_eq!(choose(&[], &["F16"]), None, "nothing listed");
 }
 
 #[test]
 fn a_word_is_a_whole_word_of_the_file_name_and_never_part_of_another() {
     // `F16` is not found inside `BF16`, so only the word that is there ranks.
-    let listed = files(&[("folder/mmproj-BF16.gguf", 10), ("mmproj-F16.gguf", 20)]);
+    let listed = files(&[("folder/mmproj-BF16.gguf", 20), ("mmproj-F16.gguf", 10)]);
     assert_eq!(
-        choose(&listed, &["F16"], "m.gguf").map(|f| f.path.as_str()),
+        choose(&listed, &["F16"]).map(|f| f.path.as_str()),
         Some("mmproj-F16.gguf")
     );
 }
@@ -129,29 +128,196 @@ fn a_reader_name_says_mmproj_and_is_a_gguf() {
     }
 }
 
-#[test]
-fn a_reader_beside_the_model_is_found_by_the_engines_words() {
-    let tmp = TempDir::new("vision-beside");
-    let model = tmp.write("owner/repo/Widget-Q4.gguf", "model");
-    tmp.write("owner/repo/other-Q4.gguf", "another model");
-    tmp.write("owner/repo/mmproj-BF16.gguf", "bf16 reader");
-    tmp.write("owner/repo/mmproj-F16.gguf", "f16");
-    tmp.write("elsewhere/mmproj-F16.gguf", "not beside");
+/// The names of the folder `tmp/models`, written with a few bytes each.
+fn folder(tmp: &TempDir, files: &[(&str, &str)]) -> PathBuf {
+    for (name, body) in files {
+        tmp.write(format!("models/{name}"), *body);
+    }
+    tmp.join("models")
+}
 
-    let (path, bytes) = beside(&model, &["F16", "BF16"]).expect("a reader beside");
+fn name_of(found: Option<(PathBuf, u64)>) -> Option<String> {
+    found.and_then(|(path, _)| path.file_name().map(|n| n.to_string_lossy().into_owned()))
+}
+
+#[test]
+fn a_folder_of_gemmas_gives_the_model_its_own_reader_and_never_the_smaller_models() {
+    // The input that failed: both readers are F16, the 12b one sorts first.
+    let tmp = TempDir::new("vision-beside-gemma");
+    let dir = folder(
+        &tmp,
+        &[
+            ("gemma-3-27b-it-Q4_K_M.gguf", "27b model"),
+            ("mmproj-gemma-3-12b-it-F16.gguf", "12b reader"),
+            ("mmproj-gemma-3-27b-it-F16.gguf", "27b reader"),
+        ],
+    );
+
+    let found = beside(&dir.join("gemma-3-27b-it-Q4_K_M.gguf"), &["F16", "BF16"]);
+
     assert_eq!(
-        path.file_name().and_then(|n| n.to_str()),
+        name_of(found).as_deref(),
+        Some("mmproj-gemma-3-27b-it-F16.gguf")
+    );
+    assert_eq!(
+        name_of(beside(&dir.join("gemma-3-27b-it-Q4_K_M.gguf"), &["F16"])),
+        Some("mmproj-gemma-3-27b-it-F16.gguf".to_owned())
+    );
+}
+
+#[test]
+fn a_reader_of_no_model_in_particular_is_every_models_and_the_quantisations_are_one_reader() {
+    let tmp = TempDir::new("vision-beside-plain");
+    let dir = folder(
+        &tmp,
+        &[
+            ("Widget-7B-Q4_K_M.gguf", "model"),
+            ("mmproj-BF16.gguf", "bf16 reader"),
+            ("mmproj-F16.gguf", "f16"),
+            ("mmproj-F32.gguf", "the largest reader of the three"),
+        ],
+    );
+    let model = dir.join("Widget-7B-Q4_K_M.gguf");
+
+    assert_eq!(
+        name_of(beside(&model, &["F16", "BF16"])).as_deref(),
         Some("mmproj-F16.gguf")
     );
-    assert_eq!(bytes, 3);
-    let (path, _) = beside(&model, &["BF16", "F16"]).expect("a reader beside");
     assert_eq!(
-        path.file_name().and_then(|n| n.to_str()),
+        name_of(beside(&model, &["BF16", "F16"])).as_deref(),
         Some("mmproj-BF16.gguf")
     );
+    assert_eq!(
+        name_of(beside(&model, &["Q8_0"])).as_deref(),
+        Some("mmproj-F32.gguf"),
+        "no word of the engine's: the larger file"
+    );
+}
 
-    let alone = tmp.write("alone/Widget-Q4.gguf", "model");
-    assert_eq!(beside(&alone, &["F16"]), None, "no reader in its folder");
+#[test]
+fn readers_that_differ_in_more_than_the_quantisation_are_none_of_them() {
+    let tmp = TempDir::new("vision-beside-several");
+    let dir = folder(
+        &tmp,
+        &[
+            ("gemma-3-27b-it-Q4_K_M.gguf", "model"),
+            ("mmproj-F16.gguf", "a reader of no name"),
+            (
+                "mmproj-gemma-3-27b-it-F16.gguf",
+                "a reader of the model's name",
+            ),
+        ],
+    );
+
+    assert_eq!(
+        beside(&dir.join("gemma-3-27b-it-Q4_K_M.gguf"), &["F16"]),
+        None,
+        "two different readers qualify: the folder is shared, so none is taken"
+    );
+}
+
+#[test]
+fn a_folder_whose_readers_belong_to_other_models_gives_none() {
+    let tmp = TempDir::new("vision-beside-others");
+    let dir = folder(
+        &tmp,
+        &[
+            ("Qwen3-4B-Q4_K_M.gguf", "a text model"),
+            (
+                "mmproj-Qwen3-VL-8B-Instruct-F16.gguf",
+                "another model's reader",
+            ),
+            ("mmproj-gemma-3-4b-it-BF16.gguf", "another's"),
+        ],
+    );
+    assert_eq!(beside(&dir.join("Qwen3-4B-Q4_K_M.gguf"), &["F16"]), None);
+}
+
+#[test]
+fn a_reader_named_for_the_model_under_other_marks_still_qualifies() {
+    let tmp = TempDir::new("vision-beside-marks");
+    let dir = folder(
+        &tmp,
+        &[
+            ("Qwen_Qwen3.5-9B-Q4_K_M.gguf", "model"),
+            ("mmproj-Qwen_Qwen3.5-9B-f16.gguf", "reader"),
+        ],
+    );
+    assert_eq!(
+        name_of(beside(&dir.join("Qwen_Qwen3.5-9B-Q4_K_M.gguf"), &["F16"])).as_deref(),
+        Some("mmproj-Qwen_Qwen3.5-9B-f16.gguf")
+    );
+}
+
+/// A model header that states its embedding width, and a reader's that states what it projects to.
+fn model_header(width: u64) -> Vec<u8> {
+    Gguf::new()
+        .string("general.architecture", "gemma3")
+        .number("gemma3.embedding_length", width)
+        .bytes()
+}
+
+fn reader_header(width: u64) -> Vec<u8> {
+    Gguf::new()
+        .string("general.architecture", "clip")
+        .number("clip.vision.embedding_length", 1152)
+        .number("clip.vision.projection_dim", width)
+        .bytes()
+}
+
+#[test]
+fn a_reader_whose_projection_is_not_the_models_width_is_not_taken_though_its_name_fits() {
+    let tmp = TempDir::new("vision-beside-header");
+    tmp.write("models/model-Q4.gguf", model_header(5376));
+    tmp.write("models/mmproj-F16.gguf", reader_header(3840));
+    let model = tmp.join("models/model-Q4.gguf");
+
+    assert_eq!(
+        beside(&model, &["F16"]),
+        None,
+        "a 12b reader beside a 27b model"
+    );
+    assert_eq!(
+        mismatch(&model, &tmp.join("models/mmproj-F16.gguf")),
+        Some((3840, 5376))
+    );
+
+    tmp.write("models/mmproj-F16.gguf", reader_header(5376));
+    assert!(
+        beside(&model, &["F16"]).is_some(),
+        "the same width is the model's"
+    );
+    assert_eq!(mismatch(&model, &tmp.join("models/mmproj-F16.gguf")), None);
+}
+
+#[test]
+fn a_header_that_says_nothing_is_no_reason_to_refuse() {
+    let tmp = TempDir::new("vision-beside-silent");
+    tmp.write("models/model-Q4.gguf", model_header(5376));
+    tmp.write("models/mmproj-F16.gguf", "not a header at all");
+    tmp.write("models/other-Q4.gguf", Gguf::new().bytes());
+    tmp.write("models/mmproj-other-F16.gguf", reader_header(1));
+    let readers = tmp.join("models");
+
+    assert_eq!(
+        mismatch(
+            &readers.join("model-Q4.gguf"),
+            &readers.join("mmproj-F16.gguf")
+        ),
+        None
+    );
+    assert_eq!(
+        mismatch(
+            &readers.join("other-Q4.gguf"),
+            &readers.join("mmproj-other-F16.gguf")
+        ),
+        None,
+        "the model states no width"
+    );
+}
+
+#[test]
+fn a_model_that_is_not_there_has_no_folder_to_look_in() {
     assert_eq!(beside(Path::new("/no/such/folder/m.gguf"), &["F16"]), None);
 }
 
@@ -577,7 +743,7 @@ fn a_named_reader_that_is_not_there_still_says_the_model_can_but_names_no_file()
 }
 
 #[test]
-fn without_a_reader_the_files_own_template_decides_and_a_file_that_says_nothing_is_unknown() {
+fn without_a_reader_a_template_that_names_images_says_so_and_nothing_else_ever_says_no() {
     let tmp = TempDir::new("vision-offer-template");
     let template = |text: &str| {
         Gguf::new()
@@ -596,7 +762,12 @@ fn without_a_reader_the_files_own_template_decides_and_a_file_that_says_nothing_
         .can
     };
     assert_eq!(can("sees.gguf"), Some(true));
-    assert_eq!(can("blind.gguf"), Some(false));
+    // MiniCPM-V, InternVL and Phi-3.5-vision look like this one: the file cannot say "no".
+    assert_eq!(
+        can("blind.gguf"),
+        None,
+        "a template that names no image is unknown"
+    );
     assert_eq!(can("quiet.gguf"), None, "no template is never \"cannot\"");
     assert_eq!(
         can("missing.gguf"),
@@ -630,6 +801,45 @@ fn the_flag_engine_can_when_its_row_says_so_and_the_others_say_no_such_thing() {
             dir
         )
         .is_none()
+    );
+}
+
+#[test]
+fn a_projector_by_url_reads_images_and_the_typed_off_does_not_stop_it() {
+    let llama = switch_of(BackendKind::LlamaCpp);
+    assert!(view("args = [\"--mmproj-url\", \"https://example.invalid/mm.gguf\"]\n").reads(llama));
+    assert!(view("args = [\"-mmu=https://example.invalid/mm.gguf\"]\n").reads(llama));
+    assert!(
+        view("args = [\"-mmu\", \"u\"]\n[profile.vision]\nprojector = \"off\"\n").reads(llama),
+        "the typed off drops only the path the row names"
+    );
+    let found = offer_of(
+        "backend_kind = \"llama-cpp\"\nargs = [\"--mmproj-url\", \"u\"]\n",
+        Path::new("/models"),
+    );
+    assert_eq!(found.can, Some(true), "the row names a reader, by URL");
+}
+
+#[test]
+fn strata_reads_its_options_as_argparse_does_so_an_abbreviation_states_the_option() {
+    let switch = switch_of(BackendKind::Strata);
+    let mut row = row(
+        "key = \"s\"\nmmproj = \"/m/mm.gguf\"\nargs = [\"--pack\", \"/p\", \"--vram-res\", \"4096\", \"--image-max-tok=512\"]\n",
+    );
+
+    assert!(edit_row(&mut row, switch, &on(None), RESERVE));
+
+    assert_eq!(
+        args_of(&row),
+        [
+            "--pack",
+            "/p",
+            "--vram-res",
+            "4096",
+            "--image-max-tok=512",
+            "--vision"
+        ],
+        "only the flag is added: the reserve and the image bound are stated"
     );
 }
 
@@ -723,4 +933,13 @@ fn a_strata_reader_is_easy_inside_a_reserve_of_two_gib_and_with_no_second_slot()
         "--slots",
         "4"
     ])));
+    assert!(
+        easy_on_demand(&args(&["--vram-res", "3000"])),
+        "an abbreviation states it"
+    );
+    assert!(easy_on_demand(&args(&[
+        "--vram-reserve-mib=3000",
+        "--batch=1"
+    ])));
+    assert!(!easy_on_demand(&args(&["--vram-res=3000", "--bat", "2"])));
 }
