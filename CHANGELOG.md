@@ -59,6 +59,14 @@ The first public version.
   and with `--batch` 2 or more its own per-request rates include the wait to join the batch. A call of
   an undeclared tool stays text, as before (`strata_rejected_tool_calls`, now in the agent guide).
 - The shipped Strata figures (measured on 0.1.57) now show as figures of another build.
+- PolyStrata moves from `0.1.45-poly.7` to `0.1.45-poly.9` on Windows (the only system it is installed
+  on); the engine ZIP's digest and size from the release API, the source ZIP hashed from its download,
+  both listed. PolyStrata's own notes say the Windows engine of poly.8 and poly.9 was built but not run
+  on Windows; the engine's row now says so. The adapter needs no change: every option the product
+  writes and every name it reaches in the server are there with the same meaning. The engine now
+  leaves 30 % of the processors free and, when the experts outside VRAM do not fit in the free RAM,
+  keeps the most used ones there and reads the rest from the SSD; the product keeps both defaults. An
+  installed poly.7 keeps running until "Update". PolyStrata still has no model by button.
 
 ### Build A (2026-11-15, frozen for the second Windows acceptance)
 

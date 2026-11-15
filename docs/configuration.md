@@ -392,6 +392,15 @@ twin `--slots`), and the flags `--no-draft`, `--any-node`, and `--no-graphs`.
 and change answers. The model and server options (`--model`, `--max-context`,
 `--port`, ...) come from the row.
 
+Options the engine has but the list leaves out are refused too, so a row runs with the engine's
+own default for them. Two of those defaults changed with 0.1.45-poly.8 (the pinned Windows engine
+is poly.9): `--threads` left out now takes 70 % of the processors, where it took all of them
+(`--threads N` sets the count); and `--ram-experts-mib` left out keeps every expert outside VRAM in
+RAM only while they fit in the free RAM with 4 GiB to spare, and otherwise holds the most used ones
+in a budget of the free RAM less 4 GiB and reads the rest from the SSD. The opt-in options of
+poly.8 and poly.9 (`--lock-experts`, `--kv`, `--vram-pool`, `--batch-mtp`, `--ram-experts-mib`)
+are not in the list.
+
 `--batch N` is how many requests the engine decodes together, from 0 to 8
 (0 is one at a time). Each of them gets the whole `context`, so the KV memory
 grows with `N`, and answers can differ from a single run unless

@@ -70,6 +70,13 @@ Updating Strata keeps the models already set up for it: the new version prepares
 tools, so nothing is prepared or downloaded again. The measured speeds the setup shows for Strata's
 models were taken with the version before (0.1.57), and the setup names that version beside them.
 
+PolyStrata's version 0.1.45-poly.9 is the one the app installs on Windows. Its makers built its
+Windows engine but did not run it on Windows (they checked the same source on Linux); its row says
+so. It also leaves 30 % of the processors to other programs, and when the model's parts outside the
+graphics card do not fit in the free memory, it keeps the most used of them there and reads the
+rest from the SSD. A PolyStrata 0.1.45-poly.7 you already have keeps running until you press
+"Update", and "Roll back" returns to it.
+
 ## Newer, untested versions
 
 Under "Versions", the switch **"Offer newer, untested versions"** lets the app offer newer versions

@@ -789,11 +789,23 @@ The install job log records check output, elapsed time and the outcome.
 
 ## Additional Windows CUDA builds
 
-- **PolyStrata** pins `v0.1.45-poly.7`. The recipe installs the Windows engine ZIP, server, tools
-  and data from the matching source commit, Python from Strata's pinned Control bundle, and the
-  cuBLAS 13.0.2.14 DLLs beside `engine-poly/strata-poly.exe`. It requires Windows x64 and a
-  supported NVIDIA RTX 20, 30, 40 or 50 series card with driver 580.88 or newer. The checks import
-  the server and read the engine's help output. [PolyStrata release](https://github.com/simplexai-labs/PolyStrata/releases/tag/v0.1.45-poly.7)
+- **PolyStrata** pins `v0.1.45-poly.9` (2026-11-10): the engine ZIP
+  `strata-poly-windows-x64-66af087edd486c6d.zip` (170,179,677 bytes, SHA-256
+  `68b344cc4cbaa4afedbe292d3b26ad778801de2ac9c2fbc0cff531b58e4bae92`), and server, tools and data
+  from the release's source commit `83a7a33272413bf87b8d2742dc557c165e2cb2d2`, fetched from
+  `codeload.github.com` (28,612,239 bytes, SHA-256
+  `1ed678ad3db5c865e1dee229370cf9ad359b0b9ce0c9f82245f9b35044f746b9`; the release publishes no digest
+  for it, so the pin is the downloaded file's). Python comes from Strata's pinned Control bundle (the
+  `python/` folder only), and the cuBLAS 13.0.2.14 DLLs go beside `engine-poly/strata-poly.exe`. It
+  requires Windows x64 and a supported NVIDIA RTX 20, 30, 40 or 50 series card with driver 580.88
+  or newer. The checks import the server and read the engine's help output (exit status 2 and
+  `usage: strata-poly --model`). PolyStrata's own notes for poly.8 and poly.9 say the Windows engine
+  was built from the release's source but not run on Windows (poly.7's was); the support row says so.
+  Two defaults changed with poly.8, and the product keeps upstream's: without `--threads` the
+  engine takes 70 % of the processors; when the experts outside VRAM and 4 GiB do not fit in the free
+  RAM, it holds the most used ones in a budget of that RAM less 4 GiB and reads the rest from the
+  SSD. An installed poly.7 stays in its own folder and keeps running until "Update".
+  [PolyStrata release](https://github.com/simplexai-labs/PolyStrata/releases/tag/v0.1.45-poly.9)
 - **NInfer** pins the portable `natpate/ninfer-windows` v0.9.1 CUDA 13.1 port. It requires Windows 11
   x64, an RTX 5090, and NVIDIA driver 591.44 or newer. The recipe checks `ninfer-serve.exe --help`
   before registration. Models for this build need a version 3 `.ninfer` artifact.

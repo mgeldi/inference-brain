@@ -77,6 +77,14 @@ ein Modell mit denselben Werkzeugen vor, deshalb wird nichts neu vorbereitet ode
 gemessenen Geschwindigkeiten, die die Einrichtung für Strata-Modelle zeigt, stammen von der Version
 davor (0.1.57), und die Einrichtung nennt diese Version daneben.
 
+PolyStrata installiert die App unter Windows in der Version 0.1.45-poly.9. Ihre Entwickler haben die
+Windows-Engine dieser Version gebaut, aber nicht unter Windows laufen lassen (denselben Quelltext haben
+sie unter Linux geprüft); ihre Zeile sagt das. Sie lässt außerdem 30 % der Prozessoren anderen
+Programmen, und wenn die Teile des Modells außerhalb der Grafikkarte nicht in den freien
+Arbeitsspeicher passen, behält sie die meistgenutzten dort und liest den Rest von der SSD. Ein schon
+vorhandenes PolyStrata 0.1.45-poly.7 läuft weiter, bis „Aktualisieren“ gedrückt wird, und „Zurück auf …“
+kehrt zu ihm zurück.
+
 ## Neuere, ungetestete Versionen
 
 Unter „Versionen“ erlaubt der Schalter **„Neuere, ungetestete Versionen anbieten“**, dass die App
