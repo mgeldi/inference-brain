@@ -202,14 +202,19 @@ fn attribute_share(
     gpu: &mut GpuDto,
     ram_used_mib: Option<u64>,
 ) {
-    let split = published
+    let row = published
         .status
         .model
         .as_deref()
-        .and_then(|key| published.models.models.iter().find(|row| row.key == key))
+        .and_then(|key| published.models.models.iter().find(|row| row.key == key));
+    let split = row
         .and_then(|row| row.fit.as_ref())
         .and_then(|fit| fit.split.as_ref());
-    let on_card = split.map(|split| {
+    // An engine that takes a share of the card (vLLM's `--gpu-memory-utilization`) holds that share
+    // whatever its parts are: its parts are no cap of its rise (it read 21.0 GB, the parts and half
+    // of them, on a card it held 29 GB of).
+    let takes_share = row.is_some_and(|row| takes_a_share(&row.backend));
+    let on_card = split.filter(|_| !takes_share).map(|split| {
         [
             split.weights_gpu_mib,
             split.kv_mib,
@@ -231,6 +236,19 @@ fn attribute_share(
             ..ShareReading::default()
         },
     );
+}
+
+/// Whether the engine `backend` takes a share of the card by itself (the Share rule, vLLM's
+/// `--gpu-memory-utilization`), so that its parts are no cap of the card's rise.
+fn takes_a_share(backend: &str) -> bool {
+    backend
+        .parse::<crate::backend_kind::BackendKind>()
+        .is_ok_and(|kind| {
+            matches!(
+                kind.capabilities().fit,
+                crate::backend_kind::fit_rules::FitRule::Share(_)
+            )
+        })
 }
 
 /// What the board sample says for one point of the telemetry ring: the utilisation, the power and
@@ -557,5 +575,26 @@ impl ControlPlane {
         active.observe_requests(backend, &telemetry);
         history.observe_electricity(generation, &active.electricity(), now_ms)?;
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod share_tests {
+    use super::takes_a_share;
+
+    /// vLLM holds its share of the card (0.9 by default) whatever its parts are: capping its rise at
+    /// the parts read 21.0 GB as the model and 10.1 as other programs on a card it held 29 GB of.
+    #[test]
+    fn only_an_engine_that_takes_a_share_of_the_card_is_not_capped_by_its_parts() {
+        assert!(takes_a_share("vllm"));
+        for backend in [
+            "llama-cpp",
+            "strata",
+            "freetoken",
+            "edge0",
+            "no-such-engine",
+        ] {
+            assert!(!takes_a_share(backend), "{backend}");
+        }
     }
 }

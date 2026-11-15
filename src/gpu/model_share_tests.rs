@@ -86,11 +86,18 @@ fn without_per_process_figures_the_share_is_the_rise_of_the_load() {
     assert_eq!(ready.model_ram_share_mib, Some(10_000));
     assert_eq!(ready.model_ram_share_source, Some(ShareSource::LoadRise));
 
-    // A program started after the model was ready is another program's, not the model's.
+    // The engine takes more of the card after it reported ready (llama.cpp's and vLLM's buffers):
+    // the card's share follows the rise up within the estimate's tolerance (2026-11-14: Mistral read
+    // 13.5 GB as the model and 8.1 as other programs that held about 2.7). System memory keeps its
+    // first ready reading: a browser opened later is not the model.
     let mut later = board(29_000, None);
     tracker.attribute(&mut later, &reading(true, 34_000));
-    assert_eq!(share(&later).model_share_mib, Some(19_000));
+    assert_eq!(share(&later).model_share_mib, Some(27_000));
     assert_eq!(share(&later).model_ram_share_mib, Some(10_000));
+    // It never falls below the first ready reading.
+    let mut lower = board(20_500, None);
+    tracker.attribute(&mut lower, &reading(true, 30_000));
+    assert_eq!(share(&lower).model_share_mib, Some(19_000));
 }
 
 /// Under WDDM the card lists no memory per process, but the engine's working set is read:

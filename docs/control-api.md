@@ -85,13 +85,16 @@ window draws in the model's colour, each with its source in `model_share_source`
 names the engine's process with no memory, and a working set that cannot be read —
 the share is `load_rise`: what this launch's load took, the card's free memory and the machine's
 memory in use read by the supervisor just before the spawn, against the reading now while the model
-loads, and kept from its first reading after it is ready, so a program started later is not counted
-as the model. Without that baseline the source is `estimate`: the running row's own `fit.split`.
+loads. Once the model is ready the card's share never falls below its first ready reading and
+follows the rise up, within the check against the estimate below (llama.cpp and vLLM take more of
+the card after they report ready); the system-memory share keeps its first ready reading, so a
+program started later is not counted there. Without that baseline the source is `estimate`: the running row's own `fit.split`.
 Other programs move the card's memory during a load too, so the card's rise is checked against
 that estimate: once the model is ready, a rise below it by more than half is the estimate (source
 `estimate`; a game that exited during the load), and a rise above it by more than half is capped
-there (a program that started during the load). A launch with no estimate (a Strata row) keeps its
-rise, and a rise of nothing is no `model_share_mib` at all rather than a share of 0. The card
+there (a program that started during the load or after it). vLLM's row is checked against no
+estimate: the engine holds its share of the card (`--gpu-memory-utilization`) whatever its parts
+are. A launch with no estimate (a Strata row, a vLLM row) keeps its rise, and a rise of nothing is no `model_share_mib` at all rather than a share of 0. The card
 baseline is read only where the host lists no per-process memory (Windows), and of the **first
 card** only, as the board is: a model split over two cards is measured on card 0 alone.
 Every share is clamped to what is in use, and the keys are absent while no model runs. The model

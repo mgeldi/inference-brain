@@ -7,8 +7,12 @@
 //! in RAM included, as Task Manager shows them), and where a figure is not read the share is what this
 //! launch's load took: the free card memory the supervisor read just before the spawn less the free
 //! memory now (`load_rise`), and the same of the machine's memory in use. The rise is taken while
-//! the model loads and kept from the first reading after it is ready, so a program started later is
-//! never counted as the model. Without a baseline (a reading that failed) the row's own estimate
+//! the model loads, and once it is ready it never falls below its first ready reading and follows
+//! the rise up: llama.cpp and vLLM take more of the card after they report ready (Mistral Small
+//! read 13.5 GB as the model and 8.1 as other programs that held about 2.7, 2026-11-14), and the
+//! window shows the loaded model's share in the model's colour with a real figure. A program
+//! started later is counted as the model only within the card's check below, which caps the share
+//! at the launch's estimate plus the tolerance; system memory keeps its first ready reading. Without a baseline (a reading that failed) the row's own estimate
 //! stands in (`estimate`). Every figure is clamped to what is in use, so the model's part and the
 //! other programs' part are one sum.
 //!
@@ -151,7 +155,10 @@ fn settle(
         (reported, ShareSource::Reported)
     } else if let Some(rise) = pool.rise_now {
         let kept = if ready {
-            *at_ready.get_or_insert(rise)
+            let first = *at_ready.get_or_insert(rise);
+            // The card follows the rise up within its check; system memory, unchecked, keeps its
+            // first ready reading (a browser opened later is not the model).
+            if pool.checked { first.max(rise) } else { first }
         } else {
             rise
         };
