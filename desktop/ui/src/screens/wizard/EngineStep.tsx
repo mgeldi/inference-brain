@@ -37,6 +37,7 @@ import { backendName, becauseWords, cardDescription, cardName, cardNotes, routeW
 import { adoptablePrograms } from './found';
 import type { Nav } from './nav';
 import { StepHead, StepShell, type Primary } from './StepShell';
+import { engineTier } from '../../lib/engineTier';
 
 type PlanState =
   | { readonly kind: 'finding' }
@@ -139,6 +140,17 @@ function pickTag(card: EngineCard, hint: string | null, t: I18n['t']): ReactNode
   return card.recommended ? <Tag strong>{t('wizard.engine.recommended')}</Tag> : undefined;
 }
 
+/** The compact tag of a preview engine, with what the tier means as its title. */
+function TierTag({ backend }: { readonly backend: string }) {
+  const { t } = useI18n();
+  if (engineTier(backend) !== 'preview') return null;
+  return (
+    <Tag data-tier="preview" title={t('engines.tier.previewHint')}>
+      {t('engines.tier.preview')}
+    </Tag>
+  );
+}
+
 function EngineOption({ card, plan, compute, hint }: { readonly card: EngineCard; readonly plan: PlanState | undefined; readonly compute: BuildCompute | null; readonly hint: string | null }) {
   const i18n = useI18n();
   const { t } = i18n;
@@ -151,6 +163,7 @@ function EngineOption({ card, plan, compute, hint }: { readonly card: EngineCard
         title={title}
         aside={<Tag missing>{t('wizard.engine.unavailable')}</Tag>}
         description={cardDescription(i18n, card)}
+        tags={<TierTag backend={card.backend} />}
         whyNotLead={t('wizard.engine.unavailableLead')}
         why={becauseWords(i18n, card.route)}
       />
@@ -166,14 +179,18 @@ function EngineOption({ card, plan, compute, hint }: { readonly card: EngineCard
       tags={
         card.installed !== null ? (
           // An engine of the configuration whose version no file states has none to show.
-          card.installed.version === '' ? undefined : (
-            <Tag>
-              <Icon icon={Pin} size={12} />
-              {card.installed.version}
-            </Tag>
-          )
+          <>
+            <TierTag backend={card.backend} />
+            {card.installed.version === '' ? null : (
+              <Tag>
+                <Icon icon={Pin} size={12} />
+                {card.installed.version}
+              </Tag>
+            )}
+          </>
         ) : (
           <>
+            <TierTag backend={card.backend} />
             {plan?.kind === 'failed' ? null : <RouteTag card={card} />}
             {card.route.kind === 'automatic' ? <Tags plan={plan} /> : null}
           </>

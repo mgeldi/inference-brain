@@ -10,6 +10,11 @@ ist.
 Engines werden einzeln installiert und nur auf Wunsch. Die Einrichtung installiert die, die sie
 braucht.
 
+Die Engines stehen in zwei Stufen. **llama.cpp, Strata und Edge0** sind der Kern: Sie werden mit
+einem Modell per Knopf eingerichtet, gestartet und gemessen. **vLLM, FreeToken, PolyStrata und
+NInfer** tragen das Etikett **„Vorschau“**: Sie laufen, sind aber weniger geprüft und brauchen meist
+ein eigenes Modell. Ausgeblendet wird keine.
+
 ## Die Übersicht
 
 Der Streifen oben („Engines im Überblick“) zeigt den Zustand jeder Engine: „Läuft gerade“, „Bereit“,

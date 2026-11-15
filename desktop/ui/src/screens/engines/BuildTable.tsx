@@ -6,6 +6,7 @@ import type { JobSnapshot } from '../../api';
 import { HeadCell, Table, TableFrame } from '../../components/ui/Table';
 import { useI18n } from '../../i18n/react';
 import { cn } from '../../lib/cn';
+import { engineTier } from '../../lib/engineTier';
 import { EngineRow, type RowHandlers } from './EngineRow';
 import { RUNS_ON_HIDING } from './layout';
 import type { Overview } from './model';
@@ -55,6 +56,11 @@ export function BuildTable({ overview, selected, jobOf, ...handlers }: BuildTabl
                   <th scope="rowgroup" colSpan={2} className={GROUP_CELL}>
                     <span className="flex items-baseline gap-2 whitespace-nowrap">
                       <b className="text-sm font-semibold text-fg">{name}</b>
+                      {engineTier(family.def.id) === 'preview' ? (
+                        <span data-tier="preview" title={t('engines.tier.previewHint')} className="flex-none rounded-full border border-line px-1.5 text-xs leading-4 text-fg-2">
+                          {t('engines.tier.preview')}
+                        </span>
+                      ) : null}
                       {/* A plain link: the window's navigation guard opens an address outside the app in the system browser. */}
                       {family.projectUrl === null ? null : (
                         <a href={family.projectUrl} rel="noopener noreferrer" aria-label={t('engines.projectPage.label', { engine: name })} className="shrink-0 underline">

@@ -8,6 +8,10 @@ model; [the overview](overview.md#the-engines) says what each one is for.
 
 Engines are installed one at a time and only when you ask. The setup installs the one it needs.
 
+The engines come in two tiers. **llama.cpp, Strata and Edge0** are the core: they are set up with a
+model by one button, started and measured. **vLLM, FreeToken, PolyStrata and NInfer** carry the tag
+**"Preview"**: they run, but are less tested and mostly need a model of your own. None is hidden.
+
 ## The overview
 
 The strip at the top ("Engines at a glance") shows each engine's state: "Running now", "Ready",

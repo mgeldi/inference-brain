@@ -135,15 +135,19 @@ that runs. More: [client integrations](docs/integrations/README.md) and
 
 ## The seven engines
 
-| Engine | Good for | On Windows with an NVIDIA card |
-| --- | --- | --- |
-| [llama.cpp](https://github.com/ggml-org/llama.cpp) | GGUF models on any PC: CPU, Vulkan or NVIDIA (CUDA) | Installed, started, answered |
-| [Strata](https://github.com/Niko1221/Strata) | Very large models that use system memory beside the graphics card | Installed, started, answered; speed measured (see [Status](#status)) |
-| [PolyStrata](https://github.com/simplexai-labs/PolyStrata) | Single-file GGUF models behind Strata's server | Installed, started, answered |
-| [NInfer](https://github.com/Neroued/ninfer) | Its own `.ninfer` model format on selected NVIDIA cards | Installed (community port, RTX 5090 only), started, answered |
-| [vLLM](https://github.com/vllm-project/vllm) | Many parallel requests on an NVIDIA card | Installed (community port), started, answered |
-| [FreeToken](https://github.com/FlashML-org/FreeToken) | Small, frugal models from a local folder | Installed, started, answered |
-| [Edge0](https://github.com/Edge0-AI/Edge0) | The released Edge0 145B folder on its own engine (a Strata fork behind `edge0-infer`) | Installed, started, answered; speed measured |
+| Engine | Tier | Good for | On Windows with an NVIDIA card |
+| --- | --- | --- | --- |
+| [llama.cpp](https://github.com/ggml-org/llama.cpp) | Core | GGUF models on any PC: CPU, Vulkan or NVIDIA (CUDA) | Installed, started, answered |
+| [Strata](https://github.com/Niko1221/Strata) | Core | Very large models that use system memory beside the graphics card | Installed, started, answered; speed measured (see [Status](#status)) |
+| [Edge0](https://github.com/Edge0-AI/Edge0) | Core | The released Edge0 145B folder on its own engine (a Strata fork behind `edge0-infer`) | Installed, started, answered; speed measured on an RTX 5090; elsewhere the vendor's figures |
+| [vLLM](https://github.com/vllm-project/vllm) | Preview | Many parallel requests on an NVIDIA card | Installed (community port), started, answered |
+| [FreeToken](https://github.com/FlashML-org/FreeToken) | Preview | Small, frugal models from a local folder | Installed, started, answered |
+| [PolyStrata](https://github.com/simplexai-labs/PolyStrata) | Preview | Single-file GGUF models behind Strata's server | Installed, started, answered |
+| [NInfer](https://github.com/Neroued/ninfer) | Preview | Its own `.ninfer` model format on selected NVIDIA cards | Installed (community port, RTX 5090 only), started, answered |
+
+Core engines are set up with a model by one button, started and measured. Preview engines ("Vorschau"
+in the German window) run, are less tested and mostly need a model of your own; the app tags them
+and hides none.
 
 All seven were set up through the app and answered through the endpoint on one Windows 11 PC with an
 NVIDIA RTX 5090. AMD cards: llama.cpp uses Vulkan by default, and its ROCm build is offered,
