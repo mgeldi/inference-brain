@@ -565,12 +565,14 @@ does not build) and every other architecture are refused with `strata_cannot_run
 card of an older Strata row without its pack is judged by the same rule (`product::setup_fault`, the
 catalog summary's `file_fault` and `fault_detail`): a file Strata can pack offers "Finish setup",
 which adds the row again and so prepares it; a file Strata does not run says so with the
-architecture and offers "Add with llama.cpp" (the row added again under llama.cpp, same key) and
-"Remove …". A folder row that lacks a file its engine needs (Edge0's members, or `config.json` and
+architecture and offers "Add with llama.cpp" (the row added again under llama.cpp, same key), or
+"Set up llama.cpp" (the Engines page) where llama.cpp is not installed, and "Remove …". A folder row that lacks a file its engine needs (Edge0's members, or `config.json` and
 the weights for vLLM) names the file (`member` of the detail) and offers the released
 model of that engine by the setup's one button, "Choose another folder …" (the row added again with
 that folder, checked by the add) and "Remove …". The setup's model step does not offer such a row,
-and Home offers no start of a default that is one. The summary's `files` lists, per row, every shard
+and Home offers no start of a default that is one and shows its reason and ways in every state of
+the daemon. The sentence of a fault names exactly the ways its place draws as buttons (Home and the
+model page remove no card, so they do not name a removal). The summary's `files` lists, per row, every shard
 with its bytes and the `<key>.prepared` folders its arguments name, which the archive dialog lists
 as what an archive deletes or keeps.
 
