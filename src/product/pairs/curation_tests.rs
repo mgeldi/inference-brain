@@ -131,6 +131,14 @@ fn a_candidate_that_states_nothing_has_the_default_statements_and_so_has_every_u
                     }],
                 }
             ),
+            // Edge0 leads only where it is measured: its speed elsewhere is the vendor's.
+            "edge0-145b-q3k" => assert_eq!(
+                offer.curation,
+                Curation {
+                    leads: Leads::WhereBacked,
+                    ..Curation::default()
+                }
+            ),
             other => assert_eq!(offer.curation, Curation::default(), "{other}"),
         }
     }

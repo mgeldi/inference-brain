@@ -290,8 +290,16 @@ fn with_experts(offer: &Offer, kv: KvSize, pools: &Pools, card: u64) -> Option<P
             let on_card = prepared_card_mib(offer, pools, card, context).unwrap_or(card_part);
             let in_ram = prepared_ram_mib(offer, pools, card, context)
                 .unwrap_or_else(|| expert_mib.saturating_add(engine_host_mib(offer)));
+            let low_ram = low_ram_applies(offer, pools);
+            // In the low-RAM mode the engine holds what the RAM can spare and reads the rest from
+            // the SSD (the sentence `low_ram` stands for): no figure above the RAM's budget.
+            let in_ram = if low_ram {
+                in_ram.min(ram_budget)
+            } else {
+                in_ram
+            };
             Placement {
-                low_ram: low_ram_applies(offer, pools),
+                low_ram,
                 ..placement(
                     PlacementKind::ExpertsInMemory,
                     offer,

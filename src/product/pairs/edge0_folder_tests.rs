@@ -35,12 +35,30 @@ fn the_shipped_edge0_folder_is_a_folder_with_its_ggufs_its_arguments_and_its_flo
     // so the summary, the engine's note and the download line say one figure: 98.1 of them.
     let gib = (offer.total_bytes().unwrap_or(0) + (1 << 29)) >> 30;
     assert_eq!(gib, 98, "whole GiB, rounded");
-    assert!(offer.summary.contains("about 98 GB"), "{}", offer.summary);
     assert!(
-        offer.summary_de.contains("rund 98 GB"),
+        offer.summary.contains("a 98 GB download"),
+        "{}",
+        offer.summary
+    );
+    assert!(
+        offer.summary_de.contains("98 GB Download"),
         "{}",
         offer.summary_de
     );
+    // The speed the summary names is the vendor's, and it names the slow prompt there.
+    assert!(
+        offer.summary.contains("Vendor's figures"),
+        "{}",
+        offer.summary
+    );
+    assert!(offer.summary.contains("prompts slow"), "{}", offer.summary);
+    assert!(
+        offer.summary_de.contains("Herstellerzahlen"),
+        "{}",
+        offer.summary_de
+    );
+    // Never the top of a class nobody measured.
+    assert_eq!(offer.curation.leads, super::curation::Leads::WhereBacked);
     assert_eq!(
         offer.row_args,
         [
@@ -204,9 +222,18 @@ fn the_folder_is_placed_on_a_32_gb_card_with_96_gb_and_refused_where_the_memory_
         "48 GiB of RAM: the low-RAM mode"
     );
     assert!(judge::place(offer, &low).is_some(), "48 GiB of RAM");
+    // The vendor's test budget (a 16 GiB card, 20 GiB of RAM) with a quarter of the RAM kept for
+    // Windows: a 16 GB card with 32 GiB is offered in the low-RAM mode, 16 GiB of RAM is not.
+    let vendor = Pools::of(&machine(Some(16), 32));
+    let budget = judge::place(offer, &vendor).expect("the vendor's budget with headroom");
+    assert!(budget.low_ram);
     assert!(
-        judge::place(offer, &Pools::of(&machine(Some(32), 32))).is_none(),
-        "32 GiB of RAM"
+        budget.ram_mib.is_some_and(|ram| ram <= 24 * 1_024),
+        "{budget:?}"
+    );
+    assert!(
+        judge::place(offer, &Pools::of(&machine(Some(32), 16))).is_none(),
+        "16 GiB of RAM"
     );
     assert!(
         judge::place(offer, &Pools::of(&machine(Some(8), 128))).is_none(),

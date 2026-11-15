@@ -1036,10 +1036,12 @@ memory_mib = 79104
 [[candidate]]
 id = "edge0-145b-q3k"
 label = "Edge0 145B Q3_K"
-summary = "Edge0 145B (Q3_K, latent mixture of experts from Qwen3.8 Flash Next) on its own engine: the released folder of about 98 GB, with MTP. Edge0 Community Model License 1.0; base model: Qwen Community License."
-summary_de = "Edge0 145B (Q3_K, Latent-Mixture-of-Experts aus Qwen3.8 Flash Next) auf seiner eigenen Engine: der veröffentlichte Ordner mit rund 98 GB, mit MTP. Edge0 Community Model License 1.0; Basismodell: Qwen Community License."
+summary = "Edge0 145B (Q3_K), a 98 GB download. Vendor's figures: 70-92 tokens/s on an RTX 4090; 37-45 with 16 GiB card and 20 GiB RAM, prompts slow there (~50 s for 16K tokens). Edge0 Community Model License 1.0; base: Qwen Community License."
+summary_de = "Edge0 145B (Q3_K), 98 GB Download. Herstellerzahlen: 70-92 Token/s auf einer RTX 4090; 37-45 mit 16 GiB Karte und 20 GiB RAM, Eingaben dort langsam (~50 s für 16K Token). Edge0 Community Model License 1.0; Basis: Qwen Community License."
 backend = "edge0"
 quality = "very_strong"
+# Never the top of a PC whose class nobody measured: the vendor's figures are not ours.
+leads = "where_backed"
 purposes = ["general", "coding"]
 context = 131072
 min_context = 8192
@@ -1409,14 +1411,19 @@ sha256 = "4ba64f0332abcfb0b600b7df1537d1e836e68009d5fb7cdb77339738dc6365c4"
 ram_mib = 51200
 memory_mib = 67584
 
-# The low-RAM mode: `--resident-experts` keeps in RAM only the experts the card's cache does not hold
-# (the vendor's "GPU / RAM, avoid duplicate experts"; on a 24 GB card the vendor states 23.14 GiB of
-# card and 31.28 GiB of RAM for this build with it, and ran it in a 16 GiB card + 20 GiB RAM budget).
-# The RAM floor is that 31.3 GiB with the engine's 4 GiB of headroom and 5 GiB for the system, card and
-# RAM together a 22 GiB card beside it. Measured 2026-11-14 on the RTX 5090 with the card emulated as
-# 24 GB (`--vram-reserve-mib 12139`), RAM not limited: 72 to 83 tokens/s in 1000-token answers at
-# temperature 0, the engine's working set 39 GiB (it maps every expert while the RAM is free).
+# The low-RAM mode: `--resident-experts` keeps in RAM only the experts the card's cache does not hold,
+# copied once when they fit beside 4 GiB of headroom, else read through the OS file cache (plain mmap,
+# the engine's own fallback): the engine takes the RAM the PC has free and gives the file cache back
+# when Windows needs it. The floor is the vendor's measured test budget (upstream
+# `docs/models/edge0-145b.md`: Q3_K in 16 GiB of graphics memory and 20 GiB of RAM, 36.8 chat / 44.9
+# agent tokens/s, a 16K prompt at 335 tokens/s; an RTX 4090 24 GB at 69.9 / 91.7) with the quarter of
+# the PC's RAM the recommendation keeps for Windows and the other programs as headroom: 20480 MiB /
+# 0.75 = 27307 MiB of RAM, and a 16 GB card (16376 MiB as Windows reports it) beside it; whether the
+# card holds the dense part is the judge's own check. Measured here only on the RTX 5090 with the card
+# emulated as 24 GB (`--vram-reserve-mib 12139`), RAM not limited: 72 to 83 tokens/s in 1000-token
+# answers at temperature 0, the engine's working set 39 GiB (it maps every expert while the RAM is
+# free). The vendor's budget on Windows (no cgroup there) is unmeasured.
 [candidate.low_ram]
-ram_mib = 40960
-memory_mib = 63488
+ram_mib = 27307
+memory_mib = 43683
 row_args = ["--strata-arg", "--resident-experts"]
