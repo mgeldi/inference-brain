@@ -298,7 +298,7 @@ test.describe('other machines', () => {
     // A dense model that the card cannot hold runs on the processor, and says so; two more would answer too slowly.
     await expect(cards(page).nth(2)).toContainText('Qwen3 8B');
     await expect(cards(page).nth(2)).toContainText('Slow');
-    await expect(page.locator('[data-note="left-out"]')).toHaveText(['1 model of the list needs more memory than this PC has.', '2 models would answer too slowly here.']);
+    await expect(page.locator('[data-note="left-out"]')).toHaveText(['1 model of the list needs more memory than this PC has. Under “Choose manually” it is listed with its engine, with a warning.', '2 models would answer too slowly here.']);
   });
 
   test('says nothing fits for want of memory, with the figures, and leaves "Choose manually" as the one way on', async ({ page }) => {
