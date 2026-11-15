@@ -134,9 +134,14 @@ mkdir -p -- "$bin"
 copy "$here/bin/ib" "$bin/ib" 755
 if [[ -f $here/bin/inference-brain ]]; then
   copy "$here/bin/inference-brain" "$bin/inference-brain" 755
-  window_note="$bin/inference-brain (opened from the tray: \"Open Inference Brain\")"
+  window_note="$bin/inference-brain (the launcher entry \"Inference Brain\")"
+  # A new install has no catalog, and the tray app starts only with one: the window's setup makes it.
+  start_note="$bin/inference-brain &   (the setup; after it, the tray app: $bin/ib app &)"
+  login_note='toggle "Start at login" in the settings of the window or in the tray menu'
 else
   window_note='no window in this package: the tray shows "Open Inference Brain (not installed)"'
+  start_note="$bin/ib --config CATALOG app &   (the tray app needs a catalog)"
+  login_note='toggle "Start at login" in the tray menu'
 fi
 
 write_entry "$here/share/applications/inference-brain.desktop.in" "$bin/ib" \
@@ -190,10 +195,10 @@ window:    $window_note
 manifest:  $manifest
 command:   $bin/ib --help
 catalog:   $bin/ib --config CATALOG doctor   (validates a catalog, loads no model)
-start now:  $bin/ib app &
+start now:  $start_note
 path:      add $bin to PATH, or call the binaries by their full path.
 NOTE
 if [[ $mode == user ]]; then
-  printf 'autostart:  toggle "Start at login" in the tray menu; sessions without XDG autostart\n'
+  printf 'autostart:  %s; sessions without XDG autostart\n' "$login_note"
   printf '            should call `%s app --autostart` at session start.\n' "$bin/ib"
 fi

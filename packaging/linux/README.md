@@ -14,8 +14,9 @@ cd inference-brain-<version>-x86_64-linux
 
 `--user` is the default. It writes `ib` and `inference-brain` to `~/.local/bin` (add it to your
 `PATH`), the two launcher entries and the icons under `$XDG_DATA_HOME`, and `app.toml` under
-`$XDG_CONFIG_HOME` **only when you have none** — an existing settings file is kept. Start the tray
-app with `~/.local/bin/ib app`, and open the window from its menu ("Open Inference Brain").
+`$XDG_CONFIG_HOME` **only when you have none** — an existing settings file is kept. Start the window
+first (`~/.local/bin/inference-brain`, or "Inference Brain" in the launcher): its setup makes the
+catalog. The tray app (`~/.local/bin/ib app`) starts once there is one.
 
 For every user of this machine, into a prefix you have the rights to write (this script never
 escalates its own rights):
