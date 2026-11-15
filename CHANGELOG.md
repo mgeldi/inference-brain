@@ -61,6 +61,27 @@ pin of `0.1.0`. Nothing below was run natively yet. Platforms and known issues a
   checked on 2026-11-15: nothing newer exists for Windows, and every pinned file is still there with
   its pinned digest. They stay.
 
+### Fixes from build A's native acceptance
+
+- Every Edge0 launch carries `du=q8`, `ple-io=direct` and a 4096 MiB card reserve unless its row
+  states them; only the released model's row had them, so a row of an own folder ran without them.
+  A Strata row that states no `--vram-reserve-mib` (a row of an older build, a hand-written row, an
+  own file added while the card was unknown) launches with the setup's floor of 2717 MiB, and the fit
+  counts it; `STRATA_PLE_AUTO_RAM=0` was already set for every Strata launch.
+- `GET /v1/models` no longer lists a row that cannot start as it is set up (a Strata row without its
+  pack, an Edge0 folder without one of its files): its names answer 404 `model_not_found`, as an
+  archived card's do. The model that runs is always listed.
+- A card that cannot start says exactly the ways out it shows as buttons. On a PC without llama.cpp a
+  file Strata does not run offers "Set up llama.cpp" (it opens Engines) instead of naming an "Add
+  with llama.cpp" button that was not there; a folder card names the released model only where it is
+  on offer; Home and the model page, which remove no card, no longer say "remove the card"; a Strata
+  card without its pack shows "Finish setup" on Home and its page too.
+- Home shows a faulted default's reason and ways in every state, also when it was stopped on purpose
+  in the last session (the strip of the model showed neither); a start, retry or wake is not offered.
+- A toast that leaves by itself stays as long as its words take to read (70 ms a character, 5 to 20
+  s): a two-sentence refusal left after 5 s before.
+- The recommendation table of the Windows PCs names the version it was generated from.
+
 ## 0.1.0 (unreleased draft)
 
 The first public version.
