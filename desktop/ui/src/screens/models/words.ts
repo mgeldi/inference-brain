@@ -320,11 +320,11 @@ function damagedAction(item: ModelItem): RowAction {
 /**
  * Why a card cannot start, in words: a file that is no whole model, a model its engine must have
  * prepared first (Strata's pack), a file Strata does not run, or a folder that lacks a file (Edge0,
- * vLLM), each with the way out (`fault.ts`).
+ * vLLM), each with the ways out the card's buttons offer (`ModelItem::faultWays`, `fault.ts`).
  */
 function damagedWords(item: ModelItem, i18n: I18n): string {
   const fault = cardFaultOf(item.fit.fault ?? null, item.fit.faultDetail) ?? { kind: 'file' as const };
-  return faultSentence(fault, engineOf(item, i18n), i18n);
+  return faultSentence(fault, engineOf(item, i18n), i18n, item.faultWays ?? []);
 }
 
 /** The state of a row in words, for assistive technology. */

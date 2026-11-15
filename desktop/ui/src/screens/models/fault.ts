@@ -4,7 +4,7 @@
 // page, Home's head and the setup's memory step, so none of them offers a start that fails and
 // each says the same reason. Pure, no state.
 import type { Pair, ProductSnapshot, PurposeList } from '../../api';
-import type { I18n } from '../../i18n';
+import type { I18n, MessageKey } from '../../i18n';
 import { strataRefusalOf, type StrataRefusal } from './finishSetup';
 
 /** The fault of a card, by what the person can do about it. */
@@ -55,8 +55,8 @@ export function startableRows<Row extends { readonly key: string }>(rows: readon
   return faulted.size === 0 ? rows : rows.filter((row) => !faulted.has(row.key));
 }
 
-/** Why the card does not start, with the way out, in the window's words; `engine` is the row's engine by name. */
-export function faultSentence(fault: CardFault, engine: string, i18n: I18n): string {
+/** Why the card does not start, without the ways out, in the window's words. */
+function reasonOf(fault: CardFault, engine: string, i18n: I18n): string {
   switch (fault.kind) {
     case 'prepare':
       return i18n.t('models.fit.needsPreparing', { engine });
@@ -73,19 +73,83 @@ export function faultSentence(fault: CardFault, engine: string, i18n: I18n): str
   }
 }
 
-/** A way out of a fault: add the file to llama.cpp, set up the released model, choose another folder, remove the card. */
-export type FaultWay = 'llama' | 'pair' | 'folder' | 'remove';
+/**
+ * A way out of a fault: finish the setup (Strata's pack), add the file to llama.cpp, set up
+ * llama.cpp first where it is not installed (on the Engines page), set up the released model,
+ * choose another folder, remove the card.
+ */
+export type FaultWay = 'finish' | 'llama' | 'engine' | 'pair' | 'folder' | 'remove';
 
-/** What the fault offers, in the order the buttons stand; `remove` only where the place can remove a card. */
-export function faultWaysOf(fault: CardFault, options: { readonly llama: boolean; readonly pair: boolean; readonly remove: boolean }): readonly FaultWay[] {
-  const ways: FaultWay[] = [];
-  if (fault.kind === 'strata' && options.llama) ways.push('llama');
-  if (fault.kind === 'member') {
-    if (options.pair) ways.push('pair');
-    ways.push('folder');
+/** The words of each way inside the fault's sentence, joined as a list ("A, B or C"). */
+const WAY_WORDS = {
+  finish: 'models.fault.way.finish',
+  llama: 'models.fault.way.llama',
+  engine: 'models.fault.way.engine',
+  pair: 'models.fault.way.pair',
+  folder: 'models.fault.way.folder',
+  remove: 'models.fault.way.remove',
+} as const satisfies Record<FaultWay, MessageKey>;
+
+/**
+ * Why the card does not start, with the ways out that the place shows as buttons (`ways`, from
+ * [`faultWaysOf`]) and none other: a sentence never names a button the place withholds. Without
+ * ways (the setup's memory step) it is the reason alone. `engine` is the row's engine by name.
+ */
+export function faultSentence(fault: CardFault, engine: string, i18n: I18n, ways: readonly FaultWay[] = []): string {
+  const reason = reasonOf(fault, engine, i18n);
+  const phrases = ways.map((way) => i18n.t(WAY_WORDS[way]));
+  const last = phrases.pop();
+  if (last === undefined) return reason;
+  const list = phrases.length === 0 ? last : `${phrases.join(', ')} ${i18n.t('models.fault.way.or')} ${last}`;
+  const clause = list.charAt(0).toLocaleUpperCase(i18n.locale) + list.slice(1);
+  return i18n.t('models.fit.withWays', { reason, ways: clause });
+}
+
+/** What a place can offer: llama.cpp installed, the released model on offer, a removal of the card. */
+export interface FaultOptions {
+  readonly llama: boolean;
+  readonly pair: boolean;
+  readonly remove: boolean;
+}
+
+/**
+ * What the fault offers, in the order the buttons stand: the pack's finish; for a file Strata does
+ * not run, the add to llama.cpp, or llama.cpp's own setup first where it is not installed; for a
+ * folder that lacks a file, the released model where it is on offer and another folder; `remove`
+ * only where the place can remove a card. A damaged file offers none.
+ */
+export function faultWaysOf(fault: CardFault, options: FaultOptions): readonly FaultWay[] {
+  const remove: readonly FaultWay[] = options.remove ? ['remove'] : [];
+  switch (fault.kind) {
+    case 'prepare':
+      return ['finish'];
+    case 'strata':
+      return [options.llama ? 'llama' : 'engine', ...remove];
+    case 'member':
+      return [...(options.pair ? (['pair'] as const) : []), 'folder', ...remove];
+    case 'file':
+      return [];
   }
-  if ((fault.kind === 'strata' || fault.kind === 'member') && options.remove) ways.push('remove');
-  return ways;
+}
+
+/** The llama.cpp runtime a file Strata does not run is added to, when one is installed. */
+export function llamaRuntimeOf(product: ProductSnapshot | null): ProductSnapshot['runtimes'][number] | null {
+  return (product?.runtimes ?? []).find((runtime) => runtime.backend === 'llama-cpp') ?? null;
+}
+
+/** The ways out of `fault` for a row of `backend` as `product` stands: one reading for the sentence and the buttons. */
+export function faultWaysIn(fault: CardFault, product: ProductSnapshot | null, backend: string, remove: boolean): readonly FaultWay[] {
+  return faultWaysOf(fault, {
+    llama: llamaRuntimeOf(product) !== null,
+    pair: pairForEngine(product?.pairs.lists ?? [], backend) !== null,
+    remove,
+  });
+}
+
+/** [`faultWaysIn`] for the catalog row `key`, by the engine the catalog names for it: Home's head and the model page. */
+export function faultWaysForKey(fault: CardFault, product: ProductSnapshot | null, key: string, remove: boolean): readonly FaultWay[] {
+  const backend = product?.catalog.models.find((model) => model.key === key)?.backend ?? '';
+  return faultWaysIn(fault, product, backend, remove);
 }
 
 /** The released model of `backend` the recommendation offers on this PC and that is not here yet: the pair set up by button. */

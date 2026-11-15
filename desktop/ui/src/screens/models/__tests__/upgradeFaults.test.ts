@@ -8,7 +8,7 @@ import { headOf } from '../../home/headModel';
 import { pairSizeWords } from '../../wizard/pairWords';
 import { memoryReason } from '../../wizard/MemoryStep';
 import { planOf } from '../archive';
-import { cardFaultOf, faultSentence, faultWaysOf, pairForEngine, startableRows } from '../fault';
+import { cardFaultOf, faultSentence, faultWaysOf, pairForEngine, startableRows, type CardFault, type FaultWay } from '../fault';
 import { fitOf, type Machine } from '../fit';
 import type { ModelItem } from '../items';
 import { actionOf, planBody, planLines, planSummary, verdictOf } from '../words';
@@ -24,15 +24,15 @@ function row(change: Partial<ModelRow>): ModelRow {
   return { ...base, ...change } as unknown as ModelRow;
 }
 
-function item(code: string, detail: unknown, backend: string): ModelItem {
+function item(code: string, detail: unknown, backend: string, faultWays: readonly FaultWay[] = []): ModelItem {
   const served = row({ backend_kind: backend });
   const fit = fitOf(served, MACHINE, false, code, detail);
-  return { key: 'k', name: 'k', archived: false, live: null, approval: false, download: null, fit, row: served } as unknown as ModelItem;
+  return { key: 'k', name: 'k', archived: false, live: null, approval: false, download: null, fit, row: served, faultWays } as unknown as ModelItem;
 }
 
 describe('F1: a Strata row of a file Strata does not run', () => {
   it('says so with the architecture, not "needs preparing", and offers llama.cpp and removal', () => {
-    const gptOss = item('strata_cannot_run', { reason: 'architecture', architecture: 'gpt-oss' }, 'strata');
+    const gptOss = item('strata_cannot_run', { reason: 'architecture', architecture: 'gpt-oss' }, 'strata', ['llama', 'remove']);
     expect(actionOf(gptOss, IDLE)).toEqual({ kind: 'fault' });
     for (const [language, words] of [
       ['de', 'Strata führt nur Qwen3.8-Flash-Next-Modelle aus'],
@@ -46,7 +46,7 @@ describe('F1: a Strata row of a file Strata does not run', () => {
     }
     const fault = cardFaultOf('strata_cannot_run', { reason: 'architecture', architecture: 'gpt-oss' });
     expect(fault && faultWaysOf(fault, { llama: true, pair: false, remove: true })).toEqual(['llama', 'remove']);
-    expect(fault && faultWaysOf(fault, { llama: false, pair: false, remove: false })).toEqual([]);
+    expect(fault && faultWaysOf(fault, { llama: false, pair: false, remove: false })).toEqual(['engine']);
     // The pack path still finishes in one press.
     expect(actionOf(item('model_needs_preparing', null, 'strata'), IDLE)).toEqual({ kind: 'finish' });
   });
@@ -139,5 +139,74 @@ describe('F6: the list names the draft layers its size leaves out', () => {
     const gb = 1e9;
     expect(pairSizeWords(de, { size_bytes: 78 * gb, prepare_bytes: 4.9 * gb })).toContain('MTP');
     expect(pairSizeWords(de, { size_bytes: 78 * gb })).not.toContain('MTP');
+  });
+});
+
+describe('N1: a fault’s sentence names exactly the ways its place shows as buttons', () => {
+  const FAULTS: readonly CardFault[] = [
+    { kind: 'prepare' },
+    { kind: 'strata', reason: 'architecture', architecture: 'gpt-oss' },
+    { kind: 'strata', reason: 'own_path', architecture: 'qwen35moe' },
+    { kind: 'member', member: 'experts.bin' },
+    { kind: 'member', member: null },
+    { kind: 'file' },
+  ];
+  const WAY_KEYS = {
+    finish: 'models.fault.way.finish',
+    llama: 'models.fault.way.llama',
+    engine: 'models.fault.way.engine',
+    pair: 'models.fault.way.pair',
+    folder: 'models.fault.way.folder',
+    remove: 'models.fault.way.remove',
+  } as const;
+
+  it('in every combination of what the place can offer, in both languages', () => {
+    for (const language of ['de', 'en'] as const) {
+      const i18n = createI18n(language);
+      for (const fault of FAULTS) {
+        for (const llama of [true, false]) {
+          for (const pair of [true, false]) {
+            for (const remove of [true, false]) {
+              const ways = faultWaysOf(fault, { llama, pair, remove });
+              const sentence = faultSentence(fault, 'Edge0', i18n, ways).toLocaleLowerCase(i18n.locale);
+              const at = `${language} ${fault.kind} llama=${String(llama)} pair=${String(pair)} remove=${String(remove)}`;
+              for (const way of ways) expect(sentence, at).toContain(i18n.t(WAY_KEYS[way]).toLocaleLowerCase(i18n.locale));
+              // A way the place withholds is never named.
+              if (!remove) expect(sentence, at).not.toContain(i18n.t(WAY_KEYS.remove).toLocaleLowerCase(i18n.locale));
+              if (!ways.includes('pair')) expect(sentence, at).not.toContain(i18n.t(WAY_KEYS.pair).toLocaleLowerCase(i18n.locale));
+              if (!ways.includes('folder')) expect(sentence, at).not.toContain(i18n.t(WAY_KEYS.folder).toLocaleLowerCase(i18n.locale));
+            }
+          }
+        }
+      }
+    }
+  });
+
+  it('on a PC without llama.cpp, sets llama.cpp up first instead of naming a button that is not there', () => {
+    const fault: CardFault = { kind: 'strata', reason: 'architecture', architecture: 'gpt-oss' };
+    expect(faultWaysOf(fault, { llama: false, pair: false, remove: true })).toEqual(['engine', 'remove']);
+    expect(faultSentence(fault, 'Strata', createI18n('de'), ['engine', 'remove'])).toBe(
+      'Startet nicht: Strata führt nur Qwen3.8-Flash-Next-Modelle aus; diese Datei ist ein anderes Modell (gpt-oss). Unter „Engines“ llama.cpp einrichten und die Datei dann mit llama.cpp hinzufügen oder die Karte entfernen',
+    );
+    expect(faultSentence(fault, 'Strata', createI18n('en'), ['llama', 'remove'])).toBe(
+      'Does not start: Strata runs only Qwen3.8 Flash Next models; this file is another model (gpt-oss). Add it with llama.cpp or remove the card',
+    );
+  });
+
+  it('on Home and the model page, where no card is removed, offers no removal in words either', () => {
+    const fault: CardFault = { kind: 'member', member: 'experts.bin' };
+    const ways = faultWaysOf(fault, { llama: true, pair: false, remove: false });
+    expect(ways).toEqual(['folder']);
+    expect(faultSentence(fault, 'Edge0', createI18n('de'), ways)).toBe('Startet so nicht: Im Modellordner für Edge0 fehlt experts.bin. Einen anderen Ordner wählen');
+    expect(faultSentence(fault, 'Edge0', createI18n('en'), faultWaysOf(fault, { llama: true, pair: true, remove: true }))).toBe(
+      'Does not start like this: the model folder for Edge0 lacks experts.bin. Set up the released model, choose another folder or remove the card',
+    );
+  });
+
+  it('keeps the pack’s finish in one sentence, and says the reason alone where nothing is offered', () => {
+    expect(faultSentence({ kind: 'prepare' }, 'Strata', createI18n('de'), ['finish'])).toBe(
+      'Startet so nicht: Strata braucht das Modell vorbereitet. „Einrichtung abschließen“ bereitet es vor',
+    );
+    expect(faultSentence({ kind: 'member', member: 'experts.bin' }, 'Edge0', createI18n('en'))).toBe('Does not start like this: the model folder for Edge0 lacks experts.bin');
   });
 });

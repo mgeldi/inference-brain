@@ -23,7 +23,7 @@ import { BLOCK_LABEL, type ArchiveGate } from '../models/archive';
 import { useRunAction } from '../models/jobs';
 import { rowEngineName } from '../engines/words';
 import { archivedWords } from '../models/words';
-import { faultOfKey, faultSentence } from '../models/fault';
+import { faultOfKey, faultSentence, faultWaysForKey } from '../models/fault';
 import { FaultActions } from '../models/RowActionView';
 import { headStartOf } from './headStart';
 import type { HeadStart } from './headStart';
@@ -270,7 +270,7 @@ export function DetailHead({
         )}
         {fault !== null ? (
           <div className="mt-2 grid max-w-[72ch] justify-items-start gap-2" data-fault="">
-            <Note tone="warn">{faultSentence(fault, engine, i18n)}</Note>
+            <Note tone="warn">{faultSentence(fault, engine, i18n, faultWaysForKey(fault, product, row.key, false))}</Note>
             <FaultActions modelKey={row.key} name={detail.name} fault={fault} />
           </div>
         ) : unstartable ? (

@@ -6,12 +6,12 @@ import { useNavigate } from 'react-router';
 import type { ModelDraft } from '../../api';
 import { useApi, useAppState, useStore } from '../../app/AppContext';
 import type { AppStore as Store, AppState } from '../../app/store';
-import { WIZARD } from '../../app/routes';
+import { ENGINES, WIZARD } from '../../app/routes';
 import { Button } from '../../components/ui/Button';
 import { StatusPill } from '../../components/state/StatusPill';
 import { useI18n } from '../../i18n/react';
 import type { MessageKey } from '../../i18n';
-import { cardFaultOf, faultWaysOf, pairForEngine, type CardFault, type FaultWay } from './fault';
+import { cardFaultOf, faultWaysIn, llamaRuntimeOf, pairForEngine, type CardFault, type FaultWay } from './fault';
 import { finishDraft, finishFailureOf } from './finishSetup';
 import type { ModelItem } from './items';
 import { useRunAction } from './jobs';
@@ -65,7 +65,7 @@ export function RowActionView({ item, action, busy, onLoad, onSetUp, onRemove }:
       );
     }
     case 'finish':
-      return <FinishSetup item={item} />;
+      return <FinishSetup modelKey={item.key} name={item.name} />;
     case 'fault': {
       const fault = cardFaultOf(item.fit.fault ?? null, item.fit.faultDetail);
       if (fault === null) return null;
@@ -99,12 +99,12 @@ const FAILURE_WORDS = {
 } as const satisfies Record<string, MessageKey>;
 
 /** "Finish setup" of a Strata card without its pack: the add again, which prepares the pack. */
-function FinishSetup({ item }: { readonly item: ModelItem }) {
+function FinishSetup({ modelKey, name }: { readonly modelKey: string; readonly name: string }) {
   const { t } = useI18n();
   const run = useRunAction();
   const store = useStore();
   const models = useAppState((state) => state.product?.catalog.models) ?? [];
-  const row = models.find((model) => model.key === item.key);
+  const row = models.find((model) => model.key === modelKey);
   const [busy, setBusy] = useState(false);
   const label = busy ? t('models.action.finishing') : t('models.action.finishSetup');
   const finish = async (): Promise<void> => {
@@ -113,17 +113,17 @@ function FinishSetup({ item }: { readonly item: ModelItem }) {
     const outcome = await run({ action: 'register_model', draft: finishDraft(row) });
     setBusy(false);
     if (outcome.ok) {
-      store.dispatch({ kind: 'toast', toast: { kind: 'good', title: 'models.finish.done', values: { model: item.name } } });
+      store.dispatch({ kind: 'toast', toast: { kind: 'good', title: 'models.finish.done', values: { model: name } } });
       return;
     }
-    toastFailure(store, 'models.finish.failed', item.name, outcome, models);
+    toastFailure(store, 'models.finish.failed', name, outcome, models);
   };
   return (
     <Button
       size="sm"
       busy={busy}
       disabled={row === undefined}
-      aria-label={t('models.action.named', { action: t('models.action.finishSetup'), model: item.name })}
+      aria-label={t('models.action.named', { action: t('models.action.finishSetup'), model: name })}
       onClick={() => {
         void finish();
       }}
@@ -167,7 +167,10 @@ function toastFailure(
   });
 }
 
-const WAY_LABEL = { llama: 'models.fault.llama', folder: 'models.fault.folder', remove: 'models.fault.remove' } as const;
+const WAY_LABEL = { finish: 'models.action.finishSetup', llama: 'models.fault.llama', folder: 'models.fault.folder', remove: 'models.fault.remove' } as const;
+
+/** The engine a file Strata does not run is added to, by name: the label of the way that sets it up first. */
+const LLAMA_NAME = 'llama.cpp';
 
 interface FaultActionsProps {
   readonly modelKey: string;
@@ -178,11 +181,13 @@ interface FaultActionsProps {
 }
 
 /**
- * The ways out of a card that cannot start as it is set up (`fault.ts`): a file Strata does not run
- * is added again under llama.cpp (the same key, so its history stays); a folder that lacks a file is
- * given the released model by the setup's one button or another folder; either card can be removed.
- * Each add again is the add's own check (`register_model`), so a folder that still lacks a file is
- * refused with the reason.
+ * The ways out of a card that cannot start as it is set up (`fault.ts`), the very ways its sentence
+ * names (`faultWaysIn`): a Strata card without its pack is finished; a file Strata does not run is
+ * added again under llama.cpp (the same key, so its history stays), or, where llama.cpp is not
+ * installed, the Engines page sets it up first; a folder that lacks a file is given the released
+ * model by the setup's one button or another folder; either card can be removed where the place
+ * can remove one. Each add again is the add's own check (`register_model`), so a folder that still
+ * lacks a file is refused with the reason.
  */
 export function FaultActions({ modelKey, name, fault, onRemove }: FaultActionsProps) {
   const { t } = useI18n();
@@ -195,9 +200,11 @@ export function FaultActions({ modelKey, name, fault, onRemove }: FaultActionsPr
   const models = product?.catalog.models ?? [];
   const row = models.find((model) => model.key === modelKey);
   if (row === undefined) return null;
-  const llama = (product?.runtimes ?? []).find((runtime) => runtime.backend === 'llama-cpp') ?? null;
+  const llama = llamaRuntimeOf(product);
   const pair = pairForEngine(product?.pairs.lists ?? [], row.backend);
-  const ways = faultWaysOf(fault, { llama: llama !== null, pair: pair !== null, remove: onRemove !== undefined });
+  const ways = faultWaysIn(fault, product, row.backend, onRemove !== undefined);
+  // The pack is finished by the card's own button, on Home and the model page as on the card.
+  if (ways.includes('finish')) return <FinishSetup modelKey={modelKey} name={name} />;
   const again = async (way: FaultWay, draft: ModelDraft, done: 'models.fault.moved' | 'models.fault.folderSet'): Promise<void> => {
     setBusy(way);
     const outcome = await run({ action: 'register_model', draft });
@@ -214,6 +221,10 @@ export function FaultActions({ modelKey, name, fault, onRemove }: FaultActionsPr
       if (pair !== null) void navigate(WIZARD.path, { state: { step: 'recommend', pair: pair.id } });
       return;
     }
+    if (way === 'engine') {
+      void navigate(ENGINES.path);
+      return;
+    }
     if (way === 'llama') {
       if (llama === null) return;
       await again(way, { ...finishDraft(row), backend: llama.backend, runtime_id: llama.id, fields: { ...row.fields, args: [] } }, 'models.fault.moved');
@@ -225,7 +236,12 @@ export function FaultActions({ modelKey, name, fault, onRemove }: FaultActionsPr
   return (
     <span className="inline-flex flex-wrap items-center justify-end gap-1">
       {ways.map((way) => {
-        const label = way === 'pair' ? t('models.fault.pair', { model: pair?.label ?? '' }) : t(WAY_LABEL[way]);
+        const label =
+          way === 'pair'
+            ? t('models.fault.pair', { model: pair?.label ?? '' })
+            : way === 'engine'
+              ? t('models.action.setUp', { engine: LLAMA_NAME })
+              : t(WAY_LABEL[way]);
         return (
           <Button
             key={way}

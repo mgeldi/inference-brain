@@ -7,6 +7,7 @@ import { borrowerHoldsGpu, setupPending, type LiveKind, type LiveState } from '.
 import type { GlyphName } from '../../components/state/glyphs';
 import type { MessageKey } from '../../i18n';
 import { defaultName, shownKey } from '../../lib/defaultModel';
+import { cardFaultOf, faultWaysIn, type FaultWay } from './fault';
 import { fitOf, type Fit, type Machine } from './fit';
 import type { PairSpeed, PickBasisId } from '../../api/pairs';
 import { pairOfRow } from '../recipes/pairRows';
@@ -72,6 +73,11 @@ export interface ModelItem {
   readonly reference?: Reference | null;
   /** What its setup would still add (Swift's draft layers), `null` when nothing (`upgradeOf`). */
   readonly upgrade?: Upgrade | null;
+  /**
+   * The ways out a card that cannot start as it is set up offers, with its removal (`faultWaysIn`):
+   * the card's sentence names these and no other. Empty, or absent, for a card with no fault.
+   */
+  readonly faultWays?: readonly FaultWay[];
 }
 
 /**
@@ -154,10 +160,10 @@ function datesOf(product: ProductSnapshot | null): ReadonlyMap<string, number> {
 }
 
 /** What is wrong with each catalog row's model file, by key: the product service read the file. */
-function faultsOf(product: ProductSnapshot | null): ReadonlyMap<string, { readonly code: string; readonly detail: unknown }> {
-  const faults = new Map<string, { readonly code: string; readonly detail: unknown }>();
+function faultsOf(product: ProductSnapshot | null): ReadonlyMap<string, { readonly code: string; readonly detail: unknown; readonly backend: string }> {
+  const faults = new Map<string, { readonly code: string; readonly detail: unknown; readonly backend: string }>();
   for (const row of product?.catalog.models ?? []) {
-    if (row.file_fault !== null) faults.set(row.key, { code: row.file_fault, detail: row.fault_detail });
+    if (row.file_fault !== null) faults.set(row.key, { code: row.file_fault, detail: row.fault_detail, backend: row.backend });
   }
   return faults;
 }
@@ -191,6 +197,7 @@ export function buildItems(input: {
     const download = downloadOf(row, jobs);
     const fault = faults.get(row.key);
     const fit = fitOf(row, machine, download !== null, fault?.code ?? null, fault?.detail ?? null);
+    const cardFault = fault === undefined ? null : cardFaultOf(fault.code, fault.detail);
     const badge = badgeOf(live, row.key);
     const archived = row.availability === 'archived';
     return {
@@ -210,6 +217,7 @@ export function buildItems(input: {
       haystack: haystackOf(row),
       reference: referenceOf(pairOfRow(lists, row)),
       upgrade: upgradeOf(lists, row),
+      faultWays: fault === undefined || cardFault === null ? [] : faultWaysIn(cardFault, product, fault.backend, true),
     };
   });
 }
