@@ -591,8 +591,17 @@ fn part_of(path: PathBuf, users: &[(String, Vec<PathBuf>)], model_dir: &Path) ->
 /// pair's `<model>.prepared/pack`). A row left a 1.5 GB pack behind when it was archived
 /// (2026-11-14).
 fn work_dirs(model_dir: &Path, row: &ModelConfig) -> Vec<PathBuf> {
-    let found: BTreeSet<PathBuf> = (row.args.iter())
-        .filter_map(|arg| work_dir_of(arg))
+    work_dirs_named(model_dir, row.args.iter().map(String::as_str))
+}
+
+/// The work folders `args` name inside the model directory, each once: the rule of [`work_dirs`],
+/// which the catalog summary lists for the archive dialog too (`catalog::archive_files`).
+pub(crate) fn work_dirs_named<'a>(
+    model_dir: &Path,
+    args: impl Iterator<Item = &'a str>,
+) -> Vec<PathBuf> {
+    let found: BTreeSet<PathBuf> = args
+        .filter_map(work_dir_of)
         .filter(|path| inside(model_dir, path))
         .collect();
     found.into_iter().collect()
@@ -686,7 +695,7 @@ fn normalise(path: &Path) -> PathBuf {
 /// under it. A path that is not there is `0`, and a tree that cannot be read is counted as far as
 /// it can be read: the number is what the dialog shows and what `freed_bytes` records, never a
 /// check anything refuses on. A symlink, a socket or a device counts nothing and is never followed.
-pub(super) fn tree_bytes(path: &Path) -> u64 {
+pub(crate) fn tree_bytes(path: &Path) -> u64 {
     let found = match std::fs::symlink_metadata(path) {
         Ok(found) => found,
         Err(_) => return 0,

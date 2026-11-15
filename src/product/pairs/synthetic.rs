@@ -100,6 +100,8 @@ pub(super) fn catalog_row(key: &str, repo: &str, file: &str, available: bool) ->
         available,
         artifact_modified_ms: None,
         file_fault: None,
+        fault_detail: None,
+        files: Vec::new(),
         fields: serde_json::Value::Null,
     }
 }

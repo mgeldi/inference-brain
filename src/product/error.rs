@@ -251,9 +251,14 @@ pub enum ProductError {
     #[error("{output}")]
     PreflightFailed { output: String },
     /// The daemon refused a start because a file of the model's folder that its engine needs is
-    /// missing (`member_missing`); the words are the daemon's.
+    /// missing (`member_missing`); the words are the daemon's. `member` is the file's name when the
+    /// product's own check found it (`setup_fault`), so the window can name it; `None` for the
+    /// daemon's refusal, whose sentence names it.
     #[error("{message}")]
-    ModelMemberMissing { message: String },
+    ModelMemberMissing {
+        message: String,
+        member: Option<String>,
+    },
     /// The daemon refused a start because another program holds its public port
     /// (`port_in_use`); the words are the daemon's, the window words it from the code.
     #[error("{message}")]
@@ -673,9 +678,10 @@ impl ProductError {
             Self::ModelNeedsPreparing { .. }
             | Self::StrataCannotRun { .. }
             | Self::StrataCannotPack { .. } => self.preparing_result(),
-            Self::ModelMemberMissing { .. } => {
-                Some(serde_json::json!({"error_code": crate::protocol::error::MEMBER_MISSING}))
-            }
+            Self::ModelMemberMissing { member, .. } => Some(serde_json::json!({
+                "error_code": crate::protocol::error::MEMBER_MISSING,
+                "member": member,
+            })),
             Self::PortInUse { port, .. } => Some(serde_json::json!({
                 "error_code": crate::protocol::error::PORT_IN_USE,
                 "port": port,

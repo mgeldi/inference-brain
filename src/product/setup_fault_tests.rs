@@ -80,3 +80,60 @@ fn a_folder_that_is_no_released_edge0_folder_is_refused_where_it_is_chosen() {
     // A GGUF engine's file is not judged here.
     assert!(fault(&draft("llama-cpp", json!({}))).is_ok());
 }
+
+/// F1 (the colleague's upgrade): a Strata row an older build added for a gpt-oss GGUF said
+/// "Strata needs the model prepared", and only the press of "Finish setup" told the real reason.
+/// The card is judged by the add's own rule: Strata cannot run it, with the architecture it found.
+#[test]
+fn an_old_strata_row_of_a_file_strata_cannot_run_says_so_and_not_needs_preparing() {
+    let temp = crate::testkit::TempDir::new("strata-old-row");
+    let gguf = |architecture: &str| {
+        crate::testkit::gguf::Gguf::new()
+            .string("general.architecture", architecture)
+            .bytes()
+    };
+    temp.write("gpt-oss-20b-MXFP4.gguf", gguf("gpt-oss"));
+    temp.write("Qwen3.8-Flash-Next-GSQ-RCO-Q2_0.gguf", gguf("qwen4exp"));
+    let mut row = draft("strata", json!({}));
+    row.artifact = temp.join("gpt-oss-20b-MXFP4.gguf");
+    let refused = fault(&row).expect_err("Strata does not run gpt-oss");
+    let body = refused.job_result().expect("a code");
+    assert_eq!(body["error_code"], "strata_cannot_run");
+    assert_eq!(body["reason"], "architecture");
+    assert_eq!(body["architecture"], "gpt-oss");
+    // A Qwen3.8 Flash Next file is the pack path: it still only needs preparing.
+    row.artifact = temp.join("Qwen3.8-Flash-Next-GSQ-RCO-Q2_0.gguf");
+    let refused = fault(&row).expect_err("no pack");
+    assert_eq!(
+        refused.job_result().expect("a code")["error_code"],
+        "model_needs_preparing"
+    );
+    // A row that names its pack is not read at all.
+    row.artifact = temp.join("gpt-oss-20b-MXFP4.gguf");
+    row.fields = json!({ "args": ["--pack", "/m/own.prepared/pack"] });
+    assert!(fault(&row).is_ok());
+}
+
+/// F2: a folder fault names the file the folder lacks, so the card can say it (Edge0 by its
+/// declared members, a Hugging Face folder engine by `config.json` and its weights).
+#[test]
+fn a_folder_fault_names_the_missing_member() {
+    let temp = crate::testkit::TempDir::new("folder-member");
+    let folder = temp.join("Edge0");
+    std::fs::create_dir_all(&folder).expect("a folder");
+    std::fs::write(folder.join("model.json"), "{}").expect("model.json");
+    let mut own = draft("edge0", json!({}));
+    own.artifact = folder.clone();
+    let body = fault(&own)
+        .expect_err("incomplete")
+        .job_result()
+        .expect("a code");
+    assert_eq!(body["error_code"], "member_missing");
+    let member = body["member"].as_str().expect("a member");
+    assert!(!member.is_empty() && member != "model.json", "{member}");
+    // vLLM reads only Hugging Face model folders: the same folder lacks its `config.json`.
+    let mut hf = draft("vllm", json!({}));
+    hf.artifact = folder;
+    let body = fault(&hf).expect_err("vllm").job_result().expect("a code");
+    assert_eq!(body["member"], "config.json");
+}

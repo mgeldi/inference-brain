@@ -358,6 +358,8 @@ impl SetupDoor for Scripted {
             available: true,
             artifact_modified_ms: None,
             file_fault: None,
+            fault_detail: None,
+            files: Vec::new(),
             fields: draft.fields.clone(),
         });
         Ok(key)
