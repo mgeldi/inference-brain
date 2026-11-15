@@ -18,15 +18,15 @@ cd inference-brain-<version>-x86_64-linux
 first (`~/.local/bin/inference-brain`, or "Inference Brain" in the launcher): its setup makes the
 catalog. The tray app (`~/.local/bin/ib app`) starts once there is one.
 
-For every user of this machine, into a prefix you have the rights to write (this script never
-escalates its own rights):
+For every user of this machine, into a prefix you can write to (this script never escalates):
 
 ```bash
 ./install.sh --prefix /usr/local
 ```
 
 Every file an install wrote is recorded in a manifest, and the removal follows that manifest and
-nothing else. Your catalog, your settings, your data, your model weights and your engines stay:
+nothing else. Your catalog, your settings, your data, your model weights and your engines stay.
+To delete the data too, run `ib uninstall-data` first (it lists the folders; `--yes` deletes them):
 
 ```bash
 ./uninstall.sh --user

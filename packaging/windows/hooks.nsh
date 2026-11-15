@@ -13,6 +13,11 @@
 ; it is not ticked. Nothing else is deleted: not a model file added from another folder, not the
 ; gateway key in the Windows Credential Manager. Off by default; a silent or update run never ticks it.
 ;
+; An install finds that data again, so it says so: when the settings folder of an earlier install
+; holds app.toml or the app's catalog and the program is not installed any more, one information box
+; (below) says that they will be used and how to start fresh. It never shows on an update, a silent or
+; passive run, or an install over the program still there, and it deletes nothing.
+;
 ; Strings are per language: 1033 English, 1031 German (bundle.windows.nsis.languages). This file is
 ; included before the language files, so the numeric ids stand where LANG_* are not defined yet.
 ; The install-mode page's misspelled `choowHowToInstall` needs no string here: the template sets it
@@ -22,6 +27,8 @@ LangString ibDeleteData 1033 "Also delete models, engines and settings"
 LangString ibDeleteData 1031 "Auch Modelle, Engines und Einstellungen löschen"
 LangString ibDataStays 1033 "Your models, engines and logs stay in %LOCALAPPDATA%\InferenceBrain, your settings in %LOCALAPPDATA%\inference-brain and %APPDATA%\inference-brain, and the gateway key in the Windows Credential Manager. Tick the box to delete these folders too; model files you added from other folders stay where they are."
 LangString ibDataStays 1031 "Ihre Modelle, Engines und Logs bleiben in %LOCALAPPDATA%\InferenceBrain, Ihre Einstellungen in %LOCALAPPDATA%\inference-brain und %APPDATA%\inference-brain und der Gateway-Schlüssel in der Windows-Anmeldeinformationsverwaltung. Mit dem Häkchen werden diese Ordner mitgelöscht; Modelldateien, die Sie aus anderen Ordnern hinzugefügt haben, bleiben, wo sie sind."
+LangString ibEarlierSetup 1033 "An earlier setup of Inference Brain was found. Its settings, models and engines (in %LOCALAPPDATA%\inference-brain and %LOCALAPPDATA%\InferenceBrain) will be used again.$\r$\n$\r$\nTo start fresh, uninstall Inference Brain with $\"Also delete models, engines and settings$\" ticked, or run $\"ib.exe uninstall-data$\" in the install folder. The command lists the folders and deletes them only with --yes."
+LangString ibEarlierSetup 1031 "Eine frühere Einrichtung von Inference Brain wurde gefunden. Die Einstellungen, Modelle und Engines (in %LOCALAPPDATA%\inference-brain und %LOCALAPPDATA%\InferenceBrain) werden weiterverwendet.$\r$\n$\r$\nFür einen Neuanfang Inference Brain deinstallieren, mit Häkchen bei „Auch Modelle, Engines und Einstellungen löschen“, oder „ib.exe uninstall-data“ im Installationsordner ausführen. Der Befehl listet die Ordner auf und löscht sie nur mit --yes."
 
 ; The template defines its own show function for the uninstall confirm page (un.ConfirmShow, which
 ; adds the box) right before it inserts MUI_UNPAGE_CONFIRM. This replacement of that page macro
@@ -82,5 +89,20 @@ LangString ibDataStays 1031 "Ihre Modelle, Engines und Logs bleiben in %LOCALAPP
     RMDir /r "$LOCALAPPDATA\InferenceBrain"
     RMDir /r "$LOCALAPPDATA\inference-brain"
     RMDir /r "$APPDATA\inference-brain"
+  ${EndIf}
+!macroend
+
+; The install-time notice: app.toml and inference-brain.models.toml are what the app writes in its
+; settings folder (the second is the catalog its setup made). Only a box with OK, and only where
+; someone can read it: not on an update, not silent or passive, not over the program still there.
+!macro NSIS_HOOK_PREINSTALL
+  ${IfNot} ${Silent}
+  ${AndIf} $PassiveMode <> 1
+  ${AndIf} $UpdateMode <> 1
+  ${AndIfNot} ${FileExists} "$INSTDIR\${MAINBINARYNAME}.exe"
+    ${If} ${FileExists} "$LOCALAPPDATA\inference-brain\app.toml"
+    ${OrIf} ${FileExists} "$LOCALAPPDATA\inference-brain\inference-brain.models.toml"
+      MessageBox MB_OK|MB_ICONINFORMATION "$(ibEarlierSetup)"
+    ${EndIf}
   ${EndIf}
 !macroend

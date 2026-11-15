@@ -121,6 +121,12 @@ each run natively on Windows (RTX 5090, 2026-11-15). llama.cpp `b12359` decoded 
   was never made again and the setup ended on "Everything is ready" with nothing repaired. A step
   is now done only while its file and the other files of its folder (`--pack`, `--mtp`) are there
   with bytes in them, as the launch asks.
+- The Windows installer says so when it finds the settings of an earlier install: a new install used
+  them, the changed ports among them, without a word. One box now names the folders and how to
+  start fresh (the uninstaller's box "Also delete models, engines and settings", or
+  `ib.exe uninstall-data`); it does not show on an update or in a silent or passive run, and it
+  deletes nothing. The install guide has a "Start fresh" section, and the Linux package README names
+  `ib uninstall-data` for the data the removal leaves.
 
 ## 0.1.0 (unreleased draft)
 

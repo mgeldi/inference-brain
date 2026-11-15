@@ -78,6 +78,21 @@ Even with the box ticked, two things stay:
 
 A silent uninstall (`uninstall.exe /S`) never deletes your data.
 
+## Start fresh
+
+A new install uses what an earlier one left in the folders above, the ports you set included; the
+installer says so when it finds them. To start from nothing, either:
+
+- **Uninstall with the box ticked** ("Also delete models, engines and settings"), then install
+  again.
+- **Delete the data and keep the install.** Quit Inference Brain from the notification-area icon,
+  then run `& "$env:LOCALAPPDATA\Inference Brain\ib.exe" uninstall-data` in PowerShell (use the
+  folder you installed to, if you chose another). It only lists the folders. Add `--yes` to delete
+  them with everything in them: models, engines, logs and settings.
+
+The key for apps and the model files you added from another folder stay either way. The next start
+opens the setup again.
+
 ## The portable zip
 
 The zip holds the same two programs without an installer. Unpack it, start

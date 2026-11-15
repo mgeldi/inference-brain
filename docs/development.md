@@ -1193,6 +1193,15 @@ then removes the three folders with `RMDir /r` as a fallback for whatever is lef
 folder is not inside any of them. `tests/test_desktop_config.py` pins the command, the three paths
 and the guard.
 
+**What the install says.** The installer finds the data again, so `NSIS_HOOK_PREINSTALL` shows one
+information box (`ibEarlierSetup`, English and German) when `%LOCALAPPDATA%\inference-brain` holds
+`app.toml` or `inference-brain.models.toml` and the program is not installed any more: the settings,
+models and engines will be used again, and to start fresh the uninstaller's box is ticked or
+`ib.exe uninstall-data` is run. It is not shown on an update (`/UPDATE`), in a silent or passive run
+(`/S`, `/P`) or over a program that is still there, and it deletes nothing.
+`tests/test_desktop_config.py` pins the guards, the quoted label and that the hook only looks. What
+the box looks like, and how a silent, passive or update run behaves, only a built installer shows.
+
 **Languages and artwork.** The installer and the uninstaller speak English and German
 (`languages: ["English", "German"]`, `displayLanguageSelector: false`): Windows' display language
 picks German, every other language gets English. The strings of `hooks.nsh` are set for both

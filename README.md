@@ -90,8 +90,10 @@ control socket in `%ProgramData%` (`IB-` and a code of your account) and the win
 (`%LOCALAPPDATA%\io.github.mgeldi.inference-brain`), nothing else. Model files you added from
 another folder stay where they are, and so do the keys the app stored in the Windows Credential
 Manager (entries named `InferenceBrain/...`; remove them there by hand). The box is off by default,
-and a silent uninstall (`uninstall.exe /S`) never deletes them. The portable zip needs no uninstall: turn "Start at login" off, then
-delete the folder.
+and a silent uninstall (`uninstall.exe /S`) never deletes them. A later install finds and uses what
+stayed, and says so; to start fresh, tick the box, or quit the app and run `ib.exe uninstall-data`
+(it lists the folders, `--yes` deletes them). The portable zip needs no uninstall: turn "Start at
+login" off, then delete the folder.
 
 **Known limits.** Every engine except llama.cpp needs a supported NVIDIA card
 ([hardware](#hardware)). FreeToken starts only models whose kernels it ships prebuilt, unless a

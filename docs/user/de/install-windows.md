@@ -78,6 +78,23 @@ Auch mit Haken bleiben zwei Dinge:
 
 Eine stille Deinstallation (`uninstall.exe /S`) löscht nie Daten.
 
+## Neu anfangen
+
+Eine neue Installation nutzt, was eine frühere in den Ordnern oben zurückgelassen hat, auch die
+eingestellten Ports; der Installer weist darauf hin, wenn er sie findet. Für einen Neuanfang gibt
+es zwei Wege:
+
+- **Mit gesetztem Häkchen deinstallieren** („Auch Modelle, Engines und Einstellungen löschen“),
+  danach neu installieren.
+- **Die Daten löschen und die Installation behalten.** Inference Brain über das Symbol im
+  Infobereich beenden, dann in PowerShell
+  `& "$env:LOCALAPPDATA\Inference Brain\ib.exe" uninstall-data` ausführen (bei einem anderen
+  Installationsordner dessen Pfad nehmen). Der Befehl listet nur die Ordner auf. Mit `--yes`
+  löscht er sie samt Inhalt: Modelle, Engines, Logs und Einstellungen.
+
+Der Schlüssel für Apps und Modelldateien aus anderen Ordnern bleiben in beiden Fällen. Der nächste
+Start öffnet wieder die Einrichtung.
+
 ## Das portable ZIP
 
 Das ZIP enthält dieselben zwei Programme ohne Installer. Entpacken, `inference-brain.exe` starten.

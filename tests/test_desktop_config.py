@@ -815,6 +815,38 @@ class WindowsInstallerIsPerUserTest(unittest.TestCase):
             self.assertIn(r"%LOCALAPPDATA%\inference-brain", text)
             self.assertIn(r"%APPDATA%\inference-brain", text)
 
+    def test_the_install_says_an_earlier_setup_will_be_used_and_never_blocks_or_deletes(self):
+        hook = (self.PACKAGING / "hooks.nsh").read_text(encoding="utf-8")
+        label = dict(re.findall(r"^LangString ibDeleteData (\d+) \"(.*)\"$", hook, re.MULTILINE))
+        notice = dict(re.findall(r"^LangString ibEarlierSetup (\d+) \"(.*)\"$", hook, re.MULTILINE))
+        self.assertEqual(sorted(notice), ["1031", "1033"])
+        for lang, text in notice.items():
+            # The uninstaller's box is quoted as the uninstaller words it, and the command with its safe default.
+            self.assertIn(label[lang], text, lang)
+            self.assertIn(r"%LOCALAPPDATA%\inference-brain", text)
+            self.assertIn("ib.exe uninstall-data", text)
+            self.assertIn("--yes", text)
+        pre = re.search(r"!macro NSIS_HOOK_PREINSTALL(.*?)!macroend", hook, re.S)
+        self.assertIsNotNone(pre)
+        body = pre.group(1)
+        # One box with OK only, behind the guards: nobody answers it in a silent or passive run, and an
+        # update or an install over the program still there is no new start.
+        self.assertEqual(re.findall(r"MessageBox (\S+)", body), ["MB_OK|MB_ICONINFORMATION"])
+        self.assertIn("$(ibEarlierSetup)", body)
+        for guard in (
+            "${IfNot} ${Silent}",
+            "${AndIf} $PassiveMode <> 1",
+            "${AndIf} $UpdateMode <> 1",
+            r'${AndIfNot} ${FileExists} "$INSTDIR\${MAINBINARYNAME}.exe"',
+        ):
+            self.assertIn(guard, body)
+            self.assertLess(body.index(guard), body.index("MessageBox"), guard)
+        for name in ("app.toml", "inference-brain.models.toml"):
+            self.assertIn(rf'"$LOCALAPPDATA\inference-brain\{name}"', body)
+        # It only looks: nothing is deleted, run or written.
+        for action in ("RMDir", "Delete", "Exec", "WriteReg", "WriteINI", "CopyFiles", "Rename"):
+            self.assertNotIn(action, body)
+
 
 if __name__ == "__main__":
     unittest.main()
