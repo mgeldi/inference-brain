@@ -120,6 +120,14 @@ pub(super) fn finish(
         }
         Err(error) => {
             result.insert("add_error".to_owned(), json!(error.to_string()));
+            // The code of a refusal the window words, so that it offers no retry that cannot help
+            // (a file the pack tool refuses stays refused).
+            let code = error
+                .job_result()
+                .and_then(|value| value.get("error_code").cloned());
+            if let Some(code) = code {
+                result.insert("add_error_code".to_owned(), code);
+            }
             (
                 Value::Object(result),
                 format!(

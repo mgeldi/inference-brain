@@ -137,6 +137,8 @@ export const DownloadResultSchema = z.object({
   licence: text,
   added: maybe(AddedRowSchema),
   add_error: maybe(z.string()),
+  /** The code of the refusal behind `add_error` where it has one (`strata_cannot_pack`); absent otherwise. */
+  add_error_code: z.string().optional(),
 });
 
 export type HubFile = z.output<typeof HubFileSchema>;

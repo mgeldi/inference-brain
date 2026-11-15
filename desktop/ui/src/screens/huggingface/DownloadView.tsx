@@ -132,7 +132,7 @@ function Added({ run, result, hf, onDone }: { readonly run: Run; readonly result
         </p>
       )}
       <div className="flex flex-wrap items-center gap-2.5">
-        {add.phase === 'failed' ? <Button onClick={hf.retryAdd}>{t('hf.add.retry')}</Button> : null}
+        {add.phase === 'failed' && add.final !== true ? <Button onClick={hf.retryAdd}>{t('hf.add.retry')}</Button> : null}
         {onDone === undefined || add.phase !== 'added' ? null : (
           <Button variant="primary" onClick={onDone}>
             {t('hf.done.close')}

@@ -16,7 +16,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { JobId, JobSnapshot } from '../../api';
 import { DownloadResultSchema, SearchHitsSchema, type DownloadResult, type RepoHit, type SearchHits } from '../../api/huggingface';
 import { useApi, useAppState, useStore } from '../../app/AppContext';
-import { holderOf } from '../models/addModel';
+import { errorCodeOf, holderOf } from '../models/addModel';
 import { useRunAction, wordsOfRejection } from '../models/jobs';
 import { claimNextPart, readDownload, releaseClaim, rememberDownload } from '../models/downloadRecord';
 import { addDraft, blockOf, downloadsOf, fileHere, fileOf, isOnThisPc, isRunning, labelParts, registerDraft, repoOf, runningDownload, startFile, tooLarge, type PartDownload } from './model';
@@ -38,7 +38,16 @@ export type AddState =
   | { readonly phase: 'added'; readonly key: string; readonly name: string }
   /** The file is already the model of the card `key`: the library refused a second card for it. */
   | { readonly phase: 'taken'; readonly key: string; readonly name: string }
-  | { readonly phase: 'failed'; readonly words: string };
+  /** `final`: the refusal is the file's own (the pack tool refused it, the engine runs no such model): adding it again cannot help. */
+  | { readonly phase: 'failed'; readonly words: string; readonly final?: boolean };
+
+/** Refusals of the file itself, which a second add meets the same way. */
+const FINAL_ADD_CODES: ReadonlySet<string> = new Set(['strata_cannot_pack', 'strata_cannot_run']);
+
+/** Whether a refusal with `code` is the file's own, so that the panel offers no retry. */
+export function finalAdd(code: string | null | undefined): boolean {
+  return typeof code === 'string' && FINAL_ADD_CODES.has(code);
+}
 
 /** The download in view. `file` and `quant` are what it was asked for (empty for one picked up again). */
 export interface Run {
@@ -387,7 +396,7 @@ export function useHuggingFace({ onAdded, visible = true, engine = null }: Optio
       if (!outcome.ok) {
         const holder = holderOf(outcome.result);
         const name = product?.catalog.models.find((model) => model.key === holder)?.display_name ?? holder;
-        say(holder === null || name === null ? { phase: 'failed', words: outcome.words } : { phase: 'taken', key: holder, name });
+        say(holder === null || name === null ? { phase: 'failed', words: outcome.words, final: finalAdd(errorCodeOf(outcome.result)) } : { phase: 'taken', key: holder, name });
         return;
       }
       say({ phase: 'added', key: draft.key, name: draft.display_name });
@@ -404,7 +413,7 @@ export function useHuggingFace({ onAdded, visible = true, engine = null }: Optio
     if (run === null || result === null || run.add.phase !== 'waiting' || added.current.has(run.jobId) || (run.queue?.length ?? 0) > 0) return;
     added.current.add(run.jobId);
     if (result.added === null) {
-      say({ phase: 'failed', words: result.add_error ?? '' });
+      say({ phase: 'failed', words: result.add_error ?? '', final: finalAdd(result.add_error_code) });
       return;
     }
     say({ phase: 'added', key: result.added.key, name: result.added.name });

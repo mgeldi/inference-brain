@@ -203,6 +203,12 @@ export function folderGgufOf(result: unknown): string | null {
   return code === 'model_folder_holds_gguf' && typeof file === 'string' && file !== '' ? file : null;
 }
 
+/** The refusal code a failed action's result states (`error_code`), `null` where it states none. */
+export function errorCodeOf(result: unknown): string | null {
+  const { code } = codeOf(result);
+  return typeof code === 'string' ? code : null;
+}
+
 function codeOf(result: unknown): { readonly code: unknown; readonly model: unknown } {
   if (typeof result !== 'object' || result === null) return { code: null, model: null };
   return { code: Reflect.get(result, 'error_code'), model: Reflect.get(result, 'model') };
