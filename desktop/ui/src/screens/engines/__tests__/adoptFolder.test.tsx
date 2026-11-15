@@ -5,7 +5,7 @@ import { LocatedRuntimeSchema, type LocatedRuntime } from '../../../api/locate';
 import { locateRuntime } from '../../../api/fixtureEngines';
 import { I18nProvider } from '../../../i18n/react';
 import { createI18n } from '../../../i18n';
-import { AdoptFolder } from '../AdoptFolder';
+import { AdoptFolder, asksForFolder } from '../AdoptFolder';
 import { shownBelow, type Look } from '../useLocate';
 import { backendName } from '../words';
 
@@ -313,5 +313,15 @@ describe('the name of an engine in the adopt dialog', () => {
     );
     expect(html).toContain('No PolyStrata installation in this folder.');
     expect(html).not.toContain('polystrata');
+  });
+});
+
+describe('the request to choose the folder', () => {
+  it('stands only while no folder is chosen; a chosen folder that holds no engine is said by the warning under it', () => {
+    const base = { asked: true, missingProgram: true, looking: false };
+    expect(asksForFolder({ ...base, folder: null })).toBe(true);
+    expect(asksForFolder({ ...base, folder: 'C:/docs' })).toBe(false);
+    expect(asksForFolder({ ...base, looking: true, folder: null })).toBe(false);
+    expect(asksForFolder({ ...base, asked: false, folder: null })).toBe(false);
   });
 });

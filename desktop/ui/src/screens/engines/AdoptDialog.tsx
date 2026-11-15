@@ -19,7 +19,7 @@ import { Field, FieldMessage, Input } from '../../components/ui/Field';
 import { Icon } from '../../components/ui/Icon';
 import { Select, type SelectEntry } from '../../components/ui/Select';
 import { useI18n } from '../../i18n/react';
-import { AdoptFolder } from './AdoptFolder';
+import { AdoptFolder, asksForFolder } from './AdoptFolder';
 import type { Outcome } from './jobs';
 import { FAMILIES, type FamilyId } from './model';
 import { useLocator } from './useLocate';
@@ -301,7 +301,7 @@ export function AdoptDialog({ targets, backend, initialProgram = '', pinnedVersi
                 program={chosen.program}
                 choice={choice}
                 busy={busy}
-                missing={asked && missingProgram && !looking}
+                missing={asksForFolder({ asked, missingProgram, looking, folder })}
                 onChooseFolder={() => {
                   void chooseFolder();
                 }}

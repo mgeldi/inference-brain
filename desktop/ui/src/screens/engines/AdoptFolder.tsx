@@ -77,6 +77,16 @@ function Refused({ path, children }: { readonly path: string; readonly children:
   );
 }
 
+/**
+ * Whether the folder field says "choose the engine's folder": after "Adopt" was pressed with no program
+ * found and nothing being looked for, and only while no folder is chosen. With a folder chosen the
+ * warning under the field says why it holds no engine (a red "choose the folder" beside a chosen
+ * folder read as a contradiction, 2026-11-14).
+ */
+export function asksForFolder(args: { readonly asked: boolean; readonly missingProgram: boolean; readonly looking: boolean; readonly folder: string | null }): boolean {
+  return args.asked && args.missingProgram && !args.looking && args.folder === null;
+}
+
 export function AdoptFolder({ look, folder, engine, program, choice, busy, missing, onChooseFolder, onChooseFile, onChoose }: AdoptFolderProps) {
   const { t, tn } = useI18n();
   const id = useId();
