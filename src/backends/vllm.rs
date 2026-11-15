@@ -45,9 +45,19 @@ use std::path::{Path, PathBuf};
 
 /// The option vLLM reads its context from, and the adapter's default for it.
 const CONTEXT_FLAG: &str = "--max-model-len";
+/// The Windows start of `vllm serve` through the environment's Python. Its standard streams are a
+/// pipe in the code page of the PC (cp1252 here), where vLLM's progress bars (`█`) end in
+/// "--- Logging error --- UnicodeEncodeError" (build B acceptance): they are UTF-8 here, as the
+/// product reads them. `CUDA_HOME` points at the compiler triton ships.
 const WINDOWS_ENTRYPOINT: &str = r#"
 import os, sys
 from pathlib import Path
+
+for stream in (sys.stdout, sys.stderr):
+    try:
+        stream.reconfigure(encoding='utf-8', errors='replace')
+    except (AttributeError, ValueError):
+        pass
 
 cuda = Path(sys.executable).parent / 'Lib/site-packages/triton/backends/nvidia'
 if (cuda / 'bin/ptxas.exe').is_file():
@@ -324,4 +334,22 @@ fn build_command(
             .splice(..0, ["-I", "-c", WINDOWS_ENTRYPOINT].map(String::from));
     }
     Ok(command)
+}
+
+#[cfg(test)]
+mod entrypoint_tests {
+    use super::WINDOWS_ENTRYPOINT;
+
+    #[test]
+    fn the_windows_start_makes_both_streams_utf8_before_vllm_is_imported() {
+        // vLLM's progress bars print `█`; in the PC's code page they ended in "--- Logging error".
+        let reconfigure = WINDOWS_ENTRYPOINT
+            .find("stream.reconfigure(encoding='utf-8', errors='replace')")
+            .expect("the streams are reconfigured");
+        let import = WINDOWS_ENTRYPOINT
+            .find("from vllm.entrypoints.cli.main import main")
+            .expect("vLLM is started");
+        assert!(reconfigure < import);
+        assert!(WINDOWS_ENTRYPOINT.contains("for stream in (sys.stdout, sys.stderr):"));
+    }
 }

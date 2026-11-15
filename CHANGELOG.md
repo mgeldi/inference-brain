@@ -92,6 +92,8 @@ pin of `0.1.0`. Nothing below was run natively yet. Platforms and known issues a
   now returns to it as a roll back does (same folder, program and digests), without a download.
 - After a roll back the Engines row names the build it returned to: a kept revision keeps its name
   ("0.1.59 (cuda13)" stood over version 0.1.57).
+- vLLM on Windows writes its output as UTF-8: its progress bars ended in "--- Logging error ---
+  UnicodeEncodeError" in the code page of the PC.
 
 ## 0.1.0 (unreleased draft)
 
