@@ -735,6 +735,7 @@ fn the_view_names_every_key_alias_and_role() {
             "slot_admission",
             "slot_context",
             "slot_policy",
+            "vision",
             "worker_pool",
         ],
         "the row names the allowlist, and the allowlist is the row"

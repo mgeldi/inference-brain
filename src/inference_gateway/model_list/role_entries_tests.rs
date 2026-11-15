@@ -39,6 +39,7 @@ fn row(key: &str, id: &str, engine: BackendKind, context: u32, roles: &[&str]) -
         pin: false,
         worker_pool_tag: false,
         loaded: false,
+        vision: None,
         is_default: false,
     }
 }

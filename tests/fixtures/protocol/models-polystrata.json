@@ -31,6 +31,7 @@
       "hint": "Synthetic PolyStrata fixture",
       "traits": [],
       "capabilities": [],
+      "vision": false,
       "routing_status": "manual",
       "preferred_roles": [],
       "task_horizons": [],

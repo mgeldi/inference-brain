@@ -21,6 +21,7 @@ fn model(key: &str, fields: Value) -> ModelSummary {
         artifact_modified_ms: None,
         file_fault: None,
         fault_detail: None,
+        vision: None,
         files: Vec::new(),
         fields,
     }

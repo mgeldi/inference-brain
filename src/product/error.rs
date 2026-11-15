@@ -406,6 +406,12 @@ pub enum ProductError {
     )]
     CatalogChangedSincePreview { path: PathBuf },
 
+    // ---- the images switch
+    /// `ProductAction::SetVision`, whose action is in the wire contract ahead of its behaviour:
+    /// it changes nothing and says so.
+    #[error("switching images is not available yet; nothing was changed")]
+    VisionNotAvailable,
+
     // ---- a job holds to one catalog
     /// The catalog this change was made for is not the catalog the service edits now: its owner
     /// pointed the service at another file (the daemon was reloaded or replaced) after the change
@@ -675,6 +681,9 @@ impl ProductError {
                 "kept": KeptModel::list(kept),
             })),
             Self::NoModelsOnRuntime { .. } => Some(serde_json::json!({"error_code": "no_models"})),
+            Self::VisionNotAvailable => {
+                Some(serde_json::json!({"error_code": "vision_not_available"}))
+            }
             Self::ModelNeedsPreparing { .. }
             | Self::StrataCannotRun { .. }
             | Self::StrataCannotPack { .. } => self.preparing_result(),

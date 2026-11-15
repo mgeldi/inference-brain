@@ -353,6 +353,9 @@ def model_rows(native=False):
         row.update(parallel_slots=None, slot_context=None, artifact_bytes=None, offloads_weights=False,
                    vram_estimate_mib=None, effective_slots=None, slot_policy=None,
                    prompt_cache_enabled=False)
+        # Whether the default launch reads images: no row of the fixtures names a projector or a flag
+        # for it, so an engine that can be told to says `False`, and one that decides by the model `None`.
+        row["vision"] = None if kind in ("vllm", "freetoken") else False
         # The `fit` the control plane writes per row (T-09G): these rows publish no weights and no
         # estimate, so the verdict is `unknown` with no parts. The card the verdicts were judged
         # against stands once in the list (`fit_machine`, written with the roles below). Keys the
@@ -790,7 +793,7 @@ def dashboards():
     for row in old["models"]["models"]:
         row["performance_history"].pop("peak_vram_mib")
         row["performance_history"].pop("electricity")
-        for key in ("parallel_slots","slot_context","effective_slots","slot_policy","engine_family","artifact_bytes","offloads_weights","vram_estimate_mib","runtime_mode_profile","fit","prompt_cache_enabled"): row.pop(key)
+        for key in ("parallel_slots","slot_context","effective_slots","slot_policy","engine_family","artifact_bytes","offloads_weights","vram_estimate_mib","runtime_mode_profile","fit","prompt_cache_enabled","vision"): row.pop(key)
     result["old-daemon"]=old
     return {**{name+".json":data for name,data in result.items()},"telemetry-history.json":trace}
 

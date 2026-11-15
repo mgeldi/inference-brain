@@ -51,6 +51,7 @@ pub(crate) fn allow(action: &ProductAction) -> Result<(), DesktopError> {
         | ProductAction::SetModelEngine { .. }
         | ProductAction::MoveModels { .. }
         | ProductAction::SetDefaultModel { .. }
+        | ProductAction::SetVision { .. }
         | ProductAction::RemoveModel { .. }
         | ProductAction::ArchiveModel { .. }
         | ProductAction::ArchiveModels { .. }
@@ -104,6 +105,7 @@ pub(crate) fn writes_catalog(action: &ProductAction) -> bool {
         | ProductAction::SetModelEngine { .. }
         | ProductAction::MoveModels { .. }
         | ProductAction::SetDefaultModel { .. }
+        | ProductAction::SetVision { .. }
         | ProductAction::RemoveModel { .. }
         | ProductAction::ArchiveModel { .. }
         | ProductAction::ArchiveModels { .. }
@@ -183,6 +185,7 @@ pub(crate) fn writes_user_catalog(action: &ProductAction) -> bool {
         | ProductAction::SetModelEngine { .. }
         | ProductAction::MoveModels { .. }
         | ProductAction::SetDefaultModel { .. }
+        | ProductAction::SetVision { .. }
         | ProductAction::RemoveModel { .. }
         | ProductAction::ArchiveModel { .. }
         | ProductAction::ArchiveModels { .. }

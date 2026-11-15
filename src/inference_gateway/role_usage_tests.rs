@@ -70,6 +70,7 @@ fn gamma_row(loaded: bool) -> RoutingModel {
         engine: crate::backend_kind::BackendKind::LlamaCpp,
         worker_pool_tag: false,
         loaded,
+        vision: None,
         is_default: false,
     }
 }

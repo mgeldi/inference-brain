@@ -134,6 +134,7 @@
      "effective_slots": 1,
      "slot_policy": "split_evenly",
      "prompt_cache_enabled": false,
+     "vision": false,
      "fit": {
       "verdict": "gpu",
       "split": {
@@ -209,6 +210,7 @@
      "effective_slots": 1,
      "slot_policy": "split_evenly",
      "prompt_cache_enabled": false,
+     "vision": null,
      "fit": {
       "verdict": "unknown",
       "split": null
@@ -266,6 +268,7 @@
      "effective_slots": 1,
      "slot_policy": "split_evenly",
      "prompt_cache_enabled": false,
+     "vision": null,
      "fit": {
       "verdict": "unknown",
       "split": {
@@ -331,6 +334,7 @@
      "effective_slots": 1,
      "slot_policy": "split_evenly",
      "prompt_cache_enabled": false,
+     "vision": false,
      "fit": {
       "verdict": "system_memory",
       "split": {
@@ -397,6 +401,7 @@
      "effective_slots": 1,
      "slot_policy": "split_evenly",
      "prompt_cache_enabled": false,
+     "vision": false,
      "fit": {
       "verdict": "system_memory",
       "split": {
@@ -463,6 +468,7 @@
      "effective_slots": 1,
      "slot_policy": "split_evenly",
      "prompt_cache_enabled": false,
+     "vision": null,
      "fit": {
       "verdict": "does_not_fit",
       "split": {
@@ -526,6 +532,7 @@
      "effective_slots": 1,
      "slot_policy": "split_evenly",
      "prompt_cache_enabled": false,
+     "vision": false,
      "fit": {
       "verdict": "unknown",
       "split": null
@@ -583,6 +590,7 @@
      "effective_slots": 1,
      "slot_policy": "split_evenly",
      "prompt_cache_enabled": false,
+     "vision": null,
      "fit": {
       "verdict": "gpu",
       "split": {

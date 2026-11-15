@@ -118,3 +118,5 @@ mod registered_name_tests;
 mod storage_tests;
 #[cfg(test)]
 mod telemetry_support_tests;
+#[cfg(test)]
+mod vision_types_tests;

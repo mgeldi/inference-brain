@@ -175,6 +175,10 @@ class Rows:
             "hint": hint if hint is not None else "Synthetic model for the desktop fixtures.",
             "traits": ["moe"] if active_b else [],
             "capabilities": list(capabilities),
+            # Whether the default launch reads images, as the daemon reads it off the launch's plan: the
+            # fixture rows name no projector or flag, so an engine that can be told to says `False`, and
+            # one that decides by the model (vLLM, FreeToken) says nothing.
+            "vision": None if backend_kind in ("vllm", "freetoken") else False,
             "routing_status": "manual",
             "preferred_roles": [],
             "task_horizons": [],

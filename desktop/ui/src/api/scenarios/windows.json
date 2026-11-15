@@ -762,6 +762,7 @@
      "effective_slots": 1,
      "slot_policy": "split_evenly",
      "prompt_cache_enabled": false,
+     "vision": false,
      "fit": {
       "verdict": "system_memory",
       "split": {
@@ -839,6 +840,7 @@
      "effective_slots": 1,
      "slot_policy": "split_evenly",
      "prompt_cache_enabled": false,
+     "vision": false,
      "fit": {
       "verdict": "gpu",
       "split": {

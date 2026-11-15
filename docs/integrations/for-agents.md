@@ -18,6 +18,7 @@ Everything here is a summary with links. The binding rules are in
 | Chat | `POST /v1/chat/completions`, `"stream": true` for SSE. |
 | Which model is loaded | `GET /v1/models`: the first entry, and `"loaded": true`. |
 | Context limit of a model | `context_length` (also `context_window`, `meta.n_ctx`) of its entry. |
+| Whether a model reads images | `vision` of its entry: `true`, `false`, or `null` when the engine decides. |
 | Errors you act on | `error.code` and the `Retry-After` header. Never the sentence. |
 | Lifecycle (start, stop, switch on purpose) | The control socket or the `ib` CLI, not the port. |
 
@@ -47,7 +48,7 @@ another origin will not work.
    "loaded": true, "model_key": "big", "context_window": 262144, "context_length": 262144,
    "meta": {"n_ctx": 262144}, "aliases": ["big-alias"], "roles": ["big-role"],
    "parallel_slots": null, "slot_context": null, "effective_slots": null,
-   "slot_policy": null, "worker_pool": false, "slot_admission": "unbounded"}
+   "slot_policy": null, "worker_pool": false, "slot_admission": "unbounded", "vision": true}
 ]}
 ```
 
@@ -64,6 +65,10 @@ another origin will not work.
 - **A known model that is not loaded**: a switch (see below).
 - `engine` is one of `llama-cpp`, `vllm`, `ninfer`, `freetoken`, `strata`, `polystrata`, `edge0`.
   What the request accepts beyond chat completions depends on it.
+- `vision` says whether the model's launch reads images: `true` when it loads a picture reader,
+  `false` when it runs without one (it cannot read an image sent to it), and `null` when the engine
+  decides by the model whether it does and the port does not know. A client that sends images picks
+  an entry with `true`, and with `null` sends the image and reads the engine's answer.
 - The first entry is the model the port answers for right now. After a switch, read the list
   again.
 

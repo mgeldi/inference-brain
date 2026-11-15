@@ -155,6 +155,7 @@ fn gamma_row() -> RoutingModel {
         engine: crate::backend_kind::BackendKind::LlamaCpp,
         worker_pool_tag: false,
         loaded: false,
+        vision: None,
         is_default: false,
     }
 }

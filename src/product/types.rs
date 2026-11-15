@@ -27,6 +27,7 @@ use super::gpu_facts::{ComputeCap, DriverVersion};
 use super::pairs::{PairRecommendation, SetupProgress};
 use super::telemetry_support::RequestTelemetrySupport;
 use super::{HibernationEdit, TariffEdit};
+use crate::backend_kind::vision::VisionSwitch;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::path::PathBuf;
@@ -194,12 +195,64 @@ pub struct ModelSummary {
     /// the missing `member` for `member_missing`. Absent beside every other `file_fault`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub fault_detail: Option<Value>,
+    /// What the row's page needs to offer the images switch (`ProductAction::SetVision`): how the
+    /// engine turns images on, whether the model can read them and the reader "on" loads. Absent
+    /// where the service has not worked it out.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub vision: Option<VisionOffer>,
     /// The files on this PC an archive of the row deletes or keeps (`catalog::archive_files`):
     /// every shard of a split GGUF, and the work folders its arguments name in the model folder
     /// (`<key>.prepared`), each with its bytes. Empty for a folder artifact and a remote row.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub files: Vec<SummaryFile>,
     pub fields: Value,
+}
+
+/// How a model's engine turns images on, in the word a window reads (`VisionSwitch`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum VisionSwitchWord {
+    /// A picture-reader file of the row (`mmproj`), with a flag of the arguments beside it or
+    /// not: llama.cpp and Strata.
+    Projector,
+    /// One flag in the row's arguments, and the reader in the weights: NInfer.
+    Flag,
+    /// The engine decides by the model whether it reads images: no switch.
+    Own,
+    /// The engine reads no images: no switch.
+    None,
+}
+
+impl From<VisionSwitch> for VisionSwitchWord {
+    fn from(switch: VisionSwitch) -> Self {
+        match switch {
+            VisionSwitch::ProjectorKey { .. } | VisionSwitch::ProjectorAndFlag { .. } => {
+                Self::Projector
+            }
+            VisionSwitch::Flag { .. } => Self::Flag,
+            VisionSwitch::Own => Self::Own,
+            VisionSwitch::None => Self::None,
+        }
+    }
+}
+
+/// What the images switch of one model row stands on: the engine's way, what the model can do and
+/// the reader "on" loads.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct VisionOffer {
+    pub switch: VisionSwitchWord,
+    /// Whether the model reads images at all: `true`, `false`, or `None` when that is not known.
+    pub can: Option<bool>,
+    /// The picture reader "on" loads, when the row has one or one is known.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reader: Option<VisionReader>,
+}
+
+/// The picture-reader file of a row: its size when known, and whether it is on this PC.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct VisionReader {
+    pub bytes: Option<u64>,
+    pub here: bool,
 }
 
 /// One file of a row's model on this PC, as the catalog summary lists it for the archive dialog.
@@ -934,6 +987,16 @@ pub enum ProductAction {
     },
     SetDefaultModel {
         key: String,
+    },
+    /// Switch images on or off for one model row, as its engine turns them on (`VisionSwitch`):
+    /// "on" fetches the picture reader the row lacks, writes the row and nothing else is needed.
+    /// `file` is the reader the person chose. Until the service can do it, the action is refused
+    /// with `ProductError::VisionNotAvailable` and writes nothing.
+    SetVision {
+        key: String,
+        on: bool,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        file: Option<PathBuf>,
     },
     RemoveModel {
         key: String,

@@ -112,6 +112,7 @@ pub(super) fn family_row(key: &str, id: &str, serving: &str, default: &str) -> R
         engine: crate::backend_kind::BackendKind::LlamaCpp,
         worker_pool_tag: false,
         loaded: serving == key,
+        vision: None,
         is_default: default == key,
     }
 }
@@ -213,6 +214,7 @@ pub(super) fn alpha_row(loaded: bool) -> RoutingModel {
         engine: crate::backend_kind::BackendKind::LlamaCpp,
         worker_pool_tag: false,
         loaded,
+        vision: None,
         is_default: true,
     }
 }
@@ -238,6 +240,7 @@ pub(super) fn beta_row(loaded: bool) -> RoutingModel {
         engine: crate::backend_kind::BackendKind::LlamaCpp,
         worker_pool_tag: true,
         loaded,
+        vision: None,
         is_default: false,
     }
 }
@@ -1698,6 +1701,7 @@ fn view(key: &str, epoch: u64, version: u64) -> Arc<RoutingView> {
             engine: crate::backend_kind::BackendKind::LlamaCpp,
             worker_pool_tag: false,
             loaded: true,
+            vision: None,
             is_default: true,
         }],
     })

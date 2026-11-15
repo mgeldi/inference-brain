@@ -55,6 +55,7 @@ fn plain_row(key: &str, loaded: bool) -> RoutingModel {
         engine: crate::backend_kind::BackendKind::LlamaCpp,
         worker_pool_tag: false,
         loaded,
+        vision: None,
         is_default: false,
     }
 }

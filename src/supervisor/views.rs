@@ -747,6 +747,7 @@ impl Supervisor {
             hint: model.hint.clone(),
             traits: model.traits.clone(),
             capabilities: model.capabilities.clone(),
+            vision: plan.as_ref().ok().and_then(crate::launch::vision::reads),
             routing_status: model.routing_status.clone(),
             preferred_roles: model.preferred_roles.clone(),
             task_horizons: model.task_horizons.clone(),
@@ -930,6 +931,7 @@ impl Supervisor {
                 .map(|facts| facts.pin)
                 .unwrap_or_else(|| model.is_some_and(|model| slot_pin(model.backend_kind()))),
             worker_pool_tag: model.is_some_and(crate::model_slots::is_worker_pool_entry),
+            vision: row.vision,
             loaded: serving,
             is_default: launch.default == Some(row.key.as_str()),
         }

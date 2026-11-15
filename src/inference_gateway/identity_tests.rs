@@ -69,6 +69,7 @@ fn wake_target_view(epoch: u64) -> Arc<RoutingView> {
                 engine: crate::backend_kind::BackendKind::LlamaCpp,
                 worker_pool_tag: false,
                 loaded: false,
+                vision: None,
                 is_default: true,
             },
             RoutingModel {
@@ -87,6 +88,7 @@ fn wake_target_view(epoch: u64) -> Arc<RoutingView> {
                 engine: crate::backend_kind::BackendKind::LlamaCpp,
                 worker_pool_tag: false,
                 loaded: false,
+                vision: None,
                 is_default: false,
             },
         ],
@@ -502,6 +504,7 @@ fn gamma_row(loaded: bool) -> RoutingModel {
         engine: crate::backend_kind::BackendKind::LlamaCpp,
         worker_pool_tag: false,
         loaded,
+        vision: None,
         is_default: false,
     }
 }
@@ -526,6 +529,7 @@ fn delta_row() -> RoutingModel {
         engine: crate::backend_kind::BackendKind::LlamaCpp,
         worker_pool_tag: false,
         loaded: true,
+        vision: None,
         is_default: false,
     }
 }
@@ -594,7 +598,7 @@ fn row_of(body: &serde_json::Value, key: &str) -> serde_json::Value {
 /// The keys a public row has, and nothing else: the allowlist of T-042 and R-2, sorted as a test
 /// reads them. A key added to `PublicModelRow` is a failure here, so that the row a client reads
 /// is written down where the answer is checked.
-const PUBLIC_KEYS: [&str; 18] = [
+const PUBLIC_KEYS: [&str; 19] = [
     "aliases",
     "context_length",
     "context_window",
@@ -612,6 +616,7 @@ const PUBLIC_KEYS: [&str; 18] = [
     "slot_admission",
     "slot_context",
     "slot_policy",
+    "vision",
     "worker_pool",
 ];
 
@@ -676,7 +681,8 @@ fn the_model_list_is_the_gateways_rows_while_the_model_is_loaded() {
                 "effective_slots": 1,
                 "slot_policy": null,
                 "worker_pool": false,
-                "slot_admission": "count"
+                "slot_admission": "count",
+                "vision": null
             },
             {
                 "id": "served-beta",
@@ -696,7 +702,8 @@ fn the_model_list_is_the_gateways_rows_while_the_model_is_loaded() {
                 "effective_slots": 2,
                 "slot_policy": "split_evenly",
                 "worker_pool": true,
-                "slot_admission": "emulated"
+                "slot_admission": "emulated",
+                "vision": null
             },
             {
                 "id": "served-gamma",
@@ -716,7 +723,8 @@ fn the_model_list_is_the_gateways_rows_while_the_model_is_loaded() {
                 "effective_slots": null,
                 "slot_policy": null,
                 "worker_pool": false,
-                "slot_admission": "unbounded"
+                "slot_admission": "unbounded",
+                "vision": null
             }
         ]),
         "the list is the gateway's rows, in the catalog's order"
@@ -1438,6 +1446,7 @@ fn untagged_pool_row() -> RoutingModel {
         engine: crate::backend_kind::BackendKind::LlamaCpp,
         worker_pool_tag: false,
         loaded: false,
+        vision: None,
         is_default: false,
     }
 }

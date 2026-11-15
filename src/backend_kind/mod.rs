@@ -5,8 +5,8 @@
 //! installed build can do (`features`) and the knobs it exposes and the rules that tie them
 //! together (`knobs`; the rows of llama.cpp, NInfer, Strata and PolyStrata are in
 //! `llama_cpp_knobs`, `ninfer_knobs`, `strata_knobs` and `polystrata_knobs`) and what it declares
-//! for the choice of an engine on a machine (`profile`). Edge0's record is `edge0`, a table of its
-//! own beside the others.
+//! for the choice of an engine on a machine (`profile`) and how it turns images on (`vision`).
+//! Edge0's record is `edge0`, a table of its own beside the others.
 //!
 //! The fit of a row on the machine is a rule per engine, and the rules are data too:
 //! `fit_rules` declares which flag of each engine states which placement, and the rule with one
@@ -35,6 +35,7 @@ pub(crate) mod profile;
 mod sample;
 pub(crate) mod strata_knobs;
 pub(crate) mod telemetry;
+pub(crate) mod vision;
 
 #[cfg(test)]
 mod capability_flags_tests;
@@ -44,6 +45,8 @@ mod fit_rules_tests;
 mod slot_context_tests;
 #[cfg(test)]
 mod telemetry_tests;
+#[cfg(test)]
+mod vision_tests;
 
 pub use profile::{
     EngineProfile, GpuNeed, GpuVendor, ModelFormat, STRATA_PACK_FLAG, ThroughputFocus,

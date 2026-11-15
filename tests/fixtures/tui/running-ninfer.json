@@ -147,6 +147,7 @@
         "effective_slots": null,
         "slot_policy": null,
         "prompt_cache_enabled": false,
+        "vision": false,
         "fit": {
           "verdict": "unknown",
           "split": null
@@ -223,6 +224,7 @@
         "effective_slots": null,
         "slot_policy": null,
         "prompt_cache_enabled": false,
+        "vision": false,
         "fit": {
           "verdict": "unknown",
           "split": null
@@ -301,6 +303,7 @@
         "effective_slots": null,
         "slot_policy": null,
         "prompt_cache_enabled": false,
+        "vision": false,
         "fit": {
           "verdict": "unknown",
           "split": null
@@ -379,6 +382,7 @@
         "effective_slots": null,
         "slot_policy": null,
         "prompt_cache_enabled": false,
+        "vision": false,
         "fit": {
           "verdict": "unknown",
           "split": null
@@ -452,6 +456,7 @@
         "effective_slots": null,
         "slot_policy": null,
         "prompt_cache_enabled": false,
+        "vision": null,
         "fit": {
           "verdict": "unknown",
           "split": null
@@ -523,6 +528,7 @@
         "effective_slots": null,
         "slot_policy": null,
         "prompt_cache_enabled": false,
+        "vision": false,
         "fit": {
           "verdict": "unknown",
           "split": null
@@ -589,6 +595,7 @@
         "effective_slots": null,
         "slot_policy": null,
         "prompt_cache_enabled": false,
+        "vision": false,
         "fit": {
           "verdict": "unknown",
           "split": null
@@ -655,6 +662,7 @@
         "effective_slots": null,
         "slot_policy": null,
         "prompt_cache_enabled": false,
+        "vision": false,
         "fit": {
           "verdict": "unknown",
           "split": null

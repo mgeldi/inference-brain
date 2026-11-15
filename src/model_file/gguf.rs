@@ -38,9 +38,10 @@
 //!
 //! The chat template (`tokenizer.chat_template`) is a string of its own kind: **bounded**. A
 //! template of at most [`MAX_TEMPLATE_BYTES`] that is text is kept; a longer one is stepped over
-//! whole, so that one field never costs more than the bound in heap. It answers one question —
-//! [`GgufFacts::thinks`], whether the template asks the model to reason before it answers — and a
-//! template that cannot be read answers that with **unknown**, never with "does not think".
+//! whole, so that one field never costs more than the bound in heap. It answers two questions —
+//! [`GgufFacts::thinks`], whether the template asks the model to reason before it answers, and
+//! [`GgufFacts::reads_images`], whether it names an image part — and a template that cannot be read
+//! answers both with **unknown**, never with "does not think" or "does not read images".
 //!
 //! A per-layer array is stepped over **as it is read**, folded into the one number the rules ask
 //! of it (`LayerCounts`): its elements never sit in memory, so the array cap bounds the bytes the
@@ -89,6 +90,19 @@ const THINK_SWITCH: &str = "enable_thinking";
 /// reasons in before its answer, and the level a request sets.
 const HARMONY_BLOCK: &str = "<|channel|>analysis";
 const HARMONY_SWITCH: &str = "reasoning_effort";
+/// The words of a chat template that name an image: the part a message carries (`'image'`,
+/// `"image"`, `image_url`) and the token that stands for one in the prompt (`<image>`, `<|image`,
+/// `[IMG]`, `<start_of_image>`, `<|vision_start|>`). A text-only template names none of them.
+const IMAGE_WORDS: [&str; 8] = [
+    "'image'",
+    "\"image\"",
+    "image_url",
+    "<image>",
+    "<|image",
+    "[IMG]",
+    "<start_of_image>",
+    "<|vision_start|>",
+];
 /// The most tensors a header may state.
 pub(crate) const MAX_TENSORS: u64 = 1024 * 1024;
 /// The most dimensions one tensor-info record may state (ggml's own maximum is 4). A `usize`,
@@ -430,6 +444,15 @@ impl GgufFacts {
                 .iter()
                 .any(|words| template.contains(words)),
         )
+    }
+
+    /// Whether the model reads images, as its own chat template says: `Some(true)` when the
+    /// template names an image part or token, `Some(false)` when a template was read and names
+    /// none. `None` is **unknown**, for the same files as [`Self::thinks`]: a model file that states
+    /// no template, or none the reader keeps, is never "does not read images".
+    pub(crate) fn reads_images(&self) -> Option<bool> {
+        let template = self.chat_template.as_deref()?;
+        Some(IMAGE_WORDS.iter().any(|word| template.contains(word)))
     }
 }
 

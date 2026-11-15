@@ -6,7 +6,7 @@
 //! view's facts by [`PublicModelRow::of`] and [`PublicModelRow::listed_as`]. Start at
 //! [`own_route`], the port's two answers: [`answer`] and [`document`].
 //!
-//! The eighteen keys of a row are the public contract, and the row is **derived**, never written:
+//! The nineteen keys of a row are the public contract, and the row is **derived**, never written:
 //! the six private keys of a catalog row (`local_path`, `file`, `backend_program`, `hint`,
 //! `performance_history`, `model_ref`) have no field to be written into, so no answer of this port
 //! carries a path, a program, a file, a hint, a history or a remote reference (R-2).
@@ -17,7 +17,8 @@
 //! was loaded (`created`, the same number in every row of one publish), with
 //! `worker_pool` derived from the catalog's pool token **and** those slot facts (R-10) and
 //! `slot_admission` from the same facts, the backend's `pin` declaration and the count the launch
-//! **states** (R-9); the token's own word `swarm` is left in the catalog.
+//! **states** (R-9), and `vision` from whether the launch loads a reader (`null` where the engine
+//! decides by the model); the token's own word `swarm` is left in the catalog.
 //! `owned_by` is the product's word on every row, for every engine.
 //!
 //! The list is the same rows a refused name is answered with ([`rows`], the `data` of the 404 in
@@ -192,6 +193,9 @@ mod contract_tests;
 mod role_entries_tests;
 
 #[cfg(test)]
+mod vision_row_tests;
+
+#[cfg(test)]
 mod tests {
     use super::*;
     use crate::protocol::routing::{ModelRole, RoutingModel};
@@ -292,6 +296,7 @@ mod tests {
                     engine: crate::backend_kind::BackendKind::LlamaCpp,
                     worker_pool_tag: true,
                     loaded: true,
+                    vision: None,
                     is_default: false,
                 },
                 RoutingModel {
@@ -310,6 +315,7 @@ mod tests {
                     engine: crate::backend_kind::BackendKind::LlamaCpp,
                     worker_pool_tag: false,
                     loaded: false,
+                    vision: None,
                     is_default: true,
                 },
             ],

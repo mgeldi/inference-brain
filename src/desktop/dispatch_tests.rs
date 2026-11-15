@@ -186,6 +186,12 @@ fn another_credential_and_the_everyday_actions_stay_open() {
             settings: json!({}),
         },
         ProductAction::SetDefaultModel { key: "m".into() },
+        // The model page's images switch.
+        ProductAction::SetVision {
+            key: "m".into(),
+            on: true,
+            file: None,
+        },
         // EN5: the Engines screen moves every model of one build onto another.
         ProductAction::MoveModels {
             from: "a".into(),
@@ -359,6 +365,11 @@ fn the_actions_that_rewrite_the_catalog_are_the_ones_that_end_in_a_catalog_save(
             catalog_revision: None,
         }),
         ProductAction::SetDefaultModel { key: "m".into() },
+        ProductAction::SetVision {
+            key: "m".into(),
+            on: false,
+            file: None,
+        },
         ProductAction::MoveModels {
             from: "a".into(),
             to: "b".into(),

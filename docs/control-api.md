@@ -512,6 +512,23 @@ header is read with the rest of the row's artifact figures, once per version of 
 size and modified time; every shard of a split GGUF), so the dashboard's polling never opens the
 file again. The field is new; a client reads a daemon without it as unknown.
 
+## Images in the model rows
+
+Each row of `GET /models` carries `vision`: whether the launch the row gets with the default preset
+reads images. The daemon reads it off the plan of that launch (what `ib dry-run` prints), by what
+the row's engine declares it can be told to do, so a row's own `capabilities` words and its
+arguments are not read for it.
+
+| `vision` | Meaning |
+| --- | --- |
+| `true` | The launch loads a picture reader: a projector file the command names (`--mmproj` on llama.cpp, or Strata's `--vision` with its projector), or the flag of an engine whose reader is in its weights (NInfer's `--vision`). A projector kept in system memory (`--no-mmproj-offload`) still reads images. |
+| `false` | The engine can be told to read images and the launch does not (no projector, the typed `vision.projector` off, no `--vision`), or the engine reads no images (PolyStrata). |
+| `null` | The engine decides by the model whether it reads images and the launch has no word in it (vLLM, FreeToken, Edge0), or the row's launch does not resolve. |
+
+The key is always there, `null` included. The public model list states the same word
+([the gateway's own model list](#the-gateways-own-model-list)). The field is new; a client reads a
+daemon without it as `null`.
+
 ## Offloading and the VRAM estimate in the model rows
 
 Two fields of a `GET /models` row describe the launch the entry gets with the default preset.
@@ -2084,6 +2101,7 @@ row's own served id.
 | `slot_policy` | `split_evenly`, `shared_pool` or `replicated`; `null` for an engine that does not divide its context. |
 | `worker_pool` | Whether this launch is a worker pool, **derived** from two facts that must both hold: the catalog's `swarm` token on the entry, and a stated count of 2 or more slots (`effective_slots`). The token keeps its spelling in the catalog and is never a key, a value, or a word of this port's answer. A row tagged `swarm` whose launch runs one slot claims nothing; an untagged row claims nothing, and that includes the llama.cpp row that names no `-np` and runs the engine's default of four slots, which is an ordinary model of one server. The rows marked here are the rows `doctor` holds to the worker-pool rules. |
 | `slot_admission` | How this port admits parallel streams to the launch's slots, **derived** from the facts above (`pinned`, `count`, `emulated`, `unbounded`; R-9). `pinned` is the backend's `pin` declaration **and** a stated `parallel_slots` of two or more: the port numbers the slots and writes `id_slot` into a request that named none, `-1` or `null`. `count` is every other launch with a count to admit by — a stated one slot, a count that is the engine's own default, or a backend with no `pin` declaration — admitted by number with its bodies left alone. `emulated` is a pool whose unequal slots the gateway's quota of 4 stands in for. `unbounded` is a launch that names no count, where the port names no capacity. The number behind the word is `parallel_slots` for a pinned launch and `effective_slots` for the rest, capped by the quota for a pool and by the port's 256 connections. |
+| `vision` | Whether the model's launch reads images: `true` when it loads a picture reader, `false` when it does not (an engine that can be told to read images and a launch that does not, or an engine that reads none), `null` when the engine decides by the model whether it does and the port does not know. The same word as the `vision` of the row of `GET /models`, and a role's entry states the word of the row it routes to. |
 
 An entry looks like this (a model that runs, one that does not, and the role of the first):
 
@@ -2094,19 +2112,19 @@ An entry looks like this (a model that runs, one that does not, and the role of 
    "context_window": 262144, "context_length": 262144, "meta": {"n_ctx": 262144},
    "aliases": ["big-alias"], "roles": ["big-role"],
    "parallel_slots": null, "slot_context": null, "effective_slots": null, "slot_policy": null,
-   "worker_pool": false, "slot_admission": "unbounded"},
+   "worker_pool": false, "slot_admission": "unbounded", "vision": true},
   {"id": "served-mid", "object": "model", "created": 1700000000, "owned_by": "inference-brain",
    "engine": "llama-cpp", "loaded": false, "model_key": "mid",
    "context_window": 32768, "context_length": 32768, "meta": {"n_ctx": 32768},
    "aliases": ["mid-alias"], "roles": ["mid-role"],
    "parallel_slots": null, "slot_context": null, "effective_slots": null, "slot_policy": null,
-   "worker_pool": false, "slot_admission": "unbounded"},
+   "worker_pool": false, "slot_admission": "unbounded", "vision": false},
   {"id": "big-role", "object": "model", "created": 1700000000, "owned_by": "inference-brain",
    "engine": "strata", "loaded": true, "model_key": "big",
    "context_window": 262144, "context_length": 262144, "meta": {"n_ctx": 262144},
    "aliases": ["big-alias"], "roles": ["big-role"],
    "parallel_slots": null, "slot_context": null, "effective_slots": null, "slot_policy": null,
-   "worker_pool": false, "slot_admission": "unbounded"}
+   "worker_pool": false, "slot_admission": "unbounded", "vision": true}
 ]}
 ```
 

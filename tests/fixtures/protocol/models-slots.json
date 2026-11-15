@@ -31,6 +31,7 @@
       "hint": "Synthetic worker-pool fixture",
       "traits": [],
       "capabilities": [],
+      "vision": false,
       "routing_status": "manual",
       "preferred_roles": [
         "swarm"
@@ -90,6 +91,7 @@
       "hint": "Synthetic worker-pool fixture",
       "traits": [],
       "capabilities": [],
+      "vision": false,
       "routing_status": "manual",
       "preferred_roles": [
         "swarm"
@@ -149,6 +151,7 @@
       "hint": "Synthetic single-slot fixture",
       "traits": [],
       "capabilities": [],
+      "vision": null,
       "routing_status": "manual",
       "preferred_roles": [],
       "task_horizons": [],
@@ -204,6 +207,7 @@
       "hint": "Synthetic worker-pool fixture",
       "traits": [],
       "capabilities": [],
+      "vision": false,
       "routing_status": "manual",
       "preferred_roles": [
         "swarm"

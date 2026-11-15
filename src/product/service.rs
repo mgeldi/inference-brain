@@ -1225,6 +1225,12 @@ fn action_label(action: &ProductAction) -> String {
             format!("Move the models of runtime {from} to runtime {to}")
         }
         ProductAction::SetDefaultModel { key } => format!("Set default model {key}"),
+        ProductAction::SetVision { key, on, .. } => {
+            format!(
+                "Switch images {} for model {key}",
+                if *on { "on" } else { "off" }
+            )
+        }
         ProductAction::RemoveModel { key, .. } => format!("Remove model {key}"),
         ProductAction::ArchiveModel { key, .. } => format!("Archive model {key}"),
         ProductAction::ArchiveModels { keys } => {
@@ -1926,6 +1932,9 @@ mod tariff_tests;
 
 #[cfg(test)]
 mod refusal_tests;
+
+#[cfg(test)]
+mod set_vision_tests;
 
 #[cfg(all(test, unix))]
 mod refusal_wire_tests;

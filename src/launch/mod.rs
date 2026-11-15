@@ -6,8 +6,8 @@
 //! the rules that are judged over a fact of the model file (`file_rules`), and what a launch that
 //! has never run is expected to cost the card: the VRAM estimate (`estimate`), the cache types it
 //! states (`kv_precision`), the dimensions of the model's cache (`kv_shape`) and the bytes the two
-//! make (`kv_size`), the projector its card holds (`projector`) and the ceiling of the model it
-//! loads (`max_context`).
+//! make (`kv_size`), the projector its card holds (`projector`), whether it reads images at all
+//! (`vision`) and the ceiling of the model it loads (`max_context`).
 //! A leaf of the catalog, of the backend adapters and of the gateway's wire edit: it names
 //! `backend_kind`, `model_file` and the catalog's error type, and `json_keys` names nothing at
 //! all.
@@ -32,6 +32,7 @@ mod reasoning_cells;
 pub(crate) mod resolve;
 pub(crate) mod slots;
 mod types;
+pub(crate) mod vision;
 
 #[cfg(test)]
 mod file_rules_tests;
@@ -47,6 +48,8 @@ mod lift_fields_tests;
 mod lift_tests;
 #[cfg(test)]
 mod resolve_tests;
+#[cfg(test)]
+mod vision_tests;
 
 pub(crate) use error::{ArgSource, LaunchError, SERVER_INT_MAX};
 pub(crate) use types::{LaunchCommand, LaunchRequest};

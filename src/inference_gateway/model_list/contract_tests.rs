@@ -19,11 +19,17 @@ use crate::protocol::routing::{ModelRole, RoutingModel, RoutingView};
 use serde_json::{Value, json};
 
 /// The second the catalog of the fixture view was loaded.
-const CREATED: u64 = 1_700_000_000;
+pub(super) const CREATED: u64 = 1_700_000_000;
 
 /// One routable row of a fixture catalog: a model of `engine` that reports under `id`, with the
 /// context its entry states.
-fn member(key: &str, id: &str, engine: BackendKind, context: u32, loaded: bool) -> RoutingModel {
+pub(super) fn member(
+    key: &str,
+    id: &str,
+    engine: BackendKind,
+    context: u32,
+    loaded: bool,
+) -> RoutingModel {
     RoutingModel {
         key: key.to_owned(),
         aliases: vec![format!("{key}-alias")],
@@ -40,6 +46,7 @@ fn member(key: &str, id: &str, engine: BackendKind, context: u32, loaded: bool) 
         pin: false,
         worker_pool_tag: false,
         loaded,
+        vision: None,
         is_default: false,
     }
 }
@@ -87,7 +94,8 @@ fn entry(key: &str, id: &str, engine: &str, context: u32, loaded: bool) -> Value
         "effective_slots": null,
         "slot_policy": null,
         "worker_pool": false,
-        "slot_admission": "unbounded"
+        "slot_admission": "unbounded",
+        "vision": null
     })
 }
 

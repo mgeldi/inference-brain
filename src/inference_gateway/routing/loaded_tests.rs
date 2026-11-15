@@ -27,6 +27,7 @@ fn row(key: &str, served: &str, loaded: bool) -> RoutingModel {
         pin: false,
         worker_pool_tag: false,
         loaded,
+        vision: None,
         is_default: false,
     }
 }

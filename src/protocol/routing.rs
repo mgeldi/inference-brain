@@ -12,7 +12,7 @@
 //! which is the privacy rule: `local_path`, `file`, `backend_program`, `hint`,
 //! `performance_history` and `model_ref` are not fields, and no code writes them here. The row is
 //! **derived** from a [`RoutingModel`] ([`RoutingModel::public`]) and never written field by field,
-//! which is what makes that rule structural rather than a filter. Its eighteen keys are the public
+//! which is what makes that rule structural rather than a filter. Its nineteen keys are the public
 //! contract of `GET /v1/models`, of the document of one model (`GET /v1/models/{id}`) and
 //! of the list beside a refused name: the id a client sends,
 //! `object`, `created`, `owned_by`, the catalog key, the context (`context_window`, mirrored as
@@ -22,7 +22,8 @@
 //! `slot_policy`), the derived ability `worker_pool`, which is the catalog's pool token **and** a
 //! stated count of two slots or more (R-10), and the derived shape `slot_admission`, which says how
 //! the port admits parallel streams to those slots — `pinned`, `count`, `emulated` for a pool whose
-//! unequal slots the gateway's quota stands in for, or `unbounded` (R-9).
+//! unequal slots the gateway's quota stands in for, or `unbounded` (R-9) — and `vision`, whether
+//! the launch reads images (`true`, `false`, or `null` for an engine that decides by the model).
 //!
 //! The two types of the routed switch live here for the same reason: [`SwitchTarget`] is what a
 //! request asks the host to do, [`SwitchAnswer`] is the host's answer before any client
@@ -321,6 +322,10 @@ pub(crate) struct RoutingModel {
     pub(crate) worker_pool_tag: bool,
     /// Whether this is the model the daemon runs.
     pub(crate) loaded: bool,
+    /// Whether the default launch of this model reads images, as `/models` states it for the row
+    /// (`ModelRowDto::vision`): the `vision` of the public row. `None` is "the engine decides by
+    /// the model, not known here".
+    pub(crate) vision: Option<bool>,
     /// Whether this is the catalog's default model.
     pub(crate) is_default: bool,
 }
@@ -504,6 +509,10 @@ pub(crate) struct PublicModelRow {
     /// for a launch that states no count, where the port names no capacity at all. The number
     /// behind the word is `effective_slots`, capped by the gateway's quota for a pool.
     pub slot_admission: String,
+    /// Whether the model's launch reads images: `true` for a launch that loads a reader, `false`
+    /// for one that does not (it cannot read an image sent to it), `null` when the engine decides
+    /// by the model whether it does and the port does not know.
+    pub vision: Option<bool>,
 }
 
 impl PublicModelRow {
@@ -541,6 +550,7 @@ impl PublicModelRow {
             slot_policy: model.slot_policy.clone(),
             worker_pool: model.is_worker_pool(),
             slot_admission: model.slot_admission().as_str().to_owned(),
+            vision: model.vision,
         }
     }
 }

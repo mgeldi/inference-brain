@@ -324,6 +324,12 @@ pub(crate) struct ModelRowDto {
     pub traits: Vec<String>,
     #[serde(deserialize_with = "null_default")]
     pub capabilities: Vec<String>,
+    /// Whether the default launch reads images (`launch::vision::reads`): `true` when its command
+    /// loads a reader (the projector of llama.cpp and Strata, the flag of NInfer), `false` when
+    /// the engine can be told to and the launch does not, or the engine reads no images, and
+    /// `null` when the engine decides by the model whether it does, and for a row whose launch
+    /// does not resolve. The key is always there; a client of an older daemon reads it as `null`.
+    pub vision: Option<bool>,
     #[serde(deserialize_with = "null_default")]
     pub routing_status: String,
     #[serde(deserialize_with = "null_default")]

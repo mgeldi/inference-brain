@@ -76,6 +76,7 @@ impl ProductService {
             ProductAction::SetModelEngine { key, runtime } => self.set_engine(pin, &key, &runtime),
             ProductAction::MoveModels { from, to } => self.move_models(pin, &from, &to),
             ProductAction::SetDefaultModel { key } => self.set_default_model(pin, &key),
+            ProductAction::SetVision { .. } => Err(ProductError::VisionNotAvailable),
             ProductAction::RemoveModel {
                 key,
                 delete_artifact,

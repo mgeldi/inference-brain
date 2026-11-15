@@ -148,7 +148,7 @@ each **role** is an entry of its own: the role's name as `id`, with the context,
 `engine` of the row the role routes to, so a role of any member of such a family is listed. Each row
 carries `id`, `object`, `created`, `owned_by`, `engine`, `loaded`, `model_key`,
 `context_window`, `context_length`, `meta`, `aliases`, `roles`, `parallel_slots`,
-`slot_context`, `effective_slots`, `slot_policy`, `worker_pool` and `slot_admission`. What a
+`slot_context`, `effective_slots`, `slot_policy`, `worker_pool`, `slot_admission` and `vision`. What a
 chat client uses from it:
 
 | Key | Use it for |
@@ -158,6 +158,7 @@ chat client uses from it:
 | `context_window`, `context_length`, `meta.n_ctx` | The context the catalog states, under the three names clients read it by (OpenAI-style `context_length`, llama.cpp-style `meta.n_ctx`): the budget a client plans a prompt against. It is the context the launch is asked for; a `-c` a preset or a mode adds is not reflected. |
 | `loaded` | Whether this is the model the daemon runs now. A client that wants to avoid waking a model picks the loaded one; sending any other id loads it. As new as the list's publish: after a switch, read the list again. |
 | `engine` | The engine that runs the model: `llama-cpp`, `vllm`, `ninfer`, `freetoken`, `strata` or `polystrata`. |
+| `vision` | Whether the model's launch reads images: `true`, `false`, or `null` when the engine decides by the model and the port does not know. A client that sends images picks a model with `true`. |
 | `created` | The second the daemon **loaded the catalog** these rows come from: the same number in every row of an answer and across requests, moved by a catalog reload — and by the start that loads it — and by nothing else, a switch included. It is not a file time and it names no machine. |
 | `owned_by` | Always `inference-brain`, whatever the engine: the port answers for the model, not for an artifact. The engine is `engine`. |
 | `slot_admission`, `effective_slots` | How many requests one launch runs at once, and what an `id_slot` you send is worth. For the model that serves these are the facts of the **running launch** — a switch moves them and `created` does not, so the list is the read that follows one. A chat client with one user at a time ignores both; see [slots and `id_slot`](#slots-and-id_slot). |

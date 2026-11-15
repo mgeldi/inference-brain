@@ -36,6 +36,7 @@ use super::strata_knobs::{
     POLY_VARIANT, STRATA_FEATURES, STRATA_KNOBS, STRATA_KV_TYPES, STRATA_QUALIFIED_VERSIONS,
     STRATA_RESERVED, STRATA_RULES,
 };
+use super::vision::VisionSwitch;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) struct HttpReadiness {
@@ -311,6 +312,9 @@ pub struct BackendCapabilities {
     /// `launcher::validate_launch` before the running model is stopped
     /// (`launcher::inspect`). `None` for an engine that offers none.
     pub(crate) inspect: Option<&'static super::edge0::InspectCheck>,
+    /// How the engine turns images on: the projector file of the row, a flag of its arguments,
+    /// nothing the launch can say, or no images at all (`backend_kind::vision`).
+    pub(crate) vision: VisionSwitch,
 }
 
 impl BackendCapabilities {
@@ -410,6 +414,9 @@ const LLAMA_CPP_CAPABILITIES: BackendCapabilities = BackendCapabilities {
     profile: LLAMA_CPP_PROFILE,
     kernel_jit: None,
     inspect: None,
+    vision: VisionSwitch::ProjectorKey {
+        prefer: &["F16", "BF16"],
+    },
 };
 
 /// The lines `llama-server` writes when it is up, and the longest a start may take: a large model
@@ -496,6 +503,7 @@ const VLLM_CAPABILITIES: BackendCapabilities = BackendCapabilities {
     profile: VLLM_PROFILE,
     kernel_jit: None,
     inspect: None,
+    vision: VisionSwitch::Own,
 };
 
 /// The vLLM options that are knobs. vLLM's argument parser reads `_` for `-` in a long option, so
@@ -634,6 +642,7 @@ const NINFER_CAPABILITIES: BackendCapabilities = BackendCapabilities {
     profile: NINFER_PROFILE,
     kernel_jit: None,
     inspect: None,
+    vision: VisionSwitch::Flag { flag: "--vision" },
 };
 
 /// The request-log schemas NInfer's performance session reads, a union of the numbers the engine
@@ -711,6 +720,7 @@ const FREETOKEN_CAPABILITIES: BackendCapabilities = BackendCapabilities {
     profile: FREETOKEN_PROFILE,
     kernel_jit: Some(&FREETOKEN_JIT),
     inspect: None,
+    vision: VisionSwitch::Own,
 };
 
 /// The FreeToken options that are knobs, as its `argparse` CLI reads them (0.1.3): `--flag value`
@@ -862,6 +872,10 @@ const STRATA_CAPABILITIES: BackendCapabilities = BackendCapabilities {
     profile: STRATA_PROFILE,
     kernel_jit: None,
     inspect: None,
+    vision: VisionSwitch::ProjectorAndFlag {
+        flag: "--vision",
+        prefer: &["BF16", "F16"],
+    },
 };
 
 pub(super) static STRATA_SPEC: EngineSpec = EngineSpec {
@@ -952,6 +966,7 @@ const POLYSTRATA_CAPABILITIES: BackendCapabilities = BackendCapabilities {
     profile: POLYSTRATA_PROFILE,
     kernel_jit: None,
     inspect: None,
+    vision: VisionSwitch::None,
 };
 
 /// PolyStrata keeps its own wire and catalog id and runs as the `poly` variant of the Strata family.

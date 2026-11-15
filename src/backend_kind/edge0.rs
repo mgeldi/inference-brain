@@ -38,6 +38,7 @@ use super::fit_rules::{FitRule, FolderRule, PleIo};
 use super::knobs::{Knob, KnobDecl, KvEngineRules, ValueRule};
 use super::profile::{EngineProfile, GpuNeed, GpuVendor, ModelFormat, ThroughputFocus};
 use super::telemetry::TelemetryStrategy;
+use super::vision::VisionSwitch;
 
 /// The files of a released model folder that every configuration needs, as
 /// `edge0-infer/docs/edge0-145b.md` ("Model directory") lists them. The D/U projection file
@@ -195,6 +196,7 @@ const EDGE0_CAPABILITIES: BackendCapabilities = BackendCapabilities {
     profile: EDGE0_PROFILE,
     kernel_jit: None,
     inspect: Some(&EDGE0_INSPECT),
+    vision: VisionSwitch::Own,
 };
 
 /// The one option of `serve` that is a knob: the card (`cuda` or `cuda:<n>`, the default `cuda:0`).

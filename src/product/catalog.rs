@@ -583,6 +583,7 @@ fn model_summary(row: &toml::Value, model_dir: &Path) -> ModelSummary {
         artifact_modified_ms: artifact_modified_ms(&resolved),
         file_fault,
         fault_detail: setup,
+        vision: None,
         files,
         fields,
     }
