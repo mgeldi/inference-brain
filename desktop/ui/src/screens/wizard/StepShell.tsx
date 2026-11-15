@@ -13,19 +13,26 @@ import { cn } from '../../lib/cn';
 import { useI18n } from '../../i18n/react';
 import { OPTIONAL_STEPS, STEPS, indexOfStep, type StepId } from './steps';
 
-export interface Primary {
+interface PrimaryAction {
   readonly label: string;
   readonly onClick: () => void;
-  readonly disabled?: boolean;
   readonly busy?: boolean;
   /** `secondary` is the loading step's "continue in the background": nothing is finished yet. */
   readonly variant?: 'primary' | 'secondary';
   /** The arrow after the label; the last step has none. */
   readonly arrow?: boolean;
-  /** Why the action is off, said beside it. */
-  readonly reason?: string;
   /** A second way on, beside the primary action (the engine step's "Install … instead"). */
   readonly alternative?: { readonly label: string; readonly onClick: () => void; readonly disabled?: boolean };
+}
+
+/** On, or off with the reason said beside it: an off button never stands without its reason. */
+export type PrimaryState = { readonly disabled?: false; readonly reason?: undefined } | { readonly disabled: true; readonly reason: string };
+
+export type Primary = PrimaryAction & PrimaryState;
+
+/** The state of a primary action: off with `reason` where there is one, on where it is `null`. */
+export function offBecause(reason: string | null): PrimaryState {
+  return reason === null ? {} : { disabled: true, reason };
 }
 
 interface StepShellProps {
@@ -127,7 +134,7 @@ export function StepShell({ step, onGo, onBack, primary, children, backDisabled 
         {step === 'recommend' ? null : <span className="text-xs text-fg-3">{t('wizard.stepOf', { step: indexOfStep(step) + 1, total: STEPS.length })}</span>}
         <span className="grow" />
         {primary.reason === undefined ? null : (
-          <span id="wizard-reason" className="max-w-[44ch] text-right text-xs text-fg-3 max-[959px]:hidden">
+          <span id="wizard-reason" title={primary.reason} className="line-clamp-3 max-w-[44ch] text-right text-xs text-fg-3 max-[959px]:max-w-[24ch]">
             {primary.reason}
           </span>
         )}

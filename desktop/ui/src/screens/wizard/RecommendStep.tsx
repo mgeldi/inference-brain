@@ -23,7 +23,7 @@ import { judgedWords } from './pairWords';
 import { RecommendSetup } from './RecommendSetup';
 import { ByHand, Notes, NothingFits, PcLine, Purposes } from './RecommendParts';
 import { setupViewOf } from './setupJob';
-import { StepHead, StepShell, type Primary } from './StepShell';
+import { offBecause, StepHead, StepShell, type Primary } from './StepShell';
 import { usePlanBuild } from './usePlanBuild';
 
 /** Step two: the recommended model and engine, or the setup that is under way. */
@@ -90,9 +90,8 @@ function RecommendChoice({ product, nav }: { readonly product: ProductSnapshot; 
       : {
           label: t('wizard.recommend.setUp'),
           onClick: setUp,
-          disabled: choice.disabled,
           busy: starting,
-          reason: choice.reason === null ? undefined : t(REASON[choice.reason]),
+          ...offBecause(choice.reason === null ? null : t(REASON[choice.reason])),
           alternative: { label: t('wizard.recommend.chooseManually'), onClick: manually, disabled: starting },
         };
 

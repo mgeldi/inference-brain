@@ -18,7 +18,7 @@ import { useModelDetail } from '../model-detail/useModelDetail';
 import type { Nav } from './nav';
 import { WaitFailure } from './WaitFailure';
 import { useWaitLimit } from './waitLimit';
-import { StepHead, StepShell } from './StepShell';
+import { offBecause, StepHead, StepShell } from './StepShell';
 
 function Body({ row, nav }: { readonly row: ModelRow; readonly nav: Nav }) {
   const { t } = useI18n();
@@ -55,11 +55,10 @@ function Body({ row, nav }: { readonly row: ModelRow; readonly nav: Nav }) {
       primary={{
         label: t('wizard.memory.start'),
         busy,
-        disabled: off,
         onClick: () => {
           void begin();
         },
-        ...(verdict === 'nofit' ? { reason: t('wizard.memory.nofit') } : {}),
+        ...offBecause(off ? (verdict === 'nofit' ? t('wizard.memory.nofit') : t('wizard.memory.waiting')) : null),
       }}
     >
       <StepHead title={t('wizard.memory.title')} lead={t('wizard.memory.lead')} />

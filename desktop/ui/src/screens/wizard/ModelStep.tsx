@@ -43,7 +43,7 @@ import { engineOffers, requestOf } from './pairs';
 import { backendName } from './engineWords';
 import { EnginePairs } from './EnginePairs';
 import { GGUF, pickFor, unreadingEngine, type PickKind } from './readers';
-import { StepHead, StepShell } from './StepShell';
+import { offBecause, StepHead, StepShell } from './StepShell';
 import { useSuggestions } from './useWizardData';
 import { WaitFailure } from './WaitFailure';
 import { useWaitLimit } from './waitLimit';
@@ -361,13 +361,12 @@ export function ModelStep({ product, nav }: { readonly product: ProductSnapshot;
       onBack={nav.back}
       primary={{
         label: t('wizard.model.take'),
-        disabled: selected === null,
         onClick: () => {
           if (selected === null) return;
           nav.chooseModel(selected);
           nav.next();
         },
-        ...(selected === null ? { reason } : {}),
+        ...offBecause(selected === null ? reason : null),
       }}
     >
       <StepHead title={t('wizard.model.title')} lead={t('wizard.model.lead')} />

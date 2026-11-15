@@ -36,7 +36,7 @@ import { actionOf, adoptTargets, engineCards, firstChoice, installable, installI
 import { backendName, becauseWords, cardDescription, cardName, cardNotes, routeWords, whyWords } from './engineWords';
 import { adoptablePrograms } from './found';
 import type { Nav } from './nav';
-import { StepHead, StepShell, type Primary } from './StepShell';
+import { offBecause, StepHead, StepShell, type Primary } from './StepShell';
 import { engineTier } from '../../lib/engineTier';
 
 type PlanState =
@@ -207,6 +207,10 @@ function primaryOf(args: {
   readonly waiting: boolean;
   readonly labels: Readonly<Record<'install' | 'installing' | 'next' | 'adopt' | 'guided' | 'blocked', string>>;
   readonly blockedReason: string;
+  /** Why "Install" waits: the plan of the chosen engine is not ready yet, or could not be made. */
+  readonly waitReason: string;
+  /** Why the other ways wait: an install runs. */
+  readonly busyReason: string;
   readonly on: Readonly<Record<'install' | 'next' | 'adopt' | 'guided', () => void>>;
   readonly alternative: Primary['alternative'];
 }): Primary {
@@ -217,11 +221,11 @@ function primaryOf(args: {
       case 'continue':
         return { label: labels.next, onClick: on.next };
       case 'install':
-        return { label: busy ? labels.installing : labels.install, onClick: on.install, busy, disabled: waiting };
+        return { label: busy ? labels.installing : labels.install, onClick: on.install, busy, ...offBecause(waiting ? args.waitReason : null) };
       case 'adopt':
-        return { label: labels.adopt, onClick: on.adopt, disabled: busy };
+        return { label: labels.adopt, onClick: on.adopt, ...offBecause(busy ? args.busyReason : null) };
       case 'guided':
-        return { label: labels.guided, onClick: on.guided, disabled: busy };
+        return { label: labels.guided, onClick: on.guided, ...offBecause(busy ? args.busyReason : null) };
       default:
         return { label: labels.blocked, onClick: on.next, disabled: true, reason: args.blockedReason };
     }
@@ -377,6 +381,8 @@ export function EngineStep({ product, nav }: { readonly product: ProductSnapshot
       blocked: t('wizard.engine.blocked'),
     },
     blockedReason: cards.length === 0 ? t('wizard.engine.noRanking') : t('wizard.engine.noneUsable'),
+    waitReason: planned?.kind === 'failed' ? t('wizard.engine.planFailedReason') : t('wizard.engine.planWaitingReason'),
+    busyReason: t('wizard.engine.busyReason'),
     on: {
       install: () => {
         if (card !== null) void install(card);
