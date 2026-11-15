@@ -103,7 +103,8 @@ pub(crate) enum VersionRead {
     /// when they do not.
     Unread,
     /// Run with `args`; the output holds llama.cpp's `version: 6871 (abc1234)` line, which reads
-    /// as the build `b6871`.
+    /// as the build `b6871` (or, from a build with a release number,
+    /// `version: 1.0.0-dev (build 12359, commit ...)`, which reads as `b12359`).
     LlamaBuild { args: &'static [&'static str] },
     /// The program is the interpreter of a Python environment, run once as
     /// `python -I -c "import importlib.metadata as m; print(m.version('<distribution>'))"`: the
@@ -173,14 +174,20 @@ fn package_version(output: &str) -> Option<String> {
         .map(str::to_owned)
 }
 
-/// `b6871` out of a line `version: 6871 (abc1234)`. A build made without its git history says
-/// `version: 0 (unknown)`, which names no build.
+/// `b6871` out of a line `version: 6871 (abc1234)`, and `b12359` out of the line builds print
+/// since they carry a release number, `version: 1.0.0-dev (build 12359, commit b1b770d90)` (read
+/// from `b11960` and `b12359` themselves). A build made without its git history says
+/// `version: 0 (unknown)` or `(build 0, ...)`, which names no build.
 fn llama_build(output: &str) -> Option<String> {
-    let number = output
+    let line = output
         .lines()
-        .find_map(|line| line.trim().strip_prefix("version:"))?
-        .split_whitespace()
-        .next()?
+        .find_map(|line| line.trim().strip_prefix("version:"))?;
+    let stated = line
+        .split_once("(build ")
+        .map_or(line, |(_, rest)| rest.trim_start());
+    let number = stated
+        .split(|c: char| c.is_whitespace() || c == ',' || c == ')')
+        .find(|word| !word.is_empty())?
         .parse::<u64>()
         .ok()?;
     (number > 0).then(|| format!("b{number}"))
@@ -250,11 +257,30 @@ mod tests {
     }
 
     #[test]
+    fn a_version_line_with_a_release_number_reads_as_the_build_it_names() {
+        // What the Windows `llama-server.exe --version` of `b11960` and of `b12359` print.
+        for (output, build) in [
+            (
+                "version: 0.8.0-dev (build 11960, commit 8642541b2)\nbuilt with Clang 20.1.8 for Windows x86_64\n",
+                "b11960",
+            ),
+            (
+                "version: 1.0.0-dev (build 12359, commit b1b770d90)\nbuilt with Clang 20.1.8 for Windows x86_64\n",
+                "b12359",
+            ),
+        ] {
+            assert_eq!(LLAMA.version.read(output), Some(build.to_owned()));
+        }
+    }
+
+    #[test]
     fn output_that_names_no_build_reads_as_no_version() {
         for output in [
             "",
             "usage: llama-server [options]",
             "version: 0 (unknown)",
+            "version: 1.0.0-dev (build 0, commit unknown)",
+            "version: 1.0.0-dev (unknown)",
             "version: (abc)",
             "version: six (abc)",
             "version: -3 (abc)",
