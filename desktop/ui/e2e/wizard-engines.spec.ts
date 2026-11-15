@@ -77,7 +77,7 @@ test.describe('every engine is a card, in the library order', () => {
     await expect(page.locator('[data-route="automatic"]')).toHaveCount(4);
     await expect(page.locator('[data-route="adopt"]')).toHaveCount(3);
     await expect(card(page, 'llama-cpp').getByText('Installs automatically')).toBeVisible();
-    await expect(card(page, 'llama-cpp').getByText('Tested version b11960')).toBeVisible();
+    await expect(card(page, 'llama-cpp').getByText('Tested version b12359')).toBeVisible();
     await expect(card(page, 'strata').getByText('Installs automatically')).toBeVisible();
     await expect(card(page, 'strata').getByText('Tested version 0.9.2')).toBeVisible();
     await expect(card(page, 'polystrata').getByText('Only if PolyStrata is already on this PC. Inference Brain cannot install it yet.')).toBeVisible();
@@ -251,7 +251,7 @@ test.describe('the recommendation follows the machine and the measurements', () 
     await card(page, 'strata').click();
     await sayRanking(page, 'nvidia_linux_llama_pinned_build_slower');
     await expect(card(page, 'strata')).toBeChecked();
-    await expect(page.locator('[data-why="llama-cpp"]')).toContainText('In a measurement slower than Strata: 60 tokens per second (version b11960)');
+    await expect(page.locator('[data-why="llama-cpp"]')).toContainText('In a measurement slower than Strata: 60 tokens per second (version b12359)');
     await expect(page.locator('[data-note="llama-cpp"]')).toHaveCount(0);
   });
 

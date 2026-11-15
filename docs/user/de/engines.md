@@ -46,7 +46,10 @@ ihr eigenes Python und eigene CUDA-Bibliotheken mit (mehrere Gigabyte).
 
 Manche Engines brauchen eine unterstützte NVIDIA-Karte und einen passenden Treiber. Ist der Treiber
 des PCs zu alt, lehnt die App die Installation ab und nennt den nötigen Treiber. Die Windows-Version
-von NInfer braucht eine RTX 5090.
+von NInfer braucht eine RTX 5090. Die CUDA-Variante von llama.cpp braucht unter Windows einen Treiber
+ab 620; mit einem älteren installiert die App die Vulkan-Variante und sagt, dass ein neuerer Treiber
+CUDA bringt. Eine früher installierte CUDA-Variante läuft weiter; nach dem Treiber-Update bietet die
+Zeile „Auf die CUDA-Variante wechseln“ an.
 
 ## Eine vorhandene Engine übernehmen
 

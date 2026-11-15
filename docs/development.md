@@ -986,7 +986,7 @@ contribute the figures of their own:
 
 ```bash
 python3 -B scripts/measure-candidates.py \
-  --llama-dir ~/builds/llama-b11960-bin-ubuntu-cuda-13.4-x64 \
+  --llama-dir ~/builds/llama-b12359-bin-ubuntu-cuda-13.5-x64 \
   --models-dir ~/models \
   --hardware "one 24 GB GPU (GeForce RTX 4090), a 16-core desktop processor and 64 GiB of system memory"
 ```

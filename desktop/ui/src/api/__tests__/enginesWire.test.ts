@@ -38,7 +38,7 @@ describe('what the shell writes for the engine facts', () => {
       return found;
     };
     expect(build('llama-cpp').verification).toBe('tested');
-    expect(build('llama-cpp').pinned_version).toBe('b11960');
+    expect(build('llama-cpp').pinned_version).toBe('b12359');
     expect(build('llama-cpp-old').verification).toBe('untested');
     expect(build('llama-cpp-adopted').verification).toBe('unverified');
     expect(build('llama-cpp').health).toEqual({ state: 'ok', code: '', subject: '', detail: '' });
@@ -87,7 +87,7 @@ describe('what the shell writes for the engine facts', () => {
     const pins = (name: keyof typeof enginesWire) =>
       Object.fromEntries(EngineFactsSchema.parse(written(name)).backends.map((backend) => [backend.backend, backend.pinned_version]));
     expect(pins('linux_offers_on')).toEqual({
-      'llama-cpp': 'b11960',
+      'llama-cpp': 'b12359',
       vllm: '0.29.0',
       ninfer: null,
       freetoken: '0.1.3',

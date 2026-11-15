@@ -47,7 +47,7 @@ fn llama_cpp_recipe_pins_version_and_checksums() {
         (ProductPlatform::Linux, "cpu"),
         (ProductPlatform::Linux, "vulkan"),
         (ProductPlatform::Linux, "cuda-12.8"),
-        (ProductPlatform::Linux, "cuda-13.4"),
+        (ProductPlatform::Linux, "cuda-13.5"),
         (ProductPlatform::Linux, "rocm-10.0"),
         (ProductPlatform::Windows, "cpu"),
         (ProductPlatform::Windows, "vulkan"),
