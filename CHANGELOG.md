@@ -99,6 +99,28 @@ each run natively on Windows (RTX 5090, 2026-11-15). llama.cpp `b12359` decoded 
   UnicodeEncodeError" in the code page of the PC.
 - "Add model" refuses a file another card runs before it prepares anything: added with PolyStrata,
   the tokenizer was prepared first and its folder stayed behind for a card that was never made.
+- A Strata row whose `--mtp` folder is missing or incomplete starts without its draft layers and
+  runs slower, as before, and now says so: one `draft_layers_unavailable` warning in the event log
+  (once per run for each folder and problem) and a `note:` line of `ib doctor`, naming the folder and
+  the file.
+- The job logs of the setup and of "Add model" keep the lines of the llama.cpp gguf-py fetch: the log
+  was opened a second time for the preparation and cleared, so a failed pack showed none of them.
+- The model page says "runs without its draft layers (MTP) and is slower", with the button that
+  fetches them, when a running model has them on offer and its start left them out; it said the
+  file had no look-ahead head. `/status` writes `draft_layers` for the `--mtp=<folder>` spelling too.
+- Every Strata row has a new prompt-cache identity and a new speed-history profile: the start line
+  lost the seven kernel switches and the adapter changed, and both are part of the identity. A saved
+  Strata prompt cache is built again on first use and the speed history starts a new profile.
+- The Linux package's installer and its README name the window as what a new install starts first:
+  they said `ib app`, which has no catalog before the setup made one and ended with the daemon's
+  error.
+- The setup wizard's code loads when the wizard opens, which takes about 42 KiB gzip out of the
+  window's first load; building from source had stopped at the initial-JavaScript budget.
+- "Make it faster (load MTP)" repairs a draft folder that lost a file after the setup: the step that
+  makes `dense.txt` was judged done by that file and its marker alone, so a missing `experts.bin`
+  was never made again and the setup ended on "Everything is ready" with nothing repaired. A step
+  is now done only while its file and the other files of its folder (`--pack`, `--mtp`) are there
+  with bytes in them, as the launch asks.
 
 ## 0.1.0 (unreleased draft)
 
