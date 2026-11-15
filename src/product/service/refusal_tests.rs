@@ -155,7 +155,7 @@ fn a_missing_member_keeps_the_daemons_words_and_its_own_kind() {
     let error = refused_with(409, &body);
 
     assert!(
-        matches!(&error, ProductError::ModelMemberMissing { message } if message == "the projector of aster is not there"),
+        matches!(&error, ProductError::ModelMemberMissing { message, .. } if message == "the projector of aster is not there"),
         "{error:?}"
     );
 }

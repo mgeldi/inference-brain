@@ -772,6 +772,17 @@ export const ProductSnapshotSchema = z.object({
          * before anything is stopped.
          */
         file_fault: maybe(str),
+        /**
+         * The rest of a fault that keeps the row from starting as it is set up (`setup_fault`):
+         * Strata's `reason` and `architecture`, the missing `member` of a model folder. Absent
+         * beside the other faults and from an older service.
+         */
+        fault_detail: maybe(JsonRecord),
+        /**
+         * The files an archive of the row deletes or keeps (`catalog_files`): every shard with its
+         * bytes and the work folders its preparation made (`prepared`). Absent from an older service.
+         */
+        files: list(z.object({ path: str, bytes: num, prepared: z.boolean() })),
         fields: JsonRecord,
       }),
     ),

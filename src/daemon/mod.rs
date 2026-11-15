@@ -382,7 +382,8 @@ impl Initial {
 /// model waits too, and hands back the start to make once it serves (see `resume`): a load can
 /// take longer than the shell waits for the daemon's first answer. An idle daemon that resumes
 /// nothing parks that model on its endpoint, so the first request loads it, unless the owner
-/// unloaded it on purpose: a Quit and a relaunch of the app is not a stop.
+/// unloaded it on purpose: a Quit and a relaunch of the app is not a stop. A model the catalog
+/// cannot plan (a default row that cannot start as it is set up) parks the fallback instead.
 fn start_first(
     supervisor: &mut Supervisor,
     options: &DaemonOptions,
@@ -391,7 +392,7 @@ fn start_first(
     if options.idle {
         supervisor.record_idle_start();
         if !first.resumes && !first.unloaded {
-            supervisor.park_idle(&first.request);
+            supervisor.park_idle_or_fallback(&first.request);
         }
         return first
             .resumes

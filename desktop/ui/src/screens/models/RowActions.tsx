@@ -23,7 +23,7 @@ interface RowActionsProps {
 export function RowActions({ item, action, busy, onLoad, onSetUp, onRemove, onSetDefault, onArchive, onDownloadAgain, onChooseFile, fallbackKey }: RowActionsProps) {
   return (
     <span className="inline-flex items-center gap-1">
-      <RowActionView item={item} action={action} busy={busy} onLoad={onLoad} onSetUp={onSetUp} />
+      <RowActionView item={item} action={action} busy={busy} onLoad={onLoad} onSetUp={onSetUp} onRemove={onRemove} />
       <ModelMenu
         item={item}
         onRemove={onRemove}

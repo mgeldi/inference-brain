@@ -89,15 +89,24 @@ zu verstecken. Nichts ist zu tun.
 ## Eine Karte zeigt „Startet so nicht“
 
 Unter „Modelle“ sagt eine Karte, warum ihre Engine sie so nicht starten kann, und bietet keinen Start
-an:
+an, sondern die Wege, die helfen. Dasselbe steht auf der Seite des Modells und auf „Start“, wenn es das
+Standardmodell ist; die Einrichtung bietet eine solche Karte nicht zur Auswahl an:
 
 - „Startet so nicht: Strata braucht das Modell vorbereitet. …“: eine Strata-Karte ohne ihr Pack,
   etwa aus einer älteren Version. **„Einrichtung abschließen“** auf der Karte bereitet es vor (bei
-  den GSQ-RCO-Dateien einige Sekunden); danach startet sie. Kann Strata die Datei gar nicht
-  ausführen, sagt die Meldung warum; dann die Datei mit llama.cpp hinzufügen.
-- „Startet so nicht: kein vollständiger Modellordner für Edge0. …“: dem Ordner fehlt eine Datei. Die
-  Karte entfernen und den veröffentlichten Ordner wählen.
+  den GSQ-RCO-Dateien einige Sekunden); danach startet sie.
+- „Startet nicht: Strata führt nur Qwen3.8-Flash-Next-Modelle aus; diese Datei ist ein anderes Modell
+  (…)“: Strata kann die Datei gar nicht ausführen (etwa eine gpt-oss-Datei, die eine ältere Version
+  zuließ). **„Mit llama.cpp hinzufügen“** macht sie zu einem Modell von llama.cpp, oder
+  **„Entfernen …“** nimmt die Karte weg.
+- „Startet so nicht: Im Modellordner für Edge0 fehlt experts.bin. …“: dem Ordner fehlt die genannte
+  Datei (bei vLLM `config.json` oder die Gewichte). **„Edge0 145B Q3_K einrichten“**
+  lädt das veröffentlichte Modell mit einem Knopf, **„Anderen Ordner wählen …“** nimmt einen
+  vollständigen Ordner, **„Entfernen …“** nimmt die Karte weg.
 - „Die Modelldatei ist beschädigt oder kein Modell“: die Datei erneut herunterladen oder kopieren.
+
+Ist das Standardmodell eine solche Karte, lädt eine Anfrage einer App, die kein Modell nennt, das
+Ausweichmodell, solange das Standardmodell nicht starten kann.
 
 ## Ein Modell ist gestoppt oder nicht gestartet
 

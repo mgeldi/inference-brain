@@ -2,6 +2,7 @@
 mod archive;
 mod catalog;
 mod catalog_error;
+mod catalog_files;
 mod configured_runtimes;
 pub(crate) mod data_removal;
 mod device_check;

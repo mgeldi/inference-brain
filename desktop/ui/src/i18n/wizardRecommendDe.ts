@@ -94,6 +94,7 @@ export const recommendDe: Catalog['wizard']['recommend'] = {
     help: 'Das hilft: die Auslagerungsdatei in den Windows-Einstellungen auf „automatisch verwalten“ stellen oder eine kleinere Variante wählen.',
   },
   compact: '{quality} · {speed} · {memory} · {size}',
+  sizeWithDraft: '{size} + {draft} Entwurfsschichten (MTP)',
   why: {
     best_balance: 'Die besten Antworten bei angenehmem Tempo, die auf diesen PC passen.',
     best_but_slow: 'Die besten Antworten, die auf diesen PC passen; auf diesem PC kommen sie langsam.',

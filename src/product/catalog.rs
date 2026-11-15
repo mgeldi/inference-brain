@@ -556,13 +556,12 @@ fn model_summary(row: &toml::Value, model_dir: &Path) -> ModelSummary {
         .and_then(toml::Value::as_str)
         .unwrap_or("unknown")
         .to_owned();
-    // A remote row names no file of this PC; every other one is judged (memoised per version).
-    let file_fault = model_ref
-        .is_none()
-        .then(|| crate::product::file_fault::artifact_fault(&resolved))
-        .flatten()
-        .map(|(_, fault)| fault.code().to_owned())
-        .or_else(|| setup_code(row, &fields, &resolved));
+    let (file_fault, setup) = faults_of(row, &fields, &resolved, model_ref.is_some());
+    let files = if model_ref.is_none() {
+        crate::product::catalog_files::archive_files(&resolved, model_dir, &fields)
+    } else {
+        Vec::new()
+    };
     ModelSummary {
         key: string("key"),
         display_name: row
@@ -583,13 +582,40 @@ fn model_summary(row: &toml::Value, model_dir: &Path) -> ModelSummary {
         available,
         artifact_modified_ms: artifact_modified_ms(&resolved),
         file_fault,
+        fault_detail: setup,
+        files,
         fields,
     }
 }
 
-/// The code of what keeps the row's engine from starting it as it is set up
-/// (`product::setup_fault`), for a row whose model is on this PC; `None` when it can start.
-fn setup_code(row: &toml::Value, fields: &JsonValue, resolved: &Path) -> Option<String> {
+/// The code of what keeps the row from starting (`file_fault`), and the setup fault's body beside
+/// it. A remote row names no file of this PC; every other one is judged (memoised per version): a
+/// file that is no whole model first, then the add's own rules (`setup_body`).
+fn faults_of(
+    row: &toml::Value,
+    fields: &JsonValue,
+    resolved: &Path,
+    remote: bool,
+) -> (Option<String>, Option<JsonValue>) {
+    let unsound = (!remote)
+        .then(|| crate::product::file_fault::artifact_fault(resolved))
+        .flatten()
+        .map(|(_, fault)| fault.code().to_owned());
+    if unsound.is_some() {
+        return (unsound, None);
+    }
+    let setup = setup_body(row, fields, resolved);
+    let code = (setup.as_ref())
+        .and_then(|body| body.get("error_code"))
+        .and_then(JsonValue::as_str)
+        .map(str::to_owned);
+    (code, setup)
+}
+
+/// What keeps the row's engine from starting it as it is set up (`product::setup_fault`), as the
+/// refusal's body (its `error_code` and the rest), for a row whose model is on this PC; `None` when
+/// it can start.
+fn setup_body(row: &toml::Value, fields: &JsonValue, resolved: &Path) -> Option<JsonValue> {
     let backend =
         (row.get("backend_kind").or_else(|| row.get("backend"))).and_then(toml::Value::as_str)?;
     let key = row
@@ -599,8 +625,7 @@ fn setup_code(row: &toml::Value, fields: &JsonValue, resolved: &Path) -> Option<
     (resolved.exists())
         .then(|| crate::product::setup_fault::setup_fault(backend, fields, resolved, key))
         .flatten()
-        .as_ref()
-        .and_then(crate::product::setup_fault::code_of)
+        .and_then(|fault| fault.job_result())
 }
 
 /// The runtime a row runs on, as the loader assigns it (`config::model_runtime_id`): the one it

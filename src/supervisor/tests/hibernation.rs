@@ -502,6 +502,39 @@ mod idle_park {
             "the model loads"
         );
     }
+
+    /// F3 (the colleague's upgrade): the default row could not start as it was set up, so an
+    /// idle start parked nothing and the first request was refused. The fallback parks instead.
+    #[test]
+    fn an_idle_start_whose_model_cannot_be_planned_parks_the_fallback() {
+        let temp = TempDir::new("supervisor-idle-park-fallback");
+        let log = temp.join("fake.log");
+        let mut config = config_with_fake_server(&temp, &ready_script(&log));
+        let public = crate::test_ports::reserve_gateway_port_claimed(true);
+        config.settings.default_port = Port::from(public);
+        let unplannable = LaunchRequest {
+            model: "a-row-that-cannot-start".to_owned(),
+            ..crate::launcher::fallback_request(&config)
+        };
+        let owner = Arc::new(Mutex::new(Supervisor::new(config, None)));
+        let admission = owner.lock_recover().sleep.admission();
+        let events = owner.lock_recover().event_log();
+        let gateway =
+            crate::inference_gateway::GatewayPorts::new(&owner, events, admission.clone()).unwrap();
+        let policy = crate::hibernation_policy::HibernationPolicy::default();
+        owner
+            .lock_recover()
+            .configure_gateway(gateway, &policy, temp.join("preferences.json"))
+            .unwrap();
+        assert!(!owner.lock_recover().park_idle(&unplannable));
+        assert!(owner.lock_recover().park_idle_or_fallback(&unplannable));
+        let first = admission.admit(Port::from(public)).unwrap();
+        let target = first
+            .claim_wake()
+            .unwrap()
+            .expect("the first request wakes the fallback");
+        assert_eq!(target.command.model_key, FALLBACK_MODEL_KEY);
+    }
 }
 
 /// A launch that exits before it became ready is a start that failed. Under the default

@@ -6,6 +6,7 @@ import type { GlyphName } from '../../components/state/glyphs';
 import { borrowerHoldsGpu, lastRequestedLine, lentTitle, modelOnGpu, type LiveState } from '../../app/liveState';
 import type { I18n } from '../../i18n';
 import { MIDDLE_DOT } from '../../lib/symbols';
+import { faultOfKey, faultSentence, type CardFault } from '../models/fault';
 import { fallbackOf, type FallbackOffer } from './fallback';
 import { engineOf, rowOf } from './homeData';
 import { gbFromMib } from '../../lib/size';
@@ -44,6 +45,11 @@ export interface HeadModel {
   readonly more: readonly MoreEntry[];
   /** The switch to the fallback model, when `more` holds it: which model, and whether it already runs. */
   readonly fallback: FallbackOffer | null;
+  /**
+   * The model a start would load cannot start as it is set up (a default kept by an update): the
+   * head offers no start, says why in `secondary`, and draws the fault's ways out (`FaultActions`).
+   */
+  readonly fault: { readonly key: string; readonly name: string; readonly fault: CardFault } | null;
 }
 
 /** What the head reads besides the live state. */
@@ -146,6 +152,20 @@ function actionsOf(live: LiveState, hasTarget: boolean, daemonHeard: boolean): A
   }
 }
 
+/** The fault of the model a start would load, while nothing runs: a start of it would only be refused. */
+function startFaultOf(input: HeadInput): HeadModel['fault'] {
+  const { live, dashboard, product } = input;
+  if (live.kind !== 'stopped' && live.kind !== 'failed') return null;
+  const key = startTarget(live, dashboard);
+  const fault = key === null ? null : faultOfKey(product, key);
+  if (key === null || fault === null) return null;
+  const row = dashboard === null ? undefined : rowOf(dashboard, key);
+  return { key, name: row === undefined || row.display_name === '' ? key : row.display_name, fault };
+}
+
+/** The actions while the model a start would load cannot start: choose another, or read the logs. */
+const FAULTED: Actions = { actions: ['switch'], primary: null, more: ['logs'] };
+
 /** `actions` with the fallback entry in the menu: after Restart, before the logs. */
 function withFallback(actions: Actions, offer: FallbackOffer | null): Actions {
   if (offer === null) return actions;
@@ -169,9 +189,15 @@ export function headOf(input: HeadInput, i18n: I18n): HeadModel {
   const label = live.kind === 'gone' && daemonStopped ? t('home.gone.stoppedLabel') : dynamic(live.label);
   const hasTarget = startTarget(live, dashboard) !== null;
   const fallback = fallbackOf(live, dashboard);
-  const actions = withFallback(actionsOf(live, hasTarget, dashboard !== null), fallback);
-  const secondary = lentToBorrower ? lastRequestedLine(live, i18n) : null;
-  return { title, glyph: live.glyph, label, facts: factsOf(input, i18n), secondary, ...actions, fallback };
+  const fault = startFaultOf(input);
+  const actions = withFallback(fault === null ? actionsOf(live, hasTarget, dashboard !== null) : FAULTED, fallback);
+  const engine = fault === null || dashboard === null ? null : engineOf(rowOf(dashboard, fault.key), i18n);
+  const secondary = lentToBorrower
+    ? lastRequestedLine(live, i18n)
+    : fault === null
+      ? null
+      : faultSentence(fault.fault, engine ?? '', i18n);
+  return { title, glyph: live.glyph, label, facts: factsOf(input, i18n), secondary, ...actions, fallback, fault };
 }
 
 /** The head as one line for tests and announcements: `Ready · on the GPU · llama.cpp`. */

@@ -34,6 +34,15 @@ export interface PlanFile {
   readonly path: string;
   /** Its bytes; `null` when the catalog says none (a file that is not on this PC). */
   readonly bytes: number | null;
+  /** A work folder the model's preparation made (`<key>.prepared`), not a file of the model. */
+  readonly prepared?: boolean;
+}
+
+/** A file of the row on this PC as the catalog summary lists it (`ModelSummary::files`). */
+export interface ServedFile {
+  readonly path: string;
+  readonly bytes: number;
+  readonly prepared: boolean;
 }
 
 /** Why the archive left a file where it was: another live card uses it, it lies outside the model
@@ -98,29 +107,37 @@ function outsideModelDir(path: string, modelDir: string): boolean {
 }
 
 /**
- * The plan of one archive: the row's own file (its shards and its size are the catalog's word, and
- * the row carries their total), and the files that stay — shared with a live card (D1), outside the
- * model folder, or already gone. The bytes of the row's file are `artifact_bytes`, the daemon's
- * total of the shards of a split GGUF and of a folder artifact.
+ * The plan of one archive: the row's own files and the work folders its preparation made, and the
+ * files that stay — shared with a live card (D1), outside the model folder, or already gone. `files`
+ * is the catalog summary's list (`ModelSummary::files`): every shard of a split GGUF with its bytes
+ * and the `<key>.prepared` folder the archive deletes with the model (the colleague's dialog listed
+ * shard 1 of 2 and said nothing was deleted while the 1.4 GB pack went). Without it (an older
+ * service) the row's file stands for itself with `artifact_bytes`, the daemon's total.
  */
-export function planOf(item: ModelItem, rows: readonly ModelRow[], modelDir: string): ArchivePlan {
-  const { row } = item;
+export function planOf(item: ModelItem, rows: readonly ModelRow[], modelDir: string, files: readonly ServedFile[] = []): ArchivePlan {
+  const model = modelPlan(item.row, rows, modelDir, files.filter((file) => !file.prepared));
+  const work = files.filter((file) => file.prepared).map((file): PlanFile => ({ path: shownPath(file.path, modelDir), bytes: file.bytes, prepared: true }));
+  return { delete: [...model.delete, ...work], keep: model.keep, freed: work.reduce((total, file) => total + (file.bytes ?? 0), model.freed) };
+}
+
+/** The plan of the model's own files: each shard the summary lists, else the row's file with its total. */
+function modelPlan(row: ModelRow, rows: readonly ModelRow[], modelDir: string, shards: readonly ServedFile[]): ArchivePlan {
   const named = row.file.trim();
   if (named === '') return { delete: [], keep: [], freed: 0 };
-  const shown = shownPath(named, modelDir);
-  const shared = usersOf(row, rows);
-  const bytes = row.artifact_bytes;
   if (!row.artifact_available) {
-    return { delete: [], keep: [{ path: shown, bytes: null, why: 'gone', cards: [] }], freed: 0 };
+    return { delete: [], keep: [{ path: shownPath(named, modelDir), bytes: null, why: 'gone', cards: [] }], freed: 0 };
   }
+  const parts: readonly PlanFile[] =
+    shards.length === 0 ? [{ path: shownPath(named, modelDir), bytes: row.artifact_bytes }] : shards.map((shard) => ({ path: shownPath(shard.path, modelDir), bytes: shard.bytes }));
+  const shared = usersOf(row, rows);
   if (shared.length > 0) {
     const cards = shared.map((other) => (other.display_name === '' ? other.key : other.display_name));
-    return { delete: [], keep: [{ path: shown, bytes, why: 'shared', cards }], freed: 0 };
+    return { delete: [], keep: parts.map((part) => ({ ...part, why: 'shared', cards })), freed: 0 };
   }
   if (outsideModelDir(named, modelDir)) {
-    return { delete: [], keep: [{ path: shown, bytes, why: 'outside', cards: [] }], freed: 0 };
+    return { delete: [], keep: parts.map((part) => ({ ...part, why: 'outside', cards: [] })), freed: 0 };
   }
-  return { delete: [{ path: shown, bytes }], keep: [], freed: bytes ?? 0 };
+  return { delete: parts, keep: [], freed: parts.reduce((total, part) => total + (part.bytes ?? 0), 0) };
 }
 
 /** The three reasons the archive entry is held back, and the word beside it. */

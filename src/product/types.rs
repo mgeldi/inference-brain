@@ -189,7 +189,26 @@ pub struct ModelSummary {
     /// count such a card as ready, and a start of it is refused before anything is stopped.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub file_fault: Option<String>,
+    /// The rest of what keeps the row from starting as it is set up (`product::setup_fault`), as
+    /// the add's refusal states it: Strata's `reason` and `architecture` for `strata_cannot_run`,
+    /// the missing `member` for `member_missing`. Absent beside every other `file_fault`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fault_detail: Option<Value>,
+    /// The files on this PC an archive of the row deletes or keeps (`catalog::archive_files`):
+    /// every shard of a split GGUF, and the work folders its arguments name in the model folder
+    /// (`<key>.prepared`), each with its bytes. Empty for a folder artifact and a remote row.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub files: Vec<SummaryFile>,
     pub fields: Value,
+}
+
+/// One file of a row's model on this PC, as the catalog summary lists it for the archive dialog.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SummaryFile {
+    pub path: String,
+    pub bytes: u64,
+    /// A work folder the row's preparation made (`<key>.prepared`), not a file of the model.
+    pub prepared: bool,
 }
 /// One knob of a model row's typed profile: the field as the catalog names it
 /// (`speculative.mode`, `vision.projector`, `reasoning.mode`) and the word for its value, as the

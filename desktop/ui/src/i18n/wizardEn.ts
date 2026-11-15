@@ -75,7 +75,7 @@ export const wizard = {
     unavailable: 'Not available on this PC',
     unavailableLead: 'Not available on this PC:',
     basis: {
-      declared: 'No measurements for this PC yet. The order follows what each engine is built for.',
+      declared: 'No measurement compares the engines on hardware like this. The order follows what each engine is built for.',
       measured: 'The order follows measurements where there are some, and what each engine is built for where there are none.',
       unreadable: 'The measurements could not be read. The order follows what each engine is built for.',
     },

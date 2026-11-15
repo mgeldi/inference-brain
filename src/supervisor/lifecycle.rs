@@ -62,6 +62,18 @@ impl Supervisor {
             .is_some_and(|target| self.sleep.park(target))
     }
 
+    /// [`Self::park_idle`], and when the catalog cannot plan `request` — a default row that cannot
+    /// start as it is set up, such as an Edge0 folder without its files or a Strata row without its
+    /// pack, kept by an update — the fallback model in its place, as a start that failed parks it
+    /// (`failed_load`): a request that names no model then loads a model that starts.
+    pub(crate) fn park_idle_or_fallback(&self, request: &LaunchRequest) -> bool {
+        if self.park_idle(request) {
+            return true;
+        }
+        let unplannable = self.sleep.has_gateway() && self.parked_target(request).is_none();
+        unplannable && self.park_idle(&fallback_request(&self.config))
+    }
+
     /// The target an endpoint parks for `request`: its plan checked, nothing loaded, restored by a
     /// cold reload. `None` without a gateway or for a request the catalog cannot plan.
     pub(super) fn parked_target(

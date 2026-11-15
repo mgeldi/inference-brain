@@ -55,7 +55,7 @@ describe('a card its engine cannot start as it is set up (the colleague’s rows
       const fit = fitOf(row({}), MACHINE, false, fault);
       expect(fit.kind).toBe('damaged');
       const item = { key: 'q2-0-2', archived: false, live: null, approval: false, download: null, fit, row: row({ backend_kind: 'strata' }) } as unknown as ModelItem;
-      expect(actionOf(item, live)).toEqual({ kind: fault === 'model_needs_preparing' ? 'finish' : 'none' });
+      expect(actionOf(item, live)).toEqual({ kind: fault === 'model_needs_preparing' ? 'finish' : 'fault' });
       expect(readinessOf(item, 'start')).toEqual({ ready: false, why: 'file' });
       expect(verdictOf(item, createI18n('de')).label).toContain(de);
       expect(verdictOf(item, createI18n('en')).label).toContain(en);

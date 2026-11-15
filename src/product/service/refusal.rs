@@ -56,7 +56,10 @@ fn status_error(body: &str) -> ProductError {
                 facts,
             }))
         }
-        (Some(MEMBER_MISSING), _) => ProductError::ModelMemberMissing { message: error },
+        (Some(MEMBER_MISSING), _) => ProductError::ModelMemberMissing {
+            message: error,
+            member: None,
+        },
         (Some(PORT_IN_USE), _) => ProductError::PortInUse {
             message: error,
             port,

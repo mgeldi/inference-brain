@@ -21,7 +21,8 @@ import { originOf, planOf } from './archive';
 import type { ModelItem } from './items';
 import type { Outcome } from './jobs';
 import { sourceToWrite, type ArchiveAsk } from './useArchiveModel';
-import { keepLines, planLines, planNothing, planSummary } from './words';
+import { useAppState } from '../../app/AppContext';
+import { keepLines, planBody, planLines, planNothing, planSummary } from './words';
 
 interface ArchiveDialogProps {
   readonly item: ModelItem;
@@ -76,7 +77,9 @@ export function ArchiveDialog({ item, rows, settings, productDir, onArchive, onC
   const i18n = useI18n();
   const { t } = i18n;
   const named = typeof settings?.model_dir === 'string' && settings.model_dir.trim() !== '' ? settings.model_dir : productDir;
-  const plan = planOf(item, rows, named);
+  // Every shard and the prepared folder, with their bytes, as the catalog summary lists them.
+  const files = useAppState((state) => state.product?.catalog.models.find((model) => model.key === item.key)?.files);
+  const plan = planOf(item, rows, named, files ?? []);
   const origin = originOf(item);
   const [confirmOrigin, setConfirmOrigin] = useState(origin.kind === 'proposed');
   const [busy, setBusy] = useState(false);
@@ -93,7 +96,7 @@ export function ArchiveDialog({ item, rows, settings, productDir, onArchive, onC
       <DialogContent
         title={t('models.archive.title', { model: item.name })}
         // A plan that deletes nothing does not say the files are deleted.
-        description={t(deleted.length === 0 ? 'models.archive.bodyKeeps' : 'models.archive.body')}
+        description={t(planBody(plan))}
         closeLabel={t('models.archive.close')}
         onCloseAutoFocus={onCloseAutoFocus}
       >

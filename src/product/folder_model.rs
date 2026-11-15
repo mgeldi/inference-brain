@@ -96,18 +96,36 @@ pub(crate) fn with_folder_model(draft: ModelDraft) -> Result<ModelDraft, Product
 fn refuse_unless_weights(draft: ModelDraft) -> Result<ModelDraft, ProductError> {
     // best effort: an engine this build does not know reads no Hugging Face folder of its own
     let kind = draft.backend.parse::<BackendKind>().ok();
-    let hf_only = kind.is_some_and(|kind| {
-        kind.capabilities().profile.models == ModelFormat::Own
-            && crate::product::recipes::support_formats(kind)
-                == [crate::product::types::ModelFormat::HfDirectory]
-    });
-    if !hf_only {
+    if !kind.is_some_and(reads_only_weights) {
         return Ok(draft);
     }
     Err(ProductError::ModelFolderNotWeights {
         path: draft.artifact,
         engine: kind.map_or_else(String::new, |kind| kind.as_str().to_owned()),
     })
+}
+
+/// Whether `kind` reads only Hugging Face model folders (vLLM).
+pub(crate) fn reads_only_weights(kind: BackendKind) -> bool {
+    kind.capabilities().profile.models == ModelFormat::Own
+        && crate::product::recipes::support_formats(kind)
+            == [crate::product::types::ModelFormat::HfDirectory]
+}
+
+/// The file a Hugging Face model folder lacks: `config.json`, else a `*.safetensors` file; `None`
+/// for a folder that has both. The add refuses such a folder (`refuse_unless_weights`) and a card
+/// of an older build names the same file (`setup_fault`).
+pub(crate) fn missing_weights_member(dir: &Path) -> Option<&'static str> {
+    let names: Vec<String> = std::fs::read_dir(dir)
+        .ok()?
+        .filter_map(Result::ok)
+        .filter(|entry| entry.path().is_file())
+        .map(|entry| entry.file_name().to_string_lossy().to_ascii_lowercase())
+        .collect();
+    if !names.iter().any(|name| name == "config.json") {
+        return Some("config.json");
+    }
+    (!names.iter().any(|name| name.ends_with(".safetensors"))).then_some("*.safetensors")
 }
 
 /// Whether a GGUF file name is a whole model or the first shard of a split one; a later shard is

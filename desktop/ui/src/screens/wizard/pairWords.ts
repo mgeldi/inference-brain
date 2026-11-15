@@ -187,9 +187,17 @@ export function engineWords(i18n: I18n, pair: Pick<Pair, 'backend' | 'engine_ins
   return pair.engine_route.kind === 'automatic' ? i18n.t('wizard.recommend.engineRoute.automatic', { engine }) : engine;
 }
 
-/** The size in the compact line of a card that is not chosen: what the file weighs. */
-function sizeWords(i18n: I18n, pair: Pick<Pair, 'size_bytes'>): string {
-  return pair.size_bytes === null ? MISSING : bytesText(pair.size_bytes, i18n);
+/**
+ * The size in a list (the compact line of a card that is not chosen, a row of the suggestions): what
+ * the model's files weigh, and the draft layers (MTP) the setup fetches beside them named apart, so
+ * the list and the chosen card's download (which counts both) do not read as two sizes of one model.
+ */
+export function pairSizeWords(i18n: I18n, pair: Pick<Pair, 'size_bytes'> & { readonly prepare_bytes?: number }): string {
+  if (pair.size_bytes === null) return MISSING;
+  const draft = pair.prepare_bytes ?? 0;
+  return draft > 0
+    ? i18n.t('wizard.recommend.sizeWithDraft', { size: bytesText(pair.size_bytes, i18n), draft: bytesText(draft, i18n) })
+    : bytesText(pair.size_bytes, i18n);
 }
 
 /** The one line of a pair that is not chosen: answers, speed, memory and size. */
@@ -199,7 +207,7 @@ export function compactWords(i18n: I18n, pair: Pair): string {
     // The pair's own basis: a figure of other hardware is a comparison, never "the same hardware".
     speed: speedWords(i18n, pair.speed, true, pair.basis) ?? MISSING,
     memory: memoryWords(i18n, pair.placement, true) ?? MISSING,
-    size: sizeWords(i18n, pair),
+    size: pairSizeWords(i18n, pair),
   });
 }
 

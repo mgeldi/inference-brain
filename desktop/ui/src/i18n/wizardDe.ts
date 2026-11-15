@@ -75,7 +75,7 @@ export const wizardDe: Catalog['wizard'] = {
     unavailable: 'Auf diesem PC nicht verfügbar',
     unavailableLead: 'Auf diesem PC nicht verfügbar:',
     basis: {
-      declared: 'Für diesen PC liegen noch keine Messungen vor. Die Reihenfolge richtet sich danach, wofür jede Engine gebaut ist.',
+      declared: 'Keine Messung vergleicht die Engines auf solcher Hardware. Die Reihenfolge richtet sich danach, wofür jede Engine gebaut ist.',
       measured: 'Die Reihenfolge folgt den Messungen, wo es welche gibt, und sonst danach, wofür jede Engine gebaut ist.',
       unreadable: 'Die Messungen ließen sich nicht lesen. Die Reihenfolge richtet sich danach, wofür jede Engine gebaut ist.',
     },

@@ -89,4 +89,6 @@ eines Modells zeigt den Pfad seiner Datei in der Karte „Datei“ („Pfad kopi
 Im Menü des Modells unter „Modelle“: **„Entfernen…“** nimmt es aus der Liste und behält die Datei,
 außer „Modelldatei auch löschen“ ist angehakt. **„Archivieren…“** löscht die Dateien des Modells,
 behält aber die Karte mit Einstellungen und Tempoverlauf, sodass „Erneut herunterladen“ es
-zurückholt. Eine Datei außerhalb des Modellordners löscht das Archiv nie.
+zurückholt. Eine Datei außerhalb des Modellordners löscht das Archiv nie, den für die Engine
+vorbereiteten Ordner im Modellordner (`.prepared` bei Strata) schon. Der Dialog nennt jede Datei mit
+ihrer Größe, jeden Teil einzeln.

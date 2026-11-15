@@ -23,9 +23,8 @@ import { TableFrame } from '../../components/ui/Table';
 import { ROW_COLUMN_HIDING } from '../../components/domain/ModelRow';
 import type { I18n } from '../../i18n';
 import { useI18n } from '../../i18n/react';
-import { bytesText } from '../models/words';
 import type { WizardAsk } from '../wizard/nav';
-import { compactWords } from '../wizard/pairWords';
+import { compactWords, pairSizeWords } from '../wizard/pairWords';
 import { forgetStarted, pairOfId, readStarted, setUpIn, startedStateOf } from './interruptedSetup';
 import { pairSuggestionsOf, runningSetupOf } from './pairRows';
 import { CELL, GRID } from './suggestionGrid';
@@ -113,7 +112,7 @@ function PairRow({ pair, running, interrupted, onGet }: RowProps) {
           {pair.quant}
         </div>
         <div role="cell" className={`${CELL} text-right text-fg-2 tabular-nums ${ROW_COLUMN_HIDING.size}`}>
-          {pair.size_bytes === null ? t('recipes.suggestions.sizeUnknown') : bytesText(pair.size_bytes, i18n)}
+          {pair.size_bytes === null ? t('recipes.suggestions.sizeUnknown') : pairSizeWords(i18n, pair)}
         </div>
         <div role="cell" className={CELL}>
           <FitLabel tone={verdict.tone} label={verdict.label} />

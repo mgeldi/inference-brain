@@ -95,6 +95,7 @@ export const recommend = {
     help: 'What helps: set the page file to “automatically manage” in the Windows settings, or choose a smaller variant.',
   },
   compact: '{quality} · {speed} · {memory} · {size}',
+  sizeWithDraft: '{size} + {draft} draft layers (MTP)',
   why: {
     best_balance: 'The best answers at a comfortable speed that fit this PC.',
     best_but_slow: 'The best answers that fit this PC; on this PC they come slowly.',

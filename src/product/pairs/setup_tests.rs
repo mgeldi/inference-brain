@@ -160,6 +160,8 @@ fn row(key: &str, artifact: &str, available: bool) -> ModelSummary {
         available,
         artifact_modified_ms: None,
         file_fault: None,
+        fault_detail: None,
+        files: Vec::new(),
         fields: Value::Null,
     }
 }

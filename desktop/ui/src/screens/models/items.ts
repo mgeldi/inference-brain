@@ -154,10 +154,10 @@ function datesOf(product: ProductSnapshot | null): ReadonlyMap<string, number> {
 }
 
 /** What is wrong with each catalog row's model file, by key: the product service read the file. */
-function faultsOf(product: ProductSnapshot | null): ReadonlyMap<string, string> {
-  const faults = new Map<string, string>();
+function faultsOf(product: ProductSnapshot | null): ReadonlyMap<string, { readonly code: string; readonly detail: unknown }> {
+  const faults = new Map<string, { readonly code: string; readonly detail: unknown }>();
   for (const row of product?.catalog.models ?? []) {
-    if (row.file_fault !== null) faults.set(row.key, row.file_fault);
+    if (row.file_fault !== null) faults.set(row.key, { code: row.file_fault, detail: row.fault_detail });
   }
   return faults;
 }
@@ -189,7 +189,8 @@ export function buildItems(input: {
   const defaultKey = shownKey(defaultName(product?.catalog.settings ?? null, dashboard.models.default_model), dashboard.models.models);
   return dashboard.models.models.map((row) => {
     const download = downloadOf(row, jobs);
-    const fit = fitOf(row, machine, download !== null, faults.get(row.key) ?? null);
+    const fault = faults.get(row.key);
+    const fit = fitOf(row, machine, download !== null, fault?.code ?? null, fault?.detail ?? null);
     const badge = badgeOf(live, row.key);
     const archived = row.availability === 'archived';
     return {

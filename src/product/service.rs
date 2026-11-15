@@ -1825,6 +1825,7 @@ use active_model::status_active_model;
 #[cfg(all(test, unix))]
 mod archive_model_tests;
 mod archiving;
+pub(crate) use archiving::{tree_bytes, work_dirs_named};
 mod autostart;
 mod binding;
 mod configured;
