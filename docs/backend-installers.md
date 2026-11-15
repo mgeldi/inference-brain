@@ -335,7 +335,7 @@ that goes past it is refused). A plan holds at most eight parts, none of them a 
   an import line, never inference and never a model; each may run for 60 seconds. For Strata the
   checks are the import line with the bundled interpreter, `python/bin/python3 -I -c "import
   numpy, jinja2, regex, yaml, psutil, requests, PIL"`, and the engine's `engine/strata
-  --version`. Two traps of the real release layout (v0.2.9, unchanged in v0.2.11) shaped that
+  --version`. Two traps of the real release layout (v0.2.9, unchanged in v0.2.11 and v0.2.13) shaped that
   choice: `python/bin/python3` is a small `sh` stub that `exec`s `python3.12` beside it (so it is run as the program, and the
   registration keeps its path), and `import strata_cli` fails under `-I` because that package sits
   beside `strata.py`, not in `site-packages`, so the Strata layer is proved by running
@@ -564,21 +564,27 @@ signed archives, and the recipe installs exactly those, through the
 CUDA toolkit; the runtime brings its own Python 3.12 with the hash-locked packages, so no system
 Python, `pip` or package index is involved.
 
-The pins are release `v0.2.11` (a tag folder, never `latest`) of `Niko1221/Strata`, Control and engine
-version **0.1.57**; the digests are the ones the downloaded files hash to and the release's
-`SHA256SUMS.txt` and its signed feed (sequence 121) list, and the unpacked sizes are the feed's:
+The pins are release `v0.2.13` (2026-11-09; a tag folder, never `latest`) of `Niko1221/Strata`, engine
+version **0.1.59**; the digests are the release API's, the ones the release's `SHA256SUMS.txt` and its
+signed feed (sequence 124) list, and the unpacked sizes are the feed's. The Linux Control bundle is
+**0.1.59.1**, the one the feed and `install-manifest.txt` name for `linux-x86_64`: the 0.1.59 bundle
+with the Intel Arc setup of release 0.2.13.1 (a `setup.py` path and `strata_control/intel_app.py`);
+its `serve/`, preparation tools and data files are those of the Windows Control 0.1.59, compared file
+by file. The installed version stays the engine's, 0.1.59.
 
 | Part | Archive | SHA-256 | Download | Unpacked |
 | --- | --- | --- | ---: | ---: |
-| Control bundle, at the runtime root | `strata-control-0.1.57-linux-x86_64.tar.gz` | `2ac78cffee4a638b4f32d3020d5a85da8bd1d32a2b12705d8c4fb706b6094d08` | 99,944,994 B | 335,557,257 B |
-| engine `cuda13`, into `engine/` | `strata-engine-0.1.57-linux-x86_64-cuda-cuda13.tar.gz` | `cc58226bffc12216a5a2e6019dfdbf4896042500df132cc3fa3c72a2388a228b` | 720,473,300 B | 1,183,061,759 B |
-| engine `cuda12`, into `engine/` | `strata-engine-0.1.57-linux-x86_64-cuda-cuda12.tar.gz` | `4c8877c5dd49f75758f667eee64160d186b55fc6eafd4db4e1f6de0836a35b49` | 946,360,848 B | 1,581,632,104 B |
+| Control bundle, at the runtime root | `strata-control-0.1.59.1-linux-x86_64.tar.gz` | `73fb612848cf00fa1072623029b35405bbbb63e3f4c688fe6f38c78e3fc022ac` | 100,087,576 B | 336,744,864 B |
+| engine `cuda13`, into `engine/` | `strata-engine-0.1.59-linux-x86_64-cuda-cuda13.tar.gz` | `42ab04fa3201e41bef5fac28c05f5c35c909419ec937d879b505bf1516742610` | 723,498,702 B | 1,191,450,046 B |
+| engine `cuda12`, into `engine/` | `strata-engine-0.1.59-linux-x86_64-cuda-cuda12.tar.gz` | `4bf321cb0c2d7ff15fe221f22a29aeb8371f24fa77a4425c920eb01a520babbc` | 949,797,317 B | 1,590,703,519 B |
 
 Neither archive has a top folder (`strip_components` 0), no directory entries, and both hold only
-files and relative links; the Control bundle has 7,536 entries, 1,047 of them links, 300 of them the
+files and relative links; the Control bundle has 7,553 entries, 1,047 of them links, 300 of them the
 `../x/name` terminfo links that the extractor accepts because they stay inside the runtime. The
-digests and the layout were read from the real v0.2.11 archives (the v0.2.9 ones also by the real
-install, see below); `BUNDLE.json` inside the Control bundle describes another archive and is not a pin.
+layout was read from the real v0.2.11 archives (the v0.2.9 ones also by the real install, see below)
+and the counts again from the v0.2.13 Control bundle; the Linux engine archives of v0.2.13 were
+taken by their digests and were not listed. `BUNDLE.json` inside the Control bundle describes
+another archive and is not a pin.
 
 - **Which engine.** `recipes::strata_variant` chooses it from the driver and the compute capability
   of the NVIDIA cards in the hardware inventory, with no network round trip: `cuda13` for a driver of
@@ -601,15 +607,15 @@ install, see below); `BUNDLE.json` inside the Control bundle describes another a
   `import strata_cli` fails under `-I`) and `engine/strata --version`. The files `bin/strata`,
   `serve/server.py`, `data/expert-profile.bin`, `engine/strata` and `engine/BUILD.json` must exist.
 - **In the window.** The Engines page and the setup's engine step offer "Install" for Strata like for
-  llama.cpp. The plan dialog shows the sum of the two archives (about 712 MB for `cuda13`, 987 MB for
-  `cuda12`) with the time at 100 Mbit/s, the host they come from and the plan's requirement sentences; the install
+  llama.cpp. The plan dialog shows the sum of the two archives (823,586,278 bytes for `cuda13`,
+  1,049,884,893 for `cuda12`) with the time at 100 Mbit/s, the host they come from and the plan's requirement sentences; the install
   shows one bar over both archives (the daemon reports each download on its own, so the window adds
   up the sizes the plan states) with Cancel, and a cancel leaves nothing registered. A refusal is worded
   from its code in both languages: the driver found and the one needed for `strata_driver_old`, the
   card's capability for `strata_card_old`. A cancelled install starts over from the first byte
   ([Downloads](#downloads)).
-- **Where it ends up.** `runtimes/strata/0.1.57-cuda13` (or `-cuda12`), registered `Managed` as runtime
-  `strata` with `version` 0.1.57 (the version `engine/BUILD.json` states, which is also what an adopted
+- **Where it ends up.** `runtimes/strata/0.1.59-cuda13` (or `-cuda12`), registered `Managed` as runtime
+  `strata` with `version` 0.1.59 (the version `engine/BUILD.json` states, which is also what an adopted
   Strata reports, and the `tested_version` the ranking shows), `program` `python/bin/python3` (a small
   `sh` stub that `exec`s the interpreter beside it) and `runtime_dir` the folder. The adapter needs no
   change for this layout: it reads `<runtime_dir>/engine/strata`, `serve/server.py` and
@@ -732,13 +738,35 @@ hardware)". See [Which build is installed](#which-build-is-installed).
 
 ## Strata on Windows with an NVIDIA card
 
-The installer pins Strata v0.2.11 Control and engine 0.1.57. It downloads the Control ZIP and
+The installer pins Strata v0.2.13 Control and engine 0.1.59 (`strata-control-0.1.59-windows-x86_64.zip`,
+73,567,347 B, `c81f6800094942a5e750c7d93f348062bc16484f946ea83b0c0d2f8c91c44e87`; engine `cuda13`
+630,783,433 B, `3f071a7ccbbf3dcdefed8bff777896d8dd0b580417a078154a7d2c2402ec4158`; engine `cuda12`
+918,785,672 B, `934ac7f321e89a8935c26037ff32fcc0acce526e492c544b98aaf5dec86dbe46`; digests from the
+release API, each archive hashed and listed). It downloads the Control ZIP and
 the compatible Windows CUDA engine archive, checks both SHA-256 digests, then unpacks the Python
 interpreter into `python/` and the engine and its CUDA DLLs into `engine/`. It validates the bundled
 Python imports and `strata.exe --version` before publishing the runtime. No separate CUDA Toolkit
 is needed for this route. The NVIDIA driver must be at least 580.65 for CUDA 13 or 576.02 for CUDA
 12. The recipe checks the driver version and the GPU's compute capability before downloading.
 This route installs the runtime. A prepared model pack and its launch configuration are separate: a candidate's prepare steps make the pack after the model download. Three are shipped (Swift 1.5 IQ3_S, Swift 1.5 IQ3_XXS and Unsloth's UD-IQ4_XS of Qwen3.8 Flash Next); the wizard set up IQ3_S with one click on one PC (RTX 5090 32 GB, driver 621.14, Strata 0.1.57 cuda13, 2026-11-11): files already present were taken over by size, `tools/iq_pack.py` took about 4 s, no step by hand (that run made no MTP; the MTP steps came later and are verified synthetically only). It decoded 112 to 126 tokens per second; the engine held 78.8 GiB of commit and the system-managed page file grew by itself while it loaded. The other two were measured on the same PC on 2026-11-12 (operation guide). UD-IQ4_XS is one button as well: its step `iq_pack.py --compat-bf16` needs llama.cpp's gguf-py (`needs = ["gguf-py"]`), which the setup fetches before the model download (below). Not verified on other NVIDIA cards.
+
+**From 0.1.57 to 0.1.59** (read from both Control bundles and both engines' `--help`, no model run):
+the server the adapter imports keeps every name it reaches (`main`, `Service.slot_action`,
+`slot_save_path`, `last_request_at`, `apply_saved_tuning` with `STRATA_NO_PRESET`, the launch
+configuration's keys and `launch.shared-settings.json`), and the engine's `--help` differs only in
+`--draft-cap` (DFlash2), which no row writes. The bundled Python (3.12.15, the same lock), the five
+preparation tools, `data/expert-profile.bin`, `data/expert-profile-coder.bin` and `data/draft_vocab.bin`
+are byte for byte the same, so a pack and an MTP folder made under 0.1.57 are what 0.1.59's tools
+make; whether the 0.1.59 engine starts from them is for a native run. Upstream's tier table and
+low-RAM rule in `setup.py` are unchanged; the settings that "became engine defaults" were written by
+upstream's launcher on Linux (parallel requests, GDN) or by its setup into the configuration's `env`,
+which the adapter never used: by upstream's account the CUDA engine now reads the Q8_0
+hyper-connection projections of an Unsloth `UD-*` file by itself (`STRATA_HC_Q8`, `=0` in the row's
+`env` turns it off; whether that holds for a pack made with `--compat-bf16` is for a native run), so
+the UD-IQ4_XS pair may run differently from its 0.1.57 measurement. With `--batch` 2 or more the engine's
+own per-request rates now count the time a request waits to join the batch. A call of an undeclared
+tool stays text unless the configuration says `"undeclared_tool_calls": "call"`, which the adapter
+does not write; 0.1.57 answered the same way.
 
 llama.cpp's gguf-py, the Python package that `iq_pack.py --compat-bf16` and the MTP tools import, is in
 neither archive. The product fetches it itself (`product::gguf_py`) for a candidate whose prepare step

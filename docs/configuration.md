@@ -290,7 +290,7 @@ entry needs `program` (the Python interpreter) and `runtime_dir` (the Strata
 checkout). A Strata that Inference Brain installed on Linux
 ([Strata on Linux](backend-installers.md#strata-on-linux-with-an-nvidia-card)) is
 registered that way by the install itself: `runtime_dir` is its folder
-(`runtimes/strata/0.1.57-cuda13` below the data folder) and `program` is
+(`runtimes/strata/0.1.59-cuda13` below the data folder) and `program` is
 `python/bin/python3` below it, the interpreter of the runtime's own Python; the
 engine is the `engine/strata` of that folder. It holds no model: the pack and MTP
 folders of a row are still made and named by the person.
@@ -327,7 +327,7 @@ the row and are refused in every source.
 | `--vision`, `--mmap-experts`, `--resident-experts` | none: flags |
 
 `--ple-io` is where the engine reads the per-layer token-embedding table (tens of GiB). Strata
-0.1.57 takes `ram` by itself on a PC with RAM to spare when a row names none, and locks the whole
+(0.1.57, and 0.1.59 by its own strings) takes `ram` by itself on a PC with RAM to spare when a row names none, and locks the whole
 table there: an own Q2_0 row took the engine to 61.9 GB against the 34 GB its card promised. Every
 Strata launch therefore carries `STRATA_PLE_AUTO_RAM=0` (the engine's switch that keeps the direct
 reads from the SSD, upstream's own choice on Windows), unless the row's `env` sets it; a row that
@@ -1611,8 +1611,9 @@ the same kind the engine with the better place in the engine ranking stays.
   keeps the experts in memory. The recipes are those of the `recipes`
   directory and the ones the build ships (`pairs/measured/`: five candidates measured on one 32 GB
   card with llama.cpp b11960 CUDA 13.4, and three Strata candidates on the same card with Strata
-  0.1.57 cuda13). Since the pin is `b12359` the llama.cpp figures speak as figures of another build,
-  until a PC has `b11960` registered or a figure of `b12359` is added.
+  0.1.57 cuda13). Since the pins are `b12359` and Strata 0.1.59, both sets speak as figures of
+  another build, until a PC has `b11960` (or Strata 0.1.57) registered or a figure of the new build is
+  added.
   **This PC's own use counts as a measurement too**: a model the person has already run through
   Inference Brain counts after 2000 generated tokens over 3 sessions, and speaks with the rate this
   PC answered it at — the catalog row of the model names the file, the file on disk must have the size

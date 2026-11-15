@@ -66,6 +66,10 @@ The row's menu ("More actions for …") holds:
   both in one step when another build of the same engine is there.
 - **Copy program path**.
 
+Updating Strata keeps the models already set up for it: the new version prepares a model with the same
+tools, so nothing is prepared or downloaded again. The measured speeds the setup shows for Strata's
+models were taken with the version before (0.1.57), and the setup names that version beside them.
+
 ## Newer, untested versions
 
 Under "Versions", the switch **"Offer newer, untested versions"** lets the app offer newer versions

@@ -103,6 +103,9 @@ engine's and the model's:
   parser for (`qwen3-coder`, `llama3`, `mistral`). For another family the person adds
   `--enable-auto-tool-choice` and a `--tool-call-parser` to the model's arguments; without them vLLM
   answers every request with `tools` with a 400.
+- **Strata** reads tool calls from the model's output itself. A call of a tool the request did not
+  declare comes back as the text the model wrote, not as a `tool_calls` entry, and the answer names it
+  in `strata_rejected_tool_calls` (Strata's default, which Inference Brain does not change).
 - **Other engines**: not documented here; send one tool request and check before you depend on it.
 
 The loop is the standard OpenAI one: send `tools`; when the answer's message carries `tool_calls`,

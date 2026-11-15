@@ -47,6 +47,18 @@ The first public version.
 - The version of an adopted llama.cpp build is read from the `version: 1.0.0-dev (build 12359, …)`
   line `b11960` and `b12359` print (it was left empty).
 - The shipped llama.cpp figures (measured on `b11960`) now show as figures of another build.
+- Strata moves from release `v0.2.11` (Control and engine 0.1.57) to `v0.2.13` (0.1.59), on Linux and
+  Windows; digests and sizes from the release API, the Windows archives hashed and listed. On Linux the
+  Control bundle is 0.1.59.1, the one Strata's signed feed names (its server, tools and data are the
+  Windows 0.1.59 ones). An installed 0.1.57 keeps running until "Update"; its prepared models stay.
+- The adapter needs no change for 0.1.59: every name it reaches in Strata's server is there, the
+  engine's options are unchanged, the bundled Python and the preparation tools are the same files,
+  and upstream's memory tiers and low-RAM rule are unchanged (the Strata offer of every PC class
+  stays). A test now holds a real runtime to those names when pointed at one.
+- Strata 0.1.59 reads an Unsloth `UD-*` file's Q8_0 hyper-connection projections by itself on CUDA,
+  and with `--batch` 2 or more its own per-request rates include the wait to join the batch. A call of
+  an undeclared tool stays text, as before (`strata_rejected_tool_calls`, now in the agent guide).
+- The shipped Strata figures (measured on 0.1.57) now show as figures of another build.
 
 ### Build A (2026-11-15, frozen for the second Windows acceptance)
 

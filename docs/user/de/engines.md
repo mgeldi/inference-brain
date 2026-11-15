@@ -72,6 +72,11 @@ Das Menü der Zeile („Weitere Aktionen für …“) enthält:
   beides in einem Schritt.
 - **Programmpfad kopieren**.
 
+Ein Update von Strata behält die Modelle, die schon dafür eingerichtet sind: Die neue Version bereitet
+ein Modell mit denselben Werkzeugen vor, deshalb wird nichts neu vorbereitet oder heruntergeladen. Die
+gemessenen Geschwindigkeiten, die die Einrichtung für Strata-Modelle zeigt, stammen von der Version
+davor (0.1.57), und die Einrichtung nennt diese Version daneben.
+
 ## Neuere, ungetestete Versionen
 
 Unter „Versionen“ erlaubt der Schalter **„Neuere, ungetestete Versionen anbieten“**, dass die App

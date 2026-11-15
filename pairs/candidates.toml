@@ -3,9 +3,8 @@
 # by `scripts/check-pair-candidates.py` (needs the network; not a gate step). `quality` is the
 # curator's judgement — by size within a family and by the model cards' own benchmark tables across
 # families — an order within this list, not a measurement. Speeds are not stated here: a measured
-# speed is a tuning recipe (`pairs/measured/`, Task 29), an estimated one is worked out per PC. The
-# one exception is the summaries of the Strata candidates, which state their measured range because
-# they run without MTP.
+# speed is a tuning recipe (`pairs/measured/`, Task 29), an estimated one is worked out per PC. No
+# summary states a measured speed; Edge0's quotes its vendor's figures as the vendor's.
 schema = 1
 
 [[candidate]]
