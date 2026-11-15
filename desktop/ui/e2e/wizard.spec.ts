@@ -455,7 +455,9 @@ test.describe('the_wizard_runs_to_the_end_in_the_fixture_without_a_daemon', () =
     await toCheck(page);
     await expect(page.getByText('Looking for installs of other programs is not available in this build yet.')).toBeVisible();
     await advance(page, 4);
-    await expect(page.getByText('This list has no tested models for the selected engine. Search Hugging Face or choose a model file you already have.')).toBeVisible();
+    // The list offers llama.cpp's pairs, so it says no "no tested models" under them (67e1fd7).
+    await expect(page.getByRole('heading', { name: 'Offered for llama.cpp on this PC' })).toBeVisible();
+    await expect(page.getByText('This list has no tested models for the selected engine.')).toHaveCount(0);
     await advance(page, 7);
     await expect(heading(page)).toHaveText('picked-model-q4 is running on the graphics card');
   });

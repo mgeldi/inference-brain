@@ -143,7 +143,9 @@ test.describe('none_says_which_file_was_expected', () => {
     await expect(dialog).toContainText('No llama.cpp server program in this folder. Expected a file named llama-server.');
     await expect(dialog.getByLabel('Program')).toHaveCount(0);
     await adopt(dialog).click();
-    await expect(dialog).toContainText('Choose the folder of the engine.');
+    // With a folder chosen the warning under it says why; no red "choose the folder" beside it.
+    await expect(dialog).toContainText('No llama.cpp server program in this folder. Expected a file named llama-server.');
+    await expect(dialog).not.toContainText('Choose the folder of the engine.');
     expect(await runtimes(page)).toEqual([]);
 
     await dialog.getByRole('combobox', { name: 'Engine' }).click();
@@ -177,7 +179,8 @@ test.describe('none_says_which_file_was_expected', () => {
     await pickFolder(page, dialog, '/opt/engines/empty');
     await expect(dialog.getByLabel('Program')).toHaveCount(0);
     await adopt(dialog).click();
-    await expect(dialog).toContainText('Choose the folder of the engine.');
+    await expect(dialog).toContainText('No llama.cpp server program in this folder. Expected a file named llama-server.');
+    await expect(dialog).not.toContainText('Choose the folder of the engine.');
     expect(await runtimes(page)).toEqual([]);
   });
 });
