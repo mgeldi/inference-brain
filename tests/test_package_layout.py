@@ -248,7 +248,7 @@ class AurRecipeTests(unittest.TestCase):
         text = self.pkgbuild()
         version = package_version()
         self.assertIn("pkgname=inference-brain-bin", text)
-        self.assertIn(f"pkgver={version}", text)
+        self.assertIn(f"pkgver={version.replace('-', '_')}", text, "makepkg spells a pre-release with `_`")
         self.assertIn("pkgdesc=", text)
 
     def test_the_source_is_a_placeholder_and_the_digest_is_one(self):
