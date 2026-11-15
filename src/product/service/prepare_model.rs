@@ -437,4 +437,6 @@ fn tool_path(step: usize, runtime_dir: &Path, tool: &str) -> Result<PathBuf, Pre
 mod watch;
 
 #[cfg(test)]
+mod strata_own_tests;
+#[cfg(test)]
 mod tests;

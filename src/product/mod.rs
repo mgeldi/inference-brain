@@ -30,6 +30,8 @@ mod registered_quant;
 mod registered_reasoning;
 mod service;
 pub(crate) mod setup_fault;
+#[cfg(test)]
+mod setup_fault_tests;
 mod storage;
 mod storage_error;
 mod tariff_edit;

@@ -71,7 +71,7 @@ impl Fixture {
     }
 }
 
-fn this_binary() -> PathBuf {
+pub(super) fn this_binary() -> PathBuf {
     std::env::current_exe().expect("the test binary has a path")
 }
 
@@ -324,7 +324,7 @@ fn a_step_gets_the_variables_it_is_given_and_not_those_it_is_denied() {
 }
 
 /// A service whose state registers `runtime`, on a data root with one prepared candidate.
-fn service_with(temp: &TempDir, runtime: RuntimeRegistration) -> ProductService {
+pub(super) fn service_with(temp: &TempDir, runtime: RuntimeRegistration) -> ProductService {
     service_with_tail(
         temp,
         runtime,
@@ -352,7 +352,7 @@ fn service_with_tail(temp: &TempDir, runtime: RuntimeRegistration, tail: &str) -
     ProductService::open(paths, "unused-control-binary".into()).expect("a service")
 }
 
-fn registration(temp: &TempDir, backend: &str, program: PathBuf) -> RuntimeRegistration {
+pub(super) fn registration(temp: &TempDir, backend: &str, program: PathBuf) -> RuntimeRegistration {
     RuntimeRegistration {
         id: "rt".to_owned(),
         backend: backend.to_owned(),
@@ -807,6 +807,3 @@ fn a_step_after_a_need_was_fetched_shows_it_prepares() {
         .next();
     assert_eq!(stage, Some(crate::product::types::JobStage::Preparing));
 }
-
-#[path = "strata_own_tests.rs"]
-mod strata_own;

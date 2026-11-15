@@ -94,6 +94,7 @@ pub(crate) fn with_folder_model(draft: ModelDraft) -> Result<ModelDraft, Product
 /// reads only Hugging Face model folders (vLLM): refused with the reason. Any other engine's draft
 /// passes as it came (Edge0 names the members of its own folder, `setup_fault`).
 fn refuse_unless_weights(draft: ModelDraft) -> Result<ModelDraft, ProductError> {
+    // best effort: an engine this build does not know reads no Hugging Face folder of its own
     let kind = draft.backend.parse::<BackendKind>().ok();
     let hf_only = kind.is_some_and(|kind| {
         kind.capabilities().profile.models == ModelFormat::Own

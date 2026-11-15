@@ -2,7 +2,7 @@
 //! the runtime's tool through the preparation runner and the row names it, or the add is refused
 //! with the reason Strata cannot run the file.
 
-use super::{registration, service_with, this_binary};
+use super::tests::{registration, service_with, this_binary};
 use crate::product::ProductError;
 use crate::product::types::ModelDraft;
 use crate::testkit::TempDir;

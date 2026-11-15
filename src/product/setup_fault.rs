@@ -66,7 +66,3 @@ fn incomplete_folder(kind: BackendKind, artifact: &Path, key: &str) -> Option<Pr
             message: error.to_string(),
         })
 }
-
-#[cfg(test)]
-#[path = "setup_fault_tests.rs"]
-mod tests;

@@ -389,7 +389,8 @@ fn attempt_on_main(handle: &AppHandle<Wry>, shell: &std::sync::Weak<Shell>) -> b
         let made = shell
             .upgrade()
             .is_some_and(|shell| shell.has_tray() || build_tray(&on_main, &shell).is_ok());
-        let _ = answer.send(made); // the asking thread may have ended: there is nobody to tell
+        // best effort: the asking thread may have ended: there is nobody to tell
+        let _ = answer.send(made);
     });
     asked.is_ok() && heard.recv().unwrap_or(false)
 }

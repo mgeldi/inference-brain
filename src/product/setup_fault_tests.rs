@@ -1,7 +1,7 @@
 //! A Strata row without its pack and an Edge0 folder without its files are faults where they are
 //! added (`register_model` refuses them) and on every card of the catalog summary.
 
-use super::setup_fault;
+use super::setup_fault::setup_fault;
 use crate::product::ProductError;
 use crate::product::types::ModelDraft;
 use serde_json::json;
