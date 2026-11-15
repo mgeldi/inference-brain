@@ -36,6 +36,7 @@ import { RecipeFacts } from '../recipes/parts';
 import { sizeWords, summaryOf } from '../recipes/words';
 import { suggestionVerdict } from './cards';
 import { entriesFor, firstChoice, leftOut, type Entry } from './choices';
+import { startableRows as startable } from '../models/fault';
 import { modelsFound } from './found';
 import { HuggingFaceCard } from './HuggingFaceCard';
 import type { Nav } from './nav';
@@ -271,7 +272,7 @@ function Cards({ entries, selected, product, onSelect, onGet, getWhy }: CardsPro
   }, [dashboard, connection, product]);
   const gpuMib = dashboard === null ? null : machineOf(dashboard, product).gpuMib;
   const markGb = (gpuMib ?? FALLBACK_MARK_GB * MIB_PER_GIB) / MIB_PER_GIB;
-  const hidden = leftOut(entries, dashboard?.models.models ?? []);
+  const hidden = leftOut(entries, startable(dashboard?.models.models ?? [], product));
   return (
     <>
       <ul className="m-0 grid list-none grid-cols-2 gap-4 p-0 max-[719px]:grid-cols-1">
@@ -317,7 +318,9 @@ export function ModelStep({ product, nav }: { readonly product: ProductSnapshot;
       setPending(key);
     },
   });
-  const rows = useMemo<readonly ModelRow[]>(() => dashboard?.models.models ?? [], [dashboard]);
+  // A row that cannot start as it is set up (a file Strata does not run, a folder that lacks a file) is no pick:
+  // the Models screen says why and offers its ways out.
+  const rows = useMemo<readonly ModelRow[]>(() => startable(dashboard?.models.models ?? [], product), [dashboard, product]);
   const { chooseModel } = nav;
   // A file that was just added is chosen as soon as the list has it.
   useEffect(() => {

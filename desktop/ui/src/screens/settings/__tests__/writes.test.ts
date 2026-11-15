@@ -26,7 +26,7 @@ import {
 type Models = ProductSnapshot['catalog']['models'];
 
 function model(key: string, env: readonly string[]): Models[number] {
-  return { key, display_name: key, backend: 'llama.cpp', runtime_id: 'r', artifact: '', model_ref: null, context: 1, available: true, artifact_modified_ms: null, file_fault: null, fields: { env } };
+  return { key, display_name: key, backend: 'llama.cpp', runtime_id: 'r', artifact: '', model_ref: null, context: 1, available: true, artifact_modified_ms: null, file_fault: null, fault_detail: null, files: [], fields: { env } };
 }
 
 const OPEN: CredentialsView = {

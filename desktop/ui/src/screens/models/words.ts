@@ -12,6 +12,7 @@ import { MIDDLE_DOT, SPACE } from '../../lib/symbols';
 import type { ModelRow } from '../../api';
 import type { ArchivePlan, KeptFile, PlanFile } from './archive';
 import { planBytes } from './archive';
+import { cardFaultOf, faultSentence } from './fault';
 import type { ModelItem } from './items';
 import type { ModelFile } from './remove';
 import { MIN_DECODE_TOKENS, MIN_SESSIONS, measurable, measuredOf } from './measured';
@@ -275,6 +276,8 @@ export type RowAction =
   | { readonly kind: 'set-up' }
   /** A Strata row without its pack: "Finish setup" prepares it (`finishSetup`). */
   | { readonly kind: 'finish' }
+  /** A row that cannot start as it is set up, with its ways out (`fault.ts`). */
+  | { readonly kind: 'fault' }
   | { readonly kind: 'none' };
 
 const BUSY_KINDS: readonly LiveState['kind'][] = ['ready', 'loading', 'restoring', 'sleeping'];
@@ -293,7 +296,7 @@ export function actionOf(item: ModelItem, live: LiveState): RowAction {
     case 'engine-missing':
       return { kind: 'set-up' };
     case 'damaged':
-      return item.fit.fault === 'model_needs_preparing' ? { kind: 'finish' } : { kind: 'none' };
+      return damagedAction(item);
     case 'not-here':
     case 'remote':
       return { kind: 'none' };
@@ -307,21 +310,21 @@ export function actionOf(item: ModelItem, live: LiveState): RowAction {
   }
 }
 
+/** The action of a card that cannot start: "Finish setup" for a pack, the ways out of a file Strata does not run or a folder that lacks a file. */
+function damagedAction(item: ModelItem): RowAction {
+  const fault = cardFaultOf(item.fit.fault ?? null, item.fit.faultDetail);
+  if (fault?.kind === 'prepare') return { kind: 'finish' };
+  return fault?.kind === 'strata' || fault?.kind === 'member' ? { kind: 'fault' } : { kind: 'none' };
+}
+
 /**
  * Why a card cannot start, in words: a file that is no whole model, a model its engine must have
- * prepared first (Strata's pack), or a folder that is no complete model folder (Edge0), each with the
- * way out.
+ * prepared first (Strata's pack), a file Strata does not run, or a folder that lacks a file (Edge0,
+ * vLLM), each with the way out (`fault.ts`).
  */
 function damagedWords(item: ModelItem, i18n: I18n): string {
-  const engine = engineOf(item, i18n);
-  switch (item.fit.fault) {
-    case 'model_needs_preparing':
-      return i18n.t('models.fit.needsPreparing', { engine });
-    case 'member_missing':
-      return i18n.t('models.fit.folderIncomplete', { engine });
-    default:
-      return i18n.t('models.fit.damaged');
-  }
+  const fault = cardFaultOf(item.fit.fault ?? null, item.fit.faultDetail) ?? { kind: 'file' as const };
+  return faultSentence(fault, engineOf(item, i18n), i18n);
 }
 
 /** The state of a row in words, for assistive technology. */
@@ -369,9 +372,16 @@ export function archivedLine(item: ModelItem, i18n: I18n): string {
   return archivedWords(item.row, i18n);
 }
 
-/** One file of the plan, as the dialog lists it: its name and its size, when the catalog says one. */
+/** One file of the plan, as the dialog lists it: its name and its size, when the catalog says one; a work folder says what it is. */
 function fileText(file: PlanFile | KeptFile, i18n: I18n): string {
-  return parts(file.path, file.bytes === null ? null : bytesText(file.bytes, i18n));
+  const prepared = 'prepared' in file && file.prepared === true ? i18n.t('models.archive.prepared') : null;
+  return parts(file.path, file.bytes === null ? null : bytesText(file.bytes, i18n), prepared);
+}
+
+/** The dialog's sentence: what the archive deletes — the model's files, only the prepared ones, or nothing. */
+export function planBody(plan: ArchivePlan): 'models.archive.body' | 'models.archive.bodyPrepared' | 'models.archive.bodyKeeps' {
+  if (plan.delete.length === 0) return 'models.archive.bodyKeeps';
+  return plan.delete.every((file) => file.prepared === true) ? 'models.archive.bodyPrepared' : 'models.archive.body';
 }
 
 /** The words of one kept file: why it stays, and the cards that use it (D1). */

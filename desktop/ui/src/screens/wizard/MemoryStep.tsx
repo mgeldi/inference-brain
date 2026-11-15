@@ -6,6 +6,9 @@
 import { useState } from 'react';
 
 import type { ModelRow } from '../../api';
+import type { I18n } from '../../i18n';
+import { rowEngineName } from '../engines/words';
+import { faultOfKey, faultSentence } from '../models/fault';
 import { useAppState } from '../../app/AppContext';
 import { Card } from '../../components/ui/Card';
 import { Note } from '../../components/ui/Note';
@@ -20,8 +23,23 @@ import { WaitFailure } from './WaitFailure';
 import { useWaitLimit } from './waitLimit';
 import { offBecause, StepHead, StepShell } from './StepShell';
 
+/**
+ * Why "Set up" is off, beside it: the chosen row's fault when it cannot start as it is set up (the
+ * card's sentence, never "the model is being added"), a memory that does not fit, or the wait for
+ * the estimate; `null` when it is on.
+ */
+export function memoryReason(input: { readonly fault: string | null; readonly ready: boolean; readonly nofit: boolean }, i18n: I18n): string | null {
+  if (input.fault !== null) return input.fault;
+  if (input.nofit) return i18n.t('wizard.memory.nofit');
+  return input.ready ? null : i18n.t('wizard.memory.waiting');
+}
+
 function Body({ row, nav }: { readonly row: ModelRow; readonly nav: Nav }) {
-  const { t } = useI18n();
+  const i18n = useI18n();
+  const { t } = i18n;
+  const product = useAppState((state) => state.product);
+  const cardFault = faultOfKey(product, row.key);
+  const fault = cardFault === null ? null : faultSentence(cardFault, rowEngineName(i18n, row), i18n);
   const detail = useModelDetail(row);
   const [busy, setBusy] = useState(false);
   const [startFailure, setStartFailure] = useState<string | null>(null);
@@ -44,7 +62,7 @@ function Body({ row, nav }: { readonly row: ModelRow; readonly nav: Nav }) {
     if (started.ok) nav.go('load');
     else setStartFailure(started.words === '' ? t('wizard.memory.startFailedNone') : t('wizard.memory.startFailed', { words: started.words }));
   };
-  const off = !ready || verdict === 'nofit';
+  const reason = memoryReason({ fault, ready, nofit: verdict === 'nofit' }, i18n);
   return (
     <StepShell
       step="memory"
@@ -58,7 +76,7 @@ function Body({ row, nav }: { readonly row: ModelRow; readonly nav: Nav }) {
         onClick: () => {
           void begin();
         },
-        ...offBecause(off ? (verdict === 'nofit' ? t('wizard.memory.nofit') : t('wizard.memory.waiting')) : null),
+        ...offBecause(reason),
       }}
     >
       <StepHead title={t('wizard.memory.title')} lead={t('wizard.memory.lead')} />
@@ -67,7 +85,7 @@ function Body({ row, nav }: { readonly row: ModelRow; readonly nav: Nav }) {
           <Card aria-label={t('wizard.memory.group')} className="divide-y divide-line [&>*]:px-4 [&>*]:py-5">
             {detail.shown === null ? (
               <div aria-busy={detail.error === null} className="grid gap-3">
-                {detail.error === null ? <><Skeleton className="h-28 w-full" /><p>{t('modelDetail.loading')}</p></> : <Note>{detail.error}</Note>}
+                {detail.error === null ? <><Skeleton className="h-28 w-full" /><p>{t('modelDetail.loading')}</p></> : <Note>{fault ?? detail.error}</Note>}
               </div>
             ) : <><ContextControl detail={detail} /><PresetControl detail={detail} /></>}
           </Card>

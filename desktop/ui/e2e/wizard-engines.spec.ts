@@ -67,7 +67,7 @@ test.describe('every engine is a card, in the library order', () => {
     await expect(page.getByText(/once the first model runs/)).toHaveCount(0);
     await expect(page.getByText(/^More engines/)).toHaveCount(0);
     // What the order rests on is said once.
-    await expect(page.getByText(/No measurements for this PC yet/)).toBeVisible();
+    await expect(page.getByText(/No measurement compares the engines on hardware like this/)).toBeVisible();
     expect(seen.problems).toEqual([]);
     expect(seen.foreign).toEqual([]);
   });
@@ -94,7 +94,7 @@ test.describe('every engine is a card, in the library order', () => {
     await card(page, 'polystrata').click();
     await expect(page.locator('footer').getByRole('button', { name: 'Stattdessen Strata installieren' })).toBeVisible();
     await expect(card(page, 'llama-cpp').getByText('Wird automatisch installiert')).toBeVisible();
-    await expect(page.getByText(/Für diesen PC liegen noch keine Messungen vor/)).toBeVisible();
+    await expect(page.getByText(/Keine Messung vergleicht die Engines auf solcher Hardware/)).toBeVisible();
   });
 });
 

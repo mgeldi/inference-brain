@@ -12,6 +12,7 @@ import { StateLine } from '../../components/state/StateLine';
 import { Button, type ButtonVariant } from '../../components/ui/Button';
 import { useI18n } from '../../i18n/react';
 import { usePickerModels } from '../models/usePicker';
+import { FaultActions } from '../models/RowActionView';
 import { HeadMenu } from './HeadMenu';
 import type { HeadAction, HeadModel } from './headModel';
 import type { ActionName } from './useHomeActions';
@@ -152,6 +153,11 @@ export function HomeHead({ head, handlers, pending, current = '', children }: Ho
             <p data-head-secondary="" className="m-0 mt-1 text-fg-3 [overflow-wrap:anywhere]">
               {head.secondary}
             </p>
+          )}
+          {head.fault === null ? null : (
+            <div className="mt-2">
+              <FaultActions modelKey={head.fault.key} name={head.fault.name} fault={head.fault.fault} />
+            </div>
           )}
         </div>
         <div className="ml-auto flex flex-none items-center gap-1.5">

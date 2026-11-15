@@ -23,6 +23,8 @@ import { BLOCK_LABEL, type ArchiveGate } from '../models/archive';
 import { useRunAction } from '../models/jobs';
 import { rowEngineName } from '../engines/words';
 import { archivedWords } from '../models/words';
+import { faultOfKey, faultSentence } from '../models/fault';
+import { FaultActions } from '../models/RowActionView';
 import { headStartOf } from './headStart';
 import type { HeadStart } from './headStart';
 import type { ModelDetail } from './useModelDetail';
@@ -241,6 +243,8 @@ export function DetailHead({
       (product?.catalog.models.find((candidate) => candidate.key === detail.row.key)?.file_fault ?? null) !== null,
   });
   const { row } = detail;
+  // A row that cannot start as it is set up says why on its page too, with the card's ways out.
+  const fault = archived ? null : faultOfKey(product, row.key);
   const upgrade = archived ? null : upgradeOf(product?.pairs.lists ?? [], row);
   const engine = rowEngineName(i18n, row);
   const size = row.artifact_bytes === null ? null : format.bytes(row.artifact_bytes);
@@ -264,7 +268,12 @@ export function DetailHead({
             <UpgradeButton upgrade={upgrade} />
           </div>
         )}
-        {unstartable ? (
+        {fault !== null ? (
+          <div className="mt-2 grid max-w-[72ch] justify-items-start gap-2" data-fault="">
+            <Note tone="warn">{faultSentence(fault, engine, i18n)}</Note>
+            <FaultActions modelKey={row.key} name={detail.name} fault={fault} />
+          </div>
+        ) : unstartable ? (
           <div className="mt-2 max-w-[72ch]" data-unstartable="">
             <Note tone="warn" lead={t('modelDetail.head.unstartable')}>
               {t('modelDetail.head.unstartableHelp', { engine })}

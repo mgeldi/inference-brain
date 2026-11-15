@@ -1,12 +1,17 @@
 // The one action of a row, drawn the same in a card and in the list: a status pill where the model
 // is in a state, a small button where there is something to press, nothing where there is nothing.
 import { useState } from 'react';
+import { useNavigate } from 'react-router';
 
-import { useAppState, useStore } from '../../app/AppContext';
+import type { ModelDraft } from '../../api';
+import { useApi, useAppState, useStore } from '../../app/AppContext';
+import type { AppStore as Store, AppState } from '../../app/store';
+import { WIZARD } from '../../app/routes';
 import { Button } from '../../components/ui/Button';
 import { StatusPill } from '../../components/state/StatusPill';
 import { useI18n } from '../../i18n/react';
 import type { MessageKey } from '../../i18n';
+import { cardFaultOf, faultWaysOf, pairForEngine, type CardFault, type FaultWay } from './fault';
 import { finishDraft, finishFailureOf } from './finishSetup';
 import type { ModelItem } from './items';
 import { useRunAction } from './jobs';
@@ -19,11 +24,13 @@ interface RowActionViewProps {
   readonly busy: boolean;
   readonly onLoad: (item: ModelItem) => void;
   readonly onSetUp: (item: ModelItem) => void;
+  /** Opens the removal of the card: one way out of a fault. */
+  readonly onRemove?: (item: ModelItem) => void;
 }
 
 const LOAD_LABEL = { load: 'models.action.load', switch: 'models.action.switch', retry: 'models.action.retry' } as const;
 
-export function RowActionView({ item, action, busy, onLoad, onSetUp }: RowActionViewProps) {
+export function RowActionView({ item, action, busy, onLoad, onSetUp, onRemove }: RowActionViewProps) {
   const i18n = useI18n();
   const { t, dynamic } = i18n;
   switch (action.kind) {
@@ -59,6 +66,24 @@ export function RowActionView({ item, action, busy, onLoad, onSetUp }: RowAction
     }
     case 'finish':
       return <FinishSetup item={item} />;
+    case 'fault': {
+      const fault = cardFaultOf(item.fit.fault ?? null, item.fit.faultDetail);
+      if (fault === null) return null;
+      return (
+        <FaultActions
+          modelKey={item.key}
+          name={item.name}
+          fault={fault}
+          onRemove={
+            onRemove === undefined
+              ? undefined
+              : () => {
+                  onRemove(item);
+                }
+          }
+        />
+      );
+    }
     case 'none':
       return null;
   }
@@ -91,23 +116,7 @@ function FinishSetup({ item }: { readonly item: ModelItem }) {
       store.dispatch({ kind: 'toast', toast: { kind: 'good', title: 'models.finish.done', values: { model: item.name } } });
       return;
     }
-    const failure = finishFailureOf(outcome.result, outcome.words);
-    const holder = failure.kind === 'taken' ? (models.find((model) => model.key === failure.holder)?.display_name ?? failure.holder) : '';
-    store.dispatch({
-      kind: 'toast',
-      toast: {
-        kind: 'bad',
-        title: 'models.finish.failed',
-        description: FAILURE_WORDS[failure.kind === 'strata' ? failure.reason : failure.kind],
-        values: {
-          model: item.name,
-          architecture: failure.kind === 'strata' ? failure.architecture : '',
-          holder,
-          reason: failure.kind === 'words' ? failure.words : '',
-        },
-        ...(failure.kind === 'logs' ? { action: 'openLogs' as const } : {}),
-      },
-    });
+    toastFailure(store, 'models.finish.failed', item.name, outcome, models);
   };
   return (
     <Button
@@ -121,5 +130,118 @@ function FinishSetup({ item }: { readonly item: ModelItem }) {
     >
       {label}
     </Button>
+  );
+}
+
+type CatalogRows = NonNullable<AppState['product']>['catalog']['models'];
+
+/**
+ * The toast of a refused add again (a finish, a move to llama.cpp, another folder): why, in the
+ * window's words where it has them. It changed nothing, so it passes after the normal hold instead
+ * of covering the page until it is closed.
+ */
+function toastFailure(
+  store: Store,
+  title: 'models.finish.failed' | 'models.fault.failed',
+  model: string,
+  outcome: { readonly result: unknown; readonly words: string },
+  models: CatalogRows,
+): void {
+  const failure = finishFailureOf(outcome.result, outcome.words);
+  const holder = failure.kind === 'taken' ? (models.find((row) => row.key === failure.holder)?.display_name ?? failure.holder) : '';
+  store.dispatch({
+    kind: 'toast',
+    toast: {
+      kind: 'bad',
+      title,
+      description: FAILURE_WORDS[failure.kind === 'strata' ? failure.reason : failure.kind],
+      values: {
+        model,
+        architecture: failure.kind === 'strata' ? failure.architecture : '',
+        holder,
+        reason: failure.kind === 'words' ? failure.words : '',
+      },
+      passes: true,
+      ...(failure.kind === 'logs' ? { action: 'openLogs' as const } : {}),
+    },
+  });
+}
+
+const WAY_LABEL = { llama: 'models.fault.llama', folder: 'models.fault.folder', remove: 'models.fault.remove' } as const;
+
+interface FaultActionsProps {
+  readonly modelKey: string;
+  readonly name: string;
+  readonly fault: CardFault;
+  /** Opens the removal of the card; a place that cannot remove one leaves it out. */
+  readonly onRemove?: (() => void) | undefined;
+}
+
+/**
+ * The ways out of a card that cannot start as it is set up (`fault.ts`): a file Strata does not run
+ * is added again under llama.cpp (the same key, so its history stays); a folder that lacks a file is
+ * given the released model by the setup's one button or another folder; either card can be removed.
+ * Each add again is the add's own check (`register_model`), so a folder that still lacks a file is
+ * refused with the reason.
+ */
+export function FaultActions({ modelKey, name, fault, onRemove }: FaultActionsProps) {
+  const { t } = useI18n();
+  const api = useApi();
+  const run = useRunAction();
+  const store = useStore();
+  const navigate = useNavigate();
+  const product = useAppState((state) => state.product);
+  const [busy, setBusy] = useState<FaultWay | null>(null);
+  const models = product?.catalog.models ?? [];
+  const row = models.find((model) => model.key === modelKey);
+  if (row === undefined) return null;
+  const llama = (product?.runtimes ?? []).find((runtime) => runtime.backend === 'llama-cpp') ?? null;
+  const pair = pairForEngine(product?.pairs.lists ?? [], row.backend);
+  const ways = faultWaysOf(fault, { llama: llama !== null, pair: pair !== null, remove: onRemove !== undefined });
+  const again = async (way: FaultWay, draft: ModelDraft, done: 'models.fault.moved' | 'models.fault.folderSet'): Promise<void> => {
+    setBusy(way);
+    const outcome = await run({ action: 'register_model', draft });
+    setBusy(null);
+    if (outcome.ok) store.dispatch({ kind: 'toast', toast: { kind: 'good', title: done, values: { model: name } } });
+    else toastFailure(store, 'models.fault.failed', name, outcome, models);
+  };
+  const press = async (way: FaultWay): Promise<void> => {
+    if (way === 'remove') {
+      onRemove?.();
+      return;
+    }
+    if (way === 'pair') {
+      if (pair !== null) void navigate(WIZARD.path, { state: { step: 'recommend', pair: pair.id } });
+      return;
+    }
+    if (way === 'llama') {
+      if (llama === null) return;
+      await again(way, { ...finishDraft(row), backend: llama.backend, runtime_id: llama.id, fields: { ...row.fields, args: [] } }, 'models.fault.moved');
+      return;
+    }
+    const folder = await api.pickPath('folder').catch(() => null);
+    if (folder !== null) await again(way, { ...finishDraft(row), artifact: folder }, 'models.fault.folderSet');
+  };
+  return (
+    <span className="inline-flex flex-wrap items-center justify-end gap-1">
+      {ways.map((way) => {
+        const label = way === 'pair' ? t('models.fault.pair', { model: pair?.label ?? '' }) : t(WAY_LABEL[way]);
+        return (
+          <Button
+            key={way}
+            size="sm"
+            variant={way === ways[0] ? 'secondary' : 'ghost'}
+            busy={busy === way}
+            disabled={busy !== null && busy !== way}
+            aria-label={t('models.action.named', { action: label, model: name })}
+            onClick={() => {
+              void press(way);
+            }}
+          >
+            {label}
+          </Button>
+        );
+      })}
+    </span>
   );
 }
