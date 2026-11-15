@@ -7,8 +7,8 @@ import { calls, chooseManually, overflow, ready, seriousViolations, settled, sho
 // the time at the line rate the window uses for models, where they come from, and that a cancelled
 // download starts over (the downloader keeps nothing between two installs); a PC the recipe refuses
 // says why in words, naming the driver; the progress is one bar over both archives, and a cancel at about
-// half leaves nothing registered. The fixture's Strata is two archives of 95.3 MB and 687.1 MB, 782.4 MB
-// together (`?strata=cuda12`: an engine of 902.5 MB, 997.8 MB together; `driver_old`, `card_old`, `no_card`
+// half leaves nothing registered. The fixture's Strata is two archives of 95.5 MB and 690.0 MB, 785.4 MB
+// together (`?strata=cuda12`: an engine of 905.8 MB, 1,001.2 MB together; `driver_old`, `card_old`, `no_card`
 // and `unknown` are the PCs the recipe refuses).
 //   <screen>-<theme>-<lang>.png in target/desktop-shots/z16/: the states a person meets.
 
@@ -85,9 +85,9 @@ for (const lang of ['en', 'de'] as const) {
       await open(page, `scenario=empty&lang=${lang}`);
       await openPlan(page, lang);
       await expect(dialog(page)).toContainText(WORDS[lang].title);
-      // 94.9 MB and 617.2 MB: the sum, and a minute at 100 Mbit/s.
+      // 95.5 MB and 690.0 MB: the sum, and two minutes at 100 Mbit/s.
       const words = await plainText(dialog(page));
-      expect(words).toMatch(lang === 'en' ? /782\.4 MB · about 2 min at 100 Mbit\/s/ : /782,4 MB · etwa 2 Min\. bei 100 Mbit\/s/);
+      expect(words).toMatch(lang === 'en' ? /785\.4 MB · about 2 min at 100 Mbit\/s/ : /785,4 MB · etwa 2 Min\. bei 100 Mbit\/s/);
       expect(words).toContain('github.com');
       expect(words).toContain(lang === 'en' ? 'Contacts github.com' : 'Verbindet sich mit github.com');
       expect(words).toContain(WORDS[lang].startsOver);
@@ -101,7 +101,7 @@ for (const lang of ['en', 'de'] as const) {
       await open(page, `scenario=empty&lang=${lang}&strata=cuda12`);
       await openPlan(page, lang);
       const words = await plainText(dialog(page));
-      expect(words).toMatch(lang === 'en' ? /997\.8 MB · about 2 min at 100 Mbit\/s/ : /997,8 MB · etwa 2 Min\. bei 100 Mbit\/s/);
+      expect(words).toMatch(lang === 'en' ? /1,001\.2 MB · about 2 min at 100 Mbit\/s/ : /1\.001,2 MB · etwa 2 Min\. bei 100 Mbit\/s/);
       expect(words).toContain('575.51');
     });
   });
@@ -143,7 +143,7 @@ for (const lang of ['en', 'de'] as const) {
       await expect(dialog(page)).toHaveCount(0);
       await expect(bar(page)).toBeVisible();
 
-      // Nine steps: the first archive whole (94.9 MB, 13 %) and three sevenths of the second.
+      // Nine steps: the first archive whole (95.5 MB, 12 %) and three sevenths of the second.
       await page.clock.runFor(9 * STEP_MS + 50);
       await expect.poll(() => percent(page)).toBeGreaterThanOrEqual(45);
       expect(await percent(page)).toBeLessThanOrEqual(56);
@@ -197,7 +197,7 @@ test.describe('the wizard installs Strata the same way', () => {
       await strata(page).click();
       await expect(strata(page)).toBeChecked();
       const words = (await strata(page).innerText()).replaceAll(' ', ' ');
-      expect(words).toMatch(lang === 'en' ? /782\.4 MB · about 2 min at 100 Mbit\/s/ : /782,4 MB · etwa 2 Min\. bei 100 Mbit\/s/);
+      expect(words).toMatch(lang === 'en' ? /785\.4 MB · about 2 min at 100 Mbit\/s/ : /785,4 MB · etwa 2 Min\. bei 100 Mbit\/s/);
     });
 
     test(`a PC that is refused says why in words, in ${lang}, and the step does not offer the install`, async ({ page }) => {

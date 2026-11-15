@@ -110,7 +110,7 @@ const BUILDS: Readonly<Record<string, BuildFacts>> = {
     broken: { code: 'program_missing', subject: '~/.local/share/inference-brain/runtimes/llama-cpp-b11574/bin/server' },
   },
   'strata-0.9.2': { verification: 'tested', variant: null, runs_on: ['CUDA 13'], installed_ms: day(10, 20), pinned: '0.9.2' },
-  // The Strata the product installed on the demo PC: the line the Windows release pins.
+  // The Strata the product installed on the demo PC: the line build A's Windows release pinned.
   'strata-0.1.57': { verification: 'tested', variant: null, runs_on: ['CUDA 13'], installed_ms: day(11, 11), pinned: '0.1.57' },
   'polystrata-0.9.2': { verification: 'tested', variant: null, runs_on: ['CUDA 13'], installed_ms: null, pinned: '0.9.2' },
   'ninfer-0.7.0': { verification: 'tested', variant: null, runs_on: ['CUDA 13'], installed_ms: day(10, 18), pinned: '0.7.0' },
@@ -255,7 +255,7 @@ const GUIDED_STEPS = [
 ] as const;
 
 const WINDOWS_PINS: Readonly<Record<string, string>> = {
-  strata: '0.1.57',
+  strata: '0.1.59',
   polystrata: '0.1.45-poly.7',
   edge0: '0.2.0',
   ninfer: '0.9.1',

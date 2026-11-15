@@ -1,6 +1,6 @@
 //! A synthetic copy of the layout of Strata's two release archives for the tests of a multi-part
 //! install: the names, modes, sizes of order and the symbolic links of the real Control bundle and
-//! engine package (measured on the v0.2.11 archives), with tiny contents and no real bytes. Test
+//! engine package (measured on the v0.2.11 archives; v0.2.13's hold the same names), with tiny contents and no real bytes. Test
 //! builds only.
 //!
 //! What is faithful: no top folder in either archive (`strip` 0), no directory entries, regular
@@ -10,7 +10,7 @@
 //! owner-execute bit where the real archive has it. What is not: the interpreter is a script that
 //! answers `-I -c "import a, b"` by looking for the packages in the bundle's `site-packages`, so
 //! removing a package from the tree makes the import check fail, and the engine is a script that
-//! prints `strata 0.1.57` for `--version`.
+//! prints `strata 0.1.59` for `--version`.
 
 use super::archive_tests::{TarMember, file, gzip, symlink, tar_of};
 use crate::backend_kind::artifacts::STRATA_RUNTIME_FILES;
@@ -51,13 +51,13 @@ echo "Python 3.12.15"
 /// An engine that answers `--version` with its version, as the real one does without loading
 /// anything.
 pub(in crate::product) const ENGINE_OK: &str =
-    "#!/bin/sh\n[ \"$1\" = \"--version\" ] && echo \"strata 0.1.57\"\nexit 0\n";
+    "#!/bin/sh\n[ \"$1\" = \"--version\" ] && echo \"strata 0.1.59\"\nexit 0\n";
 
 /// An engine that cannot start, as one linked against a newer C++ runtime than the host has.
 pub(in crate::product) const ENGINE_BROKEN: &str =
     "#!/bin/sh\necho \"version GLIBCXX_3.4.30 not found\" >&2\nexit 1\n";
 
-const BUILD_JSON: &str = r#"{"version": "0.1.57", "source": "f-0214-int 0bdcef4682c5", "archs": [75, 86, 89, 120], "vision_archs": "75;86;89;120", "ptx": true, "cuda": "13.0", "portable": true, "vision": "cuda13.0"}"#;
+const BUILD_JSON: &str = r#"{"version": "0.1.59", "source": "f-0213-rc 712fec6b4297", "archs": [75, 86, 89, 120], "vision_archs": "75;86;89;120", "ptx": true, "cuda": "13.0", "portable": true, "vision": "cuda13.0"}"#;
 
 const SYSTEM_LIBS: &str = "libc.so.6\nlibdl.so.2\nlibgcc_s.so.1\nlibm.so.6\nlibpthread.so.0\nlibrt.so.1\nlibstdc++.so.6\n";
 
@@ -76,7 +76,7 @@ pub(in crate::product) fn control_members() -> Members {
         file("BUNDLE.json", 0o644, b"{\"archive\": {}}"),
         file("COMMIT", 0o644, b"0000000000000000000000000000000000000000\n"),
         file("README.txt", 0o644, b"synthetic\n"),
-        file("VERSION", 0o644, b"0.2.11\n"),
+        file("VERSION", 0o644, b"0.2.13\n"),
         file("requirements.txt", 0o644, b"numpy==2.5.3\n"),
         file("requirements-monitor.txt", 0o644, b"psutil==7.2.2\n"),
         file("setup.py", 0o644, b"# synthetic\n"),
@@ -84,7 +84,7 @@ pub(in crate::product) fn control_members() -> Members {
         file(
             "bin/strata",
             0o755,
-            b"#!/bin/sh\n[ \"$1\" = \"--version\" ] && echo \"strata 0.2.11 (build 0.1.57)\"\nexit 0\n",
+            b"#!/bin/sh\n[ \"$1\" = \"--version\" ] && echo \"strata 0.2.13 (build 0.1.59)\"\nexit 0\n",
         ),
         file("data/draft_vocab.bin", 0o644, b"vocab"),
         file("data/expert-profile.bin", 0o644, b"profile"),

@@ -1,4 +1,4 @@
-//! Strata's install recipe against the shape of the real v0.2.11 release, and a launch from what it
+//! Strata's install recipe against the shape of the real v0.2.13 release, and a launch from what it
 //! installs (Z1-4 and Z1-5). The archives are the synthetic copy of the release's layout
 //! (`archive::strata_layout_tests`: no top folder, the interpreter stub, the terminfo links, the
 //! engine's nine files) served by loopback servers; the plan is the **recipe's own**, with only
@@ -31,7 +31,7 @@ use crate::testkit::backend::cache_dir_settings;
 use std::path::{Path, PathBuf};
 
 /// The folder the recipe installs the CUDA 13 build into.
-const FOLDER: &str = "0.1.57-cuda13";
+const FOLDER: &str = "0.1.59-cuda13";
 
 /// The recipe's plan for the machine the recipe was written on (an RTX 5090, driver 615.78, compute
 /// capability 12.0), pointed at the synthetic release.
@@ -200,7 +200,7 @@ fn the_recipe_installs_the_release_layout_in_the_folder_of_its_build_and_registe
     let registered = fixture.state().runtimes.remove(0);
     assert_eq!(registered.ownership, RuntimeOwnership::Managed);
     assert_eq!(registered.id, "strata");
-    assert_eq!(registered.version, "0.1.57");
+    assert_eq!(registered.version, "0.1.59");
     assert_eq!(registered.program, managed.root.join("python/bin/python3"));
     assert_eq!(
         registered.runtime_dir.as_deref(),
@@ -315,7 +315,7 @@ fn the_build_record_names_the_version_and_the_staged_capture_has_no_sources_to_m
     let capture = evaluate(spec.rule(STAGED_CAPTURE).unwrap(), &runtime);
 
     assert_eq!(build.state, FeatureState::Present);
-    assert_eq!(build.version.as_deref(), Some("0.1.57"));
+    assert_eq!(build.version.as_deref(), Some("0.1.59"));
     // A release bundle holds no `include/` or `src/` of the engine: the five sources are not
     // there to be read, so the rule is not judged at all (and never matches).
     assert_ne!(capture.state, FeatureState::Present);

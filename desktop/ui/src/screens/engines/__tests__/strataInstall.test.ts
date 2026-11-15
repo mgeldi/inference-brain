@@ -13,9 +13,9 @@ import { archivesOf, sourceOf } from '../plan';
 // the sizes up so that the bar fills once. The plan here is the fixture's, which copies the pins of
 // `src/product/recipes/strata.rs`.
 
-const CONTROL = 99_944_994;
-const CUDA13 = 720_473_300;
-const CUDA12 = 946_360_848;
+const CONTROL = 100_087_576;
+const CUDA13 = 723_498_702;
+const CUDA12 = 949_797_317;
 
 const plan = (pc: 'cuda13' | 'cuda12' = 'cuda13'): InstallPlan => strataPlan('strata-0.9.2', '0.9.2', pc);
 

@@ -1,7 +1,7 @@
 //! The choice of Strata's engine build as a table of cards: the three machines of the acceptance
 //! list, every capability against the four drivers that matter (below the oldest floor, at it, one
 //! step under the CUDA 13 floor, at it), and the figures that could not be read. The table is the
-//! one Strata's own `arch_covers` and `select_engine` give for the v0.2.11 feed's `archs` and
+//! one Strata's own `arch_covers` and `select_engine` give for the v0.2.13 feed's `archs` (the same as v0.2.11's) and
 //! `min_driver`.
 use super::*;
 

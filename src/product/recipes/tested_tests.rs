@@ -23,7 +23,7 @@ fn the_tested_version_is_the_pin_the_recipe_installs() {
     );
     // Strata's pin is the version of its Control bundle and its engine package, the one
     // `engine/BUILD.json` states; the app release that carries them is another number.
-    assert_eq!(tested_version(BackendKind::Strata, &linux), Some("0.1.57"));
+    assert_eq!(tested_version(BackendKind::Strata, &linux), Some("0.1.59"));
     // The recipes install the pins they are named by: the package strings carry them.
     #[cfg(unix)]
     {

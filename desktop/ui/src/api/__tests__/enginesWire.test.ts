@@ -89,12 +89,12 @@ describe('what the shell writes for the engine facts', () => {
       vllm: '0.29.0',
       ninfer: null,
       freetoken: '0.1.3',
-      strata: '0.1.57',
+      strata: '0.1.59',
       polystrata: null,
       edge0: null,
     });
     expect(pins('windows_ready').freetoken).toBe('0.2.2+g9866a699f');
-    expect(pins('windows_ready').strata).toBe('0.1.57');
+    expect(pins('windows_ready').strata).toBe('0.1.59');
   });
 
   // M6 of the ob1a review: the fixture world once showed a pin the product does not have (b6871, 0.11.2),
