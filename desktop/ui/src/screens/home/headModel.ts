@@ -3,10 +3,10 @@
 // the catalog through the `I18n` it is given, so a test can run it in both languages.
 import type { Dashboard, ProductSnapshot } from '../../api';
 import type { GlyphName } from '../../components/state/glyphs';
-import { borrowerHoldsGpu, lastRequestedLine, lentTitle, modelOnGpu, type LiveState } from '../../app/liveState';
+import { borrowerHoldsGpu, lastRequestedLine, lentTitle, modelOnGpu, type LiveKind, type LiveState } from '../../app/liveState';
 import type { I18n } from '../../i18n';
 import { MIDDLE_DOT } from '../../lib/symbols';
-import { faultOfKey, faultSentence, type CardFault } from '../models/fault';
+import { faultOfKey, faultSentence, faultWaysForKey, type CardFault } from '../models/fault';
 import { fallbackOf, type FallbackOffer } from './fallback';
 import { engineOf, rowOf } from './homeData';
 import { gbFromMib } from '../../lib/size';
@@ -46,8 +46,10 @@ export interface HeadModel {
   /** The switch to the fallback model, when `more` holds it: which model, and whether it already runs. */
   readonly fallback: FallbackOffer | null;
   /**
-   * The model a start would load cannot start as it is set up (a default kept by an update): the
-   * head offers no start, says why in `secondary`, and draws the fault's ways out (`FaultActions`).
+   * The model a start would load cannot start as it is set up (a default kept by an update): in
+   * every state the head says why in `secondary` and draws the fault's ways out (`FaultActions`),
+   * under the page head or the strip; where it would offer a start, a retry or a wake, it offers
+   * none.
    */
   readonly fault: { readonly key: string; readonly name: string; readonly fault: CardFault } | null;
 }
@@ -152,10 +154,14 @@ function actionsOf(live: LiveState, hasTarget: boolean, daemonHeard: boolean): A
   }
 }
 
-/** The fault of the model a start would load, while nothing runs: a start of it would only be refused. */
+/**
+ * The fault of the model a start would load, in whatever state the app is: a model the owner
+ * stopped, one that failed, one parked asleep, one that stands in the record of a daemon that is
+ * gone. A start of it would only be refused, and the person reads why and the ways out whatever
+ * brought the state about (N3: an explicit stop carried over from the previous session).
+ */
 function startFaultOf(input: HeadInput): HeadModel['fault'] {
   const { live, dashboard, product } = input;
-  if (live.kind !== 'stopped' && live.kind !== 'failed') return null;
   const key = startTarget(live, dashboard);
   const fault = key === null ? null : faultOfKey(product, key);
   if (key === null || fault === null) return null;
@@ -165,6 +171,9 @@ function startFaultOf(input: HeadInput): HeadModel['fault'] {
 
 /** The actions while the model a start would load cannot start: choose another, or read the logs. */
 const FAULTED: Actions = { actions: ['switch'], primary: null, more: ['logs'] };
+
+/** The states whose actions start the model the state is about: a start, a retry, a wake. */
+const STARTS: ReadonlySet<LiveKind> = new Set<LiveKind>(['stopped', 'failed', 'sleeping']);
 
 /** `actions` with the fallback entry in the menu: after Restart, before the logs. */
 function withFallback(actions: Actions, offer: FallbackOffer | null): Actions {
@@ -190,13 +199,16 @@ export function headOf(input: HeadInput, i18n: I18n): HeadModel {
   const hasTarget = startTarget(live, dashboard) !== null;
   const fallback = fallbackOf(live, dashboard);
   const fault = startFaultOf(input);
-  const actions = withFallback(fault === null ? actionsOf(live, hasTarget, dashboard !== null) : FAULTED, fallback);
+  const starts = fault !== null && STARTS.has(live.kind);
+  const actions = withFallback(starts ? FAULTED : actionsOf(live, hasTarget, dashboard !== null), fallback);
   const engine = fault === null || dashboard === null ? null : engineOf(rowOf(dashboard, fault.key), i18n);
-  const secondary = lentToBorrower
-    ? lastRequestedLine(live, i18n)
-    : fault === null
-      ? null
-      : faultSentence(fault.fault, engine ?? '', i18n);
+  // The sentence names the ways the head draws, and no other (Home removes no card).
+  const secondary =
+    fault !== null
+      ? faultSentence(fault.fault, engine ?? '', i18n, faultWaysForKey(fault.fault, input.product, fault.key, false))
+      : lentToBorrower
+        ? lastRequestedLine(live, i18n)
+        : null;
   return { title, glyph: live.glyph, label, facts: factsOf(input, i18n), secondary, ...actions, fallback, fault };
 }
 

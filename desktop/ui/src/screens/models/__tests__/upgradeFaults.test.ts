@@ -210,3 +210,24 @@ describe('N1: a fault’s sentence names exactly the ways its place shows as but
     expect(faultSentence({ kind: 'member', member: 'experts.bin' }, 'Edge0', createI18n('en'))).toBe('Does not start like this: the model folder for Edge0 lacks experts.bin');
   });
 });
+
+describe('N3: a faulted default says why and offers its ways in every lifecycle state on Home', () => {
+  it('in each scenario that is about a model, whatever brought the state about', async () => {
+    for (const name of ['stopped-by-user', 'sleeping', 'failed', 'ready', 'loading', 'restoring', 'lease', 'daemon-gone'] as const) {
+      const scenario = await loadScenario(name);
+      const live = liveStateOf({ connection: scenario.connection, dashboard: scenario.dashboard, product: scenario.product });
+      const models = scenario.product.catalog.models.map((model) => ({ ...model, file_fault: 'member_missing', fault_detail: { member: 'experts.bin' } }));
+      const product = { ...scenario.product, catalog: { ...scenario.product.catalog, models } } as ProductSnapshot;
+      const head = headOf({ live, dashboard: scenario.dashboard, product, daemonStopped: false, nowMs: 0 }, createI18n('en'));
+      if (head.fault === null) {
+        // Only a state about no model of the catalog has no fault to show.
+        expect(live.model === null || !models.some((model) => model.key === live.model?.key), name).toBe(true);
+        continue;
+      }
+      expect(head.secondary, name).toContain('experts.bin');
+      expect(head.secondary, name).not.toContain('remove the card');
+      // Where the head would start, retry or wake the model, it offers none of them.
+      for (const action of ['start', 'retry', 'wake'] as const) expect(head.actions, name).not.toContain(action);
+    }
+  });
+});

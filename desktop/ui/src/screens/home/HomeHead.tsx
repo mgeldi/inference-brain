@@ -10,6 +10,7 @@ import type { ReactNode } from 'react';
 import { ModelPicker } from '../../components/domain/ModelPicker';
 import { StateLine } from '../../components/state/StateLine';
 import { Button, type ButtonVariant } from '../../components/ui/Button';
+import { Note } from '../../components/ui/Note';
 import { useI18n } from '../../i18n/react';
 import { usePickerModels } from '../models/usePicker';
 import { FaultActions } from '../models/RowActionView';
@@ -138,6 +139,21 @@ interface HomeHeadProps {
   readonly current?: string;
   /** A line under the head: the words of a failed action. */
   readonly children?: ReactNode;
+}
+
+/**
+ * The fault of the model a start would load under the strip of the running model, which takes the
+ * place of the page head in every state that is about a model: its sentence and its ways out, as
+ * the page head shows them (N3: a faulted default that was stopped on purpose showed neither).
+ */
+export function StripFault({ head }: { readonly head: HeadModel }) {
+  if (head.fault === null) return null;
+  return (
+    <div data-strip-fault="" className="grid max-w-[72ch] justify-items-start gap-2">
+      {head.secondary === null ? null : <Note tone="warn">{head.secondary}</Note>}
+      <FaultActions modelKey={head.fault.key} name={head.fault.name} fault={head.fault.fault} />
+    </div>
+  );
 }
 
 /** The head of the start page. */

@@ -18,7 +18,7 @@ import { WIZARD } from '../../app/routes';
 import { useI18n } from '../../i18n/react';
 import { ConnectCard, type WaitKind } from './ConnectCard';
 import { GapCard } from './GapCard';
-import { HomeHead, type HeadHandlers } from './HomeHead';
+import { HomeHead, StripFault, type HeadHandlers } from './HomeHead';
 import { LeaseCard } from './LeaseCard';
 import { MemoryCard } from './MemoryCard';
 import { RecentCard } from './RecentCard';
@@ -311,7 +311,14 @@ function HomeView({ dashboard, product, live, gateway, actions, daemonStopped }:
           testModel={kind === 'ready' ? stripModel.key : null}
           speedNotReported={gap !== null}
         >
-          {notes}
+          {head.fault === null ? (
+            notes
+          ) : (
+            <>
+              <StripFault head={head} />
+              {notes}
+            </>
+          )}
         </RunningStrip>
       )}
       <Columns
