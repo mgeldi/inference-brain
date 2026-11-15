@@ -104,7 +104,7 @@ impl ProductService {
     fn easy(&self, subject: &Subject, reader_bytes: u64) -> bool {
         match subject.switch {
             crate::backend_kind::vision::VisionSwitch::ProjectorAndFlag { .. } => {
-                plan::easy_on_demand(&subject.view.args)
+                plan::easy_on_demand(&subject.view)
             }
             crate::backend_kind::vision::VisionSwitch::ProjectorKey { .. } => {
                 self.easy_resident(&subject.view, reader_bytes)

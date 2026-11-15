@@ -149,3 +149,93 @@ fn a_ninfer_row_reads_images_with_the_flag_and_stops_without_it() {
     let off = switched(&with, "ninfer-test", BackendKind::NInfer, &Change::Off);
     assert_eq!(reads_in(&off, "ninfer-test"), Some(false));
 }
+
+#[test]
+fn a_llama_cpp_row_on_a_catalog_without_schema_2_stops_reading_when_its_key_leaves() {
+    // The fixture catalog is the v1 form.
+    let with = switched(
+        CATALOG,
+        "llama-test",
+        BackendKind::LlamaCpp,
+        &on("/m/mmproj.gguf"),
+    );
+    assert_eq!(reads_in(&with, "llama-test"), Some(true));
+
+    let off = switched(&with, "llama-test", BackendKind::LlamaCpp, &Change::Off);
+    assert_eq!(reads_in(&off, "llama-test"), Some(false));
+    assert!(!off.contains("mmproj ="), "the key left the row");
+
+    let back = switched(
+        &off,
+        "llama-test",
+        BackendKind::LlamaCpp,
+        &on("/m/mmproj.gguf"),
+    );
+    assert_eq!(reads_in(&back, "llama-test"), Some(true));
+}
+
+#[test]
+fn a_llama_cpp_row_that_names_its_reader_by_url_stops_reading_when_off() {
+    let by_url = CATALOG.replacen(
+        "args = [\"-n\", \"32768\", \"-b\", \"2048\"",
+        "args = [\"--mmproj-url\", \"https://example.invalid/mm.gguf\", \"-n\", \"32768\", \"-b\", \"2048\"",
+        1,
+    );
+    assert_ne!(by_url, CATALOG, "the fixture row states the URL now");
+    assert_eq!(
+        reads_in(&by_url, "llama-test"),
+        Some(true),
+        "the URL is a reader"
+    );
+
+    let off = switched(&by_url, "llama-test", BackendKind::LlamaCpp, &Change::Off);
+
+    assert_eq!(reads_in(&off, "llama-test"), Some(false));
+}
+
+#[test]
+fn the_row_says_two_requests_at_once_keep_the_reader_on_the_card_as_the_launch_does() {
+    use crate::launch::projector::stands_on_card;
+    use crate::product::vision::RowView;
+    let schema_2 = format!("schema = 2\n{FIT_CATALOG}");
+    // Raw `--batch` in the arguments, and the typed `slots` of the profile, which renders as one.
+    let raw = |count: u32| {
+        schema_2.replace(
+            "    \"--vision\",\n]",
+            &format!("    \"--vision\", \"--batch\", \"{count}\",\n]"),
+        )
+    };
+    let typed = |count: u32| {
+        schema_2.replace(
+            "    \"--vision\",\n]",
+            &format!("    \"--vision\",\n]\n[models.profile]\nslots = {count}"),
+        )
+    };
+    for (text, together) in [
+        (raw(1), false),
+        (raw(2), true),
+        (raw(4), true),
+        (typed(1), false),
+        (typed(2), true),
+        (typed(4), true),
+    ] {
+        let config = parse_config(&text).expect("the catalog loads");
+        let request = LaunchRequest {
+            model: "strata-vision".to_owned(),
+            preset: "balanced".to_owned(),
+            port: None,
+            extra_args: Vec::new(),
+        };
+        let plan = LaunchPlan::resolve(
+            &config,
+            &EngineBuilds::static_only(),
+            &request,
+            LaunchRole::Preview,
+        )
+        .expect("the launch resolves");
+        let row = row_table(&text, "strata-vision").expect("the row");
+        let view = RowView::of(&toml::Value::Table(row), std::path::Path::new("/models"));
+        assert_eq!(stands_on_card(&plan), together, "the launch: {text}");
+        assert_eq!(view.decodes_together(), together, "the row: {text}");
+    }
+}

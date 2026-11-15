@@ -25,10 +25,12 @@
 //!   downloaded without a row, its tool steps run (`Prepare` when they fail; "Try again" goes on at the
 //!   first step not done), and the row is written last, with the candidate's own arguments.
 //!   **Images.** Whichever way the row came about (`AlreadyHere` too), a candidate that pins a picture
-//!   reader and turns images on for this PC (`vision::images_on`: the reader changes nothing of how the
+//!   reader and turns images on for this PC (`vision::images_now`: the reader changes nothing of how the
 //!   pair is placed, and the disk has room) gets one more sub-job inside the part, before the part is
 //!   settled: `SetVision`, which fetches the reader and switches images on. It never fails the setup:
-//!   a failure is kept as `SetupProgress::vision_failed` and the model is ready without it.
+//!   a failure is kept as `SetupProgress::vision_failed` and the model is ready without it; so is a
+//!   disk that no longer has room for the reader when the card said it had (the chain decides again
+//!   once the model is on disk).
 //! - *Start.* A model that is not this one running is left alone (`Skipped{AnotherModelRuns}`) and
 //!   the chain succeeds; otherwise the model is started with the preset `balanced`, and a refusal of
 //!   the daemon's memory check is `MemoryCheck`.
@@ -49,7 +51,7 @@ use super::judge::PROCESSOR_GPU_LAYERS;
 use super::progress::{FailBecause, PartState, SetupPart, SetupProgress, SkipBecause};
 use super::setup::{Resolved, SetupDoor, SetupError};
 use super::types::PlacementKind;
-use super::vision;
+use super::vision::{self, ImagesNow};
 use super::world::row_of;
 use crate::config::schema_v2::takes_profile;
 use crate::product::engine_recommendation::version_numbers;
@@ -527,8 +529,15 @@ impl Chain<'_> {
     /// the reader and switches them on. The setup goes on whatever it says (the model is ready
     /// without a reader); only a cancel ends the chain.
     fn images(&mut self, key: &str) -> Result<(), ProductError> {
-        if !vision::images_on(&self.resolved.offer, &self.door.facts()) {
-            return Ok(());
+        match vision::images_now(&self.resolved.offer, &self.door.facts()) {
+            ImagesNow::On => {}
+            ImagesNow::Off => return Ok(()),
+            ImagesNow::DiskShort => {
+                // The list may have said "Reads images" while the disk still had room: say why not.
+                self.progress.vision_failed = Some(vision::NO_DISK_ROOM.to_owned());
+                self.publish();
+                return Ok(());
+            }
         }
         let action = ProductAction::SetVision {
             key: key.to_owned(),

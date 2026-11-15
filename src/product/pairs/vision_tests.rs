@@ -291,19 +291,27 @@ fn the_reader_changes_nothing_when_the_place_the_memory_the_mode_and_the_caution
     let same = |after: Placement, cautions: Vec<PairCaution>| Some((after, cautions));
 
     // as it was, and a caution in both runs (its figures may differ): nothing changes
-    for (cautioned, cautions) in [(false, vec![]), (true, vec![caution])] {
+    let other_figures = PairCaution::CommitTight {
+        needs_mib: 9,
+        free_mib: 1,
+    };
+    for (before_cautions, cautions) in [
+        (vec![], vec![]),
+        (vec![caution], vec![caution]),
+        (vec![caution], vec![other_figures]),
+    ] {
         let counted = same(before.clone(), cautions);
-        assert_eq!(changed(&before, cautioned, counted.as_ref()), None);
+        assert_eq!(changed(&before, &before_cautions, counted.as_ref()), None);
     }
     // a caution that comes, and one that goes
     let counted = same(before.clone(), vec![caution]);
     assert_eq!(
-        changed(&before, false, counted.as_ref()),
+        changed(&before, &[], counted.as_ref()),
         Some(VisionCost::NoRoom)
     );
     let counted = same(before.clone(), vec![]);
     assert_eq!(
-        changed(&before, true, counted.as_ref()),
+        changed(&before, &[caution], counted.as_ref()),
         Some(VisionCost::NoRoom)
     );
     // the low-RAM mode
@@ -313,20 +321,20 @@ fn the_reader_changes_nothing_when_the_place_the_memory_the_mode_and_the_caution
     };
     let counted = same(low, vec![]);
     assert_eq!(
-        changed(&before, false, counted.as_ref()),
+        changed(&before, &[], counted.as_ref()),
         Some(VisionCost::NoRoom)
     );
     // another kind of place, and no place at all
     let counted = same(at(PlacementKind::Processor, 32_768), vec![]);
     assert_eq!(
-        changed(&before, false, counted.as_ref()),
+        changed(&before, &[], counted.as_ref()),
         Some(VisionCost::NoRoom)
     );
-    assert_eq!(changed(&before, false, None), Some(VisionCost::NoRoom));
+    assert_eq!(changed(&before, &[], None), Some(VisionCost::NoRoom));
     // the same kind of place with less memory says how much less; another kind never does
     let counted = same(at(PlacementKind::ExpertsInMemory, 8_192), vec![]);
     assert_eq!(
-        changed(&before, false, counted.as_ref()),
+        changed(&before, &[], counted.as_ref()),
         Some(VisionCost::LowersMemory {
             from: 32_768,
             to: 8_192
@@ -334,7 +342,7 @@ fn the_reader_changes_nothing_when_the_place_the_memory_the_mode_and_the_caution
     );
     let counted = same(at(PlacementKind::Card, 8_192), vec![]);
     assert_eq!(
-        changed(&before, false, counted.as_ref()),
+        changed(&before, &[], counted.as_ref()),
         Some(VisionCost::NoRoom)
     );
 }

@@ -7,11 +7,14 @@ use super::chain::{SetupResult, run};
 use super::progress::{PairSetupRequest, PartState, SetupProgress, SkipBecause};
 use super::scripted_tests::{Reply, Scripted, catalog_text, facts, runtime};
 use super::setup::{Resolved, validate};
-use super::synthetic::{Fixture, Spec, catalog_row, offers_of};
+use super::synthetic::{Fixture, Spec, catalog_row, offers_of, shipped_offer};
 use super::types::PlacementKind;
+use super::vision::{ImagesNow, NO_DISK_ROOM, images_now};
 use crate::product::ProductSnapshot;
 use crate::product::jobs::JobStore;
-use crate::product::types::{ControlAction, ProductAction, RuntimeOwnership};
+use crate::product::types::{
+    ControlAction, GpuDevice, HardwareInventory, ProductAction, RuntimeOwnership,
+};
 use crate::sync::LockExt;
 use crate::testkit::TempDir;
 use serde_json::json;
@@ -283,4 +286,70 @@ fn the_part_is_running_while_the_reader_is_fetched_and_ends_after_it() {
     assert_eq!(*seen.lock_recover(), vec![PartState::Running; 2]);
     let model = store.snapshots().into_iter().find_map(|job| job.setup);
     assert_eq!(model.map(|progress| progress.model), Some(PartState::Done));
+}
+
+/// A PC with a card of 24 GiB and 64 GiB of memory, and whatever disk the temporary folder is on.
+fn with_card(temp: &TempDir) -> ProductSnapshot {
+    let mut product = with_engine(temp);
+    product.hardware = HardwareInventory {
+        gpu: vec![GpuDevice {
+            name: "Test card".to_owned(),
+            memory_mib: Some(24 * 1024),
+            driver: None,
+            compute_cap: None,
+        }],
+        memory_bytes: Some(64 << 30),
+        ..HardwareInventory::default()
+    };
+    product
+}
+
+#[test]
+fn a_disk_with_no_room_for_the_reader_is_told_apart_from_a_reader_that_does_not_fit() {
+    let temp = TempDir::new("pairs-chain-vision-disk");
+    let product = with_card(&temp);
+    // Strata starts its reader on demand: it costs the card nothing, so only the disk can say no.
+    let mut offer = shipped_offer("strata-swift-1-5-iq3-s").clone();
+    assert_eq!(
+        images_now(&offer, &product),
+        ImagesNow::On,
+        "the pin as it ships"
+    );
+
+    let pin = offer.projector.as_mut().expect("a pinned reader");
+    pin.size_bytes = u64::MAX / 4;
+    assert_eq!(images_now(&offer, &product), ImagesNow::DiskShort);
+}
+
+#[test]
+fn a_disk_that_lost_its_room_since_the_list_is_said_in_the_progress_and_the_setup_goes_on() {
+    let temp = TempDir::new("pairs-chain-vision-disk-said");
+    // A card so large that the reader fits it whatever its size: only the disk stands in the way.
+    let mut product = with_engine(&temp);
+    product.hardware = HardwareInventory {
+        gpu: vec![GpuDevice {
+            name: "Test card".to_owned(),
+            memory_mib: Some(1 << 40),
+            driver: None,
+            compute_cap: None,
+        }],
+        memory_bytes: Some(1 << 60),
+        ..HardwareInventory::default()
+    };
+    let door = Scripted::new(product, vec![downloaded("seeing-model"), started()]);
+
+    let mut resolved = seeing(1_000);
+    // what the list judged as 1000 bytes, the disk finds a petabyte now (the check stops at a TiB)
+    resolved.offer.projector.as_mut().expect("a pin").size_bytes = 1 << 50;
+
+    let (result, progress) = drive(&door, &resolved);
+
+    assert!(result.is_ok(), "{result:?}");
+    assert_eq!(
+        door.names(),
+        ["download_model", "control"],
+        "nothing is asked for"
+    );
+    assert_eq!(progress.model, PartState::Done);
+    assert_eq!(progress.vision_failed.as_deref(), Some(NO_DISK_ROOM));
 }

@@ -264,19 +264,66 @@ fn line_endings_stay_and_a_file_that_cannot_be_rewritten_byte_for_byte_is_refuse
 }
 
 #[test]
-fn the_typed_off_needs_schema_2_and_a_catalog_without_it_is_refused_untouched() {
+fn a_catalog_without_schema_2_has_the_key_taken_out_and_nothing_typed_written() {
     let v1 = HAND_WRITTEN.replacen("schema = 2\n", "", 1);
+    // A reader named in the key, with a comment on its line and another row after it.
+    let with_key = v1.replace(
+        "args = [\"-t\", \"6\", \"--mmproj\", \"/models/mm.gguf\", \"-ngl\", \"99\"] # keep this\n",
+        "mmproj = \"/models/mm.gguf\" # the reader\nargs = [\"-t\", \"6\", \"-ngl\", \"99\"] # keep this\n",
+    );
+    assert!(with_key.contains("# the reader"));
 
-    let refused = run(&v1, "raw", BackendKind::LlamaCpp, &Change::Off).unwrap_err();
+    let out = run(&with_key, "raw", BackendKind::LlamaCpp, &Change::Off)
+        .expect("off")
+        .expect("changed");
 
+    assert_eq!(
+        out,
+        with_key.replace("mmproj = \"/models/mm.gguf\" # the reader\n", ""),
+        "only the key's line went, its comment with it"
+    );
+    assert!(!out.contains("profile"), "{out}");
+    // A raw `--mmproj` goes the same way: its path is the key's, and the key leaves.
+    let raw = run(&v1, "raw", BackendKind::LlamaCpp, &Change::Off)
+        .expect("off")
+        .expect("changed");
+    let row = row_table(&raw, "raw").expect("the row");
     assert!(
-        matches!(refused, ProfileEditError::NeedsMigration),
-        "{refused}"
+        row.get("mmproj").is_none() && row.get("profile").is_none(),
+        "{raw}"
+    );
+    assert!(
+        raw.contains("args = [\"-t\", \"6\", \"-ngl\", \"99\"] # keep this"),
+        "{raw}"
     );
     // The flag engines state nothing typed: a v1 file is switched all the same.
     assert!(
         run(&v1, "owner", BackendKind::Strata, &Change::Off)
             .expect("off")
             .is_some()
+    );
+}
+
+#[test]
+fn a_reader_named_by_url_leaves_the_arguments_and_nothing_else_moves() {
+    let by_url = HAND_WRITTEN.replace(
+        "args = [\"-t\", \"6\", \"--mmproj\", \"/models/mm.gguf\", \"-ngl\", \"99\"] # keep this",
+        "args = [\"-t\", \"6\", \"--mmproj-url\", \"https://example.invalid/mm.gguf\", \"-ngl\", \"99\"] # keep this",
+    );
+
+    let out = run(&by_url, "raw", BackendKind::LlamaCpp, &Change::Off)
+        .expect("off")
+        .expect("changed");
+
+    assert_eq!(
+        out,
+        by_url.replace(
+            "\"--mmproj-url\", \"https://example.invalid/mm.gguf\", ",
+            ""
+        )
+    );
+    assert!(
+        !out.contains("profile"),
+        "the row names no reader file: nothing typed to write"
     );
 }

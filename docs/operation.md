@@ -449,7 +449,9 @@ elsewhere cannot.
   restarted once when its row changed. It runs for a model that is already here too, so a second
   press brings the reader. A reader that cannot be fetched never fails the setup: the model is
   ready, the progress carries `vision_failed` with the sub-job's words, and the last step says the
-  picture reader could not be fetched. The download size of the pair and its card figure include
+  picture reader could not be fetched. The chain decides again once the model is on disk: when the
+  list said "Reads images" and the disk has no room for the reader any more, nothing is asked for
+  and `vision_failed` says "there is no room on the disk for the picture reader". The download size of the pair and its card figure include
   the reader only when images are on (and the file is not on the PC yet).
 - **Cancel** ends the part that runs. While the model downloads, once bytes have arrived, the
   window asks first, because cancelling deletes the part of the file downloaded so far (the
@@ -1203,7 +1205,7 @@ declaration (`BackendCapabilities::vision`), written into the row of `key`:
 
 | Engine | On | Off |
 | --- | --- | --- |
-| llama.cpp | the row's `mmproj` names the reader, and a typed `vision.projector = "off"` the row states goes back to `"auto"` | `[models.profile.vision] projector = "off"`; `mmproj` stays, so on finds the file again; needs `schema = 2`, else refused naming `ib migrate` |
+| llama.cpp | the row's `mmproj` names the reader, and a typed `vision.projector = "off"` the row states goes back to `"auto"` | `[models.profile.vision] projector = "off"`, `mmproj` stays, so on finds the file again; a catalog without `schema = 2` cannot hold the typed word, so there the `mmproj` key leaves the row (the file stays on disk, and on finds it beside the model or by its pin); a reader named by URL (`--mmproj-url <url>` or `-mmu <url>` in `args`, which nothing typed stops) leaves `args` with its value |
 | Strata | `mmproj`, and what a launch with images needs in `args`: `--vision`, `--image-max-tokens 1024` and `--vram-reserve-mib` (the setup's figure for the largest card, 2717 MiB at the least), each only when the row lacks it | `--vision` leaves `args`; `mmproj` and the two companions stay |
 | NInfer | `--vision` is added to `args` (the weights carry the reader) | `--vision` leaves `args` |
 | vLLM, FreeToken, Edge0, PolyStrata | refused with `vision_no_switch`: the engine decides by the model, or reads no images | |
@@ -1222,18 +1224,19 @@ model once, and the window's bar says so before it applies.
 the first hit:
 
 1. the file the row's own `mmproj` names, when it is there;
-2. `file`, the projector file the person chose ("Choose file…"), which must be there and is taken
-   as given, unless both headers say it is another model's (what it projects to,
-   `clip.vision.projection_dim`, is not the width of the model's embeddings,
-   `<arch>.embedding_length`): then the job fails with `vision_reader_not_of_model` and says so;
+2. `file`, the projector file the person chose ("Choose file…"), which must be there (and, named like
+   a GGUF, whole) and is **always taken as given**: no fact of the two headers is strong enough to
+   refuse a choice;
 3. the one a shipped pair pins for the model (`[candidate.projector]`; none is pinned yet);
 4. a `mmproj*.gguf` beside the model file **that is the model's own**: its name, with `mmproj`, the
    quantisation words and the marks taken out, is empty or part of the model file's name (so
    `mmproj-gemma-3-27b-it-F16.gguf` for `gemma-3-27b-it-Q4_K_M.gguf`, never
-   `mmproj-gemma-3-12b-it-F16.gguf`), and where both headers state it the reader projects to the
-   width of the model's embeddings. Readers that differ in more than the quantisation are none of
-   them (a folder shared by several models gives none; the search goes on). Among the quantisations of
-   one reader the engine's wanted list decides (F16 then BF16 for llama.cpp, BF16 then F16 for
+   `mmproj-gemma-3-12b-it-F16.gguf`). One reader that qualifies by its name is taken whatever its
+   header says (a legacy LLaVA converter wrote CLIP's own width there). Readers that differ in more
+   than the quantisation are told apart by the header, the one that projects to the width of the
+   model's embeddings (`clip.vision.projection_dim` against `<arch>.embedding_length`) being the
+   model's, and are none of them when that does not single one out (a folder shared by several models
+   gives none; the search goes on). Among the quantisations of one reader the engine's wanted list decides (F16 then BF16 for llama.cpp, BF16 then F16 for
    Strata), then the larger file;
 5. the projector files of the repository the model came from (`[models.source].repo`, else
    `model_ref`), chosen by the wanted list and then the larger file, downloaded and verified against the SHA-256 the hub publishes,

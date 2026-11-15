@@ -4,7 +4,7 @@
 //! added from a file. The catalogs are synthetic, the readers are a few bytes in a `TempDir`, and
 //! the Strata program is a file of that name. The downloads are in `hf::vision_hub_tests`.
 
-use super::profile_edit_tests::{Fixture, catalog_v1};
+use super::profile_edit_tests::Fixture;
 use super::*;
 use crate::product::types::{GpuDevice, HardwareInventory, ModelDraft};
 use crate::testkit::{Gguf, TempDir};
@@ -230,7 +230,9 @@ fn a_chosen_file_is_the_reader_when_nothing_else_is_there_and_a_missing_one_is_r
 }
 
 #[test]
-fn a_chosen_file_that_is_another_models_is_refused_in_words_and_one_that_fits_is_taken() {
+fn a_chosen_file_is_always_taken_as_given_whatever_its_header_says() {
+    // The person knows which file goes with the model; a width is too weak a fact to refuse it on
+    // (a legacy LLaVA converter wrote CLIP's own).
     let tmp = TempDir::new("set-vision-chosen-width");
     tmp.write(
         "models/model.gguf",
@@ -245,45 +247,19 @@ fn a_chosen_file_that_is_another_models_is_refused_in_words_and_one_that_fits_is
             .number("clip.vision.projection_dim", width)
             .bytes()
     };
-    let wrong = tmp.write("elsewhere/mm-12b.gguf", reader(3840));
-    let right = tmp.write("elsewhere/mm-27b.gguf", reader(5376));
+    let other_width = tmp.write("elsewhere/mm-12b.gguf", reader(3840));
     let rows = llama_row("w", "model.gguf", "args = []");
     let fixture = Fixture::on(&catalog_over(
         &tmp.join("models"),
         &tmp.join("strata"),
         &rows,
     ));
-    let before = fixture.bytes();
 
-    let refused = run(&fixture, set_vision("w", true, Some(&wrong))).unwrap_err();
+    run(&fixture, set_vision("w", true, Some(&other_width))).expect("taken as given");
 
-    assert!(
-        matches!(
-            refused,
-            ProductError::VisionReaderNotOfModel {
-                reader: 3840,
-                model: 5376,
-                ..
-            }
-        ),
-        "{refused}"
-    );
-    assert!(
-        refused
-            .to_string()
-            .contains("is not the picture reader of this model"),
-        "{refused}"
-    );
-    assert_eq!(
-        refused.job_result(),
-        Some(json!({"error_code": "vision_reader_not_of_model"}))
-    );
-    assert_eq!(fixture.bytes(), before, "nothing was written");
-
-    run(&fixture, set_vision("w", true, Some(&right))).expect("the right one is taken");
     assert_eq!(
         row_of(&fixture.text(), "w")["mmproj"].as_str(),
-        right.to_str()
+        other_width.to_str()
     );
 }
 
@@ -465,26 +441,123 @@ fn an_engine_with_no_switch_and_an_unknown_row_are_refused_and_nothing_is_writte
 }
 
 #[test]
-fn the_typed_off_of_llama_cpp_needs_a_schema_2_catalog_and_a_row_with_no_reader_needs_nothing() {
-    let v1 = format!(
-        "{}\n{}",
-        catalog_v1(),
-        llama_row("w", "w.gguf", "mmproj = \"mm.gguf\"\nargs = []")
+fn off_on_a_catalog_without_schema_2_gives_up_the_reader_key_and_on_finds_the_file_again() {
+    // The typed off is a profile, which only a schema 2 catalog holds: an older one has the key
+    // taken out, the file stays, and "on" finds it beside the model.
+    let tmp = TempDir::new("set-vision-v1");
+    tmp.write("models/w/model.gguf", "model");
+    let reader = tmp.write("models/w/mmproj-F16.gguf", "reader");
+    let rows = llama_row(
+        "w",
+        "w/model.gguf",
+        &format!(
+            "mmproj = '{}' # the reader\nargs = [\"-t\", \"2\"]",
+            reader.display()
+        ),
     );
+    let v1 = catalog_over(&tmp.join("models"), &tmp.join("strata"), &rows).replacen(
+        "schema = 2\n\n",
+        "",
+        1,
+    );
+    assert!(!v1.contains("schema"), "the fixture is the v1 form");
     let fixture = Fixture::on(&v1);
-    let before = fixture.bytes();
 
-    let refused = run(&fixture, set_vision("w", false, None)).unwrap_err();
-    assert!(
-        matches!(refused, ProductError::CatalogSchemaV1 { .. }),
-        "{refused}"
+    let (result, _) = run(&fixture, set_vision("w", false, None)).expect("off on schema 1");
+
+    assert_eq!(
+        result,
+        json!({"model": "w", "vision": "off", "changed": true})
     );
-    assert_eq!(fixture.bytes(), before, "the v1 file stays as it is");
+    let text = fixture.text();
+    assert!(
+        row_of(&text, "w").get("mmproj").is_none(),
+        "the key is gone: {text}"
+    );
+    assert!(
+        !text.contains("profile"),
+        "no typed word is written: {text}"
+    );
+    assert!(reader.exists(), "the file stays");
+    assert_eq!(
+        text,
+        v1.replace(
+            &format!("mmproj = '{}' # the reader\n", reader.display()),
+            ""
+        ),
+        "only the key's line went"
+    );
 
-    // `alpha` states no reader: nothing to turn off, so nothing is refused or written.
-    let (result, _) = run(&fixture, set_vision("alpha", false, None)).expect("nothing to do");
-    assert_eq!(result["changed"], false);
-    assert_eq!(fixture.bytes(), before);
+    let (result, _) = run(&fixture, set_vision("w", true, None)).expect("on finds it beside");
+    assert_eq!(
+        result,
+        json!({"model": "w", "vision": "on", "changed": true})
+    );
+    assert_eq!(
+        row_of(&fixture.text(), "w")["mmproj"].as_str(),
+        reader.to_str()
+    );
+}
+
+#[test]
+fn off_takes_a_reader_named_by_url_out_of_the_arguments() {
+    let tmp = TempDir::new("set-vision-url");
+    tmp.write("models/model.gguf", "model");
+    let rows = llama_row(
+        "w",
+        "model.gguf",
+        "args = [\"-t\", \"6\", \"--mmproj-url\", \"https://example.invalid/mm.gguf\", \"-ngl\", \"99\"]",
+    ) + &llama_row(
+        "short",
+        "model.gguf",
+        "args = [\"-mmu=https://example.invalid/mm.gguf\", \"-t\", \"2\"]",
+    );
+    let fixture = Fixture::on(&catalog_over(
+        &tmp.join("models"),
+        &tmp.join("strata"),
+        &rows,
+    ));
+
+    for key in ["w", "short"] {
+        let (result, _) = run(&fixture, set_vision(key, false, None)).expect("off");
+        assert_eq!(
+            result["changed"], true,
+            "{key}: the model no longer reads images"
+        );
+    }
+
+    let text = fixture.text();
+    assert_eq!(args_of(&row_of(&text, "w")), ["-t", "6", "-ngl", "99"]);
+    assert_eq!(args_of(&row_of(&text, "short")), ["-t", "2"]);
+    assert!(
+        row_of(&text, "w").get("profile").is_none(),
+        "there was no key to type off"
+    );
+    let (again, _) = run(&fixture, set_vision("w", false, None)).expect("off again");
+    assert_eq!(again["changed"], false);
+}
+
+#[test]
+fn a_row_that_names_a_reader_both_ways_gives_up_the_url_and_types_the_key_off() {
+    let tmp = TempDir::new("set-vision-url-key");
+    tmp.write("models/model.gguf", "model");
+    let rows = llama_row(
+        "w",
+        "model.gguf",
+        "mmproj = \"mm.gguf\"\nargs = [\"--mmproj-url\", \"u\", \"-t\", \"2\"]",
+    );
+    let fixture = Fixture::on(&catalog_over(
+        &tmp.join("models"),
+        &tmp.join("strata"),
+        &rows,
+    ));
+
+    run(&fixture, set_vision("w", false, None)).expect("off");
+
+    let row = row_of(&fixture.text(), "w");
+    assert_eq!(args_of(&row), ["-t", "2"]);
+    assert_eq!(row["mmproj"].as_str(), Some("mm.gguf"));
+    assert_eq!(row["profile"]["vision"]["projector"].as_str(), Some("off"));
 }
 
 #[test]
@@ -634,22 +707,25 @@ fn a_reader_that_is_another_models_is_not_attached_whatever_the_template_says() 
 }
 
 #[test]
-fn a_reader_whose_projection_is_not_the_models_width_is_not_attached() {
+fn a_reader_named_for_the_model_is_attached_whatever_width_its_header_states() {
     let tmp = TempDir::new("register-vision-width");
     let service = adopted_service(&tmp, 24 * 1024);
     let model = tmp.write("models/seer/model.gguf", seeing_model());
-    // The model's embeddings are 4096 wide (`seeing_model`); this reader projects to 3840.
-    tmp.write(
+    // The model's embeddings are 4096 wide (`seeing_model`); this reader states 768, as a legacy
+    // converter writes CLIP's own width, and it is the only one beside the model.
+    let reader = tmp.write(
         "models/seer/mmproj-F16.gguf",
         Gguf::new()
             .string("general.architecture", "clip")
-            .number("clip.vision.projection_dim", 3840)
+            .number("clip.vision.projection_dim", 768)
             .bytes(),
     );
 
     let result = register(&service, &tmp, "seer", &model);
 
-    assert_eq!(result, json!({"model": "seer"}));
+    assert_eq!(result["vision"], "on", "{result}");
+    let text = std::fs::read_to_string(service.catalog_path()).expect("the catalog");
+    assert_eq!(row_of(&text, "seer")["mmproj"].as_str(), reader.to_str());
 }
 
 #[test]

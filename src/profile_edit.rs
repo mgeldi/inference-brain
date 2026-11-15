@@ -59,7 +59,7 @@ mod raw_args;
 mod text_key;
 
 pub(crate) use raw_args::{with_args, with_args_kept};
-pub(crate) use text_key::with_text_key;
+pub(crate) use text_key::{with_text_key, without_text_key};
 
 /// The words a cell of the profile reads that the catalog writes another way, as the field, the
 /// word in the catalog and the cell's word: the flag that keeps the experts of every layer in

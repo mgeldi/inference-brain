@@ -5,7 +5,7 @@
 
 use super::vision::{
     Change, ReaderFile, ResidentRow, Row, RowView, beside, choose, easy_on_demand, easy_resident,
-    edit_row, is_reader_name, mismatch, offer, prefer_of,
+    edit_row, is_reader_name, offer, prefer_of,
 };
 use crate::backend_kind::BackendKind;
 use crate::backend_kind::vision::VisionSwitch;
@@ -265,54 +265,72 @@ fn reader_header(width: u64) -> Vec<u8> {
         .bytes()
 }
 
-#[test]
-fn a_reader_whose_projection_is_not_the_models_width_is_not_taken_though_its_name_fits() {
-    let tmp = TempDir::new("vision-beside-header");
-    tmp.write("models/model-Q4.gguf", model_header(5376));
-    tmp.write("models/mmproj-F16.gguf", reader_header(3840));
-    let model = tmp.join("models/model-Q4.gguf");
-
-    assert_eq!(
-        beside(&model, &["F16"]),
-        None,
-        "a 12b reader beside a 27b model"
-    );
-    assert_eq!(
-        mismatch(&model, &tmp.join("models/mmproj-F16.gguf")),
-        Some((3840, 5376))
-    );
-
-    tmp.write("models/mmproj-F16.gguf", reader_header(5376));
-    assert!(
-        beside(&model, &["F16"]).is_some(),
-        "the same width is the model's"
-    );
-    assert_eq!(mismatch(&model, &tmp.join("models/mmproj-F16.gguf")), None);
+/// A folder `name` of `tmp` with the model `gemma-3-27b-it-Q4_K_M.gguf`, whose embeddings are
+/// `width` wide, and the readers given as name and header; the model's path. Every case has a
+/// folder of its own: the header of a file is remembered per version of the file.
+fn gemma_folder(tmp: &TempDir, name: &str, width: u64, readers: &[(&str, Vec<u8>)]) -> PathBuf {
+    let model = format!("{name}/gemma-3-27b-it-Q4_K_M.gguf");
+    tmp.write(&model, model_header(width));
+    for (reader, header) in readers {
+        tmp.write(format!("{name}/{reader}"), header.clone());
+    }
+    tmp.join(model)
 }
 
 #[test]
-fn a_header_that_says_nothing_is_no_reason_to_refuse() {
-    let tmp = TempDir::new("vision-beside-silent");
-    tmp.write("models/model-Q4.gguf", model_header(5376));
-    tmp.write("models/mmproj-F16.gguf", "not a header at all");
-    tmp.write("models/other-Q4.gguf", Gguf::new().bytes());
-    tmp.write("models/mmproj-other-F16.gguf", reader_header(1));
-    let readers = tmp.join("models");
+fn the_only_reader_that_fits_by_name_is_taken_whatever_its_header_says() {
+    // A legacy LLaVA converter wrote CLIP's own width (768) in a reader that is right for a model
+    // whose embeddings are 4096 wide: the width is too weak a fact to refuse a reader on.
+    let tmp = TempDir::new("vision-beside-legacy");
+    let name = "mmproj-gemma-3-27b-it-F16.gguf";
+    for (folder, width) in [("legacy", 768), ("same", 5376)] {
+        let model = gemma_folder(&tmp, folder, 5376, &[(name, reader_header(width))]);
+        assert_eq!(
+            name_of(beside(&model, &["F16"])).as_deref(),
+            Some(name),
+            "{folder}"
+        );
+    }
+}
+
+#[test]
+fn readers_that_differ_are_told_apart_by_their_width_and_none_is_taken_when_it_does_not_decide() {
+    let tmp = TempDir::new("vision-beside-width");
+    // A reader of no name and one of the model's name both qualify, and they differ.
+    let (plain, named) = ("mmproj-F16.gguf", "mmproj-gemma-3-27b-it-F16.gguf");
+    let case = |folder: &str, plain_width: u64, named_width: u64| {
+        let readers = [
+            (plain, reader_header(plain_width)),
+            (named, reader_header(named_width)),
+        ];
+        beside(&gemma_folder(&tmp, folder, 5376, &readers), &["F16"])
+    };
 
     assert_eq!(
-        mismatch(
-            &readers.join("model-Q4.gguf"),
-            &readers.join("mmproj-F16.gguf")
-        ),
-        None
+        name_of(case("named-fits", 3840, 5376)).as_deref(),
+        Some(named),
+        "the one whose width is the model's"
     );
     assert_eq!(
-        mismatch(
-            &readers.join("other-Q4.gguf"),
-            &readers.join("mmproj-other-F16.gguf")
-        ),
+        name_of(case("plain-fits", 5376, 3840)).as_deref(),
+        Some(plain),
+        "whichever it is"
+    );
+    assert_eq!(case("neither", 3840, 3840), None, "neither fits");
+    assert_eq!(
+        case("both", 5376, 5376),
         None,
-        "the model states no width"
+        "both fit: the header does not decide"
+    );
+
+    let silent = [
+        (plain, b"not a header".to_vec()),
+        (named, b"not either".to_vec()),
+    ];
+    assert_eq!(
+        beside(&gemma_folder(&tmp, "silent", 5376, &silent), &["F16"]),
+        None,
+        "a header that says nothing decides nothing"
     );
 }
 
@@ -905,45 +923,51 @@ fn a_header_the_cache_cannot_be_sized_from_is_not_easy() {
     assert!(!easy_resident(&resident(&blank, 24, 8192), READER));
 }
 
+/// The Strata row whose arguments are `args` (a list of TOML strings) and whose tail is `tail`.
+fn strata_view(args: &str, tail: &str) -> RowView {
+    view(&format!(
+        "backend_kind = \"strata\"\nargs = [{args}]\n{tail}"
+    ))
+}
+
 #[test]
 fn a_strata_reader_is_easy_inside_a_reserve_of_two_gib_and_with_no_second_slot() {
-    let args = |items: &[&str]| items.iter().map(ToString::to_string).collect::<Vec<_>>();
-    assert!(easy_on_demand(&args(&["--vram-reserve-mib", "2717"])));
-    assert!(easy_on_demand(&args(&[
-        "--vram-reserve-mib",
-        "2048",
-        "--batch",
-        "1"
-    ])));
+    let easy = |args: &str| easy_on_demand(&strata_view(args, ""));
+    assert!(easy(r#""--vram-reserve-mib", "2717""#));
+    assert!(easy(r#""--vram-reserve-mib", "2048", "--batch", "1""#));
     assert!(
-        !easy_on_demand(&args(&["--vram-reserve-mib", "2047"])),
+        !easy(r#""--vram-reserve-mib", "2047""#),
         "below upstream's reserve"
     );
+    assert!(!easy(r#""--pack", "/p""#), "no reserve stated");
+    assert!(!easy(r#""--vram-reserve-mib", "2717", "--batch", "2""#));
+    assert!(!easy(r#""--vram-reserve-mib", "2717", "--slots", "4""#));
+    assert!(easy(r#""--vram-res", "3000""#), "an abbreviation states it");
+    assert!(easy(r#""--vram-reserve-mib=3000", "--batch=1""#));
+    assert!(!easy(r#""--vram-res=3000", "--bat", "2""#));
+}
+
+#[test]
+fn a_typed_count_of_slots_decodes_together_exactly_as_the_launch_does() {
+    let reserve = r#""--vram-reserve-mib", "2717""#;
+    let typed = |slots: u32| strata_view(reserve, &format!("[profile]\nslots = {slots}\n"));
+    assert!(easy_on_demand(&typed(1)));
     assert!(
-        !easy_on_demand(&args(&["--pack", "/p"])),
-        "no reserve stated"
+        !easy_on_demand(&typed(2)),
+        "two at once keep the reader on the card"
     );
-    assert!(!easy_on_demand(&args(&[
-        "--vram-reserve-mib",
-        "2717",
-        "--batch",
-        "2"
-    ])));
-    assert!(!easy_on_demand(&args(&[
-        "--vram-reserve-mib",
-        "2717",
-        "--slots",
-        "4"
-    ])));
-    assert!(
-        easy_on_demand(&args(&["--vram-res", "3000"])),
-        "an abbreviation states it"
+    assert!(!easy_on_demand(&typed(8)));
+    // A raw option stands later in the command than the typed one and wins.
+    let raw = strata_view(
+        r#""--vram-reserve-mib", "2717", "--batch", "1""#,
+        "[profile]\nslots = 4\n",
     );
-    assert!(easy_on_demand(&args(&[
-        "--vram-reserve-mib=3000",
-        "--batch=1"
-    ])));
-    assert!(!easy_on_demand(&args(&["--vram-res=3000", "--bat", "2"])));
+    assert!(easy_on_demand(&raw));
+    let raw_two = strata_view(
+        r#""--vram-reserve-mib", "2717", "--batch", "2""#,
+        "[profile]\nslots = 1\n",
+    );
+    assert!(!easy_on_demand(&raw_two));
 }
 
 #[test]
@@ -963,6 +987,12 @@ fn a_strata_reader_is_on_demand_unless_the_row_decodes_several_requests_at_once(
     assert_eq!(on_demand("args = [\"--batch\", \"1\"]\n"), Some(true));
     assert_eq!(on_demand("args = [\"--batch\", \"2\"]\n"), Some(false));
     assert_eq!(on_demand("args = [\"--slots=4\"]\n"), Some(false));
+    assert_eq!(
+        on_demand("[profile]\nslots = 2\n"),
+        Some(false),
+        "typed slots count too"
+    );
+    assert_eq!(on_demand("[profile]\nslots = 1\n"), Some(true));
 }
 
 #[test]

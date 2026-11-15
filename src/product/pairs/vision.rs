@@ -1,5 +1,5 @@
 //! The picture reader of a pair: whether the one button turns images on by itself, and what it
-//! costs when it does not. Start at `decide`; the ranking calls `settle`, the chain `images_on`.
+//! costs when it does not. Start at `decide`; the ranking calls `settle`, the chain `images_now`.
 //!
 //! **The rule** (design "Vision by default", 3.2). A candidate that pins a reader
 //! (`[candidate.projector]`) gets images **on** when, with the reader's bytes counted, the product's
@@ -15,7 +15,7 @@
 //! counts none there: such a pair is on wherever it is offered, and only the disk can say no.
 //! The ranking states the decision on the pair (`Pair::vision`), and an `on` pair is the pair with
 //! the reader counted: its card figure and its download include it, so the wizard's bar agrees with
-//! the model's row once it is set up. The chain decides again when it runs (`images_on`), after the
+//! the model's row once it is set up. The chain decides again when it runs (`images_now`), after the
 //! model is in place, from the same arithmetic on the machine as it is then.
 
 use super::judge::{self, Pools};
@@ -28,6 +28,7 @@ use crate::platform::machine::host_memory;
 use crate::product::engine_recommendation::Machine;
 use crate::product::types::{ModelSummary, ProductSnapshot};
 use crate::product::vision::ReaderDownload;
+use std::collections::BTreeSet;
 use std::path::Path;
 
 /// What the decision reads of the PC.
@@ -77,8 +78,7 @@ fn decide(offer: &Offer, room: &Room<'_>, first: &Placed<'_>) -> Option<Decision
             first.download_bytes.saturating_add(added),
             room.free_disk_bytes,
         );
-    let cautioned = !first.cautions.is_empty();
-    let cost = changed(first.placement, cautioned, counted.as_ref())
+    let cost = changed(first.placement, first.cautions, counted.as_ref())
         .or(short.then_some(VisionCost::DiskShort));
     let on = cost.is_none();
     Some(Decision {
@@ -93,11 +93,11 @@ fn decide(offer: &Offer, room: &Room<'_>, first: &Placed<'_>) -> Option<Decision
 }
 
 /// The first thing the reader changes of how a pair is placed, `None` when it changes nothing:
-/// `before` is the place without it (`cautioned` when that place has a caution), `counted` the place
-/// and cautions with it.
+/// `before` is the place without it, with the cautions it carries, `counted` the place and cautions
+/// with it. The same kinds of caution in both runs is no change (their figures may differ).
 pub(super) fn changed(
     before: &Placement,
-    cautioned: bool,
+    cautions_before: &[PairCaution],
     counted: Option<&(Placement, Vec<PairCaution>)>,
 ) -> Option<VisionCost> {
     let Some((after, cautions)) = counted else {
@@ -110,11 +110,21 @@ pub(super) fn changed(
             from: before.context,
             to: after.context,
         })
-    } else if after.low_ram != before.low_ram || cautions.is_empty() == cautioned {
+    } else if after.low_ram != before.low_ram || kinds(cautions) != kinds(cautions_before) {
         Some(VisionCost::NoRoom)
     } else {
         None
     }
+}
+
+/// Which kinds of caution a pair carries, each once.
+fn kinds(cautions: &[PairCaution]) -> BTreeSet<String> {
+    cautions
+        .iter()
+        .map(|caution| match caution {
+            PairCaution::CommitTight { .. } => "commit_tight".to_owned(),
+        })
+        .collect()
 }
 
 impl Room<'_> {
@@ -171,13 +181,13 @@ pub(super) fn settle(world: &World<'_>, offer: &Offer, pair: &mut Pair) {
     pair.vision = Some(decision.vision);
 }
 
-/// Whether the setup turns images on for `offer` on the PC `facts` describe, once the model is in
+/// What the setup does about the reader of `offer` on the PC `facts` describe, once the model is in
 /// place: the same two runs as the list, with only the reader still to download.
-pub(super) fn images_on(offer: &Offer, facts: &ProductSnapshot) -> bool {
+pub(super) fn images_now(offer: &Offer, facts: &ProductSnapshot) -> ImagesNow {
     let mut pools = Pools::of(&Machine::of(&facts.hardware));
     pools.commit_free_mib = super::limiting_commit_mib(host_memory());
     let Some(placement) = judge::place(offer, &pools) else {
-        return false;
+        return ImagesNow::Off;
     };
     let cautions = judge::cautions(offer, &placement, &pools);
     let room = Room {
@@ -191,5 +201,27 @@ pub(super) fn images_on(offer: &Offer, facts: &ProductSnapshot) -> bool {
         cautions: &cautions,
         download_bytes: 0,
     };
-    decide(offer, &room, &first).is_some_and(|decision| decision.vision.on)
+    match decide(offer, &room, &first).map(|decision| decision.vision) {
+        Some(PairVision { on: true, .. }) => ImagesNow::On,
+        Some(PairVision {
+            cost: Some(VisionCost::DiskShort),
+            ..
+        }) => ImagesNow::DiskShort,
+        _ => ImagesNow::Off,
+    }
 }
+
+/// What the chain decides about images once the model is in place.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum ImagesNow {
+    /// The reader changes nothing of how the pair is placed, and the disk has room for it.
+    On,
+    /// Images stay off, as the list said or because the PC is not as the list judged it.
+    Off,
+    /// The only thing against the reader is the disk: the card may have said "Reads images" when
+    /// the disk still had room.
+    DiskShort,
+}
+
+/// What the setup says of a reader the disk no longer has room for (`SetupProgress::vision_failed`).
+pub(super) const NO_DISK_ROOM: &str = "there is no room on the disk for the picture reader";

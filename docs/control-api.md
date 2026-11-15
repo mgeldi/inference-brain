@@ -273,8 +273,9 @@ chose when "on" found none. Its result is `{"model": <key>, "vision": "on" | "of
 A refusal fails the job with a code in `result` and writes nothing: `no_projector_found` (with the
 `model`), `vision_encoder_missing` (a Strata with no `strata-vision` program), `vision_no_switch` (an
 engine that decides by the model). The refusals every catalog write has fail with words alone: a
-catalog without `schema` for the typed `off` of llama.cpp ("run `ib migrate`"), a validator that
-refuses, a moved binding.
+validator that refuses, a moved binding. A file chosen with `file` is taken as given. "Off" always
+works for llama.cpp: on a catalog without `schema = 2` the row gives up its `mmproj` key, and a
+reader named by URL leaves the arguments.
 What it does per engine, the order the reader is looked for in and the default of an added model are in
 [the operation guide](operation.md#images-on-a-model-row).
 

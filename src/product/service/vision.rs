@@ -4,7 +4,7 @@
 //! **Off** edits the row and nothing else (`product::vision::edit_row`). **On** is the one action
 //! that fetches what is missing: it finds the picture reader, in this order and stopping at the
 //! first hit — the row's own `mmproj` when that file is there, the file the person chose (`file`,
-//! taken as given unless the two headers say it is another model's), the one a shipped pair pins,
+//! taken as given), the one a shipped pair pins,
 //! a projector file beside the model file that is the model's own (`vision::beside`), and last the
 //! listing of the repository the model came from, which is downloaded and verified against the
 //! hub's SHA-256 — then writes the row. Nothing is found: the refusal is `no_projector_found`, and
@@ -26,8 +26,7 @@ use crate::launcher::fit::screen_reserve::launch_mib;
 use crate::product::engine_recommendation::Machine;
 use crate::product::jobs::JobHandle;
 use crate::product::vision::{
-    self as plan, Change, ReaderDownload, ReaderFile, RowView, beside, choose, file_len, mismatch,
-    pinned,
+    self as plan, Change, ReaderDownload, ReaderFile, RowView, beside, choose, file_len, pinned,
 };
 use crate::product::vision_edit::{Edit, edit_text};
 use crate::product::{Cause, ProductAction, ProductError, catalog, storage};
@@ -195,7 +194,7 @@ impl ProductService {
             }));
         }
         if let Some(file) = search.file {
-            return chosen_file(file, &view.file).map(Some);
+            return chosen_file(file).map(Some);
         }
         if let Some(pin) = pinned(view) {
             return Ok(Some(Reader::download(pin)));
@@ -307,22 +306,15 @@ impl ProductService {
     }
 }
 
-/// The file the person chose as the reader of the model file `model`: it must be there and, named
-/// like a GGUF, a whole one, and it is taken as given unless the two headers say it is another
-/// model's (what it projects to is not the width of the model's embeddings).
-fn chosen_file(file: &Path, model: &Path) -> Result<Reader, ProductError> {
+/// The file the person chose as the reader: it must be there and, named like a GGUF, a whole one.
+/// Nothing more is asked of it: the person knows which file goes with the model, and no fact of the
+/// two headers is strong enough to refuse a choice.
+fn chosen_file(file: &Path) -> Result<Reader, ProductError> {
     let bytes = file_len(file).ok_or_else(|| ProductError::ArtifactMissing {
         path: file.to_path_buf(),
     })?;
     if let Some((path, fault)) = crate::product::file_fault::artifact_fault(file) {
         return Err(crate::product::file_fault::refusal(path, fault));
-    }
-    if let Some((reader, model)) = mismatch(model, file) {
-        return Err(ProductError::VisionReaderNotOfModel {
-            path: file.to_path_buf(),
-            reader,
-            model,
-        });
     }
     Ok(Reader {
         source: Source::Local(file.to_path_buf()),

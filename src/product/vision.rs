@@ -9,22 +9,26 @@
 //!
 //! **The row edit** ([`edit_row`]) changes the declared flag and its companions and nothing else
 //! of the row: Strata's `--vision`, its `mmproj` key, `--image-max-tokens` and
-//! `--vram-reserve-mib`; llama.cpp's `mmproj` key and the typed `vision.projector`; NInfer's
-//! `--vision`. A raw `--mmproj` of `args` moves into the key first, because the typed `off` is
-//! refused next to it. Every other token of `args` stays where it is, and an edit that finds the row
-//! as it wants it changes nothing, so "on" twice is one change.
+//! `--vram-reserve-mib`; llama.cpp's `mmproj` key, the typed `vision.projector` (off needs a
+//! catalog with `schema = 2`; on an older one the `mmproj` key leaves the row instead) and a raw
+//! `--mmproj-url <url>` pair of `args`, which off takes out, because nothing typed stops it;
+//! NInfer's `--vision`. A raw `--mmproj` of `args` moves into the key first, because the typed `off`
+//! is refused next to it. Every other token of `args` stays where it is, and an edit that finds the
+//! row as it wants it changes nothing, so "on" twice is one change.
 //!
 //! **The reader beside a model** ([`beside`]) is a `mmproj*.gguf` of the model's folder that is
 //! *this model's*: its name, with `mmproj`, the quantisation words and the marks taken out, is empty
 //! or part of the model file's name (`mmproj-gemma-3-27b-it-F16.gguf` for `gemma-3-27b-it-Q4_K_M.gguf`,
-//! never `mmproj-gemma-3-12b-it-F16.gguf`), and where both headers say it the reader projects to the
-//! width of the model's embeddings (`clip.vision.projection_dim` against `<arch>.embedding_length`,
-//! [`mismatch`]). Readers that differ in more than the quantisation are none of them: a folder shared
-//! by several models gives no reader, and the search goes on to the repository. Among the quantisations
-//! of one reader ([`choose`]) the engine's `prefer` words decide, then the larger file.
-//! **Easily fits** ([`easy_resident`],
-//! [`easy_on_demand`]) is the rule of the design "Vision by default", section 3.2, for a row: the
-//! reader changes nothing of how the model is placed. Start at [`edit_row`] and [`offer`].
+//! never `mmproj-gemma-3-12b-it-F16.gguf`). Readers that differ in more than the quantisation are
+//! told apart by their header, the reader projecting to the width of the model's embeddings
+//! (`clip.vision.projection_dim` against `<arch>.embedding_length`), and are none of them when that
+//! does not single one out: a folder shared by several models gives no reader, and the search goes
+//! on to the repository. One reader that qualifies by its name is taken whatever its header says: the
+//! width is too weak a fact to refuse on (a legacy LLaVA converter wrote CLIP's own). Among the
+//! quantisations of one reader ([`choose`]) the engine's `prefer` words decide, then the larger
+//! file. **Easily fits** ([`easy_resident`], [`easy_on_demand`]) is the rule of the design "Vision
+//! by default", section 3.2, for a row: the reader changes nothing of how the model is placed.
+//! Start at [`edit_row`] and [`offer`].
 
 use crate::backend_kind::BackendKind;
 use crate::backend_kind::vision::VisionSwitch;
@@ -44,7 +48,7 @@ use crate::product::types::{VisionOffer, VisionReader, VisionSwitchWord};
 use crate::protocol::models::FitVerdict;
 use crate::sync::LockExt;
 use std::cmp::Reverse;
-use std::collections::BTreeSet;
+use std::collections::BTreeMap;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::{LazyLock, Mutex};
@@ -95,6 +99,10 @@ pub(crate) enum Change {
         reader: Option<PathBuf>,
     },
     Off,
+    /// Images off for a catalog that cannot hold the typed `vision.projector` (no `schema = 2`):
+    /// the same as [`Self::Off`], but a llama.cpp row gives up its `mmproj` key instead of stating
+    /// the typed word. The file stays where it is, and "on" finds it again.
+    OffByKey,
 }
 
 /// Whether `name` is the name of a picture reader file: a GGUF that says `mmproj`.
@@ -168,50 +176,57 @@ fn is_quant(piece: &str) -> bool {
 
 /// The reader that lies in the folder of the model file `model` and is its own (see the module
 /// header), chosen among its quantisations by `prefer`, and its size. A model that is not there has
-/// no folder to look in.
+/// no folder to look in. One reader that qualifies by its name is taken whatever its header says (a
+/// legacy converter wrote CLIP's own width there); several that differ are told apart by the header,
+/// and are none of them when it does not single one out.
 pub(crate) fn beside(model: &Path, prefer: &[&str]) -> Option<(PathBuf, u64)> {
     let folder = model.parent().filter(|_| model.is_file())?;
     let model_name = plain_name(&model.file_name()?.to_string_lossy());
-    let files: Vec<ReaderFile> = std::fs::read_dir(folder)
+    let mut readers: BTreeMap<String, Vec<ReaderFile>> = BTreeMap::new();
+    for file in std::fs::read_dir(folder)
         .ok()?
         .flatten()
-        .filter_map(|entry| {
-            let name = entry.file_name().to_string_lossy().into_owned();
-            // the name first: a folder of many models is read on every refresh of the catalog
-            let found = is_reader_name(&name)
-                .then(|| std::fs::metadata(entry.path()).ok())
-                .flatten()?;
-            found.is_file().then_some(ReaderFile {
-                path: name,
-                bytes: found.len(),
-            })
-        })
-        .filter(|file| {
-            let own = model_of_reader(&file.path);
-            own.is_empty() || model_name.contains(&own)
-        })
-        .collect();
-    let readers: BTreeSet<String> = files
-        .iter()
-        .map(|file| model_of_reader(&file.path))
-        .collect();
-    if readers.len() > 1 {
-        return None;
+        .filter_map(|entry| reader_in_folder(&entry))
+    {
+        let own = model_of_reader(&file.path);
+        if own.is_empty() || model_name.contains(&own) {
+            readers.entry(own).or_default().push(file);
+        }
     }
-    let chosen = choose(&files, prefer)?;
-    let path = folder.join(&chosen.path);
-    mismatch(model, &path)
-        .is_none()
-        .then_some((path, chosen.bytes))
+    let mut chosen: Vec<&ReaderFile> = readers
+        .values()
+        .filter_map(|quants| choose(quants, prefer))
+        .collect();
+    if chosen.len() > 1 {
+        chosen.retain(|file| agrees(model, &folder.join(&file.path)));
+    }
+    match chosen.as_slice() {
+        [one] => Some((folder.join(&one.path), one.bytes)),
+        _ => None,
+    }
 }
 
-/// What a reader projects to and what the model's embeddings are, as `(reader, model)`, when the
-/// two files state both and they differ: the reader is another model's. `None` when they agree, and
-/// when either file does not say.
-pub(crate) fn mismatch(model: &Path, reader: &Path) -> Option<(u64, u64)> {
-    let projects = file_facts(reader)?.projection_dim?;
-    let embeds = file_facts(model)?.embedding_length?;
-    (projects != embeds).then_some((projects, embeds))
+/// The file of a folder entry when it is a reader's name and a file: the name is looked at first,
+/// because a folder of many models is read on every refresh of the catalog.
+fn reader_in_folder(entry: &std::fs::DirEntry) -> Option<ReaderFile> {
+    let name = entry.file_name().to_string_lossy().into_owned();
+    let found = is_reader_name(&name)
+        .then(|| std::fs::metadata(entry.path()).ok())
+        .flatten()?;
+    found.is_file().then_some(ReaderFile {
+        path: name,
+        bytes: found.len(),
+    })
+}
+
+/// Whether both files state it and the reader projects to the width of the model's embeddings
+/// (`clip.vision.projection_dim` against `<arch>.embedding_length`). A weak fact (a legacy
+/// converter wrote another width in a reader that is right), so it only tells readers apart: a
+/// header that says nothing is no agreement.
+fn agrees(model: &Path, reader: &Path) -> bool {
+    let projects = file_facts(reader).and_then(|facts| facts.projection_dim);
+    let embeds = file_facts(model).and_then(|facts| facts.embedding_length);
+    projects.is_some() && projects == embeds
 }
 
 /// The quant words an engine with a reader file wants, the first wanted first; `None` for an engine
@@ -252,6 +267,8 @@ pub(crate) struct RowView {
     pub(crate) args: Vec<String>,
     /// The row's `context`, the memory it is launched with, in tokens.
     pub(crate) context: Option<u32>,
+    /// The typed `slots` of the row's profile: how many requests it decodes at once.
+    slots: Option<u64>,
     /// The typed `vision.projector` is `off`.
     pub(crate) typed_off: bool,
     /// The repository the model came from: `[models.source].repo`, else `model_ref`.
@@ -275,6 +292,11 @@ impl RowView {
             context: (row.get("context").and_then(toml::Value::as_integer))
                 .and_then(|tokens| u32::try_from(tokens).ok())
                 .filter(|tokens| *tokens > 0),
+            slots: row
+                .get("profile")
+                .and_then(|profile| profile.get("slots"))
+                .and_then(toml::Value::as_integer)
+                .and_then(|slots| u64::try_from(slots).ok()),
             typed_off: text_at(row, &["profile", "vision", "projector"]) == Some("off"),
             repo: origin_repo(row),
             capabilities: strings(row.get("capabilities")),
@@ -301,6 +323,17 @@ impl RowView {
 impl RowView {
     /// Whether the row's arguments name a projector by URL (`--mmproj-url`, `-mmu`), which llama.cpp
     /// downloads and loads.
+    /// Whether the row decodes two or more requests at once, which keeps a reader that is otherwise
+    /// on demand on the card: the rule of `launch::projector::stands_on_card`, read off the row. A
+    /// raw `--batch` or `--slots` stands later in the command than the typed `slots` and wins.
+    pub(crate) fn decodes_together(&self) -> bool {
+        let raw = SLOT_FLAGS
+            .iter()
+            .filter_map(|flag| stated_value(&self.args, flag)?.parse::<u64>().ok())
+            .max();
+        raw.or(self.slots).is_some_and(|slots| slots >= 2)
+    }
+
     fn names_projector_url(&self) -> bool {
         PROJECTOR_URL_FLAGS
             .iter()
@@ -388,7 +421,9 @@ fn move_raw_projector(row: &mut Row) {
     row.insert("mmproj".to_owned(), toml::Value::String(raw));
 }
 
-/// llama.cpp: the key names the reader, and the typed `vision.projector` turns it on or off.
+/// llama.cpp: the key names the reader, and the typed `vision.projector` turns it on or off. A
+/// reader named by URL (`--mmproj-url`) is a raw pair of `args` nothing typed stops, so off takes it
+/// out.
 fn projector_key(row: &mut Row, change: &Change) {
     match change {
         Change::On { reader } => {
@@ -397,9 +432,19 @@ fn projector_key(row: &mut Row, change: &Change) {
                 *projector = toml::Value::String("auto".to_owned());
             }
         }
-        // A row with no reader reads no images: there is nothing to turn off.
-        Change::Off if row.contains_key("mmproj") => set_typed_projector(row, "off"),
-        Change::Off => {}
+        Change::Off | Change::OffByKey => {
+            let args = args_of(row);
+            put_args(row, split_options(&args, &PROJECTOR_URL_FLAGS).kept);
+            // A row with no reader file reads no images by it: there is nothing more to turn off.
+            if !row.contains_key("mmproj") {
+                return;
+            }
+            if matches!(change, Change::OffByKey) {
+                row.remove("mmproj");
+            } else {
+                set_typed_projector(row, "off");
+            }
+        }
     }
 }
 
@@ -414,7 +459,7 @@ fn projector_and_flag(row: &mut Row, flag: &str, change: &Change, reserve_mib: u
             add_option(&mut args, IMAGE_TOKENS_FLAG, IMAGE_TOKENS);
             add_option(&mut args, RESERVE_FLAG, &reserve_mib.to_string());
         }
-        Change::Off => args.retain(|arg| arg != flag),
+        Change::Off | Change::OffByKey => args.retain(|arg| arg != flag),
     }
     put_args(row, args);
 }
@@ -424,7 +469,7 @@ fn flag_only(row: &mut Row, flag: &str, change: &Change) {
     let mut args = args_of(row);
     match change {
         Change::On { .. } => add_flag(&mut args, flag),
-        Change::Off => args.retain(|arg| arg != flag),
+        Change::Off | Change::OffByKey => args.retain(|arg| arg != flag),
     }
     put_args(row, args);
 }
@@ -508,7 +553,7 @@ fn projector_offer(
     switch: VisionSwitch,
 ) -> (Option<bool>, Option<VisionReader>) {
     // The engine starts its reader on demand, unless the row decodes several requests at once.
-    let on_demand = switch.reader_on_demand() && !decodes_together(&view.args);
+    let on_demand = switch.reader_on_demand() && !view.decodes_together();
     let on_disk = (view.reader.as_deref())
         .and_then(file_len)
         .or_else(|| beside(&view.file, prefer).map(|(_, bytes)| bytes));
@@ -638,22 +683,12 @@ fn resident_verdict(row: &ResidentRow<'_>, projector: ProjectorBytes) -> Option<
 }
 
 /// Whether the reader of a Strata row starts on demand inside the reserve: the row states a reserve
-/// of at least what upstream wants for it, and no `--batch` or `--slots` of two or more, which keep
-/// the reader on the card.
-pub(crate) fn easy_on_demand(args: &[String]) -> bool {
-    let reserve = stated_value(args, RESERVE_FLAG).and_then(|value| value.parse::<u64>().ok());
-    reserve.is_some_and(|reserve| reserve >= ON_DEMAND_RESERVE_MIB) && !decodes_together(args)
-}
-
-/// Whether the arguments decode two or more requests at once (`--batch` or `--slots` of two or
-/// more), which keeps a reader that is otherwise on demand on the card: the rule of
-/// `launch::projector::stands_on_card`, read off the row's arguments.
-fn decodes_together(args: &[String]) -> bool {
-    SLOT_FLAGS.iter().any(|flag| {
-        stated_value(args, flag)
-            .and_then(|value| value.parse::<u64>().ok())
-            .is_some_and(|slots| slots >= 2)
-    })
+/// of at least what upstream wants for it, and decodes one request at a time (no `--batch`,
+/// `--slots` or typed `slots` of two or more, which keep the reader on the card).
+pub(crate) fn easy_on_demand(view: &RowView) -> bool {
+    let reserve =
+        stated_value(&view.args, RESERVE_FLAG).and_then(|value| value.parse::<u64>().ok());
+    reserve.is_some_and(|reserve| reserve >= ON_DEMAND_RESERVE_MIB) && !view.decodes_together()
 }
 
 /// The value the last statement of `option` in `args` gives, `--option value` or `--option=value`,

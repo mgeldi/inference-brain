@@ -7,12 +7,15 @@
 //! (`profile_edit::with_args_kept`, which takes a token out the way a lift does and appends a new
 //! one, so a comment in the list stays), its `mmproj` key (`profile_edit::with_text_key`) and the
 //! typed `vision.projector` (`profile_edit::apply`, the one door of typed profile edits, which
-//! needs a catalog with `schema = 2` and says so). A file the render cannot reproduce byte for byte
+//! needs a catalog with `schema = 2`; an older one has the key taken out instead,
+//! `profile_edit::without_text_key`). A file the render cannot reproduce byte for byte
 //! is refused and nothing is written. Start at [`edit_text`].
 
 use super::vision::{Change, Row, edit_row};
 use crate::backend_kind::vision::VisionSwitch;
-use crate::profile_edit::{self, KnobEdit, ProfileEditError, with_args_kept, with_text_key};
+use crate::profile_edit::{
+    self, KnobEdit, ProfileEditError, with_args_kept, with_text_key, without_text_key,
+};
 
 /// The typed field that turns a projector on or off.
 const TYPED_FIELD: &str = "vision.projector";
@@ -34,7 +37,8 @@ pub(crate) fn edit_text(
     edit: &Edit<'_>,
 ) -> Result<Option<String>, ProfileEditError> {
     let mut after = before.clone();
-    if !edit_row(&mut after, edit.switch, edit.change, edit.reserve_mib) {
+    let change = change_for(text, edit);
+    if !edit_row(&mut after, edit.switch, change, edit.reserve_mib) {
         return Ok(None);
     }
     let text_error = |source| ProfileEditError::Text { source };
@@ -44,11 +48,26 @@ pub(crate) fn edit_text(
     }
     if let Some(reader) = changed_text(before, &after, "mmproj") {
         out = with_text_key(&out, key, "mmproj", reader).map_err(text_error)?;
+    } else if before.contains_key("mmproj") && !after.contains_key("mmproj") {
+        out = without_text_key(&out, key, "mmproj").map_err(text_error)?;
     }
     if let Some(word) = typed_word(&after).filter(|word| typed_word(before) != Some(word)) {
         out = profile_edit::apply(&out, key, &[KnobEdit::new(TYPED_FIELD, word)])?.text;
     }
     Ok((out != text).then_some(out))
+}
+
+/// The change as the catalog `text` can hold it: the typed `off` of llama.cpp is a profile, which
+/// only a catalog with `schema = 2` holds, so an older one gives up the reader's key instead.
+fn change_for<'a>(text: &str, edit: &'a Edit<'_>) -> &'a Change {
+    let projector_key = matches!(edit.switch, VisionSwitch::ProjectorKey { .. });
+    if projector_key
+        && matches!(edit.change, Change::Off)
+        && profile_edit::require_schema_2(text).is_err()
+    {
+        return &Change::OffByKey;
+    }
+    edit.change
 }
 
 fn args_of(row: &Row) -> Vec<String> {
