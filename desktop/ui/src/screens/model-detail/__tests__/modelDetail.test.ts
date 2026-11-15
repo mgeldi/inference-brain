@@ -8,7 +8,7 @@ import type { Dashboard, ModelRow } from '../../../api';
 import { NBSP, createI18n } from '../../../i18n';
 import { argsAfterLift, fieldsFor, slotFactor } from '../apply';
 import { barOf } from '../bar';
-import { CHOICE_FIELDS, presetOf, presetOffer, presetsUnset, thinkingOf, thinkingOffer, visionOn } from '../choices';
+import { CHOICE_FIELDS, presetOf, presetOffer, presetsUnset, thinkingOf, thinkingOffer } from '../choices';
 import { ANCHORS, LADDER, holdsOf, indexOfStop, runningContext, stopsFor, tokensOf, wordsOf } from '../context';
 import { SIMPLE_CONTROLS, controlId } from '../controls';
 import { PREVIEW_DEBOUNCE_MS, debounced, type Timers } from '../debounce';
@@ -346,7 +346,7 @@ describe('the knobs a model offers', () => {
     // The file of this row has the MTP head, and a compact cache with a draft of 3 is Balanced.
     expect(presetOf(shown, true)).toBe('balanced');
     expect(thinkingOf(shown)).toBe('short');
-    expect(visionOn(shown)).toBe(false);
+    expect(valueOf(shown, KNOB.vision)).toBe('off');
   });
 });
 
@@ -409,7 +409,7 @@ describe('what is staged becomes edits', () => {
     expect(editsOf({ ...NOTHING_STAGED, context: 131_072 }, saved, true)).toEqual([{ field: KNOB.context, value: '131072' }]);
   });
 
-  it('a preset is its knobs, the picture reader is one switch, thinking is one or two knobs', () => {
+  it('a preset is its knobs, thinking is one or two knobs, the picture reader is no typed edit', () => {
     const saved = preview('aster-35b-a3b');
     // The file of this row has the MTP head: Speed is the compact cache and the longest draft.
     const preset = editsOf({ ...NOTHING_STAGED, preset: 'speed' }, saved, true).map((edit) => `${edit.field}=${edit.value}`);
@@ -417,7 +417,9 @@ describe('what is staged becomes edits', () => {
     // A file without the head: the same preset names the compact cache and asks for no look-ahead.
     const plain = editsOf({ ...NOTHING_STAGED, preset: 'speed' }, preview('dune-scout-17b'), false).map((edit) => `${edit.field}=${edit.value}`);
     expect(plain).toEqual(['kv.k=q8_0', 'kv.v=q8_0', 'speculative.mode=off']);
-    expect(editsOf({ ...NOTHING_STAGED, vision: false }, saved, true)).toEqual([{ field: KNOB.vision, value: 'off' }]);
+    // The images switch is one action of its own (`set_vision`), never a knob of the profile.
+    expect(editsOf({ ...NOTHING_STAGED, vision: false }, saved, true)).toEqual([]);
+    expect(changeKinds([], { ...NOTHING_STAGED, vision: false })).toEqual(['vision']);
     expect(editsOf({ ...NOTHING_STAGED, thinking: 'short' }, saved, true).map((edit) => edit.field)).toEqual([KNOB.reasoningMode, KNOB.reasoningBudget]);
   });
 

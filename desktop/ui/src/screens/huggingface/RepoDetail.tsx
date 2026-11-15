@@ -14,7 +14,7 @@ import { FieldMessage } from '../../components/ui/Field';
 import { Icon } from '../../components/ui/Icon';
 import { Tag } from '../../components/ui/Tag';
 import { useI18n } from '../../i18n/react';
-import { BLOCK_KEY, fileBlock, isOnThisPc, modelFiles, quantOf, setAside } from './model';
+import { BLOCK_KEY, fileBlock, isOnThisPc, modelFiles, quantOf, readsImages, setAside } from './model';
 import { OfferButton, OfferSummary } from './Offer';
 import { TokenField } from './TokenField';
 import { useFocusOnMount } from './useFocusOnMount';
@@ -168,6 +168,7 @@ export function RepoDetail({ repo, hf, offer }: RepoDetailProps) {
         </h3>
         <span className="font-mono text-code text-fg-3 [overflow-wrap:anywhere]">{repo.repo}</span>
         <span className="text-xs text-fg-3 tabular-nums">{popularity(repo, i18n)}</span>
+        {readsImages(repo) ? <Tag className="mt-1 justify-self-start">{t('models.tag.vision')}</Tag> : null}
       </header>
       <Licence repo={repo} />
       {repo.gated ? <Gated hf={hf} /> : null}

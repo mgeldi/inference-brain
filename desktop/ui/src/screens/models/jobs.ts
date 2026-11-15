@@ -33,9 +33,10 @@ export interface Outcome {
 
 /**
  * `run(action)` sends the action and resolves with how it ended: the job's end, or the rejection.
- * It never rejects, so a caller has one path for "it did not work".
+ * It never rejects, so a caller has one path for "it did not work". `started` is told the job's id
+ * once the action is sent, for a caller that follows the job's progress while it runs.
  */
-export function useRunAction(): (action: ProductAction) => Promise<Outcome> {
+export function useRunAction(): (action: ProductAction, started?: (job: JobId) => void) => Promise<Outcome> {
   const api = useApi();
   const store = useStore();
   const watching = useRef(new Map<JobId, (job: JobSnapshot) => void>());
@@ -52,13 +53,14 @@ export function useRunAction(): (action: ProductAction) => Promise<Outcome> {
   }, [jobs]);
 
   return useCallback(
-    async (action) => {
+    async (action, started) => {
       let id: JobId;
       try {
         id = await api.dispatch(action);
       } catch (rejection) {
         return { ok: false, words: wordsOfRejection(rejection), result: null };
       }
+      started?.(id);
       const outcomeOf = (job: JobSnapshot): Outcome => ({ ok: job.status === 'succeeded', words: wordsOfJob(job), result: job.result });
       // The job may already be over: the event that says so comes before the call returns.
       const known = store.getState().product?.jobs.find((job) => job.id === id);

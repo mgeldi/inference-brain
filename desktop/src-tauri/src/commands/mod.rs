@@ -29,6 +29,7 @@ use inference_brain::desktop::facts::ProfileFacts;
 use inference_brain::desktop::prefs::SessionLanguage;
 use inference_brain::desktop::preview::{KnobEdit, ProfilePreview};
 use inference_brain::desktop::preview_costs::{CostCandidate, CostPreview};
+use inference_brain::desktop::preview_reader::StagedReader;
 use inference_brain::desktop::{
     ConnectionState, CrashSummary, CredentialsView, DashboardView, DesktopError, EnergyHistory,
     EnergyQuery, FoundInstall, GatewayInfo, RoleUsage, UiPrefs,
@@ -89,13 +90,15 @@ pub(crate) trait Bridge: Send + Sync {
     fn product_snapshot(&self) -> Result<ProductSnapshot, ShellError>;
     /// The preview of one model row with the knob edits the window stages: the estimate, the state
     /// of every knob, the effective command. With `args` it is the preview of the row over the raw
-    /// arguments being typed (tokens), in place of the saved ones. It reads the catalog and writes
-    /// nothing.
+    /// arguments being typed (tokens), in place of the saved ones. With `reader` the estimate and the
+    /// fit count the picture reader the window has staged and not applied (on, with its bytes, or
+    /// off). It reads the catalog and writes nothing.
     fn profile_preview(
         &self,
         model_key: String,
         edits: Vec<KnobEdit>,
         args: Option<Vec<String>>,
+        reader: Option<StagedReader>,
     ) -> Result<ProfilePreview, ShellError>;
     /// The memory price of every option of one row in one read: the candidate launches the window
     /// draws, each with its estimate, its verdict and where its weights stand. It reads the catalog

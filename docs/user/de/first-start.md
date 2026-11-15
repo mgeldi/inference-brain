@@ -68,6 +68,7 @@ Engine, mit einer Warnung (siehe unten).
 | Gedächtnis (Kontext) | Wie viel Text das Modell im Blick behält, in Tokens. „von … gesenkt, damit es passt“ heißt: Die Einrichtung hat weniger gewählt, damit es auf die Karte passt. |
 | Läuft auf | „Grafikkarte · X von Y“, wenn es auf die Karte passt; „Prozessor · X von Y Arbeitsspeicher“, wenn es auf dem Prozessor läuft. „Sparmodus für den Arbeitsspeicher“ heißt: Ein Teil des Modells wird beim Antworten von der SSD gelesen, was es bremsen kann. |
 | Download | Wie viel heruntergeladen wird und wie lange das etwa dauert. „Keiner · das Modell ist schon auf diesem PC“, wenn es schon da ist. |
+| Bilder | Nur bei einem Modell, das Bilder lesen kann. „Liest Bilder (Vision) · Bildleser …, im Download“ heißt: Die Einrichtung schaltet Bilder ein und lädt den Bildleser mit dem Modell; „… Bildleser schon auf diesem PC“ heißt: Er ist schon da. „Zunächst aus · …“ sagt, warum nicht: Mit dem Bildleser sänke das Gedächtnis von … auf …, er passt auf diesem PC nicht neben das Modell, oder auf dem Datenträger fehlt der Platz dafür. Bilder lassen sich dann auf der Modellseite einschalten. Ein Vorschlag mit eingeschalteten Bildern trägt das Etikett „Bilder“. |
 | Engine | Die Engine und ob sie sich selbst installiert oder schon installiert ist. |
 | Lizenz | Die Lizenz, die der Autor des Modells angibt. Vor der Nutzung lesen. |
 
@@ -100,6 +101,9 @@ herunter, prüft es und startet es, in dieser Reihenfolge.
   PC lagen, und die Engine bleiben.
 - Schlägt ein Teil fehl, sagt die Einrichtung welcher. **„Erneut versuchen“** macht dort weiter, wo
   es stehen blieb; was fertig ist, bleibt.
+- Ließ sich der Bildleser nicht laden, ist das Modell trotzdem bereit: Die Einrichtung sagt „Das
+  Modell ist bereit. Der Bildleser ließ sich nicht laden; „Bilder verstehen“ auf der Modellseite
+  versucht es erneut.“ und zeigt die Meldung des Werkzeugs.
 - Hält die Speicherprüfung den Start an, weil das Modell nicht passt, heißt der Knopf
   **„Gedächtnis senken“**: Er führt zum Schritt „Gedächtnis und Tempo“, wo sich ein kleineres
   Gedächtnis (Kontext) wählen lässt.

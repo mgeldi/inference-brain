@@ -142,22 +142,22 @@ describe('the memory, the place and the download', () => {
   });
 
   it('words where a pair runs, with the figures in GB of the language', () => {
-    expect(runsOnWords(en, top().placement, card32.machine)).toBe(`Graphics card · 19.2${NBSP}GB of 31.8${NBSP}GB`);
-    expect(runsOnWords(de, top().placement, card32.machine)).toBe(`Grafikkarte · 19,2${NBSP}GB von 31,8${NBSP}GB`);
+    expect(runsOnWords(en, top().placement, card32.machine)).toBe(`Graphics card · 20.0${NBSP}GB of 31.8${NBSP}GB`);
+    expect(runsOnWords(de, top().placement, card32.machine)).toBe(`Grafikkarte · 20,0${NBSP}GB von 31,8${NBSP}GB`);
     const card8 = fixturePairs('card8');
     expect(runsOnWords(en, card8.lists[0]?.top?.placement ?? null, card8.machine)).toBe(`5.9${NBSP}GB graphics card · 16.4${NBSP}GB system memory`);
     const nocard = fixturePairs('nocard');
-    expect(runsOnWords(en, nocard.lists[0]?.top?.placement ?? null, nocard.machine)).toBe(`Processor · 4.6${NBSP}GB of 16${NBSP}GB system memory`);
-    expect(runsOnWords(de, nocard.lists[0]?.top?.placement ?? null, nocard.machine)).toBe(`Prozessor · 4,6${NBSP}GB von 16${NBSP}GB Arbeitsspeicher`);
+    expect(runsOnWords(en, nocard.lists[0]?.top?.placement ?? null, nocard.machine)).toBe(`Processor · 5.2${NBSP}GB of 16${NBSP}GB system memory`);
+    expect(runsOnWords(de, nocard.lists[0]?.top?.placement ?? null, nocard.machine)).toBe(`Prozessor · 5,2${NBSP}GB von 16${NBSP}GB Arbeitsspeicher`);
     expect(runsOnWords(en, null, card32.machine)).toBeNull();
     expect(runsOnWords(en, { kind: 'card', context: 8192, lowered_from: null, card_mib: null, ram_mib: null, gpu_layers: null }, card32.machine)).toBeNull();
   });
 
   it('words the download in whole minutes, so that an estimate never reads "24 min 45 s"', () => {
-    // 17,730,509,792 bytes at 100 Mbit/s are 1419 s, which is 23 min 39 s.
-    expect(downloadWords(en, top())).toBe(`16.5${NBSP}GB · about 24${NBSP}min at 100 Mbit/s`);
-    expect(downloadWords(de, top())).toBe(`16,5${NBSP}GB · etwa ${de.format.duration(24 * 60_000)} bei 100 Mbit/s`);
-    expect(de.format.duration(24 * 60_000)).toMatch(/^24\u00a0/);
+    // The model's 17,730,509,792 bytes and its picture reader's 899,283,680 bytes at 100 Mbit/s are 1491 s, which is 24 min 51 s.
+    expect(downloadWords(en, top())).toBe(`17.4${NBSP}GB · about 25${NBSP}min at 100 Mbit/s`);
+    expect(downloadWords(de, top())).toBe(`17,4${NBSP}GB · etwa ${de.format.duration(25 * 60_000)} bei 100 Mbit/s`);
+    expect(de.format.duration(25 * 60_000)).toMatch(/^25\u00a0/);
     // Below one minute the seconds stay; past an hour the hours come in.
     expect(downloadWords(en, { ...top(), download_bytes: 5_000_000, download_seconds: 40 })).toContain(`about 40${NBSP}s at`);
     expect(downloadWords(en, { ...top(), download_seconds: 5071 })).toContain(`about 1${NBSP}h 25${NBSP}min at`);

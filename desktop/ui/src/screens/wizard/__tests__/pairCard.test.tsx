@@ -77,7 +77,7 @@ describe('the order of the chosen card', () => {
 
   it('says why first, then places the pair, then lists the other facts', () => {
     const pick: Pair = { ...base, licence: 'apache-2.0' };
-    expect(order(html(pick, true))).toEqual(['why', 'runsOn', 'answers', 'speed', 'basis', 'memory', 'download', 'engine', 'licence']);
+    expect(order(html(pick, true))).toEqual(['why', 'runsOn', 'answers', 'speed', 'basis', 'memory', 'download', 'images', 'engine', 'licence']);
     expect(order(html(pick, false))).not.toContain('why');
   });
 

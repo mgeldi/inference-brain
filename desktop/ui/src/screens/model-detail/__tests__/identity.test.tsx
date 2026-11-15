@@ -12,6 +12,7 @@ import { changesOf } from '../changes';
 import { IdentityCard } from '../expert/IdentityCard';
 import { aliasNames, aliasProblemOf, bookOf, identityOf, savedIdentity, type IdentityState, type NameBook } from '../identity';
 import { changeKinds, isStaged, NOTHING_STAGED } from '../staging';
+import { visionOf } from '../vision';
 import { changeText } from '../words';
 import type { ModelDetail } from '../useModelDetail';
 
@@ -195,7 +196,7 @@ describe('the changes of the bar', () => {
 
   it('are worked out from the drafted names', () => {
     const identity = identityOf({ nameText: 'Renamed', aliasText: 'x,y', saved: { name: 'Aster', alias: 'aster' }, self: { key: KEY, served: null }, book: BOOK });
-    const words = changesOf(en, { edits: [], staged: { ...NOTHING_STAGED, nameText: 'Renamed', aliasText: 'x,y' }, baseline: null, identity });
+    const words = changesOf(en, { edits: [], staged: { ...NOTHING_STAGED, nameText: 'Renamed', aliasText: 'x,y' }, baseline: null, identity, vision: visionOf(null, null, null) });
     expect(words.map((word) => changeText(en, word))).toEqual(['Name → Renamed', 'Name for apps → x,y']);
   });
 

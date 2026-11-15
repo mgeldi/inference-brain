@@ -6,6 +6,7 @@ import { useCallback, useMemo, useState } from 'react';
 import type { ModelRow } from '../../api';
 import type { ProfileFacts } from '../../api/expert';
 import type { KnobEdit, ProfilePreview } from '../../api/preview';
+import type { StagedReader } from '../../api/vision';
 import { useApi, useAppState } from '../../app/AppContext';
 import { gpuMemoryOf, modelRamMibOf } from '../home/homeData';
 import { upgradeOf, type Upgrade } from '../recipes/UpgradeAction';
@@ -17,6 +18,7 @@ import { bookOf, identityOf, savedIdentity, type IdentityState } from './identit
 import { KNOB, type Availability } from './knobs';
 import { needOf, railOf, type RailModel } from './rail';
 import type { Reading } from './reading';
+import type { VisionState } from './vision';
 import { followersOf, memoryNoteOf, shownOf, type Follower, type MemoryNote } from './shown';
 import { isRunning, restartOf, savesConversation, type Restart } from './restart';
 import { PRESET_FIELDS, THINKING_FIELDS, withExpertEdits, withoutFields } from './expert/profile';
@@ -83,8 +85,8 @@ export interface ModelDetail {
   /** Whether the model file's chat template asks the model to think; `null` when it says nothing. */
   readonly thinks: boolean | null;
   readonly preset: PresetId | null;
-  /** The picture reader as the row has it, or as it is staged; `unknown` when the engine does not say. */
-  readonly vision: Reading<boolean>;
+  /** The images switch: what the row has or what is staged, whether there is a switch, and the words of the line under it (`vision.ts`). */
+  readonly vision: VisionState;
   /** The thinking as the row has it, or as it is staged; `known(null)` is a row that sets none, `unknown` an engine with no thinking setting. */
   readonly thinking: Reading<ThinkingId | null>;
   /** The price of each option the page draws, by the page's own id, from one read of the row:
@@ -121,9 +123,10 @@ export interface ModelDetail {
   readonly discard: () => void;
   /**
    * Saves what is staged (and restarts, when the model runs); the preview's one-time change of the
-   * arguments goes with it. Resolves true when it was saved and, when asked for, restarted.
+   * arguments goes with it. Resolves true when it was saved and, when asked for, restarted. `reader`
+   * is the picture reader file the person chose when none was found.
    */
-  readonly save: () => Promise<boolean>;
+  readonly save: (reader?: string) => Promise<boolean>;
 }
 
 /** A small stable figure of a string, so that a changed catalog row is a changed key. */
@@ -139,6 +142,8 @@ export function useModelDetail(row: ModelRow): ModelDetail {
   const dashboard = useAppState((state) => state.dashboard);
   const product = useAppState((state) => state.product);
   const catalogRow = useMemo(() => catalogRowOf(product, key), [product, key]);
+  // What the images switch stands on: how the engine turns images on, whether the model can read them and the reader "on" loads.
+  const offer = useMemo(() => product?.catalog.models.find((model) => model.key === key)?.vision ?? null, [product, key]);
   const running = isRunning(dashboard, key);
   const launchMemory = runningContext(dashboard, key);
   // What the preview reads: the catalog row, and whether the model runs (its memory is the card's to give back).
@@ -162,8 +167,14 @@ export function useModelDetail(row: ModelRow): ModelDetail {
   const thinks = read.facts?.thinks ?? null;
   const [staged, setStaged] = useState<Staged>(NOTHING_STAGED);
   const edits = useMemo(() => editsOf(staged, baseline.state.preview, mtpHead), [staged, baseline.state.preview, mtpHead]);
-  const launchDirty = edits.length > 0 || staged.args !== null || staged.clearPreset;
-  const live = useProfilePreview(key, edits, refreshKey, launchDirty, staged.args);
+  const launchDirty = edits.length > 0 || staged.args !== null || staged.clearPreset || staged.vision !== null;
+  // The estimate follows the images switch before it is applied: the reader's bytes are on the card, or they are not.
+  const readerBytes = offer?.reader?.bytes ?? null;
+  const reader = useMemo(
+    (): StagedReader | null => (staged.vision === null ? null : { on: staged.vision, ...(readerBytes === null || !staged.vision ? {} : { bytes: readerBytes }) }),
+    [staged.vision, readerBytes],
+  );
+  const live = useProfilePreview(key, edits, refreshKey, launchDirty, staged.args, reader);
   const staging = launchDirty;
   const shown = staging ? (live.state.preview ?? baseline.state.preview) : baseline.state.preview;
   const pending = staging ? live.state.pending : baseline.state.pending;
@@ -175,8 +186,8 @@ export function useModelDetail(row: ModelRow): ModelDetail {
   // The longest memory one slot can use: the slider offers nothing past it.
   const modelMax = (shown ?? baseline.state.preview)?.max_context?.tokens ?? null;
   const { stops, shownContext, contextIndex, contextAvailability, preset, vision, thinking } = useMemo(
-    () => shownOf({ row, baseline: baseline.state.preview, gated, reading, staged, launchMemory, mtpHead, ceiling: modelMax }),
-    [row, baseline.state.preview, gated, reading, staged, launchMemory, mtpHead, modelMax],
+    () => shownOf({ row, baseline: baseline.state.preview, gated, reading, staged, offer, launchMemory, mtpHead, ceiling: modelMax }),
+    [row, baseline.state.preview, gated, reading, staged, offer, launchMemory, mtpHead, modelMax],
   );
 
   const saved = useMemo(() => savedIdentity(key, catalogRow, row), [key, catalogRow, row]);
@@ -260,13 +271,17 @@ export function useModelDetail(row: ModelRow): ModelDetail {
     [clearPhase],
   );
 
-  const save = useCallback(async (): Promise<boolean> => {
-    if (catalogRow === null || held || (launchDirty && shown === null)) return false;
-    const lift = launchDirty ? (shown?.lift_required ?? null) : null;
-    const unset = staged.clearPreset ? PRESET_FIELDS : [];
-    const fields = fieldsFor({ row, catalog: catalogRow, edits, lift, args: staged.args, unset, names: identity });
-    return apply.apply({ key, name: identity.nameShown, fields, restart: running && restarts, nameOnly: !restarts });
-  }, [apply, catalogRow, edits, held, identity, key, launchDirty, restarts, row, running, shown, staged.args, staged.clearPreset]);
+  const save = useCallback(
+    async (file?: string): Promise<boolean> => {
+      if (catalogRow === null || held || (launchDirty && shown === null)) return false;
+      const lift = launchDirty ? (shown?.lift_required ?? null) : null;
+      const unset = staged.clearPreset ? PRESET_FIELDS : [];
+      const fields = fieldsFor({ row, catalog: catalogRow, edits, lift, args: staged.args, unset, names: identity });
+      const images = staged.vision === null ? null : { on: staged.vision, ...(file === undefined ? {} : { file }), fetch: vision.fetch };
+      return apply.apply({ key, name: identity.nameShown, fields, restart: running && restarts, nameOnly: !restarts, vision: images });
+    },
+    [apply, catalogRow, edits, held, identity, key, launchDirty, restarts, row, running, shown, staged.args, staged.clearPreset, staged.vision, vision.fetch],
+  );
 
   return {
     row,
@@ -321,7 +336,8 @@ export function useModelDetail(row: ModelRow): ModelDetail {
       patch((before) => ({ preset: null, clearPreset: true, expert: withoutFields(before.expert, PRESET_FIELDS) }));
     },
     setVision: (on) => {
-      change({ vision: on });
+      // Only a change from what the launch does is staged: the switch put back is no change.
+      change({ vision: on === vision.reads ? null : on });
     },
     setThinking: (id) => {
       patch((before) => ({ thinking: id, expert: withoutFields(before.expert, THINKING_FIELDS) }));

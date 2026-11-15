@@ -5,6 +5,7 @@ import type { I18n } from '../../i18n';
 import { MIDDLE_DOT } from '../../lib/symbols';
 import type { Phase } from './useApply';
 import type { Restart } from './restart';
+import { bytesText } from '../models/words';
 import { restartText, changeText, type ChangeWords } from './words';
 
 export type BarTone = 'clean' | 'pending' | 'nofit' | 'failed' | 'busy';
@@ -34,13 +35,31 @@ export interface BarWords {
   readonly canApply: boolean;
   /** The label of the apply button. */
   readonly applyLabel: 'apply' | 'save' | 'saving' | 'restarting';
+  /** How much of the picture reader has come down, in percent, while it does; `null` otherwise. */
+  readonly progress: number | null;
+  /** The bar offers to choose the reader file: no picture reader was found. */
+  readonly chooseFile: boolean;
 }
 
-function words(i18n: I18n, input: BarInput): Pick<BarWords, 'tone' | 'glyph' | 'lead' | 'rest' | 'canApply'> {
+type Said = Pick<BarWords, 'tone' | 'glyph' | 'lead' | 'rest' | 'canApply'>;
+
+/** The refusal of the images switch in words: the page's own for a code it knows, else the general one. */
+function visionFailed(i18n: I18n, code: Extract<Phase, { kind: 'vision-failed' }>['code']): string {
+  return i18n.t(`modelDetail.vision.refusal.${code ?? 'failed'}`);
+}
+
+function words(i18n: I18n, input: BarInput): Said {
   const { t } = i18n;
   const { phase } = input;
   if (phase.kind === 'save-failed') {
     return { tone: 'failed', glyph: 'failed', lead: '', rest: t('modelDetail.bar.saveFailed', { words: phase.words === '' ? t('modelDetail.bar.noReason') : phase.words }), canApply: input.changes.length > 0 && !input.nofit && input.held !== true };
+  }
+  if (phase.kind === 'vision-failed') {
+    return { tone: 'failed', glyph: 'failed', lead: '', rest: visionFailed(i18n, phase.code), canApply: input.changes.length > 0 && !input.nofit && input.held !== true };
+  }
+  if (phase.kind === 'fetching') {
+    const reader = t('modelDetail.bar.fetchingReader', { done: bytesText(phase.done, i18n), total: bytesText(phase.total, i18n) });
+    return { tone: 'busy', glyph: 'loading', lead: input.changes.map((change) => changeText(i18n, change)).join(` ${MIDDLE_DOT} `), rest: reader, canApply: false };
   }
   if (phase.kind === 'restart-failed') {
     return { tone: 'failed', glyph: 'failed', lead: '', rest: t('modelDetail.bar.restartFailed', { words: phase.words === '' ? t('modelDetail.bar.noReason') : phase.words }), canApply: false };
@@ -71,6 +90,8 @@ function words(i18n: I18n, input: BarInput): Pick<BarWords, 'tone' | 'glyph' | '
 export function barOf(i18n: I18n, input: BarInput): BarWords {
   const base = words(i18n, input);
   const restarts = input.running && input.restarts !== false;
-  const applyLabel = input.phase.kind === 'saving' ? 'saving' : input.phase.kind === 'restarting' ? 'restarting' : restarts ? 'apply' : 'save';
-  return { ...base, applyLabel };
+  const { phase } = input;
+  const applyLabel = phase.kind === 'saving' || phase.kind === 'fetching' ? 'saving' : phase.kind === 'restarting' ? 'restarting' : restarts ? 'apply' : 'save';
+  const progress = phase.kind === 'fetching' && phase.total > 0 ? Math.min(100, (phase.done / phase.total) * 100) : null;
+  return { ...base, applyLabel, progress, chooseFile: phase.kind === 'vision-failed' && phase.code === 'no_projector_found' };
 }

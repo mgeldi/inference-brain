@@ -26,6 +26,7 @@ use inference_brain::desktop::facts::ProfileFacts;
 use inference_brain::desktop::prefs::{SessionLanguage, Theme};
 use inference_brain::desktop::preview::{KnobEdit, ProfilePreview};
 use inference_brain::desktop::preview_costs::{CostCandidate, CostPreview};
+use inference_brain::desktop::preview_reader::StagedReader;
 use inference_brain::desktop::scan;
 use inference_brain::desktop::tray::TrayAction;
 use inference_brain::desktop::tray::TrayState;
@@ -673,10 +674,11 @@ impl Bridge for Shell {
         model_key: String,
         edits: Vec<KnobEdit>,
         args: Option<Vec<String>>,
+        reader: Option<StagedReader>,
     ) -> Result<ProfilePreview, ShellError> {
         Ok(self
             .core()?
-            .profile_preview(&model_key, &edits, args.as_deref())?)
+            .profile_preview_staged(&model_key, &edits, args.as_deref(), reader)?)
     }
 
     fn profile_costs(

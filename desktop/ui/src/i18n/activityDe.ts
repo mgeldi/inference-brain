@@ -204,6 +204,7 @@ export const activityDe: Catalog['activity'] = {
       switchFailed: 'Der Wechsel klappte nicht; das Modell bleibt, wie es ist',
       startRefused: 'Das Modell konnte nicht starten; der Grund steht in den Details',
       draftLayersUnavailable: '{model} ist ohne Entwurfsschichten (MTP) gestartet',
+      imageRefused: '{model} hat ein Bild erhalten, das es nicht liest',
       woke: 'Das Modell ist aus dem Schlaf zurück',
       hookNoAnswer: 'Die App zur Kartenfreigabe antwortete nicht',
       engineAnswers: 'Die Engine antwortet',

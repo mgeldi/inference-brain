@@ -5,6 +5,7 @@ import { useLayoutEffect, useRef, type RefObject } from 'react';
 
 import { StateGlyph } from '../../components/state/StateGlyph';
 import { Button } from '../../components/ui/Button';
+import { Progress } from '../../components/ui/Progress';
 import { useI18n } from '../../i18n/react';
 import type { BarWords } from './bar';
 
@@ -14,6 +15,8 @@ interface ApplyBarProps {
   readonly canApply: boolean;
   readonly onDiscard: () => void;
   readonly onApply: () => void;
+  /** Picks the picture reader's file and applies again with it; the bar offers it when none was found. */
+  readonly onChooseFile?: () => void;
 }
 
 /**
@@ -39,7 +42,7 @@ function useScrollPadding(bar: RefObject<HTMLElement | null>): void {
   }, [bar]);
 }
 
-export function ApplyBar({ bar, dirty, canApply, onDiscard, onApply }: ApplyBarProps) {
+export function ApplyBar({ bar, dirty, canApply, onDiscard, onApply, onChooseFile }: ApplyBarProps) {
   const { t } = useI18n();
   const region = useRef<HTMLDivElement>(null);
   useScrollPadding(region);
@@ -57,6 +60,7 @@ export function ApplyBar({ bar, dirty, canApply, onDiscard, onApply }: ApplyBarP
           {bar.rest === '' ? null : <span className="min-w-0">{bar.rest}</span>}
         </p>
         <div className="ml-auto flex flex-none items-center gap-1.5">
+          {bar.chooseFile && onChooseFile !== undefined ? <Button onClick={onChooseFile}>{t('models.archived.choose')}</Button> : null}
           {dirty ? (
             <Button variant="ghost" disabled={busy} onClick={onDiscard}>
               {t('modelDetail.bar.discard')}
@@ -66,6 +70,7 @@ export function ApplyBar({ bar, dirty, canApply, onDiscard, onApply }: ApplyBarP
             {t(`modelDetail.bar.${bar.applyLabel}`)}
           </Button>
         </div>
+        {bar.progress === null ? null : <Progress value={bar.progress} label={bar.rest} className="basis-full" />}
       </div>
     </div>
   );

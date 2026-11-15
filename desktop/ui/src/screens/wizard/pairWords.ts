@@ -134,6 +134,7 @@ export function downloadWords(
     readonly upgrade?: Pair['upgrade'];
     readonly prepare_bytes?: number;
     readonly found_bytes?: number;
+    readonly vision?: Pair['vision'];
   },
 ): string | null {
   // A model that is here and whose setup would still add something (its draft layers) says what that
@@ -145,7 +146,9 @@ export function downloadWords(
       mbit: pair.reference_mbit,
     });
   }
-  if (pair.already_here !== null) return i18n.t('wizard.recommend.download.here');
+  // A model that is here has nothing to download, unless its picture reader is on the way (it is in `download_bytes`).
+  const readerComes = pair.vision?.on === true && !pair.vision.here && pair.download_bytes > 0;
+  if (pair.already_here !== null && !readerComes) return i18n.t('wizard.recommend.download.here');
   if (pair.size_bytes === null) return null;
   const found = pair.found_bytes ?? 0;
   // Part or all of the model's files are already here (fetched before, or by a setup that was
@@ -174,6 +177,28 @@ export function downloadWords(
     time: downloadTime(i18n, pair.download_seconds),
     mbit: pair.reference_mbit,
   });
+}
+
+/**
+ * What a pair does with images: the setup turns them on (the picture reader is in the download, or is
+ * already here), or leaves them off with the cost that says why. A pair that reads no images, and a
+ * cost this build has no words for, have no line.
+ */
+export function imagesWords(i18n: I18n, pair: Pick<Pair, 'vision'>): string | null {
+  const { vision } = pair;
+  if (vision === null) return null;
+  const size = bytesText(vision.bytes, i18n);
+  if (vision.on) return vision.here ? i18n.t('wizard.recommend.images.onHere') : i18n.t('wizard.recommend.images.on', { size });
+  switch (vision.cost?.kind) {
+    case 'lowers_memory':
+      return i18n.t('wizard.recommend.images.offMemory', { size, from: kText(i18n, vision.cost.from), to: kText(i18n, vision.cost.to) });
+    case 'no_room':
+      return i18n.t('wizard.recommend.images.offRoom', { size });
+    case 'disk_short':
+      return i18n.t('wizard.recommend.images.offDisk', { size });
+    case undefined:
+      return null;
+  }
 }
 
 /** The engine and how it gets onto the PC: installed (with its version), or installed by the product itself. */

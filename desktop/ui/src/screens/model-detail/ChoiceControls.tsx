@@ -1,19 +1,19 @@
 // The three choices of the Simple view under the slider: the preset, the picture reader and the
-// thinking. Each reads what the launch has, offers what the engine can take, and says in the
-// library's words why a choice is not offered. The preset is the cards of `PresetCards.tsx`, which
+// thinking. Each reads what the launch has, offers what the engine can take, and says in words why a
+// choice is not offered. The preset is the cards of `PresetCards.tsx`, which
 // keep this control's id, its radiogroup and its words.
 import type { ReactNode } from 'react';
 
 import { SegmentedControl } from '../../components/ui/SegmentedControl';
 import { Switch } from '../../components/ui/Switch';
 import { Note } from '../../components/ui/Note';
-import type { I18n } from '../../i18n';
 import { useI18n } from '../../i18n/react';
+import { cn } from '../../lib/cn';
 import { SPACE } from '../../lib/symbols';
-import { THINKING_IDS, thinkingOffer, visionOffer, type ThinkingId } from './choices';
+import { bytesText } from '../models/words';
+import { THINKING_IDS, thinkingOffer, type ThinkingId } from './choices';
 import { controlId } from './controls';
-import { KNOB, thinkingIsLevel, valueOf, visionFlagOf } from './knobs';
-import { known } from './reading';
+import { KNOB, thinkingIsLevel, valueOf } from './knobs';
 import { PresetCards } from './PresetCards';
 import type { ModelDetail } from './useModelDetail';
 import { thinkingName, whyNot } from './words';
@@ -40,30 +40,17 @@ export function PresetControl({ detail }: { readonly detail: ModelDetail }) {
   return <PresetCards detail={detail} />;
 }
 
-/** The words under the picture reader's switch, or `null` when the switch can be changed and the model can use it. */
-function visionReason(detail: ModelDetail, i18n: I18n): string | null {
-  if (!detail.row.capabilities.includes('vision')) return i18n.t('modelDetail.vision.notCapable');
-  const offer = visionOffer(detail.gated, !visionIsOn(detail));
-  if (offer.ok) return null;
-  // An engine whose reader is a flag of the row's arguments: say so, and where to change it.
-  if (visionFlagOf(detail.gated) !== undefined && offer.why.kind === 'absent') return i18n.t('modelDetail.vision.flag');
-  return whyNot(i18n, offer, 'vision');
-}
-
-function visionIsOn(detail: ModelDetail): boolean {
-  return detail.vision.kind === 'known' && detail.vision.value;
-}
-
+/**
+ * The "Understand images" row: the switch, which is live for every model that can read images and is
+ * one action of its own (`vision.ts`, `useApply`), and the line under it that says what it does. A
+ * model or an engine that has no switch says why in the same place.
+ */
 export function VisionControl({ detail }: { readonly detail: ModelDetail }) {
   const i18n = useI18n();
   const { t } = i18n;
-  const capable = detail.row.capabilities.includes('vision');
-  // A model that cannot read images has its switch off, whatever the engine says: that is a fact of the model.
-  const reading = capable ? detail.vision : known(false);
-  const reason = visionReason(detail, i18n);
-  const off = !capable || reason !== null || detail.apply.busy || detail.baseline === null;
-  // A reader the engine does not say anything about has no switch: a switch is "on" or "off".
-  const state = reading.kind === 'known' ? null : detail.baseline === null ? DASH : t('modelDetail.vision.unknown');
+  const { vision } = detail;
+  const waiting = detail.baseline === null;
+  const words = i18n.dynamic(`modelDetail.vision.${vision.line}`, vision.size === null ? {} : { size: bytesText(vision.size, i18n) });
   return (
     <div id={controlId('vision')} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1">
       <div className="min-w-0">
@@ -73,16 +60,16 @@ export function VisionControl({ detail }: { readonly detail: ModelDetail }) {
           <span className="font-normal text-fg-3">{t('modelDetail.vision.term')}</span>
         </h4>
       </div>
-      {reading.kind === 'known' ? (
+      {vision.hasSwitch ? (
         <Switch
           ariaLabel={t('modelDetail.vision.title')}
-          checked={capable && reading.value}
-          disabled={off}
+          checked={vision.on}
+          disabled={waiting || detail.apply.busy}
           onCheckedChange={detail.setVision}
           className="row-span-2"
         />
       ) : null}
-      <p className="m-0 min-w-0 text-xs text-fg-3">{state ?? reason ?? t('modelDetail.vision.description')}</p>
+      <p className={cn('m-0 min-w-0 text-xs text-fg-3', !vision.hasSwitch && 'col-span-2')}>{waiting ? DASH : words}</p>
     </div>
   );
 }

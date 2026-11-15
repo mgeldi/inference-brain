@@ -33,6 +33,7 @@ export const recommendDe: Catalog['wizard']['recommend'] = {
     memory: 'Gedächtnis (Kontext)',
     runsOn: 'Läuft auf',
     download: 'Download',
+    images: 'Bilder',
     engine: 'Engine',
     licence: 'Lizenz',
     why: 'Warum',
@@ -80,6 +81,13 @@ export const recommendDe: Catalog['wizard']['recommend'] = {
     found: 'Keiner · Dateien schon im Modellordner',
     partlyFound: 'noch {size} · {found} schon geladen · etwa {time} bei {mbit} Mbit/s',
     upgrade: 'Nur die Entwurfsschichten (MTP) · {size} · etwa {time} bei {mbit} Mbit/s · das Modell ist schon auf diesem PC',
+  },
+  images: {
+    on: 'Liest Bilder (Vision) · Bildleser {size}, im Download',
+    onHere: 'Liest Bilder (Vision) · Bildleser schon auf diesem PC',
+    offMemory: 'Zunächst aus · mit dem Bildleser ({size}) sänke das Gedächtnis von {from} auf {to} · auf der Modellseite einschaltbar',
+    offRoom: 'Zunächst aus · der Bildleser ({size}) passt auf diesem PC nicht neben das Modell · auf der Modellseite einschaltbar',
+    offDisk: 'Zunächst aus · auf dem Datenträger fehlt der Platz für den Bildleser ({size}) · auf der Modellseite einschaltbar',
   },
   engineRoute: {
     automatic: '{engine} · installiert sich selbst',
@@ -227,5 +235,6 @@ export const recommendDe: Catalog['wizard']['recommend'] = {
     anotherModel: 'Ein anderes Modell läuft, daher wurde es nicht gestartet. „Modelle“ startet es.',
     optionalFailed: 'Das Modell ist bereit und läuft wie bisher. Die Beschleunigung (Entwurfsschichten, MTP) ließ sich nicht einrichten; „Schneller machen“ in seinem Menü versucht es erneut.',
     optionalWhy: 'Meldung des Werkzeugs:',
+    visionFailed: 'Das Modell ist bereit. Der Bildleser ließ sich nicht laden; „Bilder verstehen“ auf der Modellseite versucht es erneut.',
   },
 };

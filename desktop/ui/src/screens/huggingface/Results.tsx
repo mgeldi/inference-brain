@@ -17,7 +17,7 @@ import { cn } from '../../lib/cn';
 import { MIDDLE_DOT } from '../../lib/symbols';
 import { Legend } from '../models/Legend';
 import { SCALE } from '../models/words';
-import { repoFit } from './model';
+import { readsImages, repoFit } from './model';
 import { fitBarLabel, fitVerdict, nameOf, ownerOf, popularity, quantSize } from './words';
 
 /** The name as the one button of a row: its hit area is the whole row, and the focus ring draws round it. */
@@ -72,6 +72,7 @@ function ResultRow({ repo, focusMe, gpuGb, ramGb, markGb, onOpen }: RowProps) {
           </button>
         </h3>
         <div className="relative z-1 flex flex-none items-center gap-1.5">
+          {readsImages(repo) ? <Tag>{t('models.tag.vision')}</Tag> : null}
           {repo.gated ? <Tag title={t('hf.gated.tip')}>{t('hf.gated.tag')}</Tag> : null}
           <LicenceTag licence={repo.licence} />
         </div>

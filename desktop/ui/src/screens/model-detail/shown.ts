@@ -4,13 +4,14 @@
 // (the smallest stop, the first option, the value an editable control would start at), so this
 // function is also what the tests put every combination of "can be changed" and "has a value"
 // through. Pure.
-import type { ModelRow } from '../../api';
+import type { ModelRow, VisionOffer } from '../../api';
 import type { ProfilePreview } from '../../api/preview';
-import { presetOf, thinkingReading, visionReading, type PresetId, type ThinkingId } from './choices';
+import { presetOf, thinkingReading, type PresetId, type ThinkingId } from './choices';
 import { configuredContext, indexOfStop, stopsFor, tokensOf } from './context';
 import { availability, KNOB, valueOf, type Availability } from './knobs';
 import { known, type Reading } from './reading';
 import type { Staged } from './staging';
+import { visionOf, type VisionState } from './vision';
 
 export interface ShownInput {
   readonly row: ModelRow;
@@ -21,6 +22,8 @@ export interface ShownInput {
   /** The preview the controls read their values from. */
   readonly reading: ProfilePreview | null;
   readonly staged: Staged;
+  /** What the images switch stands on (`vision` of the product's model summary); `null` where the service says none. */
+  readonly offer?: VisionOffer | null;
   /** The memory the running launch has, when this model runs. */
   readonly launchMemory: number | null;
   /** What the model file says of its MTP head (`null`: the library could not read it). The presets are built for it. */
@@ -39,11 +42,11 @@ export interface Shown {
   readonly contextIndex: number | null;
   readonly contextAvailability: Availability;
   readonly preset: PresetId | null;
-  readonly vision: Reading<boolean>;
+  readonly vision: VisionState;
   readonly thinking: Reading<ThinkingId | null>;
 }
 
-export function shownOf({ row, baseline, gated, reading, staged, launchMemory, mtpHead, ceiling = null }: ShownInput): Shown {
+export function shownOf({ row, baseline, gated, reading, staged, offer = null, launchMemory, mtpHead, ceiling = null }: ShownInput): Shown {
   const savedContext = configuredContext(row, baseline);
   const stops = stopsFor([savedContext, launchMemory, staged.context], ceiling);
   const shownContext = staged.context ?? savedContext;
@@ -54,7 +57,7 @@ export function shownOf({ row, baseline, gated, reading, staged, launchMemory, m
     contextIndex: shownContext === null ? null : indexOfStop(stops, shownContext),
     contextAvailability: availability(gated, KNOB.context),
     preset: staged.clearPreset ? null : (staged.preset ?? presetOf(reading, mtpHead)),
-    vision: staged.vision === null ? visionReading(reading) : known(staged.vision),
+    vision: visionOf(row.vision, offer, staged.vision),
     thinking: staged.thinking === null ? thinkingReading(reading) : known(staged.thinking),
   };
 }

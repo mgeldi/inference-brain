@@ -2,7 +2,7 @@
 // Only a change from what the catalog states counts: a slider dragged back to where it started, or a
 // choice that is the one already made, is no edit and no pending change.
 import type { KnobEdit, ProfilePreview } from '../../api/preview';
-import { plain, presetOffer, thinkingOffer, visionOffer, type PresetId, type ThinkingId } from './choices';
+import { plain, presetOffer, thinkingOffer, type PresetId, type ThinkingId } from './choices';
 import { KNOB, knobNamed, valueOf } from './knobs';
 
 export interface Staged {
@@ -11,6 +11,7 @@ export interface Staged {
   readonly preset: PresetId | null;
   /** "No preset": the preset's fields leave the row's typed profile, so the engine's own values apply. */
   readonly clearPreset: boolean;
+  /** Images switched on or off, when that is not what the launch has: one action of its own (`vision.ts`), not a typed edit. */
   readonly vision: boolean | null;
   readonly thinking: ThinkingId | null;
   /** "Move the rest to system memory": the engine fits the model to the memory it finds. */
@@ -72,7 +73,6 @@ export function editsOf(staged: Staged, baseline: ProfilePreview | null, mtpHead
   const all: KnobEdit[] = [];
   if (staged.context !== null) all.push({ field: KNOB.context, value: String(staged.context) });
   if (staged.preset !== null) all.push(...offered(editsOfOffer(presetOffer(baseline, staged.preset, mtpHead))));
-  if (staged.vision !== null) all.push(...offered(editsOfOffer(visionOffer(baseline, staged.vision))));
   if (staged.thinking !== null) all.push(...offered(editsOfOffer(thinkingOffer(baseline, staged.thinking))));
   if (staged.placeRest) all.push({ field: KNOB.placementMode, value: PLACEMENT_FIT });
   for (const [field, value] of Object.entries(staged.expert)) all.push({ field, value });
@@ -117,12 +117,12 @@ export function changeKinds(edits: readonly KnobEdit[], staged: Staged = NOTHING
   for (const edit of edits) {
     if (edit.field in staged.expert) kinds.add('expert');
     else if (edit.field === KNOB.context) kinds.add('context');
-    else if (edit.field === KNOB.vision) kinds.add('vision');
     else if (edit.field === KNOB.placementMode) kinds.add('placement');
     else if (edit.field.startsWith('reasoning.')) kinds.add('thinking');
     else kinds.add('preset');
   }
   if (staged.clearPreset) kinds.add('preset');
+  if (staged.vision !== null) kinds.add('vision');
   if (staged.args !== null) kinds.add('raw');
   if (names.name !== null) kinds.add('name');
   if (names.alias !== null) kinds.add('alias');

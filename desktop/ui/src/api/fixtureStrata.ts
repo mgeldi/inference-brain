@@ -79,10 +79,11 @@ export const STRATA: readonly Known[] = [
   },
 ];
 
-/** `row` as a Strata row of 256K that reads images and thinks: the shape of a row of the owner's catalog, without its name. */
-export function asStrataRow(row: ModelRow): ModelRow {
+/** `row` as a Strata row of 256K that thinks and reads images (`reads`, when its arguments state `--vision`): the shape of a row of the owner's catalog, without its name. */
+export function asStrataRow(row: ModelRow, reads = true): ModelRow {
   return {
     ...row,
+    vision: reads,
     engine_family: 'strata',
     backend: 'Strata',
     backend_kind: 'strata',
@@ -94,7 +95,7 @@ export function asStrataRow(row: ModelRow): ModelRow {
 /** The dashboard whose model `key` is a Strata row, when the page asked for one. */
 export function withStrataRow(dashboard: Dashboard, key: string | null, mode: StrataMode | null): Dashboard {
   if (mode === null || key === null) return dashboard;
-  const models = dashboard.models.models.map((row) => (row.key === key ? asStrataRow(row) : row));
+  const models = dashboard.models.models.map((row) => (row.key === key ? asStrataRow(row, mode !== 'bare') : row));
   return { ...dashboard, models: { ...dashboard.models, models } };
 }
 

@@ -178,6 +178,32 @@ const PairCautionSchema = z.discriminatedUnion('kind', [z.object({ kind: z.liter
 
 export type PairCaution = z.output<typeof PairCautionSchema>;
 
+/**
+ * `VisionCost` of `PairVision`: why the setup leaves images off for a pair, with the figures that say
+ * it. `lowers_memory`: with the picture reader the same placement holds only the lower memory (`to`,
+ * in tokens, against `from` without it). `no_room`: it does not fit beside the model on this PC.
+ * `disk_short`: the fit is the same, but the disk has no room for the reader.
+ */
+const VisionCostSchema = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('lowers_memory'), from: z.number(), to: z.number() }),
+  z.object({ kind: z.literal('no_room') }),
+  z.object({ kind: z.literal('disk_short') }),
+]);
+
+/**
+ * `PairVision`: a pair whose model reads images. `bytes` is the picture reader's file, `on` whether the
+ * setup turns images on by itself for this PC (its bytes are then in `download_bytes`, unless the file
+ * is already `here`), and `cost` why not when it does not.
+ */
+const PairVisionSchema = z.object({
+  bytes: count,
+  on: flag,
+  here: flag,
+  cost: tolerantMaybe(VisionCostSchema),
+});
+
+export type PairVision = z.output<typeof PairVisionSchema>;
+
 // --- a pair ----------------------------------------------------------------------------------------
 
 /**
@@ -228,6 +254,8 @@ const PairSchema = z
     cautions: tolerantList(PairCautionSchema),
     /** What the recommendation of this pair rests on; absent or unknown reads as an estimate in the words. */
     basis: word(PICK_BASES),
+    /** The picture reader of a pair whose model reads images; absent when it reads none or the pair is not judged. */
+    vision: tolerantMaybe(PairVisionSchema),
   })
   .refine((pair) => pair.id !== '');
 
@@ -400,6 +428,8 @@ export const SetupProgressSchema = z.object({
   engine_version: maybe(z.string()),
   /** An optional step of the preparation failed (Strata's draft layers): its tool and its own words, raw. */
   optional_failed: maybe(z.string()),
+  /** The picture reader could not be fetched (its tool's own words, raw): the model is ready without it. */
+  vision_failed: maybe(z.string()),
 });
 
 export type SetupProgress = z.output<typeof SetupProgressSchema>;

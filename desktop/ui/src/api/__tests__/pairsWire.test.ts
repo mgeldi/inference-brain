@@ -18,6 +18,9 @@ import { differences } from './deepWire';
 const FILES = import.meta.glob<unknown>('../wire/pairs.json', { eager: true, import: 'default' });
 const RUST_WIRE = FILES['../wire/pairs.json'];
 
+/** The picture reader of the Swift candidates (`[candidate.projector]`), in bytes: the library counts it in the download, and not in the card's figure (Strata's reader holds nothing between pictures). */
+const SWIFT_READER = 907_543_520;
+
 interface Raw {
   readonly lists?: readonly { readonly top: unknown; readonly alternatives?: readonly unknown[]; readonly manual?: readonly unknown[] }[];
 }
@@ -86,7 +89,7 @@ describe('what the shell writes for the pairs', () => {
 // either side fails here.
 
 /** Keys that Rust leaves out of the document when empty (`skip_serializing_if`), which the reader gives a default. */
-const LEFT_OUT_WHEN_EMPTY = new Set(['lead', 'lowered_from', 'nothing', 'skipped', 'build_differs', 'gpu_layers', 'cautions']);
+const LEFT_OUT_WHEN_EMPTY = new Set(['lead', 'lowered_from', 'nothing', 'skipped', 'build_differs', 'gpu_layers', 'cautions', 'vision', 'cost']);
 
 describe('every key and every value the shell writes for the pairs', () => {
   it('arrives unchanged through the reader', () => {
@@ -162,15 +165,17 @@ describe('the lists of the fixture', () => {
 
   it('works the download time out at the reference line rate', () => {
     const top = fixturePairs('card32').lists[0]?.top;
-    expect(top).toMatchObject({ size_bytes: 83743737120, download_bytes: 83743737120, reference_mbit: 100 });
-    expect(top?.download_seconds).toBe(Math.ceil((83743737120 * 8) / 100_000_000));
+    // The picture reader of the pair is in the download, beside the model's files.
+    expect(top).toMatchObject({ size_bytes: 83743737120, download_bytes: 83743737120 + SWIFT_READER, reference_mbit: 100 });
+    expect(top?.download_seconds).toBe(Math.ceil(((83743737120 + SWIFT_READER) * 8) / 100_000_000));
   });
 
   it('keeps the experts of a large model in system memory on the 8 GB card, and the processor for a PC without a card', () => {
     expect(fixturePairs('card8').lists[0]?.top?.placement).toMatchObject({ kind: 'experts_in_memory', card_mib: 6071, ram_mib: 16745 });
     const nocard = fixturePairs('nocard');
     expect(nocard.machine?.judged_on).toEqual({ kind: 'processor', because: 'no_card' });
-    expect(nocard.lists[0]?.top?.placement).toMatchObject({ kind: 'processor', card_mib: null, ram_mib: 4711 });
+    // The picture reader of Qwen3.5 4B (641 MiB) is in the figure of the system memory.
+    expect(nocard.lists[0]?.top?.placement).toMatchObject({ kind: 'processor', card_mib: null, ram_mib: 4711 + 641 });
     expect(nocard.lists[0]?.top?.speed).toEqual({ kind: 'estimated', class: 'smooth' });
   });
 

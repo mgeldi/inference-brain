@@ -12,9 +12,9 @@ import { TooltipProvider } from '../../../components/ui/Tooltip';
 import { createI18n } from '../../../i18n';
 import { I18nProvider } from '../../../i18n/react';
 import { ContextControl } from '../ContextControl';
-import { PresetControl, ThinkingControl, VisionControl } from '../ChoiceControls';
+import { PresetControl, ThinkingControl } from '../ChoiceControls';
 import { editsOf, NOTHING_STAGED, type Staged } from '../staging';
-import { thinkingOffer, thinkingReading, visionReading } from '../choices';
+import { thinkingOffer, thinkingReading } from '../choices';
 import { configuredContext, LADDER } from '../context';
 import { availability, KNOB, type Availability } from '../knobs';
 import { followersOf, memoryNoteOf, shownOf, type Shown } from '../shown';
@@ -119,8 +119,6 @@ function draw(node: React.ReactNode, language: 'en' | 'de' = 'en'): string {
   );
 }
 
-const en = createI18n('en');
-
 // --- the memory -----------------------------------------------------------------------------------
 
 describe('the memory of a control that cannot be changed is the memory of the row', () => {
@@ -190,63 +188,6 @@ describe('the memory of a control that cannot be changed is the memory of the ro
     expect(availability(preview, KNOB.context)).toEqual<Availability>({ kind: 'editable' });
     const staged = editsOf({ ...NOTHING_STAGED, context: 131_072 }, preview, null);
     expect(staged).toEqual([{ field: KNOB.context, value: '131072' }]);
-  });
-});
-
-// --- the picture reader ---------------------------------------------------------------------------
-
-describe('the picture reader shows the state the row has, or says it cannot tell', () => {
-  it('an engine whose reader is a flag of the row reads on where the flag is and off where it is not', () => {
-    const set = pageOf('set').preview;
-    const bare = pageOf('bare').preview;
-    expect(visionReading(set)).toEqual({ kind: 'known', value: true });
-    expect(visionReading(bare)).toEqual({ kind: 'known', value: false });
-    // The typed projector is not there to be read: the reading comes from the flag.
-    expect(availability(set, KNOB.vision).kind).toBe('absent');
-  });
-
-  it('draws the flag as a switch that cannot be changed, and says where it is changed', () => {
-    for (const [mode, checked] of [['set', 'true'], ['bare', 'false']] as const) {
-      const { row, preview } = pageOf(mode);
-      const html = draw(<VisionControl detail={detailOf(row, preview)} />);
-      expect(html, mode).toContain('role="switch"');
-      expect(html, mode).toContain(`aria-checked="${checked}"`);
-      expect(html, mode).toContain('disabled');
-      expect(html, mode).toContain('with an option in the model’s arguments');
-    }
-  });
-
-  it('an engine that says nothing of the reader has no switch at all', () => {
-    const { row, preview } = otherEngine('cinder-27b-awq');
-    expect(visionReading(preview)).toEqual({ kind: 'unknown' });
-    const html = draw(<VisionControl detail={detailOf({ ...row, capabilities: ['vision'] }, preview)} />);
-    expect(html).not.toContain('role="switch"');
-    expect(html).toContain('does not say whether the picture reader is on');
-    const german = draw(<VisionControl detail={detailOf({ ...row, capabilities: ['vision'] }, preview)} />, 'de');
-    expect(german).not.toContain('role="switch"');
-    expect(german).toContain('sagt nicht, ob der Bildleser an ist');
-  });
-
-  it('a preview that is not here yet shows no state either', () => {
-    expect(visionReading(null)).toEqual({ kind: 'unknown' });
-    const { row } = pageOf('set');
-    const html = draw(<VisionControl detail={detailOf(row, null)} />);
-    expect(html).not.toContain('role="switch"');
-  });
-
-  it('a model that cannot read images shows the switch off, whatever the engine says', () => {
-    const { row, preview } = pageOf('set');
-    const html = draw(<VisionControl detail={detailOf({ ...row, capabilities: ['coding'] }, preview)} />);
-    expect(html).toContain('aria-checked="false"');
-    expect(html).toContain('This model does not read images');
-  });
-
-  it('an editable reader (llama.cpp) is unchanged: on unless the profile says off, and it can be switched', () => {
-    const { row, preview } = otherEngine(KEY);
-    expect(visionReading(preview)).toEqual({ kind: 'known', value: true });
-    const html = draw(<VisionControl detail={detailOf(row, preview)} />);
-    expect(html).toContain('aria-checked="true"');
-    expect(html).not.toMatch(/<button[^>]*role="switch"[^>]*disabled=""/);
   });
 });
 
@@ -422,19 +363,12 @@ describe('no control that cannot be changed falls back to a default', () => {
         // The memory is the row's, wherever it is read from.
         const statedMemory = held?.knobs.find((knob) => knob.name === KNOB.context)?.value;
         expect(state.shownContext, at).toBe(statedMemory === undefined || statedMemory === null ? row.context : Number(statedMemory));
-        // The picture reader is a fact of a knob or it is unknown.
-        const projector = held?.knobs.find((knob) => knob.name === KNOB.vision);
-        const flag = held?.knobs.find((knob) => knob.name === KNOB.visionFlag && knob.knob === 'vision');
-        if (projector === undefined && flag === undefined) expect(state.vision, at).toEqual({ kind: 'unknown' });
-        if (projector === undefined && flag !== undefined) expect(state.vision, at).toEqual({ kind: 'known', value: flag.value === 'on' });
         // The thinking is a fact of a knob or it is unknown.
         const thinks = held?.knobs.some((knob) => knob.name === KNOB.reasoningMode || knob.name === KNOB.reasoningBudget) ?? false;
         if (!thinks) expect(state.thinking, at).toEqual({ kind: 'unknown' });
-        // And the controls draw exactly that: no switch and no level where there is nothing to tell.
+        // And the controls draw exactly that: no level where there is nothing to tell.
         const detail = detailOf(row, held);
-        const vision = draw(<VisionControl detail={detail} />);
         const thinking = draw(<ThinkingControl detail={detail} />);
-        expect(vision.includes('role="switch"'), at).toBe(state.vision.kind === 'known');
         expect(thinking.includes('role="radiogroup"'), at).toBe(state.thinking.kind === 'known');
         if (state.thinking.kind === 'known' && state.thinking.value === null) expect(thinking.includes('aria-checked="true"'), at).toBe(false);
       }
@@ -443,10 +377,8 @@ describe('no control that cannot be changed falls back to a default', () => {
 
   it('a staged choice is a state the person chose, and a disabled control does not take one', () => {
     const { preview } = pageOf('bare');
-    const state = shownFor(pageOf('bare').row, preview, { ...NOTHING_STAGED, thinking: 'short', vision: true });
+    const state = shownFor(pageOf('bare').row, preview, { ...NOTHING_STAGED, thinking: 'short' });
     expect(state.thinking).toEqual({ kind: 'known', value: 'short' });
-    expect(state.vision).toEqual({ kind: 'known', value: true });
-    expect(en.t('modelDetail.vision.unknown')).not.toBe('');
   });
 
   it('the Strata fixture row is the shape of the reported one: 256K, images, thinking', () => {

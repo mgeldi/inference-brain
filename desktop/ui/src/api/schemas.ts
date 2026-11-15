@@ -13,6 +13,7 @@ import { z } from 'zod';
 import { ElectricityRateSchema, EnergyStateSchema, SessionCostSchema } from './energy';
 import { ProfilePreviewSchema } from './preview';
 import { JobSetupSchema, SnapshotPairsSchema } from './pairs';
+import { SummaryVisionSchema } from './vision';
 import { SnapshotRankingSchema } from './ranking';
 import { PreflightFactsSchema, type PreflightFacts } from './preflight';
 import { FIT_VERDICTS, FitSchema, FitSplitSchema } from './fit';
@@ -374,6 +375,9 @@ export const ModelRowSchema = z.object({
   hint: text,
   traits: list(str),
   capabilities: list(str),
+  // Whether the row's default launch reads images (a picture reader is loaded or switched on): `null`
+  // where the engine decides itself (vLLM, FreeToken, Edge0) and for a launch that does not resolve.
+  vision: maybe(z.boolean()),
   routing_status: text,
   preferred_roles: list(str),
   task_horizons: list(str),
@@ -778,6 +782,11 @@ export const ProductSnapshotSchema = z.object({
          * beside the other faults and from an older service.
          */
         fault_detail: maybe(JsonRecord),
+        /**
+         * What the row's images switch stands on (`VisionOffer`): how the engine turns images on, whether
+         * the model can read them and the reader "on" loads. `null` where the service has not worked it out.
+         */
+        vision: SummaryVisionSchema,
         /**
          * The files an archive of the row deletes or keeps (`catalog_files`): every shard with its
          * bytes and the work folders its preparation made (`prepared`). Absent from an older service.

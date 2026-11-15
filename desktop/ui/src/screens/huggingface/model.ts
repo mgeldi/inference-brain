@@ -23,6 +23,11 @@ export function modelFiles(repo: RepoHit): readonly HubFile[] {
   return repo.files.filter((file) => file.role === 'model');
 }
 
+/** Whether the repository lists a picture reader (a projector file): its model can read images. */
+export function readsImages(repo: RepoHit): boolean {
+  return repo.files.some((file) => file.role === 'projector');
+}
+
 /** How many listed files are not a complete model (shown as one line, so that a person knows); the
  *  parts of a split model are the model's, not set aside. */
 export function setAside(repo: RepoHit): number {

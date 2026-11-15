@@ -3,7 +3,7 @@
 // Playwright specs and the visual comparison run against. Fixture-only: nothing here is in the
 // production bundle (the dist audit looks for FIXTURE_SENTINEL).
 import { IbError, type IbApi } from './api';
-import { AGENT_LEDGER, AGENT_LEDGER_AGO_MS, AGENT_STEP_MS, activityFixture, activityOptions, agentRequests, noisyHourHistory, requestsFixture, startEvents } from './fixtureActivity';
+import { AGENT_LEDGER, AGENT_LEDGER_AGO_MS, AGENT_STEP_MS, activityFixture, activityOptions, agentRequests, imageEvents, noisyHourHistory, requestsFixture, startEvents } from './fixtureActivity';
 import { EnergyFixture, energyOptions } from './fixtureEnergy';
 import { engineFacts, installedStrata, locateRuntime, offersMode, ownStrata, playEngineAction, withConfigured, withPlatform, type EngineHost } from './fixtureEngines';
 import { playMoveModels, shadowedRows, type MoveHost } from './fixtureMoveModels';
@@ -20,6 +20,8 @@ import { fixtureCosts } from './fixtureCosts';
 import type { CostCandidate, CostsApi } from './costs';
 import { withLogin } from './fixtureLogin';
 import { withStrataRow } from './fixtureStrata';
+import { VisionFixture, type VisionHost } from './fixtureVision';
+import type { StagedReader } from './vision';
 import { loadScenario, retarget, shiftEpoch, type Scenario, type ScenarioSource } from './fixtureData';
 import { engineMovedDashboard, modelPreview, renamedDashboard, restartedDashboard } from './fixtureModelDetail';
 import { NO_FALLBACK_WORDS, SHUTDOWN_RESULT, fallbackKey } from './fixtureService';
@@ -143,6 +145,8 @@ class Fixture implements FixtureApi, FixtureHandle {
   private jobs = 0;
   /** The invented Hugging Face hub (`fixtureHuggingFace.ts`): searches, downloads, the token it was given. */
   private readonly hub = new HubFixture();
+  /** The images switch of every row and the action behind it (`fixtureVision.ts`). */
+  private readonly vision = new VisionFixture();
   private refusal: Refusal | null = null;
   private folder: string | null = '~/Documents';
   private readonly listeners = new Set<(event: IbEvent) => void>();
@@ -163,7 +167,7 @@ class Fixture implements FixtureApi, FixtureHandle {
   private readonly recorded: string[] = [];
 
   private get product(): ProductSnapshot {
-    return withPairs(this.productBase, this.search);
+    return this.vision.catalog(withPairs(this.productBase, this.search), this.dashboardNow === null ? [] : this.restyled(this.dashboardNow).models.models, this.current.preview?.model ?? null);
   }
 
   private set product(next: ProductSnapshot) {
@@ -288,12 +292,15 @@ class Fixture implements FixtureApi, FixtureHandle {
   /** `dashboard` moved so that its `sampled_at_ms` is the present, with the roles the actions left. */
   private fresh(document: Dashboard): Dashboard {
     const asked = this.restyled(document);
-    const moved = withoutRemoved(withAdded(withRoles(shiftEpoch(asked, Date.now() - (asked.sampled_at_ms ?? Date.now())), this.roles), this.added), this.removed);
+    const moved = this.vision.rows(withoutRemoved(withAdded(withRoles(shiftEpoch(asked, Date.now() - (asked.sampled_at_ms ?? Date.now())), this.roles), this.added), this.removed), this.current.preview?.model ?? null);
     // `?events=start`: one fresh model start as the daemon's log told it, laid over the scenario's events.
     const model = moved.status.model;
-    const started = activityOptions(this.search).events === 'start' && model !== null
+    const events = activityOptions(this.search).events;
+    const started = events === 'start' && model !== null
       ? { ...moved, events: { events: [...(moved.events?.events ?? []), ...startEvents(Date.now(), model).events] } }
-      : moved;
+      : events === 'image' && model !== null
+        ? { ...moved, events: { events: [...(moved.events?.events ?? []), ...imageEvents(Date.now(), model).events] } }
+        : moved;
     // `?requests=off|agent`: an engine that reports no per-request figures, or the agent traffic of
     // a machine whose context is 99,9 % cache. Both stand on the present, like every time here.
     const withRequests = requestsFixture(started, activityOptions(this.search).requests, Date.now());
@@ -358,13 +365,13 @@ class Fixture implements FixtureApi, FixtureHandle {
   }
 
   /** The scenario's preview document, for the model asked for and moved by the staged edits (`fixtureModelDetail.ts`). */
-  async preview(modelKey: string, edits: readonly KnobEdit[]): Promise<ProfilePreview> {
+  async preview(modelKey: string, edits: readonly KnobEdit[], reader?: StagedReader): Promise<ProfilePreview> {
     this.recorded.push(`preview ${modelKey}`);
     const document = await this.previewDocument(modelKey);
     if (document === null) {
       throw new IbError('refused', 'This scenario has no catalog row to preview.');
     }
-    const view = this.expertView(document, modelKey, edits, null);
+    const view = this.expertView(document, modelKey, edits, null, reader);
     // A board that names the model and none of its memory (`windows`, WDDM) is served as it reads.
     const board = this.dashboardNow?.gpu;
     const asRead = board?.model_pid != null && board.model_memory_mib == null;
@@ -381,8 +388,8 @@ class Fixture implements FixtureApi, FixtureHandle {
   }
 
   /** The preview of `modelKey` over the row's raw arguments, or over `args` while they are being typed (`fixtureExpert.ts`). */
-  private expertView(document: ProfilePreview, modelKey: string, edits: readonly KnobEdit[], args: readonly string[] | null): ProfilePreview {
-    const base = modelPreview(document, { modelKey, edits, product: this.product, dashboard: this.dashboardNow === null ? null : this.fresh(this.dashboardNow), search: this.search });
+  private expertView(document: ProfilePreview, modelKey: string, edits: readonly KnobEdit[], args: readonly string[] | null, reader?: StagedReader): ProfilePreview {
+    const base = modelPreview(document, { modelKey, edits, product: this.product, dashboard: this.dashboardNow === null ? null : this.fresh(this.dashboardNow), search: this.search, ...(reader === undefined ? {} : { reader }) });
     return expertPreview(base, { modelKey, edits, args: args ?? savedArgsOf(this.product, modelKey), product: this.product, dashboard: this.dashboardNow === null ? null : this.restyled(this.dashboardNow), strata: this.expertOptions.strata });
   }
 
@@ -613,6 +620,29 @@ class Fixture implements FixtureApi, FixtureHandle {
     };
   }
 
+  /** What the images switch of `fixtureVision.ts` reads and changes. */
+  private visionHost(): VisionHost {
+    return {
+      facts: (key) => {
+        const row = this.dashboardNow === null ? undefined : this.fresh(this.dashboardNow).models.models.find((candidate) => candidate.key === key);
+        const offer = this.product.catalog.models.find((candidate) => candidate.key === key)?.vision ?? null;
+        return row === undefined || offer === null ? null : { reads: row.vision, offer };
+      },
+      newJob: (label, status, outcome) => this.newJob(label, status, outcome),
+      patchJob: (id, patch) => {
+        this.engineHost().patchJob(id, patch);
+      },
+      jobStatus: (id) => this.engineHost().jobStatus(id),
+      later: (milliseconds, work) => {
+        this.later(milliseconds, work);
+      },
+      refresh: () => {
+        if (this.dashboardNow !== null) this.showDashboard(this.dashboardNow);
+        this.emit({ kind: 'product', snapshot: this.product });
+      },
+    };
+  }
+
   /** What the hibernation policy and the daemon restart of `fixtureSettings.ts` read and change. */
   private settingsHost(): SettingsHost {
     return {
@@ -651,7 +681,7 @@ class Fixture implements FixtureApi, FixtureHandle {
     if (action.action === 'sample_inference') return this.sample(action.model);
     const probed = this.probe.play(this.probeHost(), action);
     if (probed !== null) return probed;
-    const played = playEngineAction(this.engineHost(), action) ?? playMoveModels(this.moveHost(), action) ?? playRoleAction(this.roleHost(), action) ?? playWizardAction(this.wizardHost(), action) ?? playRemovalAction(this.removalHost(), action) ?? playArchiveAction(this.archiveHost(), action, Date.now()) ?? this.hub.play(this.hubHost(), action);
+    const played = playEngineAction(this.engineHost(), action) ?? playMoveModels(this.moveHost(), action) ?? playRoleAction(this.roleHost(), action) ?? playWizardAction(this.wizardHost(), action) ?? playRemovalAction(this.removalHost(), action) ?? playArchiveAction(this.archiveHost(), action, Date.now()) ?? this.hub.play(this.hubHost(), action) ?? this.vision.play(this.visionHost(), action);
     if (played !== null) return played;
     if (action.action !== 'control') return this.play(action);
     const priced = this.ledger.play(action);
@@ -940,10 +970,10 @@ class Fixture implements FixtureApi, FixtureHandle {
 
   /** What the Expert view reads beyond the preview (`expert.ts`); `?expert=off` is a daemon that has none of it. */
   private readonly expertSlice = expertSlice(
-    (modelKey, edits, args) => {
+    (modelKey, edits, args, reader) => {
       const document = this.current.preview;
       if (document === null) throw new IbError('refused', 'This scenario has no catalog row to preview.');
-      return this.expertView(document, modelKey, edits, args);
+      return this.expertView(document, modelKey, edits, args, reader);
     },
     (modelKey) => factsOf(modelKey, this.dashboardNow?.models.models.find((row) => row.key === modelKey)?.engine_family ?? '', this.expertOptions.sparse),
   );

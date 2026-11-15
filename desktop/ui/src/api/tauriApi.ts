@@ -247,10 +247,10 @@ export function createTauriApi(): IbApi {
       },
       setOffers: (enabled) => nothing(COMMAND.engineOffersSet, { enabled }),
     },
-    async preview(modelKey, edits) {
+    async preview(modelKey, edits, reader) {
       return read(
         ProfilePreviewSchema,
-        await call(COMMAND.preview, { modelKey, edits }),
+        await call(COMMAND.preview, { modelKey, edits, ...(reader === undefined ? {} : { reader }) }),
         'the preview',
       );
     },
@@ -267,10 +267,10 @@ export function createTauriApi(): IbApi {
     // catalog, the model file and the engine's installation in the shell and write nothing; both are read
     // once here, at the edge, with the schemas of `preview.ts` and `expert.ts`.
     expert: {
-      async previewArgs(modelKey, edits, args) {
+      async previewArgs(modelKey, edits, args, reader) {
         return read(
           ProfilePreviewSchema,
-          await call(COMMAND.preview, { modelKey, edits, args }),
+          await call(COMMAND.preview, { modelKey, edits, args, ...(reader === undefined ? {} : { reader }) }),
           'the preview of the arguments',
         );
       },

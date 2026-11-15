@@ -256,9 +256,14 @@ describe('the words of a row', () => {
   it('tags: format, mixture of experts, vision and the engine, which is dashed when it is not installed', async () => {
     const items = await itemsOf('ready');
     const en = createI18n('en');
-    const aster = items.find((item) => item.key === 'aster-35b-a3b');
+    const found = items.find((item) => item.key === 'aster-35b-a3b');
     const cinder = items.find((item) => item.key === 'cinder-27b-awq');
-    if (aster === undefined || cinder === undefined) throw new Error('rows of the ready scenario');
+    if (found === undefined || cinder === undefined) throw new Error('rows of the ready scenario');
+    // The tag is the daemon's word that the row's launch reads images, not a capability word of the catalog.
+    const aster = { ...found, row: { ...found.row, vision: true } };
+    expect(tagsOf({ ...found, row: { ...found.row, vision: false } }, en)).not.toContain('Images');
+    expect(tagsOf({ ...aster, row: { ...aster.row, vision: null } }, en)).not.toContain('Images');
+    expect(tagsOf({ ...found, row: { ...found.row, vision: false, capabilities: ['vision'] } }, en)).not.toContain('Images');
     expect(tagsOf(aster, en)).toEqual(['Q4_K_XL', 'MoE · 3B active', 'Images', 'llama.cpp']);
     expect(tagsOf(cinder, en)).toEqual(['AWQ 4-bit', { label: 'vLLM', missing: true }]);
     expect(tagsOf({ ...cinder, row: { ...cinder.row, quant: 'unspecified' } }, en)).toEqual([{ label: 'vLLM', missing: true }]);

@@ -161,6 +161,9 @@ export const hf = {
     checked: 'The file matches the checksum Hugging Face publishes ({digest}…). {size}, in your models folder:',
     close: 'Done',
     another: 'Back to results',
+    visionOn: 'Reads images: the picture reader was fetched with it.',
+    visionOff: 'Images are off: the picture reader does not fit easily. “Understand images” on the model’s page switches them on.',
+    visionFailed: 'The picture reader could not be fetched. The model works without it; “Understand images” on its page tries again.',
   },
   add: {
     adding: 'Adding it to your models',

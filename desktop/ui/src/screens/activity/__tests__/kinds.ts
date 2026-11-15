@@ -100,6 +100,7 @@ export const EVENT_KINDS: readonly string[] = [
   'gateway_switch_failed',
   'gateway_auth_rejected',
   'gateway_host_forbidden',
+  'gateway_image_refused',
   'gateway_token_unavailable',
   'gateway_token_keyring',
 ];

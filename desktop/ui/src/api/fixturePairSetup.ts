@@ -10,6 +10,7 @@
 //   another-model      a model other than this one runs, so the start is skipped and the chain still ends well
 //   installed          the engine is already registered, so its part is skipped
 //   old-catalog        the catalog is of the older format: the model part stops before anything is downloaded
+//   vision-failed      the setup ends well, and the picture reader could not be fetched (`vision_failed`)
 //   off                a build with no one-button setup at all (`IbApi.pairs` is absent)
 //
 // A cancel is honoured at once: the part that runs is cancelled, the rest wait, and the job ends cancelled.
@@ -19,7 +20,7 @@ import { IbError } from './api';
 import { PINNED } from './fixtureEngines';
 import { addDownloaded, type WizardHost } from './fixtureWizard';
 
-export const PAIR_SETUP_SCENARIOS = ['ok', 'fail-download', 'fail-start-memory', 'another-model', 'installed', 'old-catalog', 'off'] as const;
+export const PAIR_SETUP_SCENARIOS = ['ok', 'fail-download', 'fail-start-memory', 'another-model', 'installed', 'old-catalog', 'vision-failed', 'off'] as const;
 export type PairSetupScenario = (typeof PAIR_SETUP_SCENARIOS)[number];
 
 /** The scenario the address asks for with `?pairsetup=`; a missing or unknown value is `ok`. */
@@ -43,6 +44,7 @@ const ENGINE_BYTES = 31_457_280;
 
 const HUB_503 = 'huggingface.co answered 503 (Service Unavailable)';
 const OLD_CATALOG = 'the catalog is a schema 1 file, which holds no profile';
+const VISION_FAILED = 'the picture reader mmproj-Swift-Qwen3.8-Flash-Next-BF16.gguf failed its checksum';
 const MEMORY_REFUSAL = {
   ok: false,
   error: 'The model cannot fit: its weights alone need more memory than this PC has free',
@@ -81,6 +83,7 @@ const begin = (pair: string, label: string): SetupProgress => ({
   model_key: null,
   engine_version: null,
   optional_failed: null,
+  vision_failed: null,
 });
 
 function registration(backend: string, version: string): RuntimeRegistration {
@@ -249,7 +252,8 @@ class Chain {
         return;
       }
       this.host.startModel(key);
-      this.show({ status: 'succeeded', stage: 'complete', progress: 1, message: `${this.pair.label} is set up and was asked to start`, result: { pair: this.pair.id, model_key: key, started: true } }, this.part('start', { state: 'done' }));
+      const more = this.mode === 'vision-failed' ? { vision_failed: VISION_FAILED } : {};
+      this.show({ status: 'succeeded', stage: 'complete', progress: 1, message: `${this.pair.label} is set up and was asked to start`, result: { pair: this.pair.id, model_key: key, started: true } }, this.part('start', { state: 'done' }, more));
     });
   }
 

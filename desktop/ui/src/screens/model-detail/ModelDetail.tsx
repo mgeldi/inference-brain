@@ -7,7 +7,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 
 import type { ModelRow } from '../../api';
-import { useAppState } from '../../app/AppContext';
+import { useApi, useAppState } from '../../app/AppContext';
 import { MODELS } from '../../app/routes';
 import { liveStateOf } from '../../app/liveState';
 import { ArgvDiffDialog } from '../../components/domain/ArgvDiffDialog';
@@ -49,6 +49,7 @@ function DetailPage({ row }: { readonly row: ModelRow }) {
   /** The head's start asked for the model to start once the staged edits are saved. */
   const [thenStart, setThenStart] = useState(false);
   const load = useLoadModel();
+  const api = useApi();
   /** A start of this model, or the save that comes before it, has been sent and has not ended. */
   const starting = load.loading.has(row.key) || detail.apply.busy;
   const required = detail.launchDirty ? (detail.shown?.lift_required ?? null) : null;
@@ -74,6 +75,11 @@ function DetailPage({ row }: { readonly row: ModelRow }) {
   const save = async (start: boolean): Promise<void> => {
     if (start) await saveThenStart(detail.save, () => load.load(row.key));
     else await detail.save();
+  };
+  /** "Choose file…": no picture reader was found, so the person names it, and the switch is sent again with it. */
+  const chooseReader = async (): Promise<void> => {
+    const file = await api.pickPath('file', { filters: [{ name: 'GGUF', extensions: ['gguf'] }, { name: t('models.addSheet.allFiles'), extensions: ['*'] }] }).catch(() => null);
+    if (file !== null) await detail.save(file);
   };
   /** What the bar's apply and the head's "Save and start" both do: the one-time arguments question when the arguments change, the save otherwise. */
   const run = (start: boolean): void => {
@@ -150,7 +156,18 @@ function DetailPage({ row }: { readonly row: ModelRow }) {
           </aside>
         </div>
       </div>
-      <ApplyBar bar={bar} dirty={detail.dirty} canApply={canApply} onDiscard={detail.discard} onApply={() => { run(false); }} />
+      <ApplyBar
+        bar={bar}
+        dirty={detail.dirty}
+        canApply={canApply}
+        onDiscard={detail.discard}
+        onApply={() => {
+          run(false);
+        }}
+        onChooseFile={() => {
+          void chooseReader();
+        }}
+      />
       {archive.asking === null ? null : (
         <ArchiveDialog
           item={archive.asking}

@@ -1,8 +1,9 @@
-// The three choices of the Simple view that are not a number: the preset, the picture reader and
-// the thinking. Each is a small bundle of typed knobs of the profile, and each is read back from the
+// The two choices of the Simple view that are not a number and that are typed knobs of the profile:
+// the preset and the thinking. Each is a small bundle of knobs, and each is read back from the
 // values the launch has, so a row that was set by hand shows "Custom" and not a choice it does not
 // have. A choice that the engine cannot take (the knob is absent, locked, or held by a raw
-// argument) is not offered, with the library's own reason.
+// argument) is not offered, with the library's own reason. The picture reader is no bundle of
+// knobs: its switch is one action of its own (`vision.ts`).
 //
 // The bundles are written in llama.cpp's words (a K and a V type for the cache, `mtp` for the
 // draft head). Other engines declare other knobs, so a bundle that needs one they lack is simply not
@@ -20,7 +21,7 @@
 // A control that cannot be changed is drawn from the same reading, so it can never show a default
 // that the row does not have.
 import type { KnobEdit, ProfilePreview } from '../../api/preview';
-import { availability, KNOB, knobNamed, thinkingIsLevel, valueOf, visionFlagOf, type Availability } from './knobs';
+import { availability, KNOB, knobNamed, thinkingIsLevel, valueOf, type Availability } from './knobs';
 import { known, UNKNOWN, type Reading } from './reading';
 
 export const PRESET_IDS = ['quality', 'balanced', 'speed'] as const;
@@ -133,11 +134,6 @@ export function thinkingOffer(preview: ProfilePreview | null, id: ThinkingId): O
   return offer(preview, thinkingBundle(preview, id));
 }
 
-/** The vision switch: on is `auto` (the row's projector, when it has one), off is `off`. */
-export function visionOffer(preview: ProfilePreview | null, on: boolean): Offer {
-  return offer(preview, [{ field: KNOB.vision, value: on ? 'auto' : 'off' }]);
-}
-
 /** A value as the launch reports it, in the word a bundle uses: `draft-mtp` is `mtp`, and an effort of `none` is `off`. */
 export function plain(field: string, value: string | null): string | null {
   if (value === null) return null;
@@ -219,23 +215,6 @@ export function thinkingReading(preview: ProfilePreview | null): Reading<Thinkin
   const nothing = stated.every((knob) => knob?.value === undefined || knob.value === null);
   if (nothing && !thinkingOpen(preview)) return known(null);
   return known(thinkingOf(preview));
-}
-
-/** Whether the picture reader is on: anything but an explicit `off`. */
-export function visionOn(preview: ProfilePreview | null): boolean {
-  return plain(KNOB.vision, valueOf(preview, KNOB.vision)) !== 'off';
-}
-
-/**
- * Whether the picture reader is on, as far as the preview says. An engine whose reader is a flag of
- * the row's arguments is on when the flag is there and off when it is not, which the preview reads
- * though no setting can change it; an engine with neither is `unknown`.
- */
-export function visionReading(preview: ProfilePreview | null): Reading<boolean> {
-  if (preview === null) return UNKNOWN;
-  if (knobNamed(preview, KNOB.vision) !== undefined) return known(visionOn(preview));
-  const flag = visionFlagOf(preview);
-  return flag === undefined ? UNKNOWN : known(flag.value === 'on');
 }
 
 /**

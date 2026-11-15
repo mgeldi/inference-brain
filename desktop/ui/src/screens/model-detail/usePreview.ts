@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { IbError } from '../../api';
+import type { StagedReader } from '../../api/vision';
 import type { I18n } from '../../i18n';
 import { useI18n } from '../../i18n/react';
 import type { KnobEdit, ProfilePreview } from '../../api/preview';
@@ -43,17 +44,19 @@ export interface UsePreview {
   readonly flush: () => void;
 }
 
-/** What the preview is asked for: the typed edits and, when raw arguments are being typed, their tokens. */
+/** What the preview is asked for: the typed edits, the raw arguments when they are being typed, and the picture reader when it is staged. */
 interface Wanted {
   readonly edits: readonly KnobEdit[];
   readonly args: readonly string[] | null;
+  /** The picture reader the page has staged and not applied: the estimate counts it. */
+  readonly reader: StagedReader | null;
 }
 
 /**
  * `edits` staged on `modelKey`. `refreshKey` changes when what the preview reads has changed.
  * `enabled` false asks for nothing and keeps what was answered. `args` are the raw arguments being
  * typed, not saved: a daemon that can preview them (`api.expert`) answers for them, any other
- * answers for the saved row and the page says so.
+ * answers for the saved row and the page says so. `reader` is the images switch staged and not applied.
  */
 export function useProfilePreview(
   modelKey: string,
@@ -61,14 +64,15 @@ export function useProfilePreview(
   refreshKey: string,
   enabled = true,
   args: readonly string[] | null = null,
+  reader: StagedReader | null = null,
 ): UsePreview {
   const api = useApi();
   const i18n = useI18n();
   const [state, setState] = useState<PreviewState>(FIRST);
   const sequence = useRef(0);
-  const signature = JSON.stringify([edits, args]);
-  const latest = useRef<Wanted>({ edits, args });
-  latest.current = { edits, args };
+  const signature = JSON.stringify([edits, args, reader]);
+  const latest = useRef<Wanted>({ edits, args, reader });
+  latest.current = { edits, args, reader };
 
   const ask = useMemo(
     () =>
@@ -77,10 +81,11 @@ export function useProfilePreview(
           sequence.current += 1;
           const mine = sequence.current;
           setState((before) => ({ ...before, pending: true }));
+          const staged = wanted.reader ?? undefined;
           const answer =
             wanted.args !== null && api.expert !== undefined
-              ? api.expert.previewArgs(modelKey, wanted.edits, wanted.args)
-              : api.preview(modelKey, wanted.edits);
+              ? api.expert.previewArgs(modelKey, wanted.edits, wanted.args, staged)
+              : api.preview(modelKey, wanted.edits, staged);
           answer.then(
             (preview) => {
               if (mine === sequence.current) setState({ preview, pending: false, error: null });

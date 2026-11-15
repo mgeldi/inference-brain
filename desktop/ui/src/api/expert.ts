@@ -18,6 +18,7 @@
 import { z } from 'zod';
 
 import type { KnobEdit, ProfilePreview } from './preview';
+import type { StagedReader } from './vision';
 
 /** Why an option cannot be chosen, by a stable word; the page has the sentence for each. */
 export type OptionLock =
@@ -83,9 +84,9 @@ export interface ProfileFacts {
 export interface ExpertApi {
   /**
    * The preview of `modelKey` with `edits` staged and its raw arguments replaced by `args` (the
-   * tokens of the text being typed). Nothing is saved.
+   * tokens of the text being typed), and the picture reader staged beside them. Nothing is saved.
    */
-  previewArgs(modelKey: string, edits: readonly KnobEdit[], args: readonly string[]): Promise<ProfilePreview>;
+  previewArgs(modelKey: string, edits: readonly KnobEdit[], args: readonly string[], reader?: StagedReader): Promise<ProfilePreview>;
   facts(modelKey: string): Promise<ProfileFacts>;
 }
 

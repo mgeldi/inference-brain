@@ -75,13 +75,13 @@ export function settingName(i18n: I18n, field: string): string {
 
 /** Why a choice is not offered: the window's words for the code of a locked knob (the library's
  * sentence behind a lead for a code it has none for), ours for the other two. */
-export function whyNot(i18n: I18n, offer: Offer, kind: 'preset' | 'thinking' | 'vision' | 'context'): string | null {
+export function whyNot(i18n: I18n, offer: Offer, kind: 'preset' | 'thinking' | 'context'): string | null {
   if (offer.ok) return null;
   const { why, knob } = offer;
   if (why.kind === 'locked') return liftSentence(i18n, why);
   const setting = settingName(i18n, knob);
   if (why.kind === 'raw') return i18n.t(`modelDetail.${kind}.byRaw`, { arg: why.arg, setting });
-  return kind === 'vision' || kind === 'context' ? i18n.t(`modelDetail.${kind}.absent`) : i18n.t(`modelDetail.${kind}.absent`, { setting });
+  return kind === 'context' ? i18n.t('modelDetail.context.absent') : i18n.t(`modelDetail.${kind}.absent`, { setting });
 }
 
 /** The summary of a pending change, one phrase each. */
@@ -93,6 +93,8 @@ export interface ChangeWords {
   readonly preset: PresetId | null;
   readonly thinking: ThinkingId | null;
   readonly vision: boolean | null;
+  /** The size of the picture reader that switching images on fetches, when it fetches one (for the `vision` kind). */
+  readonly fetch?: string | null;
   /** How many settings of the Expert view changed (for the `expert` kind). */
   readonly count?: number;
   /** The name or the names for apps it changes to (for the `name` and `alias` kinds). */
@@ -107,7 +109,8 @@ export function changeText(i18n: I18n, change: ChangeWords): string {
     case 'preset':
       return change.preset === null ? t('modelDetail.change.presetCustom') : t('modelDetail.change.preset', { name: presetName(i18n, change.preset) });
     case 'vision':
-      return change.vision === false ? t('modelDetail.change.visionOff') : t('modelDetail.change.visionOn');
+      if (change.vision === false) return t('modelDetail.change.visionOff');
+      return change.fetch == null ? t('modelDetail.change.visionOn') : t('modelDetail.change.visionOnFetch', { size: change.fetch });
     case 'thinking':
       return change.thinking === null ? t('modelDetail.change.thinkingCustom') : t('modelDetail.change.thinking', { name: thinkingName(i18n, change.thinking) });
     case 'placement':

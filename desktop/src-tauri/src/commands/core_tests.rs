@@ -27,6 +27,7 @@ use inference_brain::desktop::prefs::{
 };
 use inference_brain::desktop::preview::{KnobEdit, PlanWarning, ProfilePreview};
 use inference_brain::desktop::preview_costs::{CostCandidate, CostPreview};
+use inference_brain::desktop::preview_reader::StagedReader;
 use inference_brain::desktop::usage::{LastSwitch, RoleUsage, SwitchUsage};
 use inference_brain::desktop::{
     CrashSummary, CredentialEntry, CredentialsView, DashboardView, DesktopError, EnergyHistory,
@@ -487,12 +488,21 @@ impl Bridge for Fake {
         model_key: String,
         edits: Vec<KnobEdit>,
         args: Option<Vec<String>>,
+        reader: Option<StagedReader>,
     ) -> Result<ProfilePreview, ShellError> {
         self.asked("profile_preview");
         let mut preview = preview_of(&model_key, &edits);
         // The raw arguments being typed come back as the arguments no typed field holds, so a test
         // reads the plumbing of the command from the reply.
         preview.untyped_args = args.unwrap_or_default();
+        // The staged picture reader comes back as the projector the card holds: its MiB, or nothing
+        // when it is on without a size.
+        if let Some(reader) = reader {
+            preview.estimate.projector_mib = match (reader.on, reader.bytes) {
+                (false, _) => Some(0),
+                (true, bytes) => bytes.map(|bytes| bytes / (1024 * 1024)),
+            };
+        }
         Ok(preview)
     }
 
@@ -1012,6 +1022,49 @@ fn the_preview_command_takes_the_arguments_the_front_end_sends_and_answers_with_
         refused.to_string().contains("modelKey"),
         "a call without a key is refused at the edge, never answered: {refused}"
     );
+}
+
+#[test]
+fn the_preview_command_takes_the_picture_reader_the_window_staged_and_works_without_it() {
+    let (fake, _calls, _events, _pasted) = Fake::new();
+    let app = mock_app(fake as Arc<dyn Bridge>);
+
+    // `{ modelKey, edits, reader }`: images staged on with the reader's bytes, off, or on with no
+    // size (which says nothing, never zero).
+    let on = call(
+        &app,
+        "profile_preview",
+        json!({ "modelKey": "alpha", "edits": [], "reader": { "on": true, "bytes": 907_543_520_u64 } }),
+    );
+    assert_eq!(on["estimate"]["projector_mib"], 865, "{on}");
+    let off = call(
+        &app,
+        "profile_preview",
+        json!({ "modelKey": "alpha", "edits": [], "reader": { "on": false } }),
+    );
+    assert_eq!(off["estimate"]["projector_mib"], 0, "{off}");
+    let unsized_ = call(
+        &app,
+        "profile_preview",
+        json!({ "modelKey": "alpha", "edits": [], "reader": { "on": true } }),
+    );
+    assert!(
+        unsized_["estimate"]["projector_mib"].is_null(),
+        "{unsized_}"
+    );
+    // No `reader` is the row as it is saved, and anything but its shape is refused at the edge.
+    let saved = call(
+        &app,
+        "profile_preview",
+        json!({ "modelKey": "alpha", "edits": [] }),
+    );
+    assert_eq!(saved["estimate"]["projector_mib"], 0, "{saved}");
+    let refused = call(
+        &app,
+        "profile_preview",
+        json!({ "modelKey": "alpha", "edits": [], "reader": "on" }),
+    );
+    assert!(refused.to_string().contains("reader"), "{refused}");
 }
 
 #[test]

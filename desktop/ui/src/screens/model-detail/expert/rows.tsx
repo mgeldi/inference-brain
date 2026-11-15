@@ -437,9 +437,8 @@ export function SamplingRow({ view }: { readonly view: ExpertView }) {
 export function VisionRow({ view }: { readonly view: ExpertView }) {
   const { t, format } = useI18n();
   const gate = view.gate('vision');
-  const capable = view.detail.row.capabilities.includes('vision');
+  const { hasSwitch: capable, on } = view.detail.vision;
   const projector = view.facts?.projector ?? null;
-  const on = valueOf(view.preview, KNOB.vision) !== 'off';
   if (gate.kind === 'absent') return <AbsentRow id="md-x-vision" title={t('modelExpert.vision.title')} hint={t('modelExpert.vision.hint')} />;
   return (
     <XRow id="md-x-vision" title={t('modelExpert.vision.title')} hint={t('modelExpert.vision.hint')}>

@@ -34,6 +34,7 @@ export const recommend = {
     memory: 'Memory (context)',
     runsOn: 'Runs on',
     download: 'Download',
+    images: 'Images',
     engine: 'Engine',
     licence: 'Licence',
     why: 'Why',
@@ -81,6 +82,13 @@ export const recommend = {
     found: 'None · files already in the models folder',
     partlyFound: '{size} left · {found} already downloaded · about {time} at {mbit} Mbit/s',
     upgrade: 'Only the draft layers (MTP) · {size} · about {time} at {mbit} Mbit/s · the model is on this PC',
+  },
+  images: {
+    on: 'Reads images (Vision) · picture reader {size}, in the download',
+    onHere: 'Reads images (Vision) · picture reader already on this PC',
+    offMemory: 'Off at first · with the picture reader ({size}) the memory would drop from {from} to {to} · can be switched on on the model’s page',
+    offRoom: 'Off at first · the picture reader ({size}) does not fit beside the model on this PC · can be switched on on the model’s page',
+    offDisk: 'Off at first · no room on the disk for the picture reader ({size}) · can be switched on on the model’s page',
   },
   engineRoute: {
     automatic: '{engine} · installs by itself',
@@ -228,5 +236,6 @@ export const recommend = {
     anotherModel: 'Another model is running, so it was not started. Models starts it.',
     optionalFailed: 'The model is ready and runs as before. The speed-up (draft layers, MTP) could not be set up; “Make it faster” in its menu tries again.',
     optionalWhy: 'What the tool said:',
+    visionFailed: 'The model is ready. The picture reader could not be fetched; “Understand images” on the model’s page tries again.',
   },
 } as const;

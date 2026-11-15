@@ -190,6 +190,7 @@ function appendRow(host: WizardHost, draft: ModelDraft): void {
     artifact_modified_ms: Date.now(),
     file_fault: null,
     fault_detail: null,
+    vision: null,
     files: [],
     fields: {},
   };

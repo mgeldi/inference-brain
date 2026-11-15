@@ -112,7 +112,8 @@ describe('the bar of a chosen pair', () => {
   it('places a model on the card against the card, with the mark at its end', () => {
     const { machine, lists } = fixturePairs('card32');
     const shape = barOf(lists[0]?.alternatives[0]?.placement ?? null, machine);
-    expect(shape).toEqual({ gpuGb: 19659 / GB, ramGb: 0, scaleGb: 32607 / GB, markGb: 32607 / GB });
+    // The card's figure counts the picture reader of the pair (857 MiB), as the library's does.
+    expect(shape).toEqual({ gpuGb: (19659 + 857) / GB, ramGb: 0, scaleGb: 32607 / GB, markGb: 32607 / GB });
   });
 
   it('places the experts of the top pair of the demo PC in its 94 GiB beyond the mark of the card', () => {
@@ -122,7 +123,7 @@ describe('the bar of a chosen pair', () => {
 
   it('places a model on the processor against the system memory', () => {
     const { machine, lists } = fixturePairs('nocard');
-    expect(barOf(lists[0]?.top?.placement ?? null, machine)).toEqual({ gpuGb: 0, ramGb: 4711 / GB, scaleGb: 16, markGb: 16 });
+    expect(barOf(lists[0]?.top?.placement ?? null, machine)).toEqual({ gpuGb: 0, ramGb: (4711 + 641) / GB, scaleGb: 16, markGb: 16 });
   });
 
   it('places the experts of a large model in system memory beyond the mark of the card', () => {

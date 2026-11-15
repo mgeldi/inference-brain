@@ -62,6 +62,7 @@ export type CredentialsView = z.output<typeof CredentialsViewSchema>;
 export type CredentialEntry = CredentialsView['entries'][number];
 
 export type { EngineRank, EngineRanking, Reason, Route } from './ranking';
+export type { StagedReader, VisionOffer } from './vision';
 export type { Pair, PairMachine, PairRecommendation, PairSetupRequest, PairSpeed, PurposeList } from './pairs';
 
 export type JobId = string;
@@ -280,6 +281,15 @@ export type ProductAction =
    * the job with an `error_code` (`models_kept` carries the `kept` list, `no_models`, `same_runtime`).
    */
   | { readonly action: 'move_models'; readonly from: string; readonly to: string }
+  /**
+   * `ProductAction::SetVision`: switch images on or off for the row `key`, for every engine that can read
+   * them. "On" fetches what is missing (the picture reader) and writes the row; "off" writes the row and
+   * nothing else. `file` is a reader the person chose after a `no_projector_found` refusal. The caller
+   * restarts the model once; this action stops and starts nothing. The job's `result` is
+   * `{ model, vision: 'on' | 'off', changed }`; a refusal carries `error_code` (`no_projector_found`,
+   * `vision_encoder_missing`, `vision_no_switch`).
+   */
+  | { readonly action: 'set_vision'; readonly key: string; readonly on: boolean; readonly file?: string }
   | { readonly action: 'set_default_model'; readonly key: string }
   | { readonly action: 'remove_model'; readonly key: string; readonly delete_artifact: boolean }
   /**

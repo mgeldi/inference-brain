@@ -27,6 +27,14 @@ You can have many models on this PC. One runs at a time; an app switches by nami
    checksum Hugging Face publishes, moves it into the models folder and adds it to your models. You
    can close the panel; the download goes on.
 
+A repository that lists a picture reader (a projector file) carries the tag **"Images"**, in the
+results and when it is open. After the download one line says what became of the picture reader:
+"Reads images: the picture reader was fetched with it." (images are on), "Images are off: the
+picture reader does not fit easily. “Understand images” on the model’s page switches them on." or
+"The picture reader could not be fetched. The model works without it; “Understand images” on its
+page tries again." Images can be switched on later on the model's page ([Understand images
+(Vision)](model-page.md#understand-images-vision)).
+
 If the chosen version is larger than the graphics card, the app warns you and asks "Download it
 anyway". It then runs only with part of it in system memory, slower, or not at all.
 
@@ -81,7 +89,8 @@ shows its file's path in the "File" card ("Copy path").
 ## Remove a model
 
 In the model's menu on Models: **"Remove…"** takes it off the list and keeps the file unless you
-tick "Also delete the model file". **"Archive…"** deletes the model's files but keeps the card with
+tick "Also delete the model file"; then the model's picture reader goes with it, unless another model
+uses it too. **"Archive…"** deletes the model's files but keeps the card with
 its settings and speed history, so "Download again" can bring it back. A file outside the models
 folder is never deleted by the archive; the folder prepared for its engine in the models folder
 (Strata's `.prepared`) is. The dialog lists every file with its size, shard by shard.

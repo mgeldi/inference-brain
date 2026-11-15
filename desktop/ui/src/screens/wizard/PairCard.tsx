@@ -18,6 +18,7 @@ import {
   downloadWords,
   engineWords,
   groundWords,
+  imagesWords,
   leadWords,
   licenceWords,
   memoryWords,
@@ -61,6 +62,7 @@ function factsOf(args: {
     ['basis', 'wizard.recommend.fact.basis', groundWords(i18n, pair)],
     ['memory', 'wizard.recommend.fact.memory', memoryWords(i18n, pair.placement)],
     ['download', 'wizard.recommend.fact.download', downloadWords(i18n, pair)],
+    ['images', 'wizard.recommend.fact.images', imagesWords(i18n, pair)],
     ['engine', 'wizard.recommend.fact.engine', cpuBuild === null ? engine : `${engine} ${MIDDLE_DOT} ${cpuBuild}`],
     ['licence', 'wizard.recommend.fact.licence', pair.licence === '' ? null : licenceWords(i18n, pair.licence)],
   ];
@@ -133,6 +135,7 @@ export function PairCard(props: {
         )
       }
       description={chosen ? <Chosen pair={pair} machine={machine} top={top} cpuBuild={cpuBuild} /> : compactWords(i18n, pair)}
+      tags={pair.vision?.on === true ? <Tag data-tag="images">{i18n.t('models.tag.vision')}</Tag> : undefined}
       describedBy={cautions.length === 0 ? undefined : cautionId}
     />
   );

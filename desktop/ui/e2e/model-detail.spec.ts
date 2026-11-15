@@ -201,7 +201,7 @@ test.describe('the memory slider', () => {
 
 test.describe('the choices', () => {
   test('a preset, the picture reader and thinking are staged and named in the bar', async ({ page }) => {
-    await open(page, 'scenario=resident&lang=en');
+    await open(page, 'scenario=resident&lang=en&vision=on');
     await expect(preset(page).getByRole('radio', { checked: true })).toHaveCount(0);
     await expect(page.getByText('No preset: the engine’s own values')).toBeVisible();
     await preset(page).getByRole('radio', { name: 'Speed' }).click();
@@ -220,7 +220,7 @@ test.describe('the choices', () => {
   });
 
   test('radio groups answer the arrow keys and a switch the space key', async ({ page }) => {
-    await open(page, 'scenario=resident&lang=en');
+    await open(page, 'scenario=resident&lang=en&vision=on');
     await preset(page).getByRole('radio').first().focus();
     // A key held for a moment, like a person's: Radix chooses the item that arrow focus lands on.
     await page.keyboard.press('ArrowRight', { delay: 60 });
@@ -230,12 +230,13 @@ test.describe('the choices', () => {
     await expect(page.getByRole('switch', { name: 'Understand images' })).not.toBeChecked();
   });
 
-  test('an engine without the knobs offers no preset and says which it lacks, a model without a skill says so', async ({ page }) => {
+  test('an engine without the knobs offers no preset and says which it lacks, an engine that decides about images has no switch', async ({ page }) => {
     await open(page, 'scenario=resident&lang=en', 'dark', 'cinder-27b-awq');
     for (const option of ['Quality', 'Balanced', 'Speed']) await expect(preset(page).getByRole('radio', { name: option })).toBeDisabled();
     await expect(page.getByText('This engine does not offer them in that form, so the presets are not available here.', { exact: false })).toBeVisible();
-    await expect(page.getByRole('switch', { name: 'Understand images' })).toBeDisabled();
-    await expect(page.getByText('This model does not read images.')).toBeVisible();
+    // vLLM decides by the model whether it reads images: there is no switch to offer.
+    await expect(page.getByRole('switch', { name: 'Understand images' })).toHaveCount(0);
+    await expect(page.getByText('No switch: this engine decides by the model whether it reads images.')).toBeVisible();
     // A row with no capability words whose folder says nothing is not known not to think.
     await expect(page.getByText('This model does not think before answering.')).toHaveCount(0);
   });

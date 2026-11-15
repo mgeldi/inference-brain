@@ -20,6 +20,7 @@ import { RAW_ARGS, profileValue } from './fixtureModelDetail';
 import type { ArgvDiff, ArgSpan, IdentityChange, KnobEdit, KnobGate, KnobState, PlanWarning, PrecedenceRow, ProfilePreview } from './preview';
 import { strataKnobs, strataModeOf, withStrataCatalog, type StrataMode } from './fixtureStrata';
 import type { Dashboard, ModelRow, ProductSnapshot } from './types';
+import type { StagedReader } from './vision';
 
 type Table = Readonly<Record<string, unknown>>;
 
@@ -463,9 +464,9 @@ export function factsOf(modelKey: string, engine: string, sparse = false): Profi
 }
 
 /** The slice `IbApi.expert` of the fixture: the preview of unsaved raw arguments and the facts. */
-export function expertSlice(read: (modelKey: string, edits: readonly KnobEdit[], args: readonly string[]) => ProfilePreview, facts: (modelKey: string) => ProfileFacts): ExpertApi {
+export function expertSlice(read: (modelKey: string, edits: readonly KnobEdit[], args: readonly string[], reader?: StagedReader) => ProfilePreview, facts: (modelKey: string) => ProfileFacts): ExpertApi {
   return {
-    previewArgs: (modelKey, edits, args) => Promise.resolve(read(modelKey, edits, args)),
+    previewArgs: (modelKey, edits, args, reader) => Promise.resolve(read(modelKey, edits, args, reader)),
     facts: (modelKey) => Promise.resolve(facts(modelKey)),
   };
 }

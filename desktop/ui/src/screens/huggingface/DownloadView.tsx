@@ -41,6 +41,13 @@ const BODY: Readonly<Record<Ending, MessageKey>> = {
   here: 'hf.end.here.body',
 };
 
+/** What became of the picture reader beside the row the download added. */
+const VISION_WORDS: Readonly<Record<NonNullable<DownloadResult['vision']>, MessageKey>> = {
+  on: 'hf.done.visionOn',
+  off: 'hf.done.visionOff',
+  failed: 'hf.done.visionFailed',
+};
+
 function Head({ run, quant }: { readonly run: Run; readonly quant: string | null }) {
   const heading = useFocusOnMount<HTMLHeadingElement>();
   return (
@@ -110,15 +117,16 @@ function Verified({ result }: { readonly result: DownloadResult }) {
 }
 
 function Added({ run, result, hf, onDone }: { readonly run: Run; readonly result: DownloadResult; readonly hf: HuggingFace; readonly onDone?: () => void }) {
-  const { t } = useI18n();
+  const { t, dynamic } = useI18n();
   const { add } = run;
   return (
     <div className="grid gap-4">
       <Verified result={result} />
       {add.phase === 'added' ? (
-        <p role="status" className="m-0 text-fg-2">
-          {t('hf.add.done', { name: add.name })}
-        </p>
+        <div role="status" className="grid gap-1.5 text-fg-2">
+          <p className="m-0">{t('hf.add.done', { name: add.name })}</p>
+          {result.vision === null ? null : <p className="m-0">{dynamic(VISION_WORDS[result.vision])}</p>}
+        </div>
       ) : add.phase === 'failed' ? (
         <div role="alert" className="grid gap-2">
           <p className="m-0 flex items-start gap-1.5 text-bad-fg">

@@ -204,6 +204,7 @@ export const activity = {
       switchFailed: 'The switch failed; the model stays as it is',
       startRefused: 'The model could not start; the reason is in the details',
       draftLayersUnavailable: '{model} started without its draft layers (MTP)',
+      imageRefused: '{model} was sent an image it does not read',
       woke: 'The model woke from sleep',
       hookNoAnswer: 'The app that should free the card did not answer',
       engineAnswers: 'The engine answers',

@@ -16,6 +16,7 @@ import { modelFormatCode } from './engines';
 import { isProgramMissing, kindLabel } from './fixtureEngines';
 import { verdictOf } from './fixturePreview';
 import type { Dashboard, JsonValue, ModelRow, ProductAction, ProductSnapshot, RuntimeRegistration } from './types';
+import type { StagedReader } from './vision';
 import { MIB_PER_GIB } from '../lib/size';
 
 type Table = Readonly<Record<string, unknown>>;
@@ -146,9 +147,9 @@ function liftOf(key: string, edits: readonly KnobEdit[]): { readonly lift: ArgvD
  */
 export function modelPreview(
   document: ProfilePreview,
-  input: { readonly modelKey: string; readonly edits: readonly KnobEdit[]; readonly product: ProductSnapshot; readonly dashboard: Dashboard | null; readonly search: string },
+  input: { readonly modelKey: string; readonly edits: readonly KnobEdit[]; readonly product: ProductSnapshot; readonly dashboard: Dashboard | null; readonly search: string; readonly reader?: StagedReader },
 ): ProfilePreview {
-  const { modelKey, edits, product, dashboard, search } = input;
+  const { modelKey, edits, product, dashboard, search, reader } = input;
   const row = dashboard?.models.models.find((candidate) => candidate.key === modelKey);
   const saved = catalogRow(product, modelKey);
   const profile = isTable(saved?.fields.profile) ? saved.fields.profile : {};
@@ -168,14 +169,16 @@ export function modelPreview(
     profileValue(profile, 'kv.k') ?? profileValue(profile, 'kv.v') ?? profileValue(profile, 'kv'),
   );
   const kv = ratio === null ? null : Math.floor((context / TOKENS_PER_KV_MIB) * ratio);
-  const total = weights === null || kv === null ? null : weights + ENGINE_ALLOWANCE_MIB + kv;
+  // The picture reader staged on the page: its file's bytes are on the card, or not at all; "on" with no size says nothing.
+  const projector = reader?.on !== true ? 0 : reader.bytes === undefined ? null : Math.round(reader.bytes / BYTES_PER_MIB);
+  const total = weights === null || kv === null || projector === null ? null : weights + ENGINE_ALLOWANCE_MIB + kv + projector;
   const gpu = cardOf(document, search);
   const { lift, identity } = liftOf(modelKey, edits);
   return {
     ...document,
     model: modelKey,
     engine: row?.engine_family ?? document.engine,
-    estimate: { weights_mib: weights, kv_mib: kv, projector_mib: 0, engine_mib: weights === null ? 0 : ENGINE_ALLOWANCE_MIB, other_mib: 0, total_mib: total },
+    estimate: { weights_mib: weights, kv_mib: kv, projector_mib: projector, engine_mib: weights === null ? 0 : ENGINE_ALLOWANCE_MIB, other_mib: 0, total_mib: total },
     gpu,
     verdict: verdictOf(total, gpu, fits),
     knobs: withValue(baseKnobs(document, context, declaredBy(row), profile), edits.filter((edit) => edit.field !== 'context_per_slot')),

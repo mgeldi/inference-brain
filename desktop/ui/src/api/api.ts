@@ -10,6 +10,7 @@ import type { ExpertApi } from './expert';
 import type { LocateApi } from './locate';
 import type { PairsApi } from './pairs';
 import type { KnobEdit, ProfilePreview } from './preview';
+import type { StagedReader } from './vision';
 import type { CostsApi } from './costs';
 import type { RecipesApi } from './recipes';
 import type { RoleUsageApi } from './roleUsage';
@@ -109,8 +110,9 @@ export interface IbApi {
   };
   /** The preview of `modelKey` with `edits` staged: the estimate, the knob states, the effective
    * command, the ladder, the warnings and the diff a first lift makes. Nothing is saved, no model
-   * is restarted and no daemon is asked: the library reads the catalog and the weights' metadata. */
-  preview(modelKey: string, edits: readonly KnobEdit[]): Promise<ProfilePreview>;
+   * is restarted and no daemon is asked: the library reads the catalog and the weights' metadata.
+   * `reader` is the picture reader the page has staged and not applied: the estimate counts it. */
+  preview(modelKey: string, edits: readonly KnobEdit[], reader?: StagedReader): Promise<ProfilePreview>;
   /**
    * What the Engines screen reads beyond the product snapshot (how far a build is tested, whether
    * its program is there, the pinned versions, the guided setup, the offers of newer versions). The

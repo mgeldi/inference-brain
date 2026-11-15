@@ -58,8 +58,50 @@ then says so.
 
 ## Understand images (Vision)
 
-Lets the model read images in requests. The picture reader needs extra GPU memory. A model that
-cannot read images says "This model does not read images."
+Lets the model read images in requests. The picture reader needs extra GPU memory. Every model
+that can read images has this switch, on and off. The line under it says what stands behind it:
+
+| Line | What it means |
+| --- | --- |
+| "Reads images in requests. The picture reader takes … of GPU memory." | Images are on. |
+| "Off. Switched on, the picture reader takes … of GPU memory." | Images are off, and the picture reader is already on this PC. |
+| "Off. Switching on fetches the picture reader (…); it then takes that much GPU memory." | The picture reader is not here yet. Switching on downloads it. |
+| "Off. Switching on looks for this model’s picture reader and fetches it." | The app looks beside the model file and in the repository the model came from. |
+| "Reads images in requests. The picture reader starts with the first picture and holds no GPU memory otherwise." | Images are on, on an engine that starts the picture reader on demand (Strata). |
+| "Off. Switched on, the picture reader starts with the first picture and holds no GPU memory otherwise." | Images are off, the picture reader is already on this PC, and Strata starts it on demand. |
+| "Off. Switching on fetches the picture reader (…); it starts with the first picture and holds no GPU memory otherwise." | The picture reader is not here yet, and Strata starts it on demand once it is. |
+| "Lets the model read images in requests. The picture reader takes extra GPU memory." | The size of the picture reader is not known, on or off. |
+| "Off. Whether this model file carries a picture reader is not known here; without one the model may not start with images on." | For an engine whose picture reader is inside the model file (NInfer). |
+
+The difference is the engine's: llama.cpp keeps the picture reader on the graphics card for as long
+as the model runs, which is why its lines name the GPU memory it takes. Strata starts the picture
+reader with the first picture and stops it after two minutes without one, so it holds no GPU memory
+otherwise (with a full card it reads on the processor); only a Strata model set up to decode two or
+more requests at once (`--batch` or `--slots` of 2 or more) keeps it on the card, and then the lines
+name the memory again.
+
+The switch is a change like the others: the bar lists "Images on" or "Images off", and, where the
+picture reader has to be downloaded, "Images on · fetches …". A running model restarts for it, and
+the bar says so before anything happens ("Apply and restart", "restart about … s", "memory is saved
+first"). While the picture reader comes down the bar shows "Downloading the picture reader · … of
+…" with a progress bar; the restart follows. The estimate on the right already counts the picture
+reader.
+
+If no picture reader can be found, the bar says "No picture reader was found for this model. Choose
+its projector file (mmproj-….gguf)." and offers **"Choose file…"**: the file you pick is used and
+the change is sent again. Other refusals: "This Strata install has no picture reader program
+(strata-vision). Install Strata under Engines, then switch images on." and "Downloading the picture
+reader failed. Details are in the logs."
+
+Three cases have no switch, and the line says why:
+
+- "This model does not read images."
+- "This engine does not read images." (PolyStrata)
+- "No switch: this engine decides by the model whether it reads images." (vLLM, FreeToken, Edge0)
+
+A model that reads images carries the tag "Images" in the [Models list](models.md). An app that
+sends an image to a model with images off is turned away with a sentence that names this switch;
+the event shows under [Activity](activity.md) as "… was sent an image it does not read".
 
 ## Thinking (Reasoning)
 

@@ -15,6 +15,8 @@
 //                   start, its readiness marker, the scope the process was placed in, the memory of
 //                   the last conversation coming back, and the note of a build that saves it
 //                   synchronously — the lines the owner read as events.
+//   ?events=image   the public port's refusal of an image for a model that runs with images off
+//                   (`gateway_image_refused`), laid over the scenario's own events
 // (`?price=none`, the daemon's tariff, and `?energy=`, its ledger, are read by `fixtureEnergy.ts`.)
 import {
   GatewayCountersSchema,
@@ -53,7 +55,7 @@ export interface ActivityOptions {
   readonly requests: 'keep' | 'off' | 'agent';
   readonly logs: 'on' | 'off';
   /** `start` lays the events of one fresh model start over the scenario's own. */
-  readonly events: 'plain' | 'start';
+  readonly events: 'plain' | 'start' | 'image';
 }
 
 function pick<const T extends readonly string[]>(allowed: T, value: string | null, fallback: T[number]): T[number] {
@@ -69,7 +71,7 @@ export function activityOptions(search: string): ActivityOptions {
     speed: pick(['plain', 'noisy'] as const, query.get('speed'), 'plain'),
     requests: pick(['keep', 'off', 'agent'] as const, query.get('requests'), 'keep'),
     logs: pick(['on', 'off'] as const, query.get('logs'), 'on'),
-    events: pick(['plain', 'start'] as const, query.get('events'), 'plain'),
+    events: pick(['plain', 'start', 'image'] as const, query.get('events'), 'plain'),
   };
 }
 
@@ -130,6 +132,26 @@ export function startEvents(now: number, model: string): DaemonEvents {
       line(905, 43_000, 'prompt_cache_restored', 'info', `${model} state=restored bytes=1843200 elapsed_ms=1900`, 1900),
       line(906, 42_900, 'prompt_cache_writeback_unavailable', 'info', 'this Strata build saves the conversation memory synchronously (the faster way is not qualified for it)', null),
       line(907, 20_000, 'gateway_request_routed', 'info', `routed POST /v1/chat/completions to ${model}`, null),
+    ],
+  };
+}
+
+/** The refusal of an image for `model`, which runs with images off, as the daemon logs it. */
+export function imageEvents(now: number, model: string): DaemonEvents {
+  const said = `${model} runs with images off, so it cannot read the image in this request. Switch on "Understand images (Vision)" on the model's page in Inference Brain, or send the request without the image.`;
+  return {
+    events: [
+      {
+        id: 951,
+        timestamp_ms: now - 90_000,
+        kind: 'gateway_image_refused',
+        severity: 'warn',
+        message: `public inference port 8083 refused a request that carries an image: ${said}`,
+        model,
+        pid: null,
+        duration_ms: null,
+        preflight_facts: null,
+      },
     ],
   };
 }

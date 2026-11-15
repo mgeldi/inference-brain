@@ -337,12 +337,16 @@ export class HubFixture {
   private tokenSaved = false;
   private readonly pace: Pace;
   private readonly addRefused: boolean;
+  /** `?hfvision=on|off|failed`: what became of the picture reader beside the row the download adds. */
+  private readonly vision: 'on' | 'off' | 'failed' | null;
 
   constructor(search: string = typeof location === 'undefined' ? '' : location.search) {
     const query = new URLSearchParams(search);
     const pace = query.get('hf');
     this.pace = pace === 'fast' ? FAST : pace === 'hold' ? HOLD : SLOW;
     this.addRefused = query.get('hfadd') === 'refused';
+    const vision = query.get('hfvision');
+    this.vision = vision === 'on' || vision === 'off' || vision === 'failed' ? vision : null;
   }
 
   /** Plays the two actions of the hub, and notes a token stored for it; `null` for any other action. */
@@ -442,7 +446,9 @@ export class HubFixture {
         // The bytes are in the models folder: the archived card whose source names them can come back.
         host.markDownloaded(repo, file.path, file.bytes);
         const addError = refused ? ADD_REFUSED : null;
-        const result: DownloadResult = DownloadResultSchema.parse({ repo, file: file.path, path, bytes: file.bytes, sha256: file.sha256, licence, added, add_error: addError });
+        const vision = added === null ? null : this.vision;
+        const visionError = vision === 'failed' ? 'the picture reader mmproj-aster-F16.gguf failed its checksum' : null;
+        const result: DownloadResult = DownloadResultSchema.parse({ repo, file: file.path, path, bytes: file.bytes, sha256: file.sha256, licence, added, add_error: addError, vision, vision_error: visionError });
         host.patchJob(id, {
           status: 'succeeded',
           stage: 'complete',

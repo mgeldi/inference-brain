@@ -12,7 +12,8 @@ At the top: "Add model" ([adding models](adding-models.md)), a filter ("All", "R
 ("Cards" or "List"). The line "Judged for a … graphics card and … of memory" says which hardware
 the verdicts are for.
 
-Each model shows its name, size, engine, memory (context) and a **bar**: the part on the graphics
+Each model shows its name, size, engine, memory (context), the tag "Images" when it reads images
+(see [Understand images](model-page.md#understand-images-vision)) and a **bar**: the part on the graphics
 card, the part in system memory (slower) and the part that does not fit. All bars use one scale,
 with a mark at the card's limit. The legend under the cards explains the colours.
 
@@ -44,7 +45,8 @@ PC measured for the model; "Not measured yet" until it has run.
   - **Make it faster (load MTP · …)**: downloads the draft layers of a model that has them (see
     [glossary](glossary.md#mtp)).
   - **Remove…**: takes the model off the list. Its file stays on this PC unless you tick "Also
-    delete the model file". A loaded model must be unloaded first.
+    delete the model file"; the model's picture reader then goes with it, unless another model uses
+    it too. A loaded model must be unloaded first.
   - **Archive…**: keeps the card as a reference (settings, speed history) and deletes the model's
     files, the folder prepared for its engine (Strata) included. An archived card can be brought back with "Download again" or "Choose file…".
 

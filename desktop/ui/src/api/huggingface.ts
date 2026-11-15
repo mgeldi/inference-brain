@@ -139,6 +139,17 @@ export const DownloadResultSchema = z.object({
   add_error: maybe(z.string()),
   /** The code of the refusal behind `add_error` where it has one (`strata_cannot_pack`); absent otherwise. */
   add_error_code: z.string().optional(),
+  /**
+   * What became of the picture reader beside the row the download added: `on` (fetched with it), `off`
+   * (it does not fit easily) or `failed` (`vision_error` says why). Absent when nothing was decided:
+   * the model reads no images, or no row was added.
+   */
+  vision: z
+    .enum(['on', 'off', 'failed'])
+    .nullish()
+    .catch(null)
+    .transform((value) => value ?? null),
+  vision_error: maybe(z.string()),
 });
 
 export type HubFile = z.output<typeof HubFileSchema>;

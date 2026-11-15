@@ -15,11 +15,6 @@ export const KNOB = {
   reasoningMode: 'reasoning.mode',
   reasoningBudget: 'reasoning.budget',
   vision: 'vision.projector',
-  /**
-   * The picture reader as a flag of the row's arguments (`--vision` of Strata and NInfer): the
-   * engine has no typed projector, but the preview still reads whether the flag is there.
-   */
-  visionFlag: 'enabled',
   placementMode: 'placement.mode',
   /** The length of a reply when a request names none: bounded by the memory, so it can follow it. */
   answerLimit: 'max_output_tokens',
@@ -60,12 +55,6 @@ export function availability(preview: ProfilePreview | null, name: string): Avai
     case 'set_by_raw':
       return { kind: 'raw', arg: knob.gate.arg };
   }
-}
-
-/** The knob that reads the picture-reader flag of an engine whose projector is not in the profile. */
-export function visionFlagOf(preview: ProfilePreview | null): KnobState | undefined {
-  const knob = knobNamed(preview, KNOB.visionFlag);
-  return knob?.knob === 'vision' ? knob : undefined;
 }
 
 /**

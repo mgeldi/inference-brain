@@ -64,8 +64,52 @@ Engines bieten keine Voreinstellungen; die Seite sagt das dann.
 
 ## Bilder verstehen (Vision)
 
-Lässt das Modell Bilder in Anfragen lesen. Der Bildleser braucht zusätzlichen GPU-Speicher. Ein
-Modell, das keine Bilder liest, meldet „Dieses Modell liest keine Bilder.“
+Lässt das Modell Bilder in Anfragen lesen. Der Bildleser braucht zusätzlichen GPU-Speicher. Jedes
+Modell, das Bilder lesen kann, hat diesen Schalter, zum Ein- und zum Ausschalten. Die Zeile
+darunter sagt, was dahinter steht:
+
+| Zeile | Was sie bedeutet |
+| --- | --- |
+| „Liest Bilder in Anfragen. Der Bildleser braucht … GPU-Speicher.“ | Bilder sind an. |
+| „Aus. Eingeschaltet braucht der Bildleser … GPU-Speicher.“ | Bilder sind aus, und der Bildleser ist schon auf diesem PC. |
+| „Aus. Beim Einschalten wird der Bildleser geladen (…); danach braucht er so viel GPU-Speicher.“ | Der Bildleser ist noch nicht da. Das Einschalten lädt ihn herunter. |
+| „Aus. Beim Einschalten wird der Bildleser dieses Modells gesucht und geladen.“ | Die App sucht neben der Modelldatei und in der Quelle, aus der das Modell kam. |
+| „Liest Bilder in Anfragen. Der Bildleser startet mit dem ersten Bild und belegt sonst keinen GPU-Speicher.“ | Bilder sind an, bei einer Engine, die den Bildleser erst bei Bedarf startet (Strata). |
+| „Aus. Eingeschaltet startet der Bildleser mit dem ersten Bild und belegt sonst keinen GPU-Speicher.“ | Bilder sind aus, der Bildleser ist schon auf diesem PC, und Strata startet ihn bei Bedarf. |
+| „Aus. Beim Einschalten wird der Bildleser geladen (…); er startet mit dem ersten Bild und belegt sonst keinen GPU-Speicher.“ | Der Bildleser ist noch nicht da, und Strata startet ihn bei Bedarf, sobald er da ist. |
+| „Nimmt Bilder in Anfragen an. Der Bildleser braucht zusätzlichen GPU-Speicher.“ | Die Größe des Bildlesers ist nicht bekannt, ein oder aus. |
+| „Aus. Ob diese Modelldatei einen Bildleser enthält, ist hier nicht bekannt; ohne ihn startet das Modell mit Bildern womöglich nicht.“ | Bei einer Engine, deren Bildleser in der Modelldatei steckt (NInfer). |
+
+Der Unterschied liegt bei der Engine: llama.cpp hält den Bildleser auf der Grafikkarte, solange das
+Modell läuft; deshalb nennen seine Zeilen den GPU-Speicher, den er braucht. Strata startet den
+Bildleser mit dem ersten Bild und beendet ihn nach zwei Minuten ohne Bild, er belegt sonst keinen
+GPU-Speicher (bei voller Karte liest er auf dem Prozessor); nur ein Strata-Modell, das zwei oder mehr
+Anfragen gleichzeitig verarbeitet (`--batch` oder `--slots` ab 2), hält ihn auf der Karte, und dann
+nennen die Zeilen den Speicher wieder.
+
+Der Schalter ist eine Änderung wie die anderen: Die Leiste führt „Bilder an“ oder „Bilder aus“ auf
+und, wo der Bildleser erst heruntergeladen werden muss, „Bilder an · lädt …“. Ein laufendes Modell
+startet dafür neu, und die Leiste sagt das vorher („Übernehmen und neu starten“, „Neustart etwa …
+s“, „Gedächtnis wird vorher gesichert“). Während der Bildleser geladen wird, zeigt die Leiste
+„Bildleser wird geladen · … von …“ mit einem Fortschrittsbalken; danach folgt der Neustart. Die
+Schätzung rechts rechnet den Bildleser schon mit.
+
+Lässt sich kein Bildleser finden, sagt die Leiste „Für dieses Modell wurde kein Bildleser gefunden.
+Die Projektor-Datei (mmproj-….gguf) wählen.“ und bietet **„Datei wählen…“** an: Die gewählte Datei
+wird genutzt und die Änderung noch einmal gesendet. Weitere Meldungen: „Dieser Strata-Installation
+fehlt das Bildleser-Programm (strata-vision). Strata unter Engines installieren, dann Bilder
+einschalten.“ und „Der Bildleser ließ sich nicht laden. Details stehen in den Logs.“
+
+Drei Fälle haben keinen Schalter, und die Zeile sagt, warum:
+
+- „Dieses Modell liest keine Bilder.“
+- „Diese Engine liest keine Bilder.“ (PolyStrata)
+- „Kein Schalter: Diese Engine entscheidet anhand des Modells, ob sie Bilder liest.“ (vLLM, FreeToken, Edge0)
+
+Ein Modell, das Bilder liest, trägt in der [Modellliste](models.md) das Etikett „Bilder“. Schickt
+eine App ein Bild an ein Modell, bei dem Bilder aus sind, wird sie mit einem Satz abgewiesen, der
+diesen Schalter nennt; das Ereignis steht unter [Aktivität](activity.md) als „… hat ein Bild
+erhalten, das es nicht liest“.
 
 ## Nachdenken (Reasoning)
 

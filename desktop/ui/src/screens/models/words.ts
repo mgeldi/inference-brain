@@ -190,7 +190,7 @@ export function tagsOf(item: ModelItem, i18n: I18n, plain = false): readonly (st
         : i18n.t('models.tag.moeActive', { active: i18n.format.number(row.active_parameters_b) }),
     );
   }
-  if (row.capabilities.includes('vision')) tags.push(i18n.t('models.tag.vision'));
+  if (row.vision === true) tags.push(i18n.t('models.tag.vision'));
   const engine = engineOf(item, i18n);
   if (engine !== '') tags.push(row.availability === 'backend-missing' ? { label: engine, missing: true } : engine);
   return tags;

@@ -161,6 +161,9 @@ export const hfDe: Catalog['hf'] = {
     checked: 'Die Datei passt zur Prüfsumme, die Hugging Face veröffentlicht ({digest}…). {size}, im Modellordner:',
     close: 'Fertig',
     another: 'Zurück zu den Treffern',
+    visionOn: 'Liest Bilder: Der Bildleser wurde mitgeladen.',
+    visionOff: 'Bilder sind aus: Der Bildleser passt nicht ohne Weiteres. „Bilder verstehen“ auf der Modellseite schaltet sie ein.',
+    visionFailed: 'Der Bildleser ließ sich nicht laden. Das Modell läuft ohne ihn; „Bilder verstehen“ auf seiner Seite versucht es erneut.',
   },
   add: {
     adding: 'Wird zu den Modellen hinzugefügt',

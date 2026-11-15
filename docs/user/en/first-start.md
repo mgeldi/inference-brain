@@ -67,6 +67,7 @@ with a warning (see below).
 | Memory (context) | How much text the model keeps in view, in tokens. "lowered from … to fit" means the setup chose less so that it fits your card. |
 | Runs on | "Graphics card · X of Y" when it fits the card, "Processor · X of Y system memory" when it runs on the processor. "Low-memory mode" means part of the model is read from the SSD while it answers, which can slow it down. |
 | Download | How much is downloaded and about how long it takes. "None · the model is on this PC" when it is already here. |
+| Images | Only for a model that can read images. "Reads images (Vision) · picture reader …, in the download" means the setup turns images on and fetches the picture reader with the model; "… picture reader already on this PC" means it is here. "Off at first · …" says why not: with the picture reader the memory would drop from … to …, it does not fit beside the model on this PC, or there is no room on the disk for it. Images can then be switched on on the model's page. A suggestion with images on carries the tag "Images". |
 | Engine | The engine and whether it "installs by itself" or is already installed. |
 | Licence | The licence the model's author states. Read it before you use the model. |
 
@@ -98,6 +99,9 @@ starts it, in that order.
   and the engine, stay.
 - If a part fails, the setup says which one. **"Try again"** continues where it stopped; what is
   done stays done.
+- If the picture reader could not be fetched, the model is ready all the same: the setup says "The
+  model is ready. The picture reader could not be fetched; “Understand images” on the model’s page
+  tries again." and shows what the tool said.
 - If the memory check stops the start because the model does not fit, the button is
   **"Lower the memory"**: it takes you to the memory step, where you choose a smaller memory
   (context).

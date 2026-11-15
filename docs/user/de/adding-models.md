@@ -29,6 +29,14 @@ anderes nennt ([Modelle laufen lassen](running-models.md)).
    gegen die Prüfsumme, die Hugging Face veröffentlicht, legt sie in den Modellordner und nimmt sie
    in die Modelle auf. Das Fenster darf geschlossen werden; der Download läuft weiter.
 
+Ein Repository, das einen Bildleser (eine Projektor-Datei) führt, trägt das Etikett **„Bilder“**, in
+den Treffern und wenn es geöffnet ist. Nach dem Download sagt eine Zeile, was aus dem Bildleser
+wurde: „Liest Bilder: Der Bildleser wurde mitgeladen.“ (Bilder sind an), „Bilder sind aus: Der
+Bildleser passt nicht ohne Weiteres. „Bilder verstehen“ auf der Modellseite schaltet sie ein.“ oder
+„Der Bildleser ließ sich nicht laden. Das Modell läuft ohne ihn; „Bilder verstehen“ auf seiner Seite
+versucht es erneut.“ Bilder lassen sich später auf der Modellseite einschalten ([Bilder verstehen
+(Vision)](model-page.md#bilder-verstehen-vision)).
+
 Ist die gewählte Version größer als die Grafikkarte, warnt die App und fragt nach („Trotzdem
 herunterladen“). Das Modell läuft dann nur mit einem Teil im Arbeitsspeicher, langsamer, oder gar
 nicht.
@@ -87,7 +95,8 @@ eines Modells zeigt den Pfad seiner Datei in der Karte „Datei“ („Pfad kopi
 ## Ein Modell entfernen
 
 Im Menü des Modells unter „Modelle“: **„Entfernen…“** nimmt es aus der Liste und behält die Datei,
-außer „Modelldatei auch löschen“ ist angehakt. **„Archivieren…“** löscht die Dateien des Modells,
+außer „Modelldatei auch löschen“ ist angehakt; dann geht auch der Bildleser des Modells mit, es sei
+denn, ein anderes Modell nutzt ihn ebenfalls. **„Archivieren…“** löscht die Dateien des Modells,
 behält aber die Karte mit Einstellungen und Tempoverlauf, sodass „Erneut herunterladen“ es
 zurückholt. Eine Datei außerhalb des Modellordners löscht das Archiv nie, den für die Engine
 vorbereiteten Ordner im Modellordner (`.prepared` bei Strata) schon. Der Dialog nennt jede Datei mit

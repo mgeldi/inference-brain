@@ -22,7 +22,12 @@
 //
 // `?upgrade=<model key>` sets the top pair of the first list up as that row, which the library finds set
 // up without its draft layers (MTP): the offer "Make it faster" with the 4.9 GB it would still fetch.
-import { NO_PAIRS, PairRecommendationSchema, type PairRecommendation, type PurposeList } from './pairs';
+// A pair whose model reads images carries its picture reader (about 0.9 GB), turned on as the setup turns it on
+// wherever it fits: its bytes are in the download, and in the card's figure where the reader stands on the card
+// (llama.cpp; Strata's starts with the first picture and holds nothing between pictures, so it is on everywhere).
+// `?pairvision=on|here|memory|room|disk` puts every llama.cpp pair of that kind in one state: on, the reader
+// already on this PC, or off for the cost named.
+import { NO_PAIRS, PairRecommendationSchema, type Pair, type PairRecommendation, type PurposeList } from './pairs';
 import type { ProductSnapshot } from './types';
 
 export const PAIR_SCENARIOS = ['card32', 'card8', 'nocard', 'none', 'disk', 'measured', 'strata', 'rtx4090', 'off'] as const;
@@ -41,6 +46,10 @@ const CONTEXT = 32768;
 const REFERENCE_MBIT = 100;
 /** The 1 GiB the download keeps free beside the file (`SPACE_MARGIN_BYTES`). */
 const DISK_MARGIN = GIB;
+const MIB = 1024 ** 2;
+
+/** How long `bytes` take at the reference line rate, in whole seconds, rounded up. */
+const secondsOf = (bytes: number): number => Math.ceil((bytes * 8) / (REFERENCE_MBIT * 1_000_000));
 
 // --- the candidates -------------------------------------------------------------------------------------
 
@@ -63,6 +72,8 @@ interface Candidate {
   /** The engine and the licence of the pair when it is not llama.cpp under Apache-2.0. */
   readonly backend?: string;
   readonly licence?: string;
+  /** The picture reader the candidate pins (`[candidate.projector]`), in bytes; none for a text-only model. */
+  readonly reader?: number;
 }
 
 /** The shipped candidates (`pairs/candidates.toml`): the hub's own figures, public. */
@@ -183,6 +194,7 @@ const CANDIDATES: Readonly<Record<string, Candidate>> = {
     summaryDe: 'Ein kompaktes Modell für Chat, Texte und einfachen Code; klein genug für einen PC ohne Grafikkarte.',
     needsCard: 5991,
     needsRam: 8039,
+    reader: 672_423_616,
   },
   'qwen3.5-2b': {
     label: 'Qwen3.5 2B',
@@ -196,6 +208,7 @@ const CANDIDATES: Readonly<Record<string, Candidate>> = {
     summaryDe: 'Ein kleines Modell für einfachen Chat und kurze Texte, das auf fast jedem PC läuft, auch ohne Grafikkarte.',
     needsCard: 4408,
     needsRam: 6456,
+    reader: 668_227_264,
   },
   'qwen3.5-9b': {
     label: 'Qwen3.5 9B',
@@ -209,6 +222,7 @@ const CANDIDATES: Readonly<Record<string, Candidate>> = {
     summaryDe: 'Ein fähiger Allrounder für Chat, Texte und Code, der auf eine Grafikkarte mit 8 GB passt.',
     needsCard: 8795,
     needsRam: 10843,
+    reader: 918_166_080,
   },
   'qwen3.6-35b-a3b-iq4-xs': {
     label: 'Qwen3.6 35B-A3B',
@@ -222,6 +236,7 @@ const CANDIDATES: Readonly<Record<string, Candidate>> = {
     summaryDe: 'Dasselbe Mixture-of-Experts-Modell in einer kleineren 4-Bit-Datei, für PCs mit 32 GB Speicher und ohne Grafikkarte.',
     needsCard: 20457,
     needsRam: 24206,
+    reader: 899_283_680,
   },
   'gpt-oss-20b': {
     label: 'gpt-oss 20B',
@@ -261,6 +276,7 @@ const CANDIDATES: Readonly<Record<string, Candidate>> = {
     summaryDe: 'Ein ausgewogenes Modell mittlerer Größe für Chat und Texte.',
     needsCard: 18130,
     needsRam: 21297,
+    reader: 878_054_144,
   },
   // One shipped candidate of Strata (`pairs/candidates.toml`): a prepared pack of two files.
   'strata-swift-1-5-iq3-s': {
@@ -277,6 +293,7 @@ const CANDIDATES: Readonly<Record<string, Candidate>> = {
     needsRam: 63488,
     backend: 'strata',
     licence: 'other',
+    reader: 907_543_520,
   },
   // Three more Strata candidates of `pairs/candidates.toml`, with what they need by `judge::needs`.
   'strata-swift-1-5-iq3-xxs': {
@@ -293,6 +310,7 @@ const CANDIDATES: Readonly<Record<string, Candidate>> = {
     needsRam: 34714,
     backend: 'strata',
     licence: 'other',
+    reader: 907_543_520,
   },
   'strata-swift-1-5-iq2-xs': {
     label: 'Swift 1.5 IQ2_XS',
@@ -308,6 +326,7 @@ const CANDIDATES: Readonly<Record<string, Candidate>> = {
     needsRam: 27136,
     backend: 'strata',
     licence: 'other',
+    reader: 907_543_520,
   },
   'strata-unsloth-ud-iq4-xs': {
     label: 'Qwen3.8 Flash Next UD-IQ4_XS (Unsloth)',
@@ -323,6 +342,7 @@ const CANDIDATES: Readonly<Record<string, Candidate>> = {
     needsRam: 73984,
     backend: 'strata',
     licence: 'other',
+    reader: 907_543_008,
   },
 };
 
@@ -388,6 +408,12 @@ type Lead = 'best_balance' | 'best_but_slow' | 'only_fit';
 function wirePair(entry: Row, top: boolean, lead: Lead) {
   const fact = CANDIDATES[entry.id];
   if (fact === undefined) throw new Error(`the fixture has no candidate ${entry.id}`);
+  // A pair whose model reads images has its picture reader on, as the setup turns it on wherever it
+  // fits: its bytes are in the download, and in the figure of the card (or of the system memory) where
+  // the reader stands there for as long as the model runs. Strata's starts with the first picture and
+  // holds nothing between pictures, so its figures are the model's alone.
+  const reader = fact.reader ?? 0;
+  const readerMib = fact.backend === 'strata' ? 0 : Math.floor(reader / MIB);
   return {
     id: entry.id,
     label: fact.label,
@@ -412,13 +438,13 @@ function wirePair(entry: Row, top: boolean, lead: Lead) {
       kind: entry.kind,
       context: entry.context,
       ...(entry.context < CONTEXT ? { lowered_from: CONTEXT } : {}),
-      card_mib: entry.card,
-      ram_mib: entry.ram,
+      card_mib: entry.card === null || entry.kind === 'processor' ? entry.card : entry.card + readerMib,
+      ram_mib: entry.ram === null || entry.kind !== 'processor' ? entry.ram : entry.ram + readerMib,
       ...(entry.kind === 'processor' ? { gpu_layers: 0 } : {}),
     },
     speed: typeof entry.speed === 'string' ? { kind: 'estimated', class: entry.speed } : entry.speed,
-    download_bytes: fact.size,
-    download_seconds: Math.ceil((fact.size * 8) / (REFERENCE_MBIT * 1_000_000)),
+    download_bytes: fact.size + reader,
+    download_seconds: secondsOf(fact.size + reader),
     reference_mbit: REFERENCE_MBIT,
     setup: { kind: 'one_button' },
     ...(top ? { lead } : {}),
@@ -426,6 +452,7 @@ function wirePair(entry: Row, top: boolean, lead: Lead) {
     needs_card_mib: fact.needsCard,
     needs_ram_mib: fact.needsRam,
     basis: typeof entry.speed === 'string' ? 'estimated' : 'measured',
+    ...(fact.reader === undefined ? {} : { vision: { bytes: fact.reader, on: true, here: false } }),
   };
 }
 
@@ -707,6 +734,50 @@ function withUpgrade(lists: readonly PurposeList[], search: string): readonly Pu
   return lists.map((list, index) => (index === 0 ? { ...list, top: upgraded } : list));
 }
 
+const VISION_PAIRS = ['on', 'here', 'memory', 'room', 'disk'] as const;
+const VISION_COSTS = {
+  memory: { kind: 'lowers_memory', from: CONTEXT, to: CONTEXT / 2 },
+  room: { kind: 'no_room' },
+  disk: { kind: 'disk_short' },
+} as const;
+
+/**
+ * `pair` with its picture reader as `?pairvision=` says: on (the default: its bytes are in the
+ * download), already here (nothing to download for it), or off for a cost (its bytes are in neither
+ * the download nor the card's figure). A pair that reads no images stays as it is, and so does a Strata
+ * pair but for "already here": its reader holds no card memory between pictures, so the setup turns it
+ * on on every PC and there is no cost to name.
+ */
+function withReader(pair: Pair, kind: (typeof VISION_PAIRS)[number]): Pair {
+  const bytes = pair.vision?.bytes;
+  if (kind === 'on' || bytes === undefined || (pair.backend === 'strata' && kind !== 'here')) return pair;
+  const off = kind !== 'here';
+  const mib = Math.floor(bytes / MIB);
+  const { card_mib: card, ram_mib: ram } = pair.placement ?? { card_mib: null, ram_mib: null };
+  const placement = pair.placement === null || !off ? pair.placement : { ...pair.placement, card_mib: pair.placement.kind === 'processor' || card === null ? card : card - mib, ram_mib: pair.placement.kind === 'processor' && ram !== null ? ram - mib : ram };
+  return {
+    ...pair,
+    placement,
+    vision: { bytes, on: !off, here: kind === 'here', cost: off ? VISION_COSTS[kind] : null },
+    download_bytes: pair.download_bytes - bytes,
+    download_seconds: secondsOf(pair.download_bytes - bytes),
+  };
+}
+
+/** `lists` with the picture reader of every judged pair as `?pairvision=` asks for it; the default is on. */
+function withVision(lists: readonly PurposeList[], search: string): readonly PurposeList[] {
+  const asked = new URLSearchParams(search).get('pairvision');
+  const kind = VISION_PAIRS.find((name) => name === asked);
+  if (kind === undefined) return lists;
+  const read = (pair: Pair): Pair => withReader(pair, kind);
+  return lists.map((list) => ({
+    ...list,
+    top: list.top === null ? null : read(list.top),
+    alternatives: list.alternatives.map(read),
+    by_engine: list.by_engine?.map((entry) => ({ ...entry, top: read(entry.top), alternatives: entry.alternatives.map(read) })),
+  }));
+}
+
 /**
  * The snapshot as the library of that machine would report it: the lists of the scenario, and for
  * each pair the registered version of its engine when the snapshot has the engine in a catalog that is there.
@@ -722,7 +793,7 @@ export function withPairs(product: ProductSnapshot, search: string): ProductSnap
     ...product,
     pairs: {
       ...recommendation,
-      lists: withUpgrade(recommendation.lists, search).map((list) => ({
+      lists: withVision(withUpgrade(recommendation.lists, search), search).map((list) => ({
         ...list,
         top: list.top === null ? null : withEngine(list.top),
         alternatives: list.alternatives.map(withEngine),

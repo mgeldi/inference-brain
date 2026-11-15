@@ -169,7 +169,8 @@ for (const lang of ['en', 'de'] as const) {
         speed: '118.7 tokens/s · measured on one 31.8 GB graphics card and 93.6 GB of system memory, build 0.1.57 · cuda13',
         memory: '32K tokens',
         runsOn: '29.9 GB graphics card · 49.2 GB system memory',
-        download: '78.0 GB · about 1 h 52 min at 100 Mbit/s',
+        download: '78.8 GB · about 1 h 53 min at 100 Mbit/s',
+        images: 'Reads images (Vision) · picture reader 865.5 MB, in the download',
         engine: 'Strata · installs by itself',
         licence: 'The provider’s own licence',
         why: 'The best answers at a comfortable speed that fit this PC.',
@@ -184,7 +185,8 @@ for (const lang of ['en', 'de'] as const) {
         speed: '118,7 Tokens/s · Messung: eine Grafikkarte mit 31,8 GB und 93,6 GB Arbeitsspeicher, Build 0.1.57 · cuda13',
         memory: '32K Tokens',
         runsOn: '29,9 GB Grafikkarte · 49,2 GB Arbeitsspeicher',
-        download: '78,0 GB · etwa 1 Std. 52 Min. bei 100 Mbit/s',
+        download: '78,8 GB · etwa 1 Std. 53 Min. bei 100 Mbit/s',
+        images: 'Liest Bilder (Vision) · Bildleser 865,5 MB, im Download',
         engine: 'Strata · installiert sich selbst',
         licence: 'Eigene Lizenz des Anbieters',
         why: 'Die besten Antworten bei angenehmem Tempo, die auf diesen PC passen.',
@@ -283,7 +285,7 @@ test.describe('other machines', () => {
     ).toBeVisible();
     const top = cards(page).first();
     await expect(top).toContainText('Qwen3.5 4B');
-    await expect(fact(top, 'runsOn')).toContainText('Processor · 4.6 GB of 16 GB system memory');
+    await expect(fact(top, 'runsOn')).toContainText('Processor · 5.2 GB of 16 GB system memory');
     await expect(fact(top, 'speed')).toContainText('Smooth · estimated');
     await expect(tags(page)).toHaveText(['Recommended', 'Faster', 'Also a good fit']);
     // A slow pair says so; it is never hidden behind a number.
