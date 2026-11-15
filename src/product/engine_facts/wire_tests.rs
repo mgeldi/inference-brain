@@ -160,6 +160,7 @@ fn wire() -> Value {
             runtime_dir: Some(cuda_folder.clone()),
             source: None,
             integrity: None,
+            label: None,
         }],
         ..in_folder("llama-cpp-back", &cpu_folder)
     };

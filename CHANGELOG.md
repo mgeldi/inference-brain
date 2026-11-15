@@ -90,6 +90,8 @@ pin of `0.1.0`. Nothing below was run natively yet. Platforms and known issues a
 - "Update" after a roll back works: the pinned version's folder is the one the roll back kept, and
   the update was refused with "the folder of this version is in use". An install of a kept revision
   now returns to it as a roll back does (same folder, program and digests), without a download.
+- After a roll back the Engines row names the build it returned to: a kept revision keeps its name
+  ("0.1.59 (cuda13)" stood over version 0.1.57).
 
 ## 0.1.0 (unreleased draft)
 

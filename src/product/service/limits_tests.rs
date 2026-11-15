@@ -106,6 +106,7 @@ fn revision(version: &str, program: &Path) -> RuntimeRevision {
         runtime_dir: Some(PathBuf::from(format!("/runtimes/demo/{version}"))),
         source: Some(format!("source-{version}")),
         integrity: Some(format!("sha256:{version}")),
+        label: None,
     }
 }
 
@@ -536,4 +537,36 @@ fn a_program_is_found_by_its_executable_suffix_which_is_how_windows_names_nvidia
     let unix = locate_tools_with(&path, "");
     assert_eq!(path_of(&unix, "nvidia-smi"), None);
     assert_eq!(path_of(&unix, "python3"), Some(tmp.join("python3")));
+}
+
+#[test]
+fn a_rollback_shows_the_name_of_the_build_it_returns_to() {
+    // The Engines row read "0.1.59 (cuda13)" over version 0.1.57 after a roll back: the revision
+    // kept no name. It keeps it now; a revision from an older state file keeps the current name.
+    let tmp = TempDir::new("limits-rollback-label");
+    let old = tmp.write("old", "x");
+    let new = tmp.write("new", "x");
+    let mut kept = revision("0.1.57", &old);
+    kept.label = Some("Strata 0.1.57 (cuda13)".into());
+    let mut runtime = registration(RuntimeOwnership::Managed, "0.1.59", &new, vec![kept]);
+    runtime.label = "Strata 0.1.59 (cuda13)".into();
+
+    restore_previous_revision(&mut runtime).unwrap();
+    assert_eq!(runtime.label, "Strata 0.1.57 (cuda13)");
+    assert_eq!(
+        runtime.previous[0].label.as_deref(),
+        Some("Strata 0.1.59 (cuda13)")
+    );
+
+    restore_previous_revision(&mut runtime).unwrap();
+    assert_eq!(runtime.label, "Strata 0.1.59 (cuda13)");
+
+    let mut unnamed = registration(
+        RuntimeOwnership::Managed,
+        "2.0",
+        &new,
+        vec![revision("1.0", &old)],
+    );
+    restore_previous_revision(&mut unnamed).unwrap();
+    assert_eq!(unnamed.label, "demo runtime");
 }

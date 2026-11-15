@@ -330,6 +330,10 @@ pub struct RuntimeRevision {
     pub runtime_dir: Option<PathBuf>,
     pub source: Option<String>,
     pub integrity: Option<String>,
+    /// The name the build was registered under, so a roll back shows the build it returns to; `None`
+    /// in a state file written before the name was kept (the roll back then keeps the name it has).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub label: Option<String>,
 }
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct HardwareInventory {

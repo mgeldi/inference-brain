@@ -347,6 +347,7 @@ fn held_managed(id: &str, version: &str) -> RuntimeRegistration {
             runtime_dir: None,
             source: None,
             integrity: None,
+            label: None,
         }],
         ..runtime(id, version, RuntimeOwnership::Managed)
     }

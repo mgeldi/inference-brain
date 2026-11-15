@@ -583,6 +583,7 @@ fn revision_of(runtime: &RuntimeRegistration) -> RuntimeRevision {
         runtime_dir: runtime.runtime_dir.clone(),
         source: runtime.source.clone(),
         integrity: runtime.integrity.clone(),
+        label: Some(runtime.label.clone()),
     }
 }
 
@@ -606,6 +607,9 @@ pub(super) fn restore_previous_revision(
         });
     }
     runtime.previous.push(revision_of(runtime));
+    if let Some(label) = previous.label {
+        runtime.label = label;
+    }
     runtime.version = previous.version;
     runtime.program = previous.program;
     runtime.runtime_dir = previous.runtime_dir;

@@ -43,6 +43,7 @@ fn managed(service: &ProductService) -> RuntimeRegistration {
             runtime_dir: Some(before),
             source: Some("archive:llama-cpp/b1".to_owned()),
             integrity: None,
+            label: None,
         }],
     };
     service
