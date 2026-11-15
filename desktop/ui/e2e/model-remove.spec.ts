@@ -160,3 +160,24 @@ test('a removal the service refuses stays in the dialog with its words, and the 
   await expect(card(page, 'Borealis 27B')).toHaveCount(1);
   await expect(cards(page)).toHaveCount(8);
 });
+
+for (const lang of ['en', 'de'] as const) {
+  test(`the dialog says the picture reader goes with the model file, only for a row that names one (${lang})`, async ({ page }) => {
+    const words = WORDS[lang];
+    const said = lang === 'en' ? 'Its picture reader goes with it, unless another model uses it too.' : 'Sein Bildleser wird mit gelöscht, es sei denn, ein anderes Modell nutzt ihn ebenfalls.';
+    // The row of `vision=on` has its reader on this PC and names it.
+    await open(page, `scenario=ready&lang=${lang}&vision=on`);
+    await card(page, 'Aster 35B-A3B').getByRole('button', { name: words.menu('Aster 35B-A3B') }).click();
+    await page.getByRole('menuitem', { name: words.item }).click();
+    await expect(dialog(page).getByText(said)).toBeVisible();
+    expect(await overflow(page)).toBeLessThanOrEqual(0);
+    await settled(page);
+    await page.screenshot({ path: shotPath('model-remove', 'dialog-reader', `dark-${lang}`) });
+    await dialog(page).getByRole('button', { name: words.cancel, exact: true }).click();
+    // A row that names none has nothing to say of it.
+    await card(page, 'Dune Scout 17B-16E').getByRole('button', { name: words.menu('Dune Scout 17B-16E') }).click();
+    await page.getByRole('menuitem', { name: words.item }).click();
+    await expect(dialog(page).getByRole('checkbox')).toBeVisible();
+    await expect(dialog(page).getByText(said)).toHaveCount(0);
+  });
+}

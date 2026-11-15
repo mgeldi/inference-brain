@@ -251,7 +251,11 @@ export function useModelDetail(row: ModelRow): ModelDetail {
   const discard = useCallback(() => {
     setStaged(NOTHING_STAGED);
   }, []);
-  const apply = useApply(discard);
+  // What was applied is in the catalog now: everything staged goes, except an images switch that did not go through, which stays to be tried again.
+  const applied = useCallback((keepImages: boolean) => {
+    setStaged((before) => (keepImages ? { ...NOTHING_STAGED, vision: before.vision } : NOTHING_STAGED));
+  }, []);
+  const apply = useApply(applied);
   const clearPhase = apply.clear;
 
   // A memory staged by the slider (or a recipe) is the page's memory: what was being typed is done with.
@@ -277,10 +281,10 @@ export function useModelDetail(row: ModelRow): ModelDetail {
       const lift = launchDirty ? (shown?.lift_required ?? null) : null;
       const unset = staged.clearPreset ? PRESET_FIELDS : [];
       const fields = fieldsFor({ row, catalog: catalogRow, edits, lift, args: staged.args, unset, names: identity });
-      const images = staged.vision === null ? null : { on: staged.vision, ...(file === undefined ? {} : { file }), fetch: vision.fetch };
+      const images = staged.vision === null ? null : { on: staged.vision, ...(file === undefined ? {} : { file }), fetch: vision.fetch, looks: vision.looks };
       return apply.apply({ key, name: identity.nameShown, fields, restart: running && restarts, nameOnly: !restarts, vision: images });
     },
-    [apply, catalogRow, edits, held, identity, key, launchDirty, restarts, row, running, shown, staged.args, staged.clearPreset, staged.vision, vision.fetch],
+    [apply, catalogRow, edits, held, identity, key, launchDirty, restarts, row, running, shown, staged.args, staged.clearPreset, staged.vision, vision.fetch, vision.looks],
   );
 
   return {

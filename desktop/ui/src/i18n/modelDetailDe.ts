@@ -111,7 +111,7 @@ export const modelDetailDe: Catalog['modelDetail'] = {
     offDemand: 'Aus. Eingeschaltet startet der Bildleser mit dem ersten Bild und belegt sonst keinen GPU-Speicher.',
     offFetchDemand: 'Aus. Beim Einschalten wird der Bildleser geladen ({size}); er startet mit dem ersten Bild und belegt sonst keinen GPU-Speicher.',
     offFlag: 'Aus. Ob diese Modelldatei einen Bildleser enthält, ist hier nicht bekannt; ohne ihn startet das Modell mit Bildern womöglich nicht.',
-    notCapable: 'Dieses Modell liest keine Bilder.',
+    unknown: 'Diese Engine sagt nicht, ob der Bildleser an ist.',
     engineNone: 'Diese Engine liest keine Bilder.',
     absent: 'Kein Schalter: Diese Engine entscheidet anhand des Modells, ob sie Bilder liest.',
     refusal: {
@@ -264,6 +264,8 @@ export const modelDetailDe: Catalog['modelDetail'] = {
     nofit: 'Passt nicht auf die Grafikkarte.',
     nofitHow: 'Gedächtnis senken oder Teile in den Arbeitsspeicher legen.',
     fetchingReader: 'Bildleser wird geladen · {done} von {total}',
+    lookingForReader: 'Bildleser wird gesucht …',
+    visionPartly: 'Die übrigen Änderungen sind übernommen; Bilder wurden nicht umgeschaltet.',
     saveFailed: 'Die Einstellungen wurden nicht gespeichert: {words}',
     restartFailed: 'Gespeichert, aber der Neustart ist nicht erfolgt: {words}',
     noReason: 'der Hintergrunddienst nannte keinen Grund',

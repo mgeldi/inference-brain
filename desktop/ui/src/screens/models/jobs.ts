@@ -29,6 +29,9 @@ export interface Outcome {
    * document that is not its shape — a job of an older shell says less than this build reads.
    */
   readonly result: unknown;
+  /** How the ended job stood, for the caller that tells a cancel from a failure and a failed download from another failure; a rejection has neither. */
+  readonly status?: JobSnapshot['status'];
+  readonly stage?: JobSnapshot['stage'];
 }
 
 /**
@@ -61,7 +64,7 @@ export function useRunAction(): (action: ProductAction, started?: (job: JobId) =
         return { ok: false, words: wordsOfRejection(rejection), result: null };
       }
       started?.(id);
-      const outcomeOf = (job: JobSnapshot): Outcome => ({ ok: job.status === 'succeeded', words: wordsOfJob(job), result: job.result });
+      const outcomeOf = (job: JobSnapshot): Outcome => ({ ok: job.status === 'succeeded', words: wordsOfJob(job), result: job.result, status: job.status, stage: job.stage });
       // The job may already be over: the event that says so comes before the call returns.
       const known = store.getState().product?.jobs.find((job) => job.id === id);
       if (known !== undefined && SETTLED.includes(known.status)) return outcomeOf(known);

@@ -101,7 +101,9 @@ starts it, in that order.
   done stays done.
 - If the picture reader could not be fetched, the model is ready all the same: the setup says "The
   model is ready. The picture reader could not be fetched; “Understand images” on the model’s page
-  tries again." and shows what the tool said.
+  tries again." and shows what the tool said. It says the same when the setup left images off after
+  all because the disk no longer had room for the picture reader once the model was down. If the
+  draft layers (MTP) could not be set up either, the setup says both, each with what the tool said.
 - If the memory check stops the start because the model does not fit, the button is
   **"Lower the memory"**: it takes you to the memory step, where you choose a smaller memory
   (context).

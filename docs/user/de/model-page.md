@@ -98,11 +98,17 @@ Lässt sich kein Bildleser finden, sagt die Leiste „Für dieses Modell wurde k
 Die Projektor-Datei (mmproj-….gguf) wählen.“ und bietet **„Datei wählen…“** an: Die gewählte Datei
 wird genutzt und die Änderung noch einmal gesendet. Weitere Meldungen: „Dieser Strata-Installation
 fehlt das Bildleser-Programm (strata-vision). Strata unter Engines installieren, dann Bilder
-einschalten.“ und „Der Bildleser ließ sich nicht laden. Details stehen in den Logs.“
+einschalten.“ und, wenn der Download selbst scheiterte, „Der Bildleser ließ sich nicht laden. Details
+stehen in den Logs.“ Jeder andere Fehler sagt „Ein Fehler ist aufgetreten. Details stehen in den
+Logs.“ mit **„Logs öffnen“**; ein Abbruch sagt nichts und lässt die Änderung vorgemerkt. Ein
+Bildleser, der erst gefunden werden muss, zeigt „Bildleser wird gesucht …“, bis die Bytes zu kommen
+beginnen. Wurden mit dem Schalter andere Änderungen übernommen und scheiterte nur der Schalter,
+startet das Modell trotzdem mit ihnen neu, und die Leiste sagt „Die übrigen Änderungen sind
+übernommen; Bilder wurden nicht umgeschaltet.“ mit dem Grund; die Bilder-Änderung bleibt vorgemerkt
+und lässt sich erneut versuchen.
 
-Drei Fälle haben keinen Schalter, und die Zeile sagt, warum:
+Zwei Fälle haben keinen Schalter, und die Zeile sagt, warum:
 
-- „Dieses Modell liest keine Bilder.“
 - „Diese Engine liest keine Bilder.“ (PolyStrata)
 - „Kein Schalter: Diese Engine entscheidet anhand des Modells, ob sie Bilder liest.“ (vLLM, FreeToken, Edge0)
 

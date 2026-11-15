@@ -17,6 +17,8 @@ interface ApplyBarProps {
   readonly onApply: () => void;
   /** Picks the picture reader's file and applies again with it; the bar offers it when none was found. */
   readonly onChooseFile?: () => void;
+  /** Opens the logs; the bar offers it when the words of a failure send the reader there. */
+  readonly onOpenLogs?: () => void;
 }
 
 /**
@@ -42,7 +44,7 @@ function useScrollPadding(bar: RefObject<HTMLElement | null>): void {
   }, [bar]);
 }
 
-export function ApplyBar({ bar, dirty, canApply, onDiscard, onApply, onChooseFile }: ApplyBarProps) {
+export function ApplyBar({ bar, dirty, canApply, onDiscard, onApply, onChooseFile, onOpenLogs }: ApplyBarProps) {
   const { t } = useI18n();
   const region = useRef<HTMLDivElement>(null);
   useScrollPadding(region);
@@ -61,6 +63,7 @@ export function ApplyBar({ bar, dirty, canApply, onDiscard, onApply, onChooseFil
         </p>
         <div className="ml-auto flex flex-none items-center gap-1.5">
           {bar.chooseFile && onChooseFile !== undefined ? <Button onClick={onChooseFile}>{t('models.archived.choose')}</Button> : null}
+          {bar.openLogs && onOpenLogs !== undefined ? <Button onClick={onOpenLogs}>{t('banner.openLogs')}</Button> : null}
           {dirty ? (
             <Button variant="ghost" disabled={busy} onClick={onDiscard}>
               {t('modelDetail.bar.discard')}

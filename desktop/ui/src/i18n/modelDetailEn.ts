@@ -110,7 +110,7 @@ export const modelDetail = {
     offDemand: 'Off. Switched on, the picture reader starts with the first picture and holds no GPU memory otherwise.',
     offFetchDemand: 'Off. Switching on fetches the picture reader ({size}); it starts with the first picture and holds no GPU memory otherwise.',
     offFlag: 'Off. Whether this model file carries a picture reader is not known here; without one the model may not start with images on.',
-    notCapable: 'This model does not read images.',
+    unknown: 'This engine does not say whether the picture reader is on.',
     engineNone: 'This engine does not read images.',
     absent: 'No switch: this engine decides by the model whether it reads images.',
     refusal: {
@@ -263,6 +263,8 @@ export const modelDetail = {
     nofit: 'Does not fit on the GPU.',
     nofitHow: 'Lower the memory or move parts to system memory.',
     fetchingReader: 'Downloading the picture reader · {done} of {total}',
+    lookingForReader: 'Looking for the picture reader…',
+    visionPartly: 'The other changes are applied; images were not switched.',
     saveFailed: 'The settings were not saved: {words}',
     restartFailed: 'Saved, but the restart did not happen: {words}',
     noReason: 'the background service gave no reason',

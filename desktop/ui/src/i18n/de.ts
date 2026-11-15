@@ -405,6 +405,7 @@ export const de: Catalog = {
       deleteParts: 'Alle {count} Teile der Modelldatei auch löschen ({size})',
       deletePartsUnknown: 'Alle {count} Teile der Modelldatei auch löschen',
       deletePrepared: 'Der für die Engine vorbereitete Ordner wird mit gelöscht. Dateien anderer Modelle bleiben.',
+      deleteReader: 'Sein Bildleser wird mit gelöscht, es sei denn, ein anderes Modell nutzt ihn ebenfalls.',
       confirm: 'Entfernen',
       cancel: 'Abbrechen',
       close: 'Schließen',

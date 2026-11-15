@@ -406,6 +406,7 @@ export const en = {
       deleteParts: 'Also delete all {count} parts of the model file ({size})',
       deletePartsUnknown: 'Also delete all {count} parts of the model file',
       deletePrepared: 'The folder prepared for its engine goes with it. Files of other models stay.',
+      deleteReader: 'Its picture reader goes with it, unless another model uses it too.',
       confirm: 'Remove',
       cancel: 'Cancel',
       close: 'Close',

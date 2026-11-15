@@ -103,7 +103,10 @@ herunter, prüft es und startet es, in dieser Reihenfolge.
   es stehen blieb; was fertig ist, bleibt.
 - Ließ sich der Bildleser nicht laden, ist das Modell trotzdem bereit: Die Einrichtung sagt „Das
   Modell ist bereit. Der Bildleser ließ sich nicht laden; „Bilder verstehen“ auf der Modellseite
-  versucht es erneut.“ und zeigt die Meldung des Werkzeugs.
+  versucht es erneut.“ und zeigt die Meldung des Werkzeugs. Dasselbe sagt sie, wenn die Bilder am
+  Ende doch aus blieben, weil auf dem Datenträger nach dem Modell kein Platz mehr für den Bildleser
+  war. Ließen sich auch die Entwurfsschichten (MTP) nicht einrichten, sagt die Einrichtung beides,
+  jeweils mit der Meldung des Werkzeugs.
 - Hält die Speicherprüfung den Start an, weil das Modell nicht passt, heißt der Knopf
   **„Gedächtnis senken“**: Er führt zum Schritt „Gedächtnis und Tempo“, wo sich ein kleineres
   Gedächtnis (Kontext) wählen lässt.

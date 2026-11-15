@@ -58,6 +58,36 @@ export function catalogArgsOf(product: ProductSnapshot | null, key: string): rea
   return Array.isArray(args) ? args : [];
 }
 
+/** The picture reader a row names: its `mmproj` key, else the last raw `--mmproj` argument (`--mmproj=path` too). */
+function readerNamed(fields: Readonly<Record<string, unknown>>): string | null {
+  const key = fields.mmproj;
+  if (typeof key === 'string' && key !== '') return key;
+  const args = Array.isArray(fields.args) ? fields.args.filter((arg): arg is string => typeof arg === 'string') : [];
+  let named: string | null = null;
+  args.forEach((arg, at) => {
+    const [name = '', inline] = arg.split(/=(.*)/s);
+    if (name === '--mmproj' || name === '-mm') named = inline ?? args[at + 1] ?? named;
+  });
+  return named;
+}
+
+/** Whether `path` is one the product's own folder holds: relative (under it), or absolute and inside it. */
+function inside(path: string, folder: string): boolean {
+  const absolute = /^([A-Za-z]:)?[\\/]/.test(path);
+  const slashes = (text: string): string => text.replaceAll('\\', '/').replace(/\/+$/, '');
+  return !absolute || slashes(path).startsWith(`${slashes(folder)}/`);
+}
+
+/**
+ * Whether the model's picture reader goes with the model file: the row names one that lies in the
+ * models folder, and the service deletes it unless another row names it too (`remove_files.rs`).
+ */
+export function readerGoes(product: ProductSnapshot | null, key: string): boolean {
+  const row = product?.catalog.models.find((candidate) => candidate.key === key);
+  const named = row === undefined ? null : readerNamed(row.fields);
+  return named !== null && product !== null && inside(named, product.paths.models);
+}
+
 /** The action the dialog sends: the file only goes when the box is on and there is a file to offer. */
 export function removeAction(item: ModelItem, deleteFile: boolean): ProductAction {
   return { action: 'remove_model', key: item.key, delete_artifact: deleteFile && deletableFile(item) !== null };

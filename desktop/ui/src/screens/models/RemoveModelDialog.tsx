@@ -12,7 +12,7 @@ import { useAppState } from '../../app/AppContext';
 import { useI18n } from '../../i18n/react';
 import type { Outcome } from './jobs';
 import type { ModelItem } from './items';
-import { catalogArgsOf, deletableFile } from './remove';
+import { catalogArgsOf, deletableFile, readerGoes } from './remove';
 import { deleteFileText } from './words';
 
 interface RemoveModelDialogProps {
@@ -57,6 +57,7 @@ export function RemoveModelDialog({ item, onRemove, onClose, onCloseAutoFocus }:
           {file?.prepared === true ? (
             <span className="pl-6 text-xs text-fg-3">{t('models.remove.deletePrepared')}</span>
           ) : null}
+          {file !== null && readerGoes(product, item.key) ? <span className="pl-6 text-xs text-fg-3">{t('models.remove.deleteReader')}</span> : null}
           {refusal === null ? null : <FieldMessage tone="error">{refusal}</FieldMessage>}
         </DialogBody>
         <DialogFooter>

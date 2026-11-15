@@ -57,7 +57,7 @@ export function shownOf({ row, baseline, gated, reading, staged, offer = null, l
     contextIndex: shownContext === null ? null : indexOfStop(stops, shownContext),
     contextAvailability: availability(gated, KNOB.context),
     preset: staged.clearPreset ? null : (staged.preset ?? presetOf(reading, mtpHead)),
-    vision: visionOf(row.vision, offer, staged.vision),
+    vision: visionOf(row.vision, offer, staged.vision, row.backend_kind),
     thinking: staged.thinking === null ? thinkingReading(reading) : known(staged.thinking),
   };
 }

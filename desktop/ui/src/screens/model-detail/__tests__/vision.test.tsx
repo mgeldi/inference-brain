@@ -58,10 +58,9 @@ const TABLE: readonly Case[] = [
   { name: 'off, flag engine', reads: false, offer: offer('flag', true), line: 'description', on: false, size: null },
   { name: 'off, flag engine that cannot tell', reads: false, offer: offer('flag', null), line: 'offFlag', on: false, size: null },
   { name: 'on, flag engine', reads: true, offer: offer('flag', true), line: 'description', on: true, size: null },
-  { name: 'the model cannot', reads: false, offer: offer('projector', false), line: 'notCapable', on: null, size: null },
   { name: 'the engine cannot', reads: false, offer: offer('none', null), line: 'engineNone', on: null, size: null },
   { name: 'the engine decides', reads: null, offer: offer('own', null), line: 'absent', on: null, size: null },
-  { name: 'the service says nothing', reads: false, offer: null, line: 'absent', on: null, size: null },
+  { name: 'the service lists no offer for the row: live, with the neutral line', reads: false, offer: null, line: 'description', on: false, size: null },
   { name: 'a word of an engine this build does not know', reads: false, offer: offer('unknown', null), line: 'absent', on: null, size: null },
   { name: 'the launch does not resolve: off, and live', reads: null, offer: offer('projector', true, HERE), line: 'off', on: false, size: BYTES },
 ];
@@ -88,13 +87,13 @@ describe('the state table of the images row', () => {
     for (const reads of [true, false, null]) expect(visionOf(reads, offer('flag', true), null).hasSwitch).toBe(true);
   });
 
-  it('gives no switch to an engine that cannot, one that decides, and a model that cannot', () => {
+  it('gives no switch to an engine that cannot and one that decides', () => {
     for (const reads of [true, false, null]) {
       expect(visionOf(reads, offer('none', null), null).hasSwitch).toBe(false);
       expect(visionOf(reads, offer('own', null), null).hasSwitch).toBe(false);
     }
-    expect(visionOf(false, offer('projector', false), null).hasSwitch).toBe(false);
-    // A model that reads images now has a switch, whatever its facts say beside it.
+    // A model that is said to read none still has a switch: a template that names no image proves nothing, and "on" looks for a reader.
+    expect(visionOf(false, offer('projector', false), null).hasSwitch).toBe(true);
     expect(visionOf(true, offer('projector', false), null).hasSwitch).toBe(true);
   });
 
@@ -188,8 +187,7 @@ describe('the images row, in each state', () => {
     expect(draw(visionOf(false, offer('projector', true, TO_FETCH), null), 'en', true)).toMatch(SWITCH_OFF);
   });
 
-  it('draws nothing of a switch for the three that have none, and their words are the catalog’s', () => {
-    expect(textOf(draw(visionOf(false, offer('projector', false), null)))).toContain('This model does not read images.');
+  it('draws nothing of a switch for the two that have none, and their words are the catalog’s', () => {
     expect(textOf(draw(visionOf(false, offer('none', null), null)))).toContain('This engine does not read images.');
     expect(textOf(draw(visionOf(null, offer('own', null), null)))).toContain('No switch: this engine decides by the model whether it reads images.');
     expect(textOf(draw(visionOf(false, offer('own', null), null), 'de'))).toContain('Kein Schalter: Diese Engine entscheidet anhand des Modells, ob sie Bilder liest.');
@@ -261,7 +259,7 @@ describe('the bar of a staged images switch', () => {
   });
 
   it('tells a refusal in the page’s words, with the way out where there is one', () => {
-    const refused = (code: 'no_projector_found' | 'vision_encoder_missing' | null): ReturnType<typeof barOf> => barOf(en, { ...BAR, phase: { kind: 'vision-failed', code } });
+    const refused = (failure: 'no_projector_found' | 'vision_encoder_missing' | 'download'): ReturnType<typeof barOf> => barOf(en, { ...BAR, phase: { kind: 'vision-failed', failure, applied: false } });
     expect(refused('no_projector_found')).toMatchObject({
       tone: 'failed',
       rest: 'No picture reader was found for this model. Choose its projector file (mmproj-….gguf).',
@@ -272,9 +270,9 @@ describe('the bar of a staged images switch', () => {
       rest: 'This Strata install has no picture reader program (strata-vision). Install Strata under Engines, then switch images on.',
       chooseFile: false,
     });
-    expect(refused(null)).toMatchObject({ rest: 'Downloading the picture reader failed. Details are in the logs.', chooseFile: false });
-    expect(barOf(de, { ...BAR, phase: { kind: 'vision-failed', code: 'no_projector_found' } }).rest).toBe('Für dieses Modell wurde kein Bildleser gefunden. Die Projektor-Datei (mmproj-….gguf) wählen.');
-    expect(barOf(de, { ...BAR, phase: { kind: 'vision-failed', code: null } }).rest).toBe('Der Bildleser ließ sich nicht laden. Details stehen in den Logs.');
+    expect(refused('download')).toMatchObject({ rest: 'Downloading the picture reader failed. Details are in the logs.', chooseFile: false });
+    expect(barOf(de, { ...BAR, phase: { kind: 'vision-failed', failure: 'no_projector_found', applied: false } }).rest).toBe('Für dieses Modell wurde kein Bildleser gefunden. Die Projektor-Datei (mmproj-….gguf) wählen.');
+    expect(barOf(de, { ...BAR, phase: { kind: 'vision-failed', failure: 'download', applied: false } }).rest).toBe('Der Bildleser ließ sich nicht laden. Details stehen in den Logs.');
     expect(barOf(en, BAR).chooseFile).toBe(false);
   });
 });
@@ -300,14 +298,14 @@ async function play(
     return Promise.resolve(answers[action.action] ?? { ok: true, words: '', result: null });
   };
   const saved = await saveChanges(run, (held) => played.said.push(held), input);
-  return { ...played, saved };
+  return { ...played, saved: saved.kind === 'done' };
 }
 
 const FIELDS = { profile: { kv: { k: 'q8_0', v: 'q8_0' } } };
 
 describe('the apply: the edit, then the images switch', () => {
   it('sends the edit first and the switch after it', async () => {
-    const out = await play({ key: 'm', fields: FIELDS, vision: { on: true, fetch: null } });
+    const out = await play({ key: 'm', fields: FIELDS, vision: { on: true, fetch: null, looks: false } });
     expect(out.calls.map((call) => call.action)).toEqual(['edit_model', 'set_vision']);
     expect(out.calls[1]).toEqual({ action: 'set_vision', key: 'm', on: true });
     expect(out.said).toEqual([{ kind: 'saving' }]);
@@ -315,14 +313,14 @@ describe('the apply: the edit, then the images switch', () => {
   });
 
   it('sends no edit for a switch alone, and no switch for an edit alone', async () => {
-    const alone = await play({ key: 'm', fields: {}, vision: { on: false, fetch: null } });
+    const alone = await play({ key: 'm', fields: {}, vision: { on: false, fetch: null, looks: false } });
     expect(alone.calls).toEqual([{ action: 'set_vision', key: 'm', on: false }]);
     const edit = await play({ key: 'm', fields: FIELDS, vision: null });
     expect(edit.calls.map((call) => call.action)).toEqual(['edit_model']);
   });
 
   it('says the picture reader comes down while "on" fetches it, with the job once it is known', async () => {
-    const out = await play({ key: 'm', fields: {}, vision: { on: true, fetch: BYTES } });
+    const out = await play({ key: 'm', fields: {}, vision: { on: true, fetch: BYTES, looks: false } });
     expect(out.said).toEqual([
       { kind: 'saving' },
       { kind: 'fetching', job: null, total: BYTES },
@@ -332,32 +330,32 @@ describe('the apply: the edit, then the images switch', () => {
   });
 
   it('has no fetching phase for "off", even where a reader would be fetched', async () => {
-    const out = await play({ key: 'm', fields: {}, vision: { on: false, fetch: BYTES } });
+    const out = await play({ key: 'm', fields: {}, vision: { on: false, fetch: BYTES, looks: false } });
     expect(out.said).toEqual([{ kind: 'saving' }]);
   });
 
   it('sends the file the person chose along with the switch', async () => {
-    const out = await play({ key: 'm', fields: {}, vision: { on: true, file: '/models/mmproj-F16.gguf', fetch: null } });
+    const out = await play({ key: 'm', fields: {}, vision: { on: true, file: '/models/mmproj-F16.gguf', fetch: null, looks: false } });
     expect(out.calls).toEqual([{ action: 'set_vision', key: 'm', on: true, file: '/models/mmproj-F16.gguf' }]);
   });
 
   it('stops at an edit that is refused: the switch is not sent', async () => {
-    const out = await play({ key: 'm', fields: FIELDS, vision: { on: true, fetch: null } }, { edit_model: { ok: false, words: 'refused', result: null } });
+    const out = await play({ key: 'm', fields: FIELDS, vision: { on: true, fetch: null, looks: false } }, { edit_model: { ok: false, words: 'refused', result: null } });
     expect(out.calls.map((call) => call.action)).toEqual(['edit_model']);
     expect(out.said.at(-1)).toEqual({ kind: 'save-failed', words: 'refused' });
     expect(out.saved).toBe(false);
   });
 
-  it('names the refusal of the switch by its code, and any other failure by none', async () => {
+  it('names the refusal of the switch by its code, and any other failure as an error', async () => {
     const refusal = (code: string): Record<string, Outcome> => ({ set_vision: { ok: false, words: 'words', result: { error_code: code, model: 'm' } } });
-    const none = await play({ key: 'm', fields: {}, vision: { on: true, fetch: null } }, refusal('no_projector_found'));
-    expect(none.said.at(-1)).toEqual({ kind: 'vision-failed', code: 'no_projector_found' });
+    const none = await play({ key: 'm', fields: {}, vision: { on: true, fetch: null, looks: false } }, refusal('no_projector_found'));
+    expect(none.said.at(-1)).toEqual({ kind: 'vision-failed', failure: 'no_projector_found', applied: false });
     expect(none.saved).toBe(false);
-    const encoder = await play({ key: 'm', fields: {}, vision: { on: true, fetch: null } }, refusal('vision_encoder_missing'));
-    expect(encoder.said.at(-1)).toEqual({ kind: 'vision-failed', code: 'vision_encoder_missing' });
-    const other = await play({ key: 'm', fields: {}, vision: { on: true, fetch: null } }, { set_vision: { ok: false, words: 'checksum', result: null } });
-    expect(other.said.at(-1)).toEqual({ kind: 'vision-failed', code: null });
-    const unknown = await play({ key: 'm', fields: {}, vision: { on: true, fetch: null } }, refusal('something_new'));
-    expect(unknown.said.at(-1)).toEqual({ kind: 'vision-failed', code: null });
+    const encoder = await play({ key: 'm', fields: {}, vision: { on: true, fetch: null, looks: false } }, refusal('vision_encoder_missing'));
+    expect(encoder.said.at(-1)).toEqual({ kind: 'vision-failed', failure: 'vision_encoder_missing', applied: false });
+    const other = await play({ key: 'm', fields: {}, vision: { on: true, fetch: null, looks: false } }, { set_vision: { ok: false, words: 'checksum', result: null } });
+    expect(other.said.at(-1)).toEqual({ kind: 'vision-failed', failure: 'error', applied: false });
+    const unknown = await play({ key: 'm', fields: {}, vision: { on: true, fetch: null, looks: false } }, refusal('something_new'));
+    expect(unknown.said.at(-1)).toEqual({ kind: 'vision-failed', failure: 'error', applied: false });
   });
 });

@@ -39,13 +39,23 @@ export interface BarWords {
   readonly progress: number | null;
   /** The bar offers to choose the reader file: no picture reader was found. */
   readonly chooseFile: boolean;
+  /** The bar offers the logs: the words of a failure say that its details are there. */
+  readonly openLogs: boolean;
 }
 
 type Said = Pick<BarWords, 'tone' | 'glyph' | 'lead' | 'rest' | 'canApply'>;
 
-/** The refusal of the images switch in words: the page's own for a code it knows, else the general one. */
-function visionFailed(i18n: I18n, code: Extract<Phase, { kind: 'vision-failed' }>['code']): string {
-  return i18n.t(`modelDetail.vision.refusal.${code ?? 'failed'}`);
+type VisionFailedPhase = Extract<Phase, { kind: 'vision-failed' }>;
+
+/**
+ * The images switch that did not go through, in words: the page's own for a refusal it knows and for a
+ * failed download, the product's general words for any other failure, and, when the other changes were
+ * applied all the same, that they were.
+ */
+function visionFailed(i18n: I18n, phase: VisionFailedPhase): string {
+  const { t } = i18n;
+  const why = phase.failure === 'error' ? t('home.action.refused') : t(`modelDetail.vision.refusal.${phase.failure === 'download' ? 'failed' : phase.failure}`);
+  return phase.applied ? `${t('modelDetail.bar.visionPartly')} ${why}` : why;
 }
 
 function words(i18n: I18n, input: BarInput): Said {
@@ -55,10 +65,11 @@ function words(i18n: I18n, input: BarInput): Said {
     return { tone: 'failed', glyph: 'failed', lead: '', rest: t('modelDetail.bar.saveFailed', { words: phase.words === '' ? t('modelDetail.bar.noReason') : phase.words }), canApply: input.changes.length > 0 && !input.nofit && input.held !== true };
   }
   if (phase.kind === 'vision-failed') {
-    return { tone: 'failed', glyph: 'failed', lead: '', rest: visionFailed(i18n, phase.code), canApply: input.changes.length > 0 && !input.nofit && input.held !== true };
+    return { tone: 'failed', glyph: 'failed', lead: '', rest: visionFailed(i18n, phase), canApply: input.changes.length > 0 && !input.nofit && input.held !== true };
   }
   if (phase.kind === 'fetching') {
-    const reader = t('modelDetail.bar.fetchingReader', { done: bytesText(phase.done, i18n), total: bytesText(phase.total, i18n) });
+    // Until the job says how many bytes come, the reader is being looked for.
+    const reader = phase.total === null ? t('modelDetail.bar.lookingForReader') : t('modelDetail.bar.fetchingReader', { done: bytesText(phase.done, i18n), total: bytesText(phase.total, i18n) });
     return { tone: 'busy', glyph: 'loading', lead: input.changes.map((change) => changeText(i18n, change)).join(` ${MIDDLE_DOT} `), rest: reader, canApply: false };
   }
   if (phase.kind === 'restart-failed') {
@@ -92,6 +103,7 @@ export function barOf(i18n: I18n, input: BarInput): BarWords {
   const restarts = input.running && input.restarts !== false;
   const { phase } = input;
   const applyLabel = phase.kind === 'saving' || phase.kind === 'fetching' ? 'saving' : phase.kind === 'restarting' ? 'restarting' : restarts ? 'apply' : 'save';
-  const progress = phase.kind === 'fetching' && phase.total > 0 ? Math.min(100, (phase.done / phase.total) * 100) : null;
-  return { ...base, applyLabel, progress, chooseFile: phase.kind === 'vision-failed' && phase.code === 'no_projector_found' };
+  const progress = phase.kind === 'fetching' && phase.total !== null && phase.total > 0 ? Math.min(100, (phase.done / phase.total) * 100) : null;
+  const failed = phase.kind === 'vision-failed' ? phase.failure : null;
+  return { ...base, applyLabel, progress, chooseFile: failed === 'no_projector_found', openLogs: failed === 'error' || failed === 'download' };
 }

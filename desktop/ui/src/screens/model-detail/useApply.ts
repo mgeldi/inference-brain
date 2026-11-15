@@ -6,37 +6,31 @@
 // says so while the bytes come.
 import { useCallback, useMemo, useState } from 'react';
 
-import type { JobId, JsonValue } from '../../api';
+import type { JobId } from '../../api';
 import { useAppState, useStore } from '../../app/AppContext';
 import { useRunAction } from '../models/jobs';
-import { saveChanges, type VisionRefusal, type VisionStep } from './saveChanges';
 import { useStartModel } from '../preflight/PreflightProvider';
 import { DEFAULT_PRESET } from '../preflight/startFlow';
+import { applyChanges, type ApplyInput } from './applyChanges';
+import type { VisionFailure } from './saveChanges';
+
+export type { ApplyInput } from './applyChanges';
 
 export type Phase =
   | { readonly kind: 'idle' }
   | { readonly kind: 'saving' }
-  /** The picture reader comes down: `done` of `total` bytes. */
-  | { readonly kind: 'fetching'; readonly done: number; readonly total: number }
+  /** The picture reader is being looked for or comes down: `done` of `total` bytes, `total` `null` until the job says how many. */
+  | { readonly kind: 'fetching'; readonly done: number; readonly total: number | null }
   | { readonly kind: 'restarting' }
   /** The edit was refused: nothing was saved. */
   | { readonly kind: 'save-failed'; readonly words: string }
-  /** The images switch was refused (`code`; `null` for any other failure): the other settings are saved, and the switch stays staged. */
-  | { readonly kind: 'vision-failed'; readonly code: VisionRefusal | null }
+  /**
+   * The images switch did not go through, for `failure`; it stays staged. `applied`: the other changes
+   * were saved (and the model restarted with them, when it runs), and the bar says so.
+   */
+  | { readonly kind: 'vision-failed'; readonly failure: Exclude<VisionFailure, 'cancelled'>; readonly applied: boolean }
   /** The edit is saved and the restart was refused: the settings are in the catalog, the model runs the old ones. */
   | { readonly kind: 'restart-failed'; readonly words: string };
-
-export interface ApplyInput {
-  readonly key: string;
-  readonly name: string;
-  readonly fields: JsonValue;
-  /** Whether the model runs, so that the restart follows. */
-  readonly restart: boolean;
-  /** The save is a new name and nothing else: it is in use at once, so the toast says that and not "at the next start". */
-  readonly nameOnly?: boolean;
-  /** The images switch, which is sent after the edit; `null` leaves it as it is. */
-  readonly vision?: VisionStep | null;
-}
 
 export interface UseApply {
   readonly phase: Phase;
@@ -47,9 +41,10 @@ export interface UseApply {
 }
 
 /** What the page remembers of a phase: the picture reader's job, whose progress the store has. */
-export type Held = Exclude<Phase, { readonly kind: 'fetching' }> | { readonly kind: 'fetching'; readonly job: JobId | null; readonly total: number };
+export type Held = Exclude<Phase, { readonly kind: 'fetching' }> | { readonly kind: 'fetching'; readonly job: JobId | null; readonly total: number | null };
 
-export function useApply(onSaved: () => void): UseApply {
+/** `onSaved` is told what was staged is in the catalog now; `keepImages` leaves the images switch staged. */
+export function useApply(onSaved: (keepImages: boolean) => void): UseApply {
   const run = useRunAction();
   const start = useStartModel();
   const store = useStore();
@@ -60,45 +55,40 @@ export function useApply(onSaved: () => void): UseApply {
   const phase = useMemo((): Phase => {
     if (held.kind !== 'fetching') return held;
     const job = jobs?.find((candidate) => candidate.id === held.job);
-    return { kind: 'fetching', done: job?.downloaded_bytes ?? 0, total: job?.total_bytes ?? held.total };
+    // The job says how many bytes come once it has found the file; until then the size is what the page knew, or nothing.
+    const total = job?.total_bytes !== null && job?.total_bytes !== undefined && job.total_bytes > 0 ? job.total_bytes : held.total;
+    return { kind: 'fetching', done: job?.downloaded_bytes ?? 0, total };
   }, [held, jobs]);
 
   const apply = useCallback(
-    async ({ key, name, fields, restart, nameOnly = false, vision = null }: ApplyInput): Promise<boolean> => {
-      if (!(await saveChanges(run, setPhase, { key, fields, vision }))) return false;
-      // What was staged is in the catalog now: the page reads it back.
-      onSaved();
-      if (!restart) {
-        setPhase({ kind: 'idle' });
-        store.dispatch({
-          kind: 'toast',
-          toast: {
-            kind: 'good',
-            title: nameOnly ? 'modelDetail.applied.named' : 'modelDetail.applied.saved',
-            description: nameOnly ? 'modelDetail.applied.namedBody' : 'modelDetail.applied.savedBody',
-            values: { model: name },
+    (input: ApplyInput): Promise<boolean> =>
+      applyChanges(
+        {
+          run,
+          say: setPhase,
+          saved: onSaved,
+          restart: async (onStarted) => {
+            const restarted = await start({ kind: 'restart', model: input.key, preset, port: null, onStarted });
+            return restarted.kind === 'started' ? { started: true } : { started: false, words: restarted.words };
           },
-        });
-        return true;
-      }
-      setPhase({ kind: 'restarting' });
-      const applied = (): void => {
-        setPhase({ kind: 'idle' });
-        store.dispatch({
-          kind: 'toast',
-          toast: { kind: 'good', title: 'modelDetail.applied.title', description: 'modelDetail.applied.body', values: { model: name } },
-        });
-      };
-      // The memory check can refuse the restart with its figures: the settings are saved, and the modal
-      // decides how to start (its way out ends here too); until it does, the page says what happened.
-      const restarted = await start({ kind: 'restart', model: key, preset, port: null, onStarted: applied });
-      if (restarted.kind !== 'started') {
-        setPhase({ kind: 'restart-failed', words: restarted.words });
-        return false;
-      }
-      applied();
-      return true;
-    },
+          toast: (kind) => {
+            const name = input.name;
+            store.dispatch({
+              kind: 'toast',
+              toast:
+                kind === 'restarted'
+                  ? { kind: 'good', title: 'modelDetail.applied.title', description: 'modelDetail.applied.body', values: { model: name } }
+                  : {
+                      kind: 'good',
+                      title: kind === 'named' ? 'modelDetail.applied.named' : 'modelDetail.applied.saved',
+                      description: kind === 'named' ? 'modelDetail.applied.namedBody' : 'modelDetail.applied.savedBody',
+                      values: { model: name },
+                    },
+            });
+          },
+        },
+        input,
+      ),
     [run, start, store, onSaved, preset],
   );
 

@@ -167,6 +167,9 @@ function DetailPage({ row }: { readonly row: ModelRow }) {
         onChooseFile={() => {
           void chooseReader();
         }}
+        onOpenLogs={() => {
+          void api.shell.openLogs();
+        }}
       />
       {archive.asking === null ? null : (
         <ArchiveDialog

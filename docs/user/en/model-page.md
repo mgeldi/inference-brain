@@ -90,12 +90,16 @@ reader.
 If no picture reader can be found, the bar says "No picture reader was found for this model. Choose
 its projector file (mmproj-….gguf)." and offers **"Choose file…"**: the file you pick is used and
 the change is sent again. Other refusals: "This Strata install has no picture reader program
-(strata-vision). Install Strata under Engines, then switch images on." and "Downloading the picture
-reader failed. Details are in the logs."
+(strata-vision). Install Strata under Engines, then switch images on." and, when the download itself
+failed, "Downloading the picture reader failed. Details are in the logs." Any other failure says "An
+error occurred. Details are in the logs." with **"Open logs"**; a cancel says nothing and leaves the
+change staged. A reader that still has to be found shows "Looking for the picture reader…" until the
+bytes start to come. If other changes were applied with the switch and only the switch failed, the
+model restarts with them all the same, and the bar says "The other changes are applied; images were
+not switched." with the reason; the images change stays staged, to be tried again.
 
-Three cases have no switch, and the line says why:
+Two cases have no switch, and the line says why:
 
-- "This model does not read images."
 - "This engine does not read images." (PolyStrata)
 - "No switch: this engine decides by the model whether it reads images." (vLLM, FreeToken, Edge0)
 

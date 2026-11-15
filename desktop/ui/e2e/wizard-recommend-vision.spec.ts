@@ -148,3 +148,23 @@ test('the German words of that end', async ({ page }) => {
   await settled(page);
   await page.screenshot({ path: shotPath('wizard-vision', 'done', 'vision-failed-de') });
 });
+
+for (const lang of ['en', 'de'] as const) {
+  test(`a setup whose draft layers and picture reader both failed says both, each with what the tool said (${lang})`, async ({ page }) => {
+    await open(page, 'pairsetup=both-failed&pairvision=on', lang);
+    await primary(page).click();
+    const speedUp = lang === 'en' ? 'The speed-up (draft layers, MTP) could not be set up' : 'Die Beschleunigung (Entwurfsschichten, MTP) ließ sich nicht einrichten';
+    const reader = lang === 'en' ? 'The picture reader could not be fetched; “Understand images” on the model’s page tries again.' : 'Der Bildleser ließ sich nicht laden; „Bilder verstehen“ auf der Modellseite versucht es erneut.';
+    await expect(page.getByText(speedUp, { exact: false })).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByText(reader, { exact: false })).toBeVisible();
+    await expect(page.getByText(lang === 'en' ? 'What the tool said:' : 'Meldung des Werkzeugs:')).toHaveCount(2);
+    await expect(page.getByText('answered 503', { exact: false })).toBeVisible();
+    await expect(page.getByText('failed its checksum', { exact: false })).toBeVisible();
+    expect(await overflow(page)).toBeLessThanOrEqual(0);
+    await page.setViewportSize({ width: 800, height: 520 });
+    expect(await overflow(page)).toBeLessThanOrEqual(0);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await settled(page);
+    await page.screenshot({ path: shotPath('wizard-vision', 'done', `both-failed-${lang}`) });
+  });
+}

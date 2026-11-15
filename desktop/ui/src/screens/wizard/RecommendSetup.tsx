@@ -163,6 +163,12 @@ function Ended({ product, nav, view }: Props) {
   );
 }
 
+/** One optional step of a setup that failed: the sentence that says what it means, and the tool's own words. */
+interface Failure {
+  readonly sentence: 'wizard.recommend.done.optionalFailed' | 'wizard.recommend.done.visionFailed';
+  readonly words: string;
+}
+
 /**
  * The chain ended well. A started model goes straight on to the loading step, and nothing of this view is
  * drawn for the moment before it does; one that was not started (another runs) is said, under a heading
@@ -173,12 +179,15 @@ function Finished({ nav, job, setup }: { readonly nav: Nav; readonly job: JobSna
   const after = afterSuccess(setup);
   const went = useRef(false);
   const { chooseModel, go, setup: ledger } = nav;
-  // A setup that ended well but whose optional step failed (the draft layers, the picture reader) says
-  // so before it moves on: the model is ready, the extra is not, in the tool's own words, and the setup
-  // can be pressed again.
-  const optionalFailed = setup.optional_failed;
-  const failed = optionalFailed ?? setup.vision_failed;
-  const key = after.step === 'load' && failed === null ? after.key : null;
+  // A setup that ended well but whose optional steps failed (the draft layers, the picture reader) says
+  // so before it moves on: the model is ready, the extras are not, each in the tool's own words, and the
+  // setup can be pressed again. Both are said when both failed.
+  const failures: readonly Failure[] = [
+    ...(setup.optional_failed === null ? [] : [{ sentence: 'wizard.recommend.done.optionalFailed', words: setup.optional_failed } as const]),
+    ...(setup.vision_failed === null ? [] : [{ sentence: 'wizard.recommend.done.visionFailed', words: setup.vision_failed } as const]),
+  ];
+  const [first] = failures;
+  const key = after.step === 'load' && first === undefined ? after.key : null;
   // The setup ended well: its record goes, so no later start of the app calls it interrupted.
   useEffect(() => {
     forgetStarted();
@@ -206,16 +215,17 @@ function Finished({ nav, job, setup }: { readonly nav: Nav; readonly job: JobSna
         },
       }}
     >
-      {failed !== null ? (
+      {first !== undefined ? (
         <>
-          <StepHead
-            glyph={<StateGlyph name="ready" size={24} />}
-            title={t('wizard.recommend.done.title', { model: setup.label })}
-            lead={t(optionalFailed === null ? 'wizard.recommend.done.visionFailed' : 'wizard.recommend.done.optionalFailed')}
-          />
-          <Note lead={t('wizard.recommend.done.optionalWhy')}>
-            <span className="[overflow-wrap:anywhere]">{failed}</span>
-          </Note>
+          <StepHead glyph={<StateGlyph name="ready" size={24} />} title={t('wizard.recommend.done.title', { model: setup.label })} lead={t(first.sentence)} />
+          {failures.map((failure, index) => (
+            <div key={failure.sentence} className={index === 0 ? undefined : 'mt-5 grid gap-2.5'}>
+              {index === 0 ? null : <p className="m-0 max-w-[64ch] text-fg-2">{t(failure.sentence)}</p>}
+              <Note lead={t('wizard.recommend.done.optionalWhy')}>
+                <span className="[overflow-wrap:anywhere]">{failure.words}</span>
+              </Note>
+            </div>
+          ))}
         </>
       ) : key === null ? (
         <StepHead

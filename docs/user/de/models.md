@@ -48,8 +48,8 @@ dieser PC für das Modell gemessen hat; bis es gelaufen ist: „Noch nicht gemes
   - **Schneller machen (MTP nachladen · …)**: lädt die Entwurfsschichten eines Modells herunter, das
     welche hat (siehe [Glossar](glossary.md#mtp)).
   - **Entfernen…**: nimmt das Modell aus der Liste. Die Datei bleibt auf dem PC, außer „Modelldatei
-    auch löschen“ ist angehakt; dann geht auch der Bildleser des Modells mit, es sei denn, ein
-    anderes Modell nutzt ihn ebenfalls. Ein geladenes Modell muss erst entladen werden.
+    auch löschen“ ist angehakt; der Dialog sagt dann „Sein Bildleser wird mit gelöscht, es sei denn,
+    ein anderes Modell nutzt ihn ebenfalls.“ Ein geladenes Modell muss erst entladen werden.
   - **Archivieren…**: behält die Karte als Referenz (Einstellungen, Tempoverlauf) und löscht die
     Dateien des Modells, auch den für die Engine vorbereiteten Ordner (bei Strata). Eine archivierte Karte kommt mit „Erneut herunterladen“ oder „Datei
     wählen…“ zurück.

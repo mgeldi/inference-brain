@@ -4,9 +4,9 @@ import { overflow, ready, seriousViolations, sentCalls, settled, shotPath, slowC
 
 // The "Understand images (Vision)" row of the model page, in every state of its table. The fixture
 // makes the scenario's model (`aster-35b-a3b`, which does not run) one of them with `?vision=`:
-//   on  off  fetch  search  flag  flag-unknown  none  own  cannot  on-demand  off-demand  fetch-demand
+//   on  off  fetch  search  flag  flag-unknown  none  own  on-demand  off-demand  fetch-demand
 // (the last three have the reader Strata starts with the first picture, which holds no GPU memory otherwise)
-// and `?visionrefusal=no_projector_found|vision_encoder_missing|failed` makes "on" end in a refusal,
+// and `?visionrefusal=no_projector_found|vision_encoder_missing|failed|error|cancelled` makes the switch end in a refusal,
 // `?visionpace=hold` holds the fetch of the picture reader half way (`fixtureVision.ts`). The model
 // that runs (`strata-swift-1-5-iq3-s`) has the default of its engine: images off, the reader to fetch.
 // Screenshots go to target/desktop-shots/model-detail-vision/<name>.png.
@@ -69,7 +69,6 @@ const STATES: readonly State[] = [
   },
   { mode: 'none', on: null, en: 'This engine does not read images.', de: 'Diese Engine liest keine Bilder.' },
   { mode: 'own', on: null, en: 'No switch: this engine decides by the model whether it reads images.', de: 'Kein Schalter: Diese Engine entscheidet anhand des Modells, ob sie Bilder liest.' },
-  { mode: 'cannot', on: null, en: 'This model does not read images.', de: 'Dieses Modell liest keine Bilder.' },
 ];
 
 const vision = (page: Page): Locator => page.locator('#md-vision');
@@ -326,3 +325,91 @@ for (const lang of ['de', 'xx'] as const) {
     }
   });
 }
+
+test('any other failure says the product\'s general words with the logs, whether the switch was turned on or off', async ({ page }) => {
+  for (const mode of ['fetch', 'on']) {
+    await open(page, `vision=${mode}&visionrefusal=error`);
+    await switchOf(page).click();
+    await rested(page);
+    await bar(page).getByRole('button', { name: 'Save' }).click();
+    await expect(bar(page), mode).toContainText('An error occurred. Details are in the logs.');
+    await expect(bar(page), mode).not.toContainText('Downloading the picture reader failed');
+    await expect(bar(page).getByRole('button', { name: 'Open logs' }), mode).toBeVisible();
+    await expect(bar(page).getByRole('button', { name: 'Choose file…' }), mode).toHaveCount(0);
+  }
+  await open(page, 'vision=fetch&visionrefusal=error', 'de');
+  await switchOf(page).click();
+  await rested(page);
+  await bar(page).getByRole('button', { name: 'Speichern' }).click();
+  await expect(bar(page)).toContainText('Ein Fehler ist aufgetreten. Details stehen in den Logs.');
+  await expect(bar(page).getByRole('button', { name: 'Logs öffnen' })).toBeVisible();
+  expect(await overflow(page)).toBeLessThanOrEqual(0);
+  await settled(page);
+  await page.screenshot({ path: shotPath('model-detail-vision', 'page', 'error-de') });
+});
+
+test('a cancel says nothing: no sentence, and the change stays staged', async ({ page }) => {
+  await open(page, 'vision=fetch&visionrefusal=cancelled');
+  await switchOf(page).click();
+  await rested(page);
+  await bar(page).getByRole('button', { name: 'Save' }).click();
+  await expect(bar(page)).toContainText('Images on · fetches 865.5 MB');
+  await expect(bar(page).getByRole('alert')).toHaveCount(0);
+  await expect(bar(page)).not.toContainText('failed');
+  await expect(bar(page)).not.toContainText('error occurred');
+  await expect(switchOf(page)).toBeChecked();
+  await expect(bar(page).getByRole('button', { name: 'Save' })).toBeEnabled();
+});
+
+test('the edit that was saved is applied when only the switch fails: the bar says so, and the switch stays staged', async ({ page }) => {
+  // The model does not run, so the saved edit is for its next start; that a running model restarts with it is the unit test's (`visionFailures.test.tsx`).
+  await open(page, 'vision=search&visionrefusal=error');
+  await page.getByRole('slider').focus();
+  await page.keyboard.press('ArrowLeft');
+  await rested(page);
+  await switchOf(page).click();
+  await rested(page);
+  await expect(bar(page)).toContainText('Memory 256K → 200K');
+  await slowCalls(page, 0);
+  await bar(page).getByRole('button', { name: 'Save' }).click();
+  await expect(bar(page)).toContainText('The other changes are applied; images were not switched. An error occurred. Details are in the logs.');
+  await expect(bar(page).getByRole('alert')).toBeVisible();
+  // The memory was written; the images change is all that is left, and it can be tried again.
+  expect((await sentCalls(page)).map((call) => (call as { action: string }).action)).toEqual(['edit_model', 'set_vision']);
+  await expect(bar(page)).not.toContainText('Memory 256K → 200K');
+  await expect(switchOf(page)).toBeChecked();
+  await expect(page.locator('#md-context').locator('b').first()).toHaveText('200K');
+  await expect(bar(page).getByRole('button', { name: 'Discard' })).toBeVisible();
+  await expect(bar(page).getByRole('button', { name: 'Open logs' })).toBeVisible();
+  expect(await overflow(page)).toBeLessThanOrEqual(0);
+  await settled(page);
+  await page.screenshot({ path: shotPath('model-detail-vision', 'page', 'partly-applied-en') });
+});
+
+test('a reader that has to be looked for says so until bytes come, then shows how far they have', async ({ page }) => {
+  await open(page, 'vision=search&visionpace=look');
+  await switchOf(page).click();
+  await rested(page);
+  await bar(page).getByRole('button', { name: 'Save' }).click();
+  await expect(bar(page)).toContainText('Looking for the picture reader…');
+  await expect(bar(page).getByRole('progressbar')).toHaveCount(0);
+  expect(await overflow(page)).toBeLessThanOrEqual(0);
+  await settled(page);
+  await page.screenshot({ path: shotPath('model-detail-vision', 'page', 'looking-en') });
+  // Where the reader is found, its bytes come and the bar follows them to the end.
+  await open(page, 'vision=search');
+  await switchOf(page).click();
+  await rested(page);
+  await bar(page).getByRole('button', { name: 'Save' }).click();
+  await expect(bar(page).getByRole('progressbar')).toBeVisible({ timeout: 10_000 });
+  await expect(bar(page)).toContainText('Downloading the picture reader · ');
+  await expect(vision(page)).toContainText('Reads images in requests', { timeout: 20_000 });
+});
+
+test('the German words of the looking phase', async ({ page }) => {
+  await open(page, 'vision=search&visionpace=look', 'de');
+  await switchOf(page).click();
+  await rested(page);
+  await bar(page).getByRole('button', { name: 'Speichern' }).click();
+  await expect(bar(page)).toContainText('Bildleser wird gesucht …');
+});
