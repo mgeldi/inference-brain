@@ -41,6 +41,8 @@ function stepNumber(page: Page): Promise<number> {
 async function engineStep(page: Page, lang: 'en' | 'de'): Promise<void> {
   await page.goto(`/?scenario=empty&lang=${lang}#/wizard`);
   await ready(page);
+  // The wizard's code loads when the route opens: step 0 is "not there yet", and the window opens on step 2.
+  await expect.poll(() => stepNumber(page)).toBeGreaterThan(0);
   while ((await stepNumber(page)) < 2) {
     await primary(page).click();
     await page.waitForTimeout(50);

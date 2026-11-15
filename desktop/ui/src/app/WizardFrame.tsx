@@ -1,5 +1,6 @@
 // The frame of the setup wizard: no sidebar (the setup is a task of its own), a top bar with the
 // product and "Setup", and a way to put it off. The steps are the wizard's own (`screens/wizard`).
+import { Suspense, lazy } from 'react';
 import { useNavigate } from 'react-router';
 
 import { Button } from '../components/ui/Button';
@@ -7,11 +8,18 @@ import { InkMark } from '../components/ui/InkMark';
 import { PlainPill } from '../components/ui/Tag';
 import { SLASH_SEPARATOR } from '../lib/symbols';
 import { useI18n } from '../i18n/react';
-import { Wizard } from '../screens/wizard/Wizard';
 import { BRAND_NAME } from './brand';
 import { useStore } from './AppContext';
 import { Banner } from './Banner';
 import { HOME } from './routes';
+
+/** The steps are the same case as the lazy screens of `App.tsx`: the window's first paint is the shell,
+ * and the wizard's own code (about 42 KiB gzip, with the code only it and the model page share) loads when
+ * `/wizard` opens, which keeps the first paint inside the initial-JavaScript budget (`tools/audit-config.json`). */
+const Wizard = lazy(async () => {
+  const module = await import('../screens/wizard/Wizard');
+  return { default: module.Wizard };
+});
 
 const SAMPLE_DATA = import.meta.env.VITE_IB_API === 'fixture';
 
@@ -55,7 +63,9 @@ export function WizardFrame() {
         </header>
         <Banner inWizard />
         <main id="main" className="min-h-0 flex-1 overflow-hidden">
-          <Wizard />
+          <Suspense fallback={null}>
+            <Wizard />
+          </Suspense>
         </main>
       </div>
     </div>
