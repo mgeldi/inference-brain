@@ -6,12 +6,25 @@ release notes say so.
 
 ## 0.2.0-beta.1 (unreleased candidate, build B)
 
-Build A (`0.1.0`) with three engines on newer pins: Strata, PolyStrata and vLLM (Windows). An engine
-kept its new pin only after its native acceptance on Windows (RTX 5090, 2026-11-15); llama.cpp did not
-and stays on `b11960` (below). Platforms and known issues as in `0.1.0`.
+Build A (`0.1.0`) with four engines on newer pins: llama.cpp, Strata, PolyStrata and vLLM (Windows),
+each run natively on Windows (RTX 5090, 2026-11-15). llama.cpp `b12359` decoded 3.2 % slower than
+`b11960` there and is kept by the maintainer's decision (below). Platforms and known issues as in
+`0.1.0`.
 
 ### Build B candidate: engine upgrades (after build A, not yet accepted)
 
+- llama.cpp moves from `b11960` (v0.8.0, CUDA 13.4) to `b12359` (v1.0.0, CUDA 13.5), on Linux and
+  Windows; digests and sizes from the release, the Windows archives listed and hashed. A CUDA 13.4
+  install of `b11960` keeps its reading and its rows; "Update" installs `b12359` beside it, and
+  "Roll back to b11960" returns to the kept build.
+- The Windows CUDA build of llama.cpp needs an NVIDIA driver of branch R620 or newer (it was R615).
+  An older driver gets the Vulkan build, and the plan says to update the driver; an installed CUDA
+  13.4 build keeps running. On Linux the CUDA 13 build needs the CUDA 13.5 libraries.
+- The shipped llama.cpp figures (measured on `b11960`) now show as figures of another build.
+- Measured on the RTX 5090 (gpt-oss 20B, 15 streamed prompts, client clock, ten interleaved passes):
+  `b12359` 347.7 to 350.8 tok/s against 360.0 to 361.5 for `b11960`, 3.2 % slower; card memory, RAM
+  and every functional check the same. Kept by the maintainer's decision. The product's start options
+  (for example the automatic placement of experts in system memory) were not tuned for 1.0.0.
 - llama.cpp's removed `--no-mmap`, `--mmap`, `--mlock` and `--direct-io` are refused in a row, a
   preset or a request with the `--load-mode` value that replaces them, before anything is stopped;
   `--defrag-thold` is left out with a note. The raw-argument field no longer suggests `--no-mmap`.
