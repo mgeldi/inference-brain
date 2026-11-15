@@ -84,6 +84,9 @@ pin of `0.1.0`. Nothing below was run natively yet. Platforms and known issues a
 
 ### Fixes from build B's native acceptance
 
+- llama.cpp stays on `b11960`. `b12359` (v1.0.0, CUDA 13.5) decoded gpt-oss 20B at 347.7 to 350.8
+  tok/s against 360.0 to 361.5 for `b11960` on the same RTX 5090 the same night (five passes each,
+  15 prompts, client clock): 3.2 % slower, beyond the old build's spread, so its pin was reverted.
 - "Update" after a roll back works: the pinned version's folder is the one the roll back kept, and
   the update was refused with "the folder of this version is in use". An install of a kept revision
   now returns to it as a roll back does (same folder, program and digests), without a download.
