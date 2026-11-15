@@ -18,6 +18,7 @@ pub(super) fn pair(world: &World<'_>, offer: &Offer) -> Pair {
         card_mib: None,
         ram_mib: None,
         gpu_layers: None,
+        low_ram: false,
     });
     pair
 }

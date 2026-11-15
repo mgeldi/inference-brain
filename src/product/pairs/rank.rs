@@ -316,10 +316,12 @@ fn judge_one(world: &World<'_>, index: usize, offer: &Offer) -> Option<Scored> {
         Some((placement, rate.shown)),
     );
     pair.cautions = cautions;
-    pair.basis = match (measured, stated.is_empty()) {
+    // A statement labelled `estimated` orders the list, and the pair it backs reads as estimated.
+    let maintainers = stated.iter().any(|statement| statement.maintainer);
+    pair.basis = match (measured, maintainers) {
         (true, _) => PickBasis::Measured,
-        (false, false) => PickBasis::Curated,
-        (false, true) => PickBasis::Estimated,
+        (false, true) => PickBasis::Curated,
+        (false, false) => PickBasis::Estimated,
     };
     Some(Scored {
         legacy: offer.curation.standing == Standing::Legacy,
@@ -514,13 +516,18 @@ fn answers_slowly(top: &Scored) -> bool {
 /// the top's repository may be one; a statement is made against its engine's pick, so a pair of
 /// another engine takes a role by its merit alone), then the first pair per role no stated pair
 /// holds, in the order of the roles, then the best of the rest, each from a repository not yet
-/// shown.
+/// shown. A statement of a smaller class also holds on a larger PC (a ladder), so a stated `quality`
+/// is given only where the pair's answers are not weaker than the top's: on a 24 GB card with 64 GiB
+/// IQ3_S leads, and IQ3_XXS, the better answers beside IQ2_XS on 48 GiB, is no better than it.
 fn alternatives(top: &Scored, mut rest: Vec<Scored>) -> Vec<Pair> {
     let mut chosen: Vec<Pair> = Vec::new();
     for (stated, role) in STATED_ROLES {
         let best = (0..rest.len())
             .filter(|at| rest[*at].pair.backend == top.pair.backend)
             .filter(|at| rest[*at].class(stated).is_some())
+            .filter(|at| {
+                role != PairRole::BetterAnswers || rest[*at].pair.quality >= top.pair.quality
+            })
             .min_by(|a, b| rest[*b].class(stated).cmp(&rest[*a].class(stated)));
         take(&mut rest, best, role, &mut chosen);
     }

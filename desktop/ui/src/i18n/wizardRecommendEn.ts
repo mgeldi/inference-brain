@@ -68,6 +68,7 @@ export const recommend = {
   runsOn: {
     card: 'Graphics card · {used} of {card}',
     processor: 'Processor · {used} of {ram} system memory',
+    lowRam: 'Low-memory mode: what neither the graphics card nor the system memory holds, the model reads from the SSD while it answers, which can slow it down.',
   },
   memory: {
     tokens: '{tokens} tokens',

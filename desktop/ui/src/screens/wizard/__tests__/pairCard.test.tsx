@@ -121,3 +121,17 @@ describe('the commit caution beside a card', () => {
     expect(chosen).toContain('data-caution');
   });
 });
+
+describe('the low-RAM mode', () => {
+  const placement = { kind: 'experts_in_memory', context: 32768, lowered_from: null, card_mib: 21000, ram_mib: 24000, gpu_layers: null } as const;
+  it('is said in one sentence where the pair reads part of the model from the SSD', () => {
+    const low: Pair = { ...base, placement: { ...placement, low_ram: true } };
+    expect(html(low, true)).toContain('data-fact="lowRam"');
+    expect(html(low, true)).toContain('from the SSD');
+    expect(html(low, true, 'de')).toContain('von der SSD');
+  });
+  it('is not said for a pair that holds its experts in memory', () => {
+    expect(html({ ...base, placement: { ...placement } }, true)).not.toContain('data-fact="lowRam"');
+    expect(html({ ...base, placement: { ...placement, low_ram: false } }, true)).not.toContain('data-fact="lowRam"');
+  });
+});

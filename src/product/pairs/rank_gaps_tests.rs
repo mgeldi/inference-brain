@@ -24,6 +24,7 @@ fn statement(role: CuratedRole, card_mib: u64, ram_mib: u64) -> Curated {
         card_mib,
         ram_mib,
         stated_on: "2026-11-11".to_owned(),
+        maintainer: true,
     }
 }
 

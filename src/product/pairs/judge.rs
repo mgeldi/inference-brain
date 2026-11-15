@@ -236,6 +236,7 @@ fn placement(
         card_mib,
         ram_mib,
         gpu_layers: (kind == PlacementKind::Processor).then_some(PROCESSOR_GPU_LAYERS),
+        low_ram: false,
     }
 }
 
@@ -289,13 +290,16 @@ fn with_experts(offer: &Offer, kv: KvSize, pools: &Pools, card: u64) -> Option<P
             let on_card = prepared_card_mib(offer, pools, card, context).unwrap_or(card_part);
             let in_ram = prepared_ram_mib(offer, pools, card, context)
                 .unwrap_or_else(|| expert_mib.saturating_add(engine_host_mib(offer)));
-            placement(
-                PlacementKind::ExpertsInMemory,
-                offer,
-                context,
-                Some(on_card),
-                Some(in_ram),
-            )
+            Placement {
+                low_ram: low_ram_applies(offer, pools),
+                ..placement(
+                    PlacementKind::ExpertsInMemory,
+                    offer,
+                    context,
+                    Some(on_card),
+                    Some(in_ram),
+                )
+            }
         })
     })
 }

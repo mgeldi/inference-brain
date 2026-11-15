@@ -67,6 +67,7 @@ export const recommendDe: Catalog['wizard']['recommend'] = {
   runsOn: {
     card: 'Grafikkarte · {used} von {card}',
     processor: 'Prozessor · {used} von {ram} Arbeitsspeicher',
+    lowRam: 'Sparmodus für den Arbeitsspeicher: Was weder Grafikkarte noch Arbeitsspeicher halten, liest das Modell beim Antworten von der SSD; das kann es bremsen.',
   },
   memory: {
     tokens: '{tokens} Tokens',

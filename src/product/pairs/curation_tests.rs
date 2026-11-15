@@ -75,20 +75,13 @@ fn a_candidate_that_states_nothing_has_the_default_statements_and_so_has_every_u
                 Curation {
                     standing: Standing::Current,
                     leads: Leads::WhereBacked,
-                    curated: vec![
-                        Curated {
-                            role: CuratedRole::Balanced,
-                            card_mib: 23_000,
-                            ram_mib: 60_000,
-                            stated_on: "2026-11-11".to_owned(),
-                        },
-                        Curated {
-                            role: CuratedRole::Quality,
-                            card_mib: 23_000,
-                            ram_mib: 46_000,
-                            stated_on: "2026-11-14".to_owned(),
-                        },
-                    ],
+                    curated: vec![Curated {
+                        role: CuratedRole::Balanced,
+                        card_mib: 23_000,
+                        ram_mib: 60_000,
+                        stated_on: "2026-11-11".to_owned(),
+                        maintainer: true,
+                    },],
                 }
             ),
             "strata-swift-1-5-iq3-xxs" | "strata-unsloth-ud-iq4-xs" => {
@@ -102,14 +95,17 @@ fn a_candidate_that_states_nothing_has_the_default_statements_and_so_has_every_u
                     card_mib: 32_000,
                     ram_mib: 90_000,
                     stated_on: "2026-11-12".to_owned(),
+                    maintainer: true,
                 }];
-                // IQ3_XXS is also the balanced pick of a 24 GB card with about 48 GiB.
+                // IQ3_XXS is also the better answers of a 24 GB card with about 48 GiB, an order the
+                // maintainer agreed to and has not stated as his own: labelled estimated.
                 if offer.id.ends_with("xxs") {
                     curated.push(Curated {
-                        role: CuratedRole::Balanced,
+                        role: CuratedRole::Quality,
                         card_mib: 23_000,
                         ram_mib: 46_000,
                         stated_on: "2026-11-14".to_owned(),
+                        maintainer: false,
                     });
                 }
                 assert_eq!(
@@ -127,10 +123,11 @@ fn a_candidate_that_states_nothing_has_the_default_statements_and_so_has_every_u
                     standing: Standing::Current,
                     leads: Leads::WhereBacked,
                     curated: vec![Curated {
-                        role: CuratedRole::Speed,
+                        role: CuratedRole::Balanced,
                         card_mib: 23_000,
                         ram_mib: 46_000,
                         stated_on: "2026-11-14".to_owned(),
+                        maintainer: false,
                     }],
                 }
             ),
@@ -161,6 +158,7 @@ fn every_statement_parses_into_the_offer() {
             card_mib: 32_000,
             ram_mib: 90_000,
             stated_on: "2026-11-11".to_owned(),
+            maintainer: true,
         }
     );
     assert_eq!(curation.curated[1].role, CuratedRole::Speed);
@@ -365,6 +363,7 @@ fn only_a_balanced_statement_puts_a_pick_ahead_of_the_score_for_the_top() {
             card_mib: 32_000,
             ram_mib: 90_000,
             stated_on: "2026-11-11".to_owned(),
+            maintainer: true,
         }];
         assert_eq!(top_of(&offers), top, "{role:?}");
     }
@@ -707,6 +706,7 @@ fn top_with_tight_pack(role: Option<CuratedRole>) -> String {
             card_mib: 32_000,
             ram_mib: 90_000,
             stated_on: "2026-11-11".to_owned(),
+            maintainer: true,
         })
         .into_iter()
         .collect();
@@ -732,4 +732,35 @@ fn a_cautioned_pair_with_only_a_speed_or_quality_statement_is_still_demoted() {
         top_with_tight_pack(Some(CuratedRole::Balanced)),
         "example-prepared"
     );
+}
+
+const ESTIMATED_32: &str = r#"
+[[candidate.curated]]
+role = "balanced"
+card_mib = 30000
+ram_mib = 60000
+stated_on = "2026-11-14"
+label = "estimated"
+"#;
+
+/// An order the maintainer agreed to but has not stated as his own judgement of the class leads as
+/// stated and reads as estimated, never as his recommendation (the 24 GB picks, 2026-11-14).
+#[test]
+fn a_statement_labelled_estimated_leads_as_stated_and_reads_as_estimated() {
+    let offers = pair_of_two("leads = \"where_backed\"", ESTIMATED_32);
+    assert!(!offers[0].curation.curated[0].maintainer);
+    let fixture = Fixture::new(Some(32), 64);
+    let refs = offers.iter().collect::<Vec<_>>();
+    let top = recommend(&fixture.world(), &refs)
+        .lists
+        .remove(0)
+        .top
+        .expect("a top");
+    assert_eq!(top.id, "example-a");
+    assert_eq!(top.basis, PickBasis::Estimated);
+    // No label is the maintainer's own statement; another word is refused with the words it takes.
+    assert!(pair_of_two("", CURATED_32)[0].curation.curated[0].maintainer);
+    let words = refusal("", &ESTIMATED_32.replace("\"estimated\"", "\"agent\""));
+    assert!(words.contains("curated[0].label = \"agent\""), "{words}");
+    assert!(words.contains("maintainer, estimated"), "{words}");
 }

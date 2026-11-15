@@ -69,6 +69,11 @@ pub(crate) struct CandidateCurated {
     pub(crate) ram_mib: u64,
     /// `YYYY-MM-DD`.
     pub(crate) stated_on: String,
+    /// How the window labels a pair the statement backs: `maintainer` (the default, "the
+    /// maintainer's recommendation") or `estimated`, for a statement the maintainer agreed to as
+    /// an order but has not given as his own judgement of the class yet.
+    #[serde(default)]
+    pub(crate) label: Option<String>,
 }
 
 /// One further file of the model, with the hub's facts about it.

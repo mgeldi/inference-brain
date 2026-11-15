@@ -63,9 +63,9 @@ with a warning (see below).
 | --- | --- |
 | Answers | How good the answers are, as the maintainer ranks the models: Basic, Good, Strong, Very strong. |
 | Answer speed | How fast the answer is written, in tokens per second (a token is about three quarters of a word). See below. |
-| Basis | What the speed rests on: "Measured on the same hardware", "Maintainer's recommendation" or "Estimated". |
+| Basis | What the speed rests on: "Measured on the same hardware", "Maintainer's recommendation" or "Estimated". Nothing is measured yet for a 24 GB card with about 48 GB of system memory; the order there (Swift IQ2_XS on top, IQ3_XXS as "Better answers") reads "Estimated". |
 | Memory (context) | How much text the model keeps in view, in tokens. "lowered from … to fit" means the setup chose less so that it fits your card. |
-| Runs on | "Graphics card · X of Y" when it fits the card, "Processor · X of Y system memory" when it runs on the processor. |
+| Runs on | "Graphics card · X of Y" when it fits the card, "Processor · X of Y system memory" when it runs on the processor. "Low-memory mode" means part of the model is read from the SSD while it answers, which can slow it down. |
 | Download | How much is downloaded and about how long it takes. "None · the model is on this PC" when it is already here. |
 | Engine | The engine and whether it "installs by itself" or is already installed. |
 | Licence | The licence the model's author states. Read it before you use the model. |

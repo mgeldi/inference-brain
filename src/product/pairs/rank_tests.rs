@@ -142,10 +142,11 @@ fn a_24_gib_card_shows_three_alternatives_by_their_roles() {
             .map(|pair| (pair.id.as_str(), pair.role))
             .collect::<Vec<_>>(),
         [
-            // The maintainer's faster pick of the class, another quantisation of the top's file.
-            ("strata-swift-1-5-iq2-xs", PairRole::Faster),
-            ("qwen3.6-35b-a3b-iq4-xs", PairRole::SmallerDownload),
-            ("gpt-oss-20b", PairRole::AlsoGood),
+            // No stated role holds here: the better answers of a smaller class (IQ3_XXS beside IQ2_XS
+            // on 48 GiB) are no better than this top.
+            ("qwen3.6-35b-a3b-iq4-xs", PairRole::Faster),
+            ("gpt-oss-20b", PairRole::SmallerDownload),
+            ("mistral-small-3.2-24b", PairRole::AlsoGood),
         ]
     );
     // The legacy Qwen3 pairs are left out while current pairs fit. Swift keeps the experts in
@@ -155,7 +156,7 @@ fn a_24_gib_card_shows_three_alternatives_by_their_roles() {
         (placement.kind, placement.context, placement.lowered_from),
         (PlacementKind::ExpertsInMemory, 32_768, None)
     );
-    // Only the top has a lead, and no repository shows twice but the top's stated faster quantisation.
+    // Only the top has a lead, and no repository shows twice.
     assert!(general.alternatives.iter().all(|pair| pair.lead.is_none()));
     let mut repos = general
         .alternatives
@@ -165,7 +166,7 @@ fn a_24_gib_card_shows_three_alternatives_by_their_roles() {
         .collect::<Vec<_>>();
     repos.sort_unstable();
     repos.dedup();
-    assert_eq!(repos.len(), 3);
+    assert_eq!(repos.len(), 4);
 }
 
 #[test]

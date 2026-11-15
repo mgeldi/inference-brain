@@ -90,6 +90,11 @@ function Chosen(props: { readonly pair: Pair; readonly machine: PairMachine | nu
           <span data-fact="runsOn" className="text-xs text-fg-2">
             {label}
           </span>
+          {pair.placement?.low_ram === true ? (
+            <span data-fact="lowRam" className="text-xs text-fg-2">
+              {i18n.t('wizard.recommend.runsOn.lowRam')}
+            </span>
+          ) : null}
         </span>
       )}
       <Facts facts={factsOf({ ...props, i18n })} />

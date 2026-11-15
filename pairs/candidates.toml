@@ -661,8 +661,8 @@ expert_used_count = 8
 [[candidate]]
 id = "strata-swift-1-5-iq3-s"
 label = "Swift 1.5 IQ3_S"
-summary = "Swift 1.5 with its draft layers (MTP, 5.2 GB more): 210-250 tokens/s in long answers on an RTX 5090, 150-165 without. Swift Open License 1.0 (commercial use only up to 1 million USD annual revenue); base model: Qwen Community License."
-summary_de = "Swift 1.5 mit Entwurfsschichten (MTP, 5,2 GB mehr): 210-250 Token/s bei langen Antworten auf einer RTX 5090, ohne 150-165. Swift Open License 1.0 (kommerziell nur bis 1 Mio. USD Jahresumsatz); Basismodell: Qwen Community License."
+summary = "Swift 1.5 with its draft layers (MTP, 5.2 GB more), which make long answers faster. Swift Open License 1.0 (commercial use only up to 1 million USD annual revenue); base model: Qwen Community License."
+summary_de = "Swift 1.5 mit Entwurfsschichten (MTP, 5,2 GB mehr), die lange Antworten schneller machen. Swift Open License 1.0 (kommerziell nur bis 1 Mio. USD Jahresumsatz); Basismodell: Qwen Community License."
 backend = "strata"
 quality = "very_strong"
 leads = "where_backed"
@@ -756,14 +756,6 @@ card_mib = 23000
 ram_mib = 60000
 stated_on = "2026-11-11"
 
-# On a 24 GB card with about 48 GiB of RAM IQ3_XXS leads (see there) and IQ3_S, upstream's own tier
-# pick, is the better-answers choice in its low-RAM mode.
-[[candidate.curated]]
-role = "quality"
-card_mib = 23000
-ram_mib = 46000
-stated_on = "2026-11-14"
-
 [candidate.floor]
 ram_mib = 63488
 memory_mib = 68608
@@ -775,17 +767,20 @@ memory_mib = 68608
 # 10 GB of room: 42.3 GiB); card and RAM together stay at the IQ3_S tier (62 + 5 GiB). Measured
 # 2026-11-14 on the RTX 5090 with the card emulated as 24 GB (`--vram-reserve-mib 10090`) and the
 # RAM held to about 31 GiB available: 51 to 57 tokens/s in 1000-token answers at temperature 0,
-# with about 30 GB read from the SSD per answer; IQ3_XXS is the steadier pick there.
+# with about 30 GB read from the SSD per answer; IQ3_XXS is the steadier pick there. So the PC must
+# have that resident line available beside the quarter of its RAM the recommendation keeps for
+# Windows and the other programs: 43315 MiB / 0.75 = 57754 MiB (56.4 GiB). A 24 GB card with about
+# 48 GiB lists it as too large with that reason; the maintainer decided so on 2026-11-14.
 [candidate.low_ram]
-ram_mib = 43315
+ram_mib = 57754
 memory_mib = 68608
 row_args = ["--resident-experts"]
 
 [[candidate]]
 id = "strata-swift-1-5-iq3-xxs"
 label = "Swift 1.5 IQ3_XXS"
-summary = "Swift 1.5 (Qwen3.8 Flash Next, IQ3_XXS) runs without the draft layers (MTP): 113 to 145 tokens/s measured on one RTX 5090. Swift Open License 1.0 (commercial use only up to 1 million USD annual revenue); base model: Qwen Community License."
-summary_de = "Swift 1.5 (Qwen3.8 Flash Next, IQ3_XXS) läuft ohne die Entwurfsschichten (MTP): 113 bis 145 Token/s gemessen auf einer RTX 5090. Swift Open License 1.0 (kommerziell nur bis 1 Mio. USD Jahresumsatz); Basismodell: Qwen Community License."
+summary = "Swift 1.5 (Qwen3.8 Flash Next, IQ3_XXS) runs without the draft layers (MTP), a smaller download than IQ3_S. Swift Open License 1.0 (commercial use only up to 1 million USD annual revenue); base model: Qwen Community License."
+summary_de = "Swift 1.5 (Qwen3.8 Flash Next, IQ3_XXS) läuft ohne die Entwurfsschichten (MTP), ein kleinerer Download als IQ3_S. Swift Open License 1.0 (kommerziell nur bis 1 Mio. USD Jahresumsatz); Basismodell: Qwen Community License."
 backend = "strata"
 quality = "strong"
 leads = "where_backed"
@@ -852,16 +847,17 @@ ram_mib = 34714
 memory_mib = 52224
 row_args = ["--resident-experts"]
 
-# The balanced pick on a 24 GB card with about 48 GiB of RAM (an RTX 4090 with 47.6 GiB, a
-# colleague's PC): upstream's tier rule names IQ3_S there in its low-RAM mode, which read about four
-# times as much from the SSD per answer as this file in the emulation above and answered 30 % slower,
-# so the steadier IQ3_XXS leads and IQ3_S stays the better-answers choice. The class sits below what
+# The better-answers choice on a 24 GB card with about 48 GiB of RAM (an RTX 4090 with 47.6 GiB, a
+# colleague's PC), beside IQ2_XS on top: the order the maintainer agreed to on 2026-11-14 ("sounds
+# good"). Nobody has measured the class: the only figure is 75 to 85 tokens/s under a 46 GiB locked
+# RAM filler, so the label is `estimated` until he states it as his own. The class sits below what
 # such a PC reports (24 GB cards read 23.5 to 24 GiB; 48 GiB reads 46 to 47.6 GiB).
 [[candidate.curated]]
-role = "balanced"
+role = "quality"
 card_mib = 23000
 ram_mib = 46000
 stated_on = "2026-11-14"
+label = "estimated"
 
 # Swift 1.5's 2-bit file, upstream's pick for the 40 GB tier (setup.py: MEMORY_TIERS, RAM + VRAM - 5
 # GB from 38): a 16 GB card with 32 GiB of RAM, or a 24 GB card with 32 GiB. The facts are revision
@@ -873,8 +869,8 @@ stated_on = "2026-11-14"
 [[candidate]]
 id = "strata-swift-1-5-iq2-xs"
 label = "Swift 1.5 IQ2_XS"
-summary = "Swift 1.5's 2-bit file for PCs with less memory, without MTP: 141 to 171 tokens/s on an RTX 5090 held to 24 GB. Swift Open License 1.0 (commercial use only up to 1 million USD annual revenue); base model: Qwen Community License."
-summary_de = "Swift 1.5 als 2-Bit-Datei für PCs mit weniger Speicher, ohne MTP: 141 bis 171 Token/s auf einer RTX 5090, auf 24 GB begrenzt. Swift Open License 1.0 (kommerziell nur bis 1 Mio. USD Jahresumsatz); Basismodell: Qwen Community License."
+summary = "Swift 1.5's 2-bit file for PCs with less memory, without MTP: the smallest of the three, somewhat weaker answers. Swift Open License 1.0 (commercial use only up to 1 million USD annual revenue); base model: Qwen Community License."
+summary_de = "Swift 1.5 als 2-Bit-Datei für PCs mit weniger Speicher, ohne MTP: die kleinste der drei, etwas schwächere Antworten. Swift Open License 1.0 (kommerziell nur bis 1 Mio. USD Jahresumsatz); Basismodell: Qwen Community License."
 backend = "strata"
 quality = "good"
 leads = "where_backed"
@@ -931,19 +927,22 @@ ram_mib = 27136
 memory_mib = 44032
 row_args = ["--resident-experts"]
 
-# The faster choice on a 24 GB card with about 48 GiB of RAM, beside IQ3_XXS: every expert the card
-# does not hold fits the RAM there, so nothing is read from the SSD while it answers (measured above).
+# The top pick on a 24 GB card with about 48 GiB of RAM, the order the maintainer agreed to on
+# 2026-11-14 ("sounds good"): the larger margin in RAM and in speed, and IQ3_XXS one click away as
+# the better answers. The figures above ran with the RAM not limited, so whether nothing is read
+# from the SSD on a real 48 GiB PC is unmeasured; the label is `estimated` until he states it.
 [[candidate.curated]]
-role = "speed"
+role = "balanced"
 card_mib = 23000
 ram_mib = 46000
 stated_on = "2026-11-14"
+label = "estimated"
 
 [[candidate]]
 id = "strata-unsloth-ud-iq4-xs"
 label = "Qwen3.8 Flash Next UD-IQ4_XS (Unsloth)"
-summary = "Qwen3.8 Flash Next (Unsloth UD-IQ4_XS) without MTP: 90 to 133 tokens/s on one RTX 5090 with 94 GiB of RAM. Its preparation needs llama.cpp's gguf-py, which the setup fetches first (0.6 MB)."
-summary_de = "Qwen3.8 Flash Next (Unsloth UD-IQ4_XS) ohne MTP: 90 bis 133 Token/s auf einer RTX 5090 mit 94 GiB RAM. Die Vorbereitung braucht gguf-py aus llama.cpp, das die Einrichtung zuerst lädt (0,6 MB)."
+summary = "Qwen3.8 Flash Next (Unsloth UD-IQ4_XS) without MTP, for PCs with much RAM. Its preparation needs llama.cpp's gguf-py, which the setup fetches first (0.6 MB)."
+summary_de = "Qwen3.8 Flash Next (Unsloth UD-IQ4_XS) ohne MTP, für PCs mit viel Arbeitsspeicher. Die Vorbereitung braucht gguf-py aus llama.cpp, das die Einrichtung zuerst lädt (0,6 MB)."
 backend = "strata"
 quality = "very_strong"
 leads = "where_backed"

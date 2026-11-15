@@ -105,38 +105,58 @@ fn describe(list: &PurposeList) -> String {
 }
 
 #[test]
-fn a_4090_with_47_6_gib_is_offered_swift_iq3_xxs_in_its_low_ram_mode_as_strata_s_pick() {
+fn a_4090_with_47_6_gib_is_offered_swift_iq2_xs_on_top_and_iq3_xxs_as_better_answers() {
+    // The order the maintainer agreed to on 2026-11-14; nobody has measured the class, so every
+    // pick of it reads as estimated, none as the maintainer's recommendation.
     let machine = rtx_4090(RAM_47_6_GIB_MIB);
     let recommendation = on_windows(&machine);
     let list = general(&recommendation);
     println!("4090 / 47.6 GiB:\n{}", describe(list));
-    let strata = group(list, BackendKind::Strata);
-    let pick = strata.first().expect("Strata has a group here");
-    assert_eq!(pick.id, "strata-swift-1-5-iq3-xxs");
-    // The maintainer's statement for the class, no measurement on this class.
-    assert_eq!(pick.basis, PickBasis::Curated);
+    let top = list.top.as_ref().expect("a top pick");
+    assert_eq!(top.id, "strata-swift-1-5-iq2-xs");
+    assert_eq!(top.basis, PickBasis::Estimated);
     assert!(
-        matches!(pick.speed, Some(super::types::PairSpeed::Estimated { .. })),
+        matches!(top.speed, Some(super::types::PairSpeed::Estimated { .. })),
         "a figure of a 32 GB card is no speed of this PC: {:?}",
-        pick.speed
+        top.speed
     );
-    let placement = pick.placement.as_ref().expect("judged");
+    let placement = top.placement.as_ref().expect("judged");
     assert_eq!(placement.kind, PlacementKind::ExpertsInMemory);
+    assert!(placement.low_ram, "the low-RAM mode is said");
     // In the low-RAM mode system memory holds only the experts the card does not.
     let ram = placement.ram_mib.expect("a figure");
     assert!(ram < RAM_47_6_GIB_MIB, "{ram} MiB in RAM");
+    let better = (list.alternatives.iter())
+        .find(|pair| pair.id == "strata-swift-1-5-iq3-xxs")
+        .expect("IQ3_XXS beside it");
+    assert_eq!(better.role, super::types::PairRole::BetterAnswers);
+    assert_eq!(better.basis, PickBasis::Estimated);
     let pools = Pools::of(&machine);
     assert!(judge::low_ram_applies(
-        shipped_offer("strata-swift-1-5-iq3-xxs"),
+        shipped_offer("strata-swift-1-5-iq2-xs"),
         &pools
     ));
+    // IQ3_S read about 30 GB per answer in the emulation: listed as too large, with what it needs.
+    let iq3s = (list.too_big.iter())
+        .find(|pair| pair.id == "strata-swift-1-5-iq3-s")
+        .expect("IQ3_S in the warned list");
     assert!(
-        strata
-            .iter()
-            .any(|pair| pair.id == "strata-swift-1-5-iq3-s")
+        iq3s.needs_ram_mib
+            .is_some_and(|need| need > RAM_47_6_GIB_MIB)
     );
-    // Edge0's folder runs here in its low-RAM mode too.
-    assert!(judge::place(shipped_offer("edge0-145b-q3k"), &pools).is_some());
+    let shown = list.top.iter().chain(&list.alternatives);
+    let groups = list
+        .by_engine
+        .iter()
+        .flat_map(|group| std::iter::once(&group.top).chain(&group.alternatives));
+    for pair in shown.chain(groups) {
+        assert_ne!(
+            pair.basis,
+            PickBasis::Curated,
+            "{}: no statement of the maintainer here",
+            pair.id
+        );
+    }
 }
 
 #[test]

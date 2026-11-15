@@ -43,13 +43,16 @@ pub(crate) enum CuratedRole {
 }
 
 /// One statement: on a PC with at least `card_mib` of card and `ram_mib` of system memory the pair
-/// plays `role`; `stated_on` is the day the maintainer said so.
+/// plays `role`; `stated_on` is the day the maintainer said so. `maintainer` is false for a
+/// statement labelled `estimated`: it orders the list as stated, and the pair it backs reads as
+/// estimated, not as the maintainer's recommendation.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct Curated {
     pub(crate) role: CuratedRole,
     pub(crate) card_mib: u64,
     pub(crate) ram_mib: u64,
     pub(crate) stated_on: String,
+    pub(crate) maintainer: bool,
 }
 
 /// Everything a candidate states about its standing, its lead and its roles.
@@ -161,11 +164,21 @@ fn curated_one(name: &str, index: usize, raw: &CandidateCurated) -> Result<Curat
             value: raw.stated_on.clone(),
         });
     }
+    // No label is the maintainer's own statement.
+    let maintainer = raw.label.is_none()
+        || word(
+            name,
+            &field("label"),
+            raw.label.as_deref(),
+            &[("maintainer", true), ("estimated", false)],
+            "maintainer, estimated",
+        )?;
     Ok(Curated {
         role,
         card_mib: raw.card_mib,
         ram_mib: raw.ram_mib,
         stated_on: raw.stated_on.clone(),
+        maintainer,
     })
 }
 

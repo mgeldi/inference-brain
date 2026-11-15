@@ -31,6 +31,7 @@ fn measured_placement(kind: PlacementKind, context: u32) -> Placement {
         card_mib: None,
         ram_mib: None,
         gpu_layers: None,
+        low_ram: false,
     }
 }
 

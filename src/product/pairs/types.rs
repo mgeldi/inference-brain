@@ -129,6 +129,11 @@ pub struct Placement {
     /// it into the row as `gpu_layers`). Absent for the other placements: the engine's own choice.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub gpu_layers: Option<u32>,
+    /// The pair runs in its low-RAM mode here (`judge::low_ram_applies`): the experts neither the
+    /// card nor the RAM holds are read from the model's files on the SSD while it answers, and the
+    /// window says so in one sentence.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub low_ram: bool,
 }
 
 /// How a pair gets set up.

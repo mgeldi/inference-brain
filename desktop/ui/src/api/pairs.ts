@@ -96,6 +96,8 @@ const PlacementSchema = z.object({
   ram_mib: maybe(z.number()),
   /** The layers the engine is told to put on the card: `0` for the processor, absent for the others. The shell writes it into the row; the window only carries it. */
   gpu_layers: maybe(z.number()),
+  /** The pair runs in its low-RAM mode here: part of the model is read from the SSD while it answers. Absent is `false`. */
+  low_ram: z.boolean().optional(),
 });
 
 /** `Placement`: where a pair runs. */

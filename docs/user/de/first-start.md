@@ -64,9 +64,9 @@ Engine, mit einer Warnung (siehe unten).
 | --- | --- |
 | Antworten | Wie gut die Antworten sind, nach der Einschätzung des Maintainers: Einfach, Gut, Stark, Sehr stark. |
 | Antworttempo | Wie schnell die Antwort geschrieben wird, in Tokens pro Sekunde (ein Token ist etwas weniger als ein Wort). Siehe unten. |
-| Grundlage | Worauf das Tempo beruht: „Gemessen auf gleicher Hardware“, „Empfehlung des Maintainers“ oder „Geschätzt“. |
+| Grundlage | Worauf das Tempo beruht: „Gemessen auf gleicher Hardware“, „Empfehlung des Maintainers“ oder „Geschätzt“. Für eine Grafikkarte mit 24 GB und etwa 48 GB Arbeitsspeicher ist noch nichts gemessen; die Reihenfolge dort (Swift IQ2_XS vorn, IQ3_XXS als „Bessere Antworten“) steht als „Geschätzt“. |
 | Gedächtnis (Kontext) | Wie viel Text das Modell im Blick behält, in Tokens. „von … gesenkt, damit es passt“ heißt: Die Einrichtung hat weniger gewählt, damit es auf die Karte passt. |
-| Läuft auf | „Grafikkarte · X von Y“, wenn es auf die Karte passt; „Prozessor · X von Y Arbeitsspeicher“, wenn es auf dem Prozessor läuft. |
+| Läuft auf | „Grafikkarte · X von Y“, wenn es auf die Karte passt; „Prozessor · X von Y Arbeitsspeicher“, wenn es auf dem Prozessor läuft. „Sparmodus für den Arbeitsspeicher“ heißt: Ein Teil des Modells wird beim Antworten von der SSD gelesen, was es bremsen kann. |
 | Download | Wie viel heruntergeladen wird und wie lange das etwa dauert. „Keiner · das Modell ist schon auf diesem PC“, wenn es schon da ist. |
 | Engine | Die Engine und ob sie sich selbst installiert oder schon installiert ist. |
 | Lizenz | Die Lizenz, die der Autor des Modells angibt. Vor der Nutzung lesen. |

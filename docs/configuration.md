@@ -1782,6 +1782,7 @@ stated_on = "2026-11-11"
 | `card_mib` | integer | yes | none | The statement holds for a PC whose largest card has at least this much memory, MiB. |
 | `ram_mib` | integer | yes | none | ... and whose system memory is at least this much, MiB. |
 | `stated_on` | string | yes | none | The day the maintainer said so, `YYYY-MM-DD`. |
+| `label` | string | no | `maintainer` | How the window labels the pair the statement backs: `maintainer` ("the maintainer's recommendation") or `estimated`, for an order the maintainer agreed to but has not stated as his own judgement of the class; the pair then reads as estimated and still ranks as stated. Another word is refused. |
 
 ### `[candidate.floor]`
 
