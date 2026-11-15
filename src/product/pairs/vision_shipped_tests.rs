@@ -6,7 +6,7 @@
 use super::offer::Offer;
 use super::rank::recommend;
 use super::synthetic::{Fixture, machine_mib, shipped_offers};
-use super::types::{Pair, PlacementKind, Purpose, VisionCost};
+use super::types::{Pair, PlacementKind, Purpose};
 use crate::backend_kind::BackendKind;
 use crate::product::vision::{RowView, pinned};
 use std::path::Path;
@@ -183,70 +183,66 @@ fn strata_on(id: &str, card_mib: u64, ram_gib: u64) -> Option<Pair> {
     general.top.clone()
 }
 
+/// Every PC the sweep tries: cards from 4 to 48 GiB in steps of a quarter GiB, beside three sizes of
+/// system memory.
+fn sweep() -> impl Iterator<Item = (u64, u64)> {
+    (4_096..=49_152_u64)
+        .step_by(256)
+        .flat_map(|card| [32, 64, 128].map(|ram| (card, ram)))
+}
+
 #[test]
-fn every_shipped_strata_pair_turns_images_on_wherever_a_card_of_ten_gib_or_more_offers_it() {
-    let cards = [10_240, 12_288, 16_384, 20_480, 24_576, 32_607, 49_152];
-    let classes =
-        || (cards.into_iter()).flat_map(|card| [32, 48, 64, 96, 128].map(|ram| (card, ram)));
+fn every_shipped_strata_pair_turns_images_on_wherever_a_card_offers_it() {
+    // Strata starts its reader with the first picture and holds nothing of it on the card between
+    // pictures (measured on 0.1.59 with the card full: a picture read, the card's memory the same
+    // before and after), so the reader changes nothing of how the pair is placed and only the
+    // disk could say no.
     for id in STRATA {
-        let offered = classes()
+        let offered = sweep()
             .filter_map(|(card, ram)| Some(((card, ram), strata_on(id, card, ram)?)))
             .collect::<Vec<_>>();
         assert!(
-            offered.len() >= 10,
-            "{id} is offered on {} classes",
+            offered.len() >= 100,
+            "{id} is offered on {} PCs",
             offered.len()
         );
         for ((card, ram), pair) in offered {
             let vision = pair.vision.as_ref().expect("a reader");
             assert!(vision.on, "{id} on {card} MiB and {ram} GiB: {vision:?}");
-            // the pair with the reader counted is the pair of the same place and memory
-            assert_eq!(
-                pair.placement
-                    .as_ref()
-                    .map(|place| (place.kind, place.context)),
-                Some((PlacementKind::ExpertsInMemory, 32_768)),
-                "{id} on {card} MiB and {ram} GiB"
-            );
+            assert_eq!(vision.cost, None, "{id} on {card} MiB and {ram} GiB");
         }
     }
 }
 
 #[test]
-fn the_pack_rule_counts_the_reader_the_engine_starts_on_demand_so_the_eight_gb_class_stays_off() {
-    // The Pack rule holds the reader's file on the card beside the dense part, the cache and the
-    // reserve (`launcher::fit::pack`: "a card part like the dense one"); Strata 0.1.57 and later
-    // starts it with the first picture and holds nothing between pictures, so the rule counts about
-    // 0.85 GiB the card never holds. A card of 8 GiB is offered each of these pairs at its lowest
-    // edge, and the reader there changes the place: this is the rule, not a decision of the
-    // recommendation. Measurement 2 of the design's native list decides whether the rule changes.
+fn the_eight_gb_class_gets_images_on_for_every_strata_pair_in_the_place_it_had_without_the_reader()
+{
+    // The class a pair is offered on at its lowest edge, where counting the reader's 0.85 GiB on the
+    // card (the Pack rule's part for a reader that stays) used to turn images off.
     let figures = [
-        ("strata-swift-1-5-iq3-s", 16_384, VisionCost::NoRoom),
-        ("strata-swift-1-5-iq3-xxs", 32_768, VisionCost::NoRoom),
-        (
-            "strata-swift-1-5-iq2-xs",
-            32_768,
-            VisionCost::LowersMemory {
-                from: 32_768,
-                to: 16_384,
-            },
-        ),
-        ("strata-unsloth-ud-iq4-xs", 16_384, VisionCost::NoRoom),
+        ("strata-swift-1-5-iq3-s", 16_384, 6_969),
+        ("strata-swift-1-5-iq3-xxs", 32_768, 6_973),
+        ("strata-swift-1-5-iq2-xs", 32_768, 6_634),
+        ("strata-unsloth-ud-iq4-xs", 16_384, 6_812),
     ];
-    for (id, context, cost) in figures {
+    for (id, context, card_mib) in figures {
         let pair = strata_on(id, 8_192, 128).expect("offered on a card of 8 GiB");
         let vision = pair.vision.as_ref().expect("a reader");
-        assert!(!vision.on, "{id}");
-        assert_eq!(vision.cost, Some(cost), "{id}");
+        assert!(
+            vision.on && !vision.here && vision.cost.is_none(),
+            "{id}: {vision:?}"
+        );
         let place = pair.placement.as_ref().expect("a place");
         assert_eq!(
-            (place.kind, place.context),
-            (PlacementKind::ExpertsInMemory, context),
-            "{id}"
+            (place.kind, place.context, place.card_mib),
+            (PlacementKind::ExpertsInMemory, context, Some(card_mib)),
+            "{id}: the place and the card's figure are those of the pair without a reader"
         );
+        // the file is still downloaded: the disk counts it
         assert_eq!(
             pair.download_bytes,
-            offer(id).total_bytes().expect("a size") + pair.prepare_bytes
+            offer(id).total_bytes().expect("a size") + pair.prepare_bytes + vision.bytes,
+            "{id}"
         );
     }
 }

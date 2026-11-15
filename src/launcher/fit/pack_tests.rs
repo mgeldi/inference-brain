@@ -554,14 +554,20 @@ fn a_strata_launch_with_no_board_verdicts_unknown() {
     assert_eq!(verdict_of(&row, &no_ram).verdict, FitVerdict::Unknown);
 }
 
-/// The `strata-vision` row over the model file the Pack tests use and a projector of 2 MiB.
-fn vision_row(temp: &TempDir) -> ModelRowDto {
-    let config = catalog(temp, "strata-vision", &[]);
+/// The `strata-vision` row, which decodes one request at a time, with `extra` arguments added, over
+/// the model file the Pack tests use and a projector of 2 MiB (none when `projector` is false).
+fn vision_row(temp: &TempDir, extra: &[&str], projector: bool) -> ModelRowDto {
+    let mut config = catalog(temp, "strata-vision", &[]);
+    tests::model_mut(&mut config, "strata-vision")
+        .args
+        .extend(extra.iter().map(ToString::to_string));
     let models = config.settings.model_dir.clone();
     std::fs::create_dir_all(models.join("strata")).expect("the model folder");
-    std::fs::File::create(models.join("strata/mmproj.gguf"))
-        .and_then(|file| file.set_len(2 * MIB))
-        .expect("size the projector");
+    if projector {
+        std::fs::File::create(models.join("strata/mmproj.gguf"))
+            .and_then(|file| file.set_len(2 * MIB))
+            .expect("size the projector");
+    }
     tests::write_draft_head(&config);
     write_gguf(
         &tests::artifact(&config, "strata-vision"),
@@ -573,21 +579,22 @@ fn vision_row(temp: &TempDir) -> ModelRowDto {
 }
 
 #[test]
-fn a_strata_vision_launch_counts_the_projector_its_command_names() {
+fn a_strata_vision_launch_that_decodes_two_requests_at_once_counts_the_projector_its_command_names()
+{
     // R-14: `--vision` needs the row's projector, the image bound and the reserve, and the
     // adapter writes `--mmproj <path>` on the command from the row's `mmproj` key. Strata
     // declares **no** `Vision` field for that path, so the projector is read by the flag the
-    // engine's artifact table names it by (`launch::projector`), off the built command. The file
-    // the row names is 2 MiB, and the card part of the launch is 11076 MiB.
+    // engine's artifact table names it by (`launch::projector`), off the built command. With two
+    // requests at once the reader stays on the card, so the 2 MiB the row names are counted.
     let temp = TempDir::new("fit-pack");
-    let row = vision_row(&temp);
+    let row = vision_row(&temp, &["--batch", "2"], true);
 
     let fit = verdict_of(&row, &roomy());
     assert_eq!(fit.verdict, FitVerdict::Gpu);
     assert_eq!(
         parts(&fit).projector_mib,
         Some(2),
-        "the projector of a Strata vision launch stands on the card beside the dense part"
+        "the projector of a Strata vision launch that keeps its reader stands on the card beside the dense part"
     );
     // The reserve the vision row must state is in the overhead, and a card that cannot hold the
     // launch's own parts says so.
@@ -597,20 +604,12 @@ fn a_strata_vision_launch_counts_the_projector_its_command_names() {
 }
 
 #[test]
-fn a_strata_vision_launch_whose_projector_file_is_not_there_verdicts_unknown() {
+fn a_strata_vision_launch_that_keeps_its_reader_and_has_no_file_for_it_verdicts_unknown() {
     // The one part of the card's share the row cannot weigh: the Pack rule says nothing, and
     // never counts a projector the launch is given as zero. The parts the file does state stay on
     // the row beside the unknown.
     let temp = TempDir::new("fit-pack");
-    let config = catalog(&temp, "strata-vision", &[]);
-    tests::write_draft_head(&config);
-    write_gguf(
-        &tests::artifact(&config, "strata-vision"),
-        DENSE_MIB,
-        EXPERT_MIB,
-        (DENSE_MIB + EXPERT_MIB) * MIB,
-    );
-    let row = tests::figures_of(&config, "strata-vision").0;
+    let row = vision_row(&temp, &["--batch", "2"], false);
 
     let fit = verdict_of(&row, &roomy());
     assert_eq!(fit.verdict, FitVerdict::Unknown);
@@ -620,6 +619,28 @@ fn a_strata_vision_launch_whose_projector_file_is_not_there_verdicts_unknown() {
         "the file is not there: no figure, never a zero"
     );
     assert_eq!(parts(&fit).weights_gpu_mib, Some(DENSE_MIB));
+}
+
+#[test]
+fn a_strata_vision_launch_that_decodes_one_request_at_a_time_holds_no_projector_on_the_card() {
+    // Strata starts its reader with the first picture and stops it after a while without one, and
+    // runs it on the processor when the card has no room (measured on 0.1.59 with the card full:
+    // a picture read, the card's memory the same before and after). Between pictures it holds
+    // nothing, so the Pack rule counts none: the file's 2 MiB are not in the card's share, and a
+    // file that is not there changes nothing of it.
+    let temp = TempDir::new("fit-pack");
+    let with_file = verdict_of(&vision_row(&temp, &[], true), &roomy());
+    assert_eq!(with_file.verdict, FitVerdict::Gpu);
+    assert_eq!(parts(&with_file).projector_mib, Some(0));
+
+    let temp = TempDir::new("fit-pack");
+    let no_file = verdict_of(&vision_row(&temp, &[], false), &roomy());
+    assert_eq!(no_file.verdict, FitVerdict::Gpu);
+    assert_eq!(parts(&no_file).projector_mib, Some(0));
+    assert_eq!(
+        parts(&no_file).weights_gpu_mib,
+        parts(&with_file).weights_gpu_mib
+    );
 }
 
 #[test]

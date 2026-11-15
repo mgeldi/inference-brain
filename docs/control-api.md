@@ -762,7 +762,13 @@ on the backend. Four rules, in the words the rows use:
   rule as it is. The projector of these rows is read by the flag the engine's artifact table
   declares it under (`--mmproj`, which the Strata adapter writes for a `--vision` launch from the
   row's `mmproj`); Strata names no knob field for it, and an engine whose artifact table names no
-  projector — PolyStrata among them — has none.
+  projector — PolyStrata among them — has none. **A Strata launch that decodes one request at a time
+  holds none of it on the card**: the engine starts its reader with the first picture, stops it
+  after 120 s without one and runs it on the processor when the card has no room (measured on
+  0.1.59 with the card full: a picture read, the card's memory the same before and after, the text
+  speed within the run-to-run spread), so such a row's `projector_mib` is `0` and its verdict does
+  not count the file; with `--batch` (`--slots`) of two or more the reader stays on the card and
+  counts as above (`launch::projector::stands_on_card`). llama.cpp's projector stands on the card.
 - **Share** — vLLM. The engine takes a share of the whole card, `--gpu-memory-utilization` of it
   (0.9 when the row states none; the dashed and the underscore spelling are the same option), and
   its weights, cache, allowance and projector have to live inside that share; `--cpu-offload-gb`

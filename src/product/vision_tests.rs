@@ -701,7 +701,8 @@ fn the_offer_of_a_row_with_a_reader_beside_its_file_is_here_and_can() {
         found.reader,
         Some(VisionReader {
             bytes: Some(10),
-            here: true
+            here: true,
+            on_demand: false
         })
     );
 }
@@ -724,7 +725,8 @@ fn the_offer_of_a_row_that_names_its_reader_says_the_file_s_size() {
         found.reader,
         Some(VisionReader {
             bytes: Some(6),
-            here: true
+            here: true,
+            on_demand: true
         })
     );
     assert_eq!(found.can, Some(true));
@@ -942,4 +944,35 @@ fn a_strata_reader_is_easy_inside_a_reserve_of_two_gib_and_with_no_second_slot()
         "--batch=1"
     ])));
     assert!(!easy_on_demand(&args(&["--vram-res=3000", "--bat", "2"])));
+}
+
+#[test]
+fn a_strata_reader_is_on_demand_unless_the_row_decodes_several_requests_at_once() {
+    let tmp = TempDir::new("vision-offer-on-demand");
+    tmp.write("model.gguf", "m");
+    tmp.write("mm.gguf", "123456");
+    let on_demand = |extra: &str| {
+        let row = format!(
+            "backend_kind = \"strata\"\nfile = \"model.gguf\"\nmmproj = \"mm.gguf\"\n{extra}"
+        );
+        offer_of(&row, tmp.path())
+            .reader
+            .map(|reader| reader.on_demand)
+    };
+    assert_eq!(on_demand(""), Some(true), "one request at a time");
+    assert_eq!(on_demand("args = [\"--batch\", \"1\"]\n"), Some(true));
+    assert_eq!(on_demand("args = [\"--batch\", \"2\"]\n"), Some(false));
+    assert_eq!(on_demand("args = [\"--slots=4\"]\n"), Some(false));
+}
+
+#[test]
+fn a_llama_cpp_reader_stands_on_the_card_for_as_long_as_the_model_runs() {
+    let tmp = TempDir::new("vision-offer-standing");
+    tmp.write("model.gguf", "m");
+    tmp.write("mm.gguf", "123456");
+    let found = offer_of(
+        "backend_kind = \"llama-cpp\"\nfile = \"model.gguf\"\nmmproj = \"mm.gguf\"\n",
+        tmp.path(),
+    );
+    assert_eq!(found.reader.map(|reader| reader.on_demand), Some(false));
 }

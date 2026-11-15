@@ -12,7 +12,7 @@
 use serde::Deserialize;
 
 use crate::launch::plan::LaunchPlan;
-use crate::launch::projector::ProjectorBytes;
+use crate::launch::projector::{ProjectorBytes, stands_on_card};
 use crate::launcher::preflight::projector_bytes;
 
 /// The staged switch: whether images are to be on, and the size of the reader file "on" loads.
@@ -26,10 +26,12 @@ pub struct StagedReader {
 }
 
 impl StagedReader {
-    /// What the card holds for the staged reader.
-    fn projector(self) -> ProjectorBytes {
+    /// What the card holds for the staged reader in the launch of `plan`: nothing for a reader the
+    /// engine starts on demand.
+    fn projector(self, plan: &LaunchPlan) -> ProjectorBytes {
         match (self.on, self.bytes) {
             (false, _) => ProjectorBytes::Absent,
+            (true, _) if !stands_on_card(plan) => ProjectorBytes::Absent,
             (true, bytes) => ProjectorBytes::on_card(bytes),
         }
     }
@@ -37,5 +39,5 @@ impl StagedReader {
 
 /// The projector the preview counts for `plan`: the staged reader's, or the plan's own.
 pub(crate) fn counted(staged: Option<StagedReader>, plan: &LaunchPlan) -> ProjectorBytes {
-    staged.map_or_else(|| projector_bytes(plan), StagedReader::projector)
+    staged.map_or_else(|| projector_bytes(plan), |staged| staged.projector(plan))
 }

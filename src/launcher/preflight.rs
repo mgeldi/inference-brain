@@ -273,7 +273,8 @@ pub(crate) fn weights_on_disk(config: &Config, model: &ModelConfig) -> Option<u6
 /// The projector of `plan`'s launch, weighed: the path its command names and the engine's
 /// offload switch are `launch::projector`'s reading, and the size of the file is this module's
 /// measure of an artifact, the same `artifact_bytes` the weights get. A launch that names no
-/// projector, and one that keeps it off the card, stand for nothing on it. A launch that loads a
+/// projector, one that keeps it off the card and one whose engine starts the reader on demand stand
+/// for nothing on it. A launch that loads a
 /// projector onto the card whose file is not there, or cannot be read, is `Unknown`: the estimate
 /// says nothing then, as it does for weights it cannot weigh, and never counts a projector zero.
 ///

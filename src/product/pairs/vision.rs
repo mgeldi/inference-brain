@@ -10,6 +10,9 @@
 //! that changed ([`VisionCost`]): less memory (`LowersMemory`), no room beside the model (`NoRoom`),
 //! or only the disk (`DiskShort`). A reader that is off is never downloaded.
 //!
+//! An engine that starts its reader on demand (`VisionSwitch::reader_on_demand`: Strata, whose
+//! candidates state no batch) holds nothing of it on the card between pictures, so the second run
+//! counts none there: such a pair is on wherever it is offered, and only the disk can say no.
 //! The ranking states the decision on the pair (`Pair::vision`), and an `on` pair is the pair with
 //! the reader counted: its card figure and its download include it, so the wizard's bar agrees with
 //! the model's row once it is set up. The chain decides again when it runs (`images_on`), after the
@@ -58,7 +61,12 @@ struct Decision {
 fn decide(offer: &Offer, room: &Room<'_>, first: &Placed<'_>) -> Option<Decision> {
     let reader = offer.reader()?;
     let here = room.holds(offer, &reader);
-    let projector = ProjectorBytes::Known(reader.bytes);
+    let on_demand = offer.backend.capabilities().vision.reader_on_demand();
+    let projector = if on_demand {
+        ProjectorBytes::Absent
+    } else {
+        ProjectorBytes::Known(reader.bytes)
+    };
     let counted = judge::place_with(offer, room.pools, projector).map(|placement| {
         let cautions = judge::cautions_with(offer, &placement, room.pools, projector);
         (placement, cautions)

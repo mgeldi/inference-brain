@@ -14,7 +14,9 @@
 //! row's `mmproj` for a `--vision` launch). The offload switch stays the engine's knob field
 //! (`Knob::Vision`, `offload`): llama.cpp's `--mmproj-offload`; an engine that names no such
 //! field keeps what it is given on the card. A launch that names no projector has none; one that
-//! keeps it off the card is not counted on it.
+//! keeps it off the card is not counted on it, and neither is a reader the engine starts on demand
+//! (`VisionSwitch::reader_on_demand`, Strata) in a launch that decodes one request at a time: it
+//! holds no memory between pictures and takes the processor when the card has none to give.
 //!
 //! The path is the command's, so it is absolute for a row of the catalog (`launcher::plan`
 //! joins the row key under `model_dir` before the adapter renders it) and exactly as written for
@@ -42,6 +44,9 @@ pub(crate) enum Projector {
     /// It names one and keeps it off the card (`--no-mmproj-offload`, or the typed knob that
     /// turns the projector off): system memory holds it.
     OffCard,
+    /// It names one the engine starts with the first picture and stops after a while without one:
+    /// nothing of it stands on the card between pictures ([`stands_on_card`]).
+    OnDemand(PathBuf),
     /// It names one the card holds: the file as the command names it.
     OnCard(PathBuf),
 }
@@ -51,11 +56,24 @@ pub(crate) fn of(plan: &LaunchPlan) -> Projector {
     let Some(path) = projector_from_artifacts(plan) else {
         return Projector::None;
     };
+    let path = PathBuf::from(path);
     if plan.command_states(Knob::Vision, "offload") == Some("off") {
         Projector::OffCard
+    } else if stands_on_card(plan) {
+        Projector::OnCard(path)
     } else {
-        Projector::OnCard(PathBuf::from(path))
+        Projector::OnDemand(path)
     }
+}
+
+/// Whether a reader that `plan`'s launch loads stands on the card for as long as the model runs:
+/// always, unless the engine starts it on demand and the launch decodes one request at a time (two
+/// or more at once keep the reader on the card, as upstream's reader does).
+pub(crate) fn stands_on_card(plan: &LaunchPlan) -> bool {
+    let together = (plan.command_states(Knob::Slots, "count"))
+        .and_then(|count| count.parse::<u64>().ok())
+        .is_some_and(|count| count >= 2);
+    !plan.spec().caps.vision.reader_on_demand() || together
 }
 
 /// The projector path of `plan`'s launch, looked up by the projector **flag** of the engine's
@@ -271,11 +289,36 @@ mod tests {
             &[],
             Some("strata/mmproj.gguf"),
         );
+        let file = PathBuf::from(format!("{MODEL_DIR}/strata/mmproj.gguf"));
         assert_eq!(
             of(&strata),
-            Projector::OnCard(PathBuf::from(format!("{MODEL_DIR}/strata/mmproj.gguf"))),
-            "the built command carries the projector the row names"
+            Projector::OnDemand(file.clone()),
+            "the built command carries the projector the row names, and the engine starts its \
+             reader with the first picture: nothing of it stands on the card"
         );
+        // Two requests at once keep the reader on the card.
+        let together = plan_in(
+            FIT_CATALOG,
+            "strata-vision",
+            &[
+                "--pack",
+                "${model_dir}/strata/pack",
+                "--expert-cache",
+                "auto",
+                "--kv",
+                "int8",
+                "--vram-reserve-mib",
+                "512",
+                "--image-max-tokens",
+                "1024",
+                "--vision",
+                "--batch",
+                "2",
+            ],
+            Some("strata/mmproj.gguf"),
+        );
+        assert_eq!(of(&together), Projector::OnCard(file));
+        assert!(stands_on_card(&together) && !stands_on_card(&strata));
         // The same row without `--vision` loads no projector: the adapter writes no `--mmproj`,
         // and an absent flag is the launch's own state, not a figure to guess at.
         let no_vision = plan_in(

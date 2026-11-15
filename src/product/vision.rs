@@ -483,7 +483,7 @@ pub(crate) fn offer(row: &toml::Value, model_dir: &Path) -> Option<VisionOffer> 
     let switch = view.kind?.capabilities().vision;
     let (can, reader) = match switch {
         VisionSwitch::ProjectorKey { prefer } | VisionSwitch::ProjectorAndFlag { prefer, .. } => {
-            projector_offer(&view, prefer)
+            projector_offer(&view, prefer, switch)
         }
         VisionSwitch::Flag { flag } => {
             let says =
@@ -502,7 +502,13 @@ pub(crate) fn offer(row: &toml::Value, model_dir: &Path) -> Option<VisionOffer> 
 /// Whether the model can read images and what "on" would load, for an engine with a reader file:
 /// the file the row names or one beside the model, else the one a pair pins, else the model file's
 /// own template.
-fn projector_offer(view: &RowView, prefer: &[&str]) -> (Option<bool>, Option<VisionReader>) {
+fn projector_offer(
+    view: &RowView,
+    prefer: &[&str],
+    switch: VisionSwitch,
+) -> (Option<bool>, Option<VisionReader>) {
+    // The engine starts its reader on demand, unless the row decodes several requests at once.
+    let on_demand = switch.reader_on_demand() && !decodes_together(&view.args);
     let on_disk = (view.reader.as_deref())
         .and_then(file_len)
         .or_else(|| beside(&view.file, prefer).map(|(_, bytes)| bytes));
@@ -510,11 +516,13 @@ fn projector_offer(view: &RowView, prefer: &[&str]) -> (Option<bool>, Option<Vis
         .map(|bytes| VisionReader {
             bytes: Some(bytes),
             here: true,
+            on_demand,
         })
         .or_else(|| {
             pinned(view).map(|pin| VisionReader {
                 bytes: Some(pin.bytes),
                 here: false,
+                on_demand,
             })
         });
     // Never "cannot": a template that names no image proves nothing (`GgufFacts::reads_images`), and
@@ -633,11 +641,19 @@ fn resident_verdict(row: &ResidentRow<'_>, projector: ProjectorBytes) -> Option<
 /// of at least what upstream wants for it, and no `--batch` or `--slots` of two or more, which keep
 /// the reader on the card.
 pub(crate) fn easy_on_demand(args: &[String]) -> bool {
-    let number = |option: &str| -> Option<u64> { stated_value(args, option)?.parse().ok() };
-    number(RESERVE_FLAG).is_some_and(|reserve| reserve >= ON_DEMAND_RESERVE_MIB)
-        && SLOT_FLAGS
-            .iter()
-            .all(|flag| number(flag).is_none_or(|slots| slots < 2))
+    let reserve = stated_value(args, RESERVE_FLAG).and_then(|value| value.parse::<u64>().ok());
+    reserve.is_some_and(|reserve| reserve >= ON_DEMAND_RESERVE_MIB) && !decodes_together(args)
+}
+
+/// Whether the arguments decode two or more requests at once (`--batch` or `--slots` of two or
+/// more), which keeps a reader that is otherwise on demand on the card: the rule of
+/// `launch::projector::stands_on_card`, read off the row's arguments.
+fn decodes_together(args: &[String]) -> bool {
+    SLOT_FLAGS.iter().any(|flag| {
+        stated_value(args, flag)
+            .and_then(|value| value.parse::<u64>().ok())
+            .is_some_and(|slots| slots >= 2)
+    })
 }
 
 /// The value the last statement of `option` in `args` gives, `--option value` or `--option=value`,

@@ -1266,7 +1266,7 @@ or not, names it.
 What the page is told of the switch is `vision` of each model of the product snapshot
 (`ModelSummary.vision`, absent for an engine this build does not know): `{"switch": "projector" |
 "flag" | "own" | "none", "can": true | null, "reader": {"bytes": <number or null>,
-"here": <bool>}}`. `projector` is llama.cpp and Strata (a reader file; Strata's flag is written beside
+"here": <bool>, "on_demand": <bool>}}`. `projector` is llama.cpp and Strata (a reader file; Strata's flag is written beside
 it), `flag` is NInfer, `own` the engines that decide by the model and `none` PolyStrata. `can` is
 `true` when the row names a reader (or a projector URL), one lies beside the model file or a pair pins
 one (for NInfer: the row states `--vision` or its `capabilities` hold `vision`), or the model file's own
@@ -1274,8 +1274,11 @@ chat template names an image part; else `null`. It is never `false`: a template 
 proves nothing, and a reader beside the model or in its repository is what decides, so the switch
 stays live and "on" looks for the reader. `reader` is what "on" would load: the file the row names or the one beside the model
 (`here: true`, its size), or a pinned one that is to be fetched (`here: false`); absent when "on" has to
-look for it. The word `null` of the daemon's `/models` row (`vision`) says whether the launch reads
-images **now**; this says what the switch can do.
+look for it. `on_demand` is `true` for an engine that starts the reader with the first picture and
+stops it after a while without one, so that it holds no GPU memory between pictures (Strata, one
+request at a time); a Strata row with `--batch` or `--slots` of two or more, and llama.cpp, keep the
+reader on the card (`false`, and for a service that does not say). The word `null` of the daemon's
+`/models` row (`vision`) says whether the launch reads images **now**; this says what the switch can do.
 
 The picture reader the model page has staged but not applied is counted by the profile preview
 (`DesktopCore::profile_preview_staged(key, edits, args, reader)`, `reader` being `{"on": <bool>,

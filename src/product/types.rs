@@ -255,6 +255,12 @@ pub struct VisionOffer {
 pub struct VisionReader {
     pub bytes: Option<u64>,
     pub here: bool,
+    /// The engine starts the reader with the first picture and stops it after a while without one,
+    /// so it holds no GPU memory between pictures (Strata, one request at a time); `false` where
+    /// the reader stands on the card for as long as the model runs (llama.cpp, a Strata row with
+    /// `--batch`/`--slots` of two or more), and for a service that does not say.
+    #[serde(default)]
+    pub on_demand: bool,
 }
 
 /// One file of a row's model on this PC, as the catalog summary lists it for the archive dialog.

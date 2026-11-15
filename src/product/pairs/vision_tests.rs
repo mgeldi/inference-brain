@@ -10,6 +10,7 @@ use super::rank::recommend;
 use super::synthetic::{Fixture, catalog_row, machine_mib, shipped_offer};
 use super::types::{Pair, PairCaution, PairVision, Placement, PlacementKind, Purpose, VisionCost};
 use super::vision::changed;
+use crate::backend_kind::BackendKind;
 use crate::launch::projector::ProjectorBytes;
 use crate::product::types::{VisionOffer, VisionReader, VisionSwitchWord};
 use crate::testkit::TempDir;
@@ -141,6 +142,7 @@ fn a_model_that_is_here_brings_the_reader_in_its_download_unless_its_row_owns_on
         reader: Some(VisionReader {
             bytes: Some(reader.bytes),
             here: true,
+            on_demand: false,
         }),
     });
     let pair = judged(&fixture, offer);
@@ -238,6 +240,32 @@ fn a_full_disk_leaves_images_off_and_the_pair_on_its_list() {
     let pair = judged(&fixture, offer);
     assert!(vision(&pair).on, "{:?}", pair.vision);
     assert_eq!(pair.download_bytes, size + reader);
+}
+
+#[test]
+fn a_reader_the_engine_starts_on_demand_costs_the_card_nothing_and_the_disk_its_file() {
+    let offer = shipped_offer("strata-swift-1-5-iq3-s");
+    let reader = offer.reader().expect("a pin").bytes;
+    let mut fixture = Fixture::new(Some(24), 64);
+    fixture.registered = vec![(BackendKind::Strata, "0.1.55".to_owned())];
+    let pools = Pools::of(&machine_mib(24 * 1_024, 64 * 1_024));
+
+    let pair = judged(&fixture, offer);
+
+    assert!(vision(&pair).on, "{:?}", pair.vision);
+    assert_eq!(
+        placement(&pair),
+        &judge::place(offer, &pools).expect("placed"),
+        "the place and the card's figure are those without the reader"
+    );
+    let download = pair.download_bytes;
+    // the file is still fetched, so a disk that cannot take it leaves images off
+    fixture.free_disk_bytes = Some(download + DISK_MARGIN_BYTES - 1);
+    let pair = judged(&fixture, offer);
+    assert_eq!(vision(&pair).cost, Some(VisionCost::DiskShort));
+    assert_eq!(pair.download_bytes, download - reader);
+    fixture.free_disk_bytes = Some(download + DISK_MARGIN_BYTES);
+    assert!(vision(&judged(&fixture, offer)).on);
 }
 
 /// A place of `kind` at `context`, otherwise as the judge states it.

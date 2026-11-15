@@ -215,3 +215,46 @@ fn the_staged_reader_reads_the_shape_the_window_sends() {
     let bare: StagedReader = serde_json::from_str(r#"{"on": false}"#).expect("off");
     assert_eq!((bare.on, bare.bytes), (false, None));
 }
+
+#[test]
+fn a_reader_the_engine_starts_on_demand_counts_nothing_unless_two_requests_run_at_once() {
+    use super::preview_reader::counted;
+    use crate::backends::builds::EngineBuilds;
+    use crate::config::parse_config;
+    use crate::launch::LaunchRequest;
+    use crate::launch::plan::{LaunchPlan, LaunchRole};
+    use crate::launch::projector::ProjectorBytes;
+
+    // The Strata row of the fit fixture, as the window's preview resolves it (no reader written yet).
+    let strata = |extra: &[&str]| {
+        let mut config = parse_config(include_str!("../../tests/fixtures/fit-catalog.toml"))
+            .expect("the fixture catalog parses");
+        let model = (config.models.iter_mut())
+            .find(|model| model.key == "strata-vision")
+            .expect("the fixture has the model");
+        // the row as it is saved before "on": no reader and no flag, which `set_vision` writes
+        model.mmproj = None;
+        model.args.retain(|arg| arg != "--vision");
+        model.args.extend(extra.iter().map(ToString::to_string));
+        let request = LaunchRequest {
+            model: "strata-vision".to_owned(),
+            preset: "balanced".to_owned(),
+            port: None,
+            extra_args: Vec::new(),
+        };
+        LaunchPlan::resolve(
+            &config,
+            &EngineBuilds::static_only(),
+            &request,
+            LaunchRole::Preview,
+        )
+        .expect("the fixture launch resolves")
+    };
+    let bytes = on(Some(900 * MIB as u64));
+
+    assert_eq!(counted(bytes, &strata(&[])), ProjectorBytes::Absent);
+    assert_eq!(
+        counted(bytes, &strata(&["--batch", "2"])),
+        ProjectorBytes::Known(900 * MIB as u64)
+    );
+}

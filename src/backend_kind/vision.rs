@@ -37,3 +37,16 @@ pub(crate) enum VisionSwitch {
     /// The engine reads no images (PolyStrata).
     None,
 }
+
+impl VisionSwitch {
+    /// Whether the engine starts its picture reader with the first picture and stops it after a
+    /// while without one, so that the reader holds no memory between pictures and runs on the
+    /// processor when the card has no room: Strata 0.1.57 and later (measured on 0.1.59 with the
+    /// card full: a picture read, the card's memory the same before and after, the text speed
+    /// within the run-to-run spread). A launch that decodes several requests at once keeps it on
+    /// the card all the same (`launch::projector::stands_on_card`). llama.cpp's projector stands
+    /// on the card for as long as the model runs.
+    pub(crate) fn reader_on_demand(self) -> bool {
+        matches!(self, Self::ProjectorAndFlag { .. })
+    }
+}

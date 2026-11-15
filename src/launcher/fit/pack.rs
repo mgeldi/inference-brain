@@ -82,6 +82,13 @@
 //! is, a card part like the dense one. Nothing in the engine's documents puts the encoder inside
 //! `--vram-reserve-mib`.
 //!
+//! That part is **the reader while it runs**. Strata 0.1.57 and later starts it with the first
+//! picture and stops it after 120 s without one, and runs it on the processor when the card has no
+//! room (measured on 0.1.59 with the card full: a picture read, the card's memory the same before
+//! and after). A launch that decodes one request at a time therefore holds none of it between
+//! pictures, and its projector is `Absent` here (`launch::projector::stands_on_card`); with two
+//! requests or more at once the reader stays on the card and its file counts as above.
+//!
 //! The projector of a Strata launch is the row's `mmproj`, which the adapter puts on the command
 //! only for a launch that states `--vision` (R-14). Strata names no knob field for that path, so
 //! `launch::projector` reads it by the **flag** the engine's artifact table declares it under

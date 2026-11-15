@@ -39,6 +39,7 @@ fn the_offer_is_written_in_the_words_a_window_reads() {
         reader: Some(VisionReader {
             bytes: Some(907_543_520),
             here: false,
+            on_demand: true,
         }),
     };
     assert_eq!(
@@ -46,7 +47,7 @@ fn the_offer_is_written_in_the_words_a_window_reads() {
         json!({
             "switch": "projector",
             "can": true,
-            "reader": {"bytes": 907_543_520_u64, "here": false},
+            "reader": {"bytes": 907_543_520_u64, "here": false, "on_demand": true},
         })
     );
     let unknown = VisionOffer {
@@ -59,6 +60,13 @@ fn the_offer_is_written_in_the_words_a_window_reads() {
         json!({"switch": "own", "can": null}),
         "a reader nobody knows is an absent key; an unknown ability is a null"
     );
+}
+
+#[test]
+fn a_service_that_says_nothing_of_on_demand_reads_as_a_reader_that_stands_on_the_card() {
+    let reader: VisionReader =
+        serde_json::from_value(json!({"bytes": 6, "here": true})).expect("an older answer");
+    assert!(!reader.on_demand);
 }
 
 #[test]

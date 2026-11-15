@@ -1654,9 +1654,11 @@ the same kind the engine with the better place in the engine ranking stays.
   setup puts it, or owned by the catalog row of the model that is here). A pair whose images are
   on is shown as the second run places it: `placement.card_mib` and `placement.ram_mib` count the
   reader, and `download_bytes` and `download_seconds` include it unless it is `here`; with images
-  off they are what they were without it. Strata starts its reader on demand and holds no memory
-  for it between pictures, which the Pack rule does not model: it counts the file as a part the
-  card holds, so the Strata pairs on the smallest cards they are offered on (about 8 GiB) stay off, with images switchable on the model's page. A pair set up by hand and a pair that
+  off they are what they were without it. An engine that starts its reader on demand holds no
+  memory for it between pictures (Strata: the reader starts with the first picture and runs on the
+  processor when the card has no room), so the second run counts none for it: a Strata pair is on
+  wherever it is offered, its place and card figure are those without the reader, and only the
+  disk, which still counts the file, can leave images off. A pair set up by hand and a pair that
   fits nowhere state no `vision`. The setup decides again when it runs
   ([operation](operation.md#the-recommended-setup)), after the model is in place.
 - **The speed.** A figure is **measured** when a [tuning recipe](#tuning-recipes) with
