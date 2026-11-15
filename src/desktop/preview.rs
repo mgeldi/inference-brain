@@ -48,6 +48,7 @@ use crate::launch::kv_shape::KvShape;
 use crate::launch::lift::{KnobEdit as LiftEdit, LiftError, Refusal, lift};
 use crate::launch::max_context::{self, ModelCeiling};
 use crate::launch::plan::{LaunchPlan, LaunchRole};
+use crate::launch::projector::ProjectorBytes;
 use crate::launch::resolve::{profile_name, typed_row};
 use crate::launch::{ArgSource, LaunchError, LaunchRequest};
 use crate::launcher::fit::board_holding;
@@ -59,6 +60,7 @@ use crate::product::Cause;
 use crate::profile_edit::{self, Lifted};
 use crate::protocol::gpu::BoardMemory;
 
+use super::preview_reader::{self, StagedReader};
 use super::untyped;
 
 /// Where the window sends a person whose knob is locked: the row's raw arguments, which is the
@@ -847,6 +849,9 @@ struct Built<'a> {
     /// an MTP head).
     facts: Option<GgufFacts>,
     stated: Stated,
+    /// The projector the estimate and the fit count: the staged picture reader when the window
+    /// states one (`preview_reader`), else the one the plan's own command loads.
+    projector: ProjectorBytes,
 }
 
 /// The most raw arguments a preview over typed arguments takes: far more than any launch line, and
@@ -903,6 +908,24 @@ pub fn profile_preview_over(
     edits: &[KnobEdit],
     args: Option<&[String]>,
 ) -> Result<ProfilePreview, PreviewError> {
+    profile_preview_staged(source, model_key, edits, args, None)
+}
+
+/// [`profile_preview_over`] with the picture reader the window has staged but not applied
+/// (`preview_reader::StagedReader`): the estimate and the fit count its bytes (on) or none (off)
+/// where the saved row's own command would count the projector it names. `None` is the row as it
+/// is saved.
+///
+/// # Errors
+///
+/// As for [`profile_preview_over`].
+pub fn profile_preview_staged(
+    source: &PreviewSource,
+    model_key: &str,
+    edits: &[KnobEdit],
+    args: Option<&[String]>,
+    reader: Option<StagedReader>,
+) -> Result<ProfilePreview, PreviewError> {
     if let Some(args) = args {
         check_args(args)?;
     }
@@ -930,6 +953,7 @@ pub fn profile_preview_over(
     let mut plan = preview_plan(&after, row)?;
     let facts = plan.judge_and_read_model_file();
     let stated = Stated::of(&after, row)?;
+    let projector = preview_reader::counted(reader, &plan);
     Ok(assemble(&Built {
         source,
         catalog: &catalog,
@@ -940,6 +964,7 @@ pub fn profile_preview_over(
         plan,
         facts,
         stated,
+        projector,
     }))
 }
 
@@ -975,7 +1000,7 @@ fn assemble(parts: &Built<'_>) -> ProfilePreview {
             parts.row,
             &parts.plan,
             parts.facts.as_ref(),
-            &machine,
+            (&machine, parts.projector),
         ),
     }
 }
@@ -986,7 +1011,8 @@ fn assemble(parts: &Built<'_>) -> ProfilePreview {
 /// (`launch::estimate` over the launch's plan), not a second opinion of it, and it is the one
 /// figure the OOM preflight judges the same launch with.
 fn estimate(parts: &Built<'_>) -> Estimate {
-    estimate_of(parts.after, parts.row, &parts.plan, parts.facts.as_ref())
+    let (after, row, plan) = (parts.after, parts.row, &parts.plan);
+    estimate_counting(after, row, plan, (parts.facts.as_ref(), parts.projector))
 }
 
 /// The estimate of one launch in the parts a rail draws, from the catalog that row lives in, the
@@ -1004,8 +1030,19 @@ pub(crate) fn estimate_of(
     plan: &LaunchPlan,
     facts: Option<&GgufFacts>,
 ) -> Estimate {
+    estimate_counting(after, row, plan, (facts, projector_bytes(plan)))
+}
+
+/// [`estimate_of`] counting the `projector` it is given, the model file's metadata beside it: the
+/// one the plan's command loads for a saved row, the staged reader's for a preview that has one.
+fn estimate_counting(
+    after: &Config,
+    row: &ModelConfig,
+    plan: &LaunchPlan,
+    counted: (Option<&GgufFacts>, ProjectorBytes),
+) -> Estimate {
+    let (facts, projector) = counted;
     let weights = weights_on_disk(after, row);
-    let projector = projector_bytes(plan);
     let shape = facts.and_then(KvShape::of);
     let figures = plan.estimate_facts(projector).with_shape(shape).parts(
         plan.built().backend,

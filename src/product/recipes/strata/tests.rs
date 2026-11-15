@@ -162,6 +162,7 @@ fn the_plan_names_the_program_the_files_the_host_and_the_three_checks_that_load_
         "serve/server.py",
         "data/expert-profile.bin",
         "engine/strata",
+        "engine/strata-vision",
         "engine/BUILD.json",
     ] {
         assert!(required_files.contains(&PathBuf::from(file)), "{file}");

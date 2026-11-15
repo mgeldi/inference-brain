@@ -12,30 +12,30 @@ use crate::backend_kind::artifacts::artifact_files;
 use crate::config::{Config, ModelConfig};
 use crate::launch::kv_shape::KvShape;
 use crate::launch::plan::LaunchPlan;
+use crate::launch::projector::ProjectorBytes;
 use crate::launcher::fit::draft::draft_head_bytes;
 use crate::launcher::fit::{launch_figures, launch_fit};
-use crate::launcher::preflight::{
-    Holding, LaunchFacts, MemoryFacts, MemoryReading, projector_bytes,
-};
+use crate::launcher::preflight::{Holding, LaunchFacts, MemoryFacts, MemoryReading};
 use crate::model_file::gguf::{self, GgufFacts, Want};
 use crate::model_file::gguf_weights::WeightBytes;
 use crate::protocol::models::FitDto;
 
 use super::preview::MachineMemory;
 
-/// The fit of `plan`, the staged launch of `row` in the candidate catalog `after`, on `machine`:
-/// `None` where the rule has nothing to place (no file on disk, a row no rule judges), which the
+/// The fit of `plan`, the staged launch of `row` in the candidate catalog `after`, on the machine
+/// and with the projector `counted` names: `None` where the rule has nothing to place (no file on disk, a row no rule judges), which the
 /// window reads as the unknown it is.
 pub(crate) fn staged_fit(
     after: &Config,
     row: &ModelConfig,
     plan: &LaunchPlan,
     facts: Option<&GgufFacts>,
-    machine: &MachineMemory,
+    counted: (&MachineMemory, ProjectorBytes),
 ) -> Option<FitDto> {
+    let (machine, projector) = counted;
     let artifact = row.local_artifact(&after.settings.model_dir)?;
     let bytes = crate::model_profile::artifact_bytes(&artifact);
-    let launch = LaunchFacts::of_row(Some(plan), row.context, projector_bytes(plan))
+    let launch = LaunchFacts::of_row(Some(plan), row.context, projector)
         .with_shape(facts.and_then(KvShape::of))
         .with_weights(weights_of(&artifact))
         .with_draft_head(draft_head_bytes(plan));

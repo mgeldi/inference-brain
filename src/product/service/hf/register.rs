@@ -44,6 +44,7 @@ use crate::product::jobs::JobHandle;
 use crate::product::registered_name::with_library_name;
 use crate::product::registered_quant::with_file_quant;
 use crate::product::registered_reasoning::with_file_reasoning;
+use crate::product::service::vision::Reach;
 use crate::product::service::{CatalogBinding, ProductService};
 use crate::product::types::{DownloadAdd, ModelDraft};
 use crate::product::{ProductError, catalog};
@@ -113,6 +114,13 @@ pub(super) fn finish(
                 "added".to_owned(),
                 json!({ "key": key, "name": add.display_name }),
             );
+            // The picture reader of a model that reads images comes with it when it fits easily.
+            if let Some(decision) = service.auto_vision(pin, &key, Reach::Hub, job) {
+                result.insert("vision".to_owned(), json!(decision.word()));
+                if let Some(words) = decision.error() {
+                    result.insert("vision_error".to_owned(), json!(words));
+                }
+            }
             (
                 Value::Object(result),
                 format!("{words}; added to your models as `{key}`"),

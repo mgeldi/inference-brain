@@ -13,6 +13,7 @@ use super::hf::discard::discard_download;
 use super::hf::download::{Request, download_model};
 use super::hf::search::search_models;
 use super::remove_files::OwnedFiles;
+use super::vision::Reach;
 use super::{CatalogBinding, ProductService, write_export};
 use crate::backend_kind::BackendKind;
 use crate::platform::fs::Mode;
@@ -76,7 +77,7 @@ impl ProductService {
             ProductAction::SetModelEngine { key, runtime } => self.set_engine(pin, &key, &runtime),
             ProductAction::MoveModels { from, to } => self.move_models(pin, &from, &to),
             ProductAction::SetDefaultModel { key } => self.set_default_model(pin, &key),
-            ProductAction::SetVision { .. } => Err(ProductError::VisionNotAvailable),
+            action @ ProductAction::SetVision { .. } => self.set_vision(pin, &action, job),
             ProductAction::RemoveModel {
                 key,
                 delete_artifact,
@@ -215,10 +216,16 @@ impl ProductService {
         let draft = with_library_name(with_file_quant(draft.clone()));
         let candidate = catalog::upsert_model(&operation.text()?, &draft)?;
         operation.save(&candidate)?;
-        Ok((
-            json!({"model": draft.key}),
-            format!("Model `{}` registered", draft.key),
-        ))
+        drop(operation);
+        let mut result = json!({"model": draft.key});
+        // A reader beside the file comes on with it when it fits easily; nothing is downloaded.
+        if let Some(decision) = self.auto_vision(pin, &draft.key, Reach::Files, job) {
+            result["vision"] = json!(decision.word());
+            if let Some(words) = decision.error() {
+                result["vision_error"] = json!(words);
+            }
+        }
+        Ok((result, format!("Model `{}` registered", draft.key)))
     }
 
     fn edit_model(&self, pin: &CatalogBinding, key: &str, fields: &Value) -> ActionResult {

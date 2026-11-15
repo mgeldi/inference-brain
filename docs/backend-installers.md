@@ -607,7 +607,8 @@ another archive and is not a pin.
   the staged tree are run, none of which loads a model: the bundled interpreter with `-I -c "import
   numpy, jinja2, regex, yaml, psutil, requests, PIL"`, `bin/strata --version` (the Strata layer;
   `import strata_cli` fails under `-I`) and `engine/strata --version`. The files `bin/strata`,
-  `serve/server.py`, `data/expert-profile.bin`, `engine/strata` and `engine/BUILD.json` must exist.
+  `serve/server.py`, `data/expert-profile.bin`, `engine/strata`, `engine/strata-vision` (the picture reader a
+  launch with images starts) and `engine/BUILD.json` must exist.
 - **In the window.** The Engines page and the setup's engine step offer "Install" for Strata like for
   llama.cpp. The plan dialog shows the sum of the two archives (823,586,278 bytes for `cuda13`,
   1,049,884,893 for `cuda12`) with the time at 100 Mbit/s, the host they come from and the plan's requirement sentences; the install

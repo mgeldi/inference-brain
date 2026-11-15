@@ -10,6 +10,10 @@
 //!   preparation of a model made beside the model file (`pairs::places`) or in the model folder
 //!   (`poly_tokenizer`), recognised only when one of the row's `args` names a path inside it — the
 //!   row's own words are the proof — and only when no other card's arguments name it too;
+//! - its **picture reader**: the projector file its `mmproj` names, when that file lies in the
+//!   catalog's `model_dir` (a reader the product fetched or found beside the model) and no other
+//!   card, archived or not, names it too — the reader of Unsloth's weights may be another
+//!   repository's file that a second model reads, and then it stays;
 //! - the **folders the product made** for it: once the files are gone, each folder above the model
 //!   file that is now empty, up to and never including the catalog's `model_dir` (the folders of a
 //!   Hugging Face download, `<models>/<owner>/<repo>`). A folder that still holds anything stays.
@@ -22,6 +26,7 @@ use super::actions::{holder_of_file, registered_artifact};
 use super::archiving::tree_bytes;
 use super::remove_artifact_explicitly;
 use crate::product::ProductError;
+use crate::product::vision::RowView;
 use serde_json::{Value, json};
 use std::path::{Path, PathBuf};
 
@@ -39,6 +44,8 @@ pub(super) struct OwnedFiles {
     model: Vec<PathBuf>,
     /// The prepared folders the row's arguments name and no other card's do.
     prepared: Vec<PathBuf>,
+    /// The picture reader the row names, when it is the row's alone and lies in the model folder.
+    reader: Option<PathBuf>,
 }
 
 /// What a removal deleted.
@@ -76,11 +83,13 @@ impl OwnedFiles {
             .filter(|folder| prepared_beside(folder, &root, &model_dir))
             .filter(|folder| !others_name(&root_table, key, folder))
             .collect();
+        let reader = reader_of(&root_table, key, &model_dir);
         Some(Self {
             root,
             model_dir,
             model,
             prepared,
+            reader,
         })
     }
 
@@ -94,7 +103,8 @@ impl OwnedFiles {
             .iter()
             .filter(|folder| folder.is_dir())
             .cloned();
-        for path in self.model.iter().cloned().chain(present) {
+        let reader = self.reader.iter().cloned();
+        for path in self.model.iter().cloned().chain(present).chain(reader) {
             let bytes = tree_bytes(&path);
             remove_artifact_explicitly(&path)?;
             freed = freed.saturating_add(bytes);
@@ -103,8 +113,37 @@ impl OwnedFiles {
         if !self.model.is_empty() {
             remove_empty_folders(&self.root, &self.model_dir);
         }
+        if let Some(reader) = &self.reader {
+            remove_empty_folders(reader, &self.model_dir);
+        }
         Ok(Removed { deleted, freed })
     }
+}
+
+/// The picture reader row `key` of the parsed catalog `root` names, when it is a file in `model_dir`
+/// and no other row names the same file.
+fn reader_of(root: &toml::Table, key: &str, model_dir: &Path) -> Option<PathBuf> {
+    let rows = || {
+        root.get("models")
+            .and_then(toml::Value::as_array)
+            .into_iter()
+            .flatten()
+    };
+    let named = |row: &toml::Value| RowView::of(row, model_dir).reader;
+    let own = rows()
+        .find(|row| row.get("key").and_then(toml::Value::as_str) == Some(key))
+        .and_then(named)?;
+    let shared = rows()
+        .filter(|row| row.get("key").and_then(toml::Value::as_str) != Some(key))
+        .filter_map(named)
+        .any(|other| same_file(&other, &own));
+    (own.is_file() && own.starts_with(model_dir) && !shared).then_some(own)
+}
+
+/// Whether two paths are one file on this PC.
+fn same_file(left: &Path, right: &Path) -> bool {
+    let real = |path: &Path| -> Option<PathBuf> { crate::platform::fs::canonical_path(path).ok() };
+    real(left).is_some_and(|left| real(right) == Some(left))
 }
 
 /// The `args` of row `key` in the parsed catalog `root`, as strings.

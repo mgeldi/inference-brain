@@ -38,6 +38,8 @@ mod storage_error;
 mod tariff_edit;
 mod telemetry_support;
 mod types;
+mod vision;
+mod vision_edit;
 
 pub use crate::backends::builds::ProbeHold;
 pub use crate::control_error::Cause;
@@ -118,5 +120,11 @@ mod registered_name_tests;
 mod storage_tests;
 #[cfg(test)]
 mod telemetry_support_tests;
+#[cfg(test)]
+mod vision_edit_tests;
+#[cfg(test)]
+mod vision_launch_tests;
+#[cfg(test)]
+mod vision_tests;
 #[cfg(test)]
 mod vision_types_tests;

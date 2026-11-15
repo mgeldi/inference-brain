@@ -24,10 +24,6 @@ pub(crate) fn thinks_in_file(path: &Path) -> Option<bool> {
 
 /// Whether the chat template of the GGUF at `path` names an image part, which is the file's own
 /// word that the model reads images: `None` for every file [`thinks_in_file`] says nothing of.
-#[cfg_attr(
-    not(test),
-    expect(dead_code, reason = "the model summary's vision offer reads it")
-)]
 pub(crate) fn reads_images_in_file(path: &Path) -> Option<bool> {
     metadata_of(path).and_then(|facts| facts.reads_images())
 }

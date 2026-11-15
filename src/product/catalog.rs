@@ -16,6 +16,7 @@
 
 use super::catalog_error::CatalogError;
 use super::types::{CatalogDocument, ModelDraft, ModelSummary, RuntimeRegistration};
+use super::vision::RowView;
 use crate::backend_kind::BackendKind;
 use crate::config::LEGACY_MODEL_RUNTIME_PREFIX;
 use crate::ident::{self, IdentKind, MAX_KEY_BYTES};
@@ -226,6 +227,41 @@ pub(super) fn edit_model(
     serialize(&root)
 }
 
+/// The row `key` of the catalog `text`, as a table.
+pub(super) fn row_table(
+    text: &str,
+    key: &str,
+) -> Result<toml::map::Map<String, toml::Value>, CatalogError> {
+    let root = parse_root(text)?;
+    root.get("models")
+        .and_then(toml::Value::as_array)
+        .into_iter()
+        .flatten()
+        .find(|row| row.get("key").and_then(toml::Value::as_str) == Some(key))
+        .and_then(toml::Value::as_table)
+        .cloned()
+        .ok_or_else(|| model_not_registered(key))
+}
+
+/// What the images switch reads of the row `key` of the catalog `text`.
+pub(super) fn row_view(text: &str, key: &str) -> Result<RowView, CatalogError> {
+    let root = parse_root(text)?;
+    let row = root
+        .get("models")
+        .and_then(toml::Value::as_array)
+        .into_iter()
+        .flatten()
+        .find(|row| row.get("key").and_then(toml::Value::as_str) == Some(key))
+        .ok_or_else(|| model_not_registered(key))?;
+    let model_dir = root
+        .get("settings")
+        .and_then(|settings| settings.get("model_dir"))
+        .and_then(toml::Value::as_str)
+        .map(PathBuf::from)
+        .unwrap_or_default();
+    Ok(RowView::of(row, &model_dir))
+}
+
 /// Refuses new raw arguments (`args` of `updates`) that state an option Inference Brain sets
 /// itself, by the one rule of `backends::managed`; an option the row already states is kept.
 fn refuse_managed_args(row: &toml::Value, updates: &JsonValue) -> Result<(), CatalogError> {
@@ -256,7 +292,7 @@ fn refuse_managed_args(row: &toml::Value, updates: &JsonValue) -> Result<(), Cat
 }
 
 /// The kind of a row: its `backend_kind`, or what its legacy `backend` label stands for.
-fn kind_of(row: &toml::Value) -> Option<BackendKind> {
+pub(super) fn kind_of(row: &toml::Value) -> Option<BackendKind> {
     let word = |name: &str| row.get(name).and_then(toml::Value::as_str);
     match word("backend_kind") {
         Some(kind) => kind.parse::<BackendKind>().ok(),
@@ -583,7 +619,7 @@ fn model_summary(row: &toml::Value, model_dir: &Path) -> ModelSummary {
         artifact_modified_ms: artifact_modified_ms(&resolved),
         file_fault,
         fault_detail: setup,
-        vision: None,
+        vision: super::vision::offer(row, model_dir),
         files,
         fields,
     }

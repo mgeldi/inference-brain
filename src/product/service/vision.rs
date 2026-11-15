@@ -1,0 +1,324 @@
+//! `ProductAction::SetVision`: the images switch of one model row, for every engine that can read
+//! images (`BackendCapabilities::vision`), on and off.
+//!
+//! **Off** edits the row and nothing else (`product::vision::edit_row`). **On** is the one action
+//! that fetches what is missing: it finds the picture reader, in this order and stopping at the
+//! first hit — the row's own `mmproj` when that file is there, the file the person chose (`file`),
+//! the one a shipped pair pins, a projector file beside the model file, and last the listing of the
+//! repository the model came from, which is downloaded and verified against the hub's SHA-256 —
+//! then writes the row. Nothing is found: the refusal is `no_projector_found`, and the page offers
+//! to choose the file. A Strata whose install has no `strata-vision` program is refused before
+//! anything is fetched (`vision_encoder_missing`). The caller restarts the model once; this action
+//! stops and starts nothing.
+//!
+//! The row is read, the reader fetched with no lock held, and the row then edited and written by
+//! one `Operation` (`binding`), so a download never stops another catalog change. Start at
+//! `ProductService::set_vision`; the default for a row that was just added is in [`auto`].
+
+use super::actions::ActionResult;
+use super::hf::projector;
+use super::{CatalogBinding, ProductService};
+use crate::backend_kind::BackendKind;
+use crate::backend_kind::vision::VisionSwitch;
+use crate::backends::strata::native_engine;
+use crate::launcher::fit::screen_reserve::launch_mib;
+use crate::product::engine_recommendation::Machine;
+use crate::product::jobs::JobHandle;
+use crate::product::vision::{
+    self as plan, Change, ReaderDownload, ReaderFile, RowView, beside, choose, file_len, pinned,
+};
+use crate::product::vision_edit::{Edit, edit_text};
+use crate::product::{Cause, ProductAction, ProductError, catalog, storage};
+use crate::profile_edit::ProfileEditError;
+use crate::sync::LockExt;
+use serde_json::json;
+use std::path::{Path, PathBuf};
+
+pub(super) mod auto;
+
+/// The reader program of a Strata install, in its `engine` folder.
+const ENCODER: &str = "strata-vision";
+
+/// The row a switch is for, as it was read before anything was fetched.
+pub(super) struct Subject {
+    pub(super) key: String,
+    /// The catalog text the row was read from.
+    pub(super) text: String,
+    pub(super) view: RowView,
+    pub(super) switch: VisionSwitch,
+}
+
+/// A picture reader found for a row, and its size.
+pub(super) struct Reader {
+    source: Source,
+    bytes: u64,
+}
+
+/// Where a reader is.
+enum Source {
+    /// The file the row's own `mmproj` names: nothing to write.
+    Own,
+    /// A file on this PC the row does not name yet.
+    Local(PathBuf),
+    /// A file of a repository, to fetch and verify (it is not fetched again when it is there).
+    Download(ReaderDownload),
+}
+
+impl Reader {
+    fn download(reader: ReaderDownload) -> Self {
+        Self {
+            bytes: reader.bytes,
+            source: Source::Download(reader),
+        }
+    }
+
+    /// The size of the file, which the setup weighs before it fetches or writes anything.
+    pub(super) fn bytes(&self) -> u64 {
+        self.bytes
+    }
+}
+
+/// How far a search for the reader may reach.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum Reach {
+    /// This PC only: the row, the chosen file, the model's folder.
+    Files,
+    /// The origin repository's listing as well.
+    Hub,
+}
+
+/// What a search for the reader goes by.
+pub(super) struct Search<'a> {
+    /// The quant words the engine wants, the first wanted first.
+    pub(super) prefer: &'a [&'static str],
+    /// The file the person chose.
+    pub(super) file: Option<&'a Path>,
+    pub(super) reach: Reach,
+}
+
+impl ProductService {
+    /// One `SetVision` on the catalog `pin` names: the fields of the action `action` is; any other
+    /// action is nothing to switch.
+    pub(super) fn set_vision(
+        &self,
+        pin: &CatalogBinding,
+        action: &ProductAction,
+        job: &JobHandle,
+    ) -> ActionResult {
+        let ProductAction::SetVision { key, on, file } = action else {
+            return Ok((json!({"changed": false}), "Nothing to switch".into()));
+        };
+        let subject = self.subject(pin, key)?;
+        let change = if *on {
+            self.change_to_on(pin, &subject, file.as_deref(), job)?
+        } else {
+            Change::Off
+        };
+        let changed = self.write_vision(pin, &subject, &change)?;
+        let result = json!({
+            "model": key,
+            "vision": if *on { "on" } else { "off" },
+            "changed": changed,
+        });
+        let words = match (*on, changed) {
+            (_, false) => format!("Images were already as asked for `{key}`; nothing was changed"),
+            (true, true) => format!("Images switched on for `{key}`"),
+            (false, true) => format!("Images switched off for `{key}`"),
+        };
+        Ok((result, words))
+    }
+
+    /// The row `key` as the catalog `pin` names holds it now, and how its engine turns images on:
+    /// refused for an engine that has no switch.
+    pub(super) fn subject(&self, pin: &CatalogBinding, key: &str) -> Result<Subject, ProductError> {
+        let text = storage::read_or_empty(&pin.catalog)?;
+        let view = catalog::row_view(&text, key)?;
+        let switch = (view.kind)
+            .map(|kind| kind.capabilities().vision)
+            .filter(|switch| !matches!(switch, VisionSwitch::Own | VisionSwitch::None))
+            .ok_or_else(|| ProductError::VisionNoSwitch {
+                engine: view
+                    .kind
+                    .map_or("this engine", BackendKind::as_str)
+                    .to_owned(),
+            })?;
+        Ok(Subject {
+            key: key.to_owned(),
+            text,
+            view,
+            switch,
+        })
+    }
+
+    /// What "on" writes: the reader found or fetched (for an engine that has one), after the check
+    /// of the reader program, which comes before any byte is fetched.
+    fn change_to_on(
+        &self,
+        pin: &CatalogBinding,
+        subject: &Subject,
+        file: Option<&Path>,
+        job: &JobHandle,
+    ) -> Result<Change, ProductError> {
+        let Some(prefer) = plan::prefer_of(subject.switch) else {
+            return Ok(Change::On { reader: None });
+        };
+        self.require_encoder(pin, subject)?;
+        let search = Search {
+            prefer,
+            file,
+            reach: Reach::Hub,
+        };
+        let reader = self.find_reader(subject, &search, job)?.ok_or_else(|| {
+            ProductError::NoProjectorFound {
+                key: subject.key.clone(),
+            }
+        })?;
+        self.place(pin, reader, job)
+    }
+
+    /// The reader `subject` is switched on with, by the order of the module header: `None` when
+    /// there is none to be found within the search's reach.
+    pub(super) fn find_reader(
+        &self,
+        subject: &Subject,
+        search: &Search<'_>,
+        job: &JobHandle,
+    ) -> Result<Option<Reader>, ProductError> {
+        let view = &subject.view;
+        let on_disk = |path: &PathBuf| file_len(path);
+        if let Some(bytes) = view.reader.as_ref().and_then(on_disk) {
+            return Ok(Some(Reader {
+                source: Source::Own,
+                bytes,
+            }));
+        }
+        if let Some(file) = search.file {
+            return chosen_file(file).map(Some);
+        }
+        if let Some(pin) = pinned(view) {
+            return Ok(Some(Reader::download(pin)));
+        }
+        if let Some((path, bytes)) = beside(&view.file, search.prefer) {
+            return Ok(Some(Reader {
+                source: Source::Local(path),
+                bytes,
+            }));
+        }
+        match (&view.repo, search.reach) {
+            (Some(repo), Reach::Hub) => self.listed_reader(repo, subject, search, job),
+            _ => Ok(None),
+        }
+    }
+
+    /// The reader the origin repository lists for the model, chosen as the module header says.
+    fn listed_reader(
+        &self,
+        repo: &str,
+        subject: &Subject,
+        search: &Search<'_>,
+        job: &JobHandle,
+    ) -> Result<Option<Reader>, ProductError> {
+        let listed = projector::list(self, repo, job)?;
+        let files: Vec<ReaderFile> = listed
+            .iter()
+            .map(|reader| ReaderFile {
+                path: reader.file.clone(),
+                bytes: reader.bytes,
+            })
+            .collect();
+        let model = (subject.view.file.file_name())
+            .map(|name| name.to_string_lossy().into_owned())
+            .unwrap_or_default();
+        let chosen = choose(&files, search.prefer, &model).map(|file| file.path.clone());
+        Ok(listed
+            .into_iter()
+            .find(|reader| Some(&reader.file) == chosen.as_ref())
+            .map(Reader::download))
+    }
+
+    /// The change that names `reader`: fetched and verified first when it is a file of a
+    /// repository.
+    pub(super) fn place(
+        &self,
+        pin: &CatalogBinding,
+        reader: Reader,
+        job: &JobHandle,
+    ) -> Result<Change, ProductError> {
+        let reader = match reader.source {
+            Source::Own => None,
+            Source::Local(path) => Some(path),
+            Source::Download(download) => Some(projector::fetch(self, pin, &download, job)?),
+        };
+        Ok(Change::On { reader })
+    }
+
+    /// Refuses a Strata whose install has no reader program: the product changes no runtime it did
+    /// not install, and a managed install always has the program.
+    fn require_encoder(&self, pin: &CatalogBinding, subject: &Subject) -> Result<(), ProductError> {
+        if !matches!(subject.switch, VisionSwitch::ProjectorAndFlag { .. }) {
+            return Ok(());
+        }
+        let config = pin
+            .load_as_daemon(&subject.text)
+            .map_err(|error| ProductError::Validator(Cause::new(error)))?;
+        let root = (config.models.iter().find(|model| model.key == subject.key))
+            .and_then(|model| config.backend_runtime(model).ok())
+            .and_then(|runtime| runtime.runtime_dir.clone())
+            .unwrap_or_default();
+        let program = native_engine(&root, ENCODER);
+        if program.is_file() {
+            return Ok(());
+        }
+        Err(ProductError::VisionEncoderMissing { path: program })
+    }
+
+    /// Writes the row as `change` asks, in one operation on the pinned catalog. `false` when the
+    /// row already was as asked and nothing was written.
+    pub(super) fn write_vision(
+        &self,
+        pin: &CatalogBinding,
+        subject: &Subject,
+        change: &Change,
+    ) -> Result<bool, ProductError> {
+        let edit = Edit {
+            switch: subject.switch,
+            change,
+            reserve_mib: self.reserve_mib(),
+        };
+        let mut operation = self.begin(pin)?;
+        let text = operation.text()?;
+        let before = catalog::row_table(&text, &subject.key)?;
+        let edited =
+            edit_text(&text, &subject.key, &before, &edit).map_err(|error| match error {
+                ProfileEditError::NeedsMigration => ProductError::CatalogSchemaV1 {
+                    path: pin.catalog.clone(),
+                },
+                other => ProductError::ProfileEdit(Cause::new(other)),
+            })?;
+        let Some(candidate) = edited else {
+            return Ok(false);
+        };
+        operation.save(&candidate)?;
+        Ok(true)
+    }
+
+    /// The `--vram-reserve-mib` a switched-on Strata row states: the setup's, for the largest card.
+    fn reserve_mib(&self) -> u64 {
+        let hardware = self.inner.snapshot.lock_recover().hardware.clone();
+        launch_mib(Machine::of(&hardware).largest_card_mib().unwrap_or(0))
+    }
+}
+
+/// The file the person chose as the reader: it must be there and, named like a GGUF, a whole one.
+fn chosen_file(file: &Path) -> Result<Reader, ProductError> {
+    let bytes = file_len(file).ok_or_else(|| ProductError::ArtifactMissing {
+        path: file.to_path_buf(),
+    })?;
+    if let Some((path, fault)) = crate::product::file_fault::artifact_fault(file) {
+        return Err(crate::product::file_fault::refusal(path, fault));
+    }
+    Ok(Reader {
+        source: Source::Local(file.to_path_buf()),
+        bytes,
+    })
+}

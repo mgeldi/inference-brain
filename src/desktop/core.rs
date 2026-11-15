@@ -77,6 +77,7 @@ use super::poller::{Link, Mailbox, Paces, Poller, PollerOptions, WindowCell};
 use super::prefs::{PrefsCell, UiPrefs};
 use super::preview::{self, KnobEdit, MachineMemory, PreviewSource, ProfilePreview};
 use super::preview_costs::{self as costs, CostCandidate, CostPreview};
+use super::preview_reader::StagedReader;
 use super::product_link;
 use super::restart_guard;
 use super::route::RouteMemory;
@@ -605,6 +606,26 @@ impl DesktopCore {
         args: Option<&[String]>,
     ) -> Result<ProfilePreview, DesktopError> {
         self.profile_preview_over(self.sample_machine(), model_key, edits, args)
+    }
+
+    /// [`DesktopCore::profile_preview`] with the picture reader the window has staged: the estimate
+    /// and the fit count its bytes (on) or none (off) for the projector, as the model page shows
+    /// the switch before it is applied (`preview_reader`).
+    ///
+    /// # Errors
+    ///
+    /// [`DesktopError::Preview`] with the preview's own words.
+    pub fn profile_preview_staged(
+        &self,
+        model_key: &str,
+        edits: &[KnobEdit],
+        args: Option<&[String]>,
+        reader: Option<StagedReader>,
+    ) -> Result<ProfilePreview, DesktopError> {
+        let source = PreviewSource::new(self.service.catalog_path(), self.sample_machine());
+        Ok(preview::profile_preview_staged(
+            &source, model_key, edits, args, reader,
+        )?)
     }
 
     /// The machine a preview of this run judges against: the card of the daemon's newest

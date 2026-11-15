@@ -245,7 +245,7 @@ fn vision_args(
     ])
 }
 
-fn native_engine(root: &Path, name: &str) -> PathBuf {
+pub(crate) fn native_engine(root: &Path, name: &str) -> PathBuf {
     root.join("engine")
         .join(format!("{name}{}", std::env::consts::EXE_SUFFIX))
 }

@@ -1179,6 +1179,86 @@ conversations stay under the old profile and the new engine starts fresh; the re
 so, and the model page's confirm repeats it. A running model restarts onto the new engine only
 when the person confirms the restart. The tests are in `product::service::set_engine_tests`.
 
+### Images on a model row
+
+`ProductAction::SetVision { key, on, file }` (`product::service::vision`) is the one switch of
+"Understand images (Vision)", for every engine that can read images. What it does is the engine's own
+declaration (`BackendCapabilities::vision`), written into the row of `key`:
+
+| Engine | On | Off |
+| --- | --- | --- |
+| llama.cpp | the row's `mmproj` names the reader, and a typed `vision.projector = "off"` the row states goes back to `"auto"` | `[models.profile.vision] projector = "off"`; `mmproj` stays, so on finds the file again; needs `schema = 2`, else refused naming `ib migrate` |
+| Strata | `mmproj`, and what a launch with images needs in `args`: `--vision`, `--image-max-tokens 1024` and `--vram-reserve-mib` (the setup's figure for the largest card, 2717 MiB at the least), each only when the row lacks it | `--vision` leaves `args`; `mmproj` and the two companions stay |
+| NInfer | `--vision` is added to `args` (the weights carry the reader) | `--vision` leaves `args` |
+| vLLM, FreeToken, Edge0, PolyStrata | refused with `vision_no_switch`: the engine decides by the model, or reads no images | |
+
+A raw `--mmproj <path>` (or `-mm`, or `--mmproj=<path>`) in `args` moves into the `mmproj` key first,
+because the typed `off` is refused next to it; the path is kept as it was written, and no other
+token of `args` moves. A row that already is as asked is not written ("Images were already as asked"),
+so on twice and off twice are one change each. The edit is written into the catalog **text**
+(`product::vision_edit`): comments, the order of the keys, spacing, other rows and line endings stay,
+and a file the render cannot reproduce byte for byte is refused with nothing written. It goes
+through the pinned `Operation` like every catalog change (validator, atomic write, a moved
+binding or a changed file refuses it). The action stops and starts nothing: the caller restarts the
+model once, and the window's bar says so before it applies.
+
+"On" is the one action that fetches what is missing. It finds the picture reader, in this order and at
+the first hit:
+
+1. the file the row's own `mmproj` names, when it is there;
+2. `file`, the projector file the person chose ("Choose file…"), which must be there;
+3. the one a shipped pair pins for the model (`[candidate.projector]`; none is pinned yet);
+4. a `mmproj*.gguf` beside the model file, the one whose quant word comes first in the engine's wanted
+   list (F16 then BF16 for llama.cpp, BF16 then F16 for Strata), else the smallest, ties to the
+   name that starts like the model's;
+5. the projector files of the repository the model came from (`[models.source].repo`, else
+   `model_ref`), chosen the same way, downloaded and verified against the SHA-256 the hub publishes,
+   through the transfer of every model download (cancellable; a digest that disagrees leaves no
+   file and no change of the row; a file of that name and size already in the models folder is not
+   fetched again).
+
+Two refusals, each with a code the window words itself and the file untouched: `no_projector_found`
+(nothing was found; the window offers "Choose file…", which sends the same action with `file`) and
+`vision_encoder_missing` (a Strata whose install has no `engine/strata-vision`, checked before any
+byte is fetched; the next step is to install Strata under Engines). The job's result is
+`{"model": <key>, "vision": "on" | "off", "changed": <bool>}`.
+
+A model that was just added gets the same default without the click, when its reader fits easily
+(the design "Vision by default", section 3.2). The row is looked at once it is written — after a
+Hugging Face download, and after `RegisterModel` — and nothing is done for an engine with no
+automatic default (NInfer, and the engines with no switch), for a row that reads images already, and
+for a model whose own chat template names no image. The reader is looked for as above (a file
+reaches its folder only, a download the repository's listing too), and **nothing is fetched unless
+images come on**. llama.cpp: the resident fit of the row (its own memory, the file's header, the
+largest card emptied less its reserve) says `gpu` both without and with the reader's bytes. Strata:
+the row states a `--vram-reserve-mib` of at least 2048 and no `--batch` or `--slots` of two or more
+(the reader starts on demand inside the reserve). The result of the download carries
+`"vision": "on" | "off" | "failed"`, and for `failed` `"vision_error"` with the words; the add itself
+stays as it was, and `RegisterModel`'s result carries the same word when there is one. "Also delete the
+model file" deletes the row's reader too when it lies in the model folder and no other row, archived
+or not, names it.
+
+What the page is told of the switch is `vision` of each model of the product snapshot
+(`ModelSummary.vision`, absent for an engine this build does not know): `{"switch": "projector" |
+"flag" | "own" | "none", "can": true | false | null, "reader": {"bytes": <number or null>,
+"here": <bool>}}`. `projector` is llama.cpp and Strata (a reader file; Strata's flag is written beside
+it), `flag` is NInfer, `own` the engines that decide by the model and `none` PolyStrata. `can` is
+`true` when the row names a reader, one lies beside the model file or a pair pins one (for NInfer: the
+row states `--vision` or its `capabilities` hold `vision`); else it is the model file's own word, the
+chat template naming an image part, and `null` for a file that says nothing, which is never
+"cannot". `reader` is what "on" would load: the file the row names or the one beside the model
+(`here: true`, its size), or a pinned one that is to be fetched (`here: false`); absent when "on" has to
+look for it. The word `null` of the daemon's `/models` row (`vision`) says whether the launch reads
+images **now**; this says what the switch can do.
+
+The picture reader the model page has staged but not applied is counted by the profile preview
+(`DesktopCore::profile_preview_staged(key, edits, args, reader)`, `reader` being `{"on": <bool>,
+"bytes": <number, optional>}`): the estimate and the fit count the bytes for the projector when on, none
+when off, and nothing at all (no figure, never zero) for an on with no size. The memory check at the
+restart stays the gate. The tests are in `product::vision_tests`, `product::vision_edit_tests`,
+`product::service::vision_tests`, `product::service::hf::vision_hub_tests`,
+`product::service::remove_reader_tests` and `desktop::preview_reader_tests`.
+
 ### Moving every model of an engine
 
 `ProductAction::MoveModels { from, to }` (EN5, `product::service::move_models`) moves **every**

@@ -1854,6 +1854,8 @@ mod remove_configured;
 mod remove_files;
 #[cfg(test)]
 mod remove_files_tests;
+#[cfg(test)]
+mod remove_reader_tests;
 mod roles;
 mod runtime_actions;
 mod runtime_ids;
@@ -1866,6 +1868,9 @@ mod start_check_tests;
 mod starter;
 mod strata_own;
 mod tariff;
+pub(super) mod vision;
+#[cfg(test)]
+mod vision_tests;
 use binding::catalog_state_of;
 pub(crate) use binding::{CatalogBinding, UserCatalog};
 use refusal::control_error;
@@ -1932,9 +1937,6 @@ mod tariff_tests;
 
 #[cfg(test)]
 mod refusal_tests;
-
-#[cfg(test)]
-mod set_vision_tests;
 
 #[cfg(all(test, unix))]
 mod refusal_wire_tests;

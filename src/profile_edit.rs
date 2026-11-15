@@ -56,8 +56,10 @@ use crate::launch::lift::{
 };
 
 mod raw_args;
+mod text_key;
 
-pub(crate) use raw_args::with_args;
+pub(crate) use raw_args::{with_args, with_args_kept};
+pub(crate) use text_key::with_text_key;
 
 /// The words a cell of the profile reads that the catalog writes another way, as the field, the
 /// word in the catalog and the cell's word: the flag that keeps the experts of every layer in
@@ -898,3 +900,5 @@ mod raw_args_tests;
 mod rewrite_tests;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod text_key_tests;

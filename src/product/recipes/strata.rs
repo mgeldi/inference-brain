@@ -121,6 +121,7 @@ pub(super) fn plan(facts: &PcFacts<'_>) -> Result<InstallPlan, RecipeError> {
                 "serve/server.py",
                 "data/expert-profile.bin",
                 "engine/strata",
+                "engine/strata-vision",
                 "engine/BUILD.json",
             ]
             .map(PathBuf::from)

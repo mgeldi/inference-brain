@@ -139,6 +139,7 @@ pub mod port_probe;
 pub mod prefs;
 pub mod preview;
 pub mod preview_costs;
+pub mod preview_reader;
 pub mod raw_refusal;
 pub mod restart_guard;
 pub mod scan;
@@ -307,6 +308,8 @@ mod preview_costs_tests;
 mod preview_fit_tests;
 #[cfg(test)]
 mod preview_hybrid_tests;
+#[cfg(test)]
+mod preview_reader_tests;
 #[cfg(test)]
 mod preview_strata_memory_tests;
 #[cfg(test)]

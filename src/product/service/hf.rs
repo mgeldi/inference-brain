@@ -58,6 +58,7 @@ pub(super) mod discard;
 pub(super) mod download;
 mod error;
 pub(super) mod files;
+pub(super) mod projector;
 mod publish;
 mod register;
 pub(super) mod search;
@@ -764,3 +765,5 @@ mod search_tests;
 mod splits_tests;
 #[cfg(all(test, unix))]
 mod transfer_tests;
+#[cfg(all(test, unix))]
+mod vision_hub_tests;

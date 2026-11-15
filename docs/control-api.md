@@ -266,6 +266,18 @@ loader refuses, loaded as the daemon loads it, are refused the same way. Edits
 that leave the catalog as it is write nothing and end the job with "Model profile
 unchanged".
 
+The images switch of a model row is a catalog write too (`ProductAction::SetVision`, written
+into the text byte for byte like the typed edit). The action is `{"action": "set_vision", "key": <the
+row's catalog key>, "on": <bool>, "file": <path, optional>}`; `file` is the picture reader the person
+chose when "on" found none. Its result is `{"model": <key>, "vision": "on" | "off", "changed": <bool>}`.
+A refusal fails the job with a code in `result` and writes nothing: `no_projector_found` (with the
+`model`), `vision_encoder_missing` (a Strata with no `strata-vision` program), `vision_no_switch` (an
+engine that decides by the model). The refusals every catalog write has fail with words alone: a
+catalog without `schema` for the typed `off` of llama.cpp ("run `ib migrate`"), a validator that
+refuses, a moved binding.
+What it does per engine, the order the reader is looked for in and the default of an added model are in
+[the operation guide](operation.md#images-on-a-model-row).
+
 A write of the same kind takes an engine the catalog configures out of the configuration (F13,
 `ProductAction::RemoveRuntime { id, delete_files: false }`, `product::service::remove_configured`):
 the `[backends.<id>]` block leaves `catalog_path`, and as for every catalog write the file's new
@@ -1689,6 +1701,7 @@ help. A backend that closes or resets the connection before it answers is a 502
 | --- | --- | --- |
 | `model_not_found` | 404 | The `model` the request names is not a key, an alias, a served id or a role name of this port's catalog; the answer carries the list. The same 404 answers the document of a name the port has no row for — `GET /v1/models/{id}` — and any request of a path below the list, whatever its method. |
 | `mode_not_applied` | 409 | The `model` the request names is a **role**, and the model it names cannot be launched in the mode the role asks for: the name routes and the mode does not (R-7). The sentence names the catalog's model and the catalog's mode word, never the text the client sent. No `Retry-After`: the pair is the catalog's own, and asking again changes nothing. The port fences, drains, stops and starts nothing for it, and the model that serves keeps serving. |
+| `vision_unavailable` | 400 | The request carries an image (a content part of `messages` or `input` whose `type` is `image_url`, `image` or `input_image`) and the model it is routed to states `vision: false` in [its row](#images-in-the-model-rows): it runs with its picture reader off, or its engine reads none. The sentence names the catalog's key, never the client's text, and is one of two. For a model whose engine can read images: `<key> runs with images off, so it cannot read the image in this request. Switch on "Understand images (Vision)" on the model's page in Inference Brain, or send the request without the image.` For an engine that reads none: `<key> does not read images. Send the request without the image, or use a model whose entry in GET /v1/models says "vision": true.` No `Retry-After`: asking again with the image changes nothing. The port forwards nothing and starts no switch for it, and a row whose `vision` is `true` or `null` is never refused for an image. |
 | `model_not_served` | 409 | The name is a routable model of the catalog, and this port answers for another model — the one that runs or the sleeping one it would wake. A port with no model loaded and none to wake answers the state it is in instead (503 `stopped_by_user` after an unload, `model_unavailable` after a failed start), for every name, before the name is read. Only a port with `[settings].gateway_routing = "fixed"` answers with it: it serves the model that runs and switches to nothing (a port with `loaded` serves the name instead and never answers it), and the sentence names the catalog's key the name resolved to and the key the port answers for, never the text the client sent. By default (`route`) that name is the switch (see `model_switching`), which replaced this interim refusal. No `Retry-After`: asking again changes nothing until the daemon runs another model. |
 | `duplicate_model_key` | 400 | The body names a model more than once at its top level. The port does not choose which of them the client meant. |
 | `malformed_json` | 400 | The top level of a body the port reads names out of could not be read: it is not a JSON object, or it breaks part-way through. The port has no name to route, and does not fall back to the model it has. A body the port does not read a name out of — a body of a content type that is not JSON, an empty body, or a JSON value with non-blank text behind it — is never one of these: it names no model. |
@@ -1765,12 +1778,12 @@ The body behind the name is the client's. The port writes two members and no
 others: the routed `model` id, over the one span the visit recorded for it, and,
 on a launch whose row says `pinned`, the `id_slot` its ledger chose. Every other
 member travels to the backend as the client wrote it — its key, its value, its
-blank space — and the port reads nothing out of it, adds nothing to it, strips
-nothing from it and refuses nothing for it. That is R-13 in the half the port
-owns: vLLM reads the thinking budget on the **request**, under
-`thinking_token_budget`, so the budget of one client is that client's and never a
-number fixed at the start of a server. The launch refuses a start argument that
-would fix it (see [Adapter
+blank space — and the port reads nothing out of it (but a picture, below), adds
+nothing to it, strips nothing from it and refuses nothing for it (but that
+picture). That is R-13 in the half the port owns: vLLM reads the thinking budget
+on the **request**, under `thinking_token_budget`, so the budget of one client is
+that client's and never a number fixed at the start of a server. The launch
+refuses a start argument that would fix it (see [Adapter
 differences](configuration.md#adapter-differences)), and the field a request
 carries reaches the engine untouched. `reasoning_effort` is a member of the same
 request and follows a different rule: it is also a parameter of a manual runtime
@@ -1779,6 +1792,22 @@ model whose engine declares no such field is answered the same way, because the
 port has no request-field table to consult and the routing view names no backend;
 what an engine does with a member it has no reading for is the engine's own
 answer, never a refusal from the port.
+
+A picture is the one thing read beyond the scalars the port owns. The visit looks, in
+a body's `messages` and in its `input`, for a content part whose `type` is `image_url`
+(chat completions), `image` (Anthropic-style messages) or `input_image`
+(responses), and reads past the rest of the part, the picture's bytes included:
+nothing is built, and a text that merely says `image_url` is a `text` and no part.
+When the model the table routes the request to has a row whose `vision` is `false`
+([the model rows](#images-in-the-model-rows)), the port answers 400
+`vision_unavailable` itself, as the last step of the table: before the request is
+forwarded, before a switch is fenced or started, and without a `Retry-After`. A
+request the table refuses on its own account keeps its answer (the 404, the 409s),
+and on a `loaded` port the model that serves is the one asked. A row whose `vision`
+is `true` or `null` is forwarded as the client sent it, byte for byte, and so is a
+request with no picture for any row. The refusal reaches the event log as
+`gateway_image_refused`, a warning that carries the model's key, at most once a
+minute.
 
 A switch is bounded: 60 s for the port to drain under its fence, polled every
 20 ms, and every round a host answers `Waiting` to is separated from the next by

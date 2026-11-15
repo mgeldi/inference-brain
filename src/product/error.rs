@@ -407,10 +407,26 @@ pub enum ProductError {
     CatalogChangedSincePreview { path: PathBuf },
 
     // ---- the images switch
-    /// `ProductAction::SetVision`, whose action is in the wire contract ahead of its behaviour:
-    /// it changes nothing and says so.
-    #[error("switching images is not available yet; nothing was changed")]
-    VisionNotAvailable,
+    /// `ProductAction::SetVision` for an engine that has no switch for images: it decides by the
+    /// model whether it reads them (vLLM, FreeToken, Edge0), or reads none (PolyStrata).
+    #[error(
+        "{engine} has no switch for images: it decides by the model whether it reads them, or reads none; nothing was changed"
+    )]
+    VisionNoSwitch { engine: String },
+    /// "On" found no picture reader to fetch: none is pinned for the model, none lies beside its
+    /// file, and its repository lists none. The window offers to choose the file (`file` of the
+    /// action).
+    #[error(
+        "no picture reader was found for the model `{key}`: none lies beside its file and its repository lists none; choose its projector file (mmproj-....gguf); nothing was changed"
+    )]
+    NoProjectorFound { key: String },
+    /// "On" for a Strata that has no program for the picture reader: the product does not change a
+    /// runtime it did not install, and a managed install always has the program.
+    #[error(
+        "this Strata install has no picture reader program ({}); install Strata under Engines, then switch images on; nothing was changed",
+        path.display()
+    )]
+    VisionEncoderMissing { path: PathBuf },
 
     // ---- a job holds to one catalog
     /// The catalog this change was made for is not the catalog the service edits now: its owner
@@ -681,8 +697,15 @@ impl ProductError {
                 "kept": KeptModel::list(kept),
             })),
             Self::NoModelsOnRuntime { .. } => Some(serde_json::json!({"error_code": "no_models"})),
-            Self::VisionNotAvailable => {
-                Some(serde_json::json!({"error_code": "vision_not_available"}))
+            Self::VisionNoSwitch { .. } => {
+                Some(serde_json::json!({"error_code": "vision_no_switch"}))
+            }
+            Self::NoProjectorFound { key } => Some(serde_json::json!({
+                "error_code": "no_projector_found",
+                "model": key,
+            })),
+            Self::VisionEncoderMissing { .. } => {
+                Some(serde_json::json!({"error_code": "vision_encoder_missing"}))
             }
             Self::ModelNeedsPreparing { .. }
             | Self::StrataCannotRun { .. }
@@ -1127,6 +1150,22 @@ mod tests {
             (
                 ProductError::CatalogSchemaV1 { path: path() },
                 "the catalog /data/thing is schema v1; run `ib migrate`; nothing was changed".to_owned(),
+            ),
+            (
+                ProductError::VisionNoSwitch {
+                    engine: "vllm".into(),
+                },
+                "vllm has no switch for images: it decides by the model whether it reads them, or reads none; nothing was changed".to_owned(),
+            ),
+            (
+                ProductError::NoProjectorFound { key: "beta".into() },
+                "no picture reader was found for the model `beta`: none lies beside its file and its repository lists none; choose its projector file (mmproj-....gguf); nothing was changed".to_owned(),
+            ),
+            (
+                ProductError::VisionEncoderMissing {
+                    path: path().join("engine/strata-vision"),
+                },
+                "this Strata install has no picture reader program (/data/thing/engine/strata-vision); install Strata under Engines, then switch images on; nothing was changed".to_owned(),
             ),
             (
                 ProductError::ProfileEdit(Cause::new(ProfileEditError::ModelNotRegistered {
