@@ -78,15 +78,24 @@ of hiding it. Nothing to do.
 
 ## A card says "Does not start like this"
 
-Under Models a card says why its engine cannot start it as it is, and offers no start:
+Under Models a card says why its engine cannot start it as it is, and offers no start but the ways
+that help. Its model page says the same, and so does Start when it is the default model; the setup
+does not offer such a card as a choice:
 
 - "Does not start like this: Strata needs the model prepared. …": a Strata card without its pack,
   for example from an older version. **"Finish setup"** on the card prepares it (a few seconds for the
-  GSQ-RCO files); then it starts. If Strata cannot run the file at all, the message says why; add the
-  file with llama.cpp then.
-- "Does not start like this: no complete model folder for Edge0. …": a file of the folder is missing.
-  Remove the card and choose the released folder.
+  GSQ-RCO files); then it starts.
+- "Does not start: Strata runs only Qwen3.8 Flash Next models; this file is another model (…)":
+  Strata cannot run the file at all (a gpt-oss file an older version let through, for example).
+  **"Add with llama.cpp"** makes it a model of llama.cpp, or **"Remove …"** takes the card away.
+- "Does not start like this: the model folder for Edge0 lacks experts.bin. …": the folder is missing
+  the file named (for vLLM `config.json` or the weights). **"Set up Edge0 145B Q3_K"**
+  downloads the released model with one button, **"Choose another folder …"** takes a complete
+  folder, **"Remove …"** takes the card away.
 - "The model file is damaged or no model": download or copy the file again.
+
+When the default model is such a card, a request from an app that names no model loads the fallback
+model while the default cannot start.
 
 ## A model stopped or did not start
 

@@ -562,8 +562,17 @@ for a file that is not a GSQ-RCO build; the row gets the pack, `--expert-cache a
 for the Coder's 256 experts, its profile; the context stays the one asked, at most the file's own.
 Qwen3.6-35B-A3B (`qwen35moe`, upstream's own path with `--native` and `--mtp 2`, which this adapter
 does not build) and every other architecture are refused with `strata_cannot_run` and the reason. A
-card of an older Strata row without its pack offers "Finish setup", which adds the row again and so
-prepares it.
+card of an older Strata row without its pack is judged by the same rule (`product::setup_fault`, the
+catalog summary's `file_fault` and `fault_detail`): a file Strata can pack offers "Finish setup",
+which adds the row again and so prepares it; a file Strata does not run says so with the
+architecture and offers "Add with llama.cpp" (the row added again under llama.cpp, same key) and
+"Remove …". A folder row that lacks a file its engine needs (Edge0's members, or `config.json` and
+the weights for vLLM) names the file (`member` of the detail) and offers the released
+model of that engine by the setup's one button, "Choose another folder …" (the row added again with
+that folder, checked by the add) and "Remove …". The setup's model step does not offer such a row,
+and Home offers no start of a default that is one. The summary's `files` lists, per row, every shard
+with its bytes and the `<key>.prepared` folders its arguments name, which the archive dialog lists
+as what an archive deletes or keeps.
 
 Adopting an engine by its folder reads the version of every engine for the person, files first: a
 Strata or PolyStrata checkout states it in `engine/BUILD.json`, llama.cpp in the build info of its build tree,
@@ -897,7 +906,11 @@ Without that setting an idle daemon parks the remembered model (or the default)
 on its public port (the remembered model is the one that served last, whether a
 control route or a client's request switched to it): the hibernation document reads `sleeping`, nothing is
 loaded, and the first inference request loads it as a wake does (its
-credentials are read then). This is what the app's start at login and a Quit
+credentials are read then). A model the catalog cannot plan — a default row that
+cannot start as it is set up, such as an Edge0 folder without its files or a
+Strata row without its pack that an update kept — parks the fallback model in
+its place, as a start that failed does (see below), so a request that names no
+model loads a model that starts. This is what the app's start at login and a Quit
 followed by a relaunch leave: neither is a stop, so the port does not answer
 `stopped_by_user`. A model you unloaded is not parked: its port keeps
 answering `stopped_by_user` until a start. A model removed from the catalog is
