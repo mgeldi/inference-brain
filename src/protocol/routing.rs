@@ -322,8 +322,9 @@ pub(crate) struct RoutingModel {
     pub(crate) worker_pool_tag: bool,
     /// Whether this is the model the daemon runs.
     pub(crate) loaded: bool,
-    /// Whether the default launch of this model reads images, as `/models` states it for the row
-    /// (`ModelRowDto::vision`): the `vision` of the public row. `None` is "the engine decides by
+    /// Whether the launch of this model reads images, as `/models` states it for the row
+    /// (`ModelRowDto::vision`): the `vision` of the public row. The running launch's word for the
+    /// model that runs, the default preset's for every other. `None` is "the engine decides by
     /// the model, not known here".
     pub(crate) vision: Option<bool>,
     /// Whether this is the catalog's default model.

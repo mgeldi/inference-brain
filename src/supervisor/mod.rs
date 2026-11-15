@@ -769,6 +769,7 @@ mod start;
 mod start_refused;
 mod stop;
 mod views;
+mod vision;
 #[cfg(unix)]
 mod writeback;
 

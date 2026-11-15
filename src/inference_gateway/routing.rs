@@ -168,6 +168,8 @@ mod messages;
 mod scan;
 mod view_cache;
 mod vision;
+#[cfg(all(test, unix))]
+mod vision_tests;
 mod wake_backoff;
 
 pub(super) use self::decide::Served;

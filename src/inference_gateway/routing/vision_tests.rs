@@ -8,18 +8,18 @@
 //! The rest runs through a real gateway over a fake host, which is where a refusal is a wire
 //! answer, a switch that did not start and an event.
 
-use super::accept_tests::recorded;
-use super::core_tests::host_fixture_holding;
-use super::failure_tests::{
+use super::super::accept_tests::recorded;
+use super::super::core_tests::host_fixture_holding;
+use super::super::failure_tests::{
     admitted, assert_gateway_error, assert_untouched, body_of, unserved_backend, wait_for_release,
 };
-use super::hardening_tests::header_of;
-use super::limits::Limits;
-use super::routing;
-use super::routing_tests::{
+use super::super::hardening_tests::header_of;
+use super::super::limits::Limits;
+use super::super::routing_tests::{
     CREATED, SERVED_ANSWER, alpha_row, answering, beta_row, json_answer, post,
 };
-use super::{GatewayError, GatewayPorts};
+use super::super::{GatewayError, GatewayPorts};
+use super::scan::scan as scan_body;
 use crate::backend_kind::BackendKind;
 use crate::config::GatewayRouting;
 use crate::protocol::gateway::GatewayCode;
@@ -47,7 +47,7 @@ const SHAPES: [(&str, &str); 3] = [
 #[test]
 fn each_shape_a_picture_is_sent_in_is_seen() {
     for (path, body) in SHAPES {
-        let scan = routing::scan(body.as_bytes());
+        let scan = scan_body(body.as_bytes());
         assert!(!scan.malformed, "{path}");
         assert!(scan.images, "{path}: {body}");
     }
@@ -73,7 +73,7 @@ fn text_that_merely_names_a_picture_is_not_one() {
         r#"{"input":[[1,2,3],[4]]}"#,
         r#"{"input":{"type":"input_image"}}"#,
     ] {
-        let scan = routing::scan(body.as_bytes());
+        let scan = scan_body(body.as_bytes());
         assert!(!scan.malformed, "{body}");
         assert!(!scan.images, "{body}");
     }
@@ -89,7 +89,7 @@ fn a_picture_of_sixty_mebibytes_is_read_past_and_no_tree_is_built() {
         r#"{{"model":"alpha","messages":[{{"role":"user","content":[{{"type":"image_url","image_url":{{"url":"{url}"}}}}]}}],"stream":false}}"#
     );
 
-    let scan = routing::scan(body.as_bytes());
+    let scan = scan_body(body.as_bytes());
 
     assert!(!scan.malformed, "the picture was read to its end");
     assert!(scan.images);
@@ -100,7 +100,7 @@ fn a_picture_of_sixty_mebibytes_is_read_past_and_no_tree_is_built() {
         "three members of the top level, and no nested key"
     );
 
-    let deep = routing::scan(
+    let deep = scan_body(
         format!(
             r#"{{"messages":[{{"role":"user","content":[{{"source":{},"type":"image"}}]}}]}}"#,
             "[".repeat(20_000) + &"]".repeat(20_000)
@@ -136,7 +136,9 @@ fn view(epoch: u64, alpha: Option<bool>, beta: Option<bool>) -> Arc<RoutingView>
 /// The sentence of a model that runs with images off.
 const OFF: &str = "alpha runs with images off, so it cannot read the image in this request. Switch on \"Understand images (Vision)\" on the model's page in Inference Brain, or send the request without the image.";
 
-/// The sentence of a model whose engine reads none.
+/// The sentence of a model whose engine has no way to read images (PolyStrata): the model's page
+/// has no switch for it. Every other engine that runs without a reader, a text-only model on
+/// llama.cpp included, is told the first, because its page offers the switch.
 const CANNOT: &str = "alpha does not read images. Send the request without the image, or use a model whose entry in GET /v1/models says \"vision\": true.";
 
 /// The `gateway_image_refused` events of the log, as the documents a client reads.
@@ -179,7 +181,7 @@ fn a_picture_for_a_model_with_images_off_is_refused_in_the_gateways_own_words() 
 }
 
 #[test]
-fn an_engine_that_reads_no_images_is_told_so() {
+fn an_engine_that_has_no_way_to_read_images_is_told_so() {
     let (_host, admission, _clock, public, private, gateway) =
         host_fixture_holding(Limits::DEFAULT, "alpha", None);
     gateway.publish_routing_view(Arc::new(RoutingView {
@@ -331,7 +333,7 @@ fn every_routing_word_refuses_a_picture_for_the_model_it_forwards_to() {
 fn the_refusal_has_its_status_and_its_word() {
     let error = GatewayError::VisionUnavailable {
         model: "alpha".to_owned(),
-        why: super::error::NoVision::Off,
+        why: super::super::error::NoVision::Off,
     };
 
     assert_eq!(error.status(), 400);

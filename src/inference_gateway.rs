@@ -764,5 +764,3 @@ mod slot_tests;
 mod switch_limit_tests;
 #[cfg(all(test, unix))]
 mod switch_tests;
-#[cfg(all(test, unix))]
-mod vision_tests;

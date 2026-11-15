@@ -747,7 +747,7 @@ impl Supervisor {
             hint: model.hint.clone(),
             traits: model.traits.clone(),
             capabilities: model.capabilities.clone(),
-            vision: plan.as_ref().ok().and_then(crate::launch::vision::reads),
+            vision: self.launch_reads_images(&model.key, plan.as_ref().ok()),
             routing_status: model.routing_status.clone(),
             preferred_roles: model.preferred_roles.clone(),
             task_horizons: model.task_horizons.clone(),
