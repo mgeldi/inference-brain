@@ -150,14 +150,14 @@ export class VisionFixture {
       this.finish(host, job.id, key, on, facts, action.file);
       return job.id;
     }
-    this.fetch(host, job.id, facts.offer.reader.bytes ?? READER_BYTES, () => {
+    this.fetchReader(host, job.id, facts.offer.reader.bytes ?? READER_BYTES, () => {
       this.finish(host, job.id, key, on, facts, action.file);
     });
     return job.id;
   }
 
   /** The reader comes down in steps, then the row is written. */
-  private fetch(host: VisionHost, id: string, total: number, done: () => void): void {
+  private fetchReader(host: VisionHost, id: string, total: number, done: () => void): void {
     const step = (index: number): void => {
       if (host.jobStatus(id) !== 'running') return;
       const bytes = Math.round((total / TICKS) * index);
