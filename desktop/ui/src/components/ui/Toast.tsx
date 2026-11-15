@@ -22,8 +22,28 @@ export interface ToastData {
   readonly passes?: boolean;
 }
 
-/** Neutral and good toasts leave after `--ib-hold-toast`; warn and bad stay until dismissed. */
+/**
+ * Neutral, info and good toasts, and a refusal that changed nothing (`passes`), leave by themselves
+ * after a hold that grows with their words (`holdMs`); warn and bad stay until dismissed. The
+ * least hold is `--ib-hold-toast`.
+ */
 export const TOAST_HOLD_MS = 5000;
+/** The longest hold of a toast that leaves by itself: a long one still goes. */
+export const TOAST_HOLD_MAX_MS = 20_000;
+/** The reading time of one character of the title and the description: about 14 a second. */
+const MS_PER_CHARACTER = 70;
+
+/**
+ * How long a toast that leaves by itself stays, one rule for all of them: its title and description
+ * read at about 14 characters a second, at least `TOAST_HOLD_MS` and at most
+ * `TOAST_HOLD_MAX_MS`. Two sentences of a refusal (about 170 characters) stay about 12 s; a
+ * five-second hold took them away before they were read (N5 of build A's acceptance). The timer
+ * pauses while the pointer or the focus is on the toast and while the window is hidden.
+ */
+export function holdMs(toast: Pick<ToastData, 'title' | 'description'>): number {
+  const characters = toast.title.length + (toast.description?.length ?? 0);
+  return Math.min(TOAST_HOLD_MAX_MS, Math.max(TOAST_HOLD_MS, characters * MS_PER_CHARACTER));
+}
 /** At most this many show at once, newest on top. */
 export const MAX_VISIBLE_TOASTS = 3;
 
@@ -42,8 +62,8 @@ function KindMark({ kind }: { readonly kind: ToastKind }) {
  * The app's own dismiss timer: it counts down only while the pointer is away, focus is outside and
  * the window is visible (the pause contract), and keeps what it has left when it pauses.
  */
-function useDismissTimer(active: boolean, paused: boolean, onElapsed: () => void): void {
-  const left = useRef(TOAST_HOLD_MS);
+function useDismissTimer(active: boolean, paused: boolean, hold: number, onElapsed: () => void): void {
+  const left = useRef(hold);
   const callback = useRef(onElapsed);
   useEffect(() => {
     callback.current = onElapsed;
@@ -131,7 +151,7 @@ interface ToastItemProps {
 function ToastItem({ toast, dismissLabel, onDismiss }: ToastItemProps) {
   const [engaged, setEngaged] = useState(false);
   const hidden = useWindowHidden();
-  useDismissTimer(dismissesItself(toast.kind) || toast.passes === true, engaged || hidden, () => {
+  useDismissTimer(dismissesItself(toast.kind) || toast.passes === true, engaged || hidden, holdMs(toast), () => {
     onDismiss(toast.id);
   });
   return (

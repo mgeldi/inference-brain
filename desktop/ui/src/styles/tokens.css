@@ -138,7 +138,7 @@
   --ib-duration-spin: 1100ms;     /* one turn of a loading glyph */
   --ib-duration-pulse: 1600ms;    /* skeleton */
   --ib-hold-copied: 1400ms;       /* copied check stays before reverting */
-  --ib-hold-toast: 5000ms;        /* auto-dismiss for neutral/good toasts */
+  --ib-hold-toast: 5000ms;        /* the least hold of a toast that leaves by itself (`holdMs`) */
   --ib-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ib-ease-in: cubic-bezier(0.4, 0, 1, 1);
   --ib-ease-linear: linear;
