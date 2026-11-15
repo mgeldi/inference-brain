@@ -127,6 +127,21 @@ each run natively on Windows (RTX 5090, 2026-11-15). llama.cpp `b12359` decoded 
   `ib.exe uninstall-data`); it does not show on an update or in a silent or passive run, and it
   deletes nothing. The install guide has a "Start fresh" section, and the Linux package README names
   `ib uninstall-data` for the data the removal leaves.
+- Images work by default. A tester could not switch images on for a model that reads them: the
+  setup wrote no picture reader and the page asked for a word nothing writes. Now every model on
+  llama.cpp, Strata or NInfer has a switch on its page that works both ways: "on" finds the picture
+  reader (pinned for the ten shipped models that read images, beside the model file, or in the
+  model's repository), fetches it with its progress, and restarts once. The setup switches images
+  on by itself where the reader fits as easily as without it, and says the cost where it leaves
+  them off. Strata's reader starts with the first picture and holds no GPU memory otherwise
+  (measured: 1.7 GB while it reads, gone after about two minutes; text speed unchanged), so every
+  Strata pair has images on. A model added from a file or from Hugging Face gets a reader that is
+  there; removing a model removes a reader no other model uses.
+- The public port refuses an image for a model that runs with images off in its own words (400
+  `vision_unavailable`, naming the switch) instead of relaying the engine's sentence, and the rows
+  of `GET /v1/models` say `"vision": true | false | null`.
+- With display scaling, the window's panel could slide out of view on the model page's Expert tab
+  and in Settings, hiding the top bar and the menus; long lists were cut off in a small window.
 
 ## 0.1.0 (unreleased draft)
 
