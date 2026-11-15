@@ -44,8 +44,8 @@ last megabyte, Windows has no room left to draw the screen, and the picture can 
 go black for a moment.
 
 The setup therefore leaves a **reserve** of graphics memory free for the screen and the browser:
-for the Strata models it sets up, about a twelfth of the card (about 2.7 GB on a 32 GB card), and
-4 GB for Edge0. What helps:
+for the Strata models it sets up, at least about 2.7 GB (on every card; a twelfth on very large
+cards), and 4 GB for Edge0. What helps:
 
 1. **Lower the memory (context)** of the model on its page. That frees graphics memory for any
    engine.

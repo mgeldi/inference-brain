@@ -44,8 +44,8 @@ fn card_need(offer: &Offer, tokens: u32) -> u64 {
 /// What a prepared model's row keeps on a `card_mib` card: the least the card must hold, the
 /// screen reserve the setup writes, and the experts, as many as the card has room for.
 fn prepared_card(offer: &Offer, dense: u64, experts: u64, card_mib: u64) -> u64 {
-    // the reserve the setup writes: the floor, or a twelfth of the card when that is more
-    let least = estimate_total(offer, dense, 32_768) + 1_024.max(card_mib / 16).max(card_mib / 12);
+    // the reserve the setup writes: 2717 MiB, or a twelfth of the card when that is more
+    let least = estimate_total(offer, dense, 32_768) + 2_717.max(card_mib / 16).max(card_mib / 12);
     (least + experts).min(card_budget(card_mib))
 }
 

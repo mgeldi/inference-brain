@@ -36,13 +36,22 @@ pub(crate) fn floor_mib(card_mib: u64) -> u64 {
 /// The setup's launch reserve is a twelfth of the card where that is more than the floor.
 pub(crate) const LAUNCH_RESERVE_DIVISOR: u64 = 12;
 
-/// The `--vram-reserve-mib` the setup writes for a card of `card_mib`: the floor, or a twelfth of
-/// the card when that is more. The engine spends about 600 MiB of its reserve once it has sized its
-/// cache, so the floor of a 32 GB card (2037 MiB) left only 1.4 to 1.75 GiB free, and with a
-/// browser, chat apps and the desktop growing after the load the card stood at 31.6 of 31.8 GiB
-/// and the owner's screen flickered (2026-11-14). A twelfth (2717 MiB there) leaves about 2 GiB.
+/// The least `--vram-reserve-mib` the setup writes on any card, MiB: the twelfth of a 32 GB card,
+/// the first value that left the owner's screen steady (2026-11-14). What the desktop, the browser
+/// and the chat apps need does not shrink with the card, so a 24 GB card (a twelfth: 2047 MiB, the
+/// value that flickered) and a 16 GB card (1364 MiB) get this too; the maintainer decided it on
+/// 2026-11-14. Edge0's row states its own 4096 MiB.
+pub(crate) const LAUNCH_RESERVE_MIN_MIB: u64 = 2_717;
+
+/// The `--vram-reserve-mib` the setup writes for a card of `card_mib`: [`LAUNCH_RESERVE_MIN_MIB`],
+/// or a twelfth of the card when that is more. The engine spends about 600 MiB of its reserve once
+/// it has sized its cache, so the floor of a 32 GB card (2037 MiB) left only 1.4 to 1.75 GiB free,
+/// and with a browser, chat apps and the desktop growing after the load the card stood at 31.6 of
+/// 31.8 GiB and the owner's screen flickered (2026-11-14). 2717 MiB there leaves about 2 GiB.
 pub(crate) fn launch_mib(card_mib: u64) -> u64 {
-    floor_mib(card_mib).max(card_mib / LAUNCH_RESERVE_DIVISOR)
+    LAUNCH_RESERVE_MIN_MIB
+        .max(floor_mib(card_mib))
+        .max(card_mib / LAUNCH_RESERVE_DIVISOR)
 }
 
 /// `memory` with its card emptied of every model and every other program, less [`floor_mib`]:

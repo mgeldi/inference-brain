@@ -51,8 +51,8 @@ letzten Megabyte, bleibt Windows kein Platz zum Zeichnen, und das Bild kann flac
 kurz schwarz werden.
 
 Die Einrichtung lässt darum eine **Reserve** an Grafikspeicher für Bildschirm und Browser frei: bei
-den Strata-Modellen, die sie einrichtet, etwa ein Zwölftel der Karte (rund 2,7 GB bei einer
-32-GB-Karte), bei Edge0 4 GB. Was hilft:
+den Strata-Modellen, die sie einrichtet, mindestens rund 2,7 GB (auf jeder Karte, bei sehr großen
+Karten ein Zwölftel), bei Edge0 4 GB. Was hilft:
 
 1. **Das Gedächtnis (Kontext) des Modells** auf seiner Seite senken. Das gibt bei jeder Engine
    Grafikspeicher frei.

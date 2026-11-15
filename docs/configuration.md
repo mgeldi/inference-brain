@@ -327,8 +327,9 @@ the row and are refused in every source.
 | `--vision`, `--mmap-experts`, `--resident-experts` | none: flags |
 
 `--vram-reserve-mib` is the device memory the engine leaves free. The setup writes the larger of
-1024 MiB, a sixteenth and a twelfth of the card (2717 MiB on a 32607 MiB card) for the desktop and
-the browser: the engine spends about 600 MiB of its reserve once it has sized its cache, and a
+2717 MiB and a twelfth of the card (2717 MiB on a 32607 MiB card, and on every smaller card) for
+the desktop and the browser: what they need does not shrink with the card, and a twelfth of a 24 GB
+card is 2047 MiB, the value that flickered on the 32 GB card. The engine spends about 600 MiB of its reserve once it has sized its cache, and a
 sixteenth (2037 MiB) left only 1.4 to 1.75 GiB free, too little for a desktop with a browser and
 chat apps open. Edge0's row states 4096 MiB: at 2717 its engine still filled the card to 97.1 % while
 it answered (31.7 of 31.8 GiB, RTX 5090, 2026-11-14), and 4096 cost no measured speed. The floor of the

@@ -41,10 +41,28 @@ fn the_floor_is_one_gib_or_a_sixteenth_of_the_card() {
 fn the_setup_launches_with_a_twelfth_of_the_card_and_never_below_the_floor() {
     // 2037 MiB on a 32 GB card left 1.4 to 1.75 GiB free once the engine had sized its cache
     assert_eq!(launch_mib(32_607), 2_717);
-    assert_eq!(launch_mib(24_576), 2_048);
-    assert_eq!(launch_mib(8_192), 1_024);
+    assert_eq!(launch_mib(98_304), 8_192);
     for card in [4_096, 12_288, 16_384, 32_607, 98_304] {
         assert!(launch_mib(card) >= floor_mib(card), "{card}");
+    }
+}
+
+#[test]
+fn no_card_gets_less_than_2717_mib_of_launch_reserve() {
+    // A twelfth gave a 24 GB card 2047 MiB (the value that flickered on the 32 GB card) and a
+    // 16 GB card 1364 MiB; what the desktop needs does not shrink with the card (2026-11-14).
+    for (card, reserve) in [
+        (4_096, 2_717),
+        (6_144, 2_717),
+        (8_188, 2_717),
+        (12_282, 2_717),
+        (16_376, 2_717),
+        (24_564, 2_717),
+        (24_576, 2_717),
+        (32_607, 2_717),
+        (49_140, 4_095),
+    ] {
+        assert_eq!(launch_mib(card), reserve, "{card} MiB");
     }
 }
 
