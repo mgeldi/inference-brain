@@ -135,11 +135,9 @@ fn the_options_the_adapter_owns_are_refused_in_every_source() {
 fn steady_settings(args: &[String]) -> (Option<String>, Vec<String>) {
     let reserve = args
         .windows(4)
-        .filter(|w| {
-            w[0] == "--strata-arg" && w[1] == "--vram-reserve-mib" && w[2] == "--strata-arg"
-        })
-        .map(|w| w[3].clone())
-        .last();
+        .rev()
+        .find(|w| w[0] == "--strata-arg" && w[1] == "--vram-reserve-mib" && w[2] == "--strata-arg")
+        .map(|w| w[3].clone());
     let options = args
         .windows(2)
         .filter(|w| w[0] == "--model-option")
