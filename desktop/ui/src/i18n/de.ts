@@ -1252,6 +1252,7 @@ export const de: Catalog = {
       llamaWindowsRocm: 'Angeboten, ungetestet (keine AMD-Hardware). Das Paket enthält die HIP-DLLs von llama.cpp, aber nicht rocBLAS und hipBLASLt; sie werden über den PATH gesucht und stammen aus einer AMD-Installation. Welches AMD-Paket das ist und welchen Treiber es braucht, wurde nicht geprüft.',
       vllmWindows: 'vLLM gibt es nicht als Windows-Version; unter Windows läuft es in WSL2.',
       vllmWindowsCuda: 'Die native Windows-Version von vLLM braucht eine NVIDIA RTX der Serie 20, 30, 40 oder 50 mit Treiber 595.58 oder neuer.',
+      vllmNotRunOnRtx50: 'Die Entwickler der Windows-Portierung von vLLM haben diese Version nur auf einer RTX 3090 getestet, nicht auf einer Karte der RTX-50-Serie.',
       freetokenWindowsCuda: 'FreeToken braucht unter Windows eine NVIDIA RTX der Serie 20, 30, 40 oder 50 mit Treiber 580.88 oder neuer.',
       windowsPythonBundled: 'Der Installer bringt Python und die CUDA-Bibliotheken mit. Der Download umfasst mehrere Gigabyte.',
       polyWindowsCuda: 'Windows x64 und eine NVIDIA RTX der Serie 20, 30, 40 oder 50 mit Treiber 580.88 oder neuer.',

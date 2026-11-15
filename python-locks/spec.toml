@@ -45,9 +45,17 @@ inputs_sha256 = "fb00b7932577350fd09bb4d63a96d767a87953cbd8a4712357d47d6ae30b250
 requirements_sha256 = "f08853feedf070d359d6d316da3b443f3c6532f37a9184c34288bd6d665f6798"
 
 # Native Windows wheels: reviewed uv pip compile inputs and complete hash lock.
+#
+# vLLM: the aivrar/vllm-windows-build port, release v0.33.0-win-cu132-py314 (2026-11-09), CPython
+# 3.14.2, torch 2.14.0+cu132. Compiled with `uv pip compile --generate-hashes --only-binary=:all:
+# --torch-backend cu132 --python-version 3.14 --python-platform x86_64-pc-windows-msvc
+# --no-annotate --no-header` against the release's `constraints-cu132-py314.txt`; every package is
+# at the version of that freeze. torch, torchvision and torchcodec are written as the direct URLs of
+# their cp314 win_amd64 wheels on the PyTorch index (with that index's digests), because the
+# installer runs pip against PyPI only. The Linux pin above stays at 0.29.0 until the Linux check.
 [windows.vllm]
 distribution = "vllm"
-version = "0.29.0"
+version = "0.33.0"
 python = ">=3.14,<3.15"
-inputs_sha256 = "a7124170c43c4eeba96481164e1fa7de9c2f63875d0ef905188bf2d66156d669"
-requirements_sha256 = "a6a0f2d2e2a0efc92b2bc74b2911ae8aa6a08c3fbc0479c682d80c29e676ccdd"
+inputs_sha256 = "3abdf629babf5d850f07d085b2dfb1827c208f4d001ff750ff880fb4b9c96a6d"
+requirements_sha256 = "5944a7febc57c8d5d4c9cec2a027938a122af8b326b5cc6c13d1dfd5c0686e06"

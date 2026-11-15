@@ -806,7 +806,7 @@
       },
       {
         "backend": "vllm",
-        "pinned_version": "0.29.0",
+        "pinned_version": "0.33.0",
         "runs_on": [
           "CUDA 13.2"
         ],
@@ -833,7 +833,8 @@
               "found": null
             }
           ],
-          "command": "pip install vllm==0.29.0"
+          "command": "pip install vllm==0.29.0",
+          "version": "0.29.0"
         }
       },
       {
@@ -985,7 +986,7 @@
       },
       {
         "backend": "vllm",
-        "pinned_version": "0.29.0",
+        "pinned_version": "0.33.0",
         "runs_on": [
           "CUDA 13.2"
         ],
@@ -1012,7 +1013,8 @@
               "found": null
             }
           ],
-          "command": "pip install vllm==0.29.0"
+          "command": "pip install vllm==0.29.0",
+          "version": "0.29.0"
         }
       },
       {
@@ -1179,7 +1181,7 @@
       },
       {
         "backend": "vllm",
-        "pinned_version": "0.29.0",
+        "pinned_version": "0.33.0",
         "runs_on": [
           "CUDA 13.2"
         ],
@@ -1206,7 +1208,8 @@
               "found": null
             }
           ],
-          "command": "pip install vllm==0.29.0"
+          "command": "pip install vllm==0.29.0",
+          "version": "0.29.0"
         }
       },
       {

@@ -527,7 +527,7 @@ fn every_engine_states_the_version_its_recipe_pins_on_this_system() {
         pins(&windows),
         [
             ("llama-cpp", Some(pin().to_owned())),
-            ("vllm", Some("0.29.0".to_owned())),
+            ("vllm", Some("0.33.0".to_owned())),
             ("ninfer", Some("0.9.1".to_owned())),
             ("freetoken", Some("0.2.2+g9866a699f".to_owned())),
             ("strata", Some("0.1.59".to_owned())),
@@ -687,6 +687,9 @@ fn only_vllm_on_windows_has_a_route_and_it_runs_in_wsl2() {
     assert_eq!(vllm.runs_on, ["CUDA 13.2"]);
     let guided = vllm.guided.as_ref().expect("a route");
     assert_eq!(guided.command.as_deref(), Some("pip install vllm==0.29.0"));
+    // The route installs the Linux build in WSL2 and names its version; the native pin differs.
+    assert_eq!(guided.version.as_deref(), Some("0.29.0"));
+    assert_eq!(vllm.pinned_version.as_deref(), Some("0.33.0"));
     let seen: Vec<(StepId, bool, Option<&str>)> = guided
         .steps
         .iter()

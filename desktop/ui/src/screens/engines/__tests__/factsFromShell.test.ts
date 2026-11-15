@@ -103,9 +103,11 @@ describe('the screen over what the shell writes', () => {
     const vllm = view.families.flatMap((family) => family.rows).find((row) => row.kind === 'missing' && row.backend === 'vllm');
     if (vllm?.kind !== 'missing') throw new Error('no vLLM row');
     expect(vllm.guided?.steps.map((step) => step.done)).toEqual([true, true, false, false]);
+    // The WSL2 route installs the Linux build and names its version; the native install has its own pin.
     expect(vllm.guided?.command).toBe('pip install vllm==0.29.0');
+    expect(vllm.guided?.version).toBe('0.29.0');
     expect(vllm.runsOn).toEqual(['CUDA 13.2']);
-    expect(vllm.pinned).toBe('0.29.0');
+    expect(vllm.pinned).toBe('0.33.0');
   });
 });
 

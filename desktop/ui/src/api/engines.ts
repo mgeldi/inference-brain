@@ -175,6 +175,8 @@ export const GuidedSetupSchema = z.object({
   steps: list(GuidedStepSchema),
   /** The command of the install step, as the tested version is pinned. */
   command: maybe(str),
+  /** The version that command installs, the route's tested version (vLLM's Linux pin; the native Windows pin may differ). */
+  version: maybe(str),
 });
 
 /** One engine (a backend kind), as the daemon reads it. */

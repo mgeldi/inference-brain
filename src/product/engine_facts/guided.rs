@@ -47,6 +47,9 @@ pub struct GuidedSetup {
     pub steps: Vec<GuidedStep>,
     /// The command to run in the distribution, with the tested version pinned.
     pub command: Option<String>,
+    /// The version that command installs, the route's tested version. On Windows it is vLLM's
+    /// Linux pin, which may differ from the version the native install gets.
+    pub version: Option<String>,
 }
 
 /// A WSL distribution, as `wsl.exe --list --verbose` lists it.
@@ -186,7 +189,7 @@ fn step(id: StepId, found: Option<String>) -> GuidedStep {
 
 /// The route of an engine whose install step runs `command`: all four steps, `wsl` and `gpu` as
 /// found, `install` and `check` not seen.
-pub(crate) fn steps(command: &str, wsl: &dyn WslReader) -> GuidedSetup {
+pub(crate) fn steps(command: &str, version: &str, wsl: &dyn WslReader) -> GuidedSetup {
     let distribution = wsl.distributions().ok().and_then(|distributions| {
         distributions
             .into_iter()
@@ -204,5 +207,6 @@ pub(crate) fn steps(command: &str, wsl: &dyn WslReader) -> GuidedSetup {
             step(StepId::Check, None),
         ],
         command: Some(command.to_owned()),
+        version: Some(version.to_owned()),
     }
 }

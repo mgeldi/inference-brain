@@ -1,9 +1,9 @@
-vllm @ https://github.com/aivrar/vllm-windows-build/releases/download/v0.29.0-win-cu132-py314/vllm-0.29.0-cp314-cp314-win_amd64.whl#sha256=a3e9a18b671673771ad233ea75c3e14f4d598bb1468d31565bec07e0111f96bc
-multi-turboquant @ https://github.com/aivrar/vllm-windows-build/releases/download/v0.29.0-win-cu132-py314/multi_turboquant-0.1.0-py3-none-any.whl#sha256=5b310e05904b588539d9a8e3374dfa6c160f025f9c2099ba5c7877c79b2fa149
+vllm @ https://github.com/aivrar/vllm-windows-build/releases/download/v0.33.0-win-cu132-py314/vllm-0.33.0-cp314-cp314-win_amd64.whl#sha256=80d68165c53df4f46e7ee0c27f4e5847307f788fbb909037a6295c97d6becbef
+multi-turboquant @ https://github.com/aivrar/vllm-windows-build/releases/download/v0.33.0-win-cu132-py314/multi_turboquant-0.1.0-py3-none-any.whl#sha256=5b310e05904b588539d9a8e3374dfa6c160f025f9c2099ba5c7877c79b2fa149
 torchaudio @ https://files.pythonhosted.org/packages/83/6f/b0efb44e0bfe8dd4d78d76ae3be280354e1fb5c8631c782785d74cd8a7b1/torchaudio-2.11.0-cp314-cp314-win_amd64.whl#sha256=1424638adb8bb40087bc7b6eb103e8e4fe398210f09076f33b7b5e61501b5d66
-torch==2.13.0+cu132
-torchvision==0.28.0+cu132
-torchcodec==0.16.0+cu132
-triton-windows==3.7.1.post27
+torch==2.14.0+cu132
+torchvision==0.29.0+cu132
+torchcodec==0.17.0+cu132
+triton-windows==3.8.0.post29
 llguidance>=1.7.0,<1.8.0
 xgrammar>=0.2.1,<1.0.0

@@ -156,15 +156,22 @@ pub struct GuidedRoute {
     pub layer: &'static str,
     /// The command of the install step, with the tested version pinned.
     pub command: String,
+    /// The version the command installs: the Linux pin, since the route installs vLLM's Linux
+    /// build in WSL2. It is not the native Windows pin, which may be another version.
+    pub version: &'static str,
 }
 
 /// The manual WSL2 route for the upstream Linux vLLM build on Windows.
 pub fn guided_route(kind: BackendKind, platform: &ProductPlatform) -> Option<GuidedRoute> {
     match (kind, platform) {
-        (BackendKind::Vllm, ProductPlatform::Windows) => Some(GuidedRoute {
-            layer: "WSL2",
-            command: format!("pip install vllm=={}", python_lock::pinned_version("vllm")?),
-        }),
+        (BackendKind::Vllm, ProductPlatform::Windows) => {
+            let version = python_lock::pinned_version("vllm")?;
+            Some(GuidedRoute {
+                layer: "WSL2",
+                command: format!("pip install vllm=={version}"),
+                version,
+            })
+        }
         _ => None,
     }
 }
@@ -216,7 +223,11 @@ fn runtime_notes(
     limitations: &mut Vec<String>,
 ) {
     match (kind, platform) {
-        (BackendKind::Vllm | BackendKind::FreeToken, ProductPlatform::Windows) => {
+        (BackendKind::Vllm, ProductPlatform::Windows) => {
+            requirements.push(windows_python::requirement(kind).into());
+            limitations.push(notes::VLLM_NOT_RUN_ON_RTX50.into());
+        }
+        (BackendKind::FreeToken, ProductPlatform::Windows) => {
             requirements.push(windows_python::requirement(kind).into());
         }
         (BackendKind::Vllm | BackendKind::FreeToken, _) => {

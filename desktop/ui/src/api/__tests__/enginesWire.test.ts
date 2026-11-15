@@ -68,8 +68,10 @@ describe('what the shell writes for the engine facts', () => {
     expect(route('linux_offers_on')?.guided).toBeNull();
     const ready = route('windows_ready');
     expect(ready?.runs_on).toEqual(['CUDA 13.2']);
-    expect(ready?.pinned_version).toBe('0.29.0');
+    // The native install has its own pin; the WSL2 route installs the Linux build and names its version.
+    expect(ready?.pinned_version).toBe('0.33.0');
     expect(ready?.guided?.command).toBe('pip install vllm==0.29.0');
+    expect(ready?.guided?.version).toBe('0.29.0');
     expect(ready?.guided?.steps.map((step) => [step.id, step.done])).toEqual([
       ['wsl', true],
       ['gpu', true],

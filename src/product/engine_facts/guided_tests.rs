@@ -53,7 +53,7 @@ fn a_byte_order_mark_does_not_hide_the_header() {
 }
 
 fn wsl_of(list: Result<Vec<Distribution>, ()>) -> GuidedStep {
-    let setup = steps("pip install x", &ListedWsl(list));
+    let setup = steps("pip install x", "1.0", &ListedWsl(list));
     setup.steps.into_iter().next().expect("the first step")
 }
 
@@ -93,13 +93,13 @@ fn only_a_gpu_observed_inside_the_selected_wsl2_distribution_completes_the_step(
             Some("NVIDIA GeForce RTX 5090, driver 581.42".to_owned())
         }
     }
-    let setup = steps("c", &SeenInWsl);
+    let setup = steps("c", "1.0", &SeenInWsl);
     assert!(setup.steps[1].done);
     assert_eq!(
         setup.steps[1].found.as_deref(),
         Some("NVIDIA GeForce RTX 5090, driver 581.42")
     );
-    let absent = steps("c", &ListedWsl(Ok(Vec::new())));
+    let absent = steps("c", "1.0", &ListedWsl(Ok(Vec::new())));
     assert!(!absent.steps[1].done);
 }
 
@@ -107,6 +107,7 @@ fn only_a_gpu_observed_inside_the_selected_wsl2_distribution_completes_the_step(
 fn the_install_and_validation_steps_are_never_reported_done() {
     let setup = steps(
         "pip install vllm==0.29.0",
+        "0.29.0",
         &ListedWsl(Ok(vec![distribution("Ubuntu", 2)])),
     );
     let ids: Vec<StepId> = setup.steps.iter().map(|step| step.id).collect();
@@ -118,6 +119,7 @@ fn the_install_and_validation_steps_are_never_reported_done() {
         assert!(!step.done && step.found.is_none(), "{step:?}");
     }
     assert_eq!(setup.command.as_deref(), Some("pip install vllm==0.29.0"));
+    assert_eq!(setup.version.as_deref(), Some("0.29.0"));
 }
 
 #[test]

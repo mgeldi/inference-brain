@@ -1258,6 +1258,7 @@ export const en = {
       vllmWindows: 'vLLM has no Windows version of its own; on Windows it runs inside WSL2.',
       freetokenWindows: 'FreeToken’s Python package installs on Linux only; on Windows, adopt an installation you already have.',
       vllmWindowsCuda: 'The native Windows vLLM port needs an NVIDIA RTX 20, 30, 40 or 50 series card with driver 595.58 or newer.',
+      vllmNotRunOnRtx50: 'The makers of the Windows vLLM port tested this version on an RTX 3090 only, not on an RTX 50 series card.',
       freetokenWindowsCuda: 'FreeToken on Windows needs an NVIDIA RTX 20, 30, 40 or 50 series card with driver 580.88 or newer.',
       windowsPythonBundled: 'This install includes its own Python and CUDA libraries. The download is several gigabytes.',
       polyWindowsCuda: 'Windows x64 and an NVIDIA RTX 20, 30, 40 or 50 series card with driver 580.88 or newer.',

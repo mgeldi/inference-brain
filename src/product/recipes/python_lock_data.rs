@@ -41,8 +41,8 @@ pub(super) const WINDOWS_LOCKS: [PythonLock; 2] = [
     PythonLock {
         engine: "vllm",
         distribution: "vllm",
-        version: "0.29.0",
-        requirement: "vllm==0.29.0",
+        version: "0.33.0",
+        requirement: "vllm==0.33.0",
         platform: "windows-x86_64",
         python: PythonRange { low: 14, high: 14 },
         text: include_str!("../../../python-locks/vllm/windows-x86_64/requirements.txt"),

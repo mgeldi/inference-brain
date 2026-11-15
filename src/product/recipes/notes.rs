@@ -20,6 +20,10 @@ pub(super) const LLAMA_WINDOWS_CUDA: &str = "NVIDIA Turing or newer and an R620 
 pub(super) const LLAMA_WINDOWS_ROCM: &str = "Offered, untested (no AMD hardware). The download holds the HIP runtime DLLs of llama.cpp but not the rocBLAS and hipBLASLt libraries, which are looked up on the PATH and come from an AMD install. Which AMD package that is, and which driver version it needs, has not been checked.";
 
 pub(super) const VLLM_WINDOWS_CUDA: &str = "The native Windows vLLM port needs an NVIDIA RTX 20, 30, 40 or 50 series card with driver 595.58 or newer.";
+/// What the Windows vLLM port's own notes say of the version the product pins (0.33.0): run on an
+/// RTX 3090 only, "Blackwell hardware was not tested" (0.29.0 had an RTX 5090 run by a tester). A
+/// pin whose notes name an RTX 50 series run drops the sentence.
+pub(super) const VLLM_NOT_RUN_ON_RTX50: &str = "The makers of the Windows vLLM port tested this version on an RTX 3090 only, not on an RTX 50 series card.";
 pub(super) const FREETOKEN_WINDOWS_CUDA: &str = "FreeToken on Windows needs an NVIDIA RTX 20, 30, 40 or 50 series card with driver 580.88 or newer.";
 pub(super) const WINDOWS_PYTHON_BUNDLED: &str =
     "This install includes its own Python and CUDA libraries. The download is several gigabytes.";

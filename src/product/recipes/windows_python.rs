@@ -104,6 +104,39 @@ mod tests {
     use crate::product::{ComputeCap, GpuDevice};
 
     #[test]
+    fn the_vllm_row_says_its_port_was_not_tested_on_an_rtx_50_card() {
+        // The port's notes of v0.33.0-win-cu132-py314: run on an RTX 3090, "Blackwell hardware
+        // was not tested". The row says so beside the requirement, on Windows only.
+        let row = |platform| {
+            support_matrix_for(&platform)
+                .into_iter()
+                .find(|row| row.backend == "vllm")
+                .unwrap()
+        };
+        let windows = row(ProductPlatform::Windows);
+        assert_eq!(windows.requirements, [notes::VLLM_WINDOWS_CUDA]);
+        assert_eq!(
+            windows.limitations,
+            [notes::UNTESTED, notes::VLLM_NOT_RUN_ON_RTX50]
+        );
+        let linux = row(ProductPlatform::Linux);
+        assert!(
+            !linux
+                .limitations
+                .iter()
+                .any(|line| line == notes::VLLM_NOT_RUN_ON_RTX50)
+        );
+        // The pin, the package and the import check of the plan.
+        let lock = lock_for("vllm").unwrap();
+        assert_eq!((lock.version, lock.requirement), ("0.33.0", "vllm==0.33.0"));
+        assert!(lock.text.contains("vllm-0.33.0-cp314-cp314-win_amd64.whl"));
+        assert!(
+            lock.text
+                .contains("torch-2.14.0%2Bcu132-cp314-cp314-win_amd64.whl")
+        );
+    }
+
+    #[test]
     fn all_six_windows_recipes_resolve_for_a_5090_without_system_python() {
         let mut pc = TestPc::default();
         pc.hardware.gpu.push(GpuDevice {

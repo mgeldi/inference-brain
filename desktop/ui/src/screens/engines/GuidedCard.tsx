@@ -105,6 +105,8 @@ export function GuidedCard({ row, engine }: GuidedCardProps) {
   const current = currentIndex < 0 ? steps.length - 1 : currentIndex;
   const { copied, copy } = useCopyFeedback();
   const command = row.guided?.command ?? null;
+  // The route's own tested version: it installs vLLM's Linux build in WSL2, whose pin may differ from the native one.
+  const tested = row.guided?.version ?? row.pinned;
   return (
     <Card aria-labelledby="engine-card-title">
       <CardHeader
@@ -125,7 +127,7 @@ export function GuidedCard({ row, engine }: GuidedCardProps) {
               {step.id === 'install' && command !== null ? (
                 <div className="col-2 mt-2 grid gap-1.5">
                   <CopyRow value={command} copyLabel={t('engines.guided.copyCommand')} copiedLabel={t('engines.guided.copied')} onCopy={copyText} />
-                  {row.pinned === null ? null : <p className="m-0 text-xs text-fg-3">{t('engines.guided.testedNote', { version: row.pinned })}</p>}
+                  {tested === null ? null : <p className="m-0 text-xs text-fg-3">{t('engines.guided.testedNote', { version: tested })}</p>}
                 </div>
               ) : null}
               {step.id === 'check' ? (

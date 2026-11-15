@@ -432,7 +432,7 @@ impl Sources {
             } else {
                 Vec::new()
             },
-            guided: route.map(|route| guided::steps(&route.command, &*self.wsl)),
+            guided: route.map(|route| guided::steps(&route.command, route.version, &*self.wsl)),
         }
     }
 }

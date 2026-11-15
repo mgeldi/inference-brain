@@ -85,7 +85,8 @@ function day(month: number, date: number): number {
   return Date.UTC(2026, month - 1, date, 12);
 }
 
-const GUIDED_COMMAND = 'pip install vllm==0.29.0';
+const GUIDED_VERSION = '0.29.0';
+const GUIDED_COMMAND = `pip install vllm==${GUIDED_VERSION}`;
 
 interface BuildFacts extends Pick<EngineBuildFact, 'verification' | 'variant' | 'runs_on' | 'installed_ms'> {
   /** The version this release pins for the build's line; its own version when that is the one tried. */
@@ -260,6 +261,7 @@ const WINDOWS_PINS: Readonly<Record<string, string>> = {
   edge0: '0.2.0',
   ninfer: '0.9.1',
   freetoken: '0.2.2+g9866a699f',
+  vllm: '0.33.0',
 };
 
 function pinnedVersion(backend: string, platform: Platform): string | null {
@@ -273,7 +275,7 @@ function backendFacts(entry: Support, platform: Platform): EngineBackendFact {
     backend,
     pinned_version: pinnedVersion(backend, platform),
     runs_on: windowsVllm ? ['WSL2'] : backend === 'vllm' ? [platform === 'windows' ? 'CUDA 13.2' : 'CUDA 13'] : [],
-    guided: windowsVllm ? { steps: GUIDED_STEPS.map((step) => ({ ...step })), command: GUIDED_COMMAND } : null,
+    guided: windowsVllm ? { steps: GUIDED_STEPS.map((step) => ({ ...step })), command: GUIDED_COMMAND, version: GUIDED_VERSION } : null,
   };
 }
 

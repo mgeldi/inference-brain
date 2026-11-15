@@ -81,10 +81,16 @@ fn only_vllm_on_windows_has_a_guided_route_and_it_names_the_tested_version() {
             python_lock::pinned_version("vllm").unwrap()
         )
     );
+    // The route installs vLLM's Linux build in WSL2, so it names the Linux pin as its tested
+    // version; the native Windows install has its own pin, which may be another version.
+    assert_eq!(
+        Some(route.version),
+        tested_version(BackendKind::Vllm, &ProductPlatform::Linux),
+        "the route installs the version that is called tested"
+    );
     assert_eq!(
         tested_version(BackendKind::Vllm, &ProductPlatform::Windows),
-        python_lock::pinned_version("vllm"),
-        "the route installs the version that is called tested"
+        Some("0.33.0")
     );
     for kind in BackendKind::ALL {
         for platform in [
