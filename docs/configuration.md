@@ -1051,10 +1051,14 @@ hyphen spelling and for `--ctx_size`, so an option written with underscores is n
 
 Of the options in the table, `--n-cpu-moe`, `-ot` and `--cpu-moe` make one ordered list of rules in
 which the first rule that matches a tensor decides; each `--n-cpu-moe` adds the rules for its first
-N layers, so the largest N counts and the readings are never summed. `--mlock`, `--no-mmap` and
-`--direct-io` set the same slot as `--load-mode` (the last of the four counts for the server) and
-have no row, so a raw `--mlock` after `--load-mode mmap` is the mode that counts while the reading
-says `mmap`.
+N layers, so the largest N counts and the readings are never summed.
+
+Options upstream removed (`backends::llama_retired`) never reach the server, which would stop on
+them as invalid arguments. `--no-mmap`, `--mmap`, `--mlock` and `--direct-io` are refused before
+anything is stopped, naming the `--load-mode` value that means the same (`none`, `mmap`,
+`mmap+mlock`, `dio`); no build the product installs or has qualified (`b11574`, `b11960`, `b12359`)
+has them. `--defrag-thold` (`-dt`) and its value are left out with a note: `b11960` read it and did
+nothing with it, `b12359` refuses it.
 
 What the adapter drops is reported on the launch plan as a note, in this order: the context
 options that do not count (each with its source: the row's, the preset's, the request's), the row's
@@ -1607,7 +1611,8 @@ the same kind the engine with the better place in the engine ranking stays.
   keeps the experts in memory. The recipes are those of the `recipes`
   directory and the ones the build ships (`pairs/measured/`: five candidates measured on one 32 GB
   card with llama.cpp b11960 CUDA 13.4, and three Strata candidates on the same card with Strata
-  0.1.57 cuda13).
+  0.1.57 cuda13). Since the pin is `b12359` the llama.cpp figures speak as figures of another build,
+  until a PC has `b11960` registered or a figure of `b12359` is added.
   **This PC's own use counts as a measurement too**: a model the person has already run through
   Inference Brain counts after 2000 generated tokens over 3 sessions, and speaks with the rate this
   PC answered it at — the catalog row of the model names the file, the file on disk must have the size

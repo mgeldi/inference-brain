@@ -141,6 +141,7 @@ export const modelDetailDe: Catalog['modelDetail'] = {
     raw_model_file: '`{option}` geht nicht: Die Modelldatei ist die Datei dieses Modells, Inference Brain übergibt sie selbst. Aus den Rohargumenten entfernen.',
     raw_unknown_option: '`{option}` kennt die installierte Engine nicht und würde damit nicht starten. Schreibweise prüfen oder entfernen.',
     raw_unsupported_option: '`{option}` geht nicht: Inference Brain gibt diese Option an die Engine nicht weiter. Aus den Rohargumenten entfernen.',
+    raw_removed_option: '`{option}` gibt es in der Engine nicht mehr, sie würde damit nicht starten. Stattdessen `{value}` verwenden.',
     raw_needs_value: '`{option}` braucht einen Wert.',
     raw_invalid_value: '`{option}` nimmt den Wert `{value}` nicht an.',
   },

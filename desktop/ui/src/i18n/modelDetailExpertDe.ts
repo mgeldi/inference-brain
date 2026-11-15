@@ -126,7 +126,7 @@ export const modelExpertDe: Catalog['modelExpert'] = {
     title: 'Rohargumente',
     hint: 'Eigene Startargumente: gehen unverändert an die Engine und haben Vorrang',
     label: 'Rohargumente',
-    placeholder: 'z. B. --no-mmap',
+    placeholder: 'z. B. --no-warmup',
     refused: 'Diese Argumente lassen sich nicht übernehmen:',
     notPreviewed:'Der Hintergrunddienst kann Argumente nicht vor dem Speichern prüfen. Aufruf und Konflikte unten zeigen daher das Gespeicherte.',
     conflicts: 'Konflikte',

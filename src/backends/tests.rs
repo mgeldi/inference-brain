@@ -26,6 +26,7 @@ mod knob_readings;
 mod launch_plan;
 mod llama_builds;
 mod llama_knobs;
+mod llama_removed;
 mod llama_render;
 mod ninfer_knobs;
 #[cfg(all(unix, target_arch = "x86_64"))]

@@ -140,6 +140,7 @@ export const modelDetail = {
     raw_model_file: '`{option}` is refused: the model file is this model’s own file, which Inference Brain passes itself. Remove it from the raw arguments.',
     raw_unknown_option: 'The installed engine does not know `{option}` and would not start with it. Check the spelling or remove it.',
     raw_unsupported_option: '`{option}` is refused: Inference Brain does not pass this option to the engine. Remove it from the raw arguments.',
+    raw_removed_option: 'The engine no longer has `{option}` and would not start with it. Use `{value}` instead.',
     raw_needs_value: '`{option}` needs a value.',
     raw_invalid_value: '`{option}` does not take the value `{value}`.',
   },

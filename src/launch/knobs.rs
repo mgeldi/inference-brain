@@ -115,6 +115,9 @@ pub(crate) enum PrecedenceNote {
     /// `option` is a prefix of several options of the engine, which its argument parser refuses;
     /// the rows do not read it as any of them.
     AmbiguousAbbreviation { option: String },
+    /// `option` of `source` is left out of the command: upstream removed it, and every build that
+    /// still read it did nothing with it (llama.cpp's `--defrag-thold`).
+    RemovedOptionDropped { source: ArgSource, option: String },
 }
 
 impl PrecedenceNote {
@@ -150,6 +153,10 @@ impl fmt::Display for PrecedenceNote {
             Self::AmbiguousAbbreviation { option } => write!(
                 formatter,
                 "`{option}` is a prefix of several options of the engine, which refuses it: it is read as none of them"
+            ),
+            Self::RemovedOptionDropped { source, option } => write!(
+                formatter,
+                "{source} argument `{option}` is left out: the engine removed it, and it had no effect before"
             ),
             Self::RawOverridesTyped { knob } => write!(
                 formatter,

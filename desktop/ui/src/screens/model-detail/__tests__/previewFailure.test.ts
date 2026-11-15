@@ -23,6 +23,13 @@ describe('the words of a refused preview', () => {
       value: null,
     });
     expect(wordsOfPreviewFailure(unsupported, de)).toBe('`--gibts-nicht` geht nicht: Inference Brain gibt diese Option an die Engine nicht weiter. Aus den Rohargumenten entfernen.');
+    // An option llama.cpp removed names what replaces it.
+    const removed = new IbError('refused', 'model gale: model option `--no-mmap` was removed from llama.cpp: use `--load-mode none` instead', 'raw_removed_option', {
+      option: '--no-mmap',
+      value: '--load-mode none',
+    });
+    expect(wordsOfPreviewFailure(removed, de)).toBe('`--no-mmap` gibt es in der Engine nicht mehr, sie würde damit nicht starten. Stattdessen `--load-mode none` verwenden.');
+    expect(wordsOfPreviewFailure(removed, createI18n('en'))).toBe('The engine no longer has `--no-mmap` and would not start with it. Use `--load-mode none` instead.');
   });
 
   it('passes an engine’s words and any other refusal on as they came', () => {

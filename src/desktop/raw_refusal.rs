@@ -2,7 +2,8 @@
 //! words in its own language, where the `Display` of the refusal stays English for the
 //! log. Only refusals Inference Brain makes itself are here — an option it sets itself, an option
 //! the installed engine's files do not name, an option the supervised adapter does not pass to
-//! its engine, an option value the launch builder refuses. An
+//! its engine, an option the engine's upstream removed, an option value the launch builder
+//! refuses. An
 //! engine's own words never come this way: they reach the window raw.
 //!
 //! Start at [`DesktopError::raw_refusal`]. Every platform.
@@ -25,6 +26,8 @@ pub enum RawWord {
     UnknownOption,
     /// An option the supervised adapter does not pass to its engine.
     UnsupportedOption,
+    /// An option the engine's upstream removed; the refusal's value is what replaces it.
+    RemovedOption,
     /// An option written without the value it needs.
     NeedsValue,
     /// A value the launch builder refuses.
@@ -33,7 +36,8 @@ pub enum RawWord {
 
 impl RawWord {
     /// The word as the window reads it: `raw_listen`, `raw_memory`, `raw_model_file`,
-    /// `raw_unknown_option`, `raw_unsupported_option`, `raw_needs_value` or `raw_invalid_value`.
+    /// `raw_unknown_option`, `raw_unsupported_option`, `raw_removed_option`, `raw_needs_value` or
+    /// `raw_invalid_value`.
     pub fn word(self) -> &'static str {
         match self {
             Self::Listen => "raw_listen",
@@ -41,6 +45,7 @@ impl RawWord {
             Self::ModelFile => "raw_model_file",
             Self::UnknownOption => "raw_unknown_option",
             Self::UnsupportedOption => "raw_unsupported_option",
+            Self::RemovedOption => "raw_removed_option",
             Self::NeedsValue => "raw_needs_value",
             Self::InvalidValue => "raw_invalid_value",
         }
@@ -106,6 +111,9 @@ impl PreviewError {
                 LaunchError::UnsupportedOption { name, .. } => {
                     Some(RawRefusal::of(RawWord::UnsupportedOption, name, None))
                 }
+                LaunchError::RemovedOption { name, instead, .. } => {
+                    Some(RawRefusal::of(RawWord::RemovedOption, name, Some(instead)))
+                }
                 LaunchError::OptionNeedsValue { name, .. } => {
                     Some(RawRefusal::of(RawWord::NeedsValue, name, None))
                 }
@@ -165,6 +173,32 @@ mod tests {
                 "--gibts-nicht",
                 None
             ))
+        );
+    }
+
+    #[test]
+    fn an_option_upstream_removed_is_named_with_what_replaces_it() {
+        let error = PreviewError::Launch {
+            model: "gale".into(),
+            source: Cause::new(LaunchError::RemovedOption {
+                origin: crate::launch::ArgSource::Model,
+                family: "llama.cpp",
+                name: "--no-mmap".into(),
+                instead: "--load-mode none",
+            }),
+        };
+        let refusal = error.raw_refusal();
+        assert_eq!(
+            refusal,
+            Some(RawRefusal::of(
+                RawWord::RemovedOption,
+                "--no-mmap",
+                Some("--load-mode none")
+            ))
+        );
+        assert_eq!(
+            refusal.map(|raw| raw.word.word()),
+            Some("raw_removed_option")
         );
     }
 

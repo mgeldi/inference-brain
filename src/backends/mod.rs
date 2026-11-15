@@ -22,6 +22,7 @@ pub(crate) mod common;
 pub(crate) mod edge0;
 pub(crate) mod freetoken;
 pub(crate) mod llama_cpp;
+pub(crate) mod llama_retired;
 pub(crate) mod managed;
 pub(crate) mod ninfer;
 pub(crate) mod polystrata;

@@ -124,7 +124,7 @@ export const modelExpert = {
     title: 'Raw arguments',
     hint: 'Your own launch arguments: they go to the engine as written and take precedence',
     label: 'Raw arguments',
-    placeholder: 'e.g. --no-mmap',
+    placeholder: 'e.g. --no-warmup',
     refused: 'These arguments cannot be applied:',
     notPreviewed:'The background service cannot preview arguments before they are saved, so the command and the conflicts below show what is saved.',
     conflicts: 'Conflicts',

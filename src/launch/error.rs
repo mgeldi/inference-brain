@@ -72,6 +72,15 @@ pub(crate) enum LaunchError {
         family: &'static str,
         name: String,
     },
+    /// An option the engine's upstream removed, which the build would refuse as an invalid
+    /// argument once it starts: refused before anything is stopped, with what replaces it.
+    #[error("{origin} option `{name}` was removed from {family}: use `{instead}` instead")]
+    RemovedOption {
+        origin: ArgSource,
+        family: &'static str,
+        name: String,
+        instead: &'static str,
+    },
     /// A start argument that sets a field the engine reads on the request (R-13). The value is the
     /// client's to send with each request; a launch that fixes it answers every request with one
     /// client's number, so the adapter refuses it in the row, the preset and the request.
@@ -311,6 +320,15 @@ mod tests {
                     name: text("--bogus"),
                 },
                 "preset option `--bogus` is not supported by supervised Strata",
+            ),
+            (
+                LaunchError::RemovedOption {
+                    origin: ArgSource::Model,
+                    family: "llama.cpp",
+                    name: text("--no-mmap"),
+                    instead: "--load-mode none",
+                },
+                "model option `--no-mmap` was removed from llama.cpp: use `--load-mode none` instead",
             ),
             (
                 LaunchError::RequestFieldArgument {

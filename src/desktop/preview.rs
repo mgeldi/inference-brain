@@ -1498,6 +1498,9 @@ fn note_row(note: &PrecedenceNote) -> PrecedenceRow {
         PrecedenceNote::AmbiguousAbbreviation { option } => {
             (String::new(), option.clone(), Source::Raw)
         }
+        PrecedenceNote::RemovedOptionDropped { source, option } => {
+            (String::new(), option.clone(), Source::from(*source))
+        }
     };
     PrecedenceRow {
         knob,

@@ -195,9 +195,9 @@ pub(super) const LLAMA_CPP_KNOBS: &[KnobDecl] = &[
             ValueRule::Flag,
         )
     },
-    // The deprecated `--mlock`, `--no-mmap` and `--direct-io` set the same slot, the last flag
-    // of the four winning (the server warns); they have no row, so a raw `--mlock` after
-    // `--load-mode mmap` is the mode that counts while this reads `mmap`.
+    // `--mlock`, `--no-mmap`, `--mmap` and `--direct-io` are gone from the builds the product
+    // installs (`b11960`, `b12359`); the adapter refuses them by name (`backends::llama_retired`),
+    // so they have no row.
     KnobDecl {
         needs: Some(LOAD_MODE),
         ..KnobDecl::new(

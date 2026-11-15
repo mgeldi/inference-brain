@@ -117,4 +117,6 @@ Eine Änderung wirkt nicht sofort. Die Leiste unten nennt sie („Gedächtnis 12
 spekulatives Dekodieren, parallele Slots, Reasoning-Budget, Sampling, den Vision-Projektor, die
 Rohargumente, die Kontext-Probe und die Namen des Modells, darunter den Namen für Apps. Das ist für
 alle, die die Engine kennen. Ein Rohargument, das die App selbst setzt (Port, Gedächtnis,
-Modelldatei), wird mit einem Satz abgelehnt, der sagt, wo es stattdessen hingehört.
+Modelldatei), wird mit einem Satz abgelehnt, der sagt, wo es stattdessen hingehört. Eine Option, die
+llama.cpp nicht mehr hat (etwa `--no-mmap`), wird mit der Option abgelehnt, die sie ersetzt
+(`--load-mode none`).

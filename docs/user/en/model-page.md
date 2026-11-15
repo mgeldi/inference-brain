@@ -110,4 +110,5 @@ Expert shows the engine's own settings: memory placement, KV cache precision, sp
 parallel slots, reasoning budget, sampling, the vision projector, the raw arguments, the context
 probe and the names of the model, among them the name apps use. These are for people who know the
 engine. A raw argument the app sets itself (the port, the memory, the model file) is refused with
-a sentence that says where to set it instead.
+a sentence that says where to set it instead. An option llama.cpp no longer has (for example
+`--no-mmap`) is refused with the option that replaced it (`--load-mode none`).

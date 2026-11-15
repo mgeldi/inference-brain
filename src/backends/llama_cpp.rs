@@ -7,7 +7,8 @@
 //! is dropped so the one chosen here wins, as is what a runtime mode in the request sets, and a
 //! preset with any argument replaces the row's `-n`, `-b` and `-ub`. Defaults are added only when
 //! the arguments and the request do not set them: the thread counts, the port, and the
-//! `--slot-save-path` that makes a switch recoverable (when the prompt cache is enabled).
+//! `--slot-save-path` that makes a switch recoverable (when the prompt cache is enabled). An option
+//! upstream removed is refused or left out of every source first (`llama_retired`).
 //!
 //! Start at `build_command`; `Sourced` is what is left of the sources, and the notes of its drops.
 
@@ -17,6 +18,7 @@ use crate::backends::adapter::{EngineAdapter, PassedOn, RenderInput, ResolveInpu
 use crate::backends::common::{
     CommandParts, assemble_command, push_default_option, requested_port, resolve_preset,
 };
+use crate::backends::llama_retired;
 use crate::backends::program::{Hosting, ProgramSpec, RuntimeDir, VersionFile, VersionRead};
 use crate::config::schema_v2::VisionProjector;
 use crate::launch::argv::{
@@ -168,18 +170,29 @@ fn take_row(args: &[String], preset: &[String], request: &LaunchRequest) -> RowT
 
 impl Sourced {
     fn of(row: &RowSource<'_>, preset: &[String], request: &LaunchRequest) -> Self {
+        let (raw, mut notes) = llama_retired::without_dropped(ArgSource::Model, row.raw);
+        let (preset, preset_notes) = llama_retired::without_dropped(ArgSource::Preset, preset);
+        let (mode, mode_notes) =
+            llama_retired::without_dropped(ArgSource::Request, &request.extra_args);
+        notes.extend(preset_notes);
+        notes.extend(mode_notes);
+        let request = &LaunchRequest {
+            extra_args: mode,
+            ..request.clone()
+        };
+        let preset = preset.as_slice();
         let context = Context::chosen(&request.extra_args, preset, row.context);
         // The request's arguments, a runtime mode's among them, win over the row's and the
         // preset's by deletion.
         let mode = request.extra_args.as_slice();
         let typed = take_row(row.typed, preset, request);
-        let raw = take_row(row.raw, preset, request);
+        let raw = take_row(&raw, preset, request);
         let preset_taken = split_options(preset, &CONTEXT_OPTIONS);
         let preset_kept = split_mode_conflicting_args(&preset_taken.kept, mode);
         let request_taken = split_options(mode, &CONTEXT_OPTIONS);
 
         let counted = |from| usize::from(context.from == from);
-        let mut notes = typed.dropped;
+        notes.extend(typed.dropped);
         notes.extend(raw.dropped);
         notes.extend(context_notes(
             ArgSource::Preset,
@@ -324,6 +337,13 @@ fn build_command(input: &RenderInput<'_>, typed: &TypedRow) -> Result<LaunchComm
     } = input.resolve;
     let mut args = command_prefix(input);
     let preset_args = resolve_preset(config, request)?;
+    if let Some(refused) = llama_retired::refusal(&[
+        (ArgSource::Model, input.raw),
+        (ArgSource::Preset, preset_args),
+        (ArgSource::Request, &request.extra_args),
+    ]) {
+        return Err(refused);
+    }
     let row = RowSource {
         typed: &typed.args,
         raw: input.raw,
