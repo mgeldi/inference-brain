@@ -32,7 +32,7 @@ test.describe('the_engines_of_the_configuration_are_installed_engines', () => {
     await expect(page.getByText('1 needs repair')).toBeVisible();
     await expect(row(page, 'llama-cpp')).toContainText('From your configuration');
     await expect(row(page, 'llama-cpp')).toContainText('Same version as the tested one');
-    await expect(row(page, 'llama-cpp')).toContainText('b12359');
+    await expect(row(page, 'llama-cpp')).toContainText('b11960');
     await expect(row(page, 'strata')).toContainText('Inference Brain tested');
     await expect(row(page, 'ninfer-gsq')).toContainText('Version unknown');
     // The wording of the old status column is gone.

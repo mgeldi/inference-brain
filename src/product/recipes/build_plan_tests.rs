@@ -14,7 +14,7 @@ fn rtx() -> HardwareInventory {
         gpu: vec![GpuDevice {
             name: "NVIDIA GeForce RTX 5090".into(),
             memory_mib: Some(32_607),
-            driver: Some("621.14".into()),
+            driver: Some("615.78.08".into()),
             compute_cap: None,
         }],
         ..HardwareInventory::default()
@@ -63,16 +63,16 @@ fn linux_with_an_nvidia_card_and_the_cuda_libraries_installs_the_cuda_build() {
     assert_eq!(
         download(&plan),
         (
-            format!("llama-{LLAMA_RELEASE}-bin-ubuntu-cuda-13.5-x64.tar.gz"),
-            "9440f417615bed0e191acef03bff0249117d2be74335358265a6d28475a9baf0".to_owned(),
-            178_419_847
+            format!("llama-{LLAMA_RELEASE}-bin-ubuntu-cuda-13.4-x64.tar.gz"),
+            "0cf758b28483593a5a15e0d2c9b686c40840d1f8be9b5bb2417f04a053113907".to_owned(),
+            163_957_335
         )
     );
     assert_eq!(choice(&plan), (BuildKind::Cuda, BuildWhy::NvidiaCuda));
-    assert_eq!(plan.label, format!("llama.cpp cuda-13.5 ({LLAMA_RELEASE})"));
+    assert_eq!(plan.label, format!("llama.cpp cuda-13.4 ({LLAMA_RELEASE})"));
     // The build is in the folder of the install, so it sits beside the one that is there.
-    assert_eq!(plan.variant.as_deref(), Some("cuda-13.5"));
-    assert_eq!(plan.folder(), format!("{LLAMA_RELEASE}-cuda-13.5"));
+    assert_eq!(plan.variant.as_deref(), Some("cuda-13.4"));
+    assert_eq!(plan.folder(), format!("{LLAMA_RELEASE}-cuda-13.4"));
     assert_eq!(plan.version, LLAMA_RELEASE, "the tested version is the pin");
     assert!(plan.requirements[0].contains("libcudart.so.13"));
 }
@@ -84,8 +84,8 @@ fn linux_with_the_older_cuda_libraries_installs_the_older_cuda_build() {
         download(&plan),
         (
             format!("llama-{LLAMA_RELEASE}-bin-ubuntu-cuda-12.8-x64.tar.gz"),
-            "50c937bec5bbd9f74c99138034f7403283ee21f1943f2429d7b1e4c079eafc11".to_owned(),
-            199_223_370
+            "64d57beb9abb637c177c6afb313760a0c0782224cac71e74869eed5b8f9a1ea4".to_owned(),
+            182_524_002
         )
     );
     assert_eq!(choice(&plan), (BuildKind::Cuda, BuildWhy::NvidiaCuda));
@@ -98,8 +98,8 @@ fn linux_with_an_nvidia_card_and_no_cuda_libraries_installs_the_vulkan_build() {
         download(&plan),
         (
             format!("llama-{LLAMA_RELEASE}-bin-ubuntu-vulkan-x64.tar.gz"),
-            "19b60f00395a3f4954e46a5037695bc1d843404fc9d3124f82a612ecd8fbe9f0".to_owned(),
-            36_153_377
+            "164199e978304bb32a8a6c24b8efa015528ddf286821596eab676c90b375feac".to_owned(),
+            35_474_467
         )
     );
     assert_eq!(choice(&plan), (BuildKind::Vulkan, BuildWhy::NvidiaNoCuda));
@@ -116,8 +116,8 @@ fn linux_without_a_card_installs_the_cpu_build() {
         download(&plan),
         (
             format!("llama-{LLAMA_RELEASE}-bin-ubuntu-x64.tar.gz"),
-            "0bc1f091e8916102b6d8f2cf944233a620e90a0f856c72d0ce41150c65c2e72e".to_owned(),
-            23_311_084
+            "31cc3a6bc638ac6c48dc4b1b74888f1eaadf3d14227c1e5f67daf9a49541d97a".to_owned(),
+            22_686_210
         )
     );
     assert_eq!(choice(&plan), (BuildKind::Cpu, BuildWhy::NoCard));
@@ -134,16 +134,15 @@ fn linux_with_a_card_and_no_vulkan_loader_installs_the_cpu_build_and_says_why() 
 
 #[test]
 fn windows_with_a_card_installs_the_vulkan_build_and_without_one_the_cpu_build() {
-    // A driver of the CUDA 13.4 branch, which `b11960`'s CUDA build took: the 13.5 build needs 620.
     let mut older = rtx();
-    older.gpu[0].driver = Some("618.55".into());
+    older.gpu[0].driver = Some("611.90".into());
     let plan = plan_on(ProductPlatform::Windows, &pc(older, true, &[]));
     assert_eq!(
         download(&plan),
         (
             format!("llama-{LLAMA_RELEASE}-bin-win-vulkan-x64.zip"),
-            "e8d18c6e4210cca87e7307c2ea78363ac8d158e4e1397358ec96ab70b53a0d5e".to_owned(),
-            38_090_643
+            "bac6914b5e83523eb008c6789eaa12669f93fbc196c3b9e8237b6672323b33e9".to_owned(),
+            37_345_851
         )
     );
     assert_eq!(
@@ -165,7 +164,7 @@ fn windows_with_a_card_installs_the_vulkan_build_and_without_one_the_cpu_build()
 fn windows_cuda_downloads_the_build_and_its_app_local_dlls_without_a_system_toolkit() {
     let plan = plan_on(ProductPlatform::Windows, &pc(rtx(), false, &[]));
     assert_eq!(choice(&plan), (BuildKind::Cuda, BuildWhy::NvidiaCuda));
-    assert_eq!(plan.known_download_bytes, Some(605_860_311));
+    assert_eq!(plan.known_download_bytes, Some(588_521_743));
     let InstallSource::Archives {
         parts,
         executable,
@@ -180,12 +179,12 @@ fn windows_cuda_downloads_the_build_and_its_app_local_dlls_without_a_system_tool
     assert!(
         parts[0]
             .url
-            .ends_with("/b12359/llama-b12359-bin-win-cuda-13.5-x64.zip")
+            .ends_with("/b11960/llama-b11960-bin-win-cuda-13.4-x64.zip")
     );
     assert!(
         parts[1]
             .url
-            .ends_with("/b12359/cudart-llama-bin-win-cuda-13.5-x64.zip")
+            .ends_with("/b11960/cudart-llama-bin-win-cuda-13.4-x64.zip")
     );
     assert!(parts.iter().all(|part| part.dest.as_os_str().is_empty()));
     assert_eq!(executable, PathBuf::from("llama-server.exe"));
@@ -206,14 +205,8 @@ fn a_named_build_is_installed_as_named_whatever_the_pc_has() {
         )
     };
     // The build that is the choice says why, named or not.
-    let cuda = named("cuda-13.5").expect("the CUDA build");
+    let cuda = named("cuda-13.4").expect("the CUDA build");
     assert_eq!(choice(&cuda), (BuildKind::Cuda, BuildWhy::NvidiaCuda));
-    // The key an install of the former pin carries in its folder asks for the CUDA 13 build of the
-    // pin: the update of a `b11960-cuda-13.4` install is the 13.5 file, in a folder of its own.
-    let former = named("cuda-13.4").expect("the CUDA 13 build, by its former key");
-    assert_eq!(former.variant.as_deref(), Some("cuda-13.5"));
-    assert_eq!(former.folder(), format!("{LLAMA_RELEASE}-cuda-13.5"));
-    assert_eq!(download(&former).0, download(&cuda).0);
     let cpu = named("cpu").expect("the processor build");
     assert_eq!(
         download(&cpu).0,

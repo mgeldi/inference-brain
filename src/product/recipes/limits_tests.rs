@@ -18,7 +18,7 @@ fn each_platform_and_variant_has_its_own_release_file() {
         (
             ProductPlatform::Linux,
             Variant::Cuda13,
-            "ubuntu-cuda-13.5-x64.tar.gz",
+            "ubuntu-cuda-13.4-x64.tar.gz",
         ),
         (
             ProductPlatform::Linux,
@@ -29,7 +29,7 @@ fn each_platform_and_variant_has_its_own_release_file() {
         (
             ProductPlatform::Windows,
             Variant::Cuda13,
-            "win-cuda-13.5-x64.zip",
+            "win-cuda-13.4-x64.zip",
         ),
         (
             ProductPlatform::Windows,

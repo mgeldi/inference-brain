@@ -70,7 +70,7 @@ describe('what the shell writes for the engine ranking', () => {
     expect(pinned.engines[0]?.backend).toBe('strata');
     expect(pinned.engines.find((engine) => engine.backend === 'llama-cpp')?.reasons[0]).toMatchObject({
       code: 'measured_slower',
-      build: 'b12359',
+      build: 'b11960',
       fastest: 'strata',
       buildDiffers: false,
     });

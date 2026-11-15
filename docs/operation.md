@@ -644,8 +644,8 @@ with the way back. **Nothing is downloaded, unpacked, registered or started unti
 Install**, and a build the release publishes no SHA-256 for is never offered: an asset without a
 digest is left out. An offer appears
 only over a build the app installed itself, only for a build number above the installed one and
-above the pinned one, and only for the variant the installed build is (a CUDA 13 build is offered
-the release's CUDA 13 file, a processor build the processor file), so the install lands in a folder of its
+above the pinned one, and only for the variant the installed build is (a CUDA 13.4 build is offered
+the CUDA 13.4 file, a processor build the processor file), so the install lands in a folder of its
 own beside it and the old build stays for a roll back.
 
 A check that fails changes nothing the screen shows: the offer of the last round that answered

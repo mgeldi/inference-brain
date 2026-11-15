@@ -1072,7 +1072,7 @@ export const en = {
         cpu_build: 'This is the processor build, so the graphics card of this PC is not used.',
         missing_cuda_libraries: 'The CUDA libraries are not installed, so the CUDA build cannot use the graphics card.',
         old_cuda_libraries:
-          'The CUDA libraries on this PC do not reach the version the CUDA build needs (12.8 or newer, or 13.5 or newer), so it cannot use the graphics card.',
+          'The CUDA libraries on this PC do not reach the version the CUDA build needs (12.8 or newer, or 13.4 or newer), so it cannot use the graphics card.',
         old_cuda_libraries_other_major_fits:
           'The CUDA libraries this build loads are older than it needs, so it cannot use the graphics card. The other CUDA build uses the libraries that are on this PC, so it can.',
         missing_vulkan_loader: 'The Vulkan library (libvulkan.so.1 on Linux) is not installed, so the graphics card is not used.',
@@ -1093,9 +1093,8 @@ export const en = {
         nvidia_cuda: 'CUDA for this PC’s NVIDIA graphics card. The installed driver is compatible.',
         nvidia_no_cuda: 'Vulkan, for the NVIDIA graphics card of this PC. The faster CUDA build needs the CUDA libraries, which this PC does not have.',
         nvidia_old_cuda:
-          'Vulkan, for the NVIDIA graphics card of this PC. The CUDA build needs CUDA libraries of version 12.8 or newer (or 13.5 or newer), and those on this PC do not reach that.',
-        nvidia_old_driver:
-          'Vulkan, for the NVIDIA graphics card of this PC. The CUDA build needs a newer NVIDIA driver than this PC has. Update the NVIDIA driver (on Windows to 620 or newer), then switch to the CUDA build.',
+          'Vulkan, for the NVIDIA graphics card of this PC. The CUDA build needs CUDA libraries of version 12.8 or newer (or 13.4 or newer), and those on this PC do not reach that.',
+        nvidia_old_driver: 'Vulkan, for the NVIDIA graphics card of this PC. The CUDA build needs a newer NVIDIA driver than this PC has.',
         nvidia_old_card: 'Vulkan, for the NVIDIA graphics card of this PC. The CUDA 13 build does not support a card this old.',
         nvidia_driver_unknown: 'Vulkan, for the NVIDIA graphics card of this PC. The driver version of the card could not be read, so the CUDA build is not chosen.',
         card_vulkan: 'Vulkan, for the graphics card of this PC.',
@@ -1277,7 +1276,7 @@ export const en = {
     note: {
       untested: 'Not every model has been tried with this engine on every PC.',
       nvidiaCuda13: 'Linux on a 64-bit PC and an NVIDIA graphics card with driver 580 or newer.',
-      llamaWindowsCuda: 'NVIDIA Turing or newer and an R620 or newer driver. Inference Brain installs the CUDA 13.5 runtime DLLs alongside llama.cpp.',
+      llamaWindowsCuda: 'NVIDIA Turing or newer and an R615 or newer driver. Inference Brain installs the CUDA 13.4 runtime DLLs alongside llama.cpp.',
       llamaWindowsRocm: 'Offered, untested (no AMD hardware). The download holds the HIP runtime DLLs of llama.cpp but not the rocBLAS and hipBLASLt libraries, which are looked up on the PATH and come from an AMD install. Which AMD package that is, and which driver version it needs, has not been checked.',
       vllmWindows: 'vLLM has no Windows version of its own; on Windows it runs inside WSL2.',
       freetokenWindows: 'FreeToken’s Python package installs on Linux only; on Windows, adopt an installation you already have.',

@@ -14,7 +14,6 @@ use super::synthetic::{
     Fixture, GIB, figure, machine, machine_mib, rig, sharded_file, shipped_offer, tested,
 };
 use super::types::{PairSpeed, Placement, PlacementKind, SpeedClass};
-use crate::backend_kind::BackendKind;
 use crate::product::engine_recommendation::{Library, Machine};
 use crate::product::{GpuDevice, HardwareInventory};
 use crate::testkit::TempDir;
@@ -510,28 +509,13 @@ fn the_shipped_measurement_of_qwen3_8b_speaks_on_the_rig_it_was_taken_on() {
     );
     assert_eq!(build, "b11960");
     assert_eq!(flavour, "cuda-13.4");
-    // The pin moved on (b12359) and nobody measured it yet: the figure of the former pin speaks,
-    // as a figure of another build.
-    assert_ne!(tested(), "b11960");
-    assert!(build_differs, "b11960 is not the build the person gets");
+    assert!(!build_differs, "b11960 is the build the person gets");
     assert_eq!(measured_on, "2026-11-03");
     assert_eq!(
         (vram_mib, gpu_count, ram_mib),
         (Some(32_607), Some(1), Some(93_184)),
         "the rig the recipe states"
     );
-    // A PC that still has the former pin installed gets its own build's figure.
-    fixture.registered = vec![(BackendKind::LlamaCpp, "b11960".to_owned())];
-    let (_, own) = shown(&fixture, "qwen3-8b");
-    let PairSpeed::Measured {
-        build,
-        build_differs,
-        ..
-    } = own
-    else {
-        panic!("the shipped measurement speaks for its own build, got {own:?}");
-    };
-    assert_eq!((build.as_str(), build_differs), ("b11960", false));
 }
 
 #[test]

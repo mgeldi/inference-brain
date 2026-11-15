@@ -375,7 +375,7 @@ fn windows_rows() -> Vec<Row> {
         ),
         windows(
             "NVIDIA takes CUDA with the runtime supplied by the plan",
-            vec![card(RTX, Some("621.14"))],
+            vec![card(RTX, Some("615.78"))],
             stack(false, &[], &[]),
             (Variant::Cuda13, NvidiaCuda),
         ),
@@ -393,25 +393,13 @@ fn windows_rows() -> Vec<Row> {
         ),
         windows(
             "NVIDIA and AMD together take CUDA for the NVIDIA card",
-            vec![card(RTX, Some("621.14")), card(RADEON, None)],
+            vec![card(RTX, Some("615.78")), card(RADEON, None)],
             stack(true, &ALL, &[]),
             (Variant::Cuda13, NvidiaCuda),
-        ),
-        windows(
-            "NVIDIA at the floor of the CUDA 13.5 branch",
-            vec![card(RTX, Some("620.00"))],
-            stack(true, &ALL, &[]),
-            (Variant::Cuda13, NvidiaCuda),
-        ),
-        windows(
-            "NVIDIA on a driver of the CUDA 13.4 branch: Vulkan, and the driver is said",
-            vec![card(RTX, Some("618.55"))],
-            stack(true, &ALL, &[]),
-            (Variant::Vulkan, NvidiaOldDriver),
         ),
         windows(
             "NVIDIA with an old driver and AMD keep the NVIDIA reason",
-            vec![card(RTX, Some("619.99")), card(RADEON, None)],
+            vec![card(RTX, Some("614.90")), card(RADEON, None)],
             stack(true, &ALL, &[]),
             (Variant::Vulkan, NvidiaOldDriver),
         ),
@@ -476,7 +464,7 @@ fn amd_processor_graphics_count_for_neither_the_choice_nor_the_offer() {
         (Variant::Cpu, BuildWhy::NoCard)
     );
     assert_eq!(opt_in(&ProductPlatform::Windows, &alone.facts()), None);
-    let mut cards = vec![card(RTX, Some("621.14"))];
+    let mut cards = vec![card(RTX, Some("615.78"))];
     cards.extend(crate::product::gpu_adapters::amd_cards(&apu));
     let beside = pc(cards, stack(true, &ALL, &[]));
     assert_eq!(opt_in(&ProductPlatform::Windows, &beside.facts()), None);
@@ -499,7 +487,7 @@ fn an_nvidia_pc_with_amd_processor_graphics_keeps_cuda() {
         ),
         adapter("AMD Radeon(TM) Graphics", r"PCI\VEN_1002&DEV_13C0", 2 << 30),
     ];
-    let mut cards = vec![card(RTX, Some("621.14"))];
+    let mut cards = vec![card(RTX, Some("615.78"))];
     cards.extend(crate::product::gpu_adapters::amd_cards(&listed));
     assert_eq!(cards.len(), 1);
     let pc = pc(cards, stack(true, &ALL, &[]));
@@ -538,7 +526,7 @@ fn every_choice_names_a_kind_of_build_the_window_has_words_for() {
         (Variant::Cpu, BuildKind::Cpu, "cpu"),
         (Variant::Vulkan, BuildKind::Vulkan, "vulkan"),
         (Variant::Cuda12, BuildKind::Cuda, "cuda-12.8"),
-        (Variant::Cuda13, BuildKind::Cuda, "cuda-13.5"),
+        (Variant::Cuda13, BuildKind::Cuda, "cuda-13.4"),
         (Variant::Rocm, BuildKind::Rocm, "rocm-10.0"),
     ];
     for (variant, kind, key) in kinds {
@@ -546,17 +534,4 @@ fn every_choice_names_a_kind_of_build_the_window_has_words_for() {
         assert_eq!(variant.key(), key);
         assert_eq!(Variant::from_key(key), Some(variant));
     }
-}
-
-/// The key the CUDA 13 build had up to `b11960` names the folder of every install made then
-/// (`b11960-cuda-13.4`): it still reads as that build, and no build is given it any more.
-#[test]
-fn the_former_key_of_the_cuda_13_build_still_names_it() {
-    assert_eq!(Variant::from_key("cuda-13.4"), Some(Variant::Cuda13));
-    assert_eq!(Variant::Cuda13.key(), "cuda-13.5");
-    assert_eq!(
-        Variant::from_key("cuda-13.3"),
-        None,
-        "only the keys a pin wrote"
-    );
 }
