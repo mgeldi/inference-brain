@@ -111,4 +111,6 @@ parallel slots, reasoning budget, sampling, the vision projector, the raw argume
 probe and the names of the model, among them the name apps use. These are for people who know the
 engine. A raw argument the app sets itself (the port, the memory, the model file) is refused with
 a sentence that says where to set it instead. An option llama.cpp no longer has (for example
-`--no-mmap`) is refused with the option that replaced it (`--load-mode none`).
+`--no-mmap`) is refused with the option that replaced it (`--load-mode none`). For vLLM, a
+`--tool-call-parser` whose token the model's tokenizer does not have (for example `mistral`, which
+needs `[TOOL_CALLS]`) is refused with that token: vLLM would stop at its start with it.

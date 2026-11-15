@@ -102,7 +102,10 @@ engine's and the model's:
 - **vLLM** needs a tool-call parser at its start; the adapter adds one for the families vLLM has a
   parser for (`qwen3-coder`, `llama3`, `mistral`). For another family the person adds
   `--enable-auto-tool-choice` and a `--tool-call-parser` to the model's arguments; without them vLLM
-  answers every request with `tools` with a 400.
+  answers every request with `tools` with a 400. A model folder whose tokenizer lacks the token the
+  family's parser needs (`[TOOL_CALLS]` for `mistral`, `<|python_tag|>` for `llama3_json`) starts
+  without tool calling, because vLLM 0.32 and newer stop at the start with such a parser; send one
+  tool request and check before you depend on it.
 - **Strata** reads tool calls from the model's output itself. A call of a tool the request did not
   declare comes back as the text the model wrote, not as a `tool_calls` entry, and the answer names it
   in `strata_rejected_tool_calls` (Strata's default, which Inference Brain does not change).

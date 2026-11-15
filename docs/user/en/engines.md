@@ -77,6 +77,12 @@ graphics card do not fit in the free memory, it keeps the most used of them ther
 rest from the SSD. A PolyStrata 0.1.45-poly.7 you already have keeps running until you press
 "Update", and "Roll back" returns to it.
 
+vLLM's version 0.33.0 is the one the app installs on Windows, from the Windows port of vLLM. The
+makers of that port tested it on an RTX 3090 only, not on an RTX 50 series card; its row says so
+(0.29.0, the version before, had been run on an RTX 5090 by a tester). It brings PyTorch 2.14. A vLLM
+0.29.0 you already have keeps running until you press "Update", and "Roll back" returns to it. The
+steps for vLLM in WSL2 install vLLM's Linux build, which stays at 0.29.0 for now.
+
 ## Newer, untested versions
 
 Under "Versions", the switch **"Offer newer, untested versions"** lets the app offer newer versions

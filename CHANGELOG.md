@@ -67,6 +67,22 @@ The first public version.
   leaves 30 % of the processors free and, when the experts outside VRAM do not fit in the free RAM,
   keeps the most used ones there and reads the rest from the SSD; the product keeps both defaults. An
   installed poly.7 keeps running until "Update". PolyStrata still has no model by button.
+- vLLM moves from the Windows port's `v0.29.0-win-cu132-py314` to `v0.33.0-win-cu132-py314` on Windows
+  (CPython 3.14.2, PyTorch 2.14.0+cu132, triton-windows 3.8.0.post29); the wheel's digest and size from
+  the release API and its download, and a new Windows lock of 156 packages, every one at the version
+  of the port's tested `constraints-cu132-py314.txt`. The port's makers ran 0.33.0 on an RTX 3090 only
+  ("Blackwell hardware was not tested"); 0.29.0 had a tester's RTX 5090 run. The engine's row now says
+  so. An installed 0.29.0 keeps running until "Update". The Linux pin stays at 0.29.0 (PyPI has 0.33.0,
+  which needs Python 3.11 or newer) until the Linux check, so the WSL2 steps still install 0.29.0 and
+  now name that version themselves.
+- vLLM 0.32 and newer build the tool-call parser at the start and stop when the tokenizer lacks its
+  token (`mistral`: `[TOOL_CALLS]`; `llama3_json`: `<|python_tag|>`); 0.29.0 started and answered every
+  chat with a 500. For a local model folder the adapter now leaves its own parser out when the token is
+  certainly missing, and refuses a parser the row or the request names, in the window's words, before
+  anything is stopped. Every option the adapter writes still exists in 0.33.0 with the same meaning.
+- Edge0 `v0.2.0` (launch contract 4), FreeToken `0.2.2+g9866a699f` and NInfer's port `v0.9.1` were
+  checked on 2026-11-15: nothing newer exists for Windows, and every pinned file is still there with
+  its pinned digest. They stay.
 
 ### Build A (2026-11-15, frozen for the second Windows acceptance)
 

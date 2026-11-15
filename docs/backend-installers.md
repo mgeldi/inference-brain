@@ -810,6 +810,8 @@ The install job log records check output, elapsed time and the outcome.
   x64, an RTX 5090, and NVIDIA driver 591.44 or newer. The recipe checks `ninfer-serve.exe --help`
   before registration. Models for this build need a version 3 `.ninfer` artifact.
   [NInfer Windows release](https://github.com/natpate/ninfer-windows/releases/tag/v0.9.1)
+  Checked 2026-11-15: v0.9.1 is still the newest release of the port (the source repository it ports
+  has no release or tag), and the ZIP still has its pinned size and digest.
 
 Both installers verify the SHA-256 of every archive and install into the app's data directory.
 They require neither a separate CUDA Toolkit nor system Python. Model files and inference
@@ -843,6 +845,11 @@ revision.
 Verified synthetically only: the archive's listing and its README were read with ranged requests,
 nothing was downloaded, unpacked or run, and no model was loaded.
 
+Checked 2026-11-15: `v0.2.0` is still Edge0's newest release, its Windows x64 ZIP and the cuBLAS
+13.5.1.27 wheel still have their pinned sizes and digests. Edge0's `main` moved to launch contract 5
+for its macOS package; the Windows ZIP of `v0.2.0` carries contract 4, and the product only checks
+that the contract file exists.
+
 ## Native Windows Python engines
 
 The FreeToken and vLLM installers stage a pinned x64 CPython distribution and install only wheels
@@ -853,16 +860,44 @@ distribution is unnecessary for these routes.
 - **FreeToken** uses the official Windows beta runtime and kernel-cache wheels from build
   `0.2.2+g9866a699f`, CPython 3.12.14 and CUDA 13.0. The upstream beta tag rolls forward. If the
   publisher removes these uniquely named assets, refresh both pins and their lock together.
+  Checked 2026-11-15: the beta channel's Windows manifest still names `0.2.2+g9866a699f`, and both
+  wheels are there with their pinned sizes and digests.
   [FreeToken Windows engine manifest](https://github.com/FlashML-org/FreeToken-Web/releases/download/beta/engine-win_amd64.json)
-- **vLLM** uses the `aivrar/vllm-windows-build` community port at `v0.29.0-win-cu132-py314`,
-  CPython 3.14.2 and CUDA 13.2. Its runtime and model compatibility are qualified separately from
-  the upstream Linux build. [vLLM Windows release](https://github.com/aivrar/vllm-windows-build/releases/tag/v0.29.0-win-cu132-py314)
+- **vLLM** uses the `aivrar/vllm-windows-build` community port at `v0.33.0-win-cu132-py314`
+  (2026-11-09): the wheel `vllm-0.33.0-cp314-cp314-win_amd64.whl` (244,879,376 bytes, SHA-256
+  `80d68165c53df4f46e7ee0c27f4e5847307f788fbb909037a6295c97d6becbef`, upstream vLLM 0.33.0 plus the
+  port's `vllm-windows-v12.patch`) and its unchanged Multi-TurboQuant companion, CPython 3.14.2,
+  PyTorch 2.14.0+cu132 (2,001,128,547 bytes), torchvision 0.29.0+cu132, torchcodec 0.17.0+cu132,
+  the CPU TorchAudio 2.11.0 from PyPI and triton-windows 3.8.0.post29, CUDA 13.2 (driver 595.58 or
+  newer, unchanged). The lock holds 156 packages, each at the version of the release's tested
+  `constraints-cu132-py314.txt`. The wheel carries code for compute capability 7.5, 8.0, 8.6, 8.9,
+  9.0 and 12.0 (`vllm/_C_stable_libtorch.pyd`, which the install check imports); native Blackwell
+  FP4 is not in it (nor was it in 0.29.0). The port's notes say 0.33.0 was validated on an RTX 3090 only and
+  "Blackwell hardware was not tested"; 0.29.0 had a tester's RTX 5090 run. The support row says so.
+  The port also fixes a Windows error importing the sleep-mode allocator at worker shutdown that
+  0.29.0 has. Upstream between the two: Python 3.10 dropped, tool parsers built and checked at the
+  start (see [Configuration: adapter differences](configuration.md#adapter-differences)), `max_tokens`
+  an upper bound on the answer instead of a reservation from the context (a long prompt with a large
+  `max_tokens` is no longer refused), CORS origins none by default (the gateway sends no CORS headers
+  either), a truthful `finish_reason` when a tool call is cut by `max_tokens` (`length`), and
+  `reasoning_tokens` in `usage`. No option the adapter writes changed, and the entry point
+  (`vllm.entrypoints.cli.main:main`) and triton's `backends/nvidia/bin/ptxas.exe` are where the
+  launch looks for them. An installed 0.29.0 stays in its own folder and keeps running until
+  "Update". The Linux pin and the WSL2 route stay at 0.29.0 until the Linux check.
+  [vLLM Windows release](https://github.com/aivrar/vllm-windows-build/releases/tag/v0.33.0-win-cu132-py314)
 
 The Windows inputs and the compiled lock live under `python-locks/<engine>/windows-x86_64/`.
 Use `uv pip compile --generate-hashes --only-binary=:all:` with the pinned Python and
 `--torch-backend cu130` for FreeToken or `--torch-backend cu132` and the release's
 `constraints-cu132-py314.txt` for vLLM. Preserve direct HTTPS references and SHA-256 hashes for
-the native engine and PyTorch wheels. Review the lock diff and verify a staged install before
+the native engine and PyTorch wheels: the installer runs pip against PyPI only, so `torch`,
+`torchvision` and `torchcodec`, which uv writes as `name==version+cu132` with the hashes of every
+platform, are written as the direct URL of their cp314 `win_amd64` wheel on the PyTorch index with
+that index's digest. vLLM 0.33.0's lock was compiled with `uv pip compile requirements.in -c
+constraints-cu132-py314.txt --generate-hashes --only-binary=:all: --torch-backend cu132
+--python-version 3.14 --python-platform x86_64-pc-windows-msvc --no-annotate --no-header`, which
+reads package metadata only (about 45 MB fetched; set `UV_PYTHON_DOWNLOADS=never`, or uv fetches a
+managed CPython 3.14 it does not need). Review the lock diff and verify a staged install before
 updating the Windows entries in `python-locks/spec.toml`. Those entries pin the
 normalized UTF-8/LF SHA-256 of both `requirements.in` and the complete compiled
 `requirements.txt`, as well as the distribution version and Python minor version.

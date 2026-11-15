@@ -85,6 +85,13 @@ Arbeitsspeicher passen, behält sie die meistgenutzten dort und liest den Rest v
 vorhandenes PolyStrata 0.1.45-poly.7 läuft weiter, bis „Aktualisieren“ gedrückt wird, und „Zurück auf …“
 kehrt zu ihm zurück.
 
+vLLM installiert die App unter Windows in der Version 0.33.0, aus der Windows-Portierung von vLLM. Deren
+Entwickler haben diese Version nur auf einer RTX 3090 getestet, nicht auf einer Karte der RTX-50-Serie;
+ihre Zeile sagt das (0.29.0, die Version davor, hatte ein Tester auf einer RTX 5090 laufen lassen). Sie
+bringt PyTorch 2.14 mit. Ein schon vorhandenes vLLM 0.29.0 läuft weiter, bis „Aktualisieren“ gedrückt
+wird, und „Zurück auf …“ kehrt zu ihm zurück. Die Schritte für vLLM in WSL2 installieren die
+Linux-Version von vLLM, die vorerst bei 0.29.0 bleibt.
+
 ## Neuere, ungetestete Versionen
 
 Unter „Versionen“ erlaubt der Schalter **„Neuere, ungetestete Versionen anbieten“**, dass die App

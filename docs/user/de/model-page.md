@@ -119,4 +119,6 @@ Rohargumente, die Kontext-Probe und die Namen des Modells, darunter den Namen f�
 alle, die die Engine kennen. Ein Rohargument, das die App selbst setzt (Port, Gedächtnis,
 Modelldatei), wird mit einem Satz abgelehnt, der sagt, wo es stattdessen hingehört. Eine Option, die
 llama.cpp nicht mehr hat (etwa `--no-mmap`), wird mit der Option abgelehnt, die sie ersetzt
-(`--load-mode none`).
+(`--load-mode none`). Bei vLLM wird ein `--tool-call-parser`, dessen Token der Tokenizer des Modells
+nicht hat (etwa `mistral`, das `[TOOL_CALLS]` braucht), mit diesem Token abgelehnt: vLLM würde damit
+nicht starten.
