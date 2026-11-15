@@ -111,6 +111,8 @@ mod upgrade_tests;
 #[cfg(test)]
 mod usage_tests;
 #[cfg(test)]
+mod windows_table_tests;
+#[cfg(test)]
 mod wire_tests;
 
 use super::engine_recommendation::{self, Machine};

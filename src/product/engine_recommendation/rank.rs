@@ -197,7 +197,13 @@ fn route_of(
             .cards
             .iter()
             .any(|card| windows_ninfer_card(&card.name));
-    if !machine.satisfies(profile) || !matches_windows_ninfer {
+    // FreeToken runs without a card elsewhere, but its Windows install is a CUDA build that asks
+    // for an NVIDIA card (`recipes::windows_python::plan`): offered on a PC without one, the one
+    // button would fail at the install.
+    let matches_windows_freetoken = kind != BackendKind::FreeToken
+        || row.platform != ProductPlatform::Windows
+        || (machine.cards.iter()).any(|card| card.vendor == crate::backend_kind::GpuVendor::Nvidia);
+    if !machine.satisfies(profile) || !matches_windows_ninfer || !matches_windows_freetoken {
         return InstallRoute::Unavailable(Unavailable::NeedsGpu {
             vendors: profile.vendors.to_vec(),
         });
