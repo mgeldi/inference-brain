@@ -235,10 +235,13 @@ fn native_engine(root: &Path, name: &str) -> PathBuf {
 }
 
 /// The environment of a launch: the catalog's `env`, with saved engine presets blocked
-/// (`strata_env`). The kernel switches are the engine's to choose per card; a catalog that wants
-/// one set states it in `env`.
+/// (`strata_env`) and the per-layer table kept off the RAM (`strata_ple::keep_table_reads`). The
+/// kernel switches are the engine's to choose per card; a catalog that wants one set states it in
+/// `env`.
 fn environment(model: &ModelConfig) -> Vec<(String, String)> {
-    strata_env(model).into_iter().collect()
+    let mut env = strata_env(model);
+    super::strata_ple::keep_table_reads(&mut env);
+    env.into_iter().collect()
 }
 
 #[cfg(test)]

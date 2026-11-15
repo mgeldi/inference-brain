@@ -326,6 +326,13 @@ the row and are refused in every source.
 | `--batch`, `--slots` | 0 to 8, see below |
 | `--vision`, `--mmap-experts`, `--resident-experts` | none: flags |
 
+`--ple-io` is where the engine reads the per-layer token-embedding table (tens of GiB). Strata
+0.1.57 takes `ram` by itself on a PC with RAM to spare when a row names none, and locks the whole
+table there: an own Q2_0 row took the engine to 61.9 GB against the 34 GB its card promised. Every
+Strata launch therefore carries `STRATA_PLE_AUTO_RAM=0` (the engine's switch that keeps the direct
+reads from the SSD, upstream's own choice on Windows), unless the row's `env` sets it; a row that
+states `--ple-io ram` keeps it, and the model list then counts the table in system memory.
+
 `--vram-reserve-mib` is the device memory the engine leaves free. The setup writes the larger of
 2717 MiB and a twelfth of the card (2717 MiB on a 32607 MiB card, and on every smaller card) for
 the desktop and the browser: what they need does not shrink with the card, and a twelfth of a 24 GB

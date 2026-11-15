@@ -705,6 +705,7 @@ const EXPECTED: &[(&str, Expected)] = &[
                 ],
                 env: &[
                     ("STRATA_NO_PRESET", "1"),
+                    ("STRATA_PLE_AUTO_RAM", "0"),
                 ],
                 model_key: "llama-test",
                 port: 18082,
@@ -737,6 +738,7 @@ const EXPECTED: &[(&str, Expected)] = &[
                 ],
                 env: &[
                     ("STRATA_NO_PRESET", "1"),
+                    ("STRATA_PLE_AUTO_RAM", "0"),
                     ("STRATA_SIDE_MIXER", "1"),
                 ],
                 model_key: "llama-test",
@@ -769,6 +771,7 @@ const EXPECTED: &[(&str, Expected)] = &[
                 ],
                 env: &[
                     ("STRATA_NO_PRESET", "1"),
+                    ("STRATA_PLE_AUTO_RAM", "0"),
                 ],
                 model_key: "llama-test",
                 port: 18083,

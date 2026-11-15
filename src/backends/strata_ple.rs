@@ -11,10 +11,22 @@
 //! A shard that cannot be read leaves the choice as it was (the first shard): the launch's own
 //! artifact check names a missing or broken file, and a fixture of a test is not a GGUF. Only a
 //! split read whole that holds no table is refused, with the shards it read.
+//!
+//! **Where the table is read from.** Strata 0.1.57 has a residency policy: a row that names no
+//! `--ple-io` gets `--ple-io ram` when the PC has RAM to spare, and the engine locks the whole table
+//! (26.8 GiB for ISTA's Q2_0 file) in RAM at start: an own Q2_0 row took the engine to 61.9 GB
+//! against the 34 GB its card promised, and free RAM fell to 15 GB (RTX 5090, 94 GiB, 2026-11-14).
+//! Upstream's own setup keeps the table on the SSD on Windows (`setup.py`: `ple_ram_platform_ok`,
+//! measured on Linux only), and the fit counts it there (`launcher::fit::flags`: `direct` when the
+//! row states none). [`keep_table_reads`] sets the engine's own switch for that,
+//! `STRATA_PLE_AUTO_RAM=0` ("keeps the direct reads"), on every launch whose catalog `env` does not
+//! set it; the engine may still read through the file cache (`mmap`) where direct reads measure
+//! slow, which locks nothing either. A row that states `--ple-io ram` keeps it, and the fit counts it.
 
 use crate::backend_kind::artifacts::artifact_files;
 use crate::launch::LaunchError;
 use crate::model_file::gguf::{self, Want};
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 /// The shard of the split model at `model` (its first shard) that holds the PLE table, when that
@@ -40,9 +52,29 @@ pub(crate) fn ple_shard(key: &str, model: &Path) -> Result<Option<PathBuf>, Laun
     })
 }
 
+/// The engine's switch of its residency policy for the table.
+pub(crate) const PLE_AUTO_RAM: &str = "STRATA_PLE_AUTO_RAM";
+
+/// `env` of a launch with the table kept off the RAM unless the catalog says otherwise (see the
+/// module header).
+pub(crate) fn keep_table_reads(env: &mut BTreeMap<String, String>) {
+    env.entry(PLE_AUTO_RAM.to_owned())
+        .or_insert_with(|| "0".to_owned());
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_launch_keeps_the_table_on_the_ssd_unless_its_catalog_says_otherwise() {
+        let mut env = BTreeMap::new();
+        keep_table_reads(&mut env);
+        assert_eq!(env.get(PLE_AUTO_RAM).map(String::as_str), Some("0"));
+        let mut stated = BTreeMap::from([(PLE_AUTO_RAM.to_owned(), "1".to_owned())]);
+        keep_table_reads(&mut stated);
+        assert_eq!(stated.get(PLE_AUTO_RAM).map(String::as_str), Some("1"));
+    }
     use crate::testkit::TempDir;
     use crate::testkit::gguf::Gguf;
 
