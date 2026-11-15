@@ -12,11 +12,11 @@ pub(super) const UNTESTED: &str = "Not every model has been tried with this engi
 pub(super) const NVIDIA_CUDA13: &str =
     "Linux on a 64-bit PC and an NVIDIA graphics card with driver 580 or newer.";
 
-pub(super) const LLAMA_WINDOWS_CUDA: &str = "NVIDIA Turing or newer and an R615 or newer driver. Inference Brain installs the CUDA 13.4 runtime DLLs alongside llama.cpp.";
+pub(super) const LLAMA_WINDOWS_CUDA: &str = "NVIDIA Turing or newer and an R620 or newer driver. Inference Brain installs the CUDA 13.5 runtime DLLs alongside llama.cpp.";
 
 /// What the Windows ROCm build of llama.cpp needs besides its download. The archive holds the HIP
-/// runtime DLLs and not rocBLAS or hipBLASLt (listing of the b11960 file); which AMD package gives
-/// those, and the driver it needs, is not checked.
+/// runtime DLLs and not rocBLAS or hipBLASLt (listings of the b11960 and b12359 files); which AMD
+/// package gives those, and the driver it needs, is not checked.
 pub(super) const LLAMA_WINDOWS_ROCM: &str = "Offered, untested (no AMD hardware). The download holds the HIP runtime DLLs of llama.cpp but not the rocBLAS and hipBLASLt libraries, which are looked up on the PATH and come from an AMD install. Which AMD package that is, and which driver version it needs, has not been checked.";
 
 pub(super) const VLLM_WINDOWS_CUDA: &str = "The native Windows vLLM port needs an NVIDIA RTX 20, 30, 40 or 50 series card with driver 595.58 or newer.";

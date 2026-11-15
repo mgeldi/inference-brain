@@ -128,7 +128,7 @@ const BUILDS: Readonly<Record<string, BuildFacts>> = {
 
 /** What the daemon reads of the configured builds (`facts=configured`): the rules cannot be read without starting a program, so none is verified. */
 const CONFIGURED_BUILDS: Readonly<Record<string, BuildFacts>> = {
-  'llama-cpp': { verification: 'unverified', variant: null, runs_on: [], installed_ms: null, pinned: 'b11960' },
+  'llama-cpp': { verification: 'unverified', variant: null, runs_on: [], installed_ms: null, pinned: 'b12359' },
   ninfer: { verification: 'unverified', variant: null, runs_on: [], installed_ms: null, pinned: '0.7.0' },
   'ninfer-gsq': { verification: 'unverified', variant: null, runs_on: [], installed_ms: null, pinned: '0.7.0' },
   strata: { verification: 'unverified', variant: null, runs_on: [], installed_ms: null, pinned: '0.9.2' },
@@ -155,7 +155,7 @@ function configuredBuild(id: string, backend: string, version: string, program: 
  * any file, one differs from the tested one, one program is gone.
  */
 const CONFIGURED: readonly RuntimeRegistration[] = [
-  configuredBuild('llama-cpp', 'llama-cpp', 'b11960', '/opt/engines/llama/build/bin/llama-server'),
+  configuredBuild('llama-cpp', 'llama-cpp', 'b12359', '/opt/engines/llama/build/bin/llama-server'),
   configuredBuild('ninfer', 'ninfer', '0.7.0', '/opt/engines/ninfer/build/bin/ninfer-serve'),
   configuredBuild('ninfer-gsq', 'ninfer', '', '/opt/engines/ninfer-gsq/build/bin/ninfer-serve'),
   configuredBuild('strata', 'strata', '0.9.1', '/opt/engines/strata/.venv/bin/python'),
@@ -234,7 +234,7 @@ export function withConfigured(product: ProductSnapshot, facts: string, own: boo
 
 /** What the fixture's release pins for each backend: the facts' `pinned_version`, one source. */
 export const PINNED: Readonly<Record<string, string>> = {
-  'llama-cpp': 'b11960',
+  'llama-cpp': 'b12359',
   strata: '0.9.2',
   polystrata: '0.9.2',
   ninfer: '0.7.0',

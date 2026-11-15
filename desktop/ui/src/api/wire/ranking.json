@@ -216,7 +216,7 @@
         "reasons": [
           {
             "code": "measured_slower",
-            "build": "b11960",
+            "build": "b12359",
             "tokens_per_second": 60.0,
             "fastest": "strata"
           },
@@ -493,7 +493,7 @@
         "reasons": [
           {
             "code": "measured_slower",
-            "build": "b11960",
+            "build": "b12359",
             "tokens_per_second": 60.0,
             "fastest": "strata"
           },

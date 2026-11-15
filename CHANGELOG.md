@@ -33,6 +33,21 @@ The first public version.
   folder, and a model set up earlier gets them through "Make it faster (load MTP · 4.9 GB)" on its
   card or page, which fetches only the draft layers and shows their progress.
 
+### Build B candidate: engine upgrades (after build A, not yet accepted)
+
+- llama.cpp moves from `b11960` (v0.8.0, CUDA 13.4) to `b12359` (v1.0.0, CUDA 13.5), on Linux and
+  Windows; digests and sizes from the release, the Windows archives listed and hashed. A CUDA 13.4
+  install of `b11960` keeps its reading and its rows; "Update" installs `b12359` beside it.
+- The Windows CUDA build of llama.cpp needs an NVIDIA driver of branch R620 or newer (it was R615).
+  An older driver gets the Vulkan build, and the plan says to update the driver; an installed CUDA
+  13.4 build keeps running. On Linux the CUDA 13 build needs the CUDA 13.5 libraries.
+- llama.cpp's removed `--no-mmap`, `--mmap`, `--mlock` and `--direct-io` are refused in a row, a
+  preset or a request with the `--load-mode` value that replaces them, before anything is stopped;
+  `--defrag-thold` is left out with a note. The raw-argument field no longer suggests `--no-mmap`.
+- The version of an adopted llama.cpp build is read from the `version: 1.0.0-dev (build 12359, …)`
+  line `b11960` and `b12359` print (it was left empty).
+- The shipped llama.cpp figures (measured on `b11960`) now show as figures of another build.
+
 ### Build A (2026-11-15, frozen for the second Windows acceptance)
 
 - Strata rows never launch with less than 2717 MiB of card reserve, on any card (a twelfth of a

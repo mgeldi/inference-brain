@@ -52,8 +52,8 @@ const MAX_INCLUDE_DEPTH: usize = 3;
 const ELF_64: [u8; 5] = [0x7f, b'E', b'L', b'F', 2];
 
 /// The CUDA runtimes a build exists for: for each, the major and the minor version the build
-/// links against.
-pub(crate) const CUDA_BUILDS: [(u32, u32); 2] = [(12, 8), (13, 4)];
+/// links against (the pinned release's: `b12359` builds CUDA 13 with 13.5).
+pub(crate) const CUDA_BUILDS: [(u32, u32); 2] = [(12, 8), (13, 5)];
 
 /// Whether the runtime of a major version a build links against.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

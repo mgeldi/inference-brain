@@ -11,7 +11,7 @@ fn rtx() -> HardwareInventory {
         gpu: vec![GpuDevice {
             name: "NVIDIA GeForce RTX 5090".into(),
             memory_mib: Some(32_607),
-            driver: Some("615.78.08".into()),
+            driver: Some("621.14".into()),
             compute_cap: Some(ComputeCap::new(12, 0)),
         }],
         ..HardwareInventory::default()
@@ -98,7 +98,7 @@ fn a_working_windows_vulkan_build_offers_the_compatible_cuda_build() {
         Some(BuildCompute {
             on: ComputeOn::Gpu,
             why: None,
-            switch: switch(BuildKind::Cuda, "cuda-13.4"),
+            switch: switch(BuildKind::Cuda, "cuda-13.5"),
             optional: None,
         })
     );
@@ -114,7 +114,7 @@ fn a_working_windows_vulkan_build_offers_the_compatible_cuda_build() {
         Some(BuildCompute {
             on: ComputeOn::Unknown,
             why: None,
-            switch: switch(BuildKind::Cuda, "cuda-13.4"),
+            switch: switch(BuildKind::Cuda, "cuda-13.5"),
             optional: None,
         })
     );
@@ -171,7 +171,7 @@ fn rows() -> Vec<Row> {
             cpu,
             None,
             stack(true, &NVIDIA, &[13]),
-            processor(Some(CpuBuild), switch(Cuda, "cuda-13.4")),
+            processor(Some(CpuBuild), switch(Cuda, "cuda-13.5")),
         ),
         linux(
             "the processor build where only Vulkan works: the switch is Vulkan",
@@ -220,7 +220,7 @@ fn rows() -> Vec<Row> {
             build(Cuda, Some(Variant::Cuda12)),
             Some(check(false)),
             stack_of(true, &NVIDIA, &[(12, CudaRuntime::Old), (13, CudaRuntime::Fits)]),
-            processor(Some(OldCudaLibrariesOtherMajorFits), switch(Cuda, "cuda-13.4")),
+            processor(Some(OldCudaLibrariesOtherMajorFits), switch(Cuda, "cuda-13.5")),
         ),
         linux(
             "a CUDA 13 build where only the CUDA 12 libraries fit: the libraries are there, so not missing, and the switch is the other build",
@@ -241,7 +241,7 @@ fn rows() -> Vec<Row> {
             build(Cuda, Some(Variant::Cuda12)),
             Some(check(false)),
             stack(true, &NVIDIA, &[12, 13]),
-            processor(Some(BackendNotLoaded), switch(Cuda, "cuda-13.4")),
+            processor(Some(BackendNotLoaded), switch(Cuda, "cuda-13.5")),
         ),
         linux(
             "a CUDA build whose exact build the folder does not say is judged by its kind",
@@ -255,7 +255,7 @@ fn rows() -> Vec<Row> {
             build(Vulkan, Some(Variant::Vulkan)),
             Some(check(false)),
             stack(false, &[], &[13]),
-            processor(Some(MissingVulkanLoader), switch(Cuda, "cuda-13.4")),
+            processor(Some(MissingVulkanLoader), switch(Cuda, "cuda-13.5")),
         ),
         linux(
             "the Vulkan build with the loader and no driver for the card",
@@ -276,7 +276,7 @@ fn rows() -> Vec<Row> {
             cpu,
             None,
             stack(true, &NVIDIA, &[13]),
-            processor(Some(CpuBuild), go_back_to(Cuda, "cuda-13.4")),
+            processor(Some(CpuBuild), go_back_to(Cuda, "cuda-13.5")),
         )
         .after_a_roll_back_from(vec![Some(Variant::Cuda13)]),
         linux(
@@ -284,7 +284,7 @@ fn rows() -> Vec<Row> {
             cpu,
             None,
             stack(true, &NVIDIA, &[13]),
-            processor(Some(CpuBuild), go_back_to(Cuda, "cuda-13.4")),
+            processor(Some(CpuBuild), go_back_to(Cuda, "cuda-13.5")),
         )
         .after_a_roll_back_from(vec![Some(Variant::Vulkan), Some(Variant::Cuda13)]),
         linux(
@@ -300,7 +300,7 @@ fn rows() -> Vec<Row> {
             cpu,
             None,
             stack(true, &NVIDIA, &[13]),
-            processor(Some(CpuBuild), switch(Cuda, "cuda-13.4")),
+            processor(Some(CpuBuild), switch(Cuda, "cuda-13.5")),
         )
         .after_a_roll_back_from(vec![Some(Variant::Vulkan)]),
         linux(
@@ -308,7 +308,7 @@ fn rows() -> Vec<Row> {
             cpu,
             None,
             stack(true, &NVIDIA, &[13]),
-            processor(Some(CpuBuild), switch(Cuda, "cuda-13.4")),
+            processor(Some(CpuBuild), switch(Cuda, "cuda-13.5")),
         )
         .after_a_roll_back_from(vec![None, None]),
         linux(
@@ -348,7 +348,7 @@ fn rows() -> Vec<Row> {
             hardware: rtx(),
             stack: stack(true, &all, &[]),
             kept: Vec::new(),
-            expected: processor(Some(CpuBuild), switch(Cuda, "cuda-13.4")),
+            expected: processor(Some(CpuBuild), switch(Cuda, "cuda-13.5")),
         },
     ]
 }
@@ -421,6 +421,13 @@ fn the_kind_of_a_build_is_the_backend_library_in_its_folder_and_the_build_the_fo
             BuildKind::Cuda,
             Some(Variant::Cuda13),
         ),
+        // The key the pin gives the CUDA 13 build now, and above the one it had up to `b11960`.
+        (
+            "b12359-cuda-13.5",
+            Some("libggml-cuda.so"),
+            BuildKind::Cuda,
+            Some(Variant::Cuda13),
+        ),
         (
             "b11574-cuda-12.8",
             Some("libggml-cuda.so"),
@@ -482,7 +489,7 @@ fn a_folder_is_read_with_its_check_and_the_pc() {
         read(&folder),
         processor(
             Some(ProcessorWhy::CpuBuild),
-            switch(BuildKind::Cuda, "cuda-13.4")
+            switch(BuildKind::Cuda, "cuda-13.5")
         )
     );
 
@@ -612,4 +619,34 @@ fn rocm_is_not_offered_beside_an_nvidia_card_or_without_a_card() {
         HardwareInventory::default(),
     );
     assert_eq!(none.map(|found| found.optional), Some(None));
+}
+
+/// A Windows install of the former pin (`b11960-cuda-13.4`) whose check found the card, on a PC
+/// whose driver is of the CUDA 13.4 branch: the new pin would install Vulkan there, and the build
+/// that runs on the card is still read as running on it, with nothing offered in its place.
+#[test]
+fn an_install_of_the_former_cuda_build_keeps_its_card_below_the_new_driver_floor() {
+    let tmp = TempDir::new("compute-former-cuda");
+    let cuda = tmp.join("b11960-cuda-13.4");
+    tmp.write("b11960-cuda-13.4/ggml-cuda.dll", b"x");
+    device_check::write(&cuda, &check(true)).unwrap();
+    let mut hardware = rtx();
+    hardware.gpu[0].driver = Some("618.55".into());
+    let stack = stack(true, &NVIDIA, &[]);
+    assert_eq!(
+        installed(&cuda),
+        Installed {
+            kind: BuildKind::Cuda,
+            variant: Some(Variant::Cuda13)
+        }
+    );
+    assert_eq!(
+        of(&cuda, &ProductPlatform::Windows, &hardware, &stack, &[]),
+        Some(BuildCompute {
+            on: ComputeOn::Gpu,
+            why: None,
+            switch: None,
+            optional: None,
+        })
+    );
 }

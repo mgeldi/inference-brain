@@ -39,7 +39,7 @@ fn windows(backend: &str, driver: &str) -> Result<InstallPlan, RecipeError> {
 /// Each Windows NVIDIA engine: the lowest driver it accepts, the one just below it, and a library
 /// its files must hold (`None` where the recipe names none: NInfer, see the policy section).
 const ENGINES: [(&str, &str, &str, Option<&str>); 7] = [
-    ("llama-cpp", "615.00", "614.99", Some("cudart64_13.dll")),
+    ("llama-cpp", "620.00", "619.99", Some("cudart64_13.dll")),
     ("polystrata", "580.88", "580.87", Some("cublas64_")),
     ("ninfer", "591.44", "591.43", None),
     ("vllm", "595.58", "595.57", None),

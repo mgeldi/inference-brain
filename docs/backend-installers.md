@@ -7,8 +7,8 @@ weights are never downloaded as part of these recipes.
 
 ## Verified binary recipes
 
-The llama.cpp recipe is pinned to release `b11960` (the build of the stable release
-v0.8.0). Each artifact is downloaded
+The llama.cpp recipe is pinned to release `b12359` (the build of the stable release
+v1.0.0, published 2026-11-13; the release before was `b11960`, v0.8.0). Each artifact is downloaded
 over HTTPS, checked against the upstream SHA-256 value, extracted into an
 isolated version directory, then checked with `llama-server --version` before
 the runtime registration is published.
@@ -27,27 +27,37 @@ it.
 
 | System | Variant | Artifact | SHA-256 | Download |
 | --- | --- | --- | --- | ---: |
-| Linux x86-64 | CPU | `llama-b11960-bin-ubuntu-x64.tar.gz` | `31cc3a6bc638ac6c48dc4b1b74888f1eaadf3d14227c1e5f67daf9a49541d97a` | 21.6 MB |
-| Linux x86-64 | Vulkan | `llama-b11960-bin-ubuntu-vulkan-x64.tar.gz` | `164199e978304bb32a8a6c24b8efa015528ddf286821596eab676c90b375feac` | 33.8 MB |
-| Linux x86-64 | CUDA 12.8 (`cuda-12.8`) | `llama-b11960-bin-ubuntu-cuda-12.8-x64.tar.gz` | `64d57beb9abb637c177c6afb313760a0c0782224cac71e74869eed5b8f9a1ea4` | 174.1 MB |
-| Linux x86-64 | CUDA 13.4 (`cuda-13.4`) | `llama-b11960-bin-ubuntu-cuda-13.4-x64.tar.gz` | `0cf758b28483593a5a15e0d2c9b686c40840d1f8be9b5bb2417f04a053113907` | 156.4 MB |
-| Linux x86-64 | ROCm 10.0 (`rocm-10.0`, named only) | `llama-b11960-bin-ubuntu-rocm-10.0-x64.tar.gz` | `63546b0175840c75b261bcb55e75cce49852c6d632eee352edbfa62c3bf120e3` | 239.9 MB |
-| Windows x86-64 | CPU | `llama-b11960-bin-win-cpu-x64.zip` | `73f962f82850d244db47eaacb9d913637027b82399124324298576d58c5f4287` | 23.3 MB |
-| Windows x86-64 | Vulkan | `llama-b11960-bin-win-vulkan-x64.zip` | `bac6914b5e83523eb008c6789eaa12669f93fbc196c3b9e8237b6672323b33e9` | 35.6 MB |
-| Windows x86-64 | CUDA 13.4 (`cuda-13.4`) | `llama-b11960-bin-win-cuda-13.4-x64.zip` | `31c75ea62b80f0816c855ea783ef68757bc2d48028edaa57d904e4982bddea4a` | 157.3 MB |
-| Windows x86-64 | ROCm 10.0 (`rocm-10.0`, opt-in; offered, untested, no AMD hardware) | `llama-b11960-bin-win-rocm-10.0-x64.zip` | `7036a6008ea4b83229f5db5b0624f5c880a0c49c57aa38d904d0419ce74783b4` | 252.6 MB |
-| Windows x86-64 | CUDA 13.4 runtime DLLs | `cudart-llama-bin-win-cuda-13.4-x64.zip` | `738f8c251ac22b70c3ae6f83a10cf222725df0395246a2cf58f32bdb85fbe668` | 403.9 MB |
+| Linux x86-64 | CPU | `llama-b12359-bin-ubuntu-x64.tar.gz` | `0bc1f091e8916102b6d8f2cf944233a620e90a0f856c72d0ce41150c65c2e72e` | 22.2 MB |
+| Linux x86-64 | Vulkan | `llama-b12359-bin-ubuntu-vulkan-x64.tar.gz` | `19b60f00395a3f4954e46a5037695bc1d843404fc9d3124f82a612ecd8fbe9f0` | 34.5 MB |
+| Linux x86-64 | CUDA 12.8 (`cuda-12.8`) | `llama-b12359-bin-ubuntu-cuda-12.8-x64.tar.gz` | `50c937bec5bbd9f74c99138034f7403283ee21f1943f2429d7b1e4c079eafc11` | 190.0 MB |
+| Linux x86-64 | CUDA 13.5 (`cuda-13.5`) | `llama-b12359-bin-ubuntu-cuda-13.5-x64.tar.gz` | `9440f417615bed0e191acef03bff0249117d2be74335358265a6d28475a9baf0` | 170.2 MB |
+| Linux x86-64 | ROCm 10.0 (`rocm-10.0`, named only) | `llama-b12359-bin-ubuntu-rocm-10.0-x64.tar.gz` | `2d934c367e613ec67a5f78dffa450ee30bc3a6024f559b70c207896ee4bc9108` | 258.3 MB |
+| Windows x86-64 | CPU | `llama-b12359-bin-win-cpu-x64.zip` | `837c1655e87df3b66989f4be33a792a1399c785bf259038dc75c900096683e69` | 23.9 MB |
+| Windows x86-64 | Vulkan | `llama-b12359-bin-win-vulkan-x64.zip` | `e8d18c6e4210cca87e7307c2ea78363ac8d158e4e1397358ec96ab70b53a0d5e` | 36.3 MB |
+| Windows x86-64 | CUDA 13.5 (`cuda-13.5`) | `llama-b12359-bin-win-cuda-13.5-x64.zip` | `1de9ca1ff408d6e348ea0007c6880ad2393311a02e7799bcde26dc16daef03dd` | 171.2 MB |
+| Windows x86-64 | ROCm 10.0 (`rocm-10.0`, opt-in; offered, untested, no AMD hardware) | `llama-b12359-bin-win-rocm-10.0-x64.zip` | `d5021cebbd3bd50a7cab3b9f121a887e45df76c360ecfa927940aac3bb64a982` | 267.2 MB |
+| Windows x86-64 | CUDA 13.5 runtime DLLs | `cudart-llama-bin-win-cuda-13.5-x64.zip` | `c2bf4cc202bfbaaa7a0b75f5082457c3811326947bb216059b72839d844e9cba` | 406.6 MB |
 
-The Windows ROCm row is pinned (size and SHA-256) against a download of the release file; the build itself has
-never been run, because there is no AMD hardware here.
+Every row was checked on 2026-11-15 against the digest the release API states, and the Windows
+files and the Linux CPU and CUDA 13.5 files also against a download (hashed and listed): the
+required files (`llama-server-impl.dll`, `ggml-cuda.dll`, `cudart64_13.dll`, `cublas64_13.dll`,
+`cublasLt64_13.dll`, `ggml-hip.dll`; `libllama-server-impl.so` below one `llama-b12359/` folder on
+Linux) are where the recipes expect them, `llama-server --version` of the Windows CPU and CUDA builds prints
+`version: 1.0.0-dev (build 12359, commit b1b770d90)`, and the Linux CUDA 13.5 build needs glibc 2.38,
+as `b11960`'s did. The Windows ROCm build has never been run, because there is no AMD hardware here.
+
+The CUDA 13 build was `cuda-13.4` up to `b11960` and is `cuda-13.5` from `b12359` on. The folder of
+an install made then (`b11960-cuda-13.4`) still reads as the CUDA 13 build (`Variant::from_key`), so
+such an install keeps its reading on the Engines screen, its rows keep starting on it, and "Update"
+installs `b12359` beside it, in a folder of its own.
 
 The digests are the ones the GitHub release API states for each asset, and the sizes are the
 byte counts it states, shown the way the window shows them: binary units labelled MB (1 MB is
 1,048,576 bytes). The pins in `src/product/recipes.rs` hold the byte counts.
 The release has no other
 Linux x86-64 asset that runs llama.cpp without more files: the OpenVINO and SYCL builds are for
-Intel hardware, and the two `cudart-llama-b11960-bin-ubuntu-cuda-*` archives (566.8 MB for CUDA 12.8,
-419.8 MB for CUDA 13.4, in the same units) hold only the CUDA runtime libraries the CUDA builds need. The installer
+Intel hardware, and the two `cudart-llama-b12359-bin-ubuntu-cuda-*` archives (566.8 MB for CUDA 12.8,
+423.5 MB for CUDA 13.5, in the same units) hold only the CUDA runtime libraries the CUDA builds need. The installer
 extracts one archive on Linux, so the Linux CUDA builds are installed only on a PC that has those libraries
 already (see [Which build is installed](#which-build-is-installed)).
 
@@ -59,7 +69,7 @@ the server executable and DLLs together. The Windows CUDA recipe checks both arc
 the CUDA runtime DLLs beside `llama-server.exe` in the same version directory. An update offer needs
 both SHA-256 pins from the new release. These layouts were inspected from the
 release assets; setup never executes an archive before checksum verification.
-See the [upstream llama.cpp release](https://github.com/ggml-org/llama.cpp/releases/tag/b11960).
+See the [upstream llama.cpp release](https://github.com/ggml-org/llama.cpp/releases/tag/b12359).
 
 These recipes do not install drivers, system libraries or alter system-wide files.
 
@@ -68,7 +78,8 @@ These recipes do not install drivers, system libraries or alter system-wide file
 The setup installs the llama.cpp build that suits the PC, and says which build and why on the
 engine card of the wizard and in the install decision of the Engines screen, with the real size of
 the file. A caller of `FindInstallPlan` that names a build (`cpu`, `vulkan`, `cuda-12.8`,
-`cuda-13.4`, `rocm-10.0`; Windows has `cpu`, `vulkan`, `cuda-13.4` and the opt-in `rocm-10.0`) gets that build as named, with the reason
+`cuda-13.5`, `rocm-10.0`; Windows has `cpu`, `vulkan`, `cuda-13.5` and the opt-in `rocm-10.0`; the
+former `cuda-13.4` names the CUDA 13 build) gets that build as named, with the reason
 `requested`. With none named the choice is `recipes::llama_build::choose`, a pure function of the
 hardware inventory (the cards, their memory and their driver: the rows of `nvidia-smi`, and on
 Linux the AMD and Intel cards of `sysfs` behind them, on Windows the AMD cards of the display
@@ -78,10 +89,10 @@ libraries of the PC offer (`recipes::gpu_stack`):
 | The PC (Linux) | Build | Reason code |
 | --- | --- | --- |
 | no graphics card | CPU | `no_card` |
-| NVIDIA card (Turing, compute capability 7.5, or newer), driver 580 or newer, CUDA 13 libraries installed in version 13.4 or newer (the version the build links against) | CUDA 13.4 | `nvidia_cuda` |
+| NVIDIA card (Turing, compute capability 7.5, or newer), driver 580 or newer, CUDA 13 libraries installed in version 13.5 or newer (the version the build links against) | CUDA 13.5 | `nvidia_cuda` |
 | NVIDIA card, driver 525 or newer, CUDA 12 libraries installed in version 12.8 or newer (the version the build links against; CUDA 13 not usable) | CUDA 12.8 | `nvidia_cuda` |
 | NVIDIA card, no CUDA libraries; Vulkan loader and an NVIDIA driver for it | Vulkan | `nvidia_no_cuda` |
-| NVIDIA card, the CUDA runtimes installed but older than 12.8 (CUDA 12) or 13.4 (CUDA 13), or stating no version; Vulkan there | Vulkan | `nvidia_old_cuda` |
+| NVIDIA card, the CUDA runtimes installed but older than 12.8 (CUDA 12) or 13.5 (CUDA 13), or stating no version; Vulkan there | Vulkan | `nvidia_old_cuda` |
 | NVIDIA card, a CUDA runtime installed but the driver is older than its build needs; Vulkan there | Vulkan | `nvidia_old_driver` |
 | NVIDIA card before Turing and only the CUDA 13 libraries; Vulkan there | Vulkan | `nvidia_old_card` |
 | NVIDIA card with a CUDA runtime installed whose driver version `nvidia-smi` does not state | Vulkan | `nvidia_driver_unknown` |
@@ -91,9 +102,16 @@ libraries of the PC offer (`recipes::gpu_stack`):
 | a card, no Vulkan loader | CPU | `no_vulkan_library` |
 | a card, the loader but no Vulkan driver for the card's maker | CPU | `no_vulkan_driver` |
 
-On Windows, a compatible NVIDIA card (Turing or newer) and a driver from branch R615 or newer
-select the managed CUDA 13.4 build. Its companion DLLs come from the release. Other graphics
-cards and NVIDIA cards with older or unknown drivers use Vulkan when the loader is available.
+On Windows, a compatible NVIDIA card (Turing or newer) and a driver from branch R620 or newer
+select the managed CUDA 13.5 build. Its companion DLLs come from the release. R620 is the branch
+NVIDIA names for CUDA 13.5 ("CUDA Toolkit and Corresponding Driver Branch"). The 580 of minor-version
+compatibility is not enough here: the build carries PTX, not machine code, for Turing (7.5), the
+A100 (8.0) and Hopper (9.0), and PTX of 13.5 is compiled by a driver of its branch or newer. Other
+graphics cards and NVIDIA cards with older or unknown drivers use Vulkan when the loader is
+available; for a driver below 620 the plan says so and names the driver update
+(`nvidia_old_driver`). A CUDA 13.4 build of `b11960` installed before keeps running on such a
+driver: nothing replaces it unasked, and its "Update" is the Vulkan build of `b12359`, which the plan
+dialog names before anything is installed.
 A PC without a usable graphics build gets the CPU build. With several NVIDIA cards the oldest
 driver counts.
 
@@ -129,9 +147,10 @@ How the facts are found, on Linux and without starting a program:
   `nvidia_icd.json`, `radeon_icd.json` or `amd_*`, `intel_icd.json`.
 - **The driver version and the card** are the ones `nvidia-smi` reports (the driver version and the
   compute capability). The driver floors are those of the toolkits' minor-version compatibility:
-  525 for CUDA 12, 580 for CUDA 13. The CUDA 13.4 archive carries machine code for compute
-  capability 7.5 (Turing) and newer and no PTX, so a card before Turing gets CUDA 12.8 where its
-  libraries are there, else Vulkan (`nvidia_old_card`). A card that states no capability is not
+  525 for CUDA 12, 580 for CUDA 13 (on Windows the branch of the toolkit, see above). The CUDA 13.5
+  archive carries machine code for 8.6, 8.9, 12.0 and 12.1 and PTX for 7.5, 8.0 and 9.0 (upstream's
+  default architecture list), and nothing for a card before Turing, so such a card gets CUDA 12.8
+  where its libraries are there, else Vulkan (`nvidia_old_card`). A card that states no capability is not
   judged by one.
 
 A PC with a graphics card but without what its build needs is **not refused**: the plan is the CPU
@@ -192,18 +211,18 @@ later does not change what it says, but the switch below is offered from what th
 
 ## Switching builds
 
-The folder of an install carries the build: `runtimes/llama-cpp/b11960` for the processor build (the
+The folder of an install carries the build: `runtimes/llama-cpp/b12359` for the processor build (the
 folder every install had before builds had folders, so an installed one keeps working) and
-`b11960-vulkan`, `b11960-cuda-12.8`, `b11960-cuda-13.4` for the others (`InstallPlan::folder`, from
+`b12359-vulkan`, `b12359-cuda-12.8`, `b12359-cuda-13.5` for the others (`InstallPlan::folder`, from
 the plan's `variant`). Two builds of one release therefore sit beside each other, and installing the
 build the PC offers over one that runs on the processor is an ordinary install of the same engine:
 the registration moves to the new folder and the old one stays as the revision a roll back returns
-to, until the person removes the engine. The version stays the one that was tried (`b11960`), so the
+to, until the person removes the engine. The version stays the one that was tried (`b12359`), so the
 build is still "tested".
 
 When the installed build runs on the processor and the PC could use its card, the Engines row and
 the wizard offer "Switch to the CUDA build" (or Vulkan). A working Windows Vulkan build also offers
-the switch when the PC qualifies for CUDA 13.4, including older installations without a saved
+the switch when the PC qualifies for CUDA 13.5, including older installations without a saved
 device check. The plan dialog names that build
 and its size, and says that the current build is kept. Installing the same build of the same
 version again is still refused while it is registered, in the registration's kept revisions
@@ -645,8 +664,8 @@ in the `common/build-info.cpp` of its build tree; vLLM, FreeToken and NInfer in 
 in the program's Python environment (`site-packages/<package>-<version>.dist-info/METADATA`); NInfer and other
 source builds in the `project(... VERSION)` of the `CMakeLists.txt` around the program, or, for a git checkout,
 in the commit the files of `.git` name (a tag, else the short hash; `git` is not run). Only when no file states a
-version is a program run, and only two are: llama.cpp's server once with `--version` (`version: 11960 (abc)` reads
-as `b11960`) and the interpreter of FreeToken's environment in isolated mode (`python -I -c "import
+version is a program run, and only two are: llama.cpp's server once with `--version` (`version: 6871 (abc)`, and
+from builds with a release number `version: 1.0.0-dev (build 12359, commit b1b770d90)`, read as `b6871` and `b12359`) and the interpreter of FreeToken's environment in isolated mode (`python -I -c "import
 importlib.metadata as m; print(m.version('freetoken'))"`). That run is an owned child without a shell, with a
 deadline of at most five seconds and a cap on its output, never while a model serves, and only for a program under
 the name the adapter declares (an interpreter only in an environment of its own). **NInfer and vLLM are never
@@ -686,7 +705,7 @@ Four rules hold for every NVIDIA engine the setup installs on Windows:
 
 | Engine | CUDA libraries come from | Driver floor | Below the floor |
 | --- | --- | --- | --- |
-| llama.cpp | the `cudart-llama-bin-win-cuda-13.4` ZIP, unpacked beside the build | 615 | Vulkan build |
+| llama.cpp | the `cudart-llama-bin-win-cuda-13.5` ZIP, unpacked beside the build | 620 | Vulkan build |
 | PolyStrata | the cuBLAS 13.0.2.14 wheel, beside `strata-poly.exe` | 580.88 | refused before the download |
 | NInfer | the portable port (its DLLs are not listed or checked) | 591.44 | refused before the download |
 | vLLM | the CUDA wheels of the hash lock | 595.58 | refused before the download |

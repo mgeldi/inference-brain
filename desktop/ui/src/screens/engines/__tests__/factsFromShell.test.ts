@@ -32,11 +32,11 @@ async function snapshot(): Promise<ProductSnapshot> {
   return {
     ...product,
     runtimes: [
-      registration('llama-cpp', 'b11960', 'managed'),
+      registration('llama-cpp', 'b12359', 'managed'),
       registration('llama-cpp-old', 'b11000', 'managed'),
       registration('llama-cpp-own', 'own', 'adopted'),
-      registration('llama-cpp-adopted', 'b11960', 'adopted'),
-      registration('llama-cpp-lost', 'b11960', 'managed'),
+      registration('llama-cpp-adopted', 'b12359', 'adopted'),
+      registration('llama-cpp-lost', 'b12359', 'managed'),
       registration('ninfer-0.7.0', '0.7.0', 'adopted', 'ninfer'),
     ],
     catalog: { ...product.catalog, models: [] },
@@ -82,14 +82,14 @@ describe('the screen over what the shell writes', () => {
     expect(on.offersEnabled).toBe(true);
     expect(on.offersAvailable).toBe(true);
     expect(build(on, 'llama-cpp').update).toMatchObject({ kind: 'offer', version: 'b11600' });
-    expect(build(on, 'llama-cpp-old').update).toEqual({ kind: 'pinned', version: 'b11960' });
+    expect(build(on, 'llama-cpp-old').update).toEqual({ kind: 'pinned', version: 'b12359' });
     expect(build(on, 'llama-cpp-own').update).toBeNull();
     expect(build(on, 'llama-cpp-adopted').update).toBeNull();
 
     const off = await viewOf('linux_offers_off');
     expect(off.offersEnabled).toBe(false);
     expect(build(off, 'llama-cpp').update).toBeNull();
-    expect(build(off, 'llama-cpp-old').update).toEqual({ kind: 'pinned', version: 'b11960' });
+    expect(build(off, 'llama-cpp-old').update).toEqual({ kind: 'pinned', version: 'b12359' });
   });
 
   it('knows the switch has nothing behind it when the product has no source of newer versions', async () => {

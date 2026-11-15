@@ -277,13 +277,14 @@ const DAY: u64 = 24 * HOUR;
 const NOW: u64 = 1_762_000_000_000;
 
 /// The variant, the backend library that marks it and the release file of the GPU build the
-/// recipes install on the system the test runs on: CUDA 13.4 on Linux, Vulkan on Windows, whose
-/// recipe has no CUDA file. The service reads the system's platform, so the fixture follows it.
+/// recipes install on the system the test runs on: CUDA 13 on Linux (its folder as an install of
+/// the former pin named it, its file as the pin names it now), Vulkan on Windows, whose recipe has
+/// no CUDA file. The service reads the system's platform, so the fixture follows it.
 #[cfg(not(windows))]
 const GPU_BUILD: (&str, &str, &str) = (
     "cuda-13.4",
     "libggml-cuda.so",
-    "ubuntu-cuda-13.4-x64.tar.gz",
+    "ubuntu-cuda-13.5-x64.tar.gz",
 );
 #[cfg(windows)]
 const GPU_BUILD: (&str, &str, &str) = ("vulkan", "ggml-vulkan.dll", "win-vulkan-x64.zip");
@@ -398,7 +399,7 @@ fn a_fresh_document_starts_no_check_and_is_the_offer_the_facts_read() {
     let temp = TempDir::new("service-feed-fresh");
     let runs = Arc::new(AtomicUsize::new(0));
     let paths = ProductPaths::from_root(temp.join("app"));
-    write_feed(&paths, &feed_document("b12100", NOW - HOUR));
+    write_feed(&paths, &feed_document("b12400", NOW - HOUR));
     let service = feed_service(
         &temp,
         std::slice::from_ref(&cuda_build(&temp, "b11960")),
@@ -413,7 +414,7 @@ fn a_fresh_document_starts_no_check_and_is_the_offer_the_facts_read() {
             .as_ref()
             .expect("the offer the document names")
             .version,
-        "b12100"
+        "b12400"
     );
     assert_eq!(
         counted(&service, &runs),
@@ -431,7 +432,7 @@ fn a_stale_document_starts_one_check_whose_answer_the_next_read_shows() {
     let counter = Arc::clone(&runs);
     let waiting = Arc::clone(&gate);
     let paths = ProductPaths::from_root(temp.join("app"));
-    write_feed(&paths, &feed_document("b12100", NOW - DAY - HOUR));
+    write_feed(&paths, &feed_document("b12400", NOW - DAY - HOUR));
     let service = feed_service(
         &temp,
         std::slice::from_ref(&cuda_build(&temp, "b11960")),
@@ -463,7 +464,7 @@ fn a_stale_document_starts_one_check_whose_answer_the_next_read_shows() {
             .as_ref()
             .expect("the offer of the round that was kept")
             .version,
-        "b12100",
+        "b12400",
         "the read answers from the file it had, at once"
     );
     release.send(()).expect("release the check");
@@ -495,7 +496,7 @@ fn offers_off_starts_no_check_however_stale_the_document_is() {
     let temp = TempDir::new("service-feed-off");
     let runs = Arc::new(AtomicUsize::new(0));
     let paths = ProductPaths::from_root(temp.join("app"));
-    write_feed(&paths, &feed_document("b12100", NOW - DAY - HOUR));
+    write_feed(&paths, &feed_document("b12400", NOW - DAY - HOUR));
     let service = feed_service(
         &temp,
         &[],
@@ -594,7 +595,7 @@ fn at_most_one_check_runs_at_a_time() {
     let counter = Arc::clone(&runs);
     let waiting = Arc::clone(&gate);
     let paths = ProductPaths::from_root(temp.join("app"));
-    write_feed(&paths, &feed_document("b12100", NOW - DAY - HOUR));
+    write_feed(&paths, &feed_document("b12400", NOW - DAY - HOUR));
     let service = feed_service(&temp, &[], true, move || {
         let runs = counter.fetch_add(1, Ordering::AcqRel);
         if runs == 0 {
@@ -637,7 +638,7 @@ fn a_document_stamped_in_the_future_is_stale() {
     let runs = Arc::new(AtomicUsize::new(0));
     let paths = ProductPaths::from_root(temp.join("app"));
     // A stamp the clock cannot agree with is no proof of a recent check.
-    write_feed(&paths, &feed_document("b12100", NOW + DAY));
+    write_feed(&paths, &feed_document("b12400", NOW + DAY));
     let service = feed_service(
         &temp,
         std::slice::from_ref(&cuda_build(&temp, "b11960")),
@@ -666,7 +667,7 @@ fn a_refused_check_keeps_the_document_and_leaves_one_line_of_log() {
     let temp = TempDir::new("service-feed-refused");
     let runs = Arc::new(AtomicUsize::new(0));
     let paths = ProductPaths::from_root(temp.join("app"));
-    write_feed(&paths, &feed_document("b12100", NOW - DAY - HOUR));
+    write_feed(&paths, &feed_document("b12400", NOW - DAY - HOUR));
     let counter = Arc::clone(&runs);
     let service = feed_service(
         &temp,
@@ -688,7 +689,7 @@ fn a_refused_check_keeps_the_document_and_leaves_one_line_of_log() {
             .as_ref()
             .expect("the offer the last round proved")
             .version,
-        "b12100"
+        "b12400"
     );
     started(&runs, 1);
     service.wait_release_check();
@@ -700,7 +701,7 @@ fn a_refused_check_keeps_the_document_and_leaves_one_line_of_log() {
         read_document(&document_path(&paths))
             .expect("the document of the round before")
             .build,
-        "b12100",
+        "b12400",
         "a refusal changes nothing the feed reads"
     );
 }
@@ -711,7 +712,7 @@ fn a_check_that_panics_leaves_the_slot_free() {
     let runs = Arc::new(AtomicUsize::new(0));
     let counter = Arc::clone(&runs);
     let paths = ProductPaths::from_root(temp.join("app"));
-    write_feed(&paths, &feed_document("b12100", NOW - DAY - HOUR));
+    write_feed(&paths, &feed_document("b12400", NOW - DAY - HOUR));
     let service = feed_service(&temp, &[], true, move || {
         if counter.fetch_add(1, Ordering::AcqRel) == 0 {
             // The check dies on its own thread. Its guard runs on the way out, so the slot must

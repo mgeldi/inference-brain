@@ -1044,7 +1044,7 @@ export const de: Catalog = {
         cpu_build: 'Das ist die Prozessor-Variante, die Grafikkarte dieses PCs wird also nicht genutzt.',
         missing_cuda_libraries: 'Die CUDA-Bibliotheken sind nicht installiert, die CUDA-Variante kann die Grafikkarte also nicht nutzen.',
         old_cuda_libraries:
-          'Die CUDA-Bibliotheken dieses PCs erreichen nicht die Version, die die CUDA-Variante braucht (ab 12.8 oder ab 13.4), sie kann die Grafikkarte also nicht nutzen.',
+          'Die CUDA-Bibliotheken dieses PCs erreichen nicht die Version, die die CUDA-Variante braucht (ab 12.8 oder ab 13.5), sie kann die Grafikkarte also nicht nutzen.',
         old_cuda_libraries_other_major_fits:
           'Die CUDA-Bibliotheken, die diese Variante lädt, sind älter, als sie braucht, sie kann die Grafikkarte also nicht nutzen. Die andere CUDA-Variante nutzt die Bibliotheken, die auf diesem PC sind, und kann die Grafikkarte nutzen.',
         missing_vulkan_loader: 'Die Vulkan-Bibliothek (unter Linux libvulkan.so.1) ist nicht installiert, die Grafikkarte wird also nicht genutzt.',
@@ -1065,8 +1065,9 @@ export const de: Catalog = {
         nvidia_cuda: 'CUDA für die NVIDIA-Grafikkarte dieses PCs. Der installierte Treiber passt.',
         nvidia_no_cuda: 'Vulkan, für die NVIDIA-Grafikkarte dieses PCs. Die schnellere CUDA-Variante braucht die CUDA-Bibliotheken, die auf diesem PC fehlen.',
         nvidia_old_cuda:
-          'Vulkan, für die NVIDIA-Grafikkarte dieses PCs. Die CUDA-Variante braucht CUDA-Bibliotheken ab Version 12.8 (oder ab 13.4), und die auf diesem PC erreichen das nicht.',
-        nvidia_old_driver: 'Vulkan, für die NVIDIA-Grafikkarte dieses PCs. Die CUDA-Variante braucht einen neueren NVIDIA-Treiber, als dieser PC hat.',
+          'Vulkan, für die NVIDIA-Grafikkarte dieses PCs. Die CUDA-Variante braucht CUDA-Bibliotheken ab Version 12.8 (oder ab 13.5), und die auf diesem PC erreichen das nicht.',
+        nvidia_old_driver:
+          'Vulkan, für die NVIDIA-Grafikkarte dieses PCs. Die CUDA-Variante braucht einen neueren NVIDIA-Treiber, als dieser PC hat. Den NVIDIA-Treiber aktualisieren (unter Windows auf 620 oder neuer), dann zur CUDA-Variante wechseln.',
         nvidia_old_card: 'Vulkan, für die NVIDIA-Grafikkarte dieses PCs. Die CUDA-13-Variante unterstützt eine so alte Karte nicht.',
         nvidia_driver_unknown: 'Vulkan, für die NVIDIA-Grafikkarte dieses PCs. Die Treiberversion der Karte ließ sich nicht lesen, deshalb wird die CUDA-Variante nicht gewählt.',
         card_vulkan: 'Vulkan, für die Grafikkarte dieses PCs.',
@@ -1247,7 +1248,7 @@ export const de: Catalog = {
     note: {
       untested: 'Nicht jedes Modell wurde mit dieser Engine auf jedem PC ausprobiert.',
       nvidiaCuda13: 'Linux auf einem 64-Bit-PC und eine NVIDIA-Grafikkarte mit Treiber 580 oder neuer.',
-      llamaWindowsCuda: 'NVIDIA Turing oder neuer und ein Treiber ab R615. Inference Brain installiert die CUDA-13.4-DLLs direkt neben llama.cpp.',
+      llamaWindowsCuda: 'NVIDIA Turing oder neuer und ein Treiber ab R620. Inference Brain installiert die CUDA-13.5-DLLs direkt neben llama.cpp.',
       llamaWindowsRocm: 'Angeboten, ungetestet (keine AMD-Hardware). Das Paket enthält die HIP-DLLs von llama.cpp, aber nicht rocBLAS und hipBLASLt; sie werden über den PATH gesucht und stammen aus einer AMD-Installation. Welches AMD-Paket das ist und welchen Treiber es braucht, wurde nicht geprüft.',
       vllmWindows: 'vLLM gibt es nicht als Windows-Version; unter Windows läuft es in WSL2.',
       vllmWindowsCuda: 'Die native Windows-Version von vLLM braucht eine NVIDIA RTX der Serie 20, 30, 40 oder 50 mit Treiber 595.58 oder neuer.',

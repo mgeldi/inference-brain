@@ -14,10 +14,10 @@
 //! | The PC | The build | Why |
 //! |---|---|---|
 //! | no card | CPU | `no_card` |
-//! | NVIDIA, driver 580+, a card from Turing (compute capability 7.5) on, the CUDA 13 libraries of 13.4 or newer | CUDA 13.4 | `nvidia_cuda` |
+//! | NVIDIA, driver 580+, a card from Turing (compute capability 7.5) on, the CUDA 13 libraries of 13.5 or newer | CUDA 13.5 | `nvidia_cuda` |
 //! | NVIDIA, driver 525+ and the CUDA 12 libraries of 12.8 or newer | CUDA 12.8 | `nvidia_cuda` |
 //! | NVIDIA, the CUDA libraries missing; Vulkan loader and driver there | Vulkan | `nvidia_no_cuda` |
-//! | NVIDIA, the CUDA runtimes there but older than 12.8 (CUDA 12) or 13.4 (CUDA 13), or stating no version; Vulkan there | Vulkan | `nvidia_old_cuda` |
+//! | NVIDIA, the CUDA runtimes there but older than 12.8 (CUDA 12) or 13.5 (CUDA 13), or stating no version; Vulkan there | Vulkan | `nvidia_old_cuda` |
 //! | NVIDIA, a CUDA runtime there but the driver too old; Vulkan there | Vulkan | `nvidia_old_driver` |
 //! | NVIDIA, a CUDA runtime there but a card states no driver version; Vulkan there | Vulkan | `nvidia_driver_unknown` |
 //! | NVIDIA, only the CUDA 13 libraries and a card before Turing; Vulkan there | Vulkan | `nvidia_old_card` |
@@ -26,11 +26,12 @@
 //! | a card, no Vulkan loader | CPU | `no_vulkan_library` |
 //! | a card, the loader but no driver for its maker | CPU | `no_vulkan_driver` |
 //!
-//! On Windows NVIDIA Turing or newer with an R615 or newer driver takes the CUDA 13.4 build and
-//! its companion DLL archive. Other cards use Vulkan where its loader ships with the graphics
-//! driver; with an AMD card and no NVIDIA one the reason is `amd_vulkan` (offered, untested: no AMD
-//! hardware has run it). ROCm is not chosen: its build needs the ROCm runtime
-//! and a supported AMD card, neither of which the inventory can state, while Vulkan runs on every
+//! On Windows NVIDIA Turing or newer with an R620 or newer driver takes the CUDA 13.5 build and
+//! its companion DLL archive; an older driver gets Vulkan (`nvidia_old_driver`), and a CUDA 13.4
+//! build installed before keeps its folder and its reading (`Variant::from_key`). Other cards use
+//! Vulkan where its loader ships with the graphics driver; with an AMD card and no NVIDIA one the
+//! reason is `amd_vulkan` (offered, untested: no AMD hardware has run it). ROCm is not chosen: its
+//! build needs the ROCm runtime and a supported AMD card, neither of which the inventory can state, while Vulkan runs on every
 //! AMD card; it stays a variant a caller can name.
 //!
 //! A card the product cannot use and a missing library both end in the CPU build, with the code
@@ -47,11 +48,15 @@ use crate::product::types::{BuildKind, BuildWhy, GpuDevice, HardwareInventory, P
 /// compatibility.
 const MIN_DRIVER_CUDA_13: DriverVersion = DriverVersion::new(580, 0);
 const MIN_DRIVER_CUDA_12: DriverVersion = DriverVersion::new(525, 0);
-/// Use the CUDA 13.4 driver branch on Windows, where the managed build supplies the runtime.
-const MIN_WINDOWS_DRIVER_CUDA_13: DriverVersion = DriverVersion::new(615, 0);
+/// The driver branch of the toolkit the Windows CUDA 13 build is made with (CUDA 13.5: R620,
+/// NVIDIA's "CUDA Toolkit and Corresponding Driver Branch"), where the managed build supplies the
+/// runtime. Not the 580 of minor-version compatibility: the build carries machine code for 8.6,
+/// 8.9 and 12.0 only and PTX for 7.5, 8.0 and 9.0 (upstream's default architecture list), and PTX
+/// of 13.5 is compiled by a driver of its own branch or newer.
+const MIN_WINDOWS_DRIVER_CUDA_13: DriverVersion = DriverVersion::new(620, 0);
 
-/// The oldest card the CUDA 13 build has kernels for: Turing. The build carries machine code for
-/// 7.5 and newer and no PTX, so an older card loads the library and finds nothing to run.
+/// The oldest card the CUDA 13 build has kernels for: Turing. The build carries nothing for a card
+/// before 7.5 (machine code or PTX), so an older card loads the library and finds nothing to run.
 const MIN_CARD_CUDA_13: ComputeCap = ComputeCap::new(7, 5);
 
 /// A build of the pinned llama.cpp release.
@@ -71,12 +76,14 @@ impl Variant {
             Self::Cpu => "cpu",
             Self::Vulkan => "vulkan",
             Self::Cuda12 => "cuda-12.8",
-            Self::Cuda13 => "cuda-13.4",
+            Self::Cuda13 => "cuda-13.5",
             Self::Rocm => "rocm-10.0",
         }
     }
 
-    /// The variant a caller named, `None` for a name that is none.
+    /// The variant a caller named, `None` for a name that is none. A key an earlier pin wrote
+    /// ([`FORMER_KEYS`]) names the build it was: the folder of every install made then carries it
+    /// (`b11960-cuda-13.4`), and a caller that read it from there asks for the same build.
     pub(crate) fn from_key(key: &str) -> Option<Self> {
         [
             Self::Cpu,
@@ -87,6 +94,12 @@ impl Variant {
         ]
         .into_iter()
         .find(|variant| variant.key() == key)
+        .or_else(|| {
+            FORMER_KEYS
+                .iter()
+                .find(|(former, _)| *former == key)
+                .map(|(_, variant)| *variant)
+        })
     }
 
     /// The kind of build, by the word the window reads.
@@ -99,6 +112,10 @@ impl Variant {
         }
     }
 }
+
+/// The keys earlier pins gave a build whose key has moved since: the CUDA 13 build was `cuda-13.4`
+/// up to `b11960` and is `cuda-13.5` from `b12359` on. Only read, never written.
+const FORMER_KEYS: [(&str, Variant); 1] = [("cuda-13.4", Variant::Cuda13)];
 
 /// The build to install and why.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

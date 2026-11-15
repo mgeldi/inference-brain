@@ -42,6 +42,9 @@ Python and CUDA libraries (several gigabytes).
 
 Some engines need a supported NVIDIA card and driver. The app refuses an install the driver of
 this PC is too old for and says which driver is needed. NInfer's Windows port needs an RTX 5090.
+llama.cpp's CUDA build needs driver 620 or newer on Windows; with an older driver the app installs
+the Vulkan build and says that a driver update brings CUDA. A CUDA build installed before keeps
+running; after the driver update the row offers "Switch to the CUDA build".
 
 ## Adopt an engine that is already on this PC
 

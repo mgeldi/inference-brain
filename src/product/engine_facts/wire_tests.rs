@@ -131,7 +131,7 @@ fn wire() -> Value {
     // CUDA build whose check found no card (`device_check`).
     let cpu_folder = temp.join(pin());
     std::fs::create_dir_all(&cpu_folder).expect("the folder of the processor build");
-    let cuda_folder = temp.join(format!("{}-cuda-13.4", pin()));
+    let cuda_folder = temp.join(format!("{}-cuda-13.5", pin()));
     std::fs::create_dir_all(&cuda_folder).expect("the folder of the CUDA build");
     std::fs::write(cuda_folder.join("libggml-cuda.so"), b"x").expect("its backend library");
     crate::product::device_check::write(
@@ -275,11 +275,11 @@ fn the_document_covers_what_the_window_must_read() {
     // and no statement at all for an adopted build or another engine.
     assert_eq!(
         by_id("linux_offers_on", "llama-cpp-cpu")["compute"],
-        json!({"on": "processor", "why": "cpu_build", "switch": {"kind": "cuda", "variant": "cuda-13.4"}})
+        json!({"on": "processor", "why": "cpu_build", "switch": {"kind": "cuda", "variant": "cuda-13.5"}})
     );
     assert_eq!(
         by_id("linux_offers_on", "llama-cpp-back")["compute"],
-        json!({"on": "processor", "why": "cpu_build", "switch": {"kind": "cuda", "variant": "cuda-13.4", "kept": true}})
+        json!({"on": "processor", "why": "cpu_build", "switch": {"kind": "cuda", "variant": "cuda-13.5", "kept": true}})
     );
     assert_eq!(
         by_id("linux_offers_on", "llama-cpp-cuda")["compute"],
