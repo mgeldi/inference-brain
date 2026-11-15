@@ -49,7 +49,9 @@ The preset bundles several engine settings:
 | Speed | Like Balanced, but it looks further ahead. The fastest. |
 
 Look-ahead (MTP) does not change the answers: the engine checks every guess. A model file without
-an MTP head says "This model file has no look-ahead head (MTP)". Each choice shows what it costs
+an MTP head says "This model file has no look-ahead head (MTP)". A running model that is set up
+without its draft layers, with "Make it faster" on offer, says so at the top of the page, with that
+button in the note. Each choice shows what it costs
 in GPU and system memory. If you changed one of the bundled values in Expert, the preset shows
 "Custom settings"; "Back to “Balanced”" undoes that. Some engines do not offer presets; the page
 then says so.

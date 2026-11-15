@@ -206,8 +206,8 @@ const PairSchema = z
     licence: text,
     size_bytes: maybe(z.number()),
     already_here: maybe(z.string()),
-    /** The model is here and usable, and its setup would still add what the row lacks (Swift's draft layers): the row and the bytes. */
-    upgrade: tolerantMaybe(z.object({ key: z.string(), download_bytes: count })),
+    /** The model is here and usable, and its setup would still add what the row lacks (Swift's draft layers): the row, the bytes, and whether the candidate has draft layers at all. */
+    upgrade: tolerantMaybe(z.object({ key: z.string(), download_bytes: count, draft_layers: z.boolean().optional().default(false) })),
     quality: word(QUALITY_TIERS),
     purposes: list(word(PURPOSES)),
     placement: tolerantMaybe(PlacementSchema),

@@ -253,7 +253,7 @@ export function PresetCards({ detail }: { readonly detail: ModelDetail }) {
   // "No preset" staged: the preset's fields leave the profile at Apply, so the engine's own values apply.
   const usesDefaults = detail.staged.clearPreset || presetsUnset(detail.shown, mtpHead);
   const clearable = !usesDefaults && presetsClearable(detail.baseline, mtpHead);
-  const noHead = noHeadWords(i18n, mtpHead, valueOf(detail.shown, KNOB.speculativeDepth), detail.draftLayers);
+  const noHead = noHeadWords(i18n, mtpHead, valueOf(detail.shown, KNOB.speculativeDepth), detail.draftLayers, detail.upgrade?.draftLayers === true);
   const hint = chosen === null ? usesDefaults ? t('modelDetail.preset.none') : t('modelDetail.preset.custom') : null;
   return (
     <div id={controlId('preset')}>

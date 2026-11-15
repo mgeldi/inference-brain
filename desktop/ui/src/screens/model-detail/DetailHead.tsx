@@ -28,8 +28,8 @@ import { FaultActions } from '../models/RowActionView';
 import { headStartOf } from './headStart';
 import type { HeadStart } from './headStart';
 import type { ModelDetail } from './useModelDetail';
-import { kText } from './words';
-import { UpgradeButton, upgradeOf } from '../recipes/UpgradeAction';
+import { draftLayersNote, kText } from './words';
+import { UpgradeButton } from '../recipes/UpgradeAction';
 
 /** The kinds of live state that belong to the model the card is about (the others are about the service). */
 const OF_THE_MODEL = new Set(['ready', 'loading', 'restoring', 'sleeping', 'lent', 'failed']);
@@ -242,10 +242,10 @@ export function DetailHead({
       detail.row.availability === 'missing' ||
       (product?.catalog.models.find((candidate) => candidate.key === detail.row.key)?.file_fault ?? null) !== null,
   });
-  const { row } = detail;
+  const { row, upgrade } = detail;
   // A row that cannot start as it is set up says why on its page too, with the card's ways out.
   const fault = archived ? null : faultOfKey(product, row.key);
-  const upgrade = archived ? null : upgradeOf(product?.pairs.lists ?? [], row);
+  const draftNote = draftLayersNote(i18n, detail.running, detail.draftLayers, upgrade);
   const engine = rowEngineName(i18n, row);
   const size = row.artifact_bytes === null ? null : format.bytes(row.artifact_bytes);
   const facts = [
@@ -264,7 +264,8 @@ export function DetailHead({
           facts={archived ? facts.slice(1) : facts}
         />
         {upgrade === null ? null : (
-          <div className="mt-2">
+          <div className={cn('mt-2', draftNote !== null && 'grid max-w-[72ch] justify-items-start gap-2')} data-draft-layers={draftNote === null ? undefined : ''}>
+            {draftNote === null ? null : <Note tone="warn">{draftNote}</Note>}
             <UpgradeButton upgrade={upgrade} />
           </div>
         )}

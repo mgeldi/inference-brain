@@ -8,6 +8,7 @@ import type { ProfileFacts } from '../../api/expert';
 import type { KnobEdit, ProfilePreview } from '../../api/preview';
 import { useApi, useAppState } from '../../app/AppContext';
 import { gpuMemoryOf, modelRamMibOf } from '../home/homeData';
+import { upgradeOf, type Upgrade } from '../recipes/UpgradeAction';
 import { fieldsFor, catalogRowOf, slotFactor } from './apply';
 import type { PresetId, ThinkingId } from './choices';
 import { runningContext } from './context';
@@ -77,6 +78,8 @@ export interface ModelDetail {
   readonly mtpHead: boolean | null;
   /** Whether the start loads draft layers of their own (Strata's complete `--mtp` folder). */
   readonly draftLayers: boolean;
+  /** What the row's setup would still add (the draft layers, MTP), `null` when nothing (`upgradeOf`) and for an archived card. */
+  readonly upgrade: Upgrade | null;
   /** Whether the model file's chat template asks the model to think; `null` when it says nothing. */
   readonly thinks: boolean | null;
   readonly preset: PresetId | null;
@@ -296,6 +299,7 @@ export function useModelDetail(row: ModelRow): ModelDetail {
     mtpHead,
     // While the model runs, what its engine runs with, not what the row would start with now.
     draftLayers: running ? (dashboard?.status.draft_layers ?? false) : (read.facts?.draftLayers ?? false),
+    upgrade: row.availability === 'archived' ? null : upgradeOf(product?.pairs.lists ?? [], row),
     thinks,
     preset,
     vision,

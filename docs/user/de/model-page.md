@@ -55,7 +55,9 @@ Die Voreinstellung fasst mehrere Engine-Einstellungen zusammen:
 | Tempo | Wie Ausgewogen, schreibt aber weiter voraus. Am schnellsten. |
 
 Die Vorausschau (MTP) ändert die Antworten nicht: Die Engine prüft jeden Vorschlag. Eine Modelldatei
-ohne MTP-Kopf meldet „Diese Modelldatei hat keinen Vorausschau-Kopf (MTP).“ Jede Wahl zeigt, was sie
+ohne MTP-Kopf meldet „Diese Modelldatei hat keinen Vorausschau-Kopf (MTP).“ Läuft ein Modell ohne
+seine Entwurfsschichten und ist „Schneller machen“ möglich, steht das oben auf der Seite, mit dieser
+Schaltfläche im Hinweis. Jede Wahl zeigt, was sie
 an GPU- und Arbeitsspeicher kostet. Wurde einer der gebündelten Werte unter „Experte“ geändert, zeigt
 die Voreinstellung „Eigene Einstellungen“; „Auf „Ausgewogen“ zurück“ macht das rückgängig. Manche
 Engines bieten keine Voreinstellungen; die Seite sagt das dann.

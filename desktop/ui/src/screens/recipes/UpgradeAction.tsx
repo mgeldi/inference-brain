@@ -19,13 +19,15 @@ import { pairOfRow } from './pairRows';
 export interface Upgrade {
   readonly pairId: string;
   readonly bytes: number;
+  /** Whether it would add draft layers (MTP): the candidate's own line loads them. */
+  readonly draftLayers: boolean;
 }
 
 /** The upgrade the recommendation offers for `row`, `null` when its pair needs none or is not this row's. */
 export function upgradeOf(lists: readonly PurposeList[], row: Pick<ModelRow, 'key' | 'file' | 'model_ref'>): Upgrade | null {
   const pair = pairOfRow(lists, row);
   if (pair?.upgrade?.key !== row.key) return null;
-  return { pairId: pair.id, bytes: pair.upgrade.download_bytes };
+  return { pairId: pair.id, bytes: pair.upgrade.download_bytes, draftLayers: pair.upgrade.draft_layers };
 }
 
 /** The action's words: what it does and what it fetches. */

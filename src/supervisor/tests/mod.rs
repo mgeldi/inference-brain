@@ -43,6 +43,7 @@ mod credential_order;
 mod credentials;
 mod data_profile_role;
 mod decoration_goldens;
+mod draft_layers_event;
 mod effective_slots;
 mod engine_family;
 mod escaped_workers;
@@ -689,7 +690,7 @@ fn set_mode_rejects_unsupported_model_without_stopping_current_process() {
     assert!(
         error
             .to_string()
-            .contains("runtime modes are only supported")
+            .contains("runtime modes need a llama.cpp row with a `runtime_mode_profile`")
     );
     assert_eq!(supervisor.current_pids().0, before_pid);
     let status = supervisor.status_json();
@@ -766,10 +767,11 @@ fn incomplete_or_malformed_strata_launch_is_rejected_before_stopping_current_pro
         port: Some(Port::from(unused_loopback_port())),
         extra_args: Vec::new(),
     };
+    // An incomplete `mtp` folder is not here: it leaves the draft layer off the line and never
+    // refuses the start (`backends::strata_mtp`).
     for path in [
         shard,
         runtime_root.join("pack/dense.bin"),
-        runtime_root.join("mtp/experts.bin"),
         runtime_root.join("engine/strata-vision"),
     ] {
         let hidden = path.with_extension("hidden");

@@ -156,6 +156,8 @@ pub(crate) struct Supervisor {
     /// the Unix path, so the set is Unix's.
     #[cfg(unix)]
     writeback_notes: WritebackNotes,
+    /// The `--mtp` folders this run has warned of (`supervisor/draft_layers.rs`), once each.
+    draft_layer_notes: draft_layers::DraftLayerNotes,
     current_mode: Option<String>,
     /// The free card memory and the machine's memory in use read just before the primary's last
     /// spawn: what the observer measures the model's share against (`gpu::model_share`).
@@ -307,6 +309,7 @@ impl Supervisor {
             pending_prompt_cache_write: None,
             #[cfg(unix)]
             writeback_notes: WritebackNotes::default(),
+            draft_layer_notes: draft_layers::DraftLayerNotes::default(),
             current_mode: None,
             launch_baseline: LaunchBaseline::default(),
             listened_default,
@@ -741,6 +744,7 @@ pub(crate) fn spawn_exit_watchdog_until(
 }
 
 mod crash_bundle;
+mod draft_layers;
 mod error;
 mod events;
 mod failed_load;

@@ -277,7 +277,11 @@ A Strata row names its split GGUF in `file` and states the pack directory
 adapter leaves out `--spec-min-p` as well, as upstream does. An absolute `--mtp` folder that
 does not hold all four files (`dense.txt`, `dense.bin`, `experts.bin`, `draft_vocab.bin`, none
 empty) never fails a start: the launch leaves `--mtp` and `--spec-min-p` out and the model runs
-without the draft layer. The pack holds `index.txt`,
+without the draft layers, which makes it slower. It says so: one `draft_layers_unavailable`
+warning in the event log (`ib events`, `GET /events`), naming the model, the folder and the file
+that is missing or empty, said once per daemon run for each model, folder and problem (a model that
+sleeps and wakes does not repeat it), and the same sentence as a `note:` line of `ib doctor` for
+each launch it validates. Only the row's own `--mtp` is read for this. The pack holds `index.txt`,
 `dense.bin` and either `native_experts.txt` or `experts.bin`. For a split GGUF with
 its PLE table (`per_layer_token_embd.weight`) in a later shard, such as the original
 Flash-Next Q2_0 or Unsloth's UD-IQ4_XS, the launch reads the shards' tensor names and
@@ -1796,7 +1800,7 @@ each variable the product sets for a step.
 | --- | --- | --- | --- | --- |
 | `tool` | string | yes | none | The tool of the engine's runtime, `tools/<name>`. |
 | `args` | array of strings | no | empty | Its arguments, with the placeholders above. |
-| `makes` | string | yes | none | The file the step makes. A step is skipped when the file and its marker `<makes>.done` (written after the tool succeeded) exist; a file without the marker is removed and made again, and a tool that ends without making the file fails the preparation. |
+| `makes` | string | yes | none | The file the step makes. A step is skipped when the file and its marker `<makes>.done` (written after the tool succeeded) exist; a file without the marker is removed and made again, and a tool that ends without making the file fails the preparation. When the file is in a folder that a `row_args` option names for the engine's launch check (Strata's `--pack` and `--mtp`), the step is also made again while a file of that folder is missing or empty, the made file included, unless a later step makes it (the draft layers: `rt/dense.txt` with `dense.bin` and `experts.bin`). |
 | `needs` | array of strings | no | empty | What the step needs that no runtime the product installs carries, and the product fetches before anything else of the setup. One word so far, `gguf-py`: llama.cpp's Python package, which Strata's `iq_pack.py --compat-bf16` dequantizes with. The one button fetches it pinned before the model download ([backend installers](backend-installers.md#strata-on-windows-with-an-nvidia-card)), so a failed fetch (no connection to raw.githubusercontent.com, a file that is not the pinned one) ends the setup with the URL or the file named and nothing of the model downloaded; the preparation checks it again and runs every step with `STRATA_GGUF_PY` set to it. Another word is refused when the file is read. A need of an optional step is fetched right before that step instead, and failing to fetch it is that step's failure. |
 | `optional` | boolean | no | `false` | The model runs without this step: when it fails (or its need cannot be fetched), it and the optional steps after it are left undone, the job's log says why, the setup goes on and the row is written all the same; the next setup asks them again. Optional steps come last. A row argument that names what they make must cope without it, as Strata's `--mtp` does ([Strata models](#strata-models)). |
 | `download_bytes` | integer | no | none | What the step fetches from the network, in bytes (Strata's `mtp_fetch.py`). The setup shows the step's progress against it (the bytes below the folder of its `makes`), and a model that is already here but whose setup would still run this step says it downloads these bytes, not the model's. |

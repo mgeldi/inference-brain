@@ -37,6 +37,7 @@ mod polystrata_knobs;
 mod strata_follow_memory;
 mod strata_knobs;
 mod strata_memory_thinking;
+mod strata_mtp_dropped;
 mod strata_render;
 mod typed_paths;
 mod typed_precedence;

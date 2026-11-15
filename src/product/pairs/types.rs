@@ -179,6 +179,11 @@ pub struct PairUpgrade {
     /// What its steps not done fetch, in bytes (`CandidatePrepare::download_bytes`); `0` when they
     /// state none.
     pub download_bytes: u64,
+    /// Whether the candidate's own line loads draft layers (`--mtp`): a model that runs without
+    /// them while this is set lacks what the setup adds. A candidate with none (Swift IQ3_XXS) is
+    /// offered for the other switches its row lacks, and there are no draft layers to point to.
+    #[serde(default)]
+    pub draft_layers: bool,
 }
 
 /// One model with one engine, as the window shows it.

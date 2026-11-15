@@ -15,6 +15,9 @@ use super::types::PairUpgrade;
 use crate::product::types::ModelSummary;
 use std::path::{Path, PathBuf};
 
+/// The switch of Strata's draft layers, which a candidate's row arguments state when its setup makes them.
+const MTP_OPTION: &str = "--mtp";
+
 /// Whether `row` is the product's row of `offer` and lacks what the candidate states now.
 pub(crate) fn behind(row: &ModelSummary, offer: &Offer) -> bool {
     if !offer.prepares() || !products_key(&row.key, &offer.id) {
@@ -64,6 +67,7 @@ pub(crate) fn upgrade_of(row: &ModelSummary, offer: &Offer) -> Option<PairUpgrad
     Some(PairUpgrade {
         key: row.key.clone(),
         download_bytes,
+        draft_layers: offer.row_args.iter().any(|arg| arg == MTP_OPTION),
     })
 }
 

@@ -7,7 +7,7 @@ import type { KnobEdit, ProfilePreview } from '../../../api/preview';
 import { createI18n } from '../../../i18n';
 import { CHOICE_FIELDS, PRESET_IDS, presetOf, presetOffer, presetsUnset, type PresetId } from '../choices';
 import { KNOB } from '../knobs';
-import { noHeadWords, presetHelper } from '../words';
+import { draftLayersNote, noHeadWords, presetHelper } from '../words';
 
 // The presets of the Simple view follow the model file (Task PR1): a file that carries the MTP head
 // gets the look-ahead in **all three** presets — it costs no answer quality, only memory, and the
@@ -130,6 +130,28 @@ describe('a model whose file has no MTP head, and one the library cannot read', 
     expect(noHeadWords(en, false, '4', true)).toContain('draft layers (MTP)');
     expect(noHeadWords(de, false, '4', true)).toContain('Entwurfsschichten (MTP)');
     expect(noHeadWords(de, false, '4', true)).not.toContain('keinen Vorausschau-Kopf');
+  });
+
+  it('says what is missing, not that the file has no head, for a row whose setup would add draft layers', () => {
+    const mtp = { pairId: 'swift', bytes: 4.9 * 1024 ** 3, draftLayers: true };
+    // An offer of another switch (Swift IQ3_XXS has no draft layers): there is nothing to warn of.
+    const other = { pairId: 'swift-xxs', bytes: 0, draftLayers: false };
+    // (a) No MTP to add: a file without a head is the cause, and no note is drawn, whatever the offer.
+    expect(noHeadWords(en, false, null, false, false)).toBe('This model file has no look-ahead head (MTP).');
+    expect(draftLayersNote(en, true, false, null)).toBeNull();
+    expect(draftLayersNote(en, true, false, other)).toBeNull();
+    // (b) A setup that adds draft layers is on offer and the running launch loads none: the head of the
+    // page says so in one sentence that holds for a row never set up and for one whose folder broke, and
+    // the sentence about the file says nothing, with or without prompt lookup.
+    expect(draftLayersNote(en, true, false, mtp)).toBe('This model runs without its draft layers (MTP) and is slower.');
+    expect(draftLayersNote(de, true, false, mtp)).toBe('Dieses Modell läuft ohne seine Entwurfsschichten (MTP) und ist langsamer.');
+    expect(noHeadWords(en, false, null, false, true)).toBeNull();
+    expect(noHeadWords(en, false, '4', false, true)).toBeNull();
+    // Not running: the page cannot know how the next start goes, so it does not warn.
+    expect(draftLayersNote(en, false, false, mtp)).toBeNull();
+    // (c) Running with draft layers: unchanged, no note, and the words of the line that loads them.
+    expect(draftLayersNote(en, true, true, mtp)).toBeNull();
+    expect(noHeadWords(en, false, '4', true, true)).toContain('draft layers (MTP)');
   });
 });
 

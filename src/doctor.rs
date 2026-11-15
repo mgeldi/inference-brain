@@ -7,10 +7,12 @@
 //! of the model file (R-02, R-10) are notes too: one per row whose artifact is a GGUF that exists
 //! and breaks one, and no line for a file whose facts cannot be read, which is an unknown. A row
 //! is read only when a rule could fire on its launch (it states a cache type, or asks for MTP),
-//! and a run that keeps no notes reads no file.
+//! and a run that keeps no notes reads no file. A Strata row whose `--mtp` folder is not complete
+//! is a note too: the launch runs without its draft layers (`backends::strata_mtp`).
 
 use crate::backend_kind::engine::VariantReading;
 use crate::backends::builds::{EngineBuilds, installed_variant};
+use crate::backends::strata_mtp;
 use crate::config::{Config, ConfigError, ModelConfig};
 use crate::launch::plan::{LaunchPlan, LaunchRole};
 use crate::launch::{LaunchError, LaunchRequest};
@@ -355,6 +357,7 @@ fn validate_model(
             .map(|note| format!("model {}: {note}", model.key)),
     );
     notes.extend(preflight_note(config, &plan, machine));
+    notes.extend(strata_mtp::dropped(config, plan.built()).map(|dropped| dropped.to_string()));
     plan.check(config)
 }
 
@@ -688,6 +691,9 @@ fn backend_runtime_records(config: &Config) -> Vec<String> {
         })
         .collect()
 }
+
+#[cfg(all(test, unix))]
+mod draft_layers_tests;
 
 #[cfg(test)]
 mod file_rule_tests;

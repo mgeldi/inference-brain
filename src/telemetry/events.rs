@@ -104,6 +104,10 @@ event_kinds! {
     OomScoreAdjFailed = "oom_score_adj_failed",
     BackendScoped = "backend_scoped",
     BackendScopeUnavailable = "backend_scope_unavailable",
+    /// A Strata launch whose row names an `--mtp` folder that is not complete: the folder is left
+    /// off the line and the model runs without its draft layers, slower (`backends::strata_mtp`).
+    /// A warning, once per run for each model, folder and problem.
+    DraftLayersUnavailable = "draft_layers_unavailable",
     // ---- the daemon's life (the `last_event` of `/status` also says these)
     Initialized = "initialized",
     ShutdownRequested = "shutdown_requested",

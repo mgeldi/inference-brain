@@ -18,6 +18,7 @@ export const modelDetailDe: Catalog['modelDetail'] = {
     withMemory: 'mit {context} Gedächtnis',
     start: 'Starten',
     switchTo: 'Zu diesem Modell wechseln',
+    draftLayersMissing: 'Dieses Modell läuft ohne seine Entwurfsschichten (MTP) und ist langsamer.',
     unstartable: 'So eingerichtet startet dieses Modell nicht.',
     unstartableHelp: 'Die Prüfung der Startzeile hat sie abgelehnt; ihre Meldung steht bei der Schätzung. Unter Experte lassen sich die Argumente für {engine} ergänzen. Ein Modell, das {engine} erst vorbereiten muss (Strata), richtet die Einrichtung über die Empfehlung ein.',
     saveAndStart: 'Speichern und starten',

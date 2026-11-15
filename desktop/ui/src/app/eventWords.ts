@@ -122,6 +122,7 @@ const WORDS: Readonly<Record<string, EventWords>> = {
   switch_failed_fallback: { icon: 'warn', title: 'activity.events.kinds.switchFailed' },
   model_start_refused: { icon: 'warn', title: 'activity.events.kinds.startRefused', model: true },
   preflight_warning: { icon: 'warn', title: 'home.recent.memoryCheck' },
+  draft_layers_unavailable: { icon: 'warn', title: 'activity.events.kinds.draftLayersUnavailable', model: true },
   pre_start_hook_failed: { icon: 'warn', title: 'activity.events.kinds.hookNoAnswer' },
   hibernation_wake: { icon: 'sleeping', title: 'activity.events.kinds.woke' },
   // ---- the engine becoming ready

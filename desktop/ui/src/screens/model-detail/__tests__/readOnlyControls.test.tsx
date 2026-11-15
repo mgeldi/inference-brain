@@ -92,6 +92,7 @@ function detailOf(row: ModelRow, preview: ProfilePreview | null, staged: Staged 
     mtpHead,
     thinks,
     running: false,
+    upgrade: null,
     // The cards price their options from the shell's answer; this stub asks for nothing.
     costs: { prices: new Map(), pending: false, known: false },
     followers: followersOf(preview),
@@ -344,6 +345,17 @@ describe('the file of the model is what the presets are built for, and what the 
     const german = draw(<PresetControl detail={chosen} />, 'de');
     expect(german).toContain('Diese Modelldatei hat keinen Vorausschau-Kopf (MTP).');
     expect(german).toContain('Ein Gedächtnis-Cache in voller Genauigkeit. Die genauesten Antworten.');
+  });
+
+  it('does not blame the file for a missing head when the row\'s setup would add draft layers', () => {
+    const { row, preview } = otherEngine(KEY);
+    const chosen = detailOf(row, preview, { ...NOTHING_STAGED, preset: 'quality' }, false);
+    const upgraded = { ...chosen, upgrade: { pairId: 'swift', bytes: 4.9 * 1024 ** 3, draftLayers: true } };
+    expect(draw(<PresetControl detail={upgraded} />)).not.toContain('look-ahead head');
+    expect(draw(<PresetControl detail={upgraded} />, 'de')).not.toContain('Vorausschau-Kopf');
+    // An offer of another switch (no draft layers in the candidate) leaves the file's sentence as it is.
+    const other = { ...chosen, running: true, upgrade: { pairId: 'swift-xxs', bytes: 0, draftLayers: false } };
+    expect(draw(<PresetControl detail={other} />)).toContain('This model file has no look-ahead head (MTP).');
   });
 
   it('names the look-ahead for a file that has the head, and says nothing of a missing head', () => {

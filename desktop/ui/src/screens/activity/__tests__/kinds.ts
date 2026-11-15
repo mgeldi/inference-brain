@@ -22,6 +22,7 @@ export const EVENT_KINDS: readonly string[] = [
   'oom_score_adj_failed',
   'backend_scoped',
   'backend_scope_unavailable',
+  'draft_layers_unavailable',
   'initialized',
   'shutdown_requested',
   'shutdown',

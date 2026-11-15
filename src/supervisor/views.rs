@@ -16,6 +16,7 @@ use super::{KvShapeReads, Supervisor, SupervisorError};
 use crate::backend_kind::BackendKind;
 use crate::clock::saturating_ms;
 use crate::config::{ModelConfig, ModelSource};
+use crate::launch::argv::has_option;
 use crate::launch::params::launch_params_json;
 use crate::launch::plan::{AdmissionFacts, LaunchPlan, LaunchRole};
 use crate::launch::projector::ProjectorBytes;
@@ -370,7 +371,7 @@ impl Supervisor {
             preset: self.current_preset.clone(),
             draft_layers: self.primary.is_running()
                 && (self.primary.launch.as_ref())
-                    .is_some_and(|command| command.args.iter().any(|arg| arg == "--mtp")),
+                    .is_some_and(|command| has_option(&command.args, "--mtp")),
             port: self.current_public_port().map(Port::get),
             backend_port: self.primary.backend_port.map(Port::get),
             hibernation: self.sleep.status(),

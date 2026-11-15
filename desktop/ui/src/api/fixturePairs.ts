@@ -19,7 +19,10 @@
 //             in its low-RAM mode, and gpt-oss 120B and Unsloth's UD-IQ4_XS on Strata fit nowhere (listed under `too_big`),
 //             as `tier24_tests` finds them with the shipped candidates
 //   off       a build whose library has no recommendation at all
-import { NO_PAIRS, PairRecommendationSchema, type PairRecommendation } from './pairs';
+//
+// `?upgrade=<model key>` sets the top pair of the first list up as that row, which the library finds set
+// up without its draft layers (MTP): the offer "Make it faster" with the 4.9 GB it would still fetch.
+import { NO_PAIRS, PairRecommendationSchema, type PairRecommendation, type PurposeList } from './pairs';
 import type { ProductSnapshot } from './types';
 
 export const PAIR_SCENARIOS = ['card32', 'card8', 'nocard', 'none', 'disk', 'measured', 'strata', 'rtx4090', 'off'] as const;
@@ -695,6 +698,15 @@ export function fixturePairs(name: PairScenario): PairRecommendation {
   return read;
 }
 
+/** `lists` with the top pair of the first one offering the draft layers to the row `?upgrade=` names. */
+function withUpgrade(lists: readonly PurposeList[], search: string): readonly PurposeList[] {
+  const key = new URLSearchParams(search).get('upgrade');
+  const top = lists[0]?.top;
+  if (key === null || top === undefined || top === null) return lists;
+  const upgraded = { ...top, already_here: key, upgrade: { key, download_bytes: Math.round(4.9 * GIB), draft_layers: true } };
+  return lists.map((list, index) => (index === 0 ? { ...list, top: upgraded } : list));
+}
+
 /**
  * The snapshot as the library of that machine would report it: the lists of the scenario, and for
  * each pair the registered version of its engine when the snapshot has the engine in a catalog that is there.
@@ -710,7 +722,7 @@ export function withPairs(product: ProductSnapshot, search: string): ProductSnap
     ...product,
     pairs: {
       ...recommendation,
-      lists: recommendation.lists.map((list) => ({
+      lists: withUpgrade(recommendation.lists, search).map((list) => ({
         ...list,
         top: list.top === null ? null : withEngine(list.top),
         alternatives: list.alternatives.map(withEngine),

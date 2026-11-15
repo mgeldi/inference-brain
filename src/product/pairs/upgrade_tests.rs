@@ -139,3 +139,24 @@ fn an_upgrade_counts_the_bytes_of_the_steps_not_done_only() {
     assert_eq!(upgrade_of(&row, offer).map(|up| up.download_bytes), Some(0));
     assert_eq!(upgrade_of(&swift_row("my-own", &before), offer), None);
 }
+
+/// An upgrade says whether it would add draft layers: Swift IQ3_S states `--mtp`, IQ3_XXS has none,
+/// and a row of it that lacks another switch (the look-ahead moved into its profile) is offered the
+/// setup for that alone.
+#[test]
+fn an_upgrade_says_whether_the_candidate_has_draft_layers() {
+    let before = strings(&["--spec", "4"]);
+    let swift = upgrade_of(&swift_row(SWIFT, &before), shipped_offer(SWIFT)).expect("behind");
+    assert!(swift.draft_layers);
+
+    const XXS: &str = "strata-swift-1-5-iq3-xxs";
+    let offer = shipped_offer(XXS);
+    let row = ModelSummary {
+        backend: "strata".to_owned(),
+        fields: serde_json::json!({ "args": ["--kv", "int8"] }),
+        ..catalog_row(XXS, &offer.repo, &offer.file, true)
+    };
+    let xxs =
+        upgrade_of(&row, offer).expect("behind: its look-ahead is not in the row's arguments");
+    assert!(!xxs.draft_layers);
+}

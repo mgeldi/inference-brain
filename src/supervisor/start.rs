@@ -765,7 +765,8 @@ impl Supervisor {
     }
 
     /// The failures of an installed launch that did not stop it: the model history that could
-    /// not open a session and the telemetry that is unavailable.
+    /// not open a session, the telemetry that is unavailable and the draft layers the row names
+    /// that the line leaves out.
     fn report_install_warnings(
         &mut self,
         history_error: Option<HistoryError>,
@@ -777,6 +778,7 @@ impl Supervisor {
         if let Some(error) = telemetry_warning {
             self.record_telemetry_warning(&error);
         }
+        self.report_dropped_draft_layers();
     }
 
     /// Keeps the launch's prompt cache as the current one, with the process group it captures.

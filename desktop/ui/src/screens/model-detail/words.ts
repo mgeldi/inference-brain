@@ -8,6 +8,7 @@ import type { PresetId, ThinkingId } from './choices';
 import type { Offer } from './choices';
 import { K_SUFFIX, TOKENS_PER_K } from './context';
 import { liftSentence } from './liftWords';
+import type { Upgrade } from '../recipes/UpgradeAction';
 import type { ChangeKind } from './staging';
 import type { Restart } from './restart';
 
@@ -37,13 +38,26 @@ export function presetHelper(i18n: I18n, id: PresetId, mtpHead: boolean | null):
  * speculation: the engine guesses the next tokens from text already in the context and checks each
  * guess, so the page says that instead of a bare "no look-ahead". A launch that loads draft layers of
  * its own (`draftLayers`, Strata's complete `--mtp` folder) says that it looks ahead with them: the
- * words follow the line the model starts with.
+ * words follow the line the model starts with. A row whose setup would still add them (`upgrade`) is
+ * not short of a head in its file: it says nothing here, and the head of the page says what is missing
+ * (`draftLayersNote`).
  */
-export function noHeadWords(i18n: I18n, mtpHead: boolean | null, drafts: string | null, draftLayers = false): string | null {
+export function noHeadWords(i18n: I18n, mtpHead: boolean | null, drafts: string | null, draftLayers = false, upgrade = false): string | null {
   const depth = drafts === null ? Number.NaN : Number(drafts);
   if (draftLayers && Number.isInteger(depth) && depth > 0) return i18n.t('modelDetail.preset.mtpLayers', { depth: i18n.format.number(depth) });
-  if (mtpHead !== false) return null;
+  if (upgrade || mtpHead !== false) return null;
   return Number.isInteger(depth) && depth > 0 ? i18n.t('modelDetail.preset.noMtpLookup', { depth: i18n.format.number(depth) }) : i18n.t('modelDetail.preset.noMtp');
+}
+
+/**
+ * What the head of the page says of a model that runs without draft layers while its setup would add
+ * them (`upgrade`, with the action beside it): the draft layers were never set up, or their folder is
+ * not complete, and the data cannot tell the two apart, so the words hold for both. `null` for a model
+ * that has them, one that does not run (the page cannot know how its next start goes), and one with
+ * nothing to add (no MTP for it, or no setup to point to).
+ */
+export function draftLayersNote(i18n: I18n, running: boolean, draftLayers: boolean, upgrade: Upgrade | null): string | null {
+  return upgrade?.draftLayers === true && running && !draftLayers ? i18n.t('modelDetail.head.draftLayersMissing') : null;
 }
 
 export function thinkingName(i18n: I18n, id: ThinkingId): string {
