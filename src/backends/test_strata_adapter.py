@@ -111,6 +111,7 @@ class AdapterTests(unittest.TestCase):
         cfg, _ = adapter.configuration(adapter.parser().parse_args(arguments(Path("/runtime"))))
         svc = object.__new__(module.Service)
         svc.fit_max_tokens = cfg["fit_max_tokens"]
+        svc.family = None  # as the real Service.__init__ sets it before set_family
         svc.engine = SimpleNamespace(max_context=1024)
         svc.embeddings = SimpleNamespace(path=None, keys=None)
         svc._note_unreadable_tool_images = lambda *args: {}
@@ -137,6 +138,38 @@ class AdapterTests(unittest.TestCase):
                 mock.patch.dict(os.environ, {"STRATA_NO_PRESET": "1"}):
             self.assertIs(module.apply_saved_tuning(cfg), cfg)
         preset.overlay.assert_not_called()
+
+    def test_installed_server_keeps_the_names_the_adapter_reaches(self):
+        # The adapter imports the server, calls its main, patches Service.slot_action and reads the
+        # service's slot_save_path and last_request_at. Pointed at a real runtime
+        # (INFERENCE_BRAIN_STRATA_TEST_RUNTIME) this holds the release to those names; the
+        # synthetic stand-in has no main.
+        import inspect
+        module = installed_server(self)
+        self.assertTrue(callable(getattr(module, "apply_saved_tuning", None)))
+        parameters = list(inspect.signature(module.Service.slot_action).parameters)
+        self.assertEqual(parameters, ["self", "slot", "action", "filename"])
+        entrypoint = getattr(module, "main", None)
+        if entrypoint is not None:
+            inspect.signature(entrypoint).bind()
+            source = inspect.getsource(module.Service.__init__)
+            for name in ("self.slot_save_path =", "self.last_request_at ="):
+                self.assertIn(name, source)
+
+    def test_undeclared_tool_calls_stay_text_under_the_adapter_configuration(self):
+        # Strata 0.1.58 (#4622) reads "undeclared_tool_calls" from the configuration, else from
+        # STRATA_UNDECLARED_TOOL_CALLS, else "text": a call of a tool the request did not declare
+        # comes back as the model's text with strata_rejected_tool_calls. The adapter states none.
+        cfg, shared = adapter.configuration(adapter.parser().parse_args(arguments(Path("/runtime"))))
+        self.assertNotIn("undeclared_tool_calls", cfg)
+        self.assertNotIn("undeclared_tool_calls", shared)
+        module = installed_server(self)
+        setting = getattr(module, "undeclared_tool_calls_setting", None)
+        if setting is None:
+            self.skipTest("server older than 0.1.58 has no undeclared_tool_calls setting")
+        with mock.patch.dict(os.environ):
+            os.environ.pop("STRATA_UNDECLARED_TOOL_CALLS", None)
+            self.assertEqual(setting(cfg), "text")
 
     def test_launch_ignores_ambient_preset_and_unqualified_performance_defaults(self):
         with tempfile.TemporaryDirectory() as directory:

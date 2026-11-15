@@ -1,10 +1,12 @@
 """A synthetic stand-in for the installed Strata server, for the adapter's CPU-only tests.
 
-It is not Strata's code. It models the three behaviours Inference Brain's launch adapter
+It is not Strata's code. It models the four behaviours Inference Brain's launch adapter
 relies on, so a test can check the adapter's side of each contract without a Strata checkout,
 an engine or a GPU: strict context overflow unless the configuration asks for fitting, a saved
-tuning preset that never overlays an explicit configuration under STRATA_NO_PRESET, and the
-slot save and restore action with its stock validation, FIFO and idle clock. The tests copy
+tuning preset that never overlays an explicit configuration under STRATA_NO_PRESET, the
+slot save and restore action with its stock validation, FIFO and idle clock, and (Strata 0.1.58)
+a call of an undeclared tool kept as text unless the configuration or the environment asks for
+it as a call. The tests copy
 this tree into a temporary directory and load `serve/server.py` through the adapter's own
 `load_server`, as the adapter loads the real one.
 """
@@ -20,6 +22,16 @@ def apply_saved_tuning(cfg):
     import strata_control  # found through the runtime's tools/ directory
 
     return strata_control.presets.overlay(cfg)
+
+
+def undeclared_tool_calls_setting(cfg):
+    """`text` (the default) or `call`: the configuration's word, else the environment's."""
+    mode = cfg.get("undeclared_tool_calls")
+    if mode is None:
+        mode = os.environ.get("STRATA_UNDECLARED_TOOL_CALLS") or "text"
+    if mode not in ("text", "call"):
+        raise SystemExit(f"undeclared_tool_calls must be text or call, not {mode!r}")
+    return mode
 
 
 class Service:
