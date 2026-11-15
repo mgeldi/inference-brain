@@ -323,6 +323,10 @@ struct Artifact {
     model_dir: PathBuf,
     /// The parts, in the order the artifact names them.
     parts: Vec<Part>,
+    /// The work folders the row's arguments name (`<file>.prepared`, `<key>.prepared`: Strata's
+    /// pack, PolyStrata's tokenizer folder): deleted with the model, never asked for when it comes
+    /// back (a start then offers "finish the setup", which prepares them again).
+    work: Vec<Part>,
 }
 
 impl Artifact {
@@ -339,32 +343,14 @@ impl Artifact {
             crate::backend_kind::artifacts::artifact_files(&root)
         };
         let users = live_users(catalog, &row.key);
-        let parts = paths
-            .into_iter()
-            .map(|path| {
-                let shared = users
-                    .iter()
-                    .filter(|(_, files)| files.iter().any(|file| overlaps(&path, file)))
-                    .map(|(key, _)| key.clone())
-                    .collect::<Vec<_>>();
-                let kept = if shared.is_empty() {
-                    (!inside(&model_dir, &path) || !really_inside(&model_dir, &path))
-                        .then_some(Kept::Outside)
-                } else {
-                    Some(Kept::Shared(shared))
-                };
-                Part {
-                    bytes: tree_bytes(&path),
-                    there: path.exists(),
-                    kept,
-                    path,
-                }
-            })
-            .collect();
+        let part = |path: PathBuf| part_of(path, &users, &model_dir);
+        let parts = paths.into_iter().map(part).collect();
+        let work = work_dirs(&model_dir, row).into_iter().map(part).collect();
         Self {
             root,
             model_dir,
             parts,
+            work,
         }
     }
 
@@ -389,8 +375,7 @@ impl Artifact {
 
     /// The bytes this archive will free: what is there, and what stays nobody else's.
     fn freed(&self) -> u64 {
-        self.parts
-            .iter()
+        (self.parts.iter().chain(&self.work))
             .filter(|part| part.there && part.kept.is_none())
             .fold(0_u64, |total, part| total.saturating_add(part.bytes))
     }
@@ -403,7 +388,7 @@ impl Artifact {
         let mut deleted = Vec::new();
         let mut kept = Vec::new();
         let mut freed = 0_u64;
-        for part in self.parts {
+        for part in self.parts.into_iter().chain(self.work) {
             let reason = match &part.kept {
                 Some(Kept::Shared(cards)) => (KEPT_SHARED, json!(cards)),
                 Some(Kept::Outside) => (KEPT_OUTSIDE, Value::Null),
@@ -562,20 +547,64 @@ fn artifact_root(model_dir: &Path, file: &str) -> PathBuf {
 /// question, asked once per archive. A row of an engine that fetches its own weights names no
 /// local artifact and shares nothing.
 fn live_users(catalog: &Config, key: &str) -> Vec<(String, Vec<PathBuf>)> {
+    let model_dir = &catalog.settings.model_dir;
     catalog
         .models
         .iter()
         .filter(|row| row.key != key && !row.is_archived())
         .map(|row| {
-            let root = artifact_root(&catalog.settings.model_dir, &row.file);
-            let files = if root.is_dir() {
+            let root = artifact_root(model_dir, &row.file);
+            let mut files = if root.is_dir() {
                 vec![root]
             } else {
                 crate::backend_kind::artifacts::artifact_files(&root)
             };
+            files.extend(work_dirs(model_dir, row));
             (row.key.clone(), files)
         })
         .collect()
+}
+
+/// One path of an artifact as the archive finds it: its bytes, whether it is there, and why it
+/// stays, when it stays (a live row names it, or it lies outside the model directory).
+fn part_of(path: PathBuf, users: &[(String, Vec<PathBuf>)], model_dir: &Path) -> Part {
+    let shared = users
+        .iter()
+        .filter(|(_, files)| files.iter().any(|file| overlaps(&path, file)))
+        .map(|(key, _)| key.clone())
+        .collect::<Vec<_>>();
+    let kept = if shared.is_empty() {
+        (!inside(model_dir, &path) || !really_inside(model_dir, &path)).then_some(Kept::Outside)
+    } else {
+        Some(Kept::Shared(shared))
+    };
+    Part {
+        bytes: tree_bytes(&path),
+        there: path.exists(),
+        kept,
+        path,
+    }
+}
+
+/// The work folders `row`'s arguments name inside the model directory: the first component of an
+/// argument's path that ends in `.prepared` (Strata's `--pack <models>/<key>.prepared/pack`, a
+/// pair's `<model>.prepared/pack`). A row left a 1.5 GB pack behind when it was archived
+/// (2026-11-14).
+fn work_dirs(model_dir: &Path, row: &ModelConfig) -> Vec<PathBuf> {
+    let found: BTreeSet<PathBuf> = (row.args.iter())
+        .filter_map(|arg| work_dir_of(arg))
+        .filter(|path| inside(model_dir, path))
+        .collect();
+    found.into_iter().collect()
+}
+
+/// The leading part of `arg`'s path up to the first component that ends in `.prepared`.
+fn work_dir_of(arg: &str) -> Option<PathBuf> {
+    let mut path = PathBuf::new();
+    Path::new(arg).components().find_map(|component| {
+        path.push(component);
+        (path.extension().is_some_and(|ext| ext == "prepared")).then(|| path.clone())
+    })
 }
 
 /// Whether `path` lies inside `directory`, read as the text of the two paths says it: no symlink is
@@ -731,5 +760,31 @@ impl Origin {
             "files": self.files,
             "sha256": self.sha256,
         })
+    }
+}
+
+#[cfg(test)]
+mod work_tests {
+    use super::{inside, work_dir_of};
+    use std::path::{Path, PathBuf};
+
+    /// The pack of an own file (`<key>.prepared`) and of a pair (`<model>.prepared`) is found in the
+    /// argument that names it; an argument with no work folder names none.
+    #[test]
+    fn the_work_folder_is_the_part_of_an_argument_up_to_its_prepared_folder() {
+        let models = Path::new("/models");
+        let own = work_dir_of("/models/ista-q2-0.prepared/pack").expect("a pack");
+        assert_eq!(own, PathBuf::from("/models/ista-q2-0.prepared"));
+        assert!(inside(models, &own));
+        let pair = work_dir_of("/models/ukisai/Swift/Swift-IQ3_S-00001-of-00002.prepared/mtp/rt");
+        assert_eq!(
+            pair,
+            Some(PathBuf::from(
+                "/models/ukisai/Swift/Swift-IQ3_S-00001-of-00002.prepared"
+            ))
+        );
+        for plain in ["--pack", "auto", "4", "/models/model.gguf"] {
+            assert_eq!(work_dir_of(plain), None, "{plain}");
+        }
     }
 }

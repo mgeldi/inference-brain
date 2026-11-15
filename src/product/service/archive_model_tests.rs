@@ -762,3 +762,35 @@ fn a_folder_of_the_model_directory_that_links_elsewhere_is_never_deleted_through
             .is_some_and(|row| row.is_archived())
     );
 }
+
+/// A Strata row's pack lives beside the model (`<key>.prepared`, `<file>.prepared`) and was left
+/// behind by an archive (1.5 GB each, 2026-11-14): it goes with the model, and the card comes back
+/// without it (its start then offers to finish the setup).
+#[test]
+fn the_work_folder_a_row_names_goes_with_its_model_and_is_not_asked_for_on_the_way_back() {
+    let cards = Cards::made(|dir| {
+        let pack = dir.join("gamma.prepared").join("pack");
+        catalog(dir).replace(
+            "hint = \"a card\"\nargs = []",
+            &format!(
+                "hint = \"a card\"\nargs = [\"--pack\", \"{}\"]",
+                pack.display().to_string().replace('\\', "/")
+            ),
+        )
+    });
+    let weight = cards.weight("gamma.gguf", 4096);
+    let pack = cards.weight("gamma.prepared/pack/native_experts.txt", 1000);
+    let (result, _) = cards
+        .run(archive("gamma"))
+        .expect("the archive goes through");
+    assert_eq!(result["freed_bytes"], json!(5096u64), "{result}");
+    assert!(!weight.exists() && !pack.exists(), "{result}");
+    assert!(
+        !cards.models.join("gamma.prepared").exists(),
+        "the work folder goes whole"
+    );
+    cards.weight("gamma.gguf", 4096);
+    cards
+        .run(unarchive("gamma"))
+        .expect("the model is back without its pack");
+}
