@@ -20,7 +20,7 @@ Engines, startet und stoppt sie und reicht jede Anfrage an die richtige weiter.
 Eine feste Mindestausstattung gibt es nicht. Die Einrichtung liest den PC aus und empfiehlt nur,
 was passt. Zur Orientierung:
 
-- **Windows 10 oder 11, 64 Bit (x86-64).** Linux unterstützt der Code, ein Linux-Paket dieser
+- **Windows 11, 64 Bit (x86-64).** Unter Windows 10 noch nicht ausprobiert. Linux unterstützt der Code, ein Linux-Paket dieser
   Version wurde aber noch nicht wieder geprüft.
 - **Eine Grafikkarte.** Jede Engine außer llama.cpp braucht eine NVIDIA-Karte mit aktuellem
   Treiber. llama.cpp läuft auch auf AMD-Karten (Vulkan; die ROCm-Variante wird angeboten, ist aber

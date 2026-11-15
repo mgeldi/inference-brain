@@ -19,7 +19,7 @@ and stops them, and passes each request to the right one.
 
 There is no fixed minimum. The setup reads your PC and only recommends what fits. As a guide:
 
-- **Windows 10 or 11, 64-bit (x86-64).** Linux is supported by the code, but no Linux package of
+- **Windows 11, 64-bit (x86-64).** Not yet tried on Windows 10. Linux is supported by the code, but no Linux package of
   this version has been checked yet.
 - **A graphics card.** Every engine except llama.cpp needs an NVIDIA card with a current driver.
   llama.cpp also runs on AMD cards (Vulkan; the ROCm build is offered but untested) and, much

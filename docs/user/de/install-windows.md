@@ -1,7 +1,7 @@
 # Unter Windows installieren, aktualisieren und deinstallieren
 
-Der Windows-Installer ist eine unsignierte Vorschau für Windows 10 oder 11 auf einem 64-Bit-PC
-(x86-64). Er installiert für das eigene Benutzerkonto und braucht keine Administratorrechte.
+Der Windows-Installer ist eine unsignierte Vorschau für Windows 11 auf einem 64-Bit-PC
+(x86-64); unter Windows 10 wurde sie noch nicht ausprobiert. Er installiert für das eigene Benutzerkonto und braucht keine Administratorrechte.
 
 ## Installieren
 

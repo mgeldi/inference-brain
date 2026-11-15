@@ -51,7 +51,7 @@ reference is listed under [Contributing](#contributing).
 
 ## Install on Windows (preview)
 
-Windows 10 or 11 on x86-64. The installer is an unsigned preview; it installs for your own account
+Windows 11 on x86-64 (Windows 10 has not been tried). The installer is an unsigned preview; it installs for your own account
 and asks for no administrator rights.
 
 1. **Download.** Take the files of a published release from the

@@ -1,6 +1,7 @@
 # Install, update and uninstall on Windows
 
-The Windows installer is an unsigned preview for Windows 10 or 11 on a 64-bit PC (x86-64). It
+The Windows installer is an unsigned preview for Windows 11 on a 64-bit PC (x86-64); it has not
+been tried on Windows 10. It
 installs for your own user account and asks for no administrator rights.
 
 ## Install
