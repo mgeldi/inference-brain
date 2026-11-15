@@ -1,6 +1,6 @@
 //! What the build ships: the curated candidates (`pairs/candidates.toml`, embedded as text, parsed
 //! and validated once) and the measurements that go with them (`MEASURED`, the tuning recipes of
-//! `pairs/measured/`: five on llama.cpp b11960 CUDA 13.4 and three on Strata 0.1.57 cuda13, all on
+//! `pairs/measured/`: five on llama.cpp b11960 CUDA 13.4, three on Strata 0.1.57 cuda13 and one on 0.1.59, all on
 //! one 32 GB card).
 //!
 //! The shipped list is authoritative: a machine's own candidates (`library`) may add to it and never
@@ -20,7 +20,7 @@ pub(crate) const CANDIDATES: &str = include_str!("../../../pairs/candidates.toml
 
 /// The measured tuning recipes of `pairs/measured/*.toml`, as text. `shipped_tests` fails when this
 /// list is not the files of the directory, in file-name order.
-pub(crate) const MEASURED: [&str; 8] = [
+pub(crate) const MEASURED: [&str; 9] = [
     include_str!("../../../pairs/measured/gpt-oss-20b-rtx5090-llama-b11960-cuda13.4.toml"),
     include_str!("../../../pairs/measured/qwen3-14b-rtx5090-llama-b11960-cuda13.4.toml"),
     include_str!(
@@ -30,6 +30,9 @@ pub(crate) const MEASURED: [&str; 8] = [
     include_str!("../../../pairs/measured/qwen3-8b-rtx5090-llama-b11960-cuda13.4.toml"),
     include_str!(
         "../../../pairs/measured/strata-swift-1-5-iq3-s-rtx5090-strata-0.1.57-cuda13.toml"
+    ),
+    include_str!(
+        "../../../pairs/measured/strata-swift-1-5-iq3-s-rtx5090-strata-0.1.59-cuda13.toml"
     ),
     include_str!(
         "../../../pairs/measured/strata-swift-1-5-iq3-xxs-rtx5090-strata-0.1.57-cuda13.toml"

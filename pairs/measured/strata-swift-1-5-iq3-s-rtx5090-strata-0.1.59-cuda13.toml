@@ -1,0 +1,44 @@
+# Measured, not a guarantee: one machine, one session, the method below.
+# Row (as the one-button setup of build A wrote it, prepared under Strata 0.1.57 and started on
+# 0.1.59 without preparing again): --pack <pack> --expert-cache auto --prefill auto --spec 4
+# --spec-min-p 0.5 --mtp <work>/mtp/rt --kv int8 --vram-reserve-mib 2717; Swift's draft layers
+# (MTP) loaded ("strata mtp: draft layer loaded, 840 MiB"). Not measured on other cards.
+# Method of 2026-11-15 (build B acceptance, 08:36 to 08:39): requests through the public endpoint
+# with the key, a cold start by `ib switch` (44.7 s, the first start of 0.1.59; later 29.6 s), then
+# three passes of 15 fixed streamed prompts at temperature 0 and max_tokens 512 (reasoning text
+# counts); decode rate = (completion tokens - 1) / (time from the first to the last token), the
+# median of the 15 per pass: 176.5, 195.6, 197.7 (the middle pass is the figure below). The same
+# session on Strata 0.1.57 with the same row: 154.1, 181.1, 185.6. Card peak 31116 MiB (1491 MiB
+# free), engine working set 52.3 GiB, lowest available system memory 25.2 GiB.
+id = "measured-strata-swift-1-5-iq3-s-rtx5090-strata-0.1.59"
+label = "Swift 1.5 IQ3_S on a 32 GB card, with MTP"
+summary = "Measured: Swift 1.5 IQ3_S on Strata, one 32 GB card with the experts in system memory, with the draft layers (MTP)."
+summary_de = "Gemessen: Swift 1.5 IQ3_S auf Strata, eine 32-GB-Karte mit den Experten im Arbeitsspeicher, mit den Entwurfsschichten (MTP)."
+status = "measured"
+
+[model]
+repo = "ukisai/Swift-1.5-Qwen3.8-Flash-Next-GSQ-RCO-GGUF"
+file = "Swift-Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00001-of-00002.gguf"
+quant = "IQ3_S"
+size_bytes = 44900816736
+
+[engine]
+backend = "strata"
+build = "0.1.59"
+flavour = "cuda13"
+
+[knobs]
+context = 32768
+kv_cache = "int8"
+
+[throughput]
+decode_tokens_per_second = 195.6
+
+[provenance]
+measured_on = "2026-11-15"
+hardware = "one 32 GB GPU (GeForce RTX 5090, driver 621.24), Windows 11 and 94 GiB of system memory"
+vram_mib = 32607
+gpu_count = 1
+ram_mib = 95862
+backend_revision = "Strata 0.1.59 cuda13"
+method = "With MTP (--spec 4 --spec-min-p 0.5), --kv int8, --vram-reserve-mib 2717, context 32768. Through the endpoint: 15 streamed prompts, temperature 0, max 512 tokens, three passes (176.5, 195.6, 197.7); the middle pass median."
