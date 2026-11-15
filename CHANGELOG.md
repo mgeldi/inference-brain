@@ -82,6 +82,12 @@ pin of `0.1.0`. Nothing below was run natively yet. Platforms and known issues a
   s): a two-sentence refusal left after 5 s before.
 - The recommendation table of the Windows PCs names the version it was generated from.
 
+### Fixes from build B's native acceptance
+
+- "Update" after a roll back works: the pinned version's folder is the one the roll back kept, and
+  the update was refused with "the folder of this version is in use". An install of a kept revision
+  now returns to it as a roll back does (same folder, program and digests), without a download.
+
 ## 0.1.0 (unreleased draft)
 
 The first public version.

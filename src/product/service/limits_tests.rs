@@ -3,7 +3,7 @@
 use super::actions::registered_artifact;
 use super::runtime_actions::{
     forget_kept_install_markers, install_executable, managed_registration, remove_runtime_files,
-    restore_previous_revision, revisions_after_install, validate_install_plan,
+    restore_previous_revision, revisions_after_install, take_kept_revision, validate_install_plan,
 };
 use super::*;
 use crate::product::{
@@ -213,6 +213,60 @@ fn a_rollback_refuses_what_it_cannot_restore() {
         restore_previous_revision(&mut gone),
         Err(ProductError::PreviousProgramMissing { .. })
     ));
+}
+
+#[test]
+fn an_install_of_the_kept_revision_returns_to_it_and_keeps_the_current_one() {
+    // The "Update" after a roll back: the build the plan installs is the revision kept for the
+    // roll back (same folder, program, version, digests), so it becomes current again.
+    let tmp = TempDir::new("limits-kept-revision");
+    let old = tmp.write("old", "x");
+    let new = tmp.write("new", "x");
+    let mut runtime = registration(
+        RuntimeOwnership::Managed,
+        "b11960",
+        &old,
+        vec![revision("b12359", &new)],
+    );
+    let mut wanted = registration(RuntimeOwnership::Managed, "b12359", &new, Vec::new());
+    wanted.label = "llama.cpp cuda-13.5 (b12359)".into();
+    wanted.runtime_dir = runtime.previous[0].runtime_dir.clone();
+    wanted.integrity = runtime.previous[0].integrity.clone();
+
+    assert!(take_kept_revision(&mut runtime, &wanted));
+    assert_eq!(runtime.version, "b12359");
+    assert_eq!(runtime.program, new);
+    assert_eq!(runtime.label, "llama.cpp cuda-13.5 (b12359)");
+    assert_eq!(versions(&runtime.previous), ["b11960"]);
+
+    // Other digests, an adopted runtime or a program that is gone: not the kept build.
+    let mut other = registration(
+        RuntimeOwnership::Managed,
+        "b11960",
+        &old,
+        vec![revision("b12359", &new)],
+    );
+    let mut changed = wanted.clone();
+    changed.integrity = Some("sha256:other".into());
+    assert!(!take_kept_revision(&mut other, &changed));
+    assert_eq!(other.version, "b11960");
+    let mut adopted = registration(
+        RuntimeOwnership::Adopted,
+        "b11960",
+        &old,
+        vec![revision("b12359", &new)],
+    );
+    assert!(!take_kept_revision(&mut adopted, &wanted));
+    let mut gone = registration(
+        RuntimeOwnership::Managed,
+        "b11960",
+        &old,
+        vec![revision("b12359", Path::new("/no/such/program"))],
+    );
+    let mut gone_wanted = wanted.clone();
+    gone_wanted.program = PathBuf::from("/no/such/program");
+    gone_wanted.runtime_dir = gone.previous[0].runtime_dir.clone();
+    assert!(!take_kept_revision(&mut gone, &gone_wanted));
 }
 
 // ---- the plan an install starts from -----------------------------------------------------

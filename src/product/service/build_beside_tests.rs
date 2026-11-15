@@ -242,7 +242,7 @@ fn compute_of_the_build(fixture: &Fixture) -> Option<crate::product::BuildComput
 }
 
 #[test]
-fn after_a_roll_back_the_offer_is_to_go_back_because_installing_the_kept_build_again_is_refused() {
+fn after_a_roll_back_the_offer_is_to_go_back_and_installing_the_kept_build_returns_to_it() {
     let fixture = Fixture::new();
     fixture
         .install(&fixture.plan("b11574", Some("cpu")))
@@ -272,16 +272,40 @@ fn after_a_roll_back_the_offer_is_to_go_back_because_installing_the_kept_build_a
     let offer = compute.switch.expect("the PC offers a build");
     assert_eq!((offer.variant.as_str(), offer.kept), ("cuda-13.4", true));
 
-    // The install the button used to start can only fail, which is why the offer is not that.
-    let refused = fixture
+    // An install of the kept build (the engine's "Update" after a roll back asks for one) returns
+    // to its folder like the roll back the offer stands for: nothing is left to offer, and the
+    // processor build is the one kept now.
+    fixture
         .install(&fixture.plan("b11574", Some("cuda-13.4")))
-        .unwrap_err();
-    assert!(
-        matches!(refused, ProductError::VersionDirectoryInUse { .. }),
-        "{refused}"
+        .unwrap();
+    assert_eq!(
+        fixture.registered().runtime_dir.as_deref(),
+        Some(cuda.as_path())
     );
+    assert_eq!(
+        fixture
+            .registered()
+            .previous
+            .last()
+            .and_then(|kept| kept.runtime_dir.clone()),
+        Some(fixture.paths.runtimes.join("demo/b11574"))
+    );
+    assert_eq!(
+        compute_of_the_build(&fixture),
+        None,
+        "a GPU build nobody asked says nothing"
+    );
+}
 
-    // The roll back the offer stands for goes back to the CUDA build, and nothing is left to offer.
+#[test]
+fn the_update_after_a_roll_back_returns_to_the_kept_version_without_a_download() {
+    let fixture = Fixture::new();
+    fixture
+        .install(&fixture.plan("b11960", Some("cuda-13.4")))
+        .unwrap();
+    fixture
+        .install(&fixture.plan("b12359", Some("cuda-13.5")))
+        .unwrap();
     fixture
         .service
         .run_action(
@@ -289,13 +313,37 @@ fn after_a_roll_back_the_offer_is_to_go_back_because_installing_the_kept_build_a
             &fixture.job(),
         )
         .unwrap();
+    assert_eq!(fixture.registered().version, "b11960");
+
+    // The update the Engines row offers now (the pinned version) is the kept folder: it was
+    // refused with "the folder is in use" before; now it is that folder again.
+    let (value, message) = fixture
+        .service
+        .install_runtime(
+            &fixture.service.binding(),
+            &fixture.plan("b12359", Some("cuda-13.5")),
+            &fixture.job(),
+        )
+        .unwrap();
+    assert_eq!(value["version"], "b12359");
+    assert!(message.contains("nothing was downloaded"), "{message}");
+    let now = fixture.registered();
     assert_eq!(
-        fixture.registered().runtime_dir.as_deref(),
-        Some(cuda.as_path())
+        now.runtime_dir.as_deref(),
+        Some(
+            fixture
+                .paths
+                .runtimes
+                .join("demo/b12359-cuda-13.5")
+                .as_path()
+        )
     );
     assert_eq!(
-        compute_of_the_build(&fixture),
-        None,
-        "a GPU build nobody asked says nothing"
+        now.previous
+            .iter()
+            .map(|kept| kept.version.as_str())
+            .collect::<Vec<_>>(),
+        ["b11960"],
+        "the old build is kept once for the next roll back"
     );
 }

@@ -224,12 +224,14 @@ When the installed build runs on the processor and the PC could use its card, th
 the wizard offer "Switch to the CUDA build" (or Vulkan). A working Windows Vulkan build also offers
 the switch when the PC qualifies for CUDA 13.5, including older installations without a saved
 device check. The plan dialog names that build
-and its size, and says that the current build is kept. Installing the same build of the same
-version again is still refused while it is registered, in the registration's kept revisions
-included. So after a roll back from the CUDA build the offer is not an install: when the build the
-PC offers is the newest revision the registration kept, the offer reads "Roll back to the CUDA
-build" and is the ordinary roll back (`compute.switch.kept`); a kept revision a roll back does not
-reach (an older one) is no offer at all, because both ways would fail.
+and its size, and says that the current build is kept. Installing the build the runtime runs
+again replaces its folder. An install of a build the registration kept for a roll back (the same
+folder, program, version and digests) downloads nothing: the kept revision becomes the current one
+again and the current one is kept, as a roll back does. This is what the engine's "Update" to the
+pinned version does after a roll back from it. After a roll back from the CUDA build the offer reads
+"Roll back to the CUDA build" when the build the PC offers is the newest revision the registration
+kept (`compute.switch.kept`, the ordinary roll back); for an older kept revision there is no switch
+offer.
 
 On Windows with an AMD card the Engines card shows a second, separate button, "Switch to the ROCm
 build" (`compute.optional`, from `recipes::opt_in`), with the hint "Offered, untested (no AMD

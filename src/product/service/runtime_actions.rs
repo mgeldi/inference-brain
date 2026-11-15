@@ -9,6 +9,7 @@
 //! job (`archive::cache`): a cancelled install leaves its bytes there, and the next install of the
 //! same file continues them.
 use super::actions::ActionResult;
+use super::binding::Operation;
 use super::reinstall::{replace_version_root, revisions_after_reinstall};
 use super::runtime_ids::is_held_as_is;
 use super::{
@@ -191,6 +192,9 @@ impl ProductService {
         let renamed = self.plan_with_free_id(&mut operation, plan)?;
         let plan = &renamed;
         validate_install_plan(plan)?;
+        if let Some(done) = self.return_to_kept_revision(&mut operation, plan)? {
+            return Ok(done);
+        }
         // The version the runtime runs, installed again, replaces its folder.
         let replaces = self.reinstall_of(pin, &operation.text()?, plan)?;
         let site = self.prepare_install_site(plan, job, replaces)?;
@@ -234,6 +238,40 @@ impl ProductService {
                 &warnings,
             ),
         ))
+    }
+
+    /// An install of a build the registration kept for a roll back (the person rolled back from it):
+    /// the plan's folder is that revision's, made by this application from the same files, so the
+    /// install returns to it as a roll back would, and nothing is downloaded. Without this, the
+    /// "Update" after a roll back met its own kept folder and was refused (`VersionDirectoryInUse`).
+    /// `None` when the plan's folder is no kept revision of the runtime.
+    fn return_to_kept_revision(
+        &self,
+        operation: &mut Operation<'_>,
+        plan: &InstallPlan,
+    ) -> Result<Option<(serde_json::Value, String)>, ProductError> {
+        let version_root = self.inner.paths.runtimes.join(&plan.id).join(plan.folder());
+        let wanted = managed_registration(plan, &version_root, Vec::new());
+        let _state = self.lock_state();
+        let mut state = self.persisted_state()?;
+        let Some(runtime) = state.runtimes.iter_mut().find(|held| held.id == plan.id) else {
+            return Ok(None);
+        };
+        if !take_kept_revision(runtime, &wanted) {
+            return Ok(None);
+        }
+        let changed = runtime.clone();
+        let candidate = self.write_runtime_block(operation, &changed)?;
+        operation.save(&candidate)?;
+        storage::write_json_atomic(&self.inner.paths.state, &state)?;
+        self.set_runtimes(state.runtimes);
+        Ok(Some((
+            json!({"runtime": changed.id, "version": changed.version, "program": changed.program}),
+            format!(
+                "{} was kept for a roll back and is in use again; nothing was downloaded",
+                plan.label
+            ),
+        )))
     }
 
     /// Creates the directories an install of `plan` works in: its runtime directory, cleared of
@@ -574,6 +612,36 @@ pub(super) fn restore_previous_revision(
     runtime.source = previous.source;
     runtime.integrity = previous.integrity;
     Ok(())
+}
+
+/// Makes the revision of a managed `runtime` that is `wanted` (same folder, program, version and
+/// digests) the current one, and the current one the newest previous revision. `false`, and
+/// `runtime` untouched, when no kept revision is `wanted` or its program is gone.
+pub(super) fn take_kept_revision(
+    runtime: &mut RuntimeRegistration,
+    wanted: &RuntimeRegistration,
+) -> bool {
+    if runtime.ownership != RuntimeOwnership::Managed {
+        return false;
+    }
+    let Some(at) = runtime.previous.iter().position(|kept| {
+        kept.runtime_dir == wanted.runtime_dir
+            && kept.program == wanted.program
+            && kept.version == wanted.version
+            && kept.integrity == wanted.integrity
+            && kept.program.is_file()
+    }) else {
+        return false;
+    };
+    let kept = runtime.previous.remove(at);
+    runtime.previous.push(revision_of(runtime));
+    runtime.label.clone_from(&wanted.label);
+    runtime.version = kept.version;
+    runtime.program = kept.program;
+    runtime.runtime_dir = kept.runtime_dir;
+    runtime.source = kept.source;
+    runtime.integrity = kept.integrity;
+    true
 }
 
 /// The files stay. A marker that outlived the registration would let a later install of the

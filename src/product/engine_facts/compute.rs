@@ -17,9 +17,8 @@
 //! **switch** on offer (an installed CPU build and a card that Vulkan or CUDA can drive now; a CUDA
 //! build that did not load and a PC where Vulkan works). A switch that is the installed build again
 //! is no offer. When the build the PC offers is a revision the registration kept (the person rolled
-//! back from it), the offer is to **go back** to it (`BuildSwitch::kept`, the ordinary roll back):
-//! installing it again is refused while its folder is registered. A kept revision that a roll back
-//! does not reach (an older one) is no offer at all. [`decide`] is a pure function; [`of`] reads the
+//! back from it), the offer is to **go back** to it (`BuildSwitch::kept`, the ordinary roll back).
+//! A kept revision that a roll back does not reach (an older one) is no offer. [`decide`] is a pure function; [`of`] reads the
 //! folder.
 //!
 //! Only a build the product installed is read: an adopted one is the owner's, and nothing here
@@ -217,8 +216,7 @@ pub(super) fn decide(
 }
 
 /// The offer of `wanted`: an install, or the roll back when the newest kept revision is that build;
-/// none when an older kept revision is, because a roll back does not reach it and an install of its
-/// folder is refused.
+/// none when an older kept revision is, because a roll back does not reach it.
 fn switch_to(wanted: Variant, kept: &[Option<Variant>]) -> Option<BuildSwitch> {
     let offer = |kept: bool| BuildSwitch {
         kind: wanted.kind(),
