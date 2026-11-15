@@ -388,29 +388,24 @@ fn a_basis_is_measured_only_on_the_measured_card_and_curated_only_where_the_main
     let offers = shipped_offers();
     for (pc, recommendation) in all() {
         let pools = Pools::of(&pc.machine);
-        for list in &recommendation.lists {
-            for pair in shown(list) {
-                if pair.basis == PickBasis::Measured {
-                    assert_eq!(
-                        pc.machine.largest_card_mib(),
-                        Some(MEASURED_CARD_MIB),
-                        "{}: {}",
-                        pc.name,
-                        pair.id
-                    );
-                }
-                if pair.basis == PickBasis::Curated {
-                    let offer = offers
-                        .iter()
-                        .find(|offer| offer.id == pair.id)
-                        .expect("shipped");
-                    let stated = offer
-                        .curation
-                        .applying(&pools)
-                        .any(|statement| statement.maintainer);
-                    assert!(stated, "{}: {} reads as the maintainer's", pc.name, pair.id);
-                }
-            }
+        let pairs = recommendation.lists.iter().flat_map(shown);
+        for pair in pairs {
+            let measured_card = pc.machine.largest_card_mib() == Some(MEASURED_CARD_MIB);
+            let ok_measured = pair.basis != PickBasis::Measured || measured_card;
+            assert!(
+                ok_measured,
+                "{}: {} measured off the class",
+                pc.name, pair.id
+            );
+            let stated = (offers.iter())
+                .filter(|offer| offer.id == pair.id)
+                .any(|offer| offer.curation.applying(&pools).any(|c| c.maintainer));
+            let ok_curated = pair.basis != PickBasis::Curated || stated;
+            assert!(
+                ok_curated,
+                "{}: {} reads as the maintainer's",
+                pc.name, pair.id
+            );
         }
     }
 }
