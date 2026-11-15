@@ -6,24 +6,17 @@ release notes say so.
 
 ## 0.2.0-beta.1 (unreleased candidate, build B)
 
-Build A (`0.1.0`) with four engines on newer pins. A candidate: an engine keeps its new pin only
-after its native acceptance on Windows; otherwise its commits are reverted and it stays on the
-pin of `0.1.0`. Nothing below was run natively yet. Platforms and known issues as in `0.1.0`.
+Build A (`0.1.0`) with three engines on newer pins: Strata, PolyStrata and vLLM (Windows). An engine
+kept its new pin only after its native acceptance on Windows (RTX 5090, 2026-11-15); llama.cpp did not
+and stays on `b11960` (below). Platforms and known issues as in `0.1.0`.
 
 ### Build B candidate: engine upgrades (after build A, not yet accepted)
 
-- llama.cpp moves from `b11960` (v0.8.0, CUDA 13.4) to `b12359` (v1.0.0, CUDA 13.5), on Linux and
-  Windows; digests and sizes from the release, the Windows archives listed and hashed. A CUDA 13.4
-  install of `b11960` keeps its reading and its rows; "Update" installs `b12359` beside it.
-- The Windows CUDA build of llama.cpp needs an NVIDIA driver of branch R620 or newer (it was R615).
-  An older driver gets the Vulkan build, and the plan says to update the driver; an installed CUDA
-  13.4 build keeps running. On Linux the CUDA 13 build needs the CUDA 13.5 libraries.
 - llama.cpp's removed `--no-mmap`, `--mmap`, `--mlock` and `--direct-io` are refused in a row, a
   preset or a request with the `--load-mode` value that replaces them, before anything is stopped;
   `--defrag-thold` is left out with a note. The raw-argument field no longer suggests `--no-mmap`.
 - The version of an adopted llama.cpp build is read from the `version: 1.0.0-dev (build 12359, …)`
   line `b11960` and `b12359` print (it was left empty).
-- The shipped llama.cpp figures (measured on `b11960`) now show as figures of another build.
 - Strata moves from release `v0.2.11` (Control and engine 0.1.57) to `v0.2.13` (0.1.59), on Linux and
   Windows; digests and sizes from the release API, the Windows archives hashed and listed. On Linux the
   Control bundle is 0.1.59.1, the one Strata's signed feed names (its server, tools and data are the
