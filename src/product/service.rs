@@ -1909,6 +1909,9 @@ mod model_file_taken_tests;
 mod readopt_tests;
 #[cfg(all(test, unix))]
 mod registered_quant_tests;
+
+#[cfg(test)]
+mod register_order_tests;
 #[cfg(test)]
 mod remove_configured_tests;
 #[cfg(test)]

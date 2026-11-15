@@ -94,6 +94,8 @@ pin of `0.1.0`. Nothing below was run natively yet. Platforms and known issues a
   ("0.1.59 (cuda13)" stood over version 0.1.57).
 - vLLM on Windows writes its output as UTF-8: its progress bars ended in "--- Logging error ---
   UnicodeEncodeError" in the code page of the PC.
+- "Add model" refuses a file another card runs before it prepares anything: added with PolyStrata,
+  the tokenizer was prepared first and its folder stayed behind for a card that was never made.
 
 ## 0.1.0 (unreleased draft)
 

@@ -194,6 +194,9 @@ impl ProductService {
                 path: draft.artifact.clone(),
             });
         }
+        // A file another card runs is refused before anything is prepared for it: a preparation
+        // would leave its folder for a card that is never made (build B acceptance, PolyStrata).
+        refuse_taken_file(&self.begin(pin)?.text()?, draft)?;
         // A PolyStrata GGUF gets the tokenizer folder its engine needs, before the catalog is
         // opened: the tool reads the file for seconds, and no catalog edit waits for it.
         let draft = &self.with_poly_tokenizer(draft, job)?;
