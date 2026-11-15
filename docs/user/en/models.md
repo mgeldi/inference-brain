@@ -46,7 +46,7 @@ PC measured for the model; "Not measured yet" until it has run.
   - **Remove…**: takes the model off the list. Its file stays on this PC unless you tick "Also
     delete the model file". A loaded model must be unloaded first.
   - **Archive…**: keeps the card as a reference (settings, speed history) and deletes the model's
-    files. An archived card can be brought back with "Download again" or "Choose file…".
+    files, the folder prepared for its engine (Strata) included. An archived card can be brought back with "Download again" or "Choose file…".
 
 If a start is refused, a box "… could not be loaded" says why, for example that the engine is
 missing ("Set up the engine") or the file is gone.

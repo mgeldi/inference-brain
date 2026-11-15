@@ -49,7 +49,7 @@ dieser PC für das Modell gemessen hat; bis es gelaufen ist: „Noch nicht gemes
   - **Entfernen…**: nimmt das Modell aus der Liste. Die Datei bleibt auf dem PC, außer „Modelldatei
     auch löschen“ ist angehakt. Ein geladenes Modell muss erst entladen werden.
   - **Archivieren…**: behält die Karte als Referenz (Einstellungen, Tempoverlauf) und löscht die
-    Dateien des Modells. Eine archivierte Karte kommt mit „Erneut herunterladen“ oder „Datei
+    Dateien des Modells, auch den für die Engine vorbereiteten Ordner (bei Strata). Eine archivierte Karte kommt mit „Erneut herunterladen“ oder „Datei
     wählen…“ zurück.
 
 Wird ein Start abgelehnt, sagt ein Kasten „… ließ sich nicht laden“ warum, zum Beispiel dass die

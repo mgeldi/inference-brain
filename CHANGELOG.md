@@ -33,9 +33,31 @@ The first public version.
   folder, and a model set up earlier gets them through "Make it faster (load MTP · 4.9 GB)" on its
   card or page, which fetches only the draft layers and shows their progress.
 
+### Build A (2026-11-15, frozen for the second Windows acceptance)
+
+- Strata rows never launch with less than 2717 MiB of card reserve, on any card (a twelfth of a
+  24 GB card, 2047 MiB, flickered the screen on a 32 GB card); Edge0 keeps 4096 MiB.
+- Every Strata launch keeps the per-layer table on the SSD (`STRATA_PLE_AUTO_RAM=0`), as upstream's
+  setup does on Windows and as the memory figures count it: an own Q2_0 file had locked 26.8 GiB
+  more RAM than its card said.
+- A 24 GB card with about 48 GiB leads with Swift 1.5 IQ2_XS, IQ3_XXS as "Better answers", IQ3_S in
+  the warned list; these picks read "Estimated" until the maintainer states them
+  (`[[candidate.curated]] label`). Strata summaries no longer carry RTX 5090 figures; a pick in the
+  low-RAM mode says that part of the model is read from the SSD.
+- Edge0 is offered from the vendor's measured budget (a 16 GB card with 20 GiB of RAM, plus a
+  quarter of the RAM for Windows), never on top where nobody measured it, with the vendor's figures,
+  the slow prompt there and the 98 GB download named.
+- FreeToken is no longer offered on a Windows PC without an NVIDIA card (its Windows build needs one).
+- Home shows the loaded llama.cpp or vLLM model's whole share of the card in the model's colour.
+- Engines come in two tiers: core (llama.cpp, Strata, Edge0) and "Preview" (vLLM, FreeToken,
+  PolyStrata, NInfer), tagged, none hidden.
+- An archive deletes the Strata pack beside the model; the Hugging Face panel offers no "Add again"
+  after a refusal of the file itself; a greyed wizard button always says why, at every width.
+- A test writes the recommendation for 32 Windows PCs as one table, with its invariants as tests.
+
 ### Platforms
 
-- Windows 11 x64 with an NVIDIA card: all six engines were installed, started and answered through
+- Windows 11 x64 (Windows 10 not tried) with an NVIDIA card: all six engines were installed, started and answered through
   the endpoint on one PC (RTX 5090, driver 621.14). The NSIS installer is per-user, English and
   German, and not code-signed: SmartScreen warns.
 - AMD cards: llama.cpp with Vulkan, and its ROCm build, are offered and untested (no AMD hardware).
