@@ -75,6 +75,7 @@ server.serve_forever()
         let mut config = config_with_fake_server(&temp, &script);
         let public = crate::test_ports::reserve_gateway_port_claimed(true);
         config.settings.default_port = Port::from(public);
+        config.settings.prompt_cache = true;
         config.settings.prompt_cache_dir = archive;
         config.settings.prompt_cache_writeback = false;
         config.settings.prompt_cache_timeout_ms = 2_000;

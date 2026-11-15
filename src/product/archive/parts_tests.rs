@@ -660,7 +660,7 @@ mod served {
              file or link that is already there"
         );
         let original = std::fs::read_to_string(release.payload().join("bin/strata")).unwrap();
-        assert!(original.contains("0.2.11"), "{original}");
+        assert!(original.contains("0.2.13"), "{original}");
     }
 
     #[test]

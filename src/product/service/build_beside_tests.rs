@@ -267,10 +267,11 @@ fn after_a_roll_back_the_offer_is_to_go_back_and_installing_the_kept_build_retur
     );
 
     // The row reads as a processor build on a PC with a card, and the build to switch to is the
-    // revision that was kept: the offer is the roll back.
+    // revision that was kept: the offer is the roll back. The kept folder carries the key the
+    // former pin gave the CUDA 13 build; the offer names it by the key the pin gives it now.
     let compute = compute_of_the_build(&fixture).expect("a reading");
     let offer = compute.switch.expect("the PC offers a build");
-    assert_eq!((offer.variant.as_str(), offer.kept), ("cuda-13.4", true));
+    assert_eq!((offer.variant.as_str(), offer.kept), ("cuda-13.5", true));
 
     // An install of the kept build (the engine's "Update" after a roll back asks for one) returns
     // to its folder like the roll back the offer stands for: nothing is left to offer, and the

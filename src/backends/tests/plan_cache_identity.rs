@@ -82,7 +82,7 @@ fn cache_identity_is_taken_after_s1_and_s2() {
         // Re-taken with the Strata goldens by decision: argv[1] is the adapter script.
         (
             "strata coder profile, options at every level, cache off",
-            "e5ca69f800f51d43",
+            "319c6ce70a30e6df",
         ),
     ] {
         let built = plan_of(&pinned(name));

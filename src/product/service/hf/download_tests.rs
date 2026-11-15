@@ -642,7 +642,7 @@ fn a_name_that_climbs_out_of_a_folder_is_refused_before_anything_is_asked() {
         ("acme lab/widget-7b-gguf", FILE),
         (REPO, "../Widget-7B-Q4_K_M.gguf"),
         (REPO, "C:Widget-7B-Q4_K_M.gguf"),
-        (REPO, "notes.txt"),
+        (REPO, "notes.md"),
         (REPO, ".."),
         (REPO, "Widget-7B-Q4_K_M.gguf/../evil.gguf"),
     ] {

@@ -18,7 +18,7 @@ async function llamaRow(cpuBuilds: boolean): Promise<Build> {
   const product = withPlatform(scenario.product, 'linux');
   const facts = engineFacts(product, 'linux', false, true, cpuBuilds);
   const rows: Row[] = overview({ product, dashboard: scenario.dashboard, facts }).families.flatMap((family) => family.rows);
-  const found = rows.find((row) => row.kind === 'build' && row.runtime.id === 'llama-cpp-b11960');
+  const found = rows.find((row) => row.kind === 'build' && row.runtime.id === 'llama-cpp-b12359');
   if (found?.kind !== 'build') throw new Error('no llama.cpp build');
   return found;
 }

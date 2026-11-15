@@ -181,7 +181,7 @@
         "status": "unavailable",
         "profile": {
           "id": "<id>",
-          "label": "vllm",
+          "label": "vllm · ctx 4096",
           "source": "configured-default"
         },
         "history": null,

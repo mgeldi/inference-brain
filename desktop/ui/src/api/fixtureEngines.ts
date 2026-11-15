@@ -97,7 +97,7 @@ interface BuildFacts extends Pick<EngineBuildFact, 'verification' | 'variant' | 
 
 /** What the daemon would read of each runtime of the scenarios. */
 const BUILDS: Readonly<Record<string, BuildFacts>> = {
-  'llama-cpp-b11960': { verification: 'tested', variant: null, runs_on: ['CUDA 13'], installed_ms: day(10, 24), pinned: 'b11960', offer: true },
+  'llama-cpp-b12359': { verification: 'tested', variant: null, runs_on: ['CUDA 13'], installed_ms: day(10, 24), pinned: 'b12359', offer: true },
   'llama-cpp-tq-0.3.1': { verification: 'tested', variant: 'KV turbo2–4', runs_on: ['CUDA 13'], installed_ms: null, pinned: 'tq-0.3.1' },
   'llama-cpp-mtp-fix': { verification: 'untested', variant: null, runs_on: ['CUDA 13'], installed_ms: null },
   // UI8: a configured fork the catalog names itself, and a managed build whose program is gone — the
@@ -245,7 +245,7 @@ export const PINNED: Readonly<Record<string, string>> = {
 
 /** The plan of a newer, untested llama.cpp: the one offer of the fixtures. */
 function newerLlama(): EngineBuildFact['newer'] {
-  return { version: 'b6912', plan: installPlan('llama-cpp-b11960', 'llama-cpp', 'llama.cpp', 'b6912', 'linux') };
+  return { version: 'b6912', plan: installPlan('llama-cpp-b12359', 'llama-cpp', 'llama.cpp', 'b6912', 'linux') };
 }
 
 const GUIDED_STEPS = [

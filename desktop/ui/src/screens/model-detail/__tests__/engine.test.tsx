@@ -65,9 +65,9 @@ describe('engineEligible', () => {
 
 describe('engineOptions', () => {
   it('lists every llama.cpp build for a GGUF row and none of the other kinds', () => {
-    const options = engineOptions(ROW, 'llama-cpp-b11960', product.runtimes, product.support, new Map());
+    const options = engineOptions(ROW, 'llama-cpp-b12359', product.runtimes, product.support, new Map());
     const ids = options.map((option) => option.id);
-    expect(ids).toContain('llama-cpp-b11960');
+    expect(ids).toContain('llama-cpp-b12359');
     expect(ids).toContain('llama-cpp-turboquant');
     expect(ids).toContain('llama-cpp-b11574');
     expect(ids).toContain('llama-cpp-tq-0.3.1');
@@ -79,10 +79,10 @@ describe('engineOptions', () => {
 
   it('names each option with its label and version, marks the current one, and disables the missing program', () => {
     const missing = new Map<string, boolean>([['llama-cpp-b11574', true]]);
-    const options = engineOptions(ROW, 'llama-cpp-b11960', product.runtimes, product.support, missing);
+    const options = engineOptions(ROW, 'llama-cpp-b12359', product.runtimes, product.support, missing);
     const current = options.find((option) => option.current);
-    expect(current?.id).toBe('llama-cpp-b11960');
-    expect(current?.version).toBe('b11960');
+    expect(current?.id).toBe('llama-cpp-b12359');
+    expect(current?.version).toBe('b12359');
     expect(current?.programMissing).toBe(false);
     const fork = options.find((option) => option.id === 'llama-cpp-turboquant');
     expect(fork?.label).toContain('turboquant');
@@ -92,13 +92,13 @@ describe('engineOptions', () => {
   });
 
   it('keeps the runtime the row runs on even when its program is gone', () => {
-    const missing = new Map<string, boolean>([['llama-cpp-b11960', true]]);
-    const options = engineOptions(ROW, 'llama-cpp-b11960', product.runtimes, product.support, missing);
+    const missing = new Map<string, boolean>([['llama-cpp-b12359', true]]);
+    const options = engineOptions(ROW, 'llama-cpp-b12359', product.runtimes, product.support, missing);
     expect(options.find((option) => option.current)?.programMissing).toBe(true);
   });
 
   it('lists the adopted builds of the row kind beside managed and configured ones', () => {
-    const ids = engineOptions(ROW, 'llama-cpp-b11960', product.runtimes, product.support, new Map())
+    const ids = engineOptions(ROW, 'llama-cpp-b12359', product.runtimes, product.support, new Map())
       .map((option) => `${option.id}:${option.backend}`);
     expect(ids).toContain('llama-cpp-turboquant:llama-cpp');
     expect(ids).toContain('llama-cpp-mtp-fix:llama-cpp');
@@ -124,7 +124,7 @@ describe('the fixture effect refuses what the service refuses, in the service wo
   });
 
   it('refuses an unknown row', () => {
-    const effect = setEngineEffect(product, setEngine('llama-cpp-b11960', 'ghost'));
+    const effect = setEngineEffect(product, setEngine('llama-cpp-b12359', 'ghost'));
     expect(effect.error).toBe('model `ghost` is not registered');
   });
 
@@ -157,7 +157,7 @@ describe('the fixture effect refuses what the service refuses, in the service wo
     expect(row?.fields.backend_runtime).toBe('llama-cpp-turboquant');
     expect(row?.fields.backend_kind).toBe('llama-cpp');
     const other = effect.product.catalog.models.find((candidate) => candidate.key === 'dune-scout-17b');
-    expect(other?.runtime_id).toBe('llama-cpp-b11960');
+    expect(other?.runtime_id).toBe('llama-cpp-b12359');
   });
 
   it('moves the model list row so the page shows the new engine', () => {

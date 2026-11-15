@@ -734,15 +734,18 @@ fi
                 )
                 .unwrap();
         }
+        fixture.tmp.write("app/runtimes/demo/1.0/kept.txt", "mine");
 
-        // 1.0 is no longer the active version, but a rollback still needs it.
+        // 1.0 is no longer the active version, but a rollback still needs it. A build with other
+        // digests than the kept one is refused: its folder is not made again.
+        let mut other = python_plan(&python, "1.0");
+        let InstallSource::PythonEnvironment { lock, .. } = &mut other.source else {
+            unreachable!("python_plan makes an environment");
+        };
+        lock.sha256 = "cd".repeat(32);
         let error = fixture
             .service
-            .install_runtime(
-                &fixture.service.binding(),
-                &python_plan(&python, "1.0"),
-                &fixture.job(),
-            )
+            .install_runtime(&fixture.service.binding(), &other, &fixture.job())
             .unwrap_err()
             .to_string();
 
@@ -751,7 +754,25 @@ fi
             "{error}"
         );
         assert!(fixture.paths.runtimes.join("demo/1.0/bin/python").is_file());
+        assert!(fixture.paths.runtimes.join("demo/1.0/kept.txt").is_file());
         assert_eq!(state(&fixture).runtimes[0].version, "2.0");
+
+        // The kept build itself (the engine's "Update" after a roll back): it is the current one
+        // again, as a roll back makes it, and its folder is not touched (928f76f2).
+        let (_, message) = fixture
+            .service
+            .install_runtime(
+                &fixture.service.binding(),
+                &python_plan(&python, "1.0"),
+                &fixture.job(),
+            )
+            .unwrap();
+
+        assert!(message.contains("nothing was downloaded"), "{message}");
+        assert!(fixture.paths.runtimes.join("demo/1.0/kept.txt").is_file());
+        let registered = state(&fixture).runtimes.remove(0);
+        assert_eq!(registered.version, "1.0");
+        assert_eq!(registered.previous[0].version, "2.0");
     }
 
     #[test]

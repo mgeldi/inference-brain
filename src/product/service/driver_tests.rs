@@ -142,9 +142,13 @@ fn a_chain_that_panics_fails_its_job_and_the_next_setup_may_begin() {
     });
     let job = service.job(&first).expect("the job");
     assert_eq!(job.error.as_deref(), Some("the setup stopped unexpectedly"));
-    let second = service.start_pair_setup(Arc::new(Panicking), resolved);
-    assert!(
-        second.is_ok(),
-        "the gate is open again, not shut until the app restarts: {second:?}"
-    );
+    let second = service
+        .start_pair_setup(Arc::new(Panicking), resolved)
+        .expect("the gate is open again, not shut until the app restarts");
+    // The second chain writes its log too: it ends before the folder goes.
+    wait_until("the job of the second chain ends", PATIENCE, || {
+        service
+            .job(&second)
+            .is_some_and(|job| job.status == JobStatus::Failed)
+    });
 }

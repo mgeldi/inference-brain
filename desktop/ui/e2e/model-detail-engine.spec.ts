@@ -16,7 +16,7 @@ type Theme = (typeof THEMES)[number];
 
 const MODEL = 'aster-35b-a3b';
 const FORK = 'llama.cpp turboquant fork';
-const BUILT = 'llama.cpp (b11960)';
+const BUILT = 'llama.cpp (b12359)';
 const GONE = 'llama.cpp (b11574)';
 const FORK_RE = new RegExp(FORK.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
 const GONE_RE = new RegExp(GONE.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));

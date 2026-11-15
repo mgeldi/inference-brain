@@ -151,12 +151,12 @@
       "architecture": "",
       "active_parameters_b": null,
       "speed_tier": "unknown",
-      "availability": "remote",
+      "availability": "available",
       "available": true,
       "artifact_available": true,
       "backend_executable": true,
-      "local_path": null,
-      "artifact_bytes": null,
+      "local_path": "<tmp>/models/unused.gguf",
+      "artifact_bytes": 7,
       "offloads_weights": false,
       "vram_estimate_mib": null,
       "fit": {
@@ -169,7 +169,7 @@
         "status": "unavailable",
         "profile": {
           "id": "<id>",
-          "label": "vllm",
+          "label": "vllm · ctx 4096",
           "source": "configured-default"
         },
         "history": null,

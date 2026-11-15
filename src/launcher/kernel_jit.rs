@@ -184,8 +184,14 @@ mod tests {
     fn tool_file(root: &Path, relative: &str, program: &str) {
         let directory = root.join(relative);
         std::fs::create_dir_all(&directory).unwrap();
-        let file = format!("{program}{}", std::env::consts::EXE_SUFFIX);
-        std::fs::write(directory.join(file), b"").unwrap();
+        let file = directory.join(format!("{program}{}", std::env::consts::EXE_SUFFIX));
+        std::fs::write(&file, b"").unwrap();
+        // The lookup accepts a tool only when it can run, which on Unix means the execute bit.
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            std::fs::set_permissions(&file, std::fs::Permissions::from_mode(0o755)).unwrap();
+        }
     }
 
     const NEED: KernelJit = KernelJit {

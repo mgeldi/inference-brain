@@ -7,7 +7,9 @@
 //! The chain over a scripted door, with every transition, is `product::pairs::setup_tests`.
 
 use super::core::DesktopCore;
-use super::daemon_fixture_tests::{Answers, FakeDaemon, Gate, Harness, RecordingSink, quick_paces};
+use super::daemon_fixture_tests::{
+    Answers, FakeDaemon, Gate, Harness, RecordingSink, quick_paces, status_naming_catalog,
+};
 use super::error::DesktopError;
 use super::first_run_tests::{adopt_a_program, catalog_reading_daemon, succeeded};
 use super::pair_setup::CoreDoor;
@@ -18,6 +20,7 @@ use crate::product::{
 };
 use crate::sync::LockExt;
 use crate::testkit::{PATIENCE, wait_until};
+use std::path::Path;
 use std::sync::{Arc, Mutex};
 
 /// A candidate of the machine's own whose file weighs four bytes.
@@ -40,7 +43,7 @@ file = "Tiny-Q4_K_M.gguf"
 quant = "Q4_K_M"
 licence = "apache-2.0"
 size_bytes = 4
-sha256 = "d98cdcbd03e17ce47681435b5150e34c1417f50b5c0019dd560e4882c5745785"
+sha256 = "b83633aa785344791618f2fddf131b010ea04912a60430760b070bad293f65bd"
 
 [candidate.header]
 context_length = 40960
@@ -174,6 +177,17 @@ fn a_first_run_adopts_the_engine_again_into_the_starter_catalog_and_the_start_br
     keeper.join().expect("the keeper ends");
 }
 
+/// The status of a daemon that names the catalog and serves no model: its process is stopped. The
+/// default status has `first-model` running, and the chain leaves a start alone while another model
+/// runs (`SkipBecause::AnotherModelRuns`).
+fn status_without_a_model(catalog: &Path) -> String {
+    let mut status: serde_json::Value =
+        serde_json::from_str(&status_naming_catalog(catalog)).expect("the fake's status");
+    status["state"] = "stopped".into();
+    status["model"] = serde_json::Value::Null;
+    status.to_string()
+}
+
 /// A core attached to a daemon that holds every `POST` until the gate opens, with a registered
 /// engine and the candidate with its file: a chain that reaches the start waits there.
 fn core_with_a_held_start(harness: &Harness) -> (Arc<DesktopCore>, FakeDaemon, Gate) {
@@ -183,7 +197,7 @@ fn core_with_a_held_start(harness: &Harness) -> (Arc<DesktopCore>, FakeDaemon, G
         harness,
         Answers {
             post_gate: Some(gate.clone()),
-            ..Answers::naming(&harness.catalog_path())
+            ..Answers::with_status(status_without_a_model(&harness.catalog_path()))
         },
     );
     let sink = RecordingSink::shared();

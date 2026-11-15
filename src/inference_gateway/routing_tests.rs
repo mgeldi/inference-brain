@@ -746,7 +746,8 @@ fn a_family_name_with_a_preferred_member_switches_to_the_preferred_when_a_strang
 fn a_request_naming_the_served_model_is_forwarded_unchanged() {
     let (_host, admission, public, private, _gateway) = routing_fixture();
     let (arrived, backend) = answering(private, &json_answer(SERVED_ANSWER));
-    let request = r#"{"model"  :  "served-alpha", "messages": [ {"content": "hi"} ] }"#;
+    let request =
+        r#"{"model"  :  "served-alpha", "messages": [ {"role": "user", "content": "hi"} ] }"#;
 
     let response = post(public, "/v1/chat/completions", request);
 
@@ -1318,14 +1319,14 @@ fn a_deeply_nested_body_is_still_routed_by_its_name() {
 fn a_key_written_inside_a_string_value_is_not_the_models_name() {
     let (_host, admission, public, private, _gateway) = routing_fixture();
     let (arrived, backend) = answering(private, &json_answer(SERVED_ANSWER));
-    let request = r#"{"prompt":"{\"model\":\"gamma\"}","messages":[{"text":"\"model\":\"beta\""}],"model":"quick"}"#;
+    let request = r#"{"prompt":"{\"model\":\"gamma\"}","messages":[{"role":"user","text":"\"model\":\"beta\""}],"model":"quick"}"#;
 
     let response = post(public, "/v1/chat/completions", request);
 
     assert!(response.starts_with("HTTP/1.1 200"), "{response}");
     assert_eq!(
         String::from_utf8_lossy(&arrived.recv_timeout(PATIENCE).unwrap()),
-        r#"{"prompt":"{\"model\":\"gamma\"}","messages":[{"text":"\"model\":\"beta\""}],"model":"served-alpha"}"#,
+        r#"{"prompt":"{\"model\":\"gamma\"}","messages":[{"role":"user","text":"\"model\":\"beta\""}],"model":"served-alpha"}"#,
         "the name inside the values is a value, and the top-level `model` is the one that moved"
     );
     backend.join().unwrap();

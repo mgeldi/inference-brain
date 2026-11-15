@@ -235,7 +235,12 @@ fn install_polystrata(root: &Path) {
     }
     touch(&runtime.join("engine-poly/strata-poly"));
     make_executable(&runtime.join("engine-poly/strata-poly"));
-    for file in ["vocab.json", "merges.txt", "chat_template.jinja"] {
+    for file in [
+        "vocab.json",
+        "merges.txt",
+        "token_type.json",
+        "chat_template.jinja",
+    ] {
         touch(&root.join("tokenizer").join(file));
     }
     for shard in 1..=3 {
@@ -735,7 +740,7 @@ checks:
   model polystrata-pin backend=polystrata runtime=polystrata backend_program=/bin/true backend_executable=true source=polystrata/model-00001-of-00003.gguf artifact_required=true artifact_kind=file artifact_available=true local_file=true local_directory=false
   model polystrata-pin request_telemetry=engine request_telemetry_source=strata-metrics
 ",
-    refusal: "error: doctor validation failed: polystrata-pin: model `polystrata-pin` missing PolyStrata tokenizer member: <root>/tokenizer/merges.txt\n",
+    refusal: "error: doctor validation failed: polystrata-pin: model `polystrata-pin` missing PolyStrata tokenizer member: <root>/tokenizer/merges.txt. Write the folder out of the GGUF with the engine's `tools/strata_tokenizer.py --gguf <model> --out <folder>`, and name `<folder>/tokenizer`\n",
 };
 
 const POOL_INVENTORY: &str = "\

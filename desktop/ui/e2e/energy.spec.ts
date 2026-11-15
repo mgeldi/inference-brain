@@ -305,6 +305,10 @@ test.describe('the custom range has bounds, and says what is wrong', () => {
 });
 
 test.describe('the chart', () => {
+  // From this day the first of last month is 35 days back, inside the 45 days the ledger reaches, so its hours are
+  // all recorded. On the real clock they are only until the middle of the month, and from then in part or not at all.
+  const NOVEMBER_5 = new Date(2026, 10, 5, 12, 0);
+
   test('switches the part and the unit: the legend says which, and the unit switch leaves the cost for the energy', async ({ page }) => {
     await open(page, 'scenario=ready');
     await previous(page).click();
@@ -328,7 +332,7 @@ test.describe('the chart', () => {
   });
 
   test('has a table of the same numbers, with a word for a day nothing was measured', async ({ page }) => {
-    await open(page, 'scenario=ready&energy=gaps');
+    await openAt(page, 'scenario=ready&energy=gaps', NOVEMBER_5);
     await previous(page).click();
     await kind(page, 'Day').click();
     await chart(page).getByRole('button', { name: 'Show as table' }).click();
@@ -344,13 +348,12 @@ test.describe('the chart', () => {
   });
 
   test('has a bar for a measured hour and none for an hour nothing was measured in', async ({ page }) => {
-    await open(page, 'scenario=ready&energy=gaps');
+    await openAt(page, 'scenario=ready&energy=gaps', NOVEMBER_5);
     await previous(page).click();
     await kind(page, 'Day').click();
 
-    const bars = await chart(page).locator('[data-bar]').count();
-    expect(bars).toBeGreaterThan(10);
-    expect(bars).toBeLessThanOrEqual(21);
+    // Oct 1: 24 hours, and the service did not run in three of them
+    await expect(chart(page).locator('[data-bar]')).toHaveCount(21);
   });
 
   test('draws a hover tooltip with the value and the time', async ({ page }) => {

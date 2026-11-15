@@ -95,7 +95,7 @@ describe('the removal entry of a build of the configuration', () => {
 
   it('keeps its old entry and its held-back reason for a build of the product', async () => {
     const { view } = await scene(false);
-    const used = buildOf(view, 'llama-cpp-b11960');
+    const used = buildOf(view, 'llama-cpp-b12359');
     expect(used.models).toBeGreaterThan(0);
     expect(removalOf(used)).toEqual({ label: 'engines.action.remove', reason: 'engines.reason.removeInUse' });
     expect(removalOf(buildOf(view, 'ninfer-0.7.0'))).toEqual({ label: 'engines.action.remove', reason: null });
@@ -121,7 +121,7 @@ describe('the panel of a build of the configuration offers its removal', () => {
 
   it('is not offered for a build of the product, whose panel keeps its own actions', async () => {
     const { product, view } = await scene(false);
-    const english = panel(product, buildOf(view, 'llama-cpp-b11960'), 'en');
+    const english = panel(product, buildOf(view, 'llama-cpp-b12359'), 'en');
     expect(english).not.toContain('Remove from configuration');
   });
 });

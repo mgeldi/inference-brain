@@ -233,7 +233,7 @@ fn versioned_library(tmp: &TempDir, dir: &str, soname: &str, target: &str) {
 #[test]
 fn the_cuda_runtime_counts_with_a_version_the_build_would_load() {
     let tmp = TempDir::new("gpu-stack-cuda-fits");
-    versioned_library(&tmp, "usr/lib", "libcudart.so.13", "libcudart.so.13.4.92");
+    versioned_library(&tmp, "usr/lib", "libcudart.so.13", "libcudart.so.13.5.17");
     versioned_library(&tmp, "usr/lib", "libcublas.so.13", "libcublas.so.13.8.0.4");
     assert_eq!(scan(&tmp).cuda_runtimes, [(13, CudaRuntime::Fits)]);
 }

@@ -168,7 +168,8 @@ for (const lang of ['en', 'de'] as const) {
       expect(await seriousViolations(page)).toEqual([]);
       await page.screenshot({ path: agentShot(`kept-${lang}`) });
 
-      await dialog(page).getByRole('button', { name: WORDS[lang].close, exact: true }).first().click();
+      // The footer's Close, not the corner's: in German the toast of the move covers the corner's, and a click on it waits until the toast has gone.
+      await dialog(page).getByRole('button', { name: WORDS[lang].close, exact: true }).last().click();
       await expect(dialog(page)).toHaveCount(0);
       // The engine is still there, with the one model on it; the build beside it has the other two.
       await expect(row(page, 'strata')).toBeVisible();
@@ -248,7 +249,8 @@ for (const lang of ['en', 'de'] as const) {
       expect(await overflow(page)).toBeLessThanOrEqual(0);
       expect(await seriousViolations(page)).toEqual([]);
       await page.screenshot({ path: agentShot(`card-kept-${lang}`) });
-      await dialog(page).getByRole('button', { name: WORDS[lang].close, exact: true }).first().click();
+      // The footer's Close, not the corner's: in German the toast of the move covers the corner's.
+      await dialog(page).getByRole('button', { name: WORDS[lang].close, exact: true }).last().click();
       await expect(dialog(page)).toHaveCount(0);
       await expectModels(page, lang, 2);
     });

@@ -345,7 +345,7 @@ describe('the add-a-model form', () => {
     expect(runtimeFor('C:\\models\\qwen3-4b.ftw', installed, matrix)).toBe('freetoken-0.4.1');
     expect(runtimeFor('C:\\models\\qwen3-4b', installed, matrix)).toBe('freetoken-0.4.1');
     expect(runtimeFor('C:\\models\\qwen3_8_27b.ninfer', installed, matrix)).toBe('ninfer-0.7.0');
-    expect(runtimeFor('C:\\models\\Qwen3.5-2B-Q4_K_M.gguf', installed, matrix)).toBe('llama-cpp-b11960');
+    expect(runtimeFor('C:\\models\\Qwen3.5-2B-Q4_K_M.gguf', installed, matrix)).toBe('llama-cpp-b12359');
   });
 });
 

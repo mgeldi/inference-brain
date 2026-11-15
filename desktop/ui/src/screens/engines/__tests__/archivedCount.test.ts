@@ -12,7 +12,7 @@ describe('the models of a build', () => {
     const view = overview({ product: scenario.product, dashboard: scenario.dashboard, facts: null });
     const llama = view.families
       .flatMap((family) => family.rows)
-      .find((row): row is Build => row.kind === 'build' && row.key === 'llama-cpp-b11960');
+      .find((row): row is Build => row.kind === 'build' && row.key === 'llama-cpp-b12359');
     // Twelve rows of the catalog name the build, three of them archived (iron-9b, jade-7b, slate-12b).
     expect(llama?.models).toBe(9);
   });
