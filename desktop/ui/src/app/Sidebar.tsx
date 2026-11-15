@@ -142,7 +142,7 @@ export function Sidebar() {
     setupPending(state.product) ? 0 : (state.dashboard?.models.models.filter((row) => row.availability !== 'archived').length ?? 0),
   );
   return (
-    <aside aria-label={t('nav.sidebar')} className="sticky top-0 flex h-screen min-h-0 flex-col px-2.5 pt-2.5 pb-3 max-[959px]:px-2">
+    <aside aria-label={t('nav.sidebar')} className="sticky top-0 flex h-screen min-h-0 flex-col overflow-y-auto px-2.5 pt-2.5 pb-3 max-[959px]:px-2">
       <WorkspaceMenu />
       <SearchField />
       <nav aria-label={t('nav.sections')} className="flex flex-col gap-px">

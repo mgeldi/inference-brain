@@ -121,7 +121,11 @@ export function Select({ label, entries, value, onValueChange, placeholder, disa
         <Primitive.Content
           position="popper"
           sideOffset={4}
-          className={cn(MENU_PANEL, 'z-(--ib-z-popover) min-w-(--radix-select-trigger-width) data-[state=closed]:animate-[ib-fade-out_var(--ib-duration-exit)_forwards]')}
+          className={cn(
+            MENU_PANEL,
+            // The list scrolls inside the room the window has left (Radix measures it), so a long one is never cut off at an edge.
+            'z-(--ib-z-popover) max-h-(--radix-select-content-available-height) min-w-(--radix-select-trigger-width) data-[state=closed]:animate-[ib-fade-out_var(--ib-duration-exit)_forwards]',
+          )}
         >
           <Primitive.Viewport>
             {entries.map((entry, index) => {

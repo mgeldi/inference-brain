@@ -62,7 +62,8 @@ export function Shell({ launchedAtRoot }: { readonly launchedAtRoot: boolean }) 
         <div className="relative m-(--ib-panel-inset) ml-0 flex min-h-0 min-w-0 flex-col overflow-hidden rounded-xl border border-line bg-panel">
           <TopBar />
           <Banner />
-          <main id="main" ref={main} tabIndex={-1} onScroll={(event) => scrollPositions.current.set(key, event.currentTarget.scrollTop)} className="@container/page min-h-0 flex-1 overflow-auto outline-none">
+          {/* `relative`, so that a positioned element of a screen (visually hidden words, a slider's range) is contained by this area. Contained by the panel instead, it sticks out below the panel and gives the panel a scroll range of its own: a section jump or a focus then shifts the whole panel, top bar included, out of the window. */}
+          <main id="main" ref={main} tabIndex={-1} onScroll={(event) => scrollPositions.current.set(key, event.currentTarget.scrollTop)} className="@container/page relative min-h-0 flex-1 overflow-auto outline-none">
             <ErrorBoundary resetKey={pathname}>
               <Outlet />
             </ErrorBoundary>

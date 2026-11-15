@@ -1,6 +1,8 @@
 // The bar under the page: what applying would do, in one line, and the two buttons. It is the one
 // place the page says what a restart costs, and where a refusal's words land (in a status line that
 // is read out). Blocked, the line becomes the reason and the primary button is off.
+import { useLayoutEffect, useRef, type RefObject } from 'react';
+
 import { StateGlyph } from '../../components/state/StateGlyph';
 import { Button } from '../../components/ui/Button';
 import { useI18n } from '../../i18n/react';
@@ -14,11 +16,36 @@ interface ApplyBarProps {
   readonly onApply: () => void;
 }
 
+/**
+ * The bar floats over the foot of the screen area, and the browser does not know it: a control it
+ * scrolls into view for a key press can come to rest under the bar. The area's scroll padding is as
+ * high as the bar, so such a control is brought above it.
+ */
+function useScrollPadding(bar: RefObject<HTMLElement | null>): void {
+  useLayoutEffect(() => {
+    const node = bar.current;
+    const area = node?.closest<HTMLElement>('main') ?? null;
+    if (node === null || area === null) return undefined;
+    const reserve = (): void => {
+      area.style.scrollPaddingBottom = `${String(node.offsetHeight)}px`;
+    };
+    reserve();
+    const observer = new ResizeObserver(reserve);
+    observer.observe(node);
+    return () => {
+      observer.disconnect();
+      area.style.removeProperty('scroll-padding-bottom');
+    };
+  }, [bar]);
+}
+
 export function ApplyBar({ bar, dirty, canApply, onDiscard, onApply }: ApplyBarProps) {
   const { t } = useI18n();
+  const region = useRef<HTMLDivElement>(null);
+  useScrollPadding(region);
   const busy = bar.applyLabel === 'saving' || bar.applyLabel === 'restarting';
   return (
-    <div id="md-bar" role="region" aria-label={t('modelDetail.bar.label')} className="sticky bottom-0 z-(--ib-z-sticky) border-t border-line bg-panel">
+    <div ref={region} id="md-bar" role="region" aria-label={t('modelDetail.bar.label')} className="sticky bottom-0 z-(--ib-z-sticky) border-t border-line bg-panel">
       <div className="ib-page-frame flex w-full flex-wrap items-center gap-x-2.5 gap-y-2 py-3">
         <p
           role={bar.tone === 'failed' ? 'alert' : 'status'}
