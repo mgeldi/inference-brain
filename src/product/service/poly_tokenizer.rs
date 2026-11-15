@@ -102,6 +102,7 @@ impl ProductService {
             ],
             // The file the engine opens first: the step is done when the folder holds it.
             makes: folder.join("vocab.json"),
+            members: Vec::new(),
             optional: false,
             gguf_py: false,
             download_bytes: None,

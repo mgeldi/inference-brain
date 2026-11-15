@@ -1,5 +1,6 @@
 //! Where the files of a prepared model are, and the steps and row arguments of its candidate with
-//! those places filled in. Pure text: nothing here reads a file or starts a program. The candidate
+//! those places filled in. Nothing here starts a program, and only [`Run::done`] reads the disk (to
+//! tell whether a step's files are there); the rest is pure text. The candidate
 //! was checked at load (`check`, which asks `unknown_word` here), so a placeholder that is still
 //! unknown when it is expanded is an error, never passed through. `service::prepare_model` runs
 //! what `runs` returns.
@@ -15,12 +16,27 @@ pub(crate) struct Run {
     pub(crate) tool: String,
     pub(crate) args: Vec<String>,
     pub(crate) makes: PathBuf,
+    /// What the folder `makes` is in must hold for the launch, `makes` among it: the members the
+    /// engine's rule lists for the row option that names the folder (`launch_folders`), less those a
+    /// later step makes. Empty when `makes` is in no such folder. The step is not done while one is
+    /// missing or empty, as the launch drops a folder with one.
+    pub(crate) members: Vec<PathBuf>,
     /// The model is ready without this step (`CandidatePrepare::optional`).
     pub(crate) optional: bool,
     /// The step imports llama.cpp's gguf-py, checked right before it starts.
     pub(crate) gguf_py: bool,
     /// What the step fetches, in bytes, where the candidate states it (`CandidatePrepare`).
     pub(crate) download_bytes: Option<u64>,
+}
+
+impl Run {
+    /// Whether the step is done: its file and marker ([`step_done`]), and each of its `members` a
+    /// regular file with bytes in it, as the launch asks of a folder (`backends::strata_mtp`).
+    pub(crate) fn done(&self) -> bool {
+        step_done(&self.makes)
+            && (self.members.iter())
+                .all(|file| std::fs::metadata(file).is_ok_and(|m| m.is_file() && m.len() > 0))
+    }
 }
 
 /// A placeholder that has no place, or a place that is not text.
@@ -160,12 +176,52 @@ pub(crate) fn marker_of(makes: &Path) -> PathBuf {
     PathBuf::from(name)
 }
 
+/// The folders that the row of `offer` names for an option whose engine rule lists the files that
+/// make a folder usable (Strata's `--pack` and `--mtp`), each with those files.
+fn launch_folders(
+    offer: &Offer,
+    places: &Places,
+) -> Result<Vec<(PathBuf, &'static [&'static str])>, ExpandError> {
+    let rules = offer.backend.spec().artifacts.additional;
+    let mut folders = Vec::new();
+    for pair in offer.row_args.windows(2) {
+        let [option, folder] = pair else { continue };
+        let rule = rules.iter().find(|rule| {
+            rule.names.contains(&option.as_str()) && !rule.required_members.is_empty()
+        });
+        if let Some(rule) = rule {
+            folders.push((
+                PathBuf::from(expand(folder, places)?),
+                rule.required_members,
+            ));
+        }
+    }
+    Ok(folders)
+}
+
+/// The members of the folder `makes` is in, less the files `later` steps make (the launch's folder
+/// is whole only after the last step).
+fn members_of(folders: &[(PathBuf, &[&str])], makes: &Path, later: &[PathBuf]) -> Vec<PathBuf> {
+    folders
+        .iter()
+        .filter(|(folder, _)| makes.parent() == Some(folder.as_path()))
+        .flat_map(|(folder, members)| members.iter().map(|member| folder.join(member)))
+        .filter(|file| !later.contains(file))
+        .collect()
+}
+
 /// The steps of `offer` with every argument and made file expanded.
 pub(crate) fn runs(offer: &Offer, places: &Places) -> Result<Vec<Run>, ExpandError> {
+    let folders = launch_folders(offer, places)?;
+    let makes = (offer.prepare.iter())
+        .map(|step| expand(&step.makes, places).map(PathBuf::from))
+        .collect::<Result<Vec<_>, _>>()?;
     offer
         .prepare
         .iter()
-        .map(|step| {
+        .zip(&makes)
+        .enumerate()
+        .map(|(at, (step, made))| {
             Ok(Run {
                 tool: step.tool.clone(),
                 args: step
@@ -173,7 +229,8 @@ pub(crate) fn runs(offer: &Offer, places: &Places) -> Result<Vec<Run>, ExpandErr
                     .iter()
                     .map(|arg| expand(arg, places))
                     .collect::<Result<_, _>>()?,
-                makes: PathBuf::from(expand(&step.makes, places)?),
+                makes: made.clone(),
+                members: members_of(&folders, made, makes.get(at + 1..).unwrap_or_default()),
                 optional: step.optional,
                 gguf_py: step.needs.contains(&super::candidate::PrepareNeed::GgufPy),
                 download_bytes: step.download_bytes,

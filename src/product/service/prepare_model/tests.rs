@@ -48,6 +48,7 @@ impl Fixture {
             tool: tool.to_owned(),
             args: args.iter().map(|arg| (*arg).to_owned()).collect(),
             makes: self.work().join(makes),
+            members: Vec::new(),
             optional: false,
             gguf_py: true,
             download_bytes: None,
@@ -429,10 +430,10 @@ fn needing_gguf_py() -> String {
 }
 
 /// What the loopback server serves for every file of a package of two.
-const MODULE: &[u8] = b"# a module\n";
+pub(super) const MODULE: &[u8] = b"# a module\n";
 
 /// A package of two files of [`MODULE`]; with `wrong`, the second is pinned to other bytes.
-fn package(wrong: bool) -> Vec<Pinned> {
+pub(super) fn package(wrong: bool) -> Vec<Pinned> {
     let digest = |bytes: &[u8]| {
         let found = crate::product::archive::digest_of(bytes, || false).unwrap();
         &*Box::leak(found.unwrap().into_boxed_str())

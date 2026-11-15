@@ -185,7 +185,13 @@ fn native_an_own_file_is_packed_by_the_installed_runtime() {
 #[cfg(unix)]
 #[test]
 fn a_file_the_pack_tool_refuses_is_refused_with_the_tools_words() {
+    use super::tests::{MODULE, package};
+    use crate::product::fetch::range_server_tests::{Behavior, RangeServer};
+    use crate::product::gguf_py::UseSource;
     let temp = TempDir::new("strata-own-cannot-pack");
+    // A UD file is converted, which asks for llama.cpp's gguf-py first: a package the test serves.
+    let server = RangeServer::start(MODULE, vec![Behavior::Serve { cut: None }]);
+    let _source = UseSource::new(format!("http://127.0.0.1:{}", server.port), package(false));
     let python = temp.join("python");
     crate::testkit::backend::write_fake_server(
         &python,
@@ -215,4 +221,39 @@ fn a_file_the_pack_tool_refuses_is_refused_with_the_tools_words() {
     let words = refused.to_string();
     assert!(words.contains("gate and up differ in type"), "{words}");
     assert!(words.contains("llama.cpp"), "{words}");
+}
+
+/// The add job's log is opened once: the lines of the gguf-py fetch before the pack tool stay in it.
+#[cfg(unix)]
+#[test]
+fn the_gguf_py_fetch_of_a_pack_stays_in_the_add_jobs_log() {
+    use super::tests::{MODULE, package};
+    use crate::product::fetch::range_server_tests::{Behavior, RangeServer};
+    use crate::product::gguf_py::UseSource;
+    let temp = TempDir::new("strata-own-fetch-log");
+    let server = RangeServer::start(MODULE, vec![Behavior::Serve { cut: None }]);
+    let _source = UseSource::new(format!("http://127.0.0.1:{}", server.port), package(false));
+    let python = temp.join("python");
+    crate::testkit::backend::write_fake_server(
+        &python,
+        "#!/bin/sh\nmkdir -p \"$8\" && touch \"$8/native_experts.txt\"\n",
+    );
+    temp.write("runtime/tools/iq_pack.py", b"# a tool\n");
+    let service = service_with(&temp, registration(&temp, "strata", python));
+    let job = service.inner.jobs.create("add", temp.join("job.log"));
+    let draft = own_file(
+        &temp,
+        "strata",
+        "UD-IQ1_S/Qwen3.8-Flash-Next-UD-IQ1_S-00001-of-00001.gguf",
+        "qwen4exp",
+        &json!([]),
+    );
+
+    service
+        .with_strata_pack(&draft, &job)
+        .expect("the tool ran");
+
+    let log = std::fs::read_to_string(temp.join("job.log")).unwrap();
+    assert!(log.contains("Fetching llama.cpp's gguf-py"), "{log}");
+    assert!(log.contains("Installed llama.cpp's gguf-py"), "{log}");
 }

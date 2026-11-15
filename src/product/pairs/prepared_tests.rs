@@ -4,7 +4,7 @@
 use super::check;
 use super::judge::launch_reserve;
 use super::offer::Offer;
-use super::prepared::{ExpandError, Places, expand, places, row_fields, runs, unknown_word};
+use super::prepared::{ExpandError, Places, Run, expand, places, row_fields, runs, unknown_word};
 use super::synthetic::{PREPARED_TAIL, prepared_file};
 use crate::launcher::fit::screen_reserve;
 use std::path::{Path, PathBuf};
@@ -125,6 +125,78 @@ fn runs_fill_every_step_in_order() {
             format!("--draft={}", text("draft.gguf")),
             text("vocab.gguf"),
             format!("{}/split", text("m.prepared")),
+        ]
+    );
+}
+
+/// Strata's own steps (the pack, and the draft layers in three steps), the row naming both folders.
+const DRAFT_LAYERS_TAIL: &str = r#"
+[[candidate.prepare]]
+tool = "tools/iq_pack.py"
+args = ["--gguf", "{model}", "--out", "{work}/pack"]
+makes = "{work}/pack/native_experts.txt"
+
+[[candidate.prepare]]
+tool = "tools/mtp_fetch.py"
+args = ["fetch", "--out", "{work}/mtp"]
+makes = "{work}/mtp/mtp-manifest.json"
+optional = true
+
+[[candidate.prepare]]
+tool = "tools/mtp_rt.py"
+args = ["--gguf", "{work}/mtp/mtp-q2_0.gguf", "--out", "{work}/mtp/rt"]
+makes = "{work}/mtp/rt/dense.txt"
+optional = true
+
+[[candidate.prepare]]
+tool = "tools/draft_vocab.py"
+args = ["--gguf", "{model}", "--out", "{work}/mtp/rt/draft_vocab.bin"]
+makes = "{work}/mtp/rt/draft_vocab.bin"
+optional = true
+
+[candidate.floor]
+ram_mib = 48000
+memory_mib = 62000
+"#;
+
+/// The files of a folder that the launch reads are made by the steps that write into it: each step
+/// is done only with the members of its folder up to its own, and a step that makes no file of
+/// such a folder (the fetch) states none.
+#[test]
+fn a_step_has_the_members_of_the_folder_the_row_names_up_to_its_own() {
+    let text = prepared_file(DRAFT_LAYERS_TAIL).replace(
+        "row_args = [\"--model\", \"{model}\"]",
+        "row_args = [\"--pack\", \"{work}/pack\", \"--spec\", \"4\", \"--mtp\", \"{work}/mtp/rt\"]",
+    );
+    let offer = check::parse("p.toml", &text).expect("valid").remove(0);
+    let steps = runs(&offer, &here(&offer)).expect("expands");
+    let work = Path::new("models").join("org").join("m.prepared");
+    let beside = |step: &Run| {
+        (step.members.iter())
+            .map(|file| file.strip_prefix(&work).expect("below the work folder"))
+            .map(|file| file.to_str().expect("text").replace('\\', "/"))
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(
+        beside(&steps[0]),
+        [
+            "pack/index.txt",
+            "pack/dense.bin",
+            "pack/native_experts.txt"
+        ]
+    );
+    assert_eq!(beside(&steps[1]), [] as [&str; 0]);
+    assert_eq!(
+        beside(&steps[2]),
+        ["mtp/rt/dense.txt", "mtp/rt/dense.bin", "mtp/rt/experts.bin"]
+    );
+    assert_eq!(
+        beside(&steps[3]),
+        [
+            "mtp/rt/dense.txt",
+            "mtp/rt/dense.bin",
+            "mtp/rt/experts.bin",
+            "mtp/rt/draft_vocab.bin"
         ]
     );
 }

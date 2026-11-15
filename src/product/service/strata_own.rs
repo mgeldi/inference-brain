@@ -103,22 +103,20 @@ impl ProductService {
             args: strata_own::pack_args(form, &text(&draft.artifact), &text(&pack)),
             // The index the engine reads the experts by: written last.
             makes: pack.join("native_experts.txt"),
+            members: Vec::new(),
             optional: false,
             gguf_py: form.compat_bf16,
             download_bytes: None,
         };
-        let folder = if form.compat_bf16 {
-            let log = ToolLog::open(job)?;
-            Some(gguf_py::ensure(paths, job, Some(&log))?)
-        } else {
-            None
-        };
+        // The pack that converts asks for gguf-py first, fetched in the one log `prepare` opens.
+        let folder = form.compat_bf16.then(|| gguf_py::folder(paths));
         let env = environment(folder.as_deref());
+        let again = |log: &ToolLog| gguf_py::ensure(paths, job, Some(log)).map(drop);
         let python = Interpreter {
             program: &registration.program,
             flags: &ISOLATED,
             env: &env,
-            before_step: None,
+            before_step: form.compat_bf16.then_some(&again),
         };
         prepare(
             &python,

@@ -7,7 +7,11 @@
 //!
 //! A step is done when the file it makes exists **and** its marker `<makes>.done` does: the marker
 //! is written, atomically, only after the tool succeeded and made the file, so a run that was
-//! aborted or timed out leaves a file that is removed and made again, not one that counts.
+//! aborted or timed out leaves a file that is removed and made again, not one that counts. A step
+//! whose file lies in a folder the launch checks (`Run::members`: Strata's draft layers,
+//! `rt/dense.txt` with `dense.bin` and `experts.bin`) is done only while the folder's files up to
+//! its own are all there with bytes in them, as the launch asks, and runs again when one is gone or
+//! empty (the folder was damaged after the setup).
 //!
 //! An optional step (`CandidatePrepare::optional`, they come last) that fails, or whose need
 //! cannot be fetched, does not fail the preparation: the log says so, it and the optional steps
@@ -35,7 +39,7 @@ use crate::product::archive::{ArchiveError, Env, Tool, ToolLog};
 use crate::product::gguf_py::{self, GgufPyError};
 use crate::product::jobs::JobHandle;
 pub(super) use crate::product::pairs::marker_of;
-use crate::product::pairs::{ExpandError, Offer, PrepareNeed, Run, places, runs, step_done};
+use crate::product::pairs::{ExpandError, Offer, PrepareNeed, Run, places, runs};
 use crate::product::types::JobStage;
 use serde_json::json;
 use std::ffi::OsStr;
@@ -119,8 +123,6 @@ struct Plan {
     runs: Vec<Run>,
     /// Whether a step needs llama.cpp's gguf-py.
     gguf_py: bool,
-    /// Whether a required step needs it, so that it is fetched before the first step.
-    gguf_py_first: bool,
 }
 
 impl ProductService {
@@ -128,10 +130,6 @@ impl ProductService {
     pub(super) fn prepare(&self, pair: &str, runtime: &str, job: &JobHandle) -> ActionResult {
         let plan = self.plan(pair, runtime).map_err(failed)?;
         let paths = &self.inner.paths;
-        if plan.gguf_py_first {
-            let log = ToolLog::open(job).map_err(|error| failed(error.into()))?;
-            gguf_py::ensure(paths, job, Some(&log)).map_err(|error| failed(error.into()))?;
-        }
         let gguf_py = steps_gguf_py(paths, plan.gguf_py);
         let env = environment(gguf_py.as_deref());
         let again = |log: &ToolLog| gguf_py::ensure(paths, job, Some(log)).map(drop);
@@ -218,7 +216,6 @@ impl ProductService {
             runs: runs(offer, &places)?,
             runtime_dir,
             gguf_py: offer.any_step_needs(PrepareNeed::GgufPy),
-            gguf_py_first: offer.needs(PrepareNeed::GgufPy),
         })
     }
 }
@@ -256,7 +253,8 @@ fn steps_gguf_py(paths: &ProductPaths, needed: bool) -> Option<PathBuf> {
     needed.then(|| gguf_py::folder(paths))
 }
 
-/// What a step needs to be in place, checked (and made good) right before it starts.
+/// What a step needs to be in place, checked (and made good) right before it starts, and once before
+/// the first step when a required step needs it.
 pub(super) type BeforeStep<'a> = &'a dyn Fn(&ToolLog) -> Result<(), GgufPyError>;
 
 /// How the interpreter is started: the program, the flags before the script, the environment and
@@ -294,6 +292,12 @@ pub(super) fn prepare(
         source,
     })?;
     let log = ToolLog::open(job)?;
+    // What a required step needs is made good before the first step runs, in the log the steps
+    // write to (it is opened once: opening it again would discard the lines of the fetch).
+    let required = |run: &Run| run.gguf_py && !run.optional;
+    if let Some(check) = python.before_step.filter(|_| runs.iter().any(required)) {
+        check(&log)?;
+    }
     let mut done = Prepared {
         ran: 0,
         skipped: 0,
@@ -302,7 +306,7 @@ pub(super) fn prepare(
     };
     for (index, run) in runs.iter().enumerate() {
         let step = index + 1;
-        if step_done(&run.makes) {
+        if run.done() {
             done.skipped += 1;
             continue;
         }
@@ -365,6 +369,9 @@ fn run_step(
     };
     let marker = marker_of(&run.makes);
     remove_stale(&run.makes).map_err(files(&run.makes))?;
+    // A marker of an earlier run (the step runs again because a file beside `makes` is gone) must
+    // not vouch for this one if it is cut short.
+    remove_stale(&marker).map_err(files(&marker))?;
     if let Some(check) = python.before_step.filter(|_| run.gguf_py) {
         check(log)?;
     }
@@ -436,6 +443,8 @@ fn tool_path(step: usize, runtime_dir: &Path, tool: &str) -> Result<PathBuf, Pre
 
 mod watch;
 
+#[cfg(all(test, unix))]
+mod beside_tests;
 #[cfg(test)]
 mod strata_own_tests;
 #[cfg(test)]
