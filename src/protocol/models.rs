@@ -391,6 +391,12 @@ pub(crate) struct ModelRowDto {
     /// plane, and `fit.split` is what a client reads.
     #[serde(skip)]
     pub fit_launch: Option<FitLaunch>,
+    /// The row's model and engine are on this PC and its default launch still cannot start as it
+    /// is set up: the adapter refuses its arguments (a Strata row without its pack) or a file the
+    /// launch names is missing (an Edge0 folder without one of its members). Not a wire field: the
+    /// routing view leaves such a row out of the public port (`supervisor::views::routing_view`).
+    #[serde(skip)]
+    pub start_refused: bool,
     /// The name of the runtime mode profile this model's `ib mode` launch is rebuilt from: `null`
     /// for a model that has none, because it names no profile or its backend does not apply a mode
     /// by restarting. The built-in names are `qwen`, `qwen38` and `qwen40b`; a catalog declares

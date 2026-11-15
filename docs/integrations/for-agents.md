@@ -58,7 +58,9 @@ another origin will not work.
   would wake; else the catalog's default. This never triggers a switch away from a running model,
   which makes it the cheapest choice when any model will do.
 - **A name the catalog does not have**: 404 `model_not_found`, and the answer's `data` is the list
-  above. Read it, pick a name, retry.
+  above. Read it, pick a name, retry. A model that cannot start as it is set up (its files are
+  incomplete, or it needs preparing) is not listed and answers the same 404 until its owner fixes
+  it in the desktop app.
 - **A known model that is not loaded**: a switch (see below).
 - `engine` is one of `llama-cpp`, `vllm`, `ninfer`, `freetoken`, `strata`, `polystrata`, `edge0`.
   What the request accepts beyond chat completions depends on it.

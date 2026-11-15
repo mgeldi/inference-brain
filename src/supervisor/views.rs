@@ -777,6 +777,7 @@ impl Supervisor {
             // the plan.
             fit: None,
             fit_launch: figures.launch(),
+            start_refused: super::start_refused::start_refused(availability.state, &plan),
             runtime_mode_profile: crate::runtime_modes::runtime_mode_profile(model)
                 .map(|profile| profile.word().to_owned()),
             performance_history: self.model_history_view(model, &plan),
@@ -851,6 +852,10 @@ impl Supervisor {
                 // are no names at all. `/models` lists it — that is the control API's own document,
                 // where a kept card is a fact an owner has to see.
                 .filter(|row| row.availability != Availability::Archived)
+                // A row that cannot start as it is set up (`ModelRowDto::start_refused`) is no
+                // model a client can be served by, so the list does not offer it and a request
+                // naming it is a name of no model; the one that runs stays, whatever its files do.
+                .filter(|row| !row.start_refused || launch.serving == Some(row.key.as_str()))
                 .map(|row| self.routing_row(row, &launch))
                 .collect(),
         })

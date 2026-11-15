@@ -762,6 +762,7 @@ mod running_gate;
 mod scope;
 mod snapshot_refusal;
 mod start;
+mod start_refused;
 mod stop;
 mod views;
 #[cfg(unix)]
