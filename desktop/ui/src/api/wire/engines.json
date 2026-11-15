@@ -856,7 +856,7 @@
       },
       {
         "backend": "polystrata",
-        "pinned_version": "0.1.45-poly.7",
+        "pinned_version": "0.1.45-poly.9",
         "runs_on": [],
         "guided": null
       },
@@ -1035,7 +1035,7 @@
       },
       {
         "backend": "polystrata",
-        "pinned_version": "0.1.45-poly.7",
+        "pinned_version": "0.1.45-poly.9",
         "runs_on": [],
         "guided": null
       },
@@ -1229,7 +1229,7 @@
       },
       {
         "backend": "polystrata",
-        "pinned_version": "0.1.45-poly.7",
+        "pinned_version": "0.1.45-poly.9",
         "runs_on": [],
         "guided": null
       },

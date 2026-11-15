@@ -1255,6 +1255,8 @@ export const de: Catalog = {
       freetokenWindowsCuda: 'FreeToken braucht unter Windows eine NVIDIA RTX der Serie 20, 30, 40 oder 50 mit Treiber 580.88 oder neuer.',
       windowsPythonBundled: 'Der Installer bringt Python und die CUDA-Bibliotheken mit. Der Download umfasst mehrere Gigabyte.',
       polyWindowsCuda: 'Windows x64 und eine NVIDIA RTX der Serie 20, 30, 40 oder 50 mit Treiber 580.88 oder neuer.',
+      polyNotRunOnWindows:
+        'Die Entwickler von PolyStrata haben die Windows-Engine dieser Version gebaut, aber nicht unter Windows laufen lassen; denselben Quelltext haben sie unter Linux geprüft.',
       ninferWindowsCuda: 'Windows 11 x64 und eine NVIDIA GeForce RTX 5090 mit Treiber 591.44 oder neuer.',
       ninferWindowsModel: 'Dieser Windows-Build braucht eine .ninfer-Modelldatei im Format der Version 3.',
       freetokenWindows:

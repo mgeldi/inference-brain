@@ -295,6 +295,12 @@ const UNPLACED_STRATA: [KnobField; 2] = [
 /// always the engine's (`expert_cache: None`), the window of the KV cache is not a flag (the
 /// whole cache stands on the card, `--kv-whole` or grown with the conversation), and the draft
 /// block is a tensor of the model file unless the row names `--draft-model`.
+///
+/// From 0.1.45-poly.8 on (`--ram-experts-mib`, no knob, so every row has the default): when the
+/// experts outside VRAM and 4 GiB do not fit in the RAM free at load, the engine holds the most
+/// used of them in a budget of that free RAM less 4 GiB and reads the rest from the SSD; otherwise
+/// all of them stay in RAM as before. The budget is taken from free RAM, so the judge's verdict
+/// stands ("never refused, slower with little RAM"); the commit it adds is not counted here.
 const PACK_POLYSTRATA: PackRule = PackRule {
     expert_cache: None,
     kv_resident: None,

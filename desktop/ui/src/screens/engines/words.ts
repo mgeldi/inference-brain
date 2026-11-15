@@ -194,6 +194,7 @@ const NOTES = [
   'engines.note.freetokenWindowsCuda',
   'engines.note.windowsPythonBundled',
   'engines.note.polyWindowsCuda',
+  'engines.note.polyNotRunOnWindows',
   'engines.note.ninferWindowsCuda',
   'engines.note.ninferWindowsModel',
   'engines.note.strataInstaller',

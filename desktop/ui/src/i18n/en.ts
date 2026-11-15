@@ -1261,6 +1261,8 @@ export const en = {
       freetokenWindowsCuda: 'FreeToken on Windows needs an NVIDIA RTX 20, 30, 40 or 50 series card with driver 580.88 or newer.',
       windowsPythonBundled: 'This install includes its own Python and CUDA libraries. The download is several gigabytes.',
       polyWindowsCuda: 'Windows x64 and an NVIDIA RTX 20, 30, 40 or 50 series card with driver 580.88 or newer.',
+      polyNotRunOnWindows:
+        'PolyStrata’s makers built this version’s Windows engine but did not run it on Windows; they checked the same source on Linux.',
       ninferWindowsCuda: 'Windows 11 x64 and an NVIDIA GeForce RTX 5090 with driver 591.44 or newer.',
       ninferWindowsModel: 'This Windows build requires a version 3 .ninfer model artifact.',
       strataInstaller: 'Inference Brain installs Strata on 64-bit Linux and Windows PCs with an NVIDIA graphics card. If Strata is already on this PC, adopt it.',

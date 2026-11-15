@@ -256,7 +256,7 @@ const GUIDED_STEPS = [
 
 const WINDOWS_PINS: Readonly<Record<string, string>> = {
   strata: '0.1.59',
-  polystrata: '0.1.45-poly.7',
+  polystrata: '0.1.45-poly.9',
   edge0: '0.2.0',
   ninfer: '0.9.1',
   freetoken: '0.2.2+g9866a699f',

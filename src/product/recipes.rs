@@ -232,6 +232,7 @@ fn runtime_notes(
         ),
         (BackendKind::PolyStrata, ProductPlatform::Windows) => {
             requirements.push(windows_optional::POLY_REQUIREMENT.into());
+            limitations.push(notes::POLY_NOT_RUN_ON_WINDOWS.into());
         }
         (BackendKind::PolyStrata, _) => {
             requirements.push("A prepared PolyStrata checkout with its server and `strata-poly` engine, and a Python interpreter for the server.".into());

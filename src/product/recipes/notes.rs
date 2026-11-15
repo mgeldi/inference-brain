@@ -25,6 +25,10 @@ pub(super) const WINDOWS_PYTHON_BUNDLED: &str =
     "This install includes its own Python and CUDA libraries. The download is several gigabytes.";
 pub(super) const POLY_REQUIREMENT: &str =
     "Windows x64 and an NVIDIA RTX 20, 30, 40 or 50 series card with driver 580.88 or newer.";
+/// What PolyStrata's own release notes say of the Windows engine the product pins (0.1.45-poly.8
+/// and poly.9 alike): built from the release's source, not run on Windows; the same source was
+/// checked on Linux. A pin whose notes say it ran on Windows drops the sentence.
+pub(super) const POLY_NOT_RUN_ON_WINDOWS: &str = "PolyStrata’s makers built this version’s Windows engine but did not run it on Windows; they checked the same source on Linux.";
 pub(super) const NINFER_REQUIREMENT: &str =
     "Windows 11 x64 and an NVIDIA GeForce RTX 5090 with driver 591.44 or newer.";
 pub(super) const NINFER_MODEL: &str =
