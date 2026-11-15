@@ -5,7 +5,8 @@
 //! adapter adds `--host 127.0.0.1`, the port, `--served-model-name` (the row's aliases) and
 //! `--max-model-len` (the context) unless the row or the request already sets them, and
 //! `--enable-auto-tool-choice --tool-call-parser P` for a model family vLLM has a parser for
-//! ([`TOOL_PARSERS`]) unless either is set there, then appends
+//! ([`TOOL_PARSERS`]) unless either is set there or the tokenizer of the model folder certainly
+//! lacks the token that parser needs (`vllm_tools`), then appends
 //! the row's typed knobs, its own arguments and the request's. Unlike the llama.cpp adapter it
 //! removes nothing, so an option written there reaches vLLM as written. Of the preset only a
 //! context option in the llama.cpp spellings (`-c`, `--ctx-size`, `--ctx_size`) is read, for
@@ -17,7 +18,9 @@
 //! request (R-13): vLLM's `thinking_token_budget` is the client's to send with each request, and a
 //! server that fixed it at the start would answer every request with one client's number. The words
 //! are the kind's declaration (`capabilities().request_fields`), not a list kept here, and
-//! `common::reject_request_fields` reads them for the row, the preset and the request.
+//! `common::reject_request_fields` reads them for the row, the preset and the request. It also
+//! refuses a `--tool-call-parser` of the row or the request that needs a token the model folder's
+//! tokenizer certainly lacks (`vllm_tools::refusal`): vLLM 0.32 and newer stop at the start with it.
 //!
 //! Start at `build_command`.
 
@@ -32,11 +35,13 @@ use crate::backends::common::{
     requested_port, resolve_preset,
 };
 use crate::backends::program::{Hosting, ProgramSpec, RuntimeDir, VersionFile, VersionRead};
+use crate::backends::vllm_tools;
 use crate::config::{Config, ModelConfig};
 use crate::launch::argv::{CONTEXT_OPTIONS, option_occurrences};
 use crate::launch::knobs::{IgnoredBecause, PrecedenceNote};
 use crate::launch::resolve::TypedRow;
 use crate::launch::{LaunchCommand, LaunchError, LaunchRequest};
+use std::path::{Path, PathBuf};
 
 /// The option vLLM reads its context from, and the adapter's default for it.
 const CONTEXT_FLAG: &str = "--max-model-len";
@@ -239,16 +244,28 @@ fn tool_parser(model: &ModelConfig) -> Option<&'static str> {
 }
 
 /// Turns on vLLM's tool calling for a model family it has a parser for, unless the row or the
-/// request already says anything about it.
-fn push_tool_calling(args: &mut Vec<String>, sources: [&[String]; 2], model: &ModelConfig) {
+/// request already says anything about it, or the parser needs a token the tokenizer of the model
+/// folder `served` certainly lacks (`vllm_tools`): vLLM would stop at its start with it.
+fn push_tool_calling(
+    args: &mut Vec<String>,
+    sources: [&[String]; 2],
+    model: &ModelConfig,
+    served: &Path,
+) {
     if is_set(sources, "--enable-auto-tool-choice") || is_set(sources, "--tool-call-parser") {
         return;
     }
-    if let Some(parser) = tool_parser(model) {
-        args.push("--enable-auto-tool-choice".to_owned());
-        args.push("--tool-call-parser".to_owned());
-        args.push(parser.to_owned());
+    let Some(parser) = tool_parser(model) else {
+        return;
+    };
+    if vllm_tools::needed_token(parser)
+        .is_some_and(|token| vllm_tools::lacks_token(served, sources, token))
+    {
+        return;
     }
+    args.push("--enable-auto-tool-choice".to_owned());
+    args.push("--tool-call-parser".to_owned());
+    args.push(parser.to_owned());
 }
 
 fn build_command(
@@ -269,6 +286,10 @@ fn build_command(
         .or_else(|| model.model_ref.clone())
         .unwrap_or_else(|| model_dir.join(&model.file).display().to_string());
     let sources = [model.args.as_slice(), request.extra_args.as_slice()];
+    let served = PathBuf::from(&model_ref);
+    if let Some(refused) = vllm_tools::refusal(&served, sources[0], sources[1]) {
+        return Err(refused);
+    }
     let mut args = vec!["serve".to_string(), model_ref];
     push_default_option(&mut args, sources, "--host", "127.0.0.1");
     push_default_option(&mut args, sources, "--port", port.to_string());
@@ -283,7 +304,7 @@ fn build_command(
         );
     }
     push_default_option(&mut args, sources, CONTEXT_FLAG, context.to_string());
-    push_tool_calling(&mut args, sources, model);
+    push_tool_calling(&mut args, sources, model, &served);
     args.extend(typed.args.iter().cloned());
     args.extend(model.args.clone());
     args.extend(request.extra_args.clone());

@@ -30,6 +30,17 @@ describe('the words of a refused preview', () => {
     });
     expect(wordsOfPreviewFailure(removed, de)).toBe('`--no-mmap` gibt es in der Engine nicht mehr, sie würde damit nicht starten. Stattdessen `--load-mode none` verwenden.');
     expect(wordsOfPreviewFailure(removed, createI18n('en'))).toBe('The engine no longer has `--no-mmap` and would not start with it. Use `--load-mode none` instead.');
+    // A vLLM tool-call parser the model's tokenizer cannot serve names the token it needs.
+    const parser = new IbError('refused', 'model tiny: model option `--tool-call-parser mistral` needs the token `[TOOL_CALLS]`, …', 'raw_tool_parser_token', {
+      option: '--tool-call-parser mistral',
+      value: '[TOOL_CALLS]',
+    });
+    expect(wordsOfPreviewFailure(parser, de)).toBe(
+      'Mit `--tool-call-parser mistral` würde vLLM nicht starten: Der Parser braucht das Token `[TOOL_CALLS]`, das der Tokenizer dieses Modells nicht hat. Die Option entfernen oder einen Parser angeben, der zu diesem Modell passt.',
+    );
+    expect(wordsOfPreviewFailure(parser, createI18n('en'))).toBe(
+      'vLLM would not start with `--tool-call-parser mistral`: the parser needs the token `[TOOL_CALLS]`, which this model’s tokenizer does not have. Remove the option, or name a parser that suits this model.',
+    );
   });
 
   it('passes an engine’s words and any other refusal on as they came', () => {

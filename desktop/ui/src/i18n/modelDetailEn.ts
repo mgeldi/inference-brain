@@ -141,6 +141,7 @@ export const modelDetail = {
     raw_unknown_option: 'The installed engine does not know `{option}` and would not start with it. Check the spelling or remove it.',
     raw_unsupported_option: '`{option}` is refused: Inference Brain does not pass this option to the engine. Remove it from the raw arguments.',
     raw_removed_option: 'The engine no longer has `{option}` and would not start with it. Use `{value}` instead.',
+    raw_tool_parser_token: 'vLLM would not start with `{option}`: the parser needs the token `{value}`, which this model’s tokenizer does not have. Remove the option, or name a parser that suits this model.',
     raw_needs_value: '`{option}` needs a value.',
     raw_invalid_value: '`{option}` does not take the value `{value}`.',
   },

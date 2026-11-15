@@ -142,6 +142,7 @@ export const modelDetailDe: Catalog['modelDetail'] = {
     raw_unknown_option: '`{option}` kennt die installierte Engine nicht und würde damit nicht starten. Schreibweise prüfen oder entfernen.',
     raw_unsupported_option: '`{option}` geht nicht: Inference Brain gibt diese Option an die Engine nicht weiter. Aus den Rohargumenten entfernen.',
     raw_removed_option: '`{option}` gibt es in der Engine nicht mehr, sie würde damit nicht starten. Stattdessen `{value}` verwenden.',
+    raw_tool_parser_token: 'Mit `{option}` würde vLLM nicht starten: Der Parser braucht das Token `{value}`, das der Tokenizer dieses Modells nicht hat. Die Option entfernen oder einen Parser angeben, der zu diesem Modell passt.',
     raw_needs_value: '`{option}` braucht einen Wert.',
     raw_invalid_value: '`{option}` nimmt den Wert `{value}` nicht an.',
   },

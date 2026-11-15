@@ -81,6 +81,16 @@ pub(crate) enum LaunchError {
         name: String,
         instead: &'static str,
     },
+    /// A vLLM tool-call parser that needs a token the model folder's tokenizer does not have:
+    /// vLLM builds the parser at its start and stops there (`backends::vllm_tools`).
+    #[error(
+        "{origin} option `--tool-call-parser {parser}` needs the token `{token}`, which this model's tokenizer does not have; vLLM would stop at its start"
+    )]
+    ToolParserToken {
+        origin: ArgSource,
+        parser: String,
+        token: &'static str,
+    },
     /// A start argument that sets a field the engine reads on the request (R-13). The value is the
     /// client's to send with each request; a launch that fixes it answers every request with one
     /// client's number, so the adapter refuses it in the row, the preset and the request.
@@ -329,6 +339,14 @@ mod tests {
                     instead: "--load-mode none",
                 },
                 "model option `--no-mmap` was removed from llama.cpp: use `--load-mode none` instead",
+            ),
+            (
+                LaunchError::ToolParserToken {
+                    origin: ArgSource::Request,
+                    parser: text("llama3_json"),
+                    token: "<|python_tag|>",
+                },
+                "request option `--tool-call-parser llama3_json` needs the token `<|python_tag|>`, which this model's tokenizer does not have; vLLM would stop at its start",
             ),
             (
                 LaunchError::RequestFieldArgument {
