@@ -88,6 +88,11 @@ filled in with your address and model, ready to copy, in the Simple view too.
   generously.
 - **What works beyond chat depends on the engine.** Chat completions work with every engine. Tool
   calling, images and other routes depend on the engine and the model.
+- **An image needs a model that reads images.** Whether a model does is `vision` in the model list:
+  `true` for a model that reads images, `false` for one that does not, and `null` where the engine
+  decides by the model. An image sent to a model with `false` is not forwarded: Inference Brain
+  answers it with an error of its own, and no other model is started for it. See
+  [an app sends an image and gets an error](troubleshooting.md#an-app-sends-an-image-and-gets-an-error).
 - **Only this PC.** By default only programs on this PC reach the address. Reaching it from other
   devices on your network is an expert setting (Settings, "Connection", "Reachable from the home
   network" says how it is set).

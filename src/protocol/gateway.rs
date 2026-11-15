@@ -39,6 +39,10 @@ pub(crate) enum GatewayCode {
     /// asks for — the name routes, the mode does not (R-7). Asking again changes nothing: the
     /// pair is the catalog's, and it is not a state of the launch.
     ModeNotApplied,
+    /// 400: the request carries a picture, and the model it is routed to runs without a picture
+    /// reader, or its engine reads none. Asking again with the picture changes nothing; the port
+    /// forwards nothing and starts no switch for it.
+    VisionUnavailable,
     /// 400: the body names a model more than once at its top level.
     DuplicateModelKey,
     /// 400: the top level of the body could not be read, so the port has no name to route.
@@ -162,6 +166,7 @@ impl GatewayCode {
         Self::ModelNotFound,
         Self::ModelNotServed,
         Self::ModeNotApplied,
+        Self::VisionUnavailable,
         Self::DuplicateModelKey,
         Self::MalformedJson,
         Self::IdentityMismatch,
@@ -213,6 +218,7 @@ impl GatewayCode {
             Self::ModelNotFound => "model_not_found",
             Self::ModelNotServed => "model_not_served",
             Self::ModeNotApplied => "mode_not_applied",
+            Self::VisionUnavailable => "vision_unavailable",
             Self::DuplicateModelKey => "duplicate_model_key",
             Self::MalformedJson => "malformed_json",
             Self::IdentityMismatch => "identity_mismatch",
@@ -274,6 +280,7 @@ impl FromStr for GatewayCode {
             "model_not_found" => Self::ModelNotFound,
             "model_not_served" => Self::ModelNotServed,
             "mode_not_applied" => Self::ModeNotApplied,
+            "vision_unavailable" => Self::VisionUnavailable,
             "duplicate_model_key" => Self::DuplicateModelKey,
             "malformed_json" => Self::MalformedJson,
             "identity_mismatch" => Self::IdentityMismatch,

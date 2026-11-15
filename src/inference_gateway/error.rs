@@ -205,6 +205,10 @@ pub(crate) enum GatewayError {
     /// hold a message without a known role; an engine would answer it with invented text.
     #[error("{0}")]
     InvalidMessages(&'static str),
+    /// 400 `vision_unavailable`: the request carries a picture, and the model it is routed to
+    /// reads none. The name is the catalog's key, never the client's text.
+    #[error("{}", no_vision(.model, *.why))]
+    VisionUnavailable { model: String, why: NoVision },
     /// 502: the answer of a routed request names a model other than the one the gateway routed it
     /// to, so what served it is not what the client was told it would.
     #[error("the backend answered as {answered}, not the routed model {routed}")]
@@ -230,6 +234,29 @@ pub(crate) enum GatewayError {
     /// 502: the request to the backend failed for any other reason.
     #[error("backend request failed: {0}")]
     BackendRequest(hyper::Error),
+}
+
+/// Why a model reads no picture, which says what a client can do about it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum NoVision {
+    /// The engine can read pictures and this launch runs without its picture reader: the window
+    /// switches it on.
+    Off,
+    /// The engine reads no pictures.
+    Cannot,
+}
+
+/// The sentence of the 400 for a picture sent to a model that reads none. It names the catalog's
+/// key, the window's own label for the switch, and what to send instead.
+fn no_vision(model: &str, why: NoVision) -> String {
+    match why {
+        NoVision::Off => format!(
+            "{model} runs with images off, so it cannot read the image in this request. Switch on \"Understand images (Vision)\" on the model's page in Inference Brain, or send the request without the image."
+        ),
+        NoVision::Cannot => format!(
+            "{model} does not read images. Send the request without the image, or use a model whose entry in GET /v1/models says \"vision\": true."
+        ),
+    }
 }
 
 /// The sentence of the 409 for a name the catalog has: the model this port answers for when it
@@ -283,7 +310,8 @@ impl GatewayError {
             | Self::InvalidTarget(_)
             | Self::DuplicateModelKey
             | Self::MalformedBody
-            | Self::InvalidMessages(_) => 400,
+            | Self::InvalidMessages(_)
+            | Self::VisionUnavailable { .. } => 400,
             Self::ClientDisconnected => 499,
             Self::QueueTimedOut => 504,
             Self::UpstreamStopped
@@ -316,6 +344,7 @@ impl GatewayError {
             Self::DuplicateModelKey => GatewayCode::DuplicateModelKey,
             Self::MalformedBody => GatewayCode::MalformedJson,
             Self::InvalidMessages(_) => GatewayCode::InvalidRequest,
+            Self::VisionUnavailable { .. } => GatewayCode::VisionUnavailable,
             Self::IdentityMismatch { .. } => GatewayCode::IdentityMismatch,
             Self::Conflict(_) => GatewayCode::Conflict,
             Self::Unavailable(_) => GatewayCode::Unavailable,

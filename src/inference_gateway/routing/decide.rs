@@ -8,9 +8,11 @@
 //! made, so that no later step can echo more of it.
 
 use super::super::ProxyBody;
+use super::super::error::NoVision;
 use super::super::notices::Notices;
 use super::super::slots::{Demand, SlotPin};
 use super::scan::Scan;
+use super::vision::refuse_images;
 use super::{is_json, loaded, within_cap};
 use crate::config::GatewayRouting;
 use crate::protocol::routing::{RoutingModel, RoutingView, SwitchTarget};
@@ -103,6 +105,10 @@ pub(super) enum Decision {
     /// A chat completion whose `messages` an engine would answer with invented text: 400
     /// `invalid_request` with the sentence that says why.
     InvalidMessages(&'static str),
+    /// The request carries a picture, and the model it would be forwarded or switched to states
+    /// that it reads none: 400 `vision_unavailable`, naming the catalog's key. Nothing is
+    /// forwarded and no switch is started for it (`routing::vision`).
+    VisionUnavailable { model: String, why: NoVision },
     /// The view has no rows: a gateway nobody has published to. The body goes to the launch as the
     /// client sent it.
     Unrouted,
@@ -120,16 +126,19 @@ pub(super) fn decide(
     wake: Option<&str>,
     routing: GatewayRouting,
 ) -> Decision {
-    if routing == GatewayRouting::Loaded {
-        return loaded::decide(view, scan, wake);
-    }
-    match (routing, table(view, scan, wake)) {
-        (GatewayRouting::Fixed, Decision::Switch { key, .. }) => Decision::NotServed {
-            name: key,
-            served: view.answering(wake).map(|answers| answers.key.clone()),
-        },
-        (_, decision) => decision,
-    }
+    let decision = if routing == GatewayRouting::Loaded {
+        loaded::decide(view, scan, wake)
+    } else {
+        match (routing, table(view, scan, wake)) {
+            (GatewayRouting::Fixed, Decision::Switch { key, .. }) => Decision::NotServed {
+                name: key,
+                served: view.answering(wake).map(|answers| answers.key.clone()),
+            },
+            (_, decision) => decision,
+        }
+    };
+    // Whichever table decided, a picture is not sent to a model that reads none.
+    refuse_images(view, scan, decision)
 }
 
 /// The rows of the table that read no name: a body that cannot be read, a body that names a model

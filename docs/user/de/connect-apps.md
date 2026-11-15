@@ -92,6 +92,12 @@ schon in der Ansicht „Einfach“.
   Zeitgrenze der App großzügig einstellen.
 - **Was über den Chat hinaus geht, hängt von der Engine ab.** Chat-Anfragen funktionieren mit jeder
   Engine. Werkzeugaufrufe (Tool Calling), Bilder und weitere Routen hängen von Engine und Modell ab.
+- **Ein Bild braucht ein Modell, das Bilder liest.** Ob ein Modell das tut, steht als `vision` in der
+  Modellliste: `true` bei einem Modell, das Bilder liest, `false` bei einem, das sie nicht liest, und
+  `null`, wo die Engine anhand des Modells entscheidet. Ein Bild an ein Modell mit `false` wird nicht
+  weitergeleitet: Inference Brain beantwortet es mit einem eigenen Fehler, und dafür wird kein anderes
+  Modell gestartet. Siehe
+  [Eine App schickt ein Bild und bekommt einen Fehler](troubleshooting.md#eine-app-schickt-ein-bild-und-bekommt-einen-fehler).
 - **Nur dieser PC.** Standardmäßig erreichen nur Programme auf diesem PC die Adresse. Erreichbarkeit
   von anderen Geräten im Netz ist eine Experten-Einstellung (Einstellungen, „Verbindung“, „Im
   Heimnetz erreichbar“ sagt, wie sie gesetzt ist).

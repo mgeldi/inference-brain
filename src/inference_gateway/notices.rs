@@ -33,11 +33,22 @@ pub(super) fn record_gateway_event(
     severity: EventSeverity,
     message: String,
 ) {
+    record_event(events, None, kind, severity, message);
+}
+
+/// [`record_gateway_event`] for an event about one model, whose key it carries.
+fn record_event(
+    events: &Mutex<EventLog>,
+    model: Option<String>,
+    kind: EventKind,
+    severity: EventSeverity,
+    message: String,
+) {
     events.lock_recover().record(EventRecord {
         kind,
         severity,
         message,
-        model: None,
+        model,
         pid: None,
         duration_ms: None,
         preflight_facts: None,
@@ -112,6 +123,26 @@ impl Notices {
         let admitted = self.throttle.lock_recover().admit(kind, Instant::now());
         if admitted {
             record_gateway_event(&self.events, kind, severity, message);
+        }
+    }
+
+    /// [`Self::report`] for a notice about one model: the event carries the model's key.
+    pub(super) fn report_about(
+        &self,
+        model: &str,
+        kind: EventKind,
+        severity: EventSeverity,
+        message: String,
+    ) {
+        let admitted = self.throttle.lock_recover().admit(kind, Instant::now());
+        if admitted {
+            record_event(
+                &self.events,
+                Some(model.to_owned()),
+                kind,
+                severity,
+                message,
+            );
         }
     }
 

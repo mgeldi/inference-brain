@@ -124,6 +124,30 @@ graphics card ran out of memory (see [a model does not fit](#a-model-does-not-fi
 "An app was turned away: it sent no valid key" in "Recent": the app's key is wrong or old. Copy the
 key again from Start and enter it in the app. After "Generate new …" every app needs the new key.
 
+## An app sends an image and gets an error
+
+The app shows this sentence, or a shorter message that carries it:
+
+> … runs with images off, so it cannot read the image in this request. Switch on "Understand
+> images (Vision)" on the model's page in Inference Brain, or send the request without the image.
+
+The name at the start is the model the image was meant for. It runs without its picture reader, so
+Inference Brain refused the request before anything else happened: nothing was sent to the model
+and no other model was started. Activity lists the refusal. To let the model read images:
+
+1. Open the model's [page](model-page.md) (Models, then the model) and switch on **"Understand
+   images (Vision)"**.
+2. Press **"Apply and restart"** (**"Save"** if the model is not running). The picture reader needs
+   extra GPU memory; the page says how much.
+3. Send the image again.
+
+Or send the request without the image.
+
+If the sentence says "… does not read images. Send the request without the image, or use a model
+whose entry in GET /v1/models says "vision": true.", the model or its engine cannot read images, and
+there is no switch for it. Choose a model that can: Models tags the models that read images with
+"Images", and an app that reads the model list finds `"vision": true` on them.
+
 ## An engine does not install
 
 The message names the cause and the next step, for example:

@@ -89,6 +89,17 @@ holds a message whose `role` is not `system`, `developer`, `user`, `assistant`, 
 `function` is refused with 400 `invalid_request`. A non-streamed answer is checked: if the engine
 names another model than the one routed to, you get 502 `identity_mismatch`.
 
+## Images
+
+A request that carries an image (a content part of `messages` or of `input` whose `type` is
+`image_url`, `image` or `input_image`) for a model whose entry says `"vision": false` is refused by
+the gateway before anything is forwarded or switched: 400 `vision_unavailable`, no `Retry-After`.
+The sentence names the model. Asking again with the image changes nothing, so do not retry it.
+Either send the request without the image, or name a model whose entry says `"vision": true`. When
+the model runs with images off, a person can switch on "Understand images (Vision)" on its page in
+Inference Brain; an agent cannot. An entry with `"vision": null` (the engine decides by the model)
+is sent the image as you wrote it, and its own answer is what you read.
+
 `usage` in a non-streamed answer is the engine's own object.
 
 ## Streaming
@@ -175,6 +186,7 @@ The answers that matter:
 | 503 | `slots_full` | 1 | Every slot runs and 64 requests already wait. Back off briefly. |
 | 504 | `queue_timeout` | none | Waited 1800 s. Something is wrong; report it. |
 | 401 | `not_authorised` | none | Wrong or missing key. Fix the configuration, not the retry. |
+| 400 | `vision_unavailable` | none | The request carries an image and the model reads none. Send it without the image, or to a model whose `vision` is `true`. |
 | 404 | `model_not_found` | none | Unknown name; `data` lists the valid ones. |
 | 409 | `model_not_served` | none | The catalog is set to `fixed` routing: name the loaded model or none. |
 | 409 | `lifecycle_owned` | none | You called `/load` or `/unload` on the port; use the control socket. |

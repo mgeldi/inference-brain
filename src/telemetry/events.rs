@@ -210,6 +210,10 @@ event_kinds! {
     /// A request came with a `Host` or an `Origin` that names no address of the port (
     /// BC-11): the shape of a DNS-rebinding attempt. Throttled like the token refusals.
     GatewayHostForbidden = "gateway_host_forbidden",
+    /// A request carried a picture to a model that runs without a picture reader, and the port
+    /// refused it (400 `vision_unavailable`). The event names the model; a client that can reach
+    /// the port can cause these, so it is throttled like the token refusals.
+    GatewayImageRefused = "gateway_image_refused",
     /// A request of the public port met a port that holds no token to check it against, because
     /// the keyring could not be read when the daemon started: every request is turned
     /// away, and this says so, throttled like the token refusals. Its own kind, so that a window

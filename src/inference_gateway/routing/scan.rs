@@ -1,11 +1,12 @@
-//! Reading a request body's own scalars — `model`, `stream`, `id_slot` — by a single top-level
-//! visit.
+//! Reading a request body's own scalars — `model`, `stream`, `id_slot` — and whether a picture
+//! rides in its `messages` or `input`, by a single top-level visit.
 //!
 //! Every other member of the object is read past and built into nothing, so a body of a million
-//! members costs its own bytes and no tree. The scan is pure over bytes: it takes no lock, runs
-//! on a blocking thread, and owns the byte span the splice writes the routed id over. Start at
-//! [`scan`]; [`names_a_model`] decides which bodies have a name to read out of them, and
-//! [`Field`], [`Scalars`] and [`SlotNumber`] are the visitors that read one member each.
+//! members costs its own bytes and no tree, and the bytes of a picture are read past the same way.
+//! The scan is pure over bytes: it takes no lock, runs on a blocking thread, and owns the byte
+//! span the splice writes the routed id over. Start at [`scan`]; [`names_a_model`] decides which
+//! bodies have a name to read out of them, and [`Field`], [`Scalars`] and [`SlotNumber`] are the
+//! visitors that read one member each.
 
 use super::super::slots::SlotPin;
 use super::messages::MessagesValue;
@@ -52,6 +53,10 @@ pub(in crate::inference_gateway) struct Scan {
     /// What the body's `messages` member is: the chat route refuses a list that is
     /// empty, is not a list, or holds a message without a known role.
     pub(in crate::inference_gateway) messages: MessagesCheck,
+    /// Whether a content part of the body's `messages` or `input` is a picture (`messages.rs`
+    /// says which `type` words are). The routing table refuses such a request for a model that
+    /// reads none, and forwards every other as the client sent it.
+    pub(in crate::inference_gateway) images: bool,
     /// The top level could not be read: the body is not a JSON object, is nested deeper than the
     /// reader goes, or breaks part-way through. The gateway refuses such a body, and does not
     /// answer for a model it could not read out of it. Only a body the port reads a name out of is
@@ -181,7 +186,8 @@ impl<'de> Visitor<'de> for Scalars {
     }
 }
 
-/// The value of the `model` member, read for its text (and a message's `role`, by `messages`).
+/// The value of the `model` member, read for its text (and a message's `role` and a content part's
+/// `type`, by `messages`).
 pub(super) struct ModelValue(Scalar);
 
 impl ModelValue {
@@ -299,6 +305,7 @@ enum Field {
     Stream,
     Slot,
     Messages,
+    Input,
     Other,
 }
 
@@ -318,6 +325,7 @@ impl<'de> Visitor<'de> for Fields {
             "stream" => Field::Stream,
             "id_slot" => Field::Slot,
             "messages" => Field::Messages,
+            "input" => Field::Input,
             _ => Field::Other,
         })
     }
@@ -351,7 +359,13 @@ impl<'de> Visitor<'de> for ScanVisitor {
                 }
                 Field::Stream => scan.stream = map.next_value::<TruthValue>()?.0.boolean(),
                 Field::Slot => scan.slot = map.next_value::<SlotValue>()?.0,
-                Field::Messages => scan.messages = map.next_value::<MessagesValue>()?.0,
+                Field::Messages => {
+                    let messages = map.next_value::<MessagesValue>()?;
+                    scan.messages = messages.check;
+                    scan.images |= messages.images;
+                }
+                // The responses route's `input`: read for its pictures only.
+                Field::Input => scan.images |= map.next_value::<MessagesValue>()?.images,
                 // Every other member: read past, and built into nothing.
                 Field::Other => {
                     map.next_value::<IgnoredAny>()?;

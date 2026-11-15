@@ -18,8 +18,9 @@
 //! life of the gateway.
 //!
 //! From a view that has rows, a request is routed: [`scan`] reads the top level of the body the
-//! gateway owns (`model`, `stream`, `id_slot`) and reads every other member's value past without
-//! building it, and [`route`] applies the table of `docs/control-api.md` to what it read. The
+//! gateway owns (`model`, `stream`, `id_slot`, and whether a picture rides in `messages` or
+//! `input`) and reads every other member's value past without building it, and [`route`] applies
+//! the table of `docs/control-api.md` to what it read. The
 //! `id_slot` is read as the three shapes the ledger acts on, and the number the ledger
 //! chose is written into the body by `pinning`, not here. The scan
 //! is for a body that is JSON: one its `Content-Type` declares — `application/json`, or any
@@ -89,6 +90,12 @@
 //! A gateway whose view has no rows routes nothing: it forwards the body as it came, which is what
 //! it did before routing existed.
 //!
+//! A request that carries a picture to the model the table would forward it to, or switch to, is a
+//! 400 `vision_unavailable` when that model's row states it reads none: the refusal is the last
+//! step of the decision (`routing/vision.rs`), written before anything is forwarded, fenced or
+//! switched, and only a row that says `vision: false` is refused. A request the table refuses
+//! itself keeps its own answer.
+//!
 //! A routable name this port does not answer for is the switch (R-6): the port has one model,
 //! and a request naming another asks the host to move that one model out and the named one in.
 //! The switch is a fenced lifecycle mutation and never a per-request event, and it is **fence
@@ -141,9 +148,11 @@
 //! model this port answers for serves any name, and nothing is switched, fenced or refused for it.
 //!
 //! The module splits by concern: `routing/view_cache.rs` is the cache of the view and its
-//! publish and refresh, `routing/scan.rs` the reading of the body's scalars, `routing/decide.rs`
-//! the decision table, `routing/loaded.rs` the table of a `loaded` port, and this file the flow of
-//! one routed request — the plan, the splice, the ticket, the turn and the answer.
+//! publish and refresh, `routing/scan.rs` the reading of the body's scalars (`routing/messages.rs`
+//! the part of it that reads `messages` and `input`), `routing/decide.rs` the decision table,
+//! `routing/loaded.rs` the table of a `loaded` port, `routing/vision.rs` the refusal of a picture
+//! for a model that reads none, and this file the flow of one routed request — the plan, the
+//! splice, the ticket, the turn and the answer.
 
 #[cfg(test)]
 mod admit_tests;
@@ -158,6 +167,7 @@ mod loaded_tests;
 mod messages;
 mod scan;
 mod view_cache;
+mod vision;
 mod wake_backoff;
 
 pub(super) use self::decide::Served;
@@ -399,6 +409,9 @@ fn decided(
         Decision::DuplicateName => Err(GatewayError::DuplicateModelKey),
         Decision::Malformed => Err(GatewayError::MalformedBody),
         Decision::InvalidMessages(why) => Err(GatewayError::InvalidMessages(why)),
+        Decision::VisionUnavailable { model, why } => {
+            Err(vision::refuse(state.context, &model, why))
+        }
         Decision::Forward {
             key,
             id,

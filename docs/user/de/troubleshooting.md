@@ -137,6 +137,31 @@ wählen), oder der Grafikkarte ging der Speicher aus (siehe
 falsch oder alt. Den Schlüssel auf „Start“ neu kopieren und in der App eintragen. Nach „Neu
 erzeugen …“ braucht jede App den neuen Schlüssel.
 
+## Eine App schickt ein Bild und bekommt einen Fehler
+
+Die App zeigt diesen (englischen) Satz oder eine kürzere Meldung, die ihn enthält:
+
+> … runs with images off, so it cannot read the image in this request. Switch on "Understand
+> images (Vision)" on the model's page in Inference Brain, or send the request without the image.
+
+Der Name am Anfang ist das Modell, für das das Bild gedacht war. Es läuft ohne seinen Bildleser;
+Inference Brain hat die Anfrage deshalb abgewiesen, bevor etwas anderes geschah: Nichts wurde an das
+Modell geschickt, und kein anderes Modell wurde gestartet. „Aktivität“ listet die Abweisung auf. Damit
+das Modell Bilder lesen kann:
+
+1. Die [Seite des Modells](model-page.md) öffnen (Modelle, dann das Modell) und **„Bilder verstehen
+   (Vision)“** einschalten.
+2. **„Übernehmen und neu starten“** drücken (**„Speichern“**, wenn das Modell nicht läuft). Der
+   Bildleser braucht zusätzlichen GPU-Speicher; die Seite sagt, wie viel.
+3. Das Bild erneut senden.
+
+Oder die Anfrage ohne das Bild senden.
+
+Lautet der Satz „… does not read images. Send the request without the image, or use a model whose
+entry in GET /v1/models says "vision": true.“, kann das Modell oder seine Engine keine Bilder lesen,
+und es gibt dafür keinen Schalter. Ein Modell wählen, das es kann: „Modelle“ kennzeichnet Modelle, die
+Bilder lesen, mit „Bilder“, und eine App, die die Modellliste liest, findet bei ihnen `"vision": true`.
+
 ## Eine Engine lässt sich nicht installieren
 
 Die Meldung nennt Ursache und nächsten Schritt, zum Beispiel:
