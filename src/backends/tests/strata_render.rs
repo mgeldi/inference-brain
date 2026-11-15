@@ -1137,3 +1137,44 @@ fn a_split_model_gets_the_shard_that_holds_its_table_and_only_that_one() {
         "{error:?}"
     );
 }
+
+#[test]
+fn a_row_without_a_reserve_launches_with_the_setups_floor_and_a_stated_one_wins() {
+    // N2 of build A's acceptance, Strata's side: a row of an older build or a hand-written one
+    // names no `--vram-reserve-mib`, and the launch left the card to the engine.
+    let root = TempDir::new("strata-least-reserve");
+    let mut config = strata_config(&root);
+    let model = model_mut(&mut config, STRATA_KEY);
+    let mut bare = Vec::new();
+    let mut words = model.args.iter();
+    while let Some(word) = words.next() {
+        match word.as_str() {
+            "--vram-reserve-mib" | "--image-max-tokens" => {
+                words.next();
+            }
+            "--vision" => {}
+            _ => bare.push(word.clone()),
+        }
+    }
+    model.args = bare;
+    model.mmproj = None;
+    let command = launch(&config, STRATA_KEY, "balanced", &[]);
+    assert_eq!(count_of(&command, "--vram-reserve-mib"), 1);
+    assert_eq!(value_of(&command, "--vram-reserve-mib"), Some("2717"));
+    assert_eq!(
+        command
+            .env
+            .iter()
+            .find(|(name, _)| name == "STRATA_PLE_AUTO_RAM"),
+        Some(&("STRATA_PLE_AUTO_RAM".to_owned(), "0".to_owned()))
+    );
+
+    let stated = launch(
+        &config,
+        STRATA_KEY,
+        "balanced",
+        &["--vram-reserve-mib", "1500"],
+    );
+    assert_eq!(count_of(&stated, "--vram-reserve-mib"), 1);
+    assert_eq!(value_of(&stated, "--vram-reserve-mib"), Some("1500"));
+}

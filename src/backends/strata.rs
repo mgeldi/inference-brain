@@ -10,7 +10,9 @@
 //! without it, a split model whose table is in a later shard gets that shard (`strata_ple`).
 //! `--ple-file` and `--embd-file` come as a pair for separate tables. `--vision` needs the
 //! row's projector, `--image-max-tokens` and `--vram-reserve-mib`. `--expert-profile-kind` and the
-//! vision paths the adapter adds come before the policy.
+//! vision paths the adapter adds come before the policy. A launch whose sources state no
+//! `--vram-reserve-mib` ends with the setup's floor of 2717 MiB (`least_reserve`), and every launch
+//! keeps the per-layer table off the RAM (`STRATA_PLE_AUTO_RAM=0`, `strata_ple`).
 //!
 //! With the prompt cache enabled it adds the slot save path and a per-model expert-profile save
 //! file. It leaves the engine's kernel switches (`STRATA_SM120_PERF` and six more) to the engine,
@@ -20,6 +22,7 @@
 
 use crate::backend_kind::BackendKind;
 use crate::backend_kind::engine::EngineSpec;
+use crate::backend_kind::fit_rules::STRATA_LAUNCH_RESERVE_MIB;
 use crate::backend_kind::strata_knobs::{ENGINE_BUILD_PATH, ENGINE_BUILD_POINTER};
 use crate::backends::adapter::{
     EngineAdapter, PassedOn, RenderInput, ResolveInput, typed_passed_on,
@@ -137,6 +140,7 @@ fn build_command(
         policy,
         values.get("--mtp").copied(),
     ));
+    args.extend(least_reserve(&values));
     assemble_command(
         config,
         model,
@@ -147,6 +151,18 @@ fn build_command(
             env: environment(model),
         },
     )
+}
+
+/// `--vram-reserve-mib` at the setup's floor ([`STRATA_LAUNCH_RESERVE_MIB`]) for a launch whose
+/// sources state no reserve: the setup and the add of an own file write one into the row, but a
+/// row of an older build, a hand-written row and an own file added while the card was unknown
+/// carry none and left the card to the engine. A reserve any source states is its own.
+fn least_reserve(values: &BTreeMap<&str, &str>) -> Vec<String> {
+    const RESERVE: &str = "--vram-reserve-mib";
+    if values.contains_key(RESERVE) {
+        return Vec::new();
+    }
+    vec![RESERVE.to_owned(), STRATA_LAUNCH_RESERVE_MIB.to_string()]
 }
 
 /// The options that open the command: the adapter source, the runtime and the model, the

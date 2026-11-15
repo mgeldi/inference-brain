@@ -14,8 +14,8 @@
 //! knob of this engine. `None` for a field names **this engine has no such flag**: the question
 //! is not asked and the placement that flag would have stated is the engine's documented one.
 //! An absent flag on an engine that names one is a real state of a real row
-//! (`backends::strata` writes no placement flag of its own) and the rule for it is `unknown`,
-//! never a guess.
+//! (`backends::strata` writes no placement flag of its own but the reserve, which the rule names
+//! as `default_reserve_mib`) and the rule for it is `unknown`, never a guess.
 //!
 //! **Where each rule comes from.** Every placement below is read off the engine's own help, and
 //! the quotes sit beside the constant that reads them. The engines' versions are the ones the
@@ -116,6 +116,12 @@ pub(crate) struct PackRule {
 /// card's free memory. The constant stays just below the smallest gap, so the need never reads
 /// higher than what was measured.
 pub(crate) const STRATA_ENGINE_HOST_MIB: u64 = 2_400;
+
+/// The least `--vram-reserve-mib` a Strata launch leaves on the card, MiB: the setup's floor
+/// (`launcher::fit::screen_reserve::LAUNCH_RESERVE_MIN_MIB` is this value) and what `backends::strata`
+/// adds to a launch whose sources state no reserve (a row of an older build, a hand-written row, an
+/// own file added while the card was unknown), so the fit counts it for such a row.
+pub(crate) const STRATA_LAUNCH_RESERVE_MIB: u64 = 2_717;
 
 /// The engine that takes a share of the card and lives inside it (vLLM). The flags are no knob
 /// of the engine — the adapter passes the row's arguments through — so they are read off the
@@ -229,7 +235,7 @@ const PACK_STRATA: PackRule = PackRule {
     expert_cache: Some(KnobField::new(Knob::Placement, "expert_cache")),
     kv_resident: Some(KnobField::new(Knob::Kv, "resident_tokens")),
     reserve: KnobField::new(Knob::Placement, "vram_reserve_mib"),
-    default_reserve_mib: None,
+    default_reserve_mib: Some(STRATA_LAUNCH_RESERVE_MIB),
     experts: ExpertsRule::Arena {
         opt_out: &MAPPED_STRATA,
     },

@@ -12,6 +12,10 @@
 //! (`edge0-strata/edge0/models/edge0-145b.json`) keeps its own speculative decoding, KV type and
 //! pack arguments; `serve` refuses a `--strata-arg` that repeats one of them before anything starts.
 //!
+//! Every launch carries the settings that keep a full card steady (`steady_defaults`): `du=q8`,
+//! `ple-io=direct` and a 4096 MiB reserve, each unless a source states it (the row wins). They
+//! were the released model's row arguments alone, so a row made from an own folder ran without them.
+//!
 //! The options the adapter owns (`RESERVED_OPTIONS`) are refused in all three sources; so is
 //! `--api-key-file`, which only a listener beyond the loopback needs. Before a start the launcher
 //! asks `edge0-infer inspect --json` whether the folder is complete for the launch's options
@@ -20,6 +24,7 @@
 //! Start at `build_command`.
 
 use crate::backend_kind::BackendKind;
+use crate::backend_kind::edge0::FIT_EDGE0;
 use crate::backend_kind::engine::EngineSpec;
 use crate::backends::adapter::{
     EngineAdapter, PassedOn, RenderInput, ResolveInput, typed_passed_on,
@@ -30,7 +35,7 @@ use crate::backends::common::{
 };
 use crate::backends::program::{Hosting, ProgramSpec, RuntimeDir, VersionFile, VersionRead};
 use crate::config::{Config, ModelConfig};
-use crate::launch::argv::matches_option;
+use crate::launch::argv::{self, matches_option};
 use crate::launch::resolve::TypedRow;
 use crate::launch::{LaunchCommand, LaunchError, LaunchRequest};
 
@@ -105,6 +110,47 @@ impl EngineAdapter for Edge0Adapter {
     }
 }
 
+/// The model options of every launch whose sources do not state the key: the D/U projections in
+/// Q8 (upstream's default, stated) and the per-layer table read from the disk, never locked in RAM.
+const STEADY_OPTIONS: [(&str, &str); 2] = [("du", "du=q8"), ("ple-io", "ple-io=direct")];
+
+/// The card memory every launch leaves free unless a source states a reserve, MiB: at 2717 MiB the
+/// engine still filled an RTX 5090 to 97.1 % while it answered (31.7 of 31.8 GiB, 2026-11-14), and
+/// 4096 cost no measured speed. The released model's row states the same.
+const EDGE0_RESERVE_MIB: u64 = 4_096;
+
+/// The settings that keep a full card steady, for a launch whose sources do not state them
+/// ([`STEADY_OPTIONS`] and the reserve of [`EDGE0_RESERVE_MIB`] as a `--strata-arg` pair). A key or
+/// a reserve any source states is left to that source.
+fn steady_defaults(sources: [&[String]; 3]) -> Vec<String> {
+    let rule = FIT_EDGE0;
+    let stated = |option: &str| -> Vec<String> {
+        sources
+            .iter()
+            .flat_map(|args| argv::option_occurrences(args, &[option]))
+            .filter_map(|(_, value)| value.map(str::to_owned))
+            .collect()
+    };
+    let options = stated(rule.model_options);
+    let mut args = Vec::new();
+    for (key, option) in STEADY_OPTIONS {
+        let named = options.iter().any(|word| {
+            word.split_once('=')
+                .is_some_and(|(stated, _)| stated == key)
+        });
+        if !named {
+            args.extend([rule.model_options.to_owned(), option.to_owned()]);
+        }
+    }
+    if !argv::has_option(&stated(rule.engine_word), rule.reserve_word) {
+        let reserve = EDGE0_RESERVE_MIB.to_string();
+        let words = [rule.engine_word, rule.reserve_word, rule.engine_word];
+        args.extend(words.map(str::to_owned));
+        args.push(reserve);
+    }
+    args
+}
+
 /// `--device cuda:<index>` when the host names a GPU and no source of the launch carries the option.
 fn host_device_args(config: &Config, sources: [&[String]; 3]) -> Vec<String> {
     let carried = sources
@@ -141,10 +187,9 @@ fn build_command(
         "--context".to_owned(),
         model.context.to_string(),
     ];
-    args.extend(host_device_args(
-        config,
-        [&model.args, preset_args, &request.extra_args],
-    ));
+    let sources = [&model.args[..], preset_args, &request.extra_args[..]];
+    args.extend(host_device_args(config, sources));
+    args.extend(steady_defaults(sources));
     args.extend(typed.args.iter().cloned());
     args.extend(model.args.iter().cloned());
     args.extend(preset_args.iter().cloned());

@@ -336,9 +336,11 @@ states `--ple-io ram` keeps it, and the model list then counts the table in syst
 `--vram-reserve-mib` is the device memory the engine leaves free. The setup writes the larger of
 2717 MiB and a twelfth of the card (2717 MiB on a 32607 MiB card, and on every smaller card) for
 the desktop and the browser: what they need does not shrink with the card, and a twelfth of a 24 GB
-card is 2047 MiB, the value that flickered on the 32 GB card. The engine spends about 600 MiB of its reserve once it has sized its cache, and a
+card is 2047 MiB, the value that flickered on the 32 GB card. A row that states none (a row of an
+older build, a hand-written row, an own file added while the card was unknown) launches with
+2717 MiB all the same: the adapter adds it, and the fit counts it. The engine spends about 600 MiB of its reserve once it has sized its cache, and a
 sixteenth (2037 MiB) left only 1.4 to 1.75 GiB free, too little for a desktop with a browser and
-chat apps open. Edge0's row states 4096 MiB: at 2717 its engine still filled the card to 97.1 % while
+chat apps open. Every Edge0 launch leaves 4096 MiB unless its row states a reserve: at 2717 its engine still filled the card to 97.1 % while
 it answered (31.7 of 31.8 GiB, RTX 5090, 2026-11-14), and 4096 cost no measured speed. The floor of the
 notice below stays the larger of 1024 MiB and a sixteenth. A row that states less still launches: the model screen judges it by the
 free memory the card has, and a row that fits carries a notice with both figures
@@ -436,7 +438,11 @@ The adapter writes `--model`, `--alias` (the row's served id, `edge0_145b` in th
 and `--context` (the row's context, which `serve` passes on as the engine's `--max-context`), and
 `--device cuda:<n>` from the host's `gpu` when no source names `--device`; these, `--api-key-file`
 and `--prefill-device` are refused in `args`, a preset and a request. Everything else is written
-as `edge0-infer` spells it and passed on in order:
+as `edge0-infer` spells it and passed on in order. Before the row's arguments the adapter writes
+the settings that keep a full card steady, each only when no source states it (the row wins):
+`--model-option du=q8`, `--model-option ple-io=direct` and `--strata-arg --vram-reserve-mib
+--strata-arg 4096`. In 0.1.0 only the released model's row stated them, so a row of an own folder
+ran without them.
 
 - `--model-option du=q8` or `du=q4`: the D/U projection file (Q8 is upstream's default on Linux and
   Windows);

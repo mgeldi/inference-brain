@@ -40,8 +40,10 @@ pub(crate) const LAUNCH_RESERVE_DIVISOR: u64 = 12;
 /// the first value that left the owner's screen steady (2026-11-14). What the desktop, the browser
 /// and the chat apps need does not shrink with the card, so a 24 GB card (a twelfth: 2047 MiB, the
 /// value that flickered) and a 16 GB card (1364 MiB) get this too; the maintainer decided it on
-/// 2026-11-14. Edge0's row states its own 4096 MiB.
-pub(crate) const LAUNCH_RESERVE_MIN_MIB: u64 = 2_717;
+/// 2026-11-14. Every Strata launch leaves at least this when its row states no reserve
+/// (`backends::strata`); every Edge0 launch leaves its own 4096 MiB (`backends::edge0`).
+pub(crate) const LAUNCH_RESERVE_MIN_MIB: u64 =
+    crate::backend_kind::fit_rules::STRATA_LAUNCH_RESERVE_MIB;
 
 /// The `--vram-reserve-mib` the setup writes for a card of `card_mib`: [`LAUNCH_RESERVE_MIN_MIB`],
 /// or a twelfth of the card when that is more. The engine spends about 600 MiB of its reserve once

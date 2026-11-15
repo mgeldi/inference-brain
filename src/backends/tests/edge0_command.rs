@@ -130,3 +130,60 @@ fn the_options_the_adapter_owns_are_refused_in_every_source() {
         "{error:?}"
     );
 }
+
+/// The value after the last `--strata-arg --vram-reserve-mib`, and the `--model-option` words.
+fn steady_settings(args: &[String]) -> (Option<String>, Vec<String>) {
+    let reserve = args
+        .windows(4)
+        .filter(|w| {
+            w[0] == "--strata-arg" && w[1] == "--vram-reserve-mib" && w[2] == "--strata-arg"
+        })
+        .map(|w| w[3].clone())
+        .last();
+    let options = args
+        .windows(2)
+        .filter(|w| w[0] == "--model-option")
+        .map(|w| w[1].clone())
+        .collect();
+    (reserve, options)
+}
+
+#[test]
+fn a_bare_row_launches_with_the_steady_settings_and_a_stated_one_wins() {
+    // N2 of build A's acceptance: an own Edge0 folder row (no arguments) launched without the
+    // reserve and the safe options the released model's row states.
+    let root = TempDir::new("edge0-steady");
+    let mut config = catalog(&root);
+    config.models[0].args = Vec::new();
+    let bare = build_command(&config, &request(KEY, "balanced", None, &[])).unwrap();
+    assert_eq!(
+        steady_settings(&bare.args),
+        (
+            Some("4096".to_owned()),
+            strings(&["du=q8", "ple-io=direct"])
+        )
+    );
+
+    // The row states the projections and the reserve: those are its own, the table is supplied.
+    config.models[0].args = strings(&[
+        "--model-option",
+        "du=q4",
+        "--strata-arg",
+        "--vram-reserve-mib",
+        "--strata-arg",
+        "3000",
+    ]);
+    let stated = build_command(&config, &request(KEY, "balanced", None, &[])).unwrap();
+    let (reserve, options) = steady_settings(&stated.args);
+    assert_eq!(reserve.as_deref(), Some("3000"));
+    assert_eq!(options, strings(&["ple-io=direct", "du=q4"]));
+
+    // A request that states the table keeps it; the row's own reserve stands.
+    let ram = build_command(
+        &config,
+        &request(KEY, "balanced", None, &["--model-option", "ple-io=ram"]),
+    )
+    .unwrap();
+    let (_, options) = steady_settings(&ram.args);
+    assert_eq!(options, strings(&["du=q4", "ple-io=ram"]));
+}
