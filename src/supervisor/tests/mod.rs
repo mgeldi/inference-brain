@@ -61,6 +61,7 @@ mod model_rows;
 mod override_scope;
 mod performance_hold;
 mod plan_profile;
+mod port_lingering;
 mod port_probe;
 mod pre_start_hook;
 mod preflight;

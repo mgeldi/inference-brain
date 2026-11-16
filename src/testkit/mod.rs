@@ -92,6 +92,18 @@
 //!   derived from the one it names (the gateway's backend port), the number must be known first:
 //!   that stays a `test_ports` draw, `reserve_port` or the claimed pair
 //!   `reserve_gateway_port_claimed(true)`.
+//! - `linger::linger_on(port, Reuse::{Unflagged, Address, Port})` leaves a loopback port the way a
+//!   stopped engine leaves it: nothing listens, a connection of the closed server side lingers for
+//!   the kernel's minute, and a bind with another reuse flag than the listener's meets
+//!   `AddrInUse` (Unix-only; the table is in the header of `supervisor/backend_port.rs`).
+//! - `claim_gateway_block(width)` (Unix-only) claims a slice of the pool and a block of `width`
+//!   consecutive backend ports in it, with the public ports they are derived from, for code under
+//!   test that **chooses** a port at run time (the supervisor's backend port, taken from the window
+//!   after the derived one when that lingers): no draw of any run hands out a port of the block,
+//!   and `None` means this host has no claim directory. `reserve_exact(port)` is the same for one
+//!   port, out of the pool: it is what a test supervisor's window asks when the test claimed no
+//!   block, `false` for a port another test drew or another process's slice holds, and a port it
+//!   claims is marked so no draw hands it out later.
 //! - `error_chain(&error)` is an error and then each of its sources, joined with `": "`, the way a
 //!   reporter that walks the chain prints it: a test that wants a message printed once counts it
 //!   in this text. It replaces a local loop over `source()`.
@@ -144,6 +156,8 @@ pub(crate) mod credentials;
 pub(crate) mod gguf;
 mod hang;
 mod http;
+#[cfg(unix)]
+pub(crate) mod linger;
 mod modes;
 #[cfg(unix)]
 mod plan;
@@ -157,6 +171,8 @@ mod wait;
 
 #[cfg(unix)]
 mod gates;
+#[cfg(unix)]
+mod linger_tests;
 #[cfg(unix)]
 mod ports_tests;
 #[cfg(unix)]
@@ -189,7 +205,7 @@ pub(crate) use modes::mode_launch_from_body;
 #[cfg(unix)]
 pub(crate) use plan::plan_of;
 #[cfg(unix)]
-pub(crate) use ports::{Bound, claim_pool_slice};
+pub(crate) use ports::{Bound, GatewayBlock, claim_gateway_block, claim_pool_slice, reserve_exact};
 #[cfg(unix)]
 pub(crate) use process::{is_running, leader_with_escapee, leader_with_worker};
 #[cfg(unix)]

@@ -41,6 +41,7 @@ use std::time::{Duration, Instant};
 
 #[cfg(test)]
 mod adopt_tests;
+mod backend_port;
 mod fence;
 #[cfg(test)]
 mod wire_tests;
@@ -174,6 +175,10 @@ struct State {
     /// (`park_after_failed_load`), not because a model that served went to sleep. Set by that park
     /// only; any start, readiness, other park or block clears it.
     parked_after_failure: bool,
+    /// The loopback port the engine of the launch listens on, when a launch has settled one
+    /// (`backend_port`). Set after every stop and read by every forward, a request without a permit
+    /// included, so `loading` and `block` leave it alone.
+    backend_port: Option<Port>,
 }
 
 #[derive(Clone)]
@@ -235,6 +240,7 @@ impl Hibernation {
                 ready_at: None,
                 conversation_kept: false,
                 parked_after_failure: false,
+                backend_port: None,
             })),
             clock,
         }

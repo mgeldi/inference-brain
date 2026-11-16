@@ -351,6 +351,12 @@ impl SleepState {
         self.hibernation.loading(target);
     }
 
+    /// The engine of the launch that is about to spawn listens on `port`: the gateway forwards
+    /// there from now on (see `hibernation::backend_port`).
+    pub(crate) fn serve_from(&self, port: Port) {
+        self.hibernation.serve_from(port);
+    }
+
     /// Parks `target` on a gate nothing has touched: the first request starts it as a wake does.
     pub(crate) fn park(&self, target: crate::hibernation::RememberedTarget) -> bool {
         self.hibernation.park(target)

@@ -15,6 +15,7 @@
 
 #[cfg(unix)]
 use super::SYNCHRONOUS_SAVE_WORDS;
+use super::backend_port::refuse_answered;
 use super::events::{EventSubject, LastEvent};
 use super::managed::{KeptSecrets, StartedModel};
 use super::process_logs::{LogWatcherContext, watch_child_output};
@@ -69,8 +70,8 @@ pub(super) struct SpawnedLaunch {
 /// often held only for a moment: a model that was just stopped, or a copy of a listening socket
 /// in a process another thread forked while the check below held its listener (the copy lives
 /// until that process execs). A port that is really taken stays taken for the whole wait.
-const PORT_PATIENCE: Duration = Duration::from_secs(1);
-const PORT_RECHECK: Duration = Duration::from_millis(5);
+pub(super) const PORT_PATIENCE: Duration = Duration::from_secs(1);
+pub(super) const PORT_RECHECK: Duration = Duration::from_millis(5);
 
 fn ensure_loopback_port_available(model: &str, port: Port) -> Result<(), SupervisorError> {
     ensure_loopback_port_available_within(model, port, PORT_PATIENCE)
@@ -284,8 +285,9 @@ impl Supervisor {
     }
 
     /// The launch pipeline: admit the plan, read its credentials unless the spawn does, bind the
-    /// gateway, stop what runs, prepare the launch, spawn the child and install it as the primary.
-    /// The plan is at `Built`.
+    /// gateway, stop what runs, settle the port the engine listens on
+    /// ([`Self::settle_backend_port`]), prepare the launch, spawn the child and install it as the
+    /// primary. The plan is at `Built`.
     ///
     /// The last step tells the public inference port what the launch is: the view names the model
     /// that runs, the slot facts of the plan that runs, and the launch gate's epoch. A start that
@@ -296,9 +298,9 @@ impl Supervisor {
         plan: &LaunchPlan,
         mut ask: LaunchAsk,
     ) -> Result<(), SupervisorError> {
-        let backend_port = self.admit_launch(plan)?;
+        let first_choice = self.admit_launch(plan)?;
         let secrets = self.read_before_stop(plan, &mut ask)?;
-        self.bind_gateway(plan, backend_port)?;
+        self.bind_gateway(plan, first_choice)?;
         let host_performance = self.performance.acquire_host_performance()?;
         self.record_host_performance_notices(&EventSubject::model(Some(
             plan.built().model_key.clone(),
@@ -309,6 +311,11 @@ impl Supervisor {
         if let Some(kept) = self.replace_running_model(plan.built(), &ask)? {
             ask.carried = Some(kept);
         }
+        // The old model is gone: the port its engine held may still linger, so this launch settles
+        // the one it listens on.
+        let backend_port = self
+            .settle_backend_port(plan, first_choice)
+            .map_err(|error| self.fail_transition(error))?;
         let prepared = self.prepare_launch(plan, backend_port)?;
         let spawned = self.spawn_primary(&prepared, &mut ask, secrets, &host_performance)?;
         self.install_primary(prepared, spawned, ask, host_performance);
@@ -345,10 +352,11 @@ impl Supervisor {
         }
     }
 
-    /// Checks that the launch can start and returns the port its backend will listen on. The
-    /// refusals come here, before the credentials are read: the daemon is active, the program and
-    /// artifacts are there, an earlier staged release is confirmed, and a new backend port is
-    /// free. Nothing here changes what the daemon listens on (that is [`Self::bind_gateway`], after
+    /// Checks that the launch can start and returns the first choice of the port its backend will
+    /// listen on. The refusals come here, before the credentials are read: the daemon is active,
+    /// the program and artifacts are there, an earlier staged release is confirmed, and nothing
+    /// answers on a new backend port (behind the gateway a port that only lingers is passed over
+    /// after the stop, not refused). Nothing here changes what the daemon listens on (that is [`Self::bind_gateway`], after
     /// the read), so a launch that is refused leaves the daemon as it was.
     fn admit_launch(&mut self, plan: &LaunchPlan) -> Result<Port, SupervisorError> {
         self.recovery.clear_passed_stop_point();
@@ -368,7 +376,14 @@ impl Supervisor {
         // The currently owned primary port becomes available only after stop.
         // Other target ports can be checked without disturbing that process.
         if !self.primary.is_running() || self.primary.backend_port != Some(backend_port) {
-            ensure_loopback_port_available(&command.model_key, backend_port)
+            // Behind the gateway a port that only lingers is passed over after the stop; only one
+            // something answers on is refused here, with the old model still serving.
+            let checked = if self.sleep.has_gateway() {
+                refuse_answered(&command.model_key, backend_port)
+            } else {
+                ensure_loopback_port_available(&command.model_key, backend_port)
+            };
+            checked
                 .inspect_err(|refusal| self.record_start_refused(&command.model_key, refusal))?;
         }
         Ok(backend_port)
@@ -683,16 +698,20 @@ impl Supervisor {
             restore: prepared.prompt_cache.as_ref(),
             host_performance,
         });
-        spawned.map_err(|error| {
-            let mut transition = self.transition.lock_recover();
-            transition.phase = TransitionPhase::Failed;
-            transition.error = Some(error.to_string());
-            if self.shutdown_requested() {
-                SupervisorError::ShuttingDown
-            } else {
-                error
-            }
-        })
+        spawned.map_err(|error| self.fail_transition(error))
+    }
+
+    /// A step of a launch after the old model stopped failed: the transition says so, and a
+    /// daemon that is shutting down answers that instead.
+    fn fail_transition(&self, error: SupervisorError) -> SupervisorError {
+        let mut transition = self.transition.lock_recover();
+        transition.phase = TransitionPhase::Failed;
+        transition.error = Some(error.to_string());
+        if self.shutdown_requested() {
+            SupervisorError::ShuttingDown
+        } else {
+            error
+        }
     }
 
     /// Makes the spawned child the primary: installs its performance session and profile, binds

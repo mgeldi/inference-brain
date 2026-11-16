@@ -139,6 +139,10 @@ pub(crate) struct Supervisor {
     /// changed, not because the test overwrote the stored key.
     #[cfg(all(test, unix))]
     availability_skew: std::sync::atomic::AtomicU64,
+    /// The ports a test lets a launch take out of the window after a lingering first choice
+    /// (`backend_port`); unset, a port no draw of the test pool handed out.
+    #[cfg(all(test, unix))]
+    port_filter: Option<backend_port::PortFilter>,
     /// The model the daemon serves, and what it knows about it.
     primary: ManagedModel,
     /// The approval sidecar next to the primary: the same bookkeeping, kept apart.
@@ -301,6 +305,8 @@ impl Supervisor {
             fake_host: None,
             #[cfg(all(test, unix))]
             availability_skew: std::sync::atomic::AtomicU64::new(0),
+            #[cfg(all(test, unix))]
+            port_filter: None,
             primary: ManagedModel::default(),
             approval: ManagedModel::default(),
             current_preset: None,
@@ -743,6 +749,7 @@ pub(crate) fn spawn_exit_watchdog_until(
     })
 }
 
+mod backend_port;
 mod crash_bundle;
 mod draft_layers;
 mod error;

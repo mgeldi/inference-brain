@@ -10,7 +10,10 @@
 //! only; the daemon binds through `ensure_host`), so the accept loop stands on a number that was
 //! bound first. Start at [`Bound`].
 
-use crate::test_ports::{SLICES, claim_directories, open_claim_file};
+use crate::test_ports::{
+    POOL, POOL_START, SLICE_SIZE, SLICES, claim_directories, in_pool, is_free, open_claim_file,
+    public_port, slice_of,
+};
 use crate::units::Port;
 use std::fs::File;
 use std::net::TcpListener;
@@ -81,4 +84,81 @@ pub(crate) fn claim_pool_slice(first: usize) -> Option<(usize, File)> {
         }
     }
     panic!("every slice of the pool is held by another process");
+}
+
+/// A block of consecutive backend ports with the public ports they are derived from, claimed
+/// for one test: a slice of the pool no draw of this or any other run hands out, so the code under
+/// test may **choose** a port in it (the supervisor's backend port, taken from the window after the
+/// derived one when that lingers: `supervisor::backend_port`) without meeting a port another test
+/// has drawn and not bound yet.
+pub(crate) struct GatewayBlock {
+    /// The first backend port of the block: the one derived from [`Self::public`].
+    pub(crate) first: Port,
+    /// The public port the first backend port is derived from. Outside the pool, and so are the
+    /// public ports of the rest of the block, which `public + n` names for the port `first + n`.
+    pub(crate) public: Port,
+    width: u16,
+    _held: File,
+}
+
+impl GatewayBlock {
+    /// Whether `port` is one of the backend ports of the block.
+    pub(crate) fn contains(&self, port: Port) -> bool {
+        self.range().contains(&port.get())
+    }
+
+    /// The backend ports of the block, for a closure that outlives the borrow.
+    pub(crate) fn range(&self) -> std::ops::Range<u16> {
+        self.first.get()..self.first.get() + self.width
+    }
+}
+
+/// Claims a slice of the pool and a block of `width` ports in it whose backend ports and whose
+/// public ports (`backend_port` inverted) are all free to bind and lie outside the pool, so that a
+/// gateway on the public port of the first and a listener on any other public port of the block
+/// each stand on a number only this test uses. `None` when this host has no claim directory.
+///
+/// A panic when `width` is more than a slice, and when no slice of the pool has such a block,
+/// which is the pool's own exhaustion.
+pub(crate) fn claim_gateway_block(width: u16) -> Option<GatewayBlock> {
+    assert!(width <= SLICE_SIZE, "a block is within one slice");
+    let mut rejected = Vec::new();
+    let mut from = 0;
+    loop {
+        let (slice, held) = claim_pool_slice(from)?;
+        let start = POOL_START + u16::try_from(slice).expect("a slice index fits") * SLICE_SIZE;
+        let found = (start..=start + SLICE_SIZE - width).find(|first| {
+            (*first..*first + width).all(|private| {
+                let public = public_port(private);
+                !in_pool(public) && is_free(private) && is_free(public)
+            })
+        });
+        if let Some(first) = found {
+            return Some(GatewayBlock {
+                first: Port::from(first),
+                public: Port::from(public_port(first)),
+                width,
+                _held: held,
+            });
+        }
+        // The slice's public ports are in the pool or taken: keep it held while the next is asked
+        // for, so the same slice is not offered again.
+        rejected.push(held);
+        assert!(
+            rejected.len() < SLICES,
+            "no slice of the pool has a block of {width} ports with free public ports"
+        );
+        from = slice + 1;
+    }
+}
+
+/// Claims `port` for the caller out of the pool, for code under test that **chooses** a port at
+/// run time instead of being handed one: the supervisor's backend port, taken from the window
+/// after the derived one when that lingers (`supervisor::backend_port`), in a test that claimed no
+/// block of its own ([`claim_gateway_block`]). `true` when `port` lies outside the pool, or inside
+/// a slice this process holds and no draw has handed out; the port is then marked, so no later
+/// draw hands it out either. `false` for a port another test of this process holds or has drawn
+/// and not bound yet, or one in a slice another process holds, which binding would take from it.
+pub(crate) fn reserve_exact(port: u16) -> bool {
+    !in_pool(port) || (POOL.holds(slice_of(port)) && POOL.mark_taken(port))
 }

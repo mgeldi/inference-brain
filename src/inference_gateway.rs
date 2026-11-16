@@ -89,6 +89,7 @@ mod switch_landing;
 mod switch_limit;
 mod switching;
 pub(crate) use auth::{Auth, GatewayToken, TOKEN_CREDENTIAL};
+pub(crate) use bind::bind_exclusively;
 #[cfg(all(test, unix))]
 use bind::bind_with_retry;
 use bind::{bind_public_addresses, resolve_public_host};
@@ -115,14 +116,31 @@ use switch_limit::SwitchLimit;
 type Error = Box<dyn std::error::Error + Send + Sync>;
 type ProxyBody = http_body_util::combinators::UnsyncBoxBody<Bytes, Error>;
 
+/// How far the private (backend) port lies from the public one, and how many nonzero ports the
+/// permutation turns in.
+const PRIVATE_OFFSET: u32 = 10_000;
+const PORT_COUNT: u32 = 65_535;
+
 pub(crate) fn private_port(public: Port) -> Result<Port, ListenError> {
     if public.get() == 0 {
         return Err(ListenError::PublicPortZero);
     }
     // A permutation of all nonzero ports; stable across daemon/model restarts.
     Ok(Port::from(saturating_u16(u64::from(
-        (u32::from(public.get()) - 1 + 10000) % 65535 + 1,
+        (u32::from(public.get()) - 1 + PRIVATE_OFFSET) % PORT_COUNT + 1,
     ))))
+}
+
+/// The public port whose derived backend port is `private`: the inverse of [`private_port`]. A
+/// daemon that serves it keeps `private` for its own engine, so a launch of another daemon does
+/// not take it (`supervisor::backend_port`). `None` for port 0, which no public port maps to.
+pub(crate) fn public_port_of(private: Port) -> Option<Port> {
+    let private = u32::from(private.get());
+    (private != 0).then(|| {
+        Port::from(saturating_u16(u64::from(
+            (private - 1 + PORT_COUNT - PRIVATE_OFFSET) % PORT_COUNT + 1,
+        )))
+    })
 }
 
 /// What the gateway needs from whoever owns the model lifecycle. Every call may take the
@@ -714,7 +732,10 @@ async fn deliver(
     forward::proxy(
         request,
         Forward {
-            port: context.private,
+            port: context
+                .admission
+                .backend_port(context.public)
+                .unwrap_or(context.private),
             permit,
             slot,
             completion,

@@ -1,7 +1,7 @@
 //! Self-tests of the loopback port allocator in `test_ports.rs`. They live here, not in that
 //! file, because the integration tests include it with `#[path]` and would run them again.
 
-use super::{Bound, claim_pool_slice, reserve_port};
+use super::{Bound, claim_gateway_block, claim_pool_slice, reserve_exact, reserve_port};
 use crate::test_ports::{
     NOT_OURS, OURS, PAIR_BAND, POOL, POOL_SIZE, POOL_START, Pool, SLICE_SIZE, SLICES, backend_port,
     build_directory, check_claim_directory, choose_claim_directory, claim_all, claim_bases,
@@ -766,4 +766,47 @@ fn a_process_with_no_claim_directory_holds_no_slice() {
     if claim_directories().is_empty() {
         assert!(!claim_all(2), "a host with no usable base claims nothing");
     }
+}
+
+/// A block claimed for code that chooses a port at run time: its backend ports lie in one slice
+/// of the pool that no draw hands out, its public ports outside the pool and each derived from
+/// the one before the same way the gateway derives them.
+#[test]
+fn a_gateway_block_is_a_slice_no_draw_walks_into() {
+    let Some(block) = claim_gateway_block(32) else {
+        return skip("this host has no usable claim directory for the port pool");
+    };
+
+    let last = block.first.get() + 31;
+    assert_eq!(slice_of(block.first.get()), slice_of(last), "one slice");
+    assert!(in_pool(block.first.get()) && !in_pool(block.public.get()));
+    assert_eq!(backend_port(block.public.get()), block.first.get());
+    assert_eq!(backend_port(block.public.get() + 31), last);
+    assert!(block.contains(Port::from(last)) && !block.contains(Port::from(last + 1)));
+    for _ in 0..100 {
+        let drawn = reserve_port();
+        assert!(!block.range().contains(&drawn), "{drawn} is in the block");
+    }
+}
+
+/// A port code under test chooses at run time is claimed out of the pool as a draw is: a port
+/// another draw handed out is refused, the port taken is marked so no later draw hands it out, and
+/// a port outside the pool is nobody's.
+#[test]
+fn a_port_chosen_at_run_time_is_claimed_once_and_never_a_port_a_draw_handed_out() {
+    let drawn = reserve_port();
+    assert!(!reserve_exact(drawn), "a drawn port is the drawer's");
+
+    let outside = POOL_START + POOL_SIZE + 1;
+    assert!(reserve_exact(outside), "outside the pool nothing is marked");
+    assert!(reserve_exact(outside));
+
+    let Some((slice, _held)) = claim_pool_slice(SLICES / 2) else {
+        return skip("this host has no usable claim directory for the port pool");
+    };
+    let foreign = POOL_START + u16::try_from(slice).unwrap() * SLICE_SIZE;
+    assert!(
+        !reserve_exact(foreign),
+        "a slice another holder has claimed is not this process's to take from"
+    );
 }
