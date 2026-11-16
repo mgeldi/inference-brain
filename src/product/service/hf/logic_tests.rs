@@ -203,6 +203,7 @@ fn quant_fixture() -> RepoFiles {
         licence_link_only: false,
         revision: None,
         folder: Vec::new(),
+        model_folder: None,
         architecture: None,
         files: vec![
             file("Widget-7B-Q4_K_M.gguf", "Q4_K_M", gib),

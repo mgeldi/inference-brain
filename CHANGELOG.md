@@ -111,6 +111,12 @@ each run natively on Windows (RTX 5090, 2026-11-15). llama.cpp `b12359` decoded 
   "verify: instantiate: out of memory"). The figure is a measured recipe in `pairs/measured/`, so the pair
   counts as measured on a PC of this rig; the record is in
   [Linux acceptance](docs/development/linux-acceptance.md#edge0-on-linux).
+- The Hugging Face tab lists an Edge0 model folder (`Edge0/Edge0-145B-q3k` and its three siblings) as that
+  folder: its whole size ("98.1 GB in 68 files"), no "Images" tag, no bar and no verdict from one
+  file's size ("Fit not known", or the shipped setup entry's own verdict for the 145B Q3_K), and no
+  single GGUF file of it as a quant to download; the open page says to set it up from Models or add it
+  from this PC. The licence tag shows its whole text as a tooltip, and a long file name no longer
+  pushes the fit verdict out of its line.
 
 ### Fixes from build A's native acceptance
 

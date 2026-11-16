@@ -25,6 +25,7 @@
 //! states its SHA-256 (a shipped pair, whose curator recorded it), and the bytes must arrive as that.
 
 use super::download::{is_downloadable_file, is_folder_file};
+use super::model_folder::{self, ModelFolder};
 use super::text::plain_text;
 use super::{Endpoint, HfError, Hub, MAX_MODEL_BYTES};
 use crate::human;
@@ -112,6 +113,11 @@ pub(super) struct RepoFiles {
     /// that reads the Hugging Face layout downloads by name. Never listed to a person.
     #[serde(skip)]
     pub(super) folder: Vec<HubFile>,
+    /// The repository is one released model folder (Edge0's), not a set of GGUF quants
+    /// (`model_folder`). `files` still lists its two GGUF files, which the one-button setup of the
+    /// shipped pair downloads by name; a window is shown none of them (`search`).
+    #[serde(skip)]
+    pub(super) model_folder: Option<ModelFolder>,
     /// The model architecture the hub read from the repository's GGUF header
     /// (`general.architecture`, `qwen4exp`), when it states one: what an engine that runs only some
     /// architectures (Strata) is judged by **before** a download, not after it.
@@ -164,6 +170,7 @@ impl RepoFiles {
             revision: info.revision(),
             files: super::splits::grouped(info.gguf_files()),
             folder: info.folder_files(),
+            model_folder: info.model_folder(),
             architecture: info
                 .gguf
                 .as_ref()
@@ -509,6 +516,16 @@ impl RepoInfo {
         files
     }
 
+    /// The released model folder the repository is, when its files say so (`model_folder`).
+    fn model_folder(&self) -> Option<ModelFolder> {
+        let sized: Vec<(&str, u64)> = self
+            .siblings
+            .iter()
+            .filter_map(|sibling| Some((sibling.rfilename.as_str(), sibling.bytes()?)))
+            .collect();
+        model_folder::recognise(&sized)
+    }
+
     /// The files of the model folder, as the hub lists them. A small one is kept in git and has no
     /// published SHA-256 (`sha256: None`): only a caller that states the digest downloads it.
     fn folder_files(&self) -> Vec<HubFile> {
@@ -521,13 +538,17 @@ impl RepoInfo {
 }
 
 impl Sibling {
+    /// The size the hub states for the file, when it states one.
+    fn bytes(&self) -> Option<u64> {
+        self.size
+            .or_else(|| self.lfs.as_ref().and_then(|lfs| lfs.size))
+    }
+
     /// One file of the answer. A size nobody states is not a file a fit can use, so it is skipped.
     /// A file above [`MAX_MODEL_BYTES`] is skipped for the same reason: this client will not write
     /// it, and a recommendation may not offer it.
     fn as_hub_file(&self) -> Option<HubFile> {
-        let bytes = self
-            .size
-            .or_else(|| self.lfs.as_ref().and_then(|lfs| lfs.size))?;
+        let bytes = self.bytes()?;
         if bytes > MAX_MODEL_BYTES {
             return None;
         }

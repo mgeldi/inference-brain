@@ -5,7 +5,7 @@
 // checksum published, no engine to add it to). A gated repository says what it needs.
 import { ArrowLeft, FileText, TriangleAlert } from 'lucide-react';
 
-import type { HubFile, RepoHit } from '../../api/huggingface';
+import type { HubFile, ModelFolder, RepoHit } from '../../api/huggingface';
 import { useAppState } from '../../app/AppContext';
 import { OptionCard, OptionGroup } from '../../components/domain/OptionCard';
 import { ReasonBlock } from '../../components/domain/ReasonBlock';
@@ -14,12 +14,12 @@ import { FieldMessage } from '../../components/ui/Field';
 import { Icon } from '../../components/ui/Icon';
 import { Tag } from '../../components/ui/Tag';
 import { useI18n } from '../../i18n/react';
-import { BLOCK_KEY, fileBlock, isOnThisPc, modelFiles, quantOf, readsImages, setAside } from './model';
+import { BLOCK_KEY, fileBlock, isModelFolder, isOnThisPc, modelFiles, quantOf, readsImages, setAside } from './model';
 import { OfferButton, OfferSummary } from './Offer';
 import { TokenField } from './TokenField';
 import { useFocusOnMount } from './useFocusOnMount';
 import type { HuggingFace } from './useHuggingFace';
-import { bytesText, nameOf, popularity } from './words';
+import { bytesText, folderHow, folderSize, folderTag, nameOf, popularity } from './words';
 
 function SectionTitle({ children, id }: { readonly children: string; readonly id?: string }) {
   return (
@@ -109,6 +109,23 @@ function Files({ repo, hf }: { readonly repo: RepoHit; readonly hf: HuggingFace 
   );
 }
 
+/** What a repository that is one model folder shows in place of the versions: what it is, what it weighs, and how it is added. */
+function Folder({ repo }: { readonly repo: RepoHit & { readonly model_folder: ModelFolder } }) {
+  const i18n = useI18n();
+  const { t } = i18n;
+  const { model_folder: folder } = repo;
+  return (
+    <section aria-labelledby="hf-folder" className="grid gap-2">
+      <SectionTitle id="hf-folder">{t('hf.folder.title')}</SectionTitle>
+      <p className="m-0 flex items-center gap-2 tabular-nums">
+        <Tag>{folderTag(folder, i18n)}</Tag>
+        <span>{folderSize(folder, i18n)}</span>
+      </p>
+      <p className="m-0 max-w-[64ch] text-fg-2">{folderHow(folder, i18n)}</p>
+    </section>
+  );
+}
+
 function FileOption({ file, tag, here }: { readonly file: HubFile; readonly tag: string | null; readonly here: boolean }) {
   const i18n = useI18n();
   const { dynamic, t, tn } = i18n;
@@ -172,13 +189,13 @@ export function RepoDetail({ repo, hf, offer }: RepoDetailProps) {
       </header>
       <Licence repo={repo} />
       {repo.gated ? <Gated hf={hf} /> : null}
-      <Files repo={repo} hf={hf} />
+      {isModelFolder(repo) ? <Folder repo={repo} /> : <Files repo={repo} hf={hf} />}
       {hf.startWords === null ? null : (
         <div role="alert">
           <FieldMessage tone="error">{hf.startWords === '' ? t('hf.download.notStartedNone') : t('hf.download.notStarted', { words: hf.startWords })}</FieldMessage>
         </div>
       )}
-      {offer === 'inline' ? (
+      {offer === 'inline' && !isModelFolder(repo) ? (
         <div className="grid gap-2.5 border-t border-line pt-4">
           <OfferSummary hf={hf} id="hf-offer" />
           <div className="flex flex-wrap items-center gap-2.5">

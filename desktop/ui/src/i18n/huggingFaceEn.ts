@@ -71,6 +71,17 @@ export const hf = {
     unknown: 'Fit not known',
     unread: 'Files could not be read',
     unsupported: 'Not a chat model · not supported',
+    folderYes: 'Folder fits this PC',
+    folderCheck: 'The memory the setup entry states for this folder, set against the graphics card and the system memory of this PC. It is the check the setup uses to offer the entry.',
+  },
+  // A repository that is one released model folder (Edge0’s), not a set of quants: it has no file to
+  // pick, so the list says what it is and what it weighs, and the open page says how it is added.
+  folder: {
+    tag: '{engine} folder',
+    title: 'Model folder',
+    size: { one: '{size} in {count} file', other: '{size} in {count} files' },
+    withSetup: 'This is a model folder for the {engine} engine, not a model file, so nothing is downloaded here: press “Set up” on “{label}” under Models, Suitable for this PC, or, if the folder is already on this PC, add it with “Add model”, then “On this PC”.',
+    noSetup: 'This is a model folder for the {engine} engine, not a model file, so nothing is downloaded here: if the folder is already on this PC, add it with “Add model”, then “On this PC”.',
   },
   bar: {
     none: 'No version to compare',
@@ -83,6 +94,7 @@ export const hf = {
     title: 'Licence',
     none: 'No licence',
     tip: 'The licence the author states on the model page',
+    tipNamed: 'The licence the author states on the model page: {licence}',
     missing:
       'The model page records no licence, so this app will not download it. Ask the author to state one, or choose another model.',
     body: 'This is the licence the author states on the model page. It says what you may do with the model; read it there before you use it.',

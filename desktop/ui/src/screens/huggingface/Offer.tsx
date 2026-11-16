@@ -9,7 +9,7 @@ import { Button } from '../../components/ui/Button';
 import { Checkbox } from '../../components/ui/Checkbox';
 import { Icon } from '../../components/ui/Icon';
 import { useI18n } from '../../i18n/react';
-import { BLOCK_KEY, blockOf, fileOf, strataUnknown, tooLarge, type Block } from './model';
+import { BLOCK_KEY, blockOf, fileOf, isModelFolder, strataUnknown, tooLarge, type Block } from './model';
 import type { HuggingFace } from './useHuggingFace';
 import { bytesText } from './words';
 
@@ -26,7 +26,8 @@ interface Offer {
 
 function offerOf(hf: HuggingFace): Offer | null {
   const { open } = hf;
-  if (open === null) return null;
+  // A model folder has no file to download from here: no sentence, no button.
+  if (open === null || isModelFolder(open)) return null;
   const file = hf.chosen === null ? null : fileOf(open, hf.chosen);
   return { repo: open, block: blockOf(open, file, hf.hasEngine, hf.engine), choose: file === null, size: file?.bytes ?? null, large: file !== null && tooLarge(open, file) };
 }

@@ -58,6 +58,7 @@ pub(super) mod discard;
 pub(super) mod download;
 mod error;
 pub(super) mod files;
+mod model_folder;
 pub(super) mod projector;
 mod publish;
 mod register;
@@ -757,6 +758,10 @@ mod hub_tests;
 mod listing_tests;
 #[cfg(test)]
 mod logic_tests;
+#[cfg(all(test, unix))]
+mod model_folder_search_tests;
+#[cfg(test)]
+mod model_folder_tests;
 #[cfg(all(test, unix))]
 mod register_thinking_tests;
 #[cfg(all(test, unix))]

@@ -40,6 +40,7 @@ mod chain;
 mod check;
 mod curation;
 mod error;
+mod folder_setup;
 mod gpus;
 mod judge;
 mod library;
@@ -77,6 +78,8 @@ mod curation_tests;
 mod edge0_folder_tests;
 #[cfg(test)]
 mod engine_lists_tests;
+#[cfg(test)]
+mod folder_setup_tests;
 #[cfg(test)]
 mod folder_tests;
 #[cfg(test)]
@@ -134,6 +137,7 @@ use world::World;
 
 pub(crate) use candidate::PrepareNeed;
 pub(crate) use chain::run as run_setup;
+pub(crate) use folder_setup::{FolderSetup, folder_setup};
 pub(crate) use library::Library;
 pub(crate) use offer::Offer;
 pub(crate) use prepared::{ExpandError, Run, marker_of, places, runs};

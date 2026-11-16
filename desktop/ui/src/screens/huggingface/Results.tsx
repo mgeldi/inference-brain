@@ -6,7 +6,7 @@
 import { TriangleAlert } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 
-import type { RepoHit } from '../../api/huggingface';
+import type { HubFile, RepoHit } from '../../api/huggingface';
 import { FitBar } from '../../components/domain/FitBar';
 import { FitLabel } from '../../components/state/FitLabel';
 import { Icon } from '../../components/ui/Icon';
@@ -17,8 +17,8 @@ import { cn } from '../../lib/cn';
 import { MIDDLE_DOT } from '../../lib/symbols';
 import { Legend } from '../models/Legend';
 import { SCALE } from '../models/words';
-import { readsImages, repoFit } from './model';
-import { fitBarLabel, fitVerdict, nameOf, ownerOf, popularity, quantSize } from './words';
+import { quantOf, readsImages, repoFit, showsBar } from './model';
+import { fitBarLabel, fitVerdict, folderSize, folderTag, nameOf, ownerOf, popularity, quantSize, sizeAfterQuant } from './words';
 
 /** The name as the one button of a row: its hit area is the whole row, and the focus ring draws round it. */
 const OPEN_BUTTON =
@@ -34,14 +34,40 @@ interface RowProps {
   readonly onOpen: (repo: RepoHit) => void;
 }
 
+/** The licence, cut with an ellipsis when it is long (`other: edge0-community-model-1.0`); the tip says all of it. */
 function LicenceTag({ licence }: { readonly licence: string | null }) {
   const { t } = useI18n();
   return licence === null ? (
     <Tag missing>{t('hf.licence.none')}</Tag>
   ) : (
-    <Tag title={t('hf.licence.tip')} className="max-w-[16ch] truncate">
-      {licence}
+    <Tag title={t('hf.licence.tipNamed', { licence })} className="max-w-[20ch]">
+      <span className="min-w-0 truncate">{licence}</span>
     </Tag>
+  );
+}
+
+/**
+ * What a result says of its size, at the end of the verdict's line: for a model folder the whole
+ * folder's; else the chosen quant and its size. A long quant name (a file that states none is named
+ * by its file name) gives way with an ellipsis; the size after it never does.
+ */
+function SizeText({ repo, file }: { readonly repo: RepoHit; readonly file: HubFile | null }) {
+  const i18n = useI18n();
+  const { model_folder: folder } = repo;
+  if (folder !== null) {
+    const text = folderSize(folder, i18n);
+    return (
+      <span className="ml-auto min-w-0 truncate whitespace-nowrap text-fg-2" title={text}>
+        {text}
+      </span>
+    );
+  }
+  if (file === null) return null;
+  return (
+    <span className="ml-auto flex min-w-0 items-baseline text-fg-2" title={quantSize(file, i18n)}>
+      <span className="min-w-0 truncate">{quantOf(file)}</span>
+      <span className="flex-none whitespace-pre">{sizeAfterQuant(file, i18n)}</span>
+    </span>
   );
 }
 
@@ -72,6 +98,7 @@ function ResultRow({ repo, focusMe, gpuGb, ramGb, markGb, onOpen }: RowProps) {
           </button>
         </h3>
         <div className="relative z-1 flex flex-none items-center gap-1.5">
+          {repo.model_folder === null ? null : <Tag>{folderTag(repo.model_folder, i18n)}</Tag>}
           {readsImages(repo) ? <Tag>{t('models.tag.vision')}</Tag> : null}
           {repo.gated ? <Tag title={t('hf.gated.tip')}>{t('hf.gated.tag')}</Tag> : null}
           <LicenceTag licence={repo.licence} />
@@ -84,10 +111,10 @@ function ResultRow({ repo, focusMe, gpuGb, ramGb, markGb, onOpen }: RowProps) {
         <span aria-hidden="true">{MIDDLE_DOT}</span>
         <span className="flex-none whitespace-nowrap tabular-nums">{popularity(repo, i18n)}</span>
       </p>
-      <FitBar gpuGb={fit.gpuGb} ramGb={fit.ramGb} doesNotFit={fit.doesNotFit} markGb={markGb} label={fitBarLabel(fit, i18n)} />
+      {showsBar(fit) ? <FitBar gpuGb={fit.gpuGb} ramGb={fit.ramGb} doesNotFit={fit.doesNotFit} markGb={markGb} label={fitBarLabel(fit, i18n)} /> : null}
       <div className="flex min-w-0 items-center gap-2 tabular-nums">
-        <FitLabel tone={verdict.tone} label={verdict.label} detail={verdict.detail} className="min-w-0" />
-        {fit.file === null ? null : <span className="ml-auto whitespace-nowrap text-fg-2">{quantSize(fit.file, i18n)}</span>}
+        <FitLabel tone={verdict.tone} label={verdict.label} detail={verdict.detail} className="flex-none" />
+        <SizeText repo={repo} file={fit.file} />
       </div>
       {repo.note === null ? null : (
         <p className="m-0 flex items-start gap-1.5 text-xs leading-[18px] text-fg-3">

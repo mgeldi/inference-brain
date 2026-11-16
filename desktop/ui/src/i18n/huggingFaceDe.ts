@@ -71,6 +71,18 @@ export const hfDe: Catalog['hf'] = {
     unknown: 'Passform unbekannt',
     unread: 'Dateien nicht lesbar',
     unsupported: 'Kein Chatmodell · wird nicht unterstützt',
+    folderYes: 'Ordner passt auf diesen PC',
+    folderCheck: 'Der Speicherbedarf, den der Einrichtungseintrag für diesen Ordner angibt, gegen die Grafikkarte und den Arbeitsspeicher dieses PCs. Mit dieser Prüfung bietet die Einrichtung den Eintrag an.',
+  },
+  // Ein Repository, das ein veröffentlichter Modellordner ist (Edge0) und kein Satz von Quants: Es hat
+  // keine Datei zum Wählen, die Liste sagt also, was es ist und wie groß es ist, und die geöffnete
+  // Seite, wie es hinzugefügt wird.
+  folder: {
+    tag: '{engine}-Ordner',
+    title: 'Modellordner',
+    size: { one: '{size} in {count} Datei', other: '{size} in {count} Dateien' },
+    withSetup: 'Das ist ein Modellordner für die Engine {engine}, keine Modelldatei, deshalb wird hier nichts heruntergeladen: bei „{label}“ unter Modelle, Passend für diesen PC, „Einrichten“ drücken oder, wenn der Ordner schon auf diesem PC liegt, mit „Modell hinzufügen“, dann „Auf diesem PC“ hinzufügen.',
+    noSetup: 'Das ist ein Modellordner für die Engine {engine}, keine Modelldatei, deshalb wird hier nichts heruntergeladen: Liegt der Ordner schon auf diesem PC, wird er mit „Modell hinzufügen“, dann „Auf diesem PC“ hinzugefügt.',
   },
   bar: {
     none: 'Keine Version zum Vergleichen',
@@ -83,6 +95,7 @@ export const hfDe: Catalog['hf'] = {
     title: 'Lizenz',
     none: 'Keine Lizenz',
     tip: 'Die Lizenz, die der Autor auf der Modellseite nennt',
+    tipNamed: 'Die Lizenz, die der Autor auf der Modellseite nennt: {licence}',
     missing:
       'Auf der Modellseite ist keine Lizenz vermerkt, deshalb lädt diese App es nicht herunter. Den Autor bitten, eine zu nennen, oder ein anderes Modell wählen.',
     body: 'Das ist die Lizenz, die der Autor auf der Modellseite nennt. Sie legt fest, was mit dem Modell erlaubt ist; vor der Nutzung dort nachlesen.',

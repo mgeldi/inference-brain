@@ -45,7 +45,7 @@ describe('a download for the engine the person chose', () => {
     { backend: 'llama-cpp', model_formats: ['gguf'] },
     { backend: 'strata', model_formats: ['gguf_pack'] },
   ];
-  const repo = (architecture: string | null) => ({ repo: 'a/b', downloads: 0, likes: 0, gated: false, licence: 'mit', files: [], fit: null, note: null, task: null, architecture }) as RepoHit;
+  const repo = (architecture: string | null) => ({ repo: 'a/b', downloads: 0, likes: 0, gated: false, licence: 'mit', files: [], fit: null, model_folder: null, note: null, task: null, architecture }) as RepoHit;
 
   it('is added to that engine, and to the first reader without one', () => {
     expect(addDraft({ file: FILE, runtimes, support, taken: new Set(), engine: 'strata' })?.runtime_id).toBe('strata');

@@ -19,13 +19,15 @@
 use super::Endpoint;
 use super::download::is_repository;
 use super::files::{FitBudget, Gated, HubFile, QuantFit, RepoFiles, budget_of, licence_of_tags};
+use super::model_folder::ModelFolder;
 use super::text::plain_text;
 use super::{HfError, Hub, MAX_LISTED_FILES, MAX_QUERY_BYTES, MAX_SEARCH_REPOS, TOKEN_CREDENTIAL};
 use crate::product::ProductError;
 use crate::product::ProductService;
 use crate::product::jobs::JobHandle;
+use crate::product::pairs::folder_setup;
 use crate::product::service::actions::ActionResult;
-use crate::product::types::JobStage;
+use crate::product::types::{HardwareInventory, JobStage};
 use serde::{Deserialize, Serialize};
 
 /// One repository, as the search answers it.
@@ -41,11 +43,16 @@ pub(super) struct RepoHit {
     /// The licence its card records, when one is recorded.
     pub(super) licence: Option<String>,
     /// Its GGUF files, smallest first, at most [`MAX_LISTED_FILES`] of them. The fit read them all.
-    /// Empty when the repository would not answer.
+    /// Empty when the repository would not answer, and for a repository that is one model folder
+    /// (`model_folder`): its GGUF files are parts of that folder, no quants of a model.
     pub(super) files: Vec<HubFile>,
-    /// The quant this machine fits, with the reason. `None` when the machine states no memory, or
-    /// when the repository's files could not be read.
+    /// The quant this machine fits, with the reason. `None` when the machine states no memory, when
+    /// the repository's files could not be read, and for a model folder, which no quant is chosen from.
     pub(super) fit: Option<QuantFit>,
+    /// The repository is one released model folder (Edge0's), listed as such: no file to pick, the
+    /// size of the whole folder, and the shipped setup entry for it where there is one. `None` for
+    /// every other repository.
+    pub(super) model_folder: Option<ModelFolder>,
     /// What the hub said when the repository would not answer, in its words, on one line.
     pub(super) note: Option<String>,
     /// The task the hub files it under when that is not generating text (`text-to-speech`,
@@ -95,7 +102,7 @@ pub(in crate::product::service) fn search_models(
         .into_iter()
         .filter(|hit| is_repository(&hit.id))
         .take(MAX_SEARCH_REPOS)
-        .map(|hit| one(hit, &hub, budget.as_ref()))
+        .map(|hit| one(hit, &hub, budget.as_ref(), &snapshot.hardware))
         .collect::<Result<Vec<_>, _>>()?;
     let listed = repos.len();
     let answer = SearchHits {
@@ -113,8 +120,13 @@ pub(in crate::product::service) fn search_models(
 /// One repository of a search, asked for its files. The search's own words about it are kept when
 /// its files will not be read, and the refusal becomes the note the window shows.
 /// A cancelled search ends; every other refusal of one repository stays a note.
-fn one(hit: HubHit, hub: &Hub, budget: Option<&FitBudget>) -> Result<RepoHit, ProductError> {
-    let (files, note) = match RepoFiles::list(hub, &hit.id) {
+fn one(
+    hit: HubHit,
+    hub: &Hub,
+    budget: Option<&FitBudget>,
+    hardware: &HardwareInventory,
+) -> Result<RepoHit, ProductError> {
+    let (mut files, note) = match RepoFiles::list(hub, &hit.id) {
         Ok(files) => (files, None),
         Err(error @ HfError::Cancelled(_)) => return Err(ProductError::from(error)),
         Err(error) => (
@@ -128,16 +140,29 @@ fn one(hit: HubHit, hub: &Hub, budget: Option<&FitBudget>) -> Result<RepoHit, Pr
                 revision: None,
                 files: Vec::new(),
                 folder: Vec::new(),
+                model_folder: None,
                 architecture: None,
             },
             Some(words_of(&error)),
         ),
     };
-    let fit = budget.map(|budget| files.fit(budget));
+    // A model folder holds GGUF files that are parts of it: no quant is chosen from them, and none
+    // is listed.
+    let folder = files.model_folder.take().map(|folder| ModelFolder {
+        setup: folder_setup(&hit.id, hardware),
+        ..folder
+    });
+    let fit = budget
+        .filter(|_| folder.is_none())
+        .map(|budget| files.fit(budget));
     let task = hit
         .pipeline_tag
         .filter(|tag| !TEXT_TASKS.contains(&tag.as_str()));
-    let mut listed = files.files;
+    let mut listed = if folder.is_some() {
+        Vec::new()
+    } else {
+        files.files
+    };
     listed.truncate(MAX_LISTED_FILES);
     Ok(RepoHit {
         repo: hit.id,
@@ -147,6 +172,7 @@ fn one(hit: HubHit, hub: &Hub, budget: Option<&FitBudget>) -> Result<RepoHit, Pr
         licence: files.licence,
         files: listed,
         fit,
+        model_folder: folder,
         note,
         task,
         architecture: files.architecture,

@@ -88,6 +88,29 @@ export const QuantFitSchema = z.object({
   reserve_bytes: maybe(count),
 });
 
+/** `FolderSetup` of `pairs/folder_setup.rs`: the shipped setup entry that sets up a repository's model folder. */
+export const FolderSetupSchema = z.object({
+  /** The entry's id (`edge0-145b-q3k`). */
+  pair: text,
+  /** The label the setup shows it under (`Edge0 145B Q3_K`). */
+  label: text,
+  /** Whether the entry's own figures place it on this PC; `null` when the PC states no memory to judge by. */
+  runs: maybe(z.boolean()),
+});
+
+/**
+ * `ModelFolder` of `hf/model_folder.rs`: the repository is one released model folder (Edge0's), not a
+ * set of quants. It lists no file; `bytes` is the folder's size, `files` the count of files its
+ * download takes, `setup` the shipped entry for this very repository (`null` where none sets it up).
+ */
+export const ModelFolderSchema = z.object({
+  /** The engine that runs it (`edge0`). */
+  engine: text,
+  files: count,
+  bytes: count,
+  setup: maybe(FolderSetupSchema),
+});
+
 /** `RepoHit` of search.rs: one repository of a search. */
 export const RepoHitSchema = z.object({
   /** `owner/name`. */
@@ -101,6 +124,8 @@ export const RepoHitSchema = z.object({
   /** Its GGUF files, smallest first. Empty when the repository would not answer (`note`). */
   files: list(HubFileSchema),
   fit: maybe(QuantFitSchema),
+  /** The repository is a released model folder: it lists no file and no quant (`ModelFolderSchema`). */
+  model_folder: maybe(ModelFolderSchema),
   /** What the hub said when the repository would not answer. */
   note: maybe(z.string()),
   /** The hub's task when it is not text (`text-to-speech`): no engine here chats with it. */
@@ -155,6 +180,7 @@ export const DownloadResultSchema = z.object({
 export type HubFile = z.output<typeof HubFileSchema>;
 export type QuantFit = z.output<typeof QuantFitSchema>;
 export type RepoHit = z.output<typeof RepoHitSchema>;
+export type ModelFolder = z.output<typeof ModelFolderSchema>;
 export type SearchHits = z.output<typeof SearchHitsSchema>;
 export type DownloadResult = z.output<typeof DownloadResultSchema>;
 export type AddedRow = z.output<typeof AddedRowSchema>;

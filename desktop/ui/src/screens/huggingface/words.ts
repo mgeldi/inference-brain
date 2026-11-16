@@ -1,10 +1,11 @@
 // The words and figures of the Hugging Face panel, put together from the catalog and the library's
 // own data, so that a component holds no string.
-import type { HubFile, RepoHit } from '../../api/huggingface';
+import type { HubFile, ModelFolder, RepoHit } from '../../api/huggingface';
 import type { I18n } from '../../i18n';
 import type { Verdict } from '../models/words';
 import { bytesText as modelBytesText } from '../models/words';
 import { SPACE, MIDDLE_DOT } from '../../lib/symbols';
+import { engineLabel } from '../engines/words';
 import type { RepoFit } from './model';
 import { quantOf } from './model';
 
@@ -56,6 +57,12 @@ export function fitVerdict(fit: RepoFit, i18n: I18n): Verdict {
       return { tone: 'idle', label: i18n.t('hf.fit.unread') };
     case 'unsupported':
       return { tone: 'no', label: i18n.t('hf.fit.unsupported') };
+    case 'folderYes':
+      return { tone: 'good', label: i18n.t('hf.fit.folderYes'), detail: i18n.t('hf.fit.folderCheck') };
+    case 'folderNo':
+      return { tone: 'no', label: i18n.t('hf.fit.none'), detail: i18n.t('hf.fit.folderCheck') };
+    case 'folderUnknown':
+      return { tone: 'idle', label: i18n.t('hf.fit.unknown') };
   }
 }
 
@@ -67,12 +74,34 @@ export function fitBarLabel(fit: RepoFit, i18n: I18n): string {
   return i18n.t(key, { quant: quantOf(fit.file), size });
 }
 
+/** " · 25.1 GB": the size after a quant's name, the part of a result that never gives way. */
+export function sizeAfterQuant(file: HubFile, i18n: I18n): string {
+  return `${SPACE}${MIDDLE_DOT}${SPACE}${bytesText(file.bytes, i18n)}`;
+}
+
 /** "Q5_K_M · 25.1 GB": the quant and the size a result offers. */
 export function quantSize(file: HubFile, i18n: I18n): string {
-  return `${quantOf(file)}${SPACE}${MIDDLE_DOT}${SPACE}${bytesText(file.bytes, i18n)}`;
+  return `${quantOf(file)}${sizeAfterQuant(file, i18n)}`;
 }
 
 /** The first digits of a SHA-256, enough to read it aloud; the whole value is its tooltip. */
 export function shortDigest(digest: string): string {
   return digest.slice(0, 12);
+}
+
+/** "98.1 GB in 68 files": what a model folder weighs, which is the sum of the files its download takes. */
+export function folderSize(folder: ModelFolder, i18n: I18n): string {
+  return i18n.tn('hf.folder.size', folder.files, { size: bytesText(folder.bytes, i18n) });
+}
+
+/** "Edge0 folder": what the result is, in the tag beside its name. */
+export function folderTag(folder: ModelFolder, i18n: I18n): string {
+  return i18n.t('hf.folder.tag', { engine: engineLabel(i18n, folder.engine) });
+}
+
+/** The sentence that says how a model folder is added, with the shipped setup entry where there is one. */
+export function folderHow(folder: ModelFolder, i18n: I18n): string {
+  const engine = engineLabel(i18n, folder.engine);
+  const label = folder.setup?.label ?? '';
+  return label === '' ? i18n.t('hf.folder.noSetup', { engine }) : i18n.t('hf.folder.withSetup', { engine, label });
 }

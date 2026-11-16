@@ -2221,6 +2221,22 @@ files it set aside, and reads the quant from a name that separates it with `-` o
 (`model.Q4_K_M.gguf`). A search lists at most 200 files per repository, smallest first; the fit and
 a download read them all. A search hit whose id is not a repository name is dropped.
 
+**A repository that is one model folder.** A repository whose top level holds `model.json`,
+`experts.bin` and `model-skeleton.gguf` together is an Edge0 model folder (`service::hf::model_folder`),
+not a set of quants: neither GGUF file is a model, and a download of one would add a row that cannot
+start. Its search hit lists no file and chooses no quant (`files` is empty, `fit` is `null`) and
+carries `model_folder` instead: `engine` (`edge0`), `files` and `bytes` (the files the setup's folder
+download takes: every GGUF and folder file except `assets/`, `third-party/`, a picture reader
+`mmproj…`, `release-scope.json` and `model-bench.json`, which is 68 files and 105,367,159,157 bytes
+for `Edge0/Edge0-145B-q3k`), and `setup` where a shipped candidate sets up this very repository
+(`pair`, `label`, and `runs`, the candidate's own placement on this PC from `pairs::judge`, `null`
+where the PC states no card or no system memory), else `null`. The window shows the folder's size, the
+setup entry's verdict or "Fit not known", and how the folder is added ("Set up" on that entry, or "On
+this PC"); it offers no download. The folder is not downloaded from the tab because the hub keeps the
+small files of the folder in git and publishes no SHA-256 for them (57 of the 68 files of the Q3_K
+folder), and a download is verified or it does not happen; the shipped setup states those digests as
+its curator recorded them.
+
 **Where the bytes go.** The bytes are written to
 `staging/<owner>/<repo>/<file>.<first 16 digits of the SHA-256>.part`, in the product's data
 directory, and only after the digest matched are they moved to `models/<owner>/<repo>/<file>`, the

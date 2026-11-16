@@ -40,6 +40,8 @@ export const CORRUPT_REPO = 'acme-labs/Garnet-7B-GGUF';
 export const GATED_REPO = 'northwind-ai/Cedar-14B-gated-GGUF';
 /** The repository whose card records no licence. */
 export const NO_LICENCE_REPO = 'northwind-ai/halo-e4b-it-GGUF';
+/** The repository that is a released model folder with a shipped setup entry. */
+export const EDGE0_FOLDER_REPO = 'Edge0/Edge0-145B-q3k';
 
 const WHERE = '~/.local/share/inference-brain/models';
 
@@ -87,6 +89,17 @@ interface RepoDraft {
   /** The architecture the hub read from the GGUF header; none stated when absent. */
   readonly architecture?: string;
   readonly files: readonly FileDraft[];
+  /** The repository is one released model folder (Edge0's): no file is listed, no quant is chosen. */
+  readonly folder?: FolderDraft;
+}
+
+/** A released model folder, as `model_folder` of the search answers it. */
+interface FolderDraft {
+  readonly engine: string;
+  readonly files: number;
+  readonly bytes: number;
+  /** The shipped setup entry that sets up this very repository, where there is one. */
+  readonly setup?: { readonly pair: string; readonly label: string; readonly floor: { readonly ramMib: number; readonly memoryMib: number } };
 }
 
 /** Smallest first, the way the library lists them. */
@@ -182,6 +195,34 @@ const REPOS: readonly RepoDraft[] = [
     licence: null,
     files: [{ name: 'halo-e4b.gguf', quant: 'Q8_0', gib: 4.1 }],
   },
+  // The released Edge0 folders (the sizes and counts of the real ones): the hub lists the engine's
+  // whole folder, two GGUF files among its files, and the library lists none of them. Only the
+  // Q3_K 145B has a shipped setup entry; its floor is the candidate's (`pairs/candidates.toml`).
+  {
+    repo: EDGE0_FOLDER_REPO,
+    downloads: 6_480,
+    likes: 41,
+    licence: 'other: edge0-community-model-1.0',
+    files: [],
+    folder: {
+      engine: 'edge0',
+      files: 68,
+      bytes: 105_367_159_157,
+      setup: { pair: 'edge0-145b-q3k', label: 'Edge0 145B Q3_K', floor: { ramMib: 51_200, memoryMib: 67_584 } },
+    },
+  },
+  { repo: 'Edge0/Edge0-145B-NVFP4', downloads: 3_120, likes: 22, licence: 'other: edge0-community-model-1.0', files: [], folder: { engine: 'edge0', files: 20, bytes: 112_854_040_924 } },
+  { repo: 'Edge0/Edge0-120B-q3k', downloads: 2_210, likes: 15, licence: 'other: edge0-community-model-1.0', files: [], folder: { engine: 'edge0', files: 68, bytes: 92_280_832_368 } },
+  { repo: 'Edge0/Edge0-120B-NVFP4', downloads: 1_870, likes: 12, licence: 'other: edge0-community-model-1.0', files: [], folder: { engine: 'edge0', files: 20, bytes: 97_628_717_400 } },
+  // A repository of the same maker that is an ordinary GGUF one, whose file names no quant: the
+  // result's quant is the file's own long name, which must not push the verdict out of its line.
+  {
+    repo: 'Edge0/Edge0-35B-A3B-preview-GGUF',
+    downloads: 960,
+    likes: 8,
+    licence: 'other: edge0-community-model-1.0',
+    files: [{ name: 'Edge0-35B-A3B-preview-lossless.gguf', quant: null, gib: 18.2 }],
+  },
 ];
 
 // --- what the library would say about this machine --------------------------------------------------
@@ -244,6 +285,30 @@ function fitOf(repo: string, files: readonly HubFile[], budget: Budget): RepoHit
   };
 }
 
+/**
+ * What the shipped setup entry's own figures say of this PC (`pairs/folder_setup.rs`): the entry's
+ * floor, system memory and system memory with the card, which the library's judge also reads.
+ * `null` where the PC states no card or no system memory.
+ */
+function runsOn(product: ProductSnapshot, floor: { readonly ramMib: number; readonly memoryMib: number }): boolean | null {
+  const card = product.hardware.gpu.reduce((most, gpu) => Math.max(most, gpu.memory_mib ?? 0), 0);
+  const ram = (product.hardware.memory_bytes ?? 0) / BYTES_PER_MIB;
+  if (card === 0 || ram === 0) return null;
+  return ram >= floor.ramMib && card + ram >= floor.memoryMib;
+}
+
+function folderOf(draft: RepoDraft, product: ProductSnapshot): RepoHit['model_folder'] {
+  const { folder } = draft;
+  if (folder === undefined) return null;
+  const { setup } = folder;
+  return {
+    engine: folder.engine,
+    files: folder.files,
+    bytes: folder.bytes,
+    setup: setup === undefined ? null : { pair: setup.pair, label: setup.label, runs: runsOn(product, setup.floor) },
+  };
+}
+
 /** The listing of every repository for this machine. */
 function listing(product: ProductSnapshot): RepoHit[] {
   const budget = budgetOf(product);
@@ -256,7 +321,8 @@ function listing(product: ProductSnapshot): RepoHit[] {
       gated: draft.gated ?? false,
       licence: draft.licence,
       files,
-      fit: budget === null ? null : fitOf(draft.repo, files, budget),
+      fit: budget === null || draft.folder !== undefined ? null : fitOf(draft.repo, files, budget),
+      model_folder: folderOf(draft, product),
       note: null,
       task: null,
       architecture: draft.architecture ?? null,

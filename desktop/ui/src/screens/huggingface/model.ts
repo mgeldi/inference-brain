@@ -7,7 +7,7 @@
 // rule and the size rules are the library's (`src/product/service/hf/`) and it enforces them again
 // whatever the window does; the window only says them first, in words, and does not offer a
 // download it knows will be refused.
-import type { HubFile, RepoHit, SearchHits } from '../../api/huggingface';
+import type { HubFile, ModelFolder, RepoHit, SearchHits } from '../../api/huggingface';
 import type { DownloadAdd, JobSnapshot, ModelDraft, RuntimeRegistration } from '../../api';
 import type { MessageKey } from '../../i18n';
 import { DEFAULT_CONTEXT, draftOf, nameFrom, runtimeFor, type FormatSupport } from '../models/addModel';
@@ -23,9 +23,15 @@ export function modelFiles(repo: RepoHit): readonly HubFile[] {
   return repo.files.filter((file) => file.role === 'model');
 }
 
-/** Whether the repository lists a picture reader (a projector file): its model can read images. */
+/** Whether the repository lists a picture reader (a projector file): its model can read images. A
+ *  model folder is no such model: the engine of a released folder takes no images here. */
 export function readsImages(repo: RepoHit): boolean {
-  return repo.files.some((file) => file.role === 'projector');
+  return repo.model_folder === null && repo.files.some((file) => file.role === 'projector');
+}
+
+/** Whether the repository is one released model folder (Edge0's): nothing in it is a file to pick. */
+export function isModelFolder(repo: RepoHit): repo is RepoHit & { readonly model_folder: ModelFolder } {
+  return repo.model_folder !== null;
 }
 
 /** How many listed files are not a complete model (shown as one line, so that a person knows); the
@@ -354,7 +360,13 @@ export type FitKind =
   /** The repository would not answer, so there are no files to judge. */
   | 'unread'
   /** The hub files it under a task that is not text (speech, embeddings): nothing here serves it. */
-  | 'unsupported';
+  | 'unsupported'
+  /** A model folder whose shipped setup entry places it on this PC (its own figures, no file's size). */
+  | 'folderYes'
+  /** A model folder whose shipped setup entry does not place it on this PC. */
+  | 'folderNo'
+  /** A model folder no verdict is made for: no shipped entry sets it up, or the PC states no memory. */
+  | 'folderUnknown';
 
 export interface RepoFit {
   readonly kind: FitKind;
@@ -375,6 +387,7 @@ export interface RepoFit {
  */
 export function repoFit(repo: RepoHit, gpuGb: number | null, ramGb: number | null = null): RepoFit {
   if (repo.task !== null) return { kind: 'unsupported', gpuGb: 0, ramGb: 0, doesNotFit: false, file: null };
+  if (isModelFolder(repo)) return folderFit(repo.model_folder);
   const models = modelFiles(repo);
   if (models.length === 0) return { kind: 'unread', gpuGb: 0, ramGb: 0, doesNotFit: false, file: null };
   if (repo.fit === null) return { kind: 'unknown', gpuGb: 0, ramGb: 0, doesNotFit: false, file: null };
@@ -391,6 +404,22 @@ export function repoFit(repo: RepoHit, gpuGb: number | null, ramGb: number | nul
   const rest = Math.max(0, sizeGb - onCard);
   if (gpuGb !== null && ramGb !== null && rest <= ramGb) return { kind: 'spill', gpuGb: onCard, ramGb: rest, doesNotFit: false, file: smallest };
   return { kind: 'none', gpuGb: onCard, ramGb: rest, doesNotFit: true, file: smallest };
+}
+
+/**
+ * A model folder has no quant to choose and no file whose size could be set against the card, so no
+ * verdict is made from sizes. Where a shipped setup entry sets this very repository up, its own figures
+ * (the library judged them on this PC) are the verdict; anywhere else there is none.
+ */
+function folderFit(folder: ModelFolder): RepoFit {
+  const runs = folder.setup?.runs ?? null;
+  const kind = runs === null ? 'folderUnknown' : runs ? 'folderYes' : 'folderNo';
+  return { kind, gpuGb: 0, ramGb: 0, doesNotFit: runs === false, file: null };
+}
+
+/** Whether a result draws the fit bar: a model folder has no bar, which would compare one file. */
+export function showsBar(fit: RepoFit): boolean {
+  return fit.kind !== 'folderYes' && fit.kind !== 'folderNo' && fit.kind !== 'folderUnknown';
 }
 
 /** The system memory in GB from what the dashboard or the hardware probe reports; `null` when neither does. */

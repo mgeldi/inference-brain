@@ -38,6 +38,18 @@ page tries again." Images can be switched on later on the model's page ([Underst
 If the chosen version is larger than the graphics card, the app warns you and asks "Download it
 anyway". It then runs only with part of it in system memory, slower, or not at all.
 
+A repository that is a whole model folder for the Edge0 engine (it holds `model.json`,
+`experts.bin` and two GGUF files among about seventy files) is not a set of versions. Its result
+carries the tag **"Edge0 folder"** and the size of the whole folder ("98.1 GB in 68 files"); it has
+no "Images" tag, no bar and no version to pick, and nothing is downloaded from it here, because no
+single file of the folder is a model. The open page says how to add it: press **"Set up"** on
+**"Edge0 145B Q3_K"** under Models, "Suitable for this PC" (the one Edge0 folder that has a setup
+entry), or add a folder that is already on this PC with **"Add model"**, **"On this PC"**, "Choose
+folder". The verdict beside the size is the setup entry's own ("Folder fits this PC" or "Too big for
+this PC"), and "Fit not known" for a folder no entry sets up. Hugging Face keeps the small files of
+such a folder in git and publishes no checksum for them, so this app does not download a folder
+whose files it cannot check.
+
 ## A model file you already have
 
 Use this for a model you downloaded yourself, for example in LM Studio.
@@ -61,7 +73,7 @@ GGUF, is empty or is incomplete is refused with a sentence that says which.
 | llama.cpp | Any GGUF file (also split into parts). The safe choice for your own files. |
 | PolyStrata | A single GGUF file (split parts allowed) of a MoE model; the app prepares the tokenizer folder the engine needs. |
 | Strata | A GGUF file of a Qwen3.8 Flash Next model (the original, Swift 1.5, the Coder, Unsloth's files; split parts allowed). Strata needs a pack prepared from it: the app writes it when the file is added (seconds for the GSQ-RCO files, minutes for others) and chooses the settings for this PC. Other models, Qwen3.6-35B-A3B included, are refused with the reason; choose llama.cpp for them. |
-| Edge0 | The released Edge0 model folder, as provided. |
+| Edge0 | The released Edge0 model folder, as provided. A folder on Hugging Face is not downloaded from the Hugging Face tab (see above). |
 | NInfer | A `.ninfer` file of format version 3. |
 | vLLM | A model folder as Hugging Face publishes it: `config.json` and the tokenizer beside the `.safetensors` files. |
 | FreeToken | A model folder in the format FreeToken reads. |

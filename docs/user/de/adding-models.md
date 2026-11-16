@@ -41,6 +41,20 @@ Ist die gewählte Version größer als die Grafikkarte, warnt die App und fragt 
 herunterladen“). Das Modell läuft dann nur mit einem Teil im Arbeitsspeicher, langsamer, oder gar
 nicht.
 
+Ein Repository, das ein ganzer Modellordner für die Engine Edge0 ist (er enthält `model.json`,
+`experts.bin` und zwei GGUF-Dateien unter rund siebzig Dateien), ist kein Satz von Versionen. Sein
+Treffer trägt das Etikett **„Edge0-Ordner“** und die Größe des ganzen Ordners („98,1 GB in 68
+Dateien“); er hat kein Etikett „Bilder“, keinen Balken und keine Version zum Wählen, und es wird
+hier nichts davon heruntergeladen, weil keine einzelne Datei des Ordners ein Modell ist. Die
+geöffnete Seite sagt, wie er hinzukommt: **„Einrichten“** bei **„Edge0 145B Q3_K“** unter Modelle,
+„Passend für diesen PC“ drücken (der einzige Edge0-Ordner mit einem Einrichtungseintrag) oder einen
+Ordner, der schon auf diesem PC liegt, mit **„Modell hinzufügen“**, **„Auf diesem PC“**, „Ordner
+wählen“ hinzufügen. Das Urteil neben der Größe ist das des Einrichtungseintrags („Ordner passt auf
+diesen PC“ oder „Zu groß für diesen PC“) und „Passform unbekannt“ bei einem Ordner, den kein Eintrag
+einrichtet. Hugging Face hält die kleinen Dateien eines solchen Ordners in Git und veröffentlicht
+dafür keine Prüfsumme; deshalb lädt diese App keinen Ordner herunter, dessen Dateien sie nicht
+prüfen kann.
+
 ## Eine Modelldatei, die schon da ist
 
 Für ein Modell, das schon heruntergeladen wurde, etwa mit LM Studio.
@@ -67,7 +81,7 @@ nennt.
 | llama.cpp | Jede GGUF-Datei (auch in Teile geteilt). Die sichere Wahl für eigene Dateien. |
 | PolyStrata | Eine einzelne GGUF-Datei (geteilte Teile erlaubt) eines MoE-Modells; die App bereitet den Tokenizer-Ordner vor, den die Engine braucht. |
 | Strata | Eine GGUF-Datei eines Qwen3.8-Flash-Next-Modells (Original, Swift 1.5, Coder, die Dateien von Unsloth; geteilte Teile erlaubt). Strata braucht dazu ein vorbereitetes Pack: Die App schreibt es beim Hinzufügen (Sekunden bei den GSQ-RCO-Dateien, Minuten bei anderen) und wählt die Einstellungen für diesen PC. Andere Modelle, auch Qwen3.6-35B-A3B, lehnt sie mit dem Grund ab; dafür llama.cpp wählen. |
-| Edge0 | Den veröffentlichten Edge0-Modellordner, unverändert. |
+| Edge0 | Den veröffentlichten Edge0-Modellordner, unverändert. Ein Ordner bei Hugging Face wird im Reiter „Hugging Face“ nicht heruntergeladen (siehe oben). |
 | NInfer | Eine `.ninfer`-Datei der Formatversion 3. |
 | vLLM | Einen Modellordner, wie Hugging Face ihn veröffentlicht: `config.json` und der Tokenizer neben den `.safetensors`-Dateien. |
 | FreeToken | Einen Modellordner in dem Format, das FreeToken liest. |
