@@ -7,7 +7,7 @@
 //! [`ArchiveError`], [`RecipeError`], [`HfError`]) are wrapped whole. An error from another layer
 //! of the crate is kept whole in a [`Cause`], so the public API names no type that is private to
 //! the crate.
-use super::archive::ArchiveError;
+use super::archive::{ArchiveError, BuildError};
 use super::catalog_error::CatalogError;
 use super::pairs::SetupError;
 use super::recipes::{RecipeError, VariantRefusal};
@@ -541,6 +541,13 @@ pub enum ProductError {
     // ---- installing a runtime
     #[error("install recipe does not match the current platform and architecture")]
     PlatformMismatch,
+    /// A plan that builds an engine from source is not the plan the recipe makes for this PC now:
+    /// a build runs the source it names with the PC's own tools, so only the pinned recipe's own
+    /// parts, steps and outputs are run.
+    #[error(
+        "the install plan for {backend} is not the one this PC gets for it now; ask for the plan again and install that one"
+    )]
+    PlanNotCurrent { backend: String },
     #[error("create runtime directory: {0}")]
     CreateRuntimeDirectory(#[source] io::Error),
     #[error("staging path already exists; refresh the setup screen and retry")]
@@ -781,7 +788,8 @@ impl ProductError {
 
     /// `{"error_code": ...}` of [`ProductError::fault_code`], with the range of Python the engine
     /// needs (`wanted`) for a PC that has none, and also the Python the PC has (`found`) for one the
-    /// engine has no wheels for.
+    /// engine has no wheels for; for a build, the tools or libraries it lacks (`wanted`), or the tool
+    /// that is too old (`found`) and the version it needs (`wanted`).
     fn fault_result(&self) -> Option<serde_json::Value> {
         let code = self.fault_code()?;
         let mut body = serde_json::json!({ "error_code": code });
@@ -792,6 +800,20 @@ impl ProductError {
                 body["wanted"] = wanted.as_str().into();
             }
             Self::Recipe(RecipeError::PythonNotFound { wanted }) => {
+                body["wanted"] = wanted.as_str().into();
+            }
+            // The programs or modules a build lacks (they need no translation), or the tool that is
+            // too old with the version it needs.
+            Self::Archive(ArchiveError::Build(
+                BuildError::ToolsMissing { missing } | BuildError::LibrariesMissing { missing },
+            )) => {
+                body["wanted"] = missing.join(", ").into();
+            }
+            Self::Archive(ArchiveError::Build(
+                BuildError::ToolTooOld { found, wanted }
+                | BuildError::CompilerRefused { found, wanted },
+            )) => {
+                body["found"] = found.as_str().into();
                 body["wanted"] = wanted.as_str().into();
             }
             // The driver the PC has and the floor of the oldest engine; or the card's capability.
@@ -822,6 +844,7 @@ impl ProductError {
             // The window says these in its own words, without the path the sentence names.
             Self::ReinstallWhileRunning { .. } => Some("runtime_running"),
             Self::ReinstallStateUnknown { .. } => Some("runtime_state_unknown"),
+            Self::PlanNotCurrent { .. } => Some("plan_not_current"),
             Self::VersionDirectoryNotPlain { .. }
             | Self::VersionDirectoryInUse { .. }
             | Self::VersionDirectoryMisplaced { .. }
@@ -1268,6 +1291,12 @@ mod tests {
             (
                 ProductError::PlatformMismatch,
                 "install recipe does not match the current platform and architecture".to_owned(),
+            ),
+            (
+                ProductError::PlanNotCurrent {
+                    backend: "edge0".into(),
+                },
+                "the install plan for edge0 is not the one this PC gets for it now; ask for the plan again and install that one".to_owned(),
             ),
             (
                 ProductError::CreateRuntimeDirectory(io()),

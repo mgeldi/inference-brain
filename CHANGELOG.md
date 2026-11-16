@@ -66,6 +66,51 @@ each run natively on Windows (RTX 5090, 2026-11-15). llama.cpp `b12359` decoded 
 - Edge0 `v0.2.0` (launch contract 4), FreeToken `0.2.2+g9866a699f` and NInfer's port `v0.9.1` were
   checked on 2026-11-15: nothing newer exists for Windows, and every pinned file is still there with
   its pinned digest. They stay.
+- Linux builds Edge0, PolyStrata and NInfer from pinned source, so all seven engines now install from the
+  app on Linux (none of the three publishes a Linux binary; they were adopt-only). "Install the tested
+  version" downloads the source of Edge0 `0.2.0` (commit `3203c398`), PolyStrata `0.1.45-poly.9`
+  (`83a7a33`) or NInfer `64d10fb` (the commit the maintainer's PC runs: upstream's `master` renamed two
+  options the adapter writes), each pinned by SHA-256 with the ggml source and, for Edge0 and PolyStrata,
+  the Python of Strata's Control bundle, and builds it with the PC's own CUDA Toolkit, CMake, Ninja and
+  compiler. The app installs none of those and never asks for administrator rights: a PC without them is
+  refused before anything is downloaded, with a sentence that names what is missing (six new messages,
+  English and German), and "Adopt existing…" stays beside the install. An install runs only the plan the
+  recipe makes for this PC at that moment; any other plan is refused in words (`plan_not_current`), because
+  no judgement of a step's arguments can say what `cmake` will do with them. The job has a stage "Building on this
+  PC" with no percentage, the source and every object file are deleted after the install (a cancel and a
+  step past its time end `ninja` and every compile job it started, not only `cmake`), and a CUDA 13.2
+  compiler before nvcc build 13.2.86 (CUDA 13.2.2) is refused for an RTX 50 series card (wrong answers on
+  `sm_120`). The built
+  engine uses the CUDA libraries of its toolkit, which has to stay installed; NInfer on Linux needs an
+  RTX 5090 and reads version 3 `.ninfer` artifacts. The setup's engine step offers all three as
+  installable. The one-button setup words such a refusal in the language of the window too.
+- The three source builds, run natively on 2026-11-16 (RTX 5090 32 GiB, driver 620.70.06, CUDA Toolkit 13.4,
+  GCC 16.2.1, CMake 4.5, Ninja, 16 threads; a fresh home, every step through the real window, the toolkit's
+  `bin` folder not on the window's `PATH`): the install, from the click to the published runtime (download,
+  build and checks), took 256 s for Edge0 `0.2.0` (the runtime is 476 MB), 158 s for PolyStrata
+  `0.1.45-poly.9` (424 MB) and 213 s for NInfer `64d10fb` (286 MB). `nvcc` was found in `/opt/cuda/bin`
+  although it was not on the `PATH`, and the build steps ran with that folder first (the job log says
+  so); Edge0's engine was built for `-DCMAKE_CUDA_ARCHITECTURES=120`. The log kept the compiler output
+  and the check lines; after each install the staging folder was empty and no compiler was left. A
+  cancel while NInfer was compiling (35 processes) ended them all within 2 s and left no runtime
+  folder; "Reinstall the tested version" of PolyStrata while another model served rebuilt it in
+  place, and that model started afterwards. A model answered through the gateway on each engine: Edge0
+  145B Q3_K (the one-button setup found the engine installed and downloaded the 98 GB model folder;
+  loaded in 21 s; 139, 147 and 149 tokens/s over three answers of 1000 tokens), a 27B `.ninfer`
+  version 3 artifact on NInfer and a GLM 5.3 Flash GGUF on PolyStrata (Strata's bundled Python with
+  pillow 13.0.0 started both servers). Eight back-to-back switches NInfer, PolyStrata, NInfer, Edge0,
+  NInfer, NInfer, PolyStrata, Edge0 were ready in 4 to 16 s each and all answered (without the port
+  fix below, the first start after NInfer stopped was refused for about a minute). Not verified: a PC
+  without the toolchain or with an old CMake or toolkit (tests with fake tools only), a driver as old as
+  580.65, a PC with several cards, another distribution, and Windows behaviour of the port settling. The
+  record is in [Linux acceptance](docs/development/linux-acceptance.md#engines-built-from-source).
+- Edge0 145B Q3_K measured on Linux (RTX 5090 32 GiB, driver 620.70.06, CUDA Toolkit 13.4, Edge0 `0.2.0`
+  built from source, 2026-11-16, engine started by hand): the shipped row decodes 138 tokens/s, prefills
+  about 4,050 tokens/s, holds 29,007 MiB of the card and 45,470 MiB of RAM, and is within 5 % of the best
+  configuration found (`du=q4` +4.8 %, no measurable quality loss with thinking on; no reserve fails with
+  "verify: instantiate: out of memory"). The figure is a measured recipe in `pairs/measured/`, so the pair
+  counts as measured on a PC of this rig; the record is in
+  [Linux acceptance](docs/development/linux-acceptance.md#edge0-on-linux).
 
 ### Fixes from build A's native acceptance
 
@@ -142,6 +187,14 @@ each run natively on Windows (RTX 5090, 2026-11-15). llama.cpp `b12359` decoded 
   of `GET /v1/models` say `"vision": true | false | null`.
 - With display scaling, the window's panel could slide out of view on the model page's Expert tab
   and in Settings, hiding the top bar and the menus; long lists were cut off in a small window.
+- A switch right after a model ran on an engine that listens with `SO_REUSEPORT` only (upstream NInfer) no longer
+  fails with "Address already in use" and ends stopped: the engine's port is settled at every launch, after the
+  old model has stopped, and the next free port is taken when the first choice only lingers from the engine
+  that left it (`ib status` names it as `backend_port`); a port something answers on is still refused. The
+  engine's port can differ from one launch to the next, a restart of the same model included, and is not
+  one that another daemon's public port stands for: a client uses the public port only and never caches or
+  scrapes `backend_port`. Windows is unchanged: a port that does not bind still counts as taken there (the
+  passing over is not qualified on Windows).
 
 ## 0.1.0 (unreleased draft)
 

@@ -293,7 +293,9 @@ runtime of several hundred megabytes does not depend on one unbroken connection:
   The window says so: the plan dialog of a download that takes half a minute or more at the
   reference line (100 Mbit/s, the one the recommended pairs use) states that a cancelled or
   interrupted download continues where it stopped on the next try, and so does the toast of a
-  cancelled install.
+  cancelled install. The toast of a cancelled [build from source](#engines-built-from-source-on-linux)
+  says instead that nothing was kept and that a new try downloads the source again and builds from the
+  start (the window picks it by the plan's `source_build` kind).
 
 ## Several archives in one runtime
 
@@ -378,7 +380,9 @@ archives are not supported on Windows"), and a ZIP archive's links are refused e
 ### What the host must provide
 
 A plan can state what the host has to have, judged before a single byte is downloaded.
-`glibcxx` is the only kind so far: the engine of a prebuilt Linux release is linked against the
+`glibcxx` is the only kind of `system_requirements` so far (a plan that [builds from
+source](#engines-built-from-source-on-linux) states its `needs` instead: CMake, Ninja, a C++ compiler, a
+CUDA Toolkit and, for NInfer, `pkg-config` libraries, all of which the PC must already have): the engine of a prebuilt Linux release is linked against the
 C++ runtime of the compiler that built it and fails to start when the system's `libstdc++.so.6`
 is older. Strata's engine needs symbol version `GLIBCXX_3.4.30` (GCC 12 or newer). The install
 reads the versions the library defines from its ELF file (`.gnu.version_d`), **without running
@@ -545,8 +549,20 @@ index"; no path and no "exit status" are in it. The failed job carries a stable 
 | `install_timeout` | The installation took too long and was stopped. |
 | `check_failed` | The engine was installed but did not pass its start-up check. |
 | `installer_failed` | The installer stopped with an error (anything else; the log has it). |
+| `build_tools_missing` | Building this engine needs tools that are missing on this PC: `wanted` (a list of program names such as `nvcc, ninja`). Install them with the system’s package manager and try again. |
+| `build_tool_old` | `found` (the tool and its version, `CMake 3.22.1`) is too old to build this engine. Version `wanted` or newer is needed. |
+| `build_compiler_refused` | The CUDA compiler nvcc `found` on this PC produces faulty code for RTX 50 series cards. Update the CUDA Toolkit to one whose nvcc is `wanted` or newer. (Both are builds of `nvcc`, the `V` of `nvcc --version`, not versions of the toolkit.) |
+| `build_libraries_missing` | Building this engine needs development libraries that are missing on this PC: `wanted` (pkg-config module names such as `hwloc, liburing`). |
+| `build_failed` | Building the engine failed. Details are in the logs (the compiler's output is in the job's log). |
+| `plan_not_current` | The install plan no longer matches this PC. Open the engines list again and start the installation from there. (A `source_build` plan that is not the recipe's plan for this PC now.) |
 
 A failed install shows a toast with the cause and an "Open logs" button.
+
+The five `build_*` codes are the refusals and the failure of an [engine built from
+source](#engines-built-from-source-on-linux). The first four are judged before a byte is downloaded and
+carry `found` and `wanted` as noted; a step that runs past its deadline is `install_timeout`.
+`plan_not_current` is the refusal of a `source_build` plan that is not the recipe's own, before anything
+is fetched.
 
 ### Measured
 
@@ -652,10 +668,236 @@ made: the event says "unqualified Strata serializer revision; keeping synchronou
 reason the build is `unverified`, never `tested`, on the Engines screen until an identity check of the
 engine package (its signed `engine-component.json`) and a lease run exist.
 
+## Engines built from source on Linux
+
+No maker publishes a Linux binary of Edge0, PolyStrata or NInfer: Edge0's release `v0.2.0` has ZIPs for
+macOS and Windows only, PolyStrata's own `setup.py` takes a prebuilt engine on Windows and compiles
+it on Linux, and NInfer has no release or tag at all. On a Linux x86-64 PC with a suitable NVIDIA
+card the setup therefore **builds each of them from a pinned source on the PC**, with the CMake, Ninja,
+C++ compiler and CUDA Toolkit the PC already has. All seven engines install by themselves on Linux. The
+plan the window reads is `"kind": "source_build"` (`InstallSource::SourceBuild`), the three recipes are
+`src/product/recipes/linux_source.rs`, and the install is `src/product/archive/source_build.rs`, with
+`archive::toolchain` for the judgement of the PC. The rules the three share are in
+[Linux build policy](#linux-build-policy).
+
+An install runs in this order:
+
+1. **The PC is judged first** (`toolchain::resolve`), before a byte is downloaded. `cmake`, `ninja`, a C++
+   compiler (`c++`, else `g++`) and, when the plan names libraries, `pkg-config` are looked up as files
+   in `PATH`. `nvcc` is looked up in `PATH`, then in `$CUDA_HOME/bin`, `$CUDA_PATH/bin`, the
+   `cuda` and `cuda-<version>` folders below `/usr/local` and below `/opt`, newest first: a background
+   service started from the desktop session has no `/opt/cuda/bin` on its `PATH`, which some
+   distributions add in a login profile. Every missing program is named in one sentence. Then
+   `cmake --version` and `nvcc --version` are asked (one owned child each, 30 seconds, no shell), and
+   `pkg-config --exists` or `--atleast-version` for each library. Nothing is fetched while any of this
+   fails.
+2. **The parts come down** like those of [several archives](#several-archives-in-one-runtime): the
+   [download cache](#downloads), each file's SHA-256 against its pin, the same rules for hostile
+   archives and links. They are unpacked below a **build folder** of the job's staging, which is never
+   published. A transfer that is cut off or cancelled continues where it stopped on the next try, but a
+   part that has verified is moved out of the cache and deleted after it is unpacked: a cancel, a failure
+   or a timeout while the engine is built downloads every part again (about 159 MB for Edge0, 166 MB for
+   PolyStrata, 11 MB for NInfer).
+3. **The steps run**, one after the other. A step is one run of the PC's `cmake` as an owned child with
+   its own deadline; the program run is always the PC's `cmake`, and nothing goes through a shell. What
+   `cmake` is told to do is not judged by its arguments (`-E env`, `-P`, `-C` and a compiler of its own
+   would all run something else), so it is confined at its source: the service runs a `source_build`
+   plan only when its whole `source` equals the plan the recipe makes for this PC at that moment
+   (below). Two placeholders are replaced in a step's arguments, whole, and nothing else is expanded:
+   `{work}`, the build folder, and `{nvcc}`, the compiler found in step 1. The job reads "Building" with
+   no bytes, no rate and no time left. Compiler temporaries go to a folder of the staging (`TMPDIR`), on
+   the data disk. When `nvcc` was found outside `PATH` (step 1), its folder is put first on the `PATH`
+   the steps run with, and the job's log says so, so that a script that calls `nvcc`, `ptxas` or
+   `fatbinary` by name finds them.
+   **A cancel and a step past its deadline end the whole family** (`archive::ending`): `ninja` starts
+   every compile job in a process group of its own, so a signal to the group of `cmake` reaches none of
+   them. The descendants outside the group are noted while `cmake` lives (`platform::process::Escaped`),
+   the group and each of them get SIGTERM, they have 8 seconds to end, and what is left is SIGKILLed with
+   the group and looked for. No `ninja`, `nvcc` or `cc1plus` is left writing into a stage that is about to
+   be removed.
+4. **The outputs are collected.** Only the paths the plan names move from the build folder into the
+   runtime; a missing one fails the install naming it.
+5. **The runtime is audited and checked** (the links, the program, the required files, the plan's
+   checks: a version or help line or an import, never a model), then published and registered
+   `Managed` as for any install. The source and every object file are removed with the staging
+   folder after a success, a failure and a cancel alike; nothing of a build outlives the job but the
+   runtime. The job log keeps the compiler's output and the lines of the checks.
+
+**The plan is the recipe's own.** An `install_runtime` for a `source_build` plan is accepted only when its
+`source` (the parts with their addresses and digests, the needs, the steps, the outputs, the program, the
+required files and the checks) is equal to what `recipes::find` makes for that engine on this PC now,
+from the hardware inventory the service holds (`ProductService::require_recipe_source`, before the
+install begins and before anything is fetched). Any difference is refused with `plan_not_current`
+("The install plan no longer matches this PC. Open the engines list again and start the installation
+from there."); a card that has gone since the plan was made gives the recipe's own refusal instead.
+`archive::validate_plan` stays as the second line: it judges the plan on paper (https, digests, relative
+paths, times) but cannot say what a `cmake` will do, which is why the first one exists. The check
+confines the plan, not the upstream source it names: the `CMakeLists.txt` of a pinned part runs on the
+PC, and the pin by SHA-256 is what says which one. Whoever may send `install_runtime` to the daemon may
+still install any pinned source of these three recipes; nobody can make it run a source of their own.
+
+The registration's `source` lists the part URLs and `integrity` their digests, as for archives. The
+compiled program's own digest is not recorded: a build is not reproducible bit for bit. The folder is
+`runtimes/<id>/<version>` with no variant, because a build is made for the cards of this PC; after a
+card swap "Reinstall the tested version" builds again.
+
+Every part is pinned by SHA-256. The GitHub source archives are generated on demand, and their bytes
+have been the same on every download so far, but they are not a published artefact: a change would fail
+the digest and need a new pin. The Windows PolyStrata recipe takes the same risk.
+
+| Part | Address | Bytes | SHA-256 |
+| --- | --- | ---: | --- |
+| Edge0 `v0.2.0` source (commit `3203c398`, the Windows pin) | `https://codeload.github.com/Edge0-AI/Edge0/tar.gz/3203c39809586d6629280706dde6b9c59809ad29` | 21,138,656 | `95a2966b63a597e6ecba76b9e431f7135a100901b3adf463aee2c6dbf2fb904c` |
+| PolyStrata `0.1.45-poly.9` source (commit `83a7a33`, ZIP, the Windows source pin) | `https://codeload.github.com/simplexai-labs/PolyStrata/zip/83a7a33272413bf87b8d2742dc557c165e2cb2d2` | 28,612,239 | `1ed678ad3db5c865e1dee229370cf9ad359b0b9ce0c9f82245f9b35044f746b9` |
+| NInfer `64d10fb` source | `https://codeload.github.com/Neroued/ninfer/tar.gz/64d10fbf9f8e6bfc79ab0570b94674c5b9997929` | 11,275,102 | `48123f26643ff3dd4d04666cc810a1e8bfdd2f8b2529b560e28c1211e86f1daf` |
+| ggml source (llama.cpp `3cf03257`), for Edge0 and PolyStrata | `https://codeload.github.com/ggml-org/llama.cpp/tar.gz/3cf03257f219afbe7334045ff7c6a06ac68c627d` | 37,513,049 | `c076d7534afa0e5d0ec2a0d425b11e791c16f3de0d727221aea071cef156a280` |
+| Strata Control `0.1.59.1` for Linux, only its `python/` folder, for Edge0 and PolyStrata | the Control bundle of [Strata on Linux](#strata-on-linux-with-an-nvidia-card) | 100,087,576 | `73fb612848cf00fa1072623029b35405bbbb63e3f4c688fe6f38c78e3fc022ac` |
+
+The ggml commit is the one the product already pins for `gguf-py` and the one PolyStrata's `setup.py`
+names. The Python of the Control bundle is relocatable (`python/bin/python3` is a short `sh` script that
+starts the `python3.12` beside it) and holds numpy, jinja2, requests, pillow, regex, pyyaml, psutil and
+tqdm; the Windows PolyStrata recipe already runs the server with it. No recipe uses `uv`, `pip` or the
+Python of the system. The downloads add up to 158,739,281 bytes for Edge0, 166,212,864 for PolyStrata
+and 11,275,102 for NInfer.
+
+### Edge0 0.2.0
+
+Needs: CMake 3.24 or newer, a CUDA Toolkit 13.0 or newer, Ninja and a C++ compiler; an RTX 20, 30, 40 or
+50 series card with driver 580.65 or newer (the floor of Strata's CUDA 13 engine). The engine is
+compiled for the compute capability of every supported card of the PC, without the dot and joined by
+`;` (`120`, or `86;120` beside an RTX 3090), as for PolyStrata: `edge0-strata/CMakeLists.txt` at the pin
+walks `CMAKE_CUDA_ARCHITECTURES` as a list of numbers and upstream's own `setup.py` passes one the same
+way. `native` is not used, because it compiles for every visible card and CUDA 13's `nvcc` cannot target a
+GTX 1080 beside the supported one. The install of 2026-11-16 passed `-DCMAKE_CUDA_ARCHITECTURES=120` on a PC
+whose only card is an RTX 5090; a list of several cards (`86;120`) was not built. The build folder holds the source at its root (`edge0-infer`,
+`edge0-strata`, `LICENSE`, `NOTICE`), ggml in `edge0-strata/third_party/llama.cpp` and the Python in
+`strata-python`.
+
+```
+cmake -S {work}/edge0-strata -B {work}/edge0-strata/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CUDA_COMPILER={nvcc} -DCMAKE_CUDA_ARCHITECTURES=<capabilities> -DSTRATA_ENABLE_CUDA=ON -DSTRATA_GGML_DIR={work}/edge0-strata/third_party/llama.cpp
+cmake --build {work}/edge0-strata/build --target strata
+cmake -S {work}/edge0-infer --preset cpu -DMOE_BUILD_TESTS=OFF -DMOE_BUILD_EXAMPLES=OFF
+cmake --build {work}/edge0-infer/build/cpu --target edge0-infer
+```
+
+Only the `edge0-infer` target is built: its default target fails on GCC 16 (a test file lacks
+`<algorithm>`). The published tree mirrors upstream's own Windows package, so the adapter needed no
+change: `edge0-infer` beside an `edge0-strata/` with `build/strata` and `build/libstrata_kq.so`, the
+folders `edge0`, `serve`, `strata_cli`, `strata_control` and `tools`, `LICENSE` and `NOTICE`, and the
+bundle's `python/` as `edge0-strata/.venv`. Checks: `edge0-strata/.venv/bin/python -B -I -c "import numpy,
+jinja2, requests, PIL"`, `edge0-infer serve --help` and `edge0-strata/build/strata --version` (the last
+proves that the CUDA libraries load). A build from a tarball has no `.git`, so `edge0-infer info` is expected to
+print an empty `engine.source_commit` (seen on the install of 2026-11-16: the line is empty and `engine.source_modified` reads `unknown reason="source tree is not inside a Git work tree"`); upstream's CMake says a missing Git never fails
+the build. No model is
+installed.
+
+### PolyStrata 0.1.45-poly.9
+
+Needs: CMake 3.24 or newer, a CUDA Toolkit 13.0 or newer, Ninja and a C++20 compiler; the same cards
+and driver as Edge0. The engine is compiled for the compute capability of every supported card of the
+PC, without the dot and joined by `;` (`120`, or `86;120` beside an RTX 3090), as `setup.py` passes it:
+CMake walks that list as numbers, so `native` would not do (Edge0 is built the same way). A card the
+recipe does not support (a GTX 1080) is left out of the list. ggml is given, or CMake would fetch it. No vision encoder is built:
+the product never starts one for PolyStrata.
+
+```
+cmake -S {work} -B {work}/build-poly -G Ninja -DCMAKE_BUILD_TYPE=Release -DSTRATA_ENABLE_CUDA=ON -DSTRATA_BUILD_TESTS=OFF -DCMAKE_CUDA_ARCHITECTURES=<capabilities> -DCMAKE_CUDA_COMPILER={nvcc} -DSTRATA_GGML_DIR={work}/third_party/llama.cpp
+cmake --build {work}/build-poly --target strata-poly
+```
+
+Published: `build-poly/strata-poly` as `engine-poly/strata-poly`, `serve`, `tools`, `data`, `LICENSE`, and
+the bundle's `python/` as `python`; the program is `python/bin/python3`, as for managed Strata. There is
+no `engine-poly/BUILD.json` (`setup.py` writes it, CMake does not); the registration carries the
+version. The check is one Python script, the Linux form of the Windows one: it imports `serve.server`
+and runs `engine-poly/strata-poly --help`, which must exit 2 with `usage: strata-poly --model`.
+
+### NInfer 64d10fb
+
+The pin is not upstream's `master`. At `d9ad9dea` (2026-11-14) `ninfer-serve` takes `--context-capacity` and
+`--stats-interval`, while the adapter writes `--kv-capacity` and `--log-stats-interval-ms`; the commit
+that runs on the owner's PC, `64d10fb` (2026-10-16), has the options the adapter writes. Teaching the
+adapter the new names is a separate task, and until then the pin cannot move. The version reads as the
+seven characters an adopted checkout of the same commit reads as, so an adopted and a managed NInfer name
+the same line.
+
+Needs: CMake 3.28 or newer, a CUDA Toolkit 13.1 or newer (upstream's Dockerfile uses 13.1.2), Ninja, a
+C++20 compiler and `pkg-config` with the development packages `hwloc` 2.5 or newer, `liburing` 2.5 or
+newer, `libavformat`, `libavcodec`, `libavutil`, `libswscale` and `libcurl` 7.85 or newer
+(`cmake/Dependencies.cmake` at the pin asks `pkg-config` for them). The card is an RTX 5090 (compute
+capability 12.0): `CMakeLists.txt` compiles for `sm_120a` only, and the Windows recipe has the same rule.
+It reads version 3 `.ninfer` artifacts.
+
+```
+cmake -S {work} -B {work}/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DNINFER_BUILD_APPS=ON -DBUILD_TESTING=OFF -DNINFER_BUILD_BENCHMARKS=OFF -DCMAKE_CUDA_COMPILER={nvcc}
+cmake --build {work}/build --target ninfer-serve
+```
+
+Published: `build/apps/ninfer-serve` as `bin/ninfer-serve` (the place the adapter documents) and
+`LICENSE`. The check is `bin/ninfer-serve --help` (exit 0). At the pin the server is one statically linked
+program; only the CUDA and system libraries are shared. The owner's adopted NInfer stays registered and
+untouched: a managed build sits beside it.
+
+### Deadlines, measured times and what is not verified
+
+Each step stops when its deadline passes ("The installation took too long and was stopped",
+`install_timeout`): 600 seconds for a configure step, 1,800 for the `edge0-infer` build, 3,600 for
+`strata` and `strata-poly`, 7,200 for `ninfer-serve`. They are several times the figures below, because
+a PC with four threads needs a few times as long as the one that measured them.
+
+| Engine | Install through the product, click to published runtime (16 threads) | Build steps only, by hand | Disk |
+| --- | --- | --- | --- |
+| Edge0 0.2.0 | 256 s | `strata` 160 s, `edge0-infer` 21 s, configure 4 s | staging peaked at about 0.65 GB; the published runtime is 476 MB |
+| PolyStrata 0.1.45-poly.9 | 158 s | `strata-poly` 105 s, configure 2 s | the published runtime is 424 MB; the build folder of poly.8 was 305 MB, with the ggml source (173 MB) and the Python (330 MB), and poly.9's was not measured |
+| NInfer 64d10fb | 213 s | `ninfer-serve` 235 s, configure 1 s | the published runtime is 286 MB; the build tree is about 3.5 GB (the owner's tree of that commit) |
+
+The first column is the wall time of the product's own action, download, build and checks together. The
+second is from earlier builds made by hand with the same steps and shows what the compiler needs alone.
+
+**Measured natively, 2026-11-16**, on the owner's PC: RTX 5090 (32 GiB), driver 620.70.06, Ryzen 7 9800X3D
+(16 threads), CachyOS, CUDA Toolkit 13.4 at `/opt/cuda`, GCC 16.2.1, CMake 4.5, Ninja. A fresh home, the
+Linux package of the tree installed into it, every step through the real window on a private display, with
+the toolkit's `bin` folder deliberately not on the window's `PATH` (as for an app started from the
+desktop). The full record is in
+[Linux acceptance](development/linux-acceptance.md#engines-built-from-source). What it showed:
+
+- `nvcc` was found in `/opt/cuda/bin` although it was not on the `PATH`, and that folder was put first on
+  the `PATH` of the build steps; the job log says so. Edge0's engine was built with
+  `-DCMAKE_CUDA_ARCHITECTURES=120`.
+- The job log kept the whole compiler output and the check lines (`edge0-infer serve --help`; `strata`
+  reporting 0.1.55; the PolyStrata Python check; `ninfer-serve --help`). After each install the staging
+  folder was empty and no compiler process was left.
+- A cancel while NInfer compiled (35 compiler processes) ended all of them within 2 seconds and left no
+  staging and no runtime folder. "Reinstall the tested version" of PolyStrata while another model served
+  rebuilt it in place, and that model started afterwards.
+- A model answered through the gateway on every built engine: Edge0 145B Q3_K (the one-button setup found
+  the engine installed and downloaded the 98 GB model folder; loaded in 21 s; 139, 147 and 149 tokens/s
+  over three answers of 1000 tokens), a 27B `.ninfer` version 3 artifact on NInfer and a GLM 5.3 Flash
+  GGUF on PolyStrata. The Python of Strata's Control bundle has pillow 13.0.0 where both upstreams pin
+  12.3.0; it started both Python servers.
+- NInfer's server listens with `SO_REUSEPORT` only, so the next start after it stopped was refused for
+  about a minute ("127.0.0.1:<port> is unavailable: Address already in use"). That is fixed by settling
+  the engine's port after each stop ([Operation](operation.md#lifecycle-and-readiness), `backend_port`).
+  With it, eight back-to-back switches NInfer, PolyStrata, NInfer, Edge0, NInfer, NInfer, PolyStrata, Edge0
+  were ready in 4 to 16 seconds each and all answered.
+
+Not verified:
+
+- a PC without the toolchain, or with an old CMake or toolkit: that refusal is covered by unit tests with
+  fake tools only;
+- a driver as old as 580.65: that an engine built with a 13.4 toolkit runs on it rests on CUDA's
+  minor-version compatibility, not on a run (the PC above has 620.70.06);
+- a PC with several cards, and with it the list of capabilities (`86;120`);
+- any of this on another distribution;
+- the Windows behaviour of the port settling.
+
+The CUDA compiler rule (below) comes from PolyStrata's installer and is applied to all three: for NInfer
+and `edge0-strata` it is caution, not evidence.
+
 ## Adopt-only adapters
 
 All existing adapters remain present: llama.cpp, vLLM, NInfer, FreeToken,
-Strata, PolyStrata and Edge0. When a platform has no managed recipe for an engine, users can register an existing
+Strata, PolyStrata and Edge0. Every one of them has a managed recipe on Linux x86-64 and on Windows x64; where a
+platform has none, or where a person already has a runtime, users can register an existing
 runtime by selecting its folder: the product finds the server program in it (the file names
 each adapter declares, at most three folders deep, never through a link that leaves the folder). The
 program of a Python engine is the interpreter of a Python environment of its own, which the product
@@ -685,23 +927,30 @@ Selecting the program file itself stays possible, where it sits in an environmen
 version label without moving or changing the external installation.
 
 - **NInfer:** its version is read from the `project(... VERSION)` or the git checkout of its source tree, never by
-  starting `ninfer-serve` (see above). The official upstream describes a source build for selected
-  Linux/NVIDIA hardware and does not publish a packaged binary release. The
-  managed Windows installer uses a separate pinned port for the RTX 5090. See
-  [NInfer upstream](https://github.com/Neroued/ninfer) and [Windows CUDA builds](#additional-windows-cuda-builds).
+  starting `ninfer-serve` (see above). The official upstream publishes no binary release. On Linux with an
+  RTX 5090 the setup builds the pinned commit on the PC ([Engines built from source on
+  Linux](#engines-built-from-source-on-linux)); a Linux PC with another card, and an adopted checkout of
+  the owner's own, stay adopted. The managed Windows installer uses a separate pinned port for the RTX 5090.
+  See [NInfer upstream](https://github.com/Neroued/ninfer) and [Windows CUDA builds](#additional-windows-cuda-builds).
 - **Strata:** managed installation is available on x86-64 Linux and Windows with compatible NVIDIA
   hardware. See [Strata on Linux](#strata-on-linux-with-an-nvidia-card) and
   [Strata on Windows](#strata-on-windows-with-an-nvidia-card). Upstream's setup also fetches and
   starts a model, so the managed runtime installer uses the release archives directly.
-- **Edge0:** upstream publishes no Linux binaries, so a Linux PC builds `edge0-infer` (CMake preset
-  `cpu`) and `edge0-strata` (CUDA 13 toolkit, CMake, Ninja, a C++17 compiler and uv) from the source
-  as `edge0-strata/EDGE0.md` and `edge0-infer/docs/getting-started.md` describe, and adopts the
-  `edge0-infer` program; its version is the CMake project's or the commit of the checkout. Windows
-  has a managed recipe, see [Edge0 on Windows](#edge0-on-windows-with-an-nvidia-card).
+- **Edge0:** upstream publishes no Linux binaries, so on Linux with an NVIDIA RTX 20, 30, 40 or 50 series
+  card the setup builds `edge0-infer` and `edge0-strata` from the pinned source on the PC
+  ([Engines built from source on Linux](#engines-built-from-source-on-linux)). A build you made yourself
+  from the source as `edge0-strata/EDGE0.md` and `edge0-infer/docs/getting-started.md` describe is adopted
+  by its `edge0-infer` program; its version is the CMake project's or the commit of the checkout. Windows
+  has a managed recipe too, see [Edge0 on Windows](#edge0-on-windows-with-an-nvidia-card).
 - **PolyStrata:** a Strata derivative whose own `strata-poly` engine runs
   single-file models behind Strata's HTTP server. Engines lists PolyStrata separately. The managed
-  Windows recipe uses pinned archives and the Linux adapter accepts an existing installation. See
+  Windows recipe uses pinned archives, and on Linux with an NVIDIA RTX 20, 30, 40 or 50 series card the
+  setup builds `strata-poly` from the pinned source ([Engines built from source on
+  Linux](#engines-built-from-source-on-linux)); an existing installation is still adopted. See
   [PolyStrata upstream](https://github.com/simplexai-labs/PolyStrata) and [Windows CUDA builds](#additional-windows-cuda-builds).
+
+A system that is neither Linux nor Windows has no recipe for any of the three, so they stay adopt-only there
+("cannot be installed automatically yet" on the Engines screen).
 
 ## Windows CUDA policy
 
@@ -738,6 +987,59 @@ kernel and was refused before launch on a machine without `nvcc`. Details:
 
 AMD cards use Vulkan by default; llama.cpp's ROCm build is an opt-in, "Offered, untested (no AMD
 hardware)". See [Which build is installed](#which-build-is-installed).
+
+## Linux build policy
+
+The counterpart of the [Windows CUDA policy](#windows-cuda-policy), for the three engines that are built on
+the PC ([Engines built from source on Linux](#engines-built-from-source-on-linux)). Four rules:
+
+1. **Binary first.** Where the makers publish a Linux binary, the setup installs that (llama.cpp, Strata,
+   and the Python engines from pinned wheels). It builds from source only where there is none: Edge0,
+   PolyStrata and NInfer.
+2. **The PC's own tools.** A build uses the CMake, Ninja, C++ compiler and CUDA Toolkit that are already
+   on the PC. The setup installs none of them, changes no system file and never asks for administrator
+   rights, as it already treats the Python of vLLM and FreeToken on Linux: that one must be on the PC too,
+   and an install without it is refused in words. The tools are judged **before anything is downloaded**.
+   An install on a PC without the toolchain ends in its first second with a sentence that names what is
+   missing (`build_tools_missing`: "Building this engine needs tools that are missing on this PC: nvcc,
+   ninja. Install them with the system’s package manager and try again."), and "Adopt existing…" stays
+   offered beside it. Inference Brain installs no compiler or toolkit.
+3. **Everything a build reads is pinned by SHA-256**: the source, the ggml source and the Python bundle.
+   The build is told where ggml is (`-DSTRATA_GGML_DIR`), and no step runs `pip` or `uv`; a plan
+   whose step arguments name a fetch is refused by the tests. (No step names `git` either, but Edge0's own
+   CMake asks `git` for a commit when no `BUILD_ID` is given: in a source tree without `.git` that finds
+   the work tree above the build folder if the data root lies inside one, which is then the build's
+   identity. This is not yet closed.)
+4. **The toolkit stays installed.** The built engine loads the CUDA libraries of the toolkit it was built
+   with (an engine built on 2026-11-16 has a RUNPATH of `/opt/cuda/targets/x86_64-linux/lib`), so removing the toolkit
+   or replacing it with another major version breaks the engine until "Repair" builds it again. The card
+   and the driver are checked as for every NVIDIA engine: driver 580.65 or newer, the floor of Strata's
+   CUDA 13 engine. That an engine built with a newer 13.x toolkit runs on that driver rests on CUDA's
+   minor-version compatibility, not on a run.
+
+| Engine | CMake | CUDA Toolkit (`nvcc`) | Also on the PC | Card | Driver floor |
+| --- | --- | --- | --- | --- | --- |
+| Edge0 | 3.24 | 13.0 | Ninja, a C++ compiler | RTX 20, 30, 40 or 50 series | 580.65 |
+| PolyStrata | 3.24 | 13.0 | Ninja, a C++ compiler | RTX 20, 30, 40 or 50 series | 580.65 |
+| NInfer | 3.28 | 13.1 | Ninja, a C++20 compiler, `pkg-config`, `hwloc`, `liburing`, FFmpeg (`libavformat`, `libavcodec`, `libavutil`, `libswscale`), `libcurl` | RTX 5090 | 580.65 |
+
+A PC with a card of compute capability 12.0 or newer (RTX 50 series) is also refused when its `nvcc` is
+one of the CUDA 13.2 builds before nvcc build 13.2.86: PolyStrata's own installer records that CUDA 13.2.0
+and 13.2.1 (nvcc build 13.2.51) produce wrong answers for `sm_120` (its issues 892 and 968) and that CUDA
+13.2.2 (nvcc build 13.2.86) fixes it. The number the refusal names is the build of `nvcc` (the `V` of
+`nvcc --version`), which is not a version of the toolkit, so the sentence asks for "a toolkit whose nvcc
+is 13.2.86 or newer". NInfer always has
+such a card. The rule comes from PolyStrata and is applied to all three, so for NInfer and `edge0-strata`
+it is caution, not evidence. A version below the minimum is refused too ("CMake 3.22.1 is too old to build
+this engine. Version 3.24 or newer is needed. Update it and try again."). Every refusal is listed with its
+`error_code` under [the job log and the error words](#the-job-log-and-the-error-words).
+
+Tests enforce the rules (`linux_build_policy_tests`, `windows_cuda_policy_tests`): each of the three plans on
+a synthetic RTX 5090 is a `SourceBuild` and passes the plan's own validation; every part is https with a
+64-digit digest; no step argument contains a fetch (`FETCHCONTENT`, `http`, `git`); both Strata
+configure steps name `-DSTRATA_GGML_DIR`; a driver of 580.64 is refused; NInfer is refused on an RTX 5080;
+nothing else is built from source on Linux, and no Windows recipe is a source build. They do not run a
+build.
 
 ## Strata on Windows with an NVIDIA card
 
@@ -933,7 +1235,11 @@ profile or the defaults of requests made by other apps.
 
 Each managed install is staged beside the runtime directory, validated, then
 published into a version-specific folder. Existing versions and registrations
-remain available for rollback. The active model is not stopped for an install
+remain available for rollback. An engine built from source on Linux loads the CUDA libraries of the
+toolkit it was built with: if that toolkit is removed or replaced by another major version, the engine no longer
+starts, and "Repair" on its row builds it again; the toolkit has to stay installed. None of the
+three has a release feed, so an update is a new pin in a new version of the app; "Update" then builds it
+into its own folder and keeps the old one for "Roll back". The active model is not stopped for an install
 or update. Removing a registration leaves files in place; deleting managed
 runtime files is a separate choice. Adopted runtimes cannot be deleted by
 Inference Brain.

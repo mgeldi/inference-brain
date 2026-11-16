@@ -913,8 +913,28 @@ FORMATS = {
 
 
 
+# What Linux says of the three engines it builds from pinned source (`recipes/notes.rs`, assembled by
+# `recipes.rs::runtime_notes` from `recipes/linux_source.rs`): what the PC must be, what must be installed
+# on it before the build, and what the install costs and leaves undone. The window words each sentence by its
+# exact text (`screens/engines/words.ts`).
+LINUX_RTX_CUDA13 = "Linux on a 64-bit PC and an NVIDIA RTX 20, 30, 40 or 50 series card with driver 580.65 or newer."
+NINFER_LINUX_REQUIREMENT = "Linux on a 64-bit PC and an NVIDIA GeForce RTX 5090 with driver 580.65 or newer."
+LINUX_BUILD_TOOLS = ("The CUDA Toolkit 13 (nvcc), CMake 3.24 or newer, Ninja and a C++ compiler must be installed on "
+                     "this PC. Inference Brain installs none of them.")
+NINFER_LINUX_TOOLS = ("The CUDA Toolkit 13.1 or newer (nvcc), CMake 3.28 or newer, Ninja, a C++20 compiler, pkg-config "
+                      "and the development packages of FFmpeg, hwloc, liburing and libcurl must be installed on this "
+                      "PC. Inference Brain installs none of them.")
+LINUX_BUILT_HERE = ("Inference Brain downloads the engine\u2019s source and builds it on this PC. That takes several "
+                    "minutes and keeps every processor core busy. The engine then uses the CUDA libraries of that "
+                    "toolkit, so the toolkit has to stay installed.")
+EDGE0_LINUX_RUNTIME_ONLY = ("Inference Brain builds edge0-infer and its edge0-strata engine, but installs no model. "
+                            "The Edge0 model folder is a separate download of about 98 GB.")
+NINFER_LINUX_MODEL = "This build requires a version 3 .ninfer model artifact."
+
+
 def support():
-    """What each backend can do on this system, as `support_matrix()` words it for Linux."""
+    """What each backend can do on this system, as `support_matrix()` words it for Linux: every engine has a
+    recipe, the three that no maker publishes a Linux binary for are built from pinned source on the PC."""
     def entry(backend, *, install=True, requirements=(), limitations=()):
         return {"backend": backend, "platform": "linux", "adapter_present": True, "native_supported": True,
                 "install_available": install, "locally_qualified": True, "model_formats": [FORMATS[backend]],
@@ -924,18 +944,19 @@ def support():
             entry("strata",
                   requirements=["Linux on a 64-bit PC and an NVIDIA graphics card with driver 575.51 or newer."],
                   limitations=["Inference Brain installs Strata and its engine, but no model. A model still has to be prepared for Strata before it can run."]),
-            entry("polystrata", install=False,
-                  requirements=["A prepared PolyStrata checkout with its server and `strata-poly` engine, and a Python interpreter for the server."],
-                  limitations=["PolyStrata’s own installer also downloads and starts a model, so Inference Brain does not run it. If PolyStrata is already on this PC, adopt it."]),
-            entry("ninfer", install=False,
-                  requirements=["Official upstream build currently targets selected Linux/NVIDIA combinations."]),
+            entry("polystrata",
+                  requirements=[LINUX_RTX_CUDA13, LINUX_BUILD_TOOLS],
+                  limitations=[LINUX_BUILT_HERE]),
+            entry("ninfer",
+                  requirements=[NINFER_LINUX_REQUIREMENT, NINFER_LINUX_TOOLS],
+                  limitations=[NINFER_LINUX_MODEL, LINUX_BUILT_HERE]),
             entry("vllm",
                   requirements=["Linux on a 64-bit PC and an NVIDIA graphics card with driver 580 or newer."],
                   limitations=["vLLM has no Windows version of its own; on Windows it runs inside WSL2."]),
             entry("freetoken", requirements=["Linux on a 64-bit PC and an NVIDIA graphics card with driver 580 or newer."]),
-            entry("edge0", install=False,
-                  requirements=["Linux on a 64-bit PC, an NVIDIA graphics card and the CUDA 13 toolkit, CMake, Ninja, a C++17 compiler and uv to build Edge0 from its source."],
-                  limitations=["Edge0 publishes no Linux binaries. Build edge0-infer and edge0-strata from the source as its documentation describes, then adopt the edge0-infer program."])]
+            entry("edge0",
+                  requirements=[LINUX_RTX_CUDA13, LINUX_BUILD_TOOLS],
+                  limitations=[EDGE0_LINUX_RUNTIME_ONLY, LINUX_BUILT_HERE])]
 
 
 def ranking():
@@ -949,9 +970,9 @@ def ranking():
                 "reasons": [{"code": code} for code in reasons], "cautions": [{"code": code} for code in cautions]}
     return {"basis": "declared", "engines": [
         engine(1, "strata", "automatic", ["moe_offload"], ["prepared_models"]),
-        engine(2, "polystrata", "adopt", ["moe_offload"], ["prepared_models"]),
-        engine(3, "edge0", "adopt", ["moe_offload"], ["own_model_format"]),
-        engine(4, "ninfer", "adopt", ["single_card"], ["own_model_format"]),
+        engine(2, "polystrata", "automatic", ["moe_offload"], ["prepared_models"]),
+        engine(3, "edge0", "automatic", ["moe_offload"], ["own_model_format"]),
+        engine(4, "ninfer", "automatic", ["single_card"], ["own_model_format"]),
         engine(5, "llama-cpp", "automatic", ["reads_most_models"]),
         engine(6, "vllm", "automatic", ["many_requests"], ["own_model_format"]),
         engine(7, "freetoken", "automatic", ["frugal"], ["own_model_format"])]}

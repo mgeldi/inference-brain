@@ -288,8 +288,8 @@
       },
       {
         "runtime_id": "ninfer-0.7.0",
-        "verification": "unverified",
-        "pinned_version": null,
+        "verification": "untested",
+        "pinned_version": "64d10fb",
         "newer": null,
         "health": {
           "state": "broken",
@@ -314,7 +314,7 @@
       },
       {
         "backend": "ninfer",
-        "pinned_version": null,
+        "pinned_version": "64d10fb",
         "runs_on": [],
         "guided": null
       },
@@ -332,13 +332,13 @@
       },
       {
         "backend": "polystrata",
-        "pinned_version": null,
+        "pinned_version": "0.1.45-poly.9",
         "runs_on": [],
         "guided": null
       },
       {
         "backend": "edge0",
-        "pinned_version": null,
+        "pinned_version": "0.2.0",
         "runs_on": [],
         "guided": null
       }
@@ -453,8 +453,8 @@
       },
       {
         "runtime_id": "ninfer-0.7.0",
-        "verification": "unverified",
-        "pinned_version": null,
+        "verification": "untested",
+        "pinned_version": "64d10fb",
         "newer": null,
         "health": {
           "state": "broken",
@@ -479,7 +479,7 @@
       },
       {
         "backend": "ninfer",
-        "pinned_version": null,
+        "pinned_version": "64d10fb",
         "runs_on": [],
         "guided": null
       },
@@ -497,13 +497,13 @@
       },
       {
         "backend": "polystrata",
-        "pinned_version": null,
+        "pinned_version": "0.1.45-poly.9",
         "runs_on": [],
         "guided": null
       },
       {
         "backend": "edge0",
-        "pinned_version": null,
+        "pinned_version": "0.2.0",
         "runs_on": [],
         "guided": null
       }
@@ -618,8 +618,8 @@
       },
       {
         "runtime_id": "ninfer-0.7.0",
-        "verification": "unverified",
-        "pinned_version": null,
+        "verification": "untested",
+        "pinned_version": "64d10fb",
         "newer": null,
         "health": {
           "state": "broken",
@@ -644,7 +644,7 @@
       },
       {
         "backend": "ninfer",
-        "pinned_version": null,
+        "pinned_version": "64d10fb",
         "runs_on": [],
         "guided": null
       },
@@ -662,13 +662,13 @@
       },
       {
         "backend": "polystrata",
-        "pinned_version": null,
+        "pinned_version": "0.1.45-poly.9",
         "runs_on": [],
         "guided": null
       },
       {
         "backend": "edge0",
-        "pinned_version": null,
+        "pinned_version": "0.2.0",
         "runs_on": [],
         "guided": null
       }

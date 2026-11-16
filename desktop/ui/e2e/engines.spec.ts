@@ -274,11 +274,13 @@ test.describe('install_job_shows_progress_and_can_be_cancelled', () => {
     await expect(page.getByText('9 builds ready')).toBeVisible();
   });
 
-  test('an engine with no recipe offers adoption, never an install', async ({ page }) => {
+  test('an engine Linux builds from source offers the install, and adoption stays beside it', async ({ page }) => {
     await open(page, 'scenario=empty&lang=en');
     const ninfer = row(page, 'missing:ninfer');
-    await expect(ninfer.getByRole('button', { name: 'Install', exact: true })).toHaveCount(0);
-    await ninfer.getByRole('button', { name: 'Adopt', exact: true }).click();
+    await expect(ninfer.getByRole('button', { name: 'Install', exact: true })).toBeVisible();
+    await expect(ninfer).not.toContainText('Cannot be installed automatically');
+    await ninfer.getByRole('button').first().click();
+    await page.getByRole('button', { name: 'Adopt existing…' }).click();
     await expect(dialog(page)).toContainText('Adopt an existing installation');
     await expect(dialog(page).getByRole('combobox', { name: 'Engine' })).toContainText('NInfer');
   });

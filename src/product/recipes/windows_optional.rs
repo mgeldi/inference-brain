@@ -1,5 +1,6 @@
 //! Pinned portable CUDA packages for PolyStrata and the RTX 5090 port of NInfer on Windows, and the
-//! pinned-ZIP helpers the Edge0 recipe (`edge0`) shares.
+//! pinned-download helpers the Edge0 recipe (`edge0`) and the Linux source recipes (`linux_source`)
+//! share: a pinned file ([`Zip`]), the card rules and the NVIDIA cards of the inventory.
 
 pub(super) use super::notes::{NINFER_MODEL, NINFER_REQUIREMENT, POLY_REQUIREMENT};
 use super::{PcFacts, RecipeError, strata};
@@ -20,7 +21,9 @@ const POLY_ENGINE: Zip = Zip {
     sha256: "68b344cc4cbaa4afedbe292d3b26ad778801de2ac9c2fbc0cff531b58e4bae92",
     bytes: 170_179_677,
 };
-const POLY_SOURCE: Zip = Zip {
+/// The PolyStrata source of the version above: Windows takes its Python server from it, Linux builds
+/// the engine from it.
+pub(super) const POLY_SOURCE: Zip = Zip {
     url: "https://codeload.github.com/simplexai-labs/PolyStrata/zip/83a7a33272413bf87b8d2742dc557c165e2cb2d2",
     sha256: "1ed678ad3db5c865e1dee229370cf9ad359b0b9ce0c9f82245f9b35044f746b9",
     bytes: 28_612_239,
@@ -101,7 +104,7 @@ pub(super) fn polystrata(facts: &PcFacts<'_>) -> Result<InstallPlan, RecipeError
 
 pub(super) fn ninfer(facts: &PcFacts<'_>) -> Result<InstallPlan, RecipeError> {
     require_card(facts, "NInfer", NINFER_REQUIREMENT, |gpu| {
-        windows_ninfer_card(&gpu.name)
+        ninfer_card(&gpu.name)
             && gpu
                 .compute_cap
                 .is_some_and(|cap| (cap.major, cap.minor) == (12, 0))
@@ -136,7 +139,8 @@ pub(super) fn ninfer(facts: &PcFacts<'_>) -> Result<InstallPlan, RecipeError> {
     })
 }
 
-pub(crate) fn windows_ninfer_card(name: &str) -> bool {
+/// The one card NInfer is built for, on either system: its source compiles for `sm_120a` only.
+pub(crate) fn ninfer_card(name: &str) -> bool {
     name.ends_with("RTX 5090")
 }
 
@@ -150,28 +154,35 @@ pub(super) fn require_card(
     requirement: &'static str,
     supports: impl Fn(&GpuDevice) -> bool,
 ) -> Result<(), RecipeError> {
-    let cards = Machine::of(facts.hardware).cards;
-    let supported = facts
-        .hardware
-        .gpu
-        .iter()
-        .zip(cards)
-        .any(|(gpu, card)| card.vendor == GpuVendor::Nvidia && supports(gpu));
-    if supported {
+    if nvidia_cards(facts).into_iter().any(supports) {
         Ok(())
     } else {
-        Err(RecipeError::WindowsCudaEngine {
+        Err(RecipeError::CudaEngine {
             backend,
             requirement,
         })
     }
 }
 
+/// The NVIDIA cards of the inventory, in its order.
+pub(super) fn nvidia_cards<'a>(facts: &PcFacts<'a>) -> Vec<&'a GpuDevice> {
+    let cards = Machine::of(facts.hardware).cards;
+    facts
+        .hardware
+        .gpu
+        .iter()
+        .zip(cards)
+        .filter(|(_, card)| card.vendor == GpuVendor::Nvidia)
+        .map(|(gpu, _)| gpu)
+        .collect()
+}
+
 pub(super) fn total_bytes(parts: &[ArchivePart]) -> Option<u64> {
     parts.iter().map(|part| part.bytes).sum()
 }
 
-/// One pinned ZIP (or wheel) download: where, its digest and its size.
+/// One pinned download, a ZIP or wheel (`part`) or a gzip tarball (`tar_gz_part`): where, its digest
+/// and its size.
 pub(super) struct Zip {
     pub(super) url: &'static str,
     pub(super) sha256: &'static str,
@@ -185,11 +196,31 @@ impl Zip {
         strip_components: usize,
         include: &[&str],
     ) -> ArchivePart {
+        self.part_of(ArchiveFormat::Zip, dest, strip_components, include)
+    }
+
+    /// The same download when it is a gzip tarball, as GitHub's `codeload` source archives are.
+    pub(super) fn tar_gz_part(
+        &self,
+        dest: &str,
+        strip_components: usize,
+        include: &[&str],
+    ) -> ArchivePart {
+        self.part_of(ArchiveFormat::TarGz, dest, strip_components, include)
+    }
+
+    fn part_of(
+        &self,
+        format: ArchiveFormat,
+        dest: &str,
+        strip_components: usize,
+        include: &[&str],
+    ) -> ArchivePart {
         ArchivePart {
             url: self.url.into(),
             sha256: self.sha256.into(),
             bytes: Some(self.bytes),
-            format: ArchiveFormat::Zip,
+            format,
             dest: dest.into(),
             strip_components,
             include: include.iter().map(PathBuf::from).collect(),
@@ -230,14 +261,14 @@ mod tests {
         assert!(polystrata(&pc.facts()).is_ok());
         assert!(matches!(
             ninfer(&pc.facts()),
-            Err(RecipeError::WindowsCudaEngine { .. })
+            Err(RecipeError::CudaEngine { .. })
         ));
         pc.hardware.gpu[0].name = "NVIDIA GeForce RTX 5080".into();
         pc.hardware.gpu[0].driver = Some("621.01".into());
         assert!(polystrata(&pc.facts()).is_ok());
         assert!(matches!(
             ninfer(&pc.facts()),
-            Err(RecipeError::WindowsCudaEngine { .. })
+            Err(RecipeError::CudaEngine { .. })
         ));
     }
 

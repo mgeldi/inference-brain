@@ -14,7 +14,7 @@ import { isSettled, useRunner, type Outcome } from './jobs';
 import type { Build } from './model';
 import { moveAction, moveReport } from './moveModels';
 import { overallOf, partSizes } from './parts';
-import { planOf } from './plan';
+import { cancelledBody, planOf } from './plan';
 
 export type PlanResult =
   | { readonly ok: true; readonly plan: InstallPlan }
@@ -147,7 +147,7 @@ export function useControl(): Control {
           }
           toast('good', 'engines.toast.installed', { engine, version: plan.version }, 'engines.toast.installedBody');
         } else if (outcome.job?.status === 'cancelled') {
-          toast('warn', 'engines.toast.installCancelled', { engine }, 'engines.toast.installCancelledBody');
+          toast('warn', 'engines.toast.installCancelled', { engine }, cancelledBody(plan));
         } else {
           installFailed(engine, outcome);
         }

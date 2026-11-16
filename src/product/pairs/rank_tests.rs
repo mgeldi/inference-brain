@@ -145,8 +145,10 @@ fn a_24_gib_card_shows_three_alternatives_by_their_roles() {
             // No stated role holds here: the better answers of a smaller class (IQ3_XXS beside IQ2_XS
             // on 48 GiB) are no better than this top.
             ("qwen3.6-35b-a3b-iq4-xs", PairRole::Faster),
+            // Edge0 is built on a Linux PC now (its route is automatic, as on Windows), so its 145B
+            // folder, which this much memory holds, is a one-button pair here too.
+            ("edge0-145b-q3k", PairRole::LongerMemory),
             ("gpt-oss-20b", PairRole::SmallerDownload),
-            ("mistral-small-3.2-24b", PairRole::AlsoGood),
         ]
     );
     // The legacy Qwen3 pairs are left out while current pairs fit. Swift keeps the experts in

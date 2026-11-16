@@ -192,6 +192,8 @@ impl ProductService {
         let renamed = self.plan_with_free_id(&mut operation, plan)?;
         let plan = &renamed;
         validate_install_plan(plan)?;
+        // A build runs what its plan names, so only the recipe's own plan for this PC is run.
+        self.require_recipe_source(plan)?;
         if let Some(done) = self.return_to_kept_revision(&mut operation, plan)? {
             return Ok(done);
         }
@@ -227,7 +229,9 @@ impl ProductService {
             if site.replaces {
                 return Err(error);
             }
-            return Err(error.with_cleanup(cleanup_failure(&site.version_root)));
+            let cleanup = cleanup_failure(&site.version_root);
+            remove_empty_runtime_dir(&site.version_root);
+            return Err(error.with_cleanup(cleanup));
         }
         // The runtime is registered: the directory is no longer an unfinished install.
         warnings.extend(forget_install_marker(&site.version_root));
@@ -274,8 +278,10 @@ impl ProductService {
         )))
     }
 
-    /// Creates the directories an install of `plan` works in: its runtime directory, cleared of
-    /// the unfinished work of an earlier install, and an empty staging directory for this job.
+    /// Creates the directory an install of `plan` works in, an empty staging directory for this
+    /// job, and clears the way for its runtime folder of the unfinished work of an earlier install.
+    /// The runtime's own directory (`runtimes/<id>`) is not made here: `publish_install` makes it
+    /// when there is a build to put in it, so an install that fails or is cancelled leaves none.
     fn prepare_install_site(
         &self,
         plan: &InstallPlan,
@@ -284,7 +290,6 @@ impl ProductService {
     ) -> Result<InstallSite, ProductError> {
         let runtime_root = self.inner.paths.runtimes.join(&plan.id);
         storage::ensure_private_layout(&self.inner.paths)?;
-        std::fs::create_dir_all(&runtime_root).map_err(ProductError::CreateRuntimeDirectory)?;
         let version_root = runtime_root.join(plan.folder());
         if !replaces {
             self.clear_stale_version_root(&plan.id, &version_root)?;
@@ -396,6 +401,7 @@ pub(super) fn install_executable(plan: &InstallPlan) -> &Path {
     match &plan.source {
         InstallSource::Archive { executable, .. }
         | InstallSource::Archives { executable, .. }
+        | InstallSource::SourceBuild { executable, .. }
         | InstallSource::PythonEnvironment { executable, .. } => executable,
     }
 }
@@ -470,13 +476,36 @@ fn publish_install(
     let mut warnings = if site.replaces {
         replace_version_root(payload, &site.version_root, job, publish_payload)
     } else {
-        publish_payload(payload, &site.version_root, job).map(|()| Vec::new())
+        publish_new(payload, &site.version_root, job).map(|()| Vec::new())
     }
     .map_err(|error| error.with_cleanup(cleanup_failure(&site.stage)))?;
     if payload != site.stage {
         warnings.extend(cleanup_failure(&site.stage).map(|failure| failure.to_string()));
     }
     Ok(warnings)
+}
+
+/// Publishes into a folder that is not there yet. The runtime's directory is made now and not at the
+/// start of the install, and goes again when it is empty after a publish that failed or was cancelled:
+/// a folder of another version is not empty and stays.
+fn publish_new(payload: &Path, version_root: &Path, job: &JobHandle) -> Result<(), ProductError> {
+    let Some(runtime_root) = version_root.parent() else {
+        return publish_payload(payload, version_root, job);
+    };
+    std::fs::create_dir_all(runtime_root).map_err(ProductError::CreateRuntimeDirectory)?;
+    let published = publish_payload(payload, version_root, job);
+    if published.is_err() {
+        remove_empty_runtime_dir(version_root);
+    }
+    published
+}
+
+/// Removes the directory `version_root` is in when nothing is left in it.
+fn remove_empty_runtime_dir(version_root: &Path) {
+    if let Some(runtime_root) = version_root.parent() {
+        // best effort: `remove_dir` takes only an empty folder, and a leftover empty one is harmless
+        let _ = std::fs::remove_dir(runtime_root);
+    }
 }
 
 #[cfg(not(windows))]
@@ -525,7 +554,7 @@ pub(super) fn managed_registration(
         InstallSource::Archive { url, sha256, .. } => {
             (Some(url.clone()), Some(format!("sha256:{sha256}")))
         }
-        InstallSource::Archives { parts, .. } => (
+        InstallSource::Archives { parts, .. } | InstallSource::SourceBuild { parts, .. } => (
             Some(
                 parts
                     .iter()
@@ -687,6 +716,9 @@ pub(super) fn remove_runtime_files(
 
 #[cfg(all(test, windows))]
 mod publish_retry_tests;
+
+#[cfg(test)]
+mod runtime_dir_tests;
 
 #[cfg(test)]
 mod version_folder_tests {

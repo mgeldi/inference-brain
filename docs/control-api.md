@@ -24,7 +24,7 @@ have made the directory, name a socket of your own.
 
 | Route | Result |
 | --- | --- |
-| `GET /status` | Current model, startup, transition, configuration, recovery, and lease state, `draft_layers` (written only when true: the running launch's line loads draft layers of their own, Strata's `--mtp`), and `request_telemetry`: where the model's request figures come from and what the public inference port counted of its requests (see [Request telemetry](#request-telemetry)); `configuration` names the catalog files the daemon runs on (see [The catalog the daemon runs on](#the-catalog-the-daemon-runs-on)) |
+| `GET /status` | Current model, startup, transition, configuration, recovery, and lease state, `port` (the public port clients use) and `backend_port` (the loopback port the engine of this launch listens on, for the gateway's use and not a client's: the public port + 10000, wrapping above 65535, when that binds, else the next free port after it that is not the engine port of another public port answering on this host, settled at every launch because a stopped engine's connections keep its port unbindable for about a minute. It can differ from one launch to the next, a restart of the same model included, so a client never caches or scrapes it and uses the public `port` only; `null` when nothing runs), `draft_layers` (written only when true: the running launch's line loads draft layers of their own, Strata's `--mtp`), and `request_telemetry`: where the model's request figures come from and what the public inference port counted of its requests (see [Request telemetry](#request-telemetry)); `configuration` names the catalog files the daemon runs on (see [The catalog the daemon runs on](#the-catalog-the-daemon-runs-on)) |
 | `GET /models` | Model inventory; every row carries the daemon's [fit verdict](#the-fit-verdict-in-the-model-rows) |
 | `GET /runtime` | Launch facts of the running servers: `primary` and `approval` entries (`state`, `model`, `preset`, `mode`, `backend`, `pid`, `port`, `program`, `args`, and `launch_params`, the common launch options found in `args` by name), and the `slots` (with `slots_error`) of a backend that has them |
 | `GET /dashboard` | Combined status, inventory, runtime, telemetry, GPU and host observations, events, and probe status; see [Dashboard polling](#dashboard-polling) |
@@ -298,6 +298,35 @@ next start; nothing is stopped or restarted by the action. The finished job's `r
 `moved`, `kept` (each `{model, code}` with `code` one of `cannot_read`, `shadowed`) and `running`;
 a failed job carries `error_code` `models_kept` (no row could move, with the same `kept` list),
 `no_models` or `same_runtime`, beside its words.
+
+Installing an engine is a product job too (`ProductAction`): `{"action": "find_install_plan", "backend":
+..., "variant": ...}` looks up the tested plan, `{"action": "install_runtime", "plan": ...}` runs the plan it
+returned, and neither loads a model.
+The plan's `source.kind` is `archive`, `archives`, `python_environment` or `source_build`. The last is
+a pinned source that is compiled on the PC with its own tools, for an engine whose makers publish no
+binary for the system (Edge0, PolyStrata and NInfer on Linux): `parts` (as for `archives`), `needs`
+(`cmake`, `cuda`, an optional `cuda_refused` span and the `pkg-config` `libraries`), `steps` (each a
+run of `cmake`: `label`, `args`, `seconds`; `{work}` and `{nvcc}` are the only placeholders), `outputs`
+(`from` and `to`), `executable`, `required_files` and `checks`
+([how it runs](backend-installers.md#engines-built-from-source-on-linux)). A job's `stage` is one of
+`queued`, `preflight`, `downloading`, `verifying`, `extracting`, `installing`, `building`,
+`validating`, `publishing`, `preparing` and `complete`; `building` is the compile of a `source_build`
+plan and carries no bytes, no rate and no time left (`downloaded_bytes` 0, `total_bytes` and
+`progress` `null`). A `source_build` plan is run only when its `source` is the plan that
+`find_install_plan` makes for the same engine on this PC now; any other is refused before anything is
+fetched (`plan_not_current` below). A failed install carries `error_code` in its `result`, beside the
+job's English `error`, and a client words it itself; six codes are the refusals and the failure of a
+build, and the others are listed with them under [the job log and the error
+words](backend-installers.md#the-job-log-and-the-error-words):
+
+| `error_code` | `result` also carries | When |
+| --- | --- | --- |
+| `build_tools_missing` | `wanted`: the missing programs, joined by `, ` (`nvcc, ninja`) | A program the build needs is not on the PC; judged before a byte is downloaded |
+| `build_tool_old` | `found`: the tool and its version (`CMake 3.22.1`), `wanted`: the oldest version | CMake or the CUDA Toolkit is older than the plan's minimum; before the download |
+| `build_compiler_refused` | `found`: the build of `nvcc` (the `V` of `nvcc --version`, `13.2.51`), `wanted`: the first build that is sound (`13.2.86`); builds of the compiler, not versions of the toolkit | The CUDA compiler is one that makes faulty code for the PC's card; before the download |
+| `build_libraries_missing` | `wanted`: the missing `pkg-config` modules, joined by `, ` (`hwloc >= 2.5`) | A development library the build links is missing; before the download |
+| `build_failed` | nothing | A build step ended without success; the compiler's output is in the job's log. A step past its time limit is `install_timeout` instead |
+| `plan_not_current` | nothing | A `source_build` plan whose `source` is not the one the recipe makes for this PC now (a changed step, part or output, or the cards changed); before anything is fetched |
 
 ## Request telemetry
 

@@ -1085,6 +1085,16 @@ memory_mib = 79104
 # still filled the card to 97.1 % while it answered; 131072 tokens of context cost about 1 GiB of expert
 # cache and no measurable speed (2026-11-14, `target/agent-logs/e2e7/edge0/result.md` of the Windows
 # checkout).
+# The same PC on Linux (2026-11-16: RTX 5090 32 GiB, driver 620.70.06, CUDA Toolkit 13.4, Edge0 0.2.0
+# built from source, engine 0.1.55): this row decoded 138 tokens/s (5 answers of up to 2000 tokens,
+# thinking off, two starts: 138.3 and 137.9), prefilled 16.8K tokens at about 4,050 tokens/s, and held
+# 29,007 MiB of the whole card (about 1.4 GB of it the desktop's) and 45,470 MiB of resident memory.
+# `du=q4` decoded 4.8 % faster (144.1 and 145.4) with no measurable quality loss on 66 exact-check
+# items with thinking on. The engine's defaults, with no reserve, fail ("verify: instantiate: out of
+# memory"); reserves below 4096 MiB, more pool workers, DMA and KV residency brought nothing. The
+# row's arguments stay: it is within 5 % of the best found. The figure is the tuning recipe
+# `pairs/measured/edge0-145b-q3k-rtx5090-edge0-0.2.0-cuda13.toml`; method and record:
+# docs/development/linux-acceptance.md ("Edge0 on Linux").
 [[candidate]]
 id = "edge0-145b-q3k"
 label = "Edge0 145B Q3_K"

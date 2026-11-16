@@ -119,6 +119,8 @@ export const JOB_STAGES = [
   'verifying',
   'extracting',
   'installing',
+  // A tool compiles the engine from its source on this PC (`JobStage::Building`): no bytes, no rate, no time left.
+  'building',
   'validating',
   'publishing',
   'preparing',

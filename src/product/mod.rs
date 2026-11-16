@@ -44,7 +44,7 @@ mod vision_edit;
 pub use crate::backends::builds::ProbeHold;
 pub use crate::control_error::Cause;
 pub use crate::ident::IdentError;
-pub use archive::{ArchiveError, InstallFault, PythonStep};
+pub use archive::{ArchiveError, BuildError, InstallFault, PythonStep};
 pub use catalog_error::CatalogError;
 pub use engine_facts::{
     BuildCompute, BuildHealth, BuildSwitch, ComputeOn, EngineBackendFact, EngineBuildFact,

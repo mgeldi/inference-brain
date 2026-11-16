@@ -8,7 +8,8 @@
 //! jobs, the daemon's status and the last preflight report. `ModelDraft` is a model to add to the
 //! catalog. `RoleAssignment` is one `[roles]` entry as a front end sees it, and `RoleAssigned` and
 //! `RoleCleared` are what a role write reports. `InstallPlan`, with its `InstallSource` (a verified
-//! archive, several verified archives that end in one tree, or a pinned Python environment) and,
+//! archive, several verified archives that end in one tree, a pinned source tree built on this PC,
+//! or a pinned Python environment) and,
 //! for an engine that comes in builds, the `BuildChoice` that says which one and why, describes a
 //! runtime to install. `ProductAction` and
 //! `ControlAction` are the
@@ -537,6 +538,8 @@ pub enum JobStage {
     Verifying,
     Extracting,
     Installing,
+    /// A tool compiles the engine from its source: no bytes, no rate, no time left.
+    Building,
     Validating,
     Publishing,
     /// A tool of the engine's runtime turns a downloaded model into what the engine reads (a prepare
@@ -571,7 +574,7 @@ pub struct JobSnapshot {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub setup: Option<SetupProgress>,
 }
-#[derive(Clone, Debug, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ArchiveFormat {
     Zip,
@@ -579,7 +582,7 @@ pub enum ArchiveFormat {
     Tar,
     RawExecutable,
 }
-#[derive(Clone, Debug, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum InstallSource {
     Archive {
@@ -610,6 +613,26 @@ pub enum InstallSource {
         #[serde(default)]
         system_requirements: Vec<SystemRequirement>,
     },
+    /// A pinned source tree compiled on this PC with the PC's own tools, for an engine whose makers
+    /// publish no binary for this system. The parts are fetched and verified like those of
+    /// `Archives` but unpacked into a build folder of the job's staging, which is never published.
+    SourceBuild {
+        parts: Vec<ArchivePart>,
+        /// What the PC must have, judged before a byte is downloaded. Boxed so that the plan, which
+        /// every `InstallRuntime` action holds, does not outgrow the other actions by much.
+        needs: Box<BuildNeeds>,
+        /// Runs of the PC's `cmake`, in this order.
+        steps: Vec<BuildStep>,
+        /// What of the build folder becomes the runtime.
+        outputs: Vec<BuildOutput>,
+        /// The program the runtime is registered with, relative to the published tree.
+        executable: PathBuf,
+        #[serde(default)]
+        required_files: Vec<PathBuf>,
+        /// What is run against the staged runtime before it is published, in this order. At least
+        /// one: a build nothing was run from is not a checked install.
+        checks: Vec<ValidationCheck>,
+    },
     PythonEnvironment {
         python: PathBuf,
         /// Pinned distribution specifiers, never shell source or unbounded latest. They name what
@@ -622,6 +645,53 @@ pub enum InstallSource {
         lock: PythonLockRef,
     },
 }
+/// What a PC must have to build a [`InstallSource::SourceBuild`] plan. CMake, Ninja and a C++
+/// compiler are always needed and so are not fields.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct BuildNeeds {
+    /// The oldest CMake, such as `3.24`.
+    pub cmake: String,
+    /// The oldest CUDA Toolkit (its `nvcc`), such as `13.0`.
+    pub cuda: String,
+    /// A span of toolkits that miscompile for the PC's card: refused when the PC's `nvcc` is in it.
+    #[serde(default)]
+    pub cuda_refused: Option<CudaSpan>,
+    /// `pkg-config` modules the build links, empty for an engine that needs none.
+    #[serde(default)]
+    pub libraries: Vec<BuildLibrary>,
+}
+/// A span of CUDA Toolkit versions, `from` included and `below` excluded.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CudaSpan {
+    pub from: String,
+    pub below: String,
+}
+/// A development library a build needs, by its `pkg-config` module name.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct BuildLibrary {
+    pub module: String,
+    /// The oldest version of the module; any version when absent.
+    #[serde(default)]
+    pub minimum: Option<String>,
+}
+/// One run of the PC's `cmake`. `{work}` in an argument is the build folder and `{nvcc}` the CUDA
+/// compiler that was found; nothing else is expanded, and nothing goes through a shell.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct BuildStep {
+    /// What the step does, in words the job can show ("Compiling the engine").
+    pub label: String,
+    pub args: Vec<String>,
+    /// How long the step may run before it is stopped.
+    pub seconds: u64,
+}
+/// One path of the build folder that becomes part of the runtime.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct BuildOutput {
+    /// Below the build folder.
+    pub from: PathBuf,
+    /// Below the runtime root.
+    pub to: PathBuf,
+}
 /// Which lock a Python plan installs from: the id the lock goes by and the SHA-256 of its text, so
 /// that a plan made for one lock is not run against another.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -632,7 +702,7 @@ pub struct PythonLockRef {
     pub sha256: String,
 }
 /// One archive of an [`InstallSource::Archives`] plan.
-#[derive(Clone, Debug, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ArchivePart {
     pub url: String,
     pub sha256: String,
@@ -655,7 +725,7 @@ pub struct ArchivePart {
 }
 /// One program run against the staged tree: a version or help check, or an import line run with a
 /// bundled interpreter. Never inference, never a model.
-#[derive(Clone, Debug, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ValidationCheck {
     /// What the check proves, in words the install error can use ("the bundled Python packages").
     pub label: String,

@@ -1,7 +1,7 @@
 //! Why a runtime could not be downloaded, verified, unpacked or checked. The `Display` text of
 //! every variant is the message the installer produced before its errors were typed;
 //! `archive::error::tests::error_text_is_unchanged` pins each one.
-use super::{InstallFault, MAX_ARCHIVE_BYTES};
+use super::{BuildError, InstallFault, MAX_ARCHIVE_BYTES};
 use crate::product::Cancelled;
 use crate::product::fetch::FetchError;
 use crate::product::glibcxx::GlibcxxError;
@@ -147,6 +147,9 @@ pub enum ArchiveError {
     /// The host lacks something the install needs.
     #[error(transparent)]
     SystemRequirement(#[from] GlibcxxError),
+    /// A build from source could not be made or judged.
+    #[error(transparent)]
+    Build(#[from] BuildError),
     #[error("runtime archive is missing executable {}", path.display())]
     MissingExecutable { path: PathBuf },
     #[error("runtime archive is missing required file {}", path.display())]
@@ -213,6 +216,7 @@ impl ArchiveError {
             Self::PythonUnavailable { .. } | Self::InterpreterMissing { .. } => {
                 Some("python_missing")
             }
+            Self::Build(error) => error.fault_code(),
             Self::Io(source)
             | Self::CreateStaging(source)
             | Self::CreateDownload(source)
@@ -500,6 +504,10 @@ mod tests {
                 "check \"the engine\" failed: runtime downloads must use HTTPS".to_owned(),
             ),
             (
+                ArchiveError::Build(BuildError::OutputMissing { path: path() }),
+                "the build did not make /runtimes/demo/tool".to_owned(),
+            ),
+            (
                 ArchiveError::MissingExecutable { path: path() },
                 "runtime archive is missing executable /runtimes/demo/tool".to_owned(),
             ),
@@ -548,6 +556,10 @@ mod tests {
             wanted: "3.10 to 3.13".into(),
         };
         assert_eq!(version.fault_code(), Some("python_unsupported"));
+        let tools = ArchiveError::from(BuildError::ToolsMissing {
+            missing: vec!["nvcc".into()],
+        });
+        assert_eq!(tools.fault_code(), Some("build_tools_missing"));
         assert_eq!(ArchiveError::ArchiveTooLarge.fault_code(), None);
         let exited = ArchiveError::ExitedWithStatus {
             program: PathBuf::from("/tmp/staging/job-1/bin/python"),

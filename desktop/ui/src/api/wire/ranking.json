@@ -25,7 +25,7 @@
         "place": 2,
         "recommended": false,
         "route": {
-          "kind": "adopt"
+          "kind": "automatic"
         },
         "reasons": [
           {
@@ -43,7 +43,7 @@
         "place": 3,
         "recommended": false,
         "route": {
-          "kind": "adopt"
+          "kind": "automatic"
         },
         "reasons": [
           {
@@ -61,7 +61,7 @@
         "place": 4,
         "recommended": false,
         "route": {
-          "kind": "adopt"
+          "kind": "automatic"
         },
         "reasons": [
           {
@@ -157,7 +157,7 @@
         "place": 2,
         "recommended": false,
         "route": {
-          "kind": "adopt"
+          "kind": "automatic"
         },
         "reasons": [
           {
@@ -175,7 +175,7 @@
         "place": 3,
         "recommended": false,
         "route": {
-          "kind": "adopt"
+          "kind": "automatic"
         },
         "reasons": [
           {
@@ -193,7 +193,7 @@
         "place": 4,
         "recommended": false,
         "route": {
-          "kind": "adopt"
+          "kind": "automatic"
         },
         "reasons": [
           {
@@ -292,7 +292,7 @@
         "place": 2,
         "recommended": false,
         "route": {
-          "kind": "adopt"
+          "kind": "automatic"
         },
         "reasons": [
           {
@@ -310,7 +310,7 @@
         "place": 3,
         "recommended": false,
         "route": {
-          "kind": "adopt"
+          "kind": "automatic"
         },
         "reasons": [
           {
@@ -328,7 +328,7 @@
         "place": 4,
         "recommended": false,
         "route": {
-          "kind": "adopt"
+          "kind": "automatic"
         },
         "reasons": [
           {
@@ -434,7 +434,7 @@
         "place": 2,
         "recommended": false,
         "route": {
-          "kind": "adopt"
+          "kind": "automatic"
         },
         "reasons": [
           {
@@ -452,7 +452,7 @@
         "place": 3,
         "recommended": false,
         "route": {
-          "kind": "adopt"
+          "kind": "automatic"
         },
         "reasons": [
           {
@@ -470,7 +470,7 @@
         "place": 4,
         "recommended": false,
         "route": {
-          "kind": "adopt"
+          "kind": "automatic"
         },
         "reasons": [
           {
@@ -567,7 +567,7 @@
         "place": 2,
         "recommended": false,
         "route": {
-          "kind": "adopt"
+          "kind": "automatic"
         },
         "reasons": [
           {
@@ -585,7 +585,7 @@
         "place": 3,
         "recommended": false,
         "route": {
-          "kind": "adopt"
+          "kind": "automatic"
         },
         "reasons": [
           {
@@ -603,7 +603,7 @@
         "place": 4,
         "recommended": false,
         "route": {
-          "kind": "adopt"
+          "kind": "automatic"
         },
         "reasons": [
           {
@@ -694,7 +694,7 @@
         "place": 2,
         "recommended": false,
         "route": {
-          "kind": "adopt"
+          "kind": "automatic"
         },
         "reasons": [
           {
@@ -712,7 +712,7 @@
         "place": 3,
         "recommended": false,
         "route": {
-          "kind": "adopt"
+          "kind": "automatic"
         },
         "reasons": [
           {
@@ -730,7 +730,7 @@
         "place": 4,
         "recommended": false,
         "route": {
-          "kind": "adopt"
+          "kind": "automatic"
         },
         "reasons": [
           {

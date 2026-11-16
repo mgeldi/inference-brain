@@ -89,11 +89,11 @@ describe('what the shell writes for the engine facts', () => {
     expect(pins('linux_offers_on')).toEqual({
       'llama-cpp': 'b12359',
       vllm: '0.29.0',
-      ninfer: null,
+      ninfer: '64d10fb',
       freetoken: '0.1.3',
       strata: '0.1.59',
-      polystrata: null,
-      edge0: null,
+      polystrata: '0.1.45-poly.9',
+      edge0: '0.2.0',
     });
     expect(pins('windows_ready').freetoken).toBe('0.2.2+g9866a699f');
     expect(pins('windows_ready').strata).toBe('0.1.59');

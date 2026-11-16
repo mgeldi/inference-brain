@@ -349,9 +349,13 @@ fn recipe_lookups_are_refused_with_these_texts() {
     assert_eq!(
         find("ninfer", None),
         if cfg!(windows) {
-            "the pinned NInfer build needs the following hardware and driver: Windows 11 x64 and an NVIDIA GeForce RTX 5090 with driver 591.44 or newer.".into()
+            "the pinned NInfer build needs the following hardware and driver: Windows 11 x64 and an NVIDIA GeForce RTX 5090 with driver 591.44 or newer.".to_owned()
+        } else if cfg!(target_os = "linux") {
+            "the pinned NInfer build needs the following hardware and driver: Linux on a 64-bit PC and an NVIDIA GeForce RTX 5090 with driver 580.65 or newer.".to_owned()
         } else {
-            crate::product::RecipeError::NInferHasNoRelease.to_string()
+            format!(
+                "ninfer has no verified automatic installer for {platform} yet; existing installations can still be adopted"
+            )
         }
     );
     assert_eq!(
@@ -368,6 +372,8 @@ fn recipe_lookups_are_refused_with_these_texts() {
         find("polystrata", None),
         if cfg!(windows) {
             "the pinned PolyStrata build needs the following hardware and driver: Windows x64 and an NVIDIA RTX 20, 30, 40 or 50 series card with driver 580.88 or newer.".into()
+        } else if cfg!(target_os = "linux") {
+            "the pinned PolyStrata build needs the following hardware and driver: Linux on a 64-bit PC and an NVIDIA RTX 20, 30, 40 or 50 series card with driver 580.65 or newer.".into()
         } else {
             format!(
                 "polystrata has no verified automatic installer for {platform} yet; existing installations can still be adopted"

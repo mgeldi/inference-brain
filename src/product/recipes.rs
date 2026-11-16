@@ -7,6 +7,9 @@
 //! names none is decided from the facts of the PC by `llama_build::choose`, over the hardware
 //! inventory and what `gpu_stack` finds of the PC's libraries. The release's Linux and Windows
 //! files, with their digests, are `llama_asset` below.
+//!
+//! Edge0, PolyStrata and NInfer, which no maker publishes a Linux binary for, are installed on Linux
+//! by building a pinned source on the PC with the PC's own tools (`linux_source`).
 use super::types::{
     ArchiveFormat, ArchivePart, BuildChoice, BuildWhy, InstallPlan, InstallSource, ModelFormat,
     ProductPlatform, ValidationCheck,
@@ -19,6 +22,7 @@ mod edge0;
 mod error;
 mod gpu_stack;
 mod ld_cache;
+mod linux_source;
 mod llama_build;
 mod notes;
 mod python_choice;
@@ -37,7 +41,7 @@ pub(crate) use llama_build::TestPc;
 pub(crate) use llama_build::{Choice, PcFacts, Variant, choose, opt_in};
 pub use strata_variant::{StrataVariant, VariantRefusal, strata_variant};
 pub use tuning::TuningError;
-pub(crate) use windows_optional::windows_ninfer_card;
+pub(crate) use windows_optional::ninfer_card;
 
 const LLAMA_RELEASE: &str = "b12359";
 /// The one architecture every install recipe writes its files for: `find_on` refuses any other, and
@@ -109,13 +113,17 @@ pub(crate) fn find_on(
         BackendKind::NInfer if platform == ProductPlatform::Windows => {
             windows_optional::ninfer(facts)
         }
-        BackendKind::NInfer => Err(RecipeError::NInferHasNoRelease),
+        BackendKind::NInfer if platform == ProductPlatform::Linux => linux_source::ninfer(facts),
         BackendKind::PolyStrata if platform == ProductPlatform::Windows => {
             windows_optional::polystrata(facts)
+        }
+        BackendKind::PolyStrata if platform == ProductPlatform::Linux => {
+            linux_source::polystrata(facts)
         }
         BackendKind::Strata if platform == ProductPlatform::Linux => strata::plan(facts),
         BackendKind::Strata if platform == ProductPlatform::Windows => strata::windows_plan(facts),
         BackendKind::Edge0 if platform == ProductPlatform::Windows => edge0::windows_plan(facts),
+        BackendKind::Edge0 if platform == ProductPlatform::Linux => linux_source::edge0(facts),
         kind => Err(RecipeError::NoInstaller {
             backend: kind.as_str(),
             platform,
@@ -137,9 +145,14 @@ pub fn tested_version(kind: BackendKind, platform: &ProductPlatform) -> Option<&
         (BackendKind::Strata, ProductPlatform::Linux | ProductPlatform::Windows) => {
             Some(strata::VERSION)
         }
-        (BackendKind::PolyStrata, ProductPlatform::Windows) => Some(windows_optional::POLY_VERSION),
+        (BackendKind::PolyStrata, ProductPlatform::Linux | ProductPlatform::Windows) => {
+            Some(windows_optional::POLY_VERSION)
+        }
         (BackendKind::NInfer, ProductPlatform::Windows) => Some(windows_optional::NINFER_VERSION),
-        (BackendKind::Edge0, ProductPlatform::Windows) => Some(edge0::VERSION),
+        (BackendKind::NInfer, ProductPlatform::Linux) => Some(linux_source::NINFER_VERSION),
+        (BackendKind::Edge0, ProductPlatform::Linux | ProductPlatform::Windows) => {
+            Some(edge0::VERSION)
+        }
         (BackendKind::Vllm, ProductPlatform::Linux) => python_lock::pinned_version("vllm"),
         (BackendKind::Vllm | BackendKind::FreeToken, ProductPlatform::Windows) => {
             windows_python::lock_for(kind.as_str()).map(|lock| lock.version)
@@ -190,12 +203,9 @@ pub(crate) fn support_matrix_for(platform: &ProductPlatform) -> Vec<super::types
             let adapter_present = true;
             let native_supported =
                 matches!(platform, ProductPlatform::Linux | ProductPlatform::Windows);
-            let install_available = platform == ProductPlatform::Windows
-                || (platform == ProductPlatform::Linux
-                    && !matches!(
-                        kind,
-                        BackendKind::PolyStrata | BackendKind::NInfer | BackendKind::Edge0
-                    ));
+            // Every engine has a recipe on both systems: a pinned download, or (the three that no
+            // maker publishes a Linux binary for) a pinned source built on the PC (`linux_source`).
+            let install_available = native_supported;
             let mut requirements = Vec::new();
             let mut limitations = vec![notes::UNTESTED.into()];
             runtime_notes(kind, &platform, &mut requirements, &mut limitations);
@@ -238,6 +248,15 @@ fn runtime_notes(
             requirements.push(windows_optional::NINFER_REQUIREMENT.into());
             limitations.push(windows_optional::NINFER_MODEL.into());
         }
+        (
+            BackendKind::NInfer | BackendKind::PolyStrata | BackendKind::Edge0,
+            ProductPlatform::Linux,
+        ) => {
+            if let Some(words) = linux_source::sentences(kind) {
+                requirements.extend(words.requirements.iter().map(|line| (*line).into()));
+                limitations.extend(words.limitations.iter().map(|line| (*line).into()));
+            }
+        }
         (BackendKind::NInfer, _) => requirements.push(
             "Official upstream build currently targets selected Linux/NVIDIA combinations.".into(),
         ),
@@ -254,7 +273,7 @@ fn runtime_notes(
             limitations.push(notes::EDGE0_RUNTIME_ONLY.into());
         }
         (BackendKind::Edge0, _) => {
-            requirements.push(notes::EDGE0_LINUX_REQUIREMENT.into());
+            requirements.push(notes::LINUX_RTX_CUDA13.into());
             limitations.push(notes::EDGE0_INSTALLER.into());
         }
         _ => {}
@@ -751,24 +770,28 @@ mod tests {
     }
 
     #[test]
-    fn polystrata_is_adopt_only_on_linux() {
-        let row = support_matrix_for(&ProductPlatform::Linux)
-            .into_iter()
-            .find(|row| row.backend == "polystrata")
-            .unwrap();
-        assert!(row.adapter_present);
-        assert!(!row.install_available);
-        assert!(!row.locally_qualified);
-        assert!(row.limitations.iter().any(|text| text.contains("adopt it")));
+    fn every_engine_installs_on_linux_and_the_three_without_a_binary_build_from_source() {
+        let matrix = support_matrix_for(&ProductPlatform::Linux);
+        assert_eq!(matrix.len(), 7);
+        for row in &matrix {
+            assert!(
+                row.native_supported && row.install_available,
+                "{}",
+                row.backend
+            );
+            assert!(!row.locally_qualified, "{}", row.backend);
+        }
+        let pc = llama_build::TestPc::default();
         let error = find_on(
             ProductPlatform::Linux,
             "x86_64",
             "polystrata",
             None,
-            &llama_build::TestPc::default().facts(),
+            &pc.facts(),
         )
         .unwrap_err();
-        assert!(matches!(error, RecipeError::NoInstaller { .. }));
+        assert!(matches!(error, RecipeError::CudaEngine { .. }));
+        assert!(!support_matrix_for(&ProductPlatform::Other)[0].install_available);
     }
 }
 
@@ -789,3 +812,6 @@ mod tested_tests;
 
 #[cfg(test)]
 mod windows_cuda_policy_tests;
+
+#[cfg(test)]
+mod linux_build_policy_tests;

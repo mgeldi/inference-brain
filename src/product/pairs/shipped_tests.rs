@@ -146,8 +146,9 @@ fn the_mixture_of_experts_models_state_their_experts() {
 
 #[test]
 fn every_shipped_measurement_parses_as_a_measured_tuning_recipe() {
-    // The ids of the nine shipped measurements, in file-name order, as `MEASURED` lists them.
-    const RECIPE_IDS: [&str; 9] = [
+    // The ids of the ten shipped measurements, in file-name order, as `MEASURED` lists them.
+    const RECIPE_IDS: [&str; 10] = [
+        "measured-edge0-145b-q3k-rtx5090-edge0-0.2.0",
         "measured-gpt-oss-20b-rtx5090-b11960",
         "measured-qwen3-14b-rtx5090-b11960",
         "measured-qwen3-30b-a3b-instruct-2507-rtx5090-b11960",

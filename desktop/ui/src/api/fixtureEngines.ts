@@ -9,6 +9,7 @@ import type { BuildCompute, EngineBackendFact, EngineBuildFact, EngineFacts, Pla
 import type { LocatedRuntime, RuntimeCandidate } from './locate';
 import type { Platform } from './fixtureOptions';
 import { EngineRankingSchema } from './ranking';
+import { isSourceBuilt, linuxSourceSupport, sourceBuildPlan, sourceBuildScript } from './fixtureSourceBuild';
 import { archivesScript, strataPlan, strataRefusal, type StrataPc } from './fixtureStrataInstall';
 import rankingWire from './wire/ranking.json';
 import type { InstallPlan, JobSnapshot, ProductAction, ProductSnapshot, RuntimeRegistration } from './types';
@@ -69,7 +70,8 @@ const PROJECT_PAGES: Readonly<Record<string, string>> = {
  */
 export function withPlatform(source: ProductSnapshot, platform: Platform, legacyWsl = false): ProductSnapshot {
   const product = { ...source, support: source.support.map((entry) => ({ ...entry, project_url: entry.project_url ?? PROJECT_PAGES[entry.backend] ?? null })) };
-  if (platform === 'linux') return product;
+  // Linux builds Edge0, PolyStrata and NInfer from pinned source (`linux_source.rs`): the scenarios' entries say they cannot be installed.
+  if (platform === 'linux') return { ...product, support: product.support.map(linuxSourceSupport) };
   return {
     ...product,
     hardware: { ...product.hardware, os: 'windows' },
@@ -238,6 +240,7 @@ export const PINNED: Readonly<Record<string, string>> = {
   'llama-cpp': 'b12359',
   strata: '0.9.2',
   polystrata: '0.9.2',
+  edge0: '0.2.0',
   ninfer: '0.7.0',
   vllm: '0.29.0',
   freetoken: '0.4.1',
@@ -429,17 +432,6 @@ export function kindLabel(backend: string): string {
  */
 export function isProgramMissing(id: string): boolean {
   return BUILDS[id]?.broken?.code === 'program_missing';
-}
-
-/** The refusal of `find_install_plan` for an engine that has no recipe here: the product service's own words. */
-function noPlan(backend: string, platform: Platform): string | null {
-  if (backend === 'ninfer' && platform === 'linux') {
-    return 'NInfer has no official binary release. Its source build has CUDA, compiler, and model-architecture constraints, so this GUI does not offer an unqualified automatic build yet. You can adopt an existing installation.';
-  }
-  if ((backend === 'polystrata' || backend === 'edge0') && platform === 'linux') {
-    return `${backend} has no verified automatic installer for Linux yet; existing installations can still be adopted`;
-  }
-  return null;
 }
 
 // --- the look in a folder ---------------------------------------------------------------------------
@@ -645,7 +637,7 @@ function singleScript(plan: InstallPlan): readonly Partial<JobSnapshot>[] {
 function install(host: EngineHost, plan: InstallPlan): string {
   const job = host.newJob(`Install ${plan.label}`, 'running');
   const total = plan.known_download_bytes;
-  const script = archivesScript(plan) ?? singleScript(plan);
+  const script = archivesScript(plan) ?? sourceBuildScript(plan) ?? singleScript(plan);
   const step = (tick: number): void => {
     if (host.jobStatus(job.id) !== 'running') return;
     const patch = script[tick];
@@ -773,8 +765,6 @@ function remove(host: EngineHost, id: string, deleteFiles: boolean): string {
 
 function findPlan(host: EngineHost, backend: string, variant: string | null): string {
   const label = `Prepare ${backend} recipe`;
-  const refusal = noPlan(backend, host.platform);
-  if (refusal !== null) return fail(host, label, { words: refusal, result: null });
   const refused = strataRefusal(backend, host.strata);
   if (refused !== null) return fail(host, label, refused);
   const existing = host.product().runtimes.find((runtime) => runtime.backend === backend && runtime.ownership === 'managed');
@@ -785,7 +775,9 @@ function findPlan(host: EngineHost, backend: string, variant: string | null): st
       ? llamaPlan(host, id, version, variant)
       : backend === 'strata'
         ? strataPlan(id, version, host.strata, host.platform)
-        : installPlan(id, backend, LABELS[backend] ?? backend, version, host.platform);
+        : host.platform === 'linux' && isSourceBuilt(backend)
+          ? sourceBuildPlan(id, backend, version)
+          : installPlan(id, backend, LABELS[backend] ?? backend, version, host.platform);
   const job = host.newJob(label, 'succeeded');
   host.patchJob(job.id, { message: 'Verified install recipe selected', result: plan });
   return job.id;

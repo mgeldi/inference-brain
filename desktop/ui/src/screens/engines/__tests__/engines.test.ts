@@ -157,9 +157,21 @@ describe('guided_manual_steps_only_on_windows', () => {
     expect(primaryOf(vllmLinux, 'linux', false)).toEqual({ kind: 'install', reason: null });
   });
 
-  it('offers adoption, not an install, for an engine that has no recipe', async () => {
+  it('offers an install for the three engines Linux builds from source', async () => {
     const empty = await scene('empty');
-    expect(primaryOf(missing(empty.view, 'ninfer'), 'linux', false)).toEqual({ kind: 'adopt', reason: null });
+    for (const backend of ['edge0', 'polystrata', 'ninfer']) {
+      const row = missing(empty.view, backend);
+      expect(row.installable, backend).toBe(true);
+      expect(primaryOf(row, 'linux', false), backend).toEqual({ kind: 'install', reason: null });
+    }
+  });
+
+  it('offers adoption, not an install, for an engine that has no recipe on the system', async () => {
+    const empty = await scene('empty');
+    const product = { ...empty.product, support: empty.product.support.map((entry) => (entry.backend === 'ninfer' ? { ...entry, install_available: false } : entry)) };
+    const view = overview({ product, dashboard: empty.dashboard, facts: empty.facts });
+    expect(missing(view, 'ninfer').installable).toBe(false);
+    expect(primaryOf(missing(view, 'ninfer'), 'linux', false)).toEqual({ kind: 'adopt', reason: null });
   });
 });
 

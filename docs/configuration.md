@@ -347,7 +347,8 @@ older build, a hand-written row, an own file added while the card was unknown) l
 2717 MiB all the same: the adapter adds it, and the fit counts it. The engine spends about 600 MiB of its reserve once it has sized its cache, and a
 sixteenth (2037 MiB) left only 1.4 to 1.75 GiB free, too little for a desktop with a browser and
 chat apps open. Every Edge0 launch leaves 4096 MiB unless its row states a reserve: at 2717 its engine still filled the card to 97.1 % while
-it answered (31.7 of 31.8 GiB, RTX 5090, 2026-11-14), and 4096 cost no measured speed. The floor of the
+it answered (31.7 of 31.8 GiB, RTX 5090, 2026-11-14), and 4096 cost no measured speed; on Linux (2026-11-16) the engine's own defaults, with no reserve, failed on every answer with "verify: instantiate: out of memory" and reserves of 3000, 2048 and 1500 MiB were no faster than 4096
+([record](development/linux-acceptance.md#edge0-on-linux)). The floor of the
 notice below stays the larger of 1024 MiB and a sixteenth. A row that states less still launches: the model screen judges it by the
 free memory the card has, and a row that fits carries a notice with both figures
 (`fit.reserve_short`, see the [control API](control-api.md)). Nothing is refused or raised.
@@ -469,7 +470,10 @@ the MTP head on the card, the routed experts in the template's `--expert-cache a
 engine's resident arena (all of `experts.bin` in RAM, about 37 GiB), the FP8 table read from the
 disk (`ple-io=direct`) or locked in RAM (`ple-io=ram`, about 48 GiB more), the int8 KV of the
 context, and the reserve, read out of `--strata-arg --vram-reserve-mib`. Measured on an RTX 5090
-with 94 GiB of RAM (start profile, context 65,536): 29 GB of the card, about 45 GB of RAM. The
+with 94 GiB of RAM (start profile, context 65,536): 29 GB of the card, about 45 GB of RAM. On Linux
+(RTX 5090 with 92 GiB of RAM, Edge0 0.2.0 built from source, the same arguments, context 131,072, 2026-11-16) the
+card held 29,007 MiB and the process tree 45,470 MiB, and the row decoded 138 tokens per second
+([record](development/linux-acceptance.md#edge0-on-linux)). The
 one-button pair asks 50 GiB of system memory and 66 GiB of card and system memory together
 (upstream's 16 + 20 GiB do not hold the arena), and a folder already whole in the models folder
 is taken as it is, not downloaded again. The request figures are
@@ -1469,7 +1473,7 @@ silent.
 
 | Key | Type | Required | Default | Meaning |
 | --- | --- | --- | --- | --- |
-| `backend` | string | yes | none | A backend kind of this crate: `llama-cpp`, `strata`, `polystrata`, `vllm`, `freetoken`, `ninfer`. Any other name is refused. |
+| `backend` | string | yes | none | A backend kind of this crate: `llama-cpp`, `strata`, `polystrata`, `vllm`, `freetoken`, `ninfer`, `edge0`. Any other name is refused. |
 | `build` | string | yes | none | The engine build the values were measured on, as the engine names it (`b11960`). |
 | `flavour` | string | no | empty | The build flavour (`cpu`, `vulkan`, …). Empty is the engine's default. |
 
@@ -1524,6 +1528,11 @@ invented) and a rate no machine has. The figure is a measurement of one machine 
 | `vram_mib` | integer | no | none | The device memory of the measured card, in MiB. Auto-fit compares a machine's card with it; a recipe without it is not auto-fitted, and says so. |
 | `gpu_count` | integer | no | none | How many cards the measurement used, 1 to 64. With `vram_mib` and `ram_mib` it is the machine as numbers: a window words it ("one 32 GB card and 64 GB of system memory") in its own language, and shows `hardware` where the numbers are missing. |
 | `ram_mib` | integer | no | none | The system memory of the measured machine, in MiB, 1 to 16 TiB. |
+
+A recipe has no key for the operating system: its figure is evidence for the same engine build on a rig of
+the same class on every system, and the words of `hardware`, `backend_revision` and `method` say which system
+the numbers were taken on. The shipped Strata figures were taken on Windows 11, the llama.cpp ones with the
+Ubuntu build, and Edge0's on Linux with a build from source.
 
 ### `[recipes.requires]`
 
@@ -1671,10 +1680,11 @@ the same kind the engine with the better place in the engine ranking stays.
   or the processor), so a figure measured wholly on a 24 GiB card is not shown for a 12 GiB card that
   keeps the experts in memory. The recipes are those of the `recipes`
   directory and the ones the build ships (`pairs/measured/`: five candidates measured on one 32 GB
-  card with llama.cpp b11960 CUDA 13.4, and three Strata candidates on the same card with Strata
-  0.1.57 cuda13). Since the pins are `b12359` and Strata 0.1.59, both sets speak as figures of
-  another build, until a PC has `b11960` (or Strata 0.1.57) registered or a figure of the new build is
-  added.
+  card with llama.cpp b11960 CUDA 13.4, three Strata candidates on the same card with Strata
+  0.1.57 cuda13, Swift 1.5 IQ3_S again with Strata 0.1.59, and Edge0 145B Q3_K on Linux with Edge0
+  0.2.0, the build the product pins). Since the pins are `b12359` and Strata 0.1.59, the llama.cpp set and the
+  0.1.57 figures speak as figures of another build, until a PC has `b11960` (or Strata 0.1.57)
+  registered or a figure of the new build is added.
   **This PC's own use counts as a measurement too**: a model the person has already run through
   Inference Brain counts after 2000 generated tokens over 3 sessions, and speaks with the rate this
   PC answered it at — the catalog row of the model names the file, the file on disk must have the size

@@ -21,7 +21,7 @@ use super::evidence::{self, Comparison, Contender, Evidence, Standing};
 use super::machine::Machine;
 use super::types::{EngineRank, EngineRanking, InstallRoute, RankingBasis, Reason, Unavailable};
 use crate::backend_kind::{BackendKind, EngineProfile, GpuNeed, ModelFormat, ThroughputFocus};
-use crate::product::recipes::{guided_route, tested_version, windows_ninfer_card};
+use crate::product::recipes::{guided_route, ninfer_card, tested_version};
 use crate::product::{BackendSupport, ProductPlatform};
 use std::cmp::Ordering;
 
@@ -191,19 +191,18 @@ fn route_of(
     if !row.native_supported && guided.is_none() {
         return InstallRoute::Unavailable(Unavailable::Platform);
     }
-    let matches_windows_ninfer = kind != BackendKind::NInfer
-        || row.platform != ProductPlatform::Windows
-        || machine
-            .cards
-            .iter()
-            .any(|card| windows_ninfer_card(&card.name));
+    // NInfer is built for the RTX 5090 only, from its release on Windows and from its source on
+    // Linux (`recipes::linux_source`): offered on a PC without one, the one button would fail at the
+    // install.
+    let matches_ninfer =
+        kind != BackendKind::NInfer || machine.cards.iter().any(|card| ninfer_card(&card.name));
     // FreeToken runs without a card elsewhere, but its Windows install is a CUDA build that asks
     // for an NVIDIA card (`recipes::windows_python::plan`): offered on a PC without one, the one
     // button would fail at the install.
     let matches_windows_freetoken = kind != BackendKind::FreeToken
         || row.platform != ProductPlatform::Windows
         || (machine.cards.iter()).any(|card| card.vendor == crate::backend_kind::GpuVendor::Nvidia);
-    if !machine.satisfies(profile) || !matches_windows_ninfer || !matches_windows_freetoken {
+    if !machine.satisfies(profile) || !matches_ninfer || !matches_windows_freetoken {
         return InstallRoute::Unavailable(Unavailable::NeedsGpu {
             vendors: profile.vendors.to_vec(),
         });

@@ -13,8 +13,8 @@
 //! cuBLAS and starts the engine anyway, as its documentation states.
 //!
 //! Nothing here is a model or a toolkit. Upstream publishes no Linux binaries: a Linux PC builds
-//! both programs from the source (CUDA 13 toolkit, CMake, Ninja, a C++17 compiler, uv) and adopts
-//! the result.
+//! both programs from the same commit (`linux_source::edge0`, with the PC's own CUDA 13 toolkit,
+//! CMake, Ninja and C++ compiler) and installs the result. [`VERSION`] is the pin of both recipes.
 
 use super::notes::{EDGE0_REQUIREMENT, EDGE0_RUNTIME_ONLY};
 use super::windows_optional::{Zip, require_card, total_bytes};
@@ -44,8 +44,8 @@ const ENGINE_DIR: &str = "edge0-strata/build";
 const PYTHON: &str = "edge0-strata/.venv/Scripts/python.exe";
 
 /// The engine's server imports, run with the bundled interpreter: the packages `serve/server.py`
-/// needs at start (`edge0-strata/requirements.txt`).
-const SERVER_IMPORTS: &str = "import numpy, jinja2, requests, PIL";
+/// needs at start (`edge0-strata/requirements.txt`). The Linux build runs the same line.
+pub(super) const SERVER_IMPORTS: &str = "import numpy, jinja2, requests, PIL";
 
 /// The release's compiled architectures, as compute capabilities.
 fn built_for(cap: ComputeCap) -> bool {
@@ -175,7 +175,7 @@ mod tests {
         ] {
             assert!(matches!(
                 windows_plan(&pc.facts()),
-                Err(RecipeError::WindowsCudaEngine {
+                Err(RecipeError::CudaEngine {
                     backend: "Edge0",
                     ..
                 })
@@ -184,20 +184,27 @@ mod tests {
     }
 
     #[test]
-    fn linux_has_no_installer_and_says_how_to_adopt() {
-        let row = support_matrix_for(&ProductPlatform::Linux)
-            .into_iter()
-            .find(|row| row.backend == "edge0")
-            .unwrap();
-        assert!(row.adapter_present && !row.install_available);
+    fn linux_builds_from_source_and_a_system_without_a_recipe_adopts() {
+        let row = |platform: &ProductPlatform| {
+            support_matrix_for(platform)
+                .into_iter()
+                .find(|row| row.backend == "edge0")
+                .unwrap()
+        };
         let pc = pc_with("NVIDIA GeForce RTX 5090", "580.95", ComputeCap::new(12, 0));
+        let plan = find_on(ProductPlatform::Linux, "x86_64", "edge0", None, &pc.facts()).unwrap();
+        assert_eq!(plan.version, VERSION);
+        assert!(matches!(plan.source, InstallSource::SourceBuild { .. }));
+        for platform in [ProductPlatform::Linux, ProductPlatform::Windows] {
+            let row = row(&platform);
+            assert!(
+                row.install_available && !row.locally_qualified,
+                "{platform:?}"
+            );
+        }
+        assert!(!row(&ProductPlatform::Other).install_available);
         let error =
-            find_on(ProductPlatform::Linux, "x86_64", "edge0", None, &pc.facts()).unwrap_err();
+            find_on(ProductPlatform::Other, "x86_64", "edge0", None, &pc.facts()).unwrap_err();
         assert!(matches!(error, RecipeError::NoInstaller { .. }));
-        let windows = support_matrix_for(&ProductPlatform::Windows)
-            .into_iter()
-            .find(|row| row.backend == "edge0")
-            .unwrap();
-        assert!(windows.install_available && !windows.locally_qualified);
     }
 }

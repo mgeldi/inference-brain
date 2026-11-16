@@ -39,12 +39,12 @@ fn wire_path() -> PathBuf {
 }
 
 /// The machine of the front end's fixture: one NVIDIA card with 32 GiB and 92 GiB of system memory,
-/// named `Example Card` (a name no bandwidth table carries).
+/// the RTX 5090 the scenarios name (NInfer is offered to no other card, on either system).
 fn fixture_machine() -> Machine {
     Machine {
         cards: vec![Card {
             vendor: GpuVendor::Nvidia,
-            name: "Example Card".to_owned(),
+            name: "NVIDIA GeForce RTX 5090".to_owned(),
             memory_mib: Some(32_768),
         }],
         ram_mib: Some(92 * 1024),
@@ -96,8 +96,6 @@ fn wire() -> Value {
         skipped: vec!["broken.toml".to_owned()],
         ..declared
     };
-    let mut windows = fixture_machine();
-    windows.cards[0].name = "NVIDIA GeForce RTX 5090".into();
     json!({
         "nvidia_linux": ranking(&fixture_machine(), &linux, &[]),
         "nvidia_linux_strata_measured_faster": ranking(&fixture_machine(), &linux, &before),
@@ -105,7 +103,7 @@ fn wire() -> Value {
         "nvidia_linux_llama_pinned_build_slower": ranking(&fixture_machine(), &linux, &after),
         "nvidia_linux_measurements_unreadable": as_json(&unreadable),
         "nvidia_linux_one_file_skipped": as_json(&skipped),
-        "nvidia_windows": ranking(&windows, &ProductPlatform::Windows, &[]),
+        "nvidia_windows": ranking(&fixture_machine(), &ProductPlatform::Windows, &[]),
         "amd_linux": ranking(&machine(Some(GpuVendor::Amd), 24_576, 64), &linux, &[]),
         "cpu_only_linux": ranking(&machine(None, 0, 16), &linux, &[]),
         "mac": ranking(&machine(Some(GpuVendor::Apple), 16_384, 32), &ProductPlatform::Other, &[]),

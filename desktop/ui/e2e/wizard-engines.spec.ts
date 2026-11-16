@@ -3,7 +3,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import { LANGS, THEMES } from '../src/api/fixtureOptions.ts';
 import { EngineRankingSchema } from '../src/api/ranking.ts';
 import rankingWire from '../src/api/wire/ranking.json' with { type: 'json' };
-import { calls, chooseManually, overflow, push, ready, seriousViolations, settled, shotPath, watch } from './helpers.ts';
+import { calls, chooseManually, overflow, push, ready, sayAdopt, seriousViolations, settled, shotPath, watch } from './helpers.ts';
 
 // R2-1: the engine step of the wizard lists every engine of the product, in the order the library
 // worked out for this PC, with the reasons behind each place and the way each one gets onto the PC;
@@ -74,12 +74,18 @@ test.describe('every engine is a card, in the library order', () => {
 
   test('each card says how the engine gets onto the PC', async ({ page }) => {
     await openEngineStep(page, 'scenario=empty&lang=en');
-    await expect(page.locator('[data-route="automatic"]')).toHaveCount(4);
-    await expect(page.locator('[data-route="adopt"]')).toHaveCount(3);
+    // A Linux PC installs all seven: Edge0, PolyStrata and NInfer are built on it from pinned source.
+    await expect(page.locator('[data-route="automatic"]')).toHaveCount(7);
+    await expect(page.locator('[data-route="adopt"]')).toHaveCount(0);
     await expect(card(page, 'llama-cpp').getByText('Installs automatically')).toBeVisible();
     await expect(card(page, 'llama-cpp').getByText('Tested version b12359')).toBeVisible();
     await expect(card(page, 'strata').getByText('Installs automatically')).toBeVisible();
     await expect(card(page, 'strata').getByText('Tested version 0.9.2')).toBeVisible();
+    for (const backend of ['polystrata', 'edge0', 'ninfer']) await expect(card(page, backend).getByText('Installs automatically')).toBeVisible();
+    // Where the product has no recipe the person brings the engine.
+    await sayAdopt(page, ['polystrata', 'edge0', 'ninfer']);
+    await expect(page.locator('[data-route="automatic"]')).toHaveCount(4);
+    await expect(page.locator('[data-route="adopt"]')).toHaveCount(3);
     await expect(card(page, 'polystrata').getByText('Only if PolyStrata is already on this PC. Inference Brain cannot install it yet.')).toBeVisible();
   });
 
@@ -90,6 +96,8 @@ test.describe('every engine is a card, in the library order', () => {
     await expect(page.getByText('Empfohlen', { exact: true })).toHaveCount(1);
     await expect(page.locator('[data-why="strata"]')).toContainText('Gebaut für große Mixture-of-Experts-Modelle (MoE)');
     await expect(card(page, 'strata').getByText('Wird automatisch installiert')).toBeVisible();
+    await expect(card(page, 'polystrata').getByText('Wird automatisch installiert')).toBeVisible();
+    await sayAdopt(page, ['polystrata']);
     await expect(card(page, 'polystrata').getByText('Nur wenn PolyStrata schon auf diesem PC ist. Inference Brain kann es noch nicht selbst installieren.')).toBeVisible();
     await card(page, 'polystrata').click();
     await expect(page.locator('footer').getByRole('button', { name: 'Stattdessen Strata installieren' })).toBeVisible();
@@ -103,6 +111,10 @@ test.describe('the primary button follows the route of the chosen card', () => {
     await openEngineStep(page, 'scenario=empty&lang=en');
     // Strata installs by itself on this PC and is the first of the ranking.
     await expect(primary(page)).toHaveText('Install and continue');
+    // PolyStrata is built on a Linux PC, so it installs; it is adopted where the product has no recipe for it.
+    await card(page, 'polystrata').click();
+    await expect(primary(page)).toHaveText('Install and continue');
+    await sayAdopt(page, ['polystrata']);
     await card(page, 'polystrata').click();
     await expect(primary(page)).toHaveText('Adopt installation');
     await primary(page).click();
@@ -118,6 +130,7 @@ test.describe('the primary button follows the route of the chosen card', () => {
 
   test('beside an engine the person has to bring, the engine that installs itself is one press away', async ({ page }) => {
     await openEngineStep(page, 'scenario=empty&lang=en');
+    await sayAdopt(page, ['polystrata']);
     await card(page, 'polystrata').click();
     const instead = page.locator('footer').getByRole('button', { name: 'Install Strata instead' });
     await expect(instead).toBeVisible();
@@ -138,6 +151,7 @@ test.describe('the primary button follows the route of the chosen card', () => {
 
   test('the llama-server the scan found is offered whichever card is chosen, and the plain adopt link is not offered twice', async ({ page }) => {
     await openEngineStep(page, 'scenario=empty&lang=en');
+    await sayAdopt(page, ['polystrata']);
     await card(page, 'polystrata').click();
     await expect(page.getByRole('button', { name: 'Use the llama-server found on this PC' })).toBeVisible();
     // The primary button adopts already: no second button that does the same.
@@ -338,10 +352,10 @@ test.describe('an engine that is there', () => {
     await expect(card(page, 'llama-cpp')).toBeChecked();
     await expect(page.locator('[data-note="llama-cpp"]')).toContainText('The measurement used another version of the engine than the one used here');
     // Strata is there too: what it takes to set it up is not said again. Edge0, which the scenario
-    // has no build of, is the one engine still to adopt.
+    // has no build of, is built on a Linux PC, so no engine is left to adopt.
     await expect(page.locator('[data-note="strata"]')).toHaveCount(0);
-    await expect(page.locator('[data-route="adopt"]')).toHaveCount(1);
-    await expect(card(page, 'edge0').locator('[data-route="adopt"]')).toHaveCount(1);
+    await expect(page.locator('[data-route="adopt"]')).toHaveCount(0);
+    await expect(card(page, 'edge0').locator('[data-route="automatic"]')).toHaveCount(1);
   });
 });
 

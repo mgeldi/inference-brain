@@ -926,6 +926,7 @@ export const en = {
       noSpeed: 'Reports no speed',
       installing: 'Installing',
       preparing: 'Preparing',
+      building: 'Building on this PC',
       progressSize: '{done} of {total}',
     },
     stage: {
@@ -935,6 +936,7 @@ export const en = {
       verifying: 'Verifying',
       extracting: 'Unpacking',
       installing: 'Installing',
+      building: 'Building',
       validating: 'Checking',
       publishing: 'Finishing',
       complete: 'Done',
@@ -981,6 +983,8 @@ export const en = {
       adoptTitle: 'Adopt {engine}',
       installable:
         '{engine} is not installed. Inference Brain installs the tested version: it downloads it, checks it and keeps it in its own folder. No model is loaded.',
+      installableBuild:
+        '{engine} is not installed. Inference Brain installs the tested version: it downloads the source, builds it on this PC, checks it and keeps it in its own folder. No model is loaded.',
       adoptOnly:
         '{engine} cannot be installed automatically yet. If it is already on this PC, adopt it: nothing is copied or moved.',
       testedVersion: 'Version Inference Brain installs (tested)',
@@ -1000,6 +1004,8 @@ export const en = {
       title: 'Tested {version} from Inference Brain',
       line:
         'Beside your own {engine}: Inference Brain downloads the tested version and looks after it. Yours stays as it is; a model moves to it on its own page.',
+      lineBuild:
+        'Beside your own {engine}: Inference Brain downloads the source of the tested version, builds it on this PC and looks after it. Yours stays as it is; a model moves to it on its own page.',
     },
     guided: {
       meta: 'Guided, step {current} of {total}',
@@ -1118,6 +1124,8 @@ export const en = {
       repairTitle: 'Repair {engine}',
       finding: 'Looking up the tested version',
       intro: 'Inference Brain downloads it, checks it and keeps it for itself. No model is loaded.',
+      introBuild:
+        'Inference Brain downloads the source, builds it on this PC, checks it and keeps it for itself. No model is loaded.',
       keepsPrevious: 'The current version is kept, so Roll back can restore it.',
       offerWarn: 'This version was not tried with Inference Brain. The tested one stays kept: Roll back restores it.',
       version: 'Version',
@@ -1236,6 +1244,7 @@ export const en = {
       installFailed: '{engine} could not be installed',
       installCancelled: 'Install of {engine} cancelled',
       installCancelledBody: 'What was downloaded is kept. A new try continues where it stopped.',
+      installCancelledBuildBody: 'Nothing was kept. A new try downloads the source again and builds from the start.',
       adopted: '{engine} {version} is adopted',
       adoptedBody: 'The files stay where they are.',
       rolledBack: '{engine} is back to {version}',
@@ -1272,6 +1281,12 @@ export const en = {
       runtime_running: 'A model runs on this engine right now. Stop the model, then install again.',
       runtime_state_unknown: 'The background service did not say in time whether a model runs on this engine. Nothing was changed. Try again.',
       version_folder_kept: 'The folder of this version is in use or was not made by Inference Brain, so it was left alone. Details are in the logs.',
+      build_tools_missing: 'Building this engine needs tools that are missing on this PC: {wanted}. Install them with the system’s package manager and try again.',
+      build_tool_old: '{found} is too old to build this engine. Version {wanted} or newer is needed. Update it and try again.',
+      build_compiler_refused: 'The CUDA compiler nvcc {found} on this PC produces faulty code for RTX 50 series cards. Update the CUDA Toolkit to one whose nvcc is {wanted} or newer and try again.',
+      build_libraries_missing: 'Building this engine needs development libraries that are missing on this PC: {wanted}. Install them with the system’s package manager and try again.',
+      build_failed: 'Building the engine failed. Details are in the logs.',
+      plan_not_current: 'The install plan no longer matches this PC. Open the engines list again and start the installation from there.',
     },
     // The sentences the product writes about an engine (src/product/recipes/notes.rs), by exact text
     // (screens/engines/words.ts, `noteWords`). A sentence that is not here is shown as the product wrote it.
@@ -1311,8 +1326,20 @@ export const en = {
       ownEnvironment: 'The engine gets its own Python environment in Inference Brain’s data folder; your own Python stays as it is.',
       edge0Requirement: 'Windows x64 and an NVIDIA RTX 20, 30, 40 or 50 series card with driver 580.88 or newer.',
       edge0RuntimeOnly: 'Inference Brain installs edge0-infer and its edge0-strata engine with the cuBLAS libraries, but no model. The Edge0 model folder is a separate download of about 98 GB.',
-      edge0LinuxRequirement: 'Linux on a 64-bit PC, an NVIDIA graphics card and the CUDA 13 toolkit, CMake, Ninja, a C++17 compiler and uv to build Edge0 from its source.',
       edge0Installer: 'Edge0 publishes no Linux binaries. Build edge0-infer and edge0-strata from the source as its documentation describes, then adopt the edge0-infer program.',
+      linuxRtxCuda13:
+        'Linux on a 64-bit PC and an NVIDIA RTX 20, 30, 40 or 50 series card with driver 580.65 or newer.',
+      ninferLinuxRequirement:
+        'Linux on a 64-bit PC and an NVIDIA GeForce RTX 5090 with driver 580.65 or newer.',
+      ninferLinuxModel: 'This build requires a version 3 .ninfer model artifact.',
+      linuxBuildTools:
+        'The CUDA Toolkit 13 (nvcc), CMake 3.24 or newer, Ninja and a C++ compiler must be installed on this PC. Inference Brain installs none of them.',
+      ninferLinuxTools:
+        'The CUDA Toolkit 13.1 or newer (nvcc), CMake 3.28 or newer, Ninja, a C++20 compiler, pkg-config and the development packages of FFmpeg, hwloc, liburing and libcurl must be installed on this PC. Inference Brain installs none of them.',
+      linuxBuiltHere:
+        'Inference Brain downloads the engine’s source and builds it on this PC. That takes several minutes and keeps every processor core busy. The engine then uses the CUDA libraries of that toolkit, so the toolkit has to stay installed.',
+      edge0LinuxRuntimeOnly:
+        'Inference Brain builds edge0-infer and its edge0-strata engine, but installs no model. The Edge0 model folder is a separate download of about 98 GB.',
       pythonVersion: 'Python {from} to {to} must be installed on this PC.',
     },
   },

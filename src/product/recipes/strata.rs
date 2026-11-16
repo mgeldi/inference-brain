@@ -187,6 +187,16 @@ fn part(archive: &Archive, dest: &str) -> ArchivePart {
     }
 }
 
+/// The Python of the Control bundle (`python/`: its own CPython 3.12 with the hash-locked wheels)
+/// unpacked below `dest`, and nothing else of the bundle: what the engines built from source on
+/// Linux run their server with (`linux_source`), the twin of `windows::python_part`.
+pub(super) fn linux_python_part(dest: &str) -> ArchivePart {
+    ArchivePart {
+        include: vec![PathBuf::from("python")],
+        ..part(&CONTROL, dest)
+    }
+}
+
 pub(super) use windows::plan as windows_plan;
 pub(super) use windows::python_part as windows_python_part;
 

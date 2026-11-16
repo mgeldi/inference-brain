@@ -151,6 +151,14 @@ describe('the rows of the progress card', () => {
     expect(rows(en, 'begin').map((row) => row[2])).toEqual(['Working', 'Waits for the engine', 'Waits for the model']);
   });
 
+  it('words the build of an engine from source: no bytes, no percent, no bar', () => {
+    const begin = job('begin');
+    const shown = { ...begin, stage: 'building' as const, downloaded_bytes: 0, total_bytes: null, progress: null, setup: { ...begin.setup, engine: { state: 'running' as const } } };
+    const engine = (i18n: typeof en) => rowsOf(i18n, { job: shown, setup: shown.setup, engine: 'Edge0' })[0];
+    expect(engine(en)).toMatchObject({ part: 'engine', status: 'Building the engine on this PC', percent: null, glyph: 'loading' });
+    expect(engine(de)?.status).toBe('Engine wird auf diesem PC gebaut');
+  });
+
   it('words what was skipped and what was done', () => {
     expect(rows(en, 'skips').map((row) => row[2])).toEqual(['llama.cpp b11574 · already installed', 'Already on this PC', 'Not started: another model is running']);
     expect(rows(en, 'found_in_folder').map((row) => row[2])).toEqual(['llama.cpp · installed', 'Found in the models folder and added', 'Start requested']);

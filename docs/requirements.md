@@ -272,7 +272,7 @@ Der vorgesehene Ablauf ist:
 | NInfer | Adapter vorhanden | Erhalten; GUI-Einrichtung, Installation und Artefaktprüfung für qualifizierte Plattformwege |
 | FreeToken | Adapter vorhanden | Erhalten; GUI-Einrichtung und isolierte Python-/Runtime-Installation für qualifizierte Plattformwege |
 | Strata | Adapter und eingebetteter Helfer vorhanden | Erhalten; GUI-Einrichtung einschließlich Runtime- und erforderlicher Artefaktpfade für qualifizierte Plattformwege |
-| PolyStrata | Adapter und eingebetteter Helfer vorhanden; nur Übernahme vorhandener Installationen | Erhalten; Einrichtung über vorhandene Runtime-Pfade ohne verwaltete Installation; Windows-Weg gesondert qualifizieren |
+| PolyStrata | Adapter und eingebetteter Helfer vorhanden; verwaltete Installation unter Windows (gepinntes Archiv) und unter Linux (aus gepinntem Quellcode auf dem PC gebaut), daneben Übernahme vorhandener Installationen | Erhalten; Einrichtung über das Installationsrezept oder über vorhandene Runtime-Pfade; die Linux-Installation baut mit CUDA Toolkit, CMake, Ninja und Compiler des PCs, installiert diese nie selbst und prüft sie vor dem Download; die Qualifikation durch einen Lauf über den Installer steht aus |
 | Ollama | Kein Adapter im aktuellen Kern | Empfehlung zur Erweiterung; Prozess-/Modellbesitz und API-Steuerung gesondert entwerfen |
 | SGLang | Kein Adapter im aktuellen Kern | Empfehlung zur Erweiterung; Unterstützung und Priorität noch entscheiden |
 

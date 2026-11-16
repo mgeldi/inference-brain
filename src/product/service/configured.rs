@@ -54,6 +54,20 @@ fn awaits_setup(error: &ConfigError) -> bool {
     }
 }
 
+/// Whether the catalog `text` is a setup still to come: it has no `[settings]` and names no model.
+/// That is a home nothing was set up on, whether the file is not there yet, is empty, or holds only
+/// the engines an install registered, and nothing in it is unreadable. A catalog with content that
+/// does not load is not this: it names a model or has settings, and the facts say why it fails.
+fn awaits_first_setup(text: &str) -> bool {
+    catalog::document(text).is_ok_and(|document| {
+        !document.configured
+            && document
+                .settings
+                .as_object()
+                .is_none_or(serde_json::Map::is_empty)
+    })
+}
+
 /// The runtimes the model rows of `text` run on.
 pub(super) fn referenced(text: &str) -> BTreeSet<String> {
     catalog::document(text)
@@ -127,14 +141,15 @@ impl ProductService {
 
     /// Why the catalog the service is bound to does not load as the daemon loads it, or could not be
     /// read again (`EngineFacts::configuration_error`), when that is so.
-    /// The starter catalog's placeholder default is a setup still to come, not a configuration
-    /// that does not load: it is no error here.
+    /// The starter catalog's placeholder default, and a catalog with no settings and no model yet
+    /// (`awaits_first_setup`: no file, an empty one, or only the engines an install registered), are
+    /// a setup still to come, not a configuration that does not load: they are no error here.
     pub(super) fn configuration_error(&self) -> Option<String> {
         let text = self.inner.snapshot.lock_recover().catalog.toml.clone();
         self.binding()
             .load_as_daemon(&text)
             .err()
-            .filter(|error| !awaits_setup(error))
+            .filter(|error| !awaits_setup(error) && !awaits_first_setup(&text))
             .map(|error| error.to_string())
             .or_else(|| self.inner.reread_error.lock_recover().clone())
     }

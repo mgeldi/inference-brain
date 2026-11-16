@@ -70,6 +70,7 @@ fn parts(source: &InstallSource) -> (Vec<&str>, &[std::path::PathBuf]) {
                 required_files,
             )
         }
+        InstallSource::SourceBuild { .. } => panic!("no Windows recipe builds from source"),
         InstallSource::PythonEnvironment { .. } => (Vec::new(), &[]),
     }
 }

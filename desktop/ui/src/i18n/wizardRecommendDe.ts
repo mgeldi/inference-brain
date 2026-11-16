@@ -185,6 +185,7 @@ export const recommendDe: Catalog['wizard']['recommend'] = {
     adding: 'Modell wird hinzugefügt',
     starting: 'Wird gestartet',
     preparing: 'Wird aufbereitet …',
+    building: 'Engine wird auf diesem PC gebaut',
     engineDone: '{engine} {version} · installiert',
     engineDoneNoVersion: '{engine} · installiert',
     engineHere: '{engine} {version} · schon installiert',

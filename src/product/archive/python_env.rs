@@ -74,6 +74,7 @@ pub(super) fn install(
         log: log.as_ref(),
         temp: Some(&temp),
         env: &[],
+        ..Scratch::default()
     };
     note(tools.log, &format!("{} from {}", plan.label, lock.id()));
     check_python(python, lock, tools.log)?;
@@ -109,6 +110,7 @@ fn install_portable(
         log: log.as_ref(),
         temp: Some(&temp),
         env: &[],
+        ..Scratch::default()
     };
     let interpreter = payload.join(windows_python::PYTHON);
     validate_payload(payload, Path::new(windows_python::PYTHON), &[])?;

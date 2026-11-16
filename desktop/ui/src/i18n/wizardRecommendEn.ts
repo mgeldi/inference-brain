@@ -186,6 +186,7 @@ export const recommend = {
     adding: 'Adding the model',
     starting: 'Starting',
     preparing: 'Being prepared …',
+    building: 'Building the engine on this PC',
     engineDone: '{engine} {version} · installed',
     engineDoneNoVersion: '{engine} · installed',
     engineHere: '{engine} {version} · already installed',

@@ -11,7 +11,9 @@ Nothing is lost when the app closes, the network drops or you cancel an engine i
   **"Continue"** (picks up where it stopped) and **"Discard"** (deletes the partial file).
 - **A one-button setup** keeps the files that came in whole. On **Models**, "Suitable for this PC",
   press **"Continue"** for that model.
-- **An engine install** keeps what was downloaded; installing again continues where it stopped.
+- **An engine install** keeps a download that was cut off; installing again continues where it stopped.
+  An engine that is built on this PC (Edge0, PolyStrata and NInfer on Linux) does not keep a file that came
+  in whole, so a cancel or a failure while it is being built downloads the source again.
 - **"Cancel setup"** is different: it deletes what was newly downloaded on purpose.
 
 If the checksum of a download does not match, the file is deleted and nothing is added. Try again
@@ -157,6 +159,38 @@ The message names the cause and the next step, for example:
 - "Not enough disk space. Free some space and try again."
 - "The NVIDIA driver … is too old for Strata. It needs … or newer. Update the driver and try again."
 - "A model runs on this engine right now. Stop the model, then install again."
+
+On Linux, Edge0, PolyStrata and NInfer are built on this PC ([how that works](engines.md#engines-that-are-built-on-this-pc-linux)).
+The first four messages below come before anything is downloaded and name what to fix; the app
+installs no compiler or CUDA Toolkit, so fix it with the system's package manager and press
+"Install" again:
+
+- "Building this engine needs tools that are missing on this PC: nvcc, ninja. Install them with the
+  system’s package manager and try again." The names are programs: `nvcc` is the CUDA Toolkit, `cmake`
+  is CMake, `ninja` is Ninja, `g++` or `c++` is the C++ compiler and `pkg-config` is `pkg-config`.
+  `nvcc` is also looked for in `$CUDA_HOME/bin`, `$CUDA_PATH/bin` and below `/usr/local` and `/opt`
+  (`cuda`, `cuda-13.4`), because the background service often has no `/opt/cuda/bin` in its `PATH`.
+- "CMake 3.22.1 is too old to build this engine. Version 3.24 or newer is needed. Update it and try
+  again." The tool and its version are named; Edge0 and PolyStrata need CMake 3.24, NInfer 3.28 and a
+  CUDA Toolkit 13.1.
+- "The CUDA compiler nvcc 13.2.51 on this PC produces faulty code for RTX 50 series cards. Update the
+  CUDA Toolkit to one whose nvcc is 13.2.86 or newer and try again." The number after "nvcc" is the
+  compiler's own build number (`nvcc --version` prints it after the `V`), not the version of the toolkit.
+  CUDA 13.2.0 and 13.2.1 (nvcc 13.2.51) give wrong answers on the RTX 50 series; CUDA 13.2.2 (nvcc
+  13.2.86) and a toolkit outside the 13.2 line are fine.
+- "The install plan no longer matches this PC. Open the engines list again and start the installation
+  from there." The plan for an engine that is built on this PC is made from the PC's cards when you open
+  the list, and an install runs only that plan. It is shown when the cards changed in between, or when a
+  program other than the window asked for an install of its own.
+- "Building this engine needs development libraries that are missing on this PC: hwloc, liburing.
+  Install them with the system’s package manager and try again." NInfer only. Install the
+  development packages (often named `-dev` or `-devel`) of the libraries it names.
+- "Building the engine failed. Details are in the logs." The compiler ran and stopped. The job's log
+  (`jobs/<name>.log` in the logs folder, "Open logs") holds the compiler's own output; its last lines
+  say why. If you cannot tell, [make a diagnostic package](#make-a-diagnostic-package).
+- "The installation took too long and was stopped. Try again." A build step ran past its time limit,
+  which is several times what the project's 16-thread PC needs; a PC that is busy with a model or has
+  few cores may need a second try.
 
 ## "Page file too small."
 

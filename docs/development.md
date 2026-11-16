@@ -7,7 +7,7 @@
 | `src/` | The library crate: supervisor, control API, backend adapters, tray, and TUI. `src/main.rs` builds `ib`; the desktop app is the Tauri shell's `inference-brain` binary (`desktop/src-tauri`) |
 | `src/backends/*.py` | Python adapters for Strata and PolyStrata, compiled into the binary with `include_str!`. Their `test_*.py` files run in the gate |
 | `tests/` | Rust integration tests (`*.rs`, with `common/` and `fixtures/`) and Python checks (`test_*.py`): the architecture layers, the style gate and its timing ratchets, the docs drift, the error display convention, the repository boundary and path portability, the launcher entry points, the synthetic launch harness (`test_launch_harness.py` over `tests/fixtures/harness/`, driven by `scripts/launch-harness.py`), the gate script itself (`test_check_script*.py`), the desktop configuration (`test_desktop_config.py`), the private bus that starts nothing (`test_dbus_probe_config.py`), the privacy gate (`test_privacy_gate*.py`), the test inventory tool, the dashboard fake daemon and the desktop scenario generator (`test_generate_desktop_scenarios.py`), the plan of the release package (`test_package_layout.py`: the layout, the two installer scripts with `bash -n` and `shellcheck`, the AUR recipe with `makepkg --printsrcinfo`) |
-| `pairs/` | The model + engine pairs the setup recommends: `candidates.toml`, the curated public candidates (model file, size, SHA-256, licence and the GGUF header's own figures), embedded in the binary by `src/product/pairs/shipped.rs`; `gpus.toml`, embedded by `src/product/pairs/gpus.rs`, is the memory bandwidth each maker publishes for its cards, which the pair speed estimate looks up by the card's name; `pairs/measured/` holds the tuning recipes that measure them: five candidates on one 32 GB card, llama.cpp b11960 CUDA 13.4. The format is in [Model and engine pairs](configuration.md#model-and-engine-pairs); `scripts/check-pair-candidates.py` checks the figures against the hub |
+| `pairs/` | The model + engine pairs the setup recommends: `candidates.toml`, the curated public candidates (model file, size, SHA-256, licence and the GGUF header's own figures), embedded in the binary by `src/product/pairs/shipped.rs`; `gpus.toml`, embedded by `src/product/pairs/gpus.rs`, is the memory bandwidth each maker publishes for its cards, which the pair speed estimate looks up by the card's name; `pairs/measured/` holds the tuning recipes that measure them, all on one 32 GB card: five candidates on llama.cpp b11960 CUDA 13.4, four Strata ones and Edge0 145B on Linux. The format is in [Model and engine pairs](configuration.md#model-and-engine-pairs); `scripts/check-pair-candidates.py` checks the figures against the hub |
 | `python-locks/` | The pinned Python engines (vLLM, FreeToken) and their hash locks, one directory per engine and platform: `spec.toml` is the one place a version is chosen, `scripts/generate-python-locks.py` writes the rest, and the gate checks it (`--check`); see [Pinned Python recipes](backend-installers.md#pinned-python-recipes) |
 | `desktop/` | The desktop app: `desktop/src-tauri/` (crate `inference-brain-desktop`, the Tauri shell, a workspace member that is not a default member) and `desktop/ui/` (the React front end with its pnpm lock file, vendored fonts and browser specs); see [Desktop](#desktop) |
 | `scripts/` | The local gate `check.sh`, the desktop gate `check-desktop.sh`, `privacy-gate.sh`, `install-app.sh`, `test-inventory.py`, `generate-tui-fixtures.py`, `generate-python-locks.py`, `generate-desktop-scenarios.py`, `generate-third-party-notices.py` (`THIRD-PARTY-NOTICES.txt`: [Third-party notices](#third-party-notices)), `check-pair-candidates.py` (the curator's check of `pairs/candidates.toml` against the Hugging Face hub and the GGUF headers: it needs the network and is **not** a step of the gate; its parser is tested offline by `tests/test_pair_candidates_script.py`), `measure-candidates.py` (the measured figures of the candidates on the card a person has, written as `pairs/measured/` recipes: [Measuring the candidates on your hardware](#measuring-the-candidates-on-your-hardware); it needs a card and the network and is **not** a step of the gate; its parsing and its file are tested offline by `tests/test_measure_candidates.py`), `desktop-smoke.sh`, `render-tray-icons.sh`, `private-bus.sh` and `dbus-no-activation.conf` (the private bus the gate, the smoke harness and every probe use, see [Private D-Bus](#private-d-bus)), `install-app.sh`'s and `package-linux.sh`'s shared build functions in `scripts/lib/app-build.sh`, `package-linux.sh` (the Linux release package: [Building a Linux release package](#building-a-linux-release-package)), `test-package-linux.sh` (that package installed, run and removed in two containers: it needs Docker and the network and is **not** a step of the gate), and the dashboard dev tools `tui_fake_daemon.py` and `tui_render.py` |
@@ -235,6 +235,15 @@ rule 15):
   `reserve_gateway_port_claimed(true)` stay for the ports that must be known **before**
   anything binds them: one written into a child's command line, one the tests bind at the
   backend port a gateway derives from the public one, and one at which nothing may listen.
+- `linger::linger_on(port, Reuse)` (Unix only): leaves a port the way a stopped engine does, with
+  nothing listening and a connection of the closed server side lingering, for a test of the
+  supervisor's backend-port settling; `claim_gateway_block(width)` (Unix only) claims a slice of the
+  pool with a block of consecutive backend ports in it and the public ports they derive from, so a
+  launch that moves past a lingering port walks over ports no other test draws, and the test holds
+  its supervisor to the block (`Supervisor::take_backend_ports_from_for_test`); a test that claims
+  no block gets `reserve_exact(port)`, which claims the port a launch chooses at run time from the
+  pool, so a launch that moves past a lingering port never takes the one another test drew and has
+  not bound yet.
 
 The std-only helpers are shared with the integration tests through
 `tests/common`. Tests use synthetic catalogs and payloads from
@@ -823,7 +832,9 @@ catalog **the daemon names** (`CatalogBinding::local_config`, `user_catalog`, fr
 so they apply here only when this process has the same environment (a known gap). A catalog that does not load whole
 shows the blocks of the catalog file's own `[backends]` table, never an empty list, and the facts carry why
 (`EngineFacts::configuration_error`, logged by the shell; the window says "The configuration could not be read in
-full."). The starter catalog of a fresh install, whose default model is the placeholder `__setup_required__` until the first setup, is no such catalog: it carries no `configuration_error`. **The service owns the rule that the product never writes over such a block**: `install_runtime`,
+full."). The starter catalog of a fresh install, whose default model is the placeholder `__setup_required__` until the first setup, is no such catalog: it carries no `configuration_error`, and neither does a catalog with no `[settings]` and no model (a home
+that was never set up: no file yet, an empty one, or only the engine blocks an install registered). A catalog with a model or
+settings that does not load does. **The service owns the rule that the product never writes over such a block**: `install_runtime`,
 `adopt_runtime` and the roll back write a runtime block only through `ProductService::write_runtime_block`, which
 refuses (`ProductError::ConfiguredRuntimeBlock`, naming the block) one the effective catalog defines and the state
 file does not register; an install or an adoption whose default id (`llama-cpp`, `strata`) is such a block gets
@@ -979,8 +990,9 @@ before it is integrated: [Qualifying an engine build](development/backend-qualif
 ### Measuring the candidates on your hardware
 
 A measured speed is a tuning recipe in `pairs/measured/`: one candidate, one card, one engine build,
-with its provenance. Five of the six files the build ships were measured on one 32 GB card by hand (llama.cpp), the sixth
-(Swift 1.5 IQ3_S on Strata) by a run of the product's one-button setup;
+with its provenance. Five of the ten files the build ships were measured on one 32 GB card by hand (llama.cpp), four
+(Swift 1.5 and Unsloth on Strata) by runs of the product's one-button setup, and one (Edge0 145B on Linux,
+[the record](development/linux-acceptance.md#edge0-on-linux)) by hand with the engine's own server;
 `scripts/measure-candidates.py` is that method as one reproducible run, so anyone with a card can
 contribute the figures of their own:
 

@@ -20,8 +20,13 @@ fn installed() -> &'static str {
     tested_version(BackendKind::LlamaCpp, &ProductPlatform::Linux).expect("llama.cpp has a pin")
 }
 
+/// A PC with one NVIDIA card of 24 GiB, named as the one card NInfer is built for (`ninfer_card`),
+/// so that every NVIDIA engine is offered; `ninfer_is_offered_to_an_rtx_5090_and_to_no_other_card`
+/// is the test of the other cards.
 fn nvidia_24gb(ram_gib: u64) -> Machine {
-    machine(Some(GpuVendor::Nvidia), 24_576, ram_gib)
+    let mut pc = machine(Some(GpuVendor::Nvidia), 24_576, ram_gib);
+    pc.cards[0].name = "NVIDIA GeForce RTX 5090".to_owned();
+    pc
 }
 
 fn rank(machine: &Machine, platform: &ProductPlatform, evidence: &[Evidence]) -> EngineRanking {
@@ -79,7 +84,11 @@ fn an_nvidia_card_with_the_memory_to_hold_experts_puts_the_specialised_engines_f
         InstallRoute::Automatic,
         "the Linux recipe installs it"
     );
-    assert_eq!(engine(&ranking, "polystrata").route, InstallRoute::Adopt);
+    assert_eq!(
+        engine(&ranking, "polystrata").route,
+        InstallRoute::Automatic,
+        "the Linux recipe builds it"
+    );
     assert_eq!(strata.reasons, [Reason::MoeOffload]);
     assert_eq!(strata.cautions, [Reason::PreparedModels]);
     assert_eq!(
@@ -125,9 +134,13 @@ fn every_engine_is_listed_with_the_way_it_gets_onto_the_pc() {
     assert_eq!(engine(&ranking, "llama-cpp").route, InstallRoute::Automatic);
     assert_eq!(engine(&ranking, "vllm").route, InstallRoute::Automatic);
     assert_eq!(engine(&ranking, "freetoken").route, InstallRoute::Automatic);
-    assert_eq!(engine(&ranking, "ninfer").route, InstallRoute::Adopt);
-    assert_eq!(engine(&ranking, "polystrata").route, InstallRoute::Adopt);
-    assert_eq!(engine(&ranking, "edge0").route, InstallRoute::Adopt);
+    // The three that no maker publishes a Linux binary for are built on the PC from a pinned source.
+    assert_eq!(engine(&ranking, "ninfer").route, InstallRoute::Automatic);
+    assert_eq!(
+        engine(&ranking, "polystrata").route,
+        InstallRoute::Automatic
+    );
+    assert_eq!(engine(&ranking, "edge0").route, InstallRoute::Automatic);
     let places = ranking
         .engines
         .iter()
@@ -210,6 +223,7 @@ fn a_pc_without_a_card_recommends_the_engine_that_runs_on_the_processor() {
 #[test]
 fn on_windows_vllm_and_freetoken_are_automatic_and_ninfer_needs_a_5090() {
     let mut machine = nvidia_24gb(64);
+    machine.cards[0].name = "Example Card".to_owned();
     let ranking = rank(&machine, &ProductPlatform::Windows, &[]);
     assert_eq!(engine(&ranking, "vllm").route, InstallRoute::Automatic);
     assert_eq!(engine(&ranking, "llama-cpp").route, InstallRoute::Automatic);
@@ -223,6 +237,29 @@ fn on_windows_vllm_and_freetoken_are_automatic_and_ninfer_needs_a_5090() {
     machine.cards[0].name = "NVIDIA GeForce RTX 5090".into();
     let ranking = rank(&machine, &ProductPlatform::Windows, &[]);
     assert_eq!(engine(&ranking, "ninfer").route, InstallRoute::Automatic);
+}
+
+#[test]
+fn ninfer_is_offered_to_an_rtx_5090_and_to_no_other_card() {
+    // Its source is compiled for `sm_120a`: the one button must not offer it where its recipe refuses.
+    for platform in [ProductPlatform::Linux, ProductPlatform::Windows] {
+        let ranking = rank(&nvidia_24gb(64), &platform, &[]);
+        assert_eq!(engine(&ranking, "ninfer").route, InstallRoute::Automatic);
+        let mut other = nvidia_24gb(64);
+        other.cards[0].name = "NVIDIA GeForce RTX 5080".to_owned();
+        let ranking = rank(&other, &platform, &[]);
+        assert_eq!(
+            engine(&ranking, "ninfer").route,
+            InstallRoute::Unavailable(Unavailable::NeedsGpu {
+                vendors: vec![GpuVendor::Nvidia]
+            }),
+            "{platform:?}"
+        );
+        assert!(
+            engine(&ranking, "polystrata").route == InstallRoute::Automatic,
+            "{platform:?}: the other engines are not held to that card"
+        );
+    }
 }
 
 #[test]

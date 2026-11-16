@@ -1862,6 +1862,7 @@ mod runtime_ids;
 pub(super) mod sample;
 pub(super) mod scrub;
 mod set_engine;
+mod source_plan;
 mod start_check;
 #[cfg(test)]
 mod start_check_tests;
@@ -1954,6 +1955,12 @@ mod export_tests;
 mod multi_archive_tests;
 
 #[cfg(all(test, unix))]
+mod runtime_dir_install_tests;
+
+#[cfg(test)]
+mod first_run_catalog_tests;
+
+#[cfg(all(test, unix))]
 mod strata_managed_tests;
 
 #[cfg(all(test, unix))]
@@ -1990,6 +1997,9 @@ mod build_beside_tests;
 
 #[cfg(test)]
 mod find_plan_tests;
+
+#[cfg(all(test, target_os = "linux", target_arch = "x86_64"))]
+mod source_plan_tests;
 
 #[cfg(test)]
 mod install_checks_devices_tests;

@@ -64,13 +64,13 @@ function Fact({ label, children }: { readonly label: string; readonly children: 
 
 function sourceWords(plan: InstallPlan, i18n: I18n): string {
   const source = sourceOf(plan);
-  if (source.kind === 'download') return source.host ?? i18n.t('engines.plan.downloadUnknown');
+  if (source.kind === 'download' || source.kind === 'build') return source.host ?? i18n.t('engines.plan.downloadUnknown');
   return source.kind === 'python' ? i18n.t('engines.plan.sourcePypi') : '';
 }
 
 function contactsWords(plan: InstallPlan, i18n: I18n): string {
   const source = sourceOf(plan);
-  if (source.kind === 'download' && source.host !== null) return i18n.t('engines.plan.contacts', { host: source.host });
+  if ((source.kind === 'download' || source.kind === 'build') && source.host !== null) return i18n.t('engines.plan.contacts', { host: source.host });
   return source.kind === 'python' ? i18n.t('engines.plan.contactsPypi') : '';
 }
 
@@ -82,7 +82,7 @@ function Ready({ plan, request, i18n }: { readonly plan: InstallPlan; readonly r
   const build = plan.build ?? null;
   return (
     <>
-      <p className="m-0 text-fg-2">{t('engines.plan.intro')}</p>
+      <p className="m-0 text-fg-2">{t(sourceOf(plan).kind === 'build' ? 'engines.plan.introBuild' : 'engines.plan.intro')}</p>
       <dl className="m-0">
         {build === null ? null : (
           <Fact label={t('engines.planBuild.label')}>

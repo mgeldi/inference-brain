@@ -516,11 +516,11 @@ fn every_engine_states_the_version_its_recipe_pins_on_this_system() {
         [
             ("llama-cpp", Some(pin().to_owned())),
             ("vllm", Some("0.29.0".to_owned())),
-            ("ninfer", None),
+            ("ninfer", Some("64d10fb".to_owned())),
             ("freetoken", Some("0.1.3".to_owned())),
             ("strata", Some("0.1.59".to_owned())),
-            ("polystrata", None),
-            ("edge0", None),
+            ("polystrata", Some("0.1.45-poly.9".to_owned())),
+            ("edge0", Some("0.2.0".to_owned())),
         ]
     );
     assert_eq!(

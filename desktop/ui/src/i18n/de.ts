@@ -920,6 +920,7 @@ export const de: Catalog = {
       noSpeed: 'Meldet kein Tempo',
       installing: 'Wird installiert',
       preparing: 'Wird vorbereitet',
+      building: 'Wird auf diesem PC gebaut',
       progressSize: '{done} von {total}',
     },
     stage: {
@@ -929,6 +930,7 @@ export const de: Catalog = {
       verifying: 'Wird geprüft',
       extracting: 'Wird entpackt',
       installing: 'Wird installiert',
+      building: 'Wird gebaut',
       validating: 'Wird getestet',
       publishing: 'Wird abgeschlossen',
       complete: 'Fertig',
@@ -979,6 +981,8 @@ export const de: Catalog = {
       adoptTitle: '{engine} übernehmen',
       installable:
         '{engine} ist nicht installiert. Inference Brain installiert die getestete Version: Es lädt sie herunter, prüft sie und legt sie in seinem eigenen Ordner ab. Kein Modell wird geladen.',
+      installableBuild:
+        '{engine} ist nicht installiert. Inference Brain installiert die getestete Version: Es lädt den Quellcode herunter, baut ihn auf diesem PC, prüft das Ergebnis und legt es in seinem eigenen Ordner ab. Kein Modell wird geladen.',
       adoptOnly:
         '{engine} lässt sich noch nicht automatisch installieren. Liegt es schon auf diesem PC, lässt es sich übernehmen: Nichts wird kopiert oder verschoben.',
       testedVersion: 'Version, die Inference Brain installiert (getestet)',
@@ -998,6 +1002,8 @@ export const de: Catalog = {
       title: 'Getestete {version} von Inference Brain',
       line:
         'Neben deiner eigenen {engine}: Inference Brain lädt die getestete Version herunter und kümmert sich um sie. Deine bleibt, wie sie ist; ein Modell wechselt auf seiner eigenen Seite dorthin.',
+      lineBuild:
+        'Neben deiner eigenen {engine}: Inference Brain lädt den Quellcode der getesteten Version herunter, baut ihn auf diesem PC und kümmert sich um sie. Deine bleibt, wie sie ist; ein Modell wechselt auf seiner eigenen Seite dorthin.',
     },
     guided: {
       meta: 'Geführt, Schritt {current} von {total}',
@@ -1114,6 +1120,8 @@ export const de: Catalog = {
       repairTitle: '{engine} reparieren',
       finding: 'Die getestete Version wird nachgeschlagen',
       intro: 'Inference Brain lädt sie herunter, prüft sie und behält sie für sich. Kein Modell wird geladen.',
+      introBuild:
+        'Inference Brain lädt den Quellcode herunter, baut ihn auf diesem PC, prüft das Ergebnis und legt es in seinem eigenen Ordner ab. Kein Modell wird geladen.',
       keepsPrevious: 'Die jetzige Version bleibt aufbewahrt, damit „Zurücksetzen“ sie wiederherstellen kann.',
       offerWarn:
         'Diese Version wurde nicht mit Inference Brain erprobt. Die getestete bleibt aufbewahrt: „Zurücksetzen“ stellt sie wieder her.',
@@ -1233,6 +1241,7 @@ export const de: Catalog = {
       installFailed: '{engine} ließ sich nicht installieren',
       installCancelled: 'Installation von {engine} abgebrochen',
       installCancelledBody: 'Das Heruntergeladene bleibt erhalten. Ein neuer Versuch setzt dort fort, wo er aufgehört hat.',
+      installCancelledBuildBody: 'Es bleibt nichts erhalten. Ein neuer Versuch lädt den Quellcode erneut herunter und baut von vorn.',
       adopted: '{engine} {version} ist übernommen',
       adoptedBody: 'Die Dateien bleiben, wo sie sind.',
       rolledBack: '{engine} ist zurück auf {version}',
@@ -1269,6 +1278,12 @@ export const de: Catalog = {
       runtime_running: 'Gerade läuft ein Modell mit dieser Engine. Das Modell stoppen und dann erneut installieren.',
       runtime_state_unknown: 'Der Hintergrunddienst hat nicht rechtzeitig gemeldet, ob ein Modell mit dieser Engine läuft. Es wurde nichts verändert. Bitte erneut versuchen.',
       version_folder_kept: 'Der Ordner dieser Version wird verwendet oder stammt nicht von Inference Brain und blieb deshalb unangetastet. Details stehen in den Logs.',
+      build_tools_missing: 'Zum Bauen dieser Engine fehlen auf diesem PC Werkzeuge: {wanted}. Über die Paketverwaltung des Systems installieren und es erneut versuchen.',
+      build_tool_old: '{found} ist zu alt, um diese Engine zu bauen. Nötig ist Version {wanted} oder neuer. Aktualisieren und es erneut versuchen.',
+      build_compiler_refused: 'Der CUDA-Compiler nvcc {found} auf diesem PC erzeugt für Karten der RTX-50-Serie fehlerhaften Code. Das CUDA Toolkit auf eine Version aktualisieren, deren nvcc {wanted} oder neuer ist, und es erneut versuchen.',
+      build_libraries_missing: 'Zum Bauen dieser Engine fehlen auf diesem PC Entwicklungsbibliotheken: {wanted}. Über die Paketverwaltung des Systems installieren und es erneut versuchen.',
+      build_failed: 'Das Bauen der Engine ist fehlgeschlagen. Details stehen in den Logs.',
+      plan_not_current: 'Der Installationsplan passt nicht mehr zu diesem PC. Die Engine-Liste neu öffnen und die Installation von dort aus starten.',
     },
     note: {
       untested: 'Nicht jedes Modell wurde mit dieser Engine auf jedem PC ausprobiert.',
@@ -1309,8 +1324,20 @@ export const de: Catalog = {
       ownEnvironment: 'Die Engine bekommt eine eigene Python-Umgebung im Datenordner von Inference Brain; das eigene Python bleibt unverändert.',
       edge0Requirement: 'Windows x64 und eine NVIDIA RTX der Serie 20, 30, 40 oder 50 mit Treiber 580.88 oder neuer.',
       edge0RuntimeOnly: 'Inference Brain installiert edge0-infer und seine Engine edge0-strata mit den cuBLAS-Bibliotheken, aber kein Modell. Der Edge0-Modellordner ist ein eigener Download von rund 98 GB.',
-      edge0LinuxRequirement: 'Linux auf einem 64-Bit-PC, eine NVIDIA-Grafikkarte sowie CUDA-13-Toolkit, CMake, Ninja, ein C++17-Compiler und uv, um Edge0 aus dem Quellcode zu bauen.',
       edge0Installer: 'Edge0 veröffentlicht keine Linux-Programme. edge0-infer und edge0-strata wie in der Dokumentation beschrieben aus dem Quellcode bauen und dann das Programm edge0-infer übernehmen.',
+      linuxRtxCuda13:
+        'Linux auf einem 64-Bit-PC und eine NVIDIA RTX der Serie 20, 30, 40 oder 50 mit Treiber 580.65 oder neuer.',
+      ninferLinuxRequirement:
+        'Linux auf einem 64-Bit-PC und eine NVIDIA GeForce RTX 5090 mit Treiber 580.65 oder neuer.',
+      ninferLinuxModel: 'Dieser Build braucht ein .ninfer-Modellartefakt der Version 3.',
+      linuxBuildTools:
+        'CUDA Toolkit 13 (nvcc), CMake ab 3.24, Ninja und ein C++-Compiler müssen auf diesem PC installiert sein. Inference Brain installiert nichts davon.',
+      ninferLinuxTools:
+        'CUDA Toolkit ab 13.1 (nvcc), CMake ab 3.28, Ninja, ein C++20-Compiler, pkg-config und die Entwicklungspakete von FFmpeg, hwloc, liburing und libcurl müssen auf diesem PC installiert sein. Inference Brain installiert nichts davon.',
+      linuxBuiltHere:
+        'Inference Brain lädt den Quellcode der Engine herunter und baut ihn auf diesem PC. Das dauert einige Minuten und lastet alle Prozessorkerne aus. Die Engine nutzt danach die CUDA-Bibliotheken dieses Toolkits; es muss deshalb installiert bleiben.',
+      edge0LinuxRuntimeOnly:
+        'Inference Brain baut edge0-infer und dessen Engine edge0-strata, installiert aber kein Modell. Der Edge0-Modellordner ist ein eigener Download von etwa 98 GB.',
       pythonVersion: 'Auf diesem PC muss Python {from} bis {to} installiert sein.',
     },
   },

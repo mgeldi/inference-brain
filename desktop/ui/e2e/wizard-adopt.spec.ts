@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
-import { chooseManually, ready, settled, shotPath, watch } from './helpers.ts';
+import { chooseManually, ready, sayAdopt, settled, shotPath, watch } from './helpers.ts';
 
 // Adopting an engine from the setup wizard (B3 of the l3 review). The wizard's engine step opens the same
 // AdoptDialog as the Engines screen, and the dialog shows, in its empty version field, the version the engine
@@ -37,6 +37,8 @@ for (const lang of ['en', 'de'] as const) {
     test('the dialog opens with the pin of the engine facts, adopts the engine and the step is done', async ({ page, baseURL }) => {
       const seen = await watch(page, baseURL ?? '');
       await openEngineStep(page, lang);
+      // A Linux PC builds PolyStrata itself; the person who has one of their own meets the adopt route where the product has no recipe.
+      await sayAdopt(page, ['polystrata']);
       await page.locator('[role="radio"][value="polystrata"]').click();
       await primary(page).click();
       const dialog = page.getByRole('dialog');

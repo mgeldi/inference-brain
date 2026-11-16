@@ -347,7 +347,7 @@ fn listed(_port: u16) -> Option<bool> {
 /// Whether nothing holds `port` on loopback. Linux lists every TCP socket in `/proc/net/tcp*`, so
 /// no probe socket is created; elsewhere (or when `/proc/net/tcp` cannot be read) it binds and
 /// drops.
-fn is_free(port: u16) -> bool {
+pub(crate) fn is_free(port: u16) -> bool {
     match listed(port) {
         Some(listed) => !listed,
         None => TcpListener::bind(("127.0.0.1", port)).is_ok(),
@@ -408,7 +408,7 @@ impl Pool {
     /// Whether this pool holds the claim on `slice`, taking it on the first ask. A thread that
     /// finds another thread taking it waits for the outcome, so the answer is never "ours" for a
     /// slice that turns out to be someone else's.
-    fn holds(&self, slice: usize) -> bool {
+    pub(crate) fn holds(&self, slice: usize) -> bool {
         let state = &self.slices[slice];
         loop {
             match state.compare_exchange(UNDECIDED, DECIDING, Ordering::SeqCst, Ordering::SeqCst) {
@@ -609,7 +609,7 @@ pub(crate) fn backend_port(public: u16) -> u16 {
 }
 
 /// The public port whose backend port is `private`: the inverse of `backend_port`.
-fn public_port(private: u16) -> u16 {
+pub(crate) fn public_port(private: u16) -> u16 {
     u16::try_from((u32::from(private) - 1 + u32::from(65_535 - PORT_OFFSET)) % 65_535 + 1)
         .expect("a value in 1..=65535 fits u16")
 }

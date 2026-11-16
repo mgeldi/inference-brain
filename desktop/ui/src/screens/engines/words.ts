@@ -212,13 +212,27 @@ const NOTES = [
   'engines.note.polystrataInstaller',
   'engines.note.edge0Requirement',
   'engines.note.edge0RuntimeOnly',
-  'engines.note.edge0LinuxRequirement',
   'engines.note.edge0Installer',
+  'engines.note.linuxRtxCuda13',
+  'engines.note.ninferLinuxRequirement',
+  'engines.note.ninferLinuxModel',
+  'engines.note.linuxBuildTools',
+  'engines.note.ninferLinuxTools',
+  'engines.note.linuxBuiltHere',
+  'engines.note.edge0LinuxRuntimeOnly',
   'engines.note.pypiDownload',
   'engines.note.ownEnvironment',
 ] as const satisfies readonly MessageKey[];
 
 const english = createI18n('en');
+
+/**
+ * Whether the product says that an install of this engine builds it on this PC: every engine it builds
+ * carries the sentence `LINUX_BUILT_HERE` among its limitations, so the panel needs no list of engines.
+ */
+export function builtHere(limitations: readonly string[]): boolean {
+  return limitations.includes(english.t('engines.note.linuxBuiltHere'));
+}
 
 /** `Python 3.10 to 3.13 must be installed on this PC.`: the one sentence that carries the engine's range. */
 const PYTHON_RANGE = /^Python (\d+\.\d+) to (\d+\.\d+) must be installed on this PC\.$/;

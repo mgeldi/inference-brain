@@ -34,17 +34,63 @@ A click on a row shows its details on the right: version, origin ("Installed by 
 2. Press **"Install the tested version"**. A dialog shows the version, the download size, where it
    comes from and what it needs.
 3. Press **"Install"**. Progress shows as "Downloading", "Verifying", "Unpacking", "Checking" and
-   "Done".
+   "Done". An engine that is built on this PC (below) shows **"Building on this PC"** while it is
+   compiled.
 
 No model is loaded by an install. If you cancel, what was downloaded is kept, and a new try
-continues where it stopped. Some installs are large: vLLM and FreeToken on Windows bring their own
-Python and CUDA libraries (several gigabytes).
+continues where it stopped (an engine built on this PC, below, keeps nothing). Some installs are
+large: vLLM and FreeToken on Windows bring their own Python and CUDA libraries (several gigabytes).
 
 Some engines need a supported NVIDIA card and driver. The app refuses an install the driver of
-this PC is too old for and says which driver is needed. NInfer's Windows port needs an RTX 5090.
+this PC is too old for and says which driver is needed. NInfer needs an RTX 5090 (on Windows its
+port, on Linux the build below).
 llama.cpp's CUDA build needs driver 620 or newer on Windows; with an older driver the app installs
 the Vulkan build and says that a driver update brings CUDA. A CUDA build installed before keeps
 running; after the driver update the row offers "Switch to the CUDA build".
+
+## Engines that are built on this PC (Linux)
+
+Edge0, PolyStrata and NInfer have no Linux program from their makers, so on Linux the app builds
+them. **"Install the tested version"** then downloads the source, builds it on this PC, checks the
+result and keeps it in the app's own folder; the dialog says so: "Inference Brain downloads the
+source, builds it on this PC, checks it and keeps it for itself. No model is loaded." The engine's
+panel shows the same before you press anything. While the compiler works the row says **"Building
+on this PC"**, with no percentage. **"Cancel"** stops the compiler and every program it started and
+removes what it made. A download that is cut off in the middle continues on the next try, but a file that
+came in whole is not kept: after a cancel or a failure while the engine is being built, the next try
+downloads the source again (about 159 MB for Edge0, 166 MB for PolyStrata and 11 MB for NInfer). The
+message after a cancel says so: **"Nothing was kept. A new try downloads the source again and builds from
+the start."**
+
+The app builds with the tools that are already on the PC. It installs no compiler or CUDA Toolkit
+and never asks for administrator rights; install what is missing with the system's package manager.
+The "Needs" line of the panel says what the engine needs:
+
+- **Edge0 and PolyStrata**: "Linux on a 64-bit PC and an NVIDIA RTX 20, 30, 40 or 50 series card
+  with driver 580.65 or newer." and "The CUDA Toolkit 13 (nvcc), CMake 3.24 or newer, Ninja and a C++
+  compiler must be installed on this PC. Inference Brain installs none of them."
+- **NInfer**: "Linux on a 64-bit PC and an NVIDIA GeForce RTX 5090 with driver 580.65 or newer." and
+  "The CUDA Toolkit 13.1 or newer (nvcc), CMake 3.28 or newer, Ninja, a C++20 compiler, pkg-config
+  and the development packages of FFmpeg, hwloc, liburing and libcurl must be installed on this PC.
+  Inference Brain installs none of them." Its model must be a version 3 `.ninfer` artifact.
+
+A PC that lacks one of them is refused in the first second, before anything is downloaded, and the
+message names what is missing: see [an engine does not
+install](troubleshooting.md#an-engine-does-not-install). "Adopt existing…" stays offered beside the
+install.
+
+A build takes several minutes and keeps every processor core busy, so a model that runs meanwhile
+answers more slowly. On the project's PC (an RTX 5090, 16 processor threads) the install took about
+4 minutes for Edge0 (256 seconds), 2.5 minutes for PolyStrata (158 seconds) and 3.5 minutes for NInfer
+(213 seconds), from the click to a working engine; a PC with fewer cores needs several times as long.
+Keep a few gigabytes of disk free while it runs (NInfer's build folder alone is about 3.5 GB); the build folder
+is deleted afterwards, whether the build worked, failed or was cancelled.
+
+The engine then uses the CUDA libraries of that CUDA Toolkit, so **keep the toolkit installed**. If
+it is removed or replaced by another major version the engine no longer starts; **"Repair"** or
+**"Reinstall the tested version"** in the row's menu builds it again. A build is made for the graphics
+cards this PC has, so do the same after you change the card. Edge0's model folder (about 98 GB) is
+not part of the install.
 
 ## Adopt an engine that is already on this PC
 
@@ -70,7 +116,7 @@ Updating Strata keeps the models already set up for it: the new version prepares
 tools, so nothing is prepared or downloaded again. The measured speeds the setup shows for Strata's
 models were taken with the version before (0.1.57), and the setup names that version beside them.
 
-PolyStrata's version 0.1.45-poly.9 is the one the app installs on Windows. Its makers built its
+PolyStrata's version 0.1.45-poly.9 is the one the app installs on Windows, and builds on Linux. Its makers built its
 Windows engine but did not run it on Windows (they checked the same source on Linux); its row says
 so. It also leaves 30 % of the processors to other programs, and when the model's parts outside the
 graphics card do not fit in the free memory, it keeps the most used of them there and reads the

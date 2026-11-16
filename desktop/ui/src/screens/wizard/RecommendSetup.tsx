@@ -48,7 +48,7 @@ function useRows(product: ProductSnapshot, job: JobSnapshot, setup: SetupProgres
   const i18n = useI18n();
   // The rate of the download that runs, from the byte counts the snapshots bring.
   const transfer = useTransfer(transferKeyOf(job, setup), job.downloaded_bytes, job.total_bytes);
-  return rowsOf(i18n, { job, setup, engine: engineNameOf(i18n, product, setup), transfer });
+  return rowsOf(i18n, { job, setup, engine: engineNameOf(i18n, product, setup), transfer, jobs: product.jobs });
 }
 
 /** The chain runs: the three parts, a cancel that asks first while the model comes down, and no way back. */

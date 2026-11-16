@@ -7,6 +7,7 @@ import type { JobId, JobSnapshot, Pair, ProductSnapshot } from '../../api';
 import { SETUP_PARTS, type FailId, type PartState, type SetupPartId, type SetupProgress } from '../../api/pairs';
 import type { GlyphName } from '../../components/state/glyphs';
 import { NBSP, type I18n } from '../../i18n';
+import { faultOf } from '../engines/faults';
 import { bytesText } from '../models/words';
 import { backendName } from './engineWords';
 import { choicesOf, engineGroupsOf } from './pairs';
@@ -191,6 +192,9 @@ function runningWords(i18n: I18n, part: SetupPartId, job: JobSnapshot): { readon
     case 'extracting':
     case 'installing':
       return { status: t(part === 'engine' ? 'wizard.recommend.progress.installing' : 'wizard.recommend.progress.adding'), percent: null };
+    case 'building':
+      // A tool compiles the engine on this PC: no bytes, no rate, no time left.
+      return { status: t('wizard.recommend.progress.building'), percent: null };
     case 'validating':
       return { status: t(part === 'engine' ? 'wizard.recommend.progress.testing' : 'wizard.recommend.progress.checking'), percent: null };
     case 'publishing':
@@ -220,6 +224,29 @@ interface Context {
   readonly over: boolean;
   /** The rate of the download that runs now, when the window has seen enough of it. */
   readonly transfer: Transfer | null;
+  /** The jobs of the snapshot: the install the chain ran is one of them, with the cause it ended for. */
+  readonly jobs: readonly JobSnapshot[];
+}
+
+/** What a job that did not succeed says: its error, else its message (the words the chain keeps of it). */
+const wordsOf = (job: JobSnapshot): string => (job.error ?? job.message).trim();
+
+/**
+ * The words of an engine that could not be installed, in the window's language. The chain keeps only the
+ * English words of the install job it ran, so the driver's own are that text; the install job is still in
+ * the snapshot with the cause it ended for (`error_code`, `found`, `wanted`), found by saying the same
+ * words. A cause this build words (`engines/faults.ts`: a build that finds a tool missing, a driver too
+ * old) is said from the catalog; any other job, or none, leaves the daemon's words as they are.
+ */
+function engineFaultWords({ i18n, job, jobs }: Context): string | null {
+  const said = wordsOf(job);
+  if (said === '') return null;
+  for (const other of jobs) {
+    if (other.id === job.id || other.status !== 'failed' || wordsOf(other) !== said) continue;
+    const fault = faultOf(other);
+    if (fault !== null) return i18n.dynamic(fault.key, fault.values);
+  }
+  return null;
 }
 
 function engineWords({ i18n, engine, setup }: Context, state: PartState): string | null {
@@ -289,7 +316,7 @@ function rowOf(context: Context, part: SetupPartId): PartRow {
       break;
     case 'failed':
       status = i18n.dynamic(`wizard.recommend.fail.${state.because}`);
-      words = (job.error ?? job.message).trim();
+      words = (part === 'engine' ? engineFaultWords(context) : null) ?? wordsOf(job);
       break;
     case 'cancelled':
       status = i18n.t('wizard.recommend.progress.cancelled');
@@ -315,9 +342,16 @@ export function transferKeyOf(job: JobSnapshot, setup: SetupProgress): string | 
 /** The three rows of the progress card, in the order the parts run. */
 export function rowsOf(
   i18n: I18n,
-  input: { readonly job: JobSnapshot; readonly setup: SetupProgress; readonly engine: string; readonly transfer?: Transfer | null },
+  input: {
+    readonly job: JobSnapshot;
+    readonly setup: SetupProgress;
+    readonly engine: string;
+    readonly transfer?: Transfer | null;
+    /** The jobs of the snapshot, to word the cause an engine install ended for; without them the daemon's words stand. */
+    readonly jobs?: readonly JobSnapshot[];
+  },
 ): readonly PartRow[] {
   const { job, setup, engine } = input;
-  const context: Context = { i18n, engine, setup, job, over: !isOpen(job), transfer: input.transfer ?? null };
+  const context: Context = { i18n, engine, setup, job, over: !isOpen(job), transfer: input.transfer ?? null, jobs: input.jobs ?? [] };
   return SETUP_PARTS.map((part) => rowOf(context, part));
 }

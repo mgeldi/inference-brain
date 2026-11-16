@@ -125,6 +125,36 @@ fn the_notes_are_plain() {
             ["Linux on a 64-bit PC and an NVIDIA graphics card with driver 580 or newer."]
         );
     }
+    // The three engines built on the PC say what the PC needs and what the build costs; the window
+    // words each of these lines by its exact text (`noteWords`).
+    let building = "Inference Brain downloads the engine’s source and builds it on this PC. That takes several minutes and keeps every processor core busy. The engine then uses the CUDA libraries of that toolkit, so the toolkit has to stay installed.";
+    let tools = "The CUDA Toolkit 13 (nvcc), CMake 3.24 or newer, Ninja and a C++ compiler must be installed on this PC. Inference Brain installs none of them.";
+    let rtx = "Linux on a 64-bit PC and an NVIDIA RTX 20, 30, 40 or 50 series card with driver 580.65 or newer.";
+    for backend in ["edge0", "polystrata"] {
+        assert_eq!(row(backend).requirements, [rtx, tools], "{backend}");
+    }
+    assert_eq!(
+        row("edge0").limitations[1..],
+        [
+            "Inference Brain builds edge0-infer and its edge0-strata engine, but installs no model. The Edge0 model folder is a separate download of about 98 GB.",
+            building
+        ]
+    );
+    assert_eq!(row("polystrata").limitations[1..], [building]);
+    assert_eq!(
+        row("ninfer").requirements,
+        [
+            "Linux on a 64-bit PC and an NVIDIA GeForce RTX 5090 with driver 580.65 or newer.",
+            "The CUDA Toolkit 13.1 or newer (nvcc), CMake 3.28 or newer, Ninja, a C++20 compiler, pkg-config and the development packages of FFmpeg, hwloc, liburing and libcurl must be installed on this PC. Inference Brain installs none of them.",
+        ]
+    );
+    assert_eq!(
+        row("ninfer").limitations[1..],
+        [
+            "This build requires a version 3 .ninfer model artifact.",
+            building
+        ]
+    );
     // No sentence of the matrix or of a plan is written for a developer.
     let words = [
         "qualif",

@@ -1,7 +1,7 @@
 // Why an install stopped, in the window's language. The product service puts a stable word in the
 // `result` of a failed job (`error_code`, with `found` and `wanted` for a Python that cannot run the
-// engine); the catalog words it (`engines.fault.*`). A job without a code, or with one this build has
-// no words for, says what the daemon said, in the daemon's English.
+// engine or a tool that cannot build it); the catalog words it (`engines.fault.*`). A job without a
+// code, or with one this build has no words for, says what the daemon said, in the daemon's English.
 import { z } from 'zod';
 
 import type { JobSnapshot } from '../../api';
@@ -27,6 +27,12 @@ const KEYS = {
   runtime_running: 'engines.fault.runtime_running',
   runtime_state_unknown: 'engines.fault.runtime_state_unknown',
   version_folder_kept: 'engines.fault.version_folder_kept',
+  build_tools_missing: 'engines.fault.build_tools_missing',
+  build_tool_old: 'engines.fault.build_tool_old',
+  build_compiler_refused: 'engines.fault.build_compiler_refused',
+  build_libraries_missing: 'engines.fault.build_libraries_missing',
+  build_failed: 'engines.fault.build_failed',
+  plan_not_current: 'engines.fault.plan_not_current',
 } as const satisfies Record<string, MessageKey>;
 
 /** The causes the window has words for. */
@@ -36,7 +42,12 @@ export type FaultCode = keyof typeof KEYS;
 export interface Fault {
   readonly code: FaultCode;
   readonly key: (typeof KEYS)[FaultCode];
-  /** `found` and `wanted` are the Python the PC has and the range the engine needs, or the NVIDIA driver (or the card's capability) and the driver it needs; empty for the causes that do not name them. */
+  /**
+   * `found` and `wanted` are the Python the PC has and the range the engine needs, or the NVIDIA driver (or the card's capability) and the driver it needs,
+   * or the tool that is too old (`CMake 3.22.1`, `found`) and the version it needs (`wanted`), or the build of `nvcc` that makes faulty code (`found`, `13.2.51`) and
+   * the first that does not (`wanted`, `13.2.86`: a build of the compiler, not a version of the toolkit); for a build that finds programs or libraries missing,
+   * `wanted` is their names (`nvcc, ninja`). Empty for the causes that do not name them.
+   */
   readonly values: { readonly found: string; readonly wanted: string };
 }
 

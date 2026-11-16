@@ -20,7 +20,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts" / "measure-candidates.py"
-SHIPPED = sorted((ROOT / "pairs" / "measured").glob("*.toml"))
+# The files this script writes (`<id>-<card>-llama-<build>-<flavour>.toml`): the Strata and Edge0
+# recipes of the same directory are measured by hand and have other knobs and methods.
+SHIPPED = sorted((ROOT / "pairs" / "measured").glob("*-llama-*.toml"))
 
 VERSION_TEXT = "version: 0.8.0-dev (build 11960, commit 8642541b2)\nbuilt with cc on Ubuntu 24.04\n"
 GPU_LINE = "NVIDIA GeForce RTX 5090, 32607"

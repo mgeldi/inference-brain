@@ -13,8 +13,12 @@
 //! executable, a version or help check and never inference. An `InstallSource::Archives` plan is
 //! several such archives that end in one tree (`parts`): each is downloaded, verified and unpacked
 //! in turn below one payload, the host is judged first (`glibcxx`), and a list of checks is run
-//! against the whole before anything is published. `validate_plan` rejects an incomplete plan, a
-//! non-https URL, a malformed digest and an unpinned package before anything is fetched.
+//! against the whole before anything is published. An `InstallSource::SourceBuild` plan is such
+//! parts compiled on this PC with the PC's own tools (`source_build`, `toolchain`): the PC is judged
+//! first, the build happens in the job's staging, and only the plan's outputs are published; a cancel
+//! or a deadline ends the compile jobs `ninja` started in groups of their own as well (`ending`).
+//! `validate_plan` rejects an incomplete plan, a non-https URL, a malformed digest and an unpinned
+//! package before anything is fetched.
 //!
 //! Extraction treats the archive as hostile: entries and unpacked bytes are limited, a name that is
 //! absolute, climbs out (`..`) or carries a Windows drive component is refused on every host
@@ -28,6 +32,7 @@ use super::fetch::{self, Terms};
 use super::jobs::JobHandle;
 use super::types::{ArchiveFormat, InstallPlan, InstallSource};
 use crate::platform::process::{OwnedProcess, spawn_owned};
+use ending::Ending;
 use job_log::JobLog;
 use sha2::{Digest, Sha256};
 use std::ffi::OsStr;
@@ -42,6 +47,7 @@ const MAX_EXTRACTED_BYTES: u64 = 12 * 1024 * 1024 * 1024;
 const MAX_ARCHIVE_ENTRIES: usize = 250_000;
 
 mod cache;
+mod ending;
 mod error;
 mod install_fault;
 mod job_log;
@@ -49,12 +55,15 @@ mod links;
 mod parts;
 mod python_env;
 mod relocate;
+mod source_build;
+mod toolchain;
 
 pub(super) use cache::Cache;
 pub use error::{ArchiveError, PythonStep};
 pub use install_fault::InstallFault;
 #[cfg(all(test, unix))]
 pub(super) use parts::LoopbackHttp;
+pub use source_build::BuildError;
 
 /// How the archive of a plan reaches the stage: the one download of the product, or a test's own,
 /// which puts bytes where the download would (`install_with`). Everything after it, the checksum
@@ -113,6 +122,9 @@ fn install_on(
     std::fs::create_dir_all(site.stage).map_err(ArchiveError::CreateStaging)?;
     match &plan.source {
         InstallSource::Archives { .. } => parts::install(plan, site, job),
+        InstallSource::SourceBuild { .. } => {
+            source_build::install(plan, site, job, &toolchain::Places::host())
+        }
         InstallSource::Archive { .. } => {
             let single = Single::of(plan)?;
             let staged = fetch_to_stage(&single, site, job, fetch)?;
@@ -274,10 +286,18 @@ fn install_staged(
     Ok(payload)
 }
 
-fn validate_plan(plan: &InstallPlan) -> Result<(), ArchiveError> {
-    // An `Archives` plan states what it runs in its own list of checks, and `parts::validate`
-    // judges that list; the single `validation_args` belongs to the other kinds.
-    let several = matches!(plan.source, InstallSource::Archives { .. });
+/// An `Archives` or `SourceBuild` plan states what it runs in its own list of checks, and
+/// `parts::validate` or `source_build::validate` judges that list; the single `validation_args`
+/// belongs to the other kinds.
+fn runs_its_own_checks(plan: &InstallPlan) -> bool {
+    matches!(
+        plan.source,
+        InstallSource::Archives { .. } | InstallSource::SourceBuild { .. }
+    )
+}
+
+pub(super) fn validate_plan(plan: &InstallPlan) -> Result<(), ArchiveError> {
+    let several = runs_its_own_checks(plan);
     if plan.id.is_empty()
         || plan.version.is_empty()
         || (plan.validation_args.is_empty() && !several)
@@ -286,6 +306,7 @@ fn validate_plan(plan: &InstallPlan) -> Result<(), ArchiveError> {
         return Err(ArchiveError::PlanIncomplete);
     }
     parts::validate(plan)?;
+    source_build::validate(plan)?;
     if let InstallSource::Archive {
         url,
         sha256,
@@ -816,6 +837,7 @@ impl ToolLog {
             log,
             temp: None,
             env: tool.env,
+            ..Scratch::default()
         };
         run_validation(tool.path, tool.args, tool.timeout, job, scratch)
     }
@@ -881,6 +903,9 @@ struct Scratch<'a> {
     temp: Option<&'a Path>,
     /// What the tools are given of the environment beside `temp`.
     env: Env<'a>,
+    /// What is ended when a tool is cancelled or past its deadline: its group, or, for a build,
+    /// the descendants that left the group as well (`ending`).
+    ending: Ending,
 }
 
 /// Starts `program` as an owned child, retrying while it is briefly busy; see
@@ -962,7 +987,7 @@ fn run_checked(
     let deadline = Instant::now() + timeout;
     loop {
         if job.is_cancelled() {
-            child.kill_and_reap();
+            scratch.ending.end(&mut child);
             return Err(Cancelled.into());
         }
         if let Some(status) = child.try_wait()? {
@@ -975,7 +1000,7 @@ fn run_checked(
             });
         }
         if Instant::now() >= deadline {
-            child.kill_and_reap();
+            scratch.ending.end(&mut child);
             return Err(ArchiveError::DidNotFinish {
                 program: program.to_path_buf(),
                 seconds: timeout.as_secs(),
@@ -1012,5 +1037,9 @@ mod parts_tests;
 mod python_env_tests;
 #[cfg(test)]
 mod resume_tests;
+#[cfg(test)]
+mod source_build_tests;
 #[cfg(all(test, unix))]
 pub(super) mod strata_layout_tests;
+#[cfg(all(test, unix))]
+mod toolchain_tests;

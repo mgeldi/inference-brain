@@ -64,7 +64,8 @@ describe('the screen over what the shell writes', () => {
     expect(build(view, 'llama-cpp-old').verification).toBe('untested');
     expect(build(view, 'llama-cpp-own').verification).toBe('untested');
     expect(build(view, 'llama-cpp-adopted').verification).toBe('unverified');
-    expect(build(view, 'ninfer-0.7.0').verification).toBe('unverified');
+    // NInfer has a tested pin on Linux now (`64d10fb`, built from source): the owner's own 0.7.0 is another version of it.
+    expect(build(view, 'ninfer-0.7.0').verification).toBe('untested');
     expect(primaryOf(build(view, 'llama-cpp-own'), 'linux', false)).toEqual({ kind: 'test', reason: 'engines.reason.test' });
   });
 

@@ -385,16 +385,17 @@
     "platform": "linux",
     "adapter_present": true,
     "native_supported": true,
-    "install_available": false,
+    "install_available": true,
     "locally_qualified": true,
     "model_formats": [
      "gguf_single"
     ],
     "requirements": [
-     "A prepared PolyStrata checkout with its server and `strata-poly` engine, and a Python interpreter for the server."
+     "Linux on a 64-bit PC and an NVIDIA RTX 20, 30, 40 or 50 series card with driver 580.65 or newer.",
+     "The CUDA Toolkit 13 (nvcc), CMake 3.24 or newer, Ninja and a C++ compiler must be installed on this PC. Inference Brain installs none of them."
     ],
     "limitations": [
-     "PolyStrata’s own installer also downloads and starts a model, so Inference Brain does not run it. If PolyStrata is already on this PC, adopt it."
+     "Inference Brain downloads the engine’s source and builds it on this PC. That takes several minutes and keeps every processor core busy. The engine then uses the CUDA libraries of that toolkit, so the toolkit has to stay installed."
     ],
     "request_telemetry": {
      "source": "strata-metrics",
@@ -407,15 +408,19 @@
     "platform": "linux",
     "adapter_present": true,
     "native_supported": true,
-    "install_available": false,
+    "install_available": true,
     "locally_qualified": true,
     "model_formats": [
      "ninfer_artifact"
     ],
     "requirements": [
-     "Official upstream build currently targets selected Linux/NVIDIA combinations."
+     "Linux on a 64-bit PC and an NVIDIA GeForce RTX 5090 with driver 580.65 or newer.",
+     "The CUDA Toolkit 13.1 or newer (nvcc), CMake 3.28 or newer, Ninja, a C++20 compiler, pkg-config and the development packages of FFmpeg, hwloc, liburing and libcurl must be installed on this PC. Inference Brain installs none of them."
     ],
-    "limitations": [],
+    "limitations": [
+     "This build requires a version 3 .ninfer model artifact.",
+     "Inference Brain downloads the engine’s source and builds it on this PC. That takes several minutes and keeps every processor core busy. The engine then uses the CUDA libraries of that toolkit, so the toolkit has to stay installed."
+    ],
     "request_telemetry": {
      "source": "ninfer-request-log",
      "gap": null
@@ -472,16 +477,18 @@
     "platform": "linux",
     "adapter_present": true,
     "native_supported": true,
-    "install_available": false,
+    "install_available": true,
     "locally_qualified": true,
     "model_formats": [
      "edge0_folder"
     ],
     "requirements": [
-     "Linux on a 64-bit PC, an NVIDIA graphics card and the CUDA 13 toolkit, CMake, Ninja, a C++17 compiler and uv to build Edge0 from its source."
+     "Linux on a 64-bit PC and an NVIDIA RTX 20, 30, 40 or 50 series card with driver 580.65 or newer.",
+     "The CUDA Toolkit 13 (nvcc), CMake 3.24 or newer, Ninja and a C++ compiler must be installed on this PC. Inference Brain installs none of them."
     ],
     "limitations": [
-     "Edge0 publishes no Linux binaries. Build edge0-infer and edge0-strata from the source as its documentation describes, then adopt the edge0-infer program."
+     "Inference Brain builds edge0-infer and its edge0-strata engine, but installs no model. The Edge0 model folder is a separate download of about 98 GB.",
+     "Inference Brain downloads the engine’s source and builds it on this PC. That takes several minutes and keeps every processor core busy. The engine then uses the CUDA libraries of that toolkit, so the toolkit has to stay installed."
     ],
     "request_telemetry": {
      "source": "strata-metrics",
@@ -625,7 +632,7 @@
      "place": 2,
      "recommended": false,
      "route": {
-      "kind": "adopt"
+      "kind": "automatic"
      },
      "reasons": [
       {
@@ -643,7 +650,7 @@
      "place": 3,
      "recommended": false,
      "route": {
-      "kind": "adopt"
+      "kind": "automatic"
      },
      "reasons": [
       {
@@ -661,7 +668,7 @@
      "place": 4,
      "recommended": false,
      "route": {
-      "kind": "adopt"
+      "kind": "automatic"
      },
      "reasons": [
       {

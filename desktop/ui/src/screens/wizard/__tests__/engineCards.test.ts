@@ -67,7 +67,10 @@ describe('the primary button follows the route of the chosen card', () => {
     const cards = engineCards(await scene('empty'));
     expect(actionOf(card(cards, 'llama-cpp'))).toBe('install');
     expect(actionOf(card(cards, 'strata'))).toBe('install');
-    expect(actionOf(card(cards, 'polystrata'))).toBe('adopt');
+    // Linux builds PolyStrata, Edge0 and NInfer from pinned source: the three install too (an RTX 5090 is the fixture's card).
+    for (const backend of ['polystrata', 'edge0', 'ninfer']) expect(actionOf(card(cards, backend)), backend).toBe('install');
+    // What the product has no recipe for on a system is adopted.
+    expect(actionOf({ ...card(cards, 'polystrata'), route: { kind: 'adopt' } })).toBe('adopt');
     const windows = engineCards(await scene('empty', 'windows'));
     expect(actionOf(card(windows, 'strata'))).toBe('install');
     expect(actionOf(card(windows, 'vllm'))).toBe('install');
@@ -85,8 +88,8 @@ describe('the primary button follows the route of the chosen card', () => {
     const cards = engineCards(product);
     expect(card(cards, 'llama-cpp').installed?.backend).toBe('llama-cpp');
     expect(actionOf(card(cards, 'llama-cpp'))).toBe('continue');
-    // Only vLLM has no build in the scenario: the others are there, so no plan is looked up for them.
-    expect(installable(cards)).toEqual(['vllm']);
+    // Only Edge0 and vLLM have no build in the scenario: the others are there, so no plan is looked up for them.
+    expect(installable(cards)).toEqual(['edge0', 'vllm']);
   });
 
   it('starts on an engine that is there already, so that the step is done and the button goes on', async () => {
@@ -120,7 +123,8 @@ describe('the primary button follows the route of the chosen card', () => {
   });
 
   it('looks up the tested version of the engines that install by themselves, and of no other', async () => {
-    expect(installable(engineCards(await scene('empty')))).toEqual(['strata', 'llama-cpp', 'vllm', 'freetoken']);
+    // Linux too: Edge0, PolyStrata and NInfer are built there from pinned source, so all seven have a tested version to look up.
+    expect([...installable(engineCards(await scene('empty')))].sort()).toEqual(['edge0', 'freetoken', 'llama-cpp', 'ninfer', 'polystrata', 'strata', 'vllm']);
     expect([...installable(engineCards(await scene('empty', 'windows')))].sort()).toEqual(['edge0', 'freetoken', 'llama-cpp', 'ninfer', 'polystrata', 'strata', 'vllm']);
   });
 });
@@ -159,8 +163,12 @@ describe('the way to an engine the product installs, when the chosen one is the 
   it('offers the first engine that installs by itself when the chosen card is adopted or guided', async () => {
     const cards = engineCards(await scene('empty'));
     // Strata installs by itself on Linux with an NVIDIA card and is the first of the ranking.
-    expect(installInstead(cards, card(cards, 'polystrata'))?.backend).toBe('strata');
-    expect(installInstead(cards, card(cards, 'ninfer'))?.backend).toBe('strata');
+    const adopted = (backend: string): EngineCard => ({ ...card(cards, backend), route: { kind: 'adopt' } });
+    expect(installInstead(cards, adopted('polystrata'))?.backend).toBe('strata');
+    expect(installInstead(cards, adopted('ninfer'))?.backend).toBe('strata');
+    // The two Linux builds from source are installed by themselves: there is nothing to put in their place.
+    expect(installInstead(cards, card(cards, 'polystrata'))).toBeNull();
+    expect(installInstead(cards, card(cards, 'ninfer'))).toBeNull();
     const windows = engineCards(await scene('empty', 'windows'));
     expect(installInstead(windows, { ...card(windows, 'vllm'), route: { kind: 'guided', layer: 'WSL2' } })?.backend).toBe('strata');
     expect(installInstead(windows, card(windows, 'strata'))).toBeNull();

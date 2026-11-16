@@ -51,11 +51,35 @@ fn the_tested_version_is_the_pin_the_recipe_installs() {
 }
 
 #[test]
-fn an_engine_without_a_recipe_or_a_route_has_no_tested_version() {
-    for kind in [BackendKind::NInfer, BackendKind::PolyStrata] {
-        assert_eq!(tested_version(kind, &ProductPlatform::Linux), None);
-        assert!(tested_version(kind, &ProductPlatform::Windows).is_some());
+fn the_three_engines_built_from_source_on_linux_have_the_tested_version_of_their_pin() {
+    let linux = ProductPlatform::Linux;
+    // One constant per engine across both systems where upstream has a version: Edge0 and PolyStrata
+    // build the commit their Windows release names; NInfer's Linux pin is a commit, not a release.
+    assert_eq!(
+        tested_version(BackendKind::Edge0, &linux),
+        tested_version(BackendKind::Edge0, &ProductPlatform::Windows)
+    );
+    assert_eq!(
+        tested_version(BackendKind::PolyStrata, &linux),
+        tested_version(BackendKind::PolyStrata, &ProductPlatform::Windows)
+    );
+    assert_eq!(tested_version(BackendKind::Edge0, &linux), Some("0.2.0"));
+    assert_eq!(
+        tested_version(BackendKind::PolyStrata, &linux),
+        Some("0.1.45-poly.9")
+    );
+    assert_eq!(tested_version(BackendKind::NInfer, &linux), Some("64d10fb"));
+    assert_eq!(
+        tested_version(BackendKind::NInfer, &ProductPlatform::Windows),
+        Some("0.9.1")
+    );
+    for kind in BackendKind::ALL {
+        assert!(tested_version(kind, &linux).is_some(), "{}", kind.as_str());
     }
+}
+
+#[test]
+fn an_unknown_system_and_windows_strata_have_their_tested_versions() {
     assert_eq!(
         tested_version(BackendKind::Strata, &ProductPlatform::Windows),
         Some(strata::VERSION)

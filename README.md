@@ -137,15 +137,15 @@ that runs. More: [client integrations](docs/integrations/README.md) and
 
 ## The seven engines
 
-| Engine | Tier | Good for | On Windows with an NVIDIA card |
-| --- | --- | --- | --- |
-| [llama.cpp](https://github.com/ggml-org/llama.cpp) | Core | GGUF models on any PC: CPU, Vulkan or NVIDIA (CUDA) | Installed, started, answered |
-| [Strata](https://github.com/Niko1221/Strata) | Core | Very large models that use system memory beside the graphics card | Installed, started, answered; speed measured (see [Status](#status)) |
-| [Edge0](https://github.com/Edge0-AI/Edge0) | Core | The released Edge0 145B folder on its own engine (a Strata fork behind `edge0-infer`) | Installed, started, answered; speed measured on an RTX 5090; elsewhere the vendor's figures |
-| [vLLM](https://github.com/vllm-project/vllm) | Preview | Many parallel requests on an NVIDIA card | Installed (community port), started, answered |
-| [FreeToken](https://github.com/FlashML-org/FreeToken) | Preview | Small, frugal models from a local folder | Installed, started, answered |
-| [PolyStrata](https://github.com/simplexai-labs/PolyStrata) | Preview | Single-file GGUF models behind Strata's server | Installed, started, answered |
-| [NInfer](https://github.com/Neroued/ninfer) | Preview | Its own `.ninfer` model format on selected NVIDIA cards | Installed (community port, RTX 5090 only), started, answered |
+| Engine | Tier | Good for | On Windows with an NVIDIA card | On Linux, the app installs it as |
+| --- | --- | --- | --- | --- |
+| [llama.cpp](https://github.com/ggml-org/llama.cpp) | Core | GGUF models on any PC: CPU, Vulkan or NVIDIA (CUDA) | Installed, started, answered | Release binary |
+| [Strata](https://github.com/Niko1221/Strata) | Core | Very large models that use system memory beside the graphics card | Installed, started, answered; speed measured (see [Status](#status)) | Release archives |
+| [Edge0](https://github.com/Edge0-AI/Edge0) | Core | The released Edge0 145B folder on its own engine (a Strata fork behind `edge0-infer`) | Installed, started, answered; speed measured on an RTX 5090; elsewhere the vendor's figures | Built on the PC from pinned source |
+| [vLLM](https://github.com/vllm-project/vllm) | Preview | Many parallel requests on an NVIDIA card | Installed (community port), started, answered | Pinned packages in its own Python environment |
+| [FreeToken](https://github.com/FlashML-org/FreeToken) | Preview | Small, frugal models from a local folder | Installed, started, answered | Pinned packages in its own Python environment |
+| [PolyStrata](https://github.com/simplexai-labs/PolyStrata) | Preview | Single-file GGUF models behind Strata's server | Installed, started, answered | Built on the PC from pinned source |
+| [NInfer](https://github.com/Neroued/ninfer) | Preview | Its own `.ninfer` model format on selected NVIDIA cards | Installed (community port, RTX 5090 only), started, answered | Built on the PC from pinned source (RTX 5090 only) |
 
 Core engines are set up with a model by one button, started and measured. Preview engines ("Vorschau"
 in the German window) run, are less tested and mostly need a model of your own; the app tags them
@@ -155,14 +155,20 @@ All seven were set up through the app and answered through the endpoint on one W
 NVIDIA RTX 5090. AMD cards: llama.cpp uses Vulkan by default, and its ROCm build is offered,
 untested (no AMD hardware).
 
-On Linux the same seven adapters exist (Edge0 only as an engine you build and adopt); there the table's Windows column does not apply, and the
-Linux re-check is pending (see [Status](#status)).
+On Linux all seven engines install from the app. llama.cpp, Strata, vLLM and FreeToken come from their
+makers' releases or pinned packages; Edge0, PolyStrata and NInfer, which publish no Linux binary, are built
+on the PC from a source pinned by SHA-256, with the PC's own CUDA Toolkit, CMake, Ninja and compiler.
+The app installs none of those tools, and an install on a PC without them is refused before anything is
+downloaded ([how](docs/backend-installers.md#engines-built-from-source-on-linux)). The table's Windows
+column does not apply there, and the Linux re-check is pending (see [Status](#status)).
 
 ### Engines and models come from their publishers
 
 Neither the repository nor the installer contains an engine or model weights. When you press
 install, the app downloads the engine from its publisher's release page (for vLLM and NInfer on
-Windows, from a community port of the project) and checks it against the SHA-256 the app pins.
+Windows, from a community port of the project) and checks it against the SHA-256 the app pins. On
+Linux the three engines that publish no Linux binary are an exception in kind only: the app downloads
+their source at a pinned commit, checks it the same way and builds it on the PC.
 Models are downloaded from Hugging Face; the app shows a model's licence before the download and
 refuses one whose card records no licence. Each engine and each model stays under its own licence,
 which you accept with its publisher, not with this project; some model licences limit commercial

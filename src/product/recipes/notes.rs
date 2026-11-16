@@ -37,6 +37,10 @@ pub(super) const NINFER_REQUIREMENT: &str =
     "Windows 11 x64 and an NVIDIA GeForce RTX 5090 with driver 591.44 or newer.";
 pub(super) const NINFER_MODEL: &str =
     "This Windows build requires a version 3 .ninfer model artifact.";
+/// The same limit as [`NINFER_MODEL`] for the build made on a Linux PC: the pinned source reads
+/// version 3 artifacts too, and no Windows is named.
+pub(super) const NINFER_LINUX_MODEL: &str =
+    "This build requires a version 3 .ninfer model artifact.";
 
 /// Why Strata is adopted and not installed, on a PC the install does not cover.
 pub(super) const STRATA_INSTALLER: &str = "Inference Brain installs Strata on 64-bit Linux and Windows PCs with an NVIDIA graphics card. If Strata is already on this PC, adopt it.";
@@ -78,10 +82,23 @@ pub(super) const EDGE0_REQUIREMENT: &str =
 /// What the install of Edge0 leaves to be done: the model.
 pub(super) const EDGE0_RUNTIME_ONLY: &str = "Inference Brain installs edge0-infer and its edge0-strata engine with the cuBLAS libraries, but no model. The Edge0 model folder is a separate download of about 98 GB.";
 
-/// What Edge0 needs on Linux, where upstream publishes no binaries.
-pub(super) const EDGE0_LINUX_REQUIREMENT: &str = "Linux on a 64-bit PC, an NVIDIA graphics card and the CUDA 13 toolkit, CMake, Ninja, a C++17 compiler and uv to build Edge0 from its source.";
+/// What Edge0 and PolyStrata need of a Linux PC: their makers publish no Linux binary, so the engine
+/// is built here (`LINUX_BUILD_TOOLS`) for the PC's own card, with the CUDA 13 toolkit.
+pub(super) const LINUX_RTX_CUDA13: &str = "Linux on a 64-bit PC and an NVIDIA RTX 20, 30, 40 or 50 series card with driver 580.65 or newer.";
+/// What NInfer needs of a Linux PC: its source is compiled for the RTX 5090 (`sm_120a`) only.
+pub(super) const NINFER_LINUX_REQUIREMENT: &str =
+    "Linux on a 64-bit PC and an NVIDIA GeForce RTX 5090 with driver 580.65 or newer.";
+/// What a PC must have installed for Edge0 and PolyStrata to be built on it; the install judges these
+/// before it downloads anything and installs none of them.
+pub(super) const LINUX_BUILD_TOOLS: &str = "The CUDA Toolkit 13 (nvcc), CMake 3.24 or newer, Ninja and a C++ compiler must be installed on this PC. Inference Brain installs none of them.";
+/// What a PC must have installed for NInfer to be built on it.
+pub(super) const NINFER_LINUX_TOOLS: &str = "The CUDA Toolkit 13.1 or newer (nvcc), CMake 3.28 or newer, Ninja, a C++20 compiler, pkg-config and the development packages of FFmpeg, hwloc, liburing and libcurl must be installed on this PC. Inference Brain installs none of them.";
+/// What building an engine on this PC costs and leaves behind.
+pub(super) const LINUX_BUILT_HERE: &str = "Inference Brain downloads the engine’s source and builds it on this PC. That takes several minutes and keeps every processor core busy. The engine then uses the CUDA libraries of that toolkit, so the toolkit has to stay installed.";
+/// What the install of Edge0 on Linux leaves to be done: the model.
+pub(super) const EDGE0_LINUX_RUNTIME_ONLY: &str = "Inference Brain builds edge0-infer and its edge0-strata engine, but installs no model. The Edge0 model folder is a separate download of about 98 GB.";
 
-/// Why Edge0 is adopted and not installed on Linux.
+/// Why Edge0 is adopted and not installed on a system that is neither Linux nor Windows.
 pub(super) const EDGE0_INSTALLER: &str = "Edge0 publishes no Linux binaries. Build edge0-infer and edge0-strata from the source as its documentation describes, then adopt the edge0-infer program.";
 
 /// Why PolyStrata is adopted and not installed.

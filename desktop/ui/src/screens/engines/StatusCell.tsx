@@ -5,6 +5,7 @@ import { Cpu, Info, Pin, TriangleAlert } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 import type { JobSnapshot } from '../../api';
+import { StateGlyph } from '../../components/state/StateGlyph';
 import { Icon } from '../../components/ui/Icon';
 import { Progress } from '../../components/ui/Progress';
 import { useI18n } from '../../i18n/react';
@@ -164,6 +165,14 @@ function MissingLines({ row, system, i18n }: { readonly row: Missing; readonly s
 
 function Installing({ job, i18n }: { readonly job: JobSnapshot; readonly i18n: I18n }) {
   const { t, format } = i18n;
+  // A tool compiles the engine: no bytes, no rate, no time left, so no percent and no bar, only that it works.
+  if (job.stage === 'building') {
+    return (
+      <Line icon={<StateGlyph name="loading" size={12} color="quiet" />}>
+        <span className="font-medium text-fg">{t('engines.status.building')}</span>
+      </Line>
+    );
+  }
   const percent = percentOf(job);
   const stage = t('engines.status.installing');
   const detail =

@@ -49,7 +49,11 @@ lifetimes. Health, discovery, tray, and telemetry reads do not wake a model or
 reset its timer. GPU utilization alone does not establish inference activity.
 
 When enabled, an owned gateway keeps the configured public endpoint alive and
-forwards to a separate private loopback backend port. Requests arriving during
+forwards to a separate private loopback backend port, which every launch settles
+again (a wake included): the port derived from the public one when it is free, else
+the next free one, because a stopped engine's connections can keep its port unbindable
+for about a minute. The backend port can therefore differ between launches, and a client
+uses the public port only. Requests arriving during
 sleep share one wake operation. GPU leases, manual stop, failed startup, and
 shutdown retain authority; a request does not override them.
 

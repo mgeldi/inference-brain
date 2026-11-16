@@ -38,18 +38,65 @@ installiert“, „Übernommen“), das Programm, die Modelldateien, die sie lie
 2. **„Getestete Version installieren“** drücken. Ein Dialog zeigt Version, Downloadgröße, Herkunft
    und Voraussetzungen.
 3. **„Installieren“** drücken. Der Fortschritt läuft durch „Lädt herunter“, „Wird geprüft“, „Wird
-   entpackt“, „Wird getestet“ und „Fertig“.
+   entpackt“, „Wird getestet“ und „Fertig“. Eine Engine, die auf diesem PC gebaut wird (unten), zeigt
+   während des Übersetzens **„Wird auf diesem PC gebaut“**.
 
 Eine Installation lädt kein Modell. Bei einem Abbruch bleibt das Heruntergeladene erhalten, ein neuer
-Versuch macht dort weiter. Manche Installationen sind groß: vLLM und FreeToken bringen unter Windows
+Versuch macht dort weiter (eine Engine, die auf diesem PC gebaut wird, unten, behält nichts). Manche Installationen sind groß: vLLM und FreeToken bringen unter Windows
 ihr eigenes Python und eigene CUDA-Bibliotheken mit (mehrere Gigabyte).
 
 Manche Engines brauchen eine unterstützte NVIDIA-Karte und einen passenden Treiber. Ist der Treiber
-des PCs zu alt, lehnt die App die Installation ab und nennt den nötigen Treiber. Die Windows-Version
-von NInfer braucht eine RTX 5090. Die CUDA-Variante von llama.cpp braucht unter Windows einen Treiber
+des PCs zu alt, lehnt die App die Installation ab und nennt den nötigen Treiber. NInfer braucht eine
+RTX 5090 (unter Windows seine Portierung, unter Linux der Build unten). Die CUDA-Variante von llama.cpp braucht unter Windows einen Treiber
 ab 620; mit einem älteren installiert die App die Vulkan-Variante und sagt, dass ein neuerer Treiber
 CUDA bringt. Eine früher installierte CUDA-Variante läuft weiter; nach dem Treiber-Update bietet die
 Zeile „Auf die CUDA-Variante wechseln“ an.
+
+## Engines, die auf diesem PC gebaut werden (Linux)
+
+Edge0, PolyStrata und NInfer haben von ihren Entwicklern kein Linux-Programm, deshalb baut die App sie
+unter Linux selbst. **„Getestete Version installieren“** lädt dann den Quellcode herunter, baut ihn auf
+diesem PC, prüft das Ergebnis und legt es im eigenen Ordner der App ab; der Dialog sagt das: „Inference
+Brain lädt den Quellcode herunter, baut ihn auf diesem PC, prüft das Ergebnis und legt es in seinem
+eigenen Ordner ab. Kein Modell wird geladen.“ Das Feld der Engine zeigt dasselbe, bevor etwas gedrückt
+wird. Solange der Compiler arbeitet, steht in der Zeile **„Wird auf diesem PC gebaut“**, ohne Prozentzahl.
+**„Abbrechen“** stoppt den Compiler und alle Programme, die er gestartet hat, und entfernt, was er gemacht
+hat. Ein Download, der mittendrin abbricht, wird beim nächsten Versuch fortgesetzt; eine Datei, die ganz
+angekommen ist, bleibt aber nicht erhalten: Nach einem Abbruch oder Fehler, während die Engine gebaut
+wird, lädt der nächste Versuch den Quellcode neu herunter (rund 159 MB bei Edge0, 166 MB bei PolyStrata und
+11 MB bei NInfer). Die Meldung nach einem Abbruch sagt das auch: **„Es bleibt nichts erhalten. Ein neuer
+Versuch lädt den Quellcode erneut herunter und baut von vorn.“**
+
+Die App baut mit den Werkzeugen, die schon auf dem PC sind. Sie installiert weder Compiler noch CUDA
+Toolkit und verlangt nie Administratorrechte; was fehlt, kommt aus der Paketverwaltung des Systems.
+Die Zeile „Braucht“ im Feld nennt, was die Engine braucht:
+
+- **Edge0 und PolyStrata**: „Linux auf einem 64-Bit-PC und eine NVIDIA RTX der Serie 20, 30, 40 oder 50
+  mit Treiber 580.65 oder neuer.“ und „CUDA Toolkit 13 (nvcc), CMake ab 3.24, Ninja und ein
+  C++-Compiler müssen auf diesem PC installiert sein. Inference Brain installiert nichts davon.“
+- **NInfer**: „Linux auf einem 64-Bit-PC und eine NVIDIA GeForce RTX 5090 mit Treiber 580.65 oder
+  neuer.“ und „CUDA Toolkit ab 13.1 (nvcc), CMake ab 3.28, Ninja, ein C++20-Compiler, pkg-config und die
+  Entwicklungspakete von FFmpeg, hwloc, liburing und libcurl müssen auf diesem PC installiert sein.
+  Inference Brain installiert nichts davon.“ Sein Modell muss ein `.ninfer`-Artefakt der Version 3 sein.
+
+Fehlt auf dem PC etwas davon, lehnt die App die Installation in der ersten Sekunde ab, bevor etwas
+heruntergeladen wird, und die Meldung nennt, was fehlt: siehe [Eine Engine lässt sich nicht
+installieren](troubleshooting.md#eine-engine-lässt-sich-nicht-installieren). „Vorhandene übernehmen …“
+bleibt neben der Installation angeboten.
+
+Ein Build dauert einige Minuten und lastet alle Prozessorkerne aus; ein Modell, das währenddessen läuft,
+antwortet langsamer. Auf dem PC des Projekts (eine RTX 5090, 16 Prozessor-Threads) dauerte die
+Installation vom Klick bis zur fertigen Engine bei Edge0 etwa 4 Minuten (256 Sekunden), bei PolyStrata
+etwa 2,5 Minuten (158 Sekunden) und bei NInfer etwa 3,5 Minuten (213 Sekunden); ein PC mit weniger
+Kernen braucht ein Mehrfaches.
+Während des Baus sollten einige Gigabyte Platz frei sein (allein der Build-Ordner von NInfer ist etwa
+3,5 GB groß); er wird danach gelöscht, ob der Build gelang, scheiterte oder abgebrochen wurde.
+
+Die Engine nutzt danach die CUDA-Bibliotheken dieses CUDA Toolkits, **das Toolkit muss also installiert
+bleiben**. Wird es entfernt oder durch eine andere Hauptversion ersetzt, startet die Engine nicht mehr;
+**„Reparieren“** oder **„Getestete Version neu installieren“** im Menü der Zeile baut sie neu. Ein Build
+entsteht für die Grafikkarten dieses PCs, deshalb ebenso nach einem Kartenwechsel. Der Edge0-Modellordner
+(etwa 98 GB) gehört nicht zur Installation.
 
 ## Eine vorhandene Engine übernehmen
 
@@ -77,7 +124,7 @@ ein Modell mit denselben Werkzeugen vor, deshalb wird nichts neu vorbereitet ode
 gemessenen Geschwindigkeiten, die die Einrichtung für Strata-Modelle zeigt, stammen von der Version
 davor (0.1.57), und die Einrichtung nennt diese Version daneben.
 
-PolyStrata installiert die App unter Windows in der Version 0.1.45-poly.9. Ihre Entwickler haben die
+PolyStrata installiert die App unter Windows in der Version 0.1.45-poly.9 und baut sie unter Linux. Ihre Entwickler haben die
 Windows-Engine dieser Version gebaut, aber nicht unter Windows laufen lassen (denselben Quelltext haben
 sie unter Linux geprüft); ihre Zeile sagt das. Sie lässt außerdem 30 % der Prozessoren anderen
 Programmen, und wenn die Teile des Modells außerhalb der Grafikkarte nicht in den freien

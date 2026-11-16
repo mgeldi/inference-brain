@@ -1,0 +1,58 @@
+# Measured, not a guarantee: one machine, one session, the method below.
+# Row (the start profile of a 32 GB card, as the setup writes it): --model-option du=q8
+# --model-option ple-io=direct --strata-arg --vram-reserve-mib --strata-arg 4096, context 131072
+# (the engine's default here); the launch template of edge0-infer adds the draft layers (MTP) and its
+# own tuning, which `serve` does not let a row override. Not measured on other cards, and measured
+# on Linux only: the recipe format has no operating system, so the figure counts for this build on
+# every system, and the Windows build of Edge0 0.2.0 was not measured.
+# Linux, 2026-11-16: RTX 5090 (32 GiB), driver 620.70.06, Ryzen 7 9800X3D (16 threads), 92 GiB of
+# system memory, CachyOS, CUDA Toolkit 13.4, GCC 16.2.1. Edge0 0.2.0 built from source at commit
+# 3203c398 (edge0-strata engine 0.1.55); model folder Edge0/Edge0-145B-q3k at revision 00f91ca2.
+# Method: one server start per configuration (`edge0-infer serve`), a warm-up, then five streamed
+# answers of up to 2000 tokens at temperature 0 with thinking off; decode rate = completion tokens
+# / time after the first token. Two starts of this row: 139.0 138.6 140.7 135.2 138.0 (mean 138.3)
+# and 139.9 138.1 136.5 139.1 135.9 (mean 137.9); the figure below is the mean of the two starts.
+# Prefill on one 16,800-token prompt (prompt tokens / time to the first token): 4,068 and 4,048
+# tokens/s. Peak card memory 29,007 MiB for the whole card (about 1.4 GB of it the desktop's), peak
+# resident memory of the process tree 45,470 and 45,525 MiB; ready in 12 to 14 s with the files
+# cached. The engine's own defaults, with no reserve, fail on every answer ("verify: instantiate:
+# out of memory", the card full at 31,905 MiB); the 4096 MiB reserve is required, not tuning.
+# Beside it, three answers of 1000 tokens each: reserves of 3000, 2048 and 1500 MiB 136 to 145
+# tokens/s (no gain); --pool-workers 8, 12 and 16 worse (108 to 139, 130 to 139, 107 to 120);
+# --pcie-mode dma worse (131); --kv-resident 32768 no gain (130 to 139); context 262144 about 3 %
+# lower. du=q4 decoded 144.1 and 145.4 tokens/s (+4.8 %, about 1.5 GB less resident memory) and,
+# with thinking on, scored 58/66 against 58/66 of du=q8 on 22 exact-check items (counting, number
+# theory, small programs run against tests) in three runs each, two at temperature 0 and one with
+# the server's own sampling. The shipped row is within 5 % of the best found. Not measured: the
+# NVFP4 folder, the 120B model, context above 131072 in real use, concurrent requests, long sessions.
+id = "measured-edge0-145b-q3k-rtx5090-edge0-0.2.0"
+label = "Edge0 145B Q3_K on a 32 GB card, with MTP"
+summary = "Measured: Edge0 145B Q3_K on Edge0, one 32 GB card with the experts in system memory, with the draft layers (MTP)."
+summary_de = "Gemessen: Edge0 145B Q3_K auf Edge0, eine 32-GB-Karte mit den Experten im Arbeitsspeicher, mit den Entwurfsschichten (MTP)."
+status = "measured"
+
+[model]
+repo = "Edge0/Edge0-145B-q3k"
+file = "experts.bin"
+quant = "Q3_K"
+size_bytes = 40076574720
+
+[engine]
+backend = "edge0"
+build = "0.2.0"
+flavour = "cuda13"
+
+[knobs]
+context = 131072
+
+[throughput]
+decode_tokens_per_second = 138.1
+
+[provenance]
+measured_on = "2026-11-16"
+hardware = "one 32 GB GPU (GeForce RTX 5090, driver 620.70.06), Linux (CachyOS) and 92 GiB of system memory"
+vram_mib = 32607
+gpu_count = 1
+ram_mib = 94140
+backend_revision = "Edge0 0.2.0 built from source (commit 3203c398), engine edge0-strata 0.1.55, CUDA Toolkit 13.4"
+method = "Row: du=q8, ple-io=direct, 4096 MiB reserve, context 131072. Through edge0-infer serve: per start a warm-up and five streamed answers of up to 2000 tokens, temperature 0, thinking off; two starts (138.3, 137.9), the figure is their mean."

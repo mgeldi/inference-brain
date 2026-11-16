@@ -11,7 +11,7 @@ import { useI18n } from '../../i18n/react';
 import { FactRow } from './Facts';
 import { InstallProgress } from './InstallProgress';
 import type { Missing } from './model';
-import { COMMA, gapReason, noteWords } from './words';
+import { builtHere, COMMA, gapReason, noteWords } from './words';
 
 interface MissingCardProps {
   readonly row: Missing;
@@ -33,10 +33,12 @@ export function MissingCard({ row, engine, job, onCancel, onInstall, onAdopt }: 
       : row.installable
         ? t('engines.panel.setUp', { engine })
         : t('engines.panel.adoptTitle', { engine });
+  // An engine the product builds on this PC (it says so among its limitations) is not "downloaded".
+  const builds = builtHere(row.limitations);
   const line = row.beside
-    ? t('engines.beside.line', { engine })
+    ? t(builds ? 'engines.beside.lineBuild' : 'engines.beside.line', { engine })
     : row.installable
-      ? t('engines.panel.installable', { engine })
+      ? t(builds ? 'engines.panel.installableBuild' : 'engines.panel.installable', { engine })
       : t('engines.panel.adoptOnly', { engine });
   return (
     <Card aria-labelledby="engine-card-title">

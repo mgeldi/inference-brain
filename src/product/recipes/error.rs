@@ -13,10 +13,6 @@ pub enum RecipeError {
     Architecture { architecture: String },
     #[error(transparent)]
     UnknownBackend(#[from] UnknownBackend),
-    #[error(
-        "NInfer has no official binary release. Its source build has CUDA, compiler, and model-architecture constraints, so this GUI does not offer an unqualified automatic build yet. You can adopt an existing installation."
-    )]
-    NInferHasNoRelease,
     /// The PC has no NVIDIA card in its inventory: Strata's engine is built for NVIDIA cards only.
     #[error(
         "Strata's engine runs on NVIDIA graphics cards, and none was found on this PC. You can adopt an existing Strata installation."
@@ -26,8 +22,10 @@ pub enum RecipeError {
     /// by); the words are those of [`VariantRefusal`], which name the floor or the missing figure.
     #[error("{0}; existing installations can still be adopted")]
     StrataEngine(#[from] VariantRefusal),
+    /// No card of the PC suits the pinned CUDA build of `backend` (Windows packages and Linux
+    /// source builds alike); `requirement` is the sentence that says which cards and driver do.
     #[error("the pinned {backend} build needs the following hardware and driver: {requirement}")]
-    WindowsCudaEngine {
+    CudaEngine {
         backend: &'static str,
         requirement: &'static str,
     },
@@ -92,8 +90,11 @@ mod tests {
                 "unknown backend `nope`".to_owned(),
             ),
             (
-                RecipeError::NInferHasNoRelease,
-                "NInfer has no official binary release. Its source build has CUDA, compiler, and model-architecture constraints, so this GUI does not offer an unqualified automatic build yet. You can adopt an existing installation.".to_owned(),
+                RecipeError::CudaEngine {
+                    backend: "NInfer",
+                    requirement: "Linux on a 64-bit PC and an NVIDIA GeForce RTX 5090 with driver 580.65 or newer.",
+                },
+                "the pinned NInfer build needs the following hardware and driver: Linux on a 64-bit PC and an NVIDIA GeForce RTX 5090 with driver 580.65 or newer.".to_owned(),
             ),
             (
                 RecipeError::StrataNeedsNvidia,

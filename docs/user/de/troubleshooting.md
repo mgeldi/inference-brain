@@ -14,8 +14,10 @@ abgebrochen wird:
   Teildatei).
 - **Eine Einrichtung mit einem Knopf** behält die Dateien, die vollständig ankamen. Unter
   **Modelle**, „Passend für diesen PC“, bei diesem Modell **„Fortsetzen“** drücken.
-- **Eine Engine-Installation** behält das Heruntergeladene; eine neue Installation macht dort
-  weiter.
+- **Eine Engine-Installation** behält einen abgebrochenen Download; eine neue Installation macht dort
+  weiter. Eine Engine, die auf diesem PC gebaut wird (Edge0, PolyStrata und NInfer unter Linux), behält
+  keine Datei, die ganz angekommen ist: Nach einem Abbruch oder Fehler während des Bauens wird der
+  Quellcode neu heruntergeladen.
 - **„Einrichtung abbrechen“** ist etwas anderes: Es löscht absichtlich, was neu heruntergeladen
   wurde.
 
@@ -172,6 +174,43 @@ Die Meldung nennt Ursache und nächsten Schritt, zum Beispiel:
 - „Der NVIDIA-Treiber … ist zu alt für Strata; nötig ist … oder neuer. Den Treiber aktualisieren und
   es erneut versuchen.“
 - „Gerade läuft ein Modell mit dieser Engine. Das Modell stoppen und dann erneut installieren.“
+
+Unter Linux werden Edge0, PolyStrata und NInfer auf diesem PC gebaut ([so funktioniert das](engines.md#engines-die-auf-diesem-pc-gebaut-werden-linux)).
+Die ersten vier Meldungen unten kommen, bevor etwas heruntergeladen wird, und nennen, was zu beheben
+ist; die App installiert weder Compiler noch CUDA Toolkit, also mit der Paketverwaltung des Systems
+beheben und „Installieren“ erneut drücken:
+
+- „Zum Bauen dieser Engine fehlen auf diesem PC Werkzeuge: nvcc, ninja. Über die Paketverwaltung des
+  Systems installieren und es erneut versuchen.“ Die Namen sind Programme: `nvcc` gehört zum CUDA
+  Toolkit, `cmake` ist CMake, `ninja` ist Ninja, `g++` oder `c++` ist der C++-Compiler und
+  `pkg-config` ist `pkg-config`. `nvcc` wird auch in `$CUDA_HOME/bin`, `$CUDA_PATH/bin` und unter
+  `/usr/local` und `/opt` gesucht (`cuda`, `cuda-13.4`), weil im `PATH` des Hintergrunddienstes oft
+  `/opt/cuda/bin` fehlt.
+- „CMake 3.22.1 ist zu alt, um diese Engine zu bauen. Nötig ist Version 3.24 oder neuer. Aktualisieren
+  und es erneut versuchen.“ Das Werkzeug und seine Version stehen in der Meldung; Edge0 und PolyStrata
+  brauchen CMake 3.24, NInfer 3.28 und ein CUDA Toolkit 13.1.
+- „Der CUDA-Compiler nvcc 13.2.51 auf diesem PC erzeugt für Karten der RTX-50-Serie fehlerhaften Code.
+  Das CUDA Toolkit auf eine Version aktualisieren, deren nvcc 13.2.86 oder neuer ist, und es erneut
+  versuchen.“ Die Zahl hinter „nvcc“ ist die Build-Nummer des Compilers (`nvcc --version` zeigt sie hinter
+  dem `V`), nicht die Version des Toolkits. CUDA 13.2.0 und 13.2.1 (nvcc 13.2.51) liefern auf der
+  RTX-50-Serie falsche Antworten; CUDA 13.2.2 (nvcc 13.2.86) und ein Toolkit außerhalb der Linie 13.2 sind
+  in Ordnung.
+- „Der Installationsplan passt nicht mehr zu diesem PC. Die Engine-Liste neu öffnen und die Installation
+  von dort aus starten.“ Der Plan für eine Engine, die auf diesem PC gebaut wird, entsteht aus den
+  Karten des PCs, wenn die Liste geöffnet wird, und eine Installation führt nur diesen Plan aus. Die
+  Meldung erscheint, wenn sich die Karten dazwischen geändert haben oder ein anderes Programm als das
+  Fenster eine eigene Installation angefordert hat.
+- „Zum Bauen dieser Engine fehlen auf diesem PC Entwicklungsbibliotheken: hwloc, liburing. Über die
+  Paketverwaltung des Systems installieren und es erneut versuchen.“ Nur bei NInfer. Die
+  Entwicklungspakete (oft `-dev` oder `-devel` im Namen) der genannten Bibliotheken installieren.
+- „Das Bauen der Engine ist fehlgeschlagen. Details stehen in den Logs.“ Der Compiler lief und hat
+  angehalten. Das Log des Auftrags (`jobs/<Name>.log` im Log-Ordner, „Logs öffnen“) enthält die
+  eigene Ausgabe des Compilers; die letzten Zeilen nennen den Grund. Lässt er sich nicht erkennen,
+  ein [Diagnosepaket erstellen](#ein-diagnosepaket-erstellen).
+- „Die Installation hat zu lange gedauert und wurde gestoppt. Es erneut versuchen.“ Ein Schritt des
+  Baus hat sein Zeitlimit überschritten, das ein Mehrfaches dessen ist, was der 16-Thread-PC des
+  Projekts braucht; ein PC, der gerade ein Modell bedient oder wenige Kerne hat, braucht vielleicht
+  einen zweiten Versuch.
 
 ## „Auslagerungsdatei zu klein.“
 

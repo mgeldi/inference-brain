@@ -108,7 +108,7 @@ impl Release {
         )
     }
 
-    fn of(engine: layout::Members, tag: &str, behavior: Behavior) -> Self {
+    pub(super) fn of(engine: layout::Members, tag: &str, behavior: Behavior) -> Self {
         let mut control = control_members();
         control.push(layout::note(tag));
         let (control, engine) = (archive_of(control), archive_of(engine));

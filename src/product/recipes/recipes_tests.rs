@@ -193,7 +193,7 @@ fn every_backend_kind_has_a_support_matrix_row() {
 mod host_recipes {
     use super::*;
     use crate::product::recipes::llama_build::TestPc;
-    use crate::product::recipes::{InstallPlan, RecipeError};
+    use crate::product::recipes::{InstallPlan, RecipeError, notes};
     use crate::testkit::TempDir;
 
     /// `find` for a PC without a card or a library, as the first tests of this module ask.
@@ -220,33 +220,26 @@ mod host_recipes {
     }
 
     #[test]
-    fn adopt_only_backends_refuse_installation() {
-        // Which refusal each backend gets; the wording of every refusal is pinned with the
-        // error type (`recipes::error::tests`). Linux PolyStrata uses the generic refusal.
-        let expected = [
-            (BackendKind::NInfer, RecipeError::NInferHasNoRelease),
-            (
-                BackendKind::PolyStrata,
-                RecipeError::NoInstaller {
-                    backend: "polystrata",
-                    platform: ProductPlatform::Linux,
-                },
-            ),
-        ];
+    fn engines_built_from_source_are_refused_in_words_on_a_pc_without_a_suitable_card() {
+        // The wording of every refusal is pinned with the error type (`recipes::error::tests`); the
+        // three engines no maker publishes a Linux binary for are installable (a row says so) and
+        // judge the card before anything is downloaded.
         let matrix = support_matrix();
-        for (kind, refusal) in expected {
+        for (kind, requirement) in [
+            (BackendKind::NInfer, notes::NINFER_LINUX_REQUIREMENT),
+            (BackendKind::PolyStrata, notes::LINUX_RTX_CUDA13),
+            (BackendKind::Edge0, notes::LINUX_RTX_CUDA13),
+        ] {
             let name = kind.as_str();
             for variant in [None, Some("/usr/bin/python3")] {
-                let error = find(name, variant).unwrap_err().to_string();
-                assert_eq!(
-                    error,
-                    refusal.to_string(),
-                    "{name} with variant {variant:?}"
+                let error = find(name, variant).unwrap_err();
+                assert!(
+                    matches!(error, RecipeError::CudaEngine { requirement: said, .. } if said == requirement),
+                    "{name} with variant {variant:?}: {error}"
                 );
-                assert!(error.contains("adopt"), "{name}: {error}");
             }
             let row = matrix.iter().find(|row| row.backend == name).unwrap();
-            assert!(row.native_supported && !row.install_available, "{name}");
+            assert!(row.native_supported && row.install_available, "{name}");
         }
     }
 

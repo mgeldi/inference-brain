@@ -37,7 +37,7 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 /// The most archives one plan may have.
-const MAX_PARTS: usize = 8;
+pub(super) const MAX_PARTS: usize = 8;
 /// How long one check may run: a cold import of a bundled interpreter's packages compiles them.
 const CHECK_SECONDS: u64 = if cfg!(windows) { 120 } else { 60 };
 
@@ -73,7 +73,7 @@ pub(super) fn validate(plan: &InstallPlan) -> Result<(), ArchiveError> {
     Ok(())
 }
 
-fn validate_part(part: &ArchivePart) -> Result<(), ArchiveError> {
+pub(super) fn validate_part(part: &ArchivePart) -> Result<(), ArchiveError> {
     require_https(&part.url)?;
     if part.bytes.is_some_and(|bytes| bytes > MAX_ARCHIVE_BYTES) {
         return Err(ArchiveError::ArchiveTooLarge);
@@ -92,7 +92,7 @@ fn validate_part(part: &ArchivePart) -> Result<(), ArchiveError> {
         .try_for_each(|path| validate_relative(path))
 }
 
-fn validate_check(check: &ValidationCheck) -> Result<(), ArchiveError> {
+pub(super) fn validate_check(check: &ValidationCheck) -> Result<(), ArchiveError> {
     let unsafe_text = |text: &str| text.contains(['\0', '\n', '\r']);
     if check.label.trim().is_empty()
         || unsafe_text(&check.label)
@@ -205,7 +205,8 @@ pub(super) fn install(
     let payload = stage_parts(parts, site, job)?;
     validate_payload(&payload, executable, required_files)?;
     make_executable(&payload.join(executable))?;
-    run_checks(&payload, checks, job)?;
+    let log = super::JobLog::open(job)?;
+    run_checks(&payload, checks, job, log.as_ref())?;
     Ok(payload)
 }
 
@@ -352,13 +353,14 @@ fn file_name_of(url: &str) -> String {
 }
 
 /// Runs the plan's checks against the staged tree, in order; the first that fails ends the install
-/// and is named.
-fn run_checks(
+/// and is named. Their output goes into `log`, which the caller opened: opening the job's log
+/// empties it, so a caller that has written to it already (a build's compiler output) passes its own.
+pub(super) fn run_checks(
     payload: &Path,
     checks: &[ValidationCheck],
     job: &JobHandle,
+    log: Option<&super::JobLog>,
 ) -> Result<(), ArchiveError> {
-    let log = super::JobLog::open(job)?;
     for check in checks {
         job.check_cancelled()?;
         job.running(JobStage::Validating, format!("Checking {}", check.label));
@@ -368,7 +370,7 @@ fn run_checks(
             Duration::from_secs(CHECK_SECONDS),
             job,
             super::Scratch {
-                log: log.as_ref(),
+                log,
                 ..super::Scratch::default()
             },
         )

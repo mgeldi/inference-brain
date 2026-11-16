@@ -71,6 +71,18 @@ export function push(page: Page, event: unknown): Promise<void> {
 }
 
 /**
+ * The product service says it has no recipe for `backends` on this system: their route in the engine ranking is
+ * `adopt`, as it is on a system the recipes do not cover. The scenarios' Linux PC builds Edge0, PolyStrata and NInfer
+ * itself, so a test of the adopt route needs this.
+ */
+export async function sayAdopt(page: Page, backends: readonly string[]): Promise<void> {
+  const snapshot = await page.evaluate(() => (Reflect.get(window, 'ibFixture') as { productSnapshot(): Promise<Record<string, unknown>> }).productSnapshot());
+  const ranking = snapshot.engine_ranking as { engines: { backend: string; route: unknown }[] };
+  const engines = ranking.engines.map((engine) => (backends.includes(engine.backend) ? { ...engine, route: { kind: 'adopt' } } : engine));
+  await push(page, { kind: 'product', snapshot: { ...snapshot, engine_ranking: { ...ranking, engines } } });
+}
+
+/**
  * Scripts the daemon's refusal of the next mutation (a start, a lease take-back, a daemon start, a
  * sample): `rejection` is the command itself failing, `job` is the accepted command's job failing.
  */
