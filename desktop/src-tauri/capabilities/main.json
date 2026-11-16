@@ -29,6 +29,7 @@
     "allow-recipes-list",
     "allow-recipes-fit",
     "allow-setup-pair",
+    "allow-setup-model-folder",
     "allow-engine-facts",
     "allow-engine-offers-set",
     "allow-token-copy",

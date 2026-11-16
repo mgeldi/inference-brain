@@ -40,6 +40,7 @@ mod chain;
 mod check;
 mod curation;
 mod error;
+mod folder_offer;
 mod folder_setup;
 mod gpus;
 mod judge;
@@ -78,6 +79,10 @@ mod curation_tests;
 mod edge0_folder_tests;
 #[cfg(test)]
 mod engine_lists_tests;
+#[cfg(test)]
+mod folder_fit_tests;
+#[cfg(test)]
+mod folder_offer_tests;
 #[cfg(test)]
 mod folder_setup_tests;
 #[cfg(test)]
@@ -137,12 +142,14 @@ use world::World;
 
 pub(crate) use candidate::PrepareNeed;
 pub(crate) use chain::run as run_setup;
-pub(crate) use folder_setup::{FolderSetup, folder_setup};
+pub(crate) use folder_offer::{FolderFile, resolved_for, with_left_out};
+pub(crate) use folder_setup::{FolderFit, FolderSetup, folder_fit, folder_setup, shipped_folder};
 pub(crate) use library::Library;
 pub(crate) use offer::Offer;
 pub(crate) use prepared::{ExpandError, Run, marker_of, places, runs};
 pub use progress::{
-    FailBecause, PairSetupRequest, PartState, SetupPart, SetupProgress, SkipBecause,
+    FailBecause, FolderSetupRequest, PairSetupRequest, PartState, SetupPart, SetupProgress,
+    SkipBecause,
 };
 pub use setup::SetupError;
 pub(crate) use setup::{Resolved, SetupDoor, validate as validate_setup};

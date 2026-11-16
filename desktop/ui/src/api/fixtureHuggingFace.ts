@@ -18,6 +18,14 @@
 // carries the row to add (`add`) ends by adding it, as the library does; `?hfadd=refused` is the
 // catalog that moved while the bytes came down: the file is there, the row is not, and the result
 // says why (`add_error`).
+//
+// A model folder (Edge0's) is listed with what its page needs before the button: the commit, the fit and
+// whether it is measured, the bytes already here, the free disk space and what blocks the setup; the
+// setup of the folder (`folderSetup`) hands the one-button setup's chain (`fixturePairSetup.ts`) the script
+// it plays. `?hffolder=` scripts the folder: `ok` (the default), `no-commit`, `incomplete`, `disk-short`,
+// `here` (every file is in the models folder), `partly`, `no-fit` (the estimate says it does not fit), and
+// the ends of a setup that was pressed: `moved`, `unknown-model`, `unverifiable`, `mismatch`, `no-room`
+// (the plan refuses, with nothing written), `fail-download` and `another-model` (the chain's own).
 import {
   DownloadResultSchema,
   HF_TOKEN_CREDENTIAL,
@@ -28,6 +36,8 @@ import {
   type SearchHits,
 } from './huggingface';
 import { BYTES_PER_GIB } from '../lib/size';
+import type { FolderSetupRequest } from './pairs';
+import type { ChainSubject, FolderSetup, Pace } from './fixturePairSetup';
 import type { DownloadAdd, JobSnapshot, Notice, ProductAction, ProductSnapshot } from './types';
 
 const BYTES_PER_MIB = 1024 ** 2;
@@ -44,6 +54,8 @@ export const NO_LICENCE_REPO = 'northwind-ai/halo-e4b-it-GGUF';
 export const EDGE0_FOLDER_REPO = 'Edge0/Edge0-145B-q3k';
 
 const WHERE = '~/.local/share/inference-brain/models';
+/** The models folder of the Windows PC, as the daemon states it: a drive path, backslashes. */
+const WINDOWS_MODELS = 'C:\\Users\\user\\AppData\\Local\\InferenceBrain\\models';
 
 // --- the invented hub -------------------------------------------------------------------------------
 
@@ -100,6 +112,27 @@ interface FolderDraft {
   readonly bytes: number;
   /** The shipped setup entry that sets up this very repository, where there is one. */
   readonly setup?: { readonly pair: string; readonly label: string; readonly floor: { readonly ramMib: number; readonly memoryMib: number } };
+}
+
+/** How the folders of the fixture go: what the listing says, and how a setup that is pressed ends (`?hffolder=`). */
+export const FOLDER_MODES = ['ok', 'no-commit', 'incomplete', 'disk-short', 'here', 'partly', 'resumable', 'no-fit', 'moved', 'unknown-model', 'unverifiable', 'mismatch', 'path-too-long', 'unsafe-name', 'no-room', 'fail-download', 'another-model'] as const;
+export type FolderMode = (typeof FOLDER_MODES)[number];
+
+/** The free space of the models disk, and what is short of a folder in `disk-short`. */
+const FREE_BYTES = 1_200_000_000_000;
+const SHORT_BYTES = 40_000_000_000;
+/** The bytes of a folder that are whole in the models folder already, in `partly`: the files its sibling folder shares. */
+const PARTLY_BYTES = 65_280_076_716;
+/** The bytes an interrupted download left staged in `resumable`: not whole files, so `here_bytes` is 0, but not to be fetched again; the disk has room for the rest and its margin only. */
+const STAGED_BYTES = 60_000_000_000;
+/** The margin the plan keeps free beside what it still has to download (`SPACE_MARGIN_BYTES`). */
+const DISK_MARGIN_BYTES = 1024 ** 3;
+/** The context the library's rule judges a folder at (edge0-infer's own default). */
+const FOLDER_CONTEXT = 131_072;
+
+/** The commit of a repository's listing: 40 hex digits that stand for nothing. */
+function revisionOf(repo: string): string {
+  return digestOf(`${repo}@commit`).slice(0, 40);
 }
 
 /** Smallest first, the way the library lists them. */
@@ -297,20 +330,41 @@ function runsOn(product: ProductSnapshot, floor: { readonly ramMib: number; read
   return ram >= floor.ramMib && card + ram >= floor.memoryMib;
 }
 
-function folderOf(draft: RepoDraft, product: ProductSnapshot): RepoHit['model_folder'] {
+/**
+ * The verdict of a folder (`fit` of `ModelFolder`): the shipped entry's own figures, `measured`; any other
+ * folder gets the rule of the memory check worked out from the listing's sizes, `estimated`, with the same
+ * floors scaled to its size (the shipped entry's own: 51 % of the folder in system memory, 67 % with the card).
+ */
+function folderFitOf(draft: FolderDraft, product: ProductSnapshot, mode: FolderMode): { readonly runs: boolean | null; readonly basis: 'measured' | 'estimated' } {
+  if (draft.setup !== undefined) return { runs: runsOn(product, draft.setup.floor), basis: 'measured' };
+  if (mode === 'no-fit') return { runs: false, basis: 'estimated' };
+  const mib = draft.bytes / BYTES_PER_MIB;
+  return { runs: runsOn(product, { ramMib: mib * 0.51, memoryMib: mib * 0.67 }), basis: 'estimated' };
+}
+
+function folderOf(draft: RepoDraft, product: ProductSnapshot, mode: FolderMode): RepoHit['model_folder'] {
   const { folder } = draft;
   if (folder === undefined) return null;
   const { setup } = folder;
+  const noCommit = mode === 'no-commit';
+  const here = mode === 'here' ? folder.bytes : mode === 'partly' ? PARTLY_BYTES : 0;
+  const need = Math.max(0, folder.bytes - here - (mode === 'resumable' ? STAGED_BYTES : 0));
   return {
     engine: folder.engine,
     files: folder.files,
     bytes: folder.bytes,
     setup: setup === undefined ? null : { pair: setup.pair, label: setup.label, runs: runsOn(product, setup.floor) },
+    revision: noCommit ? null : revisionOf(draft.repo),
+    fit: folderFitOf(folder, product, mode),
+    here_bytes: here,
+    need_bytes: need,
+    free_bytes: mode === 'disk-short' ? SHORT_BYTES : mode === 'resumable' ? need + DISK_MARGIN_BYTES : FREE_BYTES,
+    block: noCommit ? { code: 'no_commit', file: '' } : mode === 'incomplete' ? { code: 'incomplete', file: 'latent_dense_q8.bin' } : null,
   };
 }
 
 /** The listing of every repository for this machine. */
-function listing(product: ProductSnapshot): RepoHit[] {
+function listing(product: ProductSnapshot, mode: FolderMode = 'ok'): RepoHit[] {
   const budget = budgetOf(product);
   return REPOS.map((draft) => {
     const files = filesOf(draft);
@@ -322,7 +376,7 @@ function listing(product: ProductSnapshot): RepoHit[] {
       licence: draft.licence,
       files,
       fit: budget === null || draft.folder !== undefined ? null : fitOf(draft.repo, files, budget),
-      model_folder: folderOf(draft, product),
+      model_folder: folderOf(draft, product, mode),
       note: null,
       task: null,
       architecture: draft.architecture ?? null,
@@ -331,9 +385,9 @@ function listing(product: ProductSnapshot): RepoHit[] {
 }
 
 /** The repositories whose name has every word of `query`, in the hub's order (most downloaded first). */
-export function searchHits(product: ProductSnapshot, query: string): SearchHits {
+export function searchHits(product: ProductSnapshot, query: string, mode: FolderMode = 'ok'): SearchHits {
   const words = query.toLowerCase().split(/\s+/).filter((word) => word !== '');
-  const repos = listing(product)
+  const repos = listing(product, mode)
     .filter((repo) => words.every((word) => repo.repo.toLowerCase().includes(word)))
     .sort((a, b) => b.downloads - a.downloads);
   return SearchHitsSchema.parse({ query: query.trim(), repos, token_credential: HF_TOKEN_CREDENTIAL, token_note: null });
@@ -361,7 +415,7 @@ export interface HubHost {
   tell(notice: Notice): void;
 }
 
-interface Pace {
+interface HubPace {
   readonly search: number;
   readonly tick: number;
   readonly check: number;
@@ -370,9 +424,11 @@ interface Pace {
   readonly holdAt: number | null;
 }
 
-const SLOW: Pace = { search: 500, tick: 150, check: 1100, place: 500, holdAt: null };
-const FAST: Pace = { search: 120, tick: 20, check: 120, place: 60, holdAt: null };
-const HOLD: Pace = { ...FAST, holdAt: 16 };
+const SLOW: HubPace = { search: 500, tick: 150, check: 1100, place: 500, holdAt: null };
+const FAST: HubPace = { search: 120, tick: 20, check: 120, place: 60, holdAt: null };
+const HOLD: HubPace = { ...FAST, holdAt: 16 };
+/** `?hf=plan`: the plan step of a folder's setup (the shell reads the file list) does not end within a test's time. */
+const PLAN: HubPace = { ...FAST };
 /** Steps of a download: the percent it moves each tick is a fortieth of the file. */
 const TICKS = 40;
 
@@ -399,20 +455,55 @@ function failedJob(host: HubHost, label: string, error: string, stage: JobSnapsh
 /** What the library says when the catalog moved while the file came down (`CatalogMoved`). */
 const ADD_REFUSED = 'the daemon runs ~/.config/inference-brain/other.models.toml now, and this window was showing ~/.config/inference-brain/inference-brain.models.toml: the window shows the new catalog now. Check it, and make the change again.';
 
+/** The pace of a folder's chain, from the pace of the hub: `?hf=fast` is a moment, `?hf=hold` stops the download at its half for good, `?hf=plan` stays in the plan step. */
+function folderPace(pace: HubPace): Pace {
+  if (pace === SLOW) return { plan: 1200, engine: 500, model: 500, start: 500, verify: 1500, holdAt: null };
+  if (pace === PLAN) return { plan: 60_000, engine: 30, model: 30, start: 30, verify: 60, holdAt: null };
+  return { plan: 40, engine: 30, model: 30, start: 30, verify: 60, holdAt: pace.holdAt === null ? null : 4 };
+}
+
+/** What the plan step of the setup refuses in `mode`, in the library's words and with the figures of its `result`. */
+function planRefusal(mode: FolderMode, folder: NonNullable<RepoHit['model_folder']>, request: FolderSetupRequest, remaining: number): { readonly words: string; readonly result: Readonly<Record<string, unknown>> } | null {
+  const refuse = (error_code: string, words: string, more: Readonly<Record<string, unknown>> = {}) => ({ words, result: { ok: false, error: words, error_code, ...more } });
+  if (request.revision !== folder.revision) return refuse('folder_revision_moved', 'the repository changed on Hugging Face since it was listed: search again');
+  switch (mode) {
+    case 'moved':
+      return refuse('folder_revision_moved', 'the repository changed on Hugging Face since it was listed: search again');
+    case 'unknown-model':
+      return refuse('folder_model_unknown', 'Edge0 as this app sets it up does not run the model `edge0-999b-fp4`: nothing was downloaded', { name: 'edge0-999b-fp4' });
+    case 'unverifiable':
+      return refuse('file_unverifiable', '`tokenizer.model` has no SHA-256 on the hub and is not a small file of the folder: nothing was downloaded', { file: 'tokenizer.model' });
+    case 'mismatch':
+      return refuse('git_object_mismatch', '`model.json` did not arrive as the hub lists it: nothing was written', { file: 'model.json' });
+    case 'path-too-long':
+      return refuse('path_too_long', 'a model file would be 281 characters, and Windows opens a path of at most 259 of them: nothing was downloaded; put the models folder higher in the filesystem, and start the download again', { chars: 281, limit: 259 });
+    case 'unsafe-name':
+      return refuse('unsafe_name', '`Index.TXT` is not a name this client writes a path from: another file of the folder has the same name in other letters', { name: 'Index.TXT' });
+    case 'no-room':
+      return refuse('folder_no_room', `not enough disk space: ${humanBytes(remaining)} still to download, ${humanBytes(SHORT_BYTES)} free`, { need: remaining, free: SHORT_BYTES });
+    default:
+      return null;
+  }
+}
+
 export class HubFixture {
   private tokenSaved = false;
-  private readonly pace: Pace;
+  private readonly pace: HubPace;
   private readonly addRefused: boolean;
   /** `?hfvision=on|off|failed`: what became of the picture reader beside the row the download adds. */
   private readonly vision: 'on' | 'off' | 'failed' | null;
+  /** `?hffolder=`: how the model folders go (`FOLDER_MODES`). */
+  private readonly folderMode: FolderMode;
 
   constructor(search: string = typeof location === 'undefined' ? '' : location.search) {
     const query = new URLSearchParams(search);
     const pace = query.get('hf');
-    this.pace = pace === 'fast' ? FAST : pace === 'hold' ? HOLD : SLOW;
+    this.pace = pace === 'fast' ? FAST : pace === 'hold' ? HOLD : pace === 'plan' ? PLAN : SLOW;
     this.addRefused = query.get('hfadd') === 'refused';
     const vision = query.get('hfvision');
     this.vision = vision === 'on' || vision === 'off' || vision === 'failed' ? vision : null;
+    const folder = query.get('hffolder');
+    this.folderMode = FOLDER_MODES.find((mode) => mode === folder) ?? 'ok';
   }
 
   /** Plays the two actions of the hub, and notes a token stored for it; `null` for any other action. */
@@ -432,10 +523,37 @@ export class HubFixture {
     host.patchJob(job.id, { stage: 'preflight', message: `Searching Hugging Face for \`${query.trim()}\`` });
     host.later(this.pace.search, () => {
       if (host.jobStatus(job.id) !== 'running') return;
-      const result = searchHits(host.product(), query);
+      const result = searchHits(host.product(), query, this.folderMode);
       host.patchJob(job.id, { status: 'succeeded', stage: 'complete', progress: 1, result, message: `Searched Hugging Face: ${String(result.repos.length)} repositories listed; nothing was downloaded` });
     });
     return job.id;
+  }
+
+  /**
+   * The setup of a model folder (`setup_model_folder`): the subject the chain sets up and the script it plays,
+   * or the words of the refusal the command itself gives (a repository that is no folder). What the plan
+   * step refuses is part of the script: it ends the job before any part of the chain has begun.
+   */
+  folderSetup(product: ProductSnapshot, request: FolderSetupRequest): FolderSetup {
+    const found = listing(product, this.folderMode).find((candidate) => candidate.repo === request.repo);
+    const folder = found?.model_folder ?? null;
+    if (found === undefined || folder === null) return `repository \`${request.repo}\` is not a model folder on the hub`;
+    const remaining = folder.need_bytes ?? Math.max(0, folder.bytes - folder.here_bytes);
+    const name = found.repo.split('/').slice(1).join('/');
+    const subject: ChainSubject = {
+      id: folder.setup?.pair ?? name.toLowerCase(),
+      label: folder.setup?.label ?? name,
+      backend: folder.engine,
+      repo: found.repo,
+      file: '',
+      size_bytes: remaining,
+    };
+    const pace = folderPace(this.pace);
+    const mode = this.folderMode === 'fail-download' || this.folderMode === 'another-model' ? this.folderMode : 'ok';
+    // Linux builds the engine on this PC and keeps its models under the home folder; Windows downloads it and uses a drive path.
+    const windows = product.hardware.os === 'windows';
+    const artifact = windows ? `${WINDOWS_MODELS}\\${found.repo.replaceAll('/', '\\')}` : `${WHERE}/${found.repo}`;
+    return { subject, script: { refusal: planRefusal(this.folderMode, folder, request, remaining), build: !windows, artifact, ...(windows ? { failWords: `${artifact}\\experts.bin: Access is denied. (os error 5)` } : {}), pace, mode, context: FOLDER_CONTEXT } };
   }
 
   /** What the library refuses before a byte is asked for, in its words; `null` when the download may start. */

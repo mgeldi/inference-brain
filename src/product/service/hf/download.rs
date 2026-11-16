@@ -44,7 +44,11 @@
 //! link, a file with no published digest, a digest that is not the one the caller expects, and a
 //! gated repository with no token are refused **before** a byte is asked for. A small file of a model
 //! folder that the hub keeps in git publishes no digest; it is taken only with the SHA-256 the
-//! caller states for it (`RepoFiles::checksum_or`), and the bytes must arrive as that.
+//! caller states for it (`RepoFiles::checksum_or`), and the bytes must arrive as that. The callers
+//! that state one are a shipped pair, whose curator recorded it, and the folder download of the tab,
+//! which derives it from the bytes after holding them to the listing's git object id
+//! (`folder_plan`); this download holds the bytes to that SHA-256 like any other and knows nothing
+//! of how it was stated.
 //!
 //! # The row, when the flow asked for one
 //!
@@ -332,7 +336,7 @@ fn refuse_existing_target(target: &Path) -> Result<(), ProductError> {
 
 /// The limit this system puts on a path it opens: Windows `MAX_PATH`, and no limit elsewhere (a
 /// POSIX path of 4096 bytes is not what a home folder runs into).
-fn target_path_limit() -> Option<usize> {
+pub(super) fn target_path_limit() -> Option<usize> {
     cfg!(windows).then_some(WINDOWS_MAX_PATH_CHARS)
 }
 

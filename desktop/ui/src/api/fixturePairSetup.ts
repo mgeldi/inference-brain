@@ -14,9 +14,13 @@
 //   both-failed        the setup ends well, and neither the draft layers (`optional_failed`) nor the picture reader could be fetched
 //   off                a build with no one-button setup at all (`IbApi.pairs` is absent)
 //
+// The same chain also sets up a model folder of the Hugging Face tab (`setUpFolder`): a `FolderScript` the
+// hub fixture makes (`fixtureHuggingFace.ts`) says what the plan step refuses, how fast the chain runs and
+// whether it holds, and the chain plays it. The job has no `setup` while the plan reads the folder's file list.
+//
 // A cancel is honoured at once: the part that runs is cancelled, the rest wait, and the job ends cancelled.
 import type { JobId, JobSnapshot, Pair, ProductSnapshot, RuntimeRegistration } from './types';
-import type { PairSetupRequest, PairsApi, PartState, SetupProgress } from './pairs';
+import type { FolderSetupRequest, PairSetupRequest, PairsApi, PartState, SetupProgress } from './pairs';
 import { IbError } from './api';
 import { PINNED } from './fixtureEngines';
 import { addDownloaded, type WizardHost } from './fixtureWizard';
@@ -36,6 +40,52 @@ export const MODEL_TICK_MS = 500;
 export const START_MS = 500;
 /** The file is checked after the last byte: the stage in which a cancel still scraps the whole file. */
 export const VERIFY_MS = 1500;
+/** The plan step of a folder's setup: the shell reads the file list before the chain begins. */
+export const PLAN_MS = 1200;
+
+/** How fast a chain runs, and where it stops for good (`holdAt`, a step of the model's download; `null`: it ends). */
+export interface Pace {
+  readonly plan: number;
+  readonly engine: number;
+  readonly model: number;
+  readonly start: number;
+  readonly verify: number;
+  readonly holdAt: number | null;
+}
+
+const DEFAULT_PACE: Pace = { plan: PLAN_MS, engine: ENGINE_TICK_MS, model: MODEL_TICK_MS, start: START_MS, verify: VERIFY_MS, holdAt: null };
+
+/** What a chain sets up: a pair of the recommendation, or a model folder of the hub (`file` empty). */
+export interface ChainSubject {
+  readonly id: string;
+  readonly label: string;
+  readonly backend: string;
+  readonly repo: string;
+  readonly file: string;
+  readonly size_bytes: number | null;
+}
+
+/**
+ * How the chain of a model folder goes, as the hub fixture scripts it: what the plan step refuses (the
+ * job then fails with that `result`, `error_code` among it, before any part has begun), whether the
+ * engine is built on this PC (no bytes) or downloaded, where the folder lands, the pace, and the scenario of
+ * the chain's parts.
+ */
+export interface FolderScript {
+  readonly refusal: { readonly words: string; readonly result: Readonly<Record<string, unknown>> } | null;
+  /** The engine is compiled on this PC (Linux): the stage, no bytes; on Windows it is a download. */
+  readonly build: boolean;
+  /** Where the folder lands, as the daemon states a path of this system (`C:\\Users\\…` on Windows, `~/…` on Linux). */
+  readonly artifact: string;
+  /** What a download that fails says (`fail-download`), where the daemon names a path of this system; the hub's 503 when absent. */
+  readonly failWords?: string;
+  readonly pace: Pace;
+  readonly mode: PairSetupScenario;
+  readonly context: number;
+}
+
+/** The setup of a folder as the hub fixture makes it from a request: the subject the chain sets up and its script, or the words of a refusal of the command. */
+export type FolderSetup = { readonly subject: ChainSubject; readonly script: FolderScript } | string;
 const ENGINE_TICKS = 3;
 const MODEL_TICKS = 8;
 /** The step of the download at which `fail-download` fails: 40 % of the bytes. */
@@ -104,31 +154,51 @@ function registration(backend: string, version: string): RuntimeRegistration {
   };
 }
 
-/** One chain: the pair it sets up, the progress it shows and the job that carries it. */
+/** One chain: what it sets up, the progress it shows and the job that carries it. */
 class Chain {
   private readonly host: PairSetupHost;
   private readonly mode: PairSetupScenario;
-  private readonly pair: Pair;
-  private readonly request: PairSetupRequest;
+  private readonly pair: ChainSubject;
+  private readonly context: number;
   private readonly attempt: number;
+  private readonly script: FolderScript | null;
+  private readonly pace: Pace;
   private setup: SetupProgress;
+  /** The job carries the progress: `show` has been called (the plan step of a folder has none). */
+  private shown = false;
   private job: JobId = '';
 
-  constructor(host: PairSetupHost, mode: PairSetupScenario, pair: Pair, request: PairSetupRequest, attempt: number) {
+  constructor(host: PairSetupHost, mode: PairSetupScenario, pair: ChainSubject, context: number, attempt: number, script: FolderScript | null = null) {
     this.host = host;
     this.mode = mode;
     this.pair = pair;
-    this.request = request;
+    this.context = context;
     this.attempt = attempt;
+    this.script = script;
+    this.pace = script?.pace ?? DEFAULT_PACE;
     this.setup = begin(pair.id, pair.label);
   }
 
-  /** Makes the job and starts the engine part; answers the job's id. */
+  /** Makes the job and starts the engine part (a folder's chain reads the file list first); answers the job's id. */
   start(): JobId {
-    const made = this.host.newDriver(`Set up ${this.pair.label} with ${this.pair.backend}`);
+    const { script } = this;
+    const made = this.host.newDriver(script === null ? `Set up ${this.pair.label} with ${this.pair.backend}` : `Set up ${this.pair.repo} with ${this.pair.backend}`);
     this.job = made.id;
-    this.show({ stage: 'preflight', message: 'Preparing the setup' });
-    this.engine();
+    if (script === null) {
+      this.show({ stage: 'preflight', message: 'Preparing the setup' });
+      this.engine();
+      return made.id;
+    }
+    // The plan step: no progress of the chain yet, nothing written; a refusal ends the job here.
+    this.host.patchJob(this.job, { stage: 'preflight', message: 'Reading the folder\'s file list' });
+    this.after(this.pace.plan, () => {
+      if (script.refusal === null) {
+        this.show({ stage: 'preflight', message: 'Preparing the setup' });
+        this.engine();
+        return;
+      }
+      this.host.patchJob(this.job, { status: 'failed', stage: 'preflight', message: script.refusal.words, error: script.refusal.words, result: script.refusal.result });
+    });
     return made.id;
   }
 
@@ -139,6 +209,7 @@ class Chain {
   /** Shows `setup` with `more` of the job. */
   private show(more: Partial<JobSnapshot> = {}, setup: Partial<SetupProgress> = {}): void {
     this.setup = { ...this.setup, ...setup };
+    this.shown = true;
     this.host.patchJob(this.job, { setup: this.setup, ...more });
   }
 
@@ -164,15 +235,21 @@ class Chain {
     const present = this.host.product().catalog_state.state === 'present';
     if (installed !== undefined && present) {
       this.show({}, this.part('engine', { state: 'skipped', because: 'already_installed' }, { engine_version: installed.version }));
-      this.after(START_MS, () => { this.model(); });
+      this.after(this.pace.start, () => { this.model(); });
       return;
     }
-    this.show({ stage: 'downloading' }, this.part('engine', { state: 'running' }));
+    this.show({ stage: this.script?.build === true ? 'building' : 'downloading' }, this.part('engine', { state: 'running' }));
     this.installTick(0);
   }
 
   private installTick(tick: number): void {
-    this.after(ENGINE_TICK_MS, () => {
+    this.after(this.pace.engine, () => {
+      if (tick + 1 < ENGINE_TICKS && this.script?.build === true) {
+        // a tool compiles the engine on this PC: the stage, no bytes
+        this.show({ stage: 'building', message: 'building' });
+        this.installTick(tick + 1);
+        return;
+      }
       if (tick + 1 < ENGINE_TICKS) {
         const stages = ['downloading', 'verifying', 'installing'] as const;
         const stage = stages[tick + 1] ?? 'installing';
@@ -196,23 +273,30 @@ class Chain {
       this.show({ status: 'failed', stage: 'complete', message: OLD_CATALOG, error: OLD_CATALOG }, this.part('model', { state: 'failed', because: 'old_catalog' }));
       return;
     }
+    // Every file of the folder is whole in the models folder already: nothing is downloaded, the row is added.
+    if (this.script !== null && (this.pair.size_bytes ?? 0) === 0) {
+      this.added(true);
+      return;
+    }
     this.show({ stage: 'downloading', message: 'Downloading' }, this.part('model', { state: 'running' }));
     this.downloadTick(0);
   }
 
   private downloadTick(tick: number): void {
     const total = this.pair.size_bytes ?? 0;
-    this.after(MODEL_TICK_MS, () => {
+    this.after(this.pace.model, () => {
       const step = tick + 1;
       const downloaded = Math.round((total * step) / MODEL_TICKS);
       if (this.mode === 'fail-download' && this.attempt === 0 && step === FAIL_AT_TICK) {
+        const words = this.script?.failWords ?? HUB_503;
         this.show(
-          { status: 'failed', stage: 'downloading', downloaded_bytes: downloaded, total_bytes: total, progress: step / MODEL_TICKS, message: HUB_503, error: HUB_503 },
+          { status: 'failed', stage: 'downloading', downloaded_bytes: downloaded, total_bytes: total, progress: step / MODEL_TICKS, message: words, error: words },
           this.part('model', { state: 'failed', because: 'download' }),
         );
         return;
       }
       this.show({ stage: 'downloading', downloaded_bytes: downloaded, total_bytes: total, progress: step / MODEL_TICKS, message: 'Downloading' });
+      if (step === this.pace.holdAt) return;
       if (step < MODEL_TICKS) this.downloadTick(step);
       else this.verify(total);
     });
@@ -221,23 +305,23 @@ class Chain {
   /** The whole file is there and is being checked; a cancel now scraps all of it. */
   private verify(total: number): void {
     this.show({ stage: 'verifying', downloaded_bytes: total, total_bytes: total, progress: 1, message: 'Checking the file' });
-    this.after(VERIFY_MS, () => {
+    this.after(this.pace.verify, () => {
       this.added();
     });
   }
 
-  private added(): void {
-    const { pair, request } = this;
-    const path = `~/.local/share/inference-brain/models/${pair.repo}/${pair.file}`;
+  private added(here = false): void {
+    const { pair } = this;
+    const path = this.script?.artifact ?? `~/.local/share/inference-brain/models/${pair.repo}${pair.file === '' ? '' : `/${pair.file}`}`;
     const runtime = this.host.product().runtimes.find((registered) => registered.backend === pair.backend);
     const row = addDownloaded(
       this.host.wizard,
-      { key: pair.id, display_name: pair.label, backend: pair.backend, runtime_id: runtime?.id ?? pair.backend, context: request.context, fields: {} },
+      { key: pair.id, display_name: pair.label, backend: pair.backend, runtime_id: runtime?.id ?? pair.backend, context: this.context, fields: {} },
       pair.repo,
       path,
     );
-    this.show({ stage: 'complete', progress: null, downloaded_bytes: 0, total_bytes: null, message: 'Downloaded and added' }, this.part('model', { state: 'done' }, { model_key: row.key }));
-    this.after(START_MS, () => { this.start_(row.key); });
+    this.show({ stage: 'complete', progress: null, downloaded_bytes: 0, total_bytes: null, message: 'Downloaded and added' }, this.part('model', here ? { state: 'skipped', because: 'already_here' } : { state: 'done' }, { model_key: row.key }));
+    this.after(this.pace.start, () => { this.start_(row.key); });
   }
 
   // --- the start --------------------------------------------------------------------------------------------
@@ -248,7 +332,7 @@ class Chain {
       return;
     }
     this.show({ stage: 'preflight', message: 'Starting' }, this.part('start', { state: 'running' }));
-    this.after(START_MS, () => {
+    this.after(this.pace.start, () => {
       if (this.mode === 'fail-start-memory') {
         this.show({ status: 'failed', stage: 'complete', message: MEMORY_REFUSAL.error, error: MEMORY_REFUSAL.error }, this.part('start', { state: 'failed', because: 'memory_check' }));
         return;
@@ -259,12 +343,15 @@ class Chain {
     });
   }
 
-  /** The cancel of the driver: the part that runs is cancelled, and the job ends cancelled. */
+  /**
+   * The cancel of the driver: the part that runs is cancelled, and the job ends cancelled where it stood, as the
+   * service's does: its stage stays the last one, and a plan step that had no progress yet ends with none.
+   */
   cancel(): void {
     const now = this.setup.now === 'unknown' ? 'engine' : this.setup.now;
     const state = this.setup[now];
     const part = state.state === 'running' || state.state === 'waiting' ? this.part(now, { state: 'cancelled' }) : {};
-    this.host.patchJob(this.job, { status: 'cancelled', stage: 'complete', message: 'operation cancelled', setup: { ...this.setup, ...part } });
+    this.host.patchJob(this.job, { status: 'cancelled', message: 'operation cancelled', ...(this.shown ? { setup: { ...this.setup, ...part } } : {}) });
   }
 }
 
@@ -275,28 +362,46 @@ export class PairSetupFixture {
   private readonly mode: PairSetupScenario;
   private readonly host: PairSetupHost;
   private readonly refusal: () => string | null;
+  private readonly folder: (request: FolderSetupRequest) => FolderSetup;
 
-  constructor(mode: PairSetupScenario, host: PairSetupHost, refusal: () => string | null) {
+  constructor(mode: PairSetupScenario, host: PairSetupHost, refusal: () => string | null, folder: (request: FolderSetupRequest) => FolderSetup) {
     this.mode = mode;
     this.host = host;
     this.refusal = refusal;
+    this.folder = folder;
   }
 
   /** `IbApi.pairs`, or nothing for a build that has no one-button setup. */
   get slice(): PairsApi | undefined {
-    return this.mode === 'off' ? undefined : { setUp: (request) => this.setUp(request) };
+    return this.mode === 'off' ? undefined : { setUp: (request) => this.setUp(request), setUpFolder: (request) => this.setUpFolder(request) };
+  }
+
+  /** The refusal the shell gives before it makes a job: a scripted one, or a setup that already runs. */
+  private refused(command: string): IbError | null {
+    const scripted = this.refusal();
+    if (scripted !== null) return new IbError('refused', scripted);
+    const running = this.host.product().jobs.some((job) => job.setup !== null && (job.status === 'running' || job.status === 'queued'));
+    return running ? new IbError('refused', `the window may not ask for ${command}: a setup is already running`) : null;
   }
 
   private setUp(request: PairSetupRequest): Promise<JobId> {
-    const scripted = this.refusal();
-    if (scripted !== null) return Promise.reject(new IbError('refused', scripted));
-    const product = this.host.product();
-    if (product.jobs.some((job) => job.setup !== null && (job.status === 'running' || job.status === 'queued'))) {
-      return Promise.reject(new IbError('refused', 'the window may not ask for setup_pair: a setup is already running'));
-    }
-    const pair = allPairs(product).find((candidate) => candidate.id === request.id);
+    const refused = this.refused('setup_pair');
+    if (refused !== null) return Promise.reject(refused);
+    const pair = allPairs(this.host.product()).find((candidate) => candidate.id === request.id);
     if (pair === undefined) return Promise.reject(new IbError('refused', `\`${request.id}\` is not a model and engine pair on this PC's list`));
-    const chain = new Chain(this.host, this.mode, pair, request, this.attempts);
+    return this.run(new Chain(this.host, this.mode, pair, request.context, this.attempts));
+  }
+
+  /** The setup of a model folder of the hub: the chain of the script the hub fixture made for the request. */
+  private setUpFolder(request: FolderSetupRequest): Promise<JobId> {
+    const refused = this.refused('setup_model_folder');
+    if (refused !== null) return Promise.reject(refused);
+    const found = this.folder(request);
+    if (typeof found === 'string') return Promise.reject(new IbError('refused', found));
+    return this.run(new Chain(this.host, found.script.mode, found.subject, found.script.context, this.attempts, found.script));
+  }
+
+  private run(chain: Chain): Promise<JobId> {
     this.attempts += 1;
     const id = chain.start();
     this.chains.set(id, chain);

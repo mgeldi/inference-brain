@@ -184,7 +184,9 @@ export interface IbApi {
   /**
    * The one-button setup of a recommended model and engine pair (`pairs.ts`): installs the engine,
    * downloads the model and starts it. The shell answers it with `setup_pair`; a build without it
-   * leaves it out, and the recommendation step then shows its list with the button off.
+   * leaves it out, and the recommendation step then shows its list with the button off. The same chain
+   * sets up a model folder of the Hugging Face tab (`setUpFolder`, the command `setup_model_folder`); a
+   * build without `pairs` leaves that button off too.
    */
   readonly pairs?: PairsApi;
   /** The native file or folder picker; `null` when the person closed it without choosing. */

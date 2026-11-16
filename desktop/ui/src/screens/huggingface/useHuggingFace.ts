@@ -11,6 +11,11 @@
 // how that went (`added`, or `add_error` and its words). A row that was not written leaves the file in
 // the models folder, and the panel says so and offers "Add it again" (`register_model`), which is the
 // person's own action; the panel never writes the catalog on its own.
+//
+// A repository that is a model folder (Edge0's) is not a download of one file: its button asks the shell
+// for the setup of the folder (`setup_model_folder`), which is the one-button setup's chain (engine,
+// download, start) with an offer made from the hub's listing. The job is a driver whose `setup` the panel
+// shows as the setup's own progress card; the row it added is read from `setup.model_key`, once.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import type { JobId, JobSnapshot } from '../../api';
@@ -19,7 +24,9 @@ import { useApi, useAppState, useStore } from '../../app/AppContext';
 import { errorCodeOf, holderOf } from '../models/addModel';
 import { useRunAction, wordsOfRejection } from '../models/jobs';
 import { claimNextPart, readDownload, releaseClaim, rememberDownload } from '../models/downloadRecord';
-import { addDraft, blockOf, downloadsOf, fileHere, fileOf, isOnThisPc, isRunning, labelParts, registerDraft, repoOf, runningDownload, startFile, tooLarge, type PartDownload } from './model';
+import { folderSetupOf, setupUnderway } from '../../app/setupUnderway';
+import { folderOfferOf, runningFolderSetup } from './folder';
+import { addDraft, blockOf, downloadsOf, fileHere, fileOf, isModelFolder, isOnThisPc, isRunning, labelParts, registerDraft, repoOf, runningDownload, startFile, tooLarge, type PartDownload } from './model';
 import { useHubToken, type HubToken } from './useHubToken';
 
 /** What the person sees of a search. */
@@ -63,6 +70,12 @@ export interface Run {
    * last; empty for one file. Each starts when the one before it is in place.
    */
   readonly queue?: readonly PartDownload[];
+  /**
+   * The run is the setup of a model folder (`setup_model_folder`): its job is a driver whose `setup`
+   * is the progress, not a download of one file (`file` and `quant` are empty); `engine` is the one
+   * that runs the folder, which the rows of the card name.
+   */
+  readonly folder?: { readonly engine: string };
 }
 
 /** A suggestion that names its own repository and file (the wizard's recipes). */
@@ -296,7 +309,54 @@ export function useHuggingFace({ onAdded, visible = true, engine = null }: Optio
     setRun({ jobId: found.id, repo: parts.repo, file: parts.file, quant: null, add: { phase: 'waiting' }, cancelling: false });
   }, [run, jobs]);
 
+  // The setup of a model folder is under way (the panel was closed and opened again, another window started
+  // it, or it is still in its plan step, which has no progress yet): the panel follows its job as the one it
+  // started, found by the label the daemon lists it under, the way a download of one file is.
+  useEffect(() => {
+    if (run !== null || jobs === undefined) return;
+    const job = runningFolderSetup(jobs);
+    const named = job === null ? null : folderSetupOf(job.label);
+    if (job === null || named === null) return;
+    setRun({ jobId: job.id, repo: named.repo, file: '', quant: null, add: { phase: 'waiting' }, cancelling: false, folder: { engine: named.engine } });
+  }, [run, jobs]);
+
+  /** The press that asks for the setup of a folder is in flight: a second one waits for the first one's answer. */
+  const asking = useRef(false);
+
+  /** The setup of the open model folder: what the page showed (its commit), asked of the shell once. */
+  const startFolder = useCallback((): void => {
+    if (open === null || !isModelFolder(open) || api.pairs === undefined || asking.current) return;
+    const offer = folderOfferOf(open, open.model_folder, {
+      runtimes: product?.runtimes ?? [],
+      support: product?.support ?? [],
+      busy: setupUnderway(jobs ?? []) !== null,
+      canSetUp: true,
+    });
+    // The page does not offer what is blocked, and a folder that does not fit starts only on the person's word.
+    if (offer.block !== null || offer.revision === null || (offer.needsConsent && !largeConfirmed)) return;
+    const { repo, model_folder: folder } = open;
+    const { revision } = offer;
+    const { pairs } = api;
+    setStartWords(null);
+    asking.current = true;
+    void (async () => {
+      try {
+        const jobId = await pairs.setUpFolder({ repo, revision });
+        if (alive()) setRun({ jobId, repo, file: '', quant: null, add: { phase: 'waiting' }, cancelling: false, folder: { engine: folder.engine } });
+      } catch (rejection) {
+        // The shell refused to start it: nothing was asked of the hub.
+        if (alive()) setStartWords(wordsOfRejection(rejection));
+      } finally {
+        asking.current = false;
+      }
+    })();
+  }, [api, alive, open, product, jobs, largeConfirmed]);
+
   const start = useCallback((): void => {
+    if (open !== null && isModelFolder(open)) {
+      startFolder();
+      return;
+    }
     if (open === null || chosen === null) return;
     const file = fileOf(open, chosen);
     if (file === null) return;
@@ -324,7 +384,7 @@ export function useHuggingFace({ onAdded, visible = true, engine = null }: Optio
         if (alive()) setStartWords(wordsOfRejection(rejection));
       }
     })();
-  }, [api, alive, open, chosen, product, taken, largeConfirmed, hasEngine, engine]);
+  }, [api, alive, open, chosen, product, taken, largeConfirmed, hasEngine, engine, startFolder]);
 
   // A part of a split model is in place (or was already): the next part starts, and the run follows
   // it. A part that failed or was cancelled ends the run as any download ends.
@@ -419,6 +479,18 @@ export function useHuggingFace({ onAdded, visible = true, engine = null }: Optio
     say({ phase: 'added', key: result.added.key, name: result.added.name });
     onAdded?.(result.added);
   }, [run, result, say, onAdded]);
+
+  // The setup of a folder ends with the row its chain added (`model_key`): the panel names it as the
+  // catalog does, once per job. A chain that ended without a row (it did not say which) leaves the view to the card.
+  useEffect(() => {
+    if (run?.folder === undefined || job?.status !== 'succeeded' || run.add.phase !== 'waiting' || added.current.has(run.jobId)) return;
+    const key = job.setup?.model_key ?? null;
+    if (key === null) return;
+    added.current.add(run.jobId);
+    const name = product?.catalog.models.find((model) => model.key === key)?.display_name ?? job.setup?.label ?? key;
+    say({ phase: 'added', key, name });
+    onAdded?.({ key, name });
+  }, [run, job, product, say, onAdded]);
 
   const retryAdd = useCallback((): void => {
     if (run !== null && result !== null) void register(result);

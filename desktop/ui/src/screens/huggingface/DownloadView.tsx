@@ -15,8 +15,9 @@ import { Progress } from '../../components/ui/Progress';
 import { StateGlyph } from '../../components/state/StateGlyph';
 import { useI18n } from '../../i18n/react';
 import { MIDDLE_DOT, SPACE } from '../../lib/symbols';
+import { FolderRun } from './FolderRun';
 import { cardOfFile, endingOf, fileHere, isRunning, jobWords, percentOf, stageOf, type Ending } from './model';
-import { useFocusOnMount } from './useFocusOnMount';
+import { Head } from './RunHead';
 import type { HuggingFace, Run } from './useHuggingFace';
 import { bytesText, shortDigest } from './words';
 import type { DownloadResult } from '../../api/huggingface';
@@ -47,18 +48,6 @@ const VISION_WORDS: Readonly<Record<NonNullable<DownloadResult['vision']>, Messa
   off: 'hf.done.visionOff',
   failed: 'hf.done.visionFailed',
 };
-
-function Head({ run, quant }: { readonly run: Run; readonly quant: string | null }) {
-  const heading = useFocusOnMount<HTMLHeadingElement>();
-  return (
-    <header className="grid gap-0.5">
-      <h3 ref={heading} tabIndex={-1} className="m-0 text-lg font-semibold outline-none [overflow-wrap:anywhere]">
-        {quant ?? run.file}
-      </h3>
-      <span className="font-mono text-code text-fg-3 [overflow-wrap:anywhere]">{run.repo}</span>
-    </header>
-  );
-}
 
 function Running({ run, job, onCancel }: { readonly run: Run; readonly job: JobSnapshot; readonly onCancel: () => void }) {
   const i18n = useI18n();
@@ -249,9 +238,11 @@ export function DownloadView({ hf, onDone }: { readonly hf: HuggingFace; readonl
   const { t } = useI18n();
   const { run, job, result } = hf;
   if (run === null) return null;
+  // The setup of a model folder is the setup's own chain: its job is a driver with three parts, not one file.
+  if (run.folder !== undefined) return <FolderRun hf={hf} run={run} engine={run.folder.engine} {...(onDone === undefined ? {} : { onDone })} />;
   return (
     <div className="grid gap-5">
-      <Head run={run} quant={run.quant} />
+      <Head title={run.quant ?? run.file} repo={run.repo} />
       {job === null ? (
         <p role="status" className="m-0 text-fg-3" aria-busy="true">
           {t('hf.run.starting')}

@@ -34,7 +34,8 @@ use inference_brain::desktop::{
 };
 use inference_brain::product::recipes::tuning::{AutoFit, RecipeView};
 use inference_brain::product::{
-    EngineFacts, LocatedRuntime, PairSetupRequest, ProductAction, ProductSnapshot,
+    EngineFacts, FolderSetupRequest, LocatedRuntime, PairSetupRequest, ProductAction,
+    ProductSnapshot,
 };
 use serde_json::Value;
 use tauri::State;
@@ -228,6 +229,19 @@ pub(crate) async fn setup_pair(
     request: PairSetupRequest,
 ) -> Result<String, ShellError> {
     blocking(&bridge, move |shell| shell.setup_pair(request)).await
+}
+
+/// The setup of a model folder the Hugging Face tab listed (`{ repo, revision }`, the commit the tab
+/// showed): the folder is checked file by file against what the hub states, downloaded whole, the
+/// engine installed when it is missing, the row added and the model started, as one job whose
+/// progress the product snapshot carries. The chain runs in the shell, so closing the window does
+/// not stop it; a second request while a setup runs is refused in words.
+#[tauri::command]
+pub(crate) async fn setup_model_folder(
+    bridge: State<'_, Shared>,
+    request: FolderSetupRequest,
+) -> Result<String, ShellError> {
+    blocking(&bridge, move |shell| shell.setup_model_folder(request)).await
 }
 
 /// What the Engines screen reads beyond the product snapshot: how far each registered build is
@@ -429,6 +443,7 @@ registry![
     recipes_list,
     recipes_fit,
     setup_pair,
+    setup_model_folder,
     engine_facts,
     engine_offers_set,
     token_copy,

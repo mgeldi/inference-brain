@@ -21,6 +21,17 @@ pub struct PairSetupRequest {
     pub placement: super::PlacementKind,
 }
 
+/// What the window asks the shell to set up from the Hugging Face tab: the repository of a model
+/// folder, and the commit the tab listed it at. The shell lists the repository again and refuses a
+/// request whose commit has moved; nothing else the window knew about the folder is trusted.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct FolderSetupRequest {
+    /// `owner/name`, as the hub names the repository.
+    pub repo: String,
+    /// The commit of the listing the tab showed (`ModelFolder::revision`), 40 hex digits.
+    pub revision: String,
+}
+
 /// The progress of one setup: the pair, the part that runs now, the state of each part, and what the
 /// chain found out on the way.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]

@@ -275,6 +275,8 @@ mod first_run_tests;
 #[cfg(test)]
 mod fixture_contract_tests;
 #[cfg(all(test, unix))]
+mod folder_setup_door_tests;
+#[cfg(all(test, unix))]
 mod job_logs_tests;
 #[cfg(all(test, unix))]
 mod manual_start_core_tests;

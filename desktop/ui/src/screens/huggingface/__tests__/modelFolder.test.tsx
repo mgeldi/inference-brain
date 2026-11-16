@@ -8,16 +8,15 @@ import { createI18n } from '../../../i18n';
 import { I18nProvider } from '../../../i18n/react';
 import { isModelFolder, modelFiles, readsImages, repoFit, showsBar } from '../model';
 import { OfferButton, OfferSummary } from '../Offer';
-import { RepoDetail } from '../RepoDetail';
 import { Results } from '../Results';
 import type { HuggingFace } from '../useHuggingFace';
-import { fitVerdict, folderHow, folderSize, folderTag } from '../words';
+import { fitVerdict, folderSize, folderTag } from '../words';
 
 // A repository that is one released model folder (Edge0's) is not a set of quants: the result says
 // what it is and what the whole folder weighs, with no "Images" tag, no file to pick, no bar and no
-// verdict made from one file's size; its open page says how it is added and offers no download. The
-// repositories are the fixture hub's, which mirror the four released folders and an ordinary GGUF
-// repository of the same maker.
+// verdict made from one file's size. Its open page and its one button are `folderPage.test.tsx`; its run
+// is `folderRun.test.tsx`. The repositories are the fixture hub's, which mirror the four released folders
+// and an ordinary GGUF repository of the same maker.
 
 const Q3K = 'Edge0/Edge0-145B-q3k';
 const NVFP4 = 'Edge0/Edge0-145B-NVFP4';
@@ -49,27 +48,36 @@ function results(repos: readonly RepoHit[], language: 'en' | 'de'): string {
   );
 }
 
-/** The panel's state with `repo` open and nothing chosen, as far as the open page and the offer read it. */
-function opened(repo: RepoHit): HuggingFace {
-  return { open: repo, chosen: null, startWords: null, hasEngine: true, engine: null, closeRepo: () => undefined } as unknown as HuggingFace;
-}
-
-function detail(repo: RepoHit, language: 'en' | 'de'): string {
-  return renderToStaticMarkup(
-    <I18nProvider language={language}>
-      <RepoDetail repo={repo} hf={opened(repo)} offer="inline" />
-    </I18nProvider>,
-  );
-}
-
 describe('the wire shape of a model folder', () => {
+  const base = { repo: 'a/b', downloads: 0, likes: 0, gated: false, licence: 'mit', files: [], fit: null, note: null, task: null, architecture: null };
+
   it('reads absent and null as no folder, and keeps what a folder states', () => {
-    const base = { repo: 'a/b', downloads: 0, likes: 0, gated: false, licence: 'mit', files: [], fit: null, note: null, task: null, architecture: null };
     expect(RepoHitSchema.parse(base).model_folder).toBeNull();
     expect(RepoHitSchema.parse({ ...base, model_folder: null }).model_folder).toBeNull();
-    const folder = { engine: 'edge0', files: 68, bytes: 105_367_159_157, setup: { pair: 'edge0-145b-q3k', label: 'Edge0 145B Q3_K', runs: null } };
+    const folder = {
+      engine: 'edge0',
+      files: 68,
+      bytes: 105_367_159_157,
+      setup: { pair: 'edge0-145b-q3k', label: 'Edge0 145B Q3_K', runs: null },
+      revision: 'cf4c3d958db1edd15bd9bcfe3507327dd7b1008c',
+      fit: { runs: true, basis: 'measured' },
+      here_bytes: 1_500_000_000,
+      need_bytes: 90_000_000_000,
+      free_bytes: 1_200_000_000_000,
+      block: { code: 'incomplete', file: 'latent_dense_q8.bin' },
+    };
     expect(RepoHitSchema.parse({ ...base, model_folder: folder }).model_folder).toEqual(folder);
-    expect(RepoHitSchema.parse({ ...base, model_folder: { engine: 'edge0', files: 20, bytes: 1 } }).model_folder?.setup).toBeNull();
+  });
+
+  it('reads an answer of a shell that says nothing of the download as a folder that is not ready to download', () => {
+    const read = RepoHitSchema.parse({ ...base, model_folder: { engine: 'edge0', files: 20, bytes: 1 } }).model_folder;
+    expect(read).toEqual({ engine: 'edge0', files: 20, bytes: 1, setup: null, revision: null, fit: null, here_bytes: 0, need_bytes: null, free_bytes: null, block: null });
+  });
+
+  it('reads a basis or a block this build does not know as one it has no word for', () => {
+    const read = RepoHitSchema.parse({ ...base, model_folder: { engine: 'edge0', files: 20, bytes: 1, fit: { runs: false, basis: 'guessed' }, block: { code: 'locked' } } }).model_folder;
+    expect(read?.fit).toEqual({ runs: false, basis: 'unknown' });
+    expect(read?.block).toEqual({ code: 'unknown', file: '' });
   });
 });
 
@@ -120,21 +128,32 @@ describe('a result that is a model folder', () => {
 describe('the verdict of a model folder', () => {
   const withSetup = async (runs: boolean | null): Promise<RepoHit> => {
     const repo = await hit(Q3K);
-    return { ...repo, model_folder: { ...folderOf(repo), setup: { pair: 'edge0-145b-q3k', label: 'Edge0 145B Q3_K', runs } } };
+    return { ...repo, model_folder: { ...folderOf(repo), setup: { pair: 'edge0-145b-q3k', label: 'Edge0 145B Q3_K', runs }, fit: { runs, basis: 'measured' } } };
+  };
+  const estimated = async (runs: boolean | null): Promise<RepoHit> => {
+    const repo = await hit(NVFP4);
+    return { ...repo, model_folder: { ...folderOf(repo), fit: { runs, basis: 'estimated' } } };
   };
 
-  it('is the shipped entry\'s own, and none where no entry sets the folder up', async () => {
+  it('is the shipped entry\'s own, measured, and an estimate from the listing for any other folder', async () => {
     expect(repoFit(await withSetup(true), 32, 93)).toMatchObject({ kind: 'folderYes', doesNotFit: false, file: null });
     expect(repoFit(await withSetup(false), 32, 93)).toMatchObject({ kind: 'folderNo', doesNotFit: true, file: null });
     expect(repoFit(await withSetup(null), 32, 93).kind).toBe('folderUnknown');
-    // The NVFP4 folder has no entry: the established "fit not known", never a verdict from a file's size.
-    const nvfp4 = await hit(NVFP4);
-    expect(repoFit(nvfp4, 32, 93).kind).toBe('folderUnknown');
-    expect(fitVerdict(repoFit(nvfp4, 32, 93), en)).toMatchObject({ tone: 'idle', label: 'Fit not known' });
-    expect(fitVerdict(repoFit(nvfp4, 32, 93), de).label).toBe('Passform unbekannt');
+    // The NVFP4 folder has no entry: the library's rule, worked out from the listing, says it likely fits.
+    expect(repoFit(await hit(NVFP4), 32, 93)).toMatchObject({ kind: 'folderLikely', doesNotFit: false, file: null });
+    expect(repoFit(await estimated(false), 32, 93)).toMatchObject({ kind: 'folderUnlikely', doesNotFit: true });
+    expect(repoFit(await estimated(null), 32, 93).kind).toBe('folderUnknown');
   });
 
-  it('is worded as the setup entry\'s check, in both languages, and draws no bar', async () => {
+  it('is the entry\'s own verdict for an answer without `fit`, and none where no entry sets the folder up', async () => {
+    const shipped = await hit(Q3K);
+    expect(repoFit({ ...shipped, model_folder: { ...folderOf(shipped), fit: null } }, 32, 93).kind).toBe('folderYes');
+    const other = await hit(NVFP4);
+    expect(repoFit({ ...other, model_folder: { ...folderOf(other), fit: null } }, 32, 93).kind).toBe('folderUnknown');
+    expect(fitVerdict(repoFit({ ...other, model_folder: { ...folderOf(other), fit: null } }, 32, 93), de).label).toBe('Passform unbekannt');
+  });
+
+  it('is worded as the setup entry\'s check (measured) or the estimate (not measured), in both languages, and draws no bar', async () => {
     const yes = repoFit(await withSetup(true), 32, 93);
     const no = repoFit(await withSetup(false), 32, 93);
     expect(fitVerdict(yes, en)).toMatchObject({ tone: 'good', label: 'Folder fits this PC' });
@@ -142,53 +161,39 @@ describe('the verdict of a model folder', () => {
     expect(fitVerdict(no, en)).toMatchObject({ tone: 'no', label: 'Too big for this PC' });
     expect(fitVerdict(no, de).label).toBe('Zu groß für diesen PC');
     expect(fitVerdict(yes, en).detail).toContain('setup entry');
-    expect([yes, no, repoFit(await hit(NVFP4), 32, 93)].map(showsBar)).toEqual([false, false, false]);
+    const likely = repoFit(await estimated(true), 32, 93);
+    const unlikely = repoFit(await estimated(false), 32, 93);
+    expect(fitVerdict(likely, en)).toMatchObject({ tone: 'good', label: 'Likely fits this PC' });
+    expect(fitVerdict(likely, de).label).toBe('Passt voraussichtlich auf diesen PC');
+    expect(fitVerdict(unlikely, en)).toMatchObject({ tone: 'no', label: 'Likely does not fit this PC' });
+    expect(fitVerdict(unlikely, de).label).toBe('Passt voraussichtlich nicht auf diesen PC');
+    // The design's words of the estimate, and that it is not measured.
+    expect(fitVerdict(likely, en).detail).toBe('Worked out from the folder’s file sizes by the rule of the memory check at the start, with the engine’s own memory as measured for the shipped model (context 131,072 tokens). Not measured on this PC.');
+    expect(fitVerdict(likely, de).detail).toBe('Berechnet aus den Dateigrößen des Ordners nach der Regel der Speicherprüfung beim Start, mit dem eigenen Speicherbedarf der Engine, wie er für das mitgelieferte Modell gemessen wurde (Kontext 131.072 Token). Auf diesem PC nicht gemessen.');
+    expect([yes, no, likely, unlikely, repoFit(await hit(NVFP4), 32, 93)].map(showsBar)).toEqual([false, false, false, false, false]);
     const ready = await loadScenario('ready');
     const [ordinary] = SearchHitsSchema.parse(searchHits(ready.product, 'aster')).repos;
     expect(ordinary).toBeDefined();
     if (ordinary !== undefined) expect(showsBar(repoFit(ordinary, 32, 93))).toBe(true);
   });
-});
 
-describe('the open page of a model folder', () => {
-  it('says how the folder is added, and names the setup entry where there is one', async () => {
-    const folder = folderOf(await hit(Q3K));
-    expect(folderHow(folder, en)).toBe(
-      'This is a model folder for the Edge0 engine, not a model file, so nothing is downloaded here: press “Set up” on “Edge0 145B Q3_K” under Models, Suitable for this PC, or, if the folder is already on this PC, add it with “Add model”, then “On this PC”.',
-    );
-    expect(folderHow(folder, de)).toContain('bei „Edge0 145B Q3_K“ unter Modelle, Passend für diesen PC, „Einrichten“ drücken');
-    expect(folderHow(folder, de)).toContain('„Modell hinzufügen“, dann „Auf diesem PC“');
-    // No shipped entry sets NVFP4 up: only the folder already on this PC can be added.
-    const other = folderOf(await hit(NVFP4));
-    expect(folderHow(other, en)).toBe(
-      'This is a model folder for the Edge0 engine, not a model file, so nothing is downloaded here: if the folder is already on this PC, add it with “Add model”, then “On this PC”.',
-    );
-    expect(folderHow(other, de)).not.toContain('Einrichten');
-  });
-
-  it('shows the folder in place of the versions, and neither a download nor a "Images" tag', async () => {
-    for (const name of [Q3K, NVFP4]) {
-      const repo = await hit(name);
-      for (const language of ['en', 'de'] as const) {
-        const html = detail(repo, language);
-        expect(html).toContain(language === 'en' ? 'Model folder' : 'Modellordner');
-        expect(html).toContain(language === 'en' ? 'Edge0 folder' : 'Edge0-Ordner');
-        expect(html).toContain(language === 'en' ? 'not a model file' : 'keine Modelldatei');
-        expect(html).not.toContain(language === 'en' ? 'Version (quant)' : 'Version (Quant)');
-        expect(html).not.toContain('model-skeleton');
-        expect(html).not.toContain('>Images<');
-        expect(html).not.toContain('>Bilder<');
-        expect(html).not.toContain(language === 'en' ? 'Download' : 'herunterladen');
-      }
+  it('is what the result of an estimated folder says in place of "Fit not known"', async () => {
+    const repos = await edge0();
+    for (const language of ['en', 'de'] as const) {
+      const html = results(repos.filter((repo) => repo.repo === NVFP4), language);
+      expect(html).toContain(language === 'en' ? 'Likely fits this PC' : 'Passt voraussichtlich auf diesen PC');
+      expect(html).not.toContain(language === 'en' ? 'Fit not known' : 'Passform unbekannt');
     }
   });
+});
 
-  it('offers no sentence and no button for a download', async () => {
+describe('the offer of a model folder in a result', () => {
+  it('offers no sentence and no button for a download of one file', async () => {
     const repo = await hit(Q3K);
     const html = renderToStaticMarkup(
       <I18nProvider language="en">
-        <OfferSummary hf={opened(repo)} id="x" />
-        <OfferButton hf={opened(repo)} describedBy="x" />
+        <OfferSummary hf={{ open: repo, chosen: null, hasEngine: true, engine: null } as unknown as HuggingFace} id="x" />
+        <OfferButton hf={{ open: repo, chosen: null, hasEngine: true, engine: null } as unknown as HuggingFace} describedBy="x" />
       </I18nProvider>,
     );
     expect(html).toBe('');

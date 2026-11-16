@@ -96,19 +96,52 @@ pub(crate) fn read(rule: FolderRule, args: &[String]) -> Option<FolderReading> {
     })
 }
 
+/// The reading of the launch a folder gets when no source of the launch states an option: the
+/// projection file the rule names first, the table as the rule's default reads it, the experts in
+/// the resident arena, no KV window, and `reserve_mib` as the reserve. The files weigh what
+/// `size_of` says (the sizes a hub lists, for a folder not on the disk yet); `None` when one of the
+/// rule's files has no size. **This reads no file**: it is the pure counterpart of [`read`].
+pub(crate) fn steady_reading(
+    rule: FolderRule,
+    reserve_mib: u64,
+    size_of: impl Fn(&str) -> Option<u64>,
+) -> Option<FolderReading> {
+    let weigh = |files: &[&str]| {
+        files.iter().try_fold(0_u64, |total, file| {
+            Some(total.saturating_add(size_of(file)?))
+        })
+    };
+    let projection = rule.projection_files.first()?.1;
+    Some(FolderReading {
+        card_bytes: weigh(rule.card_files)?.saturating_add(weigh(&[projection])?),
+        draft_bytes: weigh(rule.draft_files)?,
+        expert_bytes: weigh(&[rule.expert_file])?,
+        table_bytes: weigh(&[rule.table_file])?,
+        table: Some(rule.table_default),
+        reserve_mib: Some(reserve_mib),
+        kv_resident: None,
+        hold: Some(ExpertHold::Arena),
+    })
+}
+
 /// The Pack rule's figures of a launch read as [`read`] read it, at the launch's context; `None`
 /// for a launch with no reading.
 pub(crate) fn figures(rule: FolderRule, facts: &LaunchFacts) -> Option<PackFigures> {
-    let reading = facts.flags.folder?;
+    Some(figures_of(rule, facts.flags.folder?, facts.tokens))
+}
+
+/// The Pack rule's figures of the `reading` of a folder at `tokens` of context: the pure part of
+/// [`figures`], which a folder that is not on the disk yet is judged by (`steady_reading`).
+pub(crate) fn figures_of(rule: FolderRule, reading: FolderReading, tokens: u64) -> PackFigures {
     let mib = |bytes: u64| bytes / BYTES_PER_MIB;
     let kv = |tokens: u64| {
         mib(tokens.saturating_mul(rule.kv_bytes_per_token)).saturating_add(rule.state_mib)
     };
     let (kv_window_mib, kv_pinned_mib) = match reading.kv_resident {
-        Some(window) if window > 0 && window < facts.tokens => (kv(window), kv(facts.tokens)),
-        _ => (kv(facts.tokens), 0),
+        Some(window) if window > 0 && window < tokens => (kv(window), kv(tokens)),
+        _ => (kv(tokens), 0),
     };
-    Some(PackFigures {
+    PackFigures {
         dense_mib: Some(mib(reading.card_bytes)),
         expert_mib: Some(mib(reading.expert_bytes)),
         table_mib: Some(mib(reading.table_bytes)),
@@ -123,7 +156,7 @@ pub(crate) fn figures(rule: FolderRule, facts: &LaunchFacts) -> Option<PackFigur
         ple_io: reading.table,
         allowance_mib: FIXED_MIB,
         engine_host_mib: rule.engine_host_mib,
-    })
+    }
 }
 
 /// The `key=value` words of the launcher's model option, in order.

@@ -96,6 +96,59 @@ pub enum HfError {
     )]
     NoChecksum { repo: String, file: String },
 
+    // ---- a model folder downloaded whole (`folder_plan`): every one refuses before a large byte
+    /// The repository has a commit the page did not list: what was shown is not what would be
+    /// downloaded.
+    #[error(
+        "`{repo}` has changed on the hub since it was listed; search again, then start the \
+         download: nothing was downloaded"
+    )]
+    FolderRevisionMoved { repo: String },
+    /// The listing names no commit, so no file can be asked at one and none can be checked.
+    #[error(
+        "the hub names no commit for `{repo}`, so its files cannot be checked: nothing was \
+         downloaded"
+    )]
+    FolderNoCommit { repo: String },
+    /// The folder lacks a file Edge0 needs.
+    #[error("the folder `{repo}` lacks `{file}`, which Edge0 needs: nothing was downloaded")]
+    FolderIncomplete { repo: String, file: String },
+    /// The folder's `model.json` names a model the Edge0 this app sets up (the pinned list,
+    /// `EDGE0_MODEL_NAMES`) does not run. The check is against that list, not against an Edge0 that
+    /// may or may not be installed.
+    #[error(
+        "Edge0 as this app sets it up does not run the model `{name}` that `{repo}` states: \
+         nothing was downloaded"
+    )]
+    FolderModelUnknown { repo: String, name: String },
+    /// A file of the folder has no SHA-256 from the hub and cannot be held to its git object id
+    /// either (a weights file, a file above the cap, a listing with no object id).
+    #[error(
+        "`{file}` of `{repo}` has no SHA-256 from the hub and cannot be checked another way, so it \
+         is not downloaded: nothing was downloaded"
+    )]
+    FileUnverifiable { repo: String, file: String },
+    /// The bytes of a file the hub keeps in git are not the file the listing describes: another
+    /// git object id, or another length. `listed` and `found` say each in the same words.
+    #[error(
+        "`{file}` of `{repo}` did not arrive as the hub lists it (listed: {listed}; arrived: \
+         {found}): nothing was written"
+    )]
+    GitObjectMismatch {
+        repo: String,
+        file: String,
+        listed: String,
+        found: String,
+    },
+    /// The disk that holds the models folder has less room than what is still to download and the
+    /// margin a download leaves.
+    #[error(
+        "not enough disk space for `{repo}`: {} still to download, {} free: nothing was downloaded",
+        human::bytes(*.need),
+        human::bytes(*.free)
+    )]
+    FolderNoRoom { repo: String, need: u64, free: u64 },
+
     // ---- the shape of what a person asked for
     #[error("a search needs a word to search for")]
     QueryEmpty,
@@ -249,4 +302,41 @@ pub enum HfError {
         staged: PathBuf,
         source: io::Error,
     },
+}
+
+impl HfError {
+    /// The body of a failed job that a refusal of a folder download carries beside its words: the
+    /// code the window words it by, and the facts it fills the sentence with. `None` for every other
+    /// error.
+    pub(crate) fn folder_result(&self) -> Option<serde_json::Value> {
+        use serde_json::json;
+        Some(match self {
+            Self::FolderRevisionMoved { .. } => json!({"error_code": "folder_revision_moved"}),
+            Self::FolderNoCommit { .. } => json!({"error_code": "no_commit"}),
+            Self::FolderIncomplete { file, .. } => {
+                json!({"error_code": "incomplete", "file": file})
+            }
+            Self::FolderModelUnknown { name, .. } => {
+                json!({"error_code": "folder_model_unknown", "name": name})
+            }
+            Self::FileUnverifiable { file, .. } => {
+                json!({"error_code": "file_unverifiable", "file": file})
+            }
+            Self::GitObjectMismatch { file, .. } => {
+                json!({"error_code": "git_object_mismatch", "file": file})
+            }
+            Self::FolderNoRoom { need, free, .. } => {
+                json!({"error_code": "folder_no_room", "need": need, "free": free})
+            }
+            // The two refusals of a path this system cannot write: the one Windows-only door of
+            // the plan (`MAX_PATH`) and a name that cannot become a path.
+            Self::PathTooLong { chars, limit, .. } => {
+                json!({"error_code": "path_too_long", "chars": chars, "limit": limit})
+            }
+            Self::UnsafeName { name, .. } => {
+                json!({"error_code": "unsafe_name", "name": name})
+            }
+            _ => return None,
+        })
+    }
 }

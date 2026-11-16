@@ -20,12 +20,17 @@
 //!
 //! A file the hub gives **no SHA-256** for is listed with `sha256: None`, and the download refuses
 //! it: an LFS pointer's digest is what "verified" means here, and a git object id is a SHA-1, which
-//! is not offered as a substitute. The one exception is a small file of a model folder
-//! (`config.json`, `merges.txt`), which the hub keeps in git: it is downloaded only for a caller that
-//! states its SHA-256 (a shipped pair, whose curator recorded it), and the bytes must arrive as that.
+//! is not offered as a substitute for a file that is downloaded by itself. A small file of a model
+//! folder (`config.json`, `merges.txt`), which the hub keeps in git, is downloaded only for a caller
+//! that **states** its SHA-256, and the bytes must arrive as that. Two callers state one: a shipped
+//! pair, whose curator recorded it, and the folder download of the tab, which derives it from the
+//! bytes of that file after checking them against the git object id of the listing
+//! (`model_folder`, `folder_plan`, `git_blob`). Either way the single-file path is unchanged: the
+//! bytes are held to a SHA-256.
 
 use super::download::{is_downloadable_file, is_folder_file};
-use super::model_folder::{self, ModelFolder};
+use super::git_blob::plain_object_id;
+use super::model_folder::{self, Entry, ModelFolder, Proof};
 use super::text::plain_text;
 use super::{Endpoint, HfError, Hub, MAX_MODEL_BYTES};
 use crate::human;
@@ -444,6 +449,9 @@ struct Sibling {
     rfilename: String,
     #[serde(default)]
     size: Option<u64>,
+    /// The git object id of the file, which the hub lists for every file.
+    #[serde(default, rename = "blobId")]
+    blob_id: Option<String>,
     #[serde(default)]
     lfs: Option<PublishedLfs>,
 }
@@ -518,12 +526,18 @@ impl RepoInfo {
 
     /// The released model folder the repository is, when its files say so (`model_folder`).
     fn model_folder(&self) -> Option<ModelFolder> {
-        let sized: Vec<(&str, u64)> = self
+        let entries: Vec<Entry<'_>> = self
             .siblings
             .iter()
-            .filter_map(|sibling| Some((sibling.rfilename.as_str(), sibling.bytes()?)))
+            .filter_map(|sibling| {
+                Some(Entry {
+                    path: sibling.rfilename.as_str(),
+                    bytes: sibling.bytes()?,
+                    proof: sibling.proof(),
+                })
+            })
             .collect();
-        model_folder::recognise(&sized)
+        model_folder::recognise(&entries, self.revision().as_deref())
     }
 
     /// The files of the model folder, as the hub lists them. A small one is kept in git and has no
@@ -538,6 +552,25 @@ impl RepoInfo {
 }
 
 impl Sibling {
+    /// What the listing proves of the file's bytes: the SHA-256 the hub publishes for a file in
+    /// LFS, or the git object id of a file it keeps in git. A file with an `lfs` entry is never
+    /// taken on its object id: that is the id of the pointer, not of the bytes.
+    fn proof(&self) -> Proof {
+        match &self.lfs {
+            Some(lfs) => lfs
+                .sha256
+                .as_deref()
+                .map(str::to_ascii_lowercase)
+                .filter(|digest| is_sha256_hex(digest))
+                .map_or(Proof::Nothing, Proof::Sha256),
+            None => self
+                .blob_id
+                .as_deref()
+                .and_then(plain_object_id)
+                .map_or(Proof::Nothing, Proof::GitObject),
+        }
+    }
+
     /// The size the hub states for the file, when it states one.
     fn bytes(&self) -> Option<u64> {
         self.size

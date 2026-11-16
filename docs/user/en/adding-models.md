@@ -38,17 +38,90 @@ page tries again." Images can be switched on later on the model's page ([Underst
 If the chosen version is larger than the graphics card, the app warns you and asks "Download it
 anyway". It then runs only with part of it in system memory, slower, or not at all.
 
+### A whole model folder (Edge0)
+
 A repository that is a whole model folder for the Edge0 engine (it holds `model.json`,
-`experts.bin` and two GGUF files among about seventy files) is not a set of versions. Its result
-carries the tag **"Edge0 folder"** and the size of the whole folder ("98.1 GB in 68 files"); it has
-no "Images" tag, no bar and no version to pick, and nothing is downloaded from it here, because no
-single file of the folder is a model. The open page says how to add it: press **"Set up"** on
-**"Edge0 145B Q3_K"** under Models, "Suitable for this PC" (the one Edge0 folder that has a setup
-entry), or add a folder that is already on this PC with **"Add model"**, **"On this PC"**, "Choose
-folder". The verdict beside the size is the setup entry's own ("Folder fits this PC" or "Too big for
-this PC"), and "Fit not known" for a folder no entry sets up. Hugging Face keeps the small files of
-such a folder in git and publishes no checksum for them, so this app does not download a folder
-whose files it cannot check.
+`experts.bin` and two GGUF files among many other files) is not a set of versions. Its result
+carries the tag **"Edge0 folder"** and the size of the whole folder ("105 GB in 20 files"); it has
+no "Images" tag, no bar and no version to pick. The verdict beside the size is
+"Folder fits this PC" or "Too big for this PC" where a setup entry of the app states the memory of
+this very folder (a measurement), and **"Likely fits this PC"** or **"Likely does not fit this
+PC"** for every other folder: the app worked it out from the folder's file sizes by the rule of the
+memory check at the start, with the engine's own memory as measured for the model the app ships
+(context 131,072 tokens), and it is not measured on this PC. "Fit not known" stays for a PC whose
+memory the app cannot read.
+
+The open page has **one button**, **"Download and set up (105 GB)"**, and says above it what it
+does:
+
+- where the folder comes from ("From huggingface.co/Edge0/Edge0-145B-NVFP4."), the size in files
+  and the fit;
+- the engine: "Edge0 is installed."; or, when it is not, how it gets onto this PC: "Edge0 is not
+  installed yet and is set up first (on Linux it is built from source, a few minutes)." where the
+  app compiles it from pinned source (Linux), "Edge0 is not installed yet and is set up first
+  (30.0 MB to download)." where it downloads a verified archive (Windows), and just "Edge0 is not
+  installed yet and is set up first." for the moment before the app has read its install plan;
+- how every file is checked: "Every file is checked against what Hugging Face states for it
+  (commit cf4c3d9)." A file that Hugging Face keeps in LFS is checked against the SHA-256 it
+  publishes. A small file it keeps in git has no SHA-256 there: the app fetches its bytes at that
+  commit, checks their length and the git object id Hugging Face lists for the file, and checks
+  the download against the SHA-256 of exactly those bytes. A git object id guards against a damaged
+  or changed transfer; it says nothing about who made the file, and neither does the SHA-256 Hugging
+  Face publishes. Every file is checked before the model is added to your models: a file that is
+  already in the models folder under the right name and size is read through and must match too,
+  and the setup stops without touching it if it does not. The added model records the folder and
+  the repository it came from, not the checksums; the setup's log names the commit and says how
+  many files were checked;
+- what the button does: "Downloads the 20 files of the folder into your models folder, checks each
+  one, sets up the Edge0 engine if it is missing, adds the model and starts it."
+
+Files that are already whole in the models folder are not downloaded again ("… of it is already in
+the models folder and is not downloaded again."), and neither is what an interrupted download left
+unfinished: the size on the button is what is still to download, and when every file is there the
+button says **"Set up"**. The disk check is made on that size plus 1 GiB of room, the same check the
+setup makes when you press, so a download that was interrupted can always be continued on a disk
+that has room for the rest. When the app judges that the
+folder likely does not fit this PC, the button waits for the box **"Download it anyway"**.
+
+The button is off, with the reason above it, when the model page records no licence; Hugging Face
+names no commit for the repository ("Hugging Face names no commit for this repository, so its files
+cannot be checked."); the folder lacks a file Edge0 needs ("The folder lacks … which Edge0
+needs."); Edge0 does not run on this PC; the models disk has less room than the download needs
+("Not enough disk space: … still to download, … free."); or another setup is running.
+
+Press it and the page shows the same progress card as the first start: "Reading the folder's file
+list …", then the three rows **Engine** (on Linux "Building the engine on this PC", a few
+minutes; on Windows the download of the engine), **Model** ("Downloading · 26.3 of 105 GB · 25 %" over all files of the folder, then
+the checking and "Adding the model") and **Start**. **"Cancel download"** stops it. What that leaves
+depends on where the setup was: while the folder's file list is read, or while the engine is set
+up, nothing of the model had been downloaded; while a file is coming down, the file that is being
+downloaded is deleted. The files that are whole stay in the models folder, and a new press
+continues from them. At the end the page says "Edge0-145B-NVFP4 is added to your models."
+as for a single file; **"Done"** opens the model's page ([model page](model-page.md)), where
+Start and Load are, and "Back to results" returns to the list. If another model runs, the Start
+row says "Not started: another model is running". A setup that fails after the model was added
+(the start) says "The model was added but not started". Closing the panel does not stop the setup,
+and opening the Hugging Face tab again shows the setup that runs, with its progress and its
+cancel, even while it is only reading the folder's file list; while another folder's setup runs,
+this page says "Another setup is running."
+
+Where something is wrong the app says so before anything is downloaded, under "The folder was not
+set up":
+
+- "The repository changed on Hugging Face since it was listed. Search again, then start the
+  download."
+- "Edge0 as this app sets it up does not run this model (…). Nothing was downloaded." (the model
+  list is the one of the Edge0 version the app installs, not of one that may be installed already)
+- "… cannot be written: …" for a file name the app cannot write as a file, and (on Windows) "A file
+  of the folder would have a path of … characters, and Windows opens at most …": put the models
+  folder higher in the filesystem, then start again.
+- "… cannot be checked: Hugging Face publishes no SHA-256 for it. Nothing was downloaded."
+- "… did not arrive as Hugging Face lists it. Nothing was written. A damaged download or a file
+  that changed on Hugging Face can cause this; try again later."
+- "Not enough disk space: … still to download, … free."
+
+A folder that is already on this PC is added without any download with **"Add model"**, **"On this
+PC"**, "Choose folder".
 
 ## A model file you already have
 
@@ -73,7 +146,7 @@ GGUF, is empty or is incomplete is refused with a sentence that says which.
 | llama.cpp | Any GGUF file (also split into parts). The safe choice for your own files. |
 | PolyStrata | A single GGUF file (split parts allowed) of a MoE model; the app prepares the tokenizer folder the engine needs. |
 | Strata | A GGUF file of a Qwen3.8 Flash Next model (the original, Swift 1.5, the Coder, Unsloth's files; split parts allowed). Strata needs a pack prepared from it: the app writes it when the file is added (seconds for the GSQ-RCO files, minutes for others) and chooses the settings for this PC. Other models, Qwen3.6-35B-A3B included, are refused with the reason; choose llama.cpp for them. |
-| Edge0 | The released Edge0 model folder, as provided. A folder on Hugging Face is not downloaded from the Hugging Face tab (see above). |
+| Edge0 | The released Edge0 model folder, as provided. The Hugging Face tab downloads and sets up such a folder (see above). |
 | NInfer | A `.ninfer` file of format version 3. |
 | vLLM | A model folder as Hugging Face publishes it: `config.json` and the tokenizer beside the `.safetensors` files. |
 | FreeToken | A model folder in the format FreeToken reads. |

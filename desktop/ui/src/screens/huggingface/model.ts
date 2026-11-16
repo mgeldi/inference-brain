@@ -7,7 +7,7 @@
 // rule and the size rules are the library's (`src/product/service/hf/`) and it enforces them again
 // whatever the window does; the window only says them first, in words, and does not offer a
 // download it knows will be refused.
-import type { HubFile, ModelFolder, RepoHit, SearchHits } from '../../api/huggingface';
+import type { FolderFit, HubFile, ModelFolder, RepoHit, SearchHits } from '../../api/huggingface';
 import type { DownloadAdd, JobSnapshot, ModelDraft, RuntimeRegistration } from '../../api';
 import type { MessageKey } from '../../i18n';
 import { DEFAULT_CONTEXT, draftOf, nameFrom, runtimeFor, type FormatSupport } from '../models/addModel';
@@ -361,11 +361,15 @@ export type FitKind =
   | 'unread'
   /** The hub files it under a task that is not text (speech, embeddings): nothing here serves it. */
   | 'unsupported'
-  /** A model folder whose shipped setup entry places it on this PC (its own figures, no file's size). */
+  /** A model folder whose shipped setup entry places it on this PC (its own figures, measured, no file's size). */
   | 'folderYes'
   /** A model folder whose shipped setup entry does not place it on this PC. */
   | 'folderNo'
-  /** A model folder no verdict is made for: no shipped entry sets it up, or the PC states no memory. */
+  /** A model folder the rule of the memory check, worked out from the listing's file sizes, places on this PC (not measured). */
+  | 'folderLikely'
+  /** A model folder the same rule does not place on this PC. */
+  | 'folderUnlikely'
+  /** A model folder no verdict is made for: the PC states no memory to judge by. */
   | 'folderUnknown';
 
 export interface RepoFit {
@@ -407,19 +411,29 @@ export function repoFit(repo: RepoHit, gpuGb: number | null, ramGb: number | nul
 }
 
 /**
+ * The verdict of a folder as the search states it: whether it runs on this PC, and whether that is the
+ * shipped entry's own figure (`measured`) or the rule of the memory check worked out from the listing
+ * (`estimated`). An answer without `fit` (an older shell) has the shipped entry's own `setup.runs`.
+ */
+export function folderVerdictOf(folder: ModelFolder): FolderFit {
+  return folder.fit ?? { runs: folder.setup?.runs ?? null, basis: folder.setup === null ? 'estimated' : 'measured' };
+}
+
+/**
  * A model folder has no quant to choose and no file whose size could be set against the card, so no
- * verdict is made from sizes. Where a shipped setup entry sets this very repository up, its own figures
- * (the library judged them on this PC) are the verdict; anywhere else there is none.
+ * verdict is made from one file's size: the verdict is the library's, measured where a shipped setup
+ * entry sets this very repository up and estimated from the folder's file sizes anywhere else.
  */
 function folderFit(folder: ModelFolder): RepoFit {
-  const runs = folder.setup?.runs ?? null;
-  const kind = runs === null ? 'folderUnknown' : runs ? 'folderYes' : 'folderNo';
+  const { runs, basis } = folderVerdictOf(folder);
+  const kind: FitKind =
+    runs === null ? 'folderUnknown' : basis === 'measured' ? (runs ? 'folderYes' : 'folderNo') : runs ? 'folderLikely' : 'folderUnlikely';
   return { kind, gpuGb: 0, ramGb: 0, doesNotFit: runs === false, file: null };
 }
 
 /** Whether a result draws the fit bar: a model folder has no bar, which would compare one file. */
 export function showsBar(fit: RepoFit): boolean {
-  return fit.kind !== 'folderYes' && fit.kind !== 'folderNo' && fit.kind !== 'folderUnknown';
+  return !fit.kind.startsWith('folder');
 }
 
 /** The system memory in GB from what the dashboard or the hardware probe reports; `null` when neither does. */

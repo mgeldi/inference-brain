@@ -36,8 +36,9 @@ use inference_brain::desktop::{
 use inference_brain::product::recipes::tuning::{self, AutoFit, RecipeView};
 use inference_brain::product::{
     BuildHealth, CatalogDocument, CatalogState, EngineBuildFact, EngineFacts, EngineRanking,
-    Expects, HardwareInventory, LocateError, LocatedRuntime, PairRecommendation, PairSetupRequest,
-    Picked, ProductAction, ProductPaths, ProductSnapshot, RuntimeCandidate, Verification,
+    Expects, FolderSetupRequest, HardwareInventory, LocateError, LocatedRuntime,
+    PairRecommendation, PairSetupRequest, Picked, ProductAction, ProductPaths, ProductSnapshot,
+    RuntimeCandidate, Verification,
 };
 
 use super::{AppInfo, Bridge, COMMANDS, ShellError, handlers};
@@ -55,7 +56,7 @@ const PATIENCE: Duration = Duration::from_secs(30);
 /// A token value no command may carry anywhere but through `token_reveal`.
 const CANARY: &str = "ib_test_canary_0f1e2d3c4b5a";
 /// The commands of the shell task, in the order the shell registers them.
-const DOCUMENTED: [&str; 40] = [
+const DOCUMENTED: [&str; 41] = [
     "app_info",
     "dashboard",
     "telemetry_history",
@@ -75,6 +76,7 @@ const DOCUMENTED: [&str; 40] = [
     "recipes_list",
     "recipes_fit",
     "setup_pair",
+    "setup_model_folder",
     "engine_facts",
     "engine_offers_set",
     "token_copy",
@@ -608,6 +610,11 @@ impl Bridge for Fake {
         Ok(format!("setup-{}-{}", request.id, request.context))
     }
 
+    fn setup_model_folder(&self, request: FolderSetupRequest) -> Result<String, ShellError> {
+        self.asked("setup_model_folder");
+        Ok(format!("folder-{}-{}", request.repo, request.revision))
+    }
+
     fn engine_facts(&self) -> Result<EngineFacts, ShellError> {
         self.asked("engine_facts");
         Ok(the_facts())
@@ -814,6 +821,9 @@ fn every_call(app: &App<MockRuntime>) -> Vec<(String, Value)> {
                 "setup_pair" => {
                     json!({ "request": { "id": "wired", "context": 8192, "placement": "card" } })
                 }
+                "setup_model_folder" => json!({
+                    "request": { "repo": "Edge0/Edge0-145B-NVFP4", "revision": REVISION }
+                }),
                 "engine_offers_set" => json!({ "enabled": true }),
                 "prefs_set" => json!({ "prefs": prefs() }),
                 "port_taken" => json!({ "port": 8083, "address": "127.0.0.1" }),
@@ -1373,6 +1383,48 @@ fn the_recommended_setup_takes_the_request_as_the_window_sends_it_and_answers_th
         json!({ "request": { "id": "wired", "context": -1, "placement": "card" } }),
     ] {
         let refused = call(&app, "setup_pair", body.clone());
+        assert!(
+            refused.to_string().contains("request") || refused.to_string().contains("invalid"),
+            "{body}: {refused}"
+        );
+    }
+    assert!(
+        calls.try_iter().next().is_none(),
+        "none of them reached the core"
+    );
+}
+
+/// A commit id of a listing, as the tab sends it back.
+const REVISION: &str = "0123456789abcdef0123456789abcdef01234567";
+
+#[test]
+fn the_setup_of_a_model_folder_takes_the_repository_and_the_commit_and_answers_the_job() {
+    let (fake, calls, _events, _pasted) = Fake::new();
+    let app = mock_app(fake as Arc<dyn Bridge>);
+
+    let job = call(
+        &app,
+        "setup_model_folder",
+        json!({ "request": { "repo": "Edge0/Edge0-145B-NVFP4", "revision": REVISION } }),
+    );
+    assert_eq!(
+        job,
+        json!(format!("folder-Edge0/Edge0-145B-NVFP4-{REVISION}"))
+    );
+    assert_eq!(
+        calls.try_iter().collect::<Vec<_>>(),
+        ["setup_model_folder"],
+        "one command, one call"
+    );
+
+    // a request that is no request, and one without its commit, are refused at the edge
+    for body in [
+        json!({}),
+        json!({ "request": { "repo": "Edge0/Edge0-145B-NVFP4" } }),
+        json!({ "request": { "revision": REVISION } }),
+        json!({ "request": { "repo": 7, "revision": REVISION } }),
+    ] {
+        let refused = call(&app, "setup_model_folder", body.clone());
         assert!(
             refused.to_string().contains("request") || refused.to_string().contains("invalid"),
             "{body}: {refused}"

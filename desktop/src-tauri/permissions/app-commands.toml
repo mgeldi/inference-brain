@@ -39,6 +39,7 @@ permissions = [
   "allow-recipes-list",
   "allow-recipes-fit",
   "allow-setup-pair",
+  "allow-setup-model-folder",
   "allow-engine-facts",
   "allow-engine-offers-set",
   "allow-token-copy",
@@ -156,6 +157,11 @@ commands.allow = ["recipes_fit"]
 identifier = "allow-setup-pair"
 description = "Lets the main window start the recommended setup of a model and an engine pair: the shell installs the engine, downloads the model and starts it, one part after the other, through the same doors as the window's own actions, as one job whose progress the product snapshot carries. The engine comes from the verified recipe, the model from the hub's checked file, and nothing is started under a model that already runs. One setup runs at a time."
 commands.allow = ["setup_pair"]
+
+[[permission]]
+identifier = "allow-setup-model-folder"
+description = "Lets the main window start the setup of a model folder the Hugging Face tab listed: the shell reads the repository's listing again, refuses a commit that moved, checks every file against the SHA-256 the hub publishes (a small file the hub keeps in git against its git object id, which gives its SHA-256), installs the engine from the verified recipe when it is missing, downloads the folder, adds the model and starts it, as one job whose progress the product snapshot carries. One setup runs at a time."
+commands.allow = ["setup_model_folder"]
 
 [[permission]]
 identifier = "allow-engine-facts"

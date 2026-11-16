@@ -3,7 +3,10 @@
 //!
 //! The chain is a composition of the service's own actions, so its job is a job of the store like
 //! any other, with a thread of its own: [`ProductService::start_pair_setup`] makes the job, starts
-//! the thread and settles the job the way `dispatch_pinned` settles an action's. One chain runs at a time:
+//! the thread and settles the job the way `dispatch_pinned` settles an action's. A model folder of
+//! the Hugging Face tab starts through the same gate and thread (`start_setup`; `service::folder_setup`):
+//! the thread first asks what to set up, which for a folder is the plan read from the hub in the job.
+//! One chain runs at a time:
 //! a second request while the job of the first has not settled is refused (`SetupError::AlreadyRunning`),
 //! whichever front end asks. The thread ends
 //! when the chain's last part settles, or when it is cancelled (`cancel_job` sets the flag the chain
@@ -17,11 +20,19 @@ use crate::product::archive::ToolLog;
 use crate::product::jobs::JobHandle;
 use crate::product::pairs::{
     PairSetupRequest, Resolved, SetupDoor, SetupError, engines_of, run_setup, validate_setup,
+    with_left_out,
 };
 use crate::product::types::{JobId, JobSnapshot, JobStage, JobStatus, ModelDraft};
 use crate::sync::LockExt;
 use std::path::PathBuf;
 use std::sync::Arc;
+
+/// What a setup runs: the candidate, and the files of its repository the download leaves out (a
+/// model folder's; empty for a pair).
+pub(super) struct Settled {
+    pub(super) resolved: Resolved,
+    pub(super) left_out: Vec<String>,
+}
 
 /// A driver job that is failed if its thread ends without settling it (a panic in the chain), so that the
 /// job does not stay running for ever, which would shut the gate of `start_pair_setup` until the app
@@ -94,6 +105,26 @@ impl ProductService {
         door: Arc<dyn SetupDoor>,
         resolved: Resolved,
     ) -> Result<JobId, ProductError> {
+        let label = format!("Set up {} with {}", resolved.label(), resolved.engine());
+        self.start_setup(door, &label, move |_, _| {
+            Ok(Settled {
+                resolved,
+                left_out: Vec::new(),
+            })
+        })
+    }
+
+    /// Starts a setup under the one-at-a-time gate: a job named `label`, and a thread that first
+    /// asks `resolve` what to set up (a pair is known already; a model folder is read from the hub
+    /// there, in the job, so that the window sees it run) and then runs the chain over `door`.
+    pub(super) fn start_setup(
+        &self,
+        door: Arc<dyn SetupDoor>,
+        label: &str,
+        resolve: impl FnOnce(&JobHandle, Option<&ToolLog>) -> Result<Settled, ProductError>
+        + Send
+        + 'static,
+    ) -> Result<JobId, ProductError> {
         let mut running = self.inner.pair_setup.lock_recover();
         let busy = running
             .as_deref()
@@ -102,8 +133,10 @@ impl ProductService {
         if busy {
             return Err(SetupError::AlreadyRunning.into());
         }
-        let label = format!("Set up {} with {}", resolved.label(), resolved.engine());
-        let handle = self.inner.jobs.create(label.clone(), self.job_log(&label));
+        let handle = self
+            .inner
+            .jobs
+            .create(label.to_owned(), self.job_log(label));
         let id = handle.id().to_owned();
         let spare = handle.clone();
         let service = self.clone();
@@ -111,24 +144,7 @@ impl ProductService {
         // (the job's flag). A chain that panics fails its job (`Unsettled`), so the gate above opens again.
         let spawned = std::thread::Builder::new()
             .name("ib-pair-setup".into())
-            .spawn(move || {
-                let unsettled = Unsettled::of(&handle);
-                handle.running(JobStage::Preflight, "Preparing the setup");
-                // The sub-jobs keep their own logs; this one is the setup's, created so that the path
-                // the job names exists, and it says why the setup failed: the window's failure
-                // sentence sends the person to the logs.
-                // best effort: a setup without a log still runs
-                let log = ToolLog::open(&handle).ok();
-                if let Some(log) = &log {
-                    log.note("Setup started");
-                }
-                let result = run_setup(door.as_ref(), &resolved, &handle);
-                if let (Some(log), Err(error)) = (&log, &result) {
-                    log.note(&format!("Setup failed: {error}"));
-                }
-                unsettled.settled();
-                service.settle(&handle, result);
-            });
+            .spawn(move || service.drive_setup(door.as_ref(), &handle, resolve));
         if let Err(error) = spawned {
             let error = ProductError::StartOperation(error);
             // a job whose thread could not be started must not stay queued for ever
@@ -137,6 +153,34 @@ impl ProductService {
         }
         *running = Some(id.clone());
         Ok(id)
+    }
+
+    /// The thread of a setup: the job's log, what to set up, the chain, and the end of the job.
+    fn drive_setup(
+        &self,
+        door: &dyn SetupDoor,
+        handle: &JobHandle,
+        resolve: impl FnOnce(&JobHandle, Option<&ToolLog>) -> Result<Settled, ProductError>,
+    ) {
+        let unsettled = Unsettled::of(handle);
+        handle.running(JobStage::Preflight, "Preparing the setup");
+        // The sub-jobs keep their own logs; this one is the setup's, created so that the path
+        // the job names exists, and it says why the setup failed: the window's failure
+        // sentence sends the person to the logs.
+        // best effort: a setup without a log still runs
+        let log = ToolLog::open(handle).ok();
+        if let Some(log) = &log {
+            log.note("Setup started");
+        }
+        let result = resolve(handle, log.as_ref()).and_then(|setting| {
+            let ran = run_setup(door, &setting.resolved, handle);
+            with_left_out(ran, setting.left_out)
+        });
+        if let (Some(log), Err(error)) = (&log, &result) {
+            log.note(&format!("Setup failed: {error}"));
+        }
+        unsettled.settled();
+        self.settle(handle, result);
     }
 
     /// The log file of a job labelled `label`.

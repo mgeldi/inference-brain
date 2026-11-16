@@ -70,8 +70,8 @@ function Idle() {
   const { t } = useI18n();
   return (
     <InlineEmpty className="min-h-[96px] content-center gap-1">
-      <span>{t('hf.idle.title')}</span>
-      <span className="text-xs">{t('hf.idle.body')}</span>
+      <span className="block">{t('hf.idle.title')}</span>
+      <span className="mt-1 block text-xs">{t('hf.idle.body')}</span>
     </InlineEmpty>
   );
 }

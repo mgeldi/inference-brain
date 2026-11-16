@@ -6,6 +6,7 @@ import type { Verdict } from '../models/words';
 import { bytesText as modelBytesText } from '../models/words';
 import { SPACE, MIDDLE_DOT } from '../../lib/symbols';
 import { engineLabel } from '../engines/words';
+import { FOLDER_BLOCK_KEY, FOLDER_REFUSAL_KEY, type FolderBlock, type FolderOffer, type FolderRefusal } from './folder';
 import type { RepoFit } from './model';
 import { quantOf } from './model';
 
@@ -18,9 +19,14 @@ export function compact(i18n: I18n, value: number): string {
   return new Intl.NumberFormat(i18n.locale, { notation: 'compact', maximumFractionDigits: 1 }).format(value);
 }
 
+/** The name of the repository `id` (`owner/name`) without its owner. */
+export function nameOfRepo(id: string): string {
+  return id.split('/').slice(1).join('/') || id;
+}
+
 /** The repository's name without its owner. */
 export function nameOf(repo: RepoHit): string {
-  return repo.repo.split('/').slice(1).join('/') || repo.repo;
+  return nameOfRepo(repo.repo);
 }
 
 /** The repository's owner. */
@@ -61,6 +67,10 @@ export function fitVerdict(fit: RepoFit, i18n: I18n): Verdict {
       return { tone: 'good', label: i18n.t('hf.fit.folderYes'), detail: i18n.t('hf.fit.folderCheck') };
     case 'folderNo':
       return { tone: 'no', label: i18n.t('hf.fit.none'), detail: i18n.t('hf.fit.folderCheck') };
+    case 'folderLikely':
+      return { tone: 'good', label: i18n.t('hf.fit.folderLikely'), detail: i18n.t('hf.fit.folderEstimated') };
+    case 'folderUnlikely':
+      return { tone: 'no', label: i18n.t('hf.fit.folderUnlikely'), detail: i18n.t('hf.fit.folderEstimated') };
     case 'folderUnknown':
       return { tone: 'idle', label: i18n.t('hf.fit.unknown') };
   }
@@ -99,9 +109,35 @@ export function folderTag(folder: ModelFolder, i18n: I18n): string {
   return i18n.t('hf.folder.tag', { engine: engineLabel(i18n, folder.engine) });
 }
 
-/** The sentence that says how a model folder is added, with the shipped setup entry where there is one. */
-export function folderHow(folder: ModelFolder, i18n: I18n): string {
-  const engine = engineLabel(i18n, folder.engine);
-  const label = folder.setup?.label ?? '';
-  return label === '' ? i18n.t('hf.folder.noSetup', { engine }) : i18n.t('hf.folder.withSetup', { engine, label });
+/** The commit as a person reads it aloud: the first seven digits, as git shortens it. */
+export function commitText(revision: string): string {
+  return revision.slice(0, 7);
+}
+
+/** The words of what stops the setup of a folder, with the figures they name. */
+export function folderBlockWords(block: FolderBlock, offer: FolderOffer, i18n: I18n, engine: string): string {
+  const need = bytesText(offer.remaining, i18n);
+  const free = bytesText(offer.free ?? 0, i18n);
+  return i18n.dynamic(FOLDER_BLOCK_KEY[block], { engine, file: offer.file, need, free });
+}
+
+/** The words of a refusal of the plan, with the file, the model name or the sizes it is about. */
+export function folderRefusalWords(refusal: FolderRefusal, i18n: I18n, engine: string): string {
+  const key = FOLDER_REFUSAL_KEY[refusal.kind];
+  switch (refusal.kind) {
+    case 'revisionMoved':
+    case 'noCommit':
+      return i18n.dynamic(key, { engine });
+    case 'incomplete':
+    case 'unverifiable':
+    case 'mismatch':
+      return i18n.dynamic(key, { engine, file: refusal.file });
+    case 'modelUnknown':
+    case 'unsafeName':
+      return i18n.dynamic(key, { engine, name: refusal.name });
+    case 'pathTooLong':
+      return i18n.dynamic(key, { chars: refusal.chars, limit: refusal.limit });
+    case 'noRoom':
+      return i18n.dynamic(key, { need: bytesText(refusal.need, i18n), free: bytesText(refusal.free, i18n) });
+  }
 }

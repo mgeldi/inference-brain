@@ -104,7 +104,7 @@ export function WorkspaceMenu() {
       void api.shell.quit();
       return;
     }
-    store.dispatch({ kind: 'quit-ask', label: running.setup.label, downloadedBytes: running.downloaded_bytes, totalBytes: running.total_bytes });
+    store.dispatch({ kind: 'quit-ask', label: running.name, downloadedBytes: running.job.downloaded_bytes, totalBytes: running.job.total_bytes });
   };
   if (prefs === null) return null;
   const setPrefs = (change: Partial<UiPrefs>): void => {

@@ -57,6 +57,7 @@ const COMMAND = {
   recipesList: 'recipes_list',
   recipesFit: 'recipes_fit',
   setupPair: 'setup_pair',
+  setupModelFolder: 'setup_model_folder',
   engineFacts: 'engine_facts',
   engineOffersSet: 'engine_offers_set',
   prefsGet: 'prefs_get',
@@ -314,6 +315,9 @@ export function createTauriApi(): IbApi {
     pairs: {
       async setUp(request) {
         return read(z.string(), await call(COMMAND.setupPair, { request }), 'the setup');
+      },
+      async setUpFolder(request) {
+        return read(z.string(), await call(COMMAND.setupModelFolder, { request }), 'the setup of the folder');
       },
     },
     async pickPath(kind, options) {

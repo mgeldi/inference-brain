@@ -223,7 +223,7 @@ fn resident_parts(
 }
 
 /// The machine as the fit judges it: the card emptied less its reserve, and the system memory.
-fn memory_of(card_mib: u64, ram_mib: Option<u64>) -> MemoryFacts {
+pub(super) fn memory_of(card_mib: u64, ram_mib: Option<u64>) -> MemoryFacts {
     MemoryFacts::of(&MemoryReading {
         total_mib: Some(card_mib),
         free_mib: Some(card_mib.saturating_sub(card_reserve(card_mib))),
@@ -346,7 +346,7 @@ fn with_experts(
 }
 
 /// Whether a machine with a card of `card` MiB and `ram` MiB of system memory reaches `floor`.
-fn meets(floor: CandidateFloor, card: u64, ram: u64) -> bool {
+pub(super) fn meets(floor: CandidateFloor, card: u64, ram: u64) -> bool {
     ram >= floor.ram_mib && card.saturating_add(ram) >= floor.memory_mib
 }
 

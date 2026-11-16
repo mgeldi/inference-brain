@@ -723,6 +723,9 @@ impl ProductError {
             | Self::ModelFolderHoldsGguf { .. }
             | Self::ModelFileGone { .. }
             | Self::HuggingFace(HfError::TargetExists { .. }) => self.model_file_result(),
+            // The refusals of a model folder download (`hf::folder_plan`): the code and the facts the
+            // window words them with.
+            Self::HuggingFace(error) => error.folder_result().or_else(|| self.fault_result()),
             Self::MoveOntoItself { .. } => Some(serde_json::json!({"error_code": "same_runtime"})),
             Self::ConfiguredFilesProtected { .. } => {
                 Some(serde_json::json!({"error_code": "configured_files"}))

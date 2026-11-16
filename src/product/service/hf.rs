@@ -5,7 +5,10 @@
 //!
 //! Only three things are called from outside `service`: `search_models` and `download_model` (the
 //! two `ProductAction`s) and `download_model`'s helper `RepoFiles::list`, which both of them
-//! consult. Start at `search::search_models` and `download::download_model`; the plumbing every hub
+//! consult; the plan of a model folder (`folder_plan::plan`) is the service's own, made in the job
+//! of the folder setup (`service::folder_setup`) and followed by the setup chain, which downloads
+//! each file through `download_model`. Start at `search::search_models` and
+//! `download::download_model`; the plumbing every hub
 //! call shares — where a request may go, the token door, the redirect rule, the words of a refusal
 //! — is here, in `Hub`.
 //!
@@ -58,6 +61,9 @@ pub(super) mod discard;
 pub(super) mod download;
 mod error;
 pub(super) mod files;
+mod folder_disk;
+pub(super) mod folder_plan;
+mod git_blob;
 mod model_folder;
 pub(super) mod projector;
 mod publish;
@@ -470,6 +476,21 @@ impl Hub {
         self.get(url, &[], range)
     }
 
+    /// The whole body of a small file at `url`, at most `limit` bytes of it, asked again when the
+    /// connection fails before an answer (as a listing is). The caller says what a longer body
+    /// means: [`HfError::AnswerTooLarge`] is the only answer to one.
+    pub(super) fn body_within(&self, url: &reqwest::Url, limit: u64) -> Result<Vec<u8>, HfError> {
+        asked_again(
+            API_ATTEMPTS,
+            self.endpoint.retry_pause,
+            || self.cancelled(),
+            || {
+                let response = self.get(url, &[], None)?;
+                self.read_limited(url, response, limit)
+            },
+        )
+    }
+
     /// The request, and every hop of it, until a success answer.
     fn get(
         &self,
@@ -606,25 +627,33 @@ impl Hub {
         url: &reqwest::Url,
         response: reqwest::blocking::Response,
     ) -> Result<Vec<u8>, HfError> {
+        self.read_limited(url, response, MAX_PAGE_BYTES)
+    }
+
+    /// The body of an answer, within `limit` bytes and [`ANSWER_DEADLINE`].
+    fn read_limited(
+        &self,
+        url: &reqwest::Url,
+        response: reqwest::blocking::Response,
+        limit: u64,
+    ) -> Result<Vec<u8>, HfError> {
         let unreachable = |detail: String| HfError::Unreachable {
             host: url.host_str().unwrap_or("the hub").to_owned(),
             detail,
         };
         let started = std::time::Instant::now();
         let expired = || started.elapsed() > ANSWER_DEADLINE;
-        answer::read_answer(response, MAX_PAGE_BYTES, expired, || self.cancelled()).map_err(
-            |stopped| match stopped {
-                answer::Stopped::TooLarge => HfError::AnswerTooLarge {
-                    limit: MAX_PAGE_BYTES,
-                },
+        answer::read_answer(response, limit, expired, || self.cancelled()).map_err(|stopped| {
+            match stopped {
+                answer::Stopped::TooLarge => HfError::AnswerTooLarge { limit },
                 answer::Stopped::Cancelled => HfError::Cancelled(Cancelled),
                 answer::Stopped::TooSlow => unreachable(format!(
                     "the answer did not end within {} seconds",
                     ANSWER_DEADLINE.as_secs()
                 )),
                 answer::Stopped::Failed(kind) => unreachable(format!("reading the answer: {kind}")),
-            },
-        )
+            }
+        })
     }
 }
 
@@ -750,8 +779,20 @@ mod download_tests;
 mod fake_hub_tests;
 #[cfg(all(test, unix))]
 mod files_tests;
+#[cfg(test)]
+mod folder_disk_tests;
+#[cfg(all(test, unix))]
+mod folder_plan_hub_tests;
+#[cfg(test)]
+mod folder_plan_tests;
+#[cfg(all(test, unix))]
+mod folder_setup_tests;
+#[cfg(test)]
+mod folder_synthetic_tests;
 #[cfg(all(test, unix))]
 mod found_tests;
+#[cfg(test)]
+mod git_blob_tests;
 #[cfg(all(test, unix))]
 mod hub_tests;
 #[cfg(all(test, unix))]
@@ -760,8 +801,12 @@ mod listing_tests;
 mod logic_tests;
 #[cfg(all(test, unix))]
 mod model_folder_search_tests;
+#[cfg(all(test, unix))]
+mod model_folder_search_wire_tests;
 #[cfg(test)]
 mod model_folder_tests;
+#[cfg(test)]
+mod model_folder_wire_tests;
 #[cfg(all(test, unix))]
 mod register_thinking_tests;
 #[cfg(all(test, unix))]

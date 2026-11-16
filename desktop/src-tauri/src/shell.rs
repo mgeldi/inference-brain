@@ -37,8 +37,8 @@ use inference_brain::desktop::{
 };
 use inference_brain::product::recipes::tuning::{AutoFit, RecipeView};
 use inference_brain::product::{
-    ControlAction, EngineFacts, JobSnapshot, LocatedRuntime, PairSetupRequest, ProbeHold,
-    ProductAction, ProductSnapshot, locate_runtime,
+    ControlAction, EngineFacts, FolderSetupRequest, JobSnapshot, LocatedRuntime, PairSetupRequest,
+    ProbeHold, ProductAction, ProductSnapshot, locate_runtime,
 };
 use serde_json::Value;
 
@@ -725,6 +725,10 @@ impl Bridge for Shell {
 
     fn setup_pair(&self, request: PairSetupRequest) -> Result<String, ShellError> {
         Ok(self.core()?.set_up_pair(&request)?)
+    }
+
+    fn setup_model_folder(&self, request: FolderSetupRequest) -> Result<String, ShellError> {
+        Ok(self.core()?.set_up_model_folder(&request)?)
     }
 
     fn engine_facts(&self) -> Result<EngineFacts, ShellError> {

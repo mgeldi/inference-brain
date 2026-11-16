@@ -141,6 +141,18 @@ cannot call a difference. Thinking is the lever that matters for quality; the sa
 measurable difference. Not measured: the NVFP4 folder, the 120B model, context above 131072 in real
 use, concurrent requests and long sessions.
 
+### Edge0 145B NVFP4, added from the Hugging Face tab
+
+Native run, 2026-11-16, same PC (RTX 5090 32 GiB, driver 620.70.06, CUDA Toolkit 13.4, Edge0 `0.2.0`
+built by the installer): the folder `Edge0/Edge0-145B-NVFP4` (20 files, 106 GB on disk) was downloaded
+and added through "Add a model", "Hugging Face", "Download and set up" in the real window on a scratch
+home; every file was verified, the row was added without arguments and the model started. From the
+click to "Ready": about 22 minutes at about 117 MB/s. Through the gateway, 5 answers of 2000 tokens at
+temperature 0: 122.3, 113.2, 118.4, 112.8, 118.1 tokens/s (wall time after the first token), with
+29,061 MiB on the card including about 1.4 GB of desktop. The Q3_K folder decodes 138 tokens/s on the
+same card and settings. Answer quality of the two formats was not compared, and the folder's fit shown
+before the download is an estimate, not a measurement.
+
 ## Engines built from source
 
 The Linux source-build installers for Edge0, PolyStrata and NInfer

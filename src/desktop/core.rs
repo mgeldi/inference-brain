@@ -93,8 +93,9 @@ use crate::app::daemon_child::{DaemonChild, QUIT_TIMEOUT};
 use crate::backends::builds::ProbeHold;
 use crate::product::recipes::tuning::{AutoFit, RecipeView};
 use crate::product::{
-    AutostartIssue, CatalogBinding, ControlAction, EngineFacts, JobId, JobSnapshot, JobStatus,
-    ModelDraft, PairSetupRequest, ProductAction, ProductService, ProductSnapshot, models_dir_of,
+    AutostartIssue, CatalogBinding, ControlAction, EngineFacts, FolderSetupRequest, JobId,
+    JobSnapshot, JobStatus, ModelDraft, PairSetupRequest, ProductAction, ProductService,
+    ProductSnapshot, models_dir_of,
 };
 use crate::protocol::GUI_POLL_TAG;
 use crate::protocol::client::{ControlClient, READ_TIMEOUT};
@@ -532,6 +533,17 @@ impl DesktopCore {
         request: &PairSetupRequest,
     ) -> Result<JobId, DesktopError> {
         pair_setup::start(self, &self.service, request)
+    }
+
+    /// The setup of a model folder the Hugging Face tab listed: the folder is checked and
+    /// downloaded whole, the engine is installed when it is missing, the row is added and the
+    /// model started, as one job whose progress the window follows. One at a time, with the pair
+    /// setup; see `pair_setup`.
+    pub fn set_up_model_folder(
+        self: &Arc<Self>,
+        request: &FolderSetupRequest,
+    ) -> Result<JobId, DesktopError> {
+        pair_setup::start_folder(self, &self.service, request)
     }
 
     /// A model file the setup found in the models folder, registered as a row that replaces none, behind the

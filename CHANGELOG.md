@@ -117,6 +117,20 @@ each run natively on Windows (RTX 5090, 2026-11-15). llama.cpp `b12359` decoded 
   single GGUF file of it as a quant to download; the open page says to set it up from Models or add it
   from this PC. The licence tag shows its whole text as a tooltip, and a long file name no longer
   pushes the fit verdict out of its line.
+- The Hugging Face tab downloads and sets up an Edge0 model folder whole ("Download and set up"): it
+  reads the listing again at the commit the page showed, checks every file (a large file against the
+  SHA-256 the hub publishes; a small file the hub keeps in git against its length and git object id,
+  which gives the SHA-256 the download is held to), refuses a folder Edge0 would not run before any
+  large file, installs the engine first when it is missing, adds the row and starts it. The same on
+  Linux and Windows (compiled for Windows, not run there yet). The search says before the download
+  whether this PC runs the folder (an estimate, not a measurement, for a folder no shipped entry sets
+  up: the memory check's rule and the shipped entry's measured floor, which counts the engine's own
+  memory), how much is still to download (what an interrupted download staged counts, so it can be
+  continued on a disk with room for the rest) and how much room the disk has. Every file is verified
+  before the model is added; the row records the folder and the repository, not the checksums. Closing
+  the panel does not stop the setup, and the tab follows it again, also while it only reads the file
+  list; a cancel says what it left by where the setup stood. The folder page's button stays in view at the
+  bottom of the panel, and the tab's empty state shows its title above its text.
 
 ### Fixes from build A's native acceptance
 

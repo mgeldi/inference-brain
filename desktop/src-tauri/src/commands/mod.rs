@@ -36,7 +36,8 @@ use inference_brain::desktop::{
 };
 use inference_brain::product::recipes::tuning::{AutoFit, RecipeView};
 use inference_brain::product::{
-    EngineFacts, LocatedRuntime, PairSetupRequest, ProductAction, ProductSnapshot,
+    EngineFacts, FolderSetupRequest, LocatedRuntime, PairSetupRequest, ProductAction,
+    ProductSnapshot,
 };
 
 pub(crate) mod core;
@@ -128,6 +129,10 @@ pub(crate) trait Bridge: Send + Sync {
     /// model and starts it, through the same doors as the window's own actions, as one job whose id
     /// is the answer. The chain runs in the shell, not in the window; one at a time.
     fn setup_pair(&self, request: PairSetupRequest) -> Result<String, ShellError>;
+    /// The setup of a model folder the Hugging Face tab listed: checked, downloaded whole, the
+    /// engine installed when missing, the row added and started, as one job whose id is the answer.
+    /// One at a time, with `setup_pair`.
+    fn setup_model_folder(&self, request: FolderSetupRequest) -> Result<String, ShellError>;
     /// The facts of the Engines screen: how far each registered build is known, whether its program
     /// is there, the tested version of each engine, the guided setup and the opt-in for offers.
     /// It reads files and writes nothing.

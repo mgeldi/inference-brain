@@ -55,7 +55,7 @@ value_length = 128
 dense_bytes = 4
 "#;
 
-fn request() -> PairSetupRequest {
+pub(super) fn request() -> PairSetupRequest {
     PairSetupRequest {
         id: "tiny-model".to_owned(),
         context: 32_768,
@@ -87,7 +87,7 @@ fn progress_of(core: &DesktopCore, id: &JobId) -> SetupProgress {
         .expect("the driver shows its progress")
 }
 
-fn settled(core: &DesktopCore, id: &JobId) -> bool {
+pub(super) fn settled(core: &DesktopCore, id: &JobId) -> bool {
     !matches!(
         job_of(core, id).status,
         JobStatus::Queued | JobStatus::Running
@@ -190,7 +190,7 @@ fn status_without_a_model(catalog: &Path) -> String {
 
 /// A core attached to a daemon that holds every `POST` until the gate opens, with a registered
 /// engine and the candidate with its file: a chain that reaches the start waits there.
-fn core_with_a_held_start(harness: &Harness) -> (Arc<DesktopCore>, FakeDaemon, Gate) {
+pub(super) fn core_with_a_held_start(harness: &Harness) -> (Arc<DesktopCore>, FakeDaemon, Gate) {
     put_the_candidate_and_its_file(harness);
     let gate = Gate::closed();
     let fake = FakeDaemon::serving(

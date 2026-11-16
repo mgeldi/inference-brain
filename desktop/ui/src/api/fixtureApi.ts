@@ -940,7 +940,7 @@ class Fixture implements FixtureApi, FixtureHandle {
 
   /** Made at its first use: it reads the options, which the constructor sets after the fields. */
   private get pairSetup(): PairSetupFixture {
-    this.pairSetupMemo ??= new PairSetupFixture(pairSetupScenario(this.search), this.pairSetupHost(), () => this.rejectIfScripted()?.words ?? null);
+    this.pairSetupMemo ??= new PairSetupFixture(pairSetupScenario(this.search), this.pairSetupHost(), () => this.rejectIfScripted()?.words ?? null, (request) => this.hub.folderSetup(this.product, request));
     return this.pairSetupMemo;
   }
 

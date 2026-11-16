@@ -73,16 +73,61 @@ export const hfDe: Catalog['hf'] = {
     unsupported: 'Kein Chatmodell · wird nicht unterstützt',
     folderYes: 'Ordner passt auf diesen PC',
     folderCheck: 'Der Speicherbedarf, den der Einrichtungseintrag für diesen Ordner angibt, gegen die Grafikkarte und den Arbeitsspeicher dieses PCs. Mit dieser Prüfung bietet die Einrichtung den Eintrag an.',
+    folderLikely: 'Passt voraussichtlich auf diesen PC',
+    folderUnlikely: 'Passt voraussichtlich nicht auf diesen PC',
+    folderEstimated: 'Berechnet aus den Dateigrößen des Ordners nach der Regel der Speicherprüfung beim Start, mit dem eigenen Speicherbedarf der Engine, wie er für das mitgelieferte Modell gemessen wurde (Kontext 131.072 Token). Auf diesem PC nicht gemessen.',
   },
   // Ein Repository, das ein veröffentlichter Modellordner ist (Edge0) und kein Satz von Quants: Es hat
   // keine Datei zum Wählen, die Liste sagt also, was es ist und wie groß es ist, und die geöffnete
-  // Seite, wie es hinzugefügt wird.
+  // Seite, was ihr einziger Knopf tut (den Ordner herunterladen, jede Datei prüfen, die Engine einrichten,
+  // das Modell hinzufügen und starten), was ihn sperrt und wie ein Lauf endete, der nicht durchging.
   folder: {
     tag: '{engine}-Ordner',
     title: 'Modellordner',
     size: { one: '{size} in {count} Datei', other: '{size} in {count} Dateien' },
-    withSetup: 'Das ist ein Modellordner für die Engine {engine}, keine Modelldatei, deshalb wird hier nichts heruntergeladen: bei „{label}“ unter Modelle, Passend für diesen PC, „Einrichten“ drücken oder, wenn der Ordner schon auf diesem PC liegt, mit „Modell hinzufügen“, dann „Auf diesem PC“ hinzufügen.',
-    noSetup: 'Das ist ein Modellordner für die Engine {engine}, keine Modelldatei, deshalb wird hier nichts heruntergeladen: Liegt der Ordner schon auf diesem PC, wird er mit „Modell hinzufügen“, dann „Auf diesem PC“ hinzugefügt.',
+    source: 'Von huggingface.co/{repo}.',
+    here: '{size} davon liegen schon im Modellordner und werden nicht erneut heruntergeladen.',
+    checked: 'Jede Datei wird gegen die Angaben von Hugging Face geprüft (Commit {commit}).',
+    engineHere: '{engine} ist installiert.',
+    // Wo die Engine nicht installiert ist: gesagt nach der Art, wie ihr Installationsplan sie hierher bringt (Bau aus festem Quelltext, Download oder noch nicht bekannt).
+    engineBuild: '{engine} ist noch nicht installiert und wird zuerst eingerichtet (unter Linux aus dem Quelltext gebaut, einige Minuten).',
+    engineDownload: '{engine} ist noch nicht installiert und wird zuerst eingerichtet ({size} werden heruntergeladen).',
+    engineMissing: '{engine} ist noch nicht installiert und wird zuerst eingerichtet.',
+    what: 'Lädt die {files} Dateien des Ordners in Ihren Modellordner, prüft jede einzelne, richtet die Engine {engine} ein, falls sie fehlt, fügt das Modell hinzu und startet es.',
+    button: 'Herunterladen und einrichten ({size})',
+    buttonHere: 'Einrichten',
+    plan: 'Dateiliste des Ordners wird gelesen …',
+    // Was den Knopf sperrt, in den Worten der Seite; die des Plans (eine Absage nach dem Druck) stehen unter `refused`.
+    block: {
+      noCommit: 'Hugging Face nennt für dieses Repository keinen Commit, daher lassen sich die Dateien nicht prüfen.',
+      incomplete: 'Im Ordner fehlt {file}; {engine} braucht diese Datei.',
+      unknown: 'Dieser Ordner lässt sich von hier aus nicht einrichten.',
+      unsupported: '{engine} läuft auf diesem PC nicht, daher lässt sich dieser Ordner hier nicht einrichten.',
+      busy: 'Eine andere Einrichtung läuft. Diese kann starten, wenn sie fertig ist.',
+      unavailable: 'Diese Version der App kann keinen Modellordner einrichten.',
+    },
+    refused: {
+      title: 'Der Ordner wurde nicht eingerichtet',
+      revisionMoved: 'Das Repository hat sich auf Hugging Face geändert, seit es aufgelistet wurde. Suchen Sie erneut und starten Sie den Download dann noch einmal.',
+      modelUnknown: '{engine} kann in der Version, die diese App einrichtet, dieses Modell nicht ausführen ({name}). Es wurde nichts heruntergeladen.',
+      unverifiable: '{file} lässt sich nicht prüfen: Hugging Face veröffentlicht dafür keine SHA-256-Prüfsumme. Es wurde nichts heruntergeladen.',
+      mismatch: '{file} ist nicht so angekommen, wie Hugging Face die Datei auflistet. Es wurde nichts geschrieben. Ursache kann ein beschädigter Download oder eine geänderte Datei sein; versuchen Sie es später erneut.',
+      unsafeName: '{name} lässt sich nicht schreiben: Der Name ist keiner, den diese App als Datei schreiben kann, oder eine andere Datei des Ordners heißt gleich, nur in anderer Groß- und Kleinschreibung. Es wurde nichts heruntergeladen.',
+      pathTooLong: 'Eine Datei des Ordners hätte einen Pfad von {chars} Zeichen, und Windows öffnet höchstens {limit}. Legen Sie den Modellordner weiter oben im Dateisystem ab und starten Sie dann erneut. Es wurde nichts heruntergeladen.',
+      noRoom: 'Nicht genug Speicherplatz: {need} sind noch herunterzuladen, {free} sind frei.',
+    },
+    notStarted: { title: 'Das Modell wurde hinzugefügt, aber nicht gestartet' },
+    run: {
+      cancelNote: 'Beim Abbrechen wird die Datei gelöscht, die gerade heruntergeladen wird. Fertige Dateien bleiben im Modellordner, und ein neuer Start macht von dort aus weiter.',
+    },
+    // Was ein Abbruch hinterlässt, je nachdem, wo die Einrichtung stand: noch nichts geholt (der Plan), der Engine-Schritt, eine Datei im Transfer (nur sie wird gelöscht) oder ein anderer Moment beim Modell.
+    cancelled: {
+      title: 'Einrichtung abgebrochen',
+      plan: 'Es wurde nichts heruntergeladen.',
+      engine: 'Der Engine-Schritt wurde abgebrochen, bevor eine Modelldatei heruntergeladen wurde.',
+      body: 'Die Datei, die gerade heruntergeladen wurde, wurde gelöscht. Fertige Dateien bleiben im Modellordner, und ein neuer Start macht von dort aus weiter.',
+      model: 'Fertige Dateien bleiben im Modellordner, und ein neuer Start macht von dort aus weiter.',
+    },
   },
   bar: {
     none: 'Keine Version zum Vergleichen',

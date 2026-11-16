@@ -63,6 +63,22 @@ pub(crate) const EDGE0_MODEL_FILES: &[&str] = &[
     "tokenizer/merges.txt",
 ];
 
+/// The `model_name` a released folder states in its `model.json` that the pinned engine registers
+/// (edge0-infer 0.2.0, `serve_delegate_registry.cpp`; the 145B and 120B tables of
+/// `edge0-infer/docs/`): `-q3k` is the Q3_K folder, which also needs its per-layer scales
+/// ([`EDGE0_SCALES_SUFFIX`]), `-fp4` the NVFP4 one. A folder that names another model is one the
+/// engine does not run, and a download of it is refused before any large file.
+pub(crate) const EDGE0_MODEL_NAMES: &[&str] = &[
+    "edge0-145b-q3k",
+    "edge0-145b-fp4",
+    "edge0-120b-q3k",
+    "edge0-120b-fp4",
+];
+
+/// The ending of a `model_name` that states the Q3_K release: only such a folder lists and requires
+/// `scales/*.f32` (`edge0-infer inspect`).
+pub(crate) const EDGE0_SCALES_SUFFIX: &str = "-q3k";
+
 /// The files of an edge0-strata directory the launch contract names (`edge0-strata/EDGE0.md`,
 /// "Launch contract with edge0-infer"): the contract version and the server it starts.
 pub(crate) const EDGE0_STRATA_FILES: &[&str] = &["edge0/CONTRACT", "serve/server.py"];

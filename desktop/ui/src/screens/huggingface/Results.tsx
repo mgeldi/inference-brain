@@ -143,8 +143,8 @@ export function Results({ query, returnTo, repos, gpuGb, ramGb = null, markGb, o
   if (repos.length === 0) {
     return (
       <InlineEmpty className={cn('min-h-[120px] content-center gap-1', className)}>
-        <span>{t('hf.none.title', { query })}</span>
-        <span className="text-xs">{t('hf.none.body')}</span>
+        <span className="block">{t('hf.none.title', { query })}</span>
+        <span className="mt-1 block text-xs">{t('hf.none.body')}</span>
       </InlineEmpty>
     );
   }

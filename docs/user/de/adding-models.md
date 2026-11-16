@@ -41,19 +41,99 @@ Ist die gewählte Version größer als die Grafikkarte, warnt die App und fragt 
 herunterladen“). Das Modell läuft dann nur mit einem Teil im Arbeitsspeicher, langsamer, oder gar
 nicht.
 
+### Ein ganzer Modellordner (Edge0)
+
 Ein Repository, das ein ganzer Modellordner für die Engine Edge0 ist (er enthält `model.json`,
-`experts.bin` und zwei GGUF-Dateien unter rund siebzig Dateien), ist kein Satz von Versionen. Sein
-Treffer trägt das Etikett **„Edge0-Ordner“** und die Größe des ganzen Ordners („98,1 GB in 68
-Dateien“); er hat kein Etikett „Bilder“, keinen Balken und keine Version zum Wählen, und es wird
-hier nichts davon heruntergeladen, weil keine einzelne Datei des Ordners ein Modell ist. Die
-geöffnete Seite sagt, wie er hinzukommt: **„Einrichten“** bei **„Edge0 145B Q3_K“** unter Modelle,
-„Passend für diesen PC“ drücken (der einzige Edge0-Ordner mit einem Einrichtungseintrag) oder einen
-Ordner, der schon auf diesem PC liegt, mit **„Modell hinzufügen“**, **„Auf diesem PC“**, „Ordner
-wählen“ hinzufügen. Das Urteil neben der Größe ist das des Einrichtungseintrags („Ordner passt auf
-diesen PC“ oder „Zu groß für diesen PC“) und „Passform unbekannt“ bei einem Ordner, den kein Eintrag
-einrichtet. Hugging Face hält die kleinen Dateien eines solchen Ordners in Git und veröffentlicht
-dafür keine Prüfsumme; deshalb lädt diese App keinen Ordner herunter, dessen Dateien sie nicht
-prüfen kann.
+`experts.bin` und zwei GGUF-Dateien unter vielen weiteren Dateien), ist kein Satz von Versionen.
+Sein Treffer trägt das Etikett **„Edge0-Ordner“** und die Größe des ganzen Ordners („105 GB in 20
+Dateien“); er hat kein Etikett „Bilder“, keinen Balken und keine Version zum Wählen. Das Urteil
+neben der Größe ist „Ordner passt auf diesen PC“ oder „Zu groß für diesen PC“, wo ein
+Einrichtungseintrag der App den Speicherbedarf genau dieses Ordners nennt (eine Messung), und
+**„Passt voraussichtlich auf diesen PC“** oder **„Passt voraussichtlich nicht auf diesen PC“** bei
+jedem anderen Ordner: Die App hat es aus den Dateigrößen des Ordners nach der Regel der
+Speicherprüfung beim Start berechnet, mit dem eigenen Speicherbedarf der Engine, wie er für das
+mitgelieferte Modell gemessen wurde (Kontext 131.072 Token); auf diesem PC ist es nicht gemessen.
+„Passform unbekannt“ bleibt für einen PC, dessen Speicher die App nicht lesen kann.
+
+Die geöffnete Seite hat **einen Knopf**, **„Herunterladen und einrichten (105 GB)“**, und sagt
+darüber, was er tut:
+
+- woher der Ordner kommt („Von huggingface.co/Edge0/Edge0-145B-NVFP4.“), die Größe in Dateien und
+  die Passform;
+- die Engine: „Edge0 ist installiert.“; sonst, wie sie auf diesen PC kommt: „Edge0 ist noch nicht
+  installiert und wird zuerst eingerichtet (unter Linux aus dem Quelltext gebaut, einige
+  Minuten).“, wo die App sie aus festem Quelltext baut (Linux), „Edge0 ist noch nicht installiert
+  und wird zuerst eingerichtet (30,0 MB werden heruntergeladen).“, wo sie ein geprüftes Archiv
+  herunterlädt (Windows), und nur „Edge0 ist noch nicht installiert und wird zuerst
+  eingerichtet.“ für den Moment, bevor die App ihren Installationsplan gelesen hat;
+- wie jede Datei geprüft wird: „Jede Datei wird gegen die Angaben von Hugging Face geprüft (Commit
+  cf4c3d9).“ Eine Datei, die Hugging Face in LFS hält, wird gegen die SHA-256 geprüft, die Hugging
+  Face veröffentlicht. Eine kleine Datei, die dort in Git liegt, hat dort keine SHA-256: Die App
+  holt ihre Bytes an diesem Commit, prüft Länge und die Git-Objekt-ID, die Hugging Face für die
+  Datei auflistet, und prüft den Download gegen die SHA-256 genau dieser Bytes. Eine Git-Objekt-ID
+  schützt vor einer beschädigten oder geänderten Übertragung; wer die Datei gemacht hat, sagt sie
+  nicht, und die SHA-256 von Hugging Face sagt es ebenso wenig. Jede Datei wird geprüft, bevor das
+  Modell zu Ihren Modellen hinzugefügt wird: Auch eine Datei, die unter dem richtigen Namen und in
+  der richtigen Größe schon im Modellordner liegt, wird ganz gelesen und muss übereinstimmen; sonst
+  hält die Einrichtung an und lässt die Datei unberührt. Das hinzugefügte Modell hält den Ordner
+  und das Repository fest, aus dem es stammt, nicht die Prüfsummen; das Protokoll der Einrichtung
+  nennt den Commit und sagt, wie viele Dateien geprüft wurden;
+- was der Knopf tut: „Lädt die 20 Dateien des Ordners in Ihren Modellordner, prüft jede einzelne,
+  richtet die Engine Edge0 ein, falls sie fehlt, fügt das Modell hinzu und startet es.“
+
+Dateien, die schon ganz im Modellordner liegen, werden nicht erneut heruntergeladen („… davon
+liegen schon im Modellordner und werden nicht erneut heruntergeladen.“); die Größe auf dem Knopf
+ist, was noch herunterzuladen ist (auch was ein unterbrochener Download unfertig hinterlassen hat,
+wird nicht erneut geholt), und liegen alle Dateien schon da, heißt der Knopf **„Einrichten“**. Die
+Platzprüfung rechnet diese Größe plus 1 GiB Reserve, genau wie die Einrichtung beim Druck; ein
+unterbrochener Download lässt sich daher immer fortsetzen, wenn der Datenträger Platz für den Rest
+hat. Hält die App den Ordner für voraussichtlich zu groß für diesen PC, wartet der
+Knopf auf das Kästchen **„Trotzdem herunterladen“**.
+
+Der Knopf ist aus, mit dem Grund darüber, wenn die Modellseite keine Lizenz nennt; Hugging Face für
+das Repository keinen Commit nennt („Hugging Face nennt für dieses Repository keinen Commit, daher
+lassen sich die Dateien nicht prüfen.“); im Ordner eine Datei fehlt, die Edge0 braucht („Im Ordner
+fehlt …; Edge0 braucht diese Datei.“); Edge0 auf diesem PC nicht läuft; auf dem Modell-Datenträger
+weniger Platz ist, als der Download braucht („Nicht genug Speicherplatz: … sind noch
+herunterzuladen, … sind frei.“); oder eine andere Einrichtung läuft.
+
+Nach dem Druck zeigt die Seite dieselbe Fortschrittskarte wie der erste Start: „Dateiliste des
+Ordners wird gelesen …“, dann die drei Zeilen **Engine** (unter Linux „Engine wird auf diesem PC
+gebaut“, einige Minuten; unter Windows der Download der Engine), **Modell** („Wird heruntergeladen · 26,3 von 105 GB · 25 %“ über alle
+Dateien des Ordners, dann das Prüfen und „Modell wird hinzugefügt“) und **Start**. **„Download
+abbrechen“** hält ihn an. Was das hinterlässt, hängt davon ab, wo die Einrichtung stand: Solange
+die Dateiliste des Ordners gelesen oder die Engine eingerichtet wird, war vom Modell noch nichts
+heruntergeladen; kommt gerade eine Datei herunter, wird diese Datei gelöscht. Die fertigen Dateien
+bleiben im Modellordner, und ein neuer Druck macht dort weiter. Am Ende steht „Edge0-145B-NVFP4
+ist zu den Modellen hinzugefügt.“ wie bei einer einzelnen Datei; **„Fertig“** öffnet die Seite des
+Modells ([Modellseite](model-page.md)) mit Start und Laden, „Zurück zu den Treffern“ führt zur
+Liste. Läuft ein anderes Modell, sagt die Zeile Start „Nicht gestartet: Ein anderes Modell läuft“.
+Scheitert die Einrichtung erst nach dem Hinzufügen des Modells (beim Start), steht dort „Das Modell
+wurde hinzugefügt, aber nicht gestartet“. Den Bereich zu schließen hält die Einrichtung nicht an;
+öffnet man den Reiter Hugging Face wieder, zeigt er die laufende Einrichtung mit ihrem Fortschritt
+und dem Abbrechen, auch solange sie nur die Dateiliste des Ordners liest. Läuft die Einrichtung
+eines anderen Ordners, sagt diese Seite „Eine andere Einrichtung läuft.“
+
+Ist etwas nicht in Ordnung, sagt die App es, bevor etwas heruntergeladen wird, unter „Der Ordner
+wurde nicht eingerichtet“:
+
+- „Das Repository hat sich auf Hugging Face geändert, seit es aufgelistet wurde. Suchen Sie erneut
+  und starten Sie den Download dann noch einmal.“
+- „Edge0 kann in der Version, die diese App einrichtet, dieses Modell nicht ausführen (…). Es wurde
+  nichts heruntergeladen.“ (maßgeblich ist die Modellliste der Edge0-Version, die die App
+  installiert, nicht die einer womöglich schon installierten)
+- „… lässt sich nicht schreiben: …“ für einen Dateinamen, den die App nicht als Datei schreiben
+  kann, und (unter Windows) „Eine Datei des Ordners hätte einen Pfad von … Zeichen, und Windows
+  öffnet höchstens …“: den Modellordner weiter oben im Dateisystem ablegen und dann erneut starten.
+- „… lässt sich nicht prüfen: Hugging Face veröffentlicht dafür keine SHA-256-Prüfsumme. Es wurde
+  nichts heruntergeladen.“
+- „… ist nicht so angekommen, wie Hugging Face die Datei auflistet. Es wurde nichts geschrieben.
+  Ursache kann ein beschädigter Download oder eine geänderte Datei sein; versuchen Sie es später
+  erneut.“
+- „Nicht genug Speicherplatz: … sind noch herunterzuladen, … sind frei.“
+
+Ein Ordner, der schon auf diesem PC liegt, wird ohne Download mit **„Modell hinzufügen“**, **„Auf
+diesem PC“**, „Ordner wählen“ hinzugefügt.
 
 ## Eine Modelldatei, die schon da ist
 
@@ -81,7 +161,7 @@ nennt.
 | llama.cpp | Jede GGUF-Datei (auch in Teile geteilt). Die sichere Wahl für eigene Dateien. |
 | PolyStrata | Eine einzelne GGUF-Datei (geteilte Teile erlaubt) eines MoE-Modells; die App bereitet den Tokenizer-Ordner vor, den die Engine braucht. |
 | Strata | Eine GGUF-Datei eines Qwen3.8-Flash-Next-Modells (Original, Swift 1.5, Coder, die Dateien von Unsloth; geteilte Teile erlaubt). Strata braucht dazu ein vorbereitetes Pack: Die App schreibt es beim Hinzufügen (Sekunden bei den GSQ-RCO-Dateien, Minuten bei anderen) und wählt die Einstellungen für diesen PC. Andere Modelle, auch Qwen3.6-35B-A3B, lehnt sie mit dem Grund ab; dafür llama.cpp wählen. |
-| Edge0 | Den veröffentlichten Edge0-Modellordner, unverändert. Ein Ordner bei Hugging Face wird im Reiter „Hugging Face“ nicht heruntergeladen (siehe oben). |
+| Edge0 | Den veröffentlichten Edge0-Modellordner, unverändert. Der Reiter „Hugging Face“ lädt einen solchen Ordner herunter und richtet ihn ein (siehe oben). |
 | NInfer | Eine `.ninfer`-Datei der Formatversion 3. |
 | vLLM | Einen Modellordner, wie Hugging Face ihn veröffentlicht: `config.json` und der Tokenizer neben den `.safetensors`-Dateien. |
 | FreeToken | Einen Modellordner in dem Format, das FreeToken liest. |

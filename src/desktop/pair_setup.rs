@@ -14,12 +14,16 @@
 //! **One chain at a time.** A second request while the first has not ended is refused in words. The
 //! window disables the button for as long as a driver job runs, so the refusal is for a second window or a
 //! second press that raced the first.
+//!
+//! **A model folder** of the Hugging Face tab runs the same chain (`start_folder`): the service makes
+//! the plan of the folder in the driver job and the offer the chain takes it for
+//! (`ProductService::start_folder_setup`); this module lends the chain the same door.
 
 use super::core::DesktopCore;
 use super::error::DesktopError;
 use crate::product::{
-    JobId, JobSnapshot, ModelDraft, PairSetupRequest, ProductAction, ProductError, ProductService,
-    ProductSnapshot, SetupDoor, SetupError,
+    FolderSetupRequest, JobId, JobSnapshot, ModelDraft, PairSetupRequest, ProductAction,
+    ProductError, ProductService, ProductSnapshot, SetupDoor, SetupError,
 };
 use std::sync::{Arc, Weak};
 use std::time::Duration;
@@ -119,6 +123,34 @@ pub(crate) fn start(
             });
         }
         Err(other) => return Err(refused(other)),
+    };
+    core.poll_now();
+    Ok(id)
+}
+
+/// Starts the setup of the model folder `request` names, unless a setup runs, and answers the id of
+/// its driver job. The request is only checked for its shape here (a repository and a commit); the
+/// plan (the commit has not moved, the licence, the files and their digests, the room) runs in the
+/// job, so the window sees it and a cancel stops it. The chain after it is the pair setup's.
+pub(crate) fn start_folder(
+    core: &Arc<DesktopCore>,
+    service: &ProductService,
+    request: &FolderSetupRequest,
+) -> Result<JobId, DesktopError> {
+    let door = Arc::new(CoreDoor::of(core, service));
+    let id = match service.start_folder_setup(door, request) {
+        Ok(id) => id,
+        Err(ProductError::PairSetup(SetupError::AlreadyRunning)) => {
+            return Err(DesktopError::Refused {
+                action: "setup_model_folder",
+                reason: "a setup is already running",
+            });
+        }
+        Err(other) => {
+            return Err(DesktopError::Product {
+                source: DesktopError::cause(other),
+            });
+        }
     };
     core.poll_now();
     Ok(id)

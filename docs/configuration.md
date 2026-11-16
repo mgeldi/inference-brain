@@ -1818,7 +1818,7 @@ the same kind the engine with the better place in the engine ranking stays.
 | --- | --- | --- | --- | --- |
 | `file` | string | yes | none | The file's name inside the model's repository: a path from the repository root that ends in `.gguf` (lowercase, as written); same rule as `model.file`. A model folder's files end in `.safetensors`, `.json` or `.txt` instead, the kinds the downloader fetches for a folder. Every `extra` file counts as model weight, a further shard of the model: its size is added to the model's in the window, the disk check and the judge, so a file that holds no weights does not belong here — a folder's configuration and tokenizer files excepted, which its engine cannot start without (a few MB). |
 | `size_bytes` | integer | yes | none | Its size in bytes, as the hub lists it. |
-| `sha256` | string | yes | none | Its SHA-256 as the hub lists it. A small file of a folder that the hub keeps in git has no SHA-256 there (only a git object id): the curator states the SHA-256 of the bytes whose git object id is the hub's, and the download of that file is checked against it. |
+| `sha256` | string | yes | none | Its SHA-256 as the hub lists it. A small file of a folder that the hub keeps in git has no SHA-256 there (only a git object id): the curator states the SHA-256 of the bytes whose git object id is the hub's, and the download of that file is checked against it. The Hugging Face tab derives it the same way for a folder no candidate sets up: it holds the bytes to the listing's git object id and takes their SHA-256 ([Hugging Face downloads](operation.md#model-downloads-from-hugging-face)). |
 
 ### `[candidate.prepare]`
 
@@ -1876,7 +1876,10 @@ memory (`experts_in_memory`), when both thresholds are reached; without a floor 
 pair's hardware class (`needs_ram_mib`, `needs_card_mib`) follows the floor. The card figure the
 offer states (`placement.card_mib`) is what the row the setup writes keeps on the card, by the same
 Pack rule the model list judges that row with: its engine fills what the card has left with
-experts, so a 32 GB card reads as used in full and the offer and the model's card say one figure.
+experts, so a 32 GB card reads as used in full and the offer and the model's card say one figure. The
+floor of a folder entry (an Edge0 candidate) is also what the Hugging Face tab judges another model
+folder by: moved by how much more or less expert weight that folder has than the entry's `experts.bin`
+(`size_bytes`), so the folder's estimate is never kinder than the entry's own floor.
 
 | Key | Type | Required | Default | Meaning |
 | --- | --- | --- | --- | --- |

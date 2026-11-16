@@ -2196,7 +2196,10 @@ the hub publishes** (`lfs.sha256`). A download verifies the bytes against that d
 at that commit (so a commit that lands in between cannot change the file), and refuses when the
 caller named a different digest. A file the hub gives no SHA-256 for is not downloaded: an LFS
 pointer's digest is what "verified" means here, and a git object id is a SHA-1, which is not offered
-as a substitute. A card that records **no licence** blocks the download with words that say why; the
+as a substitute for a file that is downloaded by itself. The one door for a file of that kind is a
+small file of a **model folder** downloaded from the tab, whose SHA-256 the tab derives from the
+bytes after holding them to the listing's git object id (below); the download of the file is then
+checked against that SHA-256 like any other. A card that records **no licence** blocks the download with words that say why; the
 choice is the author's, not this program's. An empty licence and `unknown` record none, `other`
 records one only with the name the card gives it (`other: <name>`), and a card whose `other` only
 **links** to the licence is refused in words that name that case: a link is not a word a person
@@ -2225,17 +2228,82 @@ a download read them all. A search hit whose id is not a repository name is drop
 `experts.bin` and `model-skeleton.gguf` together is an Edge0 model folder (`service::hf::model_folder`),
 not a set of quants: neither GGUF file is a model, and a download of one would add a row that cannot
 start. Its search hit lists no file and chooses no quant (`files` is empty, `fit` is `null`) and
-carries `model_folder` instead: `engine` (`edge0`), `files` and `bytes` (the files the setup's folder
-download takes: every GGUF and folder file except `assets/`, `third-party/`, a picture reader
-`mmproj…`, `release-scope.json` and `model-bench.json`, which is 68 files and 105,367,159,157 bytes
-for `Edge0/Edge0-145B-q3k`), and `setup` where a shipped candidate sets up this very repository
-(`pair`, `label`, and `runs`, the candidate's own placement on this PC from `pairs::judge`, `null`
-where the PC states no card or no system memory), else `null`. The window shows the folder's size, the
-setup entry's verdict or "Fit not known", and how the folder is added ("Set up" on that entry, or "On
-this PC"); it offers no download. The folder is not downloaded from the tab because the hub keeps the
-small files of the folder in git and publishes no SHA-256 for them (57 of the 68 files of the Q3_K
-folder), and a download is verified or it does not happen; the shipped setup states those digests as
-its curator recorded them.
+carries `model_folder` instead:
+
+| Field | Meaning |
+| --- | --- |
+| `engine` | `edge0`. |
+| `files`, `bytes` | The members the folder's download takes: every GGUF and folder file except `assets/`, `third-party/`, a picture reader `mmproj…`, `release-scope.json` and `model-bench.json` (68 files and 105,367,159,157 bytes for `Edge0/Edge0-145B-q3k`, 20 files and 112,854,040,924 bytes for `Edge0/Edge0-145B-NVFP4`). Every other file of the repository is left out and named so in the setup's log and in the job's result (`left_out`; each name as one plain line of at most 256 characters, the hub's words with no control or invisible character). |
+| `setup` | The shipped candidate that sets up this very repository (`pair`, `label`, `runs`), else `null`. |
+| `revision` | The commit of the listing (40 hex digits), or `null` when the hub names none. The setup asks for exactly this commit. |
+| `fit` | `{runs, basis}`: whether this PC runs the folder (`null` where the PC states no card or no system memory) and what that rests on. `measured` is a shipped candidate's own placement (`pairs::judge`); `estimated` is the Pack rule of the daemon's memory check at the start (`launcher::fit::pack`) over the listing's file sizes, at the launch the adapter gives a row that states no option (`du=q8`, the table read from the disk, the experts in the resident arena, the 4096 MiB reserve, the 131,072-token context), **and** the shipped folder entry's measured floor (`floor` of `edge0-145b-q3k`: 51,200 MiB of system memory, 67,584 MiB with the card, for 38,220 MiB of experts) moved by how much more or less expert weight the folder has. The Pack rule's static test leaves out the engine's own process (45,470 MiB resident were measured for the 38,220 MiB arena), which the floor includes, so a folder with the shipped entry's files is never told "fits" on a PC that entry's floor refuses (`pairs::folder_setup::reaches_measured_floor`). The daemon's own start check shares the Pack rule's gap. It is worked out, not measured on this PC. |
+| `here_bytes` | The bytes of members that are whole in the models folder already (by path and size). |
+| `need_bytes` | What the download still has to fetch: `bytes` less the whole members and less what an interrupted download left staged for the other members (a partial named for the listing's digest, at most the member's size). It is the figure the plan's disk check reads (`folder_plan::room_for`: `need_bytes` plus the 1 GiB margin against `free_bytes`; nothing to fetch fits any disk), so the tab offers a press exactly when the plan would accept it, and a download that was interrupted can be continued on a disk with room for the rest. |
+| `free_bytes` | The free bytes of the disk the models folder is on, or `null`. |
+| `block` | Why the tab does not offer the download: `{code: "no_commit"}` or `{code: "incomplete", file}` (the first of `EDGE0_MODEL_FILES` and the default `latent_dense_q8.bin` that the listing lacks); else `null`. |
+
+**The folder is downloaded whole from the tab**, by one command, `setup_model_folder` (`{repo, revision}`,
+the commit the tab showed), which answers the id of the driver job of the one-button setup
+(`service::folder_setup`, the same one-at-a-time gate as `setup_pair`). The job reads the listing again
+and **plans** the folder before the engine part begins (`hf::folder_plan`): it writes nothing and asks
+for no large byte. Its doors, in order: a commit the listing names and the page showed
+(`folder_revision_moved`, `no_commit`), a licence the card states and, for a gated repository, a token,
+the files Edge0 needs (`incomplete`), every member's target and staged partial within the longest path
+the system opens (Windows `MAX_PATH`; no two members that differ only in the case of their letters),
+room on the models disk for what is still to come plus the margin a download leaves
+(`folder_no_room`), and a way to prove each file. Then `model.json` is read and its `model_name` must be
+one the Edge0 this app sets up registers (`EDGE0_MODEL_NAMES`, the pinned version's list; an Edge0 that is
+installed already is not asked: `edge0-infer inspect` decides that at the start) (`folder_model_unknown`; a
+Q3_K name also needs a `scales/*.f32`), after a few kilobytes and before any large file. Whatever the plan reads
+into memory (`model.json`, a small file kept in git) is at most 16 MiB, also for a file the hub keeps in LFS: a
+larger one is refused before a byte of it is asked (`TooLarge`). The chain after the plan is the one-button pair's
+(`pairs::chain`): the engine first (an installed one is used; a missing one is installed from the recipe
+of this platform, the source build on Linux, the release archives on Windows), then every file, each
+kept when whole in the models folder and downloaded with its SHA-256 otherwise (resumable, cancellable),
+the row, the start. The row is the folder, with no arguments (the adapter adds `du=q8`,
+`ple-io=direct` and the reserve to every launch that states none) and the context 131,072; a repository
+a shipped candidate sets up keeps that candidate's key, label, arguments and floor, and takes only the
+listing's files and digests.
+
+**What proves a file of the folder.** A file the hub keeps in LFS is checked against the SHA-256 the hub
+publishes, as every download is. A small file the hub keeps in git has no SHA-256 there; its bytes are
+asked at `resolve/<commit>/<path>`, their length must be the listed size and their git object id (the
+SHA-1 over `blob <size>\0` and the bytes, `git_blob::object_id`, computed with `ring`) must be the
+`blobId` of the listing (`git_object_mismatch` otherwise, with nothing written). The SHA-256 of exactly
+those bytes is then the file's digest, and the download of the file is checked against it. Only a file of at most 16 MiB that is no `.gguf` is taken this way (the hub keeps no file
+above 10 MB in git); a `.gguf` and any larger file without a published SHA-256 end the plan
+(`file_unverifiable`), so a weights file is SHA-256 or it is not downloaded. A git object id guards
+against a damaged, truncated or changed transfer; it says nothing about who made the file, and neither
+does the hub's SHA-256. A file that changes between the plan and its download fails there as a digest
+that does not match (each file is held to the plan's digest wherever the hub now serves it, and a file
+that changed in a repository that moved in between is refused by its own listing), and nothing is added
+to the catalog before every file the download takes is in place.
+
+**What is verified, when, and what the row records.** The plan states the digests; the chain holds every
+file to its digest before the row exists. A file already in the models folder with the planned size is
+hashed whole and must match (else the setup stops with the part `other_file_there` and leaves the file
+alone); every other file is downloaded into staging, hashed whole there and moved into the models folder
+only when the digest matched. The row is the last write: it records the folder, the repository (`model_ref`)
+and the context, and **no digest and no commit**; the file downloads run with no `add`, so no
+`[models.source]` is written either. The evidence is the check that ran and the setup's log, which names the
+commit and the number of files checked. Files of `models/<owner>/<repo>` that are not members (an older
+release's leftovers, a file of the person's own) are not verified by the setup, although the engine may read
+them.
+
+A failed plan fails the job with `result.error_code` (`folder_revision_moved`, `no_commit`,
+`incomplete` with `file`, `folder_model_unknown` with `name`, `file_unverifiable` and
+`git_object_mismatch` with `file`, `folder_no_room` with `need` and `free` in bytes, `path_too_long` with
+`chars` and `limit` (the Windows-only door), `unsafe_name` with `name`) and the words of the error beside
+it; the window words each in its own language. The driver job is labelled `Set up <owner>/<repo> with
+edge0`, and has no `setup` progress while the plan step runs: the window finds a running setup of a folder
+by that label, follows it again when its panel is opened anew, and counts it as running (one setup at a
+time, the Quit question) from its first moment. A cancel stops the plan at its next
+request and the chain at its next look at the part that runs; it deletes the partial of the file in
+transfer (the rule of the single-file download), and a quit, a stall or a full disk keeps it, so the
+next press continues. The files that finished stay. On Windows every path is built from the hub's
+`/`-separated names by components, a name no Windows disk could write (`..`, an empty component, `\`, a
+drive, a device name such as `CON`, `NUL` or `AUX`, a trailing dot) is no member and is left out, and
+the files move into the models folder through the helpers the single-file download uses there.
 
 **Where the bytes go.** The bytes are written to
 `staging/<owner>/<repo>/<file>.<first 16 digits of the SHA-256>.part`, in the product's data
@@ -2397,6 +2465,12 @@ a loopback hub that a test itself starts, and no test reaches `huggingface.co` o
 | A download counts the free space the **other** downloads running now expect to write | `the_space_check_counts_the_bytes_a_running_download_still_expects`, `a_claim_states_the_bytes_it_expects_for_the_other_downloads_of_the_service` |
 | A file the models folder already has is refused before the hub is asked, and nothing is staged for it | `an_existing_target_is_refused_before_the_hub_is_asked`, `an_existing_target_is_not_overwritten` |
 | A target path longer than the system opens is refused before a byte is asked | `a_target_path_longer_than_the_windows_limit_is_refused_up_front` |
+| A model folder is downloaded whole from the tab: every member gets a digest, a small file the hub keeps in git is held to its listed length and git object id and gives the SHA-256 the download is checked against, and the plan writes nothing | `every_member_gets_a_digest_and_only_the_git_kept_files_are_read_at_the_commit`, `the_names_of_what_is_left_out_are_one_plain_line_each`, `a_listing_gives_every_member_what_it_proves_and_names_what_it_leaves_out`, `bytes_held_to_their_listed_object_id_become_a_file_with_their_own_sha256`, `the_object_id_is_what_git_hash_object_prints` |
+| Bytes that are not the listed git object, a file that changed size, a weights file with no published digest, a file above the cap (also a `model.json` the hub keeps in LFS, which the plan would read whole): refused before a large byte, nothing written | `bytes_that_do_not_match_the_listed_object_id_are_refused_and_nothing_is_written`, `bytes_that_are_not_the_listed_file_are_refused_whatever_is_wrong_with_them`, `a_file_that_changed_size_is_refused_whether_it_grew_or_shrank`, `a_weights_file_or_a_large_file_with_no_published_digest_is_never_admitted`, `a_large_file_without_a_published_digest_stops_the_plan_before_any_byte_is_asked`, `nothing_larger_than_the_cap_is_read_into_memory_whatever_proof_the_listing_gives_it`, `a_model_json_listed_far_above_the_cap_is_refused_before_a_byte_of_it_is_asked` |
+| A moved commit, no commit, a missing file, a model the pinned Edge0 does not run, a Q3_K release without scales, too little room, a path no system could write, a name that cannot be written: each refuses at its door and carries its code | `a_commit_is_needed_and_it_must_be_the_one_the_page_showed`, `a_folder_that_lacks_a_file_edge0_needs_names_the_first_missing_one`, `a_model_the_installed_edge0_does_not_run_is_refused_after_its_model_json_alone`, `only_a_model_the_installed_edge0_runs_is_taken_and_a_q3k_one_needs_its_scales`, `a_path_the_system_cannot_open_and_a_name_that_is_no_path_carry_codes_the_window_words`, `the_room_is_for_what_is_still_to_come_and_a_folder_already_here_needs_none`, `the_paths_of_the_folder_are_written_where_the_system_opens_them_and_nowhere_else`, `a_name_no_system_could_write_is_no_member_and_is_named_as_left_out`, `the_refusals_of_a_folder_carry_the_code_the_window_words_them_by` |
+| The search says whether this PC runs the folder (measured for a shipped repository, estimated for another: the memory check's verdict and the shipped entry's measured floor moved to the folder's experts), what is here, what is still to download and what is free, what is here and what is free, and why the tab cannot download it | `the_estimate_is_the_reading_and_the_pack_verdict_of_the_same_folder_on_the_disk_and_more`, `a_folder_with_the_shipped_entrys_files_is_not_judged_more_kindly_than_the_entry`, `the_floor_moves_with_the_experts_of_the_folder`, `what_the_download_still_needs_counts_the_whole_files_and_the_staged_partials_like_the_plan`, `a_folder_no_shipped_candidate_sets_up_is_judged_by_an_estimate_and_says_so`, `a_folder_that_cannot_be_downloaded_says_why`, `the_search_reads_what_the_models_folder_holds_and_the_room_its_disk_has`, `a_member_is_whole_by_its_path_and_its_size_and_a_staged_partial_counts_as_arrived` |
+| The folder is offered as the chain takes it (engine first, by name; every file with the plan's digest; a row with no arguments; the shipped repository as its candidate), already here is adopted, a second press adds nothing, a cancel stops it | `the_engine_is_asked_for_first_and_by_name_then_every_file_with_the_plans_digest`, `the_platforms_own_recipe_installs_the_engine_of_a_folder`, `the_row_is_the_folder_with_no_arguments_and_the_engines_default_context`, `a_folder_already_whole_on_disk_is_adopted_without_a_download`, `a_second_press_finds_the_row_and_downloads_nothing`, `a_file_of_the_name_but_another_size_stops_the_setup_and_is_left_as_it_is`, `the_plan_of_the_shipped_repository_is_the_shipped_candidate`, `a_cancel_during_a_download_ends_the_setup_cancelled_and_adds_nothing` |
+| The setup job plans in its own thread, fails with the plan's code and adds nothing, runs one at a time and ends cancelled | `a_plan_that_holds_starts_the_chain_at_the_engine_and_the_log_names_what_was_left_out`, `a_folder_the_plan_refuses_fails_the_job_with_its_code_and_adds_nothing`, `a_second_setup_is_refused_while_one_runs_and_a_cancel_ends_the_first_cancelled`, `a_folder_is_refused_while_a_setup_runs_and_a_malformed_request_makes_no_job` |
 | The lock of a partial is refused on an inode its name moved away from | `a_partial_opened_before_its_name_moved_away_is_not_locked_on_the_published_inode`, `a_partial_that_was_published_is_no_longer_the_one_at_its_name` |
 | A download that carries a row adds it once the file is in place; one without never touches the catalog | `a_download_that_carries_a_row_adds_it_in_place_once_the_file_is_there`, `a_download_without_a_row_never_touches_the_catalog`, `a_download_with_a_row_is_a_catalog_write_and_one_without_is_not` |
 | A taken key is numbered and no row is replaced; a catalog that moved keeps the file and says why | `a_taken_key_is_numbered_and_no_row_is_replaced`, `a_catalog_that_moved_while_the_bytes_came_down_refuses_the_row_and_keeps_the_file` |

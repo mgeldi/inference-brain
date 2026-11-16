@@ -97,6 +97,10 @@ pub(super) enum Serving {
     DropsEvery { chunk: usize, body: Vec<u8> },
     /// A status with the hub's words.
     Refused { status: u16, words: String },
+    /// A folder of files: the body of each by its path in the repository, whatever the revision
+    /// the request names (a test reads the revision from what the hub saw); a path that is not
+    /// there is a `404`.
+    ByPath(Vec<(String, Vec<u8>)>),
 }
 
 /// The fake hub: what it answers, and what it was asked.
@@ -282,6 +286,10 @@ fn resolve_answer(script: &Script, seen: &Seen, _released: &Receiver<()>) -> Ans
         Serving::DropsEvery { chunk, body } => {
             Answer::Bytes(served_in_pieces(body, range.as_deref(), *chunk))
         }
+        Serving::ByPath(files) => Answer::Bytes(match file_of(seen, files) {
+            Some(body) => served(body, range.as_deref(), None),
+            None => status_response(404, "no such file", None),
+        }),
         Serving::Refused { status, words } => {
             // `{auth}` in the hub's words is replaced by the header the client sent: a test of the
             // token door needs a hub that echoes it, as a debugging host might.
@@ -289,6 +297,17 @@ fn resolve_answer(script: &Script, seen: &Seen, _released: &Receiver<()>) -> Ans
             Answer::Bytes(status_response(*status, &echoed, None))
         }
     }
+}
+
+/// The body of the file a `resolve` request names (`/<repo>/resolve/<revision>/<path>`), among
+/// `files` by path.
+fn file_of<'a>(seen: &Seen, files: &'a [(String, Vec<u8>)]) -> Option<&'a Vec<u8>> {
+    let (_, after) = seen.path.split_once("/resolve/")?;
+    let (_, path) = after.split_once('/')?;
+    files
+        .iter()
+        .find(|(name, _)| name == path)
+        .map(|(_, body)| body)
 }
 
 /// The answer of the CDN path: the whole body the redirect promised.

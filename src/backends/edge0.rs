@@ -117,7 +117,7 @@ const STEADY_OPTIONS: [(&str, &str); 2] = [("du", "du=q8"), ("ple-io", "ple-io=d
 /// The card memory every launch leaves free unless a source states a reserve, MiB: at 2717 MiB the
 /// engine still filled an RTX 5090 to 97.1 % while it answered (31.7 of 31.8 GiB, 2026-11-14), and
 /// 4096 cost no measured speed. The released model's row states the same.
-const EDGE0_RESERVE_MIB: u64 = 4_096;
+pub(crate) const EDGE0_RESERVE_MIB: u64 = 4_096;
 
 /// The settings that keep a full card steady, for a launch whose sources do not state them
 /// ([`STEADY_OPTIONS`] and the reserve of [`EDGE0_RESERVE_MIB`] as a `--strata-arg` pair). A key or

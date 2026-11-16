@@ -26,7 +26,7 @@ interface Offer {
 
 function offerOf(hf: HuggingFace): Offer | null {
   const { open } = hf;
-  // A model folder has no file to download from here: no sentence, no button.
+  // A model folder has no file to pick: its one button, and the sentence above it, are the folder page's own (`FolderPage`).
   if (open === null || isModelFolder(open)) return null;
   const file = hf.chosen === null ? null : fileOf(open, hf.chosen);
   return { repo: open, block: blockOf(open, file, hf.hasEngine, hf.engine), choose: file === null, size: file?.bytes ?? null, large: file !== null && tooLarge(open, file) };

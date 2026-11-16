@@ -40,6 +40,9 @@ thiserror = "2"
 
 reqwest = { version = "0.12.24", default-features = false, features = ["blocking", "rustls-tls"] }
 sha2 = "0.10"
+# SHA-1 only, for the git object id of a small file of a model folder (`product::service::hf::git_blob`).
+# Already in the build through rustls; no second SHA-1 implementation.
+ring = "0.17"
 zip = { version = "9.0.5", default-features = false, features = ["deflate"] }
 tar = "0.4"
 flate2 = "1"

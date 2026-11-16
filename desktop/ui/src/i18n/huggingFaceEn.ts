@@ -73,15 +73,61 @@ export const hf = {
     unsupported: 'Not a chat model · not supported',
     folderYes: 'Folder fits this PC',
     folderCheck: 'The memory the setup entry states for this folder, set against the graphics card and the system memory of this PC. It is the check the setup uses to offer the entry.',
+    folderLikely: 'Likely fits this PC',
+    folderUnlikely: 'Likely does not fit this PC',
+    folderEstimated: 'Worked out from the folder’s file sizes by the rule of the memory check at the start, with the engine’s own memory as measured for the shipped model (context 131,072 tokens). Not measured on this PC.',
   },
   // A repository that is one released model folder (Edge0’s), not a set of quants: it has no file to
-  // pick, so the list says what it is and what it weighs, and the open page says how it is added.
+  // pick, so the list says what it is and what it weighs, and the open page says what its one button does
+  // (downloads the folder, checks every file, sets up the engine, adds the model and starts it), what
+  // stops it, and how a run that did not go through ended.
   folder: {
     tag: '{engine} folder',
     title: 'Model folder',
     size: { one: '{size} in {count} file', other: '{size} in {count} files' },
-    withSetup: 'This is a model folder for the {engine} engine, not a model file, so nothing is downloaded here: press “Set up” on “{label}” under Models, Suitable for this PC, or, if the folder is already on this PC, add it with “Add model”, then “On this PC”.',
-    noSetup: 'This is a model folder for the {engine} engine, not a model file, so nothing is downloaded here: if the folder is already on this PC, add it with “Add model”, then “On this PC”.',
+    source: 'From huggingface.co/{repo}.',
+    here: '{size} of it is already in the models folder and is not downloaded again.',
+    checked: 'Every file is checked against what Hugging Face states for it (commit {commit}).',
+    engineHere: '{engine} is installed.',
+    // Where the engine is not installed: said by how its install plan gets it here (a build of pinned source, a download, or not known yet).
+    engineBuild: '{engine} is not installed yet and is set up first (on Linux it is built from source, a few minutes).',
+    engineDownload: '{engine} is not installed yet and is set up first ({size} to download).',
+    engineMissing: '{engine} is not installed yet and is set up first.',
+    what: 'Downloads the {files} files of the folder into your models folder, checks each one, sets up the {engine} engine if it is missing, adds the model and starts it.',
+    button: 'Download and set up ({size})',
+    buttonHere: 'Set up',
+    plan: 'Reading the folder’s file list …',
+    // What stops the button, in the words of the page; the ones of the plan (a refusal after the press) are `refused`.
+    block: {
+      noCommit: 'Hugging Face names no commit for this repository, so its files cannot be checked.',
+      incomplete: 'The folder lacks {file}, which {engine} needs.',
+      unknown: 'This folder cannot be set up from here.',
+      unsupported: '{engine} does not run on this PC, so this folder cannot be set up here.',
+      busy: 'Another setup is running. This one can start when it has finished.',
+      unavailable: 'This version of the app cannot set up a model folder.',
+    },
+    refused: {
+      title: 'The folder was not set up',
+      revisionMoved: 'The repository changed on Hugging Face since it was listed. Search again, then start the download.',
+      modelUnknown: '{engine} as this app sets it up does not run this model ({name}). Nothing was downloaded.',
+      unverifiable: '{file} cannot be checked: Hugging Face publishes no SHA-256 for it. Nothing was downloaded.',
+      mismatch: '{file} did not arrive as Hugging Face lists it. Nothing was written. A damaged download or a file that changed on Hugging Face can cause this; try again later.',
+      unsafeName: '{name} cannot be written: its name is not one this app can write as a file, or another file of the folder has the same name in other letters. Nothing was downloaded.',
+      pathTooLong: 'A file of the folder would have a path of {chars} characters, and Windows opens at most {limit}. Put the models folder higher in the filesystem, then start again. Nothing was downloaded.',
+      noRoom: 'Not enough disk space: {need} still to download, {free} free.',
+    },
+    notStarted: { title: 'The model was added but not started' },
+    run: {
+      cancelNote: 'Cancelling deletes the file that is being downloaded. Files that are whole stay in the models folder, and a new start continues from them.',
+    },
+    // What a cancel left, by where the setup stood: nothing was fetched yet (the plan), the engine step, a file in transfer (only that one is deleted), or any other moment of the model.
+    cancelled: {
+      title: 'Setup cancelled',
+      plan: 'Nothing was downloaded.',
+      engine: 'The engine step was stopped before any model file was downloaded.',
+      body: 'The file that was being downloaded was deleted. Files that are whole stay in the models folder, and a new start continues from them.',
+      model: 'Files that are whole stay in the models folder, and a new start continues from them.',
+    },
   },
   bar: {
     none: 'No version to compare',

@@ -1841,6 +1841,7 @@ mod driver;
 // `pub(super)` so `product` can re-export `HfError` the way it re-exports the other module errors.
 mod diagnostics;
 mod engines;
+mod folder_setup;
 pub(super) mod hf;
 mod hibernation;
 pub(super) mod move_models;

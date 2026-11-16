@@ -453,6 +453,18 @@ export const PairSetupRequestSchema = z.object({
 export type PairSetupRequest = z.output<typeof PairSetupRequestSchema>;
 
 /**
+ * What the window asks the shell to set up from a model folder of the hub (`FolderSetupRequest`, the
+ * argument of `setup_model_folder`): the repository and `revision`, the commit its page showed
+ * (`ModelFolder.revision`). The shell lists the folder again and refuses a commit that has moved.
+ */
+export const FolderSetupRequestSchema = z.object({
+  repo: z.string(),
+  revision: z.string(),
+});
+
+export type FolderSetupRequest = z.output<typeof FolderSetupRequestSchema>;
+
+/**
  * The pair method of `IbApi`, in the shape of the registration `api.ts` adds:
  *
  * ```ts
@@ -465,4 +477,11 @@ export type PairSetupRequest = z.output<typeof PairSetupRequestSchema>;
  */
 export interface PairsApi {
   setUp(request: PairSetupRequest): Promise<JobId>;
+  /**
+   * The same chain for a model folder of the Hugging Face tab (`setup_model_folder`): the shell plans
+   * the folder from the hub's listing, then installs the engine, downloads the folder and starts it.
+   * Answers the driver job, whose `setup` is the progress the pair's setup has; the job's `result` of a
+   * refusal that comes before the chain (a commit that moved, no room) carries an `error_code`.
+   */
+  setUpFolder(request: FolderSetupRequest): Promise<JobId>;
 }

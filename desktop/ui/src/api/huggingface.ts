@@ -98,10 +98,35 @@ export const FolderSetupSchema = z.object({
   runs: maybe(z.boolean()),
 });
 
+/** What a folder's fit verdict rests on: the shipped entry's own figures (`measured`) or the rule worked out from the listing's file sizes (`estimated`). */
+export const FOLDER_FIT_BASES = ['measured', 'estimated'] as const;
+
+/** `fit` of `ModelFolder`: whether the folder runs on this PC (`null`: the PC states no memory to judge by), and the basis of the verdict. */
+export const FolderFitSchema = z.object({
+  runs: maybe(z.boolean()),
+  basis: word(FOLDER_FIT_BASES),
+});
+
+/** The codes of `block` of `ModelFolder`: what stops the folder before any byte is asked for. */
+export const FOLDER_BLOCKS = ['no_commit', 'incomplete'] as const;
+
+/** `block` of `ModelFolder`: the hub names no commit for the repository, or the folder lacks `file`, which the engine needs. */
+export const FolderBlockSchema = z.object({
+  code: word(FOLDER_BLOCKS),
+  /** The first file the folder lacks (`incomplete`); empty for any other code. */
+  file: text,
+});
+
 /**
  * `ModelFolder` of `hf/model_folder.rs`: the repository is one released model folder (Edge0's), not a
  * set of quants. It lists no file; `bytes` is the folder's size, `files` the count of files its
  * download takes, `setup` the shipped entry for this very repository (`null` where none sets it up).
+ * The rest is what the download from the tab needs to say before it starts: `revision`, the commit of
+ * the listing, which the setup is asked to download (`null`: the hub names none); `fit`, the verdict
+ * before the download; `here_bytes`, the bytes of the folder's files that are whole in the models
+ * folder already; `need_bytes`, what the download still has to bring down (the whole files and the
+ * partials an interrupted download left staged both taken off), which the plan's disk check reads;
+ * `free_bytes`, the free space of the models disk; `block`, what stops the download.
  */
 export const ModelFolderSchema = z.object({
   /** The engine that runs it (`edge0`). */
@@ -109,6 +134,14 @@ export const ModelFolderSchema = z.object({
   files: count,
   bytes: count,
   setup: maybe(FolderSetupSchema),
+  revision: maybe(z.string()),
+  /** Absent in an older shell's answer: the shipped entry's own `setup.runs` then stands, `measured`. */
+  fit: maybe(FolderFitSchema),
+  here_bytes: count,
+  /** Absent in an older shell's answer: the window then takes the folder less what is whole (`remainingOf`). */
+  need_bytes: maybe(z.number()),
+  free_bytes: maybe(z.number()),
+  block: maybe(FolderBlockSchema),
 });
 
 /** `RepoHit` of search.rs: one repository of a search. */
@@ -181,6 +214,8 @@ export type HubFile = z.output<typeof HubFileSchema>;
 export type QuantFit = z.output<typeof QuantFitSchema>;
 export type RepoHit = z.output<typeof RepoHitSchema>;
 export type ModelFolder = z.output<typeof ModelFolderSchema>;
+export type FolderFit = z.output<typeof FolderFitSchema>;
+export type FolderBlock = z.output<typeof FolderBlockSchema>;
 export type SearchHits = z.output<typeof SearchHitsSchema>;
 export type DownloadResult = z.output<typeof DownloadResultSchema>;
 export type AddedRow = z.output<typeof AddedRowSchema>;

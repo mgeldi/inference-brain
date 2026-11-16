@@ -19,15 +19,14 @@
 use super::Endpoint;
 use super::download::is_repository;
 use super::files::{FitBudget, Gated, HubFile, QuantFit, RepoFiles, budget_of, licence_of_tags};
+use super::folder_disk;
 use super::model_folder::ModelFolder;
 use super::text::plain_text;
 use super::{HfError, Hub, MAX_LISTED_FILES, MAX_QUERY_BYTES, MAX_SEARCH_REPOS, TOKEN_CREDENTIAL};
-use crate::product::ProductError;
-use crate::product::ProductService;
 use crate::product::jobs::JobHandle;
-use crate::product::pairs::folder_setup;
 use crate::product::service::actions::ActionResult;
 use crate::product::types::{HardwareInventory, JobStage};
+use crate::product::{ProductError, ProductPaths, ProductService};
 use serde::{Deserialize, Serialize};
 
 /// One repository, as the search answers it.
@@ -98,11 +97,15 @@ pub(in crate::product::service) fn search_models(
         .json::<Vec<HubHit>>(Endpoint::search_path(), &search_query(&query))
         .map_err(ProductError::from)?;
     let budget = budget_of(&snapshot.hardware);
+    let here = Here {
+        hardware: &snapshot.hardware,
+        paths: &service.inner.paths,
+    };
     let repos = hits
         .into_iter()
         .filter(|hit| is_repository(&hit.id))
         .take(MAX_SEARCH_REPOS)
-        .map(|hit| one(hit, &hub, budget.as_ref(), &snapshot.hardware))
+        .map(|hit| one(hit, &hub, budget.as_ref(), &here))
         .collect::<Result<Vec<_>, _>>()?;
     let listed = repos.len();
     let answer = SearchHits {
@@ -117,6 +120,12 @@ pub(in crate::product::service) fn search_models(
     ))
 }
 
+/// What a search knows of this PC besides the hub: its hardware, and where the models folder is.
+struct Here<'a> {
+    hardware: &'a HardwareInventory,
+    paths: &'a ProductPaths,
+}
+
 /// One repository of a search, asked for its files. The search's own words about it are kept when
 /// its files will not be read, and the refusal becomes the note the window shows.
 /// A cancelled search ends; every other refusal of one repository stays a note.
@@ -124,7 +133,7 @@ fn one(
     hit: HubHit,
     hub: &Hub,
     budget: Option<&FitBudget>,
-    hardware: &HardwareInventory,
+    here: &Here<'_>,
 ) -> Result<RepoHit, ProductError> {
     let (mut files, note) = match RepoFiles::list(hub, &hit.id) {
         Ok(files) => (files, None),
@@ -148,9 +157,9 @@ fn one(
     };
     // A model folder holds GGUF files that are parts of it: no quant is chosen from them, and none
     // is listed.
-    let folder = files.model_folder.take().map(|folder| ModelFolder {
-        setup: folder_setup(&hit.id, hardware),
-        ..folder
+    let folder = files.model_folder.take().map(|folder| {
+        let disk = folder_disk::look(hub.endpoint(), here.paths, &hit.id, &folder.members);
+        folder.placed(&hit.id, here.hardware, &disk)
     });
     let fit = budget
         .filter(|_| folder.is_none())
