@@ -30,7 +30,8 @@ export interface RailPlan {
   readonly verdict: 'gpu' | 'system';
 }
 
-export interface RailModel {
+/** The rail's figures that follow the card and the preview: everything but the host's memory (`RamFigures`), which follows the host's use at every poll. */
+export interface CardRail {
   readonly capacityMib: number | null;
   /** The served need of the saved row, where the rail draws no estimate; `null` otherwise. */
   readonly plan: RailPlan | null;
@@ -53,11 +54,22 @@ export interface RailModel {
   /** The amounts the segments are drawn with: the part past the card is carved out of the end. */
   readonly drawn: Readonly<Record<RailPart, number>>;
   readonly verdict: VerdictModel;
-  /**
-   * The host's memory: the model's part (its share while it runs, else what its served need puts
-   * there), the other programs' part, and the head figure, which is the two added up.
-   */
-  readonly ram: { readonly totalMib: number | null; readonly modelMib: number; readonly otherMib: number; readonly reserveMib: number | null };
+}
+
+/**
+ * The host's memory: the model's part (its share while it runs, else what its served need puts
+ * there), the other programs' part, and the head figure, which is the two added up.
+ */
+export interface RamFigures {
+  readonly totalMib: number | null;
+  readonly modelMib: number;
+  readonly otherMib: number;
+  readonly reserveMib: number | null;
+}
+
+/** What the rail says: the card's figures and the host's memory. */
+export interface RailModel extends CardRail {
+  readonly ram: RamFigures;
 }
 
 const NONE: Readonly<Record<RailPart, number>> = { weights: 0, cache: 0, engine: 0, other: 0, over: 0 };
@@ -89,8 +101,8 @@ export function needOf(staging: boolean, preview: { readonly fit: ModelRow['fit'
   return fit === null ? null : planOf({ fit });
 }
 
-/** What the rail is told beside the preview, from the live dashboard: the row's served need and what is in use now. */
-export interface RailContext {
+/** What the card's figures are told beside the preview, from the live dashboard: the row's served need and what is in use on the card now. */
+export interface CardContext {
   readonly plan: RailPlan | null;
   /**
    * While this model runs, the card's use and the model's share of it, the figures the sidebar meter
@@ -98,6 +110,21 @@ export interface RailContext {
    * while it does not run.
    */
   readonly card: { readonly usedMib: number; readonly modelMib: number } | null;
+  /**
+   * Edits are staged: the rail shows a launch that does not run, so an estimate is drawn and not
+   * the running model's share.
+   */
+  readonly staging?: boolean;
+  /**
+   * What other programs hold on the card as the sidebar meter and Home say it (`gpuMemoryOf`): the
+   * card's use less the running model's share. The legend of a served need (`plan`) reads it when
+   * it is there, so one figure has one value; `null` falls back to the preview's (`otherOnCard`).
+   */
+  readonly others?: number | null;
+}
+
+/** What the rail is told beside the preview, from the live dashboard: the card's figures and the host's memory. */
+export interface RailContext extends CardContext {
   /**
    * The running model's share of system memory (`modelRamMibOf`), whichever model runs; `0` when
    * none does. A switch gives it back, so it is never "other programs"; it is drawn as the model's
@@ -107,38 +134,67 @@ export interface RailContext {
   /** Whether the model that runs is the one of this page. */
   readonly ramOwn?: boolean;
   /**
-   * Edits are staged: the rail shows a launch that does not run, so an estimate is drawn and not
-   * the running model's share.
-   */
-  readonly staging?: boolean;
-  /**
    * The host's memory on the live dashboard, the figures the sidebar meter says: the rail's system
    * memory reads these when they are there, so one figure has one value. `null` falls back to the preview's.
    */
   readonly host?: { readonly totalMib: number; readonly usedMib: number } | null;
-  /**
-   * What other programs hold on the card as the sidebar meter and Home say it (`gpuMemoryOf`): the
-   * card's use less the running model's share. The legend of a served need (`plan`) reads it when
-   * it is there, so one figure has one value; `null` falls back to the preview's (`otherOnCard`).
-   */
-  readonly others?: number | null;
 }
 
 const NO_CONTEXT: RailContext = { plan: null, card: null, ramModelMib: 0 };
+
+/**
+ * What the host's memory rows are made of besides what the host uses now. The host's use moves at
+ * every poll of a live daemon, and the page keeps it out of the rail it hands its sections: the
+ * panel that draws it reads it itself (`ramOf`, `EstimateRail`), so a poll draws that panel and not the page.
+ */
+export interface RamBase {
+  /** The preview's reading of the host, the figures the rail falls back to while the dashboard has none. */
+  readonly previewTotalMib: number | null;
+  readonly previewFreeMib: number | null;
+  /** What the host keeps free of any model, the library's one figure. */
+  readonly reserveMib: number | null;
+  /** What the row's served need puts in system memory; `0` for none. */
+  readonly planMib: number;
+  /** Whether the model that runs is the one of this page. */
+  readonly own: boolean;
+  /** The host's memory on the live dashboard; `null` where it has none. */
+  readonly hostTotalMib: number | null;
+}
+
+/** What follows the host at every poll: the memory in use, and the share of it the running model holds. */
+export interface RamNow {
+  readonly hostUsedMib: number | null;
+  readonly modelMib: number;
+}
+
+/** The part of the host's memory that does not move at a poll, from the preview and the page's own state. */
+export function ramBaseOf(preview: ProfilePreview, plan: RailPlan | null, own: boolean, hostTotalMib: number | null): RamBase {
+  const { ram } = preview;
+  return {
+    previewTotalMib: ram.total_mib,
+    previewFreeMib: ram.free_mib,
+    reserveMib: ram.reserve_mib,
+    planMib: Math.max(0, plan?.ramMib ?? 0),
+    own,
+    hostTotalMib,
+  };
+}
 
 /**
  * The host's memory as the card row draws it: while this model runs, its share and the
  * rest of the use; on another model's page, what the row's served need puts in system memory and
  * the use less the running model's share, which a switch gives back.
  */
-function ramOf(preview: ProfilePreview, context: RailContext): RailModel['ram'] {
-  const { ram } = preview;
-  const usedMib =
-    context.host != null ? Math.max(0, context.host.usedMib) : ram.total_mib !== null && ram.free_mib !== null ? Math.max(0, ram.total_mib - ram.free_mib) : 0;
-  const running = Math.min(usedMib, Math.max(0, context.ramModelMib));
-  const own = context.ramOwn === true;
-  const modelMib = own ? running : Math.max(0, context.plan?.ramMib ?? 0);
-  return { totalMib: context.host?.totalMib ?? ram.total_mib, modelMib, otherMib: usedMib - running, reserveMib: ram.reserve_mib };
+export function ramOf(base: RamBase, now: RamNow): RamFigures {
+  const host = base.hostTotalMib !== null && now.hostUsedMib !== null;
+  const usedMib = host
+    ? Math.max(0, now.hostUsedMib)
+    : base.previewTotalMib !== null && base.previewFreeMib !== null
+      ? Math.max(0, base.previewTotalMib - base.previewFreeMib)
+      : 0;
+  const running = Math.min(usedMib, Math.max(0, now.modelMib));
+  const modelMib = base.own ? running : base.planMib;
+  return { totalMib: host ? base.hostTotalMib : base.previewTotalMib, modelMib, otherMib: usedMib - running, reserveMib: base.reserveMib };
 }
 
 /** Where a launch the daemon judged to fit leaves the host less system memory than its reserve once the programs running now are counted. */
@@ -157,7 +213,7 @@ export interface RamShort {
  * preview serves, so the page compares and holds no rule. `null` when the launch leaves the reserve
  * or when a figure is not known (an unread host never reads as short).
  */
-export function ramShortOf(plan: RailPlan | null, ram: RailModel['ram']): RamShort | null {
+export function ramShortOf(plan: RailPlan | null, ram: RamFigures): RamShort | null {
   if (plan === null || plan.ramMib <= 0 || ram.totalMib === null || ram.reserveMib === null) return null;
   const freeMib = Math.max(0, ram.totalMib - ram.otherMib);
   return freeMib - plan.ramMib < ram.reserveMib ? { needMib: plan.ramMib, freeMib, reserveMib: ram.reserveMib } : null;
@@ -168,7 +224,7 @@ export function ramShortOf(plan: RailPlan | null, ram: RailModel['ram']): RamSho
  * this model runs and nothing is staged (also beside an estimate: the share is what the model holds),
  * else the served need of a row the preview cannot estimate. `null` for neither.
  */
-function figureOf(preview: ProfilePreview, context: RailContext): { readonly modelMib: number; readonly otherMib: number; readonly measured: boolean } | null {
+function figureOf(preview: ProfilePreview, context: CardContext): { readonly modelMib: number; readonly otherMib: number; readonly measured: boolean } | null {
   const { card } = context;
   if (card !== null && context.staging !== true) {
     const modelMib = Math.min(card.usedMib, Math.max(0, card.modelMib));
@@ -183,7 +239,7 @@ function figureOf(preview: ProfilePreview, context: RailContext): { readonly mod
 }
 
 /** What other programs hold on the card: the sidebar's figure where the rail has it, else the preview's. */
-function othersOf(preview: ProfilePreview, context: RailContext): number {
+function othersOf(preview: ProfilePreview, context: CardContext): number {
   return context.others ?? otherOnCard(preview);
 }
 
@@ -222,7 +278,8 @@ function carve(parts: Readonly<Record<RailPart, number>>, over: number): Readonl
   return drawn;
 }
 
-export function railOf(preview: ProfilePreview, context: RailContext = NO_CONTEXT): RailModel {
+/** The rail's figures of the card, from the preview and what the card holds now: everything but the host's memory. */
+export function cardRailOf(preview: ProfilePreview, context: CardContext = NO_CONTEXT): CardRail {
   const { estimate, gpu } = preview;
   // The model is drawn by one figure where the rail has one (`figureOf`): the rest of the card's
   // use, or what the preview leaves of the card, is the other programs'. The estimate is never drawn
@@ -260,6 +317,12 @@ export function railOf(preview: ProfilePreview, context: RailContext = NO_CONTEX
     parts,
     drawn,
     verdict,
-    ram: ramOf(preview, context),
   };
+}
+
+/** The whole rail: the card's figures and the host's memory as `context` has it. */
+export function railOf(preview: ProfilePreview, context: RailContext = NO_CONTEXT): RailModel {
+  const host = context.host ?? null;
+  const base = ramBaseOf(preview, context.plan, context.ramOwn === true, host?.totalMib ?? null);
+  return { ...cardRailOf(preview, context), ram: ramOf(base, { hostUsedMib: host?.usedMib ?? null, modelMib: context.ramModelMib }) };
 }

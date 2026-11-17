@@ -116,7 +116,7 @@ export function isStaged(staged: Staged): boolean {
 }
 
 /** The memory, and what goes with an extended memory (the rope fields and the cache window the offer lists). */
-function isMemoryField(field: string): boolean {
+export function isMemoryField(field: string): boolean {
   return field === KNOB.context || field === KNOB.residentWindow || (ROPE_FIELDS as readonly string[]).includes(field);
 }
 

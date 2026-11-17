@@ -8,7 +8,7 @@ import type { ProfileFacts } from '../../api/expert';
 import type { ContextReach, KnobEdit, ProfilePreview } from '../../api/preview';
 import type { StagedReader } from '../../api/vision';
 import { useApi, useAppState, useDashboard, useSharedState } from '../../app/AppContext';
-import { gpuMemoryOf, modelRamMibOf } from '../home/homeData';
+import { gpuMemoryOf } from '../home/homeData';
 import { upgradeOf, type Upgrade } from '../recipes/UpgradeAction';
 import { fieldsFor, catalogRowOf, slotFactor } from './apply';
 import type { PresetId, ThinkingId } from './choices';
@@ -16,7 +16,7 @@ import { runningContext } from './context';
 import { ceilingOf, exactEntryOf, type ExactEntry } from './exact';
 import { bookOf, identityOf, savedIdentity, type IdentityState } from './identity';
 import type { Availability } from './knobs';
-import { needOf, railOf, type RailModel } from './rail';
+import { cardRailOf, needOf, ramBaseOf, type CardRail, type RamBase } from './rail';
 import type { Reading } from './reading';
 import type { VisionState } from './vision';
 import { answeringFor, followersOf, memoryNoteOf, shownOf, type Follower, type MemoryNote } from './shown';
@@ -60,9 +60,14 @@ export interface ModelDetail {
   readonly gated: ProfilePreview | null;
   /** What the rail shows: the staged edits when there are any, else what is saved. */
   readonly shown: ProfilePreview | null;
-  readonly rail: RailModel | null;
+  /** The card's figures of the estimate; the host's memory is `ramBase`, and the panel that draws it reads the host itself (`useRam`). */
+  readonly rail: CardRail | null;
+  /** What the rail's system memory rows are made of besides what the host uses now, which moves at every poll (`rail.ts`). */
+  readonly ramBase: RamBase | null;
   readonly pending: boolean;
   readonly error: string | null;
+  /** The saved row could not be read for its launch (the preview refused it) and nothing is staged: the start would be refused the same way. */
+  readonly baselineFailed: boolean;
   readonly staged: Staged;
   /** "Move the rest to system memory" is staged: what `staged.placeRest` says, for the sections that are not drawn again for a step of the slider (`settled.ts`). */
   readonly placeRest: boolean;
@@ -210,6 +215,7 @@ export function useModelDetail(row: ModelRow, options: DetailOptions = {}): Mode
   const asking = staging ? live.state.pending : baseline.state.pending;
   const pending = asking || (staging && live.waiting);
   const error = staging ? live.state.error : baseline.state.error;
+  const baselineFailed = !launchDirty && baseline.state.preview === null && baseline.state.error !== null && !baseline.state.pending;
 
   const gated = staged.args === null ? baseline.state.preview : shown;
   // What the controls read as their value: the staged preview once an Expert edit is in, else what is saved.
@@ -254,24 +260,24 @@ export function useModelDetail(row: ModelRow, options: DetailOptions = {}): Mode
   const cardUsedMib = card?.usedMib ?? null;
   const cardModelMib = card?.modelMib ?? null;
   const others = meter?.othersMib ?? null;
-  const ramModelMib = useAppState((state) => (state.dashboard === null ? 0 : (modelRamMibOf(state.dashboard) ?? 0)));
+  // The host's memory in use is not read here: it moves at every poll of a live daemon, and a page that
+  // read it would draw for each. The panel that draws it subscribes to it (`useRam`), from `ramBase`.
   const hostTotal = useAppState((state) => state.dashboard?.host?.memory_total_mib ?? null);
-  const hostUsed = useAppState((state) => state.dashboard?.host?.memory_used_mib ?? null);
-  const rail = useMemo(
-    () =>
-      shown === null
-        ? null
-        : railOf(shown, {
-            plan,
-            card: cardUsedMib === null || cardModelMib === null ? null : { usedMib: cardUsedMib, modelMib: cardModelMib },
-            ramModelMib,
-            ramOwn: running,
-            staging,
-            host: hostTotal !== null && hostUsed !== null ? { totalMib: hostTotal, usedMib: hostUsed } : null,
-            others,
-          }),
-    [shown, plan, cardUsedMib, cardModelMib, ramModelMib, running, staging, hostTotal, hostUsed, others],
+  const rail = useKept(
+    useMemo(
+      () =>
+        shown === null
+          ? null
+          : cardRailOf(shown, {
+              plan,
+              card: cardUsedMib === null || cardModelMib === null ? null : { usedMib: cardUsedMib, modelMib: cardModelMib },
+              staging,
+              others,
+            }),
+      [shown, plan, cardUsedMib, cardModelMib, staging, others],
+    ),
   );
+  const ramBase = useKept(useMemo(() => (shown === null ? null : ramBaseOf(shown, plan, running, hostTotal)), [shown, plan, running, hostTotal]));
   // The options the page draws, as candidate launches of the same row: each is what is staged, with
   // that option's knobs in place of the staged ones. The shell prices the whole list in one read.
   const candidates = useMemo(
@@ -359,8 +365,10 @@ export function useModelDetail(row: ModelRow, options: DetailOptions = {}): Mode
     gated,
     shown,
     rail,
+    ramBase,
     pending,
     error,
+    baselineFailed,
     staged,
     placeRest: staged.placeRest,
     stagedArgs: staged.args,

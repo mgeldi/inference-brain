@@ -15,11 +15,13 @@ import { Findings } from './expert/Findings';
 import { IdentityCard } from './expert/IdentityCard';
 import { MemoryRow } from './expert/MemoryRow';
 import { ProbeCard } from './expert/ProbeCard';
-import { otherLocked } from './expert/profile';
+import { otherLocked, perSlotOf, withStaged } from './expert/profile';
 import { RawRow } from './expert/RawRow';
 import { KvRow, OtherLockedRow, PlacementRow, ReasoningRow, SamplingRow, SlotsRow, SpeculativeRow, VisionRow } from './expert/rows';
-import { viewOf } from './expert/view';
-import { useSettled } from './settled';
+import { ROWS_DETAIL, rowsViewOf, viewOf } from './expert/view';
+import { usePicked, useSettled } from './settled';
+import { useKept } from './stable';
+import { movesWithMemory } from './shown';
 import type { ModelDetail } from './useModelDetail';
 
 const Head = memo(function Head({ title, lead, id }: { readonly title: string; readonly lead: string; readonly id: string }) {
@@ -54,36 +56,49 @@ const NO_WARNINGS: readonly never[] = [];
 
 /**
  * Of the page this draws for every step of the memory slider only the memory's own row and the probe
- * card, which show the staged memory. The rest is built from the part of the page a step leaves as it
- * was (`settled.ts`), and its sections are not drawn again for a step.
+ * card, which show the staged memory. The rest is built from the part of the page a step and its
+ * answer leave as they were (`settled.ts`), and its sections are not drawn again for either: the
+ * typed rows read the knobs of the preview, which the answer of the estimate for a memory leaves
+ * where they were (`expert/view.ts`).
  */
 export function ExpertSection({ detail }: { readonly detail: ModelDetail }) {
   const { t } = useI18n();
   const page = useSettled(detail);
   const expert = detail.staged.expert;
+  const inView = useMemo(() => withStaged(detail.shown, expert), [detail.shown, expert]);
+  // The typed rows read the knobs they own, as one object while they say the same. The memory's own
+  // knobs (the rope's that go with them, the figures that follow it) are what the answer of the estimate for a memory moves:
+  // they are left out of it, and the two rows that show one are told it (`perSlot`, `locked`), so an
+  // answer draws those and not the others.
+  const knobs = useKept(useMemo(() => (inView === null ? null : inView.knobs.filter((knob) => !movesWithMemory(knob.name))), [inView]));
+  const preview = useMemo(() => (knobs === null ? null : { knobs }), [knobs]);
+  const perSlot = perSlotOf(inView);
+  const prices = detail.costs.prices;
+  const locked = useKept(useMemo(() => otherLocked(inView), [inView]));
   // The facts are the page's one read (`useModelDetail`), the same answer the Simple view's presets
   // and thinking choice are built on.
-  const view = useMemo(() => viewOf(page, expert, page.facts, page.factsKnown), [page, expert]);
-  const locked = useMemo(() => otherLocked(view.preview).map((knob) => knob.name), [view.preview]);
+  const rowsDetail = usePicked(page, ROWS_DETAIL);
+  const rows = useMemo(() => rowsViewOf(rowsDetail, preview, page.facts, page.factsKnown), [rowsDetail, preview, page.facts, page.factsKnown]);
+  const view = useMemo(() => viewOf(rows, inView, detail.error), [rows, inView, detail.error]);
   return (
     <section aria-label={t('modelDetail.mode.expert')} className="@container mt-8 grid gap-3">
       <Head id="md-expert-head" title={t('modelExpert.head.title')} lead={t('modelExpert.head.lead')} />
       <Ladder />
-      <Findings warnings={view.preview?.warnings ?? NO_WARNINGS} />
+      <Findings warnings={inView?.warnings ?? NO_WARNINGS} />
       <div className="mt-5">
         <Head id="md-engine-head" title={t('modelDetail.engine.title')} lead={t('modelDetail.engine.lead')} />
       </div>
       <EngineCard detail={page} />
       <Card id="md-profile" aria-label={t('modelExpert.profile.label')} className="divide-y divide-line">
         <MemoryRow detail={detail} />
-        <PlacementRow view={view} />
-        <KvRow view={view} />
-        <SpeculativeRow view={view} />
-        <SlotsRow view={view} />
-        <ReasoningRow view={view} />
-        <SamplingRow view={view} />
-        <VisionRow view={view} />
-        <OtherLockedRow view={view} names={locked} />
+        <PlacementRow view={rows} prices={prices} />
+        <KvRow view={rows} prices={prices} />
+        <SpeculativeRow view={rows} prices={prices} />
+        <SlotsRow view={rows} perSlot={perSlot} />
+        <ReasoningRow view={rows} />
+        <SamplingRow view={rows} />
+        <VisionRow view={rows} />
+        <OtherLockedRow knobs={locked} />
         <RawRow view={view} />
       </Card>
       <div className="mt-5">
@@ -93,7 +108,7 @@ export function ExpertSection({ detail }: { readonly detail: ModelDetail }) {
       <div className="mt-5">
         <Head id="md-probe-head" title={t('modelExpert.probe.title')} lead={t('modelExpert.probe.lead')} />
       </div>
-      <ProbeCard view={view} staged={detail.staged.context} />
+      <ProbeCard view={rows} staged={detail.staged.context} />
     </section>
   );
 }

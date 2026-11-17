@@ -4,10 +4,11 @@
 // "Discard" takes them back. A recipe for a larger card arrives adjusted to this PC and says so; a
 // recipe that needs a build the standard engine lacks offers the upstream values with a switch.
 import { ArrowUpRight, Check } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { memo, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 
 import type { ProfileFacts } from '../../api/expert';
+import type { ModelRow } from '../../api';
 import type { Recipe, RecipeFit } from '../../api/recipes';
 import { ENGINES } from '../../app/routes';
 import { Button } from '../../components/ui/Button';
@@ -60,7 +61,8 @@ function originWords(plan: Plan, i18n: I18n): string {
   return value.origin === 'fitted' ? i18n.t('recipes.block.lowered', { was }) : i18n.t('recipes.block.upstream.measured', { measured: was });
 }
 
-function PlanRow({ plan, staged }: { readonly plan: Plan; readonly staged: boolean }) {
+/** One setting of the recipe. It says the same for every step of the memory slider but the one that stages the recipe's own memory, so it is drawn for that one only. */
+const PlanRow = memo(function PlanRow({ plan, staged }: { readonly plan: Plan; readonly staged: boolean }) {
   const i18n = useI18n();
   const { value, now } = plan;
   const settled = plan.status === 'same' || ((plan.status === 'change' || plan.status === 'raw') && staged);
@@ -85,7 +87,33 @@ function PlanRow({ plan, staged }: { readonly plan: Plan; readonly staged: boole
       </Cell>
     </tr>
   );
-}
+});
+
+/** The recipe's settings, one row each: the table says what the recipe and the page hold, and a step of the slider that does not stage the recipe changes none of it. */
+const PlanTable = memo(function PlanTable({ plans, staged, label }: { readonly plans: readonly Plan[]; readonly staged: boolean; readonly label: string }) {
+  const { t } = useI18n();
+  return (
+    <Table aria-label={label} className="border-t border-line">
+      <colgroup>
+        <col />
+        <col style={{ width: '136px' }} />
+        <col style={{ width: '112px' }} />
+      </colgroup>
+      <thead>
+        <tr>
+          <HeadCell>{t('recipes.block.setting')}</HeadCell>
+          <HeadCell>{t('recipes.block.recipe')}</HeadCell>
+          <HeadCell>{t('recipes.block.now')}</HeadCell>
+        </tr>
+      </thead>
+      <tbody>
+        {plans.map((plan) => (
+          <PlanRow key={plan.value.key} plan={plan} staged={staged} />
+        ))}
+      </tbody>
+    </Table>
+  );
+});
 
 interface CardProps {
   readonly recipe: Recipe;
@@ -108,7 +136,7 @@ function differences(recipe: Recipe, i18n: I18n): readonly string[] {
   });
 }
 
-function Needs({ recipe, upstream, onUpstream }: { readonly recipe: Recipe; readonly upstream: boolean; readonly onUpstream: (on: boolean) => void }) {
+const Needs = memo(function Needs({ recipe, upstream, onUpstream }: { readonly recipe: Recipe; readonly upstream: boolean; readonly onUpstream: (on: boolean) => void }) {
   const i18n = useI18n();
   const { t } = i18n;
   const navigate = useNavigate();
@@ -146,7 +174,40 @@ function Needs({ recipe, upstream, onUpstream }: { readonly recipe: Recipe; read
       )}
     </div>
   );
+});
+
+interface HeadProps {
+  readonly recipe: Recipe;
+  readonly fit: RecipeFit | null;
+  readonly row: ModelRow;
+  /** The memory of this PC's card, in MiB, when the page knows it. */
+  readonly thisMib: number | null;
+  readonly engineMatches: boolean;
 }
+
+/** What the recipe is and where it was measured, and that another engine measured it: none of it follows the memory the slider is at. */
+const RecipeHead = memo(function RecipeHead({ recipe, fit, row, thisMib, engineMatches }: HeadProps) {
+  const i18n = useI18n();
+  const { t } = i18n;
+  return (
+    <>
+      <CardHeader level={2} title={t('recipes.block.title')} meta={t('recipes.block.lead')} />
+      <div className="grid gap-1.5 px-4 pt-3.5 pb-3">
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+          <b className="font-medium">{recipe.label}</b>
+          {recipe.quant === '' ? null : <Tag>{recipe.quant}</Tag>}
+          {recipe.status === 'example' ? <Tag>{t('recipes.kind.example')}</Tag> : null}
+        </div>
+        {recipe.summary === '' ? null : <p className="m-0 max-w-[72ch] text-fg-2">{summaryOf(recipe, i18n)}</p>}
+        <ProvenanceLine recipe={recipe} />
+        <AdjustedLine recipe={recipe} fit={fit} thisMib={thisMib} always />
+        {engineMatches ? null : (
+          <Note className="mt-1">{t('recipes.block.otherEngine', { measured: recipe.provenance.backend_revision === '' ? recipe.backend : recipe.provenance.backend_revision, engine: rowEngineName(i18n, row) })}</Note>
+        )}
+      </div>
+    </>
+  );
+});
 
 function RecipeCard({ recipe, fit, detail, facts }: CardProps) {
   const i18n = useI18n();
@@ -168,41 +229,10 @@ function RecipeCard({ recipe, fit, detail, facts }: CardProps) {
   const nothing = plans.every((plan) => plan.status === 'same');
   return (
     <Card id={`${RECIPE_BLOCK_ID}-${recipe.id}`} aria-label={t('recipes.block.label', { name })} data-slot="recipe">
-      <CardHeader level={2} title={t('recipes.block.title')} meta={t('recipes.block.lead')} />
-      <div className="grid gap-1.5 px-4 pt-3.5 pb-3">
-        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-          <b className="font-medium">{name}</b>
-          {recipe.quant === '' ? null : <Tag>{recipe.quant}</Tag>}
-          {recipe.status === 'example' ? <Tag>{t('recipes.kind.example')}</Tag> : null}
-        </div>
-        {recipe.summary === '' ? null : <p className="m-0 max-w-[72ch] text-fg-2">{summaryOf(recipe, i18n)}</p>}
-        <ProvenanceLine recipe={recipe} />
-        <AdjustedLine recipe={recipe} fit={fit} thisMib={detail.shown?.gpu.total_mib ?? null} always />
-        {engineMatches ? null : (
-          <Note className="mt-1">{t('recipes.block.otherEngine', { measured: recipe.provenance.backend_revision === '' ? recipe.backend : recipe.provenance.backend_revision, engine: rowEngineName(i18n, detail.row) })}</Note>
-        )}
-      </div>
+      <RecipeHead recipe={recipe} fit={fit} row={detail.row} thisMib={detail.shown?.gpu.total_mib ?? null} engineMatches={engineMatches} />
       {engineMatches ? (
         <>
-          <Table aria-label={t('recipes.block.label', { name })} className="border-t border-line">
-            <colgroup>
-              <col />
-              <col style={{ width: '136px' }} />
-              <col style={{ width: '112px' }} />
-            </colgroup>
-            <thead>
-              <tr>
-                <HeadCell>{t('recipes.block.setting')}</HeadCell>
-                <HeadCell>{t('recipes.block.recipe')}</HeadCell>
-                <HeadCell>{t('recipes.block.now')}</HeadCell>
-              </tr>
-            </thead>
-            <tbody>
-              {plans.map((plan) => (
-                <PlanRow key={plan.value.key} plan={plan} staged={staged} />
-              ))}
-            </tbody>
-          </Table>
+          <PlanTable plans={plans} staged={staged} label={t('recipes.block.label', { name })} />
           <Needs recipe={recipe} upstream={upstream} onUpstream={setUpstream} />
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-line px-4 py-3">
             <Button variant="secondary" disabled={off} onClick={stage}>

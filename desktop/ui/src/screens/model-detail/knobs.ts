@@ -24,6 +24,13 @@ export const KNOB = {
   ropeOriginal: 'rope.original_context',
 } as const;
 
+/**
+ * What a typed row reads of a preview: the state of each knob and nothing else of it. The answer of
+ * the estimate moves the rest (the figures, the command), and a row typed with this is not drawn
+ * again for an answer that left the knobs as they were (`expert/view.ts`).
+ */
+export type KnobsPreview = Pick<ProfilePreview, 'knobs'>;
+
 /** What the window may do with a knob, as the preview words it. */
 export type Availability =
   | { readonly kind: 'editable' }
@@ -36,11 +43,11 @@ export type Availability =
   /** The engine declares no such knob. */
   | { readonly kind: 'absent' };
 
-export function knobNamed(preview: ProfilePreview | null, name: string): KnobState | undefined {
+export function knobNamed(preview: KnobsPreview | null, name: string): KnobState | undefined {
   return preview?.knobs.find((knob) => knob.name === name);
 }
 
-export function availability(preview: ProfilePreview | null, name: string): Availability {
+export function availability(preview: KnobsPreview | null, name: string): Availability {
   const knob = knobNamed(preview, name);
   if (knob === undefined) return { kind: 'absent' };
   switch (knob.gate.state) {
@@ -62,11 +69,11 @@ export function availability(preview: ProfilePreview | null, name: string): Avai
  * `xhigh`, the default of a request that names none) and not as a mode with a budget of tokens
  * (llama.cpp's). The knob says so in the fields it writes.
  */
-export function thinkingIsLevel(preview: ProfilePreview | null): boolean {
+export function thinkingIsLevel(preview: KnobsPreview | null): boolean {
   return knobNamed(preview, KNOB.reasoningMode)?.fields.includes('effort') ?? false;
 }
 
 /** The value the launch runs with, `null` when nothing states it. */
-export function valueOf(preview: ProfilePreview | null, name: string): string | null {
+export function valueOf(preview: KnobsPreview | null, name: string): string | null {
   return knobNamed(preview, name)?.value ?? null;
 }

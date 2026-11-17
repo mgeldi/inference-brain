@@ -10,7 +10,7 @@ import { presetOf, thinkingReading, type PresetId, type ThinkingId } from './cho
 import { configuredContext, indexOfStop, stopsFor, tokensOf } from './context';
 import { availability, KNOB, valueOf, type Availability } from './knobs';
 import { known, type Reading } from './reading';
-import type { Staged } from './staging';
+import { isMemoryField, type Staged } from './staging';
 import { visionOf, type VisionState } from './vision';
 
 export interface ShownInput {
@@ -76,6 +76,15 @@ const FOLLOWERS: readonly (readonly [string, Follower['name']])[] = [
   [KNOB.answerLimit, 'answer'],
   [KNOB.residentWindow, 'window'],
 ];
+
+/**
+ * Whether the preview states `field` for the memory it was asked for: the memory itself, what goes
+ * with an extension of it (the rope fields, the cache window), and the figures that follow it. The
+ * answer of the estimate for another memory moves these knobs and no other.
+ */
+export function movesWithMemory(field: string): boolean {
+  return isMemoryField(field) || FOLLOWERS.some(([name]) => name === field);
+}
 
 /** The figures `preview` says follow the memory, with the figure each one carries at this memory. */
 export function followersOf(preview: ProfilePreview | null): readonly Follower[] {

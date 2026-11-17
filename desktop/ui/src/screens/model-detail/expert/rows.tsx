@@ -39,7 +39,6 @@ import {
   kvOf,
   layersOf,
   lockedKnob,
-  perSlotOf,
   placementEdits,
   placementOf,
   samplingValues,
@@ -50,7 +49,7 @@ import {
   type Placement,
   type Speculative,
 } from './profile';
-import type { ExpertView } from './view';
+import type { RowsView } from './view';
 
 /** The segment's value line carries two tones and nothing else: quiet for the rest. */
 function toneOf(tone: ChipTone): 'tight' | 'nofit' | undefined {
@@ -75,7 +74,10 @@ const SMALL = 'text-xs text-fg-3';
 
 // --- placement ---------------------------------------------------------------------------------
 
-export const PlacementRow = memo(function PlacementRow({ view }: { readonly view: ExpertView }) {
+/** The price of each option the page draws, by the page's own id (`useOptionCosts`): the rows that draw a price are handed them, and the others are not drawn again for an answer that brings them. */
+export type Prices = ReadonlyMap<string, CostOptionShape>;
+
+export const PlacementRow = memo(function PlacementRow({ view, prices }: { readonly view: RowsView; readonly prices: Prices }) {
   const i18n = useI18n();
   const { t } = i18n;
   const gate = view.gate('placement');
@@ -86,7 +88,6 @@ export const PlacementRow = memo(function PlacementRow({ view }: { readonly view
   const rules = lockedKnob(view.preview, X.offloadRules);
   // The price of the layer count the row states, for the chip beside the stepper, and the weight of
   // one layer, for the line that says what a step costs.
-  const prices = view.detail.costs.prices;
   const chip = priceWords(i18n, prices.get(COST_ID.placement('layers')), 'placement');
   const perLayer = perLayerWords(i18n, prices.get(COST_ID.placement('gpu')), total);
   if (gate.kind === 'absent') return <AbsentRow id="md-x-placement" title={t('modelExpert.placement.title')} hint={t('modelExpert.placement.hint')} />;
@@ -169,10 +170,9 @@ function lockLead(i18n: ReturnType<typeof useI18n>, value: string, lock: OptionL
   return i18n.t(lock.code === 'unknown' ? 'modelExpert.lock.leadUnknown' : 'modelExpert.lock.lead', { value });
 }
 
-export const KvRow = memo(function KvRow({ view }: { readonly view: ExpertView }) {
+export const KvRow = memo(function KvRow({ view, prices }: { readonly view: RowsView; readonly prices: Prices }) {
   const i18n = useI18n();
   const { t } = i18n;
-  const prices = view.detail.costs.prices;
   const gate = view.gate('kv');
   const value = kvOf(view.preview);
   const known = view.facts?.kvTypes ?? [];
@@ -236,7 +236,7 @@ export const KvRow = memo(function KvRow({ view }: { readonly view: ExpertView }
 
 // --- speculative decoding ----------------------------------------------------------------------
 
-export const SpeculativeRow = memo(function SpeculativeRow({ view }: { readonly view: ExpertView }) {
+export const SpeculativeRow = memo(function SpeculativeRow({ view, prices }: { readonly view: RowsView; readonly prices: Prices }) {
   const i18n = useI18n();
   const { t } = i18n;
   const gate = view.gate('speculative');
@@ -260,7 +260,7 @@ export const SpeculativeRow = memo(function SpeculativeRow({ view }: { readonly 
   const draftWords = draft === null ? t('modelExpert.lock.draftUnknown') : draft.code === 'unknown' ? t('modelExpert.lock.draftUnsure') : lockWords(i18n, draft, view.detail.row.backend_runtime);
   const draftLead = t(draft?.code === 'unknown' ? 'modelExpert.lock.leadUnknown' : 'modelExpert.lock.lead', { value: t('modelExpert.speculative.draft') });
   // The memory the look-ahead head costs at the depth the launch drafts at: the file's own blocks.
-  const draftCost = priceWords(i18n, view.detail.costs.prices.get(COST_ID.depth(depth ?? FIRST_DEPTH)), 'draft');
+  const draftCost = priceWords(i18n, prices.get(COST_ID.depth(depth ?? FIRST_DEPTH)), 'draft');
   if (gate.kind === 'absent') return <AbsentRow id="md-x-speculative" title={t('modelExpert.speculative.title')} hint={t('modelExpert.speculative.hint')} />;
   return (
     <XRow id="md-x-speculative" title={t('modelExpert.speculative.title')} hint={t('modelExpert.speculative.hint')}>
@@ -314,13 +314,13 @@ export const SpeculativeRow = memo(function SpeculativeRow({ view }: { readonly 
 
 // --- slots -------------------------------------------------------------------------------------
 
-export const SlotsRow = memo(function SlotsRow({ view }: { readonly view: ExpertView }) {
+/** `perSlot`: the memory one slot has, as the preview in view says it (`perSlotOf`): the one figure of the row that follows the memory, and the answer of the estimate. */
+export const SlotsRow = memo(function SlotsRow({ view, perSlot }: { readonly view: RowsView; readonly perSlot: number | null }) {
   const i18n = useI18n();
   const { t } = i18n;
   const gate = view.gate('slots');
   // A launch that states no count runs the engine's own (llama.cpp: four), which the row knows.
   const slots = slotsOf(view.preview) ?? view.detail.row.effective_slots;
-  const perSlot = perSlotOf(view.preview);
   const policy = slotPolicyOf(view.preview);
   const off = !usable(gate) || view.busy;
   if (gate.kind === 'absent') return <AbsentRow id="md-x-slots" title={t('modelExpert.slots.title')} hint={t('modelExpert.slots.hint')} />;
@@ -349,7 +349,7 @@ export const SlotsRow = memo(function SlotsRow({ view }: { readonly view: Expert
 
 // --- the reasoning budget ----------------------------------------------------------------------
 
-export const ReasoningRow = memo(function ReasoningRow({ view }: { readonly view: ExpertView }) {
+export const ReasoningRow = memo(function ReasoningRow({ view }: { readonly view: RowsView }) {
   const { t } = useI18n();
   const gate = view.gate('reasoning');
   const current = budgetOf(view.preview) ?? '';
@@ -397,7 +397,7 @@ export const ReasoningRow = memo(function ReasoningRow({ view }: { readonly view
 
 // --- sampling ----------------------------------------------------------------------------------
 
-export const SamplingRow = memo(function SamplingRow({ view }: { readonly view: ExpertView }) {
+export const SamplingRow = memo(function SamplingRow({ view }: { readonly view: RowsView }) {
   const { t } = useI18n();
   const gate = view.gate('sampling');
   const sets = view.facts?.samplingSets ?? [];
@@ -434,7 +434,7 @@ export const SamplingRow = memo(function SamplingRow({ view }: { readonly view: 
 
 // --- the vision projector ----------------------------------------------------------------------
 
-export const VisionRow = memo(function VisionRow({ view }: { readonly view: ExpertView }) {
+export const VisionRow = memo(function VisionRow({ view }: { readonly view: RowsView }) {
   const { t, format } = useI18n();
   const gate = view.gate('vision');
   const { hasSwitch: capable, on } = view.detail.vision;
@@ -463,15 +463,14 @@ export const VisionRow = memo(function VisionRow({ view }: { readonly view: Expe
   );
 });
 
-/** The locked knobs no row names, so that none of the engine's limits is hidden. */
-export const OtherLockedRow = memo(function OtherLockedRow({ view, names }: { readonly view: ExpertView; readonly names: readonly string[] }) {
+/** The locked knobs no row names, so that none of the engine's limits is hidden (`otherLocked`). */
+export const OtherLockedRow = memo(function OtherLockedRow({ knobs }: { readonly knobs: readonly KnobState[] }) {
   const i18n = useI18n();
   const { t } = i18n;
-  const found = (view.preview?.knobs ?? []).filter((knob) => names.includes(knob.name));
-  if (found.length === 0) return null;
+  if (knobs.length === 0) return null;
   return (
     <XRow id="md-x-locked" title={t('modelExpert.lock.other')} hint={t('modelExpert.lock.otherLead')}>
-      {found.map((knob) => (
+      {knobs.map((knob) => (
         <ReasonLine key={knob.name} lead={knob.name} link={knob.gate.state === 'locked' ? knob.gate.link : undefined}>
           {knob.gate.state === 'locked' ? liftWords(i18n, knob.gate) ?? knob.gate.reason : ''}
         </ReasonLine>

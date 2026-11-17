@@ -142,9 +142,9 @@ export const RawRow = memo(function RawRow({ view }: { readonly view: ExpertView
       {unseen ? <Note>{t('modelExpert.raw.notPreviewed')}</Note> : null}
       {/* The background service refuses arguments it cannot run as typed (an option it sets itself):
           the refusal stands at the field, and Apply waits until the field is changed. */}
-      {detail.stagedArgs !== null && detail.error !== null && detail.error !== '' ? (
+      {detail.stagedArgs !== null && view.error !== null && view.error !== '' ? (
         <Note tone="warn" lead={t('modelExpert.raw.refused')}>
-          {detail.error}
+          {view.error}
         </Note>
       ) : null}
       {conflicts.length === 0 ? null : (

@@ -228,7 +228,7 @@ export const DetailHead = settled(function DetailHead({
   const archived = detail.row.availability === 'archived';
   // The saved row could not be read for its launch (the preview refused it, nothing staged): the start
   // would be refused the same way, so the head offers none and says why, beside the check's own words.
-  const unstartable = !archived && !detail.launchDirty && detail.baseline === null && detail.error !== null && !detail.pending;
+  const unstartable = !archived && detail.baselineFailed;
   const start = headStartOf({
     thisRuns: detail.running,
     otherRuns: live.model !== null && live.model.key !== detail.row.key && RUNNING.has(live.kind),

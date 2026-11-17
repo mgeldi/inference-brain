@@ -6,9 +6,9 @@
 // of them is the library's business, and a value it refuses comes back as its words.
 //
 // Pure: a test reads every mapping over synthetic previews.
-import type { KnobEdit, KnobState, ProfilePreview } from '../../../api/preview';
+import type { KnobEdit, KnobState } from '../../../api/preview';
 import { isLiftCode } from '../liftWords';
-import { KNOB, valueOf } from '../knobs';
+import { KNOB, valueOf, type KnobsPreview } from '../knobs';
 
 /** The knobs only the Expert view edits (the others are `KNOB` of the Simple view). */
 export const X = {
@@ -64,11 +64,11 @@ export type RowGate =
   /** There is no preview yet. */
   | { readonly kind: 'unread' };
 
-function knobsOf(preview: ProfilePreview, names: readonly string[]): readonly KnobState[] {
+function knobsOf(preview: KnobsPreview, names: readonly string[]): readonly KnobState[] {
   return preview.knobs.filter((knob) => names.includes(knob.name));
 }
 
-export function rowGate(preview: ProfilePreview | null, names: readonly string[]): RowGate {
+export function rowGate(preview: KnobsPreview | null, names: readonly string[]): RowGate {
   if (preview === null) return { kind: 'unread' };
   const knobs = knobsOf(preview, names);
   if (knobs.length === 0) return { kind: 'absent' };
@@ -85,7 +85,7 @@ export function rowGate(preview: ProfilePreview | null, names: readonly string[]
 }
 
 /** Whether the engine declares the knob, whatever its state. */
-export function declares(preview: ProfilePreview | null, name: string): boolean {
+export function declares(preview: KnobsPreview | null, name: string): boolean {
   return preview?.knobs.some((knob) => knob.name === name) ?? false;
 }
 
@@ -96,7 +96,7 @@ export function declares(preview: ProfilePreview | null, name: string): boolean 
  * file added a minute earlier "locked". Nor does one whose value is the engine's own
  * default, which nobody set: the PolyStrata page listed 18 of those for a model with no settings.
  */
-export function otherLocked(preview: ProfilePreview | null): readonly KnobState[] {
+export function otherLocked(preview: KnobsPreview | null): readonly KnobState[] {
   if (preview === null) return [];
   const owned = new Set<string>([...ROWS.flatMap((row) => ROW_KNOBS[row]), ...SIMPLE_ONLY]);
   return preview.knobs.filter((knob) => {
@@ -107,7 +107,7 @@ export function otherLocked(preview: ProfilePreview | null): readonly KnobState[
 }
 
 /** The knob `name` when the engine locks it, for a line that says why. */
-export function lockedKnob(preview: ProfilePreview | null, name: string): KnobState | null {
+export function lockedKnob(preview: KnobsPreview | null, name: string): KnobState | null {
   const knob = preview?.knobs.find((candidate) => candidate.name === name);
   return knob?.gate.state === 'locked' ? knob : null;
 }
@@ -120,7 +120,7 @@ export type Placement = (typeof PLACEMENTS)[number];
 const WHOLE = /^\d+$/;
 
 /** The placement the launch has, or `null` when it is none of the four (a set that matches no choice). */
-export function placementOf(preview: ProfilePreview | null): Placement | null {
+export function placementOf(preview: KnobsPreview | null): Placement | null {
   if (preview === null) return null;
   const mode = valueOf(preview, KNOB.placementMode);
   const layers = valueOf(preview, X.gpuLayers);
@@ -133,7 +133,7 @@ export function placementOf(preview: ProfilePreview | null): Placement | null {
 }
 
 /** The layers the launch puts on the GPU, when it states a count. */
-export function layersOf(preview: ProfilePreview | null): number | null {
+export function layersOf(preview: KnobsPreview | null): number | null {
   const layers = valueOf(preview, X.gpuLayers);
   return layers !== null && WHOLE.test(layers) ? Number(layers) : null;
 }
@@ -177,7 +177,7 @@ export interface KvValue {
 }
 
 /** The cache precision the launch has. An engine with one type for both has it as `kv`. */
-export function kvOf(preview: ProfilePreview | null): KvValue {
+export function kvOf(preview: KnobsPreview | null): KvValue {
   const one = valueOf(preview, KNOB.kv);
   const k = valueOf(preview, KNOB.kvK) ?? one;
   const v = valueOf(preview, KNOB.kvV) ?? one;
@@ -185,7 +185,7 @@ export function kvOf(preview: ProfilePreview | null): KvValue {
 }
 
 /** The edits that give both sides of the cache `type`; an engine with one type takes the one edit. */
-export function kvEdits(preview: ProfilePreview | null, type: string): readonly KnobEdit[] {
+export function kvEdits(preview: KnobsPreview | null, type: string): readonly KnobEdit[] {
   if (!declares(preview, KNOB.kvK) && declares(preview, KNOB.kv)) return [{ field: KNOB.kv, value: type }];
   return [
     { field: KNOB.kvK, value: type },
@@ -199,7 +199,7 @@ export const SPECULATIVE = ['off', 'mtp', 'draft', 'ngram'] as const;
 export type Speculative = (typeof SPECULATIVE)[number];
 
 /** The profile's word for what an engine reports (`draft-mtp` is `mtp`). */
-export function speculativeOf(preview: ProfilePreview | null): Speculative | null {
+export function speculativeOf(preview: KnobsPreview | null): Speculative | null {
   const value = valueOf(preview, KNOB.speculativeMode);
   if (value === null) return 'off';
   const word = value.trim().toLowerCase();
@@ -211,7 +211,7 @@ export function speculativeOf(preview: ProfilePreview | null): Speculative | nul
 }
 
 /** The tokens drafted per step, when the launch states them. */
-export function depthOf(preview: ProfilePreview | null): number | null {
+export function depthOf(preview: KnobsPreview | null): number | null {
   const value = valueOf(preview, KNOB.speculativeDepth);
   return value !== null && WHOLE.test(value) ? Number(value) : null;
 }
@@ -225,7 +225,7 @@ export function depthOf(preview: ProfilePreview | null): number | null {
  * a head leaves the depth nothing to act on; one that declares none (Strata) looks ahead by prompt
  * lookup at that depth, head or not.
  */
-export function depthActs(preview: ProfilePreview | null, mode: Speculative | null, mtpHead: boolean | null): boolean {
+export function depthActs(preview: KnobsPreview | null, mode: Speculative | null, mtpHead: boolean | null): boolean {
   if (declares(preview, KNOB.speculativeMode)) return mode === 'mtp' || mode === 'draft';
   if (mtpHead !== false || depthOf(preview) !== null) return true;
   return !declares(preview, X.draftModel) || valueOf(preview, X.draftModel) !== null;
@@ -243,13 +243,13 @@ export function speculativeEdits(mode: Speculative): readonly KnobEdit[] {
 
 // --- the slots and the reasoning budget --------------------------------------------------------
 
-export function slotsOf(preview: ProfilePreview | null): number | null {
+export function slotsOf(preview: KnobsPreview | null): number | null {
   const value = valueOf(preview, X.slots);
   return value !== null && WHOLE.test(value) ? Number(value) : null;
 }
 
 /** The memory one slot has, in tokens: the typed figure is per slot. */
-export function perSlotOf(preview: ProfilePreview | null): number | null {
+export function perSlotOf(preview: KnobsPreview | null): number | null {
   const value = valueOf(preview, KNOB.context);
   return value !== null && WHOLE.test(value) ? Number(value) : null;
 }
@@ -257,7 +257,7 @@ export function perSlotOf(preview: ProfilePreview | null): number | null {
 export const SLOT_POLICIES = ['split_evenly', 'shared_pool', 'replicated'] as const;
 export type SlotPolicy = (typeof SLOT_POLICIES)[number];
 
-export function slotPolicyOf(preview: ProfilePreview | null): SlotPolicy | null {
+export function slotPolicyOf(preview: KnobsPreview | null): SlotPolicy | null {
   const value = valueOf(preview, X.slotPolicy);
   return SLOT_POLICIES.find((policy) => policy === value) ?? null;
 }
@@ -271,7 +271,7 @@ export function isBudget(text: string): boolean {
   return WHOLE.test(word) || word === UNLIMITED;
 }
 
-export function budgetOf(preview: ProfilePreview | null): string | null {
+export function budgetOf(preview: KnobsPreview | null): string | null {
   const value = valueOf(preview, KNOB.reasoningBudget);
   if (value === null) return null;
   return value === '-1' ? UNLIMITED : value;
@@ -280,7 +280,7 @@ export function budgetOf(preview: ProfilePreview | null): string | null {
 // --- sampling ----------------------------------------------------------------------------------
 
 /** The sampling values the launch has as `name value`, named the way the engine's options are (`temp`, `top_p`), in the order the profile lists them. */
-export function samplingValues(preview: ProfilePreview | null): readonly { readonly name: string; readonly value: string }[] {
+export function samplingValues(preview: KnobsPreview | null): readonly { readonly name: string; readonly value: string }[] {
   if (preview === null) return [];
   const names: readonly (readonly [string, string])[] = [
     [X.temperature, 'temp'],
@@ -309,7 +309,7 @@ export function withoutFields(staged: Readonly<Record<string, string>>, fields: 
 }
 
 /** `preview` with the staged Expert values in place of the launch's: what the controls show before the preview answers. */
-export function withStaged(preview: ProfilePreview | null, staged: Readonly<Record<string, string>>): ProfilePreview | null {
+export function withStaged<Preview extends KnobsPreview>(preview: Preview | null, staged: Readonly<Record<string, string>>): Preview | null {
   if (preview === null || Object.keys(staged).length === 0) return preview;
   return {
     ...preview,

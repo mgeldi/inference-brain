@@ -16,7 +16,7 @@ import { ready } from './helpers.ts';
 // `hibernation.idle_ms`). The fixture reads a pushed dashboard through the schema of the event, as the
 // window reads the shell's, so a leaf the page does not parse moves nothing here either.
 
-type Change = 'clock' | 'power' | 'live' | 'memory' | 'row';
+type Change = 'clock' | 'power' | 'live' | 'host' | 'memory' | 'row';
 
 /** The hook, installed before the page's scripts run. */
 async function counting(page: Page): Promise<void> {
@@ -114,6 +114,9 @@ async function tick(page: Page, change: Change, count = 5): Promise<Renders> {
           move(next.host, 'cpu_power_w', (index % 7) + 0.5);
           move(next.host, 'memory_used_mib', 40 + index);
         }
+        if (counted && what === 'host') {
+          if (next.host !== null) next.host.memory_used_mib = (next.host.memory_used_mib ?? 0) + (index + 1) * 64;
+        }
         if (counted && what === 'memory') {
           if (next.gpu !== null) next.gpu.memory_used_mib = (next.gpu.memory_used_mib ?? 0) + (index + 1) * 64;
           if (next.host !== null) next.host.memory_used_mib = (next.host.memory_used_mib ?? 0) + (index + 1) * 64;
@@ -137,15 +140,23 @@ async function tick(page: Page, change: Change, count = 5): Promise<Renders> {
   );
 }
 
-async function open(page: Page, scenario: string, route: string): Promise<void> {
+async function open(page: Page, scenario: string, route: string, mode: 'simple' | 'expert' = 'expert'): Promise<void> {
   await counting(page);
-  await page.goto(`/?scenario=${scenario}&theme=dark&lang=en&mode=expert#${route}`);
+  await page.goto(`/?scenario=${scenario}&theme=dark&lang=en&mode=${mode}#${route}`);
   await ready(page);
   await page.waitForTimeout(600);
 }
 
 /** What a screen that shows none of the board's figures may render for a tick of the GPU: the meter of the sidebar, and no more. */
 const METER_ONLY = 60;
+
+/**
+ * What the model page may render for a poll of a live daemon: the meter of the sidebar (about 20
+ * components) and the system memory bar of the estimate, which is the one figure of the page that
+ * moves with the host's memory in use (2). The page itself (the head, the controls, the rows, the
+ * recipe) renders none: it was 320 components on the Simple view and 790 on the Expert view.
+ */
+const METER_AND_MEMORY_BAR = 30;
 
 test.describe('a dashboard tick renders only what reads what moved', () => {
   for (const [name, route] of [
@@ -168,17 +179,11 @@ test.describe('a dashboard tick renders only what reads what moved', () => {
     });
 
     test(`${name}: a poll of a live daemon renders the sidebar meter at most`, async ({ page }) => {
-      // The model page reads the host's memory in use (`useModelDetail`, `hostUsed`) for its memory
-      // meter, and that figure moves at every poll of a live daemon: the whole page renders for it,
-      // 840 components a second. The fixture that moves the clock alone never showed it. The fix is in
-      // the model page (the meter reads the figure, not the page), which is not this change's to edit;
-      // the spec says so until it is, and fails the day the page stops rendering (`test.fail`).
-      test.fail(route.startsWith('/models/'), 'the model page renders for the host\'s memory at every poll of a live daemon');
       await open(page, 'ready', route);
 
       const renders = await tick(page, 'live');
 
-      expect(renders.components).toBeLessThanOrEqual(METER_ONLY);
+      expect(renders.components).toBeLessThanOrEqual(route.startsWith('/models/') ? METER_AND_MEMORY_BAR : METER_ONLY);
     });
   }
 
@@ -191,7 +196,31 @@ test.describe('a dashboard tick renders only what reads what moved', () => {
     expect((await tick(page, 'memory')).components).toBeLessThanOrEqual(METER_ONLY);
   });
 
-  test('the model page does not render for the power of the GPU, and renders for its memory', async ({ page }) => {
+  for (const mode of ['simple', 'expert'] as const) {
+    test(`the model page, ${mode} view: a poll of a live daemon renders the sidebar meter and the system memory bar, and nothing else`, async ({ page }) => {
+      await open(page, 'ready', '/models/aster-35b-a3b', mode);
+
+      const renders = await tick(page, 'live');
+
+      // What the page does not draw for a poll is its own: 2 components for the bar, about 20 for the meter.
+      expect(renders.components).toBeGreaterThan(0);
+      expect(renders.components).toBeLessThanOrEqual(METER_AND_MEMORY_BAR);
+    });
+
+    test(`the model page, ${mode} view: the host's memory in use moves the system memory bar, and the page does not render for it`, async ({ page }) => {
+      await open(page, 'ready', '/models/aster-35b-a3b', mode);
+      const rail = page.locator('[aria-labelledby="md-rail-title"]');
+      const before = await rail.innerText();
+
+      const renders = await tick(page, 'host');
+
+      // The bar follows the host: 64 MiB more with every tick, five ticks, nearly a GB.
+      expect(await rail.innerText()).not.toBe(before);
+      expect(renders.components).toBeLessThanOrEqual(METER_AND_MEMORY_BAR);
+    });
+  }
+
+  test('the model page does not render for the power of the GPU, and renders for the card\'s own memory', async ({ page }) => {
     await open(page, 'ready', '/models/aster-35b-a3b');
 
     expect((await tick(page, 'power')).components).toBe(0);

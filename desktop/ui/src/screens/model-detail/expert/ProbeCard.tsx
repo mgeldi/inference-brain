@@ -21,7 +21,7 @@ import { slotFactor } from '../apply';
 import { kText } from '../words';
 import { caseCounts, highestOk, perSlotOf, reachedOf, type ProbeView } from './probe';
 import { useContextProbe } from './useContextProbe';
-import type { ExpertView } from './view';
+import type { RowsView } from './view';
 
 const PROFILES: readonly ProbeProfile[] = ['quick', 'deep'];
 
@@ -212,7 +212,7 @@ function StartDialog({ open, onOpenChange, model, onConfirm }: StartDialogProps)
  * size was taken over holds only while the memory still is that size, so the card is drawn for every
  * step of the slider and the rest of the Expert view is not.
  */
-export const ProbeCard = memo(function ProbeCard({ view, staged }: { readonly view: ExpertView; readonly staged: number | null }) {
+export const ProbeCard = memo(function ProbeCard({ view, staged }: { readonly view: RowsView; readonly staged: number | null }) {
   const i18n = useI18n();
   const { t } = i18n;
   const { detail } = view;

@@ -254,8 +254,9 @@ each run natively on Windows (RTX 5090, 2026-11-15). llama.cpp `b12359` decoded 
   screen shows (that one, the daemon's `revision`, the board's power, clocks, temperature, use and energy
   counter, the host's CPU power). Replayed from a real daemon's documents at 70 models, per poll: Models 1,024
   components and 5.6 ms of script before, 20 and 1.4 ms after (the sidebar meter, which shows the host's
-  memory). The model page still renders for that memory at every poll (840 components), which its own meter
-  should read.
+  memory). The model page reads that memory where it is drawn (the memory panel's bar and verdict): a poll
+  draws 22 components there on both tabs (318 on the simple tab and 789 on the expert tab before), and an
+  arriving estimate draws the sections that show its figures, not the page.
 - `useSharedState` recomputes when its selector changes, not only when the store does, and the Energy page
   renders again at the end of its period and at midnight, where "Next", "Today" and the last date of a range
   change (nothing ticks it any more).

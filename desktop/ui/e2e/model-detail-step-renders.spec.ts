@@ -130,8 +130,27 @@ async function burst(page: Page, key: string, times: number): Promise<Burst> {
   );
 }
 
-/** A step may draw this many components at most: the slider, its figures, the presets that name the memory, the recipe, the bar. */
-const STEP_LIMIT = { simple: 260, expert: 320 } as const;
+/**
+ * A step may draw this many components at most: the slider, its figures, the presets that name the
+ * memory, the recipe's line (its table is drawn once, `RecipeBlock`), the bar. 150 on the Simple view,
+ * 180 on the Expert view; it was 180 and 210 while the recipe's table was drawn for every step.
+ */
+const STEP_LIMIT = { simple: 160, expert: 190 } as const;
+
+/**
+ * The answer of the estimate may draw this many: the sections that show its figures (the slider's
+ * figures, the presets, the rail, the head's start, the bar, and on the Expert view the memory's row,
+ * the slots, the raw arguments and the command), not the page. 205 on the Simple view, 245 on the Expert
+ * view; the whole page is 300 and 770.
+ */
+const ANSWER_LIMIT = { simple: 260, expert: 300 } as const;
+
+/**
+ * The prices of the options, which come in another answer, may draw this many: the preset cards, and
+ * on the Expert view the three rows that carry a price (placement, cache, look-ahead). 150 on the
+ * Simple view, 380 on the Expert view.
+ */
+const PRICES_LIMIT = { simple: 190, expert: 440 } as const;
 
 /** The rows the page is drawn for: llama.cpp with an extension on offer, Strata with one, and Edge0. */
 const ROWS = [
@@ -162,24 +181,55 @@ for (const mode of ['simple', 'expert'] as const) {
 
   test(`${mode} view: the preview of the memory is drawn once, when it has come, and the page then judges it`, async ({ page }) => {
     await open(page, 'scenario=ready&reach=offered', mode);
+    // The prices of the options are another answer of the library: held back here, so that the commit of the estimate is counted alone.
+    await page.evaluate(() => {
+      const fixture = Reflect.get(window, 'ibFixture') as { costs: { costs: (...request: unknown[]) => Promise<unknown> } };
+      const original = fixture.costs.costs.bind(fixture.costs);
+      const held: (() => void)[] = [];
+      Reflect.set(window, '__heldPrices', held);
+      fixture.costs.costs = async (...request: unknown[]) => {
+        const answer = await original(...request);
+        return new Promise((resolve) => {
+          held.push(() => {
+            resolve(answer);
+          });
+        });
+      };
+    });
     const stepped = await burst(page, 'ArrowLeft', 4);
     const step = Math.max(...stepped.commits.slice(1));
 
+    const record = async (): Promise<readonly number[]> =>
+      page.evaluate(() => {
+        const state = Reflect.get(window, '__steps') as { recording: boolean; commits: number[] };
+        state.recording = false;
+        return [...state.commits];
+      });
     await page.evaluate(() => {
       const state = Reflect.get(window, '__steps') as { recording: boolean; commits: number[] };
       state.commits = [];
       state.recording = true;
     });
     await rested(page);
-    const arrived = await page.evaluate(() => {
-      const state = Reflect.get(window, '__steps') as { recording: boolean; commits: number[] };
-      state.recording = false;
-      return [...state.commits];
-    });
+    const arrived = await record();
 
-    // The answer is what draws the rest of the page: the rail, the prices, the rows that carry them.
+    // The answer is what draws the rail, the figures it moves and the bar, and not the page.
     expect(Math.max(...arrived)).toBeGreaterThan(step);
+    expect(Math.max(...arrived)).toBeLessThanOrEqual(ANSWER_LIMIT[mode]);
     await expect(applyButton(page)).toBeEnabled();
+
+    // The prices come after it and draw the rows that carry them.
+    await expect.poll(() => page.evaluate(() => (Reflect.get(window, '__heldPrices') as unknown[]).length)).toBeGreaterThan(0);
+    await page.evaluate(() => {
+      const state = Reflect.get(window, '__steps') as { recording: boolean; commits: number[] };
+      state.commits = [];
+      state.recording = true;
+      for (const release of Reflect.get(window, '__heldPrices') as (() => void)[]) release();
+    });
+    await page.waitForTimeout(300);
+    const priced = await record();
+    expect(priced.length).toBeGreaterThan(0);
+    expect(Math.max(...priced)).toBeLessThanOrEqual(PRICES_LIMIT[mode]);
   });
 }
 

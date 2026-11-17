@@ -13,8 +13,9 @@ import { useI18n } from '../../i18n/react';
 import type { I18n } from '../../i18n';
 import { DASH, MIDDLE_DOT, SPACE } from '../../lib/symbols';
 import { KNOB, availability } from './knobs';
-import { ramShortOf, type RailModel, type RailPart, type VerdictModel } from './rail';
-import { settled, type Settled } from './settled';
+import { ramShortOf, type CardRail, type RailModel, type RailPart, type RamBase, type RamFigures, type RamShort, type VerdictModel } from './rail';
+import { answering, type Answering } from './settled';
+import { useRam, useRamShort } from './useRam';
 import { kText } from './words';
 import { MIB_PER_GIB, gbFromMib, gbText, placementFromMib, tenthsOf } from '../../lib/size';
 
@@ -27,7 +28,7 @@ const PARTS: readonly { readonly part: RailPart; readonly kind: RailKind; readon
 ];
 
 
-function segmentsOf(rail: RailModel, i18n: I18n): readonly RailSegment[] {
+function segmentsOf(rail: CardRail, i18n: I18n): readonly RailSegment[] {
   const { t, format } = i18n;
   // With no estimate there are no parts of the launch to draw: a row of 0,0 would read as a figure.
   // A model drawn by one figure (its share while it runs, its served need while it does not) is
@@ -51,14 +52,14 @@ function segmentsOf(rail: RailModel, i18n: I18n): readonly RailSegment[] {
 }
 
 /** The system memory row, as the card's: the model's part in the model colour and the other apps, their sum at the head. */
-function ramSegmentsOf(rail: RailModel, i18n: I18n): readonly RailSegment[] {
+function ramSegmentsOf(ram: RamFigures, i18n: I18n): readonly RailSegment[] {
   const { t, format } = i18n;
-  const [model = 0, other = 0] = tenthsOf([rail.ram.modelMib, rail.ram.otherMib]);
+  const [model = 0, other = 0] = tenthsOf([ram.modelMib, ram.otherMib]);
   return [
-    ...(rail.ram.modelMib > 0
-      ? [{ kind: 'weights' as const, amount: rail.ram.modelMib / MIB_PER_GIB, label: t('modelDetail.rail.weights'), valueText: format.number(model, 1) }]
+    ...(ram.modelMib > 0
+      ? [{ kind: 'weights' as const, amount: ram.modelMib / MIB_PER_GIB, label: t('modelDetail.rail.weights'), valueText: format.number(model, 1) }]
       : []),
-    { kind: 'other' as const, amount: rail.ram.otherMib / MIB_PER_GIB, label: t('modelDetail.rail.other'), valueText: format.number(other, 1) },
+    { kind: 'other' as const, amount: ram.otherMib / MIB_PER_GIB, label: t('modelDetail.rail.other'), valueText: format.number(other, 1) },
   ];
 }
 
@@ -82,9 +83,15 @@ export function reservesCard(row: { readonly backend_kind: string }): boolean {
   return row.backend_kind === 'vllm';
 }
 
+/** What the verdict says of `rail`, with the host's memory as it is now (`rail.ram`). */
 export function verdictWords(rail: RailModel, i18n: I18n, reserves = false): VerdictWords {
+  return wordsOf(rail, ramShortOf(rail.plan, rail.ram), i18n, reserves);
+}
+
+/** `verdictWords` for a rail without the host's memory, and the one figure of it the verdict says (`short`): the panel reads the host itself. */
+function wordsOf(rail: CardRail, short: RamShort | null, i18n: I18n, reserves: boolean): VerdictWords {
   const { t } = i18n;
-  if (rail.modelMib !== null) return figureWords(rail, i18n);
+  if (rail.modelMib !== null) return figureWords(rail, short, i18n);
   const verdict: VerdictModel = rail.verdict;
   const capacity = rail.capacityMib ?? 0;
   switch (verdict.kind) {
@@ -134,7 +141,7 @@ export function verdictWords(rail: RailModel, i18n: I18n, reserves = false): Ver
  * holds of the card now, two figures, each named. While it does not: the fit of the served need
  * against the card as a switch leaves it, and what it would leave free.
  */
-function figureWords(rail: RailModel, i18n: I18n): VerdictWords {
+function figureWords(rail: CardRail, short: RamShort | null, i18n: I18n): VerdictWords {
   const { t } = i18n;
   const { plan } = rail;
   const placement = plan === null ? null : placementFromMib(i18n, plan.cardMib, plan.ramMib);
@@ -149,7 +156,6 @@ function figureWords(rail: RailModel, i18n: I18n): VerdictWords {
   // A launch the daemon judged to fit may still leave the host less system memory than its reserve once
   // the programs running now are counted: the class of "not enough free now", with the system memory's
   // figures (the system may close other programs when it runs short, which is what this verdict is for).
-  const short = ramShortOf(plan, rail.ram);
   if (short !== null) {
     return {
       state: 'half',
@@ -177,7 +183,32 @@ function tenths(mib: number): number {
   return Math.round((mib / MIB_PER_GIB) * 10);
 }
 
-function Pools({ rail }: { readonly rail: RailModel }) {
+/**
+ * The system memory bar. The host's memory in use moves at every poll of a live daemon, so this
+ * is the one part of the page that reads it, and a poll draws this and nothing of the page.
+ */
+function RamPool({ base }: { readonly base: RamBase }) {
+  const i18n = useI18n();
+  const { t } = i18n;
+  const ram = useRam(base);
+  const ramUsed = ram.modelMib + ram.otherMib;
+  return (
+    <MemoryRail
+      pool={ram.totalMib === null ? t('modelDetail.rail.ram', { size: DASH }) : t('modelDetail.rail.ram', { size: gbFromMib(i18n, ram.totalMib) })}
+      used={ram.totalMib === null ? DASH : i18n.format.number(ramUsed / MIB_PER_GIB, 1)}
+      capacityText={t('unit.gigabyte')}
+      capacity={Math.max(ram.totalMib ?? 0, ramUsed) / MIB_PER_GIB}
+      segments={ramSegmentsOf(ram, i18n)}
+      summary={t('modelDetail.rail.ramSummary', {
+        total: ram.totalMib === null ? DASH : gbFromMib(i18n, ram.totalMib),
+        other: gbFromMib(i18n, ram.otherMib),
+      })}
+      columns={ram.modelMib > 0 ? 2 : 1}
+    />
+  );
+}
+
+function Pools({ rail, base }: { readonly rail: CardRail; readonly base: RamBase }) {
   const i18n = useI18n();
   const { t, format } = i18n;
   const known = rail.totalMib !== null;
@@ -187,7 +218,6 @@ function Pools({ rail }: { readonly rail: RailModel }) {
     capacity === null || !(known || figure)
       ? t('modelDetail.rail.summaryUnknown')
       : t(rail.measured ? 'modelDetail.rail.summaryInUse' : 'modelDetail.rail.summary', { used: gbFromMib(i18n, rail.usedMib), total: gbFromMib(i18n, capacity) });
-  const ramUsed = rail.ram.modelMib + rail.ram.otherMib;
   return (
     <>
       <MemoryRail
@@ -199,23 +229,12 @@ function Pools({ rail }: { readonly rail: RailModel }) {
         summary={gpuSummary}
         columns={2}
       />
-      <MemoryRail
-        pool={rail.ram.totalMib === null ? t('modelDetail.rail.ram', { size: DASH }) : t('modelDetail.rail.ram', { size: gbFromMib(i18n, rail.ram.totalMib) })}
-        used={rail.ram.totalMib === null ? DASH : format.number(ramUsed / MIB_PER_GIB, 1)}
-        capacityText={t('unit.gigabyte')}
-        capacity={Math.max(rail.ram.totalMib ?? 0, ramUsed) / MIB_PER_GIB}
-        segments={ramSegmentsOf(rail, i18n)}
-        summary={t('modelDetail.rail.ramSummary', {
-          total: rail.ram.totalMib === null ? DASH : gbFromMib(i18n, rail.ram.totalMib),
-          other: gbFromMib(i18n, rail.ram.otherMib),
-        })}
-        columns={rail.ram.modelMib > 0 ? 2 : 1}
-      />
+      <RamPool base={base} />
     </>
   );
 }
 
-function Ways({ detail, rail }: { readonly detail: Settled; readonly rail: RailModel }) {
+function Ways({ detail, rail }: { readonly detail: Answering<'memoryFix'>; readonly rail: CardRail }) {
   const i18n = useI18n();
   const { t } = i18n;
   const restOffered = availability(detail.baseline, KNOB.placementMode).kind === 'editable';
@@ -253,12 +272,15 @@ function announced(words: VerdictWords): string {
   return [words.statement, words.meta ?? words.reason ?? ''].filter((part) => part !== '').join(`${SPACE}${MIDDLE_DOT}${SPACE}`);
 }
 
-export const EstimateRail = settled(function EstimateRail({ detail }: { readonly detail: Settled }) {
+/** The rail reads the estimate's answer and nothing else: the prices that come after it do not draw it. */
+export const EstimateRail = answering(['rail', 'ramBase', 'pending', 'error', 'memoryFix'], function EstimateRail({ detail }: { readonly detail: Answering<'rail' | 'ramBase' | 'pending' | 'error' | 'memoryFix'> }) {
   const i18n = useI18n();
   const { t } = i18n;
-  const { rail } = detail;
+  const { rail, ramBase } = detail;
   const reserves = reservesCard(detail.row);
-  const words = rail === null ? null : verdictWords(rail, i18n, reserves);
+  // Whether the host is short of system memory is the one thing the verdict says that moves with the host: it reads that, so a poll renders the panel only while it is short.
+  const short = useRamShort(ramBase, rail?.plan ?? null);
+  const words = rail === null ? null : wordsOf(rail, short, i18n, reserves);
   return (
     <Card aria-labelledby="md-rail-title" aria-busy={detail.pending}>
       <div className="flex h-(--ib-row-kv) items-center gap-2 border-b border-line px-4">
@@ -271,7 +293,7 @@ export const EstimateRail = settled(function EstimateRail({ detail }: { readonly
         </span>
       </div>
       <CardBody className="grid grid-cols-[minmax(0,1fr)] gap-4">
-        {rail === null || words === null ? (
+        {rail === null || words === null || ramBase === null ? (
           detail.error === null ? (
             <Loading />
           ) : (
@@ -279,7 +301,7 @@ export const EstimateRail = settled(function EstimateRail({ detail }: { readonly
           )
         ) : (
           <>
-            <Pools rail={rail} />
+            <Pools rail={rail} base={ramBase} />
             <Verdict state={words.state} statement={words.statement} meta={words.meta ?? undefined} wrapMeta />
             {words.reason === null ? null : <Note>{words.reason}</Note>}
             {reserves ? <Note>{t('modelDetail.rail.reservesCard', { share: i18n.format.percent(VLLM_DEFAULT_SHARE) })}</Note> : null}
