@@ -32,9 +32,15 @@ For a Strata model the slider reaches what the model file reads (for Qwen3.8 Fla
 not depend on the memory: another value only needs a restart. The estimate beside it says whether it
 fits; a long memory takes room on the card from the experts, so the model runs a little slower.
 
-Some engines do not offer the memory on this page. The page then says "This engine does not offer
-a memory setting here. It runs with the memory the model is set up with." If an expert setting
-sets the memory, the page says "Set by raw argument" and points to Expert.
+Every engine takes the memory at its start (llama.cpp, vLLM, NInfer, FreeToken, Strata, PolyStrata
+and Edge0), so the slider moves on every model page, and a change applies at the next start (a
+running model restarts for it). The slider stops at the length the model's own header states: the
+GGUF of a llama.cpp, Strata or PolyStrata model, the `config.json` of a vLLM or FreeToken folder, the
+skeleton of an Edge0 folder (262,144 tokens for Edge0 145B, "256K"); where the file states none,
+the slider offers its whole ladder and **Exact size (tokens)** takes any whole number the engine
+accepts. A page of an engine that offers no memory setting would say "This engine does not offer
+a memory setting here. It runs with the memory the model is set up with."; none does today. If an
+expert setting sets the memory, the page says "Set by raw argument" and points to Expert.
 
 Apps can read each model's memory: see [connect an app](connect-apps.md#model-names).
 
@@ -100,8 +106,9 @@ not switched." with the reason; the images change stays staged, to be tried agai
 
 Two cases have no switch, and the line says why:
 
-- "This engine does not read images." (PolyStrata)
-- "No switch: this engine decides by the model whether it reads images." (vLLM, FreeToken, Edge0)
+- "This engine does not read images." (PolyStrata, Edge0: its server turns an image away on all three
+  of its interfaces)
+- "No switch: this engine decides by the model whether it reads images." (vLLM, FreeToken)
 
 A model that reads images carries the tag "Images" in the [Models list](models.md). An app that
 sends an image to a model with images off is turned away with a sentence that names this switch;
@@ -112,8 +119,25 @@ the event shows under [Activity](activity.md) as "… was sent an image it does 
 Some models think before they answer. "Off" answers at once; "Short" thinks briefly; "Thorough"
 thinks as long as it needs, best for hard tasks and slower. This is the default for requests that
 name no level; an app can ask for another level in each request. A model that does not think says
-so; an engine without the setting says "Apps can ask for thinking in each request, or the model
-decides."
+so.
+
+How an engine takes it differs, and the page follows the engine:
+
+| Engine | Choices | What the start line gets |
+| --- | --- | --- |
+| llama.cpp, NInfer | Off, Short, Thorough | the mode and the budget of thinking |
+| Strata, PolyStrata | Off, Short, Thorough | the level (`--reasoning-effort`, "Thorough" is the highest) |
+| Edge0 | Off, Short, Thorough | the level, as a word of the engine's own command line (`--strata-arg --reasoning-effort <level>`; "Thorough" is the engine's `high`) |
+| vLLM | Off, On | the chat template's default keywords (`--default-chat-template-kwargs '{"enable_thinking": …}'`) |
+| FreeToken | none | nothing: "FreeToken has no thinking setting at start. Apps can ask for thinking in each request, or the model decides." |
+
+For the engines that take a level, "Short" is the level `low` and "Thorough" the highest the engine
+has. vLLM knows only on and off: the page says "This engine knows thinking only as on or off, with no
+levels." It writes the keyword `enable_thinking`, which the chat templates of the Qwen3 family read;
+a template that reads another keyword is not moved by it, and a row that states its own keywords
+stays in Expert. A model whose row states nothing shows "Not set: the engine’s default", and the
+model decides. Apps can ask for thinking in each request on every engine; the request beats this
+default.
 
 ## The memory estimate
 

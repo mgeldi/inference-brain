@@ -561,7 +561,34 @@ const VLLM_KNOBS: &[KnobDecl] = &[
         &["--reasoning-parser", "--reasoning_parser"],
         ValueRule::NonEmpty,
     ),
+    // Whether a thinking model thinks for the requests that name nothing: the default keyword
+    // arguments of the chat template (`--default-chat-template-kwargs`, vLLM's own option), which
+    // a request's `chat_template_kwargs` beat key by key. The key is `enable_thinking`, which the
+    // Qwen3 family's templates read; a template that reads another key (`thinking`) is left
+    // unmoved by it, which is why only `on` and `off` are typed and any other text stays a raw
+    // argument. `auto` is the option left out.
+    KnobDecl {
+        words: &[
+            ("on", VLLM_THINKING_ON),
+            ("off", VLLM_THINKING_OFF),
+            ("auto", ""),
+        ],
+        ..KnobDecl::new(
+            Knob::Reasoning,
+            "mode",
+            &[
+                "--default-chat-template-kwargs",
+                "--default_chat_template_kwargs",
+            ],
+            ValueRule::OneOf(&[VLLM_THINKING_ON, VLLM_THINKING_OFF]),
+        )
+    },
 ];
+
+/// The default chat template keyword arguments that turn a Qwen3-style template's thinking on and
+/// off: the text vLLM's option takes, written as the vLLM documentation writes it.
+const VLLM_THINKING_ON: &str = r#"{"enable_thinking": true}"#;
+const VLLM_THINKING_OFF: &str = r#"{"enable_thinking": false}"#;
 
 pub(super) static VLLM_SPEC: EngineSpec = EngineSpec {
     kind: BackendKind::Vllm,
@@ -728,6 +755,24 @@ const FREETOKEN_CAPABILITIES: BackendCapabilities = BackendCapabilities {
 /// option is a spelling of its field. `--gpu` is not a row: it is a host setting
 /// (`HostSettings::gpu`) that the adapter fills in when the launch carries none.
 const FREETOKEN_KNOBS: &[KnobDecl] = &[
+    // The context. The adapter writes the row's `context` as both options, which the server names
+    // as the longest sequence (`--max-seq-len-override`, "from checkpoint" without it) and the
+    // tokens it sizes its pool for (`--num-tokens`), and refuses them in every source: the flags
+    // are here so that the command the adapter built reads back, and the row's key (or
+    // `profile.context_per_slot`) is where the figure is read and edited. The model's own length
+    // is its `config.json`'s.
+    KnobDecl {
+        row_key: Some(RowKey::Context),
+        ..KnobDecl::new(
+            Knob::Slots,
+            "ceiling",
+            &["--max-seq-len-override", "--num-tokens"],
+            ValueRule::UInt {
+                min: 1,
+                max: Some(u32::MAX as u64),
+            },
+        )
+    },
     // Requests the engine runs at once; it runs four when nothing says. This is no
     // `parallel_slots` option: Inference Brain publishes no slot count for FreeToken. Only the
     // exact spellings are read, so an `argparse` abbreviation (`--max-running 8`) leaves the

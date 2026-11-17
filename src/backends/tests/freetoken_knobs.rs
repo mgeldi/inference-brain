@@ -78,7 +78,9 @@ fn freetoken_readings_equal_built_readings_for_the_pinned_commands() {
     assert!(cases.iter().all(|(_, command)| command.is_ok()));
     // The checks are inside the route: it ran once per case.
     let raw = |field, value| written(field, value, KnobSource::Raw);
-    let four = vec![written("count", "4", KnobSource::Default)];
+    // The context is the row's own key, which the adapter writes (twice) and the readings carry.
+    let context = written("ceiling", "4096", KnobSource::Raw);
+    let four = vec![context.clone(), written("count", "4", KnobSource::Default)];
     assert_eq!(
         take_plans(),
         [
@@ -86,6 +88,7 @@ fn freetoken_readings_equal_built_readings_for_the_pinned_commands() {
             four.clone(),
             four,
             vec![
+                context,
                 written("count", "16", KnobSource::Request),
                 written("moe_strategy", "hybrid", KnobSource::Preset),
                 raw("moe_cache_size", "64"),
@@ -114,7 +117,14 @@ fn freetoken_slots_reading_defaults_to_four_without_changing_parallel_slots() {
     let unstated = plan_of(&config, &request(KEY, "balanced", None, &[]));
     assert_eq!(count(&unstated), [("4".to_owned(), KnobSource::Default)]);
     // The default is a reading, not a command-line fact: the plan's facts do not carry it.
-    assert!(unstated.facts().knobs.is_empty());
+    assert!(
+        unstated
+            .facts()
+            .knobs
+            .iter()
+            .all(|knob| knob.field != "count"),
+        "the default count is a reading, not a fact of the command"
+    );
 
     let stated = plan_of(
         &config,

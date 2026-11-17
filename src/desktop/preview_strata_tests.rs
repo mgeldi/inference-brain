@@ -226,3 +226,70 @@ fn the_picture_reader_is_read_from_the_flag_and_has_no_typed_form() {
     let bare = case.preview("bare", &[]);
     assert_eq!(knob(&bare, "enabled").value, None);
 }
+
+/// The preview of the row that states no thinking level and no picture reader, for the wire that
+/// shows the page of one row of every engine.
+pub(super) fn strata_row_preview() -> ProfilePreview {
+    Case::new().preview("bare", &[])
+}
+
+/// The preview of a PolyStrata row on the runtime the adapter's own tests use: the checkout's
+/// files, the tokenizer folder and the three shards of the model.
+pub(super) fn polystrata_row_preview() -> ProfilePreview {
+    use crate::backend_kind::artifacts::{STRATA_RUNTIME_FILES, STRATA_TOKENIZER_FILES};
+    use crate::backend_kind::strata_knobs::POLY_ENGINE_PATH;
+    let dir = TempDir::new("desktop-preview-polystrata");
+    let runtime = dir.join("runtime");
+    let tokenizer = dir.join("models/polystrata-test/tokenizer");
+    let mut files: Vec<std::path::PathBuf> = STRATA_RUNTIME_FILES
+        .iter()
+        .map(|file| runtime.join(file))
+        .collect();
+    files.push(runtime.join(POLY_ENGINE_PATH));
+    files.push(runtime.join("data/expert-profile-test.txt"));
+    files.extend(
+        STRATA_TOKENIZER_FILES
+            .iter()
+            .map(|file| tokenizer.join(file)),
+    );
+    for shard in 1..=3 {
+        files.push(dir.join(format!(
+            "models/polystrata-test/weights/model-0000{shard}-of-00003.gguf"
+        )));
+    }
+    for file in &files {
+        let relative = file.strip_prefix(dir.path()).expect("under the fixture");
+        dir.write(relative, b"fixture");
+        #[cfg(unix)]
+        if file.ends_with(POLY_ENGINE_PATH) {
+            use std::os::unix::fs::PermissionsExt;
+            std::fs::set_permissions(file, std::fs::Permissions::from_mode(0o755))
+                .expect("the engine is executable");
+        }
+    }
+    let text = format!(
+        "schema = 2\n\n[settings]\ndefault_model = \"row\"\ndefault_preset = \"balanced\"\n\
+         default_port = 18081\nmodel_dir = {}\nprompt_cache = false\n\n\
+         [backends.polystrata]\nkind = \"polystrata\"\nprogram = {}\nruntime_dir = {}\n\n\
+         [presets.balanced]\nargs = []\n\n[[models]]\nkey = \"row\"\n\
+         file = \"polystrata-test/weights/model-00001-of-00003.gguf\"\nalias = \"row\"\n\
+         purpose = \"test\"\ncontext = 131072\nquant = \"backend-defined\"\n\
+         kv = \"backend-defined\"\nbackend = \"polystrata\"\nbackend_kind = \"polystrata\"\n\
+         backend_runtime = \"polystrata\"\nhint = \"test\"\nargs = [\"--tokenizer\", {}, \
+         \"--expert-profile-seed\", \"data/expert-profile-test.txt\"]\n",
+        toml_path(&dir.join("models")),
+        toml_path(&dir.join("bin").join("python")),
+        toml_path(&runtime),
+        toml_path(&tokenizer),
+    );
+    let catalog = dir.write("catalog.toml", text.as_bytes());
+    let machine = MachineMemory {
+        gpu_total_mib: Some(32_000),
+        gpu_free_mib: Some(30_000),
+        gpu_held_by_model_mib: Some(0),
+        ram_total_mib: Some(64_000),
+        ram_free_mib: Some(50_000),
+    };
+    profile_preview(&PreviewSource::new(&catalog, machine), "row", &[])
+        .expect("the PolyStrata row previews")
+}

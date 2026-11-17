@@ -18,6 +18,7 @@
 //! not exist, or is not a file the reader can parse is an unknown, never a "missing", and a
 //! finding is a warning only: the launch is untouched.
 
+use crate::backend_kind::fit_rules::FitRule;
 use crate::launch::file_rules;
 use crate::launch::knobs::Finding;
 use crate::launch::plan::LaunchPlan;
@@ -76,7 +77,8 @@ pub(crate) fn reads() -> Vec<(PathBuf, Want)> {
 
 /// The metadata of the GGUF artifact `plan` names: the context the model was trained at and the
 /// attention dimensions, read no further than the key/value table; for a model folder the same
-/// figures from its `config.json` (`model_file::hf_config`). `None` when the launch names no file
+/// figures from its `config.json` (`model_file::hf_config`), or from the GGUF header its engine keeps
+/// in the folder (Edge0's skeleton, `FolderRule::header_file`). `None` when the launch names no file
 /// that reads as a GGUF and no folder that states them, when the file is not there, and when the
 /// reader cannot parse it — an unknown, never a zero.
 ///
@@ -89,9 +91,19 @@ pub(crate) fn read_metadata(plan: &LaunchPlan) -> Option<GgufFacts> {
     // `/models` row reads too (`supervisor::kv_shapes`): the switch's preflight sizes it alike.
     let folder = PathBuf::from(plan.facts().model_artifact.as_deref()?);
     if folder.is_dir() {
-        return hf_config::facts_of(&folder);
+        return hf_config::facts_of(&folder).or_else(|| folder_header(plan, &folder));
     }
     read_artifact(&gguf_artifact(plan)?)
+}
+
+/// The key/value table of the GGUF a released model folder keeps its header in (Edge0's
+/// `model-skeleton.gguf`, `FolderRule::header_file`), `None` for an engine whose folders keep no
+/// such file, and when the file is not there or cannot be parsed.
+fn folder_header(plan: &LaunchPlan, folder: &Path) -> Option<GgufFacts> {
+    let FitRule::Folder(rule) = plan.spec().caps.fit else {
+        return None;
+    };
+    read_artifact(&folder.join(rule.header_file)).filter(|facts| facts.context_length.is_some())
 }
 
 /// The GGUF at `path`, read as far as `want` asks, `None` when it cannot be read. A caller that

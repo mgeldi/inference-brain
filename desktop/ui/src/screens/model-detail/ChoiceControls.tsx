@@ -11,11 +11,12 @@ import { useI18n } from '../../i18n/react';
 import { cn } from '../../lib/cn';
 import { SPACE } from '../../lib/symbols';
 import { bytesText } from '../models/words';
-import { THINKING_IDS, thinkingOffer, type ThinkingId } from './choices';
+import { THINKING_IDS, thinkingIds, thinkingKindOf, thinkingOffer, type ThinkingId } from './choices';
 import { controlId } from './controls';
-import { KNOB, thinkingIsLevel, valueOf } from './knobs';
+import { KNOB, valueOf } from './knobs';
 import { PresetCards } from './PresetCards';
 import type { ModelDetail } from './useModelDetail';
+import { rowEngineName } from '../engines/words';
 import { thinkingName, whyNot } from './words';
 
 const HEADING = 'm-0 text-sm font-semibold';
@@ -74,10 +75,12 @@ export function VisionControl({ detail }: { readonly detail: ModelDetail }) {
   );
 }
 
-/** The thinking the engine takes as a level for the requests that name none (it says so under the choices). */
+/** What the engine's thinking is, under the choices: a level for the requests that name none, or a switch with no levels. */
 function LevelNote({ detail }: { readonly detail: ModelDetail }) {
   const { t } = useI18n();
-  return thinkingIsLevel(detail.gated) ? <p className="mt-2.5 mb-0 text-xs text-fg-3">{t('modelDetail.thinking.levelNote')}</p> : null;
+  const kind = thinkingKindOf(detail.gated);
+  if (kind === 'budget') return null;
+  return <p className="mt-2.5 mb-0 text-xs text-fg-3">{t(kind === 'level' ? 'modelDetail.thinking.levelNote' : 'modelDetail.thinking.switchNote')}</p>;
 }
 
 export function ThinkingControl({ detail }: { readonly detail: ModelDetail }) {
@@ -100,7 +103,8 @@ export function ThinkingControl({ detail }: { readonly detail: ModelDetail }) {
   );
   // An engine with no thinking setting has no level to show: the apps that ask choose it, or the model does.
   if (reading.kind === 'unknown') {
-    const words = !capable ? t('modelDetail.thinking.notCapable') : detail.baseline === null ? DASH : t('modelDetail.thinking.unknown');
+    const engine = rowEngineName(i18n, detail.row);
+    const words = !capable ? t('modelDetail.thinking.notCapable') : detail.baseline === null ? DASH : t('modelDetail.thinking.unknown', { engine });
     return (
       <div id={controlId('thinking')}>
         <Head title={title} />
@@ -108,7 +112,8 @@ export function ThinkingControl({ detail }: { readonly detail: ModelDetail }) {
       </div>
     );
   }
-  const offers = THINKING_IDS.map((id) => ({ id, offer: thinkingOffer(detail.gated, id) }));
+  const switchOnly = thinkingKindOf(detail.gated) === 'switch';
+  const offers = thinkingIds(detail.gated).map((id) => ({ id, offer: thinkingOffer(detail.gated, id) }));
   const blocked = offers.find((entry) => !entry.offer.ok);
   const reason = !capable ? t('modelDetail.thinking.notCapable') : blocked === undefined ? null : whyNot(i18n, blocked.offer, 'thinking');
   const chosen = reading.value;
@@ -122,12 +127,12 @@ export function ThinkingControl({ detail }: { readonly detail: ModelDetail }) {
         label={t('modelDetail.thinking.label')}
         value={chosen ?? ''}
         disabled={!capable || detail.apply.busy || detail.baseline === null}
-        options={offers.map(({ id, offer }) => ({ value: id, label: thinkingName(i18n, id), disabled: !offer.ok }))}
+        options={offers.map(({ id, offer }) => ({ value: id, label: thinkingName(i18n, id, switchOnly), disabled: !offer.ok }))}
         onValueChange={(value) => {
           if (isThinking(value)) detail.setThinking(value);
         }}
       />
-      {chosen === null || !capable ? null : <p className="mt-2.5 mb-0 text-xs text-fg-3">{t(`modelDetail.thinking.${chosen}Helper`)}</p>}
+      {chosen === null || !capable ? null : <p className="mt-2.5 mb-0 text-xs text-fg-3">{t(`modelDetail.thinking.${switchOnly && chosen === 'thorough' ? 'on' : chosen}Helper`)}</p>}
       {capable ? <LevelNote detail={detail} /> : null}
       {reason === null ? null : <Note className="mt-2.5">{reason}</Note>}
     </div>

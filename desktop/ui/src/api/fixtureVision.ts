@@ -64,9 +64,9 @@ function defaultsOf(row: Pick<ModelRow, 'backend_kind' | 'vision' | 'capabilitie
       return { reads: row.vision, offer: { switch: 'flag', can, reader: null } };
     case 'vllm':
     case 'freetoken':
-    case 'edge0':
       return OF_MODE.own;
     case 'polystrata':
+    case 'edge0':
       return OF_MODE.none;
     default:
       return null;

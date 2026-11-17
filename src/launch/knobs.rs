@@ -19,7 +19,7 @@
 //!
 //! A leaf of the catalog and of the backend adapters: it names `backend_kind`.
 
-use super::argv::option_occurrences;
+use super::argv::{option_occurrences, wrapped_occurrences};
 use super::error::ArgSource;
 use super::json_keys::has_key;
 use crate::backend_kind::engine::{EngineBuild, EngineSpec};
@@ -300,7 +300,14 @@ pub(crate) struct Sources<'a> {
 /// value flag at the very end, with nothing after it.
 fn occurrences(decl: &KnobDecl, args: &[String]) -> Vec<Option<String>> {
     let mut found: Vec<(usize, Option<String>)> = Vec::new();
-    if decl.value == ValueRule::Flag {
+    if let Some(wrapper) = decl.wrapper {
+        let wrapped = wrapped_occurrences(args, wrapper, decl.flags);
+        found.extend(
+            wrapped
+                .into_iter()
+                .map(|one| (one.start, one.value.map(str::to_owned))),
+        );
+    } else if decl.value == ValueRule::Flag {
         found.extend(standing(args, decl.flags, "on"));
     } else {
         for (index, value) in option_occurrences(args, decl.flags) {

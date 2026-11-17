@@ -180,27 +180,37 @@ fn a_picture_for_a_model_with_images_off_is_refused_in_the_gateways_own_words() 
     assert_eq!(admitted(&admission), 0, "a refusal never entered the queue");
 }
 
+/// PolyStrata has no picture reader, and neither has Edge0: its server rejects an image block on
+/// all three of its APIs (`edge0-infer/docs/local-server.md`) and its released folders hold no
+/// reader, so a picture is refused here, in this product's words, before it reaches the engine.
 #[test]
 fn an_engine_that_has_no_way_to_read_images_is_told_so() {
-    let (_host, admission, _clock, public, private, gateway) =
-        host_fixture_holding(Limits::DEFAULT, "alpha", None);
-    gateway.publish_routing_view(Arc::new(RoutingView {
-        models: vec![RoutingModel {
-            engine: BackendKind::PolyStrata,
-            vision: Some(false),
-            ..alpha_row(true)
-        }],
-        ..(*view(admission.epoch(), None, None)).clone()
-    }));
-    let backend = unserved_backend(private);
+    for engine in [BackendKind::PolyStrata, BackendKind::Edge0] {
+        let (_host, admission, _clock, public, private, gateway) =
+            host_fixture_holding(Limits::DEFAULT, "alpha", None);
+        gateway.publish_routing_view(Arc::new(RoutingView {
+            models: vec![RoutingModel {
+                engine,
+                vision: Some(false),
+                ..alpha_row(true)
+            }],
+            ..(*view(admission.epoch(), None, None)).clone()
+        }));
+        let backend = unserved_backend(private);
 
-    let response = post(public, "/v1/chat/completions", CHAT);
+        let response = post(public, "/v1/chat/completions", CHAT);
 
-    assert_gateway_error(&response, 400, "alpha does not read images");
-    let error = &body_of(&response)["error"];
-    assert_eq!(error["code"], "vision_unavailable", "{response}");
-    assert_eq!(error["message"], CANNOT, "{response}");
-    assert_untouched(&backend);
+        assert_gateway_error(&response, 400, "alpha does not read images");
+        let error = &body_of(&response)["error"];
+        assert_eq!(
+            error["code"],
+            "vision_unavailable",
+            "{}: {response}",
+            engine.as_str()
+        );
+        assert_eq!(error["message"], CANNOT, "{}: {response}", engine.as_str());
+        assert_untouched(&backend);
+    }
 }
 
 /// A request is forwarded as the client sent it unless it carries a picture to a row that states

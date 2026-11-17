@@ -12,6 +12,12 @@
 //! (`edge0-strata/edge0/models/edge0-145b.json`) keeps its own speculative decoding, KV type and
 //! pack arguments; `serve` refuses a `--strata-arg` that repeats one of them before anything starts.
 //!
+//! The row's typed knobs follow the engine's own words: the memory is the `context` the command
+//! already carries (the page's slider edits the row's `context`), and the thinking level of
+//! `reasoning.mode` is `--reasoning-effort <level>`, one more word of edge0-strata's command line,
+//! so it is written behind `--strata-arg` as every such word is (`KnobDecl::wrapper`); `serve`
+//! rejects its own `--thinking` for a delegated model.
+//!
 //! Every launch carries the settings that keep a full card steady (`steady_defaults`): `du=q8`,
 //! `ple-io=direct` and a 4096 MiB reserve, each unless a source states it (the row wins). They
 //! were the released model's row arguments alone, so a row made from an own folder ran without them.
@@ -103,8 +109,8 @@ impl EngineAdapter for Edge0Adapter {
         build_command(resolve.config, resolve.request, &row, &typed)
     }
 
-    /// The spec declares no knob, so the typed source is empty and every other source is passed
-    /// on as it is written.
+    /// The typed knobs of the row (the card, the memory, the thinking level behind `--strata-arg`)
+    /// are a source of their own (`Row`), and every other source is passed on as it is written.
     fn passed_on(&self, input: &ResolveInput<'_>) -> PassedOn {
         typed_passed_on(self.spec(), input)
     }

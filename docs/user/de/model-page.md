@@ -36,10 +36,17 @@ wurde. Das Pack hängt nicht vom Gedächtnis ab: Ein anderer Wert braucht nur ei
 passt, sagt die Schätzung daneben; ein langes Gedächtnis nimmt den Experten auf der Grafikkarte
 Platz weg, das Modell läuft dann etwas langsamer.
 
-Manche Engines bieten das Gedächtnis auf dieser Seite nicht an. Die Seite sagt dann „Diese Engine
-bietet hier keine Gedächtnis-Einstellung an. Sie läuft mit dem Gedächtnis, mit dem das Modell
-eingerichtet ist.“ Legt eine Experten-Einstellung das Gedächtnis fest, steht dort „Durch Rohargument
-gesetzt“ mit einem Verweis auf „Experte“.
+Jede Engine nimmt das Gedächtnis beim Start (llama.cpp, vLLM, NInfer, FreeToken, Strata, PolyStrata
+und Edge0), darum bewegt sich der Regler auf jeder Modellseite, und eine Änderung gilt ab dem nächsten
+Start (ein laufendes Modell startet dafür neu). Der Regler endet bei der Länge, die der Kopf des
+Modells selbst nennt: die GGUF-Datei eines Modells von llama.cpp, Strata oder PolyStrata, die
+`config.json` eines Ordners für vLLM oder FreeToken, das Skelett eines Edge0-Ordners (262.144 Tokens
+bei Edge0 145B, „256K“). Nennt die Datei keine Länge, bietet der Regler seine ganze Leiter, und
+**Genaue Größe (Tokens)** nimmt jede ganze Zahl, die die Engine annimmt. Bietet eine Engine das
+Gedächtnis nicht an, sagt die Seite „Diese Engine bietet hier keine Gedächtnis-Einstellung an. Sie
+läuft mit dem Gedächtnis, mit dem das Modell eingerichtet ist.“; heute tut das keine. Legt eine
+Experten-Einstellung das Gedächtnis fest, steht dort „Durch Rohargument gesetzt“ mit einem Verweis
+auf „Experte“.
 
 Apps können das Gedächtnis jedes Modells auslesen: siehe
 [eine App verbinden](connect-apps.md#modellnamen).
@@ -109,8 +116,9 @@ und lässt sich erneut versuchen.
 
 Zwei Fälle haben keinen Schalter, und die Zeile sagt, warum:
 
-- „Diese Engine liest keine Bilder.“ (PolyStrata)
-- „Kein Schalter: Diese Engine entscheidet anhand des Modells, ob sie Bilder liest.“ (vLLM, FreeToken, Edge0)
+- „Diese Engine liest keine Bilder.“ (PolyStrata, Edge0: ihr Server weist ein Bild auf allen drei
+  Schnittstellen ab)
+- „Kein Schalter: Diese Engine entscheidet anhand des Modells, ob sie Bilder liest.“ (vLLM, FreeToken)
 
 Ein Modell, das Bilder liest, trägt in der [Modellliste](models.md) das Etikett „Bilder“. Schickt
 eine App ein Bild an ein Modell, bei dem Bilder aus sind, wird sie mit einem Satz abgewiesen, der
@@ -122,8 +130,25 @@ erhalten, das es nicht liest“.
 Manche Modelle denken vor der Antwort nach. „Aus“ antwortet sofort; „Kurz“ denkt kurz nach;
 „Gründlich“ denkt so lange wie nötig, am besten bei schwierigen Aufgaben und langsamer. Das ist der
 Standard für Anfragen, die keine Stufe nennen; eine App kann in jeder Anfrage eine andere Stufe
-verlangen. Ein Modell, das nicht nachdenkt, sagt das; eine Engine ohne diese Einstellung sagt „Apps
-können es in jeder Anfrage verlangen, oder das Modell entscheidet selbst.“
+verlangen. Ein Modell, das nicht nachdenkt, sagt das.
+
+Wie eine Engine es nimmt, ist verschieden, und die Seite folgt der Engine:
+
+| Engine | Wahl | Was die Startzeile bekommt |
+| --- | --- | --- |
+| llama.cpp, NInfer | Aus, Kurz, Gründlich | den Modus und das Budget des Nachdenkens |
+| Strata, PolyStrata | Aus, Kurz, Gründlich | die Stufe (`--reasoning-effort`, „Gründlich“ ist die höchste) |
+| Edge0 | Aus, Kurz, Gründlich | die Stufe als Wort der eigenen Kommandozeile der Engine (`--strata-arg --reasoning-effort <Stufe>`; „Gründlich“ ist das `high` der Engine) |
+| vLLM | Aus, An | die Standard-Schlüsselwörter der Chat-Vorlage (`--default-chat-template-kwargs '{"enable_thinking": …}'`) |
+| FreeToken | keine | nichts: „FreeToken hat beim Start keine Einstellung für das Nachdenken. Apps können es in jeder Anfrage verlangen, oder das Modell entscheidet selbst.“ |
+
+Bei den Engines mit Stufen ist „Kurz“ die Stufe `low` und „Gründlich“ die höchste, die die Engine
+hat. vLLM kennt nur An und Aus: Die Seite sagt „Diese Engine kennt das Nachdenken nur als An oder
+Aus, ohne Stufen.“ Sie schreibt das Schlüsselwort `enable_thinking`, das die Chat-Vorlagen der
+Qwen3-Familie lesen; eine Vorlage, die ein anderes Schlüsselwort liest, bewegt es nicht, und eine
+Zeile mit eigenen Schlüsselwörtern bleibt unter Experte. Eine Zeile, die nichts festlegt, zeigt
+„Nicht festgelegt: es gilt der Standard der Engine“, und das Modell entscheidet. Apps können das
+Nachdenken auf jeder Engine in jeder Anfrage verlangen; die Anfrage geht diesem Standard vor.
 
 ## Die Speicherschätzung
 

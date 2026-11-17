@@ -186,6 +186,9 @@ pub(crate) struct FolderRule {
     pub(crate) model_options: &'static str,
     /// The launcher's option whose value is one word of the engine's command line.
     pub(crate) engine_word: &'static str,
+    /// The GGUF of the folder whose header states the model's dimensions and the context it was
+    /// trained at (`<arch>.context_length`): the skeleton.
+    pub(crate) header_file: &'static str,
     /// The files the card holds whatever the options: the skeleton (with the token embedding the
     /// template puts on the card) and the dense layers.
     pub(crate) card_files: &'static [&'static str],

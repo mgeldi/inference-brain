@@ -771,6 +771,19 @@ pub(crate) fn profile_name(knob: Knob, field: &str) -> Option<&'static str> {
 /// argument where the engine has none, because that is its default). `None` when the engine has
 /// no spelling for the word.
 pub(super) fn tokens_of(decl: &KnobDecl, word: &str) -> Option<Vec<String>> {
+    let tokens = plain_tokens_of(decl, word)?;
+    // A word of the engine's own command line travels behind the wrapper, one occurrence each.
+    Some(match decl.wrapper {
+        Some(wrapper) => tokens
+            .into_iter()
+            .flat_map(|token| [wrapper.to_owned(), token])
+            .collect(),
+        None => tokens,
+    })
+}
+
+/// [`tokens_of`] before a wrapper carries the words.
+fn plain_tokens_of(decl: &KnobDecl, word: &str) -> Option<Vec<String>> {
     let written = decl.engine_word(word);
     let spelling = |spellings: &[&str]| spellings.first().map(ToString::to_string);
     if decl.unspellable.contains(&word) {

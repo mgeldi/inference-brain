@@ -66,8 +66,9 @@ another origin will not work.
 - `engine` is one of `llama-cpp`, `vllm`, `ninfer`, `freetoken`, `strata`, `polystrata`, `edge0`.
   What the request accepts beyond chat completions depends on it.
 - `vision` says whether the model's launch reads images: `true` when it loads a picture reader,
-  `false` when it runs without one (it cannot read an image sent to it), and `null` when the engine
-  decides by the model whether it does and the port does not know. A client that sends images picks
+  `false` when it runs without one (it cannot read an image sent to it: PolyStrata and Edge0 never
+  do), and `null` when the engine decides by the model whether it does and the port does not know
+  (vLLM, FreeToken). A client that sends images picks
   an entry with `true`, and with `null` sends the image and reads the engine's answer.
 - The first entry is the model the port answers for right now. After a switch, read the list
   again.

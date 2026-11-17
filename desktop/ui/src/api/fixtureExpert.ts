@@ -18,6 +18,7 @@
 import type { ExpertApi, KvTypeFact, OptionFact, ProfileFacts } from './expert';
 import { RAW_ARGS, profileValue } from './fixtureModelDetail';
 import type { ArgvDiff, ArgSpan, IdentityChange, KnobEdit, KnobGate, KnobState, PlanWarning, PrecedenceRow, ProfilePreview } from './preview';
+import { engineCeiling, engineKnobs, engineModeOf, withEngineCatalog, type FixtureEngine } from './fixtureEngine';
 import { strataKnobs, strataModeOf, withStrataCatalog, type StrataMode } from './fixtureStrata';
 import type { Dashboard, ModelRow, ProductSnapshot } from './types';
 import type { StagedReader } from './vision';
@@ -41,11 +42,13 @@ export interface ExpertOptions {
   readonly sparse?: boolean;
   /** The scenario's model is a Strata row: with its arguments set, or bare. `null` leaves it what the scenario says. */
   readonly strata?: StrataMode | null;
+  /** The scenario's model is a row of another engine (`?engine=vllm`, `ninfer`, `freetoken`, `polystrata`, `edge0`): the library's own knobs of that engine. */
+  readonly engine?: FixtureEngine | null;
 }
 
 export function expertOptions(search: string): ExpertOptions {
   const query = new URLSearchParams(search);
-  return { full: query.get('profile') === 'full', sliceOn: query.get('expert') !== 'off', costsOn: query.get('costs') !== 'off', sparse: query.get('facts') === 'sparse', strata: strataModeOf(search) };
+  return { full: query.get('profile') === 'full', sliceOn: query.get('expert') !== 'off', costsOn: query.get('costs') !== 'off', sparse: query.get('facts') === 'sparse', strata: strataModeOf(search), engine: engineModeOf(search) };
 }
 
 // --- the table of llama.cpp's knobs -------------------------------------------------------------
@@ -161,7 +164,8 @@ export function withExpertCatalog(product: ProductSnapshot, document: ProfilePre
       fields: { ...row.fields, ...(args === undefined ? {} : { args: [...args] }), ...(profile === undefined ? {} : { profile }) },
     };
   });
-  return withStrataCatalog({ ...product, catalog: { ...product.catalog, models } }, document?.model ?? null, options.strata ?? null);
+  const asked = withStrataCatalog({ ...product, catalog: { ...product.catalog, models } }, document?.model ?? null, options.strata ?? null);
+  return withEngineCatalog(asked, document?.model ?? null, options.engine ?? null);
 }
 
 /** The raw arguments the catalog row of `key` states. */
@@ -375,6 +379,8 @@ export interface ExpertInput {
   readonly dashboard: Dashboard | null;
   /** The Strata row the page asked for, which decides what its engine declares. */
   readonly strata?: StrataMode | null;
+  /** The row of another engine the page asked for, which decides what that engine declares. */
+  readonly engine?: FixtureEngine | null;
 }
 
 /** `base` (the preview of the Simple view) widened to the whole typed profile, over the raw arguments `args`. */
@@ -383,7 +389,8 @@ export function expertPreview(base: ProfilePreview, input: ExpertInput): Profile
   const row = dashboard?.models.models.find((candidate) => candidate.key === modelKey);
   if (row === undefined) return base;
   const llama = row.engine_family === 'llama-cpp';
-  const declared = llama ? LLAMA : row.engine_family === 'strata' ? strataKnobs(input.strata) : OTHER;
+  const asked = input.engine ?? null;
+  const declared = llama ? LLAMA : row.engine_family === 'strata' ? strataKnobs(input.strata) : asked === null ? OTHER : engineKnobs(asked);
   const catalog = product.catalog.models.find((candidate) => candidate.key === modelKey);
   const profile = isTable(catalog?.fields.profile) ? catalog.fields.profile : {};
   const occ = occurrences(args);
@@ -393,6 +400,7 @@ export function expertPreview(base: ProfilePreview, input: ExpertInput): Profile
   const knobs = overlaid(typed, declared, kept);
   return {
     ...base,
+    ...(asked === null ? {} : { max_context: engineCeiling(asked) }),
     knobs,
     effective_args: specsOf(declared, kept, row, typedValues),
     precedence: ladderOf(knobs, typedValues),

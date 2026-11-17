@@ -272,6 +272,7 @@ Ignored tests are not part of the gate. Run one on purpose with
 | `regenerate_ranking_wire` | Rewrites `desktop/ui/src/api/wire/ranking.json` from the engine recommendation the product writes (`product::engine_recommendation`) |
 | `regenerate_warnings_wire` | Rewrites `desktop/ui/src/api/wire/warnings.json` from the warnings of two real profile previews |
 | `regenerate_expert_wire` | Rewrites `desktop/ui/src/api/wire/expert.json` from the facts of two real models and a real preview over raw arguments being typed |
+| `regenerate_engine_previews_wire` | Rewrites `desktop/ui/src/api/wire/engine-previews.json` from the real previews of one synthetic row of each of the seven engines (the knobs the model page reads, and the length the model's header states); `?engine=<kind>` of the fixture build and `everyEngine.test.tsx` read it |
 | `regenerate_pairs_wire` | Rewrites `desktop/ui/src/api/wire/pairs.json` from the model + engine pair recommendation the product writes (`product::pairs`) |
 | `regenerate_setup_progress_wire` | Rewrites `desktop/ui/src/api/wire/setup-progress.json` from the progress of the one-button setup (`SetupProgress` of the driver job) |
 | `preflight_states_print_their_rows_for_review` | Prints the cockpit's "Start anyway?" question, its switch warning and an accepted override at two terminal sizes for a person to read; nothing to assert |

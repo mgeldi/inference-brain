@@ -12,7 +12,7 @@
 //!
 //! A leaf of the catalog and of the backend adapters: it names `backend_kind` and the profile.
 
-use super::argv::option_occurrences;
+use super::argv::{option_occurrences, wrapped_occurrences};
 use super::json_keys::set_keys;
 use super::knobs::{PrecedenceNote, RowKeys, ambiguous_prefixes, as_read, carrier_stated};
 use super::resolve::{CELLS, Cell, cell_of, tokens_of};
@@ -197,7 +197,17 @@ fn spans_of(decl: &KnobDecl, args: &[String]) -> Vec<Span> {
             .collect()
     };
     let mut spans = standing(decl.off, "off");
-    if decl.value == ValueRule::Flag {
+    if let Some(wrapper) = decl.wrapper {
+        spans.extend(
+            wrapped_occurrences(args, wrapper, decl.flags)
+                .into_iter()
+                .map(|one| Span {
+                    start: one.start,
+                    len: one.len,
+                    value: one.value.map(str::to_owned),
+                }),
+        );
+    } else if decl.value == ValueRule::Flag {
         spans.extend(standing(decl.flags, "on"));
     } else {
         for (start, value) in option_occurrences(args, decl.flags) {

@@ -451,6 +451,23 @@ the settings that keep a full card steady, each only when no source states it (t
 --strata-arg 4096`. In 0.1.0 only the released model's row stated them, so a row of an own folder
 ran without them.
 
+The typed profile of an Edge0 row has two knobs, and the window's model page offers both.
+`context_per_slot` is the row's context, which the adapter writes as `--context` (the option stays
+refused in every source); the Memory slider moves it up to the length the header of the folder's
+`model-skeleton.gguf` states (262,144 tokens for Edge0 145B), `serve` takes any positive whole number
+of at most nine digits, and a running model restarts for a new figure. `reasoning.mode` is the level
+of thinking for the requests that name none (an app asks for its own in each request, and that
+wins): `off`, `low`, `medium` or `high`, where the page's highest level, `xhigh`, is written as the
+engine's `high`; `on` and `auto` name no level and are refused. `serve` rejects its own `--thinking`
+for a delegated model ("is not available for a delegated model"), so the level goes where the engine
+reads it, as one more word of its command line: `--strata-arg --reasoning-effort --strata-arg low`,
+which edge0-strata's server takes out of its arguments into the `reasoning_effort` of its
+configuration (`lift_reasoning_effort_arg` of `serve/server.py`). A row that states the level in
+`args` in that form holds the control, as a raw `--reasoning-effort` holds Strata's, and an edit moves
+it into the profile. Edge0 reads no images: its server rejects an image block on all three of its
+APIs, so `/models` states `vision: false` for its rows and the gateway turns a picture away in its
+own words.
+
 - `--model-option du=q8` or `du=q4`: the D/U projection file (Q8 is upstream's default on Linux and
   Windows);
 - `--model-option ple-io=direct` or `ple-io=ram`: the FP8 per-layer embedding table (about 51 GB)
@@ -845,7 +862,10 @@ knobs they have an option for: the slots (`--max-concurrency`, `--max-running-re
 `--max-model-len`, from `context_per_slot`), `kv_pool` (NInfer's `--kv-capacity`, which is the
 ceiling when unset and never the per-slot context times the slots), the KV type (`kv`, one type
 for both sides), `prefill_chunk`, `max_output_tokens`, and for NInfer speculative mode and depth,
-`reasoning` (`preserve` is NInfer's `--preserve-thinking` when `true`) and `sampling`. A
+`reasoning` (`preserve` is NInfer's `--preserve-thinking` when `true`; vLLM's `reasoning.mode` is
+`--default-chat-template-kwargs '{"enable_thinking": true}'` or `false` for `on` and `off`, the
+keyword the chat templates of the Qwen3 family read, and `auto` writes nothing; FreeToken's `ft
+serve` has no option for the thinking, so it has no reasoning field) and `sampling`. A
 `sampling.preset` is expanded first, into the sampling fields that the engine has an option for
 and the profile does not state, and written as those options in their place. Strata and
 PolyStrata write the typed knobs they have an option for, as the first options of the policy and

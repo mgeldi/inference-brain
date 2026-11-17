@@ -41,7 +41,7 @@ use crate::backend_kind::knobs::{Knob, KnobDecl, Precedence, ValueRule};
 use crate::backends::builds::EngineBuilds;
 use crate::config::{Config, ModelConfig, parse_config};
 use crate::config_edit::PreparedConfigEdit;
-use crate::launch::argv::{has_option, option_occurrences};
+use crate::launch::argv::{has_option, option_occurrences, wrapped_occurrences};
 use crate::launch::follow::{Followed, follow_memory};
 use crate::launch::knobs::{KnobSource, PrecedenceNote, RowKeys};
 use crate::launch::kv_shape::KvShape;
@@ -53,6 +53,7 @@ use crate::launch::resolve::{profile_name, typed_row};
 use crate::launch::{ArgSource, LaunchError, LaunchRequest};
 use crate::launcher::fit::board_holding;
 use crate::launcher::identity::identity_diff;
+use crate::launcher::plan::file_facts::read_metadata;
 use crate::launcher::preflight::{projector_bytes, weights_on_disk};
 use crate::model_file::gguf::GgufFacts;
 use crate::model_profile::{WeightPlacement, weight_placement};
@@ -796,28 +797,34 @@ impl Stated {
 
     /// Who stated the option `flag` with `value`: the request beats the preset, the row's raw
     /// arguments beat its typed profile, and an option no source wrote is the engine's own.
-    fn source(&self, flag: &str, value: Option<&str>) -> Source {
-        if states(&self.preset, flag, value) {
+    fn source(&self, option: Option<&str>, flag: &str, value: Option<&str>) -> Source {
+        let states = |args: &[String]| states(args, option, flag, value);
+        if states(&self.preset) {
             return Source::Preset;
         }
-        if states(&self.raw, flag, value) {
+        if states(&self.raw) {
             return Source::Raw;
         }
-        if states(&self.typed, flag, value) {
+        if states(&self.typed) {
             return Source::Row;
         }
         Source::Default
     }
 
     /// Whether the row's own `args` state the option.
-    fn is_raw(&self, flag: &str, value: Option<&str>) -> bool {
-        states(&self.raw, flag, value)
+    fn is_raw(&self, option: Option<&str>, flag: &str, value: Option<&str>) -> bool {
+        states(&self.raw, option, flag, value)
     }
 }
 
 /// Whether `args` state `flag` with `value` (`None` for a flag that stands alone), in either
-/// spelling.
-fn states(args: &[String], flag: &str, value: Option<&str>) -> bool {
+/// spelling, or behind `wrapper` for an option the engine's command line carries word by word.
+fn states(args: &[String], wrapper: Option<&str>, flag: &str, value: Option<&str>) -> bool {
+    if let Some(wrapper) = wrapper {
+        return wrapped_occurrences(args, wrapper, &[flag])
+            .into_iter()
+            .any(|one| value.is_none() || one.value == value);
+    }
     match value {
         Some(wanted) => option_occurrences(args, &[flag])
             .into_iter()
@@ -848,6 +855,9 @@ struct Built<'a> {
     /// is the file's bounded key/value table (and the tensor names only for a launch that asks for
     /// an MTP head).
     facts: Option<GgufFacts>,
+    /// The header of a model folder (`config.json`, the skeleton of an Edge0 folder) when the
+    /// launch names no GGUF: the length the model was trained at, and nothing the estimate reads.
+    header: Option<GgufFacts>,
     stated: Stated,
     /// The projector the estimate and the fit count: the staged picture reader when the window
     /// states one (`preview_reader`), else the one the plan's own command loads.
@@ -952,6 +962,8 @@ pub fn profile_preview_staged(
     let before = preview_plan(&catalog.config, &catalog.row).ok();
     let mut plan = preview_plan(&after, row)?;
     let facts = plan.judge_and_read_model_file();
+    // A model folder states its length in its own header, which sizes no cache here.
+    let header = facts.is_none().then(|| read_metadata(&plan)).flatten();
     let stated = Stated::of(&after, row)?;
     let projector = preview_reader::counted(reader, &plan);
     Ok(assemble(&Built {
@@ -963,6 +975,7 @@ pub fn profile_preview_staged(
         before,
         plan,
         facts,
+        header,
         stated,
         projector,
     }))
@@ -980,6 +993,7 @@ fn assemble(parts: &Built<'_>) -> ProfilePreview {
         max_context: parts
             .facts
             .as_ref()
+            .or(parts.header.as_ref())
             .and_then(|facts| max_context::of_plan(&parts.plan, facts))
             .map(MaxContext::from),
         gpu: machine.gpu_facts(),
@@ -1189,7 +1203,7 @@ fn raw_spelling(args: &[String], decl: &KnobDecl) -> Option<String> {
     decl.flags
         .iter()
         .chain(decl.off)
-        .find(|flag| has_option(args, flag))
+        .find(|flag| states(args, decl.wrapper, flag, None))
         .map(|flag| (*flag).to_owned())
 }
 
@@ -1389,7 +1403,12 @@ pub(super) fn occurrences(args: &[String], decl: &KnobDecl) -> Vec<(usize, usize
             .map(|(index, _)| (index, 1, Some(reads.to_owned())))
             .collect()
     };
-    let mut found = if decl.value == ValueRule::Flag {
+    let mut found = if let Some(wrapper) = decl.wrapper {
+        wrapped_occurrences(args, wrapper, decl.flags)
+            .into_iter()
+            .map(|one| (one.start, one.len, one.value.map(str::to_owned)))
+            .collect()
+    } else if decl.value == ValueRule::Flag {
         standing(decl.flags, "on")
     } else {
         option_occurrences(args, decl.flags)
@@ -1438,14 +1457,14 @@ fn arg_spans(parts: &Built<'_>) -> Vec<ArgSpan> {
             for slot in taken.iter_mut().skip(index).take(len) {
                 *slot = true;
             }
-            let flag = flag_of(&args[index]);
+            let flag = flag_of(&args[index + usize::from(decl.wrapper.is_some())]);
             spans.push((
                 index,
                 ArgSpan {
                     text: args[index..index + len].join(" "),
-                    source: parts.stated.source(&flag, value.as_deref()),
+                    source: parts.stated.source(decl.wrapper, &flag, value.as_deref()),
                     struck: !counted.contains(&index),
-                    added: !parts.stated.is_raw(&flag, value.as_deref()),
+                    added: !parts.stated.is_raw(decl.wrapper, &flag, value.as_deref()),
                 },
             ));
         }
@@ -1466,9 +1485,9 @@ fn plain_span(parts: &Built<'_>, token: &str) -> ArgSpan {
     let flag = flag_of(token);
     ArgSpan {
         text: token.to_owned(),
-        source: parts.stated.source(&flag, None),
+        source: parts.stated.source(None, &flag, None),
         struck: false,
-        added: !parts.stated.is_raw(&flag, None),
+        added: !parts.stated.is_raw(None, &flag, None),
     }
 }
 

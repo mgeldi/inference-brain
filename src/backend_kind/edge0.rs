@@ -35,10 +35,21 @@ use super::capabilities::{
 };
 use super::engine::{EngineFamily, EngineSpec, ReadinessSpec};
 use super::fit_rules::{FitRule, FolderRule, PleIo};
-use super::knobs::{Knob, KnobDecl, KvEngineRules, ValueRule};
+use super::knobs::{Knob, KnobDecl, KvEngineRules, RowKey, ValueRule};
 use super::profile::{EngineProfile, GpuNeed, GpuVendor, ModelFormat, ThroughputFocus};
 use super::telemetry::TelemetryStrategy;
 use super::vision::VisionSwitch;
+
+/// The launcher's option that carries one word of the engine's own command line, behind which every
+/// engine option travels (`--strata-arg --vram-reserve-mib --strata-arg 2048`).
+pub(crate) const STRATA_ARG: &str = "--strata-arg";
+
+/// The largest context `serve` takes: its `--context` is a positive integer of at most nine digits
+/// (`serve_delegate_registry.cpp`, "--context must be a positive integer"), and edge0-infer passes
+/// it on as the engine's `--max-context`. The engine states no smallest context of its own, so the
+/// least is one token; the model's own largest is its header's, which the window reads from the
+/// skeleton (`FolderRule::header_file`).
+const EDGE0_CONTEXT_MAX: u64 = 999_999_999;
 
 /// The files of a released model folder that every configuration needs, as
 /// `edge0-infer/docs/edge0-145b.md` ("Model directory") lists them. The D/U projection file
@@ -153,7 +164,8 @@ pub(crate) const EDGE0_INSPECT: InspectCheck = InspectCheck {
 pub(crate) const FIT_EDGE0: FolderRule = FolderRule {
     model_option: "--model",
     model_options: "--model-option",
-    engine_word: "--strata-arg",
+    engine_word: STRATA_ARG,
+    header_file: "model-skeleton.gguf",
     card_files: &["model-skeleton.gguf", "dense.bin"],
     projection_key: "du",
     projection_files: &[("q8", "latent_dense_q8.bin"), ("q4", "latent_dense_q4.bin")],
@@ -212,19 +224,56 @@ const EDGE0_CAPABILITIES: BackendCapabilities = BackendCapabilities {
     profile: EDGE0_PROFILE,
     kernel_jit: None,
     inspect: Some(&EDGE0_INSPECT),
-    vision: VisionSwitch::Own,
+    // The server rejects an image block on all three of its APIs and the released folders hold no
+    // picture reader (`edge0-infer/docs/local-server.md`, "Request compatibility"): the gateway
+    // answers a picture in its own words before it reaches the engine.
+    vision: VisionSwitch::None,
 };
 
-/// The one option of `serve` that is a knob: the card (`cuda` or `cuda:<n>`, the default `cuda:0`).
-/// The engine's own placement options are words of `--strata-arg` and read as no knob (see the
-/// module header), and `--model-option` repeats with a key in its value (`du=q8`, `ple-io=direct`),
-/// which a knob row, whose last occurrence counts, cannot read.
-const EDGE0_KNOBS: &[KnobDecl] = &[KnobDecl::new(
-    Knob::Placement,
-    "device",
-    &["--device"],
-    ValueRule::NonEmpty,
-)];
+/// The options of `serve` that are knobs. The card (`cuda` or `cuda:<n>`, the default `cuda:0`);
+/// the context, which the adapter writes from the row's `context` as `--context` (`serve` passes it
+/// on as the engine's `--max-context`) and refuses in every source, so the flag is here for the
+/// command to read back and the row's key is where the figure is read and edited; and the level of
+/// thinking for the requests that name none. `serve` rejects its own `--thinking` for a delegated
+/// model ("is not available for a delegated model"), but the engine under it reads
+/// `--reasoning-effort` among the words it is given as the level of its config's `reasoning_effort`
+/// (`serve/server.py`, `lift_reasoning_effort_arg`: `none`, `low`, `medium` or `high`, outside the
+/// engine's own options), so the field is a word of `--strata-arg`. The other placement options
+/// of the engine are read out of `--strata-arg` as well, by the fit rule and not as knobs, and
+/// `--model-option` repeats with a key in its value (`du=q8`, `ple-io=direct`), which a knob row,
+/// whose last occurrence counts, cannot read.
+const EDGE0_KNOBS: &[KnobDecl] = &[
+    KnobDecl::new(
+        Knob::Placement,
+        "device",
+        &["--device"],
+        ValueRule::NonEmpty,
+    ),
+    KnobDecl {
+        row_key: Some(RowKey::Context),
+        ..KnobDecl::new(
+            Knob::Slots,
+            "ceiling",
+            &["--context"],
+            ValueRule::UInt {
+                min: 1,
+                max: Some(EDGE0_CONTEXT_MAX),
+            },
+        )
+    },
+    // The page's `high` is the engine's top level: the engine has no `xhigh`, and a level of the
+    // page that is the highest asks for it.
+    KnobDecl {
+        wrapper: Some(STRATA_ARG),
+        words: &[("off", "none"), ("xhigh", "high")],
+        ..KnobDecl::new(
+            Knob::Reasoning,
+            "effort",
+            &["--reasoning-effort"],
+            ValueRule::OneOf(&["none", "low", "medium", "high"]),
+        )
+    },
+];
 
 /// Edge0 keeps its own wire id and family: `edge0-infer` is a program of its own in front of the
 /// engine, with its own command line and model folders.
@@ -298,6 +347,57 @@ mod tests {
         assert_eq!(caps.fit, FitRule::Folder(FIT_EDGE0));
         assert_eq!(caps.artifact_policy, ArtifactPolicy::RequiredDirectory);
         assert_eq!(caps.inspect, Some(&EDGE0_INSPECT));
+    }
+
+    fn knob(field: &str) -> &'static KnobDecl {
+        EDGE0_KNOBS
+            .iter()
+            .find(|decl| decl.field == field)
+            .unwrap_or_else(|| panic!("no knob `{field}`"))
+    }
+
+    /// The memory is the row's `context`, which the adapter writes as `--context`: the knob is
+    /// declared so that the page offers it, with the limits `serve` states for the option.
+    #[test]
+    fn the_memory_is_declared_with_the_limits_serve_states() {
+        let memory = knob("ceiling");
+        assert_eq!(
+            (memory.knob, memory.flags),
+            (Knob::Slots, &["--context"][..])
+        );
+        assert_eq!(memory.row_key, Some(RowKey::Context));
+        for accepted in ["1", "8192", "131072", "262144", "999999999"] {
+            assert!(memory.value.accepts(accepted, 0), "{accepted}");
+        }
+        // `--context` is a positive integer of at most nine digits (`serve_delegate_registry.cpp`).
+        for refused in ["0", "-1", "1000000000", "auto", "", "128K"] {
+            assert!(!memory.value.accepts(refused, 0), "{refused}");
+        }
+    }
+
+    /// `serve` rejects its own `--thinking` for a delegated model; the level of the thinking is a
+    /// word of the engine's command line that `serve` carries as `--strata-arg`, and the page's
+    /// highest level is the engine's `high` (it has no `xhigh`).
+    #[test]
+    fn the_thinking_is_a_level_carried_behind_strata_arg() {
+        let effort = knob("effort");
+        assert_eq!(effort.knob, Knob::Reasoning);
+        assert_eq!(effort.flags, &["--reasoning-effort"]);
+        assert_eq!(effort.wrapper, Some(STRATA_ARG));
+        assert_eq!(effort.engine_word("off"), "none");
+        assert_eq!(effort.engine_word("xhigh"), "high");
+        assert_eq!(effort.profile_word("high"), "xhigh");
+        for level in ["none", "low", "medium", "high"] {
+            assert!(effort.value.accepts(level, 0), "{level}");
+        }
+        for refused in ["xhigh", "on", "off", ""] {
+            assert!(!effort.value.accepts(refused, 0), "{refused}");
+        }
+    }
+
+    #[test]
+    fn edge0_reads_no_images() {
+        assert_eq!(BackendKind::Edge0.capabilities().vision, VisionSwitch::None);
     }
 
     #[test]

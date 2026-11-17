@@ -263,6 +263,8 @@ mod download_add_tests;
 #[cfg(all(test, unix))]
 mod energy_tests;
 #[cfg(test)]
+mod engine_previews_wire_tests;
+#[cfg(test)]
 mod error_tests;
 #[cfg(test)]
 mod events_tests;
@@ -306,6 +308,8 @@ mod preview_cache_tests;
 mod preview_core_tests;
 #[cfg(test)]
 mod preview_costs_tests;
+#[cfg(test)]
+mod preview_edge0_tests;
 #[cfg(test)]
 mod preview_fit_tests;
 #[cfg(test)]

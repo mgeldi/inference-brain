@@ -60,8 +60,9 @@ export function draftLayersNote(i18n: I18n, running: boolean, draftLayers: boole
   return upgrade?.draftLayers === true && running && !draftLayers ? i18n.t('modelDetail.head.draftLayersMissing') : null;
 }
 
-export function thinkingName(i18n: I18n, id: ThinkingId): string {
-  return i18n.t(`modelDetail.thinking.${id}`);
+/** The name of a thinking choice; for an engine with a switch alone, "Thorough" is the switch on. */
+export function thinkingName(i18n: I18n, id: ThinkingId, switchOnly = false): string {
+  return i18n.t(`modelDetail.thinking.${switchOnly && id === 'thorough' ? 'on' : id}`);
 }
 
 const SETTINGS = ['context', 'kv', 'speculative', 'reasoning', 'vision', 'placement'] as const;

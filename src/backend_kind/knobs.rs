@@ -184,6 +184,13 @@ pub(crate) struct KnobDecl {
     /// applied with the figure the row states (`launch::follow`). A raw argument is not lowered:
     /// the engine judges it as written.
     pub(crate) follows_context: bool,
+    /// The flags are words of the engine's own command line, which the launch carries behind an
+    /// option of its own: one occurrence of `wrapper` per word (Edge0's `--strata-arg`:
+    /// `--strata-arg --reasoning-effort --strata-arg low`). The flag and its value stand in the
+    /// split form only, and a field with a wrapper is no standing flag (`ValueRule::Flag`, `off`).
+    /// Reading, lifting and rendering all see the words; a raw argument that states the field in
+    /// this form lifts like any other.
+    pub(crate) wrapper: Option<&'static str>,
 }
 
 /// A raw option that sets a key of a JSON object the engine merges into the same setting as a
@@ -642,6 +649,7 @@ impl KnobDecl {
             outranks_preset: false,
             words: &[],
             follows_context: false,
+            wrapper: None,
         }
     }
 
@@ -951,6 +959,25 @@ mod tests {
                     kind.as_str(),
                     decl.field
                 );
+            }
+        }
+    }
+
+    /// The words behind a wrapper are `option value` pairs: a field that is carried so takes a
+    /// value, states its flags and has no standing or `off` spelling (reading, lifting and
+    /// rendering all assume it).
+    #[test]
+    fn a_field_carried_behind_a_wrapper_takes_a_value_and_has_no_off_spelling() {
+        for kind in BackendKind::ALL {
+            for decl in kind
+                .spec()
+                .knobs
+                .iter()
+                .filter(|decl| decl.wrapper.is_some())
+            {
+                let name = format!("{} {}", kind.as_str(), decl.field);
+                assert_ne!(decl.value, ValueRule::Flag, "{name}");
+                assert!(decl.off.is_empty() && !decl.flags.is_empty(), "{name}");
             }
         }
     }

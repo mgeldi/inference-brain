@@ -108,9 +108,41 @@ const THINKING_BY_LEVEL: Readonly<Record<ThinkingId, readonly KnobEdit[]>> = {
   thorough: [{ field: KNOB.reasoningMode, value: 'xhigh' }],
 };
 
+/**
+ * The thinking of an engine that has a switch and no more (vLLM's default chat template keywords:
+ * `enable_thinking` on or off): "Thorough" is the switch on, "Off" the switch off, and "Short" has no
+ * bundle, because the engine knows no budget or level to make it of. The choice does not offer it.
+ */
+const THINKING_BY_SWITCH: Readonly<Partial<Record<ThinkingId, readonly KnobEdit[]>>> = {
+  off: [{ field: KNOB.reasoningMode, value: 'off' }],
+  thorough: [{ field: KNOB.reasoningMode, value: 'on' }],
+};
+
+/** How an engine takes its thinking: a level for the requests that name none, a mode with a budget, or a switch alone. */
+export type ThinkingKind = 'level' | 'budget' | 'switch';
+
+export function thinkingKindOf(preview: ProfilePreview | null): ThinkingKind {
+  if (thinkingIsLevel(preview)) return 'level';
+  const hasMode = knobNamed(preview, KNOB.reasoningMode) !== undefined;
+  const hasBudget = knobNamed(preview, KNOB.reasoningBudget) !== undefined;
+  return hasMode && !hasBudget ? 'switch' : 'budget';
+}
+
+/** The choices of the thinking the engine of `preview` can express: all three, or the two a switch has. */
+export function thinkingIds(preview: ProfilePreview | null): readonly ThinkingId[] {
+  return thinkingKindOf(preview) === 'switch' ? THINKING_IDS.filter((id) => THINKING_BY_SWITCH[id] !== undefined) : THINKING_IDS;
+}
+
 /** The bundles of the thinking choice for the engine of `preview`. */
 function thinkingBundle(preview: ProfilePreview | null, id: ThinkingId): readonly KnobEdit[] {
-  return thinkingIsLevel(preview) ? THINKING_BY_LEVEL[id] : THINKING[id];
+  switch (thinkingKindOf(preview)) {
+    case 'level':
+      return THINKING_BY_LEVEL[id];
+    case 'switch':
+      return THINKING_BY_SWITCH[id] ?? [];
+    case 'budget':
+      return THINKING[id];
+  }
 }
 
 /** The edits a choice is, or why the engine cannot take it (the first knob that stops it). */
@@ -131,16 +163,34 @@ export function presetOffer(preview: ProfilePreview | null, id: PresetId, mtpHea
 }
 
 export function thinkingOffer(preview: ProfilePreview | null, id: ThinkingId): Offer {
+  // A choice the engine has no way to express is no choice of its page.
+  if (!thinkingIds(preview).includes(id)) return { ok: false, why: { kind: 'absent' }, knob: KNOB.reasoningBudget };
   return offer(preview, thinkingBundle(preview, id));
 }
 
-/** A value as the launch reports it, in the word a bundle uses: `draft-mtp` is `mtp`, and an effort of `none` is `off`. */
+/**
+ * The switch a default chat template keywords object states (`{"enable_thinking": false}`, the text
+ * vLLM's option takes): `off` or `on`, `null` for any other text, which is the engine's own.
+ */
+function switchOf(word: string): 'on' | 'off' | null {
+  if (!word.startsWith('{')) return null;
+  try {
+    const keywords: unknown = JSON.parse(word);
+    const stated = typeof keywords === 'object' && keywords !== null ? (keywords as Record<string, unknown>).enable_thinking : undefined;
+    return typeof stated === 'boolean' ? (stated ? 'on' : 'off') : null;
+  } catch {
+    return null;
+  }
+}
+
+/** A value as the launch reports it, in the word a bundle uses: `draft-mtp` is `mtp`, an effort of `none` is `off`, and the keywords that turn the thinking off are `off`. */
 export function plain(field: string, value: string | null): string | null {
   if (value === null) return null;
   const word = value.trim().toLowerCase();
   if (field === KNOB.speculativeMode && word === 'draft-mtp') return 'mtp';
   if (field === KNOB.speculativeMode && word === 'none') return 'off';
   if (field === KNOB.reasoningMode && word === 'none') return 'off';
+  if (field === KNOB.reasoningMode) return switchOf(word) ?? word;
   return word;
 }
 
@@ -197,7 +247,7 @@ export function thinkingOf(preview: ProfilePreview | null): ThinkingId | null {
 
 /** Whether every knob the thinking choice writes can take an edit. */
 function thinkingOpen(preview: ProfilePreview | null): boolean {
-  return THINKING_IDS.every((id) => offer(preview, thinkingBundle(preview, id)).ok);
+  return thinkingIds(preview).every((id) => offer(preview, thinkingBundle(preview, id)).ok);
 }
 
 /**
@@ -210,6 +260,11 @@ function thinkingOpen(preview: ProfilePreview | null): boolean {
 export function thinkingReading(preview: ProfilePreview | null): Reading<ThinkingId | null> {
   if (preview === null) return UNKNOWN;
   if (thinkingIsLevel(preview)) return known(levelOf(valueOf(preview, KNOB.reasoningMode)));
+  // A switch is on or off; a row that states neither leaves it to the engine and the model.
+  if (thinkingKindOf(preview) === 'switch') {
+    const mode = plain(KNOB.reasoningMode, valueOf(preview, KNOB.reasoningMode));
+    return known(mode === 'off' ? 'off' : mode === 'on' ? 'thorough' : null);
+  }
   const stated = [KNOB.reasoningMode, KNOB.reasoningBudget].map((name) => knobNamed(preview, name));
   if (stated.every((knob) => knob === undefined)) return UNKNOWN;
   const nothing = stated.every((knob) => knob?.value === undefined || knob.value === null);

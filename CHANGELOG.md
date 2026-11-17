@@ -13,6 +13,8 @@ each run natively on Windows (RTX 5090, 2026-11-15). llama.cpp `b12359` decoded 
 
 ### Build B candidate: engine upgrades (after build A, not yet accepted)
 
+- The model page offers the memory and the thinking of every engine that takes them at its start: Edge0's memory (`--context`, up to the length of its skeleton's header) and thinking level (`--reasoning-effort`, carried behind `--strata-arg`), FreeToken's memory (`--max-seq-len-override`) and vLLM's thinking on and off (`--default-chat-template-kwargs`); FreeToken says it has no start setting for the thinking, and Edge0 reads no images.
+
 - llama.cpp moves from `b11960` (v0.8.0, CUDA 13.4) to `b12359` (v1.0.0, CUDA 13.5), on Linux and
   Windows; digests and sizes from the release, the Windows archives listed and hashed. A CUDA 13.4
   install of `b11960` keeps its reading and its rows; "Update" installs `b12359` beside it, and

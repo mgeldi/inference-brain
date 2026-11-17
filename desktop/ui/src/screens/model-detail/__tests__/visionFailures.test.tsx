@@ -238,8 +238,9 @@ describe('a row with no offer is read from its engine, and claims nothing it can
   });
 
   it('keeps the sentences of an engine that decides itself or reads nothing, whether or not the service lists the row', () => {
-    for (const kind of ['vllm', 'freetoken', 'edge0']) expect(visionOf(null, null, null, kind)).toMatchObject({ hasSwitch: false, line: 'absent' });
-    expect(visionOf(false, null, null, 'polystrata')).toMatchObject({ hasSwitch: false, line: 'engineNone' });
+    for (const kind of ['vllm', 'freetoken']) expect(visionOf(null, null, null, kind)).toMatchObject({ hasSwitch: false, line: 'absent' });
+    // PolyStrata and Edge0 (whose server rejects an image block on all three of its interfaces) read none.
+    for (const kind of ['polystrata', 'edge0']) expect(visionOf(false, null, null, kind)).toMatchObject({ hasSwitch: false, line: 'engineNone' });
     // The offer says it, whatever the kind of an older window thought.
     expect(visionOf(false, offer('own'), null, 'llama-cpp')).toMatchObject({ hasSwitch: false, line: 'absent' });
   });

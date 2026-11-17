@@ -1,0 +1,2037 @@
+{
+  "engines": {
+    "llama-cpp": {
+      "model": "row",
+      "catalog_revision": "fixture",
+      "engine": "llama-cpp",
+      "estimate": {
+        "weights_mib": 1,
+        "kv_mib": 128,
+        "projector_mib": 0,
+        "engine_mib": 2048,
+        "other_mib": 0,
+        "total_mib": 2177
+      },
+      "max_context": {
+        "tokens": 32768,
+        "widened_by_rope_scaling": false
+      },
+      "gpu": {
+        "total_mib": 32000,
+        "free_mib": 30000,
+        "held_by_model_mib": 0
+      },
+      "ram": {
+        "total_mib": 64000,
+        "free_mib": 50000
+      },
+      "verdict": {
+        "state": "fits",
+        "free_mib": 30000
+      },
+      "knobs": [
+        {
+          "name": "context_per_slot",
+          "knob": "slots",
+          "fields": [
+            "context"
+          ],
+          "value": "8192",
+          "source": "raw",
+          "takes": "a whole number of at least 0",
+          "gate": {
+            "state": "editable"
+          }
+        },
+        {
+          "name": "slots",
+          "knob": "slots",
+          "fields": [
+            "count"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "any text but the empty one",
+          "gate": {
+            "state": "editable"
+          }
+        },
+        {
+          "name": "slot_policy",
+          "knob": "slots",
+          "fields": [
+            "unified"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "no value",
+          "gate": {
+            "state": "locked",
+            "reason": "the row states no slot count, so the server picks it; state the count first (edit `slots`)",
+            "code": "slot_count_unstated",
+            "link": "raw-args"
+          }
+        },
+        {
+          "name": "placement.gpu_layers",
+          "knob": "placement",
+          "fields": [
+            "gpu_layers"
+          ],
+          "value": "99",
+          "source": "raw",
+          "takes": "any text but the empty one",
+          "gate": {
+            "state": "set_by_raw",
+            "arg": "-ngl"
+          }
+        },
+        {
+          "name": "placement.mode",
+          "knob": "placement",
+          "fields": [
+            "fit"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "one of `on`, `enabled`, `true`, `1`, `off`, `disabled`, `false`, `0`",
+          "gate": {
+            "state": "editable"
+          }
+        },
+        {
+          "name": "placement.offload_rules",
+          "knob": "placement",
+          "fields": [
+            "tensor_overrides"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "any text",
+          "gate": {
+            "state": "editable"
+          }
+        },
+        {
+          "name": "placement.moe_experts_in_ram",
+          "knob": "placement",
+          "fields": [
+            "cpu_moe_layers",
+            "cpu_moe"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "a whole number of at least 0",
+          "gate": {
+            "state": "editable"
+          }
+        },
+        {
+          "name": "load_mode",
+          "knob": "placement",
+          "fields": [
+            "load_mode"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "one of `auto`, `none`, `mmap`, `mlock`, `mmap+mlock`, `dio`",
+          "gate": {
+            "state": "locked",
+            "reason": "`load_mode` has no place in the typed profile",
+            "code": "no_typed_form",
+            "field": "load_mode",
+            "link": "raw-args"
+          }
+        },
+        {
+          "name": "moe_cache_size",
+          "knob": "placement",
+          "fields": [
+            "moe_cache_size"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "a whole number of at least 0",
+          "gate": {
+            "state": "locked",
+            "reason": "`moe_cache_size` has no place in the typed profile",
+            "code": "no_typed_form",
+            "field": "moe_cache_size",
+            "link": "raw-args"
+          }
+        },
+        {
+          "name": "kv.k",
+          "knob": "kv",
+          "fields": [
+            "k"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "any text but the empty one",
+          "gate": {
+            "state": "editable"
+          }
+        },
+        {
+          "name": "kv.v",
+          "knob": "kv",
+          "fields": [
+            "v"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "any text but the empty one",
+          "gate": {
+            "state": "editable"
+          }
+        },
+        {
+          "name": "speculative.mode",
+          "knob": "speculative",
+          "fields": [
+            "method"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "any text but the empty one",
+          "gate": {
+            "state": "editable"
+          }
+        },
+        {
+          "name": "speculative.depth",
+          "knob": "speculative",
+          "fields": [
+            "draft_tokens"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "a whole number of at least 0",
+          "gate": {
+            "state": "editable"
+          }
+        },
+        {
+          "name": "speculative.depth_min",
+          "knob": "speculative",
+          "fields": [
+            "draft_tokens_min"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "a whole number of at least 0",
+          "gate": {
+            "state": "editable"
+          }
+        },
+        {
+          "name": "speculative.p_min",
+          "knob": "speculative",
+          "fields": [
+            "draft_p_min"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "a decimal number from 0 to 1",
+          "gate": {
+            "state": "editable"
+          }
+        },
+        {
+          "name": "speculative.model",
+          "knob": "speculative",
+          "fields": [
+            "draft_model"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "any text",
+          "gate": {
+            "state": "editable"
+          }
+        },
+        {
+          "name": "draft_type_k",
+          "knob": "speculative",
+          "fields": [
+            "draft_type_k"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "any text but the empty one",
+          "gate": {
+            "state": "locked",
+            "reason": "`draft_type_k` has no place in the typed profile",
+            "code": "no_typed_form",
+            "field": "draft_type_k",
+            "link": "raw-args"
+          }
+        },
+        {
+          "name": "draft_type_v",
+          "knob": "speculative",
+          "fields": [
+            "draft_type_v"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "any text but the empty one",
+          "gate": {
+            "state": "locked",
+            "reason": "`draft_type_v` has no place in the typed profile",
+            "code": "no_typed_form",
+            "field": "draft_type_v",
+            "link": "raw-args"
+          }
+        },
+        {
+          "name": "speculative.ngram_match",
+          "knob": "speculative",
+          "fields": [
+            "ngram_n_match"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "a whole number from 1 to 1024",
+          "gate": {
+            "state": "editable"
+          }
+        },
+        {
+          "name": "speculative.ngram_min",
+          "knob": "speculative",
+          "fields": [
+            "ngram_n_min"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "a whole number from 0 to 1024",
+          "gate": {
+            "state": "editable"
+          }
+        },
+        {
+          "name": "speculative.ngram_max",
+          "knob": "speculative",
+          "fields": [
+            "ngram_n_max"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "a whole number from 0 to 1024",
+          "gate": {
+            "state": "editable"
+          }
+        },
+        {
+          "name": "reasoning.mode",
+          "knob": "reasoning",
+          "fields": [
+            "mode"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "one of `on`, `enabled`, `true`, `1`, `off`, `disabled`, `false`, `0`, `auto`, `-1`",
+          "gate": {
+            "state": "editable"
+          }
+        },
+        {
+          "name": "reasoning.budget",
+          "knob": "reasoning",
+          "fields": [
+            "budget"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "any text but the empty one",
+          "gate": {
+            "state": "editable"
+          }
+        },
+        {
+          "name": "budget_message",
+          "knob": "reasoning",
+          "fields": [
+            "budget_message"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "any text",
+          "gate": {
+            "state": "locked",
+            "reason": "`budget_message` has no place in the typed profile",
+            "code": "no_typed_form",
+            "field": "budget_message",
+            "link": "raw-args"
+          }
+        },
+        {
+          "name": "format",
+          "knob": "reasoning",
+          "fields": [
+            "format"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "one of `none`, `auto`, `deepseek`, `deepseek-legacy`",
+          "gate": {
+            "state": "locked",
+            "reason": "`format` has no place in the typed profile",
+            "code": "no_typed_form",
+            "field": "format",
+            "link": "raw-args"
+          }
+        },
+        {
+          "name": "reasoning.preserve",
+          "knob": "reasoning",
+          "fields": [
+            "preserve"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "no value",
+          "gate": {
+            "state": "editable"
+          }
+        },
+        {
+          "name": "template_kwargs",
+          "knob": "reasoning",
+          "fields": [
+            "template_kwargs"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "a JSON object",
+          "gate": {
+            "state": "editable"
+          }
+        },
+        {
+          "name": "prefill_assistant",
+          "knob": "reasoning",
+          "fields": [
+            "prefill_assistant"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "no value",
+          "gate": {
+            "state": "locked",
+            "reason": "`prefill_assistant` has no place in the typed profile",
+            "code": "no_typed_form",
+            "field": "prefill_assistant",
+            "link": "raw-args"
+          }
+        },
+        {
+          "name": "sampling.temperature",
+          "knob": "sampling",
+          "fields": [
+            "temperature"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "a decimal number from 0 to 2",
+          "gate": {
+            "state": "editable"
+          }
+        },
+        {
+          "name": "sampling.top_k",
+          "knob": "sampling",
+          "fields": [
+            "top_k"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "a whole number of at least 0",
+          "gate": {
+            "state": "editable"
+          }
+        },
+        {
+          "name": "sampling.top_p",
+          "knob": "sampling",
+          "fields": [
+            "top_p"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "a decimal number from 0 to 1",
+          "gate": {
+            "state": "editable"
+          }
+        },
+        {
+          "name": "sampling.min_p",
+          "knob": "sampling",
+          "fields": [
+            "min_p"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "a decimal number from 0 to 1",
+          "gate": {
+            "state": "editable"
+          }
+        },
+        {
+          "name": "sampling.repeat_penalty",
+          "knob": "sampling",
+          "fields": [
+            "repeat_penalty"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "a decimal number of at least 0",
+          "gate": {
+            "state": "editable"
+          }
+        },
+        {
+          "name": "sampling.presence_penalty",
+          "knob": "sampling",
+          "fields": [
+            "presence_penalty"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "a decimal number from -2 to 2",
+          "gate": {
+            "state": "editable"
+          }
+        },
+        {
+          "name": "sampling.frequency_penalty",
+          "knob": "sampling",
+          "fields": [
+            "frequency_penalty"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "a decimal number from -2 to 2",
+          "gate": {
+            "state": "editable"
+          }
+        },
+        {
+          "name": "dry_multiplier",
+          "knob": "sampling",
+          "fields": [
+            "dry_multiplier"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "a decimal number of at least 0",
+          "gate": {
+            "state": "locked",
+            "reason": "`dry_multiplier` has no place in the typed profile",
+            "code": "no_typed_form",
+            "field": "dry_multiplier",
+            "link": "raw-args"
+          }
+        },
+        {
+          "name": "mirostat",
+          "knob": "sampling",
+          "fields": [
+            "mirostat"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "one of `0`, `1`, `2`",
+          "gate": {
+            "state": "locked",
+            "reason": "`mirostat` has no place in the typed profile",
+            "code": "no_typed_form",
+            "field": "mirostat",
+            "link": "raw-args"
+          }
+        },
+        {
+          "name": "vision.projector",
+          "knob": "vision",
+          "fields": [
+            "projector"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "any text",
+          "gate": {
+            "state": "editable"
+          }
+        },
+        {
+          "name": "offload",
+          "knob": "vision",
+          "fields": [
+            "offload"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "no value",
+          "gate": {
+            "state": "locked",
+            "reason": "`offload` has no place in the typed profile",
+            "code": "no_typed_form",
+            "field": "offload",
+            "link": "raw-args"
+          }
+        },
+        {
+          "name": "max_output_tokens",
+          "knob": "max_output_tokens",
+          "fields": [
+            "tokens"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "any text but the empty one",
+          "gate": {
+            "state": "editable"
+          }
+        },
+        {
+          "name": "prefill_chunk",
+          "knob": "prefill_chunk",
+          "fields": [
+            "tokens"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "a whole number of at least 1",
+          "gate": {
+            "state": "editable"
+          }
+        },
+        {
+          "name": "physical_tokens",
+          "knob": "prefill_chunk",
+          "fields": [
+            "physical_tokens"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "a whole number of at least 1",
+          "gate": {
+            "state": "locked",
+            "reason": "`physical_tokens` has no place in the typed profile",
+            "code": "no_typed_form",
+            "field": "physical_tokens",
+            "link": "raw-args"
+          }
+        },
+        {
+          "name": "rope.scaling",
+          "knob": "rope",
+          "fields": [
+            "scaling"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "one of `none`, `linear`, `yarn`",
+          "gate": {
+            "state": "editable"
+          }
+        },
+        {
+          "name": "rope.scale",
+          "knob": "rope",
+          "fields": [
+            "scale"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "a decimal number of at least 1",
+          "gate": {
+            "state": "editable"
+          }
+        },
+        {
+          "name": "rope.original_context",
+          "knob": "rope",
+          "fields": [
+            "original_context"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "a whole number of at least 0",
+          "gate": {
+            "state": "editable"
+          }
+        }
+      ],
+      "effective_args": [],
+      "precedence": [],
+      "warnings": [],
+      "lift_required": null,
+      "identity_change": null,
+      "fit": {
+        "verdict": "gpu",
+        "split": {
+          "weights_gpu_mib": 1,
+          "weights_ram_mib": 0,
+          "kv_mib": 128,
+          "projector_mib": 0,
+          "overhead_mib": 2048
+        }
+      },
+      "untyped_args": []
+    },
+    "vllm": {
+      "model": "row",
+      "catalog_revision": "fixture",
+      "engine": "vllm",
+      "estimate": {
+        "weights_mib": null,
+        "kv_mib": 128,
+        "projector_mib": 0,
+        "engine_mib": 0,
+        "other_mib": 0,
+        "total_mib": null
+      },
+      "max_context": {
+        "tokens": 40960,
+        "widened_by_rope_scaling": false
+      },
+      "gpu": {
+        "total_mib": 32000,
+        "free_mib": 30000,
+        "held_by_model_mib": 0
+      },
+      "ram": {
+        "total_mib": 64000,
+        "free_mib": 50000
+      },
+      "verdict": {
+        "state": "unknown"
+      },
+      "knobs": [
+        {
+          "name": "context_per_slot",
+          "knob": "slots",
+          "fields": [
+            "ceiling"
+          ],
+          "value": "8192",
+          "source": "raw",
+          "takes": "any text but the empty one",
+          "gate": {
+            "state": "editable"
+          }
+        },
+        {
+          "name": "slots",
+          "knob": "slots",
+          "fields": [
+            "count"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "a whole number of at least 1",
+          "gate": {
+            "state": "editable"
+          }
+        },
+        {
+          "name": "kv",
+          "knob": "kv",
+          "fields": [
+            "dtype"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "any text but the empty one",
+          "gate": {
+            "state": "editable"
+          }
+        },
+        {
+          "name": "prefill_chunk",
+          "knob": "prefill_chunk",
+          "fields": [
+            "tokens"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "a whole number of at least 1",
+          "gate": {
+            "state": "editable"
+          }
+        },
+        {
+          "name": "config",
+          "knob": "speculative",
+          "fields": [
+            "config"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "any text",
+          "gate": {
+            "state": "locked",
+            "reason": "`config` has no place in the typed profile",
+            "code": "no_typed_form",
+            "field": "config",
+            "link": "raw-args"
+          }
+        },
+        {
+          "name": "defaults",
+          "knob": "sampling",
+          "fields": [
+            "defaults"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "any text but the empty one",
+          "gate": {
+            "state": "locked",
+            "reason": "`defaults` has no place in the typed profile",
+            "code": "no_typed_form",
+            "field": "defaults",
+            "link": "raw-args"
+          }
+        },
+        {
+          "name": "parser",
+          "knob": "reasoning",
+          "fields": [
+            "parser"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "any text but the empty one",
+          "gate": {
+            "state": "locked",
+            "reason": "`parser` has no place in the typed profile",
+            "code": "no_typed_form",
+            "field": "parser",
+            "link": "raw-args"
+          }
+        },
+        {
+          "name": "reasoning.mode",
+          "knob": "reasoning",
+          "fields": [
+            "mode"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "one of `{\"enable_thinking\": true}`, `{\"enable_thinking\": false}`",
+          "gate": {
+            "state": "editable"
+          }
+        }
+      ],
+      "effective_args": [],
+      "precedence": [],
+      "warnings": [],
+      "lift_required": null,
+      "identity_change": null,
+      "untyped_args": []
+    },
+    "ninfer": {
+      "model": "row",
+      "catalog_revision": "fixture",
+      "engine": "ninfer",
+      "estimate": {
+        "weights_mib": 1,
+        "kv_mib": 128,
+        "projector_mib": 0,
+        "engine_mib": 2048,
+        "other_mib": 0,
+        "total_mib": 2177
+      },
+      "max_context": null,
+      "gpu": {
+        "total_mib": 32000,
+        "free_mib": 30000,
+        "held_by_model_mib": 0
+      },
+      "ram": {
+        "total_mib": 64000,
+        "free_mib": 50000
+      },
+      "verdict": {
+        "state": "fits",
+        "free_mib": 30000
+      },
+      "knobs": [
+        {
+          "name": "context_per_slot",
+          "knob": "slots",
+          "fields": [
+            "ceiling"
+          ],
+          "value": "8192",
+          "source": "raw",
+          "takes": "a whole number from 1 to 2147483647",
+          "gate": {
+            "state": "editable"
+          }
+        },
+        {
+          "name": "kv_pool",
+          "knob": "slots",
+          "fields": [
+            "kv_pool"
+          ],
+          "value": "8192",
+          "source": "default",
+          "takes": "one of `auto` or a whole number from 1 to 2147483647",
+          "gate": {
+            "state": "editable"
+          }
+        },
+        {
+          "name": "slots",
+          "knob": "slots",
+          "fields": [
+            "count"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "a whole number from 1 to 8",
+          "gate": {
+            "state": "editable"
+          }
+        },
+        {
+          "name": "kv",
+          "knob": "kv",
+          "fields": [
+            "dtype"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "one of `bf16`, `int8`, `fp8`, `nvfp4`, `k8v4`, `rk8v4`, `rk4v4`, `rk4v4-e8`, `rk2v4-e8`",
+          "gate": {
+            "state": "editable"
+          }
+        },
+        {
+          "name": "speculative.mode",
+          "knob": "speculative",
+          "fields": [
+            "method"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "one of `mtp`, `dflash`, `dflash2`",
+          "gate": {
+            "state": "editable"
+          }
+        },
+        {
+          "name": "speculative.depth",
+          "knob": "speculative",
+          "fields": [
+            "draft_tokens"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "a whole number from 1 to 15",
+          "gate": {
+            "state": "editable"
+          }
+        },
+        {
+          "name": "lm_head_draft",
+          "knob": "speculative",
+          "fields": [
+            "lm_head_draft"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "no value",
+          "gate": {
+            "state": "locked",
+            "reason": "`lm_head_draft` has no place in the typed profile",
+            "code": "no_typed_form",
+            "field": "lm_head_draft",
+            "link": "raw-args"
+          }
+        },
+        {
+          "name": "reasoning.mode",
+          "knob": "reasoning",
+          "fields": [
+            "mode"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "no value",
+          "gate": {
+            "state": "editable"
+          }
+        },
+        {
+          "name": "reasoning.preserve",
+          "knob": "reasoning",
+          "fields": [
+            "preserve"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "no value",
+          "gate": {
+            "state": "editable"
+          }
+        },
+        {
+          "name": "reasoning.budget",
+          "knob": "reasoning",
+          "fields": [
+            "budget"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "a whole number from 1 to 4294967295",
+          "gate": {
+            "state": "editable"
+          }
+        },
+        {
+          "name": "sampling.temperature",
+          "knob": "sampling",
+          "fields": [
+            "temperature"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "a decimal number from 0 to 2",
+          "gate": {
+            "state": "editable"
+          }
+        },
+        {
+          "name": "sampling.top_p",
+          "knob": "sampling",
+          "fields": [
+            "top_p"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "a decimal number from 0 to 1",
+          "gate": {
+            "state": "editable"
+          }
+        },
+        {
+          "name": "sampling.top_k",
+          "knob": "sampling",
+          "fields": [
+            "top_k"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "a whole number from 0 to 20",
+          "gate": {
+            "state": "editable"
+          }
+        },
+        {
+          "name": "sampling.min_p",
+          "knob": "sampling",
+          "fields": [
+            "min_p"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "a decimal number from 0 to 1",
+          "gate": {
+            "state": "editable"
+          }
+        },
+        {
+          "name": "sampling.presence_penalty",
+          "knob": "sampling",
+          "fields": [
+            "presence_penalty"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "a decimal number from -2 to 2",
+          "gate": {
+            "state": "editable"
+          }
+        },
+        {
+          "name": "sampling.frequency_penalty",
+          "knob": "sampling",
+          "fields": [
+            "frequency_penalty"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "a decimal number from -2 to 2",
+          "gate": {
+            "state": "editable"
+          }
+        },
+        {
+          "name": "enabled",
+          "knob": "vision",
+          "fields": [
+            "enabled"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "no value",
+          "gate": {
+            "state": "locked",
+            "reason": "`enabled` has no place in the typed profile",
+            "code": "no_typed_form",
+            "field": "enabled",
+            "link": "raw-args"
+          }
+        },
+        {
+          "name": "max_output_tokens",
+          "knob": "max_output_tokens",
+          "fields": [
+            "tokens"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "a whole number from 1 to 2147483647",
+          "gate": {
+            "state": "editable"
+          }
+        },
+        {
+          "name": "prefill_chunk",
+          "knob": "prefill_chunk",
+          "fields": [
+            "tokens"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "a whole number from 128 to 2147483647",
+          "gate": {
+            "state": "editable"
+          }
+        }
+      ],
+      "effective_args": [],
+      "precedence": [],
+      "warnings": [],
+      "lift_required": null,
+      "identity_change": null,
+      "fit": {
+        "verdict": "gpu",
+        "split": {
+          "weights_gpu_mib": 1,
+          "weights_ram_mib": 0,
+          "kv_mib": 128,
+          "projector_mib": 0,
+          "overhead_mib": 2048
+        }
+      },
+      "untyped_args": []
+    },
+    "freetoken": {
+      "model": "row",
+      "catalog_revision": "fixture",
+      "engine": "freetoken",
+      "estimate": {
+        "weights_mib": null,
+        "kv_mib": 128,
+        "projector_mib": 0,
+        "engine_mib": 0,
+        "other_mib": 0,
+        "total_mib": null
+      },
+      "max_context": {
+        "tokens": 40960,
+        "widened_by_rope_scaling": false
+      },
+      "gpu": {
+        "total_mib": 32000,
+        "free_mib": 30000,
+        "held_by_model_mib": 0
+      },
+      "ram": {
+        "total_mib": 64000,
+        "free_mib": 50000
+      },
+      "verdict": {
+        "state": "unknown"
+      },
+      "knobs": [
+        {
+          "name": "context_per_slot",
+          "knob": "slots",
+          "fields": [
+            "ceiling"
+          ],
+          "value": "8192",
+          "source": "raw",
+          "takes": "a whole number from 1 to 4294967295",
+          "gate": {
+            "state": "editable"
+          }
+        },
+        {
+          "name": "slots",
+          "knob": "slots",
+          "fields": [
+            "count"
+          ],
+          "value": "4",
+          "source": "default",
+          "takes": "a whole number of at least 1",
+          "gate": {
+            "state": "editable"
+          }
+        },
+        {
+          "name": "moe_strategy",
+          "knob": "placement",
+          "fields": [
+            "moe_strategy"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "one of `auto`, `fused`, `offload`, `cpu`, `hybrid`",
+          "gate": {
+            "state": "locked",
+            "reason": "`moe_strategy` has no place in the typed profile",
+            "code": "no_typed_form",
+            "field": "moe_strategy",
+            "link": "raw-args"
+          }
+        },
+        {
+          "name": "moe_cache_size",
+          "knob": "placement",
+          "fields": [
+            "moe_cache_size"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "a whole number of at least 0",
+          "gate": {
+            "state": "locked",
+            "reason": "`moe_cache_size` has no place in the typed profile",
+            "code": "no_typed_form",
+            "field": "moe_cache_size",
+            "link": "raw-args"
+          }
+        },
+        {
+          "name": "memory_ratio",
+          "knob": "placement",
+          "fields": [
+            "memory_ratio"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "a decimal number from 0 to 1",
+          "gate": {
+            "state": "locked",
+            "reason": "`memory_ratio` has no place in the typed profile",
+            "code": "no_typed_form",
+            "field": "memory_ratio",
+            "link": "raw-args"
+          }
+        },
+        {
+          "name": "ple_backend",
+          "knob": "placement",
+          "fields": [
+            "ple_backend"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "one of `pinned`, `disk`",
+          "gate": {
+            "state": "locked",
+            "reason": "`ple_backend` has no place in the typed profile",
+            "code": "no_typed_form",
+            "field": "ple_backend",
+            "link": "raw-args"
+          }
+        },
+        {
+          "name": "prefill_chunk",
+          "knob": "prefill_chunk",
+          "fields": [
+            "tokens"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "a whole number of at least 1",
+          "gate": {
+            "state": "editable"
+          }
+        },
+        {
+          "name": "max_output_tokens",
+          "knob": "max_output_tokens",
+          "fields": [
+            "tokens"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "a whole number of at least 1",
+          "gate": {
+            "state": "editable"
+          }
+        },
+        {
+          "name": "parser",
+          "knob": "reasoning",
+          "fields": [
+            "parser"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "any text but the empty one",
+          "gate": {
+            "state": "locked",
+            "reason": "`parser` has no place in the typed profile",
+            "code": "no_typed_form",
+            "field": "parser",
+            "link": "raw-args"
+          }
+        }
+      ],
+      "effective_args": [],
+      "precedence": [],
+      "warnings": [],
+      "lift_required": null,
+      "identity_change": null,
+      "untyped_args": []
+    },
+    "edge0": {
+      "model": "row",
+      "catalog_revision": "fixture",
+      "engine": "edge0",
+      "estimate": {
+        "weights_mib": null,
+        "kv_mib": 2048,
+        "projector_mib": 0,
+        "engine_mib": 0,
+        "other_mib": 0,
+        "total_mib": null
+      },
+      "max_context": {
+        "tokens": 262144,
+        "widened_by_rope_scaling": false
+      },
+      "gpu": {
+        "total_mib": 32000,
+        "free_mib": 30000,
+        "held_by_model_mib": 0
+      },
+      "ram": {
+        "total_mib": 64000,
+        "free_mib": 50000
+      },
+      "verdict": {
+        "state": "unknown"
+      },
+      "knobs": [
+        {
+          "name": "device",
+          "knob": "placement",
+          "fields": [
+            "device"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "any text but the empty one",
+          "gate": {
+            "state": "locked",
+            "reason": "`device` has no place in the typed profile",
+            "code": "no_typed_form",
+            "field": "device",
+            "link": "raw-args"
+          }
+        },
+        {
+          "name": "context_per_slot",
+          "knob": "slots",
+          "fields": [
+            "ceiling"
+          ],
+          "value": "131072",
+          "source": "raw",
+          "takes": "a whole number from 1 to 999999999",
+          "gate": {
+            "state": "editable"
+          }
+        },
+        {
+          "name": "reasoning.mode",
+          "knob": "reasoning",
+          "fields": [
+            "effort"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "one of `none`, `low`, `medium`, `high`",
+          "gate": {
+            "state": "editable"
+          }
+        }
+      ],
+      "effective_args": [],
+      "precedence": [],
+      "warnings": [],
+      "lift_required": null,
+      "identity_change": null,
+      "untyped_args": []
+    },
+    "strata": {
+      "model": "bare",
+      "catalog_revision": "fixture",
+      "engine": "strata",
+      "estimate": {
+        "weights_mib": null,
+        "kv_mib": 2048,
+        "projector_mib": 0,
+        "engine_mib": 0,
+        "other_mib": 0,
+        "total_mib": null
+      },
+      "max_context": null,
+      "gpu": {
+        "total_mib": 32000,
+        "free_mib": 30000,
+        "held_by_model_mib": 0
+      },
+      "ram": {
+        "total_mib": 64000,
+        "free_mib": 50000
+      },
+      "verdict": {
+        "state": "unknown"
+      },
+      "knobs": [
+        {
+          "name": "context_per_slot",
+          "knob": "slots",
+          "fields": [
+            "ceiling"
+          ],
+          "value": "131072",
+          "source": "raw",
+          "takes": "a whole number from 1 to 4294967295",
+          "gate": {
+            "state": "editable"
+          }
+        },
+        {
+          "name": "expert_cache",
+          "knob": "placement",
+          "fields": [
+            "expert_cache"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "one of `auto` or a whole number from 1 to 4294967295",
+          "gate": {
+            "state": "locked",
+            "reason": "`expert_cache` has no place in the typed profile",
+            "code": "no_typed_form",
+            "field": "expert_cache",
+            "link": "raw-args"
+          }
+        },
+        {
+          "name": "prefill_chunk",
+          "knob": "prefill_chunk",
+          "fields": [
+            "tokens"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "one of `auto` or a whole number from 1 to 4294967295",
+          "gate": {
+            "state": "editable"
+          }
+        },
+        {
+          "name": "ple_io",
+          "knob": "placement",
+          "fields": [
+            "ple_io"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "one of `direct`, `mmap`, `ram`",
+          "gate": {
+            "state": "locked",
+            "reason": "`ple_io` has no place in the typed profile",
+            "code": "no_typed_form",
+            "field": "ple_io",
+            "link": "raw-args"
+          }
+        },
+        {
+          "name": "speculative.depth",
+          "knob": "speculative",
+          "fields": [
+            "draft_tokens"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "a whole number from 0 to 4294967295",
+          "gate": {
+            "state": "editable"
+          }
+        },
+        {
+          "name": "speculative.p_min",
+          "knob": "speculative",
+          "fields": [
+            "draft_p_min"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "a decimal number from 0 to 1",
+          "gate": {
+            "state": "editable"
+          }
+        },
+        {
+          "name": "kv",
+          "knob": "kv",
+          "fields": [
+            "dtype"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "one of `int8`",
+          "gate": {
+            "state": "editable"
+          }
+        },
+        {
+          "name": "kv_resident",
+          "knob": "kv",
+          "fields": [
+            "resident_tokens"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "a whole number of at least 1 and at most the context",
+          "gate": {
+            "state": "editable"
+          }
+        },
+        {
+          "name": "rope.scaling",
+          "knob": "rope",
+          "fields": [
+            "scaling"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "one of `none`, `linear`, `yarn`",
+          "gate": {
+            "state": "editable"
+          }
+        },
+        {
+          "name": "rope.scale",
+          "knob": "rope",
+          "fields": [
+            "scale"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "a decimal number of at least 1",
+          "gate": {
+            "state": "editable"
+          }
+        },
+        {
+          "name": "rope.original_context",
+          "knob": "rope",
+          "fields": [
+            "original_context"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "a whole number from 1 to 4294967295",
+          "gate": {
+            "state": "editable"
+          }
+        },
+        {
+          "name": "vram_reserve_mib",
+          "knob": "placement",
+          "fields": [
+            "vram_reserve_mib"
+          ],
+          "value": "2717",
+          "source": "default",
+          "takes": "a whole number from 0 to 4294967295",
+          "gate": {
+            "state": "locked",
+            "reason": "`vram_reserve_mib` has no place in the typed profile",
+            "code": "no_typed_form",
+            "field": "vram_reserve_mib",
+            "link": "raw-args"
+          }
+        },
+        {
+          "name": "image_max_tokens",
+          "knob": "vision",
+          "fields": [
+            "image_max_tokens"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "a whole number from 1 to 1024",
+          "gate": {
+            "state": "locked",
+            "reason": "`image_max_tokens` has no place in the typed profile",
+            "code": "no_typed_form",
+            "field": "image_max_tokens",
+            "link": "raw-args"
+          }
+        },
+        {
+          "name": "sampling.temperature",
+          "knob": "sampling",
+          "fields": [
+            "temperature"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "a decimal number from 0 to 2",
+          "gate": {
+            "state": "editable"
+          }
+        },
+        {
+          "name": "sampling.top_p",
+          "knob": "sampling",
+          "fields": [
+            "top_p"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "a decimal number above 0 and at most 1",
+          "gate": {
+            "state": "editable"
+          }
+        },
+        {
+          "name": "sampling.top_k",
+          "knob": "sampling",
+          "fields": [
+            "top_k"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "a whole number from 1 to 64",
+          "gate": {
+            "state": "editable"
+          }
+        },
+        {
+          "name": "reasoning.mode",
+          "knob": "reasoning",
+          "fields": [
+            "effort"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "one of `none`, `low`, `medium`, `high`, `xhigh`",
+          "gate": {
+            "state": "editable"
+          }
+        },
+        {
+          "name": "max_output_tokens",
+          "knob": "max_output_tokens",
+          "fields": [
+            "tokens"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "a whole number of at least 1 and below the context",
+          "gate": {
+            "state": "editable"
+          }
+        },
+        {
+          "name": "enabled",
+          "knob": "vision",
+          "fields": [
+            "enabled"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "no value",
+          "gate": {
+            "state": "locked",
+            "reason": "`enabled` has no place in the typed profile",
+            "code": "no_typed_form",
+            "field": "enabled",
+            "link": "raw-args"
+          }
+        },
+        {
+          "name": "mmap_experts",
+          "knob": "placement",
+          "fields": [
+            "mmap_experts"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "no value",
+          "gate": {
+            "state": "locked",
+            "reason": "`mmap_experts` has no place in the typed profile",
+            "code": "no_typed_form",
+            "field": "mmap_experts",
+            "link": "raw-args"
+          }
+        },
+        {
+          "name": "resident_experts",
+          "knob": "placement",
+          "fields": [
+            "resident_experts"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "no value",
+          "gate": {
+            "state": "locked",
+            "reason": "`resident_experts` has no place in the typed profile",
+            "code": "no_typed_form",
+            "field": "resident_experts",
+            "link": "raw-args"
+          }
+        },
+        {
+          "name": "slots",
+          "knob": "slots",
+          "fields": [
+            "count"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "a whole number from 0 to 8",
+          "gate": {
+            "state": "editable"
+          }
+        }
+      ],
+      "effective_args": [],
+      "precedence": [],
+      "warnings": [],
+      "lift_required": null,
+      "identity_change": null,
+      "untyped_args": []
+    },
+    "polystrata": {
+      "model": "row",
+      "catalog_revision": "fixture",
+      "engine": "polystrata",
+      "estimate": {
+        "weights_mib": null,
+        "kv_mib": 2048,
+        "projector_mib": 0,
+        "engine_mib": 0,
+        "other_mib": 0,
+        "total_mib": null
+      },
+      "max_context": null,
+      "gpu": {
+        "total_mib": 32000,
+        "free_mib": 30000,
+        "held_by_model_mib": 0
+      },
+      "ram": {
+        "total_mib": 64000,
+        "free_mib": 50000
+      },
+      "verdict": {
+        "state": "unknown"
+      },
+      "knobs": [
+        {
+          "name": "context_per_slot",
+          "knob": "slots",
+          "fields": [
+            "ceiling"
+          ],
+          "value": "131072",
+          "source": "raw",
+          "takes": "a whole number from 1 to 4294967295",
+          "gate": {
+            "state": "editable"
+          }
+        },
+        {
+          "name": "speculative.model",
+          "knob": "speculative",
+          "fields": [
+            "draft_model"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "any text but the empty one",
+          "gate": {
+            "state": "editable"
+          }
+        },
+        {
+          "name": "prefill_chunk",
+          "knob": "prefill_chunk",
+          "fields": [
+            "tokens"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "a whole number from 1 to 4096",
+          "gate": {
+            "state": "editable"
+          }
+        },
+        {
+          "name": "vram_reserve_mib",
+          "knob": "placement",
+          "fields": [
+            "vram_reserve_mib"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "a whole number from 0 to 4294967295",
+          "gate": {
+            "state": "locked",
+            "reason": "`vram_reserve_mib` has no place in the typed profile",
+            "code": "no_typed_form",
+            "field": "vram_reserve_mib",
+            "link": "raw-args"
+          }
+        },
+        {
+          "name": "stage_mib",
+          "knob": "placement",
+          "fields": [
+            "stage_mib"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "a whole number from 1 to 4294967295",
+          "gate": {
+            "state": "locked",
+            "reason": "`stage_mib` has no place in the typed profile",
+            "code": "no_typed_form",
+            "field": "stage_mib",
+            "link": "raw-args"
+          }
+        },
+        {
+          "name": "stage_ahead",
+          "knob": "placement",
+          "fields": [
+            "stage_ahead"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "a whole number from 0 to 4294967295",
+          "gate": {
+            "state": "locked",
+            "reason": "`stage_ahead` has no place in the typed profile",
+            "code": "no_typed_form",
+            "field": "stage_ahead",
+            "link": "raw-args"
+          }
+        },
+        {
+          "name": "cpu_share",
+          "knob": "placement",
+          "fields": [
+            "cpu_share"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "a decimal number from 0 to 1",
+          "gate": {
+            "state": "locked",
+            "reason": "`cpu_share` has no place in the typed profile",
+            "code": "no_typed_form",
+            "field": "cpu_share",
+            "link": "raw-args"
+          }
+        },
+        {
+          "name": "expert_swaps",
+          "knob": "placement",
+          "fields": [
+            "expert_swaps"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "a whole number from 0 to 64",
+          "gate": {
+            "state": "locked",
+            "reason": "`expert_swaps` has no place in the typed profile",
+            "code": "no_typed_form",
+            "field": "expert_swaps",
+            "link": "raw-args"
+          }
+        },
+        {
+          "name": "speculative.depth",
+          "knob": "speculative",
+          "fields": [
+            "draft_tokens"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "a whole number from 1 to 16",
+          "gate": {
+            "state": "editable"
+          }
+        },
+        {
+          "name": "lookup",
+          "knob": "speculative",
+          "fields": [
+            "lookup"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "a whole number from 0 to 4294967295",
+          "gate": {
+            "state": "locked",
+            "reason": "`lookup` has no place in the typed profile",
+            "code": "no_typed_form",
+            "field": "lookup",
+            "link": "raw-args"
+          }
+        },
+        {
+          "name": "sampling.temperature",
+          "knob": "sampling",
+          "fields": [
+            "temperature"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "a decimal number from 0 to 2",
+          "gate": {
+            "state": "editable"
+          }
+        },
+        {
+          "name": "sampling.top_p",
+          "knob": "sampling",
+          "fields": [
+            "top_p"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "a decimal number above 0 and at most 1",
+          "gate": {
+            "state": "editable"
+          }
+        },
+        {
+          "name": "sampling.top_k",
+          "knob": "sampling",
+          "fields": [
+            "top_k"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "a whole number from 1 to 64",
+          "gate": {
+            "state": "editable"
+          }
+        },
+        {
+          "name": "sampling.min_p",
+          "knob": "sampling",
+          "fields": [
+            "min_p"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "a decimal number from 0 to 1",
+          "gate": {
+            "state": "editable"
+          }
+        },
+        {
+          "name": "reasoning.mode",
+          "knob": "reasoning",
+          "fields": [
+            "effort"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "one of `none`, `low`, `medium`, `high`, `xhigh`",
+          "gate": {
+            "state": "editable"
+          }
+        },
+        {
+          "name": "max_output_tokens",
+          "knob": "max_output_tokens",
+          "fields": [
+            "tokens"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "a whole number of at least 1 and below the context",
+          "gate": {
+            "state": "editable"
+          }
+        },
+        {
+          "name": "no_draft",
+          "knob": "speculative",
+          "fields": [
+            "no_draft"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "no value",
+          "gate": {
+            "state": "locked",
+            "reason": "`no_draft` has no place in the typed profile",
+            "code": "no_typed_form",
+            "field": "no_draft",
+            "link": "raw-args"
+          }
+        },
+        {
+          "name": "slots",
+          "knob": "slots",
+          "fields": [
+            "count"
+          ],
+          "value": null,
+          "source": null,
+          "takes": "a whole number from 0 to 8",
+          "gate": {
+            "state": "editable"
+          }
+        }
+      ],
+      "effective_args": [],
+      "precedence": [],
+      "warnings": [],
+      "lift_required": null,
+      "identity_change": null,
+      "untyped_args": []
+    }
+  }
+}

@@ -87,7 +87,7 @@ fn every_engine_has_one_of_the_four_words() {
             ("freetoken", json!("own")),
             ("strata", json!("projector")),
             ("polystrata", json!("none")),
-            ("edge0", json!("own")),
+            ("edge0", json!("none")),
         ]
     );
 }

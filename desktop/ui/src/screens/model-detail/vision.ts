@@ -74,7 +74,7 @@ const SWITCH_OF_KIND: Readonly<Record<string, VisionOffer['switch']>> = {
   ninfer: 'flag',
   vllm: 'own',
   freetoken: 'own',
-  edge0: 'own',
+  edge0: 'none',
   polystrata: 'none',
 };
 

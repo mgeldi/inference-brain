@@ -18,8 +18,8 @@ fn declared(kind: BackendKind) -> VisionSwitch {
             prefer: &["BF16", "F16"],
         },
         BackendKind::NInfer => VisionSwitch::Flag { flag: "--vision" },
-        BackendKind::Vllm | BackendKind::FreeToken | BackendKind::Edge0 => VisionSwitch::Own,
-        BackendKind::PolyStrata => VisionSwitch::None,
+        BackendKind::Vllm | BackendKind::FreeToken => VisionSwitch::Own,
+        BackendKind::PolyStrata | BackendKind::Edge0 => VisionSwitch::None,
     }
 }
 

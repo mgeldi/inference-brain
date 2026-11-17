@@ -4,8 +4,10 @@
 //! their order. Synthetic: the program is a placeholder and nothing is started.
 
 use super::request;
+use crate::backends::builds::EngineBuilds;
 use crate::config::{Config, parse_config};
 use crate::launch::LaunchError;
+use crate::launch::plan::{LaunchPlan, LaunchRole};
 use crate::launcher::build_command;
 use crate::testkit::TempDir;
 use crate::testkit::isolate_cache_dirs;
@@ -184,4 +186,21 @@ fn a_bare_row_launches_with_the_steady_settings_and_a_stated_one_wins() {
     .unwrap();
     let (_, options) = steady_settings(&ram.args);
     assert_eq!(options, strings(&["du=q4", "ple-io=ram"]));
+}
+
+/// The server rejects an image block on all three of its APIs and the released folders hold no
+/// picture reader, so a launch of an Edge0 row reads no images: `/models` says `vision: false` and
+/// the gateway refuses a picture in its own words (`inference_gateway::routing::vision`).
+#[test]
+fn an_edge0_row_reads_no_images_and_the_launch_says_so() {
+    let root = TempDir::new("edge0-vision");
+    let config = catalog(&root);
+    let plan = LaunchPlan::resolve(
+        &config,
+        &EngineBuilds::static_only(),
+        &request(KEY, "balanced", None, &[]),
+        LaunchRole::Preview,
+    )
+    .unwrap();
+    assert_eq!(crate::launch::vision::reads(&plan), Some(false));
 }

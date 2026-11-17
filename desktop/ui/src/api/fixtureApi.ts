@@ -19,6 +19,7 @@ import { expertOptions, expertPreview, expertSlice, factsOf, savedArgsOf, withEx
 import { fixtureCosts } from './fixtureCosts';
 import type { CostCandidate, CostsApi } from './costs';
 import { withLogin } from './fixtureLogin';
+import { withEngineRow } from './fixtureEngine';
 import { withStrataRow } from './fixtureStrata';
 import { VisionFixture, type VisionHost } from './fixtureVision';
 import type { StagedReader } from './vision';
@@ -286,7 +287,8 @@ class Fixture implements FixtureApi, FixtureHandle {
 
   /** `document` with the scenario's model made the Strata row the page asked for (`?engine=strata`), if it did. */
   private restyled(document: Dashboard): Dashboard {
-    return withStrataRow(document, this.current.preview?.model ?? null, this.expertOptions.strata ?? null);
+    const model = this.current.preview?.model ?? null;
+    return withEngineRow(withStrataRow(document, model, this.expertOptions.strata ?? null), model, this.expertOptions.engine ?? null);
   }
 
   /** `dashboard` moved so that its `sampled_at_ms` is the present, with the roles the actions left. */
@@ -390,7 +392,7 @@ class Fixture implements FixtureApi, FixtureHandle {
   /** The preview of `modelKey` over the row's raw arguments, or over `args` while they are being typed (`fixtureExpert.ts`). */
   private expertView(document: ProfilePreview, modelKey: string, edits: readonly KnobEdit[], args: readonly string[] | null, reader?: StagedReader): ProfilePreview {
     const base = modelPreview(document, { modelKey, edits, product: this.product, dashboard: this.dashboardNow === null ? null : this.fresh(this.dashboardNow), search: this.search, ...(reader === undefined ? {} : { reader }) });
-    return expertPreview(base, { modelKey, edits, args: args ?? savedArgsOf(this.product, modelKey), product: this.product, dashboard: this.dashboardNow === null ? null : this.restyled(this.dashboardNow), strata: this.expertOptions.strata });
+    return expertPreview(base, { modelKey, edits, args: args ?? savedArgsOf(this.product, modelKey), product: this.product, dashboard: this.dashboardNow === null ? null : this.restyled(this.dashboardNow), strata: this.expertOptions.strata, engine: this.expertOptions.engine });
   }
 
   /** The scenario's own document; a row the setup registered has none there, so it takes the ready scenario's on an empty card. */
