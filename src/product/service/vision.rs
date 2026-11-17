@@ -24,7 +24,7 @@ use super::actions::ActionResult;
 use super::hf::projector;
 use super::{CatalogBinding, ProductService};
 use crate::backend_kind::BackendKind;
-use crate::backend_kind::vision::{TemplateReader, VisionSwitch};
+use crate::backend_kind::vision::VisionSwitch;
 use crate::backends::strata::native_engine;
 use crate::launcher::fit::screen_reserve::launch_mib;
 use crate::product::engine_recommendation::Machine;
@@ -51,18 +51,6 @@ fn engine_name(kind: BackendKind) -> String {
     letters.next().map_or_else(String::new, |first| {
         first.to_uppercase().chain(letters).collect()
     })
-}
-
-/// The reader program of an Edge0 install: below its engine folder, where the recipe puts it
-/// (`edge0-strata/build/strata-vision`, with `.exe` on Windows).
-fn template_program(root: &Path, declared: &TemplateReader) -> PathBuf {
-    let path = declared
-        .program
-        .split('/')
-        .fold(root.join(declared.engine_dir), |path, part| path.join(part));
-    let mut name = path.into_os_string();
-    name.push(std::env::consts::EXE_SUFFIX);
-    PathBuf::from(name)
 }
 
 /// The row a switch is for, as it was read before anything was fetched.
@@ -292,7 +280,10 @@ impl ProductService {
             .and_then(|runtime| runtime.runtime_dir.clone())
             .unwrap_or_default();
         let program = match subject.switch {
-            VisionSwitch::ProjectorInTemplate(declared) => template_program(&root, declared),
+            VisionSwitch::ProjectorInTemplate(declared) => declared.program_in(
+                &root.join(declared.engine_dir),
+                std::env::consts::EXE_SUFFIX,
+            ),
             _ => native_engine(&root, ENCODER),
         };
         if program.is_file() {

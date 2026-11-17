@@ -140,9 +140,7 @@ impl Place<'_> {
 
     /// The reader program of the install, with the suffix the system gives a program.
     fn program(&self, host: &Host) -> PathBuf {
-        let mut file = self.engine_dir.join(self.reader.program).into_os_string();
-        file.push(host.exe_suffix);
-        PathBuf::from(file)
+        self.reader.program_in(&self.engine_dir, host.exe_suffix)
     }
 }
 

@@ -10,6 +10,8 @@
 //! (`ProductAction::SetVision`); what it means for a **launch** is read by `launch::vision`. This
 //! module only names the engine's own way, and the quant words a projector file is picked by.
 
+use std::path::{Path, PathBuf};
+
 /// The engine's way to read images, as the row and the command state it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum VisionSwitch {
@@ -68,6 +70,20 @@ pub(crate) struct TemplateReader {
     pub(crate) text_model: &'static str,
     /// The most tokens one picture may take (the `max_tokens` of the `vision` object).
     pub(crate) max_tokens: u32,
+}
+
+impl TemplateReader {
+    /// The reader program of an install whose engine directory is `engine_dir`, with the suffix
+    /// the system gives a program: the one place both the launcher and the switch read it from.
+    pub(crate) fn program_in(&self, engine_dir: &Path, exe_suffix: &str) -> PathBuf {
+        let path = self
+            .program
+            .split('/')
+            .fold(engine_dir.to_path_buf(), |path, part| path.join(part));
+        let mut name = path.into_os_string();
+        name.push(exe_suffix);
+        PathBuf::from(name)
+    }
 }
 
 impl VisionSwitch {
