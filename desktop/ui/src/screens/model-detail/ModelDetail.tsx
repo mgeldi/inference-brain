@@ -15,6 +15,7 @@ import { EmptyState } from '../../components/ui/EmptyState';
 import { Skeleton } from '../../components/ui/Skeleton';
 import { Tabs, TabsContent } from '../../components/ui/Tabs';
 import { useI18n } from '../../i18n/react';
+import { engineLabel } from '../engines/words';
 import { ApplyBar } from './ApplyBar';
 import { barOf } from './bar';
 import { changesOf } from './changes';
@@ -69,6 +70,7 @@ function DetailPage({ row }: { readonly row: ModelRow }) {
     savesConversation: detail.savesConversation,
     held: detail.held,
     restarts: detail.restarts,
+    engine: engineLabel(i18n, row.backend_kind),
   });
   const ready = namesOnly || (detail.shown !== null && detail.error === null && !detail.pending && verdict !== 'nofit');
   const canApply = bar.canApply && detail.dirty && ready;

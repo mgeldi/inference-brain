@@ -168,3 +168,31 @@ for (const lang of ['en', 'de'] as const) {
     await page.screenshot({ path: shotPath('wizard-vision', 'done', `both-failed-${lang}`) });
   });
 }
+
+// --- the released Edge0 folder: its picture reader runs on the processor ---------------------------------------
+
+for (const lang of ['en', 'de'] as const) {
+  test(`the Edge0 pair says what the setup does with images: on, the reader in the download, whatever the PC (${lang})`, async ({ page }) => {
+    const on = lang === 'en' ? 'Reads images (Vision) · picture reader 865.5 MB, in the download' : 'Liest Bilder (Vision) · Bildleser 865,5 MB, im Download';
+    await open(page, 'pairs=edge0', lang);
+    await expect(page.locator('[data-fact="engine"]').first()).toContainText('Edge0');
+    await expect(imagesRow(page)).toHaveCount(1);
+    await expect(imagesRow(page)).toContainText(on);
+    await expect(tagsOf(page).first()).toBeVisible();
+    // The reader takes nothing of the card or the memory the pair needs: no cost of either is named for it, whatever the state asked for.
+    for (const kind of ['memory', 'room']) {
+      await open(page, `pairs=edge0&pairvision=${kind}`, lang);
+      await expect(imagesRow(page), kind).toContainText(on);
+    }
+    // Only the disk can leave it off.
+    await open(page, 'pairs=edge0&pairvision=disk', lang);
+    await expect(imagesRow(page)).toContainText(lang === 'en' ? 'Off at first · no room on the disk for the picture reader (865.5 MB)' : 'Zunächst aus · auf dem Datenträger fehlt der Platz für den Bildleser (865,5 MB)');
+    await expect(tagsOf(page)).toHaveCount(0);
+    expect(await overflow(page)).toBeLessThanOrEqual(0);
+    expect(await seriousViolations(page)).toEqual([]);
+    await page.setViewportSize({ width: 800, height: 520 });
+    await imagesRow(page).scrollIntoViewIfNeeded();
+    await expect(imagesRow(page)).toBeVisible();
+    expect(await overflow(page)).toBeLessThanOrEqual(0);
+  });
+}

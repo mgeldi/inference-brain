@@ -25,10 +25,10 @@ const en = createI18n('en');
 const de = createI18n('de');
 
 // llama.cpp's reader stands on the card for as long as the model runs; Strata's starts with the first picture.
-const HERE = { bytes: BYTES, here: true, on_demand: false } as const;
-const TO_FETCH = { bytes: BYTES, here: false, on_demand: false } as const;
-const HERE_DEMAND = { bytes: BYTES, here: true, on_demand: true } as const;
-const TO_FETCH_DEMAND = { bytes: BYTES, here: false, on_demand: true } as const;
+const HERE = { bytes: BYTES, here: true, on_demand: false, on_processor: false } as const;
+const TO_FETCH = { bytes: BYTES, here: false, on_demand: false, on_processor: false } as const;
+const HERE_DEMAND = { bytes: BYTES, here: true, on_demand: true, on_processor: false } as const;
+const TO_FETCH_DEMAND = { bytes: BYTES, here: false, on_demand: true, on_processor: false } as const;
 const offer = (switchWord: VisionOffer['switch'], can: boolean | null, reader: VisionOffer['reader'] = null): VisionOffer => ({ switch: switchWord, can, reader });
 
 interface Case {
@@ -44,17 +44,17 @@ interface Case {
 // The table of the design (section 4.2), one row each.
 const TABLE: readonly Case[] = [
   { name: 'reads images', reads: true, offer: offer('projector', true, HERE), line: 'on', on: true, size: BYTES },
-  { name: 'reads images, the size is not known', reads: true, offer: offer('projector', true, { bytes: null, here: true, on_demand: false }), line: 'description', on: true, size: null },
+  { name: 'reads images, the size is not known', reads: true, offer: offer('projector', true, { bytes: null, here: true, on_demand: false, on_processor: false }), line: 'description', on: true, size: null },
   { name: 'reads images, the reader starts on demand', reads: true, offer: offer('projector', true, HERE_DEMAND), line: 'onDemand', on: true, size: BYTES },
-  { name: 'reads images, on demand, the size is not known', reads: true, offer: offer('projector', true, { bytes: null, here: true, on_demand: true }), line: 'onDemand', on: true, size: null },
+  { name: 'reads images, on demand, the size is not known', reads: true, offer: offer('projector', true, { bytes: null, here: true, on_demand: true, on_processor: false }), line: 'onDemand', on: true, size: null },
   { name: 'off, reader here, on demand', reads: false, offer: offer('projector', true, HERE_DEMAND), line: 'offDemand', on: false, size: BYTES },
   { name: 'off, reader to fetch, on demand', reads: false, offer: offer('projector', true, TO_FETCH_DEMAND), line: 'offFetchDemand', on: false, size: BYTES },
-  { name: 'off, an on-demand reader of no known size that is not here', reads: false, offer: offer('projector', true, { bytes: null, here: false, on_demand: true }), line: 'offSearch', on: false, size: null },
+  { name: 'off, an on-demand reader of no known size that is not here', reads: false, offer: offer('projector', true, { bytes: null, here: false, on_demand: true, on_processor: false }), line: 'offSearch', on: false, size: null },
   { name: 'off, reader here', reads: false, offer: offer('projector', true, HERE), line: 'off', on: false, size: BYTES },
   { name: 'off, reader to fetch', reads: false, offer: offer('projector', true, TO_FETCH), line: 'offFetch', on: false, size: BYTES },
   { name: 'off, reader to look for', reads: false, offer: offer('projector', true), line: 'offSearch', on: false, size: null },
   { name: 'off, reader to look for, the model is not known to read images', reads: false, offer: offer('projector', null), line: 'offSearch', on: false, size: null },
-  { name: 'off, a reader of no known size that is not here', reads: false, offer: offer('projector', true, { bytes: null, here: false, on_demand: false }), line: 'offSearch', on: false, size: null },
+  { name: 'off, a reader of no known size that is not here', reads: false, offer: offer('projector', true, { bytes: null, here: false, on_demand: false, on_processor: false }), line: 'offSearch', on: false, size: null },
   { name: 'off, flag engine', reads: false, offer: offer('flag', true), line: 'description', on: false, size: null },
   { name: 'off, flag engine that cannot tell', reads: false, offer: offer('flag', null), line: 'offFlag', on: false, size: null },
   { name: 'on, flag engine', reads: true, offer: offer('flag', true), line: 'description', on: true, size: null },
@@ -77,7 +77,7 @@ describe('the state table of the images row', () => {
   }
 
   it('gives every model that can read images a switch, on and off, whatever the reader is', () => {
-    for (const reader of [HERE, TO_FETCH, { bytes: null, here: false, on_demand: false }, { bytes: null, here: true, on_demand: false }, null]) {
+    for (const reader of [HERE, TO_FETCH, { bytes: null, here: false, on_demand: false, on_processor: false }, { bytes: null, here: true, on_demand: false, on_processor: false }, null]) {
       for (const reads of [true, false, null]) {
         for (const can of [true, null]) {
           expect(visionOf(reads, offer('projector', can, reader), null).hasSwitch, JSON.stringify([reader, reads, can])).toBe(true);
@@ -229,6 +229,7 @@ const BAR: BarInput = {
   phase: { kind: 'idle' },
   restart: { kind: 'known', ms: 35_000 },
   savesConversation: true,
+  engine: 'Strata',
 };
 
 describe('the bar of a staged images switch', () => {
@@ -267,7 +268,7 @@ describe('the bar of a staged images switch', () => {
       canApply: true,
     });
     expect(refused('vision_encoder_missing')).toMatchObject({
-      rest: 'This Strata install has no picture reader program (strata-vision). Install Strata under Engines, then switch images on.',
+      rest: 'This Strata install has no picture reader program (strata-vision). Reinstall Strata under Engines, then switch images on.',
       chooseFile: false,
     });
     expect(refused('download')).toMatchObject({ rest: 'Downloading the picture reader failed. Details are in the logs.', chooseFile: false });

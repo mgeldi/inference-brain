@@ -95,6 +95,7 @@ const BAR: BarInput = {
   phase: { kind: 'idle' },
   restart: { kind: 'known', ms: 35_000 },
   savesConversation: true,
+  engine: 'Strata',
 };
 
 // --- a saved edit is applied all the same --------------------------------------------------------------
@@ -187,9 +188,9 @@ const offer = (word: VisionOffer['switch'], reader: VisionOffer['reader'] = null
 describe('a reader that is looked for shows it until its bytes come', () => {
   it('knows when "on" has to look: a reader nobody has named, or one of no known size that is not here', () => {
     expect(visionOf(false, offer('projector'), true)).toMatchObject({ looks: true, fetch: null });
-    expect(visionOf(false, offer('projector', { bytes: null, here: false, on_demand: false }), true)).toMatchObject({ looks: true, fetch: null });
-    expect(visionOf(false, offer('projector', { bytes: BYTES, here: false, on_demand: false }), true)).toMatchObject({ looks: false, fetch: BYTES });
-    expect(visionOf(false, offer('projector', { bytes: BYTES, here: true, on_demand: false }), true)).toMatchObject({ looks: false, fetch: null });
+    expect(visionOf(false, offer('projector', { bytes: null, here: false, on_demand: false, on_processor: false }), true)).toMatchObject({ looks: true, fetch: null });
+    expect(visionOf(false, offer('projector', { bytes: BYTES, here: false, on_demand: false, on_processor: false }), true)).toMatchObject({ looks: false, fetch: BYTES });
+    expect(visionOf(false, offer('projector', { bytes: BYTES, here: true, on_demand: false, on_processor: false }), true)).toMatchObject({ looks: false, fetch: null });
     expect(visionOf(false, offer('flag'), true).looks).toBe(false);
     expect(visionOf(false, offer('projector'), null).looks).toBe(false);
     expect(visionOf(true, offer('projector'), false).looks).toBe(false);
@@ -239,8 +240,10 @@ describe('a row with no offer is read from its engine, and claims nothing it can
 
   it('keeps the sentences of an engine that decides itself or reads nothing, whether or not the service lists the row', () => {
     for (const kind of ['vllm', 'freetoken']) expect(visionOf(null, null, null, kind)).toMatchObject({ hasSwitch: false, line: 'absent' });
-    // PolyStrata and Edge0 (whose server rejects an image block on all three of its interfaces) read none.
-    for (const kind of ['polystrata', 'edge0']) expect(visionOf(false, null, null, kind)).toMatchObject({ hasSwitch: false, line: 'engineNone' });
+    // PolyStrata reads none.
+    expect(visionOf(false, null, null, 'polystrata')).toMatchObject({ hasSwitch: false, line: 'engineNone' });
+    // Edge0 reads images, its reader on the processor: a switch, and the line that says where the reader runs (`visionEdge0.test.tsx`).
+    expect(visionOf(false, null, null, 'edge0')).toMatchObject({ hasSwitch: true, line: 'offProcessor' });
     // The offer says it, whatever the kind of an older window thought.
     expect(visionOf(false, offer('own'), null, 'llama-cpp')).toMatchObject({ hasSwitch: false, line: 'absent' });
   });
@@ -255,6 +258,6 @@ describe('a row with no offer is read from its engine, and claims nothing it can
   });
 
   it('still takes a listed row for what its offer says when the launch does not resolve', () => {
-    expect(visionOf(null, offer('projector', { bytes: BYTES, here: true, on_demand: false }), null, 'llama-cpp')).toMatchObject({ hasSwitch: true, on: false, line: 'off' });
+    expect(visionOf(null, offer('projector', { bytes: BYTES, here: true, on_demand: false, on_processor: false }), null, 'llama-cpp')).toMatchObject({ hasSwitch: true, on: false, line: 'off' });
   });
 });

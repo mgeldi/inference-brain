@@ -110,6 +110,8 @@ interface FolderDraft {
   readonly engine: string;
   readonly files: number;
   readonly bytes: number;
+  /** The folder's files include the picture reader (`mmproj-BF16.gguf`, 907,543,008 bytes). */
+  readonly vision?: boolean;
   /** The shipped setup entry that sets up this very repository, where there is one. */
   readonly setup?: { readonly pair: string; readonly label: string; readonly floor: { readonly ramMib: number; readonly memoryMib: number } };
 }
@@ -229,8 +231,9 @@ const REPOS: readonly RepoDraft[] = [
     files: [{ name: 'halo-e4b.gguf', quant: 'Q8_0', gib: 4.1 }],
   },
   // The released Edge0 folders (the sizes and counts of the real ones): the hub lists the engine's
-  // whole folder, two GGUF files among its files, and the library lists none of them. Only the
-  // Q3_K 145B has a shipped setup entry; its floor is the candidate's (`pairs/candidates.toml`).
+  // whole folder, two GGUF files among its files, and the library lists none of them. Every folder holds
+  // the same picture reader (`mmproj-BF16.gguf`), so each carries `vision`. Only the Q3_K 145B has a
+  // shipped setup entry; its floor is the candidate's (`pairs/candidates.toml`).
   {
     repo: EDGE0_FOLDER_REPO,
     downloads: 6_480,
@@ -241,12 +244,13 @@ const REPOS: readonly RepoDraft[] = [
       engine: 'edge0',
       files: 68,
       bytes: 105_367_159_157,
+      vision: true,
       setup: { pair: 'edge0-145b-q3k', label: 'Edge0 145B Q3_K', floor: { ramMib: 51_200, memoryMib: 67_584 } },
     },
   },
-  { repo: 'Edge0/Edge0-145B-NVFP4', downloads: 3_120, likes: 22, licence: 'other: edge0-community-model-1.0', files: [], folder: { engine: 'edge0', files: 20, bytes: 112_854_040_924 } },
-  { repo: 'Edge0/Edge0-120B-q3k', downloads: 2_210, likes: 15, licence: 'other: edge0-community-model-1.0', files: [], folder: { engine: 'edge0', files: 68, bytes: 92_280_832_368 } },
-  { repo: 'Edge0/Edge0-120B-NVFP4', downloads: 1_870, likes: 12, licence: 'other: edge0-community-model-1.0', files: [], folder: { engine: 'edge0', files: 20, bytes: 97_628_717_400 } },
+  { repo: 'Edge0/Edge0-145B-NVFP4', downloads: 3_120, likes: 22, licence: 'other: edge0-community-model-1.0', files: [], folder: { engine: 'edge0', files: 20, bytes: 112_854_040_924, vision: true } },
+  { repo: 'Edge0/Edge0-120B-q3k', downloads: 2_210, likes: 15, licence: 'other: edge0-community-model-1.0', files: [], folder: { engine: 'edge0', files: 68, bytes: 92_280_832_368, vision: true } },
+  { repo: 'Edge0/Edge0-120B-NVFP4', downloads: 1_870, likes: 12, licence: 'other: edge0-community-model-1.0', files: [], folder: { engine: 'edge0', files: 20, bytes: 97_628_717_400, vision: true } },
   // A repository of the same maker that is an ordinary GGUF one, whose file names no quant: the
   // result's quant is the file's own long name, which must not push the verdict out of its line.
   {
@@ -360,6 +364,7 @@ function folderOf(draft: RepoDraft, product: ProductSnapshot, mode: FolderMode):
     need_bytes: need,
     free_bytes: mode === 'disk-short' ? SHORT_BYTES : mode === 'resumable' ? need + DISK_MARGIN_BYTES : FREE_BYTES,
     block: noCommit ? { code: 'no_commit', file: '' } : mode === 'incomplete' ? { code: 'incomplete', file: 'latent_dense_q8.bin' } : null,
+    vision: folder.vision === true,
   };
 }
 

@@ -22,6 +22,8 @@ export interface BarInput {
   readonly held?: boolean;
   /** Whether applying restarts the model that runs (`false` for a new name alone); the default is that it does when it runs. */
   readonly restarts?: boolean;
+  /** The name of the model's engine, which the refusal of an install without its picture reader program says ("This Edge0 install ..."). */
+  readonly engine: string;
 }
 
 export interface BarWords {
@@ -50,11 +52,12 @@ type VisionFailedPhase = Extract<Phase, { kind: 'vision-failed' }>;
 /**
  * The images switch that did not go through, in words: the page's own for a refusal it knows and for a
  * failed download, the product's general words for any other failure, and, when the other changes were
- * applied all the same, that they were.
+ * applied all the same, that they were. `engine` names the engine in the refusal of an install that has
+ * no picture reader program.
  */
-function visionFailed(i18n: I18n, phase: VisionFailedPhase): string {
+function visionFailed(i18n: I18n, phase: VisionFailedPhase, engine: string): string {
   const { t } = i18n;
-  const why = phase.failure === 'error' ? t('home.action.refused') : t(`modelDetail.vision.refusal.${phase.failure === 'download' ? 'failed' : phase.failure}`);
+  const why = phase.failure === 'error' ? t('home.action.refused') : i18n.dynamic(`modelDetail.vision.refusal.${phase.failure === 'download' ? 'failed' : phase.failure}`, { engine });
   return phase.applied ? `${t('modelDetail.bar.visionPartly')} ${why}` : why;
 }
 
@@ -65,7 +68,7 @@ function words(i18n: I18n, input: BarInput): Said {
     return { tone: 'failed', glyph: 'failed', lead: '', rest: t('modelDetail.bar.saveFailed', { words: phase.words === '' ? t('modelDetail.bar.noReason') : phase.words }), canApply: input.changes.length > 0 && !input.nofit && input.held !== true };
   }
   if (phase.kind === 'vision-failed') {
-    return { tone: 'failed', glyph: 'failed', lead: '', rest: visionFailed(i18n, phase), canApply: input.changes.length > 0 && !input.nofit && input.held !== true };
+    return { tone: 'failed', glyph: 'failed', lead: '', rest: visionFailed(i18n, phase, input.engine), canApply: input.changes.length > 0 && !input.nofit && input.held !== true };
   }
   if (phase.kind === 'fetching') {
     // Until the job says how many bytes come, the reader is being looked for.

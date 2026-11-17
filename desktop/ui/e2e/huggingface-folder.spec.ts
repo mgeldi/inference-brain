@@ -246,8 +246,9 @@ for (const lang of ['en', 'de'] as const) {
       for (const name of [Q3K, NVFP4, 'Edge0-120B-q3k', 'Edge0-120B-NVFP4']) {
         const row = rows.filter({ has: page.getByRole('button', { name, exact: true }) });
         await expect(row.getByText(words.tag, { exact: true })).toBeVisible();
-        // Nothing of a file: no "Images" tag, no fit bar, no GGUF name, no verdict from a file's size.
-        await expect(row.getByText(words.images, { exact: true })).toHaveCount(0);
+        // The folder holds the picture reader, so the tag of a model that reads images (`vision` of the listing); nothing of a
+        // file: no fit bar, no GGUF name, no verdict from a file's size.
+        await expect(row.getByText(words.images, { exact: true })).toHaveCount(1);
         await expect(row.getByRole('img')).toHaveCount(0);
         await expect(row).not.toContainText('model-skeleton');
         await expect(row).not.toContainText(words.fileFits);
@@ -308,7 +309,8 @@ for (const lang of ['en', 'de'] as const) {
       await expect(panel.getByText(words.versions)).toHaveCount(0);
       await expect(panel.getByRole('radio')).toHaveCount(0);
       await expect(panel.getByRole('checkbox')).toHaveCount(0);
-      await expect(panel.getByText(words.images, { exact: true })).toHaveCount(0);
+      // The open folder carries the tag of a model that reads images in its header (the folder holds the picture reader).
+      await expect(panel.getByText(words.images, { exact: true })).toHaveCount(1);
       // the statement is above the button
       const [what, press] = [await panel.getByText(words.what(68), { exact: true }).boundingBox(), await button.boundingBox()];
       expect((what?.y ?? 1e9) + (what?.height ?? 0)).toBeLessThanOrEqual(press?.y ?? 0);

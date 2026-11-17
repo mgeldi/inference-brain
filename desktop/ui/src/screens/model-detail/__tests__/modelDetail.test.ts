@@ -436,7 +436,7 @@ describe('what is staged becomes edits', () => {
 });
 
 describe('nofit_disables_apply_and_names_why', () => {
-  const base = { running: true, changes: [{ kind: 'context' as const, from: '256K', to: '128K', preset: null, thinking: null, vision: null }], phase: { kind: 'idle' as const }, restart: { kind: 'known' as const, ms: 8000 }, savesConversation: true };
+  const base = { running: true, changes: [{ kind: 'context' as const, from: '256K', to: '128K', preset: null, thinking: null, vision: null }], phase: { kind: 'idle' as const }, restart: { kind: 'known' as const, ms: 8000 }, savesConversation: true, engine: 'llama.cpp' };
 
   it('turns the line into the reason and takes the primary action away', () => {
     const bar = barOf(en, { ...base, nofit: true });

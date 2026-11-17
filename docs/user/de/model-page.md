@@ -131,8 +131,9 @@ Engines bieten keine Voreinstellungen; die Seite sagt das dann.
 
 ## Bilder verstehen (Vision)
 
-Lässt das Modell Bilder in Anfragen lesen. Der Bildleser braucht zusätzlichen GPU-Speicher. Jedes
-Modell, das Bilder lesen kann, hat diesen Schalter, zum Ein- und zum Ausschalten. Die Zeile
+Lässt das Modell Bilder in Anfragen lesen. Ein Bildleser, der auf der Grafikkarte liegt, braucht
+zusätzlichen GPU-Speicher; einer, der auf dem Prozessor läuft, nicht. Jedes Modell, das Bilder lesen
+kann, hat diesen Schalter, zum Ein- und zum Ausschalten. Die Zeile
 darunter sagt, was dahinter steht:
 
 | Zeile | Was sie bedeutet |
@@ -144,11 +145,18 @@ darunter sagt, was dahinter steht:
 | „Liest Bilder in Anfragen. Der Bildleser startet mit dem ersten Bild und belegt sonst keinen GPU-Speicher.“ | Bilder sind an, bei einer Engine, die den Bildleser erst bei Bedarf startet (Strata). |
 | „Aus. Eingeschaltet startet der Bildleser mit dem ersten Bild und belegt sonst keinen GPU-Speicher.“ | Bilder sind aus, der Bildleser ist schon auf diesem PC, und Strata startet ihn bei Bedarf. |
 | „Aus. Beim Einschalten wird der Bildleser geladen (…); er startet mit dem ersten Bild und belegt sonst keinen GPU-Speicher.“ | Der Bildleser ist noch nicht da, und Strata startet ihn bei Bedarf, sobald er da ist. |
+| „Liest Bilder in Anfragen. Der Bildleser läuft auf dem Prozessor und braucht keinen GPU-Speicher.“ | Bilder sind an, bei einer Engine, deren Bildleser ein Hilfsprogramm auf dem Prozessor ausführt (Edge0). |
+| „Aus. Eingeschaltet läuft der Bildleser auf dem Prozessor und braucht keinen GPU-Speicher.“ | Bilder sind aus, die Bildleser-Datei ist schon auf diesem PC, und Edge0 führt sie auf dem Prozessor aus. |
+| „Aus. Beim Einschalten wird der Bildleser geladen (…); er läuft auf dem Prozessor und braucht keinen GPU-Speicher.“ | Die Bildleser-Datei ist noch nicht da, und Edge0 führt sie auf dem Prozessor aus, sobald sie da ist. |
 | „Nimmt Bilder in Anfragen an. Der Bildleser braucht zusätzlichen GPU-Speicher.“ | Die Größe des Bildlesers ist nicht bekannt, ein oder aus. |
 | „Aus. Ob diese Modelldatei einen Bildleser enthält, ist hier nicht bekannt; ohne ihn startet das Modell mit Bildern womöglich nicht.“ | Bei einer Engine, deren Bildleser in der Modelldatei steckt (NInfer). |
 
 Der Unterschied liegt bei der Engine: llama.cpp hält den Bildleser auf der Grafikkarte, solange das
-Modell läuft; deshalb nennen seine Zeilen den GPU-Speicher, den er braucht. Strata startet den
+Modell läuft; deshalb nennen seine Zeilen den GPU-Speicher, den er braucht. Edge0 liest Bilder mit
+einem Hilfsprogramm neben der Engine (dem Bildleser von Strata, `strata-vision`), das auf dem
+Prozessor läuft und rund 1 GB Arbeitsspeicher, aber keinen GPU-Speicher braucht; die Bildleser-Datei
+(`mmproj-BF16.gguf`, rund 0,9 GB) gehört zum veröffentlichten Modellordner. Seine Zeilen sagen das
+und nennen keinen Wert für GPU-Speicher. Strata startet den
 Bildleser mit dem ersten Bild und beendet ihn nach zwei Minuten ohne Bild, er belegt sonst keinen
 GPU-Speicher (bei voller Karte liest er auf dem Prozessor); nur ein Strata-Modell, das zwei oder mehr
 Anfragen gleichzeitig verarbeitet (`--batch` oder `--slots` ab 2), hält ihn auf der Karte, und dann
@@ -159,13 +167,17 @@ und, wo der Bildleser erst heruntergeladen werden muss, „Bilder an · lädt �
 startet dafür neu, und die Leiste sagt das vorher („Übernehmen und neu starten“, „Neustart etwa …
 s“, „Gedächtnis wird vorher gesichert“). Während der Bildleser geladen wird, zeigt die Leiste
 „Bildleser wird geladen · … von …“ mit einem Fortschrittsbalken; danach folgt der Neustart. Die
-Schätzung rechts rechnet den Bildleser schon mit.
+Schätzung rechts rechnet einen Bildleser, der auf der Grafikkarte liegt, schon mit; der von Edge0
+fügt ihr nichts hinzu.
 
 Lässt sich kein Bildleser finden, sagt die Leiste „Für dieses Modell wurde kein Bildleser gefunden.
 Die Projektor-Datei (mmproj-….gguf) wählen.“ und bietet **„Datei wählen…“** an: Die gewählte Datei
-wird genutzt und die Änderung noch einmal gesendet. Weitere Meldungen: „Dieser Strata-Installation
-fehlt das Bildleser-Programm (strata-vision). Strata unter Engines installieren, dann Bilder
-einschalten.“ und, wenn der Download selbst scheiterte, „Der Bildleser ließ sich nicht laden. Details
+wird genutzt und die Änderung noch einmal gesendet. Weitere Meldungen: „Dieser Edge0-Installation
+fehlt das Bildleser-Programm (strata-vision). Edge0 unter Engines neu installieren, dann Bilder
+einschalten.“ (sie nennt die Engine der Zeile des Modells, Edge0 oder Strata; eine Edge0-Installation
+aus der Zeit, bevor das Bildleser-Programm dazugehörte, braucht **„Getestete Version neu
+installieren“** in ihrem Menü unter [Engines](engines.md), dieselbe Version mit dem Programm; vorher
+wird nichts heruntergeladen) und, wenn der Download selbst scheiterte, „Der Bildleser ließ sich nicht laden. Details
 stehen in den Logs.“ Jeder andere Fehler sagt „Ein Fehler ist aufgetreten. Details stehen in den
 Logs.“ mit **„Logs öffnen“**; ein Abbruch sagt nichts und lässt die Änderung vorgemerkt. Ein
 Bildleser, der erst gefunden werden muss, zeigt „Bildleser wird gesucht …“, bis die Bytes zu kommen
@@ -176,7 +188,7 @@ und lässt sich erneut versuchen.
 
 Zwei Fälle haben keinen Schalter, und die Zeile sagt, warum:
 
-- „Diese Engine liest keine Bilder.“ (PolyStrata, Edge0: ihr Server weist ein Bild auf allen drei
+- „Diese Engine liest keine Bilder.“ (PolyStrata: ihr Server weist ein Bild auf allen drei
   Schnittstellen ab)
 - „Kein Schalter: Diese Engine entscheidet anhand des Modells, ob sie Bilder liest.“ (vLLM, FreeToken)
 

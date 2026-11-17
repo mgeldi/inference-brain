@@ -231,16 +231,32 @@ describe('the thinking of every engine is a control where the engine has a start
   });
 });
 
-describe('the picture reader of Edge0 is the one of an engine that reads no images', () => {
-  it('says the engine does not read images and draws no switch, in both languages', () => {
+describe('Edge0 reads images with a reader on the processor, and PolyStrata reads none', () => {
+  it('gives an Edge0 row a live switch whose line says where the reader runs, in both languages', () => {
     const row = rowOf('edge0', previewOf('edge0'));
+    // The summary lists no offer for this row: the engine alone says the reader runs on the processor.
+    const state = visionOf(false, null, null, row.backend_kind);
+    expect(state.hasSwitch).toBe(true);
+    expect(state.line).toBe('offProcessor');
+    const detail = { ...detailOf('edge0'), vision: state } as unknown as ModelDetail;
+    const html = draw(<VisionControl detail={detail} />);
+    expect(html).toContain('role="switch"');
+    expect(html).not.toMatch(SWITCHED_OFF);
+    expect(html).toContain('Off. Switched on, the picture reader runs on the processor and takes no GPU memory.');
+    expect(html).not.toContain('does not read images');
+    const german = draw(<VisionControl detail={detail} />, 'de');
+    expect(german).toContain('Aus. Eingeschaltet läuft der Bildleser auf dem Prozessor und braucht keinen GPU-Speicher.');
+    expect(german).not.toContain('liest keine Bilder');
+  });
+
+  it('keeps the sentence of an engine that reads none for PolyStrata, and draws no switch', () => {
+    const row = rowOf('polystrata', previewOf('polystrata'));
     const state = visionOf(false, null, null, row.backend_kind);
     expect(state.hasSwitch).toBe(false);
     expect(state.line).toBe('engineNone');
-    const detail = { ...detailOf('edge0'), vision: state } as unknown as ModelDetail;
-    const html = draw(<VisionControl detail={detail} />);
-    expect(html).toContain('This engine does not read images.');
-    expect(html).not.toContain('role="switch"');
+    const detail = { ...detailOf('polystrata'), vision: state } as unknown as ModelDetail;
+    expect(draw(<VisionControl detail={detail} />)).toContain('This engine does not read images.');
+    expect(draw(<VisionControl detail={detail} />)).not.toContain('role="switch"');
     expect(draw(<VisionControl detail={detail} />, 'de')).toContain('Diese Engine liest keine Bilder.');
   });
 });

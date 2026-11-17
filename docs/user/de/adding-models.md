@@ -47,7 +47,9 @@ nicht.
 Ein Repository, das ein ganzer Modellordner für die Engine Edge0 ist (er enthält `model.json`,
 `experts.bin` und zwei GGUF-Dateien unter vielen weiteren Dateien), ist kein Satz von Versionen.
 Sein Treffer trägt das Etikett **„Edge0-Ordner“** und die Größe des ganzen Ordners („105 GB in 20
-Dateien“); er hat kein Etikett „Bilder“, keinen Balken und keine Version zum Wählen. Das Urteil
+Dateien“); er hat keinen Balken und keine Version zum Wählen. Der Ordner enthält den Bildleser des Modells
+(`mmproj-BF16.gguf`), darum tragen der Treffer und die geöffnete Seite das Etikett **„Bilder“**, wie
+bei jedem anderen Modell, das Bilder liest. Das Urteil
 neben der Größe ist „Ordner passt auf diesen PC“ oder „Zu groß für diesen PC“, wo ein
 Einrichtungseintrag der App den Speicherbedarf genau dieses Ordners nennt (eine Messung), und
 **„Passt voraussichtlich auf diesen PC“** oder **„Passt voraussichtlich nicht auf diesen PC“** bei

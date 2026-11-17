@@ -170,7 +170,8 @@ export function modelPreview(
   );
   const kv = ratio === null ? null : Math.floor((context / TOKENS_PER_KV_MIB) * ratio);
   // The picture reader staged on the page: its file's bytes are on the card, or not at all; "on" with no size says nothing.
-  const projector = reader?.on !== true ? 0 : reader.bytes === undefined ? null : Math.round(reader.bytes / BYTES_PER_MIB);
+  // Edge0's reader is a helper program on the processor: nothing of it is on the card, whatever its file weighs.
+  const projector = reader?.on !== true || row?.backend_kind === 'edge0' ? 0 : reader.bytes === undefined ? null : Math.round(reader.bytes / BYTES_PER_MIB);
   const total = weights === null || kv === null || projector === null ? null : weights + ENGINE_ALLOWANCE_MIB + kv + projector;
   const gpu = cardOf(document, search);
   const { lift, identity } = liftOf(modelKey, edits);

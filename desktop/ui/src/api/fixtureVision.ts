@@ -4,9 +4,11 @@
 // finds no trace of it), and every row it describes is synthetic.
 //
 // `?vision=on|off|fetch|search|flag|flag-unknown|none|own` makes the scenario's model one of
-// the states of the page's table, and `on-demand`, `off-demand` and `fetch-demand` the three whose reader
-// the engine starts with the first picture (Strata); without it every row has the state its engine gives
-// it by default.
+// the states of the page's table, `on-demand`, `off-demand` and `fetch-demand` the three whose reader
+// the engine starts with the first picture (Strata), and `on-processor`, `off-processor`, `fetch-processor`
+// and `old-processor` those whose reader a helper program runs on the processor (Edge0: it takes no GPU
+// memory); `old-processor` is the Edge0 install that predates the helper, whose "on" is refused with
+// `vision_encoder_missing`. Without it every row has the state its engine gives it by default.
 // `?visionrefusal=no_projector_found|vision_encoder_missing|failed|error|cancelled` makes the switch end in that
 // refusal (`failed` is a download that fails its checksum, `error` any other failure, `cancelled` a job the person
 // cancelled), `?visionpace=hold` holds the fetch of the picture reader half way, for a look at its progress, and
@@ -14,7 +16,7 @@
 import type { Dashboard, JobSnapshot, ModelRow, ProductAction, ProductSnapshot } from './types';
 import type { VisionOffer } from './vision';
 
-const MODES = ['on', 'off', 'fetch', 'search', 'flag', 'flag-unknown', 'none', 'own', 'on-demand', 'off-demand', 'fetch-demand'] as const;
+const MODES = ['on', 'off', 'fetch', 'search', 'flag', 'flag-unknown', 'none', 'own', 'on-demand', 'off-demand', 'fetch-demand', 'on-processor', 'off-processor', 'fetch-processor', 'old-processor'] as const;
 export type VisionMode = (typeof MODES)[number];
 
 const REFUSALS = ['no_projector_found', 'vision_encoder_missing', 'failed', 'error', 'cancelled'] as const;
@@ -22,11 +24,13 @@ type Refusal = (typeof REFUSALS)[number];
 
 /** What the picture reader of the shipped Strata candidates weighs, in bytes. */
 export const READER_BYTES = 907_543_520;
-/** llama.cpp's reader stands on the card for as long as the model runs; Strata's starts with the first picture. */
-const HERE = { bytes: READER_BYTES, here: true, on_demand: false } as const;
-const TO_FETCH = { bytes: READER_BYTES, here: false, on_demand: false } as const;
+/** llama.cpp's reader stands on the card for as long as the model runs; Strata's starts with the first picture; Edge0's runs on the processor. */
+const HERE = { bytes: READER_BYTES, here: true, on_demand: false, on_processor: false } as const;
+const TO_FETCH = { bytes: READER_BYTES, here: false, on_demand: false, on_processor: false } as const;
 const HERE_ON_DEMAND = { ...HERE, on_demand: true } as const;
 const TO_FETCH_ON_DEMAND = { ...TO_FETCH, on_demand: true } as const;
+const HERE_ON_PROCESSOR = { ...HERE, on_processor: true } as const;
+const TO_FETCH_ON_PROCESSOR = { ...TO_FETCH, on_processor: true } as const;
 
 /** The two facts a row's switch stands on: whether its launch reads images, and what "on" would load. */
 export interface VisionFacts {
@@ -46,6 +50,11 @@ const OF_MODE: Readonly<Record<VisionMode, VisionFacts>> = {
   'on-demand': { reads: true, offer: { switch: 'projector', can: true, reader: HERE_ON_DEMAND } },
   'off-demand': { reads: false, offer: { switch: 'projector', can: true, reader: HERE_ON_DEMAND } },
   'fetch-demand': { reads: false, offer: { switch: 'projector', can: true, reader: TO_FETCH_ON_DEMAND } },
+  'on-processor': { reads: true, offer: { switch: 'projector', can: true, reader: HERE_ON_PROCESSOR } },
+  'off-processor': { reads: false, offer: { switch: 'projector', can: true, reader: HERE_ON_PROCESSOR } },
+  'fetch-processor': { reads: false, offer: { switch: 'projector', can: true, reader: TO_FETCH_ON_PROCESSOR } },
+  // The reader file is still to fetch: the install that predates the helper program refuses before anything is fetched (`noProgram`).
+  'old-processor': { reads: false, offer: { switch: 'projector', can: true, reader: TO_FETCH_ON_PROCESSOR } },
 };
 
 function pick<const T extends readonly string[]>(allowed: T, value: string | null): T[number] | null {
@@ -65,8 +74,9 @@ function defaultsOf(row: Pick<ModelRow, 'backend_kind' | 'vision' | 'capabilitie
     case 'vllm':
     case 'freetoken':
       return OF_MODE.own;
-    case 'polystrata':
     case 'edge0':
+      return { reads: row.vision, offer: { switch: 'projector', can: true, reader: row.vision === true ? HERE_ON_PROCESSOR : TO_FETCH_ON_PROCESSOR } };
+    case 'polystrata':
       return OF_MODE.none;
     default:
       return null;
@@ -97,6 +107,8 @@ export class VisionFixture {
   private readonly refusal: Refusal | null;
   private readonly hold: boolean;
   private readonly look: boolean;
+  /** `?vision=old-processor`: the engine install has no picture reader program, so switching on is refused (`vision_encoder_missing`), whatever the reader file. */
+  private readonly noProgram: boolean;
   /** The rows the action has changed, by key: they keep what it left. */
   private readonly changed = new Map<string, VisionFacts>();
 
@@ -106,6 +118,7 @@ export class VisionFixture {
     this.refusal = pick(REFUSALS, query.get('visionrefusal'));
     this.hold = query.get('visionpace') === 'hold';
     this.look = query.get('visionpace') === 'look';
+    this.noProgram = this.mode === 'old-processor';
   }
 
   /** The facts of `row`, the scenario's model (`page`) being the one `?vision=` is about. */
@@ -152,7 +165,7 @@ export class VisionFixture {
     if (facts.offer.switch === 'own' || facts.offer.switch === 'none') return failed('this engine has no switch for images', 'vision_no_switch');
     const fetches = on && facts.offer.switch === 'projector' && facts.offer.reader?.here !== true && action.file === undefined;
     if (this.refusal === 'error') return failed('the catalog is schema 1: run `ib migrate`', null);
-    if (on && this.refusal === 'vision_encoder_missing') return failed('this Strata install has no picture reader program', 'vision_encoder_missing');
+    if (on && (this.refusal === 'vision_encoder_missing' || this.noProgram)) return failed('this install has no picture reader program', 'vision_encoder_missing');
     if (fetches && this.refusal === 'no_projector_found' && facts.offer.reader === null) return failed(`no picture reader was found for the model \`${key}\``, 'no_projector_found');
     if (fetches && this.refusal === 'failed') return failed('the picture reader failed its checksum', null, 'verifying');
     const job = host.newJob(label, 'running');
@@ -192,7 +205,10 @@ export class VisionFixture {
   private finish(host: VisionHost, id: string, key: string, on: boolean, before: VisionFacts, file: string | undefined): void {
     if (host.jobStatus(id) !== 'running') return;
     const { offer } = before;
-    const reader = on && offer.switch === 'projector' ? { bytes: offer.reader?.bytes ?? (file === undefined ? READER_BYTES : null), here: true, on_demand: offer.reader?.on_demand ?? false } : offer.reader;
+    const reader =
+      on && offer.switch === 'projector'
+        ? { bytes: offer.reader?.bytes ?? (file === undefined ? READER_BYTES : null), here: true, on_demand: offer.reader?.on_demand ?? false, on_processor: offer.reader?.on_processor ?? false }
+        : offer.reader;
     const changed = before.reads !== on;
     this.changed.set(key, { reads: on, offer: { ...offer, can: on ? true : offer.can, reader } });
     const result = { model: key, vision: on ? 'on' : 'off', changed };

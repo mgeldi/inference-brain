@@ -126,7 +126,8 @@ export const FolderBlockSchema = z.object({
  * before the download; `here_bytes`, the bytes of the folder's files that are whole in the models
  * folder already; `need_bytes`, what the download still has to bring down (the whole files and the
  * partials an interrupted download left staged both taken off), which the plan's disk check reads;
- * `free_bytes`, the free space of the models disk; `block`, what stops the download.
+ * `free_bytes`, the free space of the models disk; `block`, what stops the download; `vision`, the folder
+ * holds a picture reader.
  */
 export const ModelFolderSchema = z.object({
   /** The engine that runs it (`edge0`). */
@@ -142,6 +143,11 @@ export const ModelFolderSchema = z.object({
   need_bytes: maybe(z.number()),
   free_bytes: maybe(z.number()),
   block: maybe(FolderBlockSchema),
+  /**
+   * The folder holds a picture reader (an `mmproj` file among its files), so the model reads images once
+   * the engine has its reader program. Absent in an older shell's answer: the folder then says nothing of it.
+   */
+  vision: flag,
 });
 
 /** `RepoHit` of search.rs: one repository of a search. */

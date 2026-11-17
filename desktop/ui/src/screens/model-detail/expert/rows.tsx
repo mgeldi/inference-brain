@@ -439,7 +439,10 @@ export const VisionRow = memo(function VisionRow({ view }: { readonly view: Rows
   const gate = view.gate('vision');
   const { hasSwitch: capable, on } = view.detail.vision;
   const projector = view.facts?.projector ?? null;
-  if (gate.kind === 'absent') return <AbsentRow id="md-x-vision" title={t('modelExpert.vision.title')} hint={t('modelExpert.vision.hint')} />;
+  // An engine whose table has no typed setting for images can still have the switch (Edge0: the row's `mmproj` and its launch word
+  // are the engine's own): the row then says what the switch says, and not that the engine has no such setting.
+  const absent = gate.kind === 'absent';
+  if (absent && !capable) return <AbsentRow id="md-x-vision" title={t('modelExpert.vision.title')} hint={t('modelExpert.vision.hint')} />;
   return (
     <XRow id="md-x-vision" title={t('modelExpert.vision.title')} hint={t('modelExpert.vision.hint')}>
       {!capable ? (
@@ -458,7 +461,7 @@ export const VisionRow = memo(function VisionRow({ view }: { readonly view: Rows
           <span className={SMALL}>{t('modelExpert.vision.switch')}</span>
         </div>
       )}
-      <GateNote gate={gate} />
+      {absent ? null : <GateNote gate={gate} />}
     </XRow>
   );
 });

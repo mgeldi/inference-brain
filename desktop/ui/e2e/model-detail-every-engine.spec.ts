@@ -8,7 +8,8 @@ import { overflow, ready, seriousViolations, settled, shotPath, watch } from './
 // The model page of one row of every engine, over the knobs the library says each engine declares
 // (`wire/engine-previews.json`, `?engine=<kind>`): the memory is a slider that moves on every one of
 // them, the thinking is a control where the engine has a start setting for it and says why where it
-// has none, Edge0 reads no images, and nothing that could work is greyed out. Screenshots go to
+// has none, Edge0 has the same working images switch as Strata and llama.cpp (its reader runs on the
+// processor), PolyStrata reads no images, and nothing that could work is greyed out. Screenshots go to
 // target/desktop-shots/model-detail-every-engine/ (`<engine>-<view>-<lang>.png`), and to the folder
 // IB_EXTRA_SHOTS names, when it is set.
 
@@ -76,6 +77,17 @@ for (const lang of ['en', 'de'] as const) {
         for (const radio of await radios.all()) await expect(radio).toBeEnabled();
       }
       if (expected.engine === 'edge0') {
+        // A working switch, off, with the reader file to fetch, and the line of a reader on the processor.
+        await expect(vision(page).getByRole('switch')).toBeEnabled();
+        await expect(vision(page).getByRole('switch')).not.toBeChecked();
+        await expect(vision(page)).toContainText(
+          lang === 'en'
+            ? 'Off. Switching on fetches the picture reader (865.5 MB); it runs on the processor and takes no GPU memory.'
+            : 'Aus. Beim Einschalten wird der Bildleser geladen (865,5 MB); er läuft auf dem Prozessor und braucht keinen GPU-Speicher.',
+        );
+        await expect(vision(page)).not.toContainText(lang === 'en' ? 'does not read images' : 'liest keine Bilder');
+      }
+      if (expected.engine === 'polystrata') {
         await expect(vision(page)).toContainText(lang === 'en' ? 'This engine does not read images.' : 'Diese Engine liest keine Bilder.');
         await expect(vision(page).getByRole('switch')).toHaveCount(0);
       }
@@ -87,9 +99,12 @@ for (const lang of ['en', 'de'] as const) {
     });
   }
 
-  test(`the Expert view of an Edge0 row in ${lang} names the memory and the thinking it can set`, async ({ page }) => {
+  test(`the Expert view of an Edge0 row in ${lang} names the memory and the thinking it can set, and says what the images switch says`, async ({ page }) => {
     await open(page, 'edge0', lang, 'expert');
     await expect(page.locator('#md-profile')).toBeVisible();
+    // The engine's typed table has no setting for images; the row is still the switch's, not "no such setting".
+    await expect(page.locator('#md-x-vision')).toContainText(lang === 'en' ? 'Off' : 'Aus');
+    await expect(page.locator('#md-x-vision')).not.toContainText(lang === 'en' ? 'no such setting' : 'keine Einstellung');
     await shoot(page, 'edge0', `expert-${lang}`);
   });
 }

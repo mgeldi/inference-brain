@@ -24,9 +24,9 @@ export function modelFiles(repo: RepoHit): readonly HubFile[] {
 }
 
 /** Whether the repository lists a picture reader (a projector file): its model can read images. A
- *  model folder is no such model: the engine of a released folder takes no images here. */
+ *  released model folder lists no file; it says itself whether its files include the reader (`vision`). */
 export function readsImages(repo: RepoHit): boolean {
-  return repo.model_folder === null && repo.files.some((file) => file.role === 'projector');
+  return repo.model_folder === null ? repo.files.some((file) => file.role === 'projector') : repo.model_folder.vision;
 }
 
 /** Whether the repository is one released model folder (Edge0's): nothing in it is a file to pick. */

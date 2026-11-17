@@ -68,11 +68,15 @@ function memoryOf(engine: FixtureEngine): number {
   return Number(value ?? 8192);
 }
 
-/** `row` as a row of `engine`: it thinks, and its engine is what the page says. */
+/**
+ * `row` as a row of `engine`: it thinks, and its engine is what the page says. PolyStrata reads no
+ * images; an Edge0 row reads what the scenario's row does (images off), its reader being the helper
+ * program that runs on the processor (`fixtureVision.ts` draws the switch).
+ */
 export function asEngineRow(row: ModelRow, engine: FixtureEngine): ModelRow {
   return {
     ...row,
-    vision: engine === 'edge0' || engine === 'polystrata' ? false : row.vision,
+    vision: engine === 'polystrata' ? false : row.vision,
     engine_family: engine,
     backend: LABELS[engine],
     backend_kind: engine,

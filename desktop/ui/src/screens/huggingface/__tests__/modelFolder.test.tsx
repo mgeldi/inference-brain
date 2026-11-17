@@ -13,8 +13,8 @@ import type { HuggingFace } from '../useHuggingFace';
 import { fitVerdict, folderSize, folderTag } from '../words';
 
 // A repository that is one released model folder (Edge0's) is not a set of quants: the result says
-// what it is and what the whole folder weighs, with no "Images" tag, no file to pick, no bar and no
-// verdict made from one file's size. Its open page and its one button are `folderPage.test.tsx`; its run
+// what it is and what the whole folder weighs, with the "Images" tag when the folder holds its picture
+// reader (`folderVision.test.tsx`), no file to pick, no bar and no verdict made from one file's size. Its open page and its one button are `folderPage.test.tsx`; its run
 // is `folderRun.test.tsx`. The repositories are the fixture hub's, which mirror the four released folders
 // and an ordinary GGUF repository of the same maker.
 
@@ -65,13 +65,14 @@ describe('the wire shape of a model folder', () => {
       need_bytes: 90_000_000_000,
       free_bytes: 1_200_000_000_000,
       block: { code: 'incomplete', file: 'latent_dense_q8.bin' },
+      vision: true,
     };
     expect(RepoHitSchema.parse({ ...base, model_folder: folder }).model_folder).toEqual(folder);
   });
 
   it('reads an answer of a shell that says nothing of the download as a folder that is not ready to download', () => {
     const read = RepoHitSchema.parse({ ...base, model_folder: { engine: 'edge0', files: 20, bytes: 1 } }).model_folder;
-    expect(read).toEqual({ engine: 'edge0', files: 20, bytes: 1, setup: null, revision: null, fit: null, here_bytes: 0, need_bytes: null, free_bytes: null, block: null });
+    expect(read).toEqual({ engine: 'edge0', files: 20, bytes: 1, setup: null, revision: null, fit: null, here_bytes: 0, need_bytes: null, free_bytes: null, block: null, vision: false });
   });
 
   it('reads a basis or a block this build does not know as one it has no word for', () => {
@@ -82,18 +83,21 @@ describe('the wire shape of a model folder', () => {
 });
 
 describe('a result that is a model folder', () => {
-  it('lists no file and no quant, so no "Images" tag and nothing to pick', async () => {
+  it('lists no file and no quant and nothing to pick; the folder itself says it holds a picture reader', async () => {
     const repos = (await edge0()).filter(isModelFolder);
     expect(repos.map((repo) => repo.repo).sort()).toEqual([NVFP4, 'Edge0/Edge0-120B-NVFP4', 'Edge0/Edge0-120B-q3k', Q3K].sort());
     for (const repo of repos) {
       expect(repo.files).toEqual([]);
       expect(repo.fit).toBeNull();
       expect(modelFiles(repo)).toEqual([]);
-      expect(readsImages(repo)).toBe(false);
+      // Every released folder holds the same picture reader (`mmproj-BF16.gguf`).
+      expect(readsImages(repo)).toBe(true);
     }
-    // A picture reader beside the files is still no reading of images for a folder.
+    // The tag follows the folder's own word, not a file: a folder that does not say it holds a reader has none,
+    // and a file listed beside it changes nothing.
+    const q3k = await hit(Q3K);
     const projector = { path: 'mmproj-BF16.gguf', quant: null, role: 'projector' as const, bytes: 1, sha256: null, parts: [] };
-    expect(readsImages({ ...(await hit(Q3K)), files: [projector] })).toBe(false);
+    expect(readsImages({ ...q3k, model_folder: { ...folderOf(q3k), vision: false }, files: [projector] })).toBe(false);
   });
 
   it('says what it is and what the whole folder weighs, in both languages', async () => {
@@ -110,9 +114,10 @@ describe('a result that is a model folder', () => {
     expect(english).toContain('98.1\u00a0GB in 68 files');
     expect(english).toContain('105\u00a0GB in 20 files');
     expect(results([q3k, nvfp4], 'de')).toContain('>Edge0-Ordner<');
+    // The folder holds the picture reader: the tag of a model that reads images, once on each row.
+    expect(english.match(/>Images</g)).toHaveLength(2);
+    expect(results([q3k, nvfp4], 'de').match(/>Bilder</g)).toHaveLength(2);
     for (const html of [english, results([q3k, nvfp4], 'de')]) {
-      expect(html).not.toContain('>Images<');
-      expect(html).not.toContain('>Bilder<');
       expect(html).not.toContain('model-skeleton');
       expect(html).not.toContain('role="img"');
     }

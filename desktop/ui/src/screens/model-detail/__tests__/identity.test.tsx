@@ -214,6 +214,7 @@ describe('the bar for an entry that cannot be saved yet and for a name alone', (
     phase: { kind: 'idle' },
     restart: { kind: 'known', ms: 8000 },
     savesConversation: true,
+    engine: 'llama.cpp',
   };
 
   it('says a name alone needs no restart, and saves instead of applying', () => {

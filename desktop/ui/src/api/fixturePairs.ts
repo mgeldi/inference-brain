@@ -15,6 +15,8 @@
 //   disk      the 32 GB card, with 1.2 GB of disk space left: nothing fits, for want of disk space
 //   measured  card32, with the speed of the top measured on another build of its engine than the one installed
 //   strata    card32 with a fixed-size page file and the free Windows commit short (Swift carries the caution: 78592 MiB needed, 75776 MiB free), and a pair of an engine that needs the model prepared first (set up by hand)
+//   edge0     card32 with the released Edge0 folder (145B Q3_K) leading: its picture reader (`mmproj-BF16.gguf`, a member of the folder)
+//             is in the download and runs on the processor, so it is on on every PC (`?pairvision=here|disk` are the only others)
 //   rtx4090   a colleague's PC: an RTX 4090 (24564 MiB) with 47.6 GiB of system memory; Strata leads with Swift 1.5 IQ3_XXS
 //             in its low-RAM mode, and gpt-oss 120B and Unsloth's UD-IQ4_XS on Strata fit nowhere (listed under `too_big`),
 //             as `tier24_tests` finds them with the shipped candidates
@@ -24,13 +26,14 @@
 // up without its draft layers (MTP): the offer "Make it faster" with the 4.9 GB it would still fetch.
 // A pair whose model reads images carries its picture reader (about 0.9 GB), turned on as the setup turns it on
 // wherever it fits: its bytes are in the download, and in the card's figure where the reader stands on the card
-// (llama.cpp; Strata's starts with the first picture and holds nothing between pictures, so it is on everywhere).
+// (llama.cpp; Strata's starts with the first picture and holds nothing between pictures, and Edge0's runs on the
+// processor, so both are on everywhere).
 // `?pairvision=on|here|memory|room|disk` puts every llama.cpp pair of that kind in one state: on, the reader
-// already on this PC, or off for the cost named.
+// already on this PC, or off for the cost named (Strata's has none to name, Edge0's only the disk).
 import { NO_PAIRS, PairRecommendationSchema, type Pair, type PairRecommendation, type PurposeList } from './pairs';
 import type { ProductSnapshot } from './types';
 
-export const PAIR_SCENARIOS = ['card32', 'card8', 'nocard', 'none', 'disk', 'measured', 'strata', 'rtx4090', 'off'] as const;
+export const PAIR_SCENARIOS = ['card32', 'card8', 'nocard', 'none', 'disk', 'measured', 'strata', 'edge0', 'rtx4090', 'off'] as const;
 export type PairScenario = (typeof PAIR_SCENARIOS)[number];
 
 /** The scenario the address asks for with `?pairs=`; a missing or unknown value is `card32`; `card24` stays as the old name of it. */
@@ -328,6 +331,24 @@ const CANDIDATES: Readonly<Record<string, Candidate>> = {
     licence: 'other',
     reader: 907_543_520,
   },
+  // The shipped candidate of Edge0 (`pairs/candidates.toml`): the released model folder, whose picture reader
+  // `mmproj-BF16.gguf` is pinned beside it (`[candidate.projector]`). The floor is the folder setup's own.
+  'edge0-145b-q3k': {
+    label: 'Edge0 145B Q3_K',
+    repo: 'Edge0/Edge0-145B-q3k',
+    file: 'Edge0-145B-q3k',
+    quant: 'Q3_K',
+    size: 105_367_159_157,
+    quality: 'very_strong',
+    purposes: ['general', 'coding'],
+    summary: 'Edge0’s own 145B mixture-of-experts model in its released folder: the strongest answers here; needs an NVIDIA card and about 64 GB of system memory.',
+    summaryDe: 'Das eigene 145B-Mixture-of-Experts-Modell von Edge0 in seinem veröffentlichten Ordner: die stärksten Antworten hier; braucht eine NVIDIA-Karte und rund 64 GB Systemspeicher.',
+    needsCard: 16384,
+    needsRam: 51200,
+    backend: 'edge0',
+    licence: 'other',
+    reader: 907_543_008,
+  },
   'strata-unsloth-ud-iq4-xs': {
     label: 'Qwen3.8 Flash Next UD-IQ4_XS (Unsloth)',
     repo: 'unsloth/Qwen3.8-Flash-Next-GGUF',
@@ -411,9 +432,10 @@ function wirePair(entry: Row, top: boolean, lead: Lead) {
   // A pair whose model reads images has its picture reader on, as the setup turns it on wherever it
   // fits: its bytes are in the download, and in the figure of the card (or of the system memory) where
   // the reader stands there for as long as the model runs. Strata's starts with the first picture and
-  // holds nothing between pictures, so its figures are the model's alone.
+  // holds nothing between pictures, so its figures are the model's alone; Edge0's runs on the processor
+  // and takes nothing of the card either.
   const reader = fact.reader ?? 0;
-  const readerMib = fact.backend === 'strata' ? 0 : Math.floor(reader / MIB);
+  const readerMib = fact.backend === 'strata' || fact.backend === 'edge0' ? 0 : Math.floor(reader / MIB);
   return {
     id: entry.id,
     label: fact.label,
@@ -543,6 +565,9 @@ const NO_CARD = { judged_on: { kind: 'processor', because: 'no_card' } } as cons
 
 const SWIFT = 'strata-swift-1-5-iq3-s';
 const QWEN36 = 'qwen3.6-35b-a3b-iq4-xs';
+const EDGE0 = 'edge0-145b-q3k';
+/** The memory edge0-infer's own default gives the folder (`FOLDER_CONTEXT` of the Hugging Face fixture). */
+const EDGE0_CONTEXT = 131_072;
 
 /** How the free Windows commit and the engine build the speed was measured on stand: the default is the native run's. */
 type Commit = 'ample' | 'tight' | 'other_build';
@@ -576,6 +601,29 @@ function card32(commit: Commit, manual: boolean) {
     basis: 'measured',
     machine: { ...CARD, card_mib: 32607, cards: 1, ram_mib: 95862, free_disk_bytes: 1_254_935_756_800 },
     lists: [list('general', mistral), list('coding', qwen35)],
+  };
+}
+
+/**
+ * The demo PC with the released Edge0 folder leading: its experts stay in system memory, so the card holds
+ * about 20 GB; the picture reader runs on the processor (about 1 GB of system memory while the model runs,
+ * not counted), so images are on here as everywhere. llama.cpp keeps a group of its own.
+ */
+function edge0Machine() {
+  const edge0 = row(EDGE0, 'recommended', 'experts_in_memory', EDGE0_CONTEXT, 20480, 53248, 'fast');
+  const qwen36 = (role: Role) => row(QWEN36, role, 'card', CONTEXT, 19659, null, 'fast');
+  const gptOss20 = (role: Role) => row('gpt-oss-20b', role, 'card', CONTEXT, 15132, null, GPT_OSS_MEASURED);
+  const list = (purpose: Purpose) =>
+    wireList({
+      purpose,
+      rows: [edge0, qwen36('faster'), gptOss20('smaller_download')],
+      groups: [[edge0], [qwen36('recommended'), gptOss20('smaller_download')]],
+      tooBig: 0,
+    });
+  return {
+    basis: 'estimated',
+    machine: { ...CARD, card_mib: 32607, cards: 1, ram_mib: 95862, free_disk_bytes: 1_254_935_756_800 },
+    lists: [list('general'), list('coding')],
   };
 }
 
@@ -705,6 +753,8 @@ export function fixturePairsWire(name: PairScenario): unknown {
       return card32('other_build', false);
     case 'strata':
       return card32('tight', true);
+    case 'edge0':
+      return edge0Machine();
     case 'rtx4090':
       return rtx4090();
     case 'off':
@@ -735,6 +785,9 @@ function withUpgrade(lists: readonly PurposeList[], search: string): readonly Pu
 }
 
 const VISION_PAIRS = ['on', 'here', 'memory', 'room', 'disk'] as const;
+type VisionPair = (typeof VISION_PAIRS)[number];
+/** The states a pair can be put in, by engine: a reader that takes nothing of the card has no memory or room cost, and Strata's not even the disk. */
+const VISION_PAIRS_OF: Readonly<Record<string, readonly VisionPair[]>> = { strata: ['on', 'here'], edge0: ['on', 'here', 'disk'] };
 const VISION_COSTS = {
   memory: { kind: 'lowers_memory', from: CONTEXT, to: CONTEXT / 2 },
   room: { kind: 'no_room' },
@@ -746,15 +799,17 @@ const VISION_COSTS = {
  * download), already here (nothing to download for it), or off for a cost (its bytes are in neither
  * the download nor the card's figure). A pair that reads no images stays as it is, and so does a Strata
  * pair but for "already here": its reader holds no card memory between pictures, so the setup turns it
- * on on every PC and there is no cost to name.
+ * on on every PC and there is no cost to name. An Edge0 pair's reader runs on the processor, so it has
+ * no memory or room cost either: only the disk can leave it off.
  */
-function withReader(pair: Pair, kind: (typeof VISION_PAIRS)[number]): Pair {
+function withReader(pair: Pair, kind: VisionPair): Pair {
   const bytes = pair.vision?.bytes;
-  if (kind === 'on' || bytes === undefined || (pair.backend === 'strata' && kind !== 'here')) return pair;
+  if (kind === 'on' || bytes === undefined || !(VISION_PAIRS_OF[pair.backend] ?? VISION_PAIRS).includes(kind)) return pair;
   const off = kind !== 'here';
   const mib = Math.floor(bytes / MIB);
   const { card_mib: card, ram_mib: ram } = pair.placement ?? { card_mib: null, ram_mib: null };
-  const placement = pair.placement === null || !off ? pair.placement : { ...pair.placement, card_mib: pair.placement.kind === 'processor' || card === null ? card : card - mib, ram_mib: pair.placement.kind === 'processor' && ram !== null ? ram - mib : ram };
+  // Edge0's reader is in no figure of the placement, so switching it off moves none.
+  const placement = pair.placement === null || !off || pair.backend === 'edge0' ? pair.placement : { ...pair.placement, card_mib: pair.placement.kind === 'processor' || card === null ? card : card - mib, ram_mib: pair.placement.kind === 'processor' && ram !== null ? ram - mib : ram };
   return {
     ...pair,
     placement,

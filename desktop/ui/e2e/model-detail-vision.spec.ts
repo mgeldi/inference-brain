@@ -5,7 +5,10 @@ import { overflow, ready, seriousViolations, sentCalls, settled, shotPath, slowC
 // The "Understand images (Vision)" row of the model page, in every state of its table. The fixture
 // makes the scenario's model (`aster-35b-a3b`, which does not run) one of them with `?vision=`:
 //   on  off  fetch  search  flag  flag-unknown  none  own  on-demand  off-demand  fetch-demand
-// (the last three have the reader Strata starts with the first picture, which holds no GPU memory otherwise)
+//   on-processor  off-processor  fetch-processor  old-processor
+// (the three after them have the reader Strata starts with the first picture, which holds no GPU memory otherwise;
+// `on-processor`, `off-processor`, `fetch-processor` and `old-processor` are Edge0's, whose reader a helper
+// program runs on the processor, with `?engine=edge0`; `old-processor` is an install without that helper)
 // and `?visionrefusal=no_projector_found|vision_encoder_missing|failed|error|cancelled` makes the switch end in a refusal,
 // `?visionpace=hold` holds the fetch of the picture reader half way (`fixtureVision.ts`). The model
 // that runs (`strata-swift-1-5-iq3-s`) has the default of its engine: images off, the reader to fetch.
@@ -69,6 +72,34 @@ const STATES: readonly State[] = [
   },
   { mode: 'none', on: null, en: 'This engine does not read images.', de: 'Diese Engine liest keine Bilder.' },
   { mode: 'own', on: null, en: 'No switch: this engine decides by the model whether it reads images.', de: 'Kein Schalter: Diese Engine entscheidet anhand des Modells, ob sie Bilder liest.' },
+];
+
+// Edge0: the same table, the words of the processor reader (`?engine=edge0`).
+const EDGE0_STATES: readonly State[] = [
+  {
+    mode: 'on-processor',
+    on: true,
+    en: 'Reads images in requests. The picture reader runs on the processor and takes no GPU memory.',
+    de: 'Liest Bilder in Anfragen. Der Bildleser läuft auf dem Prozessor und braucht keinen GPU-Speicher.',
+  },
+  {
+    mode: 'off-processor',
+    on: false,
+    en: 'Off. Switched on, the picture reader runs on the processor and takes no GPU memory.',
+    de: 'Aus. Eingeschaltet läuft der Bildleser auf dem Prozessor und braucht keinen GPU-Speicher.',
+  },
+  {
+    mode: 'fetch-processor',
+    on: false,
+    en: 'Off. Switching on fetches the picture reader (865.5 MB); it runs on the processor and takes no GPU memory.',
+    de: 'Aus. Beim Einschalten wird der Bildleser geladen (865,5 MB); er läuft auf dem Prozessor und braucht keinen GPU-Speicher.',
+  },
+  {
+    mode: 'old-processor',
+    on: false,
+    en: 'Off. Switching on fetches the picture reader (865.5 MB); it runs on the processor and takes no GPU memory.',
+    de: 'Aus. Beim Einschalten wird der Bildleser geladen (865,5 MB); er läuft auf dem Prozessor und braucht keinen GPU-Speicher.',
+  },
 ];
 
 const vision = (page: Page): Locator => page.locator('#md-vision');
@@ -255,12 +286,12 @@ test('the German words of the refusal and its way out', async ({ page }) => {
   await page.screenshot({ path: shotPath('model-detail-vision', 'page', 'no-projector-de') });
 });
 
-test('a Strata install without its picture reader program: the sentence, and no file to choose', async ({ page }) => {
-  await open(page, 'vision=fetch&visionrefusal=vision_encoder_missing');
+test('a Strata install without its picture reader program: the sentence names Strata, and no file to choose', async ({ page }) => {
+  await open(page, 'engine=strata-bare&vision=fetch-demand&visionrefusal=vision_encoder_missing');
   await switchOf(page).click();
   await rested(page);
   await bar(page).getByRole('button', { name: 'Save' }).click();
-  await expect(bar(page)).toContainText('This Strata install has no picture reader program (strata-vision). Install Strata under Engines, then switch images on.');
+  await expect(bar(page)).toContainText('This Strata install has no picture reader program (strata-vision). Reinstall Strata under Engines, then switch images on.');
   await expect(bar(page).getByRole('button', { name: 'Choose file…' })).toHaveCount(0);
 });
 
@@ -272,6 +303,161 @@ test('any other failure of the download says so and points to the logs', async (
   await expect(bar(page)).toContainText('Downloading the picture reader failed. Details are in the logs.');
   await expect(bar(page).getByRole('button', { name: 'Choose file…' })).toHaveCount(0);
 });
+
+// --- Edge0: the same switch, its reader on the processor --------------------------------------------------
+
+for (const state of EDGE0_STATES) {
+  for (const lang of LANGS) {
+    test(`an Edge0 row, images ${state.mode}, ${lang}: a live switch, the line of the processor reader, no overflow in any window`, async ({ page, baseURL }) => {
+      const seen = await watch(page, baseURL ?? '');
+      await open(page, `engine=edge0&vision=${state.mode}`, lang);
+      if (lang !== 'xx') await expect(vision(page)).toContainText(state[lang]);
+      await expect(switchOf(page)).toBeEnabled();
+      if (state.on === true) await expect(switchOf(page)).toBeChecked();
+      else await expect(switchOf(page)).not.toBeChecked();
+      // Nothing of a figure of GPU memory, and nothing of "does not read images".
+      await expect(vision(page)).not.toContainText(/MB of GPU memory|that much GPU memory|MB GPU-Speicher|so viel GPU-Speicher|does not read images|liest keine Bilder/);
+      expect(await overflow(page)).toBeLessThanOrEqual(0);
+      expect(await seriousViolations(page)).toEqual([]);
+      for (const window of WINDOWS) {
+        await page.setViewportSize({ width: window.width, height: window.height });
+        await vision(page).scrollIntoViewIfNeeded();
+        await expect(vision(page), window.name).toBeVisible();
+        expect(await overflow(page), window.name).toBeLessThanOrEqual(0);
+        const box = await vision(page).boundingBox();
+        expect((box?.x ?? 0) + (box?.width ?? 0), `${window.name}: the row is inside the window`).toBeLessThanOrEqual(window.width);
+      }
+      expect(seen.problems).toEqual([]);
+      expect(seen.foreign).toEqual([]);
+    });
+  }
+}
+
+test('an Edge0 row has a working switch in every state it can be in: staged on and off, with the bar saying what it fetches', async ({ page }) => {
+  for (const mode of ['on-processor', 'off-processor', 'fetch-processor', 'old-processor']) {
+    await open(page, `engine=edge0&vision=${mode}`);
+    await expect(switchOf(page), mode).toBeEnabled();
+    await switchOf(page).click();
+    await rested(page);
+    await expect(bar(page), mode).toContainText(mode === 'on-processor' ? 'Images off' : 'Images on');
+    await expect(bar(page).getByRole('button', { name: 'Save' }), mode).toBeEnabled();
+  }
+  await open(page, 'engine=edge0&vision=fetch-processor');
+  await switchOf(page).click();
+  await rested(page);
+  await expect(bar(page)).toContainText('Images on · fetches 865.5 MB');
+  await expect(bar(page)).toContainText('used at the next start of this model');
+  // Put back, it is no change.
+  await switchOf(page).click();
+  await rested(page);
+  await expect(bar(page)).toContainText('Nothing changed');
+});
+
+test('the memory panel counts nothing of the reader for Edge0, where it does for a reader on the card', async ({ page }) => {
+  await open(page, 'engine=edge0&vision=off-processor');
+  const rail = page.locator('[aria-labelledby="md-rail-title"]');
+  const before = await rail.innerText();
+  await switchOf(page).click();
+  await rested(page);
+  expect(await rail.innerText(), 'on: the card holds the same').toBe(before);
+  await switchOf(page).click();
+  await rested(page);
+  expect(await rail.innerText()).toBe(before);
+  // llama.cpp, whose reader stands on the card, moves it (the test above).
+  await open(page, 'vision=off');
+  const llama = await rail.innerText();
+  await switchOf(page).click();
+  await rested(page);
+  expect(await rail.innerText()).not.toBe(llama);
+});
+
+for (const lang of ['en', 'de'] as const) {
+  test(`switching an Edge0 row on fetches the reader file with its progress, then the line says it reads images (${lang})`, async ({ page }) => {
+    const save = lang === 'en' ? 'Save' : 'Speichern';
+    await open(page, 'engine=edge0&vision=fetch-processor&visionpace=hold', lang);
+    await switchOf(page).click();
+    await rested(page);
+    await slowCalls(page, 0);
+    await bar(page).getByRole('button', { name: save }).click();
+    await expect(bar(page)).toContainText(lang === 'en' ? 'Downloading the picture reader · ' : 'Bildleser wird geladen · ');
+    await expect(bar(page).getByRole('progressbar')).toBeVisible();
+    await expect.poll(async () => Number(await bar(page).getByRole('progressbar').getAttribute('aria-valuenow'))).toBeGreaterThan(0);
+    expect(await sentCalls(page)).toEqual([expect.objectContaining({ action: 'set_vision', key: MODEL, on: true })]);
+    expect(await overflow(page)).toBeLessThanOrEqual(0);
+    // Not held: it comes down, the row is written, and the page says where the reader runs.
+    await open(page, 'engine=edge0&vision=fetch-processor', lang);
+    await switchOf(page).click();
+    await rested(page);
+    await bar(page).getByRole('button', { name: save }).click();
+    await expect(vision(page)).toContainText(
+      lang === 'en'
+        ? 'Reads images in requests. The picture reader runs on the processor and takes no GPU memory.'
+        : 'Liest Bilder in Anfragen. Der Bildleser läuft auf dem Prozessor und braucht keinen GPU-Speicher.',
+      { timeout: 30_000 },
+    );
+    await expect(switchOf(page)).toBeChecked();
+  });
+}
+
+test('an Edge0 row switches off as one action, and the row says it runs on the processor when switched on again', async ({ page }) => {
+  await open(page, 'engine=edge0&vision=on-processor');
+  await switchOf(page).click();
+  await rested(page);
+  await expect(bar(page)).toContainText('Images off');
+  await slowCalls(page, 0);
+  await bar(page).getByRole('button', { name: 'Save' }).click();
+  await expect(vision(page)).toContainText('Off. Switched on, the picture reader runs on the processor and takes no GPU memory.');
+  await expect(switchOf(page)).not.toBeChecked();
+  expect(await sentCalls(page)).toEqual([expect.objectContaining({ action: 'set_vision', key: MODEL, on: false })]);
+});
+
+for (const lang of ['en', 'de'] as const) {
+  test(`an Edge0 install that predates the reader program: the refusal names Edge0 and the way out, and offers no file (${lang})`, async ({ page }) => {
+    await open(page, 'engine=edge0&vision=old-processor', lang);
+    await switchOf(page).click();
+    await rested(page);
+    await bar(page).getByRole('button', { name: lang === 'en' ? 'Save' : 'Speichern' }).click();
+    await expect(bar(page)).toContainText(
+      lang === 'en'
+        ? 'This Edge0 install has no picture reader program (strata-vision). Reinstall Edge0 under Engines, then switch images on.'
+        : 'Dieser Edge0-Installation fehlt das Bildleser-Programm (strata-vision). Edge0 unter Engines neu installieren, dann Bilder einschalten.',
+    );
+    await expect(bar(page).getByRole('alert')).toBeVisible();
+    await expect(bar(page).getByRole('button', { name: lang === 'en' ? 'Choose file…' : 'Datei wählen…' })).toHaveCount(0);
+    // What was chosen stays where it is, and the way out is a screen of the product: Engines.
+    await expect(switchOf(page)).toBeChecked();
+    expect(await overflow(page)).toBeLessThanOrEqual(0);
+    for (const window of WINDOWS) {
+      await page.setViewportSize({ width: window.width, height: window.height });
+      expect(await overflow(page), window.name).toBeLessThanOrEqual(0);
+      const box = await bar(page).boundingBox();
+      expect((box?.y ?? 0) + (box?.height ?? 0), `${window.name}: the bar is inside the window`).toBeLessThanOrEqual(window.height);
+    }
+  });
+}
+
+test('the same refusal comes from any Edge0 row whose engine lacks the program, whatever the reader file', async ({ page }) => {
+  await open(page, 'engine=edge0&vision=off-processor&visionrefusal=vision_encoder_missing');
+  await switchOf(page).click();
+  await rested(page);
+  await bar(page).getByRole('button', { name: 'Save' }).click();
+  await expect(bar(page)).toContainText('This Edge0 install has no picture reader program (strata-vision). Reinstall Edge0 under Engines, then switch images on.');
+});
+
+for (const lang of ['en', 'de'] as const) {
+  test(`the Models list tags an Edge0 model that reads images, and leaves one with images off (${lang})`, async ({ page }) => {
+    const word = lang === 'en' ? 'Images' : 'Bilder';
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.goto(`/?scenario=ready&theme=dark&lang=${lang}&engine=edge0&vision=on-processor#/models`);
+    await ready(page);
+    await expect(page.getByText(word, { exact: true })).toHaveCount(1);
+    expect(await overflow(page)).toBeLessThanOrEqual(0);
+    await page.goto(`/?scenario=ready&theme=dark&lang=${lang}&engine=edge0&vision=off-processor#/models`);
+    await ready(page);
+    await expect(page.getByText('Aster 35B-A3B').first()).toBeVisible();
+    await expect(page.getByText(word, { exact: true })).toHaveCount(0);
+  });
+}
 
 test('the Expert row of the projector reads the same facts as the switch', async ({ page }) => {
   await open(page, 'vision=on&mode=expert');

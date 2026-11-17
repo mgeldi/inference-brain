@@ -44,9 +44,10 @@ anyway". It then runs only with part of it in system memory, slower, or not at a
 A repository that is a whole model folder for the Edge0 engine (it holds `model.json`,
 `experts.bin` and two GGUF files among many other files) is not a set of versions. Its result
 carries the tag **"Edge0 folder"** and the size of the whole folder ("105 GB in 20 files"); it has
-no "Images" tag, no bar and no version to pick. The verdict beside the size is
-"Folder fits this PC" or "Too big for this PC" where a setup entry of the app states the memory of
-this very folder (a measurement), and **"Likely fits this PC"** or **"Likely does not fit this
+no bar and no version to pick. The folder holds the picture reader of the model (`mmproj-BF16.gguf`),
+so the result and the open page carry the tag **"Images"**, as those of any other model that reads
+images. The verdict beside the size is "Folder fits this PC" or "Too big for this PC" where a setup
+entry of the app states the memory of this very folder (a measurement), and **"Likely fits this PC"** or **"Likely does not fit this
 PC"** for every other folder: the app worked it out from the folder's file sizes by the rule of the
 memory check at the start, with the engine's own memory as measured for the model the app ships
 (context 131,072 tokens), and it is not measured on this PC. "Fit not known" stays for a PC whose
