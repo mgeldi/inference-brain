@@ -49,6 +49,10 @@
 //! `telemetry_history` pass JSON through, which is the rule-9 exception registered in
 //! `docs/development/style.md#exceptions`.
 //!
+//! `model_header` keeps the tensor-level read of a model file once per version of it (length and
+//! modification time), for the page that prices every option of a row at every staged edit
+//! (`preview_costs`, which also prices the options side by side on scoped threads).
+//!
 //! `timing` is the shell's own stopwatch, off unless `INFERENCE_BRAIN_TIMING=1`: the time of each
 //! command, each event and each turn of the poller, and of the start, kept in memory and said to
 //! `desktop.log` by the shell (`docs/development.md`, "Measuring the window").
@@ -91,7 +95,10 @@
 //!   icon for it and ends the process with the window. Its login entry stays the tray app's
 //!   (`open::LoginTarget`). A held lock with no daemon behind it is `DesktopError::AlreadyRunning`.
 //! - One poll is in flight at a time. The newest snapshot replaces an unread one in the core's
-//!   mailbox; every answered poll is still one `emit`, so the sink coalesces for the window.
+//!   mailbox; every answered poll is still one `emit`, so the sink coalesces for the window. A view
+//!   is made once per poll and shared (an `Arc` in the mailbox and in the event): nothing copies
+//!   the document, which is as big as the catalog, and `DashboardView::digest` lets the shell hold
+//!   back a dashboard the window already has (`desktop/src-tauri/src/sent.rs`).
 //! - The window's vocabulary for the product service is the allow-list of `dispatch`, and the
 //!   daemon it starts again is `DesktopCore::start_daemon`, restarts is `DesktopCore::restart_daemon`
 //!   (`ControlAction::RestartDaemon`, carried out by `DesktopCore::dispatch` itself): the shell
@@ -162,6 +169,7 @@ pub(crate) mod exit;
 pub(crate) mod idle_start;
 pub(crate) mod login_watch;
 pub(crate) mod manual_start;
+pub(crate) mod model_header;
 pub(crate) mod open;
 pub(crate) mod pair_setup;
 pub(crate) mod poller;
@@ -169,6 +177,7 @@ pub(crate) mod preview_fit;
 pub(crate) mod product_link;
 pub(crate) mod revive;
 pub(crate) mod route;
+pub(crate) mod side_by_side;
 pub(crate) mod start;
 pub(crate) mod stop_saves;
 pub(crate) mod suggestions;
@@ -264,6 +273,8 @@ mod daemon_fixture_tests;
 #[cfg(all(test, unix))]
 mod daemon_start_tests;
 #[cfg(test)]
+mod dashboard_share_tests;
+#[cfg(test)]
 mod dispatch_tests;
 #[cfg(test)]
 mod download_add_tests;
@@ -290,6 +301,8 @@ mod job_logs_tests;
 #[cfg(all(test, unix))]
 mod manual_start_core_tests;
 #[cfg(test)]
+mod model_header_tests;
+#[cfg(test)]
 mod model_serving_tests;
 #[cfg(all(test, unix))]
 mod pair_setup_tests;
@@ -299,6 +312,8 @@ mod pair_setup_wire_tests;
 mod parity_tests;
 #[cfg(test)]
 mod parity_wire_tests;
+#[cfg(all(test, unix))]
+mod poller_copy_tests;
 #[cfg(test)]
 mod poller_state_tests;
 #[cfg(all(test, unix))]
@@ -317,6 +332,8 @@ mod preview_cache_tests;
 mod preview_core_tests;
 #[cfg(test)]
 mod preview_costs_tests;
+#[cfg(test)]
+mod preview_costs_threads_tests;
 #[cfg(test)]
 mod preview_edge0_tests;
 #[cfg(test)]
@@ -355,6 +372,8 @@ mod service_asks_core_tests;
 mod setup_wire_tests;
 #[cfg(test)]
 mod shell_log_tests;
+#[cfg(test)]
+mod side_by_side_tests;
 #[cfg(test)]
 mod stop_saves_tests;
 #[cfg(all(test, unix))]

@@ -80,8 +80,10 @@ pub(crate) trait Door: Send + Sync {
     fn is_focused(&self) -> bool;
     /// Tell the core what the window is doing, so the poller's pace follows it (AD-5).
     fn note_window(&self, state: WindowState);
-    /// One event to the webview, on `channel` and with the bare `payload` its schema reads.
-    fn emit(&self, channel: &str, payload: Value);
+    /// One event to the webview, on `channel` and with the bare `payload` its schema reads. The
+    /// payload is lent: the dashboard's is the document the mailbox holds, and a copy of it per
+    /// event is what lending saves.
+    fn emit(&self, channel: &str, payload: &Value);
     /// One second of a stop that is under way, for the window to show, and whether the stop has a
     /// model's memory to save (the window says so only then).
     fn emit_quit_progress(&self, elapsed_s: u64, saves_state: bool);

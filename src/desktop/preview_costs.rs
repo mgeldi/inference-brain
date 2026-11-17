@@ -9,6 +9,17 @@
 //! profile preview answers with ([`preview::estimate_of`]). It starts nothing and writes nothing:
 //! the preview's invariant, kept.
 //!
+//! ## What it costs, and who waits
+//!
+//! The page asks again at every staged edit, so the answer is the price of a slider step. Two things
+//! make it quick. The read of the model file depends on the file alone and is kept per version of it
+//! (`model_header::tensor_facts`: path, length and modification time). And the candidates are
+//! independent of each other and CPU-bound (each one is a rewrite and a load of the catalog text,
+//! several milliseconds for a large catalog), so they are priced side by side on up to four threads,
+//! the caller's among them (`side_by_side`: scoped threads, joined before the answer, each taking the
+//! next candidate off one counter, so the answer is in the order they were sent whatever thread
+//! priced them).
+//!
 //! ## What a price is
 //!
 //! The estimate is the daemon's, and an option whose launch keeps part of its weights in system
@@ -57,19 +68,22 @@ use crate::launch::estimate::FIXED_MIB;
 use crate::launch::kv_shape::KvShape;
 use crate::launch::max_context;
 use crate::launch::plan::LaunchPlan;
-use crate::launcher::plan::file_facts::{self, gguf_artifact};
+use crate::launcher::plan::file_facts::gguf_artifact;
 use crate::launcher::preflight::weights_on_disk;
-use crate::model_file::gguf::{GgufFacts, Want};
+use crate::model_file::gguf::GgufFacts;
 use crate::model_file::gguf_layers::WeightLayers;
 use crate::model_profile::{WeightPlacement, weight_placement};
 use crate::product::Cause;
 use crate::profile_edit;
 use std::path::PathBuf;
+use std::sync::Arc;
 
+use super::model_header;
 use super::preview::{
     Catalog, Estimate, GpuFacts, KnobEdit, MachineMemory, MaxContext, PreviewError, PreviewSource,
     RamFacts, Verdict, auto_fit, estimate_of, preview_plan, verdict,
 };
+use super::side_by_side;
 
 /// The most candidates one call answers. Far more than a page draws options (the three presets,
 /// four placements, the cache types of the engine and the depths of the look-ahead), and the bound
@@ -167,10 +181,11 @@ struct Row {
     machine: MachineMemory,
     /// The plan of the row as it is saved: every candidate's launch names its artifact.
     baseline: LaunchPlan,
-    /// The metadata of that artifact, read at [`Want::TensorWeights`] once for the whole list, and
-    /// `None` when the launch names no file that reads as a GGUF, or the file is not there, or it
-    /// does not parse: an unknown, which is no figure and never a zero.
-    facts: Option<GgufFacts>,
+    /// The metadata of that artifact, read at `Want::TensorWeights` once for the whole list (and
+    /// once per version of the file: `model_header`), and `None` when the launch names no file that
+    /// reads as a GGUF, or the file is not there, or it does not parse: an unknown, which is no
+    /// figure and never a zero.
+    facts: Option<Arc<GgufFacts>>,
 }
 
 /// The prices of `candidates` for the row `model_key` of `source`'s catalog, and nothing written.
@@ -193,10 +208,12 @@ pub fn profile_costs(
         });
     }
     let row = Row::open(source, model_key)?;
-    let options = candidates
-        .iter()
-        .map(|candidate| row.price(candidate))
-        .collect();
+    // the candidates are independent: priced side by side, answered in the order they were sent
+    let options = side_by_side::in_order(
+        candidates,
+        side_by_side::workers_for(candidates.len()),
+        |candidate| row.price(candidate),
+    );
     Ok(CostPreview {
         model: model_key.to_owned(),
         engine: row.catalog.row.backend_kind().as_str().to_owned(),
@@ -204,7 +221,7 @@ pub fn profile_costs(
         ram: row.machine.ram_facts(),
         max_context: row
             .facts
-            .as_ref()
+            .as_deref()
             .and_then(|facts| max_context::of_plan(&row.baseline, facts))
             .map(MaxContext::from),
         options,
@@ -217,8 +234,7 @@ impl Row {
     fn open(source: &PreviewSource, model_key: &str) -> Result<Self, PreviewError> {
         let (catalog, prepared) = Catalog::read(source, model_key)?;
         let baseline = preview_plan(&catalog.config, &catalog.row)?;
-        let facts = gguf_artifact(&baseline)
-            .and_then(|path| file_facts::read_artifact_at(&path, Want::TensorWeights));
+        let facts = gguf_artifact(&baseline).and_then(|path| model_header::tensor_facts(&path));
         Ok(Self {
             key: model_key.to_owned(),
             path: source.catalog().to_path_buf(),
@@ -271,10 +287,10 @@ impl Row {
             .clone();
         let plan = preview_plan(&after, &row)?;
         let weights_bytes = weights_on_disk(&after, &row);
-        let estimate = estimate_of(&after, &row, &plan, self.facts.as_ref());
+        let estimate = estimate_of(&after, &row, &plan, self.facts.as_deref());
         let placement = price_placement(
             &plan,
-            self.facts.as_ref(),
+            self.facts.as_deref(),
             &estimate,
             &self.machine,
             weights_bytes,

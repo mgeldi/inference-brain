@@ -22,8 +22,21 @@ use std::io;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-/// How often a waiting caller looks at the attach job.
-const ATTACH_POLL: Duration = Duration::from_millis(20);
+/// The longest a waiting caller goes between two looks at the attach job.
+pub(super) const ATTACH_POLL: Duration = Duration::from_millis(20);
+
+/// The first pause of a wait: an attach against a daemon that answers settles in a few
+/// milliseconds, and the start of the window waits for it on the main thread, so the first looks
+/// come close together and each pause is twice the last until it is [`ATTACH_POLL`].
+const ATTACH_FIRST_PAUSE: Duration = Duration::from_millis(1);
+
+/// The pauses between the looks of one wait: 1, 2, 4, 8, 16 ms, then [`ATTACH_POLL`] for as long as
+/// the wait lasts.
+pub(super) fn pauses() -> impl Iterator<Item = Duration> {
+    std::iter::successors(Some(ATTACH_FIRST_PAUSE), |pause| {
+        Some(pause.saturating_mul(2).min(ATTACH_POLL))
+    })
+}
 
 /// Queues the attach with the lifecycle allowed. The service never starts a supervisor of its own
 /// through this: it learns that one answers, and may then drive it.
@@ -39,16 +52,18 @@ pub(crate) fn attach(service: &ProductService) -> Result<JobId, DesktopError> {
         })
 }
 
-/// Waits up to `budget` for the job `id` to leave the queue, and says whether it did. What the job
-/// answered is in the snapshot: a failed attach is a failed job and the service's `last_error`,
+/// Waits up to `budget` for the job `id` to leave the queue, and says whether it did. It looks at
+/// once and then after each of [`pauses`], so a job that settles at once is seen at once. What the
+/// job answered is in the snapshot: a failed attach is a failed job and the service's `last_error`,
 /// which the window reads as a product event.
 pub(crate) fn wait_settled(service: &ProductService, id: &JobId, budget: Duration) -> bool {
     let deadline = Instant::now() + budget;
+    let mut pauses = pauses();
     while Instant::now() < deadline {
         if settled(&service.snapshot(), id) {
             return true;
         }
-        std::thread::sleep(ATTACH_POLL);
+        std::thread::sleep(pauses.next().unwrap_or(ATTACH_POLL));
     }
     false
 }
@@ -146,9 +161,16 @@ impl ProductWatch {
 /// watch reads as "changed": a snapshot that cannot be compared is sent.
 pub(crate) fn fingerprint(snapshot: &ProductSnapshot) -> Option<u64> {
     let mut hasher = DefaultHasher::new();
-    serde_json::to_writer(HashWriter(&mut hasher), snapshot).ok()?;
+    // the serializer writes a token at a time; the hasher is fed in blocks
+    let mut feed = io::BufWriter::with_capacity(FEED_BLOCK, HashWriter(&mut hasher));
+    serde_json::to_writer(&mut feed, snapshot).ok()?;
+    io::Write::flush(&mut feed).ok()?;
+    drop(feed);
     Some(hasher.finish())
 }
+
+/// The size of the blocks the hasher is fed in: the snapshot is hundreds of KB, written in tokens.
+const FEED_BLOCK: usize = 16 * 1024;
 
 /// A writer that feeds a hasher, so a snapshot is compared without being copied into a string.
 struct HashWriter<'a>(&'a mut DefaultHasher);

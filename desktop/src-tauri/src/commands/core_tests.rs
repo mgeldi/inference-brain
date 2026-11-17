@@ -388,7 +388,7 @@ impl Bridge for Fake {
     fn dashboard(&self) -> Result<DashboardView, ShellError> {
         self.asked("dashboard");
         let fresh = dashboard_view();
-        self.publish(&DesktopEvent::Dashboard(Box::new(fresh)));
+        self.publish(&DesktopEvent::Dashboard(Arc::new(fresh)));
         Ok(dashboard_view())
     }
 

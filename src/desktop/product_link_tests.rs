@@ -1,7 +1,7 @@
 //! The watch over the product service: what counts as "the state moved", so a download's progress
 //! is an event and a repeated state is not.
 
-use super::product_link::{ProductWatch, fingerprint};
+use super::product_link::{ATTACH_POLL, ProductWatch, fingerprint, pauses};
 use crate::product::{
     JobSnapshot, JobStage, JobStatus, ProductPaths, ProductService, ProductSnapshot,
 };
@@ -90,4 +90,21 @@ fn the_watch_returns_a_snapshot_once_per_change() {
     );
     let mut idle = ProductWatch::new(None);
     assert!(idle.changed().is_none(), "no service, nothing to say");
+}
+
+#[test]
+fn the_wait_for_the_attach_looks_often_at_first_and_settles_at_the_old_pace() {
+    let first: Vec<u64> = pauses()
+        .take(8)
+        .map(|pause| u64::try_from(pause.as_millis()).expect("a few milliseconds"))
+        .collect();
+    assert_eq!(
+        first,
+        [1, 2, 4, 8, 16, 20, 20, 20],
+        "an attach that settles in a few milliseconds is seen in a few, and a long one is looked at as it always was"
+    );
+    assert!(
+        pauses().take(100).all(|pause| pause <= ATTACH_POLL),
+        "no pause is longer than the old poll"
+    );
 }

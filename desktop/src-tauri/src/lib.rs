@@ -79,6 +79,7 @@ pub(crate) mod doors;
 pub(crate) mod nav;
 #[cfg(target_os = "linux")]
 pub(crate) mod notify;
+pub(crate) mod sent;
 pub(crate) mod shell;
 pub(crate) mod startup;
 pub(crate) mod text;
@@ -103,6 +104,8 @@ mod lib_tests;
 mod nav_tests;
 #[cfg(all(test, target_os = "linux"))]
 mod notify_tests;
+#[cfg(test)]
+mod sent_tests;
 #[cfg(test)]
 mod shell_tests;
 #[cfg(test)]

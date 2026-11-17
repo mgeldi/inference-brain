@@ -123,10 +123,10 @@ impl Door for DoorLog {
         });
     }
 
-    fn emit(&self, channel: &str, payload: Value) {
+    fn emit(&self, channel: &str, payload: &Value) {
         let _ = self.asked.send(Asked::Emitted {
             channel: channel.to_string(),
-            payload,
+            payload: payload.clone(),
         });
     }
 

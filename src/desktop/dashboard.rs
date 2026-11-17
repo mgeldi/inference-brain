@@ -3,9 +3,14 @@
 //! [`DashboardView`] is one poll's answer: the document the daemon served, kept as JSON, with the
 //! `{"unchanged": true}` marker of an unchanged model list merged back into the list the window
 //! already holds — so every view the shell publishes carries the whole inventory. A component with
-//! a type of its own (`status`) is decoded for the Rust side of the shell; the rest are the
-//! daemon's documents as the webview's schema reads them, which is the departure from style rule 9
-//! registered in `docs/development/style.md#exceptions`.
+//! a type of its own (`status`) is decoded for the Rust side of the shell, **once**, when the view
+//! is made; the rest are the daemon's documents as the webview's schema reads them, which is the
+//! departure from style rule 9 registered in `docs/development/style.md#exceptions`.
+//!
+//! A view is shared, never copied: the mailbox, the event and the tray hold the same `Arc` of it
+//! (`poller::Mailbox`), and the event sends the document by reference ([`DashboardView::document`]).
+//! Its [`digest`](DashboardView::digest) is a hash of the daemon's answer, which the shell compares
+//! with the last one it sent so that a document the page already holds is not sent again.
 //!
 //! [`GatewayInfo`] is `GET /gateway`: the port, its mode, and whether the bind reaches the
 //! network. The bearer token is never in that read (the daemon's own test pins it), and this type
@@ -19,8 +24,10 @@ use super::error::DesktopError;
 use crate::protocol::dashboard::is_unchanged_marker;
 use crate::protocol::gpu::BoardMemory;
 use crate::protocol::status::{ProcessState, StatusDto, TransitionState};
-use serde::{Deserialize, Serialize};
+use serde::{Deserialize, Serialize, Serializer};
 use serde_json::Value;
+use std::collections::hash_map::DefaultHasher;
+use std::hash::{Hash, Hasher};
 
 /// `GET /gateway`, as the shell reads it: the port, its mode, and no token in any shape.
 ///
@@ -143,13 +150,54 @@ impl ServingState {
 /// The components that have a type of their own (`status`) are decoded from it where Rust needs
 /// them; the rest go to the webview as the JSON they are. A component the daemon does not send is
 /// missing, not null, and a word this build does not know reads as its default.
-#[derive(Clone, Debug, PartialEq, Serialize)]
-#[serde(transparent)]
+#[derive(Clone, Debug)]
 pub struct DashboardView {
     document: Value,
+    /// The `status` component, decoded when the view was made: every reader of it (the pace, the
+    /// ownership note, the notices, the tray, the guards of a stop) shares this one decode.
+    status: Option<StatusDto>,
+    /// A hash of the daemon's answer, for an answer that states its own time.
+    digest: Option<u64>,
+}
+
+/// Two views are the same when their documents are: the status and the digest are read from them.
+impl PartialEq for DashboardView {
+    fn eq(&self, other: &Self) -> bool {
+        self.document == other.document
+    }
+}
+
+/// A view is its document on the wire: the webview's schema reads the document, not a wrapper.
+impl Serialize for DashboardView {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        self.document.serialize(serializer)
+    }
+}
+
+/// The hash of the text of one answer.
+fn digest_of(text: &str) -> u64 {
+    let mut hasher = DefaultHasher::new();
+    text.hash(&mut hasher);
+    hasher.finish()
 }
 
 impl DashboardView {
+    /// A view over `document`, whose answer `digest` hashes (worked out only when it is kept). The
+    /// digest is kept only for a document that states its own time (`sampled_at_ms`): a page
+    /// that counts from the document's clock then gets a new document whenever the clock moves,
+    /// and a document with no clock is one the page has to be sent again to see time pass.
+    fn made_of(document: Value, digest: impl FnOnce() -> u64) -> Self {
+        let status = document
+            .get("status")
+            .and_then(|part| StatusDto::deserialize(part).ok());
+        let timed = document.get("sampled_at_ms").is_some_and(Value::is_u64);
+        Self {
+            status,
+            digest: timed.then(digest),
+            document,
+        }
+    }
+
     /// The document of one answer. A body that is not a JSON object is a failed poll; the poller
     /// keeps the view it had, and says so.
     pub(crate) fn from_body(body: &str) -> Result<Self, DesktopError> {
@@ -164,7 +212,7 @@ impl DashboardView {
                 source: DesktopError::words("the answer is not a document"),
             });
         }
-        Ok(Self { document })
+        Ok(Self::made_of(document, || digest_of(body)))
     }
 
     /// The answer of one poll, as a document. A value that is not a JSON object is a failed poll,
@@ -177,15 +225,16 @@ impl DashboardView {
                 source: DesktopError::words("the answer is not a document"),
             });
         }
-        Ok(Self {
-            document: document.clone(),
-        })
+        Ok(Self::made_of(document.clone(), || {
+            digest_of(&document.to_string())
+        }))
     }
 
     /// The answer of one poll, with the model list the window already holds put back where the
     /// daemon wrote `{"unchanged": true}`. `None` when the marker came and there is no list to put
     /// back — the poll named a revision this side does not hold — so the caller asks again for the
-    /// whole list instead of publishing a marker as if it were one.
+    /// whole list instead of publishing a marker as if it were one. The digest stays the
+    /// answer's own: a list put back is the list the answer's `models_revision` names.
     pub(crate) fn merged_with(self, previous: Option<&Self>) -> Option<Self> {
         let Some(models) = self.document.get("models") else {
             return Some(self);
@@ -201,12 +250,31 @@ impl DashboardView {
         if let Some(object) = document.as_object_mut() {
             object.insert("models".to_owned(), held);
         }
-        Some(Self { document })
+        Some(Self { document, ..self })
+    }
+
+    /// The whole document, as the webview reads it: what a dashboard event carries, by reference.
+    pub fn document(&self) -> &Value {
+        &self.document
+    }
+
+    /// A hash of the daemon's answer this view was made of. Two views with the same digest are the
+    /// same document, and a shell that sent one need not send the other. `None` for a document
+    /// that states no time of its own, which is always sent.
+    pub fn digest(&self) -> Option<u64> {
+        self.digest
     }
 
     /// One component of the dashboard, as the daemon wrote it.
     pub fn component(&self, name: &str) -> Option<Value> {
         self.document.get(name).cloned()
+    }
+
+    /// One component of the dashboard by reference, for a reader that decodes it and keeps nothing
+    /// of the document: the model list is most of the document, and a copy of it per read is what
+    /// this saves.
+    pub(crate) fn part(&self, name: &str) -> Option<&Value> {
+        self.document.get(name)
     }
 
     /// The card of the `gpu` component and what the daemon attributed to the model on it; all
@@ -249,11 +317,10 @@ impl DashboardView {
         }
     }
 
-    /// The status of the daemon, decoded: the type Rust reads, beside the JSON the webview reads.
-    pub(crate) fn status(&self) -> Option<StatusDto> {
-        self.document
-            .get("status")
-            .and_then(|part| serde_json::from_value(part.clone()).ok())
+    /// The status of the daemon, decoded once when the view was made: the type Rust reads, beside
+    /// the JSON the webview reads.
+    pub(crate) fn status(&self) -> Option<&StatusDto> {
+        self.status.as_ref()
     }
 
     /// The numbers on screen move: a request is being answered on the public port, or the daemon
@@ -263,6 +330,7 @@ impl DashboardView {
             status.request_telemetry.gateway.in_flight > 0
                 || status
                     .transition
+                    .as_ref()
                     .is_some_and(|transition| transition.state == TransitionState::Running)
         })
     }

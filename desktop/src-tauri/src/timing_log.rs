@@ -41,6 +41,20 @@ pub(crate) fn event_sent(
     }
 }
 
+/// The dashboard event that was not sent because the window holds that document: counted under
+/// this name in the table, with no time, so the table says how many polls the rule held back.
+const DASHBOARD_HELD_BACK: &str = "ib://dashboard-held-back";
+
+/// An event was held back (`Sent`): files one sample under [`DASHBOARD_HELD_BACK`].
+pub(crate) fn event_held_back(channel: &str) {
+    if channel != "ib://dashboard" {
+        return;
+    }
+    if let Some(timing) = timing::active() {
+        timing.record(Kind::Event, DASHBOARD_HELD_BACK, Duration::ZERO);
+    }
+}
+
 /// The length of a payload as the toolkit will write it, for the probes; 0 for one that cannot be
 /// written (the event is then not sent either).
 pub(crate) fn json_bytes(payload: &serde_json::Value) -> Option<usize> {

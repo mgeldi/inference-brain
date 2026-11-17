@@ -31,6 +31,7 @@ use crate::protocol::status::{StatusDto, TransitionDto};
 use crate::telemetry_history::HistorySample;
 use serde_json::{Value, json};
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
 /// The scenarios the front end lists in `src/api/schemas.ts` (`SCENARIO_NAMES`).
 const NAMES: [&str; 16] = [
@@ -477,7 +478,7 @@ fn every_event_goes_out_on_its_own_channel_with_a_bare_payload() {
     let product: ProductSnapshot =
         serde_json::from_value(ready["product"].clone()).expect("the product snapshot");
     let events = [
-        DesktopEvent::Dashboard(Box::new(dashboard)),
+        DesktopEvent::Dashboard(Arc::new(dashboard)),
         DesktopEvent::Product(Box::new(product)),
         DesktopEvent::Connection(ConnectionState::Connected),
         DesktopEvent::Window(WindowState::default()),

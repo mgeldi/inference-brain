@@ -225,6 +225,20 @@ each run natively on Windows (RTX 5090, 2026-11-15). llama.cpp `b12359` decoded 
   when idle, which put 0 to 50 ms in front of every request of the window and of `ib`. A wait that
   says "readable" while `accept` finds nothing is not believed twice in a row (the next turn
   sleeps the 50 ms), so the loop cannot spin a core.
+- The window's poller copies less: the newest dashboard is one shared view that the mailbox, the event and the
+  tray read (it was copied four times a poll and the tray copied the model list again), its status is decoded
+  once when the view is made (it was decoded three times a poll), and the event hands the toolkit the document as
+  it stands. A poll's own work at a 70-model catalog: 5.1 ms median before, 3.0 ms after.
+- The shell sends the dashboard to the window only when it is not the document the window already has (a hash
+  of the daemon's answer, kept for an answer that states its own `sampled_at_ms`; a page that has painted is
+  sent the next one whatever it is). A live daemon's answer moves every second (clock, counters, sensors), so a
+  window on a running daemon still gets one event a second; what the rule holds back is a poll that read one
+  publish twice.
+- The model page's option prices (`profile_costs`) read a model file's header once per version of the file
+  (length and modification time) and price the options side by side on up to four threads, answered in the
+  order they were asked: 84 ms median before, 27 ms after, on the page's own list of options.
+- The start of the window waits for the product service's attach with pauses that start at 1 ms and double to
+  20 ms (it looked every 20 ms): 21 ms before, 8 ms after, on the main thread.
 
 ## 0.1.0 (unreleased draft)
 

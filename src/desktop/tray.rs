@@ -18,6 +18,7 @@
 use super::dashboard::DashboardView;
 use crate::app::model::{IconState, TrayModel};
 use crate::protocol::models::ModelsDto;
+use serde::Deserialize;
 use std::collections::BTreeMap;
 
 pub use crate::app::model::{LeaseLine, MemoryUse, StatusLabel, StatusLine};
@@ -230,13 +231,12 @@ pub struct TrayState {
 
 /// The tray of a dashboard the poller answered with: the same `TrayModel` the tray app builds.
 pub fn tray_state(view: &DashboardView, autostart: bool) -> TrayState {
-    let status = view.status();
+    // the model list is most of the document: it is read where it stands, not copied out of it
     let models = view
-        .component("models")
-        .and_then(|part| serde_json::from_value::<ModelsDto>(part).ok());
-    let gpu = view.component("gpu");
+        .part("models")
+        .and_then(|part| ModelsDto::deserialize(part).ok());
     state_of(
-        &TrayModel::from_snapshot(status.as_ref(), gpu.as_ref(), models.as_ref()),
+        &TrayModel::from_snapshot(view.status(), view.part("gpu"), models.as_ref()),
         autostart,
     )
 }

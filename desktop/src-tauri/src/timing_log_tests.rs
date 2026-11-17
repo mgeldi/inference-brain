@@ -8,7 +8,7 @@ use inference_brain::desktop::{ConnectionState, DesktopEvent};
 
 use crate::door_fixture_tests::{Asked, DoorLog, waits_for};
 use crate::shell::forward;
-use crate::timing_log::page_painted;
+use crate::timing_log::{event_held_back, page_painted};
 use crate::window::Watchdog;
 
 #[test]
@@ -37,6 +37,35 @@ fn a_forwarded_event_leaves_its_time_and_the_size_of_its_payload_under_its_chann
     assert!(
         made.max <= sent.max,
         "the payload is part of the event: {made:?} {sent:?}"
+    );
+}
+
+#[test]
+fn a_dashboard_that_was_held_back_is_counted_under_its_own_name_and_no_other_event_is() {
+    let probes = install(Timing::on());
+    let before = probes
+        .stats(Kind::Event, "ib://dashboard-held-back")
+        .map_or(0, |held| held.count);
+
+    event_held_back("ib://dashboard");
+    event_held_back("ib://dashboard");
+    event_held_back("ib://connection");
+
+    let held = probes
+        .stats(Kind::Event, "ib://dashboard-held-back")
+        .expect("the held-back dashboards were counted");
+    // other tests of the shell hold dashboards back too, and the probes are the process's
+    assert!(held.count >= before + 2, "two dashboards were counted");
+    assert!(
+        probes
+            .stats(Kind::Event, "ib://connection-held-back")
+            .is_none(),
+        "an event that is not a dashboard has no such name"
+    );
+    assert_eq!(
+        held.max,
+        Duration::ZERO,
+        "a poll that was not sent took no time"
     );
 }
 

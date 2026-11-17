@@ -69,7 +69,7 @@ pub(crate) fn busy(view: Option<&DashboardView>, jobs: &[JobSnapshot]) -> Option
 /// The daemon's own work, as its newest dashboard shows it.
 fn daemon_busy(view: &DashboardView) -> Option<RestartBusy> {
     if let Some(status) = view.status()
-        && let Some(busy) = status_busy(&status)
+        && let Some(busy) = status_busy(status)
     {
         return Some(busy);
     }

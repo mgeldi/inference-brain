@@ -48,6 +48,7 @@ use crate::Flags;
 use crate::clipboard::TokenClipboard;
 use crate::commands::{self, AppInfo, Bridge, ShellError};
 use crate::doors::arm_once;
+use crate::sent::Sent;
 use crate::text::{self, Lang};
 use crate::timing_log;
 use crate::told::Told;
@@ -86,6 +87,8 @@ pub(crate) struct Shell {
     watch: OnceLock<Ticker>,
     /// The refusal of the catalog that the Engines facts carried last: said to the log once while it stays.
     facts_error: Told,
+    /// The dashboard the window was sent last: one that is the same again is not sent.
+    sent: Sent,
 }
 
 impl Shell {
@@ -112,6 +115,7 @@ impl Shell {
             quit_asked: AtomicBool::new(false),
             watch: OnceLock::new(),
             facts_error: Told::new(),
+            sent: Sent::new(),
         })
     }
 
@@ -280,9 +284,14 @@ impl Shell {
 
     /// One event of the core, on its channel and with its bare payload (the shapes the webview's
     /// schemas read), and the two things the shell does with it: a notice a person should hear, and
-    /// a tray that shows the newest dashboard.
+    /// a tray that shows the newest dashboard. A dashboard the window was sent as it stands is not
+    /// sent again ([`Sent`]); the tray still shows it, because the tray reads more than the document.
     pub(crate) fn publish(&self, event: DesktopEvent) {
-        forward(self.door.as_ref(), &event);
+        if self.sent.is_news(&event) {
+            forward(self.door.as_ref(), &event);
+        } else {
+            timing_log::event_held_back(event.channel());
+        }
         match event {
             DesktopEvent::Notice(notice) => {
                 self.publish_notice(&notice);
@@ -507,7 +516,7 @@ impl Shell {
         };
         self.quit_asked.store(true, Ordering::SeqCst);
         self.door.show_main();
-        self.door.emit(crate::QUIT_ASK, quit_ask_payload(&job));
+        self.door.emit(crate::QUIT_ASK, &quit_ask_payload(&job));
         Ok(())
     }
 
@@ -614,13 +623,13 @@ fn control(core: &DesktopCore, command: ControlAction) -> Result<(), ShellError>
 pub(crate) fn forward(door: &dyn Door, event: &DesktopEvent) {
     let channel = event.channel();
     let making = Stopwatch::start();
-    let payload = event.payload();
+    let payload = event.payload_ref();
     let made = making.elapsed();
     match payload {
         Ok(payload) => {
             let bytes = timing_log::json_bytes(&payload);
             let sending = Stopwatch::start();
-            door.emit(channel, payload);
+            door.emit(channel, &payload);
             timing_log::event_sent(channel, made, &sending, bytes);
         }
         Err(error) => {
@@ -644,7 +653,9 @@ impl Bridge for Shell {
     }
 
     fn dashboard(&self) -> Result<DashboardView, ShellError> {
-        Ok(self.core()?.dashboard()?)
+        // one copy, for the page that asks once when it starts
+        let view = self.core()?.dashboard()?;
+        Ok(DashboardView::clone(&view))
     }
 
     fn telemetry_history(&self) -> Result<Value, ShellError> {
@@ -852,11 +863,14 @@ impl Bridge for Shell {
     /// attached yet, and an answer cannot be lost.
     fn app_ready(&self) -> Result<Option<ConnectionState>, ShellError> {
         self.watchdog.reported();
+        // a page that has painted holds what it read and heard before its listeners were attached,
+        // which may not be the newest: the next dashboard goes to it whatever it is
+        self.sent.forget();
         timing_log::page_painted(self.watchdog.since_built(Instant::now()));
         if self.quit_asked.swap(false, Ordering::SeqCst)
             && let Some(job) = self.owner.get().and_then(|core| core.setup_underway())
         {
-            self.door.emit(crate::QUIT_ASK, quit_ask_payload(&job));
+            self.door.emit(crate::QUIT_ASK, &quit_ask_payload(&job));
         }
         Ok(self.owner.get().and_then(|core| core.connection_known()))
     }

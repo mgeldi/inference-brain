@@ -223,7 +223,7 @@ fn serving_state_of(mailbox: &Mailbox, connection: &Mutex<Link>) -> ServingState
     match announced {
         None => ServingState::Unknown,
         Some(ConnectionState::Gone) if mailbox.latest().is_none() => ServingState::NotServing,
-        _ => ServingState::from_view(mailbox.latest().as_ref()),
+        _ => ServingState::from_view(mailbox.latest().as_deref()),
     }
 }
 
@@ -365,13 +365,13 @@ impl DesktopCore {
 
     /// The newest dashboard the poller published. Before the first poll answers, one read is made
     /// here, so the shell's first command has data or the reason there is none.
-    pub fn dashboard(&self) -> Result<DashboardView, DesktopError> {
+    pub fn dashboard(&self) -> Result<Arc<DashboardView>, DesktopError> {
         if let Some(view) = self.mailbox.latest() {
             return Ok(view);
         }
         let body = self.read_text(&dashboard_path(None))?;
-        let view = DashboardView::from_body(&body)?;
-        self.mailbox.publish(view.clone());
+        let view = Arc::new(DashboardView::from_body(&body)?);
+        self.mailbox.publish(Arc::clone(&view));
         Ok(view)
     }
 
@@ -875,7 +875,7 @@ impl DesktopCore {
     pub fn stop_kind(&self) -> StopKind {
         if self.attach_only {
             StopKind::LeavesDaemon
-        } else if stop_saves::stop_saves_state(self.mailbox.latest().as_ref()) {
+        } else if stop_saves::stop_saves_state(self.mailbox.latest().as_deref()) {
             StopKind::SavesMemory
         } else {
             StopKind::Plain
@@ -1015,7 +1015,7 @@ impl DesktopCore {
             return Err(blocked.into());
         }
         let jobs = self.service.snapshot().jobs;
-        if let Some(busy) = restart_guard::busy(self.mailbox.latest().as_ref(), &jobs) {
+        if let Some(busy) = restart_guard::busy(self.mailbox.latest().as_deref(), &jobs) {
             return Err(busy.into());
         }
         self.link.restart_door(&self.client)
@@ -1349,7 +1349,7 @@ mod serving_state_tests {
     use super::super::poller::{Link, Mailbox};
     use super::serving_state_of;
     use serde_json::json;
-    use std::sync::Mutex;
+    use std::sync::{Arc, Mutex};
 
     fn view(state: &str) -> DashboardView {
         DashboardView::from_json(&json!({
@@ -1397,7 +1397,7 @@ mod serving_state_tests {
     #[test]
     fn a_view_that_says_stopped_serves_no_model() {
         let mailbox = Mailbox::default();
-        mailbox.publish(view("stopped"));
+        mailbox.publish(Arc::new(view("stopped")));
         let connection = announced(ConnectionState::Connected);
         let state = serving_state_of(&mailbox, &connection);
         assert_eq!(state, ServingState::NotServing);
@@ -1407,7 +1407,7 @@ mod serving_state_tests {
     #[test]
     fn a_view_that_says_running_serves_a_model() {
         let mailbox = Mailbox::default();
-        mailbox.publish(view("running"));
+        mailbox.publish(Arc::new(view("running")));
         let connection = announced(ConnectionState::Connected);
         let state = serving_state_of(&mailbox, &connection);
         assert_eq!(state, ServingState::Serving);

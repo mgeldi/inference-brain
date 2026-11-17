@@ -78,7 +78,7 @@ impl RecordingSink {
         self.events()
             .into_iter()
             .filter_map(|event| match event {
-                DesktopEvent::Dashboard(view) => Some(*view),
+                DesktopEvent::Dashboard(view) => Some(DashboardView::clone(&view)),
                 _ => None,
             })
             .collect()

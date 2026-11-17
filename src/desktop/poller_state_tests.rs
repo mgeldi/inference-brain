@@ -4,6 +4,7 @@
 use super::dashboard::DashboardView;
 use super::events::WindowState;
 use super::poller::{Mailbox, Paces};
+use std::sync::Arc;
 use std::time::Duration;
 
 #[test]
@@ -43,8 +44,8 @@ fn the_pace_table_is_the_documented_one() {
 #[test]
 fn an_unread_snapshot_is_replaced_not_queued() {
     let mailbox = Mailbox::default();
-    mailbox.publish(view(1));
-    mailbox.publish(view(2));
+    mailbox.publish(Arc::new(view(1)));
+    mailbox.publish(Arc::new(view(2)));
     let newest = mailbox.latest().expect("a snapshot is there");
     assert_eq!(
         newest.models_revision(),

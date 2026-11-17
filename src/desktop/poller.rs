@@ -196,27 +196,29 @@ impl Link {
     }
 }
 
-/// The newest view, in one slot: a publish replaces what no one has read.
+/// The newest view, in one slot: a publish replaces what no one has read. The slot holds an
+/// `Arc`, so a reader (a command, the tray, a guard of a stop) takes the view by a pointer, never
+/// by a copy of a document that is as big as the catalog.
 #[derive(Default)]
 pub(crate) struct Mailbox {
-    slot: Mutex<Option<DashboardView>>,
+    slot: Mutex<Option<Arc<DashboardView>>>,
 }
 
 impl Mailbox {
     /// Puts `view` in the slot, dropping an unread one.
-    pub(crate) fn publish(&self, view: DashboardView) {
+    pub(crate) fn publish(&self, view: Arc<DashboardView>) {
         *self.slot.lock_recover() = Some(view);
     }
 
     /// The newest view, leaving it in the slot.
-    pub(crate) fn latest(&self) -> Option<DashboardView> {
+    pub(crate) fn latest(&self) -> Option<Arc<DashboardView>> {
         self.slot.lock_recover().clone()
     }
 
     /// The newest view, emptying the slot: what a shell takes when it wants the view once. The
     /// mailbox test is its user.
     #[cfg(test)]
-    pub(crate) fn take(&self) -> Option<DashboardView> {
+    pub(crate) fn take(&self) -> Option<Arc<DashboardView>> {
         self.slot.lock_recover().take()
     }
 }
@@ -435,8 +437,9 @@ impl Loop {
                 Ok(view) => view,
                 Err(words) => return self.failed(&words),
             };
-            match view.merged_with(self.mailbox.latest().as_ref()) {
+            match view.merged_with(self.mailbox.latest().as_deref()) {
                 Some(merged) => {
+                    let merged = Arc::new(merged);
                     return timing::time(Kind::Poller, "answer", || self.answered(&merged));
                 }
                 None => {
@@ -458,16 +461,17 @@ impl Loop {
         DashboardView::from_body(&body).map_err(|error| error.to_string())
     }
 
-    /// A dashboard answer: the publish, the connection, the notices, the ownership note.
-    fn answered(&mut self, merged: &DashboardView) {
+    /// A dashboard answer: the publish, the connection, the notices, the ownership note. The view
+    /// is made once and shared: the mailbox and the event hold the same `Arc`, and its status was
+    /// decoded when it was made.
+    fn answered(&mut self, merged: &Arc<DashboardView>) {
         self.revision = merged.models_revision();
         self.advertised = self.revision.is_some();
         // the fast pace re-sends nothing the daemon keeps a revision for: without one, every
         // poll would carry the whole model list, so a daemon that keeps none is polled normally
         self.live = merged.in_flight() && self.advertised;
-        self.mailbox.publish(merged.clone());
-        self.sink
-            .emit(DesktopEvent::Dashboard(Box::new(merged.clone())));
+        self.mailbox.publish(Arc::clone(merged));
+        self.sink.emit(DesktopEvent::Dashboard(Arc::clone(merged)));
         self.failures_end();
         self.gone = false;
         self.answered_once = true;
@@ -478,9 +482,9 @@ impl Loop {
         }
         if let Some(status) = merged.status() {
             if let Some(catalog) = &self.catalog {
-                catalog.status_seen(&status);
+                catalog.status_seen(status);
             }
-            self.detect_notices(&Some(status), None);
+            self.detect_notices(&Some(status.clone()), None);
         }
     }
 
@@ -538,7 +542,7 @@ impl Loop {
         let Some(status) = view.status() else { return };
         let mut daemon = self.daemon.lock_recover();
         if let Some(child) = daemon.as_mut() {
-            child.note_status(&status);
+            child.note_status(status);
         }
     }
 

@@ -10,9 +10,14 @@
 //!
 //! The sink is told about every poll that answered. The one-slot mailbox of AD-5 is the core's:
 //! a dashboard that arrives while a command has not read the last one replaces it there. Each
-//! poll is still one `emit`, and the Tauri shell forwards every one (a poll is at most four a
-//! second) without a queue of its own: the webview's store keeps the newest, so an unread
-//! snapshot is replaced in the page, never queued in Rust.
+//! poll is still one `emit` (a poll is at most four a second), without a queue of its own: the
+//! webview's store keeps the newest, so an unread snapshot is replaced in the page, never queued
+//! in Rust. Whether the shell then sends one is its own rule (`desktop/src-tauri/src/sent.rs`): a
+//! dashboard whose [`digest`](DesktopEvent::digest) is the one it sent last is not sent again.
+//!
+//! The dashboard is shared, not copied: the event holds the `Arc` of the view the mailbox holds,
+//! and [`DesktopEvent::payload_ref`] lends its document to the shell, which hands it to the toolkit
+//! as it stands.
 //!
 //! No secret is ever a field of these: the gateway token has its own door (`token`), and the
 //! types here are serializable for the webview, which is why `RevealedToken` is not.
@@ -20,7 +25,9 @@
 use crate::product::ProductSnapshot;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use std::borrow::Cow;
 use std::path::PathBuf;
+use std::sync::Arc;
 
 /// The shell's subscription: one call per event, on the thread that produced it.
 pub trait EventSink: Send + Sync {
@@ -37,8 +44,8 @@ pub trait EventSink: Send + Sync {
 #[derive(Clone, Debug)]
 pub enum DesktopEvent {
     /// The whole dashboard: the components the daemon serves, with an unchanged model list merged
-    /// back in, so every event carries the list.
-    Dashboard(Box<crate::desktop::dashboard::DashboardView>),
+    /// back in, so every event carries the list. The view is the one the mailbox holds.
+    Dashboard(Arc<crate::desktop::dashboard::DashboardView>),
     /// The product service's state: its jobs, the catalog, who owns the supervisor.
     Product(Box<ProductSnapshot>),
     /// Whether the daemon answers, stopped answering, or is gone.
@@ -73,12 +80,30 @@ impl DesktopEvent {
     /// The bare payload of the channel: the dashboard document, the product snapshot, the word of
     /// the connection, the two facts of the window, or the notice with its `kind`.
     pub fn payload(&self) -> Result<Value, serde_json::Error> {
+        self.payload_ref().map(Cow::into_owned)
+    }
+
+    /// [`payload`](Self::payload) without a copy where the event already holds it as a document:
+    /// the dashboard's is lent as it stands, and every other kind is written (they are small).
+    pub fn payload_ref(&self) -> Result<Cow<'_, Value>, serde_json::Error> {
+        Ok(match self {
+            Self::Dashboard(view) => Cow::Borrowed(view.document()),
+            Self::Product(snapshot) => Cow::Owned(serde_json::to_value(snapshot)?),
+            Self::Connection(state) => Cow::Owned(serde_json::to_value(state)?),
+            Self::Window(state) => Cow::Owned(serde_json::to_value(state)?),
+            Self::Notice(notice) => Cow::Owned(serde_json::to_value(notice)?),
+        })
+    }
+
+    /// A digest of the payload, for the kinds whose payload is big and recurs: the dashboard's is
+    /// the hash of the daemon's answer it was made of ([`DashboardView::digest`]). Two events with
+    /// the same digest carry the same payload; `None` says nothing, and the event is always sent.
+    ///
+    /// [`DashboardView::digest`]: crate::desktop::dashboard::DashboardView::digest
+    pub fn digest(&self) -> Option<u64> {
         match self {
-            Self::Dashboard(view) => serde_json::to_value(view),
-            Self::Product(snapshot) => serde_json::to_value(snapshot),
-            Self::Connection(state) => serde_json::to_value(state),
-            Self::Window(state) => serde_json::to_value(state),
-            Self::Notice(notice) => serde_json::to_value(notice),
+            Self::Dashboard(view) => view.digest(),
+            Self::Product(_) | Self::Connection(_) | Self::Window(_) | Self::Notice(_) => None,
         }
     }
 }

@@ -71,7 +71,7 @@ pub(crate) fn stop_saves_state(view: Option<&DashboardView>) -> bool {
         return false;
     };
     let serving = status.state == ProcessState::Running && !status.is_loading();
-    let Some(model) = status.model.filter(|_| serving) else {
+    let Some(model) = status.model.as_ref().filter(|_| serving) else {
         return false;
     };
     let Some(models) = view
@@ -83,7 +83,7 @@ pub(crate) fn stop_saves_state(view: Option<&DashboardView>) -> bool {
     models
         .models
         .iter()
-        .find(|row| row.key == model)
+        .find(|row| row.key == *model)
         .is_some_and(row_can_save)
 }
 

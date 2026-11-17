@@ -153,7 +153,7 @@ impl<R: Runtime> Door for WindowDoor<R> {
         }
     }
 
-    fn emit(&self, channel: &str, payload: Value) {
+    fn emit(&self, channel: &str, payload: &Value) {
         let Some(app) = self.app.get() else {
             return;
         };
@@ -164,7 +164,7 @@ impl<R: Runtime> Door for WindowDoor<R> {
     fn emit_quit_progress(&self, elapsed_s: u64, saves_state: bool) {
         self.emit(
             QUIT_PROGRESS,
-            json!({ "elapsed_s": elapsed_s, "saves_state": saves_state }),
+            &json!({ "elapsed_s": elapsed_s, "saves_state": saves_state }),
         );
     }
 

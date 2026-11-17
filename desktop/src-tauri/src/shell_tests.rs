@@ -98,7 +98,7 @@ fn every_event_of_the_core_goes_out_on_its_own_channel_with_its_own_payload() {
     let (door, seen) = DoorLog::new("main");
     let shell = shell_over(&door, None);
     let events = vec![
-        DesktopEvent::Dashboard(Box::new(dashboard())),
+        DesktopEvent::Dashboard(Arc::new(dashboard())),
         DesktopEvent::Product(Box::new(snapshot())),
         DesktopEvent::Connection(ConnectionState::Lost),
         DesktopEvent::Window(WindowState {

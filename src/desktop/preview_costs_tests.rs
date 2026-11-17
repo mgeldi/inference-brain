@@ -61,7 +61,7 @@ const WHOLE_MIB: u64 = SHARED_MIB + LAYER_DENSE_MIB + LAYER_EXPERT_MIB;
 /// One fixture model: `dense` has no routed experts and no draft head, `moe` has both, and `hybrid`
 /// is the `moe` file whose layers attend every fourth.
 #[derive(Clone, Copy, PartialEq, Eq)]
-enum Model {
+pub(super) enum Model {
     Dense,
     Moe,
     Hybrid,
@@ -226,13 +226,13 @@ hint = "test"
 args = ["-ot", "FFN_UP=CPU"]
 "#;
 
-struct Case {
+pub(super) struct Case {
     _dir: TempDir,
-    source: PreviewSource,
+    pub(super) source: PreviewSource,
 }
 
 impl Case {
-    fn new() -> Self {
+    pub(super) fn new() -> Self {
         let dir = TempDir::new("desktop-preview-costs");
         let text = CATALOG
             .replace("@MODELS@", &toml_path(&dir.join("models")))
@@ -267,8 +267,14 @@ impl Case {
         profile_costs(&self.source, model, candidates)
     }
 
+    /// Writes the fixture file of `model` over `models/<name>`: the rows that name that file price
+    /// another file from now on.
+    pub(super) fn overwrite(&self, name: &str, model: Model) {
+        self._dir.write(format!("models/{name}"), artifact(model));
+    }
+
     /// The same candidates, expected to answer.
-    fn priced(&self, model: &str, candidates: &[CostCandidate]) -> CostPreview {
+    pub(super) fn priced(&self, model: &str, candidates: &[CostCandidate]) -> CostPreview {
         self.costs(model, candidates)
             .unwrap_or_else(|error| panic!("the costs of {model} answer: {error}"))
     }
@@ -283,7 +289,7 @@ impl Case {
 }
 
 /// One candidate, with the knob edits that spell the option out.
-fn candidate(id: &str, edits: &[(&str, &str)]) -> CostCandidate {
+pub(super) fn candidate(id: &str, edits: &[(&str, &str)]) -> CostCandidate {
     CostCandidate {
         id: id.to_owned(),
         edits: edits
@@ -297,7 +303,7 @@ fn candidate(id: &str, edits: &[(&str, &str)]) -> CostCandidate {
 }
 
 /// The cache-precision options of the Expert row.
-fn kv_candidates() -> Vec<CostCandidate> {
+pub(super) fn kv_candidates() -> Vec<CostCandidate> {
     [
         ("kv:f16", "f16"),
         ("kv:q8_0", "q8_0"),
@@ -310,7 +316,7 @@ fn kv_candidates() -> Vec<CostCandidate> {
 }
 
 /// The placement options of the Expert row, at the compact cache that fits.
-fn placement_candidates() -> Vec<CostCandidate> {
+pub(super) fn placement_candidates() -> Vec<CostCandidate> {
     vec![
         candidate(
             "place:fit",

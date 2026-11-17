@@ -973,7 +973,7 @@ What is timed, each under a name:
 | `kind` | `name` | What the time is |
 | --- | --- | --- |
 | `command` | the command (`dashboard`, `engine_facts`, ...) | the call on the pool for blocking work, from its start to its answer. The name is the `async fn` the wrapper is written in (`commands::core::blocking` reads it from the closure's type name; `commands/timing_tests.rs` walks the whole table and fails on a name that is not a command) |
-| `event` | the channel (`ib://dashboard`, `ib://product`, ...) | making the payload and handing it to the toolkit, with the payload's size in bytes as JSON beside it |
+| `event` | the channel (`ib://dashboard`, `ib://product`, ...) | making the payload and handing it to the toolkit, with the payload's size in bytes as JSON beside it. `ib://dashboard-held-back` is a count and no time: the polls whose dashboard was not sent because the window holds that document (`desktop/src-tauri/src/sent.rs`) |
 | `payload` | the channel | the part of an event that makes the payload |
 | `poller` | `fetch`, `answer`, `poll`, `revive`, `product`, `tray`, `turn` | `fetch`: the read of the dashboard, which waits for the daemon; `answer`: what is done with it (the merge, the mailbox, the event, the tray, the notices); `poll`: both and the merge between them; `revive` and `product`: the two other parts of a turn; `tray`: the redraw of the tray after a dashboard (inside `answer`); `turn`: all of it, without the sleep |
 | `window` | `page_paint` | from the build of a page, in the shell, to the page's own report that it painted (`app_ready`): a webview process, the page's load and its first four commands |
@@ -1019,6 +1019,17 @@ on a private socket and a copy of the catalog: start `ib daemon` with `INFERENCE
 `INFERENCE_BRAIN_LOG_DIR` and the cache directories of the run's own, and loop `ib status` until it
 answers. `time` of the loop is the figure; a model file's cache can be dropped without privileges
 with `dd if=FILE iflag=nocache count=0`.
+
+What a window costs on one machine, to compare a change with (2026-11-17, Linux, Ryzen 7 9800X3D, the
+built window on Xvfb with WebKitGTK, a scratch daemon on a copy of a 70-model catalog, nothing loaded,
+load average 1.5 to 2): a poll's own work (`turn`, without the daemon's answer) 3.0 ms median; the
+dashboard event 178 KB once a second, 0.2 ms to hand over (98 % of it is the model list; the rest moves
+every poll: the daemon's clock and counters, the card's power, clock and energy, the host's memory and
+power, the hibernation's idle time); the product event 373 KB, sent on a change of the service only;
+`gateway`, `role_usage`, `energy_history` 0.1 to 0.2 ms; `engine_facts` 3 ms, 46 ms on its first read;
+`profile_costs` 27 ms on the page's own list of options; the core's start on the main thread 44 ms
+(`prepare` 31 of which the hardware inventory 30, `attach` 8, `look` 6) beside a daemon that answers,
+the first page painted 220 ms after the process began.
 
 The probes are for reading, not for a gate: no test asserts a duration (style rule 15), only that
 every name is there and that a line has the words above.
