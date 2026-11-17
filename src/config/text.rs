@@ -24,9 +24,29 @@ pub(crate) fn model_rows(root: &dyn TableLike) -> Vec<&dyn TableLike> {
     }
 }
 
+/// How many render checks were made of each catalog text, by the first line of the text
+/// (`testkit::first_line`): this function, which parses the text, and the check of a text that is
+/// parsed already (`profile_edit::PreparedText`). For the tests that pin "once" for a list of edits.
+#[cfg(test)]
+static RENDER_CHECKS: crate::testkit::Tally = crate::testkit::Tally::new();
+
+/// Notes one render check of `text` (test builds).
+#[cfg(test)]
+pub(crate) fn note_render_check(text: &str) {
+    RENDER_CHECKS.note(crate::testkit::first_line(text));
+}
+
+/// How many render checks were made of the text named `name` (test builds).
+#[cfg(test)]
+pub(crate) fn render_checks_of(name: &str) -> usize {
+    RENDER_CHECKS.count(name)
+}
+
 /// Whether the document of `text`, rendered and given back its byte order mark and line endings,
 /// is `text` byte for byte. `Err` for a text that is not TOML.
 pub(crate) fn survives_a_render(text: &str) -> Result<bool, TomlError> {
+    #[cfg(test)]
+    note_render_check(text);
     let rendered = text.parse::<DocumentMut>()?.to_string();
     Ok(restore_framing(text, &rendered) == text)
 }

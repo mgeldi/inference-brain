@@ -203,6 +203,10 @@ the graphics card and the system memory, beside what other programs use. Its ver
 | Larger than the graphics card | The engine moves the rest to system memory. It runs, slower. |
 | Does not fit | … too much. |
 
+The card follows the memory slider a moment after the last key press or drag, not at every step; until
+then its figures are for the memory before, and the bar's buttons (**Apply and restart**, **Save**) wait for
+them.
+
 Under "Ways out" the card offers fixes, such as "Memory to …" (a smaller memory that fits) or
 "Move the rest to system memory". The estimate is worked out from the file size, the settings and
 the memory this PC reports; it stays an estimate until the model has run.

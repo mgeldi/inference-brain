@@ -140,11 +140,51 @@ async function tick(page: Page, change: Change, count = 5): Promise<Renders> {
   );
 }
 
+/**
+ * Waits until the page has stopped drawing: a screen reads what it shows one answer after another
+ * (the model page its preview, then the prices of its options, its facts and its recipe), and an
+ * answer that is drawn while a spec records is a render that no tick made. The page is quiet when
+ * its commits have not grown for three looks in a row.
+ */
+async function quiet(page: Page): Promise<void> {
+  const state = (): Promise<number> =>
+    page.evaluate(() => {
+      const renders = Reflect.get(window, '__renders') as { recording: boolean; components: number; commits: number };
+      return renders.commits;
+    });
+  await page.evaluate(() => {
+    const renders = Reflect.get(window, '__renders') as { recording: boolean; components: number; commits: number };
+    renders.commits = 0;
+    renders.recording = true;
+  });
+  let last = -1;
+  let still = 0;
+  await expect
+    .poll(
+      async () => {
+        const commits = await state();
+        still = commits === last ? still + 1 : 0;
+        last = commits;
+        return still;
+      },
+      { intervals: [100], timeout: 15_000 },
+    )
+    .toBeGreaterThanOrEqual(3);
+  await page.evaluate(() => {
+    const renders = Reflect.get(window, '__renders') as { recording: boolean; components: number; commits: number };
+    renders.recording = false;
+    renders.components = 0;
+    renders.commits = 0;
+  });
+}
+
 async function open(page: Page, scenario: string, route: string, mode: 'simple' | 'expert' = 'expert'): Promise<void> {
   await counting(page);
   await page.goto(`/?scenario=${scenario}&theme=dark&lang=en&mode=${mode}#${route}`);
   await ready(page);
-  await page.waitForTimeout(600);
+  // the estimate of a model page says when it has answered
+  if (route.startsWith('/models/')) await expect(page.locator('[aria-labelledby="md-rail-title"]')).toHaveAttribute('aria-busy', 'false');
+  await quiet(page);
 }
 
 /** What a screen that shows none of the board's figures may render for a tick of the GPU: the meter of the sidebar, and no more. */

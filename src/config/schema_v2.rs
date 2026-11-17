@@ -9,9 +9,11 @@
 //! `backend_kind`, `args`, `mmproj`, the `kv` label, `context`); the profile adds to them.
 //!
 //! `ModelConfig.context` stays the number a v1 row would carry, worked out from the typed fields
-//! by `row_context`, which also refuses what the row's backend cannot do. The version is read
-//! first and on its own (`check_version`), so a newer file is refused by its number whatever else
-//! it holds. Nothing here renders arguments: the adapters read the profile later.
+//! by `row_context`, which also refuses what the row's backend cannot do. The version is checked
+//! before any other refusal, so a newer file is refused by its number whatever else it holds: a text
+//! that reads strictly states it (`read_raw`), and the version of a text the strict read refuses is
+//! read on its own (`check_version`) before that refusal is reported. Nothing here renders
+//! arguments: the adapters read the profile later.
 
 use std::fmt;
 
@@ -31,7 +33,20 @@ pub(crate) const SCHEMA: u32 = 2;
 /// not know: `parse_config` asks it of a text the strict parse refuses, and the user catalog asks
 /// it first.
 pub(super) fn check_version(input: &str) -> Result<(), ConfigError> {
+    #[cfg(test)]
+    PROBES.note(crate::testkit::first_line(input));
     check_schema(toml::from_str::<SchemaProbe>(input)?.schema)
+}
+
+/// How many times each catalog text was read for its version alone, by the first line of the text
+/// (`testkit::first_line`), for the tests that pin that a text which reads strictly is not.
+#[cfg(test)]
+static PROBES: crate::testkit::Tally = crate::testkit::Tally::new();
+
+/// How many times a text named `name` was read for its version alone (test builds).
+#[cfg(test)]
+pub(super) fn probes_of(name: &str) -> usize {
+    PROBES.count(name)
 }
 
 /// The catalog text read strictly. A file refused by its version is refused by its number,

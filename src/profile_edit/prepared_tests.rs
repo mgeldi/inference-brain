@@ -515,6 +515,45 @@ fn a_list_of_candidates_parses_the_document_once_and_each_candidate_once() {
 }
 
 #[test]
+fn candidates_make_the_editable_document_and_the_render_check_once_between_them() {
+    let tag = "# editable document and render check, once";
+    let shared = prepare(&catalog(tag));
+    shared.warm();
+    let list: Vec<Case> = cases()
+        .into_iter()
+        .filter(|case| {
+            ["memory", "preset", "thinking", "rope:"]
+                .iter()
+                .any(|name| case.name.starts_with(name))
+        })
+        .collect();
+    assert_eq!(list.len(), 4, "the cases this test asks for");
+    assert_eq!(
+        (
+            PreparedText::editables_of(tag),
+            crate::config::text::render_checks_of(tag)
+        ),
+        (1, 1),
+        "warming makes both"
+    );
+
+    for case in &list {
+        made(&shared, case).expect("the edit applies");
+    }
+
+    assert_eq!(
+        PreparedText::editables_of(tag),
+        1,
+        "a candidate clones the document that was made, it does not make another"
+    );
+    assert_eq!(
+        crate::config::text::render_checks_of(tag),
+        1,
+        "the file is rendered once, not once per candidate (`survives_a_render` of the text parses it again)"
+    );
+}
+
+#[test]
 fn a_switch_that_needs_its_second_spelling_still_parses_the_document_once() {
     let tag = "# second spelling, parsed once";
     let shared = prepare(&catalog(tag));

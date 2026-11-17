@@ -245,8 +245,15 @@ each run natively on Windows (RTX 5090, 2026-11-15). llama.cpp `b12359` decoded 
   `models_revision`, which is 98 % of it: a daemon with 70 models sent 178.7 KB once a second and now sends 5.1 KB
   (the whole document goes with the first poll, with a new revision and after a page reports it painted; a page
   that holds no list for the revision of an event reads the whole document by command and applies nothing
-  half). The revision covers every field of a model row and of the list (a test walks them), and now the
-  reserve notice of a verdict as well. The daemon's `/dashboard` and its documented shape are unchanged.
+  half). The revision covers every field of a model row and of the list but `fit_machine` (a test walks them),
+  and now the reserve notice of a verdict as well; `fit_machine` is outside it on purpose, because it moves with
+  every MiB of free memory and is served beside `gpu` at every poll, and the host's free commit of a
+  `commit_tight` row counts in whole GiB, the figure a row words (a count to the MiB would send the list at
+  every poll of a Windows host with a tight row). The list the page completes an event with is the one the
+  shell served, so a verdict carried through a model's load ends with the load. The 178.7 to 5.1 KB was
+  measured on Linux, on an idle daemon. Windows: the shell's and the revision's code is platform neutral and
+  compiled for `x86_64-pc-windows-gnu`, tests included, and not run there; the window (WebView2) was not run.
+  The daemon's `/dashboard` and its documented shape are unchanged.
 - The window renders what a live daemon moves, and not more. The store's sharing of unchanged parts held for
   the fixtures and not for a daemon: the daemon rebuilds `status.hibernation.idle_ms` from its clock at every
   read, so `status` was a new object at every poll and every screen that reads it (Models, Roles, Engines, the
@@ -255,8 +262,15 @@ each run natively on Windows (RTX 5090, 2026-11-15). llama.cpp `b12359` decoded 
   counter, the host's CPU power). Replayed from a real daemon's documents at 70 models, per poll: Models 1,024
   components and 5.6 ms of script before, 20 and 1.4 ms after (the sidebar meter, which shows the host's
   memory). The model page reads that memory where it is drawn (the memory panel's bar and verdict): a poll
-  draws 22 components there on both tabs (318 on the simple tab and 789 on the expert tab before), and an
-  arriving estimate draws the sections that show its figures, not the page.
+  draws 22 components there on both tabs (318 on the simple tab and 789 on the expert tab before) on an idle
+  daemon, and a poll that moves the card's own memory in use still draws the page; an arriving estimate
+  draws the sections that show its figures, not the page.
+- A step of the model page's memory slider draws what shows the memory, not the page: 653 components on the
+  simple tab and 1,563 on the expert tab before, 181 and 207 after (3.4 and 6.2 ms of script a step before,
+  1.4 to 1.6 and 1.6 to 1.7 ms after). A key no longer asks for an estimate of its own: the memory panel
+  follows the slider 150 ms after the last key, as it does after a drag, and **Apply and restart** and **Save**
+  wait for it (during a drag's rest they were enabled on the figures of the memory before). "Memory to …", the way out of a card that is too small,
+  goes with the first step and is searched for again when the memory has rested.
 - `useSharedState` recomputes when its selector changes, not only when the store does, and the Energy page
   renders again at the end of its period and at midnight, where "Next", "Today" and the last date of a range
   change (nothing ticks it any more).

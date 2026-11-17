@@ -149,6 +149,21 @@ test.describe('the period picker', () => {
     await expect(chart(page).getByRole('heading', { name: 'By day' })).toBeVisible();
   });
 
+  test('moves the last date a custom range may name at midnight, by itself: a period that is over is not read again, so only the clock renders the page then (`clock.ts`)', async ({ page }) => {
+    // Ten minutes before midnight, on a clock the test runs.
+    await page.clock.install({ time: new Date(2026, 10, 17, 23, 50) });
+    await open(page, 'scenario=ready');
+    await kind(page, 'Custom').click();
+    await fromField(page).fill('2026-11-01');
+    await toField(page).fill('2026-11-10');
+    await expect(toField(page)).toHaveAttribute('max', '2026-11-17');
+
+    await page.clock.runFor(20 * 60_000);
+
+    await expect(toField(page)).toHaveAttribute('max', '2026-11-18');
+    await expect(fromField(page)).toHaveAttribute('max', '2026-11-18');
+  });
+
   test('‹ and › step by the kind and "This month" comes back; › stops at the present', async ({ page }) => {
     await open(page, 'scenario=ready');
     const thisMonth = await label(page).innerText();

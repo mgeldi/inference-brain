@@ -98,6 +98,47 @@ fn every_part_of_a_fit_the_wire_has_moves_the_generation_when_it_changes() {
     }
 }
 
+/// `full()` with the host's free commit at `free_mib`.
+fn with_free_commit(free_mib: u64) -> FitDto {
+    FitDto {
+        commit_tight: Some(FitCommitDto {
+            needs_mib: 10_000,
+            free_mib,
+        }),
+        ..full()
+    }
+}
+
+#[test]
+fn the_free_commit_moves_the_generation_by_the_whole_gigabyte_a_client_words() {
+    // The host's free commit moves with every allocation it makes: a pass that sees 7 GiB and a
+    // few MiB, then a few MiB more, then less, says the same words ("Windows can provide 7 GB").
+    for (before, after) in [(7_200, 7_201), (7_168, 8_191), (8_191, 7_168)] {
+        let (first, second) = generation_after(with_free_commit(before), with_free_commit(after));
+        assert_eq!(
+            second, first,
+            "{before} MiB and {after} MiB free are the same words, so the same list"
+        );
+    }
+    // A whole GiB more or less is another word, up or down.
+    for (before, after) in [(7_168, 8_192), (8_192, 7_191), (1_023, 1_024)] {
+        let (first, second) = generation_after(with_free_commit(before), with_free_commit(after));
+        assert_eq!(
+            second,
+            first + 1,
+            "{before} MiB and {after} MiB free are different words"
+        );
+    }
+    // What the launch charges stands in the words as well, to the MiB: it moves with the launch.
+    let mut needs_more = with_free_commit(7_200);
+    needs_more.commit_tight = needs_more.commit_tight.map(|tight| FitCommitDto {
+        needs_mib: tight.needs_mib + 1,
+        ..tight
+    });
+    let (first, second) = generation_after(with_free_commit(7_200), needs_more);
+    assert_eq!(second, first + 1, "the need is not rounded");
+}
+
 #[test]
 fn every_part_of_a_split_moves_the_generation_when_it_changes() {
     let split = serde_json::to_value(full().split).expect("a split is JSON");

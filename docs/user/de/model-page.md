@@ -222,6 +222,10 @@ und den Arbeitsspeicher füllen, neben dem, was andere Programme belegen. Ihr Ur
 | Größer als die Grafikkarte | Die Engine legt den Rest in den Arbeitsspeicher. Es läuft, langsamer. |
 | Passt nicht | … zu viel. |
 
+Die Karte folgt dem Regler für das Gedächtnis einen Moment nach dem letzten Tastendruck oder Ziehen,
+nicht bei jedem Schritt; bis dahin gelten ihre Zahlen für das Gedächtnis davor, und die Schaltflächen der
+Leiste („Übernehmen und neu starten“, „Speichern“) warten darauf.
+
 Unter „Auswege“ bietet die Karte Lösungen an, etwa „Gedächtnis auf …“ (ein kleineres Gedächtnis, das
 passt) oder „Rest in den Arbeitsspeicher“. Die Schätzung beruht auf der Dateigröße, den Einstellungen
 und dem Speicher, den der PC meldet; sie bleibt eine Schätzung, bis das Modell gelaufen ist.

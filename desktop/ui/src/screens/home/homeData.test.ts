@@ -64,7 +64,7 @@ describe('the GPU memory of the scenarios', () => {
     // the daemon attributes the rise of the launch's load, and the model's part is that figure.
     const { dashboard } = await loadScenario('ready');
     const base = dashboard ?? failure();
-    const gpu = { ...(base.gpu ?? failure()), model_memory_mib: null, model_rss_mib: null, model_share_mib: 15_000, model_share_source: 'load_rise' as const };
+    const gpu = { ...(base.gpu ?? failure()), model_memory_mib: null, model_rss_mib: null, model_share_mib: 15_000 };
     const memory = gpuMemoryOf({ ...base, gpu });
     expect(memory).toMatchObject({ usedMib: 17408, modelMib: 15_000, modelUnknown: false, othersMib: 2408 });
     // A share past the use is clamped to it: the parts never add up to more than the head figure.

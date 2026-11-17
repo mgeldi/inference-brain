@@ -287,7 +287,8 @@ export function useModelDetail(row: ModelRow, options: DetailOptions = {}): Mode
   const costs = useOptionCosts(key, candidates, refreshKey, api.costs !== undefined);
   const memoryFix = useMemoryFix({
     modelKey: key,
-    nofit: !asking && rail?.verdict.kind === 'nofit',
+    // The verdict in view is for earlier edits until the estimate of these has come (the wait of the debounce too): no way out is offered from it.
+    nofit: !pending && rail?.verdict.kind === 'nofit',
     context: shownContext,
     stops,
     // What is staged besides the memory: the memory's own edits (the rope fields, the cache window) are the fix's to make.

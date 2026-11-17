@@ -123,6 +123,38 @@ describe('the store applies an event without its list to the list it holds', () 
   });
 });
 
+describe('a verdict carried through a load', () => {
+  /** The `ready` scenario's list as the daemon serves it while a model loads: no row judged, the next revision. */
+  const loadingOf = (dashboard: Dashboard): Dashboard => ({
+    ...later(dashboard),
+    models_revision: (dashboard.models_revision ?? 0) + 1,
+    status: { ...dashboard.status, transition: dashboard.status.transition === null ? null : { ...dashboard.status.transition, phase: 'loading' } },
+    models: { ...dashboard.models, models: dashboard.models.models.map((row) => ({ ...row, fit: null })) },
+  });
+  /** The verdict the card of the scenario's judged row shows. */
+  const verdictOf = (state: AppState): string | undefined => state.dashboard?.models.models.find((row) => row.key === 'aster-35b-a3b')?.fit?.verdict;
+
+  it('stays on the cards while the load goes on, and ends with the load for an event that carries no list', async () => {
+    const dashboard = await dashboardOf();
+    const loading = loadingOf(dashboard);
+
+    const first = reduce(INITIAL_STATE, { kind: 'dashboard', dashboard });
+    const during = reduce(first, { kind: 'dashboard', dashboard: loading });
+    expect(verdictOf(first)).toBe('gpu');
+    expect(verdictOf(during), 'the card keeps the verdict it had').toBe('gpu');
+
+    const still = reduce(during, { kind: 'dashboard', dashboard: without(later(loading, 1000)) });
+    expect(verdictOf(still), 'an event without a list in the load holds it as well').toBe('gpu');
+
+    // the load ends and the board stays unread: the list is the same revision, so no list travels
+    const ended = without(later(loading, 2000), { status: dashboard.status });
+    expect(needsTheWholeDashboard(still, { kind: 'dashboard', dashboard: ended })).toBe(false);
+    const after = reduce(still, { kind: 'dashboard', dashboard: ended });
+    expect(after.dashboard?.models, 'the list is the one the daemon served').toEqual(loading.models);
+    expect(after.dashboard?.models.models.every((row) => row.fit === null)).toBe(true);
+  });
+});
+
 /** A store over the fixture whose `dashboard()` answers as `answer` says. */
 async function storeAsking(answer: () => Promise<Dashboard>, initial: AppState = INITIAL_STATE) {
   const api = await createFixtureApi(parseFixtureOptions('?scenario=ready'));

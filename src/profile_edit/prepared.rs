@@ -35,6 +35,11 @@ use crate::launch::lift::ProfileWrite;
 #[cfg(test)]
 static PARSES: crate::testkit::Tally = crate::testkit::Tally::new();
 
+/// How many times each catalog text's editable document was made here, by the first line of the
+/// text (`testkit::first_line`), for the tests that pin "once".
+#[cfg(test)]
+static EDITABLES: crate::testkit::Tally = crate::testkit::Tally::new();
+
 /// A catalog text and its document, parsed once.
 pub(crate) struct PreparedText {
     /// The text with the spans of its values: what the replacement in place reads.
@@ -81,14 +86,26 @@ impl PreparedText {
     }
 
     fn editable(&self) -> &DocumentMut {
-        self.editable
-            .get_or_init(|| self.document.clone().into_mut())
+        self.editable.get_or_init(|| self.make_editable())
+    }
+
+    /// The editable document, made from the parsed one without reading the text again: what every
+    /// candidate clones, made once per text.
+    fn make_editable(&self) -> DocumentMut {
+        #[cfg(test)]
+        EDITABLES.note(crate::testkit::first_line(self.original()));
+        self.document.clone().into_mut()
     }
 
     fn survives_a_render(&self) -> bool {
-        *self.survives.get_or_init(|| {
-            restore_framing(self.original(), &self.editable().to_string()) == self.original()
-        })
+        *self.survives.get_or_init(|| self.check_render())
+    }
+
+    /// The render check of the editable document: made once per text.
+    fn check_render(&self) -> bool {
+        #[cfg(test)]
+        crate::config::text::note_render_check(self.original());
+        restore_framing(self.original(), &self.editable().to_string()) == self.original()
     }
 
     /// The text with `edit` applied to its row and nothing else changed.
@@ -168,6 +185,12 @@ impl PreparedText {
     #[cfg(test)]
     pub(crate) fn parses_of(name: &str) -> usize {
         PARSES.count(name)
+    }
+
+    /// How many times the editable document of a text named `name` was made here (test builds).
+    #[cfg(test)]
+    pub(crate) fn editables_of(name: &str) -> usize {
+        EDITABLES.count(name)
     }
 }
 

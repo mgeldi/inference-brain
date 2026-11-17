@@ -68,6 +68,13 @@ export interface Announcement {
 
 export interface AppState {
   readonly dashboard: Dashboard | null;
+  /**
+   * The dashboard as the shell served it: `dashboard` before a verdict carried through a model's load
+   * was put back on its rows (`steadyFit.ts`), and the same object when none was. An event without
+   * its model list is completed with the list of this one, so that a carried verdict ends with the
+   * load and does not outlive it.
+   */
+  readonly served: Dashboard | null;
   readonly product: ProductSnapshot | null;
   readonly connection: Connection;
   readonly window: WindowState;
@@ -129,6 +136,7 @@ export const DEFAULT_PREFS: UiPrefs = {
 
 export const INITIAL_STATE: AppState = {
   dashboard: null,
+  served: null,
   product: null,
   connection: 'unknown',
   window: { visible: true, focused: true },
@@ -288,9 +296,13 @@ function say(state: AppState, politeness: 'polite' | 'assertive', text: string):
 function heardDashboard(state: AppState, arrived: Dashboard): AppState {
   // A row served without a verdict for a moment (a model loading) keeps its last one.
   const loading = LOADING.includes(liveStateOf({ connection: state.connection, dashboard: arrived, product: state.product }).kind);
-  const dashboard = shared(state.dashboard, withSteadyFits(arrived, state.dashboard, loading));
+  const steadied = withSteadyFits(arrived, state.dashboard, loading);
+  const dashboard = shared(state.dashboard, steadied);
+  // Without a carried verdict what is shown is what was served; the served list is kept apart only while it differs.
+  const served = steadied === arrived ? dashboard : shared(state.served, arrived);
   const connection = state.connection === 'unknown' ? 'connected' : state.connection;
-  return dashboard === state.dashboard && connection === state.connection ? state : { ...state, dashboard, connection };
+  if (dashboard === state.dashboard && served === state.served && connection === state.connection) return state;
+  return { ...state, dashboard, served, connection };
 }
 
 /** The state after `action`. Pure: the same state and action are always the same result. */
@@ -299,9 +311,9 @@ export function reduce(state: AppState, action: Action): AppState {
     case 'dashboard': {
       // An older sample that arrives late is dropped; the newest one is all the page keeps.
       if (!isNewer(action.dashboard, state.dashboard)) return state;
-      // An event without its model list holds the list the page has. One that names a list the page
-      // does not hold is not applied: `createStore` asks for the whole document, which is.
-      const whole = completed(state.dashboard, action.dashboard);
+      // An event without its model list holds the list the page was served. One that names a list the
+      // page does not hold is not applied: `createStore` asks for the whole document, which is.
+      const whole = completed(state.served, action.dashboard);
       return whole === null ? state : heardDashboard(state, whole);
     }
     case 'product':
@@ -359,7 +371,7 @@ export function reduce(state: AppState, action: Action): AppState {
  * carried the list, or could not read it). The page then asks the shell for the whole document.
  */
 export function needsTheWholeDashboard(state: AppState, action: Action): boolean {
-  return action.kind === 'dashboard' && isNewer(action.dashboard, state.dashboard) && completed(state.dashboard, action.dashboard) === null;
+  return action.kind === 'dashboard' && isNewer(action.dashboard, state.dashboard) && completed(state.served, action.dashboard) === null;
 }
 
 export interface AppStore {

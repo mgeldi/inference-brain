@@ -11,6 +11,7 @@
 use super::preview::{MachineMemory, PreviewSource, profile_preview};
 use super::preview_costs::{CostCandidate, profile_costs};
 use super::preview_costs_tests::candidate;
+use crate::config::text::render_checks_of;
 use crate::host_config::ParsedCatalog;
 use crate::profile_edit::{KnobEdit, PreparedText};
 use crate::testkit::{TempDir, toml_path};
@@ -122,6 +123,23 @@ fn a_list_of_options_parses_the_document_once_whatever_its_length() {
             "{count} options: one parse of the editable document for the whole call"
         );
     }
+}
+
+#[test]
+fn a_list_of_options_makes_the_editable_document_and_the_render_check_once_whatever_its_length() {
+    let fixture = Fixture::new("# a list of options, one editable document and one render check");
+    let before = |tag: &str| (PreparedText::editables_of(tag), render_checks_of(tag));
+    let list = options(17);
+    let start = before(fixture.tag);
+
+    profile_costs(&fixture.source, "alpha", &list).expect("the list is priced");
+
+    let end = before(fixture.tag);
+    assert_eq!(
+        (end.0 - start.0, end.1 - start.1),
+        (1, 1),
+        "17 options clone the one document and check the one render, as one option does"
+    );
 }
 
 #[test]

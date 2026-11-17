@@ -154,8 +154,9 @@ whenever the list a client would be sent differs from the one it holds, a row's
 not move with the card's figures, which change with every MiB of free memory.
 Those stand in the `fit_machine` part beside `gpu`, outside the list: it is
 served whole by every poll, whether the list is or not, so a client that holds
-the list reads the card as it stands now. Other query keys are ignored, and no
-other route but `/energy/history` reads a query string.
+the list reads the card as it stands now. The free commit of a `commit_tight` row moves the
+revision only by whole GiB ([the machine of the list](#the-machine-of-the-list)). Other query
+keys are ignored, and no other route but `/energy/history` reads a query string.
 
 ### Request history header
 
@@ -909,7 +910,11 @@ has a fixed size and Windows cannot enlarge it. The field is absent on every oth
 whose page file Windows manages or whose setting cannot be read, on a host that reports no commit
 (Linux), where the commit suffices and
 where RAM or VRAM already make the row `does_not_fit`. A client words it as the pair caution
-`commit_tight` is worded, in whole GB, the need rounded up and the free part rounded down.
+`commit_tight` is worded, in whole GB, the need rounded up and the free part rounded down. The
+revision counts the free part in the same whole GiB, rounded down: the host's free commit moves with every
+allocation, and a revision that followed it to the MiB would send the whole list at every poll of a Windows
+host with a tight row. A client that holds the list therefore reads a `free_mib` that is up to 1 GiB older
+than the host's, and never one that words differently.
 
 A placed Pack row that states a `--vram-reserve-mib` below the floor the setup writes for the card (the
 larger of 1024 MiB and a sixteenth of it) carries `fit.reserve_short`, `{"stated_mib": N, "floor_mib": M}`,

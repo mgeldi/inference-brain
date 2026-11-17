@@ -23,7 +23,9 @@
 //! added to the cache's revision. The card's figures (`fit_machine`) are not counted: they move
 //! with every MiB of free memory, and a list re-sent for each would be sent on every poll. They
 //! stand beside `gpu` in the dashboard, outside the list a client holds back, so a poll that
-//! answers `unchanged` for the list still carries the card as it is now.
+//! answers `unchanged` for the list still carries the card as it is now. The free commit of a
+//! `commit_tight` row is the same kind of figure, the host's own of this second, and it is counted
+//! the way a client words it: in whole GiB, rounded down ([`worded`]).
 //!
 //! The rows of the cached list keep `fit: null`: the supervisor's own listing, the public
 //! inference port's rows (the allow-list of `protocol::routing::PublicModelRow`) and the
@@ -31,7 +33,26 @@
 
 use super::snapshot::PublishedSnapshot;
 use crate::launcher::fit::{fit_machine, row_fit, row_memory};
-use crate::protocol::models::{FitDto, ModelRowDto};
+use crate::protocol::models::{FitCommitDto, FitDto, ModelRowDto};
+
+/// MiB in the GiB a client words the free commit in.
+const MIB_PER_GIB: u64 = 1_024;
+
+/// The `fit` as the ledger compares it: the whole `fit`, but for the free commit of a
+/// `commit_tight` row, which is in whole GiB rounded down, as a client words it
+/// (`docs/control-api.md`, "The machine of the list"). The host's free commit is read at every
+/// publish and moves with every allocation the host makes; counted to the MiB, a Windows host with
+/// a tight row would move the revision at every poll and send the whole list each time, for a row
+/// that draws the same words. A part added to `FitDto` is still counted whole.
+fn worded(fit: FitDto) -> FitDto {
+    FitDto {
+        commit_tight: fit.commit_tight.map(|tight| FitCommitDto {
+            free_mib: tight.free_mib / MIB_PER_GIB * MIB_PER_GIB,
+            ..tight
+        }),
+        ..fit
+    }
+}
 
 /// What the last judged list said of every row, and how many passes changed it. The whole `fit`
 /// of a row is kept, so a part added to it is counted without anyone remembering to.
@@ -47,7 +68,10 @@ impl FitLedger {
     /// the previous list said, or the rows are not the same number. Rows that change place or name
     /// move the cache's revision, which the snapshot serves beside this one.
     pub(super) fn note(&mut self, rows: &[ModelRowDto]) {
-        let judged: Vec<FitDto> = rows.iter().map(|row| row.fit.unwrap_or_default()).collect();
+        let judged: Vec<FitDto> = rows
+            .iter()
+            .map(|row| worded(row.fit.unwrap_or_default()))
+            .collect();
         if judged != self.judged {
             self.judged = judged;
             self.generation = self.generation.saturating_add(1);

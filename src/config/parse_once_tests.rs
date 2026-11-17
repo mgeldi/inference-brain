@@ -90,6 +90,51 @@ fn a_text_that_reads_strictly_and_states_the_wrong_version_is_refused_by_its_num
     assert!(parse_config(&catalog("schema = 2", "")).is_ok());
 }
 
+/// The times `parse_config` read the text of `head` and `row` for its version alone. The first line
+/// of `head` names the text for the tally, and no other test uses it.
+fn probes_of(head: &str, row: &str) -> usize {
+    let text = catalog(head, row);
+    let _ = parse_config(&text); // best effort: the count is the subject, not the answer
+    schema_v2::probes_of(crate::testkit::first_line(&text))
+}
+
+#[test]
+fn a_text_that_reads_strictly_is_not_read_again_for_its_version() {
+    // loads, and a version that is refused by the number the strict read states: no second read
+    assert_eq!(probes_of("# probes: a text that loads\nschema = 2", ""), 0);
+    assert_eq!(probes_of("# probes: no version\n", ""), 0);
+    assert_eq!(
+        probes_of(
+            "# probes: a version this build does not read\nschema = 3",
+            ""
+        ),
+        0
+    );
+}
+
+#[test]
+fn a_text_the_strict_read_refuses_is_read_once_for_its_version() {
+    // the strict read refuses these, so the version is what decides whether it is refused by its number
+    assert_eq!(
+        probes_of(
+            "# probes: a newer file that adds a key\nschema = 3",
+            "future_key = true"
+        ),
+        1
+    );
+    assert_eq!(
+        probes_of("# probes: an unknown key\nschema = 2", "unknown_key = 1"),
+        1
+    );
+    assert_eq!(
+        probes_of(
+            "# probes: a version that is no number\nschema = \"two\"",
+            ""
+        ),
+        1
+    );
+}
+
 #[test]
 fn a_newer_file_that_adds_keys_is_refused_by_its_number() {
     let refusal = parse_config(&catalog("schema = 3", "future_key = true")).expect_err("refused");

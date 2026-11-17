@@ -63,7 +63,35 @@ async function open(page: Page, query: string, mode: 'simple' | 'expert'): Promi
   await ready(page);
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await rested(page);
-  await page.waitForTimeout(400);
+  await drawnNoMore(page);
+}
+
+/**
+ * Waits until the page has stopped drawing (the prices of its options come after the estimate): the
+ * commits it makes while this looks are not counted by what follows, which starts from none.
+ */
+async function drawnNoMore(page: Page): Promise<void> {
+  const reset = (recording: boolean): Promise<void> =>
+    page.evaluate((record) => {
+      const state = Reflect.get(window, '__steps') as { recording: boolean; commits: number[] };
+      state.commits = [];
+      state.recording = record;
+    }, recording);
+  await reset(true);
+  let last = -1;
+  let still = 0;
+  await expect
+    .poll(
+      async () => {
+        const commits = await page.evaluate(() => (Reflect.get(window, '__steps') as { commits: number[] }).commits.length);
+        still = commits === last ? still + 1 : 0;
+        last = commits;
+        return still;
+      },
+      { intervals: [100], timeout: 15_000 },
+    )
+    .toBeGreaterThanOrEqual(3);
+  await reset(false);
 }
 
 const rail = (page: Page): Locator => page.locator('[aria-labelledby="md-rail-title"]');
@@ -85,6 +113,8 @@ interface Burst {
   readonly applyDisabled: boolean;
   readonly valueText: string | null;
   readonly memoryText: string;
+  /** Whether the rail still offers "Memory to …", the way out of a card that is too small. */
+  readonly offersMemoryFix: boolean;
 }
 
 /**
@@ -124,6 +154,7 @@ async function burst(page: Page, key: string, times: number): Promise<Burst> {
         applyDisabled: apply.at(-1)?.hasAttribute('disabled') ?? false,
         valueText: document.querySelector('#md-context [role="slider"]')?.getAttribute('aria-valuetext') ?? null,
         memoryText: document.querySelector('#md-context')?.textContent ?? '',
+        offersMemoryFix: [...document.querySelectorAll('button')].some((button) => button.textContent.trim().startsWith('Memory to ')),
       };
     },
     { which: key, count: times },
@@ -226,7 +257,19 @@ for (const mode of ['simple', 'expert'] as const) {
       state.recording = true;
       for (const release of Reflect.get(window, '__heldPrices') as (() => void)[]) release();
     });
-    await page.waitForTimeout(300);
+    // the prices are drawn when they have come: at least one commit, and no new one between two looks
+    let looked = -1;
+    await expect
+      .poll(
+        async () => {
+          const commits = await page.evaluate(() => (Reflect.get(window, '__steps') as { commits: number[] }).commits.length);
+          const still = commits > 0 && commits === looked;
+          looked = commits;
+          return still;
+        },
+        { intervals: [100] },
+      )
+      .toBe(true);
     const priced = await record();
     expect(priced.length).toBeGreaterThan(0);
     expect(Math.max(...priced)).toBeLessThanOrEqual(PRICES_LIMIT[mode]);
@@ -259,8 +302,9 @@ test('a card that is too small: stepping through it searches for the memory that
 
   const stepped = await burst(page, 'ArrowLeft', 2);
 
-  // The search asks one preview per stop; it did not start for a step.
+  // The search asks one preview per stop; it did not start for a step. The way out it found is for the memory that was, and is gone with the first step.
   expect(stepped.asked).toBe(0);
+  expect(stepped.offersMemoryFix).toBe(false);
   await rested(page);
   await expect(page.getByRole('button', { name: /^Memory to / })).toBeVisible();
 });
