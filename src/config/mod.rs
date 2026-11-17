@@ -661,8 +661,7 @@ struct RawModel {
 /// Reads the catalog in three stages: the raw rows as written, the migration of the legacy
 /// runtime settings into backend runtimes, and the cross-row validation of the result.
 pub(crate) fn parse_config(input: &str) -> Result<Config, ConfigError> {
-    schema_v2::check_version(input)?;
-    let raw = toml::from_str::<RawConfig>(input).map_err(schema_v2::explain_layout)?;
+    let raw = schema_v2::read_raw(input)?;
     schema_v2::check_file(raw.schema, &raw.models, input)?;
     let (settings, legacy) = checked_settings(raw.settings)?;
     let mut backends = declared_backends(raw.backends);
@@ -2728,6 +2727,8 @@ mod load_last_model_tests;
 mod migrate_tests;
 #[cfg(test)]
 mod mode_profile_tests;
+#[cfg(test)]
+mod parse_once_tests;
 #[cfg(test)]
 mod performance_hold_tests;
 #[cfg(test)]

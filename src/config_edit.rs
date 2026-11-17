@@ -4,6 +4,7 @@
 //! byte of the file as it was.
 
 use crate::config::{Config, ConfigError};
+use crate::host_config::ParsedCatalog;
 use crate::platform::fs::{Mode, was_published, write_atomic_guarded, write_new_guarded};
 use std::fs::{self, Metadata};
 use std::io::Write;
@@ -233,6 +234,12 @@ impl PreparedConfigEdit {
     /// nothing.
     pub(crate) fn loaded_candidate(&self) -> Result<Config, ConfigEditError> {
         Config::load_text(&self.path, &self.output).map_err(Into::into)
+    }
+
+    /// [`Self::loaded_candidate`] for a text that was already parsed (`profile_edit::Candidate`,
+    /// whose parse read the edit back): the same load without reading the text a second time.
+    pub(crate) fn loaded_parsed(&self, parsed: ParsedCatalog) -> Result<Config, ConfigEditError> {
+        Config::load_parsed(&self.path, parsed).map_err(Into::into)
     }
 
     /// Refuses the edit when `config`, the catalog as it loads with the edit applied, does not give

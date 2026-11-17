@@ -333,6 +333,8 @@ mod preview_cache_tests;
 #[cfg(all(test, unix))]
 mod preview_core_tests;
 #[cfg(test)]
+mod preview_costs_parses_tests;
+#[cfg(test)]
 mod preview_costs_tests;
 #[cfg(test)]
 mod preview_costs_threads_tests;
@@ -374,6 +376,8 @@ mod service_asks_core_tests;
 mod setup_wire_tests;
 #[cfg(test)]
 mod shell_log_tests;
+#[cfg(test)]
+mod side_by_side_both_tests;
 #[cfg(test)]
 mod side_by_side_tests;
 #[cfg(test)]

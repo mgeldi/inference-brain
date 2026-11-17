@@ -39,8 +39,9 @@ use serde::{Deserialize, Serialize};
 
 use crate::backend_kind::knobs::{Knob, KnobDecl, Precedence, ValueRule};
 use crate::backends::builds::EngineBuilds;
-use crate::config::{Config, ModelConfig, parse_config};
+use crate::config::{Config, ConfigError, ModelConfig};
 use crate::config_edit::PreparedConfigEdit;
+use crate::host_config::ParsedCatalog;
 use crate::launch::argv::{has_option, option_occurrences, wrapped_occurrences};
 use crate::launch::follow::{Followed, follow_memory};
 use crate::launch::knobs::{KnobSource, PrecedenceNote, RowKeys};
@@ -58,12 +59,13 @@ use crate::launcher::preflight::{projector_bytes, weights_on_disk};
 use crate::model_file::gguf::GgufFacts;
 use crate::model_profile::{WeightPlacement, weight_placement};
 use crate::product::Cause;
-use crate::profile_edit::{self, Lifted};
+use crate::profile_edit::{self, Lifted, PreparedText};
 use crate::protocol::gpu::BoardMemory;
 
 use super::preview_edits::StagedEdits;
 use super::preview_reach::{ContextReach, reach_of};
 use super::preview_reader::{self, StagedReader};
+use super::side_by_side;
 use super::untyped;
 
 /// Where the window sends a person whose knob is locked: the row's raw arguments, which is the
@@ -664,6 +666,9 @@ pub(crate) struct Catalog {
     /// The text the edits are made on: the file's, or the file's with the raw arguments the
     /// window is still typing in the row's `args` (see [`Self::stage_args`]).
     pub(crate) text: String,
+    /// `original` parsed for the edits, made beside the load (`read`); handed over once, by
+    /// [`Self::prepared_text`], while `text` is still `original`.
+    document: Option<PreparedText>,
 }
 
 impl Catalog {
@@ -675,18 +680,30 @@ impl Catalog {
         let prepared =
             PreparedConfigEdit::read(path).map_err(|error| catalog_failure(path, error))?;
         let original = prepared.original().to_owned();
-        let config = Config::load(path).map_err(|error| catalog_failure(path, error))?;
+        // the two reads of the text do not depend on each other: the editable document the edits
+        // are made on is parsed (and its first edit's work done) while the loader reads the rows
+        let (document, loaded) = side_by_side::both(
+            || {
+                // a text that does not parse is refused where the document is asked for
+                // (`prepared_text`), which parses again
+                PreparedText::parse(original.clone())
+                    .ok()
+                    .inspect(PreparedText::warm)
+            },
+            || load_parsed(path, &original),
+        );
+        let (config, parsed) = loaded.map_err(|error| catalog_failure(path, error))?;
         let row = config
             .resolve_model(model_key)
             .map_err(|_| PreviewError::UnknownModel {
                 model: model_key.to_owned(),
             })?
             .clone();
-        let file = parse_config(&original)
-            .map_err(|error| catalog_failure(path, error))?
-            .models
-            .into_iter()
+        let file = parsed
+            .models()
+            .iter()
             .find(|model| model.key == row.key)
+            .cloned()
             .ok_or(PreviewError::Shadowed {
                 model: row.key.clone(),
             })?;
@@ -697,9 +714,27 @@ impl Catalog {
                 text: original.clone(),
                 original,
                 row,
+                document,
             },
             prepared,
         ))
+    }
+
+    /// The text the edits are made on, parsed for them: every candidate of a list is derived from
+    /// the one parse (`profile_edit::PreparedText`). The parse `read` made is the one handed over
+    /// while the text is the file's own; staged arguments make another text, parsed here.
+    pub(crate) fn prepared_text(&mut self) -> Result<PreparedText, PreviewError> {
+        if self.text == self.original
+            && let Some(document) = self.document.take()
+        {
+            return Ok(document);
+        }
+        PreparedText::parse(self.text.clone()).map_err(|error| {
+            profile_edit::ProfileEditError::Text {
+                source: error.into(),
+            }
+            .into()
+        })
     }
 
     /// Puts the raw arguments being typed in place of the row's `args`, in the text the edits are
@@ -734,6 +769,14 @@ impl Catalog {
         self.file.args = args.to_vec();
         Ok(())
     }
+}
+
+/// The catalog text `original` of the file at `path`, parsed once and loaded as the daemon loads
+/// it, with the parse beside the load: the file's own rows are what a lift works on.
+fn load_parsed(path: &Path, original: &str) -> Result<(Config, ParsedCatalog), ConfigError> {
+    let parsed = ParsedCatalog::of_file(path, original)?;
+    let config = Config::load_parsed(path, parsed.clone())?;
+    Ok((config, parsed))
 }
 
 /// The catalog failure of a read that named no row: the words name the file.
@@ -996,13 +1039,15 @@ pub fn profile_preview_edited(
         &edits.unset,
         &edits.set,
     )?;
-    let text = profile_edit::candidate_text(&catalog.text, &catalog.file, &lifted)?;
-    let after = prepared
-        .with_output(text)
-        .loaded_candidate()
-        .map_err(|error| PreviewError::Candidate {
-            source: Cause::new(error),
-        })?;
+    let candidate = catalog
+        .prepared_text()?
+        .candidate_text(&catalog.file, &lifted)?;
+    let after =
+        prepared
+            .loaded_parsed(candidate.parsed)
+            .map_err(|error| PreviewError::Candidate {
+                source: Cause::new(error),
+            })?;
     let row = after
         .resolve_model(model_key)
         .map_err(|error| PreviewError::Candidate {

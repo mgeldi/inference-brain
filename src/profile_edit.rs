@@ -41,8 +41,11 @@
 //! nothing the daemon runs) and `catalog_revision` (the name of the text a preview was made from,
 //! which a writer compares with the file it reads).
 //!
-//! Start at `apply`: the catalog text of a list of lifted edits, or at `candidate` for one row the
-//! caller lifted itself.
+//! Start at `apply`: the catalog text of a list of lifted edits, or at `PreparedText` for the text
+//! of one or many rows the caller lifted itself. `PreparedText` parses the file once, whatever
+//! number of candidates are made from it (`prepared`), and hands the parse that read a candidate
+//! back to the loader, so that the preview of a list of options (`desktop::preview_costs`) costs one
+//! parse of the file and one of each candidate.
 
 use std::ops::Range;
 
@@ -52,17 +55,24 @@ use toml_edit::{
 };
 
 use crate::backend_kind::engine::EngineSpec;
-use crate::config::text::{model_rows, restore_framing, survives_a_render};
+use crate::config::text::model_rows;
 use crate::config::{Config, ConfigError, ModelConfig, Profile, parse_config};
 use crate::config_edit::ConfigEditError;
+use crate::host_config::ParsedCatalog;
 use crate::launch::knobs::{PrecedenceNote, RowKeys};
 use crate::launch::lift::{
     KnobEdit as LiftEdit, LiftError, LiftResult, ProfileWrite, edit_of, field_names, lift, unset,
 };
 
+mod prepared;
 mod raw_args;
 mod text_key;
 
+pub(crate) use prepared::PreparedText;
+#[cfg(test)]
+pub(crate) use prepared::candidate_text;
+#[cfg(test)]
+use prepared::rewrite;
 pub(crate) use raw_args::{with_args, with_args_kept};
 pub(crate) use text_key::{with_text_key, without_text_key};
 
@@ -173,71 +183,31 @@ pub(super) struct RowEdit<'a> {
     pub(super) spelling: Spelling,
 }
 
-/// The catalog `original` with `edit` applied to its row and nothing else changed.
-pub(super) fn rewrite(original: &str, edit: &RowEdit<'_>) -> Result<String, RewriteError> {
-    if let Some(text) = splice(original, edit)? {
-        return Ok(text);
-    }
-    if !survives_a_render(original)? {
-        return Err(RewriteError::Unreproducible);
-    }
-    let mut document = original.parse::<DocumentMut>()?;
-    let row = row_mut(&mut document, edit.model)?;
-    set_args(row, edit)?;
-    if edit.drop_context {
-        row.remove("context");
-    }
-    write_profile(row, edit)?;
-    Ok(restore_framing(original, &document.to_string()))
+/// What a candidate is: the catalog text with a lifted row applied, and the catalog as that text
+/// parses (the file's own rows, before any layer of this machine is laid over them), which is what
+/// read the edit back. `Config::load_parsed` of the second equals `Config::load_text` of the
+/// first.
+pub(crate) struct Candidate {
+    /// The catalog text with the edit applied.
+    pub(crate) text: String,
+    /// What `parse_config` made of `text`, kept for the loader.
+    pub(crate) parsed: ParsedCatalog,
 }
 
-/// The catalog `original` with a lifted row applied, in the spelling that reads back: the row's
-/// `args` as the lift left them, the profile fields it wrote, and the row's `context` key when the
-/// profile states that figure now. Nothing is written for any refusal. A word that may be a switch
-/// is first written as text, and as a boolean when that does not read back; the refusal of the
-/// first try is the one reported.
-pub(crate) fn candidate(
-    original: &str,
+/// The catalog `text` as it parses, when the row it states for `row` is the row the lift made.
+fn reads_back(
+    text: &str,
     row: &ModelConfig,
     lifted: &ModelConfig,
-    writes: &[ProfileWrite],
-    drop_context: bool,
-) -> Result<String, RewriteError> {
-    let mut refusal = None;
-    for spelling in Spelling::ALL {
-        if !spelling.matters(writes) {
-            continue;
-        }
-        let edit = RowEdit {
-            model: &row.key,
-            args: &lifted.args,
-            drop_context,
-            writes,
-            spelling,
-        };
-        let text = rewrite(original, &edit)?;
-        match reads_back(&text, row, lifted) {
-            Ok(()) => return Ok(text),
-            Err(error) => {
-                refusal.get_or_insert(error);
-            }
-        }
-    }
-    Err(refusal.unwrap_or(RewriteError::NotReproduced {
-        model: row.key.clone(),
-    }))
-}
-
-/// Whether the row `text` states for `row` is the row the lift made.
-fn reads_back(text: &str, row: &ModelConfig, lifted: &ModelConfig) -> Result<(), RewriteError> {
-    let reread = parse_config(text).map_err(|source| RewriteError::Reload { source })?;
+) -> Result<ParsedCatalog, RewriteError> {
+    let reread = ParsedCatalog::parse(text).map_err(|source| RewriteError::Reload { source })?;
     let same = reread
-        .models
+        .models()
         .iter()
         .find(|read| read.key == row.key)
         .is_some_and(|read| same_row(read, lifted));
     if same {
-        Ok(())
+        Ok(reread)
     } else {
         Err(RewriteError::NotReproduced {
             model: row.key.clone(),
@@ -260,7 +230,7 @@ fn same_row(read: &ModelConfig, made: &ModelConfig) -> bool {
 /// The text with the values of the edit replaced where they stand, when that is all the edit is:
 /// the arguments stay as they are, the `context` key stays, and every field to write is a number
 /// or a string the file already states. `None` for any other edit.
-fn splice(original: &str, edit: &RowEdit<'_>) -> Result<Option<String>, RewriteError> {
+fn splice(document: &Document<String>, edit: &RowEdit<'_>) -> Result<Option<String>, RewriteError> {
     // A field that leaves the row is never a replacement of a value where it stands.
     if edit.drop_context
         || edit.writes.is_empty()
@@ -268,8 +238,8 @@ fn splice(original: &str, edit: &RowEdit<'_>) -> Result<Option<String>, RewriteE
     {
         return Ok(None);
     }
-    let document = Document::parse(original)?;
-    let mut rows = model_rows(&*document);
+    let original = document.raw();
+    let mut rows = model_rows(&**document);
     rows.retain(|row| row.get("key").and_then(Item::as_str) == Some(edit.model));
     let [row] = rows.as_slice() else {
         return Err(RewriteError::ModelNotUnique {
@@ -847,23 +817,6 @@ fn known_fields(spec: &EngineSpec) -> String {
     field_names(spec).join(", ")
 }
 
-/// The catalog text with a lifted row applied, in the spelling that reads back. Nothing is written
-/// to disk: the text is only what the caller validates, shows, or writes.
-pub(crate) fn candidate_text(
-    original: &str,
-    file: &ModelConfig,
-    lifted: &Lifted,
-) -> Result<String, ProfileEditError> {
-    candidate(
-        original,
-        file,
-        &lifted.row,
-        &lifted.result.writes,
-        lifted.result.context.is_some(),
-    )
-    .map_err(|source| ProfileEditError::Text { source })
-}
-
 /// What `apply` made of a catalog: the text with the edits in it, the argument occurrences the
 /// lift moved out of the row, and what it has to say about the precedence of the two forms. A
 /// caller that must know whether anything changed compares the text with what it gave.
@@ -894,7 +847,9 @@ pub(crate) fn apply(
     if text.trim().is_empty() {
         return Err(not_registered());
     }
-    require_schema_2(text)?;
+    let prepared = PreparedText::parse(text.to_owned())
+        .map_err(|error| ProfileEditError::Parse(Box::new(error)))?;
+    prepared.require_schema_2()?;
     let config = parse_config(text).map_err(ProfileEditError::Config)?;
     let file = config
         .models
@@ -909,9 +864,9 @@ pub(crate) fn apply(
         });
     }
     let lifted = lift_all(file.backend_kind().spec(), file, edits)?;
-    let edited = candidate_text(text, file, &lifted)?;
+    let edited = prepared.candidate_text(file, &lifted)?;
     Ok(Applied {
-        text: edited,
+        text: edited.text,
         lifted: lifted.result.lifted,
         notes: lifted.result.notes,
     })
@@ -958,6 +913,8 @@ pub(crate) fn catalog_revision(text: &str) -> String {
     format!("{:x}", Sha256::digest(text.as_bytes()))
 }
 
+#[cfg(test)]
+mod prepared_tests;
 #[cfg(test)]
 mod raw_args_tests;
 #[cfg(test)]

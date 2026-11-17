@@ -17,10 +17,14 @@
 //! library from outside gets the hiding too). A unit test that wants a user catalog passes one
 //! with `with_user_config_home`; an integration test names a configuration directory of its own
 //! in the environment of a re-executed child, and the in-process load still sees none.
+//!
+//! The load is two steps, and a caller that has already read the text keeps the first: the parse
+//! (`ParsedCatalog`, what `parse_config` makes of a text) and the layers laid over it
+//! (`Config::load_parsed`). `load_text` is both.
 
 use crate::config::user_catalog::{UserCatalog, parse_user_catalog};
 use crate::config::{
-    BackendProgramOrigin, BackendRuntime, Config, ConfigError, ModelConfig, Settings, parse_config,
+    BackendProgramOrigin, BackendRuntime, Config, ConfigError, ModelConfig, Settings,
 };
 use crate::launch::LaunchError;
 use crate::launch::resolve::check_profile;
@@ -34,6 +38,10 @@ use std::ffi::{OsStr, OsString};
 use std::fs;
 use std::num::{NonZeroU32, NonZeroU64};
 use std::path::{Component, Path, PathBuf};
+
+mod parsed;
+
+pub(crate) use parsed::ParsedCatalog;
 
 #[derive(Debug, Default, serde::Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -98,25 +106,59 @@ impl Config {
         Self::load_source(path, Some(input), environment)
     }
 
+    /// [`Self::load_text`] for a catalog text that was read already, as `ParsedCatalog::parse`
+    /// reads it: the layers are laid over `parsed` and the text is not parsed again. `path` is
+    /// what `load_text` takes it for. A caller that holds the parse of a text (the read-back of an
+    /// edit's candidate) gets the same `Config` as `load_text` of that text, one parse cheaper.
+    pub(crate) fn load_parsed(path: &Path, parsed: ParsedCatalog) -> Result<Self, ConfigError> {
+        Self::load_parsed_with_env(path, parsed, process_environment)
+    }
+
+    pub(crate) fn load_parsed_with_env<F>(
+        path: &Path,
+        parsed: ParsedCatalog,
+        environment: F,
+    ) -> Result<Self, ConfigError>
+    where
+        F: Fn(&str) -> Option<OsString>,
+    {
+        let shared_path = absolute_path(path)?;
+        Self::layered(parsed.config, &shared_path, environment)
+    }
+
     fn load_source<F>(path: &Path, text: Option<&str>, environment: F) -> Result<Self, ConfigError>
     where
         F: Fn(&str) -> Option<OsString>,
     {
         let shared_path = absolute_path(path)?;
-        let shared_dir = shared_path.parent().ok_or_else(|| ConfigError::NoParent {
-            path: shared_path.clone(),
-        })?;
+        // a path with no directory is refused before the file is read
+        catalog_directory(&shared_path)?;
+        let read;
         let input = match text {
-            Some(text) => text.to_owned(),
-            None => fs::read_to_string(&shared_path).map_err(|source| ConfigError::Read {
-                path: shared_path.clone(),
-                source,
-            })?,
+            Some(text) => text,
+            None => {
+                read = fs::read_to_string(&shared_path).map_err(|source| ConfigError::Read {
+                    path: shared_path.clone(),
+                    source,
+                })?;
+                read.as_str()
+            }
         };
-        let mut config = parse_config(&input).map_err(|source| ConfigError::Parse {
-            path: shared_path.clone(),
-            source: Box::new(source),
-        })?;
+        let parsed = ParsedCatalog::of_file(&shared_path, input)?;
+        Self::layered(parsed.config, &shared_path, environment)
+    }
+
+    /// The catalog `config`, as `parse_config` read it from the file at `shared_path`, with the
+    /// layers of this machine laid over it.
+    fn layered<F>(
+        mut config: Config,
+        shared_path: &Path,
+        environment: F,
+    ) -> Result<Self, ConfigError>
+    where
+        F: Fn(&str) -> Option<OsString>,
+    {
+        let shared_dir = catalog_directory(shared_path)?;
         let home = environment("HOME")
             .or_else(|| environment("USERPROFILE"))
             .map(PathBuf::from);
@@ -133,7 +175,7 @@ impl Config {
         let user_path = user_catalog_path(&environment);
         let user_layer = apply_user_catalog(
             &mut config,
-            &shared_path,
+            shared_path,
             user_path.as_deref(),
             home.as_deref(),
             executable_path.as_deref(),
@@ -205,6 +247,13 @@ where
         apply_local_overlay(config, &local_path, home, explicit_local.is_some())?;
     }
     Ok((local_path, local_exists))
+}
+
+/// The directory that holds the catalog file at `shared_path`: where its relative paths resolve.
+fn catalog_directory(shared_path: &Path) -> Result<&Path, ConfigError> {
+    shared_path.parent().ok_or_else(|| ConfigError::NoParent {
+        path: shared_path.to_path_buf(),
+    })
 }
 
 fn resolve_shared_paths(
@@ -826,6 +875,8 @@ fn expand_model_argument(
     Ok(output)
 }
 
+#[cfg(test)]
+mod parsed_tests;
 #[cfg(test)]
 mod text_tests;
 #[cfg(test)]

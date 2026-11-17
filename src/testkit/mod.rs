@@ -140,6 +140,10 @@
 //! - `sized(&file, bytes)` replaces `file.set_len(bytes)` for a synthetic file of a large size
 //!   (model weights): it is sparse on every platform, where Windows would otherwise take real
 //!   clusters for the whole size.
+//! - `Tally` (a `static` of the code that counts, `note(name)` there and `count(name)` in the test) with
+//!   `first_line(text)` as the name of a text: the pin of "once per call" for a costly step of a
+//!   shared process, such as the parse of a catalog text, without a wall-clock budget. The test
+//!   names its text with a first line no other test uses, and counts only what carries it.
 //! - `skip(reason)` ends a test whose host lacks something it needs (a tool such as `df` or
 //!   `mkfifo`, direct I/O on `target/`, a writable `/dev/shm`) and prints why: `return skip(..)`.
 //!   A check of the code under test never skips; only a fact about the machine does. It also
@@ -187,6 +191,7 @@ mod socket;
 mod sparse;
 #[cfg(unix)]
 mod stream_request_tests;
+mod tally;
 mod tests;
 
 pub(crate) use alloc::measured;
@@ -215,6 +220,7 @@ pub(crate) use request::{
 #[cfg(unix)]
 pub(crate) use socket::zero_backlog;
 pub(crate) use sparse::sized;
+pub(crate) use tally::{Tally, first_line};
 pub(crate) use tempdir::{TempDir, target_dir};
 pub(crate) use toml_path::toml_path;
 pub(crate) use wait::{

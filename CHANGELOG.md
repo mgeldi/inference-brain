@@ -262,6 +262,10 @@ each run natively on Windows (RTX 5090, 2026-11-15). llama.cpp `b12359` decoded 
 - The model page's option prices (`profile_costs`) read a model file's header once per version of the file
   (length and modification time) and price the options side by side on up to four threads, answered in the
   order they were asked: 84 ms median before, 27 ms after, on the page's own list of options.
+- The model page parses the catalog's text once for a list of options (each option parsed it up to seven times),
+  and the parse that reads an option back is the one its load goes on from: 17 options of a GGUF row at a
+  70-model catalog, 41 ms before and 13 ms after; the preview of one edit, 11 ms before and 5 ms after, besides
+  the model file's header. The text a save writes is the same, byte for byte.
 - The start of the window waits for the product service's attach with pauses that start at 1 ms and double to
   20 ms (it looked every 20 ms): 21 ms before, 8 ms after, on the main thread.
 

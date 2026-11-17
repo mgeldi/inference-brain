@@ -14,11 +14,13 @@
 //! The page asks again at every staged edit, so the answer is the price of a slider step. Two things
 //! make it quick. The read of the model file depends on the file alone and is kept per version of it
 //! (`model_header::tensor_facts`: path, length and modification time). And the candidates are
-//! independent of each other and CPU-bound (each one is a rewrite and a load of the catalog text,
-//! several milliseconds for a large catalog), so they are priced side by side on up to four threads,
-//! the caller's among them (`side_by_side`: scoped threads, joined before the answer, each taking the
-//! next candidate off one counter, so the answer is in the order they were sent whatever thread
-//! priced them).
+//! independent of each other and CPU-bound (each one is the rewrite of one row, the read-back and
+//! the load of the catalog text, about two milliseconds for a 150 KB catalog: the file's text is
+//! parsed once for the whole list, `profile_edit::PreparedText`, and the one parse of each
+//! candidate serves both its read-back and its load), so they are priced side by side on up to four
+//! threads, the caller's among them (`side_by_side`: scoped threads, joined before the answer, each
+//! taking the next candidate off one counter, so the answer is in the order they were sent whatever
+//! thread priced them).
 //!
 //! ## What a price is
 //!
@@ -74,7 +76,7 @@ use crate::model_file::gguf::GgufFacts;
 use crate::model_file::gguf_layers::WeightLayers;
 use crate::model_profile::{WeightPlacement, weight_placement};
 use crate::product::Cause;
-use crate::profile_edit;
+use crate::profile_edit::{self, PreparedText};
 use std::path::PathBuf;
 use std::sync::Arc;
 
@@ -173,11 +175,12 @@ pub struct CostPreview {
 struct Row {
     key: String,
     catalog: Catalog,
-    /// The catalog file, kept to load each candidate's text the way the daemon loads its own
-    /// (`Config::load_text`: the read `PreparedConfigEdit::loaded_candidate` does).
+    /// The catalog file, kept to load each candidate's parse the way the daemon loads its own
+    /// (`Config::load_parsed`: the load `PreparedConfigEdit::loaded_candidate` does, from a parse
+    /// that is in hand).
     path: PathBuf,
-    /// The file's text, which every candidate's edits are made on.
-    prepared: String,
+    /// The file's text, parsed once: every candidate's edits are made on it.
+    text: PreparedText,
     machine: MachineMemory,
     /// The plan of the row as it is saved: every candidate's launch names its artifact.
     baseline: LaunchPlan,
@@ -232,7 +235,8 @@ impl Row {
     /// The one read of the row: its catalog text, its saved plan, and the metadata of the model
     /// file that plan names, at the depth the deepest candidate needs.
     fn open(source: &PreviewSource, model_key: &str) -> Result<Self, PreviewError> {
-        let (catalog, prepared) = Catalog::read(source, model_key)?;
+        let (mut catalog, _) = Catalog::read(source, model_key)?;
+        let text = catalog.prepared_text()?;
         let baseline = preview_plan(&catalog.config, &catalog.row)?;
         let facts = gguf_artifact(&baseline).and_then(|path| model_header::tensor_facts(&path));
         Ok(Self {
@@ -240,7 +244,7 @@ impl Row {
             path: source.catalog().to_path_buf(),
             machine: *source.machine(),
             catalog,
-            prepared: prepared.original().to_owned(),
+            text,
             baseline,
             facts,
         })
@@ -274,11 +278,13 @@ impl Row {
     fn launch(&self, candidate: &CostCandidate) -> Result<CostOption, PreviewError> {
         let spec = self.catalog.row.backend_kind().spec();
         let lifted = profile_edit::lift_all(spec, &self.catalog.file, &candidate.edits)?;
-        let text = profile_edit::candidate_text(&self.prepared, &self.catalog.file, &lifted)?;
-        let after =
-            Config::load_text(&self.path, &text).map_err(|source| PreviewError::Candidate {
+        // the parse that read the candidate back is the one the load lays its layers over
+        let edited = self.text.candidate_text(&self.catalog.file, &lifted)?;
+        let after = Config::load_parsed(&self.path, edited.parsed).map_err(|source| {
+            PreviewError::Candidate {
                 source: Cause::new(source),
-            })?;
+            }
+        })?;
         let row = after
             .resolve_model(&self.key)
             .map_err(|error| PreviewError::Candidate {

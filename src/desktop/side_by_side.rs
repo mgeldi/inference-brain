@@ -1,15 +1,17 @@
 //! Independent jobs run side by side on scoped threads, answered in the order of the list.
 //!
 //! For work that is CPU-bound and has no job wait for another: the model page's per-option prices,
-//! each a rewrite and a load of the catalog text (`preview_costs`). Start at [`in_order`]; how many
-//! threads a count of jobs deserves is [`workers_for`].
+//! each a rewrite and a load of the catalog text (`preview_costs`), and the two reads of one catalog
+//! text that do not depend on each other (`preview::Catalog::read`). Start at [`in_order`]; how many
+//! threads a count of jobs deserves is [`workers_for`]; [`both`] is the case of two different jobs.
 //!
 //! What a reader must not break: every thread is scoped, so it is joined before [`in_order`]
 //! returns and none outlives the call (rule 6); the caller's own thread is one of the workers, so a
 //! machine that cannot start another thread still answers, in series; jobs are taken off one atomic
 //! counter, so the result does not depend on which thread ran which; and a helper that ended on a
 //! panic costs its jobs a second run on the caller's thread, not the answer. A job that panics on
-//! its own account panics there too, as the serial loop would. Platform neutral: `std::thread`.
+//! its own account panics there too, as the serial loop would. [`both`] keeps the same promises for
+//! its two jobs. Platform neutral: `std::thread`.
 
 use std::sync::atomic::{AtomicUsize, Ordering};
 
@@ -72,4 +74,23 @@ pub(crate) fn in_order<I: Sync, T: Send>(
         .zip(answers)
         .map(|(item, answer)| answer.unwrap_or_else(|| run(item)))
         .collect()
+}
+
+/// `first()` and `second()` side by side, and what they answered: `first` on a thread of its own and
+/// `second` on the caller's. `first` is run on the caller's thread afterwards when no thread could be
+/// started for it or the one that ran it panicked, as the helpers of [`in_order`] are covered, so a
+/// machine that cannot start a thread answers in series.
+pub(crate) fn both<A: Send, B>(first: impl Fn() -> A + Sync, second: impl FnOnce() -> B) -> (A, B) {
+    std::thread::scope(|scope| {
+        let helper = std::thread::Builder::new()
+            .name("side-by-side-0".to_owned())
+            .spawn_scoped(scope, &first)
+            // best effort: a helper that does not start is the caller's own work below
+            .ok();
+        let second = second();
+        let first = helper
+            .and_then(|helper| helper.join().ok())
+            .unwrap_or_else(&first);
+        (first, second)
+    })
 }

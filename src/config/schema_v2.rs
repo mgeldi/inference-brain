@@ -18,7 +18,7 @@ use std::fmt;
 use serde::Deserialize;
 use serde::de::{self, Deserializer, MapAccess, Unexpected, Visitor};
 
-use super::{ConfigError, RawModel};
+use super::{ConfigError, RawConfig, RawModel};
 use crate::backend_kind::BackendKind;
 use crate::backend_kind::capabilities::SlotContext;
 
@@ -26,11 +26,37 @@ use crate::backend_kind::capabilities::SlotContext;
 /// is not a second spelling of it.
 pub(crate) const SCHEMA: u32 = 2;
 
-/// Refuses a file whose `schema` is not the one this build reads. It looks at that key alone,
-/// before the strict parse, so a newer file that adds keys is refused by its version and not by
-/// the first key this build does not know.
+/// Refuses a file whose `schema` is not the one this build reads. It looks at that key alone, so a
+/// newer file that adds keys is refused by its version and not by the first key this build does
+/// not know: `parse_config` asks it of a text the strict parse refuses, and the user catalog asks
+/// it first.
 pub(super) fn check_version(input: &str) -> Result<(), ConfigError> {
-    match toml::from_str::<SchemaProbe>(input)?.schema {
+    check_schema(toml::from_str::<SchemaProbe>(input)?.schema)
+}
+
+/// The catalog text read strictly. A file refused by its version is refused by its number,
+/// whatever else it holds: a newer file adds keys, and the strict read would name the first one
+/// this build does not know. A file that reads strictly states its number in `RawConfig::schema`,
+/// so the common case is one parse of the text; the version is read on its own (`check_version`)
+/// only for a text the strict read refuses.
+pub(super) fn read_raw(input: &str) -> Result<RawConfig, ConfigError> {
+    match toml::from_str::<RawConfig>(input) {
+        Ok(raw) => {
+            check_schema(raw.schema)?;
+            Ok(raw)
+        }
+        Err(error) => {
+            check_version(input)?;
+            Err(explain_layout(error))
+        }
+    }
+}
+
+/// Refuses a `schema` that is not the one this build reads, for a file whose version is already
+/// read: the strict read of a catalog states it (`RawConfig::schema`), so a file that reads
+/// strictly is not parsed a second time for its number.
+pub(super) fn check_schema(found: Option<u32>) -> Result<(), ConfigError> {
+    match found {
         Some(found) if found != SCHEMA => Err(ConfigError::UnsupportedSchema { found }),
         _ => Ok(()),
     }
