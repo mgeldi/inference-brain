@@ -15,6 +15,7 @@ import { THINKING_IDS, thinkingIds, thinkingKindOf, thinkingOffer, type Thinking
 import { controlId } from './controls';
 import { KNOB, valueOf } from './knobs';
 import { PresetCards } from './PresetCards';
+import { settled, type Settled } from './settled';
 import type { ModelDetail } from './useModelDetail';
 import { rowEngineName } from '../engines/words';
 import { thinkingName, whyNot } from './words';
@@ -46,7 +47,7 @@ export function PresetControl({ detail }: { readonly detail: ModelDetail }) {
  * one action of its own (`vision.ts`, `useApply`), and the line under it that says what it does. A
  * model or an engine that has no switch says why in the same place.
  */
-export function VisionControl({ detail }: { readonly detail: ModelDetail }) {
+export const VisionControl = settled(function VisionControl({ detail }: { readonly detail: Settled }) {
   const i18n = useI18n();
   const { t } = i18n;
   const { vision } = detail;
@@ -73,17 +74,17 @@ export function VisionControl({ detail }: { readonly detail: ModelDetail }) {
       <p className={cn('m-0 min-w-0 text-xs text-fg-3', !vision.hasSwitch && 'col-span-2')}>{waiting ? DASH : words}</p>
     </div>
   );
-}
+});
 
 /** What the engine's thinking is, under the choices: a level for the requests that name none, or a switch with no levels. */
-function LevelNote({ detail }: { readonly detail: ModelDetail }) {
+function LevelNote({ detail }: { readonly detail: Settled }) {
   const { t } = useI18n();
   const kind = thinkingKindOf(detail.gated);
   if (kind === 'budget') return null;
   return <p className="mt-2.5 mb-0 text-xs text-fg-3">{t(kind === 'level' ? 'modelDetail.thinking.levelNote' : 'modelDetail.thinking.switchNote')}</p>;
 }
 
-export function ThinkingControl({ detail }: { readonly detail: ModelDetail }) {
+export const ThinkingControl = settled(function ThinkingControl({ detail }: { readonly detail: Settled }) {
   const i18n = useI18n();
   const { t } = i18n;
   // A row registered from a download carries no capability words, and its file says in its chat
@@ -137,4 +138,4 @@ export function ThinkingControl({ detail }: { readonly detail: ModelDetail }) {
       {reason === null ? null : <Note className="mt-2.5">{reason}</Note>}
     </div>
   );
-}
+});

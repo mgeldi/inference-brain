@@ -1,6 +1,7 @@
 // The Simple / Expert switch: the one global choice of the app (`ui.toml`), the same one the
 // workspace menu and Settings set. The line to its right says what the page's own settings apply to.
 import { Pin } from 'lucide-react';
+import { memo } from 'react';
 
 import { useAppState, useStore } from '../../app/AppContext';
 import { Icon } from '../../components/ui/Icon';
@@ -20,7 +21,7 @@ export function useSetMode(): (mode: string) => void {
 }
 
 /** The tabs row. It sits inside a `Tabs` root whose value is the mode. */
-export function ModeTabs() {
+export const ModeTabs = memo(function ModeTabs() {
   const { t } = useI18n();
   return (
     <div className="mb-5 flex items-end gap-3 border-b border-line">
@@ -34,4 +35,4 @@ export function ModeTabs() {
       </span>
     </div>
   );
-}
+});

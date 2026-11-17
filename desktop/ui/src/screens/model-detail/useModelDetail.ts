@@ -13,7 +13,7 @@ import { upgradeOf, type Upgrade } from '../recipes/UpgradeAction';
 import { fieldsFor, catalogRowOf, slotFactor } from './apply';
 import type { PresetId, ThinkingId } from './choices';
 import { runningContext } from './context';
-import { ceilingOf, checkExact, exactEntryOf, type ExactEntry } from './exact';
+import { ceilingOf, exactEntryOf, type ExactEntry } from './exact';
 import { bookOf, identityOf, savedIdentity, type IdentityState } from './identity';
 import type { Availability } from './knobs';
 import { needOf, railOf, type RailModel } from './rail';
@@ -21,16 +21,18 @@ import type { Reading } from './reading';
 import type { VisionState } from './vision';
 import { answeringFor, followersOf, memoryNoteOf, shownOf, type Follower, type MemoryNote } from './shown';
 import { isRunning, restartOf, savesConversation, type Restart } from './restart';
-import { PRESET_FIELDS, THINKING_FIELDS, withExpertEdits, withoutFields } from './expert/profile';
+import { PRESET_FIELDS } from './expert/profile';
 import { costCandidates } from './candidates';
 import { useOptionCosts, type CostPrices } from './useCosts';
-import { argsOfRow, sameArgs } from './expert/raw';
+import { argsOfRow } from './expert/raw';
 import { useProfileFacts } from './expert/useProfileFacts';
 import { editsOf, NOTHING_STAGED, unsetOf, type Staged } from './staging';
 import { ceilingWith, extensionOf, reachOf, withoutExtension, type Extension } from './reach';
 import { useApply, type UseApply } from './useApply';
 import { useMemoryFix } from './useMemoryFix';
 import { useProfilePreview } from './usePreview';
+import { useKept, useStable } from './stable';
+import { useStagedSetters } from './useStagedSetters';
 
 export interface ModelDetail {
   readonly row: ModelRow;
@@ -62,6 +64,10 @@ export interface ModelDetail {
   readonly pending: boolean;
   readonly error: string | null;
   readonly staged: Staged;
+  /** "Move the rest to system memory" is staged: what `staged.placeRest` says, for the sections that are not drawn again for a step of the slider (`settled.ts`). */
+  readonly placeRest: boolean;
+  /** The raw arguments staged, while they differ from the saved ones (`staged.args`); `null` while they do not. */
+  readonly stagedArgs: readonly string[] | null;
   readonly edits: readonly KnobEdit[];
   /** The profile fields that leave the row with the edits: the rope fields of an extension the memory went back from. */
   readonly unset: readonly string[];
@@ -200,7 +206,9 @@ export function useModelDetail(row: ModelRow, options: DetailOptions = {}): Mode
   const live = useProfilePreview(key, edits, refreshKey, launchDirty, staged.args, reader, unset);
   const staging = launchDirty;
   const shown = staging ? (live.state.preview ?? baseline.state.preview) : baseline.state.preview;
-  const pending = staging ? live.state.pending : baseline.state.pending;
+  // On its way, or waiting for the rest of the debounce: the figures in view are for earlier edits, and Apply waits for the ones that are.
+  const asking = staging ? live.state.pending : baseline.state.pending;
+  const pending = asking || (staging && live.waiting);
   const error = staging ? live.state.error : baseline.state.error;
 
   const gated = staged.args === null ? baseline.state.preview : shown;
@@ -210,10 +218,16 @@ export function useModelDetail(row: ModelRow, options: DetailOptions = {}): Mode
   // set up for, or the end of the extension the library offers for the model, whichever is longer.
   const modelMax = ceilingWith(shown ?? baseline.state.preview, extension);
   const offered = useMemo(() => extension?.stops.map((stop) => stop.tokens) ?? [], [extension]);
-  const { stops, shownContext, contextIndex, contextAvailability, preset, vision, thinking } = useMemo(
+  const shownNow = useMemo(
     () => shownOf({ row, baseline: baseline.state.preview, gated, reading, staged, offer, launchMemory, mtpHead, ceiling: modelMax, offered }),
     [row, baseline.state.preview, gated, reading, staged, offer, launchMemory, mtpHead, modelMax, offered],
   );
+  const { shownContext, contextIndex, preset } = shownNow;
+  // A step of the slider works these out again; a section that reads one of them sees a change only when it is one.
+  const stops = useKept(shownNow.stops);
+  const contextAvailability = useKept(shownNow.contextAvailability);
+  const vision = useKept(shownNow.vision);
+  const thinking = useKept(shownNow.thinking);
   const reach = reachOf(baseline.state.preview) ?? reachOf(shown);
 
   const saved = useMemo(() => savedIdentity(key, catalogRow, row), [key, catalogRow, row]);
@@ -267,7 +281,7 @@ export function useModelDetail(row: ModelRow, options: DetailOptions = {}): Mode
   const costs = useOptionCosts(key, candidates, refreshKey, api.costs !== undefined);
   const memoryFix = useMemoryFix({
     modelKey: key,
-    nofit: !pending && rail?.verdict.kind === 'nofit',
+    nofit: !asking && rail?.verdict.kind === 'nofit',
     context: shownContext,
     stops,
     // What is staged besides the memory: the memory's own edits (the rope fields, the cache window) are the fix's to make.
@@ -303,17 +317,30 @@ export function useModelDetail(row: ModelRow, options: DetailOptions = {}): Mode
     [clearPhase],
   );
 
-  const save = useCallback(
-    async (file?: string): Promise<boolean> => {
-      if (catalogRow === null || held || (launchDirty && shown === null)) return false;
-      const lift = launchDirty ? (shown?.lift_required ?? null) : null;
-      const leaving = [...(staged.clearPreset ? PRESET_FIELDS : []), ...unset];
-      const fields = fieldsFor({ row, catalog: catalogRow, edits, lift, args: staged.args, unset: leaving, names: identity });
-      const images = staged.vision === null ? null : { on: staged.vision, ...(file === undefined ? {} : { file }), fetch: vision.fetch, looks: vision.looks };
-      return apply.apply({ key, name: identity.nameShown, fields, restart: running && restarts, nameOnly: !restarts, vision: images });
-    },
-    [apply, catalogRow, edits, held, identity, key, launchDirty, restarts, row, running, shown, staged.args, staged.clearPreset, staged.vision, unset, vision.fetch, vision.looks],
-  );
+  // The functions below are the same ones for the whole life of the page, whatever a step of the slider changes.
+  const save = useStable(async (file?: string): Promise<boolean> => {
+    if (catalogRow === null || held || (launchDirty && shown === null)) return false;
+    const lift = launchDirty ? (shown?.lift_required ?? null) : null;
+    const leaving = [...(staged.clearPreset ? PRESET_FIELDS : []), ...unset];
+    const fields = fieldsFor({ row, catalog: catalogRow, edits, lift, args: staged.args, unset: leaving, names: identity });
+    const images = staged.vision === null ? null : { on: staged.vision, ...(file === undefined ? {} : { file }), fetch: vision.fetch, looks: vision.looks };
+    return apply.apply({ key, name: identity.nameShown, fields, restart: running && restarts, nameOnly: !restarts, vision: images });
+  });
+  const setters = useStagedSetters({
+    change,
+    patch,
+    clear: clearPhase,
+    discard,
+    stops,
+    readsImages: vision.reads,
+    savedArgs,
+    ceiling,
+    placeRest: staged.placeRest,
+    memoryFix,
+  });
+  const followers = useMemo(() => followersOf(shown), [shown]);
+  const restart = useKept(restartOf(dashboard, key));
+  const upgrade = useKept(row.availability === 'archived' ? null : upgradeOf(product?.pairs.lists ?? [], row));
 
   return {
     row,
@@ -323,7 +350,7 @@ export function useModelDetail(row: ModelRow, options: DetailOptions = {}): Mode
     stops,
     contextIndex,
     contextAvailability,
-    followers: followersOf(shown),
+    followers,
     memoryNote: memoryNoteOf(answeringFor(shown, shownContext), shownContext),
     baseline: baseline.state.preview,
     reach,
@@ -335,6 +362,8 @@ export function useModelDetail(row: ModelRow, options: DetailOptions = {}): Mode
     pending,
     error,
     staged,
+    placeRest: staged.placeRest,
+    stagedArgs: staged.args,
     edits,
     unset,
     dirty,
@@ -350,71 +379,18 @@ export function useModelDetail(row: ModelRow, options: DetailOptions = {}): Mode
     mtpHead,
     // While the model runs, what its engine runs with, not what the row would start with now.
     draftLayers: running ? (dashboard?.status.draft_layers ?? false) : (read.facts?.draftLayers ?? false),
-    upgrade: row.availability === 'archived' ? null : upgradeOf(product?.pairs.lists ?? [], row),
+    upgrade,
     thinks,
     preset,
     vision,
     thinking,
     costs,
     memoryFix,
-    restart: restartOf(dashboard, key),
+    restart,
     savesConversation: savesConversation(product),
     apply,
-    setContextIndex: (index) => {
-      const tokens = stops[index];
-      if (tokens !== undefined) change({ context: tokens });
-    },
     commitContext: live.flush,
-    setPreset: (id) => {
-      patch((before) => ({ preset: id, clearPreset: false, expert: withoutFields(before.expert, PRESET_FIELDS) }));
-    },
-    clearPreset: () => {
-      patch((before) => ({ preset: null, clearPreset: true, expert: withoutFields(before.expert, PRESET_FIELDS) }));
-    },
-    setVision: (on) => {
-      // Only a change from what the launch does is staged: the switch put back is no change.
-      change({ vision: on === vision.reads ? null : on });
-    },
-    setThinking: (id) => {
-      patch((before) => ({ thinking: id, expert: withoutFields(before.expert, THINKING_FIELDS) }));
-    },
-    setExpert: (next) => {
-      patch((before) => ({ expert: withExpertEdits(before.expert, next) }));
-    },
-    unsetExpert: (fields) => {
-      patch((before) => ({ expert: withoutFields(before.expert, fields) }));
-    },
-    setArgs: (args) => {
-      patch(() => ({ args: sameArgs(args, savedArgs) ? null : args }));
-    },
-    stageContext: (tokens) => {
-      change({ context: tokens });
-    },
-    typeContext: (text) => {
-      patch(() => ({ contextText: text }));
-    },
-    settleContext: () => {
-      patch((before) => {
-        const check = before.contextText === null ? null : checkExact(before.contextText, ceiling);
-        return check?.kind === 'ok' ? { context: check.tokens, contextText: null } : {};
-      });
-    },
-    setName: (text) => {
-      patch(() => ({ nameText: text }));
-    },
-    setAlias: (text) => {
-      patch(() => ({ aliasText: text }));
-    },
-    toggleRest: () => {
-      change({ placeRest: !staged.placeRest });
-    },
-    fixMemory: () => {
-      if (memoryFix !== null) change({ context: memoryFix });
-    },
-    discard: () => {
-      clearPhase();
-      discard();
-    },
+    ...setters,
     save,
   };
 }

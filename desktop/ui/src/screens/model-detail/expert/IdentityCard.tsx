@@ -9,7 +9,7 @@ import { Card } from '../../../components/ui/Card';
 import { FieldMessage, Input } from '../../../components/ui/Field';
 import { useI18n } from '../../../i18n/react';
 import type { AliasProblem } from '../identity';
-import type { ModelDetail } from '../useModelDetail';
+import { settled, type Settled } from '../settled';
 import { XRow } from './parts';
 
 export const IDENTITY_ID = 'md-identity';
@@ -26,7 +26,7 @@ function problemWords(t: ReturnType<typeof useI18n>['t'], problem: AliasProblem)
   }
 }
 
-export function IdentityCard({ detail }: { readonly detail: ModelDetail }) {
+export const IdentityCard = settled(function IdentityCard({ detail }: { readonly detail: Settled }) {
   const { t } = useI18n();
   const { identity, row } = detail;
   const busy = detail.apply.busy;
@@ -77,4 +77,4 @@ export function IdentityCard({ detail }: { readonly detail: ModelDetail }) {
       <p className="m-0 px-4 py-3 text-xs leading-5 text-fg-3">{t('modelExpert.identity.saved')}</p>
     </Card>
   );
-}
+});

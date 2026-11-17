@@ -18,7 +18,7 @@ import { useStartModel } from '../preflight/PreflightProvider';
 import { DEFAULT_PRESET } from '../preflight/startFlow';
 import { useRunAction } from '../models/jobs';
 import { restartText } from './words';
-import type { ModelDetail } from './useModelDetail';
+import { settled, type Settled } from './settled';
 
 export const ENGINE_ID = 'md-engine';
 
@@ -45,7 +45,7 @@ function useProgramMissing(): ReadonlyMap<string, boolean> {
   return missing;
 }
 
-export function EngineCard({ detail }: { readonly detail: ModelDetail }): ReactNode {
+export const EngineCard = settled(function EngineCard({ detail }: { readonly detail: Settled }): ReactNode {
   const i18n = useI18n();
   const { t } = i18n;
   const run = useRunAction();
@@ -189,4 +189,4 @@ export function EngineCard({ detail }: { readonly detail: ModelDetail }): ReactN
       </Dialog>
     </div>
   );
-}
+});

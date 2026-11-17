@@ -18,9 +18,11 @@ export interface PreviewState {
   readonly pending: boolean;
   /** The words of the last refusal, or `null` when the last ask was answered. */
   readonly error: string | null;
+  /** What the last ask that went out was for (`signatureOf`): the edits the preview in view answers for, or is on its way for. */
+  readonly asked: string | null;
 }
 
-const FIRST: PreviewState = { preview: null, pending: true, error: null };
+const FIRST: PreviewState = { preview: null, pending: true, error: null, asked: null };
 
 /** The refusals of a raw argument the product makes itself, by the shell's word (`desktop::raw_refusal`). */
 const RAW_REFUSALS = ['raw_listen', 'raw_memory', 'raw_model_file', 'raw_unknown_option', 'raw_unsupported_option', 'raw_removed_option', 'raw_tool_parser_token', 'raw_needs_value', 'raw_invalid_value'] as const;
@@ -40,6 +42,12 @@ export function wordsOfPreviewFailure(failure: unknown, i18n: I18n): string {
 
 export interface UsePreview {
   readonly state: PreviewState;
+  /**
+   * The edits have changed since the last ask went out: it waits for the rest of the debounce, so the
+   * preview in view is for earlier edits and nothing is on its way yet. While it does, the page shows
+   * the last figures and does not take them for the staged ones (`pending` only says one is on its way).
+   */
+  readonly waiting: boolean;
   /** Asks now for what is waiting for the rest of the debounce (the pointer let go of the slider). */
   readonly flush: () => void;
 }
@@ -52,6 +60,11 @@ interface Wanted {
   readonly reader: StagedReader | null;
   /** Profile fields that leave the row before the edits are applied. */
   readonly unset: readonly string[];
+}
+
+/** The edits an ask is for, as one string: two asks for the same edits have the same one. */
+function signatureOf({ edits, args, reader, unset }: Wanted): string {
+  return JSON.stringify([edits, args, reader, unset]);
 }
 
 /**
@@ -73,7 +86,7 @@ export function useProfilePreview(
   const i18n = useI18n();
   const [state, setState] = useState<PreviewState>(FIRST);
   const sequence = useRef(0);
-  const signature = JSON.stringify([edits, args, reader, unset]);
+  const signature = signatureOf({ edits, args, reader, unset });
   const latest = useRef<Wanted>({ edits, args, reader, unset });
   latest.current = { edits, args, reader, unset };
 
@@ -83,7 +96,7 @@ export function useProfilePreview(
         (wanted) => {
           sequence.current += 1;
           const mine = sequence.current;
-          setState((before) => ({ ...before, pending: true }));
+          setState((before) => ({ ...before, pending: true, asked: signatureOf(wanted) }));
           const staged = wanted.reader ?? undefined;
           const answer =
             wanted.args !== null && api.expert !== undefined
@@ -91,7 +104,7 @@ export function useProfilePreview(
               : api.preview(modelKey, wanted.edits, staged, wanted.unset);
           answer.then(
             (preview) => {
-              if (mine === sequence.current) setState({ preview, pending: false, error: null });
+              if (mine === sequence.current) setState((before) => ({ preview, pending: false, error: null, asked: before.asked }));
             },
             (failure: unknown) => {
               if (mine === sequence.current) setState((before) => ({ ...before, pending: false, error: wordsOfPreviewFailure(failure, i18n) }));
@@ -126,5 +139,5 @@ export function useProfilePreview(
   const flush = useCallback(() => {
     ask.flush();
   }, [ask]);
-  return { state, flush };
+  return { state, waiting: enabled && state.asked !== signature, flush };
 }

@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 
 import type { KnobEdit, ProfilePreview } from '../../api/preview';
 import { useApi } from '../../app/AppContext';
+import { PREVIEW_DEBOUNCE_MS } from './debounce';
 import { contextChange } from './reach';
 
 export interface MemoryFixInput {
@@ -45,16 +46,21 @@ export function useMemoryFix({ modelKey, nofit, context, stops, others, saved, r
       }
       return null;
     };
-    search().then(
-      (found) => {
-        if (!stale) setFix(found);
-      },
-      () => {
-        if (!stale) setFix(null);
-      },
-    );
+    // The search asks one preview per stop, so it starts when the memory has rested, as the page's own preview does: a thumb that is
+    // dragged through a card that is too small would otherwise start a search, and so ask previews, at every step.
+    const rest = window.setTimeout(() => {
+      search().then(
+        (found) => {
+          if (!stale) setFix(found);
+        },
+        () => {
+          if (!stale) setFix(null);
+        },
+      );
+    }, PREVIEW_DEBOUNCE_MS);
     return () => {
       stale = true;
+      window.clearTimeout(rest);
     };
     // `others` and `stops` are read through their signatures, so a new array of the same content does not search again.
     // eslint-disable-next-line react-hooks/exhaustive-deps

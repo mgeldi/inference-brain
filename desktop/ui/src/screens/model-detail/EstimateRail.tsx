@@ -14,7 +14,7 @@ import type { I18n } from '../../i18n';
 import { DASH, MIDDLE_DOT, SPACE } from '../../lib/symbols';
 import { KNOB, availability } from './knobs';
 import { ramShortOf, type RailModel, type RailPart, type VerdictModel } from './rail';
-import type { ModelDetail } from './useModelDetail';
+import { settled, type Settled } from './settled';
 import { kText } from './words';
 import { MIB_PER_GIB, gbFromMib, gbText, placementFromMib, tenthsOf } from '../../lib/size';
 
@@ -215,11 +215,11 @@ function Pools({ rail }: { readonly rail: RailModel }) {
   );
 }
 
-function Ways({ detail, rail }: { readonly detail: ModelDetail; readonly rail: RailModel }) {
+function Ways({ detail, rail }: { readonly detail: Settled; readonly rail: RailModel }) {
   const i18n = useI18n();
   const { t } = i18n;
   const restOffered = availability(detail.baseline, KNOB.placementMode).kind === 'editable';
-  const showRest = restOffered && (rail.verdict.kind === 'nofit' || detail.staged.placeRest);
+  const showRest = restOffered && (rail.verdict.kind === 'nofit' || detail.placeRest);
   const fixTokens = rail.verdict.kind === 'nofit' ? detail.memoryFix : null;
   if (!showRest && fixTokens === null) return null;
   return (
@@ -230,8 +230,8 @@ function Ways({ detail, rail }: { readonly detail: ModelDetail; readonly rail: R
         </Button>
       )}
       {showRest ? (
-        <Button size="sm" variant={detail.staged.placeRest ? 'secondary' : 'ghost'} aria-pressed={detail.staged.placeRest} onClick={detail.toggleRest}>
-          {detail.staged.placeRest ? t('modelDetail.rail.fixRestDone') : t('modelDetail.rail.fixRest')}
+        <Button size="sm" variant={detail.placeRest ? 'secondary' : 'ghost'} aria-pressed={detail.placeRest} onClick={detail.toggleRest}>
+          {detail.placeRest ? t('modelDetail.rail.fixRestDone') : t('modelDetail.rail.fixRest')}
         </Button>
       ) : null}
     </div>
@@ -253,7 +253,7 @@ function announced(words: VerdictWords): string {
   return [words.statement, words.meta ?? words.reason ?? ''].filter((part) => part !== '').join(`${SPACE}${MIDDLE_DOT}${SPACE}`);
 }
 
-export function EstimateRail({ detail }: { readonly detail: ModelDetail }) {
+export const EstimateRail = settled(function EstimateRail({ detail }: { readonly detail: Settled }) {
   const i18n = useI18n();
   const { t } = i18n;
   const { rail } = detail;
@@ -295,4 +295,4 @@ export function EstimateRail({ detail }: { readonly detail: ModelDetail }) {
       </CardBody>
     </Card>
   );
-}
+});

@@ -27,6 +27,7 @@ import { faultOfKey, faultSentence, faultWaysForKey } from '../models/fault';
 import { FaultActions } from '../models/RowActionView';
 import { headStartOf } from './headStart';
 import type { HeadStart } from './headStart';
+import { settled, type Settled } from './settled';
 import type { ModelDetail } from './useModelDetail';
 import { draftLayersNote, kText } from './words';
 import { UpgradeButton } from '../recipes/UpgradeAction';
@@ -105,7 +106,7 @@ export function HeadActions({ start, running, pending, unloadBusy, onUnload, onS
   );
 }
 
-function useUnload(detail: ModelDetail): { readonly busy: boolean; readonly run: () => void } {
+function useUnload(detail: Pick<ModelDetail, 'name'>): { readonly busy: boolean; readonly run: () => void } {
   const run = useRunAction();
   const store = useStore();
   const [busy, setBusy] = useState(false);
@@ -202,13 +203,13 @@ function HeadArchiveMenu({ archive, model, rowKey }: { readonly archive: HeadArc
   );
 }
 
-export function DetailHead({
+export const DetailHead = settled(function DetailHead({
   detail,
   start: page,
   archive,
   model,
 }: {
-  readonly detail: ModelDetail;
+  readonly detail: Settled;
   readonly start: StartWiring;
   readonly archive?: HeadArchive;
   /** The model's name, for the menu's accessible label. */
@@ -294,4 +295,4 @@ export function DetailHead({
       />
     </div>
   );
-}
+});

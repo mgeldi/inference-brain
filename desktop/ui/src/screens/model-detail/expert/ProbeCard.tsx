@@ -4,7 +4,7 @@
 // after an explicit "yes" in a dialog that says so. The state is the daemon's, read from the
 // dashboard, so the card says what is, not what was asked.
 import { Play, X } from 'lucide-react';
-import { useState } from 'react';
+import { memo, useState } from 'react';
 
 import type { ProbeProfile, ProbeEstimate, ProbeRun } from '../../../api/contextProbe';
 import { OptionCard, OptionGroup } from '../../../components/domain/OptionCard';
@@ -207,7 +207,12 @@ function StartDialog({ open, onOpenChange, model, onConfirm }: StartDialogProps)
   );
 }
 
-export function ProbeCard({ view }: { readonly view: ExpertView }) {
+/**
+ * The context probe's card. `staged` is the memory the slider is at: the line that says a recommended
+ * size was taken over holds only while the memory still is that size, so the card is drawn for every
+ * step of the slider and the rest of the Expert view is not.
+ */
+export const ProbeCard = memo(function ProbeCard({ view, staged }: { readonly view: ExpertView; readonly staged: number | null }) {
   const i18n = useI18n();
   const { t } = i18n;
   const { detail } = view;
@@ -284,7 +289,7 @@ export function ProbeCard({ view }: { readonly view: ExpertView }) {
           </div>
         </div>
       </div>
-      {adopted === null || recommended === null || detail.staged.context !== adopted ? null : (
+      {adopted === null || recommended === null || staged !== adopted ? null : (
         <p role="status" className="m-0 px-4 pb-3 text-xs text-fg-2">
           {t('modelExpert.probe.adopted', { size: kText(i18n, adopted) })}
         </p>
@@ -308,4 +313,4 @@ export function ProbeCard({ view }: { readonly view: ExpertView }) {
       />
     </Card>
   );
-}
+});

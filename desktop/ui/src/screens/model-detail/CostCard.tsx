@@ -5,7 +5,7 @@
 // on a PC whose driver reports no energy counter, that none can (the Energy page's words) in the
 // Expert view, while the Simple view has no card then;
 // without a price the card shows the energy of a million tokens and offers to set one.
-import { useRef, useState } from 'react';
+import { memo, useRef, useState } from 'react';
 
 import type { ModelRow } from '../../api';
 import { Button } from '../../components/ui/Button';
@@ -18,7 +18,7 @@ import { energyText, money, noEnergyCounter, rateQualifiers } from '../energy/fo
 import { PriceDialog } from '../energy/PriceDialog';
 
 /** The card, for the row of the model the page is about; `plain` is the page's Simple view. */
-export function CostCard({ row, plain = false }: { readonly row: ModelRow; readonly plain?: boolean }) {
+export const CostCard = memo(function CostCard({ row, plain = false }: { readonly row: ModelRow; readonly plain?: boolean }) {
   const i18n = useI18n();
   const { t } = i18n;
   const rate = row.performance_history?.electricity_rate ?? null;
@@ -72,4 +72,4 @@ export function CostCard({ row, plain = false }: { readonly row: ModelRow; reado
       <PriceDialog open={open} onOpenChange={setOpen} opener={opener} />
     </Card>
   );
-}
+});

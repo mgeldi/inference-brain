@@ -3,7 +3,7 @@
 // words for the code of a locked knob (the library's sentence behind a lead for a code it has none
 // for), the raw argument that holds it, or that the engine has none. A
 // choice stages typed edits; nothing is saved until the bar's button is pressed.
-import { useEffect, useState } from 'react';
+import { memo, useEffect, useState } from 'react';
 
 import { closesChoice, lockOf, type OptionLock } from '../../../api/expert';
 import type { KnobState } from '../../../api/preview';
@@ -75,7 +75,7 @@ const SMALL = 'text-xs text-fg-3';
 
 // --- placement ---------------------------------------------------------------------------------
 
-export function PlacementRow({ view }: { readonly view: ExpertView }) {
+export const PlacementRow = memo(function PlacementRow({ view }: { readonly view: ExpertView }) {
   const i18n = useI18n();
   const { t } = i18n;
   const gate = view.gate('placement');
@@ -146,7 +146,7 @@ export function PlacementRow({ view }: { readonly view: ExpertView }) {
       <GateNote gate={gate} />
     </XRow>
   );
-}
+});
 
 // --- the cache precision -----------------------------------------------------------------------
 
@@ -169,7 +169,7 @@ function lockLead(i18n: ReturnType<typeof useI18n>, value: string, lock: OptionL
   return i18n.t(lock.code === 'unknown' ? 'modelExpert.lock.leadUnknown' : 'modelExpert.lock.lead', { value });
 }
 
-export function KvRow({ view }: { readonly view: ExpertView }) {
+export const KvRow = memo(function KvRow({ view }: { readonly view: ExpertView }) {
   const i18n = useI18n();
   const { t } = i18n;
   const prices = view.detail.costs.prices;
@@ -232,11 +232,11 @@ export function KvRow({ view }: { readonly view: ExpertView }) {
       <GateNote gate={gate} />
     </XRow>
   );
-}
+});
 
 // --- speculative decoding ----------------------------------------------------------------------
 
-export function SpeculativeRow({ view }: { readonly view: ExpertView }) {
+export const SpeculativeRow = memo(function SpeculativeRow({ view }: { readonly view: ExpertView }) {
   const i18n = useI18n();
   const { t } = i18n;
   const gate = view.gate('speculative');
@@ -310,11 +310,11 @@ export function SpeculativeRow({ view }: { readonly view: ExpertView }) {
       <GateNote gate={gate} />
     </XRow>
   );
-}
+});
 
 // --- slots -------------------------------------------------------------------------------------
 
-export function SlotsRow({ view }: { readonly view: ExpertView }) {
+export const SlotsRow = memo(function SlotsRow({ view }: { readonly view: ExpertView }) {
   const i18n = useI18n();
   const { t } = i18n;
   const gate = view.gate('slots');
@@ -345,11 +345,11 @@ export function SlotsRow({ view }: { readonly view: ExpertView }) {
       <GateNote gate={gate} />
     </XRow>
   );
-}
+});
 
 // --- the reasoning budget ----------------------------------------------------------------------
 
-export function ReasoningRow({ view }: { readonly view: ExpertView }) {
+export const ReasoningRow = memo(function ReasoningRow({ view }: { readonly view: ExpertView }) {
   const { t } = useI18n();
   const gate = view.gate('reasoning');
   const current = budgetOf(view.preview) ?? '';
@@ -393,11 +393,11 @@ export function ReasoningRow({ view }: { readonly view: ExpertView }) {
       <GateNote gate={gate} />
     </XRow>
   );
-}
+});
 
 // --- sampling ----------------------------------------------------------------------------------
 
-export function SamplingRow({ view }: { readonly view: ExpertView }) {
+export const SamplingRow = memo(function SamplingRow({ view }: { readonly view: ExpertView }) {
   const { t } = useI18n();
   const gate = view.gate('sampling');
   const sets = view.facts?.samplingSets ?? [];
@@ -430,11 +430,11 @@ export function SamplingRow({ view }: { readonly view: ExpertView }) {
       <GateNote gate={gate} />
     </XRow>
   );
-}
+});
 
 // --- the vision projector ----------------------------------------------------------------------
 
-export function VisionRow({ view }: { readonly view: ExpertView }) {
+export const VisionRow = memo(function VisionRow({ view }: { readonly view: ExpertView }) {
   const { t, format } = useI18n();
   const gate = view.gate('vision');
   const { hasSwitch: capable, on } = view.detail.vision;
@@ -461,10 +461,10 @@ export function VisionRow({ view }: { readonly view: ExpertView }) {
       <GateNote gate={gate} />
     </XRow>
   );
-}
+});
 
 /** The locked knobs no row names, so that none of the engine's limits is hidden. */
-export function OtherLockedRow({ view, names }: { readonly view: ExpertView; readonly names: readonly string[] }) {
+export const OtherLockedRow = memo(function OtherLockedRow({ view, names }: { readonly view: ExpertView; readonly names: readonly string[] }) {
   const i18n = useI18n();
   const { t } = i18n;
   const found = (view.preview?.knobs ?? []).filter((knob) => names.includes(knob.name));
@@ -478,4 +478,4 @@ export function OtherLockedRow({ view, names }: { readonly view: ExpertView; rea
       ))}
     </XRow>
   );
-}
+});

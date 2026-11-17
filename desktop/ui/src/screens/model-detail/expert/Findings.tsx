@@ -3,6 +3,7 @@
 // the launch states and why the rule holds. A finding changes nothing about the start; it is a fact
 // worth knowing before the settings are applied.
 import { TriangleAlert } from 'lucide-react';
+import { memo } from 'react';
 
 import type { PlanWarning } from '../../../api/preview';
 import { Card } from '../../../components/ui/Card';
@@ -18,7 +19,7 @@ export function ruleTitle(i18n: I18n, rule: string): string {
   return i18n.t('modelExpert.warnings.titles.other');
 }
 
-export function Findings({ warnings }: { readonly warnings: readonly PlanWarning[] }) {
+export const Findings = memo(function Findings({ warnings }: { readonly warnings: readonly PlanWarning[] }) {
   const i18n = useI18n();
   const { t } = i18n;
   if (warnings.length === 0) return null;
@@ -40,4 +41,4 @@ export function Findings({ warnings }: { readonly warnings: readonly PlanWarning
       </ul>
     </Card>
   );
-}
+});

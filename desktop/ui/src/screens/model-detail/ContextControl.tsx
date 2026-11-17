@@ -186,7 +186,10 @@ export function ContextControl({ detail }: { readonly detail: ModelDetail }) {
         stops={sliderStops(i18n, detail, limit, spill)}
         index={contextIndex}
         onIndexChange={detail.setContextIndex}
-        onCommit={detail.commitContext}
+        // A drag that lets go asks for the preview at once; a key waits for the rest of the keys, as a drag does while it moves.
+        onCommit={(_, by) => {
+          if (by === 'pointer') detail.commitContext();
+        }}
         valueLabel={valueOfMemory(i18n, detail, tokens)}
         anchors={ANCHORS.filter((anchor) => anchor.tokens <= last).map((anchor) => ({ index: indexOfStop(stops, anchor.tokens), label: t(`modelDetail.context.${anchor.word}`) }))}
         markerIndex={runningContext === null ? undefined : indexOfStop(stops, runningContext)}

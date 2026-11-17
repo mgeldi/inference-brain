@@ -43,6 +43,8 @@ export interface UseApply {
 /** What the page remembers of a phase: the picture reader's job, whose progress the store has. */
 export type Held = Exclude<Phase, { readonly kind: 'fetching' }> | { readonly kind: 'fetching'; readonly job: JobId | null; readonly total: number | null };
 
+const IDLE: Held = { kind: 'idle' };
+
 /** `onSaved` is told what was staged is in the catalog now; `keepImages` leaves the images switch staged. */
 export function useApply(onSaved: (keepImages: boolean) => void): UseApply {
   const run = useRunAction();
@@ -50,7 +52,7 @@ export function useApply(onSaved: (keepImages: boolean) => void): UseApply {
   const store = useStore();
   const preset = useAppState((state) => state.dashboard?.status.preset ?? DEFAULT_PRESET);
   const jobs = useAppState((state) => state.product?.jobs);
-  const [held, setPhase] = useState<Held>({ kind: 'idle' });
+  const [held, setPhase] = useState<Held>(IDLE);
 
   const phase = useMemo((): Phase => {
     if (held.kind !== 'fetching') return held;
@@ -92,8 +94,11 @@ export function useApply(onSaved: (keepImages: boolean) => void): UseApply {
     [run, start, store, onSaved, preset],
   );
 
+  // Every staged change clears the phase: one that is clear already stays the object it is, so nothing that reads it is drawn for it.
   const clear = useCallback(() => {
-    setPhase({ kind: 'idle' });
+    setPhase((before) => (before.kind === 'idle' ? before : IDLE));
   }, []);
-  return { phase, busy: phase.kind === 'saving' || phase.kind === 'fetching' || phase.kind === 'restarting', apply, clear };
+  const busy = phase.kind === 'saving' || phase.kind === 'fetching' || phase.kind === 'restarting';
+  // One object while nothing of it changed: a section that reads `apply.busy` is not handed a new one for every step of a slider.
+  return useMemo(() => ({ phase, busy, apply, clear }), [phase, busy, apply, clear]);
 }

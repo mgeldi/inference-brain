@@ -2,6 +2,7 @@
 // manager (the shell has no such command), so it does not offer to; "adopted, not copied" is not said
 // because the catalog does not record how a file came to be there.
 import { Check, Copy } from 'lucide-react';
+import { memo } from 'react';
 
 import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
@@ -23,7 +24,7 @@ function repoOf(row: ModelRow): string | null {
   return reference;
 }
 
-export function FileCard({ row }: { readonly row: ModelRow }) {
+export const FileCard = memo(function FileCard({ row }: { readonly row: ModelRow }) {
   const { t } = useI18n();
   const { copied, copy } = useCopyFeedback();
   const path = row.local_path;
@@ -60,4 +61,4 @@ export function FileCard({ row }: { readonly row: ModelRow }) {
       </div>
     </Card>
   );
-}
+});

@@ -1,6 +1,6 @@
 import { Slider as Primitive } from 'radix-ui';
 import type { KeyboardEvent, ReactNode } from 'react';
-import { useId } from 'react';
+import { useId, useRef } from 'react';
 
 import { cn } from '../../lib/cn';
 import { OverrideBadge } from './Tag';
@@ -51,8 +51,12 @@ interface SliderProps {
   readonly anchors?: readonly SliderAnchor[];
   /** A small dot above one stop's tick label: where the value is now in use (not the value being chosen). Hidden from assistive technology; say it in the helper. */
   readonly markerIndex?: number;
-  /** The pointer or the keyboard has settled on a value: the last change of a drag. */
-  readonly onCommit?: (index: number) => void;
+  /**
+   * The pointer or the keyboard has settled on a value: the last change of a drag, or one key press.
+   * `by` says which: a key held down commits at every repeat, so a caller that asks something of the
+   * value (a preview) waits for the rest of the keys and answers a drag at once.
+   */
+  readonly onCommit?: (index: number, by: 'pointer' | 'keyboard') => void;
   /** Draws the thumb as hovered or focused without the pointer (the specimen). */
   readonly force?: 'hover' | 'focus';
   /** Only the track and the thumb: no header, ticks or helper (a small slider inside a row). */
@@ -110,6 +114,8 @@ export function Slider({
   className,
 }: SliderProps) {
   const titleId = useId();
+  // Whether the change that is being committed came from a key: set as the key goes down, gone once its event is over.
+  const keyed = useRef(false);
   const last = stops.length - 1;
   const off = disabled || overriddenBy !== undefined;
   const stop = stops[index];
@@ -134,9 +140,13 @@ export function Slider({
           if (next !== undefined) onIndexChange(next);
         }}
         onValueCommit={([next]) => {
-          if (next !== undefined) onCommit?.(next);
+          if (next !== undefined) onCommit?.(next, keyed.current ? 'keyboard' : 'pointer');
         }}
         onKeyDownCapture={(event) => {
+          keyed.current = true;
+          queueMicrotask(() => {
+            keyed.current = false;
+          });
           pageJump(event, index, last, onIndexChange);
         }}
         className={cn('relative flex h-5 touch-none items-center select-none', off && 'opacity-(--ib-disabled-opacity)')}

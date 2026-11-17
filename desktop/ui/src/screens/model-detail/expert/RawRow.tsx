@@ -5,7 +5,7 @@
 // command and the conflicts show what is saved, and the row says so.
 import { Check, ChevronDown, Copy, Info, TriangleAlert } from 'lucide-react';
 import { Collapsible } from 'radix-ui';
-import { useEffect, useState } from 'react';
+import { memo, useEffect, useState } from 'react';
 
 import { CommandPreview } from '../../../components/domain/CommandPreview';
 import { Button } from '../../../components/ui/Button';
@@ -114,17 +114,17 @@ function Command({ view }: { readonly view: ExpertView }) {
   );
 }
 
-export function RawRow({ view }: { readonly view: ExpertView }) {
+export const RawRow = memo(function RawRow({ view }: { readonly view: ExpertView }) {
   const { t } = useI18n();
   const { detail } = view;
-  const effective = detail.staged.args ?? detail.savedArgs;
+  const effective = detail.stagedArgs ?? detail.savedArgs;
   const [draft, setDraft] = useState(() => joinArgs(effective));
   // What is staged moved without the person typing (a discard, an apply): the field follows it.
   useEffect(() => {
     setDraft((before) => (sameArgs(splitArgs(before), effective) ? before : joinArgs(effective)));
   }, [effective]);
   const conflicts = conflictsOf(view.preview);
-  const unseen = detail.staged.args !== null && !detail.previewsArgs;
+  const unseen = detail.stagedArgs !== null && !detail.previewsArgs;
   return (
     <XRow id={RAW_ROW_ID} title={t('modelExpert.raw.title')} hint={t('modelExpert.raw.hint')}>
       <Textarea
@@ -142,7 +142,7 @@ export function RawRow({ view }: { readonly view: ExpertView }) {
       {unseen ? <Note>{t('modelExpert.raw.notPreviewed')}</Note> : null}
       {/* The background service refuses arguments it cannot run as typed (an option it sets itself):
           the refusal stands at the field, and Apply waits until the field is changed. */}
-      {detail.staged.args !== null && detail.error !== null && detail.error !== '' ? (
+      {detail.stagedArgs !== null && detail.error !== null && detail.error !== '' ? (
         <Note tone="warn" lead={t('modelExpert.raw.refused')}>
           {detail.error}
         </Note>
@@ -158,4 +158,4 @@ export function RawRow({ view }: { readonly view: ExpertView }) {
       <Command view={view} />
     </XRow>
   );
-}
+});

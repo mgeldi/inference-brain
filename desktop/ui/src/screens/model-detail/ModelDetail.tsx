@@ -25,6 +25,7 @@ import { ExpertSection } from './ExpertSection';
 import { ProvenanceSlot } from './expert/ProvenanceSlot';
 import { FileCard } from './FileCard';
 import { saveThenStart } from './headStart';
+import { useKept, useStable } from './stable';
 import { showsLiftDialog } from './lift';
 import { ArchiveDialog } from '../models/ArchiveDialog';
 import { buildItems } from '../models/items';
@@ -102,41 +103,33 @@ function DetailPage({ row }: { readonly row: ModelRow }) {
   }, [served, snapshot, live, row.key]);
   const fallbackKey = useCallback(() => fallbackKeyOf(snapshot, served?.models.models ?? []), [snapshot, served]);
   const archive = useArchiveModel(fallbackKey);
+  // What the head is handed is the same objects while they say the same: a step of the memory slider
+  // does not draw the head (`settled.ts`).
+  const startNow = useStable(() => {
+    void load.load(row.key);
+  });
+  const saveAndStart = useStable(() => {
+    run(true);
+  });
+  const start = useMemo(() => ({ pending: starting, canApply, startNow, saveAndStart }), [starting, canApply, startNow, saveAndStart]);
+  const onArchive = useStable(() => {
+    if (item !== null) archive.ask(item);
+  });
+  const onDownloadAgain = useStable(() => {
+    if (item !== null) void archive.downloadAgain(item);
+  });
+  const onChooseFile = useStable(() => {
+    if (item !== null) void archive.chooseFile(item);
+  });
+  const door = useKept(
+    item === null
+      ? undefined
+      : { archived: item.archived, hasSource: item.row.source !== null, gate: archive.gate(item), onArchive, onDownloadAgain, onChooseFile },
+  );
   return (
     <div className="flex min-h-full flex-col">
       <div className={`@container ${PAGE}`}>
-        <DetailHead
-          detail={detail}
-          model={detail.name}
-          archive={
-            item === null
-              ? undefined
-              : {
-                  archived: item.archived,
-                  hasSource: item.row.source !== null,
-                  gate: archive.gate(item),
-                  onArchive: () => {
-                    archive.ask(item);
-                  },
-                  onDownloadAgain: () => {
-                    void archive.downloadAgain(item);
-                  },
-                  onChooseFile: () => {
-                    void archive.chooseFile(item);
-                  },
-                }
-          }
-          start={{
-            pending: starting,
-            canApply,
-            startNow: () => {
-              void load.load(row.key);
-            },
-            saveAndStart: () => {
-              run(true);
-            },
-          }}
-        />
+        <DetailHead detail={detail} model={detail.name} archive={door} start={start} />
         <div className="ib-detail-columns grid gap-(--ib-gap) @min-[760px]:grid-cols-[minmax(0,1fr)_var(--ib-rail-w)] @min-[760px]:items-start">
           <Tabs value={mode} onValueChange={setMode} className="min-w-0">
             <ModeTabs />
