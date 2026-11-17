@@ -108,10 +108,9 @@ describe('the qualifiers of a rate', () => {
 
 describe('a PC whose driver reports no energy counter (WIN-155)', () => {
   it('is a board that is read and states no cumulative energy, and nothing else', () => {
-    expect(noEnergyCounter({ available: true, energy_mj: null })).toBe(true);
-    expect(noEnergyCounter({ available: true })).toBe(true);
-    expect(noEnergyCounter({ available: true, energy_mj: 12 })).toBe(false);
-    expect(noEnergyCounter({ available: false, energy_mj: null })).toBe(false);
+    expect(noEnergyCounter({ available: true, has_energy_counter: false })).toBe(true);
+    expect(noEnergyCounter({ available: true, has_energy_counter: true })).toBe(false);
+    expect(noEnergyCounter({ available: false, has_energy_counter: false })).toBe(false);
     expect(noEnergyCounter(null)).toBe(false);
   });
 

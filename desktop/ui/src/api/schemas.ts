@@ -220,7 +220,8 @@ const HibernationSchema = z.object({
   queued_requests: count,
   running_requests: count,
   admitted_requests: count,
-  idle_ms: count,
+  // `idle_ms` is the daemon's clock (rebuilt from it at every status read): no screen reads it, so
+  // it is not read here, and `status` stays the same object between two polls of an idle daemon.
   cache_usage: maybe(CacheUsageSchema),
   blocked_reason: maybe(str),
   // Whether the sleep that parked the model kept its conversation (written only when it did).
@@ -564,19 +565,21 @@ export const TelemetrySchema = z.looseObject({
   error: maybe(z.looseObject({})),
 });
 
-export const GpuSchema = z.looseObject({
+/**
+ * What a screen reads of the board, and nothing else. A live daemon moves more than that at every
+ * poll (the card's power draw, clocks, temperature and use, its energy counter, whether the sample
+ * was cached), and none of it is read by a screen: a leaf that is parsed is a leaf that makes `gpu`
+ * a new object when it moves, and with it everything that reads the board (`lib/share.ts`). So the
+ * leaves no screen reads are not read here. The energy counter is the one the Energy screen asks
+ * about, whether there is one (`noEnergyCounter`), and its value is not: the edge keeps the fact.
+ */
+const GpuLeavesSchema = z.object({
   available: flag,
-  cached: flag,
   index: count,
   name: text,
-  gpu_utilization_pct: maybe(num),
-  memory_utilization_pct: maybe(num),
   memory_total_mib: maybe(num),
   memory_used_mib: maybe(num),
   memory_free_mib: maybe(num),
-  temperature_c: maybe(num),
-  power_draw_w: maybe(num),
-  power_limit_w: maybe(num),
   model_pid: maybe(num),
   model_memory_mib: maybe(num),
   /** What the model's processes hold in system memory: the scope's resident figure, else the family's `VmRSS`. */
@@ -585,20 +588,15 @@ export const GpuSchema = z.looseObject({
   model_mapped_mib: maybe(num),
   /** Of that, what is not in RAM now and is read from the disk when the engine touches it; `null` with the key above. */
   model_disk_only_mib: maybe(num),
-  approval_pid: maybe(num),
-  approval_memory_mib: maybe(num),
   /**
    * The running model's share of the card as the daemon attributed it (`gpu::model_share`): the
    * reported figure, else the rise of this launch's load, else its estimate; `null` with no model.
    */
   model_share_mib: maybe(num),
-  /** Where `model_share_mib` came from. */
-  model_share_source: word(['reported', 'load_rise', 'estimate'] as const),
   /** The same of system memory. */
   model_ram_share_mib: maybe(num),
-  model_ram_share_source: word(['reported', 'load_rise', 'estimate'] as const),
-  throttle: list(str),
-  energy_mj: maybe(num),
+  /** The board has a running energy counter (the daemon's `energy_mj` is present): the counter's value moves at every poll. */
+  has_energy_counter: flag,
   processes: list(
     z.looseObject({
       pid: count,
@@ -611,6 +609,12 @@ export const GpuSchema = z.looseObject({
   ),
 });
 
+/** The board as the daemon writes it, with the energy counter turned into the fact that there is one (a document that has been through this already keeps its fact). */
+export const GpuSchema = z.preprocess((raw) => {
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw) || 'has_energy_counter' in raw) return raw;
+  return { ...raw, has_energy_counter: 'energy_mj' in raw && raw.energy_mj != null };
+}, GpuLeavesSchema);
+
 export const ContextProbeSchema = z.looseObject({
   active: maybe(z.unknown()),
   last_estimate: maybe(z.unknown()),
@@ -620,15 +624,14 @@ export const ContextProbeSchema = z.looseObject({
 
 /**
  * What the daemon reads of the machine it runs on (`src/protocol/host.rs`): the CPU package's
- * power, and the machine's memory. Both memory figures are the whole machine — every process on
+ * power, and the machine's memory. The power moves at every poll and no screen reads it, so it is
+ * not read here (see `GpuLeavesSchema`). Both memory figures are the whole machine — every process on
  * it — read once a publish from the kernel's own file: `memory_used_mib` is the installed size
  * less `MemAvailable`, so the page cache is not counted. A system the kernel says nothing of
  * (a Windows host) answers neither, and a kernel with no `MemAvailable` line answers the total
  * alone; an unknown figure is absent from the document, never a zero.
  */
-export const HostSchema = z.looseObject({
-  cpu_power_w: maybe(num),
-  cpu_source: maybe(str),
+export const HostSchema = z.object({
   /** The machine's installed memory in MiB (`MemTotal`). */
   memory_total_mib: maybe(num),
   /** What stands in use of it, in MiB: the total less `MemAvailable`. */
@@ -650,11 +653,20 @@ export const DashboardSchema = z.object({
   /** The energy ledger's state: the price in force, the sensors, whether the history can be kept. Absent on a daemon without a ledger. */
   energy: maybe(EnergyStateSchema),
   generation: maybe(num),
-  revision: maybe(num),
+  // `revision`, the daemon's count of publishes, moves at every poll and no screen reads it.
   sampled_at_ms: maybe(num),
   configuration: maybe(ConfigurationSchema),
   transition: maybe(TransitionSchema),
 });
+
+/**
+ * The dashboard as the shell's event carries it. The model list is 98 % of the document and moves
+ * only when `models_revision` does, so the shell leaves it out of an event while the page holds the
+ * list of that revision (`desktop/src-tauri/src/sent.rs`): `models` absent means "keep yours". The
+ * key is absent, never `null`, and the page checks the revision against the list it holds
+ * (`app/dashboardList.ts`). A document read by command (`DashboardSchema`) always has its list.
+ */
+export const DashboardEventSchema = DashboardSchema.extend({ models: ModelsSchema.optional() });
 
 // --- the other reads ----------------------------------------------------------------------------
 

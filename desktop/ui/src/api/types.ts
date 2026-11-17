@@ -7,6 +7,7 @@ import type {
   ConnectionStateSchema,
   ContextProbeSchema,
   CredentialsViewSchema,
+  DashboardEventSchema,
   DashboardSchema,
   FitMachineSchema,
   FitSchema,
@@ -48,6 +49,8 @@ export type Gpu = z.output<typeof GpuSchema>;
 export type ContextProbe = z.output<typeof ContextProbeSchema>;
 export type Host = z.output<typeof HostSchema>;
 export type Dashboard = z.output<typeof DashboardSchema>;
+/** A dashboard event: the document, with `models` left out while the page holds the list of its revision. */
+export type DashboardUpdate = z.output<typeof DashboardEventSchema>;
 export type TelemetryHistory = z.output<typeof TelemetryHistorySchema>;
 export type TelemetryRequests = z.output<typeof TelemetryRequestsSchema>;
 export type GatewayInfo = z.output<typeof GatewayInfoSchema>;
@@ -340,7 +343,7 @@ export type ProductAction =
 
 /** What the shell pushes to the window. The window never polls. */
 export type IbEvent =
-  | { readonly kind: 'dashboard'; readonly dashboard: Dashboard }
+  | { readonly kind: 'dashboard'; readonly dashboard: DashboardUpdate }
   | { readonly kind: 'product'; readonly snapshot: ProductSnapshot }
   | { readonly kind: 'connection'; readonly state: ConnectionState }
   | { readonly kind: 'window'; readonly state: WindowState }

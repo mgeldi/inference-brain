@@ -20,8 +20,8 @@ function kwhDigits(kwh: number): number {
  * per-answer figure says so in the same words (`energy.rates.noCounter`) — the Energy page and the
  * model page alike.
  */
-export function noEnergyCounter(gpu: { readonly available: boolean; readonly energy_mj?: number | null } | null | undefined): boolean {
-  return gpu?.available === true && gpu.energy_mj == null;
+export function noEnergyCounter(gpu: { readonly available: boolean; readonly has_energy_counter: boolean } | null | undefined): boolean {
+  return gpu?.available === true && !gpu.has_energy_counter;
 }
 
 /** A quantity of energy: three digits under 1 kWh, two under 10 and one above, as a meter reads. */

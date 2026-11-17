@@ -224,7 +224,14 @@ each run natively on Windows (RTX 5090, 2026-11-15). llama.cpp `b12359` decoded 
 - The control socket takes a request the moment it arrives: the daemon's accept loop waited a blind 50 ms
   when idle, which put 0 to 50 ms in front of every request of the window and of `ib`. A wait that
   says "readable" while `accept` finds nothing is not believed twice in a row (the next turn
-  sleeps the 50 ms), so the loop cannot spin a core.
+  sleeps the 50 ms), so the loop cannot spin a core. A wait that fails, a signal that interrupts it
+  included, sleeps the whole 50 ms (the old loop), it does not look at the flags at once. Windows: the
+  wait is `WSAPoll` on the Winsock `AF_UNIX` listener, compiled and type-checked and never run (wine has
+  no `AF_UNIX`, and every socket test is Unix-only); whether the provider reports a waiting client as
+  readable is unknown, and each way it can go wrong ends at the old behaviour: a failed call sleeps 50 ms,
+  a poll that never reports readiness times out after 50 ms and then accepts, and one that always does
+  alternates with a 50 ms sleep, so the latency is never worse than before and nothing is shown to be
+  better.
 - The window's poller copies less: the newest dashboard is one shared view that the mailbox, the event and the
   tray read (it was copied four times a poll and the tray copied the model list again), its status is decoded
   once when the view is made (it was decoded three times a poll), and the event hands the toolkit the document as
@@ -234,6 +241,24 @@ each run natively on Windows (RTX 5090, 2026-11-15). llama.cpp `b12359` decoded 
   sent the next one whatever it is). A live daemon's answer moves every second (clock, counters, sensors), so a
   window on a running daemon still gets one event a second; what the rule holds back is a poll that read one
   publish twice.
+- The window's dashboard event leaves out the model list while the window holds the list of the event's
+  `models_revision`, which is 98 % of it: a daemon with 70 models sent 178.7 KB once a second and now sends 5.1 KB
+  (the whole document goes with the first poll, with a new revision and after a page reports it painted; a page
+  that holds no list for the revision of an event reads the whole document by command and applies nothing
+  half). The revision covers every field of a model row and of the list (a test walks them), and now the
+  reserve notice of a verdict as well. The daemon's `/dashboard` and its documented shape are unchanged.
+- The window renders what a live daemon moves, and not more. The store's sharing of unchanged parts held for
+  the fixtures and not for a daemon: the daemon rebuilds `status.hibernation.idle_ms` from its clock at every
+  read, so `status` was a new object at every poll and every screen that reads it (Models, Roles, Engines, the
+  model page) rendered every second. The schema no longer reads the leaves that move at every poll and that no
+  screen shows (that one, the daemon's `revision`, the board's power, clocks, temperature, use and energy
+  counter, the host's CPU power). Replayed from a real daemon's documents at 70 models, per poll: Models 1,024
+  components and 5.6 ms of script before, 20 and 1.4 ms after (the sidebar meter, which shows the host's
+  memory). The model page still renders for that memory at every poll (840 components), which its own meter
+  should read.
+- `useSharedState` recomputes when its selector changes, not only when the store does, and the Energy page
+  renders again at the end of its period and at midnight, where "Next", "Today" and the last date of a range
+  change (nothing ticks it any more).
 - The model page's option prices (`profile_costs`) read a model file's header once per version of the file
   (length and modification time) and price the options side by side on up to four threads, answered in the
   order they were asked: 84 ms median before, 27 ms after, on the page's own list of options.

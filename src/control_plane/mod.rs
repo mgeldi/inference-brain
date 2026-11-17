@@ -81,6 +81,8 @@ mod host_memory_tests;
 mod lease_borrower_tests;
 #[cfg(all(test, unix))]
 mod model_fit_auto_tests;
+#[cfg(test)]
+mod model_fit_ledger_tests;
 #[cfg(all(test, unix))]
 mod model_fit_tests;
 #[cfg(all(test, target_os = "linux"))]

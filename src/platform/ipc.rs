@@ -323,8 +323,9 @@ pub(crate) fn peer_disconnected(stream: &UnixStream) -> bool {
 /// request is taken the moment it arrives and the loop still looks at its flags every `timeout`.
 ///
 /// `true` means the listener has something for `accept`, a connection or an error that `accept`
-/// then reports. When the wait itself fails the call sleeps the rest of `timeout` and says
-/// `false`: the caller gets the pause it always had, never a busy loop.
+/// then reports. When the wait itself fails (a signal that interrupts it is a failure here) the call
+/// sleeps the whole `timeout` and says `false`: the caller gets the pause it always had, never a busy
+/// loop, and a turn that was interrupted late can last up to twice `timeout`.
 pub(crate) fn listener_readable(listener: &UnixListener, timeout: Duration) -> bool {
     wait_or_sleep(timeout, || poll_listener(listener, timeout))
 }

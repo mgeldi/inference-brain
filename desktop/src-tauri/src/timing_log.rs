@@ -9,6 +9,7 @@
 
 use std::time::Duration;
 
+use inference_brain::desktop::Listing;
 use inference_brain::desktop::timing::{self, Kind, Stopwatch};
 
 /// Says the table, one line per name, as `at` names the moment (`window_closed`, `exit`).
@@ -38,6 +39,19 @@ pub(crate) fn event_sent(
     timing.record(Kind::Event, channel, made.saturating_add(sent));
     if let Some(bytes) = bytes {
         timing.record_bytes(Kind::Event, channel, bytes);
+    }
+}
+
+/// The dashboard event that went out without its model list: counted under this name, with its
+/// own size, so the table says how many documents carried the list and how many did not.
+const DASHBOARD_NO_LIST: &str = "ib://dashboard-no-list";
+
+/// The name an event of `channel` is filed under: a dashboard written without its list has its own.
+pub(crate) fn event_name(channel: &'static str, listing: Listing) -> &'static str {
+    if channel == "ib://dashboard" && listing == Listing::Held {
+        DASHBOARD_NO_LIST
+    } else {
+        channel
     }
 }
 

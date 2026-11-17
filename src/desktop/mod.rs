@@ -196,7 +196,7 @@ pub use energy::{
     EnergySources, EnergyStep, EnergyTotals,
 };
 pub use error::{CatalogRefusal, DesktopError};
-pub use events::{ConnectionState, DesktopEvent, EventSink, Notice, WindowState};
+pub use events::{ConnectionState, DesktopEvent, EventSink, Listing, Notice, WindowState};
 pub use port_probe::{LoopbackFamily, port_taken};
 pub use prefs::{Contrast, Language, ModelsSort, ModelsView, Theme, UiMode, UiPrefs, UiSize};
 pub use restart_guard::RestartBusy;
@@ -272,6 +272,8 @@ mod credentials_tests;
 mod daemon_fixture_tests;
 #[cfg(all(test, unix))]
 mod daemon_start_tests;
+#[cfg(test)]
+mod dashboard_listing_tests;
 #[cfg(test)]
 mod dashboard_share_tests;
 #[cfg(test)]

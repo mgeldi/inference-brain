@@ -24,6 +24,8 @@ import { withReachRow } from './fixtureReach';
 import { withStrataRow } from './fixtureStrata';
 import { VisionFixture, type VisionHost } from './fixtureVision';
 import type { StagedReader } from './vision';
+import { completed } from './dashboardList';
+import { DashboardEventSchema } from './schemas';
 import { loadScenario, retarget, shiftEpoch, type Scenario, type ScenarioSource } from './fixtureData';
 import { engineMovedDashboard, modelPreview, renamedDashboard, restartedDashboard } from './fixtureModelDetail';
 import { NO_FALLBACK_WORDS, SHUTDOWN_RESULT, fallbackKey } from './fixtureService';
@@ -44,6 +46,7 @@ import type {
   ControlAction,
   CredentialsView,
   Dashboard,
+  DashboardUpdate,
   GatewayInfo,
   IbEvent,
   JobId,
@@ -234,11 +237,24 @@ class Fixture implements FixtureApi, FixtureHandle {
   }
 
   push(event: IbEvent): void {
+    const heard = event.kind === 'dashboard' ? { kind: 'dashboard' as const, dashboard: this.edge(event.dashboard) } : event;
     // What the shell says is what the next read says too.
-    if (event.kind === 'connection') this.connection = event.state;
-    if (event.kind === 'product') this.product = event.snapshot;
-    if (event.kind === 'dashboard') this.dashboardNow = event.dashboard;
-    this.emit(event);
+    if (heard.kind === 'connection') this.connection = heard.state;
+    if (heard.kind === 'product') this.product = heard.snapshot;
+    // an event without its list is the held list's document (the shell's command answers the whole one)
+    if (heard.kind === 'dashboard') this.dashboardNow = completed(this.dashboardNow, heard.dashboard) ?? this.dashboardNow;
+    this.emit(heard);
+  }
+
+  /**
+   * A dashboard pushed from outside (a spec) as the page would read it from the shell: through the
+   * schema of the event, which leaves out what no screen reads. A spec that moves a leaf the real
+   * page never parses then moves nothing, as it does in the window; a document the schema refuses is
+   * handed on as it is, since the fixture's own are scenario files the schema has read already.
+   */
+  private edge(dashboard: DashboardUpdate): DashboardUpdate {
+    const read = DashboardEventSchema.safeParse(dashboard);
+    return read.success ? read.data : dashboard;
   }
 
   refuseNext(refusal: Refusal | null): void {

@@ -4,11 +4,11 @@
 use std::time::{Duration, Instant};
 
 use inference_brain::desktop::timing::{Kind, Timing, install};
-use inference_brain::desktop::{ConnectionState, DesktopEvent};
+use inference_brain::desktop::{ConnectionState, DashboardView, DesktopEvent, Listing};
 
 use crate::door_fixture_tests::{Asked, DoorLog, waits_for};
 use crate::shell::forward;
-use crate::timing_log::{event_held_back, page_painted};
+use crate::timing_log::{event_held_back, event_name, page_painted};
 use crate::window::Watchdog;
 
 #[test]
@@ -19,6 +19,7 @@ fn a_forwarded_event_leaves_its_time_and_the_size_of_its_payload_under_its_chann
     forward(
         door.as_ref(),
         &DesktopEvent::Connection(ConnectionState::Lost),
+        Listing::Whole,
     );
 
     assert!(waits_for(&seen, |asked| matches!(
@@ -103,4 +104,38 @@ fn a_page_that_reports_files_its_paint() {
         .stats(Kind::Window, "page_paint")
         .expect("the paint was filed");
     assert!(paint.max >= Duration::from_millis(140));
+}
+
+#[test]
+fn a_dashboard_sent_without_its_list_is_filed_under_a_name_of_its_own() {
+    let probes = install(Timing::on());
+    let (door, seen) = DoorLog::new("main");
+    let view = DashboardView::from_json(&serde_json::json!({
+        "models": { "models": [{ "key": "m" }] },
+        "models_revision": 1,
+        "sampled_at_ms": 1,
+    }))
+    .expect("a dashboard document");
+    let event = DesktopEvent::Dashboard(std::sync::Arc::new(view));
+
+    forward(door.as_ref(), &event, Listing::Held);
+
+    assert!(waits_for(&seen, |asked| matches!(
+        asked,
+        Asked::Emitted { channel, payload }
+            if channel == "ib://dashboard" && payload.get("models").is_none()
+    )));
+    let lean = probes
+        .stats(Kind::Event, "ib://dashboard-no-list")
+        .expect("the dashboard without its list was timed under its own name");
+    assert!(lean.count >= 1);
+    assert_eq!(
+        event_name("ib://dashboard", Listing::Whole),
+        "ib://dashboard"
+    );
+    assert_eq!(
+        event_name("ib://connection", Listing::Held),
+        "ib://connection",
+        "only the dashboard has a list to leave out"
+    );
 }

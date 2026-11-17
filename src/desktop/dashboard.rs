@@ -174,6 +174,9 @@ impl Serialize for DashboardView {
     }
 }
 
+/// The key of the model list in the document.
+const MODELS: &str = "models";
+
 /// The hash of the text of one answer.
 fn digest_of(text: &str) -> u64 {
     let mut hasher = DefaultHasher::new();
@@ -236,19 +239,19 @@ impl DashboardView {
     /// whole list instead of publishing a marker as if it were one. The digest stays the
     /// answer's own: a list put back is the list the answer's `models_revision` names.
     pub(crate) fn merged_with(self, previous: Option<&Self>) -> Option<Self> {
-        let Some(models) = self.document.get("models") else {
+        let Some(models) = self.document.get(MODELS) else {
             return Some(self);
         };
         if !is_unchanged_marker(models) {
             return Some(self);
         }
         let held = previous
-            .and_then(|previous| previous.document.get("models"))
+            .and_then(|previous| previous.document.get(MODELS))
             .filter(|models| !is_unchanged_marker(models))
             .cloned()?;
         let mut document = self.document;
         if let Some(object) = document.as_object_mut() {
-            object.insert("models".to_owned(), held);
+            object.insert(MODELS.to_owned(), held);
         }
         Some(Self { document, ..self })
     }
@@ -256,6 +259,22 @@ impl DashboardView {
     /// The whole document, as the webview reads it: what a dashboard event carries, by reference.
     pub fn document(&self) -> &Value {
         &self.document
+    }
+
+    /// The document without its model list: what a page that holds the list of this view's
+    /// `models_revision` is sent. Every other part is copied, which is the few KB the list is not:
+    /// the list itself is never copied.
+    pub fn document_without_models(&self) -> Value {
+        match self.document.as_object() {
+            Some(object) => Value::Object(
+                object
+                    .iter()
+                    .filter(|(name, _)| name.as_str() != MODELS)
+                    .map(|(name, part)| (name.clone(), part.clone()))
+                    .collect(),
+            ),
+            None => self.document.clone(),
+        }
     }
 
     /// A hash of the daemon's answer this view was made of. Two views with the same digest are the

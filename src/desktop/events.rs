@@ -19,6 +19,11 @@
 //! and [`DesktopEvent::payload_ref`] lends its document to the shell, which hands it to the toolkit
 //! as it stands.
 //!
+//! The model list is 98 % of that document and moves only when the daemon's `models_revision`
+//! does, so the shell may leave it out for a page that already holds the list of that revision
+//! ([`Listing::Held`], decided in `desktop/src-tauri/src/sent.rs`); the page keeps the list it has
+//! and asks for the whole document by command when it sees a revision it holds no list for.
+//!
 //! No secret is ever a field of these: the gateway token has its own door (`token`), and the
 //! types here are serializable for the webview, which is why `RevealedToken` is not.
 
@@ -28,6 +33,16 @@ use serde_json::Value;
 use std::borrow::Cow;
 use std::path::PathBuf;
 use std::sync::Arc;
+
+/// Whether a dashboard goes out with its model list.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Listing {
+    /// The document as the view holds it, the list in it.
+    Whole,
+    /// Without the `models` member: the page holds the list that `models_revision` names, and the
+    /// webview's schema reads a dashboard with no list as "keep yours".
+    Held,
+}
 
 /// The shell's subscription: one call per event, on the thread that produced it.
 pub trait EventSink: Send + Sync {
@@ -86,13 +101,31 @@ impl DesktopEvent {
     /// [`payload`](Self::payload) without a copy where the event already holds it as a document:
     /// the dashboard's is lent as it stands, and every other kind is written (they are small).
     pub fn payload_ref(&self) -> Result<Cow<'_, Value>, serde_json::Error> {
+        self.payload_listing(Listing::Whole)
+    }
+
+    /// [`payload_ref`](Self::payload_ref) with the choice of whether a dashboard carries its model
+    /// list. Every other kind of event is the same either way.
+    pub fn payload_listing(&self, listing: Listing) -> Result<Cow<'_, Value>, serde_json::Error> {
         Ok(match self {
+            Self::Dashboard(view) if listing == Listing::Held => {
+                Cow::Owned(view.document_without_models())
+            }
             Self::Dashboard(view) => Cow::Borrowed(view.document()),
             Self::Product(snapshot) => Cow::Owned(serde_json::to_value(snapshot)?),
             Self::Connection(state) => Cow::Owned(serde_json::to_value(state)?),
             Self::Window(state) => Cow::Owned(serde_json::to_value(state)?),
             Self::Notice(notice) => Cow::Owned(serde_json::to_value(notice)?),
         })
+    }
+
+    /// The revision of the model list a dashboard carries; `None` for every other kind of event and
+    /// for a daemon that keeps no revision.
+    pub fn models_revision(&self) -> Option<u64> {
+        match self {
+            Self::Dashboard(view) => view.models_revision(),
+            Self::Product(_) | Self::Connection(_) | Self::Window(_) | Self::Notice(_) => None,
+        }
     }
 
     /// A digest of the payload, for the kinds whose payload is big and recurs: the dashboard's is

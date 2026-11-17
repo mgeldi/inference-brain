@@ -45,8 +45,6 @@ function board(usedMib: number, modelMib = 16384): Dashboard {
 function machine(usedMib: number | null, totalMib: number | null = 94208): Dashboard {
   return of((dashboard) => {
     dashboard.host = {
-      cpu_power_w: 20,
-      cpu_source: 'hwmon',
       memory_total_mib: totalMib,
       memory_used_mib: usedMib,
     };
@@ -85,10 +83,8 @@ describe('the meter of the sidebar', () => {
       dashboard.gpu.model_memory_mib = null;
       dashboard.gpu.model_rss_mib = null;
       dashboard.gpu.model_share_mib = 15 * MIB;
-      dashboard.gpu.model_share_source = 'load_rise';
       dashboard.gpu.model_ram_share_mib = 4 * MIB;
-      dashboard.gpu.model_ram_share_source = 'load_rise';
-      dashboard.host = { cpu_power_w: null, cpu_source: null, memory_total_mib: 94208, memory_used_mib: 20 * MIB };
+      dashboard.host = { memory_total_mib: 94208, memory_used_mib: 20 * MIB };
     });
     const resources = resourcesOf(wddm, product);
     // 17 GB in use: 15 the model's, 2 the other programs'; the head figure and the parts are one sum.

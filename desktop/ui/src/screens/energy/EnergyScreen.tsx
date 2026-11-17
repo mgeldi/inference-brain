@@ -18,6 +18,7 @@ import { useI18n } from '../../i18n/react';
 import { GoneCard } from '../home/StatusCards';
 import { ByModelCard } from './ByModelCard';
 import { ChartCard } from './ChartCard';
+import { nextMidnight, useRenderAfter } from './clock';
 import { EnergyHead } from './EnergyHead';
 import { noEnergyCounter } from './format';
 import { checkCustom, dateValue, periodOf, shift, type CustomError, type Period, type PeriodKind } from './period';
@@ -87,6 +88,8 @@ function EnergyView({ dashboard, noCounter }: { readonly dashboard: Pick<Dashboa
   const opener = useRef<HTMLElement | null>(null);
 
   const period = useMemo(() => (kind === 'custom' ? custom.period : periodOf(kind, anchor)), [kind, anchor, custom.period]);
+  // what the head says of now (Next, Today, the last date a range may name) changes at these moments, and no tick renders the page
+  useRenderAfter([period.fromMs, period.toMs, nextMidnight(nowMs)]);
   const ledger = dashboard.energy;
   const tariff = ledger?.tariff ?? null;
   const priceKey = `${String(tariff?.per_kwh ?? '')}|${tariff?.currency ?? ''}|${String(tariff?.since_ms ?? '')}`;

@@ -10,6 +10,7 @@ import { IbError, type IbApi } from './api';
 import {
   ConnectionStateSchema,
   CredentialsViewSchema,
+  DashboardEventSchema,
   DashboardSchema,
   GatewayInfoSchema,
   NoticeSchema,
@@ -157,7 +158,7 @@ function toEvent<T extends z.ZodType>(
 
 function listeners(): readonly [string, (payload: unknown) => IbEvent][] {
   return [
-    [EVENT.dashboard, (p) => toEvent(DashboardSchema, EVENT.dashboard, (dashboard) => ({ kind: 'dashboard', dashboard }), p)],
+    [EVENT.dashboard, (p) => toEvent(DashboardEventSchema, EVENT.dashboard, (dashboard) => ({ kind: 'dashboard', dashboard }), p)],
     [EVENT.product, (p) => toEvent(ProductSnapshotSchema, EVENT.product, (snapshot) => ({ kind: 'product', snapshot }), p)],
     [EVENT.connection, (p) => toEvent(ConnectionStateSchema, EVENT.connection, (state) => ({ kind: 'connection', state }), p)],
     [EVENT.window, (p) => toEvent(WindowStateSchema, EVENT.window, (state) => ({ kind: 'window', state }), p)],

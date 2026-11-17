@@ -58,3 +58,21 @@ export function liveOf(held: LiveHeld | null, state: AppState, options: LiveOpti
   const live = shared(held?.live ?? null, liveStateOf({ connection, dashboard, product, stoppedByUser: stopped }));
   return { connection, dashboard, product, stopped, live };
 }
+
+/** What `useSharedState` last worked out: the state and the selector it was worked out for, and the value. */
+export interface SelectionHeld<T> {
+  readonly seen: AppState;
+  readonly select: (state: AppState) => T;
+  readonly value: T;
+}
+
+/**
+ * The value `select` works out of `state`, as the object `held` has for it while it says the same
+ * (`lib/share.ts`): `held` itself while both the state and the selector are the ones it was worked
+ * out for. The selector is compared as well as the state, because a selector that closes over a prop
+ * answers differently when the prop changes and the store does not.
+ */
+export function selectionOf<T>(held: SelectionHeld<T> | null, state: AppState, select: (state: AppState) => T): SelectionHeld<T> {
+  if (held !== null && held.seen === state && held.select === select) return held;
+  return { seen: state, select, value: shared(held?.value, select(state)) };
+}

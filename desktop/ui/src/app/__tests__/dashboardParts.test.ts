@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { loadScenario } from '../../api/fixtureData';
 import type { Dashboard } from '../../api';
-import { liveOf, partsOf, type LiveHeld } from '../parts';
+import { liveOf, partsOf, selectionOf, type LiveHeld } from '../parts';
 import { INITIAL_STATE, reduce, type AppState } from '../store';
 
 // `useDashboard(...parts)` and `useLive()` hand a component the same object while what it reads has
@@ -136,5 +136,41 @@ describe('a component on useLive() is handed the same state while it says the sa
     expect(stopped.daemonStopped).toBe(true);
     expect(liveOf(null, stopped, { stoppedByUser: true }).live.label).toBe('state.stopped');
     expect(liveOf(null, stopped, {}).live.label).toBe('state.gone');
+  });
+});
+
+describe('a value worked out of the state is the same object until what it reads changes', () => {
+  it('is the held selection while the state and the selector are the ones it was worked out for', async () => {
+    const state = reduce(INITIAL_STATE, { kind: 'dashboard', dashboard: await dashboardOf() });
+    const select = (of: AppState): number => of.dashboard?.models.models.length ?? 0;
+
+    const first = selectionOf(null, state, select);
+
+    expect(selectionOf(first, state, select)).toBe(first);
+  });
+
+  it('keeps the value, as the same object, when the state moved and the value says the same', async () => {
+    const state = reduce(INITIAL_STATE, { kind: 'dashboard', dashboard: await dashboardOf() });
+    const select = (of: AppState): { readonly count: number } => ({ count: of.dashboard?.models.models.length ?? 0 });
+
+    const first = selectionOf(null, state, select);
+    const later = selectionOf(first, nextTick(state), select);
+
+    expect(later.seen).not.toBe(first.seen);
+    expect(later.value).toBe(first.value);
+  });
+
+  it('is worked out again for a selector that is another one, though the store did not change', async () => {
+    // a selector that reads a prop: the same state, asked about another key
+    const state = reduce(INITIAL_STATE, { kind: 'dashboard', dashboard: await dashboardOf() });
+    const names = state.dashboard?.models.models.map((row) => row.display_name) ?? [];
+    expect(new Set(names).size).toBeGreaterThan(1);
+    const nameAt = (index: number) => (of: AppState): string | undefined => of.dashboard?.models.models[index]?.display_name;
+
+    const first = selectionOf(null, state, nameAt(0));
+    const other = selectionOf(first, state, nameAt(1));
+
+    expect(first.value).toBe(names[0]);
+    expect(other.value).toBe(names[1]);
   });
 });

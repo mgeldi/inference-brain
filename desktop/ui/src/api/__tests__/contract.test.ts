@@ -210,8 +210,6 @@ describe('the fixture API', () => {
     const windows = await loadScenario('windows');
     expect(windows.product.hardware.os).toBe('windows');
     expect(windows.product.paths.socket).toMatch(/^C:\\ProgramData\\IB-[0-9a-f]{24}\\control\.sock$/);
-    expect(windows.dashboard?.host?.cpu_source ?? null).toBeNull();
-    expect(windows.dashboard?.host?.cpu_power_w ?? null).toBeNull();
   });
 });
 

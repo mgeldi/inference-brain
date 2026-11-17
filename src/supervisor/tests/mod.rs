@@ -58,6 +58,7 @@ mod kept_secrets;
 mod kv_shape_reads;
 mod managed;
 mod model_rows;
+mod models_revision_walk;
 mod override_scope;
 mod performance_hold;
 mod plan_profile;

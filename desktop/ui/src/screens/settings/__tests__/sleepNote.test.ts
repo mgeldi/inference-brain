@@ -19,7 +19,6 @@ function hibernation(edit: Partial<Hibernation> = {}, unsupported = 'unload'): H
     queued_requests: 0,
     running_requests: 0,
     admitted_requests: 0,
-    idle_ms: 0,
     cache_usage: null,
     blocked_reason: null,
     conversation_kept: false,

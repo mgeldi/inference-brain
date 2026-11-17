@@ -7,6 +7,7 @@ import type { IbApi } from '../api';
 import type {
   ConnectionState,
   Dashboard,
+  DashboardUpdate,
   IbEvent,
   JobSnapshot,
   Notice,
@@ -18,6 +19,7 @@ import type { MessageKey } from '../i18n';
 import type { PreflightFacts } from '../api/preflight';
 import { DownloadResultSchema, type AddedRow } from '../api/huggingface';
 import { shared } from '../lib/share';
+import { completed } from '../api/dashboardList';
 import { liveStateOf, type LiveKind } from './liveState';
 import { withSteadyFits } from './steadyFit';
 
@@ -266,7 +268,7 @@ function tellAddedModel(state: AppState, snapshot: ProductSnapshot): AppState {
   return next.product === state.product && next.toasts === state.toasts ? state : next;
 }
 
-function isNewer(next: Dashboard, current: Dashboard | null): boolean {
+function isNewer(next: Pick<DashboardUpdate, 'sampled_at_ms'>, current: Dashboard | null): boolean {
   const before = current?.sampled_at_ms ?? null;
   const after = next.sampled_at_ms;
   return before === null || after === null || after >= before;
@@ -294,10 +296,14 @@ function heardDashboard(state: AppState, arrived: Dashboard): AppState {
 /** The state after `action`. Pure: the same state and action are always the same result. */
 export function reduce(state: AppState, action: Action): AppState {
   switch (action.kind) {
-    case 'dashboard':
+    case 'dashboard': {
       // An older sample that arrives late is dropped; the newest one is all the page keeps.
       if (!isNewer(action.dashboard, state.dashboard)) return state;
-      return heardDashboard(state, action.dashboard);
+      // An event without its model list holds the list the page has. One that names a list the page
+      // does not hold is not applied: `createStore` asks for the whole document, which is.
+      const whole = completed(state.dashboard, action.dashboard);
+      return whole === null ? state : heardDashboard(state, whole);
+    }
     case 'product':
       return tellAddedModel(state, action.snapshot);
     case 'connection':
@@ -347,6 +353,15 @@ export function reduce(state: AppState, action: Action): AppState {
   }
 }
 
+/**
+ * Whether `action` is a dashboard the page cannot apply: newer than the one it holds, without a
+ * model list, and naming a list the page does not hold (the page is new, or missed the event that
+ * carried the list, or could not read it). The page then asks the shell for the whole document.
+ */
+export function needsTheWholeDashboard(state: AppState, action: Action): boolean {
+  return action.kind === 'dashboard' && isNewer(action.dashboard, state.dashboard) && completed(state.dashboard, action.dashboard) === null;
+}
+
 export interface AppStore {
   readonly getState: () => AppState;
   readonly subscribe: (listener: () => void) => () => void;
@@ -361,7 +376,24 @@ export interface AppStore {
 export function createStore(api: IbApi, initial: AppState = INITIAL_STATE): AppStore {
   let state = initial;
   const listeners = new Set<() => void>();
+  // The whole document is asked for once at a time: the events that arrive while the answer is out
+  // are the same question, and a refused read is asked again with the next event that needs it.
+  let asking = false;
+  const askForTheWholeDashboard = (): void => {
+    if (asking) return;
+    asking = true;
+    api
+      .dashboard()
+      .then((dashboard) => {
+        dispatch({ kind: 'dashboard', dashboard });
+      })
+      .catch(() => undefined)
+      .finally(() => {
+        asking = false;
+      });
+  };
   const dispatch = (action: Action): void => {
+    if (needsTheWholeDashboard(state, action)) askForTheWholeDashboard();
     const next = reduce(state, action);
     if (next === state) return;
     // A toast that was given too few values is a bug of whoever raised it: say so where it is raised.

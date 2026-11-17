@@ -683,7 +683,18 @@ top bar, the banner for a daemon that does not answer and the screen), `Sidebar.
 commands), `Palette.tsx` (Ctrl K over the pages and the catalog's models), `store.ts` (events folded
 into one small state that keeps only the newest snapshot; the shell sends a whole dashboard every
 second, four times a second while a request runs, and the store keeps every part of it that did not
-change as the object it already holds, `lib/share.ts`), `AppContext.tsx` (the hooks a screen reads
+change as the object it already holds, `lib/share.ts`; the dashboard event leaves out the model list
+while the page holds the list of its `models_revision` (`api/dashboardList.ts`: the event's schema has
+`models` optional, an event for a list the page does not hold is applied to nothing and the store reads
+the whole document by command, once at a time); a leaf of the dashboard that a live daemon moves at
+every poll and no screen reads is not read by the schema, `api/schemas.ts` (`status.hibernation.idle_ms`,
+`revision`, the board's power, clocks, temperature, use and energy counter, whether its sample was
+cached, the host's CPU power), because a leaf that is parsed makes its part a new object when it moves,
+and everything that reads the part renders; the energy counter is kept as the fact that there is one,
+`gpu.has_energy_counter`; a leaf that a screen does read and that moves at every poll, the host's memory
+in use and the clock, is in a part (`host`) and a number (`sampled_at_ms`) that only the screens that
+show them subscribe to; `api/__tests__/liveTick.ts` lists the leaves a live daemon moves, as measured,
+and `e2e/tick-renders.spec.ts` sends them), `AppContext.tsx` (the hooks a screen reads
 the store with: `useDashboard('models', 'status')` hands out only the named parts of the dashboard,
 typed as a `Pick`, and the same object until one of them changes; `useLive()` the app's state, the
 same object while it says the same; `useSharedState(select)` a value built from the state; read
@@ -979,7 +990,7 @@ What is timed, each under a name:
 | `kind` | `name` | What the time is |
 | --- | --- | --- |
 | `command` | the command (`dashboard`, `engine_facts`, ...) | the call on the pool for blocking work, from its start to its answer. The name is the `async fn` the wrapper is written in (`commands::core::blocking` reads it from the closure's type name; `commands/timing_tests.rs` walks the whole table and fails on a name that is not a command) |
-| `event` | the channel (`ib://dashboard`, `ib://product`, ...) | making the payload and handing it to the toolkit, with the payload's size in bytes as JSON beside it. `ib://dashboard-held-back` is a count and no time: the polls whose dashboard was not sent because the window holds that document (`desktop/src-tauri/src/sent.rs`) |
+| `event` | the channel (`ib://dashboard`, `ib://product`, ...) | making the payload and handing it to the toolkit, with the payload's size in bytes as JSON beside it. `ib://dashboard-held-back` is a count and no time: the polls whose dashboard was not sent because the window holds that document (`desktop/src-tauri/src/sent.rs`); `ib://dashboard-no-list` is the dashboard sent without its model list, because the window holds the list of its revision (`ib://dashboard` is then the one that carries the list) |
 | `payload` | the channel | the part of an event that makes the payload |
 | `poller` | `fetch`, `answer`, `poll`, `revive`, `product`, `tray`, `turn` | `fetch`: the read of the dashboard, which waits for the daemon; `answer`: what is done with it (the merge, the mailbox, the event, the tray, the notices); `poll`: both and the merge between them; `revive` and `product`: the two other parts of a turn; `tray`: the redraw of the tray after a dashboard (inside `answer`); `turn`: all of it, without the sleep |
 | `window` | `page_paint` | from the build of a page, in the shell, to the page's own report that it painted (`app_ready`): a webview process, the page's load and its first four commands |
@@ -1029,9 +1040,11 @@ with `dd if=FILE iflag=nocache count=0`.
 What a window costs on one machine, to compare a change with (2026-11-17, Linux, Ryzen 7 9800X3D, the
 built window on Xvfb with WebKitGTK, a scratch daemon on a copy of a 70-model catalog, nothing loaded,
 load average 1.5 to 2): a poll's own work (`turn`, without the daemon's answer) 3.0 ms median; the
-dashboard event 178 KB once a second, 0.2 ms to hand over (98 % of it is the model list; the rest moves
-every poll: the daemon's clock and counters, the card's power, clock and energy, the host's memory and
-power, the hibernation's idle time); the product event 373 KB, sent on a change of the service only;
+dashboard event 178 KB once a second before the list was left out, 5.1 KB since (98 % of the document is the
+model list; the rest moves every poll: the daemon's clock and counters, the card's power, clock and energy, the
+host's memory and power, the hibernation's idle time), and 178 KB again with the first poll and after a page
+reports (`ib://dashboard` and `ib://dashboard-no-list` in the table; 150 models serving: 229 KB, 12.7 KB);
+the product event 373 KB, sent on a change of the service only;
 `gateway`, `role_usage`, `energy_history` 0.1 to 0.2 ms; `engine_facts` 3 ms, 46 ms on its first read;
 `profile_costs` 27 ms on the page's own list of options; the core's start on the main thread 44 ms
 (`prepare` 31 of which the hardware inventory 30, `attach` 8, `look` 6) beside a daemon that answers,

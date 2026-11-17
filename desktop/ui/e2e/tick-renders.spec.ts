@@ -8,8 +8,15 @@ import { ready } from './helpers.ts';
 // the parts it reads (`app/AppContext.tsx`, `lib/share.ts`), so a tick that moves only the clock, or
 // the GPU's power and use, renders no screen that does not show them. React calls the DevTools hook on
 // every commit, in a production build too; the fibers that did work in a commit are counted from it.
+//
+// The `live` tick is what a live daemon sends: the leaves it moves at every poll, measured on a
+// scratch daemon (`src/api/__tests__/liveTick.ts` lists them and how often each moved). A tick that
+// moves the clock alone is not what a daemon sends, and a spec that sends only that holds for a
+// page that renders everything at every poll as soon as one more leaf moves (`status` did, through
+// `hibernation.idle_ms`). The fixture reads a pushed dashboard through the schema of the event, as the
+// window reads the shell's, so a leaf the page does not parse moves nothing here either.
 
-type Change = 'clock' | 'power' | 'memory' | 'row';
+type Change = 'clock' | 'power' | 'live' | 'memory' | 'row';
 
 /** The hook, installed before the page's scripts run. */
 async function counting(page: Page): Promise<void> {
@@ -87,6 +94,26 @@ async function tick(page: Page, change: Change, count = 5): Promise<Renders> {
           next.gpu.graphics_clock_mhz = (next.gpu.graphics_clock_mhz ?? 0) + index + 1;
           next.gpu.energy_mj = (next.gpu.energy_mj ?? 0) + (index + 1) * 1000;
         }
+        if (counted && what === 'live') {
+          // keep in step with `liveTick`
+          const move = (part: Record<string, number> | null, key: string, by: number): void => {
+            if (part !== null) part[key] = (part[key] ?? 0) + by;
+          };
+          const document = next as unknown as { revision: number; status: { hibernation: Record<string, number> }; gpu: Record<string, unknown> | null };
+          document.revision += (index + 1) * 4;
+          move(document.status.hibernation, 'idle_ms', (index + 1) * 1005);
+          if (document.gpu !== null) {
+            const board = document.gpu as Record<string, number>;
+            move(board, 'energy_mj', (index + 1) * 28_000);
+            move(board, 'power_draw_w', (index % 3) - 1 + 0.25);
+            move(board, 'graphics_clock_mhz', (index % 5) + 1);
+            move(board, 'gpu_utilization_pct', index % 2);
+            move(board, 'memory_utilization_pct', index % 2);
+            document.gpu.cached = index % 2 === 0;
+          }
+          move(next.host, 'cpu_power_w', (index % 7) + 0.5);
+          move(next.host, 'memory_used_mib', 40 + index);
+        }
         if (counted && what === 'memory') {
           if (next.gpu !== null) next.gpu.memory_used_mib = (next.gpu.memory_used_mib ?? 0) + (index + 1) * 64;
           if (next.host !== null) next.host.memory_used_mib = (next.host.memory_used_mib ?? 0) + (index + 1) * 64;
@@ -134,27 +161,40 @@ test.describe('a dashboard tick renders only what reads what moved', () => {
       expect(await tick(page, 'clock')).toEqual({ components: 0, commits: 0 });
     });
 
-    test(`${name}: a tick that moves the GPU's power, use and clocks renders the sidebar meter at most`, async ({ page }) => {
+    test(`${name}: a tick that moves the GPU's power, use and clocks renders nothing, no screen reads them`, async ({ page }) => {
       await open(page, 'ready', route);
 
-      const renders = await tick(page, 'power');
+      expect(await tick(page, 'power')).toEqual({ components: 0, commits: 0 });
+    });
+
+    test(`${name}: a poll of a live daemon renders the sidebar meter at most`, async ({ page }) => {
+      // The model page reads the host's memory in use (`useModelDetail`, `hostUsed`) for its memory
+      // meter, and that figure moves at every poll of a live daemon: the whole page renders for it,
+      // 840 components a second. The fixture that moves the clock alone never showed it. The fix is in
+      // the model page (the meter reads the figure, not the page), which is not this change's to edit;
+      // the spec says so until it is, and fails the day the page stops rendering (`test.fail`).
+      test.fail(route.startsWith('/models/'), 'the model page renders for the host\'s memory at every poll of a live daemon');
+      await open(page, 'ready', route);
+
+      const renders = await tick(page, 'live');
 
       expect(renders.components).toBeLessThanOrEqual(METER_ONLY);
     });
   }
 
-  test('Models with 150 rows: a tick of the clock, of the GPU\'s power and of its memory renders no row', async ({ page }) => {
+  test('Models with 150 rows: a tick of the clock, of a live daemon and of the GPU\'s memory renders no row', async ({ page }) => {
     await open(page, 'many-models', '/models');
 
     expect(await tick(page, 'clock')).toEqual({ components: 0, commits: 0 });
-    expect((await tick(page, 'power')).components).toBeLessThanOrEqual(METER_ONLY);
+    expect(await tick(page, 'power')).toEqual({ components: 0, commits: 0 });
+    expect((await tick(page, 'live')).components).toBeLessThanOrEqual(METER_ONLY);
     expect((await tick(page, 'memory')).components).toBeLessThanOrEqual(METER_ONLY);
   });
 
   test('the model page does not render for the power of the GPU, and renders for its memory', async ({ page }) => {
     await open(page, 'ready', '/models/aster-35b-a3b');
 
-    expect((await tick(page, 'power')).components).toBeLessThanOrEqual(METER_ONLY);
+    expect((await tick(page, 'power')).components).toBe(0);
     expect((await tick(page, 'memory')).components).toBeGreaterThan(METER_ONLY);
   });
 

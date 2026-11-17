@@ -553,3 +553,32 @@ fn the_dashboard_of_every_scenario_is_a_view_the_shell_decodes() {
         );
     }
 }
+
+#[test]
+fn the_dashboard_of_every_scenario_goes_out_without_its_list_as_the_document_less_its_models() {
+    for (name, scenario) in scenarios() {
+        if scenario["dashboard"].is_null() {
+            continue;
+        }
+        let view = DashboardView::from_body(&scenario["dashboard"].to_string())
+            .unwrap_or_else(|error| panic!("{name}: {error}"));
+        let event = DesktopEvent::Dashboard(Arc::new(view));
+        let mut expected = scenario["dashboard"].clone();
+        expected
+            .as_object_mut()
+            .unwrap_or_else(|| panic!("{name}: a dashboard is an object"))
+            .remove("models");
+        assert_eq!(
+            *event
+                .payload_listing(super::events::Listing::Held)
+                .expect("a payload"),
+            expected,
+            "{name}: what the window's schema reads as `keep the list you hold`"
+        );
+        assert_eq!(
+            event.models_revision(),
+            scenario["dashboard"]["models_revision"].as_u64(),
+            "{name}: the revision stays in the document, and is how the shell tells the lists apart"
+        );
+    }
+}

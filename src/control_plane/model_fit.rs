@@ -31,29 +31,23 @@
 
 use super::snapshot::PublishedSnapshot;
 use crate::launcher::fit::{fit_machine, row_fit, row_memory};
-use crate::protocol::models::{FitCommitDto, FitSplitDto, FitVerdict, ModelRowDto};
+use crate::protocol::models::{FitDto, ModelRowDto};
 
-/// What the last judged list said of every row, and how many passes changed it.
+/// What the last judged list said of every row, and how many passes changed it. The whole `fit`
+/// of a row is kept, so a part added to it is counted without anyone remembering to.
 #[derive(Debug, Default)]
 pub(super) struct FitLedger {
-    judged: Vec<(FitVerdict, Option<FitSplitDto>, Option<FitCommitDto>)>,
+    judged: Vec<FitDto>,
     generation: u64,
 }
 
 impl FitLedger {
     /// Notes the verdicts of `rows`, which `apply_fit` has just written: the generation moves when
-    /// any row's verdict or split is not what the previous list said, or the rows are not the same
-    /// number. Rows that change place or name move the cache's revision, which the snapshot serves
-    /// beside this one.
-    fn note(&mut self, rows: &[ModelRowDto]) {
-        let judged: Vec<_> = rows
-            .iter()
-            .map(|row| {
-                row.fit.map_or((FitVerdict::Unknown, None, None), |fit| {
-                    (fit.verdict, fit.split, fit.commit_tight)
-                })
-            })
-            .collect();
+    /// any row's `fit` (its verdict, its split, the commit and the reserve notices) is not what
+    /// the previous list said, or the rows are not the same number. Rows that change place or name
+    /// move the cache's revision, which the snapshot serves beside this one.
+    pub(super) fn note(&mut self, rows: &[ModelRowDto]) {
+        let judged: Vec<FitDto> = rows.iter().map(|row| row.fit.unwrap_or_default()).collect();
         if judged != self.judged {
             self.judged = judged;
             self.generation = self.generation.saturating_add(1);

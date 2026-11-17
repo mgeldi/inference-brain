@@ -3,8 +3,7 @@ import type { ReactNode } from 'react';
 
 import type { Dashboard, IbApi } from '../api';
 import type { LiveState } from './liveState';
-import { shared } from '../lib/share';
-import { liveOf, partsOf, type DashboardParts, type LiveHeld, type LiveOptions } from './parts';
+import { liveOf, partsOf, selectionOf, type DashboardParts, type LiveHeld, type LiveOptions, type SelectionHeld } from './parts';
 import { createStore, type AppState, type AppStore } from './store';
 
 interface AppContextValue {
@@ -52,14 +51,10 @@ export function useAppState<T>(select: (state: AppState) => T): T {
  */
 export function useSharedState<T>(select: (state: AppState) => T): T {
   const { store } = useApp();
-  const held = useRef<{ readonly seen: AppState; readonly value: T } | null>(null);
+  const held = useRef<SelectionHeld<T> | null>(null);
   return useSyncExternalStore(store.subscribe, () => {
-    const state = store.getState();
-    const before = held.current;
-    if (before?.seen === state) return before.value;
-    const value = shared(before?.value, select(state));
-    held.current = { seen: state, value };
-    return value;
+    held.current = selectionOf(held.current, store.getState(), select);
+    return held.current.value;
   });
 }
 

@@ -34,7 +34,7 @@ use inference_brain::desktop::tray::TrayAction;
 use inference_brain::desktop::tray::TrayState;
 use inference_brain::desktop::{
     ConnectionState, CrashSummary, CredentialsView, DashboardView, DesktopCore, DesktopError,
-    DesktopEvent, EnergyHistory, EnergyQuery, FoundInstall, GatewayInfo, Language, Notice,
+    DesktopEvent, EnergyHistory, EnergyQuery, FoundInstall, GatewayInfo, Language, Listing, Notice,
     RoleUsage, StopKind, UiPrefs, WindowState,
 };
 use inference_brain::product::recipes::tuning::{AutoFit, RecipeView};
@@ -48,7 +48,7 @@ use crate::Flags;
 use crate::clipboard::TokenClipboard;
 use crate::commands::{self, AppInfo, Bridge, ShellError};
 use crate::doors::arm_once;
-use crate::sent::Sent;
+use crate::sent::{Sending, Sent};
 use crate::text::{self, Lang};
 use crate::timing_log;
 use crate::told::Told;
@@ -285,12 +285,12 @@ impl Shell {
     /// One event of the core, on its channel and with its bare payload (the shapes the webview's
     /// schemas read), and the two things the shell does with it: a notice a person should hear, and
     /// a tray that shows the newest dashboard. A dashboard the window was sent as it stands is not
-    /// sent again ([`Sent`]); the tray still shows it, because the tray reads more than the document.
+    /// sent again, and one whose model list the window holds goes without the list ([`Sent`]); the
+    /// tray still shows every one, because the tray reads more than the document.
     pub(crate) fn publish(&self, event: DesktopEvent) {
-        if self.sent.is_news(&event) {
-            forward(self.door.as_ref(), &event);
-        } else {
-            timing_log::event_held_back(event.channel());
+        match self.sent.route(&event) {
+            Sending::Nothing => timing_log::event_held_back(event.channel()),
+            sending => forward(self.door.as_ref(), &event, sending.listing()),
         }
         match event {
             DesktopEvent::Notice(notice) => {
@@ -619,18 +619,24 @@ fn control(core: &DesktopCore, command: ControlAction) -> Result<(), ShellError>
 }
 
 /// One event of the core on the channel it names, with its bare payload. A payload that cannot be
-/// written is said on stderr and not sent: the window keeps the last good one.
-pub(crate) fn forward(door: &dyn Door, event: &DesktopEvent) {
+/// written is said on stderr and not sent: the window keeps the last good one. A dashboard is
+/// written with or without its model list as `listing` says; any other event is the same either way.
+pub(crate) fn forward(door: &dyn Door, event: &DesktopEvent, listing: Listing) {
     let channel = event.channel();
     let making = Stopwatch::start();
-    let payload = event.payload_ref();
+    let payload = event.payload_listing(listing);
     let made = making.elapsed();
     match payload {
         Ok(payload) => {
             let bytes = timing_log::json_bytes(&payload);
             let sending = Stopwatch::start();
             door.emit(channel, &payload);
-            timing_log::event_sent(channel, made, &sending, bytes);
+            timing_log::event_sent(
+                timing_log::event_name(channel, listing),
+                made,
+                &sending,
+                bytes,
+            );
         }
         Err(error) => {
             say!("inference-brain: the {channel} event has no payload: {error}");

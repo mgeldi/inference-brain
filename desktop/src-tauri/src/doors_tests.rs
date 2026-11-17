@@ -9,8 +9,8 @@ use serde_json::{Value, json};
 use tauri::Listener;
 use tauri::test::{MockRuntime, mock_builder};
 
-use inference_brain::desktop::DesktopEvent;
 use inference_brain::desktop::events::{ConnectionState, Notice, WindowState};
+use inference_brain::desktop::{DesktopEvent, Listing};
 
 use crate::QUIT_PROGRESS;
 use crate::door_fixture_tests::{BoardLog, DoorLog, PATIENCE};
@@ -75,7 +75,7 @@ fn an_event_goes_out_on_its_own_channel_and_on_no_other() {
     ];
 
     for event in &events {
-        forward(&door, event);
+        forward(&door, event, Listing::Whole);
     }
 
     for event in &events {
