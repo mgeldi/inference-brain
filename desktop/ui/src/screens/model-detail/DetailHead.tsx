@@ -10,8 +10,8 @@ import { DropdownMenu } from 'radix-ui';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 
-import { useAppState, useStore } from '../../app/AppContext';
-import { borrowerHoldsGpu, liveStateOf } from '../../app/liveState';
+import { useAppState, useLive, useStore } from '../../app/AppContext';
+import { borrowerHoldsGpu } from '../../app/liveState';
 import { StateLine } from '../../components/state/StateLine';
 import { Note } from '../../components/ui/Note';
 import { Button, IconButton } from '../../components/ui/Button';
@@ -218,11 +218,9 @@ export function DetailHead({
 }): ReactNode {
   const i18n = useI18n();
   const { t, format, dynamic } = i18n;
-  const dashboard = useAppState((state) => state.dashboard);
   const product = useAppState((state) => state.product);
-  const connection = useAppState((state) => state.connection);
   const unload = useUnload(detail);
-  const live = liveStateOf({ connection, dashboard, product });
+  const live = useLive();
   // While a borrower holds the card and none of the daemon's models is loaded, `live.model` is only
   // the model last requested: this page's model is then "not loaded" like any other.
   const mine = !borrowerHoldsGpu(live) && live.model?.key === detail.row.key && OF_THE_MODEL.has(live.kind);

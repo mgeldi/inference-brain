@@ -15,8 +15,8 @@ const SAMPLE_DATA = import.meta.env.VITE_IB_API === 'fixture';
 /** The model a `/models/:key` page is about, by its shown name. */
 function useModelName(): string {
   const { key = '' } = useParams();
-  const dashboard = useAppState((state) => state.dashboard);
-  const name = dashboard?.models.models.find((row) => row.key === key)?.display_name;
+  // The name, not the dashboard: the bar renders when the name changes, not on every tick.
+  const name = useAppState((state) => state.dashboard?.models.models.find((row) => row.key === key)?.display_name);
   return name === undefined || name === '' ? key : name;
 }
 

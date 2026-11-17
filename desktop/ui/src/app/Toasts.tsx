@@ -10,7 +10,7 @@ import type { Dashboard, IbApi } from '../api';
 import type { I18n } from '../i18n';
 import { useI18n } from '../i18n/react';
 import { useModalOpen } from '../lib/useModalOpen';
-import { useApi, useAppState, useStore } from './AppContext';
+import { useApi, useAppState, useDashboard, useStore } from './AppContext';
 import { crashAccessOf } from './crashGate';
 import { ENGINES, WIZARD, modelPath } from './routes';
 import { engineMissing } from './setupUnderway';
@@ -27,7 +27,7 @@ import type { AppStore, ToastEntry } from './store';
  */
 function actionOf(
   entry: ToastEntry,
-  dashboard: Dashboard | null,
+  dashboard: Pick<Dashboard, 'models' | 'status'> | null,
   i18n: I18n,
   api: IbApi,
   store: AppStore,
@@ -86,7 +86,7 @@ export function Toasts() {
   const aboveBar = pathname === WIZARD.path;
   const modal = useModalOpen();
   const entries = useAppState((state) => state.toasts);
-  const dashboard = useAppState((state) => state.dashboard);
+  const dashboard = useDashboard('models', 'status');
   const toasts = useMemo(
     () =>
       entries.flatMap((entry): ToastData[] => {

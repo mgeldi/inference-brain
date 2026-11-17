@@ -108,7 +108,7 @@ export interface GpuMemory {
 }
 
 /** The card's memory, or `null` when the daemon could not read it (the page then says so). */
-export function gpuMemoryOf(dashboard: Dashboard): GpuMemory | null {
+export function gpuMemoryOf(dashboard: Pick<Dashboard, 'gpu' | 'status'>): GpuMemory | null {
   const gpu = dashboard.gpu;
   const total = gpu?.memory_total_mib ?? null;
   const used = gpu?.memory_used_mib ?? null;
@@ -133,7 +133,7 @@ export function gpuMemoryOf(dashboard: Dashboard): GpuMemory | null {
  * else the share the daemon attributed (`model_ram_share_mib`, the rise of this launch's load on
  * Windows); `null` with no model or no figure.
  */
-export function modelRamMibOf(dashboard: Dashboard): number | null {
+export function modelRamMibOf(dashboard: Pick<Dashboard, 'gpu'>): number | null {
   const gpu = dashboard.gpu;
   if (gpu?.model_pid == null) return null;
   return gpu.model_rss_mib ?? gpu.model_ram_share_mib;

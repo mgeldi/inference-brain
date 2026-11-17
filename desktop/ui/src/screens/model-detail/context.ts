@@ -133,7 +133,7 @@ function wholeOf(value: unknown): number | null {
  * server reports for its first slot, else the context its launch was given over the slots it was
  * given. `null` for a model that does not run, or a launch that reports neither.
  */
-export function runningContext(dashboard: Dashboard | null, key: string): number | null {
+export function runningContext(dashboard: Pick<Dashboard, 'status' | 'runtime'> | null, key: string): number | null {
   if (dashboard?.status.model !== key || dashboard.status.state !== 'running') return null;
   const reported = wholeOf(dashboard.runtime?.slots[0]?.n_ctx);
   if (reported !== null) return reported;

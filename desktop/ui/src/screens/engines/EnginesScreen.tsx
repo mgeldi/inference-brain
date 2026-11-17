@@ -9,7 +9,7 @@ import { useCallback, useMemo, useState } from 'react';
 
 import type { InstallPlan, JobSnapshot } from '../../api';
 import type { BuildSwitch } from '../../api/engines';
-import { useApi, useAppState } from '../../app/AppContext';
+import { useApi, useAppState, useDashboard } from '../../app/AppContext';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { Note } from '../../components/ui/Note';
 import { Skeleton } from '../../components/ui/Skeleton';
@@ -75,7 +75,7 @@ export function EnginesScreen() {
   const { t } = i18n;
   const api = useApi();
   const product = useAppState((state) => state.product);
-  const dashboard = useAppState((state) => state.dashboard);
+  const dashboard = useDashboard('status', 'models');
   const connection = useAppState((state) => state.connection);
   const control = useControl();
   // A build installed beside another of the same version (a switch) changes the folder, not the version.

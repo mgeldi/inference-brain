@@ -33,7 +33,7 @@ function openerOf(api: IbApi): ((path: string) => Promise<void>) | null {
 }
 
 /** The last crash this window can read: its folder, its reader and the way to its folder — or `null` when there is nothing to read. */
-export function crashAccessOf(dashboard: Dashboard | null, api: IbApi): CrashAccess | null {
+export function crashAccessOf(dashboard: Pick<Dashboard, 'status'> | null, api: IbApi): CrashAccess | null {
   const path = dashboard?.status.last_crash_log_dir ?? '';
   const read = readerOf(api);
   if (path === '' || read === null) return null;
@@ -41,7 +41,7 @@ export function crashAccessOf(dashboard: Dashboard | null, api: IbApi): CrashAcc
 }
 
 /** The model a crash is about, by the name the catalog gives it (its key where it has none), or `null` when the daemon named no model. */
-export function crashModelNameOf(dashboard: Dashboard | null): string | null {
+export function crashModelNameOf(dashboard: Pick<Dashboard, 'status' | 'models'> | null): string | null {
   if (dashboard === null) return null;
   const key = dashboard.status.recovery?.failed_model ?? dashboard.status.model ?? '';
   if (key === '') return null;

@@ -5,10 +5,10 @@ import { useMemo } from 'react';
 
 import type { ModelPickerWords } from '../../components/domain/ModelPicker';
 import type { PickerOption } from '../../components/domain/pickerList';
-import { useAppState } from '../../app/AppContext';
-import { liveStateOf } from '../../app/liveState';
+import { useAppState, useLive } from '../../app/AppContext';
 import { useI18n } from '../../i18n/react';
 import { buildItems } from './items';
+import { useServedModels } from './useServedModels';
 import { optionsOf, pickerWords, type Purpose } from './pick';
 
 export interface PickerModels {
@@ -21,14 +21,13 @@ export interface PickerModels {
 /** The picker's rows for the catalog the daemon serves, for what the picker is for, and the picker's words. */
 export function usePickerModels(purpose: Purpose): PickerModels {
   const i18n = useI18n();
-  const dashboard = useAppState((state) => state.dashboard);
+  const served = useServedModels();
   const product = useAppState((state) => state.product);
-  const connection = useAppState((state) => state.connection);
-  const live = useMemo(() => liveStateOf({ connection, dashboard, product }), [connection, dashboard, product]);
+  const live = useLive();
   const options = useMemo(
-    () => (dashboard === null ? [] : optionsOf(buildItems({ dashboard, product, live }), i18n, purpose)),
-    [dashboard, product, live, i18n, purpose],
+    () => (served === null ? [] : optionsOf(buildItems({ dashboard: served, product, live }), i18n, purpose)),
+    [served, product, live, i18n, purpose],
   );
   const words = useMemo(() => pickerWords(i18n), [i18n]);
-  return { options, words, loaded: dashboard !== null };
+  return { options, words, loaded: served !== null };
 }

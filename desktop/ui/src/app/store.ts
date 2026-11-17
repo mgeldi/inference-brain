@@ -17,6 +17,7 @@ import type {
 import type { MessageKey } from '../i18n';
 import type { PreflightFacts } from '../api/preflight';
 import { DownloadResultSchema, type AddedRow } from '../api/huggingface';
+import { shared } from '../lib/share';
 import { liveStateOf, type LiveKind } from './liveState';
 import { withSteadyFits } from './steadyFit';
 
@@ -245,7 +246,9 @@ export function addedRowOf(job: JobSnapshot): AddedRow | null {
 function tellAddedModel(state: AppState, snapshot: ProductSnapshot): AppState {
   const first = state.product === null;
   const told = new Set(state.toldDownloads);
-  let next: AppState = { ...state, product: snapshot };
+  // What did not change stays the object the page holds (`lib/share.ts`): a download's progress
+  // does not make the catalog, the runtimes or the hardware new.
+  let next: AppState = { ...state, product: shared(state.product, snapshot) };
   for (const job of snapshot.jobs) {
     const added = addedRowOf(job);
     if (added === null || told.has(job.id)) continue;
@@ -259,7 +262,8 @@ function tellAddedModel(state: AppState, snapshot: ProductSnapshot): AppState {
       modelKey: added.key,
     });
   }
-  return told.size === state.toldDownloads.length ? next : { ...next, toldDownloads: [...told] };
+  if (told.size !== state.toldDownloads.length) return { ...next, toldDownloads: [...told] };
+  return next.product === state.product && next.toasts === state.toasts ? state : next;
 }
 
 function isNewer(next: Dashboard, current: Dashboard | null): boolean {
@@ -273,18 +277,27 @@ function say(state: AppState, politeness: 'polite' | 'assertive', text: string):
   return { ...state, [politeness]: { seq: old.seq + 1, text } };
 }
 
+/**
+ * The state with the dashboard the shell sent last. Every event is a tree parsed anew, so the
+ * parts that did not change are put back as the objects the page already holds (`lib/share.ts`): a
+ * tick that moves the GPU's figures leaves the model list, the status and the rest the same objects,
+ * and what reads only those does not render. A dashboard that holds what the page holds changes nothing.
+ */
+function heardDashboard(state: AppState, arrived: Dashboard): AppState {
+  // A row served without a verdict for a moment (a model loading) keeps its last one.
+  const loading = LOADING.includes(liveStateOf({ connection: state.connection, dashboard: arrived, product: state.product }).kind);
+  const dashboard = shared(state.dashboard, withSteadyFits(arrived, state.dashboard, loading));
+  const connection = state.connection === 'unknown' ? 'connected' : state.connection;
+  return dashboard === state.dashboard && connection === state.connection ? state : { ...state, dashboard, connection };
+}
+
 /** The state after `action`. Pure: the same state and action are always the same result. */
 export function reduce(state: AppState, action: Action): AppState {
   switch (action.kind) {
     case 'dashboard':
       // An older sample that arrives late is dropped; the newest one is all the page keeps.
       if (!isNewer(action.dashboard, state.dashboard)) return state;
-      return {
-        ...state,
-        // A row served without a verdict for a moment (a model loading) keeps its last one.
-        dashboard: withSteadyFits(action.dashboard, state.dashboard, LOADING.includes(liveStateOf({ connection: state.connection, dashboard: action.dashboard, product: state.product }).kind)),
-        connection: state.connection === 'unknown' ? 'connected' : state.connection,
-      };
+      return heardDashboard(state, action.dashboard);
     case 'product':
       return tellAddedModel(state, action.snapshot);
     case 'connection':

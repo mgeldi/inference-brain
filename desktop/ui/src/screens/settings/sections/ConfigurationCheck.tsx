@@ -16,8 +16,7 @@
 // and gets no entry here; the card's own dialog of one archive is the way to it.
 import { useMemo, useState } from 'react';
 
-import { useAppState, useStore } from '../../../app/AppContext';
-import { liveStateOf } from '../../../app/liveState';
+import { useAppState, useLive, useStore } from '../../../app/AppContext';
 import { StateGlyph } from '../../../components/state/StateGlyph';
 import { Button } from '../../../components/ui/Button';
 import { FieldMessage } from '../../../components/ui/Field';
@@ -27,6 +26,7 @@ import { archiveAllAction } from '../../models/archive';
 import { ArchiveDialog } from '../../models/ArchiveDialog';
 import { buildItems, type ModelItem } from '../../models/items';
 import { fallbackKeyOf, useArchiveModel } from '../../models/useArchiveModel';
+import { useServedModels } from '../../models/useServedModels';
 import { archivableIssue, checkAction, extraOf, issuesOf, lastCheck, rememberCheck, reportAfter, rowsOf, type Remembered } from '../doctor';
 import { SetRow } from '../layout';
 import { reasonWords } from '../reasonWords';
@@ -49,9 +49,9 @@ export function ConfigurationCheck() {
   const store = useStore();
   const doctor = useAppState((state) => state.product?.doctor ?? null);
   const models = useAppState((state) => state.product?.catalog.models ?? []);
-  const dashboard = useAppState((state) => state.dashboard);
+  const dashboard = useServedModels();
   const product = useAppState((state) => state.product);
-  const connection = useAppState((state) => state.connection);
+  const live = useLive();
   const [phase, setPhase] = useState<Phase>(() => {
     const check = lastCheck();
     return check === null ? { kind: 'idle' } : { kind: 'done', check };
@@ -60,11 +60,7 @@ export function ConfigurationCheck() {
   const [bulk, setBulk] = useState(false);
   const [busy, setBusy] = useState(false);
 
-  const items = useMemo(() => {
-    if (dashboard === null) return [];
-    const live = liveStateOf({ connection, dashboard, product });
-    return buildItems({ dashboard, product, live });
-  }, [dashboard, product, connection]);
+  const items = useMemo(() => (dashboard === null ? [] : buildItems({ dashboard, product, live })), [dashboard, product, live]);
   const rowOf = (key: string): ModelItem['row'] | undefined => dashboard?.models.models.find((row) => row.key === key);
   const fallbackKey = useMemo(() => fallbackKeyOf(product, dashboard?.models.models ?? []), [product, dashboard]);
   const archive = useArchiveModel(() => fallbackKey);

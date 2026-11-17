@@ -81,12 +81,22 @@ export interface ModelItem {
 }
 
 /**
+ * What the list of models is worked out of: the served rows and status, and the card they were
+ * judged against. `gpu` is read for its total memory alone, when no card is served (`machineOf`); the
+ * dashboard has more of it, and the screen hands over the figure so that it renders for that and not
+ * for every other figure of the board.
+ */
+export interface ServedModels extends Pick<Dashboard, 'status' | 'models' | 'fit_machine'> {
+  readonly gpu?: { readonly memory_total_mib: number | null } | null;
+}
+
+/**
  * The card and the memory the machine reports. The card is the one the daemon judged the list
  * against (`fit_machine`, served with every poll beside `gpu`, so it is current while the list is
  * held back); a daemon that serves none leaves the dashboard's own reading, then the hardware probe.
  * The memory is the probe's: the daemon publishes none.
  */
-export function machineOf(dashboard: Dashboard, product: ProductSnapshot | null): Machine {
+export function machineOf(dashboard: Pick<ServedModels, 'fit_machine' | 'gpu'>, product: ProductSnapshot | null): Machine {
   const served = dashboard.fit_machine;
   return {
     gpuMib: served?.gpu_total_mib ?? dashboard.gpu?.memory_total_mib ?? product?.hardware.gpu[0]?.memory_mib ?? null,
@@ -179,7 +189,7 @@ function referenceOf(pair: { readonly speed: PairSpeed | null; readonly basis: P
  * rows it had, so after the last model was removed the list still showed it.
  */
 export function buildItems(input: {
-  readonly dashboard: Dashboard;
+  readonly dashboard: ServedModels;
   readonly product: ProductSnapshot | null;
   readonly live: LiveState;
 }): readonly ModelItem[] {

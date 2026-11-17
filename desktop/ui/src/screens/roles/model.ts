@@ -39,7 +39,7 @@ export function isModeWord(word: string): word is ModeWord {
 // --- the roles ------------------------------------------------------------------------------------
 
 /** The roles of the catalog in name order, from both catalogs: what `GET /models` publishes. */
-export function rolesOf(dashboard: Dashboard): readonly RoleEntry[] {
+export function rolesOf(dashboard: Pick<Dashboard, 'models'>): readonly RoleEntry[] {
   return Object.entries(dashboard.models.roles)
     .map(([name, role]) => ({ name, model: role.model, mode: role.mode }))
     .sort((left, right) => (left.name < right.name ? -1 : left.name > right.name ? 1 : 0));
@@ -78,7 +78,7 @@ export type Cost =
 
 /** What the screen reads of the daemon to cost a role. */
 export interface Context {
-  readonly dashboard: Dashboard;
+  readonly dashboard: Pick<Dashboard, 'status' | 'models' | 'runtime'>;
   /** The catalog rows with their state, by key (`buildItems` of the Models screen). */
   readonly items: ReadonlyMap<string, ModelItem>;
   readonly live: LiveState;
@@ -95,7 +95,7 @@ function unusableOf(role: RoleEntry, item: ModelItem): Cost | null {
 }
 
 /** The seconds the running launch took to get ready, as a whole number; `null` when it says nothing. */
-export function lastStartSeconds(dashboard: Dashboard): number | null {
+export function lastStartSeconds(dashboard: Pick<Dashboard, 'status'>): number | null {
   const milliseconds = dashboard.status.startup?.ready_ms ?? null;
   return milliseconds === null || milliseconds <= 0 ? null : Math.max(1, Math.round(milliseconds / 1000));
 }

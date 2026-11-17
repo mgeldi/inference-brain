@@ -7,7 +7,7 @@ import type { ModelRow } from '../../api';
 import type { ProfileFacts } from '../../api/expert';
 import type { ContextReach, KnobEdit, ProfilePreview } from '../../api/preview';
 import type { StagedReader } from '../../api/vision';
-import { useApi, useAppState } from '../../app/AppContext';
+import { useApi, useAppState, useDashboard, useSharedState } from '../../app/AppContext';
 import { gpuMemoryOf, modelRamMibOf } from '../home/homeData';
 import { upgradeOf, type Upgrade } from '../recipes/UpgradeAction';
 import { fieldsFor, catalogRowOf, slotFactor } from './apply';
@@ -155,7 +155,9 @@ export function useModelDetail(row: ModelRow, options: DetailOptions = {}): Mode
   const extend = options.extension !== false;
   const key = row.key;
   const api = useApi();
-  const dashboard = useAppState((state) => state.dashboard);
+  // The parts this page reads: it renders when one of them changes, not for every tick. The board and
+  // the host (below) move on every tick in their power, use and clocks; the page reads their memory.
+  const dashboard = useDashboard('status', 'runtime', 'models');
   const product = useAppState((state) => state.product);
   const catalogRow = useMemo(() => catalogRowOf(product, key), [product, key]);
   // What the images switch stands on: how the engine turns images on, whether the model can read them and the reader "on" loads.
@@ -233,14 +235,14 @@ export function useModelDetail(row: ModelRow, options: DetailOptions = {}): Mode
   const plan = useMemo(() => needOf(staging, shown, row), [staging, shown, row]);
   // What is in use is read off the live dashboard, so the rail follows the card while the page is open,
   // and from the same figures the sidebar meter reads (`gpuMemoryOf`, the host's use): one value a figure.
-  const meter = dashboard === null ? null : gpuMemoryOf(dashboard);
+  const meter = useSharedState((state) => (state.dashboard === null ? null : gpuMemoryOf(state.dashboard)));
   const card = running ? meter : null;
   const cardUsedMib = card?.usedMib ?? null;
   const cardModelMib = card?.modelMib ?? null;
   const others = meter?.othersMib ?? null;
-  const ramModelMib = dashboard === null ? 0 : (modelRamMibOf(dashboard) ?? 0);
-  const hostTotal = dashboard?.host?.memory_total_mib ?? null;
-  const hostUsed = dashboard?.host?.memory_used_mib ?? null;
+  const ramModelMib = useAppState((state) => (state.dashboard === null ? 0 : (modelRamMibOf(state.dashboard) ?? 0)));
+  const hostTotal = useAppState((state) => state.dashboard?.host?.memory_total_mib ?? null);
+  const hostUsed = useAppState((state) => state.dashboard?.host?.memory_used_mib ?? null);
   const rail = useMemo(
     () =>
       shown === null

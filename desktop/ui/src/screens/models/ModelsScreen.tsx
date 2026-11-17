@@ -6,8 +6,7 @@ import { Layers, Plus } from 'lucide-react';
 import { useDeferredValue, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 
-import { useApi, useAppState, useStore } from '../../app/AppContext';
-import { liveStateOf } from '../../app/liveState';
+import { useApi, useAppState, useLive, useStore } from '../../app/AppContext';
 import { asksToAdd } from '../../app/paletteItems';
 import { ENGINES, WIZARD, modelPath } from '../../app/routes';
 import { Button } from '../../components/ui/Button';
@@ -32,6 +31,7 @@ import { useLoadModel } from './loadModel';
 import { useRemoveModel } from './useRemoveModel';
 import { HubDownloads, hubDownloadsOf } from './HubDownloads';
 import { InterruptedDownload } from './InterruptedDownload';
+import { useServedModels } from './useServedModels';
 import { useSetDefault } from './useSetDefault';
 import { MIB_PER_GIB } from '../../lib/size';
 
@@ -57,7 +57,9 @@ export function ModelsScreen() {
   const api = useApi();
   const store = useStore();
   const navigate = useNavigate();
-  const dashboard = useAppState((state) => state.dashboard);
+  // The parts the list reads: the screen renders for these and not for the board's other figures,
+  // which move on every tick.
+  const served = useServedModels();
   const product = useAppState((state) => state.product);
   const connection = useAppState((state) => state.connection);
   const view = useAppState((state) => state.prefs?.models_view ?? 'cards');
@@ -72,11 +74,11 @@ export function ModelsScreen() {
   const removal = useRemoveModel();
   const setDefault = useSetDefault();
 
-  const live = useMemo(() => liveStateOf({ connection, dashboard, product }), [connection, dashboard, product]);
-  const machine = useMemo(() => (dashboard === null ? null : machineOf(dashboard, product)), [dashboard, product]);
+  const live = useLive();
+  const machine = useMemo(() => (served === null ? null : machineOf(served, product)), [served, product]);
   const items = useMemo(
-    () => (dashboard === null ? null : buildItems({ dashboard, product, live })),
-    [dashboard, product, live],
+    () => (served === null ? null : buildItems({ dashboard: served, product, live })),
+    [served, product, live],
   );
   const counts = useMemo(() => countsOf(items ?? []), [items]);
   // The filter as the control shows it: one whose last row is gone ("Needs attention" emptied, the
@@ -92,9 +94,9 @@ export function ModelsScreen() {
   const gpuMib = machine?.gpuMib ?? null;
   const markGb = gpuMib === null ? FALLBACK_MARK_GB : gpuMib / MIB_PER_GIB;
   // The archive: the dialog's row, and the fallback model the entry names as its reason.
-  const fallbackKey = useCallback(() => fallbackKeyOf(product, dashboard?.models.models ?? []), [product, dashboard]);
+  const fallbackKey = useCallback(() => fallbackKeyOf(product, served?.models.models ?? []), [product, served]);
   const archive = useArchiveModel(fallbackKey);
-  const rows = dashboard?.models.models ?? [];
+  const rows = served?.models.models ?? [];
 
   const openAdd = (): void => {
     const active = document.activeElement;

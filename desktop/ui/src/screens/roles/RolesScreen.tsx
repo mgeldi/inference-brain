@@ -7,13 +7,13 @@ import { Network } from 'lucide-react';
 import { useCallback, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 
-import { useAppState, useStore } from '../../app/AppContext';
-import { liveStateOf } from '../../app/liveState';
+import { useAppState, useDashboard, useLive, useStore } from '../../app/AppContext';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { Skeleton } from '../../components/ui/Skeleton';
 import { copyText } from '../../lib/copyText';
 import { useI18n } from '../../i18n/react';
 import { buildItems, type ModelItem } from '../models/items';
+import { useServedModels } from '../models/useServedModels';
 import { DEFAULTS, flag, KEYS, whole } from '../settings/model';
 import { useGateway } from '../home/useHomeData';
 import { addressOf } from '../home/homeData';
@@ -64,7 +64,8 @@ function rulesOf(settings: Readonly<Record<string, unknown>>): Rules {
 export function RolesScreen() {
   const { t } = useI18n();
   const store = useStore();
-  const dashboard = useAppState((state) => state.dashboard);
+  const dashboard = useDashboard('status', 'models', 'runtime');
+  const served = useServedModels();
   const product = useAppState((state) => state.product);
   const connection = useAppState((state) => state.connection);
   const expert = useAppState((state) => state.prefs?.mode === 'expert');
@@ -74,10 +75,10 @@ export function RolesScreen() {
   const [target, setTarget] = useState<Target>(null);
   const [clearing, setClearing] = useState<string | null>(null);
 
-  const live = useMemo(() => liveStateOf({ connection, dashboard, product }), [connection, dashboard, product]);
+  const live = useLive();
   const items = useMemo<ReadonlyMap<string, ModelItem>>(
-    () => new Map((dashboard === null ? [] : buildItems({ dashboard, product, live })).map((item) => [item.key, item])),
-    [dashboard, product, live],
+    () => new Map((served === null ? [] : buildItems({ dashboard: served, product, live })).map((item) => [item.key, item])),
+    [served, product, live],
   );
   const roles = useMemo<readonly RoleEntry[]>(() => (dashboard === null ? [] : rolesOf(dashboard)), [dashboard]);
   const context = useMemo<Context | null>(() => (dashboard === null ? null : { dashboard, items, live }), [dashboard, items, live]);

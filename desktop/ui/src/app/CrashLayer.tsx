@@ -5,7 +5,7 @@
 // (`show-crash`), so there is never a second copy and no screen holds its state.
 import { Suspense, lazy } from 'react';
 
-import { useApi, useAppState, useStore } from './AppContext';
+import { useApi, useAppState, useDashboard, useStore } from './AppContext';
 import { crashAccessOf, crashModelNameOf } from './crashGate';
 
 const CrashDialog = lazy(async () => {
@@ -17,7 +17,7 @@ const CrashDialog = lazy(async () => {
 export function CrashLayer() {
   const api = useApi();
   const store = useStore();
-  const dashboard = useAppState((state) => state.dashboard);
+  const dashboard = useDashboard('models', 'status');
   const path = useAppState((state) => state.crash);
   // The reader and the way to the folder, asked of the shell that answers now: a window whose shell
   // cannot read a crash folder has nothing to show, and its surfaces offer no "Why?" either.

@@ -13,11 +13,11 @@ export type Restart =
   | { readonly kind: 'unknown' };
 
 /** Whether `key` is the model the daemon runs (loading or ready; it is not a stopped or crashed one). */
-export function isRunning(dashboard: Dashboard | null, key: string): boolean {
+export function isRunning(dashboard: Pick<Dashboard, 'status'> | null, key: string): boolean {
   return dashboard !== null && dashboard.status.model === key && dashboard.status.state === 'running';
 }
 
-export function restartOf(dashboard: Dashboard | null, key: string): Restart {
+export function restartOf(dashboard: Pick<Dashboard, 'status'> | null, key: string): Restart {
   if (dashboard === null || !isRunning(dashboard, key)) return { kind: 'next-start' };
   const ms = dashboard.status.startup?.ready_ms ?? null;
   return ms === null || ms <= 0 ? { kind: 'unknown' } : { kind: 'known', ms };

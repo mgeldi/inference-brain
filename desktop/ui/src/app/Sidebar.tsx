@@ -3,7 +3,6 @@
 // Below 960 px it is a 56 px rail: icons only, the labels in tooltips.
 import { Moon, Search, Sun } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-import { useMemo } from 'react';
 import { Link, NavLink } from 'react-router';
 
 import { LiveModelCard } from '../components/domain/LiveModelCard';
@@ -14,8 +13,8 @@ import { Tooltip } from '../components/ui/Tooltip';
 import { cn } from '../lib/cn';
 import { useI18n } from '../i18n/react';
 import { ADVANCED_PAGES, HOME, MAIN_PAGES, MODELS, type PageInfo } from './routes';
-import { useAppState, useStore } from './AppContext';
-import { describeLive, liveStateOf, setupPending } from './liveState';
+import { useAppState, useLive, useStore } from './AppContext';
+import { describeLive, setupPending } from './liveState';
 import { useDocumentTheme } from './preferences';
 import { ResourceMeter } from './ResourceMeter';
 import { usePalette } from './PaletteContext';
@@ -99,14 +98,7 @@ function SearchField() {
 
 function LiveCard() {
   const i18n = useI18n();
-  const connection = useAppState((state) => state.connection);
-  const dashboard = useAppState((state) => state.dashboard);
-  const product = useAppState((state) => state.product);
-  const stoppedByUser = useAppState((state) => state.daemonStopped);
-  const live = useMemo(
-    () => liveStateOf({ connection, dashboard, product, stoppedByUser }),
-    [connection, dashboard, product, stoppedByUser],
-  );
+  const live = useLive({ stoppedByUser: true });
   const words = describeLive(live, i18n);
   return (
     <Link to={HOME.path} className="group block rounded-lg max-[959px]:mx-auto max-[959px]:w-10">

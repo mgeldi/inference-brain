@@ -681,8 +681,14 @@ the `IbApi`, the preferences, the hash router), `Shell.tsx` (the sidebar and the
 top bar, the banner for a daemon that does not answer and the screen), `Sidebar.tsx`,
 `WorkspaceMenu.tsx` (theme, contrast, language and detail level as submenus, and the window's
 commands), `Palette.tsx` (Ctrl K over the pages and the catalog's models), `store.ts` (events folded
-into one small state that keeps only the newest snapshot), `liveState.ts` (the one global state the
-live-model card and the announcements tell), `pause.ts` (the pause contract: `data-window="hidden"`
+into one small state that keeps only the newest snapshot; the shell sends a whole dashboard every
+second, four times a second while a request runs, and the store keeps every part of it that did not
+change as the object it already holds, `lib/share.ts`), `AppContext.tsx` (the hooks a screen reads
+the store with: `useDashboard('models', 'status')` hands out only the named parts of the dashboard,
+typed as a `Pick`, and the same object until one of them changes; `useLive()` the app's state, the
+same object while it says the same; `useSharedState(select)` a value built from the state; read
+what the screen shows and not `state.dashboard` whole, which is a new object on every tick),
+`liveState.ts` (the one global state the live-model card and the announcements tell), `pause.ts` (the pause contract: `data-window="hidden"`
 from the shell's window event, `document.hidden` or a minute without focus, and `visibleInterval`
 for loops), `firstRun.ts` (a first launch with nothing set up opens the wizard; a window opened at a
 screen's address does not) and `routes.tsx` (the table the sidebar, the top bar and the palette

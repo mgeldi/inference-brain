@@ -127,9 +127,12 @@ export interface Overview {
   readonly updates: number;
 }
 
+/** What the Engines screen reads of the dashboard: the rows that run, and the status of the one that does. */
+export type ServedEngines = Pick<Dashboard, 'status' | 'models'>;
+
 export interface Inputs {
   readonly product: ProductSnapshot;
-  readonly dashboard: Dashboard | null;
+  readonly dashboard: ServedEngines | null;
   readonly facts: EngineFacts | null;
 }
 
@@ -144,7 +147,7 @@ export function systemOf(product: ProductSnapshot): System {
  * The name each model of the running configuration goes by, by its catalog key, as the dashboard states
  * it. A key the dashboard does not list has no name the window knows, and is shown by its key.
  */
-export function displayNames(dashboard: Dashboard | null): ReadonlyMap<string, string> {
+export function displayNames(dashboard: Pick<Dashboard, 'models'> | null): ReadonlyMap<string, string> {
   const names = new Map<string, string>();
   if (dashboard === null) return names;
   for (const row of dashboard.models.models) {
@@ -159,7 +162,7 @@ function familyOf(backend: string): FamilyDef | null {
 }
 
 /** The runtime ids a model runs on right now: the main model and the approval sidecar. */
-function inUse(product: ProductSnapshot, dashboard: Dashboard | null): ReadonlySet<string> {
+function inUse(product: ProductSnapshot, dashboard: ServedEngines | null): ReadonlySet<string> {
   const runtimeOf = (model: string | null): string[] => {
     if (model === null) return [];
     const row = product.catalog.models.find((candidate) => candidate.key === model);
@@ -174,7 +177,7 @@ function inUse(product: ProductSnapshot, dashboard: Dashboard | null): ReadonlyS
 }
 
 /** A registered runtime whose program a model of it could not find: broken, from the dashboard alone. */
-function lostProgram(product: ProductSnapshot, dashboard: Dashboard | null): ReadonlyMap<string, string> {
+function lostProgram(product: ProductSnapshot, dashboard: ServedEngines | null): ReadonlyMap<string, string> {
   const lost = new Map<string, string>();
   if (dashboard === null) return lost;
   const registered = new Set(product.runtimes.map((runtime) => runtime.id));
@@ -189,7 +192,7 @@ function lostProgram(product: ProductSnapshot, dashboard: Dashboard | null): Rea
 }
 
 /** The gap the dashboard reports for the model that is running: all it says of any engine without facts. */
-function reportedGap(product: ProductSnapshot, dashboard: Dashboard | null): { runtime: string; code: string; reason: string } | null {
+function reportedGap(product: ProductSnapshot, dashboard: ServedEngines | null): { runtime: string; code: string; reason: string } | null {
   const gap = dashboard?.status.request_telemetry.gap;
   const model = dashboard?.status.request_telemetry.model;
   if (gap === undefined || gap === null || model === undefined || model === null) return null;

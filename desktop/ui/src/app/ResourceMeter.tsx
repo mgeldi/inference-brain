@@ -20,7 +20,7 @@ import { NBSP } from '../i18n';
 import { useI18n } from '../i18n/react';
 import { cn } from '../lib/cn';
 import { pct } from '../lib/format';
-import { useAppState } from './AppContext';
+import { useAppState, useDashboard } from './AppContext';
 import { HOME } from './routes';
 import { useRail } from './useRail';
 import {
@@ -294,7 +294,7 @@ function ariaOf(resources: Resources, i18n: ReturnType<typeof useI18n>): string 
 export function ResourceMeter() {
   const i18n = useI18n();
   const { t } = i18n;
-  const dashboard = useAppState((state) => state.dashboard);
+  const dashboard = useDashboard('gpu', 'host', 'status');
   const product = useAppState((state) => state.product);
   const rail = useRail();
   if (dashboard === null) return null;

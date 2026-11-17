@@ -81,7 +81,7 @@ export function savedIdentity(
 }
 
 /** The names of every row of the window's list and the roles, for the check of a name against the others. */
-export function bookOf(dashboard: Dashboard | null, product: ProductSnapshot | null): NameBook {
+export function bookOf(dashboard: Pick<Dashboard, 'models'> | null, product: ProductSnapshot | null): NameBook {
   const served = new Map(
     (product?.catalog.models ?? []).flatMap((model) => {
       const id = text(model.fields.served_model_id)?.trim() ?? '';

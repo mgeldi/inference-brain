@@ -113,7 +113,7 @@ function gpuPool(gpu: GpuMemory | null): ResourcePool | null {
 }
 
 /** The machine's memory: the daemon's whole-machine figures, the model's share from the board. */
-function ramPool(dashboard: Dashboard, installedMib: number | null): ResourcePool | null {
+function ramPool(dashboard: Pick<Dashboard, 'gpu' | 'host'>, installedMib: number | null): ResourcePool | null {
   const total = dashboard.host?.memory_total_mib ?? installedMib;
   const used = dashboard.host?.memory_used_mib ?? null;
   const model = modelRamMibOf(dashboard);
@@ -129,14 +129,14 @@ function ramPool(dashboard: Dashboard, installedMib: number | null): ResourcePoo
  * state the meter spells out in words ("GPU not readable") in place of a name. The hardware
  * inventory's name is no stand-in here — it names the card of the PC, not a board the daemon reads.
  */
-function gpuNameOf(dashboard: Dashboard): string | null {
+function gpuNameOf(dashboard: Pick<Dashboard, 'gpu'>): string | null {
   const board = dashboard.gpu;
   if (board === null || !board.available || board.name === '') return null;
   return board.name;
 }
 
 /** The meter's numbers for one snapshot of the daemon and the product. */
-export function resourcesOf(dashboard: Dashboard, product: ProductSnapshot | null): Resources {
+export function resourcesOf(dashboard: Pick<Dashboard, 'gpu' | 'host' | 'status'>, product: ProductSnapshot | null): Resources {
   const gpu = gpuMemoryOf(dashboard);
   const installed = product?.hardware.memory_bytes ?? null;
   return {

@@ -82,7 +82,7 @@ export function borrowerHoldsGpu(live: LiveState): boolean {
  */
 export type AfterLease = { readonly kind: 'model'; readonly name: string } | { readonly kind: 'none' } | { readonly kind: 'unnamed' };
 
-export function resumeAfterLease(dashboard: Dashboard, live: LiveState): AfterLease {
+export function resumeAfterLease(dashboard: Pick<Dashboard, 'status' | 'models'>, live: LiveState): AfterLease {
   const key = dashboard.status.lease.resume?.model ?? dashboard.status.lease.restores ?? null;
   if (key !== null) {
     const row = dashboard.models.models.find((candidate) => candidate.key === key);
@@ -124,6 +124,9 @@ const LABEL: Readonly<Record<LiveKind, MessageKey>> = {
 
 type Status = Dashboard['status'];
 
+/** The parts of the dashboard the app's state is worked out of: nothing else of it changes the state. */
+export type LiveDashboard = Pick<Dashboard, 'status' | 'models' | 'gpu' | 'fit_machine'>;
+
 /** Whether the GPU is in a borrower's hands: a lease is held, or the daemon says it is leased. */
 function isLent(status: Status): boolean {
   return status.hibernation.state === 'leased' || status.lease.holders.length > 0;
@@ -151,14 +154,14 @@ function modelKey(status: Status): string | null {
  * default, else its first model. A catalog that holds a model but has none loaded is "not loaded",
  * never "no model": the model is there, it only is not running.
  */
-function configuredModel(dashboard: Dashboard): string | null {
+function configuredModel(dashboard: Pick<Dashboard, 'models'>): string | null {
   const rows = dashboard.models.models;
   const fallback = dashboard.models.default_model;
   if (rows.some((row) => row.key === fallback)) return fallback;
   return rows[0]?.key ?? null;
 }
 
-function shown(dashboard: Dashboard, key: string): { readonly key: string; readonly name: string } {
+function shown(dashboard: Pick<Dashboard, 'models'>, key: string): { readonly key: string; readonly name: string } {
   const row = dashboard.models.models.find((candidate) => candidate.key === key);
   const name = row?.display_name ?? '';
   return { key, name: name === '' ? key : name };
@@ -197,7 +200,7 @@ function kindOf(status: Status): LiveKind {
  * its load took (`model_share_mib`), and without one bounds that holding by the card's use less the screen reserve (`launcher::fit::board_holding`). Its budget is the free
  * memory plus that holding, so the budget above what is free is the model's share.
  */
-export function modelOnGpu(dashboard: Dashboard): boolean {
+export function modelOnGpu(dashboard: Pick<Dashboard, 'gpu' | 'fit_machine'>): boolean {
   const gpu = dashboard.gpu;
   if (gpu === null) return false;
   if (gpu.model_memory_mib !== null) return gpu.model_memory_mib > 0;
@@ -207,7 +210,7 @@ export function modelOnGpu(dashboard: Dashboard): boolean {
 }
 
 /** The facts after the state's name: where it runs, how far it is, who has the GPU, why it stopped. */
-function detailsOf(kind: LiveKind, dashboard: Dashboard): readonly Detail[] {
+function detailsOf(kind: LiveKind, dashboard: LiveDashboard): readonly Detail[] {
   const status = dashboard.status;
   switch (kind) {
     case 'ready': {
@@ -251,7 +254,7 @@ export function setupPending(product: ProductSnapshot | null): boolean {
   return product !== null && (product.catalog_state.state === 'missing' || !product.catalog.configured);
 }
 
-function isSetUp(dashboard: Dashboard, product: ProductSnapshot | null): boolean {
+function isSetUp(dashboard: Pick<Dashboard, 'models'>, product: ProductSnapshot | null): boolean {
   if (setupPending(product)) return false;
   return dashboard.models.models.length > 0;
 }
@@ -271,7 +274,7 @@ function lentOf(status: Status): Lent {
 /** The state of the app as the sidebar and the announcements tell it. */
 export function liveStateOf(input: {
   readonly connection: Connection;
-  readonly dashboard: Dashboard | null;
+  readonly dashboard: LiveDashboard | null;
   readonly product: ProductSnapshot | null;
   /** The person stopped the daemon from this window: its absence reads "stopped", not "not answering". */
   readonly stoppedByUser?: boolean;

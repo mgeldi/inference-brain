@@ -7,9 +7,8 @@ import { useCallback, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 
 import type { ModelRow } from '../../api';
-import { useApi, useAppState } from '../../app/AppContext';
+import { useApi, useAppState, useDashboard, useLive } from '../../app/AppContext';
 import { MODELS } from '../../app/routes';
-import { liveStateOf } from '../../app/liveState';
 import { ArgvDiffDialog } from '../../components/domain/ArgvDiffDialog';
 import { Button } from '../../components/ui/Button';
 import { EmptyState } from '../../components/ui/EmptyState';
@@ -30,6 +29,7 @@ import { showsLiftDialog } from './lift';
 import { ArchiveDialog } from '../models/ArchiveDialog';
 import { buildItems } from '../models/items';
 import { useArchiveModel, fallbackKeyOf } from '../models/useArchiveModel';
+import { useServedModels } from '../models/useServedModels';
 import { useLoadModel } from '../models/loadModel';
 import { RecipeBlock } from '../recipes/RecipeBlock';
 import { ModeTabs, useMode, useSetMode } from './ModeTabs';
@@ -93,14 +93,13 @@ function DetailPage({ row }: { readonly row: ModelRow }) {
   const identity = detail.shown?.identity_change ?? null;
   // The archive's door on this page: the same item, dialog and actions the Models screen wires, read
   // of the served list so the plan, the gate and the archived line all speak of the same row.
-  const served = useAppState((state) => state.dashboard);
+  const served = useServedModels();
   const snapshot = useAppState((state) => state.product);
-  const connection = useAppState((state) => state.connection);
+  const live = useLive();
   const item = useMemo(() => {
     if (served === null) return null;
-    const live = liveStateOf({ connection, dashboard: served, product: snapshot });
     return buildItems({ dashboard: served, product: snapshot, live }).find((candidate) => candidate.key === row.key) ?? null;
-  }, [served, snapshot, connection, row.key]);
+  }, [served, snapshot, live, row.key]);
   const fallbackKey = useCallback(() => fallbackKeyOf(snapshot, served?.models.models ?? []), [snapshot, served]);
   const archive = useArchiveModel(fallbackKey);
   return (
@@ -237,7 +236,7 @@ export function ModelDetail() {
   const { t } = useI18n();
   const navigate = useNavigate();
   const { key = '' } = useParams();
-  const dashboard = useAppState((state) => state.dashboard);
+  const dashboard = useDashboard('models');
   const row = dashboard?.models.models.find((candidate) => candidate.key === key);
   if (dashboard === null) return <Waiting />;
   if (row === undefined) {

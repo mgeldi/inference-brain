@@ -1,13 +1,13 @@
 // The window's behaviours that have no picture: keys, announcements, the first-launch redirect and
 // the pause contract. Each is one effect; the shell and the wizard frame call the ones they need.
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 
 import { useI18n } from '../i18n/react';
-import { useAppState, useStore } from './AppContext';
+import { useAppState, useLive, useStore } from './AppContext';
 import { keysAreCaptured, stepChord, type ChordState } from './chords';
 import { canDecide, firstRunTarget } from './firstRun';
-import { describeLive, liveStateOf } from './liveState';
+import { describeLive } from './liveState';
 import { PauseController } from './pause';
 import { pageOf } from './routes';
 
@@ -53,10 +53,7 @@ export function useAnnouncements(): void {
   const i18n = useI18n();
   const store = useStore();
   const { pathname } = useLocation();
-  const connection = useAppState((state) => state.connection);
-  const dashboard = useAppState((state) => state.dashboard);
-  const product = useAppState((state) => state.product);
-  const live = useMemo(() => liveStateOf({ connection, dashboard, product }), [connection, dashboard, product]);
+  const live = useLive();
   const { name, state } = describeLive(live, i18n);
   const page = i18n.dynamic(pageOf(pathname).title);
   const lastPath = useRef(pathname);

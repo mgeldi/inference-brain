@@ -10,8 +10,7 @@ import { useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 
 import type { Dashboard } from '../../api';
-import { useAppState } from '../../app/AppContext';
-import { liveStateOf } from '../../app/liveState';
+import { useAppState, useDashboard, useLive } from '../../app/AppContext';
 import { Button } from '../../components/ui/Button';
 import { Card, CardBody } from '../../components/ui/Card';
 import { Skeleton } from '../../components/ui/Skeleton';
@@ -77,7 +76,7 @@ function customStart(nowMs: number): CustomRange {
   return { from, to, period: checkCustom(from, to).period ?? month };
 }
 
-function EnergyView({ dashboard }: { readonly dashboard: Dashboard }) {
+function EnergyView({ dashboard, noCounter }: { readonly dashboard: Pick<Dashboard, 'energy' | 'models'>; readonly noCounter: boolean }) {
   const { t } = useI18n();
   const nowMs = Date.now();
   const [kind, setKind] = useState<PeriodKind>('month');
@@ -164,7 +163,7 @@ function EnergyView({ dashboard }: { readonly dashboard: Dashboard }) {
           <ChartCard period={period} history={page.history} />
           <Pair>
             <ByModelCard history={page.history} />
-            <RatesCard models={dashboard.models.models} noCounter={noEnergyCounter(dashboard.gpu)} />
+            <RatesCard models={dashboard.models.models} noCounter={noCounter} />
           </Pair>
         </div>
       )}
@@ -176,15 +175,12 @@ function EnergyView({ dashboard }: { readonly dashboard: Dashboard }) {
 /** The Energy screen. */
 export function EnergyScreen() {
   const { t } = useI18n();
-  const connection = useAppState((state) => state.connection);
-  const dashboard = useAppState((state) => state.dashboard);
-  const product = useAppState((state) => state.product);
+  // The ledger and the rows the page shows, and a flag for the one figure of the board it reads.
+  const dashboard = useDashboard('energy', 'models');
+  const noCounter = useAppState((state) => noEnergyCounter(state.dashboard?.gpu));
   const daemonStopped = useAppState((state) => state.daemonStopped);
   // A late answer is still the last known state: only a daemon that is gone has none to show.
-  const live = useMemo(
-    () => liveStateOf({ connection: connection === 'lost' ? 'connected' : connection, dashboard, product }),
-    [connection, dashboard, product],
-  );
+  const live = useLive({ lateIsKnown: true });
   if (live.kind === 'gone') {
     return (
       <Page>
@@ -194,5 +190,5 @@ export function EnergyScreen() {
     );
   }
   if (dashboard === null) return <EnergySkeleton />;
-  return <EnergyView dashboard={dashboard} />;
+  return <EnergyView dashboard={dashboard} noCounter={noCounter} />;
 }

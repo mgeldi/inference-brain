@@ -4,7 +4,7 @@
 // came in meanwhile, so the text you are reading does not move under you. A daemon with no log read
 // shows how to reach the files instead of an empty list.
 import { FolderOpen, Search } from 'lucide-react';
-import { useMemo, useRef, useState } from 'react';
+import { memo, useMemo, useRef, useState } from 'react';
 
 import { Button } from '../../components/ui/Button';
 import { Card, CardHeader } from '../../components/ui/Card';
@@ -36,7 +36,8 @@ const ALL_SOURCES = '*';
 /** Scrolled further than this from the top, the list counts as being read. */
 const READING_PX = 8;
 
-function Row({ line }: { readonly line: LogLine }) {
+/** One line of the log. It is memoised: the card renders with the page on every tick, its lines only when they change. */
+const Row = memo(function Row({ line }: { readonly line: LogLine }) {
   const i18n = useI18n();
   const { t } = i18n;
   return (
@@ -51,7 +52,7 @@ function Row({ line }: { readonly line: LogLine }) {
       <span className="text-fg-2 [overflow-wrap:anywhere]">{line.message}</span>
     </div>
   );
-}
+});
 
 /** The card. */
 export function LogCard({ onOpenFolder, onDiagnostics }: LogCardProps) {
