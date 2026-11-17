@@ -1280,7 +1280,10 @@ stays live and "on" looks for the reader. `reader` is what "on" would load: the 
 look for it. `on_demand` is `true` for an engine that starts the reader with the first picture and
 stops it after a while without one, so that it holds no GPU memory between pictures (Strata, one
 request at a time); a Strata row with `--batch` or `--slots` of two or more, and llama.cpp, keep the
-reader on the card (`false`, and for a service that does not say). The word `null` of the daemon's
+reader on the card (`false`, and for a service that does not say). `on_processor` is `true` for an
+engine whose reader is a program of its own that runs on the processor for as long as the model runs
+and holds no GPU memory at all (Edge0's, which its launch template names); it is `false` for every
+other engine, and for a service that does not say. The word `null` of the daemon's
 `/models` row (`vision`) says whether the launch reads images **now**; this says what the switch can do.
 
 The picture reader the model page has staged but not applied is counted by the profile preview

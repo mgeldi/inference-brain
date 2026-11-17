@@ -1,9 +1,10 @@
 //! How an engine turns images on, declared once per kind as `BackendCapabilities::vision`.
 //!
-//! An engine reads images through a second artifact (the projector, `mmproj`), through a flag, or
-//! on its own, and a call site that has to tell them apart asks [`VisionSwitch`] instead of
-//! branching on the kind. Start at [`VisionSwitch`]; the table of each kind is in `capabilities`
-//! (and `edge0`), next to its other declarations.
+//! An engine reads images through a second artifact (the projector, `mmproj`), through a flag, on
+//! its own, or through a reader program that its launch template names, and a call site that has to
+//! tell them apart asks [`VisionSwitch`] instead of branching on the kind. Start at
+//! [`VisionSwitch`]; the table of each kind is in `capabilities` (and `edge0`), next to its other
+//! declarations.
 //!
 //! What the switch means for the **catalog row** is the product's to apply
 //! (`ProductAction::SetVision`); what it means for a **launch** is read by `launch::vision`. This
@@ -31,11 +32,42 @@ pub(crate) enum VisionSwitch {
         /// The flag that turns the reader on.
         flag: &'static str,
     },
+    /// The row's `mmproj` key names the reader file, one engine word of the row's `args` (behind
+    /// the launcher's wrapper option) states the images, and the reader program is the one the
+    /// engine's **launch template** names: the launcher writes that `vision` object before a start
+    /// that states images (Edge0, whose `edge0-infer serve` takes no word for it).
+    ProjectorInTemplate(&'static TemplateReader),
     /// The engine decides by the model whether it reads images, and the launch has no word in it
-    /// (vLLM, FreeToken, Edge0).
+    /// (vLLM, FreeToken).
     Own,
     /// The engine reads no images (PolyStrata).
     None,
+}
+
+/// What an engine whose reader is named in its launch template declares: the words of the row, the
+/// template files the reader is written into and the places of the reader program and the text
+/// model it is started with (Edge0's `EDGE0_READER`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) struct TemplateReader {
+    /// The launcher's option that carries one word of the engine's own command line
+    /// (`--strata-arg`), behind which the flag travels.
+    pub(crate) wrapper: &'static str,
+    /// The engine word that states images (`--vision`), carried behind the wrapper.
+    pub(crate) flag: &'static str,
+    /// The quant words of a reader file's name, the first wanted first.
+    pub(crate) prefer: &'static [&'static str],
+    /// The engine directory below the runtime folder (`edge0-strata`).
+    pub(crate) engine_dir: &'static str,
+    /// The reader program below the engine directory (`build/strata-vision`); a Windows install
+    /// adds `.exe`.
+    pub(crate) program: &'static str,
+    /// The launch template files below the engine directory that hold the `vision` object, as
+    /// the engine reads one per model.
+    pub(crate) templates: &'static [&'static str],
+    /// The text model the reader is started with, in the model folder (`model-skeleton.gguf`).
+    pub(crate) text_model: &'static str,
+    /// The most tokens one picture may take (the `max_tokens` of the `vision` object).
+    pub(crate) max_tokens: u32,
 }
 
 impl VisionSwitch {
@@ -48,5 +80,12 @@ impl VisionSwitch {
     /// on the card for as long as the model runs.
     pub(crate) fn reader_on_demand(self) -> bool {
         matches!(self, Self::ProjectorAndFlag { .. })
+    }
+
+    /// Whether the reader is a program of its own that runs on the processor for as long as the
+    /// model runs and takes no memory of the card, so that placing the model is the same with and
+    /// without images: the reader named in Edge0's launch template (`"gpu": false`).
+    pub(crate) fn reader_on_processor(self) -> bool {
+        matches!(self, Self::ProjectorInTemplate(_))
     }
 }

@@ -236,7 +236,11 @@ pub(crate) fn prefer_of(switch: VisionSwitch) -> Option<&'static [&'static str]>
         VisionSwitch::ProjectorKey { prefer } | VisionSwitch::ProjectorAndFlag { prefer, .. } => {
             Some(prefer)
         }
-        VisionSwitch::Flag { .. } | VisionSwitch::Own | VisionSwitch::None => None,
+        // Off until the switch work of the Edge0 reader fills it (`TemplateReader::prefer`).
+        VisionSwitch::ProjectorInTemplate(_)
+        | VisionSwitch::Flag { .. }
+        | VisionSwitch::Own
+        | VisionSwitch::None => None,
     }
 }
 
@@ -315,7 +319,9 @@ impl RowView {
                 self.reader.is_some() && has_option(&self.args, flag)
             }
             VisionSwitch::Flag { flag } => has_option(&self.args, flag),
-            VisionSwitch::Own | VisionSwitch::None => false,
+            // Off until the switch work of the Edge0 reader fills it: the row's `mmproj` and the
+            // wrapped `--vision`, read as `ProjectorAndFlag` reads the bare flag.
+            VisionSwitch::ProjectorInTemplate(_) | VisionSwitch::Own | VisionSwitch::None => false,
         }
     }
 }
@@ -392,7 +398,9 @@ pub(crate) fn edit_row(
             projector_and_flag(row, flag, change, reserve_mib);
         }
         VisionSwitch::Flag { flag } => flag_only(row, flag, change),
-        VisionSwitch::Own | VisionSwitch::None => {}
+        // Off until the switch work of the Edge0 reader fills it: the `mmproj` key and the wrapped
+        // `--vision` pair, and no other word of `args`.
+        VisionSwitch::ProjectorInTemplate(_) | VisionSwitch::Own | VisionSwitch::None => {}
     }
     *row != before
 }
@@ -522,11 +530,15 @@ fn table_in<'a>(parent: &'a mut Row, name: &str) -> Option<&'a mut Row> {
 }
 
 /// What the model page is told of the images switch of a row: the engine's way, whether the model
-/// reads images at all, and the reader "on" loads. `None` for a kind this build does not know.
+/// reads images at all, and the reader "on" loads. `None` for a kind this build does not know, and
+/// for Edge0 until its switch is live.
 pub(crate) fn offer(row: &toml::Value, model_dir: &Path) -> Option<VisionOffer> {
     let view = RowView::of(row, model_dir);
     let switch = view.kind?.capabilities().vision;
     let (can, reader) = match switch {
+        // No offer until the switch work of the Edge0 reader fills it: the page reads the engine
+        // from its kind and draws no switch, as for an engine with no way to read images.
+        VisionSwitch::ProjectorInTemplate(_) => return None,
         VisionSwitch::ProjectorKey { prefer } | VisionSwitch::ProjectorAndFlag { prefer, .. } => {
             projector_offer(&view, prefer, switch)
         }
@@ -554,6 +566,7 @@ fn projector_offer(
 ) -> (Option<bool>, Option<VisionReader>) {
     // The engine starts its reader on demand, unless the row decodes several requests at once.
     let on_demand = switch.reader_on_demand() && !view.decodes_together();
+    let on_processor = switch.reader_on_processor();
     let on_disk = (view.reader.as_deref())
         .and_then(file_len)
         .or_else(|| beside(&view.file, prefer).map(|(_, bytes)| bytes));
@@ -562,12 +575,14 @@ fn projector_offer(
             bytes: Some(bytes),
             here: true,
             on_demand,
+            on_processor,
         })
         .or_else(|| {
             pinned(view).map(|pin| VisionReader {
                 bytes: Some(pin.bytes),
                 here: false,
                 on_demand,
+                on_processor,
             })
         });
     // Never "cannot": a template that names no image proves nothing (`GgufFacts::reads_images`), and

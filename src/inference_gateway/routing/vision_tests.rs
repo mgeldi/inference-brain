@@ -180,37 +180,84 @@ fn a_picture_for_a_model_with_images_off_is_refused_in_the_gateways_own_words() 
     assert_eq!(admitted(&admission), 0, "a refusal never entered the queue");
 }
 
-/// PolyStrata has no picture reader, and neither has Edge0: its server rejects an image block on
-/// all three of its APIs (`edge0-infer/docs/local-server.md`) and its released folders hold no
-/// reader, so a picture is refused here, in this product's words, before it reaches the engine.
+/// PolyStrata has no picture reader, so a picture is refused here, in this product's words, before
+/// it reaches the engine, with the sentence that says the model's page has no switch for it.
 #[test]
 fn an_engine_that_has_no_way_to_read_images_is_told_so() {
-    for engine in [BackendKind::PolyStrata, BackendKind::Edge0] {
-        let (_host, admission, _clock, public, private, gateway) =
-            host_fixture_holding(Limits::DEFAULT, "alpha", None);
-        gateway.publish_routing_view(Arc::new(RoutingView {
-            models: vec![RoutingModel {
-                engine,
-                vision: Some(false),
-                ..alpha_row(true)
-            }],
-            ..(*view(admission.epoch(), None, None)).clone()
-        }));
-        let backend = unserved_backend(private);
+    let (_host, admission, _clock, public, private, gateway) =
+        host_fixture_holding(Limits::DEFAULT, "alpha", None);
+    gateway.publish_routing_view(Arc::new(RoutingView {
+        models: vec![RoutingModel {
+            engine: BackendKind::PolyStrata,
+            vision: Some(false),
+            ..alpha_row(true)
+        }],
+        ..(*view(admission.epoch(), None, None)).clone()
+    }));
+    let backend = unserved_backend(private);
 
-        let response = post(public, "/v1/chat/completions", CHAT);
+    let response = post(public, "/v1/chat/completions", CHAT);
 
-        assert_gateway_error(&response, 400, "alpha does not read images");
+    assert_gateway_error(&response, 400, "alpha does not read images");
+    let error = &body_of(&response)["error"];
+    assert_eq!(error["code"], "vision_unavailable", "{response}");
+    assert_eq!(error["message"], CANNOT, "{response}");
+    assert_untouched(&backend);
+}
+
+/// The fixture's catalog with `alpha` an Edge0 row that states `vision`.
+fn edge0_view(epoch: u64, vision: Option<bool>) -> Arc<RoutingView> {
+    Arc::new(RoutingView {
+        models: vec![RoutingModel {
+            engine: BackendKind::Edge0,
+            vision,
+            ..alpha_row(true)
+        }],
+        ..(*view(epoch, None, None)).clone()
+    })
+}
+
+/// Edge0's server forwards a picture to its engine unchanged, and the engine reads one once the
+/// launch states images: an Edge0 row that runs with images off is refused with the sentence of
+/// every engine that has a switch (the model's page offers it), not the one of an engine that has
+/// none.
+#[test]
+fn edge0_with_images_off_is_refused_with_the_sentence_of_an_engine_with_a_switch() {
+    let (_host, admission, _clock, public, private, gateway) =
+        host_fixture_holding(Limits::DEFAULT, "alpha", None);
+    gateway.publish_routing_view(edge0_view(admission.epoch(), Some(false)));
+    let backend = unserved_backend(private);
+
+    for (path, body) in SHAPES {
+        let response = post(public, path, body);
+
+        assert_gateway_error(&response, 400, "alpha runs with images off");
         let error = &body_of(&response)["error"];
-        assert_eq!(
-            error["code"],
-            "vision_unavailable",
-            "{}: {response}",
-            engine.as_str()
-        );
-        assert_eq!(error["message"], CANNOT, "{}: {response}", engine.as_str());
-        assert_untouched(&backend);
+        assert_eq!(error["code"], "vision_unavailable", "{path}: {response}");
+        assert_eq!(error["message"], OFF, "{path}: {response}");
     }
+    assert_untouched(&backend);
+}
+
+/// An Edge0 row whose launch states images is forwarded the picture as the client sent it.
+#[test]
+fn a_picture_for_an_edge0_row_that_reads_images_is_forwarded_untouched() {
+    let (_host, admission, _clock, public, private, gateway) =
+        host_fixture_holding(Limits::DEFAULT, "alpha", None);
+    gateway.publish_routing_view(edge0_view(admission.epoch(), Some(true)));
+    let (arrived, backend) = answering(private, &json_answer(SERVED_ANSWER));
+
+    let response = post(public, "/v1/chat/completions", CHAT);
+
+    assert!(response.starts_with("HTTP/1.1 200"), "{response}");
+    assert_eq!(
+        String::from_utf8_lossy(&arrived.recv_timeout(PATIENCE).unwrap()),
+        CHAT,
+        "the engine gets the bytes the client sent"
+    );
+    backend.join().unwrap();
+    wait_for_release(&admission, "the forwarded request to release admission");
+    assert!(refusals(&gateway).is_empty());
 }
 
 /// A request is forwarded as the client sent it unless it carries a picture to a row that states

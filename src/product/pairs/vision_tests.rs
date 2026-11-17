@@ -143,6 +143,7 @@ fn a_model_that_is_here_brings_the_reader_in_its_download_unless_its_row_owns_on
             bytes: Some(reader.bytes),
             here: true,
             on_demand: false,
+            on_processor: false,
         }),
     });
     let pair = judged(&fixture, offer);

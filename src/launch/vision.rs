@@ -32,6 +32,8 @@ pub(crate) fn reads(plan: &LaunchPlan) -> Option<bool> {
         VisionSwitch::ProjectorAndFlag { .. } => Some(projector::of(plan) != Projector::None),
         VisionSwitch::Flag { flag } => Some(has_option(&plan.built().args, flag)),
         VisionSwitch::Own => None,
-        VisionSwitch::None => Some(false),
+        // Off until the launch work of the Edge0 reader fills it: `Some(true)` for a command that
+        // states the wrapped flag.
+        VisionSwitch::ProjectorInTemplate(_) | VisionSwitch::None => Some(false),
     }
 }

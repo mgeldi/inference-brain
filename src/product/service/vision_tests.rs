@@ -411,24 +411,33 @@ fn strata_on_with_the_program_there_writes_the_flag_its_companions_and_the_reade
 #[test]
 fn an_engine_with_no_switch_and_an_unknown_row_are_refused_and_nothing_is_written() {
     let tmp = TempDir::new("set-vision-none");
-    let rows = "[[models]]\nkey = \"v\"\nfile = \"v\"\nalias = \"v\"\ncontext = 4096\nquant = \"x\"\n\
-                backend = \"vllm\"\nbackend_kind = \"vllm\"\nargs = []\n";
+    // Edge0 declares its reader (`ProjectorInTemplate`) and has no live switch yet: refused alike.
+    let row = |key: &str, kind: &str| {
+        format!(
+            "[[models]]\nkey = \"{key}\"\nfile = \"{key}\"\nalias = \"{key}\"\ncontext = 4096\n\
+             quant = \"x\"\nbackend = \"{kind}\"\nbackend_kind = \"{kind}\"\nargs = []\n\n"
+        )
+    };
+    let rows = format!("{}{}", row("v", "vllm"), row("e", "edge0"));
     let fixture = Fixture::on(&catalog_over(
         &tmp.join("models"),
         &tmp.join("strata"),
-        rows,
+        &rows,
     ));
     let before = fixture.bytes();
 
-    let refused = run(&fixture, set_vision("v", true, None)).unwrap_err();
-    assert!(
-        matches!(refused, ProductError::VisionNoSwitch { .. }),
-        "{refused}"
-    );
-    assert_eq!(
-        refused.job_result(),
-        Some(json!({"error_code": "vision_no_switch"}))
-    );
+    for key in ["v", "e"] {
+        let refused = run(&fixture, set_vision(key, true, None)).unwrap_err();
+        assert!(
+            matches!(refused, ProductError::VisionNoSwitch { .. }),
+            "{key}: {refused}"
+        );
+        assert_eq!(
+            refused.job_result(),
+            Some(json!({"error_code": "vision_no_switch"})),
+            "{key}"
+        );
+    }
 
     let unknown = run(&fixture, set_vision("nope", false, None)).unwrap_err();
     assert!(

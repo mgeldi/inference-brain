@@ -24,6 +24,12 @@
 //!   the disk (`ple-io=direct`, the default) or locked in RAM (`ple-io=ram`). The engine's own
 //!   placement words (`--vram-reserve-mib`, `--kv-resident`, `--mmap-experts`) are read out of
 //!   `--strata-arg`.
+//! - **Images.** The proxy forwards a picture to the engine unchanged and has no option for it. The
+//!   engine reads one when the launch template of its directory (`edge0/models/edge0-145b.json`,
+//!   `edge0-120b.json`) holds a `vision` object (`exe`, `mmproj`, `model`, `gpu`, `max_tokens`) and
+//!   its command line carries `--vision`; the reader is a program of Strata's, not a file of the
+//!   released folders, and `"gpu": false` keeps it on the processor. [`EDGE0_READER`] declares
+//!   those pieces ([`VisionSwitch::ProjectorInTemplate`]).
 //!
 //! A leaf of the catalog, like the rest of `backend_kind`.
 
@@ -38,7 +44,7 @@ use super::fit_rules::{FitRule, FolderRule, PleIo};
 use super::knobs::{Knob, KnobDecl, KvEngineRules, RowKey, ValueRule};
 use super::profile::{EngineProfile, GpuNeed, GpuVendor, ModelFormat, ThroughputFocus};
 use super::telemetry::TelemetryStrategy;
-use super::vision::VisionSwitch;
+use super::vision::{TemplateReader, VisionSwitch};
 
 /// The launcher's option that carries one word of the engine's own command line, behind which every
 /// engine option travels (`--strata-arg --vram-reserve-mib --strata-arg 2048`).
@@ -183,6 +189,26 @@ pub(crate) const FIT_EDGE0: FolderRule = FolderRule {
     engine_host_mib: EDGE0_ENGINE_HOST_MIB,
 };
 
+/// The picture reader of the engine, as `edge0-infer serve` leaves it to the engine's launch
+/// template: the words of the row (`mmproj`, and `--vision` behind `--strata-arg`), the template
+/// files of the two models that take a `vision` object, and Strata's reader program below the
+/// engine directory (`edge0-strata/build/strata-vision`, the CPU reader of Strata 0.1.59, which no
+/// Edge0 package ships). The text model it starts with is the skeleton of the model folder, and
+/// `max_tokens` is the model card's own figure.
+pub(crate) const EDGE0_READER: TemplateReader = TemplateReader {
+    wrapper: STRATA_ARG,
+    flag: "--vision",
+    prefer: &["BF16", "F16"],
+    engine_dir: "edge0-strata",
+    program: "build/strata-vision",
+    templates: &[
+        "edge0/models/edge0-145b.json",
+        "edge0/models/edge0-120b.json",
+    ],
+    text_model: FIT_EDGE0.header_file,
+    max_tokens: 1_024,
+};
+
 /// The commit of edge0-strata's process beyond the arena and the card: measured on 2026-11-14 on an
 /// RTX 5090 under Windows 11 (start profile, context 65536), the engine's peak private commit was
 /// 73,346 MiB with the arena at 38,220 and the card holding 30,256, which leaves 4,870 MiB for the
@@ -224,10 +250,11 @@ const EDGE0_CAPABILITIES: BackendCapabilities = BackendCapabilities {
     profile: EDGE0_PROFILE,
     kernel_jit: None,
     inspect: Some(&EDGE0_INSPECT),
-    // The server rejects an image block on all three of its APIs and the released folders hold no
-    // picture reader (`edge0-infer/docs/local-server.md`, "Request compatibility"): the gateway
-    // answers a picture in its own words before it reaches the engine.
-    vision: VisionSwitch::None,
+    // `edge0-infer serve` forwards the request to the engine unchanged (the "images rejected" row of
+    // `local-server.md` is the native server's, not a delegated model's), and the engine reads a
+    // picture once its launch template names a reader: the reader is Strata's program, started by
+    // the template's `vision` object, and the row's `mmproj` is its file.
+    vision: VisionSwitch::ProjectorInTemplate(&EDGE0_READER),
     rope_original_fixed: None,
 };
 
@@ -397,8 +424,11 @@ mod tests {
     }
 
     #[test]
-    fn edge0_reads_no_images() {
-        assert_eq!(BackendKind::Edge0.capabilities().vision, VisionSwitch::None);
+    fn edge0_names_its_picture_reader_in_the_launch_template() {
+        assert_eq!(
+            BackendKind::Edge0.capabilities().vision,
+            VisionSwitch::ProjectorInTemplate(&EDGE0_READER)
+        );
     }
 
     #[test]

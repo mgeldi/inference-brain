@@ -720,7 +720,8 @@ fn the_offer_of_a_row_with_a_reader_beside_its_file_is_here_and_can() {
         Some(VisionReader {
             bytes: Some(10),
             here: true,
-            on_demand: false
+            on_demand: false,
+            on_processor: false
         })
     );
 }
@@ -744,7 +745,8 @@ fn the_offer_of_a_row_that_names_its_reader_says_the_file_s_size() {
         Some(VisionReader {
             bytes: Some(6),
             here: true,
-            on_demand: true
+            on_demand: true,
+            on_processor: false
         })
     );
     assert_eq!(found.can, Some(true));
@@ -822,6 +824,28 @@ fn the_flag_engine_can_when_its_row_says_so_and_the_others_say_no_such_thing() {
         )
         .is_none()
     );
+}
+
+/// Edge0 declares its reader (`ProjectorInTemplate`) and the switch of the row is still off: the
+/// row reads nothing by what it states, the page is offered nothing, and no word of the row moves.
+/// The switch work of the Edge0 reader replaces this test with the real rows.
+#[test]
+fn the_switch_of_an_edge0_row_is_off_until_its_work_fills_it() {
+    let switch = switch_of(BackendKind::Edge0);
+    assert!(matches!(switch, VisionSwitch::ProjectorInTemplate(_)));
+    let stated = "backend_kind = \"edge0\"\nmmproj = \"mm.gguf\"\n\
+                  args = [\"--strata-arg\", \"--vision\"]\n";
+    assert!(!view(stated).reads(switch), "not yet read by its words");
+    assert!(
+        offer(&toml::Value::Table(row(stated)), Path::new("/models")).is_none(),
+        "no offer, so the page draws its engine's own line"
+    );
+    assert_eq!(prefer_of(switch), None);
+    let mut edited = row(stated);
+    let before = edited.clone();
+    assert!(!edit_row(&mut edited, switch, &Change::Off, RESERVE));
+    assert!(!edit_row(&mut edited, switch, &on(None), RESERVE));
+    assert_eq!(edited, before);
 }
 
 #[test]

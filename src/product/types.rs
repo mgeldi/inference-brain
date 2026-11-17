@@ -214,7 +214,8 @@ pub struct ModelSummary {
 #[serde(rename_all = "snake_case")]
 pub enum VisionSwitchWord {
     /// A picture-reader file of the row (`mmproj`), with a flag of the arguments beside it or
-    /// not: llama.cpp and Strata.
+    /// not: llama.cpp and Strata, and Edge0, whose reader program the engine's launch template
+    /// names.
     Projector,
     /// One flag in the row's arguments, and the reader in the weights: NInfer.
     Flag,
@@ -227,9 +228,9 @@ pub enum VisionSwitchWord {
 impl From<VisionSwitch> for VisionSwitchWord {
     fn from(switch: VisionSwitch) -> Self {
         match switch {
-            VisionSwitch::ProjectorKey { .. } | VisionSwitch::ProjectorAndFlag { .. } => {
-                Self::Projector
-            }
+            VisionSwitch::ProjectorKey { .. }
+            | VisionSwitch::ProjectorAndFlag { .. }
+            | VisionSwitch::ProjectorInTemplate(_) => Self::Projector,
             VisionSwitch::Flag { .. } => Self::Flag,
             VisionSwitch::Own => Self::Own,
             VisionSwitch::None => Self::None,
@@ -262,6 +263,11 @@ pub struct VisionReader {
     /// `--batch`/`--slots` of two or more), and for a service that does not say.
     #[serde(default)]
     pub on_demand: bool,
+    /// The reader is a program that runs on the processor for as long as the model runs and holds
+    /// no GPU memory at all (Edge0, whose reader the engine's launch template names); `false`
+    /// for every other engine, and for a service that does not say.
+    #[serde(default)]
+    pub on_processor: bool,
 }
 
 /// One file of a row's model on this PC, as the catalog summary lists it for the archive dialog.

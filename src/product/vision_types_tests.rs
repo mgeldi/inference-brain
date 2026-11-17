@@ -40,6 +40,7 @@ fn the_offer_is_written_in_the_words_a_window_reads() {
             bytes: Some(907_543_520),
             here: false,
             on_demand: true,
+            on_processor: false,
         }),
     };
     assert_eq!(
@@ -47,7 +48,12 @@ fn the_offer_is_written_in_the_words_a_window_reads() {
         json!({
             "switch": "projector",
             "can": true,
-            "reader": {"bytes": 907_543_520_u64, "here": false, "on_demand": true},
+            "reader": {
+                "bytes": 907_543_520_u64,
+                "here": false,
+                "on_demand": true,
+                "on_processor": false,
+            },
         })
     );
     let unknown = VisionOffer {
@@ -70,6 +76,52 @@ fn a_service_that_says_nothing_of_on_demand_reads_as_a_reader_that_stands_on_the
 }
 
 #[test]
+fn a_service_that_says_nothing_of_the_processor_reads_as_a_reader_that_is_not_on_it() {
+    let reader: VisionReader =
+        serde_json::from_value(json!({"bytes": 6, "here": true, "on_demand": true}))
+            .expect("an answer of a build before the field");
+    assert!(!reader.on_processor);
+    assert!(reader.on_demand, "the field beside it is read as it was");
+    let none: VisionReader = serde_json::from_value(json!({"bytes": null, "here": false}))
+        .expect("an answer that says nothing of either");
+    assert_eq!((none.on_demand, none.on_processor), (false, false));
+}
+
+#[test]
+fn a_reader_on_the_processor_is_written_and_read_back() {
+    let reader = VisionReader {
+        bytes: Some(907_543_008),
+        here: false,
+        on_demand: false,
+        on_processor: true,
+    };
+    let wire = serde_json::to_value(reader).expect("serialises");
+    assert_eq!(
+        wire,
+        json!({
+            "bytes": 907_543_008_u64,
+            "here": false,
+            "on_demand": false,
+            "on_processor": true,
+        })
+    );
+    assert_eq!(
+        serde_json::from_value::<VisionReader>(wire).expect("reads back"),
+        reader
+    );
+}
+
+#[test]
+fn the_reader_named_in_a_launch_template_is_the_projector_word() {
+    use crate::backend_kind::edge0::EDGE0_READER;
+    use crate::backend_kind::vision::VisionSwitch;
+    assert_eq!(
+        VisionSwitchWord::from(VisionSwitch::ProjectorInTemplate(&EDGE0_READER)),
+        VisionSwitchWord::Projector
+    );
+}
+
+#[test]
 fn every_engine_has_one_of_the_four_words() {
     let words: Vec<(&str, Value)> = BackendKind::ALL
         .into_iter()
@@ -87,7 +139,7 @@ fn every_engine_has_one_of_the_four_words() {
             ("freetoken", json!("own")),
             ("strata", json!("projector")),
             ("polystrata", json!("none")),
-            ("edge0", json!("none")),
+            ("edge0", json!("projector")),
         ]
     );
 }

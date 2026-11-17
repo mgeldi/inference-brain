@@ -188,11 +188,12 @@ fn a_bare_row_launches_with_the_steady_settings_and_a_stated_one_wins() {
     assert_eq!(options, strings(&["du=q4", "ple-io=ram"]));
 }
 
-/// The server rejects an image block on all three of its APIs and the released folders hold no
-/// picture reader, so a launch of an Edge0 row reads no images: `/models` says `vision: false` and
-/// the gateway refuses a picture in its own words (`inference_gateway::routing::vision`).
+/// A launch of an Edge0 row reads images when the command states the engine's `--vision` behind
+/// `--strata-arg` and the row names a reader; this row states neither, so `/models` says `vision:
+/// false` and the gateway refuses a picture in its own words (`inference_gateway::routing::vision`).
+/// Until the launch work reads the wrapped flag, no Edge0 launch reads images.
 #[test]
-fn an_edge0_row_reads_no_images_and_the_launch_says_so() {
+fn an_edge0_row_that_states_no_images_reads_none_and_the_launch_says_so() {
     let root = TempDir::new("edge0-vision");
     let config = catalog(&root);
     let plan = LaunchPlan::resolve(

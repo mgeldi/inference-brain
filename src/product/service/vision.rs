@@ -136,7 +136,13 @@ impl ProductService {
         let view = catalog::row_view(&text, key)?;
         let switch = (view.kind)
             .map(|kind| kind.capabilities().vision)
-            .filter(|switch| !matches!(switch, VisionSwitch::Own | VisionSwitch::None))
+            // Edge0's switch is refused like an engine with none until its switch work fills it.
+            .filter(|switch| {
+                !matches!(
+                    switch,
+                    VisionSwitch::ProjectorInTemplate(_) | VisionSwitch::Own | VisionSwitch::None
+                )
+            })
             .ok_or_else(|| ProductError::VisionNoSwitch {
                 engine: view
                     .kind

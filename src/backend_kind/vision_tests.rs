@@ -3,8 +3,9 @@
 //! the switch and one that reads those tables never tell two stories.
 
 use super::BackendKind;
+use super::edge0::{EDGE0_MODEL_FILES, EDGE0_MODEL_NAMES, EDGE0_READER, STRATA_ARG};
 use super::knobs::Knob;
-use super::vision::VisionSwitch;
+use super::vision::{TemplateReader, VisionSwitch};
 
 /// What each kind is declared to do. The match is exhaustive: a new kind fails to compile here
 /// until someone has decided how it turns images on.
@@ -19,7 +20,20 @@ fn declared(kind: BackendKind) -> VisionSwitch {
         },
         BackendKind::NInfer => VisionSwitch::Flag { flag: "--vision" },
         BackendKind::Vllm | BackendKind::FreeToken => VisionSwitch::Own,
-        BackendKind::PolyStrata | BackendKind::Edge0 => VisionSwitch::None,
+        BackendKind::PolyStrata => VisionSwitch::None,
+        BackendKind::Edge0 => VisionSwitch::ProjectorInTemplate(&TemplateReader {
+            wrapper: "--strata-arg",
+            flag: "--vision",
+            prefer: &["BF16", "F16"],
+            engine_dir: "edge0-strata",
+            program: "build/strata-vision",
+            templates: &[
+                "edge0/models/edge0-145b.json",
+                "edge0/models/edge0-120b.json",
+            ],
+            text_model: "model-skeleton.gguf",
+            max_tokens: 1_024,
+        }),
     }
 }
 
@@ -80,13 +94,95 @@ fn a_declared_flag_is_the_flag_of_the_kinds_vision_knob() {
 #[test]
 fn the_wanted_quant_words_name_both_projector_quants_once() {
     for kind in BackendKind::ALL {
-        let (VisionSwitch::ProjectorKey { prefer } | VisionSwitch::ProjectorAndFlag { prefer, .. }) =
-            kind.capabilities().vision
-        else {
-            continue;
+        let prefer = match kind.capabilities().vision {
+            VisionSwitch::ProjectorKey { prefer }
+            | VisionSwitch::ProjectorAndFlag { prefer, .. } => prefer,
+            VisionSwitch::ProjectorInTemplate(reader) => reader.prefer,
+            _ => continue,
         };
         let mut words = prefer.to_vec();
         words.sort_unstable();
         assert_eq!(words, ["BF16", "F16"], "{}", kind.as_str());
+    }
+}
+
+/// Edge0 is the one kind whose reader is named in the engine's launch template, and its row's key is
+/// the way to name the reader file: `--mmproj` is a llama.cpp spelling its artifact table does not
+/// take, so the declaration is no projector of the artifact table (the test above).
+#[test]
+fn edge0_alone_names_its_reader_in_the_launch_template() {
+    for kind in BackendKind::ALL {
+        let declared = kind.capabilities().vision;
+        let in_template = matches!(declared, VisionSwitch::ProjectorInTemplate(_));
+        assert_eq!(in_template, kind == BackendKind::Edge0, "{}", kind.as_str());
+        assert_eq!(
+            declared.reader_on_processor(),
+            in_template,
+            "{}",
+            kind.as_str()
+        );
+        assert_eq!(
+            declared.reader_on_demand(),
+            kind == BackendKind::Strata,
+            "{}: only Strata starts its reader with the first picture",
+            kind.as_str()
+        );
+    }
+}
+
+/// The wrapper the reader's flag travels behind is the option the kind's own engine words travel
+/// behind (`--strata-arg`, the thinking level's), and the declaration is the one constant the kind
+/// publishes.
+#[test]
+fn the_template_readers_flag_travels_behind_the_kinds_engine_wrapper() {
+    let VisionSwitch::ProjectorInTemplate(reader) = BackendKind::Edge0.capabilities().vision else {
+        panic!("Edge0 names its reader in the launch template");
+    };
+    assert_eq!(*reader, EDGE0_READER);
+    assert_eq!((reader.wrapper, reader.flag), (STRATA_ARG, "--vision"));
+    let effort = (BackendKind::Edge0.spec().knobs.iter())
+        .find(|decl| decl.knob == Knob::Reasoning)
+        .expect("Edge0 declares the thinking level");
+    assert_eq!(effort.wrapper, Some(reader.wrapper));
+    assert!(
+        !BackendKind::Edge0
+            .spec()
+            .knobs
+            .iter()
+            .any(|decl| decl.knob == Knob::Vision),
+        "the flag is a word of `--strata-arg`, not a typed field of the page"
+    );
+}
+
+/// The places the declaration names: one launch template per model family of the pinned engine, in
+/// the template folder the launch contract names, the reader program below the engine directory
+/// and the skeleton of the model folder.
+#[test]
+fn the_template_reader_names_the_places_of_the_pinned_engine() {
+    assert_eq!(EDGE0_READER.engine_dir, "edge0-strata");
+    assert_eq!(EDGE0_READER.program, "build/strata-vision");
+    assert_eq!(EDGE0_READER.max_tokens, 1_024);
+    assert!(EDGE0_MODEL_FILES.contains(&EDGE0_READER.text_model));
+    assert_eq!(
+        EDGE0_READER.text_model, "model-skeleton.gguf",
+        "the text model is the skeleton the fit reads"
+    );
+    for name in EDGE0_MODEL_NAMES {
+        let family = name
+            .strip_suffix("-q3k")
+            .or_else(|| name.strip_suffix("-fp4"))
+            .unwrap_or(name);
+        let template = format!("edge0/models/{family}.json");
+        assert!(
+            EDGE0_READER.templates.contains(&template.as_str()),
+            "{name}: no template {template}"
+        );
+    }
+    assert_eq!(EDGE0_READER.templates.len(), 2, "one per model family");
+    for path in EDGE0_READER.templates.iter().chain(&[EDGE0_READER.program]) {
+        assert!(
+            !path.starts_with('/') && !path.contains(".."),
+            "{path}: a place below the engine directory"
+        );
     }
 }
