@@ -14,6 +14,9 @@
 //!   `PATH`) and that the artifacts the backend names exist (`backend_kind::artifacts`). It leaves
 //!   the listener to spawn: the model being replaced may hold the port until the replacement is
 //!   known to be startable. `LaunchPlan::check` is the same check on a plan.
+//! - `reader_template` is the picture reader of Edge0, whose launch template names it: `check`
+//!   (called by `validate_launch`) refuses a start that states images without the reader, and
+//!   `apply` (called right before the spawn) writes the template the start needs.
 //! - `LaunchPlan::profile_identity` (module `identity`) is the speed-history profile of a plan,
 //!   hashed from its built command.
 //! - `LaunchPlan::materialize` (module `materialize`) reads the credentials a plan names from a
@@ -44,6 +47,9 @@ pub(crate) mod plan;
 pub(crate) mod preflight;
 #[cfg(test)]
 mod preflight_tests;
+pub(crate) mod reader_template;
+#[cfg(test)]
+mod reader_template_tests;
 #[cfg(all(test, unix))]
 pub(crate) use plan::resolved_plans;
 
@@ -104,6 +110,7 @@ pub(crate) fn validate_launch(config: &Config, command: &LaunchCommand) -> Resul
         &model.key,
     )?;
     kernel_jit::check(command)?;
+    reader_template::check(config, command)?;
     inspect::check(command)
 }
 

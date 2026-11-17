@@ -69,6 +69,7 @@ mod preflight;
 mod preflight_event;
 mod prepared_credentials;
 mod projector_rows;
+mod reader_template;
 mod recovery_view;
 mod restart_decoration;
 mod running_gate;

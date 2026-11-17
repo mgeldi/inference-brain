@@ -3,12 +3,17 @@
 use crate::backend_kind::BackendKind;
 use crate::cli::error::CliError;
 use crate::cli::launch::foreground_process;
+use crate::config::{Config, parse_config};
 use crate::credentials::CredentialError;
 use crate::launch::LaunchCommand;
 use crate::testkit::credentials::FakeSecretTool;
 use crate::testkit::{TempDir, plan_of};
 use crate::units::Port;
 use std::ffi::OsStr;
+
+fn catalog() -> Config {
+    parse_config(include_str!("../../../tests/fixtures/catalog.toml")).unwrap()
+}
 
 fn command_with_credential() -> LaunchCommand {
     LaunchCommand {
@@ -30,7 +35,7 @@ fn the_process_ib_launch_runs_has_the_secret_in_its_environment_not_the_marker()
     let temp = TempDir::new("cli-launch");
     let _keyring = FakeSecretTool::install(&temp, &[("hf-token", "fake-secret-value")]);
 
-    let process = foreground_process(&plan_of(&command_with_credential())).unwrap();
+    let process = foreground_process(&catalog(), &plan_of(&command_with_credential())).unwrap();
 
     // `Command` keeps its environment sorted by name.
     let env: Vec<_> = process.get_envs().collect();
@@ -56,7 +61,7 @@ fn a_credential_that_cannot_be_read_fails_the_launch_and_the_error_names_it() {
     let temp = TempDir::new("cli-launch");
     let _keyring = FakeSecretTool::install(&temp, &[]);
 
-    let error = foreground_process(&plan_of(&command_with_credential())).unwrap_err();
+    let error = foreground_process(&catalog(), &plan_of(&command_with_credential())).unwrap_err();
 
     assert!(
         matches!(&error, CliError::Credential(CredentialError::Missing { name }) if name == "hf-token"),

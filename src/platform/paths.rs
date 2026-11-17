@@ -45,9 +45,11 @@ pub(crate) use user_runtime::{
     default_cache_staging_dir, default_slot_cache_dir, ensure_default_directory,
 };
 mod app_dirs;
+mod data_root;
 mod installs;
 mod test_process;
 pub(crate) use app_dirs::{app_config_path, xdg_dir};
+pub(crate) use data_root::{DataRootFault, RUNTIMES_LEAF, data_root_in};
 pub(crate) use installs::{HUB_REPO_PREFIX, RUNTIME_BIN_LEAF, SERVER_NAMES, install_roots};
 /// The resolver and its answer, for the tests that check each layout's shape on any host.
 #[cfg(test)]

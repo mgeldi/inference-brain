@@ -815,3 +815,6 @@ mod windows_cuda_policy_tests;
 
 #[cfg(test)]
 mod linux_build_policy_tests;
+
+#[cfg(test)]
+mod edge0_reader_tests;

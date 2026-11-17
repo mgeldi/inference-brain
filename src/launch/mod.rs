@@ -59,6 +59,8 @@ mod lift_tests;
 #[cfg(test)]
 mod lift_unset_tests;
 #[cfg(test)]
+mod reader_error_tests;
+#[cfg(test)]
 mod resolve_tests;
 #[cfg(test)]
 mod vision_tests;

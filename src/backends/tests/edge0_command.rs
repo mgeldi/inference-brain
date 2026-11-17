@@ -191,7 +191,7 @@ fn a_bare_row_launches_with_the_steady_settings_and_a_stated_one_wins() {
 /// A launch of an Edge0 row reads images when the command states the engine's `--vision` behind
 /// `--strata-arg` and the row names a reader; this row states neither, so `/models` says `vision:
 /// false` and the gateway refuses a picture in its own words (`inference_gateway::routing::vision`).
-/// Until the launch work reads the wrapped flag, no Edge0 launch reads images.
+/// The launch that does state them is `edge0_vision`'s.
 #[test]
 fn an_edge0_row_that_states_no_images_reads_none_and_the_launch_says_so() {
     let root = TempDir::new("edge0-vision");

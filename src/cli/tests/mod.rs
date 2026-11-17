@@ -9,6 +9,8 @@ mod health;
 mod invocation;
 #[cfg(unix)]
 mod launch;
+#[cfg(unix)]
+mod launch_reader;
 mod notes;
 mod session;
 mod session_last_words;

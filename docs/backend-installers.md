@@ -696,7 +696,7 @@ An install runs in this order:
    archives and links. They are unpacked below a **build folder** of the job's staging, which is never
    published. A transfer that is cut off or cancelled continues where it stopped on the next try, but a
    part that has verified is moved out of the cache and deleted after it is unpacked: a cancel, a failure
-   or a timeout while the engine is built downloads every part again (about 159 MB for Edge0, 166 MB for
+   or a timeout while the engine is built downloads every part again (about 364 MB for Edge0, 166 MB for
    PolyStrata, 11 MB for NInfer).
 3. **The steps run**, one after the other. A step is one run of the PC's `cmake` as an owned child with
    its own deadline; the program run is always the PC's `cmake`, and nothing goes through a shell. What
@@ -752,13 +752,26 @@ the digest and need a new pin. The Windows PolyStrata recipe takes the same risk
 | NInfer `64d10fb` source | `https://codeload.github.com/Neroued/ninfer/tar.gz/64d10fbf9f8e6bfc79ab0570b94674c5b9997929` | 11,275,102 | `48123f26643ff3dd4d04666cc810a1e8bfdd2f8b2529b560e28c1211e86f1daf` |
 | ggml source (llama.cpp `3cf03257`), for Edge0 and PolyStrata | `https://codeload.github.com/ggml-org/llama.cpp/tar.gz/3cf03257f219afbe7334045ff7c6a06ac68c627d` | 37,513,049 | `c076d7534afa0e5d0ec2a0d425b11e791c16f3de0d727221aea071cef156a280` |
 | Strata Control `0.1.59.1` for Linux, only its `python/` folder, for Edge0 and PolyStrata | the Control bundle of [Strata on Linux](#strata-on-linux-with-an-nvidia-card) | 100,087,576 | `73fb612848cf00fa1072623029b35405bbbb63e3f4c688fe6f38c78e3fc022ac` |
+| Strata engine `0.1.59` (`hip-rx6000`), only its `strata-vision` program, the picture reader of Edge0 | `https://github.com/Niko1221/Strata/releases/download/v0.2.13/strata-engine-0.1.59-linux-x86_64-hip-rx6000.tar.gz` | 205,418,395 | `9bfb3f8fb20bf4b5802a3bbc5d0494e759ab9f5a02a443d9e98f2cfb5b354dca` |
 
 The ggml commit is the one the product already pins for `gguf-py` and the one PolyStrata's `setup.py`
 names. The Python of the Control bundle is relocatable (`python/bin/python3` is a short `sh` script that
 starts the `python3.12` beside it) and holds numpy, jinja2, requests, pillow, regex, pyyaml, psutil and
 tqdm; the Windows PolyStrata recipe already runs the server with it. No recipe uses `uv`, `pip` or the
-Python of the system. The downloads add up to 158,739,281 bytes for Edge0, 166,212,864 for PolyStrata
-and 11,275,102 for NInfer.
+Python of the system. The downloads add up to 364,157,676 bytes for Edge0 (158,739,281 for what is
+built and 205,418,395 for the reader), 166,212,864 for PolyStrata and 11,275,102 for NInfer.
+
+The picture reader of Edge0 is the one part that is unpacked and not built: no Edge0 package ships
+it, and the engine reads a picture only when its launch template names a reader program
+(`launcher::reader_template`, [Edge0 models](configuration.md#edge0-models)). Strata's release
+`v0.2.13` carries Strata 0.1.59's CPU reader `strata-vision` in its engine archives; this one is the
+smallest Linux archive that has it (the name says AMD, the reader inside uses no GPU: 7,612,760 bytes,
+needs `libstdc++`, `libm`, `libgcc_s` and `libc` only, SHA-256 of the unpacked program
+`490deeb5da4ec977691f9b36460301f37d3d6d3b91e531c89aa7795d98213b0b`). Its source is Edge0's own
+`edge0-strata/tools/vision` (the same blobs at Edge0 v0.2.0, v0.3.0 and Strata v0.2.13). Building it
+from that source would compile llama.cpp's `mtmd` with the PC's compiler, which nobody has run, and
+Windows could not follow. The archive's size and digest were checked against the release (size by
+`curl -I`, digest on the downloaded file) on 2026-11-17; the program was unpacked, not run.
 
 ### Edge0 0.2.0
 
@@ -770,8 +783,8 @@ walks `CMAKE_CUDA_ARCHITECTURES` as a list of numbers and upstream's own `setup.
 way. `native` is not used, because it compiles for every visible card and CUDA 13's `nvcc` cannot target a
 GTX 1080 beside the supported one. The install of 2026-11-16 passed `-DCMAKE_CUDA_ARCHITECTURES=120` on a PC
 whose only card is an RTX 5090; a list of several cards (`86;120`) was not built. The build folder holds the source at its root (`edge0-infer`,
-`edge0-strata`, `LICENSE`, `NOTICE`), ggml in `edge0-strata/third_party/llama.cpp` and the Python in
-`strata-python`.
+`edge0-strata`, `LICENSE`, `NOTICE`), ggml in `edge0-strata/third_party/llama.cpp`, the Python in
+`strata-python` and the picture reader in `strata-reader`.
 
 ```
 cmake -S {work}/edge0-strata -B {work}/edge0-strata/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CUDA_COMPILER={nvcc} -DCMAKE_CUDA_ARCHITECTURES=<capabilities> -DSTRATA_ENABLE_CUDA=ON -DSTRATA_GGML_DIR={work}/edge0-strata/third_party/llama.cpp
@@ -784,12 +797,21 @@ Only the `edge0-infer` target is built: its default target fails on GCC 16 (a te
 `<algorithm>`). The published tree mirrors upstream's own Windows package, so the adapter needed no
 change: `edge0-infer` beside an `edge0-strata/` with `build/strata` and `build/libstrata_kq.so`, the
 folders `edge0`, `serve`, `strata_cli`, `strata_control` and `tools`, `LICENSE` and `NOTICE`, and the
-bundle's `python/` as `edge0-strata/.venv`. Checks: `edge0-strata/.venv/bin/python -B -I -c "import numpy,
+bundle's `python/` as `edge0-strata/.venv`, and `strata-reader/strata-vision` as
+`edge0-strata/build/strata-vision` (moved, with its mode; no step builds it). The required files are
+`build/strata`, `build/libstrata_kq.so`, `build/strata-vision`, the contract, both launch templates
+(`edge0/models/edge0-145b.json` and `edge0-120b.json`), the server and the interpreter. Checks: `edge0-strata/.venv/bin/python -B -I -c "import numpy,
 jinja2, requests, PIL"`, `edge0-infer serve --help` and `edge0-strata/build/strata --version` (the last
 proves that the CUDA libraries load). A build from a tarball has no `.git`, so `edge0-infer info` is expected to
 print an empty `engine.source_commit` (seen on the install of 2026-11-16: the line is empty and `engine.source_modified` reads `unknown reason="source tree is not inside a Git work tree"`); upstream's CMake says a missing Git never fails
 the build. No model is
 installed.
+
+An Edge0 installed before the reader was part of the recipe has no `edge0-strata/build/strata-vision`.
+Nothing about it changes on the Engines page; a start that states images is refused with the words
+that name the fix (reinstall Edge0 under Engines, "Reinstall the tested version", which is the same
+version with one more part, or switch images off), and the model page's images switch refuses "on"
+before it fetches anything. A start that states no images is as it was.
 
 ### PolyStrata 0.1.45-poly.9
 
@@ -1138,11 +1160,25 @@ recipe puts the two DLLs of NVIDIA's `nvidia-cublas` 13.5.1.27 wheel (391,875,50
 release) beside `strata.exe`, where Windows finds a DLL first. `edge0-infer` then warns that
 `CUDA_PATH` holds no cuBLAS and starts the engine anyway, as its documentation states.
 
+The release ships no picture reader, and the engine reads a picture only when its launch template
+names one. A third part puts Strata 0.1.59's CPU reader beside the engine: `strata-vision.exe` from
+`strata-engine-0.1.59-windows-x86_64-hip-rdna2.tar.gz` of release `v0.2.13` of `Niko1221/Strata`
+(174,680,888 bytes, SHA-256 `a0cf76ff186f71dbc750b000c9ca54344e0e4a8081d4eef84870e49b88cd0a2a`; the
+smallest Windows archive that carries it, the name says AMD and the reader uses no GPU; the program is
+4,969,984 bytes, imports `KERNEL32.dll` and `ADVAPI32.dll` only, and its SHA-256 is
+`cae59b9254b3c5708bd05de90d9b157157410ce926bf599ac56e9a09c033989f`), unpacked with an include filter to
+`edge0-strata\build\strata-vision.exe`. The download is 276,395,590 + 391,875,500 + 174,680,888 =
+842,951,978 bytes. The launcher writes the template before a start that states images; an install
+made before this part has no reader and is refused such a start with the reinstall words. Size and
+digest were checked against the release on 2026-11-17 (`curl -I`, a download, `sha256sum`); the
+program was unpacked, never run, and nothing of this was run on Windows.
+
 It requires Windows x64 and an NVIDIA RTX 20, 30, 40 or 50 series card (compute capability 7.5, 8.6,
 8.9 or 12.0) with driver 580.88 or newer, judged before the download. The checks import the
 server's packages with the bundled interpreter and run `edge0-infer.exe serve --help` (the bare `--help` exits 2); the required
 files are the engine, its DLL, both cuBLAS DLLs, the contract, the 145B template, the server and
-the interpreter. The runtime is registered with `program` `edge0-infer.exe` and version 0.2.0. No
+the interpreter, and two more: the picture reader `edge0-strata\build\strata-vision.exe` and the
+120B launch template. The runtime is registered with `program` `edge0-infer.exe` and version 0.2.0. No
 model is installed: the Edge0 145B Q3_K folder (98.1 GiB, 105.4 GB) is the one-button pair
 `edge0-145b-q3k` of `pairs/candidates.toml`, downloaded file by file from the hub at its pinned
 revision.

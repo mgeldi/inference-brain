@@ -567,8 +567,8 @@ for it.
 
 | `vision` | Meaning |
 | --- | --- |
-| `true` | The launch loads a picture reader: a projector file the command names (`--mmproj` on llama.cpp, or Strata's `--vision` with its projector), or the flag of an engine whose reader is in its weights (NInfer's `--vision`). A projector kept in system memory (`--no-mmproj-offload`) still reads images. |
-| `false` | The engine can be told to read images and the launch does not (no projector, the typed `vision.projector` off, no `--vision`), or the engine reads no images (PolyStrata, and Edge0, whose server rejects an image block on all three of its APIs). |
+| `true` | The launch loads a picture reader: a projector file the command names (`--mmproj` on llama.cpp, or Strata's `--vision` with its projector), the flag of an engine whose reader is in its weights (NInfer's `--vision`), or the engine word `--vision` behind `--strata-arg` of an Edge0 launch, whose reader program the launcher names in the engine's launch template before the start. A projector kept in system memory (`--no-mmproj-offload`) still reads images. |
+| `false` | The engine can be told to read images and the launch does not (no projector, the typed `vision.projector` off, no `--vision`, and for Edge0 no `--strata-arg --vision`), or the engine reads no images (PolyStrata). |
 | `null` | The engine decides by the model whether it reads images and the launch has no word in it (vLLM, FreeToken), or the row's launch does not resolve. |
 
 The key is always there, `null` included. The public model list states the same word

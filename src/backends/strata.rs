@@ -233,6 +233,7 @@ fn vision_args(
     let projector = model
         .mmproj_path(&config.settings.model_dir)
         .ok_or_else(|| LaunchError::VisionWithoutProjector {
+            engine: "Strata",
             model: model.key.clone(),
         })?;
     required_value("Strata", values, "--image-max-tokens")?;

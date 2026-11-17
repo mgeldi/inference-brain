@@ -465,9 +465,30 @@ reads it, as one more word of its command line: `--strata-arg --reasoning-effort
 which edge0-strata's server takes out of its arguments into the `reasoning_effort` of its
 configuration (`lift_reasoning_effort_arg` of `serve/server.py`). A row that states the level in
 `args` in that form holds the control, as a raw `--reasoning-effort` holds Strata's, and an edit moves
-it into the profile. Edge0 reads no images: its server rejects an image block on all three of its
-APIs, so `/models` states `vision: false` for its rows and the gateway turns a picture away in its
-own words.
+it into the profile.
+
+An Edge0 row reads images when its `args` state the engine's own word behind the wrapper, `--strata-arg
+--vision` (a bare `--vision` is `serve`'s, which has none, and states nothing), and the row's `mmproj`
+names the reader file (`Edge0-145B-q3k/mmproj-BF16.gguf`, in the model folder: the file the one-button
+pair and the Hugging Face folder carry); a row that states the word without `mmproj` is refused when the
+command is built. `edge0-infer serve` takes no word for pictures: its engine reads one only when the
+engine's launch template (`edge0-strata/edge0/models/edge0-145b.json` and `edge0-120b.json` of the
+runtime) holds a `vision` object, so the launcher writes it right before the start. For a launch that
+states images each template that exists gets `"vision": {"exe": <runtime>/edge0-strata/build/strata-vision,
+"mmproj": <the row's file>, "model": <model folder>/model-skeleton.gguf, "gpu": false, "max_tokens": 1024}`
+with absolute paths (`strata-vision.exe` on Windows), and a launch that states none gets no `vision` key.
+The reader is Strata 0.1.59's CPU reader: it runs on the processor, holds about 1 GB of system memory
+for as long as the model runs and nothing of the card, so a launch is placed as without images. The
+command also carries `--max-body-bytes 268435456` (the engine's own limit; `serve` stops a body at
+16 MiB otherwise) unless a source states that option. The other keys of a template stay as they are,
+in their order, and a template that is as wanted is not written. The write happens only for
+an install the product made (its program sits below the product's `runtimes` folder) and a launch that
+states no `--strata-dir`: an adopted install is the person's own, and images there work for a
+person who put the `vision` object into their own template. A start that states images is refused
+before the running model stops when the reader program or the `mmproj` file is not there, and the
+words name the fix (an install made before this release has no reader program: "Reinstall the tested
+version" of the Engines page brings it, or switch images off). `/models` states `vision: true` for a
+launch that states images and `false` for one that does not.
 
 - `--model-option du=q8` or `du=q4`: the D/U projection file (Q8 is upstream's default on Linux and
   Windows);
@@ -480,7 +501,10 @@ own words.
   anything;
 - `--strata-ready-timeout <seconds>` (default 1800), `--strata-dir` and `--strata-python`, which
   the release layout does not need: `serve` finds `edge0-strata/` beside an ancestor of its own
-  program.
+  program. A launch that states `--strata-dir` has an engine directory of its own, and the launcher
+  leaves its launch template alone;
+- `--max-body-bytes <bytes>`: the largest request body `serve` takes (16 MiB by default); a launch that
+  reads images carries `268435456` unless a source states it.
 
 edge0-strata is Strata 0.1.55 underneath, so an Edge0 row is judged by the Pack rule over the
 folder's files (`launcher/fit/folder.rs`): the skeleton, `dense.bin`, the D/U file `du=` picks and
@@ -727,7 +751,7 @@ data profile launches them in that order, and builds them the way a built-in row
 | `display_name` | string | no | `key` | Name shown to people. |
 | `file` | path | yes | none | The model artifact, relative to `model_dir`: a GGUF file, or the directory a backend loads. Its size on disk is what the daemon publishes as the row's `artifact_bytes` — for **every** engine whose artifact is local, not only for the two whose weights stand on the card — and the same read gives the fit its weight figures: for a GGUF, the bytes of its tensors split into the dense part and the routed experts the Strata engines place apart. A split GGUF (`name-00001-of-00004.gguf`) is weighed and read in every shard; a file that is not there, and a part of a split that is missing, publish `null`. |
 | `model_ref` | string | no | none | A backend-fetched model reference (vLLM) that stands in for local weights; it also resolves as a name for the model. A reference that is not a local path leaves the row with no artifact of its own: `artifact_bytes` is `null`, and vLLM's fit verdict is `unknown` — the daemon has no weight figure to place inside the share of the card the row asked for, and guesses none. |
-| `mmproj` | path | no | none | Multimodal projector file, relative to `model_dir`. llama.cpp gets `--mmproj`; a Strata model with vision needs it. The memory estimate counts the file's size on the card for a launch that loads it there (the default), not for one that says `--no-mmproj-offload` or turns the typed `vision.projector` off, and a launch that loads a projector whose file is not there leaves the estimate, the preflight and the row's verdict **unknown**: never a projector counted as zero. A raw `--mmproj` with a relative path is unknown too: the engine resolves it against its own working directory, which the daemon does not know (the row's `mmproj` is joined under `model_dir` and is always weighed). The window's "Understand images" switch writes this key (a raw `--mmproj` moves into it) and finds or fetches the file; see [Images on a model row](operation.md#images-on-a-model-row). |
+| `mmproj` | path | no | none | Multimodal projector file, relative to `model_dir`. llama.cpp gets `--mmproj`; a Strata model with vision needs it; an Edge0 row names its reader file with it (see [Edge0 models](#edge0-models)). The memory estimate counts the file's size on the card for a launch that loads it there (the default), not for one that says `--no-mmproj-offload` or turns the typed `vision.projector` off, and a launch that loads a projector whose file is not there leaves the estimate, the preflight and the row's verdict **unknown**: never a projector counted as zero. A raw `--mmproj` with a relative path is unknown too: the engine resolves it against its own working directory, which the daemon does not know (the row's `mmproj` is joined under `model_dir` and is always weighed). The window's "Understand images" switch writes this key (a raw `--mmproj` moves into it) and finds or fetches the file; see [Images on a model row](operation.md#images-on-a-model-row). |
 | `alias` | string | yes | none | Comma-separated lookup names; `/switch` and the commands accept any of them. An alias must not equal another model's key, alias or a role name, and must not equal a `served_model_id` the row does **not** carry: a collision is refused at load naming both models. The one exception: an alias equal to a `served_model_id` **several rows share** is allowed when the aliasing row itself carries it — at most one row may do it, a second is the collision that names both — and the alias names the family's **preferred member**: a resolve that must name one model resolves it to that member, and a request naming the id while a stranger runs switches to it. The public inference port reads a name in the same order the catalog does — key, alias, served id — so a name of one row is never the name of another. What the server reports under it depends on the adapter; see [Adapter differences](#adapter-differences). |
 | `served_model_id` | string | no | the first alias | The model name NInfer, FreeToken, Strata and PolyStrata report and clients send; llama.cpp and vLLM ignore it. Where it is used, a blank value is refused. Carried by exactly **one** row it names that row; equal to another model's key, alias or role name it is refused at load naming both models. Carried by **several** rows it is a **family name**: the catalog loads, a request of the public port naming it is served by the model that runs when that model is one of the rows sharing the id — no switch, no mode change —, and while a stranger runs it resolves to the family's **preferred member** — the row of the family that aliases the id, when there is one — in place of the catalog's default, and to the default when it shares the id and no row aliases it, and is a 404 `model_not_found` beside the list when it does not; a resolve that must name one model (`ib switch <name>`, the control socket's, the doctor's selector) answers it with the preferred member when there is one, and refuses it naming the id and the number of rows when there is not; and `ib doctor` prints one `note:` line per shared served id with the count of rows, naming the preferred member when there is one, a note and never a refusal. See [Adapter differences](#adapter-differences) and [the model a request names](control-api.md#the-model-a-request-names). |
 | `purpose` | string | yes | none | Free text; what the model is for. |

@@ -87,7 +87,7 @@ pub(super) fn launch(
         host_performance::HostPerformance::host().with_policy(config.settings.performance_hold);
     let lease = host_performance.acquire()?;
     let plan = plan.decorate(&cache_decoration(config, &plan));
-    let process = foreground_process(&plan)?;
+    let process = foreground_process(config, &plan)?;
     let status = host_performance::run_protected(process, lease)?;
     host_performance::exit_like_child(status)
 }
@@ -179,9 +179,11 @@ pub(super) fn effective_plan(
 }
 
 /// The process `ib launch` runs for `plan`: the backend with its credentials resolved, as the
-/// daemon starts it. `ib dry-run` prints the command as written and never gets here, so no
-/// secret is ever printed.
-pub(super) fn foreground_process(plan: &LaunchPlan) -> Result<Command, CliError> {
+/// daemon starts it, after the engine's launch template has been made what this start needs
+/// (`launcher::reader_template`, which the daemon's spawn applies too). `ib dry-run` prints the
+/// command as written and never gets here, so no secret is ever printed and nothing is written.
+pub(super) fn foreground_process(config: &Config, plan: &LaunchPlan) -> Result<Command, CliError> {
+    crate::launcher::reader_template::apply(config, plan.command())?;
     let secrets = plan.materialize(&SystemKeyring::new())?;
     Ok(backend_process(plan.command(), &secrets)?)
 }

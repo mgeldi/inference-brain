@@ -28,7 +28,7 @@ use crate::host_performance::PerformanceLease;
 use crate::inference_gateway::retire::replaced_default;
 use crate::launch::plan::{DecorateCtx, LaunchPlan, LaunchRole};
 use crate::launch::{LaunchCommand, LaunchRequest};
-use crate::launcher::build_command;
+use crate::launcher::{build_command, reader_template};
 use crate::model_history::HistoryError;
 use crate::model_profile::ProfileDescriptor;
 use crate::performance::{PerformanceError, PerformanceSession, PerformanceSessionIdentity};
@@ -984,6 +984,9 @@ impl Supervisor {
         host_performance: &PerformanceLease,
     ) -> Result<Child, SupervisorError> {
         let command = plan.command();
+        // The engine's launch template names the reader this start needs; the lock of the start
+        // holds until the child is spawned (`launcher::reader_template`).
+        reader_template::apply(&self.config, command)?;
         let mut process = backend_process(command, secrets)?;
         process
             .stdin(Stdio::null())

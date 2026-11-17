@@ -78,7 +78,7 @@ fn each_engine_with_no_linux_binary_is_a_pinned_source_build_on_an_rtx_5090() {
     let pc = pc(vec![rtx_5090("580.95")]);
     // (backend, version, parts, steps, checks, the files its runtime must hold)
     let expected = [
-        ("edge0", "0.2.0", 3, 4, 3, 6),
+        ("edge0", "0.2.0", 4, 4, 3, 8),
         ("polystrata", "0.1.45-poly.9", 3, 2, 1, 3),
         ("ninfer", "64d10fb", 1, 2, 1, 1),
     ];
@@ -107,8 +107,12 @@ fn each_engine_with_no_linux_binary_is_a_pinned_source_build_on_an_rtx_5090() {
 fn the_download_of_each_plan_is_the_sum_of_its_pinned_files() {
     let pc = pc(vec![rtx_5090("580.95")]);
     let bytes = |backend| linux(backend, &pc).unwrap().known_download_bytes;
-    // the source, the ggml source and the Python of Strata's Control bundle
-    assert_eq!(bytes("edge0"), Some(21_138_656 + 37_513_049 + 100_087_576));
+    // the source, the ggml source, the Python of Strata's Control bundle and, for Edge0, the
+    // archive that holds the picture reader
+    assert_eq!(
+        bytes("edge0"),
+        Some(21_138_656 + 37_513_049 + 100_087_576 + 205_418_395)
+    );
     assert_eq!(
         bytes("polystrata"),
         Some(28_612_239 + 37_513_049 + 100_087_576)

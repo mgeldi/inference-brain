@@ -150,8 +150,50 @@ pub(crate) enum LaunchError {
         shards: usize,
         first: PathBuf,
     },
-    #[error("Strata model `{model}` enables vision but has no mmproj")]
-    VisionWithoutProjector { model: String },
+    #[error("{engine} model `{model}` enables vision but has no mmproj")]
+    VisionWithoutProjector { engine: &'static str, model: String },
+    /// A launch states images and the install it starts has no picture reader program: the engine
+    /// would start without one, and a picture would be answered with an error. The words name the
+    /// way out (`launcher::reader_template::check`).
+    #[error(
+        "model `{model}`: this {engine} install has no picture reader program ({}); reinstall {engine} under Engines (\"Reinstall the tested version\"), or switch images off for the model",
+        .program.display()
+    )]
+    ReaderProgramMissing {
+        model: String,
+        engine: &'static str,
+        program: PathBuf,
+    },
+    /// A launch states images and the row's `mmproj` file is not there.
+    #[error(
+        "model `{model}`: its picture reader file {} is missing; switch images on again on the model page to fetch it, or switch images off",
+        .file.display()
+    )]
+    ReaderFileMissing { model: String, file: PathBuf },
+    /// The launch template of the engine could not be read before a start.
+    #[error("model `{model}`: cannot read the engine's launch template {}: {source}", .path.display())]
+    ReaderTemplateRead {
+        model: String,
+        path: PathBuf,
+        #[source]
+        source: std::io::Error,
+    },
+    /// The launch template of the engine is not a JSON object.
+    #[error("model `{model}`: the engine's launch template {} is not a JSON object: {source}", .path.display())]
+    ReaderTemplateParse {
+        model: String,
+        path: PathBuf,
+        #[source]
+        source: serde_json::Error,
+    },
+    /// The launch template of the engine could not be written before a start.
+    #[error("model `{model}`: cannot write the engine's launch template {}: {source}", .path.display())]
+    ReaderTemplateWrite {
+        model: String,
+        path: PathBuf,
+        #[source]
+        source: std::io::Error,
+    },
     #[error("NInfer option `{option}` requires a value")]
     NInferOptionNeedsValue { option: String },
     #[error("NInfer option `{option}` must be in 1..={SERVER_INT_MAX}, got `{value}`")]
@@ -268,7 +310,12 @@ impl LaunchError {
     pub(crate) fn path(&self) -> Option<String> {
         match self {
             Self::Artifact(error) => error.path(),
-            Self::ExecutableMissing { program, .. } => Some(program.display().to_string()),
+            Self::ExecutableMissing { program, .. }
+            | Self::ReaderProgramMissing { program, .. } => Some(program.display().to_string()),
+            Self::ReaderFileMissing { file, .. } => Some(file.display().to_string()),
+            Self::ReaderTemplateRead { path, .. }
+            | Self::ReaderTemplateParse { path, .. }
+            | Self::ReaderTemplateWrite { path, .. } => Some(path.display().to_string()),
             Self::KernelsNotCached { cache, .. } => Some(cache.display().to_string()),
             Self::ModelIncomplete { missing, .. } => missing.first().cloned(),
             _ => None,
@@ -433,7 +480,10 @@ mod tests {
                 "Strata model `m`: none of its 4 shards holds per_layer_token_embd.weight (first shard /m-00001-of-00004.gguf)",
             ),
             (
-                LaunchError::VisionWithoutProjector { model: text("m") },
+                LaunchError::VisionWithoutProjector {
+                    engine: "Strata",
+                    model: text("m"),
+                },
                 "Strata model `m` enables vision but has no mmproj",
             ),
             (

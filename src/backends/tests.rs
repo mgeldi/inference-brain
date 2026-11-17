@@ -15,6 +15,7 @@ use crate::units::Port;
 pub(crate) mod adapter_resolution;
 mod current_slots_path;
 mod edge0_command;
+mod edge0_vision;
 mod errors;
 mod every_engine_context_and_thinking;
 #[cfg(all(unix, target_arch = "x86_64"))]

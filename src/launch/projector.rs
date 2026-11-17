@@ -16,7 +16,10 @@
 //! field keeps what it is given on the card. A launch that names no projector has none; one that
 //! keeps it off the card is not counted on it, and neither is a reader the engine starts on demand
 //! (`VisionSwitch::reader_on_demand`, Strata) in a launch that decodes one request at a time: it
-//! holds no memory between pictures and takes the processor when the card has none to give.
+//! holds no memory between pictures and takes the processor when the card has none to give. The
+//! reader that Edge0's launch template names is a program of its own on the processor
+//! (`VisionSwitch::reader_on_processor`): the command carries no projector option, the file is the
+//! row's and the launcher's, and nothing of it ever stands on the card.
 //!
 //! The path is the command's, so it is absolute for a row of the catalog (`launcher::plan`
 //! joins the row key under `model_dir` before the adapter renders it) and exactly as written for
@@ -29,7 +32,9 @@ use std::path::PathBuf;
 
 use super::argv;
 use super::plan::LaunchPlan;
+use super::vision::states_images;
 use crate::backend_kind::knobs::Knob;
+use crate::backend_kind::vision::VisionSwitch;
 
 /// The flag every engine that loads a vision projector names in its **artifact table**: the
 /// option whose value is the file the card holds. An engine whose table names no such option
@@ -42,7 +47,8 @@ pub(crate) enum Projector {
     /// The launch names no projector: nothing of it stands on the card.
     None,
     /// It names one and keeps it off the card (`--no-mmproj-offload`, or the typed knob that
-    /// turns the projector off): system memory holds it.
+    /// turns the projector off, or the reader program of Edge0's launch template, which runs on
+    /// the processor): system memory holds it.
     OffCard,
     /// It names one the engine starts with the first picture and stops after a while without one:
     /// nothing of it stands on the card between pictures ([`stands_on_card`]).
@@ -53,6 +59,16 @@ pub(crate) enum Projector {
 
 /// The projector of `plan`'s launch: the path its command names, and where the engine puts it.
 pub(crate) fn of(plan: &LaunchPlan) -> Projector {
+    if let VisionSwitch::ProjectorInTemplate(reader) = plan.spec().caps.vision {
+        // The command carries no `--mmproj`: the reader is a program the launch template starts,
+        // so the flag behind the wrapper is the whole of the launch's say, and none of it is on the
+        // card.
+        return if states_images(reader, &plan.built().args) {
+            Projector::OffCard
+        } else {
+            Projector::None
+        };
+    }
     let Some(path) = projector_from_artifacts(plan) else {
         return Projector::None;
     };
@@ -68,8 +84,12 @@ pub(crate) fn of(plan: &LaunchPlan) -> Projector {
 
 /// Whether a reader that `plan`'s launch loads stands on the card for as long as the model runs:
 /// always, unless the engine starts it on demand and the launch decodes one request at a time (two
-/// or more at once keep the reader on the card, as upstream's reader does).
+/// or more at once keep the reader on the card, as upstream's reader does), or the reader is a
+/// program on the processor, which never stands on it.
 pub(crate) fn stands_on_card(plan: &LaunchPlan) -> bool {
+    if plan.spec().caps.vision.reader_on_processor() {
+        return false;
+    }
     let together = (plan.command_states(Knob::Slots, "count"))
         .and_then(|count| count.parse::<u64>().ok())
         .is_some_and(|count| count >= 2);

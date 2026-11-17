@@ -18,7 +18,12 @@
 //!   `edge0-strata/{.venv,build,edge0,serve,strata_cli,strata_control,tools}`, with the Python of the
 //!   Control bundle as `.venv`, so the adapter needs no change. Measured with `native` on a
 //!   16-thread PC with an RTX 5090 (the list is `120` there): configure 4 s, `strata` 160 s,
-//!   `edge0-infer` 21 s.
+//!   `edge0-infer` 21 s. The picture reader is the one thing of the tree that is neither built nor
+//!   upstream's source: no Edge0 package ships it, and Strata's release (`v0.2.13`) does, as a CPU
+//!   program of 7.6 MB that needs only the C++ library the build's own compiler brings. A fourth
+//!   part unpacks it (`edge0::READER_LINUX`) and the outputs publish it as
+//!   `edge0-strata/build/strata-vision`; building it from Edge0's `tools/vision` would compile
+//!   llama.cpp's `mtmd` with the PC's compiler, which nobody has run.
 //! - **PolyStrata 0.1.45-poly.9** (commit `83a7a33`, the Windows source pin): `strata-poly` is built
 //!   for the compute capability of every card the recipe supports (`86;120`; CMake walks the list as
 //!   numbers, so `native` is not used). Measured: configure 2 s, build 105 s. No vision encoder is built,
@@ -93,6 +98,9 @@ const NINFER_SOURCE: Zip = Zip {
 
 /// Where the Python of the Control bundle is unpacked in the build folder of both Strata engines.
 const PYTHON_DIR: &str = "strata-python";
+/// Where the CPU picture reader of Strata 0.1.59 is unpacked in the build folder of Edge0
+/// (`edge0::READER_LINUX`): nothing is compiled for it, and the output step moves it into place.
+const READER_DIR: &str = "strata-reader";
 
 /// PolyStrata's check: its server imports with the bundled interpreter (three parents above it is the
 /// runtime root) and the engine answers `--help` with its usage and status 2. The Linux form of the
@@ -201,6 +209,7 @@ pub(super) fn edge0(facts: &PcFacts<'_>) -> Result<InstallPlan, RecipeError> {
             EDGE0_SOURCE.tar_gz_part("", 1, &["edge0-infer", "edge0-strata", "LICENSE", "NOTICE"]),
             GGML.tar_gz_part("edge0-strata/third_party/llama.cpp", 1, &[]),
             linux_python_part(PYTHON_DIR),
+            edge0::READER_LINUX.tar_gz_part(READER_DIR, 0, &["strata-vision"]),
         ],
         needs: strata_needs(&caps),
         steps: edge0_steps(&architectures(&caps)),
@@ -209,8 +218,10 @@ pub(super) fn edge0(facts: &PcFacts<'_>) -> Result<InstallPlan, RecipeError> {
         required_files: &[
             "edge0-strata/build/strata",
             "edge0-strata/build/libstrata_kq.so",
+            "edge0-strata/build/strata-vision",
             "edge0-strata/edge0/CONTRACT",
             "edge0-strata/edge0/models/edge0-145b.json",
+            "edge0-strata/edge0/models/edge0-120b.json",
             "edge0-strata/serve/server.py",
             "edge0-strata/.venv/bin/python",
         ],
@@ -315,6 +326,12 @@ fn edge0_outputs() -> Vec<BuildOutput> {
         "NOTICE",
     ]));
     outputs.push(output("strata-python/python", "edge0-strata/.venv"));
+    // The picture reader is unpacked, not built: it goes beside the engine, where the launch
+    // template the launcher writes names it (`launcher::reader_template`).
+    outputs.push(output(
+        "strata-reader/strata-vision",
+        "edge0-strata/build/strata-vision",
+    ));
     outputs
 }
 

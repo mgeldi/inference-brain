@@ -2,7 +2,9 @@
 //! (`BackendCapabilities::vision`).
 //!
 //! [`reads`] answers from the plan's own command, never from the catalog row: the projector of the
-//! projector engines (`launch::projector`) and the flag of the flag engines. `Some(true)` is a
+//! projector engines (`launch::projector`), the flag of the flag engines and, for an engine whose
+//! reader is named in its launch template (Edge0), the engine word behind the launcher's wrapper
+//! option ([`states_images`]; a bare `--vision` in the row's arguments is not it). `Some(true)` is a
 //! launch that loads a reader; `Some(false)` is an engine that could and a launch that does not,
 //! or an engine that reads no images at all; `None` is an engine that decides by the model, which
 //! this launch has no word in. A projector kept in system memory still reads images, and so does
@@ -12,10 +14,10 @@
 //! This module reads no file and starts nothing; whether the model's own weights can read images
 //! is not the launch's to say.
 
-use super::argv::has_option;
+use super::argv::{has_option, wrapped_occurrences};
 use super::plan::LaunchPlan;
 use super::projector::{self, Projector};
-use crate::backend_kind::vision::VisionSwitch;
+use crate::backend_kind::vision::{TemplateReader, VisionSwitch};
 
 /// The options that name llama.cpp's projector by URL, which it downloads and loads.
 const PROJECTOR_URL_FLAGS: [&str; 2] = ["--mmproj-url", "-mmu"];
@@ -31,9 +33,18 @@ pub(crate) fn reads(plan: &LaunchPlan) -> Option<bool> {
         ),
         VisionSwitch::ProjectorAndFlag { .. } => Some(projector::of(plan) != Projector::None),
         VisionSwitch::Flag { flag } => Some(has_option(&plan.built().args, flag)),
+        VisionSwitch::ProjectorInTemplate(reader) => {
+            Some(states_images(reader, &plan.built().args))
+        }
         VisionSwitch::Own => None,
-        // Off until the launch work of the Edge0 reader fills it: `Some(true)` for a command that
-        // states the wrapped flag.
-        VisionSwitch::ProjectorInTemplate(_) | VisionSwitch::None => Some(false),
+        VisionSwitch::None => Some(false),
     }
+}
+
+/// Whether `args` state images for an engine whose reader is named in its launch template: the
+/// engine word of `reader` (`--vision`) carried behind the launcher's wrapper option
+/// (`--strata-arg --vision`). The same word without its wrapper is no word of the engine (the
+/// launcher's own command line has no such option), so it states nothing.
+pub(crate) fn states_images(reader: &TemplateReader, args: &[String]) -> bool {
+    !wrapped_occurrences(args, reader.wrapper, &[reader.flag]).is_empty()
 }

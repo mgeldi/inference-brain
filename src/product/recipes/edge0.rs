@@ -12,6 +12,13 @@
 //! `strata.exe`, where Windows finds a DLL first. `edge0-infer` still warns that `CUDA_PATH` holds no
 //! cuBLAS and starts the engine anyway, as its documentation states.
 //!
+//! The release ships no picture reader, and the engine reads a picture only when its launch
+//! template names one. A third part puts the CPU reader of Strata 0.1.59 beside the engine
+//! (`edge0-strata\build\strata-vision.exe`, [`READER_WINDOWS`]); the launcher writes the template
+//! before a start that states images (`launcher::reader_template`). An install made before this
+//! part has no reader: a start that states images is refused with the words that name the
+//! reinstall, and the model page's switch refuses "on" before it fetches anything.
+//!
 //! Nothing here is a model or a toolkit. Upstream publishes no Linux binaries: a Linux PC builds
 //! both programs from the same commit (`linux_source::edge0`, with the PC's own CUDA 13 toolkit,
 //! CMake, Ninja and C++ compiler) and installs the result. [`VERSION`] is the pin of both recipes.
@@ -37,6 +44,31 @@ const CUBLAS: Zip = Zip {
     url: "https://files.pythonhosted.org/packages/99/73/2c08fc3802d72931af348e8f1cf3a0b013e5dd91a6dcc235af8f52cfcb87/nvidia_cublas-13.5.1.27-py3-none-win_amd64.whl",
     sha256: "234a2e89682080421431d2f2ea422fc2ad7d0b462336ccdfde76c559c906c670",
     bytes: 391_875_500,
+};
+
+/// The picture reader, `strata-vision.exe`, of Strata 0.1.59: the CPU reader of the release the
+/// product already pins for Strata (`v0.2.13` of `Niko1221/Strata`, a tag folder), unpacked from the
+/// smallest engine archive of that release that carries it. The archive's name says AMD
+/// (`hip-rdna2`); the reader in it is the portable CPU build (commit `712fec6b4297`, imports
+/// `KERNEL32.dll` and `ADVAPI32.dll` only) and uses no GPU. It is the program Edge0's own
+/// `tools/vision` builds, which no Edge0 package ships (v0.2.0 and v0.3.0 alike). The size and the
+/// digest are the release API's and were recomputed on the downloaded file.
+pub(super) const READER_WINDOWS: Zip = Zip {
+    url: "https://github.com/Niko1221/Strata/releases/download/v0.2.13/strata-engine-0.1.59-windows-x86_64-hip-rdna2.tar.gz",
+    sha256: "a0cf76ff186f71dbc750b000c9ca54344e0e4a8081d4eef84870e49b88cd0a2a",
+    bytes: 174_680_888,
+};
+
+/// The same reader for Linux, `strata-vision` (7,612,760 bytes, SHA-256 of the unpacked program
+/// `490deeb5da4ec977691f9b36460301f37d3d6d3b91e531c89aa7795d98213b0b`, needs `libstdc++`, `libm`,
+/// `libgcc_s` and `libc` only), from the smallest Linux engine archive that carries it
+/// (`hip-rx6000`). Edge0 is built from source on Linux, and the reader is not built with it: it
+/// is unpacked from this archive into the build folder and published beside the engine
+/// (`linux_source::edge0`).
+pub(super) const READER_LINUX: Zip = Zip {
+    url: "https://github.com/Niko1221/Strata/releases/download/v0.2.13/strata-engine-0.1.59-linux-x86_64-hip-rx6000.tar.gz",
+    sha256: "9bfb3f8fb20bf4b5802a3bbc5d0494e759ab9f5a02a443d9e98f2cfb5b354dca",
+    bytes: 205_418_395,
 };
 
 const PROGRAM: &str = "edge0-infer.exe";
@@ -67,14 +99,17 @@ pub(super) fn windows_plan(facts: &PcFacts<'_>) -> Result<InstallPlan, RecipeErr
             &["edge0-infer.exe", "edge0-strata", "LICENSE", "NOTICE"],
         ),
         CUBLAS.part(ENGINE_DIR, 4, &["cublas64_13.dll", "cublasLt64_13.dll"]),
+        READER_WINDOWS.tar_gz_part(ENGINE_DIR, 0, &["strata-vision.exe"]),
     ];
     let required = [
         "edge0-strata/build/strata.exe",
         "edge0-strata/build/strata_kq.dll",
         "edge0-strata/build/cublas64_13.dll",
         "edge0-strata/build/cublasLt64_13.dll",
+        "edge0-strata/build/strata-vision.exe",
         "edge0-strata/edge0/CONTRACT",
         "edge0-strata/edge0/models/edge0-145b.json",
+        "edge0-strata/edge0/models/edge0-120b.json",
         "edge0-strata/serve/server.py",
         PYTHON,
     ];
@@ -155,9 +190,12 @@ mod tests {
             panic!("expected an archive plan");
         };
         assert_eq!(executable, PathBuf::from("edge0-infer.exe"));
-        assert_eq!(parts.len(), 2);
+        assert_eq!(parts.len(), 3);
         assert_eq!(parts[1].dest, PathBuf::from("edge0-strata/build"));
-        assert_eq!(plan.known_download_bytes, Some(276_395_590 + 391_875_500));
+        assert_eq!(
+            plan.known_download_bytes,
+            Some(276_395_590 + 391_875_500 + 174_680_888)
+        );
         assert!(
             required_files
                 .iter()

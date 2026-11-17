@@ -14,7 +14,9 @@
 
 use super::{Cause, ProductError};
 use crate::platform::fs::ordinary_path;
-use crate::platform::paths::refuse_in_test_process;
+use crate::platform::paths::{
+    DataRootFault, RUNTIMES_LEAF, data_root_in as platform_root, refuse_in_test_process,
+};
 use serde::{Deserialize, Serialize};
 use std::ffi::OsString;
 use std::path::PathBuf;
@@ -47,7 +49,7 @@ impl ProductPaths {
             catalog: root.join("inference-brain.models.toml"),
             state: root.join("product-state.json"),
             credentials: root.join("credentials.json"),
-            runtimes: root.join("runtimes"),
+            runtimes: root.join(RUNTIMES_LEAF),
             models: root.join("models"),
             staging: root.join("staging"),
             downloads: root.join("downloads"),
@@ -90,7 +92,9 @@ pub fn models_dir_of(paths: &ProductPaths, settings: &serde_json::Value) -> Path
 /// The data root of the user an environment describes: `inference-brain` below `$XDG_DATA_HOME`
 /// (set and not empty), else below `$HOME/.local/share`; on Windows `InferenceBrain` below
 /// `%LOCALAPPDATA%`, else below `%USERPROFILE%\AppData\Local`. Derived from `environment` alone,
-/// so the rule is checked on any host and no test reads the real home.
+/// so the rule is checked on any host and no test reads the real home. The rule itself is
+/// `platform::paths::data_root_in`, which the launcher shares to tell the runtimes the product
+/// installed.
 ///
 /// # Errors
 ///
@@ -100,29 +104,10 @@ pub(super) fn data_root_in<F>(environment: F) -> Result<PathBuf, ProductError>
 where
     F: Fn(&str) -> Option<OsString>,
 {
-    #[cfg(windows)]
-    let root = environment("LOCALAPPDATA")
-        .filter(|value| !value.is_empty())
-        .map(PathBuf::from)
-        .or_else(|| {
-            environment("USERPROFILE").map(|path| PathBuf::from(path).join("AppData").join("Local"))
-        })
-        .ok_or(ProductError::NoDataDirectory)?
-        .join("InferenceBrain");
-    #[cfg(unix)]
-    let root = environment("XDG_DATA_HOME")
-        .filter(|value| !value.is_empty())
-        .map(PathBuf::from)
-        .or_else(|| {
-            environment("HOME").map(|path| PathBuf::from(path).join(".local").join("share"))
-        })
-        .ok_or(ProductError::NoDataDirectory)?
-        .join("inference-brain");
-    if root.is_absolute() {
-        Ok(root)
-    } else {
-        Err(ProductError::RelativeDataRoot { path: root })
-    }
+    platform_root(environment).map_err(|fault| match fault {
+        DataRootFault::Unnamed => ProductError::NoDataDirectory,
+        DataRootFault::Relative(path) => ProductError::RelativeDataRoot { path },
+    })
 }
 
 #[cfg(test)]

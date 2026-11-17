@@ -22,6 +22,13 @@
 //! `ple-io=direct` and a 4096 MiB reserve, each unless a source states it (the row wins). They
 //! were the released model's row arguments alone, so a row made from an own folder ran without them.
 //!
+//! A row reads images when its arguments state `--strata-arg --vision` (the engine's own word, behind
+//! the wrapper; a bare `--vision` is `serve`'s, which has none) and the row names the reader file
+//! (`mmproj`, refused when missing). The command then also carries `--max-body-bytes 268435456`
+//! unless a source states it (`image_args`). The reader program and the `vision` object that
+//! starts it are not in this command: `edge0-infer` takes no word for them, so the launcher writes
+//! them into the engine's launch template right before the start (`launcher::reader_template`).
+//!
 //! The options the adapter owns (`RESERVED_OPTIONS`) are refused in all three sources; so is
 //! `--api-key-file`, which only a listener beyond the loopback needs. Before a start the launcher
 //! asks `edge0-infer inspect --json` whether the folder is complete for the launch's options
@@ -32,6 +39,7 @@
 use crate::backend_kind::BackendKind;
 use crate::backend_kind::edge0::FIT_EDGE0;
 use crate::backend_kind::engine::EngineSpec;
+use crate::backend_kind::vision::VisionSwitch;
 use crate::backends::adapter::{
     EngineAdapter, PassedOn, RenderInput, ResolveInput, typed_passed_on,
 };
@@ -43,10 +51,16 @@ use crate::backends::program::{Hosting, ProgramSpec, RuntimeDir, VersionFile, Ve
 use crate::config::{Config, ModelConfig};
 use crate::launch::argv::{self, matches_option};
 use crate::launch::resolve::TypedRow;
+use crate::launch::vision::states_images;
 use crate::launch::{LaunchCommand, LaunchError, LaunchRequest};
 
 const FAMILY: &str = "Edge0";
 const DEVICE_OPTION: &str = "--device";
+/// `serve`'s cap on the size of a request body (16 MiB unless stated).
+const BODY_OPTION: &str = "--max-body-bytes";
+/// The engine's own cap on a request body, 256 MiB: what a launch that states images lets `serve`
+/// pass on.
+const ENGINE_BODY_BYTES: u64 = 256 * 1024 * 1024;
 const RESERVED_OPTIONS: [&str; 7] = [
     "--model",
     "--host",
@@ -157,6 +171,37 @@ fn steady_defaults(sources: [&[String]; 3]) -> Vec<String> {
     args
 }
 
+/// What a launch that states images adds: the request body size the engine itself takes. `serve`
+/// caps a body at 16 MiB unless `--max-body-bytes` says more, and a conversation that resends
+/// three photos is past that; the engine's own cap is 256 MiB. A source that states the option
+/// keeps its value, and a launch that states no images adds nothing. Refused: images stated and
+/// the row names no reader file (`mmproj`), the file the launcher writes into the engine's launch
+/// template (`launcher::reader_template`). The flag is read off the assembled `args`, whichever
+/// source it came from, so that a launch that renders is one `launch::vision::reads` answers
+/// exactly.
+fn image_args(
+    config: &Config,
+    model: &ModelConfig,
+    args: &[String],
+) -> Result<Vec<String>, LaunchError> {
+    let VisionSwitch::ProjectorInTemplate(reader) = BackendKind::Edge0.capabilities().vision else {
+        return Ok(Vec::new());
+    };
+    if !states_images(reader, args) {
+        return Ok(Vec::new());
+    }
+    if model.mmproj_path(&config.settings.model_dir).is_none() {
+        return Err(LaunchError::VisionWithoutProjector {
+            engine: FAMILY,
+            model: model.key.clone(),
+        });
+    }
+    if argv::has_option(args, BODY_OPTION) {
+        return Ok(Vec::new());
+    }
+    Ok(vec![BODY_OPTION.to_owned(), ENGINE_BODY_BYTES.to_string()])
+}
+
 /// `--device cuda:<index>` when the host names a GPU and no source of the launch carries the option.
 fn host_device_args(config: &Config, sources: [&[String]; 3]) -> Vec<String> {
     let carried = sources
@@ -200,6 +245,7 @@ fn build_command(
     args.extend(model.args.iter().cloned());
     args.extend(preset_args.iter().cloned());
     args.extend(request.extra_args.iter().cloned());
+    args.extend(image_args(config, model, &args)?);
 
     assemble_command(
         config,
